@@ -8,9 +8,8 @@ the forge's at 0.97 and 1.57 m), its +Y ahead the forge's -Y and its -X left the
 Each piece is rigid on the joint it rides (the pelvis, the spine or the chest, gear.py `hang`), so it moves with the
 body. It is laid clear (`clear`): leant out at its foot and pushed out until no surface of it crosses the body's or any
 piece of any armour set (`Envelope`), in any frame it is drawn in; not the arms', which swing past it. Each metal's
-bow, staff and dagger is worn as the one held is made. It rides the trunk's part, not a weapon's, and its order lies
-between a skirt's and a cloak's: a cloak covers it, and it hangs over a skirt (forgeLayers.js). The quiver's is over a
-cloak's: it rides the belt over the cloak, where the hand reaches it. A sword or a dagger is
+bow, staff and dagger is worn as the one held is made. It rides the trunk's part, not a weapon's, and its order is over
+a skirt's and a cloak's: it is drawn over either wherever it lies over the body (forgeLayers.js). A sword or a dagger is
 two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn (`scabbard_<kind>`), the sheath lying in both
 where it lies in either. A bow is worn with the quiver, a layer of its own, which stays while the bow is drawn.
 
@@ -44,15 +43,9 @@ HOLDS = {
     'quiver': ('spine', (-0.077, 0.15, 1.08), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
-UNDER = 0.2     # how far behind a skirt a worn weapon may lie and still hang over it (forgeLayers.js `under`): past a
-                # skirt's flare, short of a body's depth
-ORDER = (clothes.ORDER['drape'] + clothes.ORDER['cloak']) / 2   # its order: over a skirt, under a cloak
-QUIVER_ORDER = clothes.ORDER['cloak'] + 0.001   # the quiver's: on the belt over a cloak, where the hand reaches it
-
-
-def order_of(layer):
-    """A worn weapon's order (forgeLooks.json `order`): the quiver over a cloak, any other under it."""
-    return QUIVER_ORDER if layer == 'quiver' else ORDER
+UNDER = 0.2     # past the body's outline, how far behind a skirt or a cloak a worn weapon may lie and still be drawn
+                # over it (forgeLayers.js `under`): a skirt's flare, a cloak's edge over the quiver's arrows
+ORDER = clothes.ORDER['cloak'] + 0.001   # its order: over a skirt and over a cloak, as a belt's and a strap's are
 
 # each sword's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth (a
 # dagger's is fitted to its own blade, `_dagger`)

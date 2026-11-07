@@ -671,13 +671,11 @@ they swing past a sheath, not under it. Where it would cross, it leans out at it
 plate does, and only then is pushed out. A sheath lies where it lay with the sword in it, and the quiver over every
 bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell of its own.
 
-A worn weapon's order lies between a skirt's and a cloak's, and where it meets a drape the outer by order is drawn
-over the other (`forgeLayers.js`). A cloak covers a sheath or a slung weapon however far out it rides, so a scabbard
-swung back in a stride stays under it. The quiver's order is over a cloak's: it rides the belt over the cape, where
-the hand reaches it, within 20 cm. That holds seen from the side round to the back. Seen from ahead, it
-holds only where the cloak lies over the body: elsewhere the cloak shows its inside, past the body, and a hip sword
-hangs in front of it. A sheath hangs over a tunic's or a robe's skirt flared up to 20 cm past it (`forgeLooks.json`
-`under`), as its belt holds it there.
+A worn weapon's order is over a skirt's and a cloak's, so it rides over either, as a belt or a strap does. Where it
+meets a drape it is drawn over it wherever the weapon lies over the body, however far out the drape hangs
+(`forgeLayers.js`): a great sword, a bow, a staff or the quiver over a cape from behind, a sheath over a robe's skirt.
+Past the body's outline it is drawn over within 20 cm (`forgeLooks.json` `under`), as the quiver's arrows past the
+hip are. Behind the body it is drawn as it lies, so a cape or a robe in front of the body hides it.
 
 ### Races
 

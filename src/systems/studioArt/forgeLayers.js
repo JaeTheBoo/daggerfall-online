@@ -89,9 +89,9 @@ const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) 
  *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
 const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 /** A weapon worn on the body (forgeLooks.json `under`, its reach) and a drape, the outer of them by order over the
- *  other: a cloak covers a sheath or a quiver however far out it rides, seen from the side round to the back, or from
- *  ahead where the cloak lies over the body, never its far side seen past the body; a sheath hangs over a skirt this
- *  far behind it. */
+ *  other. A worn weapon over a cloak or a skirt is drawn over it wherever the weapon lies over the body, however far
+ *  out the drape hangs; past the body's outline within its reach; behind the body, as they lie. A drape over a worn
+ *  weapon covers it seen from the side round to the back, or from ahead where it lies over the body. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
@@ -142,8 +142,9 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
   const bestUnder = new Int32Array(width * height);
   const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
-  const outside = view >= 2;   // from the side round to the back a cloak shows only its outside
-  const over = (at, texelDepth) => outside || (worn[at] !== 0x7fffffff && texelDepth < worn[at]);   // a cloak there lies over the body
+  const outside = view >= 2;   // from the side round to the back a drape shows only its outside
+  const onBody = (at, texelDepth) => worn[at] !== 0x7fffffff && texelDepth < worn[at];   // in front of the body there
+  const over = (at, texelDepth) => outside || onBody(at, texelDepth);   // a drape there lies over the body
   const bestPart = new Uint8Array(width * height);
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
@@ -175,16 +176,21 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
             if (cover && bestBias[at] < bias) mine = cover;
             else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
           }
-          let cloaked = null;   // a cloak and a worn weapon: whether the cloak lies over the body here
-          if (part === PART.drape && bestUnder[at]) {
-            if (bias <= bestBias[at]) theirs += bestUnder[at];
-            else if (over(at, lies)) cloaked = true;
+          let wins = null;   // a drape and a worn weapon: whether this texel is drawn, whatever the depths
+          const bare = worn[at] === 0x7fffffff;   // no body here: the weapon past its outline, as a skirt's flare is
+          if (part === PART.drape && bestUnder[at]) {   // the drape after the worn weapon
+            if (bias <= bestBias[at]) {
+              if (onBody(at, best[at])) wins = false;
+              else if (bare) theirs += bestUnder[at];
+            } else if (over(at, lies)) wins = true;
           }
-          if (bestPart[at] === PART.drape && under) {
-            if (bias >= bestBias[at]) mine += under;
-            else if (over(at, best[at])) cloaked = false;
+          if (bestPart[at] === PART.drape && under) {   // the worn weapon after the drape
+            if (bias >= bestBias[at]) {
+              if (onBody(at, lies)) wins = true;
+              else if (bare) mine += under;
+            } else if (over(at, best[at])) wins = false;
           }
-          if (cloaked === false || (cloaked === null && lies - mine >= best[at] - theirs)) continue;
+          if (wins === false || (wins === null && lies - mine >= best[at] - theirs)) continue;
         }
         best[at] = lies;
         bestBias[at] = bias;
