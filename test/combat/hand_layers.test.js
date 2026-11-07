@@ -6,7 +6,7 @@
 //   - the laying: where both draw, the nearer; where one draws, it; where neither, clear
 //   - the loader: the hand asked in the worn set, the dagger in its metal, each dyed apart; a frame without both whole
 //     layers at the classic frame's size is no layered frame
-//   - the folder: every frame's bare hand and Daggerfall's dagger, each set's hand and each metal's dagger, at its
+//   - the folder: every frame's bare hand and steel's dagger, each set's hand and each metal's dagger, at its
 //     canvas, hard-edged, the depth drawn where the picture is; a plate or chain set's hand grey where its metal is,
 //     for the dye, as the fists' are, elven's gold, dwarven's bronze and daedric's black their own and never grey
 //   - (ARENA2) a dagger in daedric gauntlets wears the layers laid, each dyed by its own metal

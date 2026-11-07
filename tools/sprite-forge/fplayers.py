@@ -7,7 +7,7 @@ dagger, and a dagger's dye never reaches the sleeve.
         [--metals Steel,Daedric] [--samples 256]
 
 Writes `WEAPON02.CIF_<record>-<frame>_hand[_<Set>].png` (`_hand` the bare hand, in the glove and sleeve every picture
-wears) and `..._weapon[_<Metal>].png` (`_weapon` Daggerfall's, which is steel's), each with its depth beside it
+wears) and `..._weapon[_<Metal>].png` (`_weapon` steel's), each with its depth beside it
 (`..._z.png`: the distance before the eye in tenths of a millimetre, its high byte red and its low byte green). Each
 layer is rendered with the other in place, hidden from the eye alone, so each still shades and shadows the other."""
 import argparse
