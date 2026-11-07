@@ -35,6 +35,12 @@ for (const [num, look] of Object.entries(LOOKS.looks ?? {})) {
   ARCHIVES.set(forgeMovesArchive(Number(num)), { look, own: true });
 }
 
+/** A dressed look's archive (forgeDressed.js): its records, or `own` its forge moves, posed as that look's body is.
+ *  @param {number} archive @param {any} look @param {boolean} own */
+export function addForgeArchive(archive, look, own) {
+  ARCHIVES.set(archive, { look, own });
+}
+
 /** Whether the forge draws an archive's pictures (a class archive's or its own). @param {number} archive */
 export const isForgeArchive = (archive) => ARCHIVES.has(archive);
 

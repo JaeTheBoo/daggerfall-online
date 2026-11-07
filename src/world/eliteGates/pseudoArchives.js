@@ -293,6 +293,14 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "the sprite forge's class archives drawn with each crossbow, at 57344 plus 512 a crossbow plus the archive's number",
     60415,
   ),
+  N(
+    70000,
+    'systems/studioArt/forgeMoves.js',
+    'DRESSED_ARCHIVE',
+    'port',
+    "a class foe dressed in what it wears (forgeDressed.js): a look's class records at an even number from 70000, the forge's own moves at the odd one after",
+    78191,
+  ),
   N(112358, 'systems/handheldTorches.js', 'DROPPED_ARCHIVE', 'mod', 'Handheld Torches: a dropped torch'),
   N(112359, 'systems/handheldTorches.js', 'SPRITE_ARCHIVE', 'mod', 'Handheld Torches: the held torch'),
   N(

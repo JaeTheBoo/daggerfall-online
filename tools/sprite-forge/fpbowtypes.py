@@ -5,7 +5,6 @@ are the archive's own frames, with no suffix.
     python -I tools/sprite-forge/fpbowtypes.py --out public/art/studio/forge/WEAPON09 [--types Short]"""
 import argparse
 import os
-import shutil
 import sys
 import tempfile
 
@@ -13,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import fpbow  # noqa: E402
 import fpmodel  # noqa: E402
+import fpwear  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON09.json')
 
@@ -22,6 +22,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--types', default=','.join(t for t in fpbow.BOW_TYPES if t != 'Long'))
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
     args = ap.parse_args()
     import fpforge
     os.makedirs(args.out, exist_ok=True)
@@ -35,14 +36,12 @@ def main():
             return spec
         fpforge.load = typed
         try:
-            sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples)]
+            sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples),
+                        *(['--wear-only'] if args.wear_only else [])]
             fpforge.main()
         finally:
             fpforge.load = load
-        for name in sorted(os.listdir(work)):
-            stem, ext = os.path.splitext(name)
-            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{kind}{ext}'))
-        os.rmdir(work)
+        fpwear.move(work, args.out, kind)
         print(f'{kind}: its frames into {args.out}', flush=True)
 
 

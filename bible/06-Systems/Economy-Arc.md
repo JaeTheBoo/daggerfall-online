@@ -35,6 +35,9 @@ what the plain piece of its recipe sells for; its quality is power, never price 
 **Repairs.**
 - **Wear** is DFU's amount (`src/systems/equip.js` `DFU_WEAR_MULTIPLE` 1). Every weapon type shares one condition pool,
   the Warhammer's 1,600 through the material ladder (`src/characters/weapons.js` `WEAPON_CONDITION_POOL`).
+- **Wear shows in hand.** As a weapon's condition falls, its first-person frame shows it: scratches from Used,
+  then rust or tarnish and chipped edges, and dull highlights from Worn (`src/combat/weaponWear.js`,
+  `07-Rendering/First-Person-Forge.md`). A repair removes the wear again.
 - **A smith's price** is a third of Daggerfall's formula (`src/systems/repairService.js` `REPAIR_COST_SCALE`).
 - **Kits stay partial**: a field or smith-made Repair Kit mends to three quarters of a piece's condition, a Superior or
   Masterwork kit to nine tenths (`src/net/recipeLaw.js` `KIT_CEILING`, `KIT_CEILING_HIGH`).

@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import fpbow  # noqa: E402
 import fpmodel  # noqa: E402
+import fpwear  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON09.json')
 METALS = ('Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
@@ -103,8 +104,8 @@ def layers(bows, metals, sets):
             [(HANDS + (s or ''), 'Long', None, s, True) for s in sets])
 
 
-def render(out, samples, name, kind, metal, armour, hands):
-    """One layer's frames into `out`, as `WEAPON09.CIF_0-<frame>_<name>.png`."""
+def render(out, samples, name, kind, metal, armour, hands, maps=False):
+    """One layer's frames into `out`, as `WEAPON09.CIF_0-<frame>_<name>.png`; with `maps`, their wear maps."""
     import fparmour
     import fpforge
     import fpstage
@@ -127,9 +128,11 @@ def render(out, samples, name, kind, metal, armour, hands):
             wear(metal)
         bow = tuple(n for n in names if n in fpbow.BOW_MATS)
         arms = tuple(n for n in names if n not in fpbow.BOW_MATS)
-        eye = fpforge.Eye(spec, samples)
+        eye = fpforge.Eye(spec, samples, render=not maps)
         rec = spec['records'][0]
-        for f in range(rec['frames']):
+        if maps:
+            fpwear.layer(eye, spec, arms if hands else bow, out, name)
+        for f in range(0 if maps else rec['frames']):
             # the hands' garments are one layer, so none hides its inner faces: every face is drawn as a whole frame
             # draws it (the armour's are not all wound outward)
             scr = eye.screen(fpforge.FIT[f'0:{f}'], rec['part'], only=arms if hands else bow,
@@ -150,12 +153,14 @@ def main():
     ap.add_argument('--metals', default=','.join(METALS))
     ap.add_argument('--hands', default=','.join((HANDS,) + SETS), help=f'{HANDS} for the bare glove, or an armour set')
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--wear-only', action='store_true', help="the bow layers' wear maps alone, no hands (fpwear.py)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     split = lambda s: [a for a in s.split(',') if a]   # noqa: E731
     sets = [None if h == HANDS else h for h in split(args.hands)]
+    sets = [] if args.wear_only else sets
     for name, kind, metal, armour, hands in layers(split(args.bows), split(args.metals), sets):
-        render(args.out, args.samples, name, kind, metal, armour, hands)
+        render(args.out, args.samples, name, kind, metal, armour, hands, args.wear_only)
 
 
 if __name__ == '__main__':

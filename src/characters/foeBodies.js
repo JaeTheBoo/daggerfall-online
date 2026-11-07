@@ -289,6 +289,25 @@ export function foeLook(f) {
   }); // MWNPC14: a vampire's face; MWNPC15: a werewolf's beast; MWNPC17: the seed every machine shares, so the copy is the same man
 }
 
+/**
+ * A class foe as the forge's sprite draws it, at its spawn: what it wears (its equip table, as foeLook reads it) with
+ * the clothes under the armour it has none over, by slot, and its race. The sprite is dressed before the foe stands
+ * anywhere, so its seed is its kind and its rolled pieces (foeSeed's place is not known yet). Null for no class foe.
+ * @param {any} entity @param {string} gender @returns {{ slots: any[], race: string } | null}
+ */
+export function foeSpriteDress(entity, gender) {
+  if (!entity?.isClass) return null;
+  const worn = composeLook(entity, { eotbSet: null }).items;
+  let seed = mix((entity.mobileType | 0) + 0x9e3779b9);
+  for (const piece of worn)
+    seed = mix(seed ^ (((piece.templateIndex | 0) << 4) + (piece.material | 0) + (piece.equipSlot | 0) * 997));
+  const items = clothesUnder([...worn], FOE_WARDROBE[gender === 'female' ? 'female' : 'male'], seed);
+  /** @type {any[]} */
+  const slots = [];
+  for (const item of items) if (Number.isInteger(item.equipSlot)) slots[item.equipSlot] = item;
+  return { slots, race: bayPerson(seed).race };
+}
+
 /** AUDIT MW-NPC II K2: a worn piece on the wire - [equipSlot, group (LOOK_GROUPS' index), templateIndex, material, dye,
  *  variant], -1 where the piece has none (net/wire.js validFoeRecord `lw`). */
 const WORN_FIELDS = Object.freeze(['material', 'dye', 'variant']);
