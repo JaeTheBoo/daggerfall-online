@@ -55,11 +55,11 @@ export function toyboxMakerCatalogue() {
         section: section.id,
         setKind: setPieceKind(piece) ?? null,
         socketMax: socketMax(piece),
-        sets: choices.filter((c) => c.kind === 'set').map((c) => ({ id: c.id, record: aethericRecordOf(piece, c.id)?.name ?? null })),
+        sets: choices.filter((choice) => choice.kind === 'set').map((choice) => ({ id: choice.id, record: aethericRecordOf(piece, choice.id)?.name ?? null })),
         techniques: techniquesFor(piece),
-        legendaries: choices.filter((c) => c.kind === 'legendary').map((c) => c.id),
-        gilded: choices.filter((c) => c.kind === 'gilded').map((c) => c.id),
-        imprints: legends.filter((r) => recordFitsGroup(r, piece) && powerFits(piece, powerOf(r.id))).map((r) => r.id),
+        legendaries: choices.filter((choice) => choice.kind === 'legendary').map((choice) => choice.id),
+        gilded: choices.filter((choice) => choice.kind === 'gilded').map((choice) => choice.id),
+        imprints: legends.filter((record) => recordFitsGroup(record, piece) && powerFits(piece, powerOf(record.id))).map((record) => record.id),
         stats: statParams,
       };
     }
@@ -72,7 +72,7 @@ export function toyboxMakerCatalogue() {
         {
           groups: kind.groups,
           proc: !!kind.proc,
-          params: kind.params ? kind.params.map((/** @type {any} */ p) => ({ param: p, label: paramLabel(id, p) })) : null,
+          params: kind.params ? kind.params.map((/** @type {any} */ param) => ({ param, label: paramLabel(id, param) })) : null,
           ranges: /** @type {any} */ (AFFIX_RANGES)[id],
           example: kind.label({ id, param: kind.params?.[0], value: '#' }),
         },
@@ -86,38 +86,38 @@ export function toyboxMakerCatalogue() {
     tiers: ['common', ...SPECIAL_TIERS, 'legendary', 'aetheric', 'gilded'],
     counts: AFFIX_COUNTS,
     flavours: Object.fromEntries(
-      ['Weapons', 'Armor', 'Jewellery'].map((group) => [group, rareFlavoursFor(group).map((f, i) => ({ index: i, label: rowName(f) }))]),
+      ['Weapons', 'Armor', 'Jewellery'].map((group) => [group, rareFlavoursFor(group).map((flavour, i) => ({ index: i, label: rowName(flavour) }))]),
     ),
     kinds,
     pieces,
-    legendaries: legends.map((r) => ({
-      id: r.id,
-      name: r.name,
-      group: r.group,
-      affixes: r.affixes.map((/** @type {any} */ a) => ({ id: a.id, ...(a.param !== undefined ? { param: a.param } : {}), value: a.value })),
-      enchantment: r.enchantment ? rowName(r.enchantment) : null,
-      power: powerOf(r.id) ? { name: powerOf(r.id)?.name ?? null, text: powerOf(r.id)?.text ?? null } : null,
+    legendaries: legends.map((record) => ({
+      id: record.id,
+      name: record.name,
+      group: record.group,
+      affixes: record.affixes.map((/** @type {any} */ a) => ({ id: a.id, ...(a.param !== undefined ? { param: a.param } : {}), value: a.value })),
+      enchantment: record.enchantment ? rowName(record.enchantment) : null,
+      power: powerOf(record.id) ? { name: powerOf(record.id)?.name ?? null, text: powerOf(record.id)?.text ?? null } : null,
     })),
-    gilded: GILDED_RECORDS.map((r) => ({ id: r.id, name: r.name, group: r.group, template: r.templateIndex, power: { name: r.power.name, text: r.power.text } })),
+    gilded: GILDED_RECORDS.map((record) => ({ id: record.id, name: record.name, group: record.group, template: record.templateIndex, power: { name: record.power.name, text: record.power.text } })),
     sets: SIGIL_SET_IDS.map((id) => ({ id, name: /** @type {any} */ (SIGIL_SETS)[id]?.name ?? id })),
-    stages: SIGIL_STAGES.map((s, i) => ({ param: i, label: s.name, xp: s.xp })),
+    stages: SIGIL_STAGES.map((stage, i) => ({ param: i, label: stage.name, xp: stage.xp })),
     sigil: { partyMax: PARTY_MAX, xpMax: SIGIL_XP_MAX, bands: SIGIL_BANDS },
     curses: CURSE_DRAWBACKS.map((row) => {
       const key = Object.keys(ENCHANTMENT_TYPES).find((k) => /** @type {any} */ (ENCHANTMENT_TYPES)[k] === row.type) ?? '';
-      const label = (/** @type {number} */ p) => enchantmentParamName(key, p);
+      const label = (/** @type {number} */ param) => enchantmentParamName(key, param);
       return {
         type: row.type,
         name: enchantmentName(key),
         groups: /** @type {any} */ (row).groups ?? null,
-        params: row.params.map((p) => ({ param: p, label: label(p) })),
-        metal: /** @type {any} */ (row).metal ? /** @type {any} */ (row).metal.map((/** @type {number} */ p) => ({ param: p, label: label(p) })) : null,
+        params: row.params.map((param) => ({ param, label: label(param) })),
+        metal: /** @type {any} */ (row).metal ? /** @type {any} */ (row).metal.map((/** @type {number} */ param) => ({ param, label: label(param) })) : null,
       };
     }),
     damned: { type: DAMNED_DRAWBACK.type, param: DAMNED_DRAWBACK.param, label: curseWords(DAMNED_DRAWBACK.type, DAMNED_DRAWBACK.param) },
     gems: ALL_GEM_IDS.map((id) => ({ id, name: GEM_NAMES[id], kind: gemKind(id), grade: gemGrade(id) })),
     socketValues: SOCKET_VALUES,
     techniques: Object.fromEntries(
-      [...new Set(Object.values(pieces).flatMap((p) => p.techniques))].map((id) => [id, techniqueById(id)?.name ?? id]),
+      [...new Set(Object.values(pieces).flatMap((entry) => entry.techniques))].map((id) => [id, techniqueById(id)?.name ?? id]),
     ),
     bounds: {
       nameMax: TOYBOX_NAME_MAX,

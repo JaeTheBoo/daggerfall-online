@@ -29,7 +29,7 @@ import { specialRecord } from './toyboxSpecial.js';
 
 const intIn = (/** @type {unknown} */ value, /** @type {number} */ lo, /** @type {number} */ hi) =>
   Number.isSafeInteger(value) && /** @type {number} */ (value) >= lo && /** @type {number} */ (value) <= hi;
-const isObject = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const isObject = (/** @type {unknown} */ value) => !!value && typeof value === 'object' && !Array.isArray(value);
 /** A line added after the mint stands before a technique's line and a set gem's, as the doors set it. */
 function withLine(/** @type {any[]} */ affixes, /** @type {any} */ line) {
   const at = affixes.findIndex((a) => a?.gem != null || isTechniqueAffix(a));
@@ -76,7 +76,7 @@ export function extrasOf(piece, raw, read) {
     const rec = found?.kind === 'legendary' ? /** @type {any} */ (found.rec) : null;
     const values = raw.recordValues;
     if (!rec || !Array.isArray(values) || values.length !== rec.affixes.length) return { error: 'toybox-record' };
-    if (!values.every((/** @type {unknown} */ v, /** @type {number} */ i) => intIn(v, 1, rec.affixes[i].value))) return { error: 'toybox-record' };
+    if (!values.every((/** @type {unknown} */ value, /** @type {number} */ i) => intIn(value, 1, rec.affixes[i].value))) return { error: 'toybox-record' };
     extras.recordValues = values;
   }
   for (const key of /** @type {const} */ (['exalted', 'damned'])) {
@@ -106,14 +106,14 @@ export function extrasOf(piece, raw, read) {
   if (raw.sockets != null) {
     const list = raw.sockets;
     const cap = socketCap({ ...piece, rarity: tier });
-    if (!Array.isArray(list) || list.length > cap || !list.every((/** @type {any} */ v) => SOCKET_VALUES.includes(v))) return { error: 'toybox-socket' };
+    if (!Array.isArray(list) || list.length > cap || !list.every((/** @type {any} */ socket) => SOCKET_VALUES.includes(socket))) return { error: 'toybox-socket' };
     if (list.length) extras.sockets = [...list];
   }
   if (raw.sigil != null) {
-    const s = raw.sigil;
-    const ok = isObject(s) && intIn(s.party, 1, PARTY_MAX) && intIn(s.xp, 0, SIGIL_XP_MAX);
+    const sigil = raw.sigil;
+    const ok = isObject(sigil) && intIn(sigil.party, 1, PARTY_MAX) && intIn(sigil.xp, 0, SIGIL_XP_MAX);
     if (!ok || !read.special.some((/** @type {any} */ e) => e.kind === 'set' || e.kind === 'blow')) return { error: 'toybox-sigil' };
-    extras.sigil = { party: s.party, xp: s.xp };
+    extras.sigil = { party: sigil.party, xp: sigil.xp };
   }
   return { extras };
 }
@@ -129,7 +129,7 @@ export function layExtras(item, spec) {
   if (line) {
     if (spec.curse || spec.damned) {
       const drawback = spec.damned ? { ...DAMNED_DRAWBACK } : { type: spec.curse.type, param: spec.curse.param };
-      const row = CURSE_DRAWBACKS.find((r) => r.type === drawback.type);
+      const row = CURSE_DRAWBACKS.find((curse) => curse.type === drawback.type);
       const lined = { ...item, affixes: [...(item.affixes ?? []), line] };
       if (!spec.damned && !(row && curseParams(row, lined).includes(drawback.param))) return 'toybox-curse';
       item.enchantments = [...(Array.isArray(item.enchantments) ? item.enchantments : []), { ...drawback }];
@@ -144,8 +144,8 @@ export function layExtras(item, spec) {
   if (spec.imprint) item.imprint = spec.imprint;
   if (spec.sockets) {
     item.sockets = spec.sockets.map(() => SOCKET_EMPTY);
-    spec.sockets.forEach((/** @type {string} */ v, /** @type {number} */ i) => {
-      if (v !== SOCKET_EMPTY) setGem(item, v, i);
+    spec.sockets.forEach((/** @type {string} */ socket, /** @type {number} */ i) => {
+      if (socket !== SOCKET_EMPTY) setGem(item, socket, i);
     });
   }
   if (spec.sigil) item.sigil = { ...item.sigil, party: spec.sigil.party, xp: spec.sigil.xp };
