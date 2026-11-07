@@ -13,6 +13,7 @@ import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
 import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeStaffs.js';
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 import { raceSkinOf } from './forgeRaces.js';
+import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -42,9 +43,15 @@ export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${b
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  return [own, ...look.gear, heldLayerOf(look, anim, looks)].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** The layer a look holds in its hand in `anim`: the bow in the bow's frames, else its staff or its weapon. */
+export function heldLayerOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
   const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
-  return [own, ...look.gear, anim === 'bow' ? bow : held].filter((n) => drawn[n]?.includes(anim));
+  return anim === 'bow' ? bow : held;
 }
 
 /** A layer's cell and root in `anim`: its own where the index gives it one (a beast's body, drawn past the bare
@@ -145,8 +152,10 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const outside = view >= 2;   // from the side round to the back a cloak shows only its outside
   const over = (at, d) => outside || (worn[at] !== 0x7fffffff && d < worn[at]);   // a cloak there lies over the body
   const bestPart = new Uint8Array(width * height);
+  const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
+    const inHand = layer === hand ? 1 : 0;
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
@@ -191,6 +200,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         bestCover[at] = cover;
         bestUnder[at] = under;
         bestPart[at] = part;
+        held[at] = inHand;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);
         const [red, green, blue] = rgb;
@@ -202,7 +212,16 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
       }
     }
   }
-  return /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
+  const pic = /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
+  pic.held = held;   // 1 where the weapon in hand shows (forgeHeld.js), top row first
+  return pic;
+}
+
+/** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */
+async function builtKept(archive, record, frame, pending) {
+  const pic = await pending;
+  if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
+  return pic;
 }
 
 /**
@@ -234,7 +253,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
           archive, record, frame, studio: true, fileName,
-          build: () => composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks),
+          build: () => builtKept(archive, record, frame, composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks)),
         });
       }
     });
@@ -249,7 +268,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
               archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
-              build: async () => ({ ...(await composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks)), scale: FORGE_MOVES_SCALE }),
+              build: async () => ({ ...(await builtKept(at, record, frame, composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks))), scale: FORGE_MOVES_SCALE }),
             });
           }
         });
@@ -261,7 +280,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, fileName,
-          build: async () => ({ ...(await composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
+          build: async () => ({ ...(await builtKept(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }),
         });
       }
     });

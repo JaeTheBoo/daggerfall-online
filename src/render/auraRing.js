@@ -3603,6 +3603,24 @@ export function auraSpriteBones(fig) {
     'bip01 l calf': null, 'bip01 r calf': null, sunk: at(EOTB_FIGURE.shoulder) < CLOAK_SHOULDER_Y * 0.4, wingBack: WING_SPRITE_BACK * m / EOTB_FIGURE.mpp,
   };
 }
+/** THE BONES A FORGE PICTURE STANDS FOR (`src` armoryPose.js poseFromForge's: its points in its pixels, its
+ *  metres a pixel, its body's scale) - the shoulders, the neck, the head and the chest at the heights the forge drew them
+ *  this frame, a crouch, a swing and a fall included; across them the rest shoulders at its body's size. Null without
+ *  points. Pure. */
+export function auraForgeBones(src) {
+  const p = src?.pts, m = src?.mpp, h = src?.h;
+  if (!p || !(m > 0) || !(h > 0)) return null;
+  const y = (/** @type {number} */ k) => (h - p[k * 4 + 1]) * m, s = src.scale > 0 ? src.scale : 1, half = CLOAK_SHOULDER_HALF * s;
+  const sh = (y(5) + y(6)) / 2;   // POSE_POINTS: head 0, neck 2, chest 3, the shoulders 5 and 6
+  return {
+    'bip01 l upperarm': [-half, sh, 0], 'bip01 r upperarm': [half, sh, 0], 'bip01 neck': [0, y(2), 0], 'bip01 head': [0, y(0), 0],
+    'bip01 spine2': [0, y(3), 0], 'bip01 l calf': null, 'bip01 r calf': null, sunk: false, wingBack: WING_SPRITE_BACK * s,
+  };
+}
+/** Where a forge picture's painted body stands along the view's right from its feet (m) - its chest's offset
+ *  across the picture (auraSpriteAcross's law, off the forge's own point). Pure. */
+export const auraForgeAcross = (src) => (src?.pts && src.mpp > 0 && src.w > 0
+  ? (src.pts[3 * 4] - src.w / 2) * src.mpp * (src.flip ? -1 : 1) : 0);
 /** BACK-HOLSTER (2026-10-30, Mac: "Why is the cape backwards on the side facing?"): where a sprite's PAINTED body stands
  *  along the view's right from its feet (m) - the quad's offset and the picture's chest mark (armoryPose.js poseFromFigure's
  *  `dx`, one law) - or 0. A side view's sword held out stands the body a third of a metre off its feet, and a cape hung
