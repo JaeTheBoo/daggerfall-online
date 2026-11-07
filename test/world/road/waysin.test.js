@@ -201,7 +201,7 @@ test('WAYS-IN the wiring (by source): the build hands the kernel each town\'s ho
   assert.ok(gen.includes('standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet })'), 'a grown town reads its roads out off the roads as painted');
 });
 
-test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every road or track that reaches a town meets one of its streets, and all of them are one road through the town - Deerpath\'s three, a walled city\'s, a hamlet\'s and three villages\' (mutants: the ways unlaid, the parts unjoined)', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
+test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every road or track that reaches a town meets one of its streets, and all of them are one road through the town - Deerpath\'s three, a walled city\'s, a hamlet\'s and three villages\', and every 25th place of the Bay\'s in one road through it (mutants: the ways unlaid, the parts unjoined)', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
   const { loadOnlineGround } = await import('../../../tools/lib/onlineGround.mjs');
   const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { WATER_MASK_TABLE } = await import('../../../src/world/water/waterCorners.js');
@@ -240,4 +240,42 @@ test('WAYS-IN with ARENA2: on the Bay\'s towns as the game builds them, every ro
     assert.ok(parts <= 1, `${name}: its ${into.length} roads in are one road through the town (${parts} parts)`);
   }
   assert.ok(runs >= 3, `${runs} roads into towns read`);
+  // and the Bay's places, every 25th of them: no place's roads in left in pieces through it - a village's two sides, a
+  // temple's or a farm's grass, a city's ring of farms
+  const pieces = [];
+  let swept = 0;
+  const seen = new Set();
+  for (let r = 0; r < g.maps.regionCount; r++) {
+    if (!g.maps.getRegion(r)) continue;
+    for (let l = 0; l < g.maps.getRegion(r).locationCount; l++) {
+      const loc = g.maps.getLocation(r, l), t = loc?.mapTableData;
+      if (!t || !loc.exterior?.exteriorData) continue;
+      const p = longitudeLatitudeToMapPixel(t.longitude, t.latitude), key = `${p.x},${p.y}`;
+      if (seen.has(key) || g.locationAt(p.x, p.y) !== loc) continue;
+      seen.add(key);
+      if (seen.size % 25) continue;
+      const b = await g.ground(loc, p.x, p.y);
+      const road = (i) => !!b.paths[i] && b.tilemap[i] !== 0xff && !WATER_MASK_TABLE[convertTile(b.tilemap[i])], town = (i) => !!b.townGround?.[i] && !b.paths[i];
+      const street = (i) => town(i) && [46, 47, 55, 1].includes(b.tilemap[i] & 0x3f), joined = (i) => road(i) || street(i);
+      const part = new Int32Array(D * D).fill(-1), ins = new Set();
+      let next = 0;
+      for (let s = 0; s < D * D; s++) {
+        if (part[s] >= 0 || !joined(s)) continue;
+        const q = [s];
+        part[s] = next;
+        let comes = false;
+        for (let k = 0; k < q.length; k++) {
+          const i = q[k], x = i % D, y = (i - x) / D;
+          if (road(i) && near(i, town)) comes = true;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const j = x + dx + (y + dy) * D; if (x + dx >= 0 && y + dy >= 0 && x + dx < D && y + dy < D && part[j] < 0 && joined(j)) { part[j] = next; q.push(j); } }
+        }
+        if (comes) ins.add(next);
+        next++;
+      }
+      swept++;
+      if (ins.size > 1) pieces.push(`${loc.name} (${p.x},${p.y}): ${ins.size} pieces`);
+    }
+  }
+  assert.ok(swept > 250, `${swept} places swept`);
+  assert.deepEqual(pieces, [], 'every place\'s roads in one road through it');
 });
