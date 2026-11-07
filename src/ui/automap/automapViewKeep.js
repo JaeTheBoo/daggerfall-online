@@ -13,8 +13,8 @@ function readAll(store) {
 /** The view `store` kept for dungeon `key`, or null. */
 export function readKeptView(store, key) {
   if (!key) return null;
-  const v = readAll(store)[key];
-  return v && typeof v === 'object' ? v : null;
+  const view = readAll(store)[key];
+  return view && typeof view === 'object' ? view : null;
 }
 
 /** Keep `value` as dungeon `key`'s view; the oldest past VIEW_KEEP go. */
@@ -25,7 +25,7 @@ export function writeKeptView(store, key, value) {
     delete all[key];   // re-added last: insertion order is the age
     all[key] = value;
     const keys = Object.keys(all);
-    for (const k of keys.slice(0, Math.max(0, keys.length - VIEW_KEEP))) delete all[k];
+    for (const oldest of keys.slice(0, Math.max(0, keys.length - VIEW_KEEP))) delete all[oldest];
     globalThis.localStorage?.setItem(store, JSON.stringify(all));
   } catch { /* storage full or refused: the view is not kept */ }
 }

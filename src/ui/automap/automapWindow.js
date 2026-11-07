@@ -361,12 +361,12 @@ export function signalAutomapReset() { _resetSignal = true; }
 // player. A host with no `deps.viewKey` (a building) keeps the re-centring.
 const VIEW_STORE = 'dfo.automapViews';
 let _camKey = null;     // the dungeon the live `_cam` was last shown for
-const validCam = (c) => Array.isArray(c?.pos) && c.pos.length === 3 && c.pos.every(Number.isFinite)
-  && (c.viewMode === VIEW_2D || c.viewMode === VIEW_3D);
+const validCam = (cam) => Array.isArray(cam?.pos) && cam.pos.length === 3 && cam.pos.every(Number.isFinite)
+  && (cam.viewMode === VIEW_2D || cam.viewMode === VIEW_3D);
 /** The view a dungeon's map was last closed on, or null. */
 export function keptAutomapView(key) {
-  const v = readKeptView(VIEW_STORE, key);
-  return validCam(v?.cam) ? v : null;
+  const kept = readKeptView(VIEW_STORE, key);
+  return validCam(kept?.cam) ? kept : null;
 }
 
 /** Probe surface: the live persistent camera, or null before any open. */

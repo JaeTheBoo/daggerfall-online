@@ -1755,18 +1755,18 @@ export function createAutomapSheet(deps = {}) {
 
     /** The view this dungeon's map was closed on (floor, turn, centre, zoom), or null. A flat view is not a solid one. */
     keptView(limits) {
-      const k = readKeptView(SHEET_VIEW_STORE, deps.viewKey);
-      if (!k || !!k.solid !== solidOn || ![k.cx, k.cy, k.scale].every(Number.isFinite) || k.scale <= 0) return null;
-      const f = ensureFrame();
-      if (Number.isInteger(k.index) && k.index >= 0 && k.index < f.sheets.length) { index = k.index; cut = null; }
+      const kept = readKeptView(SHEET_VIEW_STORE, deps.viewKey);
+      if (!kept || !!kept.solid !== solidOn || ![kept.cx, kept.cy, kept.scale].every(Number.isFinite) || kept.scale <= 0) return null;
+      const levelFrame = ensureFrame();
+      if (Number.isInteger(kept.index) && kept.index >= 0 && kept.index < levelFrame.sheets.length) { index = kept.index; cut = null; }
       if (solidOn) {
-        if (Number.isFinite(k.yaw)) orbit.yaw = orbit.goalYaw = k.yaw;
-        if (Number.isFinite(k.pitch)) orbit.pitch = orbit.goalPitch = Math.max(ORBIT.pitchMin, Math.min(ORBIT.pitchMax, k.pitch));
-        viewFloor = Number.isInteger(k.viewFloor) && f.floors[k.viewFloor] ? k.viewFloor : null;
+        if (Number.isFinite(kept.yaw)) orbit.yaw = orbit.goalYaw = kept.yaw;
+        if (Number.isFinite(kept.pitch)) orbit.pitch = orbit.goalPitch = Math.max(ORBIT.pitchMin, Math.min(ORBIT.pitchMax, kept.pitch));
+        viewFloor = Number.isInteger(kept.viewFloor) && levelFrame.floors[kept.viewFloor] ? kept.viewFloor : null;
         framedAt = { yaw: orbit.yaw, pitch: orbit.pitch };
         wantHome = false; wantMe = false; floorShift = 0;
       }
-      return viewCentredOn(k.cx, k.cy, k.scale, limits);
+      return viewCentredOn(kept.cx, kept.cy, kept.scale, limits);
     },
     /** Keep the view the map was closed on, for this dungeon's next open. */
     keepView(view, paper) {
