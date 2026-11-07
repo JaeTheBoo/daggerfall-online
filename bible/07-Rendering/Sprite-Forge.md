@@ -460,7 +460,8 @@ is graded on its own onto the palette's dark reds (`SET_GRADE`), a red-brown thr
 only at its brightest, never the bright reds. Which pieces are crimson it names (`trim_pieces`): the shoulders, the
 bracers, the knees, the shins and the boots.
 
-The brotherhood's hood fits close round the head, hardly peaked, its face open (`hood_fit`), its cowl round the neck.
+The brotherhood's hood fits close round the head, hardly peaked, its face open (`hood_fit`), its edges in its black
+and its cowl round the neck.
 Four crimson plates are layered in a V across the breast, their feet rolled black (`vplates`, `vplates_slot`), and a
 crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
 (`belt_studs`), and the jacket is fitted under it: no skirt, no sash. Its shoulders are small crimson caps, rimmed

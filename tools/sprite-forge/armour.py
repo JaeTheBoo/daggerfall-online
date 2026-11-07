@@ -1879,9 +1879,10 @@ def helm(parts, fit, mat):
                          point=s.get('helm_point', 0.05 if close else 0.16))
         sides = cap_band(m, c0, R, (-1.2, low), (front + 0.85, front + TAU - 0.85), thick, S_LEATHER, tilt=lean,
                          rows=8, cols=24)
-        tube(m, _out(crown, 0, 0.002)[0], 0.0045, S_STRAP, n=5, closed=True)   # its brow turned back
+        edge = S_LEATHER if s.get('crimson') else S_STRAP   # the brotherhood's in its black: its straps are crimson
+        tube(m, _out(crown, 0, 0.002)[0], 0.0045, edge, n=5, closed=True)   # its brow turned back
         for j in (0, sides.shape[1] - 1):   # and the face's edge down each side
-            tube(m, sides[:, j], 0.0045, S_STRAP, n=5)
+            tube(m, sides[:, j], 0.0045, edge, n=5)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
     tilt = rot((1, 0, 0), -8 if make == 'elven' else 0)
