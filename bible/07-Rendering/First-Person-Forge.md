@@ -391,6 +391,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **Fighters up close.** The Fighters Guild's set is polished silver in its own steels (`FIGHTERS_STEEL`), lit high
   and never grey (`grade`). A bar crosses its knuckles, its edges are rolled, and the kick's leggings are its dark
   blue under-cloth (`cloth_legs`).
+- **Knights up close.** The knightly orders' set is bright plate in its own steels (`KNIGHT_STEEL`), lit higher
+  than the fighters' and never grey (`grade`). A ridge crosses its knuckles, and the kick's leggings are its dark blue
+  under-cloth (`cloth_legs`).
 - **Brotherhood up close.** The Dark Brotherhood's set wears a black leather glove, a black sleeve and black breeches
   (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in crimson, banded black three times round
   (`bracer`). Its boots are crimson. Its own leathers (`glove_leather`, `boot_leather`) are graded on their own
