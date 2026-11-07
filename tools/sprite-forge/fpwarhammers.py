@@ -32,18 +32,18 @@ ACCENT, GLOW, GRIP = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1, len(fpwar
 SURFACE = {
     'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.12, (0.48, 0.54)),
     'Elven': (0.12, (0.48, 0.54)), 'Dwarven': (0.12, (0.49, 0.53)), 'Mithril': (0.3, (0.44, 0.56)),
-    'Adamantium': (0.1, (0.49, 0.53)), 'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)),
+    'Adamantium': (0.1, (0.49, 0.53)), 'Ebony': (0.1, (0.49, 0.53)), 'Orcish': (1.6, (0.24, 0.66)),
     'Daedric': (0.6, (0.36, 0.6)),
 }
 # a metal's dents and blotches, each so many to a metre, where they are coarser than Daggerfall's: the marks of a
 # smith's hammer, a few pixels across, where a finer grain greys out to speckle
 GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0), 'Dwarven': (100.0, 160.0), 'Silver': (100.0, 160.0),
-         'Elven': (100.0, 160.0)}
+         'Elven': (100.0, 160.0), 'Ebony': (100.0, 160.0)}
 # a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its fittings hammered as
 # the head is; or (None) its haft sheathed in the metal, smooth, where a long sleeve hammered would read as scales.
 # Neither casts a shadow: under a light grazing the head they would lay a dark band across it
 HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095)),
-        'Dwarven': None, 'Adamantium': None, 'Silver': None, 'Elven': None}
+        'Dwarven': None, 'Adamantium': None, 'Silver': None, 'Elven': None, 'Ebony': None}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -525,18 +525,50 @@ def _adamantium(S):
 
 
 def _ebony(S):
-    """Volcanic glass, faceted: a hexagonal head, its face cut to a faceted cap, a wedge behind it drawn out to a tall
-    edge, and a hexagonal spike on top leaning to the face."""
+    """Ebony, black glass worked sharp: a heavy faceted hammer on a short neck, a fin standing up along its top; a long
+    blade behind, edged above and below, curving back and up to a point; a round boss on each side of the eye, a
+    spiral wound on it. An engraved sleeve, ringed, runs down the haft from the head, a spiral of wire wound up it;
+    below it the haft is sheathed black, a wrap's ridge wound down it."""
     L, H, D, zb = _dims(S)
-    hy, hz = 0.48 * D, 0.5 * H
-    zc, hexa = zb + hz * np.sin(np.pi / 3), section('hex', hy, hz)
-    wedge = [across(L * x, section('square', w * D, h * H), zc, 1.0, dz * H)
-             for x, w, h, dz in ((-0.16, 0.4, 0.42, 0.0), (-0.3, 0.2, 0.58, 0.04), (-0.5, 0.02, 0.72, 0.1))]
-    out = [bar(-0.18 * L, 0.3 * L, hexa, zc, HEAD),
-           loft([across(L * x, hexa, zc, s) for x, s in ((0.3, 1.0), (0.42, 1.12), (0.48, 0.75))], HEAD),
-           loft(wedge, HEAD),
-           spike(zc + hz * np.sin(np.pi / 3) - 0.001, 0.06, 0.012, HEAD, lean=0.012, sides='hex')]
-    return out, 'plain', False
+    hy, hz = 0.32 * D, 0.5 * H
+    zc = zb + hz
+    sec = section('chamfer', hy, hz, 0.3)
+    gem = section('chamfer', hy, hz, 0.45)
+    out = [bar(-0.12 * L, 0.12 * L, sec, zc, HEAD),
+           loft([across(L * x, gem, zc, s) for x, s in
+                 ((0.12, 0.78), (0.2, 0.78), (0.27, 1.18), (0.4, 1.24), (0.47, 1.0), (0.49, 0.8))], HEAD)]
+    fin = np.array([[-0.004, 0.0], [0.0, -0.0025], [0.004, 0.0], [0.0, 0.0025]])   # a thin blade standing on the face
+    out.append(loft([up(zc + 1.1 * hz, fin * 8.0, x=0.34 * L), up(zc + 1.1 * hz + 0.028, fin * 3.0, x=0.31 * L),
+                     np.array([[0.27 * L, 0.0, zc + 1.1 * hz + 0.045]])], HEAD))
+    blade = [(-0.1, 0.46, 0.0), (-0.24, 0.4, 0.08), (-0.38, 0.3, 0.26), (-0.5, 0.2, 0.52), (-0.58, 0.11, 0.76)]
+    out.append(loft([across(L * x, lozenge(0.42 * hy, h * H), zc, 1.0, dz * H) for x, h, dz in blade]
+                    + [np.array([[-0.66 * L, 0.0, zc + 0.98 * H]])], HEAD))
+    for side in (-1.0, 1.0):   # the eye's bosses, a spiral wound on each
+        y = side * (hy + 0.0012)
+        out.append(boss(np.array([0.0, y, zc]), side, 0.016, 0.004, HEAD))
+        t = np.linspace(0.0, 3.2 * np.pi, 14)
+        pts = [(np.cos(a) * r, y + side * 0.0045, zc + np.sin(a) * r) for a, r in zip(t, np.linspace(0.002, 0.011, 14))]
+        out += [strut(a, b, 0.0012, HEAD) for a, b in zip(pts[:-1], pts[1:])]
+    return out + _engraved(S), 'socket', False
+
+
+def _engraved(S, sleeve=0.16, turns=4.0):
+    """Ebony's haft: an engraved sleeve `sleeve` down from the head, flaring into it, ringed at both ends and twice
+    between, a spiral of wire wound up it; below it the haft sheathed black to its end, a wrap's ridge wound down it,
+    and a ring over the hands."""
+    top, r0 = S['haft_len'], S['haft_r']
+    r1 = r0 * S['haft_taper']
+    zb = top + S['collar_len']
+    girth = lambda z: r0 + (r1 - r0) * np.clip(z / top, 0.0, 1.0)  # noqa: E731
+    sec, rnd = section('chamfer', 1.0, 1.0, 0.35), section('round', 1.0, 1.0, n=12)
+    lo = zb - sleeve
+    out = [loft([up(z, sec, girth(z) * k) for z, k in ((lo, 1.16), (zb - 0.012, 1.2), (zb, 1.5))], COLLAR)]
+    for z in (lo + 0.005, lo + sleeve / 3, lo + 2 * sleeve / 3, S['ring_at']):
+        out.append(loft([up(z - 0.006, sec, girth(z) * 1.3), up(z + 0.006, sec, girth(z) * 1.3)], COLLAR))
+    out += _helix(lo + 0.012, zb - 0.015, 2.5, lambda z: girth(z) * 1.2, 0.0014, COLLAR)
+    out.append(loft([up(z, rnd, girth(z) * 1.06) for z in np.linspace(-S['haft_below'], lo, 10)], COLLAR))
+    out += _helix(-S['haft_below'], lo, turns, lambda z: girth(z) * 1.07, 0.0022, COLLAR)
+    return out
 
 
 def _orcish(S):
@@ -643,7 +675,8 @@ def own_grade(metal):
     graded up close (armour.py `CLOSE_UP`): each frame's light share for share onto them, never grey, so the game lays
     no dye on it. Dwarven's head and sleeve its bronze, not the dye's lemon; adamantium's shard its polished steels, its
     band and sleeve the same steels lit pale, its points and bands gold; elven's gold, its wrap its leather's copper.
-    Silver's is still grey for its dye, graded down the band as its armour is, its haft's wrap on the palette's navy.
+    Silver's and ebony's are still grey for their dye, graded as their armour is (silver's down the band, ebony's
+    black through most of its light), silver's haft's wrap on the palette's navy.
     None where the forge leaves Daggerfall's grade."""
     import bpy  # noqa: F401  (armour.py reads mathutils, which Blender brings)
     import armour
@@ -654,6 +687,7 @@ def own_grade(metal):
                   'hammer_grip': {'ramp': [*WRAP, *armour.ELVEN_COPPER]}},
         'Silver': {'hammer_head': plate('Silver'), 'hammer_collar': plate('Silver'),
                    'hammer_grip': {'ramp': [*NAVY[0], *NAVY[1]]}},
+        'Ebony': {'hammer_head': plate('Ebony'), 'hammer_collar': plate('Ebony')},
         'Adamantium': {'hammer_head': {**plate('Adamantium'), 'share': SHARD},
                        'hammer_collar': {**plate('Adamantium'), 'colours': armour.KNIGHT_STEEL},
                        'hammer_accent': {**plate('Adamantium'), 'colours': armour.ELVEN_GOLD}},

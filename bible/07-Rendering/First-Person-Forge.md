@@ -489,14 +489,15 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The other makes.** Silver is a round, ringed hammer with a horn behind and a spike on top, its haft wrapped navy;
   elven a beak of a hammer with a feathered wing swept up behind, its haft wrapped and latticed in gold; dwarven a
   framed eye block between two ribbed drums, its haft sheathed in the metal; mithril a small round face, a long square
-  pick and a tall spike; adamantium a dark shard in a gold-crowned band on a pale haft; ebony a faceted hexagon with a
-  wedge behind; orcish a studded face, a hooked spike and iron straps; daedric a clawed face, a sweeping horn and
-  glowing veins.
+  pick and a tall spike; adamantium a dark shard in a gold-crowned band on a pale haft; ebony a faceted hammer with a
+  long edged blade curving up behind, its haft sheathed black; orcish a studded face, a hooked spike and iron straps;
+  daedric a clawed face, a sweeping horn and glowing veins.
 - **Warhammers in the forge's own colours.** Elven's, dwarven's and adamantium's metal is not dyed: it is graded as
   their armour's plate is up close (`armour.py` `CLOSE_UP`), each frame's light share for share onto the forge's own
   colours, never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). Each is graded by each face's tone, its
   texture laid back at half its contrast (`detail`): stretched texel by texel, the render's noise on a shaded sleeve
-  came out as speckle. Silver's stays grey for its dye but is graded down the band as its armour is.
+  came out as speckle. Silver's and ebony's stay grey for their dye, graded as their armour is: silver's down the band,
+  ebony's black through most of its light.
 - **Each make's colours.** Elven's head and sleeve are its gold (`ELVEN_GOLD`), its wrap its leather's copper held in
   its umbers (`WRAP`). Dwarven's head and haft are its bronze (`DWARVEN_BRONZE`), not the dye's lemon. Adamantium's
   shard is its polished steels held dark as stone (`SHARD`), its band and haft the same steels lit pale
