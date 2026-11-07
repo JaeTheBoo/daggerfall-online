@@ -37,6 +37,11 @@ EXTRA = {
     'notches_from': 0.5,
     'notches_to': 0.8,
     'notches_edge': 1.0,
+    'steps': 0.0,       # an edge stepping out `steps_n` times between `steps_from` and `steps_to`, each step a short
+    'steps_n': 0.0,     # ramp rising this much over the half-width: an Orsimer blade's widening in angled shoulders
+    'steps_from': 0.35,
+    'steps_to': 0.65,
+    'steps_edge': 1.0,
     'flare': 0.0,       # the back edge's widening toward the point, over the half-width: a cleaver's or falchion's
     'clip': 0.0,        # the share of the point the back edge cuts straight across: a clipped point
     'ridge': 0.0,       # the middle raised over the flats, over the half-thickness: a diamond's ridge
@@ -49,6 +54,8 @@ EXTRA = {
     'fins': 0.0,        # a fin either side wrapping the root this share of the length, flaring past the edge at its
     'fin_out': 0.03,    # foot by `fin_out` (m), its ribs cut in the groove's metal: an Altmer blade's fletching
     'motifs': 0.0,      # this many pale drops inlaid down the ridge from the root, each face (the whole sword's only)
+    'bend': 0.0,        # the whole sword's curve past `curve`: first person keeps near the straight blade its frames
+                        # were fitted to, where a hard bend shortens a swing's reach and blunts the point
     'patina': 0.0,      # the flats in the groove's darker metal, so the bevels stand out bright round them
 }
 
@@ -79,10 +86,10 @@ LOOK = {
     # Dunmer: narrow at the root, swelling past its middle, its point swept over; black flats inside bright bevels
     'Ebony': {'blade_w': 0.05, 'curve': 0.05, 'narrow': 1.0, 'leaf': 0.4, 'leaf_at': 0.62, 'tip': 0.22,
               'tip_k': 1.4, 'ridge': 0.3, 'bevel': 0.4, 'fuller_w': 0.0, 'groove': 1.0, 'patina': 1.0},
-    # Orsimer: heavy, flaring to a clipped tip, hooked spikes on the back
-    'Orcish': {'blade_len': 0.94, 'blade_t': 0.38, 'narrow': 1.0, 'tip': 0.17, 'tip_k': 1.0, 'clip': 0.8,
-               'flare': 0.35, 'bevel': 0.45, 'spikes': 0.45, 'spikes_n': 3, 'spikes_from': 0.2, 'spikes_to': 0.62,
-               'spikes_edge': -1.0, 'fuller_w': 0.25, 'fuller_d': 0.3, 'fuller_len': 0.4},
+    # Orsimer: a scimitar, narrow at the root, both edges stepping out twice toward a long point swept over
+    'Orcish': {'blade_w': 0.056, 'curve': 0.0, 'bend': 0.16, 'narrow': 1.0, 'tip': 0.3, 'tip_k': 1.2, 'bevel': 0.45,
+               'ridge': 0.2, 'fuller_w': 0.0, 'steps': 0.3, 'steps_n': 2, 'steps_from': 0.36, 'steps_to': 0.64,
+               'steps_edge': 0.0},
     # Daedric: a flame's waves on the front edge, barbs down the back, glowing veins inside both bevels
     'Daedric': {'blade_w': 0.062, 'narrow': 0.76, 'tip': 0.3, 'tip_k': 1.3, 'ridge': 0.35, 'bevel': 0.4,
                 'wave': 0.16, 'waves': 4.5, 'wave_edge': 1.0, 'spikes': 0.55, 'spikes_n': 5, 'spikes_from': 0.06,
@@ -114,6 +121,9 @@ def _edge(S, s, side):
         hw = hw * (1 + S['wave'] * np.sin(np.pi * body) * np.sin(2 * np.pi * S['waves'] * body))
     if S['flare'] and side < 0:
         hw = hw * (1 + S['flare'] * body ** 1.5)
+    if S['steps'] and S['steps_n'] and S['steps_edge'] in (0.0, float(side)):
+        at = np.linspace(S['steps_from'], S['steps_to'], int(S['steps_n']))
+        hw = hw * (1 + S['steps'] * sum(np.clip((s - a) / 0.025, 0.0, 1.0) for a in at))
 
     def run(key):   # where along the blade a run of `key`s lies, and how far into its own each point is (0 to 1)
         a, b = S[f'{key}_from'], S[f'{key}_to']
@@ -149,7 +159,7 @@ def long_blade(S, metal='Steel', rows=ROWS, fins=False):
     mean = (halves[1] + halves[-1]) / 2
     ht = mean * S['blade_t']
     z = s * S['blade_len']
-    sweep = S['curve'] * S['blade_len'] * s * s
+    sweep = (S['curve'] + (S['bend'] if fins else 0.0)) * S['blade_len'] * s * s
 
     def fade(length):   # a groove runs from the guard, shallowing to nothing over its last fifth
         end = max(length, 1e-3)

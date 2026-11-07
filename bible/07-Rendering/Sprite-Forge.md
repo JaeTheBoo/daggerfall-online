@@ -102,13 +102,15 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
   Dunmer's black spikes. Orcish is the Orsimer's horns, studs and claws. Daedric is horns, barbs and a glow.
 - **A sword's own colour.** A sword may draw its blade in a colour of its own (`LOOK` `blade`), which its hilt
-  shares. Elven's is gold. Dwarven's is a dull olive brass over a dark grip. Mithril's is its dye's brightest blue,
-  as its armour wears it, on an arming sword's hilt: a curved guard and a wheel pommel, each panelled in a chequer
-  (`_ladder`), over a banded leather grip. Adamantium's is its armour's steel, on an S-guard: a crowned block, one
-  arm swept up toward the blade and one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on
-  the whole sword only). Ebony's blade is a satin silver-grey (`blade_rough`) round near-black flats (`groove`).
-  Its hilt has no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), and
-  a beaked cap.
+  shares. Elven's is gold and dwarven's a dull olive brass. Mithril's is its dye's brightest blue, adamantium's its
+  armour's steel, orcish's its dye's greens. Ebony's is a satin silver-grey (`blade_rough`) round near-black flats
+  (`groove`), so it reads black with silver edges, as its armour does.
+- **A sword's own hilt.** Mithril's is an arming sword's: a curved guard and a wheel pommel, each panelled in a
+  chequer (`_ladder`), over a banded leather grip. Adamantium's is an S-guard: a crowned block, one arm swept up and
+  one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on the whole sword only). Ebony's has
+  no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), a beaked cap.
+  Orcish's scimitar is bent hard on the whole sword (`blades.py` `bend`). A crescent claw hooks down outside the
+  bend over a hide ruff, above a cross-thonged grip and a broad flared cap.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed

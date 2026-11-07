@@ -32,7 +32,8 @@ LOOK = {
                    'inlay': (205, 205, 224), 'metallic': 0.75, 'rough': 0.3},
     'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'blade': (124, 124, 132),
               'groove': (34, 33, 38), 'inlay': (150, 150, 156), 'blade_rough': 0.35, 'metallic': 0.5, 'rough': 0.08},
-    'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'metallic': 0.55, 'rough': 0.6},
+    'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'blade': (58, 92, 36),
+               'metallic': 0.55, 'rough': 0.6},
     'Daedric': {'metal': (70, 20, 16), 'fit': (52, 14, 12), 'grip': (22, 10, 10), 'glow': (255, 90, 20),
                 'metallic': 0.7, 'rough': 0.25},
 }
@@ -533,25 +534,23 @@ def _ebony(P):
 
 
 def _orcish(P):
-    f = P['fit']
-    obs = [_bar('sword_guard', 0.074, 0.032, f, 'square', 0.0115, 0.015, flare=1.15)]
-    obs += mirror_x(lambda x, s: sweep(f'sword_horn_{s}', [(0.066 * x, 0, 0.032), (0.084 * x, 0, 0.042),
-                                                           (0.098 * x, 0, 0.062), (0.1 * x, 0, 0.084),
-                                                           (0.094 * x, 0, 0.1)], section('round', 0.011, 0.012, 14),
-                                       f, scale=lambda t: (1 - 0.85 * t,) * 2, point=True))
-    for x in (-0.045, 0.0, 0.045):   # studs hammered into the bar's faces
-        obs += [rivet(f'sword_stud_{x:+.3f}_F', (x, -0.0148, 0.032), f, r=0.005, face=-1.0),
-                rivet(f'sword_stud_{x:+.3f}_B', (x, 0.0148, 0.032), f, r=0.005, face=1.0)]
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.018, P['grip'], aspect=1.1, wrap='strip', pitch=0.028,
-                    depth=0.0018))
-    obs.append(collar('sword_knot', GRIP_FOOT + 0.012, 0.012, 0.022, P['grip'], aspect=1.1, beads=1))
-    obs.append(lathe('sword_pommel', [(0.01, -0.172), (0.016, -0.178), (0.019, -0.19), (0.016, -0.202),
-                                      (0.01, -0.208), (0.0, -0.21)], f, sides=10))
-    obs += [_spike(f'sword_claw_{k}', [(0.014 * math.cos(a), 0.014 * math.sin(a), -0.19),
-                                        (0.026 * math.cos(a), 0.026 * math.sin(a), -0.202),
-                                        (0.024 * math.cos(a), 0.024 * math.sin(a), -0.226)], 0.0045, f, 'round')
-            for k, a in enumerate(np.linspace(0, 2 * math.pi, 4, endpoint=False) + math.pi / 4)]
-    obs.append(_spike('sword_spike', [(0, 0, -0.205), (0, 0, -0.245)], 0.006, f, 'round'))
+    """The Orsimer's: no cross bar, a hooked claw swept down from the root's convex edge toward the pommel; a ruff of
+    hide round the root; a grip of crossed leather thongs; and a broad flared cap, flat across the blade's faces. All
+    in the blade's olive metal (its own, where its daggers keep the look's)."""
+    import materials
+    f = P['blade']
+    hide = materials.plain('haft.Orcish.hide', _linear((52, 36, 24)), rough=0.85, spec=0.2)
+    thong = materials.plain('haft.Orcish.thong', _linear((70, 48, 32)), rough=0.75, spec=0.25)
+    obs = [block('sword_guard', (0.0, 0.0, 0.036), (0.034, 0.018, 0.018), f, bevel=0.35)]
+    claw = [(0.012, 0.052), (0.036, 0.05), (0.054, 0.04), (0.066, 0.022), (0.069, 0.0), (0.064, -0.02),
+            (0.054, -0.036), (0.055, -0.016), (0.052, 0.002), (0.044, 0.018), (0.032, 0.028), (0.014, 0.03)]
+    obs.append(_plate('sword_claw', claw, 0.0, 0.016, f, bevel=0.2))   # a crescent outside the blade's bend
+    obs.append(lathe('sword_ruff', [(0.0, 0.032), (0.019, 0.032), (0.022, 0.026), (0.021, 0.018), (0.024, 0.012),
+                                    (0.018, 0.006), (0.0, 0.006)], hide, sides=14, smooth=False))
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.012, 0.0145, thong, wrap='cross', pitch=0.022, depth=0.0016))
+    obs.append(lathe('sword_pommel', [(0.0, -0.164), (0.012, -0.164), (0.014, -0.172), (0.02, -0.182),
+                                      (0.034, -0.192), (0.042, -0.198), (0.04, -0.205), (0.026, -0.209),
+                                      (0.0, -0.21)], f, sides=20, squash=0.5))
     return obs, 0.044
 
 
