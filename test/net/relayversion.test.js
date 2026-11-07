@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world306: 'bffcb01fea49a9ac411d2fa0b55cd238511bb88cefdc561f7a52de96c7d009aa',   // a Moderator may /tp @player and /tpa (staffCommands.js mayTeleport)
   world305: '8a07ed699c53518300806303dbc973a7fa346b716ffc4e64b275e7ea12947053',   // the Moderator title joins TITLES (net/identityToken.js)
   world304: '4005d49fbdbaffd87f75aac569d5f5b27a198bea8d71900d496b9c5b91b818e8',   // the toybox: a developer's ghost frame (server/src/staffGhost.js), a toybox event's fields and moments (net/staffEvent/toyboxEvent.js), and a Dragon Attack's called dragon (net/dragon/dragonLaw.js dragonCalledOf, server/src/dragonFights.js), and an Invasion hosted by its city's cell (net/invasion/, server/src/invasionFights.js), its boss's three phases and telegraphed blows (net/invasion/invasionBlows.js)
   world303: '730253f46ca23d1ef7525ba9c3428e2cc3915b7fdfcf093edd06c871bbb482c7',   // the live event word `newera` joins LIVE_EVENTS and LIVE_EVENT_RELAY_MIN
