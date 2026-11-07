@@ -28,7 +28,7 @@ in or of anywhere, and a song not yet known three times in four (`songSheetFind`
 **Playing** (`instrumentPlay.js`). With an instrument up, the ninth hotbar key opens the songbook and the tenth stops a
 song. The songbook (`src/ui/songStage.js`) lists the songs near the player with a part free for the instrument held,
 then every song known. Keys 1 to 8 choose a row and the ninth turns the page. A song begun alone starts the lane's lead
-(`LANE_LEAD_S`) away. The part played is the held instrument's.
+(`LANE_LEAD_S`) away. The part played is the held instrument's, and raising another instrument stops the song.
 
 **The lane.** Each key has a column, and each note falls to the line as its moment comes. A press within
 `HIT_GREAT_S` of its note is great, within `HIT_GOOD_S` good, and a note past its window unpressed is a miss
@@ -44,7 +44,8 @@ lane can show whole (`joinBar`). No sheet is needed to join.
 
 **The parts, in time.** Every part but the player's own is played from its score: each note is asked for
 `SCHEDULE_AHEAD_S` ahead on the audio clock, at its player's place (`audio.js` `play3d`'s `at`). Parts within
-`MUSIC_EARSHOT_M` (30 m) are heard and fall off as the peers' own sounds do. A part played below `PATCHY_BELOW` quality
+`MUSIC_EARSHOT_M` (30 m) are heard and fall off as the peers' own sounds do, through the place's scope for them
+(`setPeerMusicScope`), so a place that hears the others quieter hears their songs so too. A part played below `PATCHY_BELOW` quality
 is patchy to the others: its notes drop as its quality falls (`notePlayed`). A free note, played with no song, reaches
 the others the moment it is struck.
 
@@ -86,7 +87,7 @@ is played near, the band rests and leaves the room to it.
 **The minstrel.** The living world's minstrel plays its instrument, seeded by its name (`minstrelKindOf`). In its tavern
 evening it plays the room's set with the room's own musicians (`src/scenes/livingWorld/livingIndoors.js`). At the
 market it busks a set of its own (`src/systems/livingWorld/livingTown.js`). While it plays, it stands as Daggerfall's
-musician of its instrument. Spoken to, it offers the sheet of a song the player does not know, for `SONG_SHEET_PRICE`
+musician of its instrument. Spoken to, it offers the sheet of a song the player neither knows nor carries, for `SONG_SHEET_PRICE`
 (60 gold) (`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from
 a song's home finds it.
 
@@ -94,14 +95,16 @@ a song's home finds it.
 
 **The pose** (`src/net/wire.js` `validPose`). It carries `ik` the instrument up, `in` the free notes played (a count
 times 16 and the last note), and the song: `ps` its index, `pp` the part, `pt` its start modulo `POSE_SONG_TS_MOD`, `pq`
-its quality. Each is bounded and omitted with none up. A change goes out at once (`poseChanged`), but not the quality,
-which rides the heartbeat. Another player's instrument is heard through `src/net/peer/peerMusic.js`. A note before their
+its quality in tens. Each is bounded and omitted with none up. A change goes out at once (`poseChanged`), the quality's
+too: a listener drops a pose that says nothing new, so a quality only on the heartbeat would never reach it. Another player's instrument is heard through `src/net/peer/peerMusic.js`. A note before their
 name shows they play a song (`src/ui/nameLayer.js`).
 
 **The shared clock** (`src/net/sharedClock.js`). The welcome sets it roughly. The relay then answers a ping in any room
 (`clk`, the Room's `_clockFrame`), and the clock takes the median of a burst of samples, each the relay's time less the
 round trip's middle (the Elite Breach's law, `src/net/eliteGates/egClock.js`). A relay before `CLOCK_RELAY_MIN` closes
-the socket on `clk`, so a client sends it none.
+the socket on `clk`, so a client sends it none. Each ping wakes the room's relay, which a quiet room is let sleep
+between poses, so the pings go only while an instrument is up or another player's song is in earshot
+(`setSharedClockWanted`). A new room takes fresh samples, and the corrected offset stands until they come.
 
 ## The hosts
 

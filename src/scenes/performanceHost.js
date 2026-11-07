@@ -9,10 +9,10 @@ import { music } from '../systems/music.js';
 import { hudText } from '../systems/notify.js';
 import { t } from '../systems/textManager.js';
 import { playerDoor } from '../systems/playerDoor.js';
-import { sharedNowMs } from '../net/sharedClock.js';
+import { sharedNowMs, setSharedClockWanted } from '../net/sharedClock.js';
 import { heldInstrument, currentPerformance, keepPerformance, instrumentPose } from '../systems/instruments/instrumentPlay.js';
 import { performanceQuality } from '../systems/instruments/performance.js';
-import { liveMusicFrame, joinableSongs } from '../systems/instruments/liveMusic.js';
+import { liveMusicFrame, joinableSongs, playersSongNear } from '../systems/instruments/liveMusic.js';
 import { createSongStage, songBuffWords } from '../ui/songStage.js';
 
 /** @type {ReturnType<typeof createSongStage> | undefined} */
@@ -49,6 +49,7 @@ export function performanceFrame({ say = hudText, doc = globalThis.document } = 
       entity: playerDoor()?.player?.() ?? null,
       onBuff: (/** @type {any} */ song, /** @type {string} */ key) => say(PERFORMANCE_TEXT.buff(song.title, songBuffWords(key))),
     });
+    setSharedClockWanted(!!kind || !!perf || playersSongNear());   // the clock's pings only while music is in play
     if (stage === undefined && (kind || perf)) stage = createSongStage({ doc, now: sharedNowMs });
     stage?.frame({ perf, nowMs, kind, joinable: joinableSongs() });
   } catch (e) {

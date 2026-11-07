@@ -86,6 +86,13 @@ const groupKey = (/** @type {{ song: number, startMs: number }} */ member) => `$
 export const notePlayed = (/** @type {number} */ quality, /** @type {string} */ seed, /** @type {number} */ i) =>
   quality >= PATCHY_BELOW || nameHash(`${seed}#${i}`) / 4294967296 < Math.max(0.35, quality / PATCHY_BELOW);
 
+/** How a peer's part is heard: through the place's scope for the peers' sounds (net/peer/peerFx.js peerHeard, set by
+ *  net/remotePlayers.js), so a place that hears the others quieter hears their songs so too. */
+let _peerScope = (/** @type {() => any} */ run) => run();
+export const setPeerMusicScope = (/** @type {(run: () => any) => any} */ scope) => {
+  _peerScope = typeof scope === 'function' ? scope : (run) => run();
+};
+
 /** Each source's place in its part: the song it was scheduled for, and the next note not yet asked for. */
 const _sched = new Map();
 /** The songs heard: by group, `{ song, startMs, endMs, heard, parts, quality }`. */
@@ -93,7 +100,10 @@ const _hearing = new Map();
 let _lastMs = null;
 let _joinable = /** @type {Array<{ song: string, startMs: number, fromBar: number, d: number }>} */ ([]);
 let _held = false;
+let _playersNear = false;
 
+/** Whether a song played by another player was in earshot on the last frame (the shared clock is wanted). */
+export const playersSongNear = () => _playersNear;
 /** The songs near me with a part free for an instrument of kind `kind` that I am not in: nearest first. */
 export const joinableSongs = () => _joinable;
 /** Whether live music held the room's music on the last frame. */
@@ -113,12 +123,14 @@ function schedulePart(/** @type {any} */ member, /** @type {number} */ nowMs, /*
     const i = place.next++;
     if (at < nowMs - 50 || ctxNow == null) continue;   // a note gone by is not played late
     if (member.who === 'peer' && !notePlayed(member.quality, seed, i)) continue;
-    sound(member.part, n.key, member.pos, ctxNow + (at - nowMs) / 1000);
+    const play = () => sound(member.part, n.key, member.pos, ctxNow + (at - nowMs) / 1000);
+    if (member.who === 'peer') _peerScope(play);
+    else play();
   }
 }
 
 /** A note of `kind` at `pos`, starting at `at` on the audio clock. */
-export function soundLiveNote(/** @type {string} */ kind, /** @type {number} */ key, /** @type {number[]} */ pos, /** @type {number} */ at, a = audio) {
+export function soundLiveNote(/** @type {string} */ kind, /** @type {number} */ key, /** @type {number[]} */ pos, /** @type {number} */ at, /** @type {any} */ a = audio) {
   const k = voiceKey(kind, key);
   const samples = voiceSamples(kind, key);
   if (!samples || !a.registerSamples(k, samples, VOICE_RATE)) return undefined;
@@ -138,6 +150,7 @@ export function liveMusicFrame({ nowMs, mine, kind, listener, entity, ctxNow = a
   _lastMs = nowMs;
   _joinable = [];
   _held = false;
+  _playersNear = false;
   if (!listener) return false;
   const myPos = [listener.x, listener.y, listener.z];
   const all = members(nowMs, mine, myPos);
@@ -160,6 +173,7 @@ export function liveMusicFrame({ nowMs, mine, kind, listener, entity, ctxNow = a
     const near = Math.min(...band.map((member) => dist(member.pos, listener)));
     const playing = nowMs >= startMs - LANE_LEAD_S * 1000 && nowMs <= endMs;
     const resting = guest && band.every((member) => member.who === 'npc');
+    if (near <= MUSIC_EARSHOT_M && band.some((member) => member.who === 'peer')) _playersNear = true;
     if (playing && near <= MUSIC_HOLD_M) _held = true;
     for (const member of band) {
       seen.add(member.id);
@@ -196,4 +210,6 @@ export function _resetLiveMusicForTests() {
   _lastMs = null;
   _joinable = [];
   _held = false;
+  _playersNear = false;
+  _peerScope = (run) => run();
 }

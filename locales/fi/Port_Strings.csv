@@ -1230,7 +1230,7 @@ instruments.lore.flute,"Puksipuinen huilu, jota pidetään sivulla ja johon puha
 instruments.lore.lute,"Luuttu, jonka kaikukoppa on tehty monista kapeista säleistä ja jonka virityslaatikko on taivutettu taaksepäin. Kuusi suolikieltä kulkee sen kaiverretun ruusukkeen yli. Bardit soittavat sitä jokaisessa hovissa ja tavernassa."
 instruments.lore.recorder,"Päärynäpuinen nokkahuilu, johon puhalletaan nokan kautta. Siinä on seitsemän reikää edessä ja yksi peukalolle. Se on paimenen pilli, helppo oppia."
 instruments.lore.tambourine,"Kehysrumpu taivutetusta puusta ja pergamentista, ja sen kehyksessä on viisi paria messinkisiä helyjä. Lyö sitä tai ravista sitä pitääksesi tahdin."
-instruments.raised,"Näppäimet 1–8 soittavat sen säveliä. 9 avaa laulukirjasi ja 0 lopettaa laulun. Käytä sitä uudelleen pannaksesi sen pois."
+instruments.raised,"Näppäimet 1–8 soittavat sen säveliä. {book} avaa laulukirjasi ja {stop} lopettaa laulun. Hyökkäys soittaa viimeisen sävelen uudelleen. Käytä sitä uudelleen pannaksesi sen pois."
 interior.setDown.buried,"Siellä, minne jätit tavaroita, on nyt huonekaluja. Tavarat laskettiin jalkojesi juureen."
 interior.setDown.chest,"Täällä ollut arkku on poissa. Sen sisältö laskettiin jalkojesi juureen."
 inventory.cape.label,"Näytä viitta"

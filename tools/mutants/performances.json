@@ -218,8 +218,8 @@
  {
   "name": "WIRE-start-not-news",
   "file": "src/net/wire.js",
-  "old": " || (a.pt | 0) !== (b.pt | 0);   // INSTRUMENTS",
-  "new": ";   // INSTRUMENTS",
+  "old": " || (a.pt | 0) !== (b.pt | 0)   // INSTRUMENTS",
+  "new": "   // INSTRUMENTS",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -337,6 +337,78 @@
   "file": "src/systems/instruments/instrumentPlay.js",
   "old": "    freeNote = note;\n",
   "new": "",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-raise-keeps-song",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "  perf = null;   // a song is the instrument's that began it: another raised takes the hands, and the song stops\n",
+  "new": "",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-raise-keeps-count",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "  freeCount = 0;   // the others' count of my free notes starts again with the instrument (none heard twice)\n",
+  "new": "",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-quality-not-news",
+  "file": "src/net/wire.js",
+  "old": "    || (a.pq ?? -1) !== (b.pq ?? -1);",
+  "new": "    || false;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-reset-forgets-fine",
+  "file": "src/net/sharedClock.js",
+  "old": "export function resetSharedClock() {\n  _clock = egClockNew();\n}",
+  "new": "export function resetSharedClock() {\n  _clock = egClockNew();\n  _fine = false;\n}",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-peer-unscoped",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "    if (member.who === 'peer') _peerScope(play);",
+  "new": "    if (false) _peerScope(play);",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-join-bar-stale",
+  "file": "src/ui/songStage.js",
+  "old": "        const bar = joinBar(song, j.startMs, nowMs);",
+  "new": "        const bar = j.fromBar;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-carried-resold",
+  "file": "src/scenes/livingWorld/minstrelOffer.js",
+  "old": "!knowsSong(one.key) && !carried.has(one.key)",
+  "new": "!knowsSong(one.key)",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT-bar-unclamped",
+  "file": "src/ui/songStage.js",
+  "old": "Math.round(100 * Math.max(0, Math.min(1, 1 - left / songSeconds(perf.song))))",
+  "new": "Math.round(100 * (1 - left / songSeconds(perf.song)))",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]

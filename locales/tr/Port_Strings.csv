@@ -486,7 +486,7 @@ instruments.lore.flute,"Yana tutulan ve ağızlık deliğinin üzerinden üflene
 instruments.lore.lute,"Pek çok dar çıtadan yapılmış bir gövdesi ve geriye kıvrık bir burgu kutusu olan bir lavta. Oyma rozetinin üzerinden altı bağırsak tel geçer. Ozanlar onu her sarayda ve meyhanede çalar."
 instruments.lore.recorder,"Gagasından üflenen armut ağacından bir blok flüt. Önde yedi deliği ve başparmak için bir deliği vardır. Öğrenmesi kolay bir çoban kavalıdır."
 instruments.lore.tambourine,"Bükülmüş ahşap ve parşömenden yapılmış, çemberinde beş çift pirinç zil bulunan bir çerçeve davul. Ritmi tutmak için vur ya da salla."
-instruments.raised,"1 ile 8 arasındaki tuşlar notalarını çalar. 9 şarkı kitabını açar, 0 şarkıyı durdurur. Kaldırmak için yeniden kullan."
+instruments.raised,"1 ile 8 arasındaki tuşlar notalarını çalar. {book} şarkı kitabını açar, {stop} şarkıyı durdurur. Saldırı son notayı yeniden çalar. Kaldırmak için yeniden kullan."
 interior.setDown.buried,"Bazı eşyalarınızı bıraktığınız yerde artık mobilya var. Eşyalar ayaklarınızın dibine bırakıldı."
 interior.setDown.chest,"Burada duran bir sandık artık yok. İçindekiler ayaklarınızın dibine bırakıldı."
 inventory.cape.label,"Pelerini göster"

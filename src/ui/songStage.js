@@ -10,15 +10,16 @@ import { PIXEL_FONT_CSS, PIXEL_TEXT_SHADOW } from './pixelifyFive.js';
 import { FRAME_TONES } from './enhanced/enhancedFrame.js';
 import { techniqueKeyWord } from './techniqueKeyWord.js';
 import {
-  NOTE_ACTIONS, SONGBOOK_ACTION, STOP_ACTION, SONGBOOK_KEY, STOP_KEY, setInstrumentMenu, startPerformance,
+  NOTE_ACTIONS, SONGBOOK_ACTION, STOP_ACTION, SONGBOOK_KEY, STOP_KEY, setInstrumentMenu, startPerformance, setInstrumentKeyWords,
 } from '../systems/instruments/instrumentPlay.js';
-import { laneNotes, performanceQuality, performanceEndMs, soloStartMs } from '../systems/instruments/performance.js';
+import { laneNotes, performanceQuality, performanceEndMs, soloStartMs, joinBar } from '../systems/instruments/performance.js';
 import { songOf, songSeconds } from '../systems/instruments/songScores.js';
 import { SONG_BUFFS } from '../systems/instruments/songBuffs.js';
 import { songsKnown } from '../systems/instruments/songbook.js';
-import { setSongbookKeyWord } from '../systems/instruments/songSheets.js';
 
 const STYLE_ID = 'song-stage-style';
+// the songbook's and the stop's keys as the player has bound them, for every word that names them (a pad's buttons too)
+setInstrumentKeyWords(() => ({ book: techniqueKeyWord(SONGBOOK_ACTION), stop: techniqueKeyWord(STOP_ACTION) }));
 /** Rows a page of the songbook. */
 export const SONGBOOK_ROWS = 8;
 /** The lane's height and a column's width, CSS pixels at HUD scale 1. */
@@ -43,9 +44,9 @@ export const SONG_STAGE_CSS = `
 .song-lane-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .song-head { font-size: 12px; color: #f3cf86; white-space: nowrap; }
 .song-lane { position: relative; height: ${LANE_H}px; display: flex; overflow: hidden; background: rgba(12,10,8,0.55); border: 1px solid rgba(163,152,128,0.5); }
-.song-keys { display: flex; }
+.song-keys { display: flex; padding: 0 1px; }
 .song-keys > span { width: ${COLUMN_W}px; text-align: center; font-size: 11px; color: #c9c0a8; }
-.song-col { position: relative; width: ${COLUMN_W}px; border-left: 1px solid rgba(163,152,128,0.18); }
+.song-col { position: relative; box-sizing: border-box; width: ${COLUMN_W}px; border-left: 1px solid rgba(163,152,128,0.18); }
 .song-col:first-child { border-left: 0; }
 .song-col.hit { background: rgba(243,207,134,0.22); }
 .song-col.great { background: rgba(159,232,180,0.28); }
@@ -98,7 +99,11 @@ export function songbookRows({ kind, joinable, known }) {
       join: true, key: song.key,
       title: t('song.book.join', 'Join {song}', { song: song.title }),
       what: partName(kind),
-      start: () => startPerformance(song.key, j.startMs, j.fromBar),
+      // the bar it comes in at is the one the lane can still show whole when the row is chosen, not when the book opened
+      start: (/** @type {number} */ nowMs) => {
+        const bar = joinBar(song, j.startMs, nowMs);
+        return bar >= 0 && startPerformance(song.key, j.startMs, bar);
+      },
     });
   }
   for (const song of known) {
@@ -147,7 +152,6 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
   /** @type {HTMLElement[]} */
   const pool = [];
 
-  setSongbookKeyWord(() => techniqueKeyWord(SONGBOOK_ACTION));
   let open = false,
     page = 0,
     /** @type {any[]} */ rows = [],
@@ -237,7 +241,7 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
           : t('song.lane.playing', '{song} - {part} - {q}%', {
               song: perf.song.title, part: partName(perf.part), q: Math.round(performanceQuality(perf) * 100),
             });
-      barFill.style.width = `${Math.round(100 * (1 - left / songSeconds(perf.song)))}%`;
+      barFill.style.width = `${Math.round(100 * Math.max(0, Math.min(1, 1 - left / songSeconds(perf.song))))}%`;
       const notes = laneNotes(perf, nowMs);
       while (pool.length < notes.length) pool.push(make('div', 'song-note', null));
       const travel = LANE_H - 10;

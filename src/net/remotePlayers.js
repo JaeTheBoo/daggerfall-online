@@ -74,6 +74,7 @@ import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound throu
 import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
 import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
 import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
+import { setPeerMusicScope, soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their songs through the place's scope
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
 //
@@ -570,7 +571,10 @@ export class RemotePlayers {
     this._attackAn = new Map();  // PEER-FS2: peer id -> the last `an` heard, so a new swing count is a swing
     this._climbSounds = new PeerClimbSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // CLIMB5: peer id -> their climb's last state and place, heard at them
     this._gatherSounds = new PeerGatherSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // PEER-ACTS: peer id -> their act's last state, its blows in the air - heard at them
-    this._music = new PeerMusic();   // INSTRUMENTS: peer id -> their free notes' count; their song handed to the songs near me
+    // INSTRUMENTS: peer id -> their free notes' count, each heard through this engine and the place's scope; their song
+    // handed to the songs near me, heard through the same scope
+    this._music = new PeerMusic({ play: (kind, key, pos, at) => peerHeard(() => soundLiveNote(kind, key, pos, at, deps?.audio ?? undefined)) });
+    setPeerMusicScope(peerHeard);
     this._riding = new Map();
     this._onFoot = new Set();    // AUDIT DISC7 B4: peer ids last seen on foot - their next mount is a mount (the neigh soon after)    // RIDE-SOUND: peer id -> { anim: RidingAnimator, rd } - the mounted peer's hooves
     this._forge = createPeerForge(renderer);   // a forge-drawn class sprite's weapon glow and body points
@@ -1404,7 +1408,7 @@ export class RemotePlayers {
         house: e.peer.house ?? null,   // LEGACY7: and the house, the relay's stamp - a line under the name
         music: !!e.peer.shown?.ps,   // INSTRUMENTS: a song played - a note before the name (ui/nameLayer.js), the body holding no instrument yet
         scale: nameScaleFor(s.depth) * lens, depth: s.depth, lens, off: nameOffDeg(view, head) });   // PVP-CONE: its angle off the crosshair
-      if (e.hid) out.push({ ...out.pop(), name: '', title: null, glyphs: [], lv: null, gt: null, rb: null, house: null, hid: true });   // PVP-SEEN: a hidden player's point has no name
+      if (e.hid) out.push({ ...out.pop(), name: '', title: null, glyphs: [], lv: null, gt: null, rb: null, house: null, music: false, hid: true });   // PVP-SEEN: a hidden player's point has no name
     }
     return out;
   }

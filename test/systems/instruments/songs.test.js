@@ -241,3 +241,23 @@ test('BUFF3: one song\'s buff at a time - a new song\'s replaces it, the same so
   assert.equal(grantSongBuff(e, 'nope', 1, 1), null);
   assert.equal(grantSongBuff(null, 'throat-night', 1, 1), null);
 });
+
+test('SHEET4: TAMRIEL-WIDE - a sheet found past the Bay is that province\'s: each province\'s own pixel reads as it, and a kill there drops its song or anywhere\'s', async () => {
+  const { PROVINCES: provinces } = await import('../../../src/world/tamriel/tamrielGeography.js');
+  const { pictureToBay, inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
+  const { provinceOfPixel, sheetProvince } = await import('../../../src/systems/instruments/songSheets.js');
+  for (const p of provinces) {
+    const [x, y] = pictureToBay(...p.label);
+    const px = Math.floor(x), py = Math.floor(y);
+    assert.equal(inBay(px, py), false, `${p.key}: a pixel past the Bay`);
+    assert.equal(provinceOfPixel(px, py), p.key);
+  }
+  const morrowind = provinces.find((p) => p.key === 'Morrowind');
+  const [mx, my] = pictureToBay(...morrowind.label);
+  assert.equal(sheetProvince({ lairHere: () => ({ px: Math.floor(mx), py: Math.floor(my) }) }), 'Morrowind');
+  assert.equal(sheetProvince({ lairHere: () => ({ underground: true }) }), 'Morrowind', 'underground: the last province known');
+  _resetSongbookForTests();
+  const me = { items: [] };
+  songSheetForKill({}, { player: () => me, say: () => {}, lairHere: () => ({ px: Math.floor(mx), py: Math.floor(my) }) }, () => 0);
+  assert.ok(['ash-wind', 'lantern-waltz', 'long-road'].includes(/** @type {string} */ (sheetSongOf(me.items[0]))));
+});

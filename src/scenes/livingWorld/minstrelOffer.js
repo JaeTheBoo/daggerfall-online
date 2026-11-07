@@ -1,7 +1,7 @@
 // @ts-check
-// A minstrel sells its songs: spoken to, it offers the sheet of a song it plays that
-// the player does not know yet, the first of its own order (seeded by its name), before the conversation. Every song
-// is in its book, the province's own and anywhere's alike, so a minstrel is how a bard far from a song's home finds it.
+// A minstrel sells its songs: spoken to, it offers the sheet of a song it plays that the player neither knows nor
+// carries yet, the first of its own order (seeded by its name), before the conversation. Every song is in its book, the
+// province's own and anywhere's alike, so a minstrel is how a bard far from a song's home finds it.
 // Asked through the living world's talk door (scenes/caravanHost.js offers), with its window and its voice.
 import { t } from '../../systems/textManager.js';
 import { playerDoor } from '../../systems/playerDoor.js';
@@ -10,7 +10,7 @@ import { addItem } from '../../systems/inventory.js';
 import { firstNameOf } from '../../systems/livingWorld/lines.js';
 import { SONGS, STARTER_SONG } from '../../systems/instruments/songScores.js';
 import { knowsSong } from '../../systems/instruments/songbook.js';
-import { mintSongSheet, SONG_SHEET_PRICE } from '../../systems/instruments/songSheets.js';
+import { mintSongSheet, sheetSongOf, SONG_SHEET_PRICE } from '../../systems/instruments/songSheets.js';
 import { nameHash } from '../../systems/instruments/musicianIds.js';
 
 export const MINSTREL_TEXT = Object.freeze({
@@ -39,7 +39,8 @@ export function minstrelBook(/** @type {{ id: string }} */ res) {
 export function minstrelOffers(person, talk, { choose, say, player = () => playerDoor()?.player?.() }) {
   const res = person?.living?.res;
   if (res?.job !== 'minstrel' || typeof choose !== 'function') return false;
-  const song = minstrelBook(res).find((one) => !knowsSong(one.key));
+  const carried = new Set((player()?.items ?? []).map(sheetSongOf).filter(Boolean));   // a sheet bought and not yet read
+  const song = minstrelBook(res).find((one) => !knowsSong(one.key) && !carried.has(one.key));
   if (!song) return false;
   const buy = () => {
     const me = player();

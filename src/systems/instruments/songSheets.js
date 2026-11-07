@@ -13,6 +13,7 @@ import { provinceKeyAt } from '../../world/tamriel/tamrielLand.js';
 import { bayToPicture } from '../../world/tamriel/tamrielFrame.js';
 import { SONGS, STARTER_SONG, songOf, songIndexOf } from './songScores.js';
 import { knowsSong, learnSong } from './songbook.js';
+import { instrumentKeyWords } from './instrumentPlay.js';
 
 /** A sheet's `message` at and past this names a song; below it, a music box tune (musicBox.js MUSIC_TUNES). */
 export const SONG_SHEET_BASE = 1000;
@@ -63,11 +64,6 @@ export const SONG_SHEET_TEXT = Object.freeze({
 });
 
 const today = () => Math.floor(Date.now() / 86_400_000);
-let _bookKey = () => '9';
-/** The word for the songbook's key, as the HUD names it (ui/songKeysWord.js sets it). */
-export const setSongbookKeyWord = (/** @type {() => string} */ fn) => {
-  if (typeof fn === 'function') _bookKey = fn;
-};
 
 /** A sheet read: its song learned and the sheet spent, or, known already, nothing spent. Null for no song sheet. */
 export function readSongSheet(/** @type {any} */ item, /** @type {any[]} */ list) {
@@ -77,7 +73,7 @@ export function readSongSheet(/** @type {any} */ item, /** @type {any[]} */ list
   if (!learnSong(key, today())) return { kind: 'text', text: SONG_SHEET_TEXT.known(title) };
   const i = Array.isArray(list) ? list.indexOf(item) : -1;
   if (i >= 0) list.splice(i, 1);
-  return { kind: 'text', text: SONG_SHEET_TEXT.learned(title, _bookKey()) };
+  return { kind: 'text', text: SONG_SHEET_TEXT.learned(title, instrumentKeyWords().book) };
 }
 
 /** The province key a world map pixel stands in (the Bay's own included), or null at sea. */

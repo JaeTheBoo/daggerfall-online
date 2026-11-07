@@ -33,13 +33,23 @@ export function sharedClockAnswer(/** @type {number} */ ping, /** @type {number}
   return true;
 }
 
-/** A new relay, or none: the samples are another room's, so they go; the offset stands until the next is read. */
+/** A new room: its relay's samples are taken afresh, a burst asked at once. The corrected offset stands (every relay
+ *  keeps one time, so the offset is this machine's clock's, not the room's), and a welcome's rough one never undoes it. */
 export function resetSharedClock() {
   _clock = egClockNew();
-  _fine = false;
 }
+
+/** Whether the clock is worth its pings now: an instrument up, or a song played near. Each ping wakes the room's
+ *  relay, which a quiet room is let sleep between poses, so it pings only while music is in play. */
+let _wanted = false;
+export const setSharedClockWanted = (/** @type {boolean} */ on) => {
+  _wanted = !!on;
+};
+export const sharedClockWanted = () => _wanted;
 
 export const _resetSharedClockForTests = () => {
   _offset = 0;
+  _fine = false;
+  _wanted = false;
   resetSharedClock();
 };

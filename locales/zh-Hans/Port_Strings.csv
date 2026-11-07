@@ -379,7 +379,7 @@ instruments.lore.flute,"一支黄杨木横笛，横持于一侧，从吹孔上�
 instruments.lore.lute,"一把鲁特琴，琴身由许多窄木条拼成，弦轴箱向后弯折。六根羊肠弦从雕花音孔上方穿过。吟游诗人在每座宫廷和酒馆里弹奏它。"
 instruments.lore.recorder,"一支梨木竖笛，从笛嘴吹奏。正面有七个孔，背面有一个拇指孔。这是牧羊人的笛子，容易学会。"
 instruments.lore.tambourine,"一面用弯木和羊皮纸制成的框鼓，鼓圈上有五对黄铜响片。敲击或摇动它来打拍子。"
-instruments.raised,"按 1 到 8 键演奏它的音符。按 9 打开歌本，按 0 停止歌曲。再次使用即可收起。"
+instruments.raised,"按 1 到 8 键演奏它的音符。按 {book} 打开歌本，按 {stop} 停止歌曲。攻击会再次演奏最后一个音。再次使用即可收起。"
 interior.setDown.buried,"你留下东西的地方现在摆着家具。那些东西已放在你脚下。"
 interior.setDown.chest,"原本在这里的箱子不见了。里面的东西已放在你脚下。"
 inventory.cape.label,"显示披风"

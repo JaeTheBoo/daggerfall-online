@@ -281,7 +281,7 @@ test('CLOCK1: the shared clock - the welcome\'s rough offset until a ping\'s ans
 test('WIRE1: the pose carries the instrument up, the free notes and the song, each bounded and omitted with none; a change goes at once', () => {
   const base = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
   const pick = (p) => { const v = /** @type {any} */ (validPose({ ...base, ...p })); return { ik: v.ik, in: v.in, ps: v.ps, pp: v.pp, pt: v.pt, pq: v.pq }; };
-  assert.deepEqual(pick({ ik: 4, in: 17, ps: 12, pp: 4, pt: 5, pq: 100 }), { ik: 4, in: 17, ps: 12, pp: 4, pt: 5, pq: 100 });
+  assert.deepEqual(pick({ ik: 4, in: 17, ps: 12, pp: 4, pt: 5, pq: 90 }), { ik: 4, in: 17, ps: 12, pp: 4, pt: 5, pq: 90 });
   assert.deepEqual(pick({ ik: 0, in: 17, ps: 1, pp: 1, pt: 0 }), { ik: undefined, in: undefined, ps: undefined, pp: undefined, pt: undefined, pq: undefined }, 'nothing without an instrument');
   assert.deepEqual(pick({ ik: 5 }).ik, undefined);
   assert.deepEqual(pick({ ik: 1, in: 16 }).in, undefined, 'a count with no note');
@@ -296,7 +296,8 @@ test('WIRE1: the pose carries the instrument up, the free notes and the song, ea
   assert.equal(poseChanged(a, validPose({ ...base, ik: 1 })), true);
   assert.equal(poseChanged(validPose({ ...base, ik: 1, in: 17 }), validPose({ ...base, ik: 1, in: 33 })), true);
   assert.equal(poseChanged(validPose({ ...base, ik: 1, ps: 1, pp: 1, pt: 0 }), validPose({ ...base, ik: 1, ps: 1, pp: 1, pt: 100 })), true);
-  assert.equal(poseChanged(validPose({ ...base, ik: 1, ps: 1, pp: 1, pt: 0, pq: 10 }), validPose({ ...base, ik: 1, ps: 1, pp: 1, pt: 0, pq: 90 })), false, 'the quality rides the heartbeat');
+  assert.equal(poseChanged(validPose({ ...base, ik: 1, ps: 1, pp: 1, pt: 0, pq: 10 }), validPose({ ...base, ik: 1, ps: 1, pp: 1, pt: 0, pq: 90 })), true, 'the quality in tens is news: a still player\'s heartbeat would be dropped as the same pose');
+  assert.equal(pick({ ik: 1, ps: 1, pp: 1, pt: 0, pq: 55 }).pq, undefined, 'a quality in tens only');
   const v = /** @type {any} */ (validPose({ ...base, ik: 2, ps: 3, pp: 2, pt: 9 }));
   assert.deepEqual(validPose(slimPose(v)), v, 'the second wire keeps them');
   // the law's bounds, pinned to the client's
@@ -343,7 +344,7 @@ test('PLAY1: a song begun on the instrument up - its part the instrument\'s, eac
   startPerformance('simple-air', 0);
   playNote(7, 0, () => {}, () => 0);
   stopPerformance();
-  assert.deepEqual(instrumentPose(), { ik: 1, in: 16 + 3 }, 'a song\'s note is no free note: the others hear nothing new');
+  assert.deepEqual(instrumentPose(), { ik: 1 }, 'a song\'s note is no free note, and the count starts again after it: the others hear nothing new');
   lowerInstrument();
   assert.deepEqual(instrumentPose(), {});
 });
@@ -441,7 +442,7 @@ test('STAGE2: the stage - the ninth key opens the songbook, a row starts its son
   instrumentKey(1, 0, () => {});
   assert.equal(stage.open, false);
   const p = currentPerformance();
-  assert.deepEqual([p.song.key, p.startMs, p.fromBar], ['two-moons', -1000, 2], 'joined at its bar');
+  assert.deepEqual([p.song.key, p.startMs, p.fromBar], ['two-moons', -1000, 3], 'joined at the bar the lane shows whole at the pick');
   stopPerformance();
   instrumentKey(SONGBOOK_KEY, 0, () => {});
   instrumentKey(2, 0, () => {});
@@ -458,4 +459,88 @@ test('STAGE2: the stage - the ninth key opens the songbook, a row starts its son
   lowerInstrument();
   assert.equal(knowsSong('two-moons'), false, 'joining needs no sheet');
   void barSeconds; void songIndexOf;
+});
+
+// ── THE EDGES ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+test('PLAY3: another instrument raised mid-song stops the song; a raise starts the free notes\' count again, so the others hear no note twice', () => {
+  lowerInstrument();
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  playNote(3, 0, () => {});
+  assert.deepEqual(instrumentPose(), { ik: 1, in: 16 + 3 });
+  lowerInstrument();
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  assert.deepEqual(instrumentPose(), { ik: 1 }, 'raised again, no stale `in` for a peer to play');
+  startPerformance('simple-air', 0);
+  raiseInstrument(createInstrument(TAMBOURINE_TEMPLATE));
+  assert.equal(currentPerformance(), null, 'the lute\'s song went with the lute');
+  assert.deepEqual(instrumentPose(), { ik: 4 });
+  lowerInstrument();
+});
+
+test('CLOCK2: a new room takes fresh samples but keeps the corrected offset; the pings are asked only while music is in play', async () => {
+  const { resetSharedClock, setSharedClockWanted, sharedClockWanted } = await import('../../../src/net/sharedClock.js');
+  _resetSharedClockForTests();
+  const c = /** @type {number} */ (sharedClockDue(1_000));
+  sharedClockAnswer(c, 5_000_100, 1_200);
+  const fine = sharedNowMs() - Date.now();
+  resetSharedClock();
+  setSharedClockRough(0);
+  assert.ok(Math.abs(sharedNowMs() - Date.now() - fine) < 50, 'the welcome\'s rough offset does not undo it');
+  assert.ok(Number.isInteger(sharedClockDue(1_300)), 'a burst asked at once in the new room');
+  assert.equal(sharedClockWanted(), false);
+  setSharedClockWanted(true);
+  assert.equal(sharedClockWanted(), true);
+  _resetSharedClockForTests();
+});
+
+test('LIVE9: a peer\'s part plays through the place\'s scope for the peers\' sounds, an NPC\'s not; another player\'s song near wants the clock', async () => {
+  const { setPeerMusicScope, playersSongNear } = await import('../../../src/systems/instruments/liveMusic.js');
+  _resetLiveMusicForTests();
+  const scoped = [];
+  setPeerMusicScope((run) => { scoped.push('peer'); return run(); });
+  setMusicSource('peer:a', { who: 'peer', song: 0, part: 'flute', startMs: 0, pos: [2, 0, 0], quality: 1 });
+  setMusicSource('npc:b', { who: 'npc', part: 'lute', pos: [3, 0, 0], room: 'r9' });
+  const played = [];
+  frame({ nowMs: 0, sound: (part) => played.push(part) });
+  assert.ok(scoped.length > 0 && scoped.length === played.filter((p) => p === 'flute').length, 'every peer note in the scope, and only those');
+  assert.equal(playersSongNear(), true);
+  clearMusicSources('peer:');
+  frame({ nowMs: 100 });
+  assert.equal(playersSongNear(), false, 'a band alone does not want the clock');
+  _resetLiveMusicForTests();
+});
+
+test('STAGE3: a join row works out its bar when it is chosen, not when the book opened; the progress bar never goes below nothing in the lead', () => {
+  _resetSongbookForTests();
+  lowerInstrument();
+  raiseInstrument(createInstrument(LUTE_TEMPLATE));
+  const song = /** @type {any} */ (songOf('two-moons'));
+  const rows = songbookRows({ kind: 'lute', joinable: [{ song: 'two-moons', startMs: 0, fromBar: 1 }], known: [] });
+  const later = 6 * barSeconds(song) * 1000;
+  rows[0].start(later);
+  assert.equal(currentPerformance().fromBar, Math.ceil((later + 2400) / (barSeconds(song) * 1000)), 'the bar the lane shows whole at the pick');
+  stopPerformance();
+  assert.equal(rows[0].start(songSeconds(song) * 1000), false, 'a song over by the pick is not joined');
+  const doc = fakeDocument();
+  const stage = /** @type {any} */ (createSongStage({ doc, now: () => 0 }));
+  startPerformance('simple-air', 5000);
+  stage.frame({ perf: currentPerformance(), nowMs: 0, kind: 'lute', joinable: [] });
+  assert.equal(byClass(doc, 'song-bar')[0].children[0].style.width, '0%');
+  stage.dispose();
+  lowerInstrument();
+});
+
+test('NPC4: a minstrel does not sell again a sheet the player carries unread', () => {
+  _resetSongbookForTests();
+  const res = { id: 'L77.1m', job: 'minstrel', name: 'Lirelle Aubrey' };
+  const book = minstrelBook(res);
+  const me = { goldPieces: 500, items: [] };
+  let opened = null;
+  const deps = { choose: (lines, options) => (opened = { lines, options }), say: () => {}, player: () => me };
+  minstrelOffers({ living: { res } }, () => {}, deps);
+  opened.options[0].action();
+  minstrelOffers({ living: { res } }, () => {}, deps);
+  assert.match(opened.lines[0], new RegExp(`I can teach you ${book[1].title}`), 'the next song, not the one in the pack');
+  _resetSongbookForTests();
 });

@@ -40,6 +40,12 @@ let perf = /** @type {any} */ (null);
  *  counted: the others play its part from its score. */
 let freeCount = 0,
   freeNote = 1;
+/** The words for the songbook's and the stop's keys as bound (ui/songStage.js sets them; the defaults before it does). */
+let keyWords = () => ({ book: '9', stop: '0' });
+export const setInstrumentKeyWords = (/** @type {() => { book: string, stop: string }} */ fn) => {
+  if (typeof fn === 'function') keyWords = fn;
+};
+export const instrumentKeyWords = () => keyWords();
 /** The songbook's door while it is open: it takes the keys (ui/songStage.js). */
 let menu = /** @type {{ open: () => boolean, key: (n: number) => boolean } | null} */ (null);
 
@@ -57,6 +63,8 @@ export function raiseInstrument(item) {
     return null;
   }
   held = { kind, item, note: 0, at: -Infinity, sheathe: true };
+  perf = null;   // a song is the instrument's that began it: another raised takes the hands, and the song stops
+  freeCount = 0;   // the others' count of my free notes starts again with the instrument (none heard twice)
   return kind;
 }
 
@@ -75,6 +83,7 @@ export const currentPerformance = () => perf;
 export function startPerformance(/** @type {string} */ key, /** @type {number} */ startMs, fromBar = 0) {
   if (!held || songIndexOf(key) < 0) return false;
   perf = createPerformance({ song: key, part: held.kind, startMs, fromBar });
+  freeCount = 0;   // the song's notes are the score's: the free notes counted again after it
   return perf != null;
 }
 /** Stop the song (the instrument stays up). Whether one was playing. */
@@ -113,7 +122,7 @@ export function instrumentPose() {
       ps: songIndexOf(perf.song.key) + 1,
       pp: SONG_PARTS.indexOf(perf.part) + 1,
       pt: ((perf.startMs % PERFORM_TS_MOD) + PERFORM_TS_MOD) % PERFORM_TS_MOD,
-      pq: Math.round(performanceQuality(perf) * 100),
+      pq: Math.round(performanceQuality(perf) * 10) * 10,   // in tens: news to the others when it moves, not every note
     };
   }
   return freeCount > 0 ? { ik: kindCode, in: (((freeCount - 1) % 255) + 1) * 16 + freeNote } : { ik: kindCode };
