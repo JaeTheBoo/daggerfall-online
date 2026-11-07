@@ -212,7 +212,7 @@ export async function staffCases(ctx, env, path, body, who, audit) {
   // account's, newest first - who was muted, until when, the reason, who did it (a member's name as the act recorded it,
   // or `auto:reports` / `auto:review`), the case it answered, and whether a dismissal voided it. Admins and Moderators
   // both, as the strike record is. Paged by a cursor (`from`, answered `next`: the last row's time and id), so a mute
-  // written between two pages repeats no row. On migration 0209's index: the mutes alone are walked.
+  // written between two pages repeats no row. On migration 0214's index: the mutes alone are walked.
   if (path === '/v1/staff/mutes') {
     const mark = typeof body.from === 'string' ? /^(\d{1,16}):(\d{1,19})$/.exec(body.from) : null;
     const [found] = await db.batch([db.prepare(`SELECT a.id, a.target, a.kind, a.until, a.reason, a.actor, a.actor_name, a.case_id, a.at, a.void_at,
