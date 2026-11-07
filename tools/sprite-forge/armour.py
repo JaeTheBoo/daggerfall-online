@@ -1938,7 +1938,7 @@ def helm(parts, fit, mat):
         at = np.arctan2(ring[:, 1] - c0[1], ring[:, 0] - c0[0])   # crown's foot is a seam, and drew a line round it
         ring = np.roll(ring, -int(np.argmax(np.abs((at - front + math.pi) % TAU - math.pi))), axis=0)
         at = np.arctan2(ring[:, 1] - c0[1], ring[:, 0] - c0[0])
-        tube(m, ring[np.abs((at - front + math.pi) % TAU - math.pi) < 0.95], 0.0045, edge, n=5)
+        tube(m, ring[np.abs((at - front + math.pi) % TAU - math.pi) < 0.85], 0.0045, edge, n=5)
         for j in (0, sides.shape[1] - 1):   # and the face's edge down each side
             tube(m, sides[:, j], 0.0045, edge, n=5)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
