@@ -304,8 +304,9 @@ tenth falls in the black of their deepest folds and most of the rest low on the 
 Each texel then lands on the nearest step of their clothing band (`CLOTH_BAND`), grey at that step for the dye.
 Darker than the band's foot, in a crease or patch of three pixels or more (`CREASE`), it is shadow: kept in the
 palette's blacks, which no dye touches. A lone dark dot stays on the band's foot. An accent's cloth takes the same
-grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`). A formal cloak's fur is one
-soft mantle round the neck and over the shoulders, swelling in a few lumps (`drape.py` `Fur`), as Daggerfall's is.
+grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`). A formal cloak's fur is a
+soft collar over the shoulders, swelling in lumps (`drape.py` `Fur`); hooded, its hood is the fur, as Daggerfall's
+are.
 
 Every garment takes its item's dye, its leather too (the owner's). This departs from Daggerfall, which draws its vest,
 sash, kimono, trousers, breeches, Khajiit suit, straps and footwear in fixed colours, outside the band DFU's
