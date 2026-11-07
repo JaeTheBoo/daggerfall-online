@@ -130,11 +130,11 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
   bow arm is straight (`BOW_KEYS`).
 - **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
-  hip, its head or point ahead, its edge up and out (`poses.py` `CARRY`, `WALK_CARRY`, `IDLE_CARRY`). It is alike in
-  every view, where a fitted view turned its weapon its own way and the blade ran through the hips. The fist sits out
-  and ahead of the fitted one, so a long hilt behind it clears the hip. The body keeps its fitted stance and the arm
-  is solved again to the fist; the fit's weapon and elbow are left (`WEAPON_FIT`). The class archives' own fits and
-  renders (`forge.py`, `fit.py`) keep the fitted carry (`IDLE_AXE`).
+  hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,
+  `IDLE_CARRY`). It is alike in every view, where a fitted view turned its weapon its own way and the blade ran
+  through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The body
+  keeps its fitted stance and the arm is solved again to the fist; the fit's weapon and elbow are left
+  (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry (`IDLE_AXE`).
 - **The staff's poses.** The mage walks with the staff as a walking stick, upright in the right fist: planted ahead,
   passed, lifted and carried on (`STAFF_WALK`). Its foot stays level with the feet on screen, never lower. It stands
   planted in the idle and is thrown back in the hurt. The attack sweeps it in both fists, keyed per view as the

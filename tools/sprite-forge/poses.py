@@ -22,13 +22,13 @@ from rig import Pose, reach, rest, solve_arm
 FIT = {}
 WEAPON = ['axe']   # the weapon the spec names (load_spec): an axe, a long sword or a staff, each held in two hands to strike
 # the forge's own carry (layers.py): the walk and the idle hold the weapon as Daggerfall's carriers do, forward and
-# level at the hip, its head or point ahead and its edge up and out; alike in every view, where a fitted view turned
-# its weapon its own way, so the blade ran through the hips. The fist sits out and ahead of the fitted one, so a long
-# hilt behind it clears the hip. The body keeps its fitted stance; the arm is solved again to the fist
+# level at the hip, its head or point ahead, its edge (an axe's crescent) down; alike in every view, where a fitted
+# view turned its weapon its own way, so the blade ran through the hips. The fist sits out and ahead of the fitted one,
+# so a long hilt behind it clears the hip. The body keeps its fitted stance; the arm is solved again to the fist
 CARRY = [False]
 WEAPON_FIT = ('grip', 'haft', 'roll', 'slide', 'elbow_R')   # a fit's weapon and its arm, which the carry leaves
-WALK_CARRY = ((-0.35, -0.16, 0.86), (-0.10, -1.0, 0.02), (-0.7, 0.1, 0.7), (-1.0, 0.3, -0.5))   # fist, line, edge,
-IDLE_CARRY = ((-0.30, -0.28, 0.86), (-0.18, -1.0, 0.13), (-0.7, 0.1, 0.7), (-1.0, 0.6, -0.3))   # the elbow's pole
+WALK_CARRY = ((-0.35, -0.16, 0.86), (-0.10, -1.0, 0.02), (0.5, -0.1, -0.86), (-1.0, 0.3, -0.5))   # fist, line, edge,
+IDLE_CARRY = ((-0.30, -0.28, 0.86), (-0.18, -1.0, 0.13), (0.5, -0.1, -0.86), (-1.0, 0.6, -0.3))   # the elbow's pole
 # a record whose frames run in another order than the keys': (anim, view) -> the keyed frame each of its frames takes
 KEYS = {}
 _adj = {}
