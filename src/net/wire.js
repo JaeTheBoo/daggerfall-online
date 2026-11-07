@@ -2050,7 +2050,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost, ik, in: inN, ps, pp, pt, pq } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost, ik: kindCode, in: freeNotes, ps: songCode, pp: partCode, pt: songStart, pq: songQuality } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2155,7 +2155,7 @@ export function validPose(p) {
     ...gatherOf(ga, gb, gm),
     // INSTRUMENTS: the instrument up, the free notes played and the song played, so
     // the others see it held and hear each note and every part in time (net/peer/peerMusic.js). Omitted with none up.
-    ...instrumentOf(ik, inN, ps, pp, pt, pq),
+    ...instrumentOf(kindCode, freeNotes, songCode, partCode, songStart, songQuality),
     // SCALE2b: the send time - an integer inside POSE_TS_MOD, or nothing (never clamped: a clamped time would order
     // every later pose behind it). OMITTED when absent (validLook's `class` law).
     ...(Number.isInteger(ts) && ts >= 0 && ts < POSE_TS_MOD ? { ts } : {}),
@@ -2175,16 +2175,17 @@ export const POSE_SONG_MAX = 250;
 export const POSE_SONG_TS_MOD = 2 ** 30;
 /** INSTRUMENTS: the pose's instrument fields, bounded - nothing without an instrument up; a free note's count only in its
  *  bounds with a note under it; a song only whole (its index, part and start), its quality dropped out of bounds. */
-function instrumentOf(ik, inN, ps, pp, pt, pq) {
-  if (!(Number.isInteger(ik) && ik >= 1 && ik <= POSE_INSTRUMENT_KINDS)) return {};
-  const out = { ik };
-  if (Number.isInteger(inN) && inN >= POSE_FREE_NOTE_MIN && inN <= POSE_FREE_NOTE_MAX && inN % 16 >= 1 && inN % 16 <= 8) out.in = inN;
-  const song = Number.isInteger(ps) && ps >= 1 && ps <= POSE_SONG_MAX;
-  const part = Number.isInteger(pp) && pp >= 1 && pp <= POSE_INSTRUMENT_KINDS;
-  const start = Number.isInteger(pt) && pt >= 0 && pt < POSE_SONG_TS_MOD;
+function instrumentOf(kindCode, freeNotes, songCode, partCode, songStart, songQuality) {
+  if (!(Number.isInteger(kindCode) && kindCode >= 1 && kindCode <= POSE_INSTRUMENT_KINDS)) return {};
+  const out = { ik: kindCode };
+  const note = freeNotes % 16;
+  if (Number.isInteger(freeNotes) && freeNotes >= POSE_FREE_NOTE_MIN && freeNotes <= POSE_FREE_NOTE_MAX && note >= 1 && note <= 8) out.in = freeNotes;
+  const song = Number.isInteger(songCode) && songCode >= 1 && songCode <= POSE_SONG_MAX;
+  const part = Number.isInteger(partCode) && partCode >= 1 && partCode <= POSE_INSTRUMENT_KINDS;
+  const start = Number.isInteger(songStart) && songStart >= 0 && songStart < POSE_SONG_TS_MOD;
   if (song && part && start) {
-    Object.assign(out, { ps, pp, pt });
-    if (Number.isInteger(pq) && pq >= 0 && pq <= 100) out.pq = pq;
+    Object.assign(out, { ps: songCode, pp: partCode, pt: songStart });
+    if (Number.isInteger(songQuality) && songQuality >= 0 && songQuality <= 100) out.pq = songQuality;
   }
   return out;
 }
@@ -2192,14 +2193,14 @@ function instrumentOf(ik, inN, ps, pp, pt, pq) {
  *  `{ t: 'clk', c, now }`, in any room, so the players of one song keep its bars together. An older relay closes the
  *  socket on the frame, so a client sends none to it. A burst is five pings a quarter second apart (egClock.js). */
 export const CLOCK_RELAY_MIN = 306;
-export const relaySupportsClock = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= CLOCK_RELAY_MIN; };
+export const relaySupportsClock = (version) => { const hit = /^world(\d+)$/.exec(typeof version === 'string' ? version : ''); return !!hit && Number(hit[1]) >= CLOCK_RELAY_MIN; };
 export const CLOCK_HZ_MAX = 4;
 export const CLOCK_BURST = 6;
 export const clockGate = (bucket, nowMs) => tokenGate(bucket, nowMs, CLOCK_HZ_MAX, CLOCK_BURST);
 export const CLOCK_PING_MAX = 0x7fffffff;
-export const validClockIn = (m) => (m && Number.isInteger(m.c) && m.c >= 0 && m.c <= CLOCK_PING_MAX ? { c: m.c } : null);
-export const validClockOut = (m) =>
-  m && Number.isInteger(m.c) && m.c >= 0 && m.c <= CLOCK_PING_MAX && Number.isFinite(m.now) ? { c: m.c, now: m.now } : null;
+export const validClockIn = (frame) => (frame && Number.isInteger(frame.c) && frame.c >= 0 && frame.c <= CLOCK_PING_MAX ? { c: frame.c } : null);
+export const validClockOut = (frame) =>
+  frame && Number.isInteger(frame.c) && frame.c >= 0 && frame.c <= CLOCK_PING_MAX && Number.isFinite(frame.now) ? { c: frame.c, now: frame.now } : null;
 /** PEER-ACTS (GATHER-FEEL II): how many acts the pose's `ga` can name - its code is the index + 1 into the client's
  *  table (net/peer/peerGather.js GATHER_POSE_ACTS, pinned to this count: the names are the client's, the bound the law's);
  *  the least and the most `gb` says - 1 to 255 beats counted, round and round, each times 16 with the last beat's kind
@@ -2607,8 +2608,8 @@ export function parseClient(text, { hasHello = false } = {}) {
   }
   if (m.t === 'clk') {   // INSTRUMENTS: the shared clock's ping, answered at once in any room (net/sharedClock.js)
     if (!hasHello) return { error: 'clk before hello' };
-    const r = validClockIn(m);
-    return r ? { t: 'clk', ...r } : { error: 'bad clk' };
+    const ping = validClockIn(m);
+    return ping ? { t: 'clk', ...ping } : { error: 'bad clk' };
   }
   if (m.t === 'dv') {   // DELVE II (DLV3): a word at a dungeon's encounter, to its room - projected by validDelveIn; the room's ledger (net/delve/delveLaw.js) judges where and when
     if (!hasHello) return { error: 'dv before hello' };

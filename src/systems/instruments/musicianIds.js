@@ -3,6 +3,8 @@
 // without the songs' engine (npcMusicians.js plays them). TEXTURE.182 pictures each instrument's musician: the lutist,
 // the flutist, the flute player (the green-clad piper) and the drummer with the tambourine.
 import { INSTRUMENT_KINDS } from './instrumentIds.js';
+import { nameHash } from '../../characters/regionNames.js';   // a name's FNV-1a, one home
+export { nameHash };
 
 /** Each instrument's musician in TEXTURE.182: [archive, record]. */
 export const MUSICIAN_FLATS = Object.freeze({
@@ -12,18 +14,11 @@ export const MUSICIAN_FLATS = Object.freeze({
   tambourine: Object.freeze([182, 52]),
 });
 
-/** A stable 32-bit hash of a string (FNV-1a). */
-export function nameHash(/** @type {string} */ s) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
-  return h >>> 0;
-}
-
 /** The instrument a flat plays, or null for one that is no musician. */
 export function musicianKindOf(/** @type {number} */ archive, /** @type {number} */ record) {
   for (const kind of INSTRUMENT_KINDS) {
-    const f = MUSICIAN_FLATS[/** @type {keyof typeof MUSICIAN_FLATS} */ (kind)];
-    if (f[0] === archive && f[1] === record) return kind;
+    const flat = MUSICIAN_FLATS[/** @type {keyof typeof MUSICIAN_FLATS} */ (kind)];
+    if (flat[0] === archive && flat[1] === record) return kind;
   }
   return null;
 }
@@ -34,6 +29,6 @@ export const isMusicianFlat = (/** @type {number} */ archive, /** @type {number}
 export const minstrelKindOf = (/** @type {{ id: string }} */ res) => INSTRUMENT_KINDS[nameHash(`${res.id}:instrument`) % INSTRUMENT_KINDS.length];
 /** The flat a playing minstrel stands as: Daggerfall's musician of its instrument. */
 export function minstrelFlatOf(/** @type {{ id: string }} */ res) {
-  const f = MUSICIAN_FLATS[/** @type {keyof typeof MUSICIAN_FLATS} */ (minstrelKindOf(res))];
-  return { archive: f[0], record: f[1] };
+  const flat = MUSICIAN_FLATS[/** @type {keyof typeof MUSICIAN_FLATS} */ (minstrelKindOf(res))];
+  return { archive: flat[0], record: flat[1] };
 }

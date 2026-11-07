@@ -39,9 +39,9 @@ export const SONG_HEARD_SHARE = 0.75;
 
 /** A buff's rounds: the parts' length, scaled by the playing's quality from half (all missed) to whole. */
 export function songBuffRounds(/** @type {number} */ parts, /** @type {number} */ quality) {
-  const p = Math.max(1, Math.min(SONG_BUFF_MINUTES.length, Math.floor(parts) || 1));
-  const q = Math.max(0, Math.min(1, Number.isFinite(quality) ? quality : 0));
-  return Math.round(SONG_BUFF_MINUTES[p - 1] * (0.5 + 0.5 * q));
+  const played = Math.max(1, Math.min(SONG_BUFF_MINUTES.length, Math.floor(parts) || 1));
+  const well = Math.max(0, Math.min(1, Number.isFinite(quality) ? quality : 0));
+  return Math.round(SONG_BUFF_MINUTES[played - 1] * (0.5 + 0.5 * well));
 }
 
 const live = (/** @type {any} */ a) => a?.kind === SONG_BUFF_KIND && !a.ended && a.roundsRemaining > 0;
@@ -72,7 +72,7 @@ export function songBuffFold(/** @type {any} */ entity) {
   if (!buff) return null;
   /** @type {Record<string, any>} */
   const out = { skills: { ...(/** @type {any} */ (buff).skills ?? {}) } };
-  for (const ch of SONG_BUFF_CHANNELS) if (/** @type {any} */ (buff)[ch]) out[ch] = /** @type {any} */ (buff)[ch];
+  for (const channel of SONG_BUFF_CHANNELS) if (/** @type {any} */ (buff)[channel]) out[channel] = /** @type {any} */ (buff)[channel];
   return out;
 }
 registerEntityFold(SONG_BUFF_KIND, songBuffFold);

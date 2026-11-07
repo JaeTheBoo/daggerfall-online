@@ -136,14 +136,14 @@ export function drawGatheredPart(detail, { el, divider }, id, wardrobe) {
         ),
       ),
     );
-    for (const s of SONGS) {
-      const day = have[s.key];
-      const known = s.key === STARTER_SONG || day != null;
+    for (const song of SONGS) {
+      const day = have[song.key];
+      const known = song.key === STARTER_SONG || day != null;
       list.append(
         line(
           el,
-          s.title,
-          s.key === STARTER_SONG
+          song.title,
+          song.key === STARTER_SONG
             ? t('coll.songs.starter', 'Every bard knows it')
             : day != null
               ? t('coll.songs.row', 'Learned on {date}', { date: dateOf(day) })

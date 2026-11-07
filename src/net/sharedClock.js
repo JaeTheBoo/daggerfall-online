@@ -23,8 +23,8 @@ export function setSharedClockRough(/** @type {number} */ offsetMs) {
 export const sharedClockDue = (wall = Date.now()) => egClockDue(_clock, wall);
 
 /** A ping's answer: the relay's `now` for ping `c`. Whether it was a sample. */
-export function sharedClockHeard(/** @type {number} */ c, /** @type {number} */ now, wall = Date.now()) {
-  if (!egClockHeard(_clock, c, now, wall)) return false;
+export function sharedClockAnswer(/** @type {number} */ ping, /** @type {number} */ now, wall = Date.now()) {
+  if (!egClockHeard(_clock, ping, now, wall)) return false;
   const off = egClockOffset(_clock);
   if (off != null) {
     _offset = off;

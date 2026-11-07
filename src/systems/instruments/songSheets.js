@@ -43,14 +43,14 @@ export function mintSongSheet(/** @type {string} */ key) {
 
 /** The songs a sheet found in province `province` may be: that province's and anywhere's, never the starter. */
 export function sheetPool(/** @type {string | null} */ province) {
-  const here = SONGS.filter((s) => s.key !== STARTER_SONG && (s.home == null || s.home === province));
-  return here.length ? here : SONGS.filter((s) => s.key !== STARTER_SONG);
+  const here = SONGS.filter((song) => song.key !== STARTER_SONG && (song.home == null || song.home === province));
+  return here.length ? here : SONGS.filter((song) => song.key !== STARTER_SONG);
 }
 
 /** Which song a found sheet is: one not yet known SONG_SHEET_NEW_SHARE of the time while any is left, else any. */
 export function songSheetFind(/** @type {string | null} */ province, /** @type {() => number} */ rolls = Math.random) {
   const pool = sheetPool(province);
-  const fresh = pool.filter((s) => !knowsSong(s.key));
+  const fresh = pool.filter((song) => !knowsSong(song.key));
   const from = fresh.length && rolls() < SONG_SHEET_NEW_SHARE ? fresh : pool;
   return from[Math.min(from.length - 1, Math.floor(rolls() * from.length))].key;
 }

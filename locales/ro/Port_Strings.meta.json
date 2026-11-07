@@ -9889,6 +9889,11 @@
   "tr": "b59d83682aa6",
   "by": "claude-in-session"
  },
+ "coll.part.songs": {
+  "en": "e1404b4267e4",
+  "tr": "735964be26ab",
+  "by": "claude-in-session"
+ },
  "coll.part.titles": {
   "en": "a116f7255e19",
   "tr": "f71a578e1e92",
@@ -9907,6 +9912,31 @@
  "coll.season.on": {
   "en": "20219242b724",
   "tr": "12e3852b3fc1",
+  "by": "claude-in-session"
+ },
+ "coll.songs.head": {
+  "en": "e5217470ea60",
+  "tr": "f46a79195959",
+  "by": "claude-in-session"
+ },
+ "coll.songs.how": {
+  "en": "50228cd0b73c",
+  "tr": "5b1214cb66c6",
+  "by": "claude-in-session"
+ },
+ "coll.songs.none": {
+  "en": "b9881ac7b986",
+  "tr": "4dd25ca3a4b9",
+  "by": "claude-in-session"
+ },
+ "coll.songs.row": {
+  "en": "999dcc2b7438",
+  "tr": "d2d06b3cfdcf",
+  "by": "claude-in-session"
+ },
+ "coll.songs.starter": {
+  "en": "d6c3a481ed5b",
+  "tr": "3073e053f359",
   "by": "claude-in-session"
  },
  "coll.src.abyss": {
@@ -18119,9 +18149,29 @@
   "tr": "0f7498c90463",
   "by": "claude-in-session"
  },
+ "instruments.part.flute": {
+  "en": "f5854d682c2b",
+  "tr": "1a9ead73bf4f",
+  "by": "claude-in-session"
+ },
+ "instruments.part.lute": {
+  "en": "7a8cb948dd6f",
+  "tr": "3d2e873e4ae1",
+  "by": "claude-in-session"
+ },
+ "instruments.part.recorder": {
+  "en": "114edfc04a1a",
+  "tr": "3fad200bb58c",
+  "by": "claude-in-session"
+ },
+ "instruments.part.tambourine": {
+  "en": "2ec672741a69",
+  "tr": "e0eb9233288b",
+  "by": "claude-in-session"
+ },
  "instruments.raised": {
-  "en": "7cc8f51b3baf",
-  "tr": "7626c4f0fca6",
+  "en": "5ed9d3d31790",
+  "tr": "6b714b1c30fc",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -24157,6 +24207,36 @@
  "menu.video.backendVulkan": {
   "en": "96631601269e",
   "tr": "96631601269e",
+  "by": "claude-in-session"
+ },
+ "minstrel.ask": {
+  "en": "28a592ecf39d",
+  "tr": "c5a585f0b9c0",
+  "by": "claude-in-session"
+ },
+ "minstrel.bought": {
+  "en": "b677d5ad459e",
+  "tr": "9f224348f59c",
+  "by": "claude-in-session"
+ },
+ "minstrel.buy": {
+  "en": "a2154a213765",
+  "tr": "789eb12e6b6c",
+  "by": "claude-in-session"
+ },
+ "minstrel.bye": {
+  "en": "7a314282a9ff",
+  "tr": "16b5929d040c",
+  "by": "claude-in-session"
+ },
+ "minstrel.noCoin": {
+  "en": "154fc337155d",
+  "tr": "be33b22f0b5e",
+  "by": "claude-in-session"
+ },
+ "minstrel.talk": {
+  "en": "fba7e7c64360",
+  "tr": "0917582ac558",
   "by": "claude-in-session"
  },
  "mods.ambientText.Enabled.description": {
@@ -43057,6 +43137,166 @@
  "social.vault.rarity": {
   "en": "2eb0674c7553",
   "tr": "ebbb85825dfa",
+  "by": "claude-in-session"
+ },
+ "song.book.foot": {
+  "en": "45de4b52c82b",
+  "tr": "9659c378f29e",
+  "by": "claude-in-session"
+ },
+ "song.book.join": {
+  "en": "3e77fcd495b9",
+  "tr": "b958f1aec108",
+  "by": "claude-in-session"
+ },
+ "song.book.title": {
+  "en": "262e210de603",
+  "tr": "045ec12c4acd",
+  "by": "claude-in-session"
+ },
+ "song.book.titlePage": {
+  "en": "dca592118341",
+  "tr": "aa24bf8e8cdb",
+  "by": "claude-in-session"
+ },
+ "song.buff": {
+  "en": "eb817ac93612",
+  "tr": "d17c193c4b92",
+  "by": "claude-in-session"
+ },
+ "song.buff.carry": {
+  "en": "a58af48fb4c1",
+  "tr": "8735437456ba",
+  "by": "claude-in-session"
+ },
+ "song.buff.cold": {
+  "en": "1e2394f70677",
+  "tr": "84b48df6516e",
+  "by": "claude-in-session"
+ },
+ "song.buff.dry": {
+  "en": "f9c9a2d5b69d",
+  "tr": "443fb2e7e63e",
+  "by": "claude-in-session"
+ },
+ "song.buff.fall": {
+  "en": "5885d2913aa4",
+  "tr": "f01ba4d03a1d",
+  "by": "claude-in-session"
+ },
+ "song.buff.fatigue": {
+  "en": "9e913ca06215",
+  "tr": "7b5f1c453a91",
+  "by": "claude-in-session"
+ },
+ "song.buff.heat": {
+  "en": "7cf98ebf0894",
+  "tr": "d4b4d4d0f55c",
+  "by": "claude-in-session"
+ },
+ "song.buff.warmth": {
+  "en": "390d9759f79a",
+  "tr": "b96bde01204e",
+  "by": "claude-in-session"
+ },
+ "song.ended": {
+  "en": "f032f7806976",
+  "tr": "7c308444c60d",
+  "by": "claude-in-session"
+ },
+ "song.join.word": {
+  "en": "ce96f67abd47",
+  "tr": "bf1e421d1f52",
+  "by": "claude-in-session"
+ },
+ "song.lane.playing": {
+  "en": "eaa42faceceb",
+  "tr": "eaa42faceceb",
+  "by": "claude-in-session"
+ },
+ "song.lane.soon": {
+  "en": "271e82671c03",
+  "tr": "9bfb06c59c3d",
+  "by": "claude-in-session"
+ },
+ "song.sheet.found": {
+  "en": "8ee760431186",
+  "tr": "2b3f24d539e3",
+  "by": "claude-in-session"
+ },
+ "song.sheet.item": {
+  "en": "f7e9d7e9ee59",
+  "tr": "62fd1a9a5f0c",
+  "by": "claude-in-session"
+ },
+ "song.sheet.known": {
+  "en": "54784a2751c4",
+  "tr": "cabb09263b2f",
+  "by": "claude-in-session"
+ },
+ "song.sheet.learned": {
+  "en": "5215d1bd806c",
+  "tr": "b37c07a76837",
+  "by": "claude-in-session"
+ },
+ "song.title.ashWind": {
+  "en": "32ba8fbd1ab3",
+  "tr": "357f97a3a055",
+  "by": "claude-in-session"
+ },
+ "song.title.greenPact": {
+  "en": "c963b7a3f445",
+  "tr": "83c7a0507e0d",
+  "by": "claude-in-session"
+ },
+ "song.title.lanternWaltz": {
+  "en": "23a1c0996d8c",
+  "tr": "fdcad09d65e4",
+  "by": "claude-in-session"
+ },
+ "song.title.longRoad": {
+  "en": "4498ee48fde8",
+  "tr": "333362222667",
+  "by": "claude-in-session"
+ },
+ "song.title.rubyRoad": {
+  "en": "f5f081054c06",
+  "tr": "576b487e3489",
+  "by": "claude-in-session"
+ },
+ "song.title.sentinelSands": {
+  "en": "25c997bda65e",
+  "tr": "af14fa984d39",
+  "by": "claude-in-session"
+ },
+ "song.title.simpleAir": {
+  "en": "30c3528c64a1",
+  "tr": "3e4cdaa5a6ec",
+  "by": "claude-in-session"
+ },
+ "song.title.throatNight": {
+  "en": "29bc2fed7517",
+  "tr": "c0d1e81bfe2f",
+  "by": "claude-in-session"
+ },
+ "song.title.towerLight": {
+  "en": "b19b14f5473a",
+  "tr": "993bfeda8cca",
+  "by": "claude-in-session"
+ },
+ "song.title.twoMoons": {
+  "en": "f9f94db956b0",
+  "tr": "e5d1b94c94b7",
+  "by": "claude-in-session"
+ },
+ "song.title.underHist": {
+  "en": "73c74ecfd078",
+  "tr": "a3cfbcaaec7e",
+  "by": "claude-in-session"
+ },
+ "song.title.wayrestRose": {
+  "en": "c873c1009638",
+  "tr": "3c88dc73666d",
   "by": "claude-in-session"
  },
  "spellbook.effect.chance": {

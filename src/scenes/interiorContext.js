@@ -1015,8 +1015,8 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
       // nowhere, which is the same behaviour with one fewer dead field:
       // interior discovery is per-visit.
       exitInteriorAutomap();
-      flatAnims.onTick = null; clearPlacedMusicians(); if (interiorMusicRoom() === musicRoom) setInteriorMusicRoom(null);   // INSTRUMENTS: the room's musicians fall silent with it
       for (const r of rotors) { r.hum?.stop(); r.hum = null; }   // WM4c: the gear's hum ends with the room
+      flatAnims.onTick = null; clearPlacedMusicians(); if (interiorMusicRoom() === musicRoom) setInteriorMusicRoom(null);   // INSTRUMENTS: the room's musicians fall silent with it
       for (const b of billboardBatches) renderer.destroyBatch(b);
       for (const b of base?.outBatches() ?? []) renderer.destroyBatch(b);   // BASE-HIDE: the flats taken out, out of that list
       if (staticBatch) { renderer.destroyMesh(staticBatch); staticBatch = null; }   // PERF6

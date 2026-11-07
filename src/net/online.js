@@ -3,7 +3,7 @@ import { validStaffEventIn, validStaffEventOut, relaySupportsStaffEvents, relayS
 import { yardLinkWelcomed, yardLinkClosed, hearYardFrame } from './yardPush.js';   // YARD-CELL YC2: the hub link's end of the yard push
 import { relaySupportsFoeInventory } from './wire.js';
 import { relaySupportsClock, clockGate, validClockOut } from './wire.js';   // INSTRUMENTS: the shared clock's ping
-import { setSharedClockRough, sharedClockDue, sharedClockHeard, resetSharedClock } from './sharedClock.js';   // INSTRUMENTS: the songs' clock
+import { setSharedClockRough, sharedClockDue, sharedClockAnswer, resetSharedClock } from './sharedClock.js';   // INSTRUMENTS: the songs' clock
 import { loneStep, loneWake, loneAhead, loneSupported, aloneOf, LONE_HOLD, LONE_SAY } from './loneSleep.js';   // LONE-SLEEP: a lone session's pose at LONE_POSE_MS
 // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer. The goal is
 // being able to see others in the world while allowing you to bring
@@ -1413,12 +1413,12 @@ export class OnlineSession {
    *  (net/sharedClock.js); the ping a gate holds back is forgotten, never sent late. */
   _askClock() {
     if (!this.clockOk || this.status !== 'open' || !this._ws) return;
-    const c = sharedClockDue(Date.now());
-    if (c == null) return;
-    const g = clockGate(this._clockBucket, Date.now());
-    if (!g.pass) return;
-    this._clockBucket = g.bucket;
-    this._send({ t: 'clk', c });
+    const ping = sharedClockDue(Date.now());
+    if (ping == null) return;
+    const gate = clockGate(this._clockBucket, Date.now());
+    if (!gate.pass) return;
+    this._clockBucket = gate.bucket;
+    this._send({ t: 'clk', c: ping });
   }
   _askSeat(now) {
     if (!this.presence || !this._lastSent || !seatAskDue({ streams: seatStreams(this.room), ok: this.seatLiveOk, open: this.status === 'open', host: this.host, mine: this.isHost(), heardAt: this._seatHeardAt, askedAt: this._seatAskedAt, now })) return false;
@@ -4110,8 +4110,8 @@ export class OnlineSession {
       if (r && isWorldRoom(room)) this._deliver('delve', () => this.onDelve?.(r, room));
     } else if (m.t === 'clk') {
       // INSTRUMENTS: the relay's answer to the songs' clock ping, on the room's own socket alone
-      const r = validClockOut(m);
-      if (r && primary) sharedClockHeard(r.c, r.now);
+      const answer = validClockOut(m);
+      if (answer && primary) sharedClockAnswer(answer.c, answer.now);
     } else if (m.t === 'star') {
       // STAR3: a star's cell's word (its ledger, its hold, my receipt - on any cell socket I hold, my own cell's or a halo's)
       // or the hub's (a hold anywhere, my receipt, the night's held stars at my hello), projected by the wire's own law; a

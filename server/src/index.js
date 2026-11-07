@@ -11096,10 +11096,10 @@ export class Room {
 
   /** INSTRUMENTS (net/sharedClock.js): THE SHARED CLOCK'S PING - answered at once with this relay's time, in any room,
    *  so the players of one song set their clocks to one time and keep its bars together. Its own bucket. */
-  _clockFrame(ws, m) {
+  _clockFrame(ws, frame) {
     const now = Date.now();
     if (!this._spend(ws, now, clockGate, 'clockBucket', 'clockDrops', 'too many clock frames')) return;
-    this._send(ws, JSON.stringify({ t: 'clk', c: m.c, now: Date.now() }));
+    this._send(ws, JSON.stringify({ t: 'clk', c: frame.c, now: Date.now() }));
   }
   async _starFrame(ws, a, m) {
     const now = Date.now();

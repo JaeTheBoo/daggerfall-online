@@ -646,13 +646,13 @@ export function createLivingIndoors(deps) {
       // INSTRUMENTS: A MINSTREL PLAYS its instrument's part of the room's set, standing where it plays as Daggerfall's
       // musician of that instrument (systems/instruments/npcMusicians.js) - with the room's own musicians, one song
       const musicRoom = interiorMusicRoom() ?? `lw:${b.key}`;
-      for (const [id, s] of stood) {
-        if (s.res.job !== 'minstrel') continue;
-        const playing = s.bed < 0 && !s.walk && !inCircle.has(id);
-        const want = playing ? minstrelFlatOf(s.res) : null;
-        if ((want?.record ?? -1) !== (s.flat?.record ?? -1) && (!want || unseen(placeOf(s)))) s.flat = want;
-        const p = playing ? room.spots[s.spot] : null;
-        setMusicSource(`npc:lw:${id}`, p ? { who: 'npc', part: minstrelKindOf(s.res), pos: [p[0], p[1] + NPC_MUSIC_HEIGHT_M, p[2]], room: musicRoom } : null);
+      for (const [id, stay] of stood) {
+        if (stay.res.job !== 'minstrel') continue;
+        const playing = stay.bed < 0 && !stay.walk && !inCircle.has(id);
+        const want = playing ? minstrelFlatOf(stay.res) : null;
+        if ((want?.record ?? -1) !== (stay.flat?.record ?? -1) && (!want || unseen(placeOf(stay)))) stay.flat = want;
+        const spot = playing ? room.spots[stay.spot] : null;
+        setMusicSource(`npc:lw:${id}`, spot ? { who: 'npc', part: minstrelKindOf(stay.res), pos: [spot[0], spot[1] + NPC_MUSIC_HEIGHT_M, spot[2]], room: musicRoom } : null);
       }
       arriving = false;
       list.length = 0;

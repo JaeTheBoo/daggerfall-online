@@ -14,7 +14,7 @@ import {
 } from '../../../src/systems/instruments/musicianIds.js';
 import { publishPlacedMusicians, setInteriorMusicRoom, interiorMusicRoom, NPC_MUSIC_HEIGHT_M } from '../../../src/systems/instruments/npcMusicians.js';
 import { PeerMusic, unwrapStart, PEER_INSTRUMENT_HEIGHT_M } from '../../../src/net/peer/peerMusic.js';
-import { sharedNowMs, setSharedClockRough, sharedClockDue, sharedClockHeard, sharedClockFine, _resetSharedClockForTests } from '../../../src/net/sharedClock.js';
+import { sharedNowMs, setSharedClockRough, sharedClockDue, sharedClockAnswer, sharedClockFine, _resetSharedClockForTests } from '../../../src/net/sharedClock.js';
 import {
   validPose, poseChanged, slimPose, parseClient, validClockIn, validClockOut, relaySupportsClock, CLOCK_RELAY_MIN,
   POSE_INSTRUMENT_KINDS, POSE_SONG_MAX, POSE_SONG_TS_MOD, POSE_FREE_NOTE_MIN, POSE_FREE_NOTE_MAX, RELAY_VERSION,
@@ -268,7 +268,7 @@ test('CLOCK1: the shared clock - the welcome\'s rough offset until a ping\'s ans
   const c = /** @type {number} */ (sharedClockDue(1_000));
   assert.ok(Number.isInteger(c));
   assert.equal(sharedClockDue(1_100), null, 'the burst\'s spacing');
-  assert.equal(sharedClockHeard(c, 9_000_100, 1_200), true);
+  assert.equal(sharedClockAnswer(c, 9_000_100, 1_200), true);
   assert.equal(sharedClockFine(), true);
   assert.ok(Math.abs(sharedNowMs() - (Date.now() + (9_000_100 - 1_100))) < 50, 'the relay\'s time less the round trip\'s middle');
   setSharedClockRough(0);

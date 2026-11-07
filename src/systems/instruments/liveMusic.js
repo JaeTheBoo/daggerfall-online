@@ -59,28 +59,28 @@ export function clearMusicSources(/** @type {string} */ prefix) {
 }
 export const musicSourceIds = () => [..._sources.keys()];
 
-const dist = (/** @type {number[]} */ a, /** @type {{x:number,y:number,z:number}} */ L) => Math.hypot(a[0] - L.x, a[1] - L.y, a[2] - L.z);
+const dist = (/** @type {number[]} */ a, /** @type {{x:number,y:number,z:number}} */ ear) => Math.hypot(a[0] - ear.x, a[1] - ear.y, a[2] - ear.z);
 
 /** The members playing now: each `{ id, who, song, part, startMs, pos, quality }`, NPCs' songs resolved. */
 function members(/** @type {number} */ nowMs, /** @type {any} */ mine, /** @type {number[]} */ myPos, wall = Date.now()) {
   const out = [];
   if (mine) out.push({ id: 'me', who: 'me', song: SONGS.indexOf(mine.song), part: mine.part, startMs: mine.startMs, pos: myPos, quality: mine.quality });
-  for (const [id, s] of _sources) {
-    if (wall - s.seen > SOURCE_TTL_MS) {
+  for (const [id, src] of _sources) {
+    if (wall - src.seen > SOURCE_TTL_MS) {
       _sources.delete(id);
       continue;
     }
-    if (s.who === 'npc') {
-      const set = npcSongAt(/** @type {string} */ (s.room), nowMs);
-      if (set) out.push({ id, who: 'npc', song: set.song, part: s.part, startMs: set.startMs, pos: s.pos, quality: 1 });
-    } else if (Number.isInteger(s.song) && songOf(/** @type {number} */ (s.song)) && Number.isFinite(s.startMs)) {
-      out.push({ id, who: 'peer', song: s.song, part: s.part, startMs: s.startMs, pos: s.pos, quality: s.quality ?? 1 });
+    if (src.who === 'npc') {
+      const set = npcSongAt(/** @type {string} */ (src.room), nowMs);
+      if (set) out.push({ id, who: 'npc', song: set.song, part: src.part, startMs: set.startMs, pos: src.pos, quality: 1 });
+    } else if (Number.isInteger(src.song) && songOf(/** @type {number} */ (src.song)) && Number.isFinite(src.startMs)) {
+      out.push({ id, who: 'peer', song: src.song, part: src.part, startMs: src.startMs, pos: src.pos, quality: src.quality ?? 1 });
     }
   }
   return out;
 }
 
-const groupKey = (/** @type {{ song: number, startMs: number }} */ m) => `${m.song}@${m.startMs}`;
+const groupKey = (/** @type {{ song: number, startMs: number }} */ member) => `${member.song}@${member.startMs}`;
 
 /** Which notes of a part are played to the others: all of a well played one, fewer as it is played worse. */
 export const notePlayed = (/** @type {number} */ quality, /** @type {string} */ seed, /** @type {number} */ i) =>
@@ -100,20 +100,20 @@ export const joinableSongs = () => _joinable;
 export const liveMusicHolds = () => _held;
 
 /** A part's notes asked for: every one due before `nowMs + SCHEDULE_AHEAD_S` and not yet asked, at its place. */
-function schedulePart(/** @type {any} */ m, /** @type {number} */ nowMs, /** @type {number|null} */ ctxNow, /** @type {any} */ sound) {
-  const song = SONGS[m.song];
-  const seed = `${m.song}@${m.startMs}:${m.part}`;
-  let st = _sched.get(m.id);
-  if (!st || st.seed !== seed) _sched.set(m.id, (st = { seed, next: 0, notes: partNotes(song, m.part) }));
+function schedulePart(/** @type {any} */ member, /** @type {number} */ nowMs, /** @type {number|null} */ ctxNow, /** @type {any} */ sound) {
+  const song = SONGS[member.song];
+  const seed = `${member.song}@${member.startMs}:${member.part}`;
+  let place = _sched.get(member.id);
+  if (!place || place.seed !== seed) _sched.set(member.id, (place = { seed, next: 0, notes: partNotes(song, member.part) }));
   const ahead = nowMs + SCHEDULE_AHEAD_S * 1000;
-  while (st.next < st.notes.length) {
-    const n = st.notes[st.next];
-    const at = m.startMs + n.at * 1000;
+  while (place.next < place.notes.length) {
+    const n = place.notes[place.next];
+    const at = member.startMs + n.at * 1000;
     if (at > ahead) break;
-    const i = st.next++;
+    const i = place.next++;
     if (at < nowMs - 50 || ctxNow == null) continue;   // a note gone by is not played late
-    if (m.who === 'peer' && !notePlayed(m.quality, seed, i)) continue;
-    sound(m.part, n.key, m.pos, ctxNow + (at - nowMs) / 1000);
+    if (member.who === 'peer' && !notePlayed(member.quality, seed, i)) continue;
+    sound(member.part, n.key, member.pos, ctxNow + (at - nowMs) / 1000);
   }
 }
 
@@ -142,48 +142,48 @@ export function liveMusicFrame({ nowMs, mine, kind, listener, entity, ctxNow = a
   const myPos = [listener.x, listener.y, listener.z];
   const all = members(nowMs, mine, myPos);
   const groups = new Map();
-  for (const m of all) {
-    const k = groupKey(m);
+  for (const member of all) {
+    const k = groupKey(member);
     if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(m);
+    groups.get(k).push(member);
   }
   // a band near holds the room's music through its rests too, and rests while a player's own song is played near
-  for (const s of _sources.values()) if (s.who === 'npc' && dist(s.pos, listener) <= MUSIC_HOLD_M) _held = true;
+  for (const src of _sources.values()) if (src.who === 'npc' && dist(src.pos, listener) <= MUSIC_HOLD_M) _held = true;
   const guest = [...groups.values()].some(
-    (ms) => ms.every((m) => m.who !== 'npc') && Math.min(...ms.map((m) => dist(m.pos, listener))) <= SONG_HEAR_M,
+    (band) => band.every((member) => member.who !== 'npc') && Math.min(...band.map((member) => dist(member.pos, listener))) <= SONG_HEAR_M,
   );
   const seen = new Set();
-  for (const [k, ms] of groups) {
-    const song = SONGS[ms[0].song];
-    const startMs = ms[0].startMs;
+  for (const [k, band] of groups) {
+    const song = SONGS[band[0].song];
+    const startMs = band[0].startMs;
     const endMs = startMs + songSeconds(song) * 1000;
-    const near = Math.min(...ms.map((m) => dist(m.pos, listener)));
+    const near = Math.min(...band.map((member) => dist(member.pos, listener)));
     const playing = nowMs >= startMs - LANE_LEAD_S * 1000 && nowMs <= endMs;
-    const resting = guest && ms.every((m) => m.who === 'npc');
+    const resting = guest && band.every((member) => member.who === 'npc');
     if (playing && near <= MUSIC_HOLD_M) _held = true;
-    for (const m of ms) {
-      seen.add(m.id);
-      if (m.who !== 'me' && !resting && dist(m.pos, listener) <= MUSIC_EARSHOT_M) schedulePart(m, nowMs, ctxNow, sound);
+    for (const member of band) {
+      seen.add(member.id);
+      if (member.who !== 'me' && !resting && dist(member.pos, listener) <= MUSIC_EARSHOT_M) schedulePart(member, nowMs, ctxNow, sound);
     }
-    const players = ms.filter((m) => m.who !== 'npc');
+    const players = band.filter((member) => member.who !== 'npc');
     if (players.length && nowMs >= startMs && nowMs <= endMs) {
-      let h = _hearing.get(k);
-      if (!h) _hearing.set(k, (h = { song: song.key, startMs, endMs, heard: 0, parts: new Set(), quality: 1 }));
-      if (near <= SONG_HEAR_M) h.heard += dt;
-      for (const m of players) h.parts.add(m.part);
-      h.quality = players.reduce((s, m) => s + m.quality, 0) / players.length;
+      let hearing = _hearing.get(k);
+      if (!hearing) _hearing.set(k, (hearing = { song: song.key, startMs, endMs, heard: 0, parts: new Set(), quality: 1 }));
+      if (near <= SONG_HEAR_M) hearing.heard += dt;
+      for (const member of players) hearing.parts.add(member.part);
+      hearing.quality = players.reduce((sum, member) => sum + member.quality, 0) / players.length;
     }
-    const taken = new Set(ms.map((m) => m.part));
+    const taken = new Set(band.map((member) => member.part));
     const fromBar = joinBar(song, startMs, nowMs);
     if (kind && !mine && !resting && !taken.has(kind) && fromBar >= 0 && near <= SONG_HEAR_M) _joinable.push({ song: song.key, startMs, fromBar, d: near });
   }
   for (const id of [..._sched.keys()]) if (!seen.has(id)) _sched.delete(id);
-  for (const [k, h] of [..._hearing]) {
-    if (groups.has(k) && nowMs <= h.endMs) continue;
+  for (const [k, hearing] of [..._hearing]) {
+    if (groups.has(k) && nowMs <= hearing.endMs) continue;
     _hearing.delete(k);
-    const whole = songSeconds(/** @type {any} */ (songOf(h.song))) * 1000;
-    if (nowMs < h.endMs - 1500 || h.heard < SONG_HEARD_SHARE * whole) continue;
-    if (grantSongBuff(entity, h.song, h.parts.size, h.quality)) onBuff?.(songOf(h.song), h.song);
+    const whole = songSeconds(/** @type {any} */ (songOf(hearing.song))) * 1000;
+    if (nowMs < hearing.endMs - 1500 || hearing.heard < SONG_HEARD_SHARE * whole) continue;
+    if (grantSongBuff(entity, hearing.song, hearing.parts.size, hearing.quality)) onBuff?.(songOf(hearing.song), hearing.song);
   }
   _joinable.sort((a, b) => a.d - b.d);
   return _held;

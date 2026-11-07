@@ -106,17 +106,17 @@ export const setInstrumentMenu = (/** @type {typeof menu} */ door) => {
 export const PERFORM_TS_MOD = 2 ** 30;
 export function instrumentPose() {
   if (!held) return {};
-  const ik = INSTRUMENT_KINDS.indexOf(held.kind) + 1;
+  const kindCode = INSTRUMENT_KINDS.indexOf(held.kind) + 1;
   if (perf) {
     return {
-      ik,
+      ik: kindCode,
       ps: songIndexOf(perf.song.key) + 1,
       pp: SONG_PARTS.indexOf(perf.part) + 1,
       pt: ((perf.startMs % PERFORM_TS_MOD) + PERFORM_TS_MOD) % PERFORM_TS_MOD,
       pq: Math.round(performanceQuality(perf) * 100),
     };
   }
-  return freeCount > 0 ? { ik, in: (((freeCount - 1) % 255) + 1) * 16 + freeNote } : { ik };
+  return freeCount > 0 ? { ik: kindCode, in: (((freeCount - 1) % 255) + 1) * 16 + freeNote } : { ik: kindCode };
 }
 
 /** The sound a note makes: its samples made once and registered with the game's audio, then played flat at the ear. */

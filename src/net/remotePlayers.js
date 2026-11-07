@@ -1117,8 +1117,8 @@ export class RemotePlayers {
   /** INSTRUMENTS: a peer's instrument - a free note at them, their song's part handed to the songs near me (peerMusic.js). */
   _syncMusic(peer, toScene, eye) {
     if (!this.deps?.audio?.play3d) return;
-    const f = this._feet(peer, toScene);
-    this._music.update(peer.id, peer.shown, f, peerInEarshot(f, eye));
+    const feet = this._feet(peer, toScene);
+    this._music.update(peer.id, peer.shown, feet, peerInEarshot(feet, eye));
   }
 
   /** RIDE-SOUND (Mac: the known limit - "other players' horses make no hoof sounds yet"): A PEER IN THE SADDLE IS

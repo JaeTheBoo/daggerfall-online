@@ -101,8 +101,8 @@
  {
   "name": "SHEET-anywhere-dropped",
   "file": "src/systems/instruments/songSheets.js",
-  "old": "(s.home == null || s.home === province)",
-  "new": "(s.home === province)",
+  "old": "(song.home == null || song.home === province)",
+  "new": "(song.home === province)",
   "tests": [
    "test/systems/instruments/songs.test.js"
   ]
@@ -128,8 +128,8 @@
  {
   "name": "BUFF-quality-scale",
   "file": "src/systems/instruments/songBuffs.js",
-  "old": "(0.5 + 0.5 * q)",
-  "new": "(0.5 + 0.4 * q)",
+  "old": "(0.5 + 0.5 * well)",
+  "new": "(0.5 + 0.4 * well)",
   "tests": [
    "test/systems/instruments/songs.test.js"
   ]
@@ -155,8 +155,8 @@
  {
   "name": "LIVE-heard-share-unread",
   "file": "src/systems/instruments/liveMusic.js",
-  "old": "h.heard < SONG_HEARD_SHARE * whole",
-  "new": "h.heard < 0",
+  "old": "hearing.heard < SONG_HEARD_SHARE * whole",
+  "new": "hearing.heard < 0",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -164,8 +164,8 @@
  {
   "name": "LIVE-npc-buffs",
   "file": "src/systems/instruments/liveMusic.js",
-  "old": "    const players = ms.filter((m) => m.who !== 'npc');",
-  "new": "    const players = ms;",
+  "old": "    const players = band.filter((member) => member.who !== 'npc');",
+  "new": "    const players = band;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -191,7 +191,7 @@
  {
   "name": "LIVE-ttl-unread",
   "file": "src/systems/instruments/liveMusic.js",
-  "old": "    if (wall - s.seen > SOURCE_TTL_MS) {",
+  "old": "    if (wall - src.seen > SOURCE_TTL_MS) {",
   "new": "    if (false) {",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
@@ -200,8 +200,8 @@
  {
   "name": "LIVE-band-never-rests",
   "file": "src/systems/instruments/liveMusic.js",
-  "old": "if (m.who !== 'me' && !resting && dist(",
-  "new": "if (m.who !== 'me' && dist(",
+  "old": "if (member.who !== 'me' && !resting && dist(",
+  "new": "if (member.who !== 'me' && dist(",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -209,8 +209,8 @@
  {
   "name": "WIRE-note-unbounded",
   "file": "src/net/wire.js",
-  "old": "&& inN % 16 >= 1 && inN % 16 <= 8) out.in = inN;",
-  "new": ") out.in = inN;",
+  "old": "&& note >= 1 && note <= 8) out.in = freeNotes;",
+  "new": ") out.in = freeNotes;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -227,8 +227,8 @@
  {
   "name": "WIRE-clock-min-off",
   "file": "src/net/wire.js",
-  "old": "Number(m[1]) >= CLOCK_RELAY_MIN;",
-  "new": "Number(m[1]) > CLOCK_RELAY_MIN;",
+  "old": "Number(hit[1]) >= CLOCK_RELAY_MIN;",
+  "new": "Number(hit[1]) > CLOCK_RELAY_MIN;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -245,8 +245,8 @@
  {
   "name": "PEER-wrap-half",
   "file": "src/net/peer/peerMusic.js",
-  "old": "  return s - nowMs > M / 2 ? s - M",
-  "new": "  return s - nowMs > M ? s - M",
+  "old": "  return start - nowMs > wrap / 2 ? start - wrap",
+  "new": "  return start - nowMs > wrap ? start - wrap",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -317,7 +317,7 @@
  {
   "name": "NPC-unstood-plays",
   "file": "src/systems/instruments/npcMusicians.js",
-  "old": "room && pn?.standBatch ? musicianKindOf(",
+  "old": "room && person?.standBatch ? musicianKindOf(",
   "new": "room ? musicianKindOf(",
   "tests": [
    "test/systems/instruments/livemusic.test.js"

@@ -63,7 +63,7 @@ export const SONG_STAGE_CSS = `
 export function songBuffWords(/** @type {string} */ key) {
   const b = /** @type {any} */ (SONG_BUFFS)[key];
   if (!b) return '';
-  const out = Object.entries(b.skills ?? {}).map(([id, v]) => `${SKILL_NAMES[Number(id)]} +${v}`);
+  const out = Object.entries(b.skills ?? {}).map(([id, plus]) => `${SKILL_NAMES[Number(id)]} +${plus}`);
   if (b.fatigueLess) out.push(t('song.buff.fatigue', 'Tire {n}% slower', { n: b.fatigueLess }));
   if (b.fallLess) out.push(t('song.buff.fall', 'Falls hurt {n}% less', { n: b.fallLess }));
   if (b.coldDegrees) out.push(t('song.buff.cold', 'Cold felt less'));
@@ -91,19 +91,19 @@ export const partName = (/** @type {string} */ part) =>
 export function songbookRows({ kind, joinable, known }) {
   const rows = [];
   for (const j of joinable.slice(0, 3)) {
-    const s = songOf(j.song);
-    if (!s) continue;
+    const song = songOf(j.song);
+    if (!song) continue;
     rows.push({
-      join: true, key: s.key,
-      title: t('song.book.join', 'Join {song}', { song: s.title }),
+      join: true, key: song.key,
+      title: t('song.book.join', 'Join {song}', { song: song.title }),
       what: partName(kind),
-      start: () => startPerformance(s.key, j.startMs, j.fromBar),
+      start: () => startPerformance(song.key, j.startMs, j.fromBar),
     });
   }
-  for (const s of known) {
+  for (const song of known) {
     rows.push({
-      join: false, key: s.key, title: s.title, what: songBuffWords(s.key),
-      start: (/** @type {number} */ nowMs) => startPerformance(s.key, soloStartMs(nowMs)),
+      join: false, key: song.key, title: song.title, what: songBuffWords(song.key),
+      start: (/** @type {number} */ nowMs) => startPerformance(song.key, soloStartMs(nowMs)),
     });
   }
   return rows;
@@ -117,34 +117,34 @@ export function songbookRows({ kind, joinable, known }) {
 export function createSongStage({ doc = globalThis.document, now = () => Date.now() } = {}) {
   if (!doc?.body) return null;
   if (!doc.getElementById(STYLE_ID)) {
-    const st = doc.createElement('style');
-    st.id = STYLE_ID;
-    st.textContent = SONG_STAGE_CSS;
-    (doc.head ?? doc.body).append(st);
+    const sheet = doc.createElement('style');
+    sheet.id = STYLE_ID;
+    sheet.textContent = SONG_STAGE_CSS;
+    (doc.head ?? doc.body).append(sheet);
   }
-  const el = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {any} */ parent = null) => {
+  const make = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {any} */ parent = null) => {
     const n = doc.createElement(tag);
     n.className = cls;
     parent?.append(n);
     return n;
   };
-  const root = el('div', 'song-stage', doc.body);
-  const panel = el('div', 'song-panel', root);
+  const root = make('div', 'song-stage', doc.body);
+  const panel = make('div', 'song-panel', root);
   panel.hidden = true;
-  const word = el('div', 'song-word', root);
+  const word = make('div', 'song-word', root);
   word.hidden = true;
-  const laneWrap = el('div', 'song-lane-wrap', root);
+  const laneWrap = make('div', 'song-lane-wrap', root);
   laneWrap.hidden = true;
-  const head = el('div', 'song-head', laneWrap);
-  const bar = el('div', 'song-bar', laneWrap);
-  const barFill = el('i', '', bar);
-  const lane = el('div', 'song-lane', laneWrap);
+  const head = make('div', 'song-head', laneWrap);
+  const bar = make('div', 'song-bar', laneWrap);
+  const barFill = make('i', '', bar);
+  const lane = make('div', 'song-lane', laneWrap);
   const cols = NOTE_ACTIONS.map(() => {
-    const c = el('div', 'song-col', lane);
-    el('div', 'key', c);
-    return c;
+    const col = make('div', 'song-col', lane);
+    make('div', 'key', col);
+    return col;
   });
-  el('div', 'song-line', lane);
+  make('div', 'song-line', lane);
   /** @type {HTMLElement[]} */
   const pool = [];
 
@@ -158,16 +158,16 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
   function drawPanel() {
     panel.replaceChildren();
     const pages = Math.max(1, Math.ceil(rows.length / SONGBOOK_ROWS));
-    el('div', 'song-title', panel).textContent =
+    make('div', 'song-title', panel).textContent =
       pages > 1 ? t('song.book.titlePage', 'Songbook {n} of {of}', { n: page + 1, of: pages }) : t('song.book.title', 'Songbook');
-    rows.slice(page * SONGBOOK_ROWS, (page + 1) * SONGBOOK_ROWS).forEach((r, i) => {
-      const row = el('div', `song-row${r.join ? ' join' : ''}`, panel);
-      el('kbd', '', row).textContent = techniqueKeyWord(NOTE_ACTIONS[i]);
-      el('span', 'name', row).textContent = r.title;
-      el('span', 'what', row).textContent = r.what;
+    rows.slice(page * SONGBOOK_ROWS, (page + 1) * SONGBOOK_ROWS).forEach((entry, i) => {
+      const row = make('div', `song-row${entry.join ? ' join' : ''}`, panel);
+      make('kbd', '', row).textContent = techniqueKeyWord(NOTE_ACTIONS[i]);
+      make('span', 'name', row).textContent = entry.title;
+      make('span', 'what', row).textContent = entry.what;
       row.addEventListener('click', () => choose(i));
     });
-    el('div', 'song-foot', panel).textContent = t('song.book.foot', '{next} next page. {close} closes.', {
+    make('div', 'song-foot', panel).textContent = t('song.book.foot', '{next} next page. {close} closes.', {
       next: techniqueKeyWord(SONGBOOK_ACTION),
       close: techniqueKeyWord(STOP_ACTION),
     });
@@ -182,9 +182,9 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
     }
   }
   function choose(/** @type {number} */ i) {
-    const r = rows[page * SONGBOOK_ROWS + i];
-    if (!r) return true;
-    r.start(now());
+    const entry = rows[page * SONGBOOK_ROWS + i];
+    if (!entry) return true;
+    entry.start(now());
     show(false);
     return true;
   }
@@ -241,23 +241,23 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
             });
       barFill.style.width = `${Math.round(100 * (1 - left / songSeconds(perf.song)))}%`;
       const notes = laneNotes(perf, nowMs);
-      while (pool.length < notes.length) pool.push(el('div', 'song-note', null));
+      while (pool.length < notes.length) pool.push(make('div', 'song-note', null));
       const travel = LANE_H - 10;
       notes.forEach((n, i) => {
         const node = pool[i];
         const col = cols[n.key - 1];
         if (node.parentNode !== col) col.append(node);
-        const h = Math.max(8, n.held * travel * 0.9);
+        const tall = Math.max(8, n.held * travel * 0.9);
         node.className = `song-note m${n.mark}`;
-        node.style.height = `${h.toFixed(0)}px`;
-        node.style.transform = `translateY(${(n.down * travel - h).toFixed(1)}px)`;
+        node.style.height = `${tall.toFixed(0)}px`;
+        node.style.transform = `translateY(${(n.down * travel - tall).toFixed(1)}px)`;
       });
       for (let i = notes.length; i < pool.length; i++) pool[i].remove();
       const hit = perf.lastHit;
       const fresh = hit && nowMs - hit.at < 140;
-      cols.forEach((c, i) => {
+      cols.forEach((col, i) => {
         const cls = fresh && hit.key === i + 1 ? `song-col ${hit.mark === 2 ? 'great' : 'hit'}` : 'song-col';
-        if (c.className !== cls) c.className = cls;
+        if (col.className !== cls) col.className = cls;
       });
     },
     get open() {

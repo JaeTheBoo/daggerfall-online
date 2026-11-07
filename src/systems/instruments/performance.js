@@ -33,11 +33,11 @@ export function joinBar(/** @type {any} */ song, /** @type {number} */ startMs, 
  * @param {{ song: number | string, part: string, startMs: number, fromBar?: number }} o
  */
 export function createPerformance({ song, part, startMs, fromBar = 0 }) {
-  const s = songOf(song);
-  if (!s || !SONG_PARTS.includes(part) || !Number.isFinite(startMs)) return null;
-  const notes = partNotes(s, part).filter((n) => n.bar >= fromBar);
+  const score = songOf(song);
+  if (!score || !SONG_PARTS.includes(part) || !Number.isFinite(startMs)) return null;
+  const notes = partNotes(score, part).filter((n) => n.bar >= fromBar);
   return {
-    song: s,
+    song: score,
     part,
     startMs,
     fromBar,
@@ -98,10 +98,10 @@ export function judgePress(/** @type {any} */ perf, /** @type {number} */ key, /
 export function performanceQuality(/** @type {any} */ perf) {
   let judged = 0,
     worth = 0;
-  for (const m of perf.marks) {
-    if (m === 0) continue;
+  for (const mark of perf.marks) {
+    if (mark === 0) continue;
     judged++;
-    worth += m === 2 ? 1 : m === 1 ? GOOD_WORTH : 0;
+    worth += mark === 2 ? 1 : mark === 1 ? GOOD_WORTH : 0;
   }
   return judged ? worth / judged : 1;
 }

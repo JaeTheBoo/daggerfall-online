@@ -14,10 +14,10 @@ import { sharedNowMs } from '../sharedClock.js';
 export const PEER_INSTRUMENT_HEIGHT_M = 1.2;
 
 /** A song's start said modulo PERFORM_TS_MOD, as a shared time: the one nearest `nowMs`. Pure. */
-export function unwrapStart(/** @type {number} */ pt, /** @type {number} */ nowMs) {
-  const M = PERFORM_TS_MOD;
-  const s = nowMs - (((nowMs % M) + M) % M) + pt;
-  return s - nowMs > M / 2 ? s - M : nowMs - s > M / 2 ? s + M : s;
+export function unwrapStart(/** @type {number} */ said, /** @type {number} */ nowMs) {
+  const wrap = PERFORM_TS_MOD;
+  const start = nowMs - (((nowMs % wrap) + wrap) % wrap) + said;
+  return start - nowMs > wrap / 2 ? start - wrap : nowMs - start > wrap / 2 ? start + wrap : start;
 }
 
 export class PeerMusic {
@@ -34,10 +34,10 @@ export class PeerMusic {
     const kind = INSTRUMENT_KINDS[(shown?.ik | 0) - 1] ?? null;
     const pos = [feet[0], feet[1] + PEER_INSTRUMENT_HEIGHT_M, feet[2]];
     const count = shown?.in | 0;
-    const st = this.peers.get(id);
-    if (!st) this.peers.set(id, { in: count });
-    else if (count !== st.in) {
-      st.in = count;
+    const last = this.peers.get(id);
+    if (!last) this.peers.set(id, { in: count });
+    else if (count !== last.in) {
+      last.in = count;
       if (kind && heard && count) this.play(kind, count % 16, pos, 0);
     }
     const part = SONG_PARTS[(shown?.pp | 0) - 1];

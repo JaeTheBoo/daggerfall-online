@@ -32,7 +32,7 @@ export function learnSong(/** @type {string} */ key, /** @type {number} */ day) 
 }
 
 /** The songs known, in the table's order. */
-export const songsKnown = () => SONGS.filter((s) => knowsSong(s.key));
+export const songsKnown = () => SONGS.filter((song) => knowsSong(song.key));
 /** The day each found song was learned, `{ key: day }` - a copy. The starter song has none. */
 export const songsLearned = () => ({ ...book.songs });
 /** How many of the table are known. */

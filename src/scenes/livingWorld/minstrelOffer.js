@@ -25,10 +25,10 @@ export const MINSTREL_TEXT = Object.freeze({
 
 /** The songs a minstrel offers, in its own order: every song but the starter, seeded by its name. Pure. */
 export function minstrelBook(/** @type {{ id: string }} */ res) {
-  return SONGS.filter((s) => s.key !== STARTER_SONG)
-    .map((s) => ({ s, k: nameHash(`${res.id}:${s.key}`) }))
-    .sort((a, b) => a.k - b.k)
-    .map((x) => x.s);
+  return SONGS.filter((song) => song.key !== STARTER_SONG)
+    .map((song) => ({ song, rank: nameHash(`${res.id}:${song.key}`) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map((x) => x.song);
 }
 
 /**
@@ -39,7 +39,7 @@ export function minstrelBook(/** @type {{ id: string }} */ res) {
 export function minstrelOffers(person, talk, { choose, say, player = () => playerDoor()?.player?.() }) {
   const res = person?.living?.res;
   if (res?.job !== 'minstrel' || typeof choose !== 'function') return false;
-  const song = minstrelBook(res).find((s) => !knowsSong(s.key));
+  const song = minstrelBook(res).find((one) => !knowsSong(one.key));
   if (!song) return false;
   const buy = () => {
     const me = player();

@@ -26,9 +26,9 @@ export const interiorMusicRoom = () => _room;
  */
 export function publishPlacedMusicians(/** @type {any[]} */ people, /** @type {string | null} */ room) {
   let n = 0;
-  people.forEach((pn, i) => {
-    const kind = room && pn?.standBatch ? musicianKindOf(pn.drawArchive ?? pn.textureArchive, pn.drawRecord ?? pn.textureRecord) : null;
-    setMusicSource(`npc:room:${i}`, kind ? { who: 'npc', part: kind, pos: [pn.x, pn.y + NPC_MUSIC_HEIGHT_M, pn.z], room } : null);
+  people.forEach((person, i) => {
+    const kind = room && person?.standBatch ? musicianKindOf(person.drawArchive ?? person.textureArchive, person.drawRecord ?? person.textureRecord) : null;
+    setMusicSource(`npc:room:${i}`, kind ? { who: 'npc', part: kind, pos: [person.x, person.y + NPC_MUSIC_HEIGHT_M, person.z], room } : null);
     if (kind) n++;
   });
   return n;

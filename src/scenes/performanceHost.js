@@ -22,7 +22,7 @@ let holds = false,
   asked = false;
 
 export const PERFORMANCE_TEXT = Object.freeze({
-  ended: (/** @type {string} */ song, /** @type {number} */ q) => t('song.ended', '{song} is done. You played it {q}% well.', { song, q }),
+  ended: (/** @type {string} */ song, /** @type {number} */ score) => t('song.ended', '{song} is done. Your score: {q}%.', { song, q: score }),
   buff: (/** @type {string} */ song, /** @type {string} */ words) => t('song.buff', '{song} stays with you: {words}.', { song, words }),
 });
 
