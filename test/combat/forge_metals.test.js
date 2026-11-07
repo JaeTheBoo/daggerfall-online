@@ -43,14 +43,16 @@ const picture = (w, h, rgba) => ({ width: w, height: h, data: Uint8Array.from({ 
 
 /** The metals whose blade glows (tools/sprite-forge/blades.py `veins`): its veins are drawn in a colour no dye touches. */
 const GLOWS = ['Daedric'];
+/** The long blades graded in the forge's own colours (fpmetals.py `OWN` `colours`), so no dye touches them. */
+const OWN_BLADES = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
 
-test('M1: each metal but steel has its own frame for each of the long blade\'s, at its size, hard-edged, grey but for a glow, its own shape', () => {
+test('M1: each metal but steel has its own frame for each of the long blade\'s, at its size, hard-edged, its own shape, grey for the dye or in its own colours', () => {
   const names = readdirSync(folder);
   const own = names.filter((n) => forgeCifFile(`forge/WEAPON04/${n}`)?.metal && !n.endsWith('Left.png'));   // the right hand's: the left's are forge_left.test.js's
   assert.equal(own.length, SHAPED.length * frames.length, 'one frame a metal for each of the file\'s');
   assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
   for (const metal of SHAPED) {
-    let differs = 0, greys = 0, glows = 0;
+    let differs = 0, greys = 0, glows = 0, seams = 0;
     for (const name of frames) {
       const at = `${name}_${metal}`, p = png(at), shared = png(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
@@ -61,13 +63,15 @@ test('M1: each metal but steel has its own frame for each of the long blade\'s, 
         opaque++;
         if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
         else glows++;
+        if (p.data[i] > 120 && p.data[i] > 2 * p.data[i + 1]) seams++;
       }
       assert.ok(opaque > 40, `${at} draws`);   // a swing's last frames show only the point, a needle's a few dozen texels
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > frames.length / 2, `${metal}: its outline is its own in ${differs} of ${frames.length} frames`);
-    if (GLOWS.includes(metal)) assert.ok(glows > 500 && glows < greys / 10, `${metal}: ${glows} glowing, ${greys} grey`);
+    if (OWN_BLADES.includes(metal)) assert.equal(greys, 0, `${metal}: in its own colours, none grey for the dye`);
     else assert.equal(glows, 0, `${metal}: all metal, so all grey`);
+    if (metal === 'Daedric') assert.ok(seams > 500, `${metal}: its seam glows its armour's deep red (${seams})`);
   }
 });
 
