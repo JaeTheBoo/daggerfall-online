@@ -68,7 +68,7 @@ test('WEAPON-GEAR: only my blow online at a foe - offline, a mentor, the beast, 
   assert.equal(weaponGearPct({ ...player(100, 672), isInBeastForm: true }, SKILLS.LongBlade, ON), 0);
   assert.equal(weaponGearPct({ ...player(100, 672), peer: true }, SKILLS.LongBlade, ON), 0);
   online(() => {
-    // GEAR-IN-ROLL: at a foe the 672 points roll 67 to 134 into the weapon's own roll (weaponGearAdd); the blow
+    // At a foe the 672 points roll 67 to 134 into the weapon's own roll (weaponGearAdd); the blow
     // modifier is the climb's x1.4 alone, over a blow that already carries them
     assert.equal(weaponGearAdd(player(200, 672), sword, foe, () => 0), 67);
     assert.equal(weaponGearAdd(player(200, 672), sword, foe, () => 0.9999), 134);
@@ -118,7 +118,7 @@ test('GEAR-ROLL: a blow between players carries the same roll - the sheet\'s `gr
   assert.ok(geared >= Math.floor((plain / 1.4 + 60) * 1.4) - 2, `${geared} against ${plain}`);
 }));
 
-test('GEAR-ROLL: between players a crit multiplies the gear\'s roll as it does at a foe - never added after it', () => online(() => {
+test('between players a crit multiplies the gear\'s roll as it does at a foe - never added after it', () => online(() => {
   const sword = daedric(WEAPONS.Longsword);
   const me = player(200, 600);
   const w = { t: WEAPONS.Longsword, m: WEAPON_MATERIALS.Daedric, c: 100 };
@@ -148,7 +148,7 @@ test('PVP-EVEN: between players every family\'s climb is 1% a point (x1.4 at 200
 }));
 
 
-test('GEAR-IN-ROLL: the weapon\'s own damage lines (an affix, its gems, an heirloom) ride the gear\'s roll as the wraps\' ride the fists\'', async () => {
+test('the weapon\'s own damage lines (an affix, its gems, an heirloom) ride the gear\'s roll as the wraps\' ride the fists\'', async () => {
   const { registerWeaponDamageMod } = await import('../../src/systems/entityMods.js');
   online(() => {
     const sword = daedric(WEAPONS.Longsword);

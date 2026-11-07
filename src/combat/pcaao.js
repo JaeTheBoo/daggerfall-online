@@ -577,7 +577,7 @@ export function pcaaoWeaponAttackDamage(
     weaponDamageMods(
       weapon,
       range(weaponMinDamage(weapon.templateIndex), weaponMaxDamage(weapon.templateIndex), rolls) +
-        weaponRollAdd(attacker, weapon, target, rolls), // GEAR-IN-ROLL: the gear on its skill, in its roll as the fists'
+        weaponRollAdd(attacker, weapon, target, rolls), // the gear on its skill, in its roll as the fists'
     ) + damageModifier;
   if (!isPlayer(target)) {
     if (target.careerIndex === SKELETAL_WARRIOR) {

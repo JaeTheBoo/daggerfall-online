@@ -174,11 +174,10 @@ export function weaponPvpClimbPct(weapon, attacker, opts = {}) {
 
 /** The fraction a percent of a blow leaves, carried to the next, by weapon (or by my fists). */
 let _carry = new WeakMap();
-/** GEAR-IN-ROLL: what the gear on the weapon's skill adds to the WEAPON'S OWN ROLL (combat/pcaao.js
+/** What the gear on the weapon's skill adds to the WEAPON'S OWN ROLL (combat/pcaao.js
  *  pcaaoWeaponAttackDamage, combat/formulas.js weaponAttackDamage), as the fists' gear sits in theirs - so every system
  *  over the weapon's roll and its blow (the damage affixes and their gems, an heirloom, the sets, the sigil, the
- *  climb, the loot powers and imprints, the stars, the crit) multiplies it as it multiplies the fists'. Added after the
- *  blow modifiers (#1622) only the later half of them reached it. At a foe: weaponGearRoll's span, rolled on `rolls`.
+ *  climb, the loot powers and imprints, the stars, the crit) multiplies it as it multiplies the fists'. At a foe: weaponGearRoll's span, rolled on `rolls`.
  *  Between players: the duel stub's (combat/duelCombat.js resolveDuelStrike, `duelGearAdd`), rolled on its sheet. */
 export function weaponGearAdd(attacker, weapon, target, rolls = Math.random) {
   if (!weapon) return 0;
@@ -223,7 +222,7 @@ export function weaponMasteryPace(ctx, w) {
 
 export const WEAPON_MASTERY = 'weaponMastery';
 registerWeaponBlowMod(WEAPON_MASTERY, weaponMasteryBlow);
-registerWeaponRollAdd(weaponGearAdd); // GEAR-IN-ROLL
+registerWeaponRollAdd(weaponGearAdd);
 registerSwingPaceMod(WEAPON_MASTERY, weaponMasteryPace);
 
 /** Tests only: no fraction carried. */

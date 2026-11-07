@@ -305,7 +305,7 @@
  "src/combat/duelCombat.js": 34,
  "src/combat/enemyEquipment.js": 27,
  "src/combat/enemyGroups.js": 2,
- "src/combat/formulas.js": 108,
+ "src/combat/formulas.js": 107,
  "src/combat/fpArm.js": 850,
  "src/combat/fpsSpellCasting.js": 20,
  "src/combat/fpsWeapon.js": 32,

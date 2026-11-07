@@ -220,7 +220,7 @@ export function entityResistMod(entity, elements) {
   for (const el of elements ?? []) if (r?.[el]) out += r[el];
   return out;
 }
-/** GEAR-IN-ROLL: what the striker's gear adds to a weapon's own roll before its modifiers (systems/weaponMastery.js
+/** What the striker's gear adds to a weapon's own roll before its modifiers (systems/weaponMastery.js
  *  weaponGearAdd registers it; both cores read it here, off the import cycle a direct read would make). */
 let _rollAdd = null;
 export function registerWeaponRollAdd(fn) {
