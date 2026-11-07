@@ -655,17 +655,17 @@ Weapon Sheathing hangs it (`06-Systems/Weapon-Sheathing.md`). A dagger or a swor
 the left hip, its grip at the belt, and runs back and down past it. A great sword hangs across the back, its grip over
 the right shoulder and its tip out past the left leg. An axe rides the back, its head behind the right shoulder blade.
 A staff lies across the back, its head over the right shoulder. A bow, braced and strung, lies flat across the back
-from the right hip to over the left shoulder. The quiver rides the right shoulder blade above it, the arrows past the
-shoulder.
+from the left hip to over the right shoulder. The quiver lies sideways across the small of the back at the belt, its
+mouth a little up and the arrows out past the right hip, where the right hand draws.
 
 Each metal's bow, staff and dagger is worn as its held one is made: `sheath_bow_<type>_<metal>` and
-`sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>` where the third person has that metal's own
-dagger, else the plain dagger. A sword or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
+`sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>`, its blade's sheath fitted to it. A sword
+or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
 while it is drawn (`scabbard_<kind>`). A bow is worn with the quiver, a layer of its own that stays while the bow is
 drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
 
-Each piece rides the pelvis or the chest, so it moves with the body. It is drawn sheathed in the idle and the walk,
-and an empty sheath or the quiver in the attacks and the bow as well. In none of those frames may a surface of it
+Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is drawn sheathed in the idle and
+the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's. In none of those frames may a surface of it
 cross the body's or any piece of any armour set, the guilds' included (`Envelope`, `clear`). The arms are left out:
 they swing past a sheath, not under it. Where it would cross, it leans out at its foot, as a sheath against a hip
 plate does, and only then is pushed out. A sheath lies where it lay with the sword in it, and the quiver over every

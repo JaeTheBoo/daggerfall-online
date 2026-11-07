@@ -1,18 +1,17 @@
 """Weapons worn on the body: a dagger or a sword at the waist in its sheath, a great sword, a battle axe or a staff on
-the back, a bow across the back with its quiver. Each starts where the Morrowind body's Weapon Sheathing lays it
-(src/systems/weaponSheathing.js; the addon's bones, vendor/weapon-sheathing xbase_anim_sh.nif): the one-handers at
-the front of the left hip, run back and down past it; the two-handers on the upper back, the grip over the right
-shoulder. Morrowind's units are 0.014 m on the forge's body (its pelvis and head joints at 76 and 119 units, the
-forge's at 0.97 and 1.57 m), its +Y ahead the forge's -Y and its -X left the forge's +X.
+the back, a bow across the back with its quiver across the waist. Each starts where the Morrowind body's Weapon
+Sheathing lays it (src/systems/weaponSheathing.js; the addon's bones, vendor/weapon-sheathing xbase_anim_sh.nif): the
+one-handers at the front of the left hip, run back and down past it; the two-handers on the upper back, the grip over
+the right shoulder. Morrowind's units are 0.014 m on the forge's body (its pelvis and head joints at 76 and 119 units,
+the forge's at 0.97 and 1.57 m), its +Y ahead the forge's -Y and its -X left the forge's +X.
 
-Each piece is rigid on the joint it rides (the pelvis or the chest, gear.py `hang`), so it moves with the body. It is
-laid clear (`clear`): leant out at its foot and pushed out until no surface of it crosses the body's or any piece of
-any armour set (`Envelope`), in any frame it is drawn in; not the arms', which swing past it. Each metal's bow, staff
-and dagger is worn as the one held is made. It rides the trunk's
-part, not a weapon's, and its order lies between a skirt's and a cloak's: a cloak covers it, and it hangs over a skirt
-(forgeLayers.js). A sword or a dagger is two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn
-(`scabbard_<kind>`), the sheath lying in both where it lies in either. A bow is worn with the quiver, a layer of its
-own, which stays while the bow is drawn.
+Each piece is rigid on the joint it rides (the pelvis, the spine or the chest, gear.py `hang`), so it moves with the
+body. It is laid clear (`clear`): leant out at its foot and pushed out until no surface of it crosses the body's or any
+piece of any armour set (`Envelope`), in any frame it is drawn in; not the arms', which swing past it. Each metal's
+bow, staff and dagger is worn as the one held is made. It rides the trunk's part, not a weapon's, and its order lies
+between a skirt's and a cloak's: a cloak covers it, and it hangs over a skirt (forgeLayers.js). A sword or a dagger is
+two layers: sheathed (`sheath_<kind>`) and its sheath empty while drawn (`scabbard_<kind>`), the sheath lying in both
+where it lies in either. A bow is worn with the quiver, a layer of its own, which stays while the bow is drawn.
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
 import numpy as np
@@ -37,19 +36,20 @@ HOLDS = {
     # an axe's head up behind the right shoulder blade, its haft down the back; a staff's head over the right shoulder
     'back_up': ('chest', (0.04, 0.15, 0.83), (-0.22, 0.02, 0.975), (0.975, 0.0, 0.22), (0.0, 1.0, 0.0)),
     'staff': ('chest', (0.0, 0.15, 1.20), (-0.55, 0.0, 0.83), (0.83, 0.0, 0.55), (0.0, 1.0, 0.0)),
-    # a bow flat across the back from the right hip up over the left shoulder, its string toward the left hip, and
-    # crossing the spine under the quiver's foot; the quiver on the right shoulder blade, the arrows out past the
-    # shoulder, clear of a helm as the head turns to aim
-    'bow': ('chest', (0.02, 0.15, 1.12), (0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
-    'quiver': ('chest', (-0.12, 0.16, 1.43), (-0.33, 0.06, 0.94), (0.94, 0.0, 0.33), (0.0, 1.0, 0.0)),
+    # a bow flat across the back from the left hip up over the right shoulder, its string toward the left shoulder; the
+    # quiver across the small of the back at the belt, riding the spine as the back plates over it do, its mouth a
+    # little up and the arrows out past the right hip where the right hand draws, its foot short of the bow's limb
+    'bow': ('chest', (-0.02, 0.15, 1.36), (-0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
+    'quiver': ('spine', (-0.077, 0.15, 1.08), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # how far behind a skirt a worn weapon may lie and still hang over it (forgeLayers.js `under`): past a
                 # skirt's flare, short of a body's depth
 ORDER = (clothes.ORDER['drape'] + clothes.ORDER['cloak']) / 2   # its order: over a skirt, under a cloak
 
-# each kind's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth
-SWORDS = {'dagger': ('hip', 0.55, 0.30, 0.014), 'sword': ('hip', 1.0, 0.86, 0.018),
+# each sword's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth (a
+# dagger's is fitted to its own blade, `_dagger`)
+SWORDS = {'sword': ('hip', 1.0, 0.86, 0.018),
           'greatsword': ('back', 1.1, 1.0, 0.022)}   # a claymore's metre of blade: swung back with the chest in a
                                                        # walk, its tip stays under a cloak
 
@@ -83,7 +83,7 @@ def _scabbard(name, length, girth, A, top):
 
 
 def _sword(kind, M, A):
-    """`kind`'s sheath (dagger, sword, great sword) in its frame, twice: with the hilt over its mouth (sheathed) and
+    """`kind`'s sheath (sword, great sword) in its frame, twice: with the hilt over its mouth (sheathed) and
     empty (the sword drawn). Gives (the sheath, the hilt, the empty sheath)."""
     import bpy
     import metals
@@ -100,10 +100,11 @@ def _sword(kind, M, A):
 
 
 def _quiver(M, A):
-    """A quiver of leather, a metal rim, five arrows standing out of it, their feathers pale."""
-    obs = [tube_path('quiver', [(0.0, 0.0, -0.30), (0.0, 0.0, 0.24)], lambda t: 0.042 + 0.006 * t, A['leather'], n=10),
+    """A quiver of leather, a metal rim, five arrows standing out of it, their feathers pale: 44 cm, to lie across a
+    waist."""
+    obs = [tube_path('quiver', [(0.0, 0.0, -0.20), (0.0, 0.0, 0.24)], lambda t: 0.042 + 0.006 * t, A['leather'], n=10),
            tube_path('quiver.rim', [(0.0, 0.0, 0.225), (0.0, 0.0, 0.25)], 0.05, A['trim'], n=10),
-           tube_path('quiver.strap', [(-0.044, 0.0, -0.18), (-0.044, 0.0, 0.12)], 0.01, A['strap'], n=6)]
+           tube_path('quiver.strap', [(-0.044, 0.0, -0.12), (-0.044, 0.0, 0.12)], 0.01, A['strap'], n=6)]
     for k, (x, y) in enumerate(((0.0, 0.0), (0.02, 0.012), (-0.02, 0.01), (0.012, -0.018), (-0.014, -0.016))):
         tip = 0.36 + 0.015 * (k % 2)
         obs.append(tube_path(f'quiver.arrow{k}', [(x, y, 0.0), (x, y, tip)], 0.0045, M['wood'], n=4))
@@ -148,8 +149,8 @@ def build(M, A):
     """Every worn weapon as pieces to be laid clear (`hang_all`), each (its hold, what of it must lie clear in which
     animations, its objects by layer, whether it lies over the pieces of its kind laid before it), laid in body space
     where its hold lays it. A piece moves as one in every layer it is in: a sheath lies where it lay with the sword in
-    it once the sword is drawn, and the quiver over every bow, worn with it or not. Each metal's bow, staff and dagger is
-    its held one's (layers.py BOW_LAYERS, STAFF_LAYERS, daggers3p.py)."""
+    it once the sword is drawn, and the quiver clear of every bow, worn with it or not. Each metal's bow, staff and
+    dagger is its held one's (layers.py BOW_LAYERS, STAFF_LAYERS, daggers3p.py)."""
     lay = lambda hold, obs: _laid(obs, frame(hold))   # noqa: E731
     kinds = []
     for kind, (hold, *_) in SWORDS.items():
@@ -172,12 +173,12 @@ def build(M, A):
             bow = lay('bow', _bow(M, metal, kind))
             pieces.append(('bow', [(bow, SHEATHED)], {f'sheath_bow_{kind}_{metal.lower()}': bow}, False))
     quiver = lay('quiver', _quiver(M, A))
-    kinds.append(pieces + [('quiver', [(quiver, DRAWN)], {'quiver': quiver}, True)])
+    kinds.append(pieces + [('quiver', [(quiver, NOCKED)], {'quiver': quiver}, True)])
     return kinds
 
 
-# every worn weapon's layer: a sword's and a dagger's sheathed and its sheath empty, each metal's own dagger's too; an
-# axe; each metal's staff; each type of bow in each metal, and the quiver worn with any of them
+# every worn weapon's layer: a sword's and each metal's dagger's sheathed and its sheath empty; an axe; each metal's
+# staff; each type of bow in each metal, and the quiver worn with any of them
 LAYERS = (*(f'{s}_{k}' for k in SWORDS for s in ('sheath', 'scabbard')),
           *(f'{s}_dagger_{m.lower()}' for m in daggers3p.METALS for s in ('sheath', 'scabbard')),
           'sheath_axe', *(f'sheath_staff_{m.lower()}' for m in bows.METALS),
@@ -186,16 +187,17 @@ DYED = ('sheath_bow_', 'sheath_staff_')   # a metal's own bow or staff, its meta
 
 
 ARMS = ('uarm', 'farm', 'hand')   # what swings past a worn weapon, never what it lies on
-# the frames a worn weapon is drawn in: sheathed in the idle and the walk; its empty sheath or the quiver while the
-# weapon is in the hand as well, in the attacks and the bow
+# the frames a worn weapon is drawn in: sheathed in the idle and the walk; the empty sheath while its blade is in the
+# hand as well, in the sword's attack (a dagger's and a great sword's too); the quiver in the bow's
 SHEATHED = ('idle', 'walk')
-DRAWN = SHEATHED + ('attack_axe', 'attack_sword', 'bow')
+DRAWN = SHEATHED + ('attack_sword',)
+NOCKED = SHEATHED + ('bow',)
 STEP = 0.005    # how finely the push out is found, metres
 
 
 def anims_of(layer):
     """The animations a worn weapon's layer is drawn in."""
-    return list(SHEATHED if layer.startswith('sheath_') else DRAWN)
+    return list(SHEATHED if layer.startswith('sheath_') else NOCKED if layer == 'quiver' else DRAWN)
 
 
 def _tris(me):
