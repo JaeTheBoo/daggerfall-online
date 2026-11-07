@@ -41,7 +41,7 @@ import { RDB_RESOURCE_TYPES, BlocksFile, BLOCK_TYPES } from '../../../src/format
 import { MapsFile } from '../../../src/formats/mapsFile.js';
 import { Arch3dFile } from '../../../src/formats/arch3dFile.js';
 import { loadEnemyCareer } from '../../../src/characters/enemy/enemyEntity.js';
-import { collectDungeonEnemies } from '../../../src/characters/dungeonEnemies.js';
+import { collectDungeonEnemies, layoutFoeYawDeg } from '../../../src/characters/dungeonEnemies.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../../src/characters/enemy/enemyBasics.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';   // BAL4: the switch this file's pins assumed
 import { tickTactics, resetTactics } from '../../../src/ai/tactics.js';   // AUDIT BAL: the brain's clock, ticked as the hosts tick it
@@ -219,7 +219,7 @@ function context(collider, { idleH = 3.2, batH = 1, playerFeet = [25.6, 0, 22.4]
       playerEntity: { level: 1, reflexes: 2 }, hasMagickaToCast: () => false,
     },
     getPref: () => false, enhancedNav: { chf: null, world: null }, liveStat: () => 70, waterSurfaceYAt: () => null,
-    isActionDoor: () => false, hasBowAttack: () => false, applyEliteScaling: () => {}, spawnEnemyLoot: () => {}, eliteLootOpts: () => ({}),
+    isActionDoor: () => false, hasBowAttack: () => false, wearDungeonMarks: () => {}, layoutFoeYawDeg, spawnEnemyLoot: () => {}, eliteLootOpts: () => ({}),
     applySpawnAlliance: () => {}, grantEliteLoot: () => {}, asCandidate: (rec) => rec, assignFoeSpells: () => {}, registerFoeDoor: () => {},
     damageFoe: () => {}, canStandFoe: () => true, _layoutStood: false, _ctxDead: false, _lootSeen: new Set(), _lootAt: new Map(), flatGroups: new Map(),
     renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {} }, dropCandidate: () => {}, freeCorpse: () => {},

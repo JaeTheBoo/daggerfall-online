@@ -61,8 +61,9 @@ import { runBulk, bulkVerdict } from '../../src/ui/storeBulk.js';
 import '../../src/systems/card/cardSources.js';   // CARDS9's death handler registers at import, as the hosts load it
 import '../../src/scenes/physicalItemsLayer.js';   // PI1's
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the dungeon host's trait doors, in the harness's scope
-const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS, eliteTraits };   // AUDIT WORLD-EVENTS; and the elite's trait off its pick's seed (BOSS-TRAITS - applyEliteScaling, which CHAMP-BASE's harness mounts)
+const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS, eliteTraits };   // AUDIT WORLD-EVENTS; and the elite's trait off its pick's seed (BOSS-TRAITS - systems/dungeon/foeMarks.js wearDungeonMarks, which CHAMP-BASE's build runs)
 import { bossClockS, eliteTraits } from '../../src/systems/bossTraits.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 
 installForaging(); installSmithing(); installHealingSupply(); installRestItemLoot(); installSurvivalLoot();   // the hosts' order (scenes/shared.js), and the corpse food the online room mints
 setPref(LOOT_RARITY_KEY, true);   // the loot ladder - forced on online (OL1)
@@ -192,7 +193,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
     addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (offline here: no filter)
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
-    spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (applyEliteScaling) and the base's
+    spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus: (args) => { bonusCalls.push(args); return rollRoomBonus(args); }, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),   // CHAMP-BASE: the build's champion and elite arms (wearDungeonMarks) and the base's
     wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
@@ -220,11 +221,10 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
     ${fnSrc('respawnSweep')}
     ${fnSrc('rollPileItems')}
     ${optFn('setAuthority')}
-    ${fnSrc('applyEliteScaling')}
     const api = { lootContents: ${memberSrc('lootContents')}, takeLoot: ${memberSrc('takeLoot')}, lootFinds: ${memberSrc('lootFinds')}, corpseKeyOf: ${memberSrc('corpseKeyOf')} };
     const buildPile = () => { ${PILE_BUILD}
       return items; };
-    return { api, applyActions, applyLoot, setFoeDead, respawnSweep, rollPileItems, buildPile, publishLoot, applyEliteScaling, setAuthority: typeof setAuthority === 'function' ? setAuthority : null, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null, bases: typeof _roomBase === 'undefined' ? null : _roomBase, roomLeave: typeof roomLeave === 'function' ? roomLeave : null };
+    return { api, applyActions, applyLoot, setFoeDead, respawnSweep, rollPileItems, buildPile, publishLoot, setAuthority: typeof setAuthority === 'function' ? setAuthority : null, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null, bases: typeof _roomBase === 'undefined' ? null : _roomBase, roomLeave: typeof roomLeave === 'function' ? roomLeave : null };
   `, state);
   // THE BUILD, as dungeonContext builds it: the pile loop's own lines and buildFoeAt's chain, each on THIS peer's dice -
   // CHAMP-BASE: the layout's champions marked by the dungeon's LocationId and stood by the build's own arm, before the loot
@@ -237,7 +237,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
       // record, which the build's own arm promotes (a promoted elite is never a champion)
       if (i === ELITE_FOE) records[i].eliteFoe = true;
       const entity = makeEnemyEntity(kind, ENEMY_BASICS[kind], career, effectiveLevel(player), Math.random);
-      h.applyEliteScaling(entity, records[i]);
+      wearDungeonMarks(entity, records[i]);
       spawnEnemyLoot(entity, kind, ENEMY_BASICS[kind], player, { where: 'dungeon' });
       const f = { mobileType: kind, gender: 'male', entity, dead: false, corpse: false, src: records[i], ai: { feet: [i, 0, 0] } };
       if (h.lootBuiltOf) f._lootBuilt = h.lootBuiltOf(entity);

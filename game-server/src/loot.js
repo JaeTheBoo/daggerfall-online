@@ -27,7 +27,7 @@ import { neverPeerHanded } from '../../src/systems/peerWord.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
 import { markDungeonChampions } from '../../src/systems/champions.js';
-import { pickDungeonElites, eliteEligible } from '../../src/systems/eliteFoes.js';
+import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
 import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { lifeAddsOf } from '../../src/systems/loot/lifeAdds.js';
@@ -129,9 +129,10 @@ export class RoomLoot {
     this.waiting = new Map();
     /** Per seat, its bank of claim frames. */
     this.banks = new WeakMap();
-    /** How many bases and bonuses were rolled, and why claims were refused. */
+    /** How many bases and bonuses were rolled, and why claims were refused: the room's, and each seat's. */
     this.rolled = 0;
     this.refused = Object.fromEntries(LOOT_REFUSALS.map((why) => [why, 0]));
+    this.seatRefused = new WeakMap();
   }
 
   /** The room's champion and elite marks over the layout's records, picked once on the server for every client. */
@@ -141,14 +142,26 @@ export class RoomLoot {
     const id = this.foes.place.locationId;
     markDungeonChampions(marked, id);
     pickDungeonElites(marked, id, { elite: location.elite === true, count: null, classLevel: Infinity });
-    records.forEach((record, i) => this.marks.set(record, { champion: marked[i].champion, eliteFoe: marked[i].eliteFoe }));
+    records.forEach((record, i) => {
+      const { champion, eliteFoe, eliteSeed } = marked[i];
+      this.marks.set(record, { champion, eliteFoe, eliteSeed });
+    });
   }
 
-  /** A layout foe's marks: its champion's trait index or null, and whether it stands as an elite. */
+  /** A layout record with the room's marks on it, for its foe to wear (systems/dungeon/foeMarks.js), or null. */
+  wornBy(record) {
+    const marks = this.marks.get(record);
+    return marks ? { ...record, ...marks } : null;
+  }
+
+  /**
+   * A layout foe's marks as its entity wears them: its champion's trait index or null, and whether it stands as an
+   * elite. A mark its kind refuses (the watch's, a champion under its level) is none.
+   */
   markOf(foe) {
     const marks = foe.enc ? null : this.marks.get(foe.src);
-    const elite = !!marks?.eliteFoe && eliteEligible(foe.entity, { checkLevel: false });
-    return { champion: Number.isInteger(marks?.champion) ? marks.champion : null, elite };
+    const elite = !!marks?.eliteFoe && foe.entity.eliteFoe === true;
+    return { champion: Number.isInteger(marks?.champion) && foe.entity.champion != null ? marks.champion : null, elite };
   }
 
   /** The layout stands: each pile's terms. */
@@ -427,6 +440,9 @@ export class RoomLoot {
 
   _refuse(why, seat, canon, id) {
     this.refused[why]++;
+    let mine = this.seatRefused.get(seat);
+    if (!mine) this.seatRefused.set(seat, (mine = new Map()));
+    mine.set(why, (mine.get(why) ?? 0) + 1);
     if (why !== 'rate') this.log(`loot: ${seat.name ?? '?'} in ${this.foes.key} refused ${id ?? 'a claim'} on ${canon}: ${why}`);
     return null;
   }
@@ -576,9 +592,11 @@ export class RoomLoot {
     }
   }
 
-  /** The room's loot, for a seat's leave line. */
-  summary() {
-    const refused = LOOT_REFUSALS.filter((why) => this.refused[why]).map((why) => `${this.refused[why]} ${why}`);
-    return `${this.rolled} loot rolls${refused.length ? `, claims refused: ${refused.join(', ')}` : ''}`;
+  /** A seat's loot claims refused, by reason in LOOT_REFUSALS' order, for its leave line; '' for a seat refused none. */
+  summary(seat) {
+    const mine = this.seatRefused.get(seat);
+    if (!mine) return '';
+    const refused = LOOT_REFUSALS.filter((why) => mine.has(why)).map((why) => `${mine.get(why)} ${why}`);
+    return `loot claims refused: ${refused.join(', ')}`;
   }
 }

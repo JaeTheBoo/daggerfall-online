@@ -768,8 +768,8 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
   }   // PCO1: the stock core ends here; the tail is the callers' law
-  // ELITE DUNGEONS: an elite foe's blows land at `damageScale` times (scenes/dungeonContext.js
-  // applyEliteScaling). After either core - stock or a mod's override - so the multiplier holds
+  // ELITE DUNGEONS: an elite foe's blows land at `damageScale` times (systems/dungeon/foeMarks.js
+  // wearDungeonMarks). After either core - stock or a mod's override - so the multiplier holds
   // whichever formula rolled the hit; the concealment break and the HUD below see the real number.
   damage = foeDamageScaled(attacker, damage);
   // SOFTCAP1: MENTOR MODE at the same tail - a mentored player's weapon lands

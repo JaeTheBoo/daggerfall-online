@@ -164,16 +164,16 @@
   },
   {
     "name": "SD4A-the-host's-Super-scale-lost",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (e?.superTier && entity) { scaleSuperFoe(entity); return void applyChampion(entity, e.champion); }",
-    "new": "    if (false) { scaleSuperFoe(entity); return void applyChampion(entity, e.champion); }",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (e?.superTier && entity) {\n    scaleSuperFoe(entity);\n",
+    "new": "  if (false) {\n    scaleSuperFoe(entity);\n",
     "tests": [
       "test/systems/sd4a_super.test.js"
     ]
   },
   {
     "name": "SD4A-the-host's-elite-the-Elite's",
-    "file": "src/scenes/dungeonContext.js",
+    "file": "src/systems/dungeon/foeMarks.js",
     "old": "promoteEliteFoe(entity, { eliteDungeon: !!e.elite, superDungeon: !!e.superTier, checkLevel: false })",
     "new": "promoteEliteFoe(entity, { eliteDungeon: !!e.elite, checkLevel: false })",
     "tests": [

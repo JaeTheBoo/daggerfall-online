@@ -32,7 +32,7 @@ import { Flights, VS_FOES, VS_SEATS } from './missiles.js';
 import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
-import { rollAsSeat } from './seatRolls.js';
+import { rollAsSeat, rollAtSeat } from './seatRolls.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -51,6 +51,8 @@ export const SHOT_MEMORY_MOST = 256;
 const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
 /** The resting bow's swing terms: the client reads the bow's live state when the shaft lands, which the server never sees. */
 const RESTING_SWING = Object.freeze({ damage: 0, toHit: 0 });
+/** How a seat's shaft lands on a foe, for its boss traits. */
+const ARROW_BLOW = Object.freeze({ kind: 'arrow' });
 /** How far short of a Volley's disc the eye's sight may stop: the client's aim stands a little off the ground it meets. */
 const FALL_SIGHT_SLACK_M = 0.5;
 
@@ -328,7 +330,7 @@ export class RoomShots {
     );
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     this._seat(seat, room.nowMs).landed++;
-    room._land(foe, seat, dmg, room.nowMs);
+    room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
   }
@@ -365,7 +367,7 @@ export class RoomShots {
   /**
    * A foe's shaft met a body. It stops on the first one, but only the seat it was loosed at is rolled against, as the
    * client's enemy arrow arm judges: the roll on that seat's sheet, weighed by the players fighting the foe. That arm
-   * sets off no monster-hit rider, so none is asked here.
+   * sets off no monster-hit rider, so none is asked here. The foe's own scale is held out, for the struck client to apply.
    */
   _shaftHit(flight, kind, body) {
     const { foe, seat, weapon, aimed } = flight.data;
@@ -374,13 +376,15 @@ export class RoomShots {
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
     seat.sheet ??= stockSheet();
-    const rolled = calculateAttackDamage(foe.entity, seat.sheet, {
-      weapon,
-      blowInfo: aimedBlowInfo({ aimed }),
-      rolls: room.rolls,
-      onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
-      onStruckPart: (part) => part >= 0 && (harm.bp = part),
-    });
+    const rolled = rollAtSeat(foe.entity, () =>
+      calculateAttackDamage(foe.entity, seat.sheet, {
+        weapon,
+        blowInfo: aimedBlowInfo({ aimed }),
+        rolls: room.rolls,
+        onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
+        onStruckPart: (part) => part >= 0 && (harm.bp = part),
+      }),
+    );
     harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
     this._seat(seat, room.nowMs).kept++;
     seat.send?.(harm);

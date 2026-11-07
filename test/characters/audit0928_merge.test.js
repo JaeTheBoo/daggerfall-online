@@ -16,7 +16,8 @@ import * as acorn from 'acorn';
 import { validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX } from '../../src/net/wire.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
-import { enemyHierarchyOrder } from '../../src/characters/dungeonEnemies.js';
+import { enemyHierarchyOrder, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
+import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js';   // a body's loot terms, free names of the build
 import { createOceanHolesAbyss } from '../../src/scenes/oceanHolesAbyss.js';
 import { mapPixelToLongitudeLatitude, mapPixelToWorldCoord, worldCoordToMapPixel } from '../../src/formats/mapsFile.js';
 import { enemyRoster } from '../../src/world/underwater/underwaterEnemies.js';
@@ -25,7 +26,8 @@ import { ABYSS_MAGIC_LIGHT_SCALE } from '../../src/world/oceanHoles.js';
 import { withPlayerLights, CANDLE } from '../../src/scenes/magicCandle.js';
 import { peerTorchLight, torchPoseByte } from '../../src/systems/playerTorch.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
-import { applyChampion } from '../../src/systems/champions.js';   // LOOT7: applyEliteScaling stands a layout champion (a free name there, the module's own import)
+import { applyChampion } from '../../src/systems/champions.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';   // LOOT7: the layout's marks stand its champion (a free name there, the module's own import)
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';   // REST3: the spawn's ward (a free name there, the module's own import)
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';   // FIELD BUGS 2026-10-04d CRATE-FREE: the build's stand (a free name there, the module's own import)
 import { auraWingLights } from '../../src/render/auraRing.js';   // SERAPH-WINGS: peerTorchLights' tail
@@ -83,14 +85,14 @@ function sliced(path) {
 }
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));
 const settle = async () => { for (let i = 0; i < 25; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 const DC = sliced('../../src/scenes/dungeonContext.js');
-const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'applyEliteScaling', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'retypeFoe',
+const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'retypeFoe',
   '_spawnEncounter', 'standSharedPuppet', 'applySharedRecords', 'applyFoeRecord', 'setFoeDead', 'dropSharedFoe', 'foesFrame', 'roomRecord',
   'spawnLooseFoe', 'ownFrame', 'standOwnPuppet', 'applyOwnRecord', 'dropOwnPuppet'];
 const DECLS = ['isRoomFoe', 'onlineRoom', 'questPoolOps', 'abyssFoeView', 'GENDER_BIT', 'q2', 'q3', 'canStandFoe', 'restWarded',
@@ -122,7 +124,7 @@ function context({ authority, self }) {
     summonedWord, markSummoned,
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
     console: { error: () => {}, warn: () => {}, info: () => {} },
-    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX,
+    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, layoutFoeYawDeg, eliteLootOptions, _lootPlace: lootPlace({ location: {} }), validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX,
     foes: [], _layoutFoes: 0, _layoutStood: true, _spawnUid: 0, _ctxDead: false, _authority: authority,
     _sharedSeq: 0, _sharedById: new Map(), _sharedPending: new Map(), _foesSeq: 0, _locationKey: 'dungeon:7',
     _ownSeq: 0, _ownFrameSeq: 0, _ownPups: new Map(), _ownPending: new Map(), _ownPendLoose: new Set(), _ownOwners: new Map(), _ownAdopted: new Map(),

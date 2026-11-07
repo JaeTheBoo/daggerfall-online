@@ -83,7 +83,8 @@ test('BOSS-TRAITS WHO CARRIES THEM, by the hosts\' source: an elite of my own dr
   assert.ok(x.indexOf('damage = strikeTraits(f.entity') < x.indexOf('    if (f.puppet) {\n      if (!fromPlayer && striker'), 'the striker\'s half before the divert');
   assert.match(x, /damage = bossTakeAt\(f\.entity, damage, _whole \|\| bypassShield, bossClockS\(\), say, [^\n]*\{ blow: fromPlayer \|\| striker != null \|\| kind !== 'melee', mine: fromPlayer \}\);/);   // PIN MOVED - AUDIT WORLD-EVENTS L2-5 / L2-10
   const d = rd('src/scenes/dungeonContext.js');
-  assert.match(d, /\{ if \(e\.elite\) entity\.elite = true; eliteTraits\(entity, e\.eliteSeed\); return; \}/);
+  // the marks' rule, which the dungeon's build and the game server's both wear
+  assert.match(rd('src/systems/dungeon/foeMarks.js'), /\n\s*if \(e\.elite\) entity\.elite = true;\n\s*eliteTraits\(entity, e\.eliteSeed\);\n\s*return;\n/);
   assert.match(rd('src/systems/eliteFoes.js'), /enemies\[i\]\.eliteSeed = eliteHash\('elite-trait', key, i\);/);
   assert.match(d, /if \(!b\.entity\.bossTraits && giveBossTraits\(b\.entity, relayBossTraits\(b\.entity\.name, b\.mobile\), \{ own: false \}\)\) hudText\.add\(bossTraitsMetLine\(/);
   assert.match(d, /landOnBoss\(boss, bossStrikeAt\(boss\.entity, damage, 'melee', playerWeapon\.strikingWeapon, null, false, \(n\) => hurtPlayer\(n\)\), HIT_KINDS\.Melee\);/);

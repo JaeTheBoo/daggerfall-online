@@ -23,6 +23,14 @@ weapon, armour and poison, on the server's own dice. A record the client stands 
 skipped on both sides, so index `i` names the same foe on every machine. The facing is `layoutFoeYawDeg`, one
 function both sides call.
 
+**The marks.** The room picks each foe's elite and champion marks before its roster is built (`RoomLoot.mark`,
+Loot). Each foe then wears its own before its kit, as the client's build puts them on. The rule is
+`wearDungeonMarks` (`src/systems/dungeon/foeMarks.js`), which both sides call. An elite takes its health, its
+damage and its boss traits. A champion takes its trait's health, damage and speed. A foe that stands again, and a
+room built from its keep, wears the same marks. A mark its kind refuses, such as a champion below
+`CHAMPION_MIN_LEVEL`, is no mark: the stream does not say it, and the loot does not roll it. The same rule doubles
+each other foe of an Elite dungeon, but no server room is one (Open).
+
 **The mods.** Every online client installs Daggerfall Enemy Expansion at its boot, and the online lane forces it
 on with Meaner Monsters, so MUDEX loads beside it. `game-server/src/mods.js` `installRoomMods` makes the same
 install at the lane's switches, once a thread, when a room's foes are first made. The roster and a rest's roll
@@ -157,6 +165,14 @@ credits the kill and stands the corpse as it does for any room host's foe.
 A `hit` of kind `arrow` is refused, since the server flies each shot itself (Shots, below). One of kind `spell` is
 refused, since a spell lands from its `cast` alone (Spells, below). Any other kind is refused.
 
+**A foe's boss traits.** A foe with boss traits answers each blow, shaft and spell through the client's two doors
+(`src/systems/bossTraits.js`), on the server's entity. The striker's half (`bossStrikeAt`) resists a seat's blow by
+its kind, its weapon and its element. A foe's own spell on another foe is not resisted. The owner's half
+(`bossTakeAt`) takes the curb and the ward's part, and a seat's blow starts the wrath's clock. A blow's thorns are
+its striker's client's, at its own swing. The traits' clock (`tickBossClock`) ticks once a tick in
+`RoomTable.step`. A wrath come due turns in the foes' step (`bossTraitsTick`), struck or not. A traited foe's
+record carries its wrath and its ward's share (`bw`, `bv`, `traitWire`), as a room host's does.
+
 ## The seat's relay id
 
 The hello's `id` names the seat in the foes stream: in a foe's `g` and in a kill's `v`. The identity token does
@@ -175,8 +191,8 @@ id closes the socket with 4002. An id another seat of the room answers to is ref
 Once each `RESPAWN_SWEEP_S`, the tick sweeps the room's dead foes with the sweep a client host runs
 (`src/systems/dungeon/dungeonRespawn.js` `sweepRespawns`). A foe that fell `respawnMs` ago or longer is built again
 from its layout record by the roster's own build: a new entity at full health on its marker, with its layout's
-hostility, the room's level and its own gender. One sweep starts at most `RESPAWN_BURST` rebuilds, so a room cleared
-at once comes back over a few seconds.
+hostility, the room's level, its own gender and its marks. One sweep starts at most `RESPAWN_BURST` rebuilds, so
+a room cleared at once comes back over a few seconds.
 
 `respawnMs` is `dungeonRespawnMsAt` of the room's location, the time a client host gives the same dungeon. The
 server's rooms are MAPS.BSA dungeons, never the zone's, so it is a regular or an elite dungeon's time. The clock is
@@ -246,7 +262,9 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
   the client's dungeon asks of its own player: in sight, and within 0.25 m, or within the melee distance and the
   hit yaw.
 - **The roll.** `calculateAttackDamage` from the foe's entity on the seat's sheet (The seat's sheet), with the
-  weapon `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one.
+  weapon `chooseEnemyWeapon` picks. A seat with no sheet yet is rolled on the stock one. The foe's own
+  `damageScale` is held out of the roll (`rollAtSeat`, `game-server/src/seatRolls.js`), since the struck client
+  puts its copy's on once (How the client shows it).
 - **The weight.** `partyFoeHits` by the players fighting the foe. The fighters are the seats that landed a blow on
   the foe in the last `PARTY_FIGHT_WINDOW_MS`.
 
@@ -363,8 +381,9 @@ and takes the client's aim (`arrowAimDirection`) at the middle of the hunted sea
 crouched one, with an aimed shot's own speed and weight. It stops on the first body it meets, a foe's among them,
 where that foe stands now.
 Only the seat it was loosed at is rolled against, as the client's arm judges: `calculateAttackDamage` from the
-foe's entity on the seat's sheet, weighed by `partyFoeHits`. That seat alone gets a `harm` frame with `k` set to
-`arrow` and `ra` 1. A shaft that strikes no seat sends nothing.
+foe's entity on the seat's sheet, its scale held out as a swing's is (`rollAtSeat`), weighed by `partyFoeHits`.
+That seat alone gets a `harm` frame with `k` set to `arrow` and `ra` 1. A shaft that strikes no seat sends
+nothing.
 
 **How the client lands it.** The stream's ranged bit already makes every client's puppet loose a shaft. While the
 server runs the foes, a room foe's shaft is only drawn: it rolls nothing (`gsRollsFoe` with the dungeon's
@@ -573,8 +592,8 @@ container's name (`roomContainerName`), as the room (`asTheRoom`) with each mod 
 level for the level gate. Before its first roll, the server reads the magic tables and the books' prices from the
 game files, as the page does at its boot (`game-server/src/lootRolls.js` `lootReady`). It rolls under the online
 page's lane (`asOnlinePage`). A body's champion and elite marks are the room's: the server picks them once over
-the layout (`mark`), and its foes stream says them to every client (The wire). So the server's list is each
-client's list, piece for piece.
+the layout (`mark`), and its foes stream says them to every client (The wire). A mark the foe does not wear is
+none (`markOf`). So the server's list is each client's list, piece for piece.
 
 **A take.** A client's take goes up the server's socket as a `claim` frame. The frame holds the room word the
 client would say to the room's host (`claimWord`), and `readGsClaim` reads it. The server judges each claim in the
@@ -591,7 +610,8 @@ by the seat's account and realm character, never by the claim's id, so one seat'
 A container keeps the latest `LOOT_LEDGER_KEPT` answers of each of its latest `LOOT_LEDGER_SEATS` seats. A claim
 asked again is answered from them, once, and an id said twice in one frame is judged once. A seat says at most
 `LOOT_CLAIMS_HZ` claim frames a second, with a bank of `LOOT_CLAIMS_BURST`. Past it, a frame is refused unread.
-The seat's leave line counts each refusal by its reason (`LOOT_REFUSALS`).
+The seat's leave line counts each of its refusals by its reason, in the order of `LOOT_REFUSALS`
+(`RoomLoot.summary`).
 
 **The answer.** The server answers with the room's word (`roomWord`): the container's terms and its state. Each
 client lands it as the room host's word, from the owner `GS_FOE_OWNER`, and drops any other word about a
@@ -633,7 +653,9 @@ piece carries the id the server sent (`servedGrant`), as the server's copy does.
 foe's marks on its first record and on every full frame (`z`, `cp`). A client builds its foes at its own level,
 so its own picks can differ. Where they do, the client takes the server's into the foe's record
 (`src/scenes/gsFoeMarks.js` `adoptGsMarks`). A live foe stands again from it (`rebuildFoe`), so its scale is the
-room's, and its body is composed again. A foe the stream retypes stands again from the record anyway.
+room's, and its body is composed again. A foe the stream retypes stands again from the record anyway. The
+server's own foe wears the same marks (The marks), so the health a client shows is the health the server's blows
+take.
 
 **The keep.** A dungeon room the server drops keeps its dead and its loot (`game-server/src/roomKeep.js`). It
 keeps the level its roster stood at, and each dead layout foe with its death on the wall clock and where it lies.
@@ -676,7 +698,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. |
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there. |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. |
@@ -733,9 +755,10 @@ and rolls their blows itself again.
 
 `servedRoll` stands in for the formula. It rolls nothing and does not weigh the server's number again. It puts the
 client copy's own scale on it once, as the formula does (`foeDamageScaled`): an elite's, a champion's, a place's
-or a hero's. The frame's `mh` and `pt` set off the disease, paralysis and poison riders here. Then
-`tellPlayerStruck`, the formula's own last step, tells what listens for a foe's blow: the full-health guard, the
-set powers, the champions, the revenants, the Ring of Namira, and the Shield Widget with the part `bp` names.
+or a hero's. The server held its own foe's scale out of that number, so the scale is put on once. The frame's `mh`
+and `pt` set off the disease, paralysis and poison riders here. Then `tellPlayerStruck`, the formula's own last
+step, tells what listens for a foe's blow: the full-health guard, the set powers, the champions, the revenants,
+the Ring of Namira, and the Shield Widget with the part `bp` names.
 
 ## The relay in a server dungeon
 
@@ -779,7 +802,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 |---|---|---|
 | The roster | `RDBLayout.cs` `AddFixedEnemies` and `AddRandomEnemies` (:352) | Kept, through `collectDungeonEnemies`, on the tables the online client's mods pick. The room's roster is drawn at the first seat's level. A client at another level rebuilds a foe whose species differs (`t`). |
 | The mods | A mod loads where the player enabled it | Kept as online has it: the server installs Daggerfall Enemy Expansion and MUDEX at the switches the online lane forces (`installRoomMods`). Foraging and the Items mod are installed at import, before any room (`lootRolls.js`), as the page installs them before the enemy mods. They change a foe's kit, so the server's kit is the page's. |
-| A foe's marks | None: DFO's own champions and elites | **Departure.** The server picks the room's once (`mark`) and streams them. A client built at another level takes them over its own picks. |
+| A foe's marks | None: DFO's own champions and elites | **Departure.** The server picks the room's once (`mark`) and streams them. Its own foe wears them by the client's rule (`wearDungeonMarks`). A client built at another level takes them over its own picks. |
+| A boss trait | None: DFO's own elites' traits | Kept from the client's two doors, on the server's foe (`bossStrikeAt`, `bossTakeAt`). **Departure.** A blow's thorns are its striker's client's. |
 | A room left empty | None: a level unloads with its player | **Departure.** A dropped dungeon room keeps its dead and its loot for the respawn time (`roomKeep.js`), and its next build takes them back. |
 | The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
@@ -793,7 +817,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
 | A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's or the raised or the stock sheet: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
 | A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. No telegraph weighs it (Open). |
-| A foe's scale | None: DFO's elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe has no scale. The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. |
+| A foe's scale | None: DFO's elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
 | Melee tokens | None in DFU: DFO's brain keeps `TACT.MELEE_TOKENS` on a board for each player a host's foes hunt | Kept for each seat: a foe takes its token on the board of the seat it hunts (`withTacticsScope`). |
@@ -848,7 +872,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 
 ## Code and tests
 
-- `game-server/src/foes.js` - `RoomFoes`: the roster, the tick, the judgement, a foe's blow and the stream.
+- `game-server/src/foes.js` - `RoomFoes`: the roster and its marks, the tick, the judgement, the boss traits, a
+  foe's blow and the stream.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `rest`, `shot`, `cast`,
   `reflect` and `claim` to them, and renews the seat's relay id (`renewRid`). A seat's loot reads its character, its
   Renown and its spent places.
@@ -857,7 +882,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `game-server/src/shots.js` - `RoomShots`: the judgement of a seat's shot, `shotBow` (BOW-HELD), the rounds, a
   foe's loose, the rolls both ways and each character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
-  paths, in that seat's own memory of them.
+  paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out.
 - `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
 - `src/combat/arrowFlight.js` - `playerArrowDamage` and `lodgeShaft`, the shaft formula and the lodge the client
   and the server share.
@@ -890,6 +915,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   it.
 - `src/scenes/gsFoeMarks.js` - `adoptGsMarks`, the room's marks off the foes stream; the dungeon's `rebuildFoe`
   stands a foe again from its record.
+- `src/systems/dungeon/foeMarks.js` - `wearDungeonMarks`, the marks a dungeon foe wears, which the client's build
+  and the server's call.
 - `server-account/src/judge.js` - `pieceWealth`, a grant's worth.
 - `game-server/src/restEncounters.js` - `RestEncounters`: a room's rest encounters, the judgement of an ask, the
   server's species roll, the spot and the fires it wards, the caps and the bodies shed.
@@ -1020,6 +1047,12 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   and rolls the server's lists, in a Bay dungeon and one past the Bay, and its takes granted; seven piles reached
   from where a client sees them; a foe's kit on the server and on an online page.
 - `test/scenes/gsfoemarks.test.js` - `adoptGsMarks` and the foes frame that takes the marks first.
+- `test/server/gameserver_marks.test.js` - each kind of mark on the server's foe against the client's copy, both
+  ways round the levels; an elite that takes its whole health; each trait's door on a swing, a shaft and a spell, a
+  foe's spell unresisted, the ward on the stream and a wrath that turns; the scale held out of a swing and a shaft;
+  a kept room and a risen foe that wear their marks; the traits' clock; a refused champion and an unworn elite,
+  unsaid; and the loot's refusals in each seat's leave line.
+- `tools/mutants/gsmarks.json` - the mutants the marks test kills.
 - `test/server/gameserver_lootround.test.js` - a shaft that kills a foe, lodged in its body as a stored piece and
   its take granted; the one rule of both minters; and a body for a death by a spell, a held round, a rider and a
   blade.
@@ -1131,10 +1164,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - **A restart.** A game server that starts again has no keeps, so each dungeon's next build stands every foe and
   mints every pile again. A worker that dies loses what changed in its rooms since their last drop.
 - **A search's find.** A `srch:` container stays with the relay's seat, as the server runs no search.
-- **The marks on the server's foes.** The server picks each foe's elite and champion marks, streams them and
-  rolls the loot by them. Its own foes do not wear them: no elite's or champion's health, no boss trait, no
-  champion's speed and no Elite dungeon's doubling. So the server's blows, shots and spells judge a marked foe as a
-  plain one.
+- **A Vampiric heal.** A Vampiric champion on the server heals by half of the roll before its scale. Its
+  client's copy heals by half of the scaled blow, but the server's health is the one streamed.
+- **An Elite or Super dungeon.** The server builds only a MAPS.BSA dungeon's roster, never a spawned Elite one or a
+  Super one. `wearDungeonMarks` would double an Elite dungeon's foes, but no server record asks it.
 - **A claimer's health.** The server reads a seat as standing while its shadow is anchored. It holds no seat's
   health, so it cannot tell a dead player from a live one while the shadow stands.
 - **The open zone.** The server rolls every base outside the open zone (`wild`, `ring`). Its dungeons lie past the

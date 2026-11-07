@@ -46,7 +46,7 @@ test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health 
   while (left > 0 && blows < 1000) { left -= partyFoeLoses(foe, 10, 4); blows++; }
   assert.equal(blows, Math.ceil((health * partyToughness(4)) / 10), 'four fighters take 2.5x the blows of the doubled pool');
   const d = rd('src/scenes/dungeonContext.js');
-  assert.match(d, /entity\.maxHealth = Math\.max\(1, Math\.round\(entity\.maxHealth \* ELITE_HEALTH_SCALE\)\);/);
+  assert.match(rd('src/systems/dungeon/foeMarks.js'), /entity\.maxHealth = Math\.max\(1, Math\.round\(entity\.maxHealth \* ELITE_HEALTH_SCALE\)\);/);
   assert.match(d, /foe\.entity\.health -= !bypassShield && !_whole && _sharedFoe\(foe\) \? partyFoeLoses\(foe, healthDamage, fightN\(foe\)\) : healthDamage;/);
   // the copies are the LAYOUT's: the expanded list is built before the load loop, and the layout's run is counted after it,
   // so every copy is `i < _layoutFoes` - shared, streamed by index, weighed by who fights it, the same on every client

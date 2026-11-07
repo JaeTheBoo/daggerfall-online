@@ -1,9 +1,9 @@
-// A dungeon's foes, run by the server when it starts with GS_FOES=1. The roster is the layout's, read
-// as the client's dungeon build reads it. Each foe steps on the client's own motor, attack machine and
-// sprite, on the server's walls. A melee blow a seat claims is judged and rolled here, so no client says
-// what its sword did, and so is a foe's blow at the seat it hunts. Shots both ways fly here (shots.js), and spells'
-// missiles on the same flights (spellFlight.js). What goes out is the room host's foes frame: a client stands these
-// foes as puppets, as it stands another host's foes.
+// A dungeon's foes, run by the server when it starts with GS_FOES=1. The roster is the layout's, read as the
+// client's dungeon build reads it, and each foe wears the room's marks by the client's own rule. Each foe steps on
+// the client's own motor, attack machine and sprite, on the server's walls. A melee blow a seat claims is judged
+// and rolled here, so no client says what its sword did, and so is a foe's blow at the seat it hunts. Shots both
+// ways fly here (shots.js), and spells' missiles on the same flights (spellFlight.js). What goes out is the room
+// host's foes frame: a client stands these foes as puppets, as it stands another host's foes.
 // The mods an online client loads stand its foes here too (mods.js), so the server rolls the client's tables.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { collectDungeonEnemies, dungeonPlace, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
@@ -43,6 +43,10 @@ import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { RoomShots } from './shots.js';
 import { spellFlight } from './spellFlight.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
+import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
+import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
+import { rollAtSeat } from './seatRolls.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -62,6 +66,9 @@ export const SWING_BANK = 2;
 export const KILLED_BY_MS = 4000;
 /** A sight line's start and end above the feet. */
 const CHEST_M = 1;
+
+/** A blow that names nothing of itself, for a foe's boss traits: a melee blow with no weapon. */
+const PLAIN_BLOW = Object.freeze({});
 
 const q2 = (v) => Math.round(v * 100) / 100;
 const q3 = (v) => Math.round(v * 1000) / 1000;
@@ -140,10 +147,12 @@ export class RoomFoes {
     const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
     const list = collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false });
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
+    // The marks are picked before the build, so each foe wears its own as it stands.
+    this.loot.mark(list);
     const built = [];
     for (const e of list) {
       try {
-        const foe = await this._build(e, playerLevel);
+        const foe = await this._build(e, playerLevel, this.loot.wornBy(e));
         if (foe) built.push(Object.assign(foe, { src: e }));
       } catch (err) {
         // The client skips a foe it cannot build, so the server does too and the indices stay the same.
@@ -151,7 +160,6 @@ export class RoomFoes {
       }
     }
     built.forEach((f, i) => (f.i = i));
-    this.loot.mark(list);
     if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
     await this.loot.laidOut();
@@ -174,8 +182,11 @@ export class RoomFoes {
     return t;
   }
 
-  /** One layout record as the client's dungeon build stands it, or null for one it stands no foe for. */
-  async _build(e, playerLevel) {
+  /**
+   * One layout record as the client's dungeon build stands it, or null for one it stands no foe for. `worn` is the
+   * record with the room's marks (loot.js wornBy), which the foe wears by the client's own rule; null for none.
+   */
+  async _build(e, playerLevel, worn = null) {
     const basics = ENEMY_BASICS[e.mobileType];
     const kind = basics ? enemyEntityType(e.mobileType) : null;
     if (!basics?.maleTexture || (kind !== 'monster' && kind !== 'class')) return null;
@@ -188,6 +199,8 @@ export class RoomFoes {
     const pos = flies ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH) : floorLanding(collider, [e.x, e.y + 0.2, e.z]);
     const career = await loadEnemyCareer(e.mobileType, this.level.bytes);
     const entity = makeEnemyEntity(e.mobileType, basics, career, playerLevel, this.rolls);
+    // Its marks, before its kit, as the client's build puts them on: its health, its traits and its speed.
+    if (worn) wearDungeonMarks(entity, worn);
     // Its kit, as the client's build puts it on (spawnEnemyLoot): a class foe's weapon, armour and poison are its
     // blow and its guard. Its body's list is rolled apart (loot.js), and a piece past its kit reached it alive.
     entity.items = [];
@@ -227,8 +240,9 @@ export class RoomFoes {
 
   /**
    * The dead foe at `i` built again from its layout record by the roster's own build: a new entity at full health on
-   * its marker, with its layout's hostility, the room's level and its own gender. The new foe has no killer, no trail
-   * and no record sent, so the next frame says the index is alive. A build that fails leaves the body for the next sweep.
+   * its marker, with its layout's hostility, the room's level, its own gender and its marks. The new foe has no killer,
+   * no trail and no record sent, so the next frame says the index is alive. A build that fails leaves the body for the
+   * next sweep.
    */
   _rise(i) {
     const dead = this.foes[i];
@@ -237,7 +251,7 @@ export class RoomFoes {
       dead.rising = false;
       this.log(`foes: ${this.key} did not stand the ${dead.t} at ${i} again: ${why}`);
     };
-    this._build({ ...dead.src, gender: dead.gender }, this.playerLevel).then(
+    this._build({ ...dead.src, gender: dead.gender }, this.playerLevel, this.loot.wornBy(dead.src)).then(
       (foe) => {
         if (this.foes[i] !== dead) return;
         if (!foe) return fail('no foe for its record');
@@ -290,6 +304,8 @@ export class RoomFoes {
     this.bodies = bodies;
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
+      // A wrath come due turns on the traits' clock, struck or not, as on the client that steps its own foes.
+      if (f.entity.bossWrathFrom != null) bossTraitsTick(f.entity, bossClockS());
       const j = (f.trailN++ % TRAIL_TICKS) * 3;
       f.trail[j] = f.ai.feet[0];
       f.trail[j + 1] = f.ai.feet[1];
@@ -356,6 +372,7 @@ export class RoomFoes {
    * A foe's melee blow at a seat, judged as the client judges a blow at its player: the client's reach rule on the body
    * the server believes, then the roll from the seat's sheet, weighed by the players fighting the foe and by a
    * telegraphed blow's shape. The struck seat alone is told, by a `harm` frame (dmg 0 a miss). Answers that frame.
+   * The foe's own scale is held out of the roll: the struck client applies it (seatRolls.js rollAtSeat).
    */
   blow(f, seat, nowMs = this.nowMs) {
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
@@ -367,13 +384,15 @@ export class RoomFoes {
       const hits = [];
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
-      const rolled = calculateAttackDamage(f.entity, seat.sheet, {
-        weapon,
-        rolls: this.rolls,
-        onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
-        onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
-        onStruckPart: (part) => part >= 0 && (harm.bp = part),
-      });
+      const rolled = rollAtSeat(f.entity, () =>
+        calculateAttackDamage(f.entity, seat.sheet, {
+          weapon,
+          rolls: this.rolls,
+          onMonsterHit: (_attacker, _target, hit) => hits.push(hit),
+          onInflictPoison: (_attacker, _target, poison) => (harm.pt = poison),
+          onStruckPart: (part) => part >= 0 && (harm.bp = part),
+        }),
+      );
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;
     }
@@ -427,17 +446,18 @@ export class RoomFoes {
     if (hit.kind !== 'melee') return this._refuse(s);
     if (!take(s.bank, nowMs, HIT_HZ_MAX, HIT_HZ_MAX)) return this._refuse(s);
     let dmg = hit.dmg;
+    let weapon = null;
     if (hit.kind === 'melee') {
       if (!this.reaches(seat, f)) return this._refuse(s);
       let bank = f.banks.get(seat);
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
       if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);
       seat.sheet ??= stockSheet();
-      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon: weaponOf(seat.sheet), rolls: this.rolls }));
+      weapon = weaponOf(seat.sheet);
+      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls }));
     }
     s.landed++;
-    this._land(f, seat, Math.max(0, dmg), nowMs);
-    return dmg;
+    return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 
   _refuse(s) {
@@ -447,25 +467,38 @@ export class RoomFoes {
 
   /**
    * A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. A blow with no seat
-   * (another foe's spell, or a round no player cast) turns nobody and credits nobody.
+   * (another foe's spell, or a round no player cast) turns nobody and credits nobody. `how` names the blow for a foe's
+   * boss traits: `{ kind, weapon, element, whole }`. Answers the damage that reached the foe's health.
    */
-  _land(f, seat, dmg, nowMs) {
+  _land(f, seat, dmg, nowMs, how = PLAIN_BLOW) {
     if (seat) {
       if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
       f.ai.makeEnemyHostileToAttacker(PLAYER_TARGET, seat.shadow?.motor?.pos ?? null);
       f.by = seat;
       f.byMs = nowMs;
     }
-    if (!(dmg > 0) || f.dead) return;
+    if (!(dmg > 0) || f.dead) return 0;
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
-    f.entity.health = Math.max(0, f.entity.health - dmg);
-    if (f.entity.health > 0) return;
+    const d = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
+    f.entity.health = Math.max(0, f.entity.health - d);
+    if (f.entity.health > 0) return d;
     f.dead = true;
     f.ai.moving = false;
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
     this.loot.fell(f, nowMs);
+    return d;
+  }
+
+  /**
+   * A blow on a foe with boss traits, both halves of the client's doors on the server's entity. A seat's blow is
+   * resisted as its striker's machine resists it; its thorns are that client's own, at its swing. Then the foe's curb
+   * and ward take their part, and a seat's blow starts the wrath's clock.
+   */
+  _traits(f, seat, dmg, { kind = 'melee', weapon = null, element = null, whole = false }) {
+    const struck = seat ? bossStrikeAt(f.entity, dmg, kind, weapon, element, whole, null) : dmg;
+    return bossTakeAt(f.entity, struck, whole, bossClockS(), null, () => '', { blow: !!seat || kind !== 'melee', mine: !!seat });
   }
 
   /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */
@@ -487,13 +520,14 @@ export class RoomFoes {
     return answer;
   }
 
-  /** A seat's blows and casts on this room's foes, for its leave line. */
+  /** A seat's blows, shots and casts on this room's foes and its loot claims refused, for its leave line. */
   summary(seat) {
     const s = this.seats.get(seat);
     const casts = this.spells.summary(seat);
     const shots = this.shots.summary(seat);
+    const loot = this.loot.summary(seat);
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
-    return `${blows}${shots}${casts ? `, ${casts}` : ''}`;
+    return `${blows}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */
@@ -526,7 +560,10 @@ export class RoomFoes {
       if (mark.champion !== null) r.cp = mark.champion;
       f.marksSent = true;
     }
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.c ?? ''}`;
+    // A traited foe's wrath and its ward's share, as a room host streams its own: each client's copy shows them.
+    const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
+    if (traited) Object.assign(r, traitWire(e));
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     if (!full && f.sent === key && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {
       r.k = Math.min(FOE_HEALTH_MAX, e.maxHealth);

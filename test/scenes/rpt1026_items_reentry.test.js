@@ -65,6 +65,7 @@ import '../../src/systems/card/cardSources.js';   // CARDS9's death handler regi
 import '../../src/scenes/physicalItemsLayer.js';   // PI1's
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';
 import { bossClockS, eliteTraits } from '../../src/systems/bossTraits.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS, eliteTraits };
@@ -201,7 +202,6 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     ${fnSrc('respawnSweep')}
     ${fnSrc('rollPileItems')}
     ${fnSrc('setAuthority')}
-    ${fnSrc('applyEliteScaling')}
     ${fnSrc('bodyRecords')}
     ${fnSrc('patchFoe')}
     ${fnSrc('applyWorld')}
@@ -209,7 +209,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     const sharedWorld = ${memberSrc('sharedWorld')};
     const restoreSharedWorld = ${memberSrc('restoreSharedWorld')};
     const api = { lootContents: ${memberSrc('lootContents')}, takeLoot: ${memberSrc('takeLoot')} };
-    return { api, applyActions, setFoeDead, respawnSweep, setAuthority, applyEliteScaling, sharedWorld, restoreSharedWorld, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null };
+    return { api, applyActions, setFoeDead, respawnSweep, setAuthority, sharedWorld, restoreSharedWorld, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null };
   `, state);
   // THE BUILD, as dungeonContext builds it: the layout's champions marked by the LocationId, the elite, each class foe at
   // this player's own level and on its own dice
@@ -219,7 +219,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     for (let i = 0; i < FOES; i++) {
       if (i === ELITE_FOE) records[i].eliteFoe = true;
       const entity = makeEnemyEntity(NIGHTBLADE, ENEMY_BASICS[NIGHTBLADE], CAREER, effectiveLevel(player), Math.random);
-      h.applyEliteScaling(entity, records[i]);
+      wearDungeonMarks(entity, records[i]);
       spawnEnemyLoot(entity, NIGHTBLADE, ENEMY_BASICS[NIGHTBLADE], player, { where: 'dungeon' });
       const f = { mobileType: NIGHTBLADE, gender: 'male', entity, dead: false, corpse: false, src: records[i], ai: { feet: [i, 0, 0], yaw: 0, isHostile: false } };
       if (h.lootBuiltOf) f._lootBuilt = h.lootBuiltOf(entity);

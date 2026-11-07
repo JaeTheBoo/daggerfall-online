@@ -24,6 +24,7 @@ import { dungeonFirePlan } from '../../src/world/dungeon/dungeonFires.js';
 import { dungeonTier } from '../../src/systems/dungeon/dungeonTier.js';
 import { applyChampion } from '../../src/systems/champions.js';
 import { eliteTraits } from '../../src/systems/bossTraits.js';   // BOSS-TRAITS: the host's build arm draws an elite's trait
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';   // the marks every dungeon build wears, the game server's too
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const DC = read('src/scenes/dungeonContext.js');
@@ -33,9 +34,9 @@ const fnSrc = (name) => {
   assert.ok(at > 0, `the host declares ${name}`);
   return DC.slice(at + 1, DC.indexOf('\n  }\n', at) + 4);
 };
-/** The host's applyEliteScaling and eliteLootOpts, run over the real laws. */
+/** The host's eliteLootOpts, run over the real laws. Its scale is the marks' rule (wearDungeonMarks), imported. */
 function hostScale() {
-  const body = `${fnSrc('eliteLootOpts')}\n${fnSrc('applyEliteScaling')}\nreturn { eliteLootOpts, applyEliteScaling };`;
+  const body = `${fnSrc('eliteLootOpts')}\nreturn { eliteLootOpts };`;
   // An elite's trait comes off the pick's seed; the dungeon is out of the open zone
   return new Function('promoteEliteFoe', 'scaleSuperFoe', 'applyChampion', 'SUPER_LOOT_OPTS', 'ELITE_LOOT_DROP_MULT', 'ELITE_LOOT_QUALITY_MULT', 'ELITE_HEALTH_SCALE', 'ELITE_DAMAGE_SCALE', '_wildDungeon', '_wildRing', 'wildLootOpts', 'eliteTraits', 'eliteLootOptions', '_lootPlace', body)(
     promoteEliteFoe, scaleSuperFoe, applyChampion, SUPER_LOOT_OPTS, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, false, 0, (o) => o, eliteTraits, eliteLootOptions, lootPlace({ location: {} }));
@@ -113,21 +114,21 @@ test('SD4a the elites: a Super dungeon\'s elite is the Elite Dungeon\'s stack re
 });
 
 test('SD4a the host\'s scale and loot, run: a Super record x4 / x2.5 with the Elite mark, its elite x9 / x4.5, its body +50% - an Elite record and a plain one as they were (mutants: the Super\'s scale lost; the Elite\'s doubling in a Super; the loot the Elite\'s)', () => {
-  const { eliteLootOpts, applyEliteScaling } = hostScale();
+  const { eliteLootOpts } = hostScale();
   const sup = foe();
-  applyEliteScaling(sup, { elite: true, superTier: true });
+  wearDungeonMarks(sup, { elite: true, superTier: true });
   assert.deepEqual([sup.maxHealth, sup.damageScale, sup.elite, sup.healthMult], [240, 2.5, true, 4]);
   const supElite = foe();
-  applyEliteScaling(supElite, { elite: true, superTier: true, eliteFoe: true });
+  wearDungeonMarks(supElite, { elite: true, superTier: true, eliteFoe: true });
   assert.deepEqual([supElite.maxHealth, supElite.damageScale, supElite.eliteFoe, supElite.elite], [540, 4.5, true, true]);
   const refused = foe({ team: 'PlayerAlly' });
-  applyEliteScaling(refused, { elite: true, superTier: true, eliteFoe: true });
+  wearDungeonMarks(refused, { elite: true, superTier: true, eliteFoe: true });
   assert.deepEqual([refused.maxHealth, refused.damageScale, !!refused.eliteFoe], [240, 2.5, false], 'a refused promotion falls through to the Super\'s scale');
   const el = foe();
-  applyEliteScaling(el, { elite: true });
+  wearDungeonMarks(el, { elite: true });
   assert.deepEqual([el.maxHealth, el.damageScale], [120, 2], 'an Elite dungeon\'s as it was');
   const pl = foe();
-  applyEliteScaling(pl, {});
+  wearDungeonMarks(pl, {});
   assert.deepEqual([pl.maxHealth, pl.damageScale], [60, undefined], 'a plain one untouched');
   assert.equal(eliteLootOpts({ elite: true, superTier: true }), SUPER_LOOT_OPTS);
   assert.deepEqual(eliteLootOpts({ elite: true }), { lootDropMult: 1.2, lootQualityMult: 1.2 });

@@ -88,9 +88,11 @@ test('ELITE by source: the dungeon host expands an elite list and scales every f
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
   assert.match(src, /dfLocation\?\.elite \|\| _superTier\s*(?:\/\/[^\n]*)?\n\s*\?\s*expandEliteEnemies\(/, 'elite spawns expand the layout list');   // SD4a (PIN MOVED): and a Super dungeon, the Elite's three at a marker
-  assert.equal((src.match(/applyEliteScaling\(entity, e\);/g) ?? []).length, 2, 'both the class and the monster branch scale');
-  assert.match(src, /entity\.maxHealth \* ELITE_HEALTH_SCALE/);
-  assert.match(src, /entity\.damageScale = ELITE_DAMAGE_SCALE/);
+  assert.equal((src.match(/wearDungeonMarks\(entity, e\);/g) ?? []).length, 2, 'both the class and the monster branch scale');
+  // the rule both builds wear, the dungeon's and the game server's
+  const marks = await readFile(new URL('../../src/systems/dungeon/foeMarks.js', import.meta.url), 'utf8');
+  assert.match(marks, /entity\.maxHealth \* ELITE_HEALTH_SCALE/);
+  assert.match(marks, /entity\.damageScale = ELITE_DAMAGE_SCALE/);
 });
 
 test('ELITE: loot - +20% item drop chance and +20% rarity odds, caps unchanged', async () => {

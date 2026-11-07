@@ -629,8 +629,8 @@
   {
     "name": "AUQ-B8-class-puppet-marked",
     "file": "src/scenes/dungeonContext.js",
-    "old": "at its tier's; SD4a: a Super dungeon's class foe at its band\n      applyEliteScaling(entity, e); if (puppet) entity.unquiet = false;",
-    "new": "at its tier's; SD4a: a Super dungeon's class foe at its band\n      applyEliteScaling(entity, e);",
+    "old": "at its tier's; SD4a: a Super dungeon's class foe at its band\n      wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;",
+    "new": "at its tier's; SD4a: a Super dungeon's class foe at its band\n      wearDungeonMarks(entity, e);",
     "tests": [
       "test/systems/revenant/auditunquiet.test.js"
     ]
@@ -638,8 +638,8 @@
   {
     "name": "AUQ-B8-monster-puppet-marked",
     "file": "src/scenes/dungeonContext.js",
-    "old": "t at the group's level; ARENA2: a bout fighter at its tier's\n      applyEliteScaling(entity, e); if (puppet) entity.unquiet = false;",
-    "new": "t at the group's level; ARENA2: a bout fighter at its tier's\n      applyEliteScaling(entity, e);",
+    "old": "t at the group's level; ARENA2: a bout fighter at its tier's\n      wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;",
+    "new": "t at the group's level; ARENA2: a bout fighter at its tier's\n      wearDungeonMarks(entity, e);",
     "tests": [
       "test/systems/revenant/auditunquiet.test.js"
     ]

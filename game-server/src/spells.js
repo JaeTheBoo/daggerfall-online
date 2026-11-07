@@ -44,6 +44,8 @@ const CHEST_M = 1;
 export const REFLECT_WINDOW_MS = 5000;
 /** The foes' spells kept per seat for a reflection to answer. */
 const SENT_SPELLS_KEPT = 8;
+/** How a path rider's blow lands on a foe, for its boss traits: a spell of no element. */
+const RIDER_BLOW = Object.freeze({ kind: 'spell' });
 
 /** The spell a cast names in a book: the one at its place when the key agrees, else the first with its key, else null. */
 export function bookSpell(book, k, h) {
@@ -257,7 +259,7 @@ export class RoomSpells {
           .sort((a, b) => flat(a) - flat(b));
       },
       hurt: (f, n) => {
-        if (f && !f.dead && n >= 1) room._land(f, seat, n, room.nowMs);
+        if (f && !f.dead && n >= 1) room._land(f, seat, n, room.nowMs, RIDER_BLOW);
       },
       onMe: (id, magnitude = 0) => {
         gain.rider = id;
@@ -297,7 +299,7 @@ export class RoomSpells {
         const round = !!o?.round;
         const d = o?.whole || round ? n : blowTaken(n, striker, e, null, { kind: 'spell', element });
         const by = round ? (o.fromPlayer ? (this.casters.get(o.caster) ?? f.fxBy ?? null) : null) : rounds && o?.whole ? (f.drainBy ?? null) : seat;
-        this.room._land(f, by, d, this.room.nowMs);
+        this.room._land(f, by, d, this.room.nowMs, { kind: 'spell', element, whole: !!o?.whole });
       },
       heal: (n) => {
         if (n > 0 && !f.dead) e.health = Math.min(e.maxHealth ?? Infinity, e.health + n);
