@@ -141,10 +141,15 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
   it off at the screen's foot, below the guard.
 - **Each metal's blade.** The long blade has a shape a metal (`tools/sprite-forge/blades.py` `LOOK`). Iron is broad
-  with a short fuller; silver slim, its deep fuller lined either side; elven a fluted, curved leaf; dwarven broad, its
-  rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a ribbed wedge. Ebony curves,
-  its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
-  inside its bevels. Steel's is the fitted blade.
+  with a short fuller; silver straight to a short sharp point, one channel down its middle; elven a straight gold
+  leaf, a line inside each edge; dwarven broad, its rib raised and its edge notched square. Mithril is an arming
+  sword, broad to a short point, a long fuller down its middle. Adamantium is broad and near parallel, a ridge down
+  its middle, its point clipped from the back edge. Steel's is the fitted blade.
+- **The Dunmer, Orsimer and Daedra.** Ebony is narrow at its root and swells past its middle, its point swept over,
+  its flats in a darker metal inside bright bevels (`patina`). Orcish is narrow at its root, both edges stepping out
+  twice in angled shoulders toward a long point (`steps`), straight in first person (see `bend`). Daedric's flats are
+  black inside grey bevels, a dull red seam glowing between them (`veins`). Its front edge is sawn in teeth raked
+  toward the hilt, and a long prong rises off its back toward the point (`spikes_tipward`).
 - **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
   lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a tall spike
   rises from that. A prong stands from the socket's side under the back bit, at its own height and turn.
@@ -259,11 +264,35 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   battleaxe`); WEAPON05's maces are `fpmaces.py`'s and WEAPON06's flails `fpflails.py`'s (below). A daedric vein's
   glow is a material of its own, never grey, so it keeps its colour. Its strength is set against each render's
   exposure, a record's or a frame's own, so it is one colour in every frame.
+- **A metal's own way.** A fuller may be cut in a darker metal of its own (`blades.py` `groove`), so it reads facing
+  the lamp: classed and graded as the blade, in each record's and frame's own grade too (`fpforge.py` `GRADE_AS`), so
+  the dye takes it. A metal may turn a record's roll, light it on its own and cap its grade (`fpmetals.py` `OWN`).
+  Silver's idle turns its flat toward the eye, so its channel shows. Silver's dye makes the top grey a pale yellow,
+  so a broad lit face would flatten into one yellow patch; silver is graded to the white below it.
+- **A metal's own colours.** A metal may draw its long blade in a ramp of its own, by brightness (`OWN` `colours`
+  and `at`). It is never grey, so Daggerfall's dye never touches it. Elven is its armour's gold (`ELVEN_GOLD`).
+  Dwarven is a dull olive brass on the palette's own colours (`DWARVEN_BRASS`), not Daggerfall's lemon. The grade
+  clips about a fifth of the blade to its top, so dwarven's top is a dull brass, not a pale glint. Adamantium wears
+  its armour's polished steel (`ADAMANTIUM_STEEL`), met evenly up to a pale steel at that top (`ADAMANTIUM_AT`).
+  Daedric wears its armour's black (`DAEDRIC_BLACK`), its seam the armour's dull deep red (`glow`), not the orange
+  the other daedric weapons glow.
+- **A whole sword's bend.** A blade may curve harder on the third-person sword than in first person (`bend`, past
+  `curve`). The first-person frames were fitted to a near-straight blade, and a hard bend shortens a swing's reach
+  and turns the point toward the eye, so it reads blunt. Orcish's scimitar is straight up close.
+- **A metal's own dye.** Mithril keeps its dye, as its armour does. That dye is blue only over the band's top half,
+  black below, so its blade's grey is lifted onto the blues (`lift`). Only its deepest shade is near black. Its idle
+  turns to show its fuller.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
-  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
-  poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
+  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is a bearded crescent
+  on a squared socket, a long beak behind, riveted langets down a haft wound in crossed thongs. Silver is slim,
+  spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
+- **An axe's own shapes.** A crescent whose beard hooks back toward the haft is drawn as a band from its back to its
+  edge (`b_back`, `b_edge`), since a fan from the socket cannot hook. A back bit may be a curved beak (`beak`). A
+  socket may be squared into a block (`sock_square`), and a haft wound in thongs of their own leather (`wrap`,
+  `haft_wrap`, graded as the haft). Every axe's haft is capped at a lit brown (`HAFT_TOP`), and the strike down's
+  first frame is lit lower, so a haft by the eye is never one orange bar.
 - **Each metal's flail.** `tools/sprite-forge/fpflails.py` renders each metal's own flail, steel's too. Daggerfall's
   fitted flail stays the frames every metal falls back to. Each make is `flails.py`'s (`MAKES`), in the language that
   metal's warhammer speaks. Its head stands in the ball's place at about the fitted ball's size, so the fitted swings
