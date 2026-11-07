@@ -33,10 +33,12 @@ SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.
         'flail': os.path.join(SPECS, 'WEAPON06.json'), 'mace': os.path.join(SPECS, 'WEAPON05.json'),
         'staff': os.path.join(SPECS, 'WEAPON01.json')}
 LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
-GROOVE = 0.3   # a fuller's darker metal (blades.py `groove`): its grey, the blade's 0.57, so it reads facing the lamp
-# a record's roll a metal turns from the fitted one: the idle's blade turned its flat toward the eye, so a design on
-# the flat shows (Daggerfall's idle holds it near edge on)
-TURN = {'longblade': {'Silver': {'0:0': 58.0}}}
+GROOVE = 0.16   # a fuller's darker metal (blades.py `groove`): its grey, the blade's 0.57, so it reads facing the lamp
+# a metal's own way in a weapon's records: a record's roll turned from the fitted one (`turn`: the idle's flat toward
+# the eye, so a design on it shows, where Daggerfall's idle holds the blade near edge on), a record's own light, and the
+# brightest grey its metal is graded to (`cap`: silver's dye makes the top grey a pale yellow, so a broad lit face would
+# flatten into one yellow patch; capped, it shades to the white below it)
+OWN = {'longblade': {'Silver': {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}, 'cap': 197}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -166,14 +168,21 @@ def main():
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
         staff = args.weapon == 'staff'
         held = wield_staff(metal) if staff else wield(metal, args.weapon)
-        load, turn = fpforge.load, TURN.get(args.weapon, {}).get(metal, {})
-        if turn:
-            def turned(path, load=load, turn=turn):
+        load, own = fpforge.load, OWN.get(args.weapon, {}).get(metal, {})
+        if own:
+            def owned(path, load=load, own=own):
                 spec = load(path)
-                for key, roll in turn.items():
+                for key, roll in own.get('turn', {}).items():
                     fpforge.FIT[key] = {**fpforge.FIT[key], 'roll': roll}
+                for key, light in own.get('light', {}).items():
+                    fpstage.RECORD_LIGHT[key] = {**fpstage.RECORD_LIGHT.get(key, {}), **light}
+                if 'cap' in own:
+                    for grade in (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
+                        for g in grade.values():
+                            if 'lum' in g:
+                                g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
                 return spec
-            fpforge.load = turned
+            fpforge.load = owned
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
                         *(['--records', args.records] if args.records else [])]
