@@ -302,14 +302,15 @@ test('FORAGE1: a General Store and a Pawn Shop shelve the tools by DFU\'s own cu
   const { BUILDING_TYPES } = await import('../../src/world/buildingNames.js');
   const { customItemsForGroup } = await import('../../src/systems/item/itemTemplates.js');
   _resetModSettings();
-  assert.deepEqual(customItemsForGroup('UselessItems2'), [1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610, 1611]);
+  const forageRows = () => customItemsForGroup('UselessItems2').filter((index) => index >= 1600 && index <= 1611);   // the group's other rows are other mods' (the instruments)
+  assert.deepEqual(forageRows(), [1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610, 1611]);
   const foraging = (shelf) => shelf.map((i) => i.templateIndex).filter((t) => t >= 1600 && t <= 1611).sort((a, b) => a - b);
   // every stock roll passes (Random.Range(0, 100) = 0): rarity against the shop's quality decides
   const general = foraging(stockShopShelf({ buildingType: BUILDING_TYPES.GeneralStore, quality: 20 }, player(), { rolls: () => 0 }));
   assert.deepEqual(general, [1600, 1601, 1602, 1603, 1604, 1606, 1607, 1610, 1611], 'the tools and the bundle (rarity 10), the Mushroom and the Egg (5) - never the fish or the fruit (100)');
   assert.deepEqual(foraging(stockShopShelf({ buildingType: BUILDING_TYPES.PawnShop, quality: 9 }, player(), { rolls: () => 0 })), [1610, 1611], 'a shop of quality 9 shelves no tool');
   setModSetting('foraging', 'Enabled', false);
-  assert.deepEqual(customItemsForGroup('UselessItems2'), []);
+  assert.deepEqual(forageRows(), []);
   assert.deepEqual(foraging(stockShopShelf({ buildingType: BUILDING_TYPES.GeneralStore, quality: 20 }, player(), { rolls: () => 0 })), []);
   _resetModSettings();
 });

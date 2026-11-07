@@ -78,7 +78,7 @@ INSTRUMENT_KINDS.forEach((kind, i) => registerTemplateLore(LUTE_TEMPLATE + i, IN
 export const RAISED_TEXT = 'Keys 1 to 8 play its notes. Attack plays the last note again. Use it again to put it away.';
 
 export const instrumentItemsForGroup = (group) =>
-  group === INSTRUMENT_GROUP ? INSTRUMENT_TEMPLATES.map((t) => t.index) : [];
+  group === INSTRUMENT_GROUP ? INSTRUMENT_TEMPLATES.map((template) => template.index) : [];
 registerCustomItemsForGroup(instrumentItemsForGroup);
 
 /** Its Use: raised into both hands, the pack closed so it is seen; used again, lowered. */
@@ -89,7 +89,7 @@ export function useInstrument(item, collection = null, { say = hudText } = {}) {
   if (kind) say(RAISED_TEXT);
   return { kind: 'instrument', popToHUD: true };
 }
-for (const t of INSTRUMENT_TEMPLATES) registerItemUseHandler(t.index, useInstrument);
+for (const template of INSTRUMENT_TEMPLATES) registerItemUseHandler(template.index, useInstrument);
 
 /** Mint one. */
 export function createInstrument(templateIndex) {
@@ -105,7 +105,9 @@ export function createInstrument(templateIndex) {
 export const INSTRUMENT_ICON_FILES = Object.freeze(
   INSTRUMENT_KINDS.map((kind, record) => Object.freeze({ archive: INSTRUMENT_ARCHIVE, record, frame: 0, file: `instruments/${kind}-icon.png` })),
 );
-for (const t of INSTRUMENT_TEMPLATES) registerOwnItemImage(t.index, () => ({ archive: INSTRUMENT_ARCHIVE, record: t.worldTextureRecord }));
+for (const template of INSTRUMENT_TEMPLATES) {
+  registerOwnItemImage(template.index, () => ({ archive: INSTRUMENT_ARCHIVE, record: template.worldTextureRecord }));
+}
 
 export const instrumentIconUrl = (file) =>
   new URL(`art/${file}`, APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
