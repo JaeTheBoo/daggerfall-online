@@ -537,12 +537,16 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   one three, splintered, the rim gone there (`BITES`, a variant a condition tier). A shield is seen from inside, so
   its layer draws both sides of every face (`SHEETS`): a layer that hid inner faces would lose the boards.
 - **Each metal's make.** Each shield metal has a make of its own (`fpshield.py` `DESIGNS`), drawn as its own layer
-  (`_ShieldIron`). Iron has two riveted bands and nails round the rim; steel a riveted X brace. Silver is all metal,
-  as its reference's front: a thick raised rim, its boss's and inner disc's rings, and the cross's rivets in four rows
-  out from the boss (`ray_rivets`). Elven has pale boards, a scalloped edge and an almond of two arcs. Dwarven is
-  plated in riveted panels; mithril ribbed; adamantium faceted and ringed; ebony shard-edged, its face folded as black
-  glass splits; orcish spiked, its rim and bands beaten out unevenly; daedric horned, with hooked blades and a dim red
-  seam at their feet. Leather and chain draw the plain wooden shield.
+  (`_ShieldIron`). Every rim is a slim band, low and flat-topped (`_rim` `band`): a thick round roll read as a tube
+  round the shield. Iron has two riveted bands and nails round the rim. Steel, after its reference's front, shows
+  from inside its boss's hollow held by four rivets, and the rivets of two braided loops along each oval (`loops`,
+  `studs`). Silver is all metal, as its reference's front: its boss's and inner disc's rings, and the cross's rivets
+  in four rows out from the boss (`ray_rivets`). Leather and chain draw the plain wooden shield.
+- **The other makes.** Elven has pale boards, a scalloped edge and an almond of two arcs. Dwarven, after its
+  reference, has flanges swept up at its top corners and a point at its foot (`flanges`), its dome's hollow ringed
+  near the top (`dome`), a riveted spine down from it and a fluted rib either side. Mithril is ribbed; adamantium
+  faceted and ringed; ebony shard-edged, its face folded as black glass splits; orcish spiked, its rim and bands
+  beaten out unevenly; daedric horned, with hooked blades and a dim red seam at their feet.
 - **A make's metal.** A make's rim, rivets, dish and facing are graded as its armour set's plate is up close
   (`variant_grade`, armour.py `CLOSE_UP`), so a shield matches the gauntlets that hold it. Elven is its own gold,
   dwarven its own bronze, adamantium its own steel and daedric its own black, none of it grey for the dye. The rest
