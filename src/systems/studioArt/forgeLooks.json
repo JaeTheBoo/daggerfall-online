@@ -2874,6 +2874,452 @@
      ]
     }
    },
+   "cells": {
+    "body_argonian": {
+     "attack_axe": {
+      "cell": [
+       161,
+       150
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       159
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       171,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       132
+      ]
+     },
+     "bow": {
+      "cell": [
+       127,
+       138
+      ],
+      "frames": 4,
+      "root": [
+       63,
+       132
+      ]
+     },
+     "breathe": {
+      "cell": [
+       99,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       38
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       145
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       140
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       137
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       111
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       134
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "parry": {
+      "cell": [
+       109,
+       116
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       114
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       88,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       114
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       75,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       114
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       92,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       113
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       159
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
+    "body_khajiit": {
+     "attack_axe": {
+      "cell": [
+       161,
+       147
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       157
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       171,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       132
+      ]
+     },
+     "bow": {
+      "cell": [
+       127,
+       136
+      ],
+      "frames": 4,
+      "root": [
+       63,
+       132
+      ]
+     },
+     "breathe": {
+      "cell": [
+       97,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       34
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       144
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       140
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       111
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       134
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       112
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       115
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       114
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       114
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       114
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    }
+   },
    "layers": {
     "anticlere_surcoat": [
      "walk",
@@ -2949,6 +3395,50 @@
      "warcry"
     ],
     "body": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "body_argonian": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "body_khajiit": [
      "walk",
      "attack_axe",
      "attack_sword",
