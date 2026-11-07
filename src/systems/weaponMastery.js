@@ -189,7 +189,8 @@ export function weaponMasteryBlow(weapon, damage, attacker, target, info = null)
   // GEAR-ROLL: the gear's roll over the blow first (the Stats page's estimate its mean), then the climb's percent over both
   const roll = weaponGearRoll(attacker, weapon);
   const geared = roll
-    ? damage + (info?.estimate ? (roll[0] + roll[1]) / 2 : roll[0] + Math.floor(Math.random() * (roll[1] + 1 - roll[0])))
+    ? damage +
+      (info?.estimate ? (roll[0] + roll[1]) / 2 : roll[0] + Math.floor(Math.random() * (roll[1] + 1 - roll[0])))
     : damage;
   const pct = blowRoom(weaponClimbPct(weapon, attacker, target), 'mastery'); // POWER-CEILING
   if (!(pct > 0)) return geared;

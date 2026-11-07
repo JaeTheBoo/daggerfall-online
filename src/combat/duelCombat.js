@@ -87,7 +87,6 @@ const u32 = (v) => {
   return Number.isFinite(n) ? n >>> 0 : 0;
 };
 
-
 /** The skill a weapon template swings with - HandToHand for no weapon. */
 const skillForTemplate = (t) => (Number.isInteger(t) ? (weaponSkillUsed(t) ?? SKILLS.HandToHand) : SKILLS.HandToHand);
 
@@ -256,9 +255,13 @@ export function resolveDuelStrike(d, target, { rolls = Math.random, backFacing =
     onInflictPoison: null,
   });
   const struck = Math.max(0, int(dmg));
-  const gr = Array.isArray(d.a?.gr) ? d.a.gr : null; // GEAR-ROLL: the weapon's gear, rolled over a landed blow
+  const gearRoll = Array.isArray(d.a?.gr) ? d.a.gr : null; // GEAR-ROLL: the weapon's gear, rolled over a landed blow
   const rolled =
-    struck > 0 && gr ? struck + Math.max(0, int(gr[0])) + Math.floor(rolls() * (Math.max(0, int(gr[1]) - int(gr[0])) + 1)) : struck;
+    struck > 0 && gearRoll
+      ? struck +
+        Math.max(0, int(gearRoll[0])) +
+        Math.floor(rolls() * (Math.max(0, int(gearRoll[1]) - int(gearRoll[0])) + 1))
+      : struck;
   const climbed = rolled + Math.floor((rolled * Math.max(0, Number(d.a?.wp) || 0)) / 100); // PVP-SCALE: the weapon's climb
   const geared = climbed + Math.floor((climbed * Math.max(0, Number(d.a?.gp) || 0)) / 100); // PVP-GEAR: the striker's lines and powers
   const scaled = geared > 0 ? geared + Math.max(0, Math.trunc(Number(d.a?.gf) || 0)) : 0; // PVP-GEAR: and a landed blow's flat
