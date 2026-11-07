@@ -434,8 +434,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   graded as the glove's leather is, each brightness taking Daggerfall's gold at that brightness (`RAMPED`). The guard's
   sizes are set by hand from Daggerfall's frames: fitted, it shrank to nothing. The frames are rendered at 256 samples:
   the grade stretches the blade's light about three times, noise and all.
-- **Each metal's dagger.** `tools/sprite-forge/fpdaggers.py` gives each metal its own; steel's is Daggerfall's. Each
-  other blade departs as its long blade does (`BLADE_LOOK`), at a dagger's size: silver slim and fullered, elven a
+- **Each metal's dagger.** `tools/sprite-forge/fpdaggers.py` gives each metal its own, on Daggerfall's fitted dagger
+  (`fpdagger.py`), whose shape still holds the hand. Each blade departs as its long blade does (`BLADE_LOOK`), at a
+  dagger's size: silver slim and fullered, elven a
   leaf, dwarven notched with a spine, mithril a stiletto, adamantium a wedge, ebony curved and faceted, orcish flared
   and barbed, daedric waved and barbed with glowing veins. Each hilt is the culture's (`HILT_LOOK`): quillons and a
   pear, gold wings and a drop, a stepped block and a nut, rondels, a slab and a block, swept glass and a spike, tusks
@@ -447,6 +448,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   each side that waves twice and swells to an arrowhead (`IRON_ARM`). Its wooden grip is longer than the fist, so its
   end shows below the little finger (`IRON_GRIP`): an iron collar and a rivet under the guard, a band, then two pairs.
   Its pommel is an iron cap that flares to a rim, a pointed tongue up each face.
+- **The steel dagger** is drawn after the owner's reference (`_steel_hilt`). Departure: Daggerfall draws steel's as its
+  own dagger, a brass guard of horns and green stones and a skull; that dagger is no longer drawn. Its blade is long
+  and tapers evenly to its point, a fuller down its middle; above the guard a narrow neck, whose edges step out in a
+  hook each side (`ricasso`). Its guard is a tall crescent, its horns turned up toward the point (`STEEL_GUARD`), each
+  face an engraved field in a darker steel with a knot raised either side. Its grip is wrapped in dark cord, its
+  pommel a plain steel cap. Its hilt is bright steel (`HILT_TONE`), and the game does not dye steel.
 - **The dagger's layers.** `tools/sprite-forge/fplayers.py` renders each frame as two layers: the hand alone, bare and
   in each armour set, and the dagger alone, in each metal's make. The hand is dressed with the set's garments and plate
   (`fparmour.py`), graded grey for the dye as the fists' are, and closed on the grip by the bare hand's joints; the
