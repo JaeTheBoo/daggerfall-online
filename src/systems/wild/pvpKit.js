@@ -167,11 +167,11 @@ const FIREBALL = Object.freeze({
 });
 
 /** The classic effects a cast of `id` lands: a heal, a shield and a regen a share of `maxHealth`, the rest their own numbers. */
-export function kitEffects(id, pick, { skill = 0, level = 1, maxHealth = 0 } = {}) {
+export function kitEffects(id, pick, { skill = 0, level = 1, maxHealth = 0, castPer = PVP_CAST_PER_SKILL } = {}) {
   const n = kitScale(id, skill);
   switch (id) {
     case 'damage':
-      return [{ ...FIREBALL, ...kitMagnitude(PVP_CAST_PER_SKILL * skill, level) }]; // PVP-CAST-SKILL: sized by live Destruction, no dice
+      return [{ ...FIREBALL, ...kitMagnitude(castPer * skill, level) }]; // PVP-CAST-SKILL: sized by live Destruction, no dice
     case 'heal':
       return [buff(10, 8, 0, kitMagnitude((n / 100) * maxHealth, level))];
     case 'shield':
@@ -207,7 +207,7 @@ export const kitSchool = (id, pick = 0) => effectSchool(kitEffects(id, pick ?? 0
  * a fallen party member's body within RESURRECT_REACH (scenes/hostMagic.js fallenInReach); every other spell is CasterOnly,
  * given to the party member under the crosshair within PVP_KIT.reachM (`pvpReach`, scenes/hostMagic.js), else to me.
  */
-export function kitSpell(slot, { skill = 0, level = 1, maxHealth = 0, maxMagicka = 0 } = {}) {
+export function kitSpell(slot, { skill = 0, level = 1, maxHealth = 0, maxMagicka = 0, castPer = PVP_CAST_PER_SKILL } = {}) {
   const s = kitSlotOf(slot);
   const damage = s.id === 'damage',
     rez = s.id === 'resurrect';
@@ -218,7 +218,7 @@ export function kitSpell(slot, { skill = 0, level = 1, maxHealth = 0, maxMagicka
     custom: true,
     element: damage ? s.pick : 4,
     rangeType: damage ? 4 : rez ? 1 : 0,
-    effects: kitEffects(s.id, s.pick, { skill, level, maxHealth }),
+    effects: kitEffects(s.id, s.pick, { skill, level, maxHealth, castPer }),
     pvpKit: s.id,
     pvpKitCost: kitCost(s.id, maxMagicka),
     ...(damage || rez ? {} : { pvpReach: PVP_KIT.reachM }),

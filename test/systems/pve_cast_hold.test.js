@@ -6,7 +6,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applySpell } from '../../src/systems/effects.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { pveCastHold, PVE_CAST_PER_SKILL } from '../../src/systems/spell/spellPower.js';
+import { pveCastHold, PVE_CAST_PER_SKILL, PVE_CAST_STAFF_PER_SKILL, staffInHand } from '../../src/systems/spell/spellPower.js';
+import { pvpCastHold, pvpCastPer, PVP_CAST_PER_SKILL, PVP_CAST_STAFF_PER_SKILL } from '../../src/combat/pvpSpellCrit.js';
+import { kitSpell } from '../../src/systems/wild/pvpKit.js';
+import { staffCastCost } from '../../src/combat/staffCasting.js';
+import { EQUIP_SLOTS } from '../../src/characters/paperdoll/paperdoll.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
 
 const BOLT = Object.freeze({
   name: 'Big Bolt', index: -1, custom: true, element: 0, rangeType: 2,
@@ -37,20 +42,20 @@ const land = (caster, target, online) => {
   }
 };
 
-test('PVE-CAST: online, my spell at a foe holds to 1.5 a point of live Destruction', () => {
+test('online, my spell at a foe holds to 1.5 a point of live Destruction', () => {
   const c = player(100);
   assert.equal(pveCastHold(c, foe(), { online: true }), PVE_CAST_PER_SKILL * 100);
   assert.equal(land(c, foe(), true), 150); // 100 + 100 x 45 = 4,600 rolled, held to 150 (no potency under 100)
 });
 
-test('PVE-CAST: gear on Destruction raises the hold', () => {
+test('gear on Destruction raises the hold', () => {
   const bare = land(player(100), foe(), true);
   const geared = land(player(100, 100), foe(), true);
   assert.equal(geared, 300);
   assert.ok(geared > bare);
 });
 
-test('PVE-CAST: a spell under the hold is untouched', () => {
+test('a spell under the hold is untouched', () => {
   const small = { ...BOLT, effects: [{ ...BOLT.effects[0], magnitudeBaseLow: 10, magnitudeBaseHigh: 10, magnitudeLevelBase: 1, magnitudeLevelHigh: 1 }] };
   const c = player(100);
   const was = globalThis.location;
@@ -60,10 +65,47 @@ test('PVE-CAST: a spell under the hold is untouched', () => {
   assert.equal(got, 55);
 });
 
-test('PVE-CAST: offline, at a player, and a foe casting all keep their old size', () => {
+test('offline, at a player, and a foe casting all keep their old size', () => {
   const c = player(100);
   assert.equal(pveCastHold(c, foe(), { online: false }), Infinity);
   assert.equal(pveCastHold(c, { isPlayer: true }, { online: true }), Infinity);
   assert.equal(pveCastHold({ isPlayer: false }, foe(), { online: true }), Infinity);
   assert.equal(land(c, foe(), false), 4600);
+});
+
+const withStaff = (c) => {
+  c.equip = { slots: [] };
+  c.equip.slots[EQUIP_SLOTS.RightHand] = { group: 'Weapons', templateIndex: WEAPONS.Staff };
+  return c;
+};
+
+test('a staff in hand raises the hold to 1.75 a point', () => {
+  const c = withStaff(player(100));
+  assert.ok(staffInHand(c));
+  assert.equal(land(c, foe(), true), 175);
+  c.equip.slots[EQUIP_SLOTS.RightHand] = { group: 'Weapons', templateIndex: WEAPONS.Longsword };
+  assert.ok(!staffInHand(c));
+  assert.equal(land(c, foe(), true), 150);
+});
+
+test('a staff in hand takes a quarter off a damage spell online, the PvP bar\'s too', () => {
+  const c = withStaff(player(100));
+  assert.equal(staffCastCost(c, 40, BOLT, { online: true }), 30);
+  assert.equal(staffCastCost(c, 40, { ...BOLT, pvpKit: 'damage' }, { online: true }), 30);
+  assert.equal(staffCastCost(c, 40, BOLT, { online: false }), 40);
+  const heal = { ...BOLT, effects: [{ ...BOLT.effects[0], type: 10, subType: 0 }] };
+  assert.equal(staffCastCost(c, 40, heal, { online: true }), 40);
+  assert.equal(staffCastCost(player(100), 40, BOLT, { online: true }), 40);
+});
+
+test('PvP: a staff in hand sizes the bar\'s Damage and its hold by the same step as PvE', () => {
+  const bare = player(100), staff = withStaff(player(100));
+  assert.equal(pvpCastHold(bare), 15);
+  assert.equal(pvpCastHold(staff), 17.5);
+  assert.equal(PVP_CAST_STAFF_PER_SKILL / PVP_CAST_PER_SKILL, PVE_CAST_STAFF_PER_SKILL / PVE_CAST_PER_SKILL);
+  const mag = (castPer) => kitSpell({ id: 'damage', pick: 0 }, { skill: 100, level: 45, castPer }).effects[0];
+  const m = mag(pvpCastPer(staff));
+  assert.equal(m.magnitudeBaseLow + m.magnitudeLevelBase * 45, 18); // round(17.5)
+  const b = mag(pvpCastPer(bare));
+  assert.equal(b.magnitudeBaseLow + b.magnitudeLevelBase * 45, 15);
 });

@@ -37,7 +37,9 @@ import { SKILL_SOFT_CAP, effectiveSkill } from '../skillSoftcap.js';
 import { masterCappedSkill } from '../masterSkills.js';
 import { mentoredSkill } from '../mentorMode.js'; // MENTOR2: kept out of skillSoftcap.js, which the relay reads
 import { isOnlinePage } from '../online/onlineLane.js';
-import { sigilDueling } from '../sigil/sigil.js'; // SCHOOLS2: a self perk sleeps in a refereed fight, as every loot and set power does
+import { sigilDueling } from '../sigil/sigil.js';
+import { EQUIP_SLOTS } from '../../characters/paperdoll/paperdoll.js';
+import { WEAPONS } from '../../characters/weapons.js'; // SCHOOLS2: a self perk sleeps in a refereed fight, as every loot and set power does
 
 /** Each effective point of Destruction past 100 is this much more damage (CLIMB-PAST's CLIMB_OVERCAP_SPEED_PER_POINT). */
 export const DESTRUCTION_POTENCY_PER_POINT = 0.01;
@@ -76,14 +78,22 @@ export function schoolMult(caster, target, school, { self = false, ...opts } = {
  *  maker's spinners reach 100 + 100 a level - some 4,600 a cast at level 45, eight times a weapon's blow, while gear on
  *  Destruction priced it near nothing. PvP already sizes a cast by the skill (combat/pvpSpellCrit.js); PvE takes the
  *  same law: MY damage spell at a foe lands at most this much a point of the school's LIVE value (gear
- *  counted), BEFORE the school's potency and the modifiers. 1.5 puts the top build (200 trained + 600 gear) beside the
- *  weapons' damage a second. */
+ *  counted), BEFORE the school's potency and the modifiers. A staff in hand raises it and cheapens the cast
+ *  (combat/staffCasting.js): with one, the top build (200 trained + 600 gear) keeps pace with the weapons over a fight. */
 export const PVE_CAST_PER_SKILL = 1.5;
+export const PVE_CAST_STAFF_PER_SKILL = 1.75;
+/** Whether `entity` holds a Staff in either hand. */
+export function staffInHand(entity) {
+  const slots = entity?.equip?.slots;
+  if (!slots) return false;
+  return [EQUIP_SLOTS.RightHand, EQUIP_SLOTS.LeftHand].some((s) => slots[s]?.group === 'Weapons' && slots[s].templateIndex === WEAPONS.Staff);
+}
 /** The most one landing of MY damage spell takes from `target` before spellPowerMult; Infinity where the hold does not
  *  apply (offline, a foe's or a peer's spell, a player target - PvP keeps its own). */
 export function pveCastHold(caster, target, { online = isOnlinePage(), school = SKILLS.Destruction } = {}) {
   if (!online || !ownSpellAt(caster, target)) return Infinity;
-  return Math.max(1, PVE_CAST_PER_SKILL * Math.max(0, skillValue(caster, school) || 0));
+  const per = staffInHand(caster) ? PVE_CAST_STAFF_PER_SKILL : PVE_CAST_PER_SKILL;
+  return Math.max(1, per * Math.max(0, skillValue(caster, school) || 0));
 }
 
 const _power = new Map();

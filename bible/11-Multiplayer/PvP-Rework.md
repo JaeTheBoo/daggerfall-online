@@ -35,8 +35,9 @@ archer: a player's arrow at a player is scaled up and a harmful spell down, more
   (`src/combat/pvpPotions.js`);
 - each worn plate or chain piece raises spell cost and slows casting (`src/combat/pvpArmourCasting.js`
   `PVP_ARMOUR_CAST`), chain half of plate, leather nothing;
-- a harmful spell at a player is held to 0.15 x the caster's live Destruction, then crits as a blow does under the
-  overhaul (`src/combat/pvpSpellCrit.js` `pvpCastHold`, `pvpSpellCrit`).
+- a harmful spell at a player is held to 0.15 x the caster's live Destruction (0.175 with a staff in hand), then
+  crits as a blow does under the overhaul (`src/combat/pvpSpellCrit.js` `pvpCastHold`, `pvpSpellCrit`); a staff
+  also takes a quarter off the bar's Damage (`src/combat/staffCasting.js`).
 
 **The flag** (`src/systems/wild/pvpFlag.js` `PVP_FLAG`, `src/scenes/pvpFlagHost.js`). In the open zone only a flagged
 player strikes another. The `PvpFlag` key (Caps Lock by default, rebindable in Controls) or the button at the screen's

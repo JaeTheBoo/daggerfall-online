@@ -16,6 +16,7 @@ import { capPvpBuffs } from '../../combat/pvpBuffs.js';
 import { setPvpFight } from '../../combat/pvpPotions.js';
 import { pendingDeclares, declaresSent } from '../../combat/pvpDeclare.js'; // PVP-VITALS: what I drank and cast on myself
 import { maxFatigue } from '../../systems/statMods.js';
+import '../../combat/staffCasting.js'; // a staff's cheaper damage spells
 import '../../combat/pvpArmourCasting.js'; // PVP-ARMOUR-CAST: its doors, registered where the fight flag is set
 
 /** The fewest milliseconds between two reports: four a second, well under the relay's gate for this frame. */

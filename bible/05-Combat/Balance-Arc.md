@@ -48,7 +48,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).
 - Online, a player's damage spell at a foe lands at most 1.5 a point of its school's live value, gear counted, before
   the school's climb and the loot's potency (`pveCastHold`, `src/systems/spell/spellPower.js`): the spell maker's
-  100 + 100 a level no longer outruns the weapons (the owner: magic is way too strong). PvP keeps its own 0.15 hold.
+  100 + 100 a level no longer outruns the weapons (the owner: magic is way too strong). A staff in either hand raises it
+  to 1.75 and takes a quarter off a damage spell's magicka (`src/combat/staffCasting.js`). PvP keeps its own hold,
+  0.15 a point and 0.175 with a staff, the same step.
 - A player's bare-handed blow reads the port's blow modifiers (`weaponBlowMods`, `src/systems/entityMods.js`) as a
   weapon's blow does, in both cores (the owner).
 - Every short blade handles as a dagger in the swing law (`SWING_SHORT_BLADE`) (the owner).

@@ -9,6 +9,7 @@ import { HOTBAR_SLOT_ACTIONS } from '../systems/inputActions.js';
 import { eventActions, isTextEntryTarget, hostPaused } from './input.js';
 import { spellIconUrl } from './enhanced/enhancedArt.js';
 import { skillValue } from '../systems/skills.js';
+import { pvpCastPer } from '../combat/pvpSpellCrit.js';
 import { CAST_PRESS } from '../combat/twoHands/spellHand.js';
 import { CAST_RECOVER_S } from '../combat/fpsSpellCasting.js';
 import { castRate } from '../systems/castSpeed.js';
@@ -93,6 +94,7 @@ function kitSpellFor(entity, slot, gift = false) {
     level: gift ? Math.min(CAST_LEVEL_MAX, level) : level,
     maxHealth: entity?.maxHealth ?? 0,
     maxMagicka: entity?.maxMagicka ?? 0,
+    castPer: pvpCastPer(entity), // a staff in hand sizes the bar's Damage up
   });
 }
 

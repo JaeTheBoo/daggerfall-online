@@ -3,6 +3,7 @@
 // Critical Strike / (4 - the Luck term) per cent, the size 1 + 5% for each 5 points of Critical Strike. PvE is left whole.
 import { SKILLS, skillValue } from '../systems/skills.js';
 import { liveStat } from '../systems/statMods.js';
+import { staffInHand } from '../systems/spell/spellPower.js';
 
 /** `{ chance, mult }` of `caster`'s spell crit: chance 0-1. */
 export function pvpSpellCrit(caster) {
@@ -15,8 +16,12 @@ export function pvpSpellCrit(caster) {
 // rework (PVE-CAST) at a player - a harmful spell lands at most 0.15 x the caster's live Destruction, gear counted and no
 // ceiling, before the crit; the bar's Damage is sized to it (systems/wild/pvpKit.js), so damage is the skill's.
 export const PVP_CAST_PER_SKILL = 0.15;
+/** With a staff in hand: the same step up as PvE's (spellPower.js PVE_CAST_STAFF_PER_SKILL over PVE_CAST_PER_SKILL). */
+export const PVP_CAST_STAFF_PER_SKILL = 0.175;
+/** `caster`'s size a point of live Destruction. */
+export const pvpCastPer = (caster) => (staffInHand(caster) ? PVP_CAST_STAFF_PER_SKILL : PVP_CAST_PER_SKILL);
 /** The most one cast of `caster`'s lands at a player before the crit. */
-export const pvpCastHold = (caster) => PVP_CAST_PER_SKILL * Math.max(0, skillValue(caster, SKILLS.Destruction) || 0);
+export const pvpCastHold = (caster) => pvpCastPer(caster) * Math.max(0, skillValue(caster, SKILLS.Destruction) || 0);
 
 /** `harm` after one crit roll of `caster`'s. */
 export function pvpCritHarm(harm, caster, rolls = Math.random) {
