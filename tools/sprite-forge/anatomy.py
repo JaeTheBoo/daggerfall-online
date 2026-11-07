@@ -55,7 +55,7 @@ LEG = [
 ]
 
 
-SWELL = {'arm': 1.0, 'leg': 1.0}   # how high the limbs' muscles rise: the body's (`use`)
+SWELL = {'arm': 1.0, 'leg': 1.0, 'deltoid': 1.0}   # how high the limbs' muscles rise: the body's (`use`)
 SHARP = {'torso': 2.0, 'arm': 2.0, 'leg': 2.0}   # how blocky each part's muscles are (body.py `vloft`): the body's
 PAINT_NOW = []   # the skin's painted lines (materials.py `paint`): the body's (`use`)
 EARS = [True]   # a man's ears on the skull; a beast's head has its own (beastfolk.py)
@@ -64,17 +64,17 @@ EARS = [True]   # a man's ears on the skull; a beast's head has its own (beastfo
 def arm_muscles(x):
     out, inward = (0.0, 180.0) if x > 0 else (180.0, 0.0)
     turn = 1 if x > 0 else -1
-    k = SWELL['arm']
-    return [(b, w, top, bottom, h * k, SHARP['arm']) for b, w, top, bottom, h in [
-        (out, 60, arm_z(1.47), arm_z(1.32), 0.014),                   # the deltoid's cap
-        (270 + 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.008),       # its front head
-        (90 - 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.007),        # its rear head
-        (270, 34, arm_z(1.38), arm_z(1.235), 0.014),                  # biceps
-        (90 - 30 * turn, 45, arm_z(1.42), arm_z(1.24), 0.012),        # triceps, back and a little outward
-        (90, 25, arm_z(1.235), arm_z(1.185), 0.005),                  # the elbow's point
-        (270 + 40 * turn, 35, arm_z(1.20), arm_z(1.07), 0.010),       # brachioradialis
-        (inward, 35, arm_z(1.19), arm_z(1.06), 0.008),                # the forearm's flexors
-        (90 + 20 * turn, 30, arm_z(1.19), arm_z(1.08), 0.006),        # its extensors
+    k, d = SWELL['arm'], SWELL['deltoid']   # the deltoid its own: it rounds the shoulder over the arm's root
+    return [(b, w, top, bottom, h, SHARP['arm']) for b, w, top, bottom, h in [
+        (out, 60, arm_z(1.47), arm_z(1.32), 0.014 * d),                   # the deltoid's cap
+        (270 + 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.008 * d),       # its front head
+        (90 - 25 * turn, 30, arm_z(1.47), arm_z(1.36), 0.007 * d),        # its rear head
+        (270, 34, arm_z(1.38), arm_z(1.235), 0.014 * k),                  # biceps
+        (90 - 30 * turn, 45, arm_z(1.42), arm_z(1.24), 0.012 * k),        # triceps, back and a little outward
+        (90, 25, arm_z(1.235), arm_z(1.185), 0.005 * k),                  # the elbow's point
+        (270 + 40 * turn, 35, arm_z(1.20), arm_z(1.07), 0.010 * k),       # brachioradialis
+        (inward, 35, arm_z(1.19), arm_z(1.06), 0.008 * k),                # the forearm's flexors
+        (90 + 20 * turn, 30, arm_z(1.19), arm_z(1.08), 0.006 * k),        # its extensors
     ]]
 
 
@@ -354,6 +354,7 @@ TORSO_MUSCLES_F = [
     (285, 9, 1.60, 1.49, 0.004), (255, 9, 1.60, 1.49, 0.004),                                     # the neck's cords
 ]
 ARM_F = [(z, a * 0.86, f * 0.86, b * 0.86) for z, a, f, b in ARM_DESIGN]
+DELTOID_F = 0.8   # her deltoid fuller than her arm's other muscles: as slight as they, her shoulder was a bare root
 
 
 def _leg_f(z, a, f, b):
@@ -394,10 +395,11 @@ PAINT_F = [
 ]
 BODIES = {
     'male': {'torso': list(TORSO), 'muscles': list(TORSO_MUSCLES), 'arm': list(ARM), 'leg': list(LEG),
-             'head': list(HEAD), 'swell': {'arm': 1.8, 'leg': 1.4}, 'sharp': {'torso': 4.0, 'arm': 2.5, 'leg': 3.0},
+             'head': list(HEAD), 'swell': {'arm': 1.8, 'leg': 1.4, 'deltoid': 1.8},
+             'sharp': {'torso': 4.0, 'arm': 2.5, 'leg': 3.0},
              'paint': PAINT, 'ease': 3},
     'female': {'torso': TORSO_F, 'muscles': TORSO_MUSCLES_F, 'arm': [(arm_z(z), a, f, b) for z, a, f, b in ARM_F],
-               'leg': LEG_F, 'head': HEAD_F, 'swell': {'arm': 0.5, 'leg': 0.55},
+               'leg': LEG_F, 'head': HEAD_F, 'swell': {'arm': 0.5, 'leg': 0.55, 'deltoid': DELTOID_F},
                'sharp': {'torso': 3.0, 'arm': 2.0, 'leg': 2.5}, 'paint': PAINT_F, 'ease': 6},
 }
 
