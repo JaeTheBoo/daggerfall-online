@@ -263,10 +263,16 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   black below, so its blade's grey is lifted onto the blues (`lift`). Only its deepest shade is near black. Its idle
   turns to show its fuller.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
-  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
-  poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
+  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is a bearded crescent
+  on a squared socket, a long beak behind, riveted langets down a haft wound in crossed thongs. Silver is slim,
+  spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
+- **An axe's own shapes.** A crescent whose beard hooks back toward the haft is drawn as a band from its back to its
+  edge (`b_back`, `b_edge`), since a fan from the socket cannot hook. A back bit may be a curved beak (`beak`). A
+  socket may be squared into a block (`sock_square`), and a haft wound in thongs of their own leather (`wrap`,
+  `haft_wrap`, graded as the haft). Every axe's haft is capped at a lit brown (`HAFT_TOP`), and the strike down's
+  first frame is lit lower, so a haft by the eye is never one orange bar.
 - **Each metal's flail.** `flails.py` `LOOK` gives each metal a flail of its own: Daggerfall's spiked ball in its
   makers' hands, never far from it. Its sizes are the fitted flail's multiplied and its features set (`EXTRA`, each
   nothing at its default); the dye gives it its colour, as it does every metal. Iron is a heavier plain ball with fewer,

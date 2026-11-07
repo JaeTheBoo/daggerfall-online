@@ -53,14 +53,20 @@ ADAMANTIUM_AT = [30.0 + 11.875 * i for i in range(19)]
 DAEDRIC_AT = [30.0, 60.0, 90.0, 120.0, 150.0, 175.0, 195.0, 210.0, 222.0]
 DAEDRIC_SEAM = (0.42, 0.025, 0.015)
 IDLE_TURN = {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}   # the idle's flat toward the eye
+# a haft's brightest wood (`haft_top`): Daggerfall's grade lifts the lamp's brightest haft to a yellow glare, which a
+# haft filling the screen by the eye turns into one orange bar; capped, its lit wood stays a brown, and that frame
+# (the strike down's first) is lit lower, so its haft shades along its length instead of sitting at the cap
+HAFT_TOP = (150.0, 92.0, 45.0)
 OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
                      'Elven': {**IDLE_TURN, 'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
                      'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT},
                      'Mithril': {**IDLE_TURN, 'lift': 99},
                      'Adamantium': {**IDLE_TURN, 'colours': 'ADAMANTIUM_STEEL', 'at': ADAMANTIUM_AT},
-                     'Daedric': {'colours': 'DAEDRIC_BLACK', 'at': DAEDRIC_AT, 'glow': DAEDRIC_SEAM}}}
+                     'Daedric': {'colours': 'DAEDRIC_BLACK', 'at': DAEDRIC_AT, 'glow': DAEDRIC_SEAM}},
+       'battleaxe': {metal: {'haft_top': HAFT_TOP, 'light': {'1:0': {'exposure': 1.55}}} for metal in axes.METALS}}
 
 
+THONG = ((0.3, 0.16, 0.07), (0.62, 0.38, 0.18))   # a wound haft's leather, its dark and its light
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
 # its strength before the exposure: the render's exposure lifts it with the rest, so the glow is set against each
 # render's (a record's or a frame's own) and keeps one colour in every frame (4 under the long blade's of -0.414)
@@ -120,6 +126,9 @@ def wield(metal, weapon='longblade'):
     elif weapon == 'battleaxe':
         look = lambda S: axes.shape(S, metal)   # noqa: E731
         mats = axes.materials(metal)
+        if 'haft_wrap' in mats:   # its thongs graded as the haft is, so they keep a leather a shade paler than it
+            own['haft_wrap'] = lambda: axes.wood('haft_wrap', THONG[0], THONG[1], scale=(400.0, 400.0, 60.0))
+            fpforge.GRADE_AS['haft_wrap'] = 'haft'
         fpmodel.WEAPONS[weapon] = {
             **base,
             'parts': {'axe': lambda S: axes.battleaxe(look(S))},
@@ -203,6 +212,12 @@ def main():
                         for g in grade.values():
                             if 'lum' in g:
                                 g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
+                if 'haft_top' in own:
+                    for grade in grades:
+                        if 'rgb' in grade.get('haft', {}):
+                            rgb = [[src, [min(v, top) for v in dst]]
+                                   for (src, dst), top in zip(grade['haft']['rgb'], own['haft_top'])]
+                            grade['haft'] = {**grade['haft'], 'rgb': rgb}
                 if 'lift' in own:
                     for grade in grades:
                         for g in grade.values():

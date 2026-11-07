@@ -83,8 +83,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`), built
   from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen from either
   view. `build_axe` builds the one a metal names, in its colours: the head its metal, the haft its grip's colour. Its
-  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. With no metal it is the
-  war axe the fighters and the guard carry, fitted to their records.
+  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. A haft wound up its length
+  (`axes.py` `wrap`) has its grip below the hand alone, its thongs a pale leather (`AXE_THONG`). With no metal it is
+  the war axe the fighters and the guard carry, fitted to their records.
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, a pale knob on
   a dark collar under a dark spike, and a dark ferrule, 2.05 m from foot to spike. Walking, the right fist holds it
   0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
