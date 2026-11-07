@@ -97,8 +97,12 @@ def render(spec_path, out, samples, sets, objects, records=None, layers=None):
             own = tuple(held.OWN)
             arms = tuple(n for n in names if n not in own)
             # the hands hold the plain make, whole: its fittings cut them where they lie nearer the eye
+            base_grade = dict(fpforge.GRADE)
             for variant in held.variants(first) if kind == 'object' else held.variants(first)[:1]:
                 held.set_variant(fpmodel.SHAPE, variant)
+                fpforge.GRADE.clear()   # a make's metal in its armour set's grade (a shield's, fpshield.variant_grade)
+                fpforge.GRADE.update({**base_grade, **(getattr(held, 'variant_grade', lambda v: {})(variant)
+                                                       if kind == 'object' else {})})
                 name = held.object_name(first, variant) if kind == 'object' else HANDS + (armour or '')
                 if layers and name not in layers:
                     continue

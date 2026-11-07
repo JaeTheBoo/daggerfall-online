@@ -636,6 +636,20 @@ def set_variant(S, variant):
     S['tier'], S['design'] = variant
 
 
+METAL_PARTS = ('rim', 'rivet', 'dish', 'facing')   # what a make draws in its metal
+
+
+def variant_grade(variant):
+    """A make's metal graded as its armour set's plate is up close (armour.py `CLOSE_UP` `grade`): elven gold,
+    dwarven bronze, adamantium's steel and daedric black in their own colours, the rest low or high on their dyes as
+    their gauntlets are, so a shield matches the hands that hold it. The plain shield keeps the archive's grade."""
+    if not variant[1]:
+        return {}
+    import fparmour
+    plate = fparmour.style(variant[1]).get('grade', {}).get('plate')
+    return {n: plate for n in METAL_PARTS} if plate else {}
+
+
 def object_name(rec, variant):
     return 'Shield' + (variant[1] or '')
 
@@ -692,12 +706,14 @@ def palette():
 
 
 def _seam():
-    """A daedric seam: the red of a fire seen through a crack, lighting itself."""
+    """A daedric seam: the armour's own dull deep red (armour.py `seam`), a little light of its own so it shows in
+    shade, never the bright reds."""
     import materials
-    m = materials.plain('seam', (0.5, 0.03, 0.01), rough=0.8, spec=0.0)
+    import metals
+    m = materials.plain('seam', metals._linear((70, 13, 9)), rough=0.8, spec=0.0)
     b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Emission Color'].default_value = (1.0, 0.09, 0.02, 1.0)
-    b.inputs['Emission Strength'].default_value = 1.6
+    b.inputs['Emission Color'].default_value = (*metals._linear((70, 13, 9)), 1.0)
+    b.inputs['Emission Strength'].default_value = 0.4
     return m
 
 
