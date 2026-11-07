@@ -11,6 +11,7 @@ import {
 import { BLOW_TOPS } from '../../src/systems/powerCeiling.js';
 import { masteryBlowTop } from '../../tools/powerCeiling.mjs';
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
+import { duelAttackerOf, resolveDuelStrike, duelStandIn } from '../../src/combat/duelCombat.js';
 
 const ALL_ON = { Enabled: true, equipmentDamageEnhanced: false, fadingEnchantedItems: false, fixedStrengthDamageModifier: true, armorHitFormulaRedone: true, criticalStrikesIncreaseDamage: true, conditionBasedEffectiveness: false, softMaterialRequirements: true };
 const M = pcaaoModules((k) => ALL_ON[k], () => undefined);
@@ -72,6 +73,7 @@ test('WEAPON-GEAR: only my blow online at a foe - offline, a mentor, the beast, 
       const d = weaponMasteryBlow(sword, 100, player(200, 672), foe);
       assert.ok(d >= Math.floor(167 * 1.4) && d <= Math.ceil(234 * 1.4), `${d} in the gear roll's span`);
     }
+    _resetWeaponMasteryForTests(); // the blows above carried a fraction the estimate would read
     near(weaponMasteryBlow(sword, 100, player(200, 672), foe, { estimate: true }), 280.5, 'the estimate: the roll\'s mean, x1.4');
     assert.equal(weaponMasteryBlow(sword, 100, player(200, 672), { isPlayer: true }), 100, 'a player takes the blow as struck');
     assert.equal(weaponMasteryBlow(sword, 100, player(100), foe), 100, 'skill 100, no gear: as struck');
@@ -103,6 +105,15 @@ test('GEAR-ROLL: every family takes the same roll for the same gear; the fists, 
   assert.equal(weaponGearRoll(player(100, 0), daedric(WEAPONS.Longsword), ON), null, 'no gear, no roll');
 });
 
-test('GEAR-ROLL: a blow between players still reads the gear as its percent (duelCombat.js wp)', () => {
-  near(weaponPastPct(daedric(WEAPONS.Longsword), player(100, 600), foe, ON), 600 * WEAPON_GEAR_PER_POINT, 'the PvP percent stands');
-});
+test('GEAR-ROLL: a blow between players carries the same roll - the sheet\'s `gr`, its percent `wp` the climb alone', () => online(() => {
+  const sword = daedric(WEAPONS.Longsword);
+  const a = duelAttackerOf(player(200, 600), sword);
+  assert.deepEqual(a.gr, [60, 120], 'the gear rolled, as at a foe');
+  assert.equal(a.wp, 40, 'the climb past 100 alone (x1.4), no gear percent');
+  assert.equal(duelAttackerOf(player(200, 600), null).gr, null, 'the fists: their gear is in `sk`');
+  const bare = duelAttackerOf(player(200, 0), sword);
+  const at = (sheet) => resolveDuelStrike({ k: 'strike', by: 'melee', a: sheet, w: { t: WEAPONS.Longsword, m: WEAPON_MATERIALS.Daedric, c: 100 } }, duelStandIn(), { rolls: () => 0.5 }).dmg;
+  const plain = at(bare), geared = at(a);
+  assert.ok(plain > 0);
+  assert.ok(geared >= Math.floor((plain / 1.4 + 60) * 1.4) - 2 && geared <= Math.ceil((plain / 1.4 + 120) * 1.4) + 2, `${geared} against ${plain}`);
+}));

@@ -101,11 +101,17 @@ export function weaponGearPct(entity, skill, { online = isOnlinePage() } = {}) {
 }
 
 /** The percent MY blow with `weapon` at `target` lands harder for its skill (0 for a blow it does not pay) - the climb's
- *  past 100 and, WEAPON-GEAR, its gear's, added. A blow between players reads it (combat/duelCombat.js `wp`); a blow at a
- *  foe takes the climb's percent and GEAR-ROLL's roll instead (weaponMasteryBlow). */
+ *  past 100 and, WEAPON-GEAR, its gear's, added. A blow takes the climb's percent and GEAR-ROLL's roll instead
+ *  (weaponMasteryBlow at a foe, combat/duelCombat.js at a player); this reading stays for the tests that pin the old law. */
 export function weaponPastPct(weapon, attacker, target, opts = {}) {
   const skill = blowSkillOf(weapon);
   return climbPastPct(skill, attacker, target, opts) + weaponGearPct(attacker, skill, opts);
+}
+
+/** GEAR-ROLL: the climb's percent alone, by the weapon's family - a blow between players takes it with the gear's roll
+ *  (combat/duelCombat.js `wp` and `gr`), as a blow at a foe does (weaponMasteryBlow). */
+export function weaponClimbPct(weapon, attacker, target, opts = {}) {
+  return climbPastPct(blowSkillOf(weapon), attacker, target, opts);
 }
 
 /** GEAR-ROLL (2026-11-07): gear on a weapon skill rolled into a blow at a foe the way the fists' gear is. Gear on
@@ -174,7 +180,7 @@ export function weaponMasteryBlow(weapon, damage, attacker, target, info = null)
   const geared = roll
     ? damage + (info?.estimate ? (roll[0] + roll[1]) / 2 : roll[0] + Math.floor(Math.random() * (roll[1] + 1 - roll[0])))
     : damage;
-  const pct = blowRoom(climbPastPct(blowSkillOf(weapon), attacker, target, {}), 'mastery'); // POWER-CEILING
+  const pct = blowRoom(weaponClimbPct(weapon, attacker, target), 'mastery'); // POWER-CEILING
   if (!(pct > 0)) return geared;
   const key = weapon ?? attacker;
   const exact = (geared * pct) / 100 + (_carry.get(key) ?? 0);
