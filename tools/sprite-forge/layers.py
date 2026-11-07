@@ -39,6 +39,8 @@ from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_
                   build_weapon)
 import poses  # noqa: E402
 import playing  # noqa: E402
+import onehand  # noqa: E402
+import shields3p  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
 
@@ -103,7 +105,7 @@ LOOKS_OF = {
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
-         **playing.PLAY}
+         **playing.PLAY, **onehand.ONEHAND}
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -114,6 +116,13 @@ STAFF_LAYERS = tuple(f'staff_{metal.lower()}' for metal in bows.METALS)
 CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
 # the bard's instruments (playing.py), each drawn in its own playing alone
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
+# each kind of shield in each metal on the left arm (shields3p.py), drawn in the shield's animations alone (onehand.py),
+# and a second sword in the left fist, drawn in the twin animations alone
+SHIELD_METALS = (None, 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish',
+                 'Daedric')
+SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in ('buckler', 'round', 'kite', 'tower')
+                      for m in SHIELD_METALS)
+OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l')
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
 # a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
@@ -129,6 +138,10 @@ def weapon_anims(weapon):
     weapon is."""
     if weapon in INSTRUMENT_LAYERS:
         return [f'play_{weapon}']
+    if weapon in SHIELD_LAYERS:
+        return list(onehand.SHIELDED)
+    if weapon == 'sword_l':
+        return list(onehand.TWIN)
     if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
         return ['bow']
     if weapon == 'spark':
@@ -136,7 +149,8 @@ def weapon_anims(weapon):
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN]
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
-            and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"]
+            and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"
+            and (a not in onehand.ONEHAND or weapon == 'sword')]   # one-handed, the sword alone
 
 
 def anim_of(rec_anim, weapon):
@@ -317,7 +331,7 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *INSTRUMENT_LAYERS} | gear
+            *INSTRUMENT_LAYERS, *OFFHAND_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -492,6 +506,16 @@ def build_layers(body, classify):
     made = {metal: build_crossbow(metal) for metal in CROSSBOW_METALS}
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
     out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
+    holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
+    for m in SHIELD_METALS:
+        A = armour.palette(m or 'Iron', holder.M)
+        for kind in ('buckler', 'round', 'kite', 'tower'):
+            obs = shields3p.build(kind, m, holder.M, A)
+            holder.off += obs
+            out.append(Layer(f'shield_{kind}_{(m or "plain").lower()}', holder, obs, classify, dye='metal'))
+    holder = Bare(body, 'sword')   # a second sword in the left fist
+    holder.off = build_weapon(holder.M, 'sword')
+    out.append(Layer('sword_l', holder, holder.off, classify))
     holder = Bare(body, 'axe')   # a body holding every instrument, each a layer in its own colours
     made = playing.build_instruments()
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
@@ -758,7 +782,8 @@ def main():
         forge.GRADE.setdefault('armourmail', armour.MAIL_GRADE)   # its mail on either body, not the outfit's own
     else:
         layers = build_layers(args.body, classify)
-    want_anims = [a for a in (args.anims.split(',') if args.anims else ANIMS)]
+    # the one-handed animations (onehand.py) only when named: a run of every animation draws them for no layer yet
+    want_anims = args.anims.split(',') if args.anims else [a for a in ANIMS if a not in onehand.ONEHAND]
     out = os.path.join(args.out, args.body)
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(tempfile.mkdtemp(), 'l.png')
@@ -767,7 +792,7 @@ def main():
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-                                                        *INSTRUMENT_LAYERS, 'spark')
+                                                        *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
