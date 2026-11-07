@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { REGION_GROUND_KEEP_MS } from '../../server-account/src/professions.js';
-import { MINUTE_JOBS, _resetCronForTests } from '../../server-account/src/cron.js';
+import { writsMinute as job, _resetCronForTests } from '../../server-account/src/cron.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 
@@ -55,7 +55,6 @@ test('WRITS CLOCK: the clock posts today\'s writs for each region that posted ye
   const yesterday = (await board(ANTICLERE)).writs;
   assert.ok(yesterday.length > 0);
   _resetCronForTests();
-  const job = MINUTE_JOBS.find(([n]) => n === 'writs')[1];
   const TOMORROW = NOON + 86_400 - 12 * 3600 + 60;
   at(TOMORROW * 1000);
   const ctx = { db: s.env.DB, nowS: TOMORROW, rand: Math.random, budget: () => true };

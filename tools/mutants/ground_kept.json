@@ -32,8 +32,8 @@
  {
   "name": "GROUNDKEPT-clock-posts-none",
   "file": "server-account/src/cron.js",
-  "old": "      const { posted, left } = await postDayWrits(ctx.db, ctx.nowS, env, ctx.budget);",
-  "new": "      const { posted, left } = { posted: 0, left: 0 };",
+  "old": "  const { posted, left } = await postDayWrits(ctx.db, ctx.nowS, env, ctx.budget);",
+  "new": "  const { posted, left } = { posted: 0, left: 0 };",
   "tests": [
    "test/server/ground_kept.test.js"
   ],

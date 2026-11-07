@@ -157,7 +157,7 @@ const STAFF_FEED_SWEEPS = Object.freeze(
 /** MOTHERLODES: the day this isolate has seen picked - asked once a day here, not every minute (the pick itself is the
  *  day's first ask, and every later one only reads it back). */
 let lodesPicked = -1;
-/** WRITS: the day this isolate has seen every region's writs posted for. */
+/** The day this isolate has seen every region's writs posted for. */
 let writsPosted = -1;
 /** The minutes between the clock's tries at a day's pick or tiles while either is not kept. The scan reads every
  *  confirmed pixel, so a try each minute into a busy database kept it busy; the marks are still read each minute. */
@@ -169,6 +169,15 @@ export const _resetCronForTests = () => {
 };
 
 /** @typedef {{ db: any, nowS: number, rand: (b: Uint8Array) => void, budget: () => boolean }} CronCtx */
+
+/** The day's writs posted by the clock (professions.js postDayWrits), a few regions a minute, so no board read at the
+ *  day's turn scans a region's ground while every player is asking. The regions posted. */
+export async function writsMinute(/** @type {CronCtx} */ ctx, /** @type {any} */ env) {
+  if (profSwitchOf(env?.PROFESSIONS_OPEN) !== 'on' || writsPosted === utcDay(ctx.nowS)) return 0;
+  const { posted, left } = await postDayWrits(ctx.db, ctx.nowS, env, ctx.budget);
+  if (!left) writsPosted = utcDay(ctx.nowS);
+  return posted;
+}
 /** @typedef {[string, (ctx: CronCtx, env: any) => Promise<number>]} CronJob */
 
 /** @type {readonly CronJob[]} */
@@ -241,20 +250,10 @@ export const MINUTE_JOBS = Object.freeze([
     async (ctx, env) =>
       (await safetyMinute(ctx, env)) + (await retryFreezePushes(ctx, env)) + (await claudeSweep(ctx, env)),
   ], // Claude as staff rides this job: nothing while CLAUDE_STAFF is off, else a sweep each 15 minutes (2 hours when few are online)
-  // WRITS (professions.js postDayWrits): the day's writs posted here, a few regions a minute, so no board read at the
-  // day's turn scans a region's ground while every player is asking
-  [
-    'writs',
-    async (ctx, env) => {
-      if (profSwitchOf(env?.PROFESSIONS_OPEN) !== 'on' || writsPosted === utcDay(ctx.nowS)) return 0;
-      const { posted, left } = await postDayWrits(ctx.db, ctx.nowS, env, ctx.budget);
-      if (!left) writsPosted = utcDay(ctx.nowS);
-      return posted;
-    },
-  ],
   [
     'motherlodes',
     async (ctx, env) => {
+      await writsMinute(ctx, env).catch((e) => console.error('cron writs', e)); // in this job, so no job's share shrinks
       if (profSwitchOf(env?.PROFESSIONS_OPEN) !== 'on') return 0;
       // the reports filed before ground_confirmed, read in a page a minute; a minute of the fill picks nothing
       if (!(await groundFilled(ctx.db))) return fillGroundStep(ctx.db);
