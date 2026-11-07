@@ -5537,7 +5537,8 @@
      "death",
      "fallen",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "body": [
      "walk",
@@ -5615,7 +5616,8 @@
      "death",
      "fallen",
      "parry",
-     "warcry"
+     "warcry",
+     "breathe"
     ],
     "boots_adamantium": [
      "walk",
@@ -5630,7 +5632,15 @@
     "boots_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_daedric": [
      "walk",
@@ -5673,7 +5683,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "boots_leather": [
      "walk",
@@ -5816,7 +5831,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "casual_cloak_drape": [
      "walk",
@@ -5944,7 +5964,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "challenger_straps": [
      "walk",
@@ -6078,7 +6103,15 @@
     "cuirass_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_daedric": [
      "walk",
@@ -6118,7 +6151,15 @@
     "cuirass_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_mages": [
      "walk",
@@ -6305,7 +6346,15 @@
     "face_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_daedric": [
      "walk",
@@ -6364,7 +6413,15 @@
     "face_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_mages": [
      "walk",
@@ -6540,7 +6597,15 @@
     "gauntlets_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_daedric": [
      "walk",
@@ -6580,7 +6645,15 @@
     "gauntlets_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_mages": [
      "walk",
@@ -6625,7 +6698,15 @@
     "greaves_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_daedric": [
      "walk",
@@ -6665,7 +6746,15 @@
     "greaves_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_mages": [
      "walk",
@@ -6727,7 +6816,15 @@
     "helm_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_daedric": [
      "walk",
@@ -6784,7 +6881,15 @@
     "helm_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_mages": [
      "walk",
@@ -7075,7 +7180,15 @@
     "pauldrons_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_mages": [
      "walk",
@@ -7517,7 +7630,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_long_long_hem": [
      "walk",
@@ -7525,7 +7643,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_long_round": [
      "walk",
@@ -7533,7 +7656,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_long_v": [
      "walk",
@@ -7541,7 +7669,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_deep": [
      "walk",
@@ -7549,7 +7682,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_long_hem": [
      "walk",
@@ -7557,7 +7695,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_round": [
      "walk",
@@ -7565,7 +7708,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shirt_short_v": [
      "walk",
@@ -7573,7 +7721,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "shoes": [
      "walk",
@@ -7615,7 +7768,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "short_tunic_drape": [
      "walk",
@@ -7623,7 +7781,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "short_tunic_plated": [
      "walk",
@@ -7631,7 +7794,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "spark": [
      "spell"
@@ -7846,7 +8014,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "tambourine": [
      "play_tambourine"
@@ -7896,7 +8069,15 @@
     "under_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_daedric": [
      "walk",
@@ -7936,7 +8117,15 @@
     "under_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_mages": [
      "walk",
@@ -7974,7 +8163,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "waist_sash": [
      "walk",
@@ -7982,7 +8176,12 @@
      "attack_sword",
      "hurt",
      "idle",
-     "bow"
+     "bow",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "war_belt": [
      "walk",

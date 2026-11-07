@@ -288,14 +288,33 @@ carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, 
 
 Each metal's sword and battleaxe becomes a layer of its own on both bodies once the owner approves it (`sword_iron`,
 `layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Iron's sword is so far. Each is drawn in every animation its class weapon
-is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. No look
-carries them yet.
+is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. A
+dressed look holds them (below).
 
 Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
 class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person forge's own make of
 that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its long sword's colours
-(`fpdaggers.py` `TONE`) and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
+(`fpdaggers.py` `TONE`) and never dyed. A dressed look holds one (below). `layers.py --layers dagger_iron --anims
 walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders one, about seven minutes a body.
+
+## A person drawn in what they wear
+
+A class look draws Daggerfall's class outfit. A dressed look (`src/systems/studioArt/forgeDressed.js`) draws the same
+body in the same records in what a character has: each armour piece in its own metal, the clothes under it dyed, its
+race's skin, and its own weapon (`heldWeaponLayer`: its metal's sword, axe or dagger, else the class one of its kind).
+A blade held where the class swings an axe is swung as the sword swings, in the axe's records: their canvases cut
+under a hundredth of the swing. An axe held where the class swings a sword is swung as the sword is. A bow, a
+crossbow or a staff is drawn as the class looks draw them.
+
+Each distinct look gets an archive pair when first asked (`dressedArchive`): its records at an even number past 70000
+(`forgeMoves.js` `DRESSED_ARCHIVE`), the forge's own moves at the odd one beside it. Its frames are composed when first
+drawn, as the class looks' are. A look is used only when every layer it draws is listed in every animation it plays
+(`dressedWhole`); until then the character keeps its class look.
+
+A class foe is dressed at its spawn (`characters/enemy/foeWeapon.js` `wieldForgedWeapon`, which every foe host
+already calls): its rolled pieces as rolled, and under the armour it lacks, the shirt, legs and shoes the Morrowind
+lane gives it (`foeBodies.js` `foeSpriteDress`). Its race is a Bay person's, seeded by its kind and its pieces. A
+dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
 
 ## The wardrobe and the armour sets in layers
 
@@ -680,10 +699,13 @@ its hood under one.
 template and variant is the forge's garments (`GARMENTS_OF_TEMPLATE`), each taking its item's dye. Each piece of armour
 is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and chain's mail on steel's ramp, the band
 Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the painted face under it (`face_<set>`).
-Armour on the body hangs the drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
-with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
-either is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty
-sheath or quiver while it is drawn.
+Armour with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as either
+is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty sheath or
+quiver while it is drawn.
+
+Armour on the body hangs the drapes over it. A gown, a robe or a long skirt (`FULL_SKIRT`) keeps its own fitted drape
+over armour, since its hang clear of every set reads as a box, and the greaves under it are not drawn. A cloak worn
+with one hangs clear of that skirt, over armour too.
 
 ### Weapons worn on the body
 
@@ -922,6 +944,9 @@ tables and sizes are read as they are.
   `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
   archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
+- `src/systems/studioArt/forgeDressed.js`, `src/characters/enemy/foeWeapon.js`, `src/characters/foeBodies.js`
+  `foeSpriteDress` - a character drawn in what they wear; `test/systems/studioArt/forge_dressed.test.js` - the held
+  weapon, the look, its gate, its archives, a foe dressed and its fall
 - `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
   weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
 - `src/systems/studioArt/forgeHeld.js` - each built frame's weapon mask; `src/net/peer/peerForge.js` - a forge-drawn
