@@ -39,6 +39,11 @@ stands on the 320 x 200 screen. The Lute plucks through four frames and rests; a
 the note sounds; the Tambourine strikes in four frames or shakes for its stroke's length. A left-handed player's are
 mirrored.
 
+**In armour.** The hands wear the gauntlets worn (`src/combat/fistArmour.js` `fistArmourOf`): each of the twelve sets
+has its own frames of the Lute, the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its
+metal dyed as a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
+bare hands are drawn.
+
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
 from numbers: the Lute's bowl of narrow staves and dark spacers, its spruce belly and carved rose, its fretted neck and
 bent-back pegbox; the Flute's boxwood tube with bone rings; the Recorder's pearwood pipe with its beak and window; the
@@ -48,10 +53,12 @@ then bent onto its own mark, its hole or the wood's far side (`aim_digit`). Last
 its palm and forearm are clear, each digit still in the wood moved the least it must be (`settle`).
 
 **How each is held.** As it is played, seen from the player's own eye, every thumb on the inside of its grip. The
-Lute's belly faces away and its bass strings are uppermost, so the bowl's staves face the eye. The left hand frets near
-the nut: its thumb behind the neck, each fingertip pressing a string at the first four frets (`FRETTED`). The right
-forearm crosses the upper edge in front of the belly, its hand on the strings by the rose. The pipes' holes face away:
-each fingertip rests on its hole, each thumb under the pipe, the Recorder's left thumb on its thumb hole.
+Lute lies low and flat across the bottom of the view, the back of its bowl toward the eye, its neck out to the left.
+The left forearm rises from below to fret near the nut: its thumb behind the neck, each fingertip on a string at the
+first four frets (`FRETTED`). The right forearm rises from the elbow at the side and bends over the bowl's upper edge,
+the hand over onto the strings (`r_elbow`, in the eye's space). The Flute's holes face away. The Recorder's beak is at
+the lips, at the bottom of the view, and the pipe points straight away, its holes toward the eye. Both forearms
+rise from below, each fingertip on its hole, the thumbs under the pipe.
 
 **The Tambourine's hold.** Its head faces the eye. The left hand holds the rim at its lower left: its thumb on the
 head, its fingers round behind the frame. The right hand strikes the head's right half from below, clear of the left,
@@ -67,6 +74,24 @@ the Recorder's pearwood onto the battleaxe's haft, the Lute's belly, the Flute's
 onto the held map's parchment. The Lute's staves and their spacers share one grade, so the spacers stay dark. Gut, bone,
 brass, ebony and the rose keep their own colours for the palette snap. The icons are each instrument alone, rendered at
 their own size and outlined dark as Daggerfall's are.
+
+## In third person
+
+The forge's two bodies play each instrument in an animation of its own (`tools/sprite-forge/playing.py`), four frames
+in each of the five views, the same keys on either body. Each instrument is laid by the body's own joints and lips, and
+both arms are solved onto it. Each instrument is a layer of its own, drawn in its own playing alone.
+
+- **The Lute** (`play_lute`): against the body, its tail at the right hip and its neck rising to the left. The left
+  fist frets near the nut and slides a fret; the right hand strikes down across the strings and up. The head looks down
+  at the frets, and the body rocks.
+- **The Flute** (`play_flute`): out to the right at the lips, both fists on it, the elbows up. The body sways, and the
+  flute dips and lifts with it.
+- **The Recorder** (`play_recorder`): at the lips, pointing down and ahead, the left fist over the right, the elbows
+  out. The head nods it with the beat, and the knees give.
+- **The Tambourine** (`play_tambourine`): raised in the left fist by its hoop at the head's height. The right hand
+  strikes the head, falls to the hip while the drum is shaken, and comes back. The body steps into the stroke.
+
+The classic outfits' gear is drawn over them (`public/art/studio/forge/layers/<body>/`).
 
 ## Rules
 
@@ -90,10 +115,13 @@ templates, the Use, the voices and the frames are the port's own. Their shelving
 - `src/systems/instruments/instrumentVoices.js` - the voices
 - `src/ui/instrumentKeys.js` - the note keys
 - `tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py` - the models, holds and renders
+- `tools/sprite-forge/playing.py` - the forge's bodies playing them, in third person
 - `test/systems/instruments/instruments.test.js` - rows, Use, keys, keeping, frames, art on disk and the voices' pitch
 
 ## Open
 
 - Online, the notes are the player's own: other players do not hear them yet, and a peer's body does not hold the
   instrument.
-- The Morrowind body and Eye Of The Beholder's third person draw no instrument; the notes still play.
+- The player's own third person is the layered body, not the forge's: it draws no instrument, and the Morrowind body
+  draws none either. The notes still play. The forge's playing waits for the forge's bodies to dress the player.
+- The armour sets are not drawn in the forge's playing yet: only the classic outfits' gear is.

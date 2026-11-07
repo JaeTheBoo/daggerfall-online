@@ -367,14 +367,39 @@ def hands():
     return {k: table[k] for k in ('hand', 'arm_r', 'cuff', 'thumb', 'fingers') if k in table}
 
 
+# the armour set the arms wear (fparmour.py's sets: `Leather`, `Chain`, a plate metal), None the leather glove and
+# linen sleeve every first-person hand wears bare
+ARMOUR = {'set': None}
+
+
+def arm_mats(material=None):
+    """The arm's materials in a set (bare: the sleeve and the glove), as its triangles count them."""
+    if not material:
+        return fparm.mats()
+    import fparmour
+    return fparm.mats(fparmour.OUTFITS.get(material, fparmour.OUTFITS['plate'])) + fparmour.EXTRA
+
+
 def rest_arm():
-    """The left arm at rest, its fingers straight, made once: ((vertices, triangles, materials), its hand size, its
-    cuff, its rig)."""
+    """The left arm at rest in the set worn (`ARMOUR`), its fingers straight, made once: ((vertices, triangles,
+    materials among `arm_mats`), its hand size, its cuff, its rig). A set's plate rides the hand's own pieces, as the
+    fists' does (fparmour.py), so it bends with the fingers and the holds are found on it."""
     H = hands()
-    key = tuple(sorted(H.items()))
+    material = ARMOUR['set']
+    key = (tuple(sorted(H.items())), material)
     if key not in _ARMS:
         k, c = H['hand'], H.get('cuff', H['hand'])
-        v, q, m = fparm.arm(k, H['arm_r'], 'L', cuff=c, thumb=H.get('thumb'), fingers=H.get('fingers'))
+        if not material:
+            v, q, m = fparm.arm(k, H['arm_r'], 'L', cuff=c, thumb=H.get('thumb'), fingers=H.get('fingers'))
+        else:
+            import fparmour
+            kind = fparmour.style(material).get('kind', 'plate')
+            outfit = fparmour.OUTFITS.get(material, fparmour.OUTFITS['plate'])
+            pieces = (fparmour.chain_pieces(material) if kind == 'chain' else fparmour.leather_pieces(material)
+                      if kind == 'leather' else fparmour.hand_pieces(material, H.get('thumb') or 1.0))
+            v, q, m = fparm.arm(k, H['arm_r'], 'L', outfit=outfit, cuff=c, thumb=H.get('thumb'),
+                                fingers=H.get('fingers'), armour=pieces)
+            m = np.where(m >= fparmour.BASE, m - fparmour.BASE + len(outfit), m)   # its plate past its outfit's two
         _ARMS[key] = ((v, q, m), k, c, fparm._RIGS[(k, c, len(v))], H)
     return _ARMS[key]
 
@@ -393,6 +418,20 @@ def arm_frame(axis, back):
     return np.column_stack([np.cross(b, a), b, a])
 
 
+def elbow_toward(elbow, wrist, back, shoulder):
+    """The elbow's bend and its way about the forearm (fptorch.upper_arm's `e_bend`, `e_swing`, degrees) that send the
+    upper arm from `elbow` straight toward `shoulder`: the arm comes up from the body, never on past the elbow."""
+    f = _unit(elbow - wrist)
+    up = _unit(np.asarray(shoulder, dtype=np.float64) - elbow)
+    turn = math.degrees(math.acos(max(-1.0, min(1.0, float(f @ up)))))
+    if turn < 1e-3:
+        return 0.0, 0.0
+    n = _unit(np.cross(f, up))
+    b = _unit(back - f * (back @ f))
+    c = np.cross(f, b)
+    return min(turn, 150.0), math.degrees(math.atan2(n @ c, n @ b))
+
+
 def place_arm(hold, joints, side):
     """An arm posed at `joints` (fphand's, with the curls and knuckles) and laid at `hold` ({wrist, elbow, back}, in the
     instrument's frame): its vertices, triangles and materials, the upper arm joined at the elbow. A right arm is the
@@ -405,8 +444,10 @@ def place_arm(hold, joints, side):
     F = arm_frame(wrist - elbow, hold['back'])
     P = (vp - np.array([0.0, 0.0, fparm.WRIST])) @ F.T + wrist
     e = wrist - F[:, 2] * fparm.WRIST
-    uv, uq = fptorch.upper_arm({'arm_r': H['arm_r'], 'e_bend': hold.get('e_bend', 0.0), 'e_swing': hold.get('e_swing', 0.0)},
-                               e, wrist, F[:, 1])
+    bend, swing = hold.get('e_bend', 0.0), hold.get('e_swing', 0.0)
+    if hold.get('shoulder') is not None:
+        bend, swing = elbow_toward(e, wrist, F[:, 1], hold['shoulder'])
+    uv, uq = fptorch.upper_arm({'arm_r': H['arm_r'], 'e_bend': bend, 'e_swing': swing}, e, wrist, F[:, 1])
     return _join([(P, q, m), (uv, uq, 0)])
 
 
@@ -476,7 +517,7 @@ def aim_digit(base, hold, side, inside, digit, target):
     names = ('thumb_in', 'thumb_bend') if digit == 4 else (CURL_NAMES[digit], KNUCKLES[digit])
     grid = ((np.arange(-20.0, 96.0, 5.0), np.arange(-10.0, 86.0, 6.0)) if digit == 4
             else (np.arange(-30.0, 96.0, 5.0), np.arange(-20.0, 61.0, 5.0)))
-    key = (side, digit, tuple(np.round(hold['wrist'], 5)), tuple(np.round(hold['back'], 5)),
+    key = (ARMOUR['set'], side, digit, tuple(np.round(hold['wrist'], 5)), tuple(np.round(hold['back'], 5)),
            tuple(np.round(target, 5)), round(float(base.get('wrist', 0.0)), 3), round(float(base.get('spread', 0.0)), 3))
     if key not in _AIMS:
         tip = _tip_mask(digit)
@@ -634,6 +675,8 @@ def _hold(p, side):
 
 
 ELBOWS = {'l': (-0.2, 0.12, -0.42), 'r': (0.2, 0.12, -0.42)}
+# and each shoulder, below and beside the eye: an upper arm aimed there comes up from the body (`elbow_toward`)
+SHOULDERS = {'l': (-0.2, -0.05, -0.27), 'r': (0.2, -0.05, -0.27)}
 
 
 def eye_frame(p, S, kind):
@@ -728,11 +771,11 @@ def _joints(p, side):
     return {n: float(p[f'{side}_{n}']) for n in HAND_KEYS if f'{side}_{n}' in p}
 
 
-def open_arm(p, side, inside=None, fingers=(), lift=None, thumb=False, push=None, solid=None):
+def open_arm(p, side, inside=None, fingers=(), lift=None, thumb=False, push=None, solid=None, shoulder=None):
     """An open arm at pose `p`'s numbers for `side` ('l' or 'r'), its `fingers` closed on what `inside` holds solid,
     each `lift` short, then settled out of `solid` along `push` (`settle`): its mesh, ARM_MATS' materials. The left hand
     is the rig's own; the right its mirror."""
-    hold = _hold(p, side)
+    hold = {**_hold(p, side), 'shoulder': shoulder}
     base = _joints(p, side)
     rig_side = 'L' if side == 'l' else 'R'
     if push is not None:
@@ -785,9 +828,14 @@ def lute_scene(S, p):
     the rose and the bridge, its fingers down on them and each `r_lift_<i>` off, its forearm over the upper edge."""
     solid = in_lute(S)
     M = eye_frame(p, S, 'lute')
+    if M is not None and 'r_elbow' in p:   # the forearm's way from an elbow set in the eye's space, low at the side
+        e = M[:3, :3].T @ (np.asarray(p['r_elbow'], dtype=np.float64) - M[:3, 3])
+        p = {**p, 'r_ex': float(e[0]), 'r_ey': float(e[1]), 'r_ez': float(e[2])}
     left = fret_arm(p, S, M, solid)
     lift = {i: p.get(f'r_lift_{i}', 0.0) for i in range(4)}
-    right = open_arm(p, 'r', solid, fingers=(0, 1, 2, 3), lift=lift, push=np.array([0.6, 0.8, 0.0]))
+    shoulder = np.asarray(p.get('r_shoulder', SHOULDERS['r']), dtype=np.float64)
+    right = open_arm(p, 'r', solid, fingers=(0, 1, 2, 3), lift=lift, push=np.array([0.6, 0.8, 0.0]),
+                     shoulder=M[:3, :3].T @ (shoulder - M[:3, 3]) if M is not None else None)
     return _scene(LUTE_MATS, lute(S), left, right, bare=bool(p.get('bare')))
 
 
@@ -902,8 +950,8 @@ LENGTHS = {'lute': lute_length, 'flute': lambda S: S['len'], 'recorder': lambda 
 
 
 def mats(kind):
-    """An instrument's scene's materials: its own, then the arm's sleeve and glove."""
-    return OWN_MATS[kind] + ARM_MATS
+    """An instrument's scene's materials: its own, then the arm's in the set worn (`arm_mats`)."""
+    return OWN_MATS[kind] + arm_mats(ARMOUR['set'])
 
 
 # ---- the forge's registration ---------------------------------------------------------------------------------------
@@ -1011,7 +1059,8 @@ def _scene_of(kind, make, S, pose):
     """A pose's scene, made once: the renderer asks each frame's several times (its tones, its picture, its materials),
     and settling the hands is the slow part."""
     import json
-    key = (kind, json.dumps({k: S[k] for k in sorted(S)}, default=str), json.dumps(pose, sort_keys=True, default=str))
+    key = (kind, ARMOUR['set'], json.dumps({k: S[k] for k in sorted(S)}, default=str),
+           json.dumps(pose, sort_keys=True, default=str))
     if key not in _SCENES:
         _SCENES[key] = make(S, pose)
     return _SCENES[key]

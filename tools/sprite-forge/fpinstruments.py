@@ -2,6 +2,7 @@
 first-person forge as a tool's are (fptools.py), both our arms holding it (instruments.py).
 
     python -I tools/sprite-forge/fpinstruments.py --out public/art/tools [--kinds lute,flute] [--samples 128]
+    python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --armour all [--sets-only]
     python -I tools/sprite-forge/fpinstruments.py --icons public/art/instruments [--samples 128]
     python -I tools/sprite-forge/fpinstruments.py --preview /tmp/out --kinds lute --samples 16
 
@@ -17,6 +18,10 @@ game's palette snap finds Daggerfall's for them.
 The frames go to `<out>/<kind>/<state>-<frame>.png`, a state's frames on one canvas, and `<out>/<kind>/frames.json`
 says where each canvas stands on the 320 x 200 screen (`rect`), as the tools' do (combat/toolArt.js draws them).
 
+With `--armour`, every armour set's arms (fparmour.py) hold each frame again, the instrument in its bare grade
+(`specs/<KIND>-grade.json`): `<out>/<kind>/<state>-<frame>_<Set>.png`, on the bare frames' canvas, which grows to hold
+them all. The sets render in a Blender of their own (`--sets-only`).
+
 The icons (`--icons`) are each instrument alone, no arms, turned to show itself as Daggerfall's icons show a thing,
 graded as its frames are and outlined dark: `<icons>/<kind>-icon.png` (systems/instruments/instrumentItems.js)."""
 import argparse
@@ -30,6 +35,7 @@ import numpy as np  # noqa: E402
 
 import fpcolour  # noqa: E402
 import fpforge  # noqa: E402
+import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 import instruments  # noqa: E402
 
@@ -118,16 +124,99 @@ def canvas(screens):
     return [x0, y0, int(xs.max()) + 1 - x0, int(ys.max()) + 1 - y0]
 
 
-def render(kind, samples):
-    """Every frame of an instrument, graded: {state: [screen...]} in the spec's order."""
+def grade_path(kind):
+    return os.path.join(SPECS, f'{kind.upper()}-grade.json')
+
+
+def render(kind, samples, keep=True):
+    """Every frame of an instrument, graded: {state: [screen...]} in the spec's order. Its own materials' grade, read
+    off this bare render (`tones`), is kept beside its spec (`keep`; never a preview's), so every armour set's frames
+    take the same one."""
     spec, eye = setup(kind, samples)
     part = fpforge.part_of(spec, spec['records'][0])
     frames = frames_of(spec)
-    fpforge.GRADE.update(tones(eye, kind, frames, part))
+    own = tones(eye, kind, frames, part)
+    if keep:
+        with open(grade_path(kind), 'w') as fh:
+            fh.write(json.dumps(own, separators=(',', ':')) + '\n')
+    fpforge.GRADE.update(own)
     out = {}
     for r, f, state, pose in frames:
         out.setdefault(state, []).append(eye.screen(pose, part, record=r, frame=f))
     return out, eye, part
+
+
+# -- the armour sets: each set's arms on every frame, as the fists' are (fparmour.py), the hands' only difference
+
+def wear(kind, material):
+    """Dress the instrument's arms in `material`'s set: its garments and plate (instruments.ARMOUR), their materials,
+    and plate and mail read as metal, graded grey and dyed in the game. Gives back what to restore."""
+    import fparmour
+    W = fpmodel.WEAPONS[kind]
+    saved = (W['mats'], fpmodel.palette, dict(fpforge.CLASSES))
+    instruments.ARMOUR['set'] = material
+    W['mats'] = instruments.mats(kind)
+    fpmodel.palette = fparmour.dressed(saved[1], material)
+    fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
+    return saved
+
+
+def unwear(kind, saved):
+    import fpmetals
+    fpstage.set_lights = fpmetals.SET_LIGHTS   # a set's glow hooked the lights to its own material, freed with its eye
+    instruments.ARMOUR['set'] = None
+    fpmodel.WEAPONS[kind]['mats'], fpmodel.palette, classes = saved
+    fpforge.CLASSES.clear()
+    fpforge.CLASSES.update(classes)
+
+
+def armour_screens(kind, material, samples, own):
+    """Every frame of `kind` in `material`'s set: {state: [screen...]}, the instrument in its bare grade (`own`)."""
+    import fparmour
+    saved = wear(kind, material)
+    try:
+        spec, eye = setup(kind, samples)
+        fpforge.GRADE.update(own)
+        fpforge.GRADE.update(fparmour.grades(material))
+        part = fpforge.part_of(spec, spec['records'][0])
+        out = {}
+        for r, f, state, pose in frames_of(spec):
+            out.setdefault(state, []).append(eye.screen(pose, part, record=r, frame=f))
+        return out
+    finally:
+        unwear(kind, saved)
+
+
+def union(rects):
+    x0, y0 = min(r[0] for r in rects), min(r[1] for r in rects)
+    x1, y1 = max(r[0] + r[2] for r in rects), max(r[1] + r[3] for r in rects)
+    return [x0, y0, x1 - x0, y1 - y0]
+
+
+def armour_pass(kind, sets, out, samples):
+    """Each set's frames beside the bare ones (`<state>-<frame>_<Set>.png`), every set's and the bare frames on one
+    canvas a state, so the game swaps them with the gauntlets worn and their table stays one."""
+    import stage
+    from PIL import Image
+    own = json.load(open(grade_path(kind)))
+    folder = os.path.join(out, kind)
+    table = json.load(open(os.path.join(folder, 'frames.json')))
+    worn = {m: armour_screens(kind, m, samples, own) for m in sets}
+    for state, rec in table.items():
+        rect = union([rec['rect']] + [canvas(worn[m][state]) for m in sets])
+        x, y, w, h = rect
+        ox, oy = rec['rect'][0] - x, rec['rect'][1] - y
+        for f in range(len(worn[sets[0]][state])):
+            path = os.path.join(folder, f'{state}-{f}.png')
+            bare = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+            bare.paste(Image.open(path).convert('RGBA'), (ox, oy))
+            stage.write_png(path, np.asarray(bare))
+            for m in sets:
+                stage.write_png(os.path.join(folder, f'{state}-{f}_{m}.png'), fpstage.crop(worn[m][state][f], rect))
+        rec['rect'] = rect
+    with open(os.path.join(folder, 'frames.json'), 'w') as fh:
+        fh.write(json.dumps(table, separators=(',', ':')) + '\n')
+    print(f'{kind}: {len(sets)} sets, {json.dumps({k: v["rect"] for k, v in table.items()})}', flush=True)
 
 
 def icon(kind, eye, part):
@@ -156,11 +245,20 @@ def main():
     ap.add_argument('--preview', default='', help='write whole screens over a grey ground instead')
     ap.add_argument('--kinds', default=','.join(KINDS))
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--armour', default='', help='the armour sets to render beside the bare frames (all: every set)')
+    ap.add_argument('--sets-only', action='store_true', help='render only the sets, beside the bare frames already out')
     args = ap.parse_args()
     import stage
     from PIL import Image
+    sets = []
+    if args.armour:
+        import armour
+        sets = list(armour.MATERIALS) if args.armour == 'all' else [m for m in args.armour.split(',') if m]
     for kind in [k for k in args.kinds.split(',') if k]:
-        states, eye, part = render(kind, args.samples)
+        if args.sets_only:
+            armour_pass(kind, sets, args.out, args.samples)
+            continue
+        states, eye, part = render(kind, args.samples, keep=bool(args.out))
         if args.preview:
             os.makedirs(args.preview, exist_ok=True)
             for state, screens in states.items():
@@ -180,6 +278,10 @@ def main():
             with open(os.path.join(args.out, kind, 'frames.json'), 'w') as fh:
                 fh.write(json.dumps(table, separators=(',', ':')) + '\n')
             print(f'{kind}: {json.dumps({k: v["rect"] for k, v in table.items()})}', flush=True)
+            if sets:   # in a Blender of their own: this one's materials are freed under the bare frames' eye
+                import subprocess
+                subprocess.run([sys.executable, '-I', os.path.abspath(__file__), '--out', args.out, '--kinds', kind,
+                                '--samples', str(args.samples), '--armour', ','.join(sets), '--sets-only'], check=True)
         if args.icons:
             os.makedirs(args.icons, exist_ok=True)
             stage.write_png(os.path.join(args.icons, f'{kind}-icon.png'), icon(kind, eye, part))

@@ -213,6 +213,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   hole or a string at its fret, a thumb under the pipe, behind the neck or on the drum's head. Then the hand is settled
   out of the wood (`settle`), so no finger, palm or forearm passes into the instrument in any frame. No Daggerfall frame holds an instrument: the poses are keyed by hand
   (`specs/<KIND>-fit.json`).
+- **The instruments in armour.** Each armour set (`armour.MATERIALS`) dresses both arms as it dresses the fists
+  (`fparmour.py`): `instruments.ARMOUR` names the set, and each hand is solved again in its gauntlet, so no plate passes
+  into the wood. The instrument keeps its bare grade (`specs/<KIND>-grade.json`); plate and mail are graded grey for
+  the game's dye. Each set renders in a Blender of its own process, as a set's glow hooks the lights to its material.
 - **The instruments' shading.** `tools/sprite-forge/fpinstruments.py` grades each instrument on its own render, as
   the tools are graded (`TONES`): dark woods onto the battleaxe's haft, pale woods and the vellum onto the held map's
   parchment, materials graded together sharing one grade. Gut, bone, brass and ebony keep their own colours for the
@@ -321,11 +325,15 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The armour sets.** `tools/sprite-forge/fparmour.py` renders WEAPON10's frames once for each of the twelve armour
   sets, at the same poses, lights and grade, in the sets' close-up hand (`armour.py` `CLOSE_UP`). A plate gauntlet is
   a mail glove under plates: a lame over each finger's and the thumb's bones, three over the hand's back, a knuckle
-  plate, a cuff 6 mm wider than the vambrace under it (`_cuff`), and a vambrace. The plates bend with the fist. A plate
+  plate, a cuff and a vambrace (below). The plates bend with the fist. A plate
   kick is a greave over a poleyn, and a sabaton fitted to the boot's own foot, its toe the culture's. The culture shows
   in rivets, flutes, teeth, spikes, claws and a daedric seam's glow. Chain is a mail sleeve and glove over the leather
   boot and mail chausses; leather is the glove and sleeve with a laced bracer. Plate and mail are graded onto the metal
   band (`METAL_GRADE`).
+- **The cuff.** A plate gauntlet's cuff closes on the vambrace under it, only its plate's thickness wider (`_cuff`).
+  The vambrace sits close round the sleeve, its end by the elbow turned in onto it. Seen down the arm, as a held
+  torch's or shield's is, an open end reads as a bell gaping round the arm. With no vambrace under it, the cuff closes
+  on the sleeve itself.
 - **Plate up close.** The plate is graded a frame at a time (`share`): each frame's own light share for share onto
   one spread, so a gauntlet shows its shade to its glints whether its lamp floods it or lights it from behind. A
   gauntlet rides a mail glove, so the gaps between its plates show mail. Iron's vambrace is stepped in lames
@@ -368,6 +376,13 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   through most of its light. Its rims and trim lines catch the ramp's dull grey, as the reference's silver edges do.
   Two blades sweep back off the vambrace's outer edge toward the elbow (`fins`), a ridge crosses its knuckles, and the
   kick's leggings are its dark under-cloth (`cloth_legs`).
+- **Orcish up close.** Orcish keeps Daggerfall's orcish dye, held low on its ramp (`grade`) in its sprite's dark
+  olive. Its vambrace is in stepped lames, riveted, its edges rolled, with studs over the knuckles, and the kick's
+  leggings are its dark leather (`cloth_legs`).
+- **Thieves up close.** The Thieves Guild's set wears the leather glove, its sleeve its dark under-leather
+  (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in the glove's leather, never flared open,
+  strapped twice round in the boot's darker leather (`bracer`), so the straps keep their hue when snapped to the
+  palette.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
@@ -680,8 +695,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
   tool an act drew as a weapon is drawn as that weapon.
 - **The instruments' frames.** `fpinstruments.py --out public/art/tools` writes them beside the tools', with their
-  tables (no working point), and the tools' art draws them (`src/combat/toolArt.js`). `--icons public/art/instruments`
-  writes the pack's pictures (`src/systems/instruments/instrumentItems.js`).
+  tables (no working point), and the tools' art draws them (`src/combat/toolArt.js`). With `--armour`, each set's
+  frames go beside the bare ones (`<state>-<frame>_<Set>.png`), every set's on the bare frames' canvas. The tools' art
+  draws the set of the gauntlets worn, dyed as a punch's (`src/combat/fistArmour.js` `fistRecordLook`), and the bare
+  hands until its frames are in. `--icons public/art/instruments` writes the pack's pictures
+  (`src/systems/instruments/instrumentItems.js`).
 - **Tools on their marks.** A hand may carry a mark in the world (`target`), seen through the world's lens
   (`src/combat/toolAim.js`). The frame is moved so its working point stands on it, at most `TOOL_REACH` (the forge's
   `OVER`) each way, so no cut edge shows; a hand naming one frame (`onto`) is seated by it, the rest moving from there,
@@ -817,10 +835,13 @@ python -I tools/sprite-forge/fpbowlayers.py --out public/art/studio/forge/WEAPON
 python -I tools/sprite-forge/bowpics.py --out public/art/studio/forge/bows --samples 64
 ```
 
-The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it):
+The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it). `--armour all`
+renders every armour set's frames after the bare ones; `--sets-only` renders the sets alone, beside bare frames
+already out:
 
 ```
 python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --icons public/art/instruments --samples 128
+python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --kinds lute --armour all --sets-only
 ```
 
 The torch and the shields are fitted to the mods' pictures, then rendered in layers. A shield's pose is fitted from

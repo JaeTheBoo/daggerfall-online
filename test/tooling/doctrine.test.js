@@ -27,7 +27,7 @@ import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/charac
 import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climbing hands' forged frames' rows
 import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
-import { runForgeFiles } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
+import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
 import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';   // the instruments' frames ride the tools' rows
 import { INSTRUMENT_ICON_FILES } from '../../src/systems/instruments/instrumentItems.js';   // and their pictures in the pack
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
@@ -103,6 +103,7 @@ const PUBLIC_ALLOWLIST = new Map([
   // hand (tools/sprite-forge/fpinstruments.py), and their pictures in the pack rendered from the same models
   ...toolTableFiles().filter(instrumentArt).map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen (tools/sprite-forge/fpinstruments.py); no ARENA2 data in it']),
   ...toolForgeFiles().filter(instrumentArt).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpinstruments.py) from its own instruments (instruments.py) in its own climbing arms, posed from numbers; no ARENA2 pixel in it']),
+  ...RUN_SETS.flatMap((set) => toolForgeFiles(set)).filter((f) => ['lute', 'flute', 'tambourine'].some((k) => f.startsWith(`art/tools/${k}/`))).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpinstruments.py --armour) from its own instruments in its own arms, dressed in its own armour set (fparmour.py); no ARENA2 pixel in it']),
   ...INSTRUMENT_ICON_FILES.map(({ file }) => [`public/art/${file}`, 'OURS - rendered by the forge (tools/sprite-forge/fpinstruments.py --icons) from its own instrument models, graded and outlined; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
   // the held map's forged pictures (src/ui/heldMapForge.js): our own hands holding the sheet, fitted to Mac's painting

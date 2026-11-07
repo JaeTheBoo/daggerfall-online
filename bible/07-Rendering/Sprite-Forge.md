@@ -323,9 +323,10 @@ in its own light, so the grade can be measured again when the cloth changes.
 Every set is cut as Daggerfall cuts its armoured folk (`armour.py` `STYLE`). Each has a muscled breastplate, broad
 lames to the hips under a dark belt, and an open helm, its brow just above the eyes and its back over the nape,
 centred on the head's own centre. On the woman the hip lame follows her body row by row and is cut up behind over
-her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's). A culture
-is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony swept blades over a T visor, orcish tusks, and a daedric crescent of horns
+her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
+
+A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, and the thieves' hood
 over a beaked mask.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
@@ -349,7 +350,7 @@ Iron is Daggerfall's horned fighter (TEXTURE.478): the guard's smooth plate and 
 arms, and its hips and thighs in mail under the belt, with no fauld or tassets. Its shoulders are smooth caps a
 little flattened, three lames stepped down the arm under each, no fur or rivets to speckle. Its rims are lighter
 than its plate, so its edges catch the light. Its cap carries bone horns (`S_HORN`, never metal) that sweep out wide
-from the temples and curl up to the crown's height. Orcish tusks are bone too. The woman's is cut as Daggerfall's
+from the temples and curl up to the crown's height. The woman's is cut as Daggerfall's
 woman fighter wears hers (TEXTURE.477): a V to her breast and shoulder caps drawn to a point.
 
 Silver is Daggerfall's medium fighter (TEXTURE.488). His breastplate is a darker plate (`FINISH`'s fourth, `S_SHADE`),
@@ -441,13 +442,60 @@ Ebony keeps Daggerfall's ebony dye, its plate grey for the game to lay that ramp
 own grade (`SET_GRADE`) keeps most of its light in the ramp's blacks and dark greys, so it reads as black steel. Only
 its rims, its bright trim (`FINISH`) and its glints reach the ramp's top, as the reference's silver edges do.
 
-Ebony's helm is tall, drawn up to a point under a low ridge, and shut by a mask with a dark T down its face
-(`visor_t`). A tall blade rises off each cheek, swept up and back past the crown (`wings`), turned a little to the
-front so its face shows. An arrowhead of a plate in the bright trim runs down the breast from under the collar
-(`emblem`: its breadth, its length, its drop), ridged down its middle, over three chevrons on the belly (`vplates`).
-Its pauldrons are round caps over two lames, each plate's outer foot drawn out to a point turned up (`tips`). A ring
-stands on its dark belt for a buckle (`buckle`). Blades sweep back off the forearms (`fins`, `arms`), its knees are
-drawn up to a point (`knee_point`), and its toes are long and pointed.
+Ebony's helm is tall. Its front is one lit plate run up over the crown with a thin bright ridge down its middle, its
+foot drawn down to a point between the eyes (`brow_v`), over a face all black and wrapped back to the ears
+(`mask_dark`). A long thin blade of the bright trim rises up each side from the jaw, bowed out with the helm and on
+past the crown to a point (`cheek_blades`), framing the dark face.
+
+Each ebony shoulder is one broad plate (`scythe`): it stands high by the neck, curves over the shoulder draped front
+and back, and sweeps out past the arm into a long point turned a little up. Two shorter plates under it run down the
+arm, each drawn to a point of its own, so the shoulder reads as a fan of blades.
+
+Ebony's breastplate is dark (`FINISH`'s fourth). A shield of the bright trim runs down it from the collar (`emblem`: its breadth, its length, its drop),
+broadest a third of the way down and drawn to a point, ridged down its middle, over three chevrons on the belly
+(`vplates`). A ring stands on its dark belt for a buckle (`buckle`). Its tassets are drawn to points over the thighs
+(`tasset_point`), blades sweep back off the forearms (`fins`, `arms`), its knees are drawn up to a point
+(`knee_point`), and its toes are long and pointed.
+
+Orcish keeps Daggerfall's orcish dye, its plate grey for the game to lay that ramp on. Its own grade (`SET_GRADE`)
+holds most of its light on the ramp's dark olives over its greys, so it reads as old dark bronze, and only its rims
+and glints reach the ramp's green.
+
+Orcish's helm is open, its face bare, with no cheek guards (`cheeks`). A crest blade stands on its middle from the
+bridge of the nose, tallest over the front of the crown and run down behind it (`crest_blade`): a low ridge with
+sides, so it reads from the front and never as a tall hat from the side, its edge in the bright trim. A dark topknot
+is bound at its back (`topknot`), and leaf ribs fan back along each side (`leaf_ribs`). Her helm is already grown
+over her hair, so hers has a lower crest and no topknot.
+
+Orcish shoulders are rounded caps over three lames down the arm, each cap's outer corner swept up into a horn
+(`horn`): a broad plate rooted along the cap's outer side, so its face is to the front, stopped just short of a single
+point so its rim has a length to run along. A studded yoke lies over the top of the breast, dipped in a V (`yoke`).
+Five chevron plates are stacked down the middle under it (`chevron_stack`), from the breast on through the waist and
+over the belt to a point over the groin, each narrower than the one above. They are shingled: each top tucks under
+the plate above and each foot stands out, rolled bright over a dark line of shadow, so every V reads at a sprite's
+size.
+
+Broad dark leather braces run down beside the orcish chevrons to the belt, a ring at each one's foot (`braces`),
+and a ring hangs on the belt at each hip (`belt_rings`). Tassets drawn to points cover the fronts of its thighs
+(`tasset_point`), over its dark leather. Tall boot-greaves rise to under the knee with no knee plates over
+them (`boot_greave`), a pointed plate down each shin, a roll of dark fur round the ankle (`ankle_fur`,
+`fur_colour`), and round toes.
+
+The guilds have sets of their own beside the materials' (`armour.py` `GUILDS`; `SETS` is both). A guild set is an
+outfit, not a metal, so nothing in it is grey for the dye: it is drawn in its own colours.
+
+The Thieves Guild's is brown leather (`kind` leather), its leather in its own colours (`leather_colour`,
+`strap_colour`) under a darker grade of its own (`SET_GRADE`). Its buckles, clasps and badge are brass, in their own
+colour (`seam`). Its hood is loose over the head, drawn up to a soft peak leaning forward and low over the brow, so
+the eyes lie in its shadow (`hood`). Its cowl falls round the neck onto the shoulders' tops, open at the front over a
+high collar buckled at the throat (`cowl`, `stand_collar`).
+
+The thieves' jacket has a bandolier from the right shoulder to the left hip, four pouches along it, each with a
+lighter flap and a brass clasp, and a brass badge beside it (`bandolier`). Two belts cross the waist (`belts`), and
+the jacket stops just under them, fitted, its hem rolled: no skirt (`jacket_hem`). Its shoulders are two small
+leather lames, and snug bracers are strapped twice round (`bracer`). Its breeches and sleeves are its dark
+under-leather. Padded knees (`knee_pads`) sit over tall boots turned down in a cuff under the knee (`boot_cuff`),
+with no strap at the ankle (`boot_strap`).
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
@@ -490,7 +538,7 @@ than the band's foot, where two pixels wide or more, it stays in the palette's b
 or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
-their plates, and so do seven of the sets:
+their plates, and so do eight of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
@@ -500,7 +548,8 @@ their plates, and so do seven of the sets:
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
-| Orcish | none | tassets, no cuisses | brown, arms bare |
+| Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
+| Thieves | its jacket's leather sleeves, bracers | its jacket's hem, no tassets or cuisses | dark brown leather |
 
 Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
@@ -571,6 +620,12 @@ corpse prefab keep the classic picture. The class archive's load warms its own (
 the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
 This is the owner's departure.
 
+The bard's instruments are played on both bodies too (`tools/sprite-forge/playing.py` `PLAY`): the Lute, the Flute,
+the Recorder and the Tambourine, four keyed frames each (`06-Systems/Instruments.md`). Each instrument is laid by the
+body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). Each is a layer of its own
+(`layers.py` `INSTRUMENT_LAYERS`), built from `instruments.py`'s models in their own colours and drawn in its own
+playing alone; no weapon is drawn in them. No class archive's record plays them, so no look is composed with them.
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
@@ -592,6 +647,8 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
+`--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
+which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.

@@ -29,8 +29,12 @@ import {
   keepInstrument,
   instrumentHand,
 } from '../../../src/systems/instruments/instrumentPlay.js';
-import { NOTE_SCALES, TAMBOURINE_STROKES, VOICE_RATE, noteHz, voiceSamples, noteSeconds } from '../../../src/systems/instruments/instrumentVoices.js';
-import { TOOL_FORGE, toolFrameFile, toolTableFile } from '../../../src/combat/toolForge.js';
+import { NOTE_SCALES, TAMBOURINE_STROKES, VOICE_RATE, noteHz, voiceSamples, voiceSeconds } from '../../../src/systems/instruments/instrumentVoices.js';
+import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, toolForgeFiles } from '../../../src/combat/toolForge.js';
+import { createToolHands } from '../../../src/combat/toolArt.js';
+import { RUN_SETS } from '../../../src/combat/runForge.js';
+import { fistArmourOf, GAUNTLETS_TEMPLATE } from '../../../src/combat/fistArmour.js';
+import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { HOTBAR_SLOT_ACTIONS } from '../../../src/systems/inputActions.js';
 
 const mint = (index) => createInstrument(index);
@@ -152,6 +156,9 @@ test('INSTR7: the hands\' frames - the Lute plucks and rests, a pipe holds each 
   lowerInstrument();
 });
 
+/** The instruments whose armour sets' frames are rendered: the rest draw the bare hands in any gauntlets. */
+const IN_ARMOUR = ['lute', 'flute', 'tambourine'];
+
 test('INSTR8: the forged frames are the tools\' art\'s - every state\'s frames on disk on one canvas, its table standing it on the screen', () => {
   for (const kind of INSTRUMENT_KINDS) {
     assert.deepEqual(TOOL_FORGE[kind], INSTRUMENT_FRAMES[kind]);
@@ -160,14 +167,56 @@ test('INSTR8: the forged frames are the tools\' art\'s - every state\'s frames o
     for (const [state, n] of Object.entries(INSTRUMENT_FRAMES[kind])) {
       const [x, y, w, h] = table[state].rect;
       assert.ok(x >= 0 && y >= 0 && x + w <= 320 && y + h <= 200, `${kind} ${state}: on the screen ${table[state].rect}`);
-      for (let k = 0; k < n; k++) {
-        const f = `public/${toolFrameFile(kind, state, k)}`;
-        assert.ok(existsSync(f), f);
-        const pic = readPng(readFileSync(f));
-        assert.deepEqual([pic.width, pic.height], [w, h], `${f}: the table's canvas`);
+      for (const set of [null, ...(IN_ARMOUR.includes(kind) ? RUN_SETS : [])]) {   // the bare hands and each set's, one canvas
+        for (let k = 0; k < n; k++) {
+          const f = `public/${toolFrameFile(kind, state, k, set)}`;
+          assert.ok(existsSync(f), f);
+          const pic = readPng(readFileSync(f));
+          assert.deepEqual([pic.width, pic.height], [w, h], `${f}: the table's canvas`);
+        }
       }
     }
   }
+  assert.deepEqual(ARMOURED_TOOLS, INSTRUMENT_KINDS, 'only the instruments are worn in armour');
+  assert.equal(toolForgeFiles('Daedric').length, 5 + 9 + 9 + 9);
+  assert.ok(toolForgeFiles('Daedric').every((f) => f.endsWith('_Daedric.png')));
+});
+
+test('INSTR10: the hands hold it in the gauntlets worn - that set\'s frames, its metal dyed as a punch\'s; the bare hands with none, and while a set\'s frames are not in', async () => {
+  const drawn = [], asked = [];
+  const renderer = { uploadTexture: (_k, key) => key, drawScreenQuad: (tex) => drawn.push(tex) };
+  const pal = { get: () => ({ r: 9, g: 9, b: 9 }), getRed: () => 9, getGreen: () => 9, getBlue: () => 9 };
+  const pic = { width: 40, height: 50, data: new Uint8Array(40 * 50 * 4).fill(200) };
+  const hands = createToolHands({
+    renderer, palette: () => pal, root: 'http://x/', decode: () => pic,
+    fetch: async (u) => {
+      asked.push(u);
+      const ok = !u.includes('_Orcish');   // a set whose frames are not served
+      return { ok, status: ok ? 200 : 404, arrayBuffer: async () => new ArrayBuffer(1), json: async () => ({ Idle: { rect: [100, 100, 40, 50], points: null } }) };
+    },
+  });
+  const worn = (material) => fistArmourOf({ [EQUIP_SLOTS.Gloves]: { templateIndex: GAUNTLETS_TEMPLATE, material } });
+  const canvas = { width: 320, height: 200 };
+  const lute = { tool: 'lute', state: 'Idle', frame: 0 };
+  assert.equal(hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0 }), false, 'not in yet');
+  await new Promise((r) => setTimeout(r, 10));
+  hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0, armour: worn(0x0209) });   // daedric plate
+  assert.equal(drawn.at(-1), 'tool:lute:Idle:0', 'the bare hands while the set loads');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(asked.some((u) => u.endsWith('lute/Idle-0_Daedric.png')), 'the set\'s own frames asked');
+  hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0, armour: worn(0x0209) });
+  assert.match(drawn.at(-1), /^tool:lute:Daedric:\d+:Idle:0$/, 'the set\'s frames, dyed');
+  hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0, armour: worn(0) });   // leather
+  await new Promise((r) => setTimeout(r, 10));
+  hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0, armour: worn(0) });
+  assert.equal(drawn.at(-1), 'tool:lute:Leather:-:Idle:0', 'leather has no metal to dye');
+  hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0, armour: worn(0x0208) });   // orcish, not served
+  await new Promise((r) => setTimeout(r, 10));
+  hands.draw(canvas, lute, { flipHorizontal: false, offsetHeight: 0, armour: worn(0x0208) });
+  assert.equal(drawn.at(-1), 'tool:lute:Idle:0', 'a set that will not load: the bare hands');
+  hands.draw(canvas, { tool: 'woodaxe', state: 'Idle', frame: 0 }, { flipHorizontal: false, offsetHeight: 0, armour: worn(0x0209) });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(!asked.some((u) => u.includes('woodaxe/Idle-0_')), 'a tool has no armour sets');
 });
 
 /** A note's pitch from its samples: the lag of the strongest autocorrelation over a window past the attack. */
@@ -203,7 +252,7 @@ test('INSTR9: each voice is D Dorian in its own register, sounds at its note\'s 
   for (const kind of INSTRUMENT_KINDS) {
     for (let note = 1; note <= 8; note++) {
       const s = voiceSamples(kind, note);
-      assert.equal(s.length, Math.round(noteSeconds(kind, note) * VOICE_RATE));
+      assert.equal(s.length, Math.round(voiceSeconds(kind, note) * VOICE_RATE));
       let peak = 0;
       for (const x of s) { assert.ok(Number.isFinite(x)); peak = Math.max(peak, Math.abs(x)); }
       assert.ok(Math.abs(peak - 0.7) < 1e-6, `${kind} ${note}: peak ${peak}`);
