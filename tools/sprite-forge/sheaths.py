@@ -47,8 +47,9 @@ UNDER = 0.2     # how far behind a skirt a worn weapon may lie and still hang ov
                 # skirt's flare, short of a body's depth
 ORDER = (clothes.ORDER['drape'] + clothes.ORDER['cloak']) / 2   # its order: over a skirt, under a cloak
 
-# each kind's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth
-SWORDS = {'dagger': ('hip', 0.55, 0.30, 0.014), 'sword': ('hip', 1.0, 0.86, 0.018),
+# each sword's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth (a
+# dagger's is fitted to its own blade, `_dagger`)
+SWORDS = {'sword': ('hip', 1.0, 0.86, 0.018),
           'greatsword': ('back', 1.1, 1.0, 0.022)}   # a claymore's metre of blade: swung back with the chest in a
                                                        # walk, its tip stays under a cloak
 
@@ -82,7 +83,7 @@ def _scabbard(name, length, girth, A, top):
 
 
 def _sword(kind, M, A):
-    """`kind`'s sheath (dagger, sword, great sword) in its frame, twice: with the hilt over its mouth (sheathed) and
+    """`kind`'s sheath (sword, great sword) in its frame, twice: with the hilt over its mouth (sheathed) and
     empty (the sword drawn). Gives (the sheath, the hilt, the empty sheath)."""
     import bpy
     import metals
@@ -176,8 +177,8 @@ def build(M, A):
     return kinds
 
 
-# every worn weapon's layer: a sword's and a dagger's sheathed and its sheath empty, each metal's own dagger's too; an
-# axe; each metal's staff; each type of bow in each metal, and the quiver worn with any of them
+# every worn weapon's layer: a sword's and each metal's dagger's sheathed and its sheath empty; an axe; each metal's
+# staff; each type of bow in each metal, and the quiver worn with any of them
 LAYERS = (*(f'{s}_{k}' for k in SWORDS for s in ('sheath', 'scabbard')),
           *(f'{s}_dagger_{m.lower()}' for m in daggers3p.METALS for s in ('sheath', 'scabbard')),
           'sheath_axe', *(f'sheath_staff_{m.lower()}' for m in bows.METALS),

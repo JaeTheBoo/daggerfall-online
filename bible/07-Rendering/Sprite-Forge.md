@@ -659,8 +659,8 @@ from the left hip to over the right shoulder. The quiver lies sideways across th
 mouth a little up and the arrows out past the right hip, where the right hand draws.
 
 Each metal's bow, staff and dagger is worn as its held one is made: `sheath_bow_<type>_<metal>` and
-`sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>` where the third person has that metal's own
-dagger, else the plain dagger. A sword or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
+`sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>`, its blade's sheath fitted to it. A sword
+or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
 while it is drawn (`scabbard_<kind>`). A bow is worn with the quiver, a layer of its own that stays while the bow is
 drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
 

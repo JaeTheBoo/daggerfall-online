@@ -74,7 +74,7 @@ export const SHEATH_OF_TEMPLATE = Object.freeze({ 113: 'dagger', 114: 'dagger', 
 
 /**
  * The layers the weapon in the right hand is worn as on the body: a sword or a dagger in its sheath, or the sheath
- * empty while it is drawn (a metal's own dagger's where the forge makes one, `<state>_dagger_<metal>`); an axe or
+ * empty while it is drawn (the metal's own dagger's, `<state>_dagger_<metal>`); an axe or
  * the metal's own staff (`sheath_staff_<metal>`) on the back while sheathed; the metal's own bow of its type
  * (`sheath_bow_<type>_<metal>`) while sheathed, and its quiver whether or not. Only layers the body has.
  * @param {any} weapon @param {boolean} drawnOut @param {Record<string, string[]>} drawn the body's layers
@@ -88,7 +88,7 @@ export function sheathOf(weapon, drawnOut, drawn) {
   if (kind === 'bow') layers = [drawnOut ? null : `sheath_${forgeBowLayerOf(weapon)}`, 'quiver'];
   else if (kind === 'staff') layers = [drawnOut ? null : `sheath_${forgeStaffLayerOf(weapon)}`];
   else if (kind === 'axe') layers = [drawnOut ? null : 'sheath_axe'];
-  else if (kind === 'dagger') layers = [drawn[`${state}_dagger_${metal}`] ? `${state}_dagger_${metal}` : `${state}_dagger`];
+  else if (kind === 'dagger') layers = [`${state}_dagger_${metal}`];
   else if (kind) layers = [`${state}_${kind}`];
   return layers.filter((layer) => layer && drawn[layer]);
 }

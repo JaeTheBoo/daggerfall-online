@@ -136,7 +136,7 @@ test('FW7: each armour layer and its padding take its set\'s metal dye; leather\
     greaves_chain: DYE_COLORS.Steel });
 });
 
-test('FW8: the right hand\'s weapon worn on the body - a sword or a dagger sheathed, its sheath empty while drawn (a metal\'s own dagger where the forge makes one); an axe or the metal\'s own staff while sheathed; the metal\'s own bow and its quiver; none for a mace - each layer drawn on both bodies', () => {
+test('FW8: the right hand\'s weapon worn on the body - a sword or a dagger sheathed, its sheath empty while drawn (each metal\'s own dagger); an axe or the metal\'s own staff while sheathed; the metal\'s own bow and its quiver; none for a mace - each layer drawn on both bodies', () => {
   const weapons = items.filter((t) => t.index >= 113 && t.index <= 130).map((t) => t.index);
   assert.equal(weapons.length, 18);
   for (const t of [124, 125, 126]) assert.equal(SHEATH_OF_TEMPLATE[t], undefined, `${t}: no worn layer`);
@@ -156,7 +156,7 @@ test('FW8: the right hand\'s weapon worn on the body - a sword or a dagger sheat
   const drawn = LOOKS.bodies.male.layers;
   assert.deepEqual(sheathOf(piece(113, { material: 1 }), false, drawn), ['sheath_dagger_steel']);
   assert.deepEqual(sheathOf(piece(113, { material: 1 }), true, drawn), ['scabbard_dagger_steel']);
-  assert.deepEqual(sheathOf(piece(113, { material: 2 }), false, drawn), ['sheath_dagger'], 'no third-person silver dagger');
+  assert.deepEqual(sheathOf(piece(114, { material: 2 }), false, drawn), ['sheath_dagger_silver'], 'a tanto too');
   assert.deepEqual(sheathOf(piece(115, { material: 9 }), false, drawn), ['sheath_staff_daedric']);
   assert.deepEqual(sheathOf(piece(129, { material: 7 }), false, drawn), ['sheath_bow_short_ebony', 'quiver']);
   assert.deepEqual(sheathOf(piece(129, { material: 7 }), true, drawn), ['quiver'], 'the bow in the hand: its quiver stays');
