@@ -53,9 +53,9 @@ LOOK = {
     # common smith's work: broad and plain, a short shallow fuller, wide bevels
     'Iron': {'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
              'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
-    # slim and ornate: a deep fuller, an engraved line either side of it
-    'Silver': {'blade_w': 0.055, 'narrow': 0.76, 'tip': 0.33, 'tip_k': 1.7, 'fuller_w': 0.22, 'fuller_d': 0.6,
-               'fuller_len': 0.78, 'fuller2_at': 0.52, 'fuller2_w': 0.035, 'fuller2_d': 0.3, 'fuller2_len': 0.7},
+    # straight and near parallel to a short sharp point, one clean channel down its middle near its whole length
+    'Silver': {'blade_len': 0.97, 'blade_w': 0.062, 'narrow': 0.86, 'tip': 0.11, 'tip_k': 1.0, 'bevel': 0.3,
+               'fuller_w': 0.26, 'fuller_d': 0.42, 'fuller_floor': 0.5, 'fuller_len': 0.9},
     # Altmer: slender and leaf-curved, a fluted ridge
     'Elven': {'blade_len': 1.02, 'blade_w': 0.05, 'narrow': 0.72, 'tip': 0.36, 'tip_k': 2.0, 'curve': 0.03,
               'bevel': 0.45, 'leaf': 0.34, 'leaf_at': 0.6, 'ridge': 0.3, 'fuller_w': 0.0, 'fuller_d': 0.0,
