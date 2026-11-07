@@ -8,14 +8,15 @@
 
 import { WEAPONS, WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
+import { GUILD_SETS } from '../systems/armorMaterials.js';
 import { fistRecordLook } from './fistArmour.js';
 
 /** Each bow template's type, as its layers are named. */
 export const BOW_TYPES = Object.freeze({ [WEAPONS.Long_Bow]: 'Long', [WEAPONS.Short_Bow]: 'Short' });
 /** The hands' layer: alone, the leather glove with nothing worn over it; with a set's name after it, that set's. */
 export const HANDS = 'Hands';
-/** The armour sets the hands are drawn in (fistArmour.js armourSetOf's names). */
-export const HAND_SETS = Object.freeze(['Leather', 'Chain', ...MATERIAL_NAMES]);
+/** The armour sets the hands are drawn in (fistArmour.js armourSetOf's names), and the guilds' own. */
+export const HAND_SETS = Object.freeze(['Leather', 'Chain', ...MATERIAL_NAMES, ...GUILD_SETS]);
 /** Every layer of the bow's frames, as the studio lists them: each type in each metal, and the hands in each set. */
 export const BOW_LAYERS = Object.freeze([
   ...Object.values(BOW_TYPES).flatMap((type) => MATERIAL_NAMES.map((metal) => `${type}${metal}`)),

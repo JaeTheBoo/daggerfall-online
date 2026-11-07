@@ -30,6 +30,7 @@ import {
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
 import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
+import { GUILD_SETS } from '../armorMaterials.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries } from './forgeLayers.js';
 
@@ -92,10 +93,10 @@ const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
  *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
  *  combat/bowLook.js), and the left hand's of any of them (`_Left`, `_DaedricLeft`). */
 const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
-const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short',
+const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short', ...GUILD_SETS,
   ...['Long', 'Short'].flatMap((type) => METALS.map((metal) => `${type}${metal}`)),
-  ...['', 'Leather', 'Chain', ...METALS].map((set) => `Hands${set}`),
-  ...['', 'Leather', 'Chain', ...METALS].map((set) => `${set}Left`)];   // the left hand's (tools/sprite-forge/fpleft.py)
+  ...['', 'Leather', 'Chain', ...METALS, ...GUILD_SETS].map((set) => `Hands${set}`),
+  ...['', 'Leather', 'Chain', ...METALS, ...GUILD_SETS].map((set) => `${set}Left`)];   // the left hand's (fpleft.py)
 /** A bow's held picture for the layered bodies (tools/sprite-forge/bowpics.py), named by its weapon code (`lb9`: the
  *  daedric long bow; player/eyeOfTheBeholder/layeredWeapon.js). */
 const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;
@@ -109,7 +110,9 @@ export function forgeBowFile(path) {
  *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
  *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
  *  Shield Widget's (112360-3). */
-const FORGE_HELD = /^forge\/held\/(1123(?:59|6[0-3]))_(\d+)-(\d+)_(Torch|Shield(?:Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|Ebony|Orcish|Daedric)?)\.png$/;
+const FORGE_HELD = new RegExp('^forge/held/(1123(?:59|6[0-3]))_(\\d+)-(\\d+)_(Torch|Shield(?:Iron|Steel|Silver|Elven|Dwarven|'
+  + `Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|`
+  + `Ebony|Orcish|Daedric${GUILD_SETS.map((set) => `|${set}`).join('')})?)\\.png$`);   // and the guilds' own hands
 /** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */
 export function forgeHeldFile(path) {
   const match = FORGE_HELD.exec(String(path ?? ''));
