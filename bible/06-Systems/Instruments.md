@@ -39,6 +39,11 @@ stands on the 320 x 200 screen. The Lute plucks through four frames and rests; a
 the note sounds; the Tambourine strikes in four frames or shakes for its stroke's length. A left-handed player's are
 mirrored.
 
+**In armour.** The hands wear the gauntlets worn (`src/combat/fistArmour.js` `fistArmourOf`): each of the twelve sets
+has its own frames of the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its metal dyed as
+a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
+bare hands are drawn.
+
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
 from numbers: the Lute's bowl of narrow staves and dark spacers, its spruce belly and carved rose, its fretted neck and
 bent-back pegbox; the Flute's boxwood tube with bone rings; the Recorder's pearwood pipe with its beak and window; the
