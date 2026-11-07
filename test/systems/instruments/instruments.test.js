@@ -10,7 +10,7 @@ import {
   INSTRUMENT_TEMPLATES,
   INSTRUMENT_ICON_FILES,
   INSTRUMENT_GROUP,
-  RAISED_TEXT,
+  raisedText,
   useInstrument,
   createInstrument,
 } from '../../../src/systems/instruments/instrumentItems.js';
@@ -83,7 +83,7 @@ test('INSTR4: Use raises it into both hands and closes the pack; Use again lower
   const said = [];
   assert.deepEqual(useInstrument(lute, null, { say: (t) => said.push(t) }), { kind: 'instrument', popToHUD: true });
   assert.equal(heldInstrument()?.kind, 'lute');
-  assert.deepEqual(said, [RAISED_TEXT]);
+  assert.deepEqual(said, [raisedText()]);
   assert.equal(instrumentHoldsKeys(), true);
   useInstrument(flute, null, { say: silent });
   assert.equal(heldInstrument()?.kind, 'flute');

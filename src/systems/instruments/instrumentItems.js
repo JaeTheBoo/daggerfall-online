@@ -16,6 +16,7 @@ import {
 import { addVendorTextures, vendorTextureCount } from '../textureReplacement.js';
 import { APP_ROOT } from '../appRoot.js';
 import { hudText } from '../notify.js';
+import { t } from '../textManager.js';
 import {
   LUTE_TEMPLATE,
   FLUTE_TEMPLATE,
@@ -37,15 +38,15 @@ registerCustomTemplates(INSTRUMENT_TEMPLATES);
 
 /** What each is, under its name. */
 export const INSTRUMENT_LORE = Object.freeze({
-  lute: 'A lute with a bowl of many narrow staves and a pegbox bent back. Six gut strings run over its carved rose. Bards play it in every court and tavern.',
-  flute: 'A boxwood flute, held to the side and blown across its mouth hole. It has six finger holes and bone rings at its joints.',
-  recorder: 'A pearwood recorder, blown through its beak. It has seven holes in front and one for the thumb. It is a shepherd\'s pipe, easy to learn.',
-  tambourine: 'A frame drum of bent wood and vellum, with five pairs of brass jingles in its hoop. Strike it or shake it to keep the beat.',
+  lute: t('instruments.lore.lute', 'A lute with a bowl of many narrow staves and a pegbox bent back. Six gut strings run over its carved rose. Bards play it in every court and tavern.'),
+  flute: t('instruments.lore.flute', 'A boxwood flute, held to the side and blown across its mouth hole. It has six finger holes and bone rings at its joints.'),
+  recorder: t('instruments.lore.recorder', 'A pearwood recorder, blown through its beak. It has seven holes in front and one for the thumb. It is a shepherd\'s pipe, easy to learn.'),
+  tambourine: t('instruments.lore.tambourine', 'A frame drum of bent wood and vellum, with five pairs of brass jingles in its hoop. Strike it or shake it to keep the beat.'),
 });
 INSTRUMENT_KINDS.forEach((kind, i) => registerTemplateLore(LUTE_TEMPLATE + i, INSTRUMENT_LORE[kind]));
 
-/** The HUD's word as one is raised. */
-export const RAISED_TEXT = 'Keys 1 to 8 play its notes. Attack plays the last note again. Use it again to put it away.';
+/** The HUD's word as one is raised, in the player's language. */
+export const raisedText = () => t('instruments.raised', 'Keys 1 to 8 play its notes. Attack plays the last note again. Use it again to put it away.');
 
 export const instrumentItemsForGroup = (group) =>
   group === INSTRUMENT_GROUP ? INSTRUMENT_TEMPLATES.map((template) => template.index) : [];
@@ -56,7 +57,7 @@ export function useInstrument(item, collection = null, { say = hudText } = {}) {
   void collection;
   if (!instrumentKind(item?.templateIndex)) return null;
   const kind = raiseInstrument(item);
-  if (kind) say(RAISED_TEXT);
+  if (kind) say(raisedText());
   return { kind: 'instrument', popToHUD: true };
 }
 for (const template of INSTRUMENT_TEMPLATES) registerItemUseHandler(template.index, useInstrument);
