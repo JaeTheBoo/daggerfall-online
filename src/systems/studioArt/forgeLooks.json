@@ -407,6 +407,10 @@
      "attack_axe",
      "idle"
     ],
+    "boots_mages": [
+     "attack_axe",
+     "idle"
+    ],
     "boots_mithril": [
      "walk",
      "attack_axe",
@@ -817,6 +821,10 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_mages": [
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_mithril": [
      "walk",
      "attack_axe",
@@ -1040,6 +1048,10 @@
     ],
     "face_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1276,6 +1288,10 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_mages": [
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_mithril": [
      "walk",
      "attack_axe",
@@ -1343,6 +1359,10 @@
     ],
     "greaves_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1447,6 +1467,10 @@
     ],
     "helm_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_mages": [
      "attack_axe",
      "idle"
     ],
@@ -1769,6 +1793,10 @@
     ],
     "pauldrons_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_mages": [
      "attack_axe",
      "idle"
     ],
@@ -2461,6 +2489,10 @@
     ],
     "under_leather": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_mages": [
      "attack_axe",
      "idle"
     ],
