@@ -88,6 +88,9 @@ const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) 
 /** How much nearer an armour piece is drawn over a layer of lower order on the torso (forgeLooks.json `cover`): a
  *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
 const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+/** How far behind a weapon worn on the body a drape may lie and still be drawn over it (forgeLooks.json `under`): a
+ *  cloak hung over a sheath or a quiver covers it, while a cloak's far side, a body's depth behind, never does. */
+const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
  *  weapon, what hangs free. Every other number is one of the body's own parts. */
@@ -135,6 +138,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const out = new Uint8Array(width * height * 4);
   const best = new Int32Array(width * height).fill(0x7fffffff);   // the nearest texel's depth as it lies
   const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
+  const bestUnder = new Int32Array(width * height);
   const bestPart = new Uint8Array(width * height);
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
@@ -142,7 +146,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
     if (!colour || !depth) continue;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
     const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the layer's cell
-    const bias = biasOf(layer, looks), cover = coverOf(layer, looks);
+    const bias = biasOf(layer, looks), cover = coverOf(layer, looks), under = underOf(layer, looks);
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
     const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
     const shade = look.shade?.[layer] ?? 0;   // steps down its ramp (up, negative): a class's cloth as Daggerfall draws it
@@ -165,11 +169,14 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
             if (cover && bestBias[at] < bias) mine = cover;
             else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
           }
+          if (part === PART.drape) mine += bestUnder[at];   // a drape over a worn weapon under it
+          if (bestPart[at] === PART.drape) theirs += under;
           if (lies - mine >= best[at] - theirs) continue;
         }
         best[at] = lies;
         bestBias[at] = bias;
         bestCover[at] = cover;
+        bestUnder[at] = under;
         bestPart[at] = part;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);
