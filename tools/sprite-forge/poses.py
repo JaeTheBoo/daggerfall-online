@@ -21,15 +21,14 @@ from rig import Pose, reach, rest, solve_arm
 # swivel ('elbow_L', 'elbow_R', degrees), and the bow's draw ('draw', metres). Keyed '<anim>:<view>:<frame>'.
 FIT = {}
 WEAPON = ['axe']   # the weapon the spec names (load_spec): an axe, a long sword or a staff, each held in two hands to strike
-# the forge's own carry (layers.py): the walk and the idle hold the weapon alike in every view, the arm hanging, the
-# point down and ahead and out, clear of the legs. A fitted view turned its weapon its own way to match Daggerfall's
-# frame, so in some views the blade ran level through the hips. The body keeps its fitted stance; the arm is solved
-# again to the fist
+# the forge's own carry (layers.py): the walk and the idle hold the weapon as Daggerfall's carriers do, forward and
+# level at the hip, its head or point ahead and its edge up and out; alike in every view, where a fitted view turned
+# its weapon its own way, so the blade ran through the hips. The fist sits out and ahead of the fitted one, so a long
+# hilt behind it clears the hip. The body keeps its fitted stance; the arm is solved again to the fist
 CARRY = [False]
 WEAPON_FIT = ('grip', 'haft', 'roll', 'slide', 'elbow_R')   # a fit's weapon and its arm, which the carry leaves
-WALK_CARRY = ((-0.30, -0.08, 0.80), (-0.40, -0.76, -0.50), (0.0, 0.0, 1.0))   # the fist, the line to the point, edge up
-IDLE_CARRY = ((-0.28, -0.10, 0.78), (-0.26, -0.72, -0.62), (0.0, 0.0, 1.0))
-CARRY_POLE = (-0.6, 0.6, -0.3)   # the elbow out and back, the arm hanging
+WALK_CARRY = ((-0.35, -0.16, 0.86), (-0.10, -1.0, 0.02), (-0.7, 0.1, 0.7), (-1.0, 0.3, -0.5))   # fist, line, edge,
+IDLE_CARRY = ((-0.30, -0.28, 0.86), (-0.18, -1.0, 0.13), (-0.7, 0.1, 0.7), (-1.0, 0.6, -0.3))   # the elbow's pole
 # a record whose frames run in another order than the keys': (anim, view) -> the keyed frame each of its frames takes
 KEYS = {}
 _adj = {}
@@ -239,8 +238,8 @@ def idle(frame, view, yaw):
     if WEAPON[0] == 'staff':
         return p, {'axe': staff_at(p, STAFF_IDLE, pole_r=(-1, 0.6, -0.3))}
     if CARRY[0]:
-        fist, line, edge = IDLE_CARRY
-        return p, {'axe': axe_at(p, fist, line, edge, pole_r=CARRY_POLE)}
+        fist, line, edge, pole = IDLE_CARRY
+        return p, {'axe': axe_at(p, fist, line, edge, pole_r=pole)}
     grip_at, haft = IDLE_AXE.get(view, IDLE_AXE[None])
     axe = axe_at(p, grip_at, haft, (-0.7, 0.1, 0.7), pole_r=(-1, 0.6, -0.3))
     return p, {'axe': axe}
@@ -300,8 +299,8 @@ def walk(frame, view, yaw):
         return p, {'axe': staff_at(p, STAFF_WALK[frame])}
     bob = (0.0, 0.015, 0.0, 0.015)[frame]
     if CARRY[0]:
-        (x, y, z), line, edge = WALK_CARRY
-        return p, {'axe': axe_at(p, (x, y, z + bob), line, edge, pole_r=CARRY_POLE)}
+        (x, y, z), line, edge, pole = WALK_CARRY
+        return p, {'axe': axe_at(p, (x, y, z + bob), line, edge, pole_r=pole)}
     axe = axe_at(p, (-0.31, -0.10, 0.86 + bob), (-0.10, -1.0, 0.02), (-0.7, 0.1, 0.7))
     return p, {'axe': axe}
 
