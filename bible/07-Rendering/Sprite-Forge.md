@@ -728,8 +728,10 @@ as the idle and the walk are, the same in every view.
   onto the bent left knee as it cuts down across the body to the left hip; through; back to the guard. The chest turns
   through 60 degrees, and the shield swings out to the left so the blade passes clear of it.
 - **Block** (1): braced on both knees, the shield thrown up before the face, the sword drawn back.
-- **Twin guard, twin march, twin slash** (1, 4, 6): the right sword high, the left low with its point out and forward.
-  In the slash the right cuts as the slash does, then the left, mirrored, each holding its guard while the other cuts.
+- **Twin guard, twin march, twin slash** (1, 4, 6): a pair held as the Morrowind body holds one
+  (`src/characters/bodyMotion/carry.js` `dual`): the left hand the right's mirror, each blade down and away from its
+  side, pointing forward and down. In the slash the right cuts as the slash does while the left holds low, then the
+  left cuts: the right's cut in the mirror, the whole body with it, its weight thrown onto the other knee.
 
 A shield is set by where it stands: its middle, the way its face looks and its up. The left fist is solved onto a
 handle behind its middle, the forearm coming in behind it, and the shield is laid where the fist holds it, so it never
