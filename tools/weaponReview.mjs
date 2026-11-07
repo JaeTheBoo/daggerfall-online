@@ -4,7 +4,7 @@
 // layer, composed as a look is (forgeLayers.js composeFrame), in each view of its idle, walk and attack. A metal with no
 // third-person layer of its own says so. The sheet is drawn in Chromium for its labels; it stays out of the repo.
 //
-// Usage: ARENA2_PATH=... node tools/weaponReview.mjs <weapon> [--metals Iron,Steel] [--out <dir>] [--strips <dir>]
+// Usage: ARENA2_PATH=... node tools/weaponReview.mjs <weapon> [--metals Iron,Steel] [--out <dir>] [--strips <dir>] [--frames <dir>]
 //   <weapon>: staff, dagger, longblade, mace, flail, warhammer, battleaxe
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -53,6 +53,7 @@ if (!W) {
 const metals = opt('metals', MATERIAL_NAMES.join(',')).split(',').filter(Boolean);
 const out = opt('out', join(tmpdir(), 'weapon-review'));
 const trial = opt('strips', null);
+const trialFrames = opt('frames', null);   // a trial render's first-person frames (fpmetals.py --out <dir>), read first
 /** A studio picture, the trial's own first. */
 const studioPicture = (path) => (trial && path.startsWith('forge/layers/') && readMaybe(join(trial, path.slice('forge/layers/'.length))))
   || readMaybe(join(STUDIO, path));
@@ -102,7 +103,8 @@ function firstPerson(record, frame, metal) {
     const c32 = (pic, d) => toColor32(bake(snapForgeFrame(pic.colour, palette), d));
     return fromColor32(composeLayers({ c32: c32(hand, BARE_HAND_DYE), depth: hand.depth }, { c32: c32(held, dye), depth: held.depth }));
   }
-  const pic = readMaybe(join(base, `${name}_${metal}.png`)) ?? readMaybe(join(base, `${name}.png`));
+  const pic = (trialFrames && readMaybe(join(trialFrames, `${name}_${metal}.png`))) ?? readMaybe(join(base, `${name}_${metal}.png`))
+    ?? readMaybe(join(base, `${name}.png`));
   return pic ? bake(snapForgeFrame(pic, palette), dye) : null;
 }
 
@@ -168,10 +170,11 @@ for (const metal of metals) {
   const drawn = (b) => !!LOOKS.bodies[b].layers[layer];
   if (detail) {
     // every record's middle frame on the screen, then each body in every view of each animation, and the weapon close
-    body += `<h2>${metal}: first person</h2><div class="row">${records.map((r) => {
-      const pic = firstPerson(r.record, midFrame(r), metal);
-      return pic ? fig(crop(pic, boxOf(pic, 1) ?? [0, 0, pic.width, pic.height]), 3, `${r.record} ${r.state ?? ''} f${midFrame(r)}`) : '';
-    }).join('')}</div>`;
+    body += `<h2>${metal}: first person, every frame</h2>${records.map((r) => `<div class="row">${
+      Array.from({ length: r.frames }, (_, f) => {
+        const pic = firstPerson(r.record, f, metal);
+        return pic ? fig(crop(pic, boxOf(pic, 1) ?? [0, 0, pic.width, pic.height]), 2, `${r.record} ${r.state ?? ''} f${f}`) : '';
+      }).join('')}</div>`).join('')}`;
     for (const b of ['male', 'female']) {
       if (!drawn(b)) { body += none(layer); break; }
       body += `<h2>${metal}: ${b}, ${layer} (${LOOKS.bodies[b].layers[layer].join(', ')})</h2>`;
