@@ -69,7 +69,7 @@ import { sweepBoard } from './board.js';
 import { claudeSweep, claudeKeep } from './claudeStaff.js'; // Claude's sweep and its 30-day keep
 import { safetyMinute, safetySweep } from './safetyClock.js'; // SAFE5 + SAFE8: the reviewer's reads and the moderators' cards; the hour's sweep
 import { sweepGuildNotes } from './guildBoard.js';
-import { sweepHarvests } from './professions.js';
+import { sweepHarvests, postDayWrits } from './professions.js';
 import { sweepCraftWrits } from './craftWrits.js'; // CRAFT-WRITS: an unfilled crafting writ the day after its own
 import { retryFreezePushes, sweepStaffChat } from './staffFreeze.js'; // STAFF-PANEL5-FREEZE: a freeze's push again, the staff chat's sweep
 import { SESSION_IDLE_S } from './accounts.js';
@@ -157,12 +157,15 @@ const STAFF_FEED_SWEEPS = Object.freeze(
 /** MOTHERLODES: the day this isolate has seen picked - asked once a day here, not every minute (the pick itself is the
  *  day's first ask, and every later one only reads it back). */
 let lodesPicked = -1;
+/** WRITS: the day this isolate has seen every region's writs posted for. */
+let writsPosted = -1;
 /** The minutes between the clock's tries at a day's pick or tiles while either is not kept. The scan reads every
  *  confirmed pixel, so a try each minute into a busy database kept it busy; the marks are still read each minute. */
 export const LODE_CLOCK_EVERY_MIN = 5;
 /** Tests stand fresh isolates. */
 export const _resetCronForTests = () => {
   lodesPicked = -1;
+  writsPosted = -1;
 };
 
 /** @typedef {{ db: any, nowS: number, rand: (b: Uint8Array) => void, budget: () => boolean }} CronCtx */
@@ -238,6 +241,17 @@ export const MINUTE_JOBS = Object.freeze([
     async (ctx, env) =>
       (await safetyMinute(ctx, env)) + (await retryFreezePushes(ctx, env)) + (await claudeSweep(ctx, env)),
   ], // Claude as staff rides this job: nothing while CLAUDE_STAFF is off, else a sweep each 15 minutes (2 hours when few are online)
+  // WRITS (professions.js postDayWrits): the day's writs posted here, a few regions a minute, so no board read at the
+  // day's turn scans a region's ground while every player is asking
+  [
+    'writs',
+    async (ctx, env) => {
+      if (profSwitchOf(env?.PROFESSIONS_OPEN) !== 'on' || writsPosted === utcDay(ctx.nowS)) return 0;
+      const { posted, left } = await postDayWrits(ctx.db, ctx.nowS, env, ctx.budget);
+      if (!left) writsPosted = utcDay(ctx.nowS);
+      return posted;
+    },
+  ],
   [
     'motherlodes',
     async (ctx, env) => {
