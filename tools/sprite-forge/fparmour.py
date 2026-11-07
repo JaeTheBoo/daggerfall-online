@@ -326,7 +326,7 @@ def leather_pieces(material, forearm=0.1):
         if forearm is None:
             return []
         m = Mesh()
-        if s.get('bracer') in ('strapped', 'banded'):   # snug round the sleeve, its mouths closed on it, never flared
+        if s.get('bracer') in ('strapped', 'banded', 'laced'):   # snug round the sleeve, its mouths closed on it
             z = np.linspace(forearm - 0.02, cuff_z - 0.002, 18)
             th = np.linspace(0.0, TAU, 41)[:-1]
             base = fparm._sleeve_r(z / WRIST, r) * 1.16
@@ -337,7 +337,7 @@ def leather_pieces(material, forearm=0.1):
             # straps in the boot's; the brotherhood's banded the other way, crimson in the boot's leather, black bands
             for j in (0, len(z) - 1):   # its ends rolled, and two straps round it
                 tube(m, g[j] * np.array([1.02, 1.02, 1.0]), 0.0016, DARK, n=4, closed=True)
-            for j in (5, 12):
+            for j in (4, 9, 14) if s.get('bracer') == 'laced' else (5, 12):   # the mages' three lacings round
                 band = np.array([g[i] * np.array([1.035, 1.035, 1.0]) for i in (j - 1, j, j + 1)])
                 solid(m, band, 0.0016, DARK, closed=True, inward=out)
             body, bands = (BASE + STRAP, 1) if s.get('bracer') == 'banded' else (1, BASE + STRAP)
@@ -552,7 +552,7 @@ FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which
 # sleeve
 OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
            'plate': ('mail_sleeve', 'glove_under'), 'Thieves': ('leather_sleeve', 'gauntlet'),
-           'Brotherhood': ('leather_sleeve', 'gauntlet')}
+           'Brotherhood': ('leather_sleeve', 'gauntlet'), 'Mages': ('leather_sleeve', 'gauntlet')}
 # plate's and mail's light onto Daggerfall's metal band, its shadowed side in the band's darker steps and its lit side
 # climbing to its bright ones. The plate's a frame at a time (`share`): one fixed ramp flooded a frame its lamp lit
 # full on (the idle fist) and left one it lit from behind (the raised fist) at the band's floor, black under a dark dye

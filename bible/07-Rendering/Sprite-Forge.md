@@ -284,8 +284,8 @@ centred on the head's own centre. On the woman the hip lame follows her body row
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
 
 A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood
-and the brotherhood's close one.
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood,
+the brotherhood's close one and the mages' edged in brown.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
@@ -468,6 +468,16 @@ crimson panel rimmed black runs down the belly to a point (`belly_panel`). One w
 black. Its crimson bracers are banded black three times round over black sleeves (`bracer`). A crimson plate rimmed
 black lies down each thigh's front, pointed at each end (`thigh_plates`), over crimson knees and boots.
 
+The Mages Guild's is a coat of teal cloth (`cloth`) trimmed in brown leather, its clasps silver (`seam`). Its loose
+hood is edged in brown, the face open. Its cowl is a capelet, down over the breast's top and the shoulders, rimmed in
+brown (`cowl_low`, `cowl_open`, `cowl_flare`), over broad round shoulder caps. Two brown panels run down the coat's
+front near its middle (`braces_at`), five silver clasps between them (`clasps`). One belt has a round emblem for its
+buckle, and the coat is fitted under it: the reference's long tabard is left off, as no set wears a skirt.
+
+The mages' bracers are brown leather laced up the back of the forearm (`bracer` 'laced'), over teal sleeves, with
+brown gloves, since a cloth set's gloves are its trim's leather. Its breeches are teal. Tall brown boots rise to just
+under the knee (`boot_top`), their tops rolled and laced up the front (`boot_lace`), with no knee guard.
+
 A leather set's suit is drawn a little nearer than skin (`under_order`), so at the armpit, where the suit lies on the
 skin, the skin never shows through it. Every set's boot is shut right round the back of the heel, and its shaft runs
 on down over the foot's top, so no bare heel or ankle shows in a stride.
@@ -513,7 +523,7 @@ than the band's foot, where two pixels wide or more, it stays in the palette's b
 or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
-their plates, and so do nine of the sets:
+their plates, and so do ten of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
@@ -526,6 +536,7 @@ their plates, and so do nine of the sets:
 | Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
 | Thieves | its jacket's leather sleeves, bracers | its jacket's hem, no tassets or cuisses | dark brown leather |
 | Brotherhood | its jacket's leather sleeves, bracers | its jacket's hem, crimson thigh plates, no tassets | black leather |
+| Mages | its coat's teal sleeves, bracers | its coat's hem, no tassets or cuisses | teal cloth |
 
 Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
