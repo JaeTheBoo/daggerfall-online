@@ -134,6 +134,7 @@ class Cloud:
         self.parts = [(rigid(ob), j) for ob, j in fighter.parts if not ob.name.startswith('hand_')]
         self.hands = {s: {k: rigid(ob) for k, ob in kinds.items()} for s, kinds in fighter.hands.items()}
         self.axe = [rigid(ob) for ob in fighter.axe]
+        self.off = [rigid(ob) for ob in getattr(fighter, 'off', [])]   # a shield or a second sword (onehand.py)
         self.bow = [rigid(ob) for ob in fighter.bow]
         self.scale = 1.0
         self.S = shape.SHAPE
@@ -141,7 +142,8 @@ class Cloud:
     def set_shape(self, S):
         for sk in self.skins:
             sk[7] = shape.transform(sk[0], sk[1], S, sk[8])
-        for pc in [pc for pc, _ in self.parts] + [k for kinds in self.hands.values() for k in kinds.values()] + self.axe:
+        for pc in ([pc for pc, _ in self.parts] + [k for kinds in self.hands.values() for k in kinds.values()] + self.axe
+                   + self.off):
             pc[4] = shape.transform(pc[0], pc[1], S)
         self.scale = S['scale']
         self.S = S
@@ -179,7 +181,7 @@ class Cloud:
         fists = gear.get('fist', {})
         for s, kinds in self.hands.items():
             put(kinds['fist' if fists.get(s) else 'open'], W[f'hand_{s}'], PIECE_OF[f'hand_{s}'])
-        for key, pcs in (('axe', self.axe), ('bow', self.bow)):
+        for key, pcs in (('axe', self.axe), ('off', self.off), ('bow', self.bow)):
             if gear.get(key) is not None:
                 for pc in pcs:
                     if key == 'bow':   # made straight, bent as far as the string is drawn
