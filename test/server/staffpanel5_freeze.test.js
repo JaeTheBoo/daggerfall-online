@@ -116,17 +116,14 @@ test('STAFF-PANEL5-FREEZE: the doors are listed - the panel\'s among the staff p
   } finally { s.restore(); }
 });
 
-test('STAFF-PANEL5-FREEZE: FREEZE IS AN ADMIN\'S ALONE - a Moderator is refused freeze, unfreeze, the list and a push again, each refusal written down; Talk, a thread read, a line and the open threads are both roles\' (mutants: the role unread; the refusal unwritten)', async () => {
+test('STAFF-PANEL5-FREEZE: FREEZE IS BOTH ROLES\' - a Moderator freezes, reads the list and unfreezes, as an Admin does; Talk, a thread read, a line and the open threads are both roles\' too', async () => {
   const s = await stand();
   try {
-    for (const r of ['/v1/staff/freeze', '/v1/staff/unfreeze', '/v1/staff/freezes', '/v1/staff/freeze-push']) {
-      const res = await s.staff(r, { target: s.troll.id, minutes: 60, reason: 'x' }, s.asy.session);
-      assert.deepEqual([res.status, res.body], [403, { error: 'staff-admin' }], r);
-    }
-    assert.equal(s.row(s.troll.id).frozen_until, null, 'nothing frozen');
-    const refused = s.audits('refused');
-    assert.equal(refused.length, 4);
-    assert.deepEqual([refused[0].role, refused[0].outcome, refused[0].detail], ['moderator', 'denied', { path: '/v1/staff/freeze', need: 'admin' }]);
+    assert.equal((await s.staff('/v1/staff/freeze', { target: s.troll.id, minutes: 60, reason: 'x' }, s.asy.session)).status, 200);
+    assert.ok(s.row(s.troll.id).frozen_until > 0, 'frozen');
+    assert.equal((await s.staff('/v1/staff/freezes', {}, s.asy.session)).status, 200);
+    assert.equal((await s.staff('/v1/staff/unfreeze', { target: s.troll.id }, s.asy.session)).status, 200);
+    assert.equal(s.audits('refused').length, 0, 'nothing refused');
     assert.equal((await s.staff('/v1/staff/talk', { target: s.sylvia.id }, s.asy.session)).status, 200);
     assert.equal((await s.staff('/v1/staff/chat', { target: s.sylvia.id }, s.asy.session)).status, 200);
     assert.equal((await s.staff('/v1/staff/chat-send', { target: s.sylvia.id, text: 'hello' }, s.asy.session)).status, 200);

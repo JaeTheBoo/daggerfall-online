@@ -73,19 +73,20 @@ async function stand() {
   return { ...s, raw, staff, chief, asy, troll, sylvia, idOf, audits, insert, character, caseOn };
 }
 
-test('STAFF-PANEL3-DESK: the desk\'s doors are the staff panel\'s, none opens without a staff session, and a Moderator is refused the Admins\' (mutant: the role check)', async () => {
+test('STAFF-PANEL3-DESK: the desk\'s doors are the staff panel\'s, none opens without a staff session, and a Moderator is refused the Admins\' (a notice and the AI score); the reported board posts and market listings are both roles\' (mutant: the role check)', async () => {
   for (const r of DESK_ROUTES) assert.ok(STAFF_ROUTES.has(r), r);
   const s = await stand();
   for (const r of DESK_ROUTES) {
     assert.deepEqual(await s.staff(r, { target: s.troll.id }), { status: 401, body: { error: 'staff-session' } }, r);
     assert.equal((await s.staff(r, { target: s.troll.id }, s.troll.secret)).status, 401, `${r}: a game secret is no staff session`);
   }
-  for (const r of ['/v1/staff/notice', '/v1/staff/ai-score', '/v1/staff/board/reported', '/v1/staff/board/moderate', '/v1/staff/market/reported']) {
+  for (const r of ['/v1/staff/notice', '/v1/staff/ai-score']) {
     assert.deepEqual(await s.staff(r, { id: 'x'.repeat(16), act: 'remove', days: 1, subject: 'a', body: 'b', rid: 'rid-00001' }, s.asy.session), { status: 403, body: { error: 'staff-admin' } }, r);
   }
   const refused = s.audits('refused');
-  assert.equal(refused.length, 5);
-  assert.deepEqual(refused.map((r) => [r.role, r.outcome, JSON.parse(r.detail).need]), Array(5).fill(['moderator', 'denied', 'admin']));
+  assert.equal(refused.length, 2);
+  assert.deepEqual(refused.map((r) => [r.role, r.outcome, JSON.parse(r.detail).need]), Array(2).fill(['moderator', 'denied', 'admin']));
+  for (const r of ['/v1/staff/board/reported', '/v1/staff/market/reported']) assert.equal((await s.staff(r, {}, s.asy.session)).status, 200, r);
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM board_notices').get().n, 0, 'nothing posted');
 });
 

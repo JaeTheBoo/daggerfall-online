@@ -70,10 +70,7 @@ export const DESK_ROUTES = Object.freeze([
 const ADMIN_ONLY = Object.freeze([
   '/v1/staff/notice',
   '/v1/staff/ai-score',
-  '/v1/staff/board/reported',
-  '/v1/staff/board/moderate',
-  '/v1/staff/market/reported',
-]);
+]);   // the reported board posts and market listings are a Moderator's too
 
 // ═══ YOUR SETTINGS: the design doc's list, each key's shape. The panel owns what sits inside a list's columns and filters;
 // the service bounds the whole and refuses a key the list does not name. The watchlist is its own table, and Hide me is the

@@ -212,15 +212,14 @@ async function stand() {
 }
 const STAGE = { rg: 17, loc: 0, px: 207, py: 213, nm: 'Daggerfall', ct: 1, mt: [7, 12], n: 30, m: 12, b: 24, bs: 250, bh: 25, eb: 1, mins: 60 };
 
-test('STAFF-EVENT: THE ACCOUNT DOORS - Admins alone; a start stored, audited and taken by the hub; the meter read back; boss and end; an event the hub ended shown ended', async () => {
+test('STAFF-EVENT: THE ACCOUNT DOORS - Admins and Moderators; a start stored, audited and taken by the hub; the meter read back; boss and end; an event the hub ended shown ended', async () => {
   const s = await stand();
   try {
     for (const r of EVENT_ROUTES) assert.ok(STAFF_ROUTES.has(r), `${r} is a staff door`);
     assert.ok(HOUR_JOBS.some(([n]) => n === 'staff-events'), 'kept a month');
     assert.equal(STAFF_EVENT_KEEP_S, 30 * 86400);
-    // a Moderator is refused, and it is written down
-    assert.deepEqual(await s.call('/v1/staff/events', {}, s.asy.session), { status: 403, body: { error: 'staff-admin' } });
-    assert.equal((await s.call('/v1/staff/event', { op: 'start', ev: STAGE }, s.asy.session)).status, 403);
+    // a Moderator reads the events too (the Staff Panel's Events page is theirs as well)
+    assert.equal((await s.call('/v1/staff/events', {}, s.asy.session)).status, 200);
     // start
     let r = await s.call('/v1/staff/event', { op: 'start', ev: STAGE }, s.chief.session);
     assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -283,8 +282,7 @@ test('STAFF-EVENT: THE ACCOUNT DOORS - Admins alone; a start stored, audited and
     const live = s.raw.prepare("SELECT id FROM staff_events WHERE state = 'live'").all();
     s.raw.prepare("INSERT INTO staff_events (id, at, staff_id, staff_name, ev, state) VALUES ('ee000009', 1, 'x', 'x', '{}', 'live')").run();
     assert.deepEqual((await s.call('/v1/staff/event', { op: 'clear', id: 'ee000009' }, s.chief.session)).body, { error: 'event-live' });
-    assert.equal((await s.call('/v1/staff/event', { op: 'clear', id: two.id }, s.asy.session)).status, 403, 'Admins alone');
-    assert.deepEqual((await s.call('/v1/staff/event', { op: 'clear', id: two.id }, s.chief.session)).body, { ok: true, cleared: 1 });
+    assert.deepEqual((await s.call('/v1/staff/event', { op: 'clear', id: two.id }, s.asy.session)).body, { ok: true, cleared: 1 }, 'a Moderator may');
     assert.deepEqual((await s.call('/v1/staff/event', { op: 'clear', all: 1 }, s.chief.session)).body, { ok: true, cleared: 2 }, 'the one ended by staff and the failed one');
     assert.deepEqual(s.raw.prepare('SELECT id FROM staff_events ORDER BY id').all().map((x) => x.id), [...live.map((x) => x.id), 'ee000009'].sort(), 'the live rows kept');
     assert.equal(s.door.pushed, pushed, 'the hub never asked');

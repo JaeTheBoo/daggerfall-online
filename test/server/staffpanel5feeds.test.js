@@ -192,7 +192,7 @@ test('STAFF-PANEL5-FEEDS: Monster watch - owners outdoors, hosts never owners, "
   s.raw.prepare("INSERT INTO grant_rows (batch, at, sub, kind, asks, members, bucket, ceiling, span_s) VALUES ('g1', ?, ?, 'enc', 900, 900, 0, 0, 600)").run(now - 7200, s.grim.id);
   s.raw.prepare("INSERT INTO grant_tallies (batch, at, reader, sender, reason, n) VALUES ('g1', ?, ?, ?, 'stats', 4)").run(now - 60, s.grim.id, s.troll.id);
   s.raw.prepare("INSERT INTO grant_tallies (batch, at, reader, sender, reason, n) VALUES ('g1', ?, '~relay', ?, 'stats', 9)").run(now - 60, s.troll.id);
-  assert.equal((await s.staff('/v1/staff/monsters', {}, s.asy)).status, 403);
+  assert.equal((await s.staff('/v1/staff/monsters', {}, s.asy)).status, 200, 'a Moderator reads the watch');
   const r = await s.staff('/v1/staff/monsters', {}, s.chief);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.monsters, 'measured');
@@ -205,7 +205,7 @@ test('STAFF-PANEL5-FEEDS: Monster watch - owners outdoors, hosts never owners, "
   assert.ok(!sylvia.why.some((w) => w.startsWith('owns')), 'a host is never an owner');
   assert.deepEqual(troll.live, { owned: 40, regular: 30, elite: 6, boss: 2, sea: 2 });
   assert.deepEqual(troll.others, { n: 4, readers: 1 }, 'the relay\'s own refusals are its strips, not another game\'s');
-  assert.deepEqual(s.audits('monsters-read').length, 1);
+  assert.deepEqual(s.audits('monsters-read').length, 2, 'the Moderator\'s read and the Admin\'s');
   const top = await OWNERS.top({ db: s.env.DB, nowS: nowS() }, s.env, { role: 'admin' }, 5);
   assert.deepEqual([top.items.map((i) => i.name), top.high, top.total], [['Grim', 'Sylvia', 'Troll'], 2, 3]);
   // THE FLAG: a case opened on the player, the line in its grant tab, the act audited with the case
@@ -257,7 +257,7 @@ test('STAFF-PANEL5-FEEDS: the bot check - episodes kept once, a player beside th
   // three hours' Renown in two played hours
   s.raw.prepare("INSERT INTO progress_hours (player, stream, hour, amount, played_s) VALUES (?, 'renown', ?, 3000, 7200)").run(s.troll.id, nowS() - 7200);
   s.raw.prepare("INSERT INTO progress_hours (player, stream, hour, amount, played_s) VALUES (?, 'prof', ?, 99999, 99999)").run(s.troll.id, nowS() - 7200);
-  assert.equal((await s.staff('/v1/staff/reactions', { name: 'Troll' }, s.asy)).status, 403);
+  assert.equal((await s.staff('/v1/staff/reactions', { name: 'Troll' }, s.asy)).status, 200, 'a Moderator reads the timings');
   assert.equal((await s.staff('/v1/staff/reactions', { name: 'Nobody' }, s.chief)).status, 404);
   const r = await s.staff('/v1/staff/reactions', { name: 'Troll' }, s.chief);
   assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -268,7 +268,7 @@ test('STAFF-PANEL5-FEEDS: the bot check - episodes kept once, a player beside th
   assert.deepEqual(r.body.perHour, { days: 14, playedH: 2, encounters: 2, renown: 3000, encountersPerH: 1, renownPerH: 1500 });
   assert.equal(r.body.episodes.length, 2);
   assert.equal(r.body.next, null);
-  assert.deepEqual(s.audits('reactions-read').map((a) => [a.target, JSON.parse(a.detail).name]), [[s.troll.id, 'Troll']]);
+  assert.deepEqual(s.audits('reactions-read').map((a) => [a.target, JSON.parse(a.detail).name]), [[s.troll.id, 'Troll'], [s.troll.id, 'Troll']], 'the Moderator\'s read and the Admin\'s');
   // the population's numbers are cached (Server load): a new episode is in them after REACT_POP_CACHE_S, not before
   await s.post(REACTION_FEED_PATH, reactBatch([episode(s.grim.id)]));
   assert.equal((await s.staff('/v1/staff/reactions', { name: 'Troll' }, s.chief)).body.population.episodes, 3);

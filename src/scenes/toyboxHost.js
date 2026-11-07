@@ -142,6 +142,12 @@ export function createToyboxHost(deps) {
     },
     open,
     close,
+    /** The Staff Panel's Toybox page: opens the window and runs one option as its button would. @param {string} id */
+    openOption(id) {
+      if (!open()) return false;
+      pick(id);
+      return true;
+    },
     isOpen: () => !!box?.isOpen(),
     /** Re-reads the powers and the connection and repaints; closes the window if the dev glyph went. */
     refresh() {

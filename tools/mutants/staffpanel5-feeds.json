@@ -353,7 +353,7 @@
   {
     "name": "STAFF-PANEL5-FEEDS-monsters-moderator",
     "file": "server-account/src/staffMonsters.js",
-    "old": "  if (who.role !== 'admin') {",
+    "old": "  if (who.role !== 'admin' && path !== '/v1/staff/monsters') {",
     "new": "  if (who.role === 'nobody') {",
     "why": "a Moderator reads Monster watch",
     "tests": [
@@ -433,7 +433,7 @@
   {
     "name": "STAFF-PANEL5-FEEDS-reactions-moderator",
     "file": "server-account/src/staffReactions.js",
-    "old": "  if (who.role !== 'admin') {",
+    "old": "  if (who.role !== 'admin' && path !== '/v1/staff/reactions') {",
     "new": "  if (who.role === 'nobody') {",
     "why": "a Moderator reads a player's Reactions",
     "tests": [

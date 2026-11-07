@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { standService } from '../accountDb.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
-import { PLAYER_ROUTES, PLAYER_TABS, PLAYERS_PAGE, ITEMS_PAGE, NAME_COPIES, profileBadges, saveViewOf, listedHandles, isPieceFinding } from '../../server-account/src/staffPlayers.js';
+import { PLAYER_ROUTES, MOD_READS, PLAYER_TABS, PLAYERS_PAGE, ITEMS_PAGE, NAME_COPIES, profileBadges, saveViewOf, listedHandles, isPieceFinding } from '../../server-account/src/staffPlayers.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
 import { PLAY_GRACE_S } from '../../src/net/playClock.js';
@@ -76,19 +76,20 @@ async function stand() {
   return { ...s, raw, staff, chief, asy, brisk, sylvia, char, audits };
 }
 
-test('STAFF-PANEL3-PLAYERS: the doors are listed among the staff panel\'s; none opens without a staff session, and a Moderator is refused every one and written down (mutant: the role check)', async () => {
+test('STAFF-PANEL3-PLAYERS: the doors are listed among the staff panel\'s; none opens without a staff session; a Moderator reads (the search and a profile) and is refused the rest, written down (mutant: the role check)', async () => {
   for (const r of PLAYER_ROUTES) assert.ok(STAFF_ROUTES.has(r), r);
   const s = await stand();
   for (const r of PLAYER_ROUTES) {
     assert.deepEqual((await s.staff(r, { target: s.brisk.id })).status, 401, r);
     assert.equal((await s.staff(r, { target: s.brisk.id }, s.brisk.secret)).status, 401, `${r}: a game secret is no staff session`);
     const mod = await s.staff(r, { target: s.brisk.id, q: 'B' }, s.asy.session);
-    assert.deepEqual([mod.status, mod.body], [403, { error: 'staff-admin' }], r);
+    if (MOD_READS.includes(r)) assert.equal(mod.status, 200, r);
+    else assert.deepEqual([mod.status, mod.body], [403, { error: 'staff-admin' }], r);
   }
   const refused = s.audits('refused');
-  assert.equal(refused.length, PLAYER_ROUTES.length);
+  assert.equal(refused.length, PLAYER_ROUTES.length - MOD_READS.length);
   assert.ok(refused.every((a) => a.outcome === 'denied' && a.role === 'moderator' && JSON.parse(a.detail).need === 'admin'));
-  assert.equal(s.audits('player-read').length + s.audits('players-search').length + s.audits('rename').length, 0, 'nothing read, nothing done');
+  assert.equal(s.audits('rename').length, 0, 'nothing done');
   assert.equal(s.raw.prepare('SELECT handle FROM players WHERE id = ?').get(s.brisk.id).handle, 'Brisk');
 });
 

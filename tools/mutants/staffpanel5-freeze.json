@@ -1,15 +1,5 @@
 [
   {
-    "name": "STAFF-PANEL5-FREEZE-admin-door-open",
-    "file": "server-account/src/staffFreeze.js",
-    "old": "if (ADMIN_ROUTES.has(path) && who.role !== 'admin') {",
-    "new": "if (false) {",
-    "why": "a Moderator freezes",
-    "tests": [
-      "test/server/staffpanel5_freeze.test.js"
-    ]
-  },
-  {
     "name": "STAFF-PANEL5-FREEZE-gate-gone",
     "file": "server-account/src/staffFreeze.js",
     "old": "if (!isFrozen(player, nowS) || ALLOWED.has(path) || readsRecord) return null;",

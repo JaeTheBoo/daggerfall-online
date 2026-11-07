@@ -45,6 +45,8 @@ import { ID_RE } from '../../src/net/identityToken.js';
 
 export const PLAYER_ROUTES = Object.freeze(['/v1/staff/players', '/v1/staff/player', '/v1/staff/player/devices', '/v1/staff/player/signout',
   '/v1/staff/player/rename']);
+/** The doors a Moderator opens here too: read only. */
+export const MOD_READS = Object.freeze(['/v1/staff/players', '/v1/staff/player']);
 /** A profile's tabs, in their usual order - a tie on urgency goes to the earlier. */
 export const PLAYER_TABS = Object.freeze(['overview', 'skills', 'equipment', 'inventories', 'market', 'trades', 'economy', 'history']);
 /** STAFF-BANNED: the search's ban filter - the first the default. */
@@ -516,7 +518,8 @@ async function tabOf(ctx, env, tab, p, chars, body, row) {
  */
 export async function staffPlayers(ctx, env, path, body, who, audit) {
   const { db, nowS } = ctx;
-  if (who.role !== 'admin') {
+  // a Moderator reads (the search and a profile); devices, sign-out everywhere and rename stay an Admin's
+  if (who.role !== 'admin' && !MOD_READS.includes(path)) {
     await audit('refused', null, { path, need: 'admin' }, { outcome: 'denied' }).run();
     return { error: 'staff-admin' };
   }

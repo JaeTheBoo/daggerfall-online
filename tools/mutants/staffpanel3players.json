@@ -2,7 +2,7 @@
   {
     "name": "STAFF-PANEL3-PLAYERS-role-check",
     "file": "server-account/src/staffPlayers.js",
-    "old": "if (who.role !== 'admin') {",
+    "old": "if (who.role !== 'admin' && !MOD_READS.includes(path)) {",
     "new": "if (who.role === 'nobody') {",
     "why": "a Moderator opens a profile",
     "tests": [

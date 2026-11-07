@@ -67,11 +67,10 @@ export const PUSH_RETRY_MAX = 20;
 /** A panel read is written in the audit log once in this long (staff.js STAFF_READ_ROW_S's law). */
 const READ_ROW_S = 10 * 60;
 
-/** The panel's doors (staff.js): freeze and unfreeze, the frozen list and a push again - Admins alone; Talk, a thread
+/** The panel's doors (staff.js): freeze and unfreeze, the frozen list and a push again, Talk, a thread
  *  read, a line sent, a thread closed and the open threads - Admins and Moderators. */
 export const FREEZE_ROUTES = Object.freeze(['/v1/staff/freeze', '/v1/staff/unfreeze', '/v1/staff/freezes', '/v1/staff/freeze-push',
   '/v1/staff/talk', '/v1/staff/chat', '/v1/staff/chat-send', '/v1/staff/chat-close', '/v1/staff/chats']);
-const ADMIN_ROUTES = new Set(['/v1/staff/freeze', '/v1/staff/unfreeze', '/v1/staff/freezes', '/v1/staff/freeze-push']);
 /** The player's own doors to their thread, behind the game's session (index.js). */
 export const STAFF_CHAT_ROUTES = Object.freeze(['/v1/staff-chat/read', '/v1/staff-chat/send']);
 /** The doors a frozen account still opens: signing out, its own account, the realm doors that load the character it looks
@@ -161,10 +160,6 @@ const lineView = (l) => ({ id: l.id, at: l.at, staff: l.staff === 1, text: l.tex
 export async function staffFreeze(ctx, env, path, body, who, audit) {
   const { db, nowS } = ctx;
   const me = who.player;
-  if (ADMIN_ROUTES.has(path) && who.role !== 'admin') {
-    await audit('refused', null, { path, need: 'admin' }, { outcome: 'denied' }).run();
-    return { error: 'staff-admin' };
-  }
 
   if (path === '/v1/staff/freezes') {
     const from = Number.isSafeInteger(body.from) && body.from > 0 ? body.from : 0;
@@ -372,9 +367,9 @@ export async function sweepStaffChat(db, nowS, page) {
 }
 
 /** THE HOME ROLL-UP (the status builder's registry): a freeze or unfreeze not live yet is high, an unanswered player line
- *  medium - Admins alone, as the freeze list is. */
+ *  medium - Admins and Moderators, as the freeze list is. */
 export const HOME_WATCH = Object.freeze({
-  id: 'freeze', label: 'Freeze player', role: 'admin',
+  id: 'freeze', label: 'Freeze player', role: 'moderator',
   /** @param {any} ctx @param {any} _env @param {any} _who @param {number} n */
   async top(ctx, _env, _who, n) {
     const { db, nowS } = ctx;

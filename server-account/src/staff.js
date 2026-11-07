@@ -444,8 +444,8 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (FOLLOW_ROUTES.includes(path)) return staffFollow(ctx, env, path, body, who, audit);   // STAFF-PANEL5-FOLLOW: Admins and Moderators
   // ═══ STAFF-PANEL5-MESSAGE: Message on screen, and each message's state - Admins and Moderators both (staffMessage.js) ═══
   if (MESSAGE_ROUTES.includes(path)) return staffMessage(ctx, env, path, body, who, audit);
-  // ═══ STAFF-EVENT: an event staged, ended or its mini boss called, and the events with their meters - Admins (staffEvents.js) ═══
-  if (EVENT_ROUTES.includes(path)) return who.role === 'admin' ? staffEvents(ctx, env, path, body, who, audit) : denied('staff-admin');
+  // ═══ STAFF-EVENT: an event staged, ended or its mini boss called, and the events with their meters - Admins and Moderators (staffEvents.js) ═══
+  if (EVENT_ROUTES.includes(path)) return staffEvents(ctx, env, path, body, who, audit);
   if (NET_ROUTES.includes(path)) return staffNet(ctx, env, path, body, who, audit);
   if (MONSTER_ROUTES.includes(path)) return staffMonsters(ctx, env, path, body, who, audit);
   if (REACTION_ROUTES.includes(path)) return staffReactions(ctx, env, path, body, who, audit);

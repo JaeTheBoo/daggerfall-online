@@ -1,7 +1,7 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
 // STAFF-EVENT (2026-10-24; net/staffEvent/staffEventLaw.js,
-// bible/11-Multiplayer/Staff-Events.md) - THE PANEL'S EVENT DOORS. Admins only.
+// bible/11-Multiplayer/Staff-Events.md) - THE PANEL'S EVENT DOORS. Admins and Moderators.
 //
 // /v1/staff/event { op } - 'start' stages one (`ev`: the place, the monsters, how many, the meter's kills, the mini boss
 // and its size, whether its fall ends the event, and how many minutes it runs - 0 until it is ended); 'end' ends one and
@@ -163,7 +163,7 @@ const bookOf = (l) =>
 export async function staffEvents(ctx, env, path, body, who, audit) {
   const { db, nowS, subtle, rand } = ctx;
   const me = who.player;
-  if (who.role !== 'admin') return { error: 'staff-admin' };
+  if (who.role !== 'admin' && who.role !== 'moderator') return { error: 'staff-admin' };
 
   /** An order to the hub, and its answer: `{ took, l, why }`. @param {{ op: string, ev?: any, ei?: string }} o */
   const ask = async (o) => {

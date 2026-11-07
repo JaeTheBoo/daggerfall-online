@@ -54,6 +54,7 @@ import { ID_RE, TOKEN_MAX_CHARS } from './identityToken.js';
 import { noteRoom } from './staffFollow.js';
 import { notePlace } from './staffTeleport.js';
 import { staffPlaces, staffHere } from './staffPlaces.js';
+import { TOYBOX_OPTIONS } from '../systems/toybox/toyboxLaw.js'; // the Staff Panel's Toybox page: the options it may run
 import { t } from '../systems/textManager.js'; // STAFF-PULL: Bring to me's fallback line   // STAFF-EVENT: the Events page's place picker
 
 /** The hook's version - the panel reads it and refuses a build it does not know. */
@@ -323,7 +324,7 @@ export function validTags(m) {
  *  STAFF-MAP: and `map?` and `regions?` for the region map (`mapOf()`, net/staffMap.js), whose answers go out by `post`.
  *  STAFF-EVENT: and `places?` and `here?` for the Events page, off `placesOf()` - the game's maps and my map pixel.
  *  STAFF-PILOT: and `pilot`, handed to `pilot(m)` (scenes/staffFollowHost.js). STAFF-PULL: and `pull`, to `pull(sub)`.
- *  @param {any} win @param {() => any} hookOf @param {{ setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout, relink?: (() => void) | null, now?: () => number, mapOf?: () => any, placesOf?: () => any, pilot?: ((m: any) => void) | null, pull?: ((sub: string) => Promise<string>) | null }} [t] */
+ *  @param {any} win @param {() => any} hookOf @param {{ setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout, relink?: (() => void) | null, now?: () => number, mapOf?: () => any, placesOf?: () => any, pilot?: ((m: any) => void) | null, pull?: ((sub: string) => Promise<string>) | null, toybox?: ((opt: string) => any) | null }} [t] */
 export function staffHookDoor(
   win,
   hookOf,
@@ -336,6 +337,7 @@ export function staffHookDoor(
     placesOf = () => null,
     pilot = null,
     pull = null,
+    toybox = null,
   } = {},
 ) {
   /** @type {Map<string, (tok: string|null) => void>} */
@@ -385,7 +387,12 @@ export function staffHookDoor(
       seen = true;
       pilot(m);
     } // STAFF-PILOT: Play as boss / Leave boss - { on, ev } in; { on, ev, boss } or { on: false, ev, why } back (Staff-Events.md section 10). PILOT-ECHO: my own answer comes back on this window too - heard as an ask it started the steering again on every pass, the panel redrew and called a boss each time, and Leave boss lost to the next pass
-    else if (m.dfoStaff === 'pull' && pull && typeof m.sub === 'string' && ID_RE.test(m.sub)) {
+    else if (m.dfoStaff === 'toybox' && toybox && TOYBOX_OPTIONS.some((o) => o.id === m.opt)) {
+      // { dfoStaff: 'toybox', opt } - the Staff Panel's Toybox page: the game's toybox opens and runs that option, so
+      // every check its own button makes (the glyph, the relay, the service) is made the same
+      seen = true;
+      toybox(m.opt);
+    } else if (m.dfoStaff === 'pull' && pull && typeof m.sub === 'string' && ID_RE.test(m.sub)) {
       // STAFF-PULL (2026-10-28; scenes/staffPullHost.js), no version bump:
       // { dfoStaff: 'pull', sub } -> { dfoStaff: 'pulled', sub, ok, line } - that account's player brought to me, `line`
       // what happened in words; a hook before it says nothing

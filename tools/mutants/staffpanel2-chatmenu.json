@@ -1,15 +1,5 @@
 [
   {
-    "name": "STAFF-PANEL2-CHATMENU-freeze-for-moderator",
-    "file": "src/scenes/chatSafetyHost.js",
-    "old": "'mute', ...(admin ? ['freeze'] : []), 'ban'",
-    "new": "'mute', ...(true ? ['freeze'] : []), 'ban'",
-    "why": "a Moderator's line menu offers Freeze, an Admin's act",
-    "tests": [
-      "test/net/safety/safe_client.test.js"
-    ]
-  },
-  {
     "name": "STAFF-PANEL2-CHATMENU-no-tp",
     "file": "src/scenes/chatSafetyHost.js",
     "old": "return ['follow', 'tp', 'message',",
@@ -22,8 +12,8 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-shield-no-acts",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  if (!admin && !fang && !g.includes('mod')) return [];",
-    "new": "  if (!admin && !fang) return [];",
+    "old": "  if (!g.includes('dev') && !g.includes('shadowfang') && !g.includes('mod')) return [];",
+    "new": "  if (!g.includes('dev') && !g.includes('shadowfang')) return [];",
     "why": "a Moderator (the shield) gets no acts - and keeps Report",
     "tests": [
       "test/net/safety/safe_client.test.js"
@@ -32,7 +22,7 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-anyone-acts",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  if (!admin && !fang && !g.includes('mod')) return [];",
+    "old": "  if (!g.includes('dev') && !g.includes('shadowfang') && !g.includes('mod')) return [];",
     "new": "  if (false) return [];",
     "why": "a player or a Dungeon Master gets staff acts and loses Report",
     "tests": [

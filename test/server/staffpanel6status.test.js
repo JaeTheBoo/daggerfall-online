@@ -384,11 +384,11 @@ test('STAFF-PANEL6-STATUS: HOME - the top n of each watch the caller may see, wo
   assert.deepEqual(admin.watches.find((x) => x.id === 'boom'), { id: 'boom', label: 'boom', items: [], high: 0, total: 0, more: 0, failed: true });
   const mod = await homeOf({}, {}, { player: {}, role: 'moderator' }, 10, list);
   assert.ok(!mod.watches.some((x) => x.id === 'admins'), 'an Admin\'s watch is not a Moderator\'s');
-  assert.deepEqual(HOME_WATCHES.map((x) => [x.id, x.role]), [['reports', 'moderator'], ['economy', 'admin'], ['gains', 'admin'], ['contested', 'admin'], ['bursts', 'admin'], ['monsters', 'admin'], ['freeze', 'admin'], ['watchlist', 'moderator'], ['status', 'admin']]);   // every staff module's watch, the design's Home order (PIN MOVED, STAFF-PANEL5: the feeds' two and the freeze's)
+  assert.deepEqual(HOME_WATCHES.map((x) => [x.id, x.role]), [['reports', 'moderator'], ['economy', 'admin'], ['gains', 'admin'], ['contested', 'admin'], ['bursts', 'admin'], ['monsters', 'admin'], ['freeze', 'moderator'], ['watchlist', 'moderator'], ['status', 'admin']]);   // every staff module's watch, the design's Home order (PIN MOVED, STAFF-PANEL5: the feeds' two and the freeze's)
   assert.equal(HOME_WATCHES[0], REPORTS_WATCH);
 });
 
-test('STAFF-PANEL6-STATUS: HOME through the Worker - the Reports watch ranked as the Reports list ranks it; a Moderator sees Reports and their own Watchlist only; the read written down once', async () => {
+test('STAFF-PANEL6-STATUS: HOME through the Worker - the Reports watch ranked as the Reports list ranks it; a Moderator sees Freeze, Reports and their own Watchlist only; the read written down once', async () => {
   const s = await stand();
   try {
     const a = await s.registered('Troll'), b = await s.registered('Sylvia'), c = await s.registered('Quiet');
@@ -398,7 +398,7 @@ test('STAFF-PANEL6-STATUS: HOME through the Worker - the Reports watch ranked as
     const r = await s.staff('/v1/staff/home', {}, s.asy.session);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.n, 5, 'five unsaid');
-    assert.deepEqual(r.body.watches.map((x) => x.id).sort(), ['reports', 'watchlist'], 'a Moderator: Reports and their own Watchlist only');
+    assert.deepEqual(r.body.watches.map((x) => x.id).sort(), ['freeze', 'reports', 'watchlist'], 'a Moderator: Freeze, Reports and their own Watchlist only');
     const rep = r.body.watches[0];
     assert.deepEqual([rep.high, rep.total, rep.more], [2, 3, 0]);
     // two high: the older first (staffCases.js: inside a level, oldest first)
