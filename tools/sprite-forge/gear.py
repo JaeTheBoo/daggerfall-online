@@ -150,7 +150,7 @@ def build_sword(M, metal='Steel'):
 # of each metal is seen from either view
 AXE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON08-shape.json')
 AXE_BUTT = 0.12   # the haft past the hand, to its butt
-AXE_FLATS_LIFT = {'Ebony': 0.45, 'Daedric': 0.45}   # an axe's dark flats, this share of the way to its blade
+AXE_FLATS_LIFT = {'Ebony': 0.45, 'Daedric': 0.3}   # an axe's dark flats, this share of the way to its blade
 AXE_THONG = (104, 74, 46)   # a wound haft's leather thongs, paler than its wood
 # each metal's grip at the hand: its section's wrap (metals.grip) and its butt cap's profile (radius, height over
 # the butt's foot), in the makers' language of the metal's sword
