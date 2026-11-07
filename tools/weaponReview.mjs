@@ -18,7 +18,7 @@ import { composeLayers, BARE_HAND_DYE } from '../src/combat/handLayers.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../src/characters/dyes.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../src/characters/weapons.js';
 import { MATERIAL_NAMES } from '../src/systems/item/itemInfo.js';
-import { composeFrame } from '../src/systems/studioArt/forgeLayers.js';
+import { composeFrame, layerCellOf } from '../src/systems/studioArt/forgeLayers.js';
 import { setDfLookPalette } from '../src/world/dfLook.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +33,7 @@ const WEAPONS = {
   staff: { file: 'WEAPON01', third: (m) => `staff_${m}`, anims: ['idle_staff', 'walk_staff', 'attack_staff'] },
   dagger: { file: 'WEAPON02', layered: true, third: (m) => `dagger_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
   longblade: { file: 'WEAPON04', third: (m) => `sword_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
-  mace: { file: 'WEAPON05', third: (m) => `mace_${m}`, anims: ['idle', 'walk', 'attack_axe'] },
+  mace: { file: 'WEAPON05', third: (m) => `mace_${m}`, anims: ['idle', 'walk', 'attack_sword'] },
   flail: { file: 'WEAPON06', third: (m) => `flail_${m}`, anims: ['idle', 'walk', 'attack_axe'] },
   warhammer: { file: 'WEAPON07', third: (m) => `warhammer_${m}`, anims: ['idle', 'walk', 'attack_axe'] },
   battleaxe: { file: 'WEAPON08', third: (m) => `axe_${m}`, anims: ['idle', 'walk', 'attack_axe'] },
@@ -132,7 +132,7 @@ function crop(pic, [x0, y0, x1, y1]) {
 function cellOf(body, layer, anim, view, key) {
   const strip = studioPicture(`forge/layers/${body}/${layer}_${anim}.png`);
   if (!strip) return null;
-  const [w, h] = LOOKS.bodies[body].anims[anim].cell;
+  const [w, h] = layerCellOf(LOOKS, body, layer, anim).cell;   // a layer drawn past its animation's cell has its own
   return crop(strip, [key * w, view * h, key * w + w, view * h + h]);
 }
 
@@ -142,7 +142,7 @@ async function heldBy(body, layer, metal, anim, view, key) {
   if (!LOOKS.bodies[body].layers[layer]?.includes(anim)) return null;
   const strip = async (path) => studioPicture(path);
   const look = { body, gear: [], weapon: layer, dyes: LOOKS.dye?.includes(layer) ? { [layer]: weaponDyeColor(WEAPON_MATERIALS[metal]) } : {} };
-  const { cell, root } = LOOKS.bodies[body].anims[anim];
+  const { cell, root } = layerCellOf(LOOKS, body, layer, anim);   // the weapon's own cell, where it is drawn past the body's
   const pic = await composeFrame(look, anim, view, key, cell, root, strip, LOOKS);   // the canvas is the cell: one place
   const figure = boxOf(pic, 2), held = boxOf(cellOf(body, layer, anim, view, key) ?? pic, 3);
   return { figure: figure ? crop(pic, figure) : pic, close: held ? crop(pic, held) : pic };
