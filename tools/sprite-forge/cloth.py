@@ -186,14 +186,16 @@ class Cloth:
         return Xn, X + kick
 
 
-def _held(key, R, c):
-    """A key's surfaces, pins and air as the frame (`R` its axes, `c` its origin) it is carried in sees them."""
+def _held(key, R, c, follow):
+    """A key's surfaces, pins and air as the frame (`R` its axes, `c` its origin) it is carried in sees them, and its
+    gravity `follow` of the way from the world's down to the frame's own (its -Z)."""
+    g = (1 - follow) * (GRAVITY @ R) + follow * np.array([0.0, 0.0, -9.81])
     return {**key, 'P': (key['P'] - c) @ R, 'N': key['N'] @ R, 'pin': (key['pin'] - c) @ R, 'wind': key['wind'] @ R,
-            'gravity': GRAVITY @ R}
+            'gravity': g * 9.81 / max(np.linalg.norm(g), 1e-9)}
 
 
 def carry(cloth, X, keys, pins, per_key, loop, margin=0.012, friction=0.35, damp=1.2, settle=420, cycles=3,
-          step_reach=0.006, frames=None, rest=0):
+          step_reach=0.006, frames=None, rest=0, follow=0.0):
     """`cloth` hung from first guess `X` (its points, rows by columns) and carried through `keys`: each a dict of the
     surfaces it lies on (`P` points, `N` the way out of each, the same points in every key, `open` those open to the
     air there), where its `pins` are sewn (`pin`), and the air's flow past it (`wind`). It first settles on the first
@@ -203,10 +205,11 @@ def carry(cloth, X, keys, pins, per_key, loop, margin=0.012, friction=0.35, damp
 
     `frames` (one a key, each its axes and origin): it is carried in what holds it (a cloak in the chest), which moves
     it as it moves, so a body turned or set down elsewhere from key to key, as a sprite's fitted poses are, never
-    throws it; gravity turns in that frame as the body leans."""
+    throws it; gravity turns in that frame as the body leans, `follow` of the way back toward the frame's own down,
+    so a body leant far over keeps the cloth along it as a sprite draws it."""
     X = np.array(X, float).reshape(-1, 3)
     if frames is not None:
-        keys = [_held(k, R, c) for k, (R, c) in zip(keys, frames)]
+        keys = [_held(k, R, c, follow) for k, (R, c) in zip(keys, frames)]
         X = (X - frames[0][1]) @ frames[0][0]
     else:
         keys = [{**k, 'gravity': GRAVITY} for k in keys]

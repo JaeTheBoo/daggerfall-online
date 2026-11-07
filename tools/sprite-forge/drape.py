@@ -595,7 +595,7 @@ class Cloak(Drape):
         frames = [(np.array(w['chest'])[:3, :3], np.array(w['neck'])[:3, 3]) for w in Ws]   # carried in the chest
         self.states = cloth.carry(self.cloth, X, keys, np.arange(self.yoke_rows * self.cols), pace,
                                   loop and len(shots) > 1, margin=self.ease, friction=1.0, damp=2.0, settle=settle,
-                                  frames=frames, rest=100, cycles=2)
+                                  frames=frames, rest=100, cycles=2, follow=0.5)
         self.warm = (anim, self.states[0], Ws[0])
 
     def update(self, W, fighter):
