@@ -88,8 +88,9 @@ const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) 
 /** How much nearer an armour piece is drawn over a layer of lower order on the torso (forgeLooks.json `cover`): a
  *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
 const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
-/** How far behind a weapon worn on the body a drape may lie and still be drawn over it (forgeLooks.json `under`): a
- *  cloak hung over a sheath or a quiver covers it, while a cloak's far side, a body's depth behind, never does. */
+/** How far apart a weapon worn on the body and a drape may lie and the outer of them still be drawn over the other
+ *  (forgeLooks.json `under`), the outer by order: a cloak hung over a sheath or a quiver covers it, and a sheath hangs
+ *  over a tunic's or a robe's skirt; a body's depth apart, neither does. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
@@ -169,8 +170,14 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
             if (cover && bestBias[at] < bias) mine = cover;
             else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
           }
-          if (part === PART.drape) mine += bestUnder[at];   // a drape over a worn weapon under it
-          if (bestPart[at] === PART.drape) theirs += under;
+          if (part === PART.drape && bestUnder[at]) {   // a drape and a worn weapon: the outer over the other
+            if (bias > bestBias[at]) mine += bestUnder[at];
+            else theirs += bestUnder[at];
+          }
+          if (bestPart[at] === PART.drape && under) {
+            if (bestBias[at] > bias) theirs += under;
+            else mine += under;
+          }
           if (lies - mine >= best[at] - theirs) continue;
         }
         best[at] = lies;

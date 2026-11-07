@@ -645,7 +645,28 @@ is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and 
 Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the painted face under it (`face_<set>`).
 Armour on the body hangs the drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
-either is.
+either is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty
+sheath or quiver while it is drawn.
+
+### Weapons worn on the body
+
+`tools/sprite-forge/sheaths.py` hangs a weapon not in the hand on the body, where the Morrowind body's Weapon
+Sheathing hangs it (`06-Systems/Weapon-Sheathing.md`). A dagger or a sword sits in its sheath at the front of the left
+hip and runs back and down past it. A great sword hangs down the back, its grip over the right shoulder. An axe rides
+the back, its head behind the right shoulder blade. A staff lies across the back, its head over the right shoulder. A
+bow, braced and strung, lies flat across the back with the quiver over it, the arrows up past the right shoulder.
+Each is two layers: `sheath_<kind>` while sheathed, and the empty sheath (`scabbard_<kind>`) or the quiver while the
+weapon is drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
+
+Each piece rides the pelvis or the chest, so it moves with the body. It is pushed out until it lies 1.5 cm clear of
+the body and of every armour set worn at once (`layers.py` `envelope`), so no plate or cloth shows through it on any
+set. The arms are left out: they swing past a sheath, not under it. The quiver is pushed clear of the bow as well. A
+worn weapon that passes its animation's cell, as a staff's head does, has a cell of its own.
+
+A worn weapon's order lies between a skirt's and a cloak's. Where it meets a drape within 20 cm (`forgeLooks.json`
+`under`), the outer of them by order is drawn over the other (`forgeLayers.js`). A cloak hung over a sheath or a
+quiver covers it, and a sheath hangs over a tunic's or a robe's skirt, as its belt holds it there. A body's depth
+apart, each is drawn as it lies.
 
 ### Races
 
@@ -823,6 +844,8 @@ tables and sizes are read as they are.
   the Argonian's bodies
 - `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, a look's
   race composed, and a beast's own body
+- `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
+  drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn
 - `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
   - its layers drawn where the sword is, and its strips and first-person frames in the folder
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
@@ -850,6 +873,8 @@ tables and sizes are read as they are.
 
 - A player's or a peer's look by what they wear (`wornLook`) and their race (`forgeRaceOf`) is not drawn yet: their
   sprite is still their class's archive. The layers, their order, dye and skins, and the look stand ready.
+- A sheathed weapon is one make for every metal: the sword's hilt, the class staff and axe, the long bow. Each metal's
+  own hilt waits on its third-person sword and dagger.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives

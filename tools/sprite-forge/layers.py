@@ -526,7 +526,8 @@ def build_layers(body, classify, want=None):
         holder = Bare(body, 'axe')
         made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
         worn = sheaths.hang_all(holder, made, sheaths.envelope_points(envelope(body)))
-        out += [Layer(name, holder, obs, classify, under=sheaths.UNDER) for name, obs in worn.items()]
+        out += [Layer(name, holder, obs, classify, order=sheaths.ORDER, under=sheaths.UNDER)
+                for name, obs in worn.items()]
     holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
     for m in SHIELD_METALS if not want or set(want) & set(OFFHAND_LAYERS) else ():
         A = armour.palette(m or 'Iron', holder.M)
@@ -833,6 +834,9 @@ def main():
             cell, root = cells[anim]['cell'], cells[anim]['root']
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
         own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
+        # a worn weapon past the animation's cell (a staff's head over the body's) has a cell of its own, round it
+        worn = beastfolk.own_cells({n: rows for n, rows in works.items() if n in SHEATH_LAYERS}, cell, root)
+        own.update({n: got for n, got in worn.items() if list(got) != [cell, root]})
         for name, rows in works.items():
             rgba, zimg = strip(rows, *own.get(name, (cell, root)))
             if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `layerCellOf`)

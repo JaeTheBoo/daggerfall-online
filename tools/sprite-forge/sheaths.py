@@ -6,9 +6,10 @@ shoulder. Morrowind's units are 0.014 m on the forge's body (its pelvis and head
 forge's at 0.97 and 1.57 m), its +Y ahead the forge's -Y and its -X left the forge's +X.
 
 Each piece is rigid on the joint it rides (the pelvis or the chest, gear.py `hang`), so it moves with the body, and is
-pushed out until it lies clear of every armour set worn at once (layers.py `envelope`), so no plate or cloth shows
-through it. It rides the trunk's part, not a weapon's, so a cloak hung over it is drawn over it (forgeLayers.js
-`ordersMeet`). A worn weapon is two layers: sheathed (`sheath_<kind>`, the weapon in its sheath) and drawn (the empty
+pushed out until it lies clear of the body and every armour set worn at once (layers.py `envelope`), so no plate or
+cloth shows through it; not of the arms, which swing past it. It rides the trunk's part, not a weapon's, and its order
+lies between a skirt's and a cloak's: a cloak hung over it is drawn over it, and it hangs over a skirt (forgeLayers.js
+`under`). A worn weapon is two layers: sheathed (`sheath_<kind>`, the weapon in its sheath) and drawn (the empty
 sheath, `scabbard_<kind>`, or the quiver alone), worn while the weapon is in the hand.
 
 Points and ways are in body space, as poses.py's: the ground under the body, +X its left, -Y ahead, +Z up."""
@@ -16,6 +17,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 import armour
+import clothes
 import gear
 from body import coords
 from rig import rest
@@ -26,18 +28,21 @@ from shapes import tube_path
 HOLDS = {
     'hip': ('pelvis', (0.151, -0.084, 1.112), (0.11, 0.63, -0.77), (0.0, -0.77, -0.63), (1.0, 0.25, 0.0)),
     'back': ('chest', (-0.083, 0.139, 1.506), (0.18, 0.03, -0.98), (0.98, 0.0, 0.18), (0.0, 1.0, 0.0)),
-    # an axe or a staff head up behind the right shoulder, as a sword's grip is
-    'back_up': ('chest', (-0.06, 0.15, 1.16), (-0.25, 0.02, 0.97), (0.97, 0.0, 0.25), (0.0, 1.0, 0.0)),
+    # an axe's head up behind the right shoulder blade, its haft down the back; a staff's head over the right shoulder
+    'back_up': ('chest', (0.04, 0.15, 0.83), (-0.22, 0.02, 0.975), (0.975, 0.0, 0.22), (0.0, 1.0, 0.0)),
     'staff': ('chest', (0.0, 0.15, 1.20), (-0.55, 0.0, 0.83), (0.83, 0.0, 0.55), (0.0, 1.0, 0.0)),
-    'bow': ('chest', (0.02, 0.15, 1.25), (0.5, 0.0, 0.87), (-0.87, 0.0, 0.5), (0.0, 1.0, 0.0)),
+    # a bow flat on the back from the right hip up over the left shoulder, its string toward the left hip; the quiver
+    # over it, the arrows up past the right shoulder
+    'bow': ('chest', (0.02, 0.15, 1.25), (0.5, 0.0, 0.87), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
     'quiver': ('chest', (-0.10, 0.16, 1.24), (-0.22, 0.06, 0.97), (0.97, 0.0, 0.22), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.015   # how far a sheath lies off the nearest armour
-UNDER = 0.2     # how far behind a worn weapon a cloak may hang and still lie over it (forgeLayers.js `under`): past a
-                # quiver's depth, short of a body's
+UNDER = 0.2     # how far apart a worn weapon and a drape may lie and the outer still lie over the other (forgeLayers.js
+                # `under`): past a quiver's depth off a cloak, or a skirt's flare past a sheath, short of a body's
+ORDER = (clothes.ORDER['drape'] + clothes.ORDER['cloak']) / 2   # its order: over a skirt, under a cloak
 
 # each kind's sheath: its hold, the scale of its hilt, the length of its sheath from the guard, its girth
-SWORDS = {'dagger': ('hip', 0.75, 0.30, 0.014), 'sword': ('hip', 1.0, 0.86, 0.018),
+SWORDS = {'dagger': ('hip', 0.55, 0.30, 0.014), 'sword': ('hip', 1.0, 0.86, 0.018),
           'greatsword': ('back', 1.2, 1.15, 0.022)}
 
 
@@ -99,25 +104,48 @@ def _quiver(M, A):
     return obs
 
 
+def _bow(M):
+    """The long bow braced as the held one is (shape.py `transform`, the body's own bend) and strung, in its frame."""
+    import shape
+    obs = gear.build_bow(M)
+    for ob in obs:
+        ob.data.vertices.foreach_set('co', shape.transform('bow', coords(ob.data)).ravel())
+        ob.data.update()
+    a, b = gear.bow_tips()
+    return obs + [gear.string_mesh(M, a, (a + b) / 2, b)]
+
+
 def build(M, A):
-    """Every worn weapon: {layer: [(object, joint)]}, each object laid in body space where its hold lays it, before it
-    is pushed clear (`clear`) and hung on its joint."""
+    """Every worn weapon: {layer: [(hold, [object])]}, each piece laid in body space where its hold lays it, before
+    it is pushed clear (`hang_all`) and hung on its joint. A layer's pieces are pushed clear in turn, each of those
+    before it too: the quiver over the bow."""
     out = {}
     for kind in SWORDS:
         for sheathed in (True, False):
             hold, obs = _sword(kind, M, A, sheathed)
-            out[f'{"sheath" if sheathed else "scabbard"}_{kind}'] = (hold, _laid(obs, frame(hold)))
-    out['sheath_axe'] = ('back_up', _laid(gear.build_axe(M), frame('back_up')))
-    out['sheath_staff'] = ('staff', _laid(gear.build_staff(M), frame('staff')))
-    out['sheath_bow'] = ('bow', _laid(gear.build_bow(M), frame('bow')) + _laid(_quiver(M, A), frame('quiver')))
-    out['quiver'] = ('quiver', _laid(_quiver(M, A), frame('quiver')))
+            out[f'{"sheath" if sheathed else "scabbard"}_{kind}'] = [(hold, _laid(obs, frame(hold)))]
+    out['sheath_axe'] = [('back_up', _laid(gear.build_axe(M), frame('back_up')))]
+    out['sheath_staff'] = [('staff', _laid(gear.build_staff(M), frame('staff')))]
+    out['sheath_bow'] = [('bow', _laid(_bow(M), frame('bow'))), ('quiver', _laid(_quiver(M, A), frame('quiver')))]
+    out['quiver'] = [('quiver', _laid(_quiver(M, A), frame('quiver')))]
     return out
 
 
+ARMS = ('uarm', 'farm', 'hand')   # what swings past a worn weapon, never what it lies on
+
+
+def _trunk(sk):
+    """A skin's points at rest, but those the arms carry."""
+    arm = [k for k, j in enumerate(sk.joints) if j.split('_')[0] in ARMS]
+    return sk.rest[sk.w[:, arm].sum(axis=1) < 0.5] if arm else sk.rest
+
+
 def envelope_points(E):
-    """Every point of what `E` wears (layers.py `envelope`, every armour set at once), at rest, in body space."""
-    pts = [sk.rest for sk in E.skins[1:]]
-    pts += [coords(ob.data) + np.array(rest(j)) for ob, j in E.parts if ob.name.startswith('armour_')]
+    """Every point of the body and what `E` wears (layers.py `envelope`, every armour set at once), at rest, in body
+    space, but the arms': a sword at the hip hangs inside the arm's swing, as a belt's does."""
+    pts = [_trunk(sk) for sk in E.skins]
+    pts += [coords(ob.data) + np.array(rest(j)) for ob, j in E.parts
+            if ob.name.startswith('armour_') and j.split('_')[0] not in ARMS]
     return np.concatenate(pts) if pts else np.zeros((0, 3))
 
 
@@ -142,12 +170,14 @@ def clear(obs, hold, env):
 def hang_all(holder, made, env):
     """Each worn weapon pushed clear of `env` and hung on its joint in `holder`'s parts: {layer: [object]}."""
     layers = {}
-    for name, (hold, obs) in made.items():
-        clear(obs, hold, env)
-        joint = HOLDS[hold][0]
-        for ob in obs:
-            gear.hang(holder.parts, ob, joint)
-        layers[name] = obs
+    for name, pieces in made.items():
+        layers[name], seen = [], env
+        for hold, obs in pieces:
+            clear(obs, hold, seen)
+            seen = np.concatenate([seen] + [coords(ob.data) for ob in obs])
+            for ob in obs:
+                gear.hang(holder.parts, ob, HOLDS[hold][0])
+            layers[name] += obs
     return layers
 
 
