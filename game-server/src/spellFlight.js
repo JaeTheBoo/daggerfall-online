@@ -39,6 +39,8 @@ function landings(spell, land) {
 /** The door RoomSpells flies its missiles through (spells.js `flight`), on a room's `flights`. */
 export function spellFlight(flights) {
   return {
+    /** Whether a missile of `owner`'s would be refused now (missiles.js refuses), so its cast is refused first. */
+    refuses: (owner) => flights.refuses(owner),
     /** A seat's missile: `shot` as its cast was judged (the spell, the eye and the unit aim). Answers the flight, or
      *  null when the room's flights are full of others'. */
     spell({ seat, shot, land }) {

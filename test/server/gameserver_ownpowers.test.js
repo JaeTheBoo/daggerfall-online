@@ -272,7 +272,8 @@ test('riders: the client lands a gain\'s magicka on its player, and a rider\'s b
 
 test('reflect: a reflection lands from a self cast the server judged, in its duration, or from an item that casts one while held', { skip }, async () => {
   const { foes, used: [f], book } = await room([[1.2, 0, 0]]);
-  foes.rolls = () => 0.99;
+  // Every roll passes, so each source the server sees reflects.
+  foes.rolls = () => 0;
   const mirror = [...book.values()].find((sp) => sp.rangeType === 0 && sp.effects.some((e) => e.type >= 0 && isSpellReflectionEffect(e)));
   assert.ok(mirror, 'a stock Spell Reflection');
   const seat = caster([0, 0, 0], [mirror]);

@@ -369,12 +369,12 @@ export function readGsLoot(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, bk?: number, bh?: number, sl?: number }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
  * miss), `far` (it did not reach), `mh` (each monster hit that set off its rider), `pt` (its blade's poison, or null)
  * and `bp` (the body part, or -1). A shaft has `arrow` (`k` 'arrow' on the wire), and `ra` when it is the player's to
- * keep. A spell has `sp` (the foe's spell's index) or `bk` and `bh` (this player's own, reflected), and `sl`, its level.
- */
+ * keep. A spell has `sp` (the foe's, with `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk`
+ * and `bh` (this player's own, reflected), and `sl`, its level. */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
 export function readGsHarm(/** @type {any} */ frame) {
@@ -397,10 +397,12 @@ export function readGsHarm(/** @type {any} */ frame) {
 /** A harm's spell fields, `{}` for a blow that carries none, or null for a malformed one. */
 function harmSpell(/** @type {any} */ frame) {
   const own = frame.bk != null || frame.bh != null;
+  if (frame.rf != null && (frame.sp == null || (frame.rf !== 0 && frame.rf !== 1))) return null;
   if (frame.sp == null && !own) return {};
   if (frame.sp != null && own) return null;
   if (!(count(frame.sl) && frame.sl >= 1 && frame.sl <= FOE_LEVEL_MAX)) return null;
-  if (frame.sp != null) return count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX ? { sp: frame.sp, sl: frame.sl } : null;
+  const rf = frame.rf != null ? { rf: /** @type {0|1} */ (frame.rf) } : {};
+  if (frame.sp != null) return count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX ? { sp: frame.sp, sl: frame.sl, ...rf } : null;
   return count(frame.bk) && frame.bk < GS_BOOK_MAX && uint32(frame.bh) ? { bk: frame.bk, bh: frame.bh, sl: frame.sl } : null;
 }
 

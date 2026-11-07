@@ -24,7 +24,8 @@ import { enemyArrowOrigin, enemyTransformPoint, arrowAimDirection } from '../../
 import { BOW_NUM_FRAMES, CLASSIC_UPDATE_INTERVAL, MAX_BOW_HELD_DRAWN_SECONDS } from '../../src/characters/weaponStates.js';
 import { orbArchiveFor } from '../../src/characters/thunderlockIds.js';
 import { takeAimedShot, aimedDirection, aimedArrowMeta, aimedBlowInfo } from '../../src/scenes/hostCombat.js';
-import { ammoCountFor } from '../../src/systems/inventory.js';
+import { isSummoned, ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { ammoTemplateFor } from '../../src/characters/thunderlockIds.js';
 import { foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
 import { armsOk, siegeIsBow } from '../../src/net/siege/siegeRef.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
@@ -67,6 +68,21 @@ function sees(collider, from, to) {
 /** Whether a record's piece is one the shared rolls can read: its lines, where it has any, each a line. */
 export const wellFormed = (item) =>
   item != null && typeof item === 'object' && (item.affixes == null || (Array.isArray(item.affixes) && item.affixes.every((line) => line != null && typeof line === 'object')));
+
+/**
+ * The real rounds a record's pack holds for `bow`: the ammunition it spends (spendAmmoFor), never a conjured or a quest
+ * round. A stack that reads no whole count holds none.
+ */
+export function realRoundsOf(items, bow) {
+  const template = ammoTemplateFor(bow) ?? ARROW_TEMPLATE;
+  let n = 0;
+  for (const it of Array.isArray(items) ? items : []) {
+    if (it?.group !== 'Weapons' || it.templateIndex !== template || it.questItem || isSummoned(it)) continue;
+    const count = it.stackCount ?? 1;
+    if (Number.isFinite(count) && count > 0) n += count;
+  }
+  return n;
+}
 
 /** The key a seat's shot clocks are kept by: its account and its record's character, or its account alone. */
 const shotKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
@@ -137,7 +153,7 @@ export class RoomShots {
   /** @param {import('./foes.js').RoomFoes} room the room's foes: their walls, rolls, log and landing */
   constructor(room) {
     this.room = room;
-    this.flights = new Flights({ collider: room.level.collider });
+    this.flights = new Flights({ collider: room.level.collider, log: (line) => room.log(line) });
     /** Per character (shotKeyOf): what it loosed, landed and had refused, and its clocks, the least lately heard first. */
     this.seats = new Map();
     /** A Volley's shafts still to fall, each with the room time it goes at. */
@@ -223,11 +239,15 @@ export class RoomShots {
       if (off > 1e-6 && this.room.level.collider.raycast(eye, [d[0] / off, d[1] / off, d[2] / off], off) < off) return this._refuse(seat, s, 'a loose point past a wall');
     }
     if (technique && nowMs < (s.ready.get(technique.slot) ?? -Infinity)) return this._refuse(seat, s, 'a technique before its cooldown');
+    // A room full of others' flights refuses before anything is spent: the bank, a cooldown, the draw's clock or a round.
+    if (this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
     if (technique) s.ready.set(technique.slot, nowMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
     const gun = !!orbArchiveFor(bow);
-    // The draw is held to the server's clock since the last shot the weapon itself loosed, with the seat's slack.
-    const drawn = nowMs - s.drawnMs + SHOT_CLOCK_SLACK_MS;
+    // A technique has no draw: the client's bow machine is cut for it (playerWeapon.js techniqueStrike). Any other is
+    // held to the server's clock since the weapon last loosed, with the seat's slack. Every loose starts that clock again.
+    const drawMs = technique ? 0 : Math.min(shot.drawMs, DRAW_MS_MOST, nowMs - s.drawnMs + SHOT_CLOCK_SLACK_MS);
+    s.drawnMs = nowMs;
     // A bow's own shot alone takes BOW-FAST's stacks and its pull, on the server's own gap, as the client stamps them;
     // a gun's and a technique's carry neither and leave the chain as it stood.
     let fast = 0;
@@ -239,15 +259,13 @@ export class RoomShots {
       fast = s.stacks;
       pull = kind.pull;
     }
-    if (!technique) s.drawnMs = nowMs;
     const off = !!shot.offHand && seat.sheetFrom === 'record' && holdsPair(seat.sheet);
-    const data = { seat, weapon: bow, fast, pull, off, summoned: shot.summoned, drawMs: Math.min(shot.drawMs, DRAW_MS_MOST, drawn) };
+    const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs };
     const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
     if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
-    this._spend(seat, s, bow);
+    const summoned = !this._spend(seat, s, bow, shot.summoned);
     const pierce = technique ? { technique: { id: technique.id, mult: technique.mult, pierce: technique.rule.through ?? 1 } } : null;
-    const flight = this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
-    if (!flight) return this._refuse(seat, s, 'a room full of shots');
+    const flight = this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, summoned, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
     s.flown++;
     return flight;
   }
@@ -272,8 +290,7 @@ export class RoomShots {
     const { shafts } = volleyShafts(technique.rule, fall.centre, feet, fall.shafts, fall.turn, this.room.level.collider);
     let first = null;
     for (let i = 0; i < shafts.length; i++) {
-      this._spend(seat, s, bow);
-      const summoned = ((fall.conjured >> i) & 1) === 1;
+      const summoned = !this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1);
       const shot = { seat, from: shafts[i].from, dir: shafts[i].dir, data: { ...data, summoned, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };
       if (i === 0) {
         first = this._launchShot(shot);
@@ -283,26 +300,41 @@ export class RoomShots {
     return first;
   }
 
-  /** The Volley's shafts whose time has come, launched; a seat that left looses none. */
+  /**
+   * The Volley's shafts whose time has come, launched; a seat that left looses none. One a room full of others'
+   * flights refuses is counted, and the round it spent is given back.
+   */
   _fall(nowMs) {
     let kept = 0;
     for (const shot of this.falling) {
       if (shot.dueMs > nowMs) this.falling[kept++] = shot;
-      else if (!shot.seat.left && this._launchShot(shot)) this._seat(shot.seat, nowMs).flown++;
+      else if (!shot.seat.left) {
+        const s = this._seat(shot.seat, nowMs);
+        if (this._launchShot(shot)) s.flown++;
+        else {
+          if (!shot.data.summoned && s.spent > 0) s.spent--;
+          this._refuse(shot.seat, s, 'a room full of shots');
+        }
+      }
     }
     this.falling.length = kept;
   }
 
   /**
-   * One round spent from the count the seat's record began with, and the arrows foes' shafts gave it since. The server
-   * never sees an arrow picked up, so a shot past the count is told once and flown.
+   * A shaft's round, from the real rounds the seat's record began with and the arrows foes' shafts gave it since.
+   * Answers whether it spent one: only such a shaft may lodge. A seat with no record spends none. A round the client
+   * says was conjured spends none: the server cannot see one made since the save, and the word only waives a lodge.
+   * The server never sees an arrow picked up or bought, so a shot past the count is told once and flown as conjured.
    */
-  _spend(seat, s, bow) {
-    if (seat.sheetFrom !== 'record') return;
-    s.arrows ??= ammoCountFor(seat.sheet?.items, bow);
-    s.spent++;
-    if (s.spent <= s.arrows + s.kept) return;
+  _spend(seat, s, bow, conjured) {
+    if (seat.sheetFrom !== 'record' || conjured) return false;
+    s.arrows ??= realRoundsOf(seat.sheet?.items, bow);
+    if (s.spent < s.arrows + s.kept) {
+      s.spent++;
+      return true;
+    }
     if (s.past++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} shot past the ${s.arrows} rounds its record holds`);
+    return false;
   }
 
   /**
