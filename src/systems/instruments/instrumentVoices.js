@@ -107,16 +107,17 @@ function blown(pitchHz, seconds, rng, { partials, breath, chiff, attack, vib }) 
   const n = Math.round(seconds * VOICE_RATE);
   const out = new Float32Array(n);
   const release = 0.12;
-  let phase = 0, hi = 0, lo = 0;
+  let turns = 0, hi = 0, lo = 0;   // the tone's phase in whole turns
   for (let i = 0; i < n; i++) {
     const time = i / VOICE_RATE;
     const rise = Math.min(1, time / attack);
     const fall = Math.min(1, Math.max(0, (seconds - time) / release));
     const env = rise * rise * (3 - 2 * rise) * fall;
     const wobble = 1 + vib * Math.sin(2 * Math.PI * 5.2 * time) * Math.min(1, Math.max(0, (time - 0.18) / 0.25));
-    phase += (2 * Math.PI * pitchHz * wobble) / VOICE_RATE;
+    turns += (pitchHz * wobble) / VOICE_RATE;
     let tone = 0;
-    for (const [harmonic, level] of partials) tone += level * Math.sin(harmonic * phase);
+    const angle = turns * 2 * Math.PI;
+    for (const [harmonic, level] of partials) tone += level * Math.sin(harmonic * angle);
     const w = rng() * 2 - 1;   // the breath: noise in a band round the note
     lo += 0.25 * (w - lo);
     hi += 0.9 * (lo - hi);
@@ -165,20 +166,21 @@ function tambourine(note) {
     for (let k = 1; k <= stroke.rattle; k++) hits.push([0.012 * k + 0.01 * rng() + 0.004 * k * k, 0.6 / k]);
   }
   const phases = JINGLE_HZ.map(() => rng() * 2 * Math.PI);
-  let skinPhase = 0, highs = 0, prev = 0;
+  let skinTurns = 0, highs = 0, prev = 0;   // the skin's phase in whole turns
   for (let i = 0; i < n; i++) {
     const time = i / VOICE_RATE;
     // the skin: a thump falling from 210 to 140 Hz, quickly gone
     const skinHz = 140 + 70 * Math.exp(-time / 0.03);
-    skinPhase += (2 * Math.PI * skinHz) / VOICE_RATE;
-    const skin = stroke.skin * Math.sin(skinPhase) * Math.exp(-time / 0.07);
+    skinTurns += skinHz / VOICE_RATE;
+    const skin = stroke.skin * Math.sin(2 * Math.PI * skinTurns) * Math.exp(-time / 0.07);
     // the jingles: each strike rings the partials and a bright noise, each dying at its own rate
     let ring = 0;
     for (const [at, level] of hits) {
       const dt = time - at;
       if (dt < 0) continue;
       for (let partial = 0; partial < JINGLE_HZ.length; partial++) {
-        ring += level * Math.sin(2 * Math.PI * JINGLE_HZ[partial] * dt + phases[partial]) * Math.exp(-dt / (0.06 + 0.035 * (JINGLE_HZ.length - partial)));
+        const angle = JINGLE_HZ[partial] * dt * 2 * Math.PI + phases[partial];
+        ring += level * Math.sin(angle) * Math.exp(-dt / (0.06 + 0.035 * (JINGLE_HZ.length - partial)));
       }
     }
     const w = rng() * 2 - 1;
