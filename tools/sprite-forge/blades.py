@@ -55,8 +55,8 @@ EXTRA = {
 # each metal's departures from the fitted blade (values replace the fitted ones)
 LOOK = {
     # the Imperial smith's: edges near parallel to a long point, a long narrow fuller, hooked shoulders by the guard
-    'Steel': {'narrow': 0.9, 'tip': 0.21, 'tip_k': 1.35, 'bevel': 0.32, 'fuller_w': 0.17, 'fuller_d': 0.55,
-              'fuller_from': 0.2, 'fuller_len': 0.86, 'hooks': 0.42, 'hooks_from': 0.06, 'hooks_to': 0.155},
+    'Steel': {'narrow': 0.9, 'tip': 0.21, 'tip_k': 1.35, 'bevel': 0.32, 'fuller_w': 0.27, 'fuller_d': 0.4,
+              'fuller_from': 0.1, 'fuller_len': 0.86, 'hooks': 0.3, 'hooks_from': 0.005, 'hooks_to': 0.07},
     # common smith's work: broad and plain, a short shallow fuller, wide bevels
     'Iron': {'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
              'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
