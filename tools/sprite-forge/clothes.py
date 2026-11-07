@@ -121,7 +121,7 @@ def palette(cloth='linen', dye=None, accent=(0.85, 0.66, 0.2), pattern=None):
             cloth_material('garb.inside', tuple(c * 0.55 for c in rgb)),
             # its own colour, never dyed, but graded as the cloth is (layers.py `ACCENT`)
             cloth_material('accent.trim', accent),
-            materials.plain('leather.fur', lin((112, 88, 62)), rough=0.98, spec=0.04),
+            fabric.fur('leather.fur', lin((112, 88, 62))),
             materials.plain('leather.sole', lin((40, 28, 20)), rough=0.85, spec=0.1),
             # every garment takes its item's dye (the owner's), its leather too: DFU's ImageProcessing.ChangeDye swaps
             # only the 0x60 band, which Daggerfall's vest, sash, trousers, footwear and straps are not drawn in

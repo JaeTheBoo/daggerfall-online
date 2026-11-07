@@ -187,6 +187,15 @@ def cloth(name, rgb, rough=0.88, spec=0.15, mottle=0.22):
     return _make(name, rgb, rough, spec, mottle, 14.0, depth=0.012, crease=0.55)
 
 
+def fur(name, rgb, mottle=0.45, scale=40.0):
+    """Fur: matte, flecked dark a pixel or two across, as Daggerfall's tan fur collars and hoods are, soft and without
+    folds of its own. Smooth, a hood of it read as a bare head."""
+    m, b = materials._principled(name, rgb, 0.0, 0.98, 0.04)
+    N = _Nodes(m)
+    N.nt.links.new(_mottle(N, rgb, mottle, scale), b.inputs['Base Color'])
+    return m
+
+
 def leather(name, rgb, rough=0.7, spec=0.3, mottle=0.2, grain=0.12):
     """Leather: mottled where it is worn, creased where it bends but stiffer than cloth, a faint grain."""
     return _make(name, rgb, rough, spec, mottle, 16.0, depth=0.005, crease=0.2, grain=grain, falls=False)
