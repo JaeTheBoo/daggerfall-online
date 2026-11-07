@@ -40,8 +40,8 @@ the note sounds; the Tambourine strikes in four frames or shakes for its stroke'
 mirrored.
 
 **In armour.** The hands wear the gauntlets worn (`src/combat/fistArmour.js` `fistArmourOf`): each of the twelve sets
-has its own frames of the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its metal dyed as
-a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
+has its own frames of the Lute, the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its
+metal dyed as a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
 bare hands are drawn.
 
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made
@@ -57,7 +57,7 @@ Lute lies low and flat across the bottom of the view, the back of its bowl towar
 The left forearm rises from below to fret near the nut: its thumb behind the neck, each fingertip on a string at the
 first four frets (`FRETTED`). The right forearm rises from the elbow at the side and bends over the bowl's upper edge,
 the hand over onto the strings (`r_elbow`, in the eye's space). The Flute's holes face away. The Recorder's beak is at
-the lips, at the bottom of the view, and the pipe slants away to the right, its holes toward the eye. Both forearms
+the lips, at the bottom of the view, and the pipe points straight away, its holes toward the eye. Both forearms
 rise from below, each fingertip on its hole, the thumbs under the pipe.
 
 **The Tambourine's hold.** Its head faces the eye. The left hand holds the rim at its lower left: its thumb on the

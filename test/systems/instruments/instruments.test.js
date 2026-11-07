@@ -29,7 +29,7 @@ import {
   keepInstrument,
   instrumentHand,
 } from '../../../src/systems/instruments/instrumentPlay.js';
-import { NOTE_SCALES, TAMBOURINE_STROKES, VOICE_RATE, noteHz, voiceSamples, noteSeconds } from '../../../src/systems/instruments/instrumentVoices.js';
+import { NOTE_SCALES, TAMBOURINE_STROKES, VOICE_RATE, noteHz, voiceSamples, voiceSeconds } from '../../../src/systems/instruments/instrumentVoices.js';
 import { TOOL_FORGE, ARMOURED_TOOLS, toolFrameFile, toolTableFile, toolForgeFiles } from '../../../src/combat/toolForge.js';
 import { createToolHands } from '../../../src/combat/toolArt.js';
 import { RUN_SETS } from '../../../src/combat/runForge.js';
@@ -157,7 +157,7 @@ test('INSTR7: the hands\' frames - the Lute plucks and rests, a pipe holds each 
 });
 
 /** The instruments whose armour sets' frames are rendered: the rest draw the bare hands in any gauntlets. */
-const IN_ARMOUR = ['flute', 'tambourine'];
+const IN_ARMOUR = ['lute', 'flute', 'tambourine'];
 
 test('INSTR8: the forged frames are the tools\' art\'s - every state\'s frames on disk on one canvas, its table standing it on the screen', () => {
   for (const kind of INSTRUMENT_KINDS) {
@@ -252,7 +252,7 @@ test('INSTR9: each voice is D Dorian in its own register, sounds at its note\'s 
   for (const kind of INSTRUMENT_KINDS) {
     for (let note = 1; note <= 8; note++) {
       const s = voiceSamples(kind, note);
-      assert.equal(s.length, Math.round(noteSeconds(kind, note) * VOICE_RATE));
+      assert.equal(s.length, Math.round(voiceSeconds(kind, note) * VOICE_RATE));
       let peak = 0;
       for (const x of s) { assert.ok(Number.isFinite(x)); peak = Math.max(peak, Math.abs(x)); }
       assert.ok(Math.abs(peak - 0.7) < 1e-6, `${kind} ${note}: peak ${peak}`);
