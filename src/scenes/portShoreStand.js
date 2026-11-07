@@ -5,7 +5,7 @@
 // what a moved place asks of the pixel: its platform's ground, a lane from its gate to the town's roads, its footprint
 // stamped into the ground's lines (no blade grows through its floor), its trees kept off it and its footprint kept from
 // the harbour's berths (systems/naval/harbourKeep.js). Not a DFU member: Daggerfall has no ports of its own.
-import { shorePortSites, shoreGrid, rectGap } from '../world/portShore.js';
+import { shorePortSites, shoreGrid, rectGap, PORT_SHORE } from '../world/portShore.js';
 import { planHarbour, HARBOUR, YARD_QUARTER, LIGHT_QUARTER } from '../world/harbourQuarter.js';
 import { platformGround, PORT_GATES, PORT_PLATFORM, stairRun, placeFoot, gateOf, buildHarbourPaving, HARBOUR_PAVING } from '../world/portPlatform.js';
 import { PORT_FOOT, siteToLocation } from '../world/portSites.js';
@@ -79,7 +79,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     },
     town,
     held: ground ? townHeld(ground) : null,
-    bounds: [Math.max(-originX + 2, town[0] - 180), Math.max(-originZ + 2, town[1] - 180), Math.min(TERRAIN_SIZE - originX - 2, town[2] + 180), Math.min(TERRAIN_SIZE - originZ - 2, town[3] + 180)],
+    bounds: [Math.max(-originX + 2, town[0] - PORT_SHORE.reach), Math.max(-originZ + 2, town[1] - PORT_SHORE.reach), Math.min(TERRAIN_SIZE - originX - 2, town[2] + PORT_SHORE.reach), Math.min(TERRAIN_SIZE - originZ - 2, town[3] + PORT_SHORE.reach)],
   };
   const grid = shoreGrid(land),
     placed = shorePortSites(sites, land, pinned, grid);
