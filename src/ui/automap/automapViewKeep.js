@@ -1,11 +1,13 @@
 // Each dungeon map keeps the view it was closed on, per dungeon, in this
-// browser's storage. Without storage the view is not kept.
+// app's storage (browser or desktop). Without storage the view is not kept.
+
+import { appStorage } from '../../systems/appStorage.js';
 
 const VIEW_KEEP = 30;
 
 function readAll(store) {
   try {
-    const all = JSON.parse(globalThis.localStorage?.getItem(store) ?? '{}');
+    const all = JSON.parse(appStorage()?.getItem(store) ?? '{}');
     return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
   } catch { return {}; }
 }
@@ -26,6 +28,6 @@ export function writeKeptView(store, key, value) {
     all[key] = value;
     const keys = Object.keys(all);
     for (const oldest of keys.slice(0, Math.max(0, keys.length - VIEW_KEEP))) delete all[oldest];
-    globalThis.localStorage?.setItem(store, JSON.stringify(all));
+    appStorage()?.setItem(store, JSON.stringify(all));
   } catch { /* storage full or refused: the view is not kept */ }
 }
