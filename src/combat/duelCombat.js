@@ -116,8 +116,8 @@ export function duelAttackerOf(entity, weapon = null, wraps = null, foe = null) 
     cm: clamp(clawMetalDamage(entity), 0, CLAW_METAL_MAX),
     // PVP-SCALE (the PvP rework, 2026-10-28): the percent the weapon's climb and gear add, as a blow at a foe takes it -
     // the target's share unread (an axe's and a hammer's halves at their mean)
-    wp: Math.max(0, Math.round(blowRoom(weaponPvpClimbPct(weapon, entity), 'mastery') || 0)), // PVP-EVEN: 1% a point, every family but the Short Blade
-    // GEAR-ROLL (2026-11-07): the gear on the weapon's skill rolled over the blow, as at a foe (systems/weaponMastery.js
+    wp: Math.max(0, Math.round(blowRoom(weaponPvpClimbPct(weapon, entity), 'mastery') || 0)), // 1% a point, every family but the Short Blade
+    // the gear on the weapon's skill rolled over the blow, as at a foe (systems/weaponMastery.js
     // weaponGearRoll) - the fists' gear is in their skill (`sk`), so a weapon's rides here; null for none
     gr: weaponGearRoll(entity, weapon),
     pl: Math.max(1, Math.trunc(Number(entity?.level) || 1)), // PVP-TRIANGLE: the real level (`lv` stops at the cast's 30)
@@ -255,7 +255,7 @@ export function resolveDuelStrike(d, target, { rolls = Math.random, backFacing =
     onInflictPoison: null,
   });
   const struck = Math.max(0, int(dmg));
-  const gearRoll = Array.isArray(d.a?.gr) ? d.a.gr : null; // GEAR-ROLL: the weapon's gear, rolled over a landed blow
+  const gearRoll = Array.isArray(d.a?.gr) ? d.a.gr : null; // the weapon's gear, rolled over a landed blow
   const rolled =
     struck > 0 && gearRoll
       ? struck +

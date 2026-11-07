@@ -108,13 +108,13 @@ export function weaponPastPct(weapon, attacker, target, opts = {}) {
   return climbPastPct(skill, attacker, target, opts) + weaponGearPct(attacker, skill, opts);
 }
 
-/** GEAR-ROLL: the climb's percent alone, by the weapon's family - a blow between players takes it with the gear's roll
+/** The climb's percent alone, by the weapon's family - a blow between players takes it with the gear's roll
  *  (combat/duelCombat.js `wp` and `gr`), as a blow at a foe does (weaponMasteryBlow). */
 export function weaponClimbPct(weapon, attacker, target, opts = {}) {
   return climbPastPct(blowSkillOf(weapon), attacker, target, opts);
 }
 
-/** GEAR-ROLL (2026-11-07): gear on a weapon skill rolled into a blow at a foe the way the fists' gear is. Gear on
+/** Gear on a weapon skill rolled into a blow at a foe the way the fists' gear is. Gear on
  *  Hand-to-Hand raises the skill the fists' roll is read off (combat/formulas.js handToHandMinDamage / MaxDamage:
  *  skill / 10 + 1 to skill / 5 + 1), so the fists' roll grew with every point, while a weapon kept its own small roll and
  *  took 0.44% a point of it: at 800 a sheet, 200 trained and 600 worn, fists landed about twice the best weapon's damage
@@ -161,7 +161,7 @@ function climbPastPct(skill, attacker, target, opts) {
   }
 }
 
-/** PVP-EVEN (2026-11-07): the climb's percent on a blow at a PLAYER (combat/duelCombat.js `wp`). Between players every
+/** The climb's percent on a blow at a PLAYER (combat/duelCombat.js `wp`). Between players every
  *  family's climb pays the same - each effective point past 100 1% harder on every blow (x1.4 at 200), the Axe and the
  *  Blunt Weapon with no half line (a player's health is the referee's) - save the Short Blade's, which pays in its swing
  *  there as at a foe (weaponMasteryPace), and the fists', which is in their roll. */
@@ -186,7 +186,7 @@ export function weaponMasteryBlow(weapon, damage, attacker, target, info = null)
     sigilDueling()
   )
     return damage;
-  // GEAR-ROLL: the gear's roll over the blow first (the Stats page's estimate its mean), then the climb's percent over both
+  // The gear's roll over the blow first (the Stats page's estimate its mean), then the climb's percent over both
   const roll = weaponGearRoll(attacker, weapon);
   const geared = roll
     ? damage +
@@ -204,7 +204,7 @@ export function weaponMasteryBlow(weapon, damage, attacker, target, info = null)
 /** THE PACE: a short blade's swing, its skill past 100 - 1% quicker a point. `w` the swing reader's answer
  *  (combat/swingLaw.js readSwing), read here only once a climb would pay (AUDIT MARTIAL L2 F3). */
 export function weaponMasteryPace(ctx, w) {
-  // PVP-EVEN (2026-11-07): the Short Blade's pace is its whole climb between players too (weaponPvpClimbPct pays it no
+  // The Short Blade's pace is its whole climb between players too (weaponPvpClimbPct pays it no
   // blow), so it holds in a refereed fight; the paths' paces still sleep there. Never past SWING_FRAME_MIN.
   const climb = weaponClimb(ctx?.entity, SKILLS.ShortBlade);
   if (!(climb > 0)) return 0;
