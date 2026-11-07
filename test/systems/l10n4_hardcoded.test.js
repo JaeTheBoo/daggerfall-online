@@ -29,7 +29,7 @@ const HARDCODED = {
   // the toybox: a developer's own window, popups, forge and answers, never a player's, as the staff commands' are
   'src/scenes/toyboxHost.js': 2,
   'src/scenes/toyboxWorld.js': 1,
-  'src/systems/toybox/toyboxLaw.js': 2,
+  'src/systems/toybox/toyboxLaw.js': 3,
   'src/systems/toybox/toyboxSpecial.js': 11,
   'src/ui/toybox/toyboxPopups.js': 6,
   'src/ui/toybox/toyboxWindow.js': 1,
