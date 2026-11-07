@@ -69,21 +69,25 @@ FOLD = 0.04      # how far a folded face's ridges stand above its valleys at the
 # through the rim; `body` its inside's
 # material; `edge` its outline (a style, how many, how deep a share). Leather and chain are the plain wooden shield.
 DESIGNS = {
-    'Iron': {'rim': 1.4, 'nails': 16, 'band_w': 0.022, 'bands': (((-1.0, -0.42), (1.0, -0.42)), ((-1.0, 0.42), (1.0, 0.42)))},
-    'Steel': {'rim': 1.1, 'nails': 22, 'band_w': 0.016, 'bands': (((-0.8, -0.8), (0.8, 0.8)), ((-0.8, 0.8), (0.8, -0.8)))},
+    'Iron': {'rim': 1.0, 'nails': 16, 'band_w': 0.022, 'bands': (((-1.0, -0.42), (1.0, -0.42)), ((-1.0, 0.42), (1.0, 0.42)))},
+    'Steel': {'rim': 0.9, 'nails': 22, 'band_w': 0.016, 'bands': (((-0.8, -0.8), (0.8, 0.8)), ((-0.8, 0.8), (0.8, -0.8)))},
     # silver's all metal, as its reference's front: a thick raised rim, its inner disc's and its boss's rings, and the
     # rivets of the cross on its face in four rows out from the boss (`ray_rivets`: rows, the first's angle, a row's)
-    'Silver': {'rim': 1.5, 'body': 'facing', 'rings': (0.2, 0.46), 'ray_rivets': (4, 45.0, 4), 'nails': 8},
-    'Elven': {'rim': 0.85, 'body': 'pale', 'edge': ('scallop', 10, 0.04), 'bead': 0.88, 'almond': True},
-    'Dwarven': {'rim': 1.7, 'section': 'flat', 'body': 'facing', 'band_w': 0.01, 'nails': 20,
-                'bands': (((-1.0, -0.34), (1.0, -0.34)), ((-1.0, 0.34), (1.0, 0.34)), ((-0.34, -1.0), (-0.34, 1.0)),
-                          ((0.34, -1.0), (0.34, 1.0)))},
-    'Mithril': {'rim': 1.0, 'body': 'facing', 'ribs': 8},
-    'Adamantium': {'rim': 1.5, 'section': 'square', 'body': 'facing', 'edge': ('facet', 9, 0.0), 'rings': (0.5, 0.78)},
-    'Ebony': {'rim': 1.25, 'body': 'facing', 'edge': ('shard', 11, 0.13), 'facets': 10},
-    'Orcish': {'rim': 1.5, 'crude': True, 'spikes': 8, 'nails': 10, 'band_w': 0.022,
+    'Silver': {'rim': 1.0, 'body': 'dish', 'rings': (0.2, 0.46), 'ray_rivets': (4, 45.0, 4), 'nails': 8},
+    'Elven': {'rim': 0.8, 'body': 'pale', 'edge': ('scallop', 10, 0.04), 'bead': 0.88, 'almond': True},
+    # dwarven after its reference: flanges swept up at its top corners, drawn to a point at its foot (`flanges`); from
+    # inside, its dome's hollow near the top (`dome`: across, up, its radius, shares of the half-width and -height),
+    # the riveted spine down from it and a fluted rib either side
+    'Dwarven': {'rim': 1.1, 'body': 'dish', 'edge': ('flanges', 0, 0.14), 'nails': 14,
+                'dome': (0.0, 0.4, 0.26), 'band_w': 0.018,
+                'bands': (((0.0, 0.14), (0.0, -0.95)),),
+                'flutes': (((-0.42, 0.25), (-0.24, -0.85)), ((0.42, 0.25), (0.24, -0.85)))},
+    'Mithril': {'rim': 0.9, 'body': 'facing', 'ribs': 8},
+    'Adamantium': {'rim': 1.0, 'body': 'facing', 'edge': ('facet', 9, 0.0), 'rings': (0.5, 0.78)},
+    'Ebony': {'rim': 0.9, 'body': 'facing', 'edge': ('shard', 11, 0.13), 'facets': 10},
+    'Orcish': {'rim': 1.15, 'crude': True, 'spikes': 8, 'nails': 10, 'band_w': 0.022,
                'bands': (((-1.0, -0.28), (1.0, -0.5)), ((-1.0, 0.48), (1.0, 0.3)))},
-    'Daedric': {'rim': 1.4, 'body': 'facing', 'edge': ('horn', 6, 0.16), 'blades': 4},
+    'Daedric': {'rim': 1.0, 'body': 'facing', 'edge': ('horn', 6, 0.16), 'blades': 4},
 }
 METALS = tuple(DESIGNS)
 
@@ -173,6 +177,9 @@ def _edged(kind, S, pts):
     elif style == 'shard':   # broken glass: points of every height
         tall = np.random.default_rng(13).uniform(0.35, 1.0, n)[np.floor((ang / (2 * np.pi) * n + 0.25) % n).astype(int)]
         k = 1.0 + depth * tall * (1.0 - np.abs(2 * phase - 1)) ** 1.6
+    elif style == 'flanges':   # dwarven: a flange swept up at each top corner, and its foot drawn to a point
+        near = lambda a, w: np.exp(-(((ang - a + np.pi) % (2 * np.pi) - np.pi) / w) ** 2)   # noqa: E731
+        k = 1.0 + depth * (near(np.pi / 2 - 0.78, 0.2) + near(np.pi / 2 + 0.78, 0.2)) + 0.8 * depth * near(-np.pi / 2, 0.4)
     elif style == 'horn':   # rising slowly, falling sheer: hooked all one way round
         k = 1.0 + depth * np.where(phase < 0.82, (phase / 0.82) ** 2.2, (1.0 - phase) / 0.18)
     else:   # facets: the circle's points the corners, its flats inside them
@@ -266,9 +273,10 @@ def _face_z(kind, S, xy, reach):
     return z
 
 
-def _rim(pts, z, rim, girth=1.0, section='round', crude=False):
+def _rim(pts, z, rim, girth=1.0, section='band', crude=False):
     """The rim: an iron edge along the outline, in runs where the edge is whole. `girth` its size against the plain
-    rim's, `section` its cut (round, a flat band, or square set on its corner); a `crude` one is beaten out unevenly."""
+    rim's, `section` its cut: a slim band, low and flat-topped (every make's: a thick round roll read as a tube round
+    the shield), round, a broad flat band, or square set on its corner; a `crude` one is beaten out unevenly."""
     from fpmodel import loft
     pieces = []
     n = len(pts)
@@ -293,7 +301,9 @@ def _rim(pts, z, rim, girth=1.0, section='round', crude=False):
         u = np.cross(d, w)
         u /= np.linalg.norm(u, axis=1, keepdims=True) + 1e-12
         a, b = RIM_R * girth, RIM_R * girth * 1.1
-        if section == 'flat':
+        if section == 'band':
+            a, b = a * 0.9, b * 0.38
+        elif section == 'flat':
             a, b = a * 1.7, b * 0.7
         k = 1.0 + (0.12 * np.sin(np.arange(len(c)) * 0.9) * np.sin(np.arange(len(c)) * 0.23) if crude else 0.0)
         out.append(loft(c, u, w, a * k * np.ones(len(c)), b * k * np.ones(len(c)), n=4 if section == 'square' else 8,
@@ -421,6 +431,15 @@ def fittings(kind, S, pts, rim):
             xy = (np.array(a) + (np.array(b) - np.array(a)) * np.linspace(0.0, 1.0, 80)[:, None]) * hw
             w = D.get('band_w', 0.016) * (1.0 + (0.15 * np.sin(np.linspace(0, 9, 80)) if D.get('crude') else 0.0))
             bar(xy, w, w * 0.42, every=0.09, rivets=0.85)
+    if kind != 'buckler':
+        for a, b in D.get('flutes', ()):   # a fluted rib down the face, raised and plain
+            xy = (np.array(a) + (np.array(b) - np.array(a)) * np.linspace(0.0, 1.0, 60)[:, None]) * hw
+            bar(xy, 0.007, 0.005, ridge=True)
+    if D.get('dome') and kind != 'buckler':   # the hollow behind a dome near the top, ringed
+        dx, dy, dr = D['dome']
+        t = np.linspace(0.0, 2 * np.pi, 49)
+        xy = np.array([dx * hw[0], dy * hw[1]]) + np.column_stack([np.cos(t), np.sin(t)]) * dr * hw[0]
+        bar(xy, 0.009, 0.006, every=0.07, rivets=0.6)
     ray = _ray(pts)
     for k in range(D.get('ribs', 0)):   # tapering from the middle out, as a ribbed plate's are raised
         a = 2 * math.pi * (k + 0.5) / D['ribs']
@@ -528,7 +547,7 @@ def scene(S, kind):
     look = design(S)
     body = DISH if kind == 'buckler' else OWN.index(look.get('body', 'planks'))
     pieces = [(to(bv), bt[inner], base + body), (to(bv), bt[~inner], base + body)]
-    for v, t in _rim(pts, zedge, rim, look.get('rim', 1.0), look.get('section', 'round'), look.get('crude', False)):
+    for v, t in _rim(pts, zedge, rim, look.get('rim', 1.0), look.get('section', 'band'), look.get('crude', False)):
         pieces.append((to(v), t, base + R))
     for v, t, m in fittings(kind, S, pts, rim):
         pieces.append((to(v), t, base + m))
