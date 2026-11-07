@@ -284,8 +284,8 @@ centred on the head's own centre. On the woman the hip lame follows her body row
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
 
 A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, and the thieves' hood
-over a beaked mask.
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood
+and the brotherhood's close one.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
@@ -455,6 +455,22 @@ leather lames, and snug bracers are strapped twice round (`bracer`). Its breeche
 under-leather. Padded knees (`knee_pads`) sit over tall boots turned down in a cuff under the knee (`boot_cuff`),
 with no strap at the ankle (`boot_strap`).
 
+The Dark Brotherhood's is black leather plated in deep crimson leather (`crimson`), in its own colours. Its crimson
+is graded on its own onto the palette's dark reds (`SET_GRADE`), a red-brown through most of its light and crimson
+only at its brightest, never the bright reds. Which pieces are crimson it names (`trim_pieces`): the shoulders, the
+bracers, the knees, the shins and the boots.
+
+The brotherhood's hood fits close round the head, hardly peaked, its face open (`hood_fit`), its cowl round the neck.
+Four crimson plates are layered in a V across the breast, their feet rolled black (`vplates`, `vplates_slot`), and a
+crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
+(`belt_studs`), and the jacket is fitted under it: no skirt, no sash. Its shoulders are small crimson caps, rimmed
+black. Its crimson bracers are banded black three times round over black sleeves (`bracer`). A crimson plate rimmed
+black lies down each thigh's front, pointed at each end (`thigh_plates`), over crimson knees and boots.
+
+A leather set's suit is drawn a little nearer than skin (`under_order`), so at the armpit, where the suit lies on the
+skin, the skin never shows through it. Every set's boot is shut right round the back of the heel, and its shaft runs
+on down over the foot's top, so no bare heel or ankle shows in a stride.
+
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
 medium fighter's mail legs (`MAIL_GRADE`) and dyed with the set's metal. A limb's lattice has fewer cells round it, so
@@ -496,7 +512,7 @@ than the band's foot, where two pixels wide or more, it stays in the palette's b
 or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
-their plates, and so do eight of the sets:
+their plates, and so do nine of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
@@ -508,6 +524,7 @@ their plates, and so do eight of the sets:
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
 | Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
 | Thieves | its jacket's leather sleeves, bracers | its jacket's hem, no tassets or cuisses | dark brown leather |
+| Brotherhood | its jacket's leather sleeves, bracers | its jacket's hem, crimson thigh plates, no tassets | black leather |
 
 Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.

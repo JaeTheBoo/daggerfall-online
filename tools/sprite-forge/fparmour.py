@@ -17,6 +17,7 @@ are rendered grey and the game dyes them, as it dyes a weapon's metal; a daedric
 and elven's gold and dwarven's bronze are graded in their own colours (armour.py `ELVEN_GOLD`, `DWARVEN_BRONZE`),
 never grey, which no dye touches either."""
 import argparse
+import json
 import math
 import os
 import shutil
@@ -35,9 +36,10 @@ from armourkit import TAU, Mesh, Outline, box, dome, faceted, keel, sleeve, soli
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON10.json')
 WRIST = fphand.WRIST
 # the slots an armour piece is made in, past the outfit's own materials: plate, a daedric seam's glow, mail, a sole's
-# or a slit's dark, and a dark plate (a set's `dark_vambrace`)
-PLATE, GLOW, MAIL, DARK, SHADE = range(5)
-EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade')
+# or a slit's dark, a dark plate (a set's `dark_vambrace`), and a strap in the boot's leather (a leather set's bracer):
+# its own slot, as the boot is the fists' alone and a slot below BASE names another picture's own material
+PLATE, GLOW, MAIL, DARK, SHADE, STRAP = range(6)
+EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade', 'strap')
 BASE = 4   # where they count from among the fists' materials: past the outfit's two, the boot's and the leggings'
 
 
@@ -324,20 +326,22 @@ def leather_pieces(material, forearm=0.1):
         if forearm is None:
             return []
         m = Mesh()
-        if s.get('bracer') == 'strapped':   # snug round the sleeve, its mouths closed on it, never flared open
+        if s.get('bracer') in ('strapped', 'banded'):   # snug round the sleeve, its mouths closed on it, never flared
             z = np.linspace(forearm - 0.02, cuff_z - 0.002, 18)
             th = np.linspace(0.0, TAU, 41)[:-1]
             base = fparm._sleeve_r(z / WRIST, r) * 1.16
             g = np.array([np.stack([b * np.cos(th), 0.92 * b * np.sin(th), np.full(len(th), zi)], axis=1)
                           for zi, b in zip(z, base)])
             out = lambda gg: np.concatenate([-gg[..., :2], np.zeros(gg.shape[:-1] + (1,))], axis=-1)   # noqa: E731
-            solid(m, g, 0.0024, PLATE, closed=True, inward=out)   # in the glove's leather, its straps in the boot's
+            solid(m, g, 0.0024, PLATE, closed=True, inward=out)   # open: the thieves' in the glove's leather, its
+            # straps in the boot's; the brotherhood's banded the other way, crimson in the boot's leather, black bands
             for j in (0, len(z) - 1):   # its ends rolled, and two straps round it
                 tube(m, g[j] * np.array([1.02, 1.02, 1.0]), 0.0016, DARK, n=4, closed=True)
             for j in (5, 12):
                 band = np.array([g[i] * np.array([1.035, 1.035, 1.0]) for i in (j - 1, j, j + 1)])
                 solid(m, band, 0.0016, DARK, closed=True, inward=out)
-            return [(v, t, 1 if slot == BASE + PLATE else 2, -1) for v, t, slot, _ in _split(m, -1)]
+            body, bands = (BASE + STRAP, 1) if s.get('bracer') == 'banded' else (1, BASE + STRAP)
+            return [(v, t, body if slot == BASE + PLATE else bands, -1) for v, t, slot, _ in _split(m, -1)]
         z = np.linspace(forearm, cuff_z - 0.002, 18)
         th = np.linspace(0.0, TAU, 41)[:-1]
         base = fparm._sleeve_r(z / WRIST, r) * 1.36   # past the sleeve's deepest creases
@@ -547,7 +551,8 @@ FOOT = [0]   # how many of the kicking leg's last vertices are its foot's, which
 # what each set's arm wears under its plate: leather a glove and a linen sleeve, chain mail, plate a mail glove and
 # sleeve
 OUTFITS = {'Leather': ('linen', 'gauntlet'), 'Chain': ('mail_sleeve', 'mail_glove'),
-           'plate': ('mail_sleeve', 'glove_under'), 'Thieves': ('leather_sleeve', 'gauntlet')}
+           'plate': ('mail_sleeve', 'glove_under'), 'Thieves': ('leather_sleeve', 'gauntlet'),
+           'Brotherhood': ('leather_sleeve', 'gauntlet')}
 # plate's and mail's light onto Daggerfall's metal band, its shadowed side in the band's darker steps and its lit side
 # climbing to its bright ones. The plate's a frame at a time (`share`): one fixed ramp flooded a frame its lamp lit
 # full on (the idle fist) and left one it lit from behind (the raised fist) at the band's floor, black under a dark dye
@@ -557,7 +562,9 @@ METAL_GRADE = {'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [4
                'shade': {'share': [[1.0, 99.0], [44.0, 162.0]],
                          'shade': [256.0, [[0.0, 160.0], [0.0, 1.0], [0.0, 0.35, 0.7, 1.0],
                                            [[12, 12, 18], [28, 28, 40], [56, 56, 74], [112, 112, 134]]]]},
-               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]}}
+               'mail': {'lum': [[0.0, 20.0, 60.0, 120.0, 200.0, 255.0], [46.0, 60.0, 84.0, 116.0, 168.0, 214.0]]},
+               # a strap as the fists' boot, in every picture: the boot's grade is the fists' alone
+               'strap': json.load(open(SPEC[:-len('.json')] + '-grade.json'))['boot']}
 
 
 def _plate_material(polish=False, grey=0.5):
@@ -573,7 +580,8 @@ def _plate_material(polish=False, grey=0.5):
 
 
 RING = 0.02   # a mail ring's size: five pixels on the forearm, so it reads as a ring and never as grain
-ARMOUR_CLASSES = {'plate': 5, 'mail': 5, 'shade': 5}   # plate and mail read as metal: graded grey, dyed in the game
+ARMOUR_CLASSES = {'plate': 5, 'mail': 5, 'shade': 5, 'strap': 7}   # plate and mail read as metal: graded grey, dyed in
+# the game; a strap as the boot it is cut from
 
 
 def grades(material):
@@ -606,6 +614,16 @@ def dressed(palette, material=None):
         import metals
         M = palette()
         legs = {'legging': materials.plain('legging', metals._linear(under[1]), rough=0.85, spec=0.15)} if under else {}
+        import fpmodel as fm   # a set's own glove and boot leather (the brotherhood's black glove, crimson boot), as the
+        for key, own in (('gauntlet', s.get('glove_leather')), ('boot', s.get('boot_leather'))):   # palette's are made
+            if own:
+                legs[key] = fm._leather(key, *own, scale=70.0 if key == 'gauntlet' else 45.0, rough=0.6, crease=0.5,
+                                        period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05)
+        own = s.get('boot_leather')   # a strap in the boot's leather, the set's own or the palette's
+        legs['strap'] = (fm._leather('strap', *own, scale=45.0, rough=0.6, crease=0.5, period=0.022, width=0.08,
+                                     bump=0.15, ridge_lift=0.03, patches=0.05) if own else
+                         fm._leather('strap', (0.17, 0.05, 0.025), (0.32, 0.14, 0.06), scale=45.0, rough=0.5,
+                                     crease=0.2, period=0.03, width=0.2, bump=0.9, ridge_lift=0.16, patches=0.06))
         return {**M, **legs, 'plate': _plate_material(polish), 'shade': _plate_material(polish, 0.2), 'glow': seam() or fpmetals._glow(), 'mail': M.get('mail') or
                 materials.rings('mail', (0.12, 0.12, 0.12), (0.65, 0.65, 0.65), pitch=RING),
                 'dark': materials.plain('dark', (0.09, 0.05, 0.026), rough=0.75, spec=0.2)}   # a strap's, a sole's
@@ -638,9 +656,14 @@ def wear(material):
 
     def graded(path):   # the plate's and mail's grade where the archive has none, and a set's own over both
         spec = load(path)
+        if 'boot' in fpforge.GRADE:   # a strap as this picture's own boot
+            fpforge.GRADE.setdefault('strap', fpforge.GRADE['boot'])
         for n, g in METAL_GRADE.items():
             fpforge.GRADE.setdefault(n, g)
         fpforge.GRADE.update(s.get('grade', {}))
+        own = {n: g for n, g in s.get('grade', {}).items() if n in ('gauntlet', 'boot', 'strap')}   # a set's own glove
+        for table in (*fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):     # leather (the brotherhood's)
+            table.update({n: g for n, g in own.items() if n in table})                     # and boot over a record's
         return spec
     fpforge.load = graded
     return base, palette, classes, load, ankle

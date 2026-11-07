@@ -423,7 +423,10 @@ def armour_layers(body, classify, materials_=None):
                 continue
             out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
                              order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
-        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
+        # a leather outfit's suit drawn over the skin wherever it lies within its own order of it (`under_order`): its
+        # sleeves show under small caps, and the shoulder's skin swells past it as the arm swings
+        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal',
+                         order=armour.STYLE[m].get('under_order', clothes.ORDER['skin'])))
         if by.get('helm'):   # the face under the helm, painted as Daggerfall paints it: the brow and eyes in its shade
             b = A.skins[0]
             face = b.shell(f'paint.face_{m.lower()}', painted_face(b, m, body == 'female'), b.rest[:, 2] > model.FACE_Z,
@@ -692,9 +695,10 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
+    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
+    # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob',
-                    *playing.materials()})
+                    'crimson', *playing.materials()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)

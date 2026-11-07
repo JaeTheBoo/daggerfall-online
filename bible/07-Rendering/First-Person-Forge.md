@@ -382,7 +382,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **Thieves up close.** The Thieves Guild's set wears the leather glove, its sleeve its dark under-leather
   (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in the glove's leather, never flared open,
   strapped twice round in the boot's darker leather (`bracer`), so the straps keep their hue when snapped to the
-  palette.
+  palette. The boot's leather has its own armour slot (`fparmour.py` `STRAP`), graded as that picture's boot, so a
+  bracer keeps it in every picture with a hand, not only the fists.
+- **Brotherhood up close.** The Dark Brotherhood's set wears a black leather glove, a black sleeve and black breeches
+  (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in crimson, banded black three times round
+  (`bracer`). Its boots are crimson. Its own leathers (`glove_leather`, `boot_leather`) are graded on their own
+  (`grade`): the glove onto the palette's near blacks, the crimson onto its dark reds, as in its sprite.
 - **Mail up close.** Here a ring is many pixels, so mail is drawn in rings (`materials.py` `rings`), not the
   third-person lattice. Rows of rings 2 cm across (`fparmour.py` `RING`), about five pixels on the forearm, go round
   the part, each row half a ring along from the last. Each ring is thick wire round a small hole (`WIRE`), lit along
