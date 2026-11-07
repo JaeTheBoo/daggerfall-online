@@ -104,13 +104,16 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **A sword's own colour.** A sword may draw its blade in a colour of its own (`LOOK` `blade`), which its hilt
   shares. Elven's is gold and dwarven's a dull olive brass. Mithril's is its dye's brightest blue, adamantium's its
   armour's steel, orcish's its dye's greens. Ebony's is a satin silver-grey (`blade_rough`) round near-black flats
-  (`groove`), so it reads black with silver edges, as its armour does.
+  (`groove`), so it reads black with silver edges, as its armour does. Daedric's is a grey edge round black flats,
+  its seam a dull deep red (`blade_glow`) where its other work glows orange.
 - **A sword's own hilt.** Mithril's is an arming sword's: a curved guard and a wheel pommel, each panelled in a
   chequer (`_ladder`), over a banded leather grip. Adamantium's is an S-guard: a crowned block, one arm swept up and
   one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on the whole sword only). Ebony's has
   no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), a beaked cap.
   Orcish's scimitar is bent hard on the whole sword (`blades.py` `bend`). A crescent claw hooks down outside the
   bend over a hide ruff, above a cross-thonged grip and a broad flared cap.
+- **The daedric hilt.** A black block at the root, a horn curving up from its back and a long spurred hook curving
+  down from its front. A long grey grip runs down to a crescent blade for a pommel.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed

@@ -32,6 +32,7 @@ EXTRA = {
     'spikes_from': 0.1,
     'spikes_to': 0.6,
     'spikes_edge': -1.0,
+    'spikes_tipward': 0.0,  # each barb pointing to the tip instead, rising along the edge to a sharp drop: a prong
     'notches': 0.0,     # square notches cut into the edge, this deep over the half-width
     'notches_n': 0.0,
     'notches_from': 0.5,
@@ -90,10 +91,12 @@ LOOK = {
     'Orcish': {'blade_w': 0.056, 'curve': 0.0, 'bend': 0.16, 'narrow': 1.0, 'tip': 0.3, 'tip_k': 1.2, 'bevel': 0.45,
                'ridge': 0.2, 'fuller_w': 0.0, 'steps': 0.3, 'steps_n': 2, 'steps_from': 0.36, 'steps_to': 0.64,
                'steps_edge': 0.0},
-    # Daedric: a flame's waves on the front edge, barbs down the back, glowing veins inside both bevels
-    'Daedric': {'blade_w': 0.062, 'narrow': 0.76, 'tip': 0.3, 'tip_k': 1.3, 'ridge': 0.35, 'bevel': 0.4,
-                'wave': 0.16, 'waves': 4.5, 'wave_edge': 1.0, 'spikes': 0.55, 'spikes_n': 5, 'spikes_from': 0.06,
-                'spikes_to': 0.66, 'spikes_edge': -1.0, 'veins': 0.0026},
+    # Daedric: black flats inside grey bevels, a dull red seam between them; the front edge sawn in teeth raked
+    # toward the hilt, a long prong rising off the back toward the point; bent over on the whole sword
+    'Daedric': {'blade_w': 0.056, 'narrow': 0.86, 'tip': 0.26, 'tip_k': 1.3, 'ridge': 0.3, 'bevel': 0.45,
+                'fuller_w': 0.0, 'groove': 1.0, 'patina': 1.0, 'bend': 0.12, 'teeth': 0.3, 'teeth_n': 7,
+                'teeth_from': 0.2, 'teeth_to': 0.72, 'teeth_edge': 1.0, 'spikes': 0.9, 'spikes_n': 1,
+                'spikes_from': 0.4, 'spikes_to': 0.6, 'spikes_edge': -1.0, 'spikes_tipward': 1.0, 'veins': 0.0045},
 }
 
 
@@ -134,7 +137,7 @@ def _edge(S, s, side):
         hw = hw * (1 - np.where(inside, S['teeth'] * f, 0.0))
     if S['spikes'] and S['spikes_n'] and S['spikes_edge'] in (0.0, float(side)):
         inside, f = run('spikes')   # each barb's sharp face toward the hilt, its slope toward the point
-        hw = hw * (1 + np.where(inside, S['spikes'] * (1 - f) ** 1.6, 0.0))
+        hw = hw * (1 + np.where(inside, S['spikes'] * (f if S['spikes_tipward'] else 1 - f) ** 1.6, 0.0))
     if S['notches'] and S['notches_n'] and S['notches_edge'] in (0.0, float(side)):
         inside, f = run('notches')
         hw = hw * (1 - np.where(inside & (f > 0.3) & (f < 0.7), S['notches'], 0.0))

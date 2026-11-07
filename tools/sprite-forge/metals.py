@@ -35,6 +35,7 @@ LOOK = {
     'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'blade': (58, 92, 36),
                'metallic': 0.55, 'rough': 0.6},
     'Daedric': {'metal': (70, 20, 16), 'fit': (52, 14, 12), 'grip': (22, 10, 10), 'glow': (255, 90, 20),
+                'blade': (112, 104, 98), 'groove': (20, 18, 18), 'blade_rough': 0.35, 'blade_glow': (110, 14, 9),
                 'metallic': 0.7, 'rough': 0.25},
 }
 
@@ -59,6 +60,12 @@ def palette(metal, tone=None):
     if 'blade' in L:   # a sword's blade in a colour of its own (elven gold), where its other work keeps `metal`
         out['blade'] = materials.plain(f'steel.{metal}.blade', _linear(L['blade']), metal=L['metallic'],
                                        rough=L.get('blade_rough', L['rough']), spec=0.6)
+    if 'blade_glow' in L:   # a sword's seam its armour's dull deep red, where its other work keeps `glow`
+        m = materials.plain(f'edge.{metal}.blade_glow', _linear(L['blade_glow']), rough=0.5)
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (*_linear(L['blade_glow']), 1)
+        b.inputs['Emission Strength'].default_value = 1.5
+        out['blade_glow'] = m
     if 'glow' in L:
         m = materials.plain(f'edge.{metal}.glow', _linear(L['glow']), rough=0.5)
         b = m.node_tree.nodes['Principled BSDF']
@@ -555,30 +562,28 @@ def _orcish(P):
 
 
 def _daedric(P):
-    f = P['fit']
-    obs = [block('sword_guard', (0, 0, 0.032), (0.05, 0.032, 0.026), f, bevel=0.4)]
-    obs += mirror_x(lambda x, s: sweep(f'sword_horn_{s}', [(0.02 * x, 0, 0.034), (0.05 * x, 0, 0.036),
-                                                           (0.08 * x, 0, 0.044), (0.108 * x, 0, 0.068),
-                                                           (0.118 * x, 0, 0.1), (0.11 * x, 0, 0.13),
-                                                           (0.096 * x, 0, 0.146)], section('star', 0.015, 0.013, 24),
-                                       f, scale=lambda t: (1 - 0.92 * t ** 0.75,) * 2, point=True))
-    obs += mirror_x(lambda x, s: _spike(f'sword_hook_{s}', [(0.022 * x, 0, 0.022), (0.046 * x, 0, 0.01),
-                                                          (0.05 * x, 0, -0.012), (0.04 * x, 0, -0.026)], 0.006, f))
-    for y, s in ((-0.0162, 'F'), (0.0162, 'B')):   # a spike of a langet down each face, a glowing eye above it
-        obs.append(sweep(f'sword_langet_{s}', [(0, y - 0.0015, 0.0), (0, y + 0.0015, 0.0)],
-                         [(-0.013, 0.03), (0.013, 0.03), (0.0, -0.02)], f, up=(0, 0, 1), smooth=False))
-        obs.append(lathe(f'sword_eye_{s}', [(0.0, y * 1.06), (0.0055, y * 1.06), (0.0045, y * 1.12), (0.0, y * 1.14)],
-                         P['glow'], sides=12, axis='Y', at=(0, 0, 0.032)))
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.02, 0.016, P['grip'], kind='octagon', wrap='cross', pitch=0.013,
-                    depth=0.0011))
-    obs += [collar('sword_collar_top', 0.015, 0.008, 0.0186, f, kind='octagon'),
-            collar('sword_ring_glow', 0.006, 0.003, 0.0172, P['glow'], kind='octagon'),
-            collar('sword_collar_foot', GRIP_FOOT + 0.004, 0.01, 0.0186, f, kind='octagon')]
-    obs.append(_spike('sword_pommel', [(0, 0, -0.17), (0, 0, -0.2), (0, 0, -0.252)], 0.013, f, 'star'))
-    obs += mirror_x(lambda x, s: _spike(f'sword_prong_{s}', [(0.006 * x, 0, -0.18), (0.022 * x, 0, -0.19),
-                                                           (0.03 * x, 0, -0.214)], 0.005, f))
-    obs.append(lathe('sword_core', [(0.0, -0.19), (0.0075, -0.186), (0.0075, -0.18), (0.0, -0.176)], P['glow'],
-                     sides=12))
+    """The Daedra's: a black block at the root, a horn curving up from its back and a long hook curving down from its
+    front, a spur on the hook; a long grey grip studded down each face; and a crescent blade for a pommel, its points
+    up toward the front and down toward the back. Black, its grip grey, a dull red seam round the block."""
+    import materials
+    f = materials.plain('haft.Daedric.black', _linear((30, 26, 26)), metal=0.5, rough=0.35, spec=0.5)
+    grey = materials.plain('haft.Daedric.grey', _linear((112, 108, 110)), metal=0.6, rough=0.4, spec=0.5)
+    obs = [block('sword_guard', (0.0, 0.0, 0.032), (0.05, 0.03, 0.026), f, bevel=0.4)]
+    obs.append(_spike('sword_horn', [(-0.02, 0, 0.04), (-0.04, 0, 0.046), (-0.054, 0, 0.064), (-0.058, 0, 0.09),
+                                     (-0.052, 0, 0.114)], 0.012, f, 'diamond', flat=0.5, up=(0, 1, 0)))
+    obs.append(_spike('sword_hook', [(0.02, 0, 0.034), (0.044, 0, 0.028), (0.064, 0, 0.01), (0.074, 0, -0.016),
+                                     (0.074, 0, -0.044), (0.066, 0, -0.068)], 0.013, f, 'diamond', flat=0.5,
+                      up=(0, 1, 0)))
+    obs.append(_spike('sword_spur', [(0.05, 0, 0.022), (0.06, 0, 0.042), (0.062, 0, 0.06)], 0.006, f, 'diamond',
+                      flat=0.5, up=(0, 1, 0)))
+    obs.append(collar('sword_seam', 0.02, 0.003, 0.0172, P['blade_glow']))
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.02, 0.0135, grey, kind='octagon', wrap='bands', pitch=0.012,
+                    depth=0.0007))
+    obs += [collar('sword_collar_top', 0.016, 0.01, 0.0165, f, kind='octagon'),
+            collar('sword_collar_foot', GRIP_FOOT + 0.002, 0.014, 0.0175, f, kind='octagon', beads=2)]
+    crescent = [(-0.012, -0.176), (0.012, -0.178), (0.032, -0.19), (0.05, -0.204), (0.062, -0.214), (0.04, -0.212),
+                (0.018, -0.214), (0.0, -0.222), (-0.022, -0.236), (-0.046, -0.246), (-0.03, -0.226), (-0.018, -0.204)]
+    obs.append(_plate('sword_pommel', crescent, 0.0, 0.014, f, bevel=0.2))
     return obs, 0.045
 
 

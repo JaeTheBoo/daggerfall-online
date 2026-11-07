@@ -48,12 +48,17 @@ DWARVEN_BRASS = [[35, 23, 11], [58, 51, 25], [69, 63, 42], [83, 71, 44], [96, 76
 # adamantium's armour steel (armour.py ADAMANTIUM_STEEL), its 19 steps met evenly from black to a pale steel at the
 # blade's clipped top, the palest two above it, so a fifth of the blade at its top is lit steel, not white
 ADAMANTIUM_AT = [30.0 + 11.875 * i for i in range(19)]
+# daedric's armour black (armour.py DAEDRIC_BLACK) met from black at the flats to its dull warm grey at the lit bevels,
+# its seam (`glow`) the armour's dull deep red, not the other daedric weapons' orange
+DAEDRIC_AT = [30.0, 60.0, 90.0, 120.0, 150.0, 175.0, 195.0, 210.0, 222.0]
+DAEDRIC_SEAM = (0.42, 0.025, 0.015)
 IDLE_TURN = {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}   # the idle's flat toward the eye
 OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
                      'Elven': {**IDLE_TURN, 'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
                      'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT},
                      'Mithril': {**IDLE_TURN, 'lift': 99},
-                     'Adamantium': {**IDLE_TURN, 'colours': 'ADAMANTIUM_STEEL', 'at': ADAMANTIUM_AT}}}
+                     'Adamantium': {**IDLE_TURN, 'colours': 'ADAMANTIUM_STEEL', 'at': ADAMANTIUM_AT},
+                     'Daedric': {'colours': 'DAEDRIC_BLACK', 'at': DAEDRIC_AT, 'glow': DAEDRIC_SEAM}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -171,6 +176,7 @@ def wield_staff(metal):
 
 
 def main():
+    global GLOW
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
@@ -215,11 +221,13 @@ def main():
                             grade['blade'] = {**grade['blade'], 'colours': [own['at'], ramp]}
                 return spec
             fpforge.load = owned
+        glow, GLOW = GLOW, own.get('glow', GLOW)   # a metal's own seam, put back after
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
                         *(['--records', args.records] if args.records else [])]
             fpforge.main()
         finally:
+            GLOW = glow
             fpstage.set_lights = SET_LIGHTS
             fpforge.load = load
             fpforge.GRADE_AS.clear()

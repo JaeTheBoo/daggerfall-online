@@ -130,8 +130,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   its middle, its point clipped from the back edge. Steel's is the fitted blade.
 - **The Dunmer, Orsimer and Daedra.** Ebony is narrow at its root and swells past its middle, its point swept over,
   its flats in a darker metal inside bright bevels (`patina`). Orcish is narrow at its root, both edges stepping out
-  twice in angled shoulders toward a long point (`steps`), straight in first person (see `bend`). Daedric's front
-  edge waves, its back is barbed and veins glow inside its bevels.
+  twice in angled shoulders toward a long point (`steps`), straight in first person (see `bend`). Daedric's flats are
+  black inside grey bevels, a dull red seam glowing between them (`veins`). Its front edge is sawn in teeth raked
+  toward the hilt, and a long prong rises off its back toward the point (`spikes_tipward`).
 - **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
   lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a tall spike
   rises from that. A prong stands from the socket's side under the back bit, at its own height and turn.
@@ -253,6 +254,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   Dwarven is a dull olive brass on the palette's own colours (`DWARVEN_BRASS`), not Daggerfall's lemon. The grade
   clips about a fifth of the blade to its top, so dwarven's top is a dull brass, not a pale glint. Adamantium wears
   its armour's polished steel (`ADAMANTIUM_STEEL`), met evenly up to a pale steel at that top (`ADAMANTIUM_AT`).
+  Daedric wears its armour's black (`DAEDRIC_BLACK`), its seam the armour's dull deep red (`glow`), not the orange
+  the other daedric weapons glow.
 - **A whole sword's bend.** A blade may curve harder on the third-person sword than in first person (`bend`, past
   `curve`). The first-person frames were fitted to a near-straight blade, and a hard bend shortens a swing's reach
   and turns the point toward the eye, so it reads blunt. Orcish's scimitar is straight up close.
