@@ -339,13 +339,14 @@ test('M5: each metal, steel too, has its own warhammer in a frame for each of WE
   const own = readdirSync(hammers).filter((n) => forgeCifFile(`forge/WEAPON07/${n}`)?.metal);
   assert.equal(own.length, MATERIAL_NAMES.length * frames7.length, 'one frame a metal for each of the file\'s');
   for (const metal of MATERIAL_NAMES) {
-    let differs = 0, greys = 0;
+    let differs = 0, greys = 0, drawn = 0;
     for (const name of frames7) {
       const at = `${name}_${metal}`;
       const p = readPng(readFileSync(join(hammers, `${at}.png`))), shared = readPng(readFileSync(join(hammers, `${name}.png`)));
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
       for (let i = 0; i < p.data.length; i += 4) {
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
+        if (p.data[i + 3]) drawn++;
         if (p.data[i + 3] && p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
       }
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
@@ -353,5 +354,8 @@ test('M5: each metal, steel too, has its own warhammer in a frame for each of WE
     // the swing's first frames show the haft alone, the same in every make
     assert.ok(differs > frames7.length / 2, `${metal}: its outline is its own in ${differs} of ${frames7.length} frames`);
     assert.ok(greys > 5000, `${metal}: its head grey, for the dye (${greys} texels)`);
+    // the dwarven warhammer is metal end to end, its haft sheathed: all of it takes the dwarven dye, as every dwarven
+    // weapon's metal does
+    if (metal === 'Dwarven') assert.ok(greys >= 0.99 * drawn, `Dwarven: all metal, for its dye (${greys} of ${drawn})`);
   }
 });
