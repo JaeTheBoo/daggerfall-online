@@ -7,8 +7,8 @@ import { STAFF_TAG_COLORS } from '../staffTags.js';
 import { capturePointer, releasePointer } from '../pointerCapture.js';
 import { TOYBOX_OPTIONS as LAW_OPTIONS, TOYBOX_ONLINE_ONLY } from '../../systems/toybox/toyboxLaw.js';
 
-// The law's 'item' entry is retired: the item maker is a Staff Panel page. The law file is in the relay's bundle, so
-// removing the entry there waits for a relay version.
+// The law's 'item' entry has no button: the item maker is a Staff Panel page. The law file is in the relay's bundle, so
+// the entry stays there until a relay version is due.
 const TOYBOX_OPTIONS = LAW_OPTIONS.filter((option) => option.id !== 'item');
 
 export const TOYBOX_PANEL_CSS =

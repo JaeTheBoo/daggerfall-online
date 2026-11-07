@@ -133,3 +133,17 @@ test('a spec the law or the maker refuses is refused with its words, and audited
   assert.ok(rows.every((a) => a.outcome === 'failed' && a.detail.door === 'panel'));
   assert.deepEqual(rows.map((a) => a.detail.error), ['toybox-unlawful', 'toybox-curse', 'no-player']);
 });
+
+test('a make with a non-boolean confirm gives nothing; Damned and Exalted pieces are sent and audited', async () => {
+  const s = await stand();
+  const legend = { ...LONGSWORD, special: [{ kind: 'legendary', id: 'wyrmbane' }] };
+  const loose = await s.staff('/v1/staff/maker/make', { to: 'Troll', spec: legend, confirm: 'true' }, s.chief.session);
+  assert.deepEqual([loose.status, loose.body.error], [400, 'body']);
+  assert.equal(s.posts().length, 0);
+  for (const marks of [{ damned: true, extra: { id: 'stat', param: 'agility', value: 15 } }, { exalted: true, extra: { id: 'leech', value: 10 } }]) {
+    const r = await s.staff('/v1/staff/maker/make', { to: 'Troll', spec: { ...legend, ...marks }, confirm: true }, s.mod.session);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  }
+  assert.equal(s.posts().length, 2);
+  assert.equal(s.audits().length, 2);
+});

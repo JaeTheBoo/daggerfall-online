@@ -74,8 +74,8 @@ guards by, so a stray swing is no Assault or Murder and calls no watch. A natura
 
 - Developers and moderators only; the relay and the account service each check the glyph again. Summon and To Player
   keep their own rules (`staffPullAllowed`, `isStaff` in `src/net/`), which leave a moderator out.
-- Every grant and every staged event writes a staff audit row.
-- Online, a granted piece passes the item law. Offline, only its special effects may be what the law refuses.
+- Every staged event writes a staff audit row. Every item grant (Staff Panel only) writes one too, refusals included.
+- A granted piece passes the item law; a piece the law finds is refused.
 
 ## Code and tests
 

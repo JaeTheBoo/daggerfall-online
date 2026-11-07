@@ -487,6 +487,8 @@ on:
       - "src/net/invasion/invasionWire.js"
       - "src/net/invasion/invasionBlows.js"
       - "src/systems/toybox/toyboxSpecial.js"
+      - "src/systems/toybox/toyboxExtras.js"
+      - "src/systems/toybox/toyboxMakerCatalogue.js"
   workflow_dispatch:
 
 permissions:
