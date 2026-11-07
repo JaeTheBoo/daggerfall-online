@@ -306,7 +306,7 @@ test('STAFF-PANEL1: idle means the staff member, not the panel\'s polling; eight
   assert.equal((await s.staff('/v1/staff/me', {}, { token: me.session })).status, 200);
   assert.ok(act() > was, 'an act does');
   s.raw.prepare('UPDATE staff_sessions SET last_act = ?').run(nowS() - STAFF_IDLE_S - 1);
-  assert.equal((await s.staff('/v1/staff/me', { poll: true }, { token: me.session })).status, 401, 'idle past 30 minutes');
+  assert.equal((await s.staff('/v1/staff/me', { poll: true }, { token: me.session })).status, 401, 'idle past an hour');
   const live = await s.chiefIn();
   s.raw.prepare('UPDATE staff_sessions SET expires_at = ?').run(nowS() - 1);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: live.session })).status, 401, 'past its whole life');

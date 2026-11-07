@@ -387,7 +387,7 @@ export function staffHookDoor(
       seen = true;
       pilot(m);
     } // STAFF-PILOT: Play as boss / Leave boss - { on, ev } in; { on, ev, boss } or { on: false, ev, why } back (Staff-Events.md section 10). PILOT-ECHO: my own answer comes back on this window too - heard as an ask it started the steering again on every pass, the panel redrew and called a boss each time, and Leave boss lost to the next pass
-    else if (m.dfoStaff === 'toybox' && toybox && TOYBOX_OPTIONS.some((o) => o.id === m.opt)) {
+    else if (m.dfoStaff === 'toybox' && toybox && TOYBOX_OPTIONS.some((option) => option.id === m.opt)) {
       // { dfoStaff: 'toybox', opt } - the Staff Panel's Toybox page: the game's toybox opens and runs that option, so
       // every check its own button makes (the glyph, the relay, the service) is made the same
       seen = true;

@@ -23,7 +23,7 @@
 // ═══ WHY NOT THE GAME'S SESSION ════════════════════════════════════
 //
 // A game session lives a year in a browser's storage; the panel reads every player's private data. So the panel's
-// session is its own (staff_sessions, header `x-staff-session`): 30 minutes idle - a poll is not the staff member -
+// session is its own (staff_sessions, header `x-staff-session`): an hour idle - a poll is not the staff member -
 // and 8 hours at most. A game secret opens no staff door and a staff token opens no game door.
 //
 // ═══ HOW A KEY IS REGISTERED ═══════════════════════════════════════
@@ -69,7 +69,7 @@ import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
 /** A session dies after this long without a staff member's own act (a poll does not count - `poll: true`). */
-export const STAFF_IDLE_S = 30 * 60;
+export const STAFF_IDLE_S = 60 * 60;
 /** ...and this long after it opened, acts or not. */
 export const STAFF_MAX_S = 8 * 60 * 60;
 /** STAFF-PANEL5-CUT-FIX: how far back a cut reads the audit log for the hidden subjects its member was minted tokens for.
