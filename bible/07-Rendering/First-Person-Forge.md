@@ -239,27 +239,48 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   frame's metal is graded apart.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand, WEAPON08's with that metal's axe (`--weapon
-  battleaxe`); WEAPON05's maces are `fpmaces.py`'s (below). A daedric vein's glow is a material of its own, never
-  grey, so it keeps its colour. Its strength is set against each render's exposure, a record's or a frame's own, so it
-  is one colour in every frame.
+  battleaxe`); WEAPON05's maces are `fpmaces.py`'s and WEAPON06's flails `fpflails.py`'s (below). A daedric vein's
+  glow is a material of its own, never grey, so it keeps its colour. Its strength is set against each render's
+  exposure, a record's or a frame's own, so it is one colour in every frame.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
   sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
   poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
-- **Each metal's flail.** `flails.py` `LOOK` gives each metal a flail of its own: Daggerfall's spiked ball in its
-  makers' hands, never far from it. Its sizes are the fitted flail's multiplied and its features set (`EXTRA`, each
-  nothing at its default); the dye gives it its colour, as it does every metal. Iron is a heavier plain ball with fewer,
-  thicker spikes, thick links and a banded handle. Silver has more spikes, a little longer, and a ringed ferrule.
-  Elven is a lighter head of many longer spikes, each curved a little, on a long ringed ferrule. Dwarven has four-sided
-  studs, a flange round the head's middle and squared links.
-- **The rarer metals' flails.** Mithril is a smaller head of many long spikes on a slender handle. Adamantium is a great
-  ball of thick spikes, flanged, on heavy links. Ebony's spikes are four-sided shards, a little longer and uneven.
-  Orcish is crude: longer, thicker spikes, uneven and leaning, and spikes round its ferrule. Daedric has two short horns
-  curling up its head, its spikes curved a little, its sockets glowing from deep within.
-- **A flail's iron, a metal's.** The iron tells its pieces apart by where they lie at rest, so each metal's is made
-  over that metal's flail (`fpmetals.py` `wield`): its ferrule's bands, its smooth chain, its head's grain and its
-  sockets' dark hollows.
+- **Each metal's flail.** `tools/sprite-forge/fpflails.py` renders each metal's own flail, steel's too. Daggerfall's
+  fitted flail stays the frames every metal falls back to. Each make is `flails.py`'s (`MAKES`), in the language that
+  metal's warhammer speaks. Its head stands in the ball's place at about the fitted ball's size, so the fitted swings
+  and the idle's swing still hold it. Its handle is dressed as that warhammer's haft is: `fpwarhammers.py`'s dressings
+  read the handle as a haft whose head stands on the ferrule (`flails._haft`). Each metal's links are its own
+  (`LOOK`). The head, the ferrule and the sleeves take the warhammer's surface and grade (`fpflails.palette`,
+  `own_grade`). `fpmetals.py --weapon flail` still renders a make, in the fitted flail's grey iron and wood
+  (`flails.materials`).
+- **The steel flail.** A smith's dressed work, where Daggerfall's flail is a plain spiked ball. DFU shows steel the
+  file's own frames undyed (`FPSWeapon.GetWeaponTexture2D`). Three bands gird the ball, one about its middle and two
+  over its far end, framing eight panels. Each panel holds a boss and a spike, a boss stands where the bands cross,
+  and a beak stands on the far end. A chamfered ferrule stands over straps nailed down the handle. Three rings stand
+  close together below them, and a studded cord is wound below those.
+- **The iron flail.** Forged rough: a lumpy ball girt by a square band, a dozen heavy four-sided spikes and one on its
+  far end. Its metal is dented as coarsely as the iron warhammer's. A socket flares into the ferrule, nailed through
+  its straps, and square bands run down a darker handle (`fpflails.py` `WOOD`).
+- **The other makes.** Silver's is a round ball ringed about its middle and beaded all round the ring, with two crowns
+  of slender spikes and a tall one on top. Its handle is wrapped navy under an engraved sleeve. Elven's is a gold ball
+  in six feathered fins swept up round it, with a needle on top. Its handle is wrapped in copper under a gold lattice
+  and a leafed sleeve. Dwarven's is a bronze drum, rimmed and ribbed, with a toothed band about its middle and a
+  stepped knob on its end. Its handle is sheathed and studded. Mithril's is a small ball banded blue, with six long
+  square picks and a tall spike over a blue orb. It stands on a plain handle under a ferrule banded blue.
+- **The rarer makes.** Adamantium's is a dark crystal shard held in a gold-crowned band. Its chain and handle are pale
+  steel, the handle banded gold and set with dark stones. Ebony's is a faceted black core broken out in long glass
+  shards. Its handle is sheathed black under an engraved sleeve. Orcish's is a lumpy ball in a riveted band, with two
+  crowns of hooked claws and a hook curling over it. Its handle is bound in braided leather under a ridged sleeve and
+  a tuft of fur. Daedric's is a cage of six black claws round a glowing core, a barb on each and a toothed spike
+  rising through them. Its handle is sheathed black, banded and studded.
+- **A flail's colours.** As the warhammers' are: elven's, dwarven's, adamantium's and daedric's metal is graded in the
+  forge's own colours, so no dye touches it. Silver's, ebony's and orcish's stay grey for the dye, graded as their
+  armour is. Silver's wrap is on the navy and orcish's leather is graded as its armour's. Iron's, steel's and
+  mithril's head and sleeves are graded as the fitted flail's iron, frame by frame. The chain is graded as the head.
+  Daedric's core is its armour's seam, its light set against each render's exposure (`CORE_LIGHT`), so it burns the
+  warhammer's deep red under the flail's dimmer lamp.
 - **Each metal's mace.** `tools/sprite-forge/fpmaces.py` gives each metal its own mace, steel too, in the language of
   its warhammer and its long blade: the head's make, its collar and the dressing on its haft. Each head fills the
   fitted flanges' box (`maces.py` `box`), so the fitted swings hold it and the idle keeps its own proportions. Its
@@ -883,7 +904,7 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
   --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
-python -I tools/sprite-forge/fpmetals.py --weapon flail --out public/art/studio/forge/WEAPON06
+python -I tools/sprite-forge/fpflails.py --out public/art/studio/forge/WEAPON06
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 python -I tools/sprite-forge/fplayers.py --out public/art/studio/forge/WEAPON02/layers
 python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07
@@ -1002,7 +1023,8 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py`
-  (the battleaxe), `maces.py` (the mace), `fpmaces.py` (each metal's mace), `flails.py` (the flail and each metal's), `fparmour.py` (each armour set's gauntlets and boots),
+  (the battleaxe), `maces.py` (the mace), `fpmaces.py` (each metal's mace), `flails.py` (the flail and each metal's
+  make), `fpflails.py` (each metal's flail), `fparmour.py` (each armour set's gauntlets and boots),
   `fpbow.py` (the bow and both arms), `fpbowkeys.py` (its landmarks and keys), `fpbowfit.py` (its refine),
   `fpbowtypes.py` (each bow type's frames), `bows.py` (each metal's bow), `fpbowlayers.py` (the bow and its hands
   apart), `bowpics.py` (the held bows), `fpdagger.py` (the dagger and the arm that holds it), `fpdaggers.py` (each
@@ -1091,7 +1113,7 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
   little farther out, clear of it.
 - The flail ball's spikes and sockets stand where the forge's pattern puts them, not where Daggerfall's do, and its
   turn about the chain is not fitted: a frame may show fewer sockets than Daggerfall's.
-- Each metal's flail takes the steel flail's fitted poses, lights and grade as they are, as each metal's axe does. Its
+- Each metal's flail takes the fitted flail's poses, lights and grade as they are, as each metal's axe does. Its
   frames are not refined by their renders (`fprefine.py`), and the class sprites carry no flail.
 - The flail's swing turns the ball across the view only: walking straight on, a real chain would swing toward and away
   from the eye as well.
