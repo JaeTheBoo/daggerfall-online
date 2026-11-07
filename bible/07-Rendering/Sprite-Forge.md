@@ -92,9 +92,10 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, a pale knob on
   a dark collar under a dark spike, and a dark ferrule, 2.05 m from foot to spike. Walking, the right fist holds it
   0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
-- **A staff a metal.** Each metal's staff is the first-person forge's design (`staffs.py`), its work 1.6 times as
+- **A staff a metal.** Each metal's staff is the first-person forge's make (`staffs.py`), its work 1.6 times as
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
-  (`BOW_METAL_GRADE`). The wood staffs keep their bows' woods (`bows.py` `WOODS`).
+  (`BOW_METAL_GRADE`), its gold and its orbs too. Its wraps, braids and fur are its armour's strap leather, and
+  daedric's core its armour's glow. The wood staffs keep their bows' woods (`bows.py` `WOODS`).
 - **The crossbow.** Each of the six crossbows is the owner's own model (`models/crossbows.blend`, `xbow_<metal>.*`),
   in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. The left fist holds it
   near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
