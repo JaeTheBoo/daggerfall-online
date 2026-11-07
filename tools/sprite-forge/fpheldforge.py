@@ -57,6 +57,9 @@ def _border(rect):
 def _eye(spec, samples, held):
     """The eye over the spec's parts, each decorated as the held thing asks (a shield's boards read their plane)."""
     import fpforge
+    import fpmetals
+    import fpstage
+    fpstage.set_lights = fpmetals.SET_LIGHTS   # a glow hooked the lights to its material, freed with the last eye
     eye = fpforge.Eye(spec, samples)
     for part in eye.obs:
         getattr(held, 'decorate', lambda *a: None)(eye, part, fpmodel.SHAPE)
