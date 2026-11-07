@@ -47,7 +47,10 @@ def typed(S, kind):
     own = BOW_TYPES[kind]
     return {**S, **{k: S[k] * v if k in SCALED else v for k, v in own.items()}}
 AXIS = 0.8   # metres up the axis a pose aims along: every bow type's, so a short bow stands where the long bow does
-BOW_MATS = ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar', 'vein')   # the bow's and the arrow's own
+# the bow's and the arrow's own, then the warhammer's a metal's make wears (bows.py): its motif's metal, its fittings in
+# the metal's own colours and its grip's leather
+BOW_MATS = ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar', 'vein', 'hammer_head', 'hammer_accent',
+            'hammer_grip')
 MATS = fparm.mats() + BOW_MATS
 EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade', 'strap')   # an armour set's own, past the bow's (fparmour.py EXTRA)
 SHEETS = ('fletch',)   # two-sided: a vane is a sheet, seen from either side
@@ -59,7 +62,9 @@ def mats(armour=None):
         return MATS
     import fparmour
     return fparm.mats(fparmour.OUTFITS.get(armour, fparmour.OUTFITS['plate'])) + BOW_MATS + EXTRA
-WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR, VEIN = range(len(fparm.mats()), len(MATS))
+WOOD, WRAP, STRING, SHAFT, FLETCH, HEAD, COLLAR, VEIN, MOTIF, ACCENT, GRIP = range(len(fparm.mats()), len(MATS))
+# a make's stuffs (bows.py) as the bow's materials: its sleeves and stave of metal graded and dyed as the collars are
+STUFF = {'wood': WOOD, 'metal': COLLAR, 'head': MOTIF, 'accent': ACCENT, 'grip': GRIP, 'vein': VEIN, 'cord': STRING}
 # (name, the fit's step, its bounds, the prior's unit, its rest): the draw, the arrow and the drawing hand there or
 # not, the drawing hand's turn about the arrow it holds, the bow arm's turn about the grip and its forearm's lean
 JOINTS = (
@@ -138,7 +143,8 @@ def riser(S):
 
 
 def _limbs(S, draw, straight=False):
-    """Both limbs and the grip's wrap, the limbs unbent if `straight`: (vertices, triangles, material a triangle)."""
+    """Both limbs and the grip's wrap, in the metal's make (bows.py), the limbs unbent if `straight`: (vertices,
+    triangles, material a triangle)."""
     from fpmodel import loft
     pts, ang, _ = bow_curve(S, draw)
     if straight:
@@ -147,19 +153,22 @@ def _limbs(S, draw, straight=False):
     t = np.linspace(0.0, 1.0, len(pts))
     a = S['bow_w'] / 2 * (1.0 - 0.6 * t)
     b = S['bow_t'] / 2 * (1.0 - 0.45 * t)
-    look = bows.look(S.get('metal'))   # each metal's own (bows.py); its metal graded and dyed as the collars are
-    stuff = {'wood': WOOD, 'metal': COLLAR, 'vein': VEIN, 'cord': STRING}   # lashings in the string's own cord
+    look = bows.look(S.get('metal'))   # each metal's own make (bows.py), Daggerfall's plain bow for none
+    span = min(bows.SEEN, S['bow_len'] - riser(S))   # a short bow's make drawn up its shorter limb
     for sign in (1.0, -1.0):   # the upper limb, then the lower mirrored through the grip
         c = np.stack([np.zeros(len(pts)), pts[:, 0], sign * pts[:, 1]], axis=1)
         w = np.stack([np.zeros(len(pts)), np.cos(ang), sign * np.sin(ang)], axis=1)   # the limb's own back
-        out += [(v, q, stuff[k]) for v, q, k in bows.limb(look, c, w, a, b, (1.0, 0.0, 0.0))]
+        out += [(v, q, STUFF[k]) for v, q, k in bows.limb(look, c, w, a, b, (1.0, 0.0, 0.0), span=span,
+                                                          riser=riser(S))]
     g = S['grip_len'] / 2
     z = np.linspace(-g, g, 16)
     along = lambda zz: (np.zeros(len(zz)), np.zeros(len(zz)), zz)   # noqa: E731
     v, q = loft(np.stack(along(z), axis=1), np.tile([1.0, 0.0, 0.0], (16, 1)), np.tile([0.0, 1.0, 0.0], (16, 1)),
                 np.full(16, wrap_r(S)), np.full(16, wrap_r(S)), n=16, caps=(True, True))   # round, as a grip is
     out.append((v, q, WRAP))
-    for end in (-1.0, 1.0):   # a rounded collar binding each end of the wrap, as Daggerfall's dark rings are
+    out += [(v, q, STUFF[k]) for v, q, k in bows.grip(look, wrap_r(S), g)]
+    for end in (-1.0, 1.0) if look.get('collars', True) else ():
+        # a rounded collar binding each end of the wrap, as Daggerfall's dark rings are
         cz = np.linspace(-1.0, 1.0, 9)
         r = wrap_r(S) + (collar_r(S) - wrap_r(S)) * np.sqrt(np.clip(1.0 - cz ** 2, 0.0, 1.0))
         v, q = loft(np.stack(along(end * g + cz * COLLAR_HALF), axis=1), np.tile([1.0, 0.0, 0.0], (9, 1)),
@@ -736,15 +745,13 @@ BARBS = 260.0   # barbs a metre along the shaft
 WRAP_LUMPS = 45.0   # the wrap's lumps a metre: a few pixels each at the grip's depth
 
 
-def palette():
-    """The bow's materials, lit as the fitter lights them: the wood grained along its limbs, the grip's wrap, its
-    collars and the arrow's point grey (the metal the dye recolours), the fletching streaked, the string and shaft
-    plain."""
+def wood(dark=(0.2, 0.08, 0.025), light=(0.5, 0.27, 0.1)):
+    """The bow's wood, grained in fine streaks along its limbs between a `dark` and a `light` colour."""
     import materials
     from fpmodel import _diffuse
-    wood, b = materials._principled('wood', (0.3, 0.14, 0.05), rough=0.6)
-    nt = wood.node_tree
-    vec = materials._coords(wood, (260.0, 260.0, 9.0))   # the grain: fine streaks running the limb's length
+    m, b = materials._principled('wood', (0.3, 0.14, 0.05), rough=0.6)
+    nt = m.node_tree
+    vec = materials._coords(m, (260.0, 260.0, 9.0))   # the grain: fine streaks running the limb's length
     grain = nt.nodes.new('ShaderNodeTexNoise')
     grain.inputs['Scale'].default_value = 1.0
     grain.inputs['Detail'].default_value = 4.0
@@ -752,13 +759,23 @@ def palette():
     nt.links.new(vec, grain.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.35
-    ramp.color_ramp.elements[0].color = (0.2, 0.08, 0.025, 1)
+    ramp.color_ramp.elements[0].color = (*dark, 1)
     ramp.color_ramp.elements[1].position = 0.65
-    ramp.color_ramp.elements[1].color = (0.5, 0.27, 0.1, 1)
+    ramp.color_ramp.elements[1].color = (*light, 1)
     nt.links.new(grain.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    return _diffuse(m)
+
+
+def palette():
+    """The bow's materials, lit as the fitter lights them: the wood grained along its limbs, the grip's wrap, its
+    collars and the arrow's point grey (the metal the dye recolours), the fletching streaked, the string and shaft
+    plain."""
+    import fpwarhammer
+    import materials
+    from fpmodel import _diffuse
     return {
-        'wood': _diffuse(wood),
+        'wood': wood(),
         'wrap': _diffuse(_wrapped()),
         'string': _diffuse(materials.plain('string', (0.55, 0.42, 0.28), rough=0.9)),
         'shaft': _diffuse(materials.plain('shaft', (0.36, 0.17, 0.07), rough=0.8)),
@@ -766,20 +783,30 @@ def palette():
         'head': _diffuse(materials.plain('head', (0.6, 0.6, 0.6), rough=0.7)),
         'collar': _diffuse(materials.plain('collar', (0.36, 0.36, 0.36), rough=0.7)),
         'vein': _vein(),
+        'hammer_head': fpwarhammer.head_metal(),
+        'hammer_accent': _diffuse(materials.plain('hammer_accent', (0.3, 0.3, 0.32), rough=0.6)),
+        'hammer_grip': _diffuse(materials.plain('hammer_grip', (0.15, 0.09, 0.05), rough=0.7)),
     }
 
 
+# a daedric bow's glow: its seam's colour lit this share as the lamp lights it, and shining this strong of itself, so
+# its core and its vein are one deep red whichever way they face, as a light of their own
+VEIN_LIT, VEIN_LIGHT = 0.25, 4.0
+
+
 def _vein():
-    """A daedric bow's veins: they glow in its armour's seam's deep red (armour.py `STYLE`), as the daedric warhammer's
-    core does, a light of their own that no dye touches; three times the seam's light, so a vein a pixel wide reads."""
+    """A daedric bow's veins and core: they glow in its armour's seam's deep red (armour.py `STYLE`), as the daedric
+    warhammer's core does, a light of their own that no dye touches."""
     import bpy
     import armour
     import metals
-    colour, strength = armour.STYLE['Daedric']['seam']
+    colour, _ = armour.STYLE['Daedric']['seam']
+    from fpmodel import _diffuse
     m = bpy.data.materials.new('vein')
     m.use_nodes = True
+    _diffuse(m)   # no glint: a highlight on the broad core read as a lit stone
     b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*metals._linear(colour), 1)
+    b.inputs['Base Color'].default_value = (*(c * VEIN_LIT for c in metals._linear(colour)), 1)
     b.inputs['Emission Color'].default_value = (*metals._linear(colour), 1)
-    b.inputs['Emission Strength'].default_value = strength * 3.0
+    b.inputs['Emission Strength'].default_value = VEIN_LIGHT
     return m

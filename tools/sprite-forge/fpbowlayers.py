@@ -9,7 +9,8 @@ the eye, so the hands laid over the bow draw what is in front. Every set holds t
         [--metals Iron,Daedric] [--hands Hands,Leather,Daedric] [--samples 128]
 
 Metal, plate and mail are rendered grey and the game dyes them: the bow by its metal, the hands by the gauntlets'. A
-metal the forge keeps in its own colours, as its armour, is graded in them and takes no dye (`own_grade`)."""
+metal the forge keeps in its own colours, as its armour, is graded in them and takes no dye (`own_grade`). Each metal's
+make (bows.py) wears its warhammer's materials (`make_palette`); the hands hold Daggerfall's plain bow."""
 import argparse
 import os
 import sys
@@ -25,27 +26,81 @@ SETS = ('Leather', 'Chain') + METALS   # the armour sets, as the fists wear them
 HANDS = 'Hands'   # the hands' layer: alone, the leather glove with nothing over it
 # the metals whose bow is graded as their armour's plate is up close (armour.py `CLOSE_UP`): elven's, dwarven's,
 # adamantium's and daedric's in the forge's own colours, never grey, so no dye touches them; silver's, ebony's and
-# orcish's still grey for their dye, held where their armour holds it. Iron's, steel's and mithril's keep the archive's
+# orcish's still grey for their dye, held where their armour holds it
 OWN = ('Silver', 'Elven', 'Dwarven', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
+# the make's metal, fittings and grip as its warhammer's (fpwarhammers.py `palette`, `own_grade`), by the bow's names:
+# the warhammer's sleeves are the bow's collars and metal staves
+NAMES = {'hammer_head': 'hammer_head', 'hammer_collar': 'collar', 'hammer_accent': 'hammer_accent',
+         'hammer_grip': 'hammer_grip'}
+GRIP_LIFT = 1.6   # a grip's leather under the bow's lamp: the warhammer's lift (2.5) rose to its ramp's top
+# fittings in a colour of the bow's own where its metal's would not show: ebony's edges its long blade's satin silver,
+# as its staff's shards are (fpstaffs.py `ACCENT`)
+ACCENT = {'Ebony': (124, 124, 132)}
+# a wood bow's limb in a darker wood than Daggerfall's (fpbow.py `wood`): iron's, as its warhammer's haft is
+WOOD = {'Iron': ((0.07, 0.03, 0.012), (0.24, 0.13, 0.05))}
+
+
+def make_palette(metal):
+    """`metal`'s make's materials past the bow's own: its warhammer's motif metal, fittings and grip (fpwarhammers.py
+    `palette`), the grip's leather lifted for the bow's lamp."""
+    import fpwarhammers
+    import materials
+    import metals
+    from fpmodel import _diffuse
+    out = {NAMES[n]: m for n, m in fpwarhammers.palette(metal).items() if n in ('hammer_head', 'hammer_accent')}
+    grip = tuple(min(1.0, c * GRIP_LIFT) for c in metals._linear(metals.LOOK[metal]['grip']))
+    out['hammer_grip'] = _diffuse(materials.plain('hammer_grip', grip, rough=0.7))
+    if metal in ACCENT:
+        out['hammer_accent'] = _diffuse(materials.plain('hammer_accent', metals._linear(ACCENT[metal]), rough=0.6))
+    if metal in WOOD:
+        out['wood'] = fpbow.wood(*WOOD[metal])
+    return out
 
 
 def own_grade(metal):
-    """The grade of `metal`'s bow, its limb's metal, its grip and its arrow's point, where it is graded as its armour
-    is: each frame's light share for share, by each face's tone, its texture laid back at half its contrast (a grip's
-    worked lumps, stretched texel by texel, came out as speckle). Empty where the archive's grade stands."""
-    if metal not in OWN:
+    """The grade of `metal`'s bow by material, where it is graded as its armour is: its grip's wrap and its arrow's
+    point as its armour's plate up close, each frame's light share for share, by each face's tone, its texture laid
+    back at half its contrast (a grip's worked lumps, stretched texel by texel, came out as speckle); its make as its
+    warhammer's is (fpwarhammers.py `own_grade`). Where the archive's grade stands, its make's metal alone
+    (`spread`)."""
+    if not metal:
         return {}
     import bpy  # noqa: F401  (armour.py reads mathutils, which Blender brings)
     import armour
+    import fpwarhammers
+    if metal not in OWN:
+        g = spread(metal)
+        return {'collar': g, 'hammer_head': g}
     g = {**armour.CLOSE_UP[metal]['grade']['plate'], 'detail': [5, 0.5, 2.5]}
-    return {n: g for n in ('wrap', 'collar', 'head')}
+    return {'wrap': g, 'head': g, **{NAMES[n]: m for n, m in fpwarhammers.own_grade(metal).items() if n in NAMES}}
+
+
+def spread(metal):
+    """Iron's, steel's or mithril's make's metal: its light share for share onto its staff's spread of the band
+    (fpstaffs.py `GREY`), mithril's onto its armour plate's, high on its dye's ramp, so its blue bands read against it.
+    Their grip and arrow keep the archive's grade, fitted to two collars, which held a make's many small faces near
+    black."""
+    import armour
+    import fpstaffs
+    if metal == 'Mithril':
+        return {**armour.CLOSE_UP[metal]['grade']['plate'], 'detail': [5, 0.5, 2.5]}
+    return {'share': [fpstaffs.SHARE, fpstaffs.GREY[metal]], 'detail': [5, 0.5, 2.5]}
+
+
+def wear(metal):
+    """Put `metal`'s make in the bow layer's grades, its own over the archive's."""
+    import fpforge
+    own = own_grade(metal)
+    fpforge.GRADE.update(own)
+    if 'hammer_accent' in own:   # fittings graded as metal: adamantium's gold
+        fpforge.CLASSES['hammer_accent'] = 5
 
 
 def layers(bows, metals, sets):
     """Each layer to render: (its name, its bow type, its metal, the armour set its arms wear, whether it is the
-    hands'). A hands layer holds the long bow of steel, whose grip, string and arrow every bow shares."""
+    hands'). A hands layer holds Daggerfall's plain long bow, whose grip, string and arrow every bow shares."""
     return ([(f'{kind}{metal}', kind, metal, None, False) for kind in bows for metal in metals] +
-            [(HANDS + (s or ''), 'Long', 'Steel', s, True) for s in sets])
+            [(HANDS + (s or ''), 'Long', None, s, True) for s in sets])
 
 
 def render(out, samples, name, kind, metal, armour, hands):
@@ -68,7 +123,8 @@ def render(out, samples, name, kind, metal, armour, hands):
             own = fparmour.style(armour).get('grade', {})   # its own glove leather over the bow's (the brotherhood's
             fpforge.GRADE.update({n: g for n, g in own.items() if n in ('gauntlet', 'boot')})   # black)
         if not hands:
-            fpforge.GRADE.update(own_grade(metal))
+            fpmodel.palette = lambda: {**palette(), **make_palette(metal)}
+            wear(metal)
         bow = tuple(n for n in names if n in fpbow.BOW_MATS)
         arms = tuple(n for n in names if n not in fpbow.BOW_MATS)
         eye = fpforge.Eye(spec, samples)

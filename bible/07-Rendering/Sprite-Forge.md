@@ -83,12 +83,13 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   forge) and its hilt (`tools/sprite-forge/metals.py` `HILTS`), in its own colours (`LOOK`). `build_sword` builds the
   one a metal names, and the archers carry steel's. Daggerfall tells its metals apart by colour alone; here each has a
   shape of its own, drawn from its makers in the series (the owner).
-- **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`), built
-  from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen from either
-  view. `build_axe` builds the one a metal names, in its colours: the head its metal, the haft its grip's colour. Its
-  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. A haft wound up its length
-  (`axes.py` `wrap`) has its grip below the hand alone, its thongs a pale leather (`AXE_THONG`). With no metal it is
-  the war axe the fighters and the guard carry, fitted to their records.
+- **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`, `MAKES`).
+  It is built from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen
+  from either view. `build_axe` builds the one a metal names in its sword's colours. Its head is its sword's blade
+  (elven's gold, daedric's grey round black flats), its sleeves the head's, its fittings and grip the metal's own. Its
+  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. A haft dressed or wound from
+  the hand up (`axes.py` `dressed`, `wrap`) has its grip below the hand alone. With no metal it is the war axe the
+  fighters and the guard carry, fitted to their records.
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, a pale knob on
   a dark collar under a dark spike, and a dark ferrule, 2.05 m from foot to spike. Walking, the right fist holds it
   0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
@@ -160,13 +161,15 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   a circular arc that keeps its length. Braced, its tip turns a little from straight. Drawn, it turns further for
   each metre of draw (`bow_flex`), so the tips come back and in. Daggerfall's drawn bow is bent deep: its tips sit
   0.35 to 0.48 m behind the grip.
-- **A bow a metal.** Each bow type in each metal is a bow of its own (`gear.py` `build_metal_bow`), from the designs
-  the first-person forge draws (`bows.py`): the long bow as the class bow is fitted, the short bow three quarters as
-  long, bent harder and recurved (`BOW_KINDS`). It is seen in its plane, so its work stands off its outline: dwarven
-  cogs, orcish tusks, daedric horns, ebony shards. Its metal is grey for the game to dye, graded onto the metal band
-  from its foot (`BOW_METAL_GRADE`), so a thin shaded limb keeps its colour. Each wood bow has a wood of its own
-  (`bows.py` `WOODS`), because its metal work is smaller than a pixel: iron black bog oak, silver silvered ash,
+- **A bow a metal.** Each bow type in each metal is a bow of its own (`gear.py` `build_metal_bow`), from the makes
+  the first-person forge draws (`bows.py`). The long bow is fitted as the class bow is; the short bow is three quarters
+  as long, bent harder and recurved (`BOW_KINDS`). It is seen in its plane, so its work stands off its outline: elven
+  feathers, mithril crescents, orcish claws, daedric horns and ebony's blade. Its metal, its motif and its fittings are
+  grey for the game to dye (`bows.py` `PLAIN`), graded onto the metal band from its foot (`BOW_METAL_GRADE`), so a
+  thin shaded limb keeps its colour. Its wraps and fur are its armour's strap leather. Each wood bow has a wood of its
+  own (`bows.py` `WOODS`), because its metal work is smaller than a pixel: iron black bog oak, silver silvered ash,
   elven gold, orcish smoked. Steel's is yew.
+
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
   files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
   clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint
