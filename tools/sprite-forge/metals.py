@@ -298,7 +298,7 @@ def _scroll(name, end, side, mat):
 def _silver(P):
     """Silver's: a broad straight guard of flat arms, a leaf laid along each face of each arm, each arm ending in a
     rounded lobe studded twice; a block at its middle inlaid with a dark arch and crowned by a fan of flames up the
-    blade's root on each face; a long thick grip in a braided weave of dark leather; and a tall eight-sided pommel under
+    blade's root on each face; a long grip in a braided weave of dark leather; and a tall eight-sided pommel under
     a ring, widening a little to a blunt point."""
     import materials
     leather = materials.plain('haft.Silver.braid', _linear((52, 40, 30)), rough=0.75, spec=0.25)
@@ -329,12 +329,12 @@ def _silver(P):
         obs.append(_plate(f'sword_inlay_{s}', slot, y * 1.22, 0.002, leather))
         obs.append(_plate(f'sword_crest_{s}', base, y, 0.0045, P['fit'], bevel=0.1))
         obs += [_plate(f'sword_flame_{s}{k}', f, y, 0.004, P['fit'], bevel=0.12) for k, f in enumerate(flames)]
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0205, leather, kind='octagon', wrap='cross', pitch=0.013,
-                    depth=0.0015))
-    obs += [collar('sword_collar_top', 0.017, 0.008, 0.0225, P['fit']),
-            collar('sword_collar_foot', GRIP_FOOT - 0.003, 0.011, 0.026, P['fit'], kind='octagon')]
-    obs.append(lathe('sword_pommel', [(0.0, -0.178), (0.0215, -0.178), (0.022, -0.19), (0.0262, -0.24),
-                                      (0.021, -0.255), (0.009, -0.265), (0.0, -0.269)], P['fit'], sides=8,
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0163, leather, kind='octagon', wrap='cross', pitch=0.012,
+                    depth=0.0012))   # the size the fist closes round, as every sword's
+    obs += [collar('sword_collar_top', 0.017, 0.008, 0.0188, P['fit']),
+            collar('sword_collar_foot', GRIP_FOOT - 0.002, 0.009, 0.0215, P['fit'], kind='octagon')]
+    obs.append(lathe('sword_pommel', [(0.0, -0.176), (0.0195, -0.176), (0.02, -0.186), (0.0232, -0.222),
+                                      (0.0185, -0.233), (0.008, -0.24), (0.0, -0.243)], P['fit'], sides=8,
                      phase=np.pi / 8, smooth=False))
     return obs, 0.042
 

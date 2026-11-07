@@ -45,6 +45,7 @@ EXTRA = {
     'fuller2_d': 0.0,
     'fuller2_len': 0.7,
     'veins': 0.0,       # glowing veins inside each edge's bevel on both faces, this wide (m): a second material
+    'groove': 0.0,      # the middle fuller's walls and floor in a darker metal of their own: it reads facing the lamp
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
@@ -55,7 +56,7 @@ LOOK = {
              'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
     # straight and near parallel to a short sharp point, one clean channel down its middle near its whole length
     'Silver': {'blade_len': 0.97, 'blade_w': 0.062, 'narrow': 0.86, 'tip': 0.11, 'tip_k': 1.0, 'bevel': 0.3,
-               'fuller_w': 0.26, 'fuller_d': 0.42, 'fuller_floor': 0.5, 'fuller_len': 0.9},
+               'fuller_w': 0.26, 'fuller_d': 0.42, 'fuller_floor': 0.5, 'fuller_len': 0.9, 'groove': 1.0},
     # Altmer: slender and leaf-curved, a fluted ridge
     'Elven': {'blade_len': 1.02, 'blade_w': 0.05, 'narrow': 0.72, 'tip': 0.36, 'tip_k': 2.0, 'curve': 0.03,
               'bevel': 0.45, 'leaf': 0.34, 'leaf_at': 0.6, 'ridge': 0.3, 'fuller_w': 0.0, 'fuller_d': 0.0,
@@ -130,8 +131,10 @@ def _edge(S, s, side):
 
 
 def materials(metal='Steel'):
-    """The blade's materials, in the order its triangles name them: the metal, and its glow where it has veins."""
-    return ('blade', 'glow') if LOOK[metal].get('veins') else ('blade',)
+    """The blade's materials, in the order its triangles name them: the metal, its glow where it has veins, and its
+    groove's darker metal where it has one."""
+    look = LOOK.get(metal, {})
+    return ('blade',) + (('glow',) if look.get('veins') else ()) + (('blade_groove',) if look.get('groove') else ())
 
 
 def long_blade(S, metal='Steel', rows=ROWS):
@@ -167,10 +170,13 @@ def long_blade(S, metal='Steel', rows=ROWS):
                 x = np.clip(k * hw, 1.02 * fw, 0.98 * inner)   # on the flat, between the middle's fuller and the bevel
                 pts.append((x, on(x) - sink * g2))
         return pts + [(fw, flat), (fw * S['fuller_floor'], top - gd), (0 * hw, top - gd)]
-    verts, quads = [], []
+    verts, quads, qmat = [], [], []
+    names = materials(metal)
+    dark = names.index('blade_groove') if 'blade_groove' in names else 0   # the fuller's wall and floor where it is
+    cut = np.broadcast_to(gd, s.shape) > 0
     for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
         q = quarter(halves[sx])
-        for (ax, ay), (bx, by) in zip(q, q[1:]):
+        for j, ((ax, ay), (bx, by)) in enumerate(zip(q, q[1:])):
             base = sum(len(x) for x in verts)
             a = np.stack([sweep + sx * ax, sy * ay, z], axis=1)
             b = np.stack([sweep + sx * bx, sy * by, z], axis=1)
@@ -181,6 +187,7 @@ def long_blade(S, metal='Steel', rows=ROWS):
             for i in range(rows):
                 p = base + 2 * i
                 quads.append((p, p + 1, p + 3, p + 2) if flip else (p, p + 2, p + 3, p + 1))
+                qmat.append(dark if j >= len(q) - 3 and (cut[i] or cut[i + 1]) else 0)
     # the root's end closed, so a blade cut off at the screen's foot never shows its inside
     ring = []
     for sx, sy in ((1, -1), (-1, -1), (-1, 1), (1, 1)):
@@ -194,7 +201,8 @@ def long_blade(S, metal='Steel', rows=ROWS):
     qd = np.array(quads, dtype=np.int64)
     tris = [qd[:, [0, 1, 2]], qd[:, [0, 2, 3]], np.array([(mid, base + k, base + (k + 1) % len(ring))
                                                           for k in range(len(ring))])]
-    mats = [np.zeros(sum(len(t) for t in tris), dtype=np.int64)]
+    qm = np.array(qmat, dtype=np.int64)
+    mats = [qm, qm, np.zeros(len(tris[2]), dtype=np.int64)]
     if S['veins']:   # a ribbon just inside each edge's bevel, a hair off the flat, thinning to nothing at its ends
         lift, w = 0.0005, S['veins']
         span = (s > 0.04) & (s < 1 - 0.4 * S['tip'])

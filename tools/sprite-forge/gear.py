@@ -126,6 +126,11 @@ def build_sword(M, metal='Steel'):
     me.materials.append(M['steel'] if metal == 'Steel' else P['metal'])
     if 'glow' in P:
         me.materials.append(P['glow'])
+    if 'blade_groove' in blades.materials(metal):   # its fuller in a darker metal, as the first-person blade's is
+        L = metals.LOOK[metal]
+        dark = metals._linear(tuple(0.55 * c for c in L['metal']))
+        me.materials.append(materials.plain(f'steel.{metal}.groove', dark, metal=L['metallic'], rough=L['rough'],
+                                            spec=0.6))
     me.polygons.foreach_set('material_index', mats.tolist())
     me.update()
     me.shade_smooth()

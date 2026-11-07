@@ -33,6 +33,10 @@ SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.
         'flail': os.path.join(SPECS, 'WEAPON06.json'), 'mace': os.path.join(SPECS, 'WEAPON05.json'),
         'staff': os.path.join(SPECS, 'WEAPON01.json')}
 LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
+GROOVE = 0.3   # a fuller's darker metal (blades.py `groove`): its grey, the blade's 0.57, so it reads facing the lamp
+# a record's roll a metal turns from the fitted one: the idle's blade turned its flat toward the eye, so a design on
+# the flat shows (Daggerfall's idle holds it near edge on)
+TURN = {'longblade': {'Silver': {'0:0': 58.0}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -68,6 +72,13 @@ def _glow(spill=True):
         strength.default_value = GLOW_STRENGTH * 2.0 ** -(light or fpstage.LIGHT).get('exposure', 0.0)
     fpstage.set_lights = lit
     return m
+
+
+def _groove():
+    """A fuller's darker metal, flecked as the blade's metal is (fpmodel.py's `blade`)."""
+    import materials
+    return fpmodel._diffuse(materials.speckle('blade_groove', (GROOVE,) * 3, (GROOVE + 0.03,) * 3, scale=900.0, at=0.45,
+                                              rough=0.9, metal=0.0))
 
 
 def wield(metal, weapon='longblade'):
@@ -107,6 +118,9 @@ def wield(metal, weapon='longblade'):
     else:
         look = lambda S: blades.shape(S, metal)   # noqa: E731
         mats = blades.materials(metal)
+        if 'blade_groove' in mats:   # graded as the blade, in each record's and frame's own grade too
+            own['blade_groove'] = _groove
+            fpforge.GRADE_AS['blade_groove'] = 'blade'
         fpmodel.WEAPONS[weapon] = {
             **base,
             'parts': {'blade': lambda S: blades.long_blade(S, metal)},
@@ -152,12 +166,22 @@ def main():
         work = tempfile.mkdtemp(prefix=f'fpmetal-{metal}-')
         staff = args.weapon == 'staff'
         held = wield_staff(metal) if staff else wield(metal, args.weapon)
+        load, turn = fpforge.load, TURN.get(args.weapon, {}).get(metal, {})
+        if turn:
+            def turned(path, load=load, turn=turn):
+                spec = load(path)
+                for key, roll in turn.items():
+                    fpforge.FIT[key] = {**fpforge.FIT[key], 'roll': roll}
+                return spec
+            fpforge.load = turned
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
                         *(['--records', args.records] if args.records else [])]
             fpforge.main()
         finally:
             fpstage.set_lights = SET_LIGHTS
+            fpforge.load = load
+            fpforge.GRADE_AS.clear()
             if staff:
                 fpmodel.WEAPONS['staff'], fpmodel.palette, fpforge.load = held
             else:
