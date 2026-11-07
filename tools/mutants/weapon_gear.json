@@ -42,8 +42,8 @@
   {
     "name": "WEAPON-GEAR-the-fists-too",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (\n    !online ||\n    !entity?.isPlayer ||\n    entity.peer ||\n    entity._mentor ||\n    entity.isInBeastForm ||\n    !Number.isInteger(skill) ||\n    skill === SKILLS.HandToHand\n  )",
-    "new": "  if (!online || !entity?.isPlayer || entity.peer || entity._mentor || entity.isInBeastForm || !Number.isInteger(skill))",
+    "old": "  if (\n    !online ||\n    !entity?.isPlayer ||\n    entity.peer ||\n    entity._mentor ||\n    entity.isInBeastForm ||\n    !Number.isInteger(skill) ||\n    skill === SKILLS.HandToHand\n  )\n    return 0;",
+    "new": "  if (!online || !entity?.isPlayer || entity.peer || entity._mentor || entity.isInBeastForm || !Number.isInteger(skill))\n    return 0;",
     "tests": [
       "test/combat/weapon_gear.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "WEAPON-GEAR-offline",
     "file": "src/systems/weaponMastery.js",
-    "old": "    !online ||\n    !entity?.isPlayer ||",
-    "new": "    !entity?.isPlayer ||",
+    "old": "  if (\n    !online ||\n    !entity?.isPlayer ||\n    entity.peer ||\n    entity._mentor ||\n    entity.isInBeastForm ||\n    !Number.isInteger(skill) ||\n    skill === SKILLS.HandToHand\n  )\n    return 0;",
+    "new": "  if (\n    !entity?.isPlayer ||\n    entity.peer ||\n    entity._mentor ||\n    entity.isInBeastForm ||\n    !Number.isInteger(skill) ||\n    skill === SKILLS.HandToHand\n  )\n    return 0;",
     "tests": [
       "test/combat/weapon_gear.test.js"
     ],
@@ -68,5 +68,15 @@
       "test/combat/weapon_gear.test.js"
     ],
     "note": "the other option, the top ~9% higher"
+  },
+  {
+    "name": "PVP-EVEN-short-blade-blow",
+    "file": "src/systems/weaponMastery.js",
+    "old": "  if (skill === SKILLS.HandToHand || skill === SKILLS.ShortBlade || !Number.isInteger(skill)) return 0;",
+    "new": "  if (skill === SKILLS.HandToHand || !Number.isInteger(skill)) return 0;",
+    "tests": [
+      "test/combat/weapon_gear.test.js"
+    ],
+    "note": "the short blade paid its climb in both pace and blow between players"
   }
 ]

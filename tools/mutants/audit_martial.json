@@ -782,16 +782,6 @@
     ]
   },
   {
-    "name": "AUDIT-MARTIAL-L5-duel-swing-paced",
-    "file": "src/systems/weaponMastery.js",
-    "old": "  if (sigilDueling()) return 0;\n  const climb = weaponClimb(ctx?.entity, SKILLS.ShortBlade);",
-    "new": "  const climb = weaponClimb(ctx?.entity, SKILLS.ShortBlade);",
-    "tests": [
-      "test/systems/audit_martial.test.js",
-      "test/systems/martial_paths.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-MARTIAL-L5-thunderlock-unpaid",
     "file": "src/systems/weaponMastery.js",
     "old": "  thunderlock: SKILLS.Archery,\n  handToHand: SKILLS.HandToHand,",

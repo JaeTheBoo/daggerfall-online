@@ -302,7 +302,7 @@
  "src/combat/diverseWeapons/diverseWeapons.js": 8,
  "src/combat/diverseWeapons/diverseWeaponsAssets.js": 11,
  "src/combat/diverseWeapons/diverseWeaponsIcons.js": 2,
- "src/combat/duelCombat.js": 34,
+ "src/combat/duelCombat.js": 32,
  "src/combat/enemyEquipment.js": 27,
  "src/combat/enemyGroups.js": 2,
  "src/combat/formulas.js": 108,

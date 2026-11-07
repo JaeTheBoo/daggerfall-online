@@ -68,7 +68,7 @@ test('WEAPON-GEAR: only my blow online at a foe - offline, a mentor, the beast, 
   assert.equal(weaponGearPct({ ...player(100, 672), isInBeastForm: true }, SKILLS.LongBlade, ON), 0);
   assert.equal(weaponGearPct({ ...player(100, 672), peer: true }, SKILLS.LongBlade, ON), 0);
   online(() => {
-    // GEAR-ROLL: at a foe the 672 points roll 67 to 134 over the blow, the climb's x1.4 over both (no percent of their own)
+    // at a foe the 672 points roll 67 to 134 over the blow, the climb's x1.4 over both (no percent of their own)
     for (let i = 0; i < 200; i++) {
       const d = weaponMasteryBlow(sword, 100, player(200, 672), foe);
       assert.ok(d >= Math.floor(167 * 1.4) && d <= Math.ceil(234 * 1.4), `${d} in the gear roll's span`);
