@@ -6,11 +6,12 @@ to a polygon of corners at set angles about its centre (axes.py ANGLES), each co
 (`f_r0`...). So the fit finds the spur at a flange's foot, the step up its edge and the wide corner at its top. The
 flanges are alike and set evenly round the core, each its own facets' stray.
 
-Each metal has a mace of its own (`LOOK`), in its makers' language as its sword and its axe are (metals.py): the
-fitted mace's sizes multiplied, its flanges counted, and its features set. Steel's is the fitted mace. The features are
-each nothing at their default (`EXTRA`): a flange's top corner drawn out to a horn and its foot to a spur, its edge
-straightened, swept up or hooked down, cut in teeth, an orb under the spike, metal bands round the haft and langets down
-it, and glowing veins inside each flange's bevel (a material of their own).
+Each metal's own mace in first person, its head's make and its haft's dressing, is fpmaces.py's: each head fills the
+fitted flanges' box (`box`). `LOOK` is the plainer look fpmetals.py lays on the fitted mace for each metal: its sizes
+multiplied, its flanges counted, and its features set. Steel's is the fitted mace. The features are each nothing at
+their default (`EXTRA`): a flange's top corner drawn out to a horn and its foot to a spur, its edge straightened, swept
+up or hooked down, cut in teeth, an orb under the spike, metal bands round the haft and langets down it, and glowing
+veins inside each flange's bevel (a material of their own).
 
 The mace lies in its own frame, in metres: its root at the origin where the hand holds the haft, the haft up +Z. The
 haft is wood. The collar, the flanges and the spike are the metal the dye recolours; so is the core, cast rough."""
@@ -122,6 +123,14 @@ def length(S):
 def top_radius(S):
     """The haft's radius under the collar."""
     return S['haft_r'] * (1.0 + S.get('haft_taper', 0.0))
+
+
+def box(S):
+    """The flanges' box: its join's radius, its reach from the axis, and the heights of a flange's foot and its top. A
+    record's own head (the idle's `f_scale`, `f_tall`) moves it with the flanges."""
+    P = outline(S)
+    c = S['haft_len'] + 0.5 * S['head_len'] + S.get('f_c', 0.0)
+    return S['core_r'] * 0.7, float(P[:, 0].max()), c + float(P[:, 1].min()), c + float(P[:, 1].max())
 
 
 def outline(S):

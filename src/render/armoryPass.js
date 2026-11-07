@@ -11,7 +11,7 @@ import { buildProgram, compiledPass } from './glProgram.js';
 import { AURA_NOISE_GLSL, auraClock, AURA_CLOCK_PERIOD, ETERNAL_RGB } from './auraRing.js';
 import { AURA_PIXEL_GLSL } from './auraPixel.js';   // the levels the auras are cut to
 import { ARMORY_PIECES, ARMORY_SLOTS, armoryKitPieces } from '../net/armoryLaw.js';
-import { POSE_AT, poseWorld, ARM_BAND } from './armoryPose.js';
+import { POSE_AT, poseWorld, ARM_BAND, limbHidden } from './armoryPose.js';
 import { heraldryOf, heraldryColourOf, heraldryInk } from '../net/heraldryLaw.js';   // GUILD-SHOP: the Insignia Armlet wears its wearer's guild's arms
 import { armsKey, ownGuildArms } from '../net/guild/guildArmsBook.js';
 import { paintCrest, CREST_PX } from '../ui/guild/guildCrestArt.js';
@@ -551,6 +551,7 @@ export function armoryHeadTip(w) {
 export function armSide(pose, fwd, chest, eye, arm = 'left') {
   const own = arm === 'left' ? 'L' : 'R';
   if (!pose?.card) return own;
+  if (pose.hidden != null && pose.armsTurned && pose.limbs === 'full') return limbHidden(pose, `arm${own}`) ? null : own;   // as the forge drew it
   const ex = eye[0] - chest[0], ez = eye[2] - chest[2], l = Math.hypot(ex, ez) || 1;
   const ahead = (ex * fwd[0] + ez * fwd[2]) / l, away = (arm === 'left' ? 1 : -1) * (ex * fwd[2] - ez * fwd[0]) / l;   // toward the body's other side
   if (away > ARM_HIDDEN_SIN && (ahead < 0 || (pose.armsTurned && ahead < ARM_HIDDEN_SIN))) return null;   // and from that side: its glow past the back
@@ -687,6 +688,7 @@ export function armoryDraws(key, w, eye, near, right = null) {
     }
   } else if (key === 'cinderstride' || key === 'eternalgreaves') {
     for (const side of ['L', 'R']) {
+      if (limbHidden(pose, side === 'L' ? 'legL' : 'legR')) continue;   // a leg the forge drew behind the other
       // WOLF-KIT: a wolf stands on its toes - its greaves on the long shank from the hock down, not over the hock
       const hock = pt(`ft${side}`), ft = pose.hock ? [hock[0], at[1] + 0.1 * s, hock[2]] : add(hock, UP, -0.06 * s), kn = pose.hock ? hock : pt(`kn${side}`);
       tube(0, ft, kn, 0.088, 0.07);

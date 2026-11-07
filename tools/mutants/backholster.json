@@ -326,8 +326,8 @@
   {
     "name": "BACK-HOLSTER-CAPE-a-ring-moved-too",
     "file": "src/scenes/auraHost.js",
-    "old": "w.across = auraLookOf(w.aura).mesh ? auraSpriteAcross(",
-    "new": "w.across = true ? auraSpriteAcross(",
+    "old": "w.across = !auraLookOf(w.aura).mesh ? 0 : ",
+    "new": "w.across = false ? 0 : ",
     "tests": [
       "test/player/eyeOfTheBeholder/backholster.test.js"
     ]

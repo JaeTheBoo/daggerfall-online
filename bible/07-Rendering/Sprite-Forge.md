@@ -86,14 +86,16 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 - **An axe a metal.** Each metal has its own battleaxe too: the first-person forge's axe (`axes.py` `LOOK`), built
   from the shape it was fitted to there (`specs/WEAPON08-shape.json`), so one axe of each metal is seen from either
   view. `build_axe` builds the one a metal names, in its colours: the head its metal, the haft its grip's colour. Its
-  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. With no metal it is the
-  war axe the fighters and the guard carry, fitted to their records.
+  grip is wrapped (`AXE_GRIP`) and its butt capped (`AXE_BUTTS`) in the metal's language. A haft wound up its length
+  (`axes.py` `wrap`) has its grip below the hand alone, its thongs a pale leather (`AXE_THONG`). With no metal it is
+  the war axe the fighters and the guard carry, fitted to their records.
 - **The staff.** The mages carry Daggerfall's staff (`gear.py` `build_staff`): a plain brown pole, a pale knob on
   a dark collar under a dark spike, and a dark ferrule, 2.05 m from foot to spike. Walking, the right fist holds it
   0.8 m under the spike. In the attack it slides down to 0.75 m off the foot, the left fist 0.45 m above it.
-- **A staff a metal.** Each metal's staff is the first-person forge's design (`staffs.py`), its work 1.6 times as
+- **A staff a metal.** Each metal's staff is the first-person forge's make (`staffs.py`), its work 1.6 times as
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
-  (`BOW_METAL_GRADE`). The wood staffs keep their bows' woods (`bows.py` `WOODS`).
+  (`BOW_METAL_GRADE`), its gold and its orbs too. Its wraps, braids and fur are its armour's strap leather, and
+  daedric's core its armour's glow. The wood staffs keep their bows' woods (`bows.py` `WOODS`).
 - **The crossbow.** Each of the six crossbows is the owner's own model (`models/crossbows.blend`, `xbow_<metal>.*`),
   in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. The left fist holds it
   near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
@@ -104,6 +106,19 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
   Dunmer's black spikes. Orcish is the Orsimer's horns, studs and claws. Daedric is horns, barbs and a glow.
+- **A sword's own colour.** A sword may draw its blade in a colour of its own (`LOOK` `blade`), which its hilt
+  shares. Elven's is gold and dwarven's a dull olive brass. Mithril's is its dye's brightest blue, adamantium's its
+  armour's steel, orcish's its dye's greens. Ebony's is a satin silver-grey (`blade_rough`) round near-black flats
+  (`groove`), so it reads black with silver edges, as its armour does. Daedric's is a grey edge round black flats,
+  its seam a dull deep red (`blade_glow`) where its other work glows orange.
+- **A sword's own hilt.** Mithril's is an arming sword's: a curved guard and a wheel pommel, each panelled in a
+  chequer (`_ladder`), over a banded leather grip. Adamantium's is an S-guard: a crowned block, one arm swept up and
+  one down. Three pale drops are inlaid down its ridge (`blades.py` `motifs`, on the whole sword only). Ebony's has
+  no cross bar: a curl round an eye and a swept wing, a black grip in pale chevrons (`_chevrons`), a beaked cap.
+  Orcish's scimitar is bent hard on the whole sword (`blades.py` `bend`). A crescent claw hooks down outside the
+  bend over a hide ruff, above a cross-thonged grip and a broad flared cap.
+- **The daedric hilt.** A black block at the root, a horn curving up from its back and a long spurred hook curving
+  down from its front. A long grey grip runs down to a crescent blade for a pommel.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed
@@ -116,9 +131,14 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   differently in each view of the attack: from the side its back is to the viewer at the wind-up. So the attack is
   keyed per view (`ATTACK`), by where the fist and the axe head show on screen. The sword's cut has keys of its own
   (`SWORD_ATTACK`), measured the same way from the archer's outlines: the fist, and the point at the far end of the
-  longest thin shape above the knees. The idle's axe is keyed per view too (`IDLE_AXE`): the front view hangs it to
-  the ground. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the bow arm is straight
-  (`BOW_KEYS`).
+  longest thin shape above the knees. The archer stands side-on to the shot in every view (`BOW_TURN`). Drawn, the
+  bow arm is straight (`BOW_KEYS`).
+- **The carry.** The layers' walk and idle hold the weapon as Daggerfall's carriers do: forward and level at the
+  hip, its head or point ahead, its edge down, an axe's crescent under the haft (`poses.py` `CARRY`, `WALK_CARRY`,
+  `IDLE_CARRY`). It is alike in every view, where a fitted view turned its weapon its own way and the blade ran
+  through the hips. The fist sits out and ahead of the fitted one, so a long hilt behind it clears the hip. The body
+  keeps its fitted stance and the arm is solved again to the fist; the fit's weapon and elbow are left
+  (`WEAPON_FIT`). The class archives' own fits and renders (`forge.py`, `fit.py`) keep the fitted carry (`IDLE_AXE`).
 - **The staff's poses.** The mage walks with the staff as a walking stick, upright in the right fist: planted ahead,
   passed, lifted and carried on (`STAFF_WALK`). Its foot stays level with the feet on screen, never lower. It stands
   planted in the idle and is thrown back in the hurt. The attack sweeps it in both fists, keyed per view as the
@@ -231,6 +251,14 @@ look's records from its strips when they are first asked (`src/systems/studioArt
 the nearest of the layers, the cell's root on the record's place, and the bow's frames draw the bow for the weapon.
 Daggerfall draws a class archive whole; this is the owner's departure.
 
+A composed frame also marks the pixels its weapon in hand wins (`composeFrame`'s `held`; `heldLayerOf` names the
+layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). The weapon glow
+outlines it on a peer drawn as the class sprite (Weapon-Glow). The forge also writes where each of the Aura Armory's
+seventeen points stands in every frame it draws (`tools/sprite-forge/forgepoints.py`). It poses each frame as the
+layers do, projects the rig's joints, and marks a point hidden where the bare body lies 9 cm nearer the eye. Each
+body's table (`src/systems/studioArt/forgePoints-<body>.json`) is read lazily by `forgePoints.js`, so the armory and
+the cape stand on the picture as drawn (Aura-Armory).
+
 Each bow a metal is a layer of its own on both bodies (`bow_long_iron` .. `bow_short_daedric`, `layers.py`
 `BOW_LAYERS`), drawn in the bow's frames. A look that draws a bow is composed again with each of them, in an archive
 of its own: 40000, plus 512 a bow, plus the class archive's number (`src/systems/studioArt/forgeBows.js`). A foe
@@ -254,11 +282,16 @@ both bodies, in the bow's place. A look that draws a bow is composed again with 
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
-Each metal's dagger drawn after a reference of its own (`dagger_iron`, `tools/sprite-forge/daggers3p.py`) is a layer
-held where the class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person
-forge's own make of that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its
-metal's colours and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
-walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders the iron one, about seven minutes a body.
+Each metal's sword and battleaxe becomes a layer of its own on both bodies once the owner approves it (`sword_iron`,
+`layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Iron's sword is so far. Each is drawn in every animation its class weapon
+is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. No look
+carries them yet.
+
+Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
+class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person forge's own make of
+that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its long sword's colours
+(`fpdaggers.py` `TONE`) and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
+walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders one, about seven minutes a body.
 
 ## The wardrobe and the armour sets in layers
 
@@ -655,28 +688,31 @@ Weapon Sheathing hangs it (`06-Systems/Weapon-Sheathing.md`). A dagger or a swor
 the left hip, its grip at the belt, and runs back and down past it. A great sword hangs across the back, its grip over
 the right shoulder and its tip out past the left leg. An axe rides the back, its head behind the right shoulder blade.
 A staff lies across the back, its head over the right shoulder. A bow, braced and strung, lies flat across the back
-from the right hip to over the left shoulder. The quiver rides the right shoulder blade above it, the arrows past the
-shoulder.
+from the left hip to over the right shoulder. The quiver lies sideways across the small of the back at the belt, its
+mouth a little up and the arrows out past the right hip, where the right hand draws.
 
 Each metal's bow, staff and dagger is worn as its held one is made: `sheath_bow_<type>_<metal>` and
-`sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>` where the third person has that metal's own
-dagger, else the plain dagger. A sword or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
+`sheath_staff_<metal>`, dyed as the held ones, and `sheath_dagger_<metal>`, its blade's sheath fitted to it. A sword
+or a dagger is two layers: sheathed (`sheath_<kind>`), and its sheath empty
 while it is drawn (`scabbard_<kind>`). A bow is worn with the quiver, a layer of its own that stays while the bow is
 drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
 
-Each piece rides the pelvis or the chest, so it moves with the body. It is drawn sheathed in the idle and the walk,
-and an empty sheath or the quiver in the attacks and the bow as well. In none of those frames may a surface of it
+Each piece rides the pelvis, the spine or the chest, so it moves with the body. It is drawn sheathed in the idle and
+the walk, an empty sheath in the sword's attack as well, and the quiver in the bow's. In none of those frames may a surface of it
 cross the body's or any piece of any armour set, the guilds' included (`Envelope`, `clear`). The arms are left out:
 they swing past a sheath, not under it. Where it would cross, it leans out at its foot, as a sheath against a hip
 plate does, and only then is pushed out. A sheath lies where it lay with the sword in it, and the quiver over every
 bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell of its own.
 
-A worn weapon's order lies between a skirt's and a cloak's, and where it meets a drape the outer by order is drawn
-over the other (`forgeLayers.js`). A cloak covers a sheath, a quiver or a slung weapon however far out it rides, so a
-scabbard swung back in a stride stays under it. That holds seen from the side round to the back. Seen from ahead, it
-holds only where the cloak lies over the body: elsewhere the cloak shows its inside, past the body, and a hip sword
-hangs in front of it. A sheath hangs over a tunic's or a robe's skirt flared up to 20 cm past it (`forgeLooks.json`
-`under`), as its belt holds it there.
+A worn weapon's order is over a skirt's and a cloak's, so it rides over either, as a belt or a strap does. Where it
+meets a drape it is drawn over it wherever the weapon lies over the body, however far out the drape hangs
+(`forgeLayers.js`): a great sword, a bow or a staff over a cape from behind, a sheath over a robe's skirt. Past the
+body's outline it is drawn over within 20 cm (`forgeLooks.json` `under`). Behind the body it is drawn as it lies, so
+a cape or a robe in front of the body hides it.
+
+The quiver alone sits under a cape: its order lies between a skirt's and a cloak's. A cape covers it however far out
+it rides, seen from the side round to the back, and from ahead where the cape lies over the body. Its arrows past the
+hip show from ahead.
 
 ### Races
 
@@ -798,9 +834,19 @@ python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge
 python -I tools/sprite-forge/layers.py --body female --out public/art/studio/forge/layers
 ```
 
+`python -I tools/sprite-forge/forgepoints.py --body male` writes that body's points for every animation the index
+draws; `--anims walk,idle` writes those again. Run it after the poses, the carry or a cell
+changes.
+
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
+
+`--anims walk,attack_sword,attack_axe,hurt,idle,spell,death,fallen,parry,warcry,breathe --layers sword_iron,axe_iron`
+renders each metal's sword and axe (`SWORD_LAYERS`, `AXE_LAYERS`), held and sized as the class weapon is
+(`Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body. A sword is drawn in the
+one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
+
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
 `--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
@@ -817,6 +863,10 @@ leaves the axe head unpinned: records 0, 3, 4, 12, 15 and 19 fit better so, in e
 is never pinned. Another archive runs the same steps on its own spec and reference (`487`, `482`, `481`, `399`,
 `486`, `485`). The mages wear the fighters' fitted bodies (`486-shape.json` is 488's, `485-shape.json` 487's), as
 the layers do, and their colours (the spec's `colours`).
+
+`ARENA2_PATH=... node tools/weaponReview.mjs longblade` draws a weapon in every metal on one sheet, as the game draws
+it: its first-person frames dyed and its third-person layer in the man's hands. `--metals Iron` draws one metal's
+every record, both bodies and every view.
 
 ## Rules
 
@@ -868,6 +918,12 @@ tables and sizes are read as they are.
   `test/systems/studioArt/forge_bows.test.js`, `forge_staffs.test.js`, `forge_crossbows.test.js` - the names and
   archives, the stack, both
   bodies' strips, the looks composed with each one, the switch once loaded, and both scenes wired
+- `test/systems/studioArt/forge_held.test.js` - each metal's sword and axe drawn on both bodies, in the class
+  weapon's animations and undyed; `tools/weaponReview.mjs` - a weapon's review sheet
+- `src/systems/studioArt/forgeHeld.js` - each built frame's weapon mask; `src/net/peer/peerForge.js` - a forge-drawn
+  class sprite's glow and points; `test/systems/studioArt/forge_glowmask.test.js` - the mask, its store and the glow
+- `tools/sprite-forge/forgepoints.py`, `src/systems/studioArt/forgePoints.js` and `forgePoints-<body>.json` - each
+  frame's body points; `test/render/forgepose.test.js` - the points, the pose off them, the arms and the cape
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its
@@ -912,6 +968,8 @@ tables and sizes are read as they are.
   archives (`forge.py`), which the game no longer wears.
 - Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
 - Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.
+- The dagger, the mace, the flail and the warhammer have no third-person model yet: only the first-person forge
+  makes them (`fpdaggers.py`, `maces.py`, `flails.py`, `fpwarhammers.py`).
 - The game plays only the death. The parry, war cry and breathing are rendered, but no foe wears them yet: a live
   foe's billboard would switch to its own archive for them (`batch.archive`), as a parry's zero-damage hit, a foe's
   first sight of the player and its idle call for.

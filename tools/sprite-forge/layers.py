@@ -25,6 +25,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import anatomy  # noqa: E402
+from body import coords  # noqa: E402
 import armour  # noqa: E402
 import clothes  # noqa: E402
 import clothkit  # noqa: E402
@@ -35,10 +36,11 @@ import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
 from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow, build_metal_bow,  # noqa: E402
-                  build_sparks, build_staff, crossbow_at,  # noqa: E402
+                  build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
+import blunts3p  # noqa: E402
 import daggers3p  # noqa: E402
 import playing  # noqa: E402
 import onehand  # noqa: E402
@@ -117,6 +119,14 @@ BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal
 STAFF_LAYERS = tuple(f'staff_{metal.lower()}' for metal in bows.METALS)
 # each metal's crossbow, the owner's (gear.py `build_crossbow`), held in the bow's frames: the shot a look takes in hand
 CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
+# each metal's long sword and battleaxe (gear.py `build_sword`, `build_axe`), a layer of its own held as the class sword
+# or axe is, in the metal's own colours: the one a look carries is the one in hand
+SWORD_LAYERS = tuple(f'sword_{metal.lower()}' for metal in bows.METALS)
+AXE_LAYERS = tuple(f'axe_{metal.lower()}' for metal in bows.METALS)
+# every layer held where a class weapon is, by that weapon: each metal's sword and axe, its dagger (daggers3p.py),
+# and its mace, flail and warhammer (blunts3p.py)
+HELD = {**dict.fromkeys(SWORD_LAYERS, 'sword'), **dict.fromkeys(AXE_LAYERS, 'axe'),
+        **dict.fromkeys(daggers3p.LAYERS, 'sword'), **blunts3p.HELD}
 # the bard's instruments (playing.py), each drawn in its own playing alone
 INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 # each kind of shield in each metal on the left arm (shields3p.py), drawn in the shield's animations alone (onehand.py),
@@ -135,13 +145,17 @@ RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the b
 KEYED = {('female', 'walk')}
 
 
+def held_as(weapon):
+    """The class weapon a layer is held as (`HELD`), or the layer's own name."""
+    return HELD.get(weapon, weapon)
+
+
 def weapon_anims(weapon):
     """The animations a weapon's layer is drawn in: the bow in its own, the spark in the spell, a staff in the staff's
-    and the forge's own, an axe or a sword (a dagger is held as the sword) in all the rest but the other's attack.
+    and the forge's own, an axe or a sword (and what is held as either, `HELD`) in all the rest but the other's attack.
     The spell is cast with the left hand, so whatever the right holds is drawn in it, the staff or a weapon held
     one-handed, upright where the staff would stand; the spark is a layer of its own for any look. An instrument is
     drawn in its own playing, and no weapon is. A weapon worn on the body is drawn in the frames it is cleared in."""
-    weapon = daggers3p.held_as(weapon)   # a dagger where the sword is
     if weapon in SHEATH_LAYERS:   # a weapon worn on the body, in the frames it is cleared in
         return sheaths.anims_of(weapon)
     if weapon in INSTRUMENT_LAYERS:
@@ -156,9 +170,10 @@ def weapon_anims(weapon):
         return ['spell']
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN]
+    held = held_as(weapon)
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
-            and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"
-            and (a not in onehand.ONEHAND or weapon == 'sword')]   # one-handed, the sword alone
+            and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
+            and (a not in onehand.ONEHAND or held == 'sword')]   # one-handed, the sword alone
 
 
 def anim_of(rec_anim, weapon):
@@ -265,6 +280,15 @@ class Bare(forge.Fighter):
             bpy.data.objects.remove(ob, do_unlink=True)
         self.axe = list(obs)
 
+    def arm_held(self, obs):
+        """Hold `obs` (each metal's weapons, `HELD`) in place of the weapon, all at once: a metal's sword or axe sized
+        as the class weapon is (shape.py `transform`), a first-person make (a dagger, a mace) at its own size. A
+        layer shows its own."""
+        self.arm_staffs(obs)
+        for ob in self.axe:
+            ob.data.vertices.foreach_set('co', shape.transform(ob.name, coords(ob.data)).ravel())
+            ob.data.update()
+
 
 class Dressed(Bare):
     """The bare body wearing the wardrobe or an armour set: each garment's shells posed with the body, the gauntlets'
@@ -330,7 +354,7 @@ class Layer:
                  under=0.0):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         # the weapon its frames hold: a staff in the forge's own moves, an axe or a sword in the spell
-        held = daggers3p.held_as(name)
+        held = held_as(name)
         self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held if held in ('axe', 'sword')
                        else 'crossbow' if name in CROSSBOW_LAYERS else None)
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
@@ -359,7 +383,7 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *daggers3p.LAYERS} | gear
+            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -535,16 +559,22 @@ def build_layers(body, classify, want=None):
     made = {metal: build_crossbow(metal) for metal in CROSSBOW_METALS}
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
     out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
-    holder = Bare(body, 'sword')   # a body holding every metal's dagger where the sword is, each in its own colours
-    made = {metal: daggers3p.build(metal) for metal in daggers3p.METALS}
-    holder.arm_staffs([ob for obs in made.values() for ob in obs])
-    out += [Layer(f'dagger_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
+    for kind, build in (('sword', build_sword), ('axe', build_axe)):   # a body holding every metal's, each a layer
+        holder = Bare(body, kind)
+        made = {metal: build(holder.M, metal) for metal in bows.METALS}
+        holder.arm_held([ob for obs in made.values() for ob in obs])
+        out += [Layer(f'{kind}_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
+    # a body holding every metal's dagger, mace, flail and warhammer, each a layer in its own colours
+    holder = Bare(body, 'sword')
+    made = {f'dagger_{metal.lower()}': daggers3p.build(metal) for metal in daggers3p.METALS} | blunts3p.build_all()
+    holder.arm_held([ob for obs in made.values() for ob in obs])
+    out += [Layer(name, holder, obs, classify) for name, obs in made.items()]
     if not want or set(want) & set(SHEATH_LAYERS):   # the weapons worn on the body, clear of every armour set
         holder = Bare(body, 'axe')
         made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
         poser = lambda anim, key: pose(anim, key, 0, PER, None)[0]   # noqa: E731
         worn = sheaths.hang_all(holder, made, sheaths.Envelope(every_set(body), poser))
-        out += [Layer(name, holder, obs, classify, order=sheaths.ORDER, under=sheaths.UNDER,
+        out += [Layer(name, holder, obs, classify, order=sheaths.order_of(name), under=sheaths.UNDER,
                       dye='metal' if name.startswith(sheaths.DYED) else False) for name, obs in worn.items()]
     holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
     for m in SHIELD_METALS if not want or set(want) & set(OFFHAND_LAYERS) else ():
@@ -795,6 +825,7 @@ def main():
     args = ap.parse_args()
     spec, per = load_body(args.body)
     PER.update(per)
+    poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)
     stage.PX_PER_M *= shape.SHAPE['scale']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(args.samples)
@@ -837,7 +868,7 @@ def main():
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-                                                        *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *daggers3p.LAYERS,
+                                                        *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
                                                         *SHEATH_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
@@ -853,14 +884,21 @@ def main():
             cell, root = cells[anim]['cell'], cells[anim]['root']
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
         own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
-        # a worn weapon past the animation's cell (a staff's head over the body's) has a cell of its own, round it
-        worn = beastfolk.own_cells({n: rows for n, rows in works.items() if n in SHEATH_LAYERS}, cell, root)
+        # a worn weapon past the animation's cell (a staff's head over the body's) has a cell of its own, round it, and
+        # so has a held one (a warhammer's head carried out past the cell the class weapons set)
+        worn = beastfolk.own_cells({n: rows for n, rows in works.items() if n in SHEATH_LAYERS or n in HELD}, cell,
+                                   root)
         own.update({n: got for n, got in worn.items() if list(got) != [cell, root]})
         for name, rows in works.items():
             rgba, zimg = strip(rows, *own.get(name, (cell, root)))
+            mine_cells = index['bodies'][args.body].setdefault('cells', {})
             if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `layerCellOf`)
-                index['bodies'][args.body].setdefault('cells', {}).setdefault(name, {})[anim] = {
-                    'frames': ANIMS[anim], 'cell': own[name][0], 'root': own[name][1]}
+                mine_cells.setdefault(name, {})[anim] = {'frames': ANIMS[anim], 'cell': own[name][0],
+                                                         'root': own[name][1]}
+            elif anim in mine_cells.get(name, {}):   # within it now: its strip is in the animation's cell
+                del mine_cells[name][anim]
+                if not mine_cells[name]:
+                    del mine_cells[name]
             stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
             stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
             drawn.setdefault(name, [])

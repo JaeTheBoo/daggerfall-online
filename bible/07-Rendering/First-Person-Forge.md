@@ -112,22 +112,44 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   metal band, grey for the dye. The pole reaches 0.9 m from the hands to the cap. The thrust (record 6) slides it
   through the leading hand, so that record reaches 0.6 m (its own shape): longer, the pole tapers to a point where
   Daggerfall's stays nearly as thick to its cap. Record 4 is record 3 mirrored; record 5 is drawn apart from record 2.
-- **Each metal's staff.** `tools/sprite-forge/staffs.py` makes a staff of each metal's own make, which the sprite
-  forge's bodies carry too: its pole's stuff and section, the work set on it below its head (built as a bow's limb is,
-  from the head down), and a head of its own. Iron is shod and banded under a blunt peen; silver is wound in wire under
-  an orb; elven leaves open round its head; a Dwemer staff is a squared bar of the metal crowned with a cog; mithril's
-  two rods twist up to prongs holding an orb; adamantium's facets end in a point; ebony's glass is crowned in shards;
-  orcish wood is lashed and tusked; daedric metal is horned and veined. Steel's is Daggerfall's. `fpmetals.py --weapon
-  staff` renders WEAPON01's frames once a metal (`_Iron`); a cord takes the wood's grade.
+- **Each metal's staff.** `tools/sprite-forge/staffs.py` makes each metal's staff, which the sprite forge's bodies
+  carry 1.6 times as big. It speaks its metal's warhammer's and long blade's language. Its pole is dressed as that
+  warhammer's haft is, from the head down past the first-person root (`REACH`), by the warhammer's own work
+  (`fpwarhammers.py` `_dressed`, `_wrapped`, `_leafed`, `_sheathed`, `_engraved`, `_bound`). Its head is the metal's
+  motif, small enough that the fitted poses hold it. The fits turn the pole to any roll, so each head stands round its
+  pole, three or more of each piece. The swings look up the pole from below, so a head reads by its breadth: its
+  wings, claws and wheels spread out. `tools/sprite-forge/fpstaffs.py` renders WEAPON01's frames once a metal
+  (`_Iron`), steel's too.
+- **The staff makes.** Iron: a forged block and blunt point on a nailed socket, square bands down the pole. Steel: a
+  squared block under a spike, each side a framed panel round a boss; straps, three rings and a studded cord. Silver:
+  a ringed orb on beaded scrolls under a spike, wrapped navy and wound in wire. Elven: three feathered wings cupping
+  an orb, wrapped copper in a gold lattice. Dwarven: a stepped block in a toothed wheel, sheathed and studded.
+  Mithril: two crossed crescents round a blue orb, on wood. Adamantium: a dark shard in a gold-crowned band, on a
+  pale sheath. Ebony: a crown of black shards edged in silver, on a black sheath. Orcish: three horns and hooked claws
+  over a fur ruff, bound in braided leather. Daedric: four claws round a glowing core under a toothed spike, on a
+  black sheath.
+- **The staff's colours.** A staff wears its warhammer's materials and grades (`fpwarhammers.py` `palette`,
+  `own_grade`). Elven's, dwarven's, adamantium's and daedric's metal is in the forge's own colours; the rest is grey
+  for the dye. Iron's, steel's and mithril's metal is graded share for share onto a spread of the band of its own
+  (`fpstaffs.py` `GREY`): Daggerfall's cap's grade holds all but its glints near black. The staff's light is brighter
+  than the warhammer's, so its grip is not lifted (`GRIP_LIFT`) and its core glows twice as strong (`CORE_LIFT`).
+  Ebony's shards are edged in its long blade's satin silver (`ACCENT`).
+- **The steel staff.** Daggerfall's steel staff is a plain pole under a flat cap. Ours is a smith's dressed work, as
+  the steel warhammer is. Daggerfall's staff stays the frames a staff with no metal of its own falls back to.
 - **The long blade.** It is flat and double-edged, its edges bevelled, a fuller down its middle from the guard, its root
   closed. Each face is its own strip, flat across and smooth along, so each takes the lamp's light as Daggerfall's
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
   it off at the screen's foot, below the guard.
 - **Each metal's blade.** The long blade has a shape a metal (`tools/sprite-forge/blades.py` `LOOK`). Iron is broad
-  with a short fuller; silver slim, its deep fuller lined either side; elven a fluted, curved leaf; dwarven broad, its
-  rib raised and its edge notched square; mithril a needle with twin fullers; adamantium a ribbed wedge. Ebony curves,
-  its back notched; orcish flares, its back hooked; daedric's front edge waves, its back is barbed and veins glow
-  inside its bevels. Steel's is the fitted blade.
+  with a short fuller; silver straight to a short sharp point, one channel down its middle; elven a straight gold
+  leaf, a line inside each edge; dwarven broad, its rib raised and its edge notched square. Mithril is an arming
+  sword, broad to a short point, a long fuller down its middle. Adamantium is broad and near parallel, a ridge down
+  its middle, its point clipped from the back edge. Steel's is the fitted blade.
+- **The Dunmer, Orsimer and Daedra.** Ebony is narrow at its root and swells past its middle, its point swept over,
+  its flats in a darker metal inside bright bevels (`patina`). Orcish is narrow at its root, both edges stepping out
+  twice in angled shoulders toward a long point (`steps`), straight in first person (see `bend`). Daedric's flats are
+  black inside grey bevels, a dull red seam glowing between them (`veins`). Its front edge is sawn in teeth raked
+  toward the hilt, and a long prong rises off its back toward the point (`spikes_tipward`).
 - **The battleaxe.** `tools/sprite-forge/axes.py` makes it: a wooden haft from the hand and a bulbous iron socket, a
   lip where the haft enters it. Over the socket a band of the haft's wood shows under a collar, and a tall spike
   rises from that. A prong stands from the socket's side under the back bit, at its own height and turn.
@@ -239,35 +261,98 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   frame's metal is graded apart.
 - **The metals' frames.** `tools/sprite-forge/fpmetals.py` renders WEAPON04's frames once for each other metal, at the
   same poses, lights and grade, with that metal's blade in hand, WEAPON08's with that metal's axe (`--weapon
-  battleaxe`) and WEAPON05's with its mace (`--weapon mace`). A daedric vein's glow is a material of its own, never
-  grey, so it keeps its colour. Its strength is set against each render's exposure, a record's or a frame's own, so it
-  is one colour in every frame. A mace's glow lights nothing round it: its flanges stand close to its veins, and their
-  light would mottle them.
+  battleaxe`); WEAPON05's maces are `fpmaces.py`'s and WEAPON06's flails `fpflails.py`'s (below). A daedric vein's
+  glow is a material of its own, never grey, so it keeps its colour. Its strength is set against each render's
+  exposure, a record's or a frame's own, so it is one colour in every frame.
+- **A metal's own way.** A fuller may be cut in a darker metal of its own (`blades.py` `groove`), so it reads facing
+  the lamp: classed and graded as the blade, in each record's and frame's own grade too (`fpforge.py` `GRADE_AS`), so
+  the dye takes it. A metal may turn a record's roll, light it on its own and cap its grade (`fpmetals.py` `OWN`).
+  Silver's idle turns its flat toward the eye, so its channel shows. Silver's dye makes the top grey a pale yellow,
+  so a broad lit face would flatten into one yellow patch; silver is graded to the white below it.
+- **A metal's own colours.** A metal may draw its long blade in a ramp of its own, by brightness (`OWN` `colours`
+  and `at`). It is never grey, so Daggerfall's dye never touches it. Elven is its armour's gold (`ELVEN_GOLD`).
+  Dwarven is a dull olive brass on the palette's own colours (`DWARVEN_BRASS`), not Daggerfall's lemon. The grade
+  clips about a fifth of the blade to its top, so dwarven's top is a dull brass, not a pale glint. Adamantium wears
+  its armour's polished steel (`ADAMANTIUM_STEEL`), met evenly up to a pale steel at that top (`ADAMANTIUM_AT`).
+  Daedric wears its armour's black (`DAEDRIC_BLACK`), its seam the armour's dull deep red (`glow`), not the orange
+  the other daedric weapons glow.
+- **A whole sword's bend.** A blade may curve harder on the third-person sword than in first person (`bend`, past
+  `curve`). The first-person frames were fitted to a near-straight blade, and a hard bend shortens a swing's reach
+  and turns the point toward the eye, so it reads blunt. Orcish's scimitar is straight up close.
+- **A metal's own dye.** Mithril keeps its dye, as its armour does. That dye is blue only over the band's top half,
+  black below, so its blade's grey is lifted onto the blues (`lift`). Only its deepest shade is near black. Its idle
+  turns to show its fuller.
 - **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
-  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is heavy and plain, its
-  poll squared. Silver is slim, spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
+  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is a bearded crescent
+  on a squared socket, a long beak behind, riveted langets down a haft wound in crossed thongs. Silver is slim,
+  spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
   edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
   Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
-- **Each metal's flail.** `flails.py` `LOOK` gives each metal a flail of its own: Daggerfall's spiked ball in its
-  makers' hands, never far from it. Its sizes are the fitted flail's multiplied and its features set (`EXTRA`, each
-  nothing at its default); the dye gives it its colour, as it does every metal. Iron is a heavier plain ball with fewer,
-  thicker spikes, thick links and a banded handle. Silver has more spikes, a little longer, and a ringed ferrule.
-  Elven is a lighter head of many longer spikes, each curved a little, on a long ringed ferrule. Dwarven has four-sided
-  studs, a flange round the head's middle and squared links.
-- **The rarer metals' flails.** Mithril is a smaller head of many long spikes on a slender handle. Adamantium is a great
-  ball of thick spikes, flanged, on heavy links. Ebony's spikes are four-sided shards, a little longer and uneven.
-  Orcish is crude: longer, thicker spikes, uneven and leaning, and spikes round its ferrule. Daedric has two short horns
-  curling up its head, its spikes curved a little, its sockets glowing from deep within.
-- **A flail's iron, a metal's.** The iron tells its pieces apart by where they lie at rest, so each metal's is made
-  over that metal's flail (`fpmetals.py` `wield`): its ferrule's bands, its smooth chain, its head's grain and its
-  sockets' dark hollows.
-- **Each metal's mace.** `maces.py` `LOOK` gives each metal a mace of its own, as the axe's does: the fitted mace's
-  sizes multiplied, its flanges counted, its features set. Iron has four thick, blunt flanges and a stub of a spike.
-  Silver has eight thin flanges drawn to points, an orb under a long spike and beaded bands. Elven's six leaves sweep
-  up to long tips under a needle. Dwarven has four broad flanges cut straight on a thick core. Mithril has eight thin,
-  tall flanges, an orb and a needle. Adamantium's six are thick wedges on a wide core. Ebony's seven are jagged black
-  glass. Orcish has five heavy flanges, hooked down, notched and spurred. Daedric's are horned, swept up, barbed and
-  veined with glow.
+- **An axe's own shapes.** A crescent whose beard hooks back toward the haft is drawn as a band from its back to its
+  edge (`b_back`, `b_edge`), since a fan from the socket cannot hook. A back bit may be a curved beak (`beak`). A
+  socket may be squared into a block (`sock_square`), and a haft wound in thongs of their own leather (`wrap`,
+  `haft_wrap`, graded as the haft). Every axe's haft is capped at a lit brown (`HAFT_TOP`), and the strike down's
+  first frame is lit lower, so a haft by the eye is never one orange bar.
+- **Each metal's flail.** `tools/sprite-forge/fpflails.py` renders each metal's own flail, steel's too. Daggerfall's
+  fitted flail stays the frames every metal falls back to. Each make is `flails.py`'s (`MAKES`), in the language that
+  metal's warhammer speaks. Its head stands in the ball's place at about the fitted ball's size, so the fitted swings
+  and the idle's swing still hold it. Its handle is dressed as that warhammer's haft is: `fpwarhammers.py`'s dressings
+  read the handle as a haft whose head stands on the ferrule (`flails._haft`). Each metal's links are its own
+  (`LOOK`). The head, the ferrule and the sleeves take the warhammer's surface and grade (`fpflails.palette`,
+  `own_grade`). `fpmetals.py --weapon flail` still renders a make, in the fitted flail's grey iron and wood
+  (`flails.materials`).
+- **The steel flail.** A smith's dressed work, where Daggerfall's flail is a plain spiked ball. DFU shows steel the
+  file's own frames undyed (`FPSWeapon.GetWeaponTexture2D`). Three bands gird the ball, one about its middle and two
+  over its far end, framing eight panels. Each panel holds a boss and a spike, a boss stands where the bands cross,
+  and a beak stands on the far end. A chamfered ferrule stands over straps nailed down the handle. Three rings stand
+  close together below them, and a studded cord is wound below those.
+- **The iron flail.** Forged rough: a lumpy ball girt by a square band, a dozen heavy four-sided spikes and one on its
+  far end. Its metal is dented as coarsely as the iron warhammer's. A socket flares into the ferrule, nailed through
+  its straps, and square bands run down a darker handle (`fpflails.py` `WOOD`).
+- **The other makes.** Silver's is a round ball ringed about its middle and beaded all round the ring, with two crowns
+  of slender spikes and a tall one on top. Its handle is wrapped navy under an engraved sleeve. Elven's is a gold ball
+  in six feathered fins swept up round it, with a needle on top. Its handle is wrapped in copper under a gold lattice
+  and a leafed sleeve. Dwarven's is a bronze drum, rimmed and ribbed, with a toothed band about its middle and a
+  stepped knob on its end. Its handle is sheathed and studded. Mithril's is a small ball banded blue, with six long
+  square picks and a tall spike over a blue orb. It stands on a plain handle under a ferrule banded blue.
+- **The rarer makes.** Adamantium's is a dark crystal shard held in a gold-crowned band. Its chain and handle are pale
+  steel, the handle banded gold and set with dark stones. Ebony's is a faceted black core broken out in long glass
+  shards. Its handle is sheathed black under an engraved sleeve. Orcish's is a lumpy ball in a riveted band, with two
+  crowns of hooked claws and a hook curling over it. Its handle is bound in braided leather under a ridged sleeve and
+  a tuft of fur. Daedric's is a cage of six black claws round a glowing core, a barb on each and a toothed spike
+  rising through them. Its handle is sheathed black, banded and studded.
+- **A flail's colours.** As the warhammers' are: elven's, dwarven's, adamantium's and daedric's metal is graded in the
+  forge's own colours, so no dye touches it. Silver's, ebony's and orcish's stay grey for the dye, graded as their
+  armour is. Silver's wrap is on the navy and orcish's leather is graded as its armour's. Iron's, steel's and
+  mithril's head and sleeves are graded as the fitted flail's iron, frame by frame. The chain is graded as the head.
+  Daedric's core is its armour's seam, its light set against each render's exposure (`CORE_LIGHT`), so it burns the
+  warhammer's deep red under the flail's dimmer lamp.
+- **Each metal's mace.** `tools/sprite-forge/fpmaces.py` gives each metal its own mace, steel too, in the language of
+  its warhammer and its long blade: the head's make, its collar and the dressing on its haft. Each head fills the
+  fitted flanges' box (`maces.py` `box`), so the fitted swings hold it and the idle keeps its own proportions. Its
+  flanges are plates cut to the metal's motif (`axes.py` `plate`); its sleeves, wraps and cords are its warhammer's
+  (`fpwarhammers.py`). Daggerfall's mace is the frames every metal falls back to. DFU draws that one mace for steel,
+  undyed (`FPSWeapon.GetWeaponTexture2D`); ours gives steel its own dressed make, as its warhammer has.
+- **The plainer maces.** Iron has four thick, blunt flanges, each forged a little unlike the next, under a four-sided
+  spike; a nailed socket and square bands run down its dark haft. Steel has six squared flanges, each with a beak at
+  its top and a boss on each face, ringed above and below, under a squared cap; straps, three rings and a studded
+  cord dress its haft. Silver has eight slim flanges, scrolled at their tops, round a ringed ball under a slender
+  spike; an engraved sleeve and a navy wrap dress its haft. Mithril has six thin crescents, a blue band and a tall
+  spike; its collar is banded blue.
+- **The cultures' maces.** Elven has six gold wings swept up past the head, stepped in feathers, and a leaf on top;
+  its haft is wrapped in copper and latticed in gold. Dwarven is a bronze drum: four thick blocks, each bolted, a broad
+  rim round their necks at each end, and a stepped cap, on a sheathed and studded haft. Adamantium is a dark crystal
+  with shards standing out round it, in a gold-crowned band, on a pale haft set with dark stones. Ebony has seven
+  black blades sweeping up to points, barbed low, in bright bevels, on a haft sheathed black. Orcish has five heavy
+  claws hooking down over a fur ruff, and braided leather down its haft. Daedric is a cage of five black claws round a
+  glowing core, a toothed spike on top.
+- **The maces' colours.** As the warhammers': elven's, dwarven's, adamantium's and daedric's metal is graded in the
+  forge's own colours, never grey, so no dye touches it; silver's, ebony's and orcish's stay grey for the dye, graded
+  as their armour is (`fpmaces.py` `own_grade`). Iron's, steel's and mithril's take the fitted mace's grade, frame by
+  frame, their sleeves graded as the head is. Every head keeps the fitted mace's smooth iron: the warhammer's hammered
+  metal broke into blotches on a flange's broad faces. Ebony's bevels are graded to the top of the band, its dye's
+  palest grey. Daedric's core is its armour's seam red, lit against each render's exposure (`GLOW_LIGHT`), so it is one
+  deep red in every frame. Orcish's leather is held darker than its warhammer's (`GRIP_GRADE`).
 - **The bow.** `tools/sprite-forge/fpbow.py` makes WEAPON09.CIF's one record, the shot, as one jointed part: the bow,
   its string, an arrow and both arms. Its root is the grip's middle, its axis up the upper limb. Each limb bends as an
   arc, so the string keeps its length; drawn, they bend further until the string reaches the nock. The grip's round
@@ -865,7 +950,7 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
   --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
-python -I tools/sprite-forge/fpmetals.py --weapon flail --out public/art/studio/forge/WEAPON06
+python -I tools/sprite-forge/fpflails.py --out public/art/studio/forge/WEAPON06
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 python -I tools/sprite-forge/fplayers.py --out public/art/studio/forge/WEAPON02/layers
 python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07
@@ -894,12 +979,12 @@ python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/WEAPON0
   --frames --samples 96
 python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON05.json \
   --out public/art/studio/forge/WEAPON05 --samples 128
-python -I tools/sprite-forge/fpmetals.py --weapon mace --out public/art/studio/forge/WEAPON05 --samples 128
+python -I tools/sprite-forge/fpmaces.py --out public/art/studio/forge/WEAPON05 --samples 128
 ```
 
 The staff runs as the long blade does, with `WEAPON01`: the poses, the shape, the light, the grade and the frames
 (`--out public/art/studio/forge/WEAPON01 --samples 128`); then each metal's
-(`fpmetals.py --weapon staff --out public/art/studio/forge/WEAPON01 --samples 128`).
+(`fpstaffs.py --out public/art/studio/forge/WEAPON01 --samples 128`).
 
 The bow's poses are solved from landmarks, then refined on Daggerfall's frames; its short bow is rendered at the
 same poses:
@@ -984,7 +1069,8 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
 
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py`
-  (the battleaxe), `maces.py` (the mace and each metal's), `flails.py` (the flail and each metal's), `fparmour.py` (each armour set's gauntlets and boots),
+  (the battleaxe), `maces.py` (the mace), `fpmaces.py` (each metal's mace), `flails.py` (the flail and each metal's
+  make), `fpflails.py` (each metal's flail), `fparmour.py` (each armour set's gauntlets and boots),
   `fpbow.py` (the bow and both arms), `fpbowkeys.py` (its landmarks and keys), `fpbowfit.py` (its refine),
   `fpbowtypes.py` (each bow type's frames), `bows.py` (each metal's bow), `fpbowlayers.py` (the bow and its hands
   apart), `bowpics.py` (the held bows), `fpdagger.py` (the dagger and the arm that holds it), `fpdaggers.py` (each
@@ -1064,8 +1150,8 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
   closest: Daggerfall's dark star over a bright collar.
 - The mace's flanges stand taller and narrower than Daggerfall's in the diagonal strikes, where its star's points are
   sharper and its top flat. The nearest strike up shows more of a flange's face than Daggerfall's view from below.
-- Each metal's mace takes the steel mace's fitted poses, lights and grade as they are: Daggerfall's metals share one
-  mace, so there is nothing of a metal's own to fit it to.
+- Each metal's mace takes the fitted mace's poses and lights as they are: Daggerfall's metals share one mace, so there
+  is nothing of a metal's own to fit it to.
 - Daggerfall drew WEAPON04's record 5 a pixel lower than record 2 flipped too; the long blade's mirror is not dropped.
 - The flail's frames overlap Daggerfall's outlines by 0.873 a frame, the idle by 0.916, the lowest strike down left's
   fourth (0.805). Where both draw metal, a texel's brightness is off by 36 of 255, texel for texel.
@@ -1073,7 +1159,7 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
   little farther out, clear of it.
 - The flail ball's spikes and sockets stand where the forge's pattern puts them, not where Daggerfall's do, and its
   turn about the chain is not fitted: a frame may show fewer sockets than Daggerfall's.
-- Each metal's flail takes the steel flail's fitted poses, lights and grade as they are, as each metal's axe does. Its
+- Each metal's flail takes the fitted flail's poses, lights and grade as they are, as each metal's axe does. Its
   frames are not refined by their renders (`fprefine.py`), and the class sprites carry no flail.
 - The flail's swing turns the ball across the view only: walking straight on, a real chain would swing toward and away
   from the eye as well.

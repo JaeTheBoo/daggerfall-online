@@ -13,6 +13,7 @@ import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
 import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeStaffs.js';
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 import { raceSkinOf } from './forgeRaces.js';
+import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -42,9 +43,15 @@ export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${b
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  return [own, ...look.gear, heldLayerOf(look, anim, looks)].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** The layer a look holds in its hand in `anim`: the bow in the bow's frames, else its staff or its weapon. */
+export function heldLayerOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
   const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
-  return [own, ...look.gear, anim === 'bow' ? bow : held].filter((n) => drawn[n]?.includes(anim));
+  return anim === 'bow' ? bow : held;
 }
 
 /** A layer's cell and root in `anim`: its own where the index gives it one (a beast's body, drawn past the bare
@@ -89,9 +96,9 @@ const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) 
  *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
 const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 /** A weapon worn on the body (forgeLooks.json `under`, its reach) and a drape, the outer of them by order over the
- *  other: a cloak covers a sheath or a quiver however far out it rides, seen from the side round to the back, or from
- *  ahead where the cloak lies over the body, never its far side seen past the body; a sheath hangs over a skirt this
- *  far behind it. */
+ *  other. A worn weapon over a cloak or a skirt is drawn over it wherever the weapon lies over the body, however far
+ *  out the drape hangs; past the body's outline within its reach; behind the body, as they lie. A drape over a worn
+ *  weapon covers it seen from the side round to the back, or from ahead where it lies over the body. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
@@ -142,11 +149,14 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
   const bestUnder = new Int32Array(width * height);
   const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
-  const outside = view >= 2;   // from the side round to the back a cloak shows only its outside
-  const over = (at, d) => outside || (worn[at] !== 0x7fffffff && d < worn[at]);   // a cloak there lies over the body
+  const outside = view >= 2;   // from the side round to the back a drape shows only its outside
+  const onBody = (at, texelDepth) => worn[at] !== 0x7fffffff && texelDepth < worn[at];   // in front of the body there
+  const over = (at, texelDepth) => outside || onBody(at, texelDepth);   // a drape there lies over the body
   const bestPart = new Uint8Array(width * height);
+  const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
+    const inHand = layer === hand ? 1 : 0;
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
@@ -175,22 +185,28 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
             if (cover && bestBias[at] < bias) mine = cover;
             else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
           }
-          let cloaked = null;   // a cloak and a worn weapon: whether the cloak lies over the body here
-          if (part === PART.drape && bestUnder[at]) {
-            if (bias <= bestBias[at]) theirs += bestUnder[at];
-            else if (over(at, lies)) cloaked = true;
+          let wins = null;   // a drape and a worn weapon: whether this texel is drawn, whatever the depths
+          const bare = worn[at] === 0x7fffffff;   // no body here: the weapon past its outline, as a skirt's flare is
+          if (part === PART.drape && bestUnder[at]) {   // the drape after the worn weapon
+            if (bias <= bestBias[at]) {
+              if (onBody(at, best[at])) wins = false;
+              else if (bare) theirs += bestUnder[at];
+            } else if (over(at, lies)) wins = true;
           }
-          if (bestPart[at] === PART.drape && under) {
-            if (bias >= bestBias[at]) mine += under;
-            else if (over(at, best[at])) cloaked = false;
+          if (bestPart[at] === PART.drape && under) {   // the worn weapon after the drape
+            if (bias >= bestBias[at]) {
+              if (onBody(at, lies)) wins = true;
+              else if (bare) mine += under;
+            } else if (over(at, best[at])) wins = false;
           }
-          if (cloaked === false || (cloaked === null && lies - mine >= best[at] - theirs)) continue;
+          if (wins === false || (wins === null && lies - mine >= best[at] - theirs)) continue;
         }
         best[at] = lies;
         bestBias[at] = bias;
         bestCover[at] = cover;
         bestUnder[at] = under;
         bestPart[at] = part;
+        held[at] = inHand;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);
         const [red, green, blue] = rgb;
@@ -202,7 +218,16 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
       }
     }
   }
-  return /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
+  const pic = /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
+  pic.held = held;   // 1 where the weapon in hand shows (forgeHeld.js), top row first
+  return pic;
+}
+
+/** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */
+async function builtKept(archive, record, frame, pending) {
+  const pic = await pending;
+  if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
+  return pic;
 }
 
 /**
@@ -234,7 +259,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
           archive, record, frame, studio: true, fileName,
-          build: () => composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks),
+          build: () => builtKept(archive, record, frame, composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks)),
         });
       }
     });
@@ -249,7 +274,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
               archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
-              build: async () => ({ ...(await composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks)), scale: FORGE_MOVES_SCALE }),
+              build: async () => ({ ...(await builtKept(at, record, frame, composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks))), scale: FORGE_MOVES_SCALE }),
             });
           }
         });
@@ -261,7 +286,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, fileName,
-          build: async () => ({ ...(await composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
+          build: async () => ({ ...(await builtKept(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }),
         });
       }
     });

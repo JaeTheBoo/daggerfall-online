@@ -71,7 +71,8 @@ import { raceGenderPain3Sound, CLASSIC_PLAYER_DEATH_SOUND } from '../systems/pla
 import { SEAT_HIP_DROP } from '../player/seatPose.js';   // CARDS2c: a seated sprite sinks by the seat's own drop
 import { RACES } from '../systems/races.js'; import { PeerClimbSounds, peerBodyYaw, peerMoving } from './peer/peerClimb.js';   // CLIMB5: a peer on the wall faces it, takes no stride, and is heard climbing
 import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound through the place's scope (Elite-Gates.md section 26)
-import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';   // PEER-ACTS: a peer gathering is seen at it and heard
+import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
+import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
 import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
@@ -572,6 +573,7 @@ export class RemotePlayers {
     this._music = new PeerMusic();   // INSTRUMENTS: peer id -> their free notes' count; their song handed to the songs near me
     this._riding = new Map();
     this._onFoot = new Set();    // AUDIT DISC7 B4: peer ids last seen on foot - their next mount is a mount (the neigh soon after)    // RIDE-SOUND: peer id -> { anim: RidingAnimator, rd } - the mounted peer's hooves
+    this._forge = createPeerForge(renderer);   // a forge-drawn class sprite's weapon glow and body points
     this._batches = new Map();   // peer id -> { batch, key, doll, peer } (doll kind) | { batch, kind: 'mobile', mobileType, gender, mobileUnit, archive, tex, height, lastAn, lastCn, peer } (mobile kind)
     this._shown = [];            // the last sync's drawable peers with their head heights - the name pass reads it
     this._wanted = new Set();    // SLAM7: the look keys the last sync ASKED FOR - composed or composing, drawn or not
@@ -916,6 +918,7 @@ export class RemotePlayers {
     this._grow = grow;   // OW-PEERS (FIELD BUGS 2026-10-01 #11): under the Overworld, feet -> how many times its size a sprite is drawn
     // PCORPSE1: the fallen lie on whatever the living do - placed, aged out, drawn
     if (eye && eye.length === 3) this._lastEye = [eye[0], eye[1], eye[2]];
+    this._forge.frameStart();   // this frame's glows only
     this._lastToScene = toScene;
     this._syncCorpses(toScene);
     this._shown = [];   // every drawable peer, doll, mobile or body, for the name pass
@@ -1298,6 +1301,7 @@ export class RemotePlayers {
     const sink = seatedSink(shown);   // CARDS2c: seated, sunk by the seat's drop
     entry.batch.origin[0] = f[0]; entry.batch.origin[1] = f[1] - sink; entry.batch.origin[2] = f[2];
     entry.batch.conceal = veil;   // INVIS-LOOK
+    this._forge.frame(peer.id, entry, peer, viewer, veil);   // a forge picture's weapon glow and points, where it stands now
     if (!veil || veil.named) this._shown.push({ peer, height: entry.height - sink });
   }
 
@@ -1317,6 +1321,10 @@ export class RemotePlayers {
   batchOf(id) { return this._batches.get(id)?.batch ?? null; }
   /** AURA-ON-DRAGON: a peer's class sprite's drawn height (m) - a dragon's rider's, the dragon's - or 0 with none drawn. */
   spriteHeightOf(id) { const e = this._batches.get(id); return e?.kind === 'mobile' && e.height > 0 ? e.height : 0; }
+  /** This frame's weapon glows on forge-drawn class sprites (peerForge.js), drawn by the aura host's backs. */
+  glowsDrawn() { return this._forge.glowsDrawn(); }
+  /** A forge-drawn class sprite's points this frame ({ src, at }, peerForge.js), or null. */
+  forgePoseOf(id) { const e = this._batches.get(id); return e?.kind === 'mobile' ? this._forge.poseOf(id) : null; }
   /** AURA-SEAT: the record a peer's class sprite draws this frame (`"record#frame"`), or null with none drawn. */
   spriteRecordOf(id) { const e = this._batches.get(id); return e?.kind === 'mobile' ? e.batch?.record ?? null : null; }
 
@@ -1565,6 +1573,7 @@ export class RemotePlayers {
     for (const id of [...this._riding.keys()]) this._stopRidingSound(id);   // RIDE-SOUND
     for (const e of this._batches.values()) this.renderer.destroyBillboardBatch?.(e.batch);
     this._batches.clear();
+    this._forge.destroy();
     this._wanted.clear();   // SLAM7: nothing is needed by a host that is gone
     for (const key of [...this._dolls.keys()]) this._release(key);
     this._mobiles.clear();   // 2026-09-17: no GPU resource of its own to release (the shared archive texture cache outlives any one peer), just the map

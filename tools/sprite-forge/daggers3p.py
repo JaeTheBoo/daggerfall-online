@@ -18,11 +18,6 @@ LAYERS = tuple(f'dagger_{metal.lower()}' for metal in METALS)
 GROOVE = 0.55   # the fuller's metal, a share of the blade's
 
 
-def held_as(name):
-    """The class weapon a layer is held as: a dagger as the sword, anything else as itself."""
-    return 'sword' if name in LAYERS else name
-
-
 def shape():
     """The first-person dagger's fitted shape, in the hand every first-person picture wears."""
     S = dict(fpdagger.SHAPE)

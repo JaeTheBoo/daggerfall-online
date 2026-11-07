@@ -767,8 +767,8 @@
   {
     "name": "SHADOWCLOAK-a-peers-bones-never-read",
     "file": "src/scenes/auraHost.js",
-    "old": ": deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ?? auraSpritePosed(",
-    "new": ": null ?? auraSpritePosed(",
+    "old": ": deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ?? forgeCape(",
+    "new": ": null ?? forgeCape(",
     "tests": [
       "test/net/shadowcloak.test.js"
     ],
