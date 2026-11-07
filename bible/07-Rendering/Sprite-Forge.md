@@ -254,6 +254,12 @@ both bodies, in the bow's place. A look that draws a bow is composed again with 
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
+Each metal's dagger drawn after a reference of its own (`dagger_iron`, `tools/sprite-forge/daggers3p.py`) is a layer
+held where the class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person
+forge's own make of that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its
+metal's colours and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
+walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders the iron one, about seven minutes a body.
+
 ## The wardrobe and the armour sets in layers
 
 Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so
@@ -817,6 +823,8 @@ tables and sizes are read as they are.
   the Argonian's bodies
 - `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, a look's
   race composed, and a beast's own body
+- `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
+  - its layers drawn where the sword is, and its strips and first-person frames in the folder
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
