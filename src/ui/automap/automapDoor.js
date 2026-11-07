@@ -74,6 +74,7 @@ export function createAutomapWindow(deps = {}) {
         startMarker: deps.startMarker ?? null,
         insideBuilding: !!deps.insideBuilding,
         title: deps.title ?? deps.dungeonName ?? '',
+        viewKey: deps.viewKey ?? null, // MAP-VIEW-KEEP: the dungeon whose view the sheet keeps (none in a building)
         party: deps.party ?? null, // DISC23-A: the party members whose bodies stand in this level (the classic 3D arm ignores it)
         portals: deps.portals ?? null, // TP-SEEN: every teleporter in the level (the classic 3D arm ignores it)
         fires: deps.fires ?? null, // REST3: the dungeon's own campfires (the classic 3D arm ignores them)
