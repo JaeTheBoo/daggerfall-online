@@ -696,8 +696,9 @@ plate does, and only then is pushed out. A sheath lies where it lay with the swo
 bow. A worn weapon that passes its animation's cell, as a staff's head does, has a cell of its own.
 
 A worn weapon's order lies between a skirt's and a cloak's, and where it meets a drape the outer by order is drawn
-over the other (`forgeLayers.js`). A cloak covers a sheath, a quiver or a slung weapon however far out it rides, so a
-scabbard swung back in a stride stays under it. That holds seen from the side round to the back. Seen from ahead, it
+over the other (`forgeLayers.js`). A cloak covers a sheath or a slung weapon however far out it rides, so a scabbard
+swung back in a stride stays under it. The quiver's order is over a cloak's: it rides the belt over the cape, where
+the hand reaches it, within 20 cm. That holds seen from the side round to the back. Seen from ahead, it
 holds only where the cloak lies over the body: elsewhere the cloak shows its inside, past the body, and a hip sword
 hangs in front of it. A sheath hangs over a tunic's or a robe's skirt flared up to 20 cm past it (`forgeLooks.json`
 `under`), as its belt holds it there.
