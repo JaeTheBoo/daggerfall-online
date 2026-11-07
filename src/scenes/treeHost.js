@@ -81,12 +81,12 @@ const CHOP_FRAMES = 5;
 export const TRUNK_R = Object.freeze({ share: 0.035, min: 0.12, max: 0.9 });
 /** A tree's trunk half-width (`entry` its pixel's, for its forest's flat): a jungle tree's measured, else its height's. */
 export function treeTrunkRadius(n, entry = null) {
-  const f = n?.flat;
-  const clamp = (r) => Math.max(TRUNK_R.min, Math.min(TRUNK_R.max, r));
-  if (f?.jungle != null && JUNGLE_MEASURES[f.jungle]) return clamp(JUNGLE_MEASURES[f.jungle].trunk * (f.js ?? 1));
-  const g = entry?.forest?.groups?.get(f?.group);
-  const h = g?.size?.h ? g.size.h * (g.scales?.[f.i] ?? 1) : 0;
-  return h > 0 ? clamp(h * TRUNK_R.share) : 0.25;
+  const flat = n?.flat;
+  const clamp = (radius) => Math.max(TRUNK_R.min, Math.min(TRUNK_R.max, radius));
+  if (flat?.jungle != null && JUNGLE_MEASURES[flat.jungle]) return clamp(JUNGLE_MEASURES[flat.jungle].trunk * (flat.js ?? 1));
+  const group = entry?.forest?.groups?.get(flat?.group);
+  const height = group?.size?.h ? group.size.h * (group.scales?.[flat.i] ?? 1) : 0;
+  return height > 0 ? clamp(height * TRUNK_R.share) : 0.25;
 }
 /** The chips a landed chop throws: the woodland's Logs picture (TEXTURE.504, record 31), small. */
 export const CHIPS = Object.freeze({ archive: 504, record: 31, scale: 0.06 });

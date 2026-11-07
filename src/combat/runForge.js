@@ -44,19 +44,19 @@ export function runFrameAt(phase, hand) {
 /** A frame's box on `canvas`: the stride's canvas at the classic view's scale, its foot on the bottom edge above the
  *  HUD's offset as FPSWeapon places a frame, mirrored about the middle for a hand on the left. */
 export function runFrameRect(canvas, { left = false, offsetHeight = 0 } = {}) {
-  const sx = canvas.width / NATIVE_W,
-    sy = canvas.height / NATIVE_H;
-  const w = RUN_CANVAS.width * sx,
-    h = RUN_CANVAS.height * sy;
-  const rect = { x: RUN_CANVAS.x * sx, y: canvas.height - h - offsetHeight, w, h };
+  const scaleX = canvas.width / NATIVE_W,
+    scaleY = canvas.height / NATIVE_H;
+  const w = RUN_CANVAS.width * scaleX,
+    height = RUN_CANVAS.height * scaleY;
+  const rect = { x: RUN_CANVAS.x * scaleX, y: canvas.height - height - offsetHeight, w, h: height };
   return left ? mirrorRect(rect, canvas.width) : rect;
 }
 
 /** A forged frame's bytes, fetched from the build beside the page. */
 async function fetchRunFrame(file) {
-  const r = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
-  if (!r.ok) throw new Error(`${file}: ${r.status}`);
-  return new Uint8Array(await r.arrayBuffer());
+  const response = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 /**

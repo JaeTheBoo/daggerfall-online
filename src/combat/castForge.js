@@ -32,7 +32,7 @@ export const CAST_RECORDS = Object.freeze(
 );
 
 /** A layer's frame of record `r`, as served: `layer` a garment or an element's light. */
-export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}.png`;
+export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}.png`;
 
 /** The layers a record of `element` wears in `outfit`, drawn in this order; null for an element with no light. */
 export function castLayerNames(element, outfit = CAST_OUTFIT) {
@@ -45,7 +45,7 @@ export function castLayerNames(element, outfit = CAST_OUTFIT) {
 export const castForgeFiles = (outfit = CAST_OUTFIT) => [
   ...new Set(
     CAST_LIGHTS.flatMap((_, e) =>
-      CAST_RECORDS.flatMap((_, r) => /** @type {string[]} */ (castLayerNames(e, outfit)).map((l) => castFrameFile(r, l))),
+      CAST_RECORDS.flatMap((_, record) => /** @type {string[]} */ (castLayerNames(e, outfit)).map((layerName) => castFrameFile(record, layerName))),
     ),
   ),
 ];

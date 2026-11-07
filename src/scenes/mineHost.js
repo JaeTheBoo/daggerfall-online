@@ -437,11 +437,11 @@ export const mineNodeName = (n) => (n.what === 'boulder' ? 'Boulder' : n.what ==
 
 /** A node's rock (its piece's box, pixel-local) where it stands now, its centre at `c` (the act's world): null for a
  *  dungeon's vein, which stands on its wall alone. */
-export function rockBox(n, c) {
-  const r = n?.rock;
-  if (!Array.isArray(r) || r.length < 6 || !c) return null;
-  const o = [c[0] - n.local[0], c[1] - n.local[1] - (n.lift ?? 0.3), c[2] - n.local[2]];
-  return [r[0] + o[0], r[1] + o[1], r[2] + o[2], r[3] + o[0], r[4] + o[1], r[5] + o[2]];
+export function rockBox(n, centre) {
+  const rock = n?.rock;
+  if (!Array.isArray(rock) || rock.length < 6 || !centre) return null;
+  const offset = [centre[0] - n.local[0], centre[1] - n.local[1] - (n.lift ?? 0.3), centre[2] - n.local[2]];
+  return [rock[0] + offset[0], rock[1] + offset[1], rock[2] + offset[2], rock[3] + offset[0], rock[4] + offset[1], rock[5] + offset[2]];
 }
 
 /** The hand's StrikeDown frame for a swing's phase (1 just struck, 0 none) - Idle between swings. */
@@ -538,7 +538,7 @@ export function mineKind({ book, lodes = null, marks = null }) {
         ...(n.what === 'boulder' ? {} : { material: n.material }),
         // the face's points on the rock, and the Pick-Axe's point brought down on the glint (on the rock's middle
         // where none glints)
-        marks: (eye, c) => onRock(eye, c, rockBox(n, c), MINE_POINTS),
+        marks: (eye, centre) => onRock(eye, centre, rockBox(n, centre), MINE_POINTS),
         hand: (a) => (a.tool ? { ...PICK_HAND, ...pickHandFrame(a.act.swing), ...(a.act.swing > 0 ? { swing: a.act.swing,
           target: { at: markAt(a.world, a.marks?.[a.act.state?.glint]) ?? a.world } } : {}) } : null),
         // AUDIT SILVER-WAYS D5: the receipt asked again at the act's end - the newest standing then (one the relay handed

@@ -29,7 +29,7 @@ export const climbFrameFile = (series, k, garment) => `${CLIMB_FORGE_DIR}${garme
 /** Every forged frame an outfit wears, as served. */
 export const climbForgeFiles = (outfit = CLIMB_OUTFIT) =>
   CLIMB_LAYERS.flatMap((layer) =>
-    Object.values(CLIMB_FORGE).flatMap((s) => Array.from({ length: s.count }, (_, k) => climbFrameFile(s, k, outfit[layer]))),
+    Object.values(CLIMB_FORGE).flatMap((series) => Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, outfit[layer]))),
   );
 
 /** The frame of a series that shows `open` (0..1): the nearest step. */
@@ -43,10 +43,10 @@ export const climbFrameAt = (series, open) => Math.round(clamp01(open) * (series
  * @param {ClimbSeries} series
  */
 export function climbFrameBox(b, art, series) {
-  const sx = b.w / art.w,
-    sy = b.h / art.h;
-  const [l, t, r, d] = series.pad;
-  const left = b.flip ? r : l,
-    right = b.flip ? l : r;
-  return { ...b, x: b.x - left * sx, y: b.y - t * sy, w: b.w + (left + right) * sx, h: b.h + (t + d) * sy };
+  const scaleX = b.w / art.w,
+    scaleY = b.h / art.h;
+  const [padLeft, padTop, padRight, padBottom] = series.pad;
+  const left = b.flip ? padRight : padLeft,
+    right = b.flip ? padLeft : padRight;
+  return { ...b, x: b.x - left * scaleX, y: b.y - padTop * scaleY, w: b.w + (left + right) * scaleX, h: b.h + (padTop + padBottom) * scaleY };
 }

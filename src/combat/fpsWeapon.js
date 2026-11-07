@@ -410,9 +410,9 @@ export function frameToColor32(bmp, palette, dye) {
 export function layFrame(base, top) {
   if (!top) return base;
   const b = new Uint8Array(base.colors.buffer),
-    t = new Uint8Array(top.colors.buffer);
-  for (let o = 0; o < t.length; o += 4) {
-    if (t[o + 3]) b.set(t.subarray(o, o + 4), o);
+    topBytes = new Uint8Array(top.colors.buffer);
+  for (let offset = 0; offset < topBytes.length; offset += 4) {
+    if (topBytes[offset + 3]) b.set(topBytes.subarray(offset, offset + 4), offset);
   }
   return base;
 }

@@ -80,23 +80,23 @@ export const ROD_HAUL_FPS = 5;
 /**
  * The rod in the hand for a fishing act's state (systems/fishAct.js): drawn back as the wind is held, snapped forward
  * as the line flies, nodding while it waits, snatched down at the tug and bowed against the fish on the haul.
- * @param {any} st the act's state
+ * @param {any} state the act's state
  * @returns {{ tool: string, state: string, frame: number }}
  */
-export function rodHand(st, cast = null, now = nowS()) {
-  const line = floatOf(st, cast, now);
+export function rodHand(state, cast = null, now = nowS()) {
+  const line = floatOf(state, cast, now);
   const hand = (state, frame) => ({ tool: 'rod', state, frame, line });
-  switch (st?.phase) {
+  switch (state?.phase) {
     case 'wind':
-      return hand('Wind', toolFrameAt('rod', 'Wind', st.wind ?? 0));
+      return hand('Wind', toolFrameAt('rod', 'Wind', state.wind ?? 0));
     case 'fly':
-      return hand('Fly', toolFrameAt('rod', 'Fly', (st.t ?? 0) / FLY_S));
+      return hand('Fly', toolFrameAt('rod', 'Fly', (state.t ?? 0) / FLY_S));
     case 'wait':
-      return hand('Wait', Math.floor(Math.max(0, (st.waitS ?? 0) - (st.waitLeft ?? 0)) * ROD_WAIT_FPS) % TOOL_FORGE.rod.Wait);
+      return hand('Wait', Math.floor(Math.max(0, (state.waitS ?? 0) - (state.waitLeft ?? 0)) * ROD_WAIT_FPS) % TOOL_FORGE.rod.Wait);
     case 'tug':
-      return hand('Tug', toolFrameAt('rod', 'Tug', st.tugS ? 1 - (st.tugLeft ?? 0) / st.tugS : 0));
+      return hand('Tug', toolFrameAt('rod', 'Tug', state.tugS ? 1 - (state.tugLeft ?? 0) / state.tugS : 0));
     case 'haul':
-      return hand('Haul', Math.floor((st.haulS ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);
+      return hand('Haul', Math.floor((state.haulS ?? 0) * ROD_HAUL_FPS) % TOOL_FORGE.rod.Haul);
     default:
       return hand('Idle', 0);
   }
@@ -121,41 +121,41 @@ export const FLOAT = Object.freeze({
  * @param {{ pos: number[], dir: number[] }} eye @param {number} throwM @param {((p: number[]) => number|null)|null} [waterY]
  */
 export function castPoint(eye, throwM, waterY = null) {
-  const l = Math.hypot(eye.dir[0], eye.dir[2]) || 1;
-  const fx = eye.dir[0] / l, fz = eye.dir[2] / l;
-  const at = [eye.pos[0] + fx * throwM, 0, eye.pos[2] + fz * throwM];
+  const length = Math.hypot(eye.dir[0], eye.dir[2]) || 1;
+  const forwardX = eye.dir[0] / length, forwardZ = eye.dir[2] / length;
+  const at = [eye.pos[0] + forwardX * throwM, 0, eye.pos[2] + forwardZ * throwM];
   const y = waterY?.(at);
   at[1] = Number.isFinite(y) ? /** @type {number} */ (y) : eye.pos[1] - 1.7;
-  const near = [eye.pos[0] + fx * 1.5, at[1], eye.pos[2] + fz * 1.5];
-  return { at, near, from: [eye.pos[0] + fx * 1.2, eye.pos[1] + 0.3, eye.pos[2] + fz * 1.2], side: [fz, 0, -fx] };
+  const near = [eye.pos[0] + forwardX * 1.5, at[1], eye.pos[2] + forwardZ * 1.5];
+  return { at, near, from: [eye.pos[0] + forwardX * 1.2, eye.pos[1] + 0.3, eye.pos[2] + forwardZ * 1.2], side: [forwardZ, 0, -forwardX] };
 }
 
 /**
  * The float for a fishing act's state: dangling under the tip while the wind is held (`hang`), flying out in an arc as
  * the line flies, bobbing where it landed while it waits, snatched under at the tug, and drawn in under the water on
  * the haul, the fish pulling it from side to side. `sunk` 0 to 1: how much of it the water hides. Null with no act.
- * @param {any} st @param {ReturnType<typeof castPoint>|null} cast @param {number} now seconds
+ * @param {any} state @param {ReturnType<typeof castPoint>|null} cast @param {number} now seconds
  */
-export function floatOf(st, cast, now) {
-  if (!st || st.done || st.cancelled) return null;
-  if (st.phase === 'wind' || !cast) return { hang: true, at: null, sunk: 0 };
-  const lerp = (a, b, s) => a.map((v, i) => v + (b[i] - v) * s);
-  if (st.phase === 'fly') {
-    const s = Math.min(1, Math.max(0, (st.t ?? 0) / FLY_S));
-    const p = lerp(cast.from, cast.at, s);
-    p[1] += FLOAT.arc * Math.sin(Math.PI * s);
-    return { hang: false, at: p, sunk: 0 };
+export function floatOf(state, cast, now) {
+  if (!state || state.done || state.cancelled) return null;
+  if (state.phase === 'wind' || !cast) return { hang: true, at: null, sunk: 0 };
+  const lerp = (a, b, share) => a.map((value, i) => value + (b[i] - value) * share);
+  if (state.phase === 'fly') {
+    const share = Math.min(1, Math.max(0, (state.t ?? 0) / FLY_S));
+    const point = lerp(cast.from, cast.at, share);
+    point[1] += FLOAT.arc * Math.sin(Math.PI * share);
+    return { hang: false, at: point, sunk: 0 };
   }
-  if (st.phase === 'wait') {
-    const p = [...cast.at];
-    p[1] += FLOAT.bob * Math.sin(2 * Math.PI * FLOAT.bobHz * now);
-    return { hang: false, at: p, sunk: 0.2 };
+  if (state.phase === 'wait') {
+    const point = [...cast.at];
+    point[1] += FLOAT.bob * Math.sin(2 * Math.PI * FLOAT.bobHz * now);
+    return { hang: false, at: point, sunk: 0.2 };
   }
-  if (st.phase === 'tug') return { hang: false, at: [cast.at[0], cast.at[1] - FLOAT.dip, cast.at[2]], sunk: 0.75 };
-  if (st.phase === 'haul') {
-    const p = lerp(cast.at, cast.near, FLOAT.reel * Math.min(1, Math.max(0, st.fill ?? 0)));
-    const pull = ((st.weight ?? 0.5) - 0.5) * 2 * FLOAT.fight;
-    return { hang: false, at: [p[0] + cast.side[0] * pull, p[1], p[2] + cast.side[2] * pull], sunk: 1 };
+  if (state.phase === 'tug') return { hang: false, at: [cast.at[0], cast.at[1] - FLOAT.dip, cast.at[2]], sunk: 0.75 };
+  if (state.phase === 'haul') {
+    const point = lerp(cast.at, cast.near, FLOAT.reel * Math.min(1, Math.max(0, state.fill ?? 0)));
+    const pull = ((state.weight ?? 0.5) - 0.5) * 2 * FLOAT.fight;
+    return { hang: false, at: [point[0] + cast.side[0] * pull, point[1], point[2] + cast.side[2] * pull], sunk: 1 };
   }
   return null;
 }
@@ -188,15 +188,15 @@ export const GATHER_REACH = Object.freeze([
  * The Basket in the hand while it searches (systems/herbAct.js): at rest; and over each find the free hand reaching for
  * it where it lies (`spotAt(i)`, the world place of spot `i`), taking it and laying it in, the Basket's take played as
  * it does. The act's own clock (`reach`) runs it, past the act's end for its last find.
- * @param {any} st @param {(spot: number) => number[]|null} [spotAt]
+ * @param {any} state @param {(spot: number) => number[]|null} [spotAt]
  */
-export function basketHand(st, spotAt = () => null) {
+export function basketHand(state, spotAt = () => null) {
   const rest = { tool: 'basket', state: 'Idle', frame: 0 };
-  if (!st || typeof st !== 'object' || !(st.reach > 0)) return rest;
-  const t = BASKET_REACH_S - st.reach;
+  if (!state || typeof state !== 'object' || !(state.reach > 0)) return rest;
+  const untilReach = BASKET_REACH_S - state.reach;
   let at = 0,
     k = 0;
-  for (; k < GATHER_REACH.length && t >= at + GATHER_REACH[k][1]; k++) at += GATHER_REACH[k][1];
+  for (; k < GATHER_REACH.length && untilReach >= at + GATHER_REACH[k][1]; k++) at += GATHER_REACH[k][1];
   const laid = k >= GATHER_REACH.length;   // the find let go into the Basket
   const frame = laid ? GATHER_REACH[GATHER_REACH.length - 1][0] : GATHER_REACH[k][0];
   const home = frame === GATHER_REACH[GATHER_REACH.length - 1][0];
@@ -204,10 +204,10 @@ export function basketHand(st, spotAt = () => null) {
     tool: 'gather',
     state: 'Reach',
     frame,
-    ...(home ? { home: true } : { target: { at: spotAt(st.reachSpot) } }),
-    sink: laid ? Math.min(1, (t - at) / Math.max(0.01, BASKET_REACH_S - at)) : 0,
+    ...(home ? { home: true } : { target: { at: spotAt(state.reachSpot) } }),
+    sink: laid ? Math.min(1, (untilReach - at) / Math.max(0.01, BASKET_REACH_S - at)) : 0,
   };
-  const take = laid ? clipFrame('basket', 'Take', t - at) : null;
+  const take = laid ? clipFrame('basket', 'Take', untilReach - at) : null;
   return { ...(take == null ? rest : { tool: 'basket', state: 'Take', frame: take }), free };
 }
 

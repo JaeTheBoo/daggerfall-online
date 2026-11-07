@@ -29,7 +29,7 @@
   {
     "name": "BOWLOOK-nothing-laid-over",
     "file": "src/combat/fpsWeapon.js",
-    "old": "    if (t[o + 3]) b.set(t.subarray(o, o + 4), o);",
+    "old": "    if (topBytes[offset + 3]) b.set(topBytes.subarray(offset, offset + 4), offset);",
     "new": "",
     "tests": [
       "test/combat/bowlook.test.js"

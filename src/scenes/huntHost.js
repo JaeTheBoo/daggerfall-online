@@ -244,11 +244,11 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
         ask: (skinned.set(b.key, b.foe), { foe: b.foe }),   // the harvest names the foe the body is (PROF0 6: the tier is the client's claim)
         material: b.hide,   // AUDIT BAG1 B4: the hide the foe gives, for the held count
         // the line on the body as the eye stood over it; the knife's tip on the crosshair as it draws along it
-        marks: (eye, c, a) => onBody(eye, c, a.act.state.line),
+        marks: (eye, centre, a) => onBody(eye, centre, a.act.state.line),
         hand: (a) => {
           if (!a.tool) return null;
-          const f = knifeHandFrame(a.act?.progress ?? 0, a.act?.state?.tracing === true);
-          return { ...KNIFE_HAND, ...f, ...(f.state === 'Cut' ? { target: { look: true } } : {}) };
+          const frame = knifeHandFrame(a.act?.progress ?? 0, a.act?.state?.tracing === true);
+          return { ...KNIFE_HAND, ...frame, ...(frame.state === 'Cut' ? { target: { look: true } } : {}) };
         },
       };
     },

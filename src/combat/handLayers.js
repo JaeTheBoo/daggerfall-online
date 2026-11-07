@@ -28,8 +28,8 @@ export function composeLayers(hand, weapon) {
   const { width, height } = hand.c32;
   const colors = new Uint32Array(width * height);
   for (let i = 0; i < colors.length; i++) {
-    const h = hand.c32.colors[i], w = weapon.c32.colors[i];
-    colors[i] = !h ? w : !w ? h : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? w : h;
+    const handColour = hand.c32.colors[i], w = weapon.c32.colors[i];
+    colors[i] = !handColour ? w : !w ? handColour : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? w : handColour;
   }
   return { width, height, colors };
 }
@@ -46,18 +46,18 @@ export async function forgeLayerFrames(file, shape, palette, { hand, metal, hand
   /** @type {Array<Array<{ width: number, height: number, colors: Uint32Array } | null>>} */
   const out = [];
   const asks = [];
-  for (let r = 0; r < shape.recordCount; r++) {
-    const { width, height } = shape.getSize(r);
+  for (let record = 0; record < shape.recordCount; record++) {
+    const { width, height } = shape.getSize(record);
     /** @type {Array<{ width: number, height: number, colors: Uint32Array } | null>} */
-    const row = Array.from({ length: shape.getFrameCount(r) }, () => null);
+    const row = Array.from({ length: shape.getFrameCount(record) }, () => null);
     out.push(row);
-    const fits = (/** @type {any} */ p) => p && p.colour.width === width && p.colour.height === height
-      && p.depth.width === width && p.depth.height === height;
-    for (let f = 0; f < row.length; f++) {
-      asks.push(Promise.all([ask(file, r, f, 'hand', hand), ask(file, r, f, 'weapon', metal)]).then(([h, w]) => {
-        if (!palette || !fits(h) || !fits(w)) return;
-        row[f] = composeLayers(
-          { c32: toColor32(snapForgeFrame(h.colour, palette), palette, handDye), depth: h.depth },
+    const fits = (/** @type {any} */ picture) => picture && picture.colour.width === width && picture.colour.height === height
+      && picture.depth.width === width && picture.depth.height === height;
+    for (let frame = 0; frame < row.length; frame++) {
+      asks.push(Promise.all([ask(file, record, frame, 'hand', hand), ask(file, record, frame, 'weapon', metal)]).then(([handPicture, w]) => {
+        if (!palette || !fits(handPicture) || !fits(w)) return;
+        row[frame] = composeLayers(
+          { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, handDye), depth: handPicture.depth },
           { c32: toColor32(snapForgeFrame(w.colour, palette), palette, weaponDye), depth: w.depth });
       }, () => {}));
     }

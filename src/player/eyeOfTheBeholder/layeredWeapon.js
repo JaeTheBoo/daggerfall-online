@@ -409,8 +409,8 @@ function lineIsThick(img, ax) {
   let on = 0, near = 0;
   for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) {
     if (img.colors[(y * img.width + x) * 4 + 3] <= 127) continue;
-    const s = (x - lx) * ax.ux + (y - ly) * ax.uy;
-    if (s < ax.s0 + quarter || s > ax.s1 - quarter) continue;
+    const along = (x - lx) * ax.ux + (y - ly) * ax.uy;
+    if (along < ax.s0 + quarter || along > ax.s1 - quarter) continue;
     const r = Math.abs((x - lx) * ax.rx + (y - ly) * ax.ry);
     if (r <= 1.5) on++; else if (r <= 4) near++;
   }

@@ -21,13 +21,13 @@ export const forgeRaceOf = (raceId) => FORGE_RACES[/** @type {number} */ (raceId
 const ON_RAMP = (layer) => layer === 'body';
 const PAINTED = (layer) => layer === 'face' || layer.startsWith('face_');
 
-const sum3 = (c) => c[0] + c[1] + c[2];
+const sum3 = (colour) => colour[0] + colour[1] + colour[2];
 
 /** A colour along a ramp at a fractional index, the shares either side mixed. */
 function along(ramp, at) {
   const i = Math.max(0, Math.min(ramp.length - 1, at)), lo = Math.floor(i), hi = Math.min(ramp.length - 1, lo + 1);
-  const t = i - lo;
-  return [0, 1, 2].map((c) => ramp[lo][c] * (1 - t) + ramp[hi][c] * t);
+  const share = i - lo;
+  return [0, 1, 2].map((channel) => ramp[lo][channel] * (1 - share) + ramp[hi][channel] * share);
 }
 
 const luts = new Map();
@@ -45,12 +45,12 @@ export function raceSkinLut(body, race, view, skins = SKINS) {
   if (!ramp || !skin) return null;
   const key = `${body}:${race}:${view}`;
   if (skins === SKINS && luts.has(key)) return luts.get(key);
-  const lum = skin.map((c) => sum3(c) / 3), n = lum.length;
+  const lum = skin.map((colour) => sum3(colour) / 3), n = lum.length;
   const raceAt = (i) => along(ramp, ((i + 0.5) / n) * ramp.length - 0.5);   // the body's share i, on the race's ramp
   const lut = new Uint8Array(256 * 3);
   for (let b = 0; b < 256; b++) {
     let colour;
-    if (b <= lum[0]) colour = raceAt(0).map((v) => (v * b) / Math.max(1, lum[0]));
+    if (b <= lum[0]) colour = raceAt(0).map((value) => (value * b) / Math.max(1, lum[0]));
     else if (b >= lum[n - 1]) colour = raceAt(n - 1);
     else {
       let i = 0;
@@ -58,7 +58,7 @@ export function raceSkinLut(body, race, view, skins = SKINS) {
       const span = lum[i + 1] - lum[i];
       colour = raceAt(i + (span > 0 ? (b - lum[i]) / span : 0));
     }
-    lut.set(colour.map((v) => Math.max(0, Math.min(255, Math.round(v)))), b * 3);
+    lut.set(colour.map((value) => Math.max(0, Math.min(255, Math.round(value)))), b * 3);
   }
   if (skins === SKINS) luts.set(key, lut);
   return lut;
@@ -69,9 +69,9 @@ export function raceTone(body, race, skins = SKINS) {
   const own = /** @type {any} */ (skins).bodies?.[body];
   const ramp = race ? own?.races?.[race] : null;
   if (!ramp || !own?.skin?.length) return null;
-  const mean = (list) => [0, 1, 2].map((c) => list.reduce((s, col) => s + col[c], 0) / list.length);
+  const mean = (list) => [0, 1, 2].map((channel) => list.reduce((total, col) => total + col[channel], 0) / list.length);
   const mine = mean(ramp), theirs = mean(own.skin.flat());
-  return mine.map((v, c) => v / Math.max(1, theirs[c]));
+  return mine.map((value, channel) => value / Math.max(1, theirs[channel]));
 }
 
 /**
@@ -91,7 +91,7 @@ export function raceSkinOf(layer, body, race, view, skins = SKINS) {
   if (PAINTED(layer)) {
     const tone = raceTone(body, race, skins);
     return tone && ((rgb) => {
-      for (let c = 0; c < 3; c++) rgb[c] = Math.min(255, Math.round(rgb[c] * tone[c]));
+      for (let channel = 0; channel < 3; channel++) rgb[channel] = Math.min(255, Math.round(rgb[channel] * tone[channel]));
     });
   }
   return null;

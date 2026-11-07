@@ -34,7 +34,7 @@ export function wieldForgedWeapon(batch, entity, getTexture, composes = studioCo
   const from = batch.archive;
   Promise.resolve()
     .then(() => getTexture(at))
-    .then((t) => { if (t && batch.archive === from) batch.archive = at; })
+    .then((texture) => { if (texture && batch.archive === from) batch.archive = at; })
     .catch(() => {});
   return batch;
 }

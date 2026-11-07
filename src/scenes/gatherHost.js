@@ -1307,11 +1307,11 @@ export function createGatherHost(deps) {
         const w = actWorld(act);
         act.world = w ?? act.world;
         const gone = act.loose ? !w : !act.dungeon && !stood.has(pixelKey(act.px, act.py));   // its pixel torn down under it; PROF7: its body let go
-        const points = act.marks ? act.marks.map((o) => faceDeg(pos, /** @type {number[]} */ (markAt(act.world, o)), act.world)) : null;   // its marks as the eye sees them now
+        const points = act.marks ? act.marks.map((mark) => faceDeg(pos, /** @type {number[]} */ (markAt(act.world, mark)), act.world)) : null;   // its marks as the eye sees them now
         stepAct(act, dt, { held: input.held || act.heldByUse === true, attack, view: v, pos: { x: feet[0], z: feet[2] }, aim: aimAt(pos, act.world, v), points });   // TOOL-USE: a hold the Use made; GATHER-FEEL II: and a blow landed
         if (act.cutting && act.marks) {   // the plants the Sickle has reaped go under
           act.plantSize = cuts.size(act.node.key);
-          cuts.to(act.node.key, act.marks.map((o) => o[3]), plantsCut(Number(act.act.progress) || 0, act.marks.length));
+          cuts.to(act.node.key, act.marks.map((mark) => mark[3]), plantsCut(Number(act.act.progress) || 0, act.marks.length));
         }
         ear.frame(dt, act.act, act.world, pos);   // GATHER-FEEL: the act heard - its blows as they land, its node's place, the net's
         pose.frame(act.act);   // PEER-ACTS: and its beats counted for the others - here, before its end lets it go, so its last beat counts

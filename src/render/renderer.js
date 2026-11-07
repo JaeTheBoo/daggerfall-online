@@ -7927,11 +7927,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
   setCloudShadow(d) { d = d ?? null; if (d !== this._cloudShadow) { this._cloudShadow = d; this._csStamp++; } }   // VC4: the stamp moves only when the deck does (the hosts hand the same object per pixel)
   /** OW-HORIZON: the deck the frame's ground takes (null for none) - the far ring takes the same map and far law. */
   get cloudShadow() { return this._cloudShadow; }
-  setShake(v) {   // a struck tree's shudder (scenes/treeShake.js): [root x, z, lean x, z], its height's share; null none
-    const s = this._shake;
+  setShake(value) {   // a struck tree's shudder (scenes/treeShake.js): [root x, z, lean x, z], its height's share; null none
+    const held = this._shake;
     for (let i = 0; i < 4; i++) {
-      const to = v ? v[i] : 0;
-      if (s[i] !== to) { s[i] = to; this._shakeDirty = true; }
+      const to = value ? value[i] : 0;
+      if (held[i] !== to) { held[i] = to; this._shakeDirty = true; }
     }
   }
 

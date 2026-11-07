@@ -412,7 +412,7 @@
   {
     "name": "LAYERED-WEAPONS-bow-tips-thicken-string",
     "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
-    "old": "    if (s < ax.s0 + quarter || s > ax.s1 - quarter) continue;\n",
+    "old": "    if (along < ax.s0 + quarter || along > ax.s1 - quarter) continue;\n",
     "new": "",
     "tests": [
       "test/player/eyeOfTheBeholder/layered_weapons.test.js"

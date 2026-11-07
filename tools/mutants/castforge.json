@@ -65,8 +65,8 @@
   {
     "name": "CASTFORGE-records-misnamed",
     "file": "src/combat/castForge.js",
-    "old": "export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}.png`;",
-    "new": "export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}-0.png`;",
+    "old": "export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}.png`;",
+    "new": "export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}-0.png`;",
     "tests": [
       "test/combat/castforge.test.js"
     ]

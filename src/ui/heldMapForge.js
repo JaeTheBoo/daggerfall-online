@@ -31,13 +31,13 @@ export const HOLD_REST = Object.freeze([6, 14]);
 export function loadForgedHeldMap(wear, make = () => globalThis.document?.createElement?.('img')) {
   const urls = [HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL];
   const pics = urls.map(() => make());
-  if (pics.some((p) => !p)) return pics;
+  if (pics.some((picture) => !picture)) return pics;
   let landed = 0, failed = false;
-  pics.forEach((p, i) => {
-    p.alt = '';
-    p.onload = () => { if (++landed === pics.length && !failed) wear(pics[0], pics[1]); };   // before the source
-    p.onerror = () => { failed = true; };
-    p.src = urls[i];
+  pics.forEach((picture, i) => {
+    picture.alt = '';
+    picture.onload = () => { if (++landed === pics.length && !failed) wear(pics[0], pics[1]); };   // before the source
+    picture.onerror = () => { failed = true; };
+    picture.src = urls[i];
   });
   return pics;
 }
@@ -51,11 +51,11 @@ export class ForgedHands {
    * @param {number} h and its height
    * @param {() => number} [rng] 0 to 1: which hand stirs, and how long the hands rest first
    */
-  constructor(strip, canvas, w, h, rng = Math.random) {
+  constructor(strip, canvas, w, height, rng = Math.random) {
     this.strip = strip;
     this.canvas = canvas;
     this.w = w;
-    this.h = h;
+    this.h = height;
     this.rng = rng;
     this.frames = Math.max(1, Math.floor((strip.naturalWidth || strip.width || 0) / HAND_FRAME_W));
     this.frame = -1;
@@ -63,7 +63,7 @@ export class ForgedHands {
     this.clip = null;
     this.next = this._rest();
     canvas.width = w;
-    canvas.height = h;
+    canvas.height = height;
     this.draw(0);
   }
 
@@ -75,10 +75,10 @@ export class ForgedHands {
   /** Draw frame `k` over a clear canvas. False where there is no 2D context to draw with. */
   draw(k, ctx = this.canvas.getContext?.('2d'), clear = true) {
     if (!ctx) return false;
-    const fh = this.strip.naturalHeight || this.strip.height || 0;
+    const frameHeight = this.strip.naturalHeight || this.strip.height || 0;
     if (clear) ctx.clearRect(0, 0, this.w, this.h);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.strip, k * HAND_FRAME_W, 0, HAND_FRAME_W, fh, 0, 0, HAND_FRAME_W * HELD_GRID, fh * HELD_GRID);
+    ctx.drawImage(this.strip, k * HAND_FRAME_W, 0, HAND_FRAME_W, frameHeight, 0, 0, HAND_FRAME_W * HELD_GRID, frameHeight * HELD_GRID);
     this.frame = k;
     return true;
   }
@@ -120,8 +120,8 @@ export class ForgedHands {
     this.frame = shown;
     return zones.map((z) => {
       const x0 = Math.floor(z.x0 * this.w), y0 = Math.floor(z.y0 * this.h);
-      const zw = Math.ceil((z.x1 - z.x0) * this.w), zh = Math.ceil((z.y1 - z.y0) * this.h);
-      return box(ctx.getImageData(x0, y0, zw, zh).data, zw, zh, x0, y0, this.w, this.h);
+      const zoneWidth = Math.ceil((z.x1 - z.x0) * this.w), zoneHeight = Math.ceil((z.y1 - z.y0) * this.h);
+      return box(ctx.getImageData(x0, y0, zoneWidth, zoneHeight).data, zoneWidth, zoneHeight, x0, y0, this.w, this.h);
     });
   }
 }

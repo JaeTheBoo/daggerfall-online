@@ -25,7 +25,7 @@ const ONE_WAY = Object.freeze(['StrikeDownLeft', 'StrikeDownRight', 'StrikeLeft'
  * @param {{ renderer: any, palette: () => any, fetch?: (url: string) => Promise<any>, decode?: (bytes: Uint8Array) => Promise<any> | any,
  *   root?: string }} o
  */
-export function createToolHands({ renderer, palette, fetch = (u) => globalThis.fetch(u), decode = decodePng, root = undefined }) {
+export function createToolHands({ renderer, palette, fetch = (address) => globalThis.fetch(address), decode = decodePng, root = undefined }) {
   /** tool and its set -> its frames by state (null while loading, false if they would not load) */
   const arts = new Map();
   const url = (path) => new URL(path, root ?? APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/').href;
@@ -36,8 +36,8 @@ export function createToolHands({ renderer, palette, fetch = (u) => globalThis.f
     if (!painted.has(key)) {
       const colours = { R: [168, 32, 22], W: [222, 220, 206], D: [44, 34, 24], L: [34, 30, 24], S: [176, 196, 206] };
       const colors = new Uint32Array(rows.length * rows[0].length);
-      const u8 = new Uint8Array(colors.buffer);
-      rows.join('').split('').forEach((c, i) => u8.set([...colours[c], 255], i * 4));
+      const bytes = new Uint8Array(colors.buffer);
+      rows.join('').split('').forEach((glyph, i) => bytes.set([...colours[glyph], 255], i * 4));
       painted.set(key, renderer.uploadTexture('img', key, { width: rows[0].length, height: rows.length, colors }));
     }
     return painted.get(key);
@@ -55,9 +55,9 @@ export function createToolHands({ renderer, palette, fetch = (u) => globalThis.f
     const dye = set ? look.dye : weaponDyeColor(WEAPON_MATERIALS.Iron);   // a tool's iron is plain iron; a set's metal is its gauntlets'
     const states = Object.entries(TOOL_FORGE[tool]);
     // where each state's canvas stands, and each frame's working point (fptools.py `point`): the rod's tip too
-    const table = fetch(url(toolTableFile(tool))).then((r) => {
-      if (!r?.ok) throw new Error(`${toolTableFile(tool)}: ${r?.status}`);
-      return r.json();
+    const table = fetch(url(toolTableFile(tool))).then((response) => {
+      if (!response?.ok) throw new Error(`${toolTableFile(tool)}: ${response?.status}`);
+      return response.json();
     });
     Promise.all([...states.map(([state, n]) => Promise.all(Array.from({ length: n }, (_, k) => picture(toolFrameFile(tool, state, k, set))))), table])
       .then((all) => {
@@ -93,27 +93,27 @@ export function createToolHands({ renderer, palette, fetch = (u) => globalThis.f
   /** The line from the rod's tip `a` to its float - dangling under the tip, or where the act has it in the world, seen
    *  through `view` ({ cam, fov, viewport, aspect }) - and the float, the water hiding its `sunk` share. */
   function drawLine(canvas, line, a, view, tint) {
-    const sx = canvas.width / NATIVE_W, sy = canvas.height / NATIVE_H;
+    const scaleX = canvas.width / NATIVE_W, scaleY = canvas.height / NATIVE_H;
     let b, size;
     if (line.hang) {
-      b = { x: a.x, y: a.y + FLOAT.hang * sy };
-      size = 5 * sy;
+      b = { x: a.x, y: a.y + FLOAT.hang * scaleY };
+      size = 5 * scaleY;
     } else {
-      const p = view ? viewPoint(line.at, view.cam, canvas, view) : null;
-      if (!p) return;
-      size = Math.max(3 * sy, Math.min(14 * sy, FLOAT.height * p.perMetre));
-      b = { x: p.x, y: p.y - (line.sunk >= 1 ? 0 : size * (1 - 0.6 * line.sunk)) };   // the line ties to the float's top
+      const point = view ? viewPoint(line.at, view.cam, canvas, view) : null;
+      if (!point) return;
+      size = Math.max(3 * scaleY, Math.min(14 * scaleY, FLOAT.height * point.perMetre));
+      b = { x: point.x, y: point.y - (line.sunk >= 1 ? 0 : size * (1 - 0.6 * line.sunk)) };   // the line ties to the float's top
     }
     const cell = texture('tool:line', ['L']);
-    for (const [x, y] of lineCells(a, b, lineSag(line) * sy, sx, sy)) renderer.drawScreenQuad(cell, { x, y, w: sx, h: sy }, undefined, tint ?? undefined);
+    for (const [x, y] of lineCells(a, b, lineSag(line) * scaleY, scaleX, scaleY)) renderer.drawScreenQuad(cell, { x, y, w: scaleX, h: scaleY }, undefined, tint ?? undefined);
     if (!line.hang && line.sunk > 0) {   // the ripple the float, or the taut line, rings on the water
-      const rw = Math.max(3 * sx, Math.round((size * 1.6) / sx) * sx), wy = line.sunk >= 1 ? b.y : b.y + size * (1 - 0.6 * line.sunk);
-      renderer.drawScreenQuad(texture('tool:ripple', ['S']), { x: Math.round((b.x - rw / 2) / sx) * sx, y: Math.round(wy / sy) * sy, w: rw, h: sy }, undefined, tint ?? undefined);
+      const ringWidth = Math.max(3 * scaleX, Math.round((size * 1.6) / scaleX) * scaleX), waterY = line.sunk >= 1 ? b.y : b.y + size * (1 - 0.6 * line.sunk);
+      renderer.drawScreenQuad(texture('tool:ripple', ['S']), { x: Math.round((b.x - ringWidth / 2) / scaleX) * scaleX, y: Math.round(waterY / scaleY) * scaleY, w: ringWidth, h: scaleY }, undefined, tint ?? undefined);
     }
     if (line.sunk >= 1) return;   // drawn under on the haul: the line runs into the water
-    const shown = 1 - 0.6 * line.sunk, fw = Math.max(sx, Math.round((size * 0.6) / sx) * sx);
+    const shown = 1 - 0.6 * line.sunk, floatWidth = Math.max(scaleX, Math.round((size * 0.6) / scaleX) * scaleX);
     renderer.drawScreenQuad(texture('tool:float', ['RRR', 'RRR', 'WWW', 'WWW', 'DDD']),
-      { x: b.x - fw / 2, y: b.y, w: fw, h: size * shown }, { u0: 0, v0: 0, u1: 1, v1: shown }, tint ?? undefined);
+      { x: b.x - floatWidth / 2, y: b.y, w: floatWidth, h: size * shown }, { u0: 0, v0: 0, u1: 1, v1: shown }, tint ?? undefined);
   }
 
   /**
@@ -127,26 +127,26 @@ export function createToolHands({ renderer, palette, fetch = (u) => globalThis.f
     const rec = art?.[hand?.state ?? 'Idle'];
     if (!rec) return null;
     const flip = flipAll && !ONE_WAY.includes(hand.state ?? 'Idle');
-    const sx = canvas.width / NATIVE_W, sy = canvas.height / NATIVE_H;
+    const scaleX = canvas.width / NATIVE_W, scaleY = canvas.height / NATIVE_H;
     const n = rec.frames.length;
     let frame = Math.max(0, Math.min(n - 1, hand.frame ?? 0)), shift = { x: 0, y: 0 };
     const mark = hand.home ? home : markOnScreen(hand.target, view, canvas, { offsetHeight, flip });
     if (rec.points && mark) {
       if (hand.swing > 0) {
-        const s = strikeOnto(rec.points, mark, 1 - hand.swing);
-        frame = Math.max(0, Math.min(n - 1, s.frame));
-        shift = s.shift;
+        const struck = strikeOnto(rec.points, mark, 1 - hand.swing);
+        frame = Math.max(0, Math.min(n - 1, struck.frame));
+        shift = struck.shift;
       } else shift = onto(rec.points[hand.onto ?? frame] ?? rec.points[frame], mark);   // `onto`: one frame seated on it, the rest moving from there
     }
     if (hand.sink > 0) shift = { x: shift.x, y: shift.y + Math.min(1, hand.sink) * TOOL_REACH };
-    const [rx, ry, rw, rh] = rec.rect;
-    const w = rw * sx, h = rh * sy;
-    const p = rec.points?.[frame];
+    const [rectX, rectY, rectW, rectH] = rec.rect;
+    const w = rectW * scaleX, height = rectH * scaleY;
+    const point = rec.points?.[frame];
     return {
       tex: rec.frames[frame],
-      quad: { x: flip ? canvas.width - (rx + rw + shift.x) * sx : (rx + shift.x) * sx, y: (ry + shift.y) * sy - offsetHeight, w, h },
+      quad: { x: flip ? canvas.width - (rectX + rectW + shift.x) * scaleX : (rectX + shift.x) * scaleX, y: (rectY + shift.y) * scaleY - offsetHeight, w, h: height },
       flip,
-      point: p ? { x: p[0] + shift.x, y: p[1] + shift.y } : null,
+      point: point ? { x: point[0] + shift.x, y: point[1] + shift.y } : null,
     };
   }
 

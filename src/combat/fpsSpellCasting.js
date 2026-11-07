@@ -183,9 +183,11 @@ export function attachCastForgeArt(art, palette, renderer, element, doors) {
 
 /** A forged frame's bytes, fetched from the build beside the page. */
 async function fetchCastFrame(file) {
-  const r = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
-  if (!r.ok) throw new Error(`${file}: ${r.status}`);
-  return new Uint8Array(await r.arrayBuffer());
+  const response = await fetch(
+    new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href,
+  );
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 /**
@@ -205,10 +207,10 @@ export async function loadCastForgeArt(
   if (!names || !renderer || !palette) return null;
   try {
     const records = await Promise.all(
-      CAST_RECORDS.map(async (size, r) => {
+      CAST_RECORDS.map(async (size, record) => {
         const layers = await Promise.all(
           names.map(async (layer) => {
-            const file = castFrameFile(r, layer);
+            const file = castFrameFile(record, layer);
             const pic = await decode(await fetchArt(file));
             if (pic?.width !== size.width || pic?.height !== size.height)
               throw new Error(`${file}: not its record's size`);

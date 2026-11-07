@@ -114,7 +114,7 @@ export function wornLook(slots, drawn) {
   const helm = armour.find((it) => ARMOUR_PIECE[it.templateIndex] === 'helm');
   const helmed = !!helm;
   const plated = armour.some((it) => ['cuirass', 'greaves', 'boots'].includes(ARMOUR_PIECE[it.templateIndex]));
-  const skirted = clothes.some((it) => garmentsOf(it).some((g) => FULL_SKIRT.has(g)));
+  const skirted = clothes.some((it) => garmentsOf(it).some((garment) => FULL_SKIRT.has(garment)));
   const hangs = plated ? (skirted ? ['plated_skirted', 'plated'] : ['plated']) : skirted ? ['skirted', 'drape'] : ['drape'];
   const gear = [];
   const dyes = {};
@@ -131,7 +131,7 @@ export function wornLook(slots, drawn) {
     for (const garment of garmentsOf(it)) {
       const name = helmed ? (HOOD_DOWN[garment] ?? garment) : garment;
       add(name, it.dye);
-      const hang = hangs.map((h) => `${name}_${h}`).find((layer) => drawn[layer]);
+      const hang = hangs.map((hangName) => `${name}_${hangName}`).find((layer) => drawn[layer]);
       if (hang) add(hang, it.dye);
     }
   }

@@ -14,9 +14,9 @@ export function createPlantCut({ renderer }) {
 
   function apply(key) {
     const down = new Set(cut.get(key) ?? []);
-    for (const h of held.get(key) ?? []) {
-      const sunk = (h.size?.h ?? 1) + 1;   // under the ground by its height and a metre, as a felled tree's flat
-      renderer?.moveBillboardBatch(h.batch, h.centers.map((c, i) => (down.has(i) ? [c[0], c[1] - sunk, c[2]] : c)));
+    for (const heldBatch of held.get(key) ?? []) {
+      const sunk = (heldBatch.size?.h ?? 1) + 1;   // under the ground by its height and a metre, as a felled tree's flat
+      renderer?.moveBillboardBatch(heldBatch.batch, heldBatch.centers.map((centre, i) => (down.has(i) ? [centre[0], centre[1] - sunk, centre[2]] : centre)));
     }
   }
 
@@ -26,7 +26,7 @@ export function createPlantCut({ renderer }) {
     /** A batch standing a worked patch's flats (`centers` as stood, `size` each flat's): cut as the patch is. */
     hold(key, batch, centers, size) {
       const list = held.get(key) ?? [];
-      list.push({ batch, centers: centers.map((c) => [...c]), size });
+      list.push({ batch, centers: centers.map((centre) => [...centre]), size });
       held.set(key, list);
       if (cut.has(key)) apply(key);
     },
@@ -36,7 +36,7 @@ export function createPlantCut({ renderer }) {
     to(key, order, n) {
       const now = order.slice(0, Math.max(0, n));
       const was = cut.get(key) ?? [];
-      if (now.length === was.length && now.every((v, i) => v === was[i])) return false;
+      if (now.length === was.length && now.every((value, i) => value === was[i])) return false;
       cut.set(key, now);
       apply(key);
       return now.length > was.length;
@@ -50,7 +50,7 @@ export function createPlantCut({ renderer }) {
     forget(gone) {
       if (!gone?.length) return;
       for (const [key, list] of held) {
-        const keep = list.filter((h) => !gone.includes(h.batch));
+        const keep = list.filter((heldBatch) => !gone.includes(heldBatch.batch));
         if (keep.length) held.set(key, keep);
         else held.delete(key);
       }

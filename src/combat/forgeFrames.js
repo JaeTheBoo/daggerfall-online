@@ -30,34 +30,34 @@ export function snapForgeFrame(pic, palette) {
   for (let i = 1; i < 256; i++) lab.set(oklab(palette.getRed(i), palette.getGreen(i), palette.getBlue(i)), i * 3);
   /** @type {Map<number, number>} */
   const seen = new Map();
-  const nearest = (/** @type {number} */ r, /** @type {number} */ g, /** @type {number} */ b) => {
-    const key = (r << 16) | (g << 8) | b;
+  const nearest = (/** @type {number} */ red, /** @type {number} */ green, /** @type {number} */ blue) => {
+    const key = (red << 16) | (green << 8) | blue;
     let best = seen.get(key);
     if (best !== undefined) return best;
-    if (r === g && g === b) {
+    if (red === green && green === blue) {
       let bestD = Infinity;
       for (const i of BAND) {
-        const d = (palette.getRed(i) - r) ** 2 + (palette.getGreen(i) - g) ** 2 + (palette.getBlue(i) - b) ** 2;
-        if (d < bestD) [bestD, best] = [d, i];
+        const distance = (palette.getRed(i) - red) ** 2 + (palette.getGreen(i) - green) ** 2 + (palette.getBlue(i) - blue) ** 2;
+        if (distance < bestD) [bestD, best] = [distance, i];
       }
     } else {
-      const [L, A, B] = oklab(r, g, b);
+      const [lightness, axisA, axisB] = oklab(red, green, blue);
       let bestD = Infinity;
       for (let i = 1; i < 256; i++) {
         if (inBand(i)) continue;
-        const dl = L - lab[i * 3], da = A - lab[i * 3 + 1], db = B - lab[i * 3 + 2];
-        const d = dl * dl + HUE_WEIGHT * HUE_WEIGHT * (da * da + db * db);
-        if (d < bestD) [bestD, best] = [d, i];
+        const diffL = lightness - lab[i * 3], diffA = axisA - lab[i * 3 + 1], diffB = axisB - lab[i * 3 + 2];
+        const distance = diffL * diffL + HUE_WEIGHT * HUE_WEIGHT * (diffA * diffA + diffB * diffB);
+        if (distance < bestD) [bestD, best] = [distance, i];
       }
     }
     seen.set(key, /** @type {number} */ (best));
     return /** @type {number} */ (best);
   };
   const data = new Uint8Array(pic.width * pic.height);
-  for (let t = 0; t < data.length; t++) {
-    const o = t * 4;
-    if (pic.data[o + 3] < 128) continue;   // index 0: a CIF frame's clear texel
-    data[t] = nearest(pic.data[o], pic.data[o + 1], pic.data[o + 2]);
+  for (let texel = 0; texel < data.length; texel++) {
+    const offset = texel * 4;
+    if (pic.data[offset + 3] < 128) continue;   // index 0: a CIF frame's clear texel
+    data[texel] = nearest(pic.data[offset], pic.data[offset + 1], pic.data[offset + 2]);
   }
   return { width: pic.width, height: pic.height, data };
 }
@@ -74,16 +74,16 @@ export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPictur
   /** @type {Array<Array<{ width: number, height: number, data: Uint8Array } | null>>} */
   const out = [];
   const asks = [];
-  for (let r = 0; r < shape.recordCount; r++) {
-    const { width, height } = shape.getSize(r);
+  for (let record = 0; record < shape.recordCount; record++) {
+    const { width, height } = shape.getSize(record);
     /** @type {Array<{ width: number, height: number, data: Uint8Array } | null>} */
-    const row = Array.from({ length: shape.getFrameCount(r) }, () => null);
+    const row = Array.from({ length: shape.getFrameCount(record) }, () => null);
     out.push(row);
-    const set = typeof metal === 'function' ? metal(r) : metal;
+    const set = typeof metal === 'function' ? metal(record) : metal;
     if (exact && !set) continue;
-    for (let f = 0; f < row.length; f++) {
-      asks.push(Promise.resolve(ask(file, r, f, set, { exact })).then(
-        (pic) => { if (pic && palette && pic.width === width && pic.height === height) row[f] = snapForgeFrame(pic, palette); },
+    for (let frame = 0; frame < row.length; frame++) {
+      asks.push(Promise.resolve(ask(file, record, frame, set, { exact })).then(
+        (pic) => { if (pic && palette && pic.width === width && pic.height === height) row[frame] = snapForgeFrame(pic, palette); },
         () => {},
       ));
     }
