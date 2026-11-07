@@ -9,7 +9,8 @@
 //     body has
 //   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
 //   - the metal: each armour layer and its padding dyed on its set's metal, leather and chain on steel's band
-//   - the sheath: the right hand's weapon worn on the body, sheathed or its sheath empty while drawn, none for a mace
+//   - the worn weapon: the right hand's weapon on the body, sheathed or its sheath empty while drawn, each metal's own
+//     bow, staff and dagger, the bow's quiver; none for a mace; each layer drawn on both bodies
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +22,9 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
-import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, SHEATH_OF_TEMPLATE, garmentsOf, armourSet, wornLook, metalDye } from '../../../src/systems/studioArt/forgeWardrobe.js';
+import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, SHEATH_OF_TEMPLATE, garmentsOf, armourSet, wornLook, metalDye, sheathOf } from '../../../src/systems/studioArt/forgeWardrobe.js';
+import { forgeBowDye } from '../../../src/systems/studioArt/forgeBows.js';
+import { forgeStaffDye } from '../../../src/systems/studioArt/forgeStaffs.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CLOTHES = readFileSync(join(root, 'tools/sprite-forge/clothes.py'), 'utf8');
@@ -133,27 +136,40 @@ test('FW7: each armour layer and its padding take its set\'s metal dye; leather\
     greaves_chain: DYE_COLORS.Steel });
 });
 
-test('FW8: the right hand\'s weapon is worn on the body, sheathed or its sheath empty while drawn; none for a mace', () => {
-  const SHEATHS = readFileSync(join(root, 'tools/sprite-forge/layers.py'), 'utf8').match(/SHEATH_LAYERS = \(([^)]*)\)/)[1];
-  const made = new Set([...SHEATHS.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]));
-  for (const kind of new Set(Object.values(SHEATH_OF_TEMPLATE))) assert.ok(made.has(`sheath_${kind}`), `the forge makes sheath_${kind}`);
+test('FW8: the right hand\'s weapon worn on the body - a sword or a dagger sheathed, its sheath empty while drawn (each metal\'s own dagger); an axe or the metal\'s own staff while sheathed; the metal\'s own bow and its quiver; none for a mace - each layer drawn on both bodies', () => {
   const weapons = items.filter((t) => t.index >= 113 && t.index <= 130).map((t) => t.index);
   assert.equal(weapons.length, 18);
-  for (const t of [124, 125, 126]) assert.equal(SHEATH_OF_TEMPLATE[t], undefined, `${t}: no sheath`);
-  const drawn = Object.fromEntries(['casual_pants', ...made].map((n) => [n, ['idle']]));
+  for (const t of [124, 125, 126]) assert.equal(SHEATH_OF_TEMPLATE[t], undefined, `${t}: no worn layer`);
+  const want = { sword: [1, 1], greatsword: [1, 1], dagger: [1, 1], axe: [1, 0], staff: [1, 0], bow: [2, 1] };
+  for (const body of ['male', 'female']) {
+    const drawn = LOOKS.bodies[body].layers;
+    for (const t of weapons) {
+      const kind = SHEATH_OF_TEMPLATE[t];
+      for (let material = 0; material < 10; material++) {
+        for (const out of [false, true]) {
+          const got = sheathOf(piece(t, { material }), out, drawn);
+          assert.equal(got.length, kind ? want[kind][out ? 1 : 0] : 0, `${body} ${t} ${material} ${out}: ${got}`);
+        }
+      }
+    }
+  }
+  const drawn = LOOKS.bodies.male.layers;
+  assert.deepEqual(sheathOf(piece(113, { material: 1 }), false, drawn), ['sheath_dagger_steel']);
+  assert.deepEqual(sheathOf(piece(113, { material: 1 }), true, drawn), ['scabbard_dagger_steel']);
+  assert.deepEqual(sheathOf(piece(114, { material: 2 }), false, drawn), ['sheath_dagger_silver'], 'a tanto too');
+  assert.deepEqual(sheathOf(piece(115, { material: 9 }), false, drawn), ['sheath_staff_daedric']);
+  assert.deepEqual(sheathOf(piece(129, { material: 7 }), false, drawn), ['sheath_bow_short_ebony', 'quiver']);
+  assert.deepEqual(sheathOf(piece(129, { material: 7 }), true, drawn), ['quiver'], 'the bow in the hand: its quiver stays');
   const slots = [];
   slots[EQUIP_SLOTS.LegsClothes] = piece(151, { dye: DYE_COLORS.DarkBrown });
-  slots[EQUIP_SLOTS.RightHand] = piece(120);
-  assert.deepEqual(wornLook(slots, drawn).gear.sort(), ['casual_pants', 'sheath_sword']);
+  slots[EQUIP_SLOTS.RightHand] = piece(130, { material: 9 });
+  const look = wornLook(slots, drawn);
+  assert.deepEqual(look.gear.sort(), ['casual_pants', 'quiver', 'sheath_bow_long_daedric']);
+  assert.equal(look.dyes.sheath_bow_long_daedric, forgeBowDye('bow_long_daedric'), 'dyed as the bow in the hand');
+  assert.ok(!('quiver' in look.dyes), 'the quiver keeps its own colours');
+  slots[EQUIP_SLOTS.RightHand] = piece(115, { material: 4 });
+  assert.equal(wornLook(slots, drawn).dyes.sheath_staff_dwarven, forgeStaffDye('staff_dwarven'));
+  slots[EQUIP_SLOTS.RightHand] = piece(120, { material: 0 });
   assert.deepEqual(wornLook(slots, drawn, true).gear.sort(), ['casual_pants', 'scabbard_sword']);
-  assert.ok(!('sheath_sword' in wornLook(slots, drawn).dyes), 'a sheath keeps its own colours');
-  slots[EQUIP_SLOTS.RightHand] = piece(130);
-  assert.ok(wornLook(slots, drawn).gear.includes('sheath_bow') && wornLook(slots, drawn, true).gear.includes('quiver'));
-  slots[EQUIP_SLOTS.RightHand] = piece(127);
-  assert.ok(wornLook(slots, drawn).gear.includes('sheath_axe') && !wornLook(slots, drawn, true).gear.some((g) => g.includes('axe')),
-    'a drawn axe leaves nothing on the back');
-  slots[EQUIP_SLOTS.RightHand] = piece(124);
-  assert.deepEqual(wornLook(slots, drawn).gear, ['casual_pants']);
-  slots[EQUIP_SLOTS.RightHand] = piece(122);
   assert.deepEqual(wornLook(slots, { casual_pants: ['idle'] }).gear, ['casual_pants'], 'only a layer the body has');
 });

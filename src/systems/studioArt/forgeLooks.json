@@ -668,16 +668,486 @@
       ]
      }
     },
-    "sheath_staff": {
+    "sheath_bow_long_adamantium": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
      "walk": {
       "cell": [
        125,
-       124
+       131
       ],
       "frames": 4,
       "root": [
        62,
-       119
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_daedric": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_dwarven": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_ebony": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_elven": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_iron": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_mithril": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_orcish": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_silver": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_long_steel": {
+     "idle": {
+      "cell": [
+       137,
+       127
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       123
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       131
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       126
+      ]
+     }
+    },
+    "sheath_bow_short_adamantium": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_daedric": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_dwarven": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_ebony": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_elven": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_iron": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_mithril": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_orcish": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_silver": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_bow_short_steel": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_staff_adamantium": {
+     "walk": {
+      "cell": [
+       125,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       117
+      ]
+     }
+    },
+    "sheath_staff_daedric": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_staff_ebony": {
+     "walk": {
+      "cell": [
+       125,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       117
+      ]
+     }
+    },
+    "sheath_staff_elven": {
+     "idle": {
+      "cell": [
+       137,
+       122
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       126
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       121
+      ]
+     }
+    },
+    "sheath_staff_iron": {
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       116
+      ]
+     }
+    },
+    "sheath_staff_mithril": {
+     "walk": {
+      "cell": [
+       125,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       120
+      ]
+     }
+    },
+    "sheath_staff_orcish": {
+     "idle": {
+      "cell": [
+       137,
+       122
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       118
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       120
       ]
      }
     }
@@ -1376,6 +1846,18 @@
      "idle"
     ],
     "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_steel": [
      "walk",
      "attack_sword",
      "hurt",
@@ -2549,8 +3031,6 @@
     ],
     "quiver": [
      "walk",
-     "attack_axe",
-     "attack_sword",
      "idle",
      "bow"
     ],
@@ -2607,36 +3087,187 @@
      "death",
      "fallen"
     ],
-    "scabbard_dagger": [
+    "scabbard_dagger_adamantium": [
      "walk",
-     "attack_axe",
      "attack_sword",
-     "idle",
-     "bow"
+     "idle"
+    ],
+    "scabbard_dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_elven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_iron": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_silver": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_steel": [
+     "walk",
+     "attack_sword",
+     "idle"
     ],
     "scabbard_greatsword": [
      "walk",
-     "attack_axe",
      "attack_sword",
-     "idle",
-     "bow"
+     "idle"
     ],
     "scabbard_sword": [
      "walk",
-     "attack_axe",
      "attack_sword",
-     "idle",
-     "bow"
+     "idle"
     ],
     "sheath_axe": [
      "walk",
      "idle"
     ],
-    "sheath_bow": [
+    "sheath_bow_long_adamantium": [
      "walk",
      "idle"
     ],
-    "sheath_dagger": [
+    "sheath_bow_long_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_steel": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_steel": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_steel": [
      "walk",
      "idle"
     ],
@@ -2644,7 +3275,43 @@
      "walk",
      "idle"
     ],
-    "sheath_staff": [
+    "sheath_staff_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_steel": [
      "walk",
      "idle"
     ],
@@ -3227,6 +3894,102 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ]
    }
   },
@@ -3898,7 +4661,247 @@
       ]
      }
     },
-    "sheath_bow": {
+    "sheath_bow_long_adamantium": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_daedric": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_dwarven": {
+     "idle": {
+      "cell": [
+       139,
+       124
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       121
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_ebony": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_elven": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_iron": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_mithril": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_orcish": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_silver": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_long_steel": {
+     "idle": {
+      "cell": [
+       139,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       120
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       125
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       122
+      ]
+     }
+    },
+    "sheath_bow_short_adamantium": {
      "idle": {
       "cell": [
        139,
@@ -3922,16 +4925,376 @@
       ]
      }
     },
-    "sheath_staff": {
+    "sheath_bow_short_daedric": {
      "idle": {
       "cell": [
        139,
-       119
+       115
       ],
       "frames": 1,
       "root": [
        69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
        116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_dwarven": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_ebony": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_elven": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_iron": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_mithril": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_orcish": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_silver": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_bow_short_steel": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_staff_adamantium": {
+     "idle": {
+      "cell": [
+       139,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       114
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       116
+      ]
+     }
+    },
+    "sheath_staff_daedric": {
+     "idle": {
+      "cell": [
+       139,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       114
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       116
+      ]
+     }
+    },
+    "sheath_staff_dwarven": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       114
+      ]
+     }
+    },
+    "sheath_staff_ebony": {
+     "idle": {
+      "cell": [
+       139,
+       118
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       115
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       116
+      ]
+     }
+    },
+    "sheath_staff_elven": {
+     "idle": {
+      "cell": [
+       139,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
+      ]
+     }
+    },
+    "sheath_staff_iron": {
+     "idle": {
+      "cell": [
+       139,
+       116
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       113
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       119
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       115
+      ]
+     }
+    },
+    "sheath_staff_mithril": {
+     "idle": {
+      "cell": [
+       139,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       117
       ]
      },
      "walk": {
@@ -3943,6 +5306,78 @@
       "root": [
        70,
        119
+      ]
+     }
+    },
+    "sheath_staff_orcish": {
+     "idle": {
+      "cell": [
+       139,
+       120
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       123
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
+      ]
+     }
+    },
+    "sheath_staff_silver": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       114
+      ]
+     }
+    },
+    "sheath_staff_steel": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
       ]
      }
     }
@@ -4633,6 +6068,18 @@
      "idle"
     ],
     "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_steel": [
      "walk",
      "attack_sword",
      "hurt",
@@ -5703,8 +7150,6 @@
     ],
     "quiver": [
      "walk",
-     "attack_axe",
-     "attack_sword",
      "idle",
      "bow"
     ],
@@ -5751,36 +7196,187 @@
      "idle",
      "bow"
     ],
-    "scabbard_dagger": [
+    "scabbard_dagger_adamantium": [
      "walk",
-     "attack_axe",
      "attack_sword",
-     "idle",
-     "bow"
+     "idle"
+    ],
+    "scabbard_dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_elven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_iron": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_silver": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_steel": [
+     "walk",
+     "attack_sword",
+     "idle"
     ],
     "scabbard_greatsword": [
      "walk",
-     "attack_axe",
      "attack_sword",
-     "idle",
-     "bow"
+     "idle"
     ],
     "scabbard_sword": [
      "walk",
-     "attack_axe",
      "attack_sword",
-     "idle",
-     "bow"
+     "idle"
     ],
     "sheath_axe": [
      "walk",
      "idle"
     ],
-    "sheath_bow": [
+    "sheath_bow_long_adamantium": [
      "walk",
      "idle"
     ],
-    "sheath_dagger": [
+    "sheath_bow_long_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_long_steel": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow_short_steel": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_steel": [
      "walk",
      "idle"
     ],
@@ -5788,7 +7384,43 @@
      "walk",
      "idle"
     ],
-    "sheath_staff": [
+    "sheath_staff_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_elven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_silver": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff_steel": [
      "walk",
      "idle"
     ],
@@ -6301,6 +7933,102 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ]
    }
   }
@@ -6625,6 +8353,36 @@
   "reversible_tunic_plated",
   "sandals",
   "sash",
+  "sheath_bow_long_adamantium",
+  "sheath_bow_long_daedric",
+  "sheath_bow_long_dwarven",
+  "sheath_bow_long_ebony",
+  "sheath_bow_long_elven",
+  "sheath_bow_long_iron",
+  "sheath_bow_long_mithril",
+  "sheath_bow_long_orcish",
+  "sheath_bow_long_silver",
+  "sheath_bow_long_steel",
+  "sheath_bow_short_adamantium",
+  "sheath_bow_short_daedric",
+  "sheath_bow_short_dwarven",
+  "sheath_bow_short_ebony",
+  "sheath_bow_short_elven",
+  "sheath_bow_short_iron",
+  "sheath_bow_short_mithril",
+  "sheath_bow_short_orcish",
+  "sheath_bow_short_silver",
+  "sheath_bow_short_steel",
+  "sheath_staff_adamantium",
+  "sheath_staff_daedric",
+  "sheath_staff_dwarven",
+  "sheath_staff_ebony",
+  "sheath_staff_elven",
+  "sheath_staff_iron",
+  "sheath_staff_mithril",
+  "sheath_staff_orcish",
+  "sheath_staff_silver",
+  "sheath_staff_steel",
   "shirt_long_deep",
   "shirt_long_long_hem",
   "shirt_long_round",
@@ -10103,6 +11861,36 @@
   "pauldrons_silver",
   "pauldrons_steel",
   "pauldrons_thieves",
+  "sheath_bow_long_adamantium",
+  "sheath_bow_long_daedric",
+  "sheath_bow_long_dwarven",
+  "sheath_bow_long_ebony",
+  "sheath_bow_long_elven",
+  "sheath_bow_long_iron",
+  "sheath_bow_long_mithril",
+  "sheath_bow_long_orcish",
+  "sheath_bow_long_silver",
+  "sheath_bow_long_steel",
+  "sheath_bow_short_adamantium",
+  "sheath_bow_short_daedric",
+  "sheath_bow_short_dwarven",
+  "sheath_bow_short_ebony",
+  "sheath_bow_short_elven",
+  "sheath_bow_short_iron",
+  "sheath_bow_short_mithril",
+  "sheath_bow_short_orcish",
+  "sheath_bow_short_silver",
+  "sheath_bow_short_steel",
+  "sheath_staff_adamantium",
+  "sheath_staff_daedric",
+  "sheath_staff_dwarven",
+  "sheath_staff_ebony",
+  "sheath_staff_elven",
+  "sheath_staff_iron",
+  "sheath_staff_mithril",
+  "sheath_staff_orcish",
+  "sheath_staff_silver",
+  "sheath_staff_steel",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -10342,14 +12130,60 @@
   "reversible_tunic_plated": 0.045,
   "sandals": 0.003,
   "sash": 0.0075,
-  "scabbard_dagger": 0.055,
+  "scabbard_dagger_adamantium": 0.055,
+  "scabbard_dagger_daedric": 0.055,
+  "scabbard_dagger_dwarven": 0.055,
+  "scabbard_dagger_ebony": 0.055,
+  "scabbard_dagger_elven": 0.055,
+  "scabbard_dagger_iron": 0.055,
+  "scabbard_dagger_mithril": 0.055,
+  "scabbard_dagger_orcish": 0.055,
+  "scabbard_dagger_silver": 0.055,
+  "scabbard_dagger_steel": 0.055,
   "scabbard_greatsword": 0.055,
   "scabbard_sword": 0.055,
   "sheath_axe": 0.055,
-  "sheath_bow": 0.055,
-  "sheath_dagger": 0.055,
+  "sheath_bow_long_adamantium": 0.055,
+  "sheath_bow_long_daedric": 0.055,
+  "sheath_bow_long_dwarven": 0.055,
+  "sheath_bow_long_ebony": 0.055,
+  "sheath_bow_long_elven": 0.055,
+  "sheath_bow_long_iron": 0.055,
+  "sheath_bow_long_mithril": 0.055,
+  "sheath_bow_long_orcish": 0.055,
+  "sheath_bow_long_silver": 0.055,
+  "sheath_bow_long_steel": 0.055,
+  "sheath_bow_short_adamantium": 0.055,
+  "sheath_bow_short_daedric": 0.055,
+  "sheath_bow_short_dwarven": 0.055,
+  "sheath_bow_short_ebony": 0.055,
+  "sheath_bow_short_elven": 0.055,
+  "sheath_bow_short_iron": 0.055,
+  "sheath_bow_short_mithril": 0.055,
+  "sheath_bow_short_orcish": 0.055,
+  "sheath_bow_short_silver": 0.055,
+  "sheath_bow_short_steel": 0.055,
+  "sheath_dagger_adamantium": 0.055,
+  "sheath_dagger_daedric": 0.055,
+  "sheath_dagger_dwarven": 0.055,
+  "sheath_dagger_ebony": 0.055,
+  "sheath_dagger_elven": 0.055,
+  "sheath_dagger_iron": 0.055,
+  "sheath_dagger_mithril": 0.055,
+  "sheath_dagger_orcish": 0.055,
+  "sheath_dagger_silver": 0.055,
+  "sheath_dagger_steel": 0.055,
   "sheath_greatsword": 0.055,
-  "sheath_staff": 0.055,
+  "sheath_staff_adamantium": 0.055,
+  "sheath_staff_daedric": 0.055,
+  "sheath_staff_dwarven": 0.055,
+  "sheath_staff_ebony": 0.055,
+  "sheath_staff_elven": 0.055,
+  "sheath_staff_iron": 0.055,
+  "sheath_staff_mithril": 0.055,
+  "sheath_staff_orcish": 0.055,
+  "sheath_staff_silver": 0.055,
+  "sheath_staff_steel": 0.055,
   "sheath_sword": 0.055,
   "shirt_long_deep": 0.0045,
   "shirt_long_long_hem": 0.0045,
@@ -10400,14 +12234,60 @@
  },
  "under": {
   "quiver": 0.2,
-  "scabbard_dagger": 0.2,
+  "scabbard_dagger_adamantium": 0.2,
+  "scabbard_dagger_daedric": 0.2,
+  "scabbard_dagger_dwarven": 0.2,
+  "scabbard_dagger_ebony": 0.2,
+  "scabbard_dagger_elven": 0.2,
+  "scabbard_dagger_iron": 0.2,
+  "scabbard_dagger_mithril": 0.2,
+  "scabbard_dagger_orcish": 0.2,
+  "scabbard_dagger_silver": 0.2,
+  "scabbard_dagger_steel": 0.2,
   "scabbard_greatsword": 0.2,
   "scabbard_sword": 0.2,
   "sheath_axe": 0.2,
-  "sheath_bow": 0.2,
-  "sheath_dagger": 0.2,
+  "sheath_bow_long_adamantium": 0.2,
+  "sheath_bow_long_daedric": 0.2,
+  "sheath_bow_long_dwarven": 0.2,
+  "sheath_bow_long_ebony": 0.2,
+  "sheath_bow_long_elven": 0.2,
+  "sheath_bow_long_iron": 0.2,
+  "sheath_bow_long_mithril": 0.2,
+  "sheath_bow_long_orcish": 0.2,
+  "sheath_bow_long_silver": 0.2,
+  "sheath_bow_long_steel": 0.2,
+  "sheath_bow_short_adamantium": 0.2,
+  "sheath_bow_short_daedric": 0.2,
+  "sheath_bow_short_dwarven": 0.2,
+  "sheath_bow_short_ebony": 0.2,
+  "sheath_bow_short_elven": 0.2,
+  "sheath_bow_short_iron": 0.2,
+  "sheath_bow_short_mithril": 0.2,
+  "sheath_bow_short_orcish": 0.2,
+  "sheath_bow_short_silver": 0.2,
+  "sheath_bow_short_steel": 0.2,
+  "sheath_dagger_adamantium": 0.2,
+  "sheath_dagger_daedric": 0.2,
+  "sheath_dagger_dwarven": 0.2,
+  "sheath_dagger_ebony": 0.2,
+  "sheath_dagger_elven": 0.2,
+  "sheath_dagger_iron": 0.2,
+  "sheath_dagger_mithril": 0.2,
+  "sheath_dagger_orcish": 0.2,
+  "sheath_dagger_silver": 0.2,
+  "sheath_dagger_steel": 0.2,
   "sheath_greatsword": 0.2,
-  "sheath_staff": 0.2,
+  "sheath_staff_adamantium": 0.2,
+  "sheath_staff_daedric": 0.2,
+  "sheath_staff_dwarven": 0.2,
+  "sheath_staff_ebony": 0.2,
+  "sheath_staff_elven": 0.2,
+  "sheath_staff_iron": 0.2,
+  "sheath_staff_mithril": 0.2,
+  "sheath_staff_orcish": 0.2,
+  "sheath_staff_silver": 0.2,
+  "sheath_staff_steel": 0.2,
   "sheath_sword": 0.2
  }
 }

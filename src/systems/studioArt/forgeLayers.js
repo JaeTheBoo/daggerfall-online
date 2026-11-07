@@ -150,7 +150,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const bestUnder = new Int32Array(width * height);
   const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
   const outside = view >= 2;   // from the side round to the back a cloak shows only its outside
-  const over = (at, d) => outside || (worn[at] !== 0x7fffffff && d < worn[at]);   // a cloak there lies over the body
+  const over = (at, texelDepth) => outside || (worn[at] !== 0x7fffffff && texelDepth < worn[at]);   // a cloak there lies over the body
   const bestPart = new Uint8Array(width * height);
   const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);

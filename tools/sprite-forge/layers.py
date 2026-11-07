@@ -133,8 +133,7 @@ SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in ('bu
                       for m in SHIELD_METALS)
 OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l')
 # the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
-SHEATH_LAYERS = ('sheath_dagger', 'scabbard_dagger', 'sheath_sword', 'scabbard_sword', 'sheath_greatsword',
-                 'scabbard_greatsword', 'sheath_axe', 'sheath_staff', 'sheath_bow', 'quiver')
+SHEATH_LAYERS = sheaths.LAYERS
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
 # a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
@@ -152,8 +151,10 @@ def weapon_anims(weapon):
     and the forge's own, an axe or a sword (a dagger is held as the sword) in all the rest but the other's attack.
     The spell is cast with the left hand, so whatever the right holds is drawn in it, the staff or a weapon held
     one-handed, upright where the staff would stand; the spark is a layer of its own for any look. An instrument is
-    drawn in its own playing, and no weapon is."""
+    drawn in its own playing, and no weapon is. A weapon worn on the body is drawn in the frames it is cleared in."""
     weapon = daggers3p.held_as(weapon)   # a dagger where the sword is
+    if weapon in SHEATH_LAYERS:   # a weapon worn on the body, in the frames it is cleared in
+        return sheaths.anims_of(weapon)
     if weapon in INSTRUMENT_LAYERS:
         return [f'play_{weapon}']
     if weapon in SHIELD_LAYERS:
@@ -322,6 +323,22 @@ def envelope(body):
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
         ob.hide_render = True
     return E
+
+
+def every_set(body):
+    """The body wearing every piece of every armour set at once, hidden: what a worn weapon lies clear of
+    (sheaths.py `Envelope`)."""
+    E = Dressed(body)
+    for m in armour.SETS:
+        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=armour.PIECES, woman=body == 'female')
+        E.skins += skins
+    for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH']:
+        if any(ob is x.ob for x in E.skins) or any(ob is x for x, _ in E.parts):
+            ob.hide_render = True
+    return E
+
+
+PER = {}   # the body's fits and keys by animation (`load_body`), for what is posed outside a layer's own frames
 
 
 class Layer:
@@ -551,9 +568,10 @@ def build_layers(body, classify, want=None):
     if not want or set(want) & set(SHEATH_LAYERS):   # the weapons worn on the body, clear of every armour set
         holder = Bare(body, 'axe')
         made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
-        worn = sheaths.hang_all(holder, made, sheaths.envelope_points(envelope(body)))
-        out += [Layer(name, holder, obs, classify, order=sheaths.ORDER, under=sheaths.UNDER)
-                for name, obs in worn.items()]
+        poser = lambda anim, key: pose(anim, key, 0, PER, None)[0]   # noqa: E731
+        worn = sheaths.hang_all(holder, made, sheaths.Envelope(every_set(body), poser))
+        out += [Layer(name, holder, obs, classify, order=sheaths.ORDER, under=sheaths.UNDER,
+                      dye='metal' if name.startswith(sheaths.DYED) else False) for name, obs in worn.items()]
     holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
     for m in SHIELD_METALS if not want or set(want) & set(OFFHAND_LAYERS) else ():
         A = armour.palette(m or 'Iron', holder.M)
@@ -803,6 +821,7 @@ def main():
     args = ap.parse_args()
     spec, per = load_body(args.body)
     poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)
+    PER.update(per)
     stage.PX_PER_M *= shape.SHAPE['scale']
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage.setup(args.samples)
@@ -846,7 +865,7 @@ def main():
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
                                                         *HELD_LAYERS, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
-                                                        *daggers3p.LAYERS, 'spark')
+                                                        *daggers3p.LAYERS, *SHEATH_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]

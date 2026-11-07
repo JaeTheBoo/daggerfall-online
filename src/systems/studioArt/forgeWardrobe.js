@@ -9,6 +9,8 @@ import { EQUIP_SLOTS } from '../equip.js';
 import { isChain, isLeather, plateMetal } from '../armorMaterials.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { DYE_COLORS } from '../../characters/dyes.js';
+import { forgeBowDye, forgeBowLayerOf } from './forgeBows.js';
+import { forgeStaffDye, forgeStaffLayerOf } from './forgeStaffs.js';
 
 /** The armour templates and the piece each is drawn as. Both pauldrons are one piece, worn as either is. */
 export const ARMOUR_PIECE = Object.freeze({ 102: 'cuirass', 103: 'gauntlets', 104: 'greaves', 105: 'pauldrons',
@@ -70,19 +72,25 @@ export const SHEATH_OF_TEMPLATE = Object.freeze({ 113: 'dagger', 114: 'dagger', 
   118: 'sword', 119: 'sword', 120: 'sword', 121: 'sword', 122: 'greatsword', 123: 'greatsword', 127: 'axe', 128: 'axe',
   129: 'bow', 130: 'bow' });
 
-/** What stays on the body while each kind is in the hand: the empty sheath, or the bow's quiver. */
-const DRAWN_LEAVES = Object.freeze({ dagger: 'scabbard_dagger', sword: 'scabbard_sword',
-  greatsword: 'scabbard_greatsword', bow: 'quiver' });
-
 /**
- * The layer the weapon in the right hand is worn as on the body: sheathed (`sheath_<kind>`), or while it is drawn its
- * empty sheath or its quiver; null for none, or with no such layer drawn. @param {any} weapon
- * @param {boolean} drawnOut @param {Record<string, string[]>} drawn the body's layers
+ * The layers the weapon in the right hand is worn as on the body: a sword or a dagger in its sheath, or the sheath
+ * empty while it is drawn (the metal's own dagger's, `<state>_dagger_<metal>`); an axe or
+ * the metal's own staff (`sheath_staff_<metal>`) on the back while sheathed; the metal's own bow of its type
+ * (`sheath_bow_<type>_<metal>`) while sheathed, and its quiver whether or not. Only layers the body has.
+ * @param {any} weapon @param {boolean} drawnOut @param {Record<string, string[]>} drawn the body's layers
+ * @returns {string[]}
  */
 export function sheathOf(weapon, drawnOut, drawn) {
   const kind = SHEATH_OF_TEMPLATE[weapon?.templateIndex];
-  const layer = !kind ? null : drawnOut ? DRAWN_LEAVES[kind] ?? null : `sheath_${kind}`;
-  return layer && drawn[layer] ? layer : null;
+  const metal = (MATERIAL_NAMES[weapon?.material ?? 0] ?? '').toLowerCase();
+  const state = drawnOut ? 'scabbard' : 'sheath';
+  let layers = [];
+  if (kind === 'bow') layers = [drawnOut ? null : `sheath_${forgeBowLayerOf(weapon)}`, 'quiver'];
+  else if (kind === 'staff') layers = [drawnOut ? null : `sheath_${forgeStaffLayerOf(weapon)}`];
+  else if (kind === 'axe') layers = [drawnOut ? null : 'sheath_axe'];
+  else if (kind === 'dagger') layers = [`${state}_dagger_${metal}`];
+  else if (kind) layers = [`${state}_${kind}`];
+  return layers.filter((layer) => layer && drawn[layer]);
 }
 
 /** The slots a character's clothing and armour are worn in. */
@@ -156,7 +164,9 @@ export function wornLook(slots, drawn, drawnOut = false) {
       if (hang) add(hang, it.dye);
     }
   }
-  const sheath = sheathOf(slots?.[EQUIP_SLOTS.RightHand], drawnOut, drawn);
-  if (sheath) add(sheath);
+  for (const layer of sheathOf(slots?.[EQUIP_SLOTS.RightHand], drawnOut, drawn)) {
+    const held = layer.replace(/^sheath_/, '');   // a metal's own bow or staff dyed as the one in the hand is
+    add(layer, forgeBowDye(held) ?? forgeStaffDye(held));
+  }
   return { gear, dyes };
 }

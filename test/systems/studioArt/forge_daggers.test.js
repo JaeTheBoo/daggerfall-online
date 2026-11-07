@@ -19,6 +19,8 @@ const STUDIO = join(root, 'public', 'art', 'studio');
 const BODIES = ['male', 'female'];
 const DAGGERS = Object.keys(LOOKS.bodies.male.layers).filter((layer) => layer.startsWith('dagger_'));
 const metalOf = (layer) => layer[7].toUpperCase() + layer.slice(8);
+/** A metal's first-person frames' suffix: steel's are the frames every dagger shares, the rest named for the metal. */
+const framesOf = (layer) => (metalOf(layer) === 'Steel' ? '' : `_${metalOf(layer)}`);
 
 test('DG1: each dagger is drawn on both bodies where the sword is - its walk, idle, attack, hurt and spell - and never dyed', () => {
   assert.ok(DAGGERS.includes('dagger_iron'), 'iron\'s, drawn after the owner\'s reference');
@@ -49,7 +51,7 @@ test('DG2: each dagger\'s strips are in the folder for each animation, and its f
     spec.records.forEach((rec, r) => {
       for (let f = 0; f < rec.frames; f++) {
         for (const z of ['', '_z']) {
-          const name = `WEAPON02.CIF_${r}-${f}_weapon_${metalOf(layer)}${z}.png`;
+          const name = `WEAPON02.CIF_${r}-${f}_weapon${framesOf(layer)}${z}.png`;
           assert.ok(existsSync(join(STUDIO, 'forge', 'WEAPON02', 'layers', name)), name);
         }
       }
