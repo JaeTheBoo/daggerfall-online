@@ -6,7 +6,7 @@ light as one face: the edge bevels, the flats, the fuller's walls and its floor,
 
 The plain blade (no metal) is the first-person forge's long blade at the shape it was fitted to there
 (`specs/WEAPON04-shape.json`); the daggers are built on it. Each metal departs from it (`LOOK`): its outline (a leaf's
-swell, a flamberge's waves, teeth, hooked shoulders, a clipped or flared point), its section (a raised ridge, the
+swell, a flamberge's waves, teeth, a scalloped root, a clipped or flared point), its section (a raised ridge, the
 bevels' share, a fuller) and its size. Daggerfall tells its metals
 apart by colour alone; here each has a shape of its own, and the colour is still the metal's dye."""
 import numpy as np
@@ -46,17 +46,23 @@ EXTRA = {
     'fuller2_d': 0.0,
     'fuller2_len': 0.7,
     'veins': 0.0,       # glowing veins inside each edge's bevel on both faces, this wide (m): a second material
-    'fuller_from': 0.0,  # the share of the length below the middle fuller: it starts there, its foot rounded
-    'hooks': 0.0,       # a hooked shoulder on both edges over the half-width, between `hooks_from` and `hooks_to`: it
-    'hooks_from': 0.04,  # rises from the guard to a point toward the blade's point, and steps back in sharply there
-    'hooks_to': 0.15,
+    'fuller_from': 0.0,  # the share of the length below the middle fuller: it starts there
+    'fuller_round': 0.0,  # its ends rounded over this share of the length, not shallowed away
+    'scallop': 0.0,     # both edges scooped in this far over the half-width from the guard up to `scallop_to`, where
+    'scallop_to': 0.08,  # the edge meets the blade again at a sharp shoulder
+    'spur': 0.0,        # the shoulder jutting this far out over the half-width, its edge running back in to the blade's
+    'spur_len': 0.03,   # over this share of the length above it
+    'scallop_foot': 0.0,  # and the scoop's foot flared this far out where it meets the guard
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
 LOOK = {
-    # the Imperial smith's: edges near parallel to a long point, a long narrow fuller, hooked shoulders by the guard
-    'Steel': {'narrow': 0.9, 'tip': 0.21, 'tip_k': 1.35, 'bevel': 0.32, 'fuller_w': 0.27, 'fuller_d': 0.4,
-              'fuller_from': 0.1, 'fuller_len': 0.86, 'hooks': 0.3, 'hooks_from': 0.005, 'hooks_to': 0.07},
+    # the Imperial smith's: broad, near parallel to a rounded point, a long fuller rounded at both ends,
+    # its root scooped in under a sharp shoulder either side
+    'Steel': {'blade_len': 0.9, 'blade_w': 0.084, 'narrow': 0.88, 'tip': 0.15, 'tip_k': 1.5,
+              'bevel': 0.28, 'fuller_w': 0.2, 'fuller_d': 0.45, 'fuller_floor': 0.55,
+              'fuller_from': 0.25, 'fuller_len': 0.93, 'fuller_round': 0.035, 'scallop': 0.2, 'scallop_to': 0.075,
+              'spur': 0.11, 'spur_len': 0.05, 'scallop_foot': 0.06},
     # common smith's work: broad and plain, a short shallow fuller, wide bevels
     'Iron': {'blade_len': 0.95, 'blade_w': 0.066, 'blade_t': 0.36, 'narrow': 0.9, 'tip': 0.2, 'tip_k': 1.2,
              'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.36},
@@ -131,9 +137,12 @@ def _edge(S, s, side):
     if S['spikes'] and S['spikes_n'] and S['spikes_edge'] in (0.0, float(side)):
         inside, f = run('spikes')   # each barb's sharp face toward the hilt, its slope toward the point
         hw = hw * (1 + np.where(inside, S['spikes'] * (1 - f) ** 1.6, 0.0))
-    if S['hooks']:
-        f = np.clip((s - S['hooks_from']) / max(S['hooks_to'] - S['hooks_from'], 1e-6), 0.0, 1.0)
-        hw = hw * (1 + np.where((s > S['hooks_from']) & (s < S['hooks_to']), S['hooks'] * f ** 1.6, 0.0))
+    if S['scallop']:   # from the guard's flared foot to the spur's point, scooped in by a sine's half between them
+        to, a, g = max(S['scallop_to'], 1e-6), S['spur'], S['scallop_foot']
+        k = np.clip(s / to, 0.0, 1.0)
+        scoop = (1 + g + (a - g) * k) - S['scallop'] * np.sin(np.pi * k)
+        back = 1 + a * np.clip(1 - (s - to) / max(S['spur_len'], 1e-6), 0.0, 1.0)   # the spur's edge back to the blade's
+        hw = hw * np.where(s < to, scoop, back)
     if S['notches'] and S['notches_n'] and S['notches_edge'] in (0.0, float(side)):
         inside, f = run('notches')
         hw = hw * (1 - np.where(inside & (f > 0.3) & (f < 0.7), S['notches'], 0.0))
@@ -159,14 +168,21 @@ def long_blade(S, metal='Steel', rows=ROWS):
         end = max(length, 1e-3)
         f = np.clip((end - s) / (0.2 * end), 0.0, 1.0)
         return f * f * (3 - 2 * f)
-    start = np.clip((s - S['fuller_from']) / 0.05, 0.0, 1.0) if S['fuller_from'] else 1.0
-    gd = ht * S['fuller_d'] * fade(S['fuller_len']) * np.sqrt(start)   # its foot rounded
+    if S['fuller_round']:   # the groove full deep between its ends, each end's outline a quarter circle's
+        r = S['fuller_round']
+        lo = np.clip((s - S['fuller_from']) / r, 0.0, 1.0)
+        hi = np.clip((S['fuller_len'] - s) / r, 0.0, 1.0)
+        groove = np.sqrt(1 - (1 - lo) ** 2) * np.sqrt(1 - (1 - hi) ** 2)
+        gd = ht * S['fuller_d'] * (groove > 0)
+    else:
+        groove = 1.0
+        gd = ht * S['fuller_d'] * fade(S['fuller_len'])
     g2 = ht * S['fuller2_d'] * fade(S['fuller2_len'])
     top = ht * (1 + S['ridge'])   # the section's middle, a ridge above the flats when `ridge` raises it
 
     def walls(hw):   # where the bevel's inner line and the middle fuller's wall stand, the wall always inside it
         inner = hw * (1 - S['bevel'])
-        return inner, np.minimum(hw * S['fuller_w'], 0.85 * inner)
+        return inner, np.minimum(hw * S['fuller_w'] * groove, 0.85 * inner)
 
     def quarter(hw):   # from the edge in toward the middle, on the front (-Y)
         inner, fw = walls(hw)
