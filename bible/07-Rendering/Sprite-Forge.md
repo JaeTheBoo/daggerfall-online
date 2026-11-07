@@ -37,6 +37,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   muscles softer, and her face is finer. Seen from the side she is an S, her seat out behind and her bust forward.
   Her seat is a modest round bulb rising from the small of her back in one curve: its muscles are sharper along
   their length than across (`vloft`), so it is full in profile with soft sides, never stepped or peaked to a point.
+- **Her shoulders.** Her deltoid is fuller than her arm's other muscles (`anatomy.py` `DELTOID_F`), so her shoulder
+  rounds over the arm's root. Without it the arm met her wider fitted torso in a notch. It grows her shoulder by less
+  than the 4.5 mm a shirt is drawn over the body, so a garment's layer still covers it.
 - **The bare body's fit.** Layered, each body takes its archive's proportions and colours (488, 487), then its own
   (`specs/mannequin-male.json`, `mannequin-female.json`). Those archives' fits were made with armour and clothes over
   the body, which hid its shape and most of its skin. So its own proportions are those fitted to Daggerfall's bare
