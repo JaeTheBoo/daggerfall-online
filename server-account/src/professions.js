@@ -1942,12 +1942,13 @@ async function hiddenMemberships(db, player, character) {
 /** The regions the clock posts a minute: each region's first ground scan of the day can read ~170,000 rows. */
 export const WRITS_CLOCK_REGIONS = 8;
 /** THE DAY'S WRITS POSTED BY THE CLOCK, before any board asks: each region that posted writs the day before and has
- *  none today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read still posts its region's writs
- *  if it comes first. `left` is how many regions remain. */
+ *  none today and no ground scanned today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read
+ *  still posts its region's writs if it comes first. `left` is how many regions remain. */
 export async function postDayWrits(db, nowS, env, budget = () => true) {
   const day = utcDay(nowS);
   const { results = [] } = await db.prepare(`SELECT region FROM writ_days WHERE day = ?1 - 1
-    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1) ORDER BY region`).bind(day).all();
+    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1)
+    AND region NOT IN (SELECT region FROM region_ground_days WHERE day = ?1) ORDER BY region`).bind(day).all();   // scanned today: a board read posts it
   let posted = 0;
   for (const { region } of results.slice(0, WRITS_CLOCK_REGIONS)) {
     if (!budget()) break;
