@@ -11,8 +11,8 @@
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
 //   - the warhammer: each metal, steel too, has its own head (tools/sprite-forge/fpwarhammers.py) in a frame for each
-//     of WEAPON07.CIF's, at its size, edges hard, the head grey for the dye (dwarven's and adamantium's in the forge's
-//     own colours), its own outline; Daggerfall's is shared
+//     of WEAPON07.CIF's, at its size, edges hard, the head grey for the dye (elven's, dwarven's and adamantium's in
+//     the forge's own colours), its own outline; Daggerfall's is shared
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
 import '../modsOff.js';
@@ -338,7 +338,7 @@ test('M5: each metal, steel too, has its own warhammer in a frame for each of WE
   const spec7 = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON07.json'), 'utf8'));
   const frames7 = spec7.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${spec7.archive}_${r}-${f}`));
   const own = readdirSync(hammers).filter((n) => forgeCifFile(`forge/WEAPON07/${n}`)?.metal);
-  const OWN_COLOURS = ['Dwarven', 'Adamantium'];
+  const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium'];
   assert.equal(own.length, MATERIAL_NAMES.length * frames7.length, 'one frame a metal for each of the file\'s');
   for (const metal of MATERIAL_NAMES) {
     let differs = 0, greys = 0, drawn = 0;
@@ -355,8 +355,8 @@ test('M5: each metal, steel too, has its own warhammer in a frame for each of WE
     }
     // the swing's first frames show the haft alone, the same in every make
     assert.ok(differs > frames7.length / 2, `${metal}: its outline is its own in ${differs} of ${frames7.length} frames`);
-    // dwarven's and adamantium's are in the forge's own colours, as their armour is (armour.py DWARVEN_BRONZE,
-    // ADAMANTIUM_STEEL): never grey, so no dye touches them
+    // elven's, dwarven's and adamantium's are in the forge's own colours, as their armour is (armour.py ELVEN_GOLD,
+    // DWARVEN_BRONZE, ADAMANTIUM_STEEL): never grey, so no dye touches them
     if (OWN_COLOURS.includes(metal)) {
       assert.ok(greys < 0.01 * drawn, `${metal}: its own colours, not the dye's (${greys} grey)`);
     }
