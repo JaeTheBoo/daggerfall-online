@@ -1943,11 +1943,13 @@ def helm(parts, fit, mat):
         sides = cap_band(m, c0, R, (-1.2, low), (front + 0.85, front + TAU - 0.85), thick, S_LEATHER, tilt=lean,
                          rows=8, cols=24)
         edge = S_LEATHER if s.get('crimson') else S_STRAP   # the brotherhood's in its black: its straps are crimson
-        ring = _out(crown, 0, 0.002)[0]   # its brow turned back, over the face alone: round the back of the head the
-        at = np.arctan2(ring[:, 1] - c0[1], ring[:, 0] - c0[0])   # crown's foot is a seam, and drew a line round it
-        ring = np.roll(ring, -int(np.argmax(np.abs((at - front + math.pi) % TAU - math.pi))), axis=0)
-        at = np.arctan2(ring[:, 1] - c0[1], ring[:, 0] - c0[0])
-        tube(m, ring[np.abs((at - front + math.pi) % TAU - math.pi) < 0.85], 0.0045, edge, n=5)
+        ring = _out(crown, 0, 0.002)[0]   # the crown's foot rolled all round, closing its seam with the sides, in the
+        tube(m, ring, 0.0045, S_LEATHER, n=5, closed=True)   # hood's own leather; its brow, over the face alone,
+        brow = _out(crown, 0, 0.0035)[0]                      # turned back in its edge's
+        at = np.arctan2(brow[:, 1] - c0[1], brow[:, 0] - c0[0])
+        brow = np.roll(brow, -int(np.argmax(np.abs((at - front + math.pi) % TAU - math.pi))), axis=0)
+        at = np.arctan2(brow[:, 1] - c0[1], brow[:, 0] - c0[0])
+        tube(m, brow[np.abs((at - front + math.pi) % TAU - math.pi) < 0.85], 0.0047, edge, n=5)
         for j in (0, sides.shape[1] - 1):   # and the face's edge down each side
             tube(m, sides[:, j], 0.0045, edge, n=5)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
