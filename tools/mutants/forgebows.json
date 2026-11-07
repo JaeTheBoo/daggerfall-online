@@ -72,8 +72,8 @@
   {
     "name": "FORGEBOWS-switch-uncomposed",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "  if (at == null || !composes(at) || typeof getTexture !== 'function') return batch;",
-    "new": "  if (at == null || typeof getTexture !== 'function') return batch;",
+    "old": "  const at = dressed ?? (weapon != null && composes(weapon) ? weapon : null);",
+    "new": "  const at = dressed ?? weapon;",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
     ],
@@ -82,8 +82,8 @@
   {
     "name": "FORGEBOWS-respawn-overwritten",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "if (texture && batch.archive === from) batch.archive = at;",
-    "new": "if (texture) batch.archive = at;",
+    "old": "      if (!texture || batch.archive !== from) return;",
+    "new": "      if (!texture) return;",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
     ],

@@ -32,7 +32,7 @@ import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
-import { forgeLookEntries } from './forgeLayers.js';
+import { forgeLookEntries, forgeStripsOf } from './forgeLayers.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
 export const STUDIO_DIR = 'art/studio';
@@ -181,6 +181,8 @@ let _forgeCif = new Map();
 let _cifPictures = new Map();
 /** The forge's held bow pictures the listing names, by weapon code. @type {Map<string, string>} */
 let _forgeBows = new Map();
+/** @type {{ listed: Set<string>, strip: (path: string) => Promise<any> } | null} the forge's layer strips, once installed */
+let _forgeStrips = null;
 /** @type {Map<string, Promise<any>>} */
 let _bowPictures = new Map();
 /** The forge's first-person layers the listing names, by slot (forgeCifLayerFile's): each its picture's path and its
@@ -247,7 +249,8 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     if (held) _forgeHeld.set(held.key, path);
   }
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
-  const composed = forgeLookEntries(files, { bytes, decode });
+  _forgeStrips = forgeStripsOf(files, { bytes, decode });   // a dressed look composes from the same strips (forgeDressed.js)
+  const composed = forgeLookEntries(files, { bytes, decode }, undefined, _forgeStrips);
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
   _composedArchives = new Set(_composed.map((e) => e.archive));
   const n = addVendorTextures([...composed, ..._worn.map((e) => ({
@@ -278,6 +281,8 @@ export const studioWorn = () => _worn;
 export const studioPaints = () => [..._worn, ..._composed];
 /** Whether the studio composes archive `archive`'s pictures from the forge's layers (a forged bow's or staff's: forgeBows.js, forgeStaffs.js). */
 export const studioComposes = (archive) => _composedArchives.has(archive);
+/** The forge's layer strips as the install listed them (forgeLayers.js forgeStripsOf), or null before it. */
+export const studioForgeStrips = () => _forgeStrips;
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
 /**
@@ -384,6 +389,7 @@ export async function forgeLayerPicture(file, record, frame, layer, look = null)
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
+  _forgeStrips = null;
   _forgeHeld = new Map(); _heldPictures = new Map();
   _bytes = async () => null;
 }
