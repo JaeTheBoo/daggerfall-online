@@ -68,10 +68,9 @@ LOOK = {
                 'ridge': 0.45, 'bevel': 0.22, 'fuller_w': 0.2, 'notches': 0.32, 'notches_n': 3, 'notches_from': 0.5,
                 'notches_to': 0.8, 'notches_edge': 1.0, 'fuller2_at': 0.5, 'fuller2_w': 0.06, 'fuller2_d': -0.25,
                 'fuller2_len': 0.85},
-    # long and needle-thin, a diamond's section, twin fine fullers
-    'Mithril': {'blade_len': 1.06, 'blade_w': 0.046, 'narrow': 0.7, 'tip': 0.42, 'tip_k': 2.2, 'bevel': 0.6,
-                'ridge': 0.5, 'fuller_w': 0.12, 'fuller2_at': 0.25, 'fuller2_w': 0.06, 'fuller2_d': 0.4,
-                'fuller2_len': 0.8},
+    # an arming sword: broad, near parallel to a short point, a long fuller cut in a darker metal
+    'Mithril': {'blade_w': 0.07, 'narrow': 0.8, 'tip': 0.14, 'tip_k': 1.1, 'fuller_w': 0.2, 'fuller_d': 0.42,
+                'fuller_floor': 0.5, 'fuller_len': 0.86, 'groove': 1.0},
     # dense and heavy: a wedge, its ridge stepped by a raised rib either side
     'Adamantium': {'blade_w': 0.078, 'blade_t': 0.26, 'narrow': 0.5, 'tip': 0.22, 'tip_k': 1.0, 'bevel': 0.5,
                    'ridge': 0.5, 'fuller_w': 0.15, 'fuller2_at': 0.3, 'fuller2_w': 0.07, 'fuller2_d': -0.3,

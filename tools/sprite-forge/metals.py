@@ -27,7 +27,7 @@ LOOK = {
     'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'blade': (150, 132, 82),
                 'metallic': 0.85, 'rough': 0.35},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
-                'metallic': 0.7, 'rough': 0.25},
+                'blade': (128, 142, 162), 'metallic': 0.7, 'rough': 0.25},
     'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'metallic': 0.75, 'rough': 0.3},
     'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'metallic': 0.5, 'rough': 0.08},
     'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'metallic': 0.55, 'rough': 0.6},
@@ -399,23 +399,61 @@ def _dwarven(P):
     return obs, 0.052
 
 
+def _ladder(name, curve, y, w, dark, metal, rungs):
+    """A dark band `w` wide along `curve` (points x, z) on the face at `y`, crossed by `rungs` raised bars: a guard's
+    or a pommel's chequered panel."""
+    c = np.asarray(curve, dtype=np.float64)
+    tan = np.gradient(c, axis=0)
+    tan /= np.linalg.norm(tan, axis=1, keepdims=True)
+    nrm = np.stack([-tan[:, 1], tan[:, 0]], 1)
+    band = [tuple(p) for p in c + nrm * w / 2] + [tuple(p) for p in (c - nrm * w / 2)[::-1]]
+    face = 1.0 if y > 0 else -1.0
+    obs = [_plate(f'{name}_band', band, y + face * 0.0005, 0.001, dark)]
+    for k, f in enumerate(np.linspace(0.04, 0.96, rungs)):
+        i = f * (len(c) - 1)
+        p = c[int(i)] + (c[min(int(i) + 1, len(c) - 1)] - c[int(i)]) * (i - int(i))
+        t, n = tan[int(round(i))], nrm[int(round(i))]
+        u, v = 0.0013 * t, 0.42 * w * n
+        obs.append(_plate(f'{name}_rung{k}', [tuple(p - u - v), tuple(p + u - v), tuple(p + u + v), tuple(p - u + v)],
+                          y + face * 0.0012, 0.0014, metal))
+    return obs
+
+
 def _mithril(P):
-    path = [(x, 0.0, 0.03 + 0.036 * (abs(x) / 0.082) ** 2) for x in np.linspace(-0.082, 0.082, 21)]
-    obs = [sweep('sword_guard', path, section('lens', 0.0045, 0.0072, 16), P['fit'], up=(0, 0, 1),
-                 scale=lambda t: (1 - 0.45 * abs(2 * t - 1),) * 2)]
-    orb = [(0.0065 * math.sin(a), 0.0065 * math.cos(a)) for a in np.linspace(0, math.pi, 7)]
-    obs += mirror_x(lambda x, s: lathe(f'sword_finial_{s}', orb, P['fit'], sides=8, at=(0.084 * x, 0, 0.066),
-                                       smooth=False))
-    gem = [(0.0, -0.0055), (0.0055, 0.0), (0.0, 0.0055)]
-    obs += [lathe(f'sword_gem_{s}', [(r, h * 0.7 + y) for r, h in gem], P['accent'], sides=6, axis='Y',
-                  at=(0, 0, 0.03), smooth=False) for s, y in (('F', -0.0095), ('B', 0.0095))]
-    obs.append(block('sword_guard_block', (0, 0, 0.031), (0.022, 0.018, 0.018), P['fit'], bevel=0.4))
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0145, P['grip'], wrap='cord', pitch=0.006, depth=0.0008))
-    obs += [collar('sword_collar_top', 0.018, 0.006, 0.0162, P['fit']),
-            collar('sword_collar_foot', GRIP_FOOT + 0.003, 0.006, 0.0162, P['fit'])]
-    ball = [(0.017 * math.sin(a), -0.19 + 0.017 * math.cos(a)) for a in np.linspace(0, math.pi, 9)]
-    obs.append(lathe('sword_pommel', [(0.007, -0.172)] + ball[2:] + [(0.004, -0.212), (0.0, -0.226)], P['fit'],
-                     sides=8, smooth=False))
+    """An arming sword's: a long guard of flat arms curving toward the blade, a chequered panel down each face; a
+    leather grip banded at the guard, its middle and its foot; and a wheel pommel, its rim chequered round. All in
+    the blade's steel-blue (its own, where its daggers keep the look's)."""
+    import materials
+    f = P['blade']
+    dark = materials.plain('haft.Mithril.inlay', _linear((34, 38, 46)), rough=0.7, spec=0.3)
+    leather = materials.plain('haft.Mithril.leather', _linear((104, 72, 44)), rough=0.75, spec=0.25)
+    half, rise, dz, dy = 0.112, 0.03, 0.0155, 0.0095
+    xs = np.linspace(-half, half, 31)
+    zc = 0.044 - dz
+    path = [(x, 0.0, zc + rise * (x / half) ** 2) for x in xs]
+    obs = [sweep('sword_guard', path, section('square', dy, dz, 16), f, up=(0, 0, 1))]
+    for y, s in ((-dy, 'F'), (dy, 'B')):
+        for side, a, b in (('R', 0.012, half - 0.006), ('L', -0.012, -half + 0.006)):
+            arm = [(x, zc + rise * (x / half) ** 2) for x in np.linspace(a, b, 16)]
+            obs += _ladder(f'sword_panel_{s}{side}', arm, y, 1.25 * dz, dark, f, 11)
+    obs.append(grip('sword_hilt', GRIP_FOOT, 0.022, 0.0158, leather, wrap='strip', pitch=0.018, depth=0.001))
+    obs += [collar('sword_collar_top', 0.018, 0.01, 0.0176, f),
+            collar('sword_band', -0.064, 0.014, 0.0174, f, beads=3),
+            collar('sword_collar_foot', GRIP_FOOT + 0.003, 0.012, 0.0178, f)]
+    r, zp = 0.038, GRIP_FOOT - 0.035
+    obs.append(lathe('sword_pommel', [(0.0, -0.0135), (0.012, -0.0135), (0.02, -0.0118), (0.03, -0.0105),
+                                      (0.0355, -0.009), (r, -0.0062), (r, 0.0062), (0.0355, 0.009), (0.03, 0.0105),
+                                      (0.02, 0.0118), (0.012, 0.0135), (0.0, 0.0135)], f, sides=40, axis='Y',
+                     at=(0.0, 0.0, zp)))
+    obs.append(lathe('sword_pommel_rim', [(r - 0.001, -0.0052), (r + 0.0007, -0.0048), (r + 0.0007, 0.0048),
+                                          (r - 0.001, 0.0052)], dark, sides=40, axis='Y', at=(0.0, 0.0, zp)))
+    for k, a in enumerate(np.linspace(0.0, 2 * np.pi, 30, endpoint=False)):
+        if abs(math.sin(a) - 1.0) < 0.05:   # none under the grip's foot
+            continue
+        c, s_ = math.cos(a), math.sin(a)
+        rect = [(0.0, -0.0012), (0.0, 0.0012), (0.0024, 0.0012), (0.0024, -0.0012)]
+        pts = [((r - 0.0006 + u) * c - v * s_, zp + (r - 0.0006 + u) * s_ + v * c) for u, v in rect]
+        obs.append(_plate(f'sword_pommel_rung{k}', pts, 0.0, 0.0092, f))
     return obs, 0.044
 
 

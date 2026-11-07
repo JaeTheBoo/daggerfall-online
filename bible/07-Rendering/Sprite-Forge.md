@@ -101,8 +101,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
   Dunmer's black spikes. Orcish is the Orsimer's horns, studs and claws. Daedric is horns, barbs and a glow. A sword
-  may draw its blade in a colour of its own (`LOOK` `blade`): elven's gold, and dwarven's dull olive brass, which its
-  hilt shares over a dark grip.
+  may draw its blade in a colour of its own (`LOOK` `blade`): elven's gold; dwarven's dull olive brass, which its
+  hilt shares over a dark grip; mithril's steel-blue, which its arming sword's hilt shares: a curved guard and a wheel
+  pommel, each panelled in a chequer (`_ladder`), over a banded leather grip.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
   `block` is a chamfered box. `grip` wraps a round, square or eight-sided grip in a leather strip, a cord, crossed
