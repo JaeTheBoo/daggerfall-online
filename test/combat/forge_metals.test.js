@@ -1,12 +1,12 @@
 // Each metal's own long blade, battleaxe, mace, staff and flail in first person: tools/sprite-forge/fpmetals.py renders
 // WEAPON04.CIF's, WEAPON08.CIF's, WEAPON05.CIF's, WEAPON01.CIF's and WEAPON06.CIF's frames once a metal, each with that
-// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (fpmaces.py; M8-M9), staff (staffs.py) or flail
+// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (fpmaces.py; M8-M9), staff (fpstaffs.py) or flail
 // (fpflails.py; M10-M12), and the first-person weapon
-// wears a metal's own frame where there is one, else the frame every metal shares. Either way the metal is grey, and
-// the game dyes it.
+// wears a metal's own frame where there is one, else the frame every metal shares. Its metal is grey for the dye, or
+// in the forge's own colours where the forge grades it so.
 //
 //   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, grey (but
-//     for a daedric blade's glowing veins), and its blade's own shape; the mace and flail have steel's too
+//     for a daedric blade's glowing veins), and its blade's own shape; the mace, staff and flail have steel's too
 //   - the studio: a metal's own frame for that metal, the shared one for a metal without its own
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
@@ -189,34 +189,33 @@ test('M9 (ARENA2): the first-person mace asks the forge for its metal', { skip: 
   }
 });
 
-/** Each metal's staff (tools/sprite-forge/staffs.py): whether its pole is the metal (grey all along, for the dye), else
- *  wood with its metal work on it. */
-const METAL_POLES = ['Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Daedric'];
-
-test('M1b: each metal but steel has its own staff for each of WEAPON01\'s frames, at its size, hard-edged, its own shape; a metal pole all grey, a wooden one grey only where its metal is', () => {
+// The staff's (tools/sprite-forge/fpstaffs.py, staffs.py): each metal's own head and dressed pole, steel's too, in its
+// warhammer's colours. Its metal is grey for the dye, or in the forge's own colours (elven's, dwarven's, adamantium's
+// and daedric's).
+test('M1b: each metal, steel too, has its own staff in a frame for each of WEAPON01\'s, at its size, hard-edged, its own shape, its metal grey for the dye or in the forge\'s own colours', () => {
   const staffSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON01.json'), 'utf8'));
   const staffFolder = join(root, 'public/art/studio/forge/WEAPON01');
   const staffFrames = staffSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${staffSpec.archive}_${r}-${f}`));
   const read = (name) => readPng(readFileSync(join(staffFolder, `${name}.png`)));
   const own = readdirSync(staffFolder).filter((n) => forgeCifFile(`forge/WEAPON01/${n}`)?.metal);
-  assert.equal(own.length, SHAPED.length * staffFrames.length, 'one frame a metal for each of the file\'s');
-  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares: Daggerfall\'s staff');
-  for (const metal of SHAPED) {
-    let differs = 0, greys = 0, colours = 0;
+  const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
+  assert.equal(own.length, MATERIAL_NAMES.length * staffFrames.length, 'one frame a metal for each of the file\'s');
+  for (const metal of MATERIAL_NAMES) {
+    let differs = 0, greys = 0, drawn = 0;
     for (const name of staffFrames) {
       const at = `${name}_${metal}`, p = read(at), shared = read(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
       for (let i = 0; i < p.data.length; i += 4) {
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
         if (!p.data[i + 3]) continue;
+        drawn++;
         if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
-        else colours++;
       }
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > staffFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${staffFrames.length} frames`);
-    if (METAL_POLES.includes(metal)) assert.ok(colours < greys / 10, `${metal}: a pole of the metal, ${greys} grey, ${colours} not`);
-    else assert.ok(greys > 1000 && colours > greys, `${metal}: a wooden pole with its metal on it, ${greys} grey, ${colours} not`);
+    if (OWN_COLOURS.includes(metal)) assert.ok(greys < 0.01 * drawn, `${metal}: its own colours, not the dye's (${greys} grey)`);
+    else assert.ok(greys > 1000, `${metal}: its metal grey, for the dye (${greys} texels)`);
   }
 });
 

@@ -112,13 +112,30 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   metal band, grey for the dye. The pole reaches 0.9 m from the hands to the cap. The thrust (record 6) slides it
   through the leading hand, so that record reaches 0.6 m (its own shape): longer, the pole tapers to a point where
   Daggerfall's stays nearly as thick to its cap. Record 4 is record 3 mirrored; record 5 is drawn apart from record 2.
-- **Each metal's staff.** `tools/sprite-forge/staffs.py` makes a staff of each metal's own make, which the sprite
-  forge's bodies carry too: its pole's stuff and section, the work set on it below its head (built as a bow's limb is,
-  from the head down), and a head of its own. Iron is shod and banded under a blunt peen; silver is wound in wire under
-  an orb; elven leaves open round its head; a Dwemer staff is a squared bar of the metal crowned with a cog; mithril's
-  two rods twist up to prongs holding an orb; adamantium's facets end in a point; ebony's glass is crowned in shards;
-  orcish wood is lashed and tusked; daedric metal is horned and veined. Steel's is Daggerfall's. `fpmetals.py --weapon
-  staff` renders WEAPON01's frames once a metal (`_Iron`); a cord takes the wood's grade.
+- **Each metal's staff.** `tools/sprite-forge/staffs.py` makes each metal's staff, which the sprite forge's bodies
+  carry 1.6 times as big. It speaks its metal's warhammer's and long blade's language. Its pole is dressed as that
+  warhammer's haft is, from the head down past the first-person root (`REACH`), by the warhammer's own work
+  (`fpwarhammers.py` `_dressed`, `_wrapped`, `_leafed`, `_sheathed`, `_engraved`, `_bound`). Its head is the metal's
+  motif, small enough that the fitted poses hold it. The fits turn the pole to any roll, so each head stands round its
+  pole, three or more of each piece. The swings look up the pole from below, so a head reads by its breadth: its
+  wings, claws and wheels spread out. `tools/sprite-forge/fpstaffs.py` renders WEAPON01's frames once a metal
+  (`_Iron`), steel's too.
+- **The staff makes.** Iron: a forged block and blunt point on a nailed socket, square bands down the pole. Steel: a
+  squared block under a spike, each side a framed panel round a boss; straps, three rings and a studded cord. Silver:
+  a ringed orb on beaded scrolls under a spike, wrapped navy and wound in wire. Elven: three feathered wings cupping
+  an orb, wrapped copper in a gold lattice. Dwarven: a stepped block in a toothed wheel, sheathed and studded.
+  Mithril: two crossed crescents round a blue orb, on wood. Adamantium: a dark shard in a gold-crowned band, on a
+  pale sheath. Ebony: a crown of black shards edged in silver, on a black sheath. Orcish: three horns and hooked claws
+  over a fur ruff, bound in braided leather. Daedric: four claws round a glowing core under a toothed spike, on a
+  black sheath.
+- **The staff's colours.** A staff wears its warhammer's materials and grades (`fpwarhammers.py` `palette`,
+  `own_grade`). Elven's, dwarven's, adamantium's and daedric's metal is in the forge's own colours; the rest is grey
+  for the dye. Iron's, steel's and mithril's metal is graded share for share onto a spread of the band of its own
+  (`fpstaffs.py` `GREY`): Daggerfall's cap's grade holds all but its glints near black. The staff's light is brighter
+  than the warhammer's, so its grip is not lifted (`GRIP_LIFT`) and its core glows twice as strong (`CORE_LIFT`).
+  Ebony's shards are edged in its long blade's satin silver (`ACCENT`).
+- **The steel staff.** Daggerfall's steel staff is a plain pole under a flat cap. Ours is a smith's dressed work, as
+  the steel warhammer is. Daggerfall's staff stays the frames a staff with no metal of its own falls back to.
 - **The long blade.** It is flat and double-edged, its edges bevelled, a fuller down its middle from the guard, its root
   closed. Each face is its own strip, flat across and smooth along, so each takes the lamp's light as Daggerfall's
   faces do. It narrows toward a long point and may sweep toward one edge. Only the blade shows: the classic frames cut
@@ -938,7 +955,7 @@ python -I tools/sprite-forge/fpmaces.py --out public/art/studio/forge/WEAPON05 -
 
 The staff runs as the long blade does, with `WEAPON01`: the poses, the shape, the light, the grade and the frames
 (`--out public/art/studio/forge/WEAPON01 --samples 128`); then each metal's
-(`fpmetals.py --weapon staff --out public/art/studio/forge/WEAPON01 --samples 128`).
+(`fpstaffs.py --out public/art/studio/forge/WEAPON01 --samples 128`).
 
 The bow's poses are solved from landmarks, then refined on Daggerfall's frames; its short bow is rendered at the
 same poses:
