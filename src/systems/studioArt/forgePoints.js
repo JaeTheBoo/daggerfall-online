@@ -1,0 +1,93 @@
+// @ts-check
+// WHERE A FORGE PICTURE'S BODY STANDS. The forge posed every frame it drew, so it wrote where each of the Aura
+// Armory's seventeen points stands in the picture (tools/sprite-forge/forgepoints.py, forgePoints-<body>.json). This
+// reads them for a class archive's record and frame, in the picture's own pixels, for armoryPose.js poseFromForge.
+// Each body's table is read once, when first asked; until it is, a frame has none and the armory's guess stands in.
+import LOOKS from './forgeLooks.json' with { type: 'json' };
+import { forgeMovesArchive } from './forgeMoves.js';
+import { lookCell } from './forgeLayers.js';
+
+/** The rest pose's crown over the feet (m): a body's size is its standing crown's over it (armoryPose.js REST_POINTS). */
+export const REST_CROWN_M = 1.77;
+
+/** @type {Record<string, any>} each body's table, once read */
+const tables = {};
+/** @type {Record<string, Promise<any> | undefined>} */
+const asked = {};
+const readTable = (/** @type {string} */ body) =>
+  body === 'female'
+    ? import('./forgePoints-female.json', { with: { type: 'json' } })
+    : import('./forgePoints-male.json', { with: { type: 'json' } });
+
+/** A body's table, or null until it is read (asked for the first time here). @param {string} body */
+export function forgePointsTable(body, read = readTable) {
+  if (tables[body]) return tables[body];
+  asked[body] ??= Promise.resolve(read(body))
+    .then((m) => (tables[body] = m?.default ?? m))
+    .catch(() => null);
+  return null;
+}
+
+/** @type {Map<number, { look: any, own: boolean }>} each archive the forge draws: its look and whether its own */
+const ARCHIVES = new Map();
+for (const [num, look] of Object.entries(LOOKS.looks ?? {})) {
+  ARCHIVES.set(Number(num), { look, own: false });
+  ARCHIVES.set(forgeMovesArchive(Number(num)), { look, own: true });
+}
+
+/** Whether the forge draws an archive's pictures (a class archive's or its own). @param {number} archive */
+export const isForgeArchive = (archive) => ARCHIVES.has(archive);
+
+/**
+ * A forge frame's points for poseFromForge: `pts` four numbers a point (across and down the picture, its depth, 1
+ * hidden), `w` by `h` the picture, `mpp` its metres a pixel (`metresWide` the drawn picture's width over `w`), `flip`
+ * as drawn, `scale` its body's standing crown over the rest pose's - or null where the forge drew none, or its body's
+ * table is not read yet.
+ * @param {number} archive @param {number} record @param {number} frame @param {number} metresWide @param {boolean} flip
+ */
+export function forgeFramePoints(archive, record, frame, metresWide, flip = false, looks = LOOKS, read = readTable) {
+  const at = ARCHIVES.get(archive);
+  if (!at) return null;
+  let frames = framesOf.get(archive);
+  if (!frames) framesOf.set(archive, (frames = new Map()));
+  const slot = record * 256 + frame;
+  let got = frames.get(slot);
+  if (!got) {
+    got = framePoints(at, record, frame, looks, read);
+    if (!got) return null;   // its body's table not read yet: asked again next time
+    frames.set(slot, got);
+  }
+  const mpp = Math.abs(metresWide) / got.w;
+  if (!(mpp > 0)) return null;
+  const o = got.out;   // the frame's own answer, filled in place: the draw path allocates nothing
+  o.mpp = mpp;
+  o.flip = !!flip;
+  o.scale = got.standPx > 0 ? (got.standPx * mpp) / REST_CROWN_M : 1;
+  return o;
+}
+
+/** @type {Map<number, Map<number, any>>} each archive's frames' points as the picture lays them, once worked out */
+const framesOf = new Map();
+
+/** A frame's points laid on its picture (its canvas's pixels), its picture's size and its body's standing crown (px). */
+function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @type {number} */ frame, /** @type {any} */ looks, /** @type {any} */ read) {
+  const rec = (at.own ? at.look.own : at.look.records)?.[record];
+  if (!rec) return null;
+  const table = forgePointsTable(at.look.body, read);
+  const anim = table?.anims?.[rec.anim];
+  const got = anim?.views?.[rec.view]?.[at.own ? frame : rec.keys?.[frame] ?? frame];
+  if (!got) return null;
+  // the picture: a class record's canvas with its root at `place`; the forge's own records are the look's cell
+  const { cell, root } = at.own ? lookCell(at.look, rec.anim, looks) : { cell: rec.canvas, root: rec.place };
+  const [w, h] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1];
+  const pts = new Float32Array(got.length * 4);
+  got.forEach((/** @type {number[]} */ p, /** @type {number} */ i) => {
+    pts[i * 4] = p[0] - dx;
+    pts[i * 4 + 1] = p[1] - dy;
+    pts[i * 4 + 2] = p[2];
+    pts[i * 4 + 3] = p[3];
+  });
+  const stand = table.anims.idle?.views?.[0]?.[0], crown = Math.max(0, table.points?.indexOf('crown') ?? 1);
+  const standPx = stand ? table.anims.idle.root[1] - stand[crown][1] : 0;
+  return { w, standPx, out: { pts, w, h, mpp: 0, flip: false, scale: 1 } };
+}

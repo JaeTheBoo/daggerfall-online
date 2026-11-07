@@ -31,6 +31,11 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
 - **Online.** A weapon in a player's hand carries `glow`, one of thirteen words (`glowWord`, `glowFromWord`;
   `LOOK_GLOW_RE`, `lookGlowOk` in `src/net/wire.js`), written from the owner's card and omitted when none. A peer's
   Morrowind body reads it and glows by the viewer's switch. A foe's kit carries no glow.
+- **A forge-drawn class sprite.** A peer seen as a class sprite the sprite forge drew glows round its weapon alone.
+  Each composed frame marks the pixels its weapon in hand wins (`composeFrame`'s `held`), and the texture door's build
+  keeps that mask (`src/systems/studioArt/forgeHeld.js`). `src/net/peer/peerForge.js` uploads the masked pixels beside
+  the frame (`#w`, `#wm` mirrored) and outlines them on the sprite's quad. A sheathed, gathering or concealed peer
+  glows not, nor a frame not built yet.
 
 ## Rules
 
@@ -48,7 +53,7 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
 
 DFU says only enchanted or not: `ConvertItemToAPIWeaponType` promotes an enchanted item to its `*_Magic` sheet
 (WEAPO1xx). Departures: the promotion is undone while an element shows; the outline wraps the whole frame's silhouette,
-hand included, since a classic frame has no weapon mask; the Morrowind glow is the port's own (OpenMW lays an animated
+hand included, since a classic frame has no weapon mask (a forge frame's outline is its weapon's alone); the Morrowind glow is the port's own (OpenMW lays an animated
 texture from the archives, coloured by the first effect).
 
 ## Code and tests
@@ -60,11 +65,12 @@ texture from the archives, coloured by the first effect).
 - `tools/weaponGlowProbe.mjs` - the drawer's frame cost
 - `test/systems/weaponglow1.test.js`, `test/systems/glowset.test.js`, `test/systems/gildedglow.test.js` - the laws,
   set glows, Gilded
+- `src/net/peer/peerForge.js`, `test/systems/studioArt/forge_glowmask.test.js` - a forge-drawn class sprite's glow
 
 ## Open
 
 - A holstered weapon does not glow.
-- A classic-lane peer's mobile sprite, a foe's weapon and the inventory figure draw no glow. The fixed-city bench draws
+- A classic-lane peer's mobile sprite the forge did not draw, a foe's weapon and the inventory figure draw no glow. The fixed-city bench draws
   no sprite glow.
 - A Legendary's elemental power and an Aetheric weapon with no element line show nothing of their own.
 - Enchanted armour and clothing do not glow.

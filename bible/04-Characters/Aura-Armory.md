@@ -29,6 +29,12 @@ wears them from the account card and the profile's character slots, and sees the
   upload. Pieces add light, test depth without writing it, and take fog. Their light is cut to the auras' levels
   through the ordered dither (`src/render/auraPixel.js`), never snapped to texels: a piece is a hand's breadth of fine
   work, and blocked it was noise.
+- **A forge-drawn class sprite** (`poseFromForge`). The sprite forge wrote where each of the seventeen points stands in
+  every frame it drew (`src/systems/studioArt/forgePoints-<body>.json`, from `tools/sprite-forge/forgepoints.py`), so
+  a peer drawn as one of its class sprites is posed from them, not from marks: a swing, a crouch and a fall included.
+  It is a card with its own limbs in every view. A limb whose two joints the forge found behind the body
+  (`limbHidden`) wears nothing, and its arms keep their own side wherever the eye stands. Its cape hangs from the
+  shoulders, neck, head and chest the forge drew (`auraForgeBones`) and stands at its chest (`auraForgeAcross`).
 - **The card law.** On a sprite every point is lifted toward the eye, so pieces lie on the card's near side. A sprite's
   forearm and an arm hidden behind the body draw nothing. Seen from behind under a cloak, pieces draw before the
   cloth so it lies over them.
@@ -76,6 +82,7 @@ DFU has no accounts and no cosmetic effects. The Broker's sale extends the port'
 - `src/render/weaponPiecePreview.js` - a weapon piece's shop stage
 - `test/render/armory.test.js`, `test/render/armorymirror.test.js` - drawing, sprite points, the card's right
 - `test/render/armbehind.test.js`, `test/render/auditaurapixel.test.js` - the arm's cut, the chest from every side
+- `src/systems/studioArt/forgePoints.js`, `test/render/forgepose.test.js` - a forge-drawn class sprite's points
 - `tools/armoryProbe.mjs`, `tools/armorySpriteProbe.mjs` - the pieces on a real GPU; the second on Layered Gearing in
   all eight views (`SETS=1`, `ANIM=Move:2` for a walk's frame), the arms and the chest read against the picture
 - `test/server/armory_service.test.js`, `test/net/armorylive.test.js` - the service and the live room
