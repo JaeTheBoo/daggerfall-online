@@ -57,10 +57,10 @@ SHIELD_BLOCK = ((0.08, -0.50, 1.46), (0.05, -1.0, 0.25), (0.0, 0.25, 1.0))
 SWORD_BLOCK = ((-0.30, -0.06, 1.05), (-0.1, -0.4, 0.9))
 BLOCK_LEGS = {'thigh_L': (-26, -8, -12), 'shin_L': (28, 0, 0), 'thigh_R': (18, 10, 16), 'shin_R': (28, 0, 0)}
 
-# two swords: the right high and forward, the left low and forward, its point at the foe; either cuts as the slash's
-# keys 1 to 3, the other holding its guard
+# two swords: the right high and forward, the left low and forward, its point out to the left of the foe, so seen
+# from ahead it is not end on; either cuts as the slash's keys 1 to 3, the other holding its guard
 TWIN_R = ((-0.22, -0.30, 1.22), (0.08, -0.45, 0.89))
-TWIN_L = ((0.20, -0.40, 0.98), (-0.12, -0.88, 0.45))
+TWIN_L = ((0.20, -0.40, 0.98), (0.4, -0.78, 0.48))
 
 
 def _mirror(key):
