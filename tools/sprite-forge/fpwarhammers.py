@@ -30,7 +30,7 @@ ACCENT, GLOW, GRIP = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1, len(fpwar
 # each metal's head surface (fpwarhammer.head_metal): how deep its dents and how far apart its mottle's two greys
 SURFACE = {
     'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.35, (0.42, 0.56)),
-    'Elven': (0.3, (0.44, 0.56)), 'Dwarven': (0.3, (0.44, 0.58)), 'Mithril': (0.3, (0.44, 0.56)),
+    'Elven': (0.3, (0.44, 0.56)), 'Dwarven': (0.12, (0.49, 0.53)), 'Mithril': (0.3, (0.44, 0.56)),
     'Adamantium': (0.6, (0.38, 0.58)), 'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)),
     'Daedric': (0.6, (0.36, 0.6)),
 }
@@ -504,13 +504,36 @@ def palette(metal):
     return out
 
 
+def own_grade(metal):
+    """The grade of `metal`'s metal where the forge keeps it in its own colours, as its armour's plate is graded up
+    close (armour.py `CLOSE_UP`): dwarven's light share for share onto its bronze, not the dye's lemon. Never grey, so
+    the game lays no dye on it. None where the dye colours it."""
+    import bpy  # noqa: F401  (armour.py reads mathutils, which Blender brings)
+    import armour
+    own = {'Dwarven': armour.CLOSE_UP['Dwarven']['grade']['plate']}.get(metal)
+    # by each face's tone, its texture laid back faint: the haft's long shaded sleeve, stretched texel by texel onto
+    # the bronze, speckled with the render's noise
+    return own and {**own, 'detail': [5, 0.5, 2.5]}
+
+
 def wield(metal):
-    """Put `metal`'s warhammer in the first-person forge: its mesh and its materials. Gives back what to restore."""
+    """Put `metal`'s warhammer in the first-person forge: its mesh, its materials, and its metal's own grade where it
+    has one. Gives back what to restore."""
+    import fpforge
     import fpmodel
-    base, before = dict(fpmodel.WEAPONS['warhammer']), fpmodel.palette
+    base, before, load = dict(fpmodel.WEAPONS['warhammer']), fpmodel.palette, fpforge.load
     fpmodel.WEAPONS['warhammer'] = {**base, 'parts': {'hammer': lambda S: part(S, metal)}, 'mats': MATS}
     fpmodel.palette = lambda: {**before(), **palette(metal)}
-    return base, before
+    own = own_grade(metal)
+
+    def graded(path):   # each record's and frame's grade of the head and its fittings: the metal's own
+        spec = load(path)
+        for table in (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
+            table.update({n: own for n in ('hammer_head', 'hammer_collar') if n in table})
+        return spec
+    if own:
+        fpforge.load = graded
+    return base, before, load
 
 
 def main():
@@ -526,13 +549,13 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for metal in [m for m in args.metals.split(',') if m]:
         work = tempfile.mkdtemp(prefix=f'fpwarhammer-{metal}-')
-        base, before = wield(metal)
+        saved = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
                         '--records', args.records]
             fpforge.main()
         finally:
-            fpmodel.WEAPONS['warhammer'], fpmodel.palette = base, before
+            fpmodel.WEAPONS['warhammer'], fpmodel.palette, fpforge.load = saved
         for name in sorted(os.listdir(work)):
             stem, ext = os.path.splitext(name)
             shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))

@@ -488,6 +488,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   hexagon with a wedge behind; orcish a studded face, a hooked spike and iron straps; daedric a clawed face, a sweeping
   horn and glowing veins. The head is grey and dyed by its metal; its bands, rivets and studs are matte in its own
   colours (`metals.py` `LOOK`).
+- **The dwarven warhammer's bronze.** Dwarven's metal is the forge's bronze, not the dye's lemon: graded as its armour's
+  plate is up close (`armour.py` `CLOSE_UP`, `DWARVEN_BRONZE`), each frame's light share for share onto the bronze,
+  never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). It is graded by each face's tone, its texture laid
+  back at half its contrast (`detail`): stretched texel by texel, the render's noise on the haft's shaded sleeve came
+  out as speckle. Its surface is polished, its dents faint.
 - **The iron warhammer.** Forged rough: one bar from a heavy block, its face parted by a slot into two teeth, past a
   ridge each side of the eye into a long spike drooping toward the hands. A spike stands on top. A socket flares into
   the head, nailed through its straps, and square bands run down a darker haft (`fpwarhammers.py` `HAFT`). Its dents

@@ -11,7 +11,8 @@
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
 //   - the warhammer: each metal, steel too, has its own head (tools/sprite-forge/fpwarhammers.py) in a frame for each
-//     of WEAPON07.CIF's, at its size, edges hard, the head grey for the dye, its own outline; Daggerfall's is shared
+//     of WEAPON07.CIF's, at its size, edges hard, the head grey for the dye (dwarven's the forge's own bronze), its own
+//     outline; Daggerfall's is shared
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
 import '../modsOff.js';
@@ -332,7 +333,7 @@ test('M4 (ARENA2): the first-person weapon asks the forge for the equipped blade
   }
 });
 
-test('M5: each metal, steel too, has its own warhammer in a frame for each of WEAPON07\'s, at its size, hard-edged, the head grey for the dye', () => {
+test('M5: each metal, steel too, has its own warhammer in a frame for each of WEAPON07\'s, at its size, hard-edged, the head grey for the dye or dwarven bronze', () => {
   const hammers = join(root, 'public/art/studio/forge/WEAPON07');
   const spec7 = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON07.json'), 'utf8'));
   const frames7 = spec7.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${spec7.archive}_${r}-${f}`));
@@ -353,9 +354,8 @@ test('M5: each metal, steel too, has its own warhammer in a frame for each of WE
     }
     // the swing's first frames show the haft alone, the same in every make
     assert.ok(differs > frames7.length / 2, `${metal}: its outline is its own in ${differs} of ${frames7.length} frames`);
-    assert.ok(greys > 5000, `${metal}: its head grey, for the dye (${greys} texels)`);
-    // the dwarven warhammer is metal end to end, its haft sheathed: all of it takes the dwarven dye, as every dwarven
-    // weapon's metal does
-    if (metal === 'Dwarven') assert.ok(greys >= 0.99 * drawn, `Dwarven: all metal, for its dye (${greys} of ${drawn})`);
+    // dwarven's is the forge's bronze, as its armour is (armour.py DWARVEN_BRONZE): never grey, so no dye touches it
+    if (metal === 'Dwarven') assert.ok(greys < 0.01 * drawn, `Dwarven: its own bronze, not the dye's (${greys} grey)`);
+    else assert.ok(greys > 5000, `${metal}: its head grey, for the dye (${greys} texels)`);
   }
 });

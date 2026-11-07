@@ -274,9 +274,9 @@ def finish(work, ids, names, grade=None):
         if CLASSES.get(n) == 5:
             at_ = tone(lum, m, g['detail'][0])[m] if g and 'detail' in g else lum[m]   # graded by its face's tone
             if g and 'share' in g:   # this frame's own light share for share onto a fixed spread: a metal as fully lit,
-                at, dst = g['share']   # its shade to its glints, in a frame its lamp leaves dim as in one it floods
-                src = np.percentile(lum[m], at) + np.arange(len(at)) * 1e-3
-                want = np.interp(lum[m], src, dst)
+                at, dst = g['share']   # its shade to its glints, in a frame its lamp leaves dim as in one it floods.
+                src = np.percentile(at_, at) + np.arange(len(at)) * 1e-3   # By each face's tone where it has `detail`:
+                want = np.interp(at_, src, dst)   # stretched texel by texel, a shadow's render noise turns to speckle
             else:
                 want = np.interp(at_, *g['lum']) if g else lum[m]
             if g and 'detail' in g:   # and its texture laid back over it at its own contrast
