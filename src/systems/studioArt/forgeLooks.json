@@ -667,6 +667,19 @@
        151
       ]
      }
+    },
+    "sheath_staff": {
+     "walk": {
+      "cell": [
+       125,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       119
+      ]
+     }
     }
    },
    "layers": {
@@ -1361,6 +1374,18 @@
      "walk",
      "attack_axe",
      "idle"
+    ],
+    "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "day_gown": [
      "walk",
@@ -2522,6 +2547,13 @@
      "death",
      "fallen"
     ],
+    "quiver": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
     "recorder": [
      "play_recorder"
     ],
@@ -2574,6 +2606,51 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "scabbard_dagger": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_greatsword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_sword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "sheath_axe": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger": [
+     "walk",
+     "idle"
+    ],
+    "sheath_greatsword": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff": [
+     "walk",
+     "idle"
+    ],
+    "sheath_sword": [
+     "walk",
+     "idle"
     ],
     "shirt_long_deep": [
      "walk",
@@ -3138,18 +3215,6 @@
      "bow",
      "death",
      "fallen"
-    ],
-    "dagger_iron": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
     ]
    }
   },
@@ -3818,6 +3883,54 @@
       "root": [
        82,
        151
+      ]
+     }
+    },
+    "sheath_bow": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_staff": {
+     "idle": {
+      "cell": [
+       139,
+       119
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       116
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
       ]
      }
     }
@@ -4506,6 +4619,18 @@
      "walk",
      "attack_axe",
      "idle"
+    ],
+    "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "day_gown": [
      "walk",
@@ -5564,6 +5689,13 @@
      "idle",
      "bow"
     ],
+    "quiver": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
     "recorder": [
      "play_recorder"
     ],
@@ -5606,6 +5738,51 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "scabbard_dagger": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_greatsword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_sword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "sheath_axe": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger": [
+     "walk",
+     "idle"
+    ],
+    "sheath_greatsword": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff": [
+     "walk",
+     "idle"
+    ],
+    "sheath_sword": [
+     "walk",
+     "idle"
     ],
     "shirt_long_deep": [
      "walk",
@@ -6100,18 +6277,6 @@
      "hurt",
      "idle",
      "bow"
-    ],
-    "dagger_iron": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
     ]
    }
   }
@@ -8373,7 +8538,7 @@
     }
    ],
    "shade": {
-    "casual_cloak_hooded_drape": 3
+    "casual_cloak_hooded_drape": -2
    },
    "weapon": "staff"
   },
@@ -8845,8 +9010,8 @@
     }
    ],
    "shade": {
-    "plain_robes_hooded": 4,
-    "plain_robes_hooded_drape": 4
+    "plain_robes_hooded": 1,
+    "plain_robes_hooded_drape": 1
    },
    "weapon": "staff"
   },
@@ -10147,11 +10312,21 @@
   "priestess_robes": 0.006,
   "priestess_robes_drape": 0.045,
   "priestess_robes_plated": 0.045,
+  "quiver": 0.055,
   "reversible_tunic": 0.006,
   "reversible_tunic_drape": 0.045,
   "reversible_tunic_plated": 0.045,
   "sandals": 0.003,
   "sash": 0.0075,
+  "scabbard_dagger": 0.055,
+  "scabbard_greatsword": 0.055,
+  "scabbard_sword": 0.055,
+  "sheath_axe": 0.055,
+  "sheath_bow": 0.055,
+  "sheath_dagger": 0.055,
+  "sheath_greatsword": 0.055,
+  "sheath_staff": 0.055,
+  "sheath_sword": 0.055,
   "shirt_long_deep": 0.0045,
   "shirt_long_long_hem": 0.0045,
   "shirt_long_round": 0.0045,
@@ -10198,5 +10373,17 @@
   "waist_sash": 0.0075,
   "wrap_drape": 0.045,
   "wrap_plated": 0.045
+ },
+ "under": {
+  "quiver": 0.2,
+  "scabbard_dagger": 0.2,
+  "scabbard_greatsword": 0.2,
+  "scabbard_sword": 0.2,
+  "sheath_axe": 0.2,
+  "sheath_bow": 0.2,
+  "sheath_dagger": 0.2,
+  "sheath_greatsword": 0.2,
+  "sheath_staff": 0.2,
+  "sheath_sword": 0.2
  }
 }
