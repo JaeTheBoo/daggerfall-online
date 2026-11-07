@@ -444,7 +444,8 @@ export const MOD_REALM = Object.freeze(['/v1/staff/market/pull', '/v1/staff/mark
  */
 export async function staffRealm(ctx, env, path, body, who, audit) {
   const { db, nowS, rand } = ctx;
-  if (who.role !== 'admin' && !MOD_REALM.includes(path)) {   // a Moderator acts on a reported listing (the Review desk) alone
+  if (who.role !== 'admin' && !MOD_REALM.includes(path)) {
+    // a Moderator acts on a reported listing (the Review desk) alone
     await audit('refused', null, { path, need: 'admin' }, { outcome: 'denied' }).run();
     return { error: 'staff-admin' };
   }

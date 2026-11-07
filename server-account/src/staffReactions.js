@@ -208,7 +208,8 @@ const episodeOf = (r) => ({
  * @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
  */
 export async function staffReactions(ctx, env, path, body, who, audit) {
-  if (who.role !== 'admin' && path !== '/v1/staff/reactions') {   // a Moderator reads the timings; keeping a row stays an Admin's
+  if (who.role !== 'admin' && path !== '/v1/staff/reactions') {
+    // a Moderator reads the timings; keeping a row stays an Admin's
     await audit('refused', null, { path, need: 'admin' }, { outcome: 'denied' }).run();
     return { error: 'staff-admin' };
   }
