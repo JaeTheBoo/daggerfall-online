@@ -117,23 +117,24 @@ def part(S):
     return _join(pieces)
 
 
-def head_metal(dents=1.0, mottle=(0.32, 0.62)):
+def head_metal(dents=1.0, mottle=(0.32, 0.62), scale=(130.0, 230.0), name='hammer_head'):
     """The head's metal, grey (the metal the dye recolours): dents of relief `dents` strong, mottled between the two
-    greys of `mottle`. Lit as the fitter lights it (fpmodel._diffuse)."""
+    greys of `mottle`, the dents and the blotches `scale` to a metre. Lit as the fitter lights it
+    (fpmodel._diffuse)."""
     import materials
     from fpmodel import _diffuse
-    head, b = materials._principled('hammer_head', (0.5, 0.5, 0.5), rough=0.9)
+    head, b = materials._principled(name, (0.5, 0.5, 0.5), rough=0.9)
     nt = head.node_tree
     # hammered: crisp dents under a centimetre across, as Daggerfall's measure (some thirty along the head), big
     # enough that a texel holds one at most
-    vec = materials._coords(head, (130.0, 130.0, 130.0))
+    vec = materials._coords(head, (scale[0],) * 3)
     pits = nt.nodes.new('ShaderNodeTexVoronoi')
     pits.inputs['Scale'].default_value = 1.0
     pits.inputs['Randomness'].default_value = 0.9
     nt.links.new(vec, pits.inputs['Vector'])
     bump = nt.nodes.new('ShaderNodeBump')
     bump.inputs['Strength'].default_value = dents
-    bump.inputs['Distance'].default_value = 0.003
+    bump.inputs['Distance'].default_value = 0.003 * 130.0 / scale[0]   # coarser dents as deep as finer ones
     nt.links.new(pits.outputs['Distance'], bump.inputs['Height'])
     nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     # and mottled: Daggerfall's metal is a painted texture of small blotches, light and dark, that shows on a face lit
@@ -142,7 +143,7 @@ def head_metal(dents=1.0, mottle=(0.32, 0.62)):
     blot.inputs['Scale'].default_value = 1.0
     blot.inputs['Detail'].default_value = 2.0
     blot.inputs['Roughness'].default_value = 0.5
-    nt.links.new(materials._coords(head, (230.0, 230.0, 230.0)), blot.inputs['Vector'])
+    nt.links.new(materials._coords(head, (scale[1],) * 3), blot.inputs['Vector'])
     tone = nt.nodes.new('ShaderNodeValToRGB')
     tone.color_ramp.elements[0].position, tone.color_ramp.elements[1].position = 0.3, 0.7
     tone.color_ramp.elements[0].color = (mottle[0], mottle[0], mottle[0], 1)
@@ -152,9 +153,22 @@ def head_metal(dents=1.0, mottle=(0.32, 0.62)):
     return _diffuse(head)
 
 
-def palette():
-    """The warhammer's materials, lit as the fitter lights them: the head's metal hammered, the collar's smoother, both
-    grey (the metal the dye recolours); the haft's wood grained along it."""
+def shadowless(m):
+    """Material `m` clear to a shadow's ray: it casts none, as nothing in Daggerfall's frames does. Under a light
+    grazing the head, a sleeve or haft below it would lay a dark band across the face."""
+    nt = m.node_tree
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    surf = out.inputs['Surface'].links[0].from_socket
+    clear = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(nt.nodes.new('ShaderNodeLightPath').outputs['Is Shadow Ray'], clear.inputs['Fac'])
+    nt.links.new(surf, clear.inputs[1])
+    nt.links.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], clear.inputs[2])
+    nt.links.new(clear.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def haft_wood(dark=(0.16, 0.07, 0.022), light=(0.52, 0.28, 0.1)):
+    """The haft's wood, grained along it between the colours `dark` and `light`, lit as the fitter lights it."""
     import materials
     from fpmodel import _diffuse
     wood, w = materials._principled('haft', (0.3, 0.14, 0.05), rough=0.6)
@@ -167,12 +181,20 @@ def palette():
     nt.links.new(vec, grain.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
     ramp.color_ramp.elements[0].position = 0.35
-    ramp.color_ramp.elements[0].color = (0.16, 0.07, 0.022, 1)
+    ramp.color_ramp.elements[0].color = (*dark, 1)
     ramp.color_ramp.elements[1].position = 0.65
-    ramp.color_ramp.elements[1].color = (0.52, 0.28, 0.1, 1)
+    ramp.color_ramp.elements[1].color = (*light, 1)
     nt.links.new(grain.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], w.inputs['Base Color'])
-    return {'hammer_head': head_metal(), 'haft': _diffuse(wood),
+    return _diffuse(wood)
+
+
+def palette():
+    """The warhammer's materials, lit as the fitter lights them: the head's metal hammered, the collar's smoother, both
+    grey (the metal the dye recolours); the haft's wood grained along it."""
+    import materials
+    from fpmodel import _diffuse
+    return {'hammer_head': head_metal(), 'haft': haft_wood(),
             'hammer_collar': _diffuse(materials.plain('hammer_collar', (0.55, 0.55, 0.55), rough=0.8))}
 
 

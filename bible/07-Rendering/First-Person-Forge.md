@@ -301,8 +301,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   starts both just off the bow and far down its flight. The keys hold the bow's turn and the drawing hand.
   `fpbowfit.py` refines the bow's place on Daggerfall's frames, its arrow's points weighing ten times its own.
 - **The bow's colour.** The wrap's darkest share, as much as Daggerfall draws grey off the metal band, takes the
-  archive's dark colours (`fpcolour.py` `SHADED`). The collars and the point are graded with the wrap, and the
-  fletching takes the archive's green.
+  archive's dark colours (`fpcolour.py` `SHADED`). The collars and the point are graded with the wrap, and the fletching
+  takes the archive's green. A metal the forge keeps as its armour is graded as that armour's plate is up close
+  (`fpbowlayers.py` `own_grade`): its limb, grip and arrow's point share for share, by each face's tone. Elven's gold,
+  dwarven's bronze, adamantium's steels and daedric's black are never grey, so no dye touches them; silver's, ebony's
+  and orcish's stay grey for their dye. Daedric's vein glows its armour's seam red (`fpbow.py` `_vein`).
 - **Bow types.** Daggerfall draws one bow for both of its bows; the forge draws each its own.
   `tools/sprite-forge/fpbowtypes.py` renders a type's frames at the archive's poses with its own bow (`fpbow.py`
   `BOW_TYPES`): the short bow shorter and recurved. Its hands, draw and arrow are the long bow's, so both play one shot.
@@ -477,7 +480,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The warhammer's turn.** The head's two ends read alike in outline and in class, so a fit may settle with the head
   turned end for end, and both turns score alike. Each frame's turn is keyed by eye against Daggerfall's frame, the
   striking face to the right of the haft where Daggerfall's groove shows it, and held (`specs/WEAPON07-keys.json`). The
-  strike up's keys also hold the root far below the screen, where Daggerfall's haft runs. The fit places the rest.
+  strike up's keys also hold the root far below the screen, where Daggerfall's haft runs. The fit places the rest. Each
+  metal's own head is turned end for end on those turns (`fpwarhammers.py` `part`): the groove's end faces the eye in
+  the swings, so a striking face drawn there trailed the side swings and looked back at the player in the strike down.
 - **The warhammer's light.** Daggerfall lights the head from afar: each flat face is one tone under its texture, and
   those turned away are near black. Each record's light is a sun alone with the world (`fpfit.py --light --sun
   --records <r>`, `specs/WEAPON07-light.json`), and each record is graded apart. The metal is mottled in small blotches
@@ -486,14 +491,40 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   its faint bounce of light and its mottle would come out as clouds. So the metal is graded by each face's tone (the
   median over a few texels, `fpforge.py` `tone`), never steeper than a cap (`fpcolour.py` `gentle`), and its texture is
   laid back over the tone at its own contrast (`fpwarhammer.py` `DETAIL`).
-- **Each metal's warhammer.** `tools/sprite-forge/fpwarhammers.py` gives each metal its own head on Daggerfall's haft,
-  at about Daggerfall's head's size, so the fitted swings hold it; steel's is Daggerfall's. Iron is a
-  plain riveted maul; silver a slim chamfered bar with a round boss, a short point and engraved bands; elven a round
-  gilt head with a long beak curving down; dwarven a stepped block, a raised rib, brass rivets and a square collar;
-  mithril a small round face, a long square pick and a tall spike; adamantium a massive block, two grooves and a
-  flared face; ebony a faceted hexagon with a wedge behind; orcish a studded face, a hooked spike and iron straps;
-  daedric a clawed face, a sweeping horn and glowing veins. The head is grey and dyed by its metal; its bands, rivets,
-  straps and studs are matte in the metal's own colours (`metals.py` `LOOK`).
+- **Each metal's warhammer.** `tools/sprite-forge/fpwarhammers.py` gives each metal its own head at about Daggerfall's
+  head's size, so the fitted swings hold it. Daggerfall's is the fallback. Iron and steel are below. The head is grey
+  and dyed by its metal, but where the forge keeps the metal in its own colours (below); its studs are matte in its own
+  colours (`metals.py` `LOOK`).
+- **The other makes.** Silver is a round, ringed hammer with a horn behind and a spike on top, its haft wrapped navy;
+  elven a beak of a hammer with a feathered wing swept up behind, its haft wrapped and latticed in gold; dwarven a
+  framed eye block between two ribbed drums, its haft sheathed in the metal; mithril a small round face, a long square
+  pick and a tall spike; adamantium a dark shard in a gold-crowned band on a pale haft; ebony a faceted hammer with a
+  long edged blade curving up behind, its haft sheathed black; orcish a clawed face and a hook curling up behind, a fur
+  tuft under its sleeve and braided leather down its haft; daedric a cage of claws round a glowing core and a toothed
+  spike behind, its haft sheathed black.
+- **Warhammers in the forge's own colours.** Elven's, dwarven's, adamantium's and daedric's metal is not dyed: it is
+  graded as their armour's plate is up close (`armour.py` `CLOSE_UP`), each frame's light share for share onto the
+  forge's own colours, never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). Each is graded by each face's
+  tone, its texture laid back at half its contrast (`detail`): stretched texel by texel, the render's noise on a shaded
+  sleeve came out as speckle. Silver's, ebony's and orcish's stay grey for their dye, graded as their armour is:
+  silver's down the band, ebony's black through most of its light, orcish's low on its ramp, its leather as its
+  armour's.
+- **Each make's colours.** Elven's head and sleeve are its gold (`ELVEN_GOLD`), its wrap its leather's copper held in
+  its umbers (`WRAP`). Dwarven's head and haft are its bronze (`DWARVEN_BRONZE`), not the dye's lemon. Adamantium's
+  shard is its polished steels held dark as stone (`SHARD`), its band and haft the same steels lit pale
+  (`KNIGHT_STEEL`), its points and bands gold (`ELVEN_GOLD`). Daedric's is blackened (`DAEDRIC_BLACK`), its core lit in
+  its armour's seam's deep red (`CORE`). Silver's wrap is graded onto the palette's navy (`NAVY`).
+- **The iron warhammer.** Forged rough: one bar from a heavy block, its face parted by a slot into two teeth, past a
+  ridge each side of the eye into a long spike drooping toward the hands. A spike stands on top. A socket flares into
+  the head, nailed through its straps, and square bands run down a darker haft (`fpwarhammers.py` `HAFT`). Its dents
+  and blotches are coarser than Daggerfall's (`GRAIN`): the smith's hammer marks, a few pixels across, where a finer grain
+  would grey out to speckle. Its socket and haft cast no shadow (`fpwarhammer.py` `shadowless`), as nothing in
+  Daggerfall's frames does: under the idle's grazing light they would lay a dark band across the head.
+- **The steel warhammer.** A smith's dressed work, where Daggerfall's is plain: a long block from the eye to a broad
+  face flaring past a band, each side a framed panel round a boss, and a long beak behind tapering in a curve to its
+  point. Straps run from the head down the haft to three rings close together. Below them a cord winds the haft,
+  studded where it crosses each side (`_dressed`). Its haft is lighter wood than iron's, and its metal smoother, its
+  dents shallow. Like iron's, its haft and its fittings cast no shadow.
 - **The punch.** The arm's hand closed in a fist, the thumb across the fingers' middle joints: its joints are fitted as
   the climbing hand's are, held between a tight fist and a loose one curled round a tunnel (`fphand.FIST_JOINTS`). The
   idle is the loose one, raised the right way up and seen down its knuckle line from the thumb's side: the index
