@@ -37,6 +37,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   muscles softer, and her face is finer. Seen from the side she is an S, her seat out behind and her bust forward.
   Her seat is a modest round bulb rising from the small of her back in one curve: its muscles are sharper along
   their length than across (`vloft`), so it is full in profile with soft sides, never stepped or peaked to a point.
+- **Her shoulders.** Her deltoid is fuller than her arm's other muscles (`anatomy.py` `DELTOID_F`), so her shoulder
+  rounds over the arm's root. Without it the arm met her wider fitted torso in a notch. It grows her shoulder by less
+  than the 4.5 mm a shirt is drawn over the body, so a garment's layer still covers it.
 - **The bare body's fit.** Layered, each body takes its archive's proportions and colours (488, 487), then its own
   (`specs/mannequin-male.json`, `mannequin-female.json`). Those archives' fits were made with armour and clothes over
   the body, which hid its shape and most of its skin. So its own proportions are those fitted to Daggerfall's bare
@@ -231,6 +234,11 @@ paint under a helm is two shells of its own, the face's shadow (`face`) and the 
 A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
 `war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
+The woman's walk is posed as keyed in every view, never by 487's fit (`layers.py` `KEYED`): that fit turned each view
+its own way, an arm flung out in one and a knee buckled in the next. Her free arm hangs close and swings forward and
+back, as her shoulders are narrower than the man's (`poses.py` `BODY`). What she carries she holds low, its point
+forward and down, the fist swinging against the free arm.
+
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
 every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
@@ -270,6 +278,12 @@ Each metal's sword and battleaxe becomes a layer of its own on both bodies once 
 is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. No look
 carries them yet.
 
+Each metal's dagger drawn after a reference of its own (`dagger_iron`, `tools/sprite-forge/daggers3p.py`) is a layer
+held where the class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person
+forge's own make of that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its
+metal's colours and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
+walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders the iron one, about seven minutes a body.
+
 ## The wardrobe and the armour sets in layers
 
 Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so
@@ -284,20 +298,63 @@ garment's design is the forge's own.
 - **Floors.** A garment stands a cloth's thickness clear of everything the game lets be worn under it in a lower
   band (`clothes.py` `unders`, `reach_of`; the slots are the game's own, `gametables.py`). So a shirt swells over
   breeches and a vest over a shirt, and no lower garment shows through.
-- **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
+- **What hangs** - a skirt, a robe's skirt, a tunic's, a hood, a bell sleeve - is made again each frame
   (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
-  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
-  it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
-  its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
+  than cloth falls. A stride pushes a skirt out, and the cloth never cuts what it covers. The middle it lies round is
+  smoothed down it. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the
+  cloth.
+- **Skirts.** A skirt hangs over the hips and legs below its own top at rest, never over a torso leaning out over
+  it, and over the feet only where its hem reaches the ankle. Its waist hugs the waist: its top rows are neither
+  widened nor smoothed toward the hips below. A belt or a cord draws a skirt's top in (`cinch`), and a gown's is
+  gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
+- **Cloaks** are cloth (`cloth.py`). A cloak is cut flat, a share wider at its hem than across its shoulders
+  (`fullness`), and sewn round the foot of the neck. Its yoke lies on the shoulders at every key, each column laid as
+  a chain from the collar, so it covers them; its foot lies on the shoulder blades, so it hangs between the arms
+  (`Cloak._yoke`). Below the yoke the cloth falls under gravity. Its lengths hold hard against stretching and soft
+  against crushing, so it folds. It lies only on surfaces open to the air (`cloth.outside`), never on skin folded into
+  a bent joint.
+- **A cloak in motion.** Before a frame is drawn it is carried through the animation's keys in that view (`layers.py`
+  `swing`), in the chest's own frame, since a sprite's fitted poses turn the torso far more than a walk does. Half its
+  gravity is the chest's own down, so it stays along a body leant far over. It comes to rest at each key, so a frame
+  shows it hanging.
+- **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face, so the face lies in their
+  shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
-  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it. A
-  cloak's edges stop short of each arm, and it rides over an arm only when one swings in behind the back. A robe's
-  skirt is drawn in at the waist by its cord.
+  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
   over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
   `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
   skirt over armour.
+
+### The wardrobe's cloth
+
+The wardrobe's cloth is drawn as Daggerfall draws its robes and cloaks at a sprite's size (`clothes.py`
+`cloth_material`). It is matte, in the armour's broad painted folds (`fabric.py`): rings at the knee, the ankle and
+the elbow, falls down the thigh and slack across the belly. Each shell keeps where it lies on the body (`body_at`), so
+its folds stay put as it moves. A drape's folds are its own shape. The tights and the Khajiit suit are skin-tight and
+take no painted folds (`worn` `painted`), so they are as smooth as Daggerfall's tights. The cloth is darkest where it closes round itself
+(`fabric.py` `occluded`): between a skirt's folds, under a belt, inside a hem. It has no weave, mottle, sheen or seam,
+since each would only speckle once graded.
+
+Its light is mapped share for share onto Daggerfall's mages' robe and cloak (TEXTURE.486, 485; `CLOTH_GRADE`). A
+tenth falls in the black of their deepest folds and most of the rest low on the band, with the lit tops near its head.
+Each texel then lands on the nearest step of their clothing band (`CLOTH_BAND`), grey at that step for the dye.
+Darker than the band's foot, in a crease or patch of three pixels or more (`CREASE`), it is shadow: kept in the
+palette's blacks, which no dye touches. A lone dark dot stays on the band's foot. An accent's cloth takes the same
+grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`). A formal cloak's fur is a
+soft collar over the shoulders, swelling in lumps (`drape.py` `Fur`); hooded, its hood is the fur, as Daggerfall's
+are.
+
+Every garment takes its item's dye, its leather too (the owner's). This departs from Daggerfall, which draws its vest,
+sash, kimono, trousers, breeches, Khajiit suit, straps and footwear in fixed colours, outside the band DFU's
+`ImageProcessing.ChangeDye` swaps. Shoes, boots, sandals, belts and straps are leather in the dye's grey (`hide`),
+creased as leather is. Gilt, fur, soles, buckles and embroidery keep their own colours. Where a woman's garment is cut
+otherwise, she wears her own (`clothes.py` `WOMAN`): her vest unlaced, as TEXTURE.235 draws it.
+
+The grade lies between the robe and the cloak, so the mages' looks step their dye (`layers.py` `SHADES_OF`): the
+man's robe one step down its ramp, the woman's cloak two up. `layers.py --set wardrobe --ungraded` renders the cloth
+in its own light, so the grade can be measured again when the cloth changes.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
 
 ### The armour's look
@@ -308,8 +365,8 @@ centred on the head's own centre. On the woman the hip lame follows her body row
 her seat, so it never stands out from it in a lip. No set hangs a loin cloth from its belt (the owner's).
 
 A culture is told by its helm's crown, its pauldrons, its trim and its colour. Iron has bone horns, mithril feathered wings, an elven crest,
-a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, and a daedric crescent of horns
-over a beaked mask.
+a dwarven crest over a face mask, adamantium a finned peak with a gem, ebony blades up the sides of a black face, an orcish crest blade under a topknot, a daedric crescent of horns, the thieves' loose hood,
+the brotherhood's close one, the mages' edged in brown, the fighters' open helm and the knights' spike over a barred visor.
 
 Leather is a red-brown jerkin crossed by two dark straps, belted over its lames, with a fur collar and round
 leather caps on the shoulders. The arms are bare to laced bracers. Quilted rings run down the thighs to a knee guard,
@@ -443,10 +500,11 @@ Orcish keeps Daggerfall's orcish dye, its plate grey for the game to lay that ra
 holds most of its light on the ramp's dark olives over its greys, so it reads as old dark bronze, and only its rims
 and glints reach the ramp's green.
 
-Orcish's helm is open, with long cheek guards. A tall crest blade stands on its middle from the bridge of the nose,
-peaked high over the forehead and run down the crown (`crest_blade`). It is a ridge with sides, so it reads from the
-front, its edge in the bright trim. A dark topknot is bound at its back (`topknot`), and leaf ribs fan back along each
-side (`leaf_ribs`). Her helm is already grown over her hair, so hers has a lower crest and no topknot.
+Orcish's helm is open, its face bare, with no cheek guards (`cheeks`). A crest blade stands on its middle from the
+bridge of the nose, tallest over the front of the crown and run down behind it (`crest_blade`): a low ridge with
+sides, so it reads from the front and never as a tall hat from the side, its edge in the bright trim. A dark topknot
+is bound at its back (`topknot`), and leaf ribs fan back along each side (`leaf_ribs`). Her helm is already grown
+over her hair, so hers has a lower crest and no topknot.
 
 Orcish shoulders are rounded caps over three lames down the arm, each cap's outer corner swept up into a horn
 (`horn`): a broad plate rooted along the cap's outer side, so its face is to the front, stopped just short of a single
@@ -461,6 +519,68 @@ and a ring hangs on the belt at each hip (`belt_rings`). Tassets drawn to points
 (`tasset_point`), over its dark leather. Tall boot-greaves rise to under the knee with no knee plates over
 them (`boot_greave`), a pointed plate down each shin, a roll of dark fur round the ankle (`ankle_fur`,
 `fur_colour`), and round toes.
+
+The guilds have sets of their own beside the materials' (`armour.py` `GUILDS`; `SETS` is both). A guild set is an
+outfit, not a metal, so nothing in it is grey for the dye: it is drawn in its own colours.
+
+The Thieves Guild's is brown leather (`kind` leather), its leather in its own colours (`leather_colour`,
+`strap_colour`) under a darker grade of its own (`SET_GRADE`). Its buckles, clasps and badge are brass, in their own
+colour (`seam`). Its hood is loose over the head, drawn up to a soft peak leaning forward and low over the brow, so
+the eyes lie in its shadow (`hood`). Its cowl falls round the neck onto the shoulders' tops, open at the front over a
+high collar buckled at the throat (`cowl`, `stand_collar`).
+
+The thieves' jacket has a bandolier from the right shoulder to the left hip, four pouches along it, each with a
+lighter flap and a brass clasp, and a brass badge beside it (`bandolier`). Two belts cross the waist (`belts`), and
+the jacket stops just under them, fitted, its hem rolled: no skirt (`jacket_hem`). Its shoulders are two small
+leather lames, and snug bracers are strapped twice round (`bracer`). Its breeches and sleeves are its dark
+under-leather. Padded knees (`knee_pads`) sit over tall boots turned down in a cuff under the knee (`boot_cuff`),
+with no strap at the ankle (`boot_strap`).
+
+The Dark Brotherhood's is black leather plated in deep crimson leather (`crimson`), in its own colours. Its crimson
+is graded on its own onto the palette's dark reds (`SET_GRADE`), a red-brown through most of its light and crimson
+only at its brightest, never the bright reds. Which pieces are crimson it names (`trim_pieces`): the shoulders, the
+bracers, the knees, the shins and the boots.
+
+The brotherhood's hood fits close round the head, hardly peaked, its face open (`hood_fit`), its edges in its black
+and its cowl round the neck.
+Four crimson plates are layered in a V across the breast, their feet rolled black (`vplates`, `vplates_slot`), and a
+crimson panel rimmed black runs down the belly to a point (`belly_panel`). One wide belt is studded along its front
+(`belt_studs`), and the jacket is fitted under it: no skirt, no sash. Its shoulders are small crimson caps, rimmed
+black. Its crimson bracers are banded black three times round over black sleeves (`bracer`). A crimson plate rimmed
+black lies down each thigh's front, pointed at each end (`thigh_plates`), over crimson knees and boots.
+
+The Mages Guild's is a coat of teal cloth (`cloth`) trimmed in brown leather, its clasps silver (`seam`). Its loose
+hood is edged in brown, the face open. Its cowl is a capelet, down over the breast's top and the shoulders, rimmed in
+brown (`cowl_low`, `cowl_open`, `cowl_flare`), over broad round shoulder caps. Two brown panels run down the coat's
+front near its middle (`braces_at`), five silver clasps between them (`clasps`). One belt has a round emblem for its
+buckle, and the coat is fitted under it: the reference's long tabard is left off, as no set wears a skirt.
+
+The mages' bracers are brown leather laced up the back of the forearm (`bracer` 'laced'), over teal sleeves, with
+brown gloves, since a cloth set's gloves are its trim's leather. Its breeches are teal. Tall brown boots rise to just
+under the knee (`boot_top`), their tops rolled and laced up the front (`boot_lace`), with no knee guard.
+
+The Fighters Guild's is polished silver plate in its own colours: the palette's steels, as adamantium's, but
+lit high up them, its glints near white (`FIGHTERS_STEEL`), so nothing in it is grey for the dye. Its straps and belt
+are a dark red-brown leather, held low so they never run to orange. Its helm is open, its nape guarded, with no crest
+down the brow and nothing over the face (`cheeks`). Its gauntlets' gloves are its steel (`glove`), as brown gloves
+read as bare hands at a sprite's size.
+
+The fighters' high gorget stands under a yoke over the breast, dipped in a V (`yoke`, plain: `yoke_studs`). A leather
+strap runs down the breastbone from the collar, buckled (`chest_strap`), and a plackart arches up over the breast's
+foot. Its round pauldrons are three lames, each with a lip standing by the neck. One broad belt sits over plate at
+the hips and thighs, with dark blue cloth under it and no skirt. A band of the red-brown leather goes round each
+greave under the knee (`greave_strap`), and the toes are long and pointed.
+
+The knightly orders' set is bright faceted plate (`section` facet) in the same steels, lit whiter than the
+fighters' (`KNIGHT_STEEL`). Its tall closed helm is drawn up to a point under a spike (`crown_spike`). Its visor is
+barred by three upright slits, far enough apart that the plate between them reads (`grille`), and is wrapped round
+past the cheeks. Its angular pauldrons are two lames, a peak standing up from each one's top (`lip_peak`,
+`lip_beta`). A faceted breast is ridged down its middle over plates in a V. Blades run off the forearms, the hips and
+knees are drawn to points, and the sabatons are square-toed.
+
+A leather set's suit is drawn a little nearer than skin (`under_order`), so at the armpit, where the suit lies on the
+skin, the skin never shows through it. Every set's boot is shut right round the back of the heel, and its shaft runs
+on down over the foot's top, so no bare heel or ankle shows in a stride.
 
 Mail on every set is the armour's own (`armourmail`): a fine lattice, its rings a little brighter than its gaps, so
 the light on the form leads as it does on Daggerfall's mail. It is graded share for share onto the greys of the
@@ -490,7 +610,7 @@ where a gauntlet fills the view, keeps each culture's fine detail (`CLOSE_UP`).
 Its metal (`metal.*`: plate, trim and mail) is rendered
 grey, and the game lays the set's own metal ramp on it, Daggerfall's armour dye tables (`dyes.js` `METAL_TABLES`).
 So a set's colour is its ramp's: mithril blue, orcish green. Elven's is its own gold, dwarven's its own bronze,
-adamantium's its own blue-grey steel and daedric's its own black (below). No metal graded in its own colours is laid
+adamantium's its own blue-grey steel, the fighters' its own bright silver, the knights' a whiter silver still and daedric's its own black (below). No metal graded in its own colours is laid
 grey for the dye, however near grey it runs, and its lone glints take their neighbours' light as the dyed metal's do
 (`layers.py` `despeck`). Leather, straps, fur and a daedric seam keep their own colours.
 
@@ -503,7 +623,7 @@ than the band's foot, where two pixels wide or more, it stays in the palette's b
 or darker.
 
 Armour does not cover all of the body (`COVERAGE`). Daggerfall's armoured folk show bare arms and cloth thighs between
-their plates, and so do seven of the sets:
+their plates, and so do ten of the sets:
 
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
@@ -514,8 +634,11 @@ their plates, and so do seven of the sets:
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
 | Elven | full plate | its tunic's thighs, no tassets or cuisses | copper |
 | Orcish | its shoulders' lames, bracers | pointed tassets over dark leather, no cuisses | dark brown leather |
+| Thieves | its jacket's leather sleeves, bracers | its jacket's hem, no tassets or cuisses | dark brown leather |
+| Brotherhood | its jacket's leather sleeves, bracers | its jacket's hem, crimson thigh plates, no tassets | black leather |
+| Mages | its coat's teal sleeves, bracers | its coat's hem, no tassets or cuisses | teal cloth |
 
-Steel, dwarven, mithril, adamantium, ebony and daedric are whole. The padding's cloth is in Daggerfall's greens, teals and
+Steel, dwarven, mithril, adamantium, ebony, daedric, the fighters' and the knights' are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
 
 ### Order and dye
@@ -535,8 +658,8 @@ A garment's cloth is drawn in a dye's grey, and every other colour of it never q
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
 brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid
 on the dye's armour table instead. Leather, gilt, fur and embroidery keep their colours. A garment's lining is a
-shade under its cloth, so an open hem never reads as a hole. A helm lays the hood down: a look wears the cloak
-without its hood under one.
+shade under its cloth, and only its shadow falls to black. A helm lays the hood down: a look wears the cloak without
+its hood under one.
 
 ### What is worn
 
@@ -546,7 +669,63 @@ is its set's piece, dyed on its set's metal (`metalDye`): leather's buckles and 
 Daggerfall draws a sprite's metal in. A helm lays a hood down and puts the painted face under it (`face_<set>`).
 Armour on the body hangs the drapes over it. A cloak worn with a gown, a robe or a long skirt (`FULL_SKIRT`) hangs clear of that skirt, over armour too. Armour
 with no clothing over the chest has its set's padding under it. Both pauldrons are one piece, worn as
-either is.
+either is. The right hand's weapon is worn on the body (`sheathOf`, `SHEATH_OF_TEMPLATE`): sheathed, or its empty
+sheath or quiver while it is drawn.
+
+### Weapons worn on the body
+
+`tools/sprite-forge/sheaths.py` hangs a weapon not in the hand on the body, where the Morrowind body's Weapon
+Sheathing hangs it (`06-Systems/Weapon-Sheathing.md`). A dagger or a sword sits in its sheath at the front of the left
+hip and runs back and down past it. A great sword hangs down the back, its grip over the right shoulder. An axe rides
+the back, its head behind the right shoulder blade. A staff lies across the back, its head over the right shoulder. A
+bow, braced and strung, lies flat across the back with the quiver over it, the arrows up past the right shoulder.
+Each is two layers: `sheath_<kind>` while sheathed, and the empty sheath (`scabbard_<kind>`) or the quiver while the
+weapon is drawn. A drawn axe or staff leaves nothing. Maces, flails, war hammers and crossbows have no worn layer yet.
+
+Each piece rides the pelvis or the chest, so it moves with the body. It is pushed out until it lies 1.5 cm clear of
+the body and of every armour set worn at once (`layers.py` `envelope`), so no plate or cloth shows through it on any
+set. The arms are left out: they swing past a sheath, not under it. The quiver is pushed clear of the bow as well. A
+worn weapon that passes its animation's cell, as a staff's head does, has a cell of its own.
+
+A worn weapon's order lies between a skirt's and a cloak's, and where it meets a drape the outer by order is drawn
+over the other (`forgeLayers.js`). A cloak covers a sheath, a quiver or a slung weapon however far out it rides, so a
+scabbard swung back in a stride stays under it. That holds seen from the side round to the back. Seen from ahead, it
+holds only where the cloak lies over the body: elsewhere the cloak shows its inside, past the body, and a hip sword
+hangs in front of it. A sheath hangs over a tunic's or a robe's skirt flared up to 20 cm past it (`forgeLooks.json`
+`under`), as its belt holds it there.
+
+### Races
+
+The bare body is rendered once. A look's `race` lays that race's skin on it as each frame is composed
+(`src/systems/studioArt/forgeRaces.js`). Every skin texel lies on the body's skin ramp, a ramp a view (the
+mannequin's grade). So a texel's brightness gives its share of the ramp, and the race takes its own colour at that
+share. Under the ramp's floor it is as much darker, so a shadow stays a shadow. A face painted under a helm or a
+hood takes the race's tone: its skin's mean over the body's, channel by channel. Gear keeps its colours.
+
+Each race's skin is read off Daggerfall's own paper-doll body, `BODY<gender><race>I0.IMG`
+(`tools/sprite-forge/raceskins.mjs`, `forgeRaceSkins.json`). Its texels are sorted by brightness and taken at 64
+shares. Texels off the body's own hue are hair or cloth, and are left out. Daggerfall paints its High Elves in the
+Breton's skin and its Wood Elves in the Nord's. Here each is cast to read as its own race (`CAST`). The palette holds
+no gold skin, so the High Elf takes its palest, yellowest tans; the Wood Elf takes its copper browns.
+
+Khajiit and Argonians wear bodies of their own, each a layer drawn in place of the bare body (`body_khajiit`,
+`body_argonian`; `tools/sprite-forge/beastfolk.py`, `--set beast`). A look's `race` picks it (`forgeLayers.js`
+`layersOf`). Each is the bare body with its own head, feet, claws and tail. The Khajiit has a cat's ears and a short
+muzzle. The Argonian has a long snout, frills swept back off its skull, and spines along its tail. Both stand
+digitigrade: the heel is raised to a hock and the weight is on the toes.
+
+The tail hangs from the small of the back. Each frame it turns with the hips and swings against their turn and with
+the stride, more toward its end. When the body falls it lies down with it. Each hide is graded onto Daggerfall's own
+colours (`specs/beast-skins.json`, written by `raceskins.mjs`). The Khajiit's fur is flecked and paler down its
+front. The Argonian's scales are green, and its belly has yellow ribs from the throat to the groin.
+
+Gear is drawn over a beast as over the bare body. A helm sits on the beast's head, and the snout and ears stand out
+of it. A boot keeps its own shape over the raised heel.
+
+A beast draws past the bare body's cell: its ears rise over the top and its tail reaches past a side. So each beast
+layer has a cell of its own in each animation, the animation's grown round every frame it draws (`beastfolk.py`
+`own_cells`, `forgeLooks.json` `cells`). A frame places each layer by its own root (`forgeLayers.js` `layerCellOf`). A
+look's canvas for the forge's own animations holds every layer it stacks (`lookCell`).
 
 ## The forge's own animations
 
@@ -584,6 +763,41 @@ corpse prefab keep the classic picture. The class archive's load warms its own (
 the first body falls at once. Daggerfall has no death animation: its foes become a corpse picture where they stood.
 This is the owner's departure.
 
+The bard's instruments are played on both bodies too (`tools/sprite-forge/playing.py` `PLAY`): the Lute, the Flute,
+the Recorder and the Tambourine, four keyed frames each (`06-Systems/Instruments.md`). Each instrument is laid by the
+body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). Each is a layer of its own
+(`layers.py` `INSTRUMENT_LAYERS`), built from `instruments.py`'s models in their own colours and drawn in its own
+playing alone; no weapon is drawn in them. No class archive's record plays them, so no look is composed with them.
+
+### One-handed fighting
+
+The forge fights one-handed on both bodies (`tools/sprite-forge/onehand.py` `ONEHAND`): a sword in the right fist and
+a shield on the left arm, or a sword in each fist. Daggerfall draws neither, so each animation is keyed in body space,
+as the idle and the walk are, the same in every view.
+
+- **Guard** (1 frame): the left foot ahead, the knees bent, the shield up before the chest, the sword forward and up.
+- **March** (4): the walk's legs, the shield carried at the side, the sword out to the side so it is never end on.
+- **Slash** (6): wound back onto the right leg, the sword over the right shoulder; raised; thrown forward; a lunge
+  onto the bent left knee as it cuts down across the body to the left hip; through; back to the guard. The chest turns
+  through 60 degrees, and the shield swings out to the left so the blade passes clear of it.
+- **Block** (1): braced on both knees, the shield thrown up before the face, the sword drawn back.
+- **Twin guard, twin march, twin slash** (1, 4, 6): a pair held as the Morrowind body holds one
+  (`src/characters/bodyMotion/carry.js` `dual`): the left hand the right's mirror, each blade down and away from its
+  side, pointing forward and down. In the slash the right cuts as the slash does while the left holds low, then the
+  left cuts: the right's cut in the mirror, the whole body with it, its weight thrown onto the other knee.
+
+A shield is set by where it stands: its middle, the way its face looks and its up. The left fist is solved onto a
+handle behind its middle, the forearm coming in behind it, and the shield is laid where the fist holds it, so it never
+floats off the hand. What the left hand holds is a second held slot beside the weapon (`forge.py`, `fit.py` `off`).
+
+The shield is its own layer, one for each kind and metal (`layers.py` `SHIELD_LAYERS`: `shield_round_silver`), drawn
+in the shield's animations alone; the left sword is `sword_l`, drawn in the twin animations. A shield's outline is the
+first-person shield's at a body's scale, face out (`shields3p.py`): boards or its metal's plate, a slim rim, a boss,
+and its metal's own front. Silver's is a cross broadening to the rim and a ring, steel's two loops, dwarven's dome and
+spine, ebony's vee. Its metal is its armour set's, so the layer is graded as that set's plate is.
+
+A run renders these animations only when `--anims` names them, since no layer draws them yet.
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
@@ -603,13 +817,18 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
+
 `--anims walk,attack_sword,attack_axe,hurt,idle,spell,death,fallen,parry,warcry,breathe --layers sword_iron,axe_iron`
 renders each metal's sword and axe (`SWORD_LAYERS`, `AXE_LAYERS`), held and sized as the class weapon is
-(`Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body.
+(`Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body. A sword is drawn in the
+one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
+
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
+`--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
+which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
-cells the classic layers set. The layers
+cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, about twenty minutes a body. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
 
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
@@ -656,7 +875,15 @@ tables and sizes are read as they are.
 - `tools/sprite-forge/layers.py` - the bodies' and the gear's layers, and the looks; `public/art/studio/forge/layers/`
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
 - `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries;
-  `forgeWardrobe.js` - what is worn, as layers
+  `forgeWardrobe.js` - what is worn, as layers; `forgeRaces.js` and `forgeRaceSkins.json` - each race's skin on the
+  bodies (`tools/sprite-forge/raceskins.mjs` writes the table); `tools/sprite-forge/beastfolk.py` - the Khajiit's and
+  the Argonian's bodies
+- `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, a look's
+  race composed, and a beast's own body
+- `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
+  drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn
+- `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
+  - its layers drawn where the sword is, and its strips and first-person frames in the folder
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
@@ -682,8 +909,10 @@ tables and sizes are read as they are.
 
 ## Open
 
-- A player's or a peer's look by what they wear (`wornLook`) is not drawn yet: their sprite is still their class's
-  archive. The layers, their order and dye, and the look stand ready.
+- A player's or a peer's look by what they wear (`wornLook`) and their race (`forgeRaceOf`) is not drawn yet: their
+  sprite is still their class's archive. The layers, their order, dye and skins, and the look stand ready.
+- A sheathed weapon is one make for every metal: the sword's hilt, the class staff and axe, the long bow. Each metal's
+  own hilt waits on its third-person sword and dagger.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives

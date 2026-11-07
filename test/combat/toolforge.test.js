@@ -18,7 +18,7 @@ import { BASKET_REACH_S, BASKET_SPOTS, createHerbAct } from '../../src/systems/h
 import { MINE_POINTS, createMineAct } from '../../src/systems/mineAct.js';
 import { createTraceAct } from '../../src/systems/traceAct.js';
 import { MELEE_HIT_SHARE } from '../../src/characters/weaponStates.js';
-import { trunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
+import { treeTrunkRadius, TRUNK_R, CHIPS } from '../../src/scenes/treeHost.js';
 import { rockBox } from '../../src/scenes/mineHost.js';
 import { plantsOf, reapMark, patchFlats, REAP_AT } from '../../src/scenes/herbHost.js';
 import { viewPoint, tipOnCanvas, lineCells, lineSag } from '../../src/combat/fishLine.js';
@@ -405,10 +405,10 @@ test('TOOLS14: a struck tree shudders away from the one who struck it and settle
   assert.deepEqual([sent.at(-1), shake.on], [null, false]);
   const group = { size: { w: 4, h: 10 } };
   const entry = { forest: { groups: new Map([['g', group]]) } };
-  assert.equal(trunkRadius({ flat: { group: 'g', i: 0 } }, entry), 10 * TRUNK_R.share);
-  assert.equal(trunkRadius({ flat: { group: 'g', i: 0 } }, { forest: { groups: new Map([['g', { size: { w: 1, h: 2 } }]]) } }), TRUNK_R.min);
-  assert.ok(trunkRadius({ flat: { jungle: 0, js: 1 } }) > 0.5, 'a banyan\'s is thick');
-  assert.equal(trunkRadius({ flat: null }), 0.25);
+  assert.equal(treeTrunkRadius({ flat: { group: 'g', i: 0 } }, entry), 10 * TRUNK_R.share);
+  assert.equal(treeTrunkRadius({ flat: { group: 'g', i: 0 } }, { forest: { groups: new Map([['g', { size: { w: 1, h: 2 } }]]) } }), TRUNK_R.min);
+  assert.ok(treeTrunkRadius({ flat: { jungle: 0, js: 1 } }) > 0.5, 'a banyan\'s is thick');
+  assert.equal(treeTrunkRadius({ flat: null }), 0.25);
   assert.deepEqual([CHIPS.archive, CHIPS.record], [504, 31]);
   const box = rockBox({ local: [1, 0, 1], lift: 0.5, rock: [0, 0, 0, 2, 2, 2] }, [101, 50.5, 101]);
   assert.deepEqual(box, [100, 50, 100, 102, 52, 102], 'its rock where the act\'s centre stands');

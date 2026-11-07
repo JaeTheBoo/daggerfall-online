@@ -350,6 +350,8 @@ on:
       - "src/systems/horse/horseCartLaw.js"
       - "src/systems/iliac/iliacItems.js"
       - "src/systems/iliac/iliacCardWords.js"
+      - "src/systems/instruments/instrumentRows.js"
+      - "src/systems/instruments/instrumentIds.js"
       - "src/systems/inventory.js"
       - "src/systems/inventorySession.js"
       - "src/systems/item/itemDye.js"
@@ -483,6 +485,13 @@ on:
       - "src/poi/poiImage.js"
       - "server/src/staffFeedLaw.js"
       - "src/ui/touch/touchDevice.js"
+      - "src/systems/toybox/toyboxLaw.js"
+      - "src/systems/toybox/toyboxItem.js"
+      - "src/player/noClip.js"
+      - "src/net/staffEvent/toyboxEvent.js"
+      - "src/net/invasion/invasionWire.js"
+      - "src/net/invasion/invasionBlows.js"
+      - "src/systems/toybox/toyboxSpecial.js"
   workflow_dispatch:
 
 permissions:

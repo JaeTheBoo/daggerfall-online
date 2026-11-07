@@ -11,7 +11,7 @@
   {
     "name": "CASTFORGE-half-forged",
     "file": "src/combat/fpsSpellCasting.js",
-    "old": "            if (pic?.width !== size.width || pic?.height !== size.height) throw new Error(`${file}: not its record's size`);\n",
+    "old": "            if (pic?.width !== size.width || pic?.height !== size.height)\n              throw new Error(`${file}: not its record's size`);\n",
     "new": "",
     "tests": [
       "test/combat/castforge.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "CASTFORGE-records-misnamed",
     "file": "src/combat/castForge.js",
-    "old": "export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}.png`;",
-    "new": "export const castFrameFile = (r, layer) => `${CAST_FORGE_DIR}${layer}/cast-${r}-0.png`;",
+    "old": "export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}.png`;",
+    "new": "export const castFrameFile = (record, layer) => `${CAST_FORGE_DIR}${layer}/cast-${record}-0.png`;",
     "tests": [
       "test/combat/castforge.test.js"
     ]

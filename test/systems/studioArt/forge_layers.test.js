@@ -9,7 +9,8 @@
 //   - the install: a look whose strips are all listed paints its archive's records and its own archive's, which stand
 //     by the class records' scale
 //   - the order: a layer drawn nearer by its order where layers meet (armour over the clothes it lies on, a cloak
-//     over the armour), never over what lies farther than that in front of it; on the torso armour by its cover
+//     over the armour), never over what lies farther than that in front of it; on the torso armour by its cover; a
+//     cloak over a worn weapon wherever it lies over the body, a worn weapon over a skirt within its reach
 //   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept; an
 //     armour's grey laid on its metal's ramp
 //   - (the real layers) a look's frame composed on its record's canvas, standing on its last row
@@ -23,7 +24,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, layerCellOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
@@ -95,7 +96,8 @@ test('FL2: each body\'s folder holds a colour strip and a depth strip for each l
     assert.deepEqual(readdirSync(folder).sort(), want.sort(), name);
     for (const [layer, anims] of Object.entries(body.layers)) {
       for (const anim of anims) {
-        const { frames, cell } = body.anims[anim];
+        const { frames } = body.anims[anim];
+        const { cell } = layerCellOf(LOOKS, name, layer, anim);   // a beast's body: a cell of its own
         const c = readPng(readFileSync(join(folder, `${layer}_${anim}.png`)));
         const z = readPng(readFileSync(join(folder, `${layer}_${anim}_z.png`)));
         assert.deepEqual([c.width, c.height], [cell[0] * frames, cell[1] * 5], `${name} ${layer} ${anim}`);
@@ -218,7 +220,45 @@ test('FL12: on the torso an armour piece is drawn over what is worn under it by 
   assert.deepEqual(await top(cloak, ['cuirass', 'cloak']), [0, 150, 0, 255], 'what is worn over the armour stays over it');
 });
 
-test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker; its other colours, and a layer not dyeable, keep theirs', async () => {
+test('FL13: a worn weapon and a drape: a cloak (its order above the weapon\'s) lying over the body covers the sheath however far out it rides, never from its far side; the sheath hangs over a skirt within its reach', async () => {
+  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
+  const strips = (layers) => {
+    const S = {};
+    for (const [name, d, rgb, part] of layers) {
+      S[layerPath('male', name, 'idle')] = tinyStrip(1, () => [...rgb, 255]);
+      S[layerPath('male', name, 'idle', true)] = tinyStrip(1, () => at(part)(d));
+    }
+    return async (p) => S[p] ?? null;
+  };
+  const looks = { ...LAYERED, bodies: { male: { ...LAYERED.bodies.male, layers: { ...LAYERED.bodies.male.layers,
+    skirt: ['idle'], sheath: ['idle'] } } }, order: { ...LAYERED.order, skirt: 0.02, sheath: 0.025 }, under: { sheath: 0.2 } };
+  const top = async (S, gear, L = looks) => [...(await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], S, L)).data.subarray(0, 4)];
+  const cloak = [0, 150, 0, 255], sheath = [200, 200, 0, 255];
+  // the cloak over the body, a sheath 12 cm out from it, and one 42 cm out: the cloak, whichever is laid first
+  for (const out of [29000, 26000]) {
+    const S = strips([['body', 32000, [10, 10, 10], PART.torso], ['sheath', out, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+    assert.deepEqual(await top(S, ['sheath', 'cloak']), cloak, `the cloak over a sheath ${(30200 - out) / 100} cm out`);
+    assert.deepEqual(await top(S, ['cloak', 'sheath']), cloak, 'whichever is laid first');
+  }
+  // its far side: nothing of the body under it, or the body in front of it - the sheath inside the cloak shows
+  const bare = strips([['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(bare, ['cloak', 'sheath']), sheath, 'no body under the cloak');
+  const fromBehind = await composeFrame({ body: 'male', gear: ['cloak', 'sheath'], weapon: 'none' }, 'idle', 4, 0, [3, 3], [1, 2], bare, looks);
+  assert.deepEqual([...fromBehind.data.subarray(0, 4)], cloak, 'seen from behind, its edge past the body covers it');
+  const past = strips([['body', 29500, [10, 10, 10], PART.armL], ['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(past, ['sheath', 'cloak']), sheath, 'the body in front of the cloak');
+  // a skirt flared 12 cm out past the sheath hanging over it: the sheath; 30 cm, as they lie
+  const skirted = strips([['body', 32000, [10, 10, 10], PART.torso], ['sheath', 30200, [200, 200, 0], PART.torso], ['skirt', 29000, [120, 0, 0], PART.drape]]);
+  assert.deepEqual(await top(skirted, ['sheath', 'skirt']), sheath, 'the sheath over the skirt');
+  assert.deepEqual(await top(skirted, ['skirt', 'sheath']), sheath, 'whichever is laid first');
+  const behind = strips([['body', 36000, [10, 10, 10], PART.torso], ['sheath', 31000, [200, 200, 0], PART.torso], ['skirt', 28000, [120, 0, 0], PART.drape]]);
+  assert.deepEqual(await top(behind, ['skirt', 'sheath']), [120, 0, 0, 255], 'a sheath 30 cm behind a skirt stays behind');
+  // no worn weapon: the orders alone
+  const plain = strips([['body', 32000, [10, 10, 10], PART.torso], ['sheath', 29000, [200, 200, 0], PART.torso], ['cloak', 30200, [0, 150, 0], PART.drape]]);
+  assert.deepEqual(await top(plain, ['sheath', 'cloak'], { ...looks, under: {} }), sheath, 'no reach: the sheath 12 cm out stays out');
+});
+
+test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its brightness, a look\'s shade steps darker (lighter, negative); its other colours, and a layer not dyeable, keep theirs', async () => {
   // a palette of the test's own: every index its own colour, the clothing bands' runs each a ramp of one hue
   const pal = { getRed: (i) => (i * 37) & 255, getGreen: (i) => (i * 11) & 255, getBlue: (i) => i };
   setDfLookPalette(pal);
@@ -239,6 +279,8 @@ test('FL9: a dyeable layer\'s grey is laid on its dye\'s clothing ramp by its br
     const shaded = (shade) => composeFrame({ ...look(['shirt'], { shirt: DYE_COLORS.Red }), shade: { shirt: shade } }, 'idle', 0, 0, [3, 3], [1, 2], grey, LAYERED);
     assert.deepEqual([...(await shaded(3)).data.subarray(0, 3)], ramp[5], 'a look\'s shade: three steps darker down the ramp');
     assert.deepEqual([...(await shaded(12)).data.subarray(0, 3)], ramp[0], 'never past its darkest');
+    assert.deepEqual([...(await shaded(-2)).data.subarray(0, 3)], ramp[10], 'a negative shade: two steps up the ramp');
+    assert.deepEqual([...(await shaded(-12)).data.subarray(0, 3)], ramp[15], 'never past its brightest');
     const tinted = layered([['body', 30000, [10, 10, 10]], ['shirt', 29000, [128, 90, 40]]]);
     const kept = await composeFrame(look(['shirt'], { shirt: DYE_COLORS.Red }), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);
     const plain = await composeFrame(look(['shirt'], {}), 'idle', 0, 0, [3, 3], [1, 2], tinted, LAYERED);

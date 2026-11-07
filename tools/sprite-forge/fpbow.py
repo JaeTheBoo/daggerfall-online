@@ -49,7 +49,7 @@ def typed(S, kind):
 AXIS = 0.8   # metres up the axis a pose aims along: every bow type's, so a short bow stands where the long bow does
 BOW_MATS = ('wood', 'wrap', 'string', 'shaft', 'fletch', 'head', 'collar', 'vein')   # the bow's and the arrow's own
 MATS = fparm.mats() + BOW_MATS
-EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade')   # an armour set's own, past the bow's (fparmour.py EXTRA)
+EXTRA = ('plate', 'glow', 'mail', 'dark', 'shade', 'strap')   # an armour set's own, past the bow's (fparmour.py EXTRA)
 SHEETS = ('fletch',)   # two-sided: a vane is a sheet, seen from either side
 
 
@@ -770,13 +770,16 @@ def palette():
 
 
 def _vein():
-    """A daedric bow's veins: they glow as a daedric blade's do, a light of their own that no dye touches."""
+    """A daedric bow's veins: they glow in its armour's seam's deep red (armour.py `STYLE`), as the daedric warhammer's
+    core does, a light of their own that no dye touches; three times the seam's light, so a vein a pixel wide reads."""
     import bpy
-    import fpmetals
+    import armour
+    import metals
+    colour, strength = armour.STYLE['Daedric']['seam']
     m = bpy.data.materials.new('vein')
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*fpmetals.GLOW, 1)
-    b.inputs['Emission Color'].default_value = (*fpmetals.GLOW, 1)
-    b.inputs['Emission Strength'].default_value = 4.0
+    b.inputs['Base Color'].default_value = (*metals._linear(colour), 1)
+    b.inputs['Emission Color'].default_value = (*metals._linear(colour), 1)
+    b.inputs['Emission Strength'].default_value = strength * 3.0
     return m

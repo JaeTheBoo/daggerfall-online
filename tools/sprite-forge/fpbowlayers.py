@@ -8,7 +8,8 @@ the eye, so the hands laid over the bow draw what is in front. Every set holds t
     python -I tools/sprite-forge/fpbowlayers.py --out public/art/studio/forge/WEAPON09 [--bows Long,Short]
         [--metals Iron,Daedric] [--hands Hands,Leather,Daedric] [--samples 128]
 
-Metal, plate and mail are rendered grey and the game dyes them: the bow by its metal, the hands by the gauntlets'."""
+Metal, plate and mail are rendered grey and the game dyes them: the bow by its metal, the hands by the gauntlets'. A
+metal the forge keeps in its own colours, as its armour, is graded in them and takes no dye (`own_grade`)."""
 import argparse
 import os
 import sys
@@ -22,6 +23,22 @@ SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON
 METALS = ('Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
 SETS = ('Leather', 'Chain') + METALS   # the armour sets, as the fists wear them (fistArmour.js)
 HANDS = 'Hands'   # the hands' layer: alone, the leather glove with nothing over it
+# the metals whose bow is graded as their armour's plate is up close (armour.py `CLOSE_UP`): elven's, dwarven's,
+# adamantium's and daedric's in the forge's own colours, never grey, so no dye touches them; silver's, ebony's and
+# orcish's still grey for their dye, held where their armour holds it. Iron's, steel's and mithril's keep the archive's
+OWN = ('Silver', 'Elven', 'Dwarven', 'Adamantium', 'Ebony', 'Orcish', 'Daedric')
+
+
+def own_grade(metal):
+    """The grade of `metal`'s bow, its limb's metal, its grip and its arrow's point, where it is graded as its armour
+    is: each frame's light share for share, by each face's tone, its texture laid back at half its contrast (a grip's
+    worked lumps, stretched texel by texel, came out as speckle). Empty where the archive's grade stands."""
+    if metal not in OWN:
+        return {}
+    import bpy  # noqa: F401  (armour.py reads mathutils, which Blender brings)
+    import armour
+    g = {**armour.CLOSE_UP[metal]['grade']['plate'], 'detail': [5, 0.5, 2.5]}
+    return {n: g for n in ('wrap', 'collar', 'head')}
 
 
 def layers(bows, metals, sets):
@@ -48,6 +65,10 @@ def render(out, samples, name, kind, metal, armour, hands):
             fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
             for n, g in fparmour.grades(armour).items():
                 fpforge.GRADE.setdefault(n, g)
+            own = fparmour.style(armour).get('grade', {})   # its own glove leather over the bow's (the brotherhood's
+            fpforge.GRADE.update({n: g for n, g in own.items() if n in ('gauntlet', 'boot')})   # black)
+        if not hands:
+            fpforge.GRADE.update(own_grade(metal))
         bow = tuple(n for n in names if n in fpbow.BOW_MATS)
         arms = tuple(n for n in names if n not in fpbow.BOW_MATS)
         eye = fpforge.Eye(spec, samples)

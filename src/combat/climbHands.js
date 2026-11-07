@@ -58,7 +58,15 @@ import { wrapAngle } from '../world/mat4.js'; // the one home for an angle into 
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js'; // AUDIT CLIMB-HANDS: the large HUD's bar, the classic sprite's own lift
 import { worldRectPx } from '../player/tapRay.js'; // CLIMB-HANDS II: the world's strip in canvas pixels (ROAD-E E5's one home)
 import { SETTINGS_DEFAULTS } from '../systems/settings/settingsDefaults.js'; // CLIMB-HANDS II: DFU's own FieldOfView, the lens a bare law sees through
-import { CLIMB_FORGE, CLIMB_FORGE_DIR, CLIMB_LAYERS, CLIMB_OUTFIT, climbFrameAt, climbFrameBox, climbFrameFile } from './climbForge.js';
+import {
+  CLIMB_FORGE,
+  CLIMB_FORGE_DIR,
+  CLIMB_LAYERS,
+  CLIMB_OUTFIT,
+  climbFrameAt,
+  climbFrameBox,
+  climbFrameFile,
+} from './climbForge.js';
 
 /** DFU's design surface (FPSWeapon's 320x200) - module-local: ui/native/nativePanel.js exports the names (audit24's ratchet). */
 const NATIVE_W = 320;
@@ -399,11 +407,11 @@ export class ClimbHands {
       if (Math.abs(this.letGo[s] - t) < 0.002) this.letGo[s] = t;
     }
     // a hand opens as it leaves its stone and closes on the next; one let go for the reach opens as it goes
-    const ko = 1 - Math.exp(-dt / HANDS.OPEN_TAU);
-    for (const s of SIDES) {
-      const t = clamp01(Math.max(this.openTo[s], this.letGo[s]));
-      this.open[s] += (t - this.open[s]) * ko;
-      if (Math.abs(this.open[s] - t) < 0.002) this.open[s] = t;
+    const openRate = 1 - Math.exp(-dt / HANDS.OPEN_TAU);
+    for (const side of SIDES) {
+      const openShare = clamp01(Math.max(this.openTo[side], this.letGo[side]));
+      this.open[side] += (openShare - this.open[side]) * openRate;
+      if (Math.abs(this.open[side] - openShare) < 0.002) this.open[side] = openShare;
     }
   }
 
@@ -557,7 +565,7 @@ export class ClimbHands {
         for (const s of SIDES) out[s] = [lerp(from(s)[0], 0, k), lerp(from(s)[1], 0, k)];
         // open as they come, closing on the hold; hands already up let go of theirs first
         const open = start ? bump(t / 0.45) : 1 - smooth((t - 0.3) / 0.15);
-        for (const s of SIDES) this.openTo[s] = open;
+        for (const side of SIDES) this.openTo[side] = open;
         if (t >= 0.45) this._land(m.speed ?? 0); // the pace the body came to it at (the motor's, on the move)
         break;
       }
@@ -662,9 +670,9 @@ export class ClimbHands {
         break;
       }
       default:
-        for (const s of SIDES) {
-          out[s] = [...from(s)];
-          this.openTo[s] = 0;
+        for (const side of SIDES) {
+          out[side] = [...from(side)];
+          this.openTo[side] = 0;
         }
         break;
     }
@@ -696,16 +704,16 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
       const bytes = fetchBytes
         ? await fetchBytes(file)
         : await (async () => {
-            const r = await fetch(climbArtUrl(file));
-            if (!r.ok) throw new Error(`${file}: ${r.status}`);
-            return new Uint8Array(await r.arrayBuffer());
+            const response = await fetch(climbArtUrl(file));
+            if (!response.ok) throw new Error(`${file}: ${response.status}`);
+            return new Uint8Array(await response.arrayBuffer());
           })();
       const img = await decode(bytes);
       if (!img?.width) throw new Error(`${file}: no picture`);
       tex.set(file, renderer.uploadTexture('img', `climbhands:${file}`, toScreenOrder(img))); // a PNG's rows are top-first: a screen quad wants them so (HT3)
     })().catch((e) => {
       const forgedFrame = file.startsWith(CLIMB_FORGE_DIR);
-      if (!forgedFrame || ![...failed].some((f) => f.startsWith(CLIMB_FORGE_DIR))) {
+      if (!forgedFrame || ![...failed].some((failedFile) => failedFile.startsWith(CLIMB_FORGE_DIR))) {
         console.warn('[climb hands] texture load failed', file, forgedFrame ? '(the paintings stand in)' : '', e);
       }
       failed.add(file);
@@ -716,8 +724,10 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
   /** A series' frame at `at` (0..1), a texture a layer, once every frame of each layer is in: a hand never shows half
    *  a series. */
   const forged = (series, at) => {
-    const layers = CLIMB_LAYERS.map((layer) => Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, wearing[layer])));
-    if (layers.some((files) => files.some((f) => failed.has(f)))) return null;
+    const layers = CLIMB_LAYERS.map((layer) =>
+      Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, wearing[layer])),
+    );
+    if (layers.some((files) => files.some((layerFile) => failed.has(layerFile)))) return null;
     const all = layers.map((files) => files.map(load));
     return all.every((t) => t.every(Boolean)) ? all.map((t) => t[climbFrameAt(series, at)]) : null;
   };
@@ -750,20 +760,20 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
       let drew = false;
       // each sprite its forged frame, its box grown by the frame's pad; else its painting in the painting's box
       const one = (b, art, series, at) => {
-        const f = forged(series, at);
-        if (f) {
+        const frames = forged(series, at);
+        if (frames) {
           const box = climbFrameBox(b, art, series);
-          for (const t of f) quad(t, box);
+          for (const layerFrame of frames) quad(layerFrame, box);
           drew = true;
           return;
         }
-        const t = load(art.file);
-        if (!t) return;
-        quad(t, b);
+        const texture = load(art.file);
+        if (!texture) return;
+        quad(texture, b);
         drew = true;
       };
       if (out.reach) one(out.reach, REACH_ART, CLIMB_FORGE.reach, out.reach.flex ?? 0);
-      for (const g of out.grips) one(g, GRIP_ART, CLIMB_FORGE.grip, g.open ?? 0);
+      for (const grip of out.grips) one(grip, GRIP_ART, CLIMB_FORGE.grip, grip.open ?? 0);
       return drew;
     },
   };

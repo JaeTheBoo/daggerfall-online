@@ -1051,7 +1051,7 @@ export class NodeGlintRenderer {
     gl.uniform3fv(U.uRight, r._bbRight);
     gl.uniform3fv(U.uUp, r._bbUp);
     gl.uniform4fv(U.uFlatWind, r._flatWind ?? ZERO4);
-    gl.uniform4fv(U.uShake, r._shake ?? ZERO4);   // a struck tree's outline shudders with it
+    gl.uniform4fv(U.uShake, r._shake ?? ZERO4); // a struck tree's outline shudders with it
     if (U.uWindfallAxis) {
       gl.uniform4fv(U.uWindfallSway, r._windfallSway ?? ZERO4);
       gl.uniform4fv(U.uWindfallAxis, r._windfallAxis ?? ZERO4);

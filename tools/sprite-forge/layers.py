@@ -39,6 +39,12 @@ from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_
                   build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
+import beastfolk  # noqa: E402
+import daggers3p  # noqa: E402
+import playing  # noqa: E402
+import onehand  # noqa: E402
+import shields3p  # noqa: E402
+import sheaths  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
 
@@ -82,9 +88,10 @@ BODIES = {
 # the dye each of its wardrobe's layers takes (DYE_COLORS)
 MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7}   # Daggerfall's mage's teal robe: Aquamarine
 MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
-# steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`): Daggerfall shades its mage's robe
-# deep, darker than a worn robe's light gives
-SHADES_OF = {486: {'plain_robes_hooded': 4, 'plain_robes_hooded_drape': 4}, 485: {'casual_cloak_hooded_drape': 3}}
+# steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
+# lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
+# lighter
+SHADES_OF = {486: {'plain_robes_hooded': 1, 'plain_robes_hooded_drape': 1}, 485: {'casual_cloak_hooded_drape': -2}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
                    'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
@@ -101,7 +108,8 @@ LOOKS_OF = {
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
-ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN}
+ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
+         **playing.PLAY, **onehand.ONEHAND}
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -115,7 +123,23 @@ CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
 SWORD_LAYERS = tuple(f'sword_{metal.lower()}' for metal in bows.METALS)
 AXE_LAYERS = tuple(f'axe_{metal.lower()}' for metal in bows.METALS)
 HELD_LAYERS = (*SWORD_LAYERS, *AXE_LAYERS)
+# the bard's instruments (playing.py), each drawn in its own playing alone
+INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
+# each kind of shield in each metal on the left arm (shields3p.py), drawn in the shield's animations alone (onehand.py),
+# and a second sword in the left fist, drawn in the twin animations alone
+SHIELD_METALS = (None, 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish',
+                 'Daedric')
+SHIELD_LAYERS = tuple(f'shield_{kind}_{(m or "plain").lower()}' for kind in ('buckler', 'round', 'kite', 'tower')
+                      for m in SHIELD_METALS)
+OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l')
+# the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
+SHEATH_LAYERS = ('sheath_dagger', 'scabbard_dagger', 'sheath_sword', 'scabbard_sword', 'sheath_greatsword',
+                 'scabbard_greatsword', 'sheath_axe', 'sheath_staff', 'sheath_bow', 'quiver')
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
+RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
+# a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
+# view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
+KEYED = {('female', 'walk')}
 
 
 def held_as(weapon):
@@ -125,17 +149,27 @@ def held_as(weapon):
 
 def weapon_anims(weapon):
     """The animations a weapon's layer is drawn in: the bow in its own, the spark in the spell, a staff in the staff's
-    and the forge's own, an axe or a sword in all the rest but the other's attack. The spell is cast with the left
-    hand, so whatever the right holds is drawn in it, the staff or a weapon held one-handed, upright where the staff
-    would stand; the spark is a layer of its own for any look."""
+    and the forge's own, an axe or a sword (a dagger is held as the sword) in all the rest but the other's attack.
+    The spell is cast with the left hand, so whatever the right holds is drawn in it, the staff or a weapon held
+    one-handed, upright where the staff would stand; the spark is a layer of its own for any look. An instrument is
+    drawn in its own playing, and no weapon is."""
+    weapon = daggers3p.held_as(weapon)   # a dagger where the sword is
+    if weapon in INSTRUMENT_LAYERS:
+        return [f'play_{weapon}']
+    if weapon in SHIELD_LAYERS:
+        return list(onehand.SHIELDED)
+    if weapon == 'sword_l':
+        return list(onehand.TWIN)
     if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
         return ['bow']
     if weapon == 'spark':
         return ['spell']
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN]
-    return [a for a in ANIMS if a != 'bow' and (a == 'spell' or a not in STAFF_ANIMS)
-            and a != f"attack_{'sword' if held_as(weapon) == 'axe' else 'axe'}"]
+    held = held_as(weapon)
+    return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
+            and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
+            and (a not in onehand.ONEHAND or held == 'sword')]   # one-handed, the sword alone
 
 
 def anim_of(rec_anim, weapon):
@@ -150,6 +184,7 @@ def load_body(body):
     """The body's fitted tables: its archive's proportions, colours, lights and grade, and its poses (the sword's
     attack from the archive whose sword it was fitted to). Gives (spec, fit by animation, keys by animation)."""
     b = BODIES[body]
+    poses.BODY[0] = body
     path = os.path.join(SPECS, f"{b['spec']}.json")
     spec = json.load(open(path))
     shape.load_shape(path.replace('.json', '-shape.json'))
@@ -197,14 +232,15 @@ def pose(anim, key, view, per, weapon=None):
     attack is the sword's, and the sword's reach keeps a carried point off the floor whichever weapon is carried. A
     staff's layer (`weapon`) is held as a staff in the forge's own animations, head up and standing on its foot."""
     fits, keys = per[anim]
-    name = anim.split('_')[0]   # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'
+    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own
+    name = anim if anim in playing.PLAY else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
     order = keys.get((name, view))
-    fitted = order is None or (key < len(order) and order[key] == key)
+    fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], anim) not in KEYED
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
 
 
@@ -226,6 +262,7 @@ class Bare(forge.Fighter):
         self.skins.append(b.shell('paint.face_hooded', painted_face(b, 'hooded', body == 'female'), z > model.FACE_Z,
                                   0.0015))
         self.axe = build_weapon(self.M, weapon)
+        self.off = []   # what the left hand holds besides (onehand.py): a shield or a second sword, set by a layer
         self.bow = build_bow(self.M)
         self.bow_kind = 'long'
         self.sparks = build_sparks()
@@ -292,12 +329,15 @@ class Layer:
     `drapes` are made again each frame over `over` (its own fighter, or the armour's envelope); its free objects (the
     drapes, the gauntlets' covers) are rastered as they stand."""
 
-    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=()):
+    def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=(),
+                 under=0.0):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         # the weapon its frames hold: a staff in the forge's own moves, an axe or a sword in the spell
-        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held_as(name)
-                       if name in ('axe', 'sword', *HELD_LAYERS) else 'crossbow' if name in CROSSBOW_LAYERS else None)
+        held = held_as(daggers3p.held_as(name))
+        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held if held in ('axe', 'sword')
+                       else 'crossbow' if name in CROSSBOW_LAYERS else None)
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
+        self.under = under   # how far behind it a drape may lie and still be drawn over it (a worn weapon's)
         self.casters = list(casters)   # unseen, but casting their shadow on it (a helm's on the face under it)
         names = {ob.name for ob in obs}
         sub = SimpleNamespace(
@@ -322,7 +362,8 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *HELD_LAYERS} | gear
+            *HELD_LAYERS, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS,
+            *daggers3p.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -334,6 +375,7 @@ def wardrobe_layers(body, classify, want=None):
     if clash:
         raise ValueError(f'wardrobe layers named as class layers: {sorted(clash)}')
     W = Dressed(body)
+    W.skins[0].woman = body == 'female'   # her garments where they differ from his (clothes.py WOMAN)
     E = None
     out = []
     for name in clothes.LAYERS:
@@ -400,7 +442,7 @@ def hang_over(fighter, name, drapes, under=None):
 def set_graded(ly, *args):
     """`render` a layer in its armour set's own grades (armour.SET_GRADE) over the run's, by the layer's name
     (`<piece>_<set>`), and the run's put back after."""
-    m = {k.lower(): k for k in armour.MATERIALS}.get(ly.name.rsplit('_', 1)[-1])
+    m = {k.lower(): k for k in armour.SETS}.get(ly.name.rsplit('_', 1)[-1])
     own = armour.SET_GRADE.get(m, {})
     was = {k: forge.GRADE.get(k) for k in own}
     forge.GRADE.update(own)
@@ -434,7 +476,10 @@ def armour_layers(body, classify, materials_=None):
                 continue
             out.append(Layer(f'{piece}_{m.lower()}', A, by.get(piece, []), classify, dye='metal',
                              order=clothes.ORDER['armour'], cover=ARMOUR_COVER))
-        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal', order=clothes.ORDER['skin']))
+        # a leather outfit's suit drawn over the skin wherever it lies within its own order of it (`under_order`): its
+        # sleeves show under small caps, and the shoulder's skin swells past it as the arm swings
+        out.append(Layer(f'under_{m.lower()}', A, [skins[0].ob], classify, dye='metal',
+                         order=armour.STYLE[m].get('under_order', clothes.ORDER['skin'])))
         if by.get('helm'):   # the face under the helm, painted as Daggerfall paints it: the brow and eyes in its shade
             b = A.skins[0]
             face = b.shell(f'paint.face_{m.lower()}', painted_face(b, m, body == 'female'), b.rest[:, 2] > model.FACE_Z,
@@ -471,8 +516,9 @@ def painted_face(b, name, woman):
     return materials.painted_face(FACE_SKIN, f'paint.face.{name.lower()}', marks, ny + 0.045)
 
 
-def build_layers(body, classify):
-    """Every layer of `body`: the bare body (its hands too), each gear group of each outfit, and the weapons."""
+def build_layers(body, classify, want=None):
+    """Every layer of `body`: the bare body (its hands too), each gear group of each outfit, and the weapons; of the
+    shields and the worn weapons, only when `want` (the layers asked for) names one, as they take long to make."""
     naked = {w: Bare(body, w) for w in ('axe', 'sword', 'staff')}   # the others lend their weapons alone
     skins = {sk.ob.name: sk.ob for sk in naked['axe'].skins}
     out = [Layer('body', naked['axe'], [skins['body']]
@@ -498,6 +544,30 @@ def build_layers(body, classify):
         made = {metal: build(holder.M, metal) for metal in bows.METALS}
         holder.arm_held([ob for obs in made.values() for ob in obs])
         out += [Layer(f'{kind}_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
+    holder = Bare(body, 'sword')   # a body holding every metal's dagger where the sword is, each in its own colours
+    made = {metal: daggers3p.build(metal) for metal in daggers3p.METALS}
+    holder.arm_staffs([ob for obs in made.values() for ob in obs])
+    out += [Layer(f'dagger_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
+    if not want or set(want) & set(SHEATH_LAYERS):   # the weapons worn on the body, clear of every armour set
+        holder = Bare(body, 'axe')
+        made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
+        worn = sheaths.hang_all(holder, made, sheaths.envelope_points(envelope(body)))
+        out += [Layer(name, holder, obs, classify, order=sheaths.ORDER, under=sheaths.UNDER)
+                for name, obs in worn.items()]
+    holder = Bare(body, 'sword')   # a body holding every shield on its left arm, each a layer, its metal its set's
+    for m in SHIELD_METALS if not want or set(want) & set(OFFHAND_LAYERS) else ():
+        A = armour.palette(m or 'Iron', holder.M)
+        for kind in ('buckler', 'round', 'kite', 'tower'):
+            obs = shields3p.build(kind, m, holder.M, A)
+            holder.off += obs
+            out.append(Layer(f'shield_{kind}_{(m or "plain").lower()}', holder, obs, classify, dye='metal'))
+    holder = Bare(body, 'sword')   # a second sword in the left fist
+    holder.off = build_weapon(holder.M, 'sword')
+    out.append(Layer('sword_l', holder, holder.off, classify))
+    holder = Bare(body, 'axe')   # a body holding every instrument, each a layer in its own colours
+    made = playing.build_instruments()
+    holder.arm_staffs([ob for obs in made.values() for ob in obs])
+    out += [Layer(kind, holder, obs, classify) for kind, obs in made.items()]
     for kind in BOW_KINDS:   # a body holding every metal's bow of a type, each bow a layer, its metal grey
         archer = Bare(body, 'axe')
         made = {metal: build_metal_bow(archer.M, metal, kind) for metal in bows.METALS}
@@ -513,6 +583,27 @@ def build_layers(body, classify):
     return out
 
 
+def swing(layer, anim, view, per):
+    """A layer's drapes that swing (drape.Cloak): each carried through `anim`'s keys in this view, from the body as
+    posed at each key, before any frame of it is drawn."""
+    swung = [d for d in layer.drapes if hasattr(d, 'carry')]
+    if not swung or all(getattr(d, 'carried', None) == (anim, view) for d in swung):
+        return
+    over = layer.over or layer.fighter
+    shots, Ws = {id(d): [] for d in swung}, []
+    for k in range(ANIMS[anim]):
+        p, gear = pose(anim, k, view, per, layer.weapon)
+        layer.fighter.place(p, gear)
+        if layer.over is not None:
+            over.place(p, gear)
+        Ws.append(layer.fighter.W)
+        for d in swung:
+            shots[id(d)].append(d.snapshot(layer.fighter.W, over))
+    for d in swung:
+        d.carry(shots[id(d)], anim, Ws)
+        d.carried = (anim, view)
+
+
 def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
@@ -526,6 +617,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
         layer.fighter.active = ({ob.name for ob in layer.obs} | {'body'}
                                 | {n for d in layer.drapes for n in getattr(d, 'needs', ())})
+    swing(layer, anim, view, per)   # a cloak carried through the whole animation in this view first
     layer.fighter.place(p, gear)   # its hands' fists, its weapon shown or not, the bow's string made
     if layer.drapes:   # its drapes hung again over the body as it stands, or over the armour's envelope
         over = layer.over or layer.fighter
@@ -534,6 +626,7 @@ def render(layer, anim, frame, view, per, tmp, names):
             for d in layer.drapes:
                 d.rigid = ('armour_',)
         for d in layer.drapes:
+            d.frame = frame
             d.update(layer.fighter.W, over)
     for ob in bpy.data.objects:
         if ob.type == 'MESH' and not layer.shows(ob):
@@ -570,7 +663,7 @@ def render(layer, anim, frame, view, per, tmp, names):
         # grey for the dye, however near grey it runs
         own = tuple(c for c in dyed if 'ramp' in (forge.GRADE.get(c) or {}))
         dyed = tuple(c for c in dyed if c not in own)
-        work = dyeable(work, ids, names, dyed)
+        work = dyeable(work, ids, names, dyed, banded=not RAW['cloth'])
         if own:   # and its lone glints taken out as the dyed metal's are
             work = despeck(work, ids, names, own)
     on = work[..., 3] > 0
@@ -590,10 +683,10 @@ def render(layer, anim, frame, view, per, tmp, names):
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
-def dyeable(work, ids, names, cls=('garb',)):
+def dyeable(work, ids, names, cls=('garb',), banded=True):
     """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal' and
-    'mail') laid exactly grey at its brightness, and every other texel nudged off grey: the game dyes grey and only
-    grey (forgeLayers.js)."""
+    'mail') laid exactly grey on its band's nearest step (`banded`, else at its own brightness), and every other
+    texel nudged off grey: the game dyes grey and only grey (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
@@ -601,10 +694,13 @@ def dyeable(work, ids, names, cls=('garb',)):
     cloth = on & np.isin(ids, [names.index(c) + 1 for c in cls if c in names]) & ((hi - lo) <= np.maximum(hi * 0.14, 6))
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
-    if 'metal' in cls:
+    # a metal on the steel band, a garment's cloth on Daggerfall's clothing band, each with its shadow under the foot
+    band = ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
+            (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
+    if band:
         from scipy import ndimage
-        # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint finer than
-        # a pixel reads as a sparkle, never as an edge
+        # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint or a
+        # seam finer than a pixel reads as a sparkle, never as an edge
         ring = np.ones((3, 3), bool)
         ring[1, 1] = False
         g = np.where(cloth, lum.astype(np.int16), -1)
@@ -614,14 +710,19 @@ def dyeable(work, ids, names, cls=('garb',)):
         whole = ndimage.minimum_filter(cloth.astype(np.uint8), size=3, mode='constant') > 0   # metal all round
         lum = np.where(whole & (g > hi_n + armour.SPECK), hi_n, np.where(whole & (g < lo_n - armour.SPECK), lo_n, lum))
         lum = lum.astype(np.uint8)
-        # each texel onto its nearest step of the steel band, grey at that step for the dye; darker than the band's
-        # foot, shadow in the palette's blacks at its own light (a speck or a hairline of it stays on the band's foot,
-        # where a black dot on a bright ramp is noise)
-        band = np.asarray(armour.STEEL_BAND, float)
-        step = np.abs(lum[..., None].astype(float) - band).argmin(axis=-1)
+        # each texel onto its nearest step of the band, grey at that step for the dye; darker than the band's foot,
+        # shadow in the palette's blacks at its own light (a speck stays on the band's foot, where a black dot on a
+        # bright ramp is noise; so does a metal's hairline, where cloth's crease folds into black as Daggerfall's do)
+        steps, shadow = np.asarray(band[0], float), band[1]
+        step = np.abs(lum[..., None].astype(float) - steps).argmin(axis=-1)
         g = (step * 16 + 8).astype(np.uint8)
         out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = g[cloth]
-        deep = ndimage.binary_opening(cloth & (lum < armour.METAL_SHADOW), np.ones((2, 2), bool))
+        dark = cloth & (lum < shadow)
+        if 'garb' in cls:
+            parts, _ = ndimage.label(dark, np.ones((3, 3), bool))
+            deep = dark & (np.bincount(parts.ravel())[parts] >= clothes.CREASE)
+        else:
+            deep = ndimage.binary_opening(dark, np.ones((2, 2), bool))
         out[deep, 0] = out[deep, 1] = lum[deep]
         out[deep, 2] = np.minimum(lum[deep].astype(np.int16) + 2, 255).astype(np.uint8)   # never quite grey: undyed
     other = on & ~cloth
@@ -694,9 +795,11 @@ def main():
     ap.add_argument('--anims', default='')
     ap.add_argument('--layers', default='')
     ap.add_argument('--samples', type=int, default=64)
-    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour'),
-                    help="the classic outfits' gear, the wardrobe's garments, or the armour sets")
+    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast'),
+                    help="the classic outfits' gear, the wardrobe's garments, the armour sets, or the beast races")
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
+    ap.add_argument('--ungraded', action='store_true',
+                    help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
     args = ap.parse_args()
     spec, per = load_body(args.body)
     poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)
@@ -705,8 +808,10 @@ def main():
     stage.setup(args.samples)
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
-    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
-    names = sorted([*probe.M, 'garb', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob'])
+    # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
+    # the brotherhood's crimson leather, graded on its own
+    names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
+                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -715,13 +820,23 @@ def main():
     want_layers = {n for n in args.layers.split(',') if n}
     if args.set == 'wardrobe':
         layers = wardrobe_layers(args.body, classify, want_layers)
+        RAW['cloth'] = args.ungraded
+        if not args.ungraded:
+            forge.GRADE.setdefault('garb', clothes.CLOTH_GRADE)     # its cloth onto Daggerfall's, shadow and all
+            forge.GRADE.setdefault('accent', clothes.CLOTH_GRADE)   # an accent's light as the cloth's, in its own hue
+            forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # its belts, shoes and boots as the armour's
     elif args.set == 'armour':
         layers = armour_layers(args.body, classify, [m for m in args.materials.split(',') if m] or None)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # the armour's own leather, not the outfits'
         forge.GRADE.setdefault('armourmail', armour.MAIL_GRADE)   # its mail on either body, not the outfit's own
+    elif args.set == 'beast':
+        layers = beastfolk.beast_layers(args.body, classify)
+        forge.GRADE.update(beastfolk.grades(args.body))   # each hide onto its race's own colours
     else:
-        layers = build_layers(args.body, classify)
-    want_anims = [a for a in (args.anims.split(',') if args.anims else ANIMS)]
+        layers = build_layers(args.body, classify, want_layers)
+        forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # a worn weapon's sheath, as the armour's leather
+    # the one-handed animations (onehand.py) only when named: a run of every animation draws them for no layer yet
+    want_anims = args.anims.split(',') if args.anims else [a for a in ANIMS if a not in onehand.ONEHAND]
     out = os.path.join(args.out, args.body)
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(tempfile.mkdtemp(), 'l.png')
@@ -730,7 +845,8 @@ def main():
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-                                                        *HELD_LAYERS, 'spark')
+                                                        *HELD_LAYERS, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
+                                                        *daggers3p.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
@@ -744,8 +860,15 @@ def main():
         if (want_layers or args.set != 'classic') and anim in cells:   # a layer drawn later keeps its animation's cell
             cell, root = cells[anim]['cell'], cells[anim]['root']
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
+        own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
+        # a worn weapon past the animation's cell (a staff's head over the body's) has a cell of its own, round it
+        worn = beastfolk.own_cells({n: rows for n, rows in works.items() if n in SHEATH_LAYERS}, cell, root)
+        own.update({n: got for n, got in worn.items() if list(got) != [cell, root]})
         for name, rows in works.items():
-            rgba, zimg = strip(rows, cell, root)
+            rgba, zimg = strip(rows, *own.get(name, (cell, root)))
+            if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `layerCellOf`)
+                index['bodies'][args.body].setdefault('cells', {}).setdefault(name, {})[anim] = {
+                    'frames': ANIMS[anim], 'cell': own[name][0], 'root': own[name][1]}
             stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
             stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
             drawn.setdefault(name, [])
@@ -756,6 +879,8 @@ def main():
                 index.setdefault('order', {})[name] = ly.order
             if ly.cover:   # and over what is worn under it on the torso, by this much
                 index.setdefault('cover', {})[name] = ly.cover
+            if ly.under:   # and under a drape this far behind it (a worn weapon under a cloak)
+                index.setdefault('under', {})[name] = ly.under
             if ly.dye:   # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp
                 for key in ('dye', 'metal') if ly.dye == 'metal' else ('dye',):
                     index.setdefault(key, [])
@@ -799,7 +924,7 @@ def write_index(index, body):
         for num, look in index.get('looks', {}).items():
             if look['body'] == body:
                 looks[num] = look
-        for key in ('order', 'cover'):
+        for key in ('order', 'cover', 'under'):
             if index.get(key):
                 now.setdefault(key, {}).update(index[key])
         for key in ('dye', 'metal'):

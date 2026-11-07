@@ -64,6 +64,27 @@ export const FULL_SKIRT = new Set(['evening_gown', 'day_gown', 'casual_dress', '
 export const HOOD_DOWN = Object.freeze({ casual_cloak_hooded: 'casual_cloak', formal_cloak_hooded: 'formal_cloak',
   plain_robes_hooded: 'plain_robes' });
 
+/** Each weapon template's place on the body while it is not in the hand (tools/sprite-forge/sheaths.py): a dagger or a
+ *  sword at the left hip, a great sword, an axe, a staff or a bow on the back. Maces, flails and hammers have none. */
+export const SHEATH_OF_TEMPLATE = Object.freeze({ 113: 'dagger', 114: 'dagger', 115: 'staff', 116: 'sword', 117: 'sword',
+  118: 'sword', 119: 'sword', 120: 'sword', 121: 'sword', 122: 'greatsword', 123: 'greatsword', 127: 'axe', 128: 'axe',
+  129: 'bow', 130: 'bow' });
+
+/** What stays on the body while each kind is in the hand: the empty sheath, or the bow's quiver. */
+const DRAWN_LEAVES = Object.freeze({ dagger: 'scabbard_dagger', sword: 'scabbard_sword',
+  greatsword: 'scabbard_greatsword', bow: 'quiver' });
+
+/**
+ * The layer the weapon in the right hand is worn as on the body: sheathed (`sheath_<kind>`), or while it is drawn its
+ * empty sheath or its quiver; null for none, or with no such layer drawn. @param {any} weapon
+ * @param {boolean} drawnOut @param {Record<string, string[]>} drawn the body's layers
+ */
+export function sheathOf(weapon, drawnOut, drawn) {
+  const kind = SHEATH_OF_TEMPLATE[weapon?.templateIndex];
+  const layer = !kind ? null : drawnOut ? DRAWN_LEAVES[kind] ?? null : `sheath_${kind}`;
+  return layer && drawn[layer] ? layer : null;
+}
+
 /** The slots a character's clothing and armour are worn in. */
 const WORN = [EQUIP_SLOTS.Head, EQUIP_SLOTS.Cloak1, EQUIP_SLOTS.Cloak2, EQUIP_SLOTS.ChestClothes,
   EQUIP_SLOTS.ChestArmor, EQUIP_SLOTS.LegsClothes, EQUIP_SLOTS.LegsArmor, EQUIP_SLOTS.Feet, EQUIP_SLOTS.Gloves,
@@ -100,21 +121,21 @@ export function garmentsOf(item) {
 }
 
 /**
- * The look of what is worn: the layers its gear stacks (`drawn`: the body's) and each dyeable layer's dye, an
- * armour's its metal's (`metalDye`). A hood lies down under a helm, the face painted in its shade (`face_<set>`); a
- * drape hangs over armour, else clear of a skirt to the ankles; the set's padding lies under bare plate.
+ * The look of what is worn: its layers and dyes (an armour's its metal's, `metalDye`) and the right hand's weapon on
+ * the body (`sheathOf`). A helm lays a hood down; a drape hangs over armour; padding lies under bare plate.
  * @param {any} slots an equip table's slots
  * @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json `bodies.<body>.layers`)
+ * @param {boolean} [drawnOut] the right hand's weapon is drawn: its empty sheath is worn, not the sheathed weapon
  * @returns {{ gear: string[], dyes: Record<string, number> }}
  */
-export function wornLook(slots, drawn) {
+export function wornLook(slots, drawn, drawnOut = false) {
   const items = WORN.map((slot) => slots?.[slot]).filter(Boolean);
   const armour = items.filter((it) => ARMOUR_PIECE[it.templateIndex] && armourSet(it));
   const clothes = items.filter((it) => GARMENTS_OF_TEMPLATE[it.templateIndex]);
   const helm = armour.find((it) => ARMOUR_PIECE[it.templateIndex] === 'helm');
   const helmed = !!helm;
   const plated = armour.some((it) => ['cuirass', 'greaves', 'boots'].includes(ARMOUR_PIECE[it.templateIndex]));
-  const skirted = clothes.some((it) => garmentsOf(it).some((g) => FULL_SKIRT.has(g)));
+  const skirted = clothes.some((it) => garmentsOf(it).some((garment) => FULL_SKIRT.has(garment)));
   const hangs = plated ? (skirted ? ['plated_skirted', 'plated'] : ['plated']) : skirted ? ['skirted', 'drape'] : ['drape'];
   const gear = [];
   const dyes = {};
@@ -131,9 +152,11 @@ export function wornLook(slots, drawn) {
     for (const garment of garmentsOf(it)) {
       const name = helmed ? (HOOD_DOWN[garment] ?? garment) : garment;
       add(name, it.dye);
-      const hang = hangs.map((h) => `${name}_${h}`).find((layer) => drawn[layer]);
+      const hang = hangs.map((hangName) => `${name}_${hangName}`).find((layer) => drawn[layer]);
       if (hang) add(hang, it.dye);
     }
   }
+  const sheath = sheathOf(slots?.[EQUIP_SLOTS.RightHand], drawnOut, drawn);
+  if (sheath) add(sheath);
   return { gear, dyes };
 }

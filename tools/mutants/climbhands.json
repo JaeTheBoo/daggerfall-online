@@ -701,8 +701,8 @@
   {
     "name": "CLIMBFORGE-pad-not-mirrored",
     "file": "src/combat/climbForge.js",
-    "old": "  const left = b.flip ? r : l,",
-    "new": "  const left = l,",
+    "old": "  const left = b.flip ? padRight : padLeft,",
+    "new": "  const left = padLeft,",
     "tests": [
       "test/combat/climbforge.test.js"
     ]
@@ -710,8 +710,8 @@
   {
     "name": "CLIMBFORGE-open-not-eased-to-letgo",
     "file": "src/combat/climbHands.js",
-    "old": "      const t = clamp01(Math.max(this.openTo[s], this.letGo[s]));",
-    "new": "      const t = clamp01(this.openTo[s]);",
+    "old": "      const openShare = clamp01(Math.max(this.openTo[side], this.letGo[side]));",
+    "new": "      const openShare = clamp01(this.openTo[side]);",
     "tests": [
       "test/combat/climbforge.test.js"
     ]

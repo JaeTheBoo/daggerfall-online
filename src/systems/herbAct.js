@@ -128,7 +128,17 @@ export function createHerbAct({
      * @param {{ held?: boolean, attack?: boolean, view?: { yaw: number, pitch: number }, pos?: { x: number, z: number },
      *   aim?: { yaw: number, pitch: number }|null, points?: ReadonlyArray<ReadonlyArray<number>>|null }} input
      */
-    tick(dt, { held = true, attack = false, view = { yaw: 0, pitch: 0 }, pos = { x: 0, z: 0 }, aim = null, points = null } = {}) {
+    tick(
+      dt,
+      {
+        held = true,
+        attack = false,
+        view = { yaw: 0, pitch: 0 },
+        pos = { x: 0, z: 0 },
+        aim = null,
+        points = null,
+      } = {},
+    ) {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
       st.reach = Math.max(0, st.reach - step);
       if (st.done || st.cancelled) return st;

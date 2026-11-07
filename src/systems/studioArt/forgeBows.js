@@ -18,7 +18,7 @@ export const FORGE_BOW_LAYERS = Object.freeze(
 );
 /** The last of the forged bows' archives. */
 export const FORGE_BOWS_LAST = FORGE_BOWS_ARCHIVE + FORGE_BOW_LAYERS.length * 512 - 1;
-const kindOf = (t) => (t === WEAPONS.Long_Bow ? 'long' : t === WEAPONS.Short_Bow ? 'short' : null);
+const kindOf = (template) => (template === WEAPONS.Long_Bow ? 'long' : template === WEAPONS.Short_Bow ? 'short' : null);
 
 /** A bow item's layer (`bow_long_iron`), or null for anything not a bow (and a metal past the forge's). @param {any} item */
 export function forgeBowLayerOf(item) {

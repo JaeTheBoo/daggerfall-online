@@ -44,6 +44,7 @@ class Fighter:
         self.M = palette()
         self.parts, self.skins, self.hands = model.build_body(self.M, outfit)
         self.axe = build_weapon(self.M, weapon)   # the weapon in the right hand, whatever it is
+        self.off = []   # what the left hand holds besides (onehand.py): a shield or a second sword, set by a layer
         self.bow = build_bow(self.M)
         self.bow_kind = 'long'
         self.sparks = build_sparks()   # the spell's spark at each size, shown where a frame casts it
@@ -92,11 +93,11 @@ class Fighter:
         for ob in self.extra:
             bpy.data.objects.remove(ob, do_unlink=True)
         self.extra = []
-        axe_m = gear.get('axe')
-        self.show(self.axe, axe_m is not None)
-        if axe_m is not None:
-            for ob in self.axe:
-                ob.matrix_world = axe_m
+        for obs, m in ((self.axe, gear.get('axe')), (getattr(self, 'off', []), gear.get('off'))):
+            self.show(obs, m is not None)
+            if m is not None:
+                for ob in obs:
+                    ob.matrix_world = m
         spark = gear.get('spark')   # (where, its size): the one that size shown there, the others hidden
         for size, ob in enumerate(self.sparks, 1):
             ob.hide_render = not spark or spark[1] != size

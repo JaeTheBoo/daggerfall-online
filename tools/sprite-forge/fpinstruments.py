@@ -128,15 +128,17 @@ def grade_path(kind):
     return os.path.join(SPECS, f'{kind.upper()}-grade.json')
 
 
-def render(kind, samples):
+def render(kind, samples, keep=True):
     """Every frame of an instrument, graded: {state: [screen...]} in the spec's order. Its own materials' grade, read
-    off this bare render (`tones`), is kept beside its spec, so every armour set's frames take the same one."""
+    off this bare render (`tones`), is kept beside its spec (`keep`; never a preview's), so every armour set's frames
+    take the same one."""
     spec, eye = setup(kind, samples)
     part = fpforge.part_of(spec, spec['records'][0])
     frames = frames_of(spec)
     own = tones(eye, kind, frames, part)
-    with open(grade_path(kind), 'w') as fh:
-        fh.write(json.dumps(own, separators=(',', ':')) + '\n')
+    if keep:
+        with open(grade_path(kind), 'w') as fh:
+            fh.write(json.dumps(own, separators=(',', ':')) + '\n')
     fpforge.GRADE.update(own)
     out = {}
     for r, f, state, pose in frames:
@@ -256,7 +258,7 @@ def main():
         if args.sets_only:
             armour_pass(kind, sets, args.out, args.samples)
             continue
-        states, eye, part = render(kind, args.samples)
+        states, eye, part = render(kind, args.samples, keep=bool(args.out))
         if args.preview:
             os.makedirs(args.preview, exist_ok=True)
             for state, screens in states.items():

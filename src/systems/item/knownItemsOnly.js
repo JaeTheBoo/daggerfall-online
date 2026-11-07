@@ -14,6 +14,7 @@ import '../gate/gateSpoils.js';
 import '../gems.js';
 import '../handWraps.js';
 import '../iliac/iliacItems.js';
+import '../instruments/instrumentItems.js';
 import '../legacy/heirloom.js';
 import '../livingWorld/keepsake.js';
 import '../lockpick/lockpickItem.js';

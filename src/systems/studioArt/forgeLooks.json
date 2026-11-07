@@ -134,6 +134,50 @@
       106
      ]
     },
+    "play_flute": {
+     "cell": [
+      83,
+      120
+     ],
+     "frames": 4,
+     "root": [
+      41,
+      118
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      79,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      39,
+      114
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      53,
+      120
+     ],
+     "frames": 4,
+     "root": [
+      26,
+      118
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      87,
+      120
+     ],
+     "frames": 4,
+     "root": [
+      43,
+      118
+     ]
+    },
     "spell": {
      "cell": [
       171,
@@ -147,13 +191,13 @@
     },
     "walk": {
      "cell": [
-      139,
-      122
+      125,
+      120
      ],
      "frames": 4,
      "root": [
-      69,
-      116
+      62,
+      115
      ]
     },
     "walk_staff": {
@@ -177,6 +221,465 @@
       82,
       151
      ]
+    }
+   },
+   "cells": {
+    "body_argonian": {
+     "attack_axe": {
+      "cell": [
+       165,
+       147
+      ],
+      "frames": 6,
+      "root": [
+       82,
+       141
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       159,
+       163
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       167,
+       140
+      ],
+      "frames": 6,
+      "root": [
+       83,
+       134
+      ]
+     },
+     "bow": {
+      "cell": [
+       121,
+       141
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       134
+      ]
+     },
+     "breathe": {
+      "cell": [
+       102,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       112
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       150
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       145
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       141
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle": {
+      "cell": [
+       137,
+       123
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       117
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       83,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "parry": {
+      "cell": [
+       109,
+       114
+      ],
+      "frames": 3,
+      "root": [
+       48,
+       106
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       92,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       118
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       90,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       39,
+       114
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       77,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       118
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       94,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       118
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       162
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       121
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       115
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
+    "body_khajiit": {
+     "attack_axe": {
+      "cell": [
+       165,
+       145
+      ],
+      "frames": 6,
+      "root": [
+       82,
+       141
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       159,
+       162
+      ],
+      "frames": 6,
+      "root": [
+       79,
+       157
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       167,
+       140
+      ],
+      "frames": 6,
+      "root": [
+       83,
+       134
+      ]
+     },
+     "bow": {
+      "cell": [
+       121,
+       139
+      ],
+      "frames": 4,
+      "root": [
+       60,
+       134
+      ]
+     },
+     "breathe": {
+      "cell": [
+       99,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       113
+      ]
+     },
+     "death": {
+      "cell": [
+       317,
+       122
+      ],
+      "frames": 6,
+      "root": [
+       158,
+       110
+      ]
+     },
+     "fallen": {
+      "cell": [
+       309,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       150
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       145
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       155,
+       140
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       137
+      ]
+     },
+     "idle": {
+      "cell": [
+       137,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       68,
+       117
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       79,
+       136
+      ],
+      "frames": 1,
+      "root": [
+       39,
+       131
+      ]
+     },
+     "parry": {
+      "cell": [
+       97,
+       113
+      ],
+      "frames": 3,
+      "root": [
+       48,
+       109
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       118
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       79,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       39,
+       116
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       53,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       26,
+       118
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       118
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       160
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       156
+      ]
+     },
+     "walk": {
+      "cell": [
+       125,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       115
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       109,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       54,
+       148
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
+    "sheath_staff": {
+     "walk": {
+      "cell": [
+       125,
+       124
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       119
+      ]
+     }
     }
    },
    "layers": {
@@ -243,7 +746,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "belt": [
      "walk",
@@ -266,7 +773,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "body": [
      "walk",
@@ -284,7 +795,55 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "body_argonian": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "body_khajiit": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "boots": [
      "walk",
@@ -297,6 +856,11 @@
      "fallen"
     ],
     "boots_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -326,7 +890,17 @@
      "attack_axe",
      "idle"
     ],
+    "boots_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "boots_iron": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_knights": [
      "walk",
      "attack_axe",
      "idle"
@@ -342,6 +916,11 @@
      "fallen"
     ],
     "boots_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -362,6 +941,11 @@
      "idle"
     ],
     "boots_steel": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_thieves": [
      "walk",
      "attack_axe",
      "idle"
@@ -440,7 +1024,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "brassiere": [
      "walk",
@@ -661,7 +1249,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "crossbow_dwarven": [
      "bow"
@@ -692,9 +1284,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "cuirass_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "cuirass_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -724,12 +1325,27 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "cuirass_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "cuirass_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -753,6 +1369,23 @@
      "walk",
      "attack_axe",
      "idle"
+    ],
+    "cuirass_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "day_gown": [
      "walk",
@@ -885,9 +1518,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -917,6 +1559,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_hooded": [
      "walk",
      "attack_axe",
@@ -930,14 +1577,28 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "face_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -962,6 +1623,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "fancy_armbands": [
      "walk",
      "attack_axe",
@@ -971,6 +1637,9 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "flute": [
+     "play_flute"
     ],
     "formal_brassiere": [
      "walk",
@@ -1127,6 +1796,11 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_chain": [
      "walk",
      "attack_axe",
@@ -1152,12 +1826,27 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "gauntlets_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "gauntlets_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -1182,7 +1871,17 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -1212,12 +1911,27 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "greaves_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -1242,6 +1956,11 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm": [
      "walk",
      "attack_axe",
@@ -1253,9 +1972,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -1285,6 +2013,11 @@
      "attack_axe",
      "idle"
     ],
+    "helm_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_horned": [
      "walk",
      "attack_axe",
@@ -1296,14 +2029,28 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "helm_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -1328,6 +2075,11 @@
      "attack_axe",
      "idle"
     ],
+    "helm_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "hood": [
      "walk",
      "attack_axe",
@@ -1339,7 +2091,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "khajiit_suit": [
      "walk",
@@ -1392,7 +2148,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loin_panels": [
      "walk",
@@ -1405,7 +2165,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loincloth": [
      "walk",
@@ -1543,6 +2307,9 @@
      "death",
      "fallen"
     ],
+    "lute": [
+     "play_lute"
+    ],
     "open_tunic": [
      "walk",
      "attack_axe",
@@ -1564,9 +2331,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "pauldrons_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -1591,12 +2367,27 @@
      "attack_axe",
      "idle"
     ],
+    "pauldrons_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "pauldrons_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -1617,6 +2408,11 @@
      "idle"
     ],
     "pauldrons_steel": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_thieves": [
      "walk",
      "attack_axe",
      "idle"
@@ -1751,6 +2547,16 @@
      "death",
      "fallen"
     ],
+    "quiver": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "recorder": [
+     "play_recorder"
+    ],
     "reversible_tunic": [
      "walk",
      "attack_axe",
@@ -1800,6 +2606,51 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "scabbard_dagger": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_greatsword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_sword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "sheath_axe": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger": [
+     "walk",
+     "idle"
+    ],
+    "sheath_greatsword": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff": [
+     "walk",
+     "idle"
+    ],
+    "sheath_sword": [
+     "walk",
+     "idle"
     ],
     "shirt_long_deep": [
      "walk",
@@ -2170,6 +3021,9 @@
      "death",
      "fallen"
     ],
+    "tambourine": [
+     "play_tambourine"
+    ],
     "thigh_plates": [
      "walk",
      "attack_axe",
@@ -2181,7 +3035,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "tights": [
      "walk",
@@ -2239,9 +3097,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "under_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -2271,12 +3138,27 @@
      "attack_axe",
      "idle"
     ],
+    "under_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "under_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -2297,6 +3179,11 @@
      "idle"
     ],
     "under_steel": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_thieves": [
      "walk",
      "attack_axe",
      "idle"
@@ -2477,6 +3364,50 @@
       108
      ]
     },
+    "play_flute": {
+     "cell": [
+      83,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      41,
+      114
+     ]
+    },
+    "play_lute": {
+     "cell": [
+      81,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      40,
+      114
+     ]
+    },
+    "play_recorder": {
+     "cell": [
+      55,
+      116
+     ],
+     "frames": 4,
+     "root": [
+      27,
+      114
+     ]
+    },
+    "play_tambourine": {
+     "cell": [
+      87,
+      115
+     ],
+     "frames": 4,
+     "root": [
+      43,
+      113
+     ]
+    },
     "spell": {
      "cell": [
       167,
@@ -2522,6 +3453,500 @@
      ]
     }
    },
+   "cells": {
+    "body_argonian": {
+     "attack_axe": {
+      "cell": [
+       161,
+       150
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       159
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       171,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       132
+      ]
+     },
+     "bow": {
+      "cell": [
+       127,
+       138
+      ],
+      "frames": 4,
+      "root": [
+       63,
+       132
+      ]
+     },
+     "breathe": {
+      "cell": [
+       99,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       50
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       38
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       145
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       140
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       137
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       117
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       111
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       134
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "parry": {
+      "cell": [
+       109,
+       116
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       89,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       114
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       88,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       114
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       75,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       114
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       92,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       113
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       159
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       118
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       112
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
+    "body_khajiit": {
+     "attack_axe": {
+      "cell": [
+       161,
+       147
+      ],
+      "frames": 6,
+      "root": [
+       80,
+       144
+      ]
+     },
+     "attack_staff": {
+      "cell": [
+       181,
+       157
+      ],
+      "frames": 6,
+      "root": [
+       90,
+       153
+      ]
+     },
+     "attack_sword": {
+      "cell": [
+       171,
+       136
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       132
+      ]
+     },
+     "bow": {
+      "cell": [
+       127,
+       136
+      ],
+      "frames": 4,
+      "root": [
+       63,
+       132
+      ]
+     },
+     "breathe": {
+      "cell": [
+       97,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       48,
+       112
+      ]
+     },
+     "death": {
+      "cell": [
+       319,
+       117
+      ],
+      "frames": 6,
+      "root": [
+       159,
+       105
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       46
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       34
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       144
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       140
+      ]
+     },
+     "hurt_staff": {
+      "cell": [
+       161,
+       135
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       133
+      ]
+     },
+     "idle": {
+      "cell": [
+       139,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       111
+      ]
+     },
+     "idle_staff": {
+      "cell": [
+       87,
+       134
+      ],
+      "frames": 1,
+      "root": [
+       43,
+       130
+      ]
+     },
+     "parry": {
+      "cell": [
+       99,
+       112
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       108
+      ]
+     },
+     "play_flute": {
+      "cell": [
+       83,
+       117
+      ],
+      "frames": 4,
+      "root": [
+       41,
+       115
+      ]
+     },
+     "play_lute": {
+      "cell": [
+       81,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       40,
+       114
+      ]
+     },
+     "play_recorder": {
+      "cell": [
+       55,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       27,
+       114
+      ]
+     },
+     "play_tambourine": {
+      "cell": [
+       87,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       43,
+       114
+      ]
+     },
+     "spell": {
+      "cell": [
+       167,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       83,
+       153
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     },
+     "walk_staff": {
+      "cell": [
+       111,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       55,
+       145
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       154
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       151
+      ]
+     }
+    },
+    "sheath_bow": {
+     "idle": {
+      "cell": [
+       139,
+       115
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       112
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       113
+      ]
+     }
+    },
+    "sheath_staff": {
+     "idle": {
+      "cell": [
+       139,
+       119
+      ],
+      "frames": 1,
+      "root": [
+       69,
+       116
+      ]
+     },
+     "walk": {
+      "cell": [
+       141,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       70,
+       119
+      ]
+     }
+    }
+   },
    "layers": {
     "anticlere_surcoat": [
      "walk",
@@ -2558,7 +3983,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "armbands": [
      "walk",
@@ -2608,7 +4037,55 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "body_argonian": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "body_khajiit": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "bow",
+     "walk_staff",
+     "attack_staff",
+     "hurt_staff",
+     "idle_staff",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "boots": [
      "walk",
@@ -2623,6 +4100,11 @@
      "warcry"
     ],
     "boots_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -2652,7 +4134,17 @@
      "attack_axe",
      "idle"
     ],
+    "boots_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "boots_iron": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_knights": [
      "walk",
      "attack_axe",
      "idle"
@@ -2676,7 +4168,16 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
+    ],
+    "boots_mages": [
+     "walk",
+     "attack_axe",
+     "idle"
     ],
     "boots_mithril": [
      "walk",
@@ -2694,6 +4195,11 @@
      "idle"
     ],
     "boots_steel": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "boots_thieves": [
      "walk",
      "attack_axe",
      "idle"
@@ -2772,7 +4278,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "brassiere": [
      "walk",
@@ -2945,7 +4455,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "coif_neck": [
      "walk",
@@ -2958,7 +4472,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "collar": [
      "walk",
@@ -2971,7 +4489,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "crossbow_dwarven": [
      "bow"
@@ -3002,7 +4524,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "cuirass": [
      "walk",
@@ -3015,9 +4541,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "cuirass_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "cuirass_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -3047,12 +4582,27 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "cuirass_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "cuirass_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3076,6 +4626,23 @@
      "walk",
      "attack_axe",
      "idle"
+    ],
+    "cuirass_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ],
     "day_gown": [
      "walk",
@@ -3189,9 +4756,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -3221,6 +4797,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_hooded": [
      "walk",
      "attack_axe",
@@ -3234,14 +4815,28 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "face_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "face_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "face_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3266,6 +4861,11 @@
      "attack_axe",
      "idle"
     ],
+    "face_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "fancy_armbands": [
      "walk",
      "attack_axe",
@@ -3273,6 +4873,9 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "flute": [
+     "play_flute"
     ],
     "formal_brassiere": [
      "walk",
@@ -3399,6 +5002,11 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_chain": [
      "walk",
      "attack_axe",
@@ -3424,12 +5032,27 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "gauntlets_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "gauntlets_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3454,7 +5077,17 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -3484,12 +5117,27 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "greaves_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "greaves_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3514,6 +5162,11 @@
      "attack_axe",
      "idle"
     ],
+    "greaves_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm": [
      "walk",
      "attack_axe",
@@ -3525,9 +5178,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -3553,7 +5215,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "helm_dwarven": [
      "walk",
@@ -3570,12 +5236,27 @@
      "attack_axe",
      "idle"
     ],
+    "helm_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "helm_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "helm_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3600,6 +5281,11 @@
      "attack_axe",
      "idle"
     ],
+    "helm_thieves": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "hood": [
      "walk",
      "attack_axe",
@@ -3611,7 +5297,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "khajiit_suit": [
      "walk",
@@ -3656,7 +5346,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "loincloth": [
      "walk",
@@ -3758,6 +5452,9 @@
      "idle",
      "bow"
     ],
+    "lute": [
+     "play_lute"
+    ],
     "mail": [
      "walk",
      "attack_axe",
@@ -3769,7 +5466,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "open_tunic": [
      "walk",
@@ -3790,9 +5491,18 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "pauldrons_adamantium": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_brotherhood": [
      "walk",
      "attack_axe",
      "idle"
@@ -3817,12 +5527,27 @@
      "attack_axe",
      "idle"
     ],
+    "pauldrons_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "pauldrons_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "pauldrons_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -3843,6 +5568,11 @@
      "idle"
     ],
     "pauldrons_steel": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_thieves": [
      "walk",
      "attack_axe",
      "idle"
@@ -3971,6 +5701,16 @@
      "idle",
      "bow"
     ],
+    "quiver": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "recorder": [
+     "play_recorder"
+    ],
     "reversible_tunic": [
      "walk",
      "attack_axe",
@@ -4010,6 +5750,51 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "scabbard_dagger": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_greatsword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "scabbard_sword": [
+     "walk",
+     "attack_axe",
+     "attack_sword",
+     "idle",
+     "bow"
+    ],
+    "sheath_axe": [
+     "walk",
+     "idle"
+    ],
+    "sheath_bow": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger": [
+     "walk",
+     "idle"
+    ],
+    "sheath_greatsword": [
+     "walk",
+     "idle"
+    ],
+    "sheath_staff": [
+     "walk",
+     "idle"
+    ],
+    "sheath_sword": [
+     "walk",
+     "idle"
     ],
     "shirt_long_deep": [
      "walk",
@@ -4348,6 +6133,9 @@
      "idle",
      "bow"
     ],
+    "tambourine": [
+     "play_tambourine"
+    ],
     "tights": [
      "walk",
      "attack_axe",
@@ -4385,6 +6173,11 @@
      "attack_axe",
      "idle"
     ],
+    "under_brotherhood": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_chain": [
      "walk",
      "attack_axe",
@@ -4410,12 +6203,27 @@
      "attack_axe",
      "idle"
     ],
+    "under_fighters": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_iron": [
      "walk",
      "attack_axe",
      "idle"
     ],
+    "under_knights": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
     "under_leather": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_mages": [
      "walk",
      "attack_axe",
      "idle"
@@ -4436,6 +6244,11 @@
      "idle"
     ],
     "under_steel": [
+     "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_thieves": [
      "walk",
      "attack_axe",
      "idle"
@@ -4467,7 +6280,11 @@
      "fallen",
      "parry",
      "warcry",
-     "breathe"
+     "breathe",
+     "play_lute",
+     "play_flute",
+     "play_recorder",
+     "play_tambourine"
     ],
     "wrap_drape": [
      "walk",
@@ -4490,76 +6307,106 @@
  },
  "cover": {
   "boots_adamantium": 0.07,
+  "boots_brotherhood": 0.07,
   "boots_chain": 0.07,
   "boots_daedric": 0.07,
   "boots_dwarven": 0.07,
   "boots_ebony": 0.07,
   "boots_elven": 0.07,
+  "boots_fighters": 0.07,
   "boots_iron": 0.07,
+  "boots_knights": 0.07,
   "boots_leather": 0.07,
+  "boots_mages": 0.07,
   "boots_mithril": 0.07,
   "boots_orcish": 0.07,
   "boots_silver": 0.07,
   "boots_steel": 0.07,
+  "boots_thieves": 0.07,
   "cuirass_adamantium": 0.07,
+  "cuirass_brotherhood": 0.07,
   "cuirass_chain": 0.07,
   "cuirass_daedric": 0.07,
   "cuirass_dwarven": 0.07,
   "cuirass_ebony": 0.07,
   "cuirass_elven": 0.07,
+  "cuirass_fighters": 0.07,
   "cuirass_iron": 0.07,
+  "cuirass_knights": 0.07,
   "cuirass_leather": 0.07,
+  "cuirass_mages": 0.07,
   "cuirass_mithril": 0.07,
   "cuirass_orcish": 0.07,
   "cuirass_silver": 0.07,
   "cuirass_steel": 0.07,
+  "cuirass_thieves": 0.07,
   "gauntlets_adamantium": 0.07,
+  "gauntlets_brotherhood": 0.07,
   "gauntlets_chain": 0.07,
   "gauntlets_daedric": 0.07,
   "gauntlets_dwarven": 0.07,
   "gauntlets_ebony": 0.07,
   "gauntlets_elven": 0.07,
+  "gauntlets_fighters": 0.07,
   "gauntlets_iron": 0.07,
+  "gauntlets_knights": 0.07,
   "gauntlets_leather": 0.07,
+  "gauntlets_mages": 0.07,
   "gauntlets_mithril": 0.07,
   "gauntlets_orcish": 0.07,
   "gauntlets_silver": 0.07,
   "gauntlets_steel": 0.07,
+  "gauntlets_thieves": 0.07,
   "greaves_adamantium": 0.07,
+  "greaves_brotherhood": 0.07,
   "greaves_chain": 0.07,
   "greaves_daedric": 0.07,
   "greaves_dwarven": 0.07,
   "greaves_ebony": 0.07,
   "greaves_elven": 0.07,
+  "greaves_fighters": 0.07,
   "greaves_iron": 0.07,
+  "greaves_knights": 0.07,
   "greaves_leather": 0.07,
+  "greaves_mages": 0.07,
   "greaves_mithril": 0.07,
   "greaves_orcish": 0.07,
   "greaves_silver": 0.07,
   "greaves_steel": 0.07,
+  "greaves_thieves": 0.07,
   "helm_adamantium": 0.07,
+  "helm_brotherhood": 0.07,
   "helm_chain": 0.07,
   "helm_daedric": 0.07,
   "helm_dwarven": 0.07,
   "helm_ebony": 0.07,
   "helm_elven": 0.07,
+  "helm_fighters": 0.07,
   "helm_iron": 0.07,
+  "helm_knights": 0.07,
   "helm_leather": 0.07,
+  "helm_mages": 0.07,
   "helm_mithril": 0.07,
   "helm_orcish": 0.07,
   "helm_silver": 0.07,
   "helm_steel": 0.07,
+  "helm_thieves": 0.07,
   "pauldrons_adamantium": 0.07,
+  "pauldrons_brotherhood": 0.07,
   "pauldrons_daedric": 0.07,
   "pauldrons_dwarven": 0.07,
   "pauldrons_ebony": 0.07,
   "pauldrons_elven": 0.07,
+  "pauldrons_fighters": 0.07,
   "pauldrons_iron": 0.07,
+  "pauldrons_knights": 0.07,
   "pauldrons_leather": 0.07,
+  "pauldrons_mages": 0.07,
   "pauldrons_mithril": 0.07,
   "pauldrons_orcish": 0.07,
   "pauldrons_silver": 0.07,
-  "pauldrons_steel": 0.07
+  "pauldrons_steel": 0.07,
+  "pauldrons_thieves": 0.07
  },
  "depth": {
   "base": -3.0,
@@ -4573,18 +6420,23 @@
   "belt",
   "boots",
   "boots_adamantium",
+  "boots_brotherhood",
   "boots_chain",
   "boots_daedric",
   "boots_dwarven",
   "boots_ebony",
   "boots_elven",
+  "boots_fighters",
   "boots_iron",
+  "boots_knights",
   "boots_laced",
   "boots_leather",
+  "boots_mages",
   "boots_mithril",
   "boots_orcish",
   "boots_silver",
   "boots_steel",
+  "boots_thieves",
   "bow_long_adamantium",
   "bow_long_daedric",
   "bow_long_dwarven",
@@ -4626,17 +6478,22 @@
   "challenger_straps",
   "champion_straps",
   "cuirass_adamantium",
+  "cuirass_brotherhood",
   "cuirass_chain",
   "cuirass_daedric",
   "cuirass_dwarven",
   "cuirass_ebony",
   "cuirass_elven",
+  "cuirass_fighters",
   "cuirass_iron",
+  "cuirass_knights",
   "cuirass_leather",
+  "cuirass_mages",
   "cuirass_mithril",
   "cuirass_orcish",
   "cuirass_silver",
   "cuirass_steel",
+  "cuirass_thieves",
   "day_gown",
   "day_gown_drape",
   "day_gown_plated",
@@ -4666,41 +6523,56 @@
   "formal_tunic_drape",
   "formal_tunic_plated",
   "gauntlets_adamantium",
+  "gauntlets_brotherhood",
   "gauntlets_chain",
   "gauntlets_daedric",
   "gauntlets_dwarven",
   "gauntlets_ebony",
   "gauntlets_elven",
+  "gauntlets_fighters",
   "gauntlets_iron",
+  "gauntlets_knights",
   "gauntlets_leather",
+  "gauntlets_mages",
   "gauntlets_mithril",
   "gauntlets_orcish",
   "gauntlets_silver",
   "gauntlets_steel",
+  "gauntlets_thieves",
   "greaves_adamantium",
+  "greaves_brotherhood",
   "greaves_chain",
   "greaves_daedric",
   "greaves_dwarven",
   "greaves_ebony",
   "greaves_elven",
+  "greaves_fighters",
   "greaves_iron",
+  "greaves_knights",
   "greaves_leather",
+  "greaves_mages",
   "greaves_mithril",
   "greaves_orcish",
   "greaves_silver",
   "greaves_steel",
+  "greaves_thieves",
   "helm_adamantium",
+  "helm_brotherhood",
   "helm_chain",
   "helm_daedric",
   "helm_dwarven",
   "helm_ebony",
   "helm_elven",
+  "helm_fighters",
   "helm_iron",
+  "helm_knights",
   "helm_leather",
+  "helm_mages",
   "helm_mithril",
   "helm_orcish",
   "helm_silver",
   "helm_steel",
+  "helm_thieves",
   "khajiit_suit",
   "kimono",
   "kimono_drape",
@@ -4719,17 +6591,22 @@
   "long_skirt_slit_plated",
   "open_tunic",
   "pauldrons_adamantium",
+  "pauldrons_brotherhood",
   "pauldrons_chain",
   "pauldrons_daedric",
   "pauldrons_dwarven",
   "pauldrons_ebony",
   "pauldrons_elven",
+  "pauldrons_fighters",
   "pauldrons_iron",
+  "pauldrons_knights",
   "pauldrons_leather",
+  "pauldrons_mages",
   "pauldrons_mithril",
   "pauldrons_orcish",
   "pauldrons_silver",
   "pauldrons_steel",
+  "pauldrons_thieves",
   "peasant_blouse",
   "plain_robes",
   "plain_robes_drape",
@@ -4784,17 +6661,22 @@
   "toga_drape",
   "toga_plated",
   "under_adamantium",
+  "under_brotherhood",
   "under_chain",
   "under_daedric",
   "under_dwarven",
   "under_ebony",
   "under_elven",
+  "under_fighters",
   "under_iron",
+  "under_knights",
   "under_leather",
+  "under_mages",
   "under_mithril",
   "under_orcish",
   "under_silver",
   "under_steel",
+  "under_thieves",
   "vest",
   "waist_sash",
   "wrap_drape",
@@ -6680,7 +8562,7 @@
     }
    ],
    "shade": {
-    "casual_cloak_hooded_drape": 3
+    "casual_cloak_hooded_drape": -2
    },
    "weapon": "staff"
   },
@@ -7152,8 +9034,8 @@
     }
    ],
    "shade": {
-    "plain_robes_hooded": 4,
-    "plain_robes_hooded_drape": 4
+    "plain_robes_hooded": 1,
+    "plain_robes_hooded_drape": 1
    },
    "weapon": "staff"
   },
@@ -8101,17 +9983,22 @@
  },
  "metal": [
   "boots_adamantium",
+  "boots_brotherhood",
   "boots_chain",
   "boots_daedric",
   "boots_dwarven",
   "boots_ebony",
   "boots_elven",
+  "boots_fighters",
   "boots_iron",
+  "boots_knights",
   "boots_leather",
+  "boots_mages",
   "boots_mithril",
   "boots_orcish",
   "boots_silver",
   "boots_steel",
+  "boots_thieves",
   "bow_long_adamantium",
   "bow_long_daedric",
   "bow_long_dwarven",
@@ -8133,64 +10020,89 @@
   "bow_short_silver",
   "bow_short_steel",
   "cuirass_adamantium",
+  "cuirass_brotherhood",
   "cuirass_chain",
   "cuirass_daedric",
   "cuirass_dwarven",
   "cuirass_ebony",
   "cuirass_elven",
+  "cuirass_fighters",
   "cuirass_iron",
+  "cuirass_knights",
   "cuirass_leather",
+  "cuirass_mages",
   "cuirass_mithril",
   "cuirass_orcish",
   "cuirass_silver",
   "cuirass_steel",
+  "cuirass_thieves",
   "gauntlets_adamantium",
+  "gauntlets_brotherhood",
   "gauntlets_chain",
   "gauntlets_daedric",
   "gauntlets_dwarven",
   "gauntlets_ebony",
   "gauntlets_elven",
+  "gauntlets_fighters",
   "gauntlets_iron",
+  "gauntlets_knights",
   "gauntlets_leather",
+  "gauntlets_mages",
   "gauntlets_mithril",
   "gauntlets_orcish",
   "gauntlets_silver",
   "gauntlets_steel",
+  "gauntlets_thieves",
   "greaves_adamantium",
+  "greaves_brotherhood",
   "greaves_chain",
   "greaves_daedric",
   "greaves_dwarven",
   "greaves_ebony",
   "greaves_elven",
+  "greaves_fighters",
   "greaves_iron",
+  "greaves_knights",
   "greaves_leather",
+  "greaves_mages",
   "greaves_mithril",
   "greaves_orcish",
   "greaves_silver",
   "greaves_steel",
+  "greaves_thieves",
   "helm_adamantium",
+  "helm_brotherhood",
   "helm_chain",
   "helm_daedric",
   "helm_dwarven",
   "helm_ebony",
   "helm_elven",
+  "helm_fighters",
   "helm_iron",
+  "helm_knights",
   "helm_leather",
+  "helm_mages",
   "helm_mithril",
   "helm_orcish",
   "helm_silver",
   "helm_steel",
+  "helm_thieves",
   "pauldrons_adamantium",
+  "pauldrons_brotherhood",
   "pauldrons_daedric",
   "pauldrons_dwarven",
   "pauldrons_ebony",
   "pauldrons_elven",
+  "pauldrons_fighters",
   "pauldrons_iron",
+  "pauldrons_knights",
   "pauldrons_leather",
+  "pauldrons_mages",
   "pauldrons_mithril",
   "pauldrons_orcish",
   "pauldrons_silver",
   "pauldrons_steel",
+  "pauldrons_thieves",
   "staff_adamantium",
   "staff_daedric",
   "staff_dwarven",
@@ -8202,17 +10114,22 @@
   "staff_silver",
   "staff_steel",
   "under_adamantium",
+  "under_brotherhood",
   "under_chain",
   "under_daedric",
   "under_dwarven",
   "under_ebony",
   "under_elven",
+  "under_fighters",
   "under_iron",
+  "under_knights",
   "under_leather",
+  "under_mages",
   "under_mithril",
   "under_orcish",
   "under_silver",
-  "under_steel"
+  "under_steel",
+  "under_thieves"
  ],
  "order": {
   "anticlere_surcoat": 0.006,
@@ -8222,18 +10139,23 @@
   "belt": 0.0075,
   "boots": 0.003,
   "boots_adamantium": 0.035,
+  "boots_brotherhood": 0.035,
   "boots_chain": 0.035,
   "boots_daedric": 0.035,
   "boots_dwarven": 0.035,
   "boots_ebony": 0.035,
   "boots_elven": 0.035,
+  "boots_fighters": 0.035,
   "boots_iron": 0.035,
+  "boots_knights": 0.035,
   "boots_laced": 0.003,
   "boots_leather": 0.035,
+  "boots_mages": 0.035,
   "boots_mithril": 0.035,
   "boots_orcish": 0.035,
   "boots_silver": 0.035,
   "boots_steel": 0.035,
+  "boots_thieves": 0.035,
   "brassiere": 0.0045,
   "breeches": 0.0015,
   "casual_cloak_drape": 0.065,
@@ -8255,17 +10177,22 @@
   "challenger_straps": 0.0075,
   "champion_straps": 0.0075,
   "cuirass_adamantium": 0.035,
+  "cuirass_brotherhood": 0.035,
   "cuirass_chain": 0.035,
   "cuirass_daedric": 0.035,
   "cuirass_dwarven": 0.035,
   "cuirass_ebony": 0.035,
   "cuirass_elven": 0.035,
+  "cuirass_fighters": 0.035,
   "cuirass_iron": 0.035,
+  "cuirass_knights": 0.035,
   "cuirass_leather": 0.035,
+  "cuirass_mages": 0.035,
   "cuirass_mithril": 0.035,
   "cuirass_orcish": 0.035,
   "cuirass_silver": 0.035,
   "cuirass_steel": 0.035,
+  "cuirass_thieves": 0.035,
   "day_gown": 0.0045,
   "day_gown_drape": 0.045,
   "day_gown_plated": 0.045,
@@ -8279,18 +10206,23 @@
   "evening_gown_drape": 0.045,
   "evening_gown_plated": 0.045,
   "face_adamantium": 0.0008,
+  "face_brotherhood": 0.0008,
   "face_chain": 0.0008,
   "face_daedric": 0.0008,
   "face_dwarven": 0.0008,
   "face_ebony": 0.0008,
   "face_elven": 0.0008,
+  "face_fighters": 0.0008,
   "face_hooded": 0.0008,
   "face_iron": 0.0008,
+  "face_knights": 0.0008,
   "face_leather": 0.0008,
+  "face_mages": 0.0008,
   "face_mithril": 0.0008,
   "face_orcish": 0.0008,
   "face_silver": 0.0008,
   "face_steel": 0.0008,
+  "face_thieves": 0.0008,
   "fancy_armbands": 0.0075,
   "formal_brassiere": 0.0045,
   "formal_cloak_drape": 0.065,
@@ -8308,41 +10240,56 @@
   "formal_tunic_drape": 0.045,
   "formal_tunic_plated": 0.045,
   "gauntlets_adamantium": 0.035,
+  "gauntlets_brotherhood": 0.035,
   "gauntlets_chain": 0.035,
   "gauntlets_daedric": 0.035,
   "gauntlets_dwarven": 0.035,
   "gauntlets_ebony": 0.035,
   "gauntlets_elven": 0.035,
+  "gauntlets_fighters": 0.035,
   "gauntlets_iron": 0.035,
+  "gauntlets_knights": 0.035,
   "gauntlets_leather": 0.035,
+  "gauntlets_mages": 0.035,
   "gauntlets_mithril": 0.035,
   "gauntlets_orcish": 0.035,
   "gauntlets_silver": 0.035,
   "gauntlets_steel": 0.035,
+  "gauntlets_thieves": 0.035,
   "greaves_adamantium": 0.035,
+  "greaves_brotherhood": 0.035,
   "greaves_chain": 0.035,
   "greaves_daedric": 0.035,
   "greaves_dwarven": 0.035,
   "greaves_ebony": 0.035,
   "greaves_elven": 0.035,
+  "greaves_fighters": 0.035,
   "greaves_iron": 0.035,
+  "greaves_knights": 0.035,
   "greaves_leather": 0.035,
+  "greaves_mages": 0.035,
   "greaves_mithril": 0.035,
   "greaves_orcish": 0.035,
   "greaves_silver": 0.035,
   "greaves_steel": 0.035,
+  "greaves_thieves": 0.035,
   "helm_adamantium": 0.035,
+  "helm_brotherhood": 0.035,
   "helm_chain": 0.035,
   "helm_daedric": 0.035,
   "helm_dwarven": 0.035,
   "helm_ebony": 0.035,
   "helm_elven": 0.035,
+  "helm_fighters": 0.035,
   "helm_iron": 0.035,
+  "helm_knights": 0.035,
   "helm_leather": 0.035,
+  "helm_mages": 0.035,
   "helm_mithril": 0.035,
   "helm_orcish": 0.035,
   "helm_silver": 0.035,
   "helm_steel": 0.035,
+  "helm_thieves": 0.035,
   "khajiit_suit": 0.0008,
   "kimono": 0.006,
   "kimono_drape": 0.045,
@@ -8361,16 +10308,21 @@
   "long_skirt_slit_plated": 0.045,
   "open_tunic": 0.006,
   "pauldrons_adamantium": 0.035,
+  "pauldrons_brotherhood": 0.035,
   "pauldrons_daedric": 0.035,
   "pauldrons_dwarven": 0.035,
   "pauldrons_ebony": 0.035,
   "pauldrons_elven": 0.035,
+  "pauldrons_fighters": 0.035,
   "pauldrons_iron": 0.035,
+  "pauldrons_knights": 0.035,
   "pauldrons_leather": 0.035,
+  "pauldrons_mages": 0.035,
   "pauldrons_mithril": 0.035,
   "pauldrons_orcish": 0.035,
   "pauldrons_silver": 0.035,
   "pauldrons_steel": 0.035,
+  "pauldrons_thieves": 0.035,
   "peasant_blouse": 0.0045,
   "plain_robes": 0.006,
   "plain_robes_drape": 0.045,
@@ -8384,11 +10336,21 @@
   "priestess_robes": 0.006,
   "priestess_robes_drape": 0.045,
   "priestess_robes_plated": 0.045,
+  "quiver": 0.055,
   "reversible_tunic": 0.006,
   "reversible_tunic_drape": 0.045,
   "reversible_tunic_plated": 0.045,
   "sandals": 0.003,
   "sash": 0.0075,
+  "scabbard_dagger": 0.055,
+  "scabbard_greatsword": 0.055,
+  "scabbard_sword": 0.055,
+  "sheath_axe": 0.055,
+  "sheath_bow": 0.055,
+  "sheath_dagger": 0.055,
+  "sheath_greatsword": 0.055,
+  "sheath_staff": 0.055,
+  "sheath_sword": 0.055,
   "shirt_long_deep": 0.0045,
   "shirt_long_long_hem": 0.0045,
   "shirt_long_round": 0.0045,
@@ -8415,20 +10377,37 @@
   "toga_drape": 0.045,
   "toga_plated": 0.045,
   "under_adamantium": 0.0008,
+  "under_brotherhood": 0.007,
   "under_chain": 0.0008,
   "under_daedric": 0.0008,
   "under_dwarven": 0.0008,
   "under_ebony": 0.0008,
   "under_elven": 0.0008,
+  "under_fighters": 0.0008,
   "under_iron": 0.0008,
+  "under_knights": 0.0008,
   "under_leather": 0.0008,
+  "under_mages": 0.007,
   "under_mithril": 0.0008,
   "under_orcish": 0.0008,
   "under_silver": 0.0008,
   "under_steel": 0.0008,
+  "under_thieves": 0.007,
   "vest": 0.006,
   "waist_sash": 0.0075,
   "wrap_drape": 0.045,
   "wrap_plated": 0.045
+ },
+ "under": {
+  "quiver": 0.2,
+  "scabbard_dagger": 0.2,
+  "scabbard_greatsword": 0.2,
+  "scabbard_sword": 0.2,
+  "sheath_axe": 0.2,
+  "sheath_bow": 0.2,
+  "sheath_dagger": 0.2,
+  "sheath_greatsword": 0.2,
+  "sheath_staff": 0.2,
+  "sheath_sword": 0.2
  }
 }

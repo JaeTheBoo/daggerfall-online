@@ -1,10 +1,11 @@
 """Each metal's own dagger in first person (WEAPON02.CIF): its blade's outline and section, its guard and its pommel.
 
-Steel's is Daggerfall's (fpdagger.py): its broad blade with slots through it, its brass guard of horns and green stones
-and its skull. Each other metal departs from it as its long blade departs from the fitted one (blades.py `LOOK`), at a
-dagger's size, with a hilt of the culture's own. The blade is rendered grey and the game dyes it by its metal, as it
-dyes Daggerfall's; the guard, the pommel and the grip are polished in the metal's own colours (metals.py `LOOK`), which
-no dye touches. A daedric blade's veins and its guard's seams glow.
+Each is laid on Daggerfall's fitted dagger (fpdagger.py), whose shape holds the hand. Each blade departs from the
+fitted one as its long blade does (blades.py `LOOK`), at a dagger's size, with a hilt of the culture's own; a metal
+drawn after a reference of its own has a hilt of its own (`HILTS`: steel's crescent guard and corded grip, iron's waved
+guard, banded wooden grip and capped pommel). The blade is rendered grey and the game dyes it by its metal (steel's
+not at all); the guard, the pommel and the grip are polished in the metal's own colours (metals.py `LOOK`, `HILT_TONE`),
+which no dye touches. A daedric blade's veins and its guard's seams glow.
 
 `design(metal)` lays a metal's make on the dagger (fpdagger.py `DESIGN`) and its colours on the palette; `undesign`
 takes it off. fplayers.py renders each metal's dagger alone, as the layer the game lays over the hand."""
@@ -20,8 +21,15 @@ from fpdagger import BLADE, FIT, ACCENT, GLOW, GRIP, GROOVE, _ball, _bezier, _cu
 # each metal's blade, past Daggerfall's fitted one: the outline and section blades.py draws, at a dagger's size. A
 # width or a length is a share of the fitted one's; `curve` is metres, as blades.py's
 BLADE_LOOK = {
-    # common smith's work: broad and plain, a short shallow fuller, wide bevels, a plain point
-    'Iron': {'w': 1.15, 'tip': 0.2, 'tip_k': 1.2, 'bevel': 0.42, 'fuller_w': 0.22, 'fuller_d': 0.3, 'fuller_len': 0.4},
+    # the owner's reference: long and straight, tapering evenly to its point, a broad fuller down its middle, and a
+    # narrow neck above the guard whose edges step out in a hook each side (`ricasso`: its share of the length, its
+    # width's share). Longer than the fitted blade by what its tall guard hides
+    'Steel': {'len': 1.06, 'narrow': 0.5, 'tip': 0.22, 'tip_k': 1.2, 'bevel': 0.3, 'fuller_w': 0.16, 'fuller_d': 0.5,
+              'fuller_len': 0.78, 'ricasso': (0.13, 0.62)},
+    # the owner's reference: broad, its edges near parallel to a long spear point, a narrow fuller three quarters of
+    # its length
+    'Iron': {'w': 1.25, 'blade_t': 0.22, 'narrow': 0.9, 'tip': 0.3, 'tip_k': 1.6, 'bevel': 0.34, 'fuller_w': 0.14,
+             'fuller_d': 0.6, 'fuller_len': 0.76},
     # slim and ornate: a deep fuller, an engraved line either side of it
     'Silver': {'w': 0.9, 'narrow': 0.8, 'tip': 0.3, 'tip_k': 1.7, 'fuller_w': 0.22, 'fuller_d': 0.6, 'fuller_len': 0.75,
                'fuller2_at': 0.52, 'fuller2_w': 0.035, 'fuller2_d': 0.3, 'fuller2_len': 0.7},
@@ -52,13 +60,14 @@ BLADE_LOOK = {
                 'waves': 2.5, 'wave_edge': 1.0, 'spikes': 0.55, 'spikes_n': 3, 'spikes_from': 0.08, 'spikes_to': 0.6,
                 'spikes_edge': -1.0, 'veins': 0.0012},
 }
-# a metal's guard and pommel, and the shares of the blade's width they span
+# a metal's guard and pommel, and the shares of the blade's width they span; a metal drawn after a reference of its
+# own has a hilt of its own (`HILTS`)
 HILT_LOOK = {
-    'Iron': ('bar', 'wheel'), 'Silver': ('quillons', 'pear'), 'Elven': ('wings', 'drop'), 'Dwarven': ('block', 'nut'),
+    'Silver': ('quillons', 'pear'), 'Elven': ('wings', 'drop'), 'Dwarven': ('block', 'nut'),
     'Mithril': ('rondel', 'rondel'), 'Adamantium': ('slab', 'block'), 'Ebony': ('swept', 'spike'),
     'Orcish': ('tusks', 'knob'), 'Daedric': ('claws', 'horns'),
 }
-METALS = tuple(BLADE_LOOK)
+METALS = tuple(m for m in BLADE_LOOK if m != 'Steel')   # the metals past steel, whose frames are the shared ones
 FLOOR = 0.22   # the least a hilt's reflection takes of each channel (materials.polish)
 
 
@@ -69,6 +78,7 @@ def blade_shape(S, metal):
            'fuller_w': 0.0, 'fuller_d': 0.0}
     out['blade_w'] = S['blade_w'] * L.pop('w', 1.0)
     out['blade_len'] = S['blade_len'] * L.pop('len', 1.0)
+    L.pop('ricasso', None)
     out.update(L)
     return out
 
@@ -94,6 +104,10 @@ def _blade(S, metal):
     for half in (0, quads):
         idx = q[dark] + half
         m[idx] = np.where(m[idx] == GLOW, GLOW, GROOVE)
+    neck = BLADE_LOOK[metal].get('ricasso')
+    if neck:   # the neck's rings narrowed, so each edge steps out where it ends
+        v = v.copy()
+        v[v[:, 2] < neck[0] * B['blade_len'], 0] *= neck[1]
     return v + np.array([0.0, 0.0, _half(S) + S['guard_h'] * 0.6]), t, m
 
 
@@ -155,8 +169,6 @@ def _mirror(pieces):
 def _guard(S, kind):
     bw, h, d = S['blade_w'], S['guard_h'], S['guard_d']
     z = _half(S) + h / 2
-    if kind == 'bar':   # a plain square bar, its ends cut square
-        return [_box((0, 0, z), (1.25 * bw, d * 0.42, h * 0.55), FIT)]
     if kind == 'quillons':   # slim quillons curving toward the point, a gilt ball at each end
         out = [_box((0, 0, z), (0.6 * bw, d * 0.4, h * 0.6), FIT)]
         out += _mirror([_horn((0.4 * bw, 0, z), (1.3 * bw, 0, z), (1.65 * bw, 0, z + 0.55 * bw), 0.0038, 0.003, FIT),
@@ -208,9 +220,6 @@ def _guard(S, kind):
 
 def _pommel(S, kind):
     z0 = -_half(S) - 0.004
-    if kind == 'wheel':   # a flat wheel, its faces to the blade's
-        return [_prism((0, 0, z0 - 0.015), 0.015, 0.006, FIT, n=16, axis=1),
-                (*_ball((0, 0, z0 - 0.031), (0.004,) * 3, n=6), FIT)]
     if kind == 'pear':   # a pear, a gilt bead at its end
         return [(*_ball((0, 0, z0 - 0.013), (0.0105, 0.0105, 0.0145), n=10), FIT),
                 (*_ball((0, 0, z0 - 0.029), (0.0045,) * 3, n=6), ACCENT)]
@@ -244,8 +253,155 @@ def _pommel(S, kind):
     raise ValueError(kind)
 
 
+def _spline(pts, n=40):
+    """A smooth path through `pts` (Catmull-Rom), about `n` points along it, ending on the last."""
+    P = np.asarray(pts, float)
+    P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    each = max(2, n // (len(P) - 3))
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for t in np.linspace(0.0, 1.0, each, endpoint=False):
+            out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+    return np.array(out + [P[-2]])
+
+
+def _ring(z, r, half, mat, power=2.0):
+    """A ring round the grip's axis at `z`, `r` its radius and `half` its half-height."""
+    s = np.array([z - half, z + half])
+    v, t = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], s, np.full(2, r), np.full(2, r), power=power,
+                        n=16)
+    return v, t, mat
+
+
+# the iron dagger's hilt, after the owner's reference. Its guard: a rounded block at the blade's root, and from it on
+# each side a flat bar that waves twice and swells to an arrowhead's point (`IRON_ARM`: the path in the iron blade's
+# widths from the guard's middle line, its half-height along it). Its grip: wood, longer than the fist so it shows
+# below the little finger (`tail`), an iron collar under the guard with a rivet through it, a band, then two pairs
+# (`bands`, shares of the grip from the guard); its pommel an iron cap flaring to a rim, a tongue up each face
+IRON_ARM = ((0.0, -0.04), (0.4, -0.02), (0.62, 0.04), (0.84, 0.06), (1.04, 0.0), (1.24, -0.04), (1.42, 0.0),
+            (1.58, 0.03), (1.72, 0.02))
+IRON_ARM_R = ((0.0, 0.0075), (0.3, 0.0068), (0.55, 0.0058), (0.76, 0.005), (0.85, 0.0062), (0.93, 0.0036),
+              (1.0, 0.0004))
+IRON_GRIP = {'tail': 0.03, 'bands': (0.22, 0.58, 0.64, 0.8, 0.86), 'rivet': 0.013}
+
+
+def _iron_hilt(S):
+    bw = S['blade_w'] * BLADE_LOOK['Iron']['w']
+    h, d, r = S['guard_h'], S['guard_d'], S['grip_r']
+    z0, tail = _half(S), IRON_GRIP['tail']
+    zg = z0 + h / 2
+    path = _spline([(x * bw, 0.0, zg + y * bw) for x, y in IRON_ARM], n=48)
+    u = np.linspace(0.0, 1.0, len(path))
+    girth = np.interp(u, *zip(*IRON_ARM_R))
+    arm = _curve(path, girth, broad=1.0, thin=0.7, n=10)
+    out = [(*_ball((0, 0, zg), (0.62 * bw, d * 0.42, h * 0.55), n=8), FIT)] + _mirror([(*arm, FIT)])
+    # the grip: wood, filling toward the pommel, from the guard to past the fist
+    end = -z0 - tail
+    s = np.linspace(end, z0 + 0.004, 14)
+    girths = r * (1.0 + 0.14 * (z0 - s) / (z0 - end))
+    gv, gt = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], s, girths, girths, power=2.0, n=14)
+    out += [(gv, gt, GRIP), _ring(z0 - 0.002, r * 1.16, 0.0045, FIT)]
+    out += [(*_ball((0, f * r * 1.15, z0 - IRON_GRIP['rivet']), (0.0024, 0.0012, 0.0024), n=6), ACCENT)
+            for f in (1, -1)]
+    length = z0 - end
+    for share in IRON_GRIP['bands']:
+        out.append(_ring(z0 - share * length, r * (1.03 + 0.14 * share), 0.0011, FIT))
+    # the cap: flaring from the grip to a rim, a low dome on its end, a pointed tongue up each face
+    cap = np.array([end + 0.012, end + 0.004, end, end - 0.003])
+    flare = r * np.array([1.19, 1.25, 1.33, 1.39])
+    cv, ct = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], cap, flare, flare, power=2.0, n=16)
+    out += [(cv, ct, FIT), (*_ball((0, 0, end - 0.003), (r * 1.15, r * 1.15, 0.0035), n=8), FIT)]
+    out += [(*fpdagger._cone((0, f * r * 1.3, end + 0.001), (0, f * r * 1.12, end + 0.021), 0.007, 0.0006,
+                             thin=0.3), FIT) for f in (1, -1)]
+    return out
+
+
+# the steel dagger's hilt, after the owner's reference. Its guard: a tall crescent, its horns turned up toward the
+# point and rounded (`STEEL_GUARD`: half its span, its foot's rise at the horns and its top's, in the steel blade's
+# root widths), each face an engraved field in a darker steel with a knot raised either side. Its grip: wrapped in
+# dark cord, a little waisted, past the fist (`tail`); its pommel a plain steel cap flaring to its end
+STEEL_GUARD = {'span': 0.95, 'tall': 0.6, 'foot': 0.6, 'top': 0.45, 'deep': 0.8}
+# a knot's path, (across, up) in its field's shares: a loop and a turn either side of the middle
+STEEL_KNOT = ((0.86, 0.3), (0.7, 0.82), (0.52, 0.3), (0.38, 0.78), (0.24, 0.52), (0.36, 0.2))
+STEEL_GRIP = {'tail': 0.022, 'cord': 0.006}
+
+
+def _crescent(half, rise, foot, top, deep, z0, mat, n=24, cap=6):
+    """A crescent slab across the blade, face to face `deep`: its foot's middle at `z0`, `rise` tall there; toward
+    each horn (at `half` either side) its foot climbs `foot` and its top `top`, so the horns turn up toward the point.
+    Each horn's end is rounded, half a circle as tall as the horn."""
+    u = np.sin(np.linspace(-np.pi / 2, np.pi / 2, n))
+    x = half * u
+    lo = z0 + foot * u * u
+    hi = z0 + rise + top * u * u
+    rho, mid = (rise + top - foot) / 2, z0 + (foot + rise + top) / 2
+    phi = np.linspace(0.0, np.pi / 2, cap + 1)[1:]
+    ends = half + rho * np.sin(phi)
+    x = np.concatenate([-ends[::-1], x, ends])
+    lo = np.concatenate([mid - rho * np.cos(phi[::-1]), lo, mid - rho * np.cos(phi)])
+    hi = np.concatenate([mid + rho * np.cos(phi[::-1]), hi, mid + rho * np.cos(phi)])
+    n = len(x)
+    v = []
+    for y in (-deep / 2, deep / 2):
+        v += [(xi, y, a) for xi, a in zip(x, hi)] + [(xi, y, a) for xi, a in zip(x, lo)]
+    v = np.array(v)
+    T, B = (lambda i, f: f * 2 * n + i), (lambda i, f: f * 2 * n + n + i)
+    tris = []
+    for i in range(n - 1):
+        j = i + 1
+        tris += [(T(i, 0), B(i, 0), B(j, 0)), (T(i, 0), B(j, 0), T(j, 0))]   # the front face
+        tris += [(T(i, 1), B(j, 1), B(i, 1)), (T(i, 1), T(j, 1), B(j, 1))]   # the back
+        tris += [(T(i, 0), T(j, 0), T(j, 1)), (T(i, 0), T(j, 1), T(i, 1))]   # the top
+        tris += [(B(i, 0), B(j, 1), B(j, 0)), (B(i, 0), B(i, 1), B(j, 1))]   # the foot
+    for i, f in ((0, 1), (n - 1, -1)):   # the horns' ends
+        q = (T(i, 0), B(i, 0), B(i, 1), T(i, 1))
+        tris += [(q[0], q[2], q[1]), (q[0], q[3], q[2])] if f > 0 else [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+    return v, np.array(tris, dtype=np.int64), mat
+
+
+def _steel_hilt(S):
+    bw = S['blade_w'] * BLADE_LOOK['Steel'].get('w', 1.0)
+    r, z0, G = S['grip_r'], _half(S), STEEL_GUARD
+    half, rise, foot, top = G['span'] * bw, G['tall'] * bw, G['foot'] * bw, G['top'] * bw
+    deep, zg = S['guard_d'] * G['deep'], z0 - 0.002
+    out = [_crescent(half, rise, foot, top, deep, zg, FIT)]
+    # each face's engraved field, a hair proud of it, and a knot raised on it either side of the middle
+    m = 0.15 * bw
+    for f in (1, -1):
+        field = _crescent(half - 2 * m, rise - 2 * m, foot, top, 0.0008, zg + m, ACCENT, cap=4)
+        out.append((field[0] + np.array([0.0, f * deep / 2, 0.0]), field[1], field[2]))
+        for side in (1, -1):
+            pts = [(side * a * (half - 2 * m), f * (deep / 2 + 0.0006),
+                    zg + m + foot * a * a + b * (rise - 2 * m + (top - foot) * a * a)) for a, b in STEEL_KNOT]
+            path = _spline(pts, n=24)
+            out.append((*_curve(path, np.full(len(path), 0.0014), thin=0.5, n=6, point=False), FIT))
+    # the grip: cord over a waisted core, from inside the guard to past the fist
+    end = -z0 - STEEL_GRIP['tail']
+    s = np.linspace(end, zg + 0.004, 14)
+    w = (s - end) / (zg + 0.004 - end)
+    girths = r * (1.02 - 0.08 * np.sin(np.pi * w))
+    gv, gt = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], s, girths, girths, power=2.0, n=14)
+    out.append((gv, gt, GRIP))
+    for zc in np.arange(end + 0.004, zg, STEEL_GRIP['cord']):   # the cord's turns
+        k = (zc - end) / (zg + 0.004 - end)
+        out.append(_ring(zc, r * (1.06 - 0.08 * np.sin(np.pi * k)), 0.0013, GRIP))
+    # the pommel: a steel cap flaring to its end, its end a low dome
+    cap = np.array([end - 0.015, end - 0.012, end, end + 0.005])
+    flare = r * np.array([1.18, 1.2, 1.08, 1.02])
+    cv, ct = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], cap, flare, flare, power=2.0, n=16)
+    out += [(cv, ct, FIT), (*_ball((0, 0, end - 0.015), (r * 1.1, r * 1.1, 0.003), n=8), FIT)]
+    return out
+
+
+HILTS = {'Steel': _steel_hilt, 'Iron': _iron_hilt}
+
+
 def _hilt(S, metal):
     """`metal`'s grip, guard and pommel: the grip wrapped in its own grip's colour, a collar where it meets the pommel."""
+    if metal in HILTS:
+        return HILTS[metal](S)
     z0, r = _half(S), S['grip_r']
     s = np.linspace(-z0 - 0.004, z0 + 0.004, 12)
     gv, gt = fphand._tube(np.zeros(3), [0.0, 0.0, 1.0], [1.0, 0.0, 0.0], s, np.full_like(s, r), np.full_like(s, r),
@@ -257,11 +413,15 @@ def _hilt(S, metal):
     return [(gv, gt, GRIP), (collar[0], collar[1], FIT)] + _guard(S, guard) + _pommel(S, pommel)
 
 
+# a hilt's own colours past its metal's (metals.py `LOOK`): steel's guard and cap a bright steel, its engraving dark
+HILT_TONE = {'Steel': {'fit': (184, 184, 190), 'accent': (84, 84, 90)}}
+
+
 def palette(metal):
     """`metal`'s fittings, accent, glow and grip, by the third-person weapons' colours (metals.py `LOOK`): polished."""
     import materials
     import metals
-    L = metals.LOOK[metal]
+    L = {**metals.LOOK[metal], **HILT_TONE.get(metal, {})}
     lin = metals._linear
     rough = min(L['rough'], 0.4)
     # a hilt's pieces are small: half metallic, so the lamp shows their colour too, and a dark metal's reflection lifted
@@ -280,11 +440,11 @@ def palette(metal):
 
 
 def design(metal):
-    """Lay `metal`'s dagger on the forge (Steel's is Daggerfall's, and nothing changes): its blade and hilt, and its
-    colours over the palette. Gives back what to restore."""
+    """Lay `metal`'s dagger on the forge (a metal with no make of its own keeps Daggerfall's): its blade and hilt, and
+    its colours over the palette. Gives back what to restore."""
     import fpmodel
     saved = dict(fpdagger.DESIGN), fpmodel.palette
-    if metal != 'Steel':
+    if metal in BLADE_LOOK:
         fpdagger.DESIGN.update(blade=lambda S: _blade(S, metal), hilt=lambda S: _hilt(S, metal))
         base = fpmodel.palette
         fpmodel.palette = lambda: {**base(), **palette(metal)}

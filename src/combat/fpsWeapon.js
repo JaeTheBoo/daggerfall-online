@@ -128,6 +128,7 @@ import { ALIGN } from './weapon/weaponAlign.js';
 import { NATIVE_W, NATIVE_H } from '../ui/native/nativePanel.js';
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js'; // ROAD-D D10: LargeHUDUndockedOffsetWeapon / the docked force
 import { pageParam } from '../systems/pageQuery.js'; // PERF-URL: the page's query, parsed once a search
+import { ghostAlpha } from '../systems/toybox/toyboxGhost.js'; // the toybox's ghost: my own weapon drawn see-through
 
 export { NATIVE_W, NATIVE_H };
 
@@ -408,9 +409,10 @@ export function frameToColor32(bmp, palette, dye) {
  *  Pure: answers `base`, changed in place, or as it was with nothing over it. @param {any} base @param {any} [top] */
 export function layFrame(base, top) {
   if (!top) return base;
-  const b = new Uint8Array(base.colors.buffer), t = new Uint8Array(top.colors.buffer);
-  for (let o = 0; o < t.length; o += 4) {
-    if (t[o + 3]) b.set(t.subarray(o, o + 4), o);
+  const b = new Uint8Array(base.colors.buffer),
+    topBytes = new Uint8Array(top.colors.buffer);
+  for (let offset = 0; offset < topBytes.length; offset += 4) {
+    if (topBytes[offset + 3]) b.set(topBytes.subarray(offset, offset + 4), offset);
   }
   return base;
 }
@@ -428,7 +430,15 @@ export async function loadFpsWeaponArt(
   weaponType,
   material = WEAPON_MATERIALS.Iron,
   item = null,
-  { customImage = customWeaponImage, plain = false, forgeImage = undefined, look = null, hand = undefined, handDye = null, forgeLayer = undefined } = {},
+  {
+    customImage = customWeaponImage,
+    plain = false,
+    forgeImage = undefined,
+    look = null,
+    hand = undefined,
+    handDye = null,
+    forgeLayer = undefined,
+  } = {},
 ) {
   // WEAPON-GLOW1: `plain` - the item's element shows, and Diverse Weapons is asked its plain set too
   const fileName = WEAPON_FILE[weaponType];
@@ -458,25 +468,48 @@ export async function loadFpsWeaponArt(
   // `look(record)`: a record's own set of the forge's and the dye it takes (combat/fistArmour.js: the armour the fists
   // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
   const lookOf = (/** @type {number} */ record) => (look ? look(record) : null);
-  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => (look ? lookOf(record)?.set ?? null : metal));
+  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) =>
+    look ? (lookOf(record)?.set ?? null) : metal,
+  );
   // a look in two layers (combat/bowLook.js: a bow under the hands in the gauntlets worn): the one over it is asked as
   // its own alone, and laid on with its own dye
-  const overs = look ? await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => lookOf(record)?.over?.set ?? null, true) : null;
+  const overs = look
+    ? await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => lookOf(record)?.over?.set ?? null, true)
+    : null;
   // a weapon the forge draws in two layers (combat/handLayers.js): the hand in the worn gauntlets' set (`hand`; null
   // bare), dyed as the fists' gauntlets are (`handDye`) or as the bare fists, under the weapon in its metal's make and dye
-  const layered = hand !== undefined && !look
-    ? await forgeLayerFrames(fileName, cif, palette, { hand, metal, handDye: hand ? handDye : BARE_HAND_DYE, weaponDye: dye,
-      toColor32: frameToColor32, ...(forgeLayer ? { ask: forgeLayer } : {}) })
-    : null;
+  const layered =
+    hand !== undefined && !look
+      ? await forgeLayerFrames(fileName, cif, palette, {
+          hand,
+          metal,
+          handDye: hand ? handDye : BARE_HAND_DYE,
+          weaponDye: dye,
+          toColor32: frameToColor32,
+          ...(forgeLayer ? { ask: forgeLayer } : {}),
+        })
+      : null;
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
   // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
   // look in two layers (a bow's) has none
-  const setOf = (/** @type {number} */ record) => (look ? lookOf(record)?.set ?? null : metal);
-  const leftFor = (/** @type {number} */ record) => !lookOf(record)?.over && forged[record].some(Boolean);   // asked only where the forge drew it
-  const lefts = await forgeBitmaps(fileName, cif, palette, forgeImage,
-    (record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null), true);
-  const sharedLefts = await forgeBitmaps(fileName, cif, palette, forgeImage,
-    (record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null), true);
+  const setOf = (/** @type {number} */ record) => (look ? (lookOf(record)?.set ?? null) : metal);
+  const leftFor = (/** @type {number} */ record) => !lookOf(record)?.over && forged[record].some(Boolean); // asked only where the forge drew it
+  const lefts = await forgeBitmaps(
+    fileName,
+    cif,
+    palette,
+    forgeImage,
+    (record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null),
+    true,
+  );
+  const sharedLefts = await forgeBitmaps(
+    fileName,
+    cif,
+    palette,
+    forgeImage,
+    (record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null),
+    true,
+  );
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -492,26 +525,49 @@ export async function loadFpsWeaponArt(
       // TrueTextureSize is the module that draws it at its own size,
       // and that is the other lane.
       const custom = customs[r][f];
-      const laid = custom ? null : layered?.[r]?.[f] ?? null;
+      const laid = custom ? null : (layered?.[r]?.[f] ?? null);
       const own = laid ? null : forged[r][f];
       const seen = own ? lookOf(r) : null;
-      const over = seen?.over ? overs?.[r]?.[f] ?? null : null;
-      const c32 = custom ?? laid ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),
-        over && frameToColor32(over, palette, seen?.over?.dye ?? null));
+      const over = seen?.over ? (overs?.[r]?.[f] ?? null) : null;
+      const c32 =
+        custom ??
+        laid ??
+        layFrame(
+          frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),
+          over && frameToColor32(over, palette, seen?.over?.dye ?? null),
+        );
       const set = seen ? `${seen.set}${over ? `+${seen.over.set}` : ''}:` : '';
-      const key = custom ? `fpw:${name}` : laid ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}`
-        : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}`;
+      const key = custom
+        ? `fpw:${name}`
+        : laid
+          ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}`
+          : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}`;
       frames.push(renderer.uploadTexture('img', key, c32));
-      const left = !custom && own && !over ? lefts[r][f] ?? sharedLefts[r][f] : null;
-      mirrored.push(left ? renderer.uploadTexture('img', `${key}:left`, frameToColor32(left, palette, seen ? seen.dye : dye)) : null);
+      const left = !custom && own && !over ? (lefts[r][f] ?? sharedLefts[r][f]) : null;
+      mirrored.push(
+        left
+          ? renderer.uploadTexture('img', `${key}:left`, frameToColor32(left, palette, seen ? seen.dye : dye))
+          : null,
+      );
     }
     records.push({ width: size.width, height: size.height, frames, ...(mirrored.some(Boolean) ? { mirrored } : {}) });
   }
   // a flail's chain swings as its bearer walks (combat/forgeSway.js): the forge's swing, where the idle worn is its own
-  const sway = forged[0]?.[0] && !customs[0]?.[0] && !look
-    ? await forgeSwayFrames(fileName, palette, (bmp, k) => renderer.uploadTexture('img', `fpw:forge:${fileName}:${material}:sway:${k}`,
-      frameToColor32(bmp, palette, dye)), metal, forgeImage)
-    : null;
+  const sway =
+    forged[0]?.[0] && !customs[0]?.[0] && !look
+      ? await forgeSwayFrames(
+          fileName,
+          palette,
+          (bmp, k) =>
+            renderer.uploadTexture(
+              'img',
+              `fpw:forge:${fileName}:${material}:sway:${k}`,
+              frameToColor32(bmp, palette, dye),
+            ),
+          metal,
+          forgeImage,
+        )
+      : null;
   return { weaponType, anims: getWeaponAnims(weaponType), records, ...(sway ? { sway } : {}) };
 }
 
@@ -603,7 +659,12 @@ export function drawFpsWeapon(
     uv: src,
     rec,
   } = q;
-  renderer.drawScreenQuad(tex, { x, y, w, h }, src, tint ?? undefined); // MAC-I: Tint
+  const seeThrough = ghostAlpha(); // the toybox's ghost: my own weapon see-through
+  if (seeThrough < 1)
+    renderer.drawScreenQuad(tex, { x, y, w, h }, src, [...(tint ?? [1, 1, 1]).slice(0, 3), seeThrough], {
+      blend: true,
+    });
+  else renderer.drawScreenQuad(tex, { x, y, w, h }, src, tint ?? undefined); // MAC-I: Tint
   if (glow)
     renderer.drawScreenQuadGlow?.(tex, { x, y, w, h }, src, glow, {
       art: [rec.width, rec.height],
@@ -632,7 +693,7 @@ export function fpsWeaponQuad(
   const rec = art.records[recordIdx];
   if (!rec) return null;
   const f = Math.min(frame, rec.frames.length - 1);
-  const tex = flip ? mirroredTex(rec, f) : rec.frames[f];   // flipped, the frame lit for the left hand
+  const tex = flip ? mirroredTex(rec, f) : rec.frames[f]; // flipped, the frame lit for the left hand
   const scaleX = canvas.width / NATIVE_W;
   const scaleY = canvas.height / NATIVE_H;
   const w = rec.width * scaleX;

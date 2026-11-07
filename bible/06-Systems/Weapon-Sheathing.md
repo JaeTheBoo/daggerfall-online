@@ -42,7 +42,8 @@ default and forced on online, beside "Use Morrowind assets" on the Mods page.
 
 DFU draws no Morrowind body, and Daggerfall no sheathed weapon. The reference is OpenMW 0.48.0
 (`actoranimation.cpp`, `animation.cpp`, `npcanimation.cpp`, `weapontype.hpp`, `nifloader.cpp`). The sprite bodies of
-Eye Of The Beholder have their own back holster (`06-Systems/Eye-Of-The-Beholder.md`).
+Eye Of The Beholder have their own back holster (`06-Systems/Eye-Of-The-Beholder.md`). The forge's sprite bodies wear
+theirs as layers, placed after this mod's bones (`07-Rendering/Sprite-Forge.md`, "Weapons worn on the body").
 
 ## Code and tests
 

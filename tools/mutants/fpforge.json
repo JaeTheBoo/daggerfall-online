@@ -2,7 +2,7 @@
   {
     "name": "FPFORGE-grey-not-metal",
     "file": "src/combat/forgeFrames.js",
-    "old": "    if (r === g && g === b) {",
+    "old": "    if (red === green && green === blue) {",
     "new": "    if (false) {",
     "tests": [
       "test/combat/forge_firstperson.test.js"
@@ -20,8 +20,8 @@
   {
     "name": "FPFORGE-half-alpha-opaque",
     "file": "src/combat/forgeFrames.js",
-    "old": "    if (pic.data[o + 3] < 128) continue;",
-    "new": "    if (pic.data[o + 3] < 1) continue;",
+    "old": "    if (pic.data[offset + 3] < 128) continue;",
+    "new": "    if (pic.data[offset + 3] < 1) continue;",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "FPFORGE-forge-over-the-mods",
     "file": "src/combat/fpsWeapon.js",
-    "old": "      const c32 = custom ?? laid ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),",
-    "new": "      const c32 = (own ? null : custom) ?? laid ?? layFrame(frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),",
+    "old": "      const c32 =\n        custom ??\n        laid ??\n",
+    "new": "      const c32 =\n        (own ? null : custom) ??\n        laid ??\n",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "FPFORGE-unlisted",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    const e = studioFile(path) ?? forgeCifFile(path) ?? forgeCifLayerFile(path) ?? forgeLayerFile(path)",
-    "new": "    const e = studioFile(path) ?? forgeLayerFile(path)",
+    "old": "    const e =\n      studioFile(path) ??\n      forgeCifFile(path) ??\n      forgeCifLayerFile(path) ??\n      forgeLayerFile(path)",
+    "new": "    const e =\n      studioFile(path) ??\n      forgeLayerFile(path)",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]
@@ -119,8 +119,8 @@
   {
     "name": "HANDLAYERS-the-farther",
     "file": "src/combat/handLayers.js",
-    "old": "    colors[i] = !h ? w : !w ? h : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? w : h;",
-    "new": "    colors[i] = !h ? w : !w ? h : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? h : w;",
+    "old": "    colors[i] = !handColour ? w : !w ? handColour : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? w : handColour;",
+    "new": "    colors[i] = !handColour ? w : !w ? handColour : depthAt(weapon.depth, i) < depthAt(hand.depth, i) ? handColour : w;",
     "tests": [
       "test/combat/hand_layers.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "HANDLAYERS-one-dye",
     "file": "src/combat/handLayers.js",
-    "old": "          { c32: toColor32(snapForgeFrame(h.colour, palette), palette, handDye), depth: h.depth },",
-    "new": "          { c32: toColor32(snapForgeFrame(h.colour, palette), palette, weaponDye), depth: h.depth },",
+    "old": "          { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, handDye), depth: handPicture.depth },",
+    "new": "          { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, weaponDye), depth: handPicture.depth },",
     "tests": [
       "test/combat/hand_layers.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "HANDLAYERS-half-a-pair",
     "file": "src/combat/handLayers.js",
-    "old": "        if (!palette || !fits(h) || !fits(w)) return;",
-    "new": "        if (!palette || !fits(h)) return;",
+    "old": "        if (!palette || !fits(handPicture) || !fits(w)) return;",
+    "new": "        if (!palette || !fits(handPicture)) return;",
     "tests": [
       "test/combat/hand_layers.test.js"
     ]

@@ -13,6 +13,7 @@ import { NATIVE_W, NATIVE_H } from '../ui/native/nativePanel.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { APP_ROOT } from '../systems/appRoot.js';
+import { GUILD_SETS } from '../systems/guildSets.js';
 
 /** Where the frames are served from. */
 export const RUN_FORGE_DIR = 'art/run/';
@@ -26,9 +27,9 @@ export const RUN_LOOK_RECORD = 2;
 /** Frame `k` of the stride, as served: `set` an armour set's own (`_Iron`), none the leather glove's. */
 export const runFrameFile = (k, set = null) => `${RUN_FORGE_DIR}RUN_0-${k}${set ? `_${set}` : ''}.png`;
 
-/** The armour sets the stride is rendered in (fistArmour.js armourSetOf's names). */
+/** The armour sets the stride is rendered in (fistArmour.js armourSetOf's names), and the guilds' own. */
 export const RUN_SETS = Object.freeze(['Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril',
-  'Adamantium', 'Ebony', 'Orcish', 'Daedric']);
+  'Adamantium', 'Ebony', 'Orcish', 'Daedric', ...GUILD_SETS]);
 
 /** Every forged frame of the stride, the leather glove's and each set's, as served. */
 export const runForgeFiles = () => [null, ...RUN_SETS].flatMap((set) => Array.from({ length: RUN_FRAMES }, (_, k) => runFrameFile(k, set)));
@@ -43,19 +44,19 @@ export function runFrameAt(phase, hand) {
 /** A frame's box on `canvas`: the stride's canvas at the classic view's scale, its foot on the bottom edge above the
  *  HUD's offset as FPSWeapon places a frame, mirrored about the middle for a hand on the left. */
 export function runFrameRect(canvas, { left = false, offsetHeight = 0 } = {}) {
-  const sx = canvas.width / NATIVE_W,
-    sy = canvas.height / NATIVE_H;
-  const w = RUN_CANVAS.width * sx,
-    h = RUN_CANVAS.height * sy;
-  const rect = { x: RUN_CANVAS.x * sx, y: canvas.height - h - offsetHeight, w, h };
+  const scaleX = canvas.width / NATIVE_W,
+    scaleY = canvas.height / NATIVE_H;
+  const w = RUN_CANVAS.width * scaleX,
+    height = RUN_CANVAS.height * scaleY;
+  const rect = { x: RUN_CANVAS.x * scaleX, y: canvas.height - height - offsetHeight, w, h: height };
   return left ? mirrorRect(rect, canvas.width) : rect;
 }
 
 /** A forged frame's bytes, fetched from the build beside the page. */
 async function fetchRunFrame(file) {
-  const r = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
-  if (!r.ok) throw new Error(`${file}: ${r.status}`);
-  return new Uint8Array(await r.arrayBuffer());
+  const response = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 /**

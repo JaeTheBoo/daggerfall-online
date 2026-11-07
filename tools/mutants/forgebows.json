@@ -4,7 +4,9 @@
     "file": "src/systems/studioArt/forgeLayers.js",
     "old": "  const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';",
     "new": "  const bow = 'bow';",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "every forged body draws the class bow, whatever it carries"
   },
   {
@@ -12,7 +14,9 @@
     "file": "src/systems/studioArt/forgeLayers.js",
     "old": "  const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';",
     "new": "  const bow = look.bow ?? 'bow';",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "a bow the body has no strips of stacks nothing: the archer drawn bare-handed"
   },
   {
@@ -20,7 +24,9 @@
     "file": "src/systems/studioArt/forgeLayers.js",
     "old": "      for (const layer of kind.carries(look) ? kind.layers : []) {",
     "new": "      for (const layer of []) {",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "no look is composed with any bow or staff: no foe draws the one it carries"
   },
   {
@@ -28,7 +34,9 @@
     "file": "src/systems/studioArt/forgeLayers.js",
     "old": "              archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,",
     "new": "              archive: at, record, frame, studio: true, fileName: `${fileName}:${layer}`,",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "the bow's archive waits for a TEXTURE file that does not exist"
   },
   {
@@ -36,15 +44,19 @@
     "file": "src/systems/studioArt/forgeBows.js",
     "old": "FORGE_BOWS_ARCHIVE + i * 512 + archive : null;",
     "new": "FORGE_BOWS_ARCHIVE + i * 511 + archive : null;",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "two bows' archives share a number: one foe draws another's bow"
   },
   {
     "name": "FORGEBOWS-type-ignored",
     "file": "src/systems/studioArt/forgeBows.js",
-    "old": "t === WEAPONS.Short_Bow ? 'short' : null);",
-    "new": "t === WEAPONS.Short_Bow ? 'long' : null);",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "old": "template === WEAPONS.Short_Bow ? 'short' : null);",
+    "new": "template === WEAPONS.Short_Bow ? 'long' : null);",
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "a short bow drawn long"
   },
   {
@@ -52,7 +64,9 @@
     "file": "src/characters/enemy/foeWeapon.js",
     "old": "  const from = batch.archive;\n",
     "new": "  const from = batch.archive;\n  batch.archive = at;\n",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "the foe drawn from an archive with nothing loaded: invisible until it loads"
   },
   {
@@ -60,15 +74,19 @@
     "file": "src/characters/enemy/foeWeapon.js",
     "old": "  if (at == null || !composes(at) || typeof getTexture !== 'function') return batch;",
     "new": "  if (at == null || typeof getTexture !== 'function') return batch;",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "a foe whose bow the studio does not compose draws an empty archive"
   },
   {
     "name": "FORGEBOWS-respawn-overwritten",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "if (t && batch.archive === from) batch.archive = at;",
-    "new": "if (t) batch.archive = at;",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "old": "if (texture && batch.archive === from) batch.archive = at;",
+    "new": "if (texture) batch.archive = at;",
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "a billboard re-pointed meanwhile is pointed back at the old foe's bow"
   },
   {
@@ -76,7 +94,9 @@
     "file": "src/scenes/dungeonContext.js",
     "old": "        if (!renderer.textures.has(`${f.batch.archive}_${rkey}`)) uploadRecordFrame(f.batch.archive, out.record, out.frame);",
     "new": "        if (!renderer.textures.has(`${f.mobileArchive}_${rkey}`)) uploadRecordFrame(f.mobileArchive, out.record, out.frame);",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "the dungeon uploads the class archive's frames while the billboard draws the bow's: nothing drawn"
   },
   {
@@ -84,7 +104,9 @@
     "file": "src/scenes/exteriorFoes.js",
     "old": "      const batch = wieldForgedWeapon(setupFoeLook(renderer.createBillboardBatch(archive, 0, { w: 1, h: 1 }, [[0, 0, 0]]), mobileType), entity, getTexture);",
     "new": "      const batch = setupFoeLook(renderer.createBillboardBatch(archive, 0, { w: 1, h: 1 }, [[0, 0, 0]]), mobileType);",
-    "tests": ["test/systems/studioArt/forge_bows.test.js"],
+    "tests": [
+      "test/systems/studioArt/forge_bows.test.js"
+    ],
     "why": "an archer above ground draws the class bow, whatever it carries"
   }
 ]

@@ -11,8 +11,8 @@
   {
     "name": "BOWLOOK-gauntlets-ignored",
     "file": "src/combat/bowLook.js",
-    "old": "const over = { set: `${HANDS}${hand?.set ?? ''}`, dye: hand?.dye ?? null };",
-    "new": "const over = { set: HANDS, dye: null };",
+    "old": "const over = { set: `${HANDS_LAYER}${hand?.set ?? ''}`, dye: hand?.dye ?? null };",
+    "new": "const over = { set: HANDS_LAYER, dye: null };",
     "tests": [
       "test/combat/bowlook.test.js"
     ]
@@ -29,7 +29,7 @@
   {
     "name": "BOWLOOK-nothing-laid-over",
     "file": "src/combat/fpsWeapon.js",
-    "old": "    if (t[o + 3]) b.set(t.subarray(o, o + 4), o);",
+    "old": "    if (topBytes[offset + 3]) b.set(topBytes.subarray(offset, offset + 4), offset);",
     "new": "",
     "tests": [
       "test/combat/bowlook.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "BOWLOOK-held-bow-not-served",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "forgeLayerFile(path) ?? forgeBowFile(path)\n      ?? forgeHeldFile(path);",
-    "new": "forgeLayerFile(path)\n      ?? forgeHeldFile(path);",
+    "old": "      forgeLayerFile(path) ??\n      forgeBowFile(path) ??\n      forgeHeldFile(path);",
+    "new": "      forgeLayerFile(path) ??\n      forgeHeldFile(path);",
     "tests": [
       "test/combat/bowlook.test.js"
     ],
