@@ -44,7 +44,8 @@ import { renownHeldSql } from './renownTracks.js';   // AUDIT LEGACY III O5: the
 import { isDeveloper } from './titles.js';
 import { marksOpenFor, balanceOf, gatherStrikeStatement, gatherStrikeRid, findLineStatements, findLineFrom } from './marks.js';   // SILVER-FINDS: a harvest's find; GATHER-SPEED: read in its batch
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice, below this file and marks.js (which needs them too)
-import { CHAR_ID_RE, readAll, DB_ROOT } from './service.js';   // GATHER-SPEED: a harvest's reads in one round trip; GROUND-KEPT: the binding
+import { CHAR_ID_RE, readAll, DB_ROOT } from './service.js';
+import { groundFillKnown, fillMarkStatement, groundMarkDone, confirmedStatement, reportedStatement, keptFacts } from './groundConfirmed.js';   // GATHER-SPEED: a harvest's reads in one round trip; GROUND-KEPT: the binding
 import { MARKS_MAX, utcDay, gatherFindOf } from '../../src/net/marksLaw.js';
 import { renownForXp, RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
 import {
@@ -408,11 +409,17 @@ export async function profPixels({ db }, player, env, { character, pixels, dunge
   }
   const keys = [...new Set(want)];
   const dkeys = [...new Set(dungeons.map(String))];
-  // GATHER-SPEED: the pixels' and the dungeons' witnesses in one round trip
-  const [prows = [], drows = []] = await readAll(db, [...(keys.length ? [factsStatement(db, keys, 'pixel')] : []), ...(dkeys.length ? [factsStatement(db, dkeys, 'dungeon')] : [])])
-    .then((r) => (keys.length ? r : [[], ...r]));
-  const facts = factsFrom(keys, prows);
-  const dfacts = factsFrom(dkeys, drows);
+  // GATHER-SPEED: the pixels' and the dungeons' witnesses in one round trip - a pixel's kept confirmation once the fill
+  // is done (groundConfirmed.js), its reports only before
+  // (its mark asked in the same trip until this isolate has seen the fill done)
+  const known = groundFillKnown(db);
+  const pixelReads = !keys.length ? [] : [...(known ? [] : [fillMarkStatement(db)]), confirmedStatement(db, keys), reportedStatement(db, keys)];
+  const rows = await readAll(db, [...pixelReads, ...(dkeys.length ? [factsStatement(db, dkeys, 'dungeon')] : [])]);
+  const off = known ? 0 : 1;
+  const facts = !keys.length ? factsFrom(keys, [])
+    : known || groundMarkDone(db, rows[0]?.[0]) ? keptFacts(keys, rows[off] ?? [], rows[off + 1] ?? [])
+      : await factsOf(db, keys, 'pixel');   // the fill still running: the reports, as before it
+  const dfacts = factsFrom(dkeys, dkeys.length ? rows[pixelReads.length] ?? [] : []);
   return {
     pixels: keys.map((k) => { const [x, y] = k.split(',').map(Number); return { x, y, ...factView(facts.get(k)) }; }),
     dungeons: dkeys.map((k) => ({ id: Number(k), ...factView(dfacts.get(k)) })),
@@ -628,15 +635,23 @@ export async function harvestNode(ctx, player, env, body = {}) {
   // three asks in flight together where they were four trips in a row. None reads what another writes; the hour's
   // refusal still comes first, and a refused harvest's reads are only read
   // FIRM1: and the character's Firmament beside its track (firmament.js firmStatement) - its yield and XP the service's
+  // a pixel's kept confirmation, one row, once the fill is done (groundConfirmed.js) - a dungeon's, its reports
+  const pixelGround = key !== null && wkind === 'pixel';
+  const knownGround = pixelGround && groundFillKnown(db);
+  const groundRead = key === null ? [] : !pixelGround ? [factsStatement(db, [key], wkind)]
+    : [...(knownGround ? [] : [fillMarkStatement(db)]), confirmedStatement(db, [key])];
   const [over, [factRows, trackRows, firmRows], levyKey] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
-    readAll(db, [...(key === null ? [] : [factsStatement(db, [key], wkind)]), trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)])
-      .then((rows) => (key === null ? [[], ...rows] : rows)),
+    readAll(db, [...groundRead, trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)])
+      .then((rows) => [rows.slice(0, groundRead.length), ...rows.slice(groundRead.length)]),
     // A dungeon's vein and a body name no ground of a town
     !deep && !isBody && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
   ]);
   if (over) return { error: 'prof-rate' };
-  const fact = key === null ? null : factsFrom([key], factRows).get(key);
+  const fact = key === null ? null
+    : !pixelGround ? factsFrom([key], factRows[0] ?? []).get(key)
+      : knownGround || groundMarkDone(db, factRows[0]?.[0]) ? keptFacts([key], factRows.at(-1) ?? [], []).get(key)
+        : (await factsOf(db, [key], 'pixel')).get(key);   // the fill still running: the reports, as before it
   const confirmed = factConfirmed(fact);
   const witness = !isBody && Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0;
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
@@ -1755,25 +1770,38 @@ const writView = (w, me) => ({
  *  read. Ground of none is never kept - a region posts the moment it has some. */
 export const REGION_GROUND_KEEP_MS = 10 * 60_000;
 const groundKept = new WeakMap(), groundAsking = new WeakMap();
-async function regionGround(db, region) {
+async function regionGround(db, region, day) {
   const root = db?.[DB_ROOT] ?? db;
   const now = Date.now();
   const kept = groundKept.get(root)?.get(region);
-  if (kept && now - kept.at < REGION_GROUND_KEEP_MS) return kept.ground;
+  if (kept && kept.day === day && now - kept.at < REGION_GROUND_KEEP_MS) return kept.ground;
   if (!groundAsking.has(root)) groundAsking.set(root, new Map());
   const asking = groundAsking.get(root);
   if (asking.has(region)) return asking.get(region);
-  const ask = regionGroundRead(db, region).then((ground) => {
+  const ask = regionGroundOfDay(db, region, day).then((ground) => {
     if (ground.length) {
       if (!groundKept.has(root)) groundKept.set(root, new Map());
-      groundKept.get(root).set(region, { at: now, ground });
+      groundKept.get(root).set(region, { at: now, day, ground });
     }
     return ground;
   }).finally(() => { if (asking.get(region) === ask) asking.delete(region); });
   asking.set(region, ask);
   return ask;
 }
-/** A region's witnessed pixels: each pixel whose witnesses name this region, with whether it is confirmed. */
+/** A region's ground for the day: the row the day's first scan kept for every isolate, else scanned and kept. Ground of
+ *  none is not kept, so a region posts the moment it has some. */
+async function regionGroundOfDay(db, region, day) {
+  const row = await db.prepare('SELECT ground FROM region_ground_days WHERE day = ?1 AND region = ?2').bind(day, region).first();
+  if (row) return JSON.parse(row.ground);
+  const ground = await regionGroundRead(db, region);
+  if (ground.length) {
+    await db.prepare('INSERT OR IGNORE INTO region_ground_days (day, region, ground) VALUES (?1, ?2, ?3)')
+      .bind(day, region, JSON.stringify(ground)).run().catch(() => null);   // a busy write is scanned again later, as before
+  }
+  return ground;
+}
+/** A region's witnessed ground: each climate a pixel of this region stands on, once, confirmed if any such pixel is. The
+ *  writ table (nodeLaw regionWritTable) reads no more than that. */
 async function regionGroundRead(db, region) {
   // AUDIT 29 A11: the pixels any report names for the region, each read over ALL its reports - a pixel one early report
   // named for this region and three confirmed for another is the other's
@@ -1781,12 +1809,12 @@ async function regionGroundRead(db, region) {
     AND key IN (SELECT key FROM world_witness WHERE kind = 'pixel' AND region = ?)`).bind(region).all();
   const rowsBy = new Map();
   for (const r of results) { const a = rowsBy.get(r.key) ?? []; a.push({ account: r.account, report: r.report, at: Number(r.at) }); rowsBy.set(r.key, a); }
-  const out = [];
+  const out = new Map();
   for (const rows of rowsBy.values()) {
     const f = witnessedFact(rows);
-    if (f.region === region && f.climate !== null) out.push({ climate: f.climate, confirmed: factConfirmed(f) });
+    if (f.region === region && f.climate !== null) out.set(f.climate, out.get(f.climate) || factConfirmed(f));
   }
-  return out;
+  return [...out].map(([climate, confirmed]) => ({ climate, confirmed }));
 }
 /** The registered accounts that played online in the seven days before `dayStartS` (ACC4's beat) - `active`. */
 async function activeBefore(db, dayStartS) {
@@ -1814,7 +1842,7 @@ async function postWrits(db, day, region, nowS, zero = null, open = 'off') {
   // no hall_writ_days, and its every board read re-read the region's witnessed ground and the week's active accounts
   const chapters = hallDone ? [] : await regionChapters(db, region, nowS * 1000);
   if (courtDone && !chapters.length) return;
-  const table = regionWritTable(region, await regionGround(db, region), daySeason(day));
+  const table = regionWritTable(region, await regionGround(db, region, day), daySeason(day));
   if (!table.length) return;
   const active = await activeBefore(db, day * DAY_S);
   const expires = (day + 1) * DAY_S;
@@ -1867,7 +1895,7 @@ async function postMemberWrits(db, day, region, nowS, character, members, zero =
   const posted = new Set(had.map((r) => Number(r.faction)));
   const missing = want.filter((f) => !posted.has(f));
   if (!missing.length) return;
-  const table = regionWritTable(region, await regionGround(db, region), daySeason(day));
+  const table = regionWritTable(region, await regionGround(db, region, day), daySeason(day));
   const writs = missing.map((f) => ({ f, w: memberWrit(day, region, f, character, table) })).filter((x) => x.w);
   if (!writs.length) return;
   await db.batch(writs.map(({ f, w }) => db.prepare(`INSERT OR IGNORE INTO writs (id, kind, day, region, faction, owner, slot, material, tier, qty, pay, renown, expires_at)
@@ -1909,6 +1937,25 @@ async function hiddenMemberships(db, player, character) {
   const { results = [] } = await db.prepare(`SELECT faction_id FROM npc_roll WHERE char_id = ?1 AND player = ?2 AND member = 1
     AND faction_id IN (${GUILD_FACTION_IDS.ThievesGuild}, ${GUILD_FACTION_IDS.DarkBrotherhood})`).bind(character, player).all();
   return new Set(results.map((r) => Number(r.faction_id)));
+}
+
+/** The regions the clock posts a minute: each region's first ground scan of the day can read ~170,000 rows. */
+export const WRITS_CLOCK_REGIONS = 8;
+/** THE DAY'S WRITS POSTED BY THE CLOCK, before any board asks: each region that posted writs the day before and has
+ *  none today and no ground scanned today, WRITS_CLOCK_REGIONS a firing, by the read's own postWrits. A board read
+ *  still posts its region's writs if it comes first. `left` is how many regions remain. */
+export async function postDayWrits(db, nowS, env, budget = () => true) {
+  const day = utcDay(nowS);
+  const { results = [] } = await db.prepare(`SELECT region FROM writ_days WHERE day = ?1 - 1
+    AND region NOT IN (SELECT region FROM writ_days WHERE day = ?1)
+    AND region NOT IN (SELECT region FROM region_ground_days WHERE day = ?1) ORDER BY region`).bind(day).all();   // scanned today: a board read posts it
+  let posted = 0;
+  for (const { region } of results.slice(0, WRITS_CLOCK_REGIONS)) {
+    if (!budget()) break;
+    await postWrits(db, day, Number(region), nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK), env?.CHAPTERS_OPEN);
+    posted++;
+  }
+  return { posted, left: results.length - posted };
 }
 
 /** THE WORK TAB'S WRITS for a region's board: today's Court writs and its chapters' hall writs (CHAP2a), each open, mine
