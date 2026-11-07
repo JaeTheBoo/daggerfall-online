@@ -9,16 +9,21 @@ fan from its join up the socket out to that polygon, cut in bands - a thick chee
 bevel - and in one flat facet a polygon edge, each falling from a ridge to the bit's top and foot. So each takes the
 lamp as one flat face, with a hard step to the next, as Daggerfall's low model did.
 
-Each metal has an axe of its own (`LOOK`), in its makers' language as its sword is (metals.py): the fitted corners
-scaled and reshaped, and its features set. Steel's is the fitted axe. The features are each nothing at their default
-(`EXTRA`): horns lengthening the crescent's tips, teeth cut in an edge, the back bit squared into a poll or curled up
-into a fluke or down into a hook, a spur and a notch on its top, metal langets and bands on the haft, and glowing veins
-inside each bevel (a material of their own).
+Each metal has an axe of its own (`LOOK`), in the language its warhammer and its long sword speak (fpwarhammers.py,
+blades.py, metals.py). Steel's is the fitted axe. Iron's and every make past it draw the broad bit as a band from its
+back to its edge (`b_back`, `b_edge`), so a beard may hook back toward the haft and a horn sweep over; the back bit may
+be a band too (`k_back`, `k_edge`), or a beak (`beak`). A make of its own (`MAKES`) brings its socket, its top, its
+back bit where that is not a plate, its fittings and its haft's dressing, which is its warhammer's (`_dressing`). A
+bit's flats may be a darker metal inside bright bevels (`patina`), a channel may run inside its edge (`line`), and a
+seam may glow between flats and bevel (`veins`). The features are each nothing at their default (`EXTRA`).
 
 The axe lies in its own frame, in metres: its root at the origin where the hand holds the haft, the haft up +Z, the
 bits along X (the broad one +X) and their faces toward -Y and +Y. The haft is wood, the rest is the metal the dye
 recolours."""
 import numpy as np
+
+import fpwarhammers
+from fpwarhammers import loft, lozenge, section, spike, strut, stud, sweep, up
 
 ANGLES = np.radians(np.linspace(-80.0, 80.0, 11))   # a bit's corners, foot to top, about its centre by the socket
 # the fitted crescent and beak the parametric bits had, measured along each corner's ray: the corners' start
@@ -78,7 +83,40 @@ EXTRA = {
     'rivets': 0.0,       # rivets down each langet, how many
     'wrap': 0.0,         # leather thongs wound crossing down the haft, from the hand up to this height (m)
     'wrap_turns': 6.0,   # how many times each winds round
+    'k_edge': 0.0,       # the back bit drawn as a band, as the broad one may be: its edge and its back (out, up)
+    'k_back': 0.0,
+    'b_res': 15.0,       # a band's lines spread evenly to this many corners; 0 keeps the longer as drawn, its
+    'k_res': 15.0,       # corners sharp (a feather's step, a tooth), the other spread to as many
+    'k_own': 0.0,        # the back bit is the make's own piece (a horn, a pick, a drum), not a plate
+    'patina': 0.0,       # a bit's flats in a darker metal inside its bright bevels
+    'line': 0.0,         # a channel this wide (m) inside each bit's bevel, in the darker metal
+    'line_at': 0.0,      # how far out it runs, over the bit's reach from its back: 0 just inside the bevel
+    'veins_at': 0.0,     # how far out a glowing vein runs: 0 just inside the bevel
+    'dressed': 0.0,      # the make's dressing runs down the haft to the hand (a wrap, a sheath, a braid)
 }
+
+
+def _mirrored(*half):
+    """A band's line from its foot up to its middle, and on up to its top mirrored across the centre's height."""
+    return tuple(half) + tuple((x, -z) for x, z in half[::-1])
+
+
+def _horned(teeth=6, lo=-0.17, hi=0.17, depth=0.014):
+    """The daedric crescent's edge and back: a horn at each tip, the edge between sawn in `teeth` teeth raked toward
+    the hand (each a sharp drop out, then a long slope in), the back's corners at the same heights."""
+    z = np.linspace(lo, hi, teeth + 1)
+    arc = lambda h: 0.198 + 0.034 * np.cos(np.pi * h / 0.4)   # noqa: E731
+    saw = []
+    for a, b in zip(z[:-1], z[1:]):
+        saw += [(arc(a + 0.004), a + 0.004), (arc(b) - depth, b - 0.002)]
+    edge = [(0.19, -0.27), (0.214, -0.235), (0.224, -0.2), (arc(lo), lo)] + saw[1:] + [(0.224, 0.2), (0.214, 0.235),
+                                                                                       (0.19, 0.27)]
+    inner = lambda h: 0.02 + 0.13 * np.clip((abs(h) - 0.045) / 0.155, 0.0, 1.0) ** 1.5   # noqa: E731
+    back = [(0.19, -0.27), (0.168, -0.235), (0.15, -0.2)] + [(inner(h), h) for _, h in edge[3:-3]] + \
+        [(0.15, 0.2), (0.168, 0.235), (0.19, 0.27)]
+    return {'b_edge': tuple((round(float(x), 4), round(float(h), 4)) for x, h in edge),
+            'b_back': tuple((round(float(x), 4), round(float(h), 4)) for x, h in back)}
+
 
 # each metal's axe: `mul` times the fitted axe's values, `set` its own. Sizes are multiplied, so a record drawn in a
 # shape of its own (the idle, the strike up) keeps its own proportions under a metal's look
@@ -96,55 +134,136 @@ LOOK = {
                      'beak_h': 0.056, 'b_c': 0.03, 'k_c': 0.045,
                      'sock_square': 1.0, 'band_h': 0.0, 'prong': 0.0, 'langet': 0.2, 'langet_w': 0.8,
                      'rivets': 2.0, 'wrap': 0.4}},
-    # slim and ornate: a deep crescent, a long spike, a spur on the back bit, beaded bands and short langets
-    'Silver': {'mul': {'b_tall': 1.08, 'b_mid': 1.06, 'bit_t': 0.8, 'spike_len': 1.4, 'k_scale': 0.9},
-               'set': {'spur': 0.35, 'ridge': 0.5, 'bands': 3.0, 'langet': 0.1}},
-    # Altmer: a crescent swept up, its horns long, the back bit a fluke curling up, a needle spike, long langets
-    'Elven': {'mul': {'bit_t': 0.7, 'spike_len': 1.7, 'spike_r': 0.8},
-              'set': {'b_c': 0.03, 'horns': 0.35, 'back_curl': 30.0, 'ridge': 0.6, 'langet': 0.18, 'prong': 0.0}},
-    # Dwemer: squared and geometric - a straight-edged bit, a broad squared back, a notch, a thick socket, bands
-    'Dwarven': {'mul': {'k_scale': 0.6, 'bit_t': 1.5, 'sock_r': 1.15, 'spike_len': 0.4},
-                'set': {'b_flat': 1.0, 'k_square': 1.0, 'k_tall': 1.8, 'notch': 0.2, 'ridge': 0.0, 'bands': 3.0,
-                        'langet': 0.2}},
-    # light and fine: a narrow crescent, a long needle behind, a long spike, thin faceted bits
-    'Mithril': {'mul': {'b_scale': 0.85, 'b_tall': 0.85, 'k_scale': 1.25, 'k_tall': 0.7, 'spike_len': 1.8,
-                        'spike_r': 0.7, 'bit_t': 0.6},
-                'set': {'ridge': 0.7, 'bands': 1.0}},
-    # dense and heavy: a thick wedge, a broad squared back, a wide socket, four bands and langets
-    'Adamantium': {'mul': {'bit_t': 2.2, 'b_scale': 0.9, 'b_tall': 1.1, 'b_mid': 0.85, 'k_scale': 0.7,
-                           'sock_r': 1.25, 'spike_len': 0.6},
-                   'set': {'k_square': 1.0, 'k_tall': 1.5, 'ridge': 0.8, 'bands': 4.0, 'langet': 0.15}},
-    # Dunmer volcanic glass: both edges jagged, sharp-faceted, the back bit curled a little, a long spike
-    'Ebony': {'mul': {'b_mid': 0.95, 'bit_t': 1.1, 'spike_len': 1.3},
-              'set': {'teeth': 0.14, 'teeth_n': 4.0, 'teeth_side': 0.0, 'horns': 0.2, 'back_curl': 14.0,
-                      'ridge': 0.9, 'langet': 0.1}},
-    # Orsimer: brutal - a great horned crescent, crude notches in both edges, a back bit hooked down, a spur, bands
-    'Orcish': {'mul': {'b_scale': 1.15, 'b_tall': 1.15, 'k_scale': 1.1, 'bit_t': 1.4, 'spike_len': 0.7},
-               'set': {'horns': 0.35, 'teeth': 0.12, 'teeth_n': 3.0, 'teeth_side': 0.0, 'back_curl': -30.0,
-                       'spur': 0.4, 'bands': 2.0}},
-    # Daedric: horns on both bits, the back one a curling horn, barbs on the edge, glowing veins
-    'Daedric': {'mul': {'b_mid': 1.1, 'b_tall': 1.2, 'k_scale': 1.3, 'spike_len': 1.5},
-                'set': {'horns': 0.6, 'back_curl': 35.0, 'spur': 0.5, 'teeth': 0.06, 'teeth_n': 5.0,
-                        'veins': 0.004, 'ridge': 0.6, 'bands': 2.0, 'langet': 0.12}},
+    # slim and ornate: a deep half-moon, each tip curled to a bead, a channel inside its edge; a slim socket ringed in
+    # beads under an orb and a slender spike, a horn behind curving up; an engraved sleeve over a navy wrap
+    'Silver': {'mul': {'bit_t': 1.2},
+               'set': {'b_edge': _mirrored((0.09, -0.2), (0.13, -0.212), (0.168, -0.195), (0.198, -0.16),
+                                           (0.217, -0.115), (0.227, -0.07), (0.231, -0.035), (0.232, -0.01)),
+                       'b_back': _mirrored((0.09, -0.2), (0.118, -0.178), (0.135, -0.15), (0.14, -0.118),
+                                           (0.132, -0.088), (0.11, -0.06), (0.07, -0.04), (0.02, -0.032)),
+                       'dressed': 1.0, 'b_res': 0.0, 'k_own': 1.0, 'line': 0.007, 'b_c': 0.015, 'k_c': 0.015,
+                       'ridge': 0.5, 'facet_jitter': 0.15}},
+    # Altmer: a wing of a crescent, its horn swept up past the socket and its back stepped in feathers, a line
+    # inside its edge; a feathered wing behind swept up to a point; a leaf on top; a leafed sleeve, copper wrapped
+    # in a gold lattice
+    'Elven': {'mul': {'bit_t': 1.1},
+              'set': {'b_edge': ((0.1, -0.15), (0.135, -0.165), (0.175, -0.15), (0.208, -0.11), (0.226, -0.05),
+                                 (0.232, 0.01), (0.23, 0.05), (0.224, 0.085), (0.214, 0.115), (0.2, 0.15),
+                                 (0.186, 0.175), (0.17, 0.2), (0.152, 0.222), (0.132, 0.243), (0.11, 0.26),
+                                 (0.085, 0.275)),
+                      'b_back': ((0.1, -0.15), (0.098, -0.12), (0.085, -0.09), (0.06, -0.06), (0.02, -0.035),
+                                 (0.02, 0.035), (0.05, 0.045), (0.058, 0.075), (0.075, 0.085), (0.082, 0.125),
+                                 (0.098, 0.135), (0.102, 0.175), (0.112, 0.185), (0.11, 0.225), (0.1, 0.252),
+                                 (0.085, 0.275)),
+                      'k_edge': ((0.02, -0.03), (0.06, -0.042), (0.065, -0.014), (0.105, -0.022), (0.11, 0.008),
+                                 (0.145, 0.008), (0.15, 0.042), (0.18, 0.056), (0.2, 0.18)),
+                      'k_back': ((0.02, 0.03), (0.06, 0.04), (0.065, 0.042), (0.105, 0.06), (0.11, 0.063),
+                                 (0.145, 0.088), (0.15, 0.094), (0.18, 0.13), (0.2, 0.18)),
+                      'dressed': 1.0, 'b_res': 0.0, 'k_res': 0.0, 'line': 0.006, 'b_c': 0.0, 'k_c': 0.02, 'ridge': 0.5,
+                      'facet_jitter': 0.15}},
+    # Dwemer: squared and geometric - a straight-edged bit flaring from the socket, square notches cut in its top and
+    # foot, a raised frame inside its edge and bolts by the socket; a ribbed drum behind; a squared block socket,
+    # banded and framed, under a stepped cap; the haft sheathed in the metal and studded
+    'Dwarven': {'mul': {'bit_t': 1.8},
+                'set': {'b_edge': _mirrored((0.205, -0.175), (0.222, -0.152), (0.224, -0.13), (0.225, -0.1),
+                                            (0.225, -0.1), (0.226, -0.05), (0.226, -0.015)),
+                        'b_back': _mirrored((0.205, -0.175), (0.15, -0.139), (0.15, -0.112), (0.12, -0.093),
+                                            (0.12, -0.119), (0.06, -0.08), (0.02, -0.055)),
+                        'dressed': 1.0, 'b_res': 0.0, 'k_own': 1.0, 'b_c': 0.0, 'k_c': 0.0, 'bevel': 0.16, 'ridge': 0.0,
+                        'facet_jitter': 0.0}},
+    # light and keen: a thin crescent on a slim neck, its tips horned, a long fuller down it; a long square pick
+    # behind; a slim socket banded blue under an orb and a tall spike; a blue-banded sleeve on a plain haft
+    'Mithril': {'mul': {'bit_t': 0.8},
+                'set': {'b_edge': _mirrored((0.075, -0.235), (0.125, -0.222), (0.165, -0.19), (0.195, -0.15),
+                                            (0.215, -0.1), (0.224, -0.055), (0.227, -0.025), (0.228, -0.008)),
+                        'b_back': _mirrored((0.075, -0.235), (0.105, -0.2), (0.13, -0.16), (0.15, -0.12),
+                                            (0.16, -0.08), (0.158, -0.048), (0.12, -0.024), (0.02, -0.02)),
+                        'b_res': 0.0, 'k_own': 1.0, 'line': 0.006, 'line_at': 0.6, 'b_c': 0.0, 'k_c': 0.0,
+                        'ridge': 0.5, 'facet_jitter': 0.15}},
+    # dense and heavy: a broad slab, near straight at its edge, its top corner clipped and a ridge across it; a dark
+    # shard of the mountain behind, held in a gold-crowned band; a pale sheath banded gold, set with dark stones
+    'Adamantium': {'mul': {'bit_t': 2.0},
+                   'set': {'b_edge': ((0.19, -0.19), (0.212, -0.17), (0.224, -0.135), (0.23, -0.095),
+                                      (0.233, -0.055), (0.234, -0.02), (0.234, 0.02), (0.233, 0.06), (0.232, 0.095),
+                                      (0.205, 0.122), (0.177, 0.148), (0.15, 0.175)),
+                           'b_back': ((0.19, -0.19), (0.15, -0.165), (0.11, -0.135), (0.07, -0.1), (0.04, -0.075),
+                                      (0.02, -0.06), (0.02, 0.06), (0.045, 0.085), (0.075, 0.11), (0.105, 0.135),
+                                      (0.13, 0.155), (0.15, 0.175)),
+                           'dressed': 1.0, 'b_res': 0.0, 'k_own': 1.0, 'b_c': 0.0, 'k_c': 0.0, 'ridge': 0.6,
+                           'ridge_at': 0.45, 'facet_jitter': 0.1}},
+    # Dunmer volcanic glass: narrow at its root, swelling, its horn swept over toward the haft, a barb on its beard;
+    # black flats inside bright bevels; a long edged blade behind curving up; a six-sided socket, a boss and a spiral
+    # each side, a fin on top; an engraved sleeve over a black sheath
+    'Ebony': {'mul': {'bit_t': 1.3},
+              'set': {'b_edge': ((0.12, -0.19), (0.165, -0.18), (0.2, -0.14), (0.222, -0.085), (0.231, -0.03),
+                                 (0.233, 0.0), (0.232, 0.035), (0.226, 0.075), (0.214, 0.115), (0.196, 0.155),
+                                 (0.172, 0.19), (0.142, 0.22), (0.11, 0.24), (0.075, 0.25)),
+                      'b_back': ((0.12, -0.19), (0.112, -0.15), (0.095, -0.115), (0.07, -0.085), (0.045, -0.06),
+                                 (0.02, -0.04), (0.02, 0.035), (0.045, 0.05), (0.075, 0.07), (0.1, 0.1),
+                                 (0.115, 0.14), (0.118, 0.18), (0.105, 0.22), (0.075, 0.25)),
+                      'k_edge': ((0.02, -0.03), (0.07, -0.03), (0.12, -0.01), (0.16, 0.03), (0.19, 0.08),
+                                 (0.205, 0.13), (0.21, 0.18)),
+                      'k_back': ((0.02, 0.03), (0.07, 0.03), (0.11, 0.045), (0.145, 0.075), (0.17, 0.11),
+                                 (0.188, 0.145), (0.21, 0.18)),
+                      'dressed': 1.0, 'b_res': 0.0, 'k_res': 0.0, 'patina': 1.0, 'bevel': 0.32, 'b_c': 0.0, 'k_c': 0.0,
+                      'ridge': 0.6, 'facet_jitter': 0.4}},
+    # Orsimer: brutal - a heavy bit stepping out in angled shoulders above and below, its beard hooked down into a
+    # claw, rivets by the socket; a thick hook behind curling forward; a tooth on top; a ridged sleeve over a tuft
+    # of fur, braided leather down the haft
+    'Orcish': {'mul': {'bit_t': 1.7},
+               'set': {'b_edge': ((0.1, -0.25), (0.15, -0.225), (0.185, -0.19), (0.208, -0.15), (0.222, -0.11),
+                                  (0.229, -0.075), (0.232, -0.04), (0.233, -0.01), (0.233, 0.02), (0.231, 0.05),
+                                  (0.227, 0.08), (0.22, 0.11), (0.212, 0.135), (0.204, 0.16), (0.198, 0.185),
+                                  (0.19, 0.21)),
+                       'b_back': ((0.1, -0.25), (0.125, -0.2), (0.125, -0.16), (0.115, -0.14), (0.11, -0.105),
+                                  (0.07, -0.09), (0.065, -0.06), (0.02, -0.05), (0.02, 0.05), (0.065, 0.06),
+                                  (0.07, 0.09), (0.11, 0.1), (0.12, 0.135), (0.16, 0.15), (0.175, 0.18),
+                                  (0.19, 0.21)),
+                       'dressed': 1.0, 'b_res': 0.0, 'k_own': 1.0, 'b_c': 0.0, 'k_c': 0.0, 'ridge': 0.5,
+                       'facet_jitter': 0.6}},
+    # Daedric: horns at both tips of the crescent, its edge sawn in teeth raked toward the hand; black flats inside
+    # grey bevels, a dull red seam between them; a long spike behind sweeping up, toothed along its top; a black
+    # socket, a glowing slit each side, under a spike leaning back; the haft sheathed black, banded and studded
+    'Daedric': {'mul': {'bit_t': 1.4},
+                'set': {**_horned(), 'dressed': 1.0, 'b_res': 0.0, 'k_own': 1.0, 'patina': 1.0, 'bevel': 0.3,
+                        'veins': 0.004, 'veins_at': 0.7, 'b_c': 0.0, 'k_c': 0.0, 'ridge': 0.5, 'facet_jitter': 0.2}},
 }
 METALS = tuple(LOOK)
 
 
 def shape(S, metal='Steel'):
-    """`metal`'s axe over the fitted shape `S`: the features at nothing, then its values multiplied and its own set."""
+    """`metal`'s axe over the fitted shape `S`: the features at nothing, then its values multiplied and its own set,
+    and its make where it has one of its own."""
     look = LOOK[metal]
     out = {**EXTRA, **S}
     for k, v in look.get('mul', {}).items():
         out[k] = out[k] * v
     out.update(look.get('set', {}))
+    if metal in MAKES:
+        out['make'] = metal
     return out
 
 
+# a make's fittings in a colour of their own where metals.py `LOOK` gives the metal none: adamantium's crowns gold,
+# as its warhammer's are
+ACCENT_COLOUR = {'Adamantium': (212, 170, 70)}
+# a piece's material by its role, in the order `materials` names them: the head's metal, the haft's wood, a seam's
+# glow, a thong's leather, a darker metal (flats, a channel, a dark stone), a sleeve's metal (graded as the head), the
+# fittings in the metal's own colours, and a grip's wrap
+ROLES = ('axehead', 'haft', 'glow', 'haft_wrap', 'axe_groove', 'axe_sleeve', 'axe_accent', 'axe_grip')
+HEAD, WOOD, GLOW, THONG, GROOVE, SLEEVE, ACCENT, GRIP = range(len(ROLES))
+# the warhammer's roles (fpwarhammers.py MATS) as the axe's, so its haft's dressings drop in as they are
+WARHAMMER = {0: HEAD, 1: SLEEVE, 2: WOOD, 3: ACCENT, 4: GLOW, 5: GRIP}
+
+
 def materials(metal='Steel'):
-    """The axe's materials, in the order its triangles name them: the head's metal, the haft's wood, its glow where
-    it has veins, and its leather where its haft is wound."""
-    own = LOOK[metal].get('set', {})
-    return ('axehead', 'haft') + (('glow',) if own.get('veins') else ()) + (('haft_wrap',) if own.get('wrap') else ())
+    """The axe's materials, in the order its triangles name them: the roles its make uses, in `ROLES`' order."""
+    if metal not in _USED:
+        _USED[metal] = tuple(sorted({int(m) for m in np.unique(_pieces(shape(AXE, metal))[2])}))
+    return tuple(ROLES[k] for k in _USED[metal])
+
+
+_USED = {}
 
 
 S_ROWS, W_SEG = 24, 4   # a smooth bit's grid: rows out from its centre, and columns along each polygon edge
@@ -219,17 +338,35 @@ def _toothed(pts, depth, n):
 
 
 def _bit(S, side):
-    """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles, material):
-    0 its metal, 2 its veins' glow."""
-    R0 = S['sock_r'] * 0.7
-    if side > 0 and S.get('b_edge'):   # a band from its back to its edge, sized as a record sizes the bit
-        k, t = S.get('b_scale', 1.0), S.get('b_tall', 1.0)
-        sized = lambda P: np.stack([R0 + (P[:, 0] - R0) * k, P[:, 1] * t], axis=1)   # noqa: E731
-        edge, back = (sized(_resample(np.asarray(S[n], dtype=np.float64), 15)) for n in ('b_edge', 'b_back'))
-        return plate(S, side, centre(S, side), edge, R0, 0.0, back=back)
+    """One bit: `side` 1 the broad one (+X), -1 the back one. Answers its pieces, each (vertices, triangles, role)."""
+    p = 'b' if side > 0 else 'k'
+    if S.get(f'{p}_edge'):   # a band from its back to its edge, where a fan from the socket cannot hook a beard back
+        c, edge, back, R0 = _band(S, side)
+        return plate(S, side, c, edge, R0, 0.0, back=back)
+    if side < 0 and S.get('k_own'):   # the make's own piece
+        return []
     if side < 0 and S.get('beak'):
-        return [(*_beak(S), 0)]
+        return [(*_beak(S), HEAD)]
+    R0 = S['sock_r'] * 0.7
     return plate(S, side, centre(S, side), outline(S, side), R0, S.get('b_att' if side > 0 else 'k_att', 0.0))
+
+
+def _band(S, side):
+    """A bit drawn as a band (`b_edge`, `b_back`; the back bit's `k_edge`, `k_back`), each corner (out, up) from its
+    centre, sized as a record sizes the bit: (its centre, its edge, its back, the socket's reach). Both lines are
+    spread evenly to `b_res` corners, or with 0 the longer is kept as drawn and the other spread to as many."""
+    p = 'b' if side > 0 else 'k'
+    R0 = S['sock_r'] * 0.7
+    k, t = S.get(f'{p}_scale', 1.0), S.get(f'{p}_tall', 1.0)
+    sized = lambda P: np.stack([R0 + (P[:, 0] - R0) * k, P[:, 1] * t], axis=1)   # noqa: E731
+    E, B = (np.asarray(S[f'{p}_{n}'], dtype=np.float64) for n in ('edge', 'back'))
+    n = int(round(S.get(f'{p}_res', 15.0)))
+    if n:
+        E, B = _resample(E, n), _resample(B, n)
+    else:
+        n = max(len(E), len(B))
+        E, B = (L if len(L) == n else _resample(L, n) for L in (E, B))
+    return centre(S, side), sized(E), sized(B), R0
 
 
 def _resample(P, n):
@@ -264,16 +401,14 @@ def _beak(S):
     return np.concatenate(vs), np.concatenate(ts)
 
 
-def plate(S, side, c, P, R0, att, seed=None, back=None):
-    """A flat plate cut to polygon `P` (its corners from its foot to its top, each (out, up) from centre `c`), joined
-    to the axis at `R0` out over height `att`, its faces toward -Y and +Y: an axe's bit, a mace's flange. `S` gives its
-    thickness, bevel, ridge, cheek and facets. `seed` sets its facets' stray (by default the side's). With `back` (a
-    corner for each of `P`'s) it is a band from that back to `P`, its back a thick rim of its own. Answers its pieces,
-    each (vertices, triangles, material): 0 its metal, 2 its veins' glow."""
+def surface(S, side, c, P, R0, att, seed=None, back=None):
+    """A plate's faces (`plate`), as a function of shares `u` out from its join (or its back) to polygon `P` and `w`
+    round it from its foot to its top (arrays that broadcast), and the face, -1 or 1: their points. The join is a line
+    up the socket, inside it, `att` high about the centre: so the bit holds to the socket over its height, and a corner
+    by the socket above a horn far out leaves a notch. With `back`, the plate runs from that line instead."""
     n = len(P)
     bev = 1.0 - S['bevel']
     ra = float(np.clip(S.get('ridge_at', 0.5), 0.1, 0.9))
-    nf = int(round(S.get('facets', 0.0)))
     ch = S.get('cheek', 0.0)
     seed = side * 2.1 if seed is None else seed
 
@@ -282,9 +417,6 @@ def plate(S, side, c, P, R0, att, seed=None, back=None):
         return np.sin(13.7 * u + 41.3 * w + seed) * np.cos(7.9 * u * w + 23.0 * w + 1.7)
 
     def at(u, w, face):
-        """The face's points at shares `u` out from its join to the polygon and `w` round it from its foot to its top
-        (arrays that broadcast). The join is a line up the socket, inside it, `att` high about the centre: so the bit
-        holds to the socket over its height, and a corner by the socket above a horn far out leaves a notch."""
         u, w = np.broadcast_arrays(np.asarray(u, dtype=np.float64), np.asarray(w, dtype=np.float64))
         wj = np.clip(w, 0.0, 1.0) * (n - 1)
         j = np.clip(np.floor(wj).astype(int), 0, n - 2)
@@ -308,6 +440,34 @@ def plate(S, side, c, P, R0, att, seed=None, back=None):
             th = th * (1.0 + S['facet_jitter'] * jitter(u, w + 0.37 * (face > 0)) * inner)
         th = np.maximum(th, 0.0004)
         return np.stack([x, face * th, z], axis=-1)
+    return at
+
+
+def plate(S, side, c, P, R0, att, seed=None, back=None):
+    """A flat plate cut to polygon `P` (its corners from its foot to its top, each (out, up) from centre `c`), joined
+    to the axis at `R0` out over height `att`, its faces toward -Y and +Y: an axe's bit, a mace's flange. `S` gives its
+    thickness, bevel, ridge, cheek and facets. `seed` sets its facets' stray (by default the side's). With `back` (a
+    corner for each of `P`'s) it is a band from that back to `P`, its back a thick rim of its own. Its flats may be
+    the darker metal inside its bevels (`patina`), a channel may run inside its bevel (`line`) and a vein glow there
+    (`veins`). Answers its pieces, each (vertices, triangles, role): the head's metal, the darker metal, the glow."""
+    n = len(P)
+    bev = 1.0 - S['bevel']
+    ra = float(np.clip(S.get('ridge_at', 0.5), 0.1, 0.9))
+    nf = int(round(S.get('facets', 0.0)))
+    ch = S.get('cheek', 0.0)
+    at = surface(S, side, c, P, R0, att, seed, back)
+    flats = GROOVE if S.get('patina') else HEAD
+
+    def ribbon(width, sv, face, role, lift):
+        """A ribbon a hair off the face, `width` wide along share `sv` out, thinning to its ends."""
+        half = 0.5 * width / max(float(np.linalg.norm(P, axis=1).max()), 1e-6)
+        sv = max(sv, 2 * half)
+        q = np.linspace(0.0, 1.0, 4 * n + 1)[None, :]
+        thin = np.sin(np.pi * q) ** 0.5
+        V = at(sv + half * np.array([-1.0, 1.0])[:, None] * thin, 0.12 + 0.76 * q, face)
+        V[..., 1] += face * (lift + 0.6 * S.get('facet_jitter', 0.0) * S['bit_t'])   # clear of the facets
+        v, t = _grid(V)
+        return v, (t[:, ::-1] if (face * side) > 0 else t), role
 
     bands = ((0.0, ch), (ch, bev), (bev, 1.0)) if ch else ((0.0, bev), (bev, 1.0))
     cols = np.linspace(0.0, 1.0, (n - 1) * (1 if nf else W_SEG) + 1)   # a facet a polygon edge
@@ -320,31 +480,24 @@ def plate(S, side, c, P, R0, att, seed=None, back=None):
                 v, t = (_flat if nf else _grid)(at(u, w, face))
                 if (face * side) > 0:
                     t = t[:, ::-1]
-                pieces.append((v, t, 0))
-        if S.get('veins'):   # a ribbon a hair off the face, along the bevel's inner line, thinning to its ends
-            half = 0.5 * S['veins'] / max(float(np.linalg.norm(P, axis=1).max()), 1e-6)
-            sv = max(bev - 0.06, 2 * half)
-            q = np.linspace(0.0, 1.0, 4 * n + 1)[None, :]
-            thin = np.sin(np.pi * q) ** 0.5
-            V = at(sv + half * np.array([-1.0, 1.0])[:, None] * thin, 0.15 + 0.7 * q, face)
-            V[..., 1] += face * (0.0006 + 0.6 * S.get('facet_jitter', 0.0) * S['bit_t'])   # clear of the facets
-            v, t = _grid(V)
-            if (face * side) > 0:
-                t = t[:, ::-1]
-            pieces.append((v, t, 2))
+                pieces.append((v, t, flats if u1 <= bev + 1e-9 else HEAD))
+        if S.get('veins'):   # along the bevel's inner line, or where `veins_at` says
+            pieces.append(ribbon(S['veins'], S.get('veins_at') or bev - 0.06, face, GLOW, 0.0006))
+        if S.get('line'):
+            pieces.append(ribbon(S['line'], S.get('line_at') or bev - 0.06, face, GROOVE, 0.0004))
     # the rims along the bit's foot and top rays, by the socket, each its own strip joining the two faces
     ur = np.unique(np.concatenate([np.linspace(a, b, (nf or S_ROWS) + 1) for a, b in bands]))[:, None]
     if back is not None:   # a band's back its own rim, its foot and top closing to points
         F, B = at(0.0, cols[None, :], -1.0)[0], at(0.0, cols[None, :], 1.0)[0]
         v, t = _strip(F, B)
-        pieces.append((v, t if side > 0 else t[:, ::-1], 0))
+        pieces.append((v, t if side > 0 else t[:, ::-1], flats))
         return pieces
     for col in (0.0, 1.0):
         F, B = at(ur, col, -1.0)[:, 0], at(ur, col, 1.0)[:, 0]
         v, t = _strip(F, B)
         if (col == 0.0) == (side > 0):
             t = t[:, ::-1]
-        pieces.append((v, t, 0))
+        pieces.append((v, t, HEAD))
     return pieces
 
 
@@ -357,21 +510,21 @@ def _flat(P):
     return v, t
 
 
-def _lathe(z, r, caps=(False, False), square=0.0):
+def _lathe(z, r, caps=(False, False), square=0.0, sides=RING):
     """A turned piece up +Z: rings at heights `z`, radius `r`; `square` draws each ring toward a square."""
-    th = np.linspace(0, 2 * np.pi, RING, endpoint=False)
+    th = np.linspace(0, 2 * np.pi, sides, endpoint=False)
     k = 1.0 + square * ((np.abs(np.cos(th)) ** 4 + np.abs(np.sin(th)) ** 4) ** -0.25 - 1.0)
-    P = np.stack([np.outer(r, np.cos(th) * k), np.outer(r, np.sin(th) * k), np.repeat(z[:, None], RING, 1)], -1)
+    P = np.stack([np.outer(r, np.cos(th) * k), np.outer(r, np.sin(th) * k), np.repeat(z[:, None], sides, 1)], -1)
     P = np.concatenate([P, P[:, :1]], axis=1)
     v, t = _grid(P)
     t = t[:, ::-1]
     v, t = list(v), list(t)
-    n = RING + 1
+    n = sides + 1
     for end, (on, i) in enumerate(zip(caps, (0, len(z) - 1))):
         if on:
             mid = len(v)
             v.append([0.0, 0.0, z[i]])
-            for j in range(RING):
+            for j in range(sides):
                 p, q = i * n + j, i * n + j + 1
                 t.append((mid, p, q) if end == 0 else (mid, q, p))
     return np.array(v, dtype=np.float64), np.array(t, dtype=np.int64)
@@ -459,19 +612,291 @@ def _fittings(S):
 
 
 def battleaxe(S):
-    """The axe's (vertices, triangles, material a triangle), its materials in `materials`' order: the head's metal,
-    the haft's wood, a vein's glow, a thong's leather."""
-    pieces = [(*_haft(S), 1), *_socket(S), (*_prong(S), 0), *_fittings(S)]
+    """The axe's (vertices, triangles, material a triangle), its materials in `materials`' order."""
+    v, t, m = _pieces(S)
+    used = sorted({int(k) for k in np.unique(m)})
+    return v, t, np.searchsorted(np.array(used), m)
+
+
+def _pieces(S):
+    """The axe's pieces joined, each triangle's role (`ROLES`): the haft, the socket and what stands on it (the
+    fitted one's, or a make's own), the fittings and the bits."""
+    make = MAKES.get(S.get('make'))
+    pieces = [(*_haft(S), WOOD)] + (make(S) if make else [*_socket(S), (*_prong(S), HEAD)]) + _fittings(S)
     for side in (1, -1):
         pieces += _bit(S, side)
-    order = [0, 1] + ([2] if S.get('veins') else []) + ([3] if S.get('wrap') else [])   # as `materials` names them
     vs, ts, ms, base = [], [], [], 0
     for v, t, m in pieces:
         vs.append(v)
         ts.append(t + base)
-        ms.append(np.full(len(t), order.index(m), dtype=np.int64))
+        ms.append(np.full(len(t), m, dtype=np.int64))
         base += len(v)
     return np.concatenate(vs), np.concatenate(ts), np.concatenate(ms)
+
+
+# ---- the makes' pieces: each faceted, its own corners on every face (fpwarhammers.py `loft`), or turned
+
+def _hammer(S):
+    """The axe's haft in the warhammer's terms, for its dressings (fpwarhammers.py): the socket's foot where the
+    warhammer's head stands, the haft swelling toward it as the axe's does, nothing of it below the hand."""
+    return {'haft_len': S['haft_len'], 'collar_len': 0.0, 'collar_r': 1.0, 'haft_r': S['haft_r'], 'haft_taper': 1.12,
+            'haft_below': 0.0, 'ring_at': 0.03}
+
+
+def _dressing(S, dress, role=SLEEVE, **kw):
+    """The warhammer's dressing `dress` (fpwarhammers.py `_wrapped`...) on the axe's haft, in the axe's roles, its
+    sleeves in `role`. It is made on the fitted haft (`AXE`), so a record with a haft of its own (the strike up's
+    shorter one) keeps every vertex: slid with the socket, the haft below its last 25 cm squeezed or drawn out."""
+    ref = AXE['haft_len']
+    pieces = dress(_hammer({**S, 'haft_len': ref}), **kw)
+    d, knee = S['haft_len'] - ref, ref - 0.25
+
+    def slid(v):
+        z = v[:, 2]
+        return np.stack([v[:, 0], v[:, 1], np.where(z >= knee, z + d, z * (knee + d) / knee)], axis=1)
+    return [(slid(v) if d else v, t, role if m == 1 else WARHAMMER[m]) for v, t, m in pieces]
+
+
+def _girth(S, z):
+    """The haft's radius at height `z`."""
+    return S['haft_r'] * (1.0 + 0.12 * np.clip(z / S['haft_len'], 0.0, 1.0))
+
+
+def _turned(S, u, r, role, square=0.0, caps=(True, True), sides=RING):
+    """A turned piece up the socket: rings at shares `u` of its height (past 1 above it), radius `r` (m)."""
+    z = S['haft_len'] + np.asarray(u, dtype=np.float64) * S['sock_len']
+    return (*_lathe(z, np.asarray(r, dtype=np.float64), caps=caps, square=square, sides=sides), role)
+
+
+def _prism(S, u, r, sec, role):
+    """A faceted piece up the socket: section `sec` (unit) at each share `u` of its height, scaled `r` (m)."""
+    z = S['haft_len'] + np.asarray(u, dtype=np.float64) * S['sock_len']
+    return loft([up(a, sec, b) for a, b in zip(z, r)], role)
+
+
+def _ball(at, r, role, n=10):
+    """A ball of radius `r` about point `at`."""
+    u = np.linspace(-np.pi / 2, np.pi / 2, n)
+    v, t = _lathe(at[2] + r * np.sin(u), r * np.cos(u) + 1e-6, sides=16)
+    return v + np.array([at[0], at[1], 0.0]), t, role
+
+
+def _beads(S, u, r, role, k=0.004):
+    """A beaded ring round the socket at share `u` of its height: `r` its girth (m), `k` its beads' swell."""
+    z = S['haft_len'] + u * S['sock_len'] + np.linspace(-1.2 * k, 1.2 * k, 7)
+    return (*_lathe(z, r + k * np.array([0.0, 0.5, 0.86, 1.0, 0.86, 0.5, 0.0])), role)
+
+
+def _top(S):
+    """The socket's top: the height a make's crown stands on."""
+    return S['haft_len'] + S['sock_len']
+
+
+def _behind(S, P):
+    """Points (out, up) from the back bit's centre as the axe's own, sized as a record sizes the back bit: out toward
+    -X, in the plane of the bits."""
+    R0, k, t = S['sock_r'] * 0.7, S.get('k_scale', 1.0), S.get('k_tall', 1.0)
+    c = centre(S, -1)[1]
+    P = np.asarray(P, dtype=np.float64)
+    return np.stack([-(R0 + (P[:, 0] - R0) * k), np.zeros(len(P)), c + P[:, 1] * t], axis=1)
+
+
+def _on_bit(S, side, u, w, face, lift=0.0):
+    """A point on a band bit's face, `u` out from its back and `w` from its foot to its top, `lift` off it."""
+    c, edge, back, R0 = _band(S, side)
+    p = surface(S, side, c, edge, R0, 0.0, back=back)(u, w, face)
+    return p + np.array([0.0, face * lift, 0.0])
+
+
+def _tips(S, side=1):
+    """A band bit's foot and top tips, as the axe's points."""
+    c, edge, back, R0 = _band(S, side)
+    return [np.array([side * x, 0.0, c[1] + z]) for x, z in (edge[0], edge[-1])]
+
+
+def _silver(S):
+    """Silver, ornate: a slim round socket ringed in beads at its foot and its top, an orb and a slender spike over
+    it; a slim horn behind curving up; a bead on its tip and on each tip of the crescent. The haft wears the silver
+    warhammer's engraved sleeve, and below it a navy wrap wound in silver wire."""
+    R, top = S['sock_r'], _top(S)
+    u = np.array([0.0, 0.05, 0.14, 0.3, 0.5, 0.7, 0.86, 0.95, 1.0])
+    out = [_turned(S, u, R * np.array([0.6, 0.72, 0.78, 0.8, 0.82, 0.8, 0.78, 0.72, 0.58]), HEAD),
+           _beads(S, 0.05, 0.76 * R, HEAD), _beads(S, 0.95, 0.74 * R, HEAD),
+           _ball((0.0, 0.0, top + 0.012), 0.014, HEAD), spike(top + 0.022, 0.08, 0.0075, HEAD, sides='round')]
+    horn = _behind(S, [(0.02, 0.0), (0.07, -0.004), (0.11, 0.008), (0.14, 0.032), (0.158, 0.066), (0.165, 0.1),
+                       (0.165, 0.118)])
+    out.append(sweep(horn, [0.012, 0.011, 0.0095, 0.008, 0.0065, 0.005, 0.0],
+                     [0.018, 0.016, 0.0135, 0.011, 0.0085, 0.006, 0.0], HEAD))
+    out += [_ball(p, 0.012, HEAD) for p in _tips(S) + [horn[-2]]]
+    return out + _dressing(S, fpwarhammers._wrapped, sleeve=0.13, turns=6.0)
+
+
+def _elven(S):
+    """Elven, a bird of prey: a slim round socket flaring at its foot, a ring at its waist; a leaf standing on top.
+    The haft wears the elven warhammer's long sleeve, a leaf raised each side, and below it a wrap bound in a lattice
+    of gold."""
+    R, top = S['sock_r'], _top(S)
+    u = np.array([0.0, 0.04, 0.12, 0.3, 0.5, 0.7, 0.88, 0.96, 1.0])
+    out = [_turned(S, u, R * np.array([0.9, 0.86, 0.72, 0.74, 0.76, 0.74, 0.7, 0.64, 0.5]), HEAD),
+           _turned(S, [0.47, 0.49, 0.57, 0.59], R * np.array([0.76, 0.84, 0.84, 0.76]), HEAD)]
+    out.append(loft([up(top - 0.004, lozenge(0.006, 0.005)), up(top + 0.03, lozenge(0.02, 0.006)),
+                     up(top + 0.065, lozenge(0.015, 0.005)), np.array([[0.0, 0.0, top + 0.105]])], HEAD))
+    return out + _dressing(S, fpwarhammers._leafed, sleeve=0.15, turns=5.0)
+
+
+def _dwarven(S):
+    """Dwarven work, square and engineered: a squared block socket, a raised band at each end and a framed panel each
+    side parted by a bar, under a stepped cap; a ribbed drum behind on a short neck; a raised frame inside the bit's
+    edge and two bolts each side by the socket. The haft is sheathed in the metal, collared and studded."""
+    R, top, zk = S['sock_r'], _top(S), centre(S, -1)[1]
+    sq = section('chamfer', 1.0, 1.0, 0.22)
+    out = [_prism(S, [0.0, 0.02, 0.1, 0.1, 0.9, 0.9, 0.98, 1.0],
+                  R * np.array([0.92, 1.1, 1.1, 1.0, 1.0, 1.1, 1.1, 0.95]), sq, HEAD)]
+    z0, z1 = S['haft_len'] + 0.16 * S['sock_len'], S['haft_len'] + 0.84 * S['sock_len']
+    for side in (-1.0, 1.0):   # a framed panel each side, parted by a bar
+        y, x = side * (R + 0.0012), 0.62 * R
+        corners = [(-x, y, z0), (x, y, z0), (x, y, z1), (-x, y, z1)]
+        out += [strut(corners[k], corners[(k + 1) % 4], 0.0024, HEAD) for k in range(4)]
+        out.append(strut((0.0, y, z0), (0.0, y, z1), 0.0024, HEAD))
+    out.append(loft([up(top, sq, 0.95 * R), up(top + 0.012, sq, 0.95 * R), up(top + 0.012, sq, 0.66 * R),
+                     up(top + 0.024, sq, 0.66 * R), up(top + 0.024, sq, 0.38 * R), up(top + 0.036, sq, 0.3 * R)],
+                    HEAD))
+    out += fpwarhammers._drum(-0.8 * R, -0.15 * S.get('k_scale', 1.0), 0.042, zk, HEAD, ribs=6)
+    rib = np.linspace(0.08, 0.92, 9)
+    for face in (-1.0, 1.0):   # the frame inside the edge, and the bolts
+        P = [_on_bit(S, 1, 0.74, w, face, 0.0016) for w in rib]
+        out += [strut(a, b, 0.0022, HEAD) for a, b in zip(P[:-1], P[1:])]
+        out += [stud(_on_bit(S, 1, 0.22, w, face, 0.0008), [0.0, face, 0.0], 0.006, 0.004, ACCENT)
+                for w in (0.36, 0.64)]
+    return out + _dressing(S, fpwarhammers._sheathed, collars=(0.03, 0.22), studs=0.045)
+
+
+def _mithril(S):
+    """Light and keen: a slim round socket banded blue at its foot and its top, an orb and a tall spike over it; a
+    long square pick behind; on a plain haft, a short sleeve banded blue under the socket."""
+    R, top, h0 = S['sock_r'], _top(S), S['haft_len']
+    u = np.array([0.0, 0.05, 0.14, 0.3, 0.5, 0.7, 0.86, 0.95, 1.0])
+    out = [_turned(S, u, R * np.array([0.62, 0.7, 0.74, 0.76, 0.78, 0.76, 0.74, 0.7, 0.58]), HEAD),
+           _turned(S, [0.04, 0.05, 0.13, 0.14], R * np.array([0.72, 0.84, 0.84, 0.72]), ACCENT),
+           _turned(S, [0.86, 0.87, 0.95, 0.96], R * np.array([0.72, 0.82, 0.82, 0.7]), ACCENT),
+           _ball((0.0, 0.0, top + 0.011), 0.013, HEAD), spike(top + 0.02, 0.1, 0.0085, HEAD)]
+    pick = _behind(S, [(0.02, 0.0), (0.1, -0.006), (0.18, -0.02), (0.255, -0.045)])
+    out.append(sweep(pick, [0.012, 0.0095, 0.006, 0.0], [0.014, 0.011, 0.007, 0.0], HEAD, n=4))
+    g = _girth(S, h0)
+    out.append((*_lathe(np.array([h0 - 0.07, h0 + 0.002]), np.full(2, g * 1.16)), SLEEVE))
+    out += [(*_lathe(z + np.array([0.0, 0.002, 0.008, 0.01]), g * np.array([1.16, 1.3, 1.3, 1.16])), ACCENT)
+            for z in (h0 - 0.072, h0 - 0.012)]
+    return out
+
+
+def _adamantium(S):
+    """The mountain's heart: a heavy chamfered socket crowned in gold at its foot and its top, gold points standing
+    from each band, a dark stone set each side; gold rivets down the bit's ridge; a dark crystal behind and one on
+    top, as the adamantium warhammer's shard. The haft is sheathed pale, banded in gold, dark stones set round it
+    under the head."""
+    from fpmaces import crystal   # the adamantium mace's shards (fpmaces.py reads this module first)
+    R, top, h0 = S['sock_r'], _top(S), S['haft_len']
+    sq = section('chamfer', 1.0, 1.0, 0.3)
+    out = [_prism(S, [0.0, 0.04, 0.96, 1.0], R * np.array([0.92, 1.0, 1.0, 0.9]), sq, HEAD)]
+    for a, b, d in ((-0.02, 0.08, -1.0), (0.92, 1.02, 1.0)):   # its gold bands, crowned
+        out.append(_turned(S, [a, a, b, b], R * np.array([0.9, 1.12, 1.12, 0.9]), ACCENT))
+        z = h0 + (b if d > 0 else a) * S['sock_len']
+        for j in range(8):
+            t = 2 * np.pi * (j + 0.5) / 8
+            r = np.array([np.cos(t), np.sin(t), 0.0])
+            out.append(stud(np.array([0.0, 0.0, z]) + r * R * 1.02, [0.25 * r[0], 0.25 * r[1], d], 0.005, 0.018,
+                            ACCENT))
+    for side in (-1.0, 1.0):
+        out.append(stud(np.array([0.0, side * R * 1.0, h0 + 0.5 * S['sock_len']]), [0.0, side, 0.0], 0.009, 0.005,
+                        GROOVE))
+    for face in (-1.0, 1.0):   # gold rivets down the bit's ridge
+        out += [stud(_on_bit(S, 1, u, S.get('ridge_at', 0.5), face, 0.0006), [0.0, face, 0.0], 0.0055, 0.0045, ACCENT)
+                for u in (0.3, 0.5, 0.7)]
+    shard = _behind(S, [(0.015, 0.0), (0.21, -0.025)])
+    out.append(crystal(shard[0], shard[1], 0.03, 7, GROOVE, k=6))
+    out.append(crystal((0.0, 0.0, top + 0.01), (0.0, 0.0, top + 0.085), 0.016, 11, GROOVE, k=5))
+    out += _dressing(S, fpwarhammers._sheathed, collars=(0.03, 0.26, AXE['haft_len'] - 0.06), studs=None,
+                     bands=fpwarhammers.ACCENT)
+    for z in (h0 - 0.12, h0 - 0.15):   # dark stones round the haft, between its gold bands
+        g = _girth(S, z) * 1.08
+        out += [stud(np.array([np.cos(t) * g, np.sin(t) * g, z]), [np.cos(t), np.sin(t), 0.0], 0.0055, 0.0035,
+                     GROOVE) for t in np.arange(4) * np.pi / 2 + np.pi / 4]
+    return out
+
+
+def _ebony(S):
+    """Ebony, black glass worked sharp: a six-sided socket, a round boss on each side wound with a spiral, a fin of
+    glass standing on top; a barb on the beard. The haft wears the ebony warhammer's engraved sleeve, ringed and wound
+    in wire, and below it a sheath, all black."""
+    R, top, zb = S['sock_r'], _top(S), centre(S, 1)[1]
+    hexa = section('hex', 1.0, 1.0)
+    out = [_prism(S, [0.0, 0.05, 0.95, 1.0], R * np.array([0.74, 0.92, 0.92, 0.7]), hexa, HEAD)]
+    for side in (-1.0, 1.0):   # the bosses, a spiral wound on each
+        y = side * (0.92 * R * np.sin(np.pi / 3) + 0.0012)
+        out.append(fpwarhammers.boss(np.array([0.0, y, zb]), side, 0.016, 0.004, HEAD))
+        t = np.linspace(0.0, 3.2 * np.pi, 14)
+        pts = [(np.cos(a) * r, y + side * 0.0045, zb + np.sin(a) * r) for a, r in zip(t, np.linspace(0.002, 0.011, 14))]
+        out += [strut(a, b, 0.0012, HEAD) for a, b in zip(pts[:-1], pts[1:])]
+    fin = np.array([[-0.004, 0.0], [0.0, -0.0025], [0.004, 0.0], [0.0, 0.0025]])
+    out.append(loft([up(top - 0.004, fin * 7.0), up(top + 0.035, fin * 3.5, x=-0.006),
+                     np.array([[-0.016, 0.0, top + 0.075]])], HEAD))
+    foot = _tips(S)[0]
+    out.append(stud(foot + np.array([-0.012, 0.0, 0.03]), [-0.55, 0.0, -0.85], 0.007, 0.03, HEAD))
+    return out + _dressing(S, fpwarhammers._engraved, role=GROOVE, sleeve=0.16, turns=4.0)
+
+
+def _orcish(S):
+    """Orcish, crude and cruel: a thick chamfered socket flaring at both ends, riveted each side, a thick tooth on top;
+    a heavy hook behind, rising and curling forward at its tip; rivets by the socket on the bit. The haft wears the
+    orcish warhammer's ridged sleeve over a tuft of fur, and braided leather below."""
+    R, top = S['sock_r'], _top(S)
+    sq = section('chamfer', 1.0, 1.0, 0.3)
+    out = [_prism(S, [0.0, 0.03, 0.12, 0.88, 0.97, 1.0], R * np.array([0.95, 1.12, 0.98, 0.98, 1.12, 0.9]), sq, HEAD)]
+    for side in (-1.0, 1.0):
+        out += [stud(np.array([0.0, side * 0.98 * R, S['haft_len'] + f * S['sock_len']]), [0.0, side, 0.0], 0.006,
+                     0.005, ACCENT) for f in (0.25, 0.5, 0.75)]
+    out.append(spike(top - 0.002, 0.05, 0.015, HEAD, sides='hex'))
+    hook = _behind(S, [(0.02, 0.0), (0.09, 0.01), (0.14, 0.04), (0.172, 0.088), (0.172, 0.138), (0.15, 0.172),
+                       (0.115, 0.188)])
+    w = [1.0, 0.86, 0.7, 0.55, 0.4, 0.22, 0.0]
+    out.append(sweep(hook, [0.014 * k for k in w], [0.022 * k for k in w], HEAD))
+    for face in (-1.0, 1.0):
+        out += [stud(_on_bit(S, 1, 0.16, w_, face, 0.0006), [0.0, face, 0.0], 0.006, 0.005, ACCENT)
+                for w_ in (0.4, 0.6)]
+    return out + _dressing(S, fpwarhammers._bound, sleeve=0.12, turns=7.0)
+
+
+def _daedric(S):
+    """Daedric: a black socket, a glowing slit in each side between two grey studs, a spike on top leaning back,
+    toothed up its back; a long black spike behind sweeping up, toothed along its top. The haft is sheathed black,
+    banded and studded down each side, as the daedric warhammer's."""
+    R, top, h0 = S['sock_r'], _top(S), S['haft_len']
+    sq = section('chamfer', 1.0, 1.0, 0.3)
+    out = [_prism(S, [0.0, 0.04, 0.96, 1.0], R * np.array([0.9, 1.0, 1.0, 0.86]), sq, GROOVE),
+           _prism(S, [-0.02, -0.02, 0.06, 0.06], R * np.array([0.9, 1.08, 1.08, 0.9]), sq, HEAD),
+           _prism(S, [0.94, 0.94, 1.02, 1.02], R * np.array([0.9, 1.08, 1.08, 0.9]), sq, HEAD)]
+    zm = h0 + 0.5 * S['sock_len']
+    for side in (-1.0, 1.0):
+        y = side * (R + 0.0008)
+        slit = lozenge(0.006, 0.026)[:, ::-1]
+        out.append(loft([np.stack([slit[:, 1], np.full(4, y), zm + slit[:, 0]], axis=1),
+                         np.stack([slit[:, 1] * 0.6, np.full(4, y + side * 0.002), zm + slit[:, 0] * 0.7], axis=1)],
+                        GLOW))
+        out += [stud(np.array([0.0, y, zm + d]), [0.0, side, 0.0], 0.005, 0.004, HEAD) for d in (-0.04, 0.04)]
+    out.append(spike(top + 0.002, 0.075, 0.012, GROOVE, lean=-0.02))
+    out += [stud(np.array([-0.011 + 0.004 * k, 0.0, top + 0.016 + 0.014 * k]), [-1.0, 0.0, 0.6], 0.003, 0.01, HEAD)
+            for k in range(3)]
+    back = _behind(S, [(0.02, 0.0), (0.08, 0.008), (0.14, 0.035), (0.19, 0.08), (0.222, 0.14), (0.238, 0.2)])
+    w = [1.0, 0.82, 0.62, 0.42, 0.22, 0.0]
+    out.append(sweep(back, [0.012 * k for k in w], [0.024 * k for k in w], GROOVE))
+    for k, q in ((1, 0.8), (2, 0.6), (3, 0.42)):   # teeth along its top, leaning out
+        p = back[k] + np.array([0.0, 0.0, 0.024 * w[k] * 0.9])
+        out.append(stud(p, [-0.5, 0.0, 1.0], 0.005 * q + 0.002, 0.016 * q + 0.004, HEAD))
+    return out + _dressing(S, fpwarhammers._sheathed, role=GROOVE, collars=(0.03, 0.2, 0.4), studs=0.05)
+
+
+MAKES = {'Silver': _silver, 'Elven': _elven, 'Dwarven': _dwarven, 'Mithril': _mithril, 'Adamantium': _adamantium,
+         'Ebony': _ebony, 'Orcish': _orcish, 'Daedric': _daedric}
 
 
 def wood(name, dark, light, scale=(110.0, 110.0, 5.0), detail=2.0, distortion=0.8, edges=(0.3, 0.7)):

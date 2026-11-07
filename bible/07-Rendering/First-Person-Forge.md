@@ -282,17 +282,53 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **A metal's own dye.** Mithril keeps its dye, as its armour does. That dye is blue only over the band's top half,
   black below, so its blade's grey is lifted onto the blues (`lift`). Only its deepest shade is near black. Its idle
   turns to show its fuller.
-- **Each metal's axe.** `axes.py` `LOOK` gives each metal an axe of its own: it multiplies the fitted axe's sizes and
-  sets its own features, so a record drawn in a shape of its own keeps its proportions. Iron is a bearded crescent
-  on a squared socket, a long beak behind, riveted langets down a haft wound in crossed thongs. Silver is slim,
-  spurred and beaded. Elven sweeps up, its back a curling fluke. Dwarven is squared, its
-  edge straight. Mithril is light, its back a needle. Adamantium is a thick wedge. Ebony is jagged black glass.
-  Orcish is a horned crescent, notched, its back hooked down. Daedric is horned, barbed and veined with glow.
-- **An axe's own shapes.** A crescent whose beard hooks back toward the haft is drawn as a band from its back to its
-  edge (`b_back`, `b_edge`), since a fan from the socket cannot hook. A back bit may be a curved beak (`beak`). A
-  socket may be squared into a block (`sock_square`), and a haft wound in thongs of their own leather (`wrap`,
-  `haft_wrap`, graded as the haft). Every axe's haft is capped at a lit brown (`HAFT_TOP`), and the strike down's
-  first frame is lit lower, so a haft by the eye is never one orange bar.
+- **Each metal's axe.** `tools/sprite-forge/axes.py` gives each metal an axe of its own, in the language of its
+  warhammer and its long sword (`LOOK`, `MAKES`). Each head stands where the fitted bits stand and reaches about as
+  far, so the fitted swings still hold it. A make brings its socket, its top, its back bit and its haft's dressing,
+  which is its warhammer's (`fpwarhammers.py`, read through `axes.py` `_dressing`). Iron is a bearded crescent on a
+  squared socket, a long beak behind, riveted langets down a haft wound in crossed thongs. Departure: DFU draws one
+  axe for every metal, dyed by the metal (`FPSWeapon.GetWeaponTexture2D`).
+- **The steel axe.** Daggerfall's fitted axe, undyed, as DFU draws steel's (`FPSWeapon.GetWeaponTexture2D`). The steel
+  sword is the fitted blade under its squared hilt. So steel's axe is the fitted head. In third person its haft is
+  wrapped in a strip and its butt collared, as that hilt is. A make in the steel warhammer's dressed work would be the
+  hammer's sibling, not the sword's. Steel wears the frames every metal shares.
+- **The plainer axes.** Silver is a deep half-moon on a slim neck, a channel inside its edge and a bead on each tip. A
+  short horn curls up behind to a bead. Its slim socket is ringed in beads under an orb and a slender spike, over an
+  engraved sleeve and a navy wrap wound in wire. Mithril is a thin crescent on a slim neck, its tips horned, a long
+  fuller down it. A long square pick stands behind. Its slim socket is banded blue under an orb and a tall spike, on a
+  plain haft under a blue-banded sleeve.
+- **The cultures' axes.** Elven is a gold wing of a crescent, its horn swept up and its back stepped in feathers, a
+  line inside its edge. A feathered wing sweeps up behind and a leaf stands on top, over a leafed sleeve and a copper
+  wrap latticed in gold. Dwarven is a straight-edged bit flaring from a squared block socket, square notches in its
+  top and foot. A raised frame runs inside its edge, with bolts by the socket and a ribbed drum behind. A stepped cap
+  tops it, over a studded sheath. Adamantium is a broad slab, its top corner clipped, gold rivets down its ridge. A
+  dark shard stands behind and one on top. Its socket is crowned in gold at both ends, over a pale sheath banded in
+  gold and set with dark stones.
+- **The rarer axes.** Ebony is narrow at its root and swells, its horn swept over toward the haft, a barb on its
+  beard. Its flats are black inside bright bevels. A long edged blade curves up behind. Its six-sided socket has a
+  spiralled boss each side and a fin of glass on top, over an engraved sleeve and a sheath, all black. Orcish steps
+  out in angled shoulders, its beard hooked into a claw, rivets by the socket. A heavy hook curls forward behind and a
+  thick tooth stands on top, over a ridged sleeve, a tuft of fur and braided leather.
+- **The daedric axe.** Horned at both tips, its edge sawn in teeth raked toward the hand. Its flats are black inside
+  grey bevels, a dull red seam between, as its sword's are. A long spike sweeps up behind, toothed along its top. A
+  glowing slit marks each side of its black socket, under a spike leaning back, over a black sheath banded and
+  studded.
+- **An axe's own shapes.** A fan from the socket cannot hook a beard back toward the haft. So a bit may be a band
+  from its back to its edge (`b_back`, `b_edge`), the back bit too (`k_back`, `k_edge`). A back bit may also be a beak
+  (`beak`) or a piece of the make's own (`k_own`). A band kept as drawn (`b_res` 0) keeps its corners sharp: a
+  feather's step, a notch, a tooth. A bit's flats may be a darker metal inside its bevels (`patina`). A channel may run
+  inside its edge (`line`), and a seam may glow (`veins`).
+- **An axe's haft.** A socket may be squared (`sock_square`), a haft wound in thongs (`wrap`, `haft_wrap`, graded as
+  the haft). A dressing is made on the fitted haft and slid to a record's own, so the strike up keeps every vertex.
+  Every axe's haft is capped at a lit brown (`HAFT_TOP`). The strike down's first frame is lit lower, so a haft by the
+  eye is never one orange bar.
+- **The axes' colours.** Each axe takes its long sword's colours (`fpmetals.py` `OWN`). Elven's gold, dwarven's brass,
+  adamantium's steel and daedric's black are graded in the forge's own colours, so no dye touches them. Silver,
+  mithril, ebony, orcish and iron stay grey for the dye: silver capped and mithril lifted, as their swords are.
+  Daggerfall's axe grade holds most of the head at the band's floor. So the axe meets its sword's colours higher up the
+  ramp (`AXE_AT`): at the sword's places, its gold would be brown and its steel black. Ebony's and daedric's heads are
+  lifted off the floor (`AXE_FLOOR`), so their bevels stay bright round dark flats. The darker metal is graded as the
+  head at about half its light (`AXE_FLATS`). Fittings are matte in the metal's own colours.
 - **Each metal's flail.** `tools/sprite-forge/fpflails.py` renders each metal's own flail, steel's too. Daggerfall's
   fitted flail stays the frames every metal falls back to. Each make is `flails.py`'s (`MAKES`), in the language that
   metal's warhammer speaks. Its head stands in the ball's place at about the fitted ball's size, so the fitted swings
@@ -950,6 +986,8 @@ python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04
   --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --out public/art/studio/forge/WEAPON04
 python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08
+python -I tools/sprite-forge/fpleft.py --spec tools/sprite-forge/specs/WEAPON08.json \
+  --out public/art/studio/forge/WEAPON08 --no-shared
 python -I tools/sprite-forge/fpflails.py --out public/art/studio/forge/WEAPON06
 python -I tools/sprite-forge/fparmour.py --out public/art/studio/forge/WEAPON10
 python -I tools/sprite-forge/fplayers.py --out public/art/studio/forge/WEAPON02/layers
@@ -1168,8 +1206,9 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
   shadows are Daggerfall's; its fine texture and its hard steps between tones are half to two thirds of Daggerfall's.
 - The battleaxe's prong is small beside Daggerfall's horn, and its socket a smoother, brighter bulb. Its broad bit
   falls dark where it turns from the lamp, plain, where Daggerfall's keeps its facets in mid greys.
-- Each metal's axe takes the steel axe's fitted poses, lights and grade as they are: Daggerfall's metals share one
-  axe, so there is nothing of a metal's own to fit it to.
+- Each metal's axe takes the fitted axe's poses, lights and grade as they are, under its sword's colours. Daggerfall's
+  metals share one axe, so there is nothing of a metal's own to fit it to. A make's frames are not refined by their
+  renders (`fprefine.py`). Each make's idle cuts fewer texels at its canvas's edge than iron's does.
 - The battleaxe's strike down right (record 5) is fitted, not mirrored. Daggerfall drew it as strike down left
   flipped, but on a canvas a pixel narrower and three taller, so the mirror's rule does not hold.
 - The staff's outline overlaps Daggerfall's by 0.90 a frame; its far frames least, the thrust's first at 0.87. Its wood
