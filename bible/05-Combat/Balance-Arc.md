@@ -46,6 +46,9 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   (`vampireStatMod`, `src/systems/vampirism.js`) (Mac).
 - A spell notes its foe, so a school past 100 learns by the foe it fights; online, Destruction's climb past 100 lands
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).
+- Online, a player's damage spell at a foe lands at most 1.5 a point of its school's live value, gear counted, before
+  the school's climb and the loot's potency (`pveCastHold`, `src/systems/spell/spellPower.js`): the spell maker's
+  100 + 100 a level no longer outruns the weapons (the owner: magic is way too strong). PvP keeps its own 0.15 hold.
 - A player's bare-handed blow reads the port's blow modifiers (`weaponBlowMods`, `src/systems/entityMods.js`) as a
   weapon's blow does, in both cores (the owner).
 - Every short blade handles as a dagger in the swing law (`SWING_SHORT_BLADE`) (the owner).
@@ -69,4 +72,4 @@ shaft's speed. DFU's foes never scale past their row.
 - `src/systems/lycanthropy.js`, `src/systems/vampirism.js`, `src/combat/clawMetal.js` - the curses
 - `test/systems/bal_arc.test.js` - the first four laws by execution
 - `test/systems/bal5_blowback.test.js`, `bal6_curses.test.js`, `bal7_loot.test.js`, `bal9_destruction.test.js`,
-  `bal11_hero.test.js` - the later laws
+  `bal11_hero.test.js`, `pve_cast_hold.test.js` - the later laws

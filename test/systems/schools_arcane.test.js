@@ -318,6 +318,8 @@ test('SCHOOLS3 A SIGNATURE SPELL\'S POTENCY READS ITS CAST SCHOOL: a Necromancer
   reset();
   const p = pathMage('necromancer', 200);
   p.skills[DES] = 20;
+  // PVE-CAST: the hold (spellPower.js pveCastHold, the live value) out of the way - the potency reads the climb alone
+  p.skillOverrides = { [DES]: 1000, [SKILLS.Restoration]: 1000 };
   const sp = signatureSpell('necromancer');
   const landed = (spell) => { let d = 0; page(true, () => applySpell(spell, 20, foeEnt(), { hurt: (n) => { d += n; } }, () => 0.999, { entity: p })); return d; };
   const plainBolt = { ...sp, path: undefined };

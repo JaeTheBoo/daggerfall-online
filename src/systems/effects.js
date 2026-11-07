@@ -32,7 +32,7 @@
 
 import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
-import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
+import { spellPowerMult, spellPierce, schoolMult, pveCastHold } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
 import { castSchool } from './spellcost.js';   // SCHOOLS3: the school an effect is cast in (a signature spell's path's)
 import { noteFeudHarm, elementFeudClass } from './feudLedger.js';   // RVN1: my spell's round, in its fight's ledger (a leaf)
 import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the racial immunity arm
@@ -707,6 +707,9 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
   // floor of one; a spell the throw turned whole stays nothing. SCHOOLS3: `school` the school the effect is cast in
   // (spellcost.js castSchool - a signature spell's path's), Destruction's when none is said.
   if (v > 0) {
+    // PVE-CAST: MY spell at a foe first holds to its school's live skill (spellPower.js pveCastHold), then takes its power
+    const hold = pveCastHold(ent, target, school == null ? {} : { school });
+    if (v > hold) v = Math.max(1, Math.round(hold));
     const p = spellPowerMult(ent, target, school == null ? {} : { school });
     if (p !== 1) v = Math.max(1, Math.round(v * p));
   }

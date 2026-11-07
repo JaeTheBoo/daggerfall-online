@@ -32,7 +32,7 @@
 // sigil.js reaches some 145 files (the wire, the folds, the price; AUDIT SCHOOLS L5) - but none of them imports this
 // file or systems/effects.js back, so effects.js reads it with no cycle.
 
-import { SKILLS } from '../skills.js';
+import { SKILLS, skillValue } from '../skills.js';
 import { SKILL_SOFT_CAP, effectiveSkill } from '../skillSoftcap.js';
 import { masterCappedSkill } from '../masterSkills.js';
 import { mentoredSkill } from '../mentorMode.js'; // MENTOR2: kept out of skillSoftcap.js, which the relay reads
@@ -70,6 +70,20 @@ export function schoolPotency(caster, { online = isOnlinePage(), school = SKILLS
 export function schoolMult(caster, target, school, { self = false, ...opts } = {}) {
   if (!(self ? ownSpellOnSelf(caster, target) : ownSpellAt(caster, target))) return 1;
   return schoolPotency(caster, { ...opts, school });
+}
+
+/** PVE-CAST (hotfix 2026-11-07): a damage spell's roll grows with the caster's LEVEL (DFU GetMagnitude), and the spell
+ *  maker's spinners reach 100 + 100 a level - some 4,600 a cast at level 45, eight times a weapon's blow, while gear on
+ *  Destruction priced it near nothing. PvP already sizes a cast by the skill (combat/pvpSpellCrit.js PVP_CAST_PER_SKILL);
+ *  PvE takes the same law: MY damage spell at a foe lands at most this much a point of the school's LIVE value (gear
+ *  counted), BEFORE the school's potency and the modifiers. 1.5 puts the top build (200 trained + 600 gear) beside the
+ *  weapons' damage a second. */
+export const PVE_CAST_PER_SKILL = 1.5;
+/** The most one landing of MY damage spell takes from `target` before spellPowerMult; Infinity where the hold does not
+ *  apply (offline, a foe's or a peer's spell, a player target - PvP keeps its own). */
+export function pveCastHold(caster, target, { online = isOnlinePage(), school = SKILLS.Destruction } = {}) {
+  if (!online || !ownSpellAt(caster, target)) return Infinity;
+  return Math.max(1, PVE_CAST_PER_SKILL * Math.max(0, skillValue(caster, school) || 0));
 }
 
 const _power = new Map();
