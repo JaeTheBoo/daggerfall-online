@@ -3087,7 +3087,47 @@
      "death",
      "fallen"
     ],
+    "scabbard_dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_elven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
     "scabbard_dagger_iron": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_silver": [
      "walk",
      "attack_sword",
      "idle"
@@ -3191,7 +3231,39 @@
      "walk",
      "idle"
     ],
+    "sheath_dagger_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_elven": [
+     "walk",
+     "idle"
+    ],
     "sheath_dagger_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_silver": [
      "walk",
      "idle"
     ],
@@ -7016,7 +7088,47 @@
      "idle",
      "bow"
     ],
+    "scabbard_dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_elven": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
     "scabbard_dagger_iron": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "idle"
+    ],
+    "scabbard_dagger_silver": [
      "walk",
      "attack_sword",
      "idle"
@@ -7120,7 +7232,39 @@
      "walk",
      "idle"
     ],
+    "sheath_dagger_adamantium": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_daedric": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_dwarven": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_ebony": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_elven": [
+     "walk",
+     "idle"
+    ],
     "sheath_dagger_iron": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_mithril": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_orcish": [
+     "walk",
+     "idle"
+    ],
+    "sheath_dagger_silver": [
      "walk",
      "idle"
     ],
@@ -11770,7 +11914,15 @@
   "reversible_tunic_plated": 0.045,
   "sandals": 0.003,
   "sash": 0.0075,
+  "scabbard_dagger_adamantium": 0.055,
+  "scabbard_dagger_daedric": 0.055,
+  "scabbard_dagger_dwarven": 0.055,
+  "scabbard_dagger_ebony": 0.055,
+  "scabbard_dagger_elven": 0.055,
   "scabbard_dagger_iron": 0.055,
+  "scabbard_dagger_mithril": 0.055,
+  "scabbard_dagger_orcish": 0.055,
+  "scabbard_dagger_silver": 0.055,
   "scabbard_dagger_steel": 0.055,
   "scabbard_greatsword": 0.055,
   "scabbard_sword": 0.055,
@@ -11795,7 +11947,15 @@
   "sheath_bow_short_orcish": 0.055,
   "sheath_bow_short_silver": 0.055,
   "sheath_bow_short_steel": 0.055,
+  "sheath_dagger_adamantium": 0.055,
+  "sheath_dagger_daedric": 0.055,
+  "sheath_dagger_dwarven": 0.055,
+  "sheath_dagger_ebony": 0.055,
+  "sheath_dagger_elven": 0.055,
   "sheath_dagger_iron": 0.055,
+  "sheath_dagger_mithril": 0.055,
+  "sheath_dagger_orcish": 0.055,
+  "sheath_dagger_silver": 0.055,
   "sheath_dagger_steel": 0.055,
   "sheath_greatsword": 0.055,
   "sheath_staff_adamantium": 0.055,
@@ -11858,7 +12018,15 @@
  },
  "under": {
   "quiver": 0.2,
+  "scabbard_dagger_adamantium": 0.2,
+  "scabbard_dagger_daedric": 0.2,
+  "scabbard_dagger_dwarven": 0.2,
+  "scabbard_dagger_ebony": 0.2,
+  "scabbard_dagger_elven": 0.2,
   "scabbard_dagger_iron": 0.2,
+  "scabbard_dagger_mithril": 0.2,
+  "scabbard_dagger_orcish": 0.2,
+  "scabbard_dagger_silver": 0.2,
   "scabbard_dagger_steel": 0.2,
   "scabbard_greatsword": 0.2,
   "scabbard_sword": 0.2,
@@ -11883,7 +12051,15 @@
   "sheath_bow_short_orcish": 0.2,
   "sheath_bow_short_silver": 0.2,
   "sheath_bow_short_steel": 0.2,
+  "sheath_dagger_adamantium": 0.2,
+  "sheath_dagger_daedric": 0.2,
+  "sheath_dagger_dwarven": 0.2,
+  "sheath_dagger_ebony": 0.2,
+  "sheath_dagger_elven": 0.2,
   "sheath_dagger_iron": 0.2,
+  "sheath_dagger_mithril": 0.2,
+  "sheath_dagger_orcish": 0.2,
+  "sheath_dagger_silver": 0.2,
   "sheath_dagger_steel": 0.2,
   "sheath_greatsword": 0.2,
   "sheath_staff_adamantium": 0.2,
