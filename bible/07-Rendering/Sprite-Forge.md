@@ -271,12 +271,14 @@ garment's design is the forge's own.
   gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
 - **Cloaks** are cloth (`cloth.py`). A cloak is cut flat, a share wider at its hem than across its shoulders
   (`fullness`), and sewn round the foot of the neck. Its yoke lies on the shoulders at every key, each column laid as
-  a chain from the collar, so it covers them and its foot lies behind their caps (`Cloak._yoke`). Below the yoke the
-  cloth falls under gravity. Its lengths hold hard against stretching and soft against crushing, so it folds. Before
-  a frame is drawn it is carried through the animation's keys in that view (`layers.py` `swing`), in the chest's own
-  frame, since a sprite's fitted poses turn the torso far more than a walk does. It comes to rest at each key, so a
-  frame shows it hanging. It lies only on surfaces open to the air (`cloth.outside`), never on skin folded into a bent
-  joint.
+  a chain from the collar, so it covers them; its foot lies on the shoulder blades, so it hangs between the arms
+  (`Cloak._yoke`). Below the yoke the cloth falls under gravity. Its lengths hold hard against stretching and soft
+  against crushing, so it folds. It lies only on surfaces open to the air (`cloth.outside`), never on skin folded into
+  a bent joint.
+- **A cloak in motion.** Before a frame is drawn it is carried through the animation's keys in that view (`layers.py`
+  `swing`), in the chest's own frame, since a sprite's fitted poses turn the torso far more than a walk does. Half its
+  gravity is the chest's own down, so it stays along a body leant far over. It comes to rest at each key, so a frame
+  shows it hanging.
 - **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face, so the face lies in their
   shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
