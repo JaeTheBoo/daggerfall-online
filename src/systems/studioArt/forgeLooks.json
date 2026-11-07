@@ -3194,6 +3194,18 @@
      "bow",
      "death",
      "fallen"
+    ],
+    "dagger_steel": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ]
    }
   },
@@ -6200,6 +6212,18 @@
      "hurt",
      "idle",
      "bow"
+    ],
+    "dagger_steel": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
     ]
    }
   }
