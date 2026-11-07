@@ -1,8 +1,8 @@
 """The daggers as the third person sees them, in the right fist where the class sword is held: each metal's is the
 first-person forge's own make (fpdaggers.py), its blade and hilt at their own size, so one dagger is seen from either
-view. A metal has a layer once its dagger is drawn after a reference of its own (fpdaggers.py `HILTS`). It is drawn in
-its metal's colours (metals.py `palette`): the blade its metal, the fuller a darker metal, the fittings, the accent
-and the grip their own, and no dye laid on it.
+view. Every metal with a make of its own has a layer (fpdaggers.py `BLADE_LOOK`). It is drawn in its long blade's
+colours (fpdaggers.py `TONE`, over metals.py `LOOK`): the blade its own, the fuller a darker metal, the fittings, the
+accent and the grip their own, and no dye laid on it.
 
 A dagger's own frame is the sword's: the fist's grip at the origin, the blade up +Z, its edges along X."""
 import json
@@ -13,7 +13,7 @@ import fpdaggers
 import metals
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON02-shape.json')
-METALS = tuple(fpdaggers.HILTS)
+METALS = tuple(fpdaggers.BLADE_LOOK)
 LAYERS = tuple(f'dagger_{metal.lower()}' for metal in METALS)
 GROOVE = 0.55   # the fuller's metal, a share of the blade's
 
@@ -39,12 +39,17 @@ def build(metal):
     from body import rest_attr
     S = shape()
     v, t, m = fpdagger._join([fpdaggers._blade(S, metal)] + fpdaggers._hilt(S, metal))
-    P, L = metals.palette(metal), metals.LOOK[metal]
+    L = {**metals.LOOK[metal], **fpdaggers.TONE.get(metal, {})}
+    P = metals.palette(metal, tone=L)
+    lin = metals._linear
     blade = L.get('blade', L['metal'])
-    groove = materials.plain(f'steel.{metal}.groove', metals._linear(tuple(GROOVE * c for c in blade)),
-                             metal=L['metallic'], rough=L['rough'], spec=0.6)
-    roles = {fpdagger.BLADE: P['metal'], fpdagger.GROOVE: groove, fpdagger.FIT: P['fit'], fpdagger.ACCENT: P['accent'],
-             fpdagger.GRIP: P['grip'], fpdagger.GLOW: P.get('glow', P['accent'])}
+    roles = {fpdagger.BLADE: materials.plain(f'steel.{metal}.blade', lin(blade), metal=L['metallic'],
+                                             rough=L['rough'], spec=0.6),
+             fpdagger.GROOVE: materials.plain(f'steel.{metal}.groove',
+                                              lin(L.get('groove', tuple(GROOVE * c for c in blade))),
+                                              metal=L['metallic'], rough=L['rough'], spec=0.6),
+             fpdagger.FIT: P['fit'], fpdagger.ACCENT: P['accent'], fpdagger.GRIP: P['grip'],
+             fpdagger.GLOW: P.get('glow', P['accent'])}
     used = sorted(set(m.tolist()))
     me = bpy.data.meshes.new(f'dagger_{metal.lower()}')
     me.from_pydata(v.tolist(), [], t.tolist())

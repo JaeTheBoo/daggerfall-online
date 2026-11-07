@@ -435,14 +435,25 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   sizes are set by hand from Daggerfall's frames: fitted, it shrank to nothing. The frames are rendered at 256 samples:
   the grade stretches the blade's light about three times, noise and all.
 - **Each metal's dagger.** `tools/sprite-forge/fpdaggers.py` gives each metal its own, on Daggerfall's fitted dagger
-  (`fpdagger.py`), whose shape still holds the hand. Each blade departs as its long blade does (`BLADE_LOOK`), at a
-  dagger's size: silver slim and fullered, elven a
-  leaf, dwarven notched with a spine, mithril a stiletto, adamantium a wedge, ebony curved and faceted, orcish flared
-  and barbed, daedric waved and barbed with glowing veins. Each hilt is the culture's (`HILT_LOOK`): quillons and a
-  pear, gold wings and a drop, a stepped block and a nut, rondels, a slab and a block, swept glass and a spike, tusks
-  and a spiked knob, horns with glowing seams. A metal drawn after a reference of its own has a hilt of its own
-  (`HILTS`). The blade is grey and dyed by its metal; the hilt is polished in the metal's own colours (`metals.py`
-  `LOOK`).
+  (`fpdagger.py`), whose shape still holds the hand. Each is its long sword's sibling at a dagger's size: its blade's
+  shape (`BLADE_LOOK`), its hilt and its colours (`TONE`). Iron and steel are drawn after the owner's references.
+  Silver is near parallel to a short point, one dark channel down it; elven a gold leaf with a line inside each edge;
+  dwarven broad and spined, notched square near its point; mithril an arming blade with a dark fuller; adamantium
+  broad, ridged and clipped; ebony narrow at its root and swelling, its flats black inside bright bevels; orcish
+  stepping out twice in angled shoulders (`necks`); daedric black inside grey bevels, a red seam, its edge toothed.
+- **The daggers' hilts.** Silver's are beaded quillons and a pear, elven's gold wings and a drop, dwarven's a stepped
+  block and a nut (`HILT_LOOK`). The rest are their swords' (`HILTS`). Mithril's guard curves toward the blade,
+  chequered down each arm, over a banded leather grip and a wheel pommel. Adamantium's is an S-guard: a block crowned
+  in gold points, one arm up to a paddle and one down. Ebony's has no cross bar: a curl round a pale ringed eye, a
+  wing and a beaked cap. Orcish's is a claw hooked down over a hide ruff, a thonged grip and a flared cap. Daedric's
+  is a black block with a red seam, a horn up, a spurred hook down, a grey grip, a crescent pommel, and a prong off the
+  blade's back.
+- **The daggers' colours.** The blade is rendered grey. Iron's and steel's keep the dagger's fitted grade. Every other
+  metal's takes its armour's plate grade up close (`own_grade`, `armour.py` `CLOSE_UP`), as its warhammer's head does,
+  its groove the same at under half the light. So elven's is its gold, dwarven's its bronze, adamantium's its pale
+  steel and daedric's blackened, never grey, and no dye touches them. Silver's, mithril's, ebony's and orcish's stay
+  grey on their armour's spread for the dye. The hilt is polished in its own colours (`TONE`). Departure: Daggerfall
+  dyes every dagger by its metal alone.
 - **The iron dagger** is drawn after the owner's reference (`_iron_hilt`). Its blade is broad, its edges near parallel
   to a long spear point, with a narrow fuller three quarters of its length. Its guard is a rounded block with a flat bar
   each side that waves twice and swells to an arrowhead (`IRON_ARM`). Its wooden grip is longer than the fist, so its
@@ -451,9 +462,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The steel dagger** is drawn after the owner's reference (`_steel_hilt`). Departure: Daggerfall draws steel's as its
   own dagger, a brass guard of horns and green stones and a skull; that dagger is no longer drawn. Its blade is long
   and tapers evenly to its point, a fuller down its middle; above the guard a narrow neck, whose edges step out in a
-  hook each side (`ricasso`). Its guard is a tall crescent, its horns turned up toward the point (`STEEL_GUARD`), each
+  hook each side (`necks`). Its guard is a tall crescent, its horns turned up toward the point (`STEEL_GUARD`), each
   face an engraved field in a darker steel with a knot raised either side. Its grip is wrapped in dark cord, its
-  pommel a plain steel cap. Its hilt is bright steel (`HILT_TONE`), and the game does not dye steel.
+  pommel a plain steel cap. Its hilt is bright steel (`TONE`), and the game does not dye steel.
 - **The dagger's layers.** `tools/sprite-forge/fplayers.py` renders each frame as two layers: the hand alone, bare and
   in each armour set, and the dagger alone, in each metal's make. The hand is dressed with the set's garments and plate
   (`fparmour.py`), graded grey for the dye as the fists' are, and closed on the grip by the bare hand's joints; the
