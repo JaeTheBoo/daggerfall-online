@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { WEAPONS, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { pcaaoWeaponAttackDamage, pcaaoModules } from '../../src/combat/pcaao.js';
 import {
-  weaponPastPct, weaponGearPct, weaponMasteryBlow, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST, _resetWeaponMasteryForTests,
+  weaponPastPct, weaponGearPct, weaponGearRoll, weaponMasteryBlow, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST, _resetWeaponMasteryForTests,
 } from '../../src/systems/weaponMastery.js';
 import { BLOW_TOPS } from '../../src/systems/powerCeiling.js';
 import { masteryBlowTop } from '../../tools/powerCeiling.mjs';
@@ -67,16 +67,42 @@ test('WEAPON-GEAR: only my blow online at a foe - offline, a mentor, the beast, 
   assert.equal(weaponGearPct({ ...player(100, 672), isInBeastForm: true }, SKILLS.LongBlade, ON), 0);
   assert.equal(weaponGearPct({ ...player(100, 672), peer: true }, SKILLS.LongBlade, ON), 0);
   online(() => {
-    assert.equal(weaponMasteryBlow(sword, 100, player(200, 672), foe), 435, 'x4.36, the fraction carried');
+    // GEAR-ROLL: at a foe the 672 points roll 67 to 134 over the blow, the climb's x1.4 over both (no percent of their own)
+    for (let i = 0; i < 200; i++) {
+      const d = weaponMasteryBlow(sword, 100, player(200, 672), foe);
+      assert.ok(d >= Math.floor(167 * 1.4) && d <= Math.ceil(234 * 1.4), `${d} in the gear roll's span`);
+    }
+    near(weaponMasteryBlow(sword, 100, player(200, 672), foe, { estimate: true }), 280.5, 'the estimate: the roll\'s mean, x1.4');
     assert.equal(weaponMasteryBlow(sword, 100, player(200, 672), { isPlayer: true }), 100, 'a player takes the blow as struck');
     assert.equal(weaponMasteryBlow(sword, 100, player(100), foe), 100, 'skill 100, no gear: as struck');
   });
 });
 
-test('WEAPON-GEAR: through the real core - a Daedric Longsword at the same roll strikes x3.96 for 672 gear against none', () => online(() => {
+test('GEAR-ROLL: through the real core - a Daedric Longsword at the same roll strikes 67 to 134 harder for 672 gear', () => online(() => {
   const sword = daedric(WEAPONS.Longsword);
   const at = (p) => pcaaoWeaponAttackDamage(p, foe, 0, 0, sword, () => 0.5, M);
-  const bare = at(player(100)), geared = at(player(100, 672));
+  const bare = at(player(100));
   assert.ok(bare > 0);
-  assert.ok(Math.abs(geared - bare * 3.9568) <= 1, `${geared} against ${bare}`);
+  for (let i = 0; i < 100; i++) {
+    const geared = at(player(100, 672));
+    assert.ok(geared - bare >= 67 && geared - bare <= 134, `${geared} against ${bare}`);
+  }
 }));
+
+test('GEAR-ROLL: every family takes the same roll for the same gear; the fists, the beast, a peer, a mentor and offline none', () => {
+  const all = player(100, 600);
+  all._mods.skills[SKILLS.BluntWeapon] = 600;
+  for (const t of [WEAPONS.Dagger, WEAPONS.Longsword, WEAPONS.War_Axe, WEAPONS.Warhammer, WEAPONS.Staff, WEAPONS.Long_Bow]) {
+    assert.deepEqual(weaponGearRoll(all, daedric(t), ON), [60, 120], `template ${t}`);
+  }
+  assert.equal(weaponGearRoll(player(100, 600), null, ON), null, 'the fists: their gear is in their roll');
+  assert.equal(weaponGearRoll(player(100, 600), daedric(WEAPONS.Longsword), { online: false }), null);
+  assert.equal(weaponGearRoll({ ...player(100, 600), isInBeastForm: true }, daedric(WEAPONS.Longsword), ON), null);
+  assert.equal(weaponGearRoll({ ...player(100, 600), peer: true }, daedric(WEAPONS.Longsword), ON), null);
+  assert.equal(weaponGearRoll({ ...player(100, 600), _mentor: {} }, daedric(WEAPONS.Longsword), ON), null);
+  assert.equal(weaponGearRoll(player(100, 0), daedric(WEAPONS.Longsword), ON), null, 'no gear, no roll');
+});
+
+test('GEAR-ROLL: a blow between players still reads the gear as its percent (duelCombat.js wp)', () => {
+  near(weaponPastPct(daedric(WEAPONS.Longsword), player(100, 600), foe, ON), 600 * WEAPON_GEAR_PER_POINT, 'the PvP percent stands');
+});

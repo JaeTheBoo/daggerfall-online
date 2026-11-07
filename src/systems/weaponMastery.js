@@ -101,10 +101,37 @@ export function weaponGearPct(entity, skill, { online = isOnlinePage() } = {}) {
 }
 
 /** The percent MY blow with `weapon` at `target` lands harder for its skill (0 for a blow it does not pay) - the climb's
- *  past 100 and, WEAPON-GEAR, its gear's, added. */
+ *  past 100 and, WEAPON-GEAR, its gear's, added. A blow between players reads it (combat/duelCombat.js `wp`); a blow at a
+ *  foe takes the climb's percent and GEAR-ROLL's roll instead (weaponMasteryBlow). */
 export function weaponPastPct(weapon, attacker, target, opts = {}) {
   const skill = blowSkillOf(weapon);
   return climbPastPct(skill, attacker, target, opts) + weaponGearPct(attacker, skill, opts);
+}
+
+/** GEAR-ROLL (2026-11-07): gear on a weapon skill rolled into a blow at a foe the way the fists' gear is. Gear on
+ *  Hand-to-Hand raises the skill the fists' roll is read off (combat/formulas.js handToHandMinDamage / MaxDamage:
+ *  skill / 10 + 1 to skill / 5 + 1), so the fists' roll grew with every point, while a weapon kept its own small roll and
+ *  took 0.44% a point of it: at 800 a sheet, 200 trained and 600 worn, fists landed about twice the best weapon's damage
+ *  a second and three times a dagger's. Now a weapon's gear points add the fists' rule over the points alone - points /
+ *  10 to points / 5 more damage, rolled - to its blow, in place of their percent, so every family's blow carries the
+ *  same gear roll over its own and the families sit near the fists. The same gate as the percent (weaponGearPct): online,
+ *  mine, no mentor, never the beast, never the fists (theirs is in their roll). [min, max], or null for none. */
+export function weaponGearRoll(entity, weapon, { online = isOnlinePage() } = {}) {
+  if (!weapon) return null;
+  const skill = blowSkillOf(weapon);
+  if (
+    !online ||
+    !entity?.isPlayer ||
+    entity.peer ||
+    entity._mentor ||
+    entity.isInBeastForm ||
+    !Number.isInteger(skill) ||
+    skill === SKILLS.HandToHand
+  )
+    return null;
+  const points = skillModOf(entity, skill);
+  if (!(points > 0)) return null;
+  return [Math.floor(points / 10), Math.floor(points / 5)];
 }
 
 /** MARTIAL2's own: the percent the trained climb past 100 makes a blow, by the weapon's family. */
@@ -142,13 +169,18 @@ export function weaponMasteryBlow(weapon, damage, attacker, target, info = null)
     sigilDueling()
   )
     return damage;
-  const pct = blowRoom(weaponPastPct(weapon, attacker, target), 'mastery'); // POWER-CEILING
-  if (!(pct > 0)) return damage;
+  // GEAR-ROLL: the gear's roll over the blow first (the Stats page's estimate its mean), then the climb's percent over both
+  const roll = weaponGearRoll(attacker, weapon);
+  const geared = roll
+    ? damage + (info?.estimate ? (roll[0] + roll[1]) / 2 : roll[0] + Math.floor(Math.random() * (roll[1] + 1 - roll[0])))
+    : damage;
+  const pct = blowRoom(climbPastPct(blowSkillOf(weapon), attacker, target, {}), 'mastery'); // POWER-CEILING
+  if (!(pct > 0)) return geared;
   const key = weapon ?? attacker;
-  const exact = (damage * pct) / 100 + (_carry.get(key) ?? 0);
+  const exact = (geared * pct) / 100 + (_carry.get(key) ?? 0);
   const more = Math.floor(exact + 1e-9);
   if (!info?.estimate) _carry.set(key, Math.max(0, exact - more)); // AUDIT MARTIAL L2 F7: the Stats page's estimate keeps nothing
-  return damage + more;
+  return geared + more;
 }
 
 /** THE PACE: a short blade's swing, its skill past 100 - 1% quicker a point. `w` the swing reader's answer
