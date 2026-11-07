@@ -30,16 +30,18 @@ ACCENT, GLOW, GRIP = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1, len(fpwar
 # each metal's head surface (fpwarhammer.head_metal): how deep its dents and how far apart its mottle's two greys
 SURFACE = {
     'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.35, (0.42, 0.56)),
-    'Elven': (0.3, (0.44, 0.56)), 'Dwarven': (0.7, (0.36, 0.6)), 'Mithril': (0.3, (0.44, 0.56)),
+    'Elven': (0.3, (0.44, 0.56)), 'Dwarven': (0.3, (0.44, 0.58)), 'Mithril': (0.3, (0.44, 0.56)),
     'Adamantium': (0.6, (0.38, 0.58)), 'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)),
     'Daedric': (0.6, (0.36, 0.6)),
 }
 # a metal's dents and blotches, each so many to a metre, where they are coarser than Daggerfall's: the marks of a
 # smith's hammer, a few pixels across, where a finer grain greys out to speckle
-GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0)}
-# a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its socket and bands
-# of the head's metal. Neither casts a shadow: under a light grazing the head they would lay a dark band across it
-HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095))}
+GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0), 'Dwarven': (100.0, 160.0)}
+# a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its fittings hammered as
+# the head is; or (None) its haft sheathed in the metal, smooth, where a long sleeve hammered would read as scales.
+# Neither casts a shadow: under a light grazing the head they would lay a dark band across it
+HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095)),
+        'Dwarven': None}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -320,21 +322,60 @@ def _elven(S):
     return out, 'banded', False
 
 
+def _drum(x0, x1, R, zc, mat, ribs=6, n=12):
+    """A drum along the head from `x0` (its neck, by the eye) to `x1` (its face), either way along X, `R` its face's
+    girth: a short neck, the drum flaring out to a rim before a bevelled face, and `ribs` raised ribs along it."""
+    rnd = section('round', R, R, n=n)
+    at = lambda u: x0 + (x1 - x0) * u  # noqa: E731
+    out = [loft([across(at(u), rnd, zc, s) for u, s in
+                 ((0.0, 0.7), (0.22, 0.7), (0.24, 0.84), (0.8, 0.96), (0.84, 1.1), (0.96, 1.1), (1.0, 0.98))], HEAD)]
+    for j in range(ribs):
+        t = 2 * np.pi * (j + 0.5) / ribs
+        c, sn = np.cos(t), np.sin(t)
+        out.append(strut((at(0.28), c * R * 0.86, zc + sn * R * 0.86), (at(0.78), c * R * 0.96, zc + sn * R * 0.96),
+                         0.0028, HEAD))
+    return out
+
+
 def _dwarven(S):
-    """Blocky and stepped: a broad square block, each end stepped down twice, a raised rib round its middle, brass
-    rivets down its sides, a squat boss on top, a square collar and straps down the haft."""
+    """Dwarven work, symmetric and engineered: a square eye block, its sides framed panels parted by a bar, a band at
+    each end; a drum each side on a short neck, flaring to a rimmed face, ribbed along its length. The haft is sheathed
+    in the metal, collared over the hands, at its middle and where it meets the head, and studded down each side."""
     L, H, D, zb = _dims(S)
-    hy, hz = 0.52 * D, 0.55 * H
-    zc, sec = zb + hz, section('square', hy, hz)
-    out = [bar(-0.34 * L, 0.34 * L, sec, zc, HEAD), bar(-0.05 * L, 0.05 * L, sec, zc, HEAD, 1.07)]
-    for side in (-1, 1):
-        out += [bar(side * 0.34 * L, side * 0.42 * L, sec, zc, HEAD, 0.86, 0.86, -0.14 * hz),
-                bar(side * 0.42 * L, side * 0.48 * L, sec, zc, HEAD, 0.72, 0.72, -0.28 * hz)]
-        out += [stud(np.array([L * x, side * hy, zc]), [0.0, side, 0.0], 0.005, 0.004, ACCENT)
-                for x in (-0.24, -0.14, 0.14, 0.24)]
-    out.append(loft([up(zc + hz - 0.001, section('square', 0.02, 0.02)),
-                     up(zc + hz + 0.012, section('square', 0.02, 0.02), 0.8)], HEAD))
-    return out, 'square', True
+    hy, hz = 0.4 * D, 0.5 * H
+    zc, R = zb + hz, 0.5 * H * 1.02
+    block = section('square', hy, hz)
+    out = [bar(-0.15 * L, 0.15 * L, block, zc, HEAD)]
+    out += [bar(side * 0.15 * L, side * 0.13 * L, block, zc, HEAD, 1.07) for side in (-1, 1)]   # its end bands
+    for side in (-1.0, 1.0):
+        y = side * (hy + 0.0012)
+        x0, x1, z0, z1 = -0.1 * L, 0.1 * L, zc - 0.68 * hz, zc + 0.68 * hz
+        corners = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
+        out += [strut(corners[k], corners[(k + 1) % 4], 0.0024, HEAD) for k in range(4)]
+        out.append(strut((0.0, y, z0), (0.0, y, z1), 0.0024, HEAD))
+    out += _drum(0.15 * L, 0.5 * L, R, zc, HEAD) + _drum(-0.15 * L, -0.5 * L, R, zc, HEAD)
+    return out + _sheathed(S), 'socket', False
+
+
+def _sheathed(S, collars=(0.03, 0.26), studs=0.045):
+    """A haft sheathed in the head's metal from its end to the head: faceted, a collar over the hands and one at its
+    middle, a flared one where it meets the head, and a stud every `studs` down each side."""
+    top, r0 = S['haft_len'], S['haft_r']
+    r1 = r0 * S['haft_taper']
+    zb = top + S['collar_len']
+    girth = lambda z: (r0 + (r1 - r0) * np.clip(z / top, 0.0, 1.0)) * 1.08  # noqa: E731
+    rnd = section('round', 1.0, 1.0, n=10)
+    zs = np.linspace(-S['haft_below'], zb, 12)
+    out = [loft([up(z, rnd, girth(z)) for z in zs], COLLAR)]
+    for z in collars:
+        out.append(loft([up(z - 0.014, rnd, girth(z) * 1.08), up(z - 0.01, rnd, girth(z) * 1.2),
+                         up(z + 0.01, rnd, girth(z) * 1.2), up(z + 0.014, rnd, girth(z) * 1.08)], COLLAR))
+    out.append(loft([up(zb - 0.03, rnd, girth(zb) * 1.05), up(zb - 0.006, rnd, girth(zb) * 1.35),
+                     up(zb, rnd, girth(zb) * 1.5)], COLLAR))
+    for side in (-1.0, 1.0):
+        out += [stud(np.array([0.0, side * girth(z), z]), [0.0, side, 0.0], 0.0042, 0.0035, COLLAR)
+                for z in np.arange(zb - 0.06, collars[0] + 0.03, -studs) if abs(z - collars[1]) > 0.025]
+    return out
 
 
 def _mithril(S):
@@ -456,9 +497,10 @@ def palette(metal):
     out = {'hammer_head': fpwarhammer.head_metal(dents, mottle, *grain), 'hammer_accent': accent, 'hammer_glow': glow,
            'hammer_grip': grip}
     if metal in HAFT:
-        out['haft'] = fpwarhammer.shadowless(fpwarhammer.haft_wood(*HAFT[metal]))
-        out['hammer_collar'] = fpwarhammer.shadowless(fpwarhammer.head_metal(dents, mottle, *grain,
-                                                                             name='hammer_collar'))
+        out['haft'] = fpwarhammer.shadowless(fpwarhammer.haft_wood(*(HAFT[metal] or ())))
+        sleeve = (fpwarhammer.head_metal(dents, mottle, *grain, name='hammer_collar') if HAFT[metal] else
+                  _diffuse(materials.plain('hammer_collar', (0.55, 0.55, 0.55), rough=0.8)))
+        out['hammer_collar'] = fpwarhammer.shadowless(sleeve)
     return out
 
 
