@@ -189,12 +189,12 @@ STYLE = {
     # closed helm drawn up to a point under a spike, its visor barred in upright slits; angular pauldrons in two lames,
     # each with a peak standing up from its top; a faceted breast ridged down its middle over plates in a V; blades off
     # the forearms; plate at the hips drawn to points; knees drawn up to a point; layered sabatons, square-toed
-    'Knights': {'under': ('cloth', (36, 40, 66)), 'section': ('facet', 10), 'keel': 0.014, 'gap': 0.012,
+    'Knights': {'under': ('cloth', (58, 62, 86)), 'section': ('facet', 10), 'keel': 0.014, 'gap': 0.012,
                 'thick': 0.007, 'lames': 2, 'edge': 0.004, 'gorget': True, 'muscle': 0.5, 'breast_ridge': True,
                 'vplates': 3, 'vplates_at': (1.2, 0.045), 'fins': 'arms', 'knee_point': True, 'tasset_point': 0.05,
-                'helm': 'knight', 'helm_point': 0.32, 'cheeks': False, 'mask': True, 'mask_wrap': 1.3,
-                'grille': 5, 'crown_spike': 0.12, 'strap_colour': (46, 48, 70), 'glove': 'trim', 'toe': 'square',
-                'paul': {'make': 'facet', 'size': 0.95, 'lames': 2, 'smooth': True, 'lip': 0.075, 'lip_peak': True,
+                'helm': 'knight', 'helm_point': 0.32, 'cheeks': False, 'mask': True, 'mask_wrap': 1.75,
+                'grille': 3, 'crown_spike': 0.12, 'strap_colour': (46, 48, 70), 'glove': 'trim', 'toe': 'square',
+                'paul': {'make': 'facet', 'size': 0.95, 'lames': 2, 'smooth': True, 'lip': 0.12, 'lip_peak': True,
                          'lip_beta': 0.15}},
     # daedric: blackened metal in its own colours (`SET_GRADE`), a deep red seam dimly aglow only between its plates
     # (`seam`): plates layered in a V down the breast, a ribbed spine down the belly, spikes off the knees and elbows
@@ -246,7 +246,7 @@ FIGHTERS_STEEL = [[60.0, 92.0, 120.0, 142.0, 162.0, 180.0, 196.0, 210.0, 222.0, 
                    [122, 122, 137], [135, 135, 149], [145, 145, 159], [165, 165, 174], [188, 188, 199],
                    [205, 205, 224], [205, 205, 224]]]
 # the knights' bright plate: the same steels, lit higher still, its faces near white
-KNIGHT_STEEL = [[45.0, 75.0, 100.0, 120.0, 138.0, 154.0, 168.0, 182.0, 196.0, 210.0, 224.0, 238.0, 250.0],
+KNIGHT_STEEL = [[52.0, 84.0, 110.0, 131.0, 150.0, 167.0, 182.0, 196.0, 209.0, 222.0, 234.0, 245.0, 253.0],
                 FIGHTERS_STEEL[1]]
 # the close-up hand the first-person forge draws a gauntlet and a boot in (fparmour.py), where a rivet is many pixels
 # wide: each culture's fine detail, laid over its sprite hand - rivets a row, flutes, trim lines, toothed lames, its
@@ -2118,9 +2118,9 @@ def helm(parts, fit, mat):
             tube(m, ridge + (ridge - hc) / np.linalg.norm(ridge - hc, axis=1, keepdims=True) * 0.002, 0.003, S_TRIM,
                  n=5)
         foot_s, top_s, half_s = s.get('slit', (0.24, 0.1, 0.62))   # its dark slit under the brow: how far under it
-        for b in np.linspace(front - 0.36, front + 0.36, s.get('grille', 0)):   # the knights': upright slits instead
-            cap_band(m, hc, fr + 0.0025, (low - 0.62, low - 0.06), (b - 0.035, b + 0.035), 0.002, S_DARK, rows=4,
-                     cols=2)
+        for b in np.linspace(front - 0.42, front + 0.42, s.get('grille', 0)):   # the knights': upright slits instead,
+            cap_band(m, hc, fr + 0.0025, (low - 0.62, low - 0.06), (b - 0.05, b + 0.05), 0.002, S_DARK, rows=4,
+                     cols=2)   # far enough apart that the plate between them reads
         if not dark and not s.get('grille'):
             cap_band(m, hc, fr + 0.0025, (low - foot_s, low - top_s), (front - half_s, front + half_s), 0.002,
                      S_DARK, rows=3, cols=10)   # how far under it its foot and its top lie, half its breadth
