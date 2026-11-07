@@ -326,9 +326,14 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   adamantium's steel and daedric's black are graded in the forge's own colours, so no dye touches them. Silver,
   mithril, ebony, orcish and iron stay grey for the dye: silver capped and mithril lifted, as their swords are.
   Daggerfall's axe grade holds most of the head at the band's floor. So the axe meets its sword's colours higher up the
-  ramp (`AXE_AT`): at the sword's places, its gold would be brown and its steel black. Ebony's and daedric's heads are
-  lifted off the floor (`AXE_FLOOR`), so their bevels stay bright round dark flats. The darker metal is graded as the
-  head at about half its light (`AXE_FLATS`). Fittings are matte in the metal's own colours.
+  ramp (`AXE_AT`): at the sword's places, its gold would be brown and its steel black. The darker metal is graded as
+  the head at about half its light (`AXE_FLATS`). Fittings are matte in the metal's own colours.
+- **The dark axes.** Daggerfall's axe grade lays the darker half of a head's light on one step, which ebony and
+  daedric show as flat black. So their heads are graded on a smooth ramp instead (`AXE_SPREAD`), each shade the lamp
+  gives a step of its own: a departure from Daggerfall's axe, kept to these two. Their flats are a worked dark metal
+  with the head's sheen and dents (`AXE_GROOVE`), graded at two thirds of its light. Their sheaths' black is lifted so
+  their work shows (`AXE_GRIP_LIFT`). Daedric's axe steps its armour black evenly up to the armour's warm grey
+  (`DAEDRIC_AXE`).
 - **Each metal's flail.** `tools/sprite-forge/fpflails.py` renders each metal's own flail, steel's too. Daggerfall's
   fitted flail stays the frames every metal falls back to. Each make is `flails.py`'s (`MAKES`), in the language that
   metal's warhammer speaks. Its head stands in the ball's place at about the fitted ball's size, so the fitted swings
