@@ -11,7 +11,8 @@ own colours (metals.py `LOOK`), which no dye touches, and a daedric head's veins
 
 Writes `WEAPON07.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay Daggerfall's. The
 head's space is fpwarhammer.py's: X along the head, its striking face toward +X, Y across it, Z up the haft, the
-head's foot on the collar."""
+head's foot on the collar. Each make is turned end for end on the haft as it is put together (`part`), so its
+striking face leads the blow."""
 import argparse
 import os
 import shutil
@@ -548,12 +549,15 @@ GRIP_LIFT = 2.5
 
 
 def part(S, metal):
-    """`metal`'s warhammer: Daggerfall's haft under its own head and collar. (vertices, triangles, material a
-    triangle)"""
+    """`metal`'s warhammer: Daggerfall's haft under its own head and collar, turned end for end on the haft so its
+    striking face leads the blow. (vertices, triangles, material a triangle)"""
     from fpmodel import _join
     pieces, collar, straps = DESIGNS[metal](S)
-    return _join(fpwarhammer.haft(S, ring=collar != 'socket') + _collar(S, collar) + (_langets(S) if straps else [])
-                 + pieces)
+    v, t, m = _join(fpwarhammer.haft(S, ring=collar != 'socket') + _collar(S, collar) + (_langets(S) if straps else [])
+                    + pieces)
+    # the keyed turns hold Daggerfall's groove end (+X) on the side that faces the eye in the swings: a face drawn there
+    # trails the side swings and looks back at the player in the strike down
+    return v * np.array([-1.0, 1.0, 1.0]), np.ascontiguousarray(t[:, ::-1]), m
 
 
 def palette(metal):

@@ -471,7 +471,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The warhammer's turn.** The head's two ends read alike in outline and in class, so a fit may settle with the head
   turned end for end, and both turns score alike. Each frame's turn is keyed by eye against Daggerfall's frame, the
   striking face to the right of the haft where Daggerfall's groove shows it, and held (`specs/WEAPON07-keys.json`). The
-  strike up's keys also hold the root far below the screen, where Daggerfall's haft runs. The fit places the rest.
+  strike up's keys also hold the root far below the screen, where Daggerfall's haft runs. The fit places the rest. Each
+  metal's own head is turned end for end on those turns (`fpwarhammers.py` `part`): the groove's end faces the eye in
+  the swings, so a striking face drawn there trailed the side swings and looked back at the player in the strike down.
 - **The warhammer's light.** Daggerfall lights the head from afar: each flat face is one tone under its texture, and
   those turned away are near black. Each record's light is a sun alone with the world (`fpfit.py --light --sun
   --records <r>`, `specs/WEAPON07-light.json`), and each record is graded apart. The metal is mottled in small blotches
