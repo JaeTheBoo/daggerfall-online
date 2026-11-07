@@ -23,7 +23,7 @@ const readTable = (/** @type {string} */ body) =>
 export function forgePointsTable(body, read = readTable) {
   if (tables[body]) return tables[body];
   asked[body] ??= Promise.resolve(read(body))
-    .then((m) => (tables[body] = m?.default ?? m))
+    .then((loaded) => (tables[body] = loaded?.default ?? loaded))
     .catch(() => null);
   return null;
 }
@@ -59,11 +59,11 @@ export function forgeFramePoints(archive, record, frame, metresWide, flip = fals
   }
   const mpp = Math.abs(metresWide) / got.w;
   if (!(mpp > 0)) return null;
-  const o = got.out;   // the frame's own answer, filled in place: the draw path allocates nothing
-  o.mpp = mpp;
-  o.flip = !!flip;
-  o.scale = got.standPx > 0 ? (got.standPx * mpp) / REST_CROWN_M : 1;
-  return o;
+  const answer = got.out;   // the frame's own answer, filled in place: the draw path allocates nothing
+  answer.mpp = mpp;
+  answer.flip = !!flip;
+  answer.scale = got.standPx > 0 ? (got.standPx * mpp) / REST_CROWN_M : 1;
+  return answer;
 }
 
 /** @type {Map<number, Map<number, any>>} each archive's frames' points as the picture lays them, once worked out */
@@ -79,15 +79,15 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   if (!got) return null;
   // the picture: a class record's canvas with its root at `place`; the forge's own records are the look's cell
   const { cell, root } = at.own ? lookCell(at.look, rec.anim, looks) : { cell: rec.canvas, root: rec.place };
-  const [w, h] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1];
+  const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1];
   const pts = new Float32Array(got.length * 4);
-  got.forEach((/** @type {number[]} */ p, /** @type {number} */ i) => {
-    pts[i * 4] = p[0] - dx;
-    pts[i * 4 + 1] = p[1] - dy;
-    pts[i * 4 + 2] = p[2];
-    pts[i * 4 + 3] = p[3];
+  got.forEach((/** @type {number[]} */ point, /** @type {number} */ i) => {
+    pts[i * 4] = point[0] - dx;
+    pts[i * 4 + 1] = point[1] - dy;
+    pts[i * 4 + 2] = point[2];
+    pts[i * 4 + 3] = point[3];
   });
   const stand = table.anims.idle?.views?.[0]?.[0], crown = Math.max(0, table.points?.indexOf('crown') ?? 1);
   const standPx = stand ? table.anims.idle.root[1] - stand[crown][1] : 0;
-  return { w, standPx, out: { pts, w, h, mpp: 0, flip: false, scale: 1 } };
+  return { w: width, standPx, out: { pts, w: width, h: height, mpp: 0, flip: false, scale: 1 } };
 }

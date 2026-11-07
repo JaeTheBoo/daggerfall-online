@@ -156,6 +156,6 @@ test('CAPE-CARD the host: every layer that draws a peer as a picture is one list
     if (was === undefined) delete /** @type {any} */ (globalThis).localStorage; else globalThis.localStorage = was;
   }
   assert.match(rd('src/scenes/world.js'), /\n    sprites: \(\) => \[peerWalkers, peerRiders, remotePlayers\], bodies: \(\) => peerBodies,/);
-  assert.ok(rd('src/scenes/auraHost.js').includes(': deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ?? auraSpritePosed(w, spriteAnswer(layers, \'figureOf\', w.id), spriteAnswer(layers, \'faceOf\', w.id, eye)), w === self'), 'the draw: a cape off any layer\'s picture');
+  assert.ok(rd('src/scenes/auraHost.js').includes(': deps.bodies()?.bonesOf(w.id, CLOAK_BONES) ?? forgeCape(w, layers, eye) ?? auraSpritePosed(w, spriteAnswer(layers, \'figureOf\', w.id), spriteAnswer(layers, \'faceOf\', w.id, eye)), w === self'), 'the draw: a cape off any layer\'s picture');
   assert.equal(spriteAnswer([{ faceOf: () => null }, null, { faceOf: (/** @type {string} */ id, /** @type {any} */ e) => ({ id, e }) }], 'faceOf', 'x', eye)?.e, eye, 'the first layer that draws the peer answers, for the eye');
 });

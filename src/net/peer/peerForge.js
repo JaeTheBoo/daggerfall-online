@@ -6,21 +6,21 @@
 // the Aura Armory's pieces and the cape sit on the picture in every view (armoryPose.js poseFromForge), not at the
 // rest pose. remotePlayers wires it: one call a peer drawn, one a frame.
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';
-import { heldOf } from '../../systems/studioArt/forgeHeld.js';
+import { heldKept } from '../../systems/studioArt/forgeHeld.js';
 import { peerWeaponGlow, createSpriteGlow, setSpriteGlow, heldGlowPx, heldGlowRecord, HELD_SUFFIX } from '../../player/eyeOfTheBeholder/eotbGlow.js';
 import { peerWeaponOf } from './peerBodies.js';
 import { gatherActOf } from './peerGather.js';
 
 /** The record suffix of a mirrored frame's weapon picture: the glow's quad has no mirror, so its mask is mirrored. */
 export const HELD_MIRROR_SUFFIX = '#wm';
-const UP = Object.freeze([0, 1, 0]);
+const WORLD_UP = Object.freeze([0, 1, 0]);
 
 /** The billboard's right as `eye` sees `at` (a camera-facing card's: the view's right, level), into `o`. Pure but for `o`. */
-export function cardRight(/** @type {ArrayLike<number>} */ at, /** @type {ArrayLike<number>} */ eye, /** @type {number[]} */ o) {
-  const fx = at[0] - eye[0], fz = at[2] - eye[2], l = Math.hypot(fx, fz);
-  if (!(l > 1e-6)) { o[0] = 1; o[1] = 0; o[2] = 0; return o; }
-  o[0] = -fz / l; o[1] = 0; o[2] = fx / l;
-  return o;
+export function cardRight(/** @type {ArrayLike<number>} */ at, /** @type {ArrayLike<number>} */ eye, /** @type {number[]} */ out) {
+  const aheadX = at[0] - eye[0], aheadZ = at[2] - eye[2], reach = Math.hypot(aheadX, aheadZ);
+  if (!(reach > 1e-6)) { out[0] = 1; out[1] = 0; out[2] = 0; return out; }
+  out[0] = -aheadZ / reach; out[1] = 0; out[2] = aheadX / reach;
+  return out;
 }
 
 /**
@@ -44,7 +44,7 @@ export function createPeerForge(renderer) {
   function maskOf(/** @type {number} */ archive, /** @type {number} */ record, /** @type {number} */ frame, /** @type {boolean} */ flip) {
     const key = `${archive}_${record}#${frame}${flip ? 'm' : ''}`;
     if (masks.has(key)) return masks.get(key);
-    const kept = heldOf(archive, record, frame);
+    const kept = heldKept(archive, record, frame);
     if (!kept) return null;   // not built yet: asked again next frame
     const n = kept.width * kept.height;
     if (opaque.length < n) opaque = new Uint32Array(n).fill(0xff808080);   // only its alpha is read (weaponGlowGlsl.js)
@@ -80,7 +80,7 @@ export function createPeerForge(renderer) {
       const rec = heldGlowRecord(renderer, archive, k.rkey, mask.px, mask.w, mask.h, flip ? HELD_MIRROR_SUFFIX : HELD_SUFFIX);
       if (!rec) return;   // this frame shows none of it
       cardRight(origin, eye, own.right);
-      glows.push(setSpriteGlow(own.glow ??= createSpriteGlow(id), archive, rec, look, origin, own.right, UP, Math.abs(size.w), size.h, mask.w, mask.h));
+      glows.push(setSpriteGlow(own.glow ??= createSpriteGlow(id), archive, rec, look, origin, own.right, WORLD_UP, Math.abs(size.w), size.h, mask.w, mask.h));
     },
     glowsDrawn: () => glows,
     /** The forge's points of a peer's picture this frame (forgeFramePoints'), its feet `at` - or null. */

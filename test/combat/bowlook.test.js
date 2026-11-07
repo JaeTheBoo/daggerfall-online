@@ -72,6 +72,27 @@ test('BOW-LOOK the studio names every layer; every layer has every frame, at the
   }
 });
 
+// a metal the forge keeps in its own colours, as its armour (fpbowlayers.py `own_grade`)
+const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
+
+test('BOW-LOOK elven\'s, dwarven\'s, adamantium\'s and daedric\'s bows hold no grey, so no dye touches them; every other metal\'s holds grey for its dye', () => {
+  const [rec] = spec.records;
+  for (const type of Object.values(BOW_TYPES)) {
+    for (const metal of MATERIAL_NAMES) {
+      for (let f = 0; f < rec.frames; f++) {
+        const name = `WEAPON09.CIF_0-${f}_${type}${metal}.png`;
+        const p = readPng(readFileSync(join(folder, name)));
+        let greys = 0;
+        for (let i = 0; i < p.data.length; i += 4) {
+          if (p.data[i + 3] && p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
+        }
+        if (OWN_COLOURS.includes(metal)) assert.equal(greys, 0, `${name}: ${greys} grey texels`);
+        else assert.ok(greys > 300, `${name}: only ${greys} grey texels for its dye`);
+      }
+    }
+  }
+});
+
 test('BOW-LOOK each type in each metal has a held picture the layered body finds its grip in', () => {
   for (const shape of ['lb', 'sb']) {
     for (let m = 0; m < MATERIAL_NAMES.length; m++) {
