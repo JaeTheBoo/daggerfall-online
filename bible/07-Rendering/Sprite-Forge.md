@@ -254,11 +254,11 @@ both bodies, in the bow's place. A look that draws a bow is composed again with 
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
-Each metal's dagger drawn after a reference of its own (`dagger_iron`, `tools/sprite-forge/daggers3p.py`) is a layer
-held where the class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person
-forge's own make of that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its
-metal's colours and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
-walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders the iron one, about seven minutes a body.
+Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
+class sword is, in every animation the sword is drawn in, on both bodies. It is the first-person forge's own make of
+that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its long sword's colours
+(`fpdaggers.py` `TONE`) and never dyed. No look carries one yet. `layers.py --layers dagger_iron --anims
+walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders one, about seven minutes a body.
 
 ## The wardrobe and the armour sets in layers
 

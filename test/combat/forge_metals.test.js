@@ -1,12 +1,12 @@
 // Each metal's own long blade, battleaxe, mace, staff and flail in first person: tools/sprite-forge/fpmetals.py renders
 // WEAPON04.CIF's, WEAPON08.CIF's, WEAPON05.CIF's, WEAPON01.CIF's and WEAPON06.CIF's frames once a metal, each with that
-// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (fpmaces.py; M8-M9), staff (staffs.py) or flail (flails.py;
-// M10-M12), and the first-person weapon
-// wears a metal's own frame where there is one, else the frame every metal shares. Either way the metal is grey, and
-// the game dyes it.
+// metal's blade (blades.py), battleaxe (axes.py; M5-M7), mace (fpmaces.py; M8-M9), staff (fpstaffs.py) or flail
+// (fpflails.py; M10-M12), and the first-person weapon
+// wears a metal's own frame where there is one, else the frame every metal shares. Its metal is grey for the dye, or
+// in the forge's own colours where the forge grades it so.
 //
 //   - the folder: each metal but steel has a frame for each of the file's frames, at its size, edges hard, grey (but
-//     for a daedric blade's glowing veins), and its blade's own shape; steel has none of its own
+//     for a daedric blade's glowing veins), and its blade's own shape; the mace, staff and flail have steel's too
 //   - the studio: a metal's own frame for that metal, the shared one for a metal without its own
 //   - the ask: the forge's frames of a file are asked with the weapon's metal
 //   - (ARENA2) the loader asks the forge for the equipped weapon's metal
@@ -189,51 +189,50 @@ test('M9 (ARENA2): the first-person mace asks the forge for its metal', { skip: 
   }
 });
 
-/** Each metal's staff (tools/sprite-forge/staffs.py): whether its pole is the metal (grey all along, for the dye), else
- *  wood with its metal work on it. */
-const METAL_POLES = ['Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Daedric'];
-
-test('M1b: each metal but steel has its own staff for each of WEAPON01\'s frames, at its size, hard-edged, its own shape; a metal pole all grey, a wooden one grey only where its metal is', () => {
+// The staff's (tools/sprite-forge/fpstaffs.py, staffs.py): each metal's own head and dressed pole, steel's too, in its
+// warhammer's colours. Its metal is grey for the dye, or in the forge's own colours (elven's, dwarven's, adamantium's
+// and daedric's).
+test('M1b: each metal, steel too, has its own staff in a frame for each of WEAPON01\'s, at its size, hard-edged, its own shape, its metal grey for the dye or in the forge\'s own colours', () => {
   const staffSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON01.json'), 'utf8'));
   const staffFolder = join(root, 'public/art/studio/forge/WEAPON01');
   const staffFrames = staffSpec.records.flatMap((rec, r) => Array.from({ length: rec.frames }, (_, f) => `${staffSpec.archive}_${r}-${f}`));
   const read = (name) => readPng(readFileSync(join(staffFolder, `${name}.png`)));
   const own = readdirSync(staffFolder).filter((n) => forgeCifFile(`forge/WEAPON01/${n}`)?.metal);
-  assert.equal(own.length, SHAPED.length * staffFrames.length, 'one frame a metal for each of the file\'s');
-  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares: Daggerfall\'s staff');
-  for (const metal of SHAPED) {
-    let differs = 0, greys = 0, colours = 0;
+  const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
+  assert.equal(own.length, MATERIAL_NAMES.length * staffFrames.length, 'one frame a metal for each of the file\'s');
+  for (const metal of MATERIAL_NAMES) {
+    let differs = 0, greys = 0, drawn = 0;
     for (const name of staffFrames) {
       const at = `${name}_${metal}`, p = read(at), shared = read(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
       for (let i = 0; i < p.data.length; i += 4) {
         assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
         if (!p.data[i + 3]) continue;
+        drawn++;
         if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
-        else colours++;
       }
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > staffFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${staffFrames.length} frames`);
-    if (METAL_POLES.includes(metal)) assert.ok(colours < greys / 10, `${metal}: a pole of the metal, ${greys} grey, ${colours} not`);
-    else assert.ok(greys > 1000 && colours > greys, `${metal}: a wooden pole with its metal on it, ${greys} grey, ${colours} not`);
+    if (OWN_COLOURS.includes(metal)) assert.ok(greys < 0.01 * drawn, `${metal}: its own colours, not the dye's (${greys} grey)`);
+    else assert.ok(greys > 1000, `${metal}: its metal grey, for the dye (${greys} texels)`);
   }
 });
 
-// The flail's (tools/sprite-forge/flails.py `LOOK`, fpmetals.py --weapon flail): its handle is wood, so a frame is
-// grey only where its metal is; a glowing socket is full red and green (the wood's brightest is never full green).
+// The flail's (tools/sprite-forge/fpflails.py): each metal's own head, links and handle, steel's too. Its metal is grey
+// for the dye, or in the forge's own colours (elven's, dwarven's, adamantium's and daedric's), as the warhammer's is.
 const flailFolder = join(root, 'public/art/studio/forge/WEAPON06');
 const flailSpec = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/WEAPON06.json'), 'utf8'));
 const flailFrames = flailSpec.records.flatMap((rec, r) => [...Array.from({ length: rec.frames }, (_, f) => `${flailSpec.archive}_${r}-${f}`),
   ...(rec.sway ? Array.from({ length: rec.sway.frames }, (_, k) => `${flailSpec.archive}_${rec.sway.record}-${k}`) : [])]);   // the idle's swing too
 const flailPng = (name) => readPng(readFileSync(join(flailFolder, `${name}.png`)));
 
-test('M10: each metal but steel has its own flail frame for each of the file\'s, at its size, hard-edged, its own shape', () => {
+test('M10: each metal, steel too, has its own flail frame for each of the file\'s, at its size, hard-edged, the head grey for the dye or in the forge\'s own colours', () => {
   const own = readdirSync(flailFolder).filter((n) => forgeCifFile(`forge/WEAPON06/${n}`)?.metal);
-  assert.equal(own.length, SHAPED.length * flailFrames.length, 'one frame a metal for each of the file\'s');
-  assert.ok(!own.some((n) => n.endsWith('_Steel.png')), 'steel wears the frames every metal shares');
-  for (const metal of SHAPED) {
-    let differs = 0, greys = 0, wood = 0, glows = 0;
+  assert.equal(own.length, MATERIAL_NAMES.length * flailFrames.length, 'one frame a metal for each of the file\'s');
+  const OWN_COLOURS = ['Elven', 'Dwarven', 'Adamantium', 'Daedric'];
+  for (const metal of MATERIAL_NAMES) {
+    let differs = 0, greys = 0, drawn = 0;
     for (const name of flailFrames) {
       const at = `${name}_${metal}`, p = flailPng(at), shared = flailPng(name);
       assert.deepEqual([p.width, p.height], [shared.width, shared.height], at);
@@ -243,20 +242,18 @@ test('M10: each metal but steel has its own flail frame for each of the file\'s,
         if (!p.data[i + 3]) continue;
         opaque++;
         if (p.data[i] === p.data[i + 1] && p.data[i + 1] === p.data[i + 2]) greys++;
-        else if (p.data[i] === 255 && p.data[i + 1] === 255) glows++;
-        else wood++;
       }
       assert.ok(opaque > 100, `${at} draws`);
+      drawn += opaque;
       if (p.data.some((v, i) => i % 4 === 3 && v !== shared.data[i])) differs++;
     }
     assert.ok(differs > flailFrames.length / 2, `${metal}: its outline is its own in ${differs} of ${flailFrames.length} frames`);
-    assert.ok(greys > 2 * wood && wood > 1000, `${metal}: a grey head and chain on a wooden handle (${greys} grey, ${wood} not)`);
-    if (GLOWS.includes(metal)) assert.ok(glows > 100, `${metal}: ${glows} glowing`);
-    else assert.ok(glows < 20, `${metal}: no glow (${glows})`);
+    if (OWN_COLOURS.includes(metal)) assert.ok(greys < 0.01 * drawn, `${metal}: its own colours, not the dye's (${greys} grey)`);
+    else assert.ok(greys > 5000, `${metal}: its head grey, for the dye (${greys} texels)`);
   }
 });
 
-test('M11: the studio serves the flail a metal\'s own frame, and the shared one to steel', async () => {
+test('M11: the studio serves the flail a metal\'s own frame, and the shared one to a metal without its own', async () => {
   _resetStudioArt();
   try {
     const shades = { 'forge/WEAPON06/WEAPON06.CIF_3-2.png': 90, 'forge/WEAPON06/WEAPON06.CIF_3-2_Dwarven.png': 30 };
