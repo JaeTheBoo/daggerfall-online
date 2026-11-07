@@ -14,13 +14,13 @@ Writes `WEAPON06.CIF_<record>-<frame>_<Metal>.png` (the idle's swing too) beside
 stay Daggerfall's."""
 import argparse
 import os
-import shutil
 import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import flails  # noqa: E402
+import fpwear  # noqa: E402
 
 # the warhammer's materials (fpwarhammers.palette, own_grade) by the names the flail's make gives them
 NAMES = {'hammer_head': 'flail_head', 'hammer_collar': 'flail_sleeve', 'hammer_accent': 'flail_accent',
@@ -120,6 +120,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--metals', default=','.join(flails.METALS))
     ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
     ap.add_argument('--records', default='')
     ap.add_argument('--spec', default=fpmetals.SPEC['flail'])
     args = ap.parse_args()
@@ -129,17 +130,15 @@ def main():
         (base, before), load, classes = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
-                        *(['--records', args.records] if args.records else [])]
+                        *(['--records', args.records] if args.records else []),
+                        *(['--wear-only'] if args.wear_only else [])]
             fpforge.main()
         finally:
             fpstage.set_lights = fpmetals.SET_LIGHTS
             fpmodel.WEAPONS['flail'], fpmodel.palette, fpforge.load = base, before, load
             fpforge.CLASSES.clear()
             fpforge.CLASSES.update(classes)
-        for name in sorted(os.listdir(work)):
-            stem, ext = os.path.splitext(name)
-            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
-        os.rmdir(work)
+        fpwear.move(work, args.out, metal)
         print(f'{metal}: its frames into {args.out}', flush=True)
 
 

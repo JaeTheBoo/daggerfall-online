@@ -24,6 +24,7 @@ import fpdaggers  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
+import fpwear  # noqa: E402
 
 SPEC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON02.json')
 SETS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
@@ -166,10 +167,11 @@ def main():
     ap.add_argument('--metals', default=','.join(METALS))
     ap.add_argument('--records', default='')
     ap.add_argument('--samples', type=int, default=256)
+    ap.add_argument('--wear-only', action='store_true', help="the dagger layers' wear maps alone, no hand (fpwear.py)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     only = {int(r) for r in args.records.split(',') if r != ''} or None
-    for s in [s for s in args.sets.split(',') if s]:
+    for s in [s for s in args.sets.split(',') if s and not args.wear_only]:
         saved = dress(None if s == 'bare' else s)
         try:
             spec = fpforge.load(args.spec)
@@ -185,9 +187,10 @@ def main():
         saved = fpdaggers.design(metal)
         try:
             spec = fpforge.load(args.spec)
-            eye = fpforge.Eye(spec, args.samples)
-            n = write(spec, layers(eye, spec, 'weapon', only), args.out,
-                      'weapon' + ('' if metal == 'Steel' else f'_{metal}'), only)
+            eye = fpforge.Eye(spec, args.samples, render=not args.wear_only)
+            stem = 'weapon' + ('' if metal == 'Steel' else f'_{metal}')
+            n = (fpwear.layer(eye, spec, fpdagger.DAGGER_MATS, args.out, stem, only) if args.wear_only else
+                 write(spec, layers(eye, spec, 'weapon', only), args.out, stem, only))
         finally:
             fpdaggers.undesign(saved)
         print(f'weapon {metal}: {n} frames into {args.out}', flush=True)

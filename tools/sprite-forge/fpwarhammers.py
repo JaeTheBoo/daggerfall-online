@@ -15,7 +15,6 @@ head's foot on the collar. Each make is turned end for end on the haft as it is 
 striking face leads the blow."""
 import argparse
 import os
-import shutil
 import sys
 import tempfile
 
@@ -24,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 import fpwarhammer  # noqa: E402
+import fpwear  # noqa: E402
 from fpwarhammer import HEAD, COLLAR  # noqa: E402
 
 MATS = fpwarhammer.MATS + ('hammer_accent', 'hammer_glow', 'hammer_grip')
@@ -810,6 +810,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--metals', default=','.join(METALS))
     ap.add_argument('--samples', type=int, default=256)
+    ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
     ap.add_argument('--records', default='')
     ap.add_argument('--spec', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON07.json'))
     args = ap.parse_args()
@@ -819,16 +820,13 @@ def main():
         saved = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
-                        '--records', args.records]
+                        '--records', args.records, *(['--wear-only'] if args.wear_only else [])]
             fpforge.main()
         finally:
             fpmodel.WEAPONS['warhammer'], fpmodel.palette, fpforge.load, classes = saved
             fpforge.CLASSES.clear()
             fpforge.CLASSES.update(classes)
-        for name in sorted(os.listdir(work)):
-            stem, ext = os.path.splitext(name)
-            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
-        os.rmdir(work)
+        fpwear.move(work, args.out, metal)
         print(f'{metal}: its frames into {args.out}', flush=True)
 
 
