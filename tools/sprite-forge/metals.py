@@ -28,7 +28,8 @@ LOOK = {
                 'metallic': 0.85, 'rough': 0.35},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
                 'blade': (62, 105, 167), 'metallic': 0.7, 'rough': 0.25},
-    'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'metallic': 0.75, 'rough': 0.3},
+    'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'blade': (122, 122, 137),
+                   'inlay': (205, 205, 224), 'metallic': 0.75, 'rough': 0.3},
     'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'metallic': 0.5, 'rough': 0.08},
     'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'metallic': 0.55, 'rough': 0.6},
     'Daedric': {'metal': (70, 20, 16), 'fit': (52, 14, 12), 'grip': (22, 10, 10), 'glow': (255, 90, 20),
@@ -458,21 +459,35 @@ def _mithril(P):
 
 
 def _adamantium(P):
-    f = P['fit']
-    obs = [_bar('sword_guard', 0.105, 0.032, f, 'octagon', 0.0115, 0.0205, flare=1.3)]
-    for x in (-0.085, -0.05, 0.05, 0.085):
-        obs += [rivet(f'sword_rivet_{x:+.3f}_F', (x, -0.0195, 0.032), f, r=0.0048, face=-1.0),
-                rivet(f'sword_rivet_{x:+.3f}_B', (x, 0.0195, 0.032), f, r=0.0048, face=1.0)]
-    for y, s in ((-0.0182, 'F'), (0.0182, 'B')):   # a langet down over the grip on each face, pointed
-        out = [(-0.012, 0.024), (0.012, 0.024), (0.012, 0.0), (0.0, -0.016), (-0.012, 0.0)]
-        obs.append(sweep(f'sword_langet_{s}', [(0, y - 0.0015, 0.0), (0, y + 0.0015, 0.0)], out, f, up=(0, 0, 1),
-                         smooth=False))
-    obs.append(grip('sword_hilt', GRIP_FOOT, 0.016, 0.018, P['grip'], kind='octagon', wrap='bands', pitch=0.014,
-                    depth=0.0016))
-    obs += [collar('sword_collar_foot', GRIP_FOOT + 0.005, 0.012, 0.0215, f, kind='octagon')]
-    obs.append(lathe('sword_pommel', [(0.018, -0.17), (0.028, -0.178), (0.03, -0.183), (0.03, -0.213),
-                                      (0.026, -0.22), (0.012, -0.226), (0.0, -0.228)], f, sides=4,
-                     phase=math.pi / 4, smooth=False))
+    """An S-guard's: a block at its middle crowned by four points, one arm swept out and up toward the blade, its end
+    a broad paddle, the other out and down toward the pommel; a flared collar under it; a dark grip; and a stepped
+    eight-sided cap. All in the blade's steel (its own, where its daggers keep the look's)."""
+    import materials
+    f = P['blade']
+    dark = materials.plain('haft.Adamantium.dark', _linear((30, 34, 36)), rough=0.6, spec=0.35)
+    zc = 0.03   # the block's middle: its top the blade's root, a little broader than the blade
+    obs = [block('sword_guard', (0.0, 0.0, zc), (0.084, 0.034, 0.04), f, bevel=0.3)]
+    for k, (dx, dz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):   # the crown's points, out from each corner
+        pts = [(0.03 * dx, zc + 0.008 * dz), (0.054 * dx, zc + 0.036 * dz), (0.014 * dx, zc + 0.022 * dz)]
+        obs.append(_plate(f'sword_point_{k}', pts, 0.0, 0.026, f, bevel=0.15))
+    for y, s in ((-0.016, 'F'), (0.016, 'B')):   # a boss on each face of the block
+        obs.append(lathe(f'sword_boss_{s}', [(0.0, y * 1.55), (0.007, y * 1.45), (0.0115, y * 1.15), (0.012, y * 0.9)],
+                         f, sides=10, axis='Y', at=(0.0, 0.0, zc)))
+    up = [(-0.038, 0.0, 0.034), (-0.055, 0.0, 0.04), (-0.085, 0.0, 0.043), (-0.112, 0.0, 0.049), (-0.13, 0.0, 0.06),
+          (-0.14, 0.0, 0.074)]
+    down = [(0.038, 0.0, 0.028), (0.055, 0.0, 0.025), (0.08, 0.0, 0.014), (0.099, 0.0, -0.003), (0.11, 0.0, -0.022),
+            (0.114, 0.0, -0.04)]
+    obs.append(sweep('sword_arm_up', up, section('square', 0.008, 0.013, 16), f, up=(0, 0, 1),
+                     scale=lambda t: (1.0, 1.0 + 0.6 * t ** 3)))   # its end a broad paddle
+    obs.append(sweep('sword_arm_down', down, section('square', 0.008, 0.013, 16), f, up=(0, 0, 1),
+                     scale=lambda t: (1.0, 1.0 + 0.3 * t ** 3)))
+    obs.append(lathe('sword_collar', [(0.0, 0.016), (0.0215, 0.016), (0.0225, 0.01), (0.0215, -0.006),
+                                      (0.0175, -0.014), (0.0, -0.014)], f, sides=24))
+    obs.append(grip('sword_hilt', GRIP_FOOT, -0.01, 0.0162, dark, wrap='bands', pitch=0.022, depth=0.0009))
+    obs.append(collar('sword_collar_foot', GRIP_FOOT + 0.002, 0.012, 0.0186, f))
+    obs.append(lathe('sword_pommel', [(0.0, -0.172), (0.0205, -0.172), (0.0215, -0.18), (0.0215, -0.192),
+                                      (0.016, -0.2), (0.008, -0.204), (0.0, -0.205)], f, sides=8, phase=np.pi / 8,
+                     smooth=False))
     return obs, 0.05
 
 

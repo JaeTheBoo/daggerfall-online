@@ -45,11 +45,15 @@ BRASS_AT = [30.0, 56.0, 84.0, 112.0, 140.0, 166.0, 192.0, 220.0]
 # brightest a dull brass, not a pale glint, as the long blade's grade clips a fifth of its texels to its top
 DWARVEN_BRASS = [[35, 23, 11], [58, 51, 25], [69, 63, 42], [83, 71, 44], [96, 76, 51], [112, 94, 72],
                  [132, 114, 82], [164, 141, 94]]
+# adamantium's armour steel (armour.py ADAMANTIUM_STEEL), its 19 steps met evenly from black to a pale steel at the
+# blade's clipped top, the palest two above it, so a fifth of the blade at its top is lit steel, not white
+ADAMANTIUM_AT = [30.0 + 11.875 * i for i in range(19)]
 IDLE_TURN = {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}   # the idle's flat toward the eye
 OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
                      'Elven': {**IDLE_TURN, 'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
                      'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT},
-                     'Mithril': {**IDLE_TURN, 'lift': 99}}}
+                     'Mithril': {**IDLE_TURN, 'lift': 99},
+                     'Adamantium': {**IDLE_TURN, 'colours': 'ADAMANTIUM_STEEL', 'at': ADAMANTIUM_AT}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it

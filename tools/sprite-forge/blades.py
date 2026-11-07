@@ -48,6 +48,7 @@ EXTRA = {
     'groove': 0.0,      # the middle fuller's walls and floor in a darker metal of their own: it reads facing the lamp
     'fins': 0.0,        # a fin either side wrapping the root this share of the length, flaring past the edge at its
     'fin_out': 0.03,    # foot by `fin_out` (m), its ribs cut in the groove's metal: an Altmer blade's fletching
+    'motifs': 0.0,      # this many pale drops inlaid down the ridge from the root, each face (the whole sword's only)
 }
 
 # each metal's departures from the fitted blade (values replace the fitted ones)
@@ -71,10 +72,9 @@ LOOK = {
     # an arming sword: broad, near parallel to a short point, a long fuller cut in a darker metal
     'Mithril': {'blade_w': 0.07, 'narrow': 0.8, 'tip': 0.14, 'tip_k': 1.1, 'fuller_w': 0.2, 'fuller_d': 0.42,
                 'fuller_floor': 0.5, 'fuller_len': 0.86, 'groove': 1.0},
-    # dense and heavy: a wedge, its ridge stepped by a raised rib either side
-    'Adamantium': {'blade_w': 0.078, 'blade_t': 0.26, 'narrow': 0.5, 'tip': 0.22, 'tip_k': 1.0, 'bevel': 0.5,
-                   'ridge': 0.5, 'fuller_w': 0.15, 'fuller2_at': 0.3, 'fuller2_w': 0.07, 'fuller2_d': -0.3,
-                   'fuller2_len': 0.9},
+    # broad and near parallel, a ridge down its middle, its point clipped from the back edge
+    'Adamantium': {'blade_w': 0.068, 'narrow': 0.9, 'tip': 0.17, 'tip_k': 2.0, 'clip': 1.0, 'bevel': 0.35,
+                   'ridge': 0.5, 'fuller_w': 0.0, 'motifs': 3},
     # Dunmer volcanic glass: slightly curved, sharply faceted, the back notched near the point
     'Ebony': {'blade_w': 0.058, 'curve': 0.06, 'narrow': 0.86, 'tip': 0.25, 'tip_k': 1.8, 'clip': 0.4,
               'ridge': 0.35, 'bevel': 0.5, 'fuller_w': 0.18, 'fuller_d': 0.35, 'fuller_len': 0.6,
@@ -131,11 +131,12 @@ def _edge(S, s, side):
     return hw
 
 
-def materials(metal='Steel'):
-    """The blade's materials, in the order its triangles name them: the metal, its glow where it has veins, and its
-    groove's darker metal where it has one."""
+def materials(metal='Steel', whole=False):
+    """The blade's materials, in the order its triangles name them: the metal, its glow where it has veins, its
+    groove's darker metal where it has one, and, on the `whole` sword, its motifs' pale inlay."""
     look = LOOK.get(metal, {})
-    return ('blade',) + (('glow',) if look.get('veins') else ()) + (('blade_groove',) if look.get('groove') else ())
+    return (('blade',) + (('glow',) if look.get('veins') else ()) + (('blade_groove',) if look.get('groove') else ())
+            + (('blade_inlay',) if whole and look.get('motifs') else ()))
 
 
 def long_blade(S, metal='Steel', rows=ROWS, fins=False):
@@ -230,6 +231,21 @@ def long_blade(S, metal='Steel', rows=ROWS, fins=False):
                           for i in range(rows) if span[i] and span[i + 1]], dtype=np.int64)
             tris += [q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
             mats.append(np.ones(2 * len(q), dtype=np.int64))
+    if fins and S['motifs']:   # drops on the ridge, pointing to the tip, standing a hair off it
+        inlay = materials(metal, True).index('blade_inlay')
+        L = S['blade_len']
+        for k in range(int(S['motifs'])):
+            f = 0.09 + 0.085 * k
+            hw, t = float(np.interp(f, s, mean)), float(np.interp(f, s, top))
+            w, h = 0.34 * hw, 0.034 * L
+            drop = [(0.0, h), (0.55 * w, 0.55 * h), (w, 0.0), (0.8 * w, -0.6 * h), (0.0, -h), (-0.8 * w, -0.6 * h),
+                    (-w, 0.0), (-0.55 * w, 0.55 * h)]
+            pts = [(float(np.interp(f, s, sweep)) + x, f * L + zz) for x, zz in drop]
+            for sy in (1, -1):
+                v, t_ = _slab(pts, *sorted((sy * 0.7 * t, sy * (t + 0.0007))))
+                tris.append(t_ + sum(len(x) for x in verts))
+                verts.append(v)
+                mats.append(np.full(len(t_), inlay, dtype=np.int64))
     if fins and S['fins']:   # each side's fin a slab a little thicker than the blade, its ribs raised a hair off a face
         L, out, t = S['blade_len'], S['fin_out'], float(ht[0]) * 1.3
         edge = lambda side, f: float(np.interp(f, s, halves[side]))   # noqa: E731

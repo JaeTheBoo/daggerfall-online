@@ -132,6 +132,10 @@ def build_sword(M, metal='Steel'):
         dark = metals._linear(tuple(0.55 * c for c in L.get('blade', L['metal'])))
         me.materials.append(materials.plain(f'steel.{metal}.groove', dark, metal=L['metallic'], rough=L['rough'],
                                             spec=0.6))
+    if 'blade_inlay' in blades.materials(metal, True):   # its motifs a pale polished inlay
+        L = metals.LOOK[metal]
+        me.materials.append(materials.plain(f'steel.{metal}.inlay', metals._linear(L.get('inlay', (200, 200, 200))),
+                                            metal=0.3, rough=0.3, spec=0.6))
     me.polygons.foreach_set('material_index', mats.tolist())
     me.update()
     me.shade_smooth()
@@ -201,6 +205,10 @@ def _battleaxe(M, metal):
     steel = metal == 'Steel'
     for m in (M['blade'] if steel else P['metal'], M['haft'] if steel else P['grip'], P.get('glow', P['accent'])):
         me.materials.append(m)
+    if 'blade_inlay' in blades.materials(metal, True):   # its motifs a pale polished inlay
+        L = metals.LOOK[metal]
+        me.materials.append(materials.plain(f'steel.{metal}.inlay', metals._linear(L.get('inlay', (200, 200, 200))),
+                                            metal=0.3, rough=0.3, spec=0.6))
     me.polygons.foreach_set('material_index', mats.tolist())
     me.update()
     me.shade_smooth()
