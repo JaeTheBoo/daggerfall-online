@@ -432,12 +432,18 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   sizes are set by hand from Daggerfall's frames: fitted, it shrank to nothing. The frames are rendered at 256 samples:
   the grade stretches the blade's light about three times, noise and all.
 - **Each metal's dagger.** `tools/sprite-forge/fpdaggers.py` gives each metal its own; steel's is Daggerfall's. Each
-  other blade departs as its long blade does (`BLADE_LOOK`), at a dagger's size: iron broad and plain, silver slim and
-  fullered, elven a leaf, dwarven notched with a spine, mithril a stiletto, adamantium a wedge, ebony curved and
-  faceted, orcish flared and barbed, daedric waved and barbed with glowing veins. Each hilt is the culture's
-  (`HILT_LOOK`): a plain bar and wheel, quillons and a pear, gold wings and a drop, a stepped block and a nut, rondels,
-  a slab and a block, swept glass and a spike, tusks and a spiked knob, horns with glowing seams. The blade is grey and
-  dyed by its metal; the hilt is polished in the metal's own colours (`metals.py` `LOOK`).
+  other blade departs as its long blade does (`BLADE_LOOK`), at a dagger's size: silver slim and fullered, elven a
+  leaf, dwarven notched with a spine, mithril a stiletto, adamantium a wedge, ebony curved and faceted, orcish flared
+  and barbed, daedric waved and barbed with glowing veins. Each hilt is the culture's (`HILT_LOOK`): quillons and a
+  pear, gold wings and a drop, a stepped block and a nut, rondels, a slab and a block, swept glass and a spike, tusks
+  and a spiked knob, horns with glowing seams. A metal drawn after a reference of its own has a hilt of its own
+  (`HILTS`). The blade is grey and dyed by its metal; the hilt is polished in the metal's own colours (`metals.py`
+  `LOOK`).
+- **The iron dagger** is drawn after the owner's reference (`_iron_hilt`). Its blade is broad, its edges near parallel
+  to a long spear point, with a narrow fuller three quarters of its length. Its guard is a rounded block with a flat bar
+  each side that waves twice and swells to an arrowhead (`IRON_ARM`). Its wooden grip is longer than the fist, so its
+  end shows below the little finger (`IRON_GRIP`): an iron collar and a rivet under the guard, a band, then two pairs.
+  Its pommel is an iron cap that flares to a rim, a pointed tongue up each face.
 - **The dagger's layers.** `tools/sprite-forge/fplayers.py` renders each frame as two layers: the hand alone, bare and
   in each armour set, and the dagger alone, in each metal's make. The hand is dressed with the set's garments and plate
   (`fparmour.py`), graded grey for the dye as the fists' are, and closed on the grip by the bare hand's joints; the
