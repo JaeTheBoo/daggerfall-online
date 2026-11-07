@@ -52,7 +52,8 @@ def pieces(metal, shape):
     for sign in (1.0, -1.0):
         c = np.stack([np.zeros_like(s), np.zeros_like(s), sign * s], axis=1)
         back = np.tile([0.0, -1.0, 0.0], (len(s), 1))
-        for v, q, kind in bows.limb(bows.look(metal), c, back, r, r, (1.0, 0.0, 0.0), seen='side', span=half - GAP):
+        for v, q, kind in bows.limb(bows.look(metal), c, back, r, r, (1.0, 0.0, 0.0), seen='side', span=half - GAP,
+                                    own=True):
             out.append((_bent(v, half, arc, recurve), q, kind))
     return out
 
@@ -82,8 +83,10 @@ def render(out, metal, shape, samples):
     cord = string(parts)
     P = metals.palette(metal)
     wood = metals._linear(bows.WOODS[metal]) if metal in bows.WOODS else (0.35, 0.17, 0.06)
-    stuff = {'wood': materials.plain('wood', wood, rough=0.5), 'metal': P['metal'],
-             'vein': P.get('glow', P['accent']), 'cord': materials.plain('cord', (0.42, 0.33, 0.2), rough=0.9)}
+    # a glow is its blade's deep red seam where it has one: a daedric core in the bright glow came out white
+    stuff = {'wood': materials.plain('wood', wood, rough=0.5), 'metal': P['metal'], 'head': P['metal'],
+             'accent': P['accent'], 'grip': P['grip'], 'vein': P.get('blade_glow', P.get('glow', P['accent'])),
+             'cord': materials.plain('cord', (0.42, 0.33, 0.2), rough=0.9)}
     sc = bpy.context.scene
     for v, q, kind in parts:
         me = bpy.data.meshes.new('bow')

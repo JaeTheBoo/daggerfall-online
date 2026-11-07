@@ -161,13 +161,15 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   a circular arc that keeps its length. Braced, its tip turns a little from straight. Drawn, it turns further for
   each metre of draw (`bow_flex`), so the tips come back and in. Daggerfall's drawn bow is bent deep: its tips sit
   0.35 to 0.48 m behind the grip.
-- **A bow a metal.** Each bow type in each metal is a bow of its own (`gear.py` `build_metal_bow`), from the designs
-  the first-person forge draws (`bows.py`): the long bow as the class bow is fitted, the short bow three quarters as
-  long, bent harder and recurved (`BOW_KINDS`). It is seen in its plane, so its work stands off its outline: dwarven
-  cogs, orcish tusks, daedric horns, ebony shards. Its metal is grey for the game to dye, graded onto the metal band
-  from its foot (`BOW_METAL_GRADE`), so a thin shaded limb keeps its colour. Each wood bow has a wood of its own
-  (`bows.py` `WOODS`), because its metal work is smaller than a pixel: iron black bog oak, silver silvered ash,
+- **A bow a metal.** Each bow type in each metal is a bow of its own (`gear.py` `build_metal_bow`), from the makes
+  the first-person forge draws (`bows.py`). The long bow is fitted as the class bow is; the short bow is three quarters
+  as long, bent harder and recurved (`BOW_KINDS`). It is seen in its plane, so its work stands off its outline: elven
+  feathers, mithril crescents, orcish claws, daedric horns and ebony's blade. Its metal, its motif and its fittings are
+  grey for the game to dye (`bows.py` `PLAIN`), graded onto the metal band from its foot (`BOW_METAL_GRADE`), so a
+  thin shaded limb keeps its colour. Its wraps and fur are its armour's strap leather. Each wood bow has a wood of its
+  own (`bows.py` `WOODS`), because its metal work is smaller than a pixel: iron black bog oak, silver silvered ash,
   elven gold, orcish smoked. Steel's is yew.
+
 - **Motion capture.** `tools/sprite-forge/mocap.py` puts a captured motion on the forge's body. It reads CMU's ASF/AMC
   files, or an FBX, BVH or glTF armature with Mixamo's, Rigify's or the Unreal mannequin's bone names. A file of many
   clips, such as Quaternius's CC0 Universal Animation Library, plays the one `--clip` names. Each trunk and leg joint

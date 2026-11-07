@@ -422,25 +422,43 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   starts both just off the bow and far down its flight. The keys hold the bow's turn and the drawing hand.
   `fpbowfit.py` refines the bow's place on Daggerfall's frames, its arrow's points weighing ten times its own.
 - **The bow's colour.** The wrap's darkest share, as much as Daggerfall draws grey off the metal band, takes the
-  archive's dark colours (`fpcolour.py` `SHADED`). The collars and the point are graded with the wrap, and the fletching
-  takes the archive's green. A metal the forge keeps as its armour is graded as that armour's plate is up close
-  (`fpbowlayers.py` `own_grade`): its limb, grip and arrow's point share for share, by each face's tone. Elven's gold,
-  dwarven's bronze, adamantium's steels and daedric's black are never grey, so no dye touches them; silver's, ebony's
-  and orcish's stay grey for their dye. Daedric's vein glows its armour's seam red (`fpbow.py` `_vein`).
+  archive's dark colours (`fpcolour.py` `SHADED`). The arrow's point is graded with the wrap, and the fletching takes
+  the archive's green. A metal's make wears its warhammer's materials and grades (`fpbowlayers.py` `make_palette`,
+  `own_grade`). Elven's gold, dwarven's bronze, adamantium's steels and daedric's black are never grey, so no dye
+  touches them. Silver's, ebony's and orcish's stay grey for their dye, graded as their armour's plate is up close.
+  Iron's, steel's and mithril's make is graded share for share onto a spread of the band (`spread`), their wrap and point
+  as the archive's. Silver's wrap is navy, elven's copper, orcish's its armour's leather. Iron's wood is darker
+  (`WOOD`), as its warhammer's haft is. Daedric's core and vein glow
+  its armour's seam red, a light of their own (`fpbow.py` `_vein`).
 - **Bow types.** Daggerfall draws one bow for both of its bows; the forge draws each its own.
   `tools/sprite-forge/fpbowtypes.py` renders a type's frames at the archive's poses with its own bow (`fpbow.py`
   `BOW_TYPES`): the short bow shorter and recurved. Its hands, draw and arrow are the long bow's, so both play one shot.
-- **Each metal's bow.** `tools/sprite-forge/bows.py` makes a bow of each metal's own make where the eye sees a limb,
-  its first 30 cm past the riser; the tips never reach the screen. Iron is a thick stave splinted and banded, riveted;
-  silver is chased in two counter-wound wires and beaded rings; elven is slender, faced in the metal, three lance-shaped
-  leaves swept along its edge; dwarven is square and plated, railed, two cogs meshed by the riser; mithril is two
-  staves parting from the riser in fine collars; adamantium a broad six-faced slab, ridged, its flanges bevelled;
-  ebony a faceted twist of glass crested with shards; orcish a heavy stave in rawhide lashings and bands, tusked;
-  daedric is horned, its spine serrated, a vein glowing down its belly. Platings lie on the belly, which the eye
-  meets; blades, shards, tusks and horns stand off the edge its outline shows.
+- **Each metal's bow.** `tools/sprite-forge/bows.py` gives each metal its own bow, steel's too, in the language of
+  its warhammer (`fpwarhammers.py`). Its grip is dressed as that warhammer's haft is, by the warhammer's own work
+  (`grip`), held near a collar's girth (`CAP`). Each limb carries the warhammer head's motif over its first 30 cm past
+  the riser; the tips never reach the screen. Platings lie on the belly, which the eye meets. Wings, horns and claws
+  stand off the edge its outline shows. A short bow's make runs up its shorter limb. DFU draws one bow for every
+  metal, dyed (`FPSWeapon.GetWeaponTexture2D`). Daggerfall's plain bow (`look(None)`) stays the frames every metal
+  falls back to.
+- **The plainer bows.** Iron is a dark stave forged rough. A socket flares from the riser, nailed through a strap down
+  each face, and square bands run up the limb. Steel is a smith's dressed work: a squared band at the riser, and a
+  framed panel round a boss on each face. Its grip is strapped, ringed three times and wound in a studded cord. Silver's
+  grip is wrapped navy and wound in silver wire. Its limb is ringed and beaded at the riser, a slender horn off its
+  edge and a framed lozenge on each face. Mithril is wood under a sleeve banded blue, with a blue orb on each face and
+  two thin crescents off its edge.
+- **The cultures' bows.** Elven is faced in gold, its grip wrapped in copper under a gold lattice. A leaf stands on
+  each face of its sleeve, and a wing of four feathers sweeps up off its edge. Dwarven is a square bronze limb on a
+  sheathed, studded grip. A ribbed drum with a toothed rim stands at its riser, then a wheel, framed panels, rails and
+  rivets. Adamantium is a pale sheath banded in gold. A dark crystal shard grips its riser in a gold-crowned band, and
+  dark stones are set round the limb.
+- **The rarer bows.** Ebony is black glass under an engraved sleeve wound in wire. A long blade edged in satin silver curves
+  up off its edge, and a crest of shards runs on past it. Orcish is a heavy stave on a braided grip. A ridged, riveted
+  sleeve ends in a ruff of fur, and three heavy claws hook back off its edge. Daedric is black, its grip sheathed and
+  studded. A cage of claws bows round a glowing core at its riser. Its spine is serrated and horned, and a vein glows
+  down its belly.
 - **The bow's layers.** `tools/sprite-forge/fpbowlayers.py` renders WEAPON09 apart, so any bow plays under any
   gauntlets: each type in each metal alone (`_LongIron`), the hands unseen but still shading it, and the hands alone
-  in the bare glove (`_Hands`) or a set's gauntlets (`_HandsDaedric`), cut where the bow lies nearer the eye. Every
+  in the bare glove (`_Hands`) or a set's gauntlets (`_HandsDaedric`), cut where the bow lies nearer the eye. The hands hold Daggerfall's plain bow, whose grip, string and arrow every bow shares. Every
   set holds the bow as the bare hands do (`fpbow.py` `bare`): its grip, its pinch and the arrow's rest are found on the
   glove. The hands are one layer, so they draw every face as a whole frame does.
 - **The bow's gauntlets.** A set dresses the bow's arms as it dresses the fists' (`fparmour.py`). The bow arm's
@@ -831,10 +849,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   dyed by its metal, and over it the hands in the gauntlets worn (`_HandsIron`, `_Hands` with none), dyed as the
   fists' gauntlets are. The loader asks the hands' layer as its own alone and lays it over the bow
   (`fpsWeapon.js` `layFrame`). The atlas is cached by the type, the metal and the gauntlets. The whole frames
-  (`WEAPON09.CIF_0-<frame>.png`, `_Short`) are the steel bow in the bare glove.
+  (`WEAPON09.CIF_0-<frame>.png`, `_Short`) are Daggerfall's plain bow in the bare glove; steel's own is its layer
+  (`_LongSteel`).
 - **The held bows.** A layered body holds a bow as its picture (`src/player/eyeOfTheBeholder/layeredWeapon.js`). The
   forge draws each type in each metal so (`tools/sprite-forge/bowpics.py`): the bow seen in its plane, braced, the
-  short bow recurved as first person draws it, a gap at the grip for the hand, its metal in the metal's own colours.
+  short bow recurved as first person draws it, a gap at the grip for the hand, its metal in the metal's own colours. Daedric's glow is its blade's deep red seam (`metals.py` `LOOK`).
   A wood bow is its metal's own wood (`bows.py` `WOODS`), as the sprite forge's are: its metal work is smaller than a
   pixel there. The string is a pixel wide and taut from nock to nock, round the bow's string side, so it lies along
   the belly of a recurve's tips. They go to `public/art/studio/forge/bows/` by the weapon code (`lb9`, the daedric
