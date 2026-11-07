@@ -38,6 +38,7 @@ from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_
                   build_sparks, build_staff, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
+import beastfolk  # noqa: E402
 import playing  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
@@ -317,7 +318,7 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *INSTRUMENT_LAYERS} | gear
+            *INSTRUMENT_LAYERS, *beastfolk.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -723,8 +724,8 @@ def main():
     ap.add_argument('--anims', default='')
     ap.add_argument('--layers', default='')
     ap.add_argument('--samples', type=int, default=64)
-    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour'),
-                    help="the classic outfits' gear, the wardrobe's garments, or the armour sets")
+    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast'),
+                    help="the classic outfits' gear, the wardrobe's garments, the armour sets, or the beast races")
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
     ap.add_argument('--ungraded', action='store_true',
                     help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
@@ -738,7 +739,7 @@ def main():
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
-                    'staffknob', 'crimson', *playing.materials()})
+                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -756,6 +757,9 @@ def main():
         layers = armour_layers(args.body, classify, [m for m in args.materials.split(',') if m] or None)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # the armour's own leather, not the outfits'
         forge.GRADE.setdefault('armourmail', armour.MAIL_GRADE)   # its mail on either body, not the outfit's own
+    elif args.set == 'beast':
+        layers = beastfolk.beast_layers(args.body, classify)
+        forge.GRADE.update(beastfolk.grades(args.body))   # each hide onto its race's own colours
     else:
         layers = build_layers(args.body, classify)
     want_anims = [a for a in (args.anims.split(',') if args.anims else ANIMS)]
@@ -781,8 +785,12 @@ def main():
         if (want_layers or args.set != 'classic') and anim in cells:   # a layer drawn later keeps its animation's cell
             cell, root = cells[anim]['cell'], cells[anim]['root']
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
+        own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
         for name, rows in works.items():
-            rgba, zimg = strip(rows, cell, root)
+            rgba, zimg = strip(rows, *own.get(name, (cell, root)))
+            if name in own:   # drawn past the animation's cell: a cell of its own, round it (forgeLayers.js `cellOf`)
+                index['bodies'][args.body].setdefault('cells', {}).setdefault(name, {})[anim] = {
+                    'frames': ANIMS[anim], 'cell': own[name][0], 'root': own[name][1]}
             stage.write_png(os.path.join(out, f'{name}_{anim}.png'), rgba)
             stage.write_png(os.path.join(out, f'{name}_{anim}_z.png'), zimg)
             drawn.setdefault(name, [])

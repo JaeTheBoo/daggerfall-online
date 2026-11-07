@@ -58,6 +58,7 @@ LEG = [
 SWELL = {'arm': 1.0, 'leg': 1.0}   # how high the limbs' muscles rise: the body's (`use`)
 SHARP = {'torso': 2.0, 'arm': 2.0, 'leg': 2.0}   # how blocky each part's muscles are (body.py `vloft`): the body's
 PAINT_NOW = []   # the skin's painted lines (materials.py `paint`): the body's (`use`)
+EARS = [True]   # a man's ears on the skull; a beast's head has its own (beastfolk.py)
 
 
 def arm_muscles(x):
@@ -191,7 +192,7 @@ def _pieces(M):
                     limb_axis(0.105 * x)))
         out.append((f'barefoot_{s}', blob_mesh(f'barefoot_{s}', foot(x), res=0.0025),
                     lambda p, s=s: _weights([f'foot_{s}'], np.ones((len(p), 1))), None))
-    ears = [blob((0.074 * x, -0.025, 1.645), (0.01, 0.018, 0.026)) for x in (1.0, -1.0)]
+    ears = [blob((0.074 * x, -0.025, 1.645), (0.01, 0.018, 0.026)) for x in (1.0, -1.0)] if EARS[0] else []
     out.append(('skull', blob_mesh('skull', HEAD + ears, res=0.004),
                 lambda p: _weights(['head'], np.ones((len(p), 1))), None))
     return out

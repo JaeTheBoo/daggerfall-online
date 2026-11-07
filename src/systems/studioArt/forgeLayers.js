@@ -35,14 +35,36 @@ export function forgeLayerFile(path, looks = LOOKS) {
 /** A layer strip's path. */
 export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
 
-/** The layers a look stacks in `anim`: the bare body, its gear, and its weapon (the bow in the bow's own frames: the
- *  look's `bow` where it names the one in hand and the body draws it, else the class's; a staff, the look's `staff`
- *  where it names one the body draws there, else the class's) - those its body draws in that animation. */
+/** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
+ *  gear, and its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
+ *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's)
+ *  - those its body draws in that animation. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
+  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
   const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
   const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
-  return ['body', ...look.gear, anim === 'bow' ? bow : held].filter((n) => drawn[n]?.includes(anim));
+  return [own, ...look.gear, anim === 'bow' ? bow : held].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** A layer's cell and root in `anim`: its own where the index gives it one (a beast's body, drawn past the bare
+ *  body's cell), else the animation's. */
+export function cellOf(looks, body, layer, anim) {
+  const own = looks.bodies[body];
+  return own.cells?.[layer]?.[anim] ?? own.anims[anim];
+}
+
+/** The box every layer a look stacks in `anim` fills, about the body's root: its canvas, and the root's place on it. */
+export function lookCell(look, anim, looks = LOOKS) {
+  let left = 0, top = 0, right = 0, low = 0;
+  for (const layer of ['body', ...layersOf(look, anim, looks)]) {
+    const { cell, root } = cellOf(looks, look.body, layer, anim);
+    left = Math.max(left, root[0]);
+    top = Math.max(top, root[1]);
+    right = Math.max(right, cell[0] - root[0]);
+    low = Math.max(low, cell[1] - root[1]);
+  }
+  return { cell: [left + right, top + low], root: [left, top] };
 }
 
 /** Whether a look is drawn in the bow's frames, where a bow or a crossbow is held. @param {any} look */
@@ -109,9 +131,7 @@ const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) =
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
-  const { cell, root } = looks.bodies[look.body].anims[anim];
-  const [cellW, cellH] = cell, [width, height] = canvas;
-  const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the cell
+  const [width, height] = canvas;
   const out = new Uint8Array(width * height * 4);
   const best = new Int32Array(width * height).fill(0x7fffffff);   // the nearest texel's depth as it lies
   const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
@@ -120,6 +140,8 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   for (const layer of layersOf(look, anim, looks)) {
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
+    const { cell: [cellW, cellH], root } = cellOf(looks, look.body, layer, anim);
+    const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the layer's cell
     const bias = biasOf(layer, looks), cover = coverOf(layer, looks);
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
     const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
@@ -215,7 +237,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
     }
     const own = forgeMovesArchive(archive);
     look.own.forEach((rec, record) => {
-      const { cell, root } = looks.bodies[look.body].anims[rec.anim];
+      const { cell, root } = lookCell(look, rec.anim, looks);
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, fileName,
