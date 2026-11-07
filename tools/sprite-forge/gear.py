@@ -107,9 +107,7 @@ def sword_tip(metal='Steel'):
     return metals.TOPS[metal] + blades.shape(blade_shape(), metal)['blade_len']
 
 
-# the reach the poses hold a sword by: the plain fitted blade's under steel's guard, whatever a metal's own blade is, so
-# the bodies' frames never move with a sword's redesign
-SWORD_TIP = metals.TOPS['Steel'] + blades.shape(blade_shape(), None)['blade_len']
+SWORD_TIP = sword_tip()   # the steel sword's reach
 
 
 def build_sword(M, metal='Steel'):

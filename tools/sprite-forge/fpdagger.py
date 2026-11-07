@@ -279,7 +279,7 @@ def _blade(S):
     deep, so the world shows through; its walls, the slot's sides, are a darker metal (GROOVE), and where the groove
     shallows at its end its floor closes the slot."""
     rows = 96
-    v, t, _ = blades.long_blade(S, None, rows=rows)
+    v, t, _ = blades.long_blade(S, 'Steel', rows=rows)
     m = np.full(len(t), BLADE)
     strips = 8   # each quarter of the section, edge to middle: bevel, flat, wall, floor, wall, flat, fuller wall, floor
     quads = 4 * strips * rows   # long_blade's triangles: each quad's first half, then each one's second, then the root

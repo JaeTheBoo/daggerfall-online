@@ -77,7 +77,7 @@ def _blade(S, metal):
     """`metal`'s blade on the dagger's grip: its fullers' walls and floors in the darker metal, its veins glowing."""
     B = blade_shape(S, metal)
     rows = 96
-    v, t, m0 = blades.long_blade(B, None, rows=rows)
+    v, t, m0 = blades.long_blade(B, 'Steel', rows=rows)
     m = np.where(m0 == 1, GLOW, BLADE)
     # each quarter of the section, edge to middle: bevel, flat, (a groove either side: wall, floor, wall, flat,) the
     # middle fuller's wall and its floor
