@@ -37,6 +37,7 @@ import { firstNameOf } from '../systems/livingWorld/lines.js';
 import { mintResident } from '../systems/livingWorld/census.js';
 import { placeKeyOf } from '../systems/livingWorld/lives.js';
 import { CRIMES } from '../systems/crimes.js';
+import { minstrelOffers } from './livingWorld/minstrelOffer.js'; // INSTRUMENTS: a minstrel sells its songs
 
 /** The words of the door and the deeds. */
 export const CARAVAN_LINES = Object.freeze({
@@ -339,6 +340,7 @@ export function createCaravanHost(deps) {
     offers(person, talk) {
       const res = person?.living?.res;
       if (!res) return false;
+      if (minstrelOffers(person, talk, { choose: deps.choose, say: deps.say })) return true; // INSTRUMENTS: a minstrel sells a song first
       const t = deps.clock();
       const trip = deps.findTrip(res, t);
       if (!trip || trip.leader?.id !== res.id) return false;

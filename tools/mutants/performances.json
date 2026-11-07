@@ -1,0 +1,344 @@
+[
+ {
+  "name": "SONG-hold-lost",
+  "file": "src/systems/instruments/songScores.js",
+  "old": "        last[2]++;",
+  "new": "        last[2] += 0;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SONG-tone-unfolded",
+  "file": "src/systems/instruments/songScores.js",
+  "old": "  return k > 8 ? k - 7 : k;",
+  "new": "  return k;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SONG-fill-third-bar",
+  "file": "src/systems/instruments/songScores.js",
+  "old": "(i + 1) % 4 === 0 ? fill",
+  "new": "(i + 1) % 3 === 0 ? fill",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "PERF-great-never",
+  "file": "src/systems/instruments/performance.js",
+  "old": "const mark = bestOff <= HIT_GREAT_S * 1000 ? 2 : 1;",
+  "new": "const mark = bestOff < 0 ? 2 : 1;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "PERF-any-key-hits",
+  "file": "src/systems/instruments/performance.js",
+  "old": "if (perf.marks[i] !== 0 || perf.notes[i].key !== key) continue;",
+  "new": "if (perf.marks[i] !== 0) continue;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "PERF-miss-unmarked",
+  "file": "src/systems/instruments/performance.js",
+  "old": "      perf.marks[perf.next] = -1;",
+  "new": "      perf.marks[perf.next] = 0;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "PERF-join-bar-early",
+  "file": "src/systems/instruments/performance.js",
+  "old": "const bar = Math.max(0, Math.ceil(",
+  "new": "const bar = Math.max(0, Math.floor(",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "BOOK-starter-unknown",
+  "file": "src/systems/instruments/songbook.js",
+  "old": "export const knowsSong = (/** @type {string} */ key) => key === STARTER_SONG || Object.hasOwn(book.songs, key);",
+  "new": "export const knowsSong = (/** @type {string} */ key) => Object.hasOwn(book.songs, key);",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "BOOK-starter-saved",
+  "file": "src/systems/instruments/songbook.js",
+  "old": "songIndexOf(k) >= 0 && k !== STARTER_SONG && ",
+  "new": "songIndexOf(k) >= 0 && ",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SHEET-message-off-by-one",
+  "file": "src/systems/instruments/songSheets.js",
+  "old": "      message: SONG_SHEET_BASE + i, stackCount: 1,",
+  "new": "      message: SONG_SHEET_BASE + i + 1, stackCount: 1,",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SHEET-never-spent",
+  "file": "src/systems/instruments/songSheets.js",
+  "old": "  if (i >= 0) list.splice(i, 1);\n  return { kind: 'text', text: SONG_SHEET_TEXT.learned",
+  "new": "  return { kind: 'text', text: SONG_SHEET_TEXT.learned",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SHEET-anywhere-dropped",
+  "file": "src/systems/instruments/songSheets.js",
+  "old": "(s.home == null || s.home === province)",
+  "new": "(s.home === province)",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SHEET-new-share-unread",
+  "file": "src/systems/instruments/songSheets.js",
+  "old": "rolls() < SONG_SHEET_NEW_SHARE",
+  "new": "rolls() < 0",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "SHEET-body-twice",
+  "file": "src/systems/instruments/songSheets.js",
+  "old": "if (!entity || typeof entity !== 'object' || _rolled.has(entity)) return null;",
+  "new": "if (!entity || typeof entity !== 'object') return null;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "BUFF-quality-scale",
+  "file": "src/systems/instruments/songBuffs.js",
+  "old": "(0.5 + 0.5 * q)",
+  "new": "(0.5 + 0.4 * q)",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "BUFF-shortened",
+  "file": "src/systems/instruments/songBuffs.js",
+  "old": "a.song === key && a.roundsRemaining >= rounds",
+  "new": "a.song === key && a.roundsRemaining > 1e9",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "BUFF-stacked",
+  "file": "src/systems/instruments/songBuffs.js",
+  "old": "  if (standing.length) entity.activeEffects = entity.activeEffects.filter((a) => a?.kind !== SONG_BUFF_KIND);\n",
+  "new": "",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "LIVE-heard-share-unread",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "h.heard < SONG_HEARD_SHARE * whole",
+  "new": "h.heard < 0",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "LIVE-npc-buffs",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "    const players = ms.filter((m) => m.who !== 'npc');",
+  "new": "    const players = ms;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "LIVE-late-notes",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "    if (at < nowMs - 50 || ctxNow == null) continue;",
+  "new": "    if (ctxNow == null) continue;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "LIVE-taken-part-joined",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "!resting && !taken.has(kind)",
+  "new": "!resting",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "LIVE-ttl-unread",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "    if (wall - s.seen > SOURCE_TTL_MS) {",
+  "new": "    if (false) {",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "LIVE-band-never-rests",
+  "file": "src/systems/instruments/liveMusic.js",
+  "old": "if (m.who !== 'me' && !resting && dist(",
+  "new": "if (m.who !== 'me' && dist(",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "WIRE-note-unbounded",
+  "file": "src/net/wire.js",
+  "old": "&& inN % 16 >= 1 && inN % 16 <= 8) out.in = inN;",
+  "new": ") out.in = inN;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "WIRE-start-not-news",
+  "file": "src/net/wire.js",
+  "old": " || (a.pt | 0) !== (b.pt | 0);   // INSTRUMENTS",
+  "new": ";   // INSTRUMENTS",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "WIRE-clock-min-off",
+  "file": "src/net/wire.js",
+  "old": "Number(m[1]) >= CLOCK_RELAY_MIN;",
+  "new": "Number(m[1]) > CLOCK_RELAY_MIN;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "PEER-heard-unread",
+  "file": "src/net/peer/peerMusic.js",
+  "old": "      if (kind && heard && count) this.play(",
+  "new": "      if (kind && count) this.play(",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "PEER-wrap-half",
+  "file": "src/net/peer/peerMusic.js",
+  "old": "  return s - nowMs > M / 2 ? s - M",
+  "new": "  return s - nowMs > M ? s - M",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "CLOCK-rough-over-fine",
+  "file": "src/net/sharedClock.js",
+  "old": "  if (!_fine && Number.isFinite(offsetMs)) _offset = offsetMs;",
+  "new": "  if (Number.isFinite(offsetMs)) _offset = offsetMs;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-never-judged",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "  if (perf) judgePress(perf, note, shared());\n  else {",
+  "new": "  if (!perf) {",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-song-index-zero-based",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "      ps: songIndexOf(perf.song.key) + 1,",
+  "new": "      ps: songIndexOf(perf.song.key),",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-menu-unasked",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "  if (menu?.open()) return menu.key(n);\n",
+  "new": "",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "HOST-fade-every-frame",
+  "file": "src/scenes/performanceHost.js",
+  "old": "  if (holds && !holding) fade();",
+  "new": "  if (holds) fade();",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "NPC-piper-as-flutist",
+  "file": "src/systems/instruments/musicianIds.js",
+  "old": "  recorder: Object.freeze([182, 37]),",
+  "new": "  recorder: Object.freeze([182, 50]),",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "NPC-price-unread",
+  "file": "src/scenes/livingWorld/minstrelOffer.js",
+  "old": "    if (totalGoldAmount(me) < SONG_SHEET_PRICE) {",
+  "new": "    if (totalGoldAmount(me) < 0) {",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "NPC-unstood-plays",
+  "file": "src/systems/instruments/npcMusicians.js",
+  "old": "room && pn?.standBatch ? musicianKindOf(",
+  "new": "room ? musicianKindOf(",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "STAGE-no-join-rows",
+  "file": "src/ui/songStage.js",
+  "old": "  for (const j of joinable.slice(0, 3)) {",
+  "new": "  for (const j of joinable.slice(0, 0)) {",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-free-note-from-song",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "    freeNote = note;\n",
+  "new": "",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ }
+]

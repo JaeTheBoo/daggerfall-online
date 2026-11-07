@@ -13,6 +13,7 @@ export { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP, MUSIC_SHEET_ROW } from './musi
 import { registerPlayerKillListener } from './playerKills.js';
 import { playerDoor } from './playerDoor.js';
 import { addItem } from './inventory.js';
+import { readSongSheet } from './instruments/songSheets.js';
 import {
   SUNNY_SONGS, CLOUDY_SONGS, OVERCAST_SONGS, RAIN_SONGS, SNOW_SONGS, NIGHT_SONGS, TAVERN_SONGS, TEMPLE_GOOD_SONGS,
   TEMPLE_NEUTRAL_SONGS, TEMPLE_BAD_SONGS, SHOP_SONGS, MAGES_GUILD_SONGS, PALACE_SONGS, CASTLE_SONGS, COURT_SONGS,
@@ -197,7 +198,7 @@ export function readSheet(/** @type {any} */ item, /** @type {any[]} */ list) {
   if (i >= 0) list.splice(i, 1);
   return { kind: 'text', text: MUSIC_SHEET_TEXT.learned(tuneName(key)) };
 }
-registerItemUseHandler(MUSIC_SHEET_TEMPLATE, (/** @type {any} */ item, /** @type {any[]} */ list) => readSheet(item, list));
+registerItemUseHandler(MUSIC_SHEET_TEMPLATE, (/** @type {any} */ item, /** @type {any[]} */ list) => readSheet(item, list) ?? readSongSheet(item, list));   // a song sheet is the same item, its message past the tunes
 
 /** A foe of my killing blow: a sheet into my pack, MUSIC_SHEET_CHANCE of the time, once a body. Answers the sheet or null. */
 const _rolled = new WeakSet();

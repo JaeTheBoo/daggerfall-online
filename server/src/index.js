@@ -306,6 +306,7 @@ import { mintRaidReceipt, readRaidReceipt } from '../../src/net/raid/raidReceipt
 // gate's one key - it imports identityToken.js and starfallLaw.js). bible/11-Multiplayer/Starfall.md section 5.
 import { starOk, starHeldOrder, starHeard, starMayMake, starLostAt, starNear, starTimes, newStarLedger, starLedgerSane, foldStarWord, stepStar, starOver, starSettled, starPlaceFor, starEarned, starTop, starLedgerState, starLedgerId, starHeldWord, starNightGoneAt, P_HELD } from '../../src/net/starfall/starfallLaw.js';
 import { mintStarReceipt, readStarReceipt } from '../../src/net/starfall/starReceipt.js';
+import { clockGate } from './relay.js';   // INSTRUMENTS: the shared clock's ping
 import { starRelayGate, validStarOut, STAR_INTERNAL_HELD, STAR_TELL_RETRY_MS, STAR_LEDGER_PREFIX, starLedgerKey, STAR_LEDGERS_MAX, STAR_SAVE_MS, STAR_KEEP_MS, STAR_HELD_KEY, STAR_HELD_MAX, STAR_RC_PREFIX, starReceiptKeyOf, STAR_RC_KEEP, STAR_RC_KEEP_MS, STAR_COUNT_MAX } from './relay.js';
 import { mintWatchReceipt, watchDue, watchPixelOk } from '../../src/net/watchReceipt.js';
 import { cacheProofRoomMap, mintCacheProof } from '../../src/net/cacheProof.js';
@@ -4525,6 +4526,7 @@ export class Room {
       try { await this._riteWord(ws, a, m, now); } catch (e) { console.warn('[rite] word failed', e?.message ?? e); }
       return;
     }
+    if (m.t === 'clk') return this._clockFrame(ws, m);   // INSTRUMENTS: the shared clock's ping, answered at once - a method of its own
     if (m.t === 'star') return this._starFrame(ws, a, m);   // STAR3: a word at a fallen star, to its cell - a method of its own
     if (m.t === 'dv') return this._delveFrame(ws, a, m);   // DELVE II (DLV3): a word at a dungeon's encounter, to its room (server/src/delveRoom.js)
     if (m.t === 'kt') return this._ktFrameIn(ws, a, m);   // KETCH: a word aboard a crew's ship - a method of its own
@@ -11092,6 +11094,13 @@ export class Room {
    *  Multiplayer/Starfall.md section 5): on its own bucket, deeper than the client's (the same strikes), in a cell alone
    *  (anywhere else junk: a correct client says none there), credited to the VERIFIED account. */
 
+  /** INSTRUMENTS (net/sharedClock.js): THE SHARED CLOCK'S PING - answered at once with this relay's time, in any room,
+   *  so the players of one song set their clocks to one time and keep its bars together. Its own bucket. */
+  _clockFrame(ws, m) {
+    const now = Date.now();
+    if (!this._spend(ws, now, clockGate, 'clockBucket', 'clockDrops', 'too many clock frames')) return;
+    this._send(ws, JSON.stringify({ t: 'clk', c: m.c, now: Date.now() }));
+  }
   async _starFrame(ws, a, m) {
     const now = Date.now();
     if (!this._spend(ws, now, starRelayGate, 'starBucket', 'starDrops', 'too many star frames')) return;

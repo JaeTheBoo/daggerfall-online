@@ -1,0 +1,271 @@
+// @ts-check
+// The song's stage on the HUD: the songbook, opened with the instrument's ninth key, the note lane while a song is
+// played, and a word when a song near the player has a part free for the instrument held. The lane is a column a key:
+// each note falls to the line, and the key is pressed as it reaches it. The songbook takes the keys while it is open
+// (systems/instruments/instrumentPlay.js setInstrumentMenu): 1 to 8 choose a row, the ninth key turns the page or
+// closes the book, the tenth closes it.
+import { t } from '../systems/textManager.js';
+import { SKILL_NAMES } from '../systems/skills.js';
+import { PIXEL_FONT_CSS, PIXEL_TEXT_SHADOW } from './pixelifyFive.js';
+import { FRAME_TONES } from './enhanced/enhancedFrame.js';
+import { techniqueKeyWord } from './techniqueKeyWord.js';
+import {
+  NOTE_ACTIONS, SONGBOOK_ACTION, STOP_ACTION, SONGBOOK_KEY, STOP_KEY, setInstrumentMenu, startPerformance,
+} from '../systems/instruments/instrumentPlay.js';
+import { laneNotes, performanceQuality, performanceEndMs, soloStartMs } from '../systems/instruments/performance.js';
+import { songOf, songSeconds } from '../systems/instruments/songScores.js';
+import { SONG_BUFFS } from '../systems/instruments/songBuffs.js';
+import { songsKnown } from '../systems/instruments/songbook.js';
+import { setSongbookKeyWord } from '../systems/instruments/songSheets.js';
+
+const STYLE_ID = 'song-stage-style';
+/** Rows a page of the songbook. */
+export const SONGBOOK_ROWS = 8;
+/** The lane's height and a column's width, CSS pixels at HUD scale 1. */
+export const LANE_H = 168;
+export const COLUMN_W = 30;
+
+export const SONG_STAGE_CSS = `
+.song-stage { position: fixed; left: 50%; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); z-index: 6; pointer-events: none;
+  transform: translateX(-50%) scale(var(--hud-scale, 1)); transform-origin: center bottom; ${PIXEL_FONT_CSS}
+  color: #e9e4d9; text-shadow: ${PIXEL_TEXT_SHADOW}; }
+.song-panel { box-sizing: border-box; width: min(300px, calc((100vw - 32px) / var(--hud-scale, 1))); padding: 7px 10px 8px;
+  background: rgba(20,16,12,0.82); border: 2px solid ${FRAME_TONES.brassLo}; }
+.song-panel[hidden], .song-lane-wrap[hidden], .song-word[hidden] { display: none; }
+.song-title { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: ${FRAME_TONES.brassHi}; margin-bottom: 4px; }
+.song-row { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid rgba(163,152,128,0.22); pointer-events: auto; cursor: pointer; }
+.song-row:first-of-type { border-top: 0; }
+.song-row kbd { flex: none; min-width: 16px; font: inherit; font-size: 12px; color: #f3cf86; }
+.song-row .name { flex: 1 1 auto; min-width: 0; font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-row .what { flex: none; font-size: 11px; color: #b7ae97; }
+.song-row.join .name { color: #9fe8b4; }
+.song-foot { font-size: 11px; color: #9a9486; margin-top: 4px; }
+.song-lane-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.song-head { font-size: 12px; color: #f3cf86; white-space: nowrap; }
+.song-lane { position: relative; height: ${LANE_H}px; display: flex; background: rgba(12,10,8,0.55); border: 1px solid rgba(163,152,128,0.5); }
+.song-col { position: relative; width: ${COLUMN_W}px; border-left: 1px solid rgba(163,152,128,0.18); }
+.song-col:first-child { border-left: 0; }
+.song-col.hit { background: rgba(243,207,134,0.22); }
+.song-col.great { background: rgba(159,232,180,0.28); }
+.song-col .key { position: absolute; left: 0; right: 0; bottom: -17px; text-align: center; font-size: 11px; color: #c9c0a8; }
+.song-line { position: absolute; left: 0; right: 0; bottom: 10px; height: 2px; background: #f3cf86; opacity: 0.8; }
+.song-note { position: absolute; left: 4px; right: 4px; min-height: 8px; border-radius: 3px; background: #e9e4d9; will-change: transform; }
+.song-note.m2 { background: #9fe8b4; }
+.song-note.m1 { background: #f3cf86; }
+.song-note.m-1 { background: #8a3d32; opacity: 0.6; }
+.song-bar { width: 100%; height: 3px; background: rgba(255,255,255,0.12); }
+.song-bar > i { display: block; height: 100%; background: #f3cf86; }
+.song-word { font-size: 13px; padding: 4px 8px; background: rgba(20,16,12,0.7); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .song-col.hit, .song-col.great { background: none; } }
+`;
+
+/** A song's buff in words: its skills and its comforts. */
+export function songBuffWords(/** @type {string} */ key) {
+  const b = /** @type {any} */ (SONG_BUFFS)[key];
+  if (!b) return '';
+  const out = Object.entries(b.skills ?? {}).map(([id, v]) => `${SKILL_NAMES[Number(id)]} +${v}`);
+  if (b.fatigueLess) out.push(t('song.buff.fatigue', 'Tire {n}% slower', { n: b.fatigueLess }));
+  if (b.fallLess) out.push(t('song.buff.fall', 'Falls hurt {n}% less', { n: b.fallLess }));
+  if (b.coldDegrees) out.push(t('song.buff.cold', 'Cold felt less'));
+  if (b.heatDegrees) out.push(t('song.buff.heat', 'Heat felt less'));
+  if (b.dry) out.push(t('song.buff.dry', 'Rain soaks less'));
+  if (b.warmth) out.push(t('song.buff.warmth', 'Warmer'));
+  if (b.weightMult) out.push(t('song.buff.carry', 'Carry {n}% more', { n: Math.round(b.weightMult * 100) }));
+  return out.join(', ');
+}
+
+/** A part's name, in the player's language. */
+export const partName = (/** @type {string} */ part) =>
+  ({
+    lute: t('instruments.part.lute', 'Lute'),
+    flute: t('instruments.part.flute', 'Flute'),
+    recorder: t('instruments.part.recorder', 'Recorder'),
+    tambourine: t('instruments.part.tambourine', 'Tambourine'),
+  })[part] ?? part;
+
+/**
+ * The songbook's rows for an instrument of kind `kind`: each song near with its part free first, then every song known.
+ * Each row `{ join, key, title, what, start(nowMs) }`, `start` answering whether the song began. Pure but for `start`.
+ * @param {{ kind: string, joinable: Array<{ song: string, startMs: number, fromBar: number }>, known: any[] }} o
+ */
+export function songbookRows({ kind, joinable, known }) {
+  const rows = [];
+  for (const j of joinable.slice(0, 3)) {
+    const s = songOf(j.song);
+    if (!s) continue;
+    rows.push({
+      join: true, key: s.key,
+      title: t('song.book.join', 'Join {song}', { song: s.title }),
+      what: partName(kind),
+      start: () => startPerformance(s.key, j.startMs, j.fromBar),
+    });
+  }
+  for (const s of known) {
+    rows.push({
+      join: false, key: s.key, title: s.title, what: songBuffWords(s.key),
+      start: (/** @type {number} */ nowMs) => startPerformance(s.key, soloStartMs(nowMs)),
+    });
+  }
+  return rows;
+}
+
+/**
+ * The stage, built on `doc`. `frame(o)` each frame: `perf` the song played (or null), `nowMs` the shared clock, `kind`
+ * the instrument up (or null), `joinable` the songs near with a part free (liveMusic.js joinableSongs).
+ * @param {{ doc?: Document, now?: () => number }} [o]
+ */
+export function createSongStage({ doc = globalThis.document, now = () => Date.now() } = {}) {
+  if (!doc?.body) return null;
+  if (!doc.getElementById(STYLE_ID)) {
+    const st = doc.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = SONG_STAGE_CSS;
+    (doc.head ?? doc.body).append(st);
+  }
+  const el = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {any} */ parent = null) => {
+    const n = doc.createElement(tag);
+    n.className = cls;
+    parent?.append(n);
+    return n;
+  };
+  const root = el('div', 'song-stage', doc.body);
+  const panel = el('div', 'song-panel', root);
+  panel.hidden = true;
+  const word = el('div', 'song-word', root);
+  word.hidden = true;
+  const laneWrap = el('div', 'song-lane-wrap', root);
+  laneWrap.hidden = true;
+  const head = el('div', 'song-head', laneWrap);
+  const bar = el('div', 'song-bar', laneWrap);
+  const barFill = el('i', '', bar);
+  const lane = el('div', 'song-lane', laneWrap);
+  const cols = NOTE_ACTIONS.map(() => {
+    const c = el('div', 'song-col', lane);
+    el('div', 'key', c);
+    return c;
+  });
+  el('div', 'song-line', lane);
+  /** @type {HTMLElement[]} */
+  const pool = [];
+
+  setSongbookKeyWord(() => techniqueKeyWord(SONGBOOK_ACTION));
+  let open = false,
+    page = 0,
+    /** @type {any[]} */ rows = [],
+    kindNow = /** @type {string | null} */ (null),
+    joinNow = /** @type {any[]} */ ([]);
+
+  function drawPanel() {
+    panel.replaceChildren();
+    const pages = Math.max(1, Math.ceil(rows.length / SONGBOOK_ROWS));
+    el('div', 'song-title', panel).textContent =
+      pages > 1 ? t('song.book.titlePage', 'Songbook {n} of {of}', { n: page + 1, of: pages }) : t('song.book.title', 'Songbook');
+    rows.slice(page * SONGBOOK_ROWS, (page + 1) * SONGBOOK_ROWS).forEach((r, i) => {
+      const row = el('div', `song-row${r.join ? ' join' : ''}`, panel);
+      el('kbd', '', row).textContent = techniqueKeyWord(NOTE_ACTIONS[i]);
+      el('span', 'name', row).textContent = r.title;
+      el('span', 'what', row).textContent = r.what;
+      row.addEventListener('click', () => choose(i));
+    });
+    el('div', 'song-foot', panel).textContent = t('song.book.foot', '{next} next page. {close} closes.', {
+      next: techniqueKeyWord(SONGBOOK_ACTION),
+      close: techniqueKeyWord(STOP_ACTION),
+    });
+  }
+  function show(on) {
+    open = on;
+    panel.hidden = !on;
+    if (on) {
+      page = 0;
+      rows = songbookRows({ kind: kindNow ?? '', joinable: joinNow, known: songsKnown() });
+      drawPanel();
+    }
+  }
+  function choose(/** @type {number} */ i) {
+    const r = rows[page * SONGBOOK_ROWS + i];
+    if (!r) return true;
+    r.start(now());
+    show(false);
+    return true;
+  }
+  setInstrumentMenu({
+    open: () => open,
+    key(n) {
+      if (!open) {
+        if (n === SONGBOOK_KEY && kindNow) show(true);
+        return n === SONGBOOK_KEY;
+      }
+      if (n === STOP_KEY) show(false);
+      else if (n === SONGBOOK_KEY) {
+        const pages = Math.ceil(rows.length / SONGBOOK_ROWS);
+        if (pages > 1 && page + 1 < pages) {
+          page++;
+          drawPanel();
+        } else show(false);
+      } else choose(n - 1);
+      return true;
+    },
+  });
+
+  return {
+    /** @param {{ perf: any, nowMs: number, kind: string | null, joinable: any[] }} o */
+    frame({ perf, nowMs, kind, joinable }) {
+      kindNow = kind;
+      joinNow = joinable;
+      if (!kind && open) show(false);
+      if (perf && open) show(false);
+      // the join word: a song near with my part free, and no song of mine
+      const j = !perf && !open && kind ? joinable[0] : null;
+      word.hidden = !j;
+      if (j) {
+        const txt = t('song.join.word', '{song} is playing. Press {key} to join.', {
+          song: songOf(j.song)?.title ?? '',
+          key: techniqueKeyWord(SONGBOOK_ACTION),
+        });
+        if (word.textContent !== txt) word.textContent = txt;
+      }
+      laneWrap.hidden = !perf;
+      if (!perf) return;
+      NOTE_ACTIONS.forEach((a, i) => {
+        const k = /** @type {HTMLElement} */ (cols[i].firstChild);
+        const w = techniqueKeyWord(a);
+        if (k.textContent !== w) k.textContent = w;
+      });
+      const toStart = (perf.startMs - nowMs) / 1000;
+      const left = Math.max(0, (performanceEndMs(perf) - nowMs) / 1000);
+      head.textContent =
+        toStart > 0
+          ? t('song.lane.soon', '{song} - {part}. Starts in {n}.', { song: perf.song.title, part: partName(perf.part), n: Math.ceil(toStart) })
+          : t('song.lane.playing', '{song} - {part} - {q}%', {
+              song: perf.song.title, part: partName(perf.part), q: Math.round(performanceQuality(perf) * 100),
+            });
+      barFill.style.width = `${Math.round(100 * (1 - left / songSeconds(perf.song)))}%`;
+      const notes = laneNotes(perf, nowMs);
+      while (pool.length < notes.length) pool.push(el('div', 'song-note', null));
+      const travel = LANE_H - 10;
+      notes.forEach((n, i) => {
+        const node = pool[i];
+        const col = cols[n.key - 1];
+        if (node.parentNode !== col) col.append(node);
+        const h = Math.max(8, n.held * travel * 0.9);
+        node.className = `song-note m${n.mark}`;
+        node.style.height = `${h.toFixed(0)}px`;
+        node.style.transform = `translateY(${(n.down * travel - h).toFixed(1)}px)`;
+      });
+      for (let i = notes.length; i < pool.length; i++) pool[i].remove();
+      const hit = perf.lastHit;
+      const fresh = hit && nowMs - hit.at < 140;
+      cols.forEach((c, i) => {
+        const cls = fresh && hit.key === i + 1 ? `song-col ${hit.mark === 2 ? 'great' : 'hit'}` : 'song-col';
+        if (c.className !== cls) c.className = cls;
+      });
+    },
+    get open() {
+      return open;
+    },
+    dispose() {
+      setInstrumentMenu(null);
+      root.remove();
+    },
+  };
+}

@@ -63,6 +63,15 @@ import { placeKeyOf } from './lives.js';
 import { NEWS_DAYS } from './trips.js';
 import { patronVisits, patronOf, PATRON_DELAY_DAYS } from './patrons.js';   // LW15: a patron's errand to a player's trader
 import { carriedNews, reputeOf, reputeKind, regardWithRepute, heardOf } from './carried.js';   // LW16: the word carried, the character's repute
+import { setMusicSource } from '../instruments/liveMusic.js';   // INSTRUMENTS: a minstrel busking at the market
+import { minstrelFlatOf, minstrelKindOf } from '../instruments/musicianIds.js';
+import { audio } from '../audio.js';
+/** INSTRUMENTS: a busker's place in the scene's frame, for the songs' ears: the ear's place (the camera's, where the host
+ *  put the listener) and the busker's offset from the camera's place in the town's frame (`playerPos` is the camera's). */
+const buskerAt = (/** @type {number[]} */ pos, /** @type {number[]} */ playerPos) => {
+  const [x, y, z] = audio.listenerPosition();
+  return [x + pos[0] - playerPos[0], y, z + pos[2] - playerPos[2]];
+};
 
 /** AUDIT LEGACY II B2: whose household a resident is of - their own `household` when they live here beyond the census
  *  (Project Legacy's line), else their census house; null for none. */
@@ -1564,8 +1573,10 @@ export class LivingTown {
       const attending = this._inCircle.get(res.id)?.spot === w.e.at || (this._stirring(res.id) && this._inStir.get(res.id)?.spot === w.e.at);
       p.attending = attending;
       if (typeof p.still === 'function') {
-        const role = !p.moving && !attending ? stillRoleOf(res, w.e) : null;   // a walk's none (stillRoleOf); AUDIT LW-STIR B4: nor one of an incident at its spot while it runs - a still picture faces nobody
-        const want = role ? stillFlatOf(res, role) : null;
+        const busk = !p.moving && !attending && res.job === 'minstrel' && w.e?.kind === 'market';   // INSTRUMENTS: a minstrel at the market plays it
+        const role = busk ? 'busk' : !p.moving && !attending ? stillRoleOf(res, w.e) : null;   // a walk's none (stillRoleOf); AUDIT LW-STIR B4: nor one of an incident at its spot while it runs - a still picture faces nobody
+        const want = busk ? minstrelFlatOf(res) : role ? stillFlatOf(res, /** @type {any} */ (role)) : null;
+        setMusicSource(`npc:town:${res.id}`, busk && p.pos ? { who: 'npc', part: minstrelKindOf(res), pos: buskerAt(p.pos, playerPos), room: `market:${res.id}` } : null);
         const has = p.stillLook;
         if ((want?.archive ?? -1) !== (has?.archive ?? -1) || (want?.record ?? -1) !== (has?.record ?? -1) || (want && (p.stillRole ?? null) !== role)) {   // AUDIT MW-NPC II K1: two kinds share a picture - the kind is the body's
           if (!want) p.still(null);

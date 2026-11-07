@@ -597,8 +597,8 @@
   {
     "name": "GF2-PEERACTS-a-throw-not-news",
     "file": "src/net/wire.js",
-    "old": "|| (a.gm | 0) !== (b.gm | 0);",
-    "new": ";",
+    "old": "|| (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0)   // PEER-ACTS",
+    "new": "|| (a.gb | 0) !== (b.gb | 0)   // PEER-ACTS",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]

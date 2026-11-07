@@ -14,6 +14,9 @@ WebAudio code.
   with DFU's swing-pitch and hit-sound families.
 - `AudioEngine` plays one-shots, positional sounds (HRTF `PannerNode`s with the camera as listener) and loops. The
   context starts suspended and resumes on the first pointer, key or touch; until then every play is a silent no-op.
+- **Asked ahead.** `playOneShot` and `play3d` take a start on the context's clock (`at`, read by `contextNow`), so a
+  song's note is asked for a moment before its beat and starts on it (`06-Systems/Performances.md`). A time gone by
+  plays now.
 - **Handedness.** The scene is DFU's left-handed frame and WebAudio is right-handed, so every listener and source
   position is turned once at the audio door (`audioFrame`, negating z). Callers speak scene coordinates.
 - **Voice cap.** One-shots take one of `REAL_VOICES` (32). At the bound a positional shot plays only if it reaches the

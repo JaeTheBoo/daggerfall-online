@@ -592,7 +592,7 @@ export function createNameLayer({ doc = document, now = () => Date.now(), armsOf
           tag.lvOf = p.lv;
           setText(tag.lv, renownText(p.lv) ?? '');
         } // RENOWN1: "12" in its box, or nothing
-        put(tag, 'nameText', p.name ?? '', writeName);
+        put(tag, 'nameText', p.music ? `\u266a ${p.name ?? ''}` : (p.name ?? ''), writeName); // INSTRUMENTS: a note before a player playing a song
         if (tag.gtOf !== p.gt) {
           tag.gtOf = p.gt;
           tag.gtText = guildTagText(p.gt);

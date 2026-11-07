@@ -1,0 +1,45 @@
+// @ts-check
+// The shared clock songs are played on: the relay's time, so every player in a song hears its bars together. The
+// welcome sets it roughly (net/online.js, its one-way delay late); the relay's clock pings then correct it as an Elite
+// Breach corrects its own (net/eliteGates/egClock.js, the same law: the median of a burst of samples, each the relay's
+// time less the midpoint of the ping's round trip). Offline it is this machine's clock.
+import { egClockNew, egClockDue, egClockHeard, egClockOffset } from './eliteGates/egClock.js';
+
+let _offset = 0;
+let _fine = false;
+let _clock = egClockNew();
+
+/** The shared time now, ms. */
+export const sharedNowMs = () => Date.now() + _offset;
+/** Whether the pings have corrected the clock. */
+export const sharedClockFine = () => _fine;
+
+/** The welcome's rough offset: taken until the pings have a sample. */
+export function setSharedClockRough(/** @type {number} */ offsetMs) {
+  if (!_fine && Number.isFinite(offsetMs)) _offset = offsetMs;
+}
+
+/** The ping due now on the relay's socket, or null (egClockDue's burst and wait). */
+export const sharedClockDue = (wall = Date.now()) => egClockDue(_clock, wall);
+
+/** A ping's answer: the relay's `now` for ping `c`. Whether it was a sample. */
+export function sharedClockHeard(/** @type {number} */ c, /** @type {number} */ now, wall = Date.now()) {
+  if (!egClockHeard(_clock, c, now, wall)) return false;
+  const off = egClockOffset(_clock);
+  if (off != null) {
+    _offset = off;
+    _fine = true;
+  }
+  return true;
+}
+
+/** A new relay, or none: the samples are another room's, so they go; the offset stands until the next is read. */
+export function resetSharedClock() {
+  _clock = egClockNew();
+  _fine = false;
+}
+
+export const _resetSharedClockForTests = () => {
+  _offset = 0;
+  resetSharedClock();
+};

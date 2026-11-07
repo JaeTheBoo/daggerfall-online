@@ -143,7 +143,7 @@ export function residentLook(rec, res, { still = false, cls = res.cls, guard = f
 export function residentWalkerActor(person, feet) {
   const res = person.living.res;
   const role = person.stillLook ? (person.stillRole ?? null) : null;
-  if (role === 'beggar') return null;
+  if (role === 'beggar' || role === 'busk') return null; // INSTRUMENTS: nor a minstrel's, its instrument the picture
   const cls = person.stillLook ? null : (person.cls ?? null);
   const guard = !!person.guard;
   const still = !!person.stillLook;

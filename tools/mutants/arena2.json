@@ -659,8 +659,8 @@
   {
     "name": "ARENA2-HOST-MUSIC",
     "file": "src/scenes/world.js",
-    "old": "    if (!hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame()) musicDirector.update({",
-    "new": "    if (!hourScoreFrame() && !gateScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame()) musicDirector.update({",
+    "old": "    if (!performanceFrame() && !hourScoreFrame() && !gateScoreFrame() && !arenaScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame() && !songsHoldMusic()) musicDirector.update({",
+    "new": "    if (!performanceFrame() && !hourScoreFrame() && !gateScoreFrame() && !soundscape.scoreFrame() && !musicBoxScore.frame() && !songsHoldMusic()) musicDirector.update({",
     "tests": [
       "test/scenes/arena2_hosts.test.js"
     ]

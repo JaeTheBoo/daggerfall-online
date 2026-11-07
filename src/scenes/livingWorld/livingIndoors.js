@@ -76,6 +76,8 @@ import { roomKindOf, minstrelLine } from '../../systems/livingWorld/lines.js';
 import { lwSeed, textSeed } from '../../systems/livingWorld/seed.js';
 import { townClassOf, stillFlatOf } from '../../systems/livingWorld/looks.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
+import { setMusicSource } from '../../systems/instruments/liveMusic.js';   // INSTRUMENTS: a minstrel's part of the room's set
+import { minstrelFlatOf, minstrelKindOf, interiorMusicRoom, NPC_MUSIC_HEIGHT_M } from '../../systems/instruments/npcMusicians.js';
 
 /** Who is inside is read this often (real seconds). */
 export const INDOOR_TICK_S = 1;
@@ -640,6 +642,17 @@ export function createLivingIndoors(deps) {
         const want = court && s.res.job === 'courtier' && s.bed < 0 && !s.walk && !inCircle.has(id) ? stillFlatOf(s.res, 'court') : null;
         if ((want?.archive ?? -1) === (s.flat?.archive ?? -1) && (want?.record ?? -1) === (s.flat?.record ?? -1)) continue;
         if (!want || unseen(placeOf(s))) s.flat = want;
+      }
+      // INSTRUMENTS: A MINSTREL PLAYS its instrument's part of the room's set, standing where it plays as Daggerfall's
+      // musician of that instrument (systems/instruments/npcMusicians.js) - with the room's own musicians, one song
+      const musicRoom = interiorMusicRoom() ?? `lw:${b.key}`;
+      for (const [id, s] of stood) {
+        if (s.res.job !== 'minstrel') continue;
+        const playing = s.bed < 0 && !s.walk && !inCircle.has(id);
+        const want = playing ? minstrelFlatOf(s.res) : null;
+        if ((want?.record ?? -1) !== (s.flat?.record ?? -1) && (!want || unseen(placeOf(s)))) s.flat = want;
+        const p = playing ? room.spots[s.spot] : null;
+        setMusicSource(`npc:lw:${id}`, p ? { who: 'npc', part: minstrelKindOf(s.res), pos: [p[0], p[1] + NPC_MUSIC_HEIGHT_M, p[2]], room: musicRoom } : null);
       }
       arriving = false;
       list.length = 0;

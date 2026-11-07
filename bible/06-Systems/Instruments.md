@@ -21,7 +21,8 @@ instrument's Use takes its place. The weapon rig keeps it up each frame (`src/co
 a climb, a profession's act or the instrument leaving the pack lowers it.
 
 **Playing.** While it is up, the first eight hotbar keys as the player has bound them are its notes (`NOTE_ACTIONS`:
-the quickslots' four and the hotbar's 5 to 8). `src/ui/instrumentKeys.js` takes them on the window's capture and stops
+the quickslots' four and the hotbar's 5 to 8), and the ninth and tenth are the songbook and the stop
+(`SONGBOOK_ACTION`, `STOP_ACTION`). `src/ui/instrumentKeys.js` takes them on the window's capture and stops
 them, and the hotbar, the quickslots and the action ladder each stand aside for them (`instrumentHoldsKeys`). The
 attack button plays the last note again. Nothing is taken while a window is up or text is typed.
 
@@ -119,10 +120,12 @@ templates, the Use, the voices and the frames are the port's own. Their shelving
 - `tools/sprite-forge/playing.py` - the forge's bodies playing them, in third person
 - `test/systems/instruments/instruments.test.js` - rows, Use, keys, keeping, frames, art on disk and the voices' pitch
 
+**Songs.** The ninth hotbar key opens the songbook and the tenth stops a song. A song is played on the same eight keys,
+judged against its part, and heard by the players near (`06-Systems/Performances.md`).
+
 ## Open
 
-- Online, the notes are the player's own: other players do not hear them yet, and a peer's body does not hold the
-  instrument.
+- Online, other players hear every note and song, but a peer's body does not hold the instrument.
 - The player's own third person is the layered body, not the forge's: it draws no instrument, and the Morrowind body
   draws none either. The notes still play. The forge's playing waits for the forge's bodies to dress the player.
 - The armour sets are not drawn in the forge's playing yet: only the classic outfits' gear is.
