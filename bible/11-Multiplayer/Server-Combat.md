@@ -385,12 +385,15 @@ blade, a bow the pack lacks, or no signed bow is refused. A record's piece the s
 it that is no object, is passed over (`wellFormed`), and logged once for the seat.
 
 **The rounds.** The server counts a record seat's real rounds for its bow (`realRoundsOf`): the ammunition its
-record's pack held, never a conjured or a quest one, and one for each shaft a foe's `harm` gave it. Each shaft
-spends one, and only a shaft that spent one lodges: the server sets `summoned` from its count, never from the
-client's word. A shot the client says was conjured (`s`) spends none and lodges none, since the server cannot see
-a round conjured since the save. A shot past the count is still flown, as one conjured, and logged once: the
-record does not hold a stack bought or picked up since its save, so a refusal would fail an honest seat. A seat
-with no record spends and lodges none. A sheet a character joins again with counts afresh.
+record's pack held, never a conjured or a quest one, and one for each shaft a foe's `harm` gave it. A take the
+server grants off a body or a pile counts too, at once, when it is a real round by the same rule (`isRealRound`,
+`gained`). Each shaft spends one, and only a shaft that spent one lodges: the server sets `summoned` from its
+count, never from the client's word. A seat with no record spends and lodges none. A sheet a character joins again
+with counts afresh.
+
+**A round it cannot see.** A shot the client says was conjured (`s`) spends none and lodges none, since the server
+cannot see a round conjured since the save. A shot past the count is still flown, as one conjured, and logged
+once: the record does not hold a stack bought or picked up since its save, so a refusal would fail an honest seat.
 
 **A foe's shot.** A foe with a bow looses at its sprite's shaft frame. The shaft leaves from `enemyArrowOrigin`
 and takes the client's aim (`arrowAimDirection`) at the middle of the hunted seat's believed body, lower for a
@@ -904,7 +907,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
 | A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. It meets a foe where the foe stands now. |
-| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
+| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
 | A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** The shot's `s` only waives a lodge: a shaft the client calls conjured spends no round and lodges none. |
 | A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
@@ -950,7 +953,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `game-server/src/missiles.js` - `Flights`, the flight core: a sphere flown each tick on the client's missile law,
   its walls, its bodies nearest first, its caps, `refuses` and `forget`, and a flight that throws (`_fault`).
 - `game-server/src/shots.js` - `RoomShots`: the judgement of a seat's shot, `shotBow` (BOW-HELD), the rounds
-  (`realRoundsOf`) and the lodge they allow, a foe's loose, the rolls both ways and each character's shot clocks.
+  (`realRoundsOf`, `isRealRound`, `gained`) and the lodge they allow, a foe's loose, the rolls both ways and each
+  character's shot clocks.
 - `game-server/src/seatRolls.js` - `asSeat` and `rollAsSeat`, a seat's swing, shaft and spell rolled with its
   paths, in that seat's own memory of them; `rollAtSeat`, a foe's blow at a seat with its scale held out.
 - `src/systems/martialPowers.js` - `asMartialSeat` and `martialSeatMemory`, a seat's memory of its martial path.
@@ -1013,7 +1017,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `src/net/gsWire.js` - `readGsHit`, `readGsHarm`, `readGsRest`, `readGsShot`, `readGsCast`, `readGsReflect`,
   `readGsGain`, `readGsClaim`, `readGsLoot`, `spellKey`, `carriedPart`, `GS_RIDERS`, `GS_FOES_MS`, `GS_FOE_OWNER`,
   `GS_HIT_KINDS`, `GS_HIT_DMG_MAX`, `GS_HARM_HITS_MAX`, `GS_SHOT_ID_MAX`, `GS_SHOT_DRAW_MS_MAX`, `GS_CAST_N_MAX`,
-  `GS_BOOK_MAX`, `GS_SPELL_INDEX_MAX`, `GS_CARRIED_EFFECTS_MAX`, `GS_GAIN_MAX`, `GS_LOOT_WORDS_MAX`, `GS_LOOT_NUMBER_MAX`.
+  `GS_BOOK_MAX`, `GS_SPELL_INDEX_MAX`, `GS_CARRIED_EFFECTS_MAX`, `GS_GAIN_MAX`, `GS_LOOT_WORDS_MAX`,
+  `GS_LOOT_NUMBER_MAX`.
 - `game-server/src/seats.js` - `seatFrame`, each frame read inside its guard.
 - `src/systems/servedCasts.js` - the door between the cast engine and the game server.
 - `src/systems/ownPowers.js` - `ownPowers`, whose powers count; `servedRecord`, a sheet a module's memory must not
@@ -1109,8 +1114,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `test/server/gameserver_judge.test.js` - the Spell Reflection rolled at its chance, its verdict on the wire and
   in the client's chain, a saved one's end, a recast's chance, a worn item's chance and a rejoin; a flight that
   throws, and the rounds past a throw in the shots; a worn piece with lines that are no lines; the room's cap before
-  any cost; a technique's draw; the rounds a shaft may lodge; a never-sold spell carried; a record's signature
-  spell; and a `gain` after death.
+  any cost; a technique's draw; the rounds a shaft may lodge, and arrows taken off a body as rounds; a never-sold
+  spell carried; a record's signature spell; and a `gain` after death.
 - `tools/mutants/gsjudge.json` - the mutants those tests kill.
 - `test/server/gameserver_loot.test.js` - a grant's id; the wire's bounds; the base of every container on the
   server and on a client, each in a process of its own (`test/server/gsLootParity.mjs`), in a Bay dungeon and one
@@ -1200,8 +1205,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - **A draw of 0.** The server cannot tell a drawn bow's claim of 0 from the instant shot, which claims 0 too.
   Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
 - **Rounds picked up.** The server never sees an arrow picked up or bought, so it logs a shot past the record's
-  count and flies it as conjured: it lodges nothing. Arrows the server grants a seat off a body are not counted as
-  its rounds either, until its record saves them.
+  count and flies it as conjured: it lodges nothing. The rounds a foe's shaft or a take gave a seat last while the
+  room keeps its shot clocks (`SHOT_MEMORY_MS` since it was last heard of), or until its sheet changes.
 - **A reflection the server cannot see.** An item used for its spell, an ally's cast or a power puts a Spell
   Reflection on the client alone. Where the server sees none, the client rolls its own and the server refuses its
   word: the spell turns from the player but never strikes the foe. Where the server sees a weaker one, its chance

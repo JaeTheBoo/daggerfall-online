@@ -25,7 +25,7 @@ import { BOW_NUM_FRAMES, CLASSIC_UPDATE_INTERVAL, MAX_BOW_HELD_DRAWN_SECONDS } f
 import { orbArchiveFor } from '../../src/characters/thunderlockIds.js';
 import { takeAimedShot, aimedDirection, aimedArrowMeta, aimedBlowInfo } from '../../src/scenes/hostCombat.js';
 import { isSummoned, ARROW_TEMPLATE } from '../../src/systems/inventory.js';
-import { ammoTemplateFor } from '../../src/characters/thunderlockIds.js';
+import { ammoTemplateFor, PELLET_TEMPLATE } from '../../src/characters/thunderlockIds.js';
 import { foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
 import { armsOk, siegeIsBow } from '../../src/net/siege/siegeRef.js';
 import { CAPSULE_HEIGHT } from '../../src/player/motor.js';
@@ -69,6 +69,13 @@ function sees(collider, from, to) {
 export const wellFormed = (item) =>
   item != null && typeof item === 'object' && (item.affixes == null || (Array.isArray(item.affixes) && item.affixes.every((line) => line != null && typeof line === 'object')));
 
+/** The rounds a bow or a gun spends. */
+const ROUND_TEMPLATES = Object.freeze([ARROW_TEMPLATE, PELLET_TEMPLATE]);
+
+/** Whether a piece is a real round of `template`, or of any bow's or gun's when none is named: never a conjured or a quest one. */
+export const isRealRound = (it, template = null) =>
+  it?.group === 'Weapons' && (template === null ? ROUND_TEMPLATES.includes(it.templateIndex) : it.templateIndex === template) && !it.questItem && !isSummoned(it);
+
 /**
  * The real rounds a record's pack holds for `bow`: the ammunition it spends (spendAmmoFor), never a conjured or a quest
  * round. A stack that reads no whole count holds none.
@@ -77,7 +84,7 @@ export function realRoundsOf(items, bow) {
   const template = ammoTemplateFor(bow) ?? ARROW_TEMPLATE;
   let n = 0;
   for (const it of Array.isArray(items) ? items : []) {
-    if (it?.group !== 'Weapons' || it.templateIndex !== template || it.questItem || isSummoned(it)) continue;
+    if (!isRealRound(it, template)) continue;
     const count = it.stackCount ?? 1;
     if (Number.isFinite(count) && count > 0) n += count;
   }
@@ -174,7 +181,14 @@ export class RoomShots {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, bow: null, named: '', ready: new Map(), malformed: 0, heardMs: nowMs };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, heardMs: nowMs };
+    }
+    // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent. The
+    // check is here, not at a shot, so rounds a foe or a take gave before the seat's first shot are kept.
+    if (s.roundsOf !== seat.sheet) {
+      s.roundsOf = seat.sheet;
+      s.arrows = null;
+      s.spent = s.kept = 0;
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -201,12 +215,7 @@ export class RoomShots {
   _bow(seat, s, named) {
     const key = `${seat.sheetFrom ?? ''}:${named[0]}:${named[1]}`;
     if (s.named !== key || seat.sheet !== s.sheet) {
-      if (seat.sheet !== s.sheet) {
-        // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent.
-        s.arrows = null;
-        s.spent = s.kept = 0;
-        s.sheet = seat.sheet;
-      }
+      s.sheet = seat.sheet;
       s.named = key;
       const dropped = { n: 0 };
       s.bow = shotBow(seat, named, dropped);
@@ -321,7 +330,16 @@ export class RoomShots {
   }
 
   /**
-   * A shaft's round, from the real rounds the seat's record began with and the arrows foes' shafts gave it since.
+   * Real rounds the room granted a seat off a body or a pile (loot.js _grant). Each may be spent and lodge, as an arrow
+   * a foe's shaft gave the seat may: the record holds neither until it saves.
+   */
+  gained(seat, n) {
+    if (n > 0) this._seat(seat, this.room.nowMs).kept += n;
+  }
+
+  /**
+   * A shaft's round, from the real rounds the seat's record began with, the arrows foes' shafts gave it since and the
+   * rounds the room granted it.
    * Answers whether it spent one: only such a shaft may lodge. A seat with no record spends none. A round the client
    * says was conjured spends none: the server cannot see one made since the save, and the word only waives a lodge.
    * The server never sees an arrow picked up or bought, so a shot past the count is told once and flown as conjured.

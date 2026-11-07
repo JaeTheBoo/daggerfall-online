@@ -27,6 +27,7 @@ import { roomFoes, seatAt as lootSeatAt, claimOf, REALM, CEMETERY } from './gsLo
 
 const LONG_BOW = 130;
 const ARROWS = 131;
+const DAGGER = 113;
 const SHOCK = 8;
 
 /** A seat on its record whose pack holds `items`, with a body the server believes at `pos`, its eye 1.6 m up. */
@@ -291,6 +292,51 @@ test('shots: only a shaft that spent a round the record holds lodges, so a quive
   foes.loot.claim(empty, claimOf(foes, canon, { q: word.si.map((sp, i) => ({ id: RL.roomClaimId(empty.rid, 'st', i + 1), sp, n: 999, tm: 0 })) }));
   const arrows = grants.filter((g) => g.item?.templateIndex === ARROWS).reduce((n, g) => n + (g.item.stackCount ?? 1), 0);
   assert.ok(arrows <= base + third, `no arrow past the ones the records held (${arrows})`);
+});
+
+test('shots: arrows the room grants a seat off a body are its rounds at once, so a record that held none lodges up to the three it took', { skip }, async (t) => {
+  registerFormulaOverride('calculateAttackDamage', () => 1);
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const grants = [];
+  const { foes } = await roomFoes(CEMETERY, { onGrant: (g) => grants.push(g) });
+  const collider = walled();
+  foes.level = { ...foes.level, collider };
+  const [f, donor] = foes.foes;
+  for (const other of foes.foes) other.dead = other !== f && other !== donor;
+  f.ai.collider = collider;
+  f.trailN = 0;
+  foes.rolls = () => 0.1;
+  f.entity.health = 1e6;
+  const bow = createWeapon(LONG_BOW, 0, () => 0.5);
+  const lodged = () => ammoCountFor(f.entity.items, bow);
+  const base = lodged();
+  // Three arrows and a dagger reached the donor alive, so its body holds them as stored pieces.
+  donor.ai.feet.splice(0, 3, 0, 0, 6);
+  donor.entity.items.push(quiverOf(3), createWeapon(DAGGER, 0, () => 0.5));
+  donor.entity.health = 1;
+  const seat = Object.assign(lootSeatAt([0, 0, 0], { account: 'acct0009', rid: 'seat0009', ci: REALM.ci }), archer([0, 0, 0], [bow], 'seat0009'));
+  foes.nowMs = 1000;
+  foes._land(donor, seat, 5, 1000);
+  assert.ok(donor.dead);
+  const canon = `corpse:${donor.i}`;
+  const word = foes.loot.word(foes.loot.boxes.get(canon));
+  seat.shadow.motor.pos = [...donor.ai.feet];
+  foes.loot.claim(seat, claimOf(foes, canon, { q: word.si.map((sp, i) => ({ id: RL.roomClaimId(seat.rid, 'st', i + 1), sp, n: 999, tm: 0 })) }));
+  const taken = grants.filter((g) => g.item?.templateIndex === ARROWS).reduce((n, g) => n + g.item.stackCount, 0);
+  assert.equal(taken, 3, 'the seat took the three arrows off the body (guard)');
+  assert.ok(grants.some((g) => g.item?.templateIndex === DAGGER), 'and the dagger, which is no round (guard)');
+  seat.shadow.motor.pos = [0, 0, 0];
+  let now = 1000;
+  for (let k = 1; k <= 10; k++) {
+    now += 5000;
+    foes.nowMs = now;
+    f.ai.feet.splice(0, 3, 0, 0, -6);
+    assert.ok(foes.shots.loose(seat, shotAt(k, seat, [0, 0.9, -6]), now), `shot ${k} flies`);
+    flyShots(foes, [seat]);
+  }
+  assert.ok(lodged() > base && lodged() <= base + 3, `the three it took lodge, and no more (${lodged() - base})`);
+  const s = foes.shots.seats.get(`acct0009\n${REALM.ci}`);
+  assert.deepEqual([s.arrows, s.kept, s.spent], [0, 3, 3], 'none in the record, three granted, three spent');
 });
 
 test('book: a carried made spell that does what a never-sold spell does is never cast as it', { skip }, async () => {
