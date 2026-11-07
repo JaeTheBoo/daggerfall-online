@@ -23,8 +23,8 @@
 //   Sickle's steady hand draws DFU's Tanto in the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
-import { basketHand, sickleHandFrame } from '../combat/toolForge.js';   // the Sickle's reap and the Basket's search in the hand
-import { onGround, markAt } from './gatherMarks.js';   // the Basket's finds on the patch's ground
+import { basketHand, sickleHandFrame } from '../combat/toolForge.js'; // the Sickle's reap and the Basket's search in the hand
+import { onGround, markAt } from './gatherMarks.js'; // the Basket's finds on the patch's ground
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
 import {
   tierOpen,
@@ -120,7 +120,10 @@ export function plantsOf(patch, eye, c, lift = 0.3) {
   const [x0, , z0] = patch.local;
   return patchFlats(patch)
     .map(([x, , z], i) => [x - x0, -lift, z - z0, i])
-    .sort((a, b) => Math.hypot(c[0] + a[0] - eye[0], c[2] + a[2] - eye[2]) - Math.hypot(c[0] + b[0] - eye[0], c[2] + b[2] - eye[2]));
+    .sort(
+      (a, b) =>
+        Math.hypot(c[0] + a[0] - eye[0], c[2] + a[2] - eye[2]) - Math.hypot(c[0] + b[0] - eye[0], c[2] + b[2] - eye[2]),
+    );
 }
 
 /** The Sickle's mark on the plant it reaps: up its stems, as wide as they are. */
@@ -212,7 +215,7 @@ export function patchPlan({
 }
 
 /** The Sickle in the hand for the steady hand's length (FORAGE0 14.2): DFU's own Tanto, its idle frame. */
-export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' });   // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
+export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' }); // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
 
 /** AUDIT GATHER F7 (Professions-Arc 5.3, section 55): rain wets the herbs - rain or thunder falling on the player (WET-FALL's
  *  one truth, systems/weather/weatherSim.js fallingWeather: the street's word, never the sim's over a dry spell) narrows the

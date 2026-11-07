@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { TextureFile, texName } from '../../../src/formats/textureFile.js';
 import { VANILLA_ENEMY_BASICS, ENEMY_NAMES } from '../../../src/characters/enemy/enemyBasics.js';
 import { MOBILE_GIANT_SCORPION, stateAnims } from '../../../src/characters/mobile/mobileUnit.js';
+import { isMain } from '../../lib/isMain.mjs';
 
 /** The animation a record block holds, five views a block. */
 export const BLOCKS = ['walk', 'attack', 'hurt', 'idle', 'ranged', 'ranged2'];
@@ -45,7 +46,7 @@ export function seed(enemyId, beast, tf) {
   return { archive: row.maleTexture, name: ENEMY_NAMES[enemyId] ?? beast, beast, records };
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (isMain(import.meta.url)) {
   const [id, beast, out] = process.argv.slice(2);
   const arena2 = process.env.ARENA2_PATH;
   if (!arena2 || id == null || !beast || !out) {

@@ -195,7 +195,12 @@ async function fetchCastFrame(file) {
  * test comes through.
  * @returns {Promise<{element:number, forged:true, records:{width:number,height:number,layers:*[]}[]} | null>}
  */
-export async function loadCastForgeArt(palette, renderer, element, { fetchArt = fetchCastFrame, decode = decodePng, outfit = CAST_OUTFIT } = {}) {
+export async function loadCastForgeArt(
+  palette,
+  renderer,
+  element,
+  { fetchArt = fetchCastFrame, decode = decodePng, outfit = CAST_OUTFIT } = {},
+) {
   const names = castLayerNames(element, outfit);
   if (!names || !renderer || !palette) return null;
   try {
@@ -205,7 +210,8 @@ export async function loadCastForgeArt(palette, renderer, element, { fetchArt = 
           names.map(async (layer) => {
             const file = castFrameFile(r, layer);
             const pic = await decode(await fetchArt(file));
-            if (pic?.width !== size.width || pic?.height !== size.height) throw new Error(`${file}: not its record's size`);
+            if (pic?.width !== size.width || pic?.height !== size.height)
+              throw new Error(`${file}: not its record's size`);
             const c32 = frameToColor32(snapForgeFrame(pic, palette), palette, null);
             return renderer.uploadTexture('img', `fpsc:forge:${file}`, c32, { clamp: true });
           }),

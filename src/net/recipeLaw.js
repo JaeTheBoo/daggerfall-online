@@ -802,7 +802,10 @@ export const OUTFITTING_RECIPES = Object.freeze([
     family: 'tools',
     templateIndex: FISHING_ROD_TEMPLATE,
     tier: LINEN.tier,
-    inputs: [[LINEN.key, 1], [PINE, 1]],
+    inputs: [
+      [LINEN.key, 1],
+      [PINE, 1],
+    ],
     madeOf: 'Linen',
   }),
 ]);

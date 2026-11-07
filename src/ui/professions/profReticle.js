@@ -203,7 +203,7 @@ function mineMarks(k, rc, under, act) {
         }
       }
       points.forEach((n, i) => {
-        place(n, offsetOf((st.face ?? MINE_POINTS)[i], st.aim, ctx.focal));   // where it lies on the rock now
+        place(n, offsetOf((st.face ?? MINE_POINTS)[i], st.aim, ctx.focal)); // where it lies on the rock now
         setClass(n, i === st.glint ? `prof-glint${ctx.reduced ? ' still' : ''}` : 'prof-point');
       });
       setPips(Math.min(st.points, st.need));

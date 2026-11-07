@@ -8,7 +8,7 @@
 
 import { WEAPONS, WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
-import { GUILD_SETS } from '../systems/armorMaterials.js';
+import { GUILD_SETS } from '../systems/guildSets.js';
 import { fistRecordLook } from './fistArmour.js';
 
 /** Each bow template's type, as its layers are named. */

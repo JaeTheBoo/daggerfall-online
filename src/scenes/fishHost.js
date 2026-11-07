@@ -413,7 +413,8 @@ export function fishKind({ book, host }) {
         hand: (a) => {
           if (!a.tool) return null;
           const st = a.act?.state;
-          if (st && st.phase !== 'wind' && !a.cast && host.eye) a.cast = castPoint(host.eye(), st.throwM ?? 6, host.waterY ?? null);
+          if (st && st.phase !== 'wind' && !a.cast && host.eye)
+            a.cast = castPoint(host.eye(), st.throwM ?? 6, host.waterY ?? null);
           return rodHand(st, a.cast ?? null);
         },
       };

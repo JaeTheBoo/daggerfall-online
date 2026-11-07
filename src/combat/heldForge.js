@@ -15,9 +15,10 @@ import { armorDyeColor } from '../systems/item/itemDye.js';
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js';
 import { shieldTextureName } from './shieldWidget.js';
 import { SHIELD_ARCHIVE_SIZES } from './shieldWidgetAssets.js';
+import { SPRITE_ARCHIVE } from '../systems/handheldTorches.js';
 
 /** Handheld Torches' sprite archive and its torch record (systems/handheldTorches.js SPRITE_ARCHIVE). */
-export const TORCH_ARCHIVE = 112359;
+export const TORCH_ARCHIVE = SPRITE_ARCHIVE;
 export const TORCH_RECORD = 0;
 /** The held thing's own layers, and the hands' (alone the leather glove; a set's name after it, that set's). */
 export const TORCH_LAYER = 'Torch';

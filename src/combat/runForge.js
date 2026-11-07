@@ -13,7 +13,7 @@ import { NATIVE_W, NATIVE_H } from '../ui/native/nativePanel.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { decodePng } from '../systems/textureReplacement.js';
 import { APP_ROOT } from '../systems/appRoot.js';
-import { GUILD_SETS } from '../systems/armorMaterials.js';
+import { GUILD_SETS } from '../systems/guildSets.js';
 
 /** Where the frames are served from. */
 export const RUN_FORGE_DIR = 'art/run/';

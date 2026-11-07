@@ -30,7 +30,7 @@ import {
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
 import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
-import { GUILD_SETS } from '../armorMaterials.js';
+import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries } from './forgeLayers.js';
 

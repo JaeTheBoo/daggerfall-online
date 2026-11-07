@@ -89,7 +89,9 @@ export const foragingCustomItemsForGroup = (group) => {
   if (group !== FORAGING_GROUP) return [];
   if (!isOnlinePage()) return foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [];
   // online the Fishing Rod stands where the net stood (professions/profTemplates.js rodCustomItemsForGroup)
-  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter((t) => t !== FT.FishingNet);
+  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter(
+    (t) => t !== FT.FishingNet,
+  );
 };
 /** A loot draw's template as this lane mints it: online the Fishing Rod in the net's place. */
 export const lootTemplate = (t) => (t === FT.FishingNet && isOnlinePage() ? FISHING_ROD.templateIndex : t);
@@ -306,7 +308,7 @@ export function useForagingTool(item, collection, { entity } = {}) {
     }
     case FT.Spade:
       started = startQuest(spadeQuest(s, false));
-      if (started) playToolClip('spade', 'Dig');   // the Spade bites into the grave's earth in the hand
+      if (started) playToolClip('spade', 'Dig'); // the Spade bites into the grave's earth in the hand
       break; // Cheb's Necromancy is not in the port: never its family
     case FT.Basket: {
       const find = basketFind(
@@ -427,7 +429,7 @@ export function installForaging({ fetchBytes = null } = {}) {
     professionToolLine(item?.templateIndex) ? useForagingTool(item, collection, ctx) : null;
   knifeUse.usable = (item) => !!professionToolLine(item?.templateIndex);
   registerItemUseHandler(SKINNING_KNIFE.templateIndex, knifeUse);
-  registerItemUseHandler(FISHING_ROD.templateIndex, knifeUse);   // the rod's Use is the professions' alone too
+  registerItemUseHandler(FISHING_ROD.templateIndex, knifeUse); // the rod's Use is the professions' alone too
   const eat = (item, collection, ctx) => eatForagingFood(item, collection, ctx);
   eat.usable = () => foragingOn();
   for (const t of Object.keys(FOODS)) registerItemUseHandler(Number(t), eat);

@@ -58,7 +58,15 @@ import { wrapAngle } from '../world/mat4.js'; // the one home for an angle into 
 import { weaponOffsetHeight } from '../ui/hud/hudLarge.js'; // AUDIT CLIMB-HANDS: the large HUD's bar, the classic sprite's own lift
 import { worldRectPx } from '../player/tapRay.js'; // CLIMB-HANDS II: the world's strip in canvas pixels (ROAD-E E5's one home)
 import { SETTINGS_DEFAULTS } from '../systems/settings/settingsDefaults.js'; // CLIMB-HANDS II: DFU's own FieldOfView, the lens a bare law sees through
-import { CLIMB_FORGE, CLIMB_FORGE_DIR, CLIMB_LAYERS, CLIMB_OUTFIT, climbFrameAt, climbFrameBox, climbFrameFile } from './climbForge.js';
+import {
+  CLIMB_FORGE,
+  CLIMB_FORGE_DIR,
+  CLIMB_LAYERS,
+  CLIMB_OUTFIT,
+  climbFrameAt,
+  climbFrameBox,
+  climbFrameFile,
+} from './climbForge.js';
 
 /** DFU's design surface (FPSWeapon's 320x200) - module-local: ui/native/nativePanel.js exports the names (audit24's ratchet). */
 const NATIVE_W = 320;
@@ -716,7 +724,9 @@ export function createClimbHands({ renderer, fetchBytes = null, decode = decodeP
   /** A series' frame at `at` (0..1), a texture a layer, once every frame of each layer is in: a hand never shows half
    *  a series. */
   const forged = (series, at) => {
-    const layers = CLIMB_LAYERS.map((layer) => Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, wearing[layer])));
+    const layers = CLIMB_LAYERS.map((layer) =>
+      Array.from({ length: series.count }, (_, k) => climbFrameFile(series, k, wearing[layer])),
+    );
     if (layers.some((files) => files.some((f) => failed.has(f)))) return null;
     const all = layers.map((files) => files.map(load));
     return all.every((t) => t.every(Boolean)) ? all.map((t) => t[climbFrameAt(series, at)]) : null;
