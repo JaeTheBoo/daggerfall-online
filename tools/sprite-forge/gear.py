@@ -150,6 +150,7 @@ def build_sword(M, metal='Steel'):
 # of each metal is seen from either view
 AXE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON08-shape.json')
 AXE_BUTT = 0.12   # the haft past the hand, to its butt
+AXE_FLATS_LIFT = {'Ebony': 0.45, 'Daedric': 0.45}   # an axe's dark flats, this share of the way to its blade
 AXE_THONG = (104, 74, 46)   # a wound haft's leather thongs, paler than its wood
 # each metal's grip at the hand: its section's wrap (metals.grip) and its butt cap's profile (radius, height over
 # the butt's foot), in the makers' language of the metal's sword
@@ -207,6 +208,8 @@ def _battleaxe(M, metal):
     L = metals.LOOK[metal]
     head = M['blade'] if steel else P.get('blade', P['metal'])   # its sword's blade: elven's gold, daedric's grey
     dark = L.get('groove', tuple(0.55 * c for c in L.get('blade', L['metal'])))
+    lift = AXE_FLATS_LIFT.get(metal, 0.0)   # broad flats in the sword's groove would read black on a sprite
+    dark = tuple(d + lift * (b - d) for d, b in zip(dark, L.get('blade', L['metal'])))
     own = {'axehead': head, 'haft': M['haft'] if steel else P['grip'],
            'glow': P.get('blade_glow', P.get('glow', P['accent'])),
            'haft_wrap': materials.plain(f'haft.{metal}.thong', metals._linear(AXE_THONG), rough=0.75, spec=0.25),
