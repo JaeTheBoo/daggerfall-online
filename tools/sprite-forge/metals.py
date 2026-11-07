@@ -27,7 +27,7 @@ LOOK = {
     'Dwarven': {'metal': (190, 150, 60), 'fit': (170, 128, 48), 'grip': (60, 36, 22), 'blade': (150, 132, 82),
                 'metallic': 0.85, 'rough': 0.35},
     'Mithril': {'metal': (120, 150, 200), 'fit': (150, 176, 214), 'grip': (30, 40, 80), 'accent': (40, 80, 200),
-                'blade': (128, 142, 162), 'metallic': 0.7, 'rough': 0.25},
+                'blade': (62, 105, 167), 'metallic': 0.7, 'rough': 0.25},
     'Adamantium': {'metal': (82, 90, 86), 'fit': (70, 78, 74), 'grip': (44, 42, 40), 'metallic': 0.75, 'rough': 0.3},
     'Ebony': {'metal': (34, 32, 36), 'fit': (28, 26, 30), 'grip': (18, 16, 18), 'metallic': 0.5, 'rough': 0.08},
     'Orcish': {'metal': (78, 100, 56), 'fit': (66, 84, 48), 'grip': (78, 54, 32), 'metallic': 0.55, 'rough': 0.6},

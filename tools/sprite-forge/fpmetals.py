@@ -34,29 +34,22 @@ SPEC = {'longblade': os.path.join(SPECS, 'WEAPON04.json'), 'battleaxe': os.path.
         'staff': os.path.join(SPECS, 'WEAPON01.json')}
 LASH = (0.3, 0.19, 0.1)   # an orcish staff's rawhide lashings
 GROOVE = 0.16   # a fuller's darker metal (blades.py `groove`): its grey, the blade's 0.57, so it reads facing the lamp
-# a metal's own way in a weapon's records: a record's roll turned from the fitted one (`turn`: the idle's flat toward
-# the eye, so a design on it shows, where Daggerfall's idle holds the blade near edge on), a record's own light, and the
-# brightest grey its metal is graded to (`cap`: silver's dye makes the top grey a pale yellow, so a broad lit face would
-# flatten into one yellow patch; capped, it shades to the white below it), or its own colours by brightness
-# (`colours`: a ramp, or the name of its armour's in armour.py, never grey, so Daggerfall's dye, silver-white for
-# elven and lemon for dwarven, never touches it; reached at the blade's brightnesses, `at`: a lamp-lit blade spans
-# less than a plate under the sun, and on the plate's scale it would sit in the ramp's dark shade)
+# a metal's own way in a weapon's records: the idle's roll turned (`turn`) so a design on its flat shows, a record's
+# own light, and its grey graded under a top (`cap`: silver's dye turns the top grey a pale yellow, which would flatten
+# a lit face) or over a floor (`lift`: mithril's dye is blue only over its top half, so its blade is lifted onto the
+# blues, as its armour's plate is). Or its own colours by brightness (`colours`, a ramp or an armour ramp's name, met
+# at `at`): never grey, so Daggerfall's dye never touches it; a lamp-lit blade spans less than a plate under the sun
 GOLD_AT = [28.0, 55.0, 80.0, 104.0, 126.0, 146.0, 164.0, 180.0, 194.0, 206.0, 214.0, 220.0]
 BRASS_AT = [30.0, 56.0, 84.0, 112.0, 140.0, 166.0, 192.0, 220.0]
 # dwarven brass, olive and dull, onto the palette's own (ART_PAL.COL 191, 159, 77, 76, 75, 31, 28, 23): its clipped
 # brightest a dull brass, not a pale glint, as the long blade's grade clips a fifth of its texels to its top
 DWARVEN_BRASS = [[35, 23, 11], [58, 51, 25], [69, 63, 42], [83, 71, 44], [96, 76, 51], [112, 94, 72],
                  [132, 114, 82], [164, 141, 94]]
-# mithril's steel-blue, the reference's own, which the snap lays on the palette's steel blues and blue-greys: bluer
-# than adamantium's grey steel, duller than Daggerfall's bright mithril blue
-MITHRIL_AT = [30.0, 58.0, 84.0, 108.0, 130.0, 152.0, 174.0, 198.0, 222.0]
-MITHRIL_STEEL = [[24, 28, 34], [36, 42, 52], [45, 52, 63], [55, 64, 77], [61, 70, 83], [71, 81, 94], [85, 97, 112],
-                 [101, 115, 133], [121, 136, 157]]
 IDLE_TURN = {'turn': {'0:0': 72.0}, 'light': {'0': {'exposure': -0.6}}}   # the idle's flat toward the eye
 OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
                      'Elven': {**IDLE_TURN, 'colours': 'ELVEN_GOLD', 'at': GOLD_AT},
                      'Dwarven': {'colours': DWARVEN_BRASS, 'at': BRASS_AT},
-                     'Mithril': {**IDLE_TURN, 'colours': MITHRIL_STEEL, 'at': MITHRIL_AT}}}
+                     'Mithril': {**IDLE_TURN, 'lift': 99}}}
 
 
 GLOW = (1.0, 0.42, 0.06)   # a daedric vein's light: past any lamp's, and never grey, so no dye touches it
@@ -200,6 +193,13 @@ def main():
                         for g in grade.values():
                             if 'lum' in g:
                                 g['lum'] = [g['lum'][0], [min(v, own['cap']) for v in g['lum'][1]]]
+                if 'lift' in own:
+                    for grade in grades:
+                        for g in grade.values():
+                            if 'lum' in g:
+                                lo, top = own['lift'], max(g['lum'][1])
+                                g['lum'] = [g['lum'][0], [lo + (v - 44.0) * (top - lo) / (top - 44.0)
+                                                          for v in g['lum'][1]]]
                 if 'colours' in own:
                     ramp = own['colours']
                     if isinstance(ramp, str):

@@ -102,7 +102,7 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
   Dunmer's black spikes. Orcish is the Orsimer's horns, studs and claws. Daedric is horns, barbs and a glow. A sword
   may draw its blade in a colour of its own (`LOOK` `blade`): elven's gold; dwarven's dull olive brass, which its
-  hilt shares over a dark grip; mithril's steel-blue, which its arming sword's hilt shares: a curved guard and a wheel
+  hilt shares over a dark grip; mithril's blue, its dye's brightest, as its armour wears it, which its arming sword's hilt shares: a curved guard and a wheel
   pommel, each panelled in a chequer (`_ladder`), over a banded leather grip.
 - **The parts.** A hilt is built of `metals.py`'s parts, so any weapon of a metal can share them. `sweep` runs a
   section along a path (a quillon, a horn), `lathe` turns a profile (a pommel, a rivet; few sides facet it) and
