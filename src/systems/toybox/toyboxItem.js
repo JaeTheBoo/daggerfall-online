@@ -13,9 +13,6 @@ import { weaponOfMaterial, armorOfMaterial } from '../../combat/enemyEquipment.j
 import { applyEnchantments, itemEnchantmentPower, totalEnchantmentCost, MAX_ENCHANTMENTS } from '../enchanting.js';
 import {
   pickEnchantment,
-  primaryPickerList,
-  primaryPick,
-  enchantmentName,
   enchantmentParamValues,
   enchantmentParamName,
   isPower,
@@ -25,6 +22,7 @@ import { WEAPON_MATERIALS } from '../../characters/weapons.js';
 import { ARMOR_MATERIAL, isShieldTemplate } from '../armorMaterials.js';
 import { valuablePiece, mintItemId } from '../item/itemIds.js';
 import { specialOf, mintSpecialRecord, laySpecial } from './toyboxSpecial.js';
+import { extrasOf, layExtras } from './toyboxExtras.js';
 
 /** The longest name the window takes (the post's own head bounds a name at 80). */
 export const TOYBOX_NAME_MAX = 64;
@@ -157,7 +155,9 @@ export function toyboxSpecOf(raw) {
   }
   const special = specialOf({ group, templateIndex: template }, raw);
   if ('error' in special) return special;
-  Object.assign(spec, special);
+  const marks = extrasOf({ group, templateIndex: template }, raw, special);
+  if ('error' in marks) return marks;
+  Object.assign(spec, special, marks.extras);
   return { spec };
 }
 
@@ -184,21 +184,15 @@ function makerRows(enchantments, sideEffects) {
 }
 
 /**
- * THE PIECE A SPEC MAKES: `{ item, findings, baseFindings, cost, power }` - `findings` the item law's (online, any
- * refuses the grant), `baseFindings` its findings on the piece made without its special effects (offline, any refuses
- * it), `cost` its chosen enchantments' against the item's `power` - or `{ error }` (toyboxSpecOf's words). `rand` mints
- * a valuable piece's ledger id, as the staff gift does.
+ * THE PIECE A SPEC MAKES: `{ item, findings, cost, power }` - `findings` the item law's (any refuses the grant), `cost`
+ * its chosen enchantments' against the item's `power` - or `{ error }` (toyboxSpecOf's words). `rand` mints a valuable
+ * piece's ledger id, as the staff gift does.
  * @param {any} raw @param {{ rand?: (b: Uint8Array<ArrayBuffer>) => Uint8Array }} [o]
  */
 export function buildToyboxItem(raw, { rand = undefined } = {}) {
   const read = toyboxSpecOf(raw);
   if (!('spec' in read)) return read;
-  const spec = read.spec;
-  const made = makeItem(spec, rand);
-  if ('error' in made) return made;
-  const base = spec.special.length ? makeItem({ ...spec, special: [] }, undefined) : made;
-  const baseFindings = 'error' in base ? made.findings : base.findings;
-  return { ...made, baseFindings };
+  return makeItem(read.spec, rand);
 }
 
 /** The piece a checked spec makes, and the law's findings on it. @param {any} spec @param {any} rand */
@@ -217,6 +211,8 @@ function makeItem(spec, rand) {
   if (all.length > TOYBOX_ROWS_MAX) return { error: 'toybox-enchant' };
   if (all.length) applyEnchantments(item, all);
   laySpecial(item, piece, spec);
+  const refused = layExtras(item, spec);
+  if (refused) return { error: refused };
   if (spec.name !== undefined) item.name = spec.name;
   if (spec.value !== undefined) item.value = spec.value;
   if (spec.weight !== undefined) item.weightInKg = spec.weight;
@@ -224,64 +220,4 @@ function makeItem(spec, rand) {
   if (spec.bound) item.bound = true;
   if (valuablePiece(item)) item.uid = mintItemId(rand);
   return { item, findings: itemFindings(item), cost: totalEnchantmentCost(rows.powers, rows.sides), power };
-}
-
-/**
- * WHICH SPECIAL EFFECTS THE LAW REFUSES ONLINE, one word a spec's entry: true where the piece made without it is spared
- * a finding the piece made with it has. Every entry false for a piece the law takes, or a spec that makes none.
- * @param {any} raw @returns {boolean[]}
- */
-export function toyboxSpecialRefused(raw) {
-  const read = toyboxSpecOf(raw);
-  if (!('spec' in read)) return [];
-  const spec = read.spec;
-  const made = makeItem(spec, undefined);
-  if ('error' in made || !made.findings.length) return spec.special.map(() => false);
-  return spec.special.map((/** @type {any} */ _, /** @type {number} */ i) => {
-    const without = makeItem({ ...spec, special: spec.special.filter((/** @type {any} */ _entry, /** @type {number} */ k) => k !== i) }, undefined);
-    return !('error' in without) && made.findings.some((/** @type {string} */ code) => !without.findings.includes(code));
-  });
-}
-
-/** One choice as the window lists it: an effect's name and the settings it may take now. */
-function choiceOf(/** @type {string} */ type, /** @type {any} */ pick) {
-  const params =
-    pick?.kind === 'add'
-      ? [{ param: pick.settings.param, label: enchantmentParamName(type, pick.settings.param) }]
-      : (pick?.options ?? []).map((/** @type {any} */ option) => ({ param: option.param, label: option.label }));
-  return { type, name: enchantmentName(type), params };
-}
-
-/**
- * WHAT THE ADD BUTTON LISTS for a piece: every power (`selectingPowers`) or side effect the item maker would offer it,
- * given the rows already chosen - `[{ type, name, params: [{ param, label }] }]`. An item the producers cannot make lists
- * nothing. @param {any} raw the spec @param {boolean} selectingPowers
- */
-export function toyboxEnchantChoices(raw, selectingPowers) {
-  const read = toyboxSpecOf({ ...raw, enchantments: [], sideEffects: [] });
-  if (!('spec' in read)) return [];
-  const item = { group: read.spec.group, templateIndex: read.spec.template };
-  const powers = (raw?.enchantments ?? []).map(rowOf).filter(Boolean);
-  const sideEffects = (raw?.sideEffects ?? []).map(rowOf).filter(Boolean);
-  return primaryPickerList(selectingPowers, { item, powers, sideEffects }).map((type) =>
-    choiceOf(type, primaryPick(type, { powers, sideEffects, selectingPowers })),
-  );
-}
-
-/**
- * THE SETTINGS ONE CHOSEN ROW MAY CHANGE TO: its own, and every other the item maker offers beside the other rows.
- * @param {any} raw the spec @param {boolean} power whether the row is a power @param {number} at its place in its list
- * @returns {{ param: number, label: string }[]}
- */
-export function toyboxParamChoices(raw, power, at) {
-  const list = (power ? raw?.enchantments : raw?.sideEffects) ?? [];
-  const row = rowOf(list[at]);
-  if (!row) return [];
-  const others = list.filter((/** @type {any} */ _entry, /** @type {number} */ i) => i !== at).map(rowOf).filter(Boolean);
-  const powers = power ? others : (raw?.enchantments ?? []).map(rowOf).filter(Boolean);
-  const sideEffects = power ? (raw?.sideEffects ?? []).map(rowOf).filter(Boolean) : others;
-  const params = choiceOf(row.type, primaryPick(row.type, { powers, sideEffects, selectingPowers: power })).params;
-  if (!params.some((choice) => choice.param === row.param))
-    params.unshift({ param: row.param, label: enchantmentParamName(row.type, row.param) });
-  return params;
 }

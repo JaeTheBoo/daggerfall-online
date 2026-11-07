@@ -17,8 +17,8 @@ const make = (over = {}) => {
 test('one button per option, in the law\'s order, with its label; hidden until opened', () => {
   const { dom, w } = make();
   const rows = dom.all(w.el).filter((n) => n.attrs['data-toybox-option'] != null);
-  assert.deepEqual(rows.map((b) => b.attrs['data-toybox-option']), TOYBOX_OPTIONS.map((o) => o.id));
-  assert.deepEqual(rows.map((b) => b.textContent), ['Invincible', 'No-Clip', 'Ghost', 'Teleport', 'Summon', 'Create Item', 'Invasion', 'Dragon Attack']);
+  assert.deepEqual(rows.map((b) => b.attrs['data-toybox-option']), TOYBOX_OPTIONS.filter((o) => o.id !== 'item').map((o) => o.id));
+  assert.deepEqual(rows.map((b) => b.textContent), ['Invincible', 'No-Clip', 'Ghost', 'Teleport', 'Summon', 'Invasion', 'Dragon Attack']);
   assert.match(w.el.style.cssText, /display:none/);
   assert.equal(w.isOpen(), false);
   w.open();

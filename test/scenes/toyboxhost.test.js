@@ -36,7 +36,6 @@ function rig(over = {}) {
     },
     players: () => ['Bran', 'Cat'],
     cities: () => ['Daggerfall', 'Mournhold'],
-    openForge: () => log.push(['forge']),
     startEvent: async (spec) => {
       log.push(['event', spec]);
       return { ok: true };
@@ -126,12 +125,9 @@ test('the window closes when the dev glyph goes', () => {
   assert.equal(r.host.isOpen(), false);
 });
 
-test('Teleport opens its popup: Open Map closes the window and opens the map, To Player goes to the one picked; Create Item opens the forge', () => {
+test('Teleport opens its popup: Open Map closes the window and opens the map, To Player goes to the one picked', () => {
   const r = rig();
   r.host.open();
-  r.dom.fire(r.btn('item'), 'click');
-  assert.deepEqual(r.log.at(-1), ['forge']);
-  assert.equal(r.host.isOpen(), true);
   r.dom.fire(r.btn('teleport'), 'click');
   assert.equal(r.popup('teleport').style.display, 'block', 'the popup, not the map at once');
   assert.equal(r.host.isOpen(), true);

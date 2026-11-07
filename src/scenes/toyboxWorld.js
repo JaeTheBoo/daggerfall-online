@@ -1,15 +1,12 @@
 // @ts-check
-// THE TOYBOX IN THE WORLD: the window, the forge, the events' local runner and the offline command bar, built once
+// THE TOYBOX IN THE WORLD: the window, the events' local runner and the offline command bar, built once
 // from the few handles the world host lends. The host keeps none of the toybox's state; it asks this module for a
 // chat line's answer, the map's marks, the timers' rows and a frame's work.
 import { createToyboxHost } from './toyboxHost.js';
-import { createItemForge } from '../ui/toybox/itemForge.js';
 import { createOfflineCommandBar } from '../ui/offlineCommandBar.js';
 import { parseToyboxCommand, mayToybox, TOYBOX_GLYPH } from '../systems/toybox/toyboxLaw.js';
 import { setStaffPowers, staffPowers } from '../characters/playerEntity.js';
 import { ghostOn, setGhost, setGhostSend } from '../systems/toybox/toyboxGhost.js';
-import { toyboxGrant, toyboxGrantText } from '../net/toyboxGrant.js';
-import { announceToyboxItem } from '../ui/lootBanner.js';
 import { rosterRows } from '../net/roster.js';
 import { createLocalToyboxEvents } from '../systems/toybox/localToyboxEvents.js';
 import { startToyboxEvent, accountToyboxEvents } from '../net/toyboxEvents.js';
@@ -17,7 +14,6 @@ import { toyboxCities } from '../systems/toybox/toyboxCities.js';
 import { toyboxMapMarks, toyboxTimerRows } from '../systems/toybox/toyboxMarks.js';
 import { setToyboxSound } from '../systems/toybox/toyboxNews.js';
 import { invasionLaugh } from '../systems/toybox/invasionRun.js';
-import { storedSession, serviceBase } from '../net/accountClient.js';
 import { holdCursor } from '../player/pointerLock.js';
 import { LOCAL_BUILD } from '../localBuild.js';
 import { REGION_NAMES } from '../formats/mapsFile.js';
@@ -36,7 +32,7 @@ export const toyboxLocalBuild = () => LOCAL_DEV;
  * @param {{ document?: any, glyphs: () => unknown, online: () => any, storage: () => any, fetch?: any,
  *   worldLink: () => any, summon: (name: string, say: (l: string) => void) => void,
  *   teleportToPlayer?: (name: string, say: (l: string) => void) => void,
- *   openTeleport: () => void, addToPack: (item: any) => void, postBox: () => any, deliver: (sev: any, room: string) => any,
+ *   openTeleport: () => void, deliver: (sev: any, room: string) => any,
  *   playerName: () => string, audio: () => any, relayNowMs: () => number, typing?: () => boolean,
  *   now?: () => number, localDev?: boolean, holdCursor?: () => () => boolean }} w
  */
@@ -64,11 +60,6 @@ export function createToyboxWorld(w) {
   let cityList = null;
   // the registry is read once, the first time a city box is typed in: it is the boot's, and it does not change
   const cities = () => (cityList ??= toyboxCities({ regionName: (region) => REGION_NAMES[region] ?? '' }));
-  const clientOf = () => {
-    const store = w.storage();
-    const session = storedSession(store);
-    return session ? { fetch: fetchFn, base: serviceBase(store), secret: session.secret, storage: store } : null;
-  };
   // The mouse is held free through the game's own door while any toybox box is up: a lock the page drops by
   // itself reads to the game as the player's Escape, which closed the window the moment it opened.
   /** @type {(() => boolean) | null} */
@@ -82,27 +73,6 @@ export function createToyboxWorld(w) {
   setToyboxSound((cue) => {
     const audio = w.audio();
     if (cue === 'laugh' && audio) invasionLaugh((clip, vol, pitch) => audio.playOneShot(clip, vol, pitch));
-  });
-  const forge = createItemForge({
-    document: doc,
-    online: isOnline,
-    players,
-    errorText: toyboxGrantText,
-    onGranted: (item) => announceToyboxItem(item),
-    grant: (spec, target) =>
-      toyboxGrant({
-        spec,
-        target,
-        online: isOnline(),
-        io: clientOf(),
-        addToPack: w.addToPack,
-        claim: async (id) => {
-          const box = w.postBox();
-          if (!box) return { ok: false, error: 'claim' };
-          await box.refresh?.();
-          return box.claim(id);
-        },
-      }),
   });
   const powers = {
     get: () => ({ invincible: !!staffPowers().god, noclip: !!staffPowers().noclip, ghost: ghostOn() }),
@@ -118,7 +88,6 @@ export function createToyboxWorld(w) {
     online: isOnline,
     powers,
     openTeleport: w.openTeleport,
-    openForge: () => forge.open(),
     freeCursor: holdMouse,
     players,
     cities: () => cities().map((city) => city.name),
@@ -148,7 +117,6 @@ export function createToyboxWorld(w) {
   return {
     host,
     local,
-    forge,
     chat,
     /** The toybox events' map marks, beside the raids'. */
     mapMarks: () => toyboxMapMarks(w.relayNowMs()),
@@ -162,7 +130,7 @@ export function createToyboxWorld(w) {
         setStaffPowers({ noclip: false });
       }
       host.refresh();
-      if (letGo && !host.isOpen() && !bar.isOpen() && !forge.isOpen()) {
+      if (letGo && !host.isOpen() && !bar.isOpen()) {
         letGo();
         letGo = null;
       }

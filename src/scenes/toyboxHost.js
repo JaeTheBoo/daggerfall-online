@@ -13,7 +13,7 @@ const LABEL = Object.fromEntries(TOYBOX_OPTIONS.map((option) => [option.id, opti
 
 /** @typedef {{ get: () => Record<ToyPower, boolean>, set: (id: ToyPower, on: boolean) => (boolean | Promise<boolean>) }} ToyPowers */
 /** @typedef {{ document: Document, win?: any, glyphs: () => unknown, online: () => boolean, powers: ToyPowers }} ToyBase */
-/** @typedef {{ openTeleport: () => void, openForge: () => void, freeCursor?: () => void, players: () => string[], cities: () => string[] }} ToyDoors */
+/** @typedef {{ openTeleport: () => void, freeCursor?: () => void, players: () => string[], cities: () => string[] }} ToyDoors */
 /** @typedef {{ summon: (name: string, say: (line: string) => void) => void, teleportToPlayer?: (name: string, say: (line: string) => void) => void, startEvent: (spec: ToyEventSpec) => Promise<{ ok: boolean, error?: string }> }} ToyActs */
 
 /** `powers.set` answers whether the power took; `freeCursor` frees the mouse for the window. @param {ToyBase & ToyDoors & ToyActs} deps */
@@ -70,8 +70,7 @@ export function createToyboxHost(deps) {
     if (!online() && TOYBOX_ONLINE_ONLY.includes(id)) return;
     box?.say('');
     if (id === 'invincible' || id === 'noclip' || id === 'ghost') return void toggle(id);
-    if (id === 'item') deps.openForge();
-    else if (id === 'summon' || id === 'teleport' || id === 'invasion' || id === 'dragon') popup(id);
+    if (id === 'summon' || id === 'teleport' || id === 'invasion' || id === 'dragon') popup(id);
   };
 
   const onKey = (/** @type {KeyboardEvent} */ e) => {

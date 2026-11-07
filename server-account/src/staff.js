@@ -65,6 +65,7 @@ import { staffClaude, CLAUDE_ROUTES } from './staffClaude.js';   // Claude's sug
 import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staffOrder.js';   // an order signed outside the panel, and the keys that sign it
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
+import { staffItemMaker, MAKER_ROUTES } from './staffItemMaker.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
@@ -451,6 +452,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (REACTION_ROUTES.includes(path)) return staffReactions(ctx, env, path, body, who, audit);
   if (HIDDEN_ROUTES.includes(path)) return staffHidden(ctx, env, path, body, who, audit);   // STAFF-PANEL5-HIDDEN: Hide me and Show myself (staffHidden.js)
   if (CLAUDE_ROUTES.includes(path)) return staffClaude(ctx, env, path, body, who, audit);   // Claude: Admins read, CLAUDE_ORDER_HANDLES decide
+  if (MAKER_ROUTES.includes(path)) return staffItemMaker(ctx, env, path, body, who, audit);   // the item maker: Admins and Moderators both
   if (FREEZE_ROUTES.includes(path)) return staffFreeze(ctx, env, path, body, who, audit);   // STAFF-PANEL5-FREEZE: freeze (Admins) and the staff chat (both)
 
   // ═══ THE ADMINS' DOORS: THE PANEL'S MODERATORS ═══
