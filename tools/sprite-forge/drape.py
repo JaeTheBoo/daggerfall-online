@@ -422,7 +422,8 @@ class Cloak(Drape):
         self.hem, self.ease, self.fullness, self.gap = hem, ease, fullness, gap
         self.over, self.rigid, self.seed = over, rigid, seed
         self.collar_h, self.dip = -0.01, 0.035   # the collar's height on the neck behind, and its dip to the throat
-        self.length = float(np.array(rest('neck'))[2]) + self.collar_h - hem + 0.03   # down the back to the hem
+        self.neck_z = float(np.array(rest('neck'))[2])   # the neck's height at rest
+        self.length = self.neck_z + self.collar_h - hem + 0.03   # down the back to the hem
         self.th = np.linspace(-(math.pi - gap), math.pi - gap, cols)   # round the neck from the back, to the left
         self.yoke_rows = int(YOKE / (self.length / (rows - 1))) + 1   # the rows that lie on the shoulders
         self.cloth, self.drop, self.states, self.frame = None, None, None, 0
@@ -523,13 +524,16 @@ class Cloak(Drape):
         G[0] = ring
         return G
 
-    def _cut(self, yoke):
+    def _cut(self, yoke, W):
         """Its cut, laid flat below its yoke: rows round from one front edge to the other, as wide as the yoke's foot
         (`yoke`, as it lies) and widening evenly to `fullness` times that at its hem, so the hem flares and the cloth
         gathers into its own folds."""
         rows, cols, k = self.rows, self.cols, self.yoke_rows
         foot = float(np.linalg.norm(np.diff(yoke[-1], axis=0), axis=1).sum())
-        free = float(yoke[-1, cols // 2, 2]) - self.hem   # from the yoke's foot down the back to the hem
+        # from the yoke's foot down the back to the hem, by the chest's own up from the neck, so a cloak first hung on a
+        # body leant over (a hurt) is cut as long as one first hung on a body standing
+        z = self._axes(W)[2]
+        free = self.neck_z + float((yoke[-1, cols // 2] - np.array(W['neck'])[:3, 3]) @ z) - self.hem
         drop = np.concatenate([np.linspace(0.0, YOKE, k), YOKE + np.linspace(0.0, free, rows - k + 1)[1:]])
         self.drop = np.repeat(drop[:, None], cols, axis=1)
         s = self.drop
@@ -575,7 +579,7 @@ class Cloak(Drape):
         import cloth
         pace, loop, travel = PACE.get(anim, PACE_ELSE)
         if self.cloth is None:
-            self.cloth = cloth.Cloth(self._cut(shots[0]['pin']), bend=0.5, crush=0.3, drag=(1.6, 0.25))
+            self.cloth = cloth.Cloth(self._cut(shots[0]['pin'], Ws[0]), bend=0.5, crush=0.3, drag=(1.6, 0.25))
         # the surfaces thinned to a cloth's step, the same points at every key
         P0 = shots[0]['P']
         _, keep = np.unique(np.floor(P0 / 0.01).astype(np.int64), axis=0, return_index=True)
