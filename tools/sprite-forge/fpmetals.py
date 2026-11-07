@@ -69,18 +69,32 @@ OWN = {'longblade': {'Silver': {**IDLE_TURN, 'cap': 197},
 # the floor on a gold's middle, a brass's third and a steel's middle, the gold's top short of its cream
 AXE_AT = {'Elven': [-24.0, 3.0, 30.0, 58.0, 85.0, 112.0, 139.0, 166.0, 193.0, 220.0, 247.0, 274.0],
           'Dwarven': [-26.0, 9.0, 44.0, 79.0, 114.0, 150.0, 185.0, 220.0],
-          'Adamantium': [44.0 + (i - 9) * 176.0 / 9.0 for i in range(19)]}
-# a head lifted off the band's floor (`floor`), so its bevels stand bright round its dark flats in the shadowed frames
-# too: ebony's grey for its dye, daedric's onto its armour black's warm greys
-AXE_FLOOR = {'Ebony': 160.0, 'Daedric': 175.0}
+          'Adamantium': [44.0 + (i - 9) * 176.0 / 9.0 for i in range(19)],
+          'Daedric': [40.0, 70.0, 95.0, 118.0, 140.0, 160.0, 180.0, 200.0, 220.0]}
+# ebony's and daedric's heads on a smooth ramp (`spread`, the grade's darkest and lightest): Daggerfall's axe grade
+# lays the darker half of a head's light on one step, which a dark metal shows as one flat black
+AXE_SPREAD = {'Ebony': (105.0, 228.0), 'Daedric': (75.0, 228.0)}
 AXE_FLATS = 0.55   # the darker metal (flats, a channel, a dark stone) graded as the head at this share of its light
+# ebony's and daedric's flats fill most of the head and their sheaths most of the haft: graded as the others' are, the
+# axe reads black. So their flats are a worked dark metal (`AXE_GROOVE`) graded as the head's ramp at a larger share
+# of its light, a dark grey inside the bright bevels, and their sheath's black is lifted so its work shows
+AXE_FLATS_OF = {'Ebony': 0.65, 'Daedric': 0.65}
+AXE_GROOVE = {'Ebony': 0.34, 'Daedric': 0.34}
+AXE_GRIP_LIFT = {'Ebony': 2.5, 'Daedric': 1.6}
 # each metal's axe in its long blade's colours, without the idle's turn (the axe shows its bit's face as it is); a
 # grip wrapped as its warhammer's is graded as that warhammer's grip (`grip`)
+# daedric's axe in its armour black, stepped evenly from black to the armour's warm grey, so its head on the smooth
+# ramp shades from black to a lit charcoal round its seam and its bevels and faces turned to the lamp show its shape
+DAEDRIC_AXE = [[11, 10, 10], [19, 18, 18], [28, 26, 26], [38, 35, 34], [49, 44, 42], [60, 53, 49], [73, 64, 58],
+               [90, 80, 72], [112, 100, 89]]
 for _metal in axes.METALS:
     _own = {k: v for k, v in OWN['longblade'].get(_metal, {}).items() if k not in IDLE_TURN}
-    OWN['battleaxe'][_metal] = {**_own, 'haft_top': HAFT_TOP, 'light': {'1:0': {'exposure': 1.55}}, 'flats': AXE_FLATS,
+    if _metal == 'Daedric':
+        _own['colours'] = DAEDRIC_AXE
+    OWN['battleaxe'][_metal] = {**_own, 'haft_top': HAFT_TOP, 'light': {'1:0': {'exposure': 1.55}},
+                                'flats': AXE_FLATS_OF.get(_metal, AXE_FLATS),
                                 **({'at': AXE_AT[_metal]} if _metal in AXE_AT else {}),
-                                **({'floor': AXE_FLOOR[_metal]} if _metal in AXE_FLOOR else {}),
+                                **({'spread': AXE_SPREAD[_metal]} if _metal in AXE_SPREAD else {}),
                                 **({'grip': True} if 'axe_grip' in axes.materials(_metal) else {})}
 METAL = {'longblade': 'blade', 'battleaxe': 'axehead'}   # the material a metal's own colours are laid on
 
@@ -203,15 +217,20 @@ def _axe_own(metal, mats):
     if 'axe_sleeve' in mats:
         fpforge.GRADE_AS['axe_sleeve'] = 'axehead'
     if 'axe_groove' in mats:
-        out['axe_groove'] = lambda: fpmodel._diffuse(materials.speckle(
-            'axe_groove', (GROOVE,) * 3, (GROOVE + 0.03,) * 3, scale=900.0, at=0.45, rough=0.9, metal=0.0))
+        dark = AXE_GROOVE.get(metal, GROOVE)
+        if metal in AXE_GROOVE:   # worked dark metal with the head's sheen and dents, so the lamp runs across its flats
+            out['axe_groove'] = lambda: axes.iron('axe_groove', dark=(dark,) * 3, light=(dark + 0.06,) * 3, dent=0.06)
+        else:
+            out['axe_groove'] = lambda: fpmodel._diffuse(materials.speckle(
+                'axe_groove', (dark,) * 3, (dark + 0.03,) * 3, scale=900.0, at=0.45, rough=0.9, metal=0.0))
     if 'axe_sleeve' in mats:
         out['axe_sleeve'] = lambda: axes.iron('axe_sleeve', **AXE_SURFACE.get(metal, {}))
     if 'axe_accent' in mats:
         colour = axes.ACCENT_COLOUR.get(metal, L.get('accent', L['fit']))
         out['axe_accent'] = lambda: fpmodel._diffuse(materials.plain('axe_accent', metals._linear(colour), rough=0.6))
     if 'axe_grip' in mats:
-        lift = tuple(min(1.0, c * fpwarhammers.GRIP_LIFT) for c in metals._linear(L['grip']))
+        k = fpwarhammers.GRIP_LIFT * AXE_GRIP_LIFT.get(metal, 1.0)
+        lift = tuple(min(1.0, c * k) for c in metals._linear(L['grip']))
         out['axe_grip'] = lambda: fpmodel._diffuse(materials.plain('axe_grip', lift, rough=0.7))
     return out
 
@@ -220,6 +239,7 @@ def _axe_own(metal, mats):
 # warhammer's surface is (fpwarhammers.py `SURFACE`); orcish keeps iron's rough work
 _FINE = {'dent': 0.03, 'dark': (0.56, 0.56, 0.56), 'light': (0.58, 0.58, 0.58)}
 AXE_SURFACE = {m: _FINE for m in ('Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Daedric')}
+AXE_SURFACE.update({m: {**_FINE, 'dent': 0.05} for m in ('Ebony', 'Daedric')})   # dark heads need their dents' light
 
 
 def wield_staff(metal):
@@ -280,18 +300,20 @@ def main():
                                 lo, top = own['lift'], max(g['lum'][1])
                                 g['lum'] = [g['lum'][0], [lo + (v - 44.0) * (top - lo) / (top - 44.0)
                                                           for v in g['lum'][1]]]
+                if 'spread' in own:   # the head on a smooth ramp, every shade the lamp gives it a step of its own
+                    lo, hi = own['spread']
+                    for grade in grades:
+                        g = grade.get(METAL[args.weapon])
+                        if g and 'lum' in g:
+                            src = g['lum'][0]
+                            s0, s1 = src[0], src[-1]
+                            dst = [lo + (hi - lo) * max(0.0, min(1.0, (v - s0) / (s1 - s0))) for v in src]
+                            grade[METAL[args.weapon]] = {**g, 'lum': [src, dst]}
                 if 'flats' in own:   # the darker metal graded as the head, at a share of its light
                     for grade in grades:
                         g = grade.get('axehead')
                         if g and 'lum' in g:
                             grade['axe_groove'] = {**g, 'lum': [g['lum'][0], [v * own['flats'] for v in g['lum'][1]]]}
-                if 'floor' in own:   # the head alone lifted off the band's floor
-                    for grade in grades:
-                        g = grade.get(METAL[args.weapon])
-                        if g and 'lum' in g:
-                            lo, top = own['floor'], max(g['lum'][1])
-                            grade[METAL[args.weapon]] = {**g, 'lum': [g['lum'][0], [lo + (v - 44.0) * (top - lo) / (
-                                top - 44.0) for v in g['lum'][1]]]}
                 if 'colours' in own:
                     ramp = own['colours']
                     if isinstance(ramp, str):
