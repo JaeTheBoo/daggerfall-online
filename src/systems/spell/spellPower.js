@@ -72,10 +72,10 @@ export function schoolMult(caster, target, school, { self = false, ...opts } = {
   return schoolPotency(caster, { ...opts, school });
 }
 
-/** PVE-CAST (hotfix 2026-11-07): a damage spell's roll grows with the caster's LEVEL (DFU GetMagnitude), and the spell
+/** A damage spell's roll grows with the caster's LEVEL (DFU GetMagnitude), and the spell
  *  maker's spinners reach 100 + 100 a level - some 4,600 a cast at level 45, eight times a weapon's blow, while gear on
- *  Destruction priced it near nothing. PvP already sizes a cast by the skill (combat/pvpSpellCrit.js PVP_CAST_PER_SKILL);
- *  PvE takes the same law: MY damage spell at a foe lands at most this much a point of the school's LIVE value (gear
+ *  Destruction priced it near nothing. PvP already sizes a cast by the skill (combat/pvpSpellCrit.js); PvE takes the
+ *  same law: MY damage spell at a foe lands at most this much a point of the school's LIVE value (gear
  *  counted), BEFORE the school's potency and the modifiers. 1.5 puts the top build (200 trained + 600 gear) beside the
  *  weapons' damage a second. */
 export const PVE_CAST_PER_SKILL = 1.5;

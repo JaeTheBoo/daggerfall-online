@@ -1,4 +1,4 @@
-// PVE-CAST (hotfix 2026-11-07): a player's damage spell at a foe lands at most PVE_CAST_PER_SKILL a point of the school's
+// A player's damage spell at a foe lands at most PVE_CAST_PER_SKILL a point of the school's
 // live value (gear counted) before its power - the spell maker's 100 + 100 a level no longer rolls past the weapons.
 // Offline, a foe's spell and any player target keep their own laws. Pinned by execution through the real applySpell.
 import '../modsOff.js';

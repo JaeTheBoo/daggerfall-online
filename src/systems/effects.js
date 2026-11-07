@@ -707,7 +707,7 @@ export const casterDamageScaled = (n, ent, target = null, school = null) => {
   // floor of one; a spell the throw turned whole stays nothing. SCHOOLS3: `school` the school the effect is cast in
   // (spellcost.js castSchool - a signature spell's path's), Destruction's when none is said.
   if (v > 0) {
-    // PVE-CAST: MY spell at a foe first holds to its school's live skill (spellPower.js pveCastHold), then takes its power
+    // MY spell at a foe first holds to its school's live skill (spellPower.js pveCastHold), then takes its power
     const hold = pveCastHold(ent, target, school == null ? {} : { school });
     if (v > hold) v = Math.max(1, Math.round(hold));
     const p = spellPowerMult(ent, target, school == null ? {} : { school });
