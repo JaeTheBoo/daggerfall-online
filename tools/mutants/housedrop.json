@@ -119,8 +119,8 @@
   {
     "name": "HOUSE-rig-drops-word",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "createHandheldTorches({ audio, say, torches, dropRefusal });",
-    "new": "createHandheldTorches({ audio, say, torches });",
+    "old": "createHandheldTorches({ audio, say, torches, dropRefusal, ",
+    "new": "createHandheldTorches({ audio, say, torches, ",
     "tests": [
       "test/systems/housedrop.test.js"
     ]

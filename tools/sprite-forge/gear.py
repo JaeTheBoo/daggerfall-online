@@ -1,0 +1,472 @@
+"""The forge's gear: the weapons and the rigid pieces of armour, each built in one place for whatever figure wears it.
+
+A weapon is built in its own frame, in metres: its grip (the bow's riser) at the origin, its business end up +Z. Any
+view that holds it places that frame in the hand. A rigid piece of armour is built where it sits on the body at rest
+and hung on the joint that carries it (`hang`), so it moves with that joint. The layers that follow the body's surface
+(a cuirass, mail, a bodice) are the body's own shells and stay with the outfits (model.py)."""
+import json
+import os
+
+import numpy as np
+from mathutils import Matrix, Vector
+
+import axes
+import blades
+import fpmodel
+import materials
+import metals
+from body import rest_attr
+from rig import rest
+from shapes import ellipsoid, loft, plate, sheet, tube_path
+
+
+def hang(parts, ob, joint):
+    ob.data.transform(Matrix.Translation(-rest(joint)))
+    rest_attr(ob.data)
+    parts.append((ob, joint))
+
+
+def mirror(fn):
+    for s, x in (('L', 1.0), ('R', -1.0)):
+        fn(s, x)
+
+
+# armour
+
+def pointed_helm(parts, metal, guards=None):
+    """The classic fighter's helm: its dome drawn in toward the crown, with a nasal and cheek guards (of `guards`, if
+    given, else of the dome's metal)."""
+    guards = guards or metal
+    hang(parts, ellipsoid('helm', (0, -0.04, 1.645), (0.108, 0.13, 0.188), metal, z_cut=1.66,
+                           subsurf=2, tilt_x=-14, squash=lambda v: Vector((v.x * (1 - 0.32 * max(v.z, 0) ** 2),
+                                                                          v.y * (1 - 0.32 * max(v.z, 0) ** 2), v.z))),
+          'head')
+    hang(parts, plate('nasal', [(-0.013, 1.71), (0.013, 1.71), (0.009, 1.625), (-0.009, 1.625)], 0.01,
+                       guards, 'XZ', (0, -0.165, 0)), 'head')
+    mirror(lambda s, x: hang(parts, plate(f'cheek_{s}', [(-0.108, 1.668), (-0.04, 1.668), (-0.045, 1.608),
+                                                          (-0.078, 1.59), (-0.1, 1.615)], 0.008,
+                                            guards, 'YZ', (0.094 * x, 0, 0)), 'head'))
+
+
+LOIN = ((1.135, 0.085, 0.128), (0.99, 0.075, 0.122), (0.84, 0.07, 0.126), (0.69, 0.064, 0.134))   # (height, half, depth)
+# the woman archer's: from under her top, the front panel to below the knee, the back one broad over her hips
+LOIN_F = {'front': ((0.97, 0.08, 0.118), (0.84, 0.074, 0.12), (0.69, 0.068, 0.126), (0.55, 0.062, 0.132)),
+          'back': ((0.97, 0.12, 0.13), (0.91, 0.13, 0.15), (0.85, 0.12, 0.15), (0.79, 0.09, 0.14))}
+
+
+def loincloth(parts, mat, rows_at=LOIN):
+    """Front and back panels wrapping the hips: each row an arc, its edges drawn in toward the body. `rows_at` is one
+    list of rows for both panels, or one a panel."""
+    for side, y in (('front', -1.0), ('back', 1.0)):
+        rows = []
+        for z, half, depth in (rows_at[side] if isinstance(rows_at, dict) else rows_at):
+            d = depth if y < 0 else depth + 0.04
+            rows.append([(u * half, (d + 0.004 - 0.04 * u * u) * y, z) for u in (-1.0, -0.5, 0.0, 0.5, 1.0)])
+        hang(parts, sheet(f'loin_{side}', rows, mat, thickness=0.006), 'pelvis')
+
+
+def boots(parts, mat):
+    def limb(s, x):
+        # the boot: its turned-down cuff, a shaft to the ankle, the foot
+        hang(parts, loft(f'cuff_{s}', (0.106 * x, 0.0, 0.47), (0.107 * x, 0.002, 0.40), [
+            (0.0, 0.098, 0.1), (0.4, 0.104, 0.106), (1.0, 0.088, 0.09)], mat, subsurf=1), f'shin_{s}')
+        hang(parts, loft(f'boot_{s}', (0.107 * x, 0.002, 0.42), (0.11 * x, 0.012, 0.06), [
+            (0.0, 0.08, 0.084), (0.3, 0.076, 0.082), (0.7, 0.064, 0.068), (1.0, 0.06, 0.064)], mat), f'shin_{s}')
+        hang(parts, loft(f'foot_{s}', (0.11 * x, 0.06, 0.055), (0.115 * x, -0.20, 0.036), [
+            (0.0, 0.056, 0.054), (0.3, 0.064, 0.058), (0.8, 0.058, 0.04), (1.0, 0.038, 0.026)], mat), f'foot_{s}')
+    mirror(limb)
+
+
+def pauldrons(M, parts):
+    mirror(lambda s, x: hang(parts, ellipsoid(f'pauldron_{s}', (0.19 * x, 0.0, 1.46), (0.14, 0.135, 0.105),
+                                                M['silver'], z_cut=1.45, subsurf=2, tilt_y=28 * x, tilt_x=8),
+                               f'clav_{s}'))
+
+
+# weapons
+
+def build_weapon(M, kind):
+    """The weapon a spec names ('axe', 'sword'), in its own frame: grip at the origin, the business end up +Z."""
+    return WEAPONS[kind](M)
+
+
+# the long blade is blades.py's, from the shape the first-person forge fitted it to (fpmodel.py `longblade`), so one
+# blade is seen from either view
+BLADE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON04-shape.json')
+
+
+def blade_shape():
+    S = fpmodel.defaults('longblade')
+    if os.path.exists(BLADE_SHAPE):
+        S.update(json.load(open(BLADE_SHAPE)))
+    return S
+
+
+def sword_tip(metal='Steel'):
+    """Grip to the point of `metal`'s sword: its guard's top, then its blade's length."""
+    return metals.TOPS[metal] + blades.shape(blade_shape(), metal)['blade_len']
+
+
+SWORD_TIP = sword_tip()   # the steel sword's reach
+
+
+def build_sword(M, metal='Steel'):
+    """The long sword of `metal` in its own frame: the right fist's grip at the origin under the guard, the blade up
+    +Z and flat in the XZ plane, the hilt long enough below for the left fist. Its hilt is the metal's own
+    (metals.py); steel's blade wears the palette's `steel`, every other metal's its own metal and, for daedric, its
+    glow."""
+    import bpy
+    P = metals.palette(metal)
+    obs = metals.hilt(metal, P)
+    top = metals.TOPS[metal]
+    # steel at the first-person forge's own rows, so its blade is that forge's to the vertex
+    v, faces, mats = blades.long_blade(blade_shape(), metal, rows=fpmodel.ROWS if metal == 'Steel' else blades.ROWS)
+    me = bpy.data.meshes.new('sword_blade')
+    me.from_pydata((v + (0.0, 0.0, top)).tolist(), [], faces.tolist())
+    me.materials.append(M['steel'] if metal == 'Steel' else P['metal'])
+    if 'glow' in P:
+        me.materials.append(P['glow'])
+    me.polygons.foreach_set('material_index', mats.tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new('sword_blade', me)
+    bpy.context.scene.collection.objects.link(ob)
+    obs.append(ob)
+    return obs
+
+
+# the battleaxe is axes.py's, from the shape the first-person forge fitted it to (fpmodel.py `battleaxe`), so one axe
+# of each metal is seen from either view
+AXE_SHAPE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON08-shape.json')
+AXE_BUTT = 0.12   # the haft past the hand, to its butt
+# each metal's grip at the hand: its section's wrap (metals.grip) and its butt cap's profile (radius, height over
+# the butt's foot), in the makers' language of the metal's sword
+AXE_GRIP = {'Iron': 'strip', 'Steel': 'strip', 'Silver': 'cross', 'Elven': 'cord', 'Dwarven': 'bands',
+            'Mithril': 'cord', 'Adamantium': 'bands', 'Ebony': 'cross', 'Orcish': 'strip', 'Daedric': 'cross'}
+AXE_BUTTS = {
+    'Iron': [(1.0, 0.0), (1.15, 0.008), (1.15, 0.022), (1.0, 0.03)],
+    'Steel': [(0.9, 0.0), (1.2, 0.006), (1.2, 0.02), (1.05, 0.03), (1.0, 0.036)],
+    'Silver': [(0.2, -0.018), (0.9, -0.012), (1.25, 0.0), (1.1, 0.012), (1.25, 0.022), (1.0, 0.034)],
+    'Elven': [(0.05, -0.05), (0.5, -0.03), (1.05, -0.006), (1.1, 0.012), (1.0, 0.03)],
+    'Dwarven': [(1.45, 0.0), (1.45, 0.016), (1.2, 0.02), (1.2, 0.036), (1.0, 0.04)],
+    'Mithril': [(0.3, -0.022), (1.0, -0.012), (1.1, 0.0), (0.95, 0.024)],
+    'Adamantium': [(1.5, 0.0), (1.55, 0.012), (1.55, 0.03), (1.2, 0.04), (1.0, 0.046)],
+    'Ebony': [(0.05, -0.06), (0.6, -0.03), (1.15, -0.004), (1.0, 0.02)],
+    'Orcish': [(0.4, -0.03), (1.3, -0.012), (1.35, 0.01), (1.0, 0.028)],
+    'Daedric': [(0.05, -0.07), (0.7, -0.04), (1.3, -0.008), (1.15, 0.01), (1.0, 0.03)],
+}
+
+
+def axe_shape():
+    S = fpmodel.defaults('battleaxe')
+    if os.path.exists(AXE_SHAPE):
+        S.update({k: v for k, v in json.load(open(AXE_SHAPE)).items() if k != 'records'})
+    return S
+
+
+def build_axe(M, metal=None):
+    """The axe in its own frame: grip at the origin, haft up +Z, its bits in the XZ plane. With no `metal`, the war
+    axe the class sprites carry; with one, that metal's battleaxe (axes.py `LOOK`), the first-person forge's own,
+    in the metal's colours (metals.py `LOOK`), its grip wrapped and its butt capped in the metal's own language."""
+    if metal is not None:
+        return _battleaxe(M, metal)
+    obs = [tube_path('axe_haft', [(0, 0, -0.12), (0, 0, 0.4), (0, 0, 0.80)], 0.019, M['haft'])]
+    obs.append(loft('axe_socket', (0, 0, 0.48), (0, 0, 0.77), [(0, 0.03, 0.03), (1, 0.03, 0.03)],
+                    M['blade'], subsurf=0))
+    for x in (1.0, -1.0):
+        pts = [(0.025, 0.51), (0.07, 0.54), (0.135, 0.475), (0.195, 0.495), (0.215, 0.62), (0.195, 0.745),
+               (0.135, 0.765), (0.07, 0.70), (0.025, 0.73)]
+        obs.append(plate('axe_blade', [(a * x, b) for a, b in pts], 0.02, M['blade'], 'XZ'))
+        obs.append(plate('axe_edge', [(a * x, b) for a, b in
+                                      ((0.19, 0.492), (0.222, 0.62), (0.19, 0.748), (0.205, 0.62))],
+                         0.022, M['edge'], 'XZ'))
+    obs.append(plate('axe_spike', [(-0.022, 0.77), (0.022, 0.77), (0.0, 0.92)], 0.02, M['blade'], 'XZ'))
+    return obs
+
+
+def _battleaxe(M, metal):
+    import bpy
+    P = metals.palette(metal)
+    S = axes.shape(axe_shape(), metal)
+    v, faces, mats = axes.battleaxe(S)
+    me = bpy.data.meshes.new('axe_head')
+    me.from_pydata(v.tolist(), [], faces.tolist())
+    steel = metal == 'Steel'
+    for m in (M['blade'] if steel else P['metal'], M['haft'] if steel else P['grip'], P.get('glow', P['accent'])):
+        me.materials.append(m)
+    me.polygons.foreach_set('material_index', mats.tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new('axe_head', me)
+    bpy.context.scene.collection.objects.link(ob)
+    r = S['haft_r']
+    haft = M['haft'] if steel else P['grip']
+    obs = [ob, metals.lathe('axe_butt_haft', [(r, -AXE_BUTT + 0.02), (r, 0.002)], haft),
+           metals.grip('axe_grip', -0.09, 0.11, r * 1.08, P['grip'], wrap=AXE_GRIP[metal], depth=0.0016)]
+    obs.append(metals.lathe('axe_butt', [(k * r, -AXE_BUTT + h) for k, h in AXE_BUTTS[metal]], P['fit'],
+                            sides=8 if metal in ('Dwarven', 'Adamantium', 'Ebony') else 24))
+    return obs
+
+
+BOW_HALF = 0.66   # the length of each limb, grip to tip
+BOW_ARC = 0.336   # radians each braced limb's tip turns from straight: the tips 0.11 m behind the grip
+
+
+def build_bow(M):
+    """The long bow in its own frame: the left-hand grip at the origin, limbs along +-Z, its back toward -Y. It is
+    made straight; shape.py bends it, braced and as far as it is drawn, and lays on its fitted size."""
+    pts = [(0, 0, i * BOW_HALF / 12) for i in range(-12, 13)]
+    return [tube_path('bow', pts, lambda t: 0.011 + 0.007 * (1 - abs(2 * t - 1)), M['wood'], n=6)]
+
+
+# each bow type: its limb a share of the long bow's, its braced turn a share of the long bow's fitted turn, and the
+# radians its last share turns back toward the target (the first-person forge's types, fpbow.py BOW_TYPES): the long
+# bow an even arc, the short bow shorter, bent harder and recurved
+BOW_KINDS = {'long': (1.0, 1.0, 0.0), 'short': (0.75, 1.64, 0.9)}
+BOW_GRIP = 0.045   # metres of the stave either side of the grip that are the wrapped riser, not a limb
+# a bow's metal (`bowmetal`) onto the steel band from its foot to its top, share for share as the armour's metal is
+# rendered (armour.py METAL_GRADE's): a limb is too thin to lose its shaded half to the blacks under the band, as plate
+# does, so its shade stays the metal's own colour
+BOW_METAL_GRADE = {'lum': [[37.0, 73.3, 103.3, 159.3, 188.0, 212.3, 255.0], [44.0, 52.0, 64.0, 100.0, 130.0, 160.0, 220.0]]}
+
+
+def build_metal_bow(M, metal, kind):
+    """`metal`'s own bow of type `kind` (bows.py, the first-person forge's designs) in the long bow's frame, made
+    straight as `build_bow` is: a wrapped riser and two limbs and their work, seen in the bow's plane. Its metal is
+    grey, which the game lays the bow's metal ramp on; its wood is its metal's own (bows.py `WOODS`), else the yew."""
+    import bpy
+    import armour
+    import bows
+    share = BOW_KINDS[kind][0]
+    half = BOW_HALF * share
+    A = armour.palette(metal, M)
+    plate, rough = armour.FINISH[metal][:2]
+    grey = materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6)
+    wood = (materials.plain(f'wood.{metal}', metals._linear(bows.WOODS[metal]), rough=0.5) if metal in bows.WOODS
+            else M['wood'])
+    stuffs = {'wood': wood, 'metal': grey, 'vein': A['glow'], 'cord': A['strap']}
+    s = np.linspace(BOW_GRIP, half, 40)
+    r = 0.018 - 0.007 * s / half   # the stave's girth, thickest at the grip (build_bow's)
+    pieces = []
+    for sign in (1.0, -1.0):
+        c = np.stack([np.zeros_like(s), np.zeros_like(s), sign * s], axis=1)
+        back = np.tile([0.0, -1.0, 0.0], (len(s), 1))
+        pieces += bows.limb(bows.look(metal), c, back, r, r, (1.0, 0.0, 0.0), seen='side', span=half - BOW_GRIP)
+    grip = np.linspace(-BOW_GRIP - 0.004, BOW_GRIP + 0.004, 6)
+    ring = np.full(len(grip), 0.0195)
+    pieces.append((*bows.tube(np.stack([0 * grip, 0 * grip, grip], axis=1), [[1.0, 0.0, 0.0]] * len(grip),
+                              [[0.0, -1.0, 0.0]] * len(grip), ring, ring, n=10), 'cord'))
+    names = list(stuffs)
+    vs, fs, ms, base = [], [], [], 0
+    for v, q, stuff in pieces:
+        vs.append(v)
+        fs.append(np.asarray(q) + base)
+        ms.append(np.full(len(q), names.index(stuff)))
+        base += len(v)
+    name = f'bow_{kind}'
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
+    for n in names:
+        me.materials.append(stuffs[n])
+    me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob]
+
+
+# the staff as Daggerfall's mage carries it (TEXTURE.486, 485): 2.05 m from the ferrule to the spike, the right fist
+# 0.8 m under the spike as it walks. In the attack the right fist slides down to 0.75 m off the foot, the left 0.45 m
+# above it. Its work is the first-person forge's (staffs.py), 1.6 times as big, so a head reads on a sprite
+# The owner's crossbows (models/crossbows.blend, cut from the owner's Crossbows.blend by its six metals): each in the held
+# frame - its origin at the supporting hand under the forestock (CROSSBOW_MODEL_HOLD of its length back from the prod's
+# front), +X along the aim, +Y across the prod, +Z up - CROSSBOW_MODEL_LEN long, in its own materials and colours.
+CROSSBOWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'crossbows.blend')
+CROSSBOW_METALS = ('iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril')
+CROSSBOW_MODEL_LEN = 0.60
+CROSSBOW_MODEL_HOLD = 0.30
+CROSSBOW_LEN = 0.70    # its length in a forged hand: from the cheek's fist to just past the bow arm's, as it is aimed
+CROSSBOW_HOLD = 0.08   # the bow arm's fist under the forestock, this share of its length back from the prod's front
+CROSSBOW_RISE = 0.05   # the stock lies on that fist, not through it, clear of the arm seen from the side
+
+
+def build_crossbow(metal):
+    """`metal`'s crossbow (CROSSBOW_METALS), appended from the owner's models: its parts, each a mesh in the held frame,
+    in the owner's own materials. Its colours are its own: no dye lays a metal on it."""
+    import bpy
+    with bpy.data.libraries.load(CROSSBOWS, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n.startswith(f'xbow_{metal}.')]
+    obs = [ob for ob in dst.objects if ob is not None]
+    for ob in obs:
+        bpy.context.scene.collection.objects.link(ob)
+    return obs
+
+
+def crossbow_at(bow_m, elbow, wrist):
+    """The crossbow held in the bow's frames: on the bow arm's fist (the bow's grip, `bow_m`'s origin), aimed along
+    that forearm (`elbow` to `wrist`, world points) - down the shot drawn, toward the ground lowered - its up the
+    world's as near as the aim allows. Answers its matrix, the model scaled to CROSSBOW_LEN."""
+    M = Matrix(bow_m)
+    aim = (Vector(wrist) - Vector(elbow)).normalized()
+    up = Vector((0.0, 0.0, 1.0))
+    up = (up - up.project(aim)).normalized() if abs(aim.dot(up)) < 0.99 else Vector(M.col[0][:3]).normalized()
+    across = up.cross(aim)
+    k = CROSSBOW_LEN / CROSSBOW_MODEL_LEN
+    front = CROSSBOW_MODEL_HOLD * CROSSBOW_MODEL_LEN * k   # the model's origin to the prod's front, scaled
+    hold = front - CROSSBOW_HOLD * CROSSBOW_LEN            # the model's origin to the fist's place, along the aim
+    origin = M.translation - aim * hold + up * CROSSBOW_RISE
+    R = Matrix((aim, across, up)).transposed().to_4x4()
+    R.translation = origin
+    return R @ Matrix.Scale(k, 4)
+
+
+STAFF_POLE = 1.91       # the pole, foot to head
+STAFF_TOP = 0.66        # the carrying fist to the pole's top
+STAFF_R = 0.0165        # the pole's half-width at its foot
+STAFF_WORK = 1.6        # the first-person work's size, times
+STAFF_FIST = -0.50      # the attack's right fist up the pole from the carrying fist
+STAFF_HANDS = 0.45      # the attack's left fist up the pole from the right
+STAFF_SHOE = 0.04       # the ferrule's length
+STAFF_REACH = STAFF_TOP - STAFF_FIST + 0.14   # the attack's right fist to the knob's spike
+# Daggerfall's staff's own colours (sRGB): its brown pole, its pale knob, its dark collar, spike and ferrule
+STAFF_WOOD, STAFF_KNOB, STAFF_DARK = (96, 64, 38), (214, 212, 200), (40, 38, 36)
+
+
+def build_staff(M, metal=None):
+    """A staff in its own frame: the carrying right fist at the origin, the head up +Z, the foot 1.25 m below. With
+    no `metal` it is the class's staff, Daggerfall's: a plain pole, a pale knob and a dark spike and ferrule. A
+    metal's is the first-person forge's design (staffs.py), its metal grey for the game to dye as a bow's is."""
+    import bpy
+    import armour
+    import bows
+    import staffs
+    k = STAFF_WORK
+    S = {'staff_len': STAFF_POLE / k, 'staff_r': STAFF_R / k, 'taper': 0.8, 'cap_len': 0.035, 'cap_r': 1.18}
+    pieces = staffs.staff(S, metal or 'Steel', head=None if metal else staffs.knob)
+    pieces += staffs.shoe(S['staff_r'], STAFF_SHOE / k)
+    if metal:
+        A = armour.palette(metal, M)
+        plate, rough = armour.FINISH[metal][:2]
+        wood = metals._linear(bows.WOODS.get(metal, STAFF_WOOD))
+        stuffs = {'wood': materials.plain(f'staffwood.{metal}', wood, rough=0.5),
+                  'metal': materials.plain(f'bowmetal.{metal}', (plate, plate, plate), metal=0.15, rough=rough, spec=0.6),
+                  'cord': A['strap'], 'vein': A['glow']}
+    else:
+        stuffs = {'wood': materials.plain('staffwood', metals._linear(STAFF_WOOD), rough=0.55),
+                  'metal': _glow('staffknob', STAFF_KNOB, 0.35),   # pale, and a little alight, as Daggerfall's is
+                  'cord': materials.plain('haft', metals._linear(STAFF_DARK), rough=0.5), 'vein': M['wood']}
+    names = list(stuffs)
+    vs, fs, ms, base = [], [], [], 0
+    for v, q, stuff in pieces:
+        vs.append(np.asarray(v) * k + (0.0, 0.0, STAFF_TOP - STAFF_POLE))
+        fs.append(np.asarray(q) + base)
+        ms.append(np.full(len(q), names.index(stuff)))
+        base += len(v)
+    name = f"staff_{(metal or 'class').lower()}"
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
+    for n in names:
+        me.materials.append(stuffs[n])
+    me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
+    me.update()
+    me.shade_smooth()
+    rest_attr(me)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob]
+
+
+# the spell's spark in the casting hand, as Daggerfall's mage throws it: a star of light, and past the first frame its
+# lightning, jagged threads reaching out. Each size: the star's radius, its points, the threads' count and reach
+SPARKS = {1: (0.07, 6, 2, 0.14), 2: (0.11, 8, 5, 0.4), 3: (0.17, 9, 8, 0.6)}
+SPARK_CORE, SPARK_THREAD = (255, 236, 64), (196, 164, 28)   # sRGB: the star's yellow, the threads' dimmer gold
+
+
+def _glow(name, rgb, strength):
+    m = materials.plain(name, metals._linear(rgb), rough=0.6)
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Emission Color'].default_value = (*metals._linear(rgb), 1)
+    b.inputs['Emission Strength'].default_value = strength
+    return m
+
+
+def build_sparks():
+    """The spark at each size (`SPARKS`), each one object about its own centre: a star of spikes out of a ball,
+    every spike its own length, and threads of lightning that wander out from it, forking once. Lit by itself."""
+    import bpy
+    import bows
+    core, thread = _glow('spark', SPARK_CORE, 1.0), _glow('spark.thread', SPARK_THREAD, 0.8)
+    out = []
+    for size, (r, points, threads, reach) in SPARKS.items():
+        rng = np.random.default_rng(40 + size)
+        pieces = [(*bows.ball(np.zeros(3), r * 0.7, n=14), 0)]
+        for i in range(points):
+            d = rng.normal(size=3)
+            d[1] *= 0.5   # flattened toward the eye, so every view sees its points
+            d /= np.linalg.norm(d)
+            across = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0))
+            across /= np.linalg.norm(across)
+            tall = r * rng.uniform(0.75, 1.2)
+            pieces.append((*bows.pyramid(d * r * 0.4, across, np.cross(d, across), d, r * 0.34, r * 0.34, tall,
+                                         0.0), 0))
+        for i in range(threads):
+            d = rng.normal(size=3)
+            d[1] *= 0.4
+            d /= np.linalg.norm(d)
+            pts = [d * r * 0.5]
+            n = 7
+            for k in range(n):
+                step = reach / n * rng.uniform(0.7, 1.3)
+                d = d + rng.normal(size=3) * 0.55
+                d[1] *= 0.4
+                d /= np.linalg.norm(d)
+                pts.append(pts[-1] + d * step)
+            path = np.array(pts)
+            u, w = bows._frames(path)
+            rad = np.full(len(path), 0.011)
+            pieces.append((*bows.tube(path, u, w, rad, rad, n=4), 1))
+            if len(path) > 4:   # a fork off its middle
+                f = path[3] + np.cumsum(rng.normal(size=(3, 3)) * reach / n * 0.8, axis=0)
+                fp = np.vstack([path[3], f])
+                u, w = bows._frames(fp)
+                pieces.append((*bows.tube(fp, u, w, rad[:4], rad[:4], n=4), 1))
+        vs, fs, ms, base = [], [], [], 0
+        for v, q, mat in pieces:
+            vs.append(np.asarray(v))
+            fs.append(np.asarray(q) + base)
+            ms.append(np.full(len(q), mat))
+            base += len(v)
+        name = f'spark_{size}'
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(np.concatenate(vs).tolist(), [], np.concatenate(fs).tolist())
+        me.materials.append(core)
+        me.materials.append(thread)
+        me.polygons.foreach_set('material_index', np.concatenate(ms).tolist())
+        me.update()
+        rest_attr(me)
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.hide_render = True
+        out.append(ob)
+    return out
+
+
+def bow_tips(draw=0.0, kind='long'):
+    import shape
+    half = BOW_HALF * BOW_KINDS[kind][0]
+    return tuple(Vector(shape.bow_point((0, 0, z), draw=draw, kind=kind)) for z in (half, -half))
+
+
+def string_mesh(M, a, nock, b):
+    return tube_path('bowstring', [a, nock, b], 0.003, M['string'], n=4, subsurf=0)
+
+
+def arrow_mesh(M, nock, tip):
+    return tube_path('arrow', [nock, tip], 0.005, M['wood'], n=4, subsurf=0)
+
+
+WEAPONS = {'axe': build_axe, 'sword': build_sword, 'staff': build_staff}   # each weapon a spec may name

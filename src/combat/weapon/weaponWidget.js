@@ -94,7 +94,16 @@ import {
   MELEE_NUM_FRAMES,
   BOW_NUM_FRAMES,
 } from '../../characters/weaponStates.js';
-import { WEAPON_TYPES, STATE_INDEX, ALIGN, NATIVE_W, NATIVE_H, WEAPON_FILE, weaponTypeForItem } from '../fpsWeapon.js';
+import {
+  WEAPON_TYPES,
+  STATE_INDEX,
+  ALIGN,
+  NATIVE_W,
+  NATIVE_H,
+  WEAPON_FILE,
+  weaponTypeForItem,
+  mirroredTex,
+} from '../fpsWeapon.js';
 import { weaponOffsetHeight } from '../../ui/hud/hudLarge.js';
 import { swingSoundFor } from '../../systems/soundClips.js';
 import { isEnchanted } from '../../systems/inventory.js';
@@ -1082,7 +1091,11 @@ export function createWeaponWidget({
     const record = ctx.weaponType === T.Bow ? 0 : a[w.weaponState].Record;
     const rec = w.art.records[record];
     if (!rec) return false;
-    const tex = w.curCustomTexture?.tex ?? rec.frames[Math.min(Math.max(0, w.currentFrame), rec.frames.length - 1)];
+    const shown = Math.min(Math.max(0, w.currentFrame), rec.frames.length - 1);
+    // drawn flipped (the mirror state's own read, or a pair's left hand - twice is unflipped): the forge's frame lit for
+    // the left hand where it has one (fpsWeapon.js mirroredTex)
+    const flipped = (w.curAnimRect.u0 === 1) !== !!mirror;
+    const tex = w.curCustomTexture?.tex ?? (flipped ? mirroredTex(rec, shown) : rec.frames[shown]);
     if (!tex) return false;
     if (!transform && !mirror) {
       renderer.drawScreenQuad(tex, getWeaponRect(), w.curAnimRect, tint ?? undefined);

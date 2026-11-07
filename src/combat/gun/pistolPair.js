@@ -40,8 +40,15 @@ export const PAIR_TRIGGER = Object.freeze({
  * is 0 while a shot's frames still play (the hand is mid-blow, which is
  * the flurry's case) and the seconds since they ended after.
  */
-export function createPair({ trigger = PAIR_TRIGGER.Alternate, lead = 'R', fps, cooldownMs, hitFrame } = {}) {
-  const opts = { fps, cooldownMs, hitFrame, frames: PISTOL_STRIP.frames };
+export function createPair({
+  trigger = PAIR_TRIGGER.Alternate,
+  lead = 'R',
+  fps,
+  cooldownMs,
+  hitFrame,
+  frames = PISTOL_STRIP.frames,
+} = {}) {
+  const opts = { fps, cooldownMs, hitFrame, frames }; // a crossbow's cycle its own frames' (combat/crossbowFeel.js)
   const pair = {
     trigger,
     lead,

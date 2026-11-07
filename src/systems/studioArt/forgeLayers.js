@@ -1,0 +1,270 @@
+// The forge's layers (tools/sprite-forge/layers.py): every animation rendered once on the bare male body and once on
+// the bare female body, and each piece of gear and each weapon alone over the same frames, with each pixel's depth.
+// A look (forgeLooks.json `looks`) names a class archive's body, gear and weapon. Its records are composed from those
+// layers, the nearest surface at each pixel, over the class archive's own records and the forge's own archive beside
+// it (forgeMoves.js), so any outfit plays any animation. A look that draws a bow is composed again with each bow the
+// forge made, and one that carries a staff with each staff, in archives of their own (forgeBows.js, forgeStaffs.js).
+// Composed once a record is asked, as a picture is decoded.
+import LOOKS from './forgeLooks.json' with { type: 'json' };
+import { dfLook, dfLookPaletteRgb } from '../../world/dfLook.js';
+import { getDyeColorTable, DYE_TARGETS } from '../../characters/dyes.js';
+import { forgeMovesArchive, FORGE_MOVES_SCALE } from './forgeMoves.js';
+import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
+import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeStaffs.js';
+import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
+import { raceSkinOf } from './forgeRaces.js';
+
+/** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
+export const LAYER_DIR = 'forge/layers';
+/** How many decoded strips stay at hand: an archive's records draw on a few dozen, and the next archive's on others. */
+const STRIPS_KEPT = 48;
+
+/** A layer strip of the forge's, read off its studio path against the index (`looks`): its body, layer, animation and
+ *  whether it holds the depth, or null. @param {string} path @param {any} [looks] */
+export function forgeLayerFile(path, looks = LOOKS) {
+  const match = /^forge\/layers\/([a-z]+)\/([a-z0-9_]+?)(_z)?\.png$/.exec(String(path ?? ''));
+  const body = match && looks?.bodies?.[match[1]];
+  if (!body) return null;
+  const [, who, name, depth] = match;
+  const anim = Object.keys(body.anims ?? {}).find((a) => name.endsWith(`_${a}`));
+  const layer = anim && name.slice(0, -anim.length - 1);
+  if (!layer || !body.layers?.[layer]?.includes(anim)) return null;
+  return { path, body: who, layer, anim, depth: !!depth, key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
+}
+
+/** A layer strip's path. */
+export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
+
+/** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
+ *  gear, and its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
+ *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's)
+ *  - those its body draws in that animation. */
+export function layersOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
+  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
+  const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
+  return [own, ...look.gear, anim === 'bow' ? bow : held].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** A layer's cell and root in `anim`: its own where the index gives it one (a beast's body, drawn past the bare
+ *  body's cell), else the animation's. */
+export function layerCellOf(looks, body, layer, anim) {
+  const own = looks.bodies[body];
+  return own.cells?.[layer]?.[anim] ?? own.anims[anim];
+}
+
+/** The box every layer a look stacks in `anim` fills, about the body's root: its canvas, and the root's place on it. */
+export function lookCell(look, anim, looks = LOOKS) {
+  let left = 0, top = 0, right = 0, low = 0;
+  for (const layer of ['body', ...layersOf(look, anim, looks)]) {
+    const { cell, root } = layerCellOf(looks, look.body, layer, anim);
+    left = Math.max(left, root[0]);
+    top = Math.max(top, root[1]);
+    right = Math.max(right, cell[0] - root[0]);
+    low = Math.max(low, cell[1] - root[1]);
+  }
+  return { cell: [left + right, top + low], root: [left, top] };
+}
+
+/** Whether a look is drawn in the bow's frames, where a bow or a crossbow is held. @param {any} look */
+const drawsBow = (look) => look.records.some((rec) => rec.anim === 'bow');
+
+/** What a look may be drawn holding instead of its class's: each bow and each crossbow in the bow's frames, each staff
+ *  in place of the class staff. Each kind: its layers, the look's key naming the one in hand, the animation its strips
+ *  must hold, its archives and dyes, and whether a look carries one. A crossbow keeps its own colours. */
+const WIELDED = Object.freeze([
+  { layers: FORGE_BOW_LAYERS, key: 'bow', anim: () => 'bow', archive: forgeBowArchive, dye: forgeBowDye,
+    carries: drawsBow },
+  { layers: FORGE_STAFF_LAYERS, key: 'staff', anim: (look) => look.records[0]?.anim, archive: forgeStaffArchive,
+    dye: forgeStaffDye, carries: (look) => look.weapon === 'staff' },
+  { layers: FORGE_CROSSBOW_LAYERS, key: 'bow', anim: () => 'bow', archive: forgeCrossbowArchive,
+    dye: forgeCrossbowDye, carries: drawsBow },
+]);
+
+/** How much nearer than it lies each layer is drawn, in depth's units: armour over the clothes it lies on, what hangs
+ *  over the armour (forgeLooks.json `order`, metres). @param {string} layer */
+const biasOf = (layer, looks = LOOKS) => Math.round((looks.order?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+/** How much nearer an armour piece is drawn over a layer of lower order on the torso (forgeLooks.json `cover`): a
+ *  belt or a sash stands well out from the body, and the cuirass's own belt lies over it. */
+const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+/** A weapon worn on the body (forgeLooks.json `under`, its reach) and a drape, the outer of them by order over the
+ *  other: a cloak covers a sheath or a quiver however far out it rides, seen from the side round to the back, or from
+ *  ahead where the cloak lies over the body, never its far side seen past the body; a sheath hangs over a skirt this
+ *  far behind it. */
+const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
+
+/** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
+ *  weapon, what hangs free. Every other number is one of the body's own parts. */
+export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, footL: 7, footR: 8, weapon: 9, drape: 10 });
+const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
+
+/**
+ * Whether two layers' orders weigh where their texels meet, by the parts of the body they show there: on one part (a
+ * shirt and the cuirass over it), or a drape over what it hangs over (a robe over the legs, a cloak over another
+ * drape), but never a drape over an arm, a foot or a weapon, nor anything over a weapon. A strip naming no part weighs as
+ * before. @param {number} a @param {number} b
+ */
+export function ordersMeet(a, b) {
+  if (a === PART.none || b === PART.none) return true;
+  if (a === PART.weapon || b === PART.weapon) return false;
+  if (a === b) return true;
+  if (a === PART.drape) return !NO_HANG.has(b);
+  if (b === PART.drape) return !NO_HANG.has(a);
+  return false;
+}
+
+/**
+ * A dye's ramp: its 16 palette colours darkest first (Daggerfall's clothing band for the dye, or with `target`
+ * WeaponsAndArmor its metal's table), or null with no palette laid on. @param {number} dye
+ */
+export function dyeRamp(dye, rgb = dfLookPaletteRgb(), target = DYE_TARGETS.Clothing) {
+  const run = getDyeColorTable(dye, target);
+  if (!rgb || !run) return null;
+  return run.map((i) => [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]]).sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
+}
+
+/** Every animation a look's records play. */
+const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) => rec.anim))];
+
+/**
+ * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
+ * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
+ * another on one part (`ordersMeet`; on the torso, armour by its `cover`). A dyeable layer's grey is laid on its
+ * dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps down (negative, up); the skin takes the
+ * look's `race` (forgeRaces.js). Snapped to the palette as a forge picture is (dfLook, grain 0). Top-down RGBA.
+ * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
+ */
+export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
+  const [width, height] = canvas;
+  const out = new Uint8Array(width * height * 4);
+  const best = new Int32Array(width * height).fill(0x7fffffff);   // the nearest texel's depth as it lies
+  const bestBias = new Int32Array(width * height), bestCover = new Int32Array(width * height);
+  const bestUnder = new Int32Array(width * height);
+  const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
+  const outside = view >= 2;   // from the side round to the back a cloak shows only its outside
+  const over = (at, d) => outside || (worn[at] !== 0x7fffffff && d < worn[at]);   // a cloak there lies over the body
+  const bestPart = new Uint8Array(width * height);
+  const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
+  for (const layer of layersOf(look, anim, looks)) {
+    const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
+    if (!colour || !depth) continue;
+    const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
+    const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the layer's cell
+    const bias = biasOf(layer, looks), cover = coverOf(layer, looks), under = underOf(layer, looks);
+    const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
+    const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
+    const shade = look.shade?.[layer] ?? 0;   // steps down its ramp (up, negative): a class's cloth as Daggerfall draws it
+    const skin = raceSkinOf(layer, look.body, look.race, view);
+    const rgb = [0, 0, 0];
+    for (let y = 0; y < height; y++) {
+      const cellY = y + dy;
+      if (cellY < 0 || cellY >= cellH) continue;
+      const row = (view * cellH + cellY) * colour.width + key * cellW;
+      for (let x = 0; x < width; x++) {
+        const cellX = x + dx;
+        if (cellX < 0 || cellX >= cellW) continue;
+        const src = (row + cellX) * 4;
+        if (!colour.data[src + 3]) continue;
+        const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
+        if (part !== PART.drape && !under && lies < worn[at]) worn[at] = lies;
+        if (best[at] !== 0x7fffffff) {
+          const meet = ordersMeet(part, bestPart[at]);
+          let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
+          if (part === PART.torso && bestPart[at] === PART.torso) {   // armour over the clothes under it
+            if (cover && bestBias[at] < bias) mine = cover;
+            else if (bestCover[at] && bias < bestBias[at]) theirs = bestCover[at];
+          }
+          let cloaked = null;   // a cloak and a worn weapon: whether the cloak lies over the body here
+          if (part === PART.drape && bestUnder[at]) {
+            if (bias <= bestBias[at]) theirs += bestUnder[at];
+            else if (over(at, lies)) cloaked = true;
+          }
+          if (bestPart[at] === PART.drape && under) {
+            if (bias >= bestBias[at]) mine += under;
+            else if (over(at, best[at])) cloaked = false;
+          }
+          if (cloaked === false || (cloaked === null && lies - mine >= best[at] - theirs)) continue;
+        }
+        best[at] = lies;
+        bestBias[at] = bias;
+        bestCover[at] = cover;
+        bestUnder[at] = under;
+        bestPart[at] = part;
+        rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
+        if (skin) skin(rgb);
+        const [red, green, blue] = rgb;
+        const dyed = ramp && red === green && green === blue ? ramp[Math.max(0, Math.min(15, ((red * 16) >> 8) - shade))] : null;
+        out[at * 4] = dyed ? dyed[0] : red;
+        out[at * 4 + 1] = dyed ? dyed[1] : green;
+        out[at * 4 + 2] = dyed ? dyed[2] : blue;
+        out[at * 4 + 3] = 255;
+      }
+    }
+  }
+  return /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
+}
+
+/**
+ * The texture door's entries for every look the listing holds all the strips of: each of its class archive's
+ * records' frames, and each of its own archive's (39000 plus its number), built - composed - when first asked.
+ * `reader.bytes` reads a studio path, `reader.decode` a PNG.
+ * @param {ReadonlyArray<string>} files the studio's listing
+ * @param {{ bytes: (path: string) => Promise<Uint8Array | null>, decode: (bytes: Uint8Array) => Promise<any> }} reader
+ */
+export function forgeLookEntries(files, reader, looks = LOOKS) {
+  const listed = new Set((files ?? []).filter((file) => forgeLayerFile(file, looks)));
+  const kept = new Map();
+  const strip = (path) => {
+    if (!kept.has(path)) {
+      if (kept.size >= STRIPS_KEPT) kept.delete(kept.keys().next().value);
+      kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
+    }
+    return kept.get(path);
+  };
+  const out = [];
+  for (const [num, look] of Object.entries(looks.looks ?? {})) {
+    const archive = Number(num);
+    const whole = animsOf(look).every((anim) =>
+      layersOf(look, anim, looks).every((layer) => listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true))));
+    if (!whole) continue;
+    const fileName = `studio:${LAYER_DIR}/${look.body}#${archive}`;
+    look.records.forEach((rec, record) => {
+      for (let frame = 0; frame < rec.frames; frame++) {
+        const key = rec.keys?.[frame] ?? frame;
+        out.push({
+          archive, record, frame, studio: true, fileName,
+          build: () => composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks),
+        });
+      }
+    });
+    // each bow or staff the body has strips of: the whole archive again, drawn with it, its metal dyed
+    for (const kind of WIELDED) {
+      for (const layer of kind.carries(look) ? kind.layers : []) {
+        const at = kind.archive(archive, layer), anim = kind.anim(look);
+        if (at == null || !listed.has(layerPath(look.body, layer, anim)) || !listed.has(layerPath(look.body, layer, anim, true))) continue;
+        const held = { ...look, [kind.key]: layer, dyes: { ...(look.dyes ?? {}), [layer]: kind.dye(layer) } };
+        look.records.forEach((rec, record) => {
+          for (let frame = 0; frame < rec.frames; frame++) {
+            const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
+            out.push({
+              archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
+              build: async () => ({ ...(await composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks)), scale: FORGE_MOVES_SCALE }),
+            });
+          }
+        });
+      }
+    }
+    const own = forgeMovesArchive(archive);
+    look.own.forEach((rec, record) => {
+      const { cell, root } = lookCell(look, rec.anim, looks);
+      for (let frame = 0; frame < rec.frames; frame++) {
+        out.push({
+          archive: own, record, frame, studio: true, standIn: true, fileName,
+          build: async () => ({ ...(await composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
+        });
+      }
+    });
+  }
+  return out;
+}

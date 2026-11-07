@@ -9340,8 +9340,8 @@
   "by": "claude-in-session"
  },
  "coll.fish.how": {
-  "en": "9dd5a0e534af",
-  "tr": "a79dfb4eade4",
+  "en": "0917431aa3bb",
+  "tr": "8d9697c10157",
   "by": "claude-in-session"
  },
  "coll.fish.none": {
@@ -10132,6 +10132,11 @@
  "combat.leadRightHand": {
   "en": "40a5921dea29",
   "tr": "3bf35bfdf554",
+  "by": "claude-in-session"
+ },
+ "combat.noBolts": {
+  "en": "49a07bade857",
+  "tr": "940bbeddd7ea",
   "by": "claude-in-session"
  },
  "combat.noPellets": {
@@ -18092,6 +18097,31 @@
  "instance.door.unavailable": {
   "en": "7ef00096d28e",
   "tr": "8d0109584a7f",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.flute": {
+  "en": "6311e3cfc3a9",
+  "tr": "efa50d91c3b7",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.lute": {
+  "en": "cf106336f53d",
+  "tr": "4ac619537956",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.recorder": {
+  "en": "5d8e6180365a",
+  "tr": "89fd6c3372cd",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.tambourine": {
+  "en": "80bd379a7145",
+  "tr": "e53c35cc706b",
+  "by": "claude-in-session"
+ },
+ "instruments.raised": {
+  "en": "7cc8f51b3baf",
+  "tr": "43f141356eec",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -32770,8 +32800,8 @@
   "by": "claude-in-session"
  },
  "prof.hall.src.haul": {
-  "en": "bb6ac5ab0b9d",
-  "tr": "7940bd6a560e",
+  "en": "f0c5e6316ff6",
+  "tr": "27cc62c55c7f",
   "by": "claude-in-session"
  },
  "prof.hall.src.herb": {
@@ -32955,8 +32985,8 @@
   "by": "claude-in-session"
  },
  "prof.master.from.sea": {
-  "en": "2cd1997d1fdc",
-  "tr": "9b8990afcb21",
+  "en": "949b2ba66d8f",
+  "tr": "cfdf0c84d97f",
   "by": "claude-in-session"
  },
  "prof.master.go": {
@@ -33675,8 +33705,8 @@
   "by": "claude-in-session"
  },
  "prof.page.fire.sources": {
-  "en": "e66022046439",
-  "tr": "d9261d3c2a75",
+  "en": "ce78984df022",
+  "tr": "fe5df960cf6c",
   "by": "claude-in-session"
  },
  "prof.page.fire.take": {
@@ -33795,8 +33825,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.cooking": {
-  "en": "3d394066c0d4",
-  "tr": "575490df0d0f",
+  "en": "959e40aba499",
+  "tr": "f7f34dabb9fd",
   "by": "claude-in-session"
  },
  "prof.page.how.enchanting": {
@@ -33805,8 +33835,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.fishing": {
-  "en": "cdf5342293d4",
-  "tr": "f0e44311b27e",
+  "en": "55a8f37f79f9",
+  "tr": "1fcab4e4a855",
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
@@ -33935,8 +33965,8 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "85599156f76e",
-  "tr": "9d01d28ddb91",
+  "en": "93da7e7c192b",
+  "tr": "30c61eef9b50",
   "by": "claude-in-session"
  },
  "prof.page.jewel.stop": {
@@ -34435,8 +34465,8 @@
   "by": "claude-in-session"
  },
  "prof.page.stores.empty": {
-  "en": "6fcb0aeae853",
-  "tr": "1019c841852c",
+  "en": "72758bd0c1af",
+  "tr": "fa0c62370e7a",
   "by": "claude-in-session"
  },
  "prof.page.stores.emptyCarry": {
@@ -34800,8 +34830,8 @@
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting1": {
-  "en": "ecc9559747d5",
-  "tr": "40b877b138bc",
+  "en": "c062455f58c5",
+  "tr": "bc5e4335cd78",
   "by": "claude-in-session"
  },
  "prof.page.unlocks.outfitting2": {
@@ -34910,8 +34940,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.fly": {
-  "en": "ab3ed9d99d8d",
-  "tr": "6cbb2ecccf90",
+  "en": "01408af03bfc",
+  "tr": "1490f46142b5",
   "by": "claude-in-session"
  },
  "prof.reticle.fish.haul": {
@@ -34945,8 +34975,8 @@
   "by": "claude-in-session"
  },
  "prof.reticle.fish.wind": {
-  "en": "6272a0a5b0ad",
-  "tr": "2774b7029441",
+  "en": "0b1fe64144ed",
+  "tr": "d24f76dd8f01",
   "by": "claude-in-session"
  },
  "prof.reticle.hold.hold": {

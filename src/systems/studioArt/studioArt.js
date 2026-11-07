@@ -30,6 +30,9 @@ import {
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../formats/textureFile.js';
 import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
+import { GUILD_SETS } from '../guildSets.js';
+import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
+import { forgeLookEntries } from './forgeLayers.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
 export const STUDIO_DIR = 'art/studio';
@@ -79,6 +82,82 @@ export function studioEntries(files) {
   return [...byKey.values()];
 }
 
+/** The sprite forge's folder (tools/sprite-forge): its pictures are renders, snapped to the player's palette as worn. */
+export const FORGE_FOLDER = 'forge';
+/** Whether a studio path is one of the forge's renders. */
+export const isForgeRender = (path) => String(path).split('/')[0] === FORGE_FOLDER;
+/** A first-person frame's name: TryImportCifRci's spelling of a weapon file's frame, with a metal after it or none. */
+const FORGE_CIF = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)(?:_([a-z]+))?\.png$/i;
+/** The metals a first-person frame may be its own for, spelled as the game asks (`_Daedric`, never `_daedric`), the
+ *  armour sets past them the fists' frames may be (combat/fistArmour.js), the bow types, the bow's layers: each
+ *  type in each metal (`_LongIron`) and the hands over it, bare or in a set (`_Hands`, `_HandsDaedric`;
+ *  combat/bowLook.js), and the left hand's of any of them (`_Left`, `_DaedricLeft`). */
+const METALS = ['Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony', 'Orcish', 'Daedric'];
+const FORGE_METALS = [...METALS, 'Leather', 'Chain', 'Short', ...GUILD_SETS,
+  ...['Long', 'Short'].flatMap((type) => METALS.map((metal) => `${type}${metal}`)),
+  ...['', 'Leather', 'Chain', ...METALS, ...GUILD_SETS].map((set) => `Hands${set}`),
+  ...['', 'Leather', 'Chain', ...METALS, ...GUILD_SETS].map((set) => `${set}Left`)];   // the left hand's (fpleft.py)
+/** A bow's held picture for the layered bodies (tools/sprite-forge/bowpics.py), named by its weapon code (`lb9`: the
+ *  daedric long bow; player/eyeOfTheBeholder/layeredWeapon.js). */
+const FORGE_BOW = /^forge\/bows\/((?:lb|sb)\d)\.png$/;
+/** A held bow picture of the forge's, read off its path under the studio (`forge/bows/lb9.png`), or null. */
+export function forgeBowFile(path) {
+  const match = FORGE_BOW.exec(String(path ?? ''));
+  return match ? { path, code: match[1], key: `bow:${match[1]}` } : null;
+}
+
+/** What the left hand holds in first person (tools/sprite-forge/fpheldforge.py): a layer of a mod's sprite archive,
+ *  the held thing's own (`_Torch`, a shield's `_Shield`, a metal's make of it `_ShieldDaedric`) or the hands over it,
+ *  bare or in a set (`_Hands`, `_HandsDaedric`; combat/heldForge.js). The archives are Handheld Torches' (112359) and
+ *  Shield Widget's (112360-3). */
+const FORGE_HELD = new RegExp('^forge/held/(1123(?:59|6[0-3]))_(\\d+)-(\\d+)_(Torch|Shield(?:Iron|Steel|Silver|Elven|Dwarven|'
+  + `Mithril|Adamantium|Ebony|Orcish|Daedric)?|Hands(?:Leather|Chain|Iron|Steel|Silver|Elven|Dwarven|Mithril|Adamantium|`
+  + `Ebony|Orcish|Daedric${GUILD_SETS.map((set) => `|${set}`).join('')})?)\\.png$`);   // and the guilds' own hands
+/** A held layer of the forge's, read off its path under the studio (`forge/held/112359_0-2_Torch.png`), or null. */
+export function forgeHeldFile(path) {
+  const match = FORGE_HELD.exec(String(path ?? ''));
+  if (!match) return null;
+  const archive = Number(match[1]), record = Number(match[2]), frame = Number(match[3]), layer = match[4];
+  return { path, archive, record, frame, layer, key: `${archive}_${record}-${frame}_${layer}` };
+}
+
+/**
+ * A first-person frame of the forge's (tools/sprite-forge/fpforge.py), read off its path under the studio
+ * (`forge/WEAPON04/WEAPON04.CIF_1-2.png`): the weapon file, record and frame it stands in for, and the metal it is
+ * that metal's own frame for (`_Daedric`, tools/sprite-forge/fpmetals.py), or null. Only the forge's folder carries
+ * them. Either way the forge renders the metal grey, and the game dyes it as it dyes the classic frame
+ * (combat/forgeFrames.js): a metal's own frame gives it its own shape, its dye its colour.
+ * @param {string} path
+ */
+export function forgeCifFile(path) {
+  const parts = String(path ?? '').split('/');
+  if (parts[0] !== FORGE_FOLDER || parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;
+  const match = FORGE_CIF.exec(parts[parts.length - 1]);
+  if (!match || (match[4] && !FORGE_METALS.includes(match[4]))) return null;
+  const file = match[1].toUpperCase(), record = Number(match[2]), frame = Number(match[3]), metal = match[4] ?? null;
+  return { path, file, record, frame, metal, key: `${file}_${record}-${frame}${metal ? `_${metal}` : ''}` };
+}
+
+/** A first-person frame's layer (tools/sprite-forge/fplayers.py): the hand or the weapon alone, an armour set's hand or
+ *  a metal's weapon or neither, and its depth (`_z`). */
+const FORGE_CIF_LAYER = /^(WEAPON\d\d\.CIF)_(\d+)-(\d+)_(hand|weapon)(?:_([A-Z][A-Za-z]*))?(_z)?\.png$/;
+
+/**
+ * A layer of a first-person frame of the forge's, read off its path under the studio
+ * (`forge/WEAPON02/layers/WEAPON02.CIF_1-2_hand_Daedric.png`): the weapon file, record, frame, layer, the set or
+ * metal it is that one's own for (or null), and whether it is the depth. Only the forge's folder carries them.
+ * @param {string} path
+ */
+export function forgeCifLayerFile(path) {
+  const parts = String(path ?? '').split('/');
+  if (!isForgeRender(path) || parts.length < 2 || parts.some((part) => !part || part === '.' || part === '..')) return null;
+  const match = FORGE_CIF_LAYER.exec(parts[parts.length - 1]);
+  if (!match || (match[5] && !FORGE_METALS.includes(match[5]))) return null;
+  const [, file, record, frame, layer, look = null, depth] = match;
+  const slot = `${file}_${record}-${frame}:${layer}${look ? `_${look}` : ''}`;   // the picture and its depth, a pair
+  return { path, file, record: Number(record), frame: Number(frame), layer, look, depth: !!depth, slot, key: `${slot}${depth ?? ''}` };
+}
+
 /** A studio path's served URL. */
 export const studioUrl = (path, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
   new URL(`${STUDIO_DIR}/${String(path).split('/').map(encodeURIComponent).join('/')}`, root).href;
@@ -92,6 +171,27 @@ let _decode = decodePng;
 let _generation = 0;
 /** @type {ReturnType<typeof studioEntries>} */
 let _worn = [];
+/** The records the forge's looks compose (forgeLayers.js), each `{ archive, record, frame }`. */
+let _composed = [];
+/** The archives the studio composes pictures for. @type {Set<number>} */
+let _composedArchives = new Set();
+/** The forge's first-person frames the listing names, by key (forgeCifFile's). @type {Map<string, NonNullable<ReturnType<typeof forgeCifFile>>>} */
+let _forgeCif = new Map();
+/** Each first-person frame's decode, asked once. @type {Map<string, Promise<any>>} */
+let _cifPictures = new Map();
+/** The forge's held bow pictures the listing names, by weapon code. @type {Map<string, string>} */
+let _forgeBows = new Map();
+/** @type {Map<string, Promise<any>>} */
+let _bowPictures = new Map();
+/** The forge's first-person layers the listing names, by slot (forgeCifLayerFile's): each its picture's path and its
+ *  depth's. @type {Map<string, { colour?: string, depth?: string }>} */
+let _forgeLayers = new Map();
+/** The forge's held layers the listing names, by key (forgeHeldFile's). @type {Map<string, string>} */
+let _forgeHeld = new Map();
+/** @type {Map<string, Promise<any>>} */
+let _heldPictures = new Map();
+/** The listing's loader: a studio path's bytes, or null. @type {(path: string) => Promise<Uint8Array | null>} */
+let _bytes = async () => null;
 
 /**
  * Once: the studio's listing read and every picture in it on the texture door. Answers how many registered, once they
@@ -124,12 +224,42 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   _worn = studioEntries(files);
   _decode = decode;
   const bytes = async (path) => { const r = await fetch(studioUrl(path, root)); return r?.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
-  const n = addVendorTextures(_worn.map((e) => ({
+  _bytes = bytes;
+  _forgeCif = new Map();
+  _cifPictures = new Map();
+  _forgeBows = new Map();
+  _bowPictures = new Map();
+  _forgeLayers = new Map();
+  _forgeHeld = new Map();
+  _heldPictures = new Map();
+  for (const path of [...(Array.isArray(files) ? files : [])].filter((name) => typeof name === 'string').sort()) {
+    const e = forgeCifFile(path);
+    if (e && !_forgeCif.has(e.key)) _forgeCif.set(e.key, e);
+    const bow = forgeBowFile(path);
+    if (bow) _forgeBows.set(bow.code, path);
+    const layer = forgeCifLayerFile(path);
+    if (layer) {
+      const entry = _forgeLayers.get(layer.slot) ?? {};
+      entry[layer.depth ? 'depth' : 'colour'] ??= path;
+      _forgeLayers.set(layer.slot, entry);
+    }
+    const held = forgeHeldFile(path);
+    if (held) _forgeHeld.set(held.key, path);
+  }
+  // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
+  const composed = forgeLookEntries(files, { bytes, decode });
+  _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
+  _composedArchives = new Set(_composed.map((e) => e.archive));
+  const n = addVendorTextures([...composed, ..._worn.map((e) => ({
     archive: e.archive, record: e.record, frame: e.frame, map: e.map, dye: e.dye,
-    studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path),
-  })));
+    studio: true, fileName: `studio:${e.path}`, load: () => bytes(e.path), look: isForgeRender(e.path),
+    // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
+    // as the class records do
+    standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),
+  }))]);
   if (n) _generation++;
-  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE);
+  // the forge's own archives are decoded with their class archive (scenes/dataPipeline.js), never all at the boot
+  const own = _worn.filter((e) => e.archive > LAST_CLASSIC_TEXTURE_ARCHIVE && !isForgeMovesArchive(e.archive));
   let next = 0;
   const lane = async () => { while (next < own.length) { const e = own[next++]; await preloadTextureRecord(e.archive, e.record, e.frame, e.map, e.dye, { decode }); } };
   _decoded = Promise.all(Array.from({ length: Math.min(PRELOAD_CONCURRENCY, own.length) }, lane)).then(() => {});
@@ -143,10 +273,120 @@ export async function studioLanded() {
 }
 /** The pictures the studio wears, as its listing named them (studioFile's). */
 export const studioWorn = () => _worn;
+/** Every picture the studio paints, its listing's and the ones it composes from the forge's layers: each `{ archive,
+ *  record, frame }`. */
+export const studioPaints = () => [..._worn, ..._composed];
+/** Whether the studio composes archive `archive`'s pictures from the forge's layers (a forged bow's or staff's: forgeBows.js, forgeStaffs.js). */
+export const studioComposes = (archive) => _composedArchives.has(archive);
 /** Moves each time the studio registers pictures - what a cache of pictures drawn before it keys on (ui/textureCanvas.js). */
 export const studioGeneration = () => _generation;
+/**
+ * The forge's picture of one first-person frame (`WEAPON04.CIF`, record, frame): `metal`'s own if the forge made one for
+ * it, else the frame every metal shares - or, `exact`, its own alone (a layer laid over another); decoded, rows top
+ * first, or null when the forge has none. Waits for the studio's listing a bounded while (STUDIO_HOLD_MS), as an
+ * archive's first load does, but never asks for it: the boot does (scenes/shared.js). Never throws.
+ * @param {string} file @param {number} record @param {number} frame @param {string | null} [metal]
+ * @param {{ exact?: boolean }} [how]
+ */
+export async function forgeWeaponPicture(file, record, frame, metal = null, { exact = false } = {}) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const key = `${String(file).toUpperCase()}_${record}-${frame}`;
+  const e = (metal && _forgeCif.get(`${key}_${metal}`)) || (exact ? null : _forgeCif.get(key));
+  if (!e) return null;
+  if (!_cifPictures.has(e.key)) {
+    _cifPictures.set(e.key, _bytes(e.path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${e.path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _cifPictures.get(e.key);
+}
+
+/**
+ * A held layer of the forge's (archive 112359's torch, a shield's), decoded, rows top first, or null when the forge
+ * made none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
+ * @param {number} archive @param {number} record @param {number} frame @param {string} layer
+ */
+export async function forgeHeldPicture(archive, record, frame, layer) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const path = _forgeHeld.get(`${archive}_${record}-${frame}_${layer}`);
+  if (!path) return null;
+  if (!_heldPictures.has(path)) {
+    _heldPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _heldPictures.get(path);
+}
+
+/**
+ * The forge's held bow picture for weapon code `code` (`lb9`), decoded, rows top first, or null when the forge made
+ * none. Waits for the studio's listing as forgeWeaponPicture does. Never throws.
+ * @param {string} code
+ */
+export async function forgeBowPicture(code) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const path = _forgeBows.get(String(code));
+  if (!path) return null;
+  if (!_bowPictures.has(path)) {
+    _bowPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+      console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+      return null;
+    }));
+  }
+  return _bowPictures.get(path);
+}
+
+/**
+ * One layer of a first-person frame of the forge's (fplayers.py): `look`'s own (an armour set's hand, a metal's
+ * weapon) if the forge made one, else the layer every look shares; its picture and its depth decoded, rows top first,
+ * or null where the forge has neither. Waits for the listing as forgeWeaponPicture does. Never throws.
+ * @param {string} file @param {number} record @param {number} frame @param {'hand' | 'weapon'} layer
+ * @param {string | null} [look]
+ */
+export async function forgeLayerPicture(file, record, frame, layer, look = null) {
+  if (_install) {
+    let timer;
+    await Promise.race([_install, new Promise((resolve) => { timer = setTimeout(resolve, STUDIO_HOLD_MS); })]);
+    clearTimeout(timer);
+  }
+  const key = `${String(file).toUpperCase()}_${record}-${frame}:${layer}`;
+  const whole = (/** @type {any} */ e) => e?.colour && e?.depth;
+  const e = [look && _forgeLayers.get(`${key}_${look}`), _forgeLayers.get(key)].find(whole);
+  if (!e) return null;
+  const read = (/** @type {string} */ path) => {
+    if (!_cifPictures.has(path)) {
+      _cifPictures.set(path, _bytes(path).then((b) => (b ? _decode(b) : null)).catch((err) => {
+        console.warn(`[studio] ${path} would not load:`, err?.message ?? err);
+        return null;
+      }));
+    }
+    return _cifPictures.get(path);
+  };
+  const [colour, depth] = await Promise.all([read(e.colour), read(e.depth)]);
+  return colour && depth ? { colour, depth } : null;
+}
+
 /** Test seam: not installed. */
-export function _resetStudioArt() { _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _slots.clear(); }
+export function _resetStudioArt() {
+  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
+  _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
+  _forgeHeld = new Map(); _heldPictures = new Map();
+  _bytes = async () => null;
+}
 
 /**
  * THE DOOR OF A PICTURE THE PORT PAINTS ITSELF (STUDIO1): what replaces it - the studio's picture, or a player's own

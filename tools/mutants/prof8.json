@@ -220,8 +220,8 @@
   {
     "name": "PROF8-kind-dry-land",
     "file": "src/scenes/fishHost.js",
-    "old": "      if (dungeon || host.busy?.() || !foragingToolIn(entity, FT.FishingNet) || !inWater()) return [];",
-    "new": "      if (dungeon || host.busy?.() || !foragingToolIn(entity, FT.FishingNet)) return [];",
+    "old": "      if (dungeon || host.busy?.() || !fishingToolIn(entity) || !inWater()) return [];",
+    "new": "      if (dungeon || host.busy?.() || !fishingToolIn(entity)) return [];",
     "tests": [
       "test/world/terrain/prof8_client.test.js"
     ]

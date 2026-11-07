@@ -1,0 +1,8 @@
+{
+  "archive": "WEAPON09.CIF",
+  "name": "The bow, first person",
+  "weapon": "bow",
+  "records": [
+    {"state": "StrikeDown", "frames": 7, "canvas": [204, 179], "screen": [116, 21], "part": "bow"}
+  ]
+}

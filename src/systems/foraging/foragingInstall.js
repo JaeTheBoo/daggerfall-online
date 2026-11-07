@@ -68,11 +68,12 @@ import { isOnlinePage } from '../online/onlineLane.js';
 import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../statMods.js';
 import { survivalOn } from '../survival/switch.js';
 import { createSurvivalItem } from '../survival/items.js';
-import { SKINNING_KNIFE } from '../../net/professionLaw.js'; // TOUCH-HOLD: the knife's Use, a profession tool's
+import { SKINNING_KNIFE, FISHING_ROD } from '../../net/professionLaw.js'; // TOUCH-HOLD: the knife's Use, a profession tool's
 import { registerContainerLootHandler } from '../containerLoot.js';
 import { registerTabledLootHandler } from '../loot/loot.js';
 import { registerEnemyDeathHandler } from '../../scenes/corpseMarker.js';
 import { noteAct } from '../questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
+import { playToolClip } from '../../combat/toolForge.js';
 
 registerCustomTemplates(FORAGING_TEMPLATES);
 
@@ -86,9 +87,15 @@ export const foragingOn = () => modSetting(FORAGING_VENDOR, 'Enabled') === true;
  *  professions are the server's, not a player's preference; the foods and the Wood Bundle stay the switch's. */
 export const foragingCustomItemsForGroup = (group) => {
   if (group !== FORAGING_GROUP) return [];
-  if (foragingOn()) return FORAGING_TEMPLATES.map((t) => t.index);
-  return isOnlinePage() ? [...TOOL_TEMPLATES] : [];
+  if (!isOnlinePage()) return foragingOn() ? FORAGING_TEMPLATES.map((template) => template.index) : [];
+  // online the Fishing Rod stands where the net stood (professions/profTemplates.js rodCustomItemsForGroup)
+  return (foragingOn() ? FORAGING_TEMPLATES.map((t) => t.index) : [...TOOL_TEMPLATES]).filter(
+    (t) => t !== FT.FishingNet,
+  );
 };
+/** A loot draw's template as this lane mints it: online the Fishing Rod in the net's place. */
+export const lootTemplate = (template) =>
+  template === FT.FishingNet && isOnlinePage() ? FISHING_ROD.templateIndex : template;
 registerCustomItemsForGroup(foragingCustomItemsForGroup);
 
 // ---- the host ----------------------------------------------------------
@@ -235,7 +242,9 @@ export const PROFESSION_TOOL_HOW = Object.freeze({
   [FT.Basket]: (k) =>
     `The Basket searches an herb patch in the wilderness for food: walk up to one until its list shows, then use the Basket (or choose Search with the Basket on the list and press ${k}).`, // PROF-MENU: the node's list, not the act choice key
   [FT.FishingNet]: (k) =>
-    `Fishing is done in water: stand or swim in it, or be at sea, until its acts show, then press ${k} (or use the Fishing-Net).`, // ANY-HOUR: at any hour
+    `Fishing is done in water: stand or swim in it, or be at sea, until its acts show, then press ${k} (or use the Fishing Rod).`, // ANY-HOUR: at any hour
+  // a net bought before the rod still casts, and says the same
+  [FISHING_ROD.templateIndex]: (k) => PROFESSION_TOOL_HOW[FT.FishingNet](k),
   // TOUCH-HOLD (2026-10-01 part four - Mac: "Interact button + knife Use"): the knife's Use at a body is E there, and it
   // holds the knife for the line as the Sickle's holds the steady hand (scenes/huntHost.js)
   [SKINNING_KNIFE.templateIndex]: (k) =>
@@ -300,6 +309,7 @@ export function useForagingTool(item, collection, { entity } = {}) {
     }
     case FT.Spade:
       started = startQuest(spadeQuest(s, false));
+      if (started) playToolClip('spade', 'Dig'); // the Spade bites into the grave's earth in the hand
       break; // Cheb's Necromancy is not in the port: never its family
     case FT.Basket: {
       const find = basketFind(
@@ -361,9 +371,9 @@ function addLootItems(items, { table, count }, luck, quality, rolls = _random) {
   // PARTY-LOOT: the draw's own dice
   let added = 0;
   for (let i = 0; i < count; i++) {
-    const t = foragingLootItem(table, luck, quality, rolls);
-    if (!t) continue;
-    const item = createForagingItem(t);
+    const template = lootTemplate(foragingLootItem(table, luck, quality, rolls));
+    if (!template) continue;
+    const item = createForagingItem(template);
     if (item) {
       addItem(items, item, 'back');
       added++;
@@ -420,6 +430,7 @@ export function installForaging({ fetchBytes = null } = {}) {
     professionToolLine(item?.templateIndex) ? useForagingTool(item, collection, ctx) : null;
   knifeUse.usable = (item) => !!professionToolLine(item?.templateIndex);
   registerItemUseHandler(SKINNING_KNIFE.templateIndex, knifeUse);
+  registerItemUseHandler(FISHING_ROD.templateIndex, knifeUse); // the rod's Use is the professions' alone too
   const eat = (item, collection, ctx) => eatForagingFood(item, collection, ctx);
   eat.usable = () => foragingOn();
   for (const t of Object.keys(FOODS)) registerItemUseHandler(Number(t), eat);

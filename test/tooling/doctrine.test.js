@@ -24,6 +24,12 @@ import { fileURLToPath } from 'node:url';
 import { studioListing, STUDIO_TREE } from '../../scripts/studioArtIndex.mjs';   // STUDIO1
 import { writePng } from '../../tools/pngIO.mjs';   // AUDIT STUDIO1 C12: the studio arm's own pictures
 import { dwarvenDragonSpriteEntries, DWARVEN_DRAGON_ART } from '../../src/characters/dwarvenDragon.js';   // DWARVEN-DRAGON: its sprites' rows
+import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climbing hands' forged frames' rows
+import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
+import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
+import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
+import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';   // the instruments' frames ride the tools' rows
+import { INSTRUMENT_ICON_FILES } from '../../src/systems/instruments/instrumentItems.js';   // and their pictures in the pack
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
 import { SKYRIM_FLORA_PATHS } from '../../src/world/tamriel/skyrimFlora.js';   // Skyrim's plant PNGs
 
@@ -35,6 +41,8 @@ const tracked = (dir) => execFileSync('git', ['ls-files', '-z', dir], { cwd: roo
  *  Adding a row here is a doctrine decision, not a chore - the question to
  *  answer is "did these pixels come from ARENA2?", and a re-shaded sprite
  *  that keeps the original silhouette answers yes. */
+/** An instrument's forged frame or table (combat/toolForge.js serves them beside the tools'). */
+const instrumentArt = (f) => INSTRUMENT_KINDS.some((k) => f.startsWith(`art/tools/${k}/`));
 const PUBLIC_ALLOWLIST = new Map([
   ['public/README.md', 'documentation'],
   // STUDIO1 (2026-10-17): the studio's guide and its roster - text, the port's own. Its pictures answer to the roster
@@ -77,7 +85,30 @@ const PUBLIC_ALLOWLIST = new Map([
   // onto the paper at runtime from MAPS and WOODS data (10-UI/Held-Map-Arc.md).
   ['public/art/climb-grip.png', "OURS - Mac's own painting of the climbing fist, drawn for the right hand and mirrored for the left (CLIMB-HANDS, 2026-10-02); no ARENA2 pixel in it"],
   ['public/art/climb-reach.png', "OURS - Mac's own painting of the arm reaching for a hold, mirrored for the left (CLIMB-HANDS, 2026-10-02); no ARENA2 pixel in it"],
+  // The climbing hands' forged frames (src/combat/climbForge.js): the first-person forge's own arm, fitted to the two
+  // paintings above and rendered with its hand opening in steps.
+  ...climbForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/CLIMB.json) from its own climbing arm, fitted to the two climbing paintings; no ARENA2 pixel in it']),
+  // The casting hands' forged frames (src/combat/castForge.js): the forge's own arm fitted to the classic casting hand's
+  // outline, and each element's light drawn from numbers (tools/sprite-forge/fpspell.py), only its colours read from
+  // the classic light
+  ...castForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/CAST.json) from its own casting arm and drawn light; only numbers (poses, colour ramps) taken from the classic casting archives; no ARENA2 pixel in it']),
+  // The running arms' forged frames (src/combat/runForge.js): the fists' own arm through a stride written from numbers
+  // (tools/sprite-forge/fprun.py), in every armour set; Daggerfall has no running arm, so no archive is read for them
+  ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
+  // The life skills' tools' forged frames (src/combat/toolForge.js): the forge's own tools, the Wood-Axe and the
+  // Pick-Axe in poses fitted to the battleaxe's and the warhammer's frames, the rest keyed by hand
+  ...toolTableFiles().filter((f) => !instrumentArt(f)).map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen and each frame\'s working point lands (tools/sprite-forge/fptools.py `point`); no ARENA2 data in it']),
+  ...toolForgeFiles().filter((f) => !instrumentArt(f)).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptools.py) from its own tools (lifetools.py) and its own climbing arm, modelled from numbers; only poses read from Daggerfall\'s frames; no ARENA2 pixel in it']),
+  // The bard's instruments (src/systems/instruments/): the forge's own instruments in its own climbing arms, keyed by
+  // hand (tools/sprite-forge/fpinstruments.py), and their pictures in the pack rendered from the same models
+  ...toolTableFiles().filter(instrumentArt).map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen (tools/sprite-forge/fpinstruments.py); no ARENA2 data in it']),
+  ...toolForgeFiles().filter(instrumentArt).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpinstruments.py) from its own instruments (instruments.py) in its own climbing arms, posed from numbers; no ARENA2 pixel in it']),
+  ...RUN_SETS.flatMap((set) => toolForgeFiles(set)).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpinstruments.py --armour) from its own instruments in its own arms, dressed in its own armour set (fparmour.py); no ARENA2 pixel in it']),
+  ...INSTRUMENT_ICON_FILES.map(({ file }) => [`public/art/${file}`, 'OURS - rendered by the forge (tools/sprite-forge/fpinstruments.py --icons) from its own instrument models, graded and outlined; no ARENA2 pixel in it']),
   ['public/art/held-map.png', "OURS - Mac's own painting of the held parchment (MAP0, 2026-09-18; the fourth painting, MAP-FIELD8, 2026-09-22); no ARENA2 pixel in it"],
+  // the held map's forged pictures (src/ui/heldMapForge.js): our own hands holding the sheet, fitted to Mac's painting
+  ['public/art/held-map-forge-sheet.png', 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/HELDMAP.json): its own sheet, fitted to Mac\'s painting of the held parchment; no ARENA2 pixel in it'],
+  ['public/art/held-map-forge-hands.png', 'OURS - the same render\'s own hands, a strip of their hold\'s frames (tools/sprite-forge/fpheld.py), laid over the held map\'s ink; no ARENA2 pixel in it'],
   // DISC22-C (2026-09-24): THE GRIMOIRE LOOT SHEET. Mac's own parchment for the classic skins' quick-loot panel under
   // the GrimoireUI pack ("The screenshot of the parchment is a spritesheet to be used for the loot menu (grimoire
   // UI)"), 106x180, cut at its two gold rules by ui/classicLootPanel.js.
@@ -92,6 +123,18 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/art/gun-idle.png', "OURS - Mac's own weapon art for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/gun-fire-sheet.webp', "OURS - Mac's own six-frame fire sheet for the gun lab (2026-09-19); no ARENA2 pixel in it"],
   ['public/art/hearth-offering.png', "OURS - the owner's own picture of the Hearth Offering at a door, a carved pumpkin on a stool under a lantern (OFFERING-ART, 2026-10-28), its pixels unchanged; no ARENA2 pixel in it"],
+  // the crossbow's frames: the owner's Crossbows Pack 1, Mithril's rendered from the owner's Crossbows.blend through the
+  // pack's own camera; each cell's stock past the frame's edge rendered from the same .blend
+  ...['iron', 'steel', 'silver', 'elven', 'dwarven'].map((m) => [`public/art/crossbow/crossbow-${m}.png`, "OURS - the owner's own crossbow frames (Crossbows Pack 1) laid side by side with their pixels unchanged, each stock carried past the frame's edge in a render of the owner's Crossbows.blend; no ARENA2 pixel in it"]),
+  ['public/art/crossbow/crossbow-mithril.png', "OURS - the Mithril crossbow of the owner's Crossbows.blend, rendered through the pack's own camera and frames, its stock past each frame's edge; no ARENA2 pixel in it"],
+  ...['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'].map((m) => [`public/art/crossbow/crossbow-${m}-pair.png`, "OURS - the owner's Crossbows.blend through the pack's own camera, each crossbow set farther off and to the side for a pair, its cycle's seven frames coloured onto the pack's own; no ARENA2 pixel in it"]),
+  // the crossbow's pictures, rendered from above out of the owner's Crossbows.blend, a metal apiece
+  ...['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril'].flatMap((m) => [
+    [`public/art/crossbow/crossbow-icon-${m}.png`, "OURS - the owner's Crossbows.blend rendered from above, scaled by area to the inventory's size; no ARENA2 pixel in it"],
+    [`public/art/crossbow/crossbow-doll-${m}.png`, "OURS - the same render hung muzzle down, the fist's gap cut across its stock (the right hand's doll layer); no ARENA2 pixel in it"],
+    [`public/art/crossbow/crossbow-doll-left-${m}.png`, "OURS - crossbow-doll mirrored (the left hand's doll layer); no ARENA2 pixel in it"],
+  ]),
+  ['public/art/crossbow/bolt-icon.png', "OURS - the bolt of the owner's Crossbows.blend rendered from above, scaled by area to an arrow's size; no ARENA2 pixel in it"],
   ['public/art/pistol-frames.png', "OURS - the owner's own six fire frames for the pistol lab (2026-10-21), laid side by side with their pixels unchanged; no ARENA2 pixel in it"],
   ['public/art/pistolet-icon.png', "OURS - the owner's own Dwarven Pistolet sprite (PISTOLET, 2026-10-21), its 24x17 pixels recovered from the owner's screenshot; the inventory picture as it is; no ARENA2 pixel in it"],
   ['public/art/pistolet-paperdoll.png', "OURS - pistolet-icon.png with the fist's gap cut across its grip, flipped left to right and tilted barrel-down toward the other hand (RotSprite, no new colour) by tools/pistoletArt.mjs (the right hand's doll layer); no ARENA2 pixel in it"],

@@ -592,8 +592,8 @@
   {
     "name": "PROF7-net-one-linen",
     "file": "src/net/recipeLaw.js",
-    "old": "    inputs: [[LINEN.key, 2]],",
-    "new": "    inputs: [[LINEN.key, 1]],",
+    "old": "      [LINEN.key, 1],\n      [PINE, 1],\n    ],\n    madeOf: 'Linen',",
+    "new": "      [LINEN.key, 1],\n    ],\n    madeOf: 'Linen',",
     "tests": [
       "test/net/prof7_law.test.js"
     ]
@@ -711,7 +711,7 @@
   {
     "name": "PROF7-trace-start-anywhere",
     "file": "src/systems/traceAct.js",
-    "old": "        if (held && aim && off(aim, points[0]) <= TRACE_ACT.startDeg) {",
+    "old": "        if (held && aim && off(aim, st.points[0]) <= TRACE_ACT.startDeg) {",
     "new": "        if (held && aim) {",
     "tests": [
       "test/net/prof7_law.test.js"
@@ -810,8 +810,8 @@
   {
     "name": "PROF7-host-hand-tanto",
     "file": "src/scenes/huntHost.js",
-    "old": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0 });",
-    "new": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0 });",
+    "old": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 113, material: 0, tool: 'knife' });",
+    "new": "export const KNIFE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'knife' });",
     "tests": [
       "test/systems/prof7_client.test.js"
     ]

@@ -317,8 +317,8 @@
   {
     "name": "GF2-VEINCRACKS-apart-only-at-the-first-blow",
     "file": "src/scenes/gatherHost.js",
-    "old": "    if (k.cracks && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }\n",
-    "new": "    if (k.cracks && !act.loose) { worked = t.node.key; }\n",
+    "old": "    if ((k.cracks || act.cutting) && !act.loose) { worked = t.node.key; if (!act.dungeon) restandAt(t.px, t.py); }\n",
+    "new": "    if ((k.cracks || act.cutting) && !act.loose) { worked = t.node.key; }\n",
     "tests": [
       "test/systems/gf2_veincracks.test.js"
     ]

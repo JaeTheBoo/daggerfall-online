@@ -6124,6 +6124,31 @@
   "tr": "24491e709c8e",
   "by": "claude-in-session"
  },
+ "instruments.lore.flute": {
+  "en": "6311e3cfc3a9",
+  "tr": "5d9f898dd3e1",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.lute": {
+  "en": "cf106336f53d",
+  "tr": "836d1e1a906e",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.recorder": {
+  "en": "5d8e6180365a",
+  "tr": "85976e40419f",
+  "by": "claude-in-session"
+ },
+ "instruments.lore.tambourine": {
+  "en": "80bd379a7145",
+  "tr": "c06618fe6eae",
+  "by": "claude-in-session"
+ },
+ "instruments.raised": {
+  "en": "7cc8f51b3baf",
+  "tr": "2d57da313439",
+  "by": "claude-in-session"
+ },
  "interior.setDown.buried": {
   "en": "8159ee0fda03",
   "tr": "4f12513b4b10",
@@ -14280,8 +14305,8 @@
   "by": "claude-in-session"
  },
  "prof.page.fire.sources": {
-  "en": "e66022046439",
-  "tr": "59af7e53fbdd",
+  "en": "ce78984df022",
+  "tr": "ea240e4cfb64",
   "by": "claude-in-session"
  },
  "prof.page.fire.take": {
@@ -14370,8 +14395,8 @@
   "by": "claude-in-session"
  },
  "prof.page.how.fishing": {
-  "en": "cdf5342293d4",
-  "tr": "fc64c56119a7",
+  "en": "55a8f37f79f9",
+  "tr": "17c577b45ebd",
   "by": "claude-in-session"
  },
  "prof.page.how.herbalism": {
@@ -14490,8 +14515,8 @@
   "by": "claude-in-session"
  },
  "prof.page.jewel.sources": {
-  "en": "85599156f76e",
-  "tr": "9adef5984137",
+  "en": "93da7e7c192b",
+  "tr": "a31012a6c6a7",
   "by": "claude-in-session"
  },
  "prof.page.jewel.stop": {

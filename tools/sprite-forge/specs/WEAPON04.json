@@ -1,0 +1,14 @@
+{
+ "archive": "WEAPON04.CIF",
+ "name": "Long blade, first person",
+ "weapon": "longblade",
+ "records": [
+  {"state": "Idle", "frames": 1, "canvas": [60, 86], "screen": [260, 114]},
+  {"state": "StrikeDown", "frames": 5, "canvas": [117, 200], "screen": [203, 0]},
+  {"state": "StrikeDownLeft", "frames": 5, "canvas": [275, 164], "screen": [45, 36]},
+  {"state": "StrikeLeft", "frames": 5, "canvas": [320, 129], "screen": [0, 71]},
+  {"state": "StrikeRight", "frames": 5, "canvas": [320, 129], "screen": [0, 71], "mirror": 3},
+  {"state": "StrikeDownRight", "frames": 5, "canvas": [275, 163], "screen": [0, 37], "mirror": 2},
+  {"state": "StrikeUp", "frames": 5, "canvas": [125, 118], "screen": [195, 82]}
+ ]
+}

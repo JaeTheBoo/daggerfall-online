@@ -101,8 +101,8 @@
   {
     "name": "TOUCH-HOLD-no-knife-use",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "  registerItemUseHandler(SKINNING_KNIFE.templateIndex, knifeUse);\n  const eat = (item, collection, ctx) => eatForagingFood(item, collection, ctx);",
-    "new": "  const eat = (item, collection, ctx) => eatForagingFood(item, collection, ctx);",
+    "old": "  registerItemUseHandler(SKINNING_KNIFE.templateIndex, knifeUse);\n  registerItemUseHandler(FISHING_ROD",
+    "new": "  registerItemUseHandler(FISHING_ROD",
     "tests": [
       "test/systems/fb1001_touchhold.test.js"
     ]

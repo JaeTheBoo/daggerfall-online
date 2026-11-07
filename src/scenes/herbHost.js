@@ -23,6 +23,8 @@
 //   Sickle's steady hand draws DFU's Tanto in the hand.
 // ═══════════════════════════════════════════════════════════════════
 import { fallingWeather } from '../systems/weather/weatherSim.js'; // AUDIT GATHER F7: rain wets the herbs
+import { basketHand, sickleHandFrame } from '../combat/toolForge.js'; // the Sickle's reap and the Basket's search in the hand
+import { onGround, markAt } from './gatherMarks.js'; // the Basket's finds on the patch's ground
 import { herbPatches, nodeKey, HERB_TABLES } from '../net/nodeLaw.js';
 import {
   tierOpen,
@@ -102,6 +104,37 @@ export function standPatches({
   }
   return out;
 }
+/** Where the Sickle cuts a plant, a share of its height up its stems; and the stems' half-width, a share of its width. */
+export const REAP_AT = Object.freeze({ up: 0.3, across: 0.18 });
+/** The Reap frame whose hook is seated round the stems: the rest hook in and draw back from there. */
+export const REAP_SEAT = 1;
+/** A plant's flat where none has stood yet (archive 254's herbs, at PATCH_SCALE), metres. */
+const PLANT_SIZE = Object.freeze({ w: 0.9, h: 0.9 });
+
+/**
+ * A patch's plants as the Sickle takes them: each its offset from the act's centre (`lift` over the patch's point) and
+ * its index among the patch's flats, `[dx, dy, dz, i]`, the nearest the eye first.
+ * @param {any} patch @param {number[]} eye @param {number[]} centre @param {number} [lift]
+ */
+export function plantsOf(patch, eye, centre, lift = 0.3) {
+  const [x0, , z0] = patch.local;
+  return patchFlats(patch)
+    .map(([x, , z], i) => [x - x0, -lift, z - z0, i])
+    .sort(
+      (a, b) =>
+        Math.hypot(centre[0] + a[0] - eye[0], centre[2] + a[2] - eye[2]) -
+        Math.hypot(centre[0] + b[0] - eye[0], centre[2] + b[2] - eye[2]),
+    );
+}
+
+/** The Sickle's mark on the plant it reaps: up its stems, as wide as they are. */
+export function reapMark(a, plant) {
+  const mark = a.marks?.[plant];
+  const size = a.plantSize ?? PLANT_SIZE;
+  const at = mark ? markAt(a.world, mark) : null;
+  return at ? { at: [at[0], at[1] + size.h * REAP_AT.up, at[2]], r: size.w * REAP_AT.across } : null;
+}
+
 /** A patch's flats: PATCH_FLATS base positions, one at its point and the rest in a ring turned by its slot. */
 export function patchFlats(patch) {
   const [x, y, z] = patch.local;
@@ -183,7 +216,7 @@ export function patchPlan({
 }
 
 /** The Sickle in the hand for the steady hand's length (FORAGE0 14.2): DFU's own Tanto, its idle frame. */
-export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0 });
+export const SICKLE_HAND = Object.freeze({ group: 'Weapons', templateIndex: 114, material: 0, tool: 'sickle' }); // the tanto's, till the Sickle's own frames are in (combat/toolForge.js)
 
 /** AUDIT GATHER F7 (Professions-Arc 5.3, section 55): rain wets the herbs - rain or thunder falling on the player (WET-FALL's
  *  one truth, systems/weather/weatherSim.js fallingWeather: the street's word, never the sim's over a dry spell) narrows the
@@ -244,6 +277,7 @@ export function herbKind({ book }) {
     gone,
     mark: (p) => (gone(p) ? null : PATCH_MARK), // NODE-MARKS: on the compass and lit while either harvest stands
     tools: Object.freeze([FT.Sickle, FT.Basket]), // TOOL-USE
+    cuts: true, // the Sickle's plants come down as it reaps (scenes/plantCut.js)
     where: () => actChecksRefusal(GROUND_WHERE, GROUND_WHERE_WORDS), // SETTLE-SAID
     /** PROF-MENU: the menu's title - the patch's herb. */
     nodeName: (p) => templateByIndex(p.herb)?.name ?? 'Herbs',
@@ -288,7 +322,20 @@ export function herbKind({ book }) {
         tool,
         profession: 'herbalism',
         label: plan.harvest === 'food' ? 'click the glint' : kind === 'steady' && !used ? keyLabel('Interact') : '',
-        hand: (a) => (a.harvest === 'herbs' && a.tool ? SICKLE_HAND : null),
+        // the Sickle's plants (each reaped in turn), or the Basket's finds on the ground
+        marks: (eye, centre) => (plan.harvest === 'food' ? onGround(eye, centre, 0.3) : plantsOf(p, eye, centre)),
+        hand: (a) => {
+          if (!a.tool) return null;
+          if (a.harvest !== 'herbs') return basketHand(a.act?.state, (i) => markAt(a.world, a.marks?.[i]));
+          const frame = sickleHandFrame(a.act?.progress ?? 0, a.marks?.length ?? 1);
+          const target = frame.plant >= 0 ? reapMark(a, frame.plant) : null;
+          return {
+            ...SICKLE_HAND,
+            state: frame.state,
+            frame: frame.frame,
+            ...(target ? { target, onto: REAP_SEAT } : {}),
+          };
+        },
         heldByUse: !!used && kind === 'steady', // TOOL-USE: the Sickle's Use holds the steady hand - keep still, no E held
         // AUDIT BAG1 B4: the material the herbs are, by the region the harvest names (the service's own key) - the Basket's
         // food is the service's roll, named nowhere

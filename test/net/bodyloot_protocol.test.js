@@ -50,7 +50,7 @@ import { setPref } from '../../src/systems/uiPrefs.js';
 import { setCarriedFilter } from '../../src/systems/peerWord.js';
 import { planStore, planTake, applyTransfer } from '../../src/systems/item/itemTransfer.js';
 import {
-  FOES_FULL_MS, PILE, PILE2, pieceOf, nameOf, GREAVES, SHORTSWORD, GOLD, BROADSWORD, PINE, clock, clone, playerEntity, restoreRandom, scene, lootWindow, choosing, census, misplaced,
+  FOES_FULL_MS, PILE, PILE2, pieceOf, nameOf, GREAVES, SHORTSWORD, GOLD, SABER, PINE, clock, clone, playerEntity, restoreRandom, scene, lootWindow, choosing, census, misplaced,
   plaque, saysEmpty, SETTLED_MS, run, runLive, leave, cross, offlineOwner, reloadOwner, settle, FOES_STALE_MS,
 } from './bodyLootHarness.mjs';
 
@@ -1121,7 +1121,7 @@ for (const where of WHERES) {
     assert.equal(w.takeAll().moved, 3, 'Take all moved all three rows (guard)');
     run(r.net, 3000);
     assert.deepEqual(misplaced(r), [], 'S1-2(a)/AC3: the reader claimed the places of the OLD body\'s pieces and was handed those old objects - the new body\'s pieces went to nobody');
-    for (const k of [GOLD, BROADSWORD, PINE]) assert.ok(heldBy(r.mac, k) >= 1, `S1-2(a)/AC3: Mac holds ${k}`);
+    for (const k of [GOLD, SABER, PINE]) assert.ok(heldBy(r.mac, k) >= 1, `S1-2(a)/AC3: Mac holds ${k}`);
     assert.deepEqual(onBody(r), [], 'and the new body is empty of shared pieces');
   });
 
@@ -1140,7 +1140,7 @@ for (const where of WHERES) {
     assert.ok(reasks.length >= 1, 'S1-2(b): Mac asked again, with the same id, after the reload and with the new body standing - the claim is kept for CLAIM_KEEP_MS (guard)');
     assert.equal(verdictsTo(r, r.mac).length, said, 'S1-2(b)/AC3: the reloaded owner JUDGED a re-ask made on his old body - it named no generation, or the old one, and he took it as a new claim on his new body\'s place');
     assert.deepEqual(r.rat.entity.items.map(pieceOf).sort(), r.body.map(pieceOf).sort(), 'S1-2(b)/AC3: the new body lost a piece to a claim made on the old one - it went to nobody');
-    assert.equal(heldBy(r.mac, GREAVES) + heldBy(r.mac, BROADSWORD) + heldBy(r.mac, PINE), 0, 'S1-2(b)/AC3: Mac was handed a piece for a claim the old page granted (the lifted object the claim gives back)');
+    assert.equal(heldBy(r.mac, GREAVES) + heldBy(r.mac, SABER) + heldBy(r.mac, PINE), 0, 'S1-2(b)/AC3: Mac was handed a piece for a claim the old page granted (the lifted object the claim gives back)');
     assert.ok(reasks.every((e) => e.data.g === oldG), `S1-2(b)/AC6: the re-ask names the generation of the body the claim was made on (${oldG}), not the body that stands now: ${JSON.stringify(reasks.map((e) => e.data.g))}`);
   });
 
@@ -1159,7 +1159,7 @@ for (const where of WHERES) {
     const w = lootWindow(r.mac);
     pressOpens(r, r.mac, w, 'S1-2(b)/AC2');
     run(r.net, oldAt + 5950 - clock.t);
-    assert.ok(w.take(choosing(BROADSWORD)), 'Mac takes the broadsword from the new body\'s window (guard)');
+    assert.ok(w.take(choosing(SABER)), 'Mac takes the saber from the new body\'s window (guard)');
     run(r.net, 50);   // the new claim is made at oldAt + 6000 and said: that first saying is lost, so it is next said at oldAt + 7000 - when the old claim is said for the third time
     assert.equal(lost, 1, 'the new claim was said, and the wire lost that first saying (guard)');
     run(r.net, 3000);
@@ -1173,7 +1173,7 @@ for (const where of WHERES) {
     assert.equal(round.find((e) => e.data.bq.some((c) => c.id === oldId))?.data.g, oldG, 'S1-2(b)/AC6: the old claim\'s frame names the generation of the body it was made on');
     assert.equal(round.find((e) => e.data.bq.some((c) => c.id === newId))?.data.g, digestG(r, r.since), 'S1-2(b)/AC6: and the new claim\'s frame the generation of the body that stands');
     assert.ok(verdicts.includes(newId), 'S1-2(b)/AC3: the new owner never judged the new claim');
-    assert.equal(heldBy(r.mac, BROADSWORD), 1, 'the new claim landed the broadsword, once');
+    assert.equal(heldBy(r.mac, SABER), 1, 'the new claim landed the saber, once');
     assert.deepEqual(misplaced(r), [], 'every piece of the new body in exactly one place');
     assert.equal(heldBy(r.mac, GREAVES), 0, 'and the old claim landed nothing');
   });
@@ -1230,24 +1230,24 @@ const heldOf = (p, piece) => p.entity.items.filter((it) => pieceOf(it) === piece
 for (const where of WHERES) {
   test(`AUDIT OUTDOOR-LOOT B1 [${where}]: a piece laid into a peer's body comes home at the close when the owner has LEFT - it was destroyed`, async () => {
     const s = await scene(where);
-    const mine = { ...PILE2()[1] };   // Mac's own broadsword - not a piece of Bob's body
-    assert.equal(pieceOf(mine), BROADSWORD);
+    const mine = { ...PILE2()[1] };   // Mac's own saber - not a piece of Bob's body
+    assert.equal(pieceOf(mine), SABER);
     s.mac.entity.items.push(mine);
     const w = lootWindow(s.mac);
     s.mac.press(s.keyOf(s.mac), w);
     assert.equal(w.opened.length, 1, 'the window opens (guard)');
     assert.ok(w.store(mine), 'the store moved (guard)');
     run(s.net, 100);
-    assert.equal(heldOf(s.mac, BROADSWORD), 0, 'the broadsword is in the window (guard)');
+    assert.equal(heldOf(s.mac, SABER), 0, 'the saber is in the window (guard)');
     leave(s.bob); run(s.net, 400);
     w.close();
     run(s.net, SETTLED_MS);
-    assert.equal(heldOf(s.mac, BROADSWORD), 1, `B1: Mac's own Broadsword is back in his pack (${heldOf(s.mac, BROADSWORD)})`);
+    assert.equal(heldOf(s.mac, SABER), 1, `B1: Mac's own Saber is back in his pack (${heldOf(s.mac, SABER)})`);
   });
 
   test(`AUDIT OUTDOOR-LOOT B1 [${where}]: a Stash all into a peer's body comes home whole when the owner went STALE under the window`, async () => {
     const s = await scene(where);
-    const mine = PILE2().slice(1).map((it) => ({ ...it }));   // Mac's own broadsword and pine branch
+    const mine = PILE2().slice(1).map((it) => ({ ...it }));   // Mac's own saber and pine branch
     s.mac.entity.items.push(...mine);
     const had = s.mac.entity.items.map(pieceOf).sort();
     const w = lootWindow(s.mac);

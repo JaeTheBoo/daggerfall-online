@@ -40,6 +40,7 @@ import {
   CURED_LEATHER,
   HARDENED_LEATHER,
   SKINNING_KNIFE,
+  FISHING_ROD,
   COUNTER_ONLY,
   CUT_STONE,
   MORTAR,
@@ -675,8 +676,9 @@ export const TAPESTRIES = Object.freeze([
 /** The pelts the skins are cut from: a fur's hide, never silk, chitin, scales, feathers or shell - DEX-HIDES (FIELD BUGS
  *  2026-10-20h): and the Wolf Pelt and the Boar Hide, Daggerfall Enemy Expansion's furs. */
 export const PELTS = Object.freeze(['hide:rat', 'hide:bat', 'hide:bear', 'hide:tiger', 'hide:wolf', 'hide:boar']);
-/** The Fishing-Net (FORAGE0 14.7): Foraging's 1603, 2 Linen Bolt, rank 0. */
-export const FISHING_NET_TEMPLATE = 1603;
+/** The Fishing Rod (professionLaw.js FISHING_ROD, 604): woven at the loom in the Fishing-Net's place - its line spun of a
+ *  Linen Bolt, its rod a Pine Plank - rank 0. */
+export const FISHING_ROD_TEMPLATE = FISHING_ROD.templateIndex;
 const tierOfKey = (key) => minedMaterial(key)?.tier ?? 1;
 /** @returns {Recipe} */
 function outfitting({
@@ -794,13 +796,16 @@ export const OUTFITTING_RECIPES = Object.freeze([
     ),
   ),
   outfitting({
-    id: 'fishingnet:linen',
-    name: 'Fishing-Net',
+    id: 'fishingrod:linen',
+    name: FISHING_ROD.name,
     kind: 'tool',
     family: 'tools',
-    templateIndex: FISHING_NET_TEMPLATE,
+    templateIndex: FISHING_ROD_TEMPLATE,
     tier: LINEN.tier,
-    inputs: [[LINEN.key, 2]],
+    inputs: [
+      [LINEN.key, 1],
+      [PINE, 1],
+    ],
     madeOf: 'Linen',
   }),
 ]);

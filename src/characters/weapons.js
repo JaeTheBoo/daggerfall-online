@@ -14,6 +14,7 @@ import { SKILLS } from '../systems/skills.js'; // GetWeaponSkillIDAsShort's retu
 import { SOUND } from '../systems/soundClips.js'; // F023: GetEquipSound's clips (soundClips is a leaf)
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE, PISTOLET_SPAN } from './thunderlockIds.js';
 import { HAND_WRAPS_TEMPLATE } from './handWrapsIds.js';
+import { CROSSBOW_TEMPLATE, CROSSBOW_SPAN } from './crossbowIds.js';
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js'; // RRI1: a custom weapon class answers its own skill, damage and equip sound (virtuals)   // the port's own weapon - a leaf, so no cycle (see the file)
 
 export const WEAPONS = Object.freeze({
@@ -81,6 +82,7 @@ export function equipSoundFor(item) {
       return SOUND.EquipStaff;
     case W.Short_Bow:
     case W.Long_Bow:
+    case CROSSBOW_TEMPLATE: // a bow's draw: Daggerfall has no crossbow clip
       return SOUND.EquipBow;
     default:
       return null; // SoundClips.None
@@ -135,6 +137,7 @@ const MIN_DAMAGE = new Map(
 export function weaponMinDamage(weapon) {
   if (weapon === THUNDERLOCK_TEMPLATE) return THUNDERLOCK_SPAN.min; // THE DEPARTURE, below
   if (weapon === PISTOLET_TEMPLATE) return PISTOLET_SPAN.min; // PISTOLET: the second gun's, the same departure
+  if (weapon === CROSSBOW_TEMPLATE) return CROSSBOW_SPAN.min; // the crossbow's own span, held once on its leaf
   const cls = customItemClass(weapon); // RRI1: GetBaseDamageMin
   if (cls?.baseDamageMin) return cls.baseDamageMin();
   const o = _damageOverride.min?.(weapon); // TryGetOverride("CalculateWeaponMinDamage") - RRI2's weaponBalance registers one
@@ -171,6 +174,7 @@ const MAX_DAMAGE = new Map(
 export function weaponMaxDamage(weapon) {
   if (weapon === THUNDERLOCK_TEMPLATE) return THUNDERLOCK_SPAN.max; // THE DEPARTURE, below
   if (weapon === PISTOLET_TEMPLATE) return PISTOLET_SPAN.max; // PISTOLET
+  if (weapon === CROSSBOW_TEMPLATE) return CROSSBOW_SPAN.max;
   const cls = customItemClass(weapon); // RRI1: GetBaseDamageMax
   if (cls?.baseDamageMax) return cls.baseDamageMax();
   const o = _damageOverride.max?.(weapon); // TryGetOverride("CalculateWeaponMaxDamage")
@@ -228,6 +232,7 @@ export function weaponSkillUsed(templateIndex) {
   // any of them learning that a new weapon exists.
   if (templateIndex === THUNDERLOCK_TEMPLATE) return SKILLS.Archery;
   if (templateIndex === PISTOLET_TEMPLATE) return SKILLS.Archery; // PISTOLET: fired, and it spends the Pellet - the same answer
+  if (templateIndex === CROSSBOW_TEMPLATE) return SKILLS.Archery; // loosed, and it spends bolts: a bow's skill
   if (templateIndex === HAND_WRAPS_TEMPLATE) return SKILLS.HandToHand; // HAND-WRAPS: the fists' own skill
   const cls = customItemClass(templateIndex); // RRI1: GetWeaponSkillUsed
   if (cls?.weaponSkillUsed) return SKILLS[cls.weaponSkillUsed];

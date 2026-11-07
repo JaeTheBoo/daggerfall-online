@@ -32,10 +32,15 @@ import { customWeaponImage } from './diverseWeapons/diverseWeaponsAssets.js'; //
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js'; // MetalTypes' names, for GetNameCifRci's suffix
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js'; // RRI1: GetWeaponType is a virtual a custom class answers
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../characters/thunderlockIds.js'; // the port's own weapon (a leaf - see the file)
+import { CROSSBOW_TEMPLATE } from '../characters/crossbowIds.js'; // the crossbow's numbers (a leaf)
+import { CROSSBOW_FEEL } from './crossbowFeel.js'; // its frame count
 import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the fists' weapon (a leaf)
 import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
+import { forgeBitmaps, LEFT_HAND } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
+import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 
 // WeaponTypes (DaggerfallUnityEnums), the animation-set ids.
 export const WEAPON_TYPES = Object.freeze({
@@ -68,6 +73,9 @@ export const WEAPON_TYPES = Object.freeze({
   // (combat/gun/pistoletArt.js), no WEAPON*.CIF.
   Pistolet: 19,
   Pistolet_Magic: 20,
+  // the crossbow: one-handed and paired as the Pistolet is, its frames its own (combat/crossbowArt.js), no WEAPON*.CIF
+  Crossbow: 21,
+  Crossbow_Magic: 22,
 });
 
 /** PISTOLET: is this weapon type one of the port's own guns - the Thunderlock or the Pistolet, plain or enchanted? The one
@@ -79,6 +87,13 @@ export const isGunType = (t) =>
   t === WEAPON_TYPES.Pistolet_Magic;
 /** PISTOLET: the Pistolet's types, plain or enchanted. */
 export const isPistoletType = (t) => t === WEAPON_TYPES.Pistolet || t === WEAPON_TYPES.Pistolet_Magic;
+/** The crossbow's types, plain or enchanted. */
+export const isCrossbowType = (type) => type === WEAPON_TYPES.Crossbow || type === WEAPON_TYPES.Crossbow_Magic;
+/** Any of the port's own ranged weapons with frames of their own - a gun or a crossbow: what the rig loads, draws and
+ *  holds out of ammunition as its own, never through a WEAPON*.CIF. */
+export const isShooterType = (type) => isGunType(type) || isCrossbowType(type);
+/** The one-handed ones a pair may hold, fired on the pistol lane's machines: the Pistolet and the crossbow. */
+export const isHandShooterType = (type) => isPistoletType(type) || isCrossbowType(type);
 
 // GetWeaponFilename, verbatim.
 export const WEAPON_FILE = Object.freeze({
@@ -220,11 +235,14 @@ const gunAnims = (n) =>
 export const THUNDERLOCK_ANIMS = gunAnims(THUNDERLOCK_STRIP.frames);
 /** The Pistolet's: its six (combat/gun/pistolStrip.js PISTOL_STRIP) - the table the Thunderlock's was. */
 export const PISTOLET_ANIMS = gunAnims(PISTOL_STRIP.frames);
+/** The crossbow's: its rest frame, and its cycle from the raise through the reload (combat/crossbowFeel.js). */
+export const CROSSBOW_ANIMS = gunAnims(CROSSBOW_FEEL.frames);
 
 /** GetWeaponAnims, verbatim routing. */
 export function getWeaponAnims(weaponType) {
   const T = WEAPON_TYPES;
   if (weaponType === T.Thunderlock || weaponType === T.Thunderlock_Magic) return THUNDERLOCK_ANIMS; // the port's own, ahead of the verbatim routing
+  if (weaponType === T.Crossbow || weaponType === T.Crossbow_Magic) return CROSSBOW_ANIMS; // its own frames' table
   if (weaponType === T.Pistolet || weaponType === T.Pistolet_Magic) return PISTOLET_ANIMS; // PISTOLET: an idle and six fire frames, AlignRight, every direction alike (THUNDERLOCK-ART2: its own table now - the Thunderlock plays seven)
   if (weaponType === T.Melee) return MELEE_ANIMS;
   if (weaponType === T.Dagger || weaponType === T.Dagger_Magic) return DAGGER_ANIMS;
@@ -260,6 +278,8 @@ export function plainWeaponType(type) {
       return T.Thunderlock;
     case T.Pistolet_Magic:
       return T.Pistolet;
+    case T.Crossbow_Magic:
+      return T.Crossbow;
     default:
       return type;
   }
@@ -285,6 +305,7 @@ export function weaponTypeForItem(item) {
     return isEnchanted(item) ? T.Thunderlock_Magic : T.Thunderlock;
   }
   if (item.templateIndex === PISTOLET_TEMPLATE) return isEnchanted(item) ? T.Pistolet_Magic : T.Pistolet; // PISTOLET: the same arm
+  if (item.templateIndex === CROSSBOW_TEMPLATE) return isEnchanted(item) ? T.Crossbow_Magic : T.Crossbow;
   const cls = customItemClass(item.templateIndex); // RRI1: an Archer's Axe swings the battleaxe sheet, a Light Flail the flail's
   if (cls?.weaponType) return T[cls.weaponType(isEnchanted(item))];
   let result;
@@ -384,6 +405,18 @@ export function frameToColor32(bmp, palette, dye) {
   return { width: bmp.width, height: bmp.height, colors };
 }
 
+/** A frame with another laid over it where that one is drawn (a layer's clear texels leave the frame under them).
+ *  Pure: answers `base`, changed in place, or as it was with nothing over it. @param {any} base @param {any} [top] */
+export function layFrame(base, top) {
+  if (!top) return base;
+  const b = new Uint8Array(base.colors.buffer),
+    topBytes = new Uint8Array(top.colors.buffer);
+  for (let offset = 0; offset < topBytes.length; offset += 4) {
+    if (topBytes[offset + 3]) b.set(topBytes.subarray(offset, offset + 4), offset);
+  }
+  return base;
+}
+
 /**
  * Load one weapon's full FP art: every record's frames baked with the
  * material's metal dye and uploaded. Returns
@@ -397,7 +430,15 @@ export async function loadFpsWeaponArt(
   weaponType,
   material = WEAPON_MATERIALS.Iron,
   item = null,
-  { customImage = customWeaponImage, plain = false } = {},
+  {
+    customImage = customWeaponImage,
+    plain = false,
+    forgeImage = undefined,
+    look = null,
+    hand = undefined,
+    handDye = null,
+    forgeLayer = undefined,
+  } = {},
 ) {
   // WEAPON-GLOW1: `plain` - the item's element shows, and Diverse Weapons is asked its plain set too
   const fileName = WEAPON_FILE[weaponType];
@@ -422,10 +463,59 @@ export async function loadFpsWeaponArt(
   // run. DFU's files are local and cost nothing; the port's are a fetch
   // each, so they go out as one batch.
   const customs = await customFrames(askName, metal, cif, customImage);
+  // the forge's frames stand in for the classic file's own (forgeFrames.js): read back to palette indices, so the
+  // metal dye and everything after it take them as they take the classic frame; a metal the forge shaped has its own
+  // `look(record)`: a record's own set of the forge's and the dye it takes (combat/fistArmour.js: the armour the fists
+  // wear). With a look, a record that has none is the plain frame: bare fists carry material 0, which names Iron.
+  const lookOf = (/** @type {number} */ record) => (look ? look(record) : null);
+  const forged = await forgeBitmaps(fileName, cif, palette, forgeImage, (record) =>
+    look ? (lookOf(record)?.set ?? null) : metal,
+  );
+  // a look in two layers (combat/bowLook.js: a bow under the hands in the gauntlets worn): the one over it is asked as
+  // its own alone, and laid on with its own dye
+  const overs = look
+    ? await forgeBitmaps(fileName, cif, palette, forgeImage, (record) => lookOf(record)?.over?.set ?? null, true)
+    : null;
+  // a weapon the forge draws in two layers (combat/handLayers.js): the hand in the worn gauntlets' set (`hand`; null
+  // bare), dyed as the fists' gauntlets are (`handDye`) or as the bare fists, under the weapon in its metal's make and dye
+  const layered =
+    hand !== undefined && !look
+      ? await forgeLayerFrames(fileName, cif, palette, {
+          hand,
+          metal,
+          handDye: hand ? handDye : BARE_HAND_DYE,
+          weaponDye: dye,
+          toColor32: frameToColor32,
+          ...(forgeLayer ? { ask: forgeLayer } : {}),
+        })
+      : null;
+  // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
+  // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
+  // look in two layers (a bow's) has none
+  const setOf = (/** @type {number} */ record) => (look ? (lookOf(record)?.set ?? null) : metal);
+  const leftFor = (/** @type {number} */ record) => !lookOf(record)?.over && forged[record].some(Boolean); // asked only where the forge drew it
+  const lefts = await forgeBitmaps(
+    fileName,
+    cif,
+    palette,
+    forgeImage,
+    (record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null),
+    true,
+  );
+  const sharedLefts = await forgeBitmaps(
+    fileName,
+    cif,
+    palette,
+    forgeImage,
+    (record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null),
+    true,
+  );
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
     const frames = [];
+    /** @type {any[]} */
+    const mirrored = [];
     for (let f = 0; f < cif.getFrameCount(r); f++) {
       const name = frameName(askName, r, f, metal);
       // a hit replaces THIS FRAME in the atlas and nothing else: the
@@ -435,12 +525,50 @@ export async function loadFpsWeaponArt(
       // TrueTextureSize is the module that draws it at its own size,
       // and that is the other lane.
       const custom = customs[r][f];
-      const c32 = custom ?? frameToColor32(cif.getDFBitmap(r, f), palette, dye);
-      frames.push(renderer.uploadTexture('img', custom ? `fpw:${name}` : `fpw:${fileName}:${material}:${r}:${f}`, c32));
+      const laid = custom ? null : (layered?.[r]?.[f] ?? null);
+      const own = laid ? null : forged[r][f];
+      const seen = own ? lookOf(r) : null;
+      const over = seen?.over ? (overs?.[r]?.[f] ?? null) : null;
+      const c32 =
+        custom ??
+        laid ??
+        layFrame(
+          frameToColor32(own ?? cif.getDFBitmap(r, f), palette, seen ? seen.dye : dye),
+          over && frameToColor32(over, palette, seen?.over?.dye ?? null),
+        );
+      const set = seen ? `${seen.set}${over ? `+${seen.over.set}` : ''}:` : '';
+      const key = custom
+        ? `fpw:${name}`
+        : laid
+          ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}`
+          : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}`;
+      frames.push(renderer.uploadTexture('img', key, c32));
+      const left = !custom && own && !over ? (lefts[r][f] ?? sharedLefts[r][f]) : null;
+      mirrored.push(
+        left
+          ? renderer.uploadTexture('img', `${key}:left`, frameToColor32(left, palette, seen ? seen.dye : dye))
+          : null,
+      );
     }
-    records.push({ width: size.width, height: size.height, frames });
+    records.push({ width: size.width, height: size.height, frames, ...(mirrored.some(Boolean) ? { mirrored } : {}) });
   }
-  return { weaponType, anims: getWeaponAnims(weaponType), records };
+  // a flail's chain swings as its bearer walks (combat/forgeSway.js): the forge's swing, where the idle worn is its own
+  const sway =
+    forged[0]?.[0] && !customs[0]?.[0] && !look
+      ? await forgeSwayFrames(
+          fileName,
+          palette,
+          (bmp, k) =>
+            renderer.uploadTexture(
+              'img',
+              `fpw:forge:${fileName}:${material}:sway:${k}`,
+              frameToColor32(bmp, palette, dye),
+            ),
+          metal,
+          forgeImage,
+        )
+      : null;
+  return { weaponType, anims: getWeaponAnims(weaponType), records, ...(sway ? { sway } : {}) };
 }
 
 /** TryImportCifRci's spelling for one frame - GetNameCifRci
@@ -565,7 +693,7 @@ export function fpsWeaponQuad(
   const rec = art.records[recordIdx];
   if (!rec) return null;
   const f = Math.min(frame, rec.frames.length - 1);
-  const tex = rec.frames[f];
+  const tex = flip ? mirroredTex(rec, f) : rec.frames[f]; // flipped, the frame lit for the left hand
   const scaleX = canvas.width / NATIVE_W;
   const scaleY = canvas.height / NATIVE_H;
   const w = rec.width * scaleX;
@@ -581,5 +709,9 @@ export function fpsWeaponQuad(
   const y = canvas.height - h - offsetHeight;
   // The mirror: rect.xMax .. -width (:388), i.e. u from 1 to 0.
   const src = flip ? { u0: 1, v0: 0, u1: 0, v1: 1 } : undefined;
-  return { tex, rect: { x, y, w, h }, uv: src, rec };
+  return { tex, rect: { x, y, w, h }, uv: src, rec, frame: f };
 }
+
+/** A record's frame `f` as it is drawn mirrored: the forge's left-hand frame where it has one (loadFpsWeaponArt), else
+ *  the frame itself. @param {any} rec @param {number} frame */
+export const mirroredTex = (rec, frame) => rec?.mirrored?.[frame] ?? rec?.frames?.[frame];

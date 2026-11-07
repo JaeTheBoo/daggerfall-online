@@ -142,7 +142,7 @@ test('TEX1 every door converts at the door: no module under src/ imports toColor
   assert.match(rd('src/combat/weapon/weaponWidgetAssets.js'), /return toScreenOrder\(await decodePng\(bytes\)\);/, 'the weapon widget (WW3), rows kept');
   assert.match(rd('src/combat/weapon/weaponWidgetAssets.js'), /try \{\n\s*return toScreenOrder\(tex\.rgba\(\)\);\n\s*\}/, '...and its BUNDLE arm keeps its rows too - the reader answers top-first (DWHD1)');
   assert.match(rd('src/systems/seasonsIliacBayAssets.js'), /const image = toColor32\(await decode\(bytes\)\);/, 'seasons');
-  assert.match(rd('src/systems/textureReplacement.js'), /toColor32\(await decode\(bytes\)\)/, 'M-TEX, which had it right all along');
+  assert.match(rd('src/systems/textureReplacement.js'), /toColor32\(entry\.look \? dfLook\(picture, 0, 0\) : picture\)/, 'M-TEX, which had it right all along');
   // the seasons re-wrap at the upload site is gone - H4's own law. AUDIT 05b A12: one site now, every host's
   // (world/naturePicture.js - world.js, exterior.js and the yards ask it)
   assert.match(rd('src/world/naturePicture.js'), /renderer\.uploadTexture\(archive, key, sib\.texture\.image, \{ mips: false, variant: '' \}\);/, 'the door\'s answer, handed over whole');
@@ -150,7 +150,7 @@ test('TEX1 every door converts at the door: no module under src/ imports toColor
     assert.ok(!/colors: (img|sib\.texture\.image)\.data/.test(rd(host)), `${host}: no re-wrap at the site`);
   }
   // the contract each torch door documents is the one it answers
-  assert.match(rd('src/systems/handheldTorches.js'), /loadSprite\(record, frame\) -> Promise<\{width, height, colors\} \| null>/);
+  assert.match(rd('src/systems/handheldTorches.js'), /loadSprite\(record, frame\) -> Promise<\{width, height, colors, key\?\} \| null>/);
   assert.match(rd('src/systems/seasonsIliacBayAssets.js'), /`\{ width, height, colors \}` RGBA in getColor32 \(bottom-up\) order/);
 });
 

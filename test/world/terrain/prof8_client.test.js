@@ -150,11 +150,11 @@ test('PROF8 act: gentle acts - no moment, a plain net after the wait; Esc - noth
 
 test('PROF8 plan and words: cast the net, or what it needs - the ground\'s refusal, the Stores\' room (CAP-OFF: never the account\'s forty); a school near said; the goods\' line names the species, as Raw Fish, with a Pearl and the scales; the refusal\'s words', () => {
   const base = { taken: false, counting: false, hauls: 3, rank: 12, storesFull: false };
-  assert.deepEqual(fishPlan(base), { harvest: 'fish', verb: 'Cast the net', rest: 'Fishing 12', ready: true });
+  assert.deepEqual(fishPlan(base), { harvest: 'fish', verb: 'Cast the line', rest: 'Fishing 12', ready: true });
   assert.equal(fishPlan({ ...base, school: 'a school rises 14 m north' }).rest, 'Fishing 12 - a school rises 14 m north');
   // PIN MOVED (ANY-HOUR, 2026-10-01, Mac: "Remove the time limit for professions. Should be available at any time"): the
   // ground's words were the daylight's too ("the fish bite by daylight (07:00-17:59)"); now a settlement's
-  assert.deepEqual(fishPlan({ ...base, where: NET_WHERE_WORDS.town }), { harvest: 'fish', verb: 'Cast the net', rest: 'not in a settlement', ready: false });
+  assert.deepEqual(fishPlan({ ...base, where: NET_WHERE_WORDS.town }), { harvest: 'fish', verb: 'Cast the line', rest: 'not in a settlement', ready: false });
   assert.equal(NET_WHERE_WORDS.daylight, undefined, 'no hour has words');
   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): forty hauls said 'Fishing 12 - 40 of 40 hauls today'
   assert.deepEqual(fishPlan({ ...base, hauls: 400, cap: 40 }), fishPlan(base), 'a day past the old forty: the cast as ready');
@@ -240,7 +240,7 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     const rank = () => 7;
     const specs = () => ({ 50: 'angler', 100: null });
     const plan = k.plan(cast, { rank, keyLabel: () => 'E' });
-    assert.deepEqual([plan.verb, plan.rest, plan.ready, plan.profession], ['Cast the net', 'Fishing 7', true, 'fishing']);
+    assert.deepEqual([plan.verb, plan.rest, plan.ready, plan.profession], ['Cast the line', 'Fishing 7', true, 'fishing']);
     // PIN MOVED (ANY-HOUR): 21:00 put the daylight's words on the prompt; now the net is cast by night
     w = world({ hour: 21 });
     assert.deepEqual([k.plan(cast, { rank, keyLabel: () => 'E' }).rest, k.plan(cast, { rank, keyLabel: () => 'E' }).ready], ['Fishing 7', true], 'by night as by day');
@@ -254,9 +254,9 @@ test('PROF8 kind: the plan (the page\'s rank, the ground\'s words - CAP-OFF: no 
     assert.deepEqual([a.harvest, a.profession, a.label, a.ask], ['fish', 'fishing', 'E', { climate: WOODS, region: 17 }]);
     assert.equal(a.tool, NET);
     assert.deepEqual(k.tally(), { n: 5 });   // PIN MOVED (CAP-OFF): the account's day against no cap - it was { n: 5, cap: 40 }
-    assert.equal(k.actNote({ clean: true }), ' (a full net)');
+    assert.equal(k.actNote({ clean: true }), ' (a fine catch)');
     assert.equal(k.actNote({ clean: false, why: 'missed' }), ' (the tug missed: a plain haul)');
-    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (the net slipped: a plain haul)');
+    assert.equal(k.actNote({ clean: false, why: 'slipped' }), ' (the line slipped: a plain haul)');
     assert.equal(k.title(), 'Angler');
   } finally { setForagingHost(prev); }
 });
@@ -328,7 +328,7 @@ test('PROF8 meter: each phase its words - wind (the throw it makes), the wait (o
   const meter = () => document.body.querySelector('.prof-meter');
   const a = createFishAct({ rng: () => 0.5, schoolAt: () => 0 });
   hud.setMeter(a, 'E');
-  assert.match(meter().textContent, /hold E to wind the net, let go to throw it \(3 m\)/);
+  assert.match(meter().textContent, /hold E to draw the rod back, let go to cast \(3 m\)/);
   throwFor(a, 0.3);
   a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {}); a.tick(0.05, {});
   hud.setMeter(a, 'E');

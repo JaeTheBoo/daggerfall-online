@@ -28,18 +28,24 @@ import { eotbBody } from '../../player/eyeOfTheBeholder/eotbBody.js';   // EOTB5
 import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
 import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the transformed rig's claws
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
+import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
+import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
+import { bowLookOf, bowLookKey } from '../bowLook.js';   // each bow type its own first-person frames
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
 import { setItemFields } from '../../systems/item/itemTemplates.js';   // MW-EARLY: a save's items as the restore reads them
 import { dfWornEquipment } from '../../formats/morrowind/mwItemMap.js';   // MW-D32
 import { ownWerewolfSkin } from '../../systems/ownGlyphs.js';   // SHADOW-FANG: the skin my own werewolf wears
 import { ARMOR_ENUM } from '../enemyEquipment.js';   // MW-D32
-import { loadFpsWeaponArt, drawFpsWeapon, fpsWeaponQuad, weaponTypeForItem, WEAPON_TYPES, fpLightingOn, WEAPON_FILE, plainWeaponType, isGunType, isPistoletType } from '../fpsWeapon.js';
+import { loadFpsWeaponArt, drawFpsWeapon, fpsWeaponQuad, weaponTypeForItem, WEAPON_TYPES, fpLightingOn, WEAPON_FILE, plainWeaponType, isGunType, isPistoletType, isCrossbowType, isShooterType } from '../fpsWeapon.js';
 import { isHandWraps } from '../../characters/handWrapsIds.js';   // HAND-WRAPS: the fists' weapon
+import { createChainSwing, wearSway } from '../forgeSway.js';   // a flail's chain swings as its bearer walks
 import { spriteGlow, meshGlow, fistGlow } from '../../systems/weaponGlow.js';   // WEAPON-GLOW1: the held weapon's element, as each hand shows it
 import { loadThunderlockArt } from '../thunderlockArt.js';
 import { THUNDERLOCK_NUM_FRAMES } from '../../characters/weaponStates.js';   // THUNDERLOCK-ART2's audit: the cycle's length, never a literal six
 import { loadPistoletArt } from '../gun/pistoletArt.js';   // PISTOLET: the second gun's strip
+import { loadCrossbowArt } from '../crossbowArt.js';   // the crossbow's own strips, one a metal
+import { CROSSBOW_FEEL, CROSSBOW_SFX } from '../crossbowFeel.js';
 import { createPistolLane } from '../gun/pistolLane.js';   // PISTOL-PORT: one Pistolet or a pair on the pistol lab's own frame, the module the rig wires (HOST-SPLIT)
 import { createRecoil, GUN_FEEL, PISTOLET_FEEL, gunPitch, muzzleGlow, MUZZLE_CURVE, THUNDERLOCK_MUZZLE_CURVE, GUN_TICK_SECONDS, armGunPose, RELOAD_CLOSE_LEAD } from '../gun/gunFeel.js';   // AUDIT FIELD-GUN-MW F1: the flash's own clock under the arm; MW-GUN-FEEL: the arm's kick and reload
 import { createGunRig, gunRigStep, gunWidgetSettings, gunMotion, gunFrameRect } from '../gun/gunViewmodel.js';   // FIELD-GUN12: the PROTOTYPE's frame, run rather than resembled
@@ -53,8 +59,10 @@ import { installThunderlockSounds, SFX as TL_SFX } from '../../systems/thunderlo
 // separate component in DFU and a separate module here, drawn by the
 // same rig because this is the one surface every FPS-weapon host
 // already mounts - so wiring it here wires all four at once.
-import { fpsSpellCasting, loadSpellCastArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
+import { fpsSpellCasting, loadSpellCastArt, attachCastForgeArt, drawSpellCastHands, magicAnimFilename, readiedHandsFrame, castReleaseS, castEndS } from '../fpsSpellCasting.js';   // RSH1: the readied hands; RPT1026-MISC CAST-PACE: the spell's moment; MW-SHOT-PACE: the hands' end
 import { createClimbHands, climbLens } from '../climbHands.js';   // CLIMB-HANDS: the classic lane's hands on the wall; II: the lens they are pinned through
+import { createToolHands } from '../toolArt.js';   // the life skills' tools in the hand
+import { toolClipHand } from '../toolForge.js';
 import { fieldOfView } from '../../ui/viewSettings.js';   // CLIMB-HANDS II: the world's own field of view, the hands' lens
 // MW-D8: the classic sprite is still the DEFAULT and still the fallback,
 // and runs untouched otherwise. The Morrowind arm below is an opt-in
@@ -86,6 +94,8 @@ import { rriNativeMaterialValue } from '../../systems/roleplayRealismItems/rriIt
 import { riddenHorseLook } from '../../systems/horse/horseCoats.js';   // COATS1: the sprite body's mount wears the ridden horse's look   // AUDIT 68 S09-v-shield-material-ignored: the port's one NativeMaterialValue
 import { ownMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: my mount look on my body's horse
 import { createHandheldTorches, isHeldLight } from '../../systems/handheldTorches.js';   // HT1: Handheld Torches' component, one per rig beside the widget; TORCH-VIS: and its own light test
+import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the mod's own torch hand, behind the forge's
+import { torchSprites, shieldSprites } from '../heldForge.js';   // the forge's torch and shields in the left hand, in the gauntlets worn
 import { lanternAtWaist } from '../../systems/playerTorch.js';   // HT-WAIST: a lantern hung at the waist is in no hand - the ladder, the Morrowind body and the sprite ask the one question
 import { liveVampirism } from '../../systems/racialLive.js';   // PORTRAIT3D: a vampire's body wears the race's vampire head
 import { isTransformedLycanthrope, liveLycanthropy } from '../../systems/lycanthropy.js';   // WW1: Weapon Widget's FPSWeaponClone, beside the machine; AUDIT-EOTB2: the sprite's form
@@ -110,6 +120,8 @@ import { techniqueHands } from '../technique/techniqueFx.js';   // TECH-FX: a te
 import { playerHarmedWithin } from '../../systems/harmMark.js';   // RIFLE-STANCE: a foe's harm on the player - the fight a long gun's aim reads
 import { RIFLE_EASE } from '../gun/rifleStance.js';
 import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a held weapon's look
+import { keepInstrument, instrumentHand, heldInstrument } from '../../systems/instruments/instrumentPlay.js';   // INSTRUMENTS: the one up, in both hands
+import { installInstrumentKeys } from '../../ui/instrumentKeys.js';   // INSTRUMENTS: its eight note keys
 
 /**
  * TR2: THE ARMS-BUILD OPTS, ONE HOME. The pause card and the Test
@@ -503,11 +515,13 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   /** FPSWeapon's handedness mirror, as the lab's `flip` switch. */
   const handedFlip = () => getInt('Controls', 'Handedness', 0, 3) === 1;
   /** PISTOLET: ANY of the port's own guns - the name is the first one's, and every reader of it asks of a gun. */
-  const thunderlockHeld = () => isGunType(weaponTypeForItem(playerWeapon.weapon));
-  /** PISTOLET: the held gun's own row, sounds and widget tuning - the Thunderlock's GUN_FEEL or the Pistolet's. */
+  const thunderlockHeld = () => isShooterType(weaponTypeForItem(playerWeapon.weapon));   // and the crossbow: frames of its own on the same lane
+  /** A crossbow up: the one in use, or a pair's (the pistol lane's machines carry its kind). */
+  const crossbowHeld = () => isCrossbowType(weaponTypeForItem(playerWeapon.weapon)) || playerWeapon.pistols?.kind === 'crossbow';
+  /** PISTOLET: the held gun's own row, sounds and widget tuning - the Thunderlock's GUN_FEEL, the Pistolet's or the crossbow's. */
   const pistoletHeld = () => isPistoletType(weaponTypeForItem(playerWeapon.weapon)) || !!playerWeapon.pistols;   // MIXED-PAIR: a blade-and-gun pair's Pistolet whichever hand strikes
-  const heldFeel = () => (pistoletHeld() ? PISTOLET_FEEL : GUN_FEEL);
-  const heldSfx = () => (pistoletHeld() ? PL_SFX : TL_SFX);
+  const heldFeel = () => (crossbowHeld() ? CROSSBOW_FEEL : pistoletHeld() ? PISTOLET_FEEL : GUN_FEEL);
+  const heldSfx = () => (crossbowHeld() ? CROSSBOW_SFX : pistoletHeld() ? PL_SFX : TL_SFX);
   const installGunSounds = () => { installThunderlockSounds(audio); installPistoletSounds(audio); };
   /** PISTOL-PORT: a Pistolet up - one, or a pair - firing on the pistol lab's own machines (combat/playerWeapon.js
    *  `pistols`), and each hand's frame on the page's own (combat/gun/pistolLane.js). The Thunderlock keeps its own path. */
@@ -665,22 +679,30 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // fall back to.
   const shield = createShieldWidget({ textures: shieldWidgetTextures, audio });
   const climbHands = createClimbHands({ renderer });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
+  const toolHands = createToolHands({ renderer, palette: () => palette });   // the life skills' tools, the forge's own (combat/toolArt.js)
+  installInstrumentKeys();   // INSTRUMENTS: once a page, the first rig's: the note keys while one is up
   let _shieldTime = 0;   // SW1: Unity's Time.time, for the bob's phase
   // SW1: the sprite, uploaded once per index and kept. The door answers
   // a promise, so the first frame that wants a sprite asks for it and
   // draws nothing; the next one that has it draws. Same shape as the
   // sibling's custom-texture cache.
   const _shieldTex = new Map();
+  const _shieldShown = new Map();   // each sprite's look last asked
+  // the forge's shield in its metal and the gauntlets worn (combat/heldForge.js), the mod's picture behind it: each look
+  // its own texture, so a new shield or new gauntlets load again
+  const shieldArt = shieldSprites({ palette, slots: () => entity?.equip?.slots, item: () => entity?.equip?.slots?.[EQUIP_SLOTS.LeftHand] && drawnPiece(entity.equip.slots[EQUIP_SLOTS.LeftHand]), fallback: shieldWidgetImage });
   function shieldTextureFor(index) {
     if (!renderer || !(index >= 0)) return null;
-    if (!_shieldTex.has(index)) {
-      _shieldTex.set(index, null);
-      shieldWidgetImage(index).then((img) => {
+    const key = shieldArt.key(index);
+    if (!_shieldTex.has(key)) {
+      _shieldTex.set(key, _shieldTex.get(_shieldShown.get(index)) ?? null);   // the last look drawn while the new one loads
+      shieldArt.image(index).then((img) => {
         if (!img) return;
-        _shieldTex.set(index, renderer.uploadTexture('img', `sw:${index}`, img));
+        _shieldTex.set(key, renderer.uploadTexture('img', `sw:${index}${img.key ? `:${img.key}` : ''}`, img));
       }).catch((e) => console.warn('[shield widget] texture load failed', index, e));
     }
-    return _shieldTex.get(index);
+    _shieldShown.set(index, key);
+    return _shieldTex.get(key);
   }
   /** The widget's blit: DaggerfallUI.DrawTextureWithTexCoords, at the
    *  weapon's own tint. */
@@ -724,7 +746,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   // machine, and its Update / LateUpdate run where the widget's do. The
   // pool it drops into is the host's (scenes/droppedTorches.js), which
   // hands a picked-up light back through receivePickedUp.
-  const handheld = createHandheldTorches({ audio, say, torches, dropRefusal });   // HOUSE-DROP: the host's word against a light on its floor
+  const handheld = createHandheldTorches({ audio, say, torches, dropRefusal, ...torchSprites({ palette, slots: () => entity?.equip?.slots, fallback: modTorchSprite }) });   // HOUSE-DROP: the host's word against a light on its floor
   const handheldOn = () => modSetting('handheld-torches', 'Enabled');
   let _handheldBound = null;
   // AUDIT 66 F8: THE COMPONENT'S OWN TEARDOWN HAD NO CALLER. It holds
@@ -753,6 +775,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     else if (_lastEye) { _lastEye[0] = pos[0]; _lastEye[1] = pos[1]; _lastEye[2] = pos[2]; } else _lastEye = [pos[0], pos[1], pos[2]];
   };
   let _climbLower = 0;   // CLIMB4: the viewmodel lowered for the climb, 0 (in the hand) .. 1 (gone) - climbLower()
+  const chainSwing = createChainSwing();   // where a flail's ball hangs, stepped by the walk (combat/forgeSway.js)
   let _climbing = false;   // CLIMB4: the last frame's climb (the touch button's swing reads it)
   // MW-D8. `camera` is REQUIRED for the Morrowind arm and there is no
   // fallback: a host that does not pass one gets the classic sprite and
@@ -966,7 +989,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // this test sits ahead of the palette guard: a Thunderlock draws
     // in a host that has not loaded ARENA2's palette yet, and a
     // classic weapon still cannot.
-    const thunderlock = isGunType(type);   // PISTOLET: either gun
+    const thunderlock = isShooterType(type);   // PISTOLET: either gun, or the crossbow
     if (!thunderlock && !palette) return null;
     // DW1: the key carries the name the atlas is ASKED by. Under Diverse
     // Weapons a longsword and a broadsword are the same WEAPON_TYPE with
@@ -982,19 +1005,26 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // keys by the name the atlas is asked by: the mod's per-template art
     // is what the mod is for, and its author's tables are honoured over
     // DFU's cache slot.
-    const gilded = thunderlock && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
+    const gilded = isGunType(type) && item?.rarity === 'gilded';   // GILDED1: the Hourlock's frames in gold leaf (thunderlockArt.js gildFrame)
     const key = `${type}:${item?.material ?? 0}:${thunderlock ? (gilded ? 'gilded' : '') : atlasFileName(item, WEAPON_FILE[type] ?? '', undefined, plain ? false : undefined)}`;
-    if (!cache.has(key)) {
-      cache.set(key, null);
-      (isPistoletType(type)
+    const worn = fistArmourOf(entity?.equip?.slots);   // the gauntlets and boots worn: the fists and kicks show them, a bow's hands its gauntlets
+    const fist = type === WEAPON_TYPES.Melee ? worn : null;
+    const gauntlets = fist ? null : fistRecordLook(worn, 0);   // the gauntlets a weapon's hand wears and their dye, as a punch's (combat/handLayers.js)
+    const hand = fist ? undefined : gauntlets?.set ?? null;
+    const atlas = fist ? `${key}:${fistArmourKey(fist)}` : `${key}${bowLookKey(item, worn)}:${hand ?? ''}`;   // a bow by its type, metal and gauntlets too (combat/bowLook.js)
+    if (!cache.has(atlas)) {
+      cache.set(atlas, null);
+      (isCrossbowType(type)
+        ? loadCrossbowArt(renderer, { material: item?.material ?? 1, magic: type === WEAPON_TYPES.Crossbow_Magic })   // its metal's own strip, undyed
+        : isPistoletType(type)
         ? loadPistoletArt(renderer, { magic: type === WEAPON_TYPES.Pistolet_Magic, gilded })   // PISTOLET: its own strip
         : thunderlock
         ? loadThunderlockArt(renderer, { magic: type === WEAPON_TYPES.Thunderlock_Magic, gilded })
-        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain }))
-        .then((art) => cache.set(key, art))
-        .catch((e) => console.warn('[weaponRig] art load failed', key, e));
+        : loadFpsWeaponArt(fetchBytes, palette, renderer, type, item?.material ?? 0, item, { plain, look: fist ? ((record) => fistRecordLook(fist, record)) : bowLookOf(item, worn), hand, handDye: gauntlets?.dye ?? null }))
+        .then((art) => { cache.set(atlas, art); if (fist && art) return attachRunArt(art, palette, renderer, fist, { material: item?.material ?? 0 }); })   // the running arms in the fists' own armour (combat/runForge.js)
+        .catch((e) => console.warn('[weaponRig] art load failed', atlas, e));
     }
-    return cache.get(key);
+    return cache.get(atlas);
   }
 
   /**
@@ -1013,7 +1043,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     if (!spellCache.has(element)) {
       spellCache.set(element, null);
       loadSpellCastArt(fetchBytes, palette, renderer, element)
-        .then((art) => spellCache.set(element, art))
+        .then((art) => { spellCache.set(element, art); if (art) return attachCastForgeArt(art, palette, renderer, element); })   // the forge's hands over the classic ones once in
         .catch((e) => console.warn('[weaponRig] spell anim load failed', element, e));
     }
     return spellCache.get(element);
@@ -1188,7 +1218,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // a table. The clip is the lock-up clack the reload already
       // closes on - a breech coming home is what this weapon does
       // instead of a scabbard, going out and coming back alike.
-      if (thunderlockHeld()) {
+      if (thunderlockHeld() && !crossbowHeld()) {   // a crossbow is drawn as a bow is (equipSoundFor)
         if (!_tlSounds) { _tlSounds = true; installGunSounds(); }
         audio.playOneShot(heldSfx().close, heldFeel().sfxVolume * 0.95, gunPitch(undefined, heldFeel()));
       } else {
@@ -1273,7 +1303,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
         _tlFlashClock = 0; _tlShotAt = m.now;
       }
       if (entity) {
-        entity._thunderlockFlash = playerWeapon.sheathed ? 0 : (armShoots ? flashFromClock(dt) : pistols.glow(p));
+        entity._thunderlockFlash = playerWeapon.sheathed || !(feel.flashLight > 0) ? 0 : (armShoots ? flashFromClock(dt) : pistols.glow(p));   // a crossbow lights nothing
         entity._thunderlockFlashSide = pistols.flipOf(p, pistols.brightest(p), handedFlip()) ? -1 : 1; entity._thunderlockFlashRange = feel.flashRange;
       }
       // AUDIT PISTOL-PORT: under the arm a shot's bang waits for the arm's release (MW-D42) - its breech never opens before
@@ -1349,6 +1379,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // state on the page's frame (combat/gun/pistolLane.js): its own machine's picture, its own rig, spring and guard, the
     // left in the mirror. With no Pistolet up, the Thunderlock, exactly as it was.
     const ph = hand ? pistols.hands[hand] : null;
+    if (ph) art = pistols.artOf(playerWeapon.pistols, art);   // a pair's crossbow: its own smaller strip, clear of the other hand
     const shot = ph ? { record: ph.firing ? 1 : 0, frame: ph.frame } : { record: m.state === 'Idle' ? 0 : 1, frame: m.frame };
     const rec = art.records[shot.record];
     if (!rec) return;
@@ -1523,6 +1554,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
    *  own weapon at zero pellets never sheathed and fired in silence -
    *  a trigger that does nothing and says nothing, which is the worst
    *  of both. The classic weapon's classic line is untouched. */
+  const noAmmoLine = (type) => (isCrossbowType(type) ? t('combat.noBolts', 'You have no bolts.') : t('combat.noPellets', 'You have no pellets.'));   // what a dry shooter is out of
   let _dryGunSaid = false;   // AUDIT MIXED-PAIR L4-8: a dry mixed pair's gun, said once
   function bowArrowGuard() {
     if (playerWeapon.sheathed) return;
@@ -1530,14 +1562,14 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // AUDIT MIXED-PAIR L4-8: and the gun's want is SAID, once as it runs dry (or is drawn dry), as a lone gun's is -
       // FPSWeapon's own line - with nothing put away: a gun that never fires and never says why is a gun that is broken
       const dry = !hasAmmoFor(entity.items, playerWeapon.handItem(playerWeapon.gunHand));
-      if (dry && !_dryGunSaid) setMidScreenText(t('combat.noPellets', 'You have no pellets.'));
+      if (dry && !_dryGunSaid) setMidScreenText(noAmmoLine(weaponTypeForItem(playerWeapon.handItem(playerWeapon.gunHand))));
       _dryGunSaid = dry;
       return;
     }
     _dryGunSaid = false;
     const weapon = playerWeapon.weapon;
     const type = weaponTypeForItem(weapon);
-    const ranged = type === WEAPON_TYPES.Bow || isGunType(type);   // PISTOLET: either gun
+    const ranged = type === WEAPON_TYPES.Bow || isShooterType(type);   // PISTOLET: either gun, or the crossbow
     if (!ranged) return;
     if (hasAmmoFor(entity.items, weapon)) return;
     playerWeapon.sheathed = true;
@@ -1545,7 +1577,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     // queue - and `say` here is shared with the shield refusal below,
     // which really is a PopupMessage, so this line takes the label
     // directly rather than re-pointing the sink.
-    setMidScreenText(type === WEAPON_TYPES.Bow ? localizedText('youHaveNoArrows', 'You have no arrows.') : 'You have no pellets.');
+    setMidScreenText(type === WEAPON_TYPES.Bow ? localizedText('youHaveNoArrows', 'You have no arrows.') : noAmmoLine(type));
   }
 
   /**
@@ -1929,6 +1961,16 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // rather than cutting (CLIMB_LOWER_TAU): the hands leave the hilt for the stone and come back to it.
       const camNow = camera?.() ?? null;
       const climbing = _climbing = !!camNow?.climbing;
+      // INSTRUMENTS: one up takes both hands, the weapon put away silently as it rises;
+      // drawing a weapon, readying a spell, a climb, an act's tool or the instrument leaving the pack lowers it
+      keepInstrument({
+        sheathed: playerWeapon.sheathed,
+        sheathe: () => { if (!playerWeapon.sheathed) playerWeapon.toggleSheath(); },
+        spell: spellArmed() || fpsSpellCasting.isPlayingAnim,
+        climbing,
+        act: !!actTool(),
+        carried: !entity || !heldInstrument() || (entity.items ?? []).includes(heldInstrument()?.item),
+      });
       // AUDIT CLIMB-HANDS: THE WEAPON AND THE HANDS ARE NEVER ON THE SCREEN TOGETHER. The weapon stays down while a hand
       // shows (it comes back once they are off the screen) and the hands come up once it is half down
       // (CLIMB_HANDS_AFTER). The classic lane's alone: the Morrowind arms and the third-person body take the climb
@@ -2145,6 +2187,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       keepEye(cam?.pos);
       const frameMotion = { grounded: mv.grounded !== false, crouching: !!mv.crouching, riding: !!mv.riding, standing: !!mv.standing, speedRatio: ratio, baseSpeed: base, localVel };
       stepTwoHands(dt, mv, localVel, { climbing, handsLane });   // TWO-HANDS: the strike's hand, the guard, the running hands
+      wearSway(c && artFor(playerWeapon.weapon), chainSwing.step(dt, frameMotion));   // the idle worn where the ball hangs
       // AUDIT 27h S3b: THE SWITCHED-OFF FRAME IS COUNTED AT THE GATE, NOT INSIDE IT. S3 counted it as the `else` of the
       // shield's own lateUpdate below, inside this block - and a profile with the Shield Widget alone (SW1-FEED's) shuts
       // the whole block when the switch goes off, so nothing counted and the widget switched back on showed the shield it
@@ -2360,9 +2403,12 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // is asked by). The shield, the torch hand and the weapon are down for the act's length, as the held map's
       // classic lane takes them (MAP-WEAPON). Above every sheathe gate: a sheathed player still holds the Sickle. The
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
-      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() : null;
+      const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? instrumentHand() ?? toolClipHand() : null;   // INSTRUMENTS: an instrument in both hands, the tools' art drawing it
       if (tool) {
-        const toolArt = artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
+        // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon
+        const view = tool.line || tool.target || tool.free ? { cam: camera?.(), fov: fieldOfView(), viewport: renderer?.worldViewportRect ?? null, aspect: renderer?.worldProjAspect ?? null } : null;   // the rod's float, and a tool's mark, seen through the world's lens
+        if (toolHands.draw(c, tool, { tint: fpTint, view, armour: fistArmourOf(entity?.equip?.slots) })) return;   // an instrument in the gauntlets worn
+        const toolArt = tool.templateIndex == null ? null : artFor(tool);   // an act never plays under a window (the host's own gate), so no held map is up here
         // PROF2: the act says the frame - the Pick-Axe's StrikeDown on each swing (scenes/mineHost.js pickHandFrame), else
         // the idle frame (the steady hand does not swing)
         if (toolArt) drawFpsWeapon(renderer, c, toolArt, tool.state ?? 'Idle', tool.frame ?? 0, { tint: fpTint });

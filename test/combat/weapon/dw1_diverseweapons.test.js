@@ -120,7 +120,7 @@ test('DW1: the atlas asks by the per-template name under the flag, and by the cl
   assert.match(fp, /const name = frameName\(askName, r, f, metal\);/);
   assert.match(fp, /const customs = await customFrames\(askName, metal, cif, customImage\);/, 'AUDIT-DW F2: every frame asked together');
   assert.match(fp, /const custom = customs\[r\]\[f\];/);
-  assert.match(fp, /records\.push\(\{ width: size\.width, height: size\.height, frames \}\);/, 'the record keeps the classic box');
+  assert.match(fp, /records\.push\(\{ width: size\.width, height: size\.height, frames(?:, \.\.\.\(mirrored\.some\(Boolean\) \? \{ mirrored \} : \{\}\))? \}\);/, 'the record keeps the classic box');   // and the forge's left-hand frames beside them
   const ww = src('src/combat/weapon/weaponWidget.js');
   assert.match(ww, /const file = atlasFileName\(w\.specificWeapon, classic, undefined, ctx\?\.glow \? false : undefined\);/);   // PIN MOVED (WEAPON-GLOW1): the plain set asked while an element shows, as the loader asks it
   assert.match(ww, /for \(const name of customTextureNames\(file, record, frame, metal, w\.s\.doubleScale\)\) \{/);
@@ -131,7 +131,8 @@ test('DW1: the atlas asks by the per-template name under the flag, and by the cl
   // PIN MOVED (WEAPON-GLOW1, bible/05-Combat/Weapon-Glow.md): the name asked is the plain set's while the weapon's
   // element shows, and the loader is told so - still the asked name in the key, still SpecificWeapon at the loader
   assert.match(rig, /const key = `\$\{type\}:\$\{item\?\.material \?\? 0\}:\$\{thunderlock \? \(gilded \? 'gilded' : ''\) : atlasFileName\(item, WEAPON_FILE\[type\] \?\? '', undefined, plain \? false : undefined\)\}`;/);
-  assert.match(rig, /loadFpsWeaponArt\(fetchBytes, palette, renderer, type, item\?\.material \?\? 0, item, \{ plain \}\)/, 'SpecificWeapon reaches the loader');
+  // the fists' armour look rides beside `plain` (combat/fistArmour.js)
+  assert.match(rig, /loadFpsWeaponArt\(fetchBytes, palette, renderer, type, item\?\.material \?\? 0, item, \{ plain, look: /, 'SpecificWeapon reaches the loader');
 });
 
 test('DW1: the names one frame is asked by - the metal suffix, and the w_ ask falling through to the plain one', () => {

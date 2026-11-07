@@ -29,7 +29,7 @@ import {
 } from '../../src/systems/books.js';
 import { BOOK_ID_TITLES } from '../../src/systems/booksData.js';
 import { splitStack, addItem, ARROW_TEMPLATE } from '../../src/systems/inventory.js';
-import { ITEM_TEMPLATES, templateByIndex } from '../../src/systems/item/itemTemplates.js';
+import { ITEM_TEMPLATES, templateByIndex, customItemsForGroup } from '../../src/systems/item/itemTemplates.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { PELLET_TEMPLATE } from '../../src/characters/thunderlockIds.js';   // SHOP-PELLETS
 import { BookFile } from '../../src/formats/bookFile.js';
@@ -246,13 +246,14 @@ test('A2: the shelf draws RandomMaterial for an arrow too - C# evaluates the ARG
   //                       + 19 RandomMaterial - the ARROW included
   //                       +  1 the arrow's Range(1, 20 + 1) stack
   const armorDraws = 11 + 11 + 2;
-  const weaponDraws = 19 + 19 + 1;
+  const customs = customItemsForGroup('Weapons').filter((t) => templateByIndex(t)).length;   // the custom weapons with a row (the second loop)
+  const weaponDraws = 19 + 19 + 1 + 2 * customs;   // and each one's Dice100 and RandomMaterial
   let n = 0;
   const counting = () => { n++; return 0; };
   const shelf = stockShopShelf({ buildingType: BUILDING_TYPES.WeaponSmith, quality: 21 }, { level: 1 }, { rolls: counting });
   assert.equal(n, armorDraws + weaponDraws,
-    'one material draw per WEAPON template, arrows included - drop the arrow\'s and this is 62');
-  assert.equal(shelf.filter((it) => it.group === 'Weapons' && it.templateIndex !== PELLET_TEMPLATE).length, 19);   // PIN MOVED (SHOP-PELLETS): DFU's nineteen - the counter's pellets beside them draw nothing (the count above is unmoved)
+    'one material draw per WEAPON template, arrows included - drop the arrow\'s and this is one fewer');
+  assert.equal(shelf.filter((it) => it.group === 'Weapons' && it.templateIndex !== PELLET_TEMPLATE).length, 19 + customs);   // PIN MOVED (SHOP-PELLETS): DFU's nineteen - the counter's pellets beside them draw nothing (the count above is unmoved)
   assert.equal(shelf.filter((it) => it.group === 'Armor').length, 11);
   // and the site is ONE CreateWeapon call, not a re-spelling of its
   // arrow branch (ONE DFU MEMBER, ONE EXPORT)
