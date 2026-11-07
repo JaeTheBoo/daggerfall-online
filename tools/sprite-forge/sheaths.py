@@ -40,7 +40,7 @@ HOLDS = {
     # quiver across the small of the back at the belt, riding the spine as the back plates over it do, its mouth a
     # little up and the arrows out past the right hip where the right hand draws, its foot short of the bow's limb
     'bow': ('chest', (-0.02, 0.15, 1.36), (-0.64, 0.0, 0.77), (0.0, -1.0, 0.0), (0.0, 1.0, 0.0)),
-    'quiver': ('spine', (-0.077, 0.15, 1.04), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
+    'quiver': ('spine', (-0.077, 0.15, 1.08), (-0.985, 0.0, 0.17), (0.17, 0.0, 0.985), (0.0, 1.0, 0.0)),
 }
 CLEAR = 0.01    # how far past the last crossing a worn weapon is pushed
 UNDER = 0.2     # how far behind a skirt a worn weapon may lie and still hang over it (forgeLayers.js `under`): past a
