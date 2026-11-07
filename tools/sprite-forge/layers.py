@@ -39,6 +39,7 @@ from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_
                   build_weapon)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
+import daggers3p  # noqa: E402
 import playing  # noqa: E402
 import onehand  # noqa: E402
 import shields3p  # noqa: E402
@@ -137,10 +138,11 @@ KEYED = {('female', 'walk')}
 
 def weapon_anims(weapon):
     """The animations a weapon's layer is drawn in: the bow in its own, the spark in the spell, a staff in the staff's
-    and the forge's own, an axe or a sword in all the rest but the other's attack. The spell is cast with the left
-    hand, so whatever the right holds is drawn in it, the staff or a weapon held one-handed, upright where the staff
-    would stand; the spark is a layer of its own for any look. An instrument is drawn in its own playing, and no
-    weapon is."""
+    and the forge's own, an axe or a sword (a dagger is held as the sword) in all the rest but the other's attack.
+    The spell is cast with the left hand, so whatever the right holds is drawn in it, the staff or a weapon held
+    one-handed, upright where the staff would stand; the spark is a layer of its own for any look. An instrument is
+    drawn in its own playing, and no weapon is."""
+    weapon = daggers3p.held_as(weapon)   # a dagger where the sword is
     if weapon in INSTRUMENT_LAYERS:
         return [f'play_{weapon}']
     if weapon in SHIELD_LAYERS:
@@ -311,7 +313,8 @@ class Layer:
                  under=0.0):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
         # the weapon its frames hold: a staff in the forge's own moves, an axe or a sword in the spell
-        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else name if name in ('axe', 'sword')
+        held = daggers3p.held_as(name)
+        self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held if held in ('axe', 'sword')
                        else 'crossbow' if name in CROSSBOW_LAYERS else None)
         self.drapes, self.over, self.dye, self.order, self.cover = list(drapes), over, dye, order, cover
         self.under = under   # how far behind it a drape may lie and still be drawn over it (a worn weapon's)
@@ -339,7 +342,7 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS} | gear
+            *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *daggers3p.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -515,6 +518,10 @@ def build_layers(body, classify, want=None):
     made = {metal: build_crossbow(metal) for metal in CROSSBOW_METALS}
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
     out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
+    holder = Bare(body, 'sword')   # a body holding every metal's dagger where the sword is, each in its own colours
+    made = {metal: daggers3p.build(metal) for metal in daggers3p.METALS}
+    holder.arm_staffs([ob for obs in made.values() for ob in obs])
+    out += [Layer(f'dagger_{metal.lower()}', holder, obs, classify) for metal, obs in made.items()]
     if not want or set(want) & set(SHEATH_LAYERS):   # the weapons worn on the body, clear of every armour set
         holder = Bare(body, 'axe')
         made = sheaths.build(holder.M, sheaths.materials_for(holder.M))
@@ -810,7 +817,8 @@ def main():
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-                                                        *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, 'spark')
+                                                        *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *daggers3p.LAYERS,
+                                                        'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]

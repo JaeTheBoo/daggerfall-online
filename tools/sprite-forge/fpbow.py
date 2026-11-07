@@ -770,13 +770,16 @@ def palette():
 
 
 def _vein():
-    """A daedric bow's veins: they glow as a daedric blade's do, a light of their own that no dye touches."""
+    """A daedric bow's veins: they glow in its armour's seam's deep red (armour.py `STYLE`), as the daedric warhammer's
+    core does, a light of their own that no dye touches; three times the seam's light, so a vein a pixel wide reads."""
     import bpy
-    import fpmetals
+    import armour
+    import metals
+    colour, strength = armour.STYLE['Daedric']['seam']
     m = bpy.data.materials.new('vein')
     m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*fpmetals.GLOW, 1)
-    b.inputs['Emission Color'].default_value = (*fpmetals.GLOW, 1)
-    b.inputs['Emission Strength'].default_value = 4.0
+    b.inputs['Base Color'].default_value = (*metals._linear(colour), 1)
+    b.inputs['Emission Color'].default_value = (*metals._linear(colour), 1)
+    b.inputs['Emission Strength'].default_value = strength * 3.0
     return m
