@@ -135,6 +135,16 @@ function pinnedRoll(t, dmg) {
   t.after(() => registerFormulaOverride('calculateAttackDamage', null));
 }
 
+// First in the file: no room has stood in this process yet, so only the room's own build can have put the mods in.
+test('rest: a room puts in the online mods as it is built, so the first room a thread builds reads the expansion\'s table before it stands', { skip }, () => {
+  const level = dungeonLevel(files, CEMETERY);
+  const foes = new RoomFoes({ level, rolls: seeded() });
+  assert.ok(!foes.ready, 'not stood yet (guard)');
+  const table = tableFor(level);
+  assert.notDeepEqual(table, ENCOUNTER_TABLES[level.location.mapTableData.dungeonType], 'not DFU\'s own table');
+  assert.ok(table.some((t) => t >= 256), `the expansion's own enemies are on it (${table})`);
+});
+
 test('rest: an ask stands one encounter by the asker, of a species the table gives, at the room\'s level, in the stream as a shared encounter', { skip }, async () => {
   const { level, foes } = await cemeteryFoes();
   const built = [];
@@ -370,6 +380,20 @@ test('rest: the wire takes a rest frame only as an honest rest sends it', () => 
   assert.equal(readGsRest(null), null);
   assert.deepEqual(readGsHit({ t: 'hit', i: 1, xs: 1, kind: 'arrow', dmg: 4 }), { i: 1, kind: 'arrow', dmg: 4, xs: true }, 'a blow on an encounter, by its number');
   for (const bad of [{ i: 0, xs: 1 }, { i: 1, xs: 2 }]) assert.equal(readGsHit({ t: 'hit', ...bad }), null, JSON.stringify(bad));
+});
+
+test('rest: a melee blow by an encounter\'s number lands on the encounter, never on the layout foe at that index', { skip }, async (t) => {
+  pinnedRoll(t, 4);
+  const { foes } = await cemeteryFoes();
+  const { seat, f } = await restedEncounter(foes);
+  assert.ok(foes.foes[f.i], 'a layout foe holds the same index (guard)');
+  seat.shadow.motor.pos = [...f.ai.feet];
+  const layout = foes.foes.map((lf) => lf.entity.health);
+  const was = f.entity.health;
+  const landed = foes.hit(seat, readGsHit({ t: 'hit', i: f.i, xs: 1, kind: 'melee' }), 1000);
+  assert.ok(landed > 0, `the blow landed (${landed})`);
+  assert.equal(was - f.entity.health, landed, 'on the encounter');
+  assert.deepEqual(foes.foes.map((lf) => lf.entity.health), layout, 'and on no layout foe');
 });
 
 test('rest: a kill on the encounter is judged here, names its killer, and the encounter stays dead while the layout\'s foes rise again', { skip }, async () => {
