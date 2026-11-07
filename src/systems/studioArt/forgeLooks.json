@@ -388,6 +388,7 @@
      "idle"
     ],
     "boots_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -397,6 +398,7 @@
      "idle"
     ],
     "boots_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -416,6 +418,7 @@
      "idle"
     ],
     "boots_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -820,6 +823,7 @@
      "idle"
     ],
     "cuirass_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -829,6 +833,7 @@
      "idle"
     ],
     "cuirass_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -838,6 +843,7 @@
      "idle"
     ],
     "cuirass_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1039,6 +1045,7 @@
      "idle"
     ],
     "face_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1067,6 +1074,7 @@
      "idle"
     ],
     "face_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1076,6 +1084,7 @@
      "idle"
     ],
     "face_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1303,6 +1312,7 @@
      "idle"
     ],
     "gauntlets_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1312,6 +1322,7 @@
      "idle"
     ],
     "gauntlets_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1321,6 +1332,7 @@
      "idle"
     ],
     "gauntlets_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1385,6 +1397,7 @@
      "idle"
     ],
     "greaves_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1394,6 +1407,7 @@
      "idle"
     ],
     "greaves_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1403,6 +1417,7 @@
      "idle"
     ],
     "greaves_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1484,6 +1499,7 @@
      "idle"
     ],
     "helm_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1510,6 +1526,7 @@
      "idle"
     ],
     "helm_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1519,6 +1536,7 @@
      "idle"
     ],
     "helm_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1835,6 +1853,7 @@
      "idle"
     ],
     "pauldrons_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1844,6 +1863,7 @@
      "idle"
     ],
     "pauldrons_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -1853,6 +1873,7 @@
      "idle"
     ],
     "pauldrons_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -2539,6 +2560,7 @@
      "idle"
     ],
     "under_fighters": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -2548,6 +2570,7 @@
      "idle"
     ],
     "under_knights": [
+     "walk",
      "attack_axe",
      "idle"
     ],
@@ -2557,6 +2580,7 @@
      "idle"
     ],
     "under_mages": [
+     "walk",
      "attack_axe",
      "idle"
     ],
