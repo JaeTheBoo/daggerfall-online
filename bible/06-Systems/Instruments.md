@@ -40,8 +40,8 @@ the note sounds; the Tambourine strikes in four frames or shakes for its stroke'
 mirrored.
 
 **In armour.** The hands wear the gauntlets worn (`src/combat/fistArmour.js` `fistArmourOf`): each of the twelve sets
-has its own frames of the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its metal dyed as
-a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
+has its own frames of the Lute, the Flute and the Tambourine (`<state>-<frame>_<Set>.png`, `ARMOURED_TOOLS`), its
+metal dyed as a punch's. Leather, chain and steel keep their own colours. With no gauntlets, or until a set's frames are in, the
 bare hands are drawn.
 
 **The art** (`tools/sprite-forge/instruments.py`, `tools/sprite-forge/fpinstruments.py`). Each instrument is made

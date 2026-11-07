@@ -38,7 +38,7 @@ export const noteHz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export const voiceKey = (kind, note) => `instrument:${kind}:${note}`;
 
 /** How long a note's sample runs, seconds. */
-export function noteSeconds(kind, note) {
+export function voiceSeconds(kind, note) {
   if (kind === 'lute') return 2.2;
   if (kind === 'flute') return 0.95;
   if (kind === 'recorder') return 0.75;
@@ -86,7 +86,7 @@ function pluckedString(hz, n, rng, damp) {
 
 function lute(note) {
   const hz = noteHz(NOTE_SCALES.lute[note - 1]);
-  const n = Math.round(noteSeconds('lute', note) * VOICE_RATE);
+  const n = Math.round(voiceSeconds('lute', note) * VOICE_RATE);
   const rng = seeded(1000 + note);
   const damp = 0.9965 - 0.0006 * (note - 1);   // the higher strings fall quiet sooner
   const a = pluckedString(hz * 2 ** (1.5 / 1200), n, rng, damp);
@@ -128,7 +128,7 @@ function blown(hz, seconds, rng, { partials, breath, chiff, attack, vib }) {
 }
 
 function flute(note) {
-  return blown(noteHz(NOTE_SCALES.flute[note - 1]), noteSeconds('flute', note), seeded(2000 + note), {
+  return blown(noteHz(NOTE_SCALES.flute[note - 1]), voiceSeconds('flute', note), seeded(2000 + note), {
     partials: [[1, 1], [2, 0.2], [3, 0.07]],
     breath: 0.22,
     chiff: 0.25,
@@ -138,7 +138,7 @@ function flute(note) {
 }
 
 function recorder(note) {
-  return blown(noteHz(NOTE_SCALES.recorder[note - 1]), noteSeconds('recorder', note), seeded(3000 + note), {
+  return blown(noteHz(NOTE_SCALES.recorder[note - 1]), voiceSeconds('recorder', note), seeded(3000 + note), {
     partials: [[1, 1], [2, 0.1], [3, 0.24], [5, 0.06]],
     breath: 0.12,
     chiff: 0.6,
@@ -152,7 +152,7 @@ const JINGLE_HZ = Object.freeze([2730, 3910, 5140, 6280, 7790, 9150]);
 
 function tambourine(note) {
   const stroke = TAMBOURINE_STROKES[note - 1];
-  const seconds = noteSeconds('tambourine', note);
+  const seconds = voiceSeconds('tambourine', note);
   const n = Math.round(seconds * VOICE_RATE);
   const out = new Float32Array(n);
   const rng = seeded(4000 + note);
