@@ -8,8 +8,8 @@ handle's two mounts are riveted to it. A buckler is a metal dish held by a bar a
 arm and the shield are one rigid part: only its place before the eye moves, frame by frame, as the shield is raised
 and lowered.
 
-A shield's metal (its rim, its rivets and mounts, a buckler's dish) is grey: the game dyes it by the shield's
-material. Its wear is a tier (`tier`, 0 to 2: Shield Widget's three condition tiers): a worn shield has lost a bite of
+A shield's metal (its rim, its rivets and mounts, a buckler's dish) is graded as its armour set's plate is up close
+(`variant_grade`): grey where the game dyes it by the shield's material, its own colours where its set has them. Its wear is a tier (`tier`, 0 to 2: Shield Widget's three condition tiers): a worn shield has lost a bite of
 its edge, a battered one three, splintered, the rim gone where they are."""
 import math
 
@@ -71,7 +71,9 @@ FOLD = 0.04      # how far a folded face's ridges stand above its valleys at the
 DESIGNS = {
     'Iron': {'rim': 1.4, 'nails': 16, 'band_w': 0.022, 'bands': (((-1.0, -0.42), (1.0, -0.42)), ((-1.0, 0.42), (1.0, 0.42)))},
     'Steel': {'rim': 1.1, 'nails': 22, 'band_w': 0.016, 'bands': (((-0.8, -0.8), (0.8, 0.8)), ((-0.8, 0.8), (0.8, -0.8)))},
-    'Silver': {'rim': 0.9, 'bead': 0.86, 'nails': 12, 'pairs': True},
+    # silver's all metal, as its reference's front: a thick raised rim, its inner disc's and its boss's rings, and the
+    # rivets of the cross on its face in four rows out from the boss (`ray_rivets`: rows, the first's angle, a row's)
+    'Silver': {'rim': 1.5, 'body': 'facing', 'rings': (0.2, 0.46), 'ray_rivets': (4, 45.0, 4), 'nails': 8},
     'Elven': {'rim': 0.85, 'body': 'pale', 'edge': ('scallop', 10, 0.04), 'bead': 0.88, 'almond': True},
     'Dwarven': {'rim': 1.7, 'section': 'flat', 'body': 'facing', 'band_w': 0.01, 'nails': 20,
                 'bands': (((-1.0, -0.34), (1.0, -0.34)), ((-1.0, 0.34), (1.0, 0.34)), ((-0.34, -1.0), (-0.34, 1.0)),
@@ -424,6 +426,13 @@ def fittings(kind, S, pts, rim):
         a = 2 * math.pi * (k + 0.5) / D['ribs']
         t = np.linspace(0.3, 0.9, 40)
         bar(t[:, None] * np.array([math.cos(a), math.sin(a)]) * np.interp(a, *ray), 0.011 - 0.006 * t, 0.006 - 0.003 * t)
+    rows, first, each = D.get('ray_rivets', (0, 0.0, 0))
+    for k in range(rows):   # rows of rivets out from the middle, the fixings of a cross on the shield's face
+        a = math.radians(first) + 2 * math.pi * k / rows
+        for t in np.linspace(0.55, 0.85, each):
+            xy = np.array([math.cos(a), math.sin(a)]) * t * np.interp(a % (2 * np.pi), *ray)
+            if _within(pts, xy[None], 0.9)[0] and np.linalg.norm(xy) > hollow:
+                nail(xy, 0.75)
     for share in D.get('rings', ()):
         xy = pts * share
         keep = _within(pts, xy, 0.93)
