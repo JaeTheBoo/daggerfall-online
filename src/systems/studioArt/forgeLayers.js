@@ -36,14 +36,23 @@ export function forgeLayerFile(path, looks = LOOKS) {
 /** A layer strip's path. */
 export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
 
+/** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
+export const HORSE_LAYER = 'horse';
+
 /** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
- *  gear, and its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
- *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's)
- *  - those its body draws in that animation. */
+ *  gear, its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
+ *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's),
+ *  and the horse under it in a mounted animation - those its body draws in that animation. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
-  return [own, ...look.gear, heldLayerOf(look, anim, looks)].filter((n) => drawn[n]?.includes(anim));
+  return [own, ...look.gear, heldLayerOf(look, anim, looks), HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
+}
+
+/** The mounted animations a body draws: those it draws the horse in, each with its frames. @returns {Record<string, number>} */
+export function mountedAnims(body, looks = LOOKS) {
+  const own = looks.bodies?.[body];
+  return Object.fromEntries((own?.layers?.[HORSE_LAYER] ?? []).map((a) => [a, own.anims[a].frames]));
 }
 
 /** The layer a look holds in its hand in `anim`: the bow in the bow's frames, else its staff or its weapon. */
@@ -102,17 +111,18 @@ const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0)
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
 /** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
- *  weapon, what hangs free. Every other number is one of the body's own parts. */
-export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, footL: 7, footR: 8, weapon: 9, drape: 10 });
+ *  weapon, what hangs free, the horse under a rider. Every other number is one of the body's own parts. */
+export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11 });
 const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
 
 /**
  * Whether two layers' orders weigh where their texels meet, by the parts of the body they show there: on one part (a
  * shirt and the cuirass over it), or a drape over what it hangs over (a robe over the legs, a cloak over another
  * drape), but never a drape over an arm, a foot or a weapon, nor anything over a weapon. A strip naming no part weighs as
- * before. @param {number} a @param {number} b
+ * before. The horse is no part of the rider, so where it meets one, depth alone decides. @param {number} a @param {number} b
  */
 export function ordersMeet(a, b) {
+  if (a === PART.horse || b === PART.horse) return false;
   if (a === PART.none || b === PART.none) return true;
   if (a === PART.weapon || b === PART.weapon) return false;
   if (a === b) return true;
@@ -177,7 +187,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         const src = (row + cellX) * 4;
         if (!colour.data[src + 3]) continue;
         const at = y * width + x, lies = depth.data[src] * 256 + depth.data[src + 1], part = depth.data[src + 2];
-        if (part !== PART.drape && !under && lies < worn[at]) worn[at] = lies;
+        if (part !== PART.drape && part !== PART.horse && !under && lies < worn[at]) worn[at] = lies;
         if (best[at] !== 0x7fffffff) {
           const meet = ordersMeet(part, bestPart[at]);
           let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;

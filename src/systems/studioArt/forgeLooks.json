@@ -79,6 +79,39 @@
       37
      ]
     },
+    "horsegallop": {
+     "cell": [
+      201,
+      167
+     ],
+     "frames": 8,
+     "root": [
+      100,
+      161
+     ]
+    },
+    "horseidle": {
+     "cell": [
+      195,
+      167
+     ],
+     "frames": 1,
+     "root": [
+      97,
+      161
+     ]
+    },
+    "horsewalk": {
+     "cell": [
+      197,
+      170
+     ],
+     "frames": 8,
+     "root": [
+      98,
+      162
+     ]
+    },
     "hurt": {
      "cell": [
       117,
@@ -1220,7 +1253,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "belt": [
      "walk",
@@ -1247,7 +1283,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "body": [
      "walk",
@@ -1269,7 +1308,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "body_argonian": [
      "walk",
@@ -1498,7 +1540,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "brassiere": [
      "walk",
@@ -1723,7 +1768,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "crossbow_dwarven": [
      "bow"
@@ -1758,7 +1806,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "cuirass_adamantium": [
      "walk",
@@ -1845,7 +1896,103 @@
      "attack_axe",
      "idle"
     ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
      "walk",
      "attack_sword",
      "hurt",
@@ -2004,7 +2151,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face_adamantium": [
      "walk",
@@ -2063,7 +2213,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face_iron": [
      "walk",
@@ -2458,7 +2611,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_adamantium": [
      "walk",
@@ -2515,7 +2671,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_iron": [
      "walk",
@@ -2577,7 +2736,15 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "khajiit_suit": [
      "walk",
@@ -2634,7 +2801,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "loin_panels": [
      "walk",
@@ -2651,7 +2821,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "loincloth": [
      "walk",
@@ -2817,7 +2990,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "pauldrons_adamantium": [
      "walk",
@@ -3706,7 +3882,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "tights": [
      "walk",
@@ -3768,7 +3947,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "under_adamantium": [
      "walk",
@@ -3894,102 +4076,6 @@
      "bow",
      "death",
      "fallen"
-    ],
-    "dagger_adamantium": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_daedric": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_dwarven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_ebony": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_elven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_mithril": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_orcish": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_silver": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
     ]
    }
   },
@@ -4070,6 +4156,39 @@
      "root": [
       155,
       33
+     ]
+    },
+    "horsegallop": {
+     "cell": [
+      203,
+      164
+     ],
+     "frames": 8,
+     "root": [
+      101,
+      158
+     ]
+    },
+    "horseidle": {
+     "cell": [
+      197,
+      163
+     ],
+     "frames": 1,
+     "root": [
+      98,
+      157
+     ]
+    },
+    "horsewalk": {
+     "cell": [
+      197,
+      165
+     ],
+     "frames": 8,
+     "root": [
+      98,
+      157
      ]
     },
     "hurt": {
@@ -5422,7 +5541,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "armbands": [
      "walk",
@@ -5476,7 +5598,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "body_argonian": [
      "walk",
@@ -5607,7 +5732,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "boots_mages": [
      "walk",
@@ -5717,7 +5845,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "brassiere": [
      "walk",
@@ -5894,7 +6025,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "coif_neck": [
      "walk",
@@ -5911,7 +6045,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "collar": [
      "walk",
@@ -5928,7 +6065,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "crossbow_dwarven": [
      "bow"
@@ -5963,7 +6103,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "cuirass": [
      "walk",
@@ -5980,7 +6123,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "cuirass_adamantium": [
      "walk",
@@ -6067,7 +6213,103 @@
      "attack_axe",
      "idle"
     ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
      "walk",
      "attack_sword",
      "hurt",
@@ -6207,7 +6449,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face_adamantium": [
      "walk",
@@ -6266,7 +6511,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "face_iron": [
      "walk",
@@ -6629,7 +6877,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_adamantium": [
      "walk",
@@ -6666,7 +6917,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "helm_dwarven": [
      "walk",
@@ -6748,7 +7002,15 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
+    ],
+    "horse": [
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "khajiit_suit": [
      "walk",
@@ -6797,7 +7059,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "loincloth": [
      "walk",
@@ -6917,7 +7182,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "open_tunic": [
      "walk",
@@ -6942,7 +7210,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "pauldrons_adamantium": [
      "walk",
@@ -7916,7 +8187,10 @@
      "play_lute",
      "play_flute",
      "play_recorder",
-     "play_tambourine"
+     "play_tambourine",
+     "horseidle",
+     "horsewalk",
+     "horsegallop"
     ],
     "wrap_drape": [
      "walk",
@@ -7933,102 +8207,6 @@
      "hurt",
      "idle",
      "bow"
-    ],
-    "dagger_adamantium": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_daedric": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_dwarven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_ebony": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_elven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_mithril": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_orcish": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_silver": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
     ]
    }
   }

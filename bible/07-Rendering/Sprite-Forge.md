@@ -818,6 +818,35 @@ spine, ebony's vee. Its metal is its armour set's, so the layer is graded as tha
 
 A run renders these animations only when `--anims` names them, since no layer draws them yet.
 
+## The horse and the rider
+
+The forge's horse is the Courser the Morrowind lane rides, whole (`tools/sprite-forge/horse.py`). Its meshes, skin
+weights, bones and gaits come from the game's own bake (`src/assets/horse/courser.json`), and its coat, mane and tail
+from the game's own pictures. A gait's pose is worked out as the game works it (`src/world/horseModel.js`
+`gaitLocals`, `writeHorsePalette`), so the forge's horse takes every stride the 3D horse takes. The mane's and the
+tail's cards are cut to their picture's alpha, so a pixel takes the hair's depth only where hair is drawn.
+
+The rider sits it as the Morrowind body does (`tools/sprite-forge/riding.py`, `src/player/seatPose.js`
+`saddleRigInput`). The hips sit on the horse's seat as its back carries them (`src/world/horseRig.js` `HORSE_SEAT`, on
+the Spine bone). Each foot is in a stirrup 0.32 m out from the horse's middle, the knee forward and out round the
+barrel. Each fist is on the reins over the withers, and the trunk leans 0.28 radians into the gallop. The stirrups'
+drop and the reins' reach are scaled by the forge body's height against the measured biped's, as the game scales a
+race's. The legs and the arms are solved onto their marks (`solve_leg`, `rig.py` `solve_arm`).
+
+The mounted animations are Eye of the Beholder's mount tables (`src/player/eyeOfTheBeholder/eotbBillboard.js`
+`TABLE_FRAMES`), five views each:
+
+- **Standing** (`horseidle`, 1 frame): the Courser's idle at its start.
+- **Walking** (`horsewalk`, 8): its walk, the frames spread evenly over one stride.
+- **Galloping** (`horsegallop`, 8): its gallop, the rider leaning into it.
+
+The horse is a layer of its own (`horse`), drawn in these animations alone. Its depth strip names it a part of its
+own (`fit.py` `HORSE_PIECE`, `forgeLayers.js` `PART.horse`), which no layer's order reaches over. So depth alone
+decides between the horse and the rider: the far leg is behind the horse, the near leg before it. A look stacks the
+horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fists hold the reins, so nothing is in
+hand. The body, its head's shells and each class's gear are drawn mounted. Held and worn weapons, shields,
+instruments and drapes are not (`weapon_anims`).
+
 ## Running it
 
 Blender runs as a Python module: `pip install bpy==5.2.3` (Python 3.13). Then:
@@ -855,6 +884,10 @@ which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` dr
 cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, about twenty minutes a body. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
 
+`--anims horseidle,horsewalk,horsegallop --layers body,face,hood,face_hooded,<the body's class gear>,horse` renders
+the mounted animations. The horse is the widest layer, so it is in the run that sets their cells. Both bodies run
+at once, at 64 samples, in about half an hour.
+
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
 run; `--work` writes uncropped renders; `--outfit naked` renders the body bare, with its weapons.
 `mocap.py --asf <subject.asf> --amc <trial.amc> --frames 1,43 --out <sheet.png>` (or `--fbx <clip.fbx>`) shows
@@ -880,6 +913,8 @@ every record, both bodies and every view.
   is cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
   the belt, by 0.55 of the swing (`poses.py` `cloth`). Daggerfall's frames hold it rigid. The fit swings it the same.
   The third is the forge's own animations (above).
+- The forge's horse is the Morrowind lane's, reused whole: its bake and pictures are read where the game ships them
+  (the owner).
 - The palette is the player's own, laid on as each picture is decoded (DF-Art).
 
 ## Daggerfall Unity
@@ -906,6 +941,10 @@ tables and sizes are read as they are.
   race composed, and a beast's own body
 - `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
   drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn, each layer drawn on both bodies
+- `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake; `tools/sprite-forge/riding.py` - the rider
+  astride it and the mounted animations; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
+  saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
+  back with the far leg behind it
 - `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
   - its layers drawn where the sword is, and its strips and first-person frames in the folder
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
@@ -980,3 +1019,8 @@ tables and sizes are read as they are.
 - The body has no cloth folds, and no sculpted detail finer than its muscles' blocks: what is finer is painted.
 - Layered Gearing still draws the player from traced strips (`04-Characters/Layered-Gearing.md`). The forge could
   render its 27 outfits as layers instead.
+- The game does not wear the mounted animations yet: a rider still wears the Mounted skin, and no foe rides.
+- The armour sets and the wardrobe are not drawn mounted yet. A drape is not hung clear of the horse, so no drape is
+  drawn mounted. Nor is a weapon, held or worn: the mount sets' riders carry a sword raised.
+- The horse is drawn in its bay coat. The coats' dye (`06-Systems/Horse-Coats.md`) is not laid on its layer yet.
+- The fists close over the withers on reins that are not drawn, and the horse has no saddle, as on the Morrowind lane.
