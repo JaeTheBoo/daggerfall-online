@@ -110,8 +110,8 @@
   {
     "name": "BAL9b-a-resisted-spell-made-one",
     "file": "src/systems/effects.js",
-    "old": "  if (v > 0) {\n    const p = spellPowerMult(ent, target, school == null ? {} : { school });",
-    "new": "  if (v >= 0) {\n    const p = spellPowerMult(ent, target, school == null ? {} : { school });",
+    "old": "  if (v > 0) {\n    // MY spell at a foe first holds to its school's live skill (spellPower.js pveCastHold), then takes its power",
+    "new": "  if (v >= 0) {\n    // MY spell at a foe first holds to its school's live skill (spellPower.js pveCastHold), then takes its power",
     "tests": [
       "test/systems/bal9_destruction.test.js"
     ]
