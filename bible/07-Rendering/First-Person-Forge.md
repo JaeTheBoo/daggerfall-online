@@ -384,6 +384,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   strapped twice round in the boot's darker leather (`bracer`), so the straps keep their hue when snapped to the
   palette. The boot's leather has its own armour slot (`fparmour.py` `STRAP`), graded as that picture's boot, so a
   bracer keeps it in every picture with a hand, not only the fists.
+- **Mages up close.** The Mages Guild's set wears the leather glove, its sleeve and the kick's breeches its teal
+  cloth (`leather_sleeve`, `cloth_legs`), held light as its coat is (`grade`). Its bracer sits snug on the sleeve in
+  the glove's leather, laced three times round in the boot's (`bracer`).
 - **Brotherhood up close.** The Dark Brotherhood's set wears a black leather glove, a black sleeve and black breeches
   (`leather_sleeve`, `cloth_legs`). Its bracer sits snug on the sleeve in crimson, banded black three times round
   (`bracer`). Its boots are crimson. Its own leathers (`glove_leather`, `boot_leather`) are graded on their own

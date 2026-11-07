@@ -82,7 +82,7 @@ test('FA1: each armour set has its own frame for each of the fists\' frames, at 
 });
 
 // the guilds' own sets, outfits rather than metals: drawn in their own colours, so no dye touches them
-const GUILD_SETS = ['Thieves'];
+const GUILD_SETS = ['Thieves', 'Brotherhood'];
 
 test('FA6: each guild\'s set has its own frame for each of the fists\' frames, at its size, hard-edged, never grey', () => {
   const names = new Set(readdirSync(folder));
