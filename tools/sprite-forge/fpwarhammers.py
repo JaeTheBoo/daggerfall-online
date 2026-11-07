@@ -7,7 +7,7 @@ straps and studs are polished in the metal's own colours (metals.py `LOOK`), whi
 veins glow.
 
     python -I tools/sprite-forge/fpwarhammers.py --out public/art/studio/forge/WEAPON07 [--metals Iron,Daedric]
-        [--samples 256]
+        [--samples 256] [--records 1,2]
 
 Writes `WEAPON07.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay Daggerfall's (the
 steel's). The head's space is fpwarhammer.py's: X along the head, its striking face toward +X, Y across it, Z up the
@@ -29,10 +29,16 @@ MATS = fpwarhammer.MATS + ('hammer_accent', 'hammer_glow')
 ACCENT, GLOW = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1
 # each metal's head surface (fpwarhammer.head_metal): how deep its dents and how far apart its mottle's two greys
 SURFACE = {
-    'Iron': (1.4, (0.26, 0.66)), 'Silver': (0.35, (0.42, 0.56)), 'Elven': (0.3, (0.44, 0.56)),
+    'Iron': (0.75, (0.38, 0.56)), 'Silver': (0.35, (0.42, 0.56)), 'Elven': (0.3, (0.44, 0.56)),
     'Dwarven': (0.7, (0.36, 0.6)), 'Mithril': (0.3, (0.44, 0.56)), 'Adamantium': (0.6, (0.38, 0.58)),
     'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)), 'Daedric': (0.6, (0.36, 0.6)),
 }
+# a metal's dents and blotches, each so many to a metre, where they are coarser than steel's: iron's are the marks of
+# the smith's hammer, a few pixels across, where a finer grain greys out to speckle
+GRAIN = {'Iron': (75.0, 120.0)}
+# a metal whose warhammer is its own from the head down: its haft's wood, dark and light, and its socket and bands
+# of the head's metal. Neither casts a shadow: under a light grazing the head they would lay a dark band across it
+HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03))}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -125,6 +131,8 @@ def _dims(S):
 
 
 def _collar(S, kind):
+    if kind == 'socket':   # the head brings its own socket and bands
+        return []
     top, cl = S['haft_len'], S['collar_len']
     c = S['haft_r'] * S['haft_taper'] * S['collar_r']
     if kind == 'ringed':
@@ -147,15 +155,63 @@ def _langets(S, length=0.12):
 
 # ---- the heads: each (pieces, its collar, whether straps run down the haft)
 
+def lozenge(hy, hz):
+    """A section with its corners above, below and to each side: a ridge runs along each, and each face takes the
+    light apart."""
+    return np.array([[0.0, -hz], [hy, 0.0], [0.0, hz], [-hy, 0.0]])
+
+
+def _socket(S, length=0.015, strap=0.045):
+    """A tall faceted socket down the haft from the head's foot, flaring into it; a strap of it on each side running on
+    down the haft to a point, a nail through each strap and through the socket. Gives the pieces."""
+    top, r = S['haft_len'], S['haft_r'] * S['haft_taper']
+    zb = top + S['collar_len']
+    sec = section('chamfer', r, r, 0.4)
+    out = [loft([up(z, sec, k) for z, k in ((top - length, 1.12), (top - length + 0.006, 1.2), (zb - 0.015, 1.28),
+                                            (zb, 1.4))], COLLAR)]
+    out.append(loft([up(top - length - 0.004, sec, 1.3), up(top - length + 0.006, sec, 1.3)], COLLAR))   # its rim
+    band = section('square', 0.0045, 0.0018)
+    for side in (-1.0, 1.0):
+        y = side * (r + 0.0012)
+        out.append(loft([up(top - length + 0.01, band, y=y), up(top - length - strap + 0.012, band, y=y),
+                         np.array([[0.0, y, top - length - strap]])], COLLAR))
+        out += [stud(np.array([0.0, side * (r * k + 0.0005), z]), [0.0, side, 0.0], 0.0045, 0.003, COLLAR)
+                for z, k in ((top - length - strap * 0.45, 1.0), (top - length * 0.45, 1.25))]
+    return out
+
+
+def _bands(S, at=(0.16, 0.31)):
+    """Square iron bands round the haft: one over the hands, and one `at` each distance below the collar's foot."""
+    top, r0 = S['haft_len'], S['haft_r']
+    r1 = r0 * S['haft_taper']
+    sec = section('chamfer', 1.0, 1.0, 0.35)
+    out = []
+    for z in [S['ring_at']] + [top - a for a in at]:
+        g = (r0 + (r1 - r0) * z / top) * 1.16
+        out.append(loft([up(z - 0.009, sec, g), up(z + 0.009, sec, g)], COLLAR))
+    return out
+
+
 def _iron(S):
-    """A smith's plain maul: a square block, both ends flat faces a little flared, no spike; four rivets each side."""
+    """Forged iron, rough from the hammer: one bar from a heavy block, its face parted by a slot across into two
+    teeth, back past a ridge each side of the eye into a long four-sided spike drooping toward the hands; a spike on
+    top on the haft's line; a socket flaring into the head, nailed through its straps, and square bands down the
+    haft."""
     L, H, D, zb = _dims(S)
-    hy, hz = 0.46 * D, 0.5 * H
-    zc, sec = zb + hz, section('square', hy, hz)
-    head = loft([across(L * x, sec, zc, s) for x, s in ((-0.47, 1.06), (-0.42, 1.0), (0.42, 1.0), (0.47, 1.06))], HEAD)
-    rivets = [stud(np.array([L * x, side * hy, zc + dz]), [0.0, side, 0.0], 0.005, 0.004, ACCENT)
-              for x in (-0.2, 0.2) for side in (-1, 1) for dz in (-0.3 * hz, 0.3 * hz)]
-    return [head] + rivets, 'plain', False
+    hy, hz = 0.36 * D, 0.5 * H
+    zc = zb + hz
+    block = section('square', hy, hz)
+    out = [loft([across(L * x, block, zc, s) for x, s in ((-0.16, 1.0), (0.14, 1.0), (0.38, 1.08))], HEAD)]
+    out += [bar(L * x, L * x + 0.012, block, zc, HEAD, 1.07) for x in (-0.16, 0.1)]   # a ridge each side of the eye
+    tooth = section('square', 1.08 * hy, 0.4 * 1.08 * hz)
+    out += [loft([across(0.38 * L, tooth, zc, 1.0, side * 0.6 * 1.08 * hz),
+                  across(0.46 * L, tooth, zc, 0.84, side * 0.6 * 1.08 * hz)], HEAD) for side in (-1, 1)]
+    out.append(loft([across(-0.16 * L, block, zc), across(-0.3 * L, block, zc, 0.62, -0.05 * H),
+                     across(-0.48 * L, block, zc, 0.28, -0.15 * H), np.array([[-0.64 * L, 0.0, zc - 0.28 * H]])], HEAD))
+    point = lozenge(0.014, 0.022)[:, ::-1]   # its corners toward the head's ends and sides
+    out.append(loft([up(zc + 0.85 * hz, point), up(zc + hz + 0.02, point, 0.62),
+                     np.array([[0.0, 0.0, zc + hz + 0.065]])], HEAD))
+    return out + _socket(S) + _bands(S), 'socket', False
 
 
 def _silver(S):
@@ -301,7 +357,8 @@ def part(S, metal):
     triangle)"""
     from fpmodel import _join
     pieces, collar, straps = DESIGNS[metal](S)
-    return _join(fpwarhammer.haft(S) + _collar(S, collar) + (_langets(S) if straps else []) + pieces)
+    return _join(fpwarhammer.haft(S, ring=collar != 'socket') + _collar(S, collar) + (_langets(S) if straps else [])
+                 + pieces)
 
 
 def palette(metal):
@@ -320,7 +377,13 @@ def palette(metal):
         b = glow.node_tree.nodes['Principled BSDF']
         b.inputs['Emission Color'].default_value = (*lin(L['glow']), 1)
         b.inputs['Emission Strength'].default_value = GLOW_STRENGTH
-    return {'hammer_head': fpwarhammer.head_metal(dents, mottle), 'hammer_accent': accent, 'hammer_glow': glow}
+    grain = [GRAIN[metal]] if metal in GRAIN else []
+    out = {'hammer_head': fpwarhammer.head_metal(dents, mottle, *grain), 'hammer_accent': accent, 'hammer_glow': glow}
+    if metal in HAFT:
+        out['haft'] = fpwarhammer.shadowless(fpwarhammer.haft_wood(*HAFT[metal]))
+        out['hammer_collar'] = fpwarhammer.shadowless(fpwarhammer.head_metal(dents, mottle, *grain,
+                                                                             name='hammer_collar'))
+    return out
 
 
 def wield(metal):
@@ -339,6 +402,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--metals', default=','.join(METALS))
     ap.add_argument('--samples', type=int, default=256)
+    ap.add_argument('--records', default='')
     ap.add_argument('--spec', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'WEAPON07.json'))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -346,7 +410,8 @@ def main():
         work = tempfile.mkdtemp(prefix=f'fpwarhammer-{metal}-')
         base, before = wield(metal)
         try:
-            sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples)]
+            sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
+                        '--records', args.records]
             fpforge.main()
         finally:
             fpmodel.WEAPONS['warhammer'], fpmodel.palette = base, before
