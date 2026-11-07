@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { WEAPONS, WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { pcaaoWeaponAttackDamage, pcaaoModules } from '../../src/combat/pcaao.js';
 import {
-  weaponPastPct, weaponGearPct, weaponGearRoll, weaponPvpClimbPct, weaponMasteryBlow, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST, _resetWeaponMasteryForTests,
+  weaponPastPct, weaponGearPct, weaponGearRoll, weaponGearAdd, weaponPvpClimbPct, weaponMasteryBlow, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST, _resetWeaponMasteryForTests,
 } from '../../src/systems/weaponMastery.js';
 import { BLOW_TOPS } from '../../src/systems/powerCeiling.js';
 import { masteryBlowTop } from '../../tools/powerCeiling.mjs';
@@ -68,13 +68,13 @@ test('WEAPON-GEAR: only my blow online at a foe - offline, a mentor, the beast, 
   assert.equal(weaponGearPct({ ...player(100, 672), isInBeastForm: true }, SKILLS.LongBlade, ON), 0);
   assert.equal(weaponGearPct({ ...player(100, 672), peer: true }, SKILLS.LongBlade, ON), 0);
   online(() => {
-    // At a foe the 672 points roll 67 to 134 over the blow, the climb's x1.4 over both (no percent of their own)
-    for (let i = 0; i < 200; i++) {
-      const d = weaponMasteryBlow(sword, 100, player(200, 672), foe);
-      assert.ok(d >= Math.floor(167 * 1.4) && d <= Math.ceil(234 * 1.4), `${d} in the gear roll's span`);
-    }
-    _resetWeaponMasteryForTests(); // the blows above carried a fraction the estimate would read
-    near(weaponMasteryBlow(sword, 100, player(200, 672), foe, { estimate: true }), 280.5, 'the estimate: the roll\'s mean, x1.4');
+    // GEAR-IN-ROLL: at a foe the 672 points roll 67 to 134 into the weapon's own roll (weaponGearAdd); the blow
+    // modifier is the climb's x1.4 alone, over a blow that already carries them
+    assert.equal(weaponGearAdd(player(200, 672), sword, foe, () => 0), 67);
+    assert.equal(weaponGearAdd(player(200, 672), sword, foe, () => 0.9999), 134);
+    assert.equal(weaponGearAdd(player(200, 672), sword, { isPlayer: true }, () => 0), 0, 'a player target: none here');
+    assert.equal(weaponGearAdd(player(200, 672), null, foe, () => 0), 0, 'the fists: theirs is in their roll');
+    assert.equal(weaponMasteryBlow(sword, 100, player(200, 672), foe), 140, 'the climb alone over the blow');
     assert.equal(weaponMasteryBlow(sword, 100, player(200, 672), { isPlayer: true }), 100, 'a player takes the blow as struck');
     assert.equal(weaponMasteryBlow(sword, 100, player(100), foe), 100, 'skill 100, no gear: as struck');
   });
@@ -147,3 +147,20 @@ test('PVP-EVEN: between players every family\'s climb is 1% a point (x1.4 at 200
   assert.equal(weaponPvpClimbPct(daedric(WEAPONS.Longsword), me, { online: false }), 0, 'offline');
 }));
 
+
+test('GEAR-IN-ROLL: the weapon\'s own damage lines (an affix, its gems, an heirloom) ride the gear\'s roll as the wraps\' ride the fists\'', async () => {
+  const { registerWeaponDamageMod } = await import('../../src/systems/entityMods.js');
+  online(() => {
+    const sword = daedric(WEAPONS.Longsword);
+    const at = (p) => pcaaoWeaponAttackDamage(p, foe, 0, 0, sword, () => 0, M);
+    const plainGap = at(player(100, 600)) - at(player(100));
+    assert.equal(plainGap, 60, 'the 600 points\' low roll, 60');
+    registerWeaponDamageMod('test-double', (w, d) => d * 2);
+    try {
+      const doubledGap = at(player(100, 600)) - at(player(100));
+      assert.equal(doubledGap, 120, 'a +100% damage line doubles the gear\'s roll too');
+    } finally {
+      registerWeaponDamageMod('test-double', null);
+    }
+  });
+});

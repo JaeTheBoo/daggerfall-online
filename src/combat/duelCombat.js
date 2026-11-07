@@ -243,8 +243,8 @@ export function resolveDuelStrike(d, target, { rolls = Math.random, backFacing =
   // PlayerWeapon.resolveHit's does against a foe - its to-hit by the sheet's Agility, its share of the damage and its weight
   // AUDIT PISTOLET A1: and a pair's off-hand SHOT - a Pistolet's, the one ranged weapon a pair holds
   const off = (d.by === 'melee' || d.by === 'arrow') && d.off === true;
-  // GEAR-ROLL: the weapon's gear rolled into the blow where a blow at a foe takes it (weaponMasteryBlow, among the blow's
-  // modifiers), so the crit multiplies it there too - added after the roll it missed the crit and halved a geared weapon
+  // GEAR-ROLL: the weapon's gear rolled into the weapon's own roll, where a blow at a foe takes it (weaponMastery.js
+  // weaponGearAdd), so the crit multiplies it there too - added after the roll it missed the crit and halved a geared weapon
   const gearRoll = Array.isArray(d.a?.gr) ? d.a.gr : null;
   if (gearRoll && weapon)
     stub.duelGearAdd =
