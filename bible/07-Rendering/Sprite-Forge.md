@@ -265,20 +265,63 @@ garment's design is the forge's own.
 - **Floors.** A garment stands a cloth's thickness clear of everything the game lets be worn under it in a lower
   band (`clothes.py` `unders`, `reach_of`; the slots are the game's own, `gametables.py`). So a shirt swells over
   breeches and a vest over a shirt, and no lower garment shows through.
-- **What hangs** - a skirt, a robe's skirt, a tunic's, a cloak, a hood, a bell sleeve - is made again each frame
+- **What hangs** - a skirt, a robe's skirt, a tunic's, a hood, a bell sleeve - is made again each frame
   (`drape.py`). At each station down it, the cloth lies round the hull of what it hangs over, never narrowing faster
-  than cloth falls. A stride pushes a skirt out and a cloak back, and the cloth never cuts what it covers. The middle
-  it lies round is smoothed down it, and a cloak's is held below the shoulder blades, so the cloak falls straight to
-  its hem. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the cloth.
+  than cloth falls. A stride pushes a skirt out, and the cloth never cuts what it covers. The middle it lies round is
+  smoothed down it. What it clears is each hull widened over its neighbours and smoothed, so no band runs across the
+  cloth.
+- **Skirts.** A skirt hangs over the hips and legs below its own top at rest, never over a torso leaning out over
+  it, and over the feet only where its hem reaches the ankle. Its waist hugs the waist: its top rows are neither
+  widened nor smoothed toward the hips below. A belt or a cord draws a skirt's top in (`cinch`), and a gown's is
+  gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
+- **Cloaks** are cloth (`cloth.py`). A cloak is cut flat, a share wider at its hem than across its shoulders
+  (`fullness`), and sewn round the foot of the neck. Its yoke lies on the shoulders at every key, each column laid as
+  a chain from the collar, so it covers them; its foot lies on the shoulder blades, so it hangs between the arms
+  (`Cloak._yoke`). Below the yoke the cloth falls under gravity. Its lengths hold hard against stretching and soft
+  against crushing, so it folds. It lies only on surfaces open to the air (`cloth.outside`), never on skin folded into
+  a bent joint.
+- **A cloak in motion.** Before a frame is drawn it is carried through the animation's keys in that view (`layers.py`
+  `swing`), in the chest's own frame, since a sprite's fitted poses turn the torso far more than a walk does. Half its
+  gravity is the chest's own down, so it stays along a body leant far over. It comes to rest at each key, so a frame
+  shows it hanging.
+- **Hoods** are roomy, rise behind to a soft peak, and stand forward round the face, so the face lies in their
+  shade. A cloak's hood spreads over its yoke as a short mantle (`MANTLE`).
 - **Drapes and the arms.** Over the arms and feet a drape hangs clear of the clothes worn with it (`envelope`), since
-  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it. A
-  cloak's edges stop short of each arm, and it rides over an arm only when one swings in behind the back. A robe's
-  skirt is drawn in at the waist by its cord.
+  there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
   over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
   `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
   skirt over armour.
+
+### The wardrobe's cloth
+
+The wardrobe's cloth is drawn as Daggerfall draws its robes and cloaks at a sprite's size (`clothes.py`
+`cloth_material`). It is matte, in the armour's broad painted folds (`fabric.py`): rings at the knee, the ankle and
+the elbow, falls down the thigh and slack across the belly. Each shell keeps where it lies on the body (`body_at`), so
+its folds stay put as it moves. A drape's folds are its own shape. The tights and the Khajiit suit are skin-tight and
+take no painted folds (`worn` `painted`), so they are as smooth as Daggerfall's tights. The cloth is darkest where it closes round itself
+(`fabric.py` `occluded`): between a skirt's folds, under a belt, inside a hem. It has no weave, mottle, sheen or seam,
+since each would only speckle once graded.
+
+Its light is mapped share for share onto Daggerfall's mages' robe and cloak (TEXTURE.486, 485; `CLOTH_GRADE`). A
+tenth falls in the black of their deepest folds and most of the rest low on the band, with the lit tops near its head.
+Each texel then lands on the nearest step of their clothing band (`CLOTH_BAND`), grey at that step for the dye.
+Darker than the band's foot, in a crease or patch of three pixels or more (`CREASE`), it is shadow: kept in the
+palette's blacks, which no dye touches. A lone dark dot stays on the band's foot. An accent's cloth takes the same
+grade in its own colour, and the clothes' leather takes the armour's (`LEATHER_GRADE`). A formal cloak's fur is a
+soft collar over the shoulders, swelling in lumps (`drape.py` `Fur`); hooded, its hood is the fur, as Daggerfall's
+are.
+
+Every garment takes its item's dye, its leather too (the owner's). This departs from Daggerfall, which draws its vest,
+sash, kimono, trousers, breeches, Khajiit suit, straps and footwear in fixed colours, outside the band DFU's
+`ImageProcessing.ChangeDye` swaps. Shoes, boots, sandals, belts and straps are leather in the dye's grey (`hide`),
+creased as leather is. Gilt, fur, soles, buckles and embroidery keep their own colours. Where a woman's garment is cut
+otherwise, she wears her own (`clothes.py` `WOMAN`): her vest unlaced, as TEXTURE.235 draws it.
+
+The grade lies between the robe and the cloak, so the mages' looks step their dye (`layers.py` `SHADES_OF`): the
+man's robe one step down its ramp, the woman's cloak two up. `layers.py --set wardrobe --ungraded` renders the cloth
+in its own light, so the grade can be measured again when the cloth changes.
 - **Each armour piece** is a layer, `<piece>_<material>`, and the set's padding is `under_<material>`.
 
 ### The armour's look
@@ -582,8 +625,8 @@ A garment's cloth is drawn in a dye's grey, and every other colour of it never q
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
 brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid
 on the dye's armour table instead. Leather, gilt, fur and embroidery keep their colours. A garment's lining is a
-shade under its cloth, so an open hem never reads as a hole. A helm lays the hood down: a look wears the cloak
-without its hood under one.
+shade under its cloth, and only its shadow falls to black. A helm lays the hood down: a look wears the cloak without
+its hood under one.
 
 ### What is worn
 
