@@ -65,9 +65,9 @@ frame for the castle is about 10 KB, and it goes every `FOES_FULL_MS`.
 **The cost of a full room.** Measured on the box in the castle with 8 seats, with spells, shots and loot all on.
 A tick is the room's foes step, the loot's flush and the foes frame, as `Room.stepFoes` runs them. The room's
 cap of 64 missiles stays in the air, half of them arrows and half spell missiles, each landing through its own
-path. With every foe alive, a tick costs about 2.3 ms at p50 and 3.6 ms at p95, and about 2.2 ms with no missile.
-With half the foes dead and every container opened, it costs about 0.9 ms at p50 and 2.1 ms at p95. The missiles
-add under 0.1 ms at p50. Another suite shared the box's 64 cores, so these are high.
+path. With every foe alive, a tick costs about 2.3 ms at p50 and 3.5 ms at p95, and about 2.2 ms with no missile.
+With half the foes dead and every container opened, it costs about 1.0 ms at p50 and 2.1 ms at p95. The missiles
+add under 0.1 ms at p50. The box was near idle while it ran.
 
 ## A melee blow
 
@@ -1220,6 +1220,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   chance and rounds are the save's word.
 - **Which effect reflects.** The server rolls a spell of several effects effect by effect, as DFU does, but the
   client's chain reflects at the first effect that reaches the gate, which can be one before DFU's.
+- **A reflected spell on a traited foe.** The server lands a spell a seat reflects as no seat's blow. The foe's ward
+  and its curb take their part, but no trait resists it, so a flameproof foe takes the whole of a reflected
+  Fireball. The wrath's clock does not start, and a kill names no seat. A client host lands it as its player's
+  spell, so there a trait resists it and the kill is the player's.
 - **A gift since the save.** A spell lycanthropy or vampirism gives does what a `!` spell does, and the maker cannot
   make it. So the server refuses it until the record's book holds it.
 - **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe another
