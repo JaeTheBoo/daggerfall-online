@@ -484,15 +484,17 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   head's size, so the fitted swings hold it. Daggerfall's is the fallback. Iron and steel are below. Silver is a slim
   chamfered bar with a round boss, a short point and engraved bands; elven a round gilt head with a long beak curving
   down; dwarven a framed eye block between two ribbed drums, its haft sheathed in the metal; mithril a small round face,
-  a long square pick and a tall spike; adamantium a massive block, two grooves and a flared face; ebony a faceted
+  a long square pick and a tall spike; adamantium a dark shard in a gold-crowned band on a pale haft; ebony a faceted
   hexagon with a wedge behind; orcish a studded face, a hooked spike and iron straps; daedric a clawed face, a sweeping
-  horn and glowing veins. The head is grey and dyed by its metal; its bands, rivets and studs are matte in its own
-  colours (`metals.py` `LOOK`).
-- **The dwarven warhammer's bronze.** Dwarven's metal is the forge's bronze, not the dye's lemon: graded as its armour's
-  plate is up close (`armour.py` `CLOSE_UP`, `DWARVEN_BRONZE`), each frame's light share for share onto the bronze,
-  never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). It is graded by each face's tone, its texture laid
-  back at half its contrast (`detail`): stretched texel by texel, the render's noise on the haft's shaded sleeve came
-  out as speckle. Its surface is polished, its dents faint.
+  horn and glowing veins. The head is grey and dyed by its metal; its studs are matte in its own colours (`metals.py`
+  `LOOK`).
+- **Warhammers in the forge's own colours.** Dwarven's and adamantium's metal is not dyed: it is graded as their
+  armour's plate is up close (`armour.py` `CLOSE_UP`), each frame's light share for share onto the forge's own colours,
+  never grey, so no dye touches it (`fpwarhammers.py` `own_grade`). Dwarven's head and haft are its bronze
+  (`DWARVEN_BRONZE`), not the dye's lemon. Adamantium's shard is its polished steels held dark as stone (`SHARD`), its
+  band and haft the same steels lit pale (`KNIGHT_STEEL`), its points and bands gold (`ELVEN_GOLD`). Each is graded by
+  each face's tone, its texture laid back at half its contrast (`detail`): stretched texel by texel, the render's noise
+  on a shaded sleeve came out as speckle.
 - **The iron warhammer.** Forged rough: one bar from a heavy block, its face parted by a slot into two teeth, past a
   ridge each side of the eye into a long spike drooping toward the hands. A spike stands on top. A socket flares into
   the head, nailed through its straps, and square bands run down a darker haft (`fpwarhammers.py` `HAFT`). Its dents

@@ -31,7 +31,7 @@ ACCENT, GLOW, GRIP = len(fpwarhammer.MATS), len(fpwarhammer.MATS) + 1, len(fpwar
 SURFACE = {
     'Iron': (0.75, (0.38, 0.56)), 'Steel': (0.25, (0.46, 0.56)), 'Silver': (0.35, (0.42, 0.56)),
     'Elven': (0.3, (0.44, 0.56)), 'Dwarven': (0.12, (0.49, 0.53)), 'Mithril': (0.3, (0.44, 0.56)),
-    'Adamantium': (0.6, (0.38, 0.58)), 'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)),
+    'Adamantium': (0.1, (0.49, 0.53)), 'Ebony': (0.15, (0.46, 0.54)), 'Orcish': (1.6, (0.24, 0.66)),
     'Daedric': (0.6, (0.36, 0.6)),
 }
 # a metal's dents and blotches, each so many to a metre, where they are coarser than Daggerfall's: the marks of a
@@ -41,7 +41,7 @@ GRAIN = {'Iron': (75.0, 120.0), 'Steel': (100.0, 160.0), 'Dwarven': (100.0, 160.
 # the head is; or (None) its haft sheathed in the metal, smooth, where a long sleeve hammered would read as scales.
 # Neither casts a shadow: under a light grazing the head they would lay a dark band across it
 HAFT = {'Iron': ((0.03, 0.017, 0.009), (0.11, 0.062, 0.03)), 'Steel': ((0.08, 0.052, 0.03), (0.24, 0.16, 0.095)),
-        'Dwarven': None}
+        'Dwarven': None, 'Adamantium': None}
 
 
 # ---- the pieces: each faceted, its own corners on every face, so the forge's smooth shading leaves the faces flat
@@ -357,9 +357,9 @@ def _dwarven(S):
     return out + _sheathed(S), 'socket', False
 
 
-def _sheathed(S, collars=(0.03, 0.26), studs=0.045):
+def _sheathed(S, collars=(0.03, 0.26), studs=0.045, bands=COLLAR):
     """A haft sheathed in the head's metal from its end to the head: faceted, a collar over the hands and one at its
-    middle, a flared one where it meets the head, and a stud every `studs` down each side."""
+    middle, of `bands`, a flared one where it meets the head, and a stud every `studs` down each side (None: none)."""
     top, r0 = S['haft_len'], S['haft_r']
     r1 = r0 * S['haft_taper']
     zb = top + S['collar_len']
@@ -369,10 +369,10 @@ def _sheathed(S, collars=(0.03, 0.26), studs=0.045):
     out = [loft([up(z, rnd, girth(z)) for z in zs], COLLAR)]
     for z in collars:
         out.append(loft([up(z - 0.014, rnd, girth(z) * 1.08), up(z - 0.01, rnd, girth(z) * 1.2),
-                         up(z + 0.01, rnd, girth(z) * 1.2), up(z + 0.014, rnd, girth(z) * 1.08)], COLLAR))
+                         up(z + 0.01, rnd, girth(z) * 1.2), up(z + 0.014, rnd, girth(z) * 1.08)], bands))
     out.append(loft([up(zb - 0.03, rnd, girth(zb) * 1.05), up(zb - 0.006, rnd, girth(zb) * 1.35),
                      up(zb, rnd, girth(zb) * 1.5)], COLLAR))
-    for side in (-1.0, 1.0):
+    for side in (-1.0, 1.0) if studs else ():
         out += [stud(np.array([0.0, side * girth(z), z]), [0.0, side, 0.0], 0.0042, 0.0035, COLLAR)
                 for z in np.arange(zb - 0.06, collars[0] + 0.03, -studs) if abs(z - collars[1]) > 0.025]
     return out
@@ -394,18 +394,59 @@ def _mithril(S):
     return out, 'banded', False
 
 
+def _shard(L, H, D, zc, seed=7):
+    """A shard of the mountain across the haft: an irregular crystal of seven faces round, broad and blunt at its
+    striking end (+X), drawn to a point at its other, each ring's corners and girth jittered so its facets break the
+    light unevenly. Gives its rings."""
+    rng = np.random.default_rng(seed)
+    k = 7
+    th0 = np.linspace(0.0, 2 * np.pi, k, endpoint=False) + rng.uniform(-0.2, 0.2, k)
+    rings = []
+    for x, s, dz in ((0.5, 0.62, 0.02), (0.44, 0.92, 0.0), (0.26, 1.0, 0.0), (0.0, 1.0, 0.0), (-0.22, 0.86, -0.03),
+                     (-0.38, 0.58, -0.06), (-0.5, 0.3, -0.1)):
+        th = th0 + rng.uniform(-0.12, 0.12, k)
+        r = s * rng.uniform(0.82, 1.12, k)
+        rings.append(np.stack([np.full(k, L * x + rng.uniform(-0.006, 0.006)), np.cos(th) * r * 0.48 * D,
+                               zc + dz * H + np.sin(th) * r * 0.72 * H], axis=1))
+    return rings + [np.array([[-0.66 * L, 0.0, zc - 0.2 * H]])]
+
+
+def _tendril(a, b, c, w, mat, n=8):
+    """A strand curving from `a` through toward `c` to `b` (a quadratic curve), `w` to each side: [pieces]."""
+    t = np.linspace(0.0, 1.0, n + 1)[:, None]
+    pts = (1 - t) ** 2 * np.asarray(a) + 2 * (1 - t) * t * np.asarray(c) + t ** 2 * np.asarray(b)
+    return [strut(p, q, w, mat) for p, q in zip(pts[:-1], pts[1:])]
+
+
 def _adamantium(S):
-    """Dense and massive: a great chamfered block, two deep grooves before a broad flared face, its back end bevelled,
-    a short thick spike, straps down the haft."""
+    """The mountain's heart: a great shard of dark crystal across the haft (`_shard`), held at its middle by a crowned
+    band, gold points along both its edges with dark stones between; curling strands bind the band to the haft's head.
+    The haft is sheathed pale, banded in gold, dark stones set round it between its bands."""
     L, H, D, zb = _dims(S)
-    hy, hz = 0.56 * D, 0.6 * H
-    zc, sec = zb + hz, section('chamfer', hy, hz, 0.25)
-    out = [loft([across(L * x, sec, zc, s) for x, s in ((-0.46, 0.88), (-0.42, 1.0), (0.26, 1.0))], HEAD),
-           bar(0.26 * L, 0.29 * L, sec, zc, HEAD, 0.84), bar(0.29 * L, 0.32 * L, sec, zc, HEAD),
-           bar(0.32 * L, 0.35 * L, sec, zc, HEAD, 0.84),
-           loft([across(L * x, sec, zc, s) for x, s in ((0.35, 1.0), (0.44, 1.15), (0.48, 1.1))], HEAD),
-           spike(zc + hz - 0.001, 0.024, 0.016, HEAD)]
-    return out, 'plain', True
+    zc = zb + 0.72 * H
+    out = [loft(_shard(L, H, D, zc), HEAD)]
+    R = 0.72 * H * 1.1   # the band round the shard's middle, its ring about X
+    band = section('round', 0.48 * D / (0.72 * H) * R, R, n=14)
+    out.append(loft([across(L * x, band, zc, s) for x, s in ((-0.1, 0.96), (-0.08, 1.04), (0.08, 1.04), (0.1, 0.96))],
+                    COLLAR))
+    for j in range(8):   # its crown: a gold point on each edge, a dark stone between
+        t = 2 * np.pi * (j + 0.5) / 8
+        u = np.array([0.0, np.cos(t) * 0.48 * D / (0.72 * H), np.sin(t)])
+        for side in (-1.0, 1.0):
+            base = np.array([side * 0.1 * L, 0.0, zc]) + u * R * 0.98
+            out.append(stud(base, [side, 0.0, 0.0], 0.006, 0.02, ACCENT))
+        out.append(stud(np.array([0.0, 0.0, zc]) + u * R * 1.04, u, 0.005, 0.003, HEAD))
+    top, r1 = S['haft_len'], S['haft_r'] * S['haft_taper']
+    for side in (-1.0, 1.0):   # the strands: out from the haft's head, curling up onto the band's foot either side
+        for y in (-0.6, 0.6):
+            out += _tendril((0.0, y * r1, zb - 0.035), (side * 0.085 * L, y * 0.6 * R, zc - 0.9 * R),
+                            (side * 0.07 * L, y * 2.2 * r1, zb - 0.03), 0.0022, COLLAR)
+    out += _sheathed(S, collars=(0.03, 0.26, top - 0.06), studs=None, bands=ACCENT)
+    for z in (top - 0.15, top - 0.18, top - 0.21):   # dark stones set round it, between its gold bands
+        g = (S['haft_r'] + (r1 - S['haft_r']) * z / top) * 1.08
+        out += [stud(np.array([np.cos(t) * g, np.sin(t) * g, z]), [np.cos(t), np.sin(t), 0.0], 0.0055, 0.0035, HEAD)
+                for t in np.arange(4) * np.pi / 2 + np.pi / 4]
+    return out, 'socket', False
 
 
 def _ebony(S):
@@ -504,16 +545,27 @@ def palette(metal):
     return out
 
 
+# adamantium's shard dark as stone: its light down in the dark steels through most of it, only its glints pale
+SHARD = [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [50.0, 70.0, 95.0, 120.0, 150.0, 190.0, 230.0]]
+
+
 def own_grade(metal):
-    """The grade of `metal`'s metal where the forge keeps it in its own colours, as its armour's plate is graded up
-    close (armour.py `CLOSE_UP`): dwarven's light share for share onto its bronze, not the dye's lemon. Never grey, so
-    the game lays no dye on it. None where the dye colours it."""
+    """The grades of `metal`'s metal, by material, where the forge keeps it in its own colours, as its armour's plate is
+    graded up close (armour.py `CLOSE_UP`): each frame's light share for share onto them, never grey, so the game lays
+    no dye on it. Dwarven's head and sleeve its bronze, not the dye's lemon; adamantium's shard its polished steels, its
+    band and sleeve the same steels lit pale, its points and bands gold. None where the dye colours it."""
     import bpy  # noqa: F401  (armour.py reads mathutils, which Blender brings)
     import armour
-    own = {'Dwarven': armour.CLOSE_UP['Dwarven']['grade']['plate']}.get(metal)
-    # by each face's tone, its texture laid back faint: the haft's long shaded sleeve, stretched texel by texel onto
-    # the bronze, speckled with the render's noise
-    return own and {**own, 'detail': [5, 0.5, 2.5]}
+    plate = lambda m: armour.CLOSE_UP[m]['grade']['plate']  # noqa: E731
+    own = {
+        'Dwarven': {'hammer_head': plate('Dwarven'), 'hammer_collar': plate('Dwarven')},
+        'Adamantium': {'hammer_head': {**plate('Adamantium'), 'share': SHARD},
+                       'hammer_collar': {**plate('Adamantium'), 'colours': armour.KNIGHT_STEEL},
+                       'hammer_accent': {**plate('Adamantium'), 'colours': armour.ELVEN_GOLD}},
+    }.get(metal)
+    # by each face's tone, its texture laid back faint: a long shaded sleeve, stretched texel by texel onto the
+    # colours, speckled with the render's noise
+    return own and {n: {**g, 'detail': [5, 0.5, 2.5]} for n, g in own.items()}
 
 
 def wield(metal):
@@ -524,16 +576,18 @@ def wield(metal):
     base, before, load = dict(fpmodel.WEAPONS['warhammer']), fpmodel.palette, fpforge.load
     fpmodel.WEAPONS['warhammer'] = {**base, 'parts': {'hammer': lambda S: part(S, metal)}, 'mats': MATS}
     fpmodel.palette = lambda: {**before(), **palette(metal)}
-    own = own_grade(metal)
+    own, classes = own_grade(metal), dict(fpforge.CLASSES)
 
-    def graded(path):   # each record's and frame's grade of the head and its fittings: the metal's own
+    def graded(path):   # the metal's own grades, over every record's and frame's, each material graded as metal
         spec = load(path)
-        for table in (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
-            table.update({n: own for n in ('hammer_head', 'hammer_collar') if n in table})
+        fpforge.GRADE.update(own)
+        for table in (*fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
+            table.update({n: g for n, g in own.items() if n in table})
         return spec
     if own:
         fpforge.load = graded
-    return base, before, load
+        fpforge.CLASSES.update({n: 5 for n in own})
+    return base, before, load, classes
 
 
 def main():
@@ -555,7 +609,9 @@ def main():
                         '--records', args.records]
             fpforge.main()
         finally:
-            fpmodel.WEAPONS['warhammer'], fpmodel.palette, fpforge.load = saved
+            fpmodel.WEAPONS['warhammer'], fpmodel.palette, fpforge.load, classes = saved
+            fpforge.CLASSES.clear()
+            fpforge.CLASSES.update(classes)
         for name in sorted(os.listdir(work)):
             stem, ext = os.path.splitext(name)
             shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
