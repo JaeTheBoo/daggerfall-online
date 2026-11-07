@@ -387,6 +387,10 @@
      "attack_axe",
      "idle"
     ],
+    "boots_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "boots_iron": [
      "walk",
      "attack_axe",
@@ -811,6 +815,10 @@
      "attack_axe",
      "idle"
     ],
+    "cuirass_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "cuirass_iron": [
      "walk",
      "attack_axe",
@@ -1019,6 +1027,10 @@
     ],
     "face_elven": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "face_fighters": [
      "attack_axe",
      "idle"
     ],
@@ -1278,6 +1290,10 @@
      "attack_axe",
      "idle"
     ],
+    "gauntlets_fighters": [
+     "attack_axe",
+     "idle"
+    ],
     "gauntlets_iron": [
      "walk",
      "attack_axe",
@@ -1349,6 +1365,10 @@
     ],
     "greaves_elven": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "greaves_fighters": [
      "attack_axe",
      "idle"
     ],
@@ -1440,6 +1460,10 @@
     ],
     "helm_elven": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "helm_fighters": [
      "attack_axe",
      "idle"
     ],
@@ -1783,6 +1807,10 @@
     ],
     "pauldrons_elven": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "pauldrons_fighters": [
      "attack_axe",
      "idle"
     ],
@@ -2479,6 +2507,10 @@
     ],
     "under_elven": [
      "walk",
+     "attack_axe",
+     "idle"
+    ],
+    "under_fighters": [
      "attack_axe",
      "idle"
     ],

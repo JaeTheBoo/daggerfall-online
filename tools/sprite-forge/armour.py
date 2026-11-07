@@ -26,7 +26,7 @@ from rig import arm_z, rest
 
 MATERIALS = ('Leather', 'Chain', 'Iron', 'Steel', 'Silver', 'Elven', 'Dwarven', 'Mithril', 'Adamantium', 'Ebony',
              'Orcish', 'Daedric')
-GUILDS = ('Thieves', 'Brotherhood', 'Mages', 'Fighters')   # the guilds' own sets, beside the materials': each its own outfit, not a metal's
+GUILDS = ('Thieves', 'Brotherhood', 'Mages', 'Fighters', 'Knights')   # the guilds' own sets, beside the materials': each its own outfit, not a metal's
 SETS = MATERIALS + GUILDS
 PIECES = ('helm', 'cuirass', 'pauldrons', 'gauntlets', 'greaves', 'boots')
 SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark', 'horn', 'shade', 'sash')
@@ -185,6 +185,17 @@ STYLE = {
                  'greave_strap': True, 'trimlines': True, 'toe': 'point',
                  'paul': {'make': 'round', 'size': 0.9, 'lames': 3, 'smooth': True, 'lip': 0.04,
                           'stretch': (1.08, 1.0, 0.8)}},
+    # the knightly orders': bright faceted plate in its own colours (`SET_GRADE`), whiter than the fighters'. A tall
+    # closed helm drawn up to a point under a spike, its visor barred in upright slits; angular pauldrons in two lames,
+    # each with a peak standing up from its top; a faceted breast ridged down its middle over plates in a V; blades off
+    # the forearms; plate at the hips drawn to points; knees drawn up to a point; layered sabatons, square-toed
+    'Knights': {'under': ('cloth', (36, 40, 66)), 'section': ('facet', 10), 'keel': 0.014, 'gap': 0.012,
+                'thick': 0.007, 'lames': 2, 'edge': 0.004, 'gorget': True, 'muscle': 0.5, 'breast_ridge': True,
+                'vplates': 3, 'vplates_at': (1.2, 0.045), 'fins': 'arms', 'knee_point': True, 'tasset_point': 0.05,
+                'helm': 'knight', 'helm_point': 0.32, 'cheeks': False, 'mask': True, 'mask_wrap': 1.3,
+                'grille': 5, 'crown_spike': 0.12, 'strap_colour': (46, 48, 70), 'glove': 'trim', 'toe': 'square',
+                'paul': {'make': 'facet', 'size': 0.95, 'lames': 2, 'smooth': True, 'lip': 0.075, 'lip_peak': True,
+                         'lip_beta': 0.15}},
     # daedric: blackened metal in its own colours (`SET_GRADE`), a deep red seam dimly aglow only between its plates
     # (`seam`): plates layered in a V down the breast, a ribbed spine down the belly, spikes off the knees and elbows
     # but none off the flanks, clawed toes
@@ -234,6 +245,9 @@ FIGHTERS_STEEL = [[60.0, 92.0, 120.0, 142.0, 162.0, 180.0, 196.0, 210.0, 222.0, 
                   [[53, 53, 59], [61, 61, 67], [75, 75, 85], [85, 85, 96], [103, 103, 116], [114, 114, 127],
                    [122, 122, 137], [135, 135, 149], [145, 145, 159], [165, 165, 174], [188, 188, 199],
                    [205, 205, 224], [205, 205, 224]]]
+# the knights' bright plate: the same steels, lit higher still, its faces near white
+KNIGHT_STEEL = [[45.0, 75.0, 100.0, 120.0, 138.0, 154.0, 168.0, 182.0, 196.0, 210.0, 224.0, 238.0, 250.0],
+                FIGHTERS_STEEL[1]]
 # the close-up hand the first-person forge draws a gauntlet and a boot in (fparmour.py), where a rivet is many pixels
 # wide: each culture's fine detail, laid over its sprite hand - rivets a row, flutes, trim lines, toothed lames, its
 # gauntlets' knuckles
@@ -292,6 +306,17 @@ CLOSE_UP = {
                                        'colours': ADAMANTIUM_STEEL},
                              'shade': {'share': [[1.0, 50.0, 99.0], [50.0, 138.0, 207.0]], 'colours': ADAMANTIUM_STEEL},
                              'mail': {'share': [[1.0, 50.0, 99.0], [50.0, 124.0, 196.0]], 'colours': ADAMANTIUM_STEEL}}},
+    # the knights' up close: bright plate in its own steels (KNIGHT_STEEL), never grey; a ridge over the knuckles,
+    # blades off the vambrace, the kick's leggings its dark blue under-cloth
+    'Knights': {'edge': 0.004, 'keel': 0.006, 'knuckles': 'ridge', 'polish': True, 'trimlines': True,
+                'cloth_legs': True,
+                'grade': {'legging': {'lum': [[0.0, 10.0, 25.0, 50.0, 90.0, 255.0],
+                                              [0.0, 30.0, 48.0, 68.0, 90.0, 150.0]]},
+                          'plate': {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0],
+                                              [80.0, 130.0, 172.0, 200.0, 224.0, 240.0, 250.0]],
+                                    'colours': KNIGHT_STEEL},
+                          'shade': {'share': [[1.0, 50.0, 99.0], [70.0, 165.0, 224.0]], 'colours': KNIGHT_STEEL},
+                          'mail': {'share': [[1.0, 50.0, 99.0], [70.0, 150.0, 214.0]], 'colours': KNIGHT_STEEL}}},
     # the fighters' up close: polished silver in its own steels (FIGHTERS_STEEL), lit high, never grey; a bar over the
     # knuckles, its edges rolled; the kick's leggings its dark blue under-cloth
     'Fighters': {'edge': 0.0045, 'keel': 0.005, 'knuckles': 'bar', 'polish': True, 'trimlines': True,
@@ -376,7 +401,7 @@ COVERAGE = {'Leather': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_a
          'Thieves': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
          'Brotherhood': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
          'Mages': {'arms': None, 'tassets': False, 'cuisse': False, 'bare_arms': False},
-         'Fighters': {}}
+         'Fighters': {}, 'Knights': {}}
 for _m in STYLE:
     STYLE[_m] = {**FULL, **COVERAGE.get(_m, {}), **STYLE[_m]}
 
@@ -396,7 +421,7 @@ FINISH = {'Leather': (0.4, 0.4, 1.0), 'Chain': (0.4, 0.4, 1.0), 'Iron': (0.4, 0.
           'Steel': (0.4, 0.5, 1.3, 0.8, 0.85), 'Silver': (0.4, 0.42, 1.45, 0.5, 0.6), 'Elven': (0.35, 0.32, 0.55),
           'Dwarven': (0.4, 0.26, 0.6), 'Mithril': (0.6, 0.18, 1.3, 1.35), 'Adamantium': (0.42, 0.26, 0.7, 1.2),
           'Ebony': (0.5, 0.2, 1.4, 0.6), 'Orcish': (0.45, 0.3, 1.3), 'Thieves': (0.4, 0.4, 1.0), 'Brotherhood': (0.4, 0.4, 1.0),
-          'Mages': (0.4, 0.4, 1.0), 'Fighters': (0.5, 0.24, 1.2),
+          'Mages': (0.4, 0.4, 1.0), 'Fighters': (0.5, 0.24, 1.2), 'Knights': (0.55, 0.2, 1.25),
           'Daedric': (0.45, 0.22, 1.25, 0.5, 0.4)}
 # the plate's light, share for share (our steel's at those shares), onto the brightness Daggerfall's guard draws
 # his armour's greys at (TEXTURE.399's walk): half of it in the blacks under the metal band, a tenth climbing past
@@ -430,6 +455,9 @@ SET_GRADE = {'Silver': {
     # adamantium polished steel in its own colours (ADAMANTIUM_STEEL), Daggerfall's adamantium blue-greys carried up
     'Adamantium': {'metal': {'ramp': ADAMANTIUM_STEEL}},
     # the fighters' polished silver in its own colours (FIGHTERS_STEEL), never grey for the dye
+    'Knights': {'metal': {'ramp': KNIGHT_STEEL},
+                'leather': {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
+                                    [0.0, 10.0, 16.0, 26.0, 38.0, 50.0, 64.0, 80.0, 150.0]]}},
     'Fighters': {'metal': {'ramp': FIGHTERS_STEEL},
                  # its straps and belt a dark red-brown, held low so they never run to orange
                  'leather': {'lum': [[0.0, 5.0, 31.0, 48.0, 60.0, 70.0, 85.0, 103.0, 255.0],
@@ -1520,7 +1548,7 @@ def pauldrons(parts, fit, mat):
                     dome(m, q, 0.005, q - ck, S_TRIM)
         if p.get('lip'):   # its inner edge by the neck turned up in a standing lip, front to back (adamantium's)
             a = np.linspace(-1.15, 1.15, 13)
-            beta = 0.45   # in from the crown toward the neck
+            beta = p.get('lip_beta', 0.45)   # in from the crown toward the neck
             u = np.stack([np.full_like(a, -x * math.sin(beta)), math.cos(beta) * np.sin(a),
                           math.cos(beta) * np.cos(a)], axis=1)
             nrm = u / radii
@@ -1528,7 +1556,8 @@ def pauldrons(parts, fit, mat):
             foot = c + (u * radii) @ R.T
             rise = (nrm @ R.T) * 0.5 + np.array([0.0, 0.0, 1.0])
             rise /= np.linalg.norm(rise, axis=1, keepdims=True)
-            tall = p['lip'] * size * np.sin(np.linspace(0.3, math.pi - 0.3, len(a))) ** 0.7
+            tall = p['lip'] * size * (np.clip(1.0 - np.abs(np.linspace(-1.0, 1.0, len(a))), 0.0, 1.0) ** 1.3   # a peak
+                                      if p.get('lip_peak') else np.sin(np.linspace(0.3, math.pi - 0.3, len(a))) ** 0.7)
             inner = np.array([-x, 0.0, 0.0])
             solid(m, np.stack([foot - rise * 0.004, foot + rise * tall[:, None]], axis=1), thick * 0.8, S_PLATE,
                   closed=False, inward=lambda g: -np.broadcast_to(inner, g.shape))
@@ -1959,7 +1988,7 @@ def helm(parts, fit, mat):
                  (0, TAU), 0.004, S_STRAP, rows=1, cols=32)
         _hang_all(parts, mat, [('armour_helm', m, 'head')])
         return
-    tall = {'elven': 1.15, 'dwarven': 1.04, 'mithril': 1.12, 'adamantium': 1.12, 'sallet': 1.04, 'ebony': 1.14, 'kettle': 1.02,
+    tall = {'knight': 1.16, 'elven': 1.15, 'dwarven': 1.04, 'mithril': 1.12, 'adamantium': 1.12, 'sallet': 1.04, 'ebony': 1.14, 'kettle': 1.02,
             'daedric': 1.04, 'guard': 1.12, 'pointed': 1.16, 'bowl': 1.06, 'bowl_horned': 1.06}.get(make, 1.0)
     tall = s.get('helm_tall', tall)
     bowl = make.startswith('bowl')   # the medium fighter's: broad and round, cheek plates down to the jaw
@@ -2043,7 +2072,7 @@ def helm(parts, fit, mat):
                      (back - 1.35, back + 1.35), thick * 0.8, S_PLATE, tilt=tilt @ rot((1, 0, 0), -6 * (k + 1)),
                      rows=2, cols=max(8, cols // 2))
         # the comb down the crown, front (-Y) over the top to the back
-        comb = {'fighters': 0.0, 'sallet': 0.05, 'elven': 0.07, 'adamantium': 0.025, 'ebony': 0.0, 'dwarven': 0.075, 'winged': 0.02,
+        comb = {'fighters': 0.0, 'knight': 0.0, 'sallet': 0.05, 'elven': 0.07, 'adamantium': 0.025, 'ebony': 0.0, 'dwarven': 0.075, 'winged': 0.02,
                 'mithril': 0.012, 'orcish': 0.0, 'daedric': 0.0, 'horned': 0.012}.get(make, 0.02)
         if comb:   # none on daedric's, whose horns crown it
             a = np.linspace(-1.2, 1.2, 15)
@@ -2089,11 +2118,14 @@ def helm(parts, fit, mat):
             tube(m, ridge + (ridge - hc) / np.linalg.norm(ridge - hc, axis=1, keepdims=True) * 0.002, 0.003, S_TRIM,
                  n=5)
         foot_s, top_s, half_s = s.get('slit', (0.24, 0.1, 0.62))   # its dark slit under the brow: how far under it
-        if not dark:
+        for b in np.linspace(front - 0.36, front + 0.36, s.get('grille', 0)):   # the knights': upright slits instead
+            cap_band(m, hc, fr + 0.0025, (low - 0.62, low - 0.06), (b - 0.035, b + 0.035), 0.002, S_DARK, rows=4,
+                     cols=2)
+        if not dark and not s.get('grille'):
             cap_band(m, hc, fr + 0.0025, (low - foot_s, low - top_s), (front - half_s, front + half_s), 0.002,
                      S_DARK, rows=3, cols=10)   # how far under it its foot and its top lie, half its breadth
                                                 # (mithril's a broad dark visor to the jaw)
-        if not dark:   # a ridge down the nose
+        if not dark and not s.get('grille'):   # a ridge down the nose
             tube(m, [hc + np.array([0.0, -(fr[1] + 0.004) * math.cos(t), fr[2] * math.sin(t)])
                      for t in np.linspace(low - 0.1, -0.55, 5)], 0.006, S_TRIM, n=6)
         if s.get('beak'):   # daedric's: a shield of a plate down the mask's middle from the brow, drawn to a point
@@ -2109,6 +2141,9 @@ def helm(parts, fit, mat):
             solid(m, bk, thick, S_TRIM, closed=False, inward=lambda gg: np.broadcast_to([0.0, 1.0, 0.0], gg.shape))
             _rim(m, bk, 0.0035)
             tube(m, bk[:, 3] - np.array([0.0, 0.004, 0.0]), 0.005, S_TRIM, n=6)
+    if s.get('crown_spike'):   # the knights': a spike standing up from the crown's point
+        top = hc + tilt @ np.array([0.0, 0.0, skull_r[2]])
+        spike(m, top - np.array([0.0, 0.0, 0.025]), top + np.array([0.0, 0.0, s['crown_spike']]), 0.016, S_TRIM, n=6)
     for x in (1, -1) if s.get('helm_spikes') else ():   # daedric's: spikes swept back off each side, at the temple
         for (oy, oz), (dx, dy, dz), r0 in (((0.01, 0.03), (0.07, 0.06, 0.05), 0.013),   # and by the jaw
                                             ((-0.005, -0.045), (0.06, 0.05, -0.005), 0.011)):
