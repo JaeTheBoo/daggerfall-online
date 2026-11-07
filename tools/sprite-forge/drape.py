@@ -586,21 +586,11 @@ class Cloak(Drape):
         keep = np.sort(keep)
         keys = [{'P': s['P'][keep], 'N': s['N'][keep], 'open': s['open'][keep], 'pin': s['pin'].reshape(-1, 3),
                  'wind': s['F'].y * travel} for s in shots]
-        warm = getattr(self, 'warm', None)
-        if warm is not None and warm[0] == anim:   # the last view's cloth at its first key, turned with the body
-            _, was, Wa = warm
-            A, B = np.array(Wa['chest'])[:3, :3], np.array(Ws[0]['chest'])[:3, :3]
-            X = (was.reshape(-1, 3) - np.array(Wa['neck'])[:3, 3]) @ A @ B.T + np.array(Ws[0]['neck'])[:3, 3]
-            settle = 160
-        else:
-            X = self._guess({**shots[0], 'P': shots[0]['P'][shots[0]['open']], 'N': shots[0]['N'][shots[0]['open']]},
-                            Ws[0])
-            settle = 420
+        X = self._guess({**shots[0], 'P': shots[0]['P'][shots[0]['open']], 'N': shots[0]['N'][shots[0]['open']]}, Ws[0])
         frames = [(np.array(w['chest'])[:3, :3], np.array(w['neck'])[:3, 3]) for w in Ws]   # carried in the chest
         self.states = cloth.carry(self.cloth, X, keys, np.arange(self.yoke_rows * self.cols), pace,
-                                  loop and len(shots) > 1, margin=self.ease, friction=1.0, damp=2.0, settle=settle,
+                                  loop and len(shots) > 1, margin=self.ease, friction=1.0, damp=2.0,
                                   frames=frames, rest=100, cycles=2, follow=0.5)
-        self.warm = (anim, self.states[0], Ws[0])
 
     def update(self, W, fighter):
         if self.states is None or self.frame >= len(self.states):
