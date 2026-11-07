@@ -213,6 +213,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   hole or a string at its fret, a thumb under the pipe, behind the neck or on the drum's head. Then the hand is settled
   out of the wood (`settle`), so no finger, palm or forearm passes into the instrument in any frame. No Daggerfall frame holds an instrument: the poses are keyed by hand
   (`specs/<KIND>-fit.json`).
+- **The instruments in armour.** Each armour set (`armour.MATERIALS`) dresses both arms as it dresses the fists
+  (`fparmour.py`): `instruments.ARMOUR` names the set, and each hand is solved again in its gauntlet, so no plate passes
+  into the wood. The instrument keeps its bare grade (`specs/<KIND>-grade.json`); plate and mail are graded grey for
+  the game's dye. Each set renders in a Blender of its own process, as a set's glow hooks the lights to its material.
 - **The instruments' shading.** `tools/sprite-forge/fpinstruments.py` grades each instrument on its own render, as
   the tools are graded (`TONES`): dark woods onto the battleaxe's haft, pale woods and the vellum onto the held map's
   parchment, materials graded together sharing one grade. Gut, bone, brass and ebony keep their own colours for the
@@ -691,8 +695,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   it as Iron and draws it at its rect; a left hand mirrors all but the one-way swings. Until a tool's frames are in, a
   tool an act drew as a weapon is drawn as that weapon.
 - **The instruments' frames.** `fpinstruments.py --out public/art/tools` writes them beside the tools', with their
-  tables (no working point), and the tools' art draws them (`src/combat/toolArt.js`). `--icons public/art/instruments`
-  writes the pack's pictures (`src/systems/instruments/instrumentItems.js`).
+  tables (no working point), and the tools' art draws them (`src/combat/toolArt.js`). With `--armour`, each set's
+  frames go beside the bare ones (`<state>-<frame>_<Set>.png`), every set's on the bare frames' canvas. The tools' art
+  draws the set of the gauntlets worn, dyed as a punch's (`src/combat/fistArmour.js` `fistRecordLook`), and the bare
+  hands until its frames are in. `--icons public/art/instruments` writes the pack's pictures
+  (`src/systems/instruments/instrumentItems.js`).
 - **Tools on their marks.** A hand may carry a mark in the world (`target`), seen through the world's lens
   (`src/combat/toolAim.js`). The frame is moved so its working point stands on it, at most `TOOL_REACH` (the forge's
   `OVER`) each way, so no cut edge shows; a hand naming one frame (`onto`) is seated by it, the rest moving from there,
@@ -828,10 +835,13 @@ python -I tools/sprite-forge/fpbowlayers.py --out public/art/studio/forge/WEAPON
 python -I tools/sprite-forge/bowpics.py --out public/art/studio/forge/bows --samples 64
 ```
 
-The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it):
+The instruments are keyed, not fitted; their frames and icons render in one run (`--kinds` limits it). `--armour all`
+renders every armour set's frames after the bare ones; `--sets-only` renders the sets alone, beside bare frames
+already out:
 
 ```
 python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --icons public/art/instruments --samples 128
+python -I tools/sprite-forge/fpinstruments.py --out public/art/tools --kinds lute --armour all --sets-only
 ```
 
 The torch and the shields are fitted to the mods' pictures, then rendered in layers. A shield's pose is fitted from

@@ -38,6 +38,7 @@ from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_
                   build_sparks, build_staff, crossbow_at,  # noqa: E402
                   build_weapon)
 import poses  # noqa: E402
+import playing  # noqa: E402
 import shape  # noqa: E402
 import stage  # noqa: E402
 
@@ -100,7 +101,8 @@ LOOKS_OF = {
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
-ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN}
+ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
+         **playing.PLAY}
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -109,6 +111,8 @@ BOW_LAYERS = tuple(f'bow_{kind}_{metal.lower()}' for kind in BOW_KINDS for metal
 STAFF_LAYERS = tuple(f'staff_{metal.lower()}' for metal in bows.METALS)
 # each metal's crossbow, the owner's (gear.py `build_crossbow`), held in the bow's frames: the shot a look takes in hand
 CROSSBOW_LAYERS = tuple(f'crossbow_{metal}' for metal in CROSSBOW_METALS)
+# the bard's instruments (playing.py), each drawn in its own playing alone
+INSTRUMENT_LAYERS = tuple(playing.KIND_OF.values())
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 
 
@@ -116,14 +120,17 @@ def weapon_anims(weapon):
     """The animations a weapon's layer is drawn in: the bow in its own, the spark in the spell, a staff in the staff's
     and the forge's own, an axe or a sword in all the rest but the other's attack. The spell is cast with the left
     hand, so whatever the right holds is drawn in it, the staff or a weapon held one-handed, upright where the staff
-    would stand; the spark is a layer of its own for any look."""
+    would stand; the spark is a layer of its own for any look. An instrument is drawn in its own playing, and no
+    weapon is."""
+    if weapon in INSTRUMENT_LAYERS:
+        return [f'play_{weapon}']
     if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
         return ['bow']
     if weapon == 'spark':
         return ['spell']
     if weapon == 'staff' or weapon in STAFF_LAYERS:
         return [*STAFF_ANIMS, *poses.OWN]
-    return [a for a in ANIMS if a != 'bow' and (a == 'spell' or a not in STAFF_ANIMS)
+    return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if weapon == 'axe' else 'axe'}"]
 
 
@@ -186,7 +193,8 @@ def pose(anim, key, view, per, weapon=None):
     attack is the sword's, and the sword's reach keeps a carried point off the floor whichever weapon is carried. A
     staff's layer (`weapon`) is held as a staff in the forge's own animations, head up and standing on its foot."""
     fits, keys = per[anim]
-    name = anim.split('_')[0]   # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'
+    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own
+    name = anim if anim in playing.PLAY else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()
@@ -302,7 +310,8 @@ def class_names():
     """Every class layer's name: the bare body's shells, the weapons and each outfit's gear groups. A layer's name is
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
-    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS} | gear
+    return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
+            *INSTRUMENT_LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -473,6 +482,10 @@ def build_layers(body, classify):
     made = {metal: build_crossbow(metal) for metal in CROSSBOW_METALS}
     holder.arm_staffs([ob for obs in made.values() for ob in obs])
     out += [Layer(f'crossbow_{metal}', holder, obs, classify) for metal, obs in made.items()]
+    holder = Bare(body, 'axe')   # a body holding every instrument, each a layer in its own colours
+    made = playing.build_instruments()
+    holder.arm_staffs([ob for obs in made.values() for ob in obs])
+    out += [Layer(kind, holder, obs, classify) for kind, obs in made.items()]
     for kind in BOW_KINDS:   # a body holding every metal's bow of a type, each bow a layer, its metal grey
         archer = Bare(body, 'axe')
         made = {metal: build_metal_bow(archer.M, metal, kind) for metal in bows.METALS}
@@ -680,7 +693,8 @@ def main():
     stage.resize(*WORK)
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours
-    names = sorted([*probe.M, 'garb', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob'])
+    names = sorted({*probe.M, 'garb', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood', 'staffknob',
+                    *playing.materials()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
             bpy.data.objects.remove(ob, do_unlink=True)
@@ -703,7 +717,8 @@ def main():
     cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
     drawn = index['bodies'][args.body].setdefault('layers', {})
     for anim in want_anims:
-        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS, 'spark')
+        mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
+                                                        *INSTRUMENT_LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)]
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
