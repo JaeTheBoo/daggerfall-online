@@ -88,7 +88,11 @@ DESIGNS = {
                 'flutes': (((-0.42, 0.25), (-0.24, -0.85)), ((0.42, 0.25), (0.24, -0.85)))},
     'Mithril': {'rim': 0.9, 'body': 'facing', 'ribs': 8},
     'Adamantium': {'rim': 1.0, 'body': 'facing', 'edge': ('facet', 9, 0.0), 'rings': (0.5, 0.78)},
-    'Ebony': {'rim': 0.9, 'body': 'facing', 'edge': ('shard', 11, 0.13), 'facets': 10},
+    # ebony after its reference: a bat-winged outline, two horns either side of a notch at its top, a spike at each
+    # side over a notch, a point at its foot (`wings`); from inside, its V of bands (`vee`, clean: no rivets), its
+    # dome's ring near the top, its face cut in planes as black glass is
+    'Ebony': {'rim': 0.9, 'body': 'dish', 'edge': ('wings', 0, 0.24), 'facets': 8, 'dome': (0.0, 0.5, 0.22),
+              'band_w': 0.014, 'band_rivets': False, 'bands': (((-0.78, 0.42), (0.0, -0.62)), ((0.78, 0.42), (0.0, -0.62)))},
     'Orcish': {'rim': 1.15, 'crude': True, 'spikes': 8, 'nails': 10, 'band_w': 0.022,
                'bands': (((-1.0, -0.28), (1.0, -0.5)), ((-1.0, 0.48), (1.0, 0.3)))},
     'Daedric': {'rim': 1.0, 'body': 'facing', 'edge': ('horn', 6, 0.16), 'blades': 4},
@@ -184,6 +188,13 @@ def _edged(kind, S, pts):
     elif style == 'flanges':   # dwarven: a flange swept up at each top corner, and its foot drawn to a point
         near = lambda a, w: np.exp(-(((ang - a + np.pi) % (2 * np.pi) - np.pi) / w) ** 2)   # noqa: E731
         k = 1.0 + depth * (near(np.pi / 2 - 0.78, 0.2) + near(np.pi / 2 + 0.78, 0.2)) + 0.8 * depth * near(-np.pi / 2, 0.4)
+    elif style == 'wings':   # ebony: horns either side of a notch at the top, a spike over a notch at each side,
+        near = lambda a, w: np.exp(-(((ang - a + np.pi) % (2 * np.pi) - np.pi) / w) ** 2)   # noqa: E731  a point at
+        k = (1.0 + depth * (near(np.pi / 2 - 0.34, 0.09) + near(np.pi / 2 + 0.34, 0.09)                 # its foot
+                            - 0.9 * near(np.pi / 2, 0.12)
+                            + 0.9 * (near(0.14, 0.07) + near(np.pi - 0.14, 0.07))
+                            - 0.6 * (near(-0.22, 0.07) + near(np.pi + 0.22, 0.07))
+                            + 0.8 * near(-np.pi / 2, 0.3)))
     elif style == 'horn':   # rising slowly, falling sheer: hooked all one way round
         k = 1.0 + depth * np.where(phase < 0.82, (phase / 0.82) ** 2.2, (1.0 - phase) / 0.18)
     else:   # facets: the circle's points the corners, its flats inside them
@@ -434,7 +445,7 @@ def fittings(kind, S, pts, rim):
         for a, b in D.get('bands', ()):
             xy = (np.array(a) + (np.array(b) - np.array(a)) * np.linspace(0.0, 1.0, 80)[:, None]) * hw
             w = D.get('band_w', 0.016) * (1.0 + (0.15 * np.sin(np.linspace(0, 9, 80)) if D.get('crude') else 0.0))
-            bar(xy, w, w * 0.42, every=0.09, rivets=0.85)
+            bar(xy, w, w * 0.42, every=0.09 if D.get('band_rivets', True) else 0.0, rivets=0.85)
     if kind != 'buckler':
         for a, b in D.get('flutes', ()):   # a fluted rib down the face, raised and plain
             xy = (np.array(a) + (np.array(b) - np.array(a)) * np.linspace(0.0, 1.0, 60)[:, None]) * hw
@@ -444,7 +455,7 @@ def fittings(kind, S, pts, rim):
         t = np.linspace(0.0, 2 * np.pi, 49)
         mid = np.array([dx * hw[0], dy * hw[1]])
         bar(mid + np.column_stack([np.cos(t), np.sin(t)]) * dr * hw[0], 0.009, 0.006,
-            every=0.0 if D.get('dome_rivets') else 0.07, rivets=0.6)
+            every=0.0 if D.get('dome_rivets') or not D.get('band_rivets', True) else 0.07, rivets=0.6)
         for k in range(D.get('dome_rivets', 0)):   # steel's: four, set in from the ring
             a = math.pi / 4 + 2 * math.pi * k / D['dome_rivets']
             nail(mid + np.array([math.cos(a), math.sin(a)]) * dr * hw[0] * 0.7, 0.8)

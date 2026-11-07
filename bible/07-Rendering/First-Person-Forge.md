@@ -545,7 +545,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The other makes.** Elven has pale boards, a scalloped edge and an almond of two arcs. Dwarven, after its
   reference, has flanges swept up at its top corners and a point at its foot (`flanges`), its dome's hollow ringed
   near the top (`dome`), a riveted spine down from it and a fluted rib either side. Mithril is ribbed; adamantium
-  faceted and ringed; ebony shard-edged, its face folded as black glass splits; orcish spiked, its rim and bands
+  faceted and ringed. Ebony, after its reference, is bat-winged: two horns either side of a notch at its top, a spike
+  over a notch at each side, a point at its foot (`wings`); inside, its V of clean bands, its dome's ring, its polished
+  face cut in planes as black glass is. Orcish is spiked, its rim and bands
   beaten out unevenly; daedric horned, with hooked blades and a dim red seam at their feet.
 - **A make's metal.** A make's rim, rivets, dish and facing are graded as its armour set's plate is up close
   (`variant_grade`, armour.py `CLOSE_UP`), so a shield matches the gauntlets that hold it. Elven is its own gold,
