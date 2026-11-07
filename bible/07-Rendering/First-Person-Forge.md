@@ -538,9 +538,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   its layer draws both sides of every face (`SHEETS`): a layer that hid inner faces would lose the boards.
 - **Each metal's make.** Each shield metal has a make of its own (`fpshield.py` `DESIGNS`), drawn as its own layer
   (`_ShieldIron`). Every rim is a slim band, low and flat-topped (`_rim` `band`): a thick round roll read as a tube
-  round the shield. Iron has two riveted bands and nails round the rim. Steel, after its reference's front, shows
-  from inside its boss's hollow held by four rivets, and the rivets of two braided loops along each oval (`loops`,
-  `studs`). Silver is all metal, as its reference's front: its boss's and inner disc's rings, and the cross's rivets
+  round the shield. Iron has two riveted bands and nails round the rim. Steel, after its reference's front, is kept
+  clean: its boss's hollow held by four rivets, its two braided loops echoed as two clean bands along their ovals
+  (`loops`), no nails. Silver is all metal, as its reference's front: its boss's and inner disc's rings, and the cross's rivets
   in four rows out from the boss (`ray_rivets`). Leather and chain draw the plain wooden shield.
 - **The other makes.** Elven has pale boards, a scalloped edge and an almond of two arcs. Dwarven, after its
   reference, has flanges swept up at its top corners and a point at its foot (`flanges`), its dome's hollow ringed

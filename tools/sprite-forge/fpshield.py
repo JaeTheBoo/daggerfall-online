@@ -70,12 +70,11 @@ FOLD = 0.04      # how far a folded face's ridges stand above its valleys at the
 # material; `edge` its outline (a style, how many, how deep a share). Leather and chain are the plain wooden shield.
 DESIGNS = {
     'Iron': {'rim': 1.0, 'nails': 16, 'band_w': 0.022, 'bands': (((-1.0, -0.42), (1.0, -0.42)), ((-1.0, 0.42), (1.0, 0.42)))},
-    # steel after its reference's front: boards in a slim rim, a domed boss held by four rivets (`dome`), two braided
-    # loops either side of it whose rivets show through the boards along each oval (`loops`: middle across and up,
-    # half-width, half-height, shares), three rivets on each side's boards (`studs`)
-    'Steel': {'rim': 0.9, 'nails': 10, 'dome': (0.0, 0.0, 0.3), 'dome_rivets': 4,
-              'loops': ((-0.42, 0.0, 0.44, 0.86), (0.42, 0.0, 0.44, 0.86)),
-              'studs': ((-0.66, -0.4), (-0.7, 0.0), (-0.66, 0.4), (0.66, -0.4), (0.7, 0.0), (0.66, 0.4))},
+    # steel after its reference's front, kept clean: boards in a slim rim, its domed boss's hollow held by four rivets
+    # (`dome`), and its two braided loops echoed as two clean bands along their ovals (`loops`: middle across and up,
+    # half-width, half-height, shares). No nails: a rivet a loop's length read as bolts strewn over it
+    'Steel': {'rim': 0.9, 'dome': (0.0, 0.0, 0.3), 'dome_rivets': 4,
+              'loops': ((-0.42, 0.0, 0.44, 0.86), (0.42, 0.0, 0.44, 0.86))},
     # silver's all metal, as its reference's front: a thick raised rim, its inner disc's and its boss's rings, and the
     # rivets of the cross on its face in four rows out from the boss (`ray_rivets`: rows, the first's angle, a row's)
     'Silver': {'rim': 1.0, 'body': 'dish', 'rings': (0.2, 0.46), 'ray_rivets': (4, 45.0, 4), 'nails': 8},
@@ -450,14 +449,10 @@ def fittings(kind, S, pts, rim):
             a = math.pi / 4 + 2 * math.pi * k / D['dome_rivets']
             nail(mid + np.array([math.cos(a), math.sin(a)]) * dr * hw[0] * 0.7, 0.8)
     if kind != 'buckler':
-        for cx, cy, rx, ry in D.get('loops', ()):   # a loop's rivets through the boards, along its oval
-            t = np.linspace(0.0, 2 * np.pi, 11)[:-1]
-            for x, y in zip(cx + rx * np.cos(t), cy + ry * np.sin(t)):
-                xy = np.array([x * hw[0], y * hw[1]])
-                if _within(pts, xy[None], 0.9)[0]:
-                    nail(xy, 0.65)
-        for x, y in D.get('studs', ()):
-            nail(np.array([x * hw[0], y * hw[1]]), 1.0)
+        for cx, cy, rx, ry in D.get('loops', ()):   # a loop as a clean flat band along its oval, cut at the rim
+            t = np.linspace(0.0, 2 * np.pi, 97)
+            bar(np.column_stack([(cx + rx * np.cos(t)) * hw[0], (cy + ry * np.sin(t)) * hw[1]]), 0.012, 0.005,
+                share=0.9)
     ray = _ray(pts)
     for k in range(D.get('ribs', 0)):   # tapering from the middle out, as a ribbed plate's are raised
         a = 2 * math.pi * (k + 0.5) / D['ribs']
