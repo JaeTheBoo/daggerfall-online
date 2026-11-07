@@ -124,6 +124,63 @@ test('WAYS-IN a way ends on a street, never a lone tile of a block\'s dirt; it m
   assert.ok([60, 61].some((y) => earth.tilemap[y * D + 52] === TILE.road && earth.paths[y * D + 52]), 'a tile of the street paved where the road meets it');
 });
 
+/** Whether road tiles - the painted (paths) and the town's own paving and dirt - join tile `from` to tile `to`, 8-way. */
+const linked = (t, from, to) => {
+  const way = (j) => !!t.paths[j] || [TILE.road, TILE.dirt].includes(t.tilemap[j] & 0x3f);
+  const seen = new Set([from]), q = [from];
+  while (q.length) {
+    const i = q.shift();
+    if (i === to) return true;
+    const x = i % D, y = (i - x) / D;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const j = x + dx + (y + dy) * D; if (x + dx >= 0 && y + dy >= 0 && x + dx < D && y + dy < D && !seen.has(j) && way(j)) { seen.add(j); q.push(j); } }
+  }
+  return false;
+};
+
+test('WAYS-IN a place with no street (a temple\'s or a farm\'s grass): the roads that come to it are joined through its ground, round its house, one road past it, and a piece of the painted road left in its ground joined with them; a road that comes alone is left as it lies (mutants: the loose runs unjoined; their tiles closed to the way)', () => {
+  const place = () => {
+    const t = town({ house: true });
+    for (let y = 50; y < 70; y++) t.tilemap[y * D + 52] = TILE.grass;   // no street
+    for (const y of [55, 56]) for (let x = 0; x < 50; x++) { t.tilemap[y * D + x] = TILE.road; t.paths[y * D + x] = 1; }   // a road from the west
+    return t;
+  };
+  const t = place();
+  for (const y of [60, 61]) for (const x of [64, 65]) { t.tilemap[y * D + x] = TILE.road; t.paths[y * D + x] = 1; }   // a piece of the road in its ground
+  assert.ok(layWaysIn(t.tilemap, t.paths, t.blocked, t.rect, t.corners) >= 1);
+  assert.ok(linked(t, 60 * D + 100, 55 * D + 10), 'the east road runs on past the place to the west road');
+  assert.ok(linked(t, 60 * D + 100, 60 * D + 64), 'the piece in its ground joined with them');
+  for (let y = 57; y < 64; y++) for (let x = 58; x < 62; x++) assert.equal(t.paths[y * D + x], 0, `never through its house (${x}, ${y})`);
+  // one road alone to the place: nothing to join it to, and no street to run on to
+  const alone = town({ house: true });
+  for (let y = 50; y < 70; y++) alone.tilemap[y * D + 52] = TILE.grass;
+  const before = Uint8Array.from(alone.paths);
+  assert.equal(layWaysIn(alone.tilemap, alone.paths, alone.blocked, alone.rect, alone.corners), 0);
+  assert.deepEqual(alone.paths, before, 'left as it lies');
+});
+
+test('WAYS-IN parts that cannot meet the first still meet each other, and across a village wider than a way in reaches - its roads in ending on its two far sides, round its houses, within WAY_IN.join (mutants: the parts joined from the first alone; the join\'s reach a way in\'s; a run no street is in reach of unjoined)', () => {
+  // a wide village (x 10 to 117): a street patch at each end, a road into each, and a third patch walled in by houses
+  const tilemap = new Uint8Array(D * D), paths = new Uint8Array(D * D), blocked = new Uint8Array(D * D);
+  for (let y = 40; y < 90; y++) for (let x = 10; x < 118; x++) tilemap[y * D + x] = TILE.grass;
+  for (const x of [12, 13, 114, 115]) for (let y = 60; y < 70; y++) tilemap[y * D + x] = TILE.road;
+  for (const y of [64, 65]) { for (let x = 0; x < 10; x++) { tilemap[y * D + x] = TILE.road; paths[y * D + x] = 1; } for (let x = 118; x < D; x++) { tilemap[y * D + x] = TILE.road; paths[y * D + x] = 1; } }
+  // the walled-in patch, south, its road in from the south through its one opening, then shut behind it
+  for (let x = 58; x < 62; x++) for (let y = 42; y < 46; y++) tilemap[y * D + x] = TILE.road;
+  for (let x = 56; x < 64; x++) for (let y = 40; y < 48; y++) if ((x === 56 || x === 63 || y === 47 || y === 40) && !(y === 40 && (x === 59 || x === 60))) blocked[y * D + x] = GATE_BLOCK.hard;
+  for (const x of [59, 60]) for (let y = 0; y < 40; y++) { tilemap[y * D + x] = TILE.road; paths[y * D + x] = 1; }
+  for (const y of [38, 39]) for (let x = 0; x < D; x++) if (x !== 59 && x !== 60) tilemap[y * D + x] = 0xff;   // water along its south: its opening the way out
+  const corners = new Uint8Array(129 * 129).fill(TILE.grass);
+  layWaysIn(tilemap, paths, blocked, { xMin: 8, xMax: 119, yMin: 38, yMax: 91 }, corners);
+  assert.ok(linked({ paths, tilemap }, 64 * D + 2, 64 * D + 125), 'the west road runs on through the village to the east road');
+  // a road into the village's far end, no street in a way in's reach of it (a city's ring of farms): joined to the town
+  const far = { tilemap: new Uint8Array(D * D), paths: new Uint8Array(D * D) };
+  for (let y = 40; y < 90; y++) for (let x = 10; x < 118; x++) far.tilemap[y * D + x] = TILE.grass;
+  for (const x of [12, 13]) for (let y = 60; y < 70; y++) far.tilemap[y * D + x] = TILE.road;
+  for (const y of [64, 65]) { for (let x = 0; x < 10; x++) { far.tilemap[y * D + x] = TILE.road; far.paths[y * D + x] = 1; } for (let x = 118; x < D; x++) { far.tilemap[y * D + x] = TILE.road; far.paths[y * D + x] = 1; } }
+  layWaysIn(far.tilemap, far.paths, new Uint8Array(D * D), { xMin: 8, xMax: 119, yMin: 38, yMax: 91 }, corners);
+  assert.ok(linked(far, 64 * D + 2, 64 * D + 125), 'the far road joined to the town\'s');
+});
+
 test('WAYS-IN a village\'s outline: its unstamped ground between a road\'s end and its street is crossed at twice a street\'s cost, within WAY_IN.reach - 22 tiles of it, past a gate road\'s reach (mutants: the outline priced as the margin, the gate road\'s reach)', () => {
   const tilemap = new Uint8Array(D * D), paths = new Uint8Array(D * D), blocked = new Uint8Array(D * D), mask = new Uint8Array(D * D);
   for (let y = 50; y < 70; y++) for (let x = 50; x < 56; x++) tilemap[y * D + x] = TILE.grass;   // its stamped ground

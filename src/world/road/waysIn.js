@@ -15,8 +15,9 @@ const SIDE = 128, CORNERS = 129;
 /** A step's cost, a step on the town's stamped ground one: on the open ground round its outline thrice, and on its
  *  outline's unstamped ground twice, so a way crosses a few tiles of either to an opening near its end and never walks
  *  round the town when a way runs through it; how far a way reaches, past a village's trees; the least tiles a street's
- *  patch holds to end a way (a block's lone dirt tile is none); and how far a way joining two of the town's parts reaches. */
-export const WAY_IN = Object.freeze({ margin: 3, outline: 2, reach: 60, street: 8, join: 60 });
+ *  patch holds to end a way (a block's lone dirt tile is none); and how far a way joining two of the town's parts
+ *  reaches - across a village whose roads in end on its two far sides, round its houses. */
+export const WAY_IN = Object.freeze({ margin: 3, outline: 2, reach: 60, street: 8, join: 120 });
 const NEAR = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
 
 /** Whether a laid tile is water or a river's: never a way's (an unlaid one, a track's mark, is the land's).
@@ -134,19 +135,34 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
     for (let k = 0; k < tiles.length; k++) around(tiles[k], (x, y, j) => { if (part[j] < 0 && joinable(j)) { part[j] = id; tiles.push(j); } });
     parts.push({ tiles, road: runs.some((one) => one.road && part[one.tiles[0]] === id) });
   }
-  if (parts.length > 1) {
-    const held = new Set([0]), grown = [...parts[0].tiles];
-    let road = parts[0].road;
-    while (held.size < parts.length) {
-      const goal = (/** @type {number} */ i) => part[i] >= 0 && !held.has(part[i]);
-      const way = gateWay(grown, open, goal, WAY_IN.join);
-      if (!way) break;
-      const to = part[way[way.length - 1]];
-      lay(way, road && parts[to].road);
-      held.add(to);
-      grown.push(...way, ...parts[to].tiles);
-      road ||= parts[to].road;
+  // and each run no street is in reach of (a temple's or a farm's grass, a city's ring of farms) a part of its own, so a
+  // road that comes by runs on past the place or into the town, never stopping at a yard's edge nor left in pieces
+  for (const run of runs) {
+    if (run.joined) continue;
+    for (const i of run.tiles) { part[i] = parts.length; net[i] = 1; }   // a way may run along it
+    parts.push({ tiles: run.tiles, road: run.road });
+  }
+  joinParts(parts, part);
+  return laid;
+
+  /** Parts (each its `tiles` and whether it is a `road`, `of[i]` a tile's part), joined nearest first within
+   *  WAY_IN.join: from the first, then from each part none reached, so two that can meet always do. A road's way between
+   *  two roads, else a track's. */
+  function joinParts(/** @type {Array<{ tiles: number[], road: boolean }>} */ list, /** @type {Int32Array} */ of) {
+    const held = new Set();
+    const goal = (/** @type {number} */ i) => of[i] >= 0 && !held.has(of[i]);
+    for (let seed = 0; seed < list.length; seed++) {
+      if (held.has(seed)) continue;
+      held.add(seed);
+      const grown = [...list[seed].tiles];
+      let road = list[seed].road;
+      for (let way = gateWay(grown, open, goal, WAY_IN.join); way; way = gateWay(grown, open, goal, WAY_IN.join)) {
+        const to = of[way[way.length - 1]];
+        lay(way, road && list[to].road);
+        held.add(to);
+        grown.push(...way, ...list[to].tiles);
+        road ||= list[to].road;
+      }
     }
   }
-  return laid;
 }

@@ -26,9 +26,14 @@ on the travel map and in the Overworld.
   flat, a model or a field's crops 6, so a way runs through the town by its lanes, not round it or across a field,
   within `WAY_IN.reach` (60).
 - **Joined through the town.** The town's road parts the roads came into are then joined, nearest first, within
-  `WAY_IN.join` (60), so a road through the pixel runs through the town. A road's way is paved two tiles wide, its second
-  lane on its arm's side and solid on a diagonal, and it runs a tile into a dirt street it meets; a track's is dirt. The
+  `WAY_IN.join` (120), so a road through the pixel runs through the town, a wide village's too. A part the first cannot
+  reach starts the joining again, so two that can meet always do. A road's way is paved two tiles wide, its second lane
+  on its arm's side and solid on a diagonal, and it runs a tile into a dirt street it meets; a track's is dirt. The
   yards, and a grown town's roads out, read the paths without these ways.
+- **Where no street is in reach.** A temple's or a farm's ground is grass, and a city's ring of farms lies far from its
+  streets. A road that reaches such ground joins the others through it, round its houses, in the same joining. So a
+  road that comes by runs on past the place or into the town. A piece of the painted road left in a place's ground is
+  joined with them. A road that comes alone to a place with no street stops at its edge.
 - **The map** draws the network as lines on the travel map.
 - **Cut into the land.** With Landforms on, roads and rivers are graded and cut in (`Landforms.md`).
 - **Clear roadsides** (`src/world/road/roadVerge.js`). Every placer of the wild's flats and trees asks whether the

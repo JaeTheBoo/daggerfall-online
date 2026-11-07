@@ -175,6 +175,35 @@ test('THE STAND AT A PIXEL\'S BUILD: the yard moved to the coast, its platform\'
   assert.equal(harbourKeep(dfLocation, { minX: 0, minZ: 0, maxX: 200, maxZ: 200 }), null, 'unfiled, an unwalled town keeps none');
 });
 
+test('THE LANE TO THE TOWN ENDS ON A STREET: each port lane runs on into the town\'s blocks to a street of its paving, round what its buildings hold through the one gap they leave, never stopping at the blocks\' edge on their grass; with no street in reach, as far as the blocks (mutants: the street unasked; the buildings crossed; the blocks\' edge never tried)', () => {
+  const { samples, tilemap, roadLine } = pixelLand();
+  const land = tilemap[100 * 128];
+  for (let i = 0; i < tilemap.length; i++) if (tilemap[i] === land) tilemap[i] = 2;   // the land Daggerfall's grass, record 2
+  // the town's blocks are tiles 47 to 78 each way; a street of paving across them on row 55, and its buildings holding
+  // rows 47 to 53 but for a gap at tiles 70 and 71
+  const street = Array.from({ length: 32 }, (_, k) => 55 * 128 + 47 + k);
+  for (const i of street) tilemap[i] = 46;
+  const W = 128, ground = { width: W, height: W, blocked: new Uint8Array(W * W), road: new Uint8Array(W * W) };
+  const cellOf = (metres) => Math.floor(metres / NAV_CELL), tileX = (col) => col * 6.4 - 300;
+  for (let row = 0; row < cellOf(54 * 6.4 - 300); row++) for (let col = 0; col < W; col++) if (col < cellOf(tileX(70)) || col >= cellOf(tileX(72))) ground.blocked[row * W + col] = 1;
+  const dfLocation = { mapTableData: { mapId: 4343 }, exterior: { exteriorData: { width: 2, height: 2 } } };
+  const out = standPortsOnShore({ sites: [{ ...yard, x: 100, z: 150 }], ground, dfLocation, locOrigin: [300, 0, 300], samples, tilemap, paths: null, roadLine, seaY: SEA });
+  assert.ok(out.ends.length >= 1, 'a lane laid');
+  const built = (i) => { const col = cellOf((i % 128) * 6.4 + 3.2 - 300), row = cellOf(Math.floor(i / 128) * 6.4 + 3.2 - 300); return col >= 0 && row >= 0 && col < W && row < W && !!ground.blocked[row * W + col]; };
+  for (const end of out.ends) {
+    assert.equal(end.on, 'street', 'on to the street');
+    assert.ok(street.includes(end.to), `its last tile the street's (${end.to % 128}, ${Math.floor(end.to / 128)})`);
+    assert.ok(!end.tiles.some(built), 'never through what the buildings hold');
+  }
+  registerPortKeep(4343, []);
+  // no street at all: as far as the town's blocks, as before
+  const bare = pixelLand();
+  for (let i = 0; i < bare.tilemap.length; i++) if (bare.tilemap[i] === land) bare.tilemap[i] = 2;
+  const plain = standPortsOnShore({ sites: [{ ...yard, x: 100, z: 150 }], dfLocation: { ...dfLocation, mapTableData: { mapId: 4344 } }, locOrigin: [300, 0, 300], samples: bare.samples, tilemap: bare.tilemap, paths: null, roadLine: bare.roadLine, seaY: SEA });
+  assert.ok(plain.ends.length >= 1 && plain.ends.every((end) => end.on === 'town'), 'to the blocks\' edge');
+  registerPortKeep(4344, []);
+});
+
 test('THE HARBOUR QUARTER AT THE BUILD: a yard standing apart from its town takes its quarter - each building on its platform, its lamps, well, boats and paving as the host\'s places, each keyed once off the town; its buildings kept from the trees and the berths; none where the yard stands by its town (mutants: the quarter unlaid, the apart unread, the plaza\'s trees, the lane from the rim)', () => {
   const { samples, tilemap, roadLine } = pixelLand();
   const dfLocation = { mapTableData: { mapId: 4243 }, exterior: { exteriorData: { width: 2, height: 2 } } };

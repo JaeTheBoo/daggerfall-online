@@ -299,5 +299,32 @@
     "tests": [
       "test/world/portshore.test.js"
     ]
+  },
+  {
+    "name": "PORT-LANE-the-street-unasked",
+    "file": "src/scenes/portShoreStand.js",
+    "old": "const way = gateWay(from, open, (i) => !!paths?.[i] || street(i), PORT_LANE.reach) ?? ",
+    "new": "const way = ",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-LANE-the-buildings-crossed",
+    "file": "src/scenes/portShoreStand.js",
+    "old": " || clear(localX, localZ) || built(i)) return Infinity;",
+    "new": " || clear(localX, localZ)) return Infinity;",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
+  },
+  {
+    "name": "PORT-LANE-the-blocks-edge-never-tried",
+    "file": "src/scenes/portShoreStand.js",
+    "old": " ?? gateWay(from, open, (i) => !!paths?.[i] || inTown(i), PORT_LANE.reach);",
+    "new": ";",
+    "tests": [
+      "test/world/portshore.test.js"
+    ]
   }
 ]

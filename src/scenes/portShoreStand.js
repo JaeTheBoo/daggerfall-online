@@ -14,6 +14,8 @@ import { tileWaters } from '../world/settlement/settlementStand.js';
 import { NAV_CELL, NAV_CELLS_PER_BLOCK } from '../world/city/cityNavigation.js';
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';
 import { gateWay } from '../world/road/gateRoads.js';
+import { ROAD_RECORDS } from '../world/road/roadEdge.js';
+import { TILE } from '../world/road/roadPainter.js';
 import { stampWays } from '../world/road/roadLine.js';
 import { registerPortKeep } from '../systems/naval/harbourKeep.js';
 
@@ -26,6 +28,8 @@ export const PORT_LANE = Object.freeze({ tile: 6.4, half: 1.1, margin: 1.5, reac
  *   seaY: number, rects?: number[][], keep?: ?((x: number, z: number) => boolean), pinned?: boolean }} ShoreStand
  */
 const DIM = 128;
+/** A town's street's tiles: its paving and its dirt. */
+const STREET_RECORDS = Object.freeze([...ROAD_RECORDS, TILE.dirt]);
 /** Which side of a rect [x0, z0, x1, z1] a place's front is on, by its turn (YARD_TURNS: 0 fronts +z, 1 +x, 2 -z, 3 -x). */
 const FRONT_SIDE = Object.freeze([3, 2, 1, 0]);
 
@@ -39,11 +43,11 @@ const townHeld = (/** @type {{ width: number, height: number, blocked: Uint8Arra
 };
 
 /**
- * The port's places moved to the water where the shore takes them, and what that asks of the pixel. `sites` the town
- * ground's; `ground` what is left of it; `locOrigin`; `samples`, `tilemap`, `paths` its ground, tiles and painter's roads;
- * `seaY`; `rects` a camp's or grown town's ground; `keep(x, z)` its wall's; `pinned` a row's town. Answers `{ sites,
- * clear, lanes, starts, harbour, townward }`: `clear(x, z)` a pixel point kept clear, `lanes` the stretches stamped,
- * `starts` each lane's start, `harbour` the quarter's places, `townward` where the plaza's lane begins.
+ * The port's places moved to the water, and what that asks of the pixel: `sites` the town ground's, `ground` what is
+ * left of it, `samples`, `tilemap`, `paths` its ground, tiles and roads, `rects` a camp's or grown town's, `keep(x, z)`
+ * its wall's, `pinned` a row's town. Answers `{ sites, clear, lanes, starts, ends, harbour, townward }`: `clear(x, z)`
+ * a point kept clear, `lanes` the stretches stamped, `starts` and `ends` each lane's start, tiles and what its last is
+ * on (`road`, `street`, else `town`), `harbour` the quarter's places, `townward` where the plaza's lane begins.
  * @param {ShoreStand} o
  */
 export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY, rects = [], keep = null, pinned = false }) {
@@ -112,7 +116,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     !!plaza && (localX - originX - plaza.at[0]) ** 2 + (localZ - originZ - plaza.at[1]) ** 2 <= (plaza.r + margin) ** 2;
   const clear = (/** @type {number} */ localX, /** @type {number} */ localZ) => onPlaza(localX, localZ) || feet.some((rect) => localX >= rect[0] && localX <= rect[2] && localZ >= rect[1] && localZ <= rect[3]);
   let lanes = 0;
-  const starts = [];
+  const starts = [], ends = [];
   if (roadLine) {
     const tileM = PORT_LANE.tile,
       fields = feet.map((rect) => [rect[0] / tileM, rect[1] / tileM, rect[2] / tileM, rect[1] / tileM, rect[2] / tileM, rect[3] / tileM, rect[0] / tileM, rect[3] / tileM]),
@@ -121,6 +125,16 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
       const x = (i % DIM) * tileM + tileM / 2 - originX,
         z = Math.floor(i / DIM) * tileM + tileM / 2 - originZ;
       return x >= town[0] && x <= town[2] && z >= town[1] && z <= town[3];
+    };
+    // a street of the town's - its paving or its dirt in its blocks - and a tile its buildings, fields or yards hold (the
+    // ground's cell under the tile's middle, its streets' cells open), which a lane goes round
+    const street = (/** @type {number} */ i) => inTown(i) && STREET_RECORDS.includes(tilemap[i] & 0x3f);
+    const built = (/** @type {number} */ i) => {
+      if (!ground || !inTown(i)) return false;
+      const col = Math.floor(((i % DIM) * tileM + tileM / 2 - originX) / NAV_CELL),
+        row = Math.floor((Math.floor(i / DIM) * tileM + tileM / 2 - originZ) / NAV_CELL);
+      if (col < 0 || row < 0 || col >= ground.width || row >= ground.height) return false;
+      return !!ground.blocked[row * ground.width + col] && !ground.road[row * ground.width + col];
     };
     const tileH = (/** @type {number} */ i) => walkGroundAt(samples, (i % DIM) * tileM + tileM / 2, Math.floor(i / DIM) * tileM + tileM / 2);
     /** A tile's steepness: the most its ground differs from a neighbour's (m) - a lane climbs the gentlest way. */
@@ -149,11 +163,14 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
       const open = (/** @type {number} */ i) => {
         const localX = (i % DIM) * tileM + tileM / 2,
           localZ = Math.floor(i / DIM) * tileM + tileM / 2;
-        if (waters(localX, localZ) || inRects(localX, localZ) || clear(localX, localZ)) return Infinity;
+        if (waters(localX, localZ) || inRects(localX, localZ) || clear(localX, localZ) || built(i)) return Infinity;
         return 1 + PORT_LANE.climb * steep(i);
       };
-      const way = gateWay(from, open, (i) => !!paths?.[i] || inTown(i), PORT_LANE.reach);
+      // on to a road or one of the town's streets; else, as far as the town's blocks
+      const way = gateWay(from, open, (i) => !!paths?.[i] || street(i), PORT_LANE.reach) ?? gateWay(from, open, (i) => !!paths?.[i] || inTown(i), PORT_LANE.reach);
       if (!way || way.length < 2) continue;
+      const to = way[way.length - 1];
+      ends.push({ from, to, on: paths?.[to] ? 'road' : street(to) ? 'street' : 'town', tiles: way });
       for (let k = 1; k < way.length; k++) {
         const a = way[k - 1],
           b = way[k];
@@ -165,7 +182,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     lanes = lanesOut.length;
     stampWays(roadLine, { lanes: lanesOut, fields, squares: plaza ? [[(originX + plaza.at[0]) / tileM, (originZ + plaza.at[1]) / tileM, plaza.r / tileM, 0]] : [] });
   }
-  return { sites: placed, clear, lanes, starts, harbour: harbour?.sites ?? null, townward: harbour?.townward ?? null };
+  return { sites: placed, clear, lanes, starts, ends, harbour: harbour?.sites ?? null, townward: harbour?.townward ?? null };
 }
 
 /** A moved yard's ways in the location frame, [x0, z0, x1, z1]: their stretch of its back, out as far as a slipway runs

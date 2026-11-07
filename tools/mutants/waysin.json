@@ -137,8 +137,8 @@
   {
     "name": "WAYS-IN-parts-unjoined",
     "file": "src/world/road/waysIn.js",
-    "old": "  if (parts.length > 1) {",
-    "new": "  if (false) {",
+    "old": "  joinParts(parts, part);\n",
+    "new": "",
     "tests": [
       "test/world/road/waysin.test.js"
     ]
@@ -177,6 +177,42 @@
     "new": "  if (false)\n",
     "tests": [
       "test/world/road/waysin_fields.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-LOOSE-the-loose-runs-unjoined",
+    "file": "src/world/road/waysIn.js",
+    "old": "    parts.push({ tiles: run.tiles, road: run.road });\n",
+    "new": "",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-LOOSE-their-tiles-closed-to-the-way",
+    "file": "src/world/road/waysIn.js",
+    "old": "{ part[i] = parts.length; net[i] = 1; }",
+    "new": "{ part[i] = parts.length; }",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-JOIN-from-the-first-alone",
+    "file": "src/world/road/waysIn.js",
+    "old": "    for (let seed = 0; seed < list.length; seed++) {",
+    "new": "    for (let seed = 0; seed < 1; seed++) {",
+    "tests": [
+      "test/world/road/waysin.test.js"
+    ]
+  },
+  {
+    "name": "WAYS-IN-JOIN-the-reach-a-way-ins",
+    "file": "src/world/road/waysIn.js",
+    "old": "street: 8, join: 120 });",
+    "new": "street: 8, join: 60 });",
+    "tests": [
+      "test/world/road/waysin.test.js"
     ]
   }
 ]
