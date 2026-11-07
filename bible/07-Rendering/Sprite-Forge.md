@@ -650,8 +650,26 @@ Each race's skin is read off Daggerfall's own paper-doll body, `BODY<gender><rac
 (`tools/sprite-forge/raceskins.mjs`, `forgeRaceSkins.json`). Its texels are sorted by brightness and taken at 64
 shares. Texels off the body's own hue are hair or cloth, and are left out. Daggerfall paints its High Elves in the
 Breton's skin and its Wood Elves in the Nord's. Here each is cast to read as its own race (`CAST`). The palette holds
-no gold skin, so the High Elf takes its palest, yellowest tans; the Wood Elf takes its copper browns. Khajiit and
-Argonians wear bodies of their own.
+no gold skin, so the High Elf takes its palest, yellowest tans; the Wood Elf takes its copper browns.
+
+Khajiit and Argonians wear bodies of their own, each a layer drawn in place of the bare body (`body_khajiit`,
+`body_argonian`; `tools/sprite-forge/beastfolk.py`, `--set beast`). A look's `race` picks it (`forgeLayers.js`
+`layersOf`). Each is the bare body with its own head, feet, claws and tail. The Khajiit has a cat's ears and a short
+muzzle. The Argonian has a long snout, frills swept back off its skull, and spines along its tail. Both stand
+digitigrade: the heel is raised to a hock and the weight is on the toes.
+
+The tail hangs from the small of the back. Each frame it turns with the hips and swings against their turn and with
+the stride, more toward its end. When the body falls it lies down with it. Each hide is graded onto Daggerfall's own
+colours (`specs/beast-skins.json`, written by `raceskins.mjs`). The Khajiit's fur is flecked and paler down its
+front. The Argonian's scales are green, and its belly has yellow ribs from the throat to the groin.
+
+Gear is drawn over a beast as over the bare body. A helm sits on the beast's head, and the snout and ears stand out
+of it. A boot keeps its own shape over the raised heel.
+
+A beast draws past the bare body's cell: its ears rise over the top and its tail reaches past a side. So each beast
+layer has a cell of its own in each animation, the animation's grown round every frame it draws (`beastfolk.py`
+`own_cells`, `forgeLooks.json` `cells`). A frame places each layer by its own root (`forgeLayers.js` `cellOf`). A
+look's canvas for the forge's own animations holds every layer it stacks (`lookCell`).
 
 ## The forge's own animations
 
@@ -719,7 +737,7 @@ animation's cell is set by its first run, so that run holds the widest layers: t
 `--anims play_lute,play_flute,play_recorder,play_tambourine` renders the instruments' playing in the classic layers,
 which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
-cells the classic layers set. The layers
+cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, about twenty minutes a body. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
 
 Fitting needs `scipy` and `cma` beside `bpy`. Fit and register again after the body or a key changes. `--records 0,5` limits a
@@ -763,9 +781,10 @@ tables and sizes are read as they are.
   - the strips; `src/systems/studioArt/forgeLooks.json` - the index and the looks
 - `src/systems/studioArt/forgeLayers.js` - a strip's name, a look's layers, a frame composed, the looks' entries;
   `forgeWardrobe.js` - what is worn, as layers; `forgeRaces.js` and `forgeRaceSkins.json` - each race's skin on the
-  bodies (`tools/sprite-forge/raceskins.mjs` writes the table)
-- `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, and a
-  look's race composed
+  bodies (`tools/sprite-forge/raceskins.mjs` writes the table); `tools/sprite-forge/beastfolk.py` - the Khajiit's and
+  the Argonian's bodies
+- `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, a look's
+  race composed, and a beast's own body
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an

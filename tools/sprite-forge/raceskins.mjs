@@ -3,7 +3,11 @@
 // even shares, each the mean of the texels about it, so a palette's steps do not show. Beside them, each body's own
 // skin ramp a view (its mannequin's grade), which the game reads a pixel's share of the skin off.
 //
+// The beast races' hides are the forge's to render (beastfolk.py): the Khajiit's fur, the Argonian's scales and its
+// belly's ribs, each read the same way (a belly texel is yellower than the scales: its blue under BELLY of its green).
+//
 //   ARENA2_PATH=... node tools/sprite-forge/raceskins.mjs      writes src/systems/studioArt/forgeRaceSkins.json
+//                                                              and tools/sprite-forge/specs/beast-skins.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +17,8 @@ import { isMain } from '../lib/isMain.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const OUT = join(HERE, '..', '..', 'src', 'systems', 'studioArt', 'forgeRaceSkins.json');
+export const BEAST_OUT = join(HERE, 'specs', 'beast-skins.json');
+export const BELLY = 0.5;
 /** The six races of men and mer, in Daggerfall's order (their art index); the beast races wear fur and scales. */
 export const RACES = Object.freeze(['breton', 'redguard', 'nord', 'darkelf', 'highelf', 'woodelf']);
 export const SHARES = 64;
@@ -31,11 +37,11 @@ export function castRamp(ramp, cast) {
 const HUE_OFF = 0.08;   // a texel this far off the body's own hue (its r, g, b over their sum) is hair or cloth
 
 /** One body's skin: its opaque texels brighter than the outline's black and of the body's own hue, as [r, g, b] by
- *  brightness, at SHARES shares. */
-export function skinRamp(rgba) {
+ *  brightness, at SHARES shares. `keep(r, g, b)` takes only some texels: an Argonian's scales or its belly. */
+export function skinRamp(rgba, keep = () => true) {
   let texels = [];
   for (let i = 0; i < rgba.length; i += 4) {
-    if (!rgba[i + 3]) continue;
+    if (!rgba[i + 3] || !keep(rgba[i], rgba[i + 1], rgba[i + 2])) continue;
     const lum = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
     if (lum > 12) texels.push([lum, rgba[i], rgba[i + 1], rgba[i + 2]]);
   }
@@ -71,12 +77,19 @@ function bodyRgba(arena2, name) {
 if (isMain(import.meta.url)) {
   const arena2 = process.env.ARENA2_PATH;
   if (!arena2) throw new Error('ARENA2_PATH is not set (sh tools/fetch-data.sh)');
-  const bodies = {};
+  const bodies = {}, beasts = {};
   for (const [g, body] of [['0', 'male'], ['1', 'female']]) {
     const races = Object.fromEntries(RACES.map((race, r) =>
       [race, castRamp(skinRamp(bodyRgba(arena2, `BODY${g}${r}I0.IMG`)), CAST[race])]));
     bodies[body] = { skin: bodySkin(body), races };
+    const belly = (r, g, b) => b < BELLY * g;
+    beasts[body] = {
+      khajiit: { hide: skinRamp(bodyRgba(arena2, `BODY${g}6I0.IMG`)) },
+      argonian: { hide: skinRamp(bodyRgba(arena2, `BODY${g}7I0.IMG`), (r, gr, b) => !belly(r, gr, b)),
+        belly: skinRamp(bodyRgba(arena2, `BODY${g}7I0.IMG`), belly) },
+    };
   }
   writeFileSync(OUT, JSON.stringify({ races: RACES, bodies }) + '\n');
-  console.log(`forgeRaceSkins.json: ${RACES.length} races, ${SHARES} shares, both bodies`);
+  writeFileSync(BEAST_OUT, JSON.stringify(beasts) + '\n');
+  console.log(`forgeRaceSkins.json: ${RACES.length} races, ${SHARES} shares, both bodies; beast-skins.json`);
 }

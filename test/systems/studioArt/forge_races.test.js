@@ -7,6 +7,8 @@
 //   - the ramp: a texel on the body's ramp takes the race's colour at that share; under it, as much darker
 //   - the tone: a face under a helm takes the race's skin over the body's
 //   - the stack: a look's race lays its skin on the body and a painted face, never on gear; no race, no change
+//   - the beasts: a Khajiit or an Argonian stacks its own body where its body draws it, in every animation, in a cell
+//     of its own round the animation's, placed by its own root; a look's canvas holds every layer it stacks
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +17,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import SKINS from '../../../src/systems/studioArt/forgeRaceSkins.json' with { type: 'json' };
 import { FORGE_RACES, forgeRaceOf, raceSkinLut, raceTone, raceSkinOf } from '../../../src/systems/studioArt/forgeRaces.js';
-import { composeFrame, layerPath } from '../../../src/systems/studioArt/forgeLayers.js';
+import { composeFrame, layerPath, layersOf, cellOf, lookCell } from '../../../src/systems/studioArt/forgeLayers.js';
+import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { RACES } from '../../../src/systems/races.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -107,4 +110,46 @@ test('FR5: a look\'s race lays its skin on the body as the frame is composed, ne
   const lut = raceSkinLut('male', 'darkelf', 0), b = Math.round(sum(skin) / 3) * 3;
   assert.deepEqual([...dark.data.subarray(4, 7)], [...lut.subarray(b, b + 3)], 'the body in the race\'s skin');
   assert.deepEqual([...dark.data.subarray(0, 3)], [...bare.data.subarray(0, 3)], 'the helm in front keeps its own colours');
+});
+
+test('FR6: a beast race stacks its own body where its body draws it, the races of men and mer the bare body', () => {
+  const looks = { bodies: { male: { layers: { body: ['idle', 'walk'], body_khajiit: ['idle'], helm_iron: ['idle', 'walk'] } } } };
+  const look = (race) => ({ body: 'male', gear: ['helm_iron'], weapon: 'none', race });
+  assert.deepEqual(layersOf(look('khajiit'), 'idle', looks), ['body_khajiit', 'helm_iron']);
+  assert.deepEqual(layersOf(look('khajiit'), 'walk', looks), ['body', 'helm_iron'], 'not drawn there: the bare body');
+  assert.deepEqual(layersOf(look('argonian'), 'idle', looks), ['body', 'helm_iron']);
+  assert.deepEqual(layersOf(look('nord'), 'idle', looks), ['body', 'helm_iron']);
+  assert.deepEqual(layersOf(look(null), 'idle', looks), ['body', 'helm_iron']);
+});
+
+test('FR7: a beast\'s body has a cell of its own round the animation\'s, placed by its own root; a look\'s canvas holds every layer it stacks', async () => {
+  for (const body of ['male', 'female']) {
+    const own = LOOKS.bodies[body];
+    for (const race of ['khajiit', 'argonian']) {
+      for (const anim of own.layers[`body_${race}`] ?? []) {
+        const mine = cellOf(LOOKS, body, `body_${race}`, anim), theirs = own.anims[anim];
+        assert.ok(mine.root[0] >= theirs.root[0] && mine.root[1] >= theirs.root[1], `${body} ${race} ${anim}: room over and left`);
+        assert.ok(mine.cell[0] - mine.root[0] >= theirs.cell[0] - theirs.root[0], `${body} ${race} ${anim}: room right`);
+        assert.ok(mine.cell[1] - mine.root[1] >= theirs.cell[1] - theirs.root[1], `${body} ${race} ${anim}: room under`);
+        const box = lookCell({ body, gear: [], weapon: 'axe', race }, anim);
+        assert.deepEqual(box, { cell: mine.cell, root: mine.root }, `${body} ${race} ${anim}: the canvas is the beast's`);
+      }
+    }
+  }
+  // a layer of the test's own one texel left of the animation's cell: drawn by its own root
+  const looks = {
+    bodies: { male: { anims: { idle: { frames: 1, cell: [2, 1], root: [1, 0] } }, layers: { body: ['idle'], body_khajiit: ['idle'] },
+      cells: { body_khajiit: { idle: { frames: 1, cell: [3, 1], root: [2, 0] } } } } },
+  };
+  const pix = (w, fill) => ({ width: w, height: 5, data: new Uint8Array(w * 5 * 4).map((_, i) => fill(Math.floor(i / 4) % w, i % 4)) });
+  const strips = {
+    [layerPath('male', 'body_khajiit', 'idle')]: pix(3, (x, c) => (c === 3 ? 255 : x === 0 ? 200 : 50)),
+    [layerPath('male', 'body_khajiit', 'idle', true)]: pix(3, (x, c) => (c === 3 ? 255 : c === 0 ? 100 : 0)),
+  };
+  const look = { body: 'male', gear: [], weapon: 'none', race: 'khajiit' };
+  const { cell, root } = lookCell(look, 'idle', looks);
+  assert.deepEqual([cell, root], [[3, 1], [2, 0]]);
+  const pic = await composeFrame(look, 'idle', 0, 0, cell, root, async (p) => strips[p] ?? null, looks);
+  assert.deepEqual([...pic.data.subarray(0, 4)], [200, 200, 200, 255], 'its own leftmost column on the canvas\'s left');
+  assert.deepEqual([...pic.data.subarray(4, 8)], [50, 50, 50, 255]);
 });
