@@ -27,7 +27,7 @@
 
 import { poiDocProblems, poiPixelId, poiPixelKey, POI_SHA_RE } from './poiLaw.js';
 import { idbStore } from '../world/roadsCache.js';
-import { storeName } from '../world/offlineOnly.js'; // a preview build's databases apart from the live game's
+import { OFFLINE_ONLY, storeName } from '../world/offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** How often a playing game asks whether the approved set moved. */
 export const POI_FEED_POLL_MS = 60_000;
@@ -53,13 +53,15 @@ const NONE = Object.freeze([]);
  * }} deps `base` the account service's address (net/accountClient.js serviceBase), null where there is none
  */
 export function createPoiFeed({
-  base,
+  base: serviceBase,
   fetch = (u, i) => globalThis.fetch(u, i),
   cache = null,
   subtle = globalThis.crypto?.subtle,
   now = () => Date.now(),
   log = console,
 }) {
+  // a preview build has no service: nothing asked, no error a minute, no kept copy read as its
+  const base = () => (OFFLINE_ONLY ? null : serviceBase());
   /** @type {Map<string, { id: string, rev: number, doc: any, draft?: boolean }>} */
   let live = new Map();
   /** @type {Map<string, any>} */

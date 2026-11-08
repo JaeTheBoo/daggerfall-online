@@ -151,3 +151,32 @@ test('OFFLINE-ONLY the doors that read the flag: the browser storage seam, the s
   assert.match(menu, /\.append\(OFFLINE_ONLY \? el\('p', 'px-pagenote', previewOfflineText\(\)\) : doorBtn\('online'/);
   assert.match(menu, /onAction = OFFLINE_ONLY \? \(act, \.\.\.rest\) => \{ if \(!String\(act\)\.startsWith\('online'\)\) handler\(act, \.\.\.rest\); \} : handler;/);
 });
+
+test('OFFLINE-ONLY the preview\'s other doors: the POI feed asks no service, the menu\'s notice and the stale-chunk reload are the tab\'s own keys', () => {
+  assert.match(read('src/poi/poiFeed.js'), /const base = \(\) => \(OFFLINE_ONLY \? null : serviceBase\(\)\);/);
+  assert.match(read('src/scenes/testPresetHost.js'), /setRealmNotice\(tabStorage\(\), `The heir could not be born:/);
+  const main = read('src/main.js');
+  assert.equal((main.match(/ownStorage\(globalThis\.sessionStorage\)\??\.(getItem|setItem|removeItem)\(RELOAD_KEY/g) ?? []).length, 3, 'the reload\'s flag read, set and cleared in the prefixed view');
+});
+
+test('OFFLINE-ONLY prefixedStorage keeps its keys between writes: a sweep reads the real storage once; a write through it, or the real storage\'s size moving, reads it again', () => {
+  const real = fakeStorage([['live.a', '1'], [`${OFFLINE_PREFIX}x`, '2'], [`${OFFLINE_PREFIX}y`, '3']]);
+  let reads = 0;
+  const key = real.key;
+  real.key = (i) => { reads++; return key(i); };
+  const view = prefixedStorage(real, OFFLINE_PREFIX);
+  const sweep = () => { const out = []; for (let i = 0; i < view.length; i++) out.push(view.key(i)); return out; };
+  assert.deepEqual(sweep(), ['x', 'y']);
+  assert.equal(reads, 3, 'one pass over the real storage for the whole sweep');
+  sweep();
+  assert.equal(reads, 3, 'and none for the next');
+  view.setItem('z', '4');
+  assert.deepEqual(sweep(), ['x', 'y', 'z'], 'a write through the view is seen');
+  real.removeItem(`${OFFLINE_PREFIX}x`);
+  assert.deepEqual(sweep(), ['y', 'z'], 'the real storage\'s size moved: read again');
+  real.setItem('live.b', '5');
+  assert.deepEqual(sweep(), ['y', 'z']);
+  view.clear();
+  assert.deepEqual(sweep(), []);
+  assert.deepEqual([...real.map.keys()], ['live.a', 'live.b'], 'clear keeps the live keys');
+});

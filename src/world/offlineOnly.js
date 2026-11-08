@@ -21,24 +21,44 @@ export function offlineParams(params, on = OFFLINE_ONLY) {
 
 /** Storage's shape over the keys of `storage` that start with `prefix`, the prefix out of sight. */
 export function prefixedStorage(storage, prefix) {
+  // Callers sweep `for (i < length) key(i)`, so the own keys are kept between writes: a sweep reads the real storage
+  // once, not twice an index. A write through this view, a change in the real storage's size or another tab's write
+  // (the storage event) reads it again.
+  let cache = /** @type {string[] | null} */ (null),
+    seen = -1;
   const ownKeys = () => {
+    const size = storage.length;
+    if (cache && size === seen) return cache;
     const keys = [];
-    for (let index = 0; index < storage.length; index++) {
+    for (let index = 0; index < size; index++) {
       const key = storage.key(index);
       if (typeof key === 'string' && key.startsWith(prefix)) keys.push(key.slice(prefix.length));
     }
+    cache = keys;
+    seen = size;
     return keys;
   };
+  const drop = () => {
+    cache = null;
+  };
+  globalThis.addEventListener?.('storage', drop);
   return {
     get length() {
       return ownKeys().length;
     },
     key: (index) => ownKeys()[index] ?? null,
     getItem: (key) => storage.getItem(prefix + key),
-    setItem: (key, value) => storage.setItem(prefix + key, value),
-    removeItem: (key) => storage.removeItem(prefix + key),
+    setItem: (key, value) => {
+      drop();
+      storage.setItem(prefix + key, value);
+    },
+    removeItem: (key) => {
+      drop();
+      storage.removeItem(prefix + key);
+    },
     clear: () => {
-      for (const key of ownKeys()) storage.removeItem(prefix + key);
+      for (const key of [...ownKeys()]) storage.removeItem(prefix + key);
+      drop();
     },
   };
 }

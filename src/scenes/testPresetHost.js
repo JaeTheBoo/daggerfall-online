@@ -18,6 +18,7 @@ import { preloadPaperDollArt } from '../ui/paperDoll.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';
 import { setLoadingAside } from '../ui/loadingScreen.js';
 import { setRealmNotice } from '../systems/realmSaves.js';
+import { tabStorage } from '../systems/appStorage.js';   // the tab's storage the menu reads the notice from (a preview build's prefixed)
 
 /** @param {any} boot */
 export function createTestPreset(boot) {
@@ -69,7 +70,7 @@ export function createTestPreset(boot) {
     // whose files would not load goes back to the title menu, SAID - never to a stranger's wizard: the line waits on the
     // record (its heir chosen, unborn), and the fallen's save asks again. BAY-LEFT-B: a seat past the Bay is reached
     // first (`farStart`, scenes/bootStartHost.js), so the heir is made, and first saved, there.
-    const legacyBirthFailed = (why) => { console.warn(`[legacy] the birth did not take: ${why}`); setRealmNotice(globalThis.sessionStorage, `The heir could not be born: ${why}. The house waits. ${realmNew ? 'Choose who carries it on from the Online page' : 'Load the fallen\'s save to try again'}.`); releaseUnloadGuard(); exitToTitleMenu(); };   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): online the fallen is a tombstone - the Online page names the waiting house
+    const legacyBirthFailed = (why) => { console.warn(`[legacy] the birth did not take: ${why}`); setRealmNotice(tabStorage(), `The heir could not be born: ${why}. The house waits. ${realmNew ? 'Choose who carries it on from the Online page' : 'Load the fallen\'s save to try again'}.`); releaseUnloadGuard(); exitToTitleMenu(); };   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): online the fallen is a tombstone - the Online page names the waiting house
     Promise.all([createChargenFlow(fetchBytes), legacyReady, farStart]).then(([{ careers, spellsByIndex: sbi, factionDict }, host]) => {
       boot.spellsByIndex = sbi;
       const r = host?.bornResult({ careers, factionDict });
