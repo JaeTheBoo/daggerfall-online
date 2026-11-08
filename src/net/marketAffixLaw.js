@@ -15,11 +15,11 @@ export const affixKeyOf = (/** @type {string} */ id, /** @type {any} */ param) =
 /** A line's name, its number dropped: the tooltip's label of a value of one ("+1 Strength" -> "Strength"). */
 function lineName(id, param) {
   const label = affixLabel(param === undefined ? { id, value: 1 } : { id, param, value: 1 });
-  const bare = label.replace(/^[+-]?1%?\s*/, '').replace(/\s*\+1%$/, '').trim();
+  // a leech line's tail ("... on this weapon's own blows") is no list's word
+  const bare = label.replace(/^[+-]?1%?\s*/, '').replace(/\s*\+1%$/, '').replace(/ on this weapon.*$/, '').trim();
   if (!bare) return '';
   const name = bare.charAt(0).toUpperCase() + bare.slice(1);
   // a skill's line and a technique's wear the bare name ("Axe", "Cleave") - said what they are, so a list reads plainly
-  if (id === 'leech') return 'Life leech';   // its tooltip's long line ("... on this weapon's own blows") is no list's word
   return id === 'skill' ? `${name} skill` : id === 'technique' ? `${name} technique` : name;
 }
 
