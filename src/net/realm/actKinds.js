@@ -10,6 +10,9 @@ import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
 /** A path's id: a short lowercase word, which the rule looks up. @param {unknown} v */
 const pathWord = (v) => typeof v === 'string' && /^[a-z]{1,24}$/.test(v);
+/** Attribute points to spend: eight whole numbers from 0 to `most`, in STAT_KEYS_ORDER. @param {unknown} v @param {number} most */
+const spread = (v, most) =>
+  Array.isArray(v) && v.length === 8 && v.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= most);
 
 /**
  * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape.
@@ -24,9 +27,14 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) => a?.family === 'arcane' || a?.family === 'martial',
   }),
   skillSwap: Object.freeze({
-    keys: Object.freeze(['career']),
+    keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum']),
     ok: (a) => skillSlot(a?.out) && skillSlot(a?.inn) && a.out !== a.inn,
   }),
+  levelUp: Object.freeze({
+    keys: Object.freeze(['level', 'maxHealth', 'stats', 'currentLevelUpSkillSum']),
+    ok: (a) => spread(a?.s, 5),
+  }),
+  oghma: Object.freeze({ keys: Object.freeze(['stats', 'oghmaRead']), ok: (a) => spread(a?.s, 30) }),
 });
 
 /** The home's ask at a checkout: every server field, as this build's restore and save write them. */
