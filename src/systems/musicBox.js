@@ -11,7 +11,7 @@ import { registerItemUseHandler, setItemFields, mintCondition } from './item/ite
 import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP } from './musicSheetRow.js';
 export { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP, MUSIC_SHEET_ROW } from './musicSheetRow.js';
 import { registerPlayerKillListener } from './playerKills.js';
-import { utcDay, pickFound, spendSheet, sheetDropper } from './sheetDrop.js';
+import { sheetReadDay, pickFound, spendSheet, sheetDropper } from './sheetDrop.js';
 import { readSongSheet } from './instruments/songSheets.js';
 import {
   SUNNY_SONGS, CLOUDY_SONGS, OVERCAST_SONGS, RAIN_SONGS, SNOW_SONGS, NIGHT_SONGS, TAVERN_SONGS, TEMPLE_GOOD_SONGS,
@@ -189,7 +189,7 @@ export const MUSIC_SHEET_TEXT = Object.freeze({
 export function readSheet(/** @type {any} */ item, /** @type {any[]} */ list) {
   const key = sheetTuneOf(item);
   if (!key) return null;
-  if (!noteTuneHeard(key, utcDay())) return { kind: 'text', text: MUSIC_SHEET_TEXT.known(tuneName(key)) };
+  if (!noteTuneHeard(key, sheetReadDay())) return { kind: 'text', text: MUSIC_SHEET_TEXT.known(tuneName(key)) };
   spendSheet(item, list);
   return { kind: 'text', text: MUSIC_SHEET_TEXT.learned(tuneName(key)) };
 }

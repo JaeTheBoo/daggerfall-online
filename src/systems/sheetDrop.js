@@ -5,7 +5,7 @@ import { playerDoor } from './playerDoor.js';
 import { addItem } from './inventory.js';
 
 /** Today as a whole UTC day: the day a sheet was read. */
-export const utcDay = () => Math.floor(Date.now() / 86_400_000);
+export const sheetReadDay = () => Math.floor(Date.now() / 86_400_000);
 
 /** Which one a sheet found is: one of `fresh` `share` of the time while any is left, else any of `pool`. */
 export function pickFound(/** @type {readonly any[]} */ pool, /** @type {readonly any[]} */ fresh, /** @type {number} */ share, rolls = Math.random) {

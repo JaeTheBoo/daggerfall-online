@@ -8,7 +8,7 @@ import { setItemFields, mintCondition } from '../item/itemTemplates.js';
 import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP } from '../musicSheetRow.js';
 import { registerPlayerKillListener } from '../playerKills.js';
 import { playerDoor } from '../playerDoor.js';
-import { utcDay, pickFound, spendSheet, sheetDropper } from '../sheetDrop.js';
+import { sheetReadDay, pickFound, spendSheet, sheetDropper } from '../sheetDrop.js';
 import { provinceKeyAt } from '../../world/tamriel/tamrielLand.js';
 import { bayToPicture } from '../../world/tamriel/tamrielFrame.js';
 import { SONGS, STARTER_SONG, songOf, songIndexOf } from './songScores.js';
@@ -66,7 +66,7 @@ export function readSongSheet(/** @type {any} */ item, /** @type {any[]} */ list
   const key = sheetSongOf(item);
   if (!key) return null;
   const title = songOf(key)?.title ?? key;
-  if (!learnSong(key, utcDay())) return { kind: 'text', text: SONG_SHEET_TEXT.known(title) };
+  if (!learnSong(key, sheetReadDay())) return { kind: 'text', text: SONG_SHEET_TEXT.known(title) };
   spendSheet(item, list);
   return { kind: 'text', text: SONG_SHEET_TEXT.learned(title, instrumentKeyWords().book) };
 }

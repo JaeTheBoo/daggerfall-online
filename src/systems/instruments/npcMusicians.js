@@ -63,8 +63,8 @@ function bandOf(/** @type {any[]} */ people) {
   let band = _bands.get(people);
   if (!band || band.size !== people.length) {
     const found = /** @type {[number, string][]} */ ([]);
-    people.forEach((p, i) => {
-      const kind = musicianKindOf(p?.drawArchive ?? p?.textureArchive, p?.drawRecord ?? p?.textureRecord);
+    people.forEach((person, i) => {
+      const kind = musicianKindOf(person?.drawArchive ?? person?.textureArchive, person?.drawRecord ?? person?.textureRecord);
       if (kind) found.push([i, kind]);
     });
     _bands.set(people, (band = { size: people.length, found }));
