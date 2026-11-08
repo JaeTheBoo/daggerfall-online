@@ -3,7 +3,8 @@
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { layerPath, composeFrame, forgeLookEntries, heldLayerOf } from '../../../src/systems/studioArt/forgeLayers.js';
+import { layerPath, composeFrame, forgeLookEntries, heldLayerOf, recordCanvas } from '../../../src/systems/studioArt/forgeLayers.js';
+import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { keepHeld, heldKept, clearHeld, heldKey, HELD_KEPT } from '../../../src/systems/studioArt/forgeHeld.js';
 import { FORGE_MOVES_ARCHIVE } from '../../../src/systems/studioArt/forgeMoves.js';
 import { createPeerForge, cardRight, HELD_MIRROR_SUFFIX } from '../../../src/net/peer/peerForge.js';
@@ -89,7 +90,7 @@ const recorder = () => ({
 });
 const SHOCK = { templateIndex: 120, group: 'Weapons', equipSlot: 19, material: 1, glow: 'shock3' };   // a look's glow word
 const peerWith = (shown, items = [SHOCK]) => ({ id: 'p1', look: { gender: 'male', race: 'Breton', items }, ak: null, shown });
-const entryAt = (w, frame = 0) => ({ archive: 488, frameKeys: { record: 0, frame, rkey: `0#${frame}` }, batch: { origin: [5, 0, 5], size: { w, h: 1.8 } } });
+const entryAt = (w, frame = 0) => ({ archive: 488, frameKeys: { record: 0, frame, rkey: `0#${frame}`, textureKey: `488_0#${frame}` }, batch: { origin: [5, 0, 5], size: { w, h: 1.8 } } });
 
 test('FG5: a forge-drawn class sprite\'s weapon glows round the weapon alone, on the sprite\'s quad - mirrored with it; none sheathed, gathering, concealed, unglowing or before its frame is built', async () => {
   clearHeld();
@@ -132,16 +133,19 @@ test('FG5: a forge-drawn class sprite\'s weapon glows round the weapon alone, on
   clearHeld();
 });
 
-test('FG6: a forge-drawn class sprite\'s points stand at its feet; a peer not placed this frame has none', async () => {
+test('FG6: a forge-drawn class sprite\'s points stand at its feet, on its picture as big as it is drawn; a peer not placed this frame has none', async () => {
   forgePointsTable('male', () => MALE);
   await new Promise((r) => setTimeout(r, 0));
-  const forge = createPeerForge(recorder()), entry = entryAt(0.8);
+  const grown = recordCanvas(LOOKS, 488, 0), r = recorder();
+  r.drawnQuad = (key) => (key === '488_0#0' ? grown.quad : null);   // the texture's own, as the renderer keeps it
+  const forge = createPeerForge(r), entry = entryAt(0.8);
   forge.frameStart();
   forge.frame('p1', entry, peerWith({ wd: 0 }), [5, 1.6, 0]);
   const got = forge.poseOf('p1');
   assert.equal(got.at, entry.batch.origin, 'at the sprite\'s feet, as they move');
-  assert.deepEqual([got.src.w, got.src.h], [71, 115], 'the record\'s canvas');
-  assert.ok(Math.abs(got.src.mpp - 0.8 / 71) < 1e-9);
+  assert.deepEqual([got.src.w, got.src.h], grown.canvas, 'the record\'s forge canvas');
+  assert.ok(grown.quad && grown.canvas[0] > 71, 'grown past Daggerfall\'s 71');
+  assert.ok(Math.abs(got.src.mpp - 0.8 / 71) < 1e-9, 'a pixel as wide as the record\'s');
   forge.frameStart();
   assert.equal(forge.poseOf('p1'), null, 'not placed this frame: none');
   forge.frameStart();

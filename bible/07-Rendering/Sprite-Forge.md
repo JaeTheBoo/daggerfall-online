@@ -262,6 +262,19 @@ look's records from its strips when they are first asked (`src/systems/studioArt
 the nearest of the layers, the cell's root on the record's place, and the bow's frames draw the bow for the weapon.
 Daggerfall draws a class archive whole; this is the owner's departure.
 
+A record's canvas is Daggerfall's, grown so no layer is cut (`forgeLooks.json` `grow`, `forgeLayers.js`
+`recordCanvas`). The forge's strides, carried weapons and staffs reach past Daggerfall's frames.
+`tools/forgeCanvas.mjs` measures how far every layer the body draws reaches past each record's canvas, in every frame
+the record plays, and writes one `[side, top]` a record. The canvas grows by `side` on each side, so its middle stays
+Daggerfall's, and by `top` over the head. Its bottom stays on Daggerfall's ground line: a sole a few pixels under it
+is under the ground, and is cut.
+
+The picture carries how much bigger than its record it is (`quad`, through the texture door to the upload). The
+renderer draws the billboard that much bigger and casts its shadow that big (`renderer.js` `_quadArt`, `drawnQuad`). A
+peer's weapon glow and body points are laid on it at that size (`peerForge.js`). The capsule, the anchor and every
+bound keep the record's size. Run the tool again when new strips land: `forge_canvas.test.js` FC6 fails while the table
+is stale.
+
 A composed frame also marks the pixels its weapon in hand wins (`composeFrame`'s `held`; `heldLayerOf` names the
 layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). The weapon glow
 outlines it on a peer drawn as the class sprite (Weapon-Glow). The forge also writes where each of the Aura Armory's
@@ -927,7 +940,8 @@ every record, both bodies and every view.
   a record. The reference outlines and colours that fit and place the body never enter the repo; only joint angles
   and places do (Port-Doctrine). Motion captures stay outside it too: CMU's and Mixamo's may not be passed on as
   files. The turns baked from CC0 clips go in `specs/moves.json`, each with its clip and its maker.
-- They follow Daggerfall's class sprites: the same records, frames, canvases, views, gear and palette (Mac).
+- They follow Daggerfall's class sprites: the same records, frames, views, gear and palette (Mac), and its canvases,
+  grown only where a layer would be cut.
   Daggerfall's poses are their reference and starting point. The forge improves on them where that reads better,
   and names each departure (the owner). The first is asymmetry: no figure's two sides move as mirrors. The second
   is cloth: a loincloth's front panel lifts as a thigh swings forward and its back panel as one swings back, about
@@ -938,8 +952,10 @@ every record, both bodies and every view.
 ## Daggerfall Unity
 
 DFU draws the class enemies from TEXTURE.475-490 (`MobileEnemy` `MaleTexture`, `FemaleTexture`), and a texture pack
-replaces a record by its name. The forge's frames go in by that same door. Only the art departs: DFU's records, frame
-tables and sizes are read as they are.
+replaces a record by its name. The forge's frames go in by that same door, and DFU's records and frame tables are read
+as they are. Departure: DFU sizes a class sprite's billboard by its record (`DaggerfallMobileUnit.cs:657-682`, the
+record sizes). A forge picture whose canvas grew is drawn bigger than its record, so its body stays the record's size
+and place and nothing it holds is cut. Every size the game reads for play stays DFU's.
 
 ## Code and tests
 
@@ -983,6 +999,9 @@ tables and sizes are read as they are.
   class sprite's glow and points; `test/systems/studioArt/forge_glowmask.test.js` - the mask, its store and the glow
 - `tools/sprite-forge/forgepoints.py`, `src/systems/studioArt/forgePoints.js` and `forgePoints-<body>.json` - each
   frame's body points; `test/render/forgepose.test.js` - the points, the pose off them, the arms and the cape
+- `tools/forgeCanvas.mjs` - each record's growth; `forgeLayers.js` `recordCanvas`, `composeRecord`;
+  `test/systems/studioArt/forge_canvas.test.js` - the measure, the canvas, a frame no longer cut, the quad through the
+  texture door and the renderer, and the table current with the strips
 - `src/systems/studioArt/forgeMoves.js` - the forge's own archives, their records and views; `src/scenes/corpseMarker.js`
   `corpseFlatOf`; `src/characters/mobile/mobileUnit.js` `drivenAt`; `src/scenes/dataPipeline.js` (the warm)
 - `test/systems/studioArt/forge_sprites.test.js` - each spec's table and dress, one picture a frame at its canvas (its

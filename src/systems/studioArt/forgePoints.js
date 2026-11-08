@@ -5,7 +5,7 @@
 // Each body's table is read once, when first asked; until it is, a frame has none and the armory's guess stands in.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { forgeMovesArchive } from './forgeMoves.js';
-import { lookCell } from './forgeLayers.js';
+import { lookCell, recordCanvas } from './forgeLayers.js';
 
 /** The rest pose's crown over the feet (m): a body's size is its standing crown's over it (armoryPose.js REST_POINTS). */
 export const REST_CROWN_M = 1.77;
@@ -28,17 +28,18 @@ export function forgePointsTable(body, read = readTable) {
   return null;
 }
 
-/** @type {Map<number, { look: any, own: boolean }>} each archive the forge draws: its look and whether its own */
+/** @type {Map<number, { look: any, own: boolean, base: number }>} each archive the forge draws: its look, whether its
+ *  own moves, and the class archive whose records it plays */
 const ARCHIVES = new Map();
 for (const [num, look] of Object.entries(LOOKS.looks ?? {})) {
-  ARCHIVES.set(Number(num), { look, own: false });
-  ARCHIVES.set(forgeMovesArchive(Number(num)), { look, own: true });
+  ARCHIVES.set(Number(num), { look, own: false, base: Number(num) });
+  ARCHIVES.set(forgeMovesArchive(Number(num)), { look, own: true, base: Number(num) });
 }
 
 /** A dressed look's archive (forgeDressed.js): its records, or `own` its forge moves, posed as that look's body is.
  *  @param {number} archive @param {any} look @param {boolean} own */
 export function addForgeArchive(archive, look, own) {
-  ARCHIVES.set(archive, { look, own });
+  ARCHIVES.set(archive, { look, own, base: look.base });
 }
 
 /** Whether the forge draws an archive's pictures (a class archive's or its own). @param {number} archive */
@@ -83,8 +84,9 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   const anim = table?.anims?.[rec.anim];
   const got = anim?.views?.[rec.view]?.[at.own ? frame : rec.keys?.[frame] ?? frame];
   if (!got) return null;
-  // the picture: a class record's canvas with its root at `place`; the forge's own records are the look's cell
-  const { cell, root } = at.own ? lookCell(at.look, rec.anim, looks) : { cell: rec.canvas, root: rec.place };
+  // the picture: a class record's forge canvas with its root at its place; the forge's own records are the look's cell
+  const grown = at.own ? null : recordCanvas(looks, at.base, record, rec);
+  const { cell, root } = grown ? { cell: grown.canvas, root: grown.place } : lookCell(at.look, rec.anim, looks);
   const [width, height] = cell, dx = anim.root[0] - root[0], dy = anim.root[1] - root[1];
   const pts = new Float32Array(got.length * 4);
   got.forEach((/** @type {number[]} */ point, /** @type {number} */ i) => {

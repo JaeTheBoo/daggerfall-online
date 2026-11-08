@@ -225,6 +225,29 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
 }
 
 /** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */
+/**
+ * A class record's canvas as the forge draws it: Daggerfall's, grown by the record's `grow` (forgeLooks.json, written
+ * by tools/forgeCanvas.mjs) - `side` on each side, so its middle stays Daggerfall's, and `top` over the head, the feet
+ * on its bottom - so no layer is cut. `quad` is how much bigger than the record its picture stands, across and up
+ * (render/renderer.js draws the billboard that much bigger); null where the canvas is the record's own.
+ * @param {any} looks @param {number | string} base the class archive whose records these are @param {number} record
+ */
+export function recordCanvas(looks, base, record, rec = looks.looks[base].records[record]) {
+  const [side, top] = looks.grow?.[base]?.[record] ?? [0, 0];
+  const [width, height] = rec.canvas;
+  return { canvas: [width + 2 * side, height + top], place: [rec.place[0] + side, rec.place[1] + top],
+    quad: side || top ? [(width + 2 * side) / width, (height + top) / height] : null };
+}
+
+/** Frame `key` of class archive `base`'s record `record` (`rec`, a dressed look's swing renamed), composed on its
+ *  forge canvas; the picture carries its `quad`. */
+export async function composeRecord(look, base, record, rec, key, strip, looks = LOOKS) {
+  const { canvas, place, quad } = recordCanvas(looks, base, record, rec);
+  const pic = await composeFrame(look, rec.anim, rec.view, key, canvas, place, strip, looks);
+  if (pic && quad) pic.quad = quad;
+  return pic;
+}
+
 export async function buildKeptHeld(archive, record, frame, pending) {
   const pic = await pending;
   if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
@@ -272,7 +295,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
         const key = rec.keys?.[frame] ?? frame;
         out.push({
           archive, record, frame, studio: true, fileName,
-          build: () => buildKeptHeld(archive, record, frame, composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks)),
+          build: () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks)),
         });
       }
     });
@@ -287,7 +310,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
               archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
-              build: async () => ({ ...(await buildKeptHeld(at, record, frame, composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks))), scale: FORGE_MOVES_SCALE }),
+              build: async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE }),
             });
           }
         });

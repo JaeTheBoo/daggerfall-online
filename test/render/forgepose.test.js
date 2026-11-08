@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { forgeFramePoints, isForgeArchive, REST_CROWN_M } from '../../src/systems/studioArt/forgePoints.js';
 import { forgeMovesArchive } from '../../src/systems/studioArt/forgeMoves.js';
+import { recordCanvas } from '../../src/systems/studioArt/forgeLayers.js';
 import LOOKS from '../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { POSE_POINTS, POSE_AT, SPRITE_ROWS, newPose, poseFromForge, poseAtRest, limbHidden } from '../../src/render/armoryPose.js';
 import { armSide, armWornSide } from '../../src/render/armoryPass.js';
@@ -21,13 +22,14 @@ async function pointsOf(...args) {
   return null;
 }
 
-test('FP1: a forge frame\'s points are the record\'s canvas\'s, top to toe, in its pixels; its size the standing crown\'s; none for an archive the forge did not draw', async () => {
+test('FP1: a forge frame\'s points are its record\'s forge canvas\'s, top to toe, in its pixels; its size the standing crown\'s; none for an archive the forge did not draw', async () => {
   assert.ok(isForgeArchive(488) && isForgeArchive(forgeMovesArchive(488)) && !isForgeArchive(210));
   assert.equal(forgeFramePoints(210, 0, 0, 0.8), null);
   const got = await pointsOf(488, 0, 0, 0.8);
   assert.ok(got, 'the table is read');
-  const rec = LOOKS.looks[488].records[0];
+  const rec = recordCanvas(LOOKS, 488, 0);   // Daggerfall's canvas grown so no layer is cut
   assert.deepEqual([got.w, got.h], rec.canvas);
+  assert.ok(rec.canvas[0] >= LOOKS.looks[488].records[0].canvas[0], 'never narrower than Daggerfall\'s');
   assert.equal(got.pts.length, POSE_POINTS.length * 4);
   const y = (n) => got.pts[NAME[n] * 4 + 1];
   for (const [hi, lo] of [['crown', 'head'], ['head', 'neck'], ['neck', 'chest'], ['chest', 'pelvis'], ['pelvis', 'knL'], ['knL', 'ftL']]) {
@@ -42,7 +44,7 @@ test('FP1: a forge frame\'s points are the record\'s canvas\'s, top to toe, in i
   const own = await pointsOf(forgeMovesArchive(488), 0, 0, 0.8);
   assert.deepEqual([own.w, own.h], LOOKS.bodies.male.anims[LOOKS.looks[488].own[0].anim].cell, 'the forge\'s own record: its cell');
   const her = await pointsOf(481, 0, 0, 0.8);
-  assert.deepEqual([her.w, her.h], LOOKS.looks[481].records[0].canvas, 'the woman\'s table');
+  assert.deepEqual([her.w, her.h], recordCanvas(LOOKS, 481, 0).canvas, 'the woman\'s table');
 });
 
 /** A picture 100 x 200 at a centimetre a pixel: every point on the middle line, a pixel down for each. */
