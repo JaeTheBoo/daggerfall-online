@@ -1,6 +1,7 @@
 // What a seat's enchanted gear and its Soul Trap do on the game server's foes: a weapon's Cast When Strikes spell when
-// the server lands its blow or its shot, an item's Cast When Used spell from the `cast` that names the piece, and the
-// Soul Trap a seat laid on a foe that dies, named on the foe's record for that seat's client alone.
+// the server lands its blow or its shot, an item's Cast When Used spell from the `cast` that names the piece (the
+// record's, or one the room granted since), and the Soul Trap a seat laid on a foe that dies, named on the foe's record
+// for that seat's client alone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,9 @@ import { stockSheet } from '../../game-server/src/character.js';
 import { KILLED_BY_MS } from '../../game-server/src/foes.js';
 import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { liveTrap, usedItem } from '../../game-server/src/itemSpells.js';
+import * as RL from '../../src/systems/roomLoot.js';
 import { skip, room, caster, castOf, clientRig, unit, EYE } from './spellRoom.mjs';
+import { seatAt, kill, claimOf, REALM } from './gsLootSeats.mjs';
 
 const LONG_BOW = 130;
 const ARROWS = 131;
@@ -173,6 +176,35 @@ test('item casts: a piece the record does not hold, or one that casts no such sp
   assert.equal(logs.filter((l) => /an item its record does not hold/.test(l)).length, 2, 'once a seat');
   assert.match(foes.spells.summary(seat), /^0 casts, 0 landed, 4 refused, 4 from an item its record does not hold$/, 'nothing spent: no bank, no meter');
   assert.equal(usedItem(seat.sheet, { u: UID, s: SHOCK }), seat.sheet.items[0]);
+});
+
+test('item casts: a piece the room granted the character since its record casts its spell, metered from the condition it was granted at', { skip }, async () => {
+  const { foes, used: [f, body], book } = await room([[1.5, 0, 0], [0, 0, -1.5]]);
+  foes.rolls = () => 0.99;
+  foes.loot._admit = () => true;
+  const grants = [];
+  foes.loot.onGrant = (g) => grants.push(g);
+  const shock = book.get(SHOCK);
+  const wand = ring(SHOCK, null);
+  wand.currentCondition = 15;
+  body.entity.items.push(wand);
+  /** A seat on its record, with no wand in it, for the realm character `ci`. */
+  const seatOf = (ci, rid) => ({ ...seatAt([0, 0, 0], { ci, rid }), ...recordSeat([0, 0, 0], [], rid) });
+  const seat = seatOf(REALM.ci, 'seat0001');
+  const canon = `corpse:${kill(foes, foes.foes.indexOf(body), seat).i}`;
+  const claim = { id: RL.roomClaimId(seat.rid, 'st', 1), sp: 's:0', n: 1, tm: 0 };
+  assert.deepEqual(foes.loot.claim(seat, claimOf(foes, canon, { q: [claim] })), [[claim.id, 1]], 'the wand off the body is granted');
+  const [{ uid }] = grants;
+  seat.shadow.motor.pos = [0, 0, 0];
+  const before = f.entity.health;
+  const gap = CAST_FLOOR_S * 1000 + 1;
+  for (let k = 0; k < 3; k++) assert.deepEqual(foes.spells.cast(seat, itemCastOf(seat, shock, f, { u: uid, s: SHOCK }, k + 1), 2000 + k * gap), { landed: 1 }, `use ${k + 1}`);
+  assert.ok(f.entity.health < before, 'the shock landed');
+  assert.match(foes.spells.summary(seat), /^3 casts, 3 landed, 0 refused, 1 past an item's condition$/, 'its meter starts at the 15 it was granted at');
+  const other = seatOf('r0123456789abcdef0124', 'seat0002');
+  assert.deepEqual(foes.spells.cast(other, itemCastOf(other, shock, f, { u: uid, s: SHOCK }), 2000), { refused: 'an item its record does not hold' }, 'another character');
+  seat.sheet = { ...seat.sheet, items: [] };
+  assert.deepEqual(foes.spells.cast(seat, itemCastOf(seat, shock, f, { u: uid, s: SHOCK }, 4), 2000 + 3 * gap), { refused: 'an item its record does not hold' }, 'a sheet joined again holds what its record saved');
 });
 
 test('soul trap: the seat whose spell laid the trap is named on the dead foe\'s record with its chance, whoever struck, for KILLED_BY_MS', { skip }, async () => {

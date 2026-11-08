@@ -152,14 +152,14 @@ export class RoomSpells {
    * what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame says it
    * met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core. Each
    * landing of one cast shares one token, `{ cost }`, as the client's release does. An item's cast names its piece
-   * (`it`): the record must hold that piece with that Cast When Used spell, and the cast is free (`_use`). Answers
-   * `{ landed }`, `{ flew }` or `{ refused }`.
+   * (`it`): the record, or the room's grant since, must hold that piece with that Cast When Used spell, and the cast is
+   * free (`_use`). Answers `{ landed }`, `{ flew }` or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return this._refuse(s, 'no body');
-    const item = cast.it ? usedItem(seat.sheet, cast.it) : null;
+    const item = cast.it ? usedItem(seat.sheet, cast.it, (uid) => this.room.shots?.grantedPiece(seat, uid)) : null;
     if (cast.it && !(item && this.book?.get(cast.it.s))) return this._unheld(seat, s);
     const book = seat.sheet?.spells;
     let spell = item ? this.book.get(cast.it.s) : bookSpell(book, cast.k, cast.h);
@@ -232,9 +232,9 @@ export class RoomSpells {
   }
 
   /**
-   * An item's cast, free of magicka: its use comes off the seat's meter of that piece, which starts at the record's
-   * condition, as CastWhenUsed.cs spends DURABILITY_LOSS_ON_USE a use. A use past that is counted and logged, not
-   * refused: a repair since the save is not in the record. Answers the cast's cost, 0.
+   * An item's cast, free of magicka: its use comes off the seat's meter of that piece, which starts at the piece's
+   * condition in the record or as granted, as CastWhenUsed.cs spends DURABILITY_LOSS_ON_USE a use. A use past that is
+   * counted and logged, not refused: a repair since the save is not in the record. Answers the cast's cost, 0.
    */
   _use(seat, state, item) {
     const left = state.uses.get(item) ?? (Number.isFinite(item.currentCondition) ? item.currentCondition : 0);
@@ -243,7 +243,7 @@ export class RoomSpells {
     return 0;
   }
 
-  /** An item's cast the record does not hold: refused, counted and logged once. A piece found since the save is not in it. */
+  /** An item's cast from a piece neither the record nor the room's grant holds: refused, counted and logged once. */
   _unheld(seat, state) {
     if (state.unheld++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast from an item its record does not hold`);
     return this._refuse(state, 'an item its record does not hold');

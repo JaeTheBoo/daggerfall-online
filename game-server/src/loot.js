@@ -40,6 +40,7 @@ import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
 import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
+import { castsOnUse } from './itemSpells.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -438,8 +439,8 @@ export class RoomLoot {
   /**
    * A granted take: its id goes to the claimer, and the grant to the grant feed at once. The id hashes where the piece
    * came from, and for a stack or gold the count that place granted before, so each grant has its own. A real round
-   * counts among the seat's rounds at once (shots.js gained). The record is a copy that nothing here holds, so the feed
-   * may keep it as it is.
+   * counts among the seat's rounds at once (shots.js gained), and a piece that casts when used is the seat's to cast
+   * from (tookPiece). The record is a copy that nothing here holds, so the feed may keep it as it is.
    */
   _grant(box, seat, { place, bonus, piece, granted, before, id }) {
     box.takenAt = Math.trunc(this.clock());
@@ -449,6 +450,7 @@ export class RoomLoot {
     const uid = grantUid({ room, canon: box.canon, g: box.terms.g, bonus, p: place, ci, ...(stack ? { before } : {}) });
     tell(this.uids, seat, [id, uid]);
     if (isRealRound(piece)) this.foes.shots?.gained(seat, granted);
+    if (castsOnUse(piece)) this.foes.shots?.tookPiece(seat, globalThis.structuredClone({ ...piece, uid }));
     if (!this.onGrant) return;
     const gold = isGoldPieces(piece) ? granted : 0;
     const item = gold ? null : globalThis.structuredClone({ ...piece, ...(Number.isInteger(piece.stackCount) ? { stackCount: granted } : {}), uid });

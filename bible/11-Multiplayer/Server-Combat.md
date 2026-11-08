@@ -581,11 +581,14 @@ server logs that once (`_bow`). The client's own strike sends its spell up as a 
 
 **An item's cast.** An item's Cast When Used spell at a foe is readied free on the client (`setReadySpell`). Its
 release sends a `cast` that names the piece in `it` (`usedPart`): `u` its id, or `p` its place in the pack, and
-`s` the spell's index. `RoomSpells.cast` finds the piece in the record's pack (`usedItem`). It must cast that spell
-when used, and the spell must be in the game's list. Else the cast is refused (`an item its record does not
-hold`) and logged once. The cast is free. Each use comes off the seat's meter for that piece, which starts at the
-record's condition and drops `DURABILITY_LOSS_ON_USE` a use, as `CastWhenUsed.cs` spends it (`_use`). The meter
-refuses nothing and leaves the record's piece as it is. A use past it is counted and logged once.
+`s` the spell's index. `RoomSpells.cast` finds the piece in the record's pack (`usedItem`), or by its id among the
+pieces the room granted the character since. A take off a body or a pile keeps such a piece as granted
+(`tookPiece`), as the rounds are kept. It must cast that spell when used, and the spell must be in the game's
+list. Else the cast is refused (`an item its record does not hold`) and logged once.
+
+**An item's uses.** An item's cast is free. Each use comes off the seat's meter for that piece, which starts at its
+condition in the record or as granted and drops `DURABILITY_LOSS_ON_USE` a use, as `CastWhenUsed.cs` spends it
+(`_use`). The meter refuses nothing and leaves the piece as it is. A use past it is counted and logged once.
 
 **Soul Trap.** A seat's Soul Trap lands on the server's foe by a cast or a strike. When it is laid anew
 (`trapActive`), the server notes the seat whose spell laid it (`RoomSpells.traps`). A second trap renews the first
@@ -960,7 +963,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A seat's spell state | None: one player | Kept by account and character for `SPELL_MEMORY_MS` once its judged reflection ended, at most `SPELL_MEMORY_MOST` a room. |
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
 | A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the right hand's for a melee blow, the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. A melee blow names no hand, so a blow from the off hand casts the right hand's spells (Open). |
-| An item's spell | `CastWhenUsed.cs`: a use casts the spell free and the item loses 10; a broken one casts nothing | Kept: the `cast` names the piece, and the server lands its spell free. **Departure.** The record must hold the piece with that spell. Its uses come off a meter from the record's condition that refuses nothing, and the record's piece does not wear. |
+| An item's spell | `CastWhenUsed.cs`: a use casts the spell free and the item loses 10; a broken one casts nothing | Kept: the `cast` names the piece, and the server lands its spell free. **Departure.** The record, or the room's grant since, must hold the piece with that spell. Its uses come off a meter from the piece's condition there that refuses nothing, and the piece does not wear. |
 | Soul Trap | `SoulTrap.cs`, `EnemyEntity.cs`: the trap is rolled when the foe dies, whoever struck, and fills its caster's gem | Kept: the server names the trapper and its chance on the dead foe's record, and that client rolls the trap against its own pack. **Departure.** No trap holds a foe at 1 health for want of a gem: the server's foe dies, and the client says it has no empty gem. |
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
 | A foe's touch | `DaggerfallMissile.cs` `DoTouch`, a sphere cast | Kept: the server casts it at the seat's capsule. The client flies a foe's touch as a short missile. |
@@ -1204,8 +1207,9 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   or a strike. The soul's line comes as the foe falls.
 - **Azura's Star at a kill.** The worn Star takes a slain monster's soul with no trap only where its wearer's client
   runs the foe. A server foe's death fills no Star but by a trap.
-- **An item found since the save.** The server lands an item's spell only from a piece the record holds, so a
-  piece picked up or bought since the save casts nothing on a server foe until the record saves again.
+- **An item from outside the room since the save.** The server lands an item's spell only from a piece the record
+  holds or the room granted, so a piece bought, or found outside the room, since the save casts nothing on a
+  server foe until the record saves again. A granted piece lasts as the granted rounds do.
 - **An item's spell on its user.** An item's Cast When Used spell on its user, and a trap's spell the dungeon readies
   free on the player, send no `cast`. So a Spell Reflection in either is the client's alone.
 - **An item's uses.** A ready that is cancelled spends a use on the client, but the server's meter counts only a

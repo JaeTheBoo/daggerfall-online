@@ -276,8 +276,8 @@
   {
     "name": "GSJUDGE-rounds-reset-at-the-bow",
     "file": "game-server/src/shots.js",
-    "old": "    if (s.roundsOf !== seat.sheet) {\n      s.roundsOf = seat.sheet;\n      s.arrows = null;\n      s.spent = s.kept = 0;\n    }\n",
-    "new": "    if (s.roundsOf !== seat.sheet || s.named === '') {\n      s.roundsOf = seat.sheet;\n      s.arrows = null;\n      s.spent = s.kept = 0;\n    }\n",
+    "old": "    if (s.roundsOf !== seat.sheet) {\n      s.roundsOf = seat.sheet;\n      s.arrows = null;\n      s.spent = s.kept = 0;\n      s.pieces = null;\n    }\n",
+    "new": "    if (s.roundsOf !== seat.sheet || s.named === '') {\n      s.roundsOf = seat.sheet;\n      s.arrows = null;\n      s.spent = s.kept = 0;\n      s.pieces = null;\n    }\n",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

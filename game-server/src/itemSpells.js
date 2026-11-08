@@ -1,6 +1,7 @@
 // What a seat's enchanted gear casts on the server's foes. A weapon's Cast When Strikes spell lands when the server
 // lands the seat's blow or shot with that weapon, and an item's Cast When Used spell lands from the `cast` frame that
-// names the piece. Each comes from the seat's record: a piece the record does not hold casts nothing here.
+// names the piece. Each comes from the seat's record, and a used piece may come from a take the room granted since: a
+// piece neither holds casts nothing here.
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 
 /**
@@ -22,15 +23,18 @@ export function strikeCtx(spells, seat, foe) {
 export const castsWhenUsed = (/** @type {any} */ item, /** @type {number} */ spellIndex) =>
   (itemEnchantments(item) ?? []).some((e) => e?.type === ENCHANTMENT_TYPES.CastWhenUsed && e.param === spellIndex);
 
+/** Whether a piece carries any Cast When Used enchantment. */
+export const castsOnUse = (/** @type {any} */ item) => (itemEnchantments(item) ?? []).some((e) => e?.type === ENCHANTMENT_TYPES.CastWhenUsed);
+
 /**
- * The piece of a record's pack an item's cast names (gsWire.js readGsCast `it`): the one with its id, or the one at its
- * place, when it casts that spell when used. Null for any other, so a forged piece casts nothing.
- * @param {any} sheet @param {import('../../src/net/gsWire.js').GsUsed} it
+ * The piece an item's cast names (gsWire.js readGsCast `it`), when it casts that spell when used: the record's piece
+ * with its id or at its place, else the piece with its id the room granted the seat since (`granted`, by id). Null for
+ * any other, so a forged piece casts nothing.
+ * @param {any} sheet @param {import('../../src/net/gsWire.js').GsUsed} it @param {((uid: string) => any)|null} [granted]
  */
-export function usedItem(sheet, it) {
-  const items = sheet?.items;
-  if (!Array.isArray(items)) return null;
-  const item = 'u' in it ? items.find((x) => x?.uid === it.u) : items[it.p];
+export function usedItem(sheet, it, granted = null) {
+  const items = Array.isArray(sheet?.items) ? sheet.items : [];
+  const item = 'u' in it ? (items.find((x) => x?.uid === it.u) ?? granted?.(it.u)) : items[it.p];
   return item && castsWhenUsed(item, it.s) ? item : null;
 }
 

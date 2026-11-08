@@ -182,14 +182,16 @@ export class RoomShots {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, heardMs: nowMs };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
     }
-    // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent. The
-    // check is here, not at a shot, so rounds a foe or a take gave before the seat's first shot are kept.
+    // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent, and
+    // holds the pieces granted before it. The check is here, not at a shot, so a foe's or a take's gift before the
+    // seat's first shot is kept.
     if (s.roundsOf !== seat.sheet) {
       s.roundsOf = seat.sheet;
       s.arrows = null;
       s.spent = s.kept = 0;
+      s.pieces = null;
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -342,6 +344,21 @@ export class RoomShots {
    */
   gained(seat, n) {
     if (n > 0) this._seat(seat, this.room.nowMs).kept += n;
+  }
+
+  /**
+   * A piece the room granted a seat that casts a spell when used (loot.js _grant), as granted: its id, its enchantments
+   * and its condition. The record holds none of it until it saves, so it is kept as the granted rounds are, by
+   * character, until the seat's sheet changes or the room forgets the character.
+   */
+  tookPiece(seat, piece) {
+    const s = this._seat(seat, this.room.nowMs);
+    (s.pieces ??= new Map()).set(piece.uid, piece);
+  }
+
+  /** The piece with id `uid` the room granted the seat (`tookPiece`), or null. */
+  grantedPiece(seat, uid) {
+    return this._seat(seat, this.room.nowMs).pieces?.get(uid) ?? null;
   }
 
   /**

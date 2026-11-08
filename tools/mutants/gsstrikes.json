@@ -230,5 +230,61 @@
     "new": "f._trapSent",
     "tests": ["test/server/gameserver_strikes.test.js", "test/scenes/strikeshared.test.js"],
     "note": "A server foe's record that names this player fills no gem, since a cast's trap is never sent."
+  },
+  {
+    "name": "GSSTRIKES-grant-not-kept",
+    "file": "game-server/src/loot.js",
+    "old": "    if (castsOnUse(piece)) this.foes.shots?.tookPiece(seat, globalThis.structuredClone({ ...piece, uid }));\n",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A piece taken off a body is not the seat's to cast from."
+  },
+  {
+    "name": "GSSTRIKES-grant-full-meter",
+    "file": "game-server/src/loot.js",
+    "old": "tookPiece(seat, globalThis.structuredClone({ ...piece, uid }))",
+    "new": "tookPiece(seat, globalThis.structuredClone({ ...piece, uid, currentCondition: piece.maxCondition }))",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A granted piece's meter starts at its full condition, not the one it was granted at."
+  },
+  {
+    "name": "GSSTRIKES-grant-not-read",
+    "file": "game-server/src/itemSpells.js",
+    "old": " ?? granted?.(it.u))",
+    "new": ")",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "An item's cast finds no piece the room granted."
+  },
+  {
+    "name": "GSSTRIKES-grant-any-character",
+    "file": "game-server/src/shots.js",
+    "old": "    return this._seat(seat, this.room.nowMs).pieces?.get(uid) ?? null;\n",
+    "new": "    return [...this.seats.values()].find((x) => x.pieces?.has(uid))?.pieces.get(uid) ?? null;\n",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A piece granted to one character casts for any."
+  },
+  {
+    "name": "GSSTRIKES-grant-outlives-sheet",
+    "file": "game-server/src/shots.js",
+    "old": "      s.pieces = null;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A sheet joined again keeps the grants its record already holds."
+  },
+  {
+    "name": "GSSTRIKES-foe-cast-lands-here",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "const sp = !gsRollsFoe(f, _foesFrom, isRoomFoe) && f._pupMine",
+    "new": "const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine",
+    "tests": ["test/scenes/gsfoecast_client.test.js"],
+    "note": "A server foe's cast at this player lands here too, beside the server's harm."
+  },
+  {
+    "name": "GSSTRIKES-foe-cast-undrawn",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "castOneShot(f, gsRollsFoe(f, _foesFrom, isRoomFoe) ?",
+    "new": "castOneShot(f, gsRollsFoe(f, _foesFrom) ?",
+    "tests": ["test/scenes/gsfoecast_client.test.js"],
+    "note": "A server foe's missile at a peer is not drawn."
   }
 ]

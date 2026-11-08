@@ -5027,8 +5027,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // GRANT0 (bible/11-Multiplayer/Spawn-Grants.md section 8): a spell its kind casts at its owner's level (a copy is
         // built at MINE), never from a paralysed copy - the record named any spell in SPELLS.STD (the street's AUDIT WORLD6b-iii(a) B1/A4)
         // The game server lands its foes' spells by a `harm` frame (servedFoeBlow): its stream's cast is the one-shot, and a missile drawn.
-        const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
-        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
+        const sp = !gsRollsFoe(f, _foesFrom, isRoomFoe) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
+        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom, isRoomFoe) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
         p.cast = null;
       }
     } else { f.ai.moving = false; f.ai.hurtKnock = false; }
