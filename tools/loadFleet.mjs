@@ -398,7 +398,7 @@ export class BotThread {
     const common = { url: this.targets.relay, name: bot.account.name, look: LOOK, id: bot.id, secret: bot.secret };
     const presence = new OnlineSession({ ...common, mintToken: bot.minter, WebSocketImpl: WS.relay, ...page });
     if (level && (this.o.fight || this.o.feel)) {
-      bot.fighter = startFighter({
+      bot.fightBot = startFighter({
         rid: bot.id,
         rank: bot.fightRank ?? 0,
         of: bot.fightOf ?? 1,
@@ -419,7 +419,7 @@ export class BotThread {
         k: bot.n,
       });
       if (bot.body && this.o.fight)
-        bot.body.walker = new FightWalker({ level, motor: bot.body.motor, brain: bot.fighter.brain });
+        bot.body.walker = new FightWalker({ level, motor: bot.body.motor, brain: bot.fightBot.brain });
     }
     presence.join(bot.room, this.poseOf(bot));
     if (!bot.gs) presence.setHalo(cellHaloFor(bot.px, bot.py));
@@ -457,14 +457,14 @@ export class BotThread {
         this.onWelcome = (ms) => {
           bot.gsMs ??= ms;
         };
-        if (!bot.fighter) return;
-        bot.fighter.tap(this);
+        if (!bot.fightBot) return;
+        bot.fightBot.tap(this);
         this.addEventListener('message', (e) => {
-          if (typeof e.data === 'string') bot.fighter.heard(e.data);
+          if (typeof e.data === 'string') bot.fightBot.heard(e.data);
         });
       }
       send(data) {
-        bot.fighter?.said(String(data));
+        bot.fightBot?.said(String(data));
         return super.send(data);
       }
     };
@@ -485,7 +485,7 @@ export class BotThread {
       if (b.body) {
         b.body.walker.step((now - b.lastStep) / 1000);
         b.lastStep = now;
-        b.fighter?.act(b.body.walker.jumpedAt ?? 0);
+        b.fightBot?.act(b.body.walker.jumpedAt ?? 0);
       }
       b.presence.sendPose(this.poseOf(b));
       for (const s of b.sessions) s.tick();
@@ -539,7 +539,7 @@ export class BotThread {
     this.relay.poseMs.list.length = 0;
     this.poseSeen = 0;
     this.loop.reset();
-    for (const b of this.bots) b.fighter?.reset();
+    for (const b of this.bots) b.fightBot?.reset();
     this.mark = { ...this.mark, cpu: process.threadCpuUsage(), heldAt: Date.now() };
     return true;
   }
@@ -563,7 +563,7 @@ export class BotThread {
       cpu: (used.user + used.system) / 1000 / wallMs,
       loopP99Ms: this.loop.percentile(99) / 1e6,
       loopMaxMs: this.loop.max / 1e6,
-      feel: this.o.feel ? feelOfFighters(this.bots.filter((b) => b.fighter).map((b) => b.fighter)) : null,
+      feel: this.o.feel ? feelOfFighters(this.bots.filter((b) => b.fightBot).map((b) => b.fightBot)) : null,
     };
   }
 
@@ -572,7 +572,7 @@ export class BotThread {
     clearInterval(this.ticker);
     for (const b of this.bots) {
       for (const s of b.sessions) quietly(() => s.leave());
-      b.fighter?.close();
+      b.fightBot?.close();
       b.heartbeat?.stop();
       b.stopBeat?.();
     }
