@@ -52,6 +52,7 @@ import { pendingPlayerBlow } from './sigil/sigilSetPowers.js'; // the door's one
 import { healMine, manaMine } from './playerHeal.js';
 import { playerDoor } from './playerDoor.js';
 import { isMagicallyConcealed } from './effects.js';
+import { doorRoll } from './doorRoll.js'; // a game server's roll for a served blow
 import { near, foeGroup, elementShare } from './loot/lootPowers.js'; // AUDIT SCHOOLS (L1 H1-H2, L3 F1): the one reach law, the one foe group, the one element share
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js';
 import { healthShare } from '../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
@@ -252,7 +253,7 @@ export function pathFold(entity) {
  *  damage modifier it ran after the sets', which spent Iron Hide's ward and Gearward's winding on a blow that never came). */
 export function pathEvade(entity) {
   if (awakePathId(entity) !== 'seer' || !pendingPlayerBlow()) return false;
-  if (!(_rand() < mentorPowerScale(entity) / N.foresight.oneIn)) return false;
+  if (!(doorRoll(ARCANE_POWERS, _rand) < mentorPowerScale(entity) / N.foresight.oneIn)) return false;
   say(t('schools.say.foresight', 'Foresight: you saw the blow coming.'));
   return true;
 }

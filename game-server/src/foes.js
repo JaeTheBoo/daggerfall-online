@@ -86,12 +86,12 @@ export function weaponOf(sheet) {
 
 export class RoomFoes {
   /**
-   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any, enforce?: boolean }} deps
+   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any, vitals?: string }} deps
    *   `level` a dungeon level from levels.js: its walls, its laid-out blocks, its location and the game's files.
    *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
-   *   drop (roomKeep.js), which this build takes back. `enforce` makes the seats' counts act (seatVitals.js).
+   *   drop (roomKeep.js), which this build takes back. `vitals` is GS_VITALS, the seats' counts' mode (seatVitals.js).
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, enforce = false }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, vitals = 'measure' }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -134,7 +134,7 @@ export class RoomFoes {
     /** Restored deaths wait for a tick to put them on its clock. */
     this.keptDead = false;
     /** Each seat's health, magicka and fatigue as the server counts them. */
-    this.vitals = new RoomVitals(this, { enforce });
+    this.vitals = new RoomVitals(this, { mode: vitals });
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
@@ -405,8 +405,7 @@ export class RoomFoes {
       );
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;
-      const w = this.vitals.harm(seat, f, harm.dmg, nowMs);
-      if (w) harm.w = w;
+      this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
     }
     seat.send?.(harm);
     return harm;

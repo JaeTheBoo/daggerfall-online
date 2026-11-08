@@ -105,7 +105,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   const foes = createGsFoesHost(session, modes, { send, log });
   const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
   const loot = createGsLootHost(modes, { send, log });
-  const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity });
+  const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
 
   /** Door and platform records up to the server, as many frames as they need. */
@@ -167,14 +167,13 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           vitals.welcome(frame.foes === true && frame.vt === 1);
         } else if (frame.t === 'foes') foes.apply(frame.data);
         else if (frame.t === 'loot') loot.apply(frame);
-        else if (frame.t === 'harm') {
-          foes.harm(frame, magic.landing);
-          vitals.saw(frame);
-        } else if (frame.t === 'vit') vitals.apply(frame);
+        else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
+        else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
+        vitals.pump(now());
       };
       sock.onclose = (e) => {
         if (ws !== sock) return;

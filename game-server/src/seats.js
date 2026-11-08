@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, readGsShot, readGsCast, readGsReflect, readGsClaim, readGsVit, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -36,11 +36,11 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
  *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any, vt?: number },
  *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
- *   enforce?: boolean, foes?: boolean }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
+ *   enforce?: boolean, foes?: boolean, vitals?: string }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
  *   `foes` makes the server run a dungeon's foes, and the welcome says so. A hello that reports its health (`vt`) has it
- *   counted there (seatVitals.js); under `enforce` one that does not is seated without the foes.
+ *   counted there (seatVitals.js), in the `vitals` mode; under `enforce` one that does not is seated without the foes.
  */
-export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false }) {
+export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure' }) {
   const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log };
   const room = rooms.join(roomKey, seat);
   const home = homeOf(roomKey);
@@ -63,7 +63,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     standSheet(seat, { who, hello, read, log });
     const level = room.level;
     if (foes && foesCanStand(level)) {
-      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, enforce });
+      room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals });
       // The seat's level rolls its rest's encounter, as the player's own rest rolls it.
       seat.level = read?.record?.level ?? sheetLevel(who);
       // A Spell Reflection the record saved runs its rounds from the welcome on.
@@ -150,6 +150,12 @@ function readFrame(rooms, seat, text) {
     if (!cast) return seat.close(CLOSE_BAD_FRAME, 'bad cast');
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'cast')?.spells.cast(seat, cast);
+  }
+  if (m.t === 'gift') {
+    const gift = readGsGift(m);
+    if (!gift) return seat.close(CLOSE_BAD_FRAME, 'bad gift');
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'gift')?.spells.gift(seat, gift);
   }
   if (m.t === 'reflect') {
     const back = readGsReflect(m);

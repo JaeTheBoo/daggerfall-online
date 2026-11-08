@@ -4,17 +4,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
-  RoomVitals, VIT_MITIGATION, VIT_PVE, VIT_ACK_MS, VIT_CUT_MIN, VITALS_MEMORY_MS, VIT_HEALTH_PER_LEVEL, VIT_REPORT_HZ,
+  RoomVitals, VITALS_MODES, VIT_PVE, VIT_ACK_MS, VIT_CUT_MIN, VITALS_MEMORY_MS, VIT_HEALTH_PER_LEVEL, VIT_REPORT_HZ, VIT_ALLY_M,
 } from '../../game-server/src/seatVitals.js';
+import { guardBookOf } from '../../game-server/src/seatGuards.js';
+import { vitalsFromEnv } from '../../game-server/src/gameServer.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { seatFrame, seatPlayer, CLOSE_BAD_FRAME } from '../../game-server/src/seats.js';
-import { readGsVit, readGsVitDown, readGsHarm, readGsCast, spellKey, GS_VIT_REPORT_MS } from '../../src/net/gsWire.js';
+import { readGsVit, readGsVitDown, readGsHarm, readGsCast, readGsGift, spellKey, GS_VIT_REPORT_MS, GS_GIFT_MATES_MAX } from '../../src/net/gsWire.js';
+import { GIFT_WINDOW_MS } from '../../game-server/src/spells.js';
+import { MISSILE_SPEED } from '../../src/systems/spellcast.js';
 import { PVP_VITALS, VITAL_WHOLE, DECLARE, potionHealAt, healthCapAt } from '../../src/net/wild/pvpVitals.js';
-import { GUARD_LEAST } from '../../src/systems/powerCeiling.js';
-import { VIT_EVADE_MAX } from '../../src/net/wire.js';
-import { LEECH_CAP } from '../../src/systems/loot/lootPowers.js';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
 import { pvpPotionDrunk, resetPvpPotions } from '../../src/combat/pvpPotions.js';
@@ -31,11 +32,11 @@ const files = skip ? null : loadGameFiles(ARENA2);
 const CEMETERY = 'dungeon:m131233';
 const REST_ARM = SPAWNER_ARMS.dungeonRest;
 
-/** A room the count lives in: its foes (none unless given) and its log. */
-function roomOf({ enforce = true, foes = [] } = {}) {
+/** A room the count lives in, enforcing unless told: its foes (none unless given) and its log. */
+function roomOf({ mode = 'enforce', foes = [] } = {}) {
   const lines = [];
   const room = { log: (line) => lines.push(line), key: 'dungeon:test', nowMs: 0, foes, rest: new Map(), bodies: [] };
-  room.vitals = new RoomVitals(room, { enforce });
+  room.vitals = new RoomVitals(room, { mode });
   return { room, vitals: room.vitals, lines };
 }
 /** A hostile foe within rest's distance of a seat at the origin: no rest pays while it stands. */
@@ -47,7 +48,7 @@ function seatOf({ account = 'acct-a', ci = 'r1', rid = 'relay0001', max = 100, l
   return { account, ci, name: account, rid, sheet, sheetFrom: 'record', level, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
 }
 /** A report as readGsVit hands it on. */
-const vit = (n, w, h, extra = {}) => ({ n, w, h, hm: 100, m: null, mm: null, f: null, fm: null, u: [], ...extra });
+const vit = (n, w, h, extra = {}) => ({ n, w, h, hm: 100, m: null, mm: null, f: null, fm: null, u: [], g: [], ...extra });
 /** A foe whose blows the client scales by `scale`. */
 const foe = (scale) => ({ entity: scale ? { damageScale: scale } : {} });
 const vits = (seat) => seat.sent.filter((f) => f.t === 'vit');
@@ -59,12 +60,15 @@ const fx = (type, subType, o = {}) => ({
 const HEAL = { name: 'Heal', element: 4, rangeType: 0, custom: true, effects: [fx(10, 8)] };
 const bottle = (name, n = 1) => ({ group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: n, potionRecipeKey: potionRecipeKey(POTION_RECIPES.find((r) => r.name === name).ingredients) });
 
-test('vitals: the dungeon table stands on the numbers it names', () => {
-  assert.equal(VIT_MITIGATION, 1 - GUARD_LEAST * (1 - VIT_EVADE_MAX / 100), 'at least the strongest guard\'s share of a blow sticks, on a blow not evaded');
-  assert.ok(VIT_MITIGATION > 0.9 && VIT_MITIGATION < 1);
-  assert.equal(VIT_PVE.leech, LEECH_CAP / 100, 'a leech heals at most its cap');
+test('vitals: the dungeon table stands on the numbers it names, and GS_VITALS measures unless it says enforce', () => {
   assert.equal(VIT_PVE.hpRegen, PVP_VITALS.hpRegen, 'unseen regen is PvP\'s');
+  assert.equal((100 * VIT_PVE.hpRegen) / VITAL_WHOLE, 0.1, 'a tenth of a point a second at 100 health: all a client that keeps no blow off ignores, past its bank');
+  assert.equal(VIT_PVE.bank, 0.25);
   assert.ok(1000 / GS_VIT_REPORT_MS < VIT_REPORT_HZ, 'the server takes every report an honest client sends');
+  assert.deepEqual(VITALS_MODES, ['measure', 'enforce']);
+  assert.deepEqual([vitalsFromEnv(undefined), vitalsFromEnv(''), vitalsFromEnv('measure'), vitalsFromEnv('enforce')], ['measure', 'measure', 'measure', 'enforce']);
+  assert.throws(() => vitalsFromEnv('1'), /GS_VITALS must be one of measure, enforce/, 'anything else stops the start');
+  assert.equal(new RoomVitals({}).enforce, false, 'a room measures unless told');
 });
 
 test('vitals: a count starts at the record\'s maximum, with the best body\'s health for each signed level past it, and a join at the lower of the claim and that', () => {
@@ -166,7 +170,7 @@ test('vitals: a loss the client reports is taken as it is, and harm it has not a
   assert.deepEqual(vitals.report(seat, vit(2, 0, 64), 100), { hp: 64 }, 'a foe\'s spell the server cannot see');
   vitals.harm(seat, foe(), 10, 200);
   assert.deepEqual(vitals.report(seat, vit(3, 0, 64), 250), { hp: 54 }, 'a report from before the blow: the blow still stands');
-  assert.deepEqual(vitals.report(seat, vit(4, 1, 60), 300), { hp: 60 }, 'its guards kept 6 off it, paid from the blow\'s credit');
+  assert.deepEqual(vitals.report(seat, vit(4, 1, 60), 300), { hp: 60 }, 'a rise of 6 no claim names, paid from the bank');
   assert.deepEqual(vits(seat), [], 'no cut');
   assert.deepEqual(vitals.report(seat, vit(4, 1, 99), 400), { refused: 'stale' }, 'a report no newer than the last is not read');
 });
@@ -209,7 +213,7 @@ test('vitals: a forged rise is cut once it gathers to the least cut; a malformed
     { n: 1, w: 0, h: 1, hm: 1, m: 5 }, { n: 1, w: 0, h: 1, hm: 1, u: [DECLARE.kit] }, { n: 1, w: 0, h: 1, hm: 1, u: [1, 1, 1, 1, 1, 1, 1, 1, 1] }, { n: 1.5, w: 0, h: 1, hm: 1 }]) {
     assert.equal(readGsVit(bad), null, JSON.stringify(bad));
   }
-  assert.deepEqual(readGsVit({ t: 'vit', n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] }), { n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] });
+  assert.deepEqual(readGsVit({ t: 'vit', n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2] }), { n: 2, w: 3, h: 40, hm: 100, m: 5, mm: 9, f: 0, fm: 64, u: [1, 2], g: [] });
   const closes = [];
   const rooms = new Map([['dungeon:test', { foes: { vitals } }]]);
   const sock = { ...seatOf({ account: 'acct-b' }), roomKey: 'dungeon:test', close: (code, why) => closes.push([code, why]) };
@@ -226,7 +230,7 @@ test('vitals: a report sent faster than any client sends is not read', () => {
   assert.equal(read, 8, 'its bank, then nothing until it fills');
 });
 
-test('vitals: god mode - a client that never loses health is cut, and dies when its count runs out', () => {
+test('vitals: god mode - a client that never loses health is cut, and dies about when an unguarded one would', () => {
   const { vitals } = roomOf({ foes: [near()] });
   const seat = seatOf();
   vitals.join(seat, { vt: true, signed: 5 }, 0);
@@ -239,18 +243,20 @@ test('vitals: god mode - a client that never loses health is cut, and dies when 
     vitals.report(seat, vit(++n, w, 100), t + 100);
   }
   assert.ok(seat.vitals.dead, 'dead on the server\'s count');
-  assert.ok(blows > 20 && blows < 200, `after ${blows} blows of 30 at 100 health`);
+  assert.equal(blows, 5, 'one blow past the 4 that kill an unguarded 100: the bank\'s 25 and its regen');
   const sent = vits(seat);
-  assert.ok(sent.filter((f) => f.c > 0).length > 5, 'cut on the way');
+  assert.ok(sent.filter((f) => f.c > 0).length >= 3, 'cut on the way');
   assert.equal(sent.at(-1).d, 1, 'and told it died');
   assert.deepEqual(vitals.report(seat, vit(++n, sent.at(-1).w, 100), 400_000), { dead: true }, 'a dead count hears no report');
   assert.equal(vitals.harm(seat, foe(), 30, 400_000), 0, 'and takes no blow');
 });
 
-test('vitals: honest play - the strongest guards, evasion, potions, a heal spell, a rest and a leech - is never cut', () => {
+test('vitals: honest play with no powers - blows, potions, a heal spell, a leech and a rest - is never cut', () => {
   const { room, vitals } = roomOf({ foes: [near()] });
   const seat = seatOf({ items: [bottle('healing', 8)] });
   vitals.join(seat, { vt: true, signed: 5 }, 0);
+  seat.vitals.book = { ...guardBookOf(seat.sheet), leech: 10 };
+  seat.vitals.bookOf = seat.sheet;
   let n = 0;
   let h = 100;
   let drunk = 0;
@@ -259,9 +265,8 @@ test('vitals: honest play - the strongest guards, evasion, potions, a heal spell
   let w = 0;
   for (let k = 0; k < 80; k++) {
     const t = 1000 + k * 1000;
-    w = vitals.harm(seat, foe(), 30, t);
-    // Evasion at its most turns two blows in five; the strongest guards keep all but GUARD_LEAST of the rest. Then no guard.
-    if (k % 5 !== 0 && k % 5 !== 2) h -= k < 60 ? 30 * GUARD_LEAST : 30;
+    w = vitals.harm(seat, foe(), k % 3 ? 4 : 12, t);
+    h -= k % 3 ? 4 : 12;
     report(t + 50, w);
     if (h < 50) {
       h = Math.min(100, h + potionHealAt(5));
@@ -289,7 +294,7 @@ test('vitals: honest play - the strongest guards, evasion, potions, a heal spell
   }
   assert.ok(drunk >= 3 && drunk <= 8, `${drunk} potions drunk`);
   assert.deepEqual(vits(seat), [], 'no cut, no death');
-  assert.equal(seat.vitals.pastN, 0);
+  assert.deepEqual([seat.vitals.pastN, seat.vitals.claimsPastN], [0, 0]);
   assert.equal(Math.floor(seat.vitals.hp), 100, 'the count follows the client');
 });
 
@@ -348,7 +353,7 @@ test('vitals: a count at 0 waits for its client; a report that saw the blow and 
   const w = vitals.harm(seat, foe(), 30, 100);
   assert.ok(vitals.pending.has(seat.vitals));
   assert.deepEqual(vitals.report(seat, vit(2, 0, 10), 200), { hp: -20 }, 'a report from before the blow: it waits');
-  assert.deepEqual(vitals.report(seat, vit(3, w, 6), 300), { hp: 6 }, 'its guards kept it alive');
+  assert.deepEqual(vitals.report(seat, vit(3, w, 5), 300), { hp: 5 }, 'what it kept, its bank paid: alive');
   assert.equal(vitals.pending.size, 0, 'no count waits');
   vitals.harm(seat, foe(), 300, 400);
   vitals.step(400 + VIT_ACK_MS - 1);
@@ -359,7 +364,7 @@ test('vitals: a count at 0 waits for its client; a report that saw the blow and 
 });
 
 test('vitals: measuring - nothing is cut or called, the counts and logs say how far, and the count takes the client\'s word', () => {
-  const { vitals, lines } = roomOf({ enforce: false, foes: [near()] });
+  const { vitals, lines } = roomOf({ mode: 'measure', foes: [near()] });
   const seat = seatOf();
   vitals.join(seat, { vt: true, signed: 5 }, 0);
   vitals.report(seat, vit(1, 0, 50), 0);
@@ -401,9 +406,9 @@ test('vitals: magicka and fatigue are counted - a cast past the count and a rise
 });
 
 if (!skip) {
-  /** The cemetery's foes under GS_ENFORCE, and a seat standing at the first live one. */
+  /** The cemetery's foes, their counts enforced, and a seat standing at the first live one. */
   const served = async () => {
-    const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls: () => 0.5, enforce: true });
+    const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls: () => 0.5, vitals: 'enforce' });
     await foes.stand(5);
     const f = foes.foes.find((x) => !x.dead);
     const seat = { ...seatOf(), roomKey: CEMETERY, close() {}, shadow: { anchored: true, motor: { pos: [f.ai.feet[0] + 1, f.ai.feet[1], f.ai.feet[2]], height: 1.8, eye: [0, 0, 0] } } };
@@ -447,16 +452,20 @@ if (!skip) {
   });
 
   // The blow's and the shaft's word are pinned beside their own frames (gameserver_foes, gameserver_shots).
-  test('vitals: the room\'s landing, kill and gain credit the seat\'s count, and a tick steps only a count that waits', async () => {
+  test('vitals: the room\'s landing, kill and gain credit the seat\'s count by its record, and a tick steps only a count that waits', async () => {
     const { foes, f, seat, players } = await served();
     const L = seat.vitals;
     L.credit = 0;
     foes._land(f, seat, 3, 0);
-    assert.ok(Math.abs(L.credit - 3 * VIT_PVE.leech) < 1e-9, 'a landing\'s leech');
+    assert.equal(L.credit, 0, 'a record with no leech heals nothing on a landing');
+    L.book = { ...guardBookOf(seat.sheet), leech: 10, kill: 5 };
+    L.bookOf = seat.sheet;
+    foes._land(f, seat, 3, 0);
+    assert.ok(Math.abs(L.credit - 0.3) < 1e-9, 'its leech\'s share of the landing');
     L.credit = 0;
     f.entity.health = 2;
     foes._land(f, seat, 2, 0);
-    assert.ok(f.dead && Math.abs(L.credit - (2 * VIT_PVE.leech + L.max * VIT_PVE.kill)) < 1e-9, 'a kill\'s heal');
+    assert.ok(f.dead && Math.abs(L.credit - (0.2 + L.max * 0.05)) < 1e-9, 'and its kill\'s heal');
     L.credit = 0;
     foes.spells._gain(seat, { health: 7, fatigue: 0, magicka: 0, rider: null, riderN: 0 });
     assert.deepEqual(seat.sent.at(-1), { t: 'gain', h: 7 });
@@ -474,7 +483,7 @@ if (!skip) {
   });
 
   test('vitals: a heal the seat cast on itself, or gave a party mate by its relay id, is credited to the one it healed', async () => {
-    const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls: () => 0.5, enforce: true });
+    const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls: () => 0.5, vitals: 'enforce' });
     await foes.stand(5);
     const healer = { ...seatOf({ account: 'acct-h', rid: 'relay000h' }), sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, magicka: 300, maxMagicka: 300, spells: [HEAL] }) };
     const mate = seatOf({ account: 'acct-m', rid: 'relay000m' });
@@ -491,14 +500,60 @@ if (!skip) {
     assert.equal(foes.shots.flights.size, 0, 'no missile flew');
   });
 
-  test('vitals: a welcome says the server counts the seat\'s health; under GS_ENFORCE a hello that sends none is seated without the foes', async () => {
+  test('vitals: a gift frame credits each mate its release reached, once, within the release\'s reach; an area of gifts credits its caster too', async () => {
+    const foes = new RoomFoes({ level: dungeonLevel(files, CEMETERY), rolls: () => 0.5, vitals: 'enforce' });
+    await foes.stand(5);
+    const AREA = { name: 'Mend All', element: 4, rangeType: 3, custom: true, effects: [fx(10, 8)] };
+    const BOLT = { name: 'Mend Bolt', element: 4, rangeType: 2, custom: true, effects: [fx(10, 8)] };
+    const healer = { ...seatOf({ account: 'acct-h', rid: 'relay000h' }), sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, magicka: 300, maxMagicka: 300, spells: [AREA, BOLT] }) };
+    const near = seatOf({ account: 'acct-m', rid: 'relay000m' });
+    const far = seatOf({ account: 'acct-f', rid: 'relay000f' });
+    near.shadow.motor.pos = [2, 0, 0];
+    far.shadow.motor.pos = [80, 0, 0];
+    foes.bodies = [healer, near, far].map((seat) => ({ seat, feet: seat.shadow.motor.pos }));
+    for (const seat of [healer, near, far]) {
+      foes.vitals.join(seat, { vt: true, signed: 5 }, 0);
+      seat.vitals.credit = 0;
+    }
+    const castOf = (n, spell) => readGsCast({ t: 'cast', n, k: healer.sheet.spells.indexOf(spell), h: spellKey(spell), e: null, d: [0, 0, 1] });
+    assert.equal(foes.spells.gift(healer, readGsGift({ t: 'gift', n: 1, as: ['relay000m'] }), 0).given, 0, 'no release by that number');
+    foes.spells.cast(healer, castOf(1, AREA), 1000);
+    assert.ok(healer.vitals.credit >= 30 - 1e-9, `an area of gifts lands on its caster (${healer.vitals.credit})`);
+    assert.deepEqual(foes.spells.gift(healer, readGsGift({ t: 'gift', n: 1, as: ['relay000m', 'relay000f', 'relay0zzz'] }), 1100), { given: 1 }, 'the mate near; the far one and a stranger not');
+    assert.ok(near.vitals.credit >= 30 - 1e-9 && far.vitals.credit < 1, `${near.vitals.credit}, ${far.vitals.credit}`);
+    near.vitals.credit = 0;
+    assert.deepEqual(foes.spells.gift(healer, readGsGift({ t: 'gift', n: 1, as: ['relay000m'] }), 1200), { given: 0 }, 'once a release');
+    assert.equal(near.vitals.credit, 0);
+    foes.spells.cast(healer, castOf(2, BOLT), 6000);
+    assert.deepEqual(foes.spells.gift(healer, readGsGift({ t: 'gift', n: 2, as: ['relay000f'] }), 6100), { given: 0 }, 'a missile not yet flown that far');
+    const flown = 6000 + ((80 - VIT_ALLY_M) / MISSILE_SPEED) * 1000 + 100;
+    assert.deepEqual(foes.spells.gift(healer, readGsGift({ t: 'gift', n: 2, as: ['relay000f'] }), flown), { given: 1 }, 'and once it could have');
+    foes.spells.cast(healer, castOf(3, BOLT), 20_000);
+    assert.deepEqual(foes.spells.gift(healer, readGsGift({ t: 'gift', n: 3, as: ['relay000m'] }), 20_000 + GIFT_WINDOW_MS + 1), { given: 0 }, 'past the window');
+    assert.deepEqual(readGsGift({ t: 'gift', n: 4, as: ['relay000m', 'relay000f'] }), { n: 4, as: ['relay000m', 'relay000f'] });
+    for (const bad of [{ n: -1, as: ['relay000m'] }, { n: 1, as: [] }, { n: 1, as: ['x y'] }, { n: 1, as: ['relay000m', 'relay000m'] }, { n: 1, as: new Array(GS_GIFT_MATES_MAX + 1).fill(0).map((_, i) => `relay${String(i).padStart(4, '0')}`) }, { n: 1 }]) {
+      assert.equal(readGsGift(bad), null, JSON.stringify(bad));
+    }
+    const closes = [];
+    const rooms = new Map([[CEMETERY, { foes, players: new Map() }]]);
+    const socket = { ...healer, roomKey: CEMETERY, close: (code, why) => closes.push([code, why]) };
+    foes.spells.cast(healer, castOf(5, AREA), 30_000);
+    foes.nowMs = 30_100;
+    near.vitals.credit = 0;
+    seatFrame(rooms, socket, JSON.stringify({ t: 'gift', n: 5, as: ['relay000m'] }));
+    assert.ok(near.vitals.credit >= 30 - 1e-9, `the seat's frame reaches the room (${near.vitals.credit})`);
+    seatFrame(rooms, socket, JSON.stringify({ t: 'gift', n: 1, as: ['x y'] }));
+    assert.deepEqual(closes, [[CLOSE_BAD_FRAME, 'bad gift']]);
+  });
+
+  test('vitals: a welcome says the server counts the seat\'s health; under enforce a hello that sends none is seated without the foes, under measure with them', async () => {
     const welcomed = async ({ enforce, vt }) => {
       const level = dungeonLevel(files, CEMETERY);
       const room = { ready: Promise.resolve(), level, tick: 0, foes: null, kept: null, players: new Map() };
       const rooms = { join: (_key, seat) => (room.players.set(seat.account, seat), room), leave() {}, get: () => room, onGrant: null };
       const sent = [];
       const conn = { send: (f) => sent.push(f), close() {}, open: () => true };
-      const seat = seatPlayer({ rooms, conn, roomKey: CEMETERY, who: { s: `acct-${enforce}-${vt}`, n: 'Ana' }, hello: { tok: 't', ...(vt ? { vt: 1 } : {}) }, log: () => {}, clock: () => 1000, enforce, foes: true });
+      const seat = seatPlayer({ rooms, conn, roomKey: CEMETERY, who: { s: `acct-${enforce}-${vt}`, n: 'Ana' }, hello: { tok: 't', ...(vt ? { vt: 1 } : {}) }, log: () => {}, clock: () => 1000, foes: true, vitals: enforce ? 'enforce' : 'measure' });
       await seat.welcomed;
       await room.foes?.ready;
       return { seat, welcome: sent.find((f) => f.t === 'welcome') };
@@ -516,7 +571,8 @@ test('gs vitals host: it reports when its vitals move, applies a harm\'s word, a
   resetPvpPotions();
   const sent = [];
   const entity = { health: 80, maxHealth: 100, magicka: 10, maxMagicka: 20, fatigue: 100, stats: { strength: 50, endurance: 50 }, activeEffects: [] };
-  const host = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => sent.push(f) > 0, entity });
+  const timers = { setTimeout: () => 1, clearTimeout() {} };
+  const host = createGsVitalsHost({ mode: 'dungeon' }, { live: () => true, send: (f) => sent.push(f) > 0, entity, now: () => 0, timers });
   assert.deepEqual(host.hello(), { vt: 1 });
   assert.equal(host.pump(0), false, 'no word from the server: nothing sent');
   host.welcome(true);

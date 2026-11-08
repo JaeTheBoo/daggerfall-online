@@ -438,8 +438,7 @@ export class RoomShots {
     );
     harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
     this._seat(seat, room.nowMs).kept++;
-    const w = room.vitals?.harm(seat, foe, harm.dmg, room.nowMs);
-    if (w) harm.w = w;
+    room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
     seat.send?.(harm);
     return true;
   }

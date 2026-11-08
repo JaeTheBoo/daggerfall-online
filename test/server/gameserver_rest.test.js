@@ -250,7 +250,7 @@ test('rest: the encounter hunts the seat and its blows are rolled here and told 
   const landed = sent.find((m) => m.dmg >= 1);
   assert.ok(landed, 'a blow landed');
   assert.deepEqual([landed.t, landed.i, landed.xs, landed.dmg], ['harm', f.i, 1, 6], 'the server\'s roll, by the room\'s number for the encounter');
-  assert.deepEqual(readGsHarm(landed), { i: f.i, dmg: 6, far: false, mh: [], pt: null, bp: landed.bp ?? -1, xs: true, w: 1 }, 'a frame the client reads, with the word of the seat\'s count it took');
+  assert.deepEqual(readGsHarm(landed), { i: f.i, dmg: 6, far: false, mh: [], pt: null, bp: landed.bp ?? -1, xs: true, w: 1, ev: landed.ev }, 'a frame the client reads, with the word of the seat\'s count it took and its seed');
   assert.equal(foes.frame(60_000, true).x[0].g, seat.rid, 'the stream names whose blow it is');
 });
 

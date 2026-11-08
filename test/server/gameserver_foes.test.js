@@ -342,13 +342,15 @@ test('foes: a foe\'s blow that reaches the seat is rolled from that seat\'s shee
   const sent = [];
   seat.send = (frame) => sent.push(frame);
   const harm = foes.blow(f, seat, 1000);
-  assert.deepEqual(sent, [{ t: 'harm', i: 0, dmg: 10, mh: [4], pt: 130, w: 1 }], 'one frame, the server\'s roll and the riders it set off, and the word of the seat\'s count it took');
+  const { ev, ...told } = sent[0];
+  assert.deepEqual([sent.length, told], [1, { t: 'harm', i: 0, dmg: 10, mh: [4], pt: 130, w: 1 }], 'one frame, the server\'s roll and the riders it set off, and the word of the seat\'s count it took');
+  assert.ok(Number.isInteger(ev) && ev >= 0 && ev <= 0xffffffff, 'with the seed its door rolls on');
   assert.equal(harm, sent[0]);
   assert.equal(rolled.length, 1);
   assert.equal(rolled[0].attacker, f.entity);
   assert.equal(rolled[0].target, seat.sheet, 'the seat\'s own sheet takes the blow');
   assert.equal(rolled[0].opts.rolls, foes.rolls, 'on the room\'s rolls');
-  assert.deepEqual(readGsHarm(harm), { i: 0, dmg: 10, far: false, mh: [4], pt: 130, bp: -1, w: 1 }, 'and the client reads it whole');
+  assert.deepEqual(readGsHarm(harm), { i: 0, dmg: 10, far: false, mh: [4], pt: 130, bp: -1, w: 1, ev }, 'and the client reads it whole');
   const other = { ...seatAt([0, 0, 0], 'seat0002'), account: 'acct-b' };
   assert.equal(landBlow(foes, seat, 0, 1, 2000), 1);
   assert.equal(landBlow(foes, other, 0, 1, 2000), 1);

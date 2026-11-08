@@ -59,8 +59,8 @@
   {
     "name": "SPELL-GIFT-a-line-per-mate",
     "file": "src/scenes/hostMagic.js",
-    "old": "    for (const t of marks) if (giveToAlly(t, sp, { quiet: true })) names.push(t.name);",
-    "new": "    for (const t of marks) if (giveToAlly(t, sp)) names.push(t.name);",
+    "old": "    for (const t of marks) if (giveToAlly(t, sp, { quiet: true, tell: false })) { names.push(t.name); ids.push(t.id); }",
+    "new": "    for (const t of marks) if (giveToAlly(t, sp, { tell: false })) { names.push(t.name); ids.push(t.id); }",
     "tests": [
       "test/systems/spellgift.test.js",
       "test/systems/friendlyspells.test.js"

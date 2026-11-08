@@ -333,25 +333,37 @@ export function setFoeBlowProbe(fn) { _foeBlow = typeof fn === 'function' ? fn :
 const _evasions = new Map();
 export const registerPlayerBlowEvasion = namedRegistry(_evasions);
 function playerBlowEvaded(entity) {
-  for (const fn of _evasions.values()) { try { if (fn(entity) === true) return true; } catch { /* as below */ } }
-  return false;
+  for (const [name, fn] of _evasions) { try { if (fn(entity) === true) return name; } catch { /* as below */ } }
+  return null;
 }
+// THE DOOR'S TRACE: what each step of the door did to the foe's blows it took while a trace is open - the evasion that
+// turned one aside, each damage modifier's points, the Shield pool's, the death save or the guild's mercy. A server that
+// rolls a blow counts what it took, and this client tells it what its door kept off (scenes/gsVitalsHost.js).
+let _trace = null;
+/** Opens a trace; `closeDoorTrace` hands back what the door did since, one entry a blow. */
+export function openDoorTrace() { _trace = []; }
+export function closeDoorTrace() { const trace = _trace ?? []; _trace = null; return trace; }
 /** The damage through every registered modifier, in registration order - a modifier that throws is skipped. POWER-CEILING:
  *  inside one share (powerCeiling.js) - each guard asks guardRoom, so together they keep GUARD_LEAST of the hurt. */
-export function playerDamageMods(entity, dmg) {
+export function playerDamageMods(entity, dmg, kept = null) {
   let d = dmg;
   const was = openGuardCeiling();
   try {
-    for (const fn of _damageMods.values()) {
-      try { const n = fn(entity, d); if (Number.isFinite(n)) d = Math.max(0, n); } catch { /* a set is not the blow's problem */ }
+    for (const [name, fn] of _damageMods) {
+      try {
+        const n = fn(entity, d);
+        if (!Number.isFinite(n)) continue;
+        if (kept && n < d) kept.push([name, d - Math.max(0, n)]);
+        d = Math.max(0, n);
+      } catch { /* a set is not the blow's problem */ }
     }
   } finally { closeGuardCeiling(was); }
   return d;
 }
 /** Does any registered death save take this blow? The first that answers true, in registration order. */
 function playerDeathSaved(entity, dmg) {
-  for (const fn of _deathSaves.values()) { try { if (fn(entity, dmg) === true) return true; } catch { /* as above */ } }
-  return false;
+  for (const [name, fn] of _deathSaves) { try { if (fn(entity, dmg) === true) return name; } catch { /* as above */ } }
+  return null;
 }
 function tellHurt(entity, dmg, before, after, saved = false) {
   const hurt = saved ? { dmg, before, after, saved: true } : { dmg, before, after };   // AUDIT 625 P1: a death turned aside says so
@@ -403,9 +415,15 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   if (playerDamageWithheld()) return false;   // ARREST-SHIELD: before the shield pool AND before the SetHealth(0) door
   if (!(dmg > 0)) return false;
   const portSays = !bypassShield && !spare;   // SET2: never on a SetHealth(0) door, never on a duel's blow
+  const seen = _trace && portSays && _foeBlow() ? { kept: [] } : null;   // the trace's entry for this blow, filled below
+  if (seen) _trace.push(seen);
   if (portSays) {
-    if (_foeBlow() && playerBlowEvaded(entity)) return false;   // AUDIT SCHOOLS L1 M3: before any modifier spends a charge
-    dmg = playerDamageMods(entity, dmg);
+    const evaded = _foeBlow() ? playerBlowEvaded(entity) : null;   // AUDIT SCHOOLS L1 M3: before any modifier spends a charge
+    if (evaded) {
+      if (seen) seen.evade = evaded;
+      return false;
+    }
+    dmg = playerDamageMods(entity, dmg, seen?.kept);
     if (!(dmg > 0)) return false;
   }
   // X1: THE SHIELD POOL (Shield.cs DamageShield :78-98) sits in front
@@ -421,7 +439,9 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   // the death presenter fires once) meant a Shield made drowning
   // survivable. The callers that mean "kill, do not damage" say so.
   if (!bypassShield) {
+    const reached = dmg;
     dmg = damageShieldPool(entity, dmg);
+    if (seen && dmg < reached) seen.shield = reached - dmg;
     if (!(dmg > 0)) return false;
   }
   const wasAlive = (entity.health ?? 0) > 0;
@@ -444,7 +464,9 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   }
   // SET2: THE DEATH SAVE - damage that would take a live player to zero is asked of the registered saves first; one
   // that takes it leaves them at 1, and the blow is told as what it did (the health it took, down to 1).
-  if (portSays && wasAlive && entity.health - dmg < 1 && playerDeathSaved(entity, dmg)) {
+  const save = portSays && wasAlive && entity.health - dmg < 1 ? playerDeathSaved(entity, dmg) : null;
+  if (save) {
+    if (seen) seen.save = save;
     const was = entity.health;
     entity.health = 1;
     surfacePlayer();
@@ -466,6 +488,7 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
     // Consulted on the TRANSITION only, like the presenter: once dead,
     // further damage cannot resurrect the question.
     if (_avoidDeathHook?.(entity)) {
+      if (seen) seen.mercy = true;
       entity.health = Math.trunc((entity.maxHealth ?? 0) * 0.1);
       surfacePlayer();
       return false;

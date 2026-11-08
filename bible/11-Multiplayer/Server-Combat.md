@@ -281,37 +281,87 @@ verdict and weighs it by `blowScaled` (`src/ai/foeBlows.js`), but no wind-up com
 
 The server counts each seat's health in the rooms it runs, so a client that ignores a blow is found out.
 `game-server/src/seatVitals.js` `RoomVitals` (`RoomFoes.vitals`) keeps one count for each account and record's
-character. Without `GS_ENFORCE` it only counts and logs. With it, it cuts a rise it cannot account for and calls a
-death.
+character. `GS_VITALS` sets its mode (`VITALS_MODES`): `measure`, the default, only counts and logs, and `enforce` cuts
+a rise it cannot account for and calls a death. Any other value stops the server's start (`vitalsFromEnv`).
+`GS_ENFORCE` is apart: it makes the server the authority on where a body stands.
+
+**What flips it.** The beta sets `GS_VITALS` in `infra/beta/beta-stack.sh`, `measure` unless its caller says
+otherwise, and writes it into the game server's unit file. The owner flips it by running the script again with
+`GS_VITALS=enforce`. The measuring logs say when: an honest player's leave line names no rise past the credit and no
+claim past the record (Measuring, below).
 
 **The start.** A count starts full, at the record's maximum health. Each level the token signs past the record adds
 `VIT_HEALTH_PER_LEVEL`, the best body's health a level (`healthCapAt`). A seat with no record gets `healthCapAt` at
-its signed level. A count starts with a credit of `VIT_PVE.bank` of its maximum. The first report after a join rises
-no higher than the start.
+its signed level. A count starts with its bank full: a credit of `VIT_PVE.bank` of its maximum. The first report
+after a join rises no higher than the start.
 
 **A blow.** A foe's blow or shaft comes off the count at the foe's own scale (`foeDamageScaled`), the one the struck
 client puts on its copy. One blow never takes a full count to 0: it leaves 1, as the client's full-health guard does.
-The `harm` frame carries `w`, the word of that change. The client still lands each blow through its evasion, guards,
-Shield and death saves, which the server cannot see. So the roll is the most a blow takes, and each blow credits back
-`VIT_MITIGATION` of itself. That is all but the share that sticks through the strongest guard (`GUARD_LEAST`), on the
-blows the best evasion (`VIT_EVADE_MAX`) does not turn.
+The count keeps each blow: its word, what it took, the foe, the time and the count before it. The `harm` frame carries
+`w`, the word of that change. For a seat that reports, it carries `ev` too, a new 32-bit seed from the server's
+random.
 
-**A report.** The client sends `vit` when its vitals move, at most every `GS_VIT_REPORT_MS`. It says the player's
-health and maximum, magicka and fatigue, the last word it applied and the potions it drank. The server reads at most
-`VIT_REPORT_HZ` a second, banked to `VIT_REPORT_BANK`, and only a report whose number is new. The changes past the
-report's word are counted in. A loss is taken as it is, since a foe's spell lands on the client alone.
+**The door's claims.** The client still lands each blow through its own damage door (`hurtPlayer`,
+`src/characters/playerEntity.js`): its evasions, its guards, a Shield and a death save. While it lands a served blow
+(`saw`), the door's chance rolls are the seed's (`setDoorRolls`, `src/systems/doorRoll.js`). The Dancer's Step, the
+Phantom Strike, Foresight, the Raven and Stendarr's mercy each roll `gsDoorRoll(ev, code)`, one number for each
+registry. The door records what each step kept off (`openDoorTrace`). The next report carries these as claims `g`,
+each `[w, code, n]`: a registry's guards (`GS_GUARD_REGISTRIES`) and the points they kept, or a step of
+`GS_DOOR_STEP`: a Shield and its points, an evasion, a death save or the guild's mercy.
 
-**The credit.** A rise is paid from credit the server can see:
+**The check.** `game-server/src/seatGuards.js` `allow` holds each claim to what the record's powers reach on its blow
+(`guardBookOf`, read once a sheet), by what the server sees. Each cooldown and window has `GUARD_CLOCK_SLACK_MS` for
+the client's clock against the server's.
 
-- unseen regen at PvP's rate (`VIT_PVE.hpRegen`), up to the bank;
-- the share each blow credits back;
-- a heal spell the seat cast on itself, or gave a party mate within `VIT_ALLY_M` (`a`): Heal Health's top roll, and
-  Regenerate's top roll each round for its rounds;
+- **An evasion** stands only where the seed's roll for its registry is under the record's chance.
+- **A registry's guards** keep at most their share of the blow, never past the registry's top (`GUARD_TOPS`), with
+  `GUARD_CARRY` for the door's rounding. The loot's points are whole: Bulwark's, and Unyielding's cap. Hex and Bedrock
+  read the blows the count kept. The Last Stand and Hold the Line read the count before the blow, with
+  `GUARD_LINE_SLACK`.
+- **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
+  kill the server saw, the Reprieve when a blow takes the count across its line, and Gearward on its cooldown.
+- **A Shield** keeps at most the pool that the casts the server saw raised: the seat's own, or a mate's gift.
+- **A death save** stands once its cooldown is past, and Unbroken halves the blows in the window after. The guild's
+  mercy stands on the seed's roll under the rank.
+
+What a claim keeps goes back on the count, never more than the blow took. A save or the mercy raises the count to what
+it leaves, and a save's heal is credited. A claim past its bound sticks, as does one of a blow the count never rolled
+or claimed already. It is counted, the first is logged, and the leave line names them (claims past the record).
+
+**On trust.** The server cannot see a window only the client keeps: the juggernaut's and the brawler's lighter blows
+after their strike, the warden's Living Aegis and the Phantom Strike's. It takes each as open, and holds its claim to
+its share or its chance. The Firmament's tree is the account's, which the server never reads, so a Firmament claim
+sticks.
+
+**A report.** The client sends `vit` when its vitals move or its door kept something off, at most every
+`GS_VIT_REPORT_MS`. It says the player's health and maximum, magicka and fatigue, the last word it applied, the
+potions it drank and the claims. The server reads at most `VIT_REPORT_HZ` a second, banked to `VIT_REPORT_BANK`, and
+only a report whose number is new. The changes past the report's word are counted in. A loss is taken as it is, since
+a foe's spell lands on the client alone.
+
+**The credit.** A rise the claims do not account for is paid from credit the server can see:
+
+- unseen regen at PvP's rate (`VIT_PVE.hpRegen`, a thousandth of the maximum a second), up to the bank;
+- a heal spell the seat cast on itself, or a mate gave it (Gifts, below): Heal Health's top roll, and Regenerate's
+  top roll each round for its rounds;
 - a declared potion (Potions, below);
-- a landing's leech (`VIT_PVE.leech`, the leech cap), a kill (`VIT_PVE.kill` of the maximum) and a `gain` frame;
+- a landing's leech and a kill's heal, as far as the record's powers give them, and a `gain` frame;
+- a death save's heal;
 - a rest (A rest, below).
 
 The credit holds at most the maximum. A credit paid and not spent in `PVP_VITALS.creditMs` lapses to the bank.
+
+**The bank** is all that a client which keeps nothing off its blows may ignore: a quarter of its maximum once, then a
+thousandth of it a second. That is 0.1 health a second at 100 health and 0.3 at 300, and the bank refills in about
+250 s. A client that ignores every blow dies about one blow after an honest one with no guards would. One that claims
+every guard its record has dies about when an honest one of that record would.
+
+**Gifts.** A heal or a Shield a seat gives a party mate is credited to the mate's count. A gift under the crosshair
+comes in the cast's `a`. A release whose touch, area or missile reached mates sends one `gift` frame,
+`{ t: 'gift', n, as }`: the release's number and the mates' relay ids, at most `GS_GIFT_MATES_MAX`. The server keeps a
+seat's last `GIFTS_KEPT` releases made only of gifts for `GIFT_WINDOW_MS`, a missile's whole flight and a frame's lag.
+Each mate is credited once a release, if it stands within `VIT_ALLY_M` of where the release left, plus the missile's
+flight so far. An area of gifts lands on its caster too, so the server credits the caster at the cast.
 
 **Potions.** A declared health potion pays `potionHealAt` at the signed level. The potions the record holds and the
 ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potionMs` pays, and the first is logged.
@@ -321,16 +371,17 @@ encounter may stand within `RESTING_DISTANCE`, and no blow may have come. It pay
 (`healthRecoveryRate`) for each `REST_WAIT_PER_HOUR`, with `VIT_PVE.restSlack`. A character that joins again within
 `VITALS_MEMORY_MS` goes on from its count, with a rest's worth for the time it was away.
 
-**A cut.** Under `GS_ENFORCE` a rise past the credit is cut. Cuts gather until they reach `VIT_CUT_MIN`, so the bar
-does not flicker. The server sends `{ t: 'vit', w, c }`, and the client takes `c` off its health, never below 1. A
-shown maximum past the server's is logged once. A rise may reach it, up to `VIT_PVE.maxSlack` of the server's.
+**A cut.** Under `enforce` a rise past the credit is cut, and so is what a claim past the record kept. Cuts gather
+until they reach `VIT_CUT_MIN`, so the bar does not flicker. The server sends `{ t: 'vit', w, c }`, and the client
+takes `c` off its health, never below 1. A shown maximum past the server's is logged once. A rise may reach it, up to
+`VIT_PVE.maxSlack` of the server's.
 
-**A death.** A count at 0 or under waits `VIT_ACK_MS` for a report that saw the blow. A report that kept health the
-credit pays lives. Else the server calls the death and sends `{ t: 'vit', w, d: 1 }`. The client dies by its own
-death (`forcePlayerDeath`), and leaves the room as any death online does. A client that reports 0 died on its own
-path and is told nothing. Only the counts at 0 are stepped each tick.
+**A death.** A count at 0 or under waits `VIT_ACK_MS` for a report that saw the blow. A report whose claims the record
+allows, or that kept health the credit pays, lives. Else the server calls the death and sends `{ t: 'vit', w, d: 1 }`.
+The client dies by its own death (`forcePlayerDeath`), and leaves the room as any death online does. A client that
+reports 0 died on its own path and is told nothing. Only the counts at 0 are stepped each tick.
 
-**Out of the fight.** Under `GS_ENFORCE` a dead seat is refused its blows, shots, casts, reflections, rest asks and
+**Out of the fight.** Under `enforce` a dead seat is refused its blows, shots, casts, reflections, rest asks and
 takes. No foe hunts it, and it gets no `gain`. Each refusal is counted for the leave line.
 
 **A rejoin.** A character whose count died comes back at half its maximum (`respawnHealth`), as the client's respawn
@@ -338,24 +389,27 @@ does, or at its client's lower word, such as a Resurrect's. No client path keeps
 does not. A room forgets a character not heard of for `VITALS_MEMORY_MS` after its seat left, and keeps at most
 `VITALS_MEMORY_MOST`.
 
-**Measuring.** Without `GS_ENFORCE` the server acts on nothing. It counts each rise past the credit and each death
-it would have called, logs the first, and names them in the leave line. The count takes the client's word after each
-report. Under `GS_ENFORCE` a hello with no `vt` is seated without the foes, and its client plays its own copy.
-Without it, such a seat is served as before.
+**Measuring.** Under `measure` the server acts on nothing. It counts each rise past the credit, each claim past the
+record and each death it would have called, logs the first of each, and names them in the leave line. The count takes
+the client's word after each report. A hello with no `vt` is served its foes as before. Under `enforce` such a hello
+is seated without the foes, and its client plays its own copy.
 
 **Magicka and fatigue.** They are counted the same way, and only logged. A cast's cost (Spells) and a swing's
 fatigue (`SWING_FATIGUE_COST`) come off the count, and a cast past it is counted. A rise is paid from regen, a rest,
 a declared potion and a `gain`. A rise past that is counted. Nothing is refused or cut.
 
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
-While the welcome says `vt`, the client applies each `harm` frame's word, sends its reports, and declares each potion
-drunk (`setPotionListener`, `src/combat/pvpPotions.js`). A heal given to a party mate under the crosshair is told to
-the server (`servedCasts().ally`).
+While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its
+reports with their claims. It declares each potion drunk (`setPotionListener`, `src/combat/pvpPotions.js`). A report
+the pace holds goes out from a timer, and each frame the socket brings sends one too. So a background tab, whose frame
+loop sleeps, still answers inside `VIT_ACK_MS`. A gift goes up through `servedCasts()`: `ally` for the crosshair's,
+`gift` for a release's.
 
 **The cost.** Measured on the box in the castle with 8 seats, spells, shots and loot all on (The cost of a full
-room), with each seat sending a report every fifth tick. A tick costs what it cost without the count, within the box's
-noise: about 2.2 ms at p50 and 3.6 ms at p95 with every foe alive, and 0.9 ms and 2.0 ms with half the foes dead. With
-half the seats dead it costs about 1.4 ms at p50, since no foe hunts them. Only a count at 0 is stepped each tick.
+room). Each seat sends a report every fifth tick, which claims a guard on each blow it saw. A tick costs about what it
+cost without the count: 2.3 ms at p50 and 3.8 ms at p95 with every foe alive under `enforce`, against 2.3 ms and 3.7 ms
+without. With half the foes dead it is 0.9 ms and 2.0 ms, as without. With half the seats dead it costs about 1.5 ms at
+p50, since no foe hunts them. Only a count at 0 is stepped each tick.
 
 ## Shots
 
@@ -563,8 +617,8 @@ the count in the leave line.
 no wall between the two. Else it is the believed body's. A touch, an area around the caster and a missile all
 leave from that eye.
 
-- **A gift** (`a`): on a party mate, on the client. The server lands nothing, and credits the heal to the mate's
-  count (A seat's vitals).
+- **A gift** (`a`, or a `gift` frame for the mates a touch, an area or a missile reached): on a party mate, on the
+  client. The server lands nothing, and credits the heal or the Shield to the mate's count (A seat's vitals).
 - **Self**: on the player, on the client. The server lands nothing, and credits a heal to the seat's count. A Spell Reflection in it is judged as the
   client's landing keeps one (`renewRounds`): onto a live one of the seat's own, judged or saved, it renews the
   rounds and the chance stands. Else it holds the chance the cast froze, its school past 100 on the caster, for the
@@ -861,8 +915,9 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the server reflected, once the player's chain reached the reflection. |
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
 | `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
-| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed. |
-| `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. |
+| `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
+| `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
+| `gift` | up | `n` a release's cast number and `as` the relay ids of the party mates it reached, at most `GS_GIFT_MATES_MAX`, none twice. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
@@ -1013,8 +1068,9 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A Transfer's caster half and a path's rider | `TransferEffect` heals its caster at once | Kept, on the server's foe. **Departure.** What either gives its caster reaches the player in a `gain` frame, which the client lands. |
 | The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
 | Magicka and fatigue | `CastReadySpell` refuses a spell the caster cannot pay; the player's entity holds both pools | **Departure.** The server counts both from the client's reports, takes each cast's cost and swing's fatigue off them, and pays a rise from what it sees. It refuses and cuts nothing: it counts and logs. The client spends and refuses its own. |
-| A player's health | `PlayerEntity` holds it; every blow and heal lands there, on the player's own machine | **Departure.** The server counts it (`RoomVitals`): a served blow comes off it, and a rise is paid from credit it can see. Under `GS_ENFORCE` a rise past that is cut, and a count at 0 is a death. Its unseen regen bank, the leech and kill credits, the potion count and the rest's slack are DFO's own. |
-| A player's death | `PlayerDeath` on the player's machine, at its own health | **Departure.** Under `GS_ENFORCE` the server's count can call it; the client dies by its own death. A dead seat is out of the fight, and comes back at half its maximum, as a respawn does. |
+| A player's health | `PlayerEntity` holds it; every blow and heal lands there, on the player's own machine | **Departure.** The server counts it (`RoomVitals`): a served blow comes off it, what the client's door kept off goes back as far as the record's powers reach, and a rise is paid from credit it can see. Under `GS_VITALS=enforce` a rise past that is cut, and a count at 0 is a death. Its unseen regen bank, the claims' bounds, the potion count and the rest's slack are DFO's own. |
+| The door's chances | `Temple.cs` `AvoidDeath` rolls Stendarr's mercy on the player's machine; the evasions of the paths and the Raven are DFO's own | **Departure.** On a served blow each rolls the server's seed (`gsDoorRoll`), one number for each registry, so the server can check it. |
+| A player's death | `PlayerDeath` on the player's machine, at its own health | **Departure.** Under `GS_VITALS=enforce` the server's count can call it; the client dies by its own death. A dead seat is out of the fight, and comes back at half its maximum, as a respawn does. |
 | A player's touch | `DaggerfallMissile.cs` `DoTouch`: a sphere cast from the caster, `TouchRange` long | Kept, through `pickTouchTarget`. **Departure.** It leaves from the client's eye, held within `EYE_SLACK_M` of the believed body's with no wall between, and meets a foe anywhere on its trail. A touch the client met on a body the server does not run lands on none of the server's foes. |
 | An area around the caster | `DaggerfallMissile.cs` `DoAreaOfEffect`: an overlap sphere, through walls | **Departure.** The sphere meets only a body with a clear line from its middle, for a player's cast and a foe's. |
 | A player's missile | `DaggerfallMissile.cs`: the player's own game flies the spell and lands it on what it strikes | **Departure.** The server flies it on the client's missile law from the judged eye, and lands it on the foe it meets. The client's own missile is drawn and lands nothing on a server foe. It is tested as a swept step each tick, where a client tests its point each frame. |
@@ -1134,7 +1190,14 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
 - `game-server/src/seatVitals.js` - `RoomVitals`: each seat's count of health, magicka and fatigue, its credit, its
   cuts and its death.
-- `src/scenes/gsVitalsHost.js` - the client's half of the count: the reports, a harm's word, a cut and a death.
+- `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.
+- `src/systems/doorRoll.js` - the door's chance rolls, the seed's on a served blow.
+- `src/scenes/gsVitalsHost.js` - the client's half of the count: the reports and their claims, a harm's word and seed,
+  the timer, a cut and a death.
+- `test/server/gameserver_guards.test.js` - each claim's bound: an evasion on the seed, the shares, the whole-blow
+  guards, a Shield, the saves and the mercy. The claims on the count, the seed, the bank, an honest client's own door
+  never cut, and a cheat's time to death. The background tab's timer, the client's claims and door trace, the pool's
+  `vt`, and the gifts told.
 - `test/server/gameserver_vitals.test.js` - the table's numbers; a count's start and its cap; a blow at the client's
   scale and the full-health guard; the credit and its lapse; a reported loss; a rest; a Regenerate; potions in the
   count and past it; a forged rise; a report too fast; god mode cut and killed; honest play never cut; an ally heal;
@@ -1382,13 +1445,20 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   client's copy heals by half of the scaled blow, but the server's health is the one streamed.
 - **An Elite or Super dungeon.** The server builds only a MAPS.BSA dungeon's roster, never a spawned Elite one or a
   Super one. `wearDungeonMarks` would double an Elite dungeon's foes, but no server record asks it.
-- **A heal the server cannot see.** An item used for its spell, a power's heal past the leech and kill credits, a
-  companion's heal, a mate's gift by a missile or a blast, and a healer with no game server are not told to the
-  server. Their rise is paid only from the credit, so under `GS_ENFORCE` a large one is cut.
-- **A guard past the credit.** A guard that keeps off a whole blow (a ward, Bulwark, Unyielding) or a long run of
-  evaded blows keeps off more than `VIT_MITIGATION` pays back. The bank pays for some; past it, the rise is cut.
+- **A heal the server cannot see.** An item used for its spell, a power's heal past what the record gives, a
+  companion's heal and a healer with no game server are not told to the server. Their rise is paid only from the
+  credit, so under `enforce` a large one is cut.
+- **The Firmament.** The server never reads the sky's tree, so under `enforce` a Firmament evasion or guard is cut.
+- **A record that is not the live one.** The powers are read from the record's sheet. Gear swapped since the save, or
+  a mentor's scale the record does not hold, can leave an honest claim past the record.
+- **Two clocks.** A cooldown or a window is held with `GUARD_CLOCK_SLACK_MS`. A client whose clock strays further
+  from the server's can see an honest save, ward or Reprieve refused.
+- **Windows taken as open.** A client may claim the juggernaut's, the brawler's, the warden's or the Phantom
+  Strike's guard while its window is shut. The claim is held to its share or its chance.
+- **Dawnward's charges** are counted on the blows that took health before the guard, so the server may grant a charge
+  sooner than the client does.
 - **A client's scale.** A blow comes off the count at the server's foe's scale. A client copy scaled lower takes
-  less, and under `GS_ENFORCE` the rest is cut.
+  less, and under `enforce` the rest is cut.
 - **A foe's spell.** A foe's spell lands on the client alone, so its loss is the client's word.
 - **A live maximum.** A maximum raised since the save is held to the record's at the first report after a join.
 - **A rejoin after a death.** A client that joins again after the server called its death comes back at half its

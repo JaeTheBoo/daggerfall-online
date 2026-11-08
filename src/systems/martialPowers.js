@@ -66,6 +66,7 @@ import { foeUnaware } from '../combat/playerWeapon.js'; // the host's one word t
 import { pendingPlayerBlow } from './sigil/sigilSetPowers.js'; // the door's one law of what a foe's blow is
 import { healMine } from './playerHeal.js';
 import { playerDoor, oweFoe } from './playerDoor.js';
+import { doorRoll } from './doorRoll.js'; // a game server's roll for a served blow
 import { foeGroup, TOLL_REFUND_S } from './loot/lootPowers.js'; // the loot's one foe group (a class foe is a man - AUDIT SCHOOLS L1 H2); its felling bound (AUDIT MARTIAL L1 M1)
 import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made level holds regeneration (AUDIT MARTIAL L3 F3)
 import { maxFatigue } from './statMods.js';
@@ -338,7 +339,7 @@ export function martialEvade(entity) {
       : id === 'shadowdancer' && _now() < _s.evadeUntil
         ? N.phantomStrike.oneIn
         : 0;
-  if (!(oneIn > 0) || !(_rand() < mentorPowerScale(entity) / oneIn)) return false;
+  if (!(oneIn > 0) || !(doorRoll(MARTIAL_POWERS, _rand) < mentorPowerScale(entity) / oneIn)) return false;
   say(t('martial.say.evade', 'You dodge the attack.'));
   return true;
 }
