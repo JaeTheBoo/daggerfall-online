@@ -435,6 +435,31 @@ export class PickOneOf extends ActionTemplate {
 // Q2b-i - THE STATE TRANCHE
 // ---------------------------------------------------------------
 
+/** HAND-IN-FIRST (FIELD BUGS 2026-11-08, Discord: "I got the Emperor's letter from Orsinium ... but back at the castle I
+ *  cannot interact with Queen Mynisera at all to hand it in"): does a LATER, still-unset task of `quest` hold a
+ *  `toting X and <person> clicked` the player can answer now (X carried)? Then a plain `clicked npc` earlier in the
+ *  order leaves the click to it. Not DFU's - a departure: DFU's first task takes the click (Quest.cs:330-335), and
+ *  S0000020 (The Orcish Treaty) clears its `_S.00_ task: clicked npc _Mynisera_` from the `until _S.02_ performed:`
+ *  block in the very tick she offers the quest, so the hand-in click on her was taken by `_S.00_` re-arming and nothing
+ *  was said - and any copy whose `_S.00_` is unset again (a party resync, a load) loses every hand-in click the same
+ *  way. Only when the item is carried, so every other click is DFU's. */
+function handInWaits(quest, caller, person) {
+  let after = false;
+  for (const task of quest?.tasks?.values?.() ?? []) {
+    if (task === caller) {
+      after = true;
+      continue;
+    }
+    if (!after || task.dropped || task.getTriggerValue()) continue;
+    for (const a of task.actions ?? []) {
+      if (a?.constructor?.typeName !== 'TotingItemAndClickedNpc' || quest.getPerson(a.npcSymbol) !== person) continue;
+      const item = quest.getItem(a.itemSymbol);
+      if (item && quest.hooks?.carriesQuestItem?.(item)) return true;
+    }
+  }
+  return false;
+}
+
 /** ClickedNpc.cs: the click trigger. Once the owning task triggers it
  *  stays true ("another action will need to rearm/unset this task if
  *  another click is required"). The gold form deducts on success or
@@ -469,6 +494,7 @@ export class ClickedNpc extends ActionTemplate {
     const person = this.parentQuest.getPerson(this.npcSymbol);
     if (!person) return false;
     if (person.hasPlayerClicked) {
+      if (handInWaits(this.parentQuest, caller, person)) return false; // HAND-IN-FIRST: the carried item's hand-in takes it
       if (this.goldAmount > 0 && this.taskSymbol && this.taskSymbol.name) {
         // AUDIT 68 S29-gold-hook-dup: ClickedNpc.cs:91-94 reads and spends PlayerEntity.GoldPieces, as ClickedFoe does
         if ((this.parentQuest.hooks?.getGoldPieces?.() ?? 0) >= this.goldAmount) {
