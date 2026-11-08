@@ -14,6 +14,8 @@ import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeSta
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 import { raceSkinOf } from './forgeRaces.js';
 import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
+import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
+import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
 
 /** Where the layers lie under the studio: `forge/layers/<body>/<layer>_<anim>.png` and its depth, `..._z.png`. */
 export const LAYER_DIR = 'forge/layers';
@@ -55,8 +57,11 @@ export function mountedAnims(body, looks = LOOKS) {
   return Object.fromEntries((own?.layers?.[HORSE_LAYER] ?? []).map((a) => [a, own.anims[a].frames]));
 }
 
-/** The layer a look holds in its hand in `anim`: the bow in the bow's frames, else its staff or its weapon. */
+/** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames, else its
+ *  staff or its weapon. */
 export function heldLayerOf(look, anim, looks = LOOKS) {
+  const instrument = playingLayerOf(anim);
+  if (instrument) return instrument;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
   const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
@@ -313,6 +318,32 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
         });
       }
     });
+    out.push(...playingEntries(look, archive, listed, strip, fileName, looks));
   }
+  return out;
+}
+
+/** A look's playing archive (forgePlaying.js): each instrument it plays whole, five views of its frames. No weapon is
+ *  kept for the glow: the hands hold the instrument. */
+function playingEntries(look, archive, listed, strip, fileName, looks) {
+  const at = forgePlayingArchive(archive);
+  const out = [];
+  INSTRUMENT_KINDS.forEach((kind, order) => {
+    const anim = playingAnim(kind);
+    const frames = looks.bodies?.[look.body]?.anims?.[anim]?.frames ?? 0;
+    const layers = layersOf(look, anim, looks);
+    const listedWhole = layers.every((layer) => listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true)));
+    if (at == null || !frames || !lookPlays(look, anim, looks) || !listedWhole) return;
+    const { cell, root } = lookCell(look, anim, looks);
+    for (let view = 0; view < PLAYING_VIEWS; view++) {
+      const record = order * PLAYING_VIEWS + view;
+      for (let frame = 0; frame < frames; frame++) {
+        out.push({
+          archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${anim}`,
+          build: async () => ({ ...(await composeFrame(look, anim, view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
+        });
+      }
+    }
+  });
   return out;
 }

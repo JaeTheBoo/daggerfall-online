@@ -21,14 +21,21 @@ export function unwrapStart(/** @type {number} */ said, /** @type {number} */ no
 }
 
 export class PeerMusic {
-  /** `heard` the place's scope a peer's song plays through (net/peer/peerFx.js peerHeard).
-   *  @param {{ play?: Function, now?: () => number, heard?: ((run: () => any) => any) | null }} [o] */
-  constructor({ play = soundLiveNote, now = sharedNowMs, heard = null } = {}) {
+  /** `heard` the place's scope a peer's song plays through (net/peer/peerFx.js peerHeard); `clock` the frame's clock,
+   *  ms, that a free note's stroke is stamped with (peerPlaying.js draws it).
+   *  @param {{ play?: Function, now?: () => number, heard?: ((run: () => any) => any) | null, clock?: () => number }} [o] */
+  constructor({ play = soundLiveNote, now = sharedNowMs, heard = null, clock = () => globalThis.performance?.now?.() ?? Date.now() } = {}) {
     this.play = play;
     this.now = now;
     this.heard = heard;
-    /** @type {Map<string, { in: number }>} */
+    this.clock = clock;
+    /** @type {Map<string, { in: number, struck: number }>} */
     this.peers = new Map();
+  }
+
+  /** When peer `id` last struck a free note, on the clock, or -Infinity. */
+  struckAt(/** @type {string} */ id) {
+    return this.peers.get(id)?.struck ?? -Infinity;
   }
 
   /** A peer's pose this frame: `feet` in the scene's frame, `heard` whether they are in earshot. */
@@ -37,9 +44,10 @@ export class PeerMusic {
     const pos = [feet[0], feet[1] + PEER_INSTRUMENT_HEIGHT_M, feet[2]];
     const count = shown?.in | 0;
     const last = this.peers.get(id);
-    if (!last) this.peers.set(id, { in: count });
+    if (!last) this.peers.set(id, { in: count, struck: -Infinity });
     else if (count !== last.in) {
       last.in = count;
+      if (kind && count) last.struck = this.clock();
       if (kind && heard && count) this.play(kind, count % 16, pos, 0);
     }
     const part = SONG_PARTS[(shown?.pp | 0) - 1];

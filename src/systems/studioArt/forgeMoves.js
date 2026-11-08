@@ -51,9 +51,15 @@ export function hasForgeMove(archive, move, worn) {
   return (worn ?? []).some((e) => e.archive === own && e.record === FORGE_MOVES[move]);
 }
 
-/** The record of `move` seen from MobileUnit's `orientation` (0 the front, 4 the back): the nearest of its five views,
- *  and whether that view is drawn mirrored, as the classic tables draw orientations 5-7. */
-export function forgeMoveView(move, orientation = 0) {
+/** The view MobileUnit's `orientation` (0 the front, 4 the back) is drawn from: the nearest of the five, and whether it
+ *  is drawn mirrored, as the classic tables draw orientations 5-7. */
+export function forgeView(orientation = 0) {
   const turn = ((Math.round(Number(orientation) || 0) % 8) + 8) % 8;
-  return { record: FORGE_MOVES[move] + VIEW_OF[turn], flip: turn > 4 };
+  return { view: VIEW_OF[turn], flip: turn > 4 };
+}
+
+/** The record of `move` seen from MobileUnit's `orientation`, and whether it is drawn mirrored (forgeView). */
+export function forgeMoveView(move, orientation = 0) {
+  const { view, flip } = forgeView(orientation);
+  return { record: FORGE_MOVES[move] + view, flip };
 }
