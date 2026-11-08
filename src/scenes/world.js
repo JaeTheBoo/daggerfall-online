@@ -19676,10 +19676,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           const links = [...(chatLinks?.values?.() ?? []), online].filter(Boolean);
           const peers = new Map();
           for (const l of links) for (const [id, p] of l.peers ?? []) if (!peers.has(id) || (!peers.get(id).sub && p.sub)) peers.set(id, p);
-          const mute = (sub, minutes) => {
+          const mute = (sub, minutes, reason) => {
             const session = storedSession(appStorage());
             if (!session) return Promise.resolve({ ok: false, error: 'auth' });
-            return muteAccount({ fetch: (u, i) => globalThis.fetch(u, i), base: serviceBase(appStorage()), secret: session.secret }, sub, minutes);
+            return muteAccount({ fetch: (u, i) => globalThis.fetch(u, i), base: serviceBase(appStorage()), secret: session.secret }, sub, minutes, reason);
           };
           runModCommand(mod, { session: { peers }, links, mute, refusal: accountRefusalText })
             .then(say, () => say(accountRefusalText('server')));

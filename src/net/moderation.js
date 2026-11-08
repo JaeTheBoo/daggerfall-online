@@ -5,7 +5,7 @@
 // Mac: "a moderator glyph and moderator chat commands" - /mute and
 // /unmute (his pick, of the four offered).
 //
-//   /mute <name> [minutes]    minutes defaults to MUTE_DEFAULT_MIN
+//   /mute <name> [minutes [reason]]    minutes default MUTE_DEFAULT_MIN
 //   /unmute <name>
 //
 // THIS SIDE DECIDES NOTHING ABOUT AUTHORITY. It parses, finds the
@@ -51,8 +51,8 @@ export const muteUsageText = () => t('net.mod.usage', MUTE_USAGE);
  * `{ error }` for a command typed wrong - said, not sent as chat.
  *
  * A NAME MAY HAVE A SPACE IN IT (a guest's generated name always does),
- * so the minutes are the LAST word, and only when that word is a
- * number; everything before it is the name.
+ * so the minutes are the first number word after the name; everything
+ * before it is the name, and the words after it the `reason`.
  * @param {string} text
  */
 export function parseModCommand(text) {
@@ -61,14 +61,14 @@ export function parseModCommand(text) {
   const op = m[1].toLowerCase();
   const rest = (m[2] ?? '').trim();
   if (op === 'unmute') return rest ? { op, name: rest } : { error: muteUsageText() };
-  const tail = /^(.*\S)\s+(\d+)$/.exec(rest);
+  const tail = /^(.*?\S)\s+(\d+)(?:\s+(\S[\s\S]*))?$/.exec(rest);
   const name = tail ? tail[1] : rest;
   if (!name) return { error: muteUsageText() };
   const minutes = tail ? Number(tail[2]) : MUTE_DEFAULT_MIN;
   if (!Number.isSafeInteger(minutes) || minutes < 1 || minutes > MUTE_MAX_MIN) {
     return { error: muteRangeText() };
   }
-  return { op, name, minutes };
+  return tail?.[3] ? { op, name, minutes, reason: tail[3].replace(/\s+/g, ' ') } : { op, name, minutes };
 }
 
 /**
@@ -113,13 +113,17 @@ export function resolveTarget(session, name) {
  * device's session; `links` are every room this client holds, and the
  * signed order is carried into each so the mute lands NOW in all of
  * them rather than on the target's next reconnect.
- * @param {{ op: 'mute'|'unmute', name: string, minutes?: number }} cmd
- * @param {{ session: any, links: Iterable<any>, mute: (sub: string, minutes: number) => Promise<any>, refusal: (e: string) => string }} io
+ * @param {{ op: 'mute'|'unmute', name: string, minutes?: number, reason?: string }} cmd
+ * @param {{ session: any, links: Iterable<any>, mute: (sub: string, minutes: number, reason?: string) => Promise<any>, refusal: (e: string) => string }} io
  */
 export async function runModCommand(cmd, { session, links, mute, refusal }) {
   const who = resolveTarget(session, cmd.name);
   if ('error' in who) return who.error;
-  return muteNamed(who, cmd.op === 'unmute' ? 0 : (cmd.minutes ?? MUTE_DEFAULT_MIN), { links, mute, refusal });
+  return muteNamed(who, cmd.op === 'unmute' ? 0 : (cmd.minutes ?? MUTE_DEFAULT_MIN), {
+    links,
+    mute: (sub, mins) => mute(sub, mins, cmd.reason),
+    refusal,
+  });
 }
 
 /**

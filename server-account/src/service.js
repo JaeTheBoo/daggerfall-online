@@ -832,6 +832,8 @@ export const ROUTES = new Set([
   '/v1/staff/dismiss',
   // STAFF-BANNED: the Banned tab - every account banned now, Admins and Moderators
   '/v1/staff/banned',
+  // the Mutes tab - every mute and unmute in the record, Admins and Moderators
+  '/v1/staff/mutes',
   // STAFF-PANEL3-DESK: staff notes, the watchlist and its events, your settings; the Admins' server notice, AI check
   // scorecard, and reported board notes (Remove, Restore) and market listings (staffDesk.js)
   '/v1/staff/notes',

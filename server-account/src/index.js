@@ -2513,7 +2513,7 @@ const service = {
         // target's own client, which reaches the rooms the moderator's does not hold. AUDIT SAFE SERVICE-2: a moderator's
         // mute closes the account's open case - as the moderator's act. STAFF-PANEL2-FIX: all of it safety.js modAct's, the
         // code every door shares - one sanction a case, and a case another staff member holds in the panel is theirs
-        const r = await modAct(ctx, who.player, env, { act: 'mute', target: body.target, minutes: body.minutes, from: 'in the game' });
+        const r = await modAct(ctx, who.player, env, { act: 'mute', target: body.target, minutes: body.minutes, reason: body.reason, from: 'in the game' });
         return 'error' in r ? no(r.error, SAFETY_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
       }
 

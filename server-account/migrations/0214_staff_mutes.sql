@@ -1,0 +1,11 @@
+-- STAFF-MUTES (2026-11-02): THE MUTES TAB READS ON AN INDEX OF ITS OWN (server-account/src/staffCases.js /v1/staff/mutes).
+--
+--   npx wrangler d1 migrations apply daggerfall-accounts --remote
+--
+-- Applied exactly once through the `d1_migrations` ledger, which the deploy runs (ACC1-CI), before the Worker that reads
+-- by it. An index only: no row is written or moved.
+--
+-- `mod_actions` (0126) keeps every mute and unmute for good, but its one index is by the account (mod_actions_target), so
+-- "every mute, newest first" would walk and sort the whole record, bans and dismissals too. This one holds the mutes and
+-- unmutes alone, by when and then the row's id: the tab's order and its cursor walk it backward and sort nothing.
+CREATE INDEX IF NOT EXISTS mod_actions_mutes ON mod_actions (at, id) WHERE kind IN ('mute', 'unmute');

@@ -1422,7 +1422,7 @@ export const beatPlay = (io) => call(io, '/v1/account/played', {});
  *  service signed, which the caller carries to every room it holds so
  *  the mute lands now rather than on the target's next reconnect.
  *  `{ ok, target, name, until, order }`. */
-export const muteAccount = (io, target, minutes) => call(io, '/v1/mod/mute', { target, minutes });
+export const muteAccount = (io, target, minutes, reason) => call(io, '/v1/mod/mute', reason ? { target, minutes, reason } : { target, minutes });   // a reason, kept in the strike record
 
 /** SAFE1 (bible/11-Multiplayer/Chat-Safety-Arc.md): MY BLOCK LIST - `{ ok, blocks: [{ sub, name, at }] }`, and the same
  *  answered by a block or an unblock. */

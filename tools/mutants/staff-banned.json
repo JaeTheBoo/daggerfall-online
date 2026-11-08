@@ -102,8 +102,8 @@
   {
     "name": "STAFF-BANNED-tab-listed",
     "file": "server-account/src/staffCases.js",
-    "old": "'/v1/staff/dismiss', '/v1/staff/banned']);",
-    "new": "'/v1/staff/dismiss']);",
+    "old": "'/v1/staff/dismiss', '/v1/staff/banned', '/v1/staff/mutes']);",
+    "new": "'/v1/staff/dismiss', '/v1/staff/mutes']);",
     "why": "the Banned tab has no door",
     "tests": [
       "test/server/staffbanned.test.js"
