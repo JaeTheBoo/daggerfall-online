@@ -117,6 +117,7 @@ export function createForgeHall({ foes, player, cam, say, win = globalThis }) {
       foe.entity.bout = chainTag(`forgehall:${i}`);
       foe.ai.isHostile = false;
     });
+    console.log(`[testroom] the forge hall stands in ${name}: ${members.filter(Boolean).length} of ${roster.length}`);
     say(HALL_TEXT.standing(name));
   }
 

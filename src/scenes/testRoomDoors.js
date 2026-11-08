@@ -1,8 +1,8 @@
 // @ts-check
 // THE TEST ROOM'S DOORS ONCE THE PLAYER STANDS (systems/testRoom.js). The music door's songs are learnt here, not at
 // the boot, because the boot's end lays the songbook fresh. Its tavern is walked into through the town's own door
-// once the city around the start has built. The forge hall stands in front of the player. The world host calls
-// testRoomFrame once a frame from its spawn gate; with no door asked it does nothing.
+// once the city around the start has built. The forge hall stands in front of the player as soon as they stand. The
+// world host calls testRoomFrame once a frame from its spawn gate; with no door asked it does nothing.
 import { learnTestSongs, TEST_MUSIC, TEST_MUSIC_TEXT } from '../systems/testRoom.js';
 import { createForgeHall } from './forgeHall.js';
 
@@ -33,14 +33,17 @@ export function testRoomFrame(spawned, modes, foes, player, cam, busy, talk) {
   if (asked.tavern === 'waiting' && !busy && (modes?.mode ?? 'exterior') === 'exterior') {
     asked.tavern = 'entering';
     Promise.resolve(modes?.restoreInterior?.({ door: TEST_MUSIC.door }, null, { strictDoor: true }))
-      .then((inside) => talk.say(inside ? TEST_MUSIC_TEXT.inside : TEST_MUSIC_TEXT.outside))
+      .then((inside) => {
+        console.log(`[testroom] the tavern: ${inside ? 'inside' : 'not reached'}`);
+        talk.say(inside ? TEST_MUSIC_TEXT.inside : TEST_MUSIC_TEXT.outside);
+      })
       .catch((e) => {
         console.warn('[testroom] the tavern was not reached', e);
         talk.say(TEST_MUSIC_TEXT.outside);
       })
       .finally(() => { asked.tavern = null; });
   }
-  if (asked.hall && !busy) {
+  if (asked.hall) {   // the ground under the player is enough: the pool lands each foe as its sprite comes
     asked.hall = false;
     hall?.dispose();
     hall = createForgeHall({ foes, player, cam, say: (line) => talk.say(line) });
