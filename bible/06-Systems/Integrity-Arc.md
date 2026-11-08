@@ -85,8 +85,8 @@ staff set `enforce`, a body the count takes to nothing falls by the relay's word
 
 In a dungeon the game server runs, the server rolls each foe's blow at a seat and keeps its own count of that seat's
 health (`game-server/src/seatVitals.js`, `bible/11-Multiplayer/Server-Combat.md`). A rise it cannot account for is
-logged. Once staff set `GS_ENFORCE`, the rise is cut, and a count at nothing is a death the client is told of. Magicka
-and fatigue are counted and only logged.
+logged. Under `GS_ENFORCE`, which the beta sets (`infra/beta/beta-stack.sh`), the rise is cut, and a count at nothing
+is a death the client is told of. Magicka and fatigue are counted and only logged.
 
 ### Progression
 
@@ -107,8 +107,7 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
   (`bible/11-Multiplayer/Multiplayer.md`).
 - A breach freezes trading, never progress: a checkpoint that breaks the law is stored, and every route that hands value
   to another player refuses it (Mac).
-- Budgets: measure first, then enforce. The wealth budget, the boss count, the progression buckets and a server
-  dungeon's health count ship measuring;
+- Budgets: measure first, then enforce. The wealth budget, the boss count and the progression buckets ship measuring;
   staff turn `enforce` on (Mac).
 - Characters already in the realm: items judged, wealth baselined (Mac).
 - No hold waits on a person: a copy locks its piece, a repeated law hold is timed and lifts on its own (Mac).
