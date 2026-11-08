@@ -11,6 +11,8 @@ export const FEEL_WINDOW_MS = 60_000;
 export const FEEL_SAMPLES_MAX = 2048;
 /** A blow, shot or cast with no answer by then is counted unanswered: a miss, a refusal or a lost frame. */
 export const ANSWER_WAIT_MS = 1500;
+/** The share of the last round trip a blow must be older than to be the one a drop answers. */
+export const ANSWER_LEAD_SHARE = 0.8;
 /** A take with no verdict by then is counted unanswered. */
 export const TAKE_WAIT_MS = 5000;
 /** A wind-up whose blow never came is let go this long after its landing: its foe died, or its seat left. */
@@ -150,17 +152,26 @@ export function createCombatFeel({
   /** @type {{ n: number, at: number } | null} */
   let roundTripOut = null;
   let roundTripAt = -Infinity;
+  let lastRoundTrip = 0;
 
   const fight = (/** @type {number} */ at) => {
     fightAt = at;
   };
 
-  /** The oldest unanswered blow, shot or cast on foe `key`, answered at `at`. */
+  /**
+   * A drop on foe `key` at `at` answers the newest blow, shot or cast on it sent most of a round trip before, since
+   * the server judges a seat's blows in order. Older ones on that foe showed nothing, so they missed.
+   */
   const answered = (/** @type {string} */ key, /** @type {number} */ at) => {
-    const k = pending.findIndex((open) => open.key === key && open.at <= at);
-    if (k < 0) return;
-    const [open] = pending.splice(k, 1);
-    windows[open.kind].add(at - open.at, at);
+    const onFoe = pending.filter((open) => open.key === key && open.at <= at);
+    if (!onFoe.length) return;
+    const lead = at - lastRoundTrip * ANSWER_LEAD_SHARE;
+    let hit = onFoe[0];
+    for (const open of onFoe) if (open.at <= lead) hit = open;
+    windows[hit.kind].add(at - hit.at, at);
+    const missed = onFoe.filter((open) => open.at < hit.at);
+    counts.unanswered += missed.length;
+    pending = pending.filter((open) => open !== hit && !missed.includes(open));
   };
 
   const expire = (/** @type {number} */ at) => {
@@ -324,6 +335,7 @@ export function createCombatFeel({
     /** A round trip measured another way, such as a socket's own ping. */
     roundTrip(/** @type {number} */ elapsedMs) {
       counts.roundTrips += 1;
+      lastRoundTrip = elapsedMs;
       windows.roundTrip.add(elapsedMs, now());
     },
     /** The round trip's ask, when one is due and the server answers it; null otherwise. */

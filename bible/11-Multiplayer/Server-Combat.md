@@ -1128,8 +1128,9 @@ The panel's first line says whether the game server runs the foes (`server`) or 
 line is p50/p95/p99:
 
 - `round trip`: an `rt` frame to the game server and back, once a second. A room host's page has none.
-- `blow`: a melee `hit` sent, until a `foes` frame shows that foe's health lower. A miss lowers nothing, so
-  after 1.5 s it counts as unanswered. With a room host, the blow starts where the page tells the relay.
+- `blow`: a melee `hit` sent, until a `foes` frame shows that foe's health lower. A drop answers the newest
+  blow on that foe sent most of a round trip before. A miss lowers nothing: it counts as unanswered after 1.5 s, or
+  once a later blow on that foe shows. With a room host, the blow starts where the page tells the relay.
 - `shot` and `cast`: the loose or the release, until the foe it struck shows lower health.
 - `take`: a claim sent, until the `loot` frame with its verdict. A refused take is counted apart.
 - `foe blow`: from where a foe's wind-up at this player lands on this page's clock, until its `harm`. It is the

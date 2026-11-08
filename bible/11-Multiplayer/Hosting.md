@@ -212,6 +212,14 @@ code, and each thread's CPU and event-loop delay. A thread past 85% of a core, o
 the step's bots as saturated. A stack on the same box also gives the servers' own cores. `--json` keeps every figure.
 An honest bot hears no `flag`. Close 4001 is the hub sending a bot to its shard, once a bot.
 
+`--fight 1` makes each game-server bot fight as an honest player (`tools/lib/fightBot.mjs`). It walks to a foe it
+sees, swings only in reach and at a Longsword's pace, stops jumping while it fights, and takes from the bodies it
+felled. It fights a foe hunting it, or one hunting nobody whose number falls to it, so no two bots strike one foe.
+`--feel 1` measures what each bot feels with the page's own `src/net/combatFeel.js`, and its round trip with
+WebSocket pings. Each step says the merged measures and `--json` keeps them (`Server-Combat.md`, Measuring the
+feel). A stack on this box adds its server's feel lines, and each seat's blows landed and refused as it leaves.
+`--dungeons` puts the dungeon share in the rooms it names.
+
 With no addresses the fleet stands a stack on this box: both Workers under `wrangler dev`, as the harness does, and the
 game server beside them on loopback only, trusting the stack's identity key. `--port` and `--inspect-port` keep a
 shared box's ports apart. Against a stack already running, the fleet keeps its guests in

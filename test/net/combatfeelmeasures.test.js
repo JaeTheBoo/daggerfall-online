@@ -55,6 +55,26 @@ test('combat feel: the window keeps the newest samples inside its time and its s
   assert.deepEqual(spreadOf([]), { n: 0, p50: null, p95: null, p99: null });
 });
 
+test('combat feel: a drop answers the newest blow on its foe sent most of a round trip before; the older ones missed', () => {
+  const { feel, wait, foes, measure } = felt();
+  feel.roundTrip(100);
+  foes([{ i: 4, h: 30, f: [0, 0, 0] }]);
+  feel.said({ t: 'hit', i: 4, kind: 'melee' });
+  wait(1000);
+  feel.said({ t: 'hit', i: 4, kind: 'melee' });
+  wait(130);
+  feel.said({ t: 'hit', i: 9, kind: 'melee' });
+  feel.said({ t: 'hit', i: 4, kind: 'melee' });
+  wait(10);
+  foes([{ i: 4, h: 22, f: [0, 0, 0] }]);
+  assert.deepEqual(measure('blow'), { unit: 'ms', n: 1, p50: 140, p95: 140, p99: 140 }, 'not the one sent 10 ms ago');
+  assert.equal(feel.counts.unanswered, 1, 'the first blow on that foe missed');
+  wait(200);
+  foes([{ i: 4, h: 15, f: [0, 0, 0] }]);
+  assert.equal(measure('blow').p99, 210, 'the newest is answered by the next drop');
+  assert.equal(feel.counts.unanswered, 1, "another foe's blow still waits");
+});
+
 test('combat feel: a blow runs from its hit frame to the frame that shows its foe lower; one never shown is unanswered', () => {
   const { feel, wait, foes, measure } = felt();
   foes([{ i: 4, h: 30, f: [0, 0, 0] }]);
