@@ -44560,13 +44560,13 @@
   "by": "claude-in-session"
  },
  "testroom.hall.blurb": {
-  "en": "1b2eedf1ff1e",
-  "tr": "14e9978ab3ac",
+  "en": "c719b44e2330",
+  "tr": "b72a026ecd46",
   "by": "claude-in-session"
  },
  "testroom.hall.standing": {
-  "en": "16e36b7a2588",
-  "tr": "b47e919d4399",
+  "en": "1376575f086a",
+  "tr": "3a69e312abfb",
   "by": "claude-in-session"
  },
  "testroom.hall.title": {
@@ -44604,9 +44604,14 @@
   "tr": "e92d475a5b7b",
   "by": "claude-in-session"
  },
+ "testroom.ride.blurb": {
+  "en": "b4da6002a4da",
+  "tr": "386214dfe872",
+  "by": "claude-in-session"
+ },
  "testroom.weapons.blurb": {
-  "en": "059053bcf341",
-  "tr": "a7acc8c156e5",
+  "en": "0b04bac9e2a6",
+  "tr": "67a34e08c468",
   "by": "claude-in-session"
  },
  "testroom.weapons.title": {

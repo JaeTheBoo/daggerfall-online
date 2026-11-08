@@ -3,7 +3,9 @@
 // class on each body it has stands chained in front of the player, every one in a full suit of one metal and its
 // class's weapon in the same metal, so a metal is seen on every class at once and from every side. The chain is the
 // arena undercroft's (world/arena/arenaUndercroft.js chainTag): it stands still, nobody targets it, and a blow leaves it
-// at 1 health. The console's `hall` command and the - and = keys drive it; `hall fight` lets the chain go.
+// at 1 health. The - and = keys step its metal in free play on the street; the console's `hall` command does more (`hall
+// fight` lets the chain go). Each member stands as its sprite arrives. A sweep of the street (a load, a teleport) takes
+// the hall down with its keys.
 import LOOKS from '../systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js';
 import { armorOfMaterial, createWeapon, WEAPONS_ENUM } from '../combat/enemyEquipment.js';
@@ -13,6 +15,7 @@ import { chainTag } from '../world/arena/arenaUndercroft.js';
 import { makeEnemiesHostile } from './hostCombat.js';
 import { registerCommand } from '../systems/consoleCommands.js';
 import { t } from '../systems/textManager.js';
+import { hostPaused, isTextEntryTarget } from '../ui/input.js';
 
 /** Daggerfall's class foes: the Mage (128) to the City Watch (146). */
 const FIRST_CLASS = 128, LAST_CLASS = 146;
@@ -71,7 +74,7 @@ export function hallPlace(/** @type {number[]} */ at, /** @type {number} */ yaw,
 
 /** What the hall says. */
 export const HALL_TEXT = Object.freeze({
-  standing: (/** @type {string} */ metal) => t('testroom.hall.standing', 'The forge hall stands in {metal}. Press - or = to change the metal. Type hall in the console for more.', { metal }),
+  standing: (/** @type {string} */ metal) => t('testroom.hall.standing', 'The forge hall stands in {metal}. Press - or = to change the metal.', { metal }),
   usage: () => t('testroom.hall.usage', 'hall [metal name | next | prev | swing | hurt | fall | fight | stand]'),
   unknown: (/** @type {string} */ word) => t('testroom.hall.unknown', 'No metal called {word}. The metals are {metals}.', { word, metals: HALL_METALS.join(', ') }),
   about: () => t('testroom.hall.about', 'The Test Room\'s forge hall: change its metal, play a swing or a hurt, make it fall or fight.'),
@@ -79,13 +82,14 @@ export const HALL_TEXT = Object.freeze({
 
 /**
  * The hall over the street's pool. `stand()` stands it (again, in the metal chosen); `frame()` once a frame; `dispose()`
- * takes it down. @param {{ foes: any, player: any, cam: any, say: (line: string) => void, win?: any }} deps
+ * takes it down. `free()` says whether the keys are play's now (no window up, on the street).
+ * @param {{ foes: any, player: any, cam: any, say: (line: string) => void, win?: any, free?: () => boolean }} deps
  */
-export function createForgeHall({ foes, player, cam, say, win = globalThis }) {
+export function createForgeHall({ foes, player, cam, say, win = globalThis, free = () => hostPaused() !== true }) {
   const roster = hallRoster();
   /** @type {any[]} */
   let members = [];
-  let metal = HALL_METALS.indexOf('Steel'), generation = 0;
+  let metal = HALL_METALS.indexOf('Steel'), generation = 0, disposed = false;
   const live = () => members.filter((foe) => foe && !foe.dead && !foe._gone);
 
   function clear() {
@@ -98,27 +102,31 @@ export function createForgeHall({ foes, player, cam, say, win = globalThis }) {
   }
 
   async function stand() {
+    if (disposed) return;
     const gen = ++generation;
     clear();
     const origin = [player.pos[0], player.pos[1], player.pos[2]], facing = cam?.yaw ?? 0;   // in front of the player as they stand now
     const name = HALL_METALS[metal];
     const rows = { male: roster.filter((member) => member.gender === 'male'), female: roster.filter((member) => member.gender === 'female') };
-    const made = await Promise.all(roster.map((member) => {
+    members = roster.map(() => null);
+    let stood = 0;
+    // each member chained and kept as its sprite lands, so the hall fills in as it loads and none stands loose meanwhile
+    await Promise.all(roster.map((member, i) => {
       const row = rows[member.gender], at = hallPlace(origin, facing, row.indexOf(member), row.length, member.gender);
       return Promise.resolve(foes.spawnFoe(member.type, at, {
         gender: member.gender, yaw: facing + Math.PI, level: 10, kit: (/** @type {any} */ entity) => dressHallFoe(entity, member, name),
         placed: true, transient: true, managed: true, loose: true, eliteFoe: false, champion: null, band: false,
-      })).catch(() => null);
+      })).then((foe) => {
+        if (!foe) return;
+        if (gen !== generation) { foes.removeFoe?.(foe); return; }
+        foe.entity.bout = chainTag(`forgehall:${i}`);
+        foe.ai.isHostile = false;
+        members[i] = foe;
+        if (++stood === 1) say(HALL_TEXT.standing(name));
+      }).catch(() => null);
     }));
-    if (gen !== generation) { for (const foe of made) if (foe) foes.removeFoe?.(foe); return; }
-    members = made;
-    members.forEach((foe, i) => {
-      if (!foe) return;
-      foe.entity.bout = chainTag(`forgehall:${i}`);
-      foe.ai.isHostile = false;
-    });
-    console.log(`[testroom] the forge hall stands in ${name}: ${members.filter(Boolean).length} of ${roster.length}`);
-    say(HALL_TEXT.standing(name));
+    if (gen !== generation) return;
+    console.log(`[testroom] the forge hall stands in ${name}: ${stood} of ${roster.length}`);
   }
 
   /** Each standing member plays a one-shot (`striking`, `hurting`) as its pool would; the blow lands nowhere. */
@@ -136,6 +144,7 @@ export function createForgeHall({ foes, player, cam, say, win = globalThis }) {
 
   /** The console's word. @param {string[]} args */
   function command(args) {
+    if (disposed) return;
     const [word = '', ...rest] = args.map((a) => String(a).toLowerCase());
     if (word === 'next') return setMetal(metal + 1);
     if (word === 'prev') return setMetal(metal - 1);
@@ -162,15 +171,21 @@ export function createForgeHall({ foes, player, cam, say, win = globalThis }) {
   }
   registerCommand('hall', HALL_TEXT.about(), HALL_TEXT.usage(), (/** @type {string[]} */ args) => { command(args ?? []); return ''; });
 
-  /** - and = step the metal, unless a text field has the keys. */
+  /** - and = step the metal in free play: never under a window (the level-up's, the sheet's and the map's own - and =),
+   *  nor in a text field; a held key steps once. */
   const onKey = (/** @type {KeyboardEvent} */ e) => {
-    const target = /** @type {any} */ (e.target);
-    const typing = typeof target?.closest === 'function' && target.closest('input, textarea, [contenteditable]') != null;
-    if (typing || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === 'Minus') setMetal(metal - 1);
-    else if (e.code === 'Equal') setMetal(metal + 1);
+    const step = e.code === 'Minus' ? -1 : e.code === 'Equal' ? 1 : 0;
+    if (!step || e.ctrlKey || e.altKey || e.metaKey || isTextEntryTarget(e.target) || !free()) return;
+    e.preventDefault();
+    if (!e.repeat) setMetal(metal + step);
   };
   win?.addEventListener?.('keydown', onKey, true);
+  function dispose() {
+    disposed = true;
+    generation++;
+    clear();
+    win?.removeEventListener?.('keydown', onKey, true);
+  }
 
   return {
     stand,
@@ -178,11 +193,12 @@ export function createForgeHall({ foes, player, cam, say, win = globalThis }) {
     /** The metal standing now. */
     metal: () => HALL_METALS[metal],
     members: () => members,
-    frame() {},
-    dispose() {
-      generation++;
-      clear();
-      win?.removeEventListener?.('keydown', onKey, true);
+    /** A standing member gone from the street's pool was swept with it (a load, a teleport): the hall goes too. */
+    frame() {
+      const pool = foes?.foes;
+      if (disposed || !Array.isArray(pool)) return;
+      if (members.some((foe) => foe && !foe.dead && !pool.includes(foe))) dispose();
     },
+    dispose,
   };
 }

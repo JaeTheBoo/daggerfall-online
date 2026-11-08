@@ -3,7 +3,7 @@
 // settled names by value at construction, every live one (a `let` someone writes, a `const` made below) read at its
 // use as `boot.<name>` - as the code read them where it was.
 import { applyHeadlessChargen, createChargenFlow, createChargenWindow, finishChargen, loadSpellIndex } from '../systems/chargenSession.js';
-import { applyTestCharacter, seedTestLoot, seedTestMount, seedTestCart, seedTestInstruments, seedTestWeapons, enableTestSea } from '../systems/testRoom.js';
+import { applyTestCharacter, seedTestLoot, seedTestMount, seedTestCart, seedTestInstruments, seedTestWeapons, enableTestSea, testDoorBeginsNoStory } from '../systems/testRoom.js';
 import { wantTestRoomDoors } from './testRoomDoors.js';
 import { autoBuildArms, buildArmsFor } from '../combat/weapon/weaponRig.js';
 import { enumerateSaves } from '../systems/save/saveSlots.js';
@@ -11,7 +11,7 @@ import { exitToTitleMenu, fetchBytes } from './shared.js';
 import { loadSearch } from '../systems/legacy/places.js';
 import { morrowindDataCount } from './dataSource.js';
 import { newestSaveOf } from '../systems/legacy/store.js';
-import { ownMinutes, sharedClockOn } from '../systems/worldTick.js';
+import { ownMinutes, sharedClockOn, setWorldMinutes, worldMinutes } from '../systems/worldTick.js';
 import { peekPendingClassicSave } from '../systems/classicSave.js';
 import { playerEntity, surfacePlayer } from '../characters/playerEntity.js';
 import { preloadPaperDollArt } from '../ui/paperDoll.js';
@@ -28,6 +28,11 @@ export function createTestPreset(boot) {
   // the sea battle's two switches, turned on before Come Sail Away's latch reads its own at this load (the host calls
   // this well above the latch)
   if (testEntry?.sea) enableTestSea();
+  // the music door's evening, set before the world's first frame reads the clock (the boot read `?tod=` above it)
+  if (Number.isFinite(testEntry?.tod) && !params.has('tod') && !sharedClockOn()) setWorldMinutes(Math.floor(worldMinutes() / 1440) * 1440 + testEntry.tod);
+  // A door begins no story: the start's `begin` runs once a character, so the game start below starts no quest and no
+  // welcome tour, whose popups took the door's first key presses
+  if (testDoorBeginsNoStory(testEntry)) starts?.begin?.(() => {});
   if (testPreset) {
     (async () => {
       const preset = testPreset;
