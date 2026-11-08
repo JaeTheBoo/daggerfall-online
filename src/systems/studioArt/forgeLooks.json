@@ -5199,7 +5199,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "long_skirt_drape": [
      "walk",
@@ -5209,7 +5212,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "long_skirt_plated": [
      "walk",
@@ -5219,7 +5225,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "long_skirt_slit": [
      "walk",
@@ -5229,7 +5238,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "long_skirt_slit_drape": [
      "walk",
@@ -5239,7 +5251,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "long_skirt_slit_plated": [
      "walk",
@@ -5249,7 +5264,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "lute": [
      "play_lute"
@@ -14119,15 +14137,15 @@
     12
    ],
    [
-    35,
+    34,
     14
    ],
    [
-    29,
+    28,
     17
    ],
    [
-    32,
+    24,
     18
    ],
    [
@@ -14527,15 +14545,15 @@
     11
    ],
    [
-    35,
+    34,
     15
    ],
    [
-    29,
+    28,
     18
    ],
    [
-    30,
+    22,
     18
    ],
    [
