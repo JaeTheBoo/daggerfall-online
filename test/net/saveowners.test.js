@@ -176,6 +176,9 @@ test('actKinds: each act names only server fields; a judge\'s answer past its ac
   assert.equal(actSetOf('master', { masteredSkills: [3], race: 'nord' }), null);
   assert.equal(actSetOf('master', { goldPieces: 9 }), null);
   assert.deepEqual(actSetOf(BOOT_KIND, { race: 'nord', career: {} }), { race: 'nord', career: {} });
+  // a gift's marker rises with its item, which the page's restore gives: a boot that set it would keep the item away
+  const boot = actSetOf(BOOT_KIND, { race: 'nord', binderGift: 1, loanAmnesty: 1, pathPrompted: true, characterId: 'c9' });
+  assert.deepEqual(boot, { race: 'nord' }, 'a boot keeps the act fields alone');
   assert.equal(actSetOf(BOOT_KIND, { goldPieces: 9 }), null, 'a boot moves only server fields');
   assert.equal(serverSetOf([1]), null);
 });

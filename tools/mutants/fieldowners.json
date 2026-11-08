@@ -70,6 +70,13 @@
     "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
   },
   {
+    "name": "FIELDOWNERS-boot-keeps-every-field",
+    "file": "src/net/realm/actKinds.js",
+    "old": "return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act'));",
+    "new": "return s;",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
     "name": "FIELDOWNERS-checkpoint-unmerged",
     "file": "server/src/characterHome.js",
     "old": "const merged = mergeServerFields(this._fieldsOf(h), paged);",

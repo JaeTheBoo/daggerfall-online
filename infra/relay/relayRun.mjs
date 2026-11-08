@@ -63,9 +63,9 @@ const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)
  * `log(proc, text)` hears each process's output. The handle stops them all, or restarts one or all
  * on the same state, as a deploy restarts every room.
  * @param {{ procs?: number, state: string, out?: string, toml?: string, env?: Record<string, string>,
- *   publicPort?: number, doorPort?: number, accounts?: string, log?: (proc: number, text: string) => void }} o
+ *   publicPort?: number, doorPort?: number, accounts?: string, judge?: string | null, log?: (proc: number, text: string) => void }} o
  */
-export async function startRelay({ procs = 1, state, out, toml, env = {}, publicPort = PUBLIC_PORT, doorPort = DOOR_PORT, accounts = ACCOUNTS_ADDRESS, log = () => {} }) {
+export async function startRelay({ procs = 1, state, out, toml, env = {}, publicPort = PUBLIC_PORT, doorPort = DOOR_PORT, accounts = ACCOUNTS_ADDRESS, judge = null, log = () => {} }) {
   const dir = out ?? join(tmpdir(), `dfo-relay-${process.pid}-${Date.now()}`);
   mkdirSync(dir, { recursive: true });
   const secrets = { ...env, RELAY_PEER_KEY: env.RELAY_PEER_KEY || randomBytes(32).toString('hex') };
@@ -73,7 +73,7 @@ export async function startRelay({ procs = 1, state, out, toml, env = {}, public
   const tomlPath = toml ?? fileURLToPath(new URL('../../server/wrangler.toml', import.meta.url));
   const files = [];
   for (let proc = 0; proc < procs; proc++)
-    files.push(await writeProc({ proc, procs, out: dir, state, toml: tomlPath, secrets: Object.keys(secrets), publicPort, doorPort, accounts, bundled }));
+    files.push(await writeProc({ proc, procs, out: dir, state, toml: tomlPath, secrets: Object.keys(secrets), publicPort, doorPort, accounts, judge, bundled }));
   const bin = workerdBin();
   /** @type {(import('node:child_process').ChildProcess | null)[]} */
   const children = new Array(procs).fill(null);
@@ -168,6 +168,8 @@ if (isMain(import.meta.url)) {
     publicPort: Number(a.port ?? PUBLIC_PORT),
     doorPort: Number(a['door-port'] ?? DOOR_PORT),
     accounts: a.accounts ?? process.env.RELAY_ACCOUNTS ?? ACCOUNTS_ADDRESS,
+    // --judge host:port binds JUDGE to a game server's judge of the realm acts.
+    judge: a.judge || process.env.RELAY_JUDGE || null,
     log: (proc, text) => process.stdout.write(text.replace(/^(?=.)/gm, `[p${proc}] `)),
   });
   console.log(`relay: ${relay.procs} processes, public ${relay.publicPorts.join(' ')}, doors ${relay.doorPorts.join(' ')}`);

@@ -29,6 +29,30 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
   for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES']) assert.ok(handed.has(v), `the step hears ${v}`);
 });
 
+test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {
+  const step = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n'));
+  const lines = step.split('\n');
+  const mint = lines.find((l) => l.includes("printf 'GS_JUDGE_KEY=%s\\n'"));
+  assert.ok(mint, 'the config step mints the key');
+  assert.ok(mint.startsWith(`grep -q '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" || {`), 'only where the relay has none');
+  assert.ok(mint.endsWith(`printf 'GS_JUDGE_KEY=%s\\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }`), 'from 32 random bytes, into the file');
+  const copy = lines.indexOf(`grep '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"`);
+  assert.ok(copy > lines.indexOf(mint), "the game server's copy is the relay's");
+  assert.equal(lines[copy - 1], `sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/gs.env"`, 'and written again on every run');
+  const named = script.split('\n').filter((l) => l.includes('GS_JUDGE_KEY') && !l.trim().startsWith('#'));
+  assert.equal(named.length, 3, 'the key is named nowhere else');
+  for (const l of named)
+    for (const cmd of l.split(/;|\|\||\{|\}/).map((c) => c.trim()).filter(Boolean))
+      if (!/^(grep -q|sed -i) /.test(cmd)) assert.match(cmd, />> "\$BETA\/secrets\/(relay|gs)\.env"$/, `never printed: ${cmd}`);
+
+  assert.ok(script.split('\n').includes('GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}'));
+  assert.ok(script.includes(`printf 'RELAY_PROCS=%s\\nRELAY_ACCOUNTS=127.0.0.1:8787\\nRELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$BETA/relay.conf"`));
+  assert.match(script, /EnvironmentFile=\$BETA\/relay\.conf\n[^\n]*\nExecStartPre=\/usr\/local\/bin\/node infra\/relay\/relayConfig\.mjs /, 'the relay writes its config hearing RELAY_JUDGE');
+  const gs = script.slice(script.indexOf('cat > /etc/systemd/system/dfo-beta-gs.service <<EOF'));
+  const unit = gs.slice(0, gs.indexOf('\nEOF\n')).split('\n');
+  assert.ok(unit.includes('Environment=GS_JUDGE_PORT=$GS_JUDGE_PORT') && unit.includes('EnvironmentFile=$BETA/secrets/gs.env'), 'the game server judges on that port, with the key from its file');
+});
+
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');

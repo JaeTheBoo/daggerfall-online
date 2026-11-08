@@ -277,12 +277,15 @@ test('home acts: one act at a time a character, and so many a minute', async () 
 
 test('home boot: at a checkout the judge writes the record\'s server fields as this build does; a judge away leaves the vault\'s', async () => {
   const { judge, asks, player, seat } = await stood();
-  judge.answer = (b) => (b.k === 'boot' ? { ok: true, set: { masteredSkills: [], arcanePath: null, pathPrompted: false } } : { ok: false, why: 'x' });
+  const boot = { masteredSkills: [], arcanePath: null, pathPrompted: true, binderGift: 1 };
+  judge.answer = (b) => (b.k === 'boot' ? { ok: true, set: boot } : { ok: false, why: 'x' });
   const a = await player('Aldric', freshSave({ name: 'Aldric', race: 'breton' }));
   const { home, ws } = await seat(a);
   assert.equal(asks[0].body.k, 'boot');
   const ready = JSON.parse(ws.last('ready').d);
-  assert.deepEqual([ready.masteredSkills, ready.arcanePath, ready.pathPrompted], [[], null, false], 'the page plays the booted record');
+  assert.deepEqual([ready.masteredSkills, ready.arcanePath], [[], null], 'the page plays the booted record');
+  // the page's restore gives a gift and raises its marker together: the marker stays the record's
+  assert.deepEqual([ready.binderGift, ready.pathPrompted], [undefined, undefined], 'a boot sets the act fields alone');
   assert.deepEqual(JSON.parse(home.held.save).masteredSkills, []);
   const b = await player('Brenna', freshSave({ name: 'Brenna', race: 'nord' }));
   judge.answer = () => ({ ok: true, set: { goldPieces: 5 } });

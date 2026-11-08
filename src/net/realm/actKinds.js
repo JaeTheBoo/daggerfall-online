@@ -3,7 +3,7 @@
 // shape here before it asks the judge, and keeps from the judge's answer only the fields the act names. The rule
 // itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
 // own ask at a checkout, never the page's: the record as this build writes it.
-import { SERVER_FIELDS, serverSetOf } from './saveOwners.js';
+import { SERVER_FIELDS, serverSetOf, ruleOf } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
@@ -50,12 +50,13 @@ export const actValid = (m) =>
 
 /**
  * The fields of a judge's answer that act `k` may change, or null when the answer names another: a judge that answers
- * past its act is not believed at all. A boot may name every server field. @param {string} k @param {unknown} set
+ * past its act is not believed at all. A boot keeps the `act` fields alone. The page's restore moves the others with
+ * page fields (a gift's marker with its item), and their rules take the page's word. @param {string} k @param {unknown} set
  */
 export function actSetOf(k, set) {
   const s = serverSetOf(set);
   if (!s) return null;
-  if (k === BOOT_KIND) return s;
+  if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act'));
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
   return Object.keys(s).every((key) => keys.includes(key) && Object.hasOwn(SERVER_FIELDS, key)) ? s : null;

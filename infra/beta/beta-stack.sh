@@ -15,6 +15,8 @@ GS_WORKERS=${GS_WORKERS:-24}
 GS_ENFORCE=${GS_ENFORCE:-1}
 GS_FOES=${GS_FOES:-1}
 GS_VITALS=${GS_VITALS:-measure}
+# The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
+GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
 LOAD_FROM=${LOAD_FROM:-}
 # The account service across the line, host:port, or empty to run it here. LINK_SELF is this box on the line.
@@ -60,6 +62,11 @@ fi
 grep -q '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" || { sed -i '/^GS_PASS_KEY=/d' "$BETA/secrets/relay.env"; printf 'GS_PASS_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }
 sed -i '/^GS_PASS_KEY=/d' "$BETA/secrets/gs.env"
 grep '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
+# The relay's homes ask the game server's judge of the realm acts with this key, and the judge hears nothing without
+# it. The game server's copy is written again from the relay's on every run.
+grep -q '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" || { sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/relay.env"; printf 'GS_JUDGE_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }
+sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/gs.env"
+grep '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
 # The game server signs what its rooms grant with this key, and the account service checks it with the public half.
 # Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
 # again only where no private half stands, and a mint that fails stops the run with nothing written.
@@ -106,7 +113,7 @@ elif [ -n "$laid" ] && [ "$laid" != "$RELAY_PROCS" ]; then
   systemctl stop dfo-beta-relay.target
   migrate --to "$BETA/state/relay" --procs "$RELAY_PROCS"
 fi
-printf 'RELAY_PROCS=%s\nRELAY_ACCOUNTS=127.0.0.1:8787\n' "$RELAY_PROCS" > "$BETA/relay.conf"
+printf 'RELAY_PROCS=%s\nRELAY_ACCOUNTS=127.0.0.1:8787\nRELAY_JUDGE=127.0.0.1:%s\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$BETA/relay.conf"
 chown dfo:dfo "$BETA/relay.conf"
 
 echo "== services"
@@ -190,6 +197,7 @@ EnvironmentFile=$BETA/secrets/gs.env
 Environment=NODE_ENV=production
 Environment=GS_WORKERS=$GS_WORKERS
 Environment=GS_HOST=127.0.0.1
+Environment=GS_JUDGE_PORT=$GS_JUDGE_PORT
 Environment=GS_ENFORCE=$GS_ENFORCE
 Environment=GS_FOES=$GS_FOES
 Environment=GS_VITALS=$GS_VITALS

@@ -118,21 +118,23 @@ export function hostPort(address) {
 /**
  * The workerd config of process `proc` of `procs`, as capnp text. Each namespace keeps wrangler
  * dev's unique key (`<name>-<class>`), so every process derives the ids the old files carry.
- * Each process stores its rooms under its own `stateDir`, alarms included.
- * @param {{ proc: number, procs: number, publicPort?: number, doorPort?: number, accounts?: string,
+ * Each process stores its rooms under its own `stateDir`, alarms included. `judge`, a game server's judge
+ * of the realm acts at host:port, is bound as JUDGE; a relay with none has no JUDGE at all.
+ * @param {{ proc: number, procs: number, publicPort?: number, doorPort?: number, accounts?: string, judge?: string | null,
  *   config: ReturnType<typeof wranglerConfig>, secrets?: string[], stateDir: string, bundle?: string }} o
  */
-export function procConfig({ proc, procs, publicPort = PUBLIC_PORT, doorPort = DOOR_PORT, accounts = ACCOUNTS_ADDRESS, config, secrets = [], stateDir, bundle = 'relay.js' }) {
+export function procConfig({ proc, procs, publicPort = PUBLIC_PORT, doorPort = DOOR_PORT, accounts = ACCOUNTS_ADDRESS, judge = null, config, secrets = [], stateDir, bundle = 'relay.js' }) {
   if (!(Number.isSafeInteger(procs) && procs >= 1 && Number.isSafeInteger(proc) && proc >= 0 && proc < procs))
     throw new Error(`bad process ${proc} of ${procs}`);
   if (procs > 1 && !secrets.includes('RELAY_PEER_KEY')) throw new Error('the env file sets no RELAY_PEER_KEY');
-  const own = new Set([...Object.keys(DO_CLASSES), 'ACCOUNTS', 'METRICS', 'RELAY_PROC', 'RELAY_PROCS', ...secrets]);
+  const own = new Set([...Object.keys(DO_CLASSES), 'ACCOUNTS', 'JUDGE', 'METRICS', 'RELAY_PROC', 'RELAY_PROCS', ...secrets]);
   const bindings = [
     ...Object.entries(DO_CLASSES).map(([name, cls]) => `(name = ${cap(name)}, durableObjectNamespace = ${cap(cls)})`),
     `(name = "ACCOUNTS", service = "accounts")`,
     `(name = "RELAY_PROC", text = ${cap(String(proc))})`,
     `(name = "RELAY_PROCS", text = ${cap(String(procs))})`,
   ];
+  if (judge) bindings.push(`(name = "JUDGE", service = "judge")`);
   for (const [name, value] of Object.entries(config.vars)) {
     if (own.has(name) || name.startsWith('RELAY_PEER_')) continue;
     bindings.push(typeof value === 'string' ? `(name = ${cap(name)}, text = ${cap(value)})` : `(name = ${cap(name)}, json = ${cap(JSON.stringify(value))})`);
@@ -143,6 +145,7 @@ export function procConfig({ proc, procs, publicPort = PUBLIC_PORT, doorPort = D
     `(name = "rooms-disk", disk = (path = ${cap(stateDir)}, writable = true))`,
     `(name = "accounts", external = (address = ${cap(hostPort(accounts))}, http = ()))`,
   ];
+  if (judge) services.push(`(name = "judge", external = (address = ${cap(hostPort(judge))}, http = ()))`);
   for (let n = 0; n < procs; n++) {
     if (n === proc) continue;
     services.push(`(name = "peer-${n}", external = (address = ${cap(`127.0.0.1:${doorPort + n}`)}, http = ()))`);
@@ -238,9 +241,9 @@ export function checkLayout(state, procs) {
  * Process `proc`'s two files under `<out>/p<proc>/`, and its state directory made. `bundled` is a
  * bundle already built, copied instead of built again (a runner starting many at once).
  * @param {{ proc: number, procs: number, out: string, state: string, toml: string, envFile?: string, secrets?: string[],
- *   publicPort?: number, doorPort?: number, accounts?: string, bundled?: string }} o
+ *   publicPort?: number, doorPort?: number, accounts?: string, judge?: string | null, bundled?: string }} o
  */
-export async function writeProc({ proc, procs, out, state, toml, envFile, secrets, publicPort, doorPort, accounts, bundled }) {
+export async function writeProc({ proc, procs, out, state, toml, envFile, secrets, publicPort, doorPort, accounts, judge, bundled }) {
   checkLayout(state, procs);
   const dir = join(out, `p${proc}`);
   const stateDir = resolve(state, `p${proc}`);
@@ -250,7 +253,7 @@ export async function writeProc({ proc, procs, out, state, toml, envFile, secret
   if (bundled) copyFileSync(bundled, bundle);
   else await bundleRelay(bundle);
   const names = secrets ?? (envFile ? envNames(readFileSync(envFile, 'utf8')) : []);
-  const text = procConfig({ proc, procs, publicPort, doorPort, accounts, config: wranglerConfig(readFileSync(toml, 'utf8')), secrets: names, stateDir });
+  const text = procConfig({ proc, procs, publicPort, doorPort, accounts, judge, config: wranglerConfig(readFileSync(toml, 'utf8')), secrets: names, stateDir });
   const configFile = join(dir, 'relay.capnp');
   writeFileSync(configFile, text);
   return { dir, configFile, stateDir };
@@ -280,6 +283,8 @@ if (isMain(import.meta.url)) {
     publicPort: Number(a.port ?? PUBLIC_PORT),
     doorPort: Number(a['door-port'] ?? DOOR_PORT),
     accounts: a.accounts ?? process.env.RELAY_ACCOUNTS ?? ACCOUNTS_ADDRESS,
+    // --judge host:port binds JUDGE to a game server's judge of the realm acts; with neither, the relay has none.
+    judge: a.judge || process.env.RELAY_JUDGE || null,
   });
   console.log(`relay process ${a.proc ?? 0} of ${procs}: ${written.configFile}`);
 }

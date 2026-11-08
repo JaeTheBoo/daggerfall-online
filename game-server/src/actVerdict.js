@@ -1,0 +1,70 @@
+// What the judge of the realm acts (actJudge.js) answers one request. The save is restored onto a fresh online sheet,
+// as a seat's record is (character.js restoredSheet), the act's rule runs on it (src/systems/realmActRules.js, the
+// page's own) and the sheet is saved again. An act answers only the server fields it may change (ACT_KINDS). A boot
+// runs no rule and answers every server field, as this build's restore and save write them.
+import { TextDecoder } from 'node:util';
+import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
+import { ACT_KINDS, BOOT_KIND, actValid } from '../../src/net/realm/actKinds.js';
+import { runActRule } from '../../src/systems/realmActRules.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { restoredSheet, foldsLoaded } from './character.js';
+import { magicFiles } from './magicFiles.js';
+
+const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
+const SHAPE = Object.freeze({ ok: false, why: 'shape' });
+const UNREAD = Object.freeze({ ok: false, why: 'save' });
+const FAILED = Object.freeze({ ok: false, why: 'error' });
+const decoder = new TextDecoder();
+
+const record = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** The act's kind for the log line, or `?` for none. */
+const kindOf = (k) => (typeof k === 'string' && (k === BOOT_KIND || Object.hasOwn(ACT_KINDS, k)) ? k : '?');
+/** The request's id for the log line, kept to a short word. */
+const idOf = (id) => (typeof id === 'string' || Number.isSafeInteger(id) ? String(id).replace(/[^\w.:-]/g, '').slice(0, 40) : '') || '-';
+
+/** The values `snap` holds of `keys`, and no other. */
+function setOf(snap, keys) {
+  const set = {};
+  for (const key of keys) if (snap[key] !== undefined) set[key] = snap[key];
+  return set;
+}
+
+/** What a thread loads once for every act: the folds, and the stock spells off the game's files at `arena2`. */
+export async function judgeSetup({ arena2 = null } = {}) {
+  await foldsLoaded();
+  return { spellsByIndex: (await magicFiles({ arena2 }))?.spellsByIndex ?? null };
+}
+
+/**
+ * The answer to one request's body, `{ id, k, a, save }` as JSON bytes: its `status` and `body`, with the act's kind
+ * and id for the log line, `refused` when the rule said no and `note` when it threw. Never the save.
+ * @param {Uint8Array} bytes @param {{ spellsByIndex?: Map<number, any>|null }} [ctx]
+ */
+export function judgeBody(bytes, { spellsByIndex = null } = {}) {
+  let m = null;
+  try {
+    m = JSON.parse(decoder.decode(bytes));
+  } catch {
+    m = null;
+  }
+  if (!record(m) || !record(m.save)) return { status: 400, body: SHAPE, k: '?', id: '-' };
+  const k = kindOf(m.k);
+  const id = idOf(m.id);
+  const boot = m.k === BOOT_KIND;
+  if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };
+  let entity = null;
+  try {
+    entity = restoredSheet(m.save, spellsByIndex);
+  } catch {
+    entity = null;
+  }
+  if (!entity) return { status: 400, body: UNREAD, k, id };
+  try {
+    if (boot) return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };
+    const r = runActRule(entity, m.k, m.a);
+    if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
+    return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys) }, k, id };
+  } catch (e) {
+    return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
+  }
+}

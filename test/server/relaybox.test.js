@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import { ownerOf, sameKey, crossRooms, roomDoor, doorNamespace, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
-import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout } from '../../infra/relay/relayConfig.mjs';
+import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout, writeProc } from '../../infra/relay/relayConfig.mjs';
 import { migrate, ALARMS_FILE } from '../../infra/relay/relayMigrate.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -177,6 +177,35 @@ test("RELAY-PROCS the config: wrangler.toml's name, date and every var read as w
   assert.match(text, /disk = \(path = "\/srv\/dfo\/beta\/state\/relay\/p1", writable = true\)/);
   assert.throws(() => procConfig({ proc: 0, procs: 2, config, secrets: [], stateDir: '/s' }), /RELAY_PEER_KEY/);
   assert.throws(() => procConfig({ proc: 2, procs: 2, config, secrets: ['RELAY_PEER_KEY'], stateDir: '/s' }), /bad process/);
+});
+
+test("RELAY-PROCS the judge: a judge's address binds JUDGE to it as a service, its key by name alone; a relay with none has no JUDGE, and a JUDGE var is never written as text (mutants: the judge unbound, the JUDGE var let through)", async () => {
+  const config = wranglerConfig(read('server/wrangler.toml'));
+  const base = { proc: 0, procs: 1, config, secrets: ['GS_JUDGE_KEY'], stateDir: '/s' };
+  const text = procConfig({ ...base, judge: '127.0.0.1:8791' });
+  assert.match(text, /\(name = "judge", external = \(address = "127\.0\.0\.1:8791", http = \(\)\)\)/);
+  assert.match(text, /\(name = "JUDGE", service = "judge"\)/);
+  assert.match(text, /\(name = "GS_JUDGE_KEY", fromEnvironment = "GS_JUDGE_KEY"\)/);
+  assert.equal(procConfig({ ...base, judge: 'http://127.0.0.1:8791/' }), text, 'an http address names the same one');
+  const none = procConfig(base);
+  assert.doesNotMatch(none, /name = "JUDGE"|name = "judge"/, 'no judge, no binding');
+  assert.equal(procConfig({ ...base, judge: '' }), none);
+  const named = procConfig({ ...base, config: { ...config, vars: { ...config.vars, JUDGE: '127.0.0.1:1' } } });
+  assert.doesNotMatch(named, /name = "JUDGE"/, 'a var never stands for the binding');
+  assert.throws(() => procConfig({ ...base, judge: 'judge' }), /not host:port/);
+
+  const root = mkdtempSync(join(tmpdir(), 'relay-judge-'));
+  try {
+    const bundled = join(root, 'bundle.js');
+    writeFileSync(bundled, 'export default {};\n');
+    const toml = join(root, 'wrangler.toml');
+    writeFileSync(toml, 'name = "x"\ncompatibility_date = "2026-01-01"\n');
+    const written = await writeProc({ proc: 0, procs: 1, out: join(root, 'out'), state: join(root, 'state'), toml, secrets: [], judge: '127.0.0.1:8791', bundled });
+    assert.match(readFileSync(written.configFile, 'utf8'), /\(name = "JUDGE", service = "judge"\)/, 'the process files carry it');
+    assert.equal(readFileSync(join(written.dir, 'relay.js'), 'utf8'), 'export default {};\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 /** A wrangler dev namespace directory: rooms (their files' bytes stand for a room) and an alarm file. */
