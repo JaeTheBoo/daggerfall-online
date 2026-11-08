@@ -5622,7 +5622,15 @@
     "boots_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_brotherhood": [
      "walk",
@@ -5663,7 +5671,15 @@
     "boots_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_elven": [
      "walk",
@@ -6141,7 +6157,15 @@
     "cuirass_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_brotherhood": [
      "walk",
@@ -6182,7 +6206,15 @@
     "cuirass_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_elven": [
      "walk",
@@ -6432,7 +6464,15 @@
     "face_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_brotherhood": [
      "walk",
@@ -6473,7 +6513,15 @@
     "face_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_elven": [
      "walk",
@@ -6731,7 +6779,15 @@
     "gauntlets_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_brotherhood": [
      "walk",
@@ -6772,7 +6828,15 @@
     "gauntlets_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_elven": [
      "walk",
@@ -6880,7 +6944,15 @@
     "greaves_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_brotherhood": [
      "walk",
@@ -6921,7 +6993,15 @@
     "greaves_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_elven": [
      "walk",
@@ -7046,7 +7126,15 @@
     "helm_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_brotherhood": [
      "walk",
@@ -7104,7 +7192,15 @@
     "helm_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_elven": [
      "walk",
@@ -7423,7 +7519,15 @@
     "pauldrons_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_brotherhood": [
      "walk",
@@ -7451,7 +7555,15 @@
     "pauldrons_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_elven": [
      "walk",
@@ -8395,7 +8507,15 @@
     "under_adamantium": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_brotherhood": [
      "walk",
@@ -8436,7 +8556,15 @@
     "under_ebony": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_elven": [
      "walk",
