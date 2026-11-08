@@ -281,8 +281,8 @@
   {
     "name": "GSWINDUP-no-trail",
     "file": "game-server/src/seats.js",
-    "old": "clock, trail: seat.trail });",
-    "new": "clock });",
+    "old": "clock, trail: seat.trail, moved });",
+    "new": "clock, moved });",
     "tests": [
       "test/server/gameserver_windup.test.js"
     ]
