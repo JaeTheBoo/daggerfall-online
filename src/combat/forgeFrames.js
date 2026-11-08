@@ -19,7 +19,8 @@ export const LEFT_HAND = 'Left';
  *  the table aligns it by, so the frame drawn at its own size stands where the classic one does and nothing is cut: a
  *  staff's head is broader than Daggerfall's plain pole, a metal's battleaxe, warhammer or flail head rises past it. */
 export const FORGE_GROWN = Object.freeze({
-  'WEAPON01.CIF': Object.freeze({ 0: Object.freeze([67, 144]), 6: Object.freeze([100, 162]) }),
+  'WEAPON01.CIF': Object.freeze({ 0: Object.freeze([67, 144]), 1: Object.freeze([119, 200]), 2: Object.freeze([289, 200]),
+    3: Object.freeze([320, 191]), 4: Object.freeze([320, 191]), 5: Object.freeze([286, 200]), 6: Object.freeze([100, 162]) }),
   'WEAPON06.CIF': Object.freeze({ 3: Object.freeze([320, 163]), 4: Object.freeze([320, 163]) }),
   'WEAPON07.CIF': Object.freeze({ 0: Object.freeze([86, 110]), 3: Object.freeze([320, 147]), 4: Object.freeze([320, 147]),
     6: Object.freeze([180, 166]) }),

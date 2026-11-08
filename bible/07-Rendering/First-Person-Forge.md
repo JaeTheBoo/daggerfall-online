@@ -209,7 +209,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   its canvas grown so (`fpforge.py` `cut`). The grown canvas keeps the record's foot and the side the game aligns it by,
   so it grows only leftward for a record aligned right, and evenly for a centred one. The game draws a record whose
   every frame comes grown at its own size, where the record stands (`src/combat/forgeFrames.js` `FORGE_GROWN`,
-  `forgedRecord`). WEAPON01's idle grows 30 left and 28 up, its thrust 17 left and 22 up. The battleaxe's idle (WEAPON08)
+  `forgedRecord`). WEAPON01's idle grows 30 left and 28 up, its thrust 17 left and 22 up, its strikes 16 to 26 away
+  from their aligned side. The battleaxe's idle (WEAPON08)
   grows to the screen's top, its strike up 39; the warhammer's idle, strikes left and right and strike up (WEAPON07)
   21 to 25 up; the flail's strikes left and right (WEAPON06) 12 up. The flail's swing canvas is 146 wide, so its far
   left frame holds the ball.
