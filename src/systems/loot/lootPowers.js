@@ -368,7 +368,7 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
   const whole = info?.blow !== false;
   const powers = blowPowers(attacker, held);
   // a bare fist Open Hand already repeats takes no echo: the two together were 1.6x on the strongest build
-  const openHand = !weapon && powers.some(({ power: p }) => p.kind === 'fists');
+  const openHand = !weapon && powers.some(({ power }) => power.kind === 'fists');
   for (const { power: p } of powers) {
     switch (p.kind) {
       case 'chain':
