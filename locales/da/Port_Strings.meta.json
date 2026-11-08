@@ -23924,9 +23924,24 @@
   "tr": "a4404a838acc",
   "by": "claude-in-session"
  },
+ "menu.test.enterHall": {
+  "en": "2b709f3144de",
+  "tr": "912ceded6530",
+  "by": "claude-in-session"
+ },
  "menu.test.enterLadder": {
   "en": "f07a2cf02c18",
   "tr": "558c24df93b3",
+  "by": "claude-in-session"
+ },
+ "menu.test.enterTavern": {
+  "en": "2b9d24adf669",
+  "tr": "7269e1c6c329",
+  "by": "claude-in-session"
+ },
+ "menu.test.enterWeapons": {
+  "en": "a7e6d7406318",
+  "tr": "a7107c266a2e",
   "by": "claude-in-session"
  },
  "menu.test.outdoors": {
@@ -44512,6 +44527,66 @@
  "technique.noSignature": {
   "en": "512147f4746c",
   "tr": "b3dc6a691a45",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.about": {
+  "en": "8cd5f248d132",
+  "tr": "8eeed9f2ca6a",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.blurb": {
+  "en": "1b2eedf1ff1e",
+  "tr": "14e9978ab3ac",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.standing": {
+  "en": "16e36b7a2588",
+  "tr": "b47e919d4399",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.title": {
+  "en": "9da1384355b2",
+  "tr": "f8a77589b64c",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.unknown": {
+  "en": "3bce9d970901",
+  "tr": "f8a9bf5d193e",
+  "by": "claude-in-session"
+ },
+ "testroom.hall.usage": {
+  "en": "fe48718a2bf7",
+  "tr": "fe48718a2bf7",
+  "by": "claude-in-session"
+ },
+ "testroom.music.blurb": {
+  "en": "dbcecb17b0f8",
+  "tr": "b75c1aa3aa00",
+  "by": "claude-in-session"
+ },
+ "testroom.music.inside": {
+  "en": "7557616f9e1c",
+  "tr": "dcb65d349e3d",
+  "by": "claude-in-session"
+ },
+ "testroom.music.outside": {
+  "en": "7909768e06ec",
+  "tr": "33c5c635965a",
+  "by": "claude-in-session"
+ },
+ "testroom.music.title": {
+  "en": "c81cb089e351",
+  "tr": "e92d475a5b7b",
+  "by": "claude-in-session"
+ },
+ "testroom.weapons.blurb": {
+  "en": "059053bcf341",
+  "tr": "a7acc8c156e5",
+  "by": "claude-in-session"
+ },
+ "testroom.weapons.title": {
+  "en": "eea9a14aa3d3",
+  "tr": "a5bae3ecfbd0",
   "by": "claude-in-session"
  },
  "timers.at": {

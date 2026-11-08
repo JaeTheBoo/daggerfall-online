@@ -88,7 +88,20 @@ the world's pixels too.
 Elite Dungeon, and at most one, one time in five, in any other dungeon: five times the health (`ELITE_FOE_HEALTH_MULT`), three times the blows,
 a quarter larger, glowing, with a gear drop of its own. Never under level 3, never the watch or an ally.
 
-**The Test Room** (`testRoom.js`): a room for trying items, foes and effects; asked for online, it boots offline.
+**The Test Room** (`testRoom.js`): a room for trying items, foes and effects. Asked for online, it boots offline, except
+on a private server (`privateRunOn`), which has no account service and no live realm. There its character never trades
+(`playerTradeDoor.js` `playerTradeReady`), so its armory cannot reach a character that goes to the live realm.
+
+Its doors for the next release, each a `test=<id>` entry:
+- **Songs and musicians** (`music`) starts in Daggerfall and walks into The Beaver and Bird through its own door, once
+  the city has built. The four instruments are on the hotbar. Every song is learnt at the first stand, because the
+  boot's end lays the songbook fresh (`scenes/testRoomDoors.js`).
+- **The forge hall** (`hall`, `scenes/forgeHall.js`) stands each class foe the forge draws, on each body it has, in front
+  of the player. Each wears a full suit of one metal and its class's weapon in the same metal, chained as the arena
+  undercroft's beasts are. The street's pool lays the kit before the sprite is dressed (`exteriorFoes.js` `kit`). The
+  console's `hall` command and the - and = keys change the metal, play a swing or a hurt, and let the chain go.
+- **Weapons and wear** (`weapons`) holds each metal's seven weapon kinds, new and at Used, Worn and Battered.
+- **The ride** carries a cart beside the horse.
 
 ## Rules
 

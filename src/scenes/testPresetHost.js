@@ -3,7 +3,8 @@
 // settled names by value at construction, every live one (a `let` someone writes, a `const` made below) read at its
 // use as `boot.<name>` - as the code read them where it was.
 import { applyHeadlessChargen, createChargenFlow, createChargenWindow, finishChargen, loadSpellIndex } from '../systems/chargenSession.js';
-import { applyTestCharacter, seedTestLoot, seedTestMount } from '../systems/testRoom.js';
+import { applyTestCharacter, seedTestLoot, seedTestMount, seedTestCart, seedTestInstruments, seedTestWeapons, enableTestSea } from '../systems/testRoom.js';
+import { wantTestRoomDoors } from './testRoomDoors.js';
 import { autoBuildArms, buildArmsFor } from '../combat/weapon/weaponRig.js';
 import { enumerateSaves } from '../systems/save/saveSlots.js';
 import { exitToTitleMenu, fetchBytes } from './shared.js';
@@ -24,6 +25,9 @@ export function createTestPreset(boot) {
     farStart, getTexture, legacyReady, legacyRealmBirth, palette, params, questInitAtGameStart, realmBirth,
     realmLost, realmNew, renderer, starts, testEntry, testPreset, townTalk
   } = boot;
+  // the sea battle's two switches, turned on before Come Sail Away's latch reads its own at this load (the host calls
+  // this well above the latch)
+  if (testEntry?.sea) enableTestSea();
   if (testPreset) {
     (async () => {
       const preset = testPreset;
@@ -37,7 +41,10 @@ export function createTestPreset(boot) {
       console.log(`[testroom] ${preset.label}: ${added} armory items in the pack`);
       // TSR4: the horse in the pack now; the landing and the mount wait
       // for the first stand (the frame loop's spawn gate calls rideOut).
-      if (testEntry.ride) { seedTestMount(playerEntity); boot.rideOutWanted = true; }
+      if (testEntry.ride) { seedTestMount(playerEntity); seedTestCart(playerEntity); boot.rideOutWanted = true; }
+      if (testEntry.music) console.log(`[testroom] music: ${seedTestInstruments(playerEntity).length} instruments on the hotbar`);
+      if (testEntry.weapons) console.log(`[testroom] weapons: ${seedTestWeapons(playerEntity).length} in the pack`);
+      wantTestRoomDoors(testEntry);   // the songs, the tavern and the forge hall, once the player stands (testRoomDoors.js)
       if (testEntry.sea) boot.seaTestWanted = true;   // FIELD BUGS 2026-09-29 (the sea) #5: the Bay, her helm and a pirate wait for the first stand
       if (testEntry.loot) console.log(`[testroom] loot ladder: ${seedTestLoot(playerEntity).length} rolled items in the pack`);   // LR3
       // The Morrowind rigs, WITHOUT the trip to the pause card - the

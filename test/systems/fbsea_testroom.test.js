@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TEST_SEA, TEST_SEA_TEXT, TEST_RIDE, TEST_LOOT, TEST_PRESETS, testEntryById, testPresetById, testStartsOutdoors, enableTestSea } from '../../src/systems/testRoom.js';
+import { TEST_SEA, TEST_SEA_TEXT, TEST_RIDE, TEST_LOOT, TEST_MUSIC, TEST_HALL, TEST_WEAPONS, TEST_PRESETS, testEntryById, testPresetById, testStartsOutdoors, enableTestSea } from '../../src/systems/testRoom.js';
 import { modSetting, setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { getPref, setPref, _resetForTests as _resetPrefs } from '../../src/systems/uiPrefs.js';
 import { classById, batteriesOf } from '../../src/systems/naval/navalShips.js';
@@ -23,7 +23,9 @@ test('FIELD BUGS 2026-09-29 (the sea) #5: THE SEA BATTLE\'S DOOR - one entry thr
   // the route (main.js): the ride and the sea start outdoors; every character, the loot ladder and a stray id do not
   assert.equal(testStartsOutdoors(TEST_RIDE.id), true);
   assert.equal(testStartsOutdoors(TEST_SEA.id), true);
-  for (const id of [...TEST_PRESETS.map((p) => p.id), TEST_LOOT.id, 'no-such', null, undefined]) assert.equal(testStartsOutdoors(id), false, `${id}: the classic start`);
+  assert.equal(testStartsOutdoors(TEST_MUSIC.id), true, 'the tavern is walked into from the city');
+  assert.equal(testStartsOutdoors(TEST_HALL.id), true, 'the hall stands in the city');
+  for (const id of [...TEST_PRESETS.map((p) => p.id), TEST_LOOT.id, TEST_WEAPONS.id, 'no-such', null, undefined]) assert.equal(testStartsOutdoors(id), false, `${id}: the classic start`);
   // the fight she is put in: armed broadsides, a pirate that exists
   assert.ok(batteriesOf(TEST_SEA.hull).some((b) => b.side === 'port') && batteriesOf(TEST_SEA.hull).some((b) => b.side === 'starboard'), 'guns on both sides');
   assert.equal(classById(TEST_SEA.foe)?.faction, 'pirate');
@@ -194,9 +196,12 @@ test('FIELD BUGS 2026-09-29 (the sea) #5: A DOOR THAT FINDS NO FIGHT SAYS SO and
 });
 
 test('FIELD BUGS 2026-09-29 (the sea) #5: the world\'s wiring - the switches turned on before Come Sail Away\'s latch reads its own at this load; the want armed with the character\'s boot; fired from the frame loop\'s spawn gate beside the ride\'s, never before the first stand', () => {
-  const on = WORLD.indexOf('if (testEntry?.sea) enableTestSea();');
-  const latch = WORLD.indexOf("const _csaOnAtLoad = latchModLoaded('come-sail-away'");
-  assert.ok(on > 0 && latch > on, 'on before the latch');
+  // the switches are the Test Room setup's first act (testPresetHost.js), and the host calls it above the latch
+  const own = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
+  const preset = readFileSync(new URL('../../src/scenes/testPresetHost.js', import.meta.url), 'utf8');
+  const latch = own.indexOf("const _csaOnAtLoad = latchModLoaded('come-sail-away'");
+  assert.ok(own.indexOf('createTestPreset({') > 0 && latch > own.indexOf('createTestPreset({'), 'the setup called before the latch');
+  assert.match(preset, /\} = boot;\s*\n(?:\s*\/\/[^\n]*\n)*\s*if \(testEntry\?\.sea\) enableTestSea\(\);\s*\n\s*if \(testPreset\) \{/, 'on at its top, before any await');
   assert.ok(WORLD.indexOf('const navalOn = () =>') > latch, 'and Naval Combat\'s switch is read live');
   assert.match(WORLD, /if \(testEntry\.sea\) boot\.seaTestWanted = true;/);
   assert.match(WORLD, /if \(rideOutWanted && playerSpawned\) rideOut\(\);[^\n]*\n\s+if \(seaTestWanted && playerSpawned\) seaTest\(\);/, 'the same gate, beside the ride\'s');

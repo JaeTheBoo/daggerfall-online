@@ -103,7 +103,7 @@ import { questTracker, followOn, trackButton } from '../quest/questTracker.js'; 
 import { closeOnOutsideTap } from './enhancedOverlays.js';   // OT1: a tap on the scrim resumes
 import { drawTutorialsPane, releaseTutorialsPane } from '../tutorialsPane.js';   // TUT1: the Tutorials tab and section - every tutorial page, to read again
 import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: the Screenshots pane - the gallery the PrintScreen key keeps
-import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
+import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT, TEST_MUSIC, TEST_HALL, TEST_WEAPONS } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
 import { mwRaceId } from '../../formats/morrowind/mwNpc.js';
 import { EQUIP_SLOTS, equipTableOf } from '../../systems/equip.js';
 import { boonStatRows } from '../temperatureCard.js';   // AUDIT C&C B11: the Attributes page names the boons that raise them
@@ -1146,6 +1146,14 @@ function paneTest(body) {
   loot.append(el('p', 'meta', TEST_LOOT.blurb));
   loot.append(acts([{ label: t('menu.test.enterLadder', 'Enter with the ladder'), primary: true, onClick: () => onAction(`test:${TEST_LOOT.id}`) }]));
   body.append(loot);
+  // the next release's doors: the songs in a tavern, the forge hall's class foes, and every metal's weapons worn
+  for (const [door, label] of [[TEST_MUSIC, t('menu.test.enterTavern', 'Enter the tavern')], [TEST_HALL, t('menu.test.enterHall', 'Enter the hall')], [TEST_WEAPONS, t('menu.test.enterWeapons', 'Enter with the weapons')]]) {
+    const card = el('div', 'card');
+    card.append(el('h3', null, door.label));
+    card.append(el('p', 'meta', door.blurb));
+    card.append(acts([{ label, primary: true, onClick: () => onAction(`test:${door.id}`) }]));
+    body.append(card);
+  }
   // FT12 (Mac, 2026-09-14: "move the test the outdoors to the test room
   // tab"): the outdoors test door lives with the other test doors. It
   // was the last row of the Enhanced category of Settings, which is off

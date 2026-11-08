@@ -256,7 +256,7 @@ test('TSR4: the pane, the boot and the frame gate - the edge landing, the ONE tr
   const world = hostText('src/scenes/world.js');
   // the horse lands with the armory; the mount is DEFERRED to the frame
   // loop's spawn gate, so it can never run before the player has a floor
-  assert.match(world, /if \(testEntry\.ride\) \{ seedTestMount\(playerEntity\); boot\.rideOutWanted = true; \}/);
+  assert.match(world, /if \(testEntry\.ride\) \{ seedTestMount\(playerEntity\); seedTestCart\(playerEntity\); boot\.rideOutWanted = true; \}/);
   assert.match(world, /if \(rideOutWanted && playerSpawned\) rideOut\(\);/, 'the frame gate');
   const rideAt = world.indexOf('const rideOut = () => {');
   const gateAt = world.indexOf('if (rideOutWanted && playerSpawned) rideOut();');

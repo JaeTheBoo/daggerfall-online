@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { testRoomOnlineRefused, TEST_ROOM_OFFLINE_TEXT } from '../../src/systems/testRoom.js';
 import { bringOnlineButton } from '../../src/ui/enhanced/bringOnlineButton.js';
+import { playerTradeReady } from '../../src/ui/playerTradeDoor.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { validLootItem, validLootList } from '../../src/systems/loot/loot.js';
 import { REGALIA, mintAetheric, aethericById, validSetMarks } from '../../src/systems/aetheric.js';
@@ -50,6 +51,12 @@ test('AUDIT SET D4: a Test Room character stays offline - the mark rides its sav
   assert.equal(testRoomOnlineRefused(q('world&online&test=nord-warrior'), saves({})), true, 'a preset, built online');
   assert.equal(testRoomOnlineRefused(q('world&test=loot'), saves({})), false, 'offline: the room plays');
   assert.equal(testRoomOnlineRefused(q('world&online&test=nonsense'), saves({})), false, 'no entry of the room\'s');
+  // a private server (the desktop app's own world: no account service, no live realm) takes the room's character
+  assert.equal(testRoomOnlineRefused(q('world&online&test=loot'), { ...saves({}), privateRun: true }), false, 'the armory, on a private server');
+  assert.equal(testRoomOnlineRefused(q('online=1&load=1&loadkey=3'), { ...saves({ 3: marked }), privateRun: true }), false, 'the marked save, on a private server');
+  // and never trades there: its armory cannot reach a character of the world, nor that one the live realm
+  assert.equal(playerTradeReady({ testRoom: true }), false, 'no trade row offered, so none asked or accepted');
+  assert.equal(playerTradeReady({ name: 'Mac' }), typeof document !== 'undefined', 'a character of the world trades where the window can draw');
   // AUDIT FINAL F9: the boot hands its own pick - one parse (main's MW-EARLY F3), the load door's own save
   let parses = 0;
   const pick = () => { parses++; return marked; };
