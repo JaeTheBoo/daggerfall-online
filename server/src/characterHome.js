@@ -10,7 +10,7 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE 
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
-import { mergeServerFields, serverFieldsOf, withServerSet, sameValue } from '../../src/net/realm/saveOwners.js';
+import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -782,7 +782,8 @@ export class Character {
     h.save = save === paged ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
     this._keptSaid(h, merged.kept);
-    if (m.summary && typeof m.summary === 'object') h.summary = m.summary;
+    // the tile's level, class and race are the kept save's, so the vault's row never takes the page's word for them
+    if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);
     h.print = printOf(save, h.summary);
     if (this._measure(h, save)) await this._keepOwn();
     const due = Date.now() + (h.print !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);

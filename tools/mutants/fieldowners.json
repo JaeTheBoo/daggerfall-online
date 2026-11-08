@@ -145,5 +145,19 @@
     "old": "  if (snap.career) snap.career = careerWithMirrors(snap.career, snap);",
     "new": "",
     "tests": ["test/ui/growth/specreset.test.js", "test/systems/audit_martial.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-summary-the-page's",
+    "file": "server/src/characterHome.js",
+    "old": "if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);",
+    "new": "if (m.summary && typeof m.summary === 'object') h.summary = m.summary;",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-level-rises-by-the-page",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  level: 'act',",
+    "new": "  level: 'rises',",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
   }
 ]

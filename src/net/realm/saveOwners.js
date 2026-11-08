@@ -270,6 +270,20 @@ export function mergeServerFields(fields, save) {
   return { save: out, kept, told, fields: serverFieldsOf(out) };
 }
 
+/**
+ * The page's tile summary with the parts the server owns read from the save the home keeps: the level, the class's
+ * name and the race. The face and gender stay the page's. @param {unknown} summary @param {any} save
+ */
+export function summaryOwned(summary, save) {
+  if (!record(summary)) return summary;
+  return {
+    .../** @type {Record<string, unknown>} */ (summary),
+    level: Number.isSafeInteger(save?.level) ? save.level : null,
+    className: typeof save?.career?.name === 'string' ? save.career.name : null,
+    race: typeof save?.race === 'string' ? save.race : null,
+  };
+}
+
 /** A set of server fields as the judge answers it, or null when it names a field the table does not. @param {unknown} set */
 export function serverSetOf(set) {
   if (!record(set)) return null;

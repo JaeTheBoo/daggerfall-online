@@ -182,6 +182,21 @@ test('home fields: a checkpoint that edits the makeup keeps the home\'s, says so
   assert.equal(home.held.keptSaid, '');
 });
 
+test("home fields: the summary's level, class and race are the kept save's, its face and gender the page's", async () => {
+  const { S, judge, player, seat, ring } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup({ level: 3 }));
+  const { home, ws } = await seat(a);
+  const summary = { level: 40, className: 'Archmage', race: 'nord', gender: 'female', face: 7 };
+  const save = makeup({ level: 40 });
+  await Promise.all(framesOf({ t: 'ck', n: 1, summary }, JSON.stringify(save)).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
+  assert.deepEqual(ws.last('ckd').set, { level: 3 });
+  assert.deepEqual(home.held.summary, { level: 3, className: null, race: 'breton', gender: 'female', face: 7 });
+  later(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(recordOf(S.env, a.character).level, 3, "the vault keeps the home's level");
+});
+
 test('home fields: a once flag set and a rising marker climbed at a checkpoint stand; cleared or lowered, they do not', async () => {
   const { judge, player, seat, ck } = await stood();
   judge.answer = () => ({ ok: true, set: {} });
