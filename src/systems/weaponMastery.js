@@ -40,18 +40,10 @@ import { blowRoom } from './powerCeiling.js'; // POWER-CEILING: the blow's one p
 import { registerSwingPaceMod } from '../characters/weaponStates.js';
 import { swingFamily } from '../combat/swingLaw.js'; // AUDIT MARTIAL L2 F3: the swing's family, no record built
 import { techniqueFamily } from '../combat/technique/techniqueRoster.js';
-import { healthShare } from '../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's share of its health, the one law
 
 // AUDIT POTION-MIGHT D8: the climb's and the gear's numbers, in their one home (powerBlows.js) - the account's judge reads them
-import {
-  WEAPON_POTENCY_PER_POINT,
-  WEAPON_HALF_PER_POINT,
-  WEAPON_GEAR_PER_POINT,
-  WEAPON_GEAR_PCT_MOST,
-} from './powerBlows.js';
-export { WEAPON_POTENCY_PER_POINT, WEAPON_HALF_PER_POINT, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST };
-/** The line between the two halves: a share of the foe's health. */
-export const WEAPON_HALF_LINE = 0.5;
+import { WEAPON_POTENCY_PER_POINT, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST } from './powerBlows.js';
+export { WEAPON_POTENCY_PER_POINT, WEAPON_GEAR_PER_POINT, WEAPON_GEAR_PCT_MOST };
 
 /** The skill a blow is struck with, by its family (combat/technique/techniqueRoster.js techniqueFamily - an RRI class's
  *  own included): the bare hand Hand-to-Hand, the Thunderlock Archery (it is scored on it). Null for anything else. */
@@ -75,13 +67,6 @@ export function weaponClimb(entity, skill, { online = isOnlinePage() } = {}) {
   return c > SKILL_SOFT_CAP ? c - SKILL_SOFT_CAP : 0;
 }
 
-/** The struck foe's share of its health - null where this machine cannot know it: a body the relay runs, its health here
- *  a placeholder nothing empties (world/gate/gateBoss.js bossStandIn `relayHealth` - the Warden, his crystals and host,
- *  the Remnant, the Elite Gates' court, the sea serpent), with no word of its own heard. AUDIT MARTIAL L3 F2: read as
- *  full, the hammer took its x1.8 on every blow of a boss fight and the axe never its own. FIELD BUGS 2026-10-18f
- *  RELAY-SHARE: the one law (combat/healthShare.js) - such a body now reads the relay's own word of its health (its
- *  stand-in's owner's reader), so each half pays its own there too, and the mean only where no word is heard. */
-const shareOf = healthShare;
 /** WEAPON-GEAR (2026-10-27; Martial-Specialisations.md section 4): the climb above reads the
  *  trained skill, so gear bought a weapon no damage while the fists' roll read it whole. So each point of gear on a
  *  weapon skill adds 0.44% to its blow, from the first point (GEAR-ADDS): the percent here, 0 to 320. Online, mine, never the fists. */
@@ -147,15 +132,10 @@ function climbPastPct(skill, attacker, target, opts) {
   switch (skill) {
     case SKILLS.LongBlade:
     case SKILLS.Archery:
-      return climb * (WEAPON_POTENCY_PER_POINT * 100);
     case SKILLS.Axe:
-    case SKILLS.BluntWeapon: {
-      const share = shareOf(target);
-      if (share === null) return climb * (WEAPON_POTENCY_PER_POINT * 100); // the line unread: the halves' mean (x1.4), the sword's own
-      return (skill === SKILLS.Axe ? share < WEAPON_HALF_LINE : share >= WEAPON_HALF_LINE)
-        ? climb * (WEAPON_HALF_PER_POINT * 100)
-        : 0;
-    }
+    case SKILLS.BluntWeapon:
+      // one rate on every blow: a half-only bonus averaged under a sword's over a whole kill
+      return climb * (WEAPON_POTENCY_PER_POINT * 100);
     default:
       return 0;
   }

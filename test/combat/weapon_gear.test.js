@@ -53,10 +53,10 @@ test('WEAPON-GEAR: every weapon family adds its climb and its gear - the sword, 
   const geared = player(200, 672), trained = player(200), both = player(200, 100);
   for (const w of [sword, bow]) near(weaponPastPct(w, geared, foe, ON), 335.68, `${w.templateIndex}: the climb's 40 and the gear's`);
   near(weaponPastPct(dagger, geared, foe, ON), 295.68, 'the dagger\'s climb is its pace, its gear its blow');
-  near(weaponPastPct(axe, geared, foe, ON), 295.68, 'the axe at full health: its climb pays nothing there, its gear does');
-  near(weaponPastPct(axe, geared, low, ON), 375.68, 'the axe\'s finish and its gear');
+  near(weaponPastPct(axe, geared, foe, ON), 335.68, 'the axe at full health: the sword\'s climb and its gear');
+  near(weaponPastPct(axe, geared, low, ON), 335.68, 'the axe at low health: the same');
   assert.equal(weaponPastPct(sword, trained, foe, ON), 40, 'no gear: MARTIAL2\'s climb, as it was');
-  assert.equal(weaponPastPct(axe, trained, low, ON), 80, 'the axe\'s finish, as it was');
+  assert.equal(weaponPastPct(axe, trained, low, ON), 40, 'the axe\'s climb is the sword\'s');
   near(weaponPastPct(sword, both, foe, ON), 84, '100 of gear on a trained 200 adds, never the greater');
   assert.equal(weaponPastPct(null, geared, foe, ON), 0, 'the fists read their skill in their roll already');
 });
