@@ -120,7 +120,7 @@
   {
     "name": "TBG-moderator-unnamed",
     "file": "server-account/src/devEvents.js",
-    "old": "    ...(dev ? {} : { nr: me.id }),\n",
+    "old": "    ...(dev ? {} : { unrewarded: me.id }),\n",
     "new": "",
     "tests": [
       "test/server/toyboxevent_relay.test.js"
@@ -229,8 +229,8 @@
   {
     "name": "TBG-dragon-share-pays",
     "file": "server/src/dragonFights.js",
-    "old": "!rc.has(e[0]) && e[0] !== body.nr && Number.isInteger(e[1])",
-    "new": "!rc.has(e[0]) && Number.isInteger(e[1])",
+    "old": "        e[0] !== body.nr &&\n",
+    "new": "",
     "tests": [
       "test/server/toyboxunrewarded.test.js"
     ]

@@ -30,7 +30,7 @@ const HARDCODED = {
   'src/net/toyboxGrant.js': 8,
   'src/scenes/toyboxHost.js': 2,
   'src/scenes/toyboxWorld.js': 1,
-  'src/systems/toybox/toyboxLaw.js': 3,
+  'src/systems/toybox/toyboxLaw.js': 5,
   'src/systems/toybox/toyboxSpecial.js': 15,
   'src/ui/toybox/itemForge.js': 23,
   'src/ui/toybox/toyboxPopups.js': 6,

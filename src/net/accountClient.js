@@ -503,6 +503,7 @@ const REFUSAL_WORDS = {
   // the toybox's grant (server-account/src/devToybox.js): its target and the item law's own refusal
   'dev-target-guest': () => t('account.refusal.devTargetGuest', 'A guest account has no mailbox. Grant it to a registered account.'),
   'toybox-unlawful': () => t('account.refusal.toyboxUnlawful', 'The item law refuses this piece.'),
+  'event-limit': () => t('account.refusal.eventLimit', 'Limit has been reached today.'),   // a moderator's daily toybox allowance (devEvents.js)
   // SEAT1a: the seats' registry (server-account/src/townSeats.js)
   'seats-need-account': () => t('account.refusal.seatsNeedAccount', 'The seats are witnessed by registered accounts. Add a username to witness one.'),
   'seats-closed': () => t('account.refusal.seatsClosed', 'The seats are not open yet.'),

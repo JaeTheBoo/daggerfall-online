@@ -24,7 +24,7 @@ const words = (ws, k) => ws.sent.filter((m) => m.t === 'dragon' && (!k || m.k ==
 
 test('UNREWARDED law: a toybox event keeps the account, a bad one is refused, a game hears none; the earners leave it out and the next fighter is first (mutants: the account dropped; a bad one taken; the account kept as an earner)', () => {
   assert.equal(TB_UNREWARDED_RE.source, ID_RE.source, 'the account shape is the identity token\'s');
-  const { ev } = /** @type {any} */ (toyboxStaffEvent({ kind: 'invasion', place: PAST, family: 'orcs', id: 'nr12cd34ef', at: AT, by: 'Moira', nr: 'acct-mod-0001' }));
+  const { ev } = /** @type {any} */ (toyboxStaffEvent({ kind: 'invasion', place: PAST, family: 'orcs', id: 'nr12cd34ef', at: AT, by: 'Moira', unrewarded: 'acct-mod-0001' }));
   assert.equal(validStaffEvent(ev)?.nr, 'acct-mod-0001', 'past the Bay too');
   assert.equal(staffEventFault({ ...ev, nr: 'bad account!' }), 'staffer');
   assert.equal('nr' in /** @type {any} */ (validStaffEvent({ ...ev, tb: 0, fm: 0, go: undefined })), false, 'a plain staff event carries none');
@@ -45,7 +45,7 @@ test('UNREWARDED law: a toybox event keeps the account, a bad one is refused, a 
  *  (peer-0003), one party; `modDeals` whether the moderator dealt enough to earn, else they and Cat earn nothing and are
  *  the hub's party share. Answers what each was paid. */
 async function calledFall(modDeals) {
-  const { ev } = /** @type {any} */ (toyboxStaffEvent({ kind: 'dragon', place: BAY, id: 'dm12cd34ef', at: AT, by: 'Moira', nr: 'acct-peer-0001' }));
+  const { ev } = /** @type {any} */ (toyboxStaffEvent({ kind: 'dragon', place: BAY, id: 'dm12cd34ef', at: AT, by: 'Moira', unrewarded: 'acct-peer-0001' }));
   const o = Law.dragonCalledOf(ev), S = Law.pixelCentreNative(BAY.px, BAY.py);
   const realNow = Date.now;
   let clock = ev.go + 30_000;

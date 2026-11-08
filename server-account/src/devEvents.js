@@ -55,7 +55,7 @@ export async function devStageEvent(ctx, me, env, body) {
     id,
     at: nowS * 1000,
     by,
-    ...(dev ? {} : { nr: me.id }),
+    ...(dev ? {} : { unrewarded: me.id }),
   });
   if ('error' in made) {
     await audit({ kind: String(body?.kind ?? '').slice(0, 16), error: made.error }, 'failed').run();
