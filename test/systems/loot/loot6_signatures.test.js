@@ -54,8 +54,8 @@ test('LOOT6: every record found somewhere - thirty, eight families, two or more 
 });
 
 test('LOOT6: the pick - one roll; no family is exactly the even pick; a family\'s own weigh five to one', () => {
-  const pool = LR.legendariesFor({ group: 'Weapons', templateIndex: 113 });   // a dagger: Wyrmbane, Nightwhisper, Worm's Tooth
-  assert.deepEqual(pool.map((r) => r.id), ['wyrmbane', 'nightwhisper', 'worms-tooth']);
+  const pool = LR.legendariesFor({ group: 'Weapons', templateIndex: 113 });   // a dagger: Wyrmbane, Nightwhisper, Worm's Tooth, Warp-Edge
+  assert.deepEqual(pool.map((r) => r.id), ['wyrmbane', 'nightwhisper', 'worms-tooth', 'warp-edge']);
   for (let i = 0; i < 300; i++) {
     const r = i / 300;
     assert.equal(LR.pickLegendary(pool, null, () => r), pool[Math.floor(r * pool.length)], `no family at ${r}: the even pick`);
@@ -65,8 +65,8 @@ test('LOOT6: the pick - one roll; no family is exactly the even pick; a family\'
   assert.equal(n, 1, 'one roll');
   const tally = new Map();
   for (let i = 0; i < 7000; i++) { const rec = LR.pickLegendary(pool, 'rogue', () => i / 7000); tally.set(rec.id, (tally.get(rec.id) ?? 0) + 1); }
-  assert.ok(Math.abs(tally.get('nightwhisper') / 7000 - 5 / 7) < 0.002, 'the rogue\'s own: five in seven');
-  assert.ok(Math.abs(tally.get('wyrmbane') / 7000 - 1 / 7) < 0.002, 'the rest: one each');
+  assert.ok(Math.abs(tally.get('nightwhisper') / 7000 - 5 / 8) < 0.002, 'the rogue\'s own: five in eight');
+  assert.ok(Math.abs(tally.get('wyrmbane') / 7000 - 1 / 8) < 0.002, 'the rest: one each');
   assert.equal(LR.SIGNATURE_WEIGHT, 5);
 });
 

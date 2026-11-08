@@ -33,6 +33,7 @@
 import '../modsOff.js';   // RRI1: CreateRandomWeapon/Armor roll over the registered custom items too - these pins are DFU's own rolls, the mods off
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { HAND_WRAPS_TEMPLATE } from '../../src/characters/handWrapsIds.js';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -288,7 +289,7 @@ test('LR2: every flavour and every Legendary is priced by DFU\'s own catalogue a
   for (const rec of LR.LEGENDARIES) {
     assert.ok(rec.name && rec.lore, rec.id);
     assert.ok(['Weapons', 'Armor', 'Jewellery'].includes(rec.group));
-    for (const t of rec.templates ?? []) assert.ok(GROUP_TEMPLATE_INDICES[rec.group].includes(t), `${rec.id}: template ${t} is of its group`);
+    for (const t of rec.templates ?? []) assert.ok(GROUP_TEMPLATE_INDICES[rec.group].includes(t) || (rec.group === 'Weapons' && t === HAND_WRAPS_TEMPLATE), `${rec.id}: template ${t} is of its group`);   // the Hand Wraps are a port weapon
     assert.ok(rec.affixes.length >= 3, `${rec.id}: a signature of three or more`);
     for (const a of rec.affixes) {
       const k = LR.AFFIX_KINDS[a.id];
