@@ -3478,7 +3478,7 @@ export class Room {
     // this room must remember it, so the set sweeps itself rather than
     // needing a cron that can silently stop running (F9's lesson, one
     // system over).
-    const sig = m.tok.slice(m.tok.lastIndexOf('.') + 1);
+    const sig = _b64url.encode(_b64url.decode(m.tok.slice(m.tok.lastIndexOf('.') + 1)));   // by its bytes: the text's last character holds bits a reader drops, so one signature has many spellings
     for (const [k, until] of this._spent) { if (until > nowS) break; this._spent.delete(k); }   // SCALE2b: from the oldest, stopping at the first still good - spent tokens arrive in about the order they expire, so a hello no longer walks the whole map
     if (this._spent.has(sig)) return { error: 'token spent' };
     // A BOUND, because a map that only grows is a room that eventually

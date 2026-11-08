@@ -20,7 +20,9 @@ export async function seatPassOf(secret, subtle = globalThis.crypto.subtle) {
   return {
     /** Whether token `tok`, good until `e`, opens a seat: only the first time it is shown. */
     spend(tok, e, nowS) {
-      const sig = tok.slice(tok.lastIndexOf('.') + 1);
+      // Kept by the signature's bytes, not its text: the text's last character holds bits a reader drops, so one
+      // signature has many spellings, and each would open a seat.
+      const sig = Buffer.from(tok.slice(tok.lastIndexOf('.') + 1), 'base64url').toString('base64url');
       for (const [k, until] of spent) {
         if (until > nowS) break;
         spent.delete(k);

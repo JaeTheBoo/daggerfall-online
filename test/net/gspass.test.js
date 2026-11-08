@@ -12,6 +12,14 @@ const NOW = 1_800_000_000;
 const ROOM = 'dungeon:m131233';
 const SEAT = { s: 'acct-one', ci: 'rc000001', room: ROOM, nowS: NOW };
 const sealed = async (secret = SECRET, more = {}) => sealGsPass(await importGsPassKey(secret), { s: 'acct-one', ci: 'rc000001', room: ROOM, id: 'relay0001', e: NOW + 60, ...more });
+/** A token's signature as a minter writes it: 64 bytes, 86 characters. */
+const sigOf = (n) => {
+  const bytes = Buffer.alloc(64);
+  bytes.writeUInt32BE(n);
+  return bytes.toString('base64url');
+};
+/** The same signature spelled another way: its last character's dropped bits set. */
+const respelt = (sig) => sig.slice(0, -1) + { A: 'B', Q: 'R', g: 'h', w: 'x' }[sig.at(-1)];
 
 test('gs pass: a pass opens to its relay id for the account, character and room it was sealed for', async () => {
   const key = await importGsPassKey(SECRET);
@@ -83,16 +91,20 @@ test('seat pass: no secret reads nothing; a malformed one stops the start', asyn
 
 test('seat pass: a token opens one seat until it dies, and the oldest goes past the bound', async () => {
   const reader = await seatPassOf(SECRET);
-  assert.equal(reader.spend('v1.body.sigA', NOW + 300, NOW), true);
-  assert.equal(reader.spend('v1.body.sigA', NOW + 300, NOW + 1), false, 'shown again');
-  assert.equal(reader.spend('v1.other.sigA', NOW + 300, NOW + 1), false, 'the signature is the token\'s own part');
-  assert.equal(reader.spend('v1.body.sigB', NOW + 300, NOW + 1), true, 'another token');
-  assert.equal(reader.spend('v1.body.sigA', NOW + 300, NOW + 300), true, 'remembered only while it lives');
+  const [a, b] = [sigOf(1), sigOf(2)];
+  assert.equal(reader.spend(`v1.body.${a}`, NOW + 300, NOW), true);
+  assert.equal(reader.spend(`v1.body.${a}`, NOW + 300, NOW + 1), false, 'shown again');
+  assert.equal(reader.spend(`v1.other.${a}`, NOW + 300, NOW + 1), false, "the signature is the token's own part");
+  assert.notEqual(respelt(a), a);
+  assert.deepEqual(Buffer.from(respelt(a), 'base64url'), Buffer.from(a, 'base64url'));
+  assert.equal(reader.spend(`v1.body.${respelt(a)}`, NOW + 300, NOW + 1), false, 'the same signature spelled another way');
+  assert.equal(reader.spend(`v1.body.${b}`, NOW + 300, NOW + 1), true, 'another token');
+  assert.equal(reader.spend(`v1.body.${a}`, NOW + 300, NOW + 300), true, 'remembered only while it lives');
 
   const full = await seatPassOf(SECRET);
-  for (let i = 0; i < SPENT_MAX; i++) full.spend(`v1.b.s${i}`, NOW + 300, NOW);
-  assert.equal(full.spend('v1.b.s0', NOW + 300, NOW), false, 'full, and the oldest still held');
-  assert.equal(full.spend('v1.b.new', NOW + 300, NOW), true);
-  assert.equal(full.spend('v1.b.s0', NOW + 300, NOW), true, 'the oldest went to make room');
-  assert.equal(full.spend(`v1.b.s${SPENT_MAX - 1}`, NOW + 300, NOW), false, 'the newest stays');
+  for (let i = 0; i < SPENT_MAX; i++) full.spend(`v1.b.${sigOf(i)}`, NOW + 300, NOW);
+  assert.equal(full.spend(`v1.b.${sigOf(0)}`, NOW + 300, NOW), false, 'full, and the oldest still held');
+  assert.equal(full.spend(`v1.b.${sigOf(SPENT_MAX)}`, NOW + 300, NOW), true);
+  assert.equal(full.spend(`v1.b.${sigOf(0)}`, NOW + 300, NOW), true, 'the oldest went to make room');
+  assert.equal(full.spend(`v1.b.${sigOf(SPENT_MAX - 1)}`, NOW + 300, NOW), false, 'the newest stays');
 });
