@@ -2176,7 +2176,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "bodice": [
      "walk",
@@ -2269,7 +2272,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "boots_adamantium": [
      "walk",
@@ -2284,7 +2290,15 @@
     "boots_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_daedric": [
      "walk",
@@ -2294,7 +2308,15 @@
     "boots_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_ebony": [
      "walk",
@@ -2304,7 +2326,15 @@
     "boots_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_fighters": [
      "walk",
@@ -2314,7 +2344,15 @@
     "boots_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_knights": [
      "walk",
@@ -2329,12 +2367,23 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "boots_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_mages": [
      "walk",
@@ -2344,7 +2393,15 @@
     "boots_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_orcish": [
      "walk",
@@ -2354,12 +2411,28 @@
     "boots_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_thieves": [
      "walk",
@@ -2632,7 +2705,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "challenger_straps": [
      "walk",
@@ -2719,7 +2795,15 @@
     "cuirass_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_daedric": [
      "walk",
@@ -2729,7 +2813,15 @@
     "cuirass_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_ebony": [
      "walk",
@@ -2739,7 +2831,15 @@
     "cuirass_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_fighters": [
      "walk",
@@ -2749,7 +2849,15 @@
     "cuirass_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_knights": [
      "walk",
@@ -2759,7 +2867,15 @@
     "cuirass_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_mages": [
      "walk",
@@ -2769,7 +2885,15 @@
     "cuirass_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_orcish": [
      "walk",
@@ -2779,12 +2903,28 @@
     "cuirass_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_thieves": [
      "walk",
@@ -3061,7 +3201,15 @@
     "face_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_daedric": [
      "walk",
@@ -3071,7 +3219,15 @@
     "face_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_ebony": [
      "walk",
@@ -3081,7 +3237,15 @@
     "face_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_fighters": [
      "walk",
@@ -3110,7 +3274,15 @@
     "face_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_knights": [
      "walk",
@@ -3120,7 +3292,15 @@
     "face_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_mages": [
      "walk",
@@ -3130,7 +3310,15 @@
     "face_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_orcish": [
      "walk",
@@ -3140,12 +3328,28 @@
     "face_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_thieves": [
      "walk",
@@ -3448,7 +3652,15 @@
     "gauntlets_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_daedric": [
      "walk",
@@ -3458,7 +3670,15 @@
     "gauntlets_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_ebony": [
      "walk",
@@ -3468,7 +3688,15 @@
     "gauntlets_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_fighters": [
      "walk",
@@ -3478,7 +3706,15 @@
     "gauntlets_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_knights": [
      "walk",
@@ -3488,7 +3724,15 @@
     "gauntlets_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_mages": [
      "walk",
@@ -3498,7 +3742,15 @@
     "gauntlets_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_orcish": [
      "walk",
@@ -3508,12 +3760,28 @@
     "gauntlets_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_thieves": [
      "walk",
@@ -3533,7 +3801,15 @@
     "greaves_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_daedric": [
      "walk",
@@ -3543,7 +3819,15 @@
     "greaves_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_ebony": [
      "walk",
@@ -3553,7 +3837,15 @@
     "greaves_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_fighters": [
      "walk",
@@ -3563,7 +3855,15 @@
     "greaves_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_knights": [
      "walk",
@@ -3573,7 +3873,15 @@
     "greaves_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_mages": [
      "walk",
@@ -3583,7 +3891,15 @@
     "greaves_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_orcish": [
      "walk",
@@ -3593,12 +3909,28 @@
     "greaves_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_thieves": [
      "walk",
@@ -3635,7 +3967,15 @@
     "helm_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_daedric": [
      "walk",
@@ -3645,7 +3985,15 @@
     "helm_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_ebony": [
      "walk",
@@ -3655,7 +4003,15 @@
     "helm_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_fighters": [
      "walk",
@@ -3682,7 +4038,15 @@
     "helm_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_knights": [
      "walk",
@@ -3692,7 +4056,15 @@
     "helm_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_mages": [
      "walk",
@@ -3702,7 +4074,15 @@
     "helm_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_orcish": [
      "walk",
@@ -3712,12 +4092,28 @@
     "helm_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_thieves": [
      "walk",
@@ -4119,7 +4515,15 @@
     "pauldrons_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_ebony": [
      "walk",
@@ -4129,7 +4533,15 @@
     "pauldrons_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_fighters": [
      "walk",
@@ -4139,7 +4551,15 @@
     "pauldrons_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_knights": [
      "walk",
@@ -4149,7 +4569,15 @@
     "pauldrons_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_mages": [
      "walk",
@@ -4159,7 +4587,15 @@
     "pauldrons_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_orcish": [
      "walk",
@@ -4169,12 +4605,28 @@
     "pauldrons_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_thieves": [
      "walk",
@@ -4189,7 +4641,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "plain_robes": [
      "walk",
@@ -4609,7 +5064,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_long_long_hem": [
      "walk",
@@ -4619,7 +5077,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_long_round": [
      "walk",
@@ -4629,7 +5090,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_long_v": [
      "walk",
@@ -4639,7 +5103,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_short_deep": [
      "walk",
@@ -4649,7 +5116,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_short_long_hem": [
      "walk",
@@ -4659,7 +5129,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_short_round": [
      "walk",
@@ -4669,7 +5142,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shirt_short_v": [
      "walk",
@@ -4679,7 +5155,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "shoes": [
      "walk",
@@ -4689,7 +5168,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "short_skirt_drape": [
      "walk",
@@ -5076,7 +5558,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "tambourine": [
      "play_tambourine"
@@ -5173,7 +5658,15 @@
     "under_chain": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_daedric": [
      "walk",
@@ -5183,7 +5676,15 @@
     "under_dwarven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_ebony": [
      "walk",
@@ -5193,7 +5694,15 @@
     "under_elven": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_fighters": [
      "walk",
@@ -5203,7 +5712,15 @@
     "under_iron": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_knights": [
      "walk",
@@ -5213,7 +5730,15 @@
     "under_leather": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_mages": [
      "walk",
@@ -5223,7 +5748,15 @@
     "under_mithril": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_orcish": [
      "walk",
@@ -5233,12 +5766,28 @@
     "under_silver": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_steel": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_thieves": [
      "walk",
@@ -5253,7 +5802,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "waist_sash": [
      "walk",
@@ -5263,7 +5815,10 @@
      "idle",
      "bow",
      "death",
-     "fallen"
+     "fallen",
+     "breathe",
+     "parry",
+     "warcry"
     ],
     "warhammer_adamantium": [
      "walk",
@@ -7671,7 +8226,15 @@
     "boots_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_dwarven": [
      "walk",
@@ -7786,7 +8349,15 @@
     "boots_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "boots_silver": [
      "walk",
@@ -8206,7 +8777,15 @@
     "cuirass_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_dwarven": [
      "walk",
@@ -8304,7 +8883,15 @@
     "cuirass_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "cuirass_silver": [
      "walk",
@@ -8609,7 +9196,15 @@
     "face_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_dwarven": [
      "walk",
@@ -8726,7 +9321,15 @@
     "face_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "face_silver": [
      "walk",
@@ -9044,7 +9647,15 @@
     "gauntlets_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_dwarven": [
      "walk",
@@ -9142,7 +9753,15 @@
     "gauntlets_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "gauntlets_silver": [
      "walk",
@@ -9209,7 +9828,15 @@
     "greaves_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_dwarven": [
      "walk",
@@ -9307,7 +9934,15 @@
     "greaves_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "greaves_silver": [
      "walk",
@@ -9391,7 +10026,15 @@
     "helm_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_dark": [
      "walk",
@@ -9506,7 +10149,15 @@
     "helm_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "helm_silver": [
      "walk",
@@ -9891,7 +10542,15 @@
     "pauldrons_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_dwarven": [
      "walk",
@@ -9989,7 +10648,15 @@
     "pauldrons_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "pauldrons_silver": [
      "walk",
@@ -11000,7 +11667,15 @@
     "under_daedric": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_dwarven": [
      "walk",
@@ -11098,7 +11773,15 @@
     "under_orcish": [
      "walk",
      "attack_axe",
-     "idle"
+     "idle",
+     "attack_sword",
+     "bow",
+     "breathe",
+     "death",
+     "fallen",
+     "hurt",
+     "parry",
+     "warcry"
     ],
     "under_silver": [
      "walk",
