@@ -11,6 +11,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   `?perf=zones` tiles the frame into passes; `?perf=cpu` splits the main thread into spans. A span closes at the next
   mark, so the span before the present includes the vsync wait. The FPS counter (`src/ui/fpsCounter.js`) shows draws,
   the view-out and shadow draws, the GPU's name, and what holds the frame rate when it is not the default.
+- **A fight online:** `?perf=combat` shows what this player feels of a fight, and turns no GPU meter on
+  (`Server-Combat.md`, Measuring the feel).
 - **Probes:** `tools/frameProbe.mjs` (the real game on SwiftShader, a scene a run) and `tools/frameAb.mjs` (two trees
   compared); `tools/onlineFrameProbe.mjs`; `tools/bootFreezeProbe.mjs` (the boot's long tasks); `tools/owHitchProbe.mjs`
   (the overworld); `tools/compileStallProbe.mjs`; `tools/realGpu/realGpuProbe.mjs` (shader compiles and uploads on a real

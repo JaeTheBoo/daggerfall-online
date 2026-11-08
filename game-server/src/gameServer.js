@@ -19,6 +19,8 @@ import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
 import { createRoomPool, defaultWorkers } from './pool.js';
 import { noteLag, pingSeat } from './seatLag.js';
+import { ThreadFeel, roundTripAnswer, ROUND_TRIPS_HZ } from './seatFeel.js';
+import { take } from './bucket.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { grantFeedFromEnv } from './grantFeed.js';
 import { VITALS_MODES } from './seatVitals.js';
@@ -34,15 +36,30 @@ const { subtle } = globalThis.crypto;
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
 function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant }) {
   const rooms = new RoomTable({ placeOf, log, onGrant });
+  const feel = new ThreadFeel();
+  const seats = new Set();
   const stopTicking = startTicking(rooms, (spent) => {
     log(`rooms ${rooms.size} ticks ${spent.length} p50 ${percentile(spent, 0.5).toFixed(2)} ms p99 ${percentile(spent, 0.99).toFixed(2)} ms`);
+    const felt = feel.line('rooms', seats, reportMs);
+    if (felt) log(felt);
   }, clock, { every: reportMs });
   return {
     rooms,
     join({ ws, room, who, hello }) {
-      const conn = { send: (f) => ws.send(JSON.stringify(f)), close: (code, why) => ws.close(code, why), open: () => ws.readyState === ws.OPEN };
-      const seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals });
-      return { frame: (text) => seatFrame(rooms, seat, text), leave: () => seatLeave(rooms, seat, clock(), log), lag: (ms) => noteLag(seat, ms) };
+      let seat = null;
+      const send = (f) => {
+        const text = JSON.stringify(f);
+        if (seat?.feel) seat.feel.bytes += text.length;
+        ws.send(text);
+      };
+      const conn = { send, close: (code, why) => ws.close(code, why), open: () => ws.readyState === ws.OPEN };
+      seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals, feel });
+      seats.add(seat);
+      const leave = () => {
+        seats.delete(seat);
+        seatLeave(rooms, seat, clock(), log);
+      };
+      return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms) };
     },
     close: stopTicking,
   };
@@ -70,6 +87,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     let seat = null;
     let stopLag = null;
     let helloHeard = false;
+    const roundTrips = { n: ROUND_TRIPS_HZ, at: clock() };
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
     const believe = async (m) => {
@@ -85,8 +103,14 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
 
     ws.on('message', (data, isBinary) => {
       if (isBinary) return close(CLOSE_BAD_HELLO, 'not a frame');
-      // After the hello this thread reads nothing, and makes no promise a frame: the seat's own thread reads it.
-      if (helloHeard) return seat?.frame(String(data));
+      // After the hello this thread reads nothing, and makes no promise a frame: the seat's own thread reads it. A round
+      // trip's ask is answered here, so it measures the road and not a busy room.
+      if (helloHeard) {
+        const text = String(data);
+        const answer = seat && roundTripAnswer(text);
+        if (answer) return take(roundTrips, clock(), ROUND_TRIPS_HZ, ROUND_TRIPS_HZ) ? ws.send(answer) : undefined;
+        return seat?.frame(text);
+      }
       let m = null;
       try {
         m = JSON.parse(String(data));
