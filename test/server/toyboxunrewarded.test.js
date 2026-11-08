@@ -41,7 +41,10 @@ test('UNREWARDED law: a toybox event keeps the account, a bad one is refused, a 
   assert.deepEqual(staffEventEarned(led, { ...ev, nr: undefined }).map((x) => x.acct), ['acct-mod-0001', 'acct-ann-0001'], 'a developer\'s event: everyone');
 });
 
-test('UNREWARDED relay: a called dragon staged by a moderator - its fall signs no receipt for them and one for the fighter beside them; the party share the fall tells the hub passes them by and pays a party-mate (mutants: the cell pays them; the account not told the hub; the share pays them)', async () => {
+/** A called dragon of a moderator's (peer-0001) at its city, fought by them, Ann (peer-0002, who deals) and Cat
+ *  (peer-0003), one party; `modDeals` whether the moderator dealt enough to earn, else they and Cat earn nothing and are
+ *  the hub's party share. Answers what each was paid. */
+async function calledFall(modDeals) {
   const { ev } = /** @type {any} */ (toyboxStaffEvent({ kind: 'dragon', place: BAY, id: 'dm12cd34ef', at: AT, by: 'Moira', nr: 'acct-peer-0001' }));
   const o = Law.dragonCalledOf(ev), S = Law.pixelCentreNative(BAY.px, BAY.py);
   const realNow = Date.now;
@@ -52,7 +55,6 @@ test('UNREWARDED relay: a called dragon staged by a moderator - its fall signs n
     const room = (key) => { const r = world.room(key); r.env.GATE_SIGNING_KEY = RELAY_KEY.pkcs8; return r; };
     const hub = room(SOCIAL_ROOM);
     assert.equal((await takeStaffEventOrder(hub.room, { o: 'sevent', s: 'acct', op: 'start', ev }, clock)).ok, true);
-    // one party: Ann deals, the moderator and Cat stand and deal nothing (each the hub's party share, kin)
     const party = ['acct-peer-0001', 'acct-peer-0002', 'acct-peer-0003'];
     for (const id of party) await hub.room._putAcct(id, { ...((await hub.room._acct(id)) ?? {}), name: id, party: 'pty-a' });
     await hub.room._putParty({ id: 'pty-a', leader: 'acct-peer-0002', members: party, invites: [], away: {}, at: clock });
@@ -66,12 +68,32 @@ test('UNREWARDED relay: a called dragon staged by a moderator - its fall signs n
     const f = r.room._dg.fights.get(Law.dragonFightId(o.w, S.sx, S.sz));
     assert.equal(f?.nr, 'acct-peer-0001', 'the fight keeps whose event it is');
     clock += DRAGON_TICK_MS; if (r.alarm.at != null && clock >= r.alarm.at) await r.fire();
-    f.hp = 5; f.players['acct-peer-0002'].dealt = 1000;
+    f.hp = 5;
+    f.liveMs = 1e9;
+    for (const sub of party) { f.players[sub].dealt = 0; f.players[sub].stoodMs = 0; }
+    f.players['acct-peer-0002'].dealt = 1000;
+    if (modDeals) f.players['acct-peer-0001'].dealt = 1000;
     await r.raw(ann, JSON.stringify({ t: 'dragon', k: 'hit', d: 40, r: 1 }));
-    assert.equal(readDragonReceipt(words(ann, 'rcpt')[0]?.r)?.s, 'acct-peer-0002', 'the fighter is paid');
-    assert.equal(words(mod, 'rcpt').length, 0, 'the moderator is not');
     const kept = (id) => readDragonReceipt(hub.store.get(`${DRAGON_RC_PREFIX}${id}`)?.l?.[0]?.r);
-    assert.deepEqual([kept('acct-peer-0003')?.s, kept('acct-peer-0003')?.x], ['acct-peer-0003', 'stood'], 'a party-mate is shared the kill');
-    assert.equal(kept('acct-peer-0001'), null, 'the moderator is shared nothing');
+    return {
+      ann: readDragonReceipt(words(ann, 'rcpt')[0]?.r)?.s ?? null,
+      modWords: words(mod, 'rcpt').length,
+      modCell: Object.keys(f.rc ?? {}).includes('acct-peer-0001'),
+      mod: kept('acct-peer-0001'),
+      cat: kept('acct-peer-0003') ? [kept('acct-peer-0003').s, kept('acct-peer-0003').x] : null,
+    };
   } finally { Date.now = realNow; }
+}
+
+test('UNREWARDED relay: a called dragon staged by a moderator who dealt - its fall signs no receipt for them, one for the fighter beside them (mutants: the cell pays them; the fight never told whose it is)', async () => {
+  const paid = await calledFall(true);
+  assert.equal(paid.ann, 'acct-peer-0002', 'the fighter is paid');
+  assert.deepEqual([paid.modWords, paid.modCell, paid.mod], [0, false, null], 'the moderator is not');
+});
+
+test('UNREWARDED relay: a moderator who only stood is the party share the fall tells the hub - passed by, while a party-mate who stood is shared the kill (mutants: the account not told the hub; the share pays them)', async () => {
+  const paid = await calledFall(false);
+  assert.equal(paid.ann, 'acct-peer-0002');
+  assert.deepEqual(paid.cat, ['acct-peer-0003', 'stood'], 'a party-mate is shared the kill');
+  assert.equal(paid.mod, null, 'the moderator is shared nothing');
 });

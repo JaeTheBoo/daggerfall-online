@@ -206,6 +206,11 @@ test('a moderator: the six developer tools are greyed and do nothing, Invasion a
     assert.equal(r.btn(id).attrs.title, TOYBOX_DEV_ONLY_TIP, id);
     r.dom.fire(r.btn(id), 'click');
   }
+  // a page script that un-greys a button reaches the host's own refusal
+  for (const id of TOYBOX_DEV_ONLY) {
+    r.btn(id).disabled = false;
+    r.dom.fire(r.btn(id), 'click');
+  }
   await tick();
   assert.deepEqual(r.log, [['cursor']], 'no power set, no forge, no map');
   for (const tag of ['summon', 'teleport']) assert.notEqual(r.popup(tag)?.style.display, 'block', tag);
