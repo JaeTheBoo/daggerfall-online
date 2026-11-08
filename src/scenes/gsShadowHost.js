@@ -71,13 +71,19 @@ export const liveActions = (modes) =>
   (modes?.mode === 'dungeon' ? modes.dungeonCtx?.actions : modes?.mode === 'interior' ? modes.interiorCtx?.actions : null) ?? null;
 
 /**
+ * The room the session's minter keeps the game server under. The server spends a token once in all its rooms, so to
+ * the minter it is one room: a token a hello carried there is never handed to it again.
+ */
+export const GS_TOKEN_ROOM = 'gs';
+
+/**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
  * `modes` is the world's mode machine, read for the level's doors. `entity` is the player whose sheet the hello claims.
  * @param {any} motor @param {() => any} session @param {any} [modes]
  * `feel` hears every frame the socket sends and takes, for the combat feel (combatFeelHost.js).
  * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any, feel?: any }} [opts]
  */
-export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = () => session()?.mintToken?.(GS_TOKEN_ROOM) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null } = {}) {
   if (!url) return null;
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -96,8 +102,14 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   let enforce = false;
   let fixN = 0;
   let fix = null;
-  /** The relay id the server's seat answers to: the hello's, then the last `id` frame's. */
+  /** The relay id the server's seat answers to: the hello's, then the last `id` frame's, and the relay's pass sent with it. */
   let named = null;
+  let passSent = null;
+  /** The relay's pass for this session's id in `room`, from that room's welcome (gsPass.js); null until it comes. */
+  const passOf = (room) => {
+    const p = session()?.gsPass;
+    return p && p.room === room ? p.pass : null;
+  };
   const mirrored = new WeakSet();
   const send = (f) => {
     if (!open) return false;
@@ -146,12 +158,17 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       const sock = new WebSocketImpl(playUrl);
       ws = sock;
       const stats = motor.stats;
-      // The relay id names this player in the server's foes stream, so a foe hunting it is known as its own.
+      // The relay id names this player in the server's foes stream, so a foe hunting it is known as its own. A server
+      // that holds the relay's key takes the id only with the relay's pass for it.
       const id = session()?.id;
       named = typeof id === 'string' ? id : null;
+      passSent = passOf(room);
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello() }));
+      sock.onopen = () => {
+        sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), ...(passSent ? { pass: passSent } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello() }));
+        session()?.mintToken?.opened?.(GS_TOKEN_ROOM, tok);
+      };
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
@@ -166,6 +183,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           fix = null;
           sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
+          if (passSent && frame.id !== undefined && frame.id !== named) log(`[gs] the server did not take the relay's pass for ${named}`);
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
@@ -175,6 +193,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
+        else if (frame.t === 'id' && frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
         vitals.pump(now());
@@ -201,12 +220,17 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     }, (err) => log(`[gs] the token mint failed: ${err?.message ?? err}`));
   };
 
-  /** The session's relay id is no longer the one the seat answers to: the seat takes it on this socket, with no new hello. */
+  /**
+   * The session's relay id, or the relay's pass for it, is not what the seat last heard: the seat is told on this socket,
+   * with no new hello. A pass comes after the hello when the game server's welcome beat the relay's.
+   */
   const renewId = () => {
     const id = session()?.id;
-    if (id === named || !whoIdOf({ id })) return;
+    const pass = passOf(wsRoom);
+    if ((id === named && pass === passSent) || !whoIdOf({ id })) return;
     named = id;
-    ws.send(JSON.stringify({ t: 'id', id }));
+    passSent = pass;
+    ws.send(JSON.stringify({ t: 'id', id, ...(pass ? { pass } : {}) }));
   };
 
   const pump = () => {

@@ -22,7 +22,8 @@ import { loadGameFiles, dungeonLevel, bayLocationOf } from '../../game-server/sr
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { startGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { gsAddressOf, GS_ADDRESS_MAX } from '../../src/net/gsAddress.js';
-import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, MAPS_LANE_MAX, PORT_LANES, PORT_DUNGEON_IDS } from '../../server/src/gsDungeons.js';
+import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, gsPassFor, MAPS_LANE_MAX, PORT_LANES, PORT_DUNGEON_IDS } from '../../server/src/gsDungeons.js';
+import { importGsPassKey, openGsPass } from '../../src/net/gsPass.js';
 import { betaRelayToml, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
 import { wranglerConfig } from '../../infra/relay/relayConfig.mjs';
 import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
@@ -259,6 +260,28 @@ const dungeonModes = (authority = []) => ({
   setDungeonAuthority: (on) => authority.push(on),
   applyDungeonFoes: () => true,
   dungeonCtx: { actions: { collectSaveData: () => [] } },
+});
+
+test('mixed room: with GS_PASS_KEY the welcome carries the relay\'s pass for each seat\'s own id, which the game server opens', async () => {
+  const KEY = 'e5'.repeat(32);
+  const key = await importGsPassKey(KEY);
+  const { seat, joiner } = await pair(CEMETERY, { ...SWITCH, GS_PASS_KEY: KEY });
+  const nowS = Math.floor(Date.now() / 1000);
+  const mine = ofType(seat, 'welcome')[0];
+  const theirs = ofType(joiner, 'welcome')[0];
+  assert.equal(mine.gs, BETA_GS);
+  assert.equal(await openGsPass(key, mine.gp, { s: 'acct-aaaa-0001', room: CEMETERY, nowS }), 'aaaa-0001');
+  assert.equal(await openGsPass(key, theirs.gp, { s: 'acct-bbbb-0002', room: CEMETERY, nowS }), 'bbbb-0002');
+  assert.equal(await openGsPass(key, mine.gp, { s: 'acct-bbbb-0002', room: CEMETERY, nowS }), null, 'one seat\'s pass is no other seat\'s');
+  assert.deepEqual(sessionOf(mine).gsPass, { room: CEMETERY, pass: mine.gp }, 'the session keeps it with its room');
+  assert.equal(sessionOf(ofType((await pair(CEMETERY, SWITCH)).seat, 'welcome')[0]).gsPass, null, 'no key, no pass');
+  assert.equal(ofType((await pair(CEMETERY, { GS_PASS_KEY: KEY })).seat, 'welcome')[0].gp, undefined, 'no game server, no pass');
+  const who = { subject: 'acct-aaaa-0001', ci: null };
+  const env = { ...SWITCH, GS_PASS_KEY: KEY };
+  assert.equal(await openGsPass(key, await gsPassFor(env, who, CEMETERY, 'aaaa-0001', nowS), { s: 'acct-aaaa-0001', room: CEMETERY, nowS: nowS + 3599 }), 'aaaa-0001', 'a pass stands an hour');
+  assert.equal(await gsPassFor(env, who, 'town:m9', 'aaaa-0001'), null, 'a room the game server does not take');
+  assert.equal(await gsPassFor({ ...SWITCH, GS_PASS_KEY: 'not hex' }, who, CEMETERY, 'aaaa-0001'), null, 'a key that is no key');
+  assert.equal(await gsPassFor(env, { ci: null }, CEMETERY, 'aaaa-0001'), null, 'no account');
 });
 
 test('mixed room: the session keeps the address its room\'s welcome names, and none from a relay that names none or a bad one', async () => {

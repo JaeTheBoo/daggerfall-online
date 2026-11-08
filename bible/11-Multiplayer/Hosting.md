@@ -124,6 +124,12 @@ ssh BOX "grep '^GS_GRANT_PUBLIC_KEY=' /srv/dfo/beta/secrets/gs.env" | ssh VPS ba
 it with nothing changed. Until it runs, the service refuses each batch, the game server holds the batches and tries
 again, and saves are judged as if no grant was sent.
 
+**The pass key.** The relay vouches for each player's relay id to the game server with `GS_PASS_KEY`, 32 bytes as
+hex (`Server-Combat.md`, The seat's relay id). `beta-stack.sh` makes it in `relay.env` when there is none and writes
+the game server's copy into `gs.env` from it on every run, so the two never differ. Neither file leaves the dedicated
+box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
+seals no pass, so the game server names no seat.
+
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
 home on the relay, and the home writes to the vault rarely. A change to gold, items or the level goes within 2 s, in
