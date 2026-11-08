@@ -37,7 +37,6 @@ import { REALM_TRADE_KEEP_S } from './realmTrade.js';
 import { itemWorth, lawTemplate } from '../../src/systems/item/itemLaw.js';
 import { isPotion, TEMPLATES } from '../../src/systems/item/itemKinds.js';   // a potion is a bare bottle
 import { potionRecipeByKey } from '../../src/systems/potions.js';
-import { marketAffixesOf } from '../../src/net/marketAffixLaw.js';   // the market's own affix search, one law
 import { liquidWorthOf, REALM_LETTER_TEMPLATE } from '../../src/net/realm/realmGoldLaw.js';
 import { bankTotalOf } from '../../src/net/repairLaw.js';   // STAFF-SET-BANK: the profile's bank, the one sum a bank set reads
 import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
@@ -174,16 +173,13 @@ export function pieceNameOf(o) {
   }
   return Number.isSafeInteger(o?.templateIndex) ? str(lawTemplate(o.templateIndex)?.name) : null;
 }
-/** How many affix lines a row carries at most (lootRarity.js rolls four; the Item Maker writes no more). */
-const ROW_AFFIX_MAX = 8;
-/** A piece's affix lines, short - `[id, param, value]` (lootRarity.js AFFIX_KINDS), what the Inventories'
- *  affix search reads, as the market's Goods read the same lines (marketAffixLaw.js). @param {any} o */
-const affixRowsOf = (o) => (Array.isArray(o?.affixes) ? o.affixes : [])
-  .filter((/** @type {any} */ a) => a && typeof a.id === 'string' && typeof a.value === 'number' && Number.isFinite(a.value))
-  .slice(0, ROW_AFFIX_MAX).map((/** @type {any} */ a) => [a.id.slice(0, 32), a.param ?? null, a.value]);
-/** Whether a row carries every affix line asked, each at least its value (marketAffixLaw.js marketAffixesOf).
- *  @param {any} r @param {ReturnType<typeof marketAffixesOf>} asked */
-export const carriesAffixes = (r, asked) => asked.every((a) => (r.af ?? []).some((/** @type {any[]} */ [id, param, v]) => id === a.id && (param ?? null) === a.param && v >= a.min));
+/** The orders an Inventories read may ask for, each applied to every matching row before the page is cut: by name (A to
+ *  Z), by worth (the dearest first, a listing at its price) and by count (the biggest stack first). */
+export const ITEM_ORDERS = Object.freeze({
+  name: (/** @type {any} */ a, /** @type {any} */ b) => String(a.name ?? '').localeCompare(String(b.name ?? '')),
+  worth: (/** @type {any} */ a, /** @type {any} */ b) => (b.worth ?? b.price ?? 0) - (a.worth ?? a.price ?? 0),
+  count: (/** @type {any} */ a, /** @type {any} */ b) => (b.count ?? 0) - (a.count ?? 0),
+});
 
 /** ONE PIECE AS A ROW: where it lies, which list and place (`li`, `i`: the judge's own address for it), and what it is. */
 function itemRow(/** @type {any} */ it, /** @type {string} */ where, /** @type {number} */ li, /** @type {number} */ i) {
@@ -214,7 +210,6 @@ function itemMore(o) {
     ...(Number.isSafeInteger(o.value) && o.value > 0 ? { value: o.value } : {}),
     ...(Number.isSafeInteger(o.message) && o.message > 0 ? { msg: o.message } : {}),
     ...(o.questItem ? { quest: true } : {}),
-    ...(affixRowsOf(o).length ? { af: affixRowsOf(o) } : {}),
   };
 }
 
@@ -362,7 +357,7 @@ async function sectionsOf(db, defs, body, row, map = (x) => x) {
 }
 
 /** A stored item record (a listing's, a delivery's, a vault slot's, an escrow's) as its name and template. @param {unknown} rec */
-const recOf = (rec) => { const o = objectOf(parse(rec)); return { name: pieceNameOf(o), t: num(o.templateIndex), ...(affixRowsOf(o).length ? { af: affixRowsOf(o) } : {}) }; };
+const recOf = (rec) => { const o = objectOf(parse(rec)); return { name: pieceNameOf(o), t: num(o.templateIndex) }; };
 /** A market row with its item record read. @param {any} r */
 const marketRow = (r) => (r.item ? { ...r, item: recOf(r.item) } : r);
 
@@ -436,27 +431,30 @@ async function tabOf(ctx, env, tab, p, chars, body, row) {
     const res = (/** @type {any} */ x) => /** @type {any[]} */ (x?.results ?? []);
     const held = [
       ...res(stores).map((s) => ({ where: 'stores', char: s.char_id, name: s.material, origin: s.origin, count: s.qty, worth: null })),
-      ...res(vault).map((v) => ({ where: 'vault', char: v.dep_char, guild: { id: v.guild_id, name: v.guild }, slot: v.slot, name: str(v.name) ?? recOf(v.rec).name, t: recOf(v.rec).t, af: recOf(v.rec).af, count: v.count, worth: null })),
-      ...res(listings).map((l) => ({ where: 'escrow', char: l.char_id, listing: l.id, name: l.material ?? recOf(l.item ?? l.piece).name ?? l.provenance, af: l.material ? undefined : recOf(l.item ?? l.piece).af, count: l.units - l.bought, price: l.price, currency: l.currency, worth: null })),
-      ...res(auctions).map((a) => ({ where: 'escrow', char: a.char_id, auction: a.id, name: recOf(a.piece).name ?? a.provenance, af: recOf(a.piece).af, count: 1, price: a.high ?? a.opening, worth: null })),
+      ...res(vault).map((v) => ({ where: 'vault', char: v.dep_char, guild: { id: v.guild_id, name: v.guild }, slot: v.slot, name: str(v.name) ?? recOf(v.rec).name, t: recOf(v.rec).t, count: v.count, worth: null })),
+      ...res(listings).map((l) => ({ where: 'escrow', char: l.char_id, listing: l.id, name: l.material ?? recOf(l.item ?? l.piece).name ?? l.provenance, count: l.units - l.bought, price: l.price, currency: l.currency, worth: null })),
+      ...res(auctions).map((a) => ({ where: 'escrow', char: a.char_id, auction: a.id, name: recOf(a.piece).name ?? a.provenance, count: 1, price: a.high ?? a.opening, worth: null })),
       ...res(orders).map((o) => ({ where: 'escrow', char: o.char_id, order: o.id, name: `gold for ${o.left_units} ${o.material}`, count: 1, worth: o.escrow })),
       ...res(bids).map((b) => ({ where: 'escrow', char: b.char_id, auction: b.auction, name: 'gold for a high bid', count: 1, worth: b.amount + b.courier })),
-      ...res(deliveries).map((d) => ({ where: 'deliveries', char: d.char_id, delivery: d.id, name: recOf(d.item).name ?? d.provenance, af: recOf(d.item).af, why: d.why, arrivesAt: d.arrives_at, count: 1, worth: null })),
+      ...res(deliveries).map((d) => ({ where: 'deliveries', char: d.char_id, delivery: d.id, name: recOf(d.item).name ?? d.provenance, why: d.why, arrivesAt: d.arrives_at, count: 1, worth: null })),
       ...res(gold).map((g) => ({ where: 'market-gold', char: g.char_id, name: 'gold held at the market', count: 1, worth: g.gold })),
-      ...res(wild).map((w) => ({ where: 'escrow', char: w.char_id, wild: w.r, name: recOf(w.rec).name, af: recOf(w.rec).af, until: w.until_s, count: 1, worth: null })),
+      ...res(wild).map((w) => ({ where: 'escrow', char: w.char_id, wild: w.r, name: recOf(w.rec).name, until: w.until_s, count: 1, worth: null })),
     ];
     const where = ITEM_PLACES.includes(body.where) ? body.where : null;
     const q = typeof body.q === 'string' ? body.q.trim().toLowerCase().slice(0, 32) : '';
     const type = typeof body.type === 'string' ? body.type.toLowerCase().slice(0, 32) : '';
     const min = Number.isSafeInteger(body.min) && body.min > 0 ? body.min : 0;
     const quality = Number.isSafeInteger(body.quality) && body.quality > 0 ? body.quality : 0;
-    const affixes = marketAffixesOf(body.affixes);   // up to three lines, every one required, as the Goods'
     const all = [...rows.map((r) => ({ ...r, char: c.id })), ...held].filter((/** @type {any} */ r) => (!where || (where === 'letters' ? r.letter === true : r.where === where))
       && (!q || String(r.name ?? '').toLowerCase().includes(q)) && (!type || String(r.group ?? '').toLowerCase() === type)
-      && (!min || (r.worth ?? 0) >= min) && (!quality || (r.quality ?? 0) >= quality) && carriesAffixes(r, affixes));
+      && (!min || (r.worth ?? 0) >= min) && (!quality || (r.quality ?? 0) >= quality));
+    const order = Object.hasOwn(ITEM_ORDERS, body.order) ? ITEM_ORDERS[/** @type {keyof typeof ITEM_ORDERS} */ (body.order)] : null;
+    if (order) all.sort(order);
+    // the item groups this character holds, unfiltered, for the panel's Type list
+    const groups = [...new Set(rows.map((r) => r.group).filter(Boolean))].sort();
     const from = fromOf(body.from);
     return {
-      ...head, purse: view?.purse ?? null, banks: view?.banks ?? null, items: all.slice(from, from + ITEMS_PAGE),
+      ...head, purse: view?.purse ?? null, banks: view?.banks ?? null, groups, items: all.slice(from, from + ITEMS_PAGE),
       next: from + ITEMS_PAGE < all.length ? from + ITEMS_PAGE : null, total: all.length, findings: (law?.findings ?? []).filter(isPieceFinding),
     };
   }
@@ -601,10 +599,10 @@ export async function staffPlayers(ctx, env, path, body, who, audit) {
     byId ? db.prepare(CHARS_SQL).bind(body.target).all() : null]);
   if ('error' in p) return p;
 
-  // /v1/staff/player { target | name, tab?, char?, section?, from?, where?, q?, type?, quality?, min?, affixes?, days? } - opened (no
+  // /v1/staff/player { target | name, tab?, char?, section?, from?, where?, q?, type?, quality?, min?, order?, days? } - opened (no
   // tab): the summary card, each tab's badge, the tab it opens on and that tab; a tab named: that tab alone. `where`, `q`,
-  // `type`, `quality`, `min` and `affixes` filter the Inventories (ITEM_PLACES; a name; a group; a quality and a worth at
-  // least; up to three affix lines `[{ id, param?, min? }]`, each carried at least that much, marketAffixLaw.js);
+  // `type`, `quality` and `min` filter the Inventories (ITEM_PLACES; a name; a group; a quality and a worth at least), and
+  // `order` (ITEM_ORDERS) sorts them before the page is cut;
   // `days` the Economy's range (1 to ECONOMY_DAYS_MAX, a week else)
   if (path === '/v1/staff/player') {
     const chars = (early ?? await db.prepare(CHARS_SQL).bind(p.id).all())?.results ?? [];

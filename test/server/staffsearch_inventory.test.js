@@ -1,10 +1,9 @@
-// The panel's Inventories searched by the market's own affix lines (marketAffixLaw.js), a potion named
-// as the pack names it (a bottle saved with no name read "(no name)"), and the census finding potions by that word.
+// The panel's Inventories sorted by name, worth or count, a potion named as the pack names it (a bottle saved with no
+// name read "(no name)"), and the census finding potions by that word.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { saveViewOf, pieceNameOf, carriesAffixes } from '../../server-account/src/staffPlayers.js';
+import { saveViewOf, pieceNameOf, ITEM_ORDERS } from '../../server-account/src/staffPlayers.js';
 import { findKinds, kindName, censusTally, _forgetCensusForTests } from '../../server-account/src/staffCensus.js';
-import { marketAffixesOf } from '../../src/net/marketAffixLaw.js';
 import { createPotion } from '../../src/systems/loot/loot.js';
 import { POTION_RECIPES, potionRecipeKey } from '../../src/systems/potionRecipes.js';
 import { potionRecipeByKey } from '../../src/systems/potions.js';
@@ -26,19 +25,11 @@ test('a potion saved with no name is named as the pack names it', () => {
   assert.deepEqual(rows.map((r) => r.name), [`Potion of ${NAME}`, 'Bread']);
 });
 
-test('a row carries its affix lines, and the search asks each at least its value, every line required', () => {
-  const sword = { name: 'Steel Longsword', group: 'Weapons', templateIndex: 120,
-    affixes: [{ id: 'stat', param: 'strength', value: 5 }, { id: 'leech', value: 3 }, { id: 'bad' }] };
-  const [row] = saveViewOf({ items: [sword] }).items;
-  assert.deepEqual(row.af, [['stat', 'strength', 5], ['leech', null, 3]], 'a line of no value is left out');
-  const asked = (/** @type {any[]} */ a) => carriesAffixes(row, marketAffixesOf(a));
-  assert.equal(asked([]), true, 'nothing asked, everything matches');
-  assert.equal(asked([{ id: 'stat', param: 'strength', min: 5 }]), true);
-  assert.equal(asked([{ id: 'stat', param: 'strength', min: 6 }]), false, 'at least its value');
-  assert.equal(asked([{ id: 'stat', param: 'agility' }]), false, 'its param too');
-  assert.equal(asked([{ id: 'stat', param: 'strength' }, { id: 'leech' }]), true);
-  assert.equal(asked([{ id: 'stat', param: 'strength' }, { id: 'leech', min: 4 }]), false, 'every line required');
-  assert.equal(carriesAffixes({ name: 'Bread' }, marketAffixesOf([{ id: 'leech' }])), false, 'a piece of no affixes');
+test('the orders: by name A to Z, by worth and by count the most first', () => {
+  const rows = [{ name: 'b', worth: 5, count: 1 }, { name: 'A', worth: null, price: 9, count: 3 }, { name: 'c', worth: 1, count: 2 }];
+  assert.deepEqual([...rows].sort(ITEM_ORDERS.name).map((r) => r.name), ['A', 'b', 'c']);
+  assert.deepEqual([...rows].sort(ITEM_ORDERS.worth).map((r) => r.name), ['A', 'b', 'c'], 'a listing at its price');
+  assert.deepEqual([...rows].sort(ITEM_ORDERS.count).map((r) => r.name), ['A', 'c', 'b']);
 });
 
 test('the census finds potions by that word, and names the bottle kind plainly', () => {
