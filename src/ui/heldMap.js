@@ -3630,8 +3630,7 @@ export class HeldMapWindow {
     // names past the Bay - was never found.
     const ink = this._tamriel ? tamrielInkFor(this._model) : null;
     const gen = ink ? discoveryGeneration() : 0;   // FIND-FOUND: a place found while the sheet stands is in the box at once
-    // QUEST-FIND (ui/tamrielInk.js tamrielQuestRows): and the quests' places past the Bay, found or not - read each find
-    // (a handful of sites), the index made again only when they move
+    // The quests' places past the Bay, found or not: read on each find (a handful), the index rebuilt only when they change
     const questRows = ink ? tamrielQuestRows(this.deps.questSites?.() ?? []) : [];
     const questKey = questRows.map((r) => `${r.name}@${r.x},${r.y}`).join(';');
     if (this._searchIndex && this._searchIndex.ink === ink && this._searchIndex.gen === gen && this._searchIndex.questKey === questKey) return this._searchIndex;
@@ -3643,7 +3642,7 @@ export class HeldMapWindow {
     for (const row of ink ? tamrielFoundRows(foundMadePlaces()) : []) {
       byName.set(row.name, [...(byName.get(row.name) ?? []), { name: row.name, regionName: row.regionName, pastBay: true, port: row.port, pos: { x: row.x, y: row.y } }]);
     }
-    // QUEST-FIND: a quest's place past the Bay the box does not already hold on that pixel (a listed town, a found farm)
+    // A quest's place the box does not already hold on that pixel (a listed town, a found farm)
     for (const row of questRows) {
       const list = byName.get(row.name) ?? [];
       if (list.some((e) => e.pastBay && e.pos?.x === row.x && e.pos?.y === row.y)) continue;

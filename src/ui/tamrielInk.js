@@ -580,13 +580,10 @@ export function tamrielFoundRows(found) {
   return out;
 }
 
-/** QUEST-FIND (Discord, 2026-11-03: a vampire's letter sent a player to "Kjan Orchard" in Skyrim and the find box had no
- *  such place): THE FIND BOX'S QUEST PLACES PAST THE BAY - a quest's remote site there (a person's home, a dungeon) may be
- *  a countryside place or a lair the player has never found, and the box listed only the found ones (FIND-FOUND), so a
- *  place the journal names could not be looked up at all. In the Bay a farm or a manor is baked discovered (MAPS.BSA's
- *  bit; systems/discovery.js BAKED_KNOWN_TYPES), so the box finds it by name - past the Bay the quest's own site, which
- *  carries its pixel (systems/quest/place.js siteWorldPixel), is its row. `sites` the quests' site details; one name on
- *  one pixel once.
+/** The find box's quest places past the Bay. A quest's remote site there (a person's home, a dungeon) may be a
+ *  countryside place or a lair the player has never found, and the box otherwise lists only found ones, so the place
+ *  the journal names could not be looked up. In the Bay such places are baked discovered and findable by name; past it
+ *  the quest's own site, which carries its pixel, is the row. `sites` the quests' site details; one name per pixel.
  *  @param {Iterable<{ locationName?: string, regionName?: string, worldPixel?: { x: number, y: number } }>} sites */
 export function tamrielQuestRows(sites) {
   const out = [], seen = new Set();
