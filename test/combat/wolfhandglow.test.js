@@ -1,4 +1,4 @@
-// WOLF-GLOW: the Morrowind werewolf's hands glow as the classic claws sprite does. The claws are a held item
+// The Morrowind werewolf's hands glow as the classic claws sprite does. The claws are a held item
 // (systems/lycanthropy.js WERECLAWS_ITEM), so the rig's fists' glow read "a weapon in hand" and handed the wolf's hands
 // none, while the classic claws wore their glow through the art's own ask (glowOf).
 import '../modsOff.js';
@@ -9,7 +9,7 @@ import { inGlowSlot } from '../../src/render/renderer.js';
 import { fpWeaponKey } from '../../src/combat/fpArm.js';
 import { WERECLAWS_ITEM } from '../../src/systems/lycanthropy.js';
 
-test('WOLF-GLOW the wolf\'s hands take the claws\' glow on the Morrowind arm', () => {
+test('the wolf\'s hands take the claws\' glow on the Morrowind arm', () => {
   // the robe's hand rows are the fists' glow ranges
   for (const slot of ['right hand (werewolfrobe)', 'left hand (werewolfrobe)']) assert.equal(inGlowSlot({ slot }, 'hands'), true, slot);
   assert.equal(inGlowSlot({ slot: 'cuirass (werewolfrobe)' }, 'hands'), false, 'the fur is not a hand');
@@ -20,7 +20,7 @@ test('WOLF-GLOW the wolf\'s hands take the claws\' glow on the Morrowind arm', (
   assert.match(rig, /fpArm\.setHandGlow\?\.\(armItem\?\.werecreatureClaws \? glowOf\(armItem\) : /);
 });
 
-test('WOLF-GLOW a peer\'s wolf: its hands wear their weapon aura (their kit\'s weapon piece), and none without one', async () => {
+test('a peer\'s wolf: its hands wear their weapon aura (their kit\'s weapon piece), and none without one', async () => {
   const WG = await import('../../src/systems/weaponGlow.js');
   const { PeerBodies, peerBuildOpts } = await import('../../src/net/peer/peerBodies.js');
   const hand = [];
