@@ -88,10 +88,10 @@ import {
   fillTaxOn,   // MARKET-AUDIT S2
   wearOf,   // INT19: a crafted piece's wear, its record's
   marketPageOf, marketSortOf, marketQualityOf, recipesNamed, marketRecipesOf,   // BOARD-SIFT: a page, its order, a search's recipes
-  searchWords,   // MARKET-SEARCH: a Goods search's words
+  searchWords,   // a Goods search's words
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
-import { marketAffixesOf } from '../../src/net/marketAffixLaw.js';   // MARKET-AFFIX: the Goods searched by affix
+import { marketAffixesOf } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
 import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js';   // INT19: a crafted piece out of its seller's record, and back as it
@@ -231,10 +231,10 @@ const recipeFamilyKeys = (family) => family ? (RECIPE_FAMILY_KEYS.get(family) ??
  *  for a view that lists every recipe and an unknown one too (Auctions), which is unfiltered (null) where nothing
  *  narrows it. */
 const CRAFTED_LISTED = Object.freeze(CRAFTED_FAMILIES.map(([f]) => f));
-/** MARKET-SEARCH: a Goods search's words (marketLaw searchWords), each without its spaces, hyphens and apostrophes as
+/** A Goods search's words (marketLaw searchWords), each without its spaces, hyphens and apostrophes as
  *  GOODS_NAME_SQL reads the name - at most six; none for no search. */
-export const goodsWordsOf = (q) => [...new Set(searchWords(typeof q === 'string' ? q : '').map((w) => w.replace(/[\s\-'’]+/g, '')).filter(Boolean))].slice(0, 6);
-/** MARKET-SEARCH: a listed piece's name as a search reads it - lower case, its spaces, hyphens and apostrophes dropped. */
+export const goodsWordsOf = (query) => [...new Set(searchWords(typeof query === 'string' ? query : '').map((w) => w.replace(/[\s\-'’]+/g, '')).filter(Boolean))].slice(0, 6);
+/** A listed piece's name as a search reads it - lower case, its spaces, hyphens and apostrophes dropped. */
 const GOODS_NAME_SQL = `replace(replace(replace(replace(lower(COALESCE(json_extract(l.item, '$.name'), '')), ' ', ''), '-', ''), '''', ''), '’', '')`;
 function pieceKeys(family, recipes, listed = null) {
   if (family && (typeof family !== 'string' || (listed && !listed.includes(family)))) return '[]';
@@ -795,10 +795,10 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     // Legacy truthy non-string filters match nothing; never pass their objects/arrays to a D1 binding.
     const familyFilter = family ? (typeof family === 'string' ? family : '') : null;
     // BOARD-SIFT: a record goodOf would refuse is left out in the query too (an object's JSON alone), so a page is a page
-    // MARKET-SEARCH (2026-11-08): the pieces by name - every word of the search in the piece's name, read as wordsIn
+    // the pieces by name - every word of the search in the piece's name, read as wordsIn
     // reads it (its spaces, hyphens and apostrophes dropped, so "shortbow" finds a Short Bow); each word bound, never spliced
     const words = goodsWordsOf(findAsked);
-    // MARKET-AFFIX (2026-11-08, src/net/marketAffixLaw.js): and by affix - each line asked carried by the piece, its kind,
+    // And by affix (src/net/marketAffixLaw.js) - each line asked carried by the piece, its kind,
     // its param (none where the kind takes none) and at least its value; every line required. Nothing asked, nothing added.
     const affixes = marketAffixesOf(affixesAsked);
     const binds = [nowS, familyFilter, ...words, ...affixes.flatMap((a) => [a.id, a.param, a.min])];

@@ -331,8 +331,8 @@ export function createMarketBook({
       q.sort ?? '',
       q.recipes ? `r:${q.recipes.join(',')}` : '',
       q.quality ?? 0,
-      q.find ?? '', // MARKET-SEARCH: a Goods search's words - each its own read, kept its minute
-      q.affixes ? `a:${JSON.stringify(q.affixes)}` : '', // MARKET-AFFIX: and its affix lines
+      q.find ?? '', // a Goods search's words - each its own read, kept its minute
+      q.affixes ? `a:${JSON.stringify(q.affixes)}` : '', // and its affix lines
     ].join('|'); // AUDIT SEATS-3 D2: and the board (its cap); MARKET-AUDIT P2: and the account and character (another's My listings was served a minute); BOARD-SIFT: and the page, its order, a search's recipes (AUDIT BOARD-SIFT: one that names none is no read without one) and the least quality
   const pending = new Map();
   /** AUDIT 30 C6: the acts answered so far - a read begun before an act's answer is overtaken by it, and asked again. */

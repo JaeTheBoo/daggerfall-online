@@ -4,7 +4,7 @@ import { standService, T0 } from '../../accountDb.mjs';
 import { goodsWordsOf } from '../../../server-account/src/market.js';
 import { marketAffixLines, marketAffixesOf, MARKET_AFFIX_MAX } from '../../../src/net/marketAffixLaw.js';
 
-// MARKET-SEARCH (2026-11-08): the Goods view searched by the pieces' own names - every word, read without spaces, hyphens
+// the Goods view searched by the pieces' own names - every word, read without spaces, hyphens
 // and apostrophes, bound as data; the count and the page both narrowed (mutants: one word enough; the spaces kept; the
 // search unread; spliced into the SQL)
 test('MARKET-SEARCH Goods by name: every word in the piece\'s name, "shortbow" finds a Short Bow, the count narrowed, a quote is data', async () => {
@@ -38,7 +38,7 @@ test('MARKET-SEARCH Goods by name: every word in the piece\'s name, "shortbow" f
     assert.deepEqual(await ids('iron sword'), [[], 0], 'every word');
     assert.deepEqual(await ids("' OR 1=1 --"), [[], 0], 'the words are data');
     assert.deepEqual(await ids(42), [['bow', 'dai', 'sword'], 3], 'no string: no search');
-    // MARKET-AFFIX: by affix - its kind and param, at least its value, every line asked; a skill's param a number
+    // by affix - its kind and param, at least its value, every line asked; a skill's param a number
     const by = (affixes, find) => ids(find, { affixes });
     assert.deepEqual(await by([{ id: 'stat', param: 'strength' }]), [['dai', 'sword'], 2]);
     assert.deepEqual(await by([{ id: 'stat', param: 'strength', min: 5 }]), [['sword'], 1], 'at least its value');

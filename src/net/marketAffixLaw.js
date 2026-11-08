@@ -1,12 +1,8 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// MARKET-AFFIX (2026-11-08): THE GOODS SEARCHED BY AFFIX - a line picked (a kind, and its attribute, element, skill, foe
-// or group where the kind names one: "Strength", "Fire resistance", "Life leech ..."), and the least value it must carry.
-// The Goods view's filter sends `affixes` - `[{ id, param?, min? }]`, MARKET_AFFIX_MAX of them, every one required - and
-// the service reads each against the listed piece's own `affixes` (server-account/src/market.js, the goods view).
-//
-// Pure: no clock, no DOM, no network. Both ends read it.
-// ═══════════════════════════════════════════════════════════════════
+// The Goods searched by affix: a line picked ("Strength", "Fire resistance", "Life leech") and the least value it must
+// carry. The Goods filter sends `affixes` - `[{ id, param?, min? }]`, at most MARKET_AFFIX_MAX, all required - and the
+// service reads each against the listed piece's own `affixes` (server-account/src/market.js, the goods view).
+// Pure: both ends read it.
 
 import { AFFIX_KINDS, AFFIX_RANGES, affixLabel } from '../systems/loot/lootRarity.js';
 
@@ -44,7 +40,7 @@ export function marketAffixLines() {
 }
 
 /** A line named by its key, or null. */
-export const marketAffixLine = (/** @type {unknown} */ key) => (typeof key === 'string' ? marketAffixLines().find((l) => l.key === key) ?? null : null);
+export const marketAffixLine = (/** @type {unknown} */ key) => (typeof key === 'string' ? marketAffixLines().find((line) => line.key === key) ?? null : null);
 
 /**
  * THE AFFIX LINES A READ ASKS FOR, as the service binds them: `[{ id, param, min }]` - each a known kind with a param it

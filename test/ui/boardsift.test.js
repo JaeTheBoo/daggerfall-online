@@ -333,7 +333,7 @@ test('BOARD-SIFT the Market\'s Crafted controls: each change - a search, the lea
   findField.value = 'Iron Staff'; findField.oninput();
   await rest(350);
   assert.deepEqual([r.asked.at(-1).recipes, r.asked.at(-1).page], [['staff:pine', 'staff:ironwood'], undefined], 'the Pine Staff its row\'s "Iron Staff", the Ironwood its own name - of the family chosen');
-  // the views' choices let go: Auctions opens on its own - MARKET-SEARCH: but for the words searched, which go with it
+  // the views' choices let go: Auctions opens on its own - but for the words searched, which go with it
   await view(r, 'Auctions');
   assert.deepEqual(Object.keys(r.asked.at(-1)).filter((k) => ['page', 'sort', 'recipes', 'quality'].includes(k)), ['recipes'], 'the search carried');
   assert.deepEqual(r.root().querySelectorAll('select').find((s) => s.getAttribute('aria-label') === 'Order').children.map((o) => o.textContent),
@@ -344,7 +344,7 @@ test('BOARD-SIFT the Market\'s Crafted controls: each change - a search, the lea
   await rest(350);
   assert.ok(r.asked.at(-1).recipes.includes('wakizashi:iron'), 'DFU\'s spelling on the row finds the Wakizashi');
   assert.match(r.root().textContent, /No Masterwork of that kind is up for auction\./, 'none found by a search: said of its kind');
-  // MARKET-SEARCH: Goods searched by name too - the words themselves sent (the pieces' own names, no recipe), and carried
+  // Goods searched by name too - the words themselves sent (the pieces' own names, no recipe), and carried
   await view(r, 'Goods');
   assert.deepEqual([r.asked.at(-1).find, 'recipes' in r.asked.at(-1)], ['wakazashi', false]);
   const gf = r.root().querySelectorAll('input').find((n) => n.getAttribute('data-focus') === 'find|goods');
@@ -352,7 +352,7 @@ test('BOARD-SIFT the Market\'s Crafted controls: each change - a search, the lea
   gf.value = 'Long Sword'; gf.oninput();
   await rest(350);
   assert.deepEqual([r.asked.at(-1).find, r.asked.at(-1).page], ['long sword', undefined]);
-  // MARKET-AFFIX: an affix line picked from its list, then the least value it must carry - both sent with the words
+  // an affix line picked from its list, then the least value it must carry - both sent with the words
   const affix = r.root().querySelectorAll('select').find((x) => x.getAttribute('aria-label') === 'Affix');
   assert.equal(affix.children[0].textContent, 'Any affix');
   assert.ok(affix.children.some((o) => o.value === 'stat:strength' && o.textContent === 'Strength'));

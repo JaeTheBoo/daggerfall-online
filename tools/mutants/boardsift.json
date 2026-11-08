@@ -770,7 +770,7 @@
   {
     "name": "BOARD-SIFT-market-a-view-keeps-the-last-ones-filters",
     "file": "src/ui/marketTab.js",
-    "old": "    st.page = 0;\n    st.sort = null;\n    if (word != null) st.query = st.find = word;\n    st.affixes = [null, null, null]; // MARKET-AFFIX: the Goods' own",
+    "old": "    st.page = 0;\n    st.sort = null;\n    if (word != null) st.query = st.find = word;\n    st.affixes = [null, null, null]; // the Goods' own",
     "new": "    if (word != null) st.query = st.find = word;",
     "tests": [
       "test/ui/boardsift.test.js"
@@ -808,7 +808,7 @@
   {
     "name": "MARKET-SEARCH-book-the-key-without-the-words-and-affixes",
     "file": "src/net/marketBook.js",
-    "old": "      q.find ?? '', // MARKET-SEARCH: a Goods search's words - each its own read, kept its minute\n      q.affixes ? `a:${JSON.stringify(q.affixes)}` : '', // MARKET-AFFIX: and its affix lines\n",
+    "old": "      q.find ?? '', // a Goods search's words - each its own read, kept its minute\n      q.affixes ? `a:${JSON.stringify(q.affixes)}` : '', // and its affix lines\n",
     "new": "",
     "tests": [
       "test/net/boardsift_market.test.js"
