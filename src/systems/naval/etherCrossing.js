@@ -31,7 +31,7 @@ import { inBay } from '../../world/tamriel/tamrielFrame.js'; // AUDIT FB1029g SE
 export const CROSS_DAYS = 3;
 /** How often the helm's waters are asked (s). */
 export const CROSS_CHECK_S = 0.5;
-/** VEIL-HOME: a 'home' turned down (or taken back) is asked again after this many checks in the Veil - a minute. */
+/** A 'home' turned down (or taken back) is asked again after this many checks in the Veil - a minute. */
 export const HOME_AGAIN_CHECKS = 120;
 
 /**
@@ -126,11 +126,8 @@ export function crossingWayAt(px, py, landPx, seaPx) {
  *  X1: the host marks it asked only when the box shows; `refused(way)` whether a refusal is said - once in its waters.
  *  SEA-ROWS: told the waters at every check (undefined, unmeasured: nothing); `journey` is Travel Options, null when off.
  *  Waters she comes into under way are the journey's, marked asked; when its `arrived` count moves there, she is asked.
- *  VEIL-HOME (Field: "Stuck in the Eltheric Ocean. Travel back isn't working" - "spun in circles at the border until it
- *  proc'd"): THE VEIL IS THE ONE WAY HOME, a strip VEIL_PX wide at the box's end - so 'home' is the journey's only while
- *  the journey is under way: stopped there by any hand (an enemy, a window, the steering's stop, the player's own) she is
- *  asked, where 'out' stays the journey's until it arrives. And a 'home' turned down, or taken back, is asked again after
- *  HOME_AGAIN_CHECKS checks in the Veil: leaving its waters to be asked again meant 13 km of sea west of it. */
+ *  The Veil is the one way home, so 'home' is the journey's only while it is under way: stopped there by any hand she
+ *  is asked. A 'home' turned down is asked again after HOME_AGAIN_CHECKS, as leaving the Veil to reset it is 13 km. */
 export function createCrossingGate() {
   let asked = null,
     ours = false,
@@ -146,8 +143,8 @@ export function createCrossingGate() {
       if (way !== asked || (ours && (n !== arrivals || (way === 'home' && !under)))) {
         asked = null;
         ours = false;
-      } // left them, or a journey arrived in them - VEIL-HOME: or stopped in the Veil
-      if (asked === 'home' && !ours && ++held >= HOME_AGAIN_CHECKS) asked = null; // VEIL-HOME: turned down there a while ago
+      } // left them, or a journey arrived in them, or stopped in the Veil
+      if (asked === 'home' && !ours && ++held >= HOME_AGAIN_CHECKS) asked = null; // turned down there a while ago
       if (asked !== 'home' || ours) held = 0;
       arrivals = n;
       if (under && way && asked == null) {

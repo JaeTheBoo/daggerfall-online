@@ -73,8 +73,7 @@ test('ETHER-CROSSING the ways: out in the crossing waters, home in the Veil, non
   m.asked('out'); j.arrived = 2;
   assert.equal(m.offer('out', j), false, 'refused in them, an arrival in the same waters asks nothing new');
   assert.equal(createCrossingGate().offer('out', null), true, 'Travel Options off: as it was');
-  // VEIL-HOME (field: "Stuck in the Eltheric Ocean. Travel back isn't working"): the Veil is the way home - a journey
-  // stopped in it, by any hand, is asked; under way still nothing
+  // the Veil is the way home: a journey stopped in it, by any hand, is asked; under way still nothing
   const hj = { isTravelActive: true, arrived: 0 }, v = createCrossingGate();
   assert.equal(v.offer('home', hj), false, 'under way in the Veil: not asked');
   assert.equal(v.offer('home', hj), false, 'still under way: not asked');
