@@ -6674,7 +6674,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (!striker || striker.dead || striker._ownFrom != null || isPuppetFoe(striker)) return null;
     const base = { dmg: Math.max(0, Math.round(Number(damage) || 0)), kind, ...(knockDir ? { d: [q3(knockDir[0]), q3(knockDir[1]), q3(knockDir[2])] } : {}) };
     if (foe.companion != null) return { ...base, fb: 1, ...(striker._ownSeq != null ? { sf: striker._ownSeq } : {}) };
-    if (striker.companion != null) return { ...base, al: 1, ...(striker._ownSeq != null ? { ac: striker._ownSeq } : {}) };
+    if (striker.companion != null) return { ...base, al: 1, ac: (striker._ownSeq ??= ++_ownSeq) };   // numbered at its first blow: a game server finds the companion by it
     return null;
   }
   /** AUDIT CC-E1: my companion's blow on the room's foe while another hosts it - to the host as an ally's (its foe turns on him). */

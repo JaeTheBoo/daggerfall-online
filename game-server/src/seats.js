@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, readGsShot, readGsCast, readGsReflect, readGsClaim, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsReflect, readGsClaim, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { interiorKeyParts } from './interiors.js';
@@ -134,6 +134,12 @@ function readFrame(rooms, seat, text) {
     if (!hit) return seat.close(CLOSE_BAD_FRAME, 'bad hit');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.hit(seat, hit);
+  }
+  if (m.t === 'ally') {
+    const blow = readGsAlly(m);
+    if (!blow) return seat.close(CLOSE_BAD_FRAME, 'bad ally');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.allies.blow(seat, blow);
   }
   if (m.t === 'cast') {
     const cast = readGsCast(m);

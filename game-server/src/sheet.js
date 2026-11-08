@@ -120,6 +120,8 @@ function standNoRecord(seat, { who, hello, refused, log }) {
  * @param {any} seat @param {{ who: any, hello: { sheet?: unknown }, read: any, log: (line: string) => void }} deps
  */
 export function standSheet(seat, { who, hello, read, log }) {
+  // The species of the record's companions, whose blows the server rolls (allyBlows.js). A seat with none has none.
+  seat.companions = read?.record?.companions ?? null;
   if (read?.record?.sheet) {
     seat.sheet = read.record.sheet;
     seat.sheetFrom = 'record';
@@ -130,6 +132,7 @@ export function standSheet(seat, { who, hello, read, log }) {
     if (sheet && sheet !== seat.sheet) {
       seat.sheet = sheet;
       seat.sheetFrom = 'record';
+      seat.companions = answer.record.companions ?? null;
       log(`sheet: ${seat.name}'s record came after the welcome and is its sheet now`);
     } else if (!sheet && answer.refused) standNoRecord(seat, { who, hello, refused: true, log });
   });

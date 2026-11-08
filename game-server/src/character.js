@@ -12,6 +12,7 @@ import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '.
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
+import { recordCompanions } from './allyBlows.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -53,7 +54,7 @@ export function stockSheet() {
  * judge its casts) and the bonus places of room loot it spent, or null when the save does not restore. A stock spell
  * in its book is the SPELLS.STD record read from the game files at `arena2`. The book is the one the server casts
  * from (spellBook.js heldBook), and `spells` counts the spells it dropped and held. The sheet's powers count as its
- * player's own (`servedPlayer`, ownPowers.js), online.
+ * player's own (`servedPlayer`, ownPowers.js), online. `companions` holds the species of the record's companions.
  * @param {string} saveText @param {{ arena2?: string|null }} [opts]
  */
 export async function recordStats(saveText, { arena2 = null } = {}) {
@@ -85,7 +86,7 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   entity.peer = true;
   const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);
   const spells = { dropped, held };
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent };
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
 }
 
 /**

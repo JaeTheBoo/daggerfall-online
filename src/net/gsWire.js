@@ -2,7 +2,7 @@
 // The game server's own frames, shared by the client that sends them and the server that reads them.
 // A movement frame is one call the client made to its PlayerMotor's update: the server replays the
 // same calls, so an honest client and the server land in the same place.
-import { hitPoisonOf, FOE_SEQ_MAX, FOE_LEVEL_MAX } from './wire.js';
+import { hitPoisonOf, FOE_SEQ_MAX, FOE_LEVEL_MAX, FOE_TYPE_MAX } from './wire.js';
 import { NUMBER_BODY_PARTS } from '../systems/armorMaterials.js';
 import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
@@ -141,6 +141,19 @@ export function readGsHit(/** @type {any} */ frame) {
   if (frame.dmg != null && !(finite(frame.dmg) && frame.dmg >= 0)) return null;
   const kind = /** @type {'melee'|'arrow'|'spell'} */ (frame.kind ?? 'melee');
   return { i: frame.i, kind, dmg: Math.min(GS_HIT_DMG_MAX, frame.dmg ?? 0), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+}
+
+/**
+ * A companion's swing at one of the server's foes, as a client's `ally` frame carries it: the foe `i` (with `xs` a
+ * rest's encounter), the companion's number on its owner's own lane `n`, its species `m` and its feet `f`. It carries
+ * no damage: the server rolls the blow from the species. Null for anything malformed.
+ * @returns {{ i: number, n: number, m: number, f: number[], xs?: true }|null}
+ */
+export function readGsAlly(/** @type {any} */ frame) {
+  if (!frame || !servedFoe(frame) || !count(frame.n) || frame.n < 1 || frame.n > FOE_SEQ_MAX) return null;
+  if (!count(frame.m) || frame.m > FOE_TYPE_MAX) return null;
+  if (!Array.isArray(frame.f) || frame.f.length !== 3 || !frame.f.every((axis) => finite(axis) && Math.abs(axis) < COORD_MAX)) return null;
+  return { i: frame.i, n: frame.n, m: frame.m, f: frame.f.slice(), ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
 const uint32 = (/** @type {unknown} */ value) => Number.isInteger(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) <= 0xffffffff;
