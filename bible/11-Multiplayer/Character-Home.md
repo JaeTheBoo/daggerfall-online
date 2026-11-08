@@ -77,6 +77,7 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `lent { n, lease, seq }` | home | What waited is committed. The act runs under this lease and sequence. |
 | `acted { n, seq }` | page | The act is over, at the sequence it answered. |
 | `back { n, seq }` | home | The home read the record again and holds it at `seq`. |
+| `own { evs }` | home | The game server's events the home just applied to its owned copy (`Server-Character.md`). The page reads nothing in it yet. |
 | `lost { why }` | home | A newer checkout, a death or a ban took the character, or `elsewhere`: the player took another character. Close 4410. |
 | `bye` | both | The page leaves. The home commits, gives the lease back, says `bye` and closes 1000. |
 
@@ -120,6 +121,11 @@ reads, the act's change with it. A lease not given back within a minute is taken
 **Only the home checkpoints.** A checkout marks its lease as a home's (`lease_home`). The account service refuses a
 plain checkpoint under that lease with `home`, so a page cannot go around its home. Acts, a death and a wedding still
 run under it. A tab's join takes a new lease, and the mark goes with the old one.
+
+**The owned copy.** Beside the save, the home keeps a copy of the save's values that only a server's word moves: the
+game server's events, at the relay's door, and what a lent act changed on the record. In each group the relay's
+`ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save.
+`Server-Character.md` has the copy, the events, the door and the modes.
 
 ### The page
 
@@ -206,6 +212,8 @@ A home left at its old process would wake there under a checkout the new owner r
   its `ACCOUNTS` binding, or `VAULT_URL` where it has none.
 - The account service: the same `VAULT_KEY` secret, and `IDENTITY_PUBLIC_KEY` to verify a checkout's token.
 - The page: `?charhome=1` on its address.
+- The door for the game server's events: `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` on the relay. Without them
+  it answers `gs-closed`. The relay setting `ownMode` puts groups in `measure` (`Server-Character.md`).
 
 ## The steps
 

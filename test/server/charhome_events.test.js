@@ -12,7 +12,13 @@ import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { standService } from '../accountDb.mjs';
+import { createHomeFeed } from '../../game-server/src/homeFeed.js';
+import { openFeedLog } from '../../game-server/src/feedLog.js';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { freshSave, layRecord } from '../realmSeat.mjs';
+import { ownDigestOf } from '../../tools/ownDigest.mjs';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-event-pins';
@@ -215,6 +221,30 @@ test('home events: under measure each difference is logged once, and again when 
   env.OWN_MODE = '';
 });
 
+test('home events: the digest reads every line the home logs under measure', async () => {
+  const { env, player, seat, ck, post } = await stood();
+  const a = await player('Brenna', freshSave({ name: 'Brenna', goldPieces: 50 }));
+  const { home, ws } = await seat(a);
+  const save = freshSave({ name: 'Brenna', goldPieces: 150, items: [{ templateIndex: 131, material: 1, stackCount: 20 }] });
+  env.OWN_MODE = 'measure';
+  const lines = await logged(async () => {
+    await ck(home, ws, 1, save);
+    await post([{ s: 1, ci: a.character, k: 'loot', gold: 100 }, { s: 2, ci: a.character, k: 'kill', t: 3, l: 2 }]);
+    await ck(home, ws, 2, save);
+    await home._lose('elsewhere');
+  });
+  env.OWN_MODE = '';
+  assert.equal(lines.length, 4, lines.join('\n'));
+  const d = ownDigestOf(lines);
+  assert.deepEqual(d.unread, []);
+  assert.equal(d.lines, 4);
+  const [c] = d.characters;
+  assert.equal(c.id, a.character);
+  assert.deepEqual(c.open.map((x) => [x.g, x.own, x.page]), [['items', 0, 20]]);
+  assert.equal(d.groups.gold.agreed, 1);
+  assert.deepEqual(d.leaves, { leaves: 1, events: 2, loot: 1, use: 0, kill: 1, death: 0, open: 1 });
+});
+
 test('home events: what a lent act changed on the record moves the copy, the events that came meanwhile kept', async () => {
   const { S, player, seat, post } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
@@ -246,4 +276,33 @@ test('home events: the owned copy and its sequences survive a restart', async ()
   const body = await r.json();
   assert.equal(body.applied, 1, 'the first was applied before the restart');
   assert.equal(again.held.owned.own.gold.purse, 87);
+});
+
+test('home events: the game server\'s home feed reaches the door, and what a restart sends again lands once', async (t) => {
+  const { env, gs, player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home } = await seat(a);
+  const dir = mkdtempSync(join(tmpdir(), 'home-feed-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const fetch = (url, init) => gsEvDoor(new Request(url, init), env);
+  const feedOf = (store) => createHomeFeed({ url: 'https://relay', key: gs.privateKey, audience: 'beta', fetch, store, log: () => {}, waitMs: 5, reportMs: 0 });
+  // A run whose disk never hears the door took them: a stop between the answer and the mark.
+  const leaky = openFeedLog(join(dir, 'homes.log'), { log: () => {} });
+  leaky.took = () => {};
+  const first = feedOf(leaky);
+  first.push({ ci: a.character, k: 'loot', gold: 30, item: null });
+  first.push({ ci: a.character, k: 'use', u: { [SKILLS.Running]: 4 } });
+  first.push({ ci: null, k: 'use', u: { [SKILLS.Running]: 1 } });
+  await first.flush();
+  await first.close(10);
+  assert.deepEqual([first.stats().sent, first.stats().applied, first.stats().unseated], [2, 2, 1]);
+  assert.equal(home.held.owned.own.gold.purse, 80);
+  const uses = home.held.owned.own.skills.uses[SKILLS.Running];
+  const second = feedOf(openFeedLog(join(dir, 'homes.log'), { log: () => {} }));
+  assert.equal(second.producer, first.producer, 'the producer is kept with the log');
+  await second.flush();
+  await second.close(10);
+  assert.deepEqual([second.stats().sent, second.stats().applied], [2, 0], 'sent again, applied once');
+  assert.equal(home.held.owned.own.gold.purse, 80);
+  assert.equal(home.held.owned.own.skills.uses[SKILLS.Running], uses);
 });

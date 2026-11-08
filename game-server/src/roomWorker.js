@@ -15,7 +15,7 @@ import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, emptyKeepMs, reportMs, passKey = null } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null } = workerData;
 const clock = () => performance.now();
 // The relay's pass is read here as well as on the main thread: a seat's `id` frame comes to the seat's own thread.
 // Frames posted meanwhile wait in the port until its listener stands.
@@ -28,6 +28,8 @@ let logs = [];
 let keeps = [];
 /** The takes the rooms' loot granted since the last turn, for the main thread's feed (grantFeed.js). */
 let granted = [];
+/** What the seats' characters did since the last turn, for the main thread's feed to their homes (homeFeed.js). */
+let evented = [];
 let flushing = false;
 
 const flush = () => {
@@ -35,16 +37,18 @@ const flush = () => {
   const turn = { q: out, logs };
   if (keeps.length) turn.keeps = keeps;
   if (granted.length) turn.grants = granted;
+  if (evented.length) turn.evs = evented;
   try {
     parentPort.postMessage(turn);
   } catch {
-    // a keep or a grant that cannot be copied to the main thread is lost, never the turn's frames
-    parentPort.postMessage({ q: out, logs: [...logs, `worker ${index}: ${granted.length} grants and ${keeps.length} keeps could not be sent`] });
+    // a keep, a grant or an event that cannot be copied to the main thread is lost, never the turn's frames
+    parentPort.postMessage({ q: out, logs: [...logs, `worker ${index}: ${granted.length} grants, ${evented.length} events and ${keeps.length} keeps could not be sent`] });
   }
   out = [];
   logs = [];
   keeps = [];
   granted = [];
+  evented = [];
 };
 const soon = () => {
   if (flushing) return;
@@ -79,7 +83,11 @@ const onGrant = (grant) => {
   granted.push(grant);
   soon();
 };
-const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
+const onEvent = (ev) => {
+  evented.push(ev);
+  soon();
+};
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();

@@ -7,6 +7,7 @@ import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { tickTactics } from '../../src/ai/tacticsClock.js';
 import { tickBossClock } from '../../src/systems/bossTraits.js';
 import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
+import { sendUses } from './seatEvents.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -30,7 +31,7 @@ export class Room {
       },
       () => {},
     );
-    /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void, shadow?: { step: (nowMs: number) => void, queue?: any[] }, feel?: import('./seatFeel.js').SeatFeel | null }>} */
+    /** @type {Map<string, { account: string, name: string, send: (m: object) => void, close: (code: number, why: string) => void, shadow?: { step: (nowMs: number) => void, queue?: any[] }, feel?: import('./seatFeel.js').SeatFeel | null, events?: any }>} */
     this.players = new Map();
     this.emptySince = null;
     /** The room's foes, when the server runs them (foes.js); null when the clients do. */
@@ -39,7 +40,8 @@ export class Room {
     this.kept = null;
   }
 
-  /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order. */
+  /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order.
+   *  The skill uses each seat made go to its home last (seatEvents.js). */
   step(nowMs) {
     this.tick++;
     for (const player of this.players.values()) {
@@ -48,6 +50,7 @@ export class Room {
     }
     if (this.foes) this.stepFoes(nowMs);
     this.level?.actions?.update(SIM_TICK_MS / 1000);
+    for (const player of this.players.values()) if (player.events) sendUses(player, nowMs);
   }
 
   /** The foes step, and what changed of them and of the loot goes to every seat that has been welcomed. */
@@ -62,12 +65,12 @@ export class Room {
 
 export class RoomTable {
   /**
-   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onGrant?: ((grant: object) => void) | null, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms }} [opts]
+   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onGrant?: ((grant: object) => void) | null, onEvent?: ((ev: object) => void) | null, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms }} [opts]
    * where a new room's level comes from, the log, what each take the rooms' loot grants is handed to (grantFeed.js),
-   * what each dropped room's keep is handed to (a worker's main thread), how long an empty room stands, and the keeps
-   * this table holds.
+   * what each event a seat's character makes is handed to (seatEvents.js, for homeFeed.js), what each dropped room's
+   * keep is handed to (a worker's main thread), how long an empty room stands, and the keeps this table holds.
    */
-  constructor({ placeOf = () => null, log = console.log, onGrant = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms() } = {}) {
+  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms() } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
@@ -77,6 +80,8 @@ export class RoomTable {
     this.faults = new Map();
     /** Called once a granted take, never awaited; nothing when no feed records them. */
     this.onGrant = onGrant ?? (() => {});
+    /** Called once an event, never awaited; null when no feed takes them, and then no seat counts any. */
+    this.onEvent = onEvent;
     this.onKeep = onKeep;
     this.emptyKeepMs = emptyKeepMs;
     this.kept = kept;

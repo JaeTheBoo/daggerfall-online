@@ -1,0 +1,101 @@
+// The game server's feed to the characters' homes on the relay (server/src/characterHome.js gsEvDoor, src/net/gsEvLaw.js):
+// the loot its rooms grant, and the skill uses, kills and deaths of its seats (seatEvents.js). Each event takes this
+// server's producer id and its next sequence as it is pushed, and a home applies each sequence of a producer once, so
+// an event sent twice costs nothing. The engine is the grant feed's (grantFeed.js createFeed), its queue kept on disk
+// under GS_FEED_DIR. The producer id and the sequences are kept with the log's mark, a block of sequences at a time,
+// so a restart goes on past every sequence the last run could have handed out.
+import { sealGsEvs, gsEvValid, GS_EV_PATH, GS_EV_SIG_HEADER, GS_EV_BATCH_MAX, GS_EV_ITEM_MAX_BYTES, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
+import { gsGrantAudienceOf, GS_GRANT_AUDIENCE_LIVE } from '../../src/net/gsGrantLaw.js';
+import { importReceiptKey } from '../../src/net/gate/gateReceipt.js';
+import { createFeed } from './grantFeed.js';
+import { openFeedLog } from './feedLog.js';
+
+/** How many sequences one write of the log's mark keeps: a restart starts past the block it was in. */
+export const HOME_SEQ_BLOCK = 10_000;
+
+const { subtle: defaultSubtle } = globalThis.crypto;
+
+/** A fresh producer id, 16 hex digits. */
+const mintProducer = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+/** A grant (loot.js) as the loot event its character's home applies: its gold, or its piece. */
+export const lootEventOf = (/** @type {any} */ grant) => (grant && typeof grant === 'object' ? { ci: grant.ci ?? null, k: 'loot', gold: grant.gold, item: grant.item ?? null } : null);
+
+/**
+ * The feed to the homes at `url` (the relay), signing with `key` for `audience` as the grant feed does. Answers the
+ * feed (grantFeed.js createFeed) and its `producer`. `push(ev)` takes one event `{ ci, k, ... }` as the rooms make it;
+ * one with no realm character is counted and sent nowhere.
+ * @param {Parameters<typeof createFeed>[1]} options
+ */
+export function createHomeFeed(options) {
+  const store = options.store ?? null;
+  const meta = store?.meta ?? {};
+  const producer = typeof meta.p === 'string' && GS_EV_PRODUCER_RE.test(meta.p) ? meta.p : mintProducer();
+  let seq = Number.isSafeInteger(meta.seqTo) && Number(meta.seqTo) > 0 ? Number(meta.seqTo) : 0;
+  let seqTo = seq;
+  const next = () => {
+    seq++;
+    if (seq > seqTo) {
+      seqTo = seq + HOME_SEQ_BLOCK - 1;
+      if (store) {
+        store.meta = { ...store.meta, p: producer, seqTo };
+        store.keepMeta();
+      }
+    }
+    return seq;
+  };
+  /** The fields the law reads, in a record of their own, a piece copied, and the event's sequence. */
+  const wire = (/** @type {any} */ ev) => {
+    if (ev.ci == null) return null;
+    /** @type {any} */
+    const rec = { s: next(), ci: ev.ci, k: ev.k };
+    if (ev.k === 'loot') {
+      rec.gold = ev.gold;
+      if (ev.item != null) rec.item = globalThis.structuredClone(ev.item);
+    } else if (ev.k === 'use') rec.u = { ...ev.u };
+    else if (ev.k === 'kill') {
+      rec.t = ev.t;
+      rec.l = ev.l;
+    }
+    return rec;
+  };
+  /** @type {import('./grantFeed.js').FeedSpec} */
+  const spec = {
+    name: 'home feed',
+    far: 'the homes',
+    noun: 'events',
+    off: 'home feed: off (no GS_GRANT_KEY or GS_HOME_URL): the homes hear nothing from this server',
+    path: GS_EV_PATH,
+    header: GS_EV_SIG_HEADER,
+    batchMax: GS_EV_BATCH_MAX,
+    maxBytes: GS_EV_MAX_BYTES,
+    itemMaxBytes: GS_EV_ITEM_MAX_BYTES,
+    valid: gsEvValid,
+    seal: (recs, key, o) => sealGsEvs(recs, key, { ...o, producer }),
+    wire,
+    counts: { applied: 0, unheld: 0 },
+    took(answer, { counts }) {
+      counts.applied += Number(answer?.applied) || 0;
+      counts.unheld += Number(answer?.unheld) || 0;
+      counts.bad += Number(answer?.bad) || 0;
+    },
+    report: (c, waiting) =>
+      `home feed: taken ${c.taken} sent ${c.sent} applied ${c.applied} unheld ${c.unheld} waiting ${waiting} dropped ${c.dropped + c.stale} bad ${c.bad + c.rejected} no character ${c.unseated}`,
+  };
+  return { ...createFeed(spec, options), producer };
+}
+
+/**
+ * The feed the environment asks for: GS_HOME_URL, the relay that holds the homes, and the grant feed's key and audience
+ * (grantFeed.js grantFeedFromEnv, which says what is wrong with either). Its queue is kept under GS_FEED_DIR when that
+ * is set. Off with no URL, no key, a bad one, or an audience that is no name.
+ * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void }} [options]
+ */
+export async function homeFeedFromEnv(env, { log = console.log } = {}) {
+  const raw = env.GS_GRANT_KEY ?? '';
+  const url = env.GS_HOME_URL ?? '';
+  const audience = gsGrantAudienceOf(env);
+  const key = raw && url && audience ? await importReceiptKey(raw, { subtle: defaultSubtle }) : null;
+  const store = key && env.GS_FEED_DIR ? openFeedLog(`${env.GS_FEED_DIR}/homes.log`, { log }) : null;
+  return createHomeFeed({ url, key, audience: audience ?? GS_GRANT_AUDIENCE_LIVE, log, store });
+}

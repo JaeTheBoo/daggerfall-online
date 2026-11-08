@@ -130,6 +130,17 @@ the game server's copy into `gs.env` from it on every run, so the two never diff
 box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
 seals no pass, so the game server names no seat.
 
+**The homes' door.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
+public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
+into `relay.env`, so the relay never holds an older half. It runs the game server with
+`GS_HOME_URL=http://127.0.0.1:8400`, the first relay process, and `GS_FEED_DIR=/srv/dfo/beta/state/gs-feed`, where
+both feeds keep their queues. A relay without the key answers `gs-closed`, and the game server keeps the events and
+tries again. The homes' measure is read from the relays' journal, in the app's folder:
+
+```sh
+journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
+```
+
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
 home on the relay, and the home writes to the vault rarely. A change to gold, items or the level goes within 2 s, in

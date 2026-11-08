@@ -1,0 +1,174 @@
+# The server's character
+
+Where the server decides what a realm character holds. A character's home (`Character-Home.md`) keeps an **owned
+copy** of its save's values beside the save. Only what a server saw moves the copy: the game server's events, and
+the acts the vault ran under the home's lease. Each value group runs in a **mode**. Under `page` the home commits the
+page's save as it comes. Under `measure` it commits the same save, and logs where the save differs from the copy.
+No group is enforced yet: the page's save is still what the vault keeps.
+
+Daggerfall Unity has no server: the player's own entity tallies its skill uses (`PlayerEntity.TallySkill`) and
+writes its own save. Here the game server counts the uses it sees by the page's own rules, and the home keeps the
+count. That is a departure the multiplayer game needs, and every rule it counts by is the page's.
+
+## The owned copy
+
+`src/net/realm/ownedFields.js` holds the copy's shape and its arithmetic, with no game rule in it. `ownOf` reads a
+copy off a save:
+
+| Group | What the copy holds | Its keys in the log |
+| --- | --- | --- |
+| `gold` | the purse, and the sum of the bank accounts | `purse`, `bank` |
+| `items` | every piece the save possesses, counted | a piece's ledger key, or `t<template>:<material>` for a plain piece |
+| `skills` | each skill's value and its uses toward the next raise | `v<slot>` a value, `u<slot>` its uses |
+| `level` | the level, the maximum health and the eight attributes | `level`, `hp`, `s.<attribute>` |
+| `spells` | the spellbook | `i<index>` a book spell, `c<hash>` a made one |
+| `standing` | each faction's reputation | `f<faction id>` |
+
+Beside the groups, `seen` counts the kills and deaths the server credited, which the save keeps nowhere.
+
+**When it moves.** The home reads a fresh copy off the record each time it checks the character out. It keeps the
+copy under its own storage key, so an event writes the copy alone. An event moves it (`applyOwn`). An act moves it
+by what the act changed: when the home lends its lease it reads the record, and when the act is over it reads the
+record again, and the difference goes on the copy (`ownShift`). A checkpoint never moves it.
+
+## The game server's events
+
+The game server tells each realm character's home what it saw (`game-server/src/seatEvents.js`,
+`game-server/src/homeFeed.js`). A seat with no realm character sends nothing.
+
+| Event | When it goes | What makes it |
+| --- | --- | --- |
+| `loot { gold }` or `loot { item }` | at once | each take the room grants (`lootEventOf`) |
+| `use { u: { <skill>: <count> } }` | at most once a second for a seat, and when it leaves | the skill uses below |
+| `kill { t, l }` | at once | a foe the seat is credited with: its kind and its level |
+| `death` | at once | the seat's count calls its death, under `GS_VITALS=enforce` only |
+
+**The uses** are counted as the page counts them. An accepted melee blow and each arrow loosed count the weapon's
+skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. A foe's blow in reach of the seat,
+or its arrow on the seat, counts Dodging, hit or miss. A cast counts the school of each effect the cost table knows
+(`hostMagic.js` `tallyCastSkills`). The movement replay (`shadow.js`) counts each jump, a Running use each quarter
+second of a run, and a Swimming use each game minute of a swim. One event holds at most 10,000 uses of a skill.
+
+**What a use does.** The home adds it to the copy's uses. Nothing on the server raises a skill yet: the page still
+raises its own, and the measure compares its uses with the server's.
+
+## The door
+
+The relay takes the events at `POST /v1/gs/ev` (`server/src/characterHome.js` `gsEvDoor`, the law in
+`src/net/gsEvLaw.js`). A batch is `{ v, at, p, evs }`: `p` is the producer, 16 hex digits, and each event carries its
+sequence `s` and its realm character `ci`. The game server signs it with `GS_GRANT_KEY` over `gs-ev1`, the
+environment, and the body. A grant batch is signed over `gs-grant1`, so neither passes for the other.
+
+| Answer | Why |
+| --- | --- |
+| 200 `{ ok, homes, applied, unheld, bad }` | Every home named took its events. `unheld`: homes that hold no character. `bad`: events that are none. |
+| 400 `gs-shape` | Not a batch, or its sequences do not rise. |
+| 403 `gs-signature`, `gs-stale` | A signature that fails, or a batch signed more than 10 minutes away. `gs-stale` gives the relay's `now`. |
+| 404 | Homes are off (`CHAR_HOME`). |
+| 405 | Not a POST. |
+| 413 `gs-shape` | Past 256 KiB. |
+| 503 `gs-closed` | No public key or no audience on the relay. |
+| 503 `homes` | A home did not take its events within 5 seconds. The game server sends the batch again. |
+
+**A home applies an event once.** It keeps the last sequence it applied from each producer. It applies an event
+only past that sequence, and only for the character it holds, then keeps the copy and tells the page
+`{ t: 'own', evs }`. The page reads nothing in that frame yet. A home that holds no character answers
+`held: false` and spends the events: the next checkout reads the vault's record afresh.
+
+## The feed on disk
+
+The game server's two feeds, the grants for the account service and the events for the homes, share one engine
+(`game-server/src/grantFeed.js` `createFeed`). Each keeps its queue in an append-only file under `GS_FEED_DIR`:
+`grants.log` and `homes.log` (`game-server/src/feedLog.js`). A record is written before its first send. A mark in
+`<file>.at` moves past it once the far end answered it, or the feed dropped it. At a start, what the file holds past
+the mark goes first. The file is written again when nothing is owed, or when it reaches 4,096 lines and four times
+what is owed. A disk that fails is said once, and the feed goes on in memory.
+
+**Sequences survive a restart.** The home feed keeps its producer and its sequence block in the mark file. It takes
+sequences 10,000 at a time (`HOME_SEQ_BLOCK`), so a restart starts past every sequence the last run could have used.
+What a restart sends again then applies once. Without `GS_FEED_DIR` the queues are in memory only, and a restart
+loses what waits.
+
+## The modes
+
+The relay setting `ownMode` (`src/net/relayCfg.js`; the Worker's `OWN_MODE` where the hub says nothing) sets each
+group's mode (`ownModesOf`). `page` or `measure` sets every group. Pairs set some: `gold:measure,items:measure`
+measures those two, and the rest stay `page`. A word the home does not know reads as `page`, so `enforce` reads as
+`page` until it is built. A home asks the hub again each `RELAY_CFG_TTL_MS`, so a change needs no deploy.
+
+**The measure.** At each checkpoint, a home with a group in `measure` compares the save with its copy (`ownDiff`). It
+logs a difference when it appears or changes, and again when it is gone, so a held difference is said once. Each
+group lists 64 differences at most.
+
+| Line | When |
+| --- | --- |
+| `own: <id> <group> <key>: the server holds X, the page Y` | A difference appears or changes. |
+| `own: <id> <group>: N more differences` | A group has more than 64. |
+| `own: <id> <group> <key>: agrees again` | A difference is gone. |
+| `own: <id> left after N events from the game server (loot, use, kill, death), K differences open` | The home lets a character go that it measured. |
+
+**Reading it.** `tools/ownDigest.mjs` reads those lines from the relay's journal and counts them by group, by key and
+by character (`Hosting.md`, The homes' door). Under `measure`, every gain the server did not see is a difference: a
+quest's reward, outdoor loot, a skill the page tallied that the game server does not count. A digest is read group by
+group, against what the server can see today.
+
+## The switches
+
+- The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's
+  address. Without the key or the address, the home feed is off and says so once. `GS_FEED_DIR` keeps both queues
+  on disk.
+- The relay: `CHAR_HOME = "on"`, with `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` for the door, and `ownMode`.
+
+## Code and tests
+
+- `src/net/realm/ownedFields.js` - the owned copy: `ownOf`, `applyOwn`, `ownShift`, `ownDiff` and `ownModesOf`, and
+  `ownEventValid`, which the door and the game server's feed both ask.
+- `src/net/gsEvLaw.js` - a batch of events and its signature: `sealGsEvs` on the game server, `openGsEvs` on the relay.
+- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`.
+- `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent.
+- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, and `lootEventOf`.
+- `game-server/src/grantFeed.js` - `createFeed`, the engine both feeds run on.
+- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in.
+- `tools/ownDigest.mjs` - the measure's digest.
+- `test/net/ownedfields.test.js` - a save read group by group, each event, each difference and its cap, an act's
+  change, and the modes read from the setting.
+- `test/net/gsevlaw.test.js` - a batch's signature for its environment, a grant batch that does not pass for one, and
+  a batch's shape.
+- `test/server/charhome_events.test.js` - over the real vault: the door, an event applied once, a forged batch, the
+  measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
+- `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
+  replay's run and jump, and the events from a room worker.
+- `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
+  the door's answer, and the feed off.
+- `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a cut line, the rewrite, a
+  disk that fails, and the grant feed over it.
+- `test/tooling/owndigest.test.js` - the digest's states, its caps and its command line.
+
+## Departures
+
+- **An off-hand blow** counts whole on the server. The page weighs it as a fraction of a swing.
+- **Backstabbing and the parkour moves** (the vault, the leap, the mantle) are not counted.
+- **A kill** is counted only. Renown for it stays with the account service.
+- **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands.
+- **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.
+
+## Open
+
+- One home that does not answer makes the door answer 503, and the game server sends the whole batch again. The other
+  homes apply nothing twice, but the batch waits on the slow home.
+- A checkout reads a fresh copy and forgets the producers' sequences. An event sent again after the character came
+  back applies a second time. Only an event no answer reached is sent again, so this is rare.
+- A difference carries no reason. The page's change log, with a reason for each change, comes with the record's
+  groups (phase 3).
+- The game server reads its seat's record from the account service, not from the home.
+
+## The phases
+
+| Phase | What | State |
+| --- | --- | --- |
+| 1 | Identity: the relay's pass for a seat's relay id, one seat a token, private credit frames | built |
+| 2 | One writer: the event door, the owned copy, the modes and the feed on disk | built |
+| 2 | One writer: the game server reads the seat's record from the home, and the bypasses close | next |
+| 3 | The record, one group at a time: the change log, the judge, then `enforce` group by group | later |
+| 4 | Health and fights between players from the server's numbers | later |
+| 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |

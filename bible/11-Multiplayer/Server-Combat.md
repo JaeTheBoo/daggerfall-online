@@ -999,6 +999,12 @@ The room calls `onGrant` with the grant, and the main thread's feed copies it, b
 with `GS_GRANT_KEY` for `GS_GRANT_AUDIENCE` and sends it off the tick. The service writes each grant once, keyed by
 its uid (`server-account/src/gsGrants.js`), which the piece keeps in the client's save.
 
+**The homes' events.** The main thread also tells each realm character's home what its seat did: each grant, the
+skill uses its rooms counted, each kill, and a death under enforce (`game-server/src/homeFeed.js`,
+`game-server/src/seatEvents.js`). `Server-Character.md` has the events and the relay's door for them. With
+`GS_FEED_DIR`, both feeds keep their queues in files there (`game-server/src/feedLog.js`). A game server that
+starts again sends first what the last run left.
+
 **The checkpoint.** At the next checkpoint a granted piece whose core is unchanged is witnessed once: the budget
 charges nothing for it, and the ledger holds it as the grantee's. Granted gold and stacks are witnessed at their
 worth. A purse or a stack whose grant comes after the save that showed it pays that save's charge back at the next

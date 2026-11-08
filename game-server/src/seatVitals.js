@@ -22,6 +22,7 @@ import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
+import { tellDeath } from './seatEvents.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes. */
 export const VITALS_MODES = Object.freeze(['measure', 'enforce']);
@@ -291,6 +292,8 @@ export class RoomVitals {
     L.dead = true;
     L.hp = 0;
     L.deaths++;
+    // Under enforce the count's death is the character's, and its home hears of it.
+    if (this.enforce) tellDeath(L.seat);
     if (told) return;
     const w = this._word(L, 0);
     this.room.log(`vitals: ${name} in ${this.room.key} died on the server's count (${why})`);

@@ -23,6 +23,7 @@ import { ThreadFeel, roundTripAnswer, ROUND_TRIPS_HZ } from './seatFeel.js';
 import { take } from './bucket.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { grantFeedFromEnv } from './grantFeed.js';
+import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { VITALS_MODES } from './seatVitals.js';
 import { seatPassOf } from './seatPass.js';
 import { whoIdOf } from '../../src/net/wire.js';
@@ -36,8 +37,8 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, passOpen }) {
-  const rooms = new RoomTable({ placeOf, log, onGrant });
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen }) {
+  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent });
   const feel = new ThreadFeel();
   const seats = new Set();
   const stopTicking = startTicking(rooms, (spent) => {
@@ -68,21 +69,18 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
 }
 
 /**
- * Starts a game server on `host` (every address when unset); resolves once it listens. `port` 0
- * picks a free one. `nowMs` is the token clock; `clock` the tick's. `seatOf` reads a player's record
- * and home (character.js createSeatSource); without it the hello's stats stand. With `workers` above
- * 0 that many room workers hold the rooms, each reading `setup` ({ arena2, places, accountUrl }) in
- * place of `placeOf` and `seatOf`. The tick's log lines come every `reportMs`. `enforce` makes every
- * shadow correct what it flags (shadow.js), and the welcome says so. `foes` (GS_FOES=1) makes the
- * server run the foes of each dungeon it lays out from the game files (foes.js), and the welcome says so. `vitals`
- * (GS_VITALS) is how the foes' rooms count each seat's health: `measure` or `enforce` (seatVitals.js). `onGrant`
- * takes each take the rooms' loot grants (grantFeed.js), on this thread whichever thread holds the room.
+ * Starts a game server on `host` (every address when unset), resolving once it listens; `port` 0 picks a free one.
+ * `nowMs` is the token clock, `clock` the tick's. `seatOf` reads a seat's record (character.js createSeatSource), else
+ * the hello's stats stand. With `workers` above 0, room workers hold the rooms and read `setup` ({ arena2, places,
+ * accountUrl }) for `placeOf` and `seatOf`. The welcome says `enforce` (each shadow corrects what it flags) and `foes`
+ * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health (seatVitals.js). `onGrant` takes each
+ * loot grant and `onEvent` each skill use, kill and death of a seat's character, on this thread. Lines every `reportMs`.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', onGrant = null, passKey = null }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', onGrant = null, onEvent = null, passKey = null }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, passKey: pass ? passKey : null }, log, reportMs, onGrant }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, passOpen: pass?.open ?? null });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen: pass?.open ?? null });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
@@ -192,14 +190,24 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const vitals = vitalsFromEnv(process.env.GS_VITALS);
   // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before
   const feed = await grantFeedFromEnv(process.env, { url: setup.accountUrl });
+  // The same key signs what the server decides for the characters' homes on the relay at GS_HOME_URL: each grant's
+  // loot, and its seats' skill uses, kills and deaths
+  const homes = await homeFeedFromEnv(process.env);
+  const onGrant =
+    feed.on || homes.on
+      ? (grant) => {
+          feed.push(grant);
+          homes.push(lootEventOf(grant));
+        }
+      : null;
   const passKey = process.env.GS_PASS_KEY || null;
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant: feed.on ? feed.push : null, passKey });
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
     gs.close()
-      .then(() => feed.close())
+      .then(() => Promise.all([feed.close(), homes.close()]))
       .then(() => process.exit(0));
   });
 }
