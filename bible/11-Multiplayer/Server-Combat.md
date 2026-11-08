@@ -96,6 +96,13 @@ path. With every foe alive, a tick costs about 2.3 ms at p50 and 3.5 ms at p95, 
 With half the foes dead and every container opened, it costs about 1.0 ms at p50 and 2.1 ms at p95. The missiles
 add under 0.1 ms at p50. The box was near idle while it ran.
 
+**The cost with every check on.** The same room, with each seat's lag at 100 ms, so each wind-up at a seat is held
+(A foe's blow). Each seat strikes once a second with a Shock dagger, its shafts carry a Shock bow's spell, and it sends
+a report every fifth tick to its health count under `enforce` (A seat's vitals). With every foe alive and 64 missiles
+in the air, a tick costs about 2.3 ms at p50 and 3.6 ms at p95, against 2.3 ms and 3.5 ms with none of these. With
+half the foes dead it costs about 1.0 ms and 2.1 ms, as without. With half the seats dead it costs about 1.6 ms at
+p50, since no foe hunts them and the server refuses what they send.
+
 ## A melee blow
 
 A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects with. The server reads it with
@@ -467,8 +474,8 @@ loop sleeps, still answers inside `VIT_ACK_MS`. A gift goes up through `servedCa
 **The cost.** Measured on the box in the castle with 8 seats, spells, shots and loot all on (The cost of a full
 room). Each seat sends a report every fifth tick, which claims a guard on each blow it saw. A tick costs about what it
 cost without the count: 2.3 ms at p50 and 3.8 ms at p95 with every foe alive under `enforce`, against 2.3 ms and 3.7 ms
-without. With half the foes dead it is 0.9 ms and 2.0 ms, as without. With half the seats dead it costs about 1.5 ms at
-p50, since no foe hunts them. Only a count at 0 is stepped each tick.
+without. With half the foes dead it is about 0.9 ms and 2.1 ms, as without. With half the seats dead it costs about
+1.5 ms at p50, since no foe hunts them. Only a count at 0 is stepped each tick.
 
 ## Shots
 
