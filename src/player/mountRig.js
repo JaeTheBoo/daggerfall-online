@@ -39,6 +39,7 @@ import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { RidingAnimator, loadRidingArt, ridingRect, ridingLook, RIDING_VOLUME_SCALE } from '../systems/riding.js';
 import { ridingFrame } from '../systems/horse/rideForge.js';
 import { createRideHands } from '../systems/horse/rideHands.js';   // the rider's hands on the reins, over the forged ride
+import { createRideMotion } from '../systems/horse/rideMotion.js';   // the forged ride's stride, turns and fidgets
 import { fistArmourOf } from '../combat/fistArmour.js';   // the forged ride's frame for the gait, or the classic picture's
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
 import { ownMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the mount look I wear over it
@@ -146,7 +147,9 @@ export function createMountRig({
   setPitchFloorProvider(() => (enhancedRiding?.() && isHorseRide(player.transportMode) && !paused() ? _terrainAngle + RR_RIDING.pitchMaxOffset : null));   // AUDIT-RR2 G26: the else arm (`IsGamePaused || !IsRiding`, :122-131) resets PitchMaxLimit every frame
   let art = null;                          // TR2: the four CFA frames of the mount under you, or the forged ride's
   /** The rider's gait, which picks the forged ride's frames: still, walking, or else galloping. */
-  const gaitNow = () => ({ standing: !!player.standing, walking: !!player.rideWalking });
+  const motion = createRideMotion();
+  /** The rider's gait and the forged ride's shot this frame (rideMotion.js), which pick the frames. */
+  const gaitNow = () => ({ ...motion.now(), standing: !!player.standing, walking: !!player.rideWalking });
   const reins = createRideHands({ renderer, palette });
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
   // AUDIT DRAGON: its takeoff is the dragon's own roar (a Dragonling's bark an octave down, scenes/dragonHost.js's voice),
@@ -260,6 +263,7 @@ export function createMountRig({
         walking: !!player.rideWalking,   // HORSE-WALK: the walk's slow clop and its slower nod
         soundVolume: ridingVolumeScale(),   // AUDIT-TO1 J1: 0 for the length of an accelerated journey
       });
+      motion.step(dt, { frame: r.frame, standing: !!player.standing, yaw: lookYaw?.() ?? null, paused: ridePaused, walking: !!player.rideWalking });
       const horse = horseVolume();   // HORSE-VOL: the Audio tab's Horse Volume - the neigh, the voices and the hooves alike
       // HORSE-VOICE: with the port's own sounds on, the neigh's moment says a voice of the horse's mood and the hooves
       // follow the ground - off, DFU's neigh and clop exactly
@@ -316,7 +320,7 @@ export function createMountRig({
         onUiScreen(renderer, ui, () => {   // RETRO-UI: drawn in the pillarbox
           renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, tint);
           if (lift) drawNeckBand(lift, rect, art, r, tint);   // RR2: and the gap under it is filled
-          reins.draw(rect, art, r.frame, gaitNow(), tint, fistArmourOf(playerEntity?.equip?.slots));
+          reins.draw(rect, art, motion.now(), tint, fistArmourOf(playerEntity?.equip?.slots));
         });
       }
       return r;

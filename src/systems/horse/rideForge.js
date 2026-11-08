@@ -17,42 +17,71 @@ import { RUN_SETS } from '../../combat/runForge.js';
 
 /** Where the frames are served from. */
 export const RIDE_FORGE_DIR = 'art/ride/';
-/** Each gait's frames: the stand's one, and the walk's and the gallop's four, the animator's clock's. */
+/** Each gait's frames (fpride.py `GAITS`): the stand's one, and the walk's and the gallop's four, the riding animator's
+ *  clock's. */
 export const RIDE_GAITS = Object.freeze({ stand: 1, walk: 4, gallop: 4 });
+/** The ways a gait's frame is also drawn turned: the horse's head into a turn to the rider's left or right. */
+export const RIDE_TURNS = Object.freeze(['L', 'R']);
+/** The standing fidgets and their frames (fpride.py `FIDGETS`): an ear flicked, named by its side of the screen. */
+export const RIDE_FIDGETS = Object.freeze({ earL: 3, earR: 3 });
 /** The one canvas every frame is cut on: as wide as the horse reaches on the screen in any frame, from the highest row
  *  it reaches to the screen's foot (fpride.py `canvas_of`). */
-export const RIDE_CANVAS = Object.freeze({ width: 170, height: 130 });
+export const RIDE_CANVAS = Object.freeze({ width: 226, height: 117 });
 
-/** Frame `k` of `gait`, as served. */
-export const rideFrameFile = (gait, k) => `${RIDE_FORGE_DIR}RIDE_${gait}-${k}.png`;
+/** A shot's key: frame `k` of `strip` (a gait or a fidget), turned `turn` ('' none), as fpride.py names it. */
+export const rideShotKey = (strip, k, turn = '') => `${strip}-${k}${turn ? `_t${turn}` : ''}`;
+/** Every shot the ride is drawn in, in fpride.py's order: each gait's frames as they are and turned either way, then
+ *  each fidget's. */
+export const rideShotKeys = () => [
+  ...Object.entries(RIDE_GAITS).flatMap(([gait, n]) =>
+    Array.from({ length: n }, (_, k) => ['', ...RIDE_TURNS].map((turn) => rideShotKey(gait, k, turn))).flat(),
+  ),
+  ...Object.entries(RIDE_FIDGETS).flatMap(([name, n]) => Array.from({ length: n }, (_, k) => rideShotKey(name, k))),
+];
 
-/** Frame `k` of `gait`'s coat map, as served: each coat pixel's texel of the 3D horse's coat, its column in red and its
- *  row in green, drawn where the coat shows (not the mane). */
-export const rideCoatFile = (gait, k) => `${RIDE_FORGE_DIR}RIDE_${gait}-${k}_uv.png`;
+/** A shot's frame, as served. */
+export const rideFrameFile = (key) => `${RIDE_FORGE_DIR}RIDE_${key}.png`;
+/** A shot's coat map, as served: each coat pixel's texel of the 3D horse's coat, its column in red and its row in green,
+ *  drawn where the coat shows (not the mane). */
+export const rideCoatFile = (key) => `${RIDE_FORGE_DIR}RIDE_${key}_uv.png`;
+/** A shot of the cart, as served: the same eye and shots, the horse in the Small Cart's driving harness. */
+export const cartFrameFile = (key) => `${RIDE_FORGE_DIR}CART_${key}.png`;
+export const rideFrameFiles = () => rideShotKeys().map(rideFrameFile);
+export const rideCoatFiles = () => rideShotKeys().map(rideCoatFile);
+export const cartFrameFiles = () => rideShotKeys().map(cartFrameFile);
 
-/** Every forged frame, as served. */
-export const rideFrameFiles = () =>
-  Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => rideFrameFile(gait, k)));
-/** The cart's frame `k` of `gait`, as served: the same eye and gaits, the horse in the Small Cart's driving harness. */
-export const cartFrameFile = (gait, k) => `${RIDE_FORGE_DIR}CART_${gait}-${k}.png`;
-/** Every forged frame of the cart, as served. */
-export const cartFrameFiles = () =>
-  Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => cartFrameFile(gait, k)));
-/** Every forged frame's coat map, in the frames' order. */
-export const rideCoatFiles = () =>
-  Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => rideCoatFile(gait, k)));
-/** The rider's right hand on its rein in frame `k` of `gait` (rideHands.js), as served: `set` an armour set's gauntlets
- *  (`_Iron`), none the leather glove's. */
-export const rideHandsFile = (gait, k, set = null) =>
-  `${RIDE_FORGE_DIR}RIDE_${gait}-${k}_hands${set ? `_${set}` : ''}.png`;
-/** Every hands frame, the leather glove's and each set's the running hands wear, each set's in the frames' order. */
-export const rideHandsFiles = () =>
-  [null, ...RUN_SETS].flatMap((set) =>
-    Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => rideHandsFile(gait, k, set))),
-  );
-/** The hands' one canvas: centred on the screen's middle, from the highest row a hand reaches to the screen's foot
- *  (fpreins.py), so the right hand mirrored over the same box is the left. */
-export const RIDE_HANDS_CANVAS = Object.freeze({ width: 332, height: 65 });
+/** The hands, each the screen's right ('R') or left ('L'): the left drawn as a right hand and turned back about the
+ *  screen's middle (rideHands.js). Each fist pose (fpreins.py `POSES`): still, the walk's and the gallop's four beats
+ *  of the rider's own give, and the steering hand's draw ('steerIn') and give ('steerOut'). */
+export const RIDE_SIDES = Object.freeze(['R', 'L']);
+export const FIST_POSES = Object.freeze([
+  'stand-0',
+  ...['walk', 'gallop'].flatMap((gait) => [0, 1, 2, 3].map((beat) => `${gait}-${beat}`)),
+  'steerIn',
+  'steerOut',
+]);
+/** The beat each hand plays its give a stride (fpreins.py `PHASE`): the left a beat behind the right. */
+export const FIST_PHASE = Object.freeze({ R: 0, L: 1 });
+/** The fist pose `side`'s hand holds in shot `strip`-`k` turned `turn` (fpreins.py `pose_of`): steering in a turn,
+ *  the stride's beat on the move (a beat a frame), else still. */
+export function fistPoseOf(strip, k, turn, side) {
+  if (turn) return turn === side ? 'steerIn' : 'steerOut';
+  if (strip === 'walk' || strip === 'gallop') return `${strip}-${(k + FIST_PHASE[side]) % 4}`;
+  return 'stand-0';
+}
+/** A shot's rein of `side`'s hand, as served: the rein alone, from the fist to the bit, the horse held out. */
+export const reinFile = (key, side) => `${RIDE_FORGE_DIR}REIN_${key}_${side}.png`;
+/** A fist pose of `side`'s hand, as served: `set` an armour set's gauntlets (`_Iron`), none the leather glove's. */
+export const fistFile = (pose, side, set = null) => `${RIDE_FORGE_DIR}FIST_${pose}_${side}${set ? `_${set}` : ''}.png`;
+export const reinFiles = () => rideShotKeys().flatMap((key) => RIDE_SIDES.map((side) => reinFile(key, side)));
+/** A set's fists (the leather glove's for none), every pose of each hand. */
+export const fistFilesOf = (set = null) =>
+  RIDE_SIDES.flatMap((side) => FIST_POSES.map((pose) => fistFile(pose, side, set)));
+/** Every hand's frame: the reins, then the leather glove's fists and each set's the running hands wear. */
+export const rideHandsFiles = () => [...reinFiles(), ...[null, ...RUN_SETS].flatMap((set) => fistFilesOf(set))];
+/** The hands' one canvas: centred on the screen's middle, from the highest row a fist or a rein reaches to the screen's
+ *  foot (fpreins.py), so a right hand's frame turned back over the same box is the left's. */
+export const RIDE_HANDS_CANVAS = Object.freeze({ width: 390, height: 65 });
 /** Every file the forged ride is served as. */
 export const rideForgeFiles = () => [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()];
 
@@ -147,7 +176,7 @@ export async function fetchRideFrame(file) {
  * or its coat map will not load or is not the canvas's size, so the classic picture stands in. Where the 3D horse's coat
  * will not load, a look is dyed as the classic picture is. `cart` loads the cart's frames instead, never dyed (riding.js
  * `ridingLook`), so they have no coat maps. `fetchArt`, `decode` and `coat` are the doors a test comes through.
- * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], gaits: Record<string, any[]>, look: number, records: string[] } | null>}
+ * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], shots: Record<string, any>, gaits: Record<string, any[]>, look: number, records: string[] } | null>}
  */
 export async function loadRideForgeArt(
   palette,
@@ -191,28 +220,33 @@ export async function loadRideForgeArt(
     if (!dye) c32 = recolorHorse(c32, look, { bottomFirst: false, legs: false, tack: false });
     return renderer.uploadTexture('img', records[i], c32, { clamp: true });
   });
-  const gaits = {};
-  let at = 0;
-  for (const [gait, n] of Object.entries(RIDE_GAITS)) {
-    gaits[gait] = frames.slice(at, at + n);
-    at += n;
-  }
+  const keys = rideShotKeys();
+  const shots = Object.fromEntries(keys.map((key, i) => [key, frames[i]]));
+  const gaits = Object.fromEntries(
+    Object.entries(RIDE_GAITS).map(([gait, n]) => [
+      gait,
+      Array.from({ length: n }, (_, k) => shots[rideShotKey(gait, k)]),
+    ]),
+  );
   return {
     forged: true,
     fileName: RIDE_FORGE_DIR,
     width: RIDE_CANVAS.width,
     height: RIDE_CANVAS.height,
     frames,
+    shots,
     gaits,
     look,
     records,
   };
 }
 
-/** The picture a mount shows this frame: a forged ride's stand while still, its walk's or its gallop's frame at the
- *  animator's `frame` on the move; the classic picture's `frame` of its four. */
-export function ridingFrame(art, frame, { standing = false, walking = false } = {}) {
+/** The picture a mount shows this frame. A forged ride shows the shot the ride's motion names (`now.key`,
+ *  rideMotion.js), else its stand while still and its walk's or its gallop's frame at the animator's `frame` on the
+ *  move; the classic picture shows its `frame` of four. */
+export function ridingFrame(art, frame, { standing = false, walking = false, key = '' } = {}) {
   if (!art?.gaits) return art?.frames?.[frame];
+  if (key && art.shots?.[key]) return art.shots[key];
   const strip = standing ? art.gaits.stand : walking ? art.gaits.walk : art.gaits.gallop;
   return strip[standing ? 0 : frame % strip.length];
 }

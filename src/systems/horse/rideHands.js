@@ -1,9 +1,10 @@
 // @ts-check
-// The rider's hands on the reins in first person: the right fist round its rein to the Courser's bit, in the forged
-// ride's own frames (tools/sprite-forge/fpreins.py), and the left that fist mirrored about the screen's middle. A gait's
-// frames step on the riding animator's clock, so the hands are still at a stand, give with the head at a walk and push
-// with it at a gallop. A hand that holds something else (a weapon, a light, a shield, a spell) lets its rein go.
-// The hands wear the fists' gauntlets, dyed as the running hands' are (combat/runForge.js).
+// The rider's hands on the reins in first person (tools/sprite-forge/fpreins.py): each rein from its fist to the
+// Courser's bit in the shot the ride shows (rideMotion.js), and each fist over its rein. The hands are each their own:
+// their hold and their beat differ, they give to the rider's motion and never to the horse's head, and in a turn the
+// inside hand draws its rein and the outside hand gives. The left is drawn as a right hand and turned back about the
+// screen's middle. A hand that holds something else (a weapon, a light, a shield, a spell) lets its rein go.
+// The fists wear the fists' gauntlets, dyed as the running hands' are (combat/runForge.js); a rein is leather, undyed.
 
 import { snapForgeFrame } from '../../combat/forgeFrames.js';
 import { frameToColor32 } from '../../combat/fpsWeapon.js';
@@ -11,7 +12,16 @@ import { fistArmourKey, fistRecordLook } from '../../combat/fistArmour.js';
 import { RUN_LOOK_RECORD } from '../../combat/runForge.js';
 import { MIRROR_UV } from '../../combat/twoHands/handsLaw.js';
 import { decodePng } from '../textureReplacement.js';
-import { RIDE_GAITS, RIDE_HANDS_CANVAS, fetchRideFrame, rideHandsFile, ridingFrame } from './rideForge.js';
+import {
+  FIST_POSES,
+  RIDE_HANDS_CANVAS,
+  RIDE_SIDES,
+  fetchRideFrame,
+  fistFile,
+  fistPoseOf,
+  reinFile,
+  rideShotKeys,
+} from './rideForge.js';
 
 /** Both hands taken: no rein is drawn. */
 export const BOTH_BUSY = Object.freeze({ right: true, left: true });
@@ -47,10 +57,11 @@ export function handsBusyOf({
 }
 
 /**
- * The hands in the gauntlets of `armour` (fistArmour.js fistArmourOf): every frame of the set's own, else every frame
- * of the leather glove's, never a mix, snapped to the player's palette and dyed as the running hands' punch is. All or
- * nothing: null when a frame will not load or is not the canvas's size. `fetchArt` and `decode` are a test's doors.
- * @returns {Promise<{ forged: true, set: string | null, width: number, height: number, frames: any[], gaits: Record<string, any[]>, records: string[] } | null>}
+ * The hands in the gauntlets of `armour` (fistArmour.js fistArmourOf): every rein, and every fist of the set's own,
+ * else every fist of the leather glove's, never a mix. Each is snapped to the player's palette, the fists dyed as the
+ * running hands' punch is. All or nothing: null when a frame will not load or is not the canvas's size. `fetchArt` and
+ * `decode` are a test's doors.
+ * @returns {Promise<{ forged: true, set: string | null, width: number, height: number, reins: Record<string, any>, fists: Record<string, any>, records: string[] } | null>}
  */
 export async function loadRideHandsArt(
   palette,
@@ -61,53 +72,52 @@ export async function loadRideHandsArt(
   if (!renderer || !palette) return null;
   const look = armour ? fistRecordLook(armour, RUN_LOOK_RECORD) : null;
   const dye = look?.dye ?? null;
-  const order = Object.entries(RIDE_GAITS);
-  const all = (set) =>
+  const read = (files) =>
     Promise.all(
-      order.flatMap(([gait, n]) =>
-        Array.from({ length: n }, async (_, k) => {
-          const file = rideHandsFile(gait, k, set);
-          const pic = await decode(await fetchArt(file));
-          if (pic?.width !== RIDE_HANDS_CANVAS.width || pic?.height !== RIDE_HANDS_CANVAS.height)
-            throw new Error(`${file}: not the canvas's size`);
-          return { file, pic };
-        }),
-      ),
+      files.map(async ([name, file]) => {
+        const pic = await decode(await fetchArt(file));
+        if (pic?.width !== RIDE_HANDS_CANVAS.width || pic?.height !== RIDE_HANDS_CANVAS.height)
+          throw new Error(`${file}: not the canvas's size`);
+        return { name, file, pic };
+      }),
     );
-  let pics = null,
-    worn = null;
-  for (const set of look ? [look.set, null] : [null]) {
-    try {
-      pics = await all(set);
-      worn = set;
-      break;
-    } catch (e) {
-      if (!set) {
-        console.warn('[riding] the hands on the reins would not load; none are drawn', e?.message ?? e);
-        return null;
+  const fistsOf = (set) =>
+    read(RIDE_SIDES.flatMap((side) => FIST_POSES.map((pose) => [`${pose}_${side}`, fistFile(pose, side, set)])));
+  let reins, fists, worn;
+  try {
+    reins = await read(
+      rideShotKeys().flatMap((key) => RIDE_SIDES.map((side) => [`${key}_${side}`, reinFile(key, side)])),
+    );
+    for (const set of look ? [look.set, null] : [null]) {
+      try {
+        fists = await fistsOf(set);
+        worn = set;
+        break;
+      } catch (e) {
+        if (!set) throw e;
       }
     }
+  } catch (e) {
+    console.warn('[riding] the hands on the reins would not load; none are drawn', e?.message ?? e);
+    return null;
   }
-  if (!pics) return null;
-  const records = pics.map(({ file }) => `reins:${file}:${dye ?? '-'}`);
-  const frames = pics.map(({ pic }, i) =>
-    renderer.uploadTexture('img', records[i], frameToColor32(snapForgeFrame(pic, palette), palette, dye), {
-      clamp: true,
-    }),
-  );
-  const gaits = {};
-  let at = 0;
-  for (const [gait, n] of order) {
-    gaits[gait] = frames.slice(at, at + n);
-    at += n;
-  }
+  const records = [];
+  const up = (list, tint) =>
+    Object.fromEntries(
+      list.map(({ name, file, pic }) => {
+        const rec = `reins:${file}:${tint ?? '-'}`;
+        records.push(rec);
+        const c32 = frameToColor32(snapForgeFrame(pic, palette), palette, tint);
+        return [name, renderer.uploadTexture('img', rec, c32, { clamp: true })];
+      }),
+    );
   return {
     forged: true,
     set: worn,
     width: RIDE_HANDS_CANVAS.width,
     height: RIDE_HANDS_CANVAS.height,
-    frames,
-    gaits,
+    reins: up(reins, null),
+    fists: up(fists, dye),
     records,
   };
 }
@@ -125,9 +135,9 @@ export function rideHandsRect(rideRect, ride, hands = RIDE_HANDS_CANVAS) {
 }
 
 /**
- * The mount's hands: loads the frames in the gauntlets worn (again when they change) and draws each free hand on its
- * rein over the ride. `draw` takes the ride's box and art, the animator's frame, the gait, the light's tint and the
- * fists' armour; it draws nothing until the frames are in.
+ * The mount's hands: loads the frames in the gauntlets worn (again when they change) and draws each free hand, its rein
+ * and then its fist, over the ride. `draw` takes the ride's box and art, the shot the ride shows (rideMotion.js: its
+ * `strip`, `k`, `turn` and `key`), the light's tint and the fists' armour; it draws nothing until the frames are in.
  */
 export function createRideHands({ renderer, palette, load = loadRideHandsArt }) {
   let art = null,
@@ -150,15 +160,23 @@ export function createRideHands({ renderer, palette, load = loadRideHandsArt }) 
       .catch((e) => console.warn('[riding] the hands on the reins would not load', e?.message ?? e));
   }
   return {
-    draw(rideRect, ride, frame, gait, tint, armour = null) {
+    draw(rideRect, ride, shot, tint, armour = null) {
       want(armour);
-      if (!art || !ride?.forged) return false;
-      const tex = ridingFrame(art, frame, gait);
+      if (!art || !ride?.forged || !shot?.key) return false;
       const rect = rideHandsRect(rideRect, ride, art);
       const busy = handsBusy();
-      if (!busy.right) renderer.drawScreenQuad(tex, rect, undefined, tint);
-      if (!busy.left) renderer.drawScreenQuad(tex, rect, MIRROR_UV, tint);
-      return !busy.right || !busy.left;
+      let drew = false;
+      for (const side of RIDE_SIDES) {
+        if (side === 'R' ? busy.right : busy.left) continue;
+        const rein = art.reins[`${shot.key}_${side}`],
+          fist = art.fists[`${fistPoseOf(shot.strip, shot.k, shot.turn, side)}_${side}`];
+        if (!rein || !fist) continue;
+        const uv = side === 'L' ? MIRROR_UV : undefined;
+        renderer.drawScreenQuad(rein, rect, uv, tint);
+        renderer.drawScreenQuad(fist, rect, uv, tint);
+        drew = true;
+      }
+      return drew;
     },
     /** Tests only: the frames as loaded. */
     art: () => art,

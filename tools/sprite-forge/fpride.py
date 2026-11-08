@@ -44,9 +44,28 @@ import horse  # noqa: E402
 import riding  # noqa: E402
 import stage  # noqa: E402
 
-# each gait the riding picture plays (riding.js `RidingAnimator`: four frames on its clock, the first alone standing),
-# the rider's mounted animation it is seen from, and its frames: the gait's stride spread over them
+# each gait the ride plays, the rider's mounted animation it is seen from, and its frames: the stride spread over the
+# riding animator's four (riding.js `RidingAnimator`), the stand's one
 GAITS = {'stand': ('horseidle', 1), 'walk': ('horsewalk', 4), 'gallop': ('horsegallop', 4)}
+# the stride tamed (the owner: the gallop bobbed too much and should feel uneven): the neck's and head's own swing held
+# that share of the way from the stride's average (`CALM`); the look following that share of the ears' rise and fall,
+# as a rider's eyes settle on the head (`STEADY`); the frames taken unevenly through the stride, a share of a frame
+# either way (`LILT`); and the gallop's lead, the head swaying aside and back and the rider rolling with it (`LEAD`)
+CALM = {'walk': 0.6, 'gallop': 0.45}
+STEADY = {'walk': 0.3, 'gallop': 0.55}
+LILT = {'walk': 0.0, 'gallop': 0.35}
+LEAD = {'gallop': {'yaw': 3.0, 'roll': 1.5, 'phase': 0.6}}
+NECK = ('NeckBase', 'NeckUpper', 'Head')
+# a turn, to the rider's left ('L', the bake's -X) or right: the neck and head bent into it about the up axis, degrees a
+# bone; the head rolled into it; the inside ear turned along it and the outside one laid back
+TURNS = ('L', 'R')
+TURN = {'NeckBase': 4.0, 'NeckUpper': 5.0, 'Head': 6.0}
+TURN_ROLL, TURN_EAR_IN, TURN_EAR_OUT = 3.0, 20.0, 30.0
+# the standing fidgets, each frame a share of the full pose: an ear swivelled out and back on its root, laid back a
+# little (named by the screen's side: the bake's Ear.L stands on the screen's right)
+EAR_SWIVEL, EAR_BACK = 55.0, 12.0
+EAR_ON = {'L': 'Ear.R', 'R': 'Ear.L'}
+FIDGETS = {'earL': (0.6, 1.0, 0.45), 'earR': (0.6, 1.0, 0.45)}
 FOCAL = 300.447   # the first-person forge's eye (specs/RUN-shape.json, CLIMB-shape.json)
 # the classic riding picture's top row on the 200-row screen: MRED00I0.CFA is 105 rows, drawn on the screen's foot
 CLASSIC_TOP = 200 - 105
@@ -73,18 +92,18 @@ def eye_at(anim, frame):
     return Vector((-eye.x, -eye.y, eye.z)), stride.gait, stride.time   # the forge's -Y ahead turned to the bake's +Y
 
 
-def view_of(eye, down):
+def view_of(eye, down, roll=0.0):
     """The bake's frame into the camera's (fpstage.py: +Y forward, +Z up): the eye at the origin, looking `down`
-    degrees under the level."""
-    return Matrix.Rotation(math.radians(down), 4, 'X') @ Matrix.Translation(-eye)
+    degrees under the level, the view rolled `roll` degrees about its own forward way."""
+    return Matrix.Rotation(math.radians(roll), 4, 'Y') @ Matrix.Rotation(math.radians(down), 4, 'X') @ \
+        Matrix.Translation(-eye)
 
 
-def ears_below(anim, frame):
-    """Degrees under the level from the rider's eye to the higher ear's tip, at third-person frame `frame` of `anim`."""
-    eye, gait, time = eye_at(anim, frame)
+def ears_below(eye, gait, time, extra=None, calm=None):
+    """Degrees under the level from the eye to the higher ear's tip, the horse at `time` of `gait`."""
     b = horse.bake()
     mesh = next(m for m in b['meshes'] if m['part'] == 'body')
-    p = horse.posed(mesh, horse.skins(b, horse.worlds(b, gait, time)))
+    p = horse.posed(mesh, horse.skins(b, horse.worlds(b, gait, time, extra, calm)))
     joints = np.array(mesh['joints']).reshape(-1, 4)
     weights = np.array(mesh['weights']).reshape(-1, 4)
     names = [bone['name'] for bone in b['bones']]
@@ -95,10 +114,70 @@ def ears_below(anim, frame):
     return math.degrees(math.atan2(eye.z - tip[2], tip[1] - eye.y))
 
 
-def look_down(anim, n):
-    """A gait's look: the ears' tips, on average over its `n` frames, on the classic picture's top row."""
-    mean = sum(ears_below(anim, k * riding.RIDE[anim] // n) for k in range(n)) / n
-    return mean + math.degrees(math.atan((fpstage.CY - CLASSIC_TOP) / FOCAL))
+def sign_of(side):
+    """A turn's way about the up axis: +1 to the rider's left (the bake's -X), -1 to the right."""
+    return 1.0 if side == 'L' else -1.0
+
+
+def turned(side):
+    """The neck and head bent into a turn to `side`, the head rolled into it, the inside ear along it."""
+    s = sign_of(side)
+    out = {bone: [((0.0, 0.0, 1.0), s * deg)] for bone, deg in TURN.items()}
+    out['Head'].append(((0.0, 1.0, 0.0), -s * TURN_ROLL))
+    inside, outside = EAR_ON[side], EAR_ON['R' if side == 'L' else 'L']
+    out[inside] = [((0.0, 0.0, 1.0), s * TURN_EAR_IN)]
+    out[outside] = [((0.0, 0.0, 1.0), s * TURN_EAR_OUT)]   # swivelled out and back, away from the turn
+    return out
+
+
+def fidget(name, share):
+    """A standing fidget's pose at `share` of its full: an ear swivelled out and laid back."""
+    side = name[-1]
+    out_way = -1.0 if side == 'R' else 1.0   # the opening turned out, toward its own side
+    return {EAR_ON[side]: [((0.0, 0.0, 1.0), out_way * share * EAR_SWIVEL), ((1.0, 0.0, 0.0), share * EAR_BACK)]}
+
+
+def merged(*extras):
+    out = {}
+    for e in extras:
+        for bone, turns in (e or {}).items():
+            out.setdefault(bone, []).extend(turns)
+    return out
+
+
+def shots():
+    """Every frame the ride is drawn in, in order: each gait's frames as they are and turned either way, then each
+    standing fidget's. A shot is {key, strip, k, turn, gait, time, eye, down, roll, extra, calm}: the rider's eye, the
+    look down and the roll of the view, and the horse's gait and time with its bones' turns and calming."""
+    out = []
+    lift = math.degrees(math.atan((fpstage.CY - CLASSIC_TOP) / FOCAL))
+    for strip, (anim, n) in GAITS.items():
+        calm = {bone: CALM[strip] for bone in NECK} if strip in CALM else None
+        lead = LEAD.get(strip)
+        frames = []
+        for k in range(n):
+            at = (k + LILT.get(strip, 0.0) * math.sin(2 * math.pi * k / n)) * riding.RIDE[anim] / n
+            eye, gait, time = eye_at(anim, at)
+            sway, roll = None, 0.0
+            if lead:
+                turn = 2 * math.pi * k / n + lead['phase']
+                sway = {bone: [((0.0, 0.0, 1.0), lead['yaw'] * share * math.sin(turn))]
+                        for bone, share in (('NeckUpper', 0.4), ('Head', 0.6))}
+                roll = lead['roll'] * math.cos(turn)
+            frames.append((k, eye, gait, time, sway, roll, ears_below(eye, gait, time, sway, calm)))
+        mean = sum(f[-1] for f in frames) / n
+        for k, eye, gait, time, sway, roll, ears in frames:
+            down = mean + STEADY.get(strip, 0.0) * (ears - mean) + lift
+            base = {'strip': strip, 'k': k, 'gait': gait, 'time': time, 'eye': eye, 'down': down, 'roll': roll,
+                    'calm': calm}
+            out.append({**base, 'key': f'{strip}-{k}', 'turn': '', 'extra': sway})
+            for side in TURNS:
+                out.append({**base, 'key': f'{strip}-{k}_t{side}', 'turn': side, 'extra': merged(sway, turned(side))})
+    stand = next(s for s in out if s['key'] == 'stand-0')
+    for name, shares in FIDGETS.items():
+        for k, share in enumerate(shares):
+            out.append({**stand, 'key': f'{name}-{k}', 'strip': name, 'k': k, 'extra': fidget(name, share)})
+    return out
 
 
 def setup(samples):
@@ -110,32 +189,30 @@ def setup(samples):
     sc.render.pixel_aspect_x, sc.render.pixel_aspect_y = TEXEL_X, 1.0
 
 
-def frames(samples):
-    """Every gait's frames over the whole screen, and each texel's part: {gait: [((h, w, 4) uint8, (h, w)), ...]}."""
+def frames(samples, only=None):
+    """Every shot's frame over the whole screen, and each texel's part: {key: ((h, w, 4) uint8, (h, w))}; `only` a few
+    keys alone."""
     setup(samples)
     courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS))   # the reins in the hands
     courser.parts['hair'][0].hide_render = not CARDS   # so near, the mane is its strands: the cards only lay them out
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
-    for gait, (anim, n) in GAITS.items():
-        out[gait] = []
-        down = look_down(anim, n)
-        print(f'{gait}: {down:.1f} degrees down', flush=True)
-        for k in range(n):
-            eye, name, time = eye_at(anim, k * riding.RIDE[anim] // n)
-            courser.pose(name, time, 180.0)   # turned back to the bake's own frame
-            for ob in courser.objects:
-                ob.matrix_world = view_of(eye, down)
-            shot = stage.render_rgba(tmp)
-            parts = courser.mane_where(shot, lambda: stage.render_rgba(tmp))
-            out[gait].append((shot, parts))
-            if not HARNESS:
-                TEXELS[(gait, k)] = courser.coat_texels(parts == 1, lambda: stage.render_rgba(tmp))
-            print(f'{gait} {k}', flush=True)
+    for sh in shots():
+        if only and sh['key'] not in only:
+            continue
+        courser.pose(sh['gait'], sh['time'], 180.0, sh['extra'], sh['calm'])   # turned back to the bake's own frame
+        for ob in courser.objects:
+            ob.matrix_world = view_of(sh['eye'], sh['down'], sh['roll'])
+        shot = stage.render_rgba(tmp)
+        parts = courser.mane_where(shot, lambda: stage.render_rgba(tmp))
+        out[sh['key']] = (shot, parts)
+        if not HARNESS:
+            TEXELS[sh['key']] = courser.coat_texels(parts == 1, lambda: stage.render_rgba(tmp))
+        print(sh['key'], flush=True)
     return out
 
 
-TEXELS = {}   # (gait, frame) -> each pixel's coat texel (horse.py `coat_texels`), from the last `frames`
+TEXELS = {}   # a shot's key -> each pixel's coat texel (horse.py `coat_texels`), from the last `frames`
 
 
 def texel_picture(texels, coat):
@@ -149,22 +226,22 @@ def texel_picture(texels, coat):
 
 def fit_grade(shots, ref):
     """The grade: the coat's and the mane's channels in these ungraded frames, against the riding picture's."""
-    return horse.fit_grade([got for fs in shots.values() for got in fs], ref, PARTS)
+    return horse.fit_grade(list(shots.values()), ref, PARTS)
 
 
 def graded(shots):
     """The frames in the grade (`GRADE_PATH`), or as rendered where there is none."""
     if not os.path.exists(GRADE_PATH):
-        return {gait: [shot for shot, _ in fs] for gait, fs in shots.items()}
+        return {key: shot for key, (shot, _) in shots.items()}
     forge.GRADE.clear()
     forge.GRADE.update(json.load(open(GRADE_PATH)))
-    return {gait: [forge.grade_frame(shot, ids, list(PARTS)) for shot, ids in fs] for gait, fs in shots.items()}
+    return {key: forge.grade_frame(shot, ids, list(PARTS)) for key, (shot, ids) in shots.items()}
 
 
 def canvas_of(shots):
     """The one canvas every frame fits: (x0, y0, width, height) on the whole screen's texels, its middle the screen's
     and its foot the screen's foot."""
-    alpha = np.any([f[..., 3] > 0 for fs in shots.values() for f in fs], axis=0)
+    alpha = np.any([f[..., 3] > 0 for f in shots.values()], axis=0)
     rows, cols = np.nonzero(alpha)
     h, w = alpha.shape
     half = int(max(w / 2 - cols.min(), cols.max() + 1 - w / 2))
@@ -178,30 +255,30 @@ def main():
     ap.add_argument('--preview', default='', help='also write the whole screen of each frame here')
     ap.add_argument('--reference', default='', help="rideReference.mjs's measure: fit the grade again from it")
     ap.add_argument('--cart', action='store_true', help="the cart's picture: the horse in harness, CART_ frames")
+    ap.add_argument('--only', default='', help='these shots alone (keys, as gallop-3_tL), for a look')
     args = ap.parse_args()
     if args.cart:
         HARNESS.append(True)
-    rendered = frames(args.samples)
+    rendered = frames(args.samples, set(args.only.split(',')) if args.only else None)
     if args.reference and not args.cart:
         with open(GRADE_PATH, 'w') as fh:
             json.dump(fit_grade(rendered, json.load(open(args.reference))), fh, indent=1)
             fh.write('\n')
         print(f'the grade -> {GRADE_PATH}')
-    shots = graded(rendered)
-    x0, y0, cw, ch = canvas_of(shots)
+    shots_ = graded(rendered)
+    x0, y0, cw, ch = canvas_of(shots_)
     os.makedirs(args.out, exist_ok=True)
-    for gait, fs in shots.items():
-        for k, f in enumerate(fs):
-            stage.write_png(os.path.join(args.out, f'{"CART" if args.cart else "RIDE"}_{gait}-{k}.png'),
-                            f[y0:y0 + ch, x0:x0 + cw])
-            if not args.cart:
-                coat = rendered[gait][k][1] == 1
-                stage.write_png(os.path.join(args.out, f'RIDE_{gait}-{k}_uv.png'),
-                                texel_picture(TEXELS[(gait, k)], coat)[y0:y0 + ch, x0:x0 + cw])
-            if args.preview:
-                os.makedirs(args.preview, exist_ok=True)
-                stage.write_png(os.path.join(args.preview, f'screen_{gait}-{k}.png'), f)
-    print(f'canvas {cw} x {ch}, from texel {x0}, {y0} of the screen')
+    prefix = 'CART' if args.cart else 'RIDE'
+    for key, f in shots_.items():
+        stage.write_png(os.path.join(args.out, f'{prefix}_{key}.png'), f[y0:y0 + ch, x0:x0 + cw])
+        if not args.cart:
+            coat = rendered[key][1] == 1
+            stage.write_png(os.path.join(args.out, f'RIDE_{key}_uv.png'),
+                            texel_picture(TEXELS[key], coat)[y0:y0 + ch, x0:x0 + cw])
+        if args.preview:
+            os.makedirs(args.preview, exist_ok=True)
+            stage.write_png(os.path.join(args.preview, f'screen_{key}.png'), f)
+    print(f'canvas {cw} x {ch}, from texel {x0}, {y0} of the screen; {len(shots_)} frames')
 
 
 if __name__ == '__main__':

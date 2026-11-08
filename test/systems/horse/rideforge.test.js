@@ -1,23 +1,23 @@
 // The ride's forged frames (src/systems/horse/rideForge.js, tools/sprite-forge/fpride.py): the Courser, the Morrowind
 // lane's horse, from its rider's eye, in place of Daggerfall's riding picture (MRED00I0.CFA).
 //
-//   - the catalogue: each gait's frames as the forge renders them and the animator steps them, the folder holding
-//     exactly them, every frame on the one canvas, hard-edged, the neck leaving it through its foot
+//   - the catalogue: each gait's four-frame stride, turned either way, and the ear flicks standing, as the forge renders
+//     them, the folder holding exactly them, every frame on the one canvas, hard-edged, the neck leaving it through its foot
 //   - the coat maps: each frame's coat pixels named by the 3D horse's coat texel they show, on its hide
 //   - the dye: a coat dyed on the 3D horse's texels, lit as the frame lights the bay; a bay pixel as drawn
 //   - the loader: every frame snapped and dyed in the horse's look under its own record; all or nothing
 //   - the riding art: a horse takes the forged ride, the cart the forged cart, either whose frames fail the classic one
 //   - the cart: the same eye and gaits, the horse in its driving harness (blinkers and a studded headstall), never dyed
-//   - the frame: still the stand, walking the walk's, else the gallop's, at the animator's frame; the classic four as before
+//   - the frame: the shot the ride's motion names, else still the stand, walking the walk's, else the gallop's
 //   - the law: drawn as the classic picture is, on the screen's foot in its middle, 0.8 as wide
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readPng } from '../../../tools/pngIO.mjs';
-import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
+import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, RIDE_FIDGETS, RIDE_TURNS, rideShotKey, rideShotKeys, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
 import { horseTexelMap } from '../../../src/world/horseModel.js';
-import { HORSE_TEXTURE, CART_TEXTURE, RidingAnimator, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
+import { HORSE_TEXTURE, CART_TEXTURE, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
 import { horseLookCode, horseLookOfCode } from '../../../src/systems/horse/horseCoats.js';
 
@@ -49,20 +49,22 @@ const coat = async () => {
   return _coat;
 };
 
-test('RIDE-FORGE the catalogue: each gait\'s frames as the forge renders them and the animator steps them, and the folder holds exactly them', () => {
+test('RIDE-FORGE the catalogue: each gait\'s stride, turned either way, and the fidgets, as the forge renders them, and the folder holds exactly them', () => {
   const forge = rd('tools/sprite-forge/fpride.py').toString();
   const gaits = [...forge.match(/^GAITS = \{([^}]*)\}/m)[1].matchAll(/'(\w+)': \('\w+', (\d+)\)/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(gaits, Object.entries(RIDE_GAITS), 'the forge\'s gaits');
-  const animator = new RidingAnimator();
-  animator.mount(TRANSPORT_MODES.Horse, { rolls: () => 0 });
-  const seen = new Set();
-  for (let i = 0; i < 200; i++) seen.add(animator.update(0.05, { mode: TRANSPORT_MODES.Horse, rolls: () => 0 }).frame);
-  assert.deepEqual([...seen].sort(), [0, 1, 2, 3], 'the animator steps four frames');
-  assert.equal(RIDE_GAITS.walk, seen.size);
-  assert.equal(RIDE_GAITS.gallop, seen.size);
-  assert.equal(rideFrameFile('gallop', 3), `${RIDE_FORGE_DIR}RIDE_gallop-3.png`);
-  assert.equal(rideCoatFile('gallop', 3), `${RIDE_FORGE_DIR}RIDE_gallop-3_uv.png`);
-  assert.equal(rideFrameFiles().length, 9);
+  assert.deepEqual(gaits, Object.entries(RIDE_GAITS), 'the forge\'s gaits, the riding animator\'s four frames a stride');
+  const fidgets = [...forge.match(/^FIDGETS = \{([^}]*)\}/m)[1].matchAll(/'(\w+)': \(([^)]*)\)/g)].map((m) => [m[1], m[2].split(',').filter((x) => x.trim()).length]);
+  assert.deepEqual(fidgets, Object.entries(RIDE_FIDGETS), 'the forge\'s fidgets');
+  assert.match(forge, /^TURNS = \('L', 'R'\)/m);
+  assert.deepEqual([...RIDE_TURNS], ['L', 'R']);
+  const keys = rideShotKeys();
+  assert.equal(keys.length, (1 + 4 + 4) * 3 + 3 + 3);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const key of ['stand-0', 'stand-0_tL', 'walk-3_tR', 'gallop-3', 'earL-2', 'earR-0']) assert.ok(keys.includes(key), key);
+  assert.ok(!keys.some((key) => key.startsWith('look')), 'no head turn standing');
+  assert.equal(rideShotKey('gallop', 3, 'L'), 'gallop-3_tL');
+  assert.equal(rideFrameFile('gallop-3_tL'), `${RIDE_FORGE_DIR}RIDE_gallop-3_tL.png`);
+  assert.equal(rideCoatFile('earR-1'), `${RIDE_FORGE_DIR}RIDE_earR-1_uv.png`);
   assert.deepEqual(rideCoatFiles(), rideFrameFiles().map((f) => f.replace('.png', '_uv.png')), 'a coat map a frame, in its order');
   assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()], 'and the hands on the reins, and the cart');
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
@@ -170,7 +172,7 @@ test('RIDE-FORGE the riding art: a horse takes the forged ride, the cart the for
 
 test('RIDE-FORGE the cart: the ride\'s eye and gaits on the ride\'s canvas, the horse in its driving harness, never dyed', async () => {
   assert.deepEqual(cartFrameFiles(), rideFrameFiles().map((f) => f.replace('RIDE_', 'CART_')));
-  assert.equal(cartFrameFile('walk', 2), `${RIDE_FORGE_DIR}CART_walk-2.png`);
+  assert.equal(cartFrameFile('walk-2'), `${RIDE_FORGE_DIR}CART_walk-2.png`);
   const harness = rd('tools/sprite-forge/fpride.py').toString();
   assert.match(harness, /harness=bool\(HARNESS\)/, 'the cart is the ride\'s eye with the harness on');
   cartFrameFiles().forEach((file, i) => {
@@ -200,6 +202,8 @@ test('RIDE-FORGE the frame: still the stand, walking the walk\'s, else the gallo
   assert.equal(ridingFrame(art, 3), 'g3');
   assert.equal(ridingFrame(art, 1, { standing: true, walking: true }), 's0', 'still is still, walking or not');
   assert.equal(ridingFrame({ frames: ['c0', 'c1', 'c2', 'c3'] }, 2, { walking: true }), 'c2', 'the classic picture by the frame alone');
+  assert.equal(ridingFrame({ ...art, shots: { 'gallop-5_tR': 't5' } }, 0, { key: 'gallop-5_tR' }), 't5', 'the ride\'s motion names its shot');
+  assert.equal(ridingFrame({ ...art, shots: {} }, 2, { walking: true, key: 'earL-1' }), 'w2', 'a shot not loaded: the gait\'s frame');
 });
 
 test('RIDE-FORGE the shading: the coat and the mane graded onto the riding picture, channel for channel at the grade\'s shares', () => {

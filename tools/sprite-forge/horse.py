@@ -89,16 +89,48 @@ def locals_at(b, gait, time):
     return t, rot
 
 
-def worlds(b, gait, time):
-    """Each bone's world matrix in the bake's frame at `time` of `gait`."""
+def _mean_turn(b, gait, i):
+    """Bone `i`'s turn averaged over `gait`'s frames (x, y, z, w), each frame's sign matched to the first's."""
+    g = b['gaits'][gait]
+    qs = np.array(g['q'], dtype=np.float64).reshape(g['frames'], len(b['bones']), 4)[:, i, :].copy()
+    qs[(qs @ qs[0]) < 0] *= -1
+    m = qs.mean(axis=0)
+    return m / np.linalg.norm(m)
+
+
+def _axis_turn(axis, degrees):
+    a = math.radians(degrees)
+    x, y, z = np.asarray(axis, dtype=np.float64) / np.linalg.norm(axis)
+    c, s_, t = math.cos(a), math.sin(a), 1 - math.cos(a)
+    return np.array([[t * x * x + c, t * x * y - s_ * z, t * x * z + s_ * y],
+                     [t * x * y + s_ * z, t * y * y + c, t * y * z - s_ * x],
+                     [t * x * z - s_ * y, t * y * z + s_ * x, t * z * z + c]])
+
+
+def worlds(b, gait, time, extra=None, calm=None):
+    """Each bone's world matrix in the bake's frame at `time` of `gait`. `calm` ({bone: share}) holds a bone's turn that
+    share of the way from the gait's average to its own, so its swing is that much smaller; `extra` ({bone: [(axis,
+    degrees), ...]}) turns a bone further about axes of the bake's frame, at its own joint, after the gait's turn."""
     t, q = locals_at(b, gait, time)
+    names = [bone['name'] for bone in b['bones']]
+    for name, share in (calm or {}).items():
+        i = names.index(name)
+        m = _mean_turn(b, gait, i)
+        own = q[i] if q[i] @ m >= 0 else -q[i]
+        v = m + share * (own - m)
+        q[i] = v / np.linalg.norm(v)
     out = []
     for i, bone in enumerate(b['bones']):
         L = np.eye(4)
         L[:3, :3] = _quat(*q[i])
         L[:3, 3] = t[i]
         p = bone['parent']
-        out.append(L if p < 0 else out[p] @ L)
+        W = L if p < 0 else out[p] @ L
+        for axis, degrees in (extra or {}).get(bone['name'], ()):
+            local = W[:3, :3].T @ np.asarray(axis, dtype=np.float64)   # the bake's axis in the bone's own frame
+            L[:3, :3] = L[:3, :3] @ _axis_turn(local, degrees)
+            W = L if p < 0 else out[p] @ L
+        out.append(W)
     return out
 
 
@@ -365,13 +397,18 @@ class Courser:
         bpy.context.scene.collection.objects.link(ob)
         return ob
 
-    def pose(self, gait, time, yaw=0.0):
-        """Lay `gait` at `time` seconds on the meshes, in the forge's world at view turn `yaw`."""
+    def pose(self, gait, time, yaw=0.0, extra=None, calm=None):
+        """Lay `gait` at `time` seconds on the meshes, in the forge's world at view turn `yaw`, its bones turned further
+        by `extra` and calmed by `calm` (`worlds`)."""
         b = bake()
-        S = skins(b, worlds(b, gait, time))
+        S = skins(b, worlds(b, gait, time, extra, calm))
         R = turned(yaw)
         cards = next(m for m in b['meshes'] if m['alpha'])
-        p = posed(cards, S) @ R.T
+        # the forelock's cards hang partly on the ears' bones: an ear flicked alone leaves the hair where it lies
+        still = {bone: turns for bone, turns in (extra or {}).items() if not bone.startswith('Ear')}
+        S_hair = skins(b, worlds(b, gait, time, still, calm)) if extra else S
+        p_hair = posed(cards, S_hair)
+        p = p_hair @ R.T
         corners, weights, _, offsets = self.strands
         at = np.einsum('pk,pkd->pd', weights, p[corners])
         normal = np.cross(p[corners[:, 1]] - p[corners[:, 0]], p[corners[:, 2]] - p[corners[:, 0]])
@@ -383,8 +420,8 @@ class Courser:
             co = posed(pc, S) @ R.T
             ob.data.vertices.foreach_set('co', co.astype(np.float32).ravel())
             ob.data.update()
-        for ob, mesh, place in self.parts.values():
-            p = posed(mesh, S) @ R.T
+        for name, (ob, mesh, place) in self.parts.items():
+            p = (posed(mesh, S) if name == 'body' else p_hair) @ R.T
             if place[0] == 'welded':
                 co = p[place[1]]
             else:

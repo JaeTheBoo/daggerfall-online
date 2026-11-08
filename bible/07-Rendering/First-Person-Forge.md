@@ -706,39 +706,56 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   lane's horse (`07-Rendering/Sprite-Forge.md`, "The horse and the rider"). The eye is the seated forge body's own, its
   head carried by the horse's back through each gait and leaning into the gallop. The lens is the running arms', at
   which the Courser's head is the size of Daggerfall's. So only the look down is chosen: each gait's puts the ears'
-  tips, on average over its stride, on the classic picture's top row (`look_down`). That is 22.4 degrees standing, 22.7
-  walking and 29.7 galloping, where the head carries lower. The head bobs about that place as the stride carries it.
+  tips, on average over its stride, on the classic picture's top row. That is about 22 degrees standing, 23 walking and
+  30 galloping, where the head carries lower.
+- **The ride's stride.** A stride is the riding animator's four frames, on its clock, as Daggerfall's picture steps.
+  The gallop's head pumped too much for the eye, so the stride is tamed: the neck's and the head's own swing is held to
+  0.6 of its size at the walk and 0.45 at the gallop (`CALM`), and the look follows a share of the ears' rise and fall,
+  as a rider's eyes settle on the head (`STEADY`). The gallop has a lead: its head sways aside and back and the rider
+  rolls with it (`LEAD`), and its frames are taken unevenly through the stride (`LILT`).
+- **The ride's turns and ear flicks.** Every gait's frame is also drawn turned to the left and to the right (`turned`):
+  the neck and the head bent 15 degrees into the turn, the head rolled into it, the inside ear along it and the outside
+  one swivelled back. Standing, the horse flicks an ear now and then (`FIDGETS`): either ear swivelled out and laid
+  back, three frames. The forelock stays where it lies while an ear flicks.
 - **The ride's shading.** The coat and the mane are graded onto the riding picture, colour for colour at the grade's
   shares (`specs/RIDE-grade.json`): the warm, bright hide and the black mane, a few of its texels glinting grey. The
   mane is the Courser's cards with its strands over them (`07-Rendering/Sprite-Forge.md`), here about a pixel round
   (`horse.py` `STRAND_RADIUS`).
-- **The ride's frames.** A stand of one frame, and a walk and a gallop of four, the riding animator's clock's
-  (`src/systems/horse/rideForge.js` `RIDE_GAITS`). Each texel is 0.8 as wide as tall, as the game draws the riding
-  picture, so the frames take that picture's own law (`riding.js` `ridingRect`): on the screen's foot, in its middle.
-  The look's lift and the neck band under it, the HUD's offset and the room's light apply as to Daggerfall's picture.
-  Every frame is cut on one canvas, 170 by 130, centred on the screen's middle: its top is the highest the head
-  reaches, its side the farthest the mane hangs. The horse wears its bridle (`tack.py`).
+- **The ride's frames.** 33 shots: the stand and the walk's and the gallop's four, each as it is and turned either way,
+  and the ear flicks' six (`src/systems/horse/rideForge.js` `rideShotKeys`). Each texel is 0.8 as wide as tall, as the game
+  draws the riding picture, so the frames take that picture's own law (`riding.js` `ridingRect`): on the screen's foot,
+  in its middle. The look's lift and the neck band under it, the HUD's offset and the room's light apply as to
+  Daggerfall's picture. Every shot is cut on one canvas, 226 by 116, centred on the screen's middle. The horse wears its
+  bridle (`tack.py`).
+- **The ride's motion.** `src/systems/horse/rideMotion.js` picks the shot each frame. A stride's frame is the riding
+  animator's. A turn is read off the look's yaw, faster than 0.7 radians a second, and held a quarter of a second past
+  it. Standing still and not turning, an ear flicks every 3 to 9 seconds, 0.11 seconds a frame. The mount, its neck
+  band and the hands all draw the same shot.
 - **The cart.** `fpride.py --cart` forges the cart's picture (MRED01I0.CFA) the same way. The Small Cart's driver rides
-  the horse in its shafts (`06-Systems/Wagons.md`), so the eye, the gaits and the canvas are the ride's. The horse wears
+  the horse in its shafts (`06-Systems/Wagons.md`), so the eye, the shots and the canvas are the ride's. The horse wears
   the driving harness over its tack (`tack.py` `blinker_pieces`, `collar_pieces`): blinkers on their stays and a studded
   headstall, as Daggerfall's cart horse wears them. The collar and its hames sit below the saddle's view. The cart is
   never dyed (`riding.js` `ridingLook`), so it has no coat maps. A frame that will not load leaves Daggerfall's picture.
-- **The ride's coat.** Each frame has a coat map (`RIDE_<gait>-<k>_uv.png`): each coat pixel's texel of the 3D horse's
-  coat, its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame
-  lights each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it.
-- **The hands on the reins.** `tools/sprite-forge/fpreins.py` draws the fists' own arm (`specs/RUN.json`) holding a
-  rein to the Courser's bit, in each of the ride's frames, seen by the same eye. The horse is held out, so its head
-  hides the rein where it passes behind the jaw. Each gait has its hold (`HOLD`), and the fist follows the bit's stride
-  by a share of its travel: still at a stand, giving with the head at a walk, lower and pushing more at a gallop.
-- **The hands' frames.** The right fist is drawn; the game draws the left as its mirror about the screen's middle. One
-  canvas, 332 by 65, holds every frame of the leather glove and each armour set the running hands wear. It is centred
-  on the screen's middle, from the highest row a hand reaches to the screen's foot (`rideForge.js`
-  `RIDE_HANDS_CANVAS`). Plate and mail are grey, and the game dyes them as it dyes the running hands. The cart takes the
-  same frames: its bit is the ride's, and a rein meets the jaw just under a blinker.
-- **The hands in the game.** `src/systems/horse/rideHands.js` draws them over the forged ride, at its scale, on its
-  foot, so the reins meet the bit wherever the ride is lifted. They wear the fists' gauntlets. A hand that holds
-  something else lets its rein go: a weapon takes the main hand, a light or a shield the other, a pair or a spell both.
-  The weapon's rig says which hands it took each frame (`noteHandsBusy`).
+- **The ride's coat.** Each shot has a coat map (`RIDE_<shot>_uv.png`): each coat pixel's texel of the 3D horse's coat,
+  its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame lights
+  each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it.
+- **The hands on the reins.** `tools/sprite-forge/fpreins.py` draws two kinds of frame, the one laid over the other. A
+  rein frame is a rein alone, from its fist to the bit, in each of the ride's shots: the fist is hidden from the eye and
+  the horse held out, so the head hides the rein where it passes behind the jaw. A fist frame is the fists' own arm
+  (`specs/RUN.json`) in one of eleven poses, in the leather glove and each armour set the running hands wear.
+- **Each hand its own.** The two hands hold apart (`HOLD`): the left a little lower, nearer and flatter. They give to
+  the rider's motion and never to the horse's head: a beat a frame, a row or two, the left a beat behind (`GIVE`,
+  `PHASE`). In a turn the inside hand draws its rein out and back and the outside hand gives forward and in
+  (`STEER`), as the horse's head follows into the turn. Standing, the hands are still.
+- **The hands' frames.** The left hand is drawn as a right hand in a mirrored world, and the game turns it back about
+  the screen's middle. 66 rein frames and each set's 22 fists are cut on one canvas, centred on the screen's middle,
+  from the highest row a fist or a rein reaches to the screen's foot (`rideForge.js` `RIDE_HANDS_CANVAS`). Plate and
+  mail are grey, and the game dyes them as it dyes the running hands. The cart takes the same reins.
+- **The hands in the game.** `src/systems/horse/rideHands.js` draws each free hand's rein and then its fist over the
+  forged ride, at its scale, on its foot, so the reins meet the bit wherever the ride is lifted. The fist a shot's hand
+  holds is `fistPoseOf`'s. They wear the fists' gauntlets. A hand that holds something else lets its rein go: a weapon
+  takes the main hand, a light or a shield the other, a pair or a spell both. The weapon's rig says which hands it took
+  each frame (`noteHandsBusy`).
 - **The torch.** `specs/TORCH.json` forges Handheld Torches' torch hand (TEXTURE.112359 record 0) in its own view: the
   mod draws it at 0.8 on the screen, so the forge renders a texel a pixel (`view`, `fpstage.view`). The part
   (`tools/sprite-forge/fptorch.py`) is a wooden handle, an iron socket and four square iron bars caging a bed of coals,
@@ -1092,8 +1109,8 @@ The cart's frames take the ride's grade, so they are rendered after it:
 python -I tools/sprite-forge/fpride.py --cart --out public/art/ride --samples 64
 ```
 
-The hands on the reins are rendered after the ride's frames, in every set the running hands wear, each set in a
-process of its own:
+The hands on the reins are rendered after the ride's frames: the reins, then the fists in every set the running hands
+wear, each in a process of its own:
 
 ```
 python -I tools/sprite-forge/fpreins.py --out public/art/ride --samples 64
@@ -1266,9 +1283,11 @@ too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shi
   (snapped and dyed in the horse's look) and the frame a gait shows; `src/systems/riding.js` `loadRidingArt` takes
   them for a horse; `test/systems/horse/rideforge.test.js` - the catalogue against the forge and the animator, every
   frame on its canvas, the loader all or nothing, the cart and a failed load on Daggerfall's picture, and the law
-- `tools/sprite-forge/fpreins.py` - the hands on the reins; `src/systems/horse/rideHands.js` - their load, the hands a
-  frame leaves free and their draw over the ride; `test/systems/horse/ridehands.test.js` - every set's frames on their
-  canvas, the hands moving with the gait, the loader, the busy hands and the draw
+- `tools/sprite-forge/fpreins.py` - the reins and the fists; `src/systems/horse/rideHands.js` - their load, the hands
+  a frame leaves free and their draw over the ride; `test/systems/horse/ridehands.test.js` - every rein and fist on
+  their canvas, each hand its own, the loader, the busy hands and the draw
+- `src/systems/horse/rideMotion.js` - the shot a frame shows: the animator's frame, the turn and the ear flicks;
+  `test/systems/horse/ridemotion.test.js`
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py`
   (the battleaxe), `maces.py` (the mace), `fpmaces.py` (each metal's mace), `flails.py` (the flail and each metal's
