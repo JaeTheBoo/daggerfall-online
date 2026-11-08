@@ -9,6 +9,7 @@ game scales a race's. The legs and the arms are solved onto their marks (`solve_
 
 Points are in body space, as poses.py's: the ground under the horse's middle, +X the rider's left, -Y ahead, +Z up."""
 import math
+import os
 
 from mathutils import Matrix, Quaternion, Vector
 
@@ -48,12 +49,17 @@ SIT = {'spine': (3, 0, 2), 'chest': (2, 0, -2), 'neck': (2, 0, 0), 'head': (-6, 
 REIN_LIFT = {'L': 0.0, 'R': 0.015}   # the right fist a little over the left
 
 COURSER = []   # the horse's meshes, made once a scene stands (`mount`)
+# a strand's radius at the sprites' 62 pixels a metre: half a pixel across, so the strands glint through the mane's mass
+# as Daggerfall's town horse's grey strands do
+STRAND_RADIUS = 0.005
+# the horse's grade onto Daggerfall's brown town horse (horsegrade.py), which layers.py lays on its layer
+HORSE_GRADE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'HORSE-grade.json')
 
 
 def mount():
-    """The horse the layers draw: made once, its meshes in the scene."""
+    """The horse the layers draw: made once, its meshes in the scene, its strands sized for the sprites."""
     if not COURSER:
-        COURSER.append(horse.Courser())
+        COURSER.append(horse.Courser(strand_radius=STRAND_RADIUS))
     return COURSER[0]
 
 

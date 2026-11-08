@@ -702,6 +702,22 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   top, their travel down and out to its bottom below the view, the elbow and the wrist following. Frame k is k eighths
   of the stride, the top at 2. One canvas holds every frame of every armour set, its foot on the view's bottom edge,
   so the arm only ever leaves through the foot.
+- **The ride.** `tools/sprite-forge/fpride.py` forges the riding picture (MRED00I0.CFA) from the Courser, the Morrowind
+  lane's horse (`07-Rendering/Sprite-Forge.md`, "The horse and the rider"). The eye is the seated forge body's own, its
+  head carried by the horse's back through each gait and leaning into the gallop. The lens is the running arms', at
+  which the Courser's head is the size of Daggerfall's. So only the look down is chosen: each gait's puts the ears'
+  tips, on average over its stride, on the classic picture's top row (`look_down`). That is 22.4 degrees standing, 22.7
+  walking and 29.7 galloping, where the head carries lower. The head bobs about that place as the stride carries it.
+- **The ride's shading.** The coat and the mane are graded onto the riding picture, colour for colour at the grade's
+  shares (`specs/RIDE-grade.json`): the warm, bright hide and the black mane, a few of its texels glinting grey. The
+  mane is the Courser's cards with its strands over them (`07-Rendering/Sprite-Forge.md`), here about a pixel round
+  (`horse.py` `STRAND_RADIUS`).
+- **The ride's frames.** A stand of one frame, and a walk and a gallop of four, the riding animator's clock's
+  (`src/systems/horse/rideForge.js` `RIDE_GAITS`). Each texel is 0.8 as wide as tall, as the game draws the riding
+  picture, so the frames take that picture's own law (`riding.js` `ridingRect`): on the screen's foot, in its middle.
+  The look's lift and the neck band under it, the HUD's offset, the room's light and the coat's dye apply as to
+  Daggerfall's picture. Every frame is cut on one canvas, 170 by 130, centred on the screen's middle: its top is the
+  highest the head reaches, its side the farthest the mane hangs.
 - **The torch.** `specs/TORCH.json` forges Handheld Torches' torch hand (TEXTURE.112359 record 0) in its own view: the
   mod draws it at 0.8 on the screen, so the forge renders a texel a pixel (`view`, `fpstage.view`). The part
   (`tools/sprite-forge/fptorch.py`) is a wooden handle, an iron socket and four square iron bars caging a bed of coals,
@@ -990,6 +1006,14 @@ python -I tools/sprite-forge/fpheld.py --out public/art
 
 The held map's hold and its sheet's folds are written, not fitted: render the pictures again after changing them.
 
+The ride's frames are rendered from the Courser and the rider's seat. Only their grade is fitted, from the riding
+picture's measure (outside the repo):
+
+```
+ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/ride-ref.json
+python -I tools/sprite-forge/fpride.py --out public/art/ride --samples 64 --reference /tmp/ride-ref.json
+```
+
 The running arms have no reference: their stride is written, then rendered and dressed in every armour set:
 
 ```
@@ -1129,6 +1153,10 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
 
 ## Code and tests
 
+- `tools/sprite-forge/fpride.py` - the ride's frames; `src/systems/horse/rideForge.js` - their catalogue, their load
+  (snapped and dyed in the horse's look) and the frame a gait shows; `src/systems/riding.js` `loadRidingArt` takes
+  them for a horse; `test/systems/horse/rideforge.test.js` - the catalogue against the forge and the animator, every
+  frame on its canvas, the loader all or nothing, the cart and a failed load on Daggerfall's picture, and the law
 - `tools/sprite-forge/` - `fpforge.py`, `fpfit.py`, `fprefine.py`, `fpcolour.py`, `fpspell.py`, `fprun.py`,
   `fpmodel.py`, `fparm.py`, `fphand.py`, `fpstage.py`, `fpmetals.py` and `blades.py` (each metal's blade), `axes.py`
   (the battleaxe), `maces.py` (the mace), `fpmaces.py` (each metal's mace), `flails.py` (the flail and each metal's
@@ -1198,6 +1226,7 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
 
 ## Open
 
+- The ride's horse has no bridle or reins, and the cart keeps Daggerfall's picture (MRED01I0.CFA).
 - WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and
   WEAPON10.CIF are forged. The claws (WEAPON11) need a weapon and a spec of their own.
 - The Pick-Axe's stand-in fits the warhammer's idle at 0.83 and its strike down's far frames at 0.74 to 0.83; its two

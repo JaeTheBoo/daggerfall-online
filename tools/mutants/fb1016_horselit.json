@@ -2,8 +2,8 @@
   {
     "name": "HORSE-LIT-sprite-white",
     "file": "src/player/mountRig.js",
-    "old": "          renderer.drawScreenQuad(art.frames[r.frame], rect, undefined, tint);",
-    "new": "          renderer.drawScreenQuad(art.frames[r.frame], rect, undefined, undefined);",
+    "old": "          renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, tint);",
+    "new": "          renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, undefined);",
     "tests": [
       "test/player/fb1016_horselit.test.js"
     ]

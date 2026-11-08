@@ -85,6 +85,21 @@ test('RD4: any look stacks the horse in a mounted animation and in no other, wit
   }
 });
 
+test('RD8: the horse is graded onto Daggerfall\'s town horse, its coat and its mane, channel for channel at the grade\'s shares', () => {
+  const grade = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/HORSE-grade.json'), 'utf8'));
+  assert.deepEqual(Object.keys(grade).sort(), ['horse', 'horsehair'], 'the layer\'s raster classes: the coat and the mane');
+  for (const [part, { rgb }] of Object.entries(grade)) {
+    assert.equal(rgb.length, 3, part);
+    for (const [mine, theirs] of rgb) {
+      assert.equal(mine.length, 7, `${part}: the grade's seven shares`);
+      assert.equal(theirs.length, 7, part);
+      assert.ok(mine.every((v, i) => i === 0 || v > mine[i - 1]), `${part}: its own brightness strictly rising`);
+      assert.ok(theirs.every((v) => v >= 0 && v <= 255), `${part}: the reference's a colour`);
+    }
+  }
+  assert.match(readFileSync(join(root, 'tools/sprite-forge/layers.py'), 'utf8'), /if os\.path\.exists\(riding\.HORSE_GRADE\):[^\n]*\n\s+forge\.GRADE\.update\(json\.load\(open\(riding\.HORSE_GRADE\)\)\)/, 'laid on the horse\'s layer');
+});
+
 test('RD5: the horse is no part of the rider: no layer\'s order reaches over it, nor its over one', () => {
   for (const part of Object.values(PART)) {
     assert.equal(ordersMeet(PART.horse, part), false, `horse over ${part}`);

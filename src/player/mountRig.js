@@ -37,6 +37,7 @@ import { onDragonFlight, setDragonMounter } from './dragonRide.js';   // AUDIT D
 import { dragonKeepDoor } from '../systems/dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon where it waits
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { RidingAnimator, loadRidingArt, ridingRect, ridingLook, RIDING_VOLUME_SCALE } from '../systems/riding.js';
+import { ridingFrame } from '../systems/horse/rideForge.js';   // the forged ride's frame for the gait, or the classic picture's
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
 import { ownMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the mount look I wear over it
 import { createMountFx } from '../systems/horse/mountFx.js';   // STOREFRONT: and its beat in the world
@@ -138,10 +139,12 @@ export function createMountRig({
     if (drawBottom >= c.height) return;
     const band = rrRidingNeckBand(yAdj);
     const scaleX = rect.w / art.width;
-    renderer.drawScreenQuad(art.frames[r.frame], { x: rect.x, y: drawBottom, w: (art.width - band.widthTrim) * scaleX, h: c.height - drawBottom + scaleY - offset }, { u0: band.u0, v0: band.v0, u1: band.u1, v1: band.v1 }, tint);   // HORSE-LIT: the neck the sprite's own
+    renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), { x: rect.x, y: drawBottom, w: (art.width - band.widthTrim) * scaleX, h: c.height - drawBottom + scaleY - offset }, { u0: band.u0, v0: band.v0, u1: band.u1, v1: band.v1 }, tint);   // HORSE-LIT: the neck the sprite's own
   }
   setPitchFloorProvider(() => (enhancedRiding?.() && isHorseRide(player.transportMode) && !paused() ? _terrainAngle + RR_RIDING.pitchMaxOffset : null));   // AUDIT-RR2 G26: the else arm (`IsGamePaused || !IsRiding`, :122-131) resets PitchMaxLimit every frame
-  let art = null;                          // TR2: the four CFA frames of the mount under you
+  let art = null;                          // TR2: the four CFA frames of the mount under you, or the forged ride's
+  /** The rider's gait, which picks the forged ride's frames: still, walking, or else galloping. */
+  const gaitNow = () => ({ standing: !!player.standing, walking: !!player.rideWalking });
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
   // AUDIT DRAGON: its takeoff is the dragon's own roar (a Dragonling's bark an octave down, scenes/dragonHost.js's voice),
   // its landing the body's thud pitched down - on the mount's volume
@@ -308,7 +311,7 @@ export function createMountRig({
         // in the world's own space and light, and needs none.
         const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
         onUiScreen(renderer, ui, () => {   // RETRO-UI: drawn in the pillarbox
-          renderer.drawScreenQuad(art.frames[r.frame], rect, undefined, tint);
+          renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, tint);
           if (lift) drawNeckBand(lift, rect, art, r, tint);   // RR2: and the gap under it is filled
         });
       }

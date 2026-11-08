@@ -27,6 +27,22 @@ MATERIAL_OF = {'body': 'horse', 'hair': 'horsehair'}
 # hair's where the hair is drawn and the body's behind it where the card is clear
 CARD_EDGE = 0.012
 ALPHA_CUT = 0.5
+# the strands laid on each card, as Daggerfall paints a mane: a strand every so many of the clump's texels across, its
+# points every STRAND_STEP texels down, about a pixel round at the view it is drawn for
+STRANDS = 160
+STRAND_STEP = 3
+STRAND_RADIUS = 0.0015
+# each strand's wave, as Daggerfall's mane strands curl: a wave across its card (texels of the clump, and the wave's
+# length down it) and one off the card's face a quarter of a wave behind, so a strand turns through the light and its
+# glint breaks into dashes along it
+WAVE_ACROSS = 1.5
+WAVE_LENGTH = 14.0
+CURL = 0.004
+STRAND_MATERIAL = 'horsestrand'
+MASK_SAMPLES = 4   # the coat held out: only the mane's outline is read off it
+# the hair shader's settings: a black mane's melanin, a little red in it, and strands glossy enough to glint
+HAIR = {'Melanin': 0.92, 'Melanin Redness': 0.35, 'Roughness': 0.22, 'Radial Roughness': 0.35, 'Coat': 0.0,
+        'IOR': 1.55, 'Random Color': 0.25, 'Random Roughness': 0.3}
 
 _bake = []
 
@@ -165,13 +181,96 @@ def cut_cards(mesh, img):
     return np.concatenate(bars), np.concatenate(owners), tri
 
 
-class Courser:
-    """The horse as Blender meshes, its body and its cards, each in its own textured material. `pose` lays a gait's
-    frame on them, turned as the view turns the body."""
+def clump_paths(mesh, img, n=STRANDS, step=STRAND_STEP, seed=7):
+    """The strands every card draws, in its UV: `n` paths from the clump's root edge down through its picture, fanned
+    across its opaque width as the clump fans, each ending where its column's hair ends. A path's points are UVs, each
+    with its curl off the card's face (-1..1, `CURL`)."""
+    uv = np.array(mesh['uvs'], dtype=np.float64).reshape(-1, 2)
+    (u0, v0), (u1, v1) = uv.min(axis=0), uv.max(axis=0)
+    h, w = img.shape[:2]
+    x0, x1 = int(round(u0 * w)), int(round(u1 * w))
+    y0, y1 = int(round((1 - v1) * h)), int(round((1 - v0) * h))
+    hair = img[y0:y1, x0:x1, 3] >= 128
+    rows = [np.nonzero(r)[0] for r in hair]
+    top = next(r for r, cols in enumerate(rows) if len(cols))   # the root edge: the clump's first row of hair
+    rng = np.random.default_rng(seed)
+    paths = []
+    for k in range(n):
+        f = (k + rng.uniform(0.15, 0.85)) / n
+        phase = rng.uniform(0, 2 * math.pi)
+        pts = []
+        for r in range(top, len(rows), step):
+            if not len(rows[r]):
+                break
+            x = rows[r][0] + f * (rows[r][-1] - rows[r][0])
+            if not hair[r, int(round(x))]:
+                break   # this column's hair ends: the strand's tip
+            turn = 2 * math.pi * (r - top) / WAVE_LENGTH + phase
+            x = min(max(x + WAVE_ACROSS * math.sin(turn), rows[r][0]), rows[r][-1])
+            pts.append((u0 + (x + 0.5) / w, v1 - (r + 0.5) / h, math.cos(turn)))
+        if len(pts) >= 3:
+            paths.append(np.array(pts))
+    return paths
 
-    def __init__(self):
+
+def _in_triangle(q, a, b, c):
+    """The barycentric weights of UV point `q` in triangle (a, b, c), or None outside it."""
+    m = np.array([[b[0] - a[0], c[0] - a[0]], [b[1] - a[1], c[1] - a[1]]])
+    if abs(np.linalg.det(m)) < 1e-12:
+        return None
+    s, t = np.linalg.solve(m, q - a)
+    if s < -1e-6 or t < -1e-6 or s + t > 1 + 1e-6:
+        return None
+    return np.array([1 - s - t, s, t])
+
+
+def card_strands(mesh, paths):
+    """Every card's strands, each point held on its card's triangle: (corners (points, 3), weights (points, 3), each
+    strand's point count, each point's offset off its card's face in metres: its side and its curl). A card is a run of
+    triangles sharing vertices; a strand stops where it leaves its card."""
+    tri = np.array(mesh['indices'], dtype=np.int64).reshape(-1, 3)
+    uv = np.array(mesh['uvs'], dtype=np.float64).reshape(-1, 2)
+    root = list(range(len(uv)))
+
+    def find(x):
+        while root[x] != x:
+            root[x] = root[root[x]]
+            x = root[x]
+        return x
+    for a, b, c in tri:
+        root[find(a)], root[find(c)] = find(b), find(b)
+    cards = {}
+    for t, (a, _, _) in enumerate(tri):
+        cards.setdefault(find(a), []).append(t)
+    corners, weights, sizes, offsets = [], [], [], []
+    for n_card, own in enumerate(cards.values()):
+        for k, path in enumerate(paths):
+            held = []
+            for q in path:
+                hit = next(((tri[t], wt) for t in own
+                            if (wt := _in_triangle(q[:2], *uv[tri[t]])) is not None), None)
+                if hit is None:
+                    break
+                held.append((*hit, q[2]))
+            if len(held) < 3:
+                continue
+            side = 1.0 if (k + n_card) % 2 else -1.0
+            corners += [c for c, _, _ in held]
+            weights += [wt for _, wt, _ in held]
+            offsets += [side * (STRAND_RADIUS + CURL * (1 + curl) / 2) for _, _, curl in held]
+            sizes.append(len(held))
+    return np.array(corners), np.array(weights), np.array(sizes), np.array(offsets)
+
+
+class Courser:
+    """The horse as Blender meshes, its body and its cards, each in its own textured material, and the strands of its
+    mane and tail laid on the cards (`strand_radius` metres round: about a pixel at the view it is drawn for). `pose`
+    lays a gait's frame on them, turned as the view turns the body."""
+
+    def __init__(self, strand_radius=STRAND_RADIUS):
         import bpy
         b = bake()
+        self.strand_radius = strand_radius
         self.parts = {}
         for mesh in b['meshes']:
             part = mesh['part']
@@ -199,6 +298,12 @@ class Courser:
             bpy.context.scene.collection.objects.link(ob)
             self.parts[part] = (ob, mesh, place)
         self.objects = [ob for ob, _, _ in self.parts.values()]
+        cards = next(m for m in b['meshes'] if m['alpha'])
+        self.strands = card_strands(cards, clump_paths(cards, _rgba(PICTURES[cards['texture']]), n=STRANDS))
+        if not len(self.strands[2]):
+            raise ValueError('the mane\'s cards hold no strand')
+        self.strand_ob = self._strand_object(self.strands[2], strand_radius)
+        self.objects.append(self.strand_ob)
 
     @staticmethod
     def _material(name, picture, alpha):
@@ -213,15 +318,50 @@ class Courser:
         nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
         if alpha:
             nt.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
-        bsdf.inputs['Roughness'].default_value = 0.7 if alpha else 0.55
-        bsdf.inputs['Specular IOR Level'].default_value = 0.25 if alpha else 0.35
+        # a groomed coat shines where the light falls across it, as Daggerfall paints its horse's forehead and cheek
+        bsdf.inputs['Roughness'].default_value = 0.7 if alpha else 0.4
+        bsdf.inputs['Specular IOR Level'].default_value = 0.25 if alpha else 0.5
         return m
+
+    @staticmethod
+    def _strand_object(sizes, radius):
+        """The strands as hair curves in the hair shader: black, a glint along each strand where the light catches
+        it, a few strands browner or greyer than the rest."""
+        import bpy
+        c = bpy.data.hair_curves.new('horse_strands')
+        c.add_curves(sizes.tolist())
+        r = c.attributes.get('radius') or c.attributes.new('radius', 'FLOAT', 'POINT')
+        taper = np.concatenate([np.linspace(1.0, 0.35, n) for n in sizes])   # each strand thinning to its tip
+        r.data.foreach_set('value', (taper * radius).astype(np.float32))
+        m = bpy.data.materials.new(STRAND_MATERIAL)
+        m.use_nodes = True
+        nt = m.node_tree
+        out = nt.nodes['Material Output']
+        nt.nodes.remove(nt.nodes['Principled BSDF'])
+        hair = nt.nodes.new('ShaderNodeBsdfHairPrincipled')
+        hair.parametrization = 'MELANIN'
+        for name, value in HAIR.items():
+            hair.inputs[name].default_value = value
+        nt.links.new(hair.outputs[0], out.inputs['Surface'])
+        c.materials.append(m)
+        ob = bpy.data.objects.new('horse_strands', c)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
 
     def pose(self, gait, time, yaw=0.0):
         """Lay `gait` at `time` seconds on the meshes, in the forge's world at view turn `yaw`."""
         b = bake()
         S = skins(b, worlds(b, gait, time))
         R = turned(yaw)
+        cards = next(m for m in b['meshes'] if m['alpha'])
+        p = posed(cards, S) @ R.T
+        corners, weights, _, offsets = self.strands
+        at = np.einsum('pk,pkd->pd', weights, p[corners])
+        normal = np.cross(p[corners[:, 1]] - p[corners[:, 0]], p[corners[:, 2]] - p[corners[:, 0]])
+        normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+        at += normal * offsets[:, None]   # a strand on either face of its card, curling off it
+        self.strand_ob.data.position_data.foreach_set('vector', at.astype(np.float32).ravel())
+        self.strand_ob.data.update_tag()
         for ob, mesh, place in self.parts.values():
             p = posed(mesh, S) @ R.T
             if place[0] == 'welded':
@@ -236,6 +376,52 @@ class Courser:
     def show(self, on):
         for ob in self.objects:
             ob.hide_render = not on
+
+    def mane_where(self, shot, render, samples=MASK_SAMPLES):
+        """Each texel's part of `shot` (rendered as the horse stands): 2 where the mane shows with the coat held out,
+        1 where the coat shows, 0 elsewhere. `render` renders the scene; the coat is held out for it, in `samples`."""
+        import bpy
+        coat = self.parts['body'][0].data
+        own = coat.materials[0]
+        coat.materials[0] = _holdout()
+        sc = bpy.context.scene
+        was = sc.cycles.samples
+        sc.cycles.samples = samples
+        try:
+            mane = render()[..., 3] > 0
+        finally:
+            coat.materials[0] = own
+            sc.cycles.samples = was
+        on = shot[..., 3] > 0
+        return np.where(on & mane, 2, np.where(on, 1, 0))
+
+
+def _holdout():
+    """A material that hides what wears it and what lies behind it: the coat, held out to find the mane."""
+    import bpy
+    m = bpy.data.materials.get('held_out')
+    if m is None:
+        m = bpy.data.materials.new('held_out')
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.remove(nt.nodes['Principled BSDF'])
+        nt.links.new(nt.nodes.new('ShaderNodeHoldout').outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    return m
+
+
+def fit_grade(parts, ref, names):
+    """A grade (forge.py `grade_frame`'s 'rgb'): each part's channels at the reference's shares in ungraded frames,
+    against the reference's hide and mane. `parts`: [(shot, each texel's part)], `names` the coat's and the mane's."""
+    at = ref['at']
+    grade = {}
+    for k, (name, theirs) in enumerate(zip(names, (ref['hide'], ref['mane'])), 1):
+        mine = np.concatenate([shot[ids == k][:, :3] for shot, ids in parts])
+        rows = []
+        for c in range(3):
+            src = np.percentile(mine[:, c], at) + np.arange(len(at)) * 1e-3   # strictly rising, as interpolation needs
+            rows.append([src.round(3).tolist(), list(theirs[c])])
+        grade[name] = {'rgb': rows}
+    return grade
 
 
 def _rgba(path):

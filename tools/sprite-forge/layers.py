@@ -657,7 +657,7 @@ def render(layer, anim, frame, view, per, tmp, names):
             d.frame = frame
             d.update(layer.fighter.W, over)
     for ob in bpy.data.objects:
-        if ob.type == 'MESH' and not layer.shows(ob):
+        if ob.type in ('MESH', 'CURVES') and not layer.shows(ob):   # the horse's strands are hair curves
             ob.hide_render = True
     for ob in layer.casters:
         ob.hide_render, ob.visible_camera = False, False
@@ -670,7 +670,7 @@ def render(layer, anim, frame, view, per, tmp, names):
         vs, ts, cs, ps = [v], [t], [c], [pc]
         base = len(v)
         for ob in layer.free:
-            if ob.hide_render:
+            if ob.hide_render or ob.type != 'MESH':   # the strands: the cards under them hold the mane's depth
                 continue
             co, tr, cl, _ = fit.triangles(ob.evaluated_get(dg).to_mesh(), layer.classify)
             M = np.array(ob.matrix_world)
@@ -701,7 +701,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     if hole.any() and not layer.extras:   # an edge the render softens past the raster: the depth beside it
         from scipy import ndimage
         dist, (iy, ix) = ndimage.distance_transform_edt(np.isinf(zs), return_indices=True)
-        near = hole & (dist <= 3)
+        # the horse's strands lie along its cards, unrastered: each takes the depth of the card nearest it, however far
+        near = hole & (dist <= (np.inf if layer.name in riding.LAYERS else 3))
         zs, part = np.where(near, zs[iy, ix], zs), np.where(near, part[iy, ix], part)
     part = np.where(on & np.isinf(zs), fit.WEAPON_PIECE, part)
     zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
@@ -865,6 +866,8 @@ def main():
     else:
         layers = build_layers(args.body, classify, want_layers)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # a worn weapon's sheath, as the armour's leather
+        if os.path.exists(riding.HORSE_GRADE):   # the horse's coat and mane onto Daggerfall's town horse
+            forge.GRADE.update(json.load(open(riding.HORSE_GRADE)))
     # the one-handed animations (onehand.py) only when named: a run of every animation draws them for no layer yet
     want_anims = args.anims.split(',') if args.anims else [a for a in ANIMS if a not in onehand.ONEHAND]
     out = os.path.join(args.out, args.body)
