@@ -62,8 +62,8 @@ wind-up with its aim locked and the ground marked (`src/render/foeTelegraph.js`)
 target's feet stand. Families: beasts lunge; brutes slam and sweep; blades sweep and lunge; casters, the spectral,
 the small and the flying throw none. Shapes beyond these three, poise and what a landing does are Feud's. A wind-up
 rides the foe stream; online, each client judges its own feet. The game server's foes wind up at the seat each
-hunts, and the server judges that seat's believed body (`Server-Combat.md`). On the arena's sand a foe may wind up
-at a bout-mate.
+hunts; the server judges it where its screen showed the landing (`Server-Combat.md`). On the arena's sand a foe may
+wind up at a bout-mate.
 
 **Anti-grief, always on, both lanes** (`src/characters/foeSpacing.js`).
 - Foes of different pools (the street's watch and encounters, a building's foes and the watch called in) push apart

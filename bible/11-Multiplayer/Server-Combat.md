@@ -279,11 +279,27 @@ of that seat's last batch (`MovementShadow.yaw`). A waiting foe reads that seat'
 keeps its own live wind-ups (`withBlowRoom`, `src/ai/foeBlows.js`), so a wind-up in one room never holds back a foe
 in another room on the same thread.
 
-**Its landing.** The brain judges the landing at the server's own time, on the seat's believed body. A seat out of
-the mark then is missed: its `harm` has `far` set, and the foe overreaches. A seat that leaves after the landing is
-still struck. The `harm` goes at the sprite's damage frame after the landing, never before it. `RoomFoes.blow` takes
-the brain's verdict in place of the reach, and weighs the roll by the shape once (`blowScaled`). An elite archer's
-aimed shot looses its shaft at the landing (A foe's shot).
+**Its landing.** The brain judges the landing on the seat's body. A seat out of the mark then is missed: its `harm`
+has `far` set, and the foe overreaches. A seat still in the mark is struck. The brain looks at a landing on its own
+beat, 16 times a second, so it lands up to a beat and a tick late, as a client host's foe lands up to a beat late.
+The `harm` goes at the sprite's damage frame after the landing, never before it. `RoomFoes.blow` takes the brain's
+verdict in place of the reach, and weighs the roll by the shape once (`blowScaled`). An elite archer's aimed shot
+looses its shaft at the landing (A foe's shot).
+
+**The hold.** A seat's screen shows a landing half a round trip after the server tells it. Its move reaches the
+server half a round trip after that. So the server holds the verdict for the seat's lag. The main thread pings each
+seat's socket every `LAG_PING_MS`, and the browser answers by itself (`pingSeat`, `game-server/src/seatLag.js`). The
+seat's lag is the median of its last `LAG_SAMPLES` round trips. A wind-up the brain begins at a seat with a lag runs
+later on the server by that round trip and `HOLD_MARGIN_MS`, at most `HOLD_MAX_MS` (`holdWindup`,
+`game-server/src/windups.js`). Through the hold the brain reads the seat on its trail, `HOLD_MARGIN_MS` behind the
+tick (`noteSeat`). The trail keeps where the body stood as each batch arrived, by the server's clock (`SeatTrail`).
+So the landing is judged where the seat stood when its own screen showed it.
+
+**What the hold leaves alone.** A seat with no measured lag is not held. An aimed shot and a charge are not held:
+the arrow and the run are judged as they go. Nor is a pyre, whose blast no server foe casts. A foe killed in the
+hold lands nothing, and nor does one whose seat leaves: its wind-up goes with it. The record tells the landing
+unheld, so a client draws it on time, and through the hold the record tells the blow landed. The `harm` and the
+foe's swing come after the hold.
 
 **What a client draws.** The foe's record carries its wind-up as a room host's record does (`windupWire`, The
 wire). Each client draws it on its puppet, as it draws a room host's (`applyBlowRecord`, `src/ai/puppetBlows.js`).
@@ -785,7 +801,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. |
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. `ws` is 2 while the foe overreaches. At any other time the record carries none of them. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. |
@@ -796,6 +812,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. At most `GS_LOOT_WORDS_MAX` of each a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins gets every container's word. The client leaves a malformed word, bonus list or id out and lands the rest (`readGsLoot`). |
+| `ping` | down | a WebSocket ping, not a frame: every `LAG_PING_MS` the main thread pings each seated socket with a count, and the browser's pong carries it back. The round trip is the seat's lag (The hold). |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
 empty. A foe's maximum health rides `k` once, and again on each full frame. The client reads a `harm` frame with
@@ -905,7 +922,8 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's or the raised or the stock sheet: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
 | A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. A landed wind-up's shape weighs it once (`blowScaled`). |
 | A telegraphed blow | None in DFU: DFO's brain winds up at the player its host notes (`Tactics-Arc.md`) | Kept for each seat: the server notes the seat a foe hunts, at its believed body and its view's yaw (`noteSeat`). The shapes, the timing and the record's fields are the client's. |
-| A wind-up's landing | None in DFU: DFO's brain judges where its target's feet stand at the landing, and online each client judges its own | **Departure.** The server judges the seat's believed body at its own landing. A seat's move reaches that body a batch and a tick late, so a seat must leave the mark about one round trip sooner than on a client host (Open). |
+| A wind-up's landing | None in DFU: DFO's brain judges where its target's feet stand at the landing, and online each client judges its own | **Departure.** The server judges the seat's body where it stood when its own screen showed the landing: it holds the verdict for the seat's round trip and `HOLD_MARGIN_MS`, at most `HOLD_MAX_MS` (The hold). A round trip past 175 ms is held no longer, so that seat must leave the mark sooner by the rest (Open). |
+| A seat's lag | None in DFU: one player, no server | **Departure.** The median of a seat's last round trips to a socket ping, which the browser answers by itself. A seat with none measured is not held. A lag is no time unless it is a finite count of ms, 0 or more. |
 | A seat's back | None in DFU: DFO's ring lets a waiting foe in when its target turns its back | Kept, from the yaw of the seat's last batch. |
 | A blow on a wind-up | None in DFU: DFO's poise breaks a wind-up, and the first blow on an overreached foe staggers it | **Departure.** A seat's blow on the server's foe fills no poise and staggers nothing (Open). |
 | A foe's scale | None: DFO's elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
@@ -996,7 +1014,13 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   ledger, the rate and the four checks, the words, a fault in them, the grant feed, a pile's new terms and what a
   drop keeps. `standLootSeat` reads a seat's character and its read, and whether its welcome says `lb`.
 - `game-server/src/shadow.js` - `MovementShadow`: the server's body of a seat, its jump bank, and `unsettled`,
-  whether the loot may trust where the body stands.
+  whether the loot may trust where the body stands. It keeps the view's yaw at the end of each batch, and stamps
+  each batch by the server's clock as it arrives, for the seat's trail.
+- `game-server/src/windups.js` - `noteSeat`, the seat a foe hunts noted as the brain's player, on its trail through
+  a hold; `holdOf` and `holdWindup`, a wind-up held for its seat's lag; `windupWire`, a foe's wind-up on its
+  record.
+- `game-server/src/seatLag.js` - `LagMeter` and `pingSeat`, a socket's round trip; `noteLag`, a seat's lag;
+  `SeatTrail`, where a seat's body stood as each batch arrived.
 - `game-server/src/roomKeep.js` - `KeptRooms`, `keepRoom`, `restoreDead` and `settleKeptDead`: a dropped room's
   keep and its next build's dead.
 - `game-server/src/lootRolls.js` - `lootReady`, the magic tables and the books' prices from the game files, and
@@ -1023,7 +1047,7 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 - `game-server/src/rooms.js` - `RoomTable.step` ticks the brain's clock once a tick and steps each room inside its
   own guard, and `drop` keeps a dungeon's dead and loot.
 - `game-server/src/pool.js` - holds each room's keep a worker posts, and hands it to the worker that next builds
-  the room.
+  the room. A seat's measured lag goes to its worker as `LAG`.
 - `src/ai/tactics.js` - `withTacticsScope`, the boards of one seat; `onTacticsBoards` for tests.
 - `game-server/src/levels.js` - a dungeon level carries its location and the game files for the foes.
 - `game-server/src/character.js` - `recordStats` returns the record's sheet and its spent bonus places
@@ -1070,6 +1094,12 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   room table's clock and a foe that swings again and again; a class foe's kit, its blows, its poison and the part.
   Each seat's own tokens, two rooms on one table that share none, and a foe that turns or dies. A room that throws,
   logged a while apart, beside a room that steps on, and a room whose drop throws: it keeps nothing.
+- `test/server/gameserver_windup.test.js` - a foe of the tier winds up at its seat, its record and a client's
+  puppet, the landing judged on the seat's body, a kill, two rooms on one thread, the seat's back and an elite
+  archer's aimed shot. The hold: a seat with 120 ms of lag that leaves in time on its own screen is missed, one
+  with none measured or that leaves late is struck, the record through the hold, the cap against a forged lag, the
+  meter, a kill or a seat gone in the hold, and the ping over a socket.
+- `tools/mutants/gswindup.json` - the mutants those tests kill.
 - `test/characters/enemy/tact2.test.js` - two crowds in two scopes, each with its own two tokens.
 - `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it, the client
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
@@ -1246,10 +1276,14 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   make it. So the server refuses it until the record's book holds it.
 - **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe another
   player owns, where the client's shaft stops, so it can land on a foe behind it too.
-- **A dodge's lag.** The server judges a landing on the believed body, which takes a seat's move a trip up, a
-  batch and a tick late. The mark a client draws lands a trip down after the server's landing. So a seat must leave
-  the mark about one round trip, and up to 100 ms more, before its drawn mark lands. On a client host each client
-  judges its own feet. Leading `wl` by the seat's lag, or judging the landing later, would close the gap.
+- **A dodge's lag.** The hold covers a round trip up to 175 ms. Past that, a seat must leave the mark sooner by
+  the rest. A charge's run is judged on the body the server believes as it runs, a round trip behind the seat's
+  screen. The trail draws a line between batches 50 ms apart, so a turn inside a batch is judged on that line. The
+  room workers hear a seat's lag from the main thread, and no test runs that path end to end.
+- **A held landing's look.** The record tells the landing on time, but the foe's swing, a leaper's jump and the
+  `harm` come after the hold. So a struck client sees the hit about a hold after its mark landed.
+- **A slow pong.** A client that answers pings late is held longer, up to `HOLD_MAX_MS`. A browser answers by
+  itself, but another client can buy the cap less its round trip and `HOLD_MARGIN_MS`.
 - **Two judges.** The struck client judges its own feet as well. Its dodge cue can show where the server struck,
   and a landing's push or knockdown comes only where both judged a hit.
 - **Poise.** A seat's blow on the server's foe fills no poise, so it never breaks a wind-up, and the first blow on

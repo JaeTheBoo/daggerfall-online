@@ -98,11 +98,15 @@ export function joined(a, b) {
 export class MovementShadow {
   /**
    * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with.
-   * The body jumps with the boost the stats carry, as the client's does from its Jumping skill.
+   * The body jumps with the boost the stats carry, as the client's does from its Jumping skill. With a `clock`, each
+   * batch is stamped as it arrives, and `trail` (seatLag.js) is told where the body stood after it.
    * @param {{ level: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null }|null,
-   *   stats: { jump?: number }, report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void }} deps
+   *   stats: { jump?: number }, report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void,
+   *   clock?: (() => number)|null, trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null }} deps
    */
-  constructor({ level, stats, report, enforce = false, send = () => {} }) {
+  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null }) {
+    this.clock = clock;
+    this.trail = trail;
     this.level = level;
     this.motor = level ? new PlayerMotor(level.collider, stats, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
     this.report = report;
@@ -164,6 +168,7 @@ export class MovementShadow {
    * or a batch from before a fix, is let go.
    */
   push(batch) {
+    if (this.clock) batch.at = this.clock();
     this.queue.push(batch);
     if (this.queue.length <= QUEUE_MAX) return;
     const [a, b] = this.queue;
@@ -192,7 +197,10 @@ export class MovementShadow {
     this.lastMs = this.nowMs = nowMs;
     const batches = this.queue;
     this.queue = [];
-    for (const b of batches) this._batch(b, nowMs);
+    for (const b of batches) {
+      this._batch(b, nowMs);
+      if (this.anchored) this.trail?.note(b.at ?? nowMs, this.motor.pos, this.yaw);
+    }
     // Only a seat that sent nothing may bank past TIME_BANK_MAX_S: one that keeps sending cannot save time up.
     this.waitedS = batches.length ? 0 : Math.min(TIME_WAIT_MAX_S, this.waitedS + gap);
     this.bank = Math.min(TIME_BANK_MAX_S + this.waitedS, this.bank);

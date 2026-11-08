@@ -47,7 +47,7 @@ import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
-import { noteSeat, windupWire } from './windups.js';
+import { holdWindup, noteSeat, windupWire } from './windups.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -324,11 +324,13 @@ export class RoomFoes {
       const feet = [body.feet[0], body.feet[1], body.feet[2]];
       // A paralysed foe's brain holds it still, and it neither swings, casts nor moves its sprite, as on the client.
       const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
-      // The brain's player is the seat it hunts, so it winds up at that seat and reads its back (windups.js).
-      noteSeat(body);
+      // The brain's player is the seat it hunts, so it winds up at that seat and reads its back. A wind-up it begins
+      // is held for that seat's lag (windups.js).
+      noteSeat(body, nowMs, f);
       withBlowRoom(this, () =>
         withTacticsScope(f.scope, () => {
           f.ai.update(dt, feet, null, held);
+          holdWindup(f, body.seat);
           if (held) return;
           f.attack.update(dt, f.ai, feet);
           if (f.caster && f.ai.isHostile) this.spells.decide(f, body, dt);

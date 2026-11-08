@@ -1,9 +1,12 @@
 // A server foe's wind-ups (game-server/src/windups.js): its brain winds up at the seat it hunts, the foes frame carries
 // the wind-up as a room host's record does, a client draws it on its puppet, and the blow's harm comes at the landing,
-// judged where the seat's shadow stands then.
+// judged where the seat's shadow stands then. A seat with a measured lag is held for it (seatLag.js), so the landing is
+// judged where the seat stood when its own screen showed it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
+import { WebSocket } from 'ws';
+import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { encodeFrame, readInputBatch } from '../../src/net/gsWire.js';
 import { validFoeRecord } from '../../src/net/wire.js';
@@ -13,6 +16,9 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { MovementShadow } from '../../game-server/src/shadow.js';
+import { createGameServer } from '../../game-server/src/gameServer.js';
+import { LagMeter, LAG_MAX_MS, SeatTrail, noteLag } from '../../game-server/src/seatLag.js';
+import { HOLD_MARGIN_MS, HOLD_MAX_MS, holdOf, holdWindup } from '../../game-server/src/windups.js';
 import { tacticsNow } from '../../src/ai/tacticsClock.js';
 import { LOCAL_TARGET, TACT } from '../../src/ai/tactics.js';
 import { BLOW, inBlow, liveBlows, resetBlows, windupNear, withBlowRoom } from '../../src/ai/foeBlows.js';
@@ -38,9 +44,9 @@ function seeded(seed = 7) {
   };
 }
 
+const random = Math.random;
 /** The brain's own dice seeded, so its wind-ups, feints and chains come the same every run. */
 function seedBrain(t, seed = 11) {
-  const random = Math.random;
   Math.random = seeded(seed);
   t.after(() => (Math.random = random));
 }
@@ -316,11 +322,17 @@ test('windups: rooms on one thread keep their own live blows: a wind-up in one i
 
 test('windups: the shadow keeps the way its player last looked, and a waiting foe the seat turns its back on comes in', { skip }, async (t) => {
   const still = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
-  const shadow = new MovementShadow({ level: { collider: walled() }, stats: { speed: 50, running: 30, swimming: 30 }, report: () => {} });
+  let clock = 1000;
+  const trail = new SeatTrail();
+  const shadow = new MovementShadow({ level: { collider: walled() }, stats: { speed: 50, running: 30, swimming: 30 }, report: () => {}, clock: () => clock, trail });
   const frames = [0.25, 0.75, 1.25].map((yaw) => encodeFrame(1 / 60, still, yaw, 0));
   shadow.push(readInputBatch({ t: 'in', f: frames, p: [0, 0, 0], w: null }));
-  shadow.step(50);
+  clock = 1040;
+  shadow.push(readInputBatch({ t: 'in', f: frames, p: [1, 0, 0], w: null, free: true, at: 1 }));
+  shadow.step(1050);
   assert.equal(shadow.yaw, 1.25, 'its batch\'s last frame');
+  assert.deepEqual([trail.n, trail.at[0], trail.at[1]], [2, 1000, 1040], 'each batch noted on the trail as it arrived, by the server clock and not by its own word');
+  assert.deepEqual(trail.seen(1020), { feet: [0.5, 0, 0], yaw: 1.25 }, 'the body between the two');
 
   // Below the tier, so no wind-up comes between
   seedBrain(t);
@@ -384,4 +396,174 @@ test('windups: an elite archer winds up its aimed shot at the seat, the frame ca
   const shot = loosed.find((x) => x.at >= b.land);
   assert.ok(shot?.aimed, 'loosed at its landing, aimed');
   assert.deepEqual(loosed.filter((x) => x.at > b.start && x.at < b.land), [], 'and nothing loosed while it aims');
+});
+
+/**
+ * A grizzly of the tier winds up its lunge at a seat whose client is `rtt` ms away, half each way, and which claims a
+ * lag of `claimed` ms (none: no measure). Each tick the server gets the client's place from `rtt / 2` ago, stamped as
+ * it arrives. The client steps 3 m aside `leave` s after its own screen shows the landing. `during` runs once in the
+ * hold, past the landing the record tells. A `twin` seat stands where the seat stood, unmeasured, behind it in the
+ * room. A `blind` seat's trail keeps nothing, so the brain reads it where the server believes it at each tick.
+ * Answers the foe, the seat, the twin, the blow, the told landing, the brain's time it landed, and the seat's first
+ * harm from it with the brain's time it went.
+ */
+async function laggedLunge(t, { rtt = 120, claimed = rtt, leave = Infinity, during = null, twin = false, blind = false } = {}) {
+  seedBrain(t);
+  pinnedRoll(t, 10);
+  const {
+    foes,
+    stood: [f],
+  } = await foesAt([[-5, 0, -5]]);
+  const home = [-5, 0, -3.4];
+  const trail = new SeatTrail();
+  const seat = { ...tableSeat(1, home), trail: blind ? { note: () => {}, seen: () => null } : trail };
+  if (claimed != null) noteLag(seat, claimed);
+  const table = new RoomTable();
+  table.join(CEMETERY, seat).foes = foes;
+  const other = twin ? tableSeat(2, home) : null;
+  if (other) table.join(CEMETERY, other);
+  const oneWay = rtt / 2000;
+  let leaveAt = Infinity;
+  let aside = home;
+  let tick = 0;
+  let b = null;
+  let landedAt = null;
+  const step = () => {
+    const nowMs = ++tick * 50;
+    const sent = tacticsNow() + 0.05 - oneWay;
+    const pos = sent >= leaveAt ? aside : home;
+    seat.shadow.motor.pos = [...pos];
+    seat.trail.note(nowMs, pos, 0);
+    table.step(nowMs);
+    if (b && landedAt === null && f.ai._tac?.blow !== b) landedAt = tacticsNow();
+  };
+  assert.ok(stepUntil(step, () => f.ai._tac?.state === 'windup'), 'it wound up');
+  b = f.ai._tac.blow;
+  const told = b.land - b.hold;
+  // Its own screen shows the landing one way after the server's told landing
+  leaveAt = told + oneWay + leave;
+  aside = [home[0] + Math.cos(b.yaw) * 3, 0, home[2] - Math.sin(b.yaw) * 3];
+  assert.equal(inBlow(b, aside[0], aside[2]), false, 'aside is out of its mark');
+  if (during) {
+    stepUntil(step, () => tacticsNow() >= told);
+    assert.ok(tacticsNow() < b.land, 'in the hold');
+    during({ foes, f, seat, table, nowMs: tick * 50 });
+  }
+  stepUntil(step, () => tacticsNow() >= b.land + 0.6);
+  const first = harmsOf(seat).find((h) => h.at >= told);
+  return { f, seat, other, b, told, landedAt, harm: first?.frame ?? null, harmAt: first?.at ?? null, recs: recordsOf(seat, f.i) };
+}
+
+/** `b` held for `seat` as a foe's wind-up is, its foe winding it up. */
+const holdWindupOf = (b, seat) => holdWindup({ ai: { _tac: { state: 'windup', blow: b } } }, seat);
+
+test('windups: a seat with 120 ms of lag that leaves the mark in time on its own screen is missed, though the server\'s landing came before it left', { skip }, async (t) => {
+  for (const leave of [-0.06, -0.02]) {
+    const { f, b, told, landedAt, harm, harmAt } = await laggedLunge(t, { rtt: 120, leave });
+    assert.ok(Math.abs(b.hold - (120 + HOLD_MARGIN_MS) / 1000) < 1e-9, 'held its round trip and a batch');
+    assert.deepEqual(harm, { t: 'harm', i: f.i, dmg: 0, far: 1 }, `a miss, leaving ${leave} s`);
+    assert.equal(f.ai._tac.state, 'overreach', 'and the foe overreached');
+    assert.ok(told < b.land && b.land <= landedAt && landedAt <= harmAt, 'the verdict after the hold, and the harm after it');
+  }
+});
+
+test('windups: the same seat with no lag measured is held for none, and struck', { skip }, async (t) => {
+  const { b, harm } = await laggedLunge(t, { rtt: 120, claimed: null, leave: -0.02 });
+  assert.equal(b.hold, 0);
+  assert.equal(harm?.dmg, Math.round(10 * b.mult), 'the server judged its own landing');
+});
+
+test('windups: a seat that leaves the mark after its own screen showed the landing is struck, though the body the server held at the landing had left', { skip }, async (t) => {
+  const { b, landedAt, harm, harmAt } = await laggedLunge(t, { rtt: 120, leave: 0.07 });
+  assert.equal(harm?.dmg, Math.round(10 * b.mult));
+  assert.equal(harm.far, undefined);
+  assert.ok(b.land <= landedAt && landedAt <= harmAt);
+  const live = await laggedLunge(t, { rtt: 120, leave: 0.07, blind: true });
+  assert.equal(live.harm?.far, 1, 'read at the tick of the landing, it would have dodged');
+});
+
+test('windups: the record tells the landing unheld, and through the hold it tells the blow landed', { skip }, async (t) => {
+  const { b, told, recs } = await laggedLunge(t, { rtt: 120, leave: 0.07 });
+  const first = recs.find((x) => x.r.wk !== undefined);
+  assert.ok(Math.abs(first.at + first.r.wl / 1000 - told) <= 0.001, 'its landing as the brain began it');
+  const held = recs.filter((x) => x.at >= told && x.at < b.land && x.r.wk !== undefined);
+  assert.ok(held.length > 0 && held.every((x) => (x.r.wk & WIRE_LANDED) !== 0 && x.r.wl === 0), 'landed through the hold');
+  assert.ok(recs.filter((x) => x.at < told && x.r.wk !== undefined).every((x) => (x.r.wk & WIRE_LANDED) === 0));
+});
+
+test('windups: the hold is capped, so a forged lag buys no more than HOLD_MAX_MS, and anything that is no time holds for none', { skip }, async (t) => {
+  // Past the hold its true round trip earns, the cap leaves it 55 ms here, and the brain's beat a little more
+  const { b, told, harm } = await laggedLunge(t, { rtt: 120, claimed: 5000, leave: 0.25 });
+  assert.equal(b.hold, HOLD_MAX_MS / 1000);
+  assert.equal(harm?.dmg, Math.round(10 * b.mult), 'a step 250 ms after its own landing is too late, as no forged lag holds the blow 5 s');
+  assert.ok(b.land - told <= HOLD_MAX_MS / 1000 + 1e-9);
+  for (const junk of [NaN, -1, Infinity, '120', null, undefined]) {
+    const seat = {};
+    noteLag(seat, junk);
+    assert.deepEqual([seat.lagMs, holdOf(seat)], [undefined, 0], String(junk));
+  }
+  assert.equal(holdOf({ lagMs: 0 }), HOLD_MARGIN_MS / 1000, 'a seat beside the server still waits for its batch');
+  const meter = new LagMeter();
+  assert.equal(meter.pong(1, 10), null, 'a pong with no ping out');
+  const n = meter.ping(100);
+  assert.equal(meter.pong(n + 1, 150), null, 'nor one that answers another');
+  assert.equal(meter.pong(n, 100 + LAG_MAX_MS + 1), null, 'nor one past a stall');
+  const lags = [80, 300, 90, 85, 1500].map((rtt, k) => meter.pong(meter.ping(k * 1000), k * 1000 + rtt));
+  assert.deepEqual(lags, [80, 190, 90, 87.5, 90], 'the median of the last few: one slow pong moves it little');
+});
+
+test('windups: an aimed shot and a charge are never held: the arrow and the run are their judges', () => {
+  for (const kind of ['aimed', 'charge']) {
+    const b = { kind, start: 1, land: 2 };
+    holdWindupOf(b, { lagMs: 120 });
+    assert.deepEqual([b.hold, b.start, b.land], [0, 1, 2], kind);
+  }
+  const lunge = { kind: 'lunge', start: 1, land: 2 };
+  holdWindupOf(lunge, { lagMs: 120 });
+  assert.deepEqual([lunge.start, lunge.land].map((v) => Math.round(v * 1000)), [1195, 2195], 'a lunge is held whole');
+  holdWindupOf(lunge, { lagMs: 120 });
+  assert.equal(Math.round(lunge.land * 1000), 2195, 'once');
+});
+
+test('windups: a foe killed in the hold lands nothing, and nor does one whose seat has gone', { skip }, async (t) => {
+  const killed = await laggedLunge(t, { rtt: 120, during: ({ foes, f, seat, nowMs }) => foes._land(f, seat, 1e9, nowMs) });
+  assert.equal(killed.f.dead, true);
+  assert.equal(killed.harm, null, 'no harm');
+  const gone = await laggedLunge(t, { rtt: 120, twin: true, during: ({ table, seat, nowMs }) => table.leave(CEMETERY, seat, nowMs) });
+  assert.equal(gone.harm, null, 'no harm');
+  assert.ok(inBlow(gone.b, gone.other.shadow.motor.pos[0], gone.other.shadow.motor.pos[2]), 'though a seat stands in its mark');
+  assert.deepEqual(harmsOf(gone.other).filter((h) => h.at >= gone.told && h.at < gone.b.land + 0.2), [], 'which it does not strike');
+  assert.notEqual(gone.f.ai._tac?.blow, gone.b, 'the blow went with its seat');
+});
+
+
+test('windups: the game server pings each seat\'s socket, the seat keeps its round trip, and its batches go on its trail', { skip }, async (t) => {
+  const { subtle } = globalThis.crypto;
+  const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const raw = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
+  const publicKey = await importPublicKeyB64(raw, { subtle });
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {} });
+  t.after(() => gs.close());
+  const tok = await mintToken({ s: 'acct-lag', n: 'Tester', k: 'linked' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
+  t.after(() => ws.close());
+  const closed = new Promise((resolve) => ws.on('close', (code) => resolve(code)));
+  const welcomed = new Promise((resolve, reject) => {
+    ws.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && resolve(true));
+    closed.then((code) => reject(new Error(`the socket closed with ${code} before the welcome`)));
+  });
+  ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: CEMETERY, id: 'relay0001' })));
+  await welcomed;
+  const seat = gs.rooms.get(CEMETERY).players.get('acct-lag');
+  const until = async (ok) => {
+    for (let k = 0; k < 150 && !ok(); k++) await new Promise((r) => setTimeout(r, 20));
+    return ok();
+  };
+  assert.ok(await until(() => typeof seat.lagMs === 'number'), 'a round trip measured');
+  assert.ok(seat.lagMs >= 0 && seat.lagMs < LAG_MAX_MS);
+  const still = { forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false };
+  const at = seat.shadow.motor.pos;
+  ws.send(JSON.stringify({ t: 'in', f: [encodeFrame(1 / 60, still, 0.5, 0)], j: [], p: [at[0], at[1], at[2]], w: null, anchor: true, free: true, a: 0 }));
+  assert.ok(await until(() => seat.trail.n > 0), 'a batch noted');
+  assert.equal(seat.trail.seen(Infinity).yaw, 0.5, 'where it stood and the way it looked');
 });

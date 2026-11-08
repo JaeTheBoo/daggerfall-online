@@ -10,7 +10,8 @@ import { startTicking, deferBuilds, percentile } from './tick.js';
 import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
-import { JOIN, FRAME, LEAVE, SENT, LOG_LINES_PER_S } from './pool.js';
+import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
+import { noteLag } from './seatLag.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, grants = false, emptyKeepMs, reportMs } = workerData;
 const clock = () => performance.now();
@@ -114,6 +115,7 @@ parentPort.on('message', (q) => {
       if (seat) seatFrame(rooms, seat, q[i + 2]);
     } else if (kind === JOIN) join(id, q[i + 2]);
     else if (kind === LEAVE) leave(id);
+    else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
   }
 });
 

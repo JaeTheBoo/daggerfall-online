@@ -10,10 +10,11 @@ import { setInterval, clearInterval } from 'node:timers';
 import { REPORT_MS } from './tick.js';
 import { KeptRooms } from './roomKeep.js';
 
-/** The kinds of a main-to-worker entry: a seat's join, one of its frames, and its leave. */
+/** The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, and its measured round trip. */
 export const JOIN = 1;
 export const FRAME = 2;
 export const LEAVE = 3;
+export const LAG = 4;
 /** A worker-to-main entry with this code is a frame to send; any other code closes the socket. */
 export const SENT = 0;
 /** What a seat is closed with when its worker dies: the standard "service restart", which the client retries. */
@@ -47,7 +48,7 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
 /**
  * Starts `count` room workers. `setup` is what each builds its rooms and reads its seats from:
  * `{ arena2, places, accountUrl }`, any of them null. Returns what gameServer.js seats a believed
- * hello through: `join` hands back the seat's `frame(text)` and `leave()`, or null when its worker is down.
+ * hello through: `join` hands back the seat's `frame(text)`, `leave()` and `lag(ms)`, or null when its worker is down.
  * Each worker, and this thread, logs a line every `reportMs`. A dungeon a worker drops is kept here (roomKeep.js),
  * since a worker that dies forgets it, and handed to the worker that next builds the room, with its first join. With
  * `onGrant` each worker sends the takes its rooms' loot grants back with its frames, and this thread hands each to it.
@@ -160,6 +161,9 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
           if (!sockets.delete(id)) return;
           slot.seats.delete(id);
           enqueue(slot, LEAVE, id, null);
+        },
+        lag: (ms) => {
+          if (sockets.has(id)) enqueue(slot, LAG, id, ms);
         },
       };
     },

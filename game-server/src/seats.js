@@ -6,6 +6,7 @@ import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { readInputBatch, readStats, readGsHit, readGsRest, readGsShot, readGsCast, readGsReflect, readGsClaim, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
+import { SeatTrail } from './seatLag.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
 import { RoomFoes } from './foes.js';
@@ -58,7 +59,9 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
       seat.send({ t: 'flag', ...flag });
     };
-    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send });
+    // Its trail keeps where its body stood lately, for a foe's landing judged as the seat saw it (windups.js).
+    seat.trail = new SeatTrail();
+    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail });
     standSheet(seat, { who, hello, read, log });
     const level = room.level;
     if (foes && foesCanStand(level)) {
