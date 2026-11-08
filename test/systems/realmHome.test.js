@@ -1606,6 +1606,21 @@ test('no act while the lease is lent for another', async () => {
   assert.equal(home.got.filter((f) => f.t === 'do').length, 0);
 });
 
+test('an act asked while another waits on its answer goes once that one is answered: the home judges one at a time', async () => {
+  const { home, s } = await booted();
+  home.hold.add('do');
+  const first = s.act('master', { id: 3 });
+  const second = s.act('master', { id: 4 });
+  await flush();
+  assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1], 'the second waits for the first');
+  home.last().say({ t: 'did', n: 1, ok: true, set: { masteredSkills: [3] } });
+  assert.deepEqual(await first, { ok: true, set: { masteredSkills: [3] } });
+  await flush();
+  assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => [f.n, f.a.id]), [[1, 3], [2, 4]]);
+  home.last().say({ t: 'did', n: 2, ok: false, why: 'busy' });
+  assert.deepEqual(await second, { ok: false, why: 'busy' });
+});
+
 test("the server's fields a checkpoint's answer tells reach the player, and the world's session is the acts' door", async () => {
   const home = fakeHome();
   const boot = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
@@ -1621,7 +1636,7 @@ test("the server's fields a checkpoint's answer tells reach the player, and the 
   assert.deepEqual(await doAct(entity, 'master', { id: 3 }), { ok: true, text: `${SKILL_NAMES[3]} mastered: it can now pass 100.` });
   assert.deepEqual([entity.masteredSkills, entity.skillUses[3]], [[1, 2, 3], 0]);
   assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => [f.k, f.a]), [['master', { id: 3 }]]);
-  // a join's session: the acts run on the page, as before
+  // a join's session: the acts run on the page
   createRealmSession({ io: null, id: ID, lease: 'L9', seq: 1, gzip: false, onLost: () => {} });
   const offline = { ...entity, masteredSkills: [], skillUses: Array(35).fill(5) };
   assert.equal((await doAct(offline, 'master', { id: 3 })).ok, true);

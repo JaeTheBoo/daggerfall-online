@@ -1,8 +1,8 @@
 // @ts-check
-// The page's one door to a realm act (net/realm/actKinds.js). With no home the act's rule runs here at once, as it
-// always has. Through a home the server judges first, and the page asks only what its own rule allows. On the
-// server's yes the rule runs here too, for the page's own fields (the gold a reset costs), and then the server's
-// fields are written as it answered them. The host hands the home's session in (setActHome).
+// The page's one door to a realm act (net/realm/actKinds.js). With no home the act's rule runs here at once. Through
+// a home the server judges first, and the page asks only what its own rule allows. On the server's yes the rule runs
+// here too, for the page's own fields (the gold a reset costs), and then the server's fields are written as it
+// answered them. The host hands the home's session in (setActHome).
 import { ACT_RULES, runActRule } from './realmActRules.js';
 import { applyServerFields } from './serverFields.js';
 import { computeEntityMods } from './entityMods.js';

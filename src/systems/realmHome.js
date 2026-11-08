@@ -325,6 +325,8 @@ export function createHomeSession({
   let actN = 0;
   /** @type {Set<{ frame: any, after: number }>} acts waiting to go right after checkpoint `after`, so the judge reads it */
   const actsOut = new Set();
+  /** @type {Promise<unknown>} the last act asked: the home judges one at a time and answers another `busy` */
+  let actTail = Promise.resolve();
   /** the checkpoint the home last said it holds */
   let stamp = known;
   /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
@@ -629,6 +631,23 @@ export function createHomeSession({
     return last;
   }
 
+  /** One act's ask once the act before it is answered: the save as it stands first, then `do`. @param {any} frame */
+  async function askAct(frame) {
+    if (lost || !link) return { ok: false, why: 'offline' };
+    if (holding) return { ok: false, why: 'busy' };
+    try { pageSave?.(); } catch (e) { console.warn('[realm] the checkpoint before an act failed', e); }
+    if (lost || !link) return { ok: false, why: 'offline' };
+    const heard = waitFor((f) => f.t === 'did' && f.n === frame.n, ACT_ANSWER_MS, true);
+    // a checkpoint not yet sent: the act goes right after its parts
+    const out = pending && running ? { frame, after: pending.n } : null;
+    if (out) actsOut.add(out); else link.send(frame);
+    const f = await heard;
+    if (out) actsOut.delete(out);
+    if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+    if (f.ok !== true) return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    return { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} };
+  }
+
   /** @type {Promise<any> | null} the act under a lent lease, until the home has the lease back: a leave waits for it */
   let acting = null;
   /** The home's lease for one act (lendOnce), watched while it is out. @param {any} run */
@@ -754,26 +773,17 @@ export function createHomeSession({
     /**
      * A realm act (net/realm/actKinds.js) for the server to judge. The save as it stands goes first, as a checkpoint, so
      * the judge reads it. Answers the home's `did`, `{ ok: true, set }` or `{ ok: false, why }`; `timeout` when none
-     * comes in ACT_ANSWER_MS; `offline` at once with no socket.
+     * comes in ACT_ANSWER_MS of its ask; `offline` at once with no socket. An act asked while another waits goes
+     * once that one is answered.
      * @param {string} k @param {any} [a] @returns {Promise<any>}
      */
     act(k, a = {}) {
       if (lost || !link) return Promise.resolve({ ok: false, why: 'offline' });
-      if (holding) return Promise.resolve({ ok: false, why: 'busy' });
       const frame = { t: 'do', n: ++actN, k, a: a ?? {} };
       if (JSON.stringify(frame).length > ACT_FRAME_MAX) return Promise.resolve({ ok: false, why: 'too-large' });
-      try { pageSave?.(); } catch (e) { console.warn('[realm] the checkpoint before an act failed', e); }
-      if (lost || !link) return Promise.resolve({ ok: false, why: 'offline' });
-      const heard = waitFor((f) => f.t === 'did' && f.n === frame.n, ACT_ANSWER_MS, true);
-      // a checkpoint not yet sent: the act goes right after its parts
-      const out = pending && running ? { frame, after: pending.n } : null;
-      if (out) actsOut.add(out); else link.send(frame);
-      return heard.then((/** @type {any} */ f) => {
-        if (out) actsOut.delete(out);
-        if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
-        if (f.ok !== true) return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
-        return { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} };
-      });
+      const p = actTail.then(() => askAct(frame));
+      actTail = p.catch(() => {});
+      return p;
     },
     abandon(/** @type {string} */ error = 'unknown') { lose(error); },
     /** The character's fall, under the home's lease: the realm session's `die`. A fall held for a Resurrect keeps the

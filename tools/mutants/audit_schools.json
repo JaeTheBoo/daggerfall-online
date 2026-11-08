@@ -761,8 +761,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-asks-yes-chooses-nothing",
     "file": "src/scenes/shared.js",
-    "old": "        () => { const r = choosePath(entity, path.id);",
-    "new": "        () => { const r = { ok: false, text: '' };",
+    "old": "doAct(entity, 'arcanePath', { id: path.id })",
+    "new": "Promise.resolve({ ok: false, text: '' })",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -798,8 +798,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-classic-yes-chooses-nothing",
     "file": "src/ui/charsheet.js",
-    "old": "      onYes: () => { const r = choosePath(e, p.id); if (r.ok) computeEntityMods(e); this.notice = r.text; this.noticeOk = r.ok; },",
-    "new": "      onYes: () => {},",
+    "old": "onYes: () => { doAct(e, 'arcanePath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },",
+    "new": "onYes: () => {},",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -827,7 +827,7 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-choose-chooses-nothing",
     "file": "src/ui/growth/specGuide.js",
-    "old": "askCard(p.ask(), () => { _note = p.choose().text; _noteFresh = true; _open = p.id; rerender(); })",
+    "old": "askCard(p.ask(), () => { p.choose().then((r) => { _note = r.text; _noteFresh = true; _open = p.id; rerender(); }); })",
     "new": "askCard(p.ask(), () => { rerender(); })",
     "tests": [
       "test/systems/audit_schools.test.js"

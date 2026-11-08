@@ -132,8 +132,8 @@
   {
     "name": "GROWTH2-ask-the-other-family",
     "file": "src/ui/growth/specGuide.js",
-    "old": "pairText: pathSchoolsText, ask: (e, id) => pathChoiceRows(e, id), choose: choosePath,",
-    "new": "pairText: pathSchoolsText, ask: (e, id) => martialChoiceRows(e, id), choose: choosePath,",
+    "old": "pairText: pathSchoolsText, ask: (e, id) => pathChoiceRows(e, id), act: 'arcanePath',",
+    "new": "pairText: pathSchoolsText, ask: (e, id) => martialChoiceRows(e, id), act: 'arcanePath',",
     "tests": [
       "test/ui/growth/growth1_tab.test.js"
     ],
@@ -142,8 +142,8 @@
   {
     "name": "GROWTH2-choice-not-the-law",
     "file": "src/ui/growth/specGuide.js",
-    "old": "pairText: pathSchoolsText, ask: (e, id) => pathChoiceRows(e, id), choose: choosePath,",
-    "new": "pairText: pathSchoolsText, ask: (e, id) => pathChoiceRows(e, id), choose: (e, id) => { e.arcanePath = id; return { ok: true, text: '' }; },",
+    "old": "const chooseNow = (entity, law, id) => doAct(entity, law.act, { id });",
+    "new": "const chooseNow = (entity, law, id) => Promise.resolve((entity[law.act] = id, { ok: true, text: '' }));",
     "tests": [
       "test/ui/growth/growth1_tab.test.js"
     ],

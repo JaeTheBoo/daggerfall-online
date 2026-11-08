@@ -1,4 +1,4 @@
-// The page's one door to a realm act (src/systems/realmActs.js). With no home the act's rule runs at once, as before.
+// The page's one door to a realm act (src/systems/realmActs.js). With no home the act's rule runs at once.
 // Through a home the server answers first: on its yes the rule runs for the page's own fields and the server's fields
 // land as it answered them; on its no the line is the rule's refusal, the server's words, or a short line of its own.
 import '../modsOff.js';
@@ -51,7 +51,7 @@ test('every act the judge knows has its refusal on the page, so none is asked of
   assert.deepEqual(Object.keys(ACT_REFUSALS).sort(), Object.keys(ACT_KINDS).sort());
 });
 
-test('with no home the rule runs at once, as before: the mastery and the fold before the answer', async () => {
+test('with no home the rule runs at once: the mastery and the fold before the answer', async () => {
   setActHome(null);
   const e = hero();
   const p = doAct(e, 'master', { id: LB });
