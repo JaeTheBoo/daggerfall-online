@@ -42,8 +42,8 @@
   {
     "name": "CULLSIZE-half-diagonal-doubled",
     "file": "src/render/bounds.js",
-    "old": "  const q = (z.w * z.w + z.h * z.h) * 0.25; // the half-diagonal, squared - a root only when it is the answer",
-    "new": "  const q = (z.w * z.w + z.h * z.h) * 0.5; // the half-diagonal, squared - a root only when it is the answer",
+    "old": "  const q = (wide * wide + tall * tall) * 0.25; // the half-diagonal, squared - a root only when it is the answer",
+    "new": "  const q = (wide * wide + tall * tall) * 0.5; // the half-diagonal, squared - a root only when it is the answer",
     "tests": [
       "test/scenes/fb1004d_cullsize.test.js"
     ],
@@ -52,8 +52,8 @@
   {
     "name": "CULLSIZE-half-diagonal-short",
     "file": "src/render/bounds.js",
-    "old": "  const q = (z.w * z.w + z.h * z.h) * 0.25; // the half-diagonal, squared - a root only when it is the answer",
-    "new": "  const q = (z.w * z.w + z.h * z.h) * 0.2; // the half-diagonal, squared - a root only when it is the answer",
+    "old": "  const q = (wide * wide + tall * tall) * 0.25; // the half-diagonal, squared - a root only when it is the answer",
+    "new": "  const q = (wide * wide + tall * tall) * 0.2; // the half-diagonal, squared - a root only when it is the answer",
     "tests": [
       "test/scenes/fb1004d_cullsize.test.js"
     ],
@@ -62,8 +62,8 @@
   {
     "name": "CULLSIZE-width-forgotten",
     "file": "src/render/bounds.js",
-    "old": "  const q = (z.w * z.w + z.h * z.h) * 0.25; // the half-diagonal, squared - a root only when it is the answer",
-    "new": "  const q = z.h * z.h * 0.25; // the half-diagonal, squared - a root only when it is the answer",
+    "old": "  const q = (wide * wide + tall * tall) * 0.25; // the half-diagonal, squared - a root only when it is the answer",
+    "new": "  const q = tall * tall * 0.25; // the half-diagonal, squared - a root only when it is the answer",
     "tests": [
       "test/scenes/fb1004d_cullsize.test.js"
     ],
@@ -78,5 +78,15 @@
       "test/scenes/fb1004d_cullsize.test.js"
     ],
     "note": "a batch with no size loses its stored radius"
+  },
+  {
+    "name": "CULLSIZE-grown-picture-unheld",
+    "file": "src/render/bounds.js",
+    "old": "    tall = grow ? z.h * (2 * grow[1] - 1) : z.h;",
+    "new": "    tall = z.h;",
+    "tests": [
+      "test/scenes/fb1004d_cullsize.test.js"
+    ],
+    "note": "a forge picture drawn taller than its record culled at the record's height - its head and raised weapon vanish at the screen's edge"
   }
 ]

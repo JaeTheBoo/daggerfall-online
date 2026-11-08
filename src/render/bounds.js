@@ -247,7 +247,7 @@ export function batchSphere(b, out) {
  * was born with - the stored float32 stands unless the size grew past it (the
  * hair is that float's rounding, so an unchanged batch keeps its sphere bit
  * for bit).
- * @param {{ bounds?: ArrayLike<number>|null, size?: { w?: number, h: number }|null }} b  a batch WITH bounds - batchSphere answers null for one without
+ * @param {{ bounds?: ArrayLike<number>|null, size?: { w?: number, h: number }|null, _quad?: number[]|null }} b  a batch WITH bounds - batchSphere answers null for one without
  */
 export function batchReach(b) {
   const r = b.bounds[3],
@@ -255,8 +255,10 @@ export function batchReach(b) {
   if (!z) return r;
   // a forge picture is drawn bigger than its record (`_quad`, renderer.js _quadArt): across about its middle, up from its
   // feet - so its farthest corner from the sphere's centre (half the record's height up) is this far
-  const g = b._quad, w = g ? z.w * g[0] : z.w, h = g ? z.h * (2 * g[1] - 1) : z.h;
-  const q = (w * w + h * h) * 0.25; // the half-diagonal, squared - a root only when it is the answer
+  const grow = b._quad,
+    wide = grow ? (z.w ?? 0) * grow[0] : (z.w ?? 0),
+    tall = grow ? z.h * (2 * grow[1] - 1) : z.h;
+  const q = (wide * wide + tall * tall) * 0.25; // the half-diagonal, squared - a root only when it is the answer
   return q > r * r * (1 + 1e-6) ? Math.sqrt(q) : r;
 }
 

@@ -188,3 +188,16 @@ test('CULL-SIZE: a batch drawn at the size it was born with keeps the sphere it 
   }
   assert.equal(batchSphere({ bounds: [0, 0, 0, 0.75], origin: null, size: null }, out)[3], 0.75, 'no size: the stored radius');
 });
+
+test('CULL-SIZE: a forge picture drawn bigger than its record (the quad the renderer hands the batch) is culled at the size it is drawn - across its middle, up from its feet', () => {
+  const out = new Float64Array(4);
+  const born = { bounds: [0, 1.1, 0, 0.5], origin: null, size: { w: 1.4, h: 2.2 } };
+  const plain = batchSphere(born, out)[3];
+  assert.ok(Math.abs(plain - Math.hypot(1.4, 2.2) / 2) < 1e-9, 'the record\'s half-diagonal');
+  const grown = batchSphere({ ...born, _quad: [1.5, 1.3] }, out)[3];
+  // the corner farthest from the sphere's centre (half the record's height up): half the drawn width across, the drawn
+  // height less half the record's up
+  assert.ok(Math.abs(grown - Math.hypot(1.4 * 1.5 / 2, 2.2 * 1.3 - 1.1)) < 1e-9, `the drawn picture's corner (${grown})`);
+  assert.ok(grown > plain, 'past the record\'s reach');
+  assert.equal(batchSphere({ ...born, _quad: null }, out)[3], plain, 'no quad: the record\'s reach');
+});
