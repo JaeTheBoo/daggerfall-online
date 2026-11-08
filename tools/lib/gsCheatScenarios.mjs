@@ -123,7 +123,12 @@ async function ready(bot, ctx) {
 /** A pass in the relay's shape for the bot's own id, sealed under a key of its own: the relay's key is a secret. */
 async function forgedPass(bot) {
   const key = await importGsPassKey(Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(32))).toString('hex'));
-  return sealGsPass(key, { s: `acct-${bot.name}`, room: bot.room, id: bot.rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S });
+  return sealGsPass(key, {
+    s: `acct-${bot.name}`,
+    room: bot.room,
+    id: bot.rid,
+    e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S,
+  });
 }
 
 /** The most a foe's blow takes, by the copy: a class foe's weapon outhits the cemetery's beasts. */

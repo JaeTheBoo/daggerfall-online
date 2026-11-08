@@ -200,7 +200,13 @@ export async function runLocal({
             ttlS: MAX_TTL_S - mints++,
           }),
         pass: (rid) =>
-          sealGsPass(passKey, { s: subject, ci, room: dungeon, id: rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S }),
+          sealGsPass(passKey, {
+            s: subject,
+            ci,
+            room: dungeon,
+            id: rid,
+            e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S,
+          }),
       };
     };
     const run = await runBots({

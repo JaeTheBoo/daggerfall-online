@@ -5,6 +5,7 @@
 // the game server hold. The game server names a seat by a pass that matches the seat's token and room and by nothing
 // else, so no page can wear another player's name in its foes stream.
 import { whoIdOf } from './wire.js';
+/* global atob, btoa */
 
 /** The relay welcome's field that carries the pass, beside the game server's address (`gs`). */
 export const GS_PASS_FIELD = 'gp';
@@ -28,7 +29,7 @@ function b64u(bytes) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** @param {string} text @returns {Uint8Array|null} */
+/** @param {string} text @returns {Uint8Array<ArrayBuffer>|null} */
 function unb64u(text) {
   if (!B64U_RE.test(text)) return null;
   try {

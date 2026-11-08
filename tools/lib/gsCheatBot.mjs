@@ -198,7 +198,16 @@ export class GsBot {
             swimming: this.stats.swimming,
             jump: 1,
           };
-          this.said = { t: 'hello', tok, room: this.room, id: this.rid, stats, vt: 1, ...(pass ? { pass } : {}), ...hello };
+          this.said = {
+            t: 'hello',
+            tok,
+            room: this.room,
+            id: this.rid,
+            stats,
+            vt: 1,
+            ...(pass ? { pass } : {}),
+            ...hello,
+          };
           ws.send(JSON.stringify(this.said));
         };
         ws.onmessage = (e) => {
