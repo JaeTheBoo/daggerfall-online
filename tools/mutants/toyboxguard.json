@@ -1,0 +1,238 @@
+[
+  {
+    "name": "TBG-item-to-moderators",
+    "file": "src/systems/toybox/toyboxLaw.js",
+    "old": "'teleport', 'summon', 'item']);",
+    "new": "'teleport', 'summon']);",
+    "tests": [
+      "test/systems/toyboxlaw.test.js"
+    ]
+  },
+  {
+    "name": "TBG-option-ignores-role",
+    "file": "src/systems/toybox/toyboxLaw.js",
+    "old": "mayToybox(glyphs) && (!TOYBOX_DEV_ONLY.includes(id) || isToyboxDeveloper(glyphs));",
+    "new": "mayToybox(glyphs);",
+    "tests": [
+      "test/systems/toyboxlaw.test.js",
+      "test/scenes/toyboxhost.test.js"
+    ]
+  },
+  {
+    "name": "TBG-invasion-default",
+    "file": "src/systems/toybox/toyboxLaw.js",
+    "old": "env: 'INVASION_DEV_ALLOWANCE', fallback: 5",
+    "new": "env: 'INVASION_DEV_ALLOWANCE', fallback: 6",
+    "tests": [
+      "test/systems/toyboxlaw.test.js"
+    ]
+  },
+  {
+    "name": "TBG-dragon-default",
+    "file": "src/systems/toybox/toyboxLaw.js",
+    "old": "env: 'DWEOMER_DRAGON_ALLOWANCE', fallback: 2",
+    "new": "env: 'DWEOMER_DRAGON_ALLOWANCE', fallback: 3",
+    "tests": [
+      "test/systems/toyboxlaw.test.js"
+    ]
+  },
+  {
+    "name": "TBG-limit-word-shown",
+    "file": "src/net/toyboxEvents.js",
+    "old": "error: answer?.error === TOYBOX_EVENT_LIMIT ? TOYBOX_EVENT_LIMIT_LINE : (answer?.error ?? 'server')",
+    "new": "error: answer?.error ?? 'server'",
+    "tests": [
+      "test/systems/toyboxlaw.test.js"
+    ]
+  },
+  {
+    "name": "TBG-window-not-greyed",
+    "file": "src/ui/toybox/toyboxWindow.js",
+    "old": "const notMine = !dev && TOYBOX_DEV_ONLY.includes(option.id);",
+    "new": "const notMine = false;",
+    "tests": [
+      "test/scenes/toyboxhost.test.js"
+    ]
+  },
+  {
+    "name": "TBG-host-pick-unguarded",
+    "file": "src/scenes/toyboxHost.js",
+    "old": "    if (!mayToyboxOption(id, glyphs())) return void repaint();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/toyboxhost.test.js"
+    ]
+  },
+  {
+    "name": "TBG-popups-kept",
+    "file": "src/scenes/toyboxHost.js",
+    "old": "      if (!isToyboxDeveloper(glyphs())) pops?.teleport.close();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/toyboxhost.test.js"
+    ]
+  },
+  {
+    "name": "TBG-no-allowance",
+    "file": "server-account/src/devEvents.js",
+    "old": "WHERE ?4 = 'developer' OR (SELECT COUNT(*)",
+    "new": "WHERE 1 OR (SELECT COUNT(*)",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-developer-counted",
+    "file": "server-account/src/devEvents.js",
+    "old": "WHERE ?4 = 'developer' OR (SELECT COUNT(*)",
+    "new": "WHERE ?4 = 'nobody' OR (SELECT COUNT(*)",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-failed-counted",
+    "file": "server-account/src/devEvents.js",
+    "old": "role = 'moderator' AND state = 'staged' AND at >= ?8",
+    "new": "role = 'moderator' AND at >= ?8",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-failed-not-marked",
+    "file": "server-account/src/devEvents.js",
+    "old": "      db.prepare(\"UPDATE user_ran_events SET state = 'failed' WHERE event_id = ?1\").bind(id),\n",
+    "new": "",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-no-day",
+    "file": "server-account/src/devEvents.js",
+    "old": "export const dayStartS = (nowS) => nowS - (((nowS % 86400) + 86400) % 86400);",
+    "new": "export const dayStartS = (nowS) => 0;",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-moderator-unnamed",
+    "file": "server-account/src/devEvents.js",
+    "old": "    ...(dev ? {} : { nr: me.id }),\n",
+    "new": "",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-old-relay-nr-unchecked",
+    "file": "server-account/src/devEvents.js",
+    "old": "(held.tb !== staged.tb || held.nr !== staged.nr)",
+    "new": "(held.tb !== staged.tb)",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-grant-to-moderators",
+    "file": "server-account/src/devToybox.js",
+    "old": "  if (!isDeveloper(actor, env)) return { error: 'not-developer' };",
+    "new": "  if (!isDeveloper(actor, env) && !env?.MODERATOR_HANDLES) return { error: 'not-developer' };",
+    "tests": [
+      "test/server/devtoybox.test.js"
+    ]
+  },
+  {
+    "name": "TBG-ghost-to-moderators",
+    "file": "server/src/staffGhost.js",
+    "old": "  if (!isToyboxDeveloper(a?.glyphs)) {",
+    "new": "  if (!isToyboxDeveloper(a?.glyphs) && !a?.glyphs?.includes('mod')) {",
+    "tests": [
+      "test/server/staffghost.test.js"
+    ]
+  },
+  {
+    "name": "TBG-ghost-hello-to-moderators",
+    "file": "server/src/staffGhost.js",
+    "old": "if (hello?.gh !== 1 || !isToyboxDeveloper(who?.glyphs)) return;",
+    "new": "if (hello?.gh !== 1 || !(isToyboxDeveloper(who?.glyphs) || who?.glyphs?.includes('mod'))) return;",
+    "tests": [
+      "test/server/staffghost.test.js"
+    ]
+  },
+  {
+    "name": "TBG-book-tells-account",
+    "file": "server/src/staffEvents.js",
+    "old": "l: l.map(staffEventForGame) });",
+    "new": "l });",
+    "tests": [
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-account-dropped",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "    ...(e.tb && typeof e.nr === 'string' ? { nr: e.nr } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js",
+      "test/server/toyboxevent_relay.test.js"
+    ]
+  },
+  {
+    "name": "TBG-bad-account-taken",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "(typeof e.nr !== 'string' || !TB_UNREWARDED_RE.test(e.nr))",
+    "new": "(typeof e.nr !== 'string')",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js"
+    ]
+  },
+  {
+    "name": "TBG-moderator-earns",
+    "file": "src/net/staffEvent/staffEventLaw.js",
+    "old": "        !staffEventUnrewarded(e, acct) && // the moderator who staged it earns nothing and holds no place\n",
+    "new": "",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js"
+    ]
+  },
+  {
+    "name": "TBG-dragon-cell-pays",
+    "file": "server/src/dragonFights.js",
+    "old": "if (!DRAGON_SEAM.earned(f, sub) || sub === f.nr) continue;",
+    "new": "if (!DRAGON_SEAM.earned(f, sub)) continue;",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js"
+    ]
+  },
+  {
+    "name": "TBG-dragon-fight-unnamed",
+    "file": "server/src/dragonFights.js",
+    "old": "    if (called && typeof event?.nr === 'string') f.nr = event.nr; // the moderator who called it: no receipt is theirs\n",
+    "new": "",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js"
+    ]
+  },
+  {
+    "name": "TBG-dragon-hub-untold",
+    "file": "server/src/dragonFights.js",
+    "old": "        ...(typeof f.nr === 'string' ? { nr: f.nr } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js"
+    ]
+  },
+  {
+    "name": "TBG-dragon-share-pays",
+    "file": "server/src/dragonFights.js",
+    "old": "!rc.has(e[0]) && e[0] !== body.nr && Number.isInteger(e[1])",
+    "new": "!rc.has(e[0]) && Number.isInteger(e[1])",
+    "tests": [
+      "test/server/toyboxunrewarded.test.js"
+    ]
+  }
+]
