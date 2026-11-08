@@ -1,9 +1,9 @@
 [
   {
-    "name": "STAFF-PANEL2-CHATMENU-no-tp",
+    "name": "STAFF-PANEL2-CHATMENU-tp-for-moderator",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "return ['follow', 'tp', 'message',",
-    "new": "return ['follow', 'message',",
+    "old": "  return ['follow', ...(admin || fang ? ['tp'] : []), 'message', 'mute', 'freeze', 'ban', 'notes', 'watch'];",
+    "new": "  return ['follow', ...(true ? ['tp'] : []), 'message', 'mute', 'freeze', 'ban', 'notes', 'watch'];",
     "why": "a Moderator's line menu offers TP (Admin and Shadow Fang only)",
     "tests": [
       "test/net/safety/safe_client.test.js"
@@ -12,8 +12,8 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-shield-no-acts",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  if (!g.includes('dev') && !g.includes('shadowfang') && !g.includes('mod')) return [];",
-    "new": "  if (!g.includes('dev') && !g.includes('shadowfang')) return [];",
+    "old": "  if (!admin && !fang && !g.includes('mod')) return [];",
+    "new": "  if (!admin && !fang) return [];",
     "why": "a Moderator (the shield) gets no acts - and keeps Report",
     "tests": [
       "test/net/safety/safe_client.test.js"
@@ -22,7 +22,7 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-anyone-acts",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  if (!g.includes('dev') && !g.includes('shadowfang') && !g.includes('mod')) return [];",
+    "old": "  if (!admin && !fang && !g.includes('mod')) return [];",
     "new": "  if (false) return [];",
     "why": "a player or a Dungeon Master gets staff acts and loses Report",
     "tests": [

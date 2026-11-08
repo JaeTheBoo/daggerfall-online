@@ -136,12 +136,13 @@
     ]
   },
   {
-    "name": "TBG-grant-to-moderators",
-    "file": "server-account/src/devToybox.js",
-    "old": "  if (!isDeveloper(actor, env)) return { error: 'not-developer' };",
-    "new": "  if (!isDeveloper(actor, env) && !env?.MODERATOR_HANDLES) return { error: 'not-developer' };",
+    "name": "TBG-maker-to-moderators",
+    "file": "server-account/src/staffItemMaker.js",
+    "old": "  if (who.role !== 'admin') return { error: 'staff-admin' };",
+    "new": "  if (who.role !== 'admin' && who.role !== 'moderator') return { error: 'staff-admin' };",
+    "why": "a Moderator makes items from the Staff Panel (Create Item is a developer's)",
     "tests": [
-      "test/server/devtoybox.test.js"
+      "test/server/staffitemmaker.test.js"
     ]
   },
   {
