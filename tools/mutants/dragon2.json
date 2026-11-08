@@ -295,8 +295,8 @@
   {
     "name": "DRAGON2-a-receipt-to-one-who-earned-nothing",
     "file": "server/src/dragonFights.js",
-    "old": "    if (!DRAGON_SEAM.earned(f, sub)) continue;\n    const q = {",
-    "new": "    const q = {",
+    "old": "    if (!DRAGON_SEAM.earned(f, sub) || sub === f.nr) continue;\n    const q = {",
+    "new": "    if (sub === f.nr) continue;\n    const q = {",
     "tests": [
       "test/net/dragon/dragon2_relay.test.js"
     ]

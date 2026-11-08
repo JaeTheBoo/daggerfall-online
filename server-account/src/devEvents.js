@@ -1,13 +1,10 @@
 // @ts-check
-// THE TOYBOX'S EVENTS, THE SERVICE'S SIDE: a developer's own game session stages an invasion or a dragon attack at a
-// city. The event is a staff event with its toybox fields (src/net/staffEvent/toyboxEvent.js), stored and audited as
-// the Staff Panel's events are (staffEvents.js), then signed as a `sevent` order and pushed to the hub, which keeps it in
-// its book and says it to every player online.
-//
-// A developer or a moderator alone (titles.js isDeveloper, isModerator). Every staging and every refusal after that check is
-// a staff_audit row, and every staging is a user_ran_events row, kept for good. A moderator has a daily allowance of each
-// kind, server-wide (toyboxLaw.js toyboxEventAllowance); the count and the row are one statement, so two at once cannot
-// both pass the last place. A moderator's event names their account (`nr`), and the relay signs them no reward for it.
+// THE TOYBOX'S EVENTS, THE SERVICE'S SIDE: a developer's or a moderator's game session stages an invasion or a dragon
+// attack at a city: a staff event with its toybox fields (src/net/staffEvent/toyboxEvent.js), stored and audited as the
+// Staff Panel's are, signed as a `sevent` order and pushed to the hub. Each staging is a staff_audit row and a
+// user_ran_events row, kept for good. A moderator has a daily allowance of each kind, server-wide (toyboxLaw.js
+// toyboxEventAllowance). The count and the row are one statement, so two at once cannot both take the last place. A
+// moderator's event names their account (`nr`), and the relay signs them no reward for it.
 import { isDeveloper, isModerator } from './titles.js';
 import { displayName } from './accounts.js';
 import { auditStatement } from './staff.js';

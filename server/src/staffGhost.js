@@ -3,10 +3,9 @@
 // `{t:'ghost', on}`. While on, its poses and presence reach only sockets whose verified glyphs name a developer or a
 // moderator; to everyone else it is gone as a hidden staff socket is (staffHidden.js): a leave when it turns on, a
 // join when it turns off. Unlike a hidden socket it is still a player: its other frames are heard and it may host.
-// Who may is a developer's glyph `_named` wrote off the verified token, never the frame's word. A moderator still sees a
-// ghost but may not be one. A refusal is answered, never struck. A hello may carry `gh: 1`, so a ghost crossing into a
-// room or reconnecting never shows there. Channels and the hub keep their own rosters: there the frame is answered and
-// changes nothing.
+// Only a developer's verified glyph may turn it on; a moderator sees a ghost but may not be one. A refusal is answered,
+// never struck. A hello may carry `gh: 1`, so a ghost crossing into a room or reconnecting never shows there. Channels
+// and the hub keep their own rosters: there the frame is answered and changes nothing.
 import { badged, isChatRoom, isSocialRoom } from './relay.js';
 import { isToyboxDeveloper } from '../../src/systems/toybox/toyboxLaw.js';
 

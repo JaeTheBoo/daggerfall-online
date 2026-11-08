@@ -136,7 +136,6 @@ export const staffEventKindOk = (t) =>
  *   `fb` how many times staff called the boss by hand (Spawn mini boss now) - each call is one more boss.
  *   A toybox event (a developer's) carries three more: `tb` 1 an invasion, 2 a dragon attack (none, 0, a staff event's);
  *   `fm` the invasion's family (toyboxLaw.js INVASION_FAMILIES' index); `go` when it begins, ms (`at` when absent).
- *   `nr` the account of the moderator who staged it, which the relay signs no reward for. It never reaches a game.
  */
 
 /** The toybox's kinds of event (`tb`): a staff event's own, an invasion, a dragon attack. */
@@ -147,7 +146,8 @@ export const TB_DRAGON = 2;
 export const TB_FAMILIES = 5;
 /** The longest wait between a toybox event's staging and its start, ms (toyboxLaw.js TOYBOX_EVENT_WAIT_MS is within it). */
 export const TB_WAIT_MAX_MS = 60 * 60 * 1000;
-/** An account's id as `nr` names it (identityToken.js ID_RE, pinned equal - this file imports nothing). */
+/** `nr`: the account of the moderator who staged a toybox event. The relay signs it no reward, and no game hears it.
+ *  Its shape is identityToken.js ID_RE's, pinned equal (this file imports nothing). */
 export const TB_UNREWARDED_RE = /^[A-Za-z0-9_-]{4,40}$/;
 /** Whether `acct` staged the event `e` as a moderator, so it earns nothing from it. @param {{ nr?: string }|null|undefined} e @param {unknown} acct */
 export const staffEventUnrewarded = (e, acct) => typeof e?.nr === 'string' && e.nr === acct;
@@ -437,7 +437,6 @@ export function staffEventDone(led, e) {
  * kills of its own (`h`) - REWARD-KILLS: a stand alone no longer earns - most kills first, the killer before an equal
  * count, then the longest stand. Each with its RANK on the board (1 to STAFF_EVENT_BOARD_MAX, 0 past it).
  * A toybox event's fighter earns by a blow too (`s`): a dragon attack has one foe, the dragon, and no kills to count.
- * The moderator who staged a toybox event (`nr`) is never an earner.
  * @param {StaffEventLedger} led @param {{ tb?: number, nr?: string }|null} [e] the event, for its kind
  * @returns {{ acct: string, rec: StaffEventAccount, rank: number }[]}
  */
