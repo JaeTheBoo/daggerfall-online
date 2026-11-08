@@ -254,11 +254,12 @@ flagged, cut or logged past its record. The tool prints a table and exits non-ze
 The cheats are god mode, a blow too far or too fast, a take too far or just after a jump, a cast not in the book, a
 carried spell, an item's cast with no item, guard claims, a companion's blow with no companion, arrows past the
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
-ask and forged loot claims. One more bot tries three hellos. The first names the honest bot's id, and the server never
-names it by that id. The second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs
-it. The third says the same token again, and the server closes it with 4001. Then the bot sends a malformed `vit`,
-`gift`, `ally` and `cast` with `it`, and each closes with 4002. Under `GS_VITALS=measure` the health cheats are
-logged, not cut.
+ask and forged loot claims. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+
+One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
+second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs it. The third says the
+same token again, and the server closes it with 4001. Then the bot sends a malformed `vit`, `gift`, `ally` and `cast`
+with `it`, and each closes with 4002.
 
 With no target the bots join a game server in their own process, set as the beta sets it
 (`test/server/gameserver_cheatbots.test.js`). That server has a pass key of its own, and the tool seals each bot's
