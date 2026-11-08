@@ -1086,6 +1086,19 @@
       ]
      }
     },
+    "sheath_staff_dwarven": {
+     "walk": {
+      "cell": [
+       125,
+       122
+      ],
+      "frames": 4,
+      "root": [
+       62,
+       117
+      ]
+     }
+    },
     "sheath_staff_ebony": {
      "idle": {
       "cell": [
@@ -1184,19 +1197,6 @@
       ]
      }
     },
-    "sheath_staff_dwarven": {
-     "walk": {
-      "cell": [
-       125,
-       122
-      ],
-      "frames": 4,
-      "root": [
-       62,
-       117
-      ]
-     }
-    },
     "sheath_staff_silver": {
      "idle": {
       "cell": [
@@ -1231,6 +1231,519 @@
       "root": [
        62,
        120
+      ]
+     }
+    },
+    "sword_adamantium": {
+     "attack_sword": {
+      "cell": [
+       167,
+       141
+      ],
+      "frames": 6,
+      "root": [
+       83,
+       135
+      ]
+     },
+     "fallen": {
+      "cell": [
+       312,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       151
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       146
+      ]
+     },
+     "idle": {
+      "cell": [
+       148,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       79,
+       117
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       157
+      ]
+     },
+     "walk": {
+      "cell": [
+       137,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       74,
+       115
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       153
+      ]
+     }
+    },
+    "sword_daedric": {
+     "attack_sword": {
+      "cell": [
+       167,
+       145
+      ],
+      "frames": 6,
+      "root": [
+       83,
+       139
+      ]
+     },
+     "breathe": {
+      "cell": [
+       102,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       112
+      ]
+     },
+     "fallen": {
+      "cell": [
+       310,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       151
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       146
+      ]
+     },
+     "idle": {
+      "cell": [
+       149,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       136,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       73,
+       115
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       154
+      ]
+     }
+    },
+    "sword_dwarven": {
+     "idle": {
+      "cell": [
+       143,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       74,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       132,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       69,
+       115
+      ]
+     }
+    },
+    "sword_ebony": {
+     "attack_sword": {
+      "cell": [
+       167,
+       143
+      ],
+      "frames": 6,
+      "root": [
+       83,
+       137
+      ]
+     },
+     "breathe": {
+      "cell": [
+       100,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       151
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       146
+      ]
+     },
+     "idle": {
+      "cell": [
+       146,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       77,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       138,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       75,
+       115
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       154
+      ]
+     }
+    },
+    "sword_elven": {
+     "idle": {
+      "cell": [
+       147,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       78,
+       117
+      ]
+     },
+     "parry": {
+      "cell": [
+       98,
+       110
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       106
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       157
+      ]
+     },
+     "walk": {
+      "cell": [
+       135,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       72,
+       115
+      ]
+     }
+    },
+    "sword_mithril": {
+     "fallen": {
+      "cell": [
+       311,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       151
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       146
+      ]
+     },
+     "idle": {
+      "cell": [
+       148,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       79,
+       117
+      ]
+     },
+     "spell": {
+      "cell": [
+       171,
+       161
+      ],
+      "frames": 4,
+      "root": [
+       85,
+       157
+      ]
+     },
+     "walk": {
+      "cell": [
+       136,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       73,
+       115
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       153
+      ]
+     }
+    },
+    "sword_orcish": {
+     "attack_sword": {
+      "cell": [
+       168,
+       148
+      ],
+      "frames": 6,
+      "root": [
+       84,
+       142
+      ]
+     },
+     "breathe": {
+      "cell": [
+       102,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       52,
+       112
+      ]
+     },
+     "hurt": {
+      "cell": [
+       117,
+       153
+      ],
+      "frames": 1,
+      "root": [
+       58,
+       148
+      ]
+     },
+     "idle": {
+      "cell": [
+       149,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       117
+      ]
+     },
+     "parry": {
+      "cell": [
+       98,
+       110
+      ],
+      "frames": 3,
+      "root": [
+       49,
+       106
+      ]
+     },
+     "walk": {
+      "cell": [
+       139,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       76,
+       115
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       159
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       156
+      ]
+     }
+    },
+    "sword_silver": {
+     "fallen": {
+      "cell": [
+       310,
+       49
+      ],
+      "frames": 1,
+      "root": [
+       154,
+       37
+      ]
+     },
+     "idle": {
+      "cell": [
+       147,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       78,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       135,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       72,
+       115
+      ]
+     }
+    },
+    "sword_steel": {
+     "idle": {
+      "cell": [
+       147,
+       121
+      ],
+      "frames": 1,
+      "root": [
+       78,
+       117
+      ]
+     },
+     "walk": {
+      "cell": [
+       134,
+       120
+      ],
+      "frames": 4,
+      "root": [
+       71,
+       115
       ]
      }
     }
@@ -1928,7 +2441,103 @@
      "attack_axe",
      "idle"
     ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
      "walk",
      "attack_sword",
      "hurt",
@@ -3749,7 +4358,115 @@
      "warcry",
      "breathe"
     ],
+    "sword_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "sword_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_silver": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_steel": [
      "walk",
      "attack_sword",
      "hurt",
@@ -3977,102 +4694,6 @@
      "bow",
      "death",
      "fallen"
-    ],
-    "dagger_adamantium": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_daedric": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_dwarven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_ebony": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_elven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_mithril": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_orcish": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_silver": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
     ]
    }
   },
@@ -5463,6 +6084,442 @@
        119
       ]
      }
+    },
+    "sword_adamantium": {
+     "breathe": {
+      "cell": [
+       98,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       49,
+       112
+      ]
+     },
+     "fallen": {
+      "cell": [
+       314,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       145
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       141
+      ]
+     },
+     "idle": {
+      "cell": [
+       151,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       81,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       74,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       156
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       153
+      ]
+     }
+    },
+    "sword_daedric": {
+     "attack_sword": {
+      "cell": [
+       171,
+       142
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       138
+      ]
+     },
+     "breathe": {
+      "cell": [
+       99,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "fallen": {
+      "cell": [
+       312,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       148
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       144
+      ]
+     },
+     "idle": {
+      "cell": [
+       151,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       81,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       74,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       154
+      ]
+     }
+    },
+    "sword_dwarven": {
+     "idle": {
+      "cell": [
+       145,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       75,
+       111
+      ]
+     }
+    },
+    "sword_ebony": {
+     "attack_sword": {
+      "cell": [
+       171,
+       138
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       134
+      ]
+     },
+     "breathe": {
+      "cell": [
+       99,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       50,
+       112
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       145
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       141
+      ]
+     },
+     "idle": {
+      "cell": [
+       148,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       78,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       144,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       73,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       157
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       154
+      ]
+     }
+    },
+    "sword_elven": {
+     "idle": {
+      "cell": [
+       150,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       111
+      ]
+     },
+     "parry": {
+      "cell": [
+       100,
+       112
+      ],
+      "frames": 3,
+      "root": [
+       50,
+       108
+      ]
+     },
+     "walk": {
+      "cell": [
+       144,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       73,
+       112
+      ]
+     }
+    },
+    "sword_mithril": {
+     "fallen": {
+      "cell": [
+       313,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
+     "idle": {
+      "cell": [
+       151,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       81,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       74,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       155
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       152
+      ]
+     }
+    },
+    "sword_orcish": {
+     "attack_sword": {
+      "cell": [
+       171,
+       143
+      ],
+      "frames": 6,
+      "root": [
+       85,
+       139
+      ]
+     },
+     "breathe": {
+      "cell": [
+       102,
+       116
+      ],
+      "frames": 4,
+      "root": [
+       53,
+       112
+      ]
+     },
+     "hurt": {
+      "cell": [
+       127,
+       147
+      ],
+      "frames": 1,
+      "root": [
+       63,
+       143
+      ]
+     },
+     "idle": {
+      "cell": [
+       151,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       81,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       145,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       74,
+       112
+      ]
+     },
+     "warcry": {
+      "cell": [
+       165,
+       159
+      ],
+      "frames": 4,
+      "root": [
+       82,
+       156
+      ]
+     }
+    },
+    "sword_silver": {
+     "fallen": {
+      "cell": [
+       312,
+       45
+      ],
+      "frames": 1,
+      "root": [
+       155,
+       33
+      ]
+     },
+     "idle": {
+      "cell": [
+       149,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       79,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       143,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       72,
+       112
+      ]
+     }
+    },
+    "sword_steel": {
+     "idle": {
+      "cell": [
+       150,
+       114
+      ],
+      "frames": 1,
+      "root": [
+       80,
+       111
+      ]
+     },
+     "walk": {
+      "cell": [
+       144,
+       115
+      ],
+      "frames": 4,
+      "root": [
+       73,
+       112
+      ]
+     }
     }
    },
    "layers": {
@@ -6319,7 +7376,103 @@
      "attack_axe",
      "idle"
     ],
+    "dagger_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "dagger_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "dagger_silver": [
      "walk",
      "attack_sword",
      "hurt",
@@ -8444,7 +9597,115 @@
      "warcry",
      "breathe"
     ],
+    "sword_adamantium": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_daedric": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_dwarven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_ebony": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_elven": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
     "sword_iron": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_mithril": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_orcish": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_silver": [
+     "walk",
+     "attack_sword",
+     "hurt",
+     "idle",
+     "spell",
+     "death",
+     "fallen",
+     "parry",
+     "warcry",
+     "breathe"
+    ],
+    "sword_steel": [
      "walk",
      "attack_sword",
      "hurt",
@@ -8727,102 +9988,6 @@
      "hurt",
      "idle",
      "bow"
-    ],
-    "dagger_adamantium": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_daedric": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_dwarven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_ebony": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_elven": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_mithril": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_orcish": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
-    ],
-    "dagger_silver": [
-     "walk",
-     "attack_sword",
-     "hurt",
-     "idle",
-     "spell",
-     "death",
-     "fallen",
-     "parry",
-     "warcry",
-     "breathe"
     ]
    }
   }
