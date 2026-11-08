@@ -6,6 +6,7 @@
 // A local build (`npm run dev`) turns it on with `?forgemonsters` in the address, to review the forge's monsters.
 import { ENEMY_BASICS, isClassEnemyId } from '../../characters/enemy/enemyBasics.js';
 import { LOCAL_BUILD } from '../../localBuild.js';
+import { pageHas } from '../pageQuery.js';
 
 /** Every archive a monster is drawn from, either body (DFU EnemyBasics). @type {ReadonlySet<number>} */
 export const MONSTER_ARCHIVES = new Set(Object.entries(ENEMY_BASICS)
@@ -15,7 +16,7 @@ export const MONSTER_ARCHIVES = new Set(Object.entries(ENEMY_BASICS)
 /** Whether a monster is drawn from archive `archive`. @param {number} archive */
 export const isMonsterArchive = (archive) => MONSTER_ARCHIVES.has(archive);
 
-let _worn = LOCAL_BUILD && new URLSearchParams(globalThis.location?.search ?? '').has('forgemonsters');
+let _worn = LOCAL_BUILD && pageHas('forgemonsters');
 
 /** Whether the forge's monster pictures are worn. */
 export const forgeMonstersWorn = () => _worn;
