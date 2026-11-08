@@ -26,7 +26,7 @@ export const RIDE_TURNS = Object.freeze(['L', 'R']);
 export const RIDE_FIDGETS = Object.freeze({ earL: 3, earR: 3 });
 /** The one canvas every frame is cut on: as wide as the horse reaches on the screen in any frame, from the highest row
  *  it reaches to the screen's foot (fpride.py `canvas_of`). */
-export const RIDE_CANVAS = Object.freeze({ width: 226, height: 117 });
+export const RIDE_CANVAS = Object.freeze({ width: 188, height: 111 });
 
 /** A shot's key: frame `k` of `strip` (a gait or a fidget), turned `turn` ('' none), as fpride.py names it. */
 export const rideShotKey = (strip, k, turn = '') => `${strip}-${k}${turn ? `_t${turn}` : ''}`;

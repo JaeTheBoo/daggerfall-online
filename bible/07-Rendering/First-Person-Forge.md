@@ -704,19 +704,36 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   so the arm only ever leaves through the foot.
 - **The ride.** `tools/sprite-forge/fpride.py` forges the riding picture (MRED00I0.CFA) from the Courser, the Morrowind
   lane's horse (`07-Rendering/Sprite-Forge.md`, "The horse and the rider"). The eye is the seated forge body's own, its
-  head carried by the horse's back through each gait and leaning into the gallop. The lens is the running arms', at
-  which the Courser's head is the size of Daggerfall's. So only the look down is chosen: each gait's puts the ears'
-  tips, on average over its stride, on the classic picture's top row. That is about 22 degrees standing, 23 walking and
-  30 galloping, where the head carries lower.
+  head carried by the horse's back through each gait and leaning into the gallop. The lens is the running arms'. Each
+  gait's look puts the ears' tips, on average over its stride, on the classic picture's top row: about 14 degrees down
+  standing and walking, 19 galloping, where the head carries lower.
+- **The framing.** Daggerfall's rider looks along a long neck to a head held up before them, its face away, the mane a
+  band down the neck's left side. So the eye is drawn 0.4 m back along the horse, and the neck is carried 10 degrees
+  higher at its foot with the head turned 5 back down at the poll (`EYE_BACK`, `NECK_UP`, `HEAD_DOWN`): the neck shows
+  from the poll to the screen's foot and the head is about Daggerfall's size.
 - **The ride's stride.** A stride is the riding animator's four frames, on its clock, as Daggerfall's picture steps.
-  The gallop's head pumped too much for the eye, so the stride is tamed: the neck's and the head's own swing is held to
-  0.6 of its size at the walk and 0.45 at the gallop (`CALM`), and the look follows a share of the ears' rise and fall,
-  as a rider's eyes settle on the head (`STEADY`). The gallop has a lead: its head sways aside and back and the rider
-  rolls with it (`LEAD`), and its frames are taken unevenly through the stride (`LILT`).
+  Daggerfall holds the head on its rows, a row at most, and sways it across instead: 0, 4 texels left, 0 and 2 right
+  over its four frames, while its mane flares. So the neck's and the head's own swing is held to 0.6 of its size at
+  the walk and 0.45 at the gallop (`CALM`), the look follows most of the ears' rise and fall (`STEADY`), and the view
+  sways across as Daggerfall's does (`SWAY`). The gallop also has a lead, the head turning a little aside and the rider
+  rolling with it (`LEAD`), and its frames are taken unevenly through the stride (`LILT`).
 - **The ride's turns and ear flicks.** Every gait's frame is also drawn turned to the left and to the right (`turned`):
   the neck and the head bent 15 degrees into the turn, the head rolled into it, the inside ear along it and the outside
   one swivelled back. Standing, the horse flicks an ear now and then (`FIDGETS`): either ear swivelled out and laid
   back, three frames. The forelock stays where it lies while an ear flicks.
+- **The ears.** An ear turns about its own long axis, and its turn fades from nothing at its root to the whole at its
+  tip (`horse.py` `ear_ramp`): its root is skinned wholly to its bone, so a whole turn tore the hide round it. On the
+  move the ears move too (`EARS_ON_THE_MOVE`): at the walk they swivel by turns, listening, and at the gallop they lie
+  back a little and bob with the stride, the right a share of a stride behind the left.
+- **The mane in motion.** The mane moves with the stride (`horse.py` `flowed`, `FLOW`): each point of it trails where
+  the neck stood a moment before, is laid back by the pace's air and flutters a little across. Its share of all three is
+  its way down the hair to the power 1.5 (`FLOW_EASE`), so the roots hold and the tips move most. At the gallop the trail
+  is 0.035 seconds and the air 3.5 cm, at the walk 0.08 seconds and 1 cm.
+- **The mane up close.** Daggerfall draws its mane's strands as strokes a pixel or two across, lying down the neck's
+  side, each with a grey glint along it. The ride's strands are drawn for that (`EYE_STRANDS`): 4 mm round, 110 a card,
+  nearly straight. The sprites' hairs, 1.5 mm and curled, are too fine at this distance and show as speckle. The mane is
+  settled 0.45 of the way to the hide nearest it at its tips (`horse.py` `SETTLE`), so it lies along the neck as a band.
+  Its cards are darker (0.45) and smoothly sampled (`CARD_FILTER`), so their picture shows no blocks this near.
 - **The ride's shading.** The coat and the mane are graded onto the riding picture, colour for colour at the grade's
   shares (`specs/RIDE-grade.json`): the warm, bright hide and the black mane, a few of its texels glinting grey. The
   mane is the Courser's cards with its strands over them (`07-Rendering/Sprite-Forge.md`), here about a pixel round

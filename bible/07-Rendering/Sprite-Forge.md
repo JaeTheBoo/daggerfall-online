@@ -887,6 +887,10 @@ card's skin and curls across it and off its face, so its glint breaks into dashe
 shader, half a pixel round in these views (`riding.py` `STRAND_RADIUS`). The cards stay under them as the mane's mass and
 depth; the strands are kept out of the raster.
 
+The cards are darkened to 0.55 under the strands (`CARD_SHADE`), so the mass is one dark body the strands glint over.
+Eight strands make a lock: each is drawn toward its lock's middle down its length, 0.7 of the way at its tip (`LOCK`,
+`CLUMP`), so the mane's foot reads as locks and not as noise.
+
 The coat and the mane are graded onto Daggerfall's brown town horse (TEXTURE.201 record 0), colour for colour at the
 grade's shares (`horsegrade.py`, `specs/HORSE-grade.json`, laid on the horse's layer by `layers.py`). Its hide is what
 the coat dye takes for hide (`horseCoats.js` `isCoatPixel`); its mane is every other texel. The forge's mane is what

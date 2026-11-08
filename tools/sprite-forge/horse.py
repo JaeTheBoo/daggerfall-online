@@ -31,6 +31,20 @@ ALPHA_CUT = 0.5
 # points every STRAND_STEP texels down, about a pixel round at the view it is drawn for
 STRANDS = 160
 STRAND_STEP = 3
+# the strands gathered into locks, as hair falls: LOCK strands a lock, each drawn toward its lock's middle down its
+# length, CLUMP of the way at the tip, so the mane's foot reads as locks and not as noise
+LOCK, CLUMP = 8, 0.7
+# the mane in motion (`Courser.pose` `flow`): a point's share of the motion is its way down the strand to this power,
+# so the tips move most and the roots hold
+FLOW_EASE = 1.5
+# the mane settled toward the neck (`Courser.pose`): each card point drawn this share of the way to the hide nearest
+# it, its root not at all and its tip the whole share, so the mane lies along the neck as a band (0 as the bake has it)
+SETTLE = 0.0
+# the card's own shading under the strands: darker, so the mane's mass is one dark body the strands glint over
+CARD_SHADE = 0.55
+# how the cards' picture is sampled: each texel its own ('Closest', as the 3D lane samples it), or blended ('Linear'),
+# which a near view needs, or the picture's fine hair and its alpha's edge show as blocks
+CARD_FILTER = 'Closest'
 STRAND_RADIUS = 0.0015
 # each strand's wave, as Daggerfall's mane strands curl: a wave across its card (texels of the clump, and the wave's
 # length down it) and one off the card's face a quarter of a wave behind, so a strand turns through the light and its
@@ -107,10 +121,14 @@ def _axis_turn(axis, degrees):
                      [t * x * z - s_ * y, t * y * z + s_ * x, t * z * z + c]])
 
 
+OWN_AXES = {'x': np.array([1.0, 0.0, 0.0]), 'y': np.array([0.0, 1.0, 0.0]), 'z': np.array([0.0, 0.0, 1.0])}
+
+
 def worlds(b, gait, time, extra=None, calm=None):
     """Each bone's world matrix in the bake's frame at `time` of `gait`. `calm` ({bone: share}) holds a bone's turn that
     share of the way from the gait's average to its own, so its swing is that much smaller; `extra` ({bone: [(axis,
-    degrees), ...]}) turns a bone further about axes of the bake's frame, at its own joint, after the gait's turn."""
+    degrees), ...]}) turns a bone further about axes of the bake's frame, at its own joint, after the gait's turn; an
+    axis named 'x', 'y' or 'z' is the bone's own (an ear's 'y' runs up it, from its root to its tip)."""
     t, q = locals_at(b, gait, time)
     names = [bone['name'] for bone in b['bones']]
     for name, share in (calm or {}).items():
@@ -127,7 +145,7 @@ def worlds(b, gait, time, extra=None, calm=None):
         p = bone['parent']
         W = L if p < 0 else out[p] @ L
         for axis, degrees in (extra or {}).get(bone['name'], ()):
-            local = W[:3, :3].T @ np.asarray(axis, dtype=np.float64)   # the bake's axis in the bone's own frame
+            local = OWN_AXES[axis] if isinstance(axis, str) else W[:3, :3].T @ np.asarray(axis, dtype=np.float64)
             L[:3, :3] = L[:3, :3] @ _axis_turn(local, degrees)
             W = L if p < 0 else out[p] @ L
         out.append(W)
@@ -226,15 +244,20 @@ def clump_paths(mesh, img, n=STRANDS, step=STRAND_STEP, seed=7):
     rows = [np.nonzero(r)[0] for r in hair]
     top = next(r for r, cols in enumerate(rows) if len(cols))   # the root edge: the clump's first row of hair
     rng = np.random.default_rng(seed)
+    locks = max(1, n // LOCK)
+    middles = [(i + rng.uniform(0.3, 0.7)) / locks for i in range(locks)]
+    bottom = len(rows)
     paths = []
     for k in range(n):
         f = (k + rng.uniform(0.15, 0.85)) / n
+        lock = middles[min(locks - 1, int(f * locks))]
         phase = rng.uniform(0, 2 * math.pi)
         pts = []
         for r in range(top, len(rows), step):
             if not len(rows[r]):
                 break
-            x = rows[r][0] + f * (rows[r][-1] - rows[r][0])
+            down = (r - top) / max(1, bottom - top)
+            x = rows[r][0] + (f + (lock - f) * CLUMP * down ** 1.2) * (rows[r][-1] - rows[r][0])
             if not hair[r, int(round(x))]:
                 break   # this column's hair ends: the strand's tip
             turn = 2 * math.pi * (r - top) / WAVE_LENGTH + phase
@@ -294,6 +317,67 @@ def card_strands(mesh, paths):
     return np.array(corners), np.array(weights), np.array(sizes), np.array(offsets)
 
 
+def ear_ramp(b):
+    """Each body vertex's share of its ear's own turn: its weight on the ear's bone, times its way up the ear from the
+    root (0) to the tip (1) along the bone's own long axis, so the root stays sewn to the head."""
+    body = next(m for m in b['meshes'] if m['part'] == 'body')
+    p = np.array(body['positions'], dtype=np.float64).reshape(-1, 3)
+    j = np.array(body['joints'], dtype=np.int64).reshape(-1, 4)
+    w = np.array(body['weights'], dtype=np.float64).reshape(-1, 4)
+    names = [bone['name'] for bone in b['bones']]
+    W = worlds(b, 'idle', 0.0)
+    out = np.zeros(len(p))
+    for ear in ('Ear.L', 'Ear.R'):
+        i = names.index(ear)
+        on = (w * (j == i)).sum(axis=1)
+        h = (p - W[i][:3, 3]) @ W[i][:3, 1]   # the way up the ear's own axis
+        mine = on > 0
+        h0, h1 = h[mine].min(), h[mine].max()
+        up = np.clip((h - h0) / max(h1 - h0, 1e-9), 0.0, 1.0)
+        out += on * up * up * (3 - 2 * up)   # smoothly from the root
+    return np.clip(out, 0.0, 1.0)
+
+
+def hair_down(cards):
+    """Each card vertex's way down its card's hair, 0 at the root edge to 1 at the tip: its picture's rows run from the
+    root down (`clump_paths`), each card a picture's patch of its own."""
+    tri = np.array(cards['indices'], dtype=np.int64).reshape(-1, 3)
+    v = np.array(cards['uvs'], dtype=np.float64).reshape(-1, 2)[:, 1]
+    root = list(range(len(v)))
+
+    def find(x):
+        while root[x] != x:
+            root[x] = root[root[x]]
+            x = root[x]
+        return x
+    for a, b_, c in tri:
+        root[find(a)], root[find(c)] = find(b_), find(b_)
+    card = np.array([find(i) for i in range(len(v))])
+    out = np.zeros(len(v))
+    for c in np.unique(card):
+        mine = card == c
+        top, foot = v[mine].max(), v[mine].min()
+        out[mine] = (top - v[mine]) / max(top - foot, 1e-9)
+    return out
+
+
+def flowed(p, down, cards, gait, time, extra, calm, flow):
+    """The mane in motion: each point moved by its share (`down` ** FLOW_EASE) of where it stood `flow['lag']` seconds
+    before (so the tips trail the neck's stride), laid back by the pace's air (`flow['wind']` metres back, a third of
+    it up) and fluttering a little across (`flow['flutter']` metres, each card on its own beat)."""
+    b = bake()
+    share = (down ** FLOW_EASE)[:, None]
+    before = posed(cards, skins(b, worlds(b, gait, time - flow.get('lag', 0.0), extra, calm)))
+    out = p + share * (before - p)
+    wind = flow.get('wind', 0.0)
+    out += share * np.array([0.0, -wind, wind / 3])
+    flutter = flow.get('flutter', 0.0)
+    if flutter:
+        beat = 2 * math.pi * time / max(b['gaits'][gait]['duration'], 1e-6)
+        out[:, 0] += share[:, 0] * flutter * np.sin(beat * 2 + down * 3.0)
+    return out
+
+
 class Courser:
     """The horse as Blender meshes, its body and its cards, each in its own textured material, and the strands of its
     mane and tail laid on the cards (`strand_radius` metres round: about a pixel at the view it is drawn for). `pose`
@@ -339,6 +423,12 @@ class Courser:
             raise ValueError('the mane\'s cards hold no strand')
         self.strand_ob = self._strand_object(self.strands[2], strand_radius)
         self.objects.append(self.strand_ob)
+        self.ear_ramp = ear_ramp(b)
+        self.hair_down = hair_down(cards)
+        body = next(m for m in b['meshes'] if m['part'] == 'body')
+        bp = np.array(body['positions'], dtype=np.float64).reshape(-1, 3)
+        cp = np.array(cards['positions'], dtype=np.float64).reshape(-1, 3)
+        self.hair_near = np.argmin(((cp[:, None, :] - bp[None, :, :]) ** 2).sum(axis=2), axis=1)   # hide by each
         self.tack = []
         if tack_height is not None:
             import tack
@@ -363,10 +453,16 @@ class Courser:
         bsdf = nt.nodes['Principled BSDF']
         tex = nt.nodes.new('ShaderNodeTexImage')
         tex.image = bpy.data.images.load(picture, check_existing=True)
-        tex.interpolation = 'Closest'   # each texel its own colour, as the 3D lane samples the coat at its size
-        nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
-        if alpha:
+        tex.interpolation = CARD_FILTER if alpha else 'Closest'   # the coat each texel its own, as the 3D lane samples it
+        if alpha:   # the cards under the strands, darkened (`CARD_SHADE`)
+            shade = nt.nodes.new('ShaderNodeVectorMath')
+            shade.operation = 'SCALE'
+            shade.inputs['Scale'].default_value = CARD_SHADE
+            nt.links.new(tex.outputs['Color'], shade.inputs[0])
+            nt.links.new(shade.outputs[0], bsdf.inputs['Base Color'])
             nt.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
+        else:
+            nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
         # a groomed coat shines where the light falls across it, as Daggerfall paints its horse's forehead and cheek
         bsdf.inputs['Roughness'].default_value = 0.7 if alpha else 0.4
         bsdf.inputs['Specular IOR Level'].default_value = 0.25 if alpha else 0.5
@@ -397,9 +493,10 @@ class Courser:
         bpy.context.scene.collection.objects.link(ob)
         return ob
 
-    def pose(self, gait, time, yaw=0.0, extra=None, calm=None):
+    def pose(self, gait, time, yaw=0.0, extra=None, calm=None, flow=None):
         """Lay `gait` at `time` seconds on the meshes, in the forge's world at view turn `yaw`, its bones turned further
-        by `extra` and calmed by `calm` (`worlds`)."""
+        by `extra` and calmed by `calm` (`worlds`). An ear's own turn fades from nothing at its root to the whole at its
+        tip (`ear_ramp`), so the hide round its root stays on the head. `flow` sets the mane moving (`flowed`)."""
         b = bake()
         S = skins(b, worlds(b, gait, time, extra, calm))
         R = turned(yaw)
@@ -408,6 +505,11 @@ class Courser:
         still = {bone: turns for bone, turns in (extra or {}).items() if not bone.startswith('Ear')}
         S_hair = skins(b, worlds(b, gait, time, still, calm)) if extra else S
         p_hair = posed(cards, S_hair)
+        if SETTLE:
+            hide = posed(next(m for m in b['meshes'] if m['part'] == 'body'), S_hair)[self.hair_near]
+            p_hair = p_hair + (SETTLE * self.hair_down)[:, None] * (hide - p_hair)
+        if flow:
+            p_hair = flowed(p_hair, self.hair_down, cards, gait, time, still, calm, flow)
         p = p_hair @ R.T
         corners, weights, _, offsets = self.strands
         at = np.einsum('pk,pkd->pd', weights, p[corners])
@@ -420,8 +522,14 @@ class Courser:
             co = posed(pc, S) @ R.T
             ob.data.vertices.foreach_set('co', co.astype(np.float32).ravel())
             ob.data.update()
+        body = None
+        if 'body' in self.parts:
+            body = posed(self.parts['body'][1], S)
+            if any(bone.startswith('Ear') for bone in (extra or {})):
+                rest = posed(self.parts['body'][1], S_hair)   # the ears as the gait holds them
+                body = rest + self.ear_ramp[:, None] * (body - rest)
         for name, (ob, mesh, place) in self.parts.items():
-            p = (posed(mesh, S) if name == 'body' else p_hair) @ R.T
+            p = (body if name == 'body' else p_hair) @ R.T
             if place[0] == 'welded':
                 co = p[place[1]]
             else:

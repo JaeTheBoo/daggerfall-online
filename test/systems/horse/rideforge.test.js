@@ -70,6 +70,44 @@ test('RIDE-FORGE the catalogue: each gait\'s stride, turned either way, and the 
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 
+test('RIDE-FORGE the ears and the mane: a flick moves its ear and no more, the ears move on the move, the mane flows', () => {
+  const forge = rd('tools/sprite-forge/fpride.py').toString();
+  const stand = png(rideFrameFile('stand-0'));
+  for (const key of ['earL-1', 'earR-1']) {
+    const f = png(rideFrameFile(key));
+    let changed = 0;
+    for (let o = 3; o < f.data.length; o += 4) if (!f.data[o] !== !stand.data[o]) changed++;
+    assert.ok(changed > 10 && changed < 300, `${key}: the ear alone moves, its root's hide stays (${changed} texels)`);
+  }
+  assert.match(forge, /out\[inside\] = \[\('y', /, 'a turn swivels the ears about their own axes');
+  assert.match(forge, /return \{EAR_ON\[side\]: \[\('y', out_way \* share \* EAR_SWIVEL\), \('x', share \* EAR_BACK\)\]\}/);
+  const horse = rd('tools/sprite-forge/horse.py').toString();
+  assert.match(horse, /body = rest \+ self\.ear_ramp\[:, None\] \* \(body - rest\)/, 'an ear\'s turn fades from its root');
+  for (const gait of ['walk', 'gallop']) {
+    const flow = new RegExp(`'${gait}': \\{'lag': ([\\d.]+), 'wind': ([\\d.]+), 'flutter': ([\\d.]+)\\}`).exec(forge);
+    assert.ok(flow && Number(flow[1]) > 0 && Number(flow[3]) > 0, `${gait}: the mane trails and flutters`);
+    assert.match(forge, new RegExp(`'${gait}': \\{'swivel': [\\d.]+, 'back'`), `${gait}: the ears move`);
+  }
+  assert.match(forge, /'yaw': yaw, 'calm': calm, 'flow': FLOW\.get\(strip\)\}/, 'every shot flows and sways');
+  assert.match(forge, /^EYE_STRANDS = \{'STRAND_RADIUS': 0\.004, /m, 'the mane drawn as strokes this near');
+});
+
+test('RIDE-FORGE Daggerfall\'s stride: the head held on its rows and swayed across instead, unevenly', () => {
+  const forge = rd('tools/sprite-forge/fpride.py').toString();
+  assert.match(forge, /^SWAY = \{'walk': \(0\.0, -2\.0, 0\.0, 1\.0\), 'gallop': \(0\.0, -4\.0, 0\.0, 2\.0\)\}/m, 'Daggerfall\'s 0, 4 left, 0, 2 right');
+  for (const gait of ['walk', 'gallop']) {
+    const at = [0, 1, 2, 3].map((k) => {
+      const f = png(rideFrameFile(`${gait}-${k}`));
+      let top = f.height;
+      for (let y = 0; y < f.height && top === f.height; y++)
+        for (let x = 0; x < f.width; x++) if (f.data[(y * f.width + x) * 4 + 3]) { top = y; break; }
+      return top;
+    });
+    const span = Math.max(...at) - Math.min(...at);
+    assert.ok(span <= 6, `${gait}: the ears hold their rows (${at.join(', ')})`);
+  }
+});
+
 test('RIDE-FORGE every frame: the canvas\'s size, edges hard, the neck leaving through the foot; together they fill the canvas', () => {
   const { width, height } = RIDE_CANVAS;
   let top = height, left = width, right = -1;

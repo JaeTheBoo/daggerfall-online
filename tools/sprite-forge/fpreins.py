@@ -93,7 +93,7 @@ def bit_at(shot, side):
     S = horse.skins(b, horse.worlds(b, shot['gait'], shot['time'], shot['extra'], shot['calm']))
     ring = tack.bits()[0 if side == 'R' else 1]   # the horse's right ring, +X, on the screen's right
     q = S[tack.bone('Head')] @ np.append(ring, 1.0)
-    p = (np.array(fpride.view_of(shot['eye'], shot['down'], shot['roll'])) @ q)[:3]
+    p = (np.array(fpride.view_of(shot['eye'], shot['down'], shot['roll'], shot['yaw'])) @ q)[:3]
     return p * np.array([-1.0, 1.0, 1.0]) if side == 'L' else p
 
 
@@ -167,7 +167,8 @@ def render_fists(material, samples):
 def render_reins(samples, harness=False):
     """Every shot's rein of each hand, the fist hidden from the eye and the horse held out: {f'{key}_{side}': rgba}."""
     eye = eye_for(samples)
-    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=harness)
+    fpride.eye_strands()   # the mane the ride draws, so the head and the mane hide the reins as they stand
+    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=harness, strand_radius=horse.STRAND_RADIUS)
     held = horse._holdout()
     for ob in courser.objects:
         ob.data.materials[0] = held
@@ -175,8 +176,8 @@ def render_reins(samples, harness=False):
     length = fpmodel.length('fists', fpmodel.SHAPE, 'fist')
     out = {}
     for shot in fpride.shots():
-        courser.pose(shot['gait'], shot['time'], 180.0, shot['extra'], shot['calm'])
-        view = fpride.view_of(shot['eye'], shot['down'], shot['roll'])
+        courser.pose(shot['gait'], shot['time'], 180.0, shot['extra'], shot['calm'], shot['flow'])
+        view = fpride.view_of(shot['eye'], shot['down'], shot['roll'], shot['yaw'])
         for side in SIDES:
             for ob in courser.objects:
                 ob.matrix_world = (MIRROR @ view) if side == 'L' else view

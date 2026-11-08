@@ -52,10 +52,22 @@ GAITS = {'stand': ('horseidle', 1), 'walk': ('horsewalk', 4), 'gallop': ('horseg
 # as a rider's eyes settle on the head (`STEADY`); the frames taken unevenly through the stride, a share of a frame
 # either way (`LILT`); and the gallop's lead, the head swaying aside and back and the rider rolling with it (`LEAD`)
 CALM = {'walk': 0.6, 'gallop': 0.45}
-STEADY = {'walk': 0.3, 'gallop': 0.55}
+STEADY = {'walk': 0.85, 'gallop': 0.92}
+# Daggerfall's ride holds the head on its rows (a row at most) and sways it across instead, unevenly: 0, 4 left, 0 and
+# 2 right of the screen's texels over its four frames. The view turns that much about its up axis
+SWAY = {'walk': (0.0, -2.0, 0.0, 1.0), 'gallop': (0.0, -4.0, 0.0, 2.0)}
 LILT = {'walk': 0.0, 'gallop': 0.35}
-LEAD = {'gallop': {'yaw': 3.0, 'roll': 1.5, 'phase': 0.6}}
+LEAD = {'gallop': {'yaw': 1.5, 'roll': 1.0, 'phase': 0.6}}
 NECK = ('NeckBase', 'NeckUpper', 'Head')
+# the framing, after Daggerfall's riding picture: the eye drawn back along the horse and up (metres), and the neck
+# carried higher (degrees at its foot, the head turned back down that much less), so the rider looks along a long neck
+# to a head held up before them, its face away, as Daggerfall draws it
+EYE_BACK, EYE_UP, NECK_UP, HEAD_DOWN = 0.4, 0.0, 10.0, 5.0
+# the mane as the eye sees it this near, after Daggerfall's: strokes a pixel or two across, lying straight down the
+# neck's side with a glint along each, not hairs too fine to show that curl into speckle (horse.py's own are the
+# sprites', seen from further off). Metres round, strands a card, their wave and curl, and the mane's settle
+EYE_STRANDS = {'STRAND_RADIUS': 0.004, 'STRANDS': 110, 'WAVE_ACROSS': 0.6, 'WAVE_LENGTH': 30.0, 'CURL': 0.0015,
+               'SETTLE': 0.45, 'CARD_SHADE': 0.45, 'CARD_FILTER': 'Linear'}   # settled along the neck, its cards smooth
 # a turn, to the rider's left ('L', the bake's -X) or right: the neck and head bent into it about the up axis, degrees a
 # bone; the head rolled into it; the inside ear turned along it and the outside one laid back
 TURNS = ('L', 'R')
@@ -66,6 +78,15 @@ TURN_ROLL, TURN_EAR_IN, TURN_EAR_OUT = 3.0, 20.0, 30.0
 EAR_SWIVEL, EAR_BACK = 55.0, 12.0
 EAR_ON = {'L': 'Ear.R', 'R': 'Ear.L'}
 FIDGETS = {'earL': (0.6, 1.0, 0.45), 'earR': (0.6, 1.0, 0.45)}
+# the ears on the move, about their own axes: at the walk they swivel by turns, listening; at the gallop they lie back a
+# little and bob with the stride. Degrees, the right ear a share of a stride behind the left
+EARS_ON_THE_MOVE = {'walk': {'swivel': 14.0, 'back': 0.0, 'bob': 0.0, 'lag': 0.35},
+                    'gallop': {'swivel': 5.0, 'back': 12.0, 'bob': 6.0, 'lag': 0.2}}
+# the mane in motion (horse.py `flowed`): its tips trailing where the neck was `lag` seconds before, laid back `wind`
+# metres by the pace's air, and fluttering `flutter` metres across
+FLOW = {'stand': {'lag': 0.0, 'wind': 0.0, 'flutter': 0.003},
+        'walk': {'lag': 0.08, 'wind': 0.01, 'flutter': 0.006},
+        'gallop': {'lag': 0.035, 'wind': 0.035, 'flutter': 0.01}}
 FOCAL = 300.447   # the first-person forge's eye (specs/RUN-shape.json, CLIMB-shape.json)
 # the classic riding picture's top row on the 200-row screen: MRED00I0.CFA is 105 rows, drawn on the screen's foot
 CLASSIC_TOP = 200 - 105
@@ -92,11 +113,17 @@ def eye_at(anim, frame):
     return Vector((-eye.x, -eye.y, eye.z)), stride.gait, stride.time   # the forge's -Y ahead turned to the bake's +Y
 
 
-def view_of(eye, down, roll=0.0):
+def view_of(eye, down, roll=0.0, yaw=0.0):
     """The bake's frame into the camera's (fpstage.py: +Y forward, +Z up): the eye at the origin, looking `down`
-    degrees under the level, the view rolled `roll` degrees about its own forward way."""
-    return Matrix.Rotation(math.radians(roll), 4, 'Y') @ Matrix.Rotation(math.radians(down), 4, 'X') @ \
-        Matrix.Translation(-eye)
+    degrees under the level, the view rolled `roll` degrees about its own forward way and turned `yaw` about its up."""
+    return Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(roll), 4, 'Y') @ \
+        Matrix.Rotation(math.radians(down), 4, 'X') @ Matrix.Translation(-eye)
+
+
+def eye_strands():
+    """The mane's strands as the eye sees them (`EYE_STRANDS`), laid on horse.py before a horse is made."""
+    for name, value in EYE_STRANDS.items():
+        setattr(horse, name, value)
 
 
 def ears_below(eye, gait, time, extra=None, calm=None):
@@ -125,8 +152,8 @@ def turned(side):
     out = {bone: [((0.0, 0.0, 1.0), s * deg)] for bone, deg in TURN.items()}
     out['Head'].append(((0.0, 1.0, 0.0), -s * TURN_ROLL))
     inside, outside = EAR_ON[side], EAR_ON['R' if side == 'L' else 'L']
-    out[inside] = [((0.0, 0.0, 1.0), s * TURN_EAR_IN)]
-    out[outside] = [((0.0, 0.0, 1.0), s * TURN_EAR_OUT)]   # swivelled out and back, away from the turn
+    out[inside] = [('y', s * TURN_EAR_IN)]   # each ear about its own long axis, its root held (horse.py `ear_ramp`)
+    out[outside] = [('y', s * TURN_EAR_OUT)]
     return out
 
 
@@ -134,7 +161,27 @@ def fidget(name, share):
     """A standing fidget's pose at `share` of its full: an ear swivelled out and laid back."""
     side = name[-1]
     out_way = -1.0 if side == 'R' else 1.0   # the opening turned out, toward its own side
-    return {EAR_ON[side]: [((0.0, 0.0, 1.0), out_way * share * EAR_SWIVEL), ((1.0, 0.0, 0.0), share * EAR_BACK)]}
+    return {EAR_ON[side]: [('y', out_way * share * EAR_SWIVEL), ('x', share * EAR_BACK)]}
+
+
+def ears_moving(strip, k, n):
+    """The ears' turns on frame `k` of `n` of gait `strip`."""
+    e = EARS_ON_THE_MOVE.get(strip)
+    if not e:
+        return None
+    out = {}
+    for side, at in (('L', 0.0), ('R', e['lag'])):
+        beat = 2 * math.pi * (k / n + at)
+        out_way = -1.0 if side == 'R' else 1.0
+        out[EAR_ON[side]] = [('y', out_way * e['swivel'] * math.sin(beat)), ('x', e['back'] + e['bob'] * math.sin(beat))]
+    return out
+
+
+def carriage():
+    """The neck carried up at its foot and the head turned back down at the poll (`NECK_UP`, `HEAD_DOWN`)."""
+    if not NECK_UP and not HEAD_DOWN:
+        return None
+    return {'NeckBase': [((1.0, 0.0, 0.0), NECK_UP)], 'Head': [((1.0, 0.0, 0.0), -HEAD_DOWN)]}
 
 
 def merged(*extras):
@@ -158,25 +205,29 @@ def shots():
         for k in range(n):
             at = (k + LILT.get(strip, 0.0) * math.sin(2 * math.pi * k / n)) * riding.RIDE[anim] / n
             eye, gait, time = eye_at(anim, at)
-            sway, roll = None, 0.0
+            eye = eye + Vector((0.0, -EYE_BACK, EYE_UP))
+            sway, roll = carriage(), 0.0
             if lead:
                 turn = 2 * math.pi * k / n + lead['phase']
-                sway = {bone: [((0.0, 0.0, 1.0), lead['yaw'] * share * math.sin(turn))]
-                        for bone, share in (('NeckUpper', 0.4), ('Head', 0.6))}
+                sway = merged(sway, {bone: [((0.0, 0.0, 1.0), lead['yaw'] * share * math.sin(turn))]
+                                     for bone, share in (('NeckUpper', 0.4), ('Head', 0.6))})
                 roll = lead['roll'] * math.cos(turn)
-            frames.append((k, eye, gait, time, sway, roll, ears_below(eye, gait, time, sway, calm)))
+            frames.append((k, eye, gait, time, merged(sway, ears_moving(strip, k, n)), roll,
+                           ears_below(eye, gait, time, sway, calm)))
         mean = sum(f[-1] for f in frames) / n
         for k, eye, gait, time, sway, roll, ears in frames:
             down = mean + STEADY.get(strip, 0.0) * (ears - mean) + lift
+            yaw = math.degrees(math.atan(SWAY[strip][k % 4] * TEXEL_X / FOCAL)) if strip in SWAY else 0.0
             base = {'strip': strip, 'k': k, 'gait': gait, 'time': time, 'eye': eye, 'down': down, 'roll': roll,
-                    'calm': calm}
+                    'yaw': yaw, 'calm': calm, 'flow': FLOW.get(strip)}
             out.append({**base, 'key': f'{strip}-{k}', 'turn': '', 'extra': sway})
             for side in TURNS:
                 out.append({**base, 'key': f'{strip}-{k}_t{side}', 'turn': side, 'extra': merged(sway, turned(side))})
     stand = next(s for s in out if s['key'] == 'stand-0')
     for name, shares in FIDGETS.items():
         for k, share in enumerate(shares):
-            out.append({**stand, 'key': f'{name}-{k}', 'strip': name, 'k': k, 'extra': fidget(name, share)})
+            out.append({**stand, 'key': f'{name}-{k}', 'strip': name, 'k': k,
+                        'extra': merged(stand['extra'], fidget(name, share))})
     return out
 
 
@@ -193,16 +244,18 @@ def frames(samples, only=None):
     """Every shot's frame over the whole screen, and each texel's part: {key: ((h, w, 4) uint8, (h, w))}; `only` a few
     keys alone."""
     setup(samples)
-    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS))   # the reins in the hands
+    eye_strands()
+    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS),
+                            strand_radius=horse.STRAND_RADIUS)   # the reins in the hands
     courser.parts['hair'][0].hide_render = not CARDS   # so near, the mane is its strands: the cards only lay them out
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
     for sh in shots():
         if only and sh['key'] not in only:
             continue
-        courser.pose(sh['gait'], sh['time'], 180.0, sh['extra'], sh['calm'])   # turned back to the bake's own frame
+        courser.pose(sh['gait'], sh['time'], 180.0, sh['extra'], sh['calm'], sh['flow'])   # back to the bake's frame
         for ob in courser.objects:
-            ob.matrix_world = view_of(sh['eye'], sh['down'], sh['roll'])
+            ob.matrix_world = view_of(sh['eye'], sh['down'], sh['roll'], sh['yaw'])
         shot = stage.render_rgba(tmp)
         parts = courser.mane_where(shot, lambda: stage.render_rgba(tmp))
         out[sh['key']] = (shot, parts)
