@@ -360,10 +360,87 @@ def rein_pieces(height=1.0):
     return out
 
 
-def all_pieces(height=1.0, reins=True):
-    """Every piece of the tack, the stirrups and reins at a rider `height`."""
+def tube(pts, radius, m=8):
+    """A round bar along the line `pts`, `radius` thick."""
+    pts = np.asarray(pts, dtype=np.float64)
+    tan = np.gradient(pts, axis=0)
+    tan /= np.maximum(np.linalg.norm(tan, axis=1, keepdims=True), 1e-9)
+    u = np.cross(tan, [0.0, 0.0, 1.0])
+    u[np.linalg.norm(u, axis=1) < 1e-6] = [1.0, 0.0, 0.0]
+    u /= np.linalg.norm(u, axis=1, keepdims=True)
+    v = np.cross(tan, u)
+    rows = [[c + radius * (math.cos(2 * math.pi * j / m) * a + math.sin(2 * math.pi * j / m) * b) for j in range(m)]
+            for c, a, b in zip(pts, u, v)]
+    return sheet(rows, close=True)
+
+
+# the driving harness the Small Cart's horse wears: blinkers beside the eyes, on the cheeks' straps, and a padded collar
+# round the neck's foot, two brass hames along its sides rising over its top, a terret on each for the reins
+BLINKER = {'y': 1.2, 'z': 1.75, 'out': 0.024, 'size': (0.014, 0.11, 0.095)}
+COLLAR = {'at': (0.0, 0.76, 1.3), 'way': (0.0, 1.0, 0.5), 'pad': 0.045, 'hame': 0.013, 'over': 0.1, 'from': 0.32}
+
+
+def blinker_pieces():
+    """A blinker either side of the head, off the cheek beside the eye, its stay strap up to the headstall; and the
+    driving bridle's studs along the headstall, as Daggerfall's cart horse wears them: all on the head's bone."""
+    p, t, n = body_mesh()
+    head = bone('Head')
+    near = p[(np.abs(p[:, 1] - BLINKER['y']) < 0.04) & (np.abs(p[:, 2] - BLINKER['z']) < 0.06)]
+    half = np.abs(near[:, 0]).max()
+    out = []
+    for i, side in enumerate((1.0, -1.0)):
+        at = np.array([side * (half + BLINKER['out']), BLINKER['y'], BLINKER['z']])
+        out.append(piece(f'blinker_{i}', 'seat', *box(at, BLINKER['size'], 0.012, 4), head))
+        top = at + np.array([0.0, 0.0, BLINKER['size'][2] / 2])
+        poll = np.array([side * 0.04, 1.1, p[(p[:, 1] > 1.05) & (p[:, 1] < 1.15), 2].max() + LIFT])
+        line = np.linspace(top, poll, 12)
+        out.append(piece(f'stay_{i}', 'strap', *tube(line, 0.006, 5), head))
+    for j, stud in enumerate(stud_points()):
+        out.append(piece(f'stud_{j}', 'iron', *box(stud, (0.014, 0.014, 0.014), 0.006, 2), head))
+    return out
+
+
+def stud_points(step=0.045):
+    """Points along the headstall's outer face, a stud every `step` metres (bridle's headstall)."""
+    strap = bridle()[0]['positions']
+    q = strap[: len(strap) // 2]   # its outer face
+    mid = (q[0::2] + q[1::2]) / 2   # the middle of the strap, along it
+    run = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))])
+    return [mid[np.argmin(np.abs(run - s_))] for s_ in np.arange(step / 2, run[-1], step)]
+
+
+def collar_pieces():
+    """The collar: a padded roll round the neck's foot where it meets the shoulders, the plane of it leaning forward
+    with the neck; the hames along its two sides, from a third of the way down to over its top, and a terret on each
+    hame's tip: all on the neck's foot."""
+    p, t, n = body_mesh()
+    neck = bone('NeckBase')
+    keep = ((p[t][:, :, 1] > 0.45) & (p[t][:, :, 1] < 1.05) & (p[t][:, :, 2] > 0.85)).all(axis=1)
+    origin, way = np.array(COLLAR['at']), np.array(COLLAR['way']) / np.linalg.norm(COLLAR['way'])
+    chain = max(section(p, t, n, origin, way, keep), key=len)
+    pts, nrm = resample(chain + chain[:1], 64)
+    roll = pts + nrm * COLLAR['pad']
+    out = [piece('collar', 'seat', *tube(roll, COLLAR['pad'], 10), neck)]
+    top, low = roll[:, 2].max(), roll[:, 2].min()
+    for i, side in enumerate((1.0, -1.0)):
+        mine = np.where(side * roll[:, 0] > 0.02)[0]
+        arc = roll[mine]
+        arc = arc[arc[:, 2] > top - COLLAR['from'] * (top - low)]
+        arc = arc[np.argsort(arc[:, 2])]
+        out_way = np.array([side, 0.0, 0.3]) / np.linalg.norm([side, 0.0, 0.3])
+        tip = np.array([side * 0.07, arc[-1][1], top + COLLAR['over']])
+        line = np.concatenate([arc + out_way * COLLAR['pad'] * 0.9, [tip]])
+        out.append(piece(f'hame_{i}', 'trim', *tube(line, COLLAR['hame'], 6), neck))
+        out.append(piece(f'terret_{i}', 'iron', *ring(tip + np.array([0.0, 0.0, 0.03]), [0.0, 1.0, 0.0], 0.026, 0.006),
+                         neck))
+    return out
+
+
+def all_pieces(height=1.0, reins=True, harness=False):
+    """Every piece of the tack, the stirrups and reins at a rider `height`; with `harness`, the Small Cart's driving
+    harness on too (its driver rides the horse in its shafts)."""
     return [*bridle(), *saddle_pieces(), *stirrup_pieces(height), *bag_pieces(),
-            *(rein_pieces(height) if reins else [])]
+            *(rein_pieces(height) if reins else []), *(blinker_pieces() + collar_pieces() if harness else [])]
 
 
 def bake_mesh(part, pieces, names):

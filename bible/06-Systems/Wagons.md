@@ -28,7 +28,9 @@ each wagon's parts: statics, each wheel on its own turning centre, the cargo bed
 
 **Driving.** Each wagon hitches its team at its own measured length. The Open Wagon and the Caravan need two horses,
 standing either side of the pole, and the driver sits on the front bench with the camera there, so the wheel takes
-the view to third person as on foot. The Small Cart keeps one horse in its shafts, ridden the mod's way. Each wheel
+the view to third person as on foot. The Small Cart keeps one horse in its shafts, ridden the mod's way; in first
+person its rider sees that horse's head in its driving harness, both hands on the reins (`07-Rendering/First-Person-Forge.md`,
+"The cart"). Each wheel
 rolls by its own contact, and the front axle of the two big wagons turns on its kingpin (6.85 degrees either way).
 Traces and reins are Verlet ropes (`src/systems/wagon/wagonRopes.js`). A summoned wagon is laid where it cannot trap
 the player under it. Under the Overworld a driven rig is drawn at a fixed readable length, not grown like the

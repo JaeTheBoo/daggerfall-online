@@ -718,6 +718,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   The look's lift and the neck band under it, the HUD's offset and the room's light apply as to Daggerfall's picture.
   Every frame is cut on one canvas, 170 by 130, centred on the screen's middle: its top is the highest the head
   reaches, its side the farthest the mane hangs. The horse wears its bridle (`tack.py`).
+- **The cart.** `fpride.py --cart` forges the cart's picture (MRED01I0.CFA) the same way. The Small Cart's driver rides
+  the horse in its shafts (`06-Systems/Wagons.md`), so the eye, the gaits and the canvas are the ride's. The horse wears
+  the driving harness over its tack (`tack.py` `blinker_pieces`, `collar_pieces`): blinkers on their stays and a studded
+  headstall, as Daggerfall's cart horse wears them. The collar and its hames sit below the saddle's view. The cart is
+  never dyed (`riding.js` `ridingLook`), so it has no coat maps. A frame that will not load leaves Daggerfall's picture.
 - **The ride's coat.** Each frame has a coat map (`RIDE_<gait>-<k>_uv.png`): each coat pixel's texel of the 3D horse's
   coat, its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame
   lights each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it.
@@ -728,7 +733,8 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The hands' frames.** The right fist is drawn; the game draws the left as its mirror about the screen's middle. One
   canvas, 332 by 65, holds every frame of the leather glove and each armour set the running hands wear. It is centred
   on the screen's middle, from the highest row a hand reaches to the screen's foot (`rideForge.js`
-  `RIDE_HANDS_CANVAS`). Plate and mail are grey, and the game dyes them as it dyes the running hands.
+  `RIDE_HANDS_CANVAS`). Plate and mail are grey, and the game dyes them as it dyes the running hands. The cart takes the
+  same frames: its bit is the ride's, and a rein meets the jaw just under a blinker.
 - **The hands in the game.** `src/systems/horse/rideHands.js` draws them over the forged ride, at its scale, on its
   foot, so the reins meet the bit wherever the ride is lifted. They wear the fists' gauntlets. A hand that holds
   something else lets its rein go: a weapon takes the main hand, a light or a shield the other, a pair or a spell both.
@@ -1080,6 +1086,12 @@ ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/ride-ref.json
 python -I tools/sprite-forge/fpride.py --out public/art/ride --samples 64 --reference /tmp/ride-ref.json
 ```
 
+The cart's frames take the ride's grade, so they are rendered after it:
+
+```
+python -I tools/sprite-forge/fpride.py --cart --out public/art/ride --samples 64
+```
+
 The hands on the reins are rendered after the ride's frames, in every set the running hands wear, each set in a
 process of its own:
 
@@ -1249,7 +1261,8 @@ too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shi
 
 ## Code and tests
 
-- `tools/sprite-forge/fpride.py` - the ride's frames; `src/systems/horse/rideForge.js` - their catalogue, their load
+- `tools/sprite-forge/fpride.py` - the ride's frames and the cart's (`--cart`); `src/systems/horse/rideForge.js` - their
+  catalogue, their load
   (snapped and dyed in the horse's look) and the frame a gait shows; `src/systems/riding.js` `loadRidingArt` takes
   them for a horse; `test/systems/horse/rideforge.test.js` - the catalogue against the forge and the animator, every
   frame on its canvas, the loader all or nothing, the cart and a failed load on Daggerfall's picture, and the law
@@ -1332,7 +1345,8 @@ too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shi
 
 ## Open
 
-- The cart keeps Daggerfall's picture (MRED01I0.CFA), and its rider has no hands on the reins.
+- The bench wagons have no first-person picture: on a bench the team stands in the world (`06-Systems/Wagons.md`), and
+  no hands hold their reins.
 - On the Morrowind lane the 3D horse is drawn in first person, and the Morrowind arms hold no reins there.
 - WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and
   WEAPON10.CIF are forged. The claws (WEAPON11) need a weapon and a spec of their own.

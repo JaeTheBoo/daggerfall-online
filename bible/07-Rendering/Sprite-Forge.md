@@ -891,7 +891,9 @@ still shows with the coat held out (`horse.py` `mane_where`).
 The horse wears its tack (`tools/sprite-forge/tack.py`), built from numbers over its own body: a saddle with a pommel
 and a cantle on a red cloth blanket, a girth, a pair of saddlebags behind the seat, stirrup leathers and irons, and a
 bridle with a bit. Each is cut from planes through the body's mesh, so it lies on the hide. Each rides the bone under
-it (the saddle the spine, the bags the pelvis, the bridle the head), so it moves with the stride. The stirrups hang at the rider's height, and the reins run from
+it (the saddle the spine, the bags the pelvis, the bridle the head), so it moves with the stride. The Small Cart's
+horse also wears a driving harness (`collar_pieces`, `blinker_pieces`): a padded collar with brass hames and terrets,
+blinkers, and a studded headstall. The stirrups hang at the rider's height, and the reins run from
 the bit to the rider's fists. `tack.py --bake src/assets/horse` writes the same tack for the 3D horse
 (`06-Systems/Horse-Coats.md`).
 

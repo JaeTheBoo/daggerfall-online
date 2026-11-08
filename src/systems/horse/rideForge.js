@@ -3,7 +3,7 @@
 // (tools/sprite-forge/fpride.py), in place of Daggerfall's riding picture (MRED00I0.CFA). A frame stands, walks or
 // gallops; each gait's frames are its stride, and the riding animator's clock steps them as it steps the classic four.
 // The frames are drawn by the classic picture's own law (riding.js ridingRect): on the screen's foot, in its middle, its
-// texels 0.8 as wide as tall. The cart keeps its own picture: no forged cart is drawn.
+// texels 0.8 as wide as tall. The cart's picture (MRED01I0.CFA) is forged the same way, the horse in its driving harness.
 // A coat is dyed on the 3D horse's own texels (world/horseModel.js horseTexelMap): each frame's coat map names the
 // texel every coat pixel shows, so a marking sits on the hide where the 3D horse wears it and moves with the head.
 
@@ -33,6 +33,11 @@ export const rideCoatFile = (gait, k) => `${RIDE_FORGE_DIR}RIDE_${gait}-${k}_uv.
 /** Every forged frame, as served. */
 export const rideFrameFiles = () =>
   Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => rideFrameFile(gait, k)));
+/** The cart's frame `k` of `gait`, as served: the same eye and gaits, the horse in the Small Cart's driving harness. */
+export const cartFrameFile = (gait, k) => `${RIDE_FORGE_DIR}CART_${gait}-${k}.png`;
+/** Every forged frame of the cart, as served. */
+export const cartFrameFiles = () =>
+  Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => cartFrameFile(gait, k)));
 /** Every forged frame's coat map, in the frames' order. */
 export const rideCoatFiles = () =>
   Object.entries(RIDE_GAITS).flatMap(([gait, n]) => Array.from({ length: n }, (_, k) => rideCoatFile(gait, k)));
@@ -49,7 +54,7 @@ export const rideHandsFiles = () =>
  *  (fpreins.py), so the right hand mirrored over the same box is the left. */
 export const RIDE_HANDS_CANVAS = Object.freeze({ width: 332, height: 65 });
 /** Every file the forged ride is served as. */
-export const rideForgeFiles = () => [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles()];
+export const rideForgeFiles = () => [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()];
 
 /** Where a dyed channel starts to bend toward white rather than stop at it, and the most a texel's light is carried by. */
 export const DYE_KNEE = 190;
@@ -140,18 +145,19 @@ export async function fetchRideFrame(file) {
  * The forged ride in the horse's look `look` (a look code, horseCoats.js): every frame dyed on the coat's texels
  * (`dyeRideFrame`), snapped to the player's palette and uploaded under its own record. All or nothing: null when a frame
  * or its coat map will not load or is not the canvas's size, so the classic picture stands in. Where the 3D horse's coat
- * will not load, a look is dyed as the classic picture is. `fetchArt`, `decode` and `coat` are the doors a test comes
- * through.
+ * will not load, a look is dyed as the classic picture is. `cart` loads the cart's frames instead, never dyed (riding.js
+ * `ridingLook`), so they have no coat maps. `fetchArt`, `decode` and `coat` are the doors a test comes through.
  * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], gaits: Record<string, any[]>, look: number, records: string[] } | null>}
  */
 export async function loadRideForgeArt(
   palette,
   renderer,
   look = 0,
-  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined } = {},
+  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined, cart = false } = {},
 ) {
   if (!renderer || !palette) return null;
   let pics, maps;
+  if (cart) look = 0;
   const load = (files) =>
     Promise.all(
       files.map(async (file) => {
@@ -162,7 +168,10 @@ export async function loadRideForgeArt(
       }),
     );
   try {
-    [pics, maps] = await Promise.all([load(rideFrameFiles()), load(rideCoatFiles())]);
+    [pics, maps] = await Promise.all([
+      load(cart ? cartFrameFiles() : rideFrameFiles()),
+      cart ? [] : load(rideCoatFiles()),
+    ]);
   } catch (e) {
     console.warn('[riding] the forged ride would not load; the classic picture stands in', e?.message ?? e);
     return null;
@@ -175,7 +184,7 @@ export async function loadRideForgeArt(
       console.warn("[riding] the 3D horse's coat would not load; the look is dyed on the picture", e?.message ?? e);
     }
   }
-  const records = pics.map(({ file }) => `ride:${file}${lookSuffix(look)}`);
+  const records = pics.map(({ file }) => `ride:${file}${lookSuffix(look)}`); // a cart's are its own files'
   const frames = pics.map(({ pic }, i) => {
     const own = dye ? dyeRideFrame(pic, maps[i].pic, dye.bay, dye.dyed, dye.width) : pic;
     let c32 = frameToColor32(snapForgeFrame(own, palette), palette, null);

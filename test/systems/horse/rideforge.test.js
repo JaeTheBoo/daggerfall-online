@@ -6,7 +6,8 @@
 //   - the coat maps: each frame's coat pixels named by the 3D horse's coat texel they show, on its hide
 //   - the dye: a coat dyed on the 3D horse's texels, lit as the frame lights the bay; a bay pixel as drawn
 //   - the loader: every frame snapped and dyed in the horse's look under its own record; all or nothing
-//   - the riding art: a horse takes the forged ride, the cart its own picture, a horse whose frames fail the classic one
+//   - the riding art: a horse takes the forged ride, the cart the forged cart, either whose frames fail the classic one
+//   - the cart: the same eye and gaits, the horse in its driving harness (blinkers and a studded headstall), never dyed
 //   - the frame: still the stand, walking the walk's, else the gallop's, at the animator's frame; the classic four as before
 //   - the law: drawn as the classic picture is, on the screen's foot in its middle, 0.8 as wide
 import '../../modsOff.js';
@@ -14,7 +15,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readPng } from '../../../tools/pngIO.mjs';
-import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, ridingFrame, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
+import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
 import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { HORSE_TEXTURE, CART_TEXTURE, RidingAnimator, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
@@ -63,7 +64,7 @@ test('RIDE-FORGE the catalogue: each gait\'s frames as the forge renders them an
   assert.equal(rideCoatFile('gallop', 3), `${RIDE_FORGE_DIR}RIDE_gallop-3_uv.png`);
   assert.equal(rideFrameFiles().length, 9);
   assert.deepEqual(rideCoatFiles(), rideFrameFiles().map((f) => f.replace('.png', '_uv.png')), 'a coat map a frame, in its order');
-  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles()], 'and the hands on the reins');
+  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()], 'and the hands on the reins, and the cart');
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 
@@ -151,18 +152,45 @@ test('RIDE-FORGE the loader: every frame snapped and dyed in the horse\'s look u
   assert.equal(await loadRideForgeArt(null, recorder().renderer, 0, doors()), null, 'no palette: none');
 });
 
-test('RIDE-FORGE the riding art: a horse takes the forged ride, the cart its own picture, a horse whose frames fail Daggerfall\'s', async () => {
+test('RIDE-FORGE the riding art: a horse takes the forged ride, the cart the forged cart, either whose frames fail Daggerfall\'s', async () => {
   const asked = [];
   const getBytes = async (name) => { asked.push(name); throw new Error(`classic ${name}`); };
   const art = await loadRidingArt(getBytes, palette, recorder().renderer, TRANSPORT_MODES.Horse, 0, doors());
   assert.equal(art.forged, true);
   assert.deepEqual(asked, [], 'no classic picture asked');
-  let fetched = 0;
-  const counting = { fetchArt: async (f) => { fetched++; return f; }, decode: async () => hide() };
-  await assert.rejects(loadRidingArt(getBytes, palette, recorder().renderer, TRANSPORT_MODES.Cart, 0, counting), /classic MRED01I0/);
-  assert.equal(fetched, 0, 'the cart never asks for the forged ride');
+  const fetched = [];
+  const counting = { fetchArt: async (f) => { fetched.push(f); return f; }, decode: async () => hide() };
+  const cart = await loadRidingArt(getBytes, palette, recorder().renderer, TRANSPORT_MODES.Cart, 0, counting);
+  assert.equal(cart.forged, true);
+  assert.deepEqual(fetched.sort(), cartFrameFiles().sort(), 'the cart\'s own frames, and no coat map');
+  await assert.rejects(loadRidingArt(getBytes, palette, recorder().renderer, TRANSPORT_MODES.Cart, 0, { fetchArt: async () => { throw new Error('404'); } }), /classic MRED01I0/);
   await assert.rejects(loadRidingArt(getBytes, palette, recorder().renderer, TRANSPORT_MODES.Horse, 0, { fetchArt: async () => { throw new Error('404'); } }), /classic MRED00I0/);
   assert.deepEqual(asked, [CART_TEXTURE, HORSE_TEXTURE]);
+});
+
+test('RIDE-FORGE the cart: the ride\'s eye and gaits on the ride\'s canvas, the horse in its driving harness, never dyed', async () => {
+  assert.deepEqual(cartFrameFiles(), rideFrameFiles().map((f) => f.replace('RIDE_', 'CART_')));
+  assert.equal(cartFrameFile('walk', 2), `${RIDE_FORGE_DIR}CART_walk-2.png`);
+  const harness = rd('tools/sprite-forge/fpride.py').toString();
+  assert.match(harness, /harness=bool\(HARNESS\)/, 'the cart is the ride\'s eye with the harness on');
+  cartFrameFiles().forEach((file, i) => {
+    const cart = png(file), ride = png(rideFrameFiles()[i]);
+    assert.deepEqual([cart.width, cart.height], [RIDE_CANVAS.width, RIDE_CANVAS.height], file);
+    let past = 0, shared = 0, both = 0;
+    for (let o = 3; o < cart.data.length; o += 4) {
+      assert.ok(cart.data[o] === 0 || cart.data[o] === 255, `${file}: hard edges`);
+      if (cart.data[o] && !ride.data[o]) past++;
+      if (cart.data[o] && ride.data[o]) both++;
+      if (ride.data[o]) shared++;
+    }
+    assert.ok(past > 150, `${file}: the blinkers past the ride's outline (${past} texels)`);
+    assert.ok(both / shared > 0.98, `${file}: the same horse where the ride draws it`);
+  });
+  const { up, renderer } = recorder();
+  const art = await loadRideForgeArt(palette, renderer, BLACK, { ...doors(), cart: true, coat });
+  assert.equal(art.look, 0, 'the cart is never dyed');
+  assert.ok(up.every(({ name }) => /^ride:art\/ride\/CART_/.test(name) && !name.includes('~')), 'its own records');
+  assert.deepEqual(Object.values(art.gaits).map((g) => g.length), Object.values(RIDE_GAITS));
 });
 
 test('RIDE-FORGE the frame: still the stand, walking the walk\'s, else the gallop\'s, at the animator\'s frame; the classic four as before', () => {
