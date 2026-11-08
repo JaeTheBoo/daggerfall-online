@@ -68,7 +68,8 @@ count and splits the alarms, with every relay process stopped.
 lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes
 as the rooms are. A peer's door names the namespace it opens. The beta runs them: `beta-stack.sh` puts `CHAR_HOME=on`
 and `VAULT_KEY` in the relay's env file, and the account service holds the same key. The beta's page adds
-`charhome=1` to its address unless a tester sets `charhome=0`.
+`charhome=1` to its address unless a tester sets `charhome=0`. That page joins first, and goes to its home when the
+homes' door refuses the join.
 
 **The rest of the runtime.** `env.ACCOUNTS` is the account service at `RELAY_ACCOUNTS` (`127.0.0.1:8787` unless set).
 `env.METRICS` keeps a process's newest 20,000 points in memory, which the load tools read from its door's
@@ -130,7 +131,7 @@ the game server's copy into `gs.env` from it on every run, so the two never diff
 box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
 seals no pass, so the game server names no seat.
 
-**The homes' door.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
+**The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
 into `relay.env`, so the relay never holds an older half. It runs the game server with
 `GS_HOME_URL=http://127.0.0.1:8400`, the first relay process, and `GS_FEED_DIR=/srv/dfo/beta/state/gs-feed`, where
@@ -145,6 +146,19 @@ journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 **The homes' modes.** `beta-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
 says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
 developer's `/relay ownMode` at the hub stands over it with no restart.
+
+**The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
+service's config on every run: `measure` unless the caller says `refuse`. Any other word stops the run. The run
+restarts the account service. Under `measure`, the service logs each tab's join and save that goes around a home
+(`Character-Home.md`, The homes' door), and the relays log each device copy. The digest reads the service's journal on
+the VPS, in the app's folder, as it reads the relays' on the dedicated box:
+
+```sh
+journalctl -u dfo-beta-accounts --since '-1h' -o cat | node tools/ownDigest.mjs
+```
+
+Before a run with `HOME_DOOR=refuse`, the load bots need `--home 1`, and the cheat bots need a boot through the home
+(Open).
 
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
@@ -303,6 +317,8 @@ character, and a malformed frame's close writes no line.
 - The account store is one thread. Past about 900 heartbeats a second on the dedicated box, it is the ceiling. The
   VPS's ceiling is not measured.
 - The bots share the VPS's cores with the account service, so a big bot run measures them together.
+- The cheat bots join their realm characters as a tab. Under the homes' door's `refuse`, a bot's join of its kept
+  character is refused, so it makes a new one, until its account holds six (`too-many-characters`).
 - A new relay process count means a stop: the room files move before the processes start again.
 - The relay's rooms keep their storage on disk and wait for each write to sync. For 50 bots one relay process syncs
   about 400 times a second. On a disk whose sync takes milliseconds, such as the VPS's, the relay waits more than it

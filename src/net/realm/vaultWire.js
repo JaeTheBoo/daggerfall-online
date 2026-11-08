@@ -12,6 +12,11 @@ export const VAULT_RELEASE_PATH = '/v1/vault/release';
 export const VAULT_PEEK_PATH = '/v1/vault/peek';
 export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH]);
 
+/** The homes' door, as the account service's HOME_DOOR sets it where homes run. `measure` logs what goes around a
+ *  home: a tab's join of a character with a save, a tab's save past the first, and a device's copy that changes
+ *  values. `refuse` refuses each. A checkout answers the door, and the home tells its page in `ready`. */
+export const HOME_DOOR_MODES = Object.freeze(['measure', 'refuse']);
+
 /**
  * The realm character a token lets a home check out, or null. One in play is `rc` 1 with `ci`. One at rest, after a
  * bye or a leave, is `ri`: the mint signs it with `rc` 0 when asked `home: true`, so the world never seats it.

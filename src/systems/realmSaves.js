@@ -1211,9 +1211,12 @@ export function realmRefusalText(/** @type {string} */ error) {
 export const REALM_RESTORED_TEXT = 'Your last save had not reached the realm when you left. This device kept it, and you continue from it.';
 /** STRANDED: said once the world stands, when the join set aside this device's copy of a save the realm never took
  *  because the character was played on elsewhere since - in the player's language. "May": a put whose answer was lost
- *  may have landed after all. And where it can be had again: the Online door copies it as an offline character
- *  (systems/online/strandedCopy.js). */
-export const realmStrandedText = () => `${t('realm.stranded', 'This device kept a save of this character that did not reach the realm, and the character was played somewhere else since. That save may hold progress you do not have now. It is set aside on this device, not played.')} ${t('realm.strandedWayBack', 'To keep it, recover it from this character\u2019s tile at the Online door.')}`;
+ *  may have landed after all. `why` 'home': the homes' door set it aside, since it changes values the realm keeps
+ *  (systems/realmHome.js homeBootSave). And where it can be had again: the Online door copies it as an offline
+ *  character (systems/online/strandedCopy.js). @param {unknown} [why] */
+export const realmStrandedText = (why = null) => `${why === 'home'
+  ? t('realm.strandedHome', 'This device kept a newer save of this character. The realm does not accept it, because it changes your gold, items, skills, level, spells or reputation. It is set aside on this device, not played.')
+  : t('realm.stranded', 'This device kept a save of this character that did not reach the realm, and the character was played somewhere else since. That save may hold progress you do not have now. It is set aside on this device, not played.')} ${t('realm.strandedWayBack', 'To keep it, recover it from this character\u2019s tile at the Online door.')}`;
 /** Said once the world stands, when an online boot carried no realm character (a stale address, a local save). */
 export const REALM_OFFLINE_TEXT = 'Online characters live in the realm now, so this one plays offline. Use the Online door to bring it in. You can do this once.';
 
@@ -1370,5 +1373,5 @@ export async function realmGoldAct({ session, checkpoint, reserve = null, apply 
 /** The device copy's calls and the locked pieces' record, for the session a character's home serves
  *  (systems/realmHome.js), which keeps the device's copy by the same law as the session above. */
 export const realmDeviceCopy = Object.freeze({
-  revise: reviseUnsent, drop: dropUnsent, settleMoved: settleMovedCopy, heldList, parseSave, lockedTold, keepLockedTold,
+  revise: reviseUnsent, drop: dropUnsent, settleMoved: settleMovedCopy, strand: strandUnsent, heldList, parseSave, lockedTold, keepLockedTold,
 });

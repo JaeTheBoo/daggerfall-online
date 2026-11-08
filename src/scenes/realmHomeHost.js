@@ -1,8 +1,9 @@
 // @ts-check
-// The world's door to a realm character's home (systems/realmHome.js), behind the page's switch. Off, which is the
-// default, the boot joins and the page writes its own save, as it always has. On, the boot says hello to the
-// character's home on the relay and the session sends its checkpoints there. A page with homes on never joins a
-// character a home holds, since a join takes a new lease and fences the home.
+// The world's door to a realm character's home (systems/realmHome.js). By default the boot joins, and the page
+// writes its own save, unless the service refuses the join ('home': the homes' door refuses a tab where homes run).
+// Then, or at once under the page's switch, the boot says hello to the character's home on the relay, and the
+// session sends its checkpoints there. A page in its home never joins a character a home holds, since a join takes a
+// new lease and fences the home.
 import { openRealmBoot as joinBoot, createRealmSession as joinSession } from '../systems/realmSaves.js';
 import { openHomeBoot } from '../systems/realmHome.js';
 import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTracker.js';
@@ -12,7 +13,8 @@ import { getPref } from '../systems/uiPrefs.js';
 import { setLoadingLine, loadingLineNow } from '../ui/loadingScreen.js';
 import { t } from '../systems/textManager.js';
 
-/** The page's switch: `?charhome=1` on the boot's address. The beta's page sets it beside its relay. */
+/** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
+ *  beside its relay. */
 export const CHAR_HOME_PARAM = 'charhome';
 export const charHomeOn = (/** @type {URLSearchParams} */ params) => params?.get?.(CHAR_HOME_PARAM) === '1';
 
@@ -44,14 +46,18 @@ export const bootWords = {
 };
 
 /**
- * The realm character's boot: through its home when the switch is on, else the join. Both answer the one shape
- * (realmSaves.js openRealmBoot); the home's adds `home(o)`, the session over its open socket. While its token waits
- * in the sign-in line, the boot says so (`words`), then gives the screen back.
+ * The realm character's boot: through its home when the switch is on, else the join, and the home after all when the
+ * service refuses the join for one ('home'). Both answer the one shape (realmSaves.js openRealmBoot); the home's adds
+ * `home(o)`, the session over its open socket. While its token waits in the sign-in line, the boot says so (`words`),
+ * then gives the screen back.
  * @param {{ io: any, id: string }} at
  * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void } }} [o]
  */
 export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords } = {}) {
-  if (!charHomeOn(params)) return joinBoot({ io, id });
+  if (!charHomeOn(params)) {
+    const joined = await joinBoot({ io, id });
+    if (joined.ok || joined.error !== 'home') return joined;
+  }
   /** @type {any} */
   let before = null;
   const onLine = (/** @type {any} */ r) => {

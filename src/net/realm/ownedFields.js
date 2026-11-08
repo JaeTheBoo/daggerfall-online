@@ -260,6 +260,17 @@ export function ownDiff(own, save) {
 }
 
 /**
+ * The value groups in which two saves differ, in OWN_GROUPS' order: what a device's copy changes over the save a home
+ * holds.
+ * @param {any} held @param {any} copy @returns {string[]}
+ */
+export function ownGroupsApart(held, copy) {
+  // a group past the cap lists its first keys too, so the listed ones name every group
+  const apart = new Set(ownDiff(ownOf(held), copy).diffs.map((d) => d.g));
+  return OWN_GROUPS.filter((g) => apart.has(g));
+}
+
+/**
  * Why a value is no setting of the modes, for the developer who said it at the hub, or null when it is one: `page` or
  * `measure`, or `group:mode` pairs between commas, each naming a group and a mode this file knows.
  * @param {unknown} text @returns {string|null}

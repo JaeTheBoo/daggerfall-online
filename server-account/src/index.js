@@ -391,7 +391,7 @@ import {
 import { gsSeat, GS_SEAT_PATH, GS_SEAT_STATUS } from './gsSeat.js';
 import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
-import { vaultDoor } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
+import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
@@ -2873,7 +2873,7 @@ const service = {
       // account's as its Renown is.
       if (path.startsWith('/v1/realm')) {
         const me = who.player.id;
-        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), firmOpen: firmamentOpenFor(who.player, env) };   // the sky's switch, the kit's might reads the tree
+        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), door: homeDoorOf(env), firmOpen: firmamentOpenFor(who.player, env) };   // the sky's switch, the kit's might reads the tree
         const answer = (r, ok = 200) => (r.error ? no(r.error, REALM_STATUS[r.error] ?? 400, origin) : json(r, ok, origin));
         if (path === '/v1/realm') {
           if (request.method !== 'GET') return no('method', 405, origin);
@@ -2933,7 +2933,7 @@ const service = {
         const leased = (/** @type {any} */ r) => answer(r.error ? r : { ...r, gzip: true });
         if (path === '/v1/realm/create') return leased(await createRealm(rctx, me, { name: body.name, summary: body.summary, lineage: body.lineage, person: body.person }));   // LEGACY7: born as a person of the account's own line
         if (path === '/v1/realm/customs') return leased(await customsRealm(rctx, me, { origin: body.origin, name: body.name, summary: body.summary }));   // AUDIT REALM L3-F2/F3: one guarded batch, and resumable
-        if (path === '/v1/realm/join') return leased(await joinRealm(rctx, me, body.id));
+        if (path === '/v1/realm/join') return leased(await joinRealm(rctx, me, body.id, { door: rctx.door }));
         if (path === '/v1/realm/trade') {
           // REALM P2.1: a sequence refused says the service's own, as a checkpoint's does
           const r = await tradeRealm(rctx, me, body);

@@ -9,7 +9,7 @@
 import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
-import { ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
+import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
 import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
@@ -447,6 +447,7 @@ export class Character {
       if (m.t === 'hello') return this._hello(ws, m);
       if (m.t === 'ck') return this._checkpoint(ws, m);
       if (m.t === 'bye') return this._bye(ws);
+      if (m.t === 'copy') return this._copy(ws, m);
     });
   }
 
@@ -510,6 +511,7 @@ export class Character {
         gen: 0,
         parts: 0,
         owned: ownedOf(out.save ?? null),
+        door: typeof out.door === 'string' ? out.door : null,
       };
       await this._keep(true);
       await this._keepOwn();
@@ -524,7 +526,8 @@ export class Character {
     this.held.linger = null;
     await this._keep();
     const h = this.held;
-    for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary }, h.save ?? '')) ws.send(JSON.stringify(f));
+    for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary, door: h.door ?? null }, h.save ?? ''))
+      ws.send(JSON.stringify(f));
     await this._arm();
   }
 
@@ -738,6 +741,20 @@ export class Character {
     await this._keep(true);
     this._tellOne(ws, { t: 'ckd', n: m.n });
     await this._arm();
+  }
+
+  /**
+   * The page's boot found a copy on its device newer than the save this home handed it: `g` the value groups the copy
+   * changes, `kept` false when the page set it aside rather than play it (the homes' door refuses). Logged once a
+   * socket for the door's measure, as the page says it.
+   * @param {any} ws @param {any} m
+   */
+  _copy(ws, m) {
+    const at = ws.deserializeAttachment();
+    if (!this.held || !at?.hello || at.copy) return;
+    ws.serializeAttachment({ ...at, copy: true });
+    const g = Array.isArray(m.g) ? OWN_GROUPS.filter((x) => m.g.includes(x)) : [];
+    console.log(`own: ${this.held.id} device copy ${m.kept === false ? 'set aside' : 'played'}: ${g.length ? g.join(', ') : 'no values'}`);
   }
 
   /** The player leaves: the home commits and lets the character go now, as the alarm does after a reconnect's wait. */

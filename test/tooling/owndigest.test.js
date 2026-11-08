@@ -72,3 +72,21 @@ test('ownDigest: the page, its caps, and the CLI', () => {
   assert.equal(run.status, 0, String(run.stderr));
   assert.equal(JSON.parse(String(run.stdout)).leaves.events, 31);
 });
+
+test("ownDigest: the homes' door - joins and saves by a tab from the account service, device copies from the relay", () => {
+  const d = ownDigestOf([
+    'homes: r1 joined by a tab',
+    "Nov 08 10:00:00 vps workerd[9]: homes: r1 joined by a tab, its home's lease taken after 40 s",
+    'homes: r2 saved by a tab at 7',
+    'own: r3 device copy played: gold, skills',
+    'own: r4 device copy set aside: items',
+    'own: r5 device copy played: no values',
+    'homes: r6 a line no pattern knows',
+  ]);
+  assert.deepEqual(d.door, { joins: 2, took: 1, saves: 1, played: 2, aside: 1, changed: 2, groups: { gold: 1, skills: 1, items: 1 }, characters: 2 });
+  assert.deepEqual(d.unread, ['homes: r6 a line no pattern knows']);
+  assert.match(
+    ownDigestText(d),
+    /The door: 2 joins by a tab \(1 took a home's lease\) and 1 saves by a tab, 2 characters; device copies 2 played, 1 set aside, 2 changing values \(gold 1, items 1, skills 1\)/,
+  );
+});

@@ -231,7 +231,7 @@
   {
     "name": "STRANDED-host-never-says",
     "file": "src/scenes/world.js",
-    "old": "  if (realmBoot?.stranded) townTalk.say(realmStrandedText());",
+    "old": "  if (realmBoot?.stranded) townTalk.say(realmStrandedText(realmBoot.stranded));",
     "new": "",
     "tests": [
       "test/server/rescuesave.test.js"

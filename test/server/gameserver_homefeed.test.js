@@ -1,5 +1,5 @@
 // The game server's feed to the characters' homes (game-server/src/homeFeed.js): each event takes the producer and the
-// next sequence, the batch opens on the homes' door for its audience, the producer and a block of sequences are kept
+// next sequence, the batch opens on the event door for its audience, the producer and a block of sequences are kept
 // with the log so a restart goes on past them with what the last run left first, the door's answer is counted, a grant
 // is the home's loot event, and with no URL or key the feed is off.
 import { test } from 'node:test';
@@ -15,7 +15,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 const { subtle } = globalThis.crypto;
 const CI = `r${'b'.repeat(20)}`;
 
-/** The homes' door for `audience`, answering `answer` (or failing while `down`), opening each batch it is sent. */
+/** The event door for `audience`, answering `answer` (or failing while `down`), opening each batch it is sent. */
 async function door({ audience = 'beta', answer = null } = {}) {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const d = { key: kp.privateKey, batches: [], urls: [], down: false };
