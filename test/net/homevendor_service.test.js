@@ -103,7 +103,7 @@ test('HOME-VENDOR service: the owner stocks the trader from the pack for thirty 
   const row = s.raw.prepare('SELECT region, vendor_map, vendor_id, expires_at, at FROM market_listings WHERE id = ?').get(l.body.listing.id);
   assert.deepEqual([row.region, row.vendor_map, row.vendor_id, row.expires_at - row.at], [DF, MAP, PIECE, VENDOR_LISTING_S], 'its home\'s region, its stall, thirty days');
   assert.deepEqual(s.record(eve).save.items.length, 1, 'out of the pack');
-  // VENDOR-MARKET: on the board too, naming its trader
+  // on the board too, naming its trader
   const goods = await s.call('/v1/market/read', { character: tom.character, region: DF, view: 'goods', hubs: HUBS }, tom.secret);
   assert.equal(goods.status, 200);
   assert.deepEqual(goods.body.rows.map((r) => [r.id, r.vendor]), [[l.body.listing.id, { map: MAP, id: PIECE }]], 'the market board carries it');

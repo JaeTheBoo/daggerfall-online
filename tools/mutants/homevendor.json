@@ -30,8 +30,8 @@
   {
     "name": "HOMEVENDOR-the-board-without-the-trader",
     "file": "server-account/src/market.js",
-    "old": "(?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)`;   // VENDOR-MARKET",
-    "new": "(?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2) AND vendor_id IS NULL`;   // VENDOR-MARKET",
+    "old": "(?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)`;   // a trader's stock",
+    "new": "(?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2) AND vendor_id IS NULL`;   // a trader's stock",
     "tests": [
       "test/net/homevendor_service.test.js"
     ]

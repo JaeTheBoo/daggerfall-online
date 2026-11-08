@@ -280,7 +280,7 @@ const rowBoard = (r) => (r?.board_x == null ? null : [Number(r.board_x), Number(
  *  the amount's expression. */
 const titheEnd = (g, amt) => `EXISTS (SELECT 1 FROM guilds WHERE id = ${g}) AND COALESCE((SELECT balance FROM guild_marks WHERE guild_id = ${g}), 0) + ${amt} <= ${MARKS_MAX}`;
 /** MARKET-AUDIT: a home's traders' stock an account (`?1`) stands - its own count (VENDOR_STOCK_MAX), never the board's
- *  thirty: a stall's stock is its own (it stands on the board too since VENDOR-MARKET), and thirty pieces at a stall never shut the board. */
+ *  thirty: a stall's stock is its own (though it stands on the board too), and thirty pieces at a stall never shut the board. */
 const stallSalesSql = () => `(SELECT COUNT(*) FROM market_listings WHERE seller = ?1 AND state = 'open' AND vendor_id IS NOT NULL)`;
 /** PROF5b: the open sales an account (`?1`) stands - its listings and its auctions (10.2's thirty are both); AUDIT 31
  *  L1: an auction past its end, a won one waiting on its seller's Marks cap, stands no longer - the moment at `now`. */
@@ -789,7 +789,7 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     const familyFilter = family ? (typeof family === 'string' ? family : '') : null;
     // BOARD-SIFT: a record goodOf would refuse is left out in the query too (an object's JSON alone), so a page is a page
     const from = `FROM market_listings l WHERE state = 'open' AND kind = 'item' AND expires_at > ?1
-      AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)`;   // VENDOR-MARKET: a trader's stock stands on the board too
+      AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)`;   // a trader's stock stands on the board too
     const { rows: [counted, results], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, familyFilter),
       db.prepare(`SELECT * ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(nowS, familyFilter)]);
     const rows = results.filter((l) => { const it = goodOf(l.item); return !!it && (!family || goodFamily(it) === family); });
@@ -1293,9 +1293,8 @@ export async function marketBuy(ctx, player, env, { character, region, listing: 
   // STAFF-PANEL3-REALM: a seller held or banned sells nothing - the word every game already reads for a listing it can no
   // longer buy (a word of its own would need its text in every language the game ships)
   if (Number(l.seller_stopped)) return { error: 'market-gone' };
-  // HOME-VENDOR: a buy at a trader names the listing's own stall, in its home's region. VENDOR-MARKET (2026-11-08): a
-  // trader's piece is on the market board too and is bought from any board, its courier the road's as every listing's -
-  // and, either way, only while its stall still stands
+  // A buy at a trader names the listing's own stall, in its home's region. A trader's piece is on the market board too
+  // and is bought from any board, its courier the road's as every listing's - either way only while its stall stands
   const vend = vendor == null ? null : vendorOf(vendor);
   if (vendor != null && !vend) return { error: 'bad-vendor' };
   if (vend && (l.vendor_id !== vend.id || Number(l.vendor_map) !== vend.map || Number(l.region) !== region)) return { error: 'vendor-not-here' };
