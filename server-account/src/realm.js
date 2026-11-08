@@ -579,7 +579,10 @@ export async function customsRealm(ctx, playerId, { origin, name, summary = null
 export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false, door = null } = {}) {
   if (typeof id !== 'string' || !REALM_ID_RE.test(id)) return { error: 'body' };
   const around = !home && door ? await homeBefore(db, playerId, id, nowS) : null;
-  if (around && door === 'refuse') return { error: 'home' };
+  if (around && door === 'refuse') {
+    console.log(`homes: ${id} join by a tab refused`);
+    return { error: 'home' };
+  }
   const lease = mintLease(rand);
   // INT5: and the account's played seconds as it takes the seat - the budget fills from here, never from the time the account
   // spent on another of its characters
@@ -880,9 +883,12 @@ export async function planCheckpoint(
   if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault
   if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs
   const at = { id, lease: /** @type {string} */ (lease), seq: /** @type {number} */ (seq) };
-  // where homes run, a tab's save past the first goes around the character's home (homeDoorOf): logged, or refused
+  // where homes run, a tab's save past the first goes around the character's home (homeDoorOf): refused, or logged
   if (epoch == null && door && at.seq > 1) {
-    if (door === 'refuse') return { error: 'home' };
+    if (door === 'refuse') {
+      console.log(`homes: ${id} save by a tab refused at ${at.seq}`);
+      return { error: 'home' };
+    }
     console.log(`homes: ${id} saved by a tab at ${at.seq}`);
   }
   const raw = typeof body === 'string' ? new TextEncoder().encode(body) : new Uint8Array(body);

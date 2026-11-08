@@ -135,8 +135,8 @@ group lists 64 differences at most.
 **Reading it.** `tools/ownDigest.mjs` reads those lines from the relay's journal and counts them by group, by key and
 by character (`Hosting.md`, The homes' events). Under `measure`, every gain the server did not see is a difference: a
 quest's reward, outdoor loot, a skill the page tallied that the game server does not count. A digest is read group by
-group, against what the server can see today. Its last lines count the homes' door: the joins and saves made around a
-home, and the device copies played or set aside (`Character-Home.md`, The homes' door).
+group, against what the server can see today. Its last lines count the homes' door: the joins and saves made or
+refused around a home, and the device copies played or set aside (`Character-Home.md`, The homes' door).
 
 ## The switches
 
@@ -145,7 +145,7 @@ home, and the device copies played or set aside (`Character-Home.md`, The homes'
   on disk. With `GS_HOME_URL` it reads its seats' records from the homes first, and its start line says so.
 - The relay: `CHAR_HOME = "on"`, with `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` for the door, and `ownMode`
   with `OWN_MODE` beneath it.
-- The account service: `HOME_DOOR`, `measure` or `refuse`, where homes run. It sets what may go around a home: a
+- The account service: `HOME_DOOR`, `refuse` unless it says `measure`, where homes run. It sets what may go around a home: a
   tab's join and save, and a device's copy (`Character-Home.md`, The homes' door).
 
 ## Code and tests

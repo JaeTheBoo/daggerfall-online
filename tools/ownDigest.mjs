@@ -23,6 +23,8 @@ const AGREES = /(?:^|\s)own: (\S+) (\S+) (\S+): agrees again\s*$/;
 const DOOR = /(?:^|\s)homes: /;
 const JOINED = /(?:^|\s)homes: (\S+) joined by a tab(?:, its home's lease taken after (\d+) s)?\s*$/;
 const SAVED = /(?:^|\s)homes: (\S+) saved by a tab at (\d+)\s*$/;
+const JOIN_REFUSED = /(?:^|\s)homes: (\S+) join by a tab refused\s*$/;
+const SAVE_REFUSED = /(?:^|\s)homes: (\S+) save by a tab refused at (\d+)\s*$/;
 const COPY = /(?:^|\s)own: (\S+) device copy (played|set aside): (.+?)\s*$/;
 const LEFT =
   /(?:^|\s)own: (\S+) left after (\d+) events from the game server \(loot (\d+), use (\d+), kill (\d+), death (\d+)\), (\d+) differences open\s*$/;
@@ -39,7 +41,19 @@ export function ownDigestOf(lines) {
   const chars = new Map();
   const unread = [];
   let read = 0;
-  const door = { joins: 0, took: 0, saves: 0, around: new Set(), played: 0, aside: 0, changed: 0, groups: /** @type {Record<string, number>} */ ({}) };
+  const door = {
+    joins: 0,
+    took: 0,
+    saves: 0,
+    around: new Set(),
+    joinsRefused: 0,
+    savesRefused: 0,
+    tried: new Set(),
+    played: 0,
+    aside: 0,
+    changed: 0,
+    groups: /** @type {Record<string, number>} */ ({}),
+  };
   const char = (/** @type {string} */ id) => {
     let t = chars.get(id);
     if (!t) {
@@ -72,6 +86,12 @@ export function ownDigestOf(lines) {
     } else if ((m = SAVED.exec(line))) {
       door.saves++;
       door.around.add(m[1]);
+    } else if ((m = JOIN_REFUSED.exec(line))) {
+      door.joinsRefused++;
+      door.tried.add(m[1]);
+    } else if ((m = SAVE_REFUSED.exec(line))) {
+      door.savesRefused++;
+      door.tried.add(m[1]);
     } else if ((m = COPY.exec(line))) {
       if (m[2] === 'played') door.played++;
       else door.aside++;
@@ -135,8 +155,15 @@ export function ownDigestOf(lines) {
       leaves.leaves++;
       for (const k of ['events', 'loot', 'use', 'kill', 'death', 'open']) leaves[k] += l[k];
     }
-  const { around, ...counts } = door;
-  return { lines: read, characters, groups, leaves, door: { ...counts, characters: around.size }, unread };
+  const { around, tried, ...counts } = door;
+  return {
+    lines: read,
+    characters,
+    groups,
+    leaves,
+    door: { ...counts, characters: around.size, refusedCharacters: tried.size },
+    unread,
+  };
 }
 
 const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : `${n}`);
@@ -174,6 +201,9 @@ export function ownDigestText(d, { all = false } = {}) {
     `The door: ${D.joins} joins by a tab (${D.took} took a home's lease) and ${D.saves} saves by a tab, ` +
       `${D.characters} characters; device copies ${D.played} played, ${D.aside} set aside, ` +
       `${D.changed} changing values${changed ? ` (${changed})` : ''}`,
+  );
+  out.push(
+    `The door refused: ${D.joinsRefused} joins and ${D.savesRefused} saves by a tab, ${D.refusedCharacters} characters`,
   );
   const open = d.characters.filter((t) => t.open.length || Object.keys(t.more).length);
   out.push(`Characters with a difference open: ${open.length}`);

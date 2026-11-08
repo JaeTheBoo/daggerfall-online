@@ -9,7 +9,7 @@
 //   journalctl -u dfo-beta-gs --since @<start> -o cat | node tools/gsCheatBots.mjs --judge run.json
 //
 // Options: --scenarios a,b (the honest bot always runs), --dungeon <room>, --seconds <n> (the honest bot's fight),
-// --accounts <url> --gs <url> (the beta's own by default), --keep <file> (identities kept for the next run),
+// --accounts <url> --gs <url> --relay <url> (the beta's own by default), --keep <file> (identities kept for the next run),
 // --log <file> (a local run's server log).
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -28,6 +28,7 @@ export const DEFAULT_DUNGEON = 'dungeon:m131233';
 export const BETA = Object.freeze({
   accounts: 'https://beta-accounts.daggerfalljs.dev',
   gs: 'wss://beta-gs.daggerfalljs.dev',
+  relay: 'wss://beta-relay.daggerfalljs.dev',
 });
 const PASSWORD = 'a long cheat-bot password';
 const { subtle } = globalThis.crypto;
@@ -246,14 +247,15 @@ function keptOf(file) {
 /**
  * The beta's bots signed in by the load path alone: a sign-up through the load key's door, a registered name, a realm
  * character whose first save is the kit, and the account service's own tokens for it. A character made once is kept
- * in `keep` and used again. The key is read from DFO_LOAD_KEY and only handed to the harness.
+ * in `keep` and boots again through its home on `relay`, as a page does, since the homes' door refuses a tab's join of
+ * a character with a save. The key is read from DFO_LOAD_KEY and only handed to the harness.
  */
-async function betaIdentities({ accounts, kit, keep, tag, say }) {
+async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const { accountWay, signUp } = await import('./lib/fleetBot.mjs');
-  const { botStorage } = await import('./loadHarness.mjs');
+  const { botStorage, homeSessionOf } = await import('./loadHarness.mjs');
   const { accountTokenMinter, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
-  const { realmIo, realmCreate, realmJoin, realmLeave, createRealmSession } =
-    await import('../src/systems/realmSaves.js');
+  const { realmIo, realmCreate, realmLeave, createRealmSession } = await import('../src/systems/realmSaves.js');
+  const WS = globalThis.WebSocket ?? (await import('ws')).WebSocket;
   const { ACCEPTED } = await import('../src/net/legalLaw.js');
   const key = process.env.DFO_LOAD_KEY ?? '';
   if (!key) throw new Error('DFO_LOAD_KEY is not set: source the load key file first');
@@ -273,9 +275,17 @@ async function betaIdentities({ accounts, kit, keep, tag, say }) {
     }
     const storage = botStorage({ [SESSION_KEY]: JSON.stringify(account), [SERVICE_KEY]: way.base });
     const io = realmIo({ fetch: way.fetch, storage });
-    let seat = rec?.realm ? await realmJoin(io, rec.realm) : null;
-    let realm = rec?.realm ?? null;
-    if (!seat?.ok) {
+    let home = null;
+    if (rec?.realm) {
+      try {
+        home = await homeSessionOf({ io, id: rec.realm, relayUrl: relay, WS });
+      } catch (e) {
+        say(`${name}: its home did not take it (${e instanceof Error ? e.message : e}), so a new character`);
+      }
+    }
+    let realm = home ? rec.realm : null;
+    let lease = null;
+    if (!home) {
       const c = await realmCreate(io, name, null);
       if (!c.ok) throw new Error(`no realm character (${c.error})`);
       realm = c.data.id;
@@ -290,13 +300,13 @@ async function betaIdentities({ accounts, kit, keep, tag, say }) {
       });
       const first = await rs.checkpoint(kit.saveOf(name));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
-      seat = { ok: true, data: { lease: rs.lease ?? c.data.lease } };
+      lease = rs.lease ?? c.data.lease;
       mkdirSync(dirname(keep), { recursive: true });
       appendFileSync(keep, `${JSON.stringify({ k, name, id: account.id, secret: account.secret, realm })}\n`, {
         mode: 0o600,
       });
     }
-    seated.push({ io, realm, lease: seat.data?.lease });
+    seated.push({ io, realm, lease, home });
     const minter = accountTokenMinter({ fetch: way.fetch, storage, character: () => realm });
     say(`${name}: ${rec ? 'kept' : 'made'}`);
     // The game server spends a token once, so each join takes a fresh one: a token is marked spent as it is handed
@@ -321,7 +331,15 @@ async function betaIdentities({ accounts, kit, keep, tag, say }) {
   };
   const room = { key: null };
   const leave = () =>
-    Promise.all(seated.map((s) => (s.lease ? realmLeave(s.io, s.realm, s.lease).catch(() => null) : null)));
+    Promise.all(
+      seated.map((s) =>
+        s.home
+          ? s.home.leave().catch(() => null)
+          : s.lease
+            ? realmLeave(s.io, s.realm, s.lease).catch(() => null)
+            : null,
+      ),
+    );
   return { identity, leave, room };
 }
 
@@ -355,10 +373,11 @@ async function main(argv) {
   }
   const accounts = opt('accounts', BETA.accounts);
   const gs = opt('gs', BETA.gs);
+  const relay = opt('relay', BETA.relay);
   const host = new URL(accounts).host;
   const keep = opt('keep', join(homedir(), '.dfo-load', `gsbots-${host}.jsonl`));
   const kit = await kitOf({ arena2 });
-  const way = await betaIdentities({ accounts, kit, keep, tag: Math.random().toString(36).slice(2, 6), say });
+  const way = await betaIdentities({ accounts, relay, kit, keep, tag: Math.random().toString(36).slice(2, 6), say });
   way.room.key = dungeon;
   const room = { key: dungeon, ...(await roomOf(arena2, dungeon)) };
   const { WebSocket } = await import('ws');

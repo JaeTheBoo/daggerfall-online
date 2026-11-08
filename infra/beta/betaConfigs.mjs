@@ -24,7 +24,7 @@ export const BETA_GS = 'wss://beta-gs.daggerfalljs.dev';
  * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
  * @param {string} toml @param {{ door?: string }} [opts]
  */
-export function betaAccountToml(toml, { door = 'measure' } = {}) {
+export function betaAccountToml(toml, { door = 'refuse' } = {}) {
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
@@ -49,7 +49,7 @@ export function betaRelayToml(toml, pub, { gsFoes = true } = {}) {
 }
 
 if (isMain(import.meta.url)) {
-  const door = process.env.HOME_DOOR || 'measure';
+  const door = process.env.HOME_DOOR || 'refuse';
   const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door });
   writeFileSync('server-account/wrangler.beta.toml', a);
   console.log(`-- the homes' door: ${door}`);

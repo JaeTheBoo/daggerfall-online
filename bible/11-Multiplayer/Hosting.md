@@ -148,17 +148,14 @@ says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its
 developer's `/relay ownMode` at the hub stands over it with no restart.
 
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
-service's config on every run: `measure` unless the caller says `refuse`. Any other word stops the run. The run
-restarts the account service. Under `measure`, the service logs each tab's join and save that goes around a home
-(`Character-Home.md`, The homes' door), and the relays log each device copy. The digest reads the service's journal on
+service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
+restarts the account service. The service logs each tab's join and save that goes around a home, refused, or let
+through under `measure` (`Character-Home.md`, The homes' door). The relays log each device copy. The digest reads the service's journal on
 the VPS, in the app's folder, as it reads the relays' on the dedicated box:
 
 ```sh
 journalctl -u dfo-beta-accounts --since '-1h' -o cat | node tools/ownDigest.mjs
 ```
-
-Before a run with `HOME_DOOR=refuse`, the load bots need `--home 1`, and the cheat bots need a boot through the home
-(Open).
 
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
@@ -293,9 +290,12 @@ with `it`, and each closes with 4002.
 
 With no target the bots join a game server in their own process, set as the beta sets it
 (`test/server/gameserver_cheatbots.test.js`). That server has a pass key of its own, and the tool seals each bot's
-pass with it, as the relay does. On the beta each bot is a real account, and with no pass it plays named nobody. The
-load key signs it up, registers its handle and makes its realm character with the kit's first save. Each join takes a
-fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
+pass with it, as the relay does.
+
+On the beta each bot is a real account, and with no pass it plays named nobody. The load key signs it up, registers
+its handle and makes its realm character with the kit's first save. A kept character boots through its home on
+`--relay`, since the homes' door refuses a tab's join of it. Each join takes a fresh token, since the game server
+spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
 run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
 the run's window, which the run prints:
 
@@ -317,8 +317,6 @@ character, and a malformed frame's close writes no line.
 - The account store is one thread. Past about 900 heartbeats a second on the dedicated box, it is the ceiling. The
   VPS's ceiling is not measured.
 - The bots share the VPS's cores with the account service, so a big bot run measures them together.
-- The cheat bots join their realm characters as a tab. Under the homes' door's `refuse`, a bot's join of its kept
-  character is refused, so it makes a new one, until its account holds six (`too-many-characters`).
 - A new relay process count means a stop: the room files move before the processes start again.
 - The relay's rooms keep their storage on disk and wait for each write to sync. For 50 bots one relay process syncs
   about 400 times a second. On a disk whose sync takes milliseconds, such as the VPS's, the relay waits more than it

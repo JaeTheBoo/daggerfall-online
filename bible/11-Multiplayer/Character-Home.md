@@ -190,19 +190,23 @@ hears the tombstone. The Roll's read and claim borrow the lease the same way (`n
 runs out after a minute, past the home's 30-second wait for a page. So a page that drops during an act finds the
 character let go, and its next hello checks the character out again, the act's record with it.
 
-**The load bots** play through homes with `--home 1` (`tools/loadHarness.mjs`, `tools/loadFleet.mjs`). A local stand
-then gives the relay `CHAR_HOME`, a throwaway `VAULT_KEY` and `VAULT_URL`, and gives the account service the key.
+**The load bots** play through homes with `--home 1`, the fleet's default (`tools/loadFleet.mjs`; `tools/loadHarness.mjs`
+takes it too). A kept bot boots its character through its home, as a page does. A local stand then gives the relay
+`CHAR_HOME`, a throwaway `VAULT_KEY` and `VAULT_URL`, and gives the account service the key. The cheat bots boot a
+kept character through its home on `--relay` (`tools/gsCheatBots.mjs`).
 
 ### The homes' door
 
 Where homes run (`VAULT_KEY` set), the account service's `HOME_DOOR` says what it does with what goes around a home
-(`vault.js` `homeDoorOf`, its words in `vaultWire.js` `HOME_DOOR_MODES`). `measure`, the default, lets each through
-and logs it. `refuse` refuses it. A checkout answers the door, and the home hands it to its page in `ready`.
+(`vault.js` `homeDoorOf`, its words in `vaultWire.js` `HOME_DOOR_MODES`). `refuse`, the default, refuses each and
+logs the refusal. `measure` lets each through and logs it. A checkout answers the door, and the home hands it to its
+page in `ready`.
 
-- **A tab's join of a character with a save.** Logged `homes: <id> joined by a tab`, with how long a home had held
-  the lease when one did. Refused with 409 `home`, and the join takes nothing.
-- **A tab's save past the first.** A plain checkpoint past sequence 1 is logged
-  `homes: <id> saved by a tab at <seq>`, or refused with `home`.
+- **A tab's join of a character with a save.** Refused with 409 `home`, and the join takes nothing. It is logged
+  `homes: <id> join by a tab refused`. Under `measure` it lands, logged `homes: <id> joined by a tab`, with how
+  long a home had held the lease when one did.
+- **A tab's save past the first.** A plain checkpoint past sequence 1 is refused with `home`, logged
+  `homes: <id> save by a tab refused at <seq>`. Under `measure` it lands, logged `homes: <id> saved by a tab at <seq>`.
 - **A device's newer copy that changes values.** At a home's boot, the page reads which value groups the copy changes
   over the home's save (`ownedFields.js` `ownGroupsApart`). Under `refuse`, a copy that changes any is set aside on
   the device, as a save that did not reach the realm, and the home's save plays. The world says so, and the Online
@@ -238,7 +242,7 @@ A home left at its old process would wake there under a checkout the new owner r
 - The relay: `CHAR_HOME = "on"` and the `VAULT_KEY` secret. Off, `/char/` answers 404. It reaches the vault through
   its `ACCOUNTS` binding, or `VAULT_URL` where it has none.
 - The account service: the same `VAULT_KEY` secret, and `IDENTITY_PUBLIC_KEY` to verify a checkout's token.
-  `HOME_DOOR` sets the homes' door, `measure` unless it says `refuse`. The beta's comes from `vault-stack.sh`.
+  `HOME_DOOR` sets the homes' door, `refuse` unless it says `measure`. The beta's comes from `vault-stack.sh`.
 - The page: `?charhome=1` on its address boots through the home first. Without it, the page goes to its home when
   the service refuses its join with `home`.
 - The door for the game server's events: `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` on the relay. Without them
@@ -265,10 +269,8 @@ rows.
   that holds it.
 - A tab's session that began before the door turned to `refuse` keeps trying its checkpoints, and each is refused
   `home`. It does not end. Its next boot goes through the home, where a copy that changes values is set aside.
-- Under `refuse`, the load bots need `--home 1`, and the cheat bots cannot join their kept characters
-  (`Hosting.md`, Open).
 - Most play moves a skill, so most device copies newer than the home's save may change values. Under `refuse`, each
-  of those is set aside. The door's measure says how many.
+  of those is set aside. The digest's line for the door counts them.
 - A home's `ready` carries no `origin`, so a boot through a home does not give a customs character's kept pieces
   back (`realmCustoms.js` `reclaimFromDevice`).
 - A commit carries no session. Signing out everywhere or a new password stops a tab's saves, but a home keeps

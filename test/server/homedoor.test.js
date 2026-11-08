@@ -111,12 +111,12 @@ async function stood(env = {}) {
   return { S, join, put, create, vault, player, row, relayEnv };
 }
 
-test("homes' door: the mode from the service's env - none where no home runs, measure unless it says refuse", () => {
+test("homes' door: the mode from the service's env - none where no home runs, refuse unless it says measure", () => {
   assert.equal(homeDoorOf({}), null);
-  assert.equal(homeDoorOf({ HOME_DOOR: 'refuse' }), null, 'no vault key: no homes, no door');
-  assert.equal(homeDoorOf({ VAULT_KEY: 'k' }), 'measure');
-  assert.equal(homeDoorOf({ VAULT_KEY: 'k', HOME_DOOR: 'refuse' }), 'refuse');
-  assert.equal(homeDoorOf({ VAULT_KEY: 'k', HOME_DOOR: 'Refuse' }), 'measure', 'any other word measures');
+  assert.equal(homeDoorOf({ HOME_DOOR: 'measure' }), null, 'no vault key: no homes, no door');
+  assert.equal(homeDoorOf({ VAULT_KEY: 'k' }), 'refuse');
+  assert.equal(homeDoorOf({ VAULT_KEY: 'k', HOME_DOOR: 'measure' }), 'measure');
+  assert.equal(homeDoorOf({ VAULT_KEY: 'k', HOME_DOOR: 'Measure' }), 'refuse', 'any other word refuses');
 });
 
 test("homes' door: where no home runs, a tab joins and saves as it always has, and nothing is said", async () => {
@@ -134,7 +134,7 @@ test("homes' door: where no home runs, a tab joins and saves as it always has, a
 });
 
 test("homes' door, measure: a tab's join of a character with a save and its saves past the first land, and each is said", async () => {
-  const { join, put, vault, player, row } = await stood();
+  const { join, put, vault, player, row } = await stood({ HOME_DOOR: 'measure' });
   const ears = listen();
   try {
     const a = await player('Aldric');
@@ -178,7 +178,15 @@ test("homes' door, refuse: a tab joins no character with a save and saves nothin
     assert.deepEqual(row(a.character), held, "the home keeps its lease: no epoch counted, nothing taken");
     const entry = { player: out.player, id: out.id, lease: out.lease, epoch: out.epoch, seq: out.seq + 1, save: JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 130 })) };
     assert.equal((await vault(VAULT_COMMIT_PATH, { entries: [entry] })).body.results[0].ok, true, "the home's commit lands");
-    assert.deepEqual(ears.lines, [], 'refused, not said');
+    assert.deepEqual(
+      ears.lines,
+      [
+        `homes: ${a.character} join by a tab refused`,
+        `homes: ${a.character} save by a tab refused at 2`,
+        `homes: ${a.character} join by a tab refused`,
+      ],
+      'each refusal is said, so the digest counts the tries; the home commit is not',
+    );
   } finally {
     ears.done();
   }
@@ -186,14 +194,20 @@ test("homes' door, refuse: a tab joins no character with a save and saves nothin
 
 test("homes' door, refuse: a character with no save yet is joined, and its first save lands by a tab; the next is its home's", async () => {
   const { join, put, create, player } = await stood({ HOME_DOOR: 'refuse' });
-  const a = await player('Aldric');
-  const made = await create(a, 'Brenna');
-  assert.equal(made.status, 200, 'a new character is made by a tab');
-  const j = await join(a, made.body.id);
-  assert.equal(j.status, 200, 'and joined while it has no save: its first save is judged as one');
-  assert.equal((await put(a, j.body.lease, 1, freshSave({ name: 'Brenna' }), made.body.id)).status, 200, 'the first save lands');
-  const next = await put(a, j.body.lease, 2, freshSave({ name: 'Brenna', goldPieces: 101 }), made.body.id);
-  assert.deepEqual([next.status, next.body?.error], [409, 'home']);
+  const ears = listen();
+  try {
+    const a = await player('Aldric');
+    const made = await create(a, 'Brenna');
+    assert.equal(made.status, 200, 'a new character is made by a tab');
+    const j = await join(a, made.body.id);
+    assert.equal(j.status, 200, 'and joined while it has no save: its first save is judged as one');
+    assert.equal((await put(a, j.body.lease, 1, freshSave({ name: 'Brenna' }), made.body.id)).status, 200, 'the first save lands');
+    const next = await put(a, j.body.lease, 2, freshSave({ name: 'Brenna', goldPieces: 101 }), made.body.id);
+    assert.deepEqual([next.status, next.body?.error], [409, 'home']);
+    assert.deepEqual(ears.lines, [`homes: ${made.body.id} save by a tab refused at 2`]);
+  } finally {
+    ears.done();
+  }
 });
 
 test("the home hands its page the door in ready, and logs once a socket what the page's device copy changed", async () => {

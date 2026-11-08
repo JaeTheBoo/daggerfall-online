@@ -99,7 +99,8 @@ async function stood() {
   _resetVaultKey();
   _resetHomeKey();
   skew = 0;
-  const S = await standService({ VAULT_KEY: KEY });
+  // these pins walk a tab's join, which the homes' door lets through only under measure
+  const S = await standService({ VAULT_KEY: KEY, HOME_DOOR: 'measure' });
   const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   S.env.IDENTITY_PUBLIC_KEY = pub;
   const lines = new Map();

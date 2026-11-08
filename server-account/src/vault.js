@@ -73,10 +73,10 @@ export function vaultKeyOk(/** @type {any} */ env, /** @type {string | null} */ 
   return want.length > 0 && typeof got === 'string' && timingSafeEqual(enc.encode(got), enc.encode(want));
 }
 
-/** The homes' door where homes run (VAULT_KEY set): `refuse` when HOME_DOOR says so, else `measure` (vaultWire.js
+/** The homes' door where homes run (VAULT_KEY set): `refuse`, unless HOME_DOOR says `measure` (vaultWire.js
  *  HOME_DOOR_MODES). Null where no home runs, so nothing is logged or refused there. */
 export const homeDoorOf = (/** @type {any} */ env) =>
-  String(env?.VAULT_KEY ?? '') ? (env?.HOME_DOOR === 'refuse' ? 'refuse' : 'measure') : null;
+  String(env?.VAULT_KEY ?? '') ? (env?.HOME_DOOR === 'measure' ? 'measure' : 'refuse') : null;
 
 /**
  * The door: `read()` reads the request's body within VAULT_BODY_MAX (null past it), once the key has been asked.

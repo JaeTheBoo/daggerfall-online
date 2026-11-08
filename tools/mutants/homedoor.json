@@ -2,7 +2,16 @@
   {
     "name": "HOMEDOOR-join-never-refused",
     "file": "server-account/src/realm.js",
-    "old": "if (around && door === 'refuse') return { error: 'home' };",
+    "old": "if (around && door === 'refuse') {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-join-refusal-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "console.log(`homes: ${id} join by a tab refused`);",
     "new": "",
     "tests": [
       "test/server/homedoor.test.js"
@@ -38,7 +47,16 @@
   {
     "name": "HOMEDOOR-save-never-refused",
     "file": "server-account/src/realm.js",
-    "old": "if (door === 'refuse') return { error: 'home' };",
+    "old": "if (door === 'refuse') {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-save-refusal-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "console.log(`homes: ${id} save by a tab refused at ${at.seq}`);",
     "new": "",
     "tests": [
       "test/server/homedoor.test.js"
@@ -76,8 +94,17 @@
   {
     "name": "HOMEDOOR-mode-always-measure",
     "file": "server-account/src/vault.js",
-    "old": "(env?.HOME_DOOR === 'refuse' ? 'refuse' : 'measure')",
+    "old": "(env?.HOME_DOOR === 'measure' ? 'measure' : 'refuse')",
     "new": "'measure'",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-mode-always-refuse",
+    "file": "server-account/src/vault.js",
+    "old": "(env?.HOME_DOOR === 'measure' ? 'measure' : 'refuse')",
+    "new": "'refuse'",
     "tests": [
       "test/server/homedoor.test.js"
     ]
@@ -317,12 +344,48 @@
     ]
   },
   {
-    "name": "HOMEDOOR-stack-refuse-unsaid",
+    "name": "HOMEDOOR-stack-measures-unsaid",
     "file": "infra/beta/vault-stack.sh",
-    "old": "HOME_DOOR=${HOME_DOOR:-measure}",
-    "new": "HOME_DOOR=${HOME_DOOR:-refuse}",
+    "old": "HOME_DOOR=${HOME_DOOR:-refuse}",
+    "new": "HOME_DOOR=${HOME_DOOR:-measure}",
     "tests": [
       "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-config-measures-unsaid",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "betaAccountToml(toml, { door = 'refuse' } = {})",
+    "new": "betaAccountToml(toml, { door = 'measure' } = {})",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-join-refusals-uncounted",
+    "file": "tools/ownDigest.mjs",
+    "old": "door.joinsRefused++;",
+    "new": "",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-save-refusals-uncounted",
+    "file": "tools/ownDigest.mjs",
+    "old": "door.savesRefused++;",
+    "new": "",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-refusers-uncounted",
+    "file": "tools/ownDigest.mjs",
+    "old": "refusedCharacters: tried.size",
+    "new": "refusedCharacters: 0",
+    "tests": [
+      "test/tooling/owndigest.test.js"
     ]
   }
 ]

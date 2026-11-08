@@ -27,7 +27,8 @@ const D1_QUERIES_MAX = 1000;
 
 async function stood() {
   _resetVaultKey();
-  const S = await standService({ VAULT_KEY: KEY });
+  // these pins walk a tab's join, which the homes' door lets through only under measure
+  const S = await standService({ VAULT_KEY: KEY, HOME_DOOR: 'measure' });
   S.env.IDENTITY_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   const vault = async (path, body) => {
     const res = await worker.fetch(

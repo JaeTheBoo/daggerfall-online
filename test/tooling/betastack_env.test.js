@@ -29,15 +29,15 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
   for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES']) assert.ok(handed.has(v), `the step hears ${v}`);
 });
 
-test("the VPS stack: its config step is handed the homes' door, measure unless the caller says refuse, and the config writes it", () => {
+test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-measure}'), 'measure unless said');
+  assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
   const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" bash -euo pipefail <<'AS_DFO'");
   assert.ok(at > 0, 'the step is handed HOME_DOOR');
   const step = vs.slice(at);
   assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/betaConfigs.mjs'), 'and writes the config with it');
   const toml = '[vars]\nX = "1"\n';
-  assert.ok(betaAccountToml(toml).split('\n').includes('HOME_DOOR = "measure"'));
-  assert.ok(betaAccountToml(toml, { door: 'refuse' }).split('\n').includes('HOME_DOOR = "refuse"'));
-  assert.throws(() => betaAccountToml(toml, { door: 'on' }), /HOME_DOOR is measure or refuse, not on/);
+  assert.ok(betaAccountToml(toml).split('\n').includes('HOME_DOOR = "refuse"'));
+  assert.ok(betaAccountToml(toml, { door: 'measure' }).split('\n').includes('HOME_DOOR = "measure"'));
+  assert.throws(() => betaAccountToml(toml, { door: 'on' }), /HOME_DOOR is refuse or measure, not on/);
 });
