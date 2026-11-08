@@ -11,7 +11,7 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { composeFrame, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, LAYER_DIR } from './forgeLayers.js';
+import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 
@@ -117,7 +117,7 @@ export function dressedArchive(look, { strips, register, looks = LOOKS }) {
     for (let frame = 0; frame < rec.frames; frame++) {
       const key = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
       entries.push({ archive, record, frame, studio: true, standIn: true, fileName,
-        build: async () => ({ ...(await buildKeptHeld(archive, record, frame, composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks))), scale: FORGE_MOVES_SCALE }) });
+        build: async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE }) });
     }
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {

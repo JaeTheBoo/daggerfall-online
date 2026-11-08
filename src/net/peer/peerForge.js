@@ -25,7 +25,7 @@ export function cardRight(/** @type {ArrayLike<number>} */ at, /** @type {ArrayL
 
 /**
  * A class sprite's forge layer: `frame(id, entry, peer, eye, veil)` once a peer is placed, with its billboard entry
- * (`archive`, its frame's `frameKeys` { record, frame, rkey }, `batch.origin`, `batch.size` - negative wide where
+ * (`archive`, its frame's `frameKeys` { record, frame, rkey, textureKey }, `batch.origin`, `batch.size` - negative wide where
  * mirrored) and its concealed draw, if any (a concealed peer's weapon glows for nobody); `glowsDrawn()`
  * the frame's glows; `poseOf(id)` the forge's points for poseFromForge, at the picture's feet, for a peer placed this
  * frame alone; `frameStart()` once a frame, before them, which lets go of a peer not placed in the last.
@@ -69,8 +69,10 @@ export function createPeerForge(renderer) {
       peers.set(id, own);
       own.tick = tick;
       const size = entry.batch?.size, flip = (size?.w ?? 0) < 0, origin = entry.batch?.origin;
+      const quad = renderer?.drawnQuad?.(k.textureKey) ?? null;   // the picture as big as it is drawn, past its record
+      const wide = (size?.w ?? 0) * (quad ? quad[0] : 1), high = (size?.h ?? 0) * (quad ? quad[1] : 1);
       own.at = origin;
-      own.pose = forgeFramePoints(archive, k.record, k.frame, size?.w ?? 0, flip);
+      own.pose = forgeFramePoints(archive, k.record, k.frame, wide, flip);
       const shown = peer?.shown;
       if (!shown?.wd || gatherActOf(shown) || veil || !origin || !size || !eye) return;   // drawn, in a hand that strikes, seen
       const look = peerWeaponGlow(peerWeaponOf(peer.look, shown), peer.ak ?? null);
@@ -80,7 +82,7 @@ export function createPeerForge(renderer) {
       const rec = heldGlowRecord(renderer, archive, k.rkey, mask.px, mask.w, mask.h, flip ? HELD_MIRROR_SUFFIX : HELD_SUFFIX);
       if (!rec) return;   // this frame shows none of it
       cardRight(origin, eye, own.right);
-      glows.push(setSpriteGlow(own.glow ??= createSpriteGlow(id), archive, rec, look, origin, own.right, WORLD_UP, Math.abs(size.w), size.h, mask.w, mask.h));
+      glows.push(setSpriteGlow(own.glow ??= createSpriteGlow(id), archive, rec, look, origin, own.right, WORLD_UP, Math.abs(wide), high, mask.w, mask.h));
     },
     glowsDrawn: () => glows,
     /** The forge's points of a peer's picture this frame (forgeFramePoints'), its feet `at` - or null. */

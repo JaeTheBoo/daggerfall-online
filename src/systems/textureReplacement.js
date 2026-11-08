@@ -835,9 +835,12 @@ export function setTextureDeriveContext(ctx) {
 export const textureDeriveContext = () => _deriveContext;
 /** DS1: a built picture may carry the classic record scale it is to be
  *  sized by (`scale: { width, height }`, TextureFile.getScale's shape) - a
- *  stand-in for a classic sprite stands as big as that sprite does. */
+ *  stand-in for a classic sprite stands as big as that sprite does. And how
+ *  much bigger than its record it is drawn (`quad`, forgeLayers.js recordCanvas),
+ *  which the renderer reads off the upload. */
 const withRecordScale = (c32, picture) => {
   if (picture?.scale) c32.recordScale = picture.scale;
+  if (picture?.quad) c32.quad = picture.quad;
   return c32;
 };
 /** An entry's picture in the port's color32 contract - a vendored PNG
