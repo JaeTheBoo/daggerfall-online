@@ -31,7 +31,6 @@ export const isToyboxDeveloper = (glyphs) => Array.isArray(glyphs) && glyphs.inc
 export const mayToyboxOption = (id, glyphs) =>
   mayToybox(glyphs) && (!TOYBOX_DEV_ONLY.includes(id) || isToyboxDeveloper(glyphs));
 /** The tooltip on an option a moderator may not use. */
-export const TOYBOX_DEV_ONLY_TIP = 'Developers only.';
 
 /** A moderator's daily allowance of each event, server-wide: the service's variable, else this. Developers have none. */
 export const TOYBOX_EVENT_ALLOWANCE = Object.freeze({
@@ -46,8 +45,6 @@ export function toyboxEventAllowance(kind, env) {
   const n = typeof raw === 'string' && /^\d{1,4}$/.test(raw.trim()) ? Number(raw.trim()) : Number.isSafeInteger(raw) && raw >= 0 ? raw : null;
   return n ?? row.fallback;
 }
-/** The line the toybox says when the day's allowance is spent. */
-export const TOYBOX_EVENT_LIMIT_LINE = 'Limit has been reached today.';
 
 /** `/toybox` typed in the chat (or the offline command bar), or null for any other line. @param {unknown} text */
 export function parseToyboxCommand(text) {

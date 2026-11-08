@@ -710,9 +710,11 @@ export async function dragonFellInternal(room, request) {
 }
 /** A party shares its kill: a stander's receipt for each of the kin whose party, as it stands now, holds a dealer's. */
 async function kinShare(room, body, rc, now, p) {
+  const fighter = (e) =>
+    Array.isArray(e) && typeof e[0] === 'string' && e[0] && !rc.has(e[0]) && Number.isInteger(e[1]);
   const kin = (Array.isArray(body?.kin) ? body.kin : [])
     .slice(0, dragonBrain.DRAGON_FIGHTERS_MAX)
-    .filter((e) => Array.isArray(e) && typeof e[0] === 'string' && e[0] && !rc.has(e[0]) && e[0] !== body.nr && Number.isInteger(e[1]));
+    .filter((e) => fighter(e) && e[0] !== body.nr);
   if (!kin.length) return;
   const dealers = new Set();
   let look = 0; // DRAGON-HIDDEN: its look as a dealer's own receipt carries it - the hub rolls no watch

@@ -6,7 +6,7 @@
 import { relaySupportsToyboxEvents } from './staffEvent/staffEventLaw.js';
 import { call, storedSession, serviceBase } from './accountClient.js';
 import { toyboxCityNamed } from '../systems/toybox/toyboxCities.js';
-import { TOYBOX_EVENT_LIMIT_LINE } from '../systems/toybox/toyboxLaw.js';
+import { t } from '../systems/textManager.js';
 
 /** The service's refusal when a moderator's daily allowance of the kind is spent (devEvents.js). */
 export const TOYBOX_EVENT_LIMIT = 'event-limit';
@@ -49,7 +49,7 @@ export async function startToyboxEvent(spec, deps) {
     if (!deps.post) return { ok: false, error: 'no-session' };
     const answer = await deps.post(body);
     if (answer?.ok && answer.data?.event) return { ok: true, event: answer.data.event };
-    return { ok: false, error: answer?.error === TOYBOX_EVENT_LIMIT ? TOYBOX_EVENT_LIMIT_LINE : (answer?.error ?? 'server') };
+    return { ok: false, error: answer?.error === TOYBOX_EVENT_LIMIT ? t('toybox.eventLimit', 'Limit has been reached today.') : (answer?.error ?? 'server') };
   }
   if (!deps.local) return { ok: false, error: 'offline' };
   const started = deps.local.start(body);

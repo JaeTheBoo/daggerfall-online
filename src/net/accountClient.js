@@ -499,6 +499,7 @@ const REFUSAL_WORDS = {
   'marks-rate': () => t('account.refusal.marksRate', 'You have moved too much silver this hour. Try again later.'),
   'bad-find': () => t('account.refusal.badFind', 'That find could not be read.'),   // SILVER-FINDS: a loot find of no kind the service knows
   'marks-young': () => t('account.refusal.marksYoung', 'Silver turns up in finds and gathering once your account is a week old.'),   // AUDIT 625 S1: the witnesses' own age
+  'event-limit': () => t('toybox.eventLimit', 'Limit has been reached today.'),   // TOYBOX GUARD RAILS: a moderator's day of events is spent (devEvents.js)
   'not-developer': () => t('account.refusal.notDeveloper', 'Only a developer may do that.'),   // MARKS1's report, NOTICE1's notices, CUSTOMS-PASS's grant
   // the toybox's grant (server-account/src/devToybox.js): its target and the item law's own refusal
   'dev-target-guest': () => t('account.refusal.devTargetGuest', 'A guest account has no mailbox. Grant it to a registered account.'),

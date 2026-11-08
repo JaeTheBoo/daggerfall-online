@@ -39,7 +39,7 @@
   {
     "name": "TBG-limit-word-shown",
     "file": "src/net/toyboxEvents.js",
-    "old": "error: answer?.error === TOYBOX_EVENT_LIMIT ? TOYBOX_EVENT_LIMIT_LINE : (answer?.error ?? 'server')",
+    "old": "error: answer?.error === TOYBOX_EVENT_LIMIT ? t('toybox.eventLimit', 'Limit has been reached today.') : (answer?.error ?? 'server')",
     "new": "error: answer?.error ?? 'server'",
     "tests": [
       "test/systems/toyboxlaw.test.js"
@@ -229,8 +229,8 @@
   {
     "name": "TBG-dragon-share-pays",
     "file": "server/src/dragonFights.js",
-    "old": "!rc.has(e[0]) && e[0] !== body.nr && Number.isInteger(e[1])",
-    "new": "!rc.has(e[0]) && Number.isInteger(e[1])",
+    "old": "fighter(e) && e[0] !== body.nr",
+    "new": "fighter(e)",
     "tests": [
       "test/server/toyboxunrewarded.test.js"
     ]

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeDom } from '../ui/toyboxDom.mjs';
 import { createToyboxHost } from '../../src/scenes/toyboxHost.js';
-import { parseToyboxCommand, TOYBOX_DEV_ONLY, TOYBOX_DEV_ONLY_TIP } from '../../src/systems/toybox/toyboxLaw.js';
+import { parseToyboxCommand, TOYBOX_DEV_ONLY } from '../../src/systems/toybox/toyboxLaw.js';
+import { toyboxDevOnlyTip } from '../../src/ui/toybox/toyboxWindow.js';
 
 
 function rig(over = {}) {
@@ -202,7 +203,7 @@ test('a moderator: the developer tools are greyed and do nothing, Invasion and D
   assert.equal(r.btn('item'), null, 'no Create Item button');
   for (const id of shown) {
     assert.equal(r.btn(id).disabled, true, id);
-    assert.equal(r.btn(id).attrs.title, TOYBOX_DEV_ONLY_TIP, id);
+    assert.equal(r.btn(id).attrs.title, toyboxDevOnlyTip(), id);
     r.dom.fire(r.btn(id), 'click');
   }
   // a page script that un-greys a button reaches the host's own refusal

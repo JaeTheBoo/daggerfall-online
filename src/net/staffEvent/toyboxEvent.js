@@ -56,7 +56,7 @@ export function invasionWaveOf(n) {
  * @param {{ kind: unknown, place: any, family?: unknown, id: string, at: number, by: string, wait?: number, nr?: string }} o
  * @returns {{ ev: import('./staffEventLaw.js').StaffEvent } | { error: string }}
  */
-export function toyboxStaffEvent({ kind, place, family, id, at, by, wait = TOYBOX_EVENT_WAIT_MS, nr }) {
+export function toyboxStaffEvent({ kind, place, family, id, at, by, wait = TOYBOX_EVENT_WAIT_MS, nr: unrewarded }) {
   const kindCode = TOYBOX_EVENT_KINDS[/** @type {'invasion'|'dragon'} */ (kind)];
   if (kindCode !== TB_INVASION && kindCode !== TB_DRAGON) return { error: 'kind' };
   const fam = kindCode === TB_INVASION ? invasionFamily(family) : null;
@@ -85,7 +85,7 @@ export function toyboxStaffEvent({ kind, place, family, id, at, by, wait = TOYBO
     tb: kindCode,
     fm: fam ? INVASION_FAMILIES.indexOf(fam) : 0,
     go,
-    ...(nr === undefined ? {} : { nr }),
+    ...(unrewarded === undefined ? {} : { nr: unrewarded }),
   };
   const event = validStaffEvent(raw);
   return event ? { ev: event } : { error: staffEventFault(raw) ?? 'event' };

@@ -5,7 +5,11 @@
 import { PIXEL_FONT_CSS, PIXEL_TEXT_SHADOW } from '../pixelifyFive.js';
 import { STAFF_TAG_COLORS } from '../staffTags.js';
 import { capturePointer, releasePointer } from '../pointerCapture.js';
-import { TOYBOX_OPTIONS as LAW_OPTIONS, TOYBOX_ONLINE_ONLY, TOYBOX_DEV_ONLY, TOYBOX_DEV_ONLY_TIP } from '../../systems/toybox/toyboxLaw.js';
+import { TOYBOX_OPTIONS as LAW_OPTIONS, TOYBOX_ONLINE_ONLY, TOYBOX_DEV_ONLY } from '../../systems/toybox/toyboxLaw.js';
+import { t } from '../../systems/textManager.js';
+
+/** A developer-only option's tooltip in a moderator's window, in the player's language. */
+export const toyboxDevOnlyTip = () => t('toybox.devOnly', 'Developers only.');
 
 // The law's 'item' entry has no button: the item maker is a Staff Panel page. The law file is in the relay's bundle, so
 // the entry stays there until a relay version is due.
@@ -193,7 +197,7 @@ export function createToyboxWindow({ doc, win = doc.defaultView ?? globalThis, o
         paintToyButton(/** @type {HTMLButtonElement} */ (buttons.get(option.id)), {
           lit: option.toggle && !!lit?.[option.id],
           disabled: notMine || off,
-          tip: notMine ? TOYBOX_DEV_ONLY_TIP : off ? TOYBOX_OFFLINE_TIP : '',
+          tip: notMine ? toyboxDevOnlyTip() : off ? TOYBOX_OFFLINE_TIP : '',
         });
       }
     },
