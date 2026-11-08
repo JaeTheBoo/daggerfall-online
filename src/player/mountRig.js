@@ -37,7 +37,7 @@ import { onDragonFlight, setDragonMounter } from './dragonRide.js';   // AUDIT D
 import { dragonKeepDoor } from '../systems/dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon where it waits
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { RidingAnimator, loadRidingArt, ridingRect, ridingLook, RIDING_VOLUME_SCALE } from '../systems/riding.js';
-import { ridingFrame } from '../systems/horse/rideForge.js';
+import { ridingFrame, ridingSink } from '../systems/horse/rideForge.js';
 import { createRideHands } from '../systems/horse/rideHands.js';   // the rider's hands on the reins, over the forged ride
 import { fistArmourOf } from '../combat/fistArmour.js';   // the forged ride's frame for the gait, or the classic picture's
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
@@ -123,7 +123,9 @@ export function createMountRig({
     const c = canvasOf();
     _terrainAngle = rrTerrainFollow(_terrainAngles, enhanced.softenFollow ?? 0, enhanced.terrainFollowing !== false);
     const pitchDeg = -((lookPitch?.() ?? 0) * 180) / Math.PI;
-    const yAdj = rrRidingYAdj(pitchDeg, _terrainAngle);
+    // A departure from EnhancedRiding.OnGUI (:252): the forged ride is drawn to the screen's foot with the hands on its
+    // reins, so it sinks with the look but never rises off the foot - a lift would leave the arms cut off in the air.
+    const yAdj = art.forged ? Math.min(0, rrRidingYAdj(pitchDeg, _terrainAngle)) : rrRidingYAdj(pitchDeg, _terrainAngle);
     const scaleY = c.height / NATIVE_SCREEN_HEIGHT;
     // AUDIT-RR F25: `LargeHUD && LargeHUDDocked` (EnhancedRiding.cs:256-257), not TransportManager's OffsetHorse arm - the
     // component draws the mount itself and asks its own question; ridingRect above took the classic arm's offset, so
@@ -307,6 +309,7 @@ export function createMountRig({
         const ui = canvasOf();
         const rect = ridingRect(ui, art, horseOffsetHeight());
         const lift = enhanced ? liftForLook(rect, art, enhanced) : null;   // RR2: EnhancedRiding.OnGUI - the sprite rides the look
+        rect.y += (ridingSink(art, r.frame, gaitNow()) * rect.h) / art.height;   // a forged gallop's frames eased toward one height (rideForge.js RIDE_EASE); the reins follow
         // HORSE-LIT (2026-10-16, Mac: "Horses in first person should be affected by lighting"): THE ROOM'S LIGHT ON THE
         // MOUNT. TransportManager.OnGUI (:285-318) draws the ridingTexture white, and so did this - a bright horse's neck
         // under a weapon MAC-I darkens, at night and in the dark. It takes the weapon's tint now (combat/weapon/weaponRig.js

@@ -11,7 +11,15 @@ import { snapForgeFrame } from '../../combat/forgeFrames.js';
 import { frameToColor32 } from '../../combat/fpsWeapon.js';
 import { decodePng } from '../textureReplacement.js';
 import { APP_ROOT } from '../appRoot.js';
-import { recolorHorse, lookSuffix, dyeHorseTexelRows, horseLookOfCode, horseLookCode } from './horseCoats.js';
+import {
+  recolorHorse,
+  lookSuffix,
+  dyeHorseTexelRows,
+  dyeHorseHairRows,
+  dyesPoints,
+  horseLookOfCode,
+  horseLookCode,
+} from './horseCoats.js';
 import { HORSE_MODEL_URL, HORSE_PICTURE_URLS, horseTexelMap } from '../../world/horseModel.js';
 import { RUN_SETS } from '../../combat/runForge.js';
 
@@ -56,6 +64,33 @@ export const RIDE_HANDS_CANVAS = Object.freeze({ width: 332, height: 65 });
 /** Every file the forged ride is served as. */
 export const rideForgeFiles = () => [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()];
 
+/** How far each gait's frames are eased toward one height: a frame sunk this share of the rows its ears stand above the
+ *  gait's lowest-eared frame. The forged gallop lifts the ears 45 rows between frames at eight a second, where
+ *  Daggerfall's riding picture (MRED00I0.CFA) keeps them within a row; sinking never leaves a gap under the neck. */
+export const RIDE_EASE = Object.freeze({ stand: 0, walk: 0, gallop: 0.5 });
+
+/** The highest row a frame draws on. @param {{ width: number, height: number, data: Uint8Array }} pic */
+export function topRowOf(pic) {
+  for (let y = 0; y < pic.height; y++)
+    for (let x = 0; x < pic.width; x++) if (pic.data[(y * pic.width + x) * 4 + 3]) return y;
+  return pic.height;
+}
+
+/** Each gait's frames' sinks, canvas rows, from their top rows (`tops`, in the frames' order). */
+export function rideSinks(/** @type {number[]} */ tops, ease = RIDE_EASE) {
+  /** @type {Record<string, number[]>} */
+  const sinks = {};
+  let at = 0;
+  for (const [gait, n] of Object.entries(RIDE_GAITS)) {
+    const own = tops.slice(at, at + n),
+      low = Math.max(...own),
+      share = /** @type {any} */ (ease)[gait] ?? 0;
+    sinks[gait] = own.map((top) => Math.round((low - top) * share));
+    at += n;
+  }
+  return sinks;
+}
+
 /** Where a dyed channel starts to bend toward white rather than stop at it, and the most a texel's light is carried by. */
 export const DYE_KNEE = 190;
 const RELIGHT_MAX = 4;
@@ -99,6 +134,74 @@ export function dyeRideFrame(pic, map, bay, dyed, width) {
     }
     if (satOf(out, at) < GREY_UNDER) out[at] = out[at + 1] = out[at + 2] = Math.round(lightOf(out, at));
   }
+  return { width: pic.width, height: pic.height, data: out };
+}
+
+/** Under this saturation a pixel off the coat map is the mane's hair (the bridle's leather is coloured); a strand at
+ *  least MANE_MIN_PX big is the mane, and a fleck it all but surrounds (MANE_FILL of its eight neighbours) is too. */
+const MANE_SAT = 0.2,
+  MANE_MIN_PX = 40,
+  MANE_FILL = 5;
+
+/** The mane's pixels in a forged frame: 1 where the hair is. @param {{ width: number, height: number, data: Uint8Array }} pic
+ *  @param {{ data: Uint8Array }} map */
+export function rideManeMask(pic, map) {
+  const { width: w, height: tall, data } = pic,
+    n = w * tall;
+  const hair = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (data[i * 4 + 3] && !map.data[i * 4 + 3] && satOf(data, i * 4) < MANE_SAT) hair[i] = 1;
+  const mask = new Uint8Array(n),
+    seen = new Uint8Array(n);
+  const around = (/** @type {number} */ i, /** @type {(next: number) => void} */ fn) => {
+    const x = i % w,
+      y = (i / w) | 0;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const x1 = x + dx,
+          y1 = y + dy;
+        if ((dx || dy) && x1 >= 0 && y1 >= 0 && x1 < w && y1 < tall) fn(y1 * w + x1);
+      }
+  };
+  for (let i = 0; i < n; i++) {
+    if (!hair[i] || seen[i]) continue;
+    const run = [i],
+      stack = [i];
+    seen[i] = 1;
+    while (stack.length)
+      around(/** @type {number} */ (stack.pop()), (next) => {
+        if (hair[next] && !seen[next]) {
+          seen[next] = 1;
+          run.push(next);
+          stack.push(next);
+        }
+      });
+    if (run.length >= MANE_MIN_PX) for (const k of run) mask[k] = 1;
+  }
+  const flecks = [];
+  for (let i = 0; i < n; i++) {
+    if (mask[i] || !data[i * 4 + 3] || map.data[i * 4 + 3]) continue;
+    let near = 0;
+    around(i, (next) => {
+      near += mask[next];
+    });
+    if (near >= MANE_FILL) flecks.push(i);
+  }
+  for (const i of flecks) mask[i] = 1;
+  return mask;
+}
+
+/** A forged frame's mane in mount look `mount` (horseCoats.js HORSE_MOUNTS), painted as the 3D horse's hair picture is
+ *  (horseCoats.js dyeHorseHairRows); the rest of the frame as it was. */
+export function dyeRideMane(
+  /** @type {{ width: number, height: number, data: Uint8Array }} */ pic,
+  /** @type {{ data: Uint8Array }} */ map,
+  /** @type {number} */ mount,
+) {
+  const painted = new Uint8Array(pic.data);
+  dyeHorseHairRows(pic.data, painted, pic.width, mount, 0, pic.height);
+  const mask = rideManeMask(pic, map),
+    out = new Uint8Array(pic.data);
+  for (let i = 0; i < mask.length; i++) if (mask[i]) for (let k = 0; k < 3; k++) out[i * 4 + k] = painted[i * 4 + k];
   return { width: pic.width, height: pic.height, data: out };
 }
 
@@ -147,7 +250,7 @@ export async function fetchRideFrame(file) {
  * or its coat map will not load or is not the canvas's size, so the classic picture stands in. Where the 3D horse's coat
  * will not load, a look is dyed as the classic picture is. `cart` loads the cart's frames instead, never dyed (riding.js
  * `ridingLook`), so they have no coat maps. `fetchArt`, `decode` and `coat` are the doors a test comes through.
- * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], gaits: Record<string, any[]>, look: number, records: string[] } | null>}
+ * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], gaits: Record<string, any[]>, sinks: Record<string, number[]>, look: number, records: string[] } | null>}
  */
 export async function loadRideForgeArt(
   palette,
@@ -185,8 +288,10 @@ export async function loadRideForgeArt(
     }
   }
   const records = pics.map(({ file }) => `ride:${file}${lookSuffix(look)}`); // a cart's are its own files'
+  const mount = horseLookOfCode(look).mount;
   const frames = pics.map(({ pic }, i) => {
-    const own = dye ? dyeRideFrame(pic, maps[i].pic, dye.bay, dye.dyed, dye.width) : pic;
+    let own = dye ? dyeRideFrame(pic, maps[i].pic, dye.bay, dye.dyed, dye.width) : pic;
+    if (dye && dyesPoints(mount)) own = dyeRideMane(own, maps[i].pic, mount); // the picture's own dye (below) paints its points
     let c32 = frameToColor32(snapForgeFrame(own, palette), palette, null);
     if (!dye) c32 = recolorHorse(c32, look, { bottomFirst: false, legs: false, tack: false });
     return renderer.uploadTexture('img', records[i], c32, { clamp: true });
@@ -204,9 +309,16 @@ export async function loadRideForgeArt(
     height: RIDE_CANVAS.height,
     frames,
     gaits,
+    sinks: rideSinks(pics.map(({ pic }) => topRowOf(pic))),
     look,
     records,
   };
+}
+
+/** How many of its canvas rows the picture a mount shows this frame is sunk (RIDE_EASE); the classic picture's none. */
+export function ridingSink(art, frame, { standing = false, walking = false } = {}) {
+  const strip = art?.sinks ? (standing ? art.sinks.stand : walking ? art.sinks.walk : art.sinks.gallop) : null;
+  return strip?.length ? strip[standing ? 0 : frame % strip.length] : 0;
 }
 
 /** The picture a mount shows this frame: a forged ride's stand while still, its walk's or its gallop's frame at the

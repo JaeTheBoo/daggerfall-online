@@ -715,7 +715,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The ride's frames.** A stand of one frame, and a walk and a gallop of four, the riding animator's clock's
   (`src/systems/horse/rideForge.js` `RIDE_GAITS`). Each texel is 0.8 as wide as tall, as the game draws the riding
   picture, so the frames take that picture's own law (`riding.js` `ridingRect`): on the screen's foot, in its middle.
-  The look's lift and the neck band under it, the HUD's offset and the room's light apply as to Daggerfall's picture.
+  The HUD's offset and the room's light apply as to Daggerfall's picture. Enhanced Riding's look sinks it but never
+  lifts it, which would leave the arms on the reins cut off (`src/player/mountRig.js`). Each gallop frame is sunk half
+  the rows its ears stand above the lowest-eared frame's (`RIDE_EASE`), so the head does not leap between frames.
   Every frame is cut on one canvas, 170 by 130, centred on the screen's middle: its top is the highest the head
   reaches, its side the farthest the mane hangs. The horse wears its bridle (`tack.py`).
 - **The cart.** `fpride.py --cart` forges the cart's picture (MRED01I0.CFA) the same way. The Small Cart's driver rides
@@ -725,7 +727,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   never dyed (`riding.js` `ridingLook`), so it has no coat maps. A frame that will not load leaves Daggerfall's picture.
 - **The ride's coat.** Each frame has a coat map (`RIDE_<gait>-<k>_uv.png`): each coat pixel's texel of the 3D horse's
   coat, its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame
-  lights each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it.
+  lights each one as it lights the bay (`rideForge.js` `dyeRideFrame`). A marking sits where the 3D horse wears it. A
+  mount look paints the mane too, as the 3D horse's hair is painted (`dyeRideMane`): the mane is the frame's grey
+  pixels off the coat map in strands of 40 pixels or more (`rideManeMask`), so the bridle's leather keeps its colour.
 - **The hands on the reins.** `tools/sprite-forge/fpreins.py` draws the fists' own arm (`specs/RUN.json`) holding a
   rein to the Courser's bit, in each of the ride's frames, seen by the same eye. The horse is held out, so its head
   hides the rein where it passes behind the jaw. Each gait has its hold (`HOLD`), and the fist follows the bit's stride
@@ -736,9 +740,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `RIDE_HANDS_CANVAS`). Plate and mail are grey, and the game dyes them as it dyes the running hands. The cart takes the
   same frames: its bit is the ride's, and a rein meets the jaw just under a blinker.
 - **The hands in the game.** `src/systems/horse/rideHands.js` draws them over the forged ride, at its scale, on its
-  foot, so the reins meet the bit wherever the ride is lifted. They wear the fists' gauntlets. A hand that holds
-  something else lets its rein go: a weapon takes the main hand, a light or a shield the other, a pair or a spell both.
-  The weapon's rig says which hands it took each frame (`noteHandsBusy`).
+  foot, so the reins meet the bit wherever the ride is drawn. They wear the fists' gauntlets. A hand that holds
+  something else lets its rein go: a weapon takes the main hand, a light or a shield the other, and a pair, a spell, an
+  instrument or a tool both. The weapon's rig says which hands it took each frame (`noteHandsBusy`).
 - **The torch.** `specs/TORCH.json` forges Handheld Torches' torch hand (TEXTURE.112359 record 0) in its own view: the
   mod draws it at 0.8 on the screen, so the forge renders a texel a pixel (`view`, `fpstage.view`). The part
   (`tools/sprite-forge/fptorch.py`) is a wooden handle, an iron socket and four square iron bars caging a bed of coals,
