@@ -339,6 +339,9 @@ garment's design is the forge's own.
   it, and over the feet only where its hem reaches the ankle. Its waist hugs the waist: its top rows are neither
   widened nor smoothed toward the hips below. A belt or a cord draws a skirt's top in (`cinch`), and a gown's is
   gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
+- **The long skirt** (`clothes.py` `LONG_SKIRT`) is cut as Daggerfall's townswomen wear theirs: fitted to the hips
+  and seat, falling straight to the lower calf with no flare, its folds soft. A stride steps out from under its hem, where
+  a hem to the ground would have to cover the back foot and tent. The slit skirt is cut the same.
 - **Cloaks** are cloth (`cloth.py`). A cloak is cut flat, a share wider at its hem than across its shoulders
   (`fullness`), and sewn round the foot of the neck. Its yoke lies on the shoulders at every key, each column laid as
   a chain from the collar, so it covers them; its foot lies on the shoulder blades, so it hangs between the arms
