@@ -1,0 +1,25 @@
+// @ts-check
+// The rule of each realm act (net/realm/actKinds.js), the one the page runs offline and the judge runs on the
+// server's copy of the character. Each takes the character and the act's arguments and answers { ok, text }: the
+// rule's own function, so the page and the judge cannot disagree on what an act does.
+import { masterSkill } from './masterSkills.js';
+import { choosePath } from './arcanePaths.js';
+import { chooseMartialPath } from './martialPaths.js';
+import { resetSpec } from './specReset.js';
+import { swapSkill } from './skillSwap.js';
+import { SKILL_NAMES } from './skills.js';
+
+/** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
+export const ACT_RULES = Object.freeze({
+  master: (entity, a) => masterSkill(entity, a.id, SKILL_NAMES),
+  arcanePath: (entity, a) => choosePath(entity, a.id),
+  martialPath: (entity, a) => chooseMartialPath(entity, a.id),
+  specReset: (entity, a) => resetSpec(entity, a.family),
+  skillSwap: (entity, a) => swapSkill(entity, a.out, a.inn),
+});
+
+/** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */
+export function runActRule(entity, k, a) {
+  const rule = Object.hasOwn(ACT_RULES, k) ? ACT_RULES[k] : null;
+  return rule ? rule(entity, a ?? {}) : { ok: false, text: 'No such act.' };
+}

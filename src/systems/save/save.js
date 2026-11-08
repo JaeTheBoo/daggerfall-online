@@ -73,6 +73,7 @@ import { STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW } from '../../world/terrain/t
 import { reviveForPlay } from '../deathRespawn.js';   // ONLINE-DEATH-FIX: the SAME half-health an online respawn leaves
 import { setLightSource } from '../lightSource.js';   // DISC7: the light in hand's one door
 import { renownHpOf, onlineMpOf, offlineVitals } from '../renownLayer.js';   // RENOWN1: the online layer never reaches a save (EG15: nor the folds' magicka)
+import { careerWithMirrors } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
 import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
 import { dragonKeepSaved, dragonKeepRestored } from '../dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon's keep, saved with the character
@@ -385,14 +386,10 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   // build drops `martialPath` (a key it never knew), and the new build, finding none, asked again: a second choice of a
   // permanent one, among every pair the masteries open. The character's id beside it (an heir inherits a custom career
   // whole - systems/legacy/family.js), read back only from a save with no `martialPath` key at all
-  if (snap.career) {
-    delete snap.career.martialMirror;
-    if (snap.martialPath) snap.career.martialMirror = { path: snap.martialPath, of: snap.characterId };
-    // AUDIT SPEC-RESET L2-1: and the arcane path's, written for none too. The book's witness (restorePlayer) had been the
-    // arcane path's only memory across an older build's carry, and SPEC-RESET leaves a path given up's signature spell in
-    // the book: the carry gave the path back with the 200,000 still spent, or swapped a newer choice for it, free
-    snap.career.arcaneMirror = { path: snap.arcanePath, prompted: snap.pathPrompted, of: snap.characterId };
-  }
+  // AUDIT SPEC-RESET L2-1: and the arcane path's, written for none too. The book's witness (restorePlayer) had been the
+  // arcane path's only memory across an older build's carry, and SPEC-RESET leaves a path given up's signature spell in
+  // the book: the carry gave the path back with the 200,000 still spent, or swapped a newer choice for it, free
+  if (snap.career) snap.career = careerWithMirrors(snap.career, snap);
   // RPT1026-ITEMS HELD-OUT (systems/item/heldOut.js): and the goods a counter holds out of the pack while it stands - an
   // Identify's lot, a sale's - at the pack's end; a save written under the window lost them for good
   snap.items = [...(entity.items ?? []), ...heldOutOf(entity)].map((it) => ({ ...it }));

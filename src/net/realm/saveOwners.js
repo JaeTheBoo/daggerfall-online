@@ -1,0 +1,287 @@
+// @ts-check
+// Who owns each top-level field of a realm character's save. The page writes its client fields freely. The server
+// keeps its own: a checkpoint that changes one is answered with the server's value, and only an act the judge ran
+// or the field's rule moves it. A field whose system is not under the server yet keeps the page's word (PAGE_FIELDS,
+// a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed.
+// No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts.
+
+/**
+ * How a server field may move at a checkpoint: `act` only by an act or an event, `once` from unset to a value and
+ * never again, `rises` as a whole number that never goes down.
+ */
+export const FIELD_RULES = Object.freeze(['act', 'once', 'rises']);
+
+/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises'>>} */
+export const SERVER_FIELDS = Object.freeze({
+  race: 'act',
+  raceId: 'act',
+  careerIndex: 'act',
+  career: 'act',
+  reflexes: 'act',
+  biographyResistDiseaseMod: 'act',
+  biographyResistMagicMod: 'act',
+  biographyAvoidHitMod: 'act',
+  biographyResistPoisonMod: 'act',
+  biographyFatigueMod: 'act',
+  biographyReactionMod: 'act',
+  masteredSkills: 'act',
+  arcanePath: 'act',
+  martialPath: 'act',
+  characterId: 'once',
+  legacyChoice: 'once',
+  pathPrompted: 'once',
+  martialPrompted: 'once',
+  loanAmnesty: 'rises',
+  binderGift: 'rises',
+  walletGift: 'rises',
+  lockpickGift: 'rises',
+  portalGift: 'rises',
+  portalBookGift: 'rises',
+});
+
+/** Fields with no value a cheat could want: where the character stands and looks, what it has seen, its settings. */
+export const CLIENT_FIELDS = Object.freeze([
+  'v',
+  'realmCk',
+  'position',
+  'pose',
+  'readiedSpellIndex',
+  'locationKey',
+  'talk',
+  'interior',
+  'dungeon',
+  'travelMap',
+  'escortingFaces',
+  'quickslots',
+  'smallerDungeonsState',
+  'terrainScale',
+  'groundFrame',
+  'weather',
+  'name',
+  'gender',
+  'faceIndex',
+  'chargenDone',
+  'discovery',
+  'automap',
+  'backStory',
+  'lightSourceIndex',
+  'skillsRecentlyRaised',
+  'previousVampireClan',
+  'masterSkillsAsked',
+  'masterSkillsInfoSeen',
+  'masteryPrompted',
+  'testRoom',
+  'realmCopy',
+  'boardShipPosition',
+  'anchorPosition',
+]);
+
+/** Fields that still take the page's word, until their system's acts are judged. This list only shrinks. */
+export const PAGE_FIELDS = Object.freeze([
+  'activeEffects',
+  'appearances',
+  'arena',
+  'arenaLeague',
+  'bagItems',
+  'bagTakes',
+  'bankAccounts',
+  'boatCabinLink',
+  'cardRegulars',
+  'classicMinutes',
+  'crimeCommitted',
+  'currentBreath',
+  'currentLevelUpSkillSum',
+  'daedraSummonDay',
+  'daedraSummonIndex',
+  'darkBrotherhoodRequirementTally',
+  'dragonKeep',
+  'factionRep',
+  'fatigue',
+  'foragingWait',
+  'furnishings',
+  'gambitCrown',
+  'gambitPurses',
+  'goldPieces',
+  'guildMemberships',
+  'haveShownSurrenderDialogue',
+  'health',
+  'houses',
+  'iliacForfeits',
+  'items',
+  'lastSkillCheckTime',
+  'lastTimePlayerAteOrDrankAtTavern',
+  'lefayTribute',
+  'legacyBlessings',
+  'legalRep',
+  'level',
+  'levelingSystem',
+  'levelProgress',
+  'levelRollUp',
+  'magicka',
+  'masterPracticeHeld',
+  'masterSkills',
+  'maxHealth',
+  'maxMagicka',
+  'minMetalToHit',
+  'modData',
+  'otherItems',
+  'ownedShip',
+  'pendingBonusPool',
+  'pendingFactionRep',
+  'pendingLevel',
+  'portalBook',
+  'quest',
+  'racialOverridePending',
+  'readyToLevelUp',
+  'regionConditions',
+  'regionPrices',
+  'rentedRooms',
+  'restNightAt',
+  'sceneCache',
+  'shipCrossed',
+  'skillProgress',
+  'skillUseFrac',
+  'skillUses',
+  'skills',
+  'spawns',
+  'spells',
+  'standing',
+  'startingLevelUpSkillSum',
+  'stats',
+  'stewartTribute',
+  'survival',
+  'thievesGuildRequirementTally',
+  'timeForDarkBrotherhoodLetter',
+  'timeForThievesGuildLetter',
+  'timeOfLastSkillTraining',
+  'timeToBecomeVampireOrWerebeast',
+  'wagonItems',
+  'world',
+  'worldMinutes',
+  'worldVariation',
+]);
+
+const CLIENT = new Set(CLIENT_FIELDS);
+const PAGE = new Set(PAGE_FIELDS);
+
+/** `client`, `page` or `server` for a top-level field. @param {string} key */
+export const ownerOf = (key) =>
+  Object.hasOwn(SERVER_FIELDS, key) ? 'server' : CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'server';
+
+/** A server field's rule; a field the table does not name moves only by an act. @param {string} key */
+export const ruleOf = (key) => (Object.hasOwn(SERVER_FIELDS, key) ? SERVER_FIELDS[key] : 'act');
+
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** JSON with each object's keys in order, so one value written two ways compares equal. @param {unknown} v */
+export function canonical(v) {
+  if (Array.isArray(v)) return `[${v.map((x) => (x === undefined ? 'null' : canonical(x))).join(',')}]`;
+  if (record(v)) {
+    const o = /** @type {Record<string, unknown>} */ (v);
+    const keys = Object.keys(o)
+      .filter((k) => o[k] !== undefined)
+      .sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(',')}}`;
+  }
+  return v === undefined ? 'null' : JSON.stringify(v);
+}
+
+/** No value: a field missing, null, false or empty reads as unset. @param {unknown} v */
+const unset = (v) => v == null || v === false || v === '';
+/** A value that grants nothing: null, false, an empty text, list or record. @param {unknown} v */
+const empty = (v) => unset(v) || (Array.isArray(v) && !v.length) || (record(v) && !Object.keys(v).length);
+/** Two values the same, a missing field equal to null. @param {unknown} a @param {unknown} b */
+export const sameValue = (a, b) => (a == null && b == null) || canonical(a) === canonical(b);
+
+/** The career's two path mirrors, which the save writes from its own fields (careerWithMirrors). */
+export const CAREER_MIRRORS = Object.freeze(['martialMirror', 'arcaneMirror']);
+/** A career without its mirrors. @param {unknown} career */
+export function bareCareer(career) {
+  if (!record(career)) return career;
+  const out = { .../** @type {Record<string, unknown>} */ (career) };
+  for (const k of CAREER_MIRRORS) delete out[k];
+  return out;
+}
+/**
+ * The career as a save carries it: each path's mirror written from the save's own fields, for an older build that
+ * drops a path key it never knew. systems/save/save.js writes it, and the home writes it after a merge, so a mirror is
+ * never the page's word. @param {unknown} career @param {any} save
+ */
+export function careerWithMirrors(career, save) {
+  if (!record(career)) return career;
+  const out = /** @type {Record<string, unknown>} */ (bareCareer(career));
+  if (save.martialPath) out.martialMirror = { path: save.martialPath, of: save.characterId };
+  out.arcaneMirror = { path: save.arcanePath, prompted: save.pathPrompted, of: save.characterId };
+  return out;
+}
+/** A field's value as the merge compares it: a career without its mirrors. @param {string} key @param {unknown} v */
+const compared = (key, v) => (key === 'career' ? bareCareer(v) : v);
+
+/** The server's fields of a save: each one the save carries that the page does not own. @param {any} save */
+export function serverFieldsOf(save) {
+  /** @type {Record<string, unknown>} */
+  const out = {};
+  if (!record(save)) return out;
+  for (const [k, v] of Object.entries(save)) if (ownerOf(k) === 'server' && v !== undefined) out[k] = v;
+  return out;
+}
+
+/** `save` with its career's mirrors written again, the same object when they stand. @param {Record<string, unknown>} save */
+function withMirrors(save) {
+  if (!record(save.career)) return save;
+  const career = careerWithMirrors(save.career, save);
+  return canonical(career) === canonical(save.career) ? save : { ...save, career };
+}
+
+/**
+ * A page's save merged with the server's fields: each server field takes the value its rule allows, and a field the
+ * server has no value for takes an empty one. Answers the save to keep (the page's own object when nothing moved), the
+ * fields kept against the page, what to tell the page (the named fields only: a field the table does not name has
+ * nothing on the page to set), and the server's fields after.
+ * @param {Record<string, unknown>} fields the server's fields now @param {Record<string, unknown>} save the page's save
+ */
+export function mergeServerFields(fields, save) {
+  /** @type {Record<string, unknown>} */
+  let out = save;
+  /** @type {string[]} */
+  const kept = [];
+  const keys = new Set([...Object.keys(fields), ...Object.keys(save)]);
+  for (const key of keys) {
+    if (ownerOf(key) !== 'server') continue;
+    const have = fields[key];
+    const page = save[key];
+    if (sameValue(compared(key, have), compared(key, page))) continue;
+    const rule = ruleOf(key);
+    let take = have;
+    if (have == null && empty(page)) take = page;
+    else if (rule === 'once' && unset(have)) take = page;
+    else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
+    if (take === page) continue;
+    if (out === save) out = { ...save };
+    if (take === undefined) delete out[key];
+    else out[key] = take;
+    kept.push(key);
+  }
+  out = withMirrors(out);
+  /** @type {Record<string, unknown>} */
+  const told = {};
+  for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key)) told[key] = out[key] ?? null;
+  return { save: out, kept, told, fields: serverFieldsOf(out) };
+}
+
+/** A set of server fields as the judge answers it, or null when it names a field the table does not. @param {unknown} set */
+export function serverSetOf(set) {
+  if (!record(set)) return null;
+  const s = /** @type {Record<string, unknown>} */ (set);
+  return Object.keys(s).every((k) => Object.hasOwn(SERVER_FIELDS, k)) ? s : null;
+}
+
+/** `save` with the server's `set` written in, and the career's mirrors after it. @param {Record<string, unknown>} save @param {Record<string, unknown>} set */
+export function withServerSet(save, set) {
+  const out = { ...save };
+  for (const [k, v] of Object.entries(set)) {
+    if (v === undefined) delete out[k];
+    else out[k] = v;
+  }
+  return withMirrors(out);
+}

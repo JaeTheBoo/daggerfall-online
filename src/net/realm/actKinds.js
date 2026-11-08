@@ -1,0 +1,62 @@
+// @ts-check
+// The acts a realm page may ask of the server, and which server fields each one may change. The home checks an act's
+// shape here before it asks the judge, and keeps from the judge's answer only the fields the act names. The rule
+// itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
+// own ask at a checkout, never the page's: the record as this build writes it.
+import { SERVER_FIELDS, serverSetOf } from './saveOwners.js';
+import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
+
+/** A skill's slot in the save. @param {unknown} v */
+const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
+/** A path's id: a short lowercase word, which the rule looks up. @param {unknown} v */
+const pathWord = (v) => typeof v === 'string' && /^[a-z]{1,24}$/.test(v);
+
+/**
+ * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape.
+ * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean }>>}
+ */
+export const ACT_KINDS = Object.freeze({
+  master: Object.freeze({ keys: Object.freeze(['masteredSkills']), ok: (a) => skillSlot(a?.id) }),
+  arcanePath: Object.freeze({ keys: Object.freeze(['arcanePath']), ok: (a) => pathWord(a?.id) }),
+  martialPath: Object.freeze({ keys: Object.freeze(['martialPath']), ok: (a) => pathWord(a?.id) }),
+  specReset: Object.freeze({
+    keys: Object.freeze(['arcanePath', 'martialPath', 'pathPrompted', 'martialPrompted']),
+    ok: (a) => a?.family === 'arcane' || a?.family === 'martial',
+  }),
+  skillSwap: Object.freeze({
+    keys: Object.freeze(['career']),
+    ok: (a) => skillSlot(a?.out) && skillSlot(a?.inn) && a.out !== a.inn,
+  }),
+});
+
+/** The home's ask at a checkout: every server field, as this build's restore and save write them. */
+export const BOOT_KIND = 'boot';
+/** The longest act frame a page may send, in characters. */
+export const ACT_FRAME_MAX = 512;
+/** Acts a character may ask in a minute; past it the home answers `busy`. */
+export const ACTS_PER_MINUTE = 30;
+/** How long the home waits for the judge before it refuses the act. */
+export const JUDGE_WAIT_MS = 4_000;
+/** The header that carries the judge's key, from the relay to the game server. */
+export const JUDGE_KEY_HEADER = 'x-dfo-judge-key';
+/** The judge's path on the game server's internal port. */
+export const JUDGE_PATH = '/v1/judge';
+/** The judge's bound on a request's body: a save at its largest, and the act around it. */
+export const JUDGE_BODY_MAX = REALM_TEXT_MAX_BYTES + 4096;
+
+/** Whether `m` is an act this file knows, with arguments of the right shape. @param {any} m */
+export const actValid = (m) =>
+  !!m && typeof m.k === 'string' && Object.hasOwn(ACT_KINDS, m.k) && ACT_KINDS[m.k].ok(m.a ?? {});
+
+/**
+ * The fields of a judge's answer that act `k` may change, or null when the answer names another: a judge that answers
+ * past its act is not believed at all. A boot may name every server field. @param {string} k @param {unknown} set
+ */
+export function actSetOf(k, set) {
+  const s = serverSetOf(set);
+  if (!s) return null;
+  if (k === BOOT_KIND) return s;
+  if (!Object.hasOwn(ACT_KINDS, k)) return null;
+  const keys = ACT_KINDS[k].keys;
+  return Object.keys(s).every((key) => keys.includes(key) && Object.hasOwn(SERVER_FIELDS, key)) ? s : null;
+}
