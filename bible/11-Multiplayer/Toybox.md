@@ -100,7 +100,7 @@ guards by, so a stray swing is no Assault or Murder and calls no watch. A natura
 
 - Developers and moderators only; the relay and the account service each check the glyph again. A moderator has
   Invasion and Dragon Attack alone, within the day's allowance; Invincible, No-Clip, Ghost, Teleport and Summon are
-  greyed for them (`TOYBOX_DEV_ONLY`). A moderator's chat `/tp` and `/tpa` keep their own rules (`mayTeleport`).
+  greyed for them (`TOYBOX_DEV_ONLY`). A moderator has no chat `/tp` or `/tpa` either (`isStaff`, `staffPullAllowed`).
 - The moderator who staged an event gets no reward from it.
 - Every staged event writes a staff audit row. Every item grant (Staff Panel only) writes one too, refusals included.
 - A granted piece passes the item law; a piece the law finds is refused.

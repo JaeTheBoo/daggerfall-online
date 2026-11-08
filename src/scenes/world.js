@@ -1119,8 +1119,8 @@ import { createInstanceDoor } from './instanceDoor.js';   // INSTANCES: public o
 // TESTBUILD: every player may use the staff's /god (/godmode), /fly, /heal, /tp - god mode also lifts the zone's travel law and makes map journeys instant
 const TEST_GODMODE = false;
 const isStaffT = (g) => TEST_GODMODE || isStaff(g);
-import { isStaff, mayTeleport, findPlace } from '../net/staffCommands.js';   // STAFF1: the staff's own commands
-import { parseStaffLine, parseModTpLine, staffHelpLines, staffTpPlaces } from './staffTp.js';   // AUDIT TAMRIEL-WIDE B4/C7: /tp to a pixel and a place past the Bay
+import { isStaff, findPlace } from '../net/staffCommands.js';   // STAFF1: the staff's own commands
+import { parseStaffLine, staffHelpLines, staffTpPlaces } from './staffTp.js';   // AUDIT TAMRIEL-WIDE B4/C7: /tp to a pixel and a place past the Bay
 import { RELAY_CFG_KEYS, mayRelayCfg } from '../net/relayCfg.js';   // SCALE5b: the relay's settings, a developer's
 import { shardOf, isChannelBus, isChannelShard, channelOf, hubShardsSupported } from '../net/hubShards.js';
 import { cellOfRoom as layerCellOf, worldRoom as layerCellAt } from '../net/wire.js';   // SCALE5d: a crowded place's layer, my party's   // SCALE5c: the hub, sixteen ways; part two: a region's channel, four
@@ -18797,9 +18797,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
 
   async function teleportToStaffPlayer(name) {
-    if (!(isStaffT(staffGlyphs()) || mayTeleport(staffGlyphs())) || worldMoveBusy() || modes?.transitioning) throw new Error('You cannot teleport right now.');
+    if (!isStaffT(staffGlyphs()) || worldMoveBusy() || modes?.transitioning) throw new Error('You cannot teleport right now.');
     if (siegeSession?.active() || royalSession?.active() || modes?.roomIdentity?.()?.kind === 'arena') throw new Error('Leave your battle before using player teleport.');
-    const client = staffTeleportClient, allowed = () => client === staffTeleportClient && !seatOut() && (isStaffT(staffGlyphs()) || mayTeleport(staffGlyphs())) && playerEntity.health > 0 && !modes?.deathUp?.();
+    const client = staffTeleportClient, allowed = () => client === staffTeleportClient && !seatOut() && isStaffT(staffGlyphs()) && playerEntity.health > 0 && !modes?.deathUp?.();
     // Reserve the shared move latch before the network await. Keep the motor
     // held until the final fresh sample lands (including inside a dungeon).
     _teleporting = true; staffTeleportHeld = true;
@@ -19576,7 +19576,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         // STAFF1 (Mac: "for developer, dungeon master and the shadow fang titles I want to add teleport, debug, and other
         // admin commands"): /tp /god /fly /heal /pos /staff (net/staffCommands.js) - asked only of a player whose own
         // glyphs are staff's, so to anyone else each is the chat's own "no such command". Each acts on the typer alone.
-        const staffCmd = isStaffT(staffGlyphs()) ? (parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\/godmode\b/i, '/god'), staffPowers())) : parseModTpLine(text, staffGlyphs());   // DRAGON-RIDE: /dragon, its own grammar   // TESTBUILD: /godmode = /god; AUDIT TAMRIEL-WIDE B4/C7: a pixel past the Bay
+        const staffCmd = isStaffT(staffGlyphs()) ? (parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\/godmode\b/i, '/god'), staffPowers())) : null;   // DRAGON-RIDE: /dragon, its own grammar   // TESTBUILD: /godmode = /god; AUDIT TAMRIEL-WIDE B4/C7: a pixel past the Bay
         if (toybox.chat(text, (line) => chatLog.push(tabId, { text: line, system: true }))) return true;   // the developer's toybox
         if (staffCmd) { runStaffCommand(tabId, staffCmd); return 'error' in staffCmd ? false : true; }
         // TITLE-N (Mac: "Dungeon Master ... allows the user to use the /dm to message chat with orange text (similar to

@@ -7,9 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isStaff, mayTeleport, MOD_COMMANDS, STAFF_GLYPHS, parseStaffCommand, findPlace, findPlayer, STAFF_HELP_LINES, STAFF_COMMANDS } from '../../src/net/staffCommands.js';
+import { isStaff, STAFF_GLYPHS, parseStaffCommand, findPlace, findPlayer, STAFF_HELP_LINES, STAFF_COMMANDS } from '../../src/net/staffCommands.js';
 import { GLYPHS } from '../../src/net/identityToken.js';
-import { parseModTpLine } from '../../src/scenes/staffTp.js';
 import { playerEntity, hurtPlayer, playerDamageWithheld, setStaffPowers, staffPowers, staffFly } from '../../src/characters/playerEntity.js';
 import { applyMotorEffectFlags } from '../../src/scenes/shared.js';
 
@@ -25,18 +24,6 @@ test('STAFF1 who: the Developer\'s, the Dungeon Master\'s and Shadow Fang\'s gly
   assert.equal(isStaff([]), false);
   assert.equal(isStaff(null), false);
   assert.equal(isStaff('dev'), false, 'a list, not a word');
-});
-
-test('MOD TP: a Moderator may use /tp and /tpa alone - no other staff command; staff still may; a player may not', () => {
-  assert.deepEqual([...MOD_COMMANDS], ['tp', 'tpa']);
-  assert.equal(isStaff(['mod']), false, 'a Moderator is not staff for /god, /fly, /heal and the rest');
-  for (const g of [['mod'], ['dev'], ['dm'], ['shadowfang'], ['sprout', 'mod']]) assert.equal(mayTeleport(g), true, JSON.stringify(g));
-  for (const g of [[], ['sprout'], null, 'mod']) assert.equal(mayTeleport(g), false, JSON.stringify(g));
-  assert.deepEqual(parseModTpLine('/tp Daggerfall', ['mod']), { cmd: 'tp', place: 'Daggerfall' });
-  assert.deepEqual(parseModTpLine('/tpa @Bran', ['mod']), { cmd: 'tpa', player: 'Bran' });
-  for (const line of ['/god', '/fly on', '/heal', '/staff', '/relay x 1', 'hello']) assert.equal(parseModTpLine(line, ['mod']), null, line);
-  assert.equal(parseModTpLine('/tp Daggerfall', ['sprout']), null, 'a player is refused');
-  assert.match(rd('src/scenes/world.js'), /staffPowers\(\)\)\) : parseModTpLine\(text, staffGlyphs\(\)\);/, 'asked only when the typer is not staff');
 });
 
 test('STAFF1 grammar: /tp takes a place, a map pixel or @player; /god and /fly flip or take on|off; the rest take nothing; any other line is not staff\'s', () => {
@@ -112,7 +99,7 @@ test('STAFF1 host wiring by source: asked only of staff by the service\'s own gl
   assert.match(w, /\nconst TEST_GODMODE = false;\nconst isStaffT = \(g\) => TEST_GODMODE \|\| isStaff\(g\);\n/, 'TESTBUILD: the switch ships off, so isStaffT is isStaff');
   // PIN MOVED (DRAGON-RIDE): /dragon's own grammar asked first (systems/staffDragon.js - the relay reads net/staffCommands.js's bytes)
   // PIN MOVED (AUDIT TAMRIEL-WIDE B4/C7): then scenes/staffTp.js parseStaffLine, a pixel past the Bay first
-  assert.match(w, /const staffCmd = isStaffT\(staffGlyphs\(\)\) \? \(parseDragonCommand\(text\) \?\? parseStaffLine\(text\.replace\(\/\^\\\/godmode\\b\/i, '\/god'\), staffPowers\(\)\)\) : parseModTpLine\(text, staffGlyphs\(\)\);[^\n]*\n\s*if \(toybox\.chat\(text, [^\n]*\)\) return true;[^\n]*\n\s*if \(staffCmd\) \{ runStaffCommand\(tabId, staffCmd\); return 'error' in staffCmd \? false : true; \}/);
+  assert.match(w, /const staffCmd = isStaffT\(staffGlyphs\(\)\) \? \(parseDragonCommand\(text\) \?\? parseStaffLine\(text\.replace\(\/\^\\\/godmode\\b\/i, '\/god'\), staffPowers\(\)\)\) : null;[^\n]*\n\s*if \(toybox\.chat\(text, [^\n]*\)\) return true;[^\n]*\n\s*if \(staffCmd\) \{ runStaffCommand\(tabId, staffCmd\); return 'error' in staffCmd \? false : true; \}/);
   assert.ok(w.indexOf('const staffCmd = isStaffT(') < w.indexOf('const cmd = parseChatLine('), 'asked before the chat\'s own refusal');
   assert.match(w, /_staffGlyphs = Array\.isArray\(who\?\.glyphs\) \? who\.glyphs : \[\];[^\n]*\n\s*if \(!isStaffT\(_staffGlyphs\)\) setStaffPowers\(\{ god: false, fly: false, noclip: false \}\);/);
   assert.match(w, /const staffGlyphs = \(\) => _staffGlyphs;/);

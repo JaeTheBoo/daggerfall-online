@@ -35,9 +35,9 @@ export const STAFF_PULL_TIMEOUT_MS = 30000;
  *  only"): who the hub answers from the target's where note, never asking the target's game - an Admin (`dev`) or the
  *  Shadow Fang. A Dungeon Master's /tp @player stays today's capture. */
 export const quietTeleportAllowed = (glyphs) =>
-  Array.isArray(glyphs) && (glyphs.includes('dev') || glyphs.includes('mod') || glyphs.includes('shadowfang'));
-/** STAFF-PULL: who may bring a player to them - the same Admin, Moderator and Shadow Fang. It moves another player, so a
- *  Dungeon Master (no moderation) may not. */
+  Array.isArray(glyphs) && (glyphs.includes('dev') || glyphs.includes('shadowfang'));
+/** STAFF-PULL: who may bring a player to them - the same Admin and Shadow Fang. It moves another player, so a Dungeon
+ *  Master (no moderation) may not. */
 export const staffPullAllowed = quietTeleportAllowed;
 /** Why the target's game was asked after all: no fresh where note at the hub, or one the asker's game could not place. */
 export const STAFF_TP_FALLBACKS = Object.freeze(['missing', 'mismatch']);

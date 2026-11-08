@@ -39,15 +39,14 @@ test('STAFF-PULL wire: a pull names one player and a valid place; a landed answe
   assert.deepEqual(validStaffTeleportOut({ k: 'result', nonce: 'n1', id: 'peer-bran', name: 'Bran', pulled: 1 }), { k: 'result', nonce: 'n1', id: 'peer-bran', name: 'Bran', pulled: 1 });
 });
 
-test('STAFF-PULL who may: an Admin, a Moderator and the Shadow Fang, never a Dungeon Master or a player', () => {
+test('STAFF-PULL who may: an Admin and the Shadow Fang, never a Dungeon Master or a player', () => {
   assert.equal(staffPullAllowed(['dev']), true);
-  assert.equal(staffPullAllowed(['mod']), true);
   assert.equal(staffPullAllowed(['shadowfang']), true);
   assert.equal(staffPullAllowed(['dm']), false);
   assert.equal(staffPullAllowed([]), false);
 });
 
-for (const glyph of ['dev', 'mod', 'shadowfang']) test(`STAFF-PULL relay: ${glyph} brings a player - only that player is sent the place, and only its landed answers`, () => hub(async ({ join, send }) => {
+for (const glyph of ['dev', 'shadowfang']) test(`STAFF-PULL relay: ${glyph} brings a player - only that player is sent the place, and only its landed answers`, () => hub(async ({ join, send }) => {
   const staff = await join('peer-staff', 'Warden', [glyph]), bran = await join('peer-bran', 'Bran'), other = await join('peer-other', 'Other');
   await send(staff, { k: 'pull', nonce: 'p1', name: 'Bran', dest: here });
   const pull = heard(bran, 'pull').at(-1);

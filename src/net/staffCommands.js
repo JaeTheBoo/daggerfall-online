@@ -27,10 +27,6 @@ import { parseRelayCfgCommand } from './relayCfg.js'; // SCALE5b: /relay's words
 export const STAFF_GLYPHS = Object.freeze(['dev', 'dm', 'shadowfang']);
 /** Whether a player wearing `glyphs` is staff. */
 export const isStaff = (glyphs) => Array.isArray(glyphs) && glyphs.some((g) => STAFF_GLYPHS.includes(g));
-/** A Moderator (`mod`) is not staff for these commands, but may teleport: /tp in every shape and /tpa. */
-export const MOD_COMMANDS = Object.freeze(['tp', 'tpa']);
-/** Whether a player wearing `glyphs` may use /tp and /tpa: staff, or a Moderator. */
-export const mayTeleport = (glyphs) => isStaff(glyphs) || (Array.isArray(glyphs) && glyphs.includes('mod'));
 
 /** The staff's command names (lowercase). */
 export const STAFF_COMMANDS = Object.freeze(['tp', 'tpa', 'god', 'fly', 'heal', 'pos', 'staff', 'relay']); // SCALE5b: `relay`, a developer's (net/relayCfg.js)
@@ -44,7 +40,7 @@ export const STAFF_HELP_LINES = Object.freeze([
   '/tp <place> - to a named place: any on the Bay, past it a city or town the map names', // AUDIT TAMRIEL-WIDE II A5: what the search reaches
   '/tp <x> <y> - to a map pixel (x 0-999, y 0-499)',
   '/tp @<player> - to their exact live position',
-  '/tpa <player> - bring them to you (admins, moderators and Shadow Fang)',
+  '/tpa <player> - bring them to you (admins and Shadow Fang)',
   '/god [on|off] - take no damage',
   '/fly [on|off] - levitate',
   '/heal - restore health, fatigue and magicka',

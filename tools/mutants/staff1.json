@@ -120,7 +120,7 @@
   {
     "name": "STAFF1-ungated",
     "file": "src/scenes/world.js",
-    "old": "const staffCmd = isStaffT(staffGlyphs()) ? (parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\\/godmode\\b/i, '/god'), staffPowers())) : parseModTpLine(text, staffGlyphs());",
+    "old": "const staffCmd = isStaffT(staffGlyphs()) ? (parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\\/godmode\\b/i, '/god'), staffPowers())) : null;",
     "new": "const staffCmd = parseDragonCommand(text) ?? parseStaffLine(text.replace(/^\\/godmode\\b/i, '/god'), staffPowers());",
     "tests": [
       "test/net/staff1.test.js"
