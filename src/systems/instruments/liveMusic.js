@@ -7,7 +7,7 @@
 // played by players hears it, and one who heard most of it carries its buff away (songBuffs.js). An NPC's song gives no
 // buff: a bard's is a player's to give.
 import { audio } from '../audio.js';
-import { voiceSamples, voiceKey, VOICE_RATE } from './instrumentVoices.js';
+import { registeredVoice } from './instrumentVoices.js';
 import { SONGS, SONG_PARTS, songOf, partNotes, songSeconds } from './songScores.js';
 import { joinBar, LANE_LEAD_S } from './performance.js';
 import { SONG_HEARD_SHARE, grantSongBuff } from './songBuffs.js';
@@ -39,9 +39,11 @@ export function npcSongAt(/** @type {string} */ room, /** @type {number} */ nowM
 }
 
 /**
- * The sources: `peer:<id>` a player's part ({ song, part, startMs, pos, quality }), `npc:<owner>:<id>` an NPC's
- * ({ part, pos, room }, its song the room's set). Each publisher sets its own and clears them when they go.
- * @type {Map<string, { who: 'peer'|'npc', song?: number, part: string, startMs?: number, pos: number[], quality?: number, room?: string, seen: number }>}
+ * The sources: `peer:<id>` a player's part ({ song, part, startMs, pos, quality, heard? }), `npc:<owner>:<id>` an
+ * NPC's ({ part, pos, room }, its song the room's set). A peer's `heard` is the place's scope for the peers' sounds
+ * (net/peer/peerFx.js peerHeard), so a place that hears the others quieter hears their songs so too. Each publisher
+ * sets its own and clears them when they go.
+ * @type {Map<string, { who: 'peer'|'npc', song?: number, part: string, startMs?: number, pos: number[], quality?: number, room?: string, heard?: (run: () => any) => any, seen: number }>}
  */
 const _sources = new Map();
 
@@ -74,7 +76,7 @@ function members(/** @type {number} */ nowMs, /** @type {any} */ mine, /** @type
       const set = npcSongAt(/** @type {string} */ (src.room), nowMs);
       if (set) out.push({ id, who: 'npc', song: set.song, part: src.part, startMs: set.startMs, pos: src.pos, quality: 1 });
     } else if (Number.isInteger(src.song) && songOf(/** @type {number} */ (src.song)) && Number.isFinite(src.startMs)) {
-      out.push({ id, who: 'peer', song: src.song, part: src.part, startMs: src.startMs, pos: src.pos, quality: src.quality ?? 1 });
+      out.push({ id, who: 'peer', song: src.song, part: src.part, startMs: src.startMs, pos: src.pos, quality: src.quality ?? 1, heard: src.heard });
     }
   }
   return out;
@@ -85,13 +87,6 @@ const groupKey = (/** @type {{ song: number, startMs: number }} */ member) => `$
 /** Which notes of a part are played to the others: all of a well played one, fewer as it is played worse. */
 export const notePlayed = (/** @type {number} */ quality, /** @type {string} */ seed, /** @type {number} */ i) =>
   quality >= PATCHY_BELOW || nameHash(`${seed}#${i}`) / 4294967296 < Math.max(0.35, quality / PATCHY_BELOW);
-
-/** How a peer's part is heard: through the place's scope for the peers' sounds (net/peer/peerFx.js peerHeard, set by
- *  net/remotePlayers.js), so a place that hears the others quieter hears their songs so too. */
-let _peerScope = (/** @type {() => any} */ run) => run();
-export const setPeerMusicScope = (/** @type {(run: () => any) => any} */ scope) => {
-  _peerScope = typeof scope === 'function' ? scope : (run) => run();
-};
 
 /** Each source's place in its part: the song it was scheduled for, and the next note not yet asked for. */
 const _sched = new Map();
@@ -124,17 +119,15 @@ function schedulePart(/** @type {any} */ member, /** @type {number} */ nowMs, /*
     if (at < nowMs - 50 || ctxNow == null) continue;   // a note gone by is not played late
     if (member.who === 'peer' && !notePlayed(member.quality, seed, i)) continue;
     const play = () => sound(member.part, n.key, member.pos, ctxNow + (at - nowMs) / 1000);
-    if (member.who === 'peer') _peerScope(play);
+    if (typeof member.heard === 'function') member.heard(play);
     else play();
   }
 }
 
 /** A note of `kind` at `pos`, starting at `at` on the audio clock. */
 export function soundLiveNote(/** @type {string} */ kind, /** @type {number} */ key, /** @type {number[]} */ pos, /** @type {number} */ at, /** @type {any} */ a = audio) {
-  const k = voiceKey(kind, key);
-  const samples = voiceSamples(kind, key);
-  if (!samples || !a.registerSamples(k, samples, VOICE_RATE)) return undefined;
-  return a.play3d(k, pos, LIVE_NOTE_VOLUME, { ...MUSIC_PROFILE, at });
+  const voice = registeredVoice(kind, key, a);
+  return voice ? a.play3d(voice, pos, LIVE_NOTE_VOLUME, { ...MUSIC_PROFILE, at }) : undefined;
 }
 
 /**
@@ -211,5 +204,4 @@ export function _resetLiveMusicForTests() {
   _joinable = [];
   _held = false;
   _playersNear = false;
-  _peerScope = (run) => run();
 }

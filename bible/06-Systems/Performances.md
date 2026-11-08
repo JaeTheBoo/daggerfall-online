@@ -19,11 +19,12 @@ bard knows A Simple Air (`STARTER_SONG`). The songbook keeps the rest, each with
 (`songbook.js`, the save's `songbook` slot). Collections lists them on the Songs page
 (`src/ui/collections/gatheredPart.js`).
 
-**The sheets** (`songSheets.js`). A song sheet is the music box's Sheet music item (`musicSheetRow.js`), its `message`
-`SONG_SHEET_BASE` (1000) plus the song's index. The box's tunes sit below that, so one Use handler reads both
-(`musicBox.js`). Read, a sheet teaches its song and is spent. If the song is known, the sheet is kept to sell. A foe of
-the player's own killing blow drops one at `SONG_SHEET_CHANCE` (1 in 40). It is a song of the province the player stands
-in or of anywhere, and a song not yet known three times in four (`songSheetFind`).
+**The sheets** (`songSheets.js`, its drop and read shared with the music box's in `src/systems/sheetDrop.js`). A song
+sheet is the music box's Sheet music item (`musicSheetRow.js`), its `message` `SONG_SHEET_BASE` (1000) plus the song's
+index. The box's tunes sit below that, so one Use handler reads both (`musicBox.js`). Read, a sheet teaches its song and
+is spent. If the song is known, the sheet is kept to sell. A foe of the player's own killing blow drops one at
+`SONG_SHEET_CHANCE` (1 in 40). It is a song of the province the player stands in (underground, its dungeon's) or of
+anywhere, and a song not yet known three times in four (`songSheetFind`).
 
 **Playing** (`instrumentPlay.js`). With an instrument up, the ninth hotbar key opens the songbook and the tenth stops a
 song. The songbook (`src/ui/songStage.js`) lists the songs near the player with a part free for the instrument held,
@@ -44,10 +45,10 @@ lane can show whole (`joinBar`). No sheet is needed to join.
 
 **The parts, in time.** Every part but the player's own is played from its score: each note is asked for
 `SCHEDULE_AHEAD_S` ahead on the audio clock, at its player's place (`audio.js` `play3d`'s `at`). Parts within
-`MUSIC_EARSHOT_M` (30 m) are heard and fall off as the peers' own sounds do, through the place's scope for them
-(`setPeerMusicScope`), so a place that hears the others quieter hears their songs so too. A part played below `PATCHY_BELOW` quality
-is patchy to the others: its notes drop as its quality falls (`notePlayed`). A free note, played with no song, reaches
-the others the moment it is struck.
+`MUSIC_EARSHOT_M` (30 m) are heard and fall off as the peers' own sounds do, through the place's scope for them (the
+peer's source carries it as `heard`, `peerMusic.js`), so a place that hears the others quieter hears their songs so too.
+A part played below `PATCHY_BELOW` quality is patchy to the others: its notes drop as its quality falls (`notePlayed`).
+A free note, played with no song, reaches the others the moment it is struck.
 
 **The room's music.** While a song is played within `MUSIC_HOLD_M` (20 m), the room's own music gives way. It fades once
 as the song begins, and the director's song returns when it ends (`src/scenes/performanceHost.js` `songsHoldMusic`).
@@ -75,36 +76,40 @@ short in a duel (`src/combat/pvpBuffs.js`).
 **Daggerfall's musicians** (`npcMusicians.js`, `musicianIds.js` `MUSICIAN_FLATS`). The lutist (182.51), the flutist
 (182.50), the flute player (182.37) and the drummer with the tambourine (182.52) stand in many interiors. Each standing
 one plays its instrument's part of the room's set, its sound over its feet. The interior publishes them every frame its
-flats tick (`src/scenes/interiorContext.js`). A Morrowind body never dresses one: its instrument is its picture
-(`src/characters/peopleBodies.js`).
+flats tick (`src/scenes/interiorContext.js`). A Morrowind body never dresses one: its instrument is its picture. Every
+body path asks the picture, not the role (`isMusicianFlat`: `src/characters/peopleBodies.js`, `rosterBodies.js`,
+`src/world/travellerSprites.js`), so a minstrel playing keeps its picture too.
 
 **The room's set** (`npcSongAt`). A room's NPCs begin a song every `NPC_SLOT_MS` (46 s) on the shared clock,
 `NPC_LEAD_MS` into the slot, and rest after it. The song is the room's and the slot's, so every NPC in a room plays the
-same song at the same bar and every player there hears the same moment. A room is named by its block and record, as
-every player names it. A band near the player holds the room's music through its rests too. While a player's own song
-is played near, the band rests and leaves the room to it.
+same song at the same bar and every player there hears the same moment. A room is named by its place's map pixel (off
+the scene's door), its block and its record, as every player names it, so one block in two towns plays two sets. A band
+near the player holds the room's music through its rests too. While a player's own song is played near, the band rests
+and leaves the room to it.
 
 **The minstrel.** The living world's minstrel plays its instrument, seeded by its name (`minstrelKindOf`). In its tavern
-evening it plays the room's set with the room's own musicians (`src/scenes/livingWorld/livingIndoors.js`). At the
-market it busks a set of its own (`src/systems/livingWorld/livingTown.js`). While it plays, it stands as Daggerfall's
-musician of its instrument. Spoken to, it offers the sheet of a song the player neither knows nor carries, for `SONG_SHEET_PRICE`
-(60 gold) (`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from
-a song's home finds it.
+evening it plays the room's set with the room's own musicians (`src/scenes/livingWorld/livingIndoors.js`). At the market
+it busks a set of its own (`src/systems/livingWorld/livingTown.js`). While it plays, it stands as Daggerfall's musician
+of its instrument. Spoken to, it offers the sheet of a song the player neither knows nor carries, for `SONG_SHEET_PRICE`
+(60 gold) (`src/scenes/livingWorld/minstrelOffer.js`). Its book holds every song, so a minstrel is how a bard far from a
+song's home finds it.
 
 ## Online
 
 **The pose** (`src/net/wire.js` `validPose`). It carries `ik` the instrument up, `in` the free notes played (a count
-times 16 and the last note), and the song: `ps` its index, `pp` the part, `pt` its start modulo `POSE_SONG_TS_MOD`, `pq`
-its quality in tens. Each is bounded and omitted with none up. A change goes out at once (`poseChanged`), the quality's
-too: a listener drops a pose that says nothing new, so a quality only on the heartbeat would never reach it. Another player's instrument is heard through `src/net/peer/peerMusic.js`. A note before their
-name shows they play a song (`src/ui/nameLayer.js`).
+times 16 and the last note; the count only grows, and is said only once a note follows a raise or a song), and the song:
+`ps` its index, `pp` the part, `pt` its start modulo `POSE_SONG_TS_MOD`, `pq` its quality in tens. Each is bounded and
+omitted with none up. A change goes out at once (`poseChanged`), the quality's too: a listener drops a pose that says
+nothing new, so a quality only on the heartbeat would never reach it. Another player's instrument is heard through
+`src/net/peer/peerMusic.js`. A note before their name shows they play a song (`src/ui/nameLayer.js`).
 
 **The shared clock** (`src/net/sharedClock.js`). The welcome sets it roughly. The relay then answers a ping in any room
 (`clk`, the Room's `_clockFrame`), and the clock takes the median of a burst of samples, each the relay's time less the
 round trip's middle (the Elite Breach's law, `src/net/eliteGates/egClock.js`). A relay before `CLOCK_RELAY_MIN` closes
 the socket on `clk`, so a client sends it none. Each ping wakes the room's relay, which a quiet room is let sleep
 between poses, so the pings go only while an instrument is up or another player's song is in earshot
-(`setSharedClockWanted`). A new room takes fresh samples, and the corrected offset stands until they come.
+(`setSharedClockWanted`). A new room takes fresh samples, and the corrected offset stands until they come. A welcome
+more than `ROUGH_OVERRULES_MS` from it overrules it: this machine's clock has moved.
 
 ## The hosts
 

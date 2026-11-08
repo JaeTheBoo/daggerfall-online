@@ -15,7 +15,7 @@ import { MUSIC_TUNES, tunesHeard, tuneCount, tuneName } from '../../systems/musi
 import { SONGS, STARTER_SONG } from '../../systems/instruments/songScores.js'; // INSTRUMENTS: the Songs part
 import { songsLearned, songCount } from '../../systems/instruments/songbook.js';
 
-/** The parts, in the switch's order after the codex and the cards: the character's three, then the account's. */
+/** The parts, in the switch's order after the codex and the cards: the character's four, then the account's. */
 export const GATHERED_PARTS = Object.freeze([
   wordPair('trophies', () => t('coll.part.trophies', 'Trophies')),
   wordPair('fish', () => t('coll.part.fish', 'Fish')),

@@ -7,11 +7,12 @@
 // and on its sheet: the table only grows at its end.
 import { INSTRUMENT_KINDS } from './instrumentIds.js';
 import { t } from '../textManager.js';
+import { POSE_SONG_MAX } from '../../net/wire.js';
 
 /** The parts a song has, in the instruments' order: a part is the instrument that plays it. */
 export const SONG_PARTS = INSTRUMENT_KINDS;
-/** The most songs the wire and a sheet can name. */
-export const SONG_INDEX_MAX = 250;
+/** The most songs the wire and a sheet can name: the pose's bound (net/wire.js). */
+export const SONG_INDEX_MAX = POSE_SONG_MAX;
 
 /**
  * One line read: its notes as `[step, key, steps held]`. Throws on a bar of the wrong length or a stray character, so

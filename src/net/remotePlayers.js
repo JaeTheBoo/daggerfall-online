@@ -74,7 +74,7 @@ import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound throu
 import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
 import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
 import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
-import { setPeerMusicScope, soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their songs through the place's scope
+import { soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their notes as the songs' engine plays them
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
 //
@@ -573,8 +573,7 @@ export class RemotePlayers {
     this._gatherSounds = new PeerGatherSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // PEER-ACTS: peer id -> their act's last state, its blows in the air - heard at them
     // INSTRUMENTS: peer id -> their free notes' count, each heard through this engine and the place's scope; their song
     // handed to the songs near me, heard through the same scope
-    this._music = new PeerMusic({ play: (kind, key, pos, at) => peerHeard(() => soundLiveNote(kind, key, pos, at, deps?.audio ?? undefined)) });
-    setPeerMusicScope(peerHeard);
+    this._music = new PeerMusic({ play: (kind, key, pos, at) => peerHeard(() => soundLiveNote(kind, key, pos, at, deps?.audio ?? undefined)), heard: peerHeard });   // INSTRUMENTS: their songs through the place's scope
     this._riding = new Map();
     this._onFoot = new Set();    // AUDIT DISC7 B4: peer ids last seen on foot - their next mount is a mount (the neigh soon after)    // RIDE-SOUND: peer id -> { anim: RidingAnimator, rd } - the mounted peer's hooves
     this._forge = createPeerForge(renderer);   // a forge-drawn class sprite's weapon glow and body points

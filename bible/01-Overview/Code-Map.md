@@ -87,7 +87,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | Hunt (HUNTERS-MARK: the trophies, what a character gathered) | `systems/hunt/`, and `net/huntLaw.js`, `net/huntBook.js`, `scenes/huntersMark.js` |
 | HUD (classic) | `ui/hud/` |
 | Iliac Hand | `systems/iliac/`, `net/iliac/` |
-| Instruments (the bard's Lute, Flute, Recorder, Tambourine) | `systems/instruments/` - and loose: `ui/instrumentKeys.js` |
+| Instruments (the bard's Lute, Flute, Recorder, Tambourine) | `systems/instruments/` - and loose: `ui/instrumentKeys.js`, `systems/sheetDrop.js` (the sheets' steps, the music box's too) |
 | Ink maps | `ui/ink/` |
 | Interiors | `world/interior/` |
 | Intro | `ui/intro/` |

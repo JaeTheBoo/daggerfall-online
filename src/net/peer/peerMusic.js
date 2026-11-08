@@ -6,25 +6,27 @@
 // bars with every other part. The first sight of a peer replays nothing.
 import { INSTRUMENT_KINDS } from '../../systems/instruments/instrumentIds.js';
 import { SONG_PARTS } from '../../systems/instruments/songScores.js';
-import { PERFORM_TS_MOD } from '../../systems/instruments/instrumentPlay.js';
+import { POSE_SONG_TS_MOD } from '../wire.js';
 import { setMusicSource, soundLiveNote } from '../../systems/instruments/liveMusic.js';
 import { sharedNowMs } from '../sharedClock.js';
 
 /** An instrument is played this far over the feet, m: at the hands. */
 export const PEER_INSTRUMENT_HEIGHT_M = 1.2;
 
-/** A song's start said modulo PERFORM_TS_MOD, as a shared time: the one nearest `nowMs`. Pure. */
+/** A song's start said modulo POSE_SONG_TS_MOD, as a shared time: the one nearest `nowMs`. Pure. */
 export function unwrapStart(/** @type {number} */ said, /** @type {number} */ nowMs) {
-  const wrap = PERFORM_TS_MOD;
+  const wrap = POSE_SONG_TS_MOD;
   const start = nowMs - (((nowMs % wrap) + wrap) % wrap) + said;
   return start - nowMs > wrap / 2 ? start - wrap : nowMs - start > wrap / 2 ? start + wrap : start;
 }
 
 export class PeerMusic {
-  /** @param {{ play?: Function, now?: () => number }} [o] */
-  constructor({ play = soundLiveNote, now = sharedNowMs } = {}) {
+  /** `heard` the place's scope a peer's song plays through (net/peer/peerFx.js peerHeard).
+   *  @param {{ play?: Function, now?: () => number, heard?: ((run: () => any) => any) | null }} [o] */
+  constructor({ play = soundLiveNote, now = sharedNowMs, heard = null } = {}) {
     this.play = play;
     this.now = now;
+    this.heard = heard;
     /** @type {Map<string, { in: number }>} */
     this.peers = new Map();
   }
@@ -44,7 +46,7 @@ export class PeerMusic {
     if (kind && part && shown.ps >= 1 && Number.isInteger(shown.pt)) {
       setMusicSource(`peer:${id}`, {
         who: 'peer', song: shown.ps - 1, part, startMs: unwrapStart(shown.pt, this.now()), pos,
-        quality: Number.isInteger(shown.pq) ? shown.pq / 100 : 1,
+        quality: Number.isInteger(shown.pq) ? shown.pq / 100 : 1, heard: this.heard,
       });
     } else setMusicSource(`peer:${id}`, null);
   }

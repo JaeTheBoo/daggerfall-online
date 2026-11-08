@@ -91,11 +91,12 @@
  },
  {
   "name": "SHEET-never-spent",
-  "file": "src/systems/instruments/songSheets.js",
-  "old": "  if (i >= 0) list.splice(i, 1);\n  return { kind: 'text', text: SONG_SHEET_TEXT.learned",
-  "new": "  return { kind: 'text', text: SONG_SHEET_TEXT.learned",
+  "file": "src/systems/sheetDrop.js",
+  "old": "  if (i >= 0) list.splice(i, 1);",
+  "new": "",
   "tests": [
-   "test/systems/instruments/songs.test.js"
+   "test/systems/instruments/songs.test.js",
+   "test/systems/musicbox.test.js"
   ]
  },
  {
@@ -110,19 +111,20 @@
  {
   "name": "SHEET-new-share-unread",
   "file": "src/systems/instruments/songSheets.js",
-  "old": "rolls() < SONG_SHEET_NEW_SHARE",
-  "new": "rolls() < 0",
+  "old": "pool.filter((song) => !knowsSong(song.key)), SONG_SHEET_NEW_SHARE, rolls)",
+  "new": "pool.filter((song) => !knowsSong(song.key)), 0, rolls)",
   "tests": [
    "test/systems/instruments/songs.test.js"
   ]
  },
  {
   "name": "SHEET-body-twice",
-  "file": "src/systems/instruments/songSheets.js",
-  "old": "if (!entity || typeof entity !== 'object' || _rolled.has(entity)) return null;",
+  "file": "src/systems/sheetDrop.js",
+  "old": "if (!entity || typeof entity !== 'object' || rolled.has(entity)) return null;",
   "new": "if (!entity || typeof entity !== 'object') return null;",
   "tests": [
-   "test/systems/instruments/songs.test.js"
+   "test/systems/instruments/songs.test.js",
+   "test/systems/musicbox.test.js"
   ]
  },
  {
@@ -254,8 +256,8 @@
  {
   "name": "CLOCK-rough-over-fine",
   "file": "src/net/sharedClock.js",
-  "old": "  if (!_fine && Number.isFinite(offsetMs)) _offset = offsetMs;",
-  "new": "  if (Number.isFinite(offsetMs)) _offset = offsetMs;",
+  "old": "if (!Number.isFinite(offsetMs) || (_fine && Math.abs(offsetMs - _offset) <= ROUGH_OVERRULES_MS)) return;",
+  "new": "if (!Number.isFinite(offsetMs)) return;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -317,8 +319,8 @@
  {
   "name": "NPC-unstood-plays",
   "file": "src/systems/instruments/npcMusicians.js",
-  "old": "room && person?.standBatch ? musicianKindOf(",
-  "new": "room ? musicianKindOf(",
+  "old": "const plays = !!room && !!person?.standBatch;",
+  "new": "const plays = !!room;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -353,8 +355,8 @@
  {
   "name": "AUDIT-raise-keeps-count",
   "file": "src/systems/instruments/instrumentPlay.js",
-  "old": "  freeCount = 0;   // the others' count of my free notes starts again with the instrument (none heard twice)\n",
-  "new": "",
+  "old": "  freeSaid = false;\n  return kind;",
+  "new": "  return kind;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -380,8 +382,8 @@
  {
   "name": "AUDIT-peer-unscoped",
   "file": "src/systems/instruments/liveMusic.js",
-  "old": "    if (member.who === 'peer') _peerScope(play);",
-  "new": "    if (false) _peerScope(play);",
+  "old": "    if (typeof member.heard === 'function') member.heard(play);",
+  "new": "    if (false) member.heard(play);",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
@@ -409,6 +411,79 @@
   "file": "src/ui/songStage.js",
   "old": "Math.round(100 * Math.max(0, Math.min(1, 1 - left / songSeconds(perf.song))))",
   "new": "Math.round(100 * (1 - left / songSeconds(perf.song)))",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "SHEET-share-ignored",
+  "file": "src/systems/sheetDrop.js",
+  "old": "fresh.length && rolls() < share ? fresh : pool",
+  "new": "fresh.length && rolls() < 0 ? fresh : pool",
+  "tests": [
+   "test/systems/instruments/songs.test.js",
+   "test/systems/musicbox.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-dungeon-pixel-ignored",
+  "file": "src/systems/instruments/songSheets.js",
+  "old": "const at = here?.underground ?? here;",
+  "new": "const at = here;",
+  "tests": [
+   "test/systems/instruments/songs.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-clock-never-overruled",
+  "file": "src/net/sharedClock.js",
+  "old": "if (!Number.isFinite(offsetMs) || (_fine && Math.abs(offsetMs - _offset) <= ROUGH_OVERRULES_MS)) return;",
+  "new": "if (!Number.isFinite(offsetMs) || _fine) return;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-count-restarts",
+  "file": "src/systems/instruments/instrumentPlay.js",
+  "old": "  freeSaid = false;\n  return kind;",
+  "new": "  freeSaid = false;\n  freeCount = 0;\n  return kind;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-room-no-place",
+  "file": "src/systems/instruments/npcMusicians.js",
+  "old": "return _here == null ? _room : `${_here}:${_room}`;",
+  "new": "return _room;",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-room-left-any",
+  "file": "src/systems/instruments/npcMusicians.js",
+  "old": "  if (_room === key) setInteriorMusicRoom(null);",
+  "new": "  setInteriorMusicRoom(null);",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-peer-source-unscoped",
+  "file": "src/net/peer/peerMusic.js",
+  "old": "shown.pq / 100 : 1, heard: this.heard,",
+  "new": "shown.pq / 100 : 1,",
+  "tests": [
+   "test/systems/instruments/livemusic.test.js"
+  ]
+ },
+ {
+  "name": "AUDIT2-musician-bodied",
+  "file": "src/characters/rosterBodies.js",
+  "old": "  if (role === 'beggar' || (picture && isMusicianFlat(picture.archive, picture.record))) return null;",
+  "new": "  if (role === 'beggar') return null;",
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]

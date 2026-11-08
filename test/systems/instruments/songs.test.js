@@ -255,7 +255,12 @@ test('SHEET4: TAMRIEL-WIDE - a sheet found past the Bay is that province\'s: eac
   const morrowind = provinces.find((p) => p.key === 'Morrowind');
   const [mx, my] = pictureToBay(...morrowind.label);
   assert.equal(sheetProvince({ lairHere: () => ({ px: Math.floor(mx), py: Math.floor(my) }) }), 'Morrowind');
-  assert.equal(sheetProvince({ lairHere: () => ({ underground: true }) }), 'Morrowind', 'underground: the last province known');
+  const hammerfell = provinces.find((p) => p.key === 'Hammerfell');
+  const [hx, hy] = pictureToBay(...hammerfell.label);
+  const dungeon = { lairHere: () => ({ underground: { px: Math.floor(hx), py: Math.floor(hy), name: 'a lair', region: -1 } }) };
+  assert.equal(sheetProvince(dungeon), 'Hammerfell', 'underground: the dungeon\'s own pixel (dungeonContext.js lairHere)');
+  assert.equal(sheetProvince({ lairHere: () => null }), 'Hammerfell', 'no word: the last province known');
+  assert.equal(sheetProvince({ lairHere: () => ({ px: Math.floor(mx), py: Math.floor(my) }) }), 'Morrowind');
   _resetSongbookForTests();
   const me = { items: [] };
   songSheetForKill({}, { player: () => me, say: () => {}, lairHere: () => ({ px: Math.floor(mx), py: Math.floor(my) }) }, () => 0);

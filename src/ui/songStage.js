@@ -235,13 +235,15 @@ export function createSongStage({ doc = globalThis.document, now = () => Date.no
       });
       const toStart = (perf.startMs - nowMs) / 1000;
       const left = Math.max(0, (performanceEndMs(perf) - nowMs) / 1000);
-      head.textContent =
+      const heading =
         toStart > 0
           ? t('song.lane.soon', '{song} - {part}. Starts in {n}.', { song: perf.song.title, part: partName(perf.part), n: Math.ceil(toStart) })
           : t('song.lane.playing', '{song} - {part} - {q}%', {
               song: perf.song.title, part: partName(perf.part), q: Math.round(performanceQuality(perf) * 100),
             });
-      barFill.style.width = `${Math.round(100 * Math.max(0, Math.min(1, 1 - left / songSeconds(perf.song))))}%`;
+      if (head.textContent !== heading) head.textContent = heading;
+      const width = `${Math.round(100 * Math.max(0, Math.min(1, 1 - left / songSeconds(perf.song))))}%`;
+      if (barFill.style.width !== width) barFill.style.width = width;
       const notes = laneNotes(perf, nowMs);
       while (pool.length < notes.length) pool.push(make('div', 'song-note', null));
       const travel = LANE_H - 10;
