@@ -479,13 +479,17 @@ def loincloth(body, mats, name, long=False):
                                fold_depth=0.12, panels=[(-0.42, 0.42), (math.pi - 0.42, math.pi + 0.42)])]
 
 
-def skirt(body, mats, name, top=WAIST_Z - 0.02, hem=0.1, flare=0.1, folds=12, belted=False, slit=False, ease=0.012):
+LONG_SKIRT = dict(hem=0.30, flare=0.0, folds=11, fold_depth=0.13, fall=0.98, ease=0.008)   # the long skirt's cut
+
+
+def skirt(body, mats, name, top=WAIST_Z - 0.02, hem=0.1, flare=0.1, folds=12, belted=False, slit=False, ease=0.012,
+          fold_depth=0.18, fall=0.95):
     """A skirt hung from the waist (or the hips) to `hem`, flaring, folded; `belted` buckled at its top, `slit` open up
-    one side."""
+    one side; `fold_depth` and `fall` as the drape's (drape.Skirt)."""
     import drape
     panels = [(-math.pi + 0.35, math.pi - 0.05)] if slit else None
     out = [drape.Skirt(name, mats, top, hem, ease=ease, flare=flare, folds=folds, panels=panels,
-                       cinch=0.004 if belted else None)]   # a belt draws its top in to the waist
+                       cinch=0.004 if belted else None, fold_depth=fold_depth, fall=fall)]   # a belt cinches its top
     return out + (belt(body, mats, f'{name}_belt', z=top - 0.005) if belted else [])
 
 
@@ -667,8 +671,10 @@ def _wardrobe():
     add('breeches', lambda b, m: pants(b, m, 'breeches', 'calf', baggy=0.013))
     add('tights', tights)
     add('short_skirt', lambda b, m: skirt(b, m, 'short_skirt', top=HIP_Z + 0.02, hem=0.62, flare=0.04, folds=9))
-    add('long_skirt', lambda b, m: skirt(b, m, 'long_skirt', belted=True))
-    add('long_skirt_slit', lambda b, m: skirt(b, m, 'long_skirt_slit', belted=True, slit=True))
+    # a long skirt as Daggerfall's townswomen wear it: fitted to the hips, falling straight to the lower calf, so a
+    # stride steps out from under its hem instead of tenting it; soft folds, never flared
+    add('long_skirt', lambda b, m: skirt(b, m, 'long_skirt', belted=True, **LONG_SKIRT))
+    add('long_skirt_slit', lambda b, m: skirt(b, m, 'long_skirt_slit', belted=True, slit=True, **LONG_SKIRT))
     add('wrap', lambda b, m: skirt(b, m, 'wrap', top=HIP_Z, hem=0.66, flare=0.04, folds=7))
     add('casual_cloak', lambda b, m: cloak(b, m, 'casual_cloak'))
     add('casual_cloak_hooded', lambda b, m: cloak(b, m, 'casual_cloak_hooded', hooded=True))

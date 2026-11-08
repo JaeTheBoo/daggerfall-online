@@ -98,6 +98,13 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   big, so a head reads on a sprite. Its metal is grey for the game to dye, graded as a bow's metal is
   (`BOW_METAL_GRADE`), its gold and its orbs too. Its wraps, braids and fur are its armour's strap leather, and
   daedric's core its armour's glow. The wood staffs keep their bows' woods (`bows.py` `WOODS`).
+- **A mace, a flail and a warhammer a metal.** Each is the first-person forge's own make, at its own size
+  (`tools/sprite-forge/blunts3p.py`). So one weapon is seen from either view (`fpmaces.py`, `flails.py` `MAKES`,
+  `fpwarhammers.py`). Each haft ends below the right fist in a cap, as the metal's battleaxe's does
+  (`gear.py` `AXE_BUTTS`). A mace's haft runs on 18 cm past the fist, so the second fist in the sword's attack holds
+  it. It wears the dressing it has just over the fist: a wrap, a sheath or braided leather. A warhammer is held 12 cm
+  under the first person's upper hand. So it reaches no farther than the class axe, and its face is on the side of a
+  battleaxe's broad bit, which leads the axe's blows.
 - **The crossbow.** Each of the six crossbows is the owner's own model (`models/crossbows.blend`, `xbow_<metal>.*`),
   in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. The left fist holds it
   near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
@@ -286,9 +293,9 @@ both bodies, in the bow's place. A look that draws a bow is composed again with 
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
-Each metal's sword and battleaxe becomes a layer of its own on both bodies once the owner approves it (`sword_iron`,
-`layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Iron's sword is so far. Each is drawn in every animation its class weapon
-is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. A
+Each metal's sword and battleaxe is a layer of its own on both bodies (`sword_iron` .. `sword_daedric`, `axe_iron` ..
+`axe_daedric`, `layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Each is drawn in every animation its class weapon is drawn
+in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. A
 dressed look holds them (below).
 
 Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
@@ -296,6 +303,20 @@ class sword is, in every animation the sword is drawn in, on both bodies. It is 
 that metal (`fpdaggers.py`) at its own size, so one dagger is seen from either view, in its long sword's colours
 (`fpdaggers.py` `TONE`) and never dyed. A dressed look holds one (below). `layers.py --layers dagger_iron --anims
 walk,attack_sword,hurt,idle,spell,death,fallen,parry,warcry,breathe` renders one, about seven minutes a body.
+
+Each metal's mace, flail and warhammer is a layer on both bodies (`mace_iron` .. `warhammer_daedric`, `blunts3p.py`
+`LAYERS`). Daggerfall holds a mace in either hand and a flail or a warhammer in both (DFU
+`ItemEquipTable.GetItemHands`; the item templates' `isOneHanded`). So the mace is held where the class sword is, in
+the sword's animations. The flail and the warhammer are held where the class axe is, in the axe's. Each keeps its
+metal's own colours and is never dyed, as its sword and dagger are. Its head is its metal (`metals.py` `LOOK`).
+Elven's is gold, adamantium's dark steel in a pale steel sleeve banded gold, daedric's black round a deep red core
+(`blunts3p.py` `TONE`). Its fittings and grip are its sword's, its wood brown.
+
+A flail's chain does not swing with the frames: it keeps one rest pose (`blunts3p.py` `CHAIN`). It leaves the
+ferrule's eye 40 degrees off the handle and curls 40 more. So in the carry the ball hangs below the handle's end, and
+in a blow it stands out from the handle. At a sprite's size it never reads as a mace's head. A held weapon drawn
+past its animation's cell has a cell of its own, as a worn one does (`forgeLooks.json` `cells`). A warhammer's
+head in the carry is one. No look carries one of these weapons yet.
 
 ## A person drawn in what they wear
 
@@ -339,6 +360,9 @@ garment's design is the forge's own.
   it, and over the feet only where its hem reaches the ankle. Its waist hugs the waist: its top rows are neither
   widened nor smoothed toward the hips below. A belt or a cord draws a skirt's top in (`cinch`), and a gown's is
   gathered close. A robe is heavy wool: it falls back in sooner below a knee (`fall`), with a small flare.
+- **The long skirt** (`clothes.py` `LONG_SKIRT`) is cut as Daggerfall's townswomen wear theirs: fitted to the hips
+  and seat, falling straight to the lower calf with no flare, its folds soft. A stride steps out from under its hem, where
+  a hem to the ground would have to cover the back foot and tent. The slit skirt is cut the same.
 - **Cloaks** are cloth (`cloth.py`). A cloak is cut flat, a share wider at its hem than across its shoulders
   (`fullness`), and sewn round the foot of the neck. Its yoke lies on the shoulders at every key, each column laid as
   a chain from the collar, so it covers them; its foot lies on the shoulder blades, so it hangs between the arms
@@ -918,8 +942,11 @@ body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossb
 
 `--anims walk,attack_sword,attack_axe,hurt,idle,spell,death,fallen,parry,warcry,breathe --layers sword_iron,axe_iron`
 renders each metal's sword and axe (`SWORD_LAYERS`, `AXE_LAYERS`), held and sized as the class weapon is
-(`Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body. A sword is drawn in the
+(`layers.py` `HELD`, `Bare.arm_held`), in its metal's own colours. All twenty take under an hour a body. A sword is drawn in the
 one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
+
+`--layers mace_iron,flail_iron,warhammer_iron` with the same `--anims` renders those (`blunts3p.py`), each held as
+`layers.py` `HELD` says. All thirty take about an hour and a quarter a body.
 
 `--anims walk_staff,attack_staff,hurt_staff,idle_staff,spell` renders the staff's animations. A new
 animation's cell is set by its first run, so that run holds the widest layers: the staff and the spark.
@@ -997,6 +1024,9 @@ tables and sizes are read as they are.
   back with the far leg behind it
 - `tools/sprite-forge/daggers3p.py` - each metal's dagger in the third person; `test/systems/studioArt/forge_daggers.test.js`
   - its layers drawn where the sword is, and its strips and first-person frames in the folder
+- `tools/sprite-forge/blunts3p.py` - each metal's mace, flail and warhammer in the third person;
+  `test/systems/studioArt/forge_blunts.test.js` - the hands that hold them, their layers drawn where the class sword
+  or axe is, and their strips in the folder
 - `test/systems/studioArt/forge_wardrobe.test.js` - every clothing template's garments, the variants, the armour's
   sets, and the worn look's rules
 - `src/systems/studioArt/studioArt.js` `FORGE_FOLDER`, `isForgeRender`; `src/systems/textureReplacement.js` (an
@@ -1031,8 +1061,8 @@ tables and sizes are read as they are.
 
 - A player's or a peer's look by what they wear (`wornLook`) and their race (`forgeRaceOf`) is not drawn yet: their
   sprite is still their class's archive. The layers, their order, dye and skins, and the look stand ready.
-- A worn sword or great sword is the class sword's hilt in every metal, as the held third-person sword is, and a
-  worn axe the class axe. Each metal's own waits on its third-person weapon.
+- A worn sword or great sword is the class sword's hilt in every metal, and a worn axe the class axe. Each metal's
+  held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
@@ -1060,8 +1090,10 @@ tables and sizes are read as they are.
   archives (`forge.py`), which the game no longer wears.
 - Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
 - Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.
-- The dagger, the mace, the flail and the warhammer have no third-person model yet: only the first-person forge
-  makes them (`fpdaggers.py`, `maces.py`, `flails.py`, `fpwarhammers.py`).
+- No look carries a metal's dagger, mace, flail or warhammer yet. A flail's chain keeps one rest pose in every
+  frame; swung by each frame's motion, it would trail the blow.
+- The Light Flail (`src/combat/rriEnemyEquipment.js`) is held in one hand and drawn with the flail's sheet. Its
+  third person would be the flail held where the class sword is; no layer draws it yet.
 - The game plays only the death. The parry, war cry and breathing are rendered, but no foe wears them yet: a live
   foe's billboard would switch to its own archive for them (`batch.archive`), as a parry's zero-damage hit, a foe's
   first sight of the player and its idle call for.
