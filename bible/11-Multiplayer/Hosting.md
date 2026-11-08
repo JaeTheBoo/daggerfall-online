@@ -124,6 +124,12 @@ ssh BOX "grep '^GS_GRANT_PUBLIC_KEY=' /srv/dfo/beta/secrets/gs.env" | ssh VPS ba
 it with nothing changed. Until it runs, the service refuses each batch, the game server holds the batches and tries
 again, and saves are judged as if no grant was sent.
 
+**The pass key.** The relay vouches for each player's relay id to the game server with `GS_PASS_KEY`, 32 bytes as
+hex (`Server-Combat.md`, The seat's relay id). `beta-stack.sh` makes it in `relay.env` when there is none and writes
+the game server's copy into `gs.env` from it on every run, so the two never differ. Neither file leaves the dedicated
+box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
+seals no pass, so the game server names no seat.
+
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
 home on the relay, and the home writes to the vault rarely. A change to gold, items or the level goes within 2 s, in
@@ -248,14 +254,20 @@ flagged, cut or logged past its record. The tool prints a table and exits non-ze
 The cheats are god mode, a blow too far or too fast, a take too far or just after a jump, a cast not in the book, a
 carried spell, an item's cast with no item, guard claims, a companion's blow with no companion, arrows past the
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
-ask and forged loot claims. One more bot sends a malformed `vit`, `gift`, `ally` and `cast` with `it`, and each
-closes with 4002. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+ask and forged loot claims. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+
+One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
+second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs it. The third says the
+same token again, and the server closes it with 4001. Then the bot sends a malformed `vit`, `gift`, `ally` and `cast`
+with `it`, and each closes with 4002.
 
 With no target the bots join a game server in their own process, set as the beta sets it
-(`test/server/gameserver_cheatbots.test.js`). On the beta each bot is a real account. The load key signs it up,
-registers its handle and makes its realm character with the kit's first save. `~/.dfo-load/gsbots-<host>.jsonl` keeps
-them for the next run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game
-server's journal for the run's window, which the run prints:
+(`test/server/gameserver_cheatbots.test.js`). That server has a pass key of its own, and the tool seals each bot's
+pass with it, as the relay does. On the beta each bot is a real account, and with no pass it plays named nobody. The
+load key signs it up, registers its handle and makes its realm character with the kit's first save. Each join takes a
+fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
+run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
+the run's window, which the run prints:
 
 ```sh
 set -a; . /root/bench/load.env; set +a

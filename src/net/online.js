@@ -133,6 +133,7 @@ import { t } from '../systems/textManager.js';   // L10N4: the HUD line's words 
 import { relaySupportsWorldWide } from './wire.js';   // AUDIT RELEASE R2: a relay that reads a pixel past the Bay in a staff destination, an arch's site and a headstone's row
 import { MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y } from '../formats/mapsTables.js';   // AUDIT RELEASE R2: the Bay's own map, all an older relay reads
 import { gsAddressOf } from './gsAddress.js';
+import { gsPassOf } from './gsPass.js';
 
 /** AUDIT RELEASE R2 (bible/01-Overview/audits/Audit-Release-R2.md): is a pixel on the Bay's own map - all a relay before the
  *  world-wide one (relaySupportsWorldWide) reads in a staff destination, an Elite arch's site or a headstone's row; it
@@ -957,6 +958,7 @@ export class OnlineSession {
     this._known = new Map();      // SLAM9: id -> { name, look } of every introduction this session has had, bounded at KNOWN_MAX - a stranger this session once knew is stood as itself
     this.host = null;             // WORLD1: the room's host, the relay's word; null until the welcome
     this.gsAt = null;             // the game server that runs the dungeons' foes, as my room's welcome names it (gsShadowHost.js joins it)
+    this.gsPass = null;           // { room, pass }: the relay's word to that server that my id is mine in that room (gsPass.js)
     this.onHost = null;           // (id, mine) => void: the host changed
     this.onWorld = null;          // (world) => void: the welcome carried the room's memory, or the host published one after it (AUDIT WORLD34 C1)
     this.clockOffsetMs = 0;       // WORLD5: the relay's clock minus this machine's, from the welcome - the shared world time is read through it
@@ -3698,7 +3700,7 @@ export class OnlineSession {
       // coarse and holding the room; a relay before COST-2, or a node of one cell, says no more than the room itself
       { const n = isCellRoom(room) ? nodeOfCells(m.cells) : null; const cover = n && isCoarseNode(n) && coversCell(n, room) ? n : null; if (primary) this._cover = cover; else { const h = this._halo.get(room); if (h) h.cover = cover; } }
       if (primary) keepCacheProof(room, m.cp);   // AUDIT AURUM-CACHES E1: the relay's word that I stood in this dungeon
-      if (primary) this.gsAt = gsAddressOf(m.gs);
+      if (primary) { this.gsAt = gsAddressOf(m.gs); this.gsPass = gsPassOf(m, room); }
       if (primary) this.claim = false;   // ONE-SEAT: the hub took the claim - a reconnect from here on is a reconnect
       // SLAM12 (AUDIT SLAM): THE BACKOFF IS RESET HERE, BY THE WELCOME, AND NOT BY THE SOCKET OPENING. A full room's
       // CLOSE_BUSY arrives AFTER the socket opens (the relay's hello gate), so a reset at `onopen` undid the hard

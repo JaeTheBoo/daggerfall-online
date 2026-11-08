@@ -103,7 +103,8 @@ export class GsBot {
   /**
    * @param {{ name: string, url: string, token: () => Promise<string|null>|string|null, room: string, level: any,
    *   sheet: { maxHealth: number, maxMagicka: number, maxFatigue: number }, stats: object, copy?: any,
-   *   WebSocketImpl?: any, rid?: string }} o
+   *   WebSocketImpl?: any, rid?: string, pass?: ((rid: string) => Promise<string|null>)|null }} o
+   *   `pass` seals the relay's pass for the bot's id where the harness holds the relay's key (src/net/gsPass.js).
    */
   constructor({
     name,
@@ -116,10 +117,14 @@ export class GsBot {
     copy = null,
     WebSocketImpl = globalThis.WebSocket,
     rid = null,
+    pass = null,
   }) {
     this.name = name;
     this.url = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
     this.token = token;
+    this.passOf = pass;
+    /** The hello this bot said, kept so a scenario can say it again. */
+    this.said = null;
     this.room = room;
     this.level = level;
     this.stats = stats;
@@ -174,13 +179,14 @@ export class GsBot {
       welcome: null,
       close: null,
       sent: {},
+      ids: [],
     };
   }
 
   /** Opens the socket and says hello; resolves with the welcome, or rejects with the close that came first. */
   join(hello = {}) {
     return new Promise((resolve, reject) => {
-      Promise.resolve(this.token()).then((tok) => {
+      Promise.all([this.token(), this.passOf?.(this.rid) ?? null]).then(([tok, pass]) => {
         if (!tok) return reject(new Error('no token'));
         const ws = new this.WS(this.url);
         this.ws = ws;
@@ -192,7 +198,17 @@ export class GsBot {
             swimming: this.stats.swimming,
             jump: 1,
           };
-          ws.send(JSON.stringify({ t: 'hello', tok, room: this.room, id: this.rid, stats, vt: 1, ...hello }));
+          this.said = {
+            t: 'hello',
+            tok,
+            room: this.room,
+            id: this.rid,
+            stats,
+            vt: 1,
+            ...(pass ? { pass } : {}),
+            ...hello,
+          };
+          ws.send(JSON.stringify(this.said));
         };
         ws.onmessage = (e) => {
           const frame = JSON.parse(String(e.data));
@@ -216,10 +232,36 @@ export class GsBot {
     });
   }
 
+  /**
+   * Says the same hello again on a socket of its own, with `extra` over it, and leaves the bot's own socket as it is.
+   * Answers `{ welcome }`, `{ close: { code, reason } }` when the server closed it first, or `{ none: true }`.
+   */
+  helloAgain(extra = {}) {
+    return new Promise((resolve) => {
+      const ws = new this.WS(this.url);
+      let wait = null;
+      const done = (answer) => {
+        if (!wait) return;
+        clearTimeout(wait);
+        wait = null;
+        if (ws.readyState <= 1) ws.close(1000, 'leaving');
+        resolve(answer);
+      };
+      wait = setTimeout(() => done({ none: true }), WELCOME_WAIT_MS);
+      ws.onopen = () => ws.send(JSON.stringify({ ...this.said, ...extra }));
+      ws.onmessage = (e) => {
+        if (JSON.parse(String(e.data)).t === 'welcome') done({ welcome: true });
+      };
+      ws.onclose = (e) => done({ close: { code: e?.code ?? 0, reason: String(e?.reason ?? '') } });
+      ws.onerror = () => {};
+    });
+  }
+
   _heard(frame) {
     const seen = this.seen;
     seen.frames[frame.t] = (seen.frames[frame.t] ?? 0) + 1;
     if (frame.t === 'welcome') seen.welcome = frame;
+    else if (frame.t === 'id') seen.ids.push({ id: frame.id ?? null, ok: frame.ok });
     else if (frame.t === 'flag') seen.flags.push(frame.why);
     else if (frame.t === 'fix') this._fix(frame);
     else if (frame.t === 'foes') this._foes(frame.data);

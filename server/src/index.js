@@ -362,7 +362,7 @@ import { flushAtDrain } from './drainWindows.js';   // COST-1: a drained room le
 import { grantGate, grantModeOf, GRANT_MODES, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
 import { newGrantMeasure, foldGrantAsk, foldGrantTally, grantMeasureBatch, sealGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_POST_MS, GRANT_RELAY_READER, grantMeasureDue } from '../../src/net/grantMeasure.js';   // GRANT2: and its measure, to the service
 import { foeStatsRefusal } from '../../src/net/foeBounds.js';   // FOE-BOUNDS: the most health a streamed foe can legally have (GRANT9's strip reads it)
-import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
+import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField, gsPassFor } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
 import { seatOf, seatElder, seatStreams, seatTraffic, seatSilent, seatHeardAt, seatInAt, othersInOf } from '../../src/net/seatLive.js';   // FIELD BUGS 2026-10-18d SEAT-LIVE: a dungeon room's seat is a live socket's
 import { FOES_STALE_MS } from './relay.js';   // SEAT-LIVE: the seat's staleness, the page's own (net/wire.js)
 import { FOES_FULL_MS, isRoomKey } from './relay.js';   // FOES-HOLD: a held sender still streaming; AUDIT FOES-HOLD 1: its beat's key
@@ -3478,7 +3478,7 @@ export class Room {
     // this room must remember it, so the set sweeps itself rather than
     // needing a cron that can silently stop running (F9's lesson, one
     // system over).
-    const sig = m.tok.slice(m.tok.lastIndexOf('.') + 1);
+    const sig = _b64url.encode(_b64url.decode(m.tok.slice(m.tok.lastIndexOf('.') + 1)));   // by its bytes: the text's last character holds bits a reader drops, so one signature has many spellings
     for (const [k, until] of this._spent) { if (until > nowS) break; this._spent.delete(k); }   // SCALE2b: from the oldest, stopping at the first still good - spent tokens arrive in about the order they expire, so a hello no longer walks the whole map
     if (this._spent.has(sig)) return { error: 'token spent' };
     // A BOUND, because a map that only grows is a room that eventually
@@ -4008,7 +4008,7 @@ export class Room {
       // SRV-N / SLAM13 (AUDIT SLAM A5): the relay's VERSION rides it (`v`, last), so a client can tell a restarted relay from the one it was talking to, and one built against another law can say so
       const gm = streamsFoes(a.key) ? this._grantWelcome() : '';   // GRANT2: the spawn grants' mode, a cell's (GRANT4: and a world room's)
       const rf = (isCellRoom(a.key) && this._refereesPoses() ? ',"rf":1' : '') + cellsWelcome(a);   // SCALE5b: this cell judges the poses that reach it - a halo's at their full rate; COST-2 (b): and the fine cells this socket covers (`cells`)
-      const welcome = `{"t":"welcome","id":${JSON.stringify(m.id)},"peers":${JSON.stringify(roster)},"host":${JSON.stringify(host)}${ow},"world":${world ?? 'null'},"now":${Date.now()},"v":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,"ly":${a.ly}` : ''}${gsWelcomeField(this.env)}}`;   // SCALE5d: and which layer of the place this is; and the game server that runs the dungeons' foes
+      const welcome = `{"t":"welcome","id":${JSON.stringify(m.id)},"peers":${JSON.stringify(roster)},"host":${JSON.stringify(host)}${ow},"world":${world ?? 'null'},"now":${Date.now()},"v":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,"ly":${a.ly}` : ''}${gsWelcomeField(this.env, await gsPassFor(this.env, who, a.key, m.id))}}`;   // SCALE5d: and which layer of the place this is; and the game server that runs the dungeons' foes, with the relay's pass for this seat's id
       if (!this._send(ws, welcome)) return;
       // AUDIT SCALE II R1-1: `_rfSaid` IS WHAT EVERY SOCKET OF THE SECOND WIRE WAS LAST TOLD - a welcome tells its own
       // socket alone. It was set here from the welcome's word, so a referee begun since the last pose (a Wild zone fighter,

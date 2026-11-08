@@ -119,3 +119,16 @@ test('gsDigest: a leave line with every part', () => {
   assert.equal(LOCAL.filter((l) => l.endsWith(tail)).length, 1, 'the tail is a line the local run wrote');
   assert.equal(readLeave('not a leave line'), null);
 });
+
+test('gsDigest: the identity lines name their seat', () => {
+  assert.deepEqual(readGsLine('pass: GsBot3xlocal in dungeon:m131233 showed a pass the relay did not seal for it'), {
+    kind: 'passRefused',
+    name: 'GsBot3xlocal',
+    room: 'dungeon:m131233',
+  });
+  assert.deepEqual(
+    readGsLine('seat: Load Bot 4 in dungeon:m131233 named gsbotabc12, which another seat answers to: named nobody'),
+    { kind: 'idTaken', name: 'Load Bot 4', room: 'dungeon:m131233', id: 'gsbotabc12' },
+  );
+  assert.equal(readGsLine('seat: a read failed').kind, 'server', 'any other seat line is still the server');
+});

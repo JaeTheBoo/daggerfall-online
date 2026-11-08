@@ -382,9 +382,9 @@ async function namedOf(room, m, now) {
   const load = new Function('importPublicKeyB64', 'crypto', 'console', `return async function () {${loadBody}\n};`)(importPublicKeyB64, globalThis.crypto, console);
   if (!room._loadKey) room._loadKey = load;
   // the module-level names the method closes over
-  const fn = new Function('m', 'now', 'verifyToken', 'importPublicKeyB64', 'MAX_TTL_S', 'SPENT_MAX', 'crypto', 'console', 'REALM_DOOR_WORD',
+  const fn = new Function('m', 'now', 'verifyToken', 'importPublicKeyB64', 'MAX_TTL_S', 'SPENT_MAX', 'crypto', 'console', 'REALM_DOOR_WORD', '_b64url',
     `return (async () => {${body}\n})()`);   // ARENA4: the body's last line may end in a comment - the close on a line of its own
-  return fn.call(room, m, now, verifyToken, importPublicKeyB64, MAX_TTL_S, 4096, globalThis.crypto, console, REALM_DOOR_WORD);
+  return fn.call(room, m, now, verifyToken, importPublicKeyB64, MAX_TTL_S, 4096, globalThis.crypto, console, REALM_DOOR_WORD, _b64url);
 }
 
 const roomWith = (pub) => ({ env: { IDENTITY_PUBLIC_KEY: pub }, _spent: new Map(), _orders: new Map(), _verifyKey: undefined });
@@ -406,6 +406,13 @@ test('ACC1d/F8: A TOKEN IS SPENT ONCE - the same token presented twice is refuse
   const second = await namedOf(room, { tok: token, name: 'anything' }, now);
   assert.equal(second.error, 'token spent', 'the same token was honoured twice');
   assert.equal(second.name, undefined, 'a refusal hands back no name at all');
+
+  // The signature's last character holds bits a reader drops: the same token spelled another way is still spent.
+  const last = token.at(-1);
+  const respelt = token.slice(0, -1) + { A: 'B', Q: 'R', g: 'h', w: 'x' }[last];
+  assert.notEqual(respelt, token, `a canonical signature ends in A, Q, g or w, not ${last}`);
+  const third = await namedOf(room, { tok: respelt, name: 'anything' }, now);
+  assert.equal(third.error, 'token spent', 'the same token, spelled another way, was honoured');
 });
 
 test('ACC1g: a hello with NO token is REFUSED - a name cannot be typed any more (mutants: the old admit-unvouched arm back; the refusal downgraded to a name off the frame)', async () => {

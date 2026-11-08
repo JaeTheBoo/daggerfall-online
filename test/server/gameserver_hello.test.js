@@ -56,6 +56,25 @@ test('game server: a forged token, a missing hello or a room it does not serve i
   assert.equal(gs.rooms.size, 0);
 });
 
+test('game server: a token for a character the realm does not hold, or one past its time, is closed', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const nowS = Math.floor(Date.now() / 1000);
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
+  t.after(() => gs.close());
+  const mint = (claims, at = nowS) => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...claims }, privateKey, { subtle, nowS: at });
+  const unrealm = await hello(gs.port, { t: 'hello', tok: await mint({ rc: 0 }), room: DUNGEON });
+  assert.deepEqual([unrealm.code, unrealm.why], [CLOSE_BAD_HELLO, 'not a realm character'], 'refused as the relay refuses it');
+  const old = await hello(gs.port, { t: 'hello', tok: await mint({}, nowS - 400), room: DUNGEON });
+  assert.deepEqual([old.code, old.why], [CLOSE_BAD_HELLO, 'token expired']);
+  assert.equal(gs.rooms.size, 0, 'neither took a seat');
+  const realm = await hello(gs.port, { t: 'hello', tok: await mint({ rc: 1, ci: 'r0123456789abcdef0001' }), room: DUNGEON });
+  assert.equal(realm.frame?.t, 'welcome', 'a realm character');
+  const before = await hello(gs.port, { t: 'hello', tok: await mint({ s: 'acct-two' }), room: DUNGEON });
+  assert.equal(before.frame?.t, 'welcome', 'and a token from a service that says nothing of the realm');
+  realm.ws.close();
+  before.ws.close();
+});
+
 test('game server: one seat an account in a room - joining again closes the older socket', async (t) => {
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });

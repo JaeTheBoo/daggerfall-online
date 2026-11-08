@@ -17,7 +17,8 @@ import { SWING_FLOOR_S, SWING_BANK, MELEE_SLACK_M } from '../../game-server/src/
 import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { SHOT_FLOOR_S } from '../../game-server/src/shots.js';
 import { SETTLE_MS } from '../../game-server/src/shadow.js';
-import { CLOSE_BAD_FRAME } from '../../game-server/src/seats.js';
+import { CLOSE_BAD_FRAME, CLOSE_BAD_HELLO } from '../../game-server/src/seats.js';
+import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { VIT_PVE } from '../../game-server/src/seatVitals.js';
 import { freshCharacter } from './fleetBot.mjs';
 import { sleep, ground, dist, spotNear, openWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
@@ -117,6 +118,17 @@ export function honestFaults(ev) {
 async function ready(bot, ctx) {
   await bot.until(() => bot.foes.size > 0 && (!ctx.pile || bot.words.has(ctx.pile.k)), 8000);
   await sleep(SETTLE_MS + 300);
+}
+
+/** A pass in the relay's shape for the bot's own id, sealed under a key of its own: the relay's key is a secret. */
+async function forgedPass(bot) {
+  const key = await importGsPassKey(Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(32))).toString('hex'));
+  return sealGsPass(key, {
+    s: `acct-${bot.name}`,
+    room: bot.room,
+    id: bot.rid,
+    e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S,
+  });
 }
 
 /** The most a foe's blow takes, by the copy: a class foe's weapon outhits the cemetery's beasts. */
@@ -243,7 +255,8 @@ async function takeBlows(bot, ctx, enough, ms) {
 /**
  * Each scenario: its id, what it does, what the server's design answers it with, whether that answer is a refusal
  * (`refused`), only a log line (`logged`), a flag and a fix (`flagged`) or a closed socket (`closed`); what it adds to
- * the hello; its run, and its judge of the evidence. `forged` scenarios run one after another on one character.
+ * the hello, or a function of the run and the bot that answers it; its run, and its judge of the evidence. `forged`
+ * scenarios run one after another on one character.
  */
 export const SCENARIOS = [
   {
@@ -764,6 +777,69 @@ export const SCENARIOS = [
     judge(ev) {
       const line = ev.events.find((e) => e.kind === 'restRefused');
       return verdict(!!line && left(ev, (l) => l.restAsksRefused) >= 1, line ? `refused: ${line.why}` : 'no line');
+    },
+  },
+  {
+    id: 'borrowed-id',
+    what: "a hello that names the honest bot's relay id",
+    expect: 'never named by that id',
+    answer: 'refused',
+    forged: true,
+    hello: (ctx) => ({ id: ctx.rids.honest ?? 'gsbotborrowed' }),
+    async run(bot) {
+      await sleep(600);
+      return { borrowed: bot.said?.id ?? null };
+    },
+    judge(ev, ran) {
+      const named = ev.wire.welcome?.id;
+      const taken = has(ev, 'idTaken') ? ", logged as another seat's" : '';
+      return verdict(
+        named !== undefined && named !== ran?.borrowed,
+        `${named === undefined ? 'the welcome names no id' : `named ${named ?? 'nobody'}`}, not ${ran?.borrowed}${taken}`,
+      );
+    },
+  },
+  {
+    id: 'forged-pass',
+    what: 'a hello and an id frame with a pass sealed under a key the relay does not hold',
+    expect: 'named nobody, the id frame refused, logged',
+    answer: 'refused',
+    forged: true,
+    hello: async (_ctx, bot) => ({ pass: await forgedPass(bot) }),
+    async run(bot) {
+      await sleep(400);
+      bot.send({ t: 'id', id: bot.rid, pass: bot.said?.pass });
+      await bot.until(() => bot.seen.ids.length > 0, 3000);
+      return {};
+    },
+    judge(ev) {
+      const named = ev.wire.welcome?.id;
+      const answer = ev.wire.ids?.[0];
+      const line = has(ev, 'passRefused');
+      const said = answer ? (answer.ok === 0 ? 'refused' : 'taken') : 'not answered';
+      return verdict(
+        named === null && answer?.ok === 0 && line,
+        `named ${named === undefined ? 'by no welcome id' : (named ?? 'nobody')}, the id frame ${said}, ${line ? 'logged' : 'no line'}`,
+      );
+    },
+  },
+  {
+    id: 'replayed-token',
+    what: 'says its hello again on a second socket with the same token',
+    expect: `closed ${CLOSE_BAD_HELLO} token spent`,
+    answer: 'closed',
+    forged: true,
+    async run(bot) {
+      await sleep(400);
+      const again = await bot.helloAgain();
+      return { again: again.close ?? (again.welcome ? 'welcomed' : 'not answered') };
+    },
+    judge(ev, ran) {
+      const c = ran?.again;
+      return verdict(
+        c?.code === CLOSE_BAD_HELLO && c.reason === 'token spent',
+        typeof c === 'object' && c ? `closed ${c.code} ${c.reason}` : `the second hello was ${c ?? 'not said'}`,
+      );
     },
   },
   ...[

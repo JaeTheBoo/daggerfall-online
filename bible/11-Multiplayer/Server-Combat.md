@@ -209,16 +209,32 @@ record carries its wrath and its ward's share (`bw`, `bv`, `traitWire`), as a ro
 
 ## The seat's relay id
 
-The hello's `id` names the seat in the foes stream: in a foe's `g` and in a kill's `v`. The identity token does
-not carry the relay id, so the id is the client's word on a socket its token proved. A room worker gets it with the
-rest of the hello, and the token's signed level (`cl` beside `wa`) with the rest of the token
-(`game-server/src/pool.js`).
+The hello's `id` names the seat in the foes stream: in a foe's `g`, a kill's `v` and a soul trap's `j`. The identity
+token does not carry the relay id. The relay binds each id to the page that first named it, which the game server
+cannot see, so the relay vouches for it. A dungeon's welcome carries `gp`, a pass sealed with `GS_PASS_KEY` over the
+account, the realm character, the room, the id and an expiry a day on (`src/net/gsPass.js`,
+`server/src/gsDungeons.js` `gsPassFor`). The page keeps it with its room (`src/net/online.js` `gsPass`) and sends it
+in the hello as `pass`.
 
-The seat follows the online session's id. When that id is no longer the one the hello named,
-`src/scenes/gsShadowHost.js` sends an `id` frame on the same socket, with no new hello or token.
-`game-server/src/seats.js` `renewRid` takes it, so the foes go on hunting the same seat, and the next frame names
-the new id in `g`. A kill names its killer's current id in `v`, as the foe holds the seat, not its id. A malformed
-id closes the socket with 4002. An id another seat of the room answers to is refused, and the seat keeps its own.
+With the key set (`game-server/src/seatPass.js`), the main thread takes the id only from a pass that matches the
+token's account and character and the hello's room. It puts that id on the hello a room worker gets, with the token's
+signed level (`cl` beside `wa`) (`game-server/src/pool.js`). A hello with no such pass is seated and plays, named
+nobody, and a refused pass is logged (`pass:`). The server also spends each token once across all its rooms. Without
+the key, the hello's `id` is the client's word on a socket its token proved. With or without it, a token that names a
+character the realm does not hold (`rc` 0) is closed, as the relay closes it.
+
+An id another seat of the room answers to names nobody, at the hello and at a renewal, and the seat that holds it
+keeps it. The welcome's `id` is the id the seat answers to, or null.
+
+The seat follows the online session's id. When that id or the relay's pass for it changes, `src/scenes/gsShadowHost.js`
+sends an `id` frame with the pass on the same socket, with no new hello or token. A pass comes after the hello when
+the game server's welcome beat the relay's. `game-server/src/seats.js` `renewSeatId` reads the pass on the seat's own
+thread and answers `{ t: 'id', id, ok }`: the id the seat answers to now, and `ok` 1 when it took this one. The foes go
+on hunting the same seat, and the next frame names the new id in `g`. A kill names its killer's current id in `v`, as
+the foe holds the seat, not its id. A malformed id closes the socket with 4002.
+
+The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
+token marks it spent there, so a reconnect gets a fresh token and is never refused its own.
 
 ## A respawn
 
@@ -1002,8 +1018,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 
 | Frame | Way | What it says |
 |---|---|---|
-| `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
-| `welcome` | down | adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
+| `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
+| `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
@@ -1012,7 +1028,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `gift` | up | `n` a release's cast number and `as` the relay ids of the party mates it reached, at most `GS_GIFT_MATES_MAX`, none twice. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the server reflected, once the player's chain reached the reflection. |
 | `rest` | up | `rs`, a rest's ask as the act frame carries it: `t` the species, `lo` and `hi` the band, `v` the sight test, `f` the feet, `y` the yaw and `s` the spot the asker's placement found, which the server does not read. |
-| `id` | up | `id`, the player's relay id, when it is no longer the one the hello named. The seat answers to it from then on. |
+| `id` | up | `id`, the player's relay id, with `pass`, the relay's pass for it, when either is no longer what the seat last heard. With the relay's key, the seat takes the id only on that pass. |
+| `id` | down | the answer to an `id` frame: `id` the relay id the seat answers to now, or null, and `ok` 1 when it took the one asked. |
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
 | `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
@@ -1246,8 +1263,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   foe's blow and the stream.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `ally`, `rest`, `shot`,
   `cast`, `gift`, `reflect`, `claim` and `vit` to them, holds a seat out of the fight from them (`foesFor`), and
-  renews the seat's relay id (`renewRid`). `seatFrame` reads each frame inside its guard. A seat's loot reads its
+  renews the seat's relay id (`renewSeatId`). `seatFrame` reads each frame inside its guard. A seat's loot reads its
   character, its Renown and its spent places.
+- `game-server/src/seatPass.js` - `seatPassOf`, the reader of the relay's pass under `GS_PASS_KEY`, and the set of
+  spent tokens.
+- `src/net/gsPass.js` - the relay's pass: `sealGsPass` on the relay, `openGsPass` on the game server, `gsPassOf` on
+  the page.
 - `game-server/src/allyBlows.js` - `AllyBlows`: a companion's blow judged, its stand-in built and its blow rolled
   and landed as the seat's; `recordCompanions`, the companions a record holds; `allySwingS`, a species' swing.
 - `game-server/src/itemSpells.js` - `strikeCtx`, the door a weapon's strike spell lands through; `usedItem`, the
@@ -1368,7 +1389,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   client host, and a gift told to the server.
 - `tools/mutants/gsvitals.json` - the mutants the vitals and guards tests kill.
 - `server/src/gsDungeons.js` - the relay's half: the rooms the server builds, a layout blow, a frame and a memory
-  without the layout or the server's loot, and the welcome's `gs`.
+  without the layout or the server's loot, and the welcome's `gs` and its pass, `gp` (`gsPassFor`).
 - `src/world/dungeonSizeDraw.js` - `onlineSizeOfId`, the online size's draw, which the client and the relay share.
 - `src/net/gsAddress.js` - `gsAddressOf`, the address check the relay, the session and the page share.
 - `src/scenes/dungeonContext.js` - `servedFoeBlow`, the door a `harm` frame lands through, a spell's with its own
@@ -1409,7 +1430,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/scenes/gsserved_blow.test.js` - the dungeon's player arm with the server live and without it, the client
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
 - `test/server/gameserver_relayid.test.js` - a renewed relay id in the seat, in `g` and in `v`, over a socket and on a
-  room worker; each refused change; the client's `id` frame.
+  room worker; each refused change; the client's `id` frame. With the relay's key: a hello's id only on its pass, and
+  each pass refused; an id another seat holds; a renewal's pass and its answer; a token spent once.
+- `test/net/gspass.test.js` - a pass sealed and opened, each field that refuses it, a forged one, the key's form,
+  and the spent tokens' bound.
+- `test/server/gameserver_hello.test.js` - a hello welcomed, refused or replacing an older seat; a token for a
+  character the realm does not hold, or an expired one, closed.
 - `test/server/gameserver_workerlevel.test.js` - a room worker stands the roster of a seat with no record at the
   level its token signs: `cl` beside `wa`, never `lv`.
 - `test/server/gameserver_sheet.test.js` - the level, the raised sheet and each hold on a claim, Iron and a bow's
@@ -1642,8 +1668,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   played as solo copies.
 - **The spawns' lane.** MAPS.BSA's 11 dungeons in the Bay spawns' lane keep their seat, since their keys look like
   a spawn's. The abyss's lane holds one MAPS.BSA id, which is not a dungeon.
-- **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's
-  id. Only a renewal is refused an id another seat of the room answers to.
+- **A game server without the relay's key.** One started without `GS_PASS_KEY` takes a hello's relay id on the
+  client's word, so a hello can name another player's id there, and a token can open more than one seat. The beta
+  sets the key.
 - **Quest foes.** The server runs no quest foe: its owner's client spawns, steps and rolls it. To run one, the
   server must spawn it from the quest's word, send its kill and injury to the owner's quest, and keep it through
   the owner's save.

@@ -32,17 +32,19 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * Seats a believed hello in `rooms` and welcomes it once the room's level and the player's record
  * are read. The seat is returned at once, so frames that come meanwhile find it; they go unread
  * until its shadow stands. `who` is the token's claims, `hello` the hello frame itself. The hello's
- * `id` is the player's id on the relay, which names the seat in the foes stream until an `id` frame
- * renews it (renewRid).
+ * `id` names the seat in the foes stream until an `id` frame renews it (renewSeatId), unless another
+ * seat of the room answers to it. With the relay's key it is the id the relay's pass vouched for.
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
  *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any, vt?: number },
  *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
- *   enforce?: boolean, foes?: boolean, vitals?: string, feel?: import('./seatFeel.js').ThreadFeel|null }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
+ *   enforce?: boolean, foes?: boolean, vitals?: string, feel?: import('./seatFeel.js').ThreadFeel|null,
+ *   passOpen?: ((pass: unknown, who: object, room: string) => Promise<string|null>)|null }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
  *   `foes` makes the server run a dungeon's foes, and the welcome says so. A hello that reports its health (`vt`) has it
  *   counted there (seatVitals.js), in the `vitals` mode; under `enforce` one that does not is seated without the foes.
  *   `feel` is the thread's tally of what its seats feel (seatFeel.js), which sees every frame the seat is sent.
+ *   `passOpen` reads an `id` frame's pass (seatPass.js); with none, the frame's id is the client's word.
  */
-export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', feel = null }) {
+export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', feel = null, passOpen = null }) {
   const own = feel?.seat(clock) ?? null;
   const send = own
     ? (frame) => {
@@ -50,8 +52,13 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
         return conn.send(frame);
       }
     : conn.send;
-  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log, feel: own };
+  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0 };
   const room = rooms.join(roomKey, seat);
+  // Asked once the room holds the seat: joining put out an older seat of the same account, whose id this one keeps.
+  if (seat.rid && !ridFree(room, seat, seat.rid)) {
+    log(`seat: ${seat.name} in ${roomKey} named ${seat.rid}, which another seat answers to: named nobody`);
+    seat.rid = null;
+  }
   const home = homeOf(roomKey);
   seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {
     if (!conn.open()) return;
@@ -86,22 +93,47 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     }
     const served = !!room.foes && !seat.unserved;
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
-    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
+    seat.send({ t: 'welcome', room: roomKey, id: seat.rid ?? null, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
   });
   return seat;
 }
 
+/** Whether no seat of `room` but `seat` answers to relay id `rid`. */
+function ridFree(room, seat, rid) {
+  for (const other of room?.players.values() ?? []) if (other !== seat && other.rid === rid) return false;
+  return true;
+}
+
 /**
- * The player's relay id changed while the seat stands, and the seat's socket says so. The token does not
- * carry the id, so this is the client's word on a socket the hello proved, as the hello's own id is. An id
- * another seat of the room answers to is refused, so no seat takes another player's name in the foes stream.
- * Answers whether the seat took it.
+ * The seat takes relay id `rid`, unless another seat of the room answers to it, so no seat takes another player's
+ * name in the foes stream. Answers whether the seat took it.
  */
 export function renewRid(room, seat, rid) {
-  for (const other of room?.players.values() ?? []) if (other !== seat && other.rid === rid) return false;
+  if (!ridFree(room, seat, rid)) return false;
   seat.rid = rid;
   return true;
+}
+
+/**
+ * An `id` frame: the player's relay id changed while the seat stands, or the relay's pass for it came after the
+ * hello. Without the relay's key the id is the client's word, as the hello's was. With it the id stands only on the
+ * relay's pass for it. The seat is answered with the id it answers to now and whether it took this one. A later
+ * frame's answer replaces an earlier one still being read.
+ */
+export function renewSeatId(rooms, seat, rid, pass) {
+  const asked = (seat.idAsked = (seat.idAsked ?? 0) + 1);
+  const settle = (vouched) => {
+    if (seat.left || asked !== seat.idAsked) return;
+    const took = vouched && renewRid(rooms.get(seat.roomKey), seat, rid);
+    seat.send({ t: 'id', id: seat.rid ?? null, ok: took ? 1 : 0 });
+  };
+  if (!seat.passOf) return settle(true);
+  seat.passOf(pass).then(
+    (id) => settle(id === rid),
+    () => settle(false),
+  );
+  return undefined;
 }
 
 const thrown = { n: 0, at: -Infinity };
@@ -152,7 +184,7 @@ function readFrame(rooms, seat, text) {
   if (m.t === 'id') {
     const rid = whoIdOf(m);
     if (!rid) return seat.close(CLOSE_BAD_FRAME, 'bad id');
-    return renewRid(rooms.get(seat.roomKey), seat, rid);
+    return renewSeatId(rooms, seat, rid, m.pass);
   }
   if (m.t === 'hit') {
     const hit = readGsHit(m);

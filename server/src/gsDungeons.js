@@ -6,7 +6,8 @@
 // that leaves the game server out fights its foes alone, and nothing of that fight reaches another player.
 // The welcome names the address, so a page without `?gs=` joins the game server all the same.
 import { gsAddressOf } from '../../src/net/gsAddress.js';
-import { foesFrameFull } from '../../src/net/wire.js';
+import { foesFrameFull, isWorldRoom } from '../../src/net/wire.js';
+import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 
 /** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
@@ -85,8 +86,35 @@ export function memoryWithoutLayout(data) {
   return { ...data, world };
 }
 
-/** The welcome's field that names the game server, `,"gs":"<address>"`, or nothing while the switch is off. */
-export function gsWelcomeField(env) {
+/** GS_PASS_KEY imported once an isolate, as the secret it was read from: a secret changes only with a restart. */
+let passKey = { raw: /** @type {unknown} */ (undefined), key: /** @type {Promise<CryptoKey|null>} */ (Promise.resolve(null)) };
+
+function gsPassKeyOf(env) {
+  const raw = env?.GS_PASS_KEY;
+  if (raw === passKey.raw) return passKey.key;
+  const key = importGsPassKey(raw).then((k) => {
+    if (!k && typeof raw === 'string' && raw) console.warn('[room] GS_PASS_KEY is not 32 bytes as hex: the game server names nobody');
+    return k;
+  }, () => null);
+  passKey = { raw, key };
+  return key;
+}
+
+/**
+ * The relay's pass for the game server (src/net/gsPass.js): `who` wears relay id `id` in room `key`. The relay checked
+ * the id against its page secret before the welcome, so the game server can believe the pass. Null with no game
+ * server, no GS_PASS_KEY, or a room the game server does not take.
+ */
+export async function gsPassFor(env, who, key, id, nowS = Math.floor(Date.now() / 1000)) {
+  if (!gsFoesAddress(env) || !isWorldRoom(key) || typeof who?.subject !== 'string' || typeof id !== 'string') return null;
+  const k = await gsPassKeyOf(env);
+  return k ? sealGsPass(k, { s: who.subject, ci: who.ci ?? null, room: key, id, e: nowS + GS_PASS_TTL_S }) : null;
+}
+
+/** The welcome's field that names the game server, `,"gs":"<address>"`, with the seat's pass when there is one, or
+ *  nothing while the switch is off. */
+export function gsWelcomeField(env, pass = null) {
   const address = gsFoesAddress(env);
-  return address ? `,"gs":${JSON.stringify(address)}` : '';
+  if (!address) return '';
+  return `,"gs":${JSON.stringify(address)}${pass ? `,"${GS_PASS_FIELD}":${JSON.stringify(pass)}` : ''}`;
 }

@@ -13,9 +13,13 @@ import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
+import { seatPassOf } from './seatPass.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, emptyKeepMs, reportMs } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, emptyKeepMs, reportMs, passKey = null } = workerData;
 const clock = () => performance.now();
+// The relay's pass is read here as well as on the main thread: a seat's `id` frame comes to the seat's own thread.
+// Frames posted meanwhile wait in the port until its listener stands.
+const pass = await seatPassOf(passKey);
 /** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
 let out = [];
 let logs = [];
@@ -101,7 +105,7 @@ function join(id, { room, who, hello, kept = null }) {
     },
     open: () => !closed && seats.has(id),
   };
-  seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals, feel });
+  seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals, feel, passOpen: pass?.open ?? null });
   seats.set(id, seat);
 }
 

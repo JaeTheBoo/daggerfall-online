@@ -52,6 +52,11 @@ grep -q '^VAULT_KEY=' "$BETA/secrets/relay.env" || printf 'VAULT_KEY=%s\n' "$(op
 if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^VAULT_KEY=' "$BETA/secrets/account.env"; then
   grep '^VAULT_KEY=' "$BETA/secrets/relay.env" >> "$BETA/secrets/account.env"
 fi
+# The relay seals each player's relay id for the game server with this key (src/net/gsPass.js), and the game server
+# opens it with the same one. The game server's copy is written again from the relay's on every run.
+grep -q '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" || { sed -i '/^GS_PASS_KEY=/d' "$BETA/secrets/relay.env"; printf 'GS_PASS_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }
+sed -i '/^GS_PASS_KEY=/d' "$BETA/secrets/gs.env"
+grep '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
 # The game server signs what its rooms grant with this key, and the account service checks it with the public half.
 # Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
 # again only where no private half stands, and a mint that fails stops the run with nothing written.
