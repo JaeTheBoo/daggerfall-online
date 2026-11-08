@@ -88,6 +88,7 @@ import {
   fillTaxOn,   // MARKET-AUDIT S2
   wearOf,   // INT19: a crafted piece's wear, its record's
   marketPageOf, marketSortOf, marketQualityOf, recipesNamed, marketRecipesOf,   // BOARD-SIFT: a page, its order, a search's recipes
+  searchWords,   // MARKET-SEARCH: a Goods search's words
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
@@ -229,6 +230,11 @@ const recipeFamilyKeys = (family) => family ? (RECIPE_FAMILY_KEYS.get(family) ??
  *  for a view that lists every recipe and an unknown one too (Auctions), which is unfiltered (null) where nothing
  *  narrows it. */
 const CRAFTED_LISTED = Object.freeze(CRAFTED_FAMILIES.map(([f]) => f));
+/** MARKET-SEARCH: a Goods search's words (marketLaw searchWords), each without its spaces, hyphens and apostrophes as
+ *  GOODS_NAME_SQL reads the name - at most six; none for no search. */
+export const goodsWordsOf = (q) => [...new Set(searchWords(typeof q === 'string' ? q : '').map((w) => w.replace(/[\s\-'’]+/g, '')).filter(Boolean))].slice(0, 6);
+/** MARKET-SEARCH: a listed piece's name as a search reads it - lower case, its spaces, hyphens and apostrophes dropped. */
+const GOODS_NAME_SQL = `replace(replace(replace(replace(lower(COALESCE(json_extract(l.item, '$.name'), '')), ' ', ''), '-', ''), '''', ''), '’', '')`;
 function pieceKeys(family, recipes, listed = null) {
   if (family && (typeof family !== 'string' || (listed && !listed.includes(family)))) return '[]';
   if (!recipes) return family ? recipeFamilyKeys(family) : listed ? JSON.stringify(recipesNamed('', listed)) : null;
@@ -653,7 +659,7 @@ function mediansFrom(keys, /** @type {any[]} */ results, today) {
  * word, anything else its default.
  */
 export async function marketRead(ctx, player, env, { character, region, view, family = null, tier = null, material: key = null, materials = null, hubs, currency = 'marks', pieces = null, board = null,
-  page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0 } = {}) {
+  page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0, find: findAsked = null } = {}) {
   const { db, nowS } = ctx;
   const refused = asks(player, { character, needRid: false });
   if (refused) return refused;
@@ -788,11 +794,14 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     // Legacy truthy non-string filters match nothing; never pass their objects/arrays to a D1 binding.
     const familyFilter = family ? (typeof family === 'string' ? family : '') : null;
     // BOARD-SIFT: a record goodOf would refuse is left out in the query too (an object's JSON alone), so a page is a page
+    // MARKET-SEARCH (2026-11-08): the pieces by name - every word of the search in the piece's name, read as wordsIn
+    // reads it (its spaces, hyphens and apostrophes dropped, so "shortbow" finds a Short Bow); each word bound, never spliced
+    const words = goodsWordsOf(findAsked);
     const from = `FROM market_listings l WHERE state = 'open' AND kind = 'item' AND expires_at > ?1
       AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)
-      AND vendor_id IS NULL`;   // HOME-VENDOR: a trader's stock stands at it alone
-    const { rows: [counted, results], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, familyFilter),
-      db.prepare(`SELECT * ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(nowS, familyFilter)]);
+      AND vendor_id IS NULL${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}`;   // HOME-VENDOR: a trader's stock stands at it alone
+    const { rows: [counted, results], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, familyFilter, ...words),
+      db.prepare(`SELECT * ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(nowS, familyFilter, ...words)]);
     const rows = results.filter((l) => { const it = goodOf(l.item); return !!it && (!family || goodFamily(it) === family); });
     const { quotes, reports } = await after({ quoted: rows, reported: rows.map((l) => l.id) });
     return { ...base, ...paged(counted), rows: rows.map((l, i) => listingView(l, me, { road: quotes[i], ...(moderator ? { reports: reports.get(l.id) ?? 0 } : {}) })) };

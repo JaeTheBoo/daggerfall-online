@@ -215,8 +215,9 @@ export const changedPieceWhy = () => t('market.why.changedPiece', CHANGED_PIECE_
 const LISTED_FAMILIES = Object.freeze(MARKET_FAMILIES.filter(([f]) => marketCatalogue().some((c) => c.family === f)));
 /** AUDIT 30 U11: the words that say the market is not this account's. */
 const SHUT = ['market-closed', 'prof-need-account'];
-/** BOARD-SIFT: the views searched by the pieces' names (the service reads the words as recipes - marketLaw recipesNamed). */
-const SEARCHED_VIEWS = Object.freeze(['crafted', 'auctions']);
+/** BOARD-SIFT: the views searched by the pieces' names (the service reads the words as recipes - marketLaw recipesNamed).
+ *  MARKET-SEARCH (2026-11-08): and Goods, whose words the service reads against the pieces' own names (`find`). */
+const SEARCHED_VIEWS = Object.freeze(['crafted', 'auctions', 'goods']);
 /** AUDIT BOARD-SIFT (lanes A, B, C: 52 recipes' pieces wear another name than the recipe's - a Pine Staff an "Iron Staff",
  *  a Warforged Dagger an "Ebony Dagger", every Wakizashi DFU's "Wakazashi"): THE NAME A RECIPE'S PIECE WEARS ON A ROW -
  *  minted as the host names a listed piece (scenes/world.js marketPieceName: itemLongName of mintPiece), plain Standard and
@@ -450,7 +451,7 @@ export function createMarketTab(m, ui) {
     return {
       ...(MARKET_PAGED_VIEWS.includes(st.view) && st.page > 0 ? { page: st.page } : {}),
       ...(sorts && st.sort && st.sort !== sorts[0] ? { sort: st.sort } : {}),
-      ...(find ? { recipes: recipesNamed(find, families, recipeShownName) } : {}),
+      ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
     };
   };
@@ -572,13 +573,16 @@ export function createMarketTab(m, ui) {
   }
   const go = (view) => {
     ui.hush?.();
+    // MARKET-SEARCH (2026-11-08): the words searched go with the player from view to view - "iron" typed once reads the
+    // Materials, Crafted, Auctions and Goods alike, never typed again on each tab
+    const word = st.view === 'materials' ? st.query : SEARCHED_VIEWS.includes(st.view) ? st.find : null;
     st.view = view;
     st.picked = null;
     st.family = null;
     st.tier = 0;
     st.page = 0;
     st.sort = null;
-    st.find = '';
+    if (word != null) st.query = st.find = word;
     st.quality = 0; // BOARD-SIFT: a view opens on its first page, its own order
     st.data = m.book.cached(view, q());
     load(false);
