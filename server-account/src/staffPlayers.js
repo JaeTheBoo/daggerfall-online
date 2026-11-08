@@ -163,15 +163,15 @@ export function profileBadges(f) {
 /** A PIECE'S NAME WHEN ITS SAVE WRITES NONE. A potion is a Glass Bottle carrying a recipe key and no name (loot.js createPotion), so its row read "(no name)" and a
  *  search for "potion" found none: it is named as the pack names it (itemInfo.js namePartsOf, "Potion of Resist Fire"),
  *  a recipe by the potion it teaches, any other nameless piece by its template. @param {any} o */
-export function pieceNameOf(o) {
-  const own = str(o?.name);
+export function pieceNameOf(piece) {
+  const own = str(piece?.name);
   if (own) return own;
-  if (isPotion(o)) return `${Number.isInteger(o.potent) && o.potent > 0 ? 'Potent ' : ''}Potion of ${potionRecipeByKey(o.potionRecipeKey)?.displayName ?? 'Unknown Powers'}`;
-  if (o?.group === 'MiscItems' && o.templateIndex === TEMPLATES.Potion_recipe) {
-    const r = potionRecipeByKey(o.potionRecipeKey);
-    return r ? `Potion recipe: ${r.displayName}` : 'Potion recipe';
+  if (isPotion(piece)) return `${Number.isInteger(piece.potent) && piece.potent > 0 ? 'Potent ' : ''}Potion of ${potionRecipeByKey(piece.potionRecipeKey)?.displayName ?? 'Unknown Powers'}`;
+  if (piece?.group === 'MiscItems' && piece.templateIndex === TEMPLATES.Potion_recipe) {
+    const recipe = potionRecipeByKey(piece.potionRecipeKey);
+    return recipe ? `Potion recipe: ${recipe.displayName}` : 'Potion recipe';
   }
-  return Number.isSafeInteger(o?.templateIndex) ? str(lawTemplate(o.templateIndex)?.name) : null;
+  return Number.isSafeInteger(piece?.templateIndex) ? str(lawTemplate(piece.templateIndex)?.name) : null;
 }
 /** The orders an Inventories read may ask for, each applied to every matching row before the page is cut: by name (A to
  *  Z), by worth (the dearest first, a listing at its price) and by count (the biggest stack first). */
@@ -451,7 +451,7 @@ async function tabOf(ctx, env, tab, p, chars, body, row) {
     const order = Object.hasOwn(ITEM_ORDERS, body.order) ? ITEM_ORDERS[/** @type {keyof typeof ITEM_ORDERS} */ (body.order)] : null;
     if (order) all.sort(order);
     // the item groups this character holds, unfiltered, for the panel's Type list
-    const groups = [...new Set(rows.map((r) => r.group).filter(Boolean))].sort();
+    const groups = [...new Set(rows.map((row) => row.group).filter(Boolean))].sort();
     const from = fromOf(body.from);
     return {
       ...head, purse: view?.purse ?? null, banks: view?.banks ?? null, groups, items: all.slice(from, from + ITEMS_PAGE),
