@@ -745,6 +745,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   heavy where the neck lifts it. At the gallop the four frames carry about 0.5, 1.0, 1.6 and 1.4 g: the mane flares
   out on the first and lies flat on the last two, as Daggerfall's flares on one frame of its four. The walk swings the
   neck little, so its mane only stirs. Daggerfall plays one stride at both paces, and so its mane flares at the walk too.
+- **The ride's light.** Daggerfall's neck reads round: its crest lit tan beside the mane, the neck turning into shade
+  on its far side, the ears matte. So the sun stands high over the rider's left shoulder, a little behind (`fpride.py`
+  `LIGHT`), with a faint ambient round it: the crest and the poll catch the light, the far side falls away, and the
+  mane's strands still glint. The Courser's neck is smooth, so its form is the coat's painted shading. The hide this
+  near is matte and sampled smoothly (`COAT`; `horse.py` `COAT` keeps the sprites' sheen and texels), so the ears hold
+  no glossy stripe and the painting reads as form and not as blocks of texels.
 - **The ride's shading.** The coat and the mane are graded onto the riding picture, colour for colour at the grade's
   shares (`specs/RIDE-grade.json`): the warm, bright hide and the black mane, a few of its texels glinting grey. The
   mane is its grown strands alone. The sprites keep the cards and their strands (`07-Rendering/Sprite-Forge.md`).
@@ -1396,6 +1402,9 @@ too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shi
 - The bench wagons have no first-person picture: on a bench the team stands in the world (`06-Systems/Wagons.md`), and
   no hands hold their reins.
 - On the Morrowind lane the 3D horse is drawn in first person, and the Morrowind arms hold no reins there.
+- The ride's neck shows no muscle of its own: Daggerfall paints the neck's muscles, and the Courser's neck is smooth, so
+  only the coat's painted shading gives it form. Its view also shows the head from behind, where Daggerfall's shows the
+  face's near cheek.
 - WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and
   WEAPON10.CIF are forged. The claws (WEAPON11) need a weapon and a spec of their own.
 - The Pick-Axe's stand-in fits the warhammer's idle at 0.83 and its strike down's far frames at 0.74 to 0.83; its two

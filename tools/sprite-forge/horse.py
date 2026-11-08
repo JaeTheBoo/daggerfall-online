@@ -76,6 +76,9 @@ WAVE_ACROSS = 1.5
 WAVE_LENGTH = 14.0
 CURL = 0.004
 STRAND_MATERIAL = 'horsestrand'
+# the hide: a groomed coat shines where the light falls across it, as Daggerfall paints its horse's forehead and cheek;
+# each texel its own, as the 3D lane samples it (`Courser`'s `coat` for a near view)
+COAT = {'roughness': 0.4, 'specular': 0.5, 'filter': 'Closest'}
 MASK_SAMPLES = 4   # the coat held out: only the mane's outline is read off it
 # the hair shader's settings: a black mane's melanin, a little red in it, and strands glossy enough to glint
 HAIR = {'Melanin': 0.92, 'Melanin Redness': 0.35, 'Roughness': 0.22, 'Radial Roughness': 0.35, 'Coat': 0.0,
@@ -543,11 +546,13 @@ class Courser:
     mane and tail laid on the cards (`strand_radius` metres round: about a pixel at the view it is drawn for). `pose`
     lays a gait's frame on them, turned as the view turns the body."""
 
-    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False, groomed=False):
+    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False, groomed=False,
+                 coat=None):
         """`tack_height`: the horse wears its tack (tack.py), the stirrups and reins hung for a rider of that height
         (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py).
         `harness` puts the Small Cart's driving harness on as well (tack.py `all_pieces`). `groomed`: the mane grown
-        on the neck for the eye up close (`Groom`), and no cards, so no tail."""
+        on the neck for the eye up close (`Groom`), and no cards, so no tail. `coat`: the hide's own shine and sampling
+        for a near view ({'roughness', 'specular', 'filter'}), the sprites' by default."""
         import bpy
         b = bake()
         self.strand_radius = strand_radius
@@ -557,7 +562,7 @@ class Courser:
             part = mesh['part']
             if groomed and mesh['alpha']:
                 continue
-            mat = self._material(MATERIAL_OF[part], PICTURES[mesh['texture']], mesh['alpha'])
+            mat = self._material(MATERIAL_OF[part], PICTURES[mesh['texture']], mesh['alpha'], coat)
             if mesh['alpha']:
                 img = _rgba(PICTURES[mesh['texture']])
                 bars, owners, tri = cut_cards(mesh, img)
@@ -609,15 +614,16 @@ class Courser:
             self.objects += [ob for ob, _ in self.tack]
 
     @staticmethod
-    def _material(name, picture, alpha):
+    def _material(name, picture, alpha, coat=None):
         import bpy
+        coat = {**COAT, **(coat or {})}
         m = bpy.data.materials.new(name)
         m.use_nodes = True
         nt = m.node_tree
         bsdf = nt.nodes['Principled BSDF']
         tex = nt.nodes.new('ShaderNodeTexImage')
         tex.image = bpy.data.images.load(picture, check_existing=True)
-        tex.interpolation = CARD_FILTER if alpha else 'Closest'   # the coat each texel its own, as the 3D lane samples it
+        tex.interpolation = CARD_FILTER if alpha else coat['filter']
         if alpha:   # the cards under the strands, darkened (`CARD_SHADE`)
             shade = nt.nodes.new('ShaderNodeVectorMath')
             shade.operation = 'SCALE'
@@ -627,9 +633,8 @@ class Courser:
             nt.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
         else:
             nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
-        # a groomed coat shines where the light falls across it, as Daggerfall paints its horse's forehead and cheek
-        bsdf.inputs['Roughness'].default_value = 0.7 if alpha else 0.4
-        bsdf.inputs['Specular IOR Level'].default_value = 0.25 if alpha else 0.5
+        bsdf.inputs['Roughness'].default_value = 0.7 if alpha else coat['roughness']
+        bsdf.inputs['Specular IOR Level'].default_value = 0.25 if alpha else coat['specular']
         return m
 
     @staticmethod

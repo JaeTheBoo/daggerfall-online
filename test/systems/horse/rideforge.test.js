@@ -102,7 +102,7 @@ const maneWidth = (f, lo, hi) => {
 test('RIDE-FORGE the mane: grown on the neck, a band down its left side as wide as Daggerfall\'s, floating and lying with the gallop', () => {
   const horse = rd('tools/sprite-forge/horse.py').toString();
   const forge = rd('tools/sprite-forge/fpride.py').toString();
-  assert.match(forge, /harness=bool\(HARNESS\),\s+groomed=True\)/, 'the ride\'s mane grown on the neck, not the cards\' wing');
+  assert.match(forge, /harness=bool\(HARNESS\),\s+groomed=True\b/, 'the ride\'s mane grown on the neck, not the cards\' wing');
   assert.match(rd('tools/sprite-forge/fpreins.py').toString(), /groomed=True\)/, 'the reins hide behind the same mane');
   assert.match(horse, /H = w0 \* w0 \* w \* w \/ \(w0 \* w0 - w \* w \+ 2j \* z \* w0 \* w\)/, 'each lock a damped spring on its root');
   // MRED00I0's band, measured the same way: 24 to 36 texels at the neck's top, 39 to 43 midway, 44 to 46 at its foot
@@ -288,7 +288,7 @@ test('RIDE-FORGE the frame: still the stand, walking the walk\'s, else the gallo
   assert.equal(ridingFrame({ ...art, shots: {} }, 2, { walking: true, key: 'earL-1' }), 'w2', 'a shot not loaded: the gait\'s frame');
 });
 
-test('RIDE-FORGE the shading: the coat and the mane graded onto the riding picture, channel for channel at the grade\'s shares', () => {
+test('RIDE-FORGE the shading: the coat and the mane graded onto the riding picture, channel for channel at the grade\'s shares; the hide lit from high and matte', () => {
   const grade = JSON.parse(rd('tools/sprite-forge/specs/RIDE-grade.json').toString());
   assert.deepEqual(Object.keys(grade).sort(), ['horse', 'mane']);
   for (const [part, { rgb }] of Object.entries(grade)) {
@@ -300,6 +300,12 @@ test('RIDE-FORGE the shading: the coat and the mane graded onto the riding pictu
   }
   const [r] = grade.mane.rgb;
   assert.ok(r[1][3] < 40 && r[1][6] > 80, 'a black mane, its brightest few texels glinting');
+  const forge = rd('tools/sprite-forge/fpride.py').toString();
+  const near = /^COAT = \{'roughness': ([\d.]+), 'specular': ([\d.]+), 'filter': 'Linear'\}/m.exec(forge);
+  assert.ok(near && Number(near[1]) >= 0.5 && Number(near[2]) <= 0.4, 'the hide this near matte, its painted shading sampled smoothly');
+  assert.match(forge, /groomed=True, coat=COAT\)/, 'the ride wears it');
+  const sun = /^LIGHT = \{'lamp': \[[^\]]+\], 'sun': \[([-\d.]+), ([-\d.]+), ([-\d.]+), /m.exec(forge).slice(1).map(Number);
+  assert.ok(-sun[2] > Math.hypot(sun[0], sun[1]), 'lit from high over the rider, so the crest catches it and the far side falls into shade');
 });
 
 test('RIDE-FORGE the law: drawn as the classic picture is, on the screen\'s foot in its middle, 0.8 as wide', () => {

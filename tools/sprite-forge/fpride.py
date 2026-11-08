@@ -87,9 +87,12 @@ TEXEL_X = 0.8   # a texel's width on the screen, against its height (riding.js S
 CANVAS = (152, 111)
 # the eyes before and over the head's joint (rig.py `head`), in its own frame: +Y back, +Z up
 EYES = (0.0, -0.1, 0.1)
-# the light from over the rider's left shoulder, as Daggerfall lights its riding picture: the crest of the neck and
-# the left ear bright, the far side of the head in shade; a faint ambient round it
-LIGHT = {'lamp': [0.0, 0.0, 0.0, 0.0], 'sun': [0.35, 0.6, -1.0, 40.0], 'world': 10.0}
+# the light high over the rider's left shoulder, a little behind, as Daggerfall lights its riding picture: the crest and
+# the poll catch it, the neck turns into shade on its far side, and the mane's strands glint; a faint ambient round it
+LIGHT = {'lamp': [0.0, 0.0, 0.0, 0.0], 'sun': [0.3, 0.3, -1.0, 40.0], 'world': 4.0}
+# the hide this near (horse.py `COAT`): matte, so the ears hold no glossy stripe, and smoothly sampled, so the coat's
+# painted shading reads as form and not as the picture's texels in blocks
+COAT = {'roughness': 0.6, 'specular': 0.3, 'filter': 'Linear'}
 GRADE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'RIDE-grade.json')
 PARTS = ('horse', 'mane')   # the grade's parts, a texel's part counted from 1 (0 none)
 HARNESS = []   # set by --cart: the horse in the Small Cart's harness, and no coat maps
@@ -231,7 +234,7 @@ def frames(samples, only=None):
     keys alone."""
     setup(samples)
     courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS),
-                            groomed=True)   # the reins in the hands; the mane groomed on the neck for the eye
+                            groomed=True, coat=COAT)   # the reins in the hands; the mane groomed on the neck
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
     for sh in shots():
