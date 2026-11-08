@@ -1,0 +1,298 @@
+// The game server's judge of the realm acts (game-server/src/actJudge.js): the relay's homes ask it to run an act's
+// rule on the server's copy of a character's save. Each act's rule on a built save, allowed and refused; a boot that
+// answers the server's fields alone; and the door: its key, its bound, a shape it refuses, a full queue, an act that
+// waited too long and a thread past its time. Only the judge on the game's files needs ARENA2_PATH.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { request } from 'node:http';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { createBankAccounts } from '../../src/systems/banking.js';
+import { REALM_EMPIRE_ACCOUNT } from '../../src/net/realm/realmGoldLaw.js';
+import { SERVER_FIELDS, ownerOf } from '../../src/net/realm/saveOwners.js';
+import { ACT_KINDS, BOOT_KIND, JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
+import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { createActJudge, judgeFromEnv, judgePortFromEnv, judgeWorkersFromEnv, keyCheck, JUDGE_PORT, JUDGE_WORKERS } from '../../game-server/src/actJudge.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const KEY = '5f'.repeat(32);
+const STUB = new URL('./actJudgeStub.mjs', import.meta.url);
+const ID = 'r0123456789abcdef0123';
+const { Medical, Destruction: DES, Restoration: RES, Alteration: ALT, Illusion: ILL, Thaumaturgy: THA, Mysticism: MYS } = SKILLS;
+const { ShortBlade: SB, LongBlade: LB, Archery: AR, HandToHand: HH, Axe: AX, BluntWeapon: BL } = SKILLS;
+
+/** A realm character's save as its page writes it: a spellsword whose class holds two schools and two blades. */
+function saveOf({ skills = {}, mastered = [], arcanePath = null, martialPath = null, gold = 0, bank = 0 } = {}) {
+  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  entity.skills = new Array(35).fill(40);
+  for (const [id, v] of Object.entries(skills)) entity.skills[id] = v;
+  entity.career = { name: 'Spellsword', primarySkills: [DES, ALT, LB], majorSkills: [SB, RES, AR], minorSkills: [ILL, THA, MYS, HH, AX, BL] };
+  Object.assign(entity, { masteredSkills: mastered, arcanePath, martialPath, goldPieces: gold, characterId: ID });
+  entity.bankAccounts = createBankAccounts();
+  entity.bankAccounts[REALM_EMPIRE_ACCOUNT].accountGold = bank;
+  return JSON.parse(JSON.stringify(snapshotPlayer(entity)));
+}
+
+const ctx = await judgeSetup();
+/** The judge's answer to `body`, sent as the home sends it: JSON bytes. */
+const judged = (body) => judgeBody(new TextEncoder().encode(typeof body === 'string' ? body : JSON.stringify(body)), ctx);
+const act = (k, a, save) => judged({ id: 'c1', k, a, save });
+
+test('act judge: a boot answers every server field the save writes and nothing the page owns, and an older build\'s save comes back as this build writes it (mutants: the boot set unfiltered)', () => {
+  const save = saveOf({ mastered: [LB, SB], gold: 5000 });
+  const { status, body } = judged({ id: 'c1', k: BOOT_KIND, save });
+  assert.equal(status, 200);
+  assert.equal(body.ok, true);
+  for (const key of Object.keys(body.set)) assert.ok(Object.hasOwn(SERVER_FIELDS, key) && ownerOf(key) === 'server', `${key} is a server field`);
+  for (const key of ['characterId', 'career', 'masteredSkills', 'arcanePath', 'martialPath', 'pathPrompted', 'martialPrompted', 'loanAmnesty', 'walletGift'])
+    assert.ok(Object.hasOwn(body.set, key), `the boot answers ${key}`);
+  for (const key of ['goldPieces', 'items', 'skills', 'position', 'v']) assert.ok(!Object.hasOwn(body.set, key), `never ${key}`);
+  assert.equal(body.set.characterId, ID);
+  assert.deepEqual(body.set.masteredSkills, [LB, SB]);
+  assert.deepEqual(body.set.career.primarySkills, [DES, ALT, LB]);
+
+  // An older build dropped `martialPath`, a key it never knew: the career's mirror says the choice, already asked.
+  const old = saveOf({ mastered: [LB, SB], martialPath: 'blademaster' });
+  delete old.martialPath;
+  delete old.martialPrompted;
+  const back = judged({ id: 'c1', k: BOOT_KIND, save: old }).body.set;
+  assert.equal(back.martialPath, 'blademaster');
+  assert.equal(back.martialPrompted, true);
+});
+
+test('act judge: master - refused below 100, outside the class and past its group\'s slots; at 100 the masteries alone are answered (mutants: the act\'s keys not picked)', () => {
+  assert.deepEqual(act('master', { id: DES }, saveOf({ skills: { [DES]: 99 } })).body, { ok: false, why: 'A skill can be mastered once it reaches 100.' });
+  assert.deepEqual(act('master', { id: Medical }, saveOf({ skills: { [Medical]: 100 } })).body, { ok: false, why: 'Only primary, major and minor skills can be mastered.' });
+  assert.deepEqual(act('master', { id: THA }, saveOf({ skills: { [ILL]: 100, [THA]: 100 }, mastered: [ILL] })).body, { ok: false, why: 'All 1 minor masteries are chosen.' });
+  const done = act('master', { id: DES }, saveOf({ skills: { [DES]: 100 }, mastered: [LB] }));
+  assert.equal(done.status, 200);
+  assert.deepEqual(done.body, { ok: true, set: { masteredSkills: [LB, DES] } }, 'online, so Master Skills is in force; the mastery and nothing else');
+  assert.deepEqual(Object.keys(done.body.set), [...ACT_KINDS.master.keys]);
+});
+
+test('act judge: arcanePath and martialPath - refused without both masteries or with a path held; with both, the path alone is answered', () => {
+  assert.deepEqual(act('arcanePath', { id: 'battlemage' }, saveOf({ mastered: [DES] })).body, { ok: false, why: 'Master Alteration and Destruction first.' });
+  assert.match(act('arcanePath', { id: 'battlemage' }, saveOf({ mastered: [DES, ALT], arcanePath: 'battlemage' })).body.why, /already chosen/);
+  assert.deepEqual(act('arcanePath', { id: 'battlemage' }, saveOf({ mastered: [DES, ALT] })).body, { ok: true, set: { arcanePath: 'battlemage' } });
+  assert.deepEqual(act('arcanePath', { id: 'nopath' }, saveOf({ mastered: [DES, ALT] })).body, { ok: false, why: 'No such specialization.' });
+
+  assert.deepEqual(act('martialPath', { id: 'blademaster' }, saveOf({ mastered: [LB] })).body, { ok: false, why: 'Master Long Blade and Short Blade first.' });
+  assert.deepEqual(act('martialPath', { id: 'blademaster' }, saveOf({ mastered: [LB, SB] })).body, { ok: true, set: { martialPath: 'blademaster' } });
+  assert.match(act('martialPath', { id: 'blademaster' }, saveOf({ mastered: [LB, SB], martialPath: 'blademaster' })).body.why, /already chosen/);
+});
+
+test('act judge: specReset - refused with nothing held or without the gold; paid from the purse or online from the Empire\'s account, the family\'s path and its ask are answered', () => {
+  assert.deepEqual(act('specReset', { family: 'arcane' }, saveOf({ gold: 200000 })).body, { ok: false, why: 'You have no specialization of this kind to reset.' });
+  const poor = act('specReset', { family: 'arcane' }, saveOf({ mastered: [DES, ALT], arcanePath: 'battlemage', gold: 199999 }));
+  assert.equal(poor.body.ok, false);
+  assert.match(poor.body.why, /^Resetting costs 200,000 gold\. You have 199,999\.$/);
+  const both = { mastered: [DES, ALT, LB, SB], arcanePath: 'battlemage', martialPath: 'blademaster' };
+  const paid = act('specReset', { family: 'arcane' }, saveOf({ ...both, gold: 200000 }));
+  assert.deepEqual(paid.body, { ok: true, set: { arcanePath: null, martialPath: 'blademaster', pathPrompted: true, martialPrompted: false } });
+  assert.deepEqual(Object.keys(paid.body.set), [...ACT_KINDS.specReset.keys]);
+  const banked = act('specReset', { family: 'martial' }, saveOf({ ...both, bank: 200000 }));
+  assert.deepEqual(banked.body.set, { arcanePath: 'battlemage', martialPath: null, pathPrompted: false, martialPrompted: true }, 'the Empire\'s account pays online');
+});
+
+test('act judge: skillSwap - refused without the gold or for a mastered skill; paid, the career alone is answered', () => {
+  assert.match(act('skillSwap', { out: LB, inn: Medical }, saveOf({ gold: 99999 })).body.why, /^Changing a class skill costs 100,000 gold\. You have 99,999\.$/);
+  assert.deepEqual(act('skillSwap', { out: DES, inn: Medical }, saveOf({ mastered: [DES], gold: 100000 })).body, { ok: false, why: 'A mastered skill stays in your class.' });
+  const paid = act('skillSwap', { out: LB, inn: Medical }, saveOf({ gold: 100000 }));
+  assert.equal(paid.body.ok, true);
+  assert.deepEqual(Object.keys(paid.body.set), ['career']);
+  assert.deepEqual(paid.body.set.career.primarySkills, [DES, ALT, Medical]);
+  assert.equal(paid.body.set.career.swapped, true);
+});
+
+test('act judge: a body that is not an act is refused shape before any rule runs, and a save that does not restore is refused save (mutants: the shape unchecked)', () => {
+  const save = saveOf({ skills: { [DES]: 100 } });
+  const shape = { status: 400, body: { ok: false, why: 'shape' } };
+  const of = (r) => ({ status: r.status, body: r.body });
+  assert.deepEqual(of(act('nope', {}, save)), shape, 'no such act');
+  assert.deepEqual(of(act('master', { id: 35 }, save)), shape, 'no such skill');
+  assert.deepEqual(of(act('master', { id: '22' }, save)), shape, 'a skill is its slot, never its text');
+  assert.deepEqual(of(act('arcanePath', { id: 'Battle Mage' }, save)), shape);
+  assert.deepEqual(of(act('specReset', { family: 'both' }, save)), shape);
+  assert.deepEqual(of(act('skillSwap', { out: LB, inn: LB }, save)), shape);
+  assert.deepEqual(of(judged({ k: 'master', a: { id: DES } })), shape, 'no save');
+  assert.deepEqual(of(judged({ k: 'master', a: { id: DES }, save: JSON.stringify(save) })), shape, 'a save is an object, never its text');
+  assert.deepEqual(of(judged('not json')), shape);
+  assert.deepEqual(of(judged([{ k: 'master', a: { id: DES }, save }])), shape);
+  assert.deepEqual(of(judged({ k: BOOT_KIND, save: { v: -1 } })), { status: 400, body: { ok: false, why: 'save' } });
+  assert.deepEqual(of(judged({ k: 'master', a: { id: DES }, save: { v: 1 } })), { status: 400, body: { ok: false, why: 'save' } }, 'a restore that throws');
+});
+
+/**
+ * One exchange with the judge at `port`: `send(req)` writes the request; the answer's status and its JSON, or its
+ * text. A judge that never answers fails the test within `wait` ms rather than holding it.
+ */
+function exchange(port, { method = 'POST', path = JUDGE_PATH, headers = {}, send, wait = 8000 }) {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, method, path, headers }, (res) => {
+      const parts = [];
+      res.on('data', (d) => parts.push(d));
+      res.on('end', () => {
+        const raw = Buffer.concat(parts).toString('utf8');
+        let json = null;
+        try {
+          json = JSON.parse(raw);
+        } catch {
+          json = null;
+        }
+        req.destroy();
+        resolve({ status: res.statusCode, raw, json });
+      });
+    });
+    req.setTimeout(wait, () => req.destroy(new Error(`no answer within ${wait} ms`)));
+    req.on('error', reject);
+    send(req);
+  });
+}
+/** A POST of `body` with the key `key`. */
+const ask = (port, body, { key = KEY, method = 'POST', path = JUDGE_PATH } = {}) => {
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  const headers = { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text), ...(key == null ? {} : { [JUDGE_KEY_HEADER]: key }) };
+  return exchange(port, { method, path, headers, send: (req) => req.end(text) });
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('act judge door: only a POST to its path with its key is heard, on 127.0.0.1, and a refusal says nothing (mutants: the key unchecked)', async () => {
+  const lines = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, worker: STUB, log: (l) => lines.push(l) });
+  try {
+    await judge.ready;
+    assert.equal(judge.host, '127.0.0.1');
+    assert.deepEqual((await ask(judge.port, { k: 'master' })).json, { ok: true, set: { heard: 'master' } });
+    for (const [why, options] of [
+      ['a wrong key', { key: '6f'.repeat(32) }],
+      ['a key one character short', { key: KEY.slice(1) }],
+      ['no key', { key: null }],
+      ['a GET', { method: 'GET' }],
+      ['another path', { path: `${JUDGE_PATH}/more` }],
+    ]) {
+      const r = await ask(judge.port, { k: 'master' }, options);
+      assert.equal(r.status, 404, why);
+      assert.equal(r.raw, '', `${why}: nothing useful`);
+    }
+    assert.deepEqual(lines, [], 'a request without the key is no act');
+  } finally {
+    await judge.close();
+  }
+  const check = keyCheck(KEY);
+  assert.ok(check(KEY));
+  assert.ok(!check(`${KEY}0`) && !check(KEY.toUpperCase()) && !check(undefined) && !check([KEY]));
+  await assert.rejects(createActJudge({ key: 'x'.repeat(31), port: 0, worker: STUB }), /at least 32 characters/);
+  await assert.rejects(createActJudge({ key: `${'x'.repeat(31)} y`, port: 0, worker: STUB }), /none of them a space/);
+});
+
+test('act judge door: a body past its bound is refused 413, by its length before it is read or by the bytes read (mutants: the bytes unbounded)', async () => {
+  const lines = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, worker: STUB, log: (l) => lines.push(l) });
+  const small = await createActJudge({ key: KEY, port: 0, workers: 1, worker: STUB, bodyMax: 1024, log: (l) => lines.push(l) });
+  try {
+    await Promise.all([judge.ready, small.ready]);
+    const said = await exchange(judge.port, { headers: { [JUDGE_KEY_HEADER]: KEY, 'content-length': JUDGE_BODY_MAX + 1 }, send: (req) => req.flushHeaders() });
+    assert.deepEqual([said.status, said.json], [413, { ok: false, why: 'size' }], 'by its length');
+    const streamed = await exchange(small.port, { headers: { [JUDGE_KEY_HEADER]: KEY, 'transfer-encoding': 'chunked' }, send: (req) => req.write('x'.repeat(2000)) });
+    assert.deepEqual([streamed.status, streamed.json], [413, { ok: false, why: 'size' }], 'by the bytes read, with no length said');
+    const head = '{"k":"master","pad":"';
+    const full = `${head}${'p'.repeat(1024 - head.length - 2)}"}`;
+    assert.equal(Buffer.byteLength(full), 1024);
+    assert.equal((await ask(small.port, full)).status, 200, 'a body at the bound is heard');
+    assert.deepEqual(lines, ['judge: ? for -: size', 'judge: ? for -: size']);
+  } finally {
+    await Promise.all([judge.close(), small.close()]);
+  }
+});
+
+test('act judge door: past its queue an act is answered busy at once, and one that waited as long as a home waits is let go unrun (mutants: the queue unbounded)', async () => {
+  const lines = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, worker: STUB, queueMax: 1, staleMs: 600, log: (l) => lines.push(l) });
+  try {
+    await judge.ready;
+    const first = ask(judge.port, { k: 'first', wait: 1000 });
+    await sleep(150);
+    const waited = ask(judge.port, { k: 'waited' });
+    await sleep(100);
+    const sent = Date.now();
+    const turned = await ask(judge.port, { k: 'turned' });
+    assert.deepEqual([turned.status, turned.json], [503, { ok: false, why: 'busy' }], 'the one place in the queue is taken');
+    assert.ok(Date.now() - sent < 400, 'at once, not once it waited as long');
+    const stale = await waited;
+    assert.deepEqual([stale.status, stale.json], [503, { ok: false, why: 'busy' }], 'let go unrun once it waited too long');
+    assert.deepEqual((await first).json, { ok: true, set: { heard: 'first' } });
+    assert.deepEqual((await ask(judge.port, { k: 'after' })).json, { ok: true, set: { heard: 'after' } }, 'and the queue takes acts again');
+    assert.deepEqual(lines, ['judge: ? for -: busy', 'judge: ? for -: busy']);
+  } finally {
+    await judge.close();
+  }
+});
+
+test('act judge door: a thread past its time on an act is ended, the act answered error in one line, and a new thread takes the next act (mutants: the stuck thread kept)', async () => {
+  const lines = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, worker: STUB, runMs: 300, log: (l) => lines.push(l) });
+  try {
+    await judge.ready;
+    const started = Date.now();
+    const hung = await ask(judge.port, { k: 'hung', hang: true });
+    assert.deepEqual([hung.status, hung.json], [500, { ok: false, why: 'error' }]);
+    assert.ok(Date.now() - started < 2500, 'answered at its time, not the client\'s');
+    assert.deepEqual((await ask(judge.port, { k: 'next' })).json, { ok: true, set: { heard: 'next' } });
+    assert.deepEqual(lines, ['judge: ? for -: error (stuck)']);
+  } finally {
+    await judge.close();
+  }
+});
+
+test('act judge from the environment: none without a key, and a key, port or count that is wrong stops the start; its own threads judge a boot and an act, and log a refusal without the save', async () => {
+  assert.equal(await judgeFromEnv({}), null);
+  assert.equal(await judgeFromEnv({ GS_JUDGE_KEY: '' }), null);
+  await assert.rejects(judgeFromEnv({ GS_JUDGE_KEY: 'short' }), /GS_JUDGE_KEY must be at least 32 characters/);
+  assert.equal(judgePortFromEnv(undefined), JUDGE_PORT);
+  assert.equal(JUDGE_PORT, 8791);
+  assert.equal(judgePortFromEnv('9001'), 9001);
+  assert.throws(() => judgePortFromEnv('port'), /GS_JUDGE_PORT/);
+  assert.throws(() => judgePortFromEnv('70000'), /GS_JUDGE_PORT/);
+  assert.equal(judgeWorkersFromEnv(''), JUDGE_WORKERS);
+  assert.equal(JUDGE_WORKERS, 2);
+  assert.equal(judgeWorkersFromEnv('3'), 3);
+  assert.throws(() => judgeWorkersFromEnv('0'), /GS_JUDGE_WORKERS/);
+  assert.throws(() => judgeWorkersFromEnv('1.5'), /GS_JUDGE_WORKERS/);
+
+  const lines = [];
+  const judge = await judgeFromEnv({ GS_JUDGE_KEY: KEY, GS_JUDGE_PORT: '0', GS_JUDGE_WORKERS: '1' }, { log: (l) => lines.push(l) });
+  try {
+    await judge.ready;
+    const boot = await ask(judge.port, { id: 'c1', k: BOOT_KIND, save: saveOf({ mastered: [LB] }) });
+    assert.equal(boot.status, 200);
+    assert.deepEqual(boot.json.set.masteredSkills, [LB]);
+    assert.ok(Object.keys(boot.json.set).every((key) => Object.hasOwn(SERVER_FIELDS, key)));
+    const refused = await ask(judge.port, { id: 'c1', k: 'master', a: { id: DES }, save: saveOf({ gold: 777 }) });
+    assert.deepEqual([refused.status, refused.json], [200, { ok: false, why: 'A skill can be mastered once it reaches 100.' }]);
+    const done = await ask(judge.port, { id: 'c1', k: 'master', a: { id: DES }, save: saveOf({ skills: { [DES]: 100 } }) });
+    assert.deepEqual(done.json, { ok: true, set: { masteredSkills: [DES] } });
+    assert.deepEqual(lines, ['judge: master for c1: refused'], 'one line, the kind and id alone');
+  } finally {
+    await judge.close();
+  }
+});
+
+test('act judge on the game files: a thread loads the magic files once and judges a save whose book holds stock spells', { skip }, async () => {
+  const lines = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, arena2: ARENA2, log: (l) => lines.push(l) });
+  try {
+    await judge.ready;
+    const save = saveOf({ skills: { [DES]: 100 } });
+    save.spells = [1, 2, 3];
+    const done = await ask(judge.port, { id: 'c1', k: 'master', a: { id: DES }, save });
+    assert.deepEqual(done.json, { ok: true, set: { masteredSkills: [DES] } });
+    const boot = await ask(judge.port, { id: 'c1', k: BOOT_KIND, save });
+    assert.equal(boot.json.set.characterId, ID);
+    assert.deepEqual(lines, []);
+  } finally {
+    await judge.close();
+  }
+});

@@ -1,0 +1,140 @@
+// The judge of the realm acts (src/net/realm/actKinds.js). The relay's homes ask it, over HTTP, to run an act's rule
+// on the server's copy of a character's save (actVerdict.js). It listens on 127.0.0.1 alone, on a port apart from the
+// players', and hears only a POST to its path that carries GS_JUDGE_KEY: anything else is answered 404 and nothing
+// more. The acts run on threads of their own (actPool.js), never on the main thread or a room worker.
+import { createServer } from 'node:http';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
+import { createActPool, BUSY } from './actPool.js';
+
+/** The one address the judge listens on: its key is all that stands before it. */
+export const JUDGE_HOST = '127.0.0.1';
+export const JUDGE_PORT = 8791;
+export const JUDGE_WORKERS = 2;
+/** A key the judge takes: at least 32 characters, each one a header may carry and none a space. */
+const KEY_SHAPE = /^[\x21-\x7e]{32,}$/;
+/** A request is read whole within this, or dropped: a body comes over 127.0.0.1 in milliseconds. */
+const REQUEST_MS = 10_000;
+const SIZE = Object.freeze({ status: 413, body: Object.freeze({ ok: false, why: 'size' }) });
+
+const digest = (text) => createHash('sha256').update(text).digest();
+
+/** Whether a header holds `key`, in time that tells nothing of either: both are hashed, so the lengths always match. */
+export function keyCheck(key) {
+  const want = digest(key);
+  return (given) => typeof given === 'string' && timingSafeEqual(digest(given), want);
+}
+
+/** An answer that ends its connection, so whatever the request still sends is never read. */
+function shut(res, status, body = null) {
+  if (!body) return res.writeHead(status, { connection: 'close' }).end();
+  return res.writeHead(status, { connection: 'close', 'content-type': 'application/json' }).end(JSON.stringify(body));
+}
+
+/** The request's body in a buffer of its own, or null once it passes `max` bytes. */
+function readBody(req, max) {
+  return new Promise((resolve, reject) => {
+    const parts = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > max) {
+        req.pause();
+        resolve(null);
+      } else parts.push(chunk);
+    });
+    req.on('end', () => {
+      const out = new Uint8Array(size);
+      let at = 0;
+      for (const part of parts) {
+        out.set(part, at);
+        at += part.length;
+      }
+      resolve(out);
+    });
+    req.on('error', reject);
+    req.on('close', () => reject(new Error('the request went')));
+  });
+}
+
+/**
+ * Starts the judge on 127.0.0.1:`port` (0 picks a free one) with `workers` threads reading the game's files at
+ * `arena2`, resolving once it listens. `bodyMax` bounds a body; `queueMax`, `runMs`, `staleMs` and `worker` go to the
+ * pool (actPool.js). Each act refused or failed is one `log` line: its kind, its id and why, never the save.
+ */
+export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_WORKERS, arena2 = null, log = console.log, bodyMax = JUDGE_BODY_MAX, ...pooled }) {
+  if (typeof key !== 'string' || !KEY_SHAPE.test(key)) throw new Error('GS_JUDGE_KEY must be at least 32 characters, none of them a space');
+  const keyOk = keyCheck(key);
+  const pool = createActPool({ count: workers, arena2, log, ...pooled });
+  const said = (a) => {
+    if (!a.body.ok) log(`judge: ${a.k ?? '?'} for ${a.id ?? '-'}: ${a.refused ? 'refused' : a.body.why}${a.note ? ` (${a.note})` : ''}`);
+  };
+  const server = createServer({ requestTimeout: REQUEST_MS, headersTimeout: REQUEST_MS }, (req, res) => {
+    const path = (req.url ?? '').split('?', 1)[0];
+    if (req.method !== 'POST' || path !== JUDGE_PATH || !keyOk(req.headers[JUDGE_KEY_HEADER])) return shut(res, 404);
+    const length = req.headers['content-length'];
+    if (length !== undefined && !(Number(length) <= bodyMax)) {
+      said(SIZE);
+      return shut(res, SIZE.status, SIZE.body);
+    }
+    if (pool.full) {
+      said(BUSY);
+      return shut(res, BUSY.status, BUSY.body);
+    }
+    return readBody(req, bodyMax)
+      .then(async (bytes) => {
+        const a = bytes ? await pool.run(bytes) : SIZE;
+        said(a);
+        if (!bytes) return shut(res, a.status, a.body);
+        return res.writeHead(a.status, { 'content-type': 'application/json' }).end(JSON.stringify(a.body));
+      })
+      .catch(() => res.destroy());
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, JUDGE_HOST, () => {
+      server.off('error', reject);
+      resolve(undefined);
+    });
+  });
+  const at = /** @type {import('node:net').AddressInfo} */ (server.address());
+  return {
+    host: at.address,
+    port: at.port,
+    /** Settles once every thread has loaded the rules and the game's files. */
+    ready: pool.ready,
+    close: async () => {
+      const closed = new Promise((resolve) => server.close(() => resolve(undefined)));
+      server.closeAllConnections();
+      await pool.close();
+      await closed;
+    },
+  };
+}
+
+/** GS_JUDGE_PORT as a port, JUDGE_PORT when it is unset; another value stops the start. */
+export function judgePortFromEnv(raw) {
+  if (raw == null || raw === '') return JUDGE_PORT;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0 || n > 65535) throw new Error(`GS_JUDGE_PORT must be a port: ${raw}`);
+  return n;
+}
+
+/** GS_JUDGE_WORKERS as a count of threads, JUDGE_WORKERS when it is unset; another value stops the start. */
+export function judgeWorkersFromEnv(raw) {
+  if (raw == null || raw === '') return JUDGE_WORKERS;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`GS_JUDGE_WORKERS must be a count of threads, 1 or more: ${raw}`);
+  return n;
+}
+
+/**
+ * The judge the environment asks for, started, or null when GS_JUDGE_KEY is unset: on GS_JUDGE_PORT, with
+ * GS_JUDGE_WORKERS threads reading the game's files at ARENA2_PATH. A key, port or count that is wrong stops the start.
+ * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void }} [options]
+ */
+export async function judgeFromEnv(env, { log = console.log } = {}) {
+  const key = env.GS_JUDGE_KEY ?? '';
+  if (key === '') return null;
+  return createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log });
+}

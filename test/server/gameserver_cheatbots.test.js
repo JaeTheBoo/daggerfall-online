@@ -40,3 +40,16 @@ test("cheat bots: the homes' door row passes only when every try around a home w
   assert.equal(judgeRun({ bots: [], door: [] }, [])[0].pass, false, 'no try is no proof');
   assert.deepEqual(judgeRun({ bots: [] }, []), [], 'a local run tries no door and has no row');
 });
+
+test("cheat bots: the makeup row passes only when every try at the server's fields got the server's answer", () => {
+  const tries = [
+    { name: 'a', try: 'birth', answer: 'realm-birth', pass: true },
+    { name: 'b', try: 'makeup', answer: 'race "Breton", masteries []', pass: true },
+    { name: 'b', try: 'mastery act', answer: 'You have not earned it.', pass: true },
+  ];
+  const kept = judgeRun({ bots: [], makeup: tries }, []);
+  assert.deepEqual(kept.map((r) => [r.id, r.pass, r.seen]), [['home-makeup', true, "3 of 3 as the server's"]]);
+  const off = judgeRun({ bots: [], makeup: [...tries, { name: 'b', try: 'boot act', answer: 'done', pass: false }] }, []);
+  assert.deepEqual([off[0].pass, off[0].seen], [false, "3 of 4 as the server's; b boot act: done"]);
+  assert.equal(judgeRun({ bots: [], makeup: [] }, [])[0].pass, false, 'no try is no proof');
+});

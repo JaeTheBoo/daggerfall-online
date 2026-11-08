@@ -1,0 +1,110 @@
+[
+  {
+    "name": "GSACTJUDGE-key-unchecked",
+    "file": "game-server/src/actJudge.js",
+    "old": "    if (req.method !== 'POST' || path !== JUDGE_PATH || !keyOk(req.headers[JUDGE_KEY_HEADER])) return shut(res, 404);",
+    "new": "    if (req.method !== 'POST' || path !== JUDGE_PATH) return shut(res, 404);",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-act-keys-not-picked",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys) }, k, id };",
+    "new": "    return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-boot-set-unfiltered",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    if (boot) return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };",
+    "new": "    if (boot) return { status: 200, body: { ok: true, set: snapshotPlayer(entity, {}) }, k, id };",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-shape-unchecked",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-length-unchecked",
+    "file": "game-server/src/actJudge.js",
+    "old": "    if (length !== undefined && !(Number(length) <= bodyMax)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-bytes-unbounded",
+    "file": "game-server/src/actJudge.js",
+    "old": "      if (size > max) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-queue-unbounded",
+    "file": "game-server/src/actPool.js",
+    "old": "  const full = () => closing || queue.length >= queueMax;",
+    "new": "  const full = () => closing;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-stale-act-run",
+    "file": "game-server/src/actPool.js",
+    "old": "        }, staleMs);",
+    "new": "        }, 2 ** 31 - 1);",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-stuck-thread-kept",
+    "file": "game-server/src/actPool.js",
+    "old": "    slot.timer = setTimeout(() => stuck(slot, job), runMs);",
+    "new": "    slot.timer = null;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-relay-judge-unbound",
+    "file": "infra/relay/relayConfig.mjs",
+    "old": "  if (judge) bindings.push(`(name = \"JUDGE\", service = \"judge\")`);",
+    "new": "",
+    "tests": [
+      "test/server/relaybox.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-relay-judge-var-let-through",
+    "file": "infra/relay/relayConfig.mjs",
+    "old": "  const own = new Set([...Object.keys(DO_CLASSES), 'ACCOUNTS', 'JUDGE', 'METRICS', 'RELAY_PROC', 'RELAY_PROCS', ...secrets]);",
+    "new": "  const own = new Set([...Object.keys(DO_CLASSES), 'ACCOUNTS', 'METRICS', 'RELAY_PROC', 'RELAY_PROCS', ...secrets]);",
+    "tests": [
+      "test/server/relaybox.test.js"
+    ]
+  },
+  {
+    "name": "GSACTJUDGE-beta-key-printed",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "printf 'GS_JUDGE_KEY=%s\\n' \"$(openssl rand -hex 32)\" >> \"$BETA/secrets/relay.env\"; }",
+    "new": "printf 'GS_JUDGE_KEY=%s\\n' \"$(openssl rand -hex 32)\" | tee -a \"$BETA/secrets/relay.env\"; }",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  }
+]

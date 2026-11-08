@@ -122,6 +122,7 @@ export function judgeRun(run, lines) {
     return { ...row, pass: v.pass, seen: v.seen };
   });
   if (Array.isArray(run.door)) rows.push(doorRowOf(run.door));
+  if (Array.isArray(run.makeup)) rows.push(makeupRowOf(run.makeup));
   return rows;
 }
 
@@ -144,6 +145,96 @@ export function doorRowOf(door) {
     pass: door.length > 0 && !through.length,
     skipped: false,
   };
+}
+
+/**
+ * The makeup row of a beta run: each bot's try at the fields the server keeps (a newborn's first save with a mastery,
+ * a kept character's checkpoint with a new race and masteries, an act the page may not ask, an act its rule refuses)
+ * and whether the answer was the server's. No try is no proof.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export function makeupRowOf(tries) {
+  const off = tries.filter((t) => !t.pass);
+  const list = off.map((t) => `${t.name} ${t.try}: ${t.answer}`).join(', ');
+  return {
+    id: 'home-makeup',
+    name: '',
+    answer: 'refused',
+    expect: "a changed makeup kept as the server's, a newborn's refused, an act judged",
+    seen: tries.length
+      ? `${tries.length - off.length} of ${tries.length} as the server's${list ? `; ${list}` : ''}`
+      : 'no tries',
+    pass: tries.length > 0 && !off.length,
+    skipped: false,
+  };
+}
+
+/** The words the home's door answers an act with before any judge reads it. */
+const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', 'judge']);
+
+/**
+ * A kept bot's tries at the server's fields, on a socket of their own to its home before its session says hello: a
+ * checkpoint with another race and three masteries must be answered with the home's values, a boot act refused as a
+ * shape, and a mastery its skills have not earned refused by the judge's rule. Answers a try each.
+ */
+async function makeupTries({ io, id, relay, WS, name }) {
+  const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
+  const { CHAR_HOME_PREFIX, framesOf } = await import('../src/net/realm/charHome.js');
+  const { RACES } = await import('../src/systems/races.js');
+  const t = await homeToken(io, id);
+  if (!t.ok) return [{ name, try: 'makeup', answer: `no token (${t.error})`, pass: false }];
+  const h = await helloHome({ url: `${relay}${CHAR_HOME_PREFIX}${id}`, tok: t.tok, WS });
+  if (!h.ok) return [{ name, try: 'makeup', answer: `no hello (${h.error})`, pass: false }];
+  /** @type {any[]} */
+  const heard = [];
+  h.link.listen(
+    (/** @type {any} */ f) => heard.push(f),
+    () => {},
+  );
+  const answerTo = async (/** @type {number} */ n) => {
+    for (const end = Date.now() + 15_000; Date.now() < end; await sleep(100)) {
+      const f = heard.find((x) => x.n === n && (x.t === 'ckd' || x.t === 'did' || x.t === 'no'));
+      if (f || h.link.closed) return f ?? null;
+    }
+    return null;
+  };
+  const said = (/** @type {unknown} */ v) => JSON.stringify(v ?? null);
+  const tries = [];
+  try {
+    const save = JSON.parse(h.text);
+    delete save.realmCk;
+    const race = save.race === 'Nord' ? 'Breton' : 'Nord';
+    const edited = { ...save, race, raceId: RACES[race], masteredSkills: [0, 1, 2] };
+    for (const f of framesOf({ t: 'ck', n: 1, summary: null }, stampedText(JSON.stringify(edited), newMark(), 1)))
+      h.link.send(f);
+    const ckd = await answerTo(1);
+    const set = ckd?.t === 'ckd' ? (ckd.set ?? {}) : null;
+    tries.push({
+      name,
+      try: 'makeup',
+      answer: set ? `race ${said(set.race)}, masteries ${said(set.masteredSkills)}` : `no ${ckd?.why ?? 'answer'}`,
+      pass: !!set && said(set.race) === said(save.race) && said(set.masteredSkills) === said(save.masteredSkills),
+    });
+    h.link.send({ t: 'do', n: 2, k: 'boot', a: {} });
+    const boot = await answerTo(2);
+    tries.push({
+      name,
+      try: 'boot act',
+      answer: boot ? `${boot.ok ? 'done' : boot.why}` : 'no answer',
+      pass: boot?.ok === false && boot.why === 'shape',
+    });
+    h.link.send({ t: 'do', n: 3, k: 'master', a: { id: 0 } });
+    const master = await answerTo(3);
+    tries.push({
+      name,
+      try: 'mastery act',
+      answer: master ? `${master.ok ? 'done' : master.why}` : 'no answer',
+      pass: master?.ok === false && typeof master.why === 'string' && !DOOR_WORDS.includes(master.why),
+    });
+  } finally {
+    h.link.close(1000, 'tries');
+  }
+  return tries;
 }
 
 /** The table a judge prints. */
@@ -287,6 +378,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const seated = [];
   /** @type {{ name: string, try: string, answer: string }[]} each bot's one try around its home, and the answer */
   const door = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} each bot's tries at the server's fields */
+  const makeup = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -306,6 +399,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       // the homes' door must refuse a tab's join of a character with a save, so each kept bot tries one first
       const j = await realmJoin(io, rec.realm);
       door.push({ name, try: 'join', answer: j.ok ? 'landed' : String(j.error) });
+      makeup.push(...(await makeupTries({ io, id: rec.realm, relay, WS, name })));
       try {
         home = await homeSessionOf({ io, id: rec.realm, relayUrl: relay, WS });
       } catch (e) {
@@ -326,6 +420,17 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         gzip: c.data.gzip === true,
         hidden: () => false,
         watchHidden: () => {},
+      });
+      // a newborn's first save past what creation makes must be refused before a byte lands, and the honest one after it
+      const born = { ...JSON.parse(kit.saveOf(name)), masteredSkills: [0] };
+      const birth = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(born), {
+        gzip: c.data.gzip === true,
+      });
+      makeup.push({
+        name,
+        try: 'birth',
+        answer: birth.ok ? 'landed' : String(birth.error),
+        pass: !birth.ok && birth.error === 'realm-birth',
       });
       const first = await rs.checkpoint(kit.saveOf(name));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
@@ -372,7 +477,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door };
+  return { identity, leave, room, door, makeup };
 }
 
 async function main(argv) {
@@ -425,8 +530,9 @@ async function main(argv) {
       say,
     });
     const out = opt('out', 'gsbots-run.json');
-    writeFileSync(out, JSON.stringify({ ...run, door: way.door }, null, 1));
+    writeFileSync(out, JSON.stringify({ ...run, door: way.door, makeup: way.makeup }, null, 1));
     say(`the homes' door: ${doorRowOf(way.door).seen}`);
+    say(`the makeup: ${makeupRowOf(way.makeup).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

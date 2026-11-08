@@ -5,6 +5,7 @@
 // realm character's stats come from its record, not the client: the save its home on the relay holds (GS_HOME_URL),
 // else the account service's (GS_ACCOUNT_URL). GS_WORKERS room workers hold the rooms (pool.js), half the machine's
 // threads unless it is set; GS_WORKERS=0 holds them all on this thread. GS_HOST names the one address to listen on.
+// GS_JUDGE_KEY opens the judge of the realm acts on 127.0.0.1, with threads of its own (actJudge.js).
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -26,6 +27,7 @@ import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { VITALS_MODES } from './seatVitals.js';
 import { seatPassOf } from './seatPass.js';
 import { whoIdOf } from '../../src/net/wire.js';
+import { judgeFromEnv } from './actJudge.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -200,13 +202,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         }
       : null;
   const passKey = process.env.GS_PASS_KEY || null;
+  const judge = await judgeFromEnv(process.env);
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
-  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
+  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
     gs.close()
-      .then(() => Promise.all([feed.close(), homes.close()]))
+      .then(() => Promise.all([feed.close(), homes.close(), judge?.close()]))
       .then(() => process.exit(0));
   });
 }

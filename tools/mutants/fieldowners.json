@@ -1,0 +1,149 @@
+[
+  {
+    "name": "FIELDOWNERS-unknown-field-is-the-page's",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'server';",
+    "new": "CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'page';",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-act-field-takes-the-page",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    let take = have;",
+    "new": "    let take = page;",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-once-flag-moves-again",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "else if (rule === 'once' && unset(have)) take = page;",
+    "new": "else if (rule === 'once') take = page;",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-rising-marker-falls",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "Number.isSafeInteger(page) && !(Number(have) >= Number(page))",
+    "new": "Number.isSafeInteger(page)",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-empty-fill-takes-a-value",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "if (have == null && empty(page)) take = page;",
+    "new": "if (have == null) take = page;",
+    "tests": ["test/net/saveowners.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-mirrors-from-the-page",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  out = withMirrors(out);",
+    "new": "",
+    "tests": ["test/net/saveowners.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-page-told-nothing",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key)) told[key] = out[key] ?? null;",
+    "new": "",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-leftover-said-as-a-cheat",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "if (page !== undefined || Object.hasOwn(SERVER_FIELDS, key)) kept.push(key);",
+    "new": "kept.push(key);",
+    "tests": ["test/net/saveowners.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-judge-set-names-any-field",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "every((k) => Object.hasOwn(SERVER_FIELDS, k)) ? s : null;",
+    "new": "every((k) => Object.hasOwn(SERVER_FIELDS, k)) ? s : s;",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-act-set-past-its-act",
+    "file": "src/net/realm/actKinds.js",
+    "old": "every((key) => keys.includes(key) && Object.hasOwn(SERVER_FIELDS, key)) ? s : null;",
+    "new": "every((key) => Object.hasOwn(SERVER_FIELDS, key)) ? s : null;",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-boot-keeps-every-field",
+    "file": "src/net/realm/actKinds.js",
+    "old": "return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act'));",
+    "new": "return s;",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-checkpoint-unmerged",
+    "file": "server/src/characterHome.js",
+    "old": "const merged = mergeServerFields(this._fieldsOf(h), paged);",
+    "new": "const merged = { save: paged, kept: [], told: {}, fields: serverFieldsOf(paged) };",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-act-shape-unchecked",
+    "file": "server/src/characterHome.js",
+    "old": "      if (!actFrameOk(raw, m)) return no('shape');",
+    "new": "",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-acts-unbounded",
+    "file": "server/src/characterHome.js",
+    "old": "if (this.acting != null || !this.acts.take()) return no('busy');",
+    "new": "if (false) return no('busy');",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-boot-set-dropped",
+    "file": "server/src/characterHome.js",
+    "old": "    return JSON.stringify(withServerSet(save, r.set));",
+    "new": "    return text;",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-judge-unkeyed",
+    "file": "server/src/homeActs.js",
+    "old": "[JUDGE_KEY_HEADER]: String(env.GS_JUDGE_KEY)",
+    "new": "[JUDGE_KEY_HEADER]: ''",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-gate-never-full",
+    "file": "server/src/homeActs.js",
+    "old": "    if (this.times.length >= this.max) return false;",
+    "new": "",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-newborn-makeup-unjudged",
+    "file": "server-account/src/realm.js",
+    "old": "      birthMakeupRefusal(save) == null &&",
+    "new": "",
+    "tests": ["test/net/birthmakeup.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-newborn-path-in-the-mirror",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "if (save.career?.arcaneMirror?.path != null || save.career?.martialMirror?.path != null) return 'paths';",
+    "new": "",
+    "tests": ["test/net/birthmakeup.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-newborn-biography-raised",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "export const BIOGRAPHY_MAX = 0;",
+    "new": "export const BIOGRAPHY_MAX = 10;",
+    "tests": ["test/net/birthmakeup.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-save-mirrors-unwritten",
+    "file": "src/systems/save/save.js",
+    "old": "  if (snap.career) snap.career = careerWithMirrors(snap.career, snap);",
+    "new": "",
+    "tests": ["test/ui/growth/specreset.test.js", "test/systems/audit_martial.test.js"]
+  }
+]

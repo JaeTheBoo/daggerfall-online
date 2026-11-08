@@ -1,15 +1,18 @@
-// A realm character's home: one Durable Object a realm character, keyed by its id. When the player's socket says
-// hello, the home checks the character out of the vault with the player's token. It keeps the save in memory and each
-// change in its own storage, and commits through a vault line: gold, items and the level within seconds, the rest
-// within minutes, and everything before it lets the character go. The vault judges each commit as it judges a
-// checkpoint. Behind CHAR_HOME = "on" and VAULT_KEY: off, the path answers 404. Beside the save it keeps an owned copy
-// of the save's values (src/net/realm/ownedFields.js), which only the game server's events (gsEvDoor) and the vault's
-// acts move, and it logs where a page's save differs from it in each group the relay's `ownMode` measures. The game
-// server reads a seat's record from the save it holds (gsRecDoor) before it asks the vault.
+// A realm character's home: one Durable Object a realm character, keyed by its id. At the player's hello it checks the
+// character out of the vault with the player's token, keeps the save in memory and in its own storage, and commits
+// through a vault line: gold, items and the level within seconds, the rest within minutes, all before it lets go.
+// Behind CHAR_HOME = "on" and VAULT_KEY: off, the path answers 404. The server's fields of the save
+// (src/net/realm/saveOwners.js) move only by the game server's judge (homeActs.js): a checkpoint keeps the home's own
+// values of them. An owned copy of the values (ownedFields.js) follows the game server's events (gsEvDoor) and the
+// vault's acts, and is logged against the page's in each group `ownMode` measures. The game server reads a seat's
+// record from the save the home holds (gsRecDoor) before it asks the vault.
 import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
+import { mergeServerFields, serverFieldsOf, withServerSet, sameValue } from '../../src/net/realm/saveOwners.js';
+import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
+import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
@@ -324,6 +327,26 @@ export class Character {
     this.readers = new WeakMap();
     /** @type {{ text: string, rev: string } | null} the revision of the save the game server last read, hashed once a save */
     this.rev = null;
+    /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
+    this.fields = { text: null, fields: {} };
+    /** the acts of the last minute, and the act the judge is running (its number), one at a time */
+    this.acts = new ActGate();
+    /** @type {number | null} */
+    this.acting = null;
+  }
+
+  /** The server's fields of the save held. @param {any} h */
+  _fieldsOf(h) {
+    if (this.fields.text !== h.save) this.fields = { text: h.save, fields: serverFieldsOf(parsed(h.save)) };
+    return this.fields.fields;
+  }
+  /** The fields a checkpoint kept against the page, logged when they change. @param {any} h @param {string[]} kept */
+  _keptSaid(h, kept) {
+    const now = kept.join(', ');
+    if ((h.keptSaid ?? '') === now) return false;
+    console.log(now ? `fields: ${h.id} kept ${now}` : `fields: ${h.id} agrees again`);
+    h.keptSaid = now;
+    return true;
   }
 
   /** @param {() => Promise<unknown>} fn */
@@ -442,6 +465,7 @@ export class Character {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'lend') return this._lend(ws, m);
     if (m.t === 'acted') return this._acted(ws, m);
+    if (m.t === 'do') return this._do(ws, m, raw);
     return this._serial(async () => {
       await this._ready();
       if (m.t === 'hello') return this._hello(ws, m);
@@ -491,13 +515,14 @@ export class Character {
     if (!this.held) {
       const out = await this._checkout(m.tok, at.id, claims.s);
       if (out.error) return this._close(ws, CHECKOUT_AGAIN.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
+      const save = await this._booted(out.id, out.save ?? null);
       this.held = {
         player: out.player,
         id: out.id,
         lease: out.lease,
         epoch: out.epoch,
         seq: out.seq,
-        save: out.save ?? null,
+        save,
         summary: out.summary ?? null,
         sent: printOf(parsed(out.save ?? null), out.summary ?? null),
         print: null,
@@ -510,7 +535,7 @@ export class Character {
         going: false,
         gen: 0,
         parts: 0,
-        owned: ownedOf(out.save ?? null),
+        owned: ownedOf(save),
         door: typeof out.door === 'string' ? out.door : null,
       };
       await this._keep(true);
@@ -542,6 +567,25 @@ export class Character {
     const others = (Array.isArray(out.others) ? out.others : []).filter((o) => typeof o === 'string' && o !== id);
     await this._askOthers(player, others);
     return vaultAsk(this.env, VAULT_CHECKOUT_PATH, { tok, id, force: true });
+  }
+
+  /**
+   * A record checked out, as this build writes it: the judge restores it and saves it again, and the server fields it
+   * answers stand in for the record's, so an older build's record is read on the server, never on the page. With the
+   * judge away the record stays as the vault holds it. @param {string} id @param {string | null} text
+   */
+  async _booted(id, text) {
+    const save = parsed(text);
+    if (!save || typeof save !== 'object' || Array.isArray(save) || !judgeOn(this.env)) return text;
+    const r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));
+    if (!r.ok) {
+      console.log(`fields: ${id} boot: ${r.why}`);
+      return text;
+    }
+    const moved = Object.keys(r.set).filter((k) => !sameValue(save[k], r.set[k]));
+    if (!moved.length) return text;
+    console.log(`fields: ${id} boot set ${moved.join(', ')}`);
+    return JSON.stringify(withServerSet(save, r.set));
   }
 
   /** Each other home of the player asked to let go, for at most HOME_LETGO_MS. @param {string} player @param {string[]} ids */
@@ -712,7 +756,10 @@ export class Character {
     });
   }
 
-  /** A checkpoint from the page: kept, answered, and committed soon or later by what it changed. @param {any} ws @param {any} m */
+  /**
+   * A checkpoint from the page: the server's fields merged in (saveOwners.js), kept, answered with the fields kept
+   * against the page, and committed soon or later by what it changed. @param {any} ws @param {any} m
+   */
   async _checkpoint(ws, m) {
     const h = this.held;
     if (!h || !ws.deserializeAttachment()?.hello) return this._tellOne(ws, { t: 'no', why: 'hello' });
@@ -728,9 +775,13 @@ export class Character {
     if (text == null) return;
     // the reader bounds a save in characters, the vault in bytes
     if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });
-    const save = parsed(text);
-    if (!save || typeof save !== 'object' || Array.isArray(save)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
-    h.save = text;
+    const paged = parsed(text);
+    if (!paged || typeof paged !== 'object' || Array.isArray(paged)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
+    const merged = mergeServerFields(this._fieldsOf(h), paged);
+    const save = merged.save;
+    h.save = save === paged ? text : JSON.stringify(save);
+    this.fields = { text: h.save, fields: merged.fields };
+    this._keptSaid(h, merged.kept);
     if (m.summary && typeof m.summary === 'object') h.summary = m.summary;
     h.print = printOf(save, h.summary);
     if (this._measure(h, save)) await this._keepOwn();
@@ -739,8 +790,64 @@ export class Character {
     h.dirty = true;
     h.stuck = null;
     await this._keep(true);
-    this._tellOne(ws, { t: 'ckd', n: m.n });
+    const told = Object.keys(merged.told).length ? { set: merged.told } : {};
+    this._tellOne(ws, { t: 'ckd', n: m.n, ...told });
     await this._arm();
+  }
+
+  /**
+   * An act the page asks: the judge runs its rule on the save this home holds, and the server fields it answers are
+   * kept and told (`did`). One act at a time, ACTS_PER_MINUTE at most. The judge is asked outside the queue, so a
+   * checkpoint or an event meanwhile waits for nothing, and its answer is written into the save as it then stands.
+   * @param {any} ws @param {any} m @param {string} raw
+   */
+  async _do(ws, m, raw) {
+    const n = Number.isSafeInteger(m.n) ? m.n : null;
+    const no = (/** @type {string} */ why) => {
+      this._tellOne(ws, { t: 'did', n, ok: false, why });
+      return null;
+    };
+    const job = await this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h || !ws.deserializeAttachment()?.hello) return no('hello');
+      if (!actFrameOk(raw, m)) return no('shape');
+      if (h.lent || h.dead || typeof h.save !== 'string') return no('held');
+      if (h.going) return no('leaving');
+      if (this.acting != null || !this.acts.take()) return no('busy');
+      this.acting = n;
+      return { h, text: h.save };
+    });
+    if (!job) return;
+    /** @type {Awaited<ReturnType<typeof askJudge>>} */
+    let r = { ok: false, why: 'judge' };
+    try {
+      r = await askJudge(this.env, job.h.id, m.k, m.a ?? {}, job.text);
+    } finally {
+      this.acting = null;
+    }
+    return this._serial(async () => {
+      const h = job.h;
+      if (this.held !== h || h.lent || h.going || h.dead) return no('held');
+      if (!r.ok) {
+        console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
+        return no(r.why);
+      }
+      const save = parsed(h.save);
+      if (!save || typeof save !== 'object' || Array.isArray(save)) return no('held');
+      const next = withServerSet(save, r.set);
+      h.save = JSON.stringify(next);
+      this.fields = { text: h.save, fields: serverFieldsOf(next) };
+      h.print = printOf(next, h.summary);
+      const due = Date.now() + HOME_FLUSH_SOON_MS;
+      h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
+      h.dirty = true;
+      h.stuck = null;
+      await this._keep(true);
+      console.log(`acts: ${h.id} ${m.k} done`);
+      this._tellOne(ws, { t: 'did', n, ok: true, set: r.set });
+      await this._arm();
+    });
   }
 
   /**

@@ -15334,6 +15334,21 @@
   "tr": "a47d8efbcf4d",
   "by": "claude-in-session"
  },
+ "realm.act.away": {
+  "en": "035049fe75d6",
+  "tr": "b7f2745a561c",
+  "by": "claude-in-session"
+ },
+ "realm.act.done": {
+  "en": "e2bcda84facb",
+  "tr": "f9d905760b0d",
+  "by": "claude-in-session"
+ },
+ "realm.act.refused": {
+  "en": "f508e48d0bce",
+  "tr": "700667549612",
+  "by": "claude-in-session"
+ },
  "realm.home.inLine": {
   "en": "e07024776a40",
   "tr": "3d296077d764",

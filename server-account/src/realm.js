@@ -54,6 +54,7 @@ import {
   REALM_BIRTH_LEVEL,
   REALM_BIRTH_WEALTH_MAX,
 } from '../../src/net/realm/realmGoldLaw.js';
+import { birthMakeupRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
 import { cardWorthOf, cardPacksOf, customsCardAllowance, STARTER_DECK_WORTH } from '../../src/net/card/cardWorthLaw.js'; // CARDS9: the cards' customs - the client's law   // AUDIT REALM2 S1: the first save, measured as customs measures it
 import { ID_RE, armsIssuable } from '../../src/net/identityToken.js'; // CUSTOMS-PASS: an account named by its id; INT7: the arms' claim
@@ -669,10 +670,12 @@ export function firstSaveRefusal(text, row) {
     // CARDS9: and no more cards than the binder's gift - the starter deck's worth (net/card/cardWorthLaw.js). AUDIT CARDS-6 A1:
     // and no sealed pack - chargen hands none, and the first save lands before the world is played
     // LEVEL-45 / BIRTH-SKILL: the skill start, current sum, 3/3/6 career and 35 skills agree; only a Legacy person's
-    // Hearth may use the larger start ceiling
+    // Hearth may use the larger start ceiling. And the makeup is creation's: no mastery or path, reflexes, race and
+    // biography in creation's range, since the server keeps those fields from here on
     return shaped &&
       save.level === REALM_BIRTH_LEVEL &&
       birthSkillOk(save, { legacy: row.lineage_id != null }) &&
+      birthMakeupRefusal(save) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
       cardWorthOf(save) <= STARTER_DECK_WORTH &&
       cardPacksOf(save) === 0

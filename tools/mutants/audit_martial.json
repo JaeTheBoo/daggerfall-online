@@ -162,8 +162,8 @@
   },
   {
     "name": "AUDIT-MARTIAL-L3F1-no-mirror-written",
-    "file": "src/systems/save/save.js",
-    "old": "    if (snap.martialPath) snap.career.martialMirror = { path: snap.martialPath, of: snap.characterId };\n",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (save.martialPath) out.martialMirror = { path: save.martialPath, of: save.characterId };",
     "new": "",
     "tests": [
       "test/systems/audit_martial.test.js",
@@ -925,8 +925,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-ask-yes-chooses-arcane",
     "file": "src/scenes/shared.js",
-    "old": "            () => { const r = chooseMartialPath(entity, martial.id);",
-    "new": "            () => { const r = choosePath(entity, martial.id);",
+    "old": "doAct(entity, 'martialPath', { id: martial.id })",
+    "new": "doAct(entity, 'arcanePath', { id: martial.id })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -945,8 +945,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-sheet-yes-chooses-arcane",
     "file": "src/ui/charsheet.js",
-    "old": "      onYes: () => { const r = chooseMartialPath(e, p.id);",
-    "new": "      onYes: () => { const r = choosePath(e, p.id);",
+    "old": "doAct(e, 'martialPath', { id: p.id })",
+    "new": "doAct(e, 'arcanePath', { id: p.id })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -1006,8 +1006,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-card-choose-arcane",
     "file": "src/ui/growth/specGuide.js",
-    "old": "choose: chooseMartialPath,",
-    "new": "choose: choosePath,",
+    "old": "act: 'martialPath',",
+    "new": "act: 'arcanePath',",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"

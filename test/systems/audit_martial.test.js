@@ -841,7 +841,7 @@ test('AUDIT MARTIAL L5 H2: THE ENHANCED MODEL - each open path with its pair; th
   assert.deepEqual(m.paths.filter((p) => p.state === 'open').map((p) => [p.id, p.pairText]), [['blademaster', 'Long Blade and Short Blade'], ['ranger', 'Long Blade and Archery'], ['assassin', 'Short Blade and Archery']]);
   assert.equal(m.paths.find((p) => p.id === 'ranger').ask()[0], 'Martial specialization: Ranger?');
   const e = fighter([LB, AR], 100);
-  assert.equal(fam(e).paths.find((p) => p.id === 'ranger').choose().ok, true);
+  assert.equal((await fam(e).paths.find((p) => p.id === 'ranger').choose()).ok, true);
   assert.equal(e.martialPath, 'ranger');
   const after = fam(e);
   assert.deepEqual([after.held.id, after.paths[0].id, after.paths[0].state], ['ranger', 'ranger', 'chosen']);

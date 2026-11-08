@@ -72,6 +72,7 @@ and `VAULT_KEY` in the relay's env file, and the account service holds the same 
 homes' door refuses the join.
 
 **The rest of the runtime.** `env.ACCOUNTS` is the account service at `RELAY_ACCOUNTS` (`127.0.0.1:8787` unless set).
+`env.JUDGE` is the game server's judge of the realm acts at `RELAY_JUDGE`, and a relay with none set has no `JUDGE`.
 `env.METRICS` keeps a process's newest 20,000 points in memory, which the load tools read from its door's
 `/__dfo/metrics`. A unit writes its process's config before it starts (`infra/relay/relayConfig.mjs`), from the
 beta's `wrangler.beta.toml` and the relay's env file.
@@ -131,6 +132,13 @@ the game server's copy into `gs.env` from it on every run, so the two never diff
 box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
 seals no pass, so the game server names no seat.
 
+**The judge key.** The relay's homes ask the game server's judge of the realm acts with `GS_JUDGE_KEY`, 32 bytes as
+hex (`Server-Character.md`, The judge). `beta-stack.sh` makes it in `relay.env` when there is none and writes the
+game server's copy into `gs.env` from it on every run, as it does the pass key. The judge listens on `127.0.0.1` at
+`GS_JUDGE_PORT`, 8791 unless the caller says otherwise. The script writes the same address into `relay.conf` as
+`RELAY_JUDGE`, and each relay process binds `JUDGE` to it. A game server whose key is shorter than 32 characters stops
+at its start.
+
 **The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
 into `relay.env`, so the relay never holds an older half. It runs the game server with
@@ -177,6 +185,9 @@ its room's key hashes to, so every seat of a room meets on one thread. Each work
 seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since a dungeon or a building takes tens
 of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
 `GS_WORKERS=0` holds every room on the main thread.
+
+**The judge of the realm acts** runs on threads of its own beside the room workers, when `GS_JUDGE_KEY` is set:
+`GS_JUDGE_WORKERS` of them, 2 unless set (`Server-Character.md`, The judge).
 
 **`GS_FOES=1` runs each dungeon's foes on the server** (`Server-Combat.md`). A worker stands a dungeon's layout
 foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. It
@@ -305,6 +316,12 @@ set -a; . /root/bench/load.env; set +a
 node tools/gsCheatBots.mjs --target beta --out run.json
 journalctl -u dfo-beta-gs --since @<start> --until @<end> -o cat | node tools/gsCheatBots.mjs --judge run.json
 ```
+
+Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends a save with a
+mastery, which the first save's law must refuse (`realm-birth`). A kept character opens a socket of its own to its
+home before its session. A checkpoint with another race and three masteries must come back with the home's values. A
+`boot` act must be refused as a shape, and a mastery its skills have not earned refused by the judge's rule. The
+judge's `home-makeup` row passes when every try got the server's answer.
 
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other

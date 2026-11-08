@@ -61,7 +61,7 @@ test('AUDIT L6-1 THE REFUSAL: short of the gold the press stands disabled and th
   assert.equal(asked.length, 0);
 });
 
-test('AUDIT L6-1 THE ASK: the press asks first - the price, the group the new skill joins, a spent group\'s warning - and Yes does the swap and says so (mutants: Yes doing nothing; the ask\'s group blank; the slots\' warning dropped)', () => {
+test('AUDIT L6-1 THE ASK: the press asks first - the price, the group the new skill joins, a spent group\'s warning - and Yes does the swap and says so (mutants: Yes doing nothing; the ask\'s group blank; the slots\' warning dropped)', async () => {
   const e = frank({ mastered: [BL, DO] });   // both major slots spent
   const { detail, asked } = page(e);
   const [out, inn] = swapBox(detail).children.filter((n) => n.tagName === 'SELECT');
@@ -78,6 +78,7 @@ test('AUDIT L6-1 THE ASK: the press asks first - the price, the group the new sk
     'Your major mastery slots are spent, so Long Blade could never be mastered.',
   ]);
   asked[0].yes();
+  await new Promise((r) => setImmediate(r));   // the act's answer comes as a promise
   assert.ok(e.career.majorSkills.includes(LB));
   assert.ok(texts(detail, 'px-master-note').includes('Long Blade is now one of your major skills, in place of Lockpicking.'));
 });

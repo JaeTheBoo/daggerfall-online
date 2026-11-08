@@ -71,7 +71,9 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ready { seq, summary, door }` | home | The save, in parts, and the homes' door. |
 | `copy { g, kept }` | page | The device's copy was newer than the save: the value groups it changes, and whether it played. The home logs it once a socket. |
 | `ck { n, summary }` | page | A checkpoint, in parts. |
-| `ckd { n }` | home | That checkpoint is kept in the home's storage. |
+| `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
+| `do { n, k, a }` | page | An act the server judges: its kind and its arguments (`src/net/realm/actKinds.js`). |
+| `did { n, ok, set }` or `did { n, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
 | `no { why, n }` | home | A frame or a save refused. `parts`: send that checkpoint again from its first part. `too-large`: past the vault's bound in bytes. `leaving`: the home is letting the character go. |
 | `lend { n }` | page | The page asks for the lease to run an act. |
@@ -93,6 +95,12 @@ generation, then its record, then drops the old parts. A home that wakes from st
 commits what it kept under the lease it kept. It keeps a mark while a commit is out, so one cut off counts as a commit
 whose answer was lost. A restart closes the sockets with no word, so a home that wakes with none starts its 30-second
 wait then. It keeps the tokens it took, as digests, so none is taken twice.
+
+**The server's fields stay the home's.** Before it keeps a checkpoint, the home merges the server's fields of the save
+it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
+`ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`). At a checkout the
+judge boots the record once, so an older build's record is read as this build writes it. `Server-Character.md` has
+the owners, the rules, the acts and the judge.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest
@@ -189,6 +197,13 @@ device's copy plays only when its stamp names the page that stamped the home's s
 hears the tombstone. The Roll's read and claim borrow the lease the same way (`npcRollTracker.js` `rollDoorLent`). The home lets no hello in while its lease is lent (close 1013 `lent`). A lend
 runs out after a minute, past the home's 30-second wait for a page. So a page that drops during an act finds the
 character let go, and its next hello checks the character out again, the act's record with it.
+
+**The acts the server judges.** A mastery, a path, a reset or a swap goes through `doAct` (`src/systems/realmActs.js`).
+With no home, its rule runs on the page at once. Through a home, the page asks only what its rule allows. The session
+sends what waits as a checkpoint, then `do`, and waits 8 seconds for `did`. While a lend is out, it answers `busy`
+and sends nothing. On a yes, the rule runs on the page too, for the fields the page owns, such as a reset's gold.
+Then the fields in the answer's `set` are written into the live character (`serverFields.js` `applyServerFields`), as
+are those a `ckd` carries. On a no, the player reads the rule's words, the server's `why`, or a short line.
 
 **The load bots** play through homes with `--home 1`, the fleet's default (`tools/loadFleet.mjs`; `tools/loadHarness.mjs`
 takes it too). A kept bot boots its character through its home, as a page does. A local stand then gives the relay

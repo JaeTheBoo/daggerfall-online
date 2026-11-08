@@ -293,7 +293,7 @@ test('a socket that drops is said hello on again inside the wait: the same check
   const { ring, row, player, boot } = await stood();
   const a = await player('Aldric');
   const { home, s, clk, opened, lost } = await boot(a);
-  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', posX: 3 })))).ok, true);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', readiedSpellIndex: 3 })))).ok, true);
   const epoch = row(a.character).lease_epoch;
   opened.at(-1).drop();
   await ticks();

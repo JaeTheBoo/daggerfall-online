@@ -292,18 +292,19 @@ export function getCourtOfCurrentRegion(factionDict, regionIndex) {
 }
 
 /** Ensure the entity carries the reaction-state fields (all zero at
- *  chargen; classic starts every social-group rep at 0). */
+ *  chargen; classic starts every social-group rep at 0). The biography's
+ *  reaction modifier is read as 0 when absent, never written here: it is
+ *  the character's makeup, which an online server keeps. */
 export function ensureReactionState(entity) {
   if (!entity.sGroupReputations) entity.sGroupReputations = new Array(SOCIAL_GROUP_COUNT).fill(0);
   if (!entity.reactionMods) entity.reactionMods = new Array(SOCIAL_GROUP_COUNT).fill(0);
-  if (entity.biographyReactionMod === undefined) entity.biographyReactionMod = 0;
   return entity;
 }
 
 /** TalkManager.GetReactionToPlayer, verbatim - plus DRESS1's temple term (a port addition, see clothingStanding.js). */
 export function getReactionToPlayer(faction, player) {
   ensureReactionState(player);
-  let reaction = faction.rep + player.biographyReactionMod;
+  let reaction = faction.rep + (player.biographyReactionMod ?? 0);
   const sgroup = faction.sgroup;
   if (sgroup >= 0 && sgroup < player.reactionMods.length) reaction += player.reactionMods[sgroup];
   if (sgroup >= 0 && sgroup < player.sGroupReputations.length) reaction += player.sGroupReputations[sgroup];

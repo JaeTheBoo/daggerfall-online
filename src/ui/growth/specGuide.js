@@ -13,16 +13,16 @@
 // The model is pure (specGuideModel - the laws' tables and this entity, nothing drawn); the page draws it with the menu's
 // kit. The words are the laws' own (their passives, riders and choice boxes) and this page's in growth.spec.*.
 
-import { PATHS, pathOf, pathChoices, pathPossible, pathSchoolsText, choosePath, pathChoiceRows, isSignatureSpell, SPEC_RESET_GOLD } from '../../systems/arcanePaths.js';
-import { MARTIAL_PATHS, MARTIAL_SKILLS, MARTIAL_FAMILY, martialPathOf, martialChoices, martialPossible, martialSkillsText, chooseMartialPath, martialChoiceRows, signatureById } from '../../systems/martialPaths.js';
+import { PATHS, pathOf, pathChoices, pathPossible, pathSchoolsText, pathChoiceRows, isSignatureSpell, SPEC_RESET_GOLD } from '../../systems/arcanePaths.js';
+import { MARTIAL_PATHS, MARTIAL_SKILLS, MARTIAL_FAMILY, martialPathOf, martialChoices, martialPossible, martialSkillsText, martialChoiceRows, signatureById } from '../../systems/martialPaths.js';
 import { MAGIC_SKILLS, SKILL_NAMES } from '../../systems/skills.js';
 import { masterSkillsActive, masterSkillsSwitchable, isMasteredSkill, careerGroupOf, masterySlots, masterableCount, masterCappedSkill } from '../../systems/masterSkills.js';
 import { signatureSpell } from '../../systems/signatureSpells.js';
-import { specResetRefusal, resetSpec, resetField } from '../../systems/specReset.js';   // SPEC-RESET: a held path given up, for gold
-import { SKILL_SWAP_GOLD, swapOutChoices, swapInChoices, swapTradeChoices, skillSwapRefusal, swapGroupOf, swapSkill, swappedCareer, swapOpens, swapShortfall } from '../../systems/skillSwap.js';   // SKILL-SWAP: a class skill given up for another, for gold
+import { specResetRefusal, resetField } from '../../systems/specReset.js';   // SPEC-RESET: a held path given up, for gold
+import { SKILL_SWAP_GOLD, swapOutChoices, swapInChoices, swapTradeChoices, skillSwapRefusal, swapGroupOf, swappedCareer, swapOpens, swapShortfall } from '../../systems/skillSwap.js';   // SKILL-SWAP: a class skill given up for another, for gold
 import { alreadyMasteredASkill } from '../../systems/advancement.js';   // AUDIT SUGGESTIONS-1019 L5-2: the 95 lock a swap moves
 import { usesVirtueLeveling } from '../../systems/oblivionLeveling.js';   // SWAP-CYCLE: the skill sum levels nothing on Oblivion's bar
-import { computeEntityMods } from '../../systems/entityMods.js';   // AUDIT SPEC-RESET L1-3: a chosen path's stats now
+import { doAct } from '../../systems/realmActs.js';   // a choice, a reset or a swap, judged by the server where a home holds the character
 import { sigilDueling } from '../../systems/sigil/sigil.js';
 import { lootRarityOn } from '../../systems/loot/lootRarity.js';
 import { effectWords, spellFrame } from '../enhanced/enhancedSpellbook.js';   // the spellbook's own reading of an effect (SB-FX)
@@ -105,12 +105,12 @@ export function techniqueLines(path) {
 const FAMILY_LAW = Object.freeze({
   arcane: {
     skills: MAGIC_SKILLS, paths: () => PATHS, held: pathOf, choices: pathChoices, possible: pathPossible,
-    pair: (p) => p.schools, pairText: pathSchoolsText, ask: (e, id) => pathChoiceRows(e, id), choose: choosePath,
+    pair: (p) => p.schools, pairText: pathSchoolsText, ask: (e, id) => pathChoiceRows(e, id), act: 'arcanePath',
     signature: (p) => ({ kind: 'spell', name: p.spell.name, text: p.rider, lines: spellLines(p.id) }),
   },
   martial: {
     skills: MARTIAL_SKILLS, paths: () => MARTIAL_PATHS, held: martialPathOf, choices: martialChoices, possible: martialPossible,
-    pair: (p) => p.skills, pairText: martialSkillsText, ask: (e, id) => martialChoiceRows(e, id), choose: chooseMartialPath,
+    pair: (p) => p.skills, pairText: martialSkillsText, ask: (e, id) => martialChoiceRows(e, id), act: 'martialPath',
     signature: (p) => ({ kind: 'technique', name: p.technique.name, text: `${p.technique.text} ${p.rider}`, lines: techniqueLines(p) }),
   },
 });
@@ -118,13 +118,9 @@ const FAMILY_LAW = Object.freeze({
 /** How far a path's pair still has to climb - the points under 100 of its skills not yet mastered (the nearest first). */
 const owed = (p) => p.pair.reduce((n, s) => n + (s.mastered ? 0 : Math.max(0, 100 - s.value)), 0);
 
-/** Choose through the law, and fold the entity's mods now - a passive's stats from this moment, not the next round
- *  (AUDIT SPEC-RESET L1-3; the reset folds its own, specReset.js). */
-function chooseNow(entity, law, id) {
-  const r = law.choose(entity, id);
-  if (r.ok) computeEntityMods(entity);
-  return r;
-}
+/** Choose through the realm acts' door (systems/realmActs.js), which folds the mods of a path chosen at once. Answers
+ *  a promise of `{ ok, text }`. */
+const chooseNow = (entity, law, id) => doAct(entity, law.act, { id });
 
 /** A path's state for this character, and why. Pure. */
 function pathState(entity, law, p, held, open, on) {
@@ -191,7 +187,7 @@ function resetModel(entity, id, law, held, on) {
       : [t('growth.spec.reset.then', 'Open to you after the reset: {names}.', { names: after.open.join(', ') }),
         ...(after.later ? [t('growth.spec.reset.later', 'More paths unlock as you master more skills.')] : [])]),
   ];
-  return { refusal, rows, go: () => resetSpec(entity, id) };
+  return { refusal, rows, go: () => doAct(entity, 'specReset', { family: id }) };
 }
 
 /**
@@ -227,7 +223,7 @@ export function specGuideModel(entity) {
   // SKILL-SWAP (systems/skillSwap.js): the class skill given up for one outside it - the choices, and the law's words
   const swap = entity?.career ? {
     out: swapOutChoices(entity), in: swapInChoices(entity), trade: (out) => swapTradeChoices(entity, out),
-    refusal: (out, inn) => skillSwapRefusal(entity, out, inn), group: (out) => swapGroupOf(entity, out), go: (out, inn) => swapSkill(entity, out, inn),
+    refusal: (out, inn) => skillSwapRefusal(entity, out, inn), group: (out) => swapGroupOf(entity, out), go: (out, inn) => doAct(entity, 'skillSwap', { out, inn }),
     // AUDIT SUGGESTIONS-1019 L5-1: the group's mastery slots left - none, and what comes in can never be mastered
     slotsLeft: (out) => masterySlots(entity, swapGroupOf(entity, out)).left,
     // AUDIT SUGGESTIONS-1019 L5-2: offline with Master Skills off, whether the swap starts ('on') or ends ('off') DFU's 95 lock
@@ -452,10 +448,11 @@ function drawSkillSwap(detail, rerender, { el, divider, askCard }, sw) {
           t('growth.swap.askGroup', '{inn} becomes one of your {group} skills. {out} becomes a miscellaneous skill: it keeps its value but can no longer be mastered.', words)]),
       ...warns,
     ], () => {
-      const r = sw.go(out, inn);
-      _note = r.text; _noteFresh = true;
-      if (r.ok) { _swapOut = null; _swapIn = null; }   // AUDIT SKILL-TRADE A3: a trade's two stayed picked - the reverse, one Yes away
-      rerender();
+      sw.go(out, inn).then((r) => {
+        _note = r.text; _noteFresh = true;
+        if (r.ok) { _swapOut = null; _swapIn = null; }   // AUDIT SKILL-TRADE A3: a trade's two stayed picked - the reverse, one Yes away
+        rerender();
+      });
     });
   };
   acts.append(b);
@@ -541,7 +538,7 @@ function pathDetail(el, fam, p, rerender, askCard, on) {
   if (p.state === 'open') {
     const acts = el('div', 'gr-acts');
     const b = el('button', 'act primary', t('growth.spec.choose', 'Choose {name}', { name: p.name }));
-    b.onclick = () => askCard(p.ask(), () => { _note = p.choose().text; _noteFresh = true; _open = p.id; rerender(); });
+    b.onclick = () => askCard(p.ask(), () => { p.choose().then((r) => { _note = r.text; _noteFresh = true; _open = p.id; rerender(); }); });
     acts.append(b);
     box.append(acts);
   }
@@ -553,7 +550,7 @@ function pathDetail(el, fam, p, rerender, askCard, on) {
     // AUDIT SPEC-RESET L3-7: never a line that starts with the "·" - it binds to the word before it, in every language
     const b = el('button', 'act', t('growth.spec.reset.btn', 'Reset · {gold, number} gold', { gold: SPEC_RESET_GOLD }).replace(/ ·/g, '\u00a0·'));
     b.disabled = !!r.refusal;
-    b.onclick = () => { if (!r.refusal) askCard(r.rows(), () => { _note = r.go().text; _noteFresh = true; _open = null; rerender(); }); };
+    b.onclick = () => { if (!r.refusal) askCard(r.rows(), () => { r.go().then((a) => { _note = a.text; _noteFresh = true; _open = null; rerender(); }); }); };
     acts.append(b);
     box.append(acts);
     if (r.refusal) {

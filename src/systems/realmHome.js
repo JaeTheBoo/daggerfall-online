@@ -8,6 +8,7 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
+import { ACT_FRAME_MAX } from '../net/realm/actKinds.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -21,6 +22,8 @@ import {
 
 /** How long the page waits for the home to answer a hello, a checkpoint or a lend. */
 export const HOME_ANSWER_MS = 15_000;
+/** How long the page waits for the home's answer to a realm act: the judge's own wait, and the way there and back. */
+export const ACT_ANSWER_MS = 8_000;
 /** After its socket drops, the page says hello again after about this long, doubling to HOME_AGAIN_MAX_MS. The home
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
@@ -319,6 +322,11 @@ export function createHomeSession({
   let againMs = HOME_AGAIN_MS;
   let ckN = 0;
   let lendN = 0;
+  let actN = 0;
+  /** @type {Set<{ frame: any, after: number }>} acts waiting to go right after checkpoint `after`, so the judge reads it */
+  const actsOut = new Set();
+  /** @type {Promise<unknown>} the last act asked: the home judges one at a time and answers another `busy` */
+  let actTail = Promise.resolve();
   /** the checkpoint the home last said it holds */
   let stamp = known;
   /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
@@ -445,6 +453,9 @@ export function createHomeSession({
     });
 
   const onFrame = (/** @type {any} */ f) => {
+    if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
+      try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
+    }
     if (f.t === 'saved') {
       if (Number.isSafeInteger(f.seq) && f.seq > current) current = f.seq;
       heard(f.held, f.why);
@@ -542,6 +553,14 @@ export function createHomeSession({
   }
 
   const answer = (/** @type {{ waiters: Array<(r: any) => void> }} */ job, /** @type {any} */ r) => { for (const settle of job.waiters.splice(0)) settle(r); };
+  /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way. */
+  const sendActs = (/** @type {number} */ n) => {
+    for (const out of actsOut) {
+      if (out.after > n) continue;
+      actsOut.delete(out);
+      if (link && lost !== 'left') link.send(out.frame);
+    }
+  };
   async function drain() {
     // never done in the caller's turn: its `running = drain()` comes first, and the end below clears it
     await null;
@@ -558,6 +577,7 @@ export function createHomeSession({
         }
         pending = null;
         for (const f of framesOf({ t: 'ck', n: job.n, summary: job.summary }, job.text)) link.send(f);
+        sendActs(job.n);
         const r = await waitFor((f) => (f.t === 'ckd' || f.t === 'no') && f.n === job.n, HOME_ANSWER_MS, true);
         if (r?.t === 'ckd') {
           last = { ok: true, seq: current };
@@ -604,9 +624,28 @@ export function createHomeSession({
     } finally {
       if (pending) answer(pending, lost ? { ok: false, error: lost } : last);
       running = null;
+      // the checkpoint an act waited on is not going now: the act goes on what the home holds
+      sendActs(Infinity);
     }
     if (!lost) toldAnswered();
     return last;
+  }
+
+  /** One act's ask once the act before it is answered: the save as it stands first, then `do`. @param {any} frame */
+  async function askAct(frame) {
+    if (lost || !link) return { ok: false, why: 'offline' };
+    if (holding) return { ok: false, why: 'busy' };
+    try { pageSave?.(); } catch (e) { console.warn('[realm] the checkpoint before an act failed', e); }
+    if (lost || !link) return { ok: false, why: 'offline' };
+    const heard = waitFor((f) => f.t === 'did' && f.n === frame.n, ACT_ANSWER_MS, true);
+    // a checkpoint not yet sent: the act goes right after its parts
+    const out = pending && running ? { frame, after: pending.n } : null;
+    if (out) actsOut.add(out); else link.send(frame);
+    const f = await heard;
+    if (out) actsOut.delete(out);
+    if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+    if (f.ok !== true) return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    return { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} };
   }
 
   /** @type {Promise<any> | null} the act under a lent lease, until the home has the lease back: a leave waits for it */
@@ -671,6 +710,8 @@ export function createHomeSession({
     onPiecesLocked: null,
     /** @type {((keys: string[]) => void) | null} */
     onLockedKeys: null,
+    /** @type {((set: Record<string, unknown>) => void) | null} the server's fields, where the home kept its own against a checkpoint */
+    onServerFields: null,
     get lost() { return lost; },
     get waiting() { return !!pending; },
     /** No lease rides this page: the home holds it. This names the session, so a caller that keys by lease still can;
@@ -728,6 +769,21 @@ export function createHomeSession({
       } finally {
         holding = false;
       }
+    },
+    /**
+     * A realm act (net/realm/actKinds.js) for the server to judge. The save as it stands goes first, as a checkpoint, so
+     * the judge reads it. Answers the home's `did`, `{ ok: true, set }` or `{ ok: false, why }`; `timeout` when none
+     * comes in ACT_ANSWER_MS of its ask; `offline` at once with no socket. An act asked while another waits goes
+     * once that one is answered.
+     * @param {string} k @param {any} [a] @returns {Promise<any>}
+     */
+    act(k, a = {}) {
+      if (lost || !link) return Promise.resolve({ ok: false, why: 'offline' });
+      const frame = { t: 'do', n: ++actN, k, a: a ?? {} };
+      if (JSON.stringify(frame).length > ACT_FRAME_MAX) return Promise.resolve({ ok: false, why: 'too-large' });
+      const p = actTail.then(() => askAct(frame));
+      actTail = p.catch(() => {});
+      return p;
     },
     abandon(/** @type {string} */ error = 'unknown') { lose(error); },
     /** The character's fall, under the home's lease: the realm session's `die`. A fall held for a Resurrect keeps the
