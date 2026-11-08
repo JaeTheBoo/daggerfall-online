@@ -1027,6 +1027,7 @@ export class PeerBodies {
       yaw: b.yaw,
       speed: b.speed ?? 0,
       dt,
+      ridden: true,
       look: peerMountLook(b.id, shown.rc | 0, f),
       gallops: !shown.hs,
       pose: false,

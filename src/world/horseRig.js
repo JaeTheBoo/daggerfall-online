@@ -23,6 +23,9 @@
 import {
   HORSE_MODEL_URL,
   HORSE_PICTURE_URLS,
+  HORSE_TACK_URLS,
+  withTack,
+  isTack,
   horseSkinStream,
   horsePaletteShape,
   horsePoseScratch,
@@ -108,6 +111,7 @@ export function createHorseRig({
     seatLocal = null;
   /** @type {{ width: number, height: number, data: Uint8Array } | null} */ let body = null;
   let hairTex = null,
+    tackTex = null,
     hairImg = null,
     map = null,
     mapJob = null,
@@ -124,16 +128,22 @@ export function createHorseRig({
   function load() {
     if (loading || !renderer) return loading;
     loading = (async () => {
-      const [b, bodyBytes, hairBytes] = await Promise.all([
+      const [b, bodyBytes, hairBytes, tack, tackBytes] = await Promise.all([
         fetchJson(HORSE_MODEL_URL),
         fetchBytes(HORSE_PICTURE_URLS.body),
         fetchBytes(HORSE_PICTURE_URLS.hair),
+        fetchJson(HORSE_TACK_URLS.model).catch(() => null), // a horse without its tack is still a horse
+        fetchBytes(HORSE_TACK_URLS.picture).catch(() => null),
       ]);
-      const [bodyImg, hairPic] = await Promise.all([decode(bodyBytes), decode(hairBytes)]);
+      const [bodyImg, hairPic, tackPic] = await Promise.all([
+        decode(bodyBytes),
+        decode(hairBytes),
+        isTack(tack) && tackBytes ? decode(tackBytes).catch(() => null) : null,
+      ]);
       bake = b;
       body = bodyImg;
       shape = horsePaletteShape(bake);
-      stream = horseSkinStream(bake);
+      stream = horseSkinStream(tackPic ? withTack(bake, tack) : bake);
       hide = horseHide(bake);
       seatBone = bake.bones.findIndex((x) => x.name === HORSE_SEAT_BONE);
       if (seatBone >= 0) {
@@ -155,6 +165,7 @@ export function createHorseRig({
       });
       hairImg = hairPic;
       hairTex = renderer.createCharacterTexture(rgbaMips(hairImg.width, hairImg.height, hairImg.data));
+      if (tackPic) tackTex = renderer.createCharacterTexture(rgbaMips(tackPic.width, tackPic.height, tackPic.data));
     })().catch((e) => {
       failed = String(e?.message ?? e);
     });
@@ -263,9 +274,9 @@ export function createHorseRig({
       ranges: stream.ranges.map((r) => ({
         first: r.first,
         count: r.count,
-        tex: r.texture === 'hair' ? hairTex : null,
+        tex: r.texture === 'hair' ? hairTex : r.texture === 'tack' ? tackTex : null,
         alphaCut: r.alpha ? 0.5 : 0,
-        hidden: false,
+        hidden: r.part === 'reins',
         part: r.part,
       })),
     };
@@ -299,14 +310,17 @@ export function createHorseRig({
    *  The palette is the clock's alone (horseModel.js writeHorsePalette reads the gait and nothing else), so a pose
    *  after skipped frames is the one an every-frame horse shows on that frame. A horse never posed is posed whatever
    *  `pose` says - none stands in the palette it was made with. */
-  function step(h, { feet, yaw, speed = 0, dt = 0, look = 0, gallops = true, pose = true }) {
+  function step(h, { feet, yaw, speed = 0, dt = 0, look = 0, gallops = true, pose = true, ridden = false }) {
     stepHorseGait(h.gait, bake, speed, dt, h.seed, gallops);
     if (pose || !h.posed) poseNow(h);
     else h.stale = true;
     h.look = horseLookCode(horseLookOfCode(look | 0));
     h.mesh.ranges[0].tex = lookTex(h.look);
     const hair = hairTexOf(horseLookOfCode(h.look).mount);
-    for (let i = 0; i < h.mesh.ranges.length; i++) if (stream.ranges[i].texture === 'hair') h.mesh.ranges[i].tex = hair;
+    for (let i = 0; i < h.mesh.ranges.length; i++) {
+      if (stream.ranges[i].texture === 'hair') h.mesh.ranges[i].tex = hair;
+      if (stream.ranges[i].part === 'reins') h.mesh.ranges[i].hidden = !ridden; // the reins run up to a rider's fists
+    }
     return place(h, feet, yaw);
   }
 

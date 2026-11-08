@@ -676,6 +676,7 @@ function stepOwnHorse(horse, feet, yaw, dt) {
     yaw,
     speed: groundSpeed,
     dt,
+    ridden: true,
     look: horse.look | 0,
     gallops: !horse.slow,
   }); // HORSE-WALK: the host's slow ride (motor.js slowRide) never gallops

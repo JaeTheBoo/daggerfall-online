@@ -3,6 +3,8 @@
 //
 //   - the catalogue: each gait's frames as the forge renders them and the animator steps them, the folder holding
 //     exactly them, every frame on the one canvas, hard-edged, the neck leaving it through its foot
+//   - the coat maps: each frame's coat pixels named by the 3D horse's coat texel they show, on its hide
+//   - the dye: a coat dyed on the 3D horse's texels, lit as the frame lights the bay; a bay pixel as drawn
 //   - the loader: every frame snapped and dyed in the horse's look under its own record; all or nothing
 //   - the riding art: a horse takes the forged ride, the cart its own picture, a horse whose frames fail the classic one
 //   - the frame: still the stand, walking the walk's, else the gallop's, at the animator's frame; the classic four as before
@@ -12,7 +14,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readPng } from '../../../tools/pngIO.mjs';
-import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, ridingFrame } from '../../../src/systems/horse/rideForge.js';
+import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, ridingFrame, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
+import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { HORSE_TEXTURE, CART_TEXTURE, RidingAnimator, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
 import { horseLookCode, horseLookOfCode } from '../../../src/systems/horse/horseCoats.js';
@@ -35,6 +38,15 @@ const recorder = () => {
   return { up, renderer: { uploadTexture: (_kind, name, pic) => { up.push({ name, pic }); return name; } } };
 };
 const doors = (decode = async () => hide()) => ({ fetchArt: async (file) => file, decode });
+/** The 3D horse's own coat and texel map, read from the tree as its rig reads them. */
+let _coat = null;
+const coat = async () => {
+  if (!_coat) {
+    const body = readPng(rd('src/assets/horse/body.png'));
+    _coat = { bay: body.data, width: body.width, height: body.height, map: horseTexelMap(JSON.parse(rd('src/assets/horse/courser.json').toString()), body.width, body.height) };
+  }
+  return _coat;
+};
 
 test('RIDE-FORGE the catalogue: each gait\'s frames as the forge renders them and the animator steps them, and the folder holds exactly them', () => {
   const forge = rd('tools/sprite-forge/fpride.py').toString();
@@ -48,14 +60,17 @@ test('RIDE-FORGE the catalogue: each gait\'s frames as the forge renders them an
   assert.equal(RIDE_GAITS.walk, seen.size);
   assert.equal(RIDE_GAITS.gallop, seen.size);
   assert.equal(rideFrameFile('gallop', 3), `${RIDE_FORGE_DIR}RIDE_gallop-3.png`);
-  assert.equal(rideForgeFiles().length, 9);
+  assert.equal(rideCoatFile('gallop', 3), `${RIDE_FORGE_DIR}RIDE_gallop-3_uv.png`);
+  assert.equal(rideFrameFiles().length, 9);
+  assert.deepEqual(rideCoatFiles(), rideFrameFiles().map((f) => f.replace('.png', '_uv.png')), 'a coat map a frame, in its order');
+  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles()], 'and the hands on the reins');
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 
 test('RIDE-FORGE every frame: the canvas\'s size, edges hard, the neck leaving through the foot; together they fill the canvas', () => {
   const { width, height } = RIDE_CANVAS;
   let top = height, left = width, right = -1;
-  for (const file of rideForgeFiles()) {
+  for (const file of rideFrameFiles()) {
     const p = png(file);
     assert.deepEqual([p.width, p.height], [width, height], file);
     let drawn = 0, foot = 0;
@@ -79,20 +94,58 @@ test('RIDE-FORGE every frame: the canvas\'s size, edges hard, the neck leaving t
   assert.ok(left === 0 || right === width - 1, `the widest reach on a side (${left}..${right})`);
 });
 
+test('RIDE-FORGE the coat maps: each frame\'s coat pixels named by the 3D horse\'s coat texel they show, on its hide, where the frame draws', async () => {
+  const { map, width } = await coat();
+  for (const [i, file] of rideCoatFiles().entries()) {
+    const m = png(file), f = png(rideFrameFiles()[i]);
+    assert.deepEqual([m.width, m.height], [RIDE_CANVAS.width, RIDE_CANVAS.height], file);
+    let coatPx = 0, onHide = 0;
+    for (let o = 0; o < m.data.length; o += 4) {
+      assert.ok(m.data[o + 3] === 0 || m.data[o + 3] === 255, `${file}: hard-edged`);
+      if (!m.data[o + 3]) continue;
+      assert.ok(f.data[o + 3], `${file}: only where its frame draws`);
+      coatPx++;
+      if (map.hide[m.data[o + 1] * width + m.data[o]]) onHide++;
+    }
+    assert.ok(coatPx > 1000, `${file}: the coat shows (${coatPx})`);
+    assert.ok(onHide / coatPx > 0.97, `${file}: its texels on the hide (${onHide} of ${coatPx})`);
+  }
+});
+
+test('RIDE-FORGE the dye: a coat dyed on the 3D horse\'s texels, lit as the frame lights the bay; a bay pixel as drawn, a white one white', () => {
+  const bay = new Uint8Array([120, 70, 40, 255, 120, 70, 40, 255, 120, 70, 40, 255]);
+  const dyed = new Uint8Array([120, 70, 40, 255, 230, 230, 230, 255, 40, 38, 36, 255]);
+  const pic = { width: 3, height: 1, data: new Uint8Array([180, 118, 80, 255, 180, 118, 80, 255, 60, 39, 26, 255]) };
+  const map = { data: new Uint8Array([0, 0, 0, 255, 1, 0, 0, 255, 2, 0, 0, 255]) };
+  const out = dyeRideFrame(pic, map, bay, dyed, 3).data;
+  assert.deepEqual([...out.subarray(0, 4)], [180, 118, 80, 255], 'a bay texel: the pixel as drawn');
+  const [r, g, b] = out.subarray(4, 7);
+  assert.ok(r === g && g === b && r > 230, `a white texel in the light: white, and grey exactly (${r},${g},${b})`);
+  const [r2, g2, b2] = out.subarray(8, 11);
+  assert.ok(Math.max(r2, g2, b2) < 50, `a black texel in the shade: dark (${r2},${g2},${b2})`);
+  const unmapped = dyeRideFrame(pic, { data: new Uint8Array(12) }, bay, dyed, 3).data;
+  assert.deepEqual([...unmapped], [...pic.data], 'no coat map, no dye: the mane is never the coat');
+});
+
 test('RIDE-FORGE the loader: every frame snapped and dyed in the horse\'s look under its own record; all or nothing', async () => {
   const bay = recorder();
   const art = await loadRideForgeArt(palette, bay.renderer, 0, doors());
   assert.equal(art?.forged, true);
   assert.deepEqual([art.width, art.height], [RIDE_CANVAS.width, RIDE_CANVAS.height]);
   assert.deepEqual(Object.fromEntries(Object.entries(art.gaits).map(([g, fs]) => [g, fs.length])), RIDE_GAITS);
-  assert.deepEqual(art.records, rideForgeFiles().map((f) => `ride:${f}`), 'the bay as drawn keeps the plain records');
+  assert.deepEqual(art.records, rideFrameFiles().map((f) => `ride:${f}`), 'the bay as drawn keeps the plain records');
   const black = recorder();
-  const dyed = await loadRideForgeArt(palette, black.renderer, BLACK, doors());
+  const dyed = await loadRideForgeArt(palette, black.renderer, BLACK, { ...doors(), coat });
   assert.ok(BLACK > 0);
-  assert.deepEqual(dyed.records, rideForgeFiles().map((f) => `ride:${f}~${BLACK}`), 'a look\'s frames under its own records');
+  assert.deepEqual(dyed.records, rideFrameFiles().map((f) => `ride:${f}~${BLACK}`), 'a look\'s frames under its own records');
   const at = ((RIDE_CANVAS.height - 2) * RIDE_CANVAS.width + 10) * 4;
   const hideOf = (r) => [...new Uint8Array(r.up[0].pic.colors.buffer).subarray(at, at + 3)];
-  assert.notDeepEqual(hideOf(black), hideOf(bay), 'the hide dyed');
+  assert.notDeepEqual(hideOf(black), hideOf(bay), 'the hide dyed on its texels');
+  const { dyed: texels, bay: own, width } = await coatInLook(BLACK, coat);
+  assert.notDeepEqual(texels.subarray((70 * width + 120) * 4, (70 * width + 120) * 4 + 3), own.subarray((70 * width + 120) * 4, (70 * width + 120) * 4 + 3), 'the 3D horse\'s texel the map names, dyed black');
+  const fallback = recorder();
+  await loadRideForgeArt(palette, fallback.renderer, BLACK, { ...doors(), coat: async () => { throw new Error('no coat'); } });
+  assert.notDeepEqual(hideOf(fallback), hideOf(bay), 'no 3D coat: the look dyed on the picture, still');
   assert.equal(await loadRideForgeArt(palette, recorder().renderer, 0, { fetchArt: async () => { throw new Error('404'); } }), null, 'a missing frame: none');
   assert.equal(await loadRideForgeArt(palette, recorder().renderer, 0, doors(async () => hide(106, 105))), null, 'a frame off the canvas: none');
   assert.equal(await loadRideForgeArt(null, recorder().renderer, 0, doors()), null, 'no palette: none');

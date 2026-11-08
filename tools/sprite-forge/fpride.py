@@ -108,7 +108,7 @@ def setup(samples):
 def frames(samples):
     """Every gait's frames over the whole screen, and each texel's part: {gait: [((h, w, 4) uint8, (h, w)), ...]}."""
     setup(samples)
-    courser = horse.Courser()
+    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False)   # the bridle on, the reins in the hands
     courser.parts['hair'][0].hide_render = not CARDS   # so near, the mane is its strands: the cards only lay them out
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
@@ -122,8 +122,22 @@ def frames(samples):
             for ob in courser.objects:
                 ob.matrix_world = view_of(eye, down)
             shot = stage.render_rgba(tmp)
-            out[gait].append((shot, courser.mane_where(shot, lambda: stage.render_rgba(tmp))))
+            parts = courser.mane_where(shot, lambda: stage.render_rgba(tmp))
+            out[gait].append((shot, parts))
+            TEXELS[(gait, k)] = courser.coat_texels(parts == 1, lambda: stage.render_rgba(tmp))
             print(f'{gait} {k}', flush=True)
+    return out
+
+
+TEXELS = {}   # (gait, frame) -> each pixel's coat texel (horse.py `coat_texels`), from the last `frames`
+
+
+def texel_picture(texels, coat):
+    """A frame's coat texels as a picture: red its column, green its row, drawn where the coat is."""
+    h, w = coat.shape
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., :2] = texels
+    out[..., 3] = np.where(coat, 255, 0)
     return out
 
 
@@ -170,6 +184,9 @@ def main():
     for gait, fs in shots.items():
         for k, f in enumerate(fs):
             stage.write_png(os.path.join(args.out, f'RIDE_{gait}-{k}.png'), f[y0:y0 + ch, x0:x0 + cw])
+            coat = rendered[gait][k][1] == 1
+            stage.write_png(os.path.join(args.out, f'RIDE_{gait}-{k}_uv.png'),
+                            texel_picture(TEXELS[(gait, k)], coat)[y0:y0 + ch, x0:x0 + cw])
             if args.preview:
                 os.makedirs(args.preview, exist_ok=True)
                 stage.write_png(os.path.join(args.preview, f'screen_{gait}-{k}.png'), f)

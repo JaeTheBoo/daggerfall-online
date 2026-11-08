@@ -30,6 +30,16 @@ export const HORSE_PICTURE_URLS = Object.freeze({
   body: new URL('../assets/horse/body.png', import.meta.url).href,
   hair: new URL('../assets/horse/hair.png', import.meta.url).href,
 });
+/** The tack (tools/sprite-forge/tack.py --bake): the saddle with its blanket, girth, bags and stirrups and the bridle
+ *  as one mesh, the reins up to a rider's fists as another, skinned to the bake's bones; and the swatches they wear. */
+export const HORSE_TACK_URLS = Object.freeze({
+  model: new URL('../assets/horse/tack.json', import.meta.url).href,
+  picture: new URL('../assets/horse/tack.png', import.meta.url).href,
+});
+/** Whether `json` is the tack's bake (tack.py writes `tack: 1`). */
+export const isTack = (json) => json?.tack === 1 && Array.isArray(json.meshes) && json.meshes.length > 0;
+/** The bake wearing the tack: its meshes after the bake's own, so the body is still the stream's first range. */
+export const withTack = (bake, tack) => (isTack(tack) ? { ...bake, meshes: [...bake.meshes, ...tack.meshes] } : bake);
 
 /** The gaits, slowest first. */
 export const HORSE_GAITS = Object.freeze(['idle', 'walk', 'trot', 'gallop']);
