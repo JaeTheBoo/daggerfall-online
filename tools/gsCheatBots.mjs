@@ -113,7 +113,7 @@ export function judgeRun(run, lines) {
     const e = readGsLine(line);
     if (e && e.kind !== 'server' && e.kind !== 'unread') events.push(e);
   }
-  return run.bots.map((b) => {
+  const rows = run.bots.map((b) => {
     const s = SCENARIOS.find((x) => x.id === b.id);
     const row = { id: b.id, name: b.name, answer: s.answer, expect: s.expect, seen: '', pass: false, skipped: false };
     if (b.ran?.skipped) return { ...row, skipped: true, pass: !!s.optional, seen: `not run: ${b.ran.skipped}` };
@@ -121,6 +121,29 @@ export function judgeRun(run, lines) {
     const v = s.judge(evidenceOf(events, b.name, b.wire), b.ran);
     return { ...row, pass: v.pass, seen: v.seen };
   });
+  if (Array.isArray(run.door)) rows.push(doorRowOf(run.door));
+  return rows;
+}
+
+/**
+ * The homes' door row of a beta run: each bot's try around its home (a kept character's join, a new one's second
+ * save) and what the account service answered. It passes when every try was refused `home`, and no try is no proof.
+ * @param {{ name: string, try: string, answer: string }[]} door
+ */
+export function doorRowOf(door) {
+  const through = door.filter((d) => d.answer !== 'home');
+  const list = through.map((d) => `${d.name} ${d.try}: ${d.answer}`).join(', ');
+  return {
+    id: 'home-door',
+    name: '',
+    answer: 'refused',
+    expect: "a tab's join and save around a home, refused",
+    seen: door.length
+      ? `${door.length - through.length} of ${door.length} refused${list ? `; ${list}` : ''}`
+      : 'no tries',
+    pass: door.length > 0 && !through.length,
+    skipped: false,
+  };
 }
 
 /** The table a judge prints. */
@@ -254,13 +277,16 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const { accountWay, signUp } = await import('./lib/fleetBot.mjs');
   const { botStorage, homeSessionOf } = await import('./loadHarness.mjs');
   const { accountTokenMinter, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
-  const { realmIo, realmCreate, realmLeave, createRealmSession } = await import('../src/systems/realmSaves.js');
+  const { realmIo, realmCreate, realmJoin, realmPut, realmLeave, createRealmSession } =
+    await import('../src/systems/realmSaves.js');
   const WS = globalThis.WebSocket ?? (await import('ws')).WebSocket;
   const { ACCEPTED } = await import('../src/net/legalLaw.js');
   const key = process.env.DFO_LOAD_KEY ?? '';
   if (!key) throw new Error('DFO_LOAD_KEY is not set: source the load key file first');
   const kept = keptOf(keep);
   const seated = [];
+  /** @type {{ name: string, try: string, answer: string }[]} each bot's one try around its home, and the answer */
+  const door = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -277,6 +303,9 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
     const io = realmIo({ fetch: way.fetch, storage });
     let home = null;
     if (rec?.realm) {
+      // the homes' door must refuse a tab's join of a character with a save, so each kept bot tries one first
+      const j = await realmJoin(io, rec.realm);
+      door.push({ name, try: 'join', answer: j.ok ? 'landed' : String(j.error) });
       try {
         home = await homeSessionOf({ io, id: rec.realm, relayUrl: relay, WS });
       } catch (e) {
@@ -301,6 +330,9 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       const first = await rs.checkpoint(kit.saveOf(name));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
       lease = rs.lease ?? c.data.lease;
+      // and a tab's save past the first: a new bot tries one, which the door must refuse
+      const second = await realmPut(io, realm, { lease, seq: 2 }, kit.saveOf(name), { gzip: c.data.gzip === true });
+      door.push({ name, try: 'save', answer: second.ok ? 'landed' : String(second.error) });
       mkdirSync(dirname(keep), { recursive: true });
       appendFileSync(keep, `${JSON.stringify({ k, name, id: account.id, secret: account.secret, realm })}\n`, {
         mode: 0o600,
@@ -340,7 +372,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room };
+  return { identity, leave, room, door };
 }
 
 async function main(argv) {
@@ -393,7 +425,8 @@ async function main(argv) {
       say,
     });
     const out = opt('out', 'gsbots-run.json');
-    writeFileSync(out, JSON.stringify(run, null, 1));
+    writeFileSync(out, JSON.stringify({ ...run, door: way.door }, null, 1));
+    say(`the homes' door: ${doorRowOf(way.door).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

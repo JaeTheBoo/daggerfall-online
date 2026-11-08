@@ -294,8 +294,9 @@ pass with it, as the relay does.
 
 On the beta each bot is a real account, and with no pass it plays named nobody. The load key signs it up, registers
 its handle and makes its realm character with the kit's first save. A kept character boots through its home on
-`--relay`, since the homes' door refuses a tab's join of it. Each join takes a fresh token, since the game server
-spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
+`--relay`, since the homes' door refuses a tab's join of it. Before that, each bot tries the door once as a tab: a
+kept character's join, or a new character's second save. The judge's `home-door` row passes when the door refused
+every try. Each join takes a fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
 run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
 the run's window, which the run prints:
 

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { runLocal } from '../../tools/gsCheatBots.mjs';
+import { runLocal, judgeRun } from '../../tools/gsCheatBots.mjs';
 import { SCENARIOS } from '../../tools/lib/gsCheatScenarios.mjs';
 import { digestOf, flagged, readGsLine } from '../../tools/lib/gsJournal.mjs';
 
@@ -30,4 +30,13 @@ test('cheat bots: every cheat gets the server answer, the honest bot nothing, an
   assert.ok(mine.other.blowsLanded > 0 && mine.other.casts > 0, 'and its blows and casts are counted');
   const god = digest.characters.find((t) => t.name === run.bots.find((b) => b.id === 'god').name);
   assert.ok(god.health.rises > 0, "the god bot's rises past the count are in the digest");
+});
+
+test("cheat bots: the homes' door row passes only when every try around a home was refused", () => {
+  const refused = judgeRun({ bots: [], door: [{ name: 'a', try: 'join', answer: 'home' }, { name: 'b', try: 'save', answer: 'home' }] }, []);
+  assert.deepEqual(refused.map((r) => [r.id, r.pass, r.seen]), [['home-door', true, '2 of 2 refused']]);
+  const through = judgeRun({ bots: [], door: [{ name: 'a', try: 'join', answer: 'home' }, { name: 'b', try: 'save', answer: 'landed' }] }, []);
+  assert.deepEqual([through[0].pass, through[0].seen], [false, '1 of 2 refused; b save: landed']);
+  assert.equal(judgeRun({ bots: [], door: [] }, [])[0].pass, false, 'no try is no proof');
+  assert.deepEqual(judgeRun({ bots: [] }, []), [], 'a local run tries no door and has no row');
 });
