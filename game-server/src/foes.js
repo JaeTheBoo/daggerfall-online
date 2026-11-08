@@ -39,6 +39,7 @@ import { restoreDead, settleKeptDead } from './roomKeep.js';
 import { installRoomMods, foeTexture } from './mods.js';
 import { magicFiles } from './magicFiles.js';
 import { RoomSpells } from './spells.js';
+import { strikeCtx } from './itemSpells.js';
 import { take } from './bucket.js';
 import { entityIsParalyzed } from '../../src/systems/effects.js';
 import { RoomShots } from './shots.js';
@@ -439,7 +440,8 @@ export class RoomFoes {
 
   /**
    * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, and its
-   * damage is rolled here from the seat's own sheet. Any other is refused: the server flies the seat's `shot` itself,
+   * damage is rolled here from the seat's own sheet, with the record's right-hand weapon: a hit casts that weapon's
+   * Cast When Strikes spells on the foe (itemSpells.js). Any other is refused: the server flies the seat's `shot` itself,
    * and a spell lands from the seat's `cast` frame alone (spells.js). Answers the damage that landed, or null.
    * @param {any} seat @param {{ i: number, kind: string, dmg: number }} hit
    */
@@ -458,7 +460,8 @@ export class RoomFoes {
       if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);
       seat.sheet ??= stockSheet();
       weapon = weaponOf(seat.sheet);
-      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls }));
+      const enchantCtx = strikeCtx(this.spells, seat, f);
+      dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls, enchantCtx }));
     }
     s.landed++;
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
@@ -491,6 +494,7 @@ export class RoomFoes {
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
+    this.spells.fell(f);
     this.loot.fell(f, nowMs);
     return d;
   }
@@ -552,6 +556,8 @@ export class RoomFoes {
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));
     if (f.dead && f.killedBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy.rid;
+    // Whose Soul Trap it held as it fell, and its chance, for as long: that seat's client rolls it against its pack.
+    if (f.dead && f.trapBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) Object.assign(r, { j: f.trapBy.rid, q: f.trapQ });
     // A caster's casts, as a room host streams them: each new count plays its spell's one-shot on every client.
     if (f.caster) {
       r.c = f.castN;
@@ -567,7 +573,7 @@ export class RoomFoes {
     // A traited foe's wrath and its ward's share, as a room host streams its own: each client's copy shows them.
     const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
     if (traited) Object.assign(r, traitWire(e));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     if (!full && f.sent === key && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {
       r.k = Math.min(FOE_HEALTH_MAX, e.maxHealth);

@@ -1,0 +1,38 @@
+// What a seat's enchanted gear casts on the server's foes. A weapon's Cast When Strikes spell lands when the server
+// lands the seat's blow or shot with that weapon, and an item's Cast When Used spell lands from the `cast` frame that
+// names the piece. Each comes from the seat's record: a piece the record does not hold casts nothing here.
+import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+
+/**
+ * The enchantment ctx a seat's blow on `foe` is rolled with (formulas.js calculateAttackDamage `enchantCtx`). The
+ * weapon's Strikes payload reads its spell from the room's book and lands it on the struck foe as the seat's
+ * (RoomSpells.strikeSpell). Every other door stays shut, as it was with no ctx.
+ * @param {import('./spells.js').RoomSpells} spells @param {any} seat @param {any} foe
+ */
+export function strikeCtx(spells, seat, foe) {
+  return {
+    spellsByIndex: () => spells.book,
+    applySpellToTarget: (/** @type {any} */ record, /** @type {any} */ _attacker, /** @type {any} */ target) => {
+      if (record && target === foe.entity) spells.strikeSpell(seat, foe, record);
+    },
+  };
+}
+
+/** Whether a piece carries a Cast When Used enchantment that casts the spell at `spellIndex`. */
+export const castsWhenUsed = (/** @type {any} */ item, /** @type {number} */ spellIndex) =>
+  (itemEnchantments(item) ?? []).some((e) => e?.type === ENCHANTMENT_TYPES.CastWhenUsed && e.param === spellIndex);
+
+/**
+ * The piece of a record's pack an item's cast names (gsWire.js readGsCast `it`): the one with its id, or the one at its
+ * place, when it casts that spell when used. Null for any other, so a forged piece casts nothing.
+ * @param {any} sheet @param {import('../../src/net/gsWire.js').GsUsed} it
+ */
+export function usedItem(sheet, it) {
+  const items = sheet?.items;
+  if (!Array.isArray(items)) return null;
+  const item = 'u' in it ? items.find((x) => x?.uid === it.u) : items[it.p];
+  return item && castsWhenUsed(item, it.s) ? item : null;
+}
+
+/** The Soul Trap running on an entity, or null. */
+export const liveTrap = (/** @type {any} */ entity) => (entity?.activeEffects ?? []).find((/** @type {any} */ a) => a?.kind === 'soulTrap' && !a.ended) ?? null;

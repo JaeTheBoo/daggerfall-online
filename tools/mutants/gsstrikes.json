@@ -1,0 +1,234 @@
+[
+  {
+    "name": "GSSTRIKES-ctx-casts-nothing",
+    "file": "game-server/src/itemSpells.js",
+    "old": "      if (record && target === foe.entity) spells.strikeSpell(seat, foe, record);",
+    "new": "      if (record && target === foe.entity) void seat;",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A strike's ctx hands the payload no door: the weapon wears and its spell lands nowhere."
+  },
+  {
+    "name": "GSSTRIKES-any-used-spell",
+    "file": "game-server/src/itemSpells.js",
+    "old": "e.param === spellIndex);",
+    "new": "true);",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A piece that casts one spell when used lands any spell a cast names."
+  },
+  {
+    "name": "GSSTRIKES-any-id",
+    "file": "game-server/src/itemSpells.js",
+    "old": "items.find((x) => x?.uid === it.u)",
+    "new": "items[0]",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A forged id names the pack's first piece."
+  },
+  {
+    "name": "GSSTRIKES-ended-trap-lives",
+    "file": "game-server/src/itemSpells.js",
+    "old": "a?.kind === 'soulTrap' && !a.ended",
+    "new": "a?.kind === 'soulTrap'",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A trap that ran out still names its caster at the death."
+  },
+  {
+    "name": "GSSTRIKES-unheld-not-refused",
+    "file": "game-server/src/spells.js",
+    "old": "    if (cast.it && !(item && this.book?.get(cast.it.s))) return this._unheld(seat, s);",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A forged piece's cast goes on to the book and is refused for another reason, unlogged."
+  },
+  {
+    "name": "GSSTRIKES-item-spends-magicka",
+    "file": "game-server/src/spells.js",
+    "old": "cost: item ? this._use(seat, s, item) : this._spend(seat, s, spell)",
+    "new": "cost: this._spend(seat, s, spell)",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "An item's cast comes off the magicka meter, not the piece's."
+  },
+  {
+    "name": "GSSTRIKES-use-past-never-told",
+    "file": "game-server/src/spells.js",
+    "old": "    if (left <= 0 && state.worn++ === 0)",
+    "new": "    if (left < 0 && state.worn++ === 0)",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A use past the record's condition is never counted."
+  },
+  {
+    "name": "GSSTRIKES-use-meter-never-drops",
+    "file": "game-server/src/spells.js",
+    "old": "    state.uses.set(item, Math.max(0, left - DURABILITY_LOSS_ON_USE));",
+    "new": "    state.uses.set(item, left);",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The piece's uses cost nothing."
+  },
+  {
+    "name": "GSSTRIKES-trap-unmarked",
+    "file": "game-server/src/spells.js",
+    "old": "    if (trap) this.traps.set(trap, seat);",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "No seat is noted for a trap, so no death names a trapper."
+  },
+  {
+    "name": "GSSTRIKES-renewal-takes-trap",
+    "file": "game-server/src/spells.js",
+    "old": "    const trap = r?.trapAlert === 'trapActive' ? liveTrap(f.entity) : null;",
+    "new": "    const trap = liveTrap(f.entity);",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A second trap's caster takes the first's soul."
+  },
+  {
+    "name": "GSSTRIKES-fell-names-none",
+    "file": "game-server/src/spells.js",
+    "old": "    foe.trapBy = (trap && this.traps.get(trap)) ?? null;",
+    "new": "    foe.trapBy = null;",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A trapped foe's death names no one."
+  },
+  {
+    "name": "GSSTRIKES-chance-lost",
+    "file": "game-server/src/spells.js",
+    "old": "Math.min(100, Math.trunc(Number(trap.chance) || 0))",
+    "new": "Math.min(100, 0)",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The record carries a chance of 0, so no soul is ever trapped."
+  },
+  {
+    "name": "GSSTRIKES-melee-no-ctx",
+    "file": "game-server/src/foes.js",
+    "old": "{ weapon, rolls: this.rolls, enchantCtx }",
+    "new": "{ weapon, rolls: this.rolls }",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A melee hit runs the payload with no ctx: the weapon wears and casts nothing."
+  },
+  {
+    "name": "GSSTRIKES-death-unread",
+    "file": "game-server/src/foes.js",
+    "old": "    this.spells.fell(f);",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A death never reads the trap on the foe."
+  },
+  {
+    "name": "GSSTRIKES-trapper-forever",
+    "file": "game-server/src/foes.js",
+    "old": "if (f.dead && f.trapBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS)",
+    "new": "if (f.dead && f.trapBy?.rid)",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The trapper stays on the record past the killer's window."
+  },
+  {
+    "name": "GSSTRIKES-any-material-strikes",
+    "file": "game-server/src/shots.js",
+    "old": "seat.sheetFrom === 'record' && (s.bow.material ?? 0) === named[1];",
+    "new": "seat.sheetFrom === 'record';",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A shot naming a bow the record does not hold casts the record's bow's spell."
+  },
+  {
+    "name": "GSSTRIKES-unheld-told-each-time",
+    "file": "game-server/src/shots.js",
+    "old": "!s.strikes && s.unheld++ === 0)",
+    "new": "!s.strikes && s.unheld++ >= 0)",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "Each bow the record does not hold is logged, not the first alone."
+  },
+  {
+    "name": "GSSTRIKES-shot-always-strikes",
+    "file": "game-server/src/shots.js",
+    "old": "enchantCtx: strikes ? strikeCtx(room.spells, seat, foe) : null,",
+    "new": "enchantCtx: strikeCtx(room.spells, seat, foe),",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "Every shaft casts the rolled bow's spell, held or not."
+  },
+  {
+    "name": "GSSTRIKES-arrow-ctx-dropped",
+    "file": "src/combat/arrowFlight.js",
+    "old": "    rolls, onInflictPoison, say, enchantCtx,",
+    "new": "    rolls, onInflictPoison, say,",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The shaft formula drops the server's ctx, so no shot casts."
+  },
+  {
+    "name": "GSSTRIKES-wire-it-with-k",
+    "file": "src/net/gsWire.js",
+    "old": "(!it || frame.k != null || ",
+    "new": "(!it || ",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A cast that names a piece and a book place is read."
+  },
+  {
+    "name": "GSSTRIKES-wire-id-and-place",
+    "file": "src/net/gsWire.js",
+    "old": " || (part.u == null) === (part.p == null)) return null;",
+    "new": ") return null;",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A piece named by both its id and a place, or by neither, is read."
+  },
+  {
+    "name": "GSSTRIKES-wire-place-only",
+    "file": "src/net/gsWire.js",
+    "old": "  if (typeof item.uid === 'string' && ITEM_ID.test(item.uid)) return { u: item.uid, s: spell.index };",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A piece with an id is named by its place, which moves when the pack changes."
+  },
+  {
+    "name": "GSSTRIKES-client-no-piece",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      const it = free ? usedPart(entity.items, item, spell) : null;",
+    "new": "      const it = null;",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "An item's cast sends nothing."
+  },
+  {
+    "name": "GSSTRIKES-client-free-as-book",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if ((free && !it) || k < 0",
+    "new": "      if (k < 0",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A free cast with no piece goes up as a book spell, and the server lands what the client never paid for."
+  },
+  {
+    "name": "GSSTRIKES-ready-forgets-piece",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    readiedItem = free && item ? { sp, item } : null;",
+    "new": "    readiedItem = null;",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The engine does not keep the piece a free ready came from."
+  },
+  {
+    "name": "GSSTRIKES-release-forgets-piece",
+    "file": "src/scenes/hostMagic.js",
+    "old": "readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);",
+    "new": "null);",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The release tells the server of no piece."
+  },
+  {
+    "name": "GSSTRIKES-hand-drops-piece",
+    "file": "src/scenes/hostMagic.js",
+    "old": "      other.takeItem?.(readiedItem);   // and an item's ready with its piece",
+    "new": "",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "A ready carried to another engine loses its piece."
+  },
+  {
+    "name": "GSSTRIKES-ctx-no-piece",
+    "file": "src/scenes/hostEnchant.js",
+    "old": "magic.readySpell(record, { free: true, ...(item ? { item } : {}) })",
+    "new": "magic.readySpell(record, { free: true })",
+    "tests": ["test/server/gameserver_strikes.test.js"],
+    "note": "The enchantment ctx readies an item's spell without its piece."
+  },
+  {
+    "name": "GSSTRIKES-gem-only-when-sent",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "(f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER)",
+    "new": "f._trapSent",
+    "tests": ["test/server/gameserver_strikes.test.js", "test/scenes/strikeshared.test.js"],
+    "note": "A server foe's record that names this player fills no gem, since a cast's trap is never sent."
+  }
+]

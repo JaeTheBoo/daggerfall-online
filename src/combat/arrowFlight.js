@@ -551,16 +551,17 @@ export function playerArrowHitFoe(m, foe, {
  * The formula's half of a player's shaft on `foe`: the roll on `playerEntity`'s sheet with the bow's swing terms, the
  * off hand's, the backstab arc and the draw's length. The game server rolls a seat's shot through this as well, so a
  * shaft the server flies lands what the client's would. `swing` is SWING_MODS' entry, `back` whether it struck from
- * behind, `weaponAnimTime` the draw in ms.
+ * behind, `weaponAnimTime` the draw in ms. `enchantCtx` is the bow's Strikes ctx where the host mounts none (the game
+ * server's, game-server/src/itemSpells.js); a client's own shaft passes none and reads its host's.
  */
-export function playerArrowDamage(shaft, foe, { playerEntity, swing, off = false, back = false, weaponAnimTime = 0, rolls = Math.random, onInflictPoison = null, say = null }) {
+export function playerArrowDamage(shaft, foe, { playerEntity, swing, off = false, back = false, weaponAnimTime = 0, rolls = Math.random, onInflictPoison = null, say = null, enchantCtx = null }) {
   return calculateAttackDamage(playerEntity, foe.entity, {
     weapon: shaft.weapon ?? null,
     damageMod: swing.damage, toHitMod: swing.toHit + (off ? offHandToHit(liveStat(playerEntity, 'agility')) : 0),
     ...(off ? OFF_HAND_BLOW : {}),
     backstabChance: backstabChanceOf(playerEntity, back, foe),
     weaponAnimTime,
-    rolls, onInflictPoison, say,
+    rolls, onInflictPoison, say, enchantCtx,
     unaware: foeUnaware(foe),   // SET2: a shaft at a foe that had not noticed me - Nightfall Strike's "arrows too"
   });
 }

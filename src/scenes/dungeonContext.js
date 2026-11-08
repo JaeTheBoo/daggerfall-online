@@ -5759,8 +5759,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (r.d === 1 && !f.dead && r.v != null && r.v === (opts.selfId?.() ?? null)) sayEnemyDied((l) => hudText.add(l), f.mobileType, f.entity);
     // STRIKE-SHARED: MY SOUL TRAP WAS ON IT AS IT FELL - the soul is mine to roll for, into my own pack, as
     // EnemyEntity.AttemptSoulTrap rolls it at the kill (the gate court's own arm, WBX7), with no tether: the foe fell on
-    // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked.
-    if (r.d === 1 && !f.dead && r.j !== undefined && f._trapSent && r.j === (opts.selfId?.() ?? null)) {
+    // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked - or
+    // on a foe the game server runs, which lays my cast's trap there and names me itself.
+    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null)) {
       f._trapSent = false;
       const res = attemptSoulTrap({ activeEffects: [{ kind: 'soulTrap', chance: r.q }] }, f.mobileType, playerEntity.items ?? [], Math.random());
       if (res.alert && SOUL_TRAP_TEXT[res.alert]) hudText.add(SOUL_TRAP_TEXT[res.alert]);
