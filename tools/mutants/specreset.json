@@ -281,8 +281,8 @@
   {
     "name": "AUDIT-SPEC-RESET-L1-3-guide-choose-unfolded",
     "file": "src/systems/realmActs.js",
-    "old": "  if (r.ok) computeEntityMods(entity);\n  return r;",
-    "new": "  return r;",
+    "old": "if (r.ok) computeEntityMods(entity);",
+    "new": "",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]

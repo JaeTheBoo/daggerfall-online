@@ -362,8 +362,8 @@
   {
     "name": "AUDIT-1019-L6-1-yes-nothing",
     "file": "src/ui/growth/specGuide.js",
-    "old": "      sw.go(out, inn).then((r) => {\n",
-    "new": "      Promise.resolve({ ok: false, text: '' }).then((r) => {\n",
+    "old": "sw.go(out, inn).then((r) => {",
+    "new": "Promise.resolve({ ok: false, text: '' }).then((r) => {",
     "tests": [
       "test/ui/growth/fb1019b_swappage.test.js"
     ],
