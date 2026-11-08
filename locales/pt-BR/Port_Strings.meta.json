@@ -37304,6 +37304,21 @@
   "tr": "c94c8a323101",
   "by": "claude-in-session"
  },
+ "realm.act.away": {
+  "en": "035049fe75d6",
+  "tr": "3bf3c3cd0b7a",
+  "by": "claude-in-session"
+ },
+ "realm.act.done": {
+  "en": "e2bcda84facb",
+  "tr": "f78676d157a1",
+  "by": "claude-in-session"
+ },
+ "realm.act.refused": {
+  "en": "f508e48d0bce",
+  "tr": "5adb26ad9c08",
+  "by": "claude-in-session"
+ },
  "realm.held.budget": {
   "en": "7cef71666585",
   "tr": "e3963d039722",

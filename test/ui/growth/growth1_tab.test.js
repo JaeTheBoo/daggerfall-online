@@ -164,7 +164,7 @@ test('GROWTH2 WHAT IT DOES: the passive and the signature in the laws\' own word
   assert.equal(spellLines('nope').length, 0);
 });
 
-test('GROWTH2 CHOOSE: an open path\'s Choose asks in the law\'s own box and commits through the law - permanent; a path not open has none (mutants: the ask the other family\'s; the choice not the law\'s)', () => {
+test('GROWTH2 CHOOSE: an open path\'s Choose asks in the law\'s own box and commits through the law - permanent; a path not open has none (mutants: the ask the other family\'s; the choice not the law\'s)', async () => {
   const e = spellsword({ mastered: [LB, AR, RES], raised: { [ALT]: 100 } });
   assert.equal(masterSkill(e, ALT).ok, true);
   const m = specGuideModel(e);
@@ -173,9 +173,9 @@ test('GROWTH2 CHOOSE: an open path\'s Choose asks in the law\'s own box and comm
   assert.deepEqual(warden.ask(), AP.pathChoiceRows(e, 'warden'));
   const ranger = family(m, 'martial').paths.find((p) => p.id === 'ranger');
   assert.deepEqual(ranger.ask(), MP.martialChoiceRows(e, 'ranger'));
-  assert.deepEqual(warden.choose(), { ok: true, text: 'Specialization chosen: Warden.' });
+  assert.deepEqual(await warden.choose(), { ok: true, text: 'Specialization chosen: Warden.' });
   assert.equal(e.arcanePath, 'warden');
-  assert.equal(family(specGuideModel(e), 'arcane').paths.find((p) => p.id === 'trickster').choose().ok, false, 'the law refuses a second');
+  assert.equal((await family(specGuideModel(e), 'arcane').paths.find((p) => p.id === 'trickster').choose()).ok, false, 'the law refuses a second');
 });
 
 // ── AUDIT GROWTH lane 1: the law and the model (bible/01-Overview/audits/Audit-Growth.md) ──────────────────────────

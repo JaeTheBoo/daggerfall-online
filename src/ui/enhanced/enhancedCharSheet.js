@@ -93,9 +93,9 @@ import {
   masterySlots,
   masteryCandidates,
   masteryChoiceRows,
-  masterSkill,
   isMasteredSkill,
 } from '../../systems/masterSkills.js'; // SOFTCAP3/4
+import { doAct } from '../../systems/realmActs.js'; // a mastery, judged by the server where a home holds the character
 import { pathOf, pathPossible } from '../../systems/arcanePaths.js'; // AUDIT GROWTH LANE5-6: the specialisations' line
 import { martialPathOf, martialPossible } from '../../systems/martialPaths.js';
 import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../../systems/statMods.js';
@@ -221,7 +221,7 @@ export function sheetModel(entity) {
         rows: masteryChoiceRows(e, id, SKILL_NAMES),
       })),
       isMastered: (id) => isMasteredSkill(e, id),
-      master: (id) => masterSkill(e, id, SKILL_NAMES),
+      master: (id) => doAct(e, 'master', { id }),
       // SCHOOLS1/MARTIAL1's specialisations moved to the Growth tab's guide (GROWTH2, ui/growth/specGuide.js specGuideModel);
       // AUDIT GROWTH LANE5-6 (AUDIT SCHOOLS L4 8's law again): the families this character can still reach (none held, the
       // slots left hold a pair) and those it holds - the page's line is drawn from them, never for a class with neither

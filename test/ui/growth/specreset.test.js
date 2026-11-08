@@ -164,10 +164,10 @@ test('AUDIT SPEC-RESET L1-2 THE ONE ASK STAYS MADE: a path chosen on the guide (
   assert.equal(asked.length, 0, 'no box on the next quiet pass');
 });
 
-test('AUDIT SPEC-RESET L1-3 THE MODS NOW: a passive\'s stats leave with the reset and come with a choice at once, not at the next magic round - the Enchanter\'s Glamour (mutants: no fold on the reset; none on the guide\'s Choose, the one ask\'s Yes or the classic sheet\'s)', () => {
+test('AUDIT SPEC-RESET L1-3 THE MODS NOW: a passive\'s stats leave with the reset and come with a choice at once, not at the next magic round - the Enchanter\'s Glamour (mutants: no fold on the reset; none on the guide\'s Choose, the one ask\'s Yes or the classic sheet\'s)', async () => {
   const e = hero({ primary: [ILL, THA, LB], major: [DES, SB, AX], minor: [AR, HH, BL], mastered: [ILL, THA, DES] });
   const enchanter = family(specGuideModel(e), 'arcane').paths.find((p) => p.id === 'enchanter');
-  assert.equal(enchanter.choose().ok, true);
+  assert.equal((await enchanter.choose()).ok, true);
   const glamour = entityStatMod(e, 'personality');
   assert.ok(glamour > 0, 'the guide\'s Choose folds at once');
   e.goldPieces = 200000; e.items = [];
@@ -183,8 +183,8 @@ test('AUDIT SPEC-RESET L1-3 THE MODS NOW: a passive\'s stats leave with the rese
   assert.equal(entityStatMod(asked, 'personality'), glamour, 'the ask\'s Yes folds at once');
   // and the classic sheet's two Yes boxes (DFU's Yes/No - driven in the classic sheet's own suites), by source
   const sheet = readFileSync(new URL('../../../src/ui/charsheet.js', import.meta.url), 'utf8');
-  assert.match(sheet, /const r = choosePath\(e, p\.id\); if \(r\.ok\) computeEntityMods\(e\);/);
-  assert.match(sheet, /const r = chooseMartialPath\(e, p\.id\); if \(r\.ok\) computeEntityMods\(e\);/);
+  assert.match(sheet, /doAct\(e, 'arcanePath', \{ id: p\.id \}\)/);
+  assert.match(sheet, /doAct\(e, 'martialPath', \{ id: p\.id \}\)/);
 });
 
 test('SPEC-RESET THE SAVE: a reset path saves as none and loads as none - the martial mirror goes with it, the arcane mirror says none, and the old signature spell in the book is no witness to a newer save\'s own null (mutants: the mirror kept; the witness read)', () => {
@@ -230,7 +230,7 @@ test('AUDIT SPEC-RESET L2-1 AN OLDER BUILD\'S CARRY: a save that lost its `arcan
 
 // ── the guide ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('SPEC-RESET THE GUIDE\'S MODEL: a held path\'s Reset - none with nothing held; its ask names the price, what goes, what stays and the paths then open (the held one among them); refused short of the gold, or where no other path of the family could ever open (mutants: the ask\'s lines; the only-path guard dropped; the guard read on the held path)', () => {
+test('SPEC-RESET THE GUIDE\'S MODEL: a held path\'s Reset - none with nothing held; its ask names the price, what goes, what stays and the paths then open (the held one among them); refused short of the gold, or where no other path of the family could ever open (mutants: the ask\'s lines; the only-path guard dropped; the guard read on the held path)', async () => {
   const e = held(250000);
   const m = specGuideModel(e);
   assert.equal(family(specGuideModel(spellsword({ mastered: [LB, AR] })), 'arcane').reset, null, 'nothing held, no reset');
@@ -295,7 +295,7 @@ test('SPEC-RESET THE GUIDE\'S MODEL: a held path\'s Reset - none with nothing he
   const poor = held(5);
   assert.equal(family(specGuideModel(poor), 'arcane').reset.refusal, 'Resetting costs 200,000 gold. You have 5.');
   // the reset itself is the law's
-  assert.equal(arc.reset.go().ok, true);
+  assert.equal((await arc.reset.go()).ok, true);
   assert.equal(e.arcanePath, null);
   assert.equal(e.goldPieces, 50000);
 });
@@ -344,6 +344,7 @@ test('SPEC-RESET THE GUIDE, DRIVEN: the chosen path\'s Reset press names the pri
       yes.onclick();
       yes.onclick();   // L3-4: answered once, however many doors call it
       assert.deepEqual([playerEntity.martialPath, playerEntity.goldPieces], [null, 500]);
+      await new Promise((r) => setImmediate(r));   // the act's answer comes as a promise
       assert.ok(host.textContent.includes('Ranger is reset.'), 'the note says so - the reset\'s, never a second answer\'s refusal');
       // L3-2: a status line, brought into view and focused once drawn
       const note = host.querySelectorAll('div').find((d) => String(d.className).includes('px-master-note'));
