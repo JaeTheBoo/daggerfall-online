@@ -7,8 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   TEST_MUSIC, TEST_MUSIC_TEXT, TEST_HALL, TEST_WEAPONS, TEST_RIDE, TEST_WEAR, TEST_WEAPON_KINDS, testEntryById, testPresetById,
-  seedTestWeapons, seedTestInstruments, seedTestCart, learnTestSongs,
+  seedTestWeapons, seedTestInstruments, seedTestCart, learnTestSongs, testDoorBeginsNoStory, TEST_SEA, TEST_LOOT,
 } from '../../src/systems/testRoom.js';
+import { totalWeight } from '../../src/systems/inventory.js';
+import { MINSTREL_PLAY_H } from '../../src/systems/livingWorld/dayPlan.js';
 import { weaponWearTier } from '../../src/combat/weaponWear.js';
 import { hasCart } from '../../src/systems/inventorySession.js';
 import { isInstrumentTemplate } from '../../src/systems/instruments/instrumentIds.js';
@@ -18,7 +20,7 @@ import { sheetSongOf } from '../../src/systems/instruments/songSheets.js';
 import { hotbarEntry, HOTBAR_SIZE } from '../../src/systems/quickslots.js';
 import { getPref } from '../../src/systems/uiPrefs.js';
 import { hallRoster, dressHallFoe, hallWeaponOf, hallPlace, HALL_METALS, createForgeHall } from '../../src/scenes/forgeHall.js';
-import { wantTestRoomDoors, testRoomFrame, _resetTestRoomDoors } from '../../src/scenes/testRoomDoors.js';
+import { wantTestRoomDoors, testRoomFrame, _resetTestRoomDoors, TAVERN_RETRY_MS } from '../../src/scenes/testRoomDoors.js';
 import { dressedLook } from '../../src/systems/studioArt/forgeDressed.js';
 import { EQUIP_SLOTS, equipTableOf } from '../../src/systems/equip.js';
 import LOOKS from '../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
@@ -36,12 +38,26 @@ test('TRN1: the three doors resolve to a preset and their own word, start where 
   for (const line of Object.values(TEST_MUSIC_TEXT)) assert.ok(words(line) <= 25);
   assert.deepEqual(TEST_MUSIC.door, { blockIndex: 676, recordIndex: 6, doorIndex: 0, buildingKey: 197894 }, 'The Beaver and Bird, Daggerfall');
   assert.match(TEST_RIDE.blurb, /cart/);
+  assert.ok(words(TEST_RIDE.blurb) <= 40);
+  assert.doesNotMatch(TEST_HALL.blurb, /console/, 'players have no console');
+});
+
+test('TRN1b: a door begins no story (no welcome tour, no courier\'s letter takes its first keys), a plain preset does; the music door starts in the minstrels\' evening', () => {
+  for (const id of [TEST_RIDE.id, TEST_SEA.id, TEST_LOOT.id, TEST_MUSIC.id, TEST_HALL.id, TEST_WEAPONS.id]) assert.equal(testDoorBeginsNoStory(testEntryById(id)), true, id);
+  assert.equal(testDoorBeginsNoStory(testEntryById('nord-warrior')), false);
+  assert.equal(testDoorBeginsNoStory(null), false);
+  const tod = /** @type {any} */ (testEntryById(TEST_MUSIC.id)).tod;
+  assert.ok(tod >= MINSTREL_PLAY_H[0] * 60 && tod < MINSTREL_PLAY_H[1] * 60, 'a minute the minstrels play the taverns');
+  const host = readFileSync(new URL('../../src/scenes/testPresetHost.js', import.meta.url), 'utf8');
+  assert.match(host, /if \(Number\.isFinite\(testEntry\?\.tod\) && !params\.has\('tod'\) && !sharedClockOn\(\)\) setWorldMinutes\(/, 'the door\'s minute, unless ?tod= says another');
+  assert.match(host, /if \(testDoorBeginsNoStory\(testEntry\)\) starts\?\.begin\?\.\(\(\) => \{\}\);\n\s+if \(testPreset\) \{/, 'the story begun empty before the game start can begin it');
 });
 
 test('TRN2: the weapons door holds each of the seven kinds in each of the ten metals, new and at Used, Worn and Battered', () => {
   const entity = { items: [] };
   const added = seedTestWeapons(entity);
   assert.equal(added.length, TEST_WEAPON_KINDS.length * 10 * TEST_WEAR.length);
+  assert.equal(totalWeight(entity.items), 0, 'they weigh nothing: the pack\'s encumbrance is the character\'s own');
   assert.equal(TEST_WEAPON_KINDS.length, 7);
   for (const template of TEST_WEAPON_KINDS) {
     for (let metal = 0; metal <= 9; metal++) {
@@ -115,25 +131,41 @@ function fakePool() {
   };
 }
 
-test('TRN6: the doors wait for the first stand - then the songs are learnt, the tavern is walked into once the city has built, and the hall stands chained', async () => {
+test('TRN6: the doors wait for the first stand - then the songs are learnt, the tavern is walked into as soon as its block stands (tried again while the city builds, given up once it has), and the hall stands chained', async () => {
   _resetSongbookForTests();
   _resetTestRoomDoors();
   const said = [], talk = { say: (line) => said.push(line) };
   const entered = [];
-  const modes = { mode: 'exterior', restoreInterior: (saved, pos, opts) => { entered.push([saved, pos, opts]); return Promise.resolve(true); } };
+  let built = false;   // the tavern's block, whose door restoreInterior finds
+  const modes = { mode: 'exterior', restoreInterior: (saved, pos, opts) => { entered.push([saved, pos, opts]); return Promise.resolve(built); } };
   const player = { pos: [0, 0, 0] }, cam = { yaw: 0 };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
   wantTestRoomDoors(testEntryById('music'));
-  testRoomFrame(false, modes, null, player, cam, false, talk);
+  testRoomFrame(false, modes, null, player, cam, false, talk, 0);
   assert.equal(entered.length, 0, 'not before the player stands');
-  testRoomFrame(true, modes, null, player, cam, 3, talk);
+  testRoomFrame(true, modes, null, player, cam, 3, talk, 0);
   assert.ok(SONGS.every((song) => knowsSong(song.key)), 'the songs at the first stand');
-  assert.equal(entered.length, 0, 'the city still building');
-  testRoomFrame(true, modes, null, player, cam, 0, talk);
-  testRoomFrame(true, modes, null, player, cam, 0, talk);
-  assert.equal(entered.length, 1, 'once');
-  assert.deepEqual(entered[0], [{ door: TEST_MUSIC.door }, null, { strictDoor: true }]);
-  await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual(said, [TEST_MUSIC_TEXT.inside]);
+  assert.equal(entered.length, 1, 'tried while the city builds');
+  await tick();
+  assert.deepEqual(said, [], 'no door yet: nothing said, tried again');
+  testRoomFrame(true, modes, null, player, cam, 3, talk, 1);
+  assert.equal(entered.length, 1, 'not again before TAVERN_RETRY_MS');
+  built = true;
+  testRoomFrame(true, modes, null, player, cam, 3, talk, performance.now() + TAVERN_RETRY_MS);
+  testRoomFrame(true, modes, null, player, cam, 3, talk, performance.now() + TAVERN_RETRY_MS);
+  assert.equal(entered.length, 2, 'once a try');
+  assert.deepEqual(entered[1], [{ door: TEST_MUSIC.door }, null, { strictDoor: true }]);
+  await tick();
+  assert.deepEqual(said, [TEST_MUSIC_TEXT.inside], 'inside before the city has built');
+  // a city built with no such door: said once, never tried again
+  _resetTestRoomDoors();
+  built = false;
+  wantTestRoomDoors(testEntryById('music'));
+  testRoomFrame(true, modes, null, player, cam, 0, talk, 0);
+  await tick();
+  testRoomFrame(true, modes, null, player, cam, 0, talk, performance.now() + 10 * TAVERN_RETRY_MS);
+  assert.equal(entered.length, 3);
+  assert.deepEqual(said.slice(1), [TEST_MUSIC_TEXT.outside], 'given up once the city has built');
 
   const pool = fakePool();
   wantTestRoomDoors(testEntryById('hall'));
@@ -163,6 +195,61 @@ test('TRN7: the hall\'s console word changes the metal and lets the chain go', a
   hall.command(['metal', 'tin']);
   assert.match(said.at(-1), /No metal called tin/);
   hall.dispose();
+});
+
+/** A street pool with its live list, as exteriorFoes.js keeps one. */
+function listPool() {
+  const pool = fakePool();
+  const foes = [];
+  const spawn = pool.spawnFoe.bind(pool);
+  return Object.assign(pool, {
+    foes,
+    spawnFoe(type, at, opts) { return spawn(type, at, opts).then((f) => { foes.push(f); return f; }); },
+    removeFoe(f) { pool.removed.push(f); const i = foes.indexOf(f); if (i >= 0) foes.splice(i, 1); },
+  });
+}
+/** A window's key listeners, pressed by hand. */
+function fakeWin() {
+  const on = [];
+  return {
+    on,
+    addEventListener(type, fn) { on.push(fn); },
+    removeEventListener(type, fn) { const i = on.indexOf(fn); if (i >= 0) on.splice(i, 1); },
+    press(code, extra = {}) {
+      const e = { code, repeat: false, ctrlKey: false, altKey: false, metaKey: false, target: null, prevented: false, preventDefault() { this.prevented = true; }, ...extra };
+      for (const fn of [...on]) fn(e);
+      return e;
+    },
+  };
+}
+
+test('TRN9: the hall\'s - and = step the metal in free play alone, once a press; each member is chained as it lands; a sweep of the street takes the hall and its keys down', async () => {
+  const pool = listPool(), win = fakeWin(), said = [];
+  let free = true;
+  const hall = createForgeHall({ foes: pool, player: { pos: [0, 0, 0] }, cam: { yaw: 0 }, say: (line) => said.push(line), win, free: () => free });
+  const standing = hall.stand();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(hall.members().filter(Boolean).every((f) => f.entity.bout?.chained && f.ai.isHostile === false), 'chained as each lands');
+  assert.equal(said.length, 1, 'said once, at the first');
+  await standing;
+  assert.equal(win.press('Equal', { repeat: true }).prevented, true, 'a held key is the hall\'s');
+  assert.equal(hall.metal(), 'Steel', 'but steps nothing');
+  free = false;
+  assert.equal(win.press('Equal').prevented, false, 'under a window, or off the street, the key is not the hall\'s');
+  assert.equal(hall.metal(), 'Steel');
+  free = true;
+  assert.equal(win.press('Equal').prevented, true);
+  assert.equal(hall.metal(), 'Silver');
+  assert.equal(win.press('Minus', { ctrlKey: true }).prevented, false, 'a chord is not');
+  await new Promise((r) => setTimeout(r, 0));
+  hall.frame();
+  assert.equal(win.on.length, 1, 'standing: its keys stand');
+  pool.foes.length = 0;   // a load's sweep (exteriorFoes.js destroy)
+  hall.frame();
+  assert.equal(win.on.length, 0, 'swept: its keys are let go');
+  win.press('Minus');
+  hall.command(['next']);
+  assert.equal(hall.metal(), 'Silver', 'and it answers nothing more');
 });
 
 test('TRN8: the wiring - the host fires the doors from its spawn gate beside the ride and the sea, and the pool lays a caller\'s kit before the sprite is dressed', () => {

@@ -261,3 +261,9 @@ test('INSTR9: each voice is D Dorian in its own register, sounds at its note\'s 
   assert.equal(voiceSamples('harp', 1), null);
   assert.equal(voiceSamples('lute', 9), null);
 });
+
+test('INSTRUMENTS the hotbar stands down while an instrument is up: the instrument lies across its place and its keys are the notes (a drop still finds it)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const bar = readFileSync(new URL('../../../src/ui/enhanced/enhancedHotbar.js', import.meta.url), 'utf8');
+  assert.match(bar, /const shown = on && \(dropping \|\| \(!lastHidden && !instrumentHoldsKeys\(\)\)\);/);
+});

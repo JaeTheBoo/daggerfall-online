@@ -66,3 +66,30 @@ test('STALE-PARK: a park past the jump distance is logged with its distance and 
   assert.equal(said.length, 1);
   assert.match(said[0], /parked the wagon 30\d\.\d m from the player, at the trailing pose cached \d+\.\d s earlier\./);
 });
+
+test('WAGON-MESH: while the pool\'s wagon mesh is still on its way nothing is said and the wagon stands once it lands; a mesh that will never build is said', async () => {
+  const { PARTS } = await import('../../hccWorld.mjs');
+  let parts = null, failed = null;
+  const presentation = { wagonParts: () => parts, wagonFailed: () => failed, horseArt: { ensureStationary: () => true, ensureWalk: () => {}, hasWalk: () => true }, onChanged: () => {} };
+  const said = (w) => w.log.filter((m) => /\[TrailingWagon\]/.test(m));
+  const loading = makeWorld({ presentation });
+  loading.step();
+  loading.rt.tryUseTransport(TRANSPORT.Cart);
+  loading.step(3);
+  loading.walk(20);
+  loading.w.mode = TRANSPORT.Foot;   // parked while the mesh is still on its way
+  loading.step(90);
+  assert.deepEqual(said(loading.w), [], 'a mesh still loading is no failure');
+  assert.equal(loading.state().Mode, WAGON_MODE.Deployed);
+  parts = PARTS;
+  loading.step(60);
+  assert.deepEqual(said(loading.w), [], 'and it stands once the mesh lands');
+  parts = null;
+  failed = 'no model 41214';
+  const broken = makeWorld({ presentation });
+  broken.step();
+  broken.rt.tryUseTransport(TRANSPORT.Cart);
+  broken.step(3);
+  broken.walk(20);
+  assert.ok(said(broken.w).length >= 1, 'a mesh that will not build is said');
+});

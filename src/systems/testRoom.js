@@ -85,7 +85,8 @@ export const testPresetById = (id) => TEST_PRESETS.find((p) => p.id === id) ?? n
  *  what `test=ride` is. */
 export const TEST_RIDE = Object.freeze({
   id: 'ride', label: 'Ride out', preset: 'nord-warrior',
-  blurb: 'The Nord Warrior on the Courser, outside the town, with a cart in the pack. Press T to dismount.',
+  // the cart is a transport of its own (Horse Cart and Cargo): a horse mounted parks it (horseCart.js deployWagonBeforeHorseTravel)
+  get blurb() { return t('testroom.ride.blurb', 'The Nord Warrior on the Courser, outside the town. The cart stands where you mount. Press T to get down, or to drive the cart when you are near it.'); },
 });
 
 /** LR3 (loot rarity): THE LOOT LADDER - a door that opens with one of
@@ -123,6 +124,9 @@ export const TEST_SEA_TEXT = Object.freeze({
 export const TEST_MUSIC = Object.freeze({
   id: 'music', preset: 'nord-warrior',
   door: Object.freeze({ blockIndex: 676, recordIndex: 6, doorIndex: 0, buildingKey: 197894 }),
+  /** The minute of the day the door starts at: the evening, when the living world's minstrels play the taverns too
+   *  (livingWorld/dayPlan.js MINSTREL_PLAY_H). A `?tod=` of the player's own stands over it. */
+  tod: 20 * 60,
   get label() { return t('testroom.music.title', 'Songs and musicians'); },
   get blurb() { return t('testroom.music.blurb', 'Inside The Beaver and Bird in Daggerfall, where a recorder player and a flutist play. Every song is known and the four instruments are on the hotbar.'); },
 });
@@ -137,15 +141,20 @@ export const TEST_MUSIC_TEXT = Object.freeze({
 export const TEST_HALL = Object.freeze({
   id: 'hall', preset: 'nord-warrior',
   get label() { return t('testroom.hall.title', 'The forge hall'); },
-  get blurb() { return t('testroom.hall.blurb', 'Every human class the forge draws, on both bodies, standing still in one metal. Press - or = to change the metal. Type hall in the console for more.'); },
+  get blurb() { return t('testroom.hall.blurb', 'Every human class the forge draws, on both bodies, standing still in one metal. Press - or = to change the metal.'); },
 });
 
 /** Weapons and wear: every metal's seven weapon kinds, new and at each wear tier, in the classic dungeon. */
 export const TEST_WEAPONS = Object.freeze({
   id: 'weapons', preset: 'nord-warrior',
   get label() { return t('testroom.weapons.title', 'Weapons and wear'); },
-  get blurb() { return t('testroom.weapons.blurb', 'Every metal\'s dagger, sword, mace, flail, staff, battle axe and long bow, new and at Used, Worn and Battered. Swing them at the dungeon\'s foes.'); },
+  get blurb() { return t('testroom.weapons.blurb', 'Every metal\'s dagger, sword, mace, flail, staff, battle axe and long bow, new and at Used, Worn and Battered. They weigh nothing here. Swing them at the dungeon\'s foes.'); },
 });
+
+/** Whether a Test Room entry is one of the doors (the ride, the sea, the ladder, the songs, the hall, the weapons) and
+ *  not a plain preset: a door begins no story, so the welcome tour and the courier's letter never take its first keys. */
+export const testDoorBeginsNoStory = (/** @type {any} */ entry) =>
+  !!(entry && (entry.ride || entry.sea || entry.loot || entry.music || entry.hall || entry.weapons));
 
 /** The doors that start OUTDOORS - a spawn, not a character: never the classic start's dungeon (main.js's route). */
 export const testStartsOutdoors = (id) => id === TEST_RIDE.id || id === TEST_SEA.id || id === TEST_MUSIC.id || id === TEST_HALL.id;
@@ -165,7 +174,7 @@ export function testEntryById(id) {
   if (id === TEST_RIDE.id) return { preset: testPresetById(TEST_RIDE.preset), ride: true };
   if (id === TEST_SEA.id) return { preset: testPresetById(TEST_SEA.preset), ride: false, sea: true };
   if (id === TEST_LOOT.id) return { preset: testPresetById(TEST_LOOT.preset), ride: false, loot: true };
-  if (id === TEST_MUSIC.id) return { preset: testPresetById(TEST_MUSIC.preset), ride: false, music: true };
+  if (id === TEST_MUSIC.id) return { preset: testPresetById(TEST_MUSIC.preset), ride: false, music: true, tod: TEST_MUSIC.tod };
   if (id === TEST_HALL.id) return { preset: testPresetById(TEST_HALL.preset), ride: false, hall: true };
   if (id === TEST_WEAPONS.id) return { preset: testPresetById(TEST_WEAPONS.preset), ride: false, weapons: true };
   const preset = testPresetById(id);
@@ -223,13 +232,16 @@ export const TEST_WEAR = Object.freeze([1, 0.5, 0.3, 0.1]);
  *  (enemyEquipment.js WEAPONS_ENUM). */
 export const TEST_WEAPON_KINDS = Object.freeze([113, 120, 124, 125, 115, 127, 130]);
 
-/** The weapons door's pack: each kind in each of the ten metals, new and at each wear tier. */
+/** The weapons door's pack: each kind in each of the ten metals, new and at each wear tier. Each copy weighs nothing (an
+ *  item's own `weightInKg`, the field Feather Weight sets): the 280 weigh over a tonne, and the encumbrance it put on
+ *  the pack took most of the character's speed. */
 export function seedTestWeapons(entity) {
   const added = [];
   for (const template of TEST_WEAPON_KINDS) {
     for (let metal = 0; metal <= 9; metal++) {
       for (const share of TEST_WEAR) {
         const weapon = createWeapon(template, metal);
+        weapon.weightInKg = 0;
         if (share < 1) weapon.currentCondition = Math.max(1, Math.floor(weapon.maxCondition * share));
         addItem(entity.items, weapon);
         added.push(weapon);

@@ -201,7 +201,7 @@ test('FIELD BUGS 2026-09-29 (the sea) #5: the world\'s wiring - the switches tur
   const preset = readFileSync(new URL('../../src/scenes/testPresetHost.js', import.meta.url), 'utf8');
   const latch = own.indexOf("const _csaOnAtLoad = latchModLoaded('come-sail-away'");
   assert.ok(own.indexOf('createTestPreset({') > 0 && latch > own.indexOf('createTestPreset({'), 'the setup called before the latch');
-  assert.match(preset, /\} = boot;\s*\n(?:\s*\/\/[^\n]*\n)*\s*if \(testEntry\?\.sea\) enableTestSea\(\);\s*\n\s*if \(testPreset\) \{/, 'on at its top, before any await');
+  assert.match(preset, /\} = boot;\s*\n(?:\s*\/\/[^\n]*\n)*\s*if \(testEntry\?\.sea\) enableTestSea\(\);\s*\n(?:\s*(?:\/\/[^\n]*|if \([^\n]*\);)\n)*\s*if \(testPreset\) \{/, 'on at its top, before any await');
   assert.ok(WORLD.indexOf('const navalOn = () =>') > latch, 'and Naval Combat\'s switch is read live');
   assert.match(WORLD, /if \(testEntry\.sea\) boot\.seaTestWanted = true;/);
   assert.match(WORLD, /if \(rideOutWanted && playerSpawned\) rideOut\(\);[^\n]*\n\s+if \(seaTestWanted && playerSpawned\) seaTest\(\);/, 'the same gate, beside the ride\'s');

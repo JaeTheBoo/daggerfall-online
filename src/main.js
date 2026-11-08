@@ -46,7 +46,7 @@ import { installFramePacer } from './systems/frameCap.js';   // FPS-VSYNC (AUDIT
 import { setScreenshotCanvas } from './ui/screenshot.js';   // KB1: the PrintScreen action's canvas - the key itself is routed by the hosts (AUDIT KB1)
 import { getPref } from './systems/uiPrefs.js';   // FPS1: its switch
 import { publishBootParams, BOOT_DOOR_KEYS } from './systems/online/onlineLane.js';   // MAC-N3: the boot's params are the URL, or the online lane reads nothing
-import { OFFLINE_ONLY, offlineParams } from './world/offlineOnly.js';   // a preview build boots offline whatever its URL says
+import { OFFLINE_ONLY, offlineParams, ownStorage } from './world/offlineOnly.js';   // a preview build boots offline whatever its URL says
 // The deployed site is redeployed several times a day and every deploy
 // renames chunks, so a page held open across one is holding a map of a
 // build that is gone. Recoverable, and the law of that is its own file.
@@ -396,10 +396,10 @@ async function boot() {
  *  which is the safe way to be wrong: a page that cannot remember it
  *  already tried is a page that would reload forever. */
 const reloadTried = () => {
-  try { return !!globalThis.sessionStorage?.getItem(RELOAD_KEY); } catch { return true; }
+  try { return !!ownStorage(globalThis.sessionStorage)?.getItem(RELOAD_KEY); } catch { return true; }   // a preview build's own key (offlineOnly.js)
 };
 const rememberReload = () => {
-  try { globalThis.sessionStorage.setItem(RELOAD_KEY, '1'); return true; } catch { return false; }
+  try { ownStorage(globalThis.sessionStorage).setItem(RELOAD_KEY, '1'); return true; } catch { return false; }
 };
 
 // BOOT1: NO DOCUMENT, NO BOOT. This entry loads in node now - the four
@@ -416,7 +416,7 @@ const rememberReload = () => {
   // this the flag outlives the problem: a player who recovers once
   // would face the dead page on the next deploy with the retry
   // already spent.
-  try { globalThis.sessionStorage?.removeItem(RELOAD_KEY); } catch { /* nothing to forget */ }
+  try { ownStorage(globalThis.sessionStorage)?.removeItem(RELOAD_KEY); } catch { /* nothing to forget */ }
 }).catch((e) => {
   // THE BUILD MOVED WHILE THE PAGE WAS OPEN (systems/staleChunk.js).
   // The page is holding a map of a build that is gone; the current one
