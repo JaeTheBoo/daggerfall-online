@@ -28,6 +28,11 @@ import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
 import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
+
+// Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
+// slack that tick waits for the next and the stream runs every third tick. Half a tick of slack keeps it on
+// every other tick, and still never sends on two ticks in a row.
+export const FOES_DUE_MS = GS_FOES_MS - SIM_TICK_MS / 2;
 import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeon/roomEncounters.js';
 import { stockSheet } from './character.js';
@@ -632,7 +637,7 @@ export class RoomFoes {
 
   /** What to send this tick: a frame every GS_FOES_MS, a full one every FOES_FULL_MS and after a seat joins; null when nothing is due. */
   due(nowMs) {
-    if ((!this.foes.length && !this.rest.size) || nowMs - this.sentAt < GS_FOES_MS) return null;
+    if ((!this.foes.length && !this.rest.size) || nowMs - this.sentAt < FOES_DUE_MS) return null;
     this.sentAt = nowMs;
     const full = this.owed || nowMs - this.fullAt >= FOES_FULL_MS;
     if (full) {

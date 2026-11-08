@@ -1135,7 +1135,8 @@ line is p50/p95/p99:
 - `take`: a claim sent, until the `loot` frame with its verdict. A refused take is counted apart.
 - `foe blow`: from where a foe's wind-up at this player lands on this page's clock, until its `harm`. It is the
   hold plus the trip down.
-- `foes every`: the gap between two `foes` frames. The server sends one each 100 ms while a foe changes.
+- `foes every`: the gap between two `foes` frames. The server sends one on every other tick (`GS_FOES_MS`) while
+  a foe changes. A tick that the clock stamps a hair early still sends (`FOES_DUE_MS`).
 - `snap`: how far each record moves a puppet from where the page led it. Past 3 m the puppet jumps (`far`).
 - `fixes` and `cuts`: the `fix` frames, with how far each moved the body, and the health the server cut. In
   measure mode the cuts stay 0.
