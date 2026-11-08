@@ -91,6 +91,7 @@ import {
   searchWords,   // MARKET-SEARCH: a Goods search's words
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
+import { marketAffixesOf } from '../../src/net/marketAffixLaw.js';   // MARKET-AFFIX: the Goods searched by affix
 import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js';   // INT19: a crafted piece out of its seller's record, and back as it
@@ -659,7 +660,7 @@ function mediansFrom(keys, /** @type {any[]} */ results, today) {
  * word, anything else its default.
  */
 export async function marketRead(ctx, player, env, { character, region, view, family = null, tier = null, material: key = null, materials = null, hubs, currency = 'marks', pieces = null, board = null,
-  page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0, find: findAsked = null } = {}) {
+  page: pageAsked = 0, sort: sortAsked = null, recipes: recipesAsked = null, quality: qualityAsked = 0, find: findAsked = null, affixes: affixesAsked = null } = {}) {
   const { db, nowS } = ctx;
   const refused = asks(player, { character, needRid: false });
   if (refused) return refused;
@@ -797,11 +798,20 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     // MARKET-SEARCH (2026-11-08): the pieces by name - every word of the search in the piece's name, read as wordsIn
     // reads it (its spaces, hyphens and apostrophes dropped, so "shortbow" finds a Short Bow); each word bound, never spliced
     const words = goodsWordsOf(findAsked);
+    // MARKET-AFFIX (2026-11-08, src/net/marketAffixLaw.js): and by affix - each line asked carried by the piece, its kind,
+    // its param (none where the kind takes none) and at least its value; every line required. Nothing asked, nothing added.
+    const affixes = marketAffixesOf(affixesAsked);
+    const binds = [nowS, familyFilter, ...words, ...affixes.flatMap((a) => [a.id, a.param, a.min])];
+    const affixSql = affixes.map((_, i) => {
+      const n = 3 + words.length + i * 3;
+      return ` AND EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(l.item) THEN l.item ELSE '{}' END, '$.affixes') x
+        WHERE json_extract(x.value, '$.id') = ?${n} AND json_extract(x.value, '$.param') IS ?${n + 1} AND json_extract(x.value, '$.value') >= ?${n + 2})`;
+    }).join('');
     const from = `FROM market_listings l WHERE state = 'open' AND kind = 'item' AND expires_at > ?1
       AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)
-      AND vendor_id IS NULL${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}`;   // HOME-VENDOR: a trader's stock stands at it alone
-    const { rows: [counted, results], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, familyFilter, ...words),
-      db.prepare(`SELECT * ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(nowS, familyFilter, ...words)]);
+      AND vendor_id IS NULL${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}${affixSql}`;   // HOME-VENDOR: a trader's stock stands at it alone
+    const { rows: [counted, results], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(...binds),
+      db.prepare(`SELECT * ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(...binds)]);
     const rows = results.filter((l) => { const it = goodOf(l.item); return !!it && (!family || goodFamily(it) === family); });
     const { quotes, reports } = await after({ quoted: rows, reported: rows.map((l) => l.id) });
     return { ...base, ...paged(counted), rows: rows.map((l, i) => listingView(l, me, { road: quotes[i], ...(moderator ? { reports: reports.get(l.id) ?? 0 } : {}) })) };

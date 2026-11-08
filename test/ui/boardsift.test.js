@@ -352,6 +352,29 @@ test('BOARD-SIFT the Market\'s Crafted controls: each change - a search, the lea
   gf.value = 'Long Sword'; gf.oninput();
   await rest(350);
   assert.deepEqual([r.asked.at(-1).find, r.asked.at(-1).page], ['long sword', undefined]);
+  // MARKET-AFFIX: an affix line picked from its list, then the least value it must carry - both sent with the words
+  const affix = r.root().querySelectorAll('select').find((x) => x.getAttribute('aria-label') === 'Affix');
+  assert.equal(affix.children[0].textContent, 'Any affix');
+  assert.ok(affix.children.some((o) => o.value === 'stat:strength' && o.textContent === 'Strength'));
+  choose(affix, 'stat:strength'); await ticks();
+  assert.deepEqual([r.asked.at(-1).affixes, r.asked.at(-1).find], [[{ id: 'stat', param: 'strength', min: 1 }], 'long sword']);
+  const least = r.root().querySelectorAll('input').find((n) => n.getAttribute('data-focus') === 'affix-min|0');
+  least.value = '6'; least.oninput();
+  await rest(350);
+  assert.deepEqual(r.asked.at(-1).affixes, [{ id: 'stat', param: 'strength', min: 6 }]);
+  // more than one line: the next list adds one, each line listed once, at most three, every one asked
+  const lists = () => r.root().querySelectorAll('select').filter((x) => x.getAttribute('aria-label') === 'Affix');
+  assert.equal(lists().length, 2, 'a list to add the next');
+  assert.ok(!lists()[1].children.some((o) => o.value === 'stat:strength'), 'a line picked is not offered again');
+  choose(lists()[1], 'leech'); await ticks();
+  choose(lists()[2], 'resist:fire'); await ticks();
+  assert.deepEqual(r.asked.at(-1).affixes, [{ id: 'stat', param: 'strength', min: 6 }, { id: 'leech', param: null, min: 1 }, { id: 'resist', param: 'fire', min: 1 }]);
+  assert.equal(lists().length, 3, 'three at most: no fourth list');
+  choose(lists()[1], ''); await ticks();
+  assert.deepEqual(r.asked.at(-1).affixes.map((x) => x.id), ['stat', 'resist'], 'one taken away');
+  choose(lists()[0], ''); await ticks();
+  choose(lists()[0], ''); await ticks();
+  assert.equal('affixes' in r.asked.at(-1), false, 'none: nothing asked');
 });
 
 test('BOARD-SIFT the names a recipe\'s piece wears on its row: every crafted recipe found by its own row\'s name - the Warforged in Ebony, the woods in metals, DFU\'s "Wakazashi" (mutant: the shown names unread)', () => {

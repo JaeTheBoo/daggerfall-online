@@ -113,6 +113,7 @@ import { goodItemOf } from '../systems/tradePack.js'; // MARKET-LOOK: a pack's p
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { walledText } from './storesWalled.js'; // RPT1026-MARKET STORES-SAID: what a listing may not take, said
 import { isStolen, stolenTag, stolenLine } from '../systems/stolenGoods.js'; // RPT1026-LEDGERLAW: a stolen piece said so where another player buys it
+import { marketAffixLines, marketAffixLine, MARKET_AFFIX_MAX } from '../net/marketAffixLaw.js'; // MARKET-AFFIX: the Goods searched by affix
 import { typedField } from './workSift.js'; // AUDIT BOARD-SIFT: a search read once its word is whole
 import { packPickerNode, packCardNode, freshPackSift, packTierWord } from './packPicker.js'; // PACK-PICK: a piece chosen from its picture
 import { itemLookRows } from '../systems/item/itemLook.js'; // PACK-PICK: and looked at before it is listed; MARKET-LOOK: and before it is bought
@@ -391,6 +392,8 @@ export function createMarketTab(m, ui) {
     sort: /** @type {string|null} */ (null),
     find: '',
     quality: 0,
+    // MARKET-AFFIX: the Goods' affix lines picked (each its key and the least value it must carry), every one required
+    affixes: /** @type {Array<{ key: string, min: number }>} */ ([]),
     toTop: false,
   };
   const balance = () => m.book.state.balance;
@@ -453,6 +456,15 @@ export function createMarketTab(m, ui) {
       ...(sorts && st.sort && st.sort !== sorts[0] ? { sort: st.sort } : {}),
       ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
+      ...(st.view === 'goods' && st.affixes.length
+        ? {
+            affixes: st.affixes.map((a) => ({
+              id: marketAffixLine(a.key)?.id,
+              param: marketAffixLine(a.key)?.param ?? null,
+              min: a.min,
+            })),
+          }
+        : {}),
     };
   };
   /** AUDIT 30 U3: the last read asked - an answer to an earlier one (a view or a filter since left) is dropped. */
@@ -583,6 +595,7 @@ export function createMarketTab(m, ui) {
     st.page = 0;
     st.sort = null;
     if (word != null) st.query = st.find = word;
+    st.affixes = []; // MARKET-AFFIX: the Goods' own
     st.quality = 0; // BOARD-SIFT: a view opens on its first page, its own order
     st.data = m.book.cached(view, q());
     load(false);
@@ -815,6 +828,52 @@ export function createMarketTab(m, ui) {
           t('market.sift.sortLabel', 'Order'),
         ),
       );
+    return row;
+  }
+  /** MARKET-AFFIX (2026-11-08): THE GOODS BY AFFIX, a row of its own under the filters - up to MARKET_AFFIX_MAX lines,
+   *  each picked from every line a piece may carry with the least value it must carry, every one required; an "Any
+   *  affix" list after them adds the next. */
+  function affixesNode() {
+    const row = el('div', 'market-filters market-affixes');
+    const taken = new Set(st.affixes.map((a) => a.key));
+    const slots = st.affixes.length < MARKET_AFFIX_MAX ? [...st.affixes, null] : st.affixes;
+    slots.forEach((a, i) => {
+      const box = el('span', 'market-affix');
+      box.style.cssText = 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap';
+      box.append(
+        select(
+          [
+            ['', a ? t('market.sift.noAffix', 'No affix') : t('market.sift.anyAffix', 'Any affix')],
+            ...marketAffixLines()
+              .filter((l) => l.key === a?.key || !taken.has(l.key))
+              .map((l) => [l.key, l.name]),
+          ],
+          a?.key ?? '',
+          (v) => {
+            const line = marketAffixLine(v);
+            if (!line) st.affixes.splice(i, 1);
+            else if (a) st.affixes[i] = { key: line.key, min: 1 };
+            else st.affixes.push({ key: line.key, min: 1 });
+            refilter();
+          },
+          t('market.sift.affixLabel', 'Affix'),
+        ),
+      );
+      if (a) {
+        // the box says what it holds - a bare "1" beside the line read as nothing
+        const least = numberInput(a.min, 1, 99, t('market.sift.affixMin', 'At least'), `affix-min|${i}`);
+        least.style.width = '4.5em';
+        const typed = typedField(least, 300, refilter);
+        least.oninput = () => {
+          a.min = intOf(least.value, 1, 99);
+          typed();
+        };
+        const word = el('span', 'market-least', t('market.sift.affixMinWord', 'at least'));
+        word.style.cssText = 'font-size:13px;opacity:0.8';
+        box.append(word, least);
+      }
+      row.append(box);
+    });
     return row;
   }
   /** BOARD-SIFT: the search of the pieces - its words read by the service once the typing rests, as the materials' are. */
@@ -2088,7 +2147,7 @@ export function createMarketTab(m, ui) {
       // filters, the way to sell one of your own - My listings' form, opened on the pack
       const filters = filtersNode(GOODS_FAMILIES);
       if (goldOk() && m.goods) filters.append(sellPackButton());
-      box.append(filters);
+      box.append(filters, affixesNode());
       const rows = byLanded(st.data?.rows ?? []);
       const list = el('div', 'market-rows');
       if (rows.length) list.append(listHead('market-piece', ['Piece', 'Condition', 'Price', 'From']));
@@ -2097,7 +2156,13 @@ export function createMarketTab(m, ui) {
         if (st.picked === r.id) list.append(...pickedNodes(r, pickedBar(r)));
       }
       if (st.data && !rows.length)
-        list.append(el('p', 'notice-empty', st.family ? MARKET_WORDS.noGoodsKind : MARKET_WORDS.noGoods));
+        list.append(
+          el(
+            'p',
+            'notice-empty',
+            st.family || st.affixes.length || st.find.trim() ? MARKET_WORDS.noGoodsKind : MARKET_WORDS.noGoods,
+          ),
+        ); // MARKET-AFFIX: a search found none
       if (!goldOk()) list.append(el('p', 'notice-tip', accountRefusalText('market-gold-realm')));
       box.append(list);
       paged(box, list);
