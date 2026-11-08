@@ -28,7 +28,7 @@ import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climb
 import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
-import { rideForgeFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
+import { rideFrameFiles, rideCoatFiles, rideHandsFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
 import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';   // the instruments' frames ride the tools' rows
 import { INSTRUMENT_ICON_FILES } from '../../src/systems/instruments/instrumentItems.js';   // and their pictures in the pack
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
@@ -97,7 +97,8 @@ const PUBLIC_ALLOWLIST = new Map([
   // (tools/sprite-forge/fprun.py), in every armour set; Daggerfall has no running arm, so no archive is read for them
   ...runForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/specs/RUN.json) from the fists\' own arm, posed from numbers in every armour set; no ARENA2 pixel in it']),
   // The ride's forged frames (src/systems/horse/rideForge.js): the Courser, the Morrowind lane's horse, from its rider's eye
-  ...rideForgeFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py) from the Courser (src/assets/horse), seen from its rider\'s eye; no ARENA2 pixel in it']),
+  ...[...rideFrameFiles(), ...rideCoatFiles()].map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py) from the Courser (src/assets/horse), seen from its rider\'s eye; no ARENA2 pixel in it']),
+  ...rideHandsFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py) from the fists\' own arm in every armour set, holding a rein to the Courser\'s bit; no ARENA2 pixel in it']),
   // The life skills' tools' forged frames (src/combat/toolForge.js): the forge's own tools, the Wood-Axe and the
   // Pick-Axe in poses fitted to the battleaxe's and the warhammer's frames, the rest keyed by hand
   ...toolTableFiles().filter((f) => !instrumentArt(f)).map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen and each frame\'s working point lands (tools/sprite-forge/fptools.py `point`); no ARENA2 data in it']),
@@ -922,6 +923,8 @@ const PUBLIC_ALLOWLIST = new Map([
   ['src/assets/horse/courser.json', "SUPPLIED - courser.fbx baked to the armature's frame by tools/bakeHorse.mjs; geometry, skin and gaits only, no ARENA2 data"],
   ['src/assets/horse/body.png', "SUPPLIED - the owner's body picture for the Courser (COATS3D, 2026-10-11), 256x256 indexed, as sent - a hide painted for the 3D model's own UV islands, no ARENA2 pixel in it (Daggerfall's horse is a sprite; this painting has no sprite's silhouette)"],
   ['src/assets/horse/hair.png', "SUPPLIED - the owner's mane and tail picture for the Courser's nine alpha cards (COATS3D, 2026-10-11), 512x512 RGBA, as sent - no ARENA2 pixel in it"],
+  ['src/assets/horse/tack.json', 'OURS - the Courser\'s saddle, blanket, girth, saddlebags, stirrups, bridle and reins, built from numbers over its body by tools/sprite-forge/tack.py --bake and skinned to its bones; no ARENA2 data'],
+  ['src/assets/horse/tack.png', 'OURS - the tack\'s five flat swatches (tools/sprite-forge/tack.py SWATCHES); no ARENA2 pixel in it'],
   // DWARVEN-DRAGON (2026-10-28): the staff's clockwork dragon's ninety sprites, archive 1800 - our own three.js renders of
   // our own model, posed by the werewolf's joint directions (no Morrowind or ARENA2 pixel; src/characters/dwarvenDragon.js).
   // PIN MOVED (DRAGON7): the files that ship alone - the Aetherbright's archive 1801 is these under its palette, no file of its own

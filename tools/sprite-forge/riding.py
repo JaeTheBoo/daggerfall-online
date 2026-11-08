@@ -59,7 +59,7 @@ HORSE_GRADE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 
 def mount():
     """The horse the layers draw: made once, its meshes in the scene, its strands sized for the sprites."""
     if not COURSER:
-        COURSER.append(horse.Courser(strand_radius=STRAND_RADIUS))
+        COURSER.append(horse.Courser(strand_radius=STRAND_RADIUS, tack_height=HEIGHT))
     return COURSER[0]
 
 

@@ -32,8 +32,9 @@ coat a little off any other (`shadeOf`). The look worn is the ridden horse's, th
 
 A look is the same pictures dyed as they upload (`recolorHorse`), never new art written anywhere. It reaches:
 
-- the riding sprite (`src/systems/riding.js`, `src/player/mountRig.js`), the forge's ride where its frames load
-  (`src/systems/horse/rideForge.js`); the cart's sprite is never dyed;
+- the riding sprite (`src/systems/riding.js`, `src/player/mountRig.js`); the cart's sprite is never dyed;
+- the forge's ride (`src/systems/horse/rideForge.js`), dyed on the 3D horse's own texels: each frame's coat map names
+  the texel each coat pixel shows (`dyeRideFrame`), so a marking sits where the 3D horse wears it;
 - Horse Cart and Cargo's standing views and walk frames (`src/scenes/horseCartPool.js`), dyed a few pictures a frame
   and the least-used looks let go;
 - Eye Of The Beholder's riders, the player's own and other players' (`src/net/peer/peerRiders.js`);
@@ -46,7 +47,10 @@ A Stable's horses for sale stay bays; a horse is born when it reaches its owner.
 On the Morrowind lane every horse is a rigged 3D horse (`src/world/horseModel.js`, `src/world/horseRig.js`, baked by
 `tools/bakeHorse.mjs`) with walk, trot, gallop and idle. It takes the same dye: a solid coat's texel is exactly the
 colour a sprite pixel takes, and markings fall by each texel's place on the hide (`recolorHorseTexels`). The rider sits
-it through `src/player/seatPose.js`; third person is unlocked in the saddle. The sprite forge draws the same horse
+it through `src/player/seatPose.js`; third person is unlocked in the saddle. Every horse wears its tack
+(`src/assets/horse/tack.json`, `tools/sprite-forge/tack.py --bake`): saddle, blanket, girth, saddlebags, stirrups and
+bridle. The reins show only under a rider (`horseRig.js` `step`'s `ridden`). A horse whose tack will not load is drawn
+without it. The sprite forge draws the same horse
 under its rider, in its bay coat for now (`07-Rendering/Sprite-Forge.md`).
 
 ### The wire
@@ -69,3 +73,5 @@ A look is one number, `horseLookCode`, at most `HORSE_LOOK_CODE_MAX`; 0 is the b
 - `src/world/horseModel.js`, `src/world/horseRig.js` - the 3D horse
 - `test/systems/horse/coats1_horsecoats.test.js` - the look, birth, dye and wire
 - `test/formats/morrowind/coats3d_horse3d.test.js` - the 3D horse's dye and markings
+- `test/systems/horse/rideforge.test.js` - the forge's ride dyed on the 3D horse's texels
+- `test/systems/horse/tack3d.test.js` - the tack's bake, its fit on the horse and the rig wearing it

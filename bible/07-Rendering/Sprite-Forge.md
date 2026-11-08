@@ -864,6 +864,13 @@ grade's shares (`horsegrade.py`, `specs/HORSE-grade.json`, laid on the horse's l
 the coat dye takes for hide (`horseCoats.js` `isCoatPixel`); its mane is every other texel. The forge's mane is what
 still shows with the coat held out (`horse.py` `mane_where`).
 
+The horse wears its tack (`tools/sprite-forge/tack.py`), built from numbers over its own body: a saddle with a pommel
+and a cantle on a red cloth blanket, a girth, a pair of saddlebags behind the seat, stirrup leathers and irons, and a
+bridle with a bit. Each is cut from planes through the body's mesh, so it lies on the hide. Each rides the bone under
+it (the saddle the spine, the bags the pelvis, the bridle the head), so it moves with the stride. The stirrups hang at the rider's height, and the reins run from
+the bit to the rider's fists. `tack.py --bake src/assets/horse` writes the same tack for the 3D horse
+(`06-Systems/Horse-Coats.md`).
+
 The rider sits it as the Morrowind body does (`tools/sprite-forge/riding.py`, `src/player/seatPose.js`
 `saddleRigInput`). The hips sit on the horse's seat as its back carries them (`src/world/horseRig.js` `HORSE_SEAT`, on
 the Spine bone). Each foot is in a stirrup 0.32 m out from the horse's middle, the knee forward and out round the
@@ -983,7 +990,8 @@ tables and sizes are read as they are.
   race composed, and a beast's own body
 - `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
   drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn, each layer drawn on both bodies
-- `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, and its strands; `tools/sprite-forge/riding.py`
+- `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, and its strands; `tools/sprite-forge/tack.py` -
+  its tack, and the tack's bake for the 3D horse; `tools/sprite-forge/riding.py`
   - the rider astride it and the mounted animations; `horsegrade.py` and `rideReference.mjs` - the horse's grade; `test/systems/studioArt/forge_riding.test.js` - the game's horse, seat and
   saddle, the mount tables' frames, the horse drawn and stacked in them alone, and (the real layers) the rider on its
   back with the far leg behind it
@@ -1068,4 +1076,3 @@ tables and sizes are read as they are.
 - The armour sets and the wardrobe are not drawn mounted yet. A drape is not hung clear of the horse, so no drape is
   drawn mounted. Nor is a weapon, held or worn: the mount sets' riders carry a sword raised.
 - The horse is drawn in its bay coat. The coats' dye (`06-Systems/Horse-Coats.md`) is not laid on its layer yet.
-- The fists close over the withers on reins that are not drawn, and the horse has no saddle, as on the Morrowind lane.

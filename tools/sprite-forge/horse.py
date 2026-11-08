@@ -267,7 +267,9 @@ class Courser:
     mane and tail laid on the cards (`strand_radius` metres round: about a pixel at the view it is drawn for). `pose`
     lays a gait's frame on them, turned as the view turns the body."""
 
-    def __init__(self, strand_radius=STRAND_RADIUS):
+    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True):
+        """`tack_height`: the horse wears its tack (tack.py), the stirrups and reins hung for a rider of that height
+        (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py)."""
         import bpy
         b = bake()
         self.strand_radius = strand_radius
@@ -304,6 +306,20 @@ class Courser:
             raise ValueError('the mane\'s cards hold no strand')
         self.strand_ob = self._strand_object(self.strands[2], strand_radius)
         self.objects.append(self.strand_ob)
+        self.tack = []
+        if tack_height is not None:
+            import tack
+            for pc in tack.all_pieces(tack_height, reins):
+                me = bpy.data.meshes.new(f'tack_{pc['name']}')
+                me.from_pydata(pc['positions'].tolist(), [], pc['triangles'].tolist())
+                me.materials.append(_tack_material(pc['material']))
+                smooth = pc['material'] in ('cloth', 'seat')
+                for poly in me.polygons:
+                    poly.use_smooth = smooth
+                ob = bpy.data.objects.new(f'tack_{pc['name']}', me)
+                bpy.context.scene.collection.objects.link(ob)
+                self.tack.append((ob, pc))
+            self.objects += [ob for ob, _ in self.tack]
 
     @staticmethod
     def _material(name, picture, alpha):
@@ -362,6 +378,10 @@ class Courser:
         at += normal * offsets[:, None]   # a strand on either face of its card, curling off it
         self.strand_ob.data.position_data.foreach_set('vector', at.astype(np.float32).ravel())
         self.strand_ob.data.update_tag()
+        for ob, pc in self.tack:   # each piece on the bones under it, as the hide is
+            co = posed(pc, S) @ R.T
+            ob.data.vertices.foreach_set('co', co.astype(np.float32).ravel())
+            ob.data.update()
         for ob, mesh, place in self.parts.values():
             p = posed(mesh, S) @ R.T
             if place[0] == 'welded':
@@ -378,22 +398,122 @@ class Courser:
             ob.hide_render = not on
 
     def mane_where(self, shot, render, samples=MASK_SAMPLES):
-        """Each texel's part of `shot` (rendered as the horse stands): 2 where the mane shows with the coat held out,
-        1 where the coat shows, 0 elsewhere. `render` renders the scene; the coat is held out for it, in `samples`."""
+        """Each texel's part of `shot` (rendered as the horse stands): 2 where the mane shows with the coat and the
+        tack held out, 3 where the tack shows with the coat and the mane held out, 1 where the coat shows, 0
+        elsewhere. `render` renders the scene; the parts are held out for it, in `samples`."""
+        mane = self._showing(render, samples, held=['body', *TACK])
+        tack_on = self._showing(render, samples, held=['body', 'hair', 'strands']) if self.tack else mane & False
+        on = shot[..., 3] > 0
+        return np.where(on & tack_on, 3, np.where(on & mane, 2, np.where(on, 1, 0)))
+
+    def _datas(self, names):
+        """The mesh and curve data of the parts `names` (body, hair, strands, and TACK for every piece of it)."""
+        out = [self.parts[n][0].data for n in names if n in self.parts]
+        if 'strands' in names:
+            out.append(self.strand_ob.data)
+        if TACK[0] in names:
+            out += [ob.data for ob, _ in self.tack]
+        return out
+
+    def _showing(self, render, samples, held):
+        """Where anything shows with the parts `held` held out: a mask."""
         import bpy
-        coat = self.parts['body'][0].data
-        own = coat.materials[0]
-        coat.materials[0] = _holdout()
+        datas = self._datas(held)
+        own = [d.materials[0] for d in datas]
         sc = bpy.context.scene
         was = sc.cycles.samples
+        for d in datas:
+            d.materials[0] = _holdout()
         sc.cycles.samples = samples
         try:
-            mane = render()[..., 3] > 0
+            return render()[..., 3] > 0
         finally:
-            coat.materials[0] = own
+            for d, m in zip(datas, own):
+                d.materials[0] = m
             sc.cycles.samples = was
-        on = shot[..., 3] > 0
-        return np.where(on & mane, 2, np.where(on, 1, 0))
+
+
+    def coat_texels(self, coat, render):
+        """Which coat texel each pixel of a frame shows: (h, w, 2) uint8 (its column and its row in the coat's picture,
+        top row first), every texel of `coat` (the frame's coat pixels, `mane_where`) filled from the nearest one the
+        pass found. `render` renders the scene; for it the coat glows its own texel's address, the mane is held out
+        and the colour is left raw, so the numbers come through as they are."""
+        import bpy
+        from scipy import ndimage
+        sc = bpy.context.scene
+        body = self.parts['body'][0].data
+        others = self._datas(['hair', 'strands', *TACK])
+        own = [body.materials[0]] + [d.materials[0] for d in others]
+        was = (sc.cycles.samples, sc.view_settings.view_transform)
+        body.materials[0] = _texel_address(PICTURES['body'])
+        for d in others:
+            d.materials[0] = _holdout()
+        sc.cycles.samples, sc.view_settings.view_transform = 1, 'Raw'
+        try:
+            shot = render()
+        finally:
+            for d, m in zip([body, *others], own):
+                d.materials[0] = m
+            sc.cycles.samples, sc.view_settings.view_transform = was
+        found = shot[..., 3] > 0
+        if not found.any():
+            return np.zeros(shot.shape[:2] + (2,), np.uint8)
+        _, (iy, ix) = ndimage.distance_transform_edt(~found, return_indices=True)
+        address = shot[iy, ix, :2]   # every pixel takes the nearest found texel's address
+        return np.where(coat[..., None], address, 0).astype(np.uint8)
+
+
+def _texel_address(picture):
+    """A material that glows, at each point of the coat, the address of the coat texel there: its column in red and
+    its row (top row first) in green, each 0..255 over a 256-texel picture, never filtered."""
+    import bpy
+    m = bpy.data.materials.get('texel_address')
+    if m is not None:
+        return m
+    img = bpy.data.images.load(picture, check_existing=True)
+    w, h = img.size
+    if (w, h) != (256, 256):
+        raise ValueError(f'the coat is {w} x {h}: a texel address takes a byte a side, 256 at most')
+    cols, rows = np.meshgrid(np.arange(w), np.arange(h)[::-1])   # Blender's rows run from the foot up
+    px = np.stack([cols / 255.0, rows / 255.0, np.zeros_like(cols, dtype=float), np.ones_like(cols, dtype=float)],
+                  axis=-1)
+    address = bpy.data.images.new('texel_address', w, h, float_buffer=True)
+    address.colorspace_settings.name = 'Non-Color'
+    address.pixels.foreach_set(px.astype(np.float32).ravel())
+    m = bpy.data.materials.new('texel_address')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.remove(nt.nodes['Principled BSDF'])
+    tex = nt.nodes.new('ShaderNodeTexImage')
+    tex.image = address
+    tex.interpolation = 'Closest'
+    glow = nt.nodes.new('ShaderNodeEmission')
+    nt.links.new(tex.outputs['Color'], glow.inputs['Color'])
+    nt.links.new(glow.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    return m
+
+
+TACK = ('tack',)   # the name `_datas` reads as every piece of the tack
+
+
+def _tack_material(name):
+    """A tack material, its colour the swatch's (tack.py SWATCHES): leather, its seat darker, iron, cloth, brass."""
+    import bpy
+    import metals
+    m = bpy.data.materials.get(f'tack{name}')
+    if m is not None:
+        return m
+    import tack
+    rgb = metals._linear(tack.SWATCHES[name])
+    m = bpy.data.materials.new(f'tack{name}')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*rgb, 1)
+    metal = name in ('iron', 'trim')
+    b.inputs['Metallic'].default_value = 0.9 if metal else 0.0
+    b.inputs['Roughness'].default_value = 0.35 if metal else 0.85 if name == 'cloth' else 0.5
+    b.inputs['Specular IOR Level'].default_value = 0.5 if metal else 0.35
+    return m
 
 
 def _holdout():

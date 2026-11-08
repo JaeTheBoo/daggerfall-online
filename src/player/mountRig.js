@@ -37,7 +37,9 @@ import { onDragonFlight, setDragonMounter } from './dragonRide.js';   // AUDIT D
 import { dragonKeepDoor } from '../systems/dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon where it waits
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { RidingAnimator, loadRidingArt, ridingRect, ridingLook, RIDING_VOLUME_SCALE } from '../systems/riding.js';
-import { ridingFrame } from '../systems/horse/rideForge.js';   // the forged ride's frame for the gait, or the classic picture's
+import { ridingFrame } from '../systems/horse/rideForge.js';
+import { createRideHands } from '../systems/horse/rideHands.js';   // the rider's hands on the reins, over the forged ride
+import { fistArmourOf } from '../combat/fistArmour.js';   // the forged ride's frame for the gait, or the classic picture's
 import { riddenHorseLook } from '../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look, which the sprite wears
 import { ownMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the mount look I wear over it
 import { createMountFx } from '../systems/horse/mountFx.js';   // STOREFRONT: and its beat in the world
@@ -145,6 +147,7 @@ export function createMountRig({
   let art = null;                          // TR2: the four CFA frames of the mount under you, or the forged ride's
   /** The rider's gait, which picks the forged ride's frames: still, walking, or else galloping. */
   const gaitNow = () => ({ standing: !!player.standing, walking: !!player.rideWalking });
+  const reins = createRideHands({ renderer, palette });
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
   // AUDIT DRAGON: its takeoff is the dragon's own roar (a Dragonling's bark an octave down, scenes/dragonHost.js's voice),
   // its landing the body's thud pitched down - on the mount's volume
@@ -313,6 +316,7 @@ export function createMountRig({
         onUiScreen(renderer, ui, () => {   // RETRO-UI: drawn in the pillarbox
           renderer.drawScreenQuad(ridingFrame(art, r.frame, gaitNow()), rect, undefined, tint);
           if (lift) drawNeckBand(lift, rect, art, r, tint);   // RR2: and the gap under it is filled
+          reins.draw(rect, art, r.frame, gaitNow(), tint, fistArmourOf(playerEntity?.equip?.slots));
         });
       }
       return r;
