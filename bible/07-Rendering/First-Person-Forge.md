@@ -720,30 +720,41 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The ride's turns and ear flicks.** Every gait's frame is also drawn turned to the left and to the right (`turned`):
   the neck and the head bent 15 degrees into the turn, the head rolled into it, the inside ear along it and the outside
   one swivelled back. Standing, the horse flicks an ear now and then (`FIDGETS`): either ear swivelled out and laid
-  back, three frames. The forelock stays where it lies while an ear flicks.
+  back, three frames. The mane and the forelock stay where they lie while an ear flicks.
 - **The ears.** An ear turns about its own long axis, and its turn fades from nothing at its root to the whole at its
   tip (`horse.py` `ear_ramp`): its root is skinned wholly to its bone, so a whole turn tore the hide round it. On the
   move the ears move too (`EARS_ON_THE_MOVE`): at the walk they swivel by turns, listening, and at the gallop they lie
   back a little and bob with the stride, the right a share of a stride behind the left.
-- **The mane in motion.** The mane moves with the stride (`horse.py` `flowed`, `FLOW`): each point of it trails where
-  the neck stood a moment before, is laid back by the pace's air and flutters a little across. Its share of all three is
-  its way down the hair to the power 1.5 (`FLOW_EASE`), so the roots hold and the tips move most. At the gallop the trail
-  is 0.035 seconds and the air 3.5 cm, at the walk 0.08 seconds and 1 cm.
-- **The mane up close.** Daggerfall draws its mane's strands as strokes a pixel or two across, lying down the neck's
-  side, each with a grey glint along it. The ride's strands are drawn for that (`EYE_STRANDS`): 4 mm round, 110 a card,
-  nearly straight. The sprites' hairs, 1.5 mm and curled, are too fine at this distance and show as speckle. The mane is
-  settled 0.45 of the way to the hide nearest it at its tips (`horse.py` `SETTLE`), so it lies along the neck as a band.
-  Its cards are darker (0.45) and smoothly sampled (`CARD_FILTER`), so their picture shows no blocks this near.
+- **The mane up close.** Seen from the saddle the Courser's cards stand out from the neck as a wing. Daggerfall's mane
+  falls over the crest and lies down the neck's left side as a band of locks: its top level, its tips drooping, its
+  edge on the crest scalloped, drawn in level grey strokes on black. So the ride's mane is grown on the neck (`horse.py`
+  `Groom`), and the cards are left out.
+- **The groom.** About 1,400 strands, 3.4 mm round, grow from the crest in 20 uneven locks from the withers to the poll
+  (`GROOM`, `LOCKS`). Each rises off the hide toward the left, bends toward its pull a step at a time and lies on the
+  hide. Only a fifth of its pull runs along the crest, so it lies across the neck, and its lie holds it out to the
+  left. A lock's top strands draw together toward the tip; its deepest lie loose and thick, a dark mass under it. The
+  forelock grows from the poll and falls over the brow.
+- **The mane's look.** A lock's middle is rooted further over the crest than its edges, so the mane's edge there is a
+  row of scallops. Each strand crosses its lock a little (`cross`) and waves off the hide (`WAVE`), so some strands
+  everywhere catch the light along their length and show as strokes. Its hair is rougher than the sprites'
+  (`GROOM_HAIR`), so a glint runs along a strand. Measured as MRED00I0's is, the band is 27 to 32 texels wide at the
+  neck's top, 36 to 37 midway and 43 to 44 at its foot, standing; Daggerfall's is 24 to 36, 39 to 43 and 44 to 46.
+- **The mane in motion.** Each lock is a damped spring on its root (`horse.py` `mane_load`, `SPRING`: 1.3 Hz, damped
+  0.6), driven by the root's motion through the stride as the calmed neck carries it. Its load is gravity, its swing and
+  the pace's air (`AIR`), and the strands grow under it. So the mane floats where the neck drops away under it and lies
+  heavy where the neck lifts it. At the gallop the four frames carry about 0.5, 1.0, 1.6 and 1.4 g: the mane flares
+  out on the first and lies flat on the last two, as Daggerfall's flares on one frame of its four. The walk swings the
+  neck little, so its mane only stirs. Daggerfall plays one stride at both paces, and so its mane flares at the walk too.
 - **The ride's shading.** The coat and the mane are graded onto the riding picture, colour for colour at the grade's
   shares (`specs/RIDE-grade.json`): the warm, bright hide and the black mane, a few of its texels glinting grey. The
-  mane is the Courser's cards with its strands over them (`07-Rendering/Sprite-Forge.md`), here about a pixel round
-  (`horse.py` `STRAND_RADIUS`).
+  mane is its grown strands alone. The sprites keep the cards and their strands (`07-Rendering/Sprite-Forge.md`).
 - **The ride's frames.** 33 shots: the stand and the walk's and the gallop's four, each as it is and turned either way,
   and the ear flicks' six (`src/systems/horse/rideForge.js` `rideShotKeys`). Each texel is 0.8 as wide as tall, as the game
   draws the riding picture, so the frames take that picture's own law (`riding.js` `ridingRect`): on the screen's foot,
   in its middle. The look's lift and the neck band under it, the HUD's offset and the room's light apply as to
-  Daggerfall's picture. Every shot is cut on one canvas, 226 by 116, centred on the screen's middle. The horse wears its
-  bridle (`tack.py`).
+  Daggerfall's picture. Every shot is cut on one canvas, 152 by 111, centred on the screen's middle, its foot the
+  screen's (`fpride.py` `CANVAS`, `rideForge.js` `RIDE_CANVAS`); the cart's blinkers reach widest. A horse past it fails
+  the forge. The horse wears its bridle (`tack.py`).
 - **The ride's motion.** `src/systems/horse/rideMotion.js` picks the shot each frame. A stride's frame is the riding
   animator's. A turn is read off the look's yaw, faster than 0.7 radians a second, and held a quarter of a second past
   it. Standing still and not turning, an ear flicks every 3 to 9 seconds, 0.11 seconds a frame. The mount, its neck
@@ -1299,7 +1310,8 @@ too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shi
   catalogue, their load
   (snapped and dyed in the horse's look) and the frame a gait shows; `src/systems/riding.js` `loadRidingArt` takes
   them for a horse; `test/systems/horse/rideforge.test.js` - the catalogue against the forge and the animator, every
-  frame on its canvas, the loader all or nothing, the cart and a failed load on Daggerfall's picture, and the law
+  frame on its canvas, the mane's band against Daggerfall's and its swing with the gallop, the loader all or nothing,
+  the cart and a failed load on Daggerfall's picture, and the law
 - `tools/sprite-forge/fpreins.py` - the reins and the fists; `src/systems/horse/rideHands.js` - their load, the hands
   a frame leaves free and their draw over the ride; `test/systems/horse/ridehands.test.js` - every rein and fist on
   their canvas, each hand its own, the loader, the busy hands and the draw

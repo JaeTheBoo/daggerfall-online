@@ -19,8 +19,8 @@ sprite forge grades its bodies (forge.py `grade_frame`, specs/RIDE-grade.json): 
 with its few bright glints. The mane is its strands (horse.py) and its cards, told from the coat by a render with the
 coat held out. `--reference` (from rideReference.mjs, outside the repo) fits the grade again from the ungraded frames.
 
-Writes `RIDE_<gait>-<frame>.png` for each gait's frames (`GAITS`), every frame on one canvas: the whole of the screen's
-width the horse reaches in any frame, from the highest row it reaches to the screen's foot.
+Writes `RIDE_<gait>-<frame>.png` for each gait's frames (`GAITS`), every frame on one canvas (`CANVAS`): the width the
+horse reaches in any frame of the ride or the cart, from the highest row it reaches to the screen's foot.
 
 `--cart` forges the cart's picture (MRED01I0.CFA) instead, as `CART_<gait>-<frame>.png`: the Small Cart's driver rides
 the horse in its shafts, so the eye is the same, and the horse wears the driving harness over its tack (tack.py
@@ -63,11 +63,6 @@ NECK = ('NeckBase', 'NeckUpper', 'Head')
 # carried higher (degrees at its foot, the head turned back down that much less), so the rider looks along a long neck
 # to a head held up before them, its face away, as Daggerfall draws it
 EYE_BACK, EYE_UP, NECK_UP, HEAD_DOWN = 0.4, 0.0, 10.0, 5.0
-# the mane as the eye sees it this near, after Daggerfall's: strokes a pixel or two across, lying straight down the
-# neck's side with a glint along each, not hairs too fine to show that curl into speckle (horse.py's own are the
-# sprites', seen from further off). Metres round, strands a card, their wave and curl, and the mane's settle
-EYE_STRANDS = {'STRAND_RADIUS': 0.004, 'STRANDS': 110, 'WAVE_ACROSS': 0.6, 'WAVE_LENGTH': 30.0, 'CURL': 0.0015,
-               'SETTLE': 0.45, 'CARD_SHADE': 0.45, 'CARD_FILTER': 'Linear'}   # settled along the neck, its cards smooth
 # a turn, to the rider's left ('L', the bake's -X) or right: the neck and head bent into it about the up axis, degrees a
 # bone; the head rolled into it; the inside ear turned along it and the outside one laid back
 TURNS = ('L', 'R')
@@ -82,16 +77,14 @@ FIDGETS = {'earL': (0.6, 1.0, 0.45), 'earR': (0.6, 1.0, 0.45)}
 # little and bob with the stride. Degrees, the right ear a share of a stride behind the left
 EARS_ON_THE_MOVE = {'walk': {'swivel': 14.0, 'back': 0.0, 'bob': 0.0, 'lag': 0.35},
                     'gallop': {'swivel': 5.0, 'back': 12.0, 'bob': 6.0, 'lag': 0.2}}
-# the mane in motion (horse.py `flowed`): its tips trailing where the neck was `lag` seconds before, laid back `wind`
-# metres by the pace's air, and fluttering `flutter` metres across
-FLOW = {'stand': {'lag': 0.0, 'wind': 0.0, 'flutter': 0.003},
-        'walk': {'lag': 0.08, 'wind': 0.01, 'flutter': 0.006},
-        'gallop': {'lag': 0.035, 'wind': 0.035, 'flutter': 0.01}}
 FOCAL = 300.447   # the first-person forge's eye (specs/RUN-shape.json, CLIMB-shape.json)
 # the classic riding picture's top row on the 200-row screen: MRED00I0.CFA is 105 rows, drawn on the screen's foot
 CLASSIC_TOP = 200 - 105
 EARS = ('Ear.L', 'Ear.R')   # the bake's bones the ears' tips hang on
 TEXEL_X = 0.8   # a texel's width on the screen, against its height (riding.js SCALE_FACTOR_X)
+# the one canvas the ride and the cart are cut on (rideForge.js `RIDE_CANVAS`), in texels: as wide as either reaches
+# in any frame, the cart's blinkers the widest, and from the highest row either reaches to the screen's foot
+CANVAS = (152, 111)
 # the eyes before and over the head's joint (rig.py `head`), in its own frame: +Y back, +Z up
 EYES = (0.0, -0.1, 0.1)
 # the light from over the rider's left shoulder, as Daggerfall lights its riding picture: the crest of the neck and
@@ -99,7 +92,6 @@ EYES = (0.0, -0.1, 0.1)
 LIGHT = {'lamp': [0.0, 0.0, 0.0, 0.0], 'sun': [0.35, 0.6, -1.0, 40.0], 'world': 10.0}
 GRADE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'RIDE-grade.json')
 PARTS = ('horse', 'mane')   # the grade's parts, a texel's part counted from 1 (0 none)
-CARDS = True
 HARNESS = []   # set by --cart: the horse in the Small Cart's harness, and no coat maps
 
 
@@ -118,12 +110,6 @@ def view_of(eye, down, roll=0.0, yaw=0.0):
     degrees under the level, the view rolled `roll` degrees about its own forward way and turned `yaw` about its up."""
     return Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(roll), 4, 'Y') @ \
         Matrix.Rotation(math.radians(down), 4, 'X') @ Matrix.Translation(-eye)
-
-
-def eye_strands():
-    """The mane's strands as the eye sees them (`EYE_STRANDS`), laid on horse.py before a horse is made."""
-    for name, value in EYE_STRANDS.items():
-        setattr(horse, name, value)
 
 
 def ears_below(eye, gait, time, extra=None, calm=None):
@@ -219,7 +205,7 @@ def shots():
             down = mean + STEADY.get(strip, 0.0) * (ears - mean) + lift
             yaw = math.degrees(math.atan(SWAY[strip][k % 4] * TEXEL_X / FOCAL)) if strip in SWAY else 0.0
             base = {'strip': strip, 'k': k, 'gait': gait, 'time': time, 'eye': eye, 'down': down, 'roll': roll,
-                    'yaw': yaw, 'calm': calm, 'flow': FLOW.get(strip)}
+                    'yaw': yaw, 'calm': calm}
             out.append({**base, 'key': f'{strip}-{k}', 'turn': '', 'extra': sway})
             for side in TURNS:
                 out.append({**base, 'key': f'{strip}-{k}_t{side}', 'turn': side, 'extra': merged(sway, turned(side))})
@@ -244,16 +230,14 @@ def frames(samples, only=None):
     """Every shot's frame over the whole screen, and each texel's part: {key: ((h, w, 4) uint8, (h, w))}; `only` a few
     keys alone."""
     setup(samples)
-    eye_strands()
     courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS),
-                            strand_radius=horse.STRAND_RADIUS)   # the reins in the hands
-    courser.parts['hair'][0].hide_render = not CARDS   # so near, the mane is its strands: the cards only lay them out
+                            groomed=True)   # the reins in the hands; the mane groomed on the neck for the eye
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
     for sh in shots():
         if only and sh['key'] not in only:
             continue
-        courser.pose(sh['gait'], sh['time'], 180.0, sh['extra'], sh['calm'], sh['flow'])   # back to the bake's frame
+        courser.pose(sh['gait'], sh['time'], 180.0, sh['extra'], sh['calm'])   # back to the bake's frame
         for ob in courser.objects:
             ob.matrix_world = view_of(sh['eye'], sh['down'], sh['roll'], sh['yaw'])
         shot = stage.render_rgba(tmp)
@@ -292,13 +276,16 @@ def graded(shots):
 
 
 def canvas_of(shots):
-    """The one canvas every frame fits: (x0, y0, width, height) on the whole screen's texels, its middle the screen's
-    and its foot the screen's foot."""
+    """The one canvas (`CANVAS`) on the whole screen's texels, its middle the screen's and its foot the screen's foot:
+    (x0, y0, width, height). A horse reaching past it is an error, not a frame cut short."""
     alpha = np.any([f[..., 3] > 0 for f in shots.values()], axis=0)
     rows, cols = np.nonzero(alpha)
     h, w = alpha.shape
-    half = int(max(w / 2 - cols.min(), cols.max() + 1 - w / 2))
-    return w // 2 - half, int(rows.min()), 2 * half, h - int(rows.min())
+    cw, ch = CANVAS
+    x0, y0 = w // 2 - cw // 2, h - ch
+    if cols.min() < x0 or cols.max() >= x0 + cw or rows.min() < y0:
+        raise ValueError(f'the horse reaches past the canvas: columns {cols.min()}..{cols.max()}, from row {rows.min()}')
+    return x0, y0, cw, ch
 
 
 def main():

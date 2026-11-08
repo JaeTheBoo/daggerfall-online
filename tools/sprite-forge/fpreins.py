@@ -15,7 +15,6 @@ passes behind the jaw; the game draws the fist over it. Writes `REIN_<shot>_<sid
 `FIST_<pose>_<side>{_<Set>}.png` on one canvas centred on the screen's middle, from the highest row a hand or a rein
 reaches to the screen's foot. Plate and mail are grey, which the game dyes as it dyes the fists' gauntlets."""
 import argparse
-import math
 import os
 import subprocess
 import sys
@@ -167,8 +166,8 @@ def render_fists(material, samples):
 def render_reins(samples, harness=False):
     """Every shot's rein of each hand, the fist hidden from the eye and the horse held out: {f'{key}_{side}': rgba}."""
     eye = eye_for(samples)
-    fpride.eye_strands()   # the mane the ride draws, so the head and the mane hide the reins as they stand
-    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=harness, strand_radius=horse.STRAND_RADIUS)
+    # the mane the ride draws, so the head and the mane hide the reins as they stand
+    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=harness, groomed=True)
     held = horse._holdout()
     for ob in courser.objects:
         ob.data.materials[0] = held
@@ -176,7 +175,7 @@ def render_reins(samples, harness=False):
     length = fpmodel.length('fists', fpmodel.SHAPE, 'fist')
     out = {}
     for shot in fpride.shots():
-        courser.pose(shot['gait'], shot['time'], 180.0, shot['extra'], shot['calm'], shot['flow'])
+        courser.pose(shot['gait'], shot['time'], 180.0, shot['extra'], shot['calm'])
         view = fpride.view_of(shot['eye'], shot['down'], shot['roll'], shot['yaw'])
         for side in SIDES:
             for ob in courser.objects:

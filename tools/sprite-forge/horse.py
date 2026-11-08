@@ -34,12 +34,35 @@ STRAND_STEP = 3
 # the strands gathered into locks, as hair falls: LOCK strands a lock, each drawn toward its lock's middle down its
 # length, CLUMP of the way at the tip, so the mane's foot reads as locks and not as noise
 LOCK, CLUMP = 8, 0.7
-# the mane in motion (`Courser.pose` `flow`): a point's share of the motion is its way down the strand to this power,
-# so the tips move most and the roots hold
-FLOW_EASE = 1.5
-# the mane settled toward the neck (`Courser.pose`): each card point drawn this share of the way to the hide nearest
-# it, its root not at all and its tip the whole share, so the mane lies along the neck as a band (0 as the bake has it)
-SETTLE = 0.0
+# the mane groomed on the neck for the eye up close (`Courser(groomed=True)`, `Groom`): seen from the saddle the cards
+# stand out from the neck as a wing, where Daggerfall's mane falls over the crest and lies down the neck's left side in
+# locks, its top level and its tips drooping. Each strand grows from the crest (`CREST`, the bake's +Y from the withers
+# to the poll), `rise` degrees off the hide's normal toward the left, bends `bend` a step toward its pull and lies on the
+# hide, up to `mass` metres deep. Its pull is its load, but only `along` of it along the crest, so it lies across the
+# neck, and its lie, `lie` g to the left, `lie_down` of that down, which holds it out when it floats. The forelock grows
+# from the poll between the ears (`POLL`)
+CREST, POLL = (0.32, 1.14), (1.17, 1.25)
+GROOM = {'locks': 20, 'per_lock': 70, 'length': 0.17, 'segments': 18, 'rise': 75.0, 'bend': 0.1, 'mass': 0.02,
+         'along': 0.2, 'lie': 0.45, 'lie_down': 0.05, 'forelock': 30, 'forelock_length': 0.09,
+         'forelock_rise': (60.0, 80.0), 'radius': 0.0034, 'seed': 11}
+# the locks: each `per_lock` strands, `width` the share of a lock's room along the crest it may differ by; the lock's
+# middle rooted `root` (metres across the crest, from its edges' and the bump to its middle's), so its edge on the crest
+# is a scallop; its length a share of `length` (`profile`: the withers' and the poll's, the whole midway); its strands
+# drawn together toward the tip (`clump`), a few flying free (`flyaway`). The deepest (`base`: their share of the
+# depth, and their girth) lie loose and thick, a dark mass under the locks
+LOCKS = {'width': 0.35, 'cross': 12.0, 'root': (-0.012, 0.014), 'profile': (0.75, 0.5), 'clump': 0.6, 'flyaway': 0.04,
+         'base': (0.35, 2.0)}
+# the strands' hair, rougher than the sprites' (`HAIR`) so a glint runs along a strand as a stroke, as Daggerfall's
+GROOM_HAIR = {'Roughness': 0.4, 'Radial Roughness': 0.5}
+# each strand's wave off the hide (metres, and its length): it tilts the strand through the light along its length, so
+# its glint shows as strokes all across the mane and not only where the mane droops
+WAVE = (0.0006, 0.06)
+# the mane's swing (`mane_load`): each lock a damped spring on its root (its own frequency in Hz, and its damping),
+# driven by the root's motion through the stride, so the mane floats where the neck drops away under it and lies heavy
+# where the neck lifts it. The pace's air lays it back toward the rider (m/s², each gait)
+SPRING = (1.3, 0.6)
+AIR = {'walk': 0.4, 'gallop': 2.5}
+GRAVITY = 9.81
 # the card's own shading under the strands: darker, so the mane's mass is one dark body the strands glint over
 CARD_SHADE = 0.55
 # how the cards' picture is sampled: each texel its own ('Closest', as the 3D lane samples it), or blended ('Linear'),
@@ -338,44 +361,181 @@ def ear_ramp(b):
     return np.clip(out, 0.0, 1.0)
 
 
-def hair_down(cards):
-    """Each card vertex's way down its card's hair, 0 at the root edge to 1 at the tip: its picture's rows run from the
-    root down (`clump_paths`), each card a picture's patch of its own."""
-    tri = np.array(cards['indices'], dtype=np.int64).reshape(-1, 3)
-    v = np.array(cards['uvs'], dtype=np.float64).reshape(-1, 2)[:, 1]
-    root = list(range(len(v)))
+def _down_hits(P, T, xy):
+    """Where a ray straight down from over each (x, y) of `xy` first meets the mesh (places `P`, triangles `T` of
+    them): each one's triangle and its barycentric weights over that triangle's corners."""
+    a, b_, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+    e1, e2 = b_ - a, c - a
+    d = np.array([0.0, 0.0, -1.0])
+    h = np.cross(d, e2)
+    det = (e1 * h).sum(axis=1)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    tris, bars = [], []
+    for x, y in xy:
+        s = np.array([x, y, 10.0]) - a
+        u = inv * (s * h).sum(axis=1)
+        q = np.cross(s, e1)
+        v = inv * (q @ d)
+        t = inv * (e2 * q).sum(axis=1)
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)
+        if not hit.any():
+            raise ValueError(f'no hide under {x:.3f}, {y:.3f}')
+        k = np.nonzero(hit)[0][t[hit].argmin()]
+        tris.append(k)
+        bars.append((1 - u[k] - v[k], u[k], v[k]))
+    return np.array(tris), np.array(bars)
 
-    def find(x):
-        while root[x] != x:
-            root[x] = root[root[x]]
-            x = root[x]
-        return x
-    for a, b_, c in tri:
-        root[find(a)], root[find(c)] = find(b_), find(b_)
-    card = np.array([find(i) for i in range(len(v))])
-    out = np.zeros(len(v))
-    for c in np.unique(card):
-        mine = card == c
-        top, foot = v[mine].max(), v[mine].min()
-        out[mine] = (top - v[mine]) / max(top - foot, 1e-9)
-    return out
+
+def _unit(v):
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 
 
-def flowed(p, down, cards, gait, time, extra, calm, flow):
-    """The mane in motion: each point moved by its share (`down` ** FLOW_EASE) of where it stood `flow['lag']` seconds
-    before (so the tips trail the neck's stride), laid back by the pace's air (`flow['wind']` metres back, a third of
-    it up) and fluttering a little across (`flow['flutter']` metres, each card on its own beat)."""
-    b = bake()
-    share = (down ** FLOW_EASE)[:, None]
-    before = posed(cards, skins(b, worlds(b, gait, time - flow.get('lag', 0.0), extra, calm)))
-    out = p + share * (before - p)
-    wind = flow.get('wind', 0.0)
-    out += share * np.array([0.0, -wind, wind / 3])
-    flutter = flow.get('flutter', 0.0)
-    if flutter:
-        beat = 2 * math.pi * time / max(b['gaits'][gait]['duration'], 1e-6)
-        out[:, 0] += share[:, 0] * flutter * np.sin(beat * 2 + down * 3.0)
-    return out
+_loads = {}
+
+
+def mane_load(b, gait, time, calm, at):
+    """Each lock's load from its swing (m/s², the bake's frame) at `time` of `gait`: the lock a damped spring on its
+    root (`SPRING`), driven by the root's motion through the stride in its steady beat. `at(S)` gives the locks' roots
+    for skin matrices `S`. A lock's displacement u answers u'' + 2 z w0 u' + w0^2 u = -r'' for its root r; its load is
+    w0^2 u, the pull that would hold a still lock as far out."""
+    key = (gait, tuple(sorted((calm or {}).items())))
+    if key not in _loads:
+        D, K = b['gaits'][gait]['duration'], 48
+        r = np.stack([at(skins(b, worlds(b, gait, D * k / K, None, calm))) for k in range(K)])
+        R = np.fft.rfft(r, axis=0)
+        w = 2 * math.pi * np.arange(R.shape[0]) / D
+        w0, z = 2 * math.pi * SPRING[0], SPRING[1]
+        H = w0 * w0 * w * w / (w0 * w0 - w * w + 2j * z * w0 * w)
+        _loads[key] = (D, K, H[:, None, None] * R)
+    D, K, F = _loads[key]
+    k = np.arange(F.shape[0])
+    share = np.full(len(k), 2.0)
+    share[0] = 1.0
+    if K % 2 == 0:
+        share[-1] = 1.0
+    turn = np.exp(2j * math.pi * k * time / D)
+    return ((share * turn)[:, None, None] * F).real.sum(axis=0) / K
+
+
+class Groom:
+    """The groomed mane (`GROOM`): its strands' roots on the hide, laid out at rest, grown each frame from where the
+    hide stands. A strand's root and a point a little toward the poll from it are (triangle, weights) on the body's
+    welded mesh, so they ride the hide as it moves."""
+
+    def __init__(self, b):
+        g, k_ = GROOM, LOCKS
+        body = next(m for m in b['meshes'] if m['part'] == 'body')
+        self.first, self.faces, _ = _weld(body)
+        rest = np.array(body['positions'], dtype=np.float64).reshape(-1, 3)[self.first]
+        rng = np.random.default_rng(g['seed'])
+        rows = []   # x, y, lock, length, rise, sweep, bend, depth, share, free
+        y0, y1 = CREST
+        room = (y1 - y0) / g['locks']
+        edges = np.linspace(y0, y1, g['locks'] + 1)
+        edges[1:-1] += rng.uniform(-k_['width'], k_['width'], g['locks'] - 1) * room / 2   # locks uneven
+        for i in range(g['locks']):
+            s = (i + 0.5) / g['locks']   # the way from the withers to the poll
+            w, p = k_['profile']
+            length = g['length'] * ((1 - s) * w + s * p + (1 - (w + p) / 2) * math.sin(math.pi * s)) * \
+                rng.uniform(0.88, 1.12)
+            rise, sweep, bend = g['rise'] + rng.uniform(-8, 8), rng.uniform(-10, 10), g['bend'] * rng.uniform(0.85, 1.15)
+            for j in range(g['per_lock']):
+                u = (j + rng.uniform(0.1, 0.9)) / g['per_lock']
+                x = k_['root'][0] + k_['root'][1] * math.sin(math.pi * u) * rng.uniform(0.7, 1.0)   # a scallop
+                free = rng.uniform() < k_['flyaway']
+                rows.append((x, edges[i] + u * (edges[i + 1] - edges[i]), i,
+                             length * rng.uniform(0.9, 1.05), rise + rng.uniform(-4, 4),
+                             sweep + rng.uniform(-k_['cross'], k_['cross']), bend * (0.8 if free else 1.0), rng.uniform(),
+                             0.6 if free else 1.0, free))
+        locks = g['locks']
+        for j in range(g['forelock']):
+            x = rng.uniform(-0.025, 0.025)
+            rows.append((x, rng.uniform(*POLL), locks + int((x + 0.025) / 0.0125), g['forelock_length'] *
+                         rng.uniform(0.8, 1.1), rng.uniform(*g['forelock_rise']), 0.0, g['bend'], rng.uniform(), 1.0,
+                         False))
+        a = np.array(rows, dtype=object)
+        xy = np.array(a[:, :2], dtype=np.float64)
+        self.lock = np.array(a[:, 2], dtype=np.int64)
+        self.forelock = self.lock >= locks
+        self.length, self.rise, self.sweep, self.bend, self.depth, self.share = \
+            (np.array(a[:, k], dtype=np.float64) for k in range(3, 9))
+        self.free = np.array(a[:, 9], dtype=bool)
+        self.share = np.where(self.depth < k_['base'][0], k_['base'][1], self.share)   # the base: thick, deep, loose
+        self.phase = rng.uniform(0, 2 * math.pi, len(rows))
+        self.root = _down_hits(rest, self.faces, xy)
+        self.ahead = _down_hits(rest, self.faces, xy + np.array([0.0, 0.03]))
+        heads = [np.nonzero(self.lock == k)[0][0] for k in range(self.lock.max() + 1)]
+        self.lock_root = (self.root[0][heads], self.root[1][heads])
+        # the hide near the mane, which the strands lie on, and each place's way out of the body
+        self.near = np.nonzero((rest[:, 1] > CREST[0] - 0.25) & (rest[:, 2] > 1.25))[0]
+        n = self._normals(rest)
+        self.out = 1.0 if n[self.near][:, 2].mean() > 0 else -1.0
+
+    def _normals(self, P):
+        f = self.faces
+        fn = np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]])
+        n = np.zeros_like(P)
+        for k in range(3):
+            np.add.at(n, f[:, k], fn)
+        return _unit(n)
+
+    def _at(self, P, where):
+        tri, bars = where
+        return np.einsum('nk,nkd->nd', bars, P[self.faces[tri]])
+
+    def roots(self, body):
+        """The locks' roots for a posed body (each bake vertex placed)."""
+        return self._at(body[self.first], self.lock_root)
+
+    def grow(self, body, load):
+        """Every strand's points (strands, segments + 1, 3) on the posed `body`, each lock under its load (`load`,
+        m/s² a lock: gravity, its swing and the air together)."""
+        from scipy.spatial import cKDTree
+        g = GROOM
+        P = body[self.first]
+        N = self._normals(P) * self.out
+        near = self.near
+        tree = cKDTree(P[near])
+        r, ahead = self._at(P, self.root), self._at(P, self.ahead)
+        tri = self.faces[self.root[0]]
+        n = _unit(np.cross(P[tri[:, 1]] - P[tri[:, 0]], P[tri[:, 2]] - P[tri[:, 0]])) * self.out
+        t = _unit(ahead - r)
+        side = np.where(self.forelock[:, None], t, _unit(np.cross(n, t)))   # the mane to the left, the forelock ahead
+        rise = np.radians(self.rise)[:, None]
+        d = _unit(np.cos(rise) * n + np.sin(rise) * side - np.tan(np.radians(self.sweep))[:, None] * t)
+        pull = load[self.lock] / GRAVITY
+        across = ~self.forelock[:, None]   # the forelock falls forward over the brow, along its own way
+        pull = pull - across * (1.0 - g['along']) * (pull * t).sum(axis=1, keepdims=True) * t
+        pull = pull + g['lie'] * _unit(side - g['lie_down'] * n)
+        seg = (self.length / g['segments'])[:, None]
+        want = 0.002 + self.depth * g['mass']
+        p = r + n * 0.001
+        pts = [p]
+        for _ in range(g['segments']):
+            d = _unit(d + self.bend[:, None] * pull)
+            q = p + seg * d
+            dist, idx = tree.query(q, k=4)
+            idx = near[idx]
+            w = 1.0 / (dist + 1e-3) ** 2
+            w /= w.sum(axis=1, keepdims=True)
+            off = (w * ((q[:, None, :] - P[idx]) * N[idx]).sum(axis=2)).sum(axis=1)
+            nq = _unit((w[..., None] * N[idx]).sum(axis=1))
+            q = q + np.maximum(want - off, 0.0)[:, None] * nq   # the hide holds it, at its depth in the mane
+            d = _unit(q - p)
+            pts.append(q)
+            p = q
+        pts = np.stack(pts, axis=1)
+        down = (np.arange(g['segments'] + 1) / g['segments']) ** 1.2
+        way = np.cumsum(np.r_[0.0, np.ones(g['segments'])]) * seg   # metres along each strand
+        pts += (WAVE[0] * down * np.sin(2 * np.pi * way / WAVE[1] + self.phase[:, None]))[..., None] * n[:, None, :]
+        for k in range(self.lock.max() + 1):   # a lock's strands drawn together toward their tips, the top ones most
+            mine = (self.lock == k) & ~self.free
+            if mine.sum() > 1:
+                middle = pts[mine].mean(axis=0)
+                pts[mine] += (LOCKS['clump'] * self.depth[mine])[:, None, None] * down[None, :, None] * \
+                    (middle[None] - pts[mine])
+        return pts
 
 
 class Courser:
@@ -383,16 +543,20 @@ class Courser:
     mane and tail laid on the cards (`strand_radius` metres round: about a pixel at the view it is drawn for). `pose`
     lays a gait's frame on them, turned as the view turns the body."""
 
-    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False):
+    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False, groomed=False):
         """`tack_height`: the horse wears its tack (tack.py), the stirrups and reins hung for a rider of that height
         (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py).
-        `harness` puts the Small Cart's driving harness on as well (tack.py `all_pieces`)."""
+        `harness` puts the Small Cart's driving harness on as well (tack.py `all_pieces`). `groomed`: the mane grown
+        on the neck for the eye up close (`Groom`), and no cards, so no tail."""
         import bpy
         b = bake()
         self.strand_radius = strand_radius
+        self.groom = Groom(b) if groomed else None
         self.parts = {}
         for mesh in b['meshes']:
             part = mesh['part']
+            if groomed and mesh['alpha']:
+                continue
             mat = self._material(MATERIAL_OF[part], PICTURES[mesh['texture']], mesh['alpha'])
             if mesh['alpha']:
                 img = _rgba(PICTURES[mesh['texture']])
@@ -417,18 +581,18 @@ class Courser:
             bpy.context.scene.collection.objects.link(ob)
             self.parts[part] = (ob, mesh, place)
         self.objects = [ob for ob, _, _ in self.parts.values()]
-        cards = next(m for m in b['meshes'] if m['alpha'])
-        self.strands = card_strands(cards, clump_paths(cards, _rgba(PICTURES[cards['texture']]), n=STRANDS))
-        if not len(self.strands[2]):
-            raise ValueError('the mane\'s cards hold no strand')
-        self.strand_ob = self._strand_object(self.strands[2], strand_radius)
+        if groomed:
+            g = self.groom
+            self.strand_ob = self._strand_object(np.full(len(g.lock), GROOM['segments'] + 1), GROOM['radius'],
+                                                 g.share, {**HAIR, **GROOM_HAIR})
+        else:
+            cards = next(m for m in b['meshes'] if m['alpha'])
+            self.strands = card_strands(cards, clump_paths(cards, _rgba(PICTURES[cards['texture']]), n=STRANDS))
+            if not len(self.strands[2]):
+                raise ValueError('the mane\'s cards hold no strand')
+            self.strand_ob = self._strand_object(self.strands[2], strand_radius)
         self.objects.append(self.strand_ob)
         self.ear_ramp = ear_ramp(b)
-        self.hair_down = hair_down(cards)
-        body = next(m for m in b['meshes'] if m['part'] == 'body')
-        bp = np.array(body['positions'], dtype=np.float64).reshape(-1, 3)
-        cp = np.array(cards['positions'], dtype=np.float64).reshape(-1, 3)
-        self.hair_near = np.argmin(((cp[:, None, :] - bp[None, :, :]) ** 2).sum(axis=2), axis=1)   # hide by each
         self.tack = []
         if tack_height is not None:
             import tack
@@ -469,14 +633,16 @@ class Courser:
         return m
 
     @staticmethod
-    def _strand_object(sizes, radius):
-        """The strands as hair curves in the hair shader: black, a glint along each strand where the light catches
-        it, a few strands browner or greyer than the rest."""
+    def _strand_object(sizes, radius, share=None, hair=None):
+        """The strands as hair curves in the hair shader (`hair`, `HAIR` by default): black, a glint along each strand
+        where the light catches it, a few strands browner or greyer than the rest. `share` each strand's root radius, a
+        share of `radius`."""
         import bpy
         c = bpy.data.hair_curves.new('horse_strands')
         c.add_curves(sizes.tolist())
         r = c.attributes.get('radius') or c.attributes.new('radius', 'FLOAT', 'POINT')
-        taper = np.concatenate([np.linspace(1.0, 0.35, n) for n in sizes])   # each strand thinning to its tip
+        share = np.ones(len(sizes)) if share is None else share
+        taper = np.concatenate([np.linspace(1.0, 0.35, n) * s for n, s in zip(sizes, share)])   # thinning to its tip
         r.data.foreach_set('value', (taper * radius).astype(np.float32))
         m = bpy.data.materials.new(STRAND_MATERIAL)
         m.use_nodes = True
@@ -485,7 +651,7 @@ class Courser:
         nt.nodes.remove(nt.nodes['Principled BSDF'])
         hair = nt.nodes.new('ShaderNodeBsdfHairPrincipled')
         hair.parametrization = 'MELANIN'
-        for name, value in HAIR.items():
+        for name, value in (hair or HAIR).items():
             hair.inputs[name].default_value = value
         nt.links.new(hair.outputs[0], out.inputs['Surface'])
         c.materials.append(m)
@@ -493,41 +659,43 @@ class Courser:
         bpy.context.scene.collection.objects.link(ob)
         return ob
 
-    def pose(self, gait, time, yaw=0.0, extra=None, calm=None, flow=None):
+    def pose(self, gait, time, yaw=0.0, extra=None, calm=None):
         """Lay `gait` at `time` seconds on the meshes, in the forge's world at view turn `yaw`, its bones turned further
         by `extra` and calmed by `calm` (`worlds`). An ear's own turn fades from nothing at its root to the whole at its
-        tip (`ear_ramp`), so the hide round its root stays on the head. `flow` sets the mane moving (`flowed`)."""
+        tip (`ear_ramp`), so the hide round its root stays on the head. A groomed mane grows where the hide stands,
+        under gravity, its swing (`mane_load`) and the pace's air (`AIR`)."""
         b = bake()
         S = skins(b, worlds(b, gait, time, extra, calm))
         R = turned(yaw)
-        cards = next(m for m in b['meshes'] if m['alpha'])
-        # the forelock's cards hang partly on the ears' bones: an ear flicked alone leaves the hair where it lies
+        # an ear flicked alone leaves the hair where it lies: the forelock's cards hang partly on the ears' bones, and
+        # the groomed mane grows on the hide as the gait holds the ears
         still = {bone: turns for bone, turns in (extra or {}).items() if not bone.startswith('Ear')}
         S_hair = skins(b, worlds(b, gait, time, still, calm)) if extra else S
-        p_hair = posed(cards, S_hair)
-        if SETTLE:
-            hide = posed(next(m for m in b['meshes'] if m['part'] == 'body'), S_hair)[self.hair_near]
-            p_hair = p_hair + (SETTLE * self.hair_down)[:, None] * (hide - p_hair)
-        if flow:
-            p_hair = flowed(p_hair, self.hair_down, cards, gait, time, still, calm, flow)
-        p = p_hair @ R.T
-        corners, weights, _, offsets = self.strands
-        at = np.einsum('pk,pkd->pd', weights, p[corners])
-        normal = np.cross(p[corners[:, 1]] - p[corners[:, 0]], p[corners[:, 2]] - p[corners[:, 0]])
-        normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
-        at += normal * offsets[:, None]   # a strand on either face of its card, curling off it
+        body = rest = posed(self.parts['body'][1], S)
+        if any(bone.startswith('Ear') for bone in (extra or {})):
+            rest = posed(self.parts['body'][1], S_hair)   # the ears as the gait holds them
+            body = rest + self.ear_ramp[:, None] * (body - rest)
+        p_hair = None
+        if self.groom:
+            mesh = self.parts['body'][1]
+            load = mane_load(b, gait, time, calm, lambda S_: self.groom.roots(posed(mesh, S_)))
+            load = load + np.array([0.0, -AIR.get(gait, 0.0), -GRAVITY])
+            at = self.groom.grow(rest, load).reshape(-1, 3) @ R.T
+        else:
+            cards = next(m for m in b['meshes'] if m['alpha'])
+            p_hair = posed(cards, S_hair)
+            p = p_hair @ R.T
+            corners, weights, _, offsets = self.strands
+            at = np.einsum('pk,pkd->pd', weights, p[corners])
+            normal = np.cross(p[corners[:, 1]] - p[corners[:, 0]], p[corners[:, 2]] - p[corners[:, 0]])
+            normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+            at += normal * offsets[:, None]   # a strand on either face of its card, curling off it
         self.strand_ob.data.position_data.foreach_set('vector', at.astype(np.float32).ravel())
         self.strand_ob.data.update_tag()
         for ob, pc in self.tack:   # each piece on the bones under it, as the hide is
             co = posed(pc, S) @ R.T
             ob.data.vertices.foreach_set('co', co.astype(np.float32).ravel())
             ob.data.update()
-        body = None
-        if 'body' in self.parts:
-            body = posed(self.parts['body'][1], S)
-            if any(bone.startswith('Ear') for bone in (extra or {})):
-                rest = posed(self.parts['body'][1], S_hair)   # the ears as the gait holds them
-                body = rest + self.ear_ramp[:, None] * (body - rest)
         for name, (ob, mesh, place) in self.parts.items():
             p = (body if name == 'body' else p_hair) @ R.T
             if place[0] == 'welded':

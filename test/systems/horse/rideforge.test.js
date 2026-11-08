@@ -3,6 +3,7 @@
 //
 //   - the catalogue: each gait's four-frame stride, turned either way, and the ear flicks standing, as the forge renders
 //     them, the folder holding exactly them, every frame on the one canvas, hard-edged, the neck leaving it through its foot
+//   - the mane: grown on the neck, a band down its left side as wide as Daggerfall's, floating and lying with the gallop
 //   - the coat maps: each frame's coat pixels named by the 3D horse's coat texel they show, on its hide
 //   - the dye: a coat dyed on the 3D horse's texels, lit as the frame lights the bay; a bay pixel as drawn
 //   - the loader: every frame snapped and dyed in the horse's look under its own record; all or nothing
@@ -70,7 +71,55 @@ test('RIDE-FORGE the catalogue: each gait\'s stride, turned either way, and the 
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 
-test('RIDE-FORGE the ears and the mane: a flick moves its ear and no more, the ears move on the move, the mane flows', () => {
+/** A frame's mane: its unsaturated texels, black to grey, where the hide is a saturated warm brown. */
+const maneOf = (f) => {
+  const out = new Uint8Array(f.width * f.height);
+  for (let i = 0; i < out.length; i++) {
+    const [r, g, b, a] = f.data.subarray(i * 4, i * 4 + 4);
+    out[i] = a && Math.max(r, g, b) - Math.min(r, g, b) < 28 && (r + g + b) / 3 < 150 ? 1 : 0;
+  }
+  return out;
+};
+/** The mane's mean width (texels) over a share of a frame's rows: from its left reach to the hide's first three texels. */
+const maneWidth = (f, lo, hi) => {
+  const mane = maneOf(f);
+  let top = f.height;
+  for (let i = 0; i < mane.length && top === f.height; i++) if (f.data[i * 4 + 3]) top = Math.floor(i / f.width);
+  const widths = [];
+  for (let y = 0; y < f.height; y++) {
+    const at = (y - top) / (f.height - top);
+    if (at < lo || at > hi) continue;
+    const row = (x) => y * f.width + x;
+    let x0 = 0;
+    while (x0 < f.width && !f.data[row(x0) * 4 + 3]) x0++;
+    let x1 = x0;
+    while (x1 < f.width - 2 && ![0, 1, 2].every((d) => f.data[row(x1 + d) * 4 + 3] && !mane[row(x1 + d)])) x1++;
+    widths.push(x1 - x0);
+  }
+  return widths.reduce((s, w) => s + w, 0) / widths.length;
+};
+
+test('RIDE-FORGE the mane: grown on the neck, a band down its left side as wide as Daggerfall\'s, floating and lying with the gallop', () => {
+  const horse = rd('tools/sprite-forge/horse.py').toString();
+  const forge = rd('tools/sprite-forge/fpride.py').toString();
+  assert.match(forge, /harness=bool\(HARNESS\),\s+groomed=True\)/, 'the ride\'s mane grown on the neck, not the cards\' wing');
+  assert.match(rd('tools/sprite-forge/fpreins.py').toString(), /groomed=True\)/, 'the reins hide behind the same mane');
+  assert.match(horse, /H = w0 \* w0 \* w \* w \/ \(w0 \* w0 - w \* w \+ 2j \* z \* w0 \* w\)/, 'each lock a damped spring on its root');
+  // MRED00I0's band, measured the same way: 24 to 36 texels at the neck's top, 39 to 43 midway, 44 to 46 at its foot
+  for (const key of ['stand-0', 'walk-0', 'walk-1', 'walk-2', 'walk-3', 'gallop-2', 'gallop-3']) {
+    const f = png(rideFrameFile(key));
+    const [top, mid, foot] = [[0.3, 0.5], [0.5, 0.75], [0.75, 1]].map(([lo, hi]) => maneWidth(f, lo, hi));
+    assert.ok(top > 20 && top < 40 && mid > 30 && mid < 48 && foot > 38 && foot < 52,
+      `${key}: the band Daggerfall's width (${[top, mid, foot].map((w) => w.toFixed(1)).join(', ')})`);
+  }
+  const count = (gait) => [0, 1, 2, 3].map((k) => maneOf(png(rideFrameFile(`${gait}-${k}`))).reduce((s, v) => s + v, 0));
+  const swing = (n) => Math.max(...n) / Math.min(...n);
+  const [gallop, walk] = [count('gallop'), count('walk')];
+  assert.ok(swing(gallop) > 1.15, `the gallop's mane floats on its light beat and lies on its heavy one (${gallop.join(', ')})`);
+  assert.ok(swing(gallop) > swing(walk) + 0.1, `the gallop swings it more than the walk (${walk.join(', ')})`);
+});
+
+test('RIDE-FORGE the ears: a flick moves its ear and no more, the ears move on the move', () => {
   const forge = rd('tools/sprite-forge/fpride.py').toString();
   const stand = png(rideFrameFile('stand-0'));
   for (const key of ['earL-1', 'earR-1']) {
@@ -83,13 +132,8 @@ test('RIDE-FORGE the ears and the mane: a flick moves its ear and no more, the e
   assert.match(forge, /return \{EAR_ON\[side\]: \[\('y', out_way \* share \* EAR_SWIVEL\), \('x', share \* EAR_BACK\)\]\}/);
   const horse = rd('tools/sprite-forge/horse.py').toString();
   assert.match(horse, /body = rest \+ self\.ear_ramp\[:, None\] \* \(body - rest\)/, 'an ear\'s turn fades from its root');
-  for (const gait of ['walk', 'gallop']) {
-    const flow = new RegExp(`'${gait}': \\{'lag': ([\\d.]+), 'wind': ([\\d.]+), 'flutter': ([\\d.]+)\\}`).exec(forge);
-    assert.ok(flow && Number(flow[1]) > 0 && Number(flow[3]) > 0, `${gait}: the mane trails and flutters`);
-    assert.match(forge, new RegExp(`'${gait}': \\{'swivel': [\\d.]+, 'back'`), `${gait}: the ears move`);
-  }
-  assert.match(forge, /'yaw': yaw, 'calm': calm, 'flow': FLOW\.get\(strip\)\}/, 'every shot flows and sways');
-  assert.match(forge, /^EYE_STRANDS = \{'STRAND_RADIUS': 0\.004, /m, 'the mane drawn as strokes this near');
+  for (const gait of ['walk', 'gallop']) assert.match(forge, new RegExp(`'${gait}': \\{'swivel': [\\d.]+, 'back'`), `${gait}: the ears move`);
+  assert.match(forge, /'yaw': yaw, 'calm': calm\}/, 'every shot sways');
 });
 
 test('RIDE-FORGE Daggerfall\'s stride: the head held on its rows and swayed across instead, unevenly', () => {
@@ -111,7 +155,7 @@ test('RIDE-FORGE Daggerfall\'s stride: the head held on its rows and swayed acro
 test('RIDE-FORGE every frame: the canvas\'s size, edges hard, the neck leaving through the foot; together they fill the canvas', () => {
   const { width, height } = RIDE_CANVAS;
   let top = height, left = width, right = -1;
-  for (const file of rideFrameFiles()) {
+  for (const file of [...rideFrameFiles(), ...cartFrameFiles()]) {
     const p = png(file);
     assert.deepEqual([p.width, p.height], [width, height], file);
     let drawn = 0, foot = 0;
@@ -131,7 +175,7 @@ test('RIDE-FORGE every frame: the canvas\'s size, edges hard, the neck leaving t
     assert.ok(foot > 10, `${file}: the neck runs off the screen's foot (${foot})`);
   }
   assert.equal(top, 0, 'the highest reach on the canvas\'s top row');
-  // the canvas's middle is the screen's, so the widest reach (the mane, to the left) touches one side
+  // the canvas's middle is the screen's, so the widest reach of the ride or the cart (the blinkers) touches one side
   assert.ok(left === 0 || right === width - 1, `the widest reach on a side (${left}..${right})`);
 });
 
