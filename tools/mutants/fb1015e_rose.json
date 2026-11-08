@@ -47,8 +47,8 @@
   {
     "name": "ROSE-SEEN-echo-unnamed",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        if (_rand() * 100 < p.chance) again(target, damage, p.name);",
-    "new": "        if (_rand() * 100 < p.chance) again(target, damage);",
+    "old": "        if (!openHand && _rand() * 100 < p.chance) again(target, damage, p.name);",
+    "new": "        if (!openHand && _rand() * 100 < p.chance) again(target, damage);",
     "tests": [
       "test/systems/fb1015e_rose.test.js"
     ]

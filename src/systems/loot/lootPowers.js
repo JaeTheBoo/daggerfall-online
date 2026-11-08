@@ -366,7 +366,10 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
   // rate; the shares of the damage (a leech, a chain, an echo) already ride the blow's own damage
   const now = _now();
   const whole = info?.blow !== false;
-  for (const { power: p } of blowPowers(attacker, held)) {
+  const powers = blowPowers(attacker, held);
+  // a bare fist Open Hand already repeats takes no echo: the two together were 1.6x on the strongest build
+  const openHand = !weapon && powers.some(({ power: p }) => p.kind === 'fists');
+  for (const { power: p } of powers) {
     switch (p.kind) {
       case 'chain':
         if (ranged(held)) arc(target, (damage * p.share) / 100, p.metres, p.name);
@@ -375,7 +378,7 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
         if (held && !ranged(held)) quake(target, (damage * p.share) / 100, p.metres, p.name);
         break;
       case 'echo':
-        if (_rand() * 100 < p.chance) again(target, damage, p.name);
+        if (!openHand && _rand() * 100 < p.chance) again(target, damage, p.name);
         break;
       case 'fists':
         if (!weapon) again(target, (damage * p.share) / 100, p.name);

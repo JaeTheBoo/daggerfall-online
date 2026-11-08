@@ -1055,7 +1055,8 @@ export const LEGENDARIES = Object.freeze([
     affixes: [{ id: 'damage', value: 24 }, { id: 'stat', param: 'intelligence', value: 12 }, { id: 'skill', param: 27, value: 22 }, { id: 'skill', param: 19, value: 20 }],
     enchantment: { type: T.CastWhenStrikes, param: 67 },   // Energy Leech
     lore: 'A necromancer\'s knife, cut from the King of Worms\' own tooth - or so his acolytes swear.' },
-  { id: 'warp-edge', name: 'Warp-Edge', group: 'Weapons', templates: [118, 122, 123],   // Broadsword, Claymore, Dai-katana
+  { id: 'warp-edge', name: 'Warp-Edge', group: 'Weapons',   // every blade, axe, blunt, staff and bow (113-130), and the Hand Wraps
+    templates: [118, 122, 123, 113, 114, 115, 116, 117, 119, 120, 121, 124, 125, 126, 127, 128, 129, 130, 563],
     affixes: [{ id: 'damage', value: 38 }, { id: 'stat', param: 'luck', value: 12 }, { id: 'skill', param: 34, value: 22 }],
     enchantment: { type: T.CastWhenStrikes, param: 55 },   // Sphere of Negation
     lore: 'Forged in the hour the West warped and every ending happened at once. It remembers all of them.' },
@@ -1217,7 +1218,7 @@ export const LEGENDARY_POWERS = Object.freeze({
   'worms-tooth': Object.freeze({ name: 'Soul Siphon', kind: 'siphon', pct: 15,
     brief: 'Kills restore 15% magicka', text: 'While you wield it, each kill restores 15% of your magicka' }),
   'warp-edge': Object.freeze({ name: 'Many Endings', kind: 'echo', chance: 10,
-    brief: '10% chance to strike twice', text: 'Each hit has a 10% chance to strike again for the same damage' }),
+    brief: '10% chance to strike twice', text: 'Each hit has a 10% chance to strike again for the same damage. Not on a hit Open Hand repeats' }),
   'the-warden': Object.freeze({ name: 'Last Stand', kind: 'laststand', below: 25, less: 25,
     brief: '-25% damage taken when low', text: 'Below 25% health, you take 25% less damage' }),
   titanheart: Object.freeze({ name: 'Unyielding', kind: 'unyielding', most: 25,

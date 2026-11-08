@@ -186,6 +186,12 @@ test('LOOT5: the landed strike - chain, quake, echo, open hand, conduit', () => 
   assert.deepEqual(d4.hurts, [], 'nine times in ten, once');
   R = 0.05; LP.lootStrike(me3, struck, 33, warp);
   assert.deepEqual(d4.hurts, [['struck', 33]], 'one time in ten, again');
+  wear(me3, legendary('gauntlets-of-the-rose'));
+  const d4b = door([rec('struck', struck, 0)], me3);
+  R = 0.05; LP.lootStrike(me3, struck, 10, null, { wraps: warp });
+  assert.deepEqual(d4b.hurts, [['struck', 5]], 'a fist Open Hand repeats takes no echo');
+  R = 0.05; LP.lootStrike(me3, struck, 10, warp);
+  assert.deepEqual(d4b.hurts, [['struck', 5], ['struck', 10]], 'a weapon\'s blow still echoes');
   fresh();
   const me4 = player();
   wear(me4, legendary('gauntlets-of-the-rose'));

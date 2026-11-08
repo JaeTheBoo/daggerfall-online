@@ -36,7 +36,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
   `src/systems/playerDoor.js`); the kill is the player's (Mac: make the best balancing decisions).
 - Thorns pay back at most `THORNS_CAP` (10) a blow; a weapon's leech sums to at most `LEECH_CAP` (10)
   (`src/systems/loot/lootPowers.js`). Troll's Blood and Vampiric Effect are retired from the Rare draws; pieces that
-  drew them keep them. Open Hand's second blow lands for half.
+  drew them keep them. Open Hand's second blow lands for half, and Many Endings never echoes a bare fist that
+  Open Hand repeats (`lootStrike`) (the owner). In PvP the gear top already holds the pair to Open Hand's share.
 - **The curses.** A lycanthrope's DFU advantages apply only while transformed (`lycanthropeAdvantages`), and one change
   a day heals (`morphHeals`, `src/systems/lycanthropy.js`) (the owner).
 - The beast's claws meet no metal gate, as DFU's bare hand (the owner reverted the silver claws).
