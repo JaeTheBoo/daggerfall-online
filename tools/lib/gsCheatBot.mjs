@@ -264,7 +264,7 @@ export class GsBot {
     if (frame.dmg > 0) this.seen.struck++;
     this.vit.h = Math.max(0, this.vit.h - took);
     this.vit.w = Math.max(this.vit.w, frame.w);
-    this.onHarm?.(frame);
+    this.onHarm?.(frame, took);
   }
 
   /** The server's cut or its death, landed as the client lands it. */

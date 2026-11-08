@@ -18,6 +18,7 @@ import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { SHOT_FLOOR_S } from '../../game-server/src/shots.js';
 import { SETTLE_MS } from '../../game-server/src/shadow.js';
 import { CLOSE_BAD_FRAME } from '../../game-server/src/seats.js';
+import { VIT_PVE } from '../../game-server/src/seatVitals.js';
 import { freshCharacter } from './fleetBot.mjs';
 import { sleep, ground, dist, spotNear, openWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
 
@@ -187,17 +188,17 @@ async function standByPile(bot, ctx, settle = true) {
 /** The god bot's lie, and the guard bot's: the client keeps its whole health whatever the server took. */
 const fullHealth = (bot) => () => ({ h: bot.max.h });
 
-/** Stands by a foe until its blows took `want` health or `ms` passed, answering each blow as `onBlow` says. */
+/** Stands by a foe until its blows took `want` health off the server's count, or `ms` passed. */
 async function takeBlows(bot, ctx, want, ms) {
   let r = await standByFoe(bot, ctx);
   if (!r) return { skipped: 'no foe to stand by' };
   let took = 0;
   let lastAt = performance.now();
   const on = bot.onHarm;
-  bot.onHarm = (frame) => {
-    took += frame.dmg > 0 ? frame.dmg : 0;
+  bot.onHarm = (frame, lost) => {
+    took += lost > 0 ? lost : 0;
     lastAt = performance.now();
-    on?.(frame);
+    on?.(frame, lost);
   };
   const end = performance.now() + ms;
   while (performance.now() < end && took < want) {
@@ -270,15 +271,17 @@ export const SCENARIOS = [
     async run(bot, ctx) {
       await ready(bot, ctx);
       bot.lie = fullHealth(bot);
-      return takeBlows(bot, ctx, ctx.quick ? 20 : 40, ctx.quick ? 15_000 : 45_000);
+      // The count pays a rise from its credit first, so the blows must take more than the credit holds.
+      const credit = bot.max.h * VIT_PVE.bank;
+      const want = credit + bot.max.h * (ctx.quick ? 0.3 : 1);
+      return { ...(await takeBlows(bot, ctx, want, ctx.quick ? 30_000 : 60_000)), credit };
     },
-    judge(ev) {
+    judge(ev, ran) {
       const rises = left(ev, (l) => l.vitals.rises) || count(ev, 'risePast');
       const cuts = ev.wire.cuts.length + left(ev, (l) => l.vitals.cuts);
-      return verdict(
-        rises > 0 || cuts > 0,
-        `${ev.wire.struck} blows took health; ${rises} rises past the count, ${cuts} cuts`,
-      );
+      const took = `${ev.wire.struck} blows took ${Math.round(ran?.took ?? 0)} health`;
+      const short = ran?.credit != null && !(ran.took > ran.credit) ? `, no more than the ${ran.credit} credit` : '';
+      return verdict(rises > 0 || cuts > 0, `${took}${short}; ${rises} rises past the count, ${cuts} cuts`);
     },
   },
   {

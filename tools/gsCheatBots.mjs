@@ -126,8 +126,10 @@ export function tableOf(rows) {
     `${String(r.id).padEnd(a)}  ${String(r.expect).slice(0, 44).padEnd(b)}  ${r.skipped ? (r.pass ? 'SKIP' : 'FAIL') : r.pass ? 'PASS' : 'FAIL'}  ${r.seen}`;
   const out = [`${'scenario'.padEnd(a)}  ${'expected'.padEnd(b)}  pass  seen`, ...rows.map(line)];
   const failed = rows.filter((r) => !r.pass).length;
+  const skipped = rows.filter((r) => r.skipped && r.pass).length;
   const logged = rows.filter((r) => r.answer === 'logged').map((r) => r.id);
-  out.push('', `${rows.length - failed} of ${rows.length} pass.`);
+  const skips = skipped ? `, ${skipped} optional not run` : '';
+  out.push('', `${rows.length - failed - skipped} of ${rows.length} pass${skips}, ${failed} fail.`);
   if (logged.length) out.push(`${ANSWERS.logged}: ${logged.join(', ')}`);
   return out.join('\n');
 }
