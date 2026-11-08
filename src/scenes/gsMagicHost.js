@@ -3,8 +3,9 @@
 // of this player's lands on a foe the server runs: the server lands it there. The cast still spends and draws here. A
 // foe's spell that met this player comes down on a `harm` frame, and lands here through the player's own effects, as
 // does this player's own spell that a foe reflected. A foe's spell this player reflects goes back up as `reflect`,
-// and what this player's spell gave back (a Transfer's half, a path's rider) comes down as `gain`. A server foe's
-// missile is drawn here and lands nothing (castOneShot).
+// and what this player's spell gave back (a Transfer's half, a path's rider) comes down as `gain`. A gift to a party
+// mate goes up too (`a`), so the server counts a heal there. A server foe's missile is drawn here and lands nothing
+// (castOneShot).
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
@@ -77,6 +78,13 @@ export function createGsMagicHost(modes, { live, send, entity }) {
       if (k < 0 || k >= GS_BOOK_MAX) return false;
       n = (n + 1) % (GS_CAST_N_MAX + 1);
       return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere ? { o: 1 } : {}), ...carriedPart(spell) });
+    },
+    ally(spell, eye, dir, id) {
+      if (!served() || !spell || !eye || !dir || typeof id !== 'string') return false;
+      const k = bookPlace(entity.spells, spell);
+      if (k < 0 || k >= GS_BOOK_MAX) return false;
+      n = (n + 1) % (GS_CAST_N_MAX + 1);
+      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), a: id, ...carriedPart(spell) });
     },
   });
 

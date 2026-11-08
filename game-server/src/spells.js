@@ -99,8 +99,8 @@ export class RoomSpells {
     /** The door its missiles fly through (spellFlight.js): `spell({ seat, shot, land })` and `foeSpell(...)`. Null in a
      *  room with no flight core: there a seat's missile flies nowhere and no foe casts at range. */
     this.flight = null;
-    /** Per character (casterKeyOf): its cast bank, its magicka meter, its counts, its judged reflection and the foes'
-     *  spells the server lately reflected off it, the least lately heard first. */
+    /** Per character (casterKeyOf): its cast bank, its counts, its judged reflection and the foes' spells the server
+     *  lately reflected off it, the least lately heard first. Its magicka is the room's count's (seatVitals.js). */
     this.seats = new Map();
     /** Each seat by the sheet it casts from, so a round names the seat whose effect it is. */
     this.casters = new WeakMap();
@@ -120,7 +120,7 @@ export class RoomSpells {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [], mirror: { chance: 0, until: -Infinity }, unreflected: 0, heardMs: nowMs };
+      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, sent: [], mirror: { chance: 0, until: -Infinity }, unreflected: 0, heardMs: nowMs };
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -144,12 +144,12 @@ export class RoomSpells {
    * A seat's cast, as its `cast` frame names it (gsWire.js readGsCast): the spell at `k` in its record's book with the
    * key `h`, aimed down `d` from the eye `e`. A spell bought or made since the record was saved is the one the frame
    * carries (spellBook.js carriedSpell), counted and logged as past the record. A seat with no record casts nothing.
-   * A missile in a room full of others' flights is refused first, before the bank or the meter is touched. The cast
-   * must come no quicker than the cast floor allows, and its cost is spent from the record's magicka. A cast past
-   * what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame says it
-   * met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core. Each
-   * landing of one cast shares one token, `{ cost }`, as the client's release does. Answers `{ landed }`, `{ flew }`
-   * or `{ refused }`.
+   * A missile in a room full of others' flights is refused first, before the bank or the count is touched. The cast
+   * must come no quicker than the cast floor allows, and its cost comes off the seat's magicka count (seatVitals.js),
+   * which counts and logs a cast past it and refuses none. Self lands nothing here, nor a touch whose frame says it
+   * met a body the server does not run (`o`), nor a gift to a party mate (`a`); a heal in either is credited to the
+   * one it healed. Touch and area land now, and a missile goes to the flight core. Each landing of one cast shares
+   * one token, `{ cost }`, as the client's release does. Answers `{ landed }`, `{ flew }` or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
@@ -161,15 +161,19 @@ export class RoomSpells {
     const carried = !spell && servedRecord(seat.sheet);
     if (carried) spell = carriedSpell(cast, cast.h, this.book, seat.sheet);
     if (!spell) return this._refuse(s, 'not in the book');
-    const ranged = spell.rangeType === 2 || spell.rangeType === 4;
+    const ranged = !cast.a && (spell.rangeType === 2 || spell.rangeType === 4);
     if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
-    const token = { cost: this._spend(seat, s, spell) };
+    const token = { cost: this._spend(seat, spell, nowMs) };
     s.cast++;
     const level = castingLevel(seat.sheet);
+    if (cast.a) return { landed: this.room.vitals.allyCast(seat, spell, level, cast.a, nowMs) ? 1 : 0 };
     const eye = this._eye(m.pos, cast.e);
-    if (spell.rangeType === 0) return this._self(seat, s, spell, level, nowMs);
+    if (spell.rangeType === 0) {
+      this.room.vitals.healCast(seat, spell, level, seat, nowMs);
+      return this._self(seat, s, spell, level, nowMs);
+    }
     if (spell.rangeType === 1 && cast.o) return { landed: 0 };
     if (spell.rangeType === 1) {
       const f = this._touch(eye, cast.d);
@@ -211,17 +215,10 @@ export class RoomSpells {
     return { landed: 0 };
   }
 
-  /** The cast's cost off the seat's meter, which starts at its record's magicka and starts again with a new record. Answers the cost. */
-  _spend(seat, s, spell) {
-    if (s.sheet !== seat.sheet) {
-      s.sheet = seat.sheet;
-      s.magicka = Number.isFinite(seat.sheet.magicka) ? seat.sheet.magicka : 0;
-    }
+  /** The cast's cost, off the seat's magicka count. Answers the cost. */
+  _spend(seat, spell, nowMs) {
     const cost = calculateCastCost(spell, seat.sheet, { online: true }).sp;
-    if (cost > s.magicka && s.short++ === 0) {
-      this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name ?? spell.index} for ${cost} with ${Math.floor(s.magicka)} magicka left on its record`);
-    }
-    s.magicka = Math.max(0, s.magicka - cost);
+    this.room.vitals.spent(seat, 'm', cost, nowMs);
     return cost;
   }
 
@@ -285,8 +282,12 @@ export class RoomSpells {
     return r;
   }
 
-  /** What a landing gave its caster, as one `gain` frame: health, fatigue and magicka, and a rider's bundle by its path. */
+  /**
+   * What a landing gave its caster, as one `gain` frame: health, fatigue and magicka, and a rider's bundle by its path.
+   * The seat's count is credited what the frame gives, once. A seat out of the fight is sent none.
+   */
   _gain(seat, gain) {
+    if (this.room.vitals.out(seat)) return;
     const whole = (n) => Math.min(GS_GAIN_MAX, Math.round(n));
     const frame = { t: 'gain' };
     if (whole(gain.health) > 0) frame.h = whole(gain.health);
@@ -296,7 +297,9 @@ export class RoomSpells {
       frame.r = gain.rider;
       if (whole(gain.riderN) > 0) frame.rn = whole(gain.riderN);
     }
-    if (Object.keys(frame).length > 1) seat.send?.(frame);
+    if (Object.keys(frame).length < 2) return;
+    this.room.vitals.gain(seat, frame);
+    seat.send?.(frame);
   }
 
   /**
@@ -568,6 +571,6 @@ export class RoomSpells {
   /** A seat's casts in this room, for its leave line, or '' for a seat that cast none. */
   summary(seat) {
     const s = this.seats.get(casterKeyOf(seat));
-    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}` : '';
+    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}` : '';
   }
 }

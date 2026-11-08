@@ -6,10 +6,10 @@ let door = /** @type {ServedCasts|null} */ (null);
 
 /**
  * @typedef {{ holds: (foe: any, isPuppet: ((foe: any) => boolean)|null) => boolean,
- *   cast: (spell: any, eye: number[]|null, dir: number[]|null, free: boolean, elsewhere?: boolean) => boolean }} ServedCasts
- * `holds` answers whether a spell of the player's on `foe` lands on the server. `cast` tells the server of a release;
- * `elsewhere` says a touch met a body the server does not run, so the server lands it on none of its foes.
- */
+ *   cast: (spell: any, eye: number[]|null, dir: number[]|null, free: boolean, elsewhere?: boolean) => boolean,
+ *   ally?: (spell: any, eye: number[]|null, dir: number[]|null, id: string) => boolean }} ServedCasts
+ * `holds`: a spell of the player's on `foe` lands on the server. `cast` tells it of a release (`elsewhere`: a touch met
+ * a body the server does not run). `ally` tells it of a gift to the party mate with relay id `id`, for its count. */
 
 /** Opens the door, or closes it with null. @param {ServedCasts|null} next */
 export function setServedCasts(next) {

@@ -21,7 +21,7 @@ import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
-import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy } from '../../src/scenes/hostCombat.js';
+import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { blowScaled } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
 import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
@@ -47,6 +47,7 @@ import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
+import { RoomVitals } from './seatVitals.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -85,12 +86,12 @@ export function weaponOf(sheet) {
 
 export class RoomFoes {
   /**
-   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any }} deps
+   * @param {{ level: any, log?: (line: string) => void, rolls?: () => number, onGrant?: ((grant: any) => void) | null, kept?: any, enforce?: boolean }} deps
    *   `level` a dungeon level from levels.js: its walls, its laid-out blocks, its location and the game's files.
    *   `onGrant` is told of each piece the room's loot grants (loot.js). `kept` is what the room kept at its last
-   *   drop (roomKeep.js), which this build takes back.
+   *   drop (roomKeep.js), which this build takes back. `enforce` makes the seats' counts act (seatVitals.js).
    */
-  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null }) {
+  constructor({ level, log = () => {}, rolls = Math.random, onGrant = null, kept = null, enforce = false }) {
     installRoomMods({ log });
     this.level = level;
     this.log = log;
@@ -132,6 +133,8 @@ export class RoomFoes {
     this.kept = kept;
     /** Restored deaths wait for a tick to put them on its clock. */
     this.keptDead = false;
+    /** Each seat's health, magicka and fatigue as the server counts them. */
+    this.vitals = new RoomVitals(this, { enforce });
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
@@ -297,10 +300,12 @@ export class RoomFoes {
       settleKeptDead(this, nowMs);
       this.keptDead = false;
     }
+    if (this.vitals.pending.size) this.vitals.step(nowMs);
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const bodies = [];
-    for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
+    // A seat out of the fight (dead on the server's count) is no body: no foe hunts it.
+    for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
     this.bodies = bodies;
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
@@ -376,7 +381,8 @@ export class RoomFoes {
    * A foe's melee blow at a seat, judged as the client judges a blow at its player: the client's reach rule on the body
    * the server believes, then the roll from the seat's sheet, weighed by the players fighting the foe and by a
    * telegraphed blow's shape. The struck seat alone is told, by a `harm` frame (dmg 0 a miss). Answers that frame.
-   * The foe's own scale is held out of the roll: the struck client applies it (seatRolls.js rollAtSeat).
+   * The foe's own scale is held out of the roll: the struck client applies it (seatRolls.js rollAtSeat). A blow that
+   * hurt comes off the seat's count, and its frame carries the count's word (`w`).
    */
   blow(f, seat, nowMs = this.nowMs) {
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
@@ -399,6 +405,8 @@ export class RoomFoes {
       );
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;
+      const w = this.vitals.harm(seat, f, harm.dmg, nowMs);
+      if (w) harm.w = w;
     }
     seat.send?.(harm);
     return harm;
@@ -461,6 +469,7 @@ export class RoomFoes {
       dmg = rollAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { weapon, rolls: this.rolls }));
     }
     s.landed++;
+    this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 
@@ -472,7 +481,8 @@ export class RoomFoes {
   /**
    * A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. A blow with no seat
    * (another foe's spell, or a round no player cast) turns nobody and credits nobody. `how` names the blow for a foe's
-   * boss traits: `{ kind, weapon, element, whole }`. Answers the damage that reached the foe's health.
+   * boss traits: `{ kind, weapon, element, whole }`. What a seat's blow took, and a kill, may heal it (seatVitals.js).
+   * Answers the damage that reached the foe's health.
    */
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW) {
     if (seat) {
@@ -485,12 +495,14 @@ export class RoomFoes {
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const d = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
     f.entity.health = Math.max(0, f.entity.health - d);
+    if (seat) this.vitals.landed(seat, d, nowMs);
     if (f.entity.health > 0) return d;
     f.dead = true;
     f.ai.moving = false;
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
+    if (seat) this.vitals.killed(seat, nowMs);
     this.loot.fell(f, nowMs);
     return d;
   }
@@ -524,14 +536,15 @@ export class RoomFoes {
     return answer;
   }
 
-  /** A seat's blows, shots and casts on this room's foes and its loot claims refused, for its leave line. */
+  /** A seat's blows, shots and casts on this room's foes, its loot claims refused and its count, for its leave line. */
   summary(seat) {
     const s = this.seats.get(seat);
     const casts = this.spells.summary(seat);
     const shots = this.shots.summary(seat);
     const loot = this.loot.summary(seat);
+    const vitals = this.vitals.summary(seat);
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
-    return `${blows}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}`;
+    return `${blows}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */

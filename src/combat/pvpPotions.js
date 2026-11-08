@@ -26,6 +26,11 @@ let timedHere = () => false;
 /** POTION-CLOCK: who hears a bottle drunk where potions are timed - its kinds (the Spire's room, AUDIT POTION-MIGHT C2). */
 let toldHere = null;
 const last = new Map();
+/** Who hears every bottle drunk, by the kinds it lands as: the game server's count of my health (scenes/gsVitalsHost.js). */
+let toldEvery = null;
+export function setPotionListener(fn) {
+  toldEvery = typeof fn === 'function' ? fn : null;
+}
 /** POTION-CLOCK: the doors a made level's law registers - whether potions are timed here, and who hears one drunk. */
 export function registerPotionClockHere(fn, told = null) {
   timedHere = typeof fn === 'function' ? fn : () => false;
@@ -80,9 +85,14 @@ export function pvpPotionRefusal(item, now = Date.now()) {
   return kind ? WAIT[kind](Math.ceil(left / 1000)) : null;
 }
 
-/** A potion drunk: in a fight or where potions are timed, each of its kinds' clocks starts - the referee told in a fight,
- *  the made level's door elsewhere. */
+/** A potion drunk: its kinds told to the listener, if any. In a fight or where potions are timed, each of its kinds'
+ *  clocks starts - the referee told in a fight, the made level's door elsewhere. */
 export function pvpPotionDrunk(item, now = Date.now()) {
+  try {
+    toldEvery?.(potionKindsOf(item));
+  } catch {
+    /* the count hears nothing; the bottle is drunk */
+  }
   if (!clockRuns()) return;
   const kinds = potionKindsOf(item);
   if (!kinds.length) return;

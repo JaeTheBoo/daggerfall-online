@@ -1199,6 +1199,7 @@ export function createPlayerMagic({
     const allyReach = sp.pvpReach ?? allyReachFor(sp.rangeType);   // PVP-KIT: the PvP bar's gift reaches 15 m (systems/wild/pvpKit.js)
     const ally = !readiedFree && allyReach !== null && allyCastable(sp) ? allyInReach(eye, dir, allyReach) : null;
     if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id))) {
+      servedCasts()?.ally?.(sp, eye, dir, ally.id);   // a game server counting the mate's health hears of the gift
       lastCastCost = cost;
       tallyCastSkills(sp);
       surfacePlayer();

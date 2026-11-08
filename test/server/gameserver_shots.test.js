@@ -244,7 +244,7 @@ test('shots: a foe looses at the body it hunts; its shaft is rolled as the clien
   seat.send = (frame) => sent.push(frame);
   assert.ok(foes.shots.foeLoose(f, { seat }, 1000));
   fly(foes, [seat]);
-  assert.deepEqual(sent, [{ t: 'harm', i: 0, dmg: 6, k: 'arrow', ra: 1 }], 'one frame: the server\'s roll, and the arrow is the seat\'s');
+  assert.deepEqual(sent, [{ t: 'harm', i: 0, dmg: 6, k: 'arrow', ra: 1, w: 1 }], 'one frame: the server\'s roll, the arrow is the seat\'s, and the word of its count the shaft took');
   assert.equal(rolled[0].attacker, f.entity);
   assert.equal(rolled[0].target, seat.sheet, 'the seat\'s own sheet takes it');
   assert.equal(rolled[0].opts.weapon, f.entity.weapon ?? null, 'the foe\'s weapon, as the client\'s shaft carries it');
