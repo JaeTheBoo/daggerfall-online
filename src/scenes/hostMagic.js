@@ -1711,6 +1711,8 @@ export function createPlayerMagic({
   function castByItemSelf(spell, item = null) {
     if (barredHere()) return null;   // HOME-MAGIC: an item's spell on its user is a cast too
     if (wardedHere(spell)) return null;   // AUDIT-SEATS G5: and a battle's wards turn it
+    // A game server counting this player's health hears of the item's spell, so its count pays the heal (`it`)
+    if (lastAim) servedCasts()?.cast(spell, lastAim.eye, lastAim.dir, true, false, null, item);
     // D9: EntityEffectBundle.CastByItem (CastWhenUsed.cs:136) - the
     // SOURCE ITEM rides the bundle, and AssignBundle copies it onto
     // the live bundle (EntityEffectManager.cs:469). Open.CheckCastByItem

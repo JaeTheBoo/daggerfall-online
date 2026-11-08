@@ -17,7 +17,7 @@ import { KILLED_BY_MS } from '../../game-server/src/foes.js';
 import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { liveTrap, usedItem } from '../../game-server/src/itemSpells.js';
 import * as RL from '../../src/systems/roomLoot.js';
-import { skip, room, caster, castOf, clientRig, unit, EYE } from './spellRoom.mjs';
+import { skip, room, caster, castOf, clientRig, unit, fx, EYE } from './spellRoom.mjs';
 import { seatAt, kill, claimOf, REALM } from './gsLootSeats.mjs';
 
 const LONG_BOW = 130;
@@ -26,6 +26,8 @@ const DAGGER = 113;
 const SHOCK = 8;
 const PARALYSIS = 50;
 const SOUL_TRAP = 62;
+const HEAL = 64;
+const VAMPIRIC_TOUCH = 52;
 const UID = '0123456789abcdef';
 
 /** A seat on its record whose pack holds `items`, its body at `pos`, its eye 1.6 m up, every frame it is sent kept. */
@@ -51,6 +53,17 @@ function itemCastOf(seat, spell, f, it, n = 1) {
   const d = [f.ai.feet[0] - eye[0], f.ai.feet[1] + f.ai.height / 2 - eye[1], f.ai.feet[2] - eye[2]];
   return readGsCast({ t: 'cast', n, h: spellKey(spell), e: eye, d: unit(d), it });
 }
+/** A health report, as readGsVit hands it on. */
+const report = (n, h, hm) => ({ n, w: 0, h, hm, m: null, mm: null, f: null, fm: null, u: [], g: [] });
+/** The seat's count, enforced: joined at its record's maximum, reported down to `h`, its credit spent. */
+function counted(foes, seat, h) {
+  foes.vitals.enforce = true;
+  foes.vitals.join(seat, { vt: true, signed: 5 }, 0);
+  foes.vitals.report(seat, report(1, h, seat.vitals.max), 0);
+  seat.vitals.credit = 0;
+  return seat.vitals;
+}
+const cutsOf = (seat) => seat.sent.filter((f) => f.t === 'vit');
 const logsOf = (foes) => {
   const logs = [];
   foes.log = (line) => logs.push(line);
@@ -207,6 +220,39 @@ test('item casts: a piece the room granted the character since its record casts 
   assert.deepEqual(foes.spells.cast(seat, itemCastOf(seat, shock, f, { u: uid, s: SHOCK }, 4), 2000 + 3 * gap), { refused: 'an item its record does not hold' }, 'a sheet joined again holds what its record saved');
 });
 
+test('item casts and the count: a heal wand used on its user is credited as a cast heal is - the count rises with its client, and nothing is cut', { skip }, async () => {
+  const { foes, book } = await room([[1.5, 0, 0]]);
+  const heal = book.get(HEAL);
+  const seat = recordSeat([0, 0, 0], [ring(HEAL)]);
+  const bare = recordSeat([0, 0, 0], [], 'seat0002');
+  const L = counted(foes, seat, 10);
+  counted(foes, bare, 10);
+  assert.ok(L.max >= 35, `room for the heal (${L.max})`);
+  const p = seat.shadow.motor.pos;
+  const cast = readGsCast({ t: 'cast', n: 1, h: spellKey(heal), e: [p[0], p[1] + EYE, p[2]], d: [0, 0, 1], it: { u: UID, s: HEAL } });
+  assert.deepEqual(foes.spells.cast(seat, cast, 1000), { landed: 0 }, 'a self spell, which its client lands');
+  assert.deepEqual(foes.vitals.report(seat, report(2, 35, L.max), 1100), { hp: 35 }, 'the stock Heal gives 26 at the least at level 5');
+  assert.deepEqual(cutsOf(seat), [], 'nothing cut');
+  foes.vitals.report(bare, report(2, 35, L.max), 1100);
+  assert.equal(cutsOf(bare).length, 1, 'the same rise with no wand is cut');
+  assert.match(foes.spells.summary(seat), /^1 casts, 0 landed, 0 refused/, 'free: the wand\'s meter, not the bank\'s magicka');
+});
+
+test('strikes and the count: what a weapon\'s strike spell gives its striker rides a gain frame and is credited to the count', { skip }, async (t) => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  foes.rolls = () => 0.99;
+  const blade = strikesWith(createWeapon(DAGGER, 0, () => 0.5), VAMPIRIC_TOUCH);
+  const seat = recordSeat([0, 0, 0], [blade]);
+  equipItem(seat.sheet, blade);
+  const L = counted(foes, seat, 10);
+  rollsAs(t, 4);
+  assert.equal(foes.hit(seat, { i: f.i, kind: 'melee' }, 1000), 4);
+  const gain = seat.sent.find((frame) => frame.t === 'gain');
+  assert.ok(gain?.h > 0, 'the Vampiric Touch gave the striker health');
+  assert.deepEqual(foes.vitals.report(seat, report(2, 10 + gain.h, L.max), 1100), { hp: 10 + gain.h });
+  assert.deepEqual(cutsOf(seat), [], 'nothing cut');
+});
+
 test('soul trap: the seat whose spell laid the trap is named on the dead foe\'s record with its chance, whoever struck, for KILLED_BY_MS', { skip }, async () => {
   const { foes, used: [f, g], book } = await room([[1.5, 0, 0], [0, 0, 1.5]]);
   foes.rolls = () => 0.99;
@@ -277,6 +323,35 @@ test('client: an item\'s cast-when-used sends a cast naming its piece; any other
     local.magic.castInput([0, 1.7, 0], unit([0, -0.8, 1.5]));
     assert.equal(local.sent.length, 0, 'a room the server does not run hears nothing');
     assert.ok(local.hurt.length > 0, 'the item\'s spell lands here, as it always has');
+  } finally {
+    local.host.stop();
+  }
+});
+
+test('client: an item\'s spell on its user sends a cast naming its piece at once, and still lands here; with no server it sends nothing', () => {
+  const heal = { name: 'Heal', index: HEAL, element: 4, rangeType: 0, effects: [fx(10, 8)] };
+  const use = (rig) => {
+    const wand = enchanted({ group: 'Jewellery', name: 'Wand', uid: UID }, ENCHANTMENT_TYPES.CastWhenUsed, HEAL, 100);
+    rig.player.items.push(wand);
+    rig.player.health = 20;
+    const ctx = createEnchantCtx({ playerEntity: rig.player, spellsByIndex: () => new Map([[HEAL, heal]]), now: () => 0, sinks: {}, magic: rig.magic });
+    rig.magic.firePending([0, 1.7, 0], [0, 0, 1]);
+    doItemEnchantmentPayloads(PAYLOAD.Used, wand, { entity: rig.player, ctx });
+  };
+  const rig = clientRig({ live: () => true });
+  try {
+    use(rig);
+    assert.equal(rig.sent.length, 1, 'told: nothing is readied for it');
+    assert.deepEqual(readGsCast(rig.sent[0]).it, { u: UID, s: HEAL }, 'the piece and its spell');
+    assert.deepEqual(rig.given, [['health', 4]], 'the heal lands here, as it always has');
+  } finally {
+    rig.host.stop();
+  }
+  const local = clientRig({ live: () => false });
+  try {
+    use(local);
+    assert.equal(local.sent.length, 0, 'a room the server does not run hears nothing');
+    assert.deepEqual(local.given, [['health', 4]]);
   } finally {
     local.host.stop();
   }

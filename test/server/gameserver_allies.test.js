@@ -22,6 +22,8 @@ import { standSheet } from '../../game-server/src/sheet.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
+import { VIT_ACK_MS } from '../../game-server/src/seatVitals.js';
+import { registerFormulaOverride } from '../../src/combat/formulas.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -228,6 +230,52 @@ test('ally: a companion\'s blow on a rest\'s encounter lands on it by the room\'
   assert.equal(built.by, seat, 'the encounter turns on the seat');
   assert.equal(beside.by, null, 'the layout foe at its feet is not the one struck');
   assert.equal(foes.allies.blow(seat, { i: 2, n: 1, m: WARRIOR, f: feet, xs: true }, 1600), null, 'no such encounter');
+});
+
+test('ally and the count: the foe a companion struck turns on its seat over a nearer one, and its blows come off that seat\'s count; a seat dead on the count is refused its companion\'s blow', { skip, timeout: 60_000 }, async (t) => {
+  // Every blow hits, so the first swing that reaches is on the count.
+  registerFormulaOverride('calculateAttackDamage', () => 3);
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const { foes } = await cemetery();
+  foes.vitals.enforce = true;
+  const { f, feet } = struckFoe(foes);
+  // A foe the companion's blows cannot kill before it strikes back.
+  f.entity.health = f.entity.maxHealth = 5000;
+  const at = f.ai.feet;
+  const sent = [];
+  const seat = { ...seatAt(feet), roomKey: CEMETERY, send: (frame) => sent.push(frame), close() {} };
+  const nearer = { ...seatAt([at[0] + 0.3, at[1], at[2]], null, 2), send() {} };
+  for (const s of [seat, nearer]) {
+    s.shadow.motor.height = 1.8;
+    foes.vitals.join(s, { vt: true, signed: 5 }, 0);
+  }
+  const players = new Map([[seat.rid, seat], [nearer.rid, nearer]]);
+  let now = 1000;
+  await foes.allies.blow(seat, ally(f, feet), now);
+  foes.step(now, players);
+  assert.equal(f.target, seat, 'it hunts the seat whose companion struck it, not the one at its feet');
+  const L = seat.vitals;
+  let harm = null;
+  for (let n = 0; n < 600 && !harm; n++) {
+    now += 50;
+    if (n % 80 === 0) foes.allies.blow(seat, ally(f, feet), now);
+    foes.step(now, players);
+    harm = sent.find((frame) => frame.t === 'harm' && frame.i === f.i && frame.dmg > 0) ?? null;
+  }
+  assert.ok(harm, 'it struck the seat');
+  const blow = L.blows.find((b) => b.w === harm.w);
+  assert.ok(blow && blow.foe === `f${f.i}` && blow.ev === harm.ev, 'its blow is on the seat\'s count, under the frame\'s word and seed');
+  assert.ok(L.hp < L.max, `the count took it (${L.hp} of ${L.max})`);
+  foes.vitals.harm(seat, f, 1e6, now);
+  foes.vitals.harm(seat, f, 1e6, now);
+  foes.step((now += VIT_ACK_MS), players);
+  assert.equal(L.dead, true, 'dead on the count');
+  const landed = foes.allies.seats.get(seat).landed;
+  const rooms = new Map([[CEMETERY, { foes, players }]]);
+  assert.equal(seatFrame(rooms, seat, JSON.stringify({ t: 'ally', ...ally(f, feet) })), undefined);
+  assert.equal(foes.allies.seats.get(seat).landed, landed, 'its companion lands nothing');
+  assert.deepEqual(L.refused, { ally: 1 }, 'refused and counted');
+  assert.notEqual(f.target, seat, 'and the foe it struck hunts it no more');
 });
 
 test('ally socket: an `ally` frame reaches the room\'s companion door; a malformed one closes the socket, and a seat with no body yet is passed over', () => {

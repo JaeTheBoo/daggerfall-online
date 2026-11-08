@@ -152,7 +152,7 @@ function readFrame(rooms, seat, text) {
     const blow = readGsAlly(m);
     if (!blow) return seat.close(CLOSE_BAD_FRAME, 'bad ally');
     if (!seat.shadow) return undefined;
-    return rooms.get(seat.roomKey)?.foes?.allies.blow(seat, blow);
+    return foesFor(rooms, seat, 'ally')?.allies.blow(seat, blow);
   }
   if (m.t === 'cast') {
     const cast = readGsCast(m);

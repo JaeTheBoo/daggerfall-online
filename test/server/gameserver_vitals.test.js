@@ -418,7 +418,7 @@ if (!skip) {
     return { foes, f, seat, players, rooms };
   };
 
-  test('vitals: a dead seat is refused its blows, shots, casts, reflections, rest asks and takes, no foe hunts it, and it is sent no gain', async () => {
+  test('vitals: a dead seat is refused its blows, shots, casts, item casts, companions\' blows, reflections, rest asks and takes, no foe hunts it, and it is sent no gain', async () => {
     const { foes, f, seat, players, rooms } = await served();
     const fallen = foes.foes.find((x) => !x.dead && x !== f);
     fallen.entity.health = 1;
@@ -435,6 +435,8 @@ if (!skip) {
       { t: 'hit', i: f.i },
       { t: 'shot', n: 1, o: [0, 1.6, 0], d: [0, 0, -1], dr: 500, w: [130, 0] },
       { t: 'cast', n: 1, k: 0, h: 1, d: [0, 0, -1] },
+      { t: 'cast', n: 2, h: 1, d: [0, 0, -1], it: { u: '0123456789abcdef', s: 8 } },
+      { t: 'ally', i: f.i, n: 1, m: 144, f: seat.shadow.motor.pos },
       { t: 'reflect', i: f.i, sp: 1 },
       { t: 'rest', rs: { t: 0, lo: REST_ARM.minDistance, hi: REST_ARM.maxDistance, v: 0, f: [1, 2, 3], y: 0.5, s: [9, 2, 3] } },
     ];
@@ -442,13 +444,14 @@ if (!skip) {
     const box = [...foes.loot.boxes.values()][0];
     assert.ok(box, 'a box to take from');
     assert.equal(foes.loot.refusal(seat, box), 'dead', 'a take');
-    assert.deepEqual(seat.vitals.refused, { blow: 1, shot: 1, cast: 1, reflect: 1, rest: 1, take: 1 });
+    assert.deepEqual(seat.vitals.refused, { blow: 1, shot: 1, cast: 2, ally: 1, reflect: 1, rest: 1, take: 1 });
     assert.equal(foes.seats.get(seat), undefined, 'no blow reached the foes');
+    assert.equal(foes.allies.seats.get(seat), undefined, 'nor a companion\'s');
     assert.equal(foes.spells.seats.size, 0, 'no cast reached the spells');
     const before = seat.sent.length;
     foes.spells._gain(seat, { health: 10, fatigue: 0, magicka: 0, rider: null, riderN: 0 });
     assert.equal(seat.sent.length, before, 'no gain');
-    assert.match(foes.summary(seat), /refused while out: 1 blow, 1 shot, 1 cast, 1 reflect, 1 rest/);
+    assert.match(foes.summary(seat), /refused while out: 1 blow, 1 shot, 2 cast, 1 ally, 1 reflect, 1 rest/);
   });
 
   // The blow's and the shaft's word are pinned beside their own frames (gameserver_foes, gameserver_shots).

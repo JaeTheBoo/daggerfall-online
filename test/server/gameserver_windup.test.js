@@ -24,6 +24,7 @@ import { LOCAL_TARGET, TACT } from '../../src/ai/tactics.js';
 import { BLOW, inBlow, liveBlows, resetBlows, windupNear, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { WIRE_KINDS, WIRE_LANDED, WIRE_LANDED_S, applyBlowRecord, puppetBlow, puppetBlowTurn } from '../../src/ai/puppetBlows.js';
 import { punishSeconds } from '../../src/ai/tells.js';
+import { VIT_ACK_MS } from '../../game-server/src/seatVitals.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -534,6 +535,45 @@ test('windups: a foe killed in the hold lands nothing, and nor does one whose se
   assert.ok(inBlow(gone.b, gone.other.shadow.motor.pos[0], gone.other.shadow.motor.pos[2]), 'though a seat stands in its mark');
   assert.deepEqual(harmsOf(gone.other).filter((h) => h.at >= gone.told && h.at < gone.b.land + 0.2), [], 'which it does not strike');
   assert.notEqual(gone.f.ai._tac?.blow, gone.b, 'the blow went with its seat');
+});
+
+/** The seat's count taken to 0 by two blows and called dead once its client said nothing, under enforce. */
+function deadOnTheCount(foes, seat, f, nowMs) {
+  foes.vitals.enforce = true;
+  foes.vitals.harm(seat, f, 1e6, nowMs);
+  foes.vitals.harm(seat, f, 1e6, nowMs);
+  foes.vitals.step(nowMs + VIT_ACK_MS);
+  assert.equal(seat.vitals.dead, true, 'dead on the count');
+}
+
+test('windups and the count: a held landing comes off the seat\'s count after the hold, its harm carrying the word and the seed its door rolls on', { skip }, async (t) => {
+  const { seat, b, harm, harmAt } = await laggedLunge(t, { rtt: 120 });
+  assert.ok(harm.dmg > 0 && harmAt >= b.land, 'struck, after the hold');
+  const L = seat.vitals;
+  const blow = L.blows.at(-1);
+  assert.deepEqual([harm.w, harm.ev], [blow.w, blow.ev], 'the frame names the count\'s change and its seed');
+  assert.ok(Number.isInteger(harm.ev) && harm.ev >= 0 && harm.ev <= 0xffffffff);
+  assert.ok(blow.d > 0 && L.hp === L.max - blow.d, `the count took it (${L.hp} of ${L.max})`);
+});
+
+test('windups and the count: a seat dead on the count is no brain\'s player and held for by no foe, and one that dies in the hold is struck by nothing', { skip }, async (t) => {
+  seedBrain(t);
+  pinnedRoll(t, 10);
+  const {
+    foes,
+    stood: [f],
+  } = await foesAt([[-5, 0, -5]]);
+  const seat = { ...tableSeat(1, [-5, 0, -3.4]), trail: new SeatTrail() };
+  noteLag(seat, 120);
+  const step = tableOf([[CEMETERY, foes, seat]]);
+  deadOnTheCount(foes, seat, f, 0);
+  assert.equal(stepUntil(step, () => f.ai._tac?.state === 'windup', 200), false, 'no wind-up at it');
+  assert.equal(f.target, null, 'no foe hunts it');
+  assert.equal(f.ai._tac?.blow ?? null, null, 'so none is held for it');
+  assert.deepEqual(harmsOf(seat), []);
+  const dies = await laggedLunge(t, { rtt: 120, during: ({ foes: room, f: foe, seat: struck, nowMs }) => deadOnTheCount(room, struck, foe, nowMs) });
+  assert.equal(dies.harm, null, 'a seat that died in the hold is struck by nothing');
+  assert.notEqual(dies.f.ai._tac?.blow, dies.b, 'the blow went with its seat');
 });
 
 

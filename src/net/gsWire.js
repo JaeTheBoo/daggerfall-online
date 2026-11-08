@@ -280,10 +280,9 @@ function readUsed(/** @type {any} */ part) {
 /**
  * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed, a?: string }} GsCast
  * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
- * `h` (spellKey), the eye `e` it left from and the aim `d`, made a unit here. `o`: a touch met a body the server does
- * not run. A spell bought or made since the record was saved rides the frame (carriedPart): `s` a stock spell's index,
- * or `m` a made spell. An item's spell names its piece, `it`, in their place. `a` is the relay id of the party mate a
- * gift went to, which lands on no foe.
+ * `h` (spellKey), the eye `e` and the aim `d`, made a unit here. `o`: a touch met a body the server does not run. A
+ * spell newer than the record rides the frame (carriedPart): `s` a stock spell's index, or `m` a made spell. An
+ * item's spell names its piece, `it`, in their place. `a`: the party mate a gift went to, which lands on no foe.
  */
 
 /** A `cast` frame as the server takes it, or null for anything malformed. @returns {GsCast|null} */

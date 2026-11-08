@@ -42,8 +42,8 @@
   {
     "name": "GSSTRIKES-item-spends-magicka",
     "file": "game-server/src/spells.js",
-    "old": "cost: item ? this._use(seat, s, item) : this._spend(seat, s, spell)",
-    "new": "cost: this._spend(seat, s, spell)",
+    "old": "cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs)",
+    "new": "cost: this._spend(seat, spell, nowMs)",
     "tests": ["test/server/gameserver_strikes.test.js"],
     "note": "An item's cast comes off the magicka meter, not the piece's."
   },
