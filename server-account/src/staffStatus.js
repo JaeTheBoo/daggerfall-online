@@ -341,7 +341,7 @@ const LEVELS = Object.freeze(['low', 'medium', 'high']);
  *  Reports, a claim of one's own in it, nor a member's own Watchlist), each read at its widest (HOME_TOPS' last) and cut to
  *  the caller's `n`. Kept HOME_KEPT_S, answered up to HOME_STALE_S while one request reads it again. Every one of them
  *  rereads at most each few minutes already in one isolate (their own `kept`): a minute kept for all is none the staler. */
-export const HOME_KEPT = Object.freeze(['economy', 'gains', 'contested', 'bursts', 'monsters', 'freeze', 'status']);
+export const HOME_KEPT = Object.freeze(['economy', 'gains', 'contested', 'bursts', 'monsters', 'status']);   // Freeze is read fresh: a Moderator's watch too
 export const HOME_KEPT_S = 60;
 export const HOME_STALE_S = 10 * 60;
 const HOME_TOP_MAX = HOME_TOPS[HOME_TOPS.length - 1];

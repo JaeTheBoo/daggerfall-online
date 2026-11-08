@@ -1,19 +1,9 @@
 [
   {
-    "name": "STAFF-PANEL2-CHATMENU-freeze-for-moderator",
+    "name": "STAFF-PANEL2-CHATMENU-no-tp",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "    ...(admin ? ['freeze'] : []),",
-    "new": "    ...(true ? ['freeze'] : []),",
-    "why": "a Moderator's line menu offers Freeze, an Admin's act",
-    "tests": [
-      "test/net/safety/safe_client.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PANEL2-CHATMENU-tp-for-moderator",
-    "file": "src/scenes/chatSafetyHost.js",
-    "old": "  return [\n    'follow',\n    ...(admin || fang ? ['tp'] : []),\n    'message',\n    'mute',\n    ...(admin ? ['freeze'] : []),\n    'ban',\n    'notes',\n    'watch',\n  ];",
-    "new": "  return ['follow', ...(true ? ['tp'] : []), 'message', 'mute', ...(admin ? ['freeze'] : []), 'ban', 'notes', 'watch'];",
+    "old": "return ['follow', 'tp', 'message',",
+    "new": "return ['follow', 'message',",
     "why": "a Moderator's line menu offers TP (Admin and Shadow Fang only)",
     "tests": [
       "test/net/safety/safe_client.test.js"
@@ -22,8 +12,8 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-shield-no-acts",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  if (!admin && !fang && !g.includes('mod')) return [];",
-    "new": "  if (!admin && !fang) return [];",
+    "old": "  if (!g.includes('dev') && !g.includes('shadowfang') && !g.includes('mod')) return [];",
+    "new": "  if (!g.includes('dev') && !g.includes('shadowfang')) return [];",
     "why": "a Moderator (the shield) gets no acts - and keeps Report",
     "tests": [
       "test/net/safety/safe_client.test.js"
@@ -32,7 +22,7 @@
   {
     "name": "STAFF-PANEL2-CHATMENU-anyone-acts",
     "file": "src/scenes/chatSafetyHost.js",
-    "old": "  if (!admin && !fang && !g.includes('mod')) return [];",
+    "old": "  if (!g.includes('dev') && !g.includes('shadowfang') && !g.includes('mod')) return [];",
     "new": "  if (false) return [];",
     "why": "a player or a Dungeon Master gets staff acts and loses Report",
     "tests": [

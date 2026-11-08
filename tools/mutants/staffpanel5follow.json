@@ -442,7 +442,7 @@
   {
     "name": "STAFF-PANEL5-FOLLOW-tp-fang-loud",
     "file": "src/net/staffTeleport.js",
-    "old": "export const quietTeleportAllowed = (glyphs) =>\n  Array.isArray(glyphs) && (glyphs.includes('dev') || glyphs.includes('shadowfang'));",
+    "old": "export const quietTeleportAllowed = (glyphs) =>\n  Array.isArray(glyphs) && (glyphs.includes('dev') || glyphs.includes('mod') || glyphs.includes('shadowfang'));",
     "new": "export const quietTeleportAllowed = (glyphs) => Array.isArray(glyphs) && glyphs.includes('dev');",
     "why": "the Shadow Fang asks the game",
     "tests": [

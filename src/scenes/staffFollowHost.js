@@ -167,7 +167,7 @@ export function relinkGame(minter, main, links) {
 /** THE PAGE'S FOLLOW, made once by the host (scenes/world.js): the panel's door on this window, the hook behind it and
  *  the host's half above - so bootWorld wires one object. `follow(sub)` is a /tp's follow-on, taken only where a Staff Panel has spoken on this page: with none, no token comes.
  *  `relink` the door's STAFF-HIDE-TOGGLE word (relinkGame, over the host's minter and links).
- *  @param {{ main: () => any, prepare: (d: any) => Promise<any>, mode: () => string, pixel: () => { x: number, y: number }, toScene: (p: any) => number[] | null, relink?: () => void, win?: any, Session?: any, entity?: any, maps?: () => any, pull?: ((sub: string) => Promise<string>) | null }} deps */
+ *  @param {{ main: () => any, prepare: (d: any) => Promise<any>, mode: () => string, pixel: () => { x: number, y: number }, toScene: (p: any) => number[] | null, relink?: () => void, win?: any, Session?: any, entity?: any, maps?: () => any, pull?: ((sub: string) => Promise<string>) | null, toybox?: { openOption: (opt: string) => boolean } | null }} deps */
 export function staffFollowOnPage({
   main,
   prepare,
@@ -180,6 +180,7 @@ export function staffFollowOnPage({
   entity = playerEntity,
   maps = keptMaps,
   pull = null,
+  toybox = null,
 }) {
   // STAFF-MAP: the region map's link, its answers to the panel, and Hide me's relink remaking it too
   const door = staffHookDoor(win, () => hook, {
@@ -193,6 +194,7 @@ export function staffFollowOnPage({
     placesOf: () => ({ maps: maps(), pixel: pixel() }),
     pilot: (m) => pilot.word(m),
     pull,
+    toybox: toybox && ((opt) => toybox.openOption(opt)),
   }); // STAFF-PULL: the panel's Bring to me; STAFF-EVENT: the Events page's place picker; STAFF-PILOT: Play as boss
   const hook = createStaffHook({ main, askToken: door.askToken, ...(Session ? { Session } : {}) });
   const map = createStaffMap({ main, post: door.post, ...(Session ? { Session } : {}) });

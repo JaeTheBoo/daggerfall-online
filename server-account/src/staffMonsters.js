@@ -201,7 +201,8 @@ export async function monstersRanked(db, nowS) {
  * @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
  */
 export async function staffMonsters(ctx, env, path, body, who, audit) {
-  if (who.role !== 'admin') {
+  if (who.role !== 'admin' && path !== '/v1/staff/monsters') {
+    // a Moderator reads the watch; a flag stays an Admin's
     await audit('refused', null, { path, need: 'admin' }, { outcome: 'denied' }).run();
     return { error: 'staff-admin' };
   }
