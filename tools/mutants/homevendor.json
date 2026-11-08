@@ -30,8 +30,8 @@
   {
     "name": "HOMEVENDOR-the-goods-view-unfiltered",
     "file": "server-account/src/market.js",
-    "old": "\n      AND vendor_id IS NULL`;",
-    "new": "`;",
+    "old": "\n      AND vendor_id IS NULL${words",
+    "new": "${words",
     "tests": [
       "test/net/homevendor_service.test.js"
     ]

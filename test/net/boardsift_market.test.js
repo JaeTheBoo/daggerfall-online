@@ -177,3 +177,16 @@ test('BOARD-SIFT the book: a page, an order, a search\'s recipes and a least qua
   assert.equal(asked.length, 6, 'the same again: the minute\'s');
   assert.equal(book.cached('crafted', { ...base, page: 1 })?.page, 1);
 });
+
+test('MARKET-SEARCH the book: a Goods search\'s words and its affix lines each their own minute\'s read - "iron" never answered from the unsearched view, nor Strength from Luck (mutants: the key without the words; without the affixes)', async () => {
+  const asked = [];
+  const door = { read: async (req) => { asked.push(req); return { ok: true, status: 200, data: { ok: true, rows: [], page: 0, find: req.find ?? null } }; } };
+  const book = createMarketBook({ door, character: () => 'c1', now: () => 1000 });
+  const base = { region: 17, hubs: {} };
+  const qs = [{}, { find: 'iron' }, { find: 'steel' }, { affixes: [{ id: 'stat', param: 'strength', min: 1 }] }, { affixes: [{ id: 'stat', param: 'luck', min: 1 }] }, { affixes: [{ id: 'stat', param: 'luck', min: 5 }] }];
+  for (const q of qs) await book.read('goods', { ...base, ...q });
+  assert.equal(asked.length, qs.length, 'each its own ask');
+  for (const q of qs) await book.read('goods', { ...base, ...q });
+  assert.equal(asked.length, qs.length, 'the same again: the minute\'s');
+  assert.equal(book.cached('goods', { ...base, find: 'iron' })?.find, 'iron');
+});

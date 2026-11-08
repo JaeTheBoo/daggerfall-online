@@ -113,7 +113,7 @@ import { goodItemOf } from '../systems/tradePack.js'; // MARKET-LOOK: a pack's p
 import { itemLongName } from '../systems/item/itemInfo.js';
 import { walledText } from './storesWalled.js'; // RPT1026-MARKET STORES-SAID: what a listing may not take, said
 import { isStolen, stolenTag, stolenLine } from '../systems/stolenGoods.js'; // RPT1026-LEDGERLAW: a stolen piece said so where another player buys it
-import { marketAffixLines, marketAffixLine, MARKET_AFFIX_MAX } from '../net/marketAffixLaw.js'; // MARKET-AFFIX: the Goods searched by affix
+import { marketAffixLines, marketAffixLine } from '../net/marketAffixLaw.js'; // MARKET-AFFIX: the Goods searched by affix
 import { typedField } from './workSift.js'; // AUDIT BOARD-SIFT: a search read once its word is whole
 import { packPickerNode, packCardNode, freshPackSift, packTierWord } from './packPicker.js'; // PACK-PICK: a piece chosen from its picture
 import { itemLookRows } from '../systems/item/itemLook.js'; // PACK-PICK: and looked at before it is listed; MARKET-LOOK: and before it is bought
@@ -392,8 +392,9 @@ export function createMarketTab(m, ui) {
     sort: /** @type {string|null} */ (null),
     find: '',
     quality: 0,
-    // MARKET-AFFIX: the Goods' affix lines picked (each its key and the least value it must carry), every one required
-    affixes: /** @type {Array<{ key: string, min: number }>} */ ([]),
+    // MARKET-AFFIX: the Goods' three affix spots, each a line picked (its key and the least value it must carry) or null
+    // for any; every line picked required
+    affixes: /** @type {Array<{ key: string, min: number } | null>} */ ([null, null, null]),
     toTop: false,
   };
   const balance = () => m.book.state.balance;
@@ -456,13 +457,15 @@ export function createMarketTab(m, ui) {
       ...(sorts && st.sort && st.sort !== sorts[0] ? { sort: st.sort } : {}),
       ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
-      ...(st.view === 'goods' && st.affixes.length
+      ...(st.view === 'goods' && st.affixes.some(Boolean)
         ? {
-            affixes: st.affixes.map((a) => ({
-              id: marketAffixLine(a.key)?.id,
-              param: marketAffixLine(a.key)?.param ?? null,
-              min: a.min,
-            })),
+            affixes: st.affixes
+              .filter((a) => a !== null)
+              .map((a) => ({
+                id: marketAffixLine(a.key)?.id,
+                param: marketAffixLine(a.key)?.param ?? null,
+                min: a.min,
+              })),
           }
         : {}),
     };
@@ -595,7 +598,7 @@ export function createMarketTab(m, ui) {
     st.page = 0;
     st.sort = null;
     if (word != null) st.query = st.find = word;
-    st.affixes = []; // MARKET-AFFIX: the Goods' own
+    st.affixes = [null, null, null]; // MARKET-AFFIX: the Goods' own
     st.quality = 0; // BOARD-SIFT: a view opens on its first page, its own order
     st.data = m.book.cached(view, q());
     load(false);
@@ -759,7 +762,7 @@ export function createMarketTab(m, ui) {
       search.value = st.query;
       // AUDIT 30 U2: the words read from the service once the typing rests - the field is never redrawn under the keys.
       // AUDIT BOARD-SIFT: nor mid-word - a composed word is read once it is whole (workSift.js typedField)
-      const typed = typedField(search, 300, () => load(false));
+      const typed = typedField(search, 150, () => load(false)); // MARKET-SEARCH: 150 ms after the last key (was 300)
       search.oninput = () => {
         st.query = search.value;
         st.picked = null;
@@ -830,30 +833,25 @@ export function createMarketTab(m, ui) {
       );
     return row;
   }
-  /** MARKET-AFFIX (2026-11-08): THE GOODS BY AFFIX, a row of its own under the filters - up to MARKET_AFFIX_MAX lines,
-   *  each picked from every line a piece may carry with the least value it must carry, every one required; an "Any
-   *  affix" list after them adds the next. */
+  /** MARKET-AFFIX (2026-11-08): THE GOODS BY AFFIX, a row of its own under the filters - three spots, each "Any affix"
+   *  until a line is picked from every line a piece may carry, then its least value beside it; every line picked required. */
   function affixesNode() {
     const row = el('div', 'market-filters market-affixes');
-    const taken = new Set(st.affixes.map((a) => a.key));
-    const slots = st.affixes.length < MARKET_AFFIX_MAX ? [...st.affixes, null] : st.affixes;
-    slots.forEach((a, i) => {
+    st.affixes.forEach((a, i) => {
+      const taken = new Set(st.affixes.filter((b, k) => b && k !== i).map((b) => b.key));
       const box = el('span', 'market-affix');
       box.style.cssText = 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap';
       box.append(
         select(
           [
-            ['', a ? t('market.sift.noAffix', 'No affix') : t('market.sift.anyAffix', 'Any affix')],
+            ['', t('market.sift.anyAffix', 'Any affix')],
             ...marketAffixLines()
-              .filter((l) => l.key === a?.key || !taken.has(l.key))
+              .filter((l) => !taken.has(l.key))
               .map((l) => [l.key, l.name]),
           ],
           a?.key ?? '',
           (v) => {
-            const line = marketAffixLine(v);
-            if (!line) st.affixes.splice(i, 1);
-            else if (a) st.affixes[i] = { key: line.key, min: 1 };
-            else st.affixes.push({ key: line.key, min: 1 });
+            st.affixes[i] = marketAffixLine(v) ? { key: v, min: 1 } : null;
             refilter();
           },
           t('market.sift.affixLabel', 'Affix'),
@@ -884,7 +882,7 @@ export function createMarketTab(m, ui) {
     find.setAttribute('data-focus', `find|${st.view}`);
     find.maxLength = MARKET_QUERY_MAX;
     find.value = st.find;
-    const typed = typedField(find, 300, refilter); // AUDIT BOARD-SIFT: a composed word read once it is whole
+    const typed = typedField(find, 150, refilter); // AUDIT BOARD-SIFT: a composed word read once it is whole; MARKET-SEARCH: 150 ms after the last key (was 300), read as they type
     find.oninput = () => {
       st.find = find.value;
       typed();
@@ -2160,7 +2158,7 @@ export function createMarketTab(m, ui) {
           el(
             'p',
             'notice-empty',
-            st.family || st.affixes.length || st.find.trim() ? MARKET_WORDS.noGoodsKind : MARKET_WORDS.noGoods,
+            st.family || st.affixes.some(Boolean) || st.find.trim() ? MARKET_WORDS.noGoodsKind : MARKET_WORDS.noGoods,
           ),
         ); // MARKET-AFFIX: a search found none
       if (!goldOk()) list.append(el('p', 'notice-tip', accountRefusalText('market-gold-realm')));
