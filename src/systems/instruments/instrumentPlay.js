@@ -9,7 +9,8 @@ import { audio } from '../audio.js';
 import { HOTBAR_SLOT_ACTIONS } from '../inputActions.js';
 import { instrumentKind, INSTRUMENT_FRAMES, INSTRUMENT_KINDS } from './instrumentIds.js';
 export { INSTRUMENT_FRAMES };
-import { registeredVoice, voiceSamples, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+import { registeredVoice, warmVoices, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+export { warmVoices };
 import { createPerformance, judgePress, sweepMisses, performanceQuality, performanceDone } from './performance.js';
 import { songIndexOf, SONG_PARTS } from './songScores.js';
 import { sharedNowMs } from '../../net/sharedClock.js';
@@ -129,18 +130,6 @@ export function instrumentPose() {
     };
   }
   return freeSaid ? { ik: kindCode, in: (((freeCount - 1) % 255) + 1) * 16 + freeNote } : { ik: kindCode };
-}
-
-/** A kind's eight voices made one a tick, off the press: the first press of a note made its samples in the keydown
- *  (a shaken Tambourine's is a fifth of a second), late on the beat the lane judges. */
-export function warmVoices(kind, later = (fn) => setTimeout(fn, 0)) {
-  let note = 0;
-  const next = () => {
-    if (++note > NOTES) return;
-    voiceSamples(kind, note);
-    later(next);
-  };
-  later(next);
 }
 
 /** The sound a note makes: its samples made once and registered with the game's audio, then played flat at the ear. */

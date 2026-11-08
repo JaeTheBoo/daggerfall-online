@@ -577,3 +577,19 @@ test('NPC4: a minstrel does not sell again a sheet the player carries unread', (
   assert.match(opened.lines[0], new RegExp(`I can teach you ${book[1].title}`), 'the next song, not the one in the pack');
   _resetSongbookForTests();
 });
+
+test('WARM: a band\'s voices are made as it is placed, not on its first bar - a source new to the songs warms its part, each kind once', async () => {
+  const { warmVoices } = await import('../../../src/systems/instruments/instrumentVoices.js');
+  const { readFileSync } = await import('node:fs');
+  const queued = [];
+  warmVoices('tambourine', (fn) => queued.push(fn));
+  let steps = 0;
+  while (queued.length && steps++ < 20) queued.shift()();
+  const again = [];
+  warmVoices('tambourine', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'a kind warmed once');
+  warmVoices('kazoo', (fn) => again.push(fn));
+  assert.equal(again.length, 0, 'no such kind');
+  const live = readFileSync(new URL('../../../src/systems/instruments/liveMusic.js', import.meta.url), 'utf8');
+  assert.match(live, /if \(!_sources\.has\(id\)\) warmVoices\(src\.part\);/, 'a source new to the songs warms its part');
+});
