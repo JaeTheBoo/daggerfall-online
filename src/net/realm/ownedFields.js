@@ -260,6 +260,21 @@ export function ownDiff(own, save) {
 }
 
 /**
+ * Why a value is no setting of the modes, for the developer who said it at the hub, or null when it is one: `page` or
+ * `measure`, or `group:mode` pairs between commas, each naming a group and a mode this file knows.
+ * @param {unknown} text @returns {string|null}
+ */
+export function ownModeRefusal(text) {
+  const words = String(text ?? '')
+    .split(',')
+    .map((w) => w.split(':').map((x) => x.trim()));
+  const known = words.every(([g, m, ...rest]) =>
+    rest.length ? false : m === undefined ? OWN_MODES.includes(g) : OWN_GROUPS.includes(g) && OWN_MODES.includes(m),
+  );
+  return known ? null : `ownMode is ${OWN_MODES.join(' or ')}, or group:mode pairs between commas (${OWN_GROUPS.join(', ')})`;
+}
+
+/**
  * Each group's mode from the relay's setting: `measure` or `page` for every group, or `group:mode` pairs between
  * commas (`gold:measure,items:measure`), the groups unnamed in `page`. A word this file does not know is `page`.
  * @param {unknown} text @returns {Record<string, string>}

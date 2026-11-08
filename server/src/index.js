@@ -430,6 +430,7 @@ import { signEgCall } from '../../src/net/eliteGates/egCallSig.js';   // EG-F: t
 import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_MIN } from './relay.js';
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
 import { charHomeDoor, gsEvDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the door for the game server's events
+import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
@@ -504,6 +505,7 @@ const relayCfgRefusal = (k, v) => {
   if (k === 'leaseDoor') return v === 'on' || v === 'off' ? null : 'leaseDoor is on (a lease room refuses a build that hands on no lease, and hears a socket in nothing but its ping while it holds no live lease) or off';   // LEASE1 (net/roomLease.js)
   if (k === 'sdCollapse') return v === 'on' || v === 'off' ? null : 'sdCollapse is on (the first party to break the Hour collapses the Abyss Dungeon for all) or off';   // SD-PARTY
   if (k === 'lootDoor') return v === 'on' || v === 'off' ? null : 'lootDoor is on (a loot room refuses a build that reads less loot than this relay) or off';   // LOOT-DOOR (AUDIT HORIZONTAL B7)
+  if (k === 'ownMode') return ownModeRefusal(v);
   if (Object.values(HERALD_FAMILIES).some((f) => f.thread === k)) return heraldThread(v) === null ? `${k} is a Discord thread's id, 15 to 21 digits - not its name or its link` : null;   // HERALD-CARDS
   if (k !== 'bossBody') return heraldRole(v) === null ? `${k} is a Discord role's id, 15 to 21 digits - not its name or its mention` : null;
   let o = null;

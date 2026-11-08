@@ -91,10 +91,11 @@ loses what waits.
 
 ## The modes
 
-The relay setting `ownMode` (`src/net/relayCfg.js`; the Worker's `OWN_MODE` where the hub says nothing) sets each
-group's mode (`ownModesOf`). `page` or `measure` sets every group. Pairs set some: `gold:measure,items:measure`
-measures those two, and the rest stay `page`. A word the home does not know reads as `page`, so `enforce` reads as
-`page` until it is built. A home asks the hub again each `RELAY_CFG_TTL_MS`, so a change needs no deploy.
+The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets
+every group. Pairs set some: `gold:measure,items:measure` measures those two, and the rest stay `page`. A developer
+says it at the hub with `/relay ownMode <modes>`, and the hub refuses a mode no home reads (`ownModeRefusal`), so
+`enforce` is refused until it is built. Where the hub holds none, the Worker's `OWN_MODE` stands, and a word in it the
+home does not know reads as `page`. A home asks the hub again each `RELAY_CFG_TTL_MS`, so a change needs no deploy.
 
 **The measure.** At each checkpoint, a home with a group in `measure` compares the save with its copy (`ownDiff`). It
 logs a difference when it appears or changes, and again when it is gone, so a held difference is said once. Each
@@ -117,7 +118,8 @@ group, against what the server can see today.
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's
   address. Without the key or the address, the home feed is off and says so once. `GS_FEED_DIR` keeps both queues
   on disk.
-- The relay: `CHAR_HOME = "on"`, with `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` for the door, and `ownMode`.
+- The relay: `CHAR_HOME = "on"`, with `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` for the door, and `ownMode`
+  with `OWN_MODE` beneath it.
 
 ## Code and tests
 
@@ -131,7 +133,8 @@ group, against what the server can see today.
 - `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in.
 - `tools/ownDigest.mjs` - the measure's digest.
 - `test/net/ownedfields.test.js` - a save read group by group, each event, each difference and its cap, an act's
-  change, and the modes read from the setting.
+  change, the modes read from the setting, and the hub's refusal.
+- `test/net/ownmode_hub.test.js` - the setting said at the hub through real rooms, refused or taken, and answered.
 - `test/net/gsevlaw.test.js` - a batch's signature for its environment, a grant batch that does not pass for one, and
   a batch's shape.
 - `test/server/charhome_events.test.js` - over the real vault: the door, an event applied once, a forged batch, the
@@ -161,6 +164,8 @@ group, against what the server can see today.
 - A difference carries no reason. The page's change log, with a reason for each change, comes with the record's
   groups (phase 3).
 - The game server reads its seat's record from the account service, not from the home.
+- `ownMode` has no row in `RELAY_CFG_KEY_MIN`, since the relay's version did not move with it. A page says it to any
+  relay that takes settings, and an older relay closes the hub link on it.
 
 ## The phases
 

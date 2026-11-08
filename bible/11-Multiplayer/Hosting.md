@@ -141,6 +141,10 @@ tries again. The homes' measure is read from the relays' journal, in the app's f
 journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 ```
 
+**The homes' modes.** `beta-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
+says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
+developer's `/relay ownMode` at the hub stands over it with no restart.
+
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
 home on the relay, and the home writes to the vault rarely. A change to gold, items or the level goes within 2 s, in

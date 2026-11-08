@@ -10,6 +10,7 @@ import {
   ownShift,
   ownDiff,
   ownModesOf,
+  ownModeRefusal,
   pieceKeyOf,
   OWN_GROUPS,
   OWN_DIFF_MAX,
@@ -177,4 +178,11 @@ test('owned copy: each group\'s mode read from the relay\'s setting, page wherev
   assert.deepEqual(ownModesOf('measure,spells:page'), { ...all('measure'), spells: 'page' });
   assert.deepEqual(ownModesOf('enforce'), all('page'), 'enforce comes with the page\'s reconcile');
   assert.deepEqual(ownModesOf('purse:measure,gold:loud'), all('page'));
+});
+
+test('owned copy: the hub takes only a setting the homes read in full, and says what one is', () => {
+  for (const ok of ['page', 'measure', 'gold:measure', 'gold:measure, items:measure', 'measure,spells:page'])
+    assert.equal(ownModeRefusal(ok), null, ok);
+  for (const bad of ['', 'enforce', 'gold', 'purse:measure', 'gold:loud', 'gold:measure:page', 'measure,', null])
+    assert.match(String(ownModeRefusal(bad)), /^ownMode is page or measure, or group:mode pairs between commas \(gold, items/, String(bad));
 });
