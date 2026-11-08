@@ -2,8 +2,8 @@
 
 The beast forge makes the game's own creature sprites, the enemies that are not built like a person. It is the sprite
 forge's sibling (`07-Rendering/Sprite-Forge.md`): it renders a 3D creature of its own in Blender into every record
-and frame of a Daggerfall creature archive, at each record's own size, and the game wears the frames through the
-studio in place of Daggerfall's. TEXTURE.255 (the rat), TEXTURE.258 (the giant bat), TEXTURE.259 (the grizzly
+and frame of a Daggerfall creature archive, at each record's own size. The game wears the frames through the studio
+only where its monster switch is on (below); live, every creature keeps Daggerfall's sprite. TEXTURE.255 (the rat), TEXTURE.258 (the giant bat), TEXTURE.259 (the grizzly
 bear), TEXTURE.260 (the sabretooth tiger), TEXTURE.261 (the giant spider), TEXTURE.266 (the slaughterfish),
 TEXTURE.275 (the giant scorpion), TEXTURE.289 and 295 (the dragonling), TEXTURE.256 (the imp), TEXTURE.296 (the
 dreugh), TEXTURE.268 (the harpy), TEXTURE.297 (the lamia), TEXTURE.263 (the centaur), TEXTURE.277
@@ -182,6 +182,12 @@ wereboar) are forged.
 - **Wearing.** The frames go to `public/art/studio/forge/<archive>/`, named as the sprite forge names its own. The
   studio registers them over their archive and snaps each to the player's ART_PAL.COL as it decodes
   (`07-Rendering/Studio-Art.md`).
+- **The monster switch.** The studio wears a forge picture of a monster only while `forgeMonstersWorn()` answers
+  yes (`src/systems/studioArt/forgeMonsters.js`). A monster is a foe below the class foes' ids (MobileTypes), so
+  `MONSTER_ARCHIVES` is every such foe's texture. The switch is off, so each creature keeps Daggerfall's sprite
+  until a modeler's art replaces the forge's. A local build (`npm run dev`) turns it on with `?forgemonsters` in
+  the address, to review the creatures in play. An artist's picture of a monster is worn either way. So are the
+  class foes' looks (`07-Rendering/Sprite-Forge.md`), the people the forge's bodies are.
 
 ## Running it
 
@@ -221,7 +227,8 @@ thread of its own.
 
 DFU draws a monster from its `MobileEnemy` texture archive, records 0-4 moving, 5-9 attacking, 10-14 hurt and 15-19
 idle, five views each, mirrored for the other three (`DaggerfallMobileUnit`). A texture pack replaces a record by its
-name. The forge's frames go in by that door; the records, frame tables, sizes and flips are DFU's.
+name. The forge's frames go in by that door; the records, frame tables, sizes and flips are DFU's. With the monster
+switch off, the game draws each monster as DFU does, from its archive (EnemyBasics `MaleTexture`, `FemaleTexture`).
 
 ## Code and tests
 
@@ -232,6 +239,8 @@ name. The forge's frames go in by that door; the records, frame tables, sizes an
   tables (`specs/`)
 - `public/art/studio/forge/255/`, `258/`, `259/`, `260/`, `261/`, `275/` - the rat's, the bat's, the bear's, the tiger's,
   the spider's and the scorpion's frames
+- `src/systems/studioArt/forgeMonsters.js` - the monster switch; `test/systems/studioArt/forge_monsters.test.js` -
+  the monsters' archives, and which pictures the studio wears with the switch off and on
 - `test/systems/studioArt/forge_beasts.test.js` - each spec's table and facings, one picture a frame at its canvas,
   the fit, shape, colour and light tables, the seed, and (ARENA2) the canvases, frame counts and scales against the
   archive

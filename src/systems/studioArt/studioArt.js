@@ -33,6 +33,7 @@ import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries, forgeStripsOf } from './forgeLayers.js';
+import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
 export const STUDIO_DIR = 'art/studio';
@@ -246,7 +247,9 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     if (!r?.ok) return 0;
     files = (await r.json())?.files;
   } catch { return null; }
-  _worn = studioEntries(files);
+  // a monster keeps Daggerfall's own sprite unless the forge's monster pictures are switched on (forgeMonsters.js)
+  const monsters = forgeMonstersWorn();
+  _worn = studioEntries(files).filter((e) => monsters || !isForgeRender(e.path) || !isMonsterArchive(e.archive));
   _decode = decode;
   const bytes = async (path) => { const r = await fetch(studioUrl(path, root)); return r?.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
   _bytes = bytes;

@@ -50,6 +50,9 @@ mod.
 - It carries the forge's layers too, named by body, layer and animation (`forge/layers/male/helm_walk.png` and its
   depth, `helm_walk_z.png`). The studio composes the class archives' records from them, a look a class archive
   (`src/systems/studioArt/forgeLayers.js`, `07-Rendering/Sprite-Forge.md`).
+- The forge's creature frames (`forge/255/` and the others) are worn only while the monster switch is on
+  (`src/systems/studioArt/forgeMonsters.js`, `07-Rendering/Beast-Forge.md`). It is off, so a monster keeps
+  Daggerfall's sprite; an artist's picture of one is still worn.
 
 ### The painted doors
 
