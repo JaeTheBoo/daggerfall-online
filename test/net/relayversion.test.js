@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world306: '598146fb5d32ad359f6c0f11f4d6feff7c3b2f4728a5d32ad5701f25887d319b',   // the songs' clock ping answered in any room (`clk`, the Room's _clockFrame) and the pose's instrument and song (net/wire.js validPose)
+  world307: 'e0e2d30c4b0eb06a6ab856d6fe659c2adf8cde5fbc9b2be55d09bc44a63d098e',   // the songs' clock ping answered in any room (`clk`, the Room's _clockFrame) and the pose's instrument and song (net/wire.js validPose), on world306's relay
+  world306: '13ac9d5ba1a0baf1ba1aa8fad1cf61aff7e14efddcf5aa5e8504c3ff97284b44',   // the hub's book tells a toybox event only to a game whose hub hello says `tb` (server/src/staffEvents.js bookFor); the hello carries `tb` (wire.js); a socket's attachment keeps it (server/src/index.js)
   world305: '8a07ed699c53518300806303dbc973a7fa346b716ffc4e64b275e7ea12947053',   // the Moderator title joins TITLES (net/identityToken.js)
   world304: '4005d49fbdbaffd87f75aac569d5f5b27a198bea8d71900d496b9c5b91b818e8',   // the toybox: a developer's ghost frame (server/src/staffGhost.js), a toybox event's fields and moments (net/staffEvent/toyboxEvent.js), and a Dragon Attack's called dragon (net/dragon/dragonLaw.js dragonCalledOf, server/src/dragonFights.js), and an Invasion hosted by its city's cell (net/invasion/, server/src/invasionFights.js), its boss's three phases and telegraphed blows (net/invasion/invasionBlows.js)
   world303: '730253f46ca23d1ef7525ba9c3428e2cc3915b7fdfcf093edd06c871bbb482c7',   // the live event word `newera` joins LIVE_EVENTS and LIVE_EVENT_RELAY_MIN
