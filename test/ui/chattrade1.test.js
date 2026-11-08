@@ -46,7 +46,7 @@ test('CHAT-TRADE tabs: Trade and LFG ride rooms of their own and stand OFF the b
   assert.equal(log.select('trade'), true);
   log.setShown('trade', false);
   assert.equal(log.active, 'world', 'a tab left hands the front to the first still on the bar');
-  assert.equal(PREF_DEFAULTS.chatTrade, false);
+  assert.equal(PREF_DEFAULTS.chatTrade, true, 'TRADE-FOR-ALL: every player starts in the Trade channel');
   assert.equal(PREF_DEFAULTS.chatLfg, false);
   for (const k of ['chatTrade', 'chatLfg']) assert.ok(ONLINE_PLAYERS_OWN_PREFS.includes(k), `${k}: the player's own online`);
   assert.ok(CHANNEL_COLOURS.trade && CHANNEL_COLOURS.lfg, 'a colour each');

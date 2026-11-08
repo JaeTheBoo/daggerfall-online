@@ -110,9 +110,10 @@ export const PREF_DEFAULTS = Object.freeze({
   chatLang: '',
   chatChannelColours: true,
   chatPingSound: true,
-  // CHAT-TRADE (2026-10-14): the Trade and LFG channels this player joined (/join, /leave) - off until they choose one,
-  // so a player who never does sees no new tab.
-  chatTrade: false,
+  // CHAT-TRADE (2026-10-14): the Trade and LFG channels this player joined (/join, /leave). TRADE-FOR-ALL (2026-11-08):
+  // the Trade tab is on the bar for every player from the start (/leave trade or the Settings' Chat card takes it off,
+  // and that choice is kept); LFG stays off until they join it.
+  chatTrade: true,
   chatLfg: false,
   // STAFF-CHAT-RED (2026-10-23): the voice an
   // Admin's chat lines go out in - 'me' (as themselves) or 'red' (each as /red would say it, net/chatVoice.js) - kept
