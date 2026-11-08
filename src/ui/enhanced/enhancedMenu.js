@@ -5389,7 +5389,7 @@ function statsMaster(detail, m) {
       if (sk.mastered) side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
       else if (sk.candidate) {
         const b = el('button', 'act primary px-mbtn', t('pause.master.master', 'Master'));
-        b.onclick = () => askCard(sk.rows, () => { _masterNote = ms.master(sk.id).text; render(); });
+        b.onclick = () => askCard(sk.rows, () => { ms.master(sk.id).then((r) => { _masterNote = r.text; render(); }); });
         side.append(b);
       } else side.append(el('span', 'px-mtag', sk.why));
       const body = el('div', 'px-mbody');

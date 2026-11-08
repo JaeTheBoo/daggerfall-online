@@ -770,7 +770,7 @@ test('AUDIT SCHOOLS L4 8 / L5 H3: THE ENHANCED MODEL - each path names its two s
   const m = fam(mage([ALT, RES, MYS], 100));
   assert.deepEqual(m.paths.filter((p) => p.state === 'open').map((p) => [p.id, p.pairText]), [['riftwalker', 'Alteration and Mysticism'], ['warden', 'Alteration and Restoration'], ['necromancer', 'Restoration and Mysticism']]);
   assert.equal(m.possible, true);
-  const r = m.paths.find((p) => p.id === 'warden').choose();
+  const r = await m.paths.find((p) => p.id === 'warden').choose();
   assert.equal(r.ok, true);
   const chosen = fam(pathMage('warden', 100));
   assert.deepEqual([chosen.held.id, chosen.paths[0].state, chosen.paths[0].pairText], ['warden', 'chosen', 'Alteration and Restoration']);

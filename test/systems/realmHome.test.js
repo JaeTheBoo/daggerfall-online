@@ -1,6 +1,7 @@
 // The page's half of a realm character's home (src/systems/realmHome.js), over a fake home socket: the boot's hello,
 // the checkpoints in parts and their answers, the device's copy of what the home has not answered, the commit's word,
-// the drops and the hello again, the lent lease, the leave and the page's switch (src/scenes/realmHomeHost.js).
+// the drops and the hello again, the lent lease, the realm acts and the server's fields, the leave and the page's switch
+// (src/scenes/realmHomeHost.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
@@ -8,8 +9,11 @@ import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
 import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD, realmSaveWithHeld, readStranded, realmStrandedText } from '../../src/systems/realmSaves.js';
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
-  HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS,
+  HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS, ACT_ANSWER_MS,
 } from '../../src/systems/realmHome.js';
+import { ACT_FRAME_MAX } from '../../src/net/realm/actKinds.js';
+import { doAct } from '../../src/systems/realmActs.js';
+import { SKILL_NAMES } from '../../src/systems/skills.js';
 import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
@@ -83,6 +87,9 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
     /** sockets opened while this is set stay opening until the test calls their `onopen` */ holdOpen: false,
     /** @type {number | null} the lend the home has out */ lent: null,
     /** @type {string[]} */ kept: [],
+    /** @type {(f: any) => any} the judge's answer to an act, as the home hands it on in its `did` */
+    judge: (/** @type {any} */ _f) => ({ ok: true, set: {} }),
+    /** @type {Record<string, unknown> | null} the server's fields a checkpoint's answer tells the page */ ckSet: null,
     last: () => home.sockets.at(-1),
     /** @type {any} */ WS: null,
   };
@@ -133,8 +140,9 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       if (once || home.refuse) { ws.say({ t: 'no', why: once ?? home.refuse, n: f.n }); return; }
       home.text = t;
       home.kept.push(t);
-      ws.say({ t: 'ckd', n: f.n });
-    } else if (f.t === 'lend') {
+      ws.say({ t: 'ckd', n: f.n, ...(home.ckSet ? { set: home.ckSet } : {}) });
+    } else if (f.t === 'do') ws.say({ t: 'did', n: f.n, ...home.judge(f) });
+    else if (f.t === 'lend') {
       if (home.refuseLend) ws.say({ t: 'no', why: home.refuseLend, n: f.n });
       else { home.lent = f.n; ws.say({ t: 'lent', n: f.n, lease: home.lease, seq: home.seq }); }
     } else if (f.t === 'acted') {
@@ -1520,4 +1528,103 @@ test("a checkpoint of the save just written reads its idle key off the save, not
   assert.ok(sent() > before, 'a changed save goes');
   assert.equal(JSON.parse(home.text).goldPieces, 11);
   assert.equal(parsed, 0, "no checkpoint parsed its save's text for its idle key");
+});
+
+test("a realm act goes right after a checkpoint of the save as it stands, and the home's did answers it", async () => {
+  const { home, s } = await booted();
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });
+  home.judge = (/** @type {any} */ f) => ({ ok: true, set: { masteredSkills: [f.a.id] } });
+  assert.deepEqual(await s.act('master', { id: 3 }), { ok: true, set: { masteredSkills: [3] } });
+  const frames = home.got.filter((f) => f.t !== 'hello');
+  assert.deepEqual(frames.map((f) => f.t), ['ck', 'do']);
+  assert.deepEqual(frames[1], { t: 'do', n: 1, k: 'master', a: { id: 3 } });
+  assert.equal(JSON.parse(home.text).level, 9, 'the judge reads the save as it stood');
+  assert.equal((await s.act('master', { id: 4 })).ok, true);
+  assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1, 2], 'each act its own number');
+  home.judge = () => ({ ok: false, why: 'Master Skills is off.' });
+  assert.deepEqual(await s.act('master', { id: 3 }), { ok: false, why: 'Master Skills is off.' });
+  home.judge = () => ({ ok: true, set: [1] });
+  assert.deepEqual(await s.act('master', { id: 3 }), { ok: true, set: {} }, 'a set that is no record sets nothing');
+});
+
+test("an act asked while a checkpoint waits on its answer goes right after the next checkpoint's parts", async () => {
+  const { home, s } = await booted();
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });
+  home.hold.add('ck');
+  const first = s.checkpoint(saveOf({ level: 8 }));
+  await flush();
+  const act = s.act('arcanePath', { id: 'warden' });
+  await flush();
+  assert.deepEqual(home.got.filter((f) => f.t !== 'hello').map((f) => f.t), ['ck'], 'the act waits for its checkpoint');
+  home.hold.delete('ck');
+  for (const f of home.got.filter((g) => g.t === 'ck')) home.last().send(JSON.stringify(f));
+  assert.equal((await first).ok, true);
+  assert.equal((await act).ok, true);
+  assert.deepEqual(home.got.filter((f) => f.t !== 'hello').map((f) => `${f.t}${f.n}`), ['ck1', 'ck1', 'ck2', 'do1']);
+  assert.equal(JSON.parse(home.text).level, 9);
+});
+
+test('an act held behind a checkpoint the home holds back still goes, on the save the home holds', async () => {
+  const { home, s } = await booted();
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });
+  home.hold.add('ck');
+  s.checkpoint(saveOf({ level: 8 }));
+  await flush();
+  const act = s.act('master', { id: 3 });
+  await flush();
+  home.hold.delete('ck');
+  home.refuseOnce.push('held');
+  for (const f of home.got.filter((g) => g.t === 'ck')) home.last().send(JSON.stringify(f));
+  assert.equal((await act).ok, true);
+  assert.deepEqual(home.got.filter((f) => f.t !== 'hello').map((f) => `${f.t}${f.n}`), ['ck1', 'ck1', 'do1']);
+});
+
+test('an act the home leaves unanswered is a timeout; one asked with the socket away, or too long, is never sent', async () => {
+  const { home, s, clk } = await booted();
+  home.hold.add('do');
+  const p = s.act('master', { id: 3 });
+  await flush();
+  assert.equal(await settled(p), 'pending');
+  await clk.run(ACT_ANSWER_MS);
+  assert.deepEqual(await p, { ok: false, why: 'timeout' });
+  assert.deepEqual(await s.act('master', { id: 'x'.repeat(ACT_FRAME_MAX) }), { ok: false, why: 'too-large' });
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 1);
+  const waiting = s.act('master', { id: 4 });
+  await flush();
+  home.last().drop();
+  assert.deepEqual(await settled(waiting), { ok: false, why: 'offline' }, 'the socket dropped under it');
+  assert.deepEqual(await settled(s.act('master', { id: 3 })), { ok: false, why: 'offline' });
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 2);
+});
+
+test('no act while the lease is lent for another', async () => {
+  const { home, s } = await booted();
+  home.hold.add('lend');
+  s.transact(async () => ({ ok: true }));
+  await flush();
+  assert.deepEqual(await s.act('master', { id: 3 }), { ok: false, why: 'busy' });
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 0);
+});
+
+test("the server's fields a checkpoint's answer tells reach the player, and the world's session is the acts' door", async () => {
+  const home = fakeHome();
+  const boot = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
+  const skills = Array(35).fill(30);
+  skills[3] = 100;
+  const entity = { _online: true, arcanePath: 'nonsense', masteredSkills: [], loanAmnesty: 0, career: { primarySkills: [3], majorSkills: [], minorSkills: [] }, skills, skillUses: Array(35).fill(5) };
+  const s = createRealmSession({ io: null, id: ID, lease: boot.lease, seq: boot.seq, gzip: boot.gzip, onLost: () => {} }, { entity });
+  home.ckSet = { arcanePath: null, masteredSkills: [1, 'x', 2], loanAmnesty: 2, goldPieces: 9e9 };
+  assert.equal((await s.checkpoint(saveOf())).ok, true);
+  assert.deepEqual([entity.arcanePath, entity.masteredSkills, entity.loanAmnesty, 'goldPieces' in entity], [null, [1, 2], 2, false]);
+  home.ckSet = null;
+  home.judge = (/** @type {any} */ f) => ({ ok: true, set: { masteredSkills: [1, 2, f.a.id] } });
+  assert.deepEqual(await doAct(entity, 'master', { id: 3 }), { ok: true, text: `${SKILL_NAMES[3]} mastered: it can now pass 100.` });
+  assert.deepEqual([entity.masteredSkills, entity.skillUses[3]], [[1, 2, 3], 0]);
+  assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => [f.k, f.a]), [['master', { id: 3 }]]);
+  // a join's session: the acts run on the page, as before
+  createRealmSession({ io: null, id: ID, lease: 'L9', seq: 1, gzip: false, onLost: () => {} });
+  const offline = { ...entity, masteredSkills: [], skillUses: Array(35).fill(5) };
+  assert.equal((await doAct(offline, 'master', { id: 3 })).ok, true);
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 1, 'nothing more asked of the home');
+  await s.leave();
 });

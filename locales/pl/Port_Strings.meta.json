@@ -13326,8 +13326,8 @@
  },
  "pause.master.askBody": {
   "en": "b90316f0933c",
-  "tr": "ef979d77457c",
-  "by": "claude-in-session"
+  "tr": "10784ff70d75",
+  "by": "human"
  },
  "pause.master.askTitle": {
   "en": "a85e3094286f",
@@ -15407,6 +15407,21 @@
  "quest.remain.min": {
   "en": "a47d8efbcf4d",
   "tr": "a47d8efbcf4d",
+  "by": "claude-in-session"
+ },
+ "realm.act.away": {
+  "en": "035049fe75d6",
+  "tr": "4ae912492f10",
+  "by": "claude-in-session"
+ },
+ "realm.act.done": {
+  "en": "e2bcda84facb",
+  "tr": "a5012390703e",
+  "by": "claude-in-session"
+ },
+ "realm.act.refused": {
+  "en": "f508e48d0bce",
+  "tr": "7a34a57e6a7f",
   "by": "claude-in-session"
  },
  "realm.home.inLine": {

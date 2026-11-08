@@ -190,6 +190,13 @@ hears the tombstone. The Roll's read and claim borrow the lease the same way (`n
 runs out after a minute, past the home's 30-second wait for a page. So a page that drops during an act finds the
 character let go, and its next hello checks the character out again, the act's record with it.
 
+**The acts the server judges.** A mastery, a path, a reset or a swap goes through `doAct` (`src/systems/realmActs.js`).
+With no home, its rule runs on the page at once. Through a home, the page asks only what its rule allows. The session
+sends what waits as a checkpoint, then `do`, and waits 8 seconds for `did`. While a lend is out, it answers `busy`
+and sends nothing. On a yes, the rule runs on the page too, for the fields the page owns, such as a reset's gold.
+Then the fields in the answer's `set` are written into the live character (`serverFields.js` `applyServerFields`), as
+are those a `ckd` carries. On a no, the player reads the rule's words, the server's `why`, or a short line.
+
 **The load bots** play through homes with `--home 1`, the fleet's default (`tools/loadFleet.mjs`; `tools/loadHarness.mjs`
 takes it too). A kept bot boots its character through its home, as a page does. A local stand then gives the relay
 `CHAR_HOME`, a throwaway `VAULT_KEY` and `VAULT_URL`, and gives the account service the key. The cheat bots boot a

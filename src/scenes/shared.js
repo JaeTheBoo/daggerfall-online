@@ -51,10 +51,10 @@ import { expandRowValues } from '../systems/quest/questMacros.js';   // MACRO-3:
 // box are still this file's - the seam takes them and uses them - so
 // nothing about the old skin is decided in a UI module.
 import { announceSkillRaise, announceMastery, announceSkillMilestone } from '../ui/levelUp/levelNotice.js';
-import { masterSkillsBoxDue, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTER_SKILLS_DECLINED_TEXT, MASTER_SKILLS_INTRO_ROWS, nextMasteryChoice, masteryChoiceRows, masterSkill } from '../systems/masterSkills.js';   // SOFTCAP3/4
-import { nextPathChoice, pathChoices, pathChoiceRows, pathsOpenRows, choosePath, pathDeclinedText, pathDeclinedGrowthText } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation's one ask - GROWTH4: its words, the Growth tab's where it stands
-import { nextMartialChoice, martialChoices, martialChoiceRows, martialOpenRows, chooseMartialPath, martialDeclinedText, martialDeclinedGrowthText } from '../systems/martialPaths.js';   // MARTIAL1: the martial specialisation's one ask
-import { computeEntityMods } from '../systems/entityMods.js';   // AUDIT SPEC-RESET L1-3: a chosen path's stats now, not at the next round
+import { masterSkillsBoxDue, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTER_SKILLS_DECLINED_TEXT, MASTER_SKILLS_INTRO_ROWS, nextMasteryChoice, masteryChoiceRows } from '../systems/masterSkills.js';   // SOFTCAP3/4
+import { nextPathChoice, pathChoices, pathChoiceRows, pathsOpenRows, pathDeclinedText, pathDeclinedGrowthText } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation's one ask - GROWTH4: its words, the Growth tab's where it stands
+import { nextMartialChoice, martialChoices, martialChoiceRows, martialOpenRows, martialDeclinedText, martialDeclinedGrowthText } from '../systems/martialPaths.js';   // MARTIAL1: the martial specialisation's one ask
+import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
 import { DOOR_SPELL_TEXT, castBySkeletonKey } from '../systems/mysticism.js';   // X1: the door-spell alert lines; D9: Open.CheckCastByItem
 import { raiseSkills } from '../systems/advancement.js';   // AUDIT 23 (entity-1): the rest-end raise
 import { tickPlayerMinutes, runMagicRoundsFor, worldMinutes, skyMinutes, setWorldMinutes, ownMinutes, advanceOwnMinutes, tickInFlight, MINUTES_PER_DAY, CLASSIC_MINUTES_PER_SECOND, sharedClockOn } from '../systems/worldTick.js';
@@ -1679,7 +1679,7 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
     const intro = due === 'info' ? [...MASTER_SKILLS_INTRO_ROWS] : [];
     if (due === 'info') entity.masterSkillsInfoSeen = true;
     ask([...intro, ...masteryChoiceRows(entity, pick, SKILL_NAMES)],
-      () => { const r = masterSkill(entity, pick, SKILL_NAMES); say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); },
+      () => { doAct(entity, 'master', { id: pick }).then((r) => { say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); }); },
       () => say(`You can still master ${SKILL_NAMES[pick]} later in your skill screen.`));
   } else if (due === 'info') {
     entity.masterSkillsInfoSeen = true;
@@ -1704,7 +1704,7 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
       if (open.length > 1) ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true });   // GROWTH4: the enhanced skin's guide is the Growth tab's
       else {
         ask(pathChoiceRows(entity, path.id),
-          () => { const r = choosePath(entity, path.id); say(r.text); if (r.ok) { computeEntityMods(entity); audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); } },
+          () => { doAct(entity, 'arcanePath', { id: path.id }).then((r) => { say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); }); },
           () => say(isEnhanced() ? pathDeclinedGrowthText() : pathDeclinedText()));
       }
     } else {
@@ -1718,7 +1718,7 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
         if (open.length > 1) ask(martialOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true });
         else {
           ask(martialChoiceRows(entity, martial.id),
-            () => { const r = chooseMartialPath(entity, martial.id); say(r.text); if (r.ok) { computeEntityMods(entity); audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); } },
+            () => { doAct(entity, 'martialPath', { id: martial.id }).then((r) => { say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); }); },
             () => say(isEnhanced() ? martialDeclinedGrowthText() : martialDeclinedText()));
         }
       }

@@ -30036,8 +30036,8 @@
  },
  "pause.master.askBody": {
   "en": "b90316f0933c",
-  "tr": "59239b08139c",
-  "by": "claude-in-session"
+  "tr": "f24aac058641",
+  "by": "human"
  },
  "pause.master.askTitle": {
   "en": "a85e3094286f",
@@ -37302,6 +37302,21 @@
  "raid.wave": {
   "en": "f5ad34188f63",
   "tr": "bebe54ef4a56",
+  "by": "claude-in-session"
+ },
+ "realm.act.away": {
+  "en": "035049fe75d6",
+  "tr": "95a792cbed09",
+  "by": "claude-in-session"
+ },
+ "realm.act.done": {
+  "en": "e2bcda84facb",
+  "tr": "791f4d901a1f",
+  "by": "claude-in-session"
+ },
+ "realm.act.refused": {
+  "en": "f508e48d0bce",
+  "tr": "4063ff26932d",
   "by": "claude-in-session"
  },
  "realm.held.budget": {

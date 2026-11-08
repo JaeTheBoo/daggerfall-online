@@ -12,6 +12,9 @@ import { DEFAULT_SERVER } from '../net/online.js';
 import { getPref } from '../systems/uiPrefs.js';
 import { setLoadingLine, loadingLineNow } from '../ui/loadingScreen.js';
 import { t } from '../systems/textManager.js';
+import { playerEntity } from '../characters/playerEntity.js';
+import { applyServerFields } from '../systems/serverFields.js';
+import { setActHome } from '../systems/realmActs.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -70,14 +73,21 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
 
 /**
  * The world's session over the booted character: the home's, over the socket its boot opened, for a home's boot; else
- * the realm session (realmSaves.js createRealmSession) under the join's lease.
+ * the realm session (realmSaves.js createRealmSession) under the join's lease. A home's session judges the realm acts
+ * (systems/realmActs.js) and writes the server's fields into the player as the home tells them.
  * @param {any} o
+ * @param {{ entity?: any }} [at]
  */
-export function createRealmSession(o) {
+export function createRealmSession(o, { entity = playerEntity } = {}) {
   const boot = homeBoots.get(o?.lease);
-  if (!boot) return joinSession(o);
+  if (!boot) {
+    setActHome(null);
+    return joinSession(o);
+  }
   homeBoots.delete(o.lease);
   const s = boot.home({ onLost: o.onLost });
+  s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
+  setActHome(s);
   homeSessions.set(o.lease, s);
   return s;
 }
