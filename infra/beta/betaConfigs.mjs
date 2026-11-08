@@ -5,6 +5,7 @@
 // The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from '../../tools/lib/isMain.mjs';
+import { HOME_DOOR_MODES } from '../../src/net/realm/vaultWire.js';
 
 const blank = (s, re) => s.replace(re, (_, name) => `${name} = ""`);
 const toBeta = (s) =>
@@ -19,16 +20,17 @@ export const BETA_GS = 'wss://beta-gs.daggerfalljs.dev';
 
 /**
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
- * list blank, and the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
- * beta opens nowhere else.
- * @param {string} toml
+ * list blank, the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
+ * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
+ * @param {string} toml @param {{ door?: string }} [opts]
  */
-export function betaAccountToml(toml) {
+export function betaAccountToml(toml, { door = 'refuse' } = {}) {
+  if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
-  return a.replace(/^\[vars\]$/m, '[vars]\nGS_GRANT_AUDIENCE = "beta"');
+  return a.replace(/^\[vars\]$/m, `[vars]\nGS_GRANT_AUDIENCE = "beta"\nHOME_DOOR = "${door}"`);
 }
 
 /**
@@ -47,8 +49,10 @@ export function betaRelayToml(toml, pub, { gsFoes = true } = {}) {
 }
 
 if (isMain(import.meta.url)) {
-  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'));
+  const door = process.env.HOME_DOOR || 'refuse';
+  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door });
   writeFileSync('server-account/wrangler.beta.toml', a);
+  console.log(`-- the homes' door: ${door}`);
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = (?!""$).*$/gm);
   let left = live(a);
 

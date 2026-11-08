@@ -1,11 +1,10 @@
-// The game server: the process that becomes the authority. A player connects to /play, proves
-// who they are with the identity token the relay already checks, and joins one room. Every
-// room steps 20 times a second (tick.js). Run it with `node game-server/src/gameServer.js`. With
-// ARENA2_PATH set it builds each dungeon's level from the game's files (levels.js); a room it
-// cannot build reads its walls from game-server/places/, or from GS_PLACES when it is set. A realm
-// character's stats come from its record on the account service (GS_ACCOUNT_URL), not the client.
-// GS_WORKERS room workers hold the rooms (pool.js), half the machine's threads unless it is set;
-// GS_WORKERS=0 holds them all on this thread. GS_HOST names the one address to listen on.
+// The game server: the process that becomes the authority. A player connects to /play, proves who they are with the
+// identity token the relay already checks, and joins one room. Every room steps 20 times a second (tick.js). Run it
+// with `node game-server/src/gameServer.js`. With ARENA2_PATH set it builds each dungeon's level from the game's files
+// (levels.js); a room it cannot build reads its walls from game-server/places/, or from GS_PLACES when it is set. A
+// realm character's stats come from its record, not the client: the save its home on the relay holds (GS_HOME_URL),
+// else the account service's (GS_ACCOUNT_URL). GS_WORKERS room workers hold the rooms (pool.js), half the machine's
+// threads unless it is set; GS_WORKERS=0 holds them all on this thread. GS_HOST names the one address to listen on.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -183,8 +182,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const publicKey = await importPublicKeyB64(raw, { subtle });
   const workers = workersFromEnv(process.env.GS_WORKERS);
   const arena2 = process.env.ARENA2_PATH || null;
-  const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE };
-  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, arena2, log: console.log }) };
+  const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null };
+  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const vitals = vitalsFromEnv(process.env.GS_VITALS);
@@ -203,7 +202,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const passKey = process.env.GS_PASS_KEY || null;
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
-  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
+  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
     gs.close()

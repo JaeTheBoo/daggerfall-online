@@ -2,6 +2,7 @@
 // The homes' measure, read from the relay's journal: where each character's page differed from the copy its home owns
 // (server/src/characterHome.js `_measure`), group by group and key by key, and what the game server told the homes.
 // A key's state is the last line said of it: open while its last line is a difference, closed once it agrees again.
+// The homes' door is counted too, from the relays' journal and the account service's (dfo-beta-accounts, on the VPS).
 //
 //   journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 //   ... | node tools/ownDigest.mjs --json        the digest as JSON
@@ -19,6 +20,12 @@ const OWN = /(?:^|\s)own: /;
 const HOLDS = /(?:^|\s)own: (\S+) (\S+) (\S+): the server holds (-?\d+), the page (-?\d+)\s*$/;
 const MORE = /(?:^|\s)own: (\S+) (\S+): (\d+) more differences\s*$/;
 const AGREES = /(?:^|\s)own: (\S+) (\S+) (\S+): agrees again\s*$/;
+const DOOR = /(?:^|\s)homes: /;
+const JOINED = /(?:^|\s)homes: (\S+) joined by a tab(?:, its home's lease taken after (\d+) s)?\s*$/;
+const SAVED = /(?:^|\s)homes: (\S+) saved by a tab at (\d+)\s*$/;
+const JOIN_REFUSED = /(?:^|\s)homes: (\S+) join by a tab refused\s*$/;
+const SAVE_REFUSED = /(?:^|\s)homes: (\S+) save by a tab refused at (\d+)\s*$/;
+const COPY = /(?:^|\s)own: (\S+) device copy (played|set aside): (.+?)\s*$/;
 const LEFT =
   /(?:^|\s)own: (\S+) left after (\d+) events from the game server \(loot (\d+), use (\d+), kill (\d+), death (\d+)\), (\d+) differences open\s*$/;
 
@@ -34,6 +41,19 @@ export function ownDigestOf(lines) {
   const chars = new Map();
   const unread = [];
   let read = 0;
+  const door = {
+    joins: 0,
+    took: 0,
+    saves: 0,
+    around: new Set(),
+    joinsRefused: 0,
+    savesRefused: 0,
+    tried: new Set(),
+    played: 0,
+    aside: 0,
+    changed: 0,
+    groups: /** @type {Record<string, number>} */ ({}),
+  };
   const char = (/** @type {string} */ id) => {
     let t = chars.get(id);
     if (!t) {
@@ -43,7 +63,7 @@ export function ownDigestOf(lines) {
     return t;
   };
   for (const line of lines) {
-    if (!OWN.test(line)) continue;
+    if (!OWN.test(line) && !DOOR.test(line)) continue;
     let m;
     if ((m = HOLDS.exec(line))) {
       const t = char(m[1]);
@@ -59,6 +79,25 @@ export function ownDigestOf(lines) {
         t.keys.set(`${m[2]} ${m[3]}`, { g: m[2], k: m[3], open: false, own: was?.own ?? null, page: was?.page ?? null });
       }
       t.agreed++;
+    } else if ((m = JOINED.exec(line))) {
+      door.joins++;
+      if (m[2] != null) door.took++;
+      door.around.add(m[1]);
+    } else if ((m = SAVED.exec(line))) {
+      door.saves++;
+      door.around.add(m[1]);
+    } else if ((m = JOIN_REFUSED.exec(line))) {
+      door.joinsRefused++;
+      door.tried.add(m[1]);
+    } else if ((m = SAVE_REFUSED.exec(line))) {
+      door.savesRefused++;
+      door.tried.add(m[1]);
+    } else if ((m = COPY.exec(line))) {
+      if (m[2] === 'played') door.played++;
+      else door.aside++;
+      const gs = m[3] === 'no values' ? [] : m[3].split(', ');
+      if (gs.length) door.changed++;
+      for (const g of gs) door.groups[groupOf(g)] = (door.groups[groupOf(g)] ?? 0) + 1;
     } else if ((m = LEFT.exec(line))) {
       const [, id, n, loot, use, kill, death, open] = m;
       char(id).leaves.push({ events: +n, loot: +loot, use: +use, kill: +kill, death: +death, open: +open });
@@ -116,7 +155,15 @@ export function ownDigestOf(lines) {
       leaves.leaves++;
       for (const k of ['events', 'loot', 'use', 'kill', 'death', 'open']) leaves[k] += l[k];
     }
-  return { lines: read, characters, groups, leaves, unread };
+  const { around, tried, ...counts } = door;
+  return {
+    lines: read,
+    characters,
+    groups,
+    leaves,
+    door: { ...counts, characters: around.size, refusedCharacters: tried.size },
+    unread,
+  };
 }
 
 const signed = (/** @type {number} */ n) => (n > 0 ? `+${n}` : `${n}`);
@@ -144,6 +191,19 @@ export function ownDigestText(d, { all = false } = {}) {
   out.push(
     `Leaves: ${L.leaves}, after ${L.events} events from the game server ` +
       `(loot ${L.loot}, use ${L.use}, kill ${L.kill}, death ${L.death}), ${L.open} differences open`,
+  );
+  const D = d.door;
+  const changed = [...OWN_GROUPS, 'other']
+    .filter((g) => D.groups[g])
+    .map((g) => `${g} ${D.groups[g]}`)
+    .join(', ');
+  out.push(
+    `The door: ${D.joins} joins by a tab (${D.took} took a home's lease) and ${D.saves} saves by a tab, ` +
+      `${D.characters} characters; device copies ${D.played} played, ${D.aside} set aside, ` +
+      `${D.changed} changing values${changed ? ` (${changed})` : ''}`,
+  );
+  out.push(
+    `The door refused: ${D.joinsRefused} joins and ${D.savesRefused} saves by a tab, ${D.refusedCharacters} characters`,
   );
   const open = d.characters.filter((t) => t.open.length || Object.keys(t.more).length);
   out.push(`Characters with a difference open: ${open.length}`);

@@ -11,6 +11,7 @@ import {
   ownDiff,
   ownModesOf,
   ownModeRefusal,
+  ownGroupsApart,
   pieceKeyOf,
   OWN_GROUPS,
   OWN_DIFF_MAX,
@@ -185,4 +186,11 @@ test('owned copy: the hub takes only a setting the homes read in full, and says 
     assert.equal(ownModeRefusal(ok), null, ok);
   for (const bad of ['', 'enforce', 'gold', 'purse:measure', 'gold:loud', 'gold:measure:page', 'measure,', null])
     assert.match(String(ownModeRefusal(bad)), /^ownMode is page or measure, or group:mode pairs between commas \(gold, items/, String(bad));
+});
+
+test("ownGroupsApart: the value groups two saves differ in, in the groups' order; a field outside them is none", () => {
+  const held = { goldPieces: 10, level: 2, spells: [3], items: [{ templateIndex: 4, material: 1 }] };
+  assert.deepEqual(ownGroupsApart(held, { ...held, place: 'Wayrest', position: [1, 2, 3] }), []);
+  assert.deepEqual(ownGroupsApart(held, { ...held, spells: [3, 4], goldPieces: 11 }), ['gold', 'spells']);
+  assert.deepEqual(ownGroupsApart(held, { ...held, items: [], level: 3 }), ['items', 'level']);
 });

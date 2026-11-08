@@ -13,6 +13,7 @@ import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 import { recordCompanions } from './allyBlows.js';
+import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -26,6 +27,8 @@ const RECORDS_KEPT = 256;
 export const SEAT_WAIT_MS = 3000;
 /** A read the hello stopped waiting for goes on this long, so a late answer still reaches the seat. */
 export const SEAT_LATE_MS = 30_000;
+/** A hello waits this long for the character's home on the relay, then reads the account service's record. */
+export const SEAT_HOME_WAIT_MS = 1500;
 const LATE = Symbol('late');
 const UNREACHED = Symbol('unreached');
 
@@ -112,26 +115,64 @@ export function boundStats(claim, record) {
 }
 
 /**
- * Reads a seat from the account service: `/v1/gs/seat` with the player's own token. A record is
- * restored once a save number and kept, so a player who moves room is not restored again.
- * When the service is not reached, the record kept for the character stands. A refusal or another
- * error answer stands none, and says `refused`: a client can make the service refuse its read, and
- * the record kept may be older than the realm's. A read past `waitMs` answers what it has at once
- * and hands the answer in later as `late`, once the service answers.
- * Null when the service is not reached or has no record for the token, and none is kept.
+ * Reads a seat's record with the player's own token: from the character's home on the relay (`homeUrl`) while it holds
+ * the character, since its save is the newest, else from the account service's `/v1/gs/seat`. A record is restored once
+ * a save and kept, so a player who moves room is not restored again. A seat in a player's house asks the service too,
+ * for the pieces taken out of it. When the service is not reached, the record kept stands. A refusal stands none and
+ * says `refused`: a client can make the service refuse its read, and the record kept may be older than the realm's. A
+ * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record.
  */
-export function createSeatSource({ url, arena2 = null, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
-  /** @type {Map<string, { seq: number, stats: object }>} */
+export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
+  /** @type {Map<string, { seq: number, rev?: string, stats: object }>} */
   const records = new Map();
+  /** Keeps a record as the character's newest, and answers its stats. */
+  const hold = (character, entry) => {
+    records.delete(character);
+    records.set(character, entry);
+    if (records.size > RECORDS_KEPT) records.delete(records.keys().next().value);
+    return entry.stats;
+  };
   /** Keeps a restored record unless a newer save of the character is kept already, and answers the newest. */
   const keep = (character, seq, stats) => {
     const newest = records.get(character);
     if (newest && newest.seq > seq) return newest.stats;
     if (!stats) return null;
-    records.delete(character);
-    records.set(character, { seq, stats });
-    if (records.size > RECORDS_KEPT) records.delete(records.keys().next().value);
-    return stats;
+    return hold(character, { seq, stats });
+  };
+  const restored = async (ci, text) => {
+    const read = await recordStats(text, { arena2 });
+    if (read?.spells.dropped || read?.spells.held) log(`seat: ${ci}'s record: ${read.spells.dropped} spells dropped, ${read.spells.held} held to the spell maker's limits`);
+    return read;
+  };
+  /**
+   * The home's record, kept by the revision the home names its save by, or null: no home holds the character, none
+   * answered in time, or its save does not read. Its number is the vault's the save stands on, so a later answer of
+   * the service replaces it only once a newer save landed there.
+   */
+  const fromHome = async (tok, ci, kept) => {
+    let answer = null;
+    try {
+      const res = await fetch(`${homeUrl}${GS_REC_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}) }),
+        signal: globalThis.AbortSignal.timeout(SEAT_HOME_WAIT_MS),
+      });
+      // a relay without homes answers 404, and the service's record is then the only one
+      if (!res.ok) {
+        if (res.status !== 404) log(`seat: the home answered ${res.status}`);
+        return null;
+      }
+      answer = await res.json();
+    } catch (e) {
+      log(`seat: the home is not reached (${e?.message ?? e})`);
+      return null;
+    }
+    if (answer?.held !== true || !Number.isSafeInteger(answer.seq) || typeof answer.rev !== 'string') return null;
+    if (kept?.rev === answer.rev) return hold(ci, { seq: answer.seq, rev: answer.rev, stats: kept.stats });
+    if (typeof answer.save !== 'string') return null;
+    const read = await restored(ci, answer.save);
+    return read ? hold(ci, { seq: answer.seq, rev: answer.rev, stats: read }) : null;
   };
   const ask = async (tok, ci, home, kept) => {
     let answer = null;
@@ -157,16 +198,12 @@ export function createSeatSource({ url, arena2 = null, fetch = globalThis.fetch,
       const newest = records.get(ci);
       if (newest && newest.seq >= answer.seq) record = newest.stats;
       else if (kept?.seq === answer.seq) record = kept.stats;
-      else if (typeof answer.save === 'string') {
-        const read = await recordStats(answer.save, { arena2 });
-        if (read?.spells.dropped || read?.spells.held) log(`seat: ${ci}'s record: ${read.spells.dropped} spells dropped, ${read.spells.held} held to the spell maker's limits`);
-        record = keep(ci, answer.seq, read);
-      }
+      else if (typeof answer.save === 'string') record = keep(ci, answer.seq, await restored(ci, answer.save));
     }
     return { record, hidden: Array.isArray(answer.hidden) ? answer.hidden.filter((k) => typeof k === 'string') : null };
   };
-  return async (tok, ci, home = null) => {
-    const kept = ci ? records.get(ci) : null;
+  /** The service's read, waited on for `waitMs` at most. */
+  const fromService = async (tok, ci, home, kept) => {
     const asked = ask(tok, ci, home, kept);
     let timer = null;
     const waited = new Promise((resolve) => (timer = setTimeout(resolve, waitMs, LATE)));
@@ -176,5 +213,14 @@ export function createSeatSource({ url, arena2 = null, fetch = globalThis.fetch,
     if (first === UNREACHED) return held;
     if (first !== LATE) return first;
     return { record: held?.record ?? null, hidden: null, late: asked.then((answer) => (answer === UNREACHED ? null : answer), () => null) };
+  };
+  return async (tok, ci, home = null) => {
+    const kept = ci ? records.get(ci) : null;
+    if (!homeUrl || !ci) return fromService(tok, ci, home, kept);
+    // the pieces taken out of a player's house are the service's alone, so a seat in one asks it beside the home
+    const beside = home ? fromService(tok, ci, home, kept) : null;
+    const record = await fromHome(tok, ci, kept);
+    if (!record) return beside ?? fromService(tok, ci, home, kept);
+    return { record, hidden: beside ? ((await beside)?.hidden ?? null) : null };
   };
 }

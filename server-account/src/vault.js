@@ -73,6 +73,11 @@ export function vaultKeyOk(/** @type {any} */ env, /** @type {string | null} */ 
   return want.length > 0 && typeof got === 'string' && timingSafeEqual(enc.encode(got), enc.encode(want));
 }
 
+/** The homes' door where homes run (VAULT_KEY set): `refuse`, unless HOME_DOOR says `measure` (vaultWire.js
+ *  HOME_DOOR_MODES). Null where no home runs, so nothing is logged or refused there. */
+export const homeDoorOf = (/** @type {any} */ env) =>
+  String(env?.VAULT_KEY ?? '') ? (env?.HOME_DOOR === 'measure' ? 'measure' : 'refuse') : null;
+
 /**
  * The door: `read()` reads the request's body within VAULT_BODY_MAX (null past it), once the key has been asked.
  * Answers `{ status, body }`.
@@ -115,7 +120,7 @@ export async function vaultDoor(ctx, env, path, request, read) {
 /**
  * A CHECKOUT: the character the player's identity token names, taken as a join takes it (realm.js joinRealm: a new lease,
  * the next epoch, the account's other characters let go) and handed over with its save. Answers `{ id, player, lease,
- * epoch, seq, save, summary }` - `save` null for a character whose first save never landed - or `{ error }`.
+ * epoch, seq, door, save, summary }` - `door` homeDoorOf's, `save` null before a first save - or `{ error }`.
  * While another of the account's characters is in a home, it answers `{ error: 'others', others }` and joins nothing:
  * that home holds saves it confirmed, so it commits and lets go first. `force` true takes the character all the same.
  * @param {any} ctx @param {any} env @param {any} body `{ tok, id, force? }`, `id` the home's own character
@@ -152,7 +157,7 @@ export async function vaultCheckout(ctx, env, body) {
   if (!row) return { error: 'stale' };
   const record = await recordOf(ctx, row);
   if ('error' in record) return record;
-  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, seq: row.seq, ...record };
+  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, seq: row.seq, door: homeDoorOf(env), ...record };
 }
 
 /** A row's save text and summary: `save` null for a character whose first save never landed. */

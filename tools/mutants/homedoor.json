@@ -1,0 +1,409 @@
+[
+  {
+    "name": "HOMEDOOR-join-never-refused",
+    "file": "server-account/src/realm.js",
+    "old": "if (around && door === 'refuse') {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-join-refusal-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "console.log(`homes: ${id} join by a tab refused`);",
+    "new": "",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-join-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "`homes: ${id} joined by a tab${",
+    "new": "`nothing: ${id} joined by a tab${",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-join-judges-a-new-character",
+    "file": "server-account/src/realm.js",
+    "old": "if (!r || !(r.bytes > 0)) return null;",
+    "new": "if (!r) return null;",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-join-lease-age-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "return { heldFor: r.leased && r.lease_home ? Math.max(0, nowS - (Number(r.lease_at) || nowS)) : null };",
+    "new": "return { heldFor: null };",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-save-never-refused",
+    "file": "server-account/src/realm.js",
+    "old": "if (door === 'refuse') {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-save-refusal-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "console.log(`homes: ${id} save by a tab refused at ${at.seq}`);",
+    "new": "",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-save-unsaid",
+    "file": "server-account/src/realm.js",
+    "old": "console.log(`homes: ${id} saved by a tab at ${at.seq}`);",
+    "new": "",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-first-save-judged",
+    "file": "server-account/src/realm.js",
+    "old": "if (epoch == null && door && at.seq > 1) {",
+    "new": "if (epoch == null && door && at.seq >= 1) {",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-home-commit-judged",
+    "file": "server-account/src/realm.js",
+    "old": "if (epoch == null && door && at.seq > 1) {",
+    "new": "if (door && at.seq > 1) {",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ],
+    "equivalent": true,
+    "why": "The vault's commits carry no door (only a tab's routes hand it on), so a home's commit never meets this rule. The epoch guard is kept so that a door handed to the vault later still never refuses a home's commit."
+  },
+  {
+    "name": "HOMEDOOR-mode-always-measure",
+    "file": "server-account/src/vault.js",
+    "old": "(env?.HOME_DOOR === 'measure' ? 'measure' : 'refuse')",
+    "new": "'measure'",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-mode-always-refuse",
+    "file": "server-account/src/vault.js",
+    "old": "(env?.HOME_DOOR === 'measure' ? 'measure' : 'refuse')",
+    "new": "'refuse'",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-door-without-homes",
+    "file": "server-account/src/vault.js",
+    "old": "String(env?.VAULT_KEY ?? '') ?",
+    "new": "'on' ?",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-checkout-no-door",
+    "file": "server-account/src/vault.js",
+    "old": "seq: row.seq, door: homeDoorOf(env), ...record",
+    "new": "seq: row.seq, ...record",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-service-no-door",
+    "file": "server-account/src/index.js",
+    "old": "door: homeDoorOf(env), firmOpen:",
+    "new": "door: null, firmOpen:",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-join-route-no-door",
+    "file": "server-account/src/index.js",
+    "old": "joinRealm(rctx, me, body.id, { door: rctx.door })",
+    "new": "joinRealm(rctx, me, body.id)",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-home-forgets-door",
+    "file": "server/src/characterHome.js",
+    "old": "door: typeof out.door === 'string' ? out.door : null,",
+    "new": "door: null,",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-ready-no-door",
+    "file": "server/src/characterHome.js",
+    "old": "summary: h.summary, door: h.door ?? null }",
+    "new": "summary: h.summary }",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-copy-unheard",
+    "file": "server/src/characterHome.js",
+    "old": "if (m.t === 'copy') return this._copy(ws, m);",
+    "new": "",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-copy-said-twice",
+    "file": "server/src/characterHome.js",
+    "old": "if (!this.held || !at?.hello || at.copy) return;",
+    "new": "if (!this.held || !at?.hello) return;",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-copy-before-hello",
+    "file": "server/src/characterHome.js",
+    "old": "if (!this.held || !at?.hello || at.copy) return;",
+    "new": "if (!this.held || at.copy) return;",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-copy-groups-as-sent",
+    "file": "server/src/characterHome.js",
+    "old": "OWN_GROUPS.filter((x) => m.g.includes(x))",
+    "new": "m.g",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-copy-always-played",
+    "file": "server/src/characterHome.js",
+    "old": "m.kept === false ? 'set aside' : 'played'",
+    "new": "'played'",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-hears-no-door",
+    "file": "src/systems/realmHome.js",
+    "old": "door: typeof f.door === 'string' ? f.door : null",
+    "new": "door: null",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-boot-no-door",
+    "file": "src/systems/realmHome.js",
+    "old": "text: h.text, door: h.door });",
+    "new": "text: h.text });",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-refuse-plays-all",
+    "file": "src/systems/realmHome.js",
+    "old": "if (door !== 'refuse' || !g.length)",
+    "new": "if (true)",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-refuse-sets-aside-all",
+    "file": "src/systems/realmHome.js",
+    "old": "if (door !== 'refuse' || !g.length)",
+    "new": "if (door !== 'refuse')",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-aside-unsaid",
+    "file": "src/systems/realmHome.js",
+    "old": "...(aside ? { stranded: 'home' } : {})",
+    "new": "...(aside ? { stranded: true } : {})",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-copy-unsent",
+    "file": "src/systems/realmHome.js",
+    "old": "if (played.copy) h.link.send(",
+    "new": "if (false) h.link.send(",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-stranded-why-lost",
+    "file": "src/systems/realmHome.js",
+    "old": "...(played.stranded ? { stranded: played.stranded } : {}),",
+    "new": "...(played.stranded ? { stranded: true } : {}),",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-page-joins-past-the-door",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "if (joined.ok || joined.error !== 'home') return joined;",
+    "new": "return joined;",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-stranded-words-old",
+    "file": "src/systems/realmSaves.js",
+    "old": "${why === 'home'",
+    "new": "${why === 'never'",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-groups-apart-none",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "const apart = new Set(ownDiff(ownOf(held), copy).diffs.map((d) => d.g));",
+    "new": "const apart = new Set();",
+    "tests": [
+      "test/net/ownedfields.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-every-join-took",
+    "file": "tools/ownDigest.mjs",
+    "old": "if (m[2] != null) door.took++;",
+    "new": "door.took++;",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-no-values-changed",
+    "file": "tools/ownDigest.mjs",
+    "old": "const gs = m[3] === 'no values' ? [] : m[3].split(', ');",
+    "new": "const gs = m[3].split(', ');",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-config-door-measure",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "HOME_DOOR = \"${door}\"",
+    "new": "HOME_DOOR = \"measure\"",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-config-any-word",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "if (!HOME_DOOR_MODES.includes(door)) throw",
+    "new": "if (false) throw",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-stack-door-unhanded",
+    "file": "infra/beta/vault-stack.sh",
+    "old": "env HOME_DOOR=\"$HOME_DOOR\" bash",
+    "new": "env bash",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-stack-measures-unsaid",
+    "file": "infra/beta/vault-stack.sh",
+    "old": "HOME_DOOR=${HOME_DOOR:-refuse}",
+    "new": "HOME_DOOR=${HOME_DOOR:-measure}",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-config-measures-unsaid",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "betaAccountToml(toml, { door = 'refuse' } = {})",
+    "new": "betaAccountToml(toml, { door = 'measure' } = {})",
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-join-refusals-uncounted",
+    "file": "tools/ownDigest.mjs",
+    "old": "door.joinsRefused++;",
+    "new": "",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-save-refusals-uncounted",
+    "file": "tools/ownDigest.mjs",
+    "old": "door.savesRefused++;",
+    "new": "",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-digest-refusers-uncounted",
+    "file": "tools/ownDigest.mjs",
+    "old": "refusedCharacters: tried.size",
+    "new": "refusedCharacters: 0",
+    "tests": [
+      "test/tooling/owndigest.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-cheat-door-no-try-passes",
+    "file": "tools/gsCheatBots.mjs",
+    "old": "pass: door.length > 0 && !through.length,",
+    "new": "pass: !through.length,",
+    "tests": [
+      "test/server/gameserver_cheatbots.test.js"
+    ]
+  },
+  {
+    "name": "HOMEDOOR-cheat-door-landed-passes",
+    "file": "tools/gsCheatBots.mjs",
+    "old": "door.filter((d) => d.answer !== 'home')",
+    "new": "door.filter(() => false)",
+    "tests": [
+      "test/server/gameserver_cheatbots.test.js"
+    ]
+  }
+]

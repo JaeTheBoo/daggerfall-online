@@ -41,6 +41,13 @@ export const HOME_FRAME_MAX = 2 * HOME_PART_CHARS + 4096;
 /** How long a checkout waits for another home of the player to commit and let its character go, before it takes its own. */
 export const HOME_LETGO_MS = 10_000;
 
+/** The relay's door for the game server's read of a seat's record: the save the character's home holds. */
+export const GS_REC_PATH = '/v1/gs/rec';
+/** The most bytes a read's body may be: the player's token and the revision the game server holds. */
+export const GS_REC_MAX_BYTES = 16 * 1024;
+/** A save's revision as the home names it: the first 16 bytes of its SHA-256, in hex. */
+export const GS_REC_REV_RE = /^[a-f0-9]{32}$/;
+
 /** The vault line that commits character `id`. @param {string} id */
 export const lineOf = (id) => parseInt(id.slice(1, 9), 16) % VAULT_LINES;
 

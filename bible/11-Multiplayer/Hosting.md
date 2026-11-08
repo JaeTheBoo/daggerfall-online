@@ -68,7 +68,8 @@ count and splits the alarms, with every relay process stopped.
 lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes
 as the rooms are. A peer's door names the namespace it opens. The beta runs them: `beta-stack.sh` puts `CHAR_HOME=on`
 and `VAULT_KEY` in the relay's env file, and the account service holds the same key. The beta's page adds
-`charhome=1` to its address unless a tester sets `charhome=0`.
+`charhome=1` to its address unless a tester sets `charhome=0`. That page joins first, and goes to its home when the
+homes' door refuses the join.
 
 **The rest of the runtime.** `env.ACCOUNTS` is the account service at `RELAY_ACCOUNTS` (`127.0.0.1:8787` unless set).
 `env.METRICS` keeps a process's newest 20,000 points in memory, which the load tools read from its door's
@@ -130,12 +131,13 @@ the game server's copy into `gs.env` from it on every run, so the two never diff
 box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
 seals no pass, so the game server names no seat.
 
-**The homes' door.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
+**The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
 into `relay.env`, so the relay never holds an older half. It runs the game server with
 `GS_HOME_URL=http://127.0.0.1:8400`, the first relay process, and `GS_FEED_DIR=/srv/dfo/beta/state/gs-feed`, where
 both feeds keep their queues. A relay without the key answers `gs-closed`, and the game server keeps the events and
-tries again. The homes' measure is read from the relays' journal, in the app's folder:
+tries again. The game server reads its seats' records from the homes at the same address, and its start line says
+`records from the homes first`. The homes' measure is read from the relays' journal, in the app's folder:
 
 ```sh
 journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
@@ -144,6 +146,16 @@ journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 **The homes' modes.** `beta-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
 says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
 developer's `/relay ownMode` at the hub stands over it with no restart.
+
+**The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
+service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
+restarts the account service. The service logs each tab's join and save that goes around a home, refused, or let
+through under `measure` (`Character-Home.md`, The homes' door). The relays log each device copy. The digest reads the service's journal on
+the VPS, in the app's folder, as it reads the relays' on the dedicated box:
+
+```sh
+journalctl -u dfo-beta-accounts --since '-1h' -o cat | node tools/ownDigest.mjs
+```
 
 **Why the VPS's disk is enough.** The VPS's disk takes about 3 ms to sync a write, against 0.06 ms on the dedicated
 box. A store that synced every request would stop near a few hundred writes a second. But a character lives in its
@@ -278,9 +290,13 @@ with `it`, and each closes with 4002.
 
 With no target the bots join a game server in their own process, set as the beta sets it
 (`test/server/gameserver_cheatbots.test.js`). That server has a pass key of its own, and the tool seals each bot's
-pass with it, as the relay does. On the beta each bot is a real account, and with no pass it plays named nobody. The
-load key signs it up, registers its handle and makes its realm character with the kit's first save. Each join takes a
-fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
+pass with it, as the relay does.
+
+On the beta each bot is a real account, and with no pass it plays named nobody. The load key signs it up, registers
+its handle and makes its realm character with the kit's first save. A kept character boots through its home on
+`--relay`, since the homes' door refuses a tab's join of it. Before that, each bot tries the door once as a tab: a
+kept character's join, or a new character's second save. The judge's `home-door` row passes when the door refused
+every try. Each join takes a fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
 run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
 the run's window, which the run prints:
 

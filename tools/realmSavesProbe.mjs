@@ -84,8 +84,8 @@ export const REALM_SAVES_PROBE_EDITS = Object.freeze([
       ],
       ['  function realmLost(why) {', '  function realmLost(why) {\n    console.info(`[realm] lost: ${why}`);'],
       [
-        '  if (realmBoot?.stranded) townTalk.say(realmStrandedText());',
-        '  if (realmBoot?.stranded) { townTalk.say(realmStrandedText()); window.__strandedSaid = realmStrandedText(); }',
+        '  if (realmBoot?.stranded) townTalk.say(realmStrandedText(realmBoot.stranded));',
+        '  if (realmBoot?.stranded) { townTalk.say(realmStrandedText(realmBoot.stranded)); window.__strandedSaid = realmStrandedText(realmBoot.stranded); }',
       ],
     ],
   },

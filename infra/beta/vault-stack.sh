@@ -9,6 +9,8 @@ BETA=/srv/dfo/beta
 ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
+# The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
+HOME_DOOR=${HOME_DOOR:-refuse}
 
 [ -f "$BETA/secrets/account.env" ] || { echo "no $BETA/secrets/account.env: move it from the dedicated box first"; exit 1; }
 grep -q '^VAULT_KEY=.' "$BETA/secrets/account.env" || { echo "account.env has no VAULT_KEY: the relay's homes could not reach the vault"; exit 1; }
@@ -18,7 +20,7 @@ echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"
 chmod 700 "$BETA/secrets"
 chmod 600 "$BETA/secrets/"*
-sudo -u dfo -H bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" bash -euo pipefail <<'AS_DFO'
 cd /srv/dfo/app
 mkdir -p /srv/dfo/beta/state /srv/dfo/beta/run
 # server/'s install holds the wrangler, miniflare and workerd the service runs on; the root's has nothing it needs.

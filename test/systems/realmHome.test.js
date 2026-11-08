@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
-import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD, realmSaveWithHeld } from '../../src/systems/realmSaves.js';
+import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD, realmSaveWithHeld, readStranded, realmStrandedText } from '../../src/systems/realmSaves.js';
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS,
@@ -70,9 +70,9 @@ function clock() {
 
 /** A home on a fake relay. Each socket the page opens answers as the home does, a turn later; `hold` names the frames
  *  it leaves unanswered, `refuse` the word it answers a checkpoint with. */
-function fakeHome({ text = saveOf(), seq = 3, lease = 'L1' } = {}) {
+function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {string | null} */ (null) } = {}) {
   const home = {
-    text, seq, lease,
+    text, seq, lease, door,
     /** @type {any[]} */ sockets: [],
     /** @type {any[]} */ got: [],
     /** @type {Set<string>} */ hold: new Set(),
@@ -124,7 +124,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1' } = {}) {
       if (home.lent != null) { ws.say({ t: 'no', why: 'lent' }); ws.close(1013, 'lent'); return; }
       const again = home.again.shift();
       if (again) { ws.say({ t: 'no', why: again }); ws.close(1013, again); return; }
-      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null }, home.text)) ws.say(p);
+      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null, ...(home.door ? { door: home.door } : {}) }, home.text)) ws.say(p);
     }
     else if (f.t === 'ck') {
       const t = ws.reader.take(f);
@@ -149,10 +149,11 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1' } = {}) {
 }
 
 /** The account service as the page reaches it: the token's mint, and the realm's acts it records. */
-function fakeAccount({ rc = 1, ri = true } = {}) {
+function fakeAccount({ rc = 1, ri = true, join = /** @type {string | null} */ (null) } = {}) {
   const acct = {
     rc,
     ri,
+    join,
     /** @type {Array<{ path: string, body: any }>} */ asked: [],
     /** @param {string} url @param {any} init */
     fetch: async (url, init) => {
@@ -164,6 +165,7 @@ function fakeAccount({ rc = 1, ri = true } = {}) {
         const c = acct.rc === 1 ? { rc: 1, ci: body?.character } : body?.home === true && acct.ri ? { rc: 0, ri: body?.character } : { rc: 0 };
         return json({ token: tokOf(c), name: 'Ada', kind: 'guest' });
       }
+      if (path === '/v1/realm/join' && acct.join) return json({ error: acct.join }, 409);
       if (path === '/v1/realm/join') { acct.rc = 1; return json({ id: body.id, lease: 'J1', seq: 3, gzip: true, origin: 'device' }); }
       if (path === '/v1/realm/die') return json({ ok: true });
       if (path === '/v1/realm/raise') return json({ held: false });
@@ -636,6 +638,66 @@ test("the page's switch: off by default, the join; on, the hello to the home on 
   assert.ok(!on.asked.some((a) => a.path === '/v1/realm/join'), 'on, with the lease standing: no join');
   assert.equal(typeof boot.home, 'function');
   home.last().close();
+});
+
+test("the page's switch unset: the join first, and the home when the service refuses the join for one", async () => {
+  const home = fakeHome();
+  const acct = fakeAccount({ join: 'home' });
+  const boot = await openRealmBoot({ io: ioOf(acct), id: ID }, { params: new URLSearchParams(`server=${RELAY}`), WS: home.WS });
+  assert.equal(boot.ok, true, JSON.stringify(boot));
+  assert.deepEqual(acct.asked.map((a) => a.path), ['/v1/realm/join', '/v1/auth/token'], 'the join, refused, then the home\'s token');
+  assert.equal(home.sockets.length, 1);
+  assert.equal(typeof boot.home, 'function');
+  home.last().close();
+  const off = fakeAccount({ join: 'home' });
+  const zero = await openRealmBoot({ io: ioOf(off), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=0&server=${RELAY}`), WS: home.WS });
+  assert.equal(zero.ok, true, 'the switch said off is the default: the service still sends the page home');
+  home.last().close();
+  const dead = fakeAccount({ join: 'dead' });
+  assert.deepEqual(await openRealmBoot({ io: ioOf(dead), id: ID }, { params: new URLSearchParams(`server=${RELAY}`), WS: home.WS }), { ok: false, error: 'dead' });
+  assert.equal(home.sockets.length, 2, "any other refusal is the join's own word");
+});
+
+test("a device's copy newer than the home's save says what it changes; where the homes' door refuses, one that changes values is set aside", async () => {
+  const storage = memStore();
+  const held = stampedText(saveOf(), MARK, 3);
+  const richer = () => keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 99 }), MARK, 4), { lease: MARK });
+  richer();
+  const measured = await homeBootSave({ storage, id: ID, seq: 5, text: held, door: 'measure' });
+  assert.equal(measured.restored, true);
+  assert.equal(measured.snap.goldPieces, 99, 'measure: the copy plays');
+  assert.deepEqual(measured.copy, { g: ['gold'], kept: true });
+  richer();
+  const refused = await homeBootSave({ storage, id: ID, seq: 5, text: held, door: 'refuse' });
+  assert.equal(refused.restored, undefined);
+  assert.equal(refused.snap.goldPieces, 10, "refuse: the home's save plays");
+  assert.equal(refused.stranded, 'home');
+  assert.deepEqual(refused.copy, { g: ['gold'], kept: false });
+  assert.equal(readUnsent(storage, ID), null, 'the copy is off the unsent keys');
+  assert.ok(readStranded(storage, ID), 'and set aside, for the Online door to recover');
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ place: 'Daggerfall' }), MARK, 5), { lease: MARK });
+  const plain = await homeBootSave({ storage, id: ID, seq: 5, text: held, door: 'refuse' });
+  assert.equal(plain.restored, true, 'a copy that changes no value plays');
+  assert.deepEqual(plain.copy, { g: [], kept: true });
+  assert.match(realmStrandedText('home'), /does not accept it/);
+  assert.match(realmStrandedText(true), /played somewhere else/);
+});
+
+test("the boot tells the home what a newer copy changed, and a copy the door set aside is said as the door's", async () => {
+  const storage = memStore();
+  keepUnsent(storage, ID, 3, saveOf({ goldPieces: 500 }), { lease: MARK });
+  const home = fakeHome({ door: 'refuse' });
+  const { boot } = await booted({ home, storage });
+  assert.equal(boot.stranded, 'home');
+  assert.equal(boot.restored, undefined);
+  assert.equal(boot.snap.goldPieces, 10);
+  assert.deepEqual(home.got.find((f) => f.t === 'copy'), { t: 'copy', g: ['gold'], kept: false });
+  const plain = memStore();
+  keepUnsent(plain, ID, 3, saveOf({ goldPieces: 500 }), { lease: MARK });
+  const measured = fakeHome();
+  const b2 = await booted({ home: measured, storage: plain });
+  assert.equal(b2.boot.restored, true, 'no door said: the copy plays');
+  assert.deepEqual(measured.got.find((f) => f.t === 'copy'), { t: 'copy', g: ['gold'], kept: true });
 });
 
 test("the world's session and Roll: the home's for a home's boot, the realm's for a join's", async () => {

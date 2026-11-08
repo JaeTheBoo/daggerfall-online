@@ -4,11 +4,12 @@
 // within minutes, and everything before it lets the character go. The vault judges each commit as it judges a
 // checkpoint. Behind CHAR_HOME = "on" and VAULT_KEY: off, the path answers 404. Beside the save it keeps an owned copy
 // of the save's values (src/net/realm/ownedFields.js), which only the game server's events (gsEvDoor) and the vault's
-// acts move, and it logs where a page's save differs from it in each group the relay's `ownMode` measures.
-import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S } from '../../src/net/identityToken.js';
+// acts move, and it logs where a page's save differs from it in each group the relay's `ownMode` measures. The game
+// server reads a seat's record from the save it holds (gsRecDoor) before it asks the vault.
+import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
-import { ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
+import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
 import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
@@ -42,6 +43,8 @@ import {
   HOME_FRAME_MAX,
   HOME_LETGO_MS,
   LINE_TICK_MS,
+  GS_REC_MAX_BYTES,
+  GS_REC_REV_RE,
 } from '../../src/net/realm/charHome.js';
 
 /** The storage keys: the home's record, and its save in parts under a generation, so a crash mid-write keeps the last. */
@@ -84,11 +87,13 @@ const sameKey = (a, b) => {
   return diff === 0;
 };
 
-/** A token as the home remembers it: a digest, so its storage holds no token that could be said again. @param {string} tok */
-const tokenKey = async (tok) => {
-  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(tok)));
+/** The first 16 bytes of a text's SHA-256, in hex. @param {string} text */
+const digest16 = async (text) => {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text)));
   return Array.from(d.subarray(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 };
+/** A token as the home remembers it: a digest, so its storage holds no token that could be said again. */
+const tokenKey = digest16;
 
 /** Whether a socket said hello and holds the character. @param {any} o */
 const saidHello = (o) => Boolean(o.deserializeAttachment()?.hello);
@@ -150,6 +155,20 @@ export async function vaultAsk(env, path, body) {
 
 let verifyFor = { raw: '', key: /** @type {any} */ (null) };
 
+/**
+ * A token's claims when it verifies with the relay's key at `now`, else null. It is not spent here: a hello spends its
+ * own (Character _claims), and a read of the record (gsRecDoor) takes the one the game server's seat joined with.
+ * @param {any} env @param {unknown} tok @param {number} now
+ */
+async function tokenClaimsOf(env, tok, now) {
+  const raw = String(env?.IDENTITY_PUBLIC_KEY ?? '');
+  if (!raw || typeof tok !== 'string') return null;
+  if (verifyFor.raw !== raw) verifyFor = { raw, key: await importPublicKeyB64(raw, { subtle: crypto.subtle }).catch(() => null) };
+  if (!verifyFor.key) return null;
+  const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S });
+  return r.ok ? r.claims : null;
+}
+
 /** The relay's settings as the hub last said them, for every home in this isolate, and when they were last asked. */
 let cfgHeld = { at: -Infinity, cfg: /** @type {any} */ (null) };
 /**
@@ -194,7 +213,7 @@ async function bodyUpTo(request, max) {
   return body.byteLength > max ? null : body;
 }
 
-/** One home asked to apply its character's events: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
+/** One home asked by the game server's doors: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
 async function askHome(env, ci, ask) {
   const ns = env.CHARACTERS;
   try {
@@ -250,6 +269,28 @@ export async function gsEvDoor(request, env) {
   return json({ ok: true, homes: byHome.size, applied, unheld, bad });
 }
 
+/**
+ * The relay's door for the game server's read of a seat's record. The player's token is the proof, as at the account
+ * service's /v1/gs/seat, and it names the character, so a read reaches no other home. The home answers the save it
+ * holds (Character _record), or `{ held: false }`, and the game server then reads the vault's.
+ * @param {Request} request @param {any} env
+ */
+export async function gsRecDoor(request, env) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!charHomesOn(env) || !env.CHARACTERS) return json({ error: 'no such room' }, 404);
+  const raw = await bodyUpTo(request, GS_REC_MAX_BYTES);
+  if (!raw) return json({ error: 'body' }, 413);
+  const m = parsed(new TextDecoder().decode(raw));
+  if (!m || typeof m !== 'object' || typeof m.tok !== 'string') return json({ error: 'body' }, 400);
+  const claims = await tokenClaimsOf(env, m.tok, Date.now());
+  if (!claims) return json({ error: 'token' }, 401);
+  if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
+    return json({ held: false });
+  const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
+  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev });
+  return answer ? json(answer) : json({ error: 'homes' }, 503);
+}
+
 /** A stored owned copy, when it is one. @param {any} o */
 const ownedValid = (o) =>
   !!o && typeof o === 'object' && ownValid(o.own) && !!o.at && typeof o.at === 'object' && !!o.said && typeof o.said === 'object';
@@ -281,6 +322,8 @@ export class Character {
     this.spent = new Map();
     /** @type {WeakMap<any, ReturnType<typeof partsReader>>} */
     this.readers = new WeakMap();
+    /** @type {{ text: string, rev: string } | null} the revision of the save the game server last read, hashed once a save */
+    this.rev = null;
   }
 
   /** @param {() => Promise<unknown>} fn */
@@ -369,18 +412,15 @@ export class Character {
 
   /** A hello's token, verified with the relay's key and said only once. @param {unknown} tok */
   async _claims(tok) {
-    const raw = String(this.env.IDENTITY_PUBLIC_KEY ?? '');
-    if (!raw || typeof tok !== 'string') return null;
-    if (verifyFor.raw !== raw) verifyFor = { raw, key: await importPublicKeyB64(raw, { subtle: crypto.subtle }).catch(() => null) };
-    if (!verifyFor.key) return null;
+    if (typeof tok !== 'string') return null;
     const now = Date.now();
     for (const [t, until] of this.spent) if (until <= now) this.spent.delete(t);
     const key = await tokenKey(tok);
     if (this.spent.has(key)) return null;
-    const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S });
-    if (!r.ok) return null;
+    const claims = await tokenClaimsOf(this.env, tok, now);
+    if (!claims) return null;
     this.spent.set(key, now + (MAX_TTL_S + SKEW_S) * 1000);
-    return r.claims;
+    return claims;
   }
 
   async fetch(/** @type {Request} */ request) {
@@ -407,6 +447,7 @@ export class Character {
       if (m.t === 'hello') return this._hello(ws, m);
       if (m.t === 'ck') return this._checkpoint(ws, m);
       if (m.t === 'bye') return this._bye(ws);
+      if (m.t === 'copy') return this._copy(ws, m);
     });
   }
 
@@ -470,6 +511,7 @@ export class Character {
         gen: 0,
         parts: 0,
         owned: ownedOf(out.save ?? null),
+        door: typeof out.door === 'string' ? out.door : null,
       };
       await this._keep(true);
       await this._keepOwn();
@@ -484,7 +526,8 @@ export class Character {
     this.held.linger = null;
     await this._keep();
     const h = this.held;
-    for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary }, h.save ?? '')) ws.send(JSON.stringify(f));
+    for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary, door: h.door ?? null }, h.save ?? ''))
+      ws.send(JSON.stringify(f));
     await this._arm();
   }
 
@@ -537,6 +580,10 @@ export class Character {
       if (typeof m.p !== 'string' || !GS_EV_PRODUCER_RE.test(m.p) || !Array.isArray(m.evs)) return json({ error: 'body' }, 400);
       return json(await this._events(m.p, m.evs));
     }
+    if (m?.t === 'rec') {
+      if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
+      return json(await this._record(m.player, typeof m.rev === 'string' ? m.rev : null));
+    }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
   }
@@ -565,6 +612,24 @@ export class Character {
       this._tell({ t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) });
       return { ok: true, applied: fresh.length };
     });
+  }
+
+  /**
+   * The record the game server reads for a seat: the save this home holds for `player`, named by its revision, and the
+   * save itself unless the game server holds that revision. `seq` is the vault's sequence the save stands on. None
+   * while an act is lent, since the vault's record is then the newer, nor while the character goes: the game server
+   * then reads the vault's. Read outside the queue, so a checkout or a commit never holds a seat's welcome.
+   * @param {string} player @param {string | null} rev
+   */
+  async _record(player, rev) {
+    await this._ready();
+    const h = this.held;
+    const text = h?.save;
+    if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
+    const seq = h.seq;
+    if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
+    const now = this.rev.rev;
+    return now === rev ? { held: true, seq, rev: now } : { held: true, seq, rev: now, save: text };
   }
 
   /**
@@ -676,6 +741,20 @@ export class Character {
     await this._keep(true);
     this._tellOne(ws, { t: 'ckd', n: m.n });
     await this._arm();
+  }
+
+  /**
+   * The page's boot found a copy on its device newer than the save this home handed it: `g` the value groups the copy
+   * changes, `kept` false when the page set it aside rather than play it (the homes' door refuses). Logged once a
+   * socket for the door's measure, as the page says it.
+   * @param {any} ws @param {any} m
+   */
+  _copy(ws, m) {
+    const at = ws.deserializeAttachment();
+    if (!this.held || !at?.hello || at.copy) return;
+    ws.serializeAttachment({ ...at, copy: true });
+    const g = Array.isArray(m.g) ? OWN_GROUPS.filter((x) => m.g.includes(x)) : [];
+    console.log(`own: ${this.held.id} device copy ${m.kept === false ? 'set aside' : 'played'}: ${g.length ? g.join(', ') : 'no values'}`);
   }
 
   /** The player leaves: the home commits and lets the character go now, as the alarm does after a reconnect's wait. */

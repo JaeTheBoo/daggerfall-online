@@ -5,10 +5,10 @@ database and the saves. While a player plays, their character lives in **its hom
 that holds the save in memory and sends it back to the vault to keep it. Today the page writes its own save and the
 account service judges it. With homes, the page tells its home, and the home commits.
 
-The vault, the homes and the page's use of them each run behind a switch, and each is off by default. Steps a and b
-are built: the vault's API, and the home that takes a checkpoint and commits in groups. Step c is built on both
-sides: the home lends its lease for an act and runs the save's judge, and behind `?charhome=1` the page sends its
-checkpoints to its home and borrows the home's lease for its acts.
+The vault and the homes each run behind a switch, and each is off by default. Steps a, b and c are built: the vault's
+API, the home that takes a checkpoint and commits in groups, and the page that sends its checkpoints to its home and
+borrows the home's lease for its acts. A page goes through its home behind `?charhome=1`, or when the account service
+refuses its join with `home`. Where homes run, the homes' door says what may still go around a home.
 
 ## The numbers it is built on
 
@@ -42,7 +42,7 @@ carries `VAULT_KEY`. A service without the key answers 404 on all four.
   asks `{ character, home: true }` for a living character with no lease. So a character boots again after a `bye`, and
   the world never seats a character the token only lets a home take.
   The vault takes the character as a join takes it (`realm.js` `joinRealm`): a new lease, the next **epoch**, the
-  account's other characters let go. It answers `{ id, player, lease, epoch, seq, save, summary }`. An account may
+  account's other characters let go. It answers `{ id, player, lease, epoch, seq, door, save, summary }`. An account may
   check out 30 times a minute. While another of the account's characters is in its home, it answers 409 `others`
   with their ids and takes nothing, unless the body says `force: true`.
 - **Commit** `{ entries }`: up to 64 characters and 16 MiB of saves (`VAULT_GROUP_BYTES_MAX`). Each entry is `{ player,
@@ -68,7 +68,8 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | Frame | From | What it says |
 | --- | --- | --- |
 | `hello { tok }` | page | The player's identity token. The home takes each token once. |
-| `ready { seq, summary }` | home | The save, in parts. |
+| `ready { seq, summary, door }` | home | The save, in parts, and the homes' door. |
+| `copy { g, kept }` | page | The device's copy was newer than the save: the value groups it changes, and whether it played. The home logs it once a socket. |
 | `ck { n, summary }` | page | A checkpoint, in parts. |
 | `ckd { n }` | home | That checkpoint is kept in the home's storage. |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
@@ -127,17 +128,24 @@ game server's events, at the relay's door, and what a lent act changed on the re
 `ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save.
 `Server-Character.md` has the copy, the events, the door and the modes.
 
+**The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
+record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the
+read does not take it. The home answers the save it holds and the save's revision, and leaves the save out when the
+game server holds that revision. It answers none while an act is lent or the character goes. It reads outside its
+queue, so a checkout or a commit never holds a seat's welcome. `Server-Character.md` has the answers.
+
 ### The page
 
 **The switch.** A page opened with `?charhome=1` boots a realm character through its home (`src/scenes/realmHomeHost.js`).
-Without it, the boot joins and the page writes its own save. The beta's page sets the switch beside its relay. A page
-with homes on never joins a character a home holds, since a join takes a new lease and fences the home.
+Without it, the boot joins and the page writes its own save. If the account service refuses the join with `home`,
+the boot goes through the home after all. `?charhome=0` is the default. The beta's page sets the switch beside its
+relay. A page in its home never joins a character a home holds, since a join takes a new lease and fences the home.
 
 **The boot** (`src/systems/realmHome.js` `openHomeBoot`) mints a token for the character's home (`home: true`) and
 says `hello` on `/char/<realm id>`. While the character's lease stands, the token names it in play (`rc` 1, `ci` its
 id). While none stands, after a `bye` or a home's wait ran out, it names the character at rest (`rc` 0, `ri` its
 id). The world refuses that token at its door, so an account still plays one character. The page never joins. The
-save in `ready` is read as a join's boot reads its save, the device's copy with it.
+save in `ready` is read as a join's boot reads its save, the device's copy with it, under the homes' door's rule.
 
 **The sign-in line.** The home's token is minted through the sign-in line (`mintHomeTokenInLine`), as a sign-in is.
 Told `queue`, the page waits the told wait and asks again, which keeps its place. While a boot waits, the loading
@@ -182,8 +190,31 @@ hears the tombstone. The Roll's read and claim borrow the lease the same way (`n
 runs out after a minute, past the home's 30-second wait for a page. So a page that drops during an act finds the
 character let go, and its next hello checks the character out again, the act's record with it.
 
-**The load bots** play through homes with `--home 1` (`tools/loadHarness.mjs`, `tools/loadFleet.mjs`). A local stand
-then gives the relay `CHAR_HOME`, a throwaway `VAULT_KEY` and `VAULT_URL`, and gives the account service the key.
+**The load bots** play through homes with `--home 1`, the fleet's default (`tools/loadFleet.mjs`; `tools/loadHarness.mjs`
+takes it too). A kept bot boots its character through its home, as a page does. A local stand then gives the relay
+`CHAR_HOME`, a throwaway `VAULT_KEY` and `VAULT_URL`, and gives the account service the key. The cheat bots boot a
+kept character through its home on `--relay` (`tools/gsCheatBots.mjs`).
+
+### The homes' door
+
+Where homes run (`VAULT_KEY` set), the account service's `HOME_DOOR` says what it does with what goes around a home
+(`vault.js` `homeDoorOf`, its words in `vaultWire.js` `HOME_DOOR_MODES`). `refuse`, the default, refuses each and
+logs the refusal. `measure` lets each through and logs it. A checkout answers the door, and the home hands it to its
+page in `ready`.
+
+- **A tab's join of a character with a save.** Refused with 409 `home`, and the join takes nothing. It is logged
+  `homes: <id> join by a tab refused`. Under `measure` it lands, logged `homes: <id> joined by a tab`, with how
+  long a home had held the lease when one did.
+- **A tab's save past the first.** A plain checkpoint past sequence 1 is refused with `home`, logged
+  `homes: <id> save by a tab refused at <seq>`. Under `measure` it lands, logged `homes: <id> saved by a tab at <seq>`.
+- **A device's newer copy that changes values.** At a home's boot, the page reads which value groups the copy changes
+  over the home's save (`ownedFields.js` `ownGroupsApart`). Under `refuse`, a copy that changes any is set aside on
+  the device, as a save that did not reach the realm, and the home's save plays. The world says so, and the Online
+  door can recover the copy as an offline character. The page tells the home in a `copy` frame, and the home logs
+  `own: <id> device copy played` or `set aside`, with the groups.
+
+A new character's first join and first save still pass, and so does every commit of a home. The digest
+(`tools/ownDigest.mjs`) reads the door's lines from the relay's journal and the account service's.
 
 ### Group commit
 
@@ -211,7 +242,9 @@ A home left at its old process would wake there under a checkout the new owner r
 - The relay: `CHAR_HOME = "on"` and the `VAULT_KEY` secret. Off, `/char/` answers 404. It reaches the vault through
   its `ACCOUNTS` binding, or `VAULT_URL` where it has none.
 - The account service: the same `VAULT_KEY` secret, and `IDENTITY_PUBLIC_KEY` to verify a checkout's token.
-- The page: `?charhome=1` on its address.
+  `HOME_DOOR` sets the homes' door, `refuse` unless it says `measure`. The beta's comes from `vault-stack.sh`.
+- The page: `?charhome=1` on its address boots through the home first. Without it, the page goes to its home when
+  the service refuses its join with `home`.
 - The door for the game server's events: `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` on the relay. Without them
   it answers `gs-closed`. The relay setting `ownMode` puts groups in `measure` (`Server-Character.md`).
 
@@ -221,7 +254,7 @@ A home left at its old process would wake there under a checkout the new owner r
 | --- | --- | --- |
 | a | The vault's API: checkout, commit, release, the lease and its epoch | built |
 | b | The home: it takes the checkpoint, keeps it and commits in groups | built |
-| c | The page sends its checkpoint to its home and stops writing its own save | built: the page's half behind `?charhome=1` |
+| c | The page sends its checkpoint to its home and stops writing its own save | built: behind `?charhome=1`, or when the homes' door refuses a join |
 | d | The heartbeat, yards, board, mail and Renown clocks ride the home's socket, answered from caches on the box | later |
 | e | The vault moves to the VPS, behind WireGuard | later |
 
@@ -232,15 +265,18 @@ rows.
 
 ## Open
 
-- A page opened without `?charhome=1` joins its character, and the join fences any home that holds it.
-- The claim for a character at rest (`ri`) is the account service's half of the boot, built beside the page's. Until
-  the service signs it and the home and the vault take it, a hello to a character no lease holds is refused `token`.
+- Under the door's `measure`, a page opened without `?charhome=1` joins its character, and the join fences any home
+  that holds it.
+- A tab's session that began before the door turned to `refuse` keeps trying its checkpoints, and each is refused
+  `home`. It does not end. Its next boot goes through the home, where a copy that changes values is set aside.
+- Most play moves a skill, so most device copies newer than the home's save may change values. Under `refuse`, each
+  of those is set aside. The digest's line for the door counts them.
 - A home's `ready` carries no `origin`, so a boot through a home does not give a customs character's kept pieces
   back (`realmCustoms.js` `reclaimFromDevice`).
 - A commit carries no session. Signing out everywhere or a new password stops a tab's saves, but a home keeps
   committing until a join takes the character. A ban or a freeze still stops it.
-- A tab's join, from a page without homes, still lets the account's other characters go without asking their homes.
-  What those homes had not sent is lost. With the switch on, a page never joins as a tab.
+- A tab's join still lets the account's other characters go without asking their homes, and what those homes had
+  not sent is lost. Under `refuse`, only a new character's first join does. A page in its home never joins as a tab.
 - A home's storage is one more copy of the save. A box lost before a commit loses up to 2 seconds of gold and items,
   and up to 3 minutes of the rest.
 - The address rate limit on main counts every route from one address. On a merge, the vault's routes must be left out

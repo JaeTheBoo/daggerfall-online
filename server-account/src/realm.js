@@ -572,11 +572,17 @@ export async function customsRealm(ctx, playerId, { origin, name, summary = null
  * A JOIN: a new lease on the account's own character, taking it from any tab that held it and freeing the account's
  * others. Answers `{ id, lease, seq, bytes, origin }` - `bytes` 0 is a character whose first save never landed, `origin`
  * the offline id a customs character came from (null for one born online) - or `{ error }`. `home`: the lease is a
- * character home's (vault.js vaultCheckout), and a plain checkpoint under it is refused.
- * @param {any} ctx @param {string} playerId @param {unknown} id @param {{ home?: boolean }} [o]
+ * character home's (vault.js vaultCheckout), and a plain checkpoint under it is refused. `door` (vault.js homeDoorOf):
+ * a tab's join of a character with a save goes around its home, so it is logged, or refused with 'home'.
+ * @param {any} ctx @param {string} playerId @param {unknown} id @param {{ home?: boolean, door?: string | null }} [o]
  */
-export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false } = {}) {
+export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false, door = null } = {}) {
   if (typeof id !== 'string' || !REALM_ID_RE.test(id)) return { error: 'body' };
+  const around = !home && door ? await homeBefore(db, playerId, id, nowS) : null;
+  if (around && door === 'refuse') {
+    console.log(`homes: ${id} join by a tab refused`);
+    return { error: 'home' };
+  }
   const lease = mintLease(rand);
   // INT5: and the account's played seconds as it takes the seat - the budget fills from here, never from the time the account
   // spent on another of its characters
@@ -593,6 +599,10 @@ export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false
         ? 'dead'
         : 'no-realm-character',
     };
+  if (around)
+    console.log(
+      `homes: ${id} joined by a tab${around.heldFor == null ? '' : `, its home's lease taken after ${around.heldFor} s`}`,
+    );
   await freeOthers({ db }, playerId, id);
   const row = await db
     .prepare('SELECT seq, bytes, origin_id FROM realm_characters WHERE id = ? AND player = ?')
@@ -601,6 +611,24 @@ export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false
   // RESTORE: and the offline id a customs character came from - the playing tab gives back what customs once kept, off
   // that character's own save on its device (systems/realmCustoms.js reclaimFromDevice)
   return { id, lease, seq: row?.seq ?? 0, bytes: row?.bytes ?? 0, origin: row?.origin_id ?? null };
+}
+
+/** Before a tab's join: null for a character with no save yet, since its first save is judged as one. Else `heldFor`,
+ *  the seconds a home has held its lease, or null when no home holds it. */
+async function homeBefore(
+  /** @type {any} */ db,
+  /** @type {string} */ playerId,
+  /** @type {string} */ id,
+  /** @type {number} */ nowS,
+) {
+  const r = await db
+    .prepare(
+      'SELECT bytes, lease_home, lease IS NOT NULL AS leased, lease_at FROM realm_characters WHERE id = ? AND player = ? AND dead_at IS NULL',
+    )
+    .bind(id, playerId)
+    .first();
+  if (!r || !(r.bytes > 0)) return null;
+  return { heldFor: r.leased && r.lease_home ? Math.max(0, nowS - (Number(r.lease_at) || nowS)) : null };
 }
 
 /** REALM-GZIP: AN R2 OBJECT'S BYTES - the platform's reader when it has one (R2's own), its body when that is the bytes. */
@@ -831,7 +859,7 @@ export const checkpointReadCount = (grantsOn = false) => (grantsOn ? 4 : 3);
  * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}
  */
 export async function planCheckpoint(
-  { db, bucket, rand, nowS, firmOpen = false, onKey = null },
+  { db, bucket, rand, nowS, firmOpen = false, onKey = null, door = null },
   playerId,
   { id, lease, seq, summary = null, session = null },
   body,
@@ -855,6 +883,14 @@ export async function planCheckpoint(
   if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault
   if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs
   const at = { id, lease: /** @type {string} */ (lease), seq: /** @type {number} */ (seq) };
+  // where homes run, a tab's save past the first goes around the character's home (homeDoorOf): refused, or logged
+  if (epoch == null && door && at.seq > 1) {
+    if (door === 'refuse') {
+      console.log(`homes: ${id} save by a tab refused at ${at.seq}`);
+      return { error: 'home' };
+    }
+    console.log(`homes: ${id} saved by a tab at ${at.seq}`);
+  }
   const raw = typeof body === 'string' ? new TextEncoder().encode(body) : new Uint8Array(body);
   // REALM-GZIP: opened first, packed or not - INT2: EVERY checkpoint, never the first alone
   const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);
@@ -902,7 +938,19 @@ export async function planCheckpoint(
       .prepare(
         `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?${fenced}`,
       )
-      .bind(at.seq, bytes, key, nowS, said, nowS, id, playerId, at.lease, at.seq - 1, ...(epoch != null ? [epoch] : [])),
+      .bind(
+        at.seq,
+        bytes,
+        key,
+        nowS,
+        said,
+        nowS,
+        id,
+        playerId,
+        at.lease,
+        at.seq - 1,
+        ...(epoch != null ? [epoch] : []),
+      ),
     mustChange(db),
     ...v.steps,
     // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts

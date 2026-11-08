@@ -119,7 +119,10 @@ export const FLEET_KNOBS = Object.freeze({
   wire: [2, 'the wire every relay socket offers: 2, or 1 for a before-and-after'],
   json: ['', 'a file for every figure, written after each step'],
   keep: [0, "1 keeps a local stack's state directory"],
-  home: [0, "1 plays each bot's realm character through its home on the relay, as a page with ?charhome=1 does"],
+  home: [
+    1,
+    "1 plays each bot's realm character through its home on the relay, as a page does (0: by a tab, which the homes' door refuses)",
+  ],
   fight: [0, '1: a game-server bot walks to the foes it sees, swings in reach at its pace and takes from its kills'],
   feel: [0, '1: each game-server bot measures the combat feel, said and kept each step'],
   dungeons: ['', 'the dungeon rooms the dungeon share plays in, as dungeon:m1,dungeon:m2 (none: spread over the Bay)'],
@@ -329,8 +332,19 @@ export class BotThread {
     }
     bot.storage = botStorage({ [SESSION_KEY]: JSON.stringify(bot.account), [SERVICE_KEY]: bot.base });
     const io = realmIo({ fetch: bot.fetch, storage: bot.storage });
+    // a kept character boots through its home, as a page boots it: the homes' door refuses a tab's join of it
+    if (rec?.realm && this.o.home === 1) {
+      const home = await homeSessionOf({ io, id: rec.realm, relayUrl: this.targets.relay, WS: this.WS }).catch(
+        () => null,
+      );
+      if (home) {
+        bot.realm = { id: rec.realm, session: home, io };
+        bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
+        return true;
+      }
+    }
     let seat = null;
-    const joined = rec?.realm ? await realmJoin(io, rec.realm) : null;
+    const joined = rec?.realm && this.o.home !== 1 ? await realmJoin(io, rec.realm) : null;
     if (joined?.ok) {
       seat = { id: rec.realm, ...joined.data, fresh: false };
       await quietly(() => realmFetch(io, rec.realm));
