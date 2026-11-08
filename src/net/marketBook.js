@@ -38,9 +38,9 @@ import { ASK_AGAIN_NOW, jittered } from './backoff.js';
 import { walletReserve } from './realm/realmGoldLaw.js'; // MARKET-AUDIT: a refusal gives back exactly what the payment took   // SCALE1: asks again spread out, and never at once into a minute's refusal
 
 export const MARKET_KEPT_KEY = 'prof5.kept';
-export const MARKET_CACHE_MS = 60_000;
+export const MARKET_CACHE_MS = 300_000;
 /** MEM-AUDIT (2026-10-23): how many reads the cache keeps - one a query (a page, a sort, a filter), each a whole view, and it
- *  was cleared only by an act; past their minute they are the stale answer to a failed read, so the oldest go, not the old. */
+ *  was cleared only by an act; past their time they are the stale answer to a failed read, so the oldest go, not the old. */
 export const MARKET_CACHE_KEPT = 256; // AUDIT MEM-AUDIT U3: a long browse's views (64 dropped a view the player came back to after 70 pages)
 export const MARKET_TRIES = 3;
 export const MARKET_RETRY_MS = Object.freeze([400, 1500]);
