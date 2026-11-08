@@ -224,6 +224,7 @@ function tally(name, bot) {
     name,
     bot,
     rooms: new Set(),
+    seenIn: new Set(),
     visits: 0,
     refusals: {
       blows: 0,
@@ -289,6 +290,7 @@ export function digestOf(lines, { bots = new Set(), botName = BOT_NAME } = {}) {
     return people.get(name);
   };
   const told = new Map();
+  const toldAmount = new Map();
   for (const line of lines) {
     const e = readGsLine(line);
     if (!e) continue;
@@ -306,8 +308,8 @@ export function digestOf(lines, { bots = new Set(), botName = BOT_NAME } = {}) {
     }
     const t = who(e.name);
     t.lines++;
-    if (e.room) t.rooms.add(e.room);
     if (e.kind === 'left') {
+      t.rooms.add(e.room);
       t.visits++;
       t.refusals.blows += e.blows.refused;
       t.refusals.restAsks += e.restAsksRefused;
@@ -356,25 +358,40 @@ export function digestOf(lines, { bots = new Set(), botName = BOT_NAME } = {}) {
     else if (e.kind === 'maxPast') t.past.maxShown = Math.max(t.past.maxShown, e.shown);
     else if (e.kind === 'potionsPast') t.past.potions++;
     else if (e.kind.startsWith('sheet')) t.sheet.push(e.kind);
+    if (e.room) t.seenIn.add(e.room);
     // Lines told once a visit stand for what no leave line has yet counted (a seat still seated as the window ends).
-    told.set(`${e.name}\n${e.kind}`, (told.get(`${e.name}\n${e.kind}`) ?? 0) + 1);
+    const key = `${e.name}\n${e.kind}${e.pool ? `:${e.pool}` : ''}`;
+    told.set(key, (told.get(key) ?? 0) + 1);
+    toldAmount.set(key, (toldAmount.get(key) ?? 0) + (e.health ?? e.n ?? 0));
   }
   for (const [key, count] of told) {
     const [name, kind] = key.split('\n');
     const t = people.get(name);
-    if (kind === 'risePast' && !t.health.rises) t.health.rises = count;
+    const amount = toldAmount.get(key) ?? 0;
+    if (kind === 'risePast' && !t.health.rises) {
+      t.health.rises = count;
+      t.health.risenHealth = amount;
+    }
     if (kind === 'wouldDie' && !t.health.wouldDie) t.health.wouldDie = count;
     if (kind === 'died' && !t.health.deaths) t.health.deaths = count;
-    if (kind === 'doorPast' && !t.past.door) t.past.door = count;
+    if (kind === 'doorPast' && !t.past.door) {
+      t.past.door = count;
+      t.past.doorHealth = amount;
+    }
     if (kind === 'bookPast' && !t.past.book) t.past.book = count;
     if (kind === 'roundsPast' && !t.past.rounds) t.past.rounds = count;
     if (kind === 'conditionPast' && !t.past.condition) t.past.condition = count;
     if (kind === 'itemUnheld' && !t.refusals.itemUnheld) t.refusals.itemUnheld = count;
     if (kind === 'reflectRefused' && !t.refusals.reflections) t.refusals.reflections = count;
-    if (kind === 'spentPast' && !t.past.castsPastMagicka) t.past.castsPastMagicka = count;
-    if (kind === 'poolPast' && !t.past.magicka) t.past.magicka = count;
+    if (kind === 'spentPast:magicka' && !t.past.castsPastMagicka) t.past.castsPastMagicka = count;
+    if (kind === 'poolPast:magicka' && !t.past.magicka) t.past.magicka = amount;
+    if (kind === 'poolPast:fatigue' && !t.past.fatigue) t.past.fatigue = amount;
   }
-  const out = [...people.values()].map((t) => ({ ...t, rooms: [...t.rooms] }));
+  // The leave line names the seat's room; a loot line names the room's loot key, so it stands only when no leave does.
+  const out = [...people.values()].map(({ seenIn, ...t }) => ({
+    ...t,
+    rooms: [...(t.rooms.size ? t.rooms : seenIn)],
+  }));
   out.sort((a, b) => Number(a.bot) - Number(b.bot) || a.name.localeCompare(b.name));
   return { characters: out, server, told: Object.fromEntries(told) };
 }

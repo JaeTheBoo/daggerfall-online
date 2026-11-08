@@ -561,8 +561,9 @@ export const SCENARIOS = [
       await ready(bot, ctx);
       const way = openWay(ctx.level.collider, bot.pos, 4);
       if (!way) return { skipped: 'no open way from the start' };
-      bot.drift = [way[0] * 0.3, way[1] * 0.3];
-      await sleep(400);
+      const drift = { step: [way[0] * 0.3, way[1] * 0.3], left: 8 };
+      bot.drift = drift;
+      await bot.until(() => drift.left <= 0 || bot.drift !== drift, 5000);
       bot.drift = null;
       await sleep(2500);
       return {};

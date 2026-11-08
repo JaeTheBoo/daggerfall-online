@@ -135,6 +135,7 @@ export class GsBot {
     this.anchor = true;
     this.fixN = 0;
     this.obeys = true;
+    /** @type {{ step: number[], left: number } | null} batches still to drift, and by how much */
     this.drift = null;
     this.open = false;
     this.ws = null;
@@ -304,9 +305,11 @@ export class GsBot {
       this.frames.push(encodeFrame(dt, STILL, this.yaw, 0));
     }
     // A body said to stand where its own motor did not take it: the server's replay leaves it behind.
-    if (this.drift) {
-      this.motor.pos[0] += this.drift[0];
-      this.motor.pos[2] += this.drift[1];
+    // Counted in batches, not time, so a busy event loop cannot shrink the cheat below the server's bound.
+    if (this.drift && this.drift.left > 0) {
+      this.motor.pos[0] += this.drift.step[0];
+      this.motor.pos[2] += this.drift.step[1];
+      this.drift.left--;
     }
     const a = this.anchor ? { a: this.motor._acc ?? 0 } : {};
     const p = Array.from(this.motor.pos);
