@@ -429,10 +429,10 @@ import { egPoseClock, egPoseShared, egTrailPush, EG_TRAIL_MS, EG_TS_LAG_MAX_MS }
 import { signEgCall } from '../../src/net/eliteGates/egCallSig.js';   // EG-F: the hub's signature on the call's arch fields
 import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_MIN } from './relay.js';
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
-import { charHomeDoor, gsEvDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the door for the game server's events
+import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
-import { CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
+import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
 // AUDIT WORLD34 D4: the relay names itself in /health. SLAM13 (AUDIT SLAM A5): the name lives in net/wire.js, so the
@@ -698,6 +698,7 @@ export default {
     if (url.pathname === EG_LIVE_PATH) return egLiveAsk(env.ROOMS);   // EG-H2: the Spire's live breaches, for the deploy's hold and drain
     if (url.pathname === SAFE_LAW_PATH) return lawDoor(request, env);   // SAFE4: a mute or ban the account service pushed, for the hub
     if (url.pathname === GS_EV_PATH) return gsEvDoor(request, env);   // the game server's events for the characters' homes
+    if (url.pathname === GS_REC_PATH) return gsRecDoor(request, env);   // the game server's read of a seat's record from its home
     if (url.pathname.startsWith(CHAR_HOME_PREFIX)) return charHomeDoor(request, env);   // a realm character's home (characterHome.js)
     const key = roomOf(url.pathname);
     if (!key || (key.startsWith('chat:') && !isChatRoom(key))) return json({ error: 'no such room' }, 404);   // AUDIT CHAT A1: no object is minted for a channel the port does not run

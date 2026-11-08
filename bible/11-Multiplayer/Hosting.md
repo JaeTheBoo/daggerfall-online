@@ -135,7 +135,8 @@ public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs
 into `relay.env`, so the relay never holds an older half. It runs the game server with
 `GS_HOME_URL=http://127.0.0.1:8400`, the first relay process, and `GS_FEED_DIR=/srv/dfo/beta/state/gs-feed`, where
 both feeds keep their queues. A relay without the key answers `gs-closed`, and the game server keeps the events and
-tries again. The homes' measure is read from the relays' journal, in the app's folder:
+tries again. The game server reads its seats' records from the homes at the same address, and its start line says
+`records from the homes first`. The homes' measure is read from the relays' journal, in the app's folder:
 
 ```sh
 journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs

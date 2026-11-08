@@ -127,6 +127,12 @@ game server's events, at the relay's door, and what a lent act changed on the re
 `ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save.
 `Server-Character.md` has the copy, the events, the door and the modes.
 
+**The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
+record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the
+read does not take it. The home answers the save it holds and the save's revision, and leaves the save out when the
+game server holds that revision. It answers none while an act is lent or the character goes. It reads outside its
+queue, so a checkout or a commit never holds a seat's welcome. `Server-Character.md` has the answers.
+
 ### The page
 
 **The switch.** A page opened with `?charhome=1` boots a realm character through its home (`src/scenes/realmHomeHost.js`).

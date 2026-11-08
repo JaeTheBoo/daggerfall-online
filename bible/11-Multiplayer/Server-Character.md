@@ -75,6 +75,30 @@ only past that sequence, and only for the character it holds, then keeps the cop
 `{ t: 'own', evs }`. The page reads nothing in that frame yet. A home that holds no character answers
 `held: false` and spends the events: the next checkout reads the vault's record afresh.
 
+## The record the game server reads
+
+When a seat joins a room, the game server reads the character's record to stand its sheet and bound its stats
+(`Server-Combat.md`, The record). It asks the character's home first, at `POST /v1/gs/rec` on the relay
+(`gsRecDoor`), since the home holds the page's newest save. The vault's copy can be minutes behind it.
+
+| Answer | Why |
+| --- | --- |
+| 200 `{ held: true, seq, rev, save }` | The home holds the character for the token's player. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
+| 200 `{ held: false }` | No home holds it, an act is lent, or the character goes. The game server reads the account service's. |
+| 400, 413 `body` | No token, or past 16 KiB. |
+| 401 `token` | A token that does not verify. |
+| 404 | Homes are off (`CHAR_HOME`). |
+| 503 `homes` | The home did not answer within 5 seconds. |
+
+**The token is the proof**, as at the account service's `/v1/gs/seat`, and it names the character, so a read reaches
+no other home. The read does not take the token, since the game server's seat joined with it. A home names its save
+by the first 16 bytes of its SHA-256, and hashes each save once.
+
+**The game server's side** (`game-server/src/character.js` `createSeatSource`) waits `SEAT_HOME_WAIT_MS`, 1.5
+seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
+it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
+out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
+
 ## The feed on disk
 
 The game server's two feeds, the grants for the account service and the events for the homes, share one engine
@@ -117,7 +141,7 @@ group, against what the server can see today.
 
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's
   address. Without the key or the address, the home feed is off and says so once. `GS_FEED_DIR` keeps both queues
-  on disk.
+  on disk. With `GS_HOME_URL` it reads its seats' records from the homes first, and its start line says so.
 - The relay: `CHAR_HOME = "on"`, with `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` for the door, and `ownMode`
   with `OWN_MODE` beneath it.
 
@@ -126,7 +150,9 @@ group, against what the server can see today.
 - `src/net/realm/ownedFields.js` - the owned copy: `ownOf`, `applyOwn`, `ownShift`, `ownDiff` and `ownModesOf`, and
   `ownEventValid`, which the door and the game server's feed both ask.
 - `src/net/gsEvLaw.js` - a batch of events and its signature: `sealGsEvs` on the game server, `openGsEvs` on the relay.
-- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`.
+- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`; `gsRecDoor`
+  and the home's `_record`.
+- `game-server/src/character.js` - `createSeatSource`, which reads a seat's record from its home, then the service.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent.
 - `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, and `lootEventOf`.
 - `game-server/src/grantFeed.js` - `createFeed`, the engine both feeds run on.
@@ -139,6 +165,8 @@ group, against what the server can see today.
   a batch's shape.
 - `test/server/charhome_events.test.js` - over the real vault: the door, an event applied once, a forged batch, the
   measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
+- `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
+  sent twice, and the game server's read from the home, from the service, and in a player's house.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, and the events from a room worker.
 - `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
@@ -163,7 +191,8 @@ group, against what the server can see today.
   back applies a second time. Only an event no answer reached is sent again, so this is rare.
 - A difference carries no reason. The page's change log, with a reason for each change, comes with the record's
   groups (phase 3).
-- The game server reads its seat's record from the account service, not from the home.
+- Under `page` and `measure` a home answers the game server the page's save, so a seat's record is as the page wrote
+  it. Under `enforce` it is to answer the owned copy's values.
 - `ownMode` has no row in `RELAY_CFG_KEY_MIN`, since the relay's version did not move with it. A page says it to any
   relay that takes settings, and an older relay closes the hub link on it.
 

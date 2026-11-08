@@ -15,7 +15,7 @@ import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null } = workerData;
 const clock = () => performance.now();
 // The relay's pass is read here as well as on the main thread: a seat's `id` frame comes to the seat's own thread.
 // Frames posted meanwhile wait in the port until its listener stands.
@@ -88,7 +88,7 @@ const onEvent = (ev) => {
   soon();
 };
 const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
-const seatOf = accountUrl ? createSeatSource({ url: accountUrl, arena2, log }) : null;
+const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
 const feel = new ThreadFeel();

@@ -127,10 +127,15 @@ client's own number is not used for a melee blow.
 Every melee blow the server rolls reads the seat's sheet: as the striker for the seat's own blow, and as the target
 for a foe's. `game-server/src/sheet.js` `standSheet` gives a seat its sheet when it is welcomed.
 
-**The record.** A realm character's sheet is its record on the account service, restored and folded as the client
-folds it (`game-server/src/character.js` `recordStats`). A hello waits `SEAT_WAIT_MS` for it. The server keeps the
-last `RECORDS_KEPT` records it read, by character, the newest save of each. A record read before stands only while
-the service is not reached. A refusal or another error answer stands none: a client can make the service refuse its
+**The record.** A realm character's sheet is its record, restored and folded as the client folds it
+(`game-server/src/character.js` `recordStats`). The server reads it from the character's home on the relay first
+(`GS_HOME_URL`), since the home holds the page's newest save, and waits `SEAT_HOME_WAIT_MS` for it
+(`Server-Character.md`, The record the game server reads). When no home holds the character, it reads the account
+service's record, and a hello waits `SEAT_WAIT_MS` for that. A seat in a player's house asks the service as well, for
+the pieces taken out of the house.
+
+**Keeping the record.** The server keeps the last `RECORDS_KEPT` records it read, by character, the newest save of
+each. A record read before stands only while the service is not reached. A refusal or another error answer stands none: a client can make the service refuse its
 read, and the kept record may be older than the realm's. A read the hello stopped waiting for goes on for
 `SEAT_LATE_MS`. When a new record comes, it becomes the seat's sheet. When a refusal comes, the seat stands as a
 refused read does.
