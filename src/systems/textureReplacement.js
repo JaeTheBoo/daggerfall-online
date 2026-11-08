@@ -755,12 +755,12 @@ function archivesChanged(touched) {
   for (const [archive, keys] of touched) {
     _archiveGen.set(archive, (_archiveGen.get(archive) ?? 0) + 1);
     _frameCounts.delete(archive);
-    for (const k of keys) {
-      if (_decodedFrom.has(k) && !sourceRegistered(k, _decodedFrom.get(k))) dropDecoded(k);
-      if (_released.has(k) && !sourceRegistered(k, _released.get(k).src)) _released.delete(k);
+    for (const key of keys) {
+      if (_decodedFrom.has(key) && !sourceRegistered(key, _decodedFrom.get(key))) dropDecoded(key);
+      if (_released.has(key) && !sourceRegistered(key, _released.get(key).src)) _released.delete(key);
     }
   }
-  for (const [k, p] of _pending) if (touched.has(p.archive)) _pending.delete(k); // asked again under the archive's new tiers
+  for (const [key, held] of _pending) if (touched.has(held.archive)) _pending.delete(key); // asked again under the archive's new tiers
 }
 /** AUDIT VE R1: what a scene's decoded archives are current with - every tier's registrations and Replace Game Artwork.
  *  A scene preloads an archive's pictures once; when this moves, its next ask of the archive decodes what answers now,

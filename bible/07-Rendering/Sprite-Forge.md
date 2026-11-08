@@ -378,6 +378,10 @@ under its own archive, so its frames are composed together again.
 A registration moves the texture tiers' epoch of the archives it adds to, and of no other (`textureTierEpoch(archive)`),
 so a scene asks no other archive again when a foe's look is registered.
 
+An archive's frames are composed together, an animation at a time, so each strip is decoded once an archive
+(`forgeLayers.js` `composeGroup`). The forge's archives compose one at a time (`setForgeLanes`). Two at once, each with
+strips of its own, changed a hall's metal under a tenth faster and held 100 MB more.
+
 ## The wardrobe and the armour sets in layers
 
 Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so

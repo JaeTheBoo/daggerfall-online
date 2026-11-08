@@ -154,22 +154,22 @@ function dressBatch(/** @type {any} */ batch, /** @type {any} */ entity, /** @ty
  * is fixed), and its sprite dressed in its owner's kit (`lw`, read by foeBodies.js applyWireLook) - so it wears the
  * pieces, clothes and race its owner's sprite does - dressed again when the kit or the weapon changes. It carries no
  * loot: the kit is drawn, never held.
- * @param {any} f the copy, its `batch` its billboard @param {any} r the record @param {(archive: number) => Promise<any>} getTexture
+ * @param {any} foe the copy, its `batch` its billboard @param {any} record its owner's record @param {(archive: number) => Promise<any>} getTexture
  * @param {{ composes?: (archive: number) => boolean, dress?: (base: number, entity: any, worn?: any[]) => number | null }} [o]
  */
-export function puppetGear(f, r, getTexture, { composes = studioComposes, dress = dressedFoeArchive } = {}) {
-  if (r.w !== undefined) {
-    const cur = f.entity.weapon;
-    if (r.w === null) { if (cur) f.entity.weapon = null; }
-    else if (!cur || cur.templateIndex !== r.w[0] || (cur.material | 0) !== r.w[1]) f.entity.weapon = createWeapon(r.w[0], r.w[1], () => 0.5);
+export function puppetGear(foe, record, getTexture, { composes = studioComposes, dress = dressedFoeArchive } = {}) {
+  if (record.w !== undefined) {
+    const cur = foe.entity.weapon;
+    if (record.w === null) { if (cur) foe.entity.weapon = null; }
+    else if (!cur || cur.templateIndex !== record.w[0] || (cur.material | 0) !== record.w[1]) foe.entity.weapon = createWeapon(record.w[0], record.w[1], () => 0.5);
   }
-  if (!f.batch || f.batch._dead || f._mwWornWire == null || typeof getTexture !== 'function') return;
-  const held = f.entity.weapon;
-  const key = `${f._mwWornWireKey}|${held ? `${held.templateIndex}:${held.material | 0}` : ''}`;
-  if (f._spriteKit === key) return;
-  f._spriteKit = key;
+  if (!foe.batch || foe.batch._dead || foe._mwWornWire == null || typeof getTexture !== 'function') return;
+  const held = foe.entity.weapon;
+  const key = `${foe._mwWornWireKey}|${held ? `${held.templateIndex}:${held.material | 0}` : ''}`;
+  if (foe._spriteKit === key) return;
+  foe._spriteKit = key;
   sweepDressed();
-  dressBatch(f.batch, f.entity, getTexture, composes, (/** @type {number} */ base, /** @type {any} */ e) => dress(base, e, f._mwWornWire));
+  dressBatch(foe.batch, foe.entity, getTexture, composes, (/** @type {number} */ base, /** @type {any} */ e) => dress(base, e, foe._mwWornWire));
 }
 
 /** Whether `archive` is a dressed look's that some billboard or stand still holds (tests). @param {number} archive */

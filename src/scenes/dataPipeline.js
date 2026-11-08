@@ -159,10 +159,10 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       // is forgotten and the next one reads (AUDIT VE R12's law for a tile set; getGpuMesh's in-flight map's)
       asked.catch(() => { if (texturePromises.get(archive) === asked) texturePromises.delete(archive); });
     }
-    const t = await texturePromises.get(archive);
+    const file = await texturePromises.get(archive);
     // a file first read alone: a plain ask decodes its pictures
-    if (pictures && t && !t.vendor && preloadedAt.get(archive) !== textureTierEpoch(archive)) await refresh(archive);
-    return t;
+    if (pictures && file && !file.vendor && preloadedAt.get(archive) !== textureTierEpoch(archive)) await refresh(archive);
+    return file;
   }
   // WD2: a vendored sprite that IS a classic record (or one with the author's
   // paint on it) is built from THIS pipeline's own archives - the player's
