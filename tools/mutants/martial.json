@@ -795,8 +795,8 @@
   {
     "name": "MARTIAL4-the-evasion-at-the-line",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!(oneIn > 0) || !(_rand() < mentorPowerScale(entity) / oneIn)) return false;",
-    "new": "  if (!(oneIn > 0) || !(_rand() <= mentorPowerScale(entity) / oneIn)) return false;",
+    "old": "  if (!(oneIn > 0) || !(doorRoll(MARTIAL_POWERS, _rand) < mentorPowerScale(entity) / oneIn)) return false;",
+    "new": "  if (!(oneIn > 0) || !(doorRoll(MARTIAL_POWERS, _rand) <= mentorPowerScale(entity) / oneIn)) return false;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

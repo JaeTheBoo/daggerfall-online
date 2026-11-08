@@ -36,6 +36,7 @@
 // fits - the same range C# int holds.
 import { SKILLS } from '../skills.js';
 import { isMember } from './guilds.js';
+import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
 import { localizedText, localizedTable } from '../textManager.js'; // L10N3d: the deity lines and Stendarr's mercy
 import { NPC_SERVICE } from './guildNpcServices.js';
 
@@ -548,7 +549,7 @@ export const freeShipTravel = (guild, m) => !!guild.order && (m?.rank ?? -1) >= 
  *  CONSEQUENCE (health restored to 10% of max instead of the death
  *  event) is PlayerEntity.SetHealth's (:1205-1211) and lives on the
  *  port's one damage door, not here. AUDIT 26 F117. */
-export function avoidDeath(memberships, { submerged = false, rolls = Math.random } = {}) {
+export function avoidDeath(memberships, { submerged = false, rolls = () => doorRoll('mercy', Math.random) } = {}) {
   for (const m of Object.values(memberships ?? {})) {
     if (m.guild !== 'Temple:Stendarr') continue;
     if (!submerged && Math.floor(rolls() * 50) < (m.rank ?? 0)) return true;

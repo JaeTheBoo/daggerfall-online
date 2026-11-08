@@ -1,0 +1,1065 @@
+[
+  {
+    "name": "GSVIT-claims-never-put-back",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.hp += back + (to != null && after < to ? to - after : 0);",
+    "new": "      L.hp += to != null && after < to ? to - after : 0;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-harm-at-the-servers-scale",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const raw = foeDamageScaled(f?.entity, dmg);",
+    "new": "    const raw = dmg;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-no-full-guard",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;",
+    "new": "    const d = raw;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-unseen-harm-ignored",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const want = vit.h + unseen - L.owed;",
+    "new": "    const want = vit.h - L.owed;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-owed-never-gathers",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.owed += n;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-every-rise-cut-at-once",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.owed < VIT_CUT_MIN) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-measuring-cuts",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!this.enforce) return;\n    L.owed += n;",
+    "new": "    L.owed += n;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-enforce-takes-the-claim",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.hp = this.enforce ? held : want;",
+    "new": "    L.hp = want;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-a-dead-count-hears-reports",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.enforce && L.dead) return { dead: true };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-no-wait-for-the-word",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const L of this.pending) if (nowMs - L.lethalAt >= VIT_ACK_MS) this._die(L, nowMs, 'no word', false);",
+    "new": "    for (const L of this.pending) this._die(L, nowMs, 'no word', false);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-death-untold",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L.seat && !L.seat.left) L.seat.send?.({ t: 'vit', w, d: 1 });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-lethal-never-cleared",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (L.lethal) {\n        L.lethal = 0;\n        this.pending.delete(L);\n      }\n      return { hp: L.hp };",
+    "new": "      return { hp: L.hp };",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-a-dead-count-rejoins-full",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.hp = L.joinCap = respawnHealth(L.max);",
+    "new": "      L.hp = L.joinCap = L.max;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-join-cap-ignored",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const cap = L.heard ? L.cap : Math.min(L.cap, L.joinCap);",
+    "new": "    const cap = L.cap;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-shown-max-without-slack",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.cap = Math.max(L.max, Math.min(hm, L.max * VIT_PVE.maxSlack));",
+    "new": "    L.cap = Math.max(L.max, hm);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-rest-pays-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._restFor(L, seat, nowMs - from, nowMs);\n  }",
+    "new": "  }",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-rest-beside-a-foe",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.room.foes.some(near)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-rest-beside-an-encounter",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const f of this.room.rest?.values?.() ?? []) if (near(f)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-rest-under-blows",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!(nowMs > from) || L.harmedAt > from || !this._calm(seat)) return;",
+    "new": "    if (!(nowMs > from) || !this._calm(seat)) return;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-potions-uncounted",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (++L.drunk > L.potions) {",
+    "new": "    if (++L.drunk < 0) {",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-potion-clock-ignored",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (nowMs - L.potionAt < PVP_VITALS.potionMs) return;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-potion-heals-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (u === DECLARE.hpPotion) this._credit(L, potionHealAt(L.signed), nowMs);",
+    "new": "    if (u === DECLARE.hpPotion) this._credit(L, 0, nowMs);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-heal-spell-unseen",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      else if (isHealHealth(e)) this._credit(L, most, nowMs);",
+    "new": "      else if (isHealHealth(e)) this._credit(L, 0, nowMs);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-regenerate-unseen",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));",
+    "new": "        L.regenPerS = 0;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-regenerate-forever",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const rs = Math.max(0, Math.min(nowMs, L.regenTo) - from) / 1000;",
+    "new": "    const rs = L.regenPerS ? Math.max(0, nowMs - from) / 1000 : 0;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-ally-heal-anywhere",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!body || Math.hypot(body.feet[0] - from[0], body.feet[1] - from[1], body.feet[2] - from[2]) > reach) return false;",
+    "new": "    if (!body) return false;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-leech-unpaid",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs);",
+    "new": "    this.heal(seat, 0, nowMs);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-kill-unpaid",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.heal(seat, (L.max * book.kill) / 100, nowMs);",
+    "new": "    this.heal(seat, 0, nowMs);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-stale-report-read",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (vit.n <= L.n) return { refused: 'stale' };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-reports-unthrottled",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!take(L.bank, nowMs, VIT_REPORT_HZ, VIT_REPORT_BANK)) return { refused: 'too fast' };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-remembered-forever",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (L && L.seat !== seat && L.seat?.left === true && nowMs - L.heardMs > VITALS_MEMORY_MS) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-rejoin-without-rest",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);",
+    "new": "    }",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-no-health-word-still-served",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.enforce && !vt) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-the-dead-are-in",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    return seat.unserved === true || (this.enforce && seat.vitals?.dead === true);",
+    "new": "    return seat.unserved === true;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-magicka-spent-unheard",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    P.v = Math.max(0, P.v - n);",
+    "new": "    P.v = Math.max(0, P.v);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-pool-rise-unmeasured",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        if (past > 0) P.past += past;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-still-hunted",
+    "file": "game-server/src/foes.js",
+    "old": "seat.shadow.motor && !this.vitals.out(seat)) bodies.push(",
+    "new": "seat.shadow.motor) bodies.push(",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-idle-room-steps-counts",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.vitals.pending.size) this.vitals.step(nowMs);",
+    "new": "    this.vitals.step(nowMs);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-blow-without-word",
+    "file": "game-server/src/foes.js",
+    "old": "      this.vitals.harm(seat, f, harm.dmg, nowMs, harm);",
+    "new": "      this.vitals.harm(seat, f, harm.dmg, nowMs);",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-shaft-without-word",
+    "file": "game-server/src/shots.js",
+    "old": "    room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);",
+    "new": "    room.vitals?.harm(seat, foe, harm.dmg, room.nowMs);",
+    "tests": [
+      "test/server/gameserver_shots.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-landing-uncounted",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat) this.vitals.landed(seat, d, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-kill-uncounted",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat) this.vitals.killed(seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-blows-taken",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'blow')?.hit(seat, hit);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.hit(seat, hit);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-casts-taken",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'cast')?.spells.cast(seat, cast);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.spells.cast(seat, cast);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-shots-taken",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'shot')?.shots.loose(seat, shot);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.shots.loose(seat, shot);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-reflections-taken",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'reflect')?.spells.reflect(seat, back);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.spells.reflect(seat, back);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-rests-asked",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'rest')?.ask(seat, ask);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.ask(seat, ask);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-bad-vit-read",
+    "file": "game-server/src/seats.js",
+    "old": "    if (!vit) return seat.close(CLOSE_BAD_FRAME, 'bad vit');",
+    "new": "    if (!vit) return undefined;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-welcome-without-vt",
+    "file": "game-server/src/seats.js",
+    "old": "    const vt = served && hello.vt === 1 ? { vt: 1 } : {};",
+    "new": "    const vt = {};",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-unserved-get-foes",
+    "file": "game-server/src/seats.js",
+    "old": "    const served = !!room.foes && !seat.unserved;",
+    "new": "    const served = !!room.foes;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dead-takes",
+    "file": "game-server/src/loot.js",
+    "old": "    if (!motor || this.foes.vitals?.refuses(seat, 'take')) return 'dead';",
+    "new": "    if (!motor) return 'dead';",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gain-to-the-dead",
+    "file": "game-server/src/spells.js",
+    "old": "    if (this.room.vitals.out(seat)) return;\n    const whole",
+    "new": "    const whole",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gain-uncounted",
+    "file": "game-server/src/spells.js",
+    "old": "    this.room.vitals.gain(seat, frame);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-own-heal-uncounted",
+    "file": "game-server/src/spells.js",
+    "old": "      this.room.vitals.healCast(seat, spell, level, seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-ally-cast-flies",
+    "file": "game-server/src/spells.js",
+    "old": "    if (cast.a) return { landed: this.room.vitals.allyCast(seat, spell, level, cast.a, nowMs) ? 1 : 0 };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-declares-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!Array.isArray(drunk) || drunk.length > DECLARES_PER_REPORT || !drunk.every((k) => kinds.includes(k))) return null;",
+    "new": "  if (!Array.isArray(drunk)) return null;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-half-a-pool-read",
+    "file": "src/net/gsWire.js",
+    "old": "  const pair = (/** @type {unknown} */ value, /** @type {unknown} */ most) => (value == null && most == null) || (amount(value) && amount(most));",
+    "new": "  const pair = () => true;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-zero-cut-read",
+    "file": "src/net/gsWire.js",
+    "old": "  return finite(frame.c) && frame.c > 0 && frame.c < GS_VIT_MOST ?",
+    "new": "  return finite(frame.c) && frame.c < GS_VIT_MOST ?",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-cut-below-one",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      entity.health = Math.max(1, entity.health - down.c);",
+    "new": "      entity.health = entity.health - down.c;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-death-unheard",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (down.d) return forcePlayerDeath(entity);",
+    "new": "      if (down.d) return false;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-reports-every-frame",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (key === last && !drunk.length && !claims.length) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-harm-word-unapplied",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "        if (harm.w > w) w = harm.w;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-health-rounded-up",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    const whole = (/** @type {unknown} */ value) => (Number.isFinite(value) ? Math.max(0, Math.floor(/** @type {number} */ (value))) : 0);",
+    "new": "    const whole = (/** @type {unknown} */ value) => (Number.isFinite(value) ? Math.max(0, Math.ceil(/** @type {number} */ (value))) : 0);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-potion-undeclared",
+    "file": "src/combat/pvpPotions.js",
+    "old": "    toldEvery?.(potionKindsOf(item));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-untold",
+    "file": "src/scenes/hostMagic.js",
+    "old": "      servedCasts()?.ally?.(sp, eye, dir, ally.id);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-evade-without-the-roll",
+    "file": "game-server/src/seatGuards.js",
+    "old": "      if (rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;",
+    "new": "      if (book.evaders.has(n)) a = x;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-unseeded-blow-evades",
+    "file": "game-server/src/seatGuards.js",
+    "old": "Number.isInteger(blow.ev) ? gsDoorRoll(blow.ev, code) : 1);",
+    "new": "Number.isInteger(blow.ev) ? gsDoorRoll(blow.ev, code) : 0);",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-share-uncapped",
+    "file": "game-server/src/seatGuards.js",
+    "old": "(pct > 0 ? Math.min(n, x, (x * Math.min(pct, GUARD_TOPS[registry])) / 100 + GUARD_CARRY) : 0)",
+    "new": "(pct > 0 ? Math.min(n, x) : 0)",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-share-past-its-top",
+    "file": "game-server/src/seatGuards.js",
+    "old": "Math.min(pct, GUARD_TOPS[registry])",
+    "new": "pct",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-loot-most-carried",
+    "file": "game-server/src/seatGuards.js",
+    "old": "Math.min(x, x - Math.max(1, Math.round(left)))",
+    "new": "Math.min(x, x - Math.max(1, Math.round(left)) + GUARD_CARRY)",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-raven-without-roll",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (L.raven > 0 && rolled(blow, GUARD.loot) * 100 < L.raven) return x;",
+    "new": "  if (L.raven > 0) return x;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-dawnward-every-blow",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (L.dawn && dawnReady(G, blows, blow, L.dawn)) {",
+    "new": "  if (L.dawn) {",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-last-stand-anywhere",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (L.last && below(blow, L.last.below / 100)) k *= 1 - L.last.less / 100;",
+    "new": "  if (L.last) k *= 1 - L.last.less / 100;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-hold-anywhere",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (S.hold && below(blow, 0.5)) k *= 1 - S.hold / 100;",
+    "new": "  if (S.hold) k *= 1 - S.hold / 100;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-sets-unbounded",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const allowed = Math.min(n, x, shares + G.ward + reprieve);",
+    "new": "  const allowed = Math.min(n, x);",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-ward-never-spent",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  G.ward -= fromWard;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-ward-without-a-kill",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (G.ward == null) G.ward = S.ward?.ward ?? 0;",
+    "new": "  G.ward = S.ward?.ward ?? 0;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-unbroken-forever",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (S.unbroken && blow.at <= G.halvedUntil) k *= 1 - UNBROKEN_LESS / 100;",
+    "new": "  if (S.unbroken) k *= 1 - UNBROKEN_LESS / 100;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-shield-unbounded",
+    "file": "game-server/src/seatGuards.js",
+    "old": "      if (code === GS_DOOR_STEP.shield) a = Math.min(n, x, blow.at <= G.shieldUntil ? G.shield : 0);",
+    "new": "      if (code === GS_DOOR_STEP.shield) a = Math.min(n, x);",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-shield-never-spent",
+    "file": "game-server/src/seatGuards.js",
+    "old": "      if (code === GS_DOOR_STEP.shield) G.shield -= a;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-shield-cast-unseen",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs);",
+    "new": "      if (isShieldEffect(e)) continue;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-save-without-cooldown",
+    "file": "game-server/src/seatGuards.js",
+    "old": "    if (blow.at + GUARD_CLOCK_SLACK_MS < (G.saved[s.key] ?? -Infinity) + ms(s.recover)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-save-unowned",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  for (const s of book.saves[code] ?? []) {",
+    "new": "  for (const s of [{ key: code, recover: 0 }, ...(book.saves[code] ?? [])]) {",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-mercy-without-roll",
+    "file": "game-server/src/seatGuards.js",
+    "old": "    else if (Math.floor(rolled(blow, GS_DOOR_STEP.mercy) * MERCY_IN) < book.mercy)",
+    "new": "    else if (book.mercy > 0)",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-save-on-a-blow-that-spares",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (end && lethal) {",
+    "new": "  if (end) {",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-claimed-twice",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (!blow || blow.claimed) {",
+    "new": "      if (!blow) {",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-unknown-claims-unlogged",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        this._claimPast(L, seat, said.reduce((n, [code, k]) => n + (code <= GS_DOOR_STEP.shield ? k : 0), 0), false);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-refused-claims-unlogged",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (refused > 0 || denied) this._claimPast(L, seat, refused, denied);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-save-raises-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.hp += back + (to != null && after < to ? to - after : 0);",
+    "new": "      L.hp += back;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-claim-past-the-blow",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      const back = Math.min(kept, blow.d);",
+    "new": "      const back = kept;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-seed-unsent",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});",
+    "new": "    if (frame) Object.assign(frame, { w: blow.w });",
+    "tests": [
+      "test/server/gameserver_guards.test.js",
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-seed-sent-to-the-uncounted",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});",
+    "new": "    if (frame) Object.assign(frame, { w: blow.w }, { ev });",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-seed-fixed",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const ev = Math.floor(Math.random() * 0x100000000);",
+    "new": "    const ev = 7;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-bank-empty-at-start",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * VIT_PVE.bank;",
+    "new": "      L.hp = L.joinCap = L.max;\n      L.credit = 0;",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-one-roll-for-every-registry",
+    "file": "src/net/gsWire.js",
+    "old": "Math.imul(code + 1, 0x9e3779b9)",
+    "new": "Math.imul(1, 0x9e3779b9)",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-martial-rolls-its-own",
+    "file": "src/systems/martialPowers.js",
+    "old": "doorRoll(MARTIAL_POWERS, _rand)",
+    "new": "_rand()",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-arcane-rolls-its-own",
+    "file": "src/systems/arcanePowers.js",
+    "old": "doorRoll(ARCANE_POWERS, _rand)",
+    "new": "_rand()",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-raven-rolls-its-own",
+    "file": "src/systems/loot/lootPowers.js",
+    "old": "doorRoll('lootPowers', _rand)",
+    "new": "_rand()",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-mercy-rolls-its-own",
+    "file": "src/systems/guild/guildServices.js",
+    "old": "rolls = () => doorRoll('mercy', Math.random)",
+    "new": "rolls = Math.random",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-door-rolls-unseeded",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (Number.isSafeInteger(harm.ev)) setDoorRolls((name) => gsDoorRoll(harm.ev, gsRollCode(name)));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-door-rolls-left-seeded",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "        setDoorRolls(null);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-background-tab-silent",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "        pump(now());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-twice",
+    "file": "game-server/src/spells.js",
+    "old": "      if (r.given.has(rid) || !this.room.vitals.allyCast(",
+    "new": "      if (!this.room.vitals.allyCast(",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-missile-anywhere",
+    "file": "game-server/src/spells.js",
+    "old": "    const reach = VIT_ALLY_M + (r.flies ? (MISSILE_SPEED * Math.max(0, nowMs - r.at)) / 1000 : 0);",
+    "new": "    const reach = Infinity;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-missile-unflown",
+    "file": "game-server/src/spells.js",
+    "old": "    const reach = VIT_ALLY_M + (r.flies ? (MISSILE_SPEED * Math.max(0, nowMs - r.at)) / 1000 : 0);",
+    "new": "    const reach = VIT_ALLY_M;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-window-unbounded",
+    "file": "game-server/src/spells.js",
+    "old": "    const r = s.gifts.findLast((g) => g.n === gift.n && nowMs - g.at <= GIFT_WINDOW_MS);",
+    "new": "    const r = s.gifts.findLast((g) => g.n === gift.n);",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-area-caster-uncredited",
+    "file": "game-server/src/spells.js",
+    "old": "    if (spell.rangeType === 3 || spell.rangeType === 4) this.room.vitals.healCast(seat, spell, level, seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-unrouted",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'gift')?.spells.gift(seat, gift);",
+    "new": "    return undefined;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-bad-gift-read",
+    "file": "game-server/src/seats.js",
+    "old": "    if (!gift) return seat.close(CLOSE_BAD_FRAME, 'bad gift');\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-mates-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!Array.isArray(mates) || !mates.length || mates.length > GS_GIFT_MATES_MAX) return null;",
+    "new": "  if (!Array.isArray(mates) || !mates.length) return null;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-twins-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!mates.every((id) => whoIdOf({ id })) || new Set(mates).size !== mates.length) return null;",
+    "new": "  if (!mates.every((id) => whoIdOf({ id }))) return null;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-area-gift-a-frame-a-mate",
+    "file": "src/scenes/hostMagic.js",
+    "old": "giveToAlly(t, sp, { quiet: true, tell: false })",
+    "new": "giveToAlly(t, sp, { quiet: true })",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-area-gift-untold",
+    "file": "src/scenes/hostMagic.js",
+    "old": "    if (ids.length) servedCasts()?.gift?.(cast, ids);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-missile-gift-untold",
+    "file": "src/scenes/hostMagic.js",
+    "old": "      else giveToAlly(hitMate, m.spell, { cast: m.cast ?? null });",
+    "new": "      else giveToAlly(hitMate, m.spell);",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-gift-unnumbered",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (sent && token) token.served = n;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-vitals-enforce-unset",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (raw == null || raw === '') return VITALS_MODES[0];",
+    "new": "  if (raw == null || raw === '') return VITALS_MODES[1];",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-vitals-any-word",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (!VITALS_MODES.includes(raw)) throw new Error(`GS_VITALS must be one of ${VITALS_MODES.join(', ')}: ${raw}`);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSVIT-pool-drops-vt",
+    "file": "game-server/src/pool.js",
+    "old": "sheet: hello.sheet, vt: hello.vt }",
+    "new": "sheet: hello.sheet }",
+    "tests": [
+      "test/server/gameserver_guards.test.js"
+    ]
+  }
+]

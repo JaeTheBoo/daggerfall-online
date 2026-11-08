@@ -444,6 +444,7 @@ export class RoomShots {
    * A foe's shaft met a body. It stops on the first one, but only the seat it was loosed at is rolled against, as the
    * client's enemy arrow arm judges: the roll on that seat's sheet, weighed by the players fighting the foe. That arm
    * sets off no monster-hit rider, so none is asked here. The foe's own scale is held out, for the struck client to apply.
+   * A shaft that hurt comes off the seat's count, and its frame carries the count's word (`w`).
    */
   _shaftHit(flight, kind, body) {
     const { foe, seat, weapon, aimed } = flight.data;
@@ -463,6 +464,7 @@ export class RoomShots {
     );
     harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
     this._seat(seat, room.nowMs).kept++;
+    room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
     seat.send?.(harm);
     return true;
   }

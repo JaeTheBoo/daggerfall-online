@@ -25,6 +25,7 @@ import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { isDeepPileKey } from '../../src/systems/rest/restItems.js';
 import { neverPeerHanded } from '../../src/systems/peerWord.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
+import { isPotion } from '../../src/systems/item/itemKinds.js';
 import { foeFighters } from '../../src/systems/party/partyScale.js';
 import { markDungeonChampions } from '../../src/systems/champions.js';
 import { pickDungeonElites } from '../../src/systems/eliteFoes.js';
@@ -281,11 +282,11 @@ export class RoomLoot {
 
   /**
    * Why a seat may not take from a container now, or null. It must stand where the server trusts it stands (not just
-   * jumped there: shadow.js SETTLE_MS), within reach, with a clear line to it.
+   * jumped there: shadow.js SETTLE_MS), within reach, with a clear line to it, and be in the fight (seatVitals.js).
    */
   refusal(seat, box) {
     const motor = seat.shadow?.anchored ? seat.shadow.motor : null;
-    if (!motor) return 'dead';
+    if (!motor || this.foes.vitals?.refuses(seat, 'take')) return 'dead';
     if (seat.shadow.unsettled) return 'placed';
     const at = box.holder.pos;
     const reach = box.holder.pile ? TREASURE_ACTIVATION_DISTANCE : CORPSE_ACTIVATION_DISTANCE;
@@ -439,8 +440,9 @@ export class RoomLoot {
   /**
    * A granted take: its id goes to the claimer, and the grant to the grant feed at once. The id hashes where the piece
    * came from, and for a stack or gold the count that place granted before, so each grant has its own. A real round
-   * counts among the seat's rounds at once (shots.js gained), and a piece that casts when used is the seat's to cast
-   * from (tookPiece). The record is a copy that nothing here holds, so the feed may keep it as it is.
+   * counts among the seat's rounds at once (shots.js gained), a piece that casts when used is the seat's to cast
+   * from (tookPiece), and a potion counts among those it may drink (seatVitals.js). The record is a copy that nothing
+   * here holds, so the feed may keep it as it is.
    */
   _grant(box, seat, { place, bonus, piece, granted, before, id }) {
     box.takenAt = Math.trunc(this.clock());
@@ -451,6 +453,7 @@ export class RoomLoot {
     tell(this.uids, seat, [id, uid]);
     if (isRealRound(piece)) this.foes.shots?.gained(seat, granted);
     if (castsOnUse(piece)) this.foes.shots?.tookPiece(seat, globalThis.structuredClone({ ...piece, uid }));
+    if (isPotion(piece)) this.foes.vitals?.granted(seat, granted);
     if (!this.onGrant) return;
     const gold = isGoldPieces(piece) ? granted : 0;
     const item = gold ? null : globalThis.structuredClone({ ...piece, ...(Number.isInteger(piece.stackCount) ? { stackCount: granted } : {}), uid });

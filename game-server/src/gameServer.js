@@ -21,6 +21,7 @@ import { createRoomPool, defaultWorkers } from './pool.js';
 import { noteLag, pingSeat } from './seatLag.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { grantFeedFromEnv } from './grantFeed.js';
+import { VITALS_MODES } from './seatVitals.js';
 
 export { CLOSE_BAD_HELLO, CLOSE_BAD_FRAME };
 export const DEFAULT_PORT = 8790;
@@ -31,7 +32,7 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, onGrant }) {
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant }) {
   const rooms = new RoomTable({ placeOf, log, onGrant });
   const stopTicking = startTicking(rooms, (spent) => {
     log(`rooms ${rooms.size} ticks ${spent.length} p50 ${percentile(spent, 0.5).toFixed(2)} ms p99 ${percentile(spent, 0.99).toFixed(2)} ms`);
@@ -40,7 +41,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
     rooms,
     join({ ws, room, who, hello }) {
       const conn = { send: (f) => ws.send(JSON.stringify(f)), close: (code, why) => ws.close(code, why), open: () => ws.readyState === ws.OPEN };
-      const seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes });
+      const seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals });
       return { frame: (text) => seatFrame(rooms, seat, text), leave: () => seatLeave(rooms, seat, clock(), log), lag: (ms) => noteLag(seat, ms) };
     },
     close: stopTicking,
@@ -54,11 +55,12 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * 0 that many room workers hold the rooms, each reading `setup` ({ arena2, places, accountUrl }) in
  * place of `placeOf` and `seatOf`. The tick's log lines come every `reportMs`. `enforce` makes every
  * shadow correct what it flags (shadow.js), and the welcome says so. `foes` (GS_FOES=1) makes the
- * server run the foes of each dungeon it lays out from the game files (foes.js), and the welcome says so. `onGrant`
+ * server run the foes of each dungeon it lays out from the game files (foes.js), and the welcome says so. `vitals`
+ * (GS_VITALS) is how the foes' rooms count each seat's health: `measure` or `enforce` (seatVitals.js). `onGrant`
  * takes each take the rooms' loot grants (grantFeed.js), on this thread whichever thread holds the room.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, onGrant = null }) {
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes }, log, reportMs, onGrant }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, onGrant });
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', onGrant = null }) {
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals }, log, reportMs, onGrant }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
@@ -136,6 +138,13 @@ export function workersFromEnv(raw) {
   return n;
 }
 
+/** GS_VITALS as a mode of the health count (seatVitals.js), `measure` when it is unset; another value stops the start. */
+export function vitalsFromEnv(raw) {
+  if (raw == null || raw === '') return VITALS_MODES[0];
+  if (!VITALS_MODES.includes(raw)) throw new Error(`GS_VITALS must be one of ${VITALS_MODES.join(', ')}: ${raw}`);
+  return raw;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const raw = process.env.IDENTITY_PUBLIC_KEY || relayPublicKeyB64();
   const publicKey = await importPublicKeyB64(raw, { subtle });
@@ -145,11 +154,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, arena2, log: console.log }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
+  const vitals = vitalsFromEnv(process.env.GS_VITALS);
   // GS_GRANT_KEY signs what the rooms grant for the account service; with none, nothing is sent and saves judge as before
   const feed = await grantFeedFromEnv(process.env, { url: setup.accountUrl });
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, onGrant: feed.on ? feed.push : null });
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant: feed.on ? feed.push : null });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
-  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? ', running dungeon foes' : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
+  console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
     gs.close()

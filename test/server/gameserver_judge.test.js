@@ -229,7 +229,7 @@ test('shots: a room full of others\' flights refuses a shot and a cast before ei
   const mage = caster([0, 0, 0], [bolt], 'seat0003');
   assert.deepEqual(foes.spells.cast(mage, castOf(mage, bolt, f), 1000), { refused: 'a room full of missiles' });
   const m = foes.spells.seats.get(mage);
-  assert.deepEqual([m.bank.n, m.cast, m.sheet, m.refused], [SP.CAST_BANK, 0, null, 1], 'no cast taken from the bank, no magicka from the meter');
+  assert.deepEqual([m.bank.n, m.cast, m.refused, mage.vitals], [SP.CAST_BANK, 0, 1, undefined], 'no cast taken from the bank, and the magicka count never touched');
 });
 
 test('shots: a technique has no draw, and starts the draw\'s clock again for the shot after it', { skip }, async () => {

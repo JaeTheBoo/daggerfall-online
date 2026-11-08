@@ -381,7 +381,7 @@
   {
     "name": "GSREST-the-rest-unheard",
     "file": "game-server/src/seats.js",
-    "old": "    return rooms.get(seat.roomKey)?.foes?.ask(seat, ask);",
+    "old": "    return foesFor(rooms, seat, 'rest')?.ask(seat, ask);",
     "new": "    return undefined;",
     "tests": [
       "test/server/gameserver_rest.test.js"

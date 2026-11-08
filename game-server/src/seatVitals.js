@@ -1,0 +1,607 @@
+// Each seat's health, magicka and fatigue in a dungeon the server runs. The server rolls a foe's blows and shafts at a
+// seat, so it counts what they take, and it tells the seat's client when the client's health rose past what the server
+// can account for. The client lands each blow through its own door, and its report claims what the door kept off: the
+// server allows each claim as far as the record's powers reach (seatGuards.js). A loss the client reports is taken as
+// it is. A rise is paid from credit the server can see: the claims it allowed, its own heals, a heal spell the seat
+// cast, a declared potion, a rest with no foe near, and a small regen bank (net/wild/pvpVitals.js, with the dungeon's
+// own table). Under GS_VITALS=enforce a rise past it is cut, and a count at 0 is a death the client is told of. Under
+// measure the server counts and logs. Magicka and fatigue are counted the same way and only logged.
+import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../../src/net/wild/pvpVitals.js';
+import { foeDamageScaled } from '../../src/combat/formulas.js';
+import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
+import { healthRecoveryRate, fatigueRecoveryRate } from '../../src/systems/rest/rest.js';
+import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
+import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
+import { respawnHealth } from '../../src/systems/deathRespawn.js';
+import { isHealHealth, isRegenerate, isHealFatigue, isShieldEffect, rollDuration } from '../../src/systems/effects.js';
+import { rollMagnitude } from '../../src/systems/spellcast.js';
+import { castSchool } from '../../src/systems/spellcost.js';
+import { schoolMult } from '../../src/systems/spell/spellPower.js';
+import { isPotion } from '../../src/systems/item/itemKinds.js';
+import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
+import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
+import { take } from './bucket.js';
+import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
+
+/** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes. */
+export const VITALS_MODES = Object.freeze(['measure', 'enforce']);
+/** How long a room keeps a character's count once its seat left. A client that joins again inside it goes on from it. */
+export const VITALS_MEMORY_MS = 30_000;
+/** The most characters' counts a room keeps; past it the least lately heard goes first. */
+export const VITALS_MEMORY_MOST = 256;
+/** The changes a count keeps for a report that has not seen them yet, and the blows it keeps for their claims. */
+export const VIT_LOG_KEPT = 64;
+/** How long a count at 0 waits for a report that saw the blow that took it there. */
+export const VIT_ACK_MS = 3000;
+/** The least cut a client is sent: smaller ones gather until they reach it, so the health bar does not flicker. */
+export const VIT_CUT_MIN = 2;
+/** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
+export const VIT_REPORT_HZ = 8;
+export const VIT_REPORT_BANK = 8;
+/**
+ * The dungeon's table, beside PvP's: unseen regen in parts of the whole a second, for health (PvP's), magicka and
+ * fatigue; the bank that regen fills, a share of the maximum; how far a client's shown maximum may pass the server's;
+ * and the slack on a rest's rate (a skill raised since the save). A leech's and a kill's heal are the record's own.
+ */
+export const VIT_PVE = Object.freeze({ hpRegen: PVP_VITALS.hpRegen, mpRegen: PVP_VITALS.mpRegen, fpRegen: PVP_VITALS.mpRegen, bank: 0.25, maxSlack: 1.5, restSlack: 1.5 });
+/** The health a level the token signs past the record adds: the best body's (healthCapAt's level-45 body). */
+export const VIT_HEALTH_PER_LEVEL = 35;
+/** How far a party mate an ally heal reaches may stand, on the server's bodies: the crosshair's reach, and a walk's lag. */
+export const VIT_ALLY_M = ALLY_RANGE_REACH + 4;
+/** A magic round, as the client's clock runs it. */
+const ROUND_MS = 1000 / CLASSIC_MINUTES_PER_SECOND;
+/** A roll at the top of every range: a heal's most. */
+const TOP = () => 1 - 1e-9;
+
+/** The key a seat's count is kept by: its account and its record's character, or the seat alone. */
+const vitalsKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
+
+/** A pool of magicka or fatigue, counted and never acted on. */
+const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity, at: 0, past: 0, pastN: 0, short: 0 });
+
+/** The potions a sheet carries, every stack counted. */
+function potionsOf(sheet) {
+  let n = 0;
+  for (const it of sheet?.items ?? []) if (isPotion(it)) n += Number.isInteger(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1;
+  return n;
+}
+
+export class RoomVitals {
+  /** @param {any} room the RoomFoes whose seats these are. @param {{ mode?: string }} [opts] GS_VITALS: measure or enforce */
+  constructor(room, { mode = VITALS_MODES[0] } = {}) {
+    this.room = room;
+    this.enforce = mode === 'enforce';
+    /** Per character (vitalsKeyOf), the least lately heard first. */
+    this.ledgers = new Map();
+    /** The counts at 0 that wait for their client's word. Only they are stepped. */
+    this.pending = new Set();
+  }
+
+  /** Whether the room holds a seat out of the fight: dead under enforce, or seated without a count. */
+  out(seat) {
+    return seat.unserved === true || (this.enforce && seat.vitals?.dead === true);
+  }
+
+  /** Whether the room refuses the seat's `kind` of frame now. A refusal is counted for its leave line. */
+  refuses(seat, kind) {
+    if (!this.out(seat)) return false;
+    const L = seat.vitals;
+    if (L) {
+      L.refused[kind] = (L.refused[kind] ?? 0) + 1;
+      if (L.refusedN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} sent a ${kind} while out of the fight`);
+    }
+    return true;
+  }
+
+  /**
+   * A seat welcomed into the room. A hello that says it reports its health (`vt`) is counted. Under enforce one
+   * that does not is seated without the foes, and its client plays its own copy of the dungeon. A count the room
+   * remembers goes on, with what a rest would have given in the time the character was away. A dead one comes back
+   * at half its maximum, as the client's respawn does. Answers whether the seat gets the foes.
+   * @param {any} seat @param {{ vt?: boolean, signed?: number }} hello @param {number} nowMs
+   */
+  join(seat, { vt = true, signed = 1 } = {}, nowMs = this.room.nowMs) {
+    if (this.enforce && !vt) {
+      seat.unserved = true;
+      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} sends no health, so it is seated without the foes`);
+      return false;
+    }
+    const before = this.ledgers.get(vitalsKeyOf(seat));
+    const L = this.ledger(seat, nowMs);
+    const known = L === before;
+    L.seat = seat;
+    L.signed = signed;
+    L.vt = vt;
+    L.joinW = L.word;
+    L.n = 0;
+    L.max = L.cap = this._max(L, seat);
+    if (!known) {
+      L.hp = L.joinCap = L.max;
+      L.credit = L.max * VIT_PVE.bank;
+    } else if (L.dead) {
+      L.dead = false;
+      L.heard = false;
+      L.hp = L.joinCap = respawnHealth(L.max);
+      L.rose++;
+      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
+    } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
+    L.heardMs = nowMs;
+    return true;
+  }
+
+  /** The seat's count, kept by its character and made the first time it is touched, full. */
+  ledger(seat, nowMs = this.room.nowMs) {
+    if (seat.vitals && this.ledgers.get(seat.vitals.key) === seat.vitals && seat.vitals.seat === seat) return seat.vitals;
+    const key = vitalsKeyOf(seat);
+    let L = this.ledgers.get(key);
+    if (L && L.seat !== seat && L.seat?.left === true && nowMs - L.heardMs > VITALS_MEMORY_MS) {
+      this.ledgers.delete(key);
+      this.pending.delete(L);
+      L = undefined;
+    }
+    if (!L) {
+      this._forget(nowMs);
+      L = {
+        key, seat, signed: seat.level ?? 1, vt: true, hp: 0, max: 0, cap: 0, joinCap: 0, dead: false, heard: false, word: 0, joinW: 0, log: [], owed: 0,
+        credit: 0, creditAt: -Infinity, at: nowMs, regenTo: 0, regenPerS: 0, lethal: 0, lethalAt: 0, n: 0, bank: { n: VIT_REPORT_BANK, at: nowMs },
+        restAt: nowMs, harmedAt: -Infinity, potions: null, drunk: 0, potionAt: -Infinity, m: pool(), f: pool(), blows: [], g: guardState(), book: null, bookOf: null,
+        past: 0, pastN: 0, pastMost: 0, cut: 0, cuts: 0, deaths: 0, would: 0, rose: 0, stale: 0, maxPast: false, refused: {}, refusedN: 0, heardMs: nowMs,
+        claimsPast: 0, claimsPastN: 0, savesDenied: 0,
+      };
+      L.max = L.cap = L.joinCap = L.hp = this._max(L, seat);
+      L.credit = L.max * VIT_PVE.bank;
+      this.ledgers.set(key, L);
+    }
+    seat.vitals = L;
+    return L;
+  }
+
+  /** The characters not heard of for VITALS_MEMORY_MS whose seat left let go; past VITALS_MEMORY_MOST, the least lately heard. */
+  _forget(nowMs) {
+    for (const [key, L] of this.ledgers) {
+      if ((L.seat && L.seat.left !== true) || nowMs - L.heardMs <= VITALS_MEMORY_MS) continue;
+      this.ledgers.delete(key);
+      this.pending.delete(L);
+    }
+    while (this.ledgers.size >= VITALS_MEMORY_MOST) {
+      let least = null;
+      for (const [key, L] of this.ledgers) if (!least || L.heardMs < least[1].heardMs) least = [key, L];
+      this.ledgers.delete(least[0]);
+      this.pending.delete(least[1]);
+    }
+  }
+
+  /**
+   * The most health the server allows the seat: its record's maximum (its level, Endurance and saved effects), and
+   * the best body's health for each level the token signs past the record. A seat with no record: the most health
+   * PvP allows at its signed level.
+   */
+  _max(L, seat) {
+    const sheet = seat.sheet;
+    const signed = Math.max(L.signed ?? 1, 1);
+    if (seat.sheetFrom === 'record' && Number.isFinite(sheet?.maxHealth) && sheet.maxHealth > 0) {
+      return sheet.maxHealth + VIT_HEALTH_PER_LEVEL * Math.max(0, signed - (sheet.level ?? signed));
+    }
+    return healthCapAt(Math.max(signed, sheet?.level ?? 1));
+  }
+
+  /** Unseen regen since the count last moved, into the bank; a paid credit not spent in PVP_VITALS.creditMs lapses to it. */
+  _accrue(L, nowMs) {
+    const from = L.at;
+    const s = Math.max(0, nowMs - from) / 1000;
+    L.at = Math.max(L.at, nowMs);
+    const bank = L.max * VIT_PVE.bank;
+    if (nowMs - L.creditAt > PVP_VITALS.creditMs) L.credit = Math.min(L.credit, bank);
+    if (L.credit < bank) L.credit = Math.min(bank, L.credit + (s * VIT_PVE.hpRegen * L.max) / VITAL_WHOLE);
+    const rs = Math.max(0, Math.min(nowMs, L.regenTo) - from) / 1000;
+    if (rs > 0) this._credit(L, rs * L.regenPerS, nowMs);
+  }
+
+  _credit(L, n, nowMs) {
+    if (!(n > 0)) return;
+    L.credit = Math.min(L.max * PVP_VITALS.creditMax, L.credit + n);
+    L.creditAt = nowMs;
+  }
+
+  /** A heal the server can see, `n` health, credited to the seat's next rise. */
+  heal(seat, n, nowMs = this.room.nowMs) {
+    if (!(n > 0)) return;
+    const L = this.ledger(seat, nowMs);
+    this._accrue(L, nowMs);
+    this._credit(L, n, nowMs);
+  }
+
+  /** What the seat's record can keep off a blow and heal (seatGuards.js), read again when its sheet changes. */
+  _book(L, seat) {
+    const sheet = seat.sheet ?? null;
+    if (!L.book || L.bookOf !== sheet) {
+      L.book = guardBookOf(sheet ?? {}, Number.isInteger(seat.renown) ? seat.renown : null);
+      L.bookOf = sheet;
+    }
+    return L.book;
+  }
+
+  /**
+   * A foe's blow or shaft at the seat, `dmg` as the server rolled it before the client's scale of the foe. It comes off
+   * the count at that scale, and the count keeps it for the claims the client's report makes of it. A foe's blow never
+   * takes a full count to 0: it leaves 1, as the client's own rule does. Answers the word the `harm` frame carries, and
+   * writes it on `frame`, with the seed a counted client's door rolls on (`ev`).
+   */
+  harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null) {
+    if (!(dmg > 0) || seat.unserved) return 0;
+    const L = this.ledger(seat, nowMs);
+    if (L.dead) return 0;
+    this._accrue(L, nowMs);
+    const raw = foeDamageScaled(f?.entity, dmg);
+    const d = L.hp >= L.max && raw >= L.hp ? Math.max(0, L.hp - 1) : raw;
+    const ev = Math.floor(Math.random() * 0x100000000);
+    const blow = { w: 0, d, raw, foe: `${f?.enc ? 'e' : 'f'}${f?.i}`, at: nowMs, hp: L.hp, max: L.max, ev, claimed: false };
+    L.hp -= d;
+    L.harmedAt = nowMs;
+    blow.w = this._word(L, -d);
+    L.blows.push(blow);
+    if (L.blows.length > VIT_LOG_KEPT) L.blows.shift();
+    struck(L.g, this._book(L, seat), blow);
+    if (L.hp <= 0) this._lethal(L, nowMs);
+    if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});
+    return blow.w;
+  }
+
+  /** A change the client must hear of, kept for the reports that have not seen it. Answers its word. */
+  _word(L, change) {
+    L.word++;
+    L.log.push(L.word, change);
+    if (L.log.length > VIT_LOG_KEPT * 2) L.log.splice(0, 2);
+    return L.word;
+  }
+
+  /** What the client has not seen of the count's changes, from word `w` on; null when the log no longer holds them. */
+  _unseen(L, w) {
+    let sum = 0;
+    for (let k = L.log.length - 2; k >= 0 && L.log[k] > w; k -= 2) sum += L.log[k + 1];
+    const oldest = L.log.length ? L.log[0] : L.word + 1;
+    return w < oldest - 1 && w < L.word ? null : sum;
+  }
+
+  /** A count at 0 or under waits for its client's word. Under 0 it stays, so a guard the credit pays for is weighed against the whole blow. */
+  _lethal(L, nowMs) {
+    if (L.lethal) return;
+    L.lethal = L.word;
+    L.lethalAt = nowMs;
+    this.pending.add(L);
+  }
+
+  /** One tick: each count at 0 whose client has not answered in VIT_ACK_MS is a death. Nothing else is stepped. */
+  step(nowMs) {
+    for (const L of this.pending) if (nowMs - L.lethalAt >= VIT_ACK_MS) this._die(L, nowMs, 'no word', false);
+  }
+
+  /**
+   * A death the server called. Under enforce the seat is out of the fight and its client is told, which dies by its
+   * own death; one the client said itself needs no word. Without it the death is counted and logged.
+   */
+  _die(L, nowMs, why, told) {
+    L.lethal = 0;
+    this.pending.delete(L);
+    const name = L.seat?.name ?? '?';
+    if (!this.enforce && !told) {
+      if (L.vt && L.would++ === 0) this.room.log(`vitals: ${name} in ${this.room.key} would have died (${why})`);
+      return;
+    }
+    L.dead = true;
+    L.hp = 0;
+    L.deaths++;
+    if (told) return;
+    const w = this._word(L, 0);
+    this.room.log(`vitals: ${name} in ${this.room.key} died on the server's count (${why})`);
+    if (L.seat && !L.seat.left) L.seat.send?.({ t: 'vit', w, d: 1 });
+  }
+
+  /**
+   * A seat's `vit` report (gsWire.js readGsVit): its health and its maximum, its magicka and fatigue, the last word
+   * it applied and what it declared. Answers what the server made of it.
+   * @param {any} seat @param {import('../../src/net/gsWire.js').GsVit} vit
+   */
+  report(seat, vit, nowMs = this.room.nowMs) {
+    if (seat.unserved) return { refused: 'unserved' };
+    const L = this.ledger(seat, nowMs);
+    L.heardMs = nowMs;
+    if (!take(L.bank, nowMs, VIT_REPORT_HZ, VIT_REPORT_BANK)) return { refused: 'too fast' };
+    if (vit.n <= L.n) return { refused: 'stale' };
+    L.n = vit.n;
+    if (this.enforce && L.dead) return { dead: true };
+    L.max = this._max(L, seat);
+    this._cap(L, seat, vit.hm);
+    this._accrue(L, nowMs);
+    for (const u of vit.u) this._declare(L, seat, u, nowMs);
+    this._claims(L, seat, vit.g, nowMs);
+    this._pools(L, seat, vit, nowMs);
+    const restFrom = L.restAt;
+    L.restAt = nowMs;
+    const w = Math.max(L.joinW, Math.min(L.word, vit.w));
+    const unseen = this._unseen(L, w);
+    if (unseen === null) {
+      L.stale++;
+      return { refused: 'stale' };
+    }
+    // A count's first report after a join rises no higher than the join allows: the record's maximum, or half after a death.
+    const cap = L.heard ? L.cap : Math.min(L.cap, L.joinCap);
+    L.heard = true;
+    const want = vit.h + unseen - L.owed;
+    let held = want;
+    if (want > L.hp) {
+      const rise = want - L.hp;
+      if (rise > L.credit) this._rested(L, seat, restFrom, nowMs);
+      const paid = Math.min(Math.max(0, Math.min(want, cap) - L.hp), L.credit);
+      L.credit -= paid;
+      held = L.hp + paid;
+      if (rise > paid) this._past(L, seat, rise - paid);
+    }
+    L.hp = this.enforce ? held : want;
+    return this._settle(L, vit, w, held, nowMs);
+  }
+
+  /**
+   * A report's claims, by the blow each names: held to what the record reaches on it. What they keep off goes back on
+   * the count, never more than the blow took from it, and a save or the guild's mercy raises the count to what it
+   * leaves; a save's heal is credited. A claim of a blow the count does not hold, or holds claimed already, is refused.
+   */
+  _claims(L, seat, claims, nowMs) {
+    if (!claims.length) return;
+    const book = this._book(L, seat);
+    const byBlow = new Map();
+    for (const [w, code, n] of claims) {
+      if (!byBlow.has(w)) byBlow.set(w, []);
+      byBlow.get(w).push([code, n]);
+    }
+    for (const [w, said] of byBlow) {
+      const blow = L.blows.find((b) => b.w === w);
+      if (!blow || blow.claimed) {
+        this._claimPast(L, seat, said.reduce((n, [code, k]) => n + (code <= GS_DOOR_STEP.shield ? k : 0), 0), false);
+        continue;
+      }
+      blow.claimed = true;
+      const { kept, to, heal, refused, denied } = allow(L.g, book, blow, said, L.blows);
+      const back = Math.min(kept, blow.d);
+      const after = blow.hp - blow.d + back;
+      L.hp += back + (to != null && after < to ? to - after : 0);
+      this._credit(L, heal, nowMs);
+      if (refused > 0 || denied) this._claimPast(L, seat, refused, denied);
+    }
+  }
+
+  /** Claims past what the record reaches: counted for the leave line, the first logged. Under enforce they stick. */
+  _claimPast(L, seat, points, denied) {
+    L.claimsPast += points;
+    if (denied) L.savesDenied++;
+    if (L.claimsPastN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} claimed its door kept ${Math.round(points)} health${denied ? ' and a death save' : ''} past what its record reaches`);
+  }
+
+  /** After a report: a client at 0 died on its own path; a count at 0 that the client has seen is a death; else it lives. */
+  _settle(L, vit, w, held, nowMs) {
+    if (vit.h <= 0) {
+      if (!L.dead) this._die(L, nowMs, 'its own', true);
+      return { dead: true };
+    }
+    if (held > 0) {
+      if (L.lethal) {
+        L.lethal = 0;
+        this.pending.delete(L);
+      }
+      return { hp: L.hp };
+    }
+    if (!L.lethal) {
+      L.lethal = L.word;
+      L.lethalAt = nowMs;
+      this.pending.add(L);
+    }
+    if (w >= L.lethal) this._die(L, nowMs, 'it rose past what it could account for', false);
+    return L.dead ? { dead: true } : { hp: L.hp };
+  }
+
+  /** The ceiling a rise may reach: the client's shown maximum, at most VIT_PVE.maxSlack of the server's. One past the server's is logged once. */
+  _cap(L, seat, hm) {
+    if (hm > L.max && !L.maxPast) {
+      L.maxPast = true;
+      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} shows ${Math.round(hm)} health at most, past the ${Math.round(L.max)} the server allows`);
+    }
+    L.cap = Math.max(L.max, Math.min(hm, L.max * VIT_PVE.maxSlack));
+  }
+
+  /** A rise past what the count can account for: under enforce it is cut, once the cuts gather to VIT_CUT_MIN; else counted. */
+  _past(L, seat, n) {
+    L.past += n;
+    L.pastN++;
+    L.pastMost = Math.max(L.pastMost, n);
+    if (L.pastN === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(n)} health past what the server can account for`);
+    if (!this.enforce) return;
+    L.owed += n;
+    if (L.owed < VIT_CUT_MIN) return;
+    const c = Math.round(L.owed * 100) / 100;
+    L.owed = 0;
+    L.cut += c;
+    L.cuts++;
+    const w = this._word(L, -c);
+    seat.send?.({ t: 'vit', w, c });
+  }
+
+  /**
+   * A rest since the last report: DFU's rate a rested hour (CalculateHealthRecoveryRate), each hour REST_WAIT_PER_HOUR
+   * real seconds, while no hostile foe stands within RESTING_DISTANCE and no blow came. Checked only for a rise the
+   * credit could not pay.
+   */
+  _rested(L, seat, from, nowMs) {
+    if (!(nowMs > from) || L.harmedAt > from || !this._calm(seat)) return;
+    this._restFor(L, seat, nowMs - from, nowMs);
+  }
+
+  /** What `ms` of rest gives, credited: health, magicka and fatigue. */
+  _restFor(L, seat, ms, nowMs) {
+    const sheet = seat.sheet;
+    if (!sheet || !(ms > 0)) return;
+    const hours = ms / 1000 / REST_WAIT_PER_HOUR;
+    this._credit(L, Math.min(L.max, healthRecoveryRate(sheet, { inside: true }) * VIT_PVE.restSlack * hours), nowMs);
+    // Online a rest pays every career its magicka (rest.js spellPointRecoveryRate's online rule).
+    this._poolCredit(L.m, Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours, nowMs);
+    this._poolCredit(L.f, fatigueRecoveryRate(L.f.max) * VIT_PVE.restSlack * hours, nowMs);
+  }
+
+  /** Whether no hostile foe stands within RESTING_DISTANCE of the seat. */
+  _calm(seat) {
+    const p = seat.shadow?.motor?.pos;
+    if (!p) return false;
+    const near = (f) => !f.dead && f.ai?.isHostile !== false && Math.hypot(f.ai.feet[0] - p[0], f.ai.feet[1] - p[1], f.ai.feet[2] - p[2]) < RESTING_DISTANCE;
+    if (this.room.foes.some(near)) return false;
+    for (const f of this.room.rest?.values?.() ?? []) if (near(f)) return false;
+    return true;
+  }
+
+  /**
+   * A declared potion (pvpVitals.js DECLARE). A health potion credits Heal True's most at the seat's level. The
+   * potions the record holds and the room granted are free; past them, one in PVP_VITALS.potionMs, each logged.
+   */
+  _declare(L, seat, u, nowMs) {
+    L.potions ??= potionsOf(seat.sheet);
+    if (++L.drunk > L.potions) {
+      if (L.drunk === L.potions + 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} drank past the ${L.potions} potions its record holds`);
+      if (nowMs - L.potionAt < PVP_VITALS.potionMs) return;
+    }
+    L.potionAt = nowMs;
+    if (u === DECLARE.hpPotion) this._credit(L, potionHealAt(L.signed), nowMs);
+    else if (u === DECLARE.mpPotion) this._poolCredit(L.m, (L.m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE, nowMs);
+    else this._poolCredit(L.f, (L.f.max * PVP_VITALS.fpPotion) / VITAL_WHOLE, nowMs);
+  }
+
+  /** Potions the room granted the seat (loot.js _grant): they count among those it may drink. */
+  granted(seat, n) {
+    if (!(n > 0)) return;
+    const L = this.ledger(seat);
+    L.potions = (L.potions ?? potionsOf(seat.sheet)) + n;
+  }
+
+  /**
+   * A heal spell the seat cast that the server saw, on itself or on `target`: a Heal Health's most at the cast's level
+   * and the caster's school, and a Regenerate's most each round for its rounds. A Heal Fatigue credits fatigue, and a
+   * Shield raises the pool a claim of Shield is held to.
+   */
+  healCast(seat, spell, level, target = seat, nowMs = this.room.nowMs) {
+    const L = this.ledger(target, nowMs);
+    this._accrue(L, nowMs);
+    for (const e of spell?.effects ?? []) {
+      if (!e) continue;
+      const heals = isHealHealth(e) || isRegenerate(e) || isHealFatigue(e) || isShieldEffect(e);
+      if (!heals) continue;
+      const k = Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, e), { self: true }));
+      const most = rollMagnitude(e, level, TOP) * k;
+      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs);
+      else if (isHealHealth(e)) this._credit(L, most, nowMs);
+      else if (isHealFatigue(e)) this._poolCredit(L.f, most, nowMs);
+      else {
+        L.regenTo = Math.max(L.regenTo, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS);
+        L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));
+      }
+    }
+  }
+
+  /**
+   * An ally heal: the room's seat whose relay id is `rid`, within `reach` of `from` (the caster's body, unless a release
+   * says where it left), is credited. Answers whether one was.
+   */
+  allyCast(seat, spell, level, rid, nowMs = this.room.nowMs, { from = seat.shadow?.motor?.pos, reach = VIT_ALLY_M } = {}) {
+    const body = from && this.room.bodies.find((b) => b.seat !== seat && b.seat.rid === rid);
+    if (!body || Math.hypot(body.feet[0] - from[0], body.feet[1] - from[1], body.feet[2] - from[2]) > reach) return false;
+    this.healCast(seat, spell, level, body.seat, nowMs);
+    return true;
+  }
+
+  /** What the server's own landing gave the seat (a `gain` frame): exactly that, credited once. */
+  gain(seat, { h = 0, m = 0, f = 0 }, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    this.heal(seat, h, nowMs);
+    this._poolCredit(L.m, m, nowMs);
+    this._poolCredit(L.f, f, nowMs);
+  }
+
+  /** Damage the seat landed on a foe: the record's leech may heal its share of it. */
+  landed(seat, dmg, nowMs = this.room.nowMs) {
+    if (!(dmg > 0)) return;
+    const L = this.ledger(seat, nowMs);
+    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs);
+  }
+
+  /** A foe the seat killed: the record's kill heals may follow, and Iron Hide's ward rises. */
+  killed(seat, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    const book = this._book(L, seat);
+    wardRaised(L.g, book, nowMs);
+    this.heal(seat, (L.max * book.kill) / 100, nowMs);
+  }
+
+  /** A cost the server saw (a cast's magicka, a swing's fatigue). One past the count is counted and logged once. */
+  spent(seat, which, n, nowMs = this.room.nowMs) {
+    if (!(n > 0)) return;
+    const L = this.ledger(seat, nowMs);
+    const P = L[which];
+    if (!P.heard) return;
+    this._poolAccrue(P, which, nowMs);
+    if (n > P.v + P.credit && P.short++ === 0) {
+      this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} spent ${n} ${which === 'm' ? 'magicka' : 'fatigue'} with ${Math.floor(P.v)} left on the count`);
+    }
+    P.v = Math.max(0, P.v - n);
+  }
+
+  _poolAccrue(P, which, nowMs) {
+    const s = Math.max(0, nowMs - P.at) / 1000;
+    P.at = Math.max(P.at, nowMs);
+    const bank = P.max * VIT_PVE.bank;
+    if (nowMs - P.creditAt > PVP_VITALS.creditMs) P.credit = Math.min(P.credit, bank);
+    const rate = which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen;
+    if (P.credit < bank) P.credit = Math.min(bank, P.credit + (s * rate * P.max) / VITAL_WHOLE);
+  }
+
+  _poolCredit(P, n, nowMs) {
+    if (!(n > 0)) return;
+    P.credit = Math.min(Math.max(P.max, n), P.credit + n);
+    P.creditAt = nowMs;
+  }
+
+  /** The report's magicka and fatigue: a loss taken, a rise paid from credit, and what is past it counted. The count then takes the client's word. */
+  _pools(L, seat, vit, nowMs) {
+    for (const [which, v, max, name] of [['m', vit.m, vit.mm, 'magicka'], ['f', vit.f, vit.fm, 'fatigue']]) {
+      if (v == null || max == null) continue;
+      const P = L[which];
+      const first = !P.heard;
+      P.max = max;
+      this._poolAccrue(P, which, nowMs);
+      if (first) {
+        P.heard = true;
+        P.credit = max * VIT_PVE.bank;
+      } else if (v > P.v) {
+        const paid = Math.min(v - P.v, P.credit);
+        P.credit -= paid;
+        const past = v - P.v - paid;
+        if (past > 0 && P.pastN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(past)} ${name} past what the server can account for`);
+        if (past > 0) P.past += past;
+      }
+      P.v = v;
+    }
+  }
+
+  /** The seat's count for its leave line, or '' for one never counted. */
+  summary(seat) {
+    const L = seat.vitals;
+    if (!L || this.ledgers.get(L.key) !== L) return '';
+    const parts = [];
+    if (L.pastN) parts.push(`${L.pastN} rises past the count (${Math.round(L.past)} health, ${Math.round(L.pastMost)} at most)`);
+    if (L.cuts) parts.push(`${L.cuts} cuts (${Math.round(L.cut)} health)`);
+    if (L.claimsPastN) parts.push(`${L.claimsPastN} claims past the record (${Math.round(L.claimsPast)} health, ${L.savesDenied} saves)`);
+    if (L.deaths) parts.push(`${L.deaths} deaths`);
+    if (L.would) parts.push(`${L.would} deaths it would have called`);
+    if (L.m.pastN || L.m.short) parts.push(`magicka ${Math.round(L.m.past)} past the count, ${L.m.short} casts past it`);
+    if (L.f.pastN) parts.push(`fatigue ${Math.round(L.f.past)} past the count`);
+    const refused = Object.entries(L.refused).map(([k, n]) => `${n} ${k}`).join(', ');
+    if (refused) parts.push(`refused while out: ${refused}`);
+    return parts.join(', ');
+  }
+}
+

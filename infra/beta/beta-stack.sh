@@ -11,8 +11,10 @@ ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 GS_WORKERS=${GS_WORKERS:-24}
 # The beta judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
 # unless the caller says otherwise, so a re-run keeps them. The relay's config follows GS_FOES (betaConfigs.mjs).
+# GS_VITALS is how those dungeons count a player's health: measure logs what it would cut, enforce cuts it.
 GS_ENFORCE=${GS_ENFORCE:-1}
 GS_FOES=${GS_FOES:-1}
+GS_VITALS=${GS_VITALS:-measure}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
 LOAD_FROM=${LOAD_FROM:-}
 # The account service across the line, host:port, or empty to run it here. LINK_SELF is this box on the line.
@@ -177,6 +179,7 @@ Environment=GS_WORKERS=$GS_WORKERS
 Environment=GS_HOST=127.0.0.1
 Environment=GS_ENFORCE=$GS_ENFORCE
 Environment=GS_FOES=$GS_FOES
+Environment=GS_VITALS=$GS_VITALS
 Environment=GS_GRANT_AUDIENCE=beta
 ExecStart=/usr/local/bin/node game-server/src/gameServer.js
 Restart=always

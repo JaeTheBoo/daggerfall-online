@@ -2,7 +2,8 @@
 // The game server's own frames, shared by the client that sends them and the server that reads them.
 // A movement frame is one call the client made to its PlayerMotor's update: the server replays the
 // same calls, so an honest client and the server land in the same place.
-import { hitPoisonOf, FOE_SEQ_MAX, FOE_LEVEL_MAX, FOE_TYPE_MAX } from './wire.js';
+import { hitPoisonOf, FOE_SEQ_MAX, FOE_LEVEL_MAX, FOE_TYPE_MAX, whoIdOf } from './wire.js';
+import { DECLARE, DECLARES_PER_REPORT } from './wild/pvpVitals.js';
 import { NUMBER_BODY_PARTS } from '../systems/armorMaterials.js';
 import { readRestAsk } from '../systems/dungeon/roomEncounters.js';
 import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot.js';
@@ -39,6 +40,8 @@ export const GS_HARM_HITS_MAX = 3;
 export const GS_CAST_N_MAX = 0xffff;
 /** No spellbook holds this many spells. */
 export const GS_BOOK_MAX = 1024;
+/** The most players one `gift` frame names: a client with more sends more frames. */
+export const GS_GIFT_MATES_MAX = 16;
 /** No spell in SPELLS.STD or a mod's list has an index this high. */
 export const GS_SPELL_INDEX_MAX = 4096;
 /** The highest number a client gives its shots: it counts them from 1 and wraps here. */
@@ -55,6 +58,36 @@ const AIM_LENGTH_SLACK = 0.25;
 const SHOT_TECHNIQUE_ID_MAX = 32;
 /** The most shafts one loose may carry: a Volley's, which the server holds to its technique's own count. */
 export const GS_SHOT_SHAFTS_MAX = 12;
+/** The least time between two of a client's `vit` reports. */
+export const GS_VIT_REPORT_MS = 250;
+/** No health, magicka or fatigue a report carries reaches this. */
+export const GS_VIT_MOST = 1_000_000;
+/**
+ * The client's damage door (characters/playerEntity.js hurtPlayer) as a report claims it. Each registry of guards is
+ * named by its damage modifier's name and has the code of its place here, from 1. A claim is `[w, code, n]`: the word
+ * of the blow, then a registry and the points it kept off, Shield and the points its pool took, an evasion and the
+ * registry that evaded, a death save and its registry, or the guild's mercy (n 0).
+ */
+export const GS_GUARD_REGISTRIES = Object.freeze(['lootPowers', 'sigilSets', 'martialPowers', 'firmament', 'arcanePowers']);
+export const GS_DOOR_STEP = Object.freeze({ shield: 6, evade: 7, save: 8, mercy: 9 });
+/** The most claims one report carries. */
+export const GS_VIT_CLAIMS_MAX = 32;
+
+/** The code a power that rolls at a blow (systems/doorRoll.js) rolls under: its registry's, or the mercy's. */
+export const gsRollCode = (/** @type {string} */ name) => (name === 'mercy' ? GS_DOOR_STEP.mercy : GS_GUARD_REGISTRIES.indexOf(name) + 1);
+
+/**
+ * The roll in [0, 1) a blow's seed `ev` (a `harm` frame's) gives the power of code `code`. The client rolls it and the
+ * server checks it, so an evasion or a mercy the report claims is the one the seed gave. A 32-bit mix (murmur3's).
+ */
+export function gsDoorRoll(/** @type {number} */ seed, /** @type {number} */ code) {
+  let x = (seed ^ Math.imul(code + 1, 0x9e3779b9)) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 0x100000000;
+}
+/** A report's number and a count's word wrap at no point a session reaches. */
+const VIT_WORD_MAX = 2 ** 31;
 
 const BITS = Object.freeze(['run', 'autoRun', 'back', 'sneak', 'jump', 'up', 'down', 'crouch']);
 
@@ -245,11 +278,12 @@ function readUsed(/** @type {any} */ part) {
 }
 
 /**
- * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed }} GsCast
+ * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed, a?: string }} GsCast
  * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
- * `h` (spellKey), the eye `e` it left from and the aim `d`, made a unit here. `o` says a touch met a body the server
- * does not run. A spell bought or made since the record was saved is not in its book, so the frame carries it too
- * (carriedPart): `s` a stock spell's index, or `m` a made spell. An item's spell names its piece, `it`, in their place.
+ * `h` (spellKey), the eye `e` it left from and the aim `d`, made a unit here. `o`: a touch met a body the server does
+ * not run. A spell bought or made since the record was saved rides the frame (carriedPart): `s` a stock spell's index,
+ * or `m` a made spell. An item's spell names its piece, `it`, in their place. `a` is the relay id of the party mate a
+ * gift went to, which lands on no foe.
  */
 
 /** A `cast` frame as the server takes it, or null for anything malformed. @returns {GsCast|null} */
@@ -268,11 +302,13 @@ export function readGsCast(/** @type {any} */ frame) {
   if (frame.s != null && (frame.m != null || !(count(frame.s) && frame.s < GS_SPELL_INDEX_MAX))) return null;
   const made = frame.m == null ? null : readCarried(frame.m);
   if (frame.m != null && !made) return null;
+  if (frame.a != null && !whoIdOf({ id: frame.a })) return null;
   /** @type {GsCast} */
   const cast = { n: frame.n, ...(it ? { it } : { k: frame.k }), h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
   if (frame.o === 1) cast.o = true;
   if (frame.s != null) cast.s = frame.s;
   if (made) cast.m = made;
+  if (frame.a != null) cast.a = frame.a;
   return cast;
 }
 
@@ -291,6 +327,19 @@ export function readGsGain(/** @type {any} */ frame) {
   if (frame.rn != null && frame.r == null) return null;
   if (frame.h == null && frame.f == null && frame.m == null && frame.r == null) return null;
   return { h: frame.h ?? 0, f: frame.f ?? 0, m: frame.m ?? 0, r: frame.r ?? null, rn: frame.rn ?? 0 };
+}
+
+/**
+ * A `gift` frame as the server takes it: the release of cast `n` (a touch, an area, a missile or its blast) reached the
+ * players of relay ids `as`, each named once. Null for anything malformed.
+ * @returns {{ n: number, as: string[] }|null}
+ */
+export function readGsGift(/** @type {any} */ frame) {
+  if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX) return null;
+  const mates = frame.as;
+  if (!Array.isArray(mates) || !mates.length || mates.length > GS_GIFT_MATES_MAX) return null;
+  if (!mates.every((id) => whoIdOf({ id })) || new Set(mates).size !== mates.length) return null;
+  return { n: frame.n, as: mates.slice() };
 }
 
 /**
@@ -420,12 +469,12 @@ function bonusRowOf(/** @type {any} */ row) {
 }
 
 /**
- * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number }} GsHarm
+ * @typedef {{ i: number, dmg: number, far: boolean, mh: number[], pt: number|null, bp: number, xs?: true, arrow?: true, ra?: boolean, sp?: number, rf?: 0|1, bk?: number, bh?: number, sl?: number, w?: number, ev?: number }} GsHarm
  * A foe's blow at this player, rolled on the server: the foe `i` (`xs`: a rest's encounter), the damage `dmg` (0 a
  * miss), `far` (it did not reach), `mh` (each monster hit that set off its rider), `pt` (its blade's poison, or null)
- * and `bp` (the body part, or -1). A shaft has `arrow` (`k` 'arrow' on the wire), and `ra` when it is the player's to
- * keep. A spell has `sp` (the foe's, with `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk`
- * and `bh` (this player's own, reflected), and `sl`, its level. */
+ * and `bp` (the body part, or -1). A shaft has `arrow` (`k` 'arrow' on the wire), and `ra` when it is the player's. A
+ * spell has `sp` (the foe's, `rf` 1 or 0 where the server rolled this player's Spell Reflection) or `bk` and `bh`
+ * (this player's own, reflected), and `sl`, its level. `w` is its health count's word, `ev` its door's seed. */
 
 /** A `harm` frame as the client takes it, or null for anything malformed. @returns {GsHarm|null} */
 export function readGsHarm(/** @type {any} */ frame) {
@@ -442,7 +491,53 @@ export function readGsHarm(/** @type {any} */ frame) {
   const spell = harmSpell(frame);
   if (!spell) return null;
   const shaft = frame.k === 'arrow' ? { arrow: /** @type {true} */ (true), ra: frame.ra === 1 } : {};
-  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell };
+  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
+  if (frame.ev != null && !uint32(frame.ev)) return null;
+  const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };
+  return { i: frame.i, dmg: bound(frame.dmg), far: frame.far === 1, mh: hits.map(bound), pt: poison, bp: frame.bp ?? -1, ...encounter, ...shaft, ...spell, ...word };
+}
+
+/**
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], g: number[][] }} GsVit
+ * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
+ * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
+ * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), and `g`, its door's claims.
+ */
+
+/** A claim as a report carries it (GS_DOOR_STEP). */
+function doorClaim(/** @type {unknown} */ claim) {
+  if (!Array.isArray(claim) || claim.length !== 3 || !(count(claim[0]) && claim[0] < VIT_WORD_MAX)) return false;
+  const [, code, n] = claim;
+  if (!Number.isInteger(code) || code < 1 || code > GS_DOOR_STEP.mercy) return false;
+  if (code === GS_DOOR_STEP.mercy) return n === 0;
+  if (code === GS_DOOR_STEP.evade || code === GS_DOOR_STEP.save) return Number.isInteger(n) && n >= 1 && n <= GS_GUARD_REGISTRIES.length;
+  return finite(n) && n > 0 && n < GS_VIT_MOST;
+}
+
+/** A `vit` frame as the server takes it, or null for anything malformed. @returns {GsVit|null} */
+export function readGsVit(/** @type {any} */ frame) {
+  const amount = (/** @type {unknown} */ value) => finite(value) && /** @type {number} */ (value) >= 0 && /** @type {number} */ (value) < GS_VIT_MOST;
+  const pair = (/** @type {unknown} */ value, /** @type {unknown} */ most) => (value == null && most == null) || (amount(value) && amount(most));
+  if (!frame || !(count(frame.n) && frame.n >= 1 && frame.n < VIT_WORD_MAX) || !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
+  if (!amount(frame.h) || !amount(frame.hm) || !pair(frame.m, frame.mm) || !pair(frame.f, frame.fm)) return null;
+  const drunk = frame.u ?? [];
+  const kinds = [DECLARE.hpPotion, DECLARE.mpPotion, DECLARE.otherPotion];
+  if (!Array.isArray(drunk) || drunk.length > DECLARES_PER_REPORT || !drunk.every((k) => kinds.includes(k))) return null;
+  const said = frame.g ?? [];
+  if (!Array.isArray(said) || said.length > GS_VIT_CLAIMS_MAX || !said.every(doorClaim)) return null;
+  const claims = said.map((/** @type {number[]} */ claim) => claim.slice());
+  return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), g: claims };
+}
+
+/**
+ * A `vit` frame as the client takes it: the server cut its count of this player's health by `c` at word `w`, or
+ * called this player dead (`d`). Null for anything malformed.
+ * @returns {{ w: number, c: number, d: boolean }|null}
+ */
+export function readGsVitDown(/** @type {any} */ frame) {
+  if (!frame || !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
+  if (frame.d != null) return frame.d === 1 && frame.c == null ? { w: frame.w, c: 0, d: true } : null;
+  return finite(frame.c) && frame.c > 0 && frame.c < GS_VIT_MOST ? { w: frame.w, c: frame.c, d: false } : null;
 }
 
 /** A harm's spell fields, `{}` for a blow that carries none, or null for a malformed one. */

@@ -512,17 +512,19 @@ export function createPlayerMagic({
   }
   /** A gift landed on a mate: out through ALLY-CAST's door, the caster's line on success. Nothing lands here - the
    *  mate's own client applies it (ALLY-CAST's receiver). */
-  function giveToAlly(mark, sp, { quiet = false } = {}) {
+  function giveToAlly(mark, sp, { quiet = false, cast = null, tell = true } = {}) {
     let sent = false;
     try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id)); } catch { sent = false; }
+    if (sent && tell) servedCasts()?.gift?.(cast, [mark.id]);   // a game server counting the mate's health hears of the gift
     if (sent && !quiet) sayGift(allyCastCasterLine(shownSpellName(sp), mark.name));   // GIFT-QUIET; L10N3e: composed here, so as shown; the frame above carries the canonical name
     return sent;
   }
   /** SPELL-GIFT (Tabitha: "Area at Range & Area around Caster don't have good tooltips or UI elements"): a blast that
    *  reaches several mates is ONE line naming them all - it was a line per mate, a scroll of "You cast Heal on ..." */
-  function giveToAllies(marks, sp) {
-    const names = [];
-    for (const t of marks) if (giveToAlly(t, sp, { quiet: true })) names.push(t.name);
+  function giveToAllies(marks, sp, cast = null) {
+    const names = [], ids = [];
+    for (const t of marks) if (giveToAlly(t, sp, { quiet: true, tell: false })) { names.push(t.name); ids.push(t.id); }
+    if (ids.length) servedCasts()?.gift?.(cast, ids);   // one frame names every mate it reached
     const line = allyCastCasterLineMany(sp.name, names);
     if (line) sayGift(line);   // GIFT-QUIET
     return names.length;
@@ -1041,7 +1043,7 @@ export function createPlayerMagic({
     }
     // AID1 onto ALLY-CAST: MY OWN beneficial blast reaches the party mates in it too (DoAreaOfEffect's OverlapSphere meets
     // their colliders) - `allies` is the missile's own word that it may be given (not a free ready)
-    if (allies && caster?.entity === playerEntity) giveToAllies(sweepFoes(pos, EXPLOSION_RADIUS, allyMarksFor(spell, false)), spell);   // SPELL-GIFT: one line for all of them
+    if (allies && caster?.entity === playerEntity) giveToAllies(sweepFoes(pos, EXPLOSION_RADIUS, allyMarksFor(spell, false)), spell, caster.cast ?? null);   // SPELL-GIFT: one line for all of them
     if (allies && caster?.entity === playerEntity) giveToCompanions(sweepFoes(pos, EXPLOSION_RADIUS, companionMarksFor(spell, false)), spell);   // COMPANION-KIT: and my companions in it
     // DUEL1: and MY blast reaches my duel opponent standing in it (`duel`: the missile's own word it is mine)
     if (duel && caster?.entity === playerEntity) for (const t of sweepFoes(pos, EXPLOSION_RADIUS, duelMarksFor(spell))) giveToDuel(t, spell);
@@ -1202,6 +1204,7 @@ export function createPlayerMagic({
     const allyReach = sp.pvpReach ?? allyReachFor(sp.rangeType);   // PVP-KIT: the PvP bar's gift reaches 15 m (systems/wild/pvpKit.js)
     const ally = !readiedFree && allyReach !== null && allyCastable(sp) ? allyInReach(eye, dir, allyReach) : null;
     if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id))) {
+      servedCasts()?.ally?.(sp, eye, dir, ally.id);   // a game server counting the mate's health hears of the gift
       lastCastCost = cost;
       tallyCastSkills(sp);
       surfacePlayer();
@@ -1220,8 +1223,8 @@ export function createPlayerMagic({
       return done(true);
     }
     const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
-    servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet), readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
+    servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet), cast, readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     if (sp.rangeType === 0) {
       // S7: CasterOnly applies to SELF (Balyna's Balm heals) - no
       // missile; AssignBundle at :2117.
@@ -1249,7 +1252,7 @@ export function createPlayerMagic({
       surfacePlayer();
       // Nothing in reach when the hands open: the spell is spent and
       // gone, exactly as DFU's touch missile that finds no entity.
-      if (t?.ally) giveToAlly(t, sp);   // AID1 onto ALLY-CAST: the touch met a mate the crosshair pick did not name
+      if (t?.ally) giveToAlly(t, sp, { cast });   // AID1 onto ALLY-CAST: the touch met a mate the crosshair pick did not name
       else if (t?.companion) giveToCompanion(t, sp);   // COMPANION-KIT: the touch met my companion
       else if (t?.duel) giveToDuel(t, sp);   // DUEL1: the touch met my duel opponent
       else if (t?.boss) giveToBoss(t, sp, playerCaster(cast));   // WB4b: the touch met the court's boss
@@ -1271,7 +1274,7 @@ export function createPlayerMagic({
       for (const t of sweepFoes(eye, EXPLOSION_RADIUS, playerTargets())) {   // DISC19-F (AUDIT DISC19): nor my area
         applySpellToFoe(sp, castingLevel(playerEntity), t, areaCaster);
       }
-      giveToAllies(sweepFoes(eye, EXPLOSION_RADIUS, allyMarksFor(sp)), sp);   // AID1 onto ALLY-CAST: the mates around me - SPELL-GIFT: one line for all of them
+      giveToAllies(sweepFoes(eye, EXPLOSION_RADIUS, allyMarksFor(sp)), sp, cast);   // AID1 onto ALLY-CAST: the mates around me - SPELL-GIFT: one line for all of them
       giveToCompanions(sweepFoes(eye, EXPLOSION_RADIUS, companionMarksFor(sp)), sp);   // COMPANION-KIT: and my companions
       for (const t of sweepFoes(eye, EXPLOSION_RADIUS, duelMarksFor(sp))) giveToDuel(t, sp);   // DUEL1: and my duel opponent, if they stand in it
       for (const t of sweepFoes(eye, EXPLOSION_RADIUS, bossMarksFor(sp))) giveToBoss(t, sp, areaCaster);   // WB4b: and the court's boss, if any of him stands in it
@@ -1630,7 +1633,7 @@ export function createPlayerMagic({
           const at = [m.pos[0], m.pos[1], m.pos[2]];
           if (m.spell.rangeType === 4) explodeAt(at, m.spell, castingLevel(playerEntity), playerFeet, playerCaster(m.cast ?? null), { playerHeight, allies: true, duel: !!m.duel, boss: m.boss ?? !!m.duel });
           else if (hitMate.companion) giveToCompanion(hitMate, m.spell);   // COMPANION-KIT
-          else giveToAlly(hitMate, m.spell);
+          else giveToAlly(hitMate, m.spell, { cast: m.cast ?? null });
           showImpactFlash(m, at);
           retireMissile(m);
           continue;

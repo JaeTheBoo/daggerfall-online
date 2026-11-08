@@ -1,15 +1,16 @@
 // The client's half of the server's spells (game-server/src/spells.js). While a game server runs a dungeon's foes, a
 // spell this player releases goes up as a `cast` frame naming it by its place in the book and its key, or an item's
 // by its piece, and no spell of this player's lands on a foe the server runs: the server lands it there. The cast
-// still spends and draws here. A foe's spell that met this player comes down on a `harm` frame, and lands here through
-// the player's own effects, as does this player's own spell that a foe reflected. A foe's spell this player reflects
-// goes back up as `reflect`, and what this player's spell gave back (a Transfer's half, a path's rider) comes down as
-// `gain`. A server foe's missile is drawn here and lands nothing (castOneShot).
+// still spends and draws here. A foe's spell that met this player comes down on a `harm` frame and lands through the
+// player's own effects, as does this player's own spell that a foe reflected. A foe's spell this player reflects goes
+// back up as `reflect`, and what this player's spell gave back comes down as `gain`. A gift to a party mate goes up
+// too (`a`), as do the mates a release's touch, area or missile reached (`gift`), so the server counts a heal there.
+// A server foe's missile is drawn here and lands nothing (castOneShot).
 import { setServedCasts } from '../systems/servedCasts.js';
 import { spellRecordOfIndex } from '../systems/loot/loot.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { riderBundle } from '../systems/arcanePowers.js';
-import { spellKey, carriedPart, usedPart, readGsGain, GS_BOOK_MAX, GS_CAST_N_MAX } from '../net/gsWire.js';
+import { spellKey, carriedPart, usedPart, readGsGain, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX } from '../net/gsWire.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
 
@@ -72,14 +73,30 @@ export function createGsMagicHost(modes, { live, send, entity }) {
     // A layout foe or a rest's encounter the server streams: never a foe a party mate owns, nor a companion.
     holds: (foe, isPuppet) => served() && !!foe && foe._ownFrom == null && foe.companion == null && !!isPuppet?.(foe),
     // A free cast goes up only as an item's, naming its piece (`it`): no other free cast lands on a server foe.
-    cast(spell, eye, dir, free, elsewhere = false, item = null) {
+    cast(spell, eye, dir, free, elsewhere = false, token = null, item = null) {
       if (!served() || !spell || !eye || !dir) return false;
       const it = free ? usedPart(entity.items, item, spell) : null;
       const k = it ? 0 : bookPlace(entity.spells, spell);
       if ((free && !it) || k < 0 || k >= GS_BOOK_MAX) return false;
       n = (n + 1) % (GS_CAST_N_MAX + 1);
       const named = it ? { it } : { k, ...carriedPart(spell) };
-      return send({ t: 'cast', n, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere ? { o: 1 } : {}), ...named });
+      const sent = send({ t: 'cast', n, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere ? { o: 1 } : {}), ...named });
+      if (sent && token) token.served = n;
+      return sent;
+    },
+    // The mates a told release reached: one frame names them all.
+    gift(token, ids) {
+      if (!served() || token?.served == null || !Array.isArray(ids)) return false;
+      let sent = false;
+      for (let at = 0; at < ids.length; at += GS_GIFT_MATES_MAX) sent = send({ t: 'gift', n: token.served, as: ids.slice(at, at + GS_GIFT_MATES_MAX) }) || sent;
+      return sent;
+    },
+    ally(spell, eye, dir, id) {
+      if (!served() || !spell || !eye || !dir || typeof id !== 'string') return false;
+      const k = bookPlace(entity.spells, spell);
+      if (k < 0 || k >= GS_BOOK_MAX) return false;
+      n = (n + 1) % (GS_CAST_N_MAX + 1);
+      return send({ t: 'cast', n, k, h: keyOf(spell), e: eye.map(toCentimetres), d: dir.map(toTenThousandths), a: id, ...carriedPart(spell) });
     },
   });
 

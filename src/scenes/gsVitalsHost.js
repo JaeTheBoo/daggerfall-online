@@ -1,0 +1,161 @@
+// The client's half of the server's count of this player's health (game-server/src/seatVitals.js). While a game server
+// runs a dungeon's foes and its welcome says it counts this player's health, this client reports its health, magicka
+// and fatigue when they move, with the last word of the count it applied, the potions it drank and what its damage door
+// kept off each blow the server rolled (characters/playerEntity.js openDoorTrace). The door's evasions and mercy roll on
+// the blow's seed (systems/doorRoll.js). The server's `vit` frame cuts this player's health by what it could not account
+// for, or calls this player dead, through the player's own death. A report goes out from the socket's frames and a
+// timer as well as the frame loop, so a page in a background tab still answers.
+import { readGsVitDown, gsDoorRoll, gsRollCode, GS_VIT_REPORT_MS, GS_GUARD_REGISTRIES, GS_DOOR_STEP, GS_VIT_CLAIMS_MAX } from '../net/gsWire.js';
+import { DECLARE, DECLARES_PER_REPORT } from '../net/wild/pvpVitals.js';
+import { forcePlayerDeath, surfacePlayer, openDoorTrace, closeDoorTrace } from '../characters/playerEntity.js';
+import { maxFatigue } from '../systems/statMods.js';
+import { setDoorRolls } from '../systems/doorRoll.js';
+import { setPotionListener } from '../combat/pvpPotions.js';
+
+/** A potion's kind as a report declares it. */
+const DECLARED = Object.freeze({ health: DECLARE.hpPotion, magicka: DECLARE.mpPotion, other: DECLARE.otherPotion });
+/** A registry's code on the wire, or 0 for a door step the server does not know. */
+const registryOf = (name) => GS_GUARD_REGISTRIES.indexOf(name) + 1;
+/** A claim's points as the wire carries them: hundredths at most. */
+const points = (n) => Math.round(n * 100) / 100;
+
+/**
+ * What the door did to the blow of word `w` (one trace entry), as the report claims it: the evasion, each registry's
+ * points, the Shield's, then a death save or the guild's mercy. A step no registry names is left out, so it sticks.
+ * @param {number} w @param {{ evade?: string, kept: Array<[string, number]>, shield?: number, save?: string, mercy?: true }} seen
+ */
+export function doorClaims(w, seen) {
+  const out = [];
+  if (seen.evade) {
+    if (registryOf(seen.evade)) out.push([w, GS_DOOR_STEP.evade, registryOf(seen.evade)]);
+    return out;
+  }
+  for (const [name, n] of seen.kept) if (registryOf(name) && points(n) > 0) out.push([w, registryOf(name), points(n)]);
+  if (seen.shield > 0 && points(seen.shield) > 0) out.push([w, GS_DOOR_STEP.shield, points(seen.shield)]);
+  if (seen.save && registryOf(seen.save)) out.push([w, GS_DOOR_STEP.save, registryOf(seen.save)]);
+  else if (seen.mercy) out.push([w, GS_DOOR_STEP.mercy, 0]);
+  return out;
+}
+
+/**
+ * `modes` is the world's mode machine. `live` answers whether the server runs this dungeon's foes, `send` puts a frame
+ * on its socket, `entity` is the player and `now` the clock the reports are timed on. `timers` holds the report's
+ * timer (setTimeout and clearTimeout).
+ * @param {any} modes
+ * @param {{ live: () => boolean, send: (frame: object) => boolean, entity: any, now?: () => number, timers?: { setTimeout: Function, clearTimeout: Function } }} io
+ */
+export function createGsVitalsHost(modes, { live, send, entity, now = () => performance.now(), timers = globalThis }) {
+  let on = false;
+  let n = 0;
+  let w = 0;
+  let sentAt = -Infinity;
+  let last = '';
+  let timer = null;
+  /** @type {number[]} */
+  const drunk = [];
+  /** @type {number[][]} */
+  const claims = [];
+  const served = () => on && live() && modes?.mode === 'dungeon';
+  setPotionListener((kinds) => {
+    if (!served()) return;
+    for (const kind of kinds) if (DECLARED[kind] && drunk.length < DECLARES_PER_REPORT) drunk.push(DECLARED[kind]);
+  });
+
+  /** What the player's vitals are now, as a report says them: whole numbers, never more than the player holds. */
+  const vitals = () => {
+    const e = entity;
+    const whole = (/** @type {unknown} */ value) => (Number.isFinite(value) ? Math.max(0, Math.floor(/** @type {number} */ (value))) : 0);
+    return { h: whole(e.health), hm: whole(e.maxHealth), m: whole(e.magicka), mm: whole(e.maxMagicka), f: whole(e.fatigue), fm: whole(maxFatigue(e)) };
+  };
+
+  const stopTimer = () => {
+    if (timer != null) timers.clearTimeout(timer);
+    timer = null;
+  };
+
+  /** A report when the vitals moved, a word came, a potion was drunk or the door kept something off, at most every GS_VIT_REPORT_MS. */
+  const pump = (nowMs) => {
+    if (!served()) return false;
+    const vit = vitals();
+    const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm}`;
+    if (key === last && !drunk.length && !claims.length) return false;
+    const wait = GS_VIT_REPORT_MS - (nowMs - sentAt);
+    if (wait > 0) {
+      // Held by the pace: a timer sends it, in case no frame or motor update comes first.
+      timer ??= timers.setTimeout(() => {
+        timer = null;
+        pump(now());
+      }, wait);
+      return false;
+    }
+    n++;
+    const told = drunk.splice(0, drunk.length);
+    const said = claims.splice(0, GS_VIT_CLAIMS_MAX);
+    if (!send({ t: 'vit', n, w, ...vit, ...(told.length ? { u: told } : {}), ...(said.length ? { g: said } : {}) })) {
+      drunk.unshift(...told);
+      claims.unshift(...said);
+      return false;
+    }
+    stopTimer();
+    last = key;
+    sentAt = nowMs;
+    if (claims.length) pump(nowMs);
+    return true;
+  };
+
+  return {
+    /** What the hello says: this client reports its health. */
+    hello: () => ({ vt: 1 }),
+    /** The welcome's word: the server counts this player's health, or it does not. Each welcome starts the reports afresh. */
+    welcome(counted) {
+      on = counted === true;
+      n = 0;
+      w = 0;
+      last = '';
+      sentAt = -Infinity;
+      drunk.length = 0;
+      claims.length = 0;
+      stopTimer();
+    },
+    /**
+     * A `harm` frame, landed by `land` (the foes host's): its word is applied, whether the blow landed or was dropped,
+     * and what the door kept off it is claimed on the next report. The door's rolls are the blow's seed's.
+     */
+    saw(harm, land = () => {}) {
+      if (!on || !Number.isSafeInteger(harm?.w)) return land();
+      openDoorTrace();
+      if (Number.isSafeInteger(harm.ev)) setDoorRolls((name) => gsDoorRoll(harm.ev, gsRollCode(name)));
+      let landed;
+      try {
+        landed = land();
+      } finally {
+        setDoorRolls(null);
+        const trace = closeDoorTrace();
+        if (harm.w > w) w = harm.w;
+        for (const seen of trace) claims.push(...doorClaims(harm.w, seen));
+      }
+      return landed;
+    },
+    /** A `vit` frame: a cut off this player's health, never to below 1, or a death the server called. */
+    apply(frame) {
+      const down = on ? readGsVitDown(frame) : null;
+      if (!down) return false;
+      w = Math.max(w, down.w);
+      if (down.d) return forcePlayerDeath(entity);
+      if (!(entity.health > 0)) return false;
+      entity.health = Math.max(1, entity.health - down.c);
+      surfacePlayer();
+      return true;
+    },
+    pump,
+    /** The socket closed or left the room: nothing is reported. */
+    stop() {
+      on = false;
+      claims.length = 0;
+      stopTimer();
+    },
+    get on() {
+      return on;
+    },
+  };
+}

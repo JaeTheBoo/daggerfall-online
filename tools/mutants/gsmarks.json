@@ -200,8 +200,8 @@
   {
     "name": "GSMARKS-the-leave-line-without-loot",
     "file": "game-server/src/foes.js",
-    "old": "${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}`;",
-    "new": "${casts ? `, ${casts}` : ''}`;",
+    "old": "${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;",
+    "new": "${casts ? `, ${casts}` : ''}${vitals ? `, ${vitals}` : ''}`;",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]

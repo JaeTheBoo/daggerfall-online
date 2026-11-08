@@ -13,7 +13,7 @@ import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
 import { noteLag } from './seatLag.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, grants = false, emptyKeepMs, reportMs } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, emptyKeepMs, reportMs } = workerData;
 const clock = () => performance.now();
 /** id, then text, then 0 for a frame or a close code: what goes back to the sockets. */
 let out = [];
@@ -96,7 +96,7 @@ function join(id, { room, who, hello, kept = null }) {
     },
     open: () => !closed && seats.has(id),
   };
-  seats.set(id, seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes }));
+  seats.set(id, seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals }));
 }
 
 function leave(id) {

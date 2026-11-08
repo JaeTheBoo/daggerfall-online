@@ -3,7 +3,8 @@
 The world runs on each player's own machine, so a modified client can lie about what it found, how hard it hit and how
 much it was hurt. Integrity is the set of checks that keeps such a lie from reaching another player: what a character
 holds is judged by the account service, every blow between players is refereed by the relay, a boss fight is counted by
-the relay, and a peer's word is bounded at the reader. Players meet it only when it refuses something: a held trade, a
+the relay, a game server counts each player's health in the dungeons it runs, and a peer's word is bounded at the
+reader. Players meet it only when it refuses something: a held trade, a
 locked piece, a blow clipped.
 
 ## How it works
@@ -80,6 +81,15 @@ body or ship's hull (`src/net/bossBody.js`). The count measures first: each boss
 staff set `enforce`, a body the count takes to nothing falls by the relay's word and rises no sooner than
 `BODY_RISE_MS`.
 
+### A server's dungeon
+
+In a dungeon the game server runs, the server rolls each foe's blow at a seat and keeps its own count of that seat's
+health (`game-server/src/seatVitals.js`, `bible/11-Multiplayer/Server-Combat.md`). What the client's damage door
+kept off a blow is held to what the record's powers reach on it, its evasions rolled on the blow's seed. The count
+measures first: `GS_VITALS` is `measure` on the beta (`infra/beta/beta-stack.sh`), and a rise it cannot account for
+is logged. Once the owner sets `enforce`, the rise is cut, and a count at nothing is a death the client is told of.
+Magicka and fatigue are counted and only logged.
+
 ### Progression
 
 Every progression claim (Renown, a raid's cleanse, a bounty, the Watch, a silver find, profession XP) is asked of the
@@ -99,8 +109,8 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
   (`bible/11-Multiplayer/Multiplayer.md`).
 - A breach freezes trading, never progress: a checkpoint that breaks the law is stored, and every route that hands value
   to another player refuses it (Mac).
-- Budgets: measure first, then enforce. The wealth budget, the boss count and the progression buckets ship measuring;
-  staff turn `enforce` on (Mac).
+- Budgets: measure first, then enforce. The wealth budget, the boss count, the progression buckets and a server
+  dungeon's health count ship measuring; staff turn `enforce` on (Mac).
 - Characters already in the realm: items judged, wealth baselined (Mac).
 - No hold waits on a person: a copy locks its piece, a repeated law hold is timed and lifts on its own (Mac).
 - A finding is a proof, never a guess: the item law carries only rules every honest producer keeps
@@ -130,7 +140,8 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 
 ## Open
 
-- The wealth budget, the boss count and the progression buckets measure and do not enforce until staff turn them on.
+- The wealth budget, the boss count, the progression buckets and a server dungeon's health count measure and do not
+  enforce until staff turn them on.
 - A magic item whose bounds live in ARENA2 data (MAGIC.DEF, SPELLS.STD) is bounded by the budget and ids, not proven by
   the law.
 - A forged sender can still stand a frame's worth of plain foes; each sender is counted apart.

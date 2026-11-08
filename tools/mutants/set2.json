@@ -65,7 +65,7 @@
   {
     "name": "SET2-the-modifier-never-applied",
     "file": "src/characters/playerEntity.js",
-    "old": "    dmg = playerDamageMods(entity, dmg);\n",
+    "old": "    dmg = playerDamageMods(entity, dmg, seen?.kept);\n",
     "new": "",
     "tests": [
       "test/systems/set2_seams.test.js"

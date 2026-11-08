@@ -4,8 +4,8 @@
 // player: its `fix` puts the body where the server last believed it, through the motor's own spawn, and its
 // `state` stands a door it refused as the room has it. A server that runs a dungeon's foes streams them here with
 // their blows at this player, and this client's blows on them go back (gsFoesHost.js), as do its casts, while their
-// spells at this player, and what its own Transfer gave back, come down (gsMagicHost.js). A changed relay id goes up as `id`, so the foes that hunt this
-// player name the id it answers to.
+// spells at this player, and what its own Transfer gave back, come down (gsMagicHost.js). It counts this player's
+// health too (gsVitalsHost.js). A changed relay id goes up as `id`, so the foes that hunt this player name its id.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
 import { gsAddressOf } from '../net/gsAddress.js';
@@ -16,6 +16,7 @@ import { runSpeedMult, footSpeedMult, flySpeedMult } from '../player/motor.js';
 import { createGsFoesHost } from './gsFoesHost.js';
 import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
+import { createGsVitalsHost } from './gsVitalsHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
 
@@ -104,6 +105,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   const foes = createGsFoesHost(session, modes, { send, log });
   const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
   const loot = createGsLootHost(modes, { send, log });
+  const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
 
   /** Door and platform records up to the server, as many frames as they need. */
@@ -131,6 +133,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     fix = null;
     foes.stop();
     loot.stop();
+    vitals.stop();
     wsRoom = room;
     if (!room) return;
     if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
@@ -145,7 +148,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       named = typeof id === 'string' ? id : null;
       // The sheet is read only when the server holds no record for this character, and only where it is weaker.
       const sheet = gsSheetOf(entity);
-      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}) }));
+      sock.onopen = () => sock.send(JSON.stringify({ t: 'hello', tok, room, ...(named ? { id: named } : {}), stats: { speed: stats.speed, running: stats.running, swimming: stats.swimming, jump: jumpBase(motor) }, ...(sheet ? { sheet } : {}), ...vitals.hello() }));
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
@@ -161,18 +164,22 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
+          vitals.welcome(frame.foes === true && frame.vt === 1);
         } else if (frame.t === 'foes') foes.apply(frame.data);
         else if (frame.t === 'loot') loot.apply(frame);
-        else if (frame.t === 'harm') foes.harm(frame, magic.landing);
+        else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
+        else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
+        vitals.pump(now());
       };
       sock.onclose = (e) => {
         if (ws !== sock) return;
         foes.stop();
         loot.stop();
+        vitals.stop();
         if (e?.code === CLOSE_NO_WALLS) {
           log(`[gs] the server has no walls for ${room}: run gs_place`);
           ws = null;
@@ -204,6 +211,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     const room = session()?.room ?? null;
     if (room !== wsRoom && now() >= retryAt) connect(room);
     if (open) renewId();
+    if (open) vitals.pump(now());
     const frame = open ? roomFrame(modes) : null;
     if (!frame) {
       frames = [];

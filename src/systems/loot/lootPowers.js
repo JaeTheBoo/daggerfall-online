@@ -95,6 +95,7 @@ import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFO
 import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND: the Hourlock's bow gives its arrow back - the one arrow minter
 import { isNight } from '../../world/worldClock.js';
 import { hudText } from '../notify.js';
+import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../skills.js';
@@ -560,7 +561,7 @@ export function lootDamageMod(entity, dmg) {
       return 0;
     }
     const raven = kind('evade');
-    if (raven && _rand() * 100 < raven.chance) {
+    if (raven && doorRoll('lootPowers', _rand) * 100 < raven.chance) {
       say('You evade the blow.');
       return 0;
     }
