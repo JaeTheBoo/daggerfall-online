@@ -2937,6 +2937,8 @@
 !/tools/groundPrint.mjs
 !/tools/groundProto.mjs
 !/tools/growthProbe.mjs
+!/tools/gsCheatBots.mjs
+!/tools/gsDigest.mjs
 !/tools/guardCostProbe.mjs
 !/tools/guardLootProbe.mjs
 !/tools/guardProbe.mjs

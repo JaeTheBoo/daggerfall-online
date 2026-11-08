@@ -217,6 +217,36 @@ node tools/loadFleet.mjs $B --steps 2000 --make-only 1
 node tools/loadFleet.mjs $B --steps 100,500,1000,2000 --hold 300 --json fleet.json
 ```
 
+### Cheat tests
+
+`tools/gsCheatBots.mjs` seats bots with a modified client on the game server, one cheat a bot, and an honest bot
+beside them. Each cheat names the answer the server owes it: a refusal, a log line, a flag and a fix, or a closed
+socket. A cheat the server only logs passes on its line. The honest bot passes when nothing it sent is refused,
+flagged, cut or logged past its record. The tool prints a table and exits non-zero on a fail.
+
+The cheats are god mode, a blow too far or too fast, a take too far or just after a jump, a cast not in the book, a
+carried spell, an item's cast with no item, guard claims, a companion's blow with no companion, arrows past the
+count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
+ask and forged loot claims. One more bot sends a malformed `vit`, `gift`, `ally` and `cast` with `it`, and each
+closes with 4002. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+
+With no target the bots join a game server in their own process, set as the beta sets it
+(`test/server/gameserver_cheatbots.test.js`). On the beta each bot is a real account. The load key signs it up,
+registers its handle and makes its realm character with the kit's first save. `~/.dfo-load/gsbots-<host>.jsonl` keeps
+them for the next run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game
+server's journal for the run's window, which the run prints:
+
+```sh
+set -a; . /root/bench/load.env; set +a
+node tools/gsCheatBots.mjs --target beta --out run.json
+journalctl -u dfo-beta-gs --since @<start> --until @<end> -o cat | node tools/gsCheatBots.mjs --judge run.json
+```
+
+`tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
+past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other
+counts. Bots (`LoadBot`, `GsBot`) stand apart from testers, and `--json` keeps it all. The journal names no grant by
+character, and a malformed frame's close writes no line.
+
 ## Open
 
 - There are no backups. A lost VPS loses every beta account and character at rest, and a lost dedicated box loses

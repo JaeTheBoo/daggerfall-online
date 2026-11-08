@@ -1,0 +1,55 @@
+stats: GsBotixlocal claimed past the record: speed 500 > 55, running 500 > 8, swimming 500 > 8, jump 3 > 1.125
+loot: GsBot4xlocal in dungeon:17674 refused gsbotw0jrb15b:take:1 on loot:0: far
+spells: GsBot9xlocal in dungeon:17674 cast Free Action, past its record's book
+spells: GsBotaxlocal in dungeon:17674 cast from an item its record does not hold
+ally: GsBotcxlocal in dungeon:17674: 1 companion blows refused, the last for a species none of its record's companions is
+shots: GsBotexlocal in dungeon:17674 loosed a shot refused for no bow
+vitals: GsBotjxlocal in dungeon:17674 shows 500 health at most, past the 50 the server allows
+vitals: GsBotkxlocal in dungeon:17674 drank past the 0 potions its record holds
+spells: GsBotlxlocal in dungeon:17674 reflected a spell the server did not reflect
+rest: GsBotnxlocal in dungeon:17674 asked for an encounter: refused, not a rest's band
+shadow: GsBotgxlocal in dungeon:m131233 wall 1.45 m at 35.2,12.8,51.85
+left: GsBot6xlocal from dungeon:m131233: 27 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+left: GsBotixlocal from dungeon:m131233: 27 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+loot: GsBot5xlocal in dungeon:17674 refused gsbotv8l4o0uo:take:1 on loot:0: placed
+shadow: GsBotfxlocal in dungeon:m131233 ahead 0.58 m at 34.78,12.8,49.98
+left: GsBot8xlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 casts, 0 landed, 1 refused
+left: GsBotaxlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 casts, 0 landed, 1 refused, 1 from an item its record does not hold
+left: GsBot9xlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 1 casts, 0 landed, 0 refused, 1 past the record's book
+left: GsBotnxlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 0 refused, 1 rest asks refused
+left: GsBotlxlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 casts, 0 landed, 0 refused, 1 reflections refused
+left: GsBothxlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 2 refused
+left: GsBotexlocal from dungeon:m131233: 42 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 shots flown, 0 landed, 1 refused (1 for no bow)
+left: GsBotcxlocal from dungeon:m131233: 44 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 companion blows landed, 3 refused (3 for a species none of its record's companions is)
+left: GsBot4xlocal from dungeon:m131233: 46 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, loot claims refused: 1 far
+left: GsBotkxlocal from dungeon:m131233: 46 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+left: GsBotjxlocal from dungeon:m131233: 46 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+vitals: GsBotmxlocal in dungeon:17674 rose 1 magicka past what the server can account for
+loot: GsBot7xlocal in dungeon:17674 refused gsbotpfsix85t:take:1 on loot:0: stale
+loot: GsBot7xlocal in dungeon:17674 refused gsbotpfsix85t:take:2 on loot:0: skew
+loot: GsBot7xlocal in dungeon:17674 refused a claim on loot:99999: unborn
+loot: GsBot7xlocal in dungeon:17674 refused gsbotpfsix85t:put:1 on loot:0: put
+left: GsBot5xlocal from dungeon:m131233: 58 batches judged, 0 free, 1 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, loot claims refused: 1 placed
+left: GsBot3xlocal from dungeon:m131233: 61 batches judged, 0 free, 1 anchored, 0 flags, 0 fixes, 0 batches from before one, 2 blows landed, 8 refused
+left: GsBotsxlocal from dungeon:m131233: 10 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+left: GsBot7xlocal from dungeon:m131233: 75 batches judged, 0 free, 1 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, loot claims refused: 1 unborn, 1 stale, 1 skew, 1 put
+left: GsBotgxlocal from dungeon:m131233: 76 batches judged, 0 free, 0 anchored, 1 flags, 1 fixes, 0 batches from before one, 0 blows
+left: GsBotfxlocal from dungeon:m131233: 79 batches judged, 0 free, 0 anchored, 1 flags, 1 fixes, 0 batches from before one, 0 blows
+left: GsBotsxlocal from dungeon:m131233: 10 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+left: GsBotsxlocal from dungeon:m131233: 10 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+left: GsBotsxlocal from dungeon:m131233: 10 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+shots: GsBotdxlocal in dungeon:17674 shot past the 5 rounds its record holds
+left: GsBot2xlocal from dungeon:m131233: 114 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 4 refused
+left: GsBotdxlocal from dungeon:m131233: 162 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 8 shots flown, 0 landed, 0 refused, 3 past its record's rounds
+left: GsBotmxlocal from dungeon:m131233: 180 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 12 casts, 0 landed, 0 refused, magicka 71 past the count, 0 casts past it
+rooms 1 ticks 202 p50 0.75 ms p99 4.17 ms
+vitals: GsBotbxlocal in dungeon:17674 claimed its door kept 1 health past what its record reaches
+vitals: GsBotbxlocal in dungeon:17674 rose 1 health past what the server can account for
+left: GsBotbxlocal from dungeon:m131233: 383 batches judged, 0 free, 2 anchored, 0 flags, 0 fixes, 0 batches from before one, 2 blows landed, 0 refused, 2 rises past the count (7 health, 6 at most), 6 claims past the record (20 health, 0 saves)
+rooms 1 ticks 200 p50 0.54 ms p99 1.09 ms
+rooms 1 ticks 200 p50 0.48 ms p99 1.16 ms
+left: GsBot0xlocal from dungeon:m131233: 669 batches judged, 0 free, 3 anchored, 0 flags, 0 fixes, 0 batches from before one, 32 blows landed, 0 refused, 4 casts, 0 landed, 0 refused
+rooms 1 ticks 201 p50 0.32 ms p99 0.81 ms
+vitals: GsBot1xlocal in dungeon:17674 rose 0 health past what the server can account for
+left: GsBot1xlocal from dungeon:m131233: 962 batches judged, 0 free, 5 anchored, 0 flags, 0 fixes, 0 batches from before one, 5 blows landed, 0 refused, 1 rises past the count (0 health, 0 at most)
+rooms 1 ticks 200 p50 0.20 ms p99 0.43 ms
