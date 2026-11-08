@@ -25,10 +25,15 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 | `page` | the systems not under the server yet (`PAGE_FIELDS`) | The page's value is kept. The list only shrinks (`tools/serverFieldsBaseline.json`). |
 
 **A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
-`masteredSkills`, `arcanePath` and `martialPath`. Only an act moves them. `once`: `characterId`, `legacyChoice`,
-`pathPrompted` and `martialPrompted`. The page may set one that is unset, and never clear it. `rises`: `loanAmnesty`
-and the five gift markers. The page may raise one, as a whole number, and never lower it. A field the server holds
-no value for takes an empty value from the page: null, false, an empty list or record.
+`masteredSkills`, `arcanePath` and `martialPath`, and the level's fields: `level`, `stats`, `maxHealth`, the two
+level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`. Only an act moves them. `once`:
+`characterId`, `legacyChoice`, `pathPrompted` and `martialPrompted`. The page may set one that is unset, and never
+clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
+and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
+list or record.
+
+**The level's latches are the page's.** `readyToLevelUp`, `pendingLevel` and `pendingBonusPool` grant nothing. The
+judge works the owed level out from the skill sums on every act, so a latch the page sets asks for nothing.
 
 **A field in no list is the server's.** The merge drops a field the page adds that no list names, and keeps one the home
 holds that the page left out. A field the page leaves out is one its build never writes, so it is not said as a cheat.
@@ -49,7 +54,9 @@ judge cannot disagree on what an act does.
 | `arcanePath` | `id`, a path's id | `arcanePath` | `choosePath` |
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
-| `skillSwap` | `out`, `inn`, two skill slots | `career` | `swapSkill` |
+| `skillSwap` | `out`, `inn`, two skill slots | `career` and both level-up sums | `swapSkill` |
+| `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
+| `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
 
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
 time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
@@ -59,6 +66,10 @@ believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held
 
 **The page.** It sends its checkpoint, then the act, so the judge reads its newest save. On `did` it runs the rule
 itself too, for the parts no server owns yet, and writes the server's fields in. Offline it runs the rule alone.
+
+**The tile.** The home writes a checkpoint's summary with the level, the class's name and the race of the save it
+keeps (`summaryOwned` in `saveOwners.js`). The vault's row, the Online door's tiles and the token's level never take
+the page's word for them. The face and gender stay the page's.
 
 ## The judge
 
@@ -307,12 +318,18 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - **A kill** is counted only. Renown for it stays with the account service.
 - **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands.
 - **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.
+- **The Oghma Infinium** is read once by a character while items are the page's word (`oghmaRead`), so a forged book
+  gives its points once (Mac). DFU has no such limit.
 
 ## Open
 
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.
+- **Skills still earn levels on the page's word.** A level is owed from the skill sums, and skills are the page's
+  until their group moves. A cheater who raises skills is owed levels, one an act, never past an honest level 45's
+  level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays until
+  skills move (Mac).
 - **A newborn's class is not judged whole.** The first save's law (`realm.js` `firstSaveRefusal`) holds a newborn's
   makeup to what creation makes (`src/net/realm/birthMakeup.js`): no mastery, path or prompt, reflexes 0 to 4, a
   playable race, and each biography modifier from -10 to 0, the range the game's biography files give. The class's
@@ -339,7 +356,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 | 2 | One writer: the event door, the owned copy, the modes and the feed on disk | built |
 | 2 | One writer: the game server reads the seat's record from the home, and the homes' door measures or refuses the bypasses | built |
 | 3 | The save's owners, the act door and the judge; the makeup under the server | built |
-| 3 | Level, attributes and maximum health, the clocks and the spells | next |
-| 3 | Skills, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
+| 3 | Level, attributes and maximum health; the newborn's class; customs closed | built |
+| 3 | The spells | next |
+| 3 | Skills and the clocks, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
 | 4 | Health and fights between players from the server's numbers | later |
 | 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |
