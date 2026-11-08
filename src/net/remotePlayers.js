@@ -74,6 +74,7 @@ import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound throu
 import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
 import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
 import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
+import { createPeerPlaying } from './peer/peerPlaying.js';   // INSTRUMENTS: a forged class sprite with its instrument up, drawn playing it
 import { soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their notes as the songs' engine plays them
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
@@ -577,6 +578,7 @@ export class RemotePlayers {
     this._riding = new Map();
     this._onFoot = new Set();    // AUDIT DISC7 B4: peer ids last seen on foot - their next mount is a mount (the neigh soon after)    // RIDE-SOUND: peer id -> { anim: RidingAnimator, rd } - the mounted peer's hooves
     this._forge = createPeerForge(renderer);   // a forge-drawn class sprite's weapon glow and body points
+    this._playing = createPeerPlaying({ getTexture: (archive) => deps?.getTexture?.(archive) });   // INSTRUMENTS: the instrument in their hands
     this._batches = new Map();   // peer id -> { batch, key, doll, peer } (doll kind) | { batch, kind: 'mobile', mobileType, gender, mobileUnit, archive, tex, height, lastAn, lastCn, peer } (mobile kind)
     this._shown = [];            // the last sync's drawable peers with their head heights - the name pass reads it
     this._wanted = new Set();    // SLAM7: the look keys the last sync ASKED FOR - composed or composing, drawn or not
@@ -1268,29 +1270,34 @@ export class RemotePlayers {
     // kneels (REVENANT-FATE's held hurt frame, systems/revenant/revenantFate.js), its own clock untouched; a one-shot plays through
     // DRAGON-HOVER: a dragon's rider at rest hovers, wings beating (characters/dwarvenDragonId.js), never the ground's still idle
     const hover = shown.rd === POSE_RIDE.Dragon && !moving && bundle.mobileUnit.state === 'idle' && !bundle.mobileUnit.isPlayingOneShot();
-    const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
+    const kneeling = peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot();
+    const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : kneeling ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
+    // INSTRUMENTS: standing still with an instrument up, a forged class plays it (peer/peerPlaying.js), else as before
+    const playing = moving || hover || kneeling || shown.rd || seatedSink(shown) > 0 ? null : this._playing.frameOf(bundle.archive, shown, bundle.mobileUnit.orientation, this._music.struckAt(peer.id), performance.now());
+    const pic = playing ?? { archive: bundle.archive, tex: bundle.tex, record: out.record, frame: out.frame, flip: out.flip };
     // the frame's two key strings, built again only when the record, the frame or the archive moves
     const keys = entry?.frameKeys;
-    const fresh = !keys || keys.record !== out.record || keys.frame !== out.frame || keys.archive !== bundle.archive;
-    const rkey = fresh ? `${out.record}#${out.frame}` : keys.rkey;
-    const textureKey = fresh ? `${bundle.archive}_${rkey}` : keys.textureKey;
-    if (!this.renderer.textures?.has?.(textureKey)) this.deps.uploadRecordFrame(bundle.archive, out.record, out.frame);
-    const sz = mobileBillboardSize(bundle.tex, out.record);
+    const fresh = !keys || keys.record !== pic.record || keys.frame !== pic.frame || keys.archive !== pic.archive;
+    const rkey = fresh ? `${pic.record}#${pic.frame}` : keys.rkey;
+    const textureKey = fresh ? `${pic.archive}_${rkey}` : keys.textureKey;
+    if (!this.renderer.textures?.has?.(textureKey)) this.deps.uploadRecordFrame(pic.archive, pic.record, pic.frame);
+    const sz = mobileBillboardSize(pic.tex, pic.record);
     const g = this._growAt(f);   // OW-PEERS: grown under the Overworld, as the traveller is
-    const size = { w: (out.flip ? -sz.w : sz.w) * g, h: sz.h * g };
+    const size = { w: (pic.flip ? -sz.w : sz.w) * g, h: sz.h * g };
     if (!entry) {
-      const batch = this.renderer.createBillboardBatch(bundle.archive, rkey, size, [[0, 0, 0]]);
+      const batch = this.renderer.createBillboardBatch(pic.archive, rkey, size, [[0, 0, 0]]);
       batch.origin = [0, 0, 0];
       entry = { kind: 'mobile', batch, mobileUnit: bundle.mobileUnit, archive: bundle.archive, tex: bundle.tex, height: sz.h * g, lastAn: an, gather, peer, g: 1, drawnFrames: 0 };   // PEER-ACTS: `gather` the act as last seen
       this._batches.set(peer.id, entry);
     } else {
+      entry.batch.archive = pic.archive;
       entry.batch.record = rkey;
       entry.batch.size = size;
       entry.height = sz.h * g;
       entry.lastAn = an;
       entry.peer = peer;
     }
-    if (fresh) entry.frameKeys = { record: out.record, frame: out.frame, archive: bundle.archive, rkey, textureKey };
+    if (fresh) entry.frameKeys = { record: pic.record, frame: pic.frame, archive: pic.archive, rkey, textureKey };
     // PERF-PEERS4 (2026-10-10, Dudey: "Eye of the Beholder / class skin sprites" - "a lot if not most of the players play
     // with morrowind assets"): A CLASS SPRITE'S ARCHIVE IS WARMED ONCE IT STANDS AS THE PEER. PERF-PEERS1 put every
     // picture of a class's archive up at idle the moment its bundle landed - and a bundle lands for every peer, the

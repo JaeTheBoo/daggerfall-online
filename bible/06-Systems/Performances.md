@@ -103,6 +103,12 @@ omitted with none up. A change goes out at once (`poseChanged`), the quality's t
 nothing new, so a quality only on the heartbeat would never reach it. Another player's instrument is heard through
 `src/net/peer/peerMusic.js`. A note before their name shows they play a song (`src/ui/nameLayer.js`).
 
+**Held in their hands** (`src/net/peer/peerPlaying.js`). A peer drawn as a forged class sprite who stands still with an
+instrument up is drawn from its class's playing archive (`src/systems/studioArt/forgePlaying.js`): the instrument in
+its hands, no weapon. A song's player strums round its four frames at `PEER_STRUM_FPS`, a free note is one stroke
+through them, and otherwise the first frame holds. A walk, a seat, a ride or an act is drawn as before, and the class
+sprite stands until the playing archive has loaded.
+
 **The shared clock** (`src/net/sharedClock.js`). The welcome sets it roughly. The relay then answers a ping in any room
 (`clk`, the Room's `_clockFrame`), and the clock takes the median of a burst of samples, each the relay's time less the
 round trip's middle (the Elite Breach's law, `src/net/eliteGates/egClock.js`). A relay before `CLOCK_RELAY_MIN` closes
@@ -140,8 +146,11 @@ SongManager's tracks. The songs, the lane, the buffs, the musicians' sound and t
 - `src/systems/instruments/npcMusicians.js`, `musicianIds.js` - the NPCs who play
 - `src/scenes/performanceHost.js`, `src/ui/songStage.js` - the frame, the songbook and the lane
 - `src/net/peer/peerMusic.js`, `src/net/sharedClock.js` - other players' instruments and the shared clock
-- `test/systems/instruments/songs.test.js`, `test/systems/instruments/livemusic.test.js`
+- `src/net/peer/peerPlaying.js`, `src/systems/studioArt/forgePlaying.js` - other players drawn playing
+- `test/systems/instruments/songs.test.js`, `test/systems/instruments/livemusic.test.js`,
+  `test/systems/studioArt/forge_playing.test.js`
 
 ## Open
 
-- Other players' bodies hold no instrument yet: the note before their name stands for it.
+- A Morrowind body, an Eye of the Beholder set, a doll and a class the forge has not drawn playing hold no instrument
+  yet: the note before their name stands for it. The mages' looks (485, 486) wait on their robes drawn playing.

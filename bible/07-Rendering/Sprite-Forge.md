@@ -813,7 +813,11 @@ The bard's instruments are played on both bodies too (`tools/sprite-forge/playin
 the Recorder and the Tambourine, four keyed frames each (`06-Systems/Instruments.md`). Each instrument is laid by the
 body's own joints and lips, and both arms are solved onto it (`fist`, `palm`). Each is a layer of its own
 (`layers.py` `INSTRUMENT_LAYERS`), built from `instruments.py`'s models in their own colours and drawn in its own
-playing alone; no weapon is drawn in them. No class archive's record plays them, so no look is composed with them.
+playing alone; no weapon is drawn in them. No class archive's record plays them, so each look is composed in them in
+an archive of its own, 60416 plus the class archive's number (`src/systems/studioArt/forgePlaying.js`): five records
+an instrument, one a view, four frames each. A look plays an instrument only where every piece it wears is drawn in
+that animation, so the robed mages (485, 486) play nothing until their robes are. Another player is drawn from it
+while they play (`06-Systems/Performances.md`).
 
 ### One-handed fighting
 

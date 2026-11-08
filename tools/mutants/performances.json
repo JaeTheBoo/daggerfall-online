@@ -487,5 +487,68 @@
   "tests": [
    "test/systems/instruments/livemusic.test.js"
   ]
+ },
+ {
+  "name": "PEER-PLAY-walking-plays",
+  "file": "src/net/remotePlayers.js",
+  "old": "const playing = moving || hover",
+  "new": "const playing = hover",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
+ },
+ {
+  "name": "PEER-PLAY-never-drawn",
+  "file": "src/net/remotePlayers.js",
+  "old": "const pic = playing ?? {",
+  "new": "const pic = null ?? {",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
+ },
+ {
+  "name": "PEER-PLAY-batch-archive-stale",
+  "file": "src/net/remotePlayers.js",
+  "old": "      entry.batch.archive = pic.archive;\n",
+  "new": "",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-half-dressed",
+  "file": "src/systems/studioArt/forgePlaying.js",
+  "old": "piece === STAFF_SPARK || drawn[piece]?.includes(anim)",
+  "new": "true",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-weapon-held",
+  "file": "src/systems/studioArt/forgeLayers.js",
+  "old": "  if (instrument) return instrument;\n",
+  "new": "",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-stroke-skips-strike",
+  "file": "src/net/peer/peerPlaying.js",
+  "old": "(Math.floor(since / step) + 1) % PLAYING_FRAMES",
+  "new": "Math.floor(since / step) % PLAYING_FRAMES",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
+ },
+ {
+  "name": "PLAY-stroke-unstamped",
+  "file": "src/net/peer/peerMusic.js",
+  "old": "      if (kind && count) last.struck = this.clock();\n",
+  "new": "",
+  "tests": [
+   "test/systems/studioArt/forge_playing.test.js"
+  ]
  }
 ]
