@@ -73,15 +73,15 @@
   {
     "name": "QUEST-FIND-the-Bay-test-dropped",
     "file": "src/ui/tamrielInk.js",
-    "old": "if (!name || !p || !Number.isInteger(p.x) || !Number.isInteger(p.y) || inBay(p.x, p.y)) continue;",
-    "new": "if (!name || !p || !Number.isInteger(p.x) || !Number.isInteger(p.y)) continue;",
+    "old": "if (!name || !pixel || !Number.isInteger(pixel.x) || !Number.isInteger(pixel.y) || inBay(pixel.x, pixel.y)) continue;",
+    "new": "if (!name || !pixel || !Number.isInteger(pixel.x) || !Number.isInteger(pixel.y)) continue;",
     "tests": ["test/ui/findfound.test.js"]
   },
   {
     "name": "QUEST-FIND-the-dedupe-dropped",
     "file": "src/ui/tamrielInk.js",
-    "old": "    if (seen.has(key)) continue;\n    seen.add(key);\n    out.push({ name, regionName: sd.regionName ?? '', x: p.x, y: p.y, port: false });",
-    "new": "    out.push({ name, regionName: sd.regionName ?? '', x: p.x, y: p.y, port: false });",
+    "old": "    if (seen.has(key)) continue;\n    seen.add(key);\n    out.push({ name, regionName: site.regionName ?? '', x: pixel.x, y: pixel.y, port: false });",
+    "new": "    out.push({ name, regionName: site.regionName ?? '', x: pixel.x, y: pixel.y, port: false });",
     "tests": ["test/ui/findfound.test.js"]
   }
 ]

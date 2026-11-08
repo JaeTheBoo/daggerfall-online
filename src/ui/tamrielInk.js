@@ -587,13 +587,13 @@ export function tamrielFoundRows(found) {
  *  @param {Iterable<{ locationName?: string, regionName?: string, worldPixel?: { x: number, y: number } }>} sites */
 export function tamrielQuestRows(sites) {
   const out = [], seen = new Set();
-  for (const sd of sites ?? []) {
-    const p = sd?.worldPixel, name = sd?.locationName;
-    if (!name || !p || !Number.isInteger(p.x) || !Number.isInteger(p.y) || inBay(p.x, p.y)) continue;
-    const key = `${name}\n${p.x},${p.y}`;
+  for (const site of sites ?? []) {
+    const pixel = site?.worldPixel, name = site?.locationName;
+    if (!name || !pixel || !Number.isInteger(pixel.x) || !Number.isInteger(pixel.y) || inBay(pixel.x, pixel.y)) continue;
+    const key = `${name}\n${pixel.x},${pixel.y}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, regionName: sd.regionName ?? '', x: p.x, y: p.y, port: false });
+    out.push({ name, regionName: site.regionName ?? '', x: pixel.x, y: pixel.y, port: false });
   }
   return out;
 }
