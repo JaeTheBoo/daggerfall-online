@@ -97,8 +97,9 @@ MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7, 'shoes': 3}
 MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
 # steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
 # lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
-# lighter
-SHADES_OF = {486: {'plain_robes_hooded': 1, 'plain_robes_hooded_drape': 1}, 485: {'casual_cloak_hooded_drape': -2}}
+# lighter; the mage's shoes five deeper, as dark as Daggerfall draws them
+SHADES_OF = {486: {'plain_robes_hooded': 1, 'plain_robes_hooded_drape': 1, 'shoes': 5},
+             485: {'casual_cloak_hooded_drape': -2}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
                    'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
@@ -835,6 +836,8 @@ def main():
     ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast'),
                     help="the classic outfits' gear, the wardrobe's garments, the armour sets, or the beast races")
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
+    ap.add_argument('--views', default='',
+                    help='only these views (0 the front .. 4 the back); the others are kept from the strips as they stand')
     ap.add_argument('--ungraded', action='store_true',
                     help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
     args = ap.parse_args()
@@ -893,7 +896,9 @@ def main():
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
                 and not (anim in riding.RIDE and ly.drapes)]   # what hangs is not yet hung clear of the horse
+        views = {int(v) for v in args.views.split(',') if v} or set(range(5))
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
+                           if v in views else kept_view(out, ly.name, anim, v, index['bodies'][args.body])
                            for v in range(5)] for ly in mine}
         boxes = [(x0, y0, x0 + w.shape[1], y0 + w.shape[0]) for rows in works.values() for row in rows
                  for got in row if got for w, _, x0, y0, _ in [got]]
@@ -937,7 +942,7 @@ def main():
                     index.setdefault(key, [])
                     if name not in index[key]:
                         index[key].append(name)
-        fitted[anim] = (fitted_mark(out, anim), [n for n in works if not n.startswith('body')])
+        fitted[anim] = (fitted_mark(out, anim), [n for n in works if not n.startswith('body')], list(works))
         print(f'{args.body} {anim}: {len(works)} layers, cell {cell}, root {root}', flush=True)
     index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
     looks = index.setdefault('looks', {})
@@ -959,9 +964,34 @@ def main():
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
-    write_index(index, args.body)
+    write_index(index, args.body, {(n, a) for a, (_, _, names) in fitted.items() for n in names})
     write_fitted(fitted, args.body)
     print(f'{args.body}: the index -> {LOOKS}')
+
+
+def kept_view(out, name, anim, view, drawn):
+    """View `view` of a layer's strip as it stands in `out`, each frame as `render` gives it (colour, depth, the box's
+    corner on the work frame, parts), placed by the strip's own cell and root: a run of a few views keeps the rest."""
+    from PIL import Image
+    cell = drawn.get('cells', {}).get(name, {}).get(anim) or drawn['anims'][anim]
+    (cw, ch), (rx0, ry0) = cell['cell'], cell['root']
+    rgba = np.asarray(Image.open(os.path.join(out, f'{name}_{anim}.png')).convert('RGBA'))
+    zimg = np.asarray(Image.open(os.path.join(out, f'{name}_{anim}_z.png')).convert('RGBA')).astype(np.int64)
+    rx, ry = stage.ROOT_PX
+    row = []
+    for f in range(ANIMS[anim]):
+        at = (slice(view * ch, (view + 1) * ch), slice(f * cw, (f + 1) * cw))
+        work, z = rgba[at], zimg[at]
+        on = work[..., 3] > 0
+        if not on.any():
+            row.append(None)
+            continue
+        ys, xs = np.nonzero(on)
+        cut = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        zs = np.where(on, (z[..., 0] * 256 + z[..., 1]) / DEPTH_SCALE + DEPTH_BASE, np.inf)
+        row.append((work[cut].copy(), zs[cut], int(rx - rx0 + xs.min()), int(ry - ry0 + ys.min()),
+                    z[..., 2][cut].astype(np.uint8)))
+    return row
 
 
 def fitted_mark(out, anim):
@@ -983,10 +1013,10 @@ def write_fitted(fitted, body):
     import fcntl
     os.makedirs(FITTED, exist_ok=True)
     path = os.path.join(FITTED, f'{body}.json')
-    with open(path + '.lock', 'w') as lock:
+    with open(LOOKS + '.lock', 'w') as lock:   # the index's lock: a run on the other body writes its own list
         fcntl.flock(lock, fcntl.LOCK_EX)
         now = json.load(open(path)) if os.path.exists(path) else {}
-        for anim, (mark, names) in fitted.items():
+        for anim, (mark, names, _) in fitted.items():
             if mark is None:
                 continue
             marks = now.setdefault(anim, {})
@@ -1002,14 +1032,29 @@ def write_fitted(fitted, body):
         os.replace(tmp, path)
 
 
-def write_index(index, body):
-    """The index written with this run's body laid over the index as it stands now, under a lock, so a run on the
-    other body at the same time keeps its own: the body's cells and layers, its archives' looks, the order and dye."""
+def write_index(index, body, drew):
+    """The index written with what this run drew (`drew`, layer and animation) laid over the index as it stands now,
+    under a lock, so another run at the same time, on either body, keeps its own: the animations' cells, each layer's
+    animations and own cells, the body's archives' looks, the order and dye."""
     import fcntl
     with open(LOOKS + '.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         now = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
-        now.setdefault('bodies', {})[body] = index['bodies'][body]
+        mine, theirs = index['bodies'][body], now.setdefault('bodies', {}).setdefault(body, {})
+        for anim in {a for _, a in drew}:
+            theirs.setdefault('anims', {})[anim] = mine['anims'][anim]
+        for name, anim in sorted(drew):
+            got = theirs.setdefault('layers', {}).setdefault(name, [])
+            if anim not in got:
+                theirs['layers'][name] = [a for a in ANIMS if a in got or a == anim]
+            own = mine.get('cells', {}).get(name, {}).get(anim)
+            cells = theirs.setdefault('cells', {})
+            if own:
+                cells.setdefault(name, {})[anim] = own
+            elif anim in cells.get(name, {}):
+                del cells[name][anim]
+                if not cells[name]:
+                    del cells[name]
         now['depth'] = index['depth']
         looks = now.setdefault('looks', {})
         for num, look in index.get('looks', {}).items():
