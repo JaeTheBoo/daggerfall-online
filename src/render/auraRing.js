@@ -1088,7 +1088,7 @@ export const SHELL_MOTE_M = 0.065;                        // a mote's middle to 
 export const SHELL_HZ = Object.freeze({ turn: 1 / 40, breath: 1 / 6, wave: 1 / 10, trace: 1 / 20, mote: 1 / 8, cell: 1 / 4 });
 export const SHELL_FLOW = Object.freeze({ veil: 0.5 });   // the veil's climb, its hexagons' rows a second
 /** Every rate whole over the clock, so the shell never jumps at the wrap. Pure. */
-export const shellRatesWhole = () => [...Object.values(SHELL_HZ), ...Object.values(SHELL_FLOW)].every((r) => r > 0 && Number.isInteger(Math.round(r * AURA_CLOCK_PERIOD * 1e6) / 1e6));
+export const shellRatesWhole = () => [...Object.values(SHELL_HZ), ...Object.values(SHELL_FLOW)].every((rate) => rate > 0 && Number.isInteger(Math.round(rate * AURA_CLOCK_PERIOD * 1e6) / 1e6));
 /** The World Turtle's colours (ui/playerBadge.js SHELL_*), RGB 0..1. */
 export const SHELL_RGB = Object.freeze({
   jade: Object.freeze(SHELL_JADE.slice(0, 3)), violet: Object.freeze(SHELL_VIOLET.slice(0, 3)), lilac: Object.freeze(SHELL_LILAC.slice(0, 3)),
@@ -1101,17 +1101,17 @@ export const shellHexD = (x, y) => Math.max(Math.abs(x), 0.5 * Math.abs(x) + 0.8
 /** Which plate the ground's point (x, y metres about the feet; the shell turned `turn` radians) lies on: 0..6, or -1 in
  *  a seam or past the seven. The shader's own pick (shellGround). Pure. */
 export function shellPlateAt(x, y, turn = 0) {
-  const c = Math.cos(turn), s = Math.sin(turn), px = c * x + s * y, py = -s * x + c * y;
-  let best = -1, bd = Infinity;
+  const turnCos = Math.cos(turn), turnSin = Math.sin(turn), px = turnCos * x + turnSin * y, py = -turnSin * x + turnCos * y;
+  let best = -1, nearest = Infinity;
   for (let k = 0; k < SHELL_PLATES; k++) {
-    const [mx, my] = shellPlateMiddle(k), d = shellHexD(px - mx, py - my);
-    if (d < bd) { bd = d; best = k; }
+    const [midX, midY] = shellPlateMiddle(k), reach = shellHexD(px - midX, py - midY);
+    if (reach < nearest) { nearest = reach; best = k; }
   }
-  return bd < SHELL_PLATE_M * 0.8660254 * SHELL_FILL ? best : -1;
+  return nearest < SHELL_PLATE_M * 0.8660254 * SHELL_FILL ? best : -1;
 }
-/** How lit plate k (1..6) is at the clock `t`: the wave going round the middle, one plate after the next. The shader's
+/** How lit plate k (1..6) is at the clock `seconds`: the wave going round the middle, one plate after the next. The shader's
  *  shellLit. Pure. */
-export const shellLit = (k, t) => 0.7 + 0.6 * Math.pow(Math.max(0, Math.cos(2 * Math.PI * (SHELL_HZ.wave * t - (k - 1) / 6))), 6);
+export const shellLit = (k, seconds) => 0.7 + 0.6 * Math.pow(Math.max(0, Math.cos(2 * Math.PI * (SHELL_HZ.wave * seconds - (k - 1) / 6))), 6);
 
 /** SHOP (2026-10-28, the owner: "Eternal ... an extremely detailed flaming cape aura that attachs and flows on the back of
  *  your character"; bible/06-Systems/Shop.md): ETERNAL, the sixteenth look - A CAPE OF FIRE in the Genesis fire's colours
