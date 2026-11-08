@@ -8,11 +8,12 @@ import { setItemFields, mintCondition } from '../item/itemTemplates.js';
 import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP } from '../musicSheetRow.js';
 import { registerPlayerKillListener } from '../playerKills.js';
 import { playerDoor } from '../playerDoor.js';
-import { addItem } from '../inventory.js';
+import { utcDay, pickFound, spendSheet, sheetDropper } from '../sheetDrop.js';
 import { provinceKeyAt } from '../../world/tamriel/tamrielLand.js';
 import { bayToPicture } from '../../world/tamriel/tamrielFrame.js';
 import { SONGS, STARTER_SONG, songOf, songIndexOf } from './songScores.js';
 import { knowsSong, learnSong } from './songbook.js';
+import { instrumentKeyWords } from './instrumentPlay.js';
 
 /** A sheet's `message` at and past this names a song; below it, a music box tune (musicBox.js MUSIC_TUNES). */
 export const SONG_SHEET_BASE = 1000;
@@ -50,9 +51,7 @@ export function sheetPool(/** @type {string | null} */ province) {
 /** Which song a found sheet is: one not yet known SONG_SHEET_NEW_SHARE of the time while any is left, else any. */
 export function songSheetFind(/** @type {string | null} */ province, /** @type {() => number} */ rolls = Math.random) {
   const pool = sheetPool(province);
-  const fresh = pool.filter((song) => !knowsSong(song.key));
-  const from = fresh.length && rolls() < SONG_SHEET_NEW_SHARE ? fresh : pool;
-  return from[Math.min(from.length - 1, Math.floor(rolls() * from.length))].key;
+  return pickFound(pool, pool.filter((song) => !knowsSong(song.key)), SONG_SHEET_NEW_SHARE, rolls).key;
 }
 
 export const SONG_SHEET_TEXT = Object.freeze({
@@ -62,22 +61,14 @@ export const SONG_SHEET_TEXT = Object.freeze({
   known: (/** @type {string} */ song) => t('song.sheet.known', 'You already know {song}. You can sell this sheet.', { song }),
 });
 
-const today = () => Math.floor(Date.now() / 86_400_000);
-let _bookKey = () => '9';
-/** The word for the songbook's key, as the HUD names it (ui/songKeysWord.js sets it). */
-export const setSongbookKeyWord = (/** @type {() => string} */ fn) => {
-  if (typeof fn === 'function') _bookKey = fn;
-};
-
 /** A sheet read: its song learned and the sheet spent, or, known already, nothing spent. Null for no song sheet. */
 export function readSongSheet(/** @type {any} */ item, /** @type {any[]} */ list) {
   const key = sheetSongOf(item);
   if (!key) return null;
   const title = songOf(key)?.title ?? key;
-  if (!learnSong(key, today())) return { kind: 'text', text: SONG_SHEET_TEXT.known(title) };
-  const i = Array.isArray(list) ? list.indexOf(item) : -1;
-  if (i >= 0) list.splice(i, 1);
-  return { kind: 'text', text: SONG_SHEET_TEXT.learned(title, _bookKey()) };
+  if (!learnSong(key, utcDay())) return { kind: 'text', text: SONG_SHEET_TEXT.known(title) };
+  spendSheet(item, list);
+  return { kind: 'text', text: SONG_SHEET_TEXT.learned(title, instrumentKeyWords().book) };
 }
 
 /** The province key a world map pixel stands in (the Bay's own included), or null at sea. */
@@ -85,10 +76,12 @@ export const provinceOfPixel = (/** @type {number} */ px, /** @type {number} */ 
   provinceKeyAt(...bayToPicture(px + 0.5, py + 0.5));
 
 let _province = /** @type {string | null} */ (null);
-/** The province the player stands in, off the scene's door: its map pixel where it has one, else the last one known. */
+/** The province the player stands in, off the scene's door: its map pixel, or underground its dungeon's, else the last
+ *  one known. */
 export function sheetProvince(door = playerDoor()) {
   try {
-    const at = door?.lairHere?.();
+    const here = door?.lairHere?.();
+    const at = here?.underground ?? here;
     if (at && Number.isFinite(at.px) && Number.isFinite(at.py)) _province = provinceOfPixel(at.px, at.py);
   } catch {
     /* a lost place keeps the last one known */
@@ -97,18 +90,11 @@ export function sheetProvince(door = playerDoor()) {
 }
 
 /** A foe of my killing blow: a song sheet into my pack, SONG_SHEET_CHANCE of the time, once a body. */
-const _rolled = new WeakSet();
-export function songSheetForKill(/** @type {any} */ entity, door = playerDoor(), /** @type {() => number} */ rolls = Math.random) {
-  if (!entity || typeof entity !== 'object' || _rolled.has(entity)) return null;
-  _rolled.add(entity);
-  const me = door?.player?.();
-  if (!me || rolls() >= SONG_SHEET_CHANCE) return null;
-  const sheet = mintSongSheet(songSheetFind(sheetProvince(door), rolls));
-  if (!sheet) return null;
-  addItem((me.items ??= []), sheet);
-  door?.say?.(SONG_SHEET_TEXT.found(songOf(/** @type {string} */ (sheetSongOf(sheet)))?.title ?? ''));
-  return sheet;
-}
+export const songSheetForKill = sheetDropper({
+  chance: SONG_SHEET_CHANCE,
+  mint: (door, rolls) => mintSongSheet(songSheetFind(sheetProvince(door), rolls)),
+  found: (sheet) => SONG_SHEET_TEXT.found(songOf(/** @type {string} */ (sheetSongOf(sheet)))?.title ?? ''),
+});
 registerPlayerKillListener('songSheets', (/** @type {any} */ entity) => {
   songSheetForKill(entity);
 });

@@ -15,7 +15,6 @@ Writes `WEAPON05.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less
 mace's space is maces.py's: its root at the origin where the hand holds the haft, the haft up +Z."""
 import argparse
 import os
-import shutil
 import sys
 import tempfile
 
@@ -26,6 +25,7 @@ import numpy as np  # noqa: E402
 import axes  # noqa: E402
 import fpwarhammer  # noqa: E402
 import fpwarhammers  # noqa: E402
+import fpwear  # noqa: E402
 import maces  # noqa: E402
 from fpwarhammers import loft, lozenge, section, spike, stud, sweep, up  # noqa: E402
 
@@ -457,6 +457,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--metals', default=','.join(METALS))
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
     ap.add_argument('--records', default='')
     here = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument('--spec', default=os.path.join(here, 'specs', 'WEAPON05.json'))
@@ -467,16 +468,13 @@ def main():
         saved = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', args.spec, '--out', work, '--samples', str(args.samples),
-                        '--records', args.records]
+                        '--records', args.records, *(['--wear-only'] if args.wear_only else [])]
             fpforge.main()
         finally:
             fpmodel.WEAPONS['mace'], fpmodel.palette, fpforge.load, fpstage.set_lights, classes = saved
             fpforge.CLASSES.clear()
             fpforge.CLASSES.update(classes)
-        for name in sorted(os.listdir(work)):
-            stem, ext = os.path.splitext(name)
-            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
-        os.rmdir(work)
+        fpwear.move(work, args.out, metal)
         print(f'{metal}: its frames into {args.out}', flush=True)
 
 

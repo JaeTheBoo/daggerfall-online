@@ -14,7 +14,6 @@ metal is still rendered grey and the game still dyes it: a metal's frames give i
 daedric weapon's veins glow in a colour of their own, which no dye touches."""
 import argparse
 import os
-import shutil
 import sys
 import tempfile
 
@@ -26,6 +25,7 @@ import flails  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
+import fpwear  # noqa: E402
 import maces  # noqa: E402
 
 SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
@@ -266,6 +266,7 @@ def main():
     ap.add_argument('--weapon', default='longblade', choices=sorted(SPEC))
     ap.add_argument('--metals', default=','.join(m for m in blades.METALS if m != 'Steel'))
     ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
     ap.add_argument('--records', default='', help='only these records (fpforge.py --records)')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -334,7 +335,8 @@ def main():
         glow, GLOW = GLOW, own.get('glow', GLOW)   # a metal's own seam, put back after
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC[args.weapon], '--out', work, '--samples', str(args.samples),
-                        *(['--records', args.records] if args.records else [])]
+                        *(['--records', args.records] if args.records else []),
+                        *(['--wear-only'] if args.wear_only else [])]
             fpforge.main()
         finally:
             GLOW = glow
@@ -345,10 +347,7 @@ def main():
                 fpmodel.WEAPONS['staff'], fpmodel.palette, fpforge.load = held
             else:
                 fpmodel.WEAPONS[args.weapon], fpmodel.palette = held
-        for name in sorted(os.listdir(work)):
-            stem, ext = os.path.splitext(name)
-            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
-        os.rmdir(work)
+        fpwear.move(work, args.out, metal)
         print(f'{metal}: its frames into {args.out}', flush=True)
 
 

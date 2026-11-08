@@ -969,9 +969,60 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The left hand's frames.** A set's left frame is named with `Left` after it (`_Left`, `_IronLeft`). The loader
   bakes each forged frame's twin beside it, dyed alike (`loadFpsWeaponArt` `mirrored`, `mirroredTex`), asked only
   where the forge drew the frame itself.
+- **The wear.** The condition's word picks a tier (`src/combat/weaponWear.js` `WEAR_TIERS`, `weaponWearTier`): none
+  from Slightly Used up, Used (reveal 48), Worn (110), and Battered and below (180). The loader wears each forge frame
+  by the map of the frame it draws, on its palette indices before the dye (`wearFrame`). A scratch is the metal two
+  steps lighter. A stain is the metal's own: rust brown on iron, steel and orcish, a dark tarnish on silver, a dull
+  brown on elven, green verdigris on dwarven, a dull grey-blue on mithril. Adamantium, ebony and daedric chip four steps
+  darker instead. A nick clears a texel on the outline, one texel deep at Used and two past it. Past Used the metal's
+  brightest steps dull, one at Worn and two at Battered.
+- **The wear's colours.** A metal the game dyes steps along the metal band, so its dye takes a scratch up its own
+  ramp. A metal in the forge's own colours takes the palette's nearest shade of its hue, outside the band. Each stain
+  is a run of `ART_PAL` indices outside the band, picked by the texel's own lightness, so the frame stays in the
+  palette and no dye recolours a stain.
+- **The left hand's wear.** A left frame lies in its right-hand twin's grid, so it takes the twin's map as it lies. The
+  draw mirrors the frame and its wear together.
+- **The wear's atlas.** A worn texture is keyed by its tier (`wearMark`), and the rig caches a weapon's atlas by its
+  tier too (`src/combat/weapon/weaponRig.js` `artFor`). A tier crossed loads the atlas again. A point lost inside a tier
+  does not. Until the new atlas is in, the rig draws the weapon's last one (`createWearHold`). The dagger's hand, a
+  bow's hands, the fists, a mod's frame and a classic frame are never worn. A frame with no map is drawn as it is.
 - **Over and under.** A frame a mod answers (Diverse Weapons, Weapon Widget's, an attached texture mod) is worn first.
   The forge's frame stands under them and over the classic one. A forge picture that is not the classic frame's size is
   not worn.
+
+## Wear maps
+
+- **What a map is.** Each forged weapon frame has a wear map beside it: a PNG of the frame's size, named as the frame
+  with `_wear` before `.png` (`WEAPON04.CIF_1-2_Daedric_wear.png`, `WEAPON04.CIF_1-2_wear.png` for the shared frame,
+  `WEAPON09.CIF_0-3_LongIron_wear.png`, `WEAPON02.CIF_1-2_weapon_Daedric_wear.png`). The game shows more of a weapon's
+  wear as its condition falls, and the map says where. Hand layers have no map.
+- **The left hand.** A left-hand frame (`_Left`, `_DaedricLeft`) has no map of its own. It is its right-hand frame's
+  silhouette, unflipped, under another light. So the right-hand map fits it pixel for pixel, and flips with it.
+- **Its channels.** Each channel holds the condition at which a wear shows at that pixel: lower shows sooner, 255
+  never. Red is scratches, green rust, tarnish and pitting, blue nicks in an edge. Alpha is 255 on the metal: blade,
+  head, socket, sleeves, guard and fittings. It is 0 on wood, leather, cord, stone, glow, hands and the clear ground.
+  Wear is drawn only where alpha is 255, and a pixel with no metal holds 255 in every channel.
+- **Fixed on the weapon.** A map is no render. The fitter's raster (`fpforge.py` `Eye.surface`) gives each pixel its
+  triangle and where on it the pixel falls. That point is read back on the part at rest, before its joints bend it
+  and before the pose places it. Every value is a function of that point, its piece and its material. So a scratch
+  stays in its place on the blade through every frame of every swing, the flail's chain links too.
+- **Cut as the frame is.** The map takes the frame's own path: the same whole screen, the same mirror (`drop`,
+  `shift`), the same canvas, the flail's swing records too. The raster and the render agree to a pixel at the
+  outline, and `fpwear.py` cuts any map pixel where its frame draws nothing.
+- **Scratches.** Thin streaks along a piece's length, under a pixel wide and up to ten long, from two grids a little
+  aslant to each other. A short or blocky piece (a stud, a hammer's head) is scratched along the part's axis instead.
+- **Rust.** Blotches of three sizes, more where another piece meets the surface within a pixel or two: a guard on its
+  blade, a socket on its haft, a flange at its core. A piece lying under the surface is no meeting, so a sleeve does
+  not rust all along its haft. Each part's rust is measured over its own metal at rest. So the same share of every
+  weapon rusts at each condition, a staff's small cap as a long blade.
+- **Nicks.** Sparse spots, a pixel or two across, on the edges and points of the metal that cuts or strikes: a blade,
+  an axe's bit, a mace's flanges and spikes, a flail's spikes, an arrow's head. An edge is where a piece's two sides
+  meet sharply, or where its two faces close to nothing. A block's corner is never one. A point stands out from its
+  neighbours, and a stud of many points takes one nick.
+- **Its sizes.** Each mark is sized in a frame's pixel on that weapon (`fpwear.py` `PIXEL`). That is the metres a
+  pixel spans, the median over the archive's frames. A near frame draws them larger and a far one smaller.
+- **How much shows.** Over every forged frame, 5% of the metal shows some wear at 48, 16% at 110 and 39% at 180. Nicks
+  stay under a fifth of a percent. `fpwear.py` prints these shares for the maps it writes.
 
 ## Running it
 
@@ -1132,6 +1183,24 @@ python -I tools/sprite-forge/fprefine.py --spec tools/sprite-forge/specs/WEAPON1
   --record 0
 ```
 
+The wear maps need no Blender scene and no ARENA2. One run writes every weapon file's maps, each script in turn. Then
+it cuts each map to its frame and prints the shares worn:
+
+```
+python -I tools/sprite-forge/fpwear.py --out public/art/studio/forge
+python -I tools/sprite-forge/fpwear.py --out <dir> --frames public/art/studio/forge --files WEAPON04,WEAPON08
+python -I tools/sprite-forge/fpwear.py --out public/art/studio/forge --report
+```
+
+Each script that writes weapon frames writes their maps instead with `--wear-only`, its other arguments as for its
+frames: `fpforge.py`, `fpmetals.py`, `fpmaces.py`, `fpflails.py`, `fpstaffs.py`, `fpwarhammers.py`, `fpbowtypes.py`,
+`fplayers.py` (the dagger's layer, no hand) and `fpbowlayers.py` (the bow's layers, no hands). A map follows its
+frame's shape and poses, not its light or grade. So write the maps again after a weapon's shape or poses change.
+
+```
+python -I tools/sprite-forge/fpmetals.py --weapon battleaxe --out public/art/studio/forge/WEAPON08 --wear-only
+```
+
 ## Rules
 
 - The forge's frames are the game's own. They are rendered from the forge's weapons, never traced or repainted from a
@@ -1150,6 +1219,11 @@ the file's own name, with no metal or with one, and `ImageProcessing.ChangeDye` 
 frames. Departures: DFU has no art of its own between the mods' frames and the classic ones. And `FPSWeapon` draws
 the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idle swings its chain as its bearer walks
 (the owner), a frame of the forge's swing a step.
+
+DFU's `FPSWeapon` draws a weapon the same at every condition and loads its atlas again only for a new `WeaponType` or
+`MetalType`. The port shows the condition's wear on the forge's frames and loads the atlas again for a new wear tier
+too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shield's art follows its own thresholds
+(`src/combat/shieldWidget.js` `shieldConditionOffset`).
 
 ## Code and tests
 
@@ -1205,6 +1279,13 @@ the idle's one frame still, Weapon Widget's Bob moving it whole; the flail's idl
 - `src/combat/handLayers.js` - the dagger's layers asked, dyed apart and laid nearest first;
   `test/combat/hand_layers.test.js` - the names, the laying, the loader's asks and dyes, every frame's layers, and
   (ARENA2) a dagger in daedric gauntlets
+- `src/combat/weaponWear.js` - the tiers, the looks by metal, the pass, the wearer and the hold;
+  `src/systems/studioArt/studioArt.js` `forgeWearFile`, `forgeWearPicture`; `src/systems/item/itemInfo.js`
+  `conditionRung`; `test/combat/weapon_wear.test.js` - the tiers at the ladder's boundaries, the pass on frames and
+  maps of its own, the left hand, a missing map, the names and the listing, the loader's keys, the dagger's hand, the
+  flail's swing, the rig's reload and hold, and (ARENA2) each stain in the weapon palette
+- `tools/sprite-forge/fpwear.py` - the wear maps: each frame's channels from its pixels' points at rest
+  (`fpforge.py` `Eye.surface`); every weapon file's run; each map cut to its frame; the shares worn
 - `test/combat/climbforge.test.js` - the climbing frames against their catalogue and spec, each hand's openness through
   holds and moves, and the draw wearing them with the paintings standing in
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or

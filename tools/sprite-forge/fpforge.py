@@ -5,8 +5,9 @@
 Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each frame is rendered over the whole
 320 x 200 screen and cut to its record's canvas where the game draws that record (the spec's `screen`). A record with
 `mirror` is another record's screen flipped, as Daggerfall's own is (`drop` pixels lower, `shift` along, where
-Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work` writes the whole screens instead. A record
-with a `sway` (the flail's idle) is rendered again a frame a step of its swing, as a record past the file's own
+Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work` writes the whole screens instead, and
+`--wear-only` each frame's wear map in its place, with no render (fpwear.py). A record with a `sway` (the flail's
+idle) is rendered again a frame a step of its swing, as a record past the file's own
 (`<archive>_<sway record>-<k>.png`). Metal comes out grey and nothing else does: the game reads grey as the metal the
 dye recolours (src/combat/forgeFrames.js)."""
 import argparse
@@ -122,22 +123,26 @@ def write_table(path, table):
 class Eye:
     """The weapon before the eye, in Blender, and the fitter's raster of the same weapon for its material map."""
 
-    def __init__(self, spec, samples=64):
-        import bpy
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        fpstage.setup(fpmodel.SHAPE, samples)
+    def __init__(self, spec, samples=64, render=True):
+        """`render` off: the raster alone, no Blender scene (a wear map needs no render)."""
         self.weapon = spec['weapon']
-        self.M = fpmodel.palette()
-        self.obs = fpmodel.build(self.weapon, self.M)
         self.names = list(fpmodel.WEAPONS[self.weapon]['mats'])
+        parts = fpmodel.parts(self.weapon)
+        if render:
+            import bpy
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            fpstage.setup(fpmodel.SHAPE, samples)
+            self.M = fpmodel.palette()
+            self.obs = parts = fpmodel.build(self.weapon, self.M)
         ids = {n: k + 1 for k, n in enumerate(self.names)}
-        self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in self.obs}
+        self.ids = {part: fpmodel.triangles(self.weapon, ids, part=part) for part in parts}
         self.rest = {part: v for part, (v, _, _) in self.ids.items()}   # each part's mesh before its joints bend it
-        self.hide = {n: _camera_switch(self.M[n]) for n in self.names}   # a material hidden from the eye (its layer's)
         self._own = {}   # a part in a record's own shape (`drawn`)
         self._moved = set()   # the parts whose mesh holds other vertices than the archive's rest
-        bpy.context.scene.cycles.transparent_max_bounces = 64   # a ray through a hidden hand crosses every finger
-        self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
+        if render:
+            self.hide = {n: _camera_switch(self.M[n]) for n in self.names}   # a material hidden from the eye
+            bpy.context.scene.cycles.transparent_max_bounces = 64   # a ray through a hidden hand crosses every finger
+            self.tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
 
     def drawn(self, part, record):
         """A part as a record draws it: (its shape, its rest vertices, its triangles and materials) - the archive's, or
@@ -162,18 +167,44 @@ class Eye:
         M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
         return np.diag([1.0, 1.0, S['aspect'], 1.0]) @ M   # the screen's pixel aspect, laid on the scene
 
+    def _hits(self, pose, part, only, record):
+        """The fitter's raster: (each pixel's triangle among those drawn, -1 none; those triangles' indices in the
+        part; every vertex's screen u, v and depth)."""
+        S, _, (v, t, c) = self.drawn(part, record)
+        index = np.arange(len(t))
+        if only is not None:   # by the ids the triangles carry: a name twice (chain's mail) carries its last place's
+            index = index[np.isin(c, [k + 1 for k, n in enumerate(self.names) if n in only])]
+        v = fpmodel.posed(self.weapon, part, v, pose, S)
+        M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
+        uvz = fpstage.project(v @ M[:3, :3].T + M[:3, 3], S)
+        return fpstage.raster(*uvz, t[index]), index, uvz
+
     def id_map(self, pose, part, only=None, record=None):
         """Each pixel's material (its index in `names`, from 1; 0 none), by the fitter's raster: of `only` those
         materials, when given."""
-        S, _, (v, t, c) = self.drawn(part, record)
-        if only is not None:   # by the ids the triangles carry: a name twice (chain's mail) carries its last place's
-            keep = np.isin(c, [k + 1 for k, n in enumerate(self.names) if n in only])
-            t, c = t[keep], c[keep]
-        v = fpmodel.posed(self.weapon, part, v, pose, S)
-        M, _ = fpstage.pose_matrix(pose, S, fpmodel.length(self.weapon, S, part))
-        P = v @ M[:3, :3].T + M[:3, 3]
-        tri = fpstage.raster(*fpstage.project(P, S), t)
-        return np.where(tri >= 0, c[np.maximum(tri, 0)], 0)
+        tri, index, _ = self._hits(pose, part, only, record)
+        c = self.drawn(part, record)[2][2]
+        return np.where(tri >= 0, c[index[np.maximum(tri, 0)]], 0)
+
+    def surface(self, pose, part, only=None, record=None):
+        """`id_map`, with each pixel's triangle (its index in the part, -1 none) and its corners' shares of the pixel's
+        middle, as the eye sees the triangle in depth: (ids, triangles, shares (h, w, 3)). A wear map reads the part's
+        rest from them (fpwear.py)."""
+        tri, index, (u, v, z) = self._hits(pose, part, only, record)
+        t, c = self.drawn(part, record)[2][1:]
+        on = tri >= 0
+        k = np.full(tri.shape, -1)
+        k[on] = index[tri[on]]
+        ys, xs = np.nonzero(on)
+        T = t[k[on]]
+        px, py = xs + 0.5, ys + 0.5
+        (ax, bx, qx), (ay, by, qy) = u[T].T, v[T].T
+        area = (bx - ax) * (qy - ay) - (qx - ax) * (by - ay)   # fpstage.raster's edge functions, over each depth
+        w = np.stack([((bx - px) * (qy - py) - (qx - px) * (by - py)), ((qx - px) * (ay - py) - (ax - px) * (qy - py)),
+                      ((ax - px) * (by - py) - (bx - px) * (ay - py))], axis=1) / area[:, None] / z[T]
+        shares = np.zeros(tri.shape + (3,))
+        shares[on] = w / w.sum(axis=1, keepdims=True)
+        return np.where(on, c[np.maximum(k, 0)], 0), k, shares
 
     def screen(self, pose, part, raw=False, only=None, record=None, under=(), frame=None, sheets=(), solid=()):
         """The whole screen with `part` at `pose`, graded (or `raw`, as rendered): (h, w, 4) uint8. With `only`, only
@@ -388,8 +419,10 @@ def flipped(screen, rec):
     return out
 
 
-def screens(eye, spec, records=None):
-    """Every frame's whole screen, by record: a mirrored record is its source's flipped."""
+def screens(eye, spec, records=None, draw=None):
+    """Every frame's whole screen, by record: a mirrored record is its source's flipped. `draw` makes a frame's screen
+    (eye.screen's arguments), eye.screen's by default."""
+    draw = draw or eye.screen
     out = {}
 
     def of(r):
@@ -399,7 +432,7 @@ def screens(eye, spec, records=None):
         if 'mirror' in rec:
             out[r] = [flipped(s, rec) for s in of(rec['mirror'])]
         else:
-            out[r] = [eye.screen(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
+            out[r] = [draw(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
         return out[r]
     for r in range(len(spec['records'])):
         if records is None or r in records:
@@ -414,15 +447,20 @@ def main():
     ap.add_argument('--records', default='')
     ap.add_argument('--work', action='store_true', help='write the whole screens')
     ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--wear-only', action='store_true', help="each frame's wear map in its place (fpwear.py)")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = load(args.spec)
-    eye = Eye(spec, args.samples)
+    eye = Eye(spec, args.samples, render=not args.wear_only)
     only = {int(r) for r in args.records.split(',') if r != ''} or None
     os.makedirs(args.out, exist_ok=True)
     import stage
+    draw, write = eye.screen, stage.write_png
+    if args.wear_only:   # the same frames, cut and flipped alike, each a map of where its wear shows
+        import fpwear
+        draw, write = fpwear.Painter(eye).screen, fpwear.save
     n = 0
     for r, rec in enumerate(spec['records']):   # a series (the climbing arms): its own frames, the arm still
-        if 'series' not in rec or (only and r not in only):
+        if 'series' not in rec or (only and r not in only) or args.wear_only:
             continue
         part = part_of(spec, rec)
         for k, pose in enumerate(series_poses(rec, FIT[f'{r}:0'], fpmodel.joints(spec['weapon'], part))):
@@ -442,21 +480,21 @@ def main():
             continue
         sw, pose = rec['sway'], FIT[f'{r}:0']
         for k, joints in enumerate(hook(fpmodel.shape_for(r), pose, sw['frames'], sw['angle'])):
-            scr = eye.screen(dict(pose, **joints), part_of(spec, rec), record=r, frame=0)
+            scr = draw(dict(pose, **joints), part_of(spec, rec), record=r, frame=0)
             pic = scr if args.work else fpstage.crop(scr, sway_rect(rec))
-            stage.write_png(os.path.join(args.out, f"{spec['archive']}_{sw['record']}-{k}.png"), pic)
+            write(os.path.join(args.out, f"{spec['archive']}_{sw['record']}-{k}.png"), pic)
             n += 1
     plain = {r for r, rec in enumerate(spec['records']) if 'series' not in rec and (not only or r in only)}
-    for r, frames in sorted(screens(eye, spec, plain).items() if plain else ()):
+    for r, frames in sorted(screens(eye, spec, plain, draw).items() if plain else ()):
         if r not in plain:
             continue
         rec = spec['records'][r]
         for f, scr in enumerate(frames):
             name = f"{spec['archive']}_{r}-{f}.png"
             pic = scr if args.work else fpstage.crop(scr, rect(rec))
-            stage.write_png(os.path.join(args.out, name), pic)
+            write(os.path.join(args.out, name), pic)
             n += 1
-    print(f'forged {n} frames into {args.out}')
+    print(f"forged {n} {'wear maps' if args.wear_only else 'frames'} into {args.out}")
 
 
 if __name__ == '__main__':

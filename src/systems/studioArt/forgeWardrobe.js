@@ -129,8 +129,8 @@ export function garmentsOf(item) {
 }
 
 /**
- * The look of what is worn: its layers and dyes (an armour's its metal's, `metalDye`) and the right hand's weapon on
- * the body (`sheathOf`). A helm lays a hood down; a drape hangs over armour; padding lies under bare plate.
+ * What is worn, as layers and dyes (armour's its metal's) and the right hand's weapon on the body (`sheathOf`). A helm
+ * lays a hood down; a drape hangs over armour, a full skirt in its own drape over hidden greaves; padding under plate.
  * @param {any} slots an equip table's slots
  * @param {Record<string, string[]>} drawn the body's layers (forgeLooks.json `bodies.<body>.layers`)
  * @param {boolean} [drawnOut] the right hand's weapon is drawn: its empty sheath is worn, not the sheathed weapon
@@ -153,14 +153,18 @@ export function wornLook(slots, drawn, drawnOut = false) {
     if (dye != null) dyes[layer] = dye;
   };
   if (helm) add(`face_${armourSet(helm)}`);   // the face in the helm's shade, its eyes and mouth dark
-  for (const it of armour) add(`${ARMOUR_PIECE[it.templateIndex]}_${armourSet(it)}`, metalDye(armourSet(it)));
-  const body = armour.find((it) => ['cuirass', 'greaves'].includes(ARMOUR_PIECE[it.templateIndex]));
+  // greaves under a skirt to the ankles are hidden by it, and their knees would poke through its cloth
+  const shown = skirted ? armour.filter((it) => ARMOUR_PIECE[it.templateIndex] !== 'greaves') : armour;
+  for (const it of shown) add(`${ARMOUR_PIECE[it.templateIndex]}_${armourSet(it)}`, metalDye(armourSet(it)));
+  const body = shown.find((it) => ['cuirass', 'greaves'].includes(ARMOUR_PIECE[it.templateIndex]));
   if (body && !slots?.[EQUIP_SLOTS.ChestClothes]) add(`under_${armourSet(body)}`, metalDye(armourSet(body)));
   for (const it of clothes) {
     for (const garment of garmentsOf(it)) {
       const name = helmed ? (HOOD_DOWN[garment] ?? garment) : garment;
       add(name, it.dye);
-      const hang = hangs.map((hangName) => `${name}_${hangName}`).find((layer) => drawn[layer]);
+      // a skirt to the ankles keeps its own fitted drape over armour: its hang clear of every set reads as a box
+      const own = FULL_SKIRT.has(garment) ? ['drape'] : hangs;
+      const hang = own.map((hangName) => `${name}_${hangName}`).find((layer) => drawn[layer]);
       if (hang) add(hang, it.dye);
     }
   }

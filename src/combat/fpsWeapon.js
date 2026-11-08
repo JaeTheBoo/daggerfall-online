@@ -41,6 +41,7 @@ import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
 import { forgeBitmaps, LEFT_HAND } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
+import { weaponWearer, wearMark } from './weaponWear.js'; // the forge frames worn as the weapon's condition falls
 
 // WeaponTypes (DaggerfallUnityEnums), the animation-set ids.
 export const WEAPON_TYPES = Object.freeze({
@@ -421,7 +422,8 @@ export function layFrame(base, top) {
  * Load one weapon's full FP art: every record's frames baked with the
  * material's metal dye and uploaded. Returns
  *   { weaponType, anims, records: [{ width, height, frames: [tex] }] }
- * Cache by `${weaponType}:${material}` at the call site.
+ * Cache by `${weaponType}:${material}` at the call site, and by `wear`: the
+ * tier of wear its forge frames show (combat/weaponWear.js weaponWearTier).
  */
 export async function loadFpsWeaponArt(
   getBytes,
@@ -438,6 +440,8 @@ export async function loadFpsWeaponArt(
     hand = undefined,
     handDye = null,
     forgeLayer = undefined,
+    wear = 0,
+    wearImage = undefined,
   } = {},
 ) {
   // WEAPON-GLOW1: `plain` - the item's element shows, and Diverse Weapons is asked its plain set too
@@ -457,6 +461,8 @@ export async function loadFpsWeaponArt(
   // _<Metal>` (TextureReplacement.cs:795-801; None has no suffix).
   const askName = atlasFileName(item, fileName, undefined, plain ? false : undefined);
   const metal = material != null && material !== WEAPON_MATERIALS.None ? MATERIAL_NAMES[material] : null;
+  // the forge's frames worn by their wear maps, the weapon's metal only: never a mod's frame, a hand or a classic frame
+  const wearer = weaponWearer(fileName, palette, { tier: wear, metal, ...(wearImage ? { ask: wearImage } : {}) });
   // AUDIT-DW F2: every frame's ask leaves TOGETHER. Asked one after the
   // other, a longsword's 26 frames were 26 round trips in a row before
   // the rig had any art to draw - the weapon invisible for the whole
@@ -487,6 +493,7 @@ export async function loadFpsWeaponArt(
           weaponDye: dye,
           toColor32: frameToColor32,
           ...(forgeLayer ? { ask: forgeLayer } : {}),
+          ...(wearer ? { wear: (bmp, record, frame) => wearer.worn(bmp, record, frame, metal, { layer: true }) } : {}),
         })
       : null;
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
@@ -494,22 +501,17 @@ export async function loadFpsWeaponArt(
   // look in two layers (a bow's) has none
   const setOf = (/** @type {number} */ record) => (look ? (lookOf(record)?.set ?? null) : metal);
   const leftFor = (/** @type {number} */ record) => !lookOf(record)?.over && forged[record].some(Boolean); // asked only where the forge drew it
-  const lefts = await forgeBitmaps(
-    fileName,
-    cif,
-    palette,
-    forgeImage,
-    (record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null),
-    true,
-  );
-  const sharedLefts = await forgeBitmaps(
-    fileName,
-    cif,
-    palette,
-    forgeImage,
-    (record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null),
-    true,
-  );
+  const leftSet = (/** @type {number} */ record) => (leftFor(record) ? `${setOf(record) ?? ''}${LEFT_HAND}` : null);
+  const sharedLeftSet = (/** @type {number} */ record) => (leftFor(record) && setOf(record) ? LEFT_HAND : null);
+  const lefts = await forgeBitmaps(fileName, cif, palette, forgeImage, leftSet, true);
+  const sharedLefts = await forgeBitmaps(fileName, cif, palette, forgeImage, sharedLeftSet, true);
+  if (wearer) {
+    await Promise.all([
+      wearer.wornRows(forged, setOf),
+      wearer.wornRows(lefts, leftSet, true),
+      wearer.wornRows(sharedLefts, sharedLeftSet, true),
+    ]);
+  }
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
     const size = cif.getSize(r);
@@ -540,13 +542,17 @@ export async function loadFpsWeaponArt(
       const key = custom
         ? `fpw:${name}`
         : laid
-          ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}`
-          : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}`;
+          ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}${wearMark(laid.worn)}`
+          : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}${wearMark(own?.worn)}`;
       frames.push(renderer.uploadTexture('img', key, c32));
       const left = !custom && own && !over ? (lefts[r][f] ?? sharedLefts[r][f]) : null;
       mirrored.push(
         left
-          ? renderer.uploadTexture('img', `${key}:left`, frameToColor32(left, palette, seen ? seen.dye : dye))
+          ? renderer.uploadTexture(
+              'img',
+              `${key}:left${left.worn === own?.worn ? '' : wearMark(left.worn)}`, // keyed apart only where the hands wear apart
+              frameToColor32(left, palette, seen ? seen.dye : dye),
+            )
           : null,
       );
     }
@@ -561,11 +567,12 @@ export async function loadFpsWeaponArt(
           (bmp, k) =>
             renderer.uploadTexture(
               'img',
-              `fpw:forge:${fileName}:${material}:sway:${k}`,
+              `fpw:forge:${fileName}:${material}:sway:${k}${wearMark(bmp.worn)}`,
               frameToColor32(bmp, palette, dye),
             ),
           metal,
           forgeImage,
+          wearer && ((bmp, record, frame) => wearer.worn(bmp, record, frame, metal)),
         )
       : null;
   return { weaponType, anims: getWeaponAnims(weaponType), records, ...(sway ? { sway } : {}) };

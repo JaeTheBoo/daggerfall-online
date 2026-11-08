@@ -16,19 +16,22 @@ export const FORGE_SWAY = Object.freeze({
 });
 
 /**
- * A file's swing frames, each snapped to palette indices and baked (`bake`: a frame of indices to the uploaded
- * texture), or null when the forge has not every one at its canvas: a swing missing a frame would jump.
- * @param {string} file @param {any} palette @param {(bmp: { width: number, height: number, data: Uint8Array }, k: number) => any} bake
+ * A file's swing frames, each snapped to palette indices, worn (`wear`, combat/weaponWear.js: by the record and frame
+ * it stands as) and baked (`bake`), or null when the forge has not every one at its canvas: a swing missing one jumps.
+ * @param {string} file @param {any} palette @param {(bmp: { width: number, height: number, data: Uint8Array, worn?: number }, k: number) => any} bake
  * @param {string | null} [metal] @param {typeof forgeWeaponPicture} [ask]
+ * @param {((bmp: { width: number, height: number, data: Uint8Array }, record: number, frame: number) => Promise<any>) | null} [wear]
  * @returns {Promise<{ width: number, height: number, frames: any[] } | null>}
  */
-export async function forgeSwayFrames(file, palette, bake, metal = null, ask = forgeWeaponPicture) {
+export async function forgeSwayFrames(file, palette, bake, metal = null, ask = forgeWeaponPicture, wear = null) {
   const sway = FORGE_SWAY[/** @type {keyof typeof FORGE_SWAY} */ (String(file).toUpperCase())];
   if (!sway || !palette) return null;
   const pics = await Promise.all(Array.from({ length: sway.frames }, (_, k) =>
     Promise.resolve(ask(file, sway.record, k, metal)).catch(() => null)));
   if (pics.some((pic) => !pic || pic.width !== sway.width || pic.height !== sway.height)) return null;
-  return { width: sway.width, height: sway.height, frames: pics.map((pic, k) => bake(snapForgeFrame(pic, palette), k)) };
+  const snapped = pics.map((pic) => snapForgeFrame(pic, palette));
+  const worn = wear ? await Promise.all(snapped.map((bmp, k) => wear(bmp, sway.record, k))) : snapped;
+  return { width: sway.width, height: sway.height, frames: worn.map((bmp, k) => bake(bmp, k)) };
 }
 
 /** The pendulum's laws: the chain's own swing (radians a second), how fast a free swing dies, how quick and how damped

@@ -26,7 +26,7 @@ import {
   INSTRUMENT_KINDS,
   instrumentKind,
 } from './instrumentIds.js';
-import { raiseInstrument } from './instrumentPlay.js';
+import { raiseInstrument, instrumentKeyWords } from './instrumentPlay.js';
 import { INSTRUMENT_TEMPLATES } from './instrumentRows.js';
 
 export { LUTE_TEMPLATE, FLUTE_TEMPLATE, RECORDER_TEMPLATE, TAMBOURINE_TEMPLATE, INSTRUMENT_ARCHIVE, INSTRUMENT_TEMPLATES };
@@ -46,7 +46,8 @@ export const INSTRUMENT_LORE = Object.freeze({
 INSTRUMENT_KINDS.forEach((kind, i) => registerTemplateLore(LUTE_TEMPLATE + i, INSTRUMENT_LORE[kind]));
 
 /** The HUD's word as one is raised, in the player's language. */
-export const raisedText = () => t('instruments.raised', 'Keys 1 to 8 play its notes. 9 opens your songbook and 0 stops a song. Use it again to put it away.');
+export const raisedText = () =>
+  t('instruments.raised', 'Keys 1 to 8 play its notes. {book} opens your songbook and {stop} stops a song. Attack plays the last note again. Use it again to put it away.', instrumentKeyWords());
 
 export const instrumentItemsForGroup = (group) =>
   group === INSTRUMENT_GROUP ? INSTRUMENT_TEMPLATES.map((template) => template.index) : [];

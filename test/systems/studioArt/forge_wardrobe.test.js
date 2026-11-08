@@ -106,6 +106,25 @@ test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body h
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated_skirted'), 'over armour and a gown: clear of both');
 });
 
+test('FW5b: a skirt to the ankles keeps its own fitted drape over armour, not the boxy one hung clear of every set; the greaves under it are not drawn, nor their padding', () => {
+  const drawn = Object.fromEntries(['long_skirt', 'long_skirt_drape', 'long_skirt_plated', 'casual_pants', 'casual_pants_plated',
+    'cuirass_chain', 'greaves_chain', 'boots_leather', 'under_chain', 'shirt_long_v'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.LegsClothes] = piece(212, { variant: 0, dye: DYE_COLORS.Blue });   // a long skirt
+  slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Chain });
+  slots[EQUIP_SLOTS.LegsArmor] = piece(104, { material: ARMOR_MATERIAL.Chain });
+  slots[EQUIP_SLOTS.Feet] = piece(108, { material: ARMOR_MATERIAL.Leather });
+  const skirted = wornLook(slots, drawn);
+  assert.ok(skirted.gear.includes('long_skirt_drape') && !skirted.gear.includes('long_skirt_plated'), 'its own drape');
+  assert.ok(!skirted.gear.includes('greaves_chain'), 'the greaves hidden under it');
+  assert.ok(skirted.gear.includes('cuirass_chain') && skirted.gear.includes('boots_leather'), 'the rest of the armour worn');
+  delete slots[EQUIP_SLOTS.ChestArmor];
+  assert.ok(!wornLook(slots, drawn).gear.includes('under_chain'), 'no padding for greaves it hides');
+  slots[EQUIP_SLOTS.LegsClothes] = piece(151, { dye: DYE_COLORS.Blue });
+  const trousered = wornLook(slots, drawn);
+  assert.ok(trousered.gear.includes('greaves_chain'), 'trousers: the greaves over them');
+});
+
 test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a look wears either, a mage the wardrobe\'s own robes', () => {
   const wardrobe = new Set([...WARDROBE].flatMap((g) => [g, `${g}_drape`, `${g}_plated`, `${g}_skirted`]));
   const layersPy = readFileSync(join(root, 'tools/sprite-forge/layers.py'), 'utf8');

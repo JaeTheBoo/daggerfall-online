@@ -12,7 +12,6 @@ own colours (metals.py `LOOK`), which no dye touches, and a daedric head's core 
 Writes `WEAPON01.CIF_<record>-<frame>_<Metal>.png` beside the forge's metal-less frames, which stay Daggerfall's."""
 import argparse
 import os
-import shutil
 import sys
 import tempfile
 
@@ -22,6 +21,7 @@ import numpy as np  # noqa: E402
 
 import fpmetals  # noqa: E402
 import fpwarhammers  # noqa: E402
+import fpwear  # noqa: E402
 import staffs  # noqa: E402
 
 # the staff's materials: Daggerfall's staff's wood and cord, then the warhammer's metal, fittings, grip and glow, so a
@@ -107,6 +107,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--metals', default=','.join(staffs.METALS))
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--wear-only', action='store_true', help="the frames' wear maps alone (fpwear.py)")
     ap.add_argument('--records', default='')
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -115,17 +116,14 @@ def main():
         held, classes = wield(metal)
         try:
             sys.argv = ['fpforge.py', '--spec', SPEC, '--out', work, '--samples', str(args.samples),
-                        '--records', args.records]
+                        '--records', args.records, *(['--wear-only'] if args.wear_only else [])]
             fpforge.main()
         finally:
             fpstage.set_lights = fpmetals.SET_LIGHTS
             fpmodel.WEAPONS['staff'], fpmodel.palette, fpforge.load = held
             fpforge.CLASSES.clear()
             fpforge.CLASSES.update(classes)
-        for name in sorted(os.listdir(work)):
-            stem, ext = os.path.splitext(name)
-            shutil.move(os.path.join(work, name), os.path.join(args.out, f'{stem}_{metal}{ext}'))
-        os.rmdir(work)
+        fpwear.move(work, args.out, metal)
         print(f'{metal}: its frames into {args.out}', flush=True)
 
 

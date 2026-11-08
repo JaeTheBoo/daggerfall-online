@@ -18,7 +18,7 @@
 
 import { IIL_FIREPLACE_MODELS } from '../systems/improvedInteriorLighting.js';   // IIL1
 import { FlatAnimator, armFlatAnim } from '../render/flatAnimation.js';   // FA1: the flats that move
-import { setInteriorMusicRoom, interiorMusicRoom, publishPlacedMusicians, clearPlacedMusicians } from '../systems/instruments/npcMusicians.js';   // INSTRUMENTS: the room's musicians play
+import { setInteriorMusicRoom, interiorMusicRoom, leaveInteriorMusicRoom, publishPlacedMusicians, clearPlacedMusicians } from '../systems/instruments/npcMusicians.js';   // INSTRUMENTS: the room's musicians play
 import { layoutInterior, INTERIOR_MARKER, PROP_MODEL_TYPE } from '../world/interior/interiorLayout.js';
 import { isBulletinBoard } from '../world/rmbLayout.js';   // NOTICE-PANEL: no board stands indoors either
 import { multiply, transformPoint, identity } from '../world/mat4.js';
@@ -661,10 +661,10 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
   let animateChars = null; // set when the voxel body builds
   const flatAnims = new FlatAnimator();   // FA1
   // INSTRUMENTS (systems/instruments/npcMusicians.js): the room's Daggerfall musicians play its set, every frame its flats
-  // tick; the room named by its block and record, as every player in it names it
+  // tick; the room named by its place, block and record, as every player in it names it
   const musicRoom = `${dfBlock?.name ?? ''}:${recordIndex}`;
   setInteriorMusicRoom(musicRoom);
-  flatAnims.onTick = () => publishPlacedMusicians(people ?? [], musicRoom);
+  flatAnims.onTick = () => publishPlacedMusicians(people ?? [], interiorMusicRoom());
   const billboardBatches = [];
   const flatGroups = new Map();
   // ROAD review-p: THE LIVE HALF of SetActive, and (AUDIT 68
@@ -1016,7 +1016,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
       // interior discovery is per-visit.
       exitInteriorAutomap();
       for (const r of rotors) { r.hum?.stop(); r.hum = null; }   // WM4c: the gear's hum ends with the room
-      flatAnims.onTick = null; clearPlacedMusicians(); if (interiorMusicRoom() === musicRoom) setInteriorMusicRoom(null);   // INSTRUMENTS: the room's musicians fall silent with it
+      flatAnims.onTick = null; clearPlacedMusicians(); leaveInteriorMusicRoom(musicRoom);   // INSTRUMENTS: the room's musicians fall silent with it
       for (const b of billboardBatches) renderer.destroyBatch(b);
       for (const b of base?.outBatches() ?? []) renderer.destroyBatch(b);   // BASE-HIDE: the flats taken out, out of that list
       if (staticBatch) { renderer.destroyMesh(staticBatch); staticBatch = null; }   // PERF6

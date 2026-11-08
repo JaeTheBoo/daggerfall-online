@@ -10,6 +10,7 @@ import { WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 
 /** @typedef {{ recordCount: number, getFrameCount(r: number): number, getSize(r: number): { width: number, height: number } }} Shape */
 /** @typedef {(bmp: any, palette: any, dye: number | null) => { width: number, height: number, colors: Uint32Array }} Bake */
+/** @typedef {(bmp: { width: number, height: number, data: Uint8Array }, record: number, frame: number) => Promise<{ width: number, height: number, data: Uint8Array, worn?: number }>} Wear */
 
 /** The bare hand's dye: the bare fists carry material 0, Iron, and the hand looks the same whatever it holds. */
 export const BARE_HAND_DYE = weaponDyeColor(WEAPON_MATERIALS.Iron);
@@ -35,15 +36,15 @@ export function composeLayers(hand, weapon) {
 }
 
 /**
- * The forge's layered frames of a weapon file (`layered[record][frame]`, color32), or null at a frame the forge has
- * not both layers of at the classic frame's size: the hand in set `hand` (null: bare), dyed by `handDye`, under the
- * weapon in `metal`'s make, dyed by `weaponDye`. `toColor32` is the dye's bake (fpsWeapon.js frameToColor32).
+ * The forge's layered frames of a weapon file (`layered[record][frame]`, color32, `worn` its wear's tier), or null at a
+ * frame the forge has not both layers of at the classic frame's size: the hand in set `hand` (null: bare), dyed by
+ * `handDye`, under the weapon in `metal`'s make, worn by `wear` and dyed by `weaponDye`. `toColor32` is the dye's bake.
  * @param {string} file @param {any} palette @param {Shape} shape
  * @param {{ hand: string | null, metal: string | null, handDye: number | null, weaponDye: number | null,
- *   toColor32: Bake, ask?: typeof forgeLayerPicture }} opts
+ *   toColor32: Bake, ask?: typeof forgeLayerPicture, wear?: Wear | null }} opts
  */
-export async function forgeLayerFrames(file, shape, palette, { hand, metal, handDye, weaponDye, toColor32, ask = forgeLayerPicture }) {
-  /** @type {Array<Array<{ width: number, height: number, colors: Uint32Array } | null>>} */
+export async function forgeLayerFrames(file, shape, palette, { hand, metal, handDye, weaponDye, toColor32, ask = forgeLayerPicture, wear = null }) {
+  /** @type {Array<Array<{ width: number, height: number, colors: Uint32Array, worn?: number } | null>>} */
   const out = [];
   const asks = [];
   for (let record = 0; record < shape.recordCount; record++) {
@@ -54,11 +55,15 @@ export async function forgeLayerFrames(file, shape, palette, { hand, metal, hand
     const fits = (/** @type {any} */ picture) => picture && picture.colour.width === width && picture.colour.height === height
       && picture.depth.width === width && picture.depth.height === height;
     for (let frame = 0; frame < row.length; frame++) {
-      asks.push(Promise.all([ask(file, record, frame, 'hand', hand), ask(file, record, frame, 'weapon', metal)]).then(([handPicture, w]) => {
+      asks.push(Promise.all([ask(file, record, frame, 'hand', hand), ask(file, record, frame, 'weapon', metal)]).then(async ([handPicture, w]) => {
         if (!palette || !fits(handPicture) || !fits(w)) return;
-        row[frame] = composeLayers(
+        const snapped = snapForgeFrame(w.colour, palette);
+        /** @type {{ width: number, height: number, data: Uint8Array, worn?: number }} */
+        const weapon = wear ? await wear(snapped, record, frame) : snapped;
+        const laid = composeLayers(
           { c32: toColor32(snapForgeFrame(handPicture.colour, palette), palette, handDye), depth: handPicture.depth },
-          { c32: toColor32(snapForgeFrame(w.colour, palette), palette, weaponDye), depth: w.depth });
+          { c32: toColor32(weapon, palette, weaponDye), depth: w.depth });
+        row[frame] = weapon.worn ? { ...laid, worn: weapon.worn } : laid;
       }, () => {}));
     }
   }

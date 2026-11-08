@@ -3,7 +3,7 @@ import { validStaffEventIn, validStaffEventOut, relaySupportsStaffEvents, relayS
 import { yardLinkWelcomed, yardLinkClosed, hearYardFrame } from './yardPush.js';   // YARD-CELL YC2: the hub link's end of the yard push
 import { relaySupportsFoeInventory } from './wire.js';
 import { relaySupportsClock, clockGate, validClockOut } from './wire.js';   // INSTRUMENTS: the shared clock's ping
-import { setSharedClockRough, sharedClockDue, sharedClockAnswer, resetSharedClock } from './sharedClock.js';   // INSTRUMENTS: the songs' clock
+import { setSharedClockRough, sharedClockDue, sharedClockAnswer, resetSharedClock, sharedClockWanted } from './sharedClock.js';   // INSTRUMENTS: the songs' clock
 import { loneStep, loneWake, loneAhead, loneSupported, aloneOf, LONE_HOLD, LONE_SAY } from './loneSleep.js';   // LONE-SLEEP: a lone session's pose at LONE_POSE_MS
 // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer. The goal is
 // being able to see others in the world while allowing you to bring
@@ -1410,9 +1410,9 @@ export class OnlineSession {
    *  host's stream has not come for FOES_STALE_MS (its page hidden: the page here has taken its foes), my pose goes every
    *  FOES_FULL_MS, unmoved: the relay hears me, names the seat, and the memory is the room's again. Answers whether it went. */
   /** INSTRUMENTS: the songs' clock - the ping its burst asks for now, on the room's own socket, when the relay answers it
-   *  (net/sharedClock.js); the ping a gate holds back is forgotten, never sent late. */
+   *  and music is in play (net/sharedClock.js); the ping a gate holds back is forgotten, never sent late. */
   _askClock() {
-    if (!this.clockOk || this.status !== 'open' || !this._ws) return;
+    if (!this.clockOk || this.status !== 'open' || !this._ws || !sharedClockWanted()) return;
     const ping = sharedClockDue(Date.now());
     if (ping == null) return;
     const gate = clockGate(this._clockBucket, Date.now());

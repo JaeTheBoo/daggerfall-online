@@ -142,7 +142,8 @@ export function dyeRamp(dye, rgb = dfLookPaletteRgb(), target = DYE_TARGETS.Clot
 }
 
 /** Every animation a look's records play. */
-const animsOf = (look) => [...new Set([...look.records, ...look.own].map((rec) => rec.anim))];
+/** The animations a look plays: its class records' and its own. @param {any} look */
+export const forgeLookAnims = (look) => [...new Set([...look.records, ...look.own].map((rec) => rec.anim))];
 
 /**
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
@@ -234,10 +235,30 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
 }
 
 /** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */
-async function builtKept(archive, record, frame, pending) {
+export async function buildKeptHeld(archive, record, frame, pending) {
   const pic = await pending;
   if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
   return pic;
+}
+
+/**
+ * The studio's layer strips: `listed` the strips its listing names, `strip(path)` one decoded, the last few kept (a
+ * look's frames are composed one after another from the same strips). Shared by the class looks and the dressed ones.
+ * @param {ReadonlyArray<string>} files the studio's listing
+ * @param {{ bytes: (path: string) => Promise<Uint8Array | null>, decode: (bytes: Uint8Array) => Promise<any> }} reader
+ * @returns {{ listed: Set<string>, strip: (path: string) => Promise<any> }}
+ */
+export function forgeStripsOf(files, reader, looks = LOOKS) {
+  const listed = new Set((files ?? []).filter((file) => forgeLayerFile(file, looks)));
+  const kept = new Map();
+  const strip = (/** @type {string} */ path) => {
+    if (!kept.has(path)) {
+      if (kept.size >= STRIPS_KEPT) kept.delete(kept.keys().next().value);
+      kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
+    }
+    return kept.get(path);
+  };
+  return { listed, strip };
 }
 
 /**
@@ -247,20 +268,12 @@ async function builtKept(archive, record, frame, pending) {
  * @param {ReadonlyArray<string>} files the studio's listing
  * @param {{ bytes: (path: string) => Promise<Uint8Array | null>, decode: (bytes: Uint8Array) => Promise<any> }} reader
  */
-export function forgeLookEntries(files, reader, looks = LOOKS) {
-  const listed = new Set((files ?? []).filter((file) => forgeLayerFile(file, looks)));
-  const kept = new Map();
-  const strip = (path) => {
-    if (!kept.has(path)) {
-      if (kept.size >= STRIPS_KEPT) kept.delete(kept.keys().next().value);
-      kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
-    }
-    return kept.get(path);
-  };
+export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStripsOf(files, reader, looks)) {
+  const { listed, strip } = strips;
   const out = [];
   for (const [num, look] of Object.entries(looks.looks ?? {})) {
     const archive = Number(num);
-    const whole = animsOf(look).every((anim) =>
+    const whole = forgeLookAnims(look).every((anim) =>
       layersOf(look, anim, looks).every((layer) => listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true))));
     if (!whole) continue;
     const fileName = `studio:${LAYER_DIR}/${look.body}#${archive}`;
@@ -269,7 +282,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
           archive, record, frame, studio: true, fileName,
-          build: () => builtKept(archive, record, frame, composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks)),
+          build: () => buildKeptHeld(archive, record, frame, composeFrame(look, rec.anim, rec.view, key, rec.canvas, rec.place, strip, looks)),
         });
       }
     });
@@ -284,7 +297,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
               archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
-              build: async () => ({ ...(await builtKept(at, record, frame, composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks))), scale: FORGE_MOVES_SCALE }),
+              build: async () => ({ ...(await buildKeptHeld(at, record, frame, composeFrame(held, rec.anim, rec.view, keyed, rec.canvas, rec.place, strip, looks))), scale: FORGE_MOVES_SCALE }),
             });
           }
         });
@@ -296,7 +309,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS) {
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, fileName,
-          build: async () => ({ ...(await builtKept(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }),
+          build: async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }),
         });
       }
     });

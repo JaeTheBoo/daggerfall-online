@@ -1967,7 +1967,8 @@ export function poseChanged(a, b, eps = 0.01) {
     || (a.ck | 0) !== (b.ck | 0) || (a.cy | 0) !== (b.cy | 0)   // CLIMB6: a move of another kind, or on another lip, is another move - at once
     || (a.st | 0) !== (b.st | 0)   // CARDS2b: sitting down or standing up goes out at once, as a mount does
     || (a.ga | 0) !== (b.ga | 0) || (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0)   // PEER-ACTS: an act begun, a beat, the net thrown - at once, as a swing
-    || (a.ik | 0) !== (b.ik | 0) || (a.in | 0) !== (b.in | 0) || (a.ps | 0) !== (b.ps | 0) || (a.pt | 0) !== (b.pt | 0);   // INSTRUMENTS: one raised, a free note, a song begun or stopped - at once, as a swing
+    || (a.ik | 0) !== (b.ik | 0) || (a.in | 0) !== (b.in | 0) || (a.ps | 0) !== (b.ps | 0) || (a.pt | 0) !== (b.pt | 0)   // INSTRUMENTS: one raised, a free note, a song begun or stopped - at once, as a swing
+    || (a.pq ?? -1) !== (b.pq ?? -1);   // and the song's quality in tens (a listener's copy of a still player keeps none of a heartbeat)
 }
 
 /** SCALE5b (2026-10-10, Mac: "lets now tackle the bigger work ... really future proof our archetecture while also
@@ -2167,7 +2168,7 @@ export function validPose(p) {
 /** INSTRUMENTS: the kinds `ik` names (1 the Lute to 4 the Tambourine - systems/instruments/instrumentIds.js INSTRUMENT_KINDS),
  *  the free notes `in` counts (1 to 255 notes round and round, each times 16 with the last note, 1 to 8, under it), the
  *  songs `ps` names (index + 1, systems/instruments/songScores.js SONG_INDEX_MAX), the parts `pp` names, the song's start
- *  `pt` (shared ms modulo POSE_SONG_TS_MOD) and its quality `pq` (per cent). */
+ *  `pt` (shared ms modulo POSE_SONG_TS_MOD) and its quality `pq` (per cent, in tens). */
 export const POSE_INSTRUMENT_KINDS = 4;
 export const POSE_FREE_NOTE_MIN = 16 + 1;
 export const POSE_FREE_NOTE_MAX = 255 * 16 + 8;
@@ -2185,7 +2186,7 @@ function instrumentOf(kindCode, freeNotes, songCode, partCode, songStart, songQu
   const start = Number.isInteger(songStart) && songStart >= 0 && songStart < POSE_SONG_TS_MOD;
   if (song && part && start) {
     Object.assign(out, { ps: songCode, pp: partCode, pt: songStart });
-    if (Number.isInteger(songQuality) && songQuality >= 0 && songQuality <= 100) out.pq = songQuality;
+    if (Number.isInteger(songQuality) && songQuality >= 0 && songQuality <= 100 && songQuality % 10 === 0) out.pq = songQuality;
   }
   return out;
 }

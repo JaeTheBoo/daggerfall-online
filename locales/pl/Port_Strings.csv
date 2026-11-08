@@ -1228,7 +1228,7 @@ instruments.lore.flute,"Bukszpanowy flet, trzymany z boku, w który dmie się pr
 instruments.lore.lute,"Lutnia z pudłem z wielu wąskich klepek i odgiętą do tyłu główką. Sześć jelitowych strun biegnie nad jej rzeźbioną rozetą. Bardowie grają na niej na każdym dworze i w każdej karczmie."
 instruments.lore.recorder,"Flet prosty z gruszy, w który dmie się przez dziób. Ma siedem otworów z przodu i jeden na kciuk. To fujarka pasterska, łatwa do nauczenia."
 instruments.lore.tambourine,"Bęben ramowy z giętego drewna i welinu, z pięcioma parami mosiężnych brzękadeł w obręczy. Uderz go lub potrząśnij, by trzymać rytm."
-instruments.raised,"Klawisze od 1 do 8 grają jego dźwięki. 9 otwiera twój śpiewnik, a 0 zatrzymuje pieśń. Użyj go ponownie, aby go schować."
+instruments.raised,"Klawisze od 1 do 8 grają jego dźwięki. {book} otwiera twój śpiewnik, a {stop} zatrzymuje pieśń. Atak gra ostatni dźwięk ponownie. Użyj go ponownie, aby go schować."
 interior.setDown.buried,"Tam, gdzie zostawiono twoje rzeczy, stoją teraz meble. Leżą u twoich stóp."
 interior.setDown.chest,"Skrzyni, która tu stała, już nie ma. To, co w niej było, leży u twoich stóp."
 inventory.cape.label,"Pokaż płaszcz"
