@@ -342,6 +342,7 @@ test('WIRE2: the clock\'s ping and its answer, bounded; a relay before CLOCK_REL
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN - 1}`), false);
   assert.equal(relaySupportsClock(`world${CLOCK_RELAY_MIN}`), true);
   assert.equal(relaySupportsClock(RELAY_VERSION), true);
+  for (const before of ['world306', 'world307']) assert.equal(relaySupportsClock(before), false, `${before} (main's hub book, the World Turtle) never answers it`);
 });
 
 // ── MY OWN SONG ──────────────────────────────────────────────────────────────────────────────────────────────────
