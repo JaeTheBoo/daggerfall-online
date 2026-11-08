@@ -263,6 +263,61 @@ export async function composeRecord(look, base, record, rec, key, strip, looks =
   return pic;
 }
 
+/** The forge's own moves that lie on the ground: the corpse marker stands their picture's bottom row on the floor. */
+const LAID = new Set(['death', 'fallen']);
+/**
+ * A death or fallen frame moved down its canvas until its lowest opaque row is the last: its cell keeps rows under the
+ * root for a body falling toward the eye, so the picture otherwise floats over the floor the marker stands it on.
+ * Other animations pass unchanged. @param {string} anim @param {any} pic
+ */
+export function onGround(anim, pic) {
+  if (!LAID.has(anim) || !pic?.data) return pic;
+  const { width, height, data } = pic;
+  let low = -1;
+  for (let y = height - 1; y >= 0 && low < 0; y--) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3]) { low = y; break; }
+  const gap = low < 0 ? 0 : height - 1 - low;
+  if (!gap) return pic;
+  data.copyWithin(gap * width * 4, 0, (height - gap) * width * 4);
+  data.fill(0, 0, gap * width * 4);
+  if (pic.held) { pic.held.copyWithin(gap * width, 0, (height - gap) * width); pic.held.fill(0, 0, gap * width); }
+  return pic;
+}
+
+/** The forge's archives compose one after another: a hall of foes asks for dozens at once, and frames of many archives
+ *  composed side by side push each other's strips out of the few kept, so a strip is decoded again and again. */
+let _composing = Promise.resolve();
+/**
+ * One archive's frames composed together, an animation at a time, when the first is asked: each strip is decoded once
+ * an archive, and only one animation's strips are held. `add(anim, run)` names a frame and answers its `build`; a frame
+ * asked again after it was handed over is composed again on its own.
+ */
+export function composeGroup() {
+  /** @type {{ anim: string, run: () => Promise<any>, taken: boolean }[]} */
+  const jobs = [];
+  /** @type {Promise<any[]> | null} */
+  let all = null;
+  const start = () => (all ??= (_composing = _composing.then(async () => {
+    const out = new Array(jobs.length).fill(null);
+    for (const anim of new Set(jobs.map((job) => job.anim))) {   // an animation's frames side by side: they share its strips
+      await Promise.all(jobs.map(async (job, at) => { if (job.anim === anim) out[at] = await job.run().catch(() => null); }));
+    }
+    return out;
+  })));
+  return {
+    /** @param {string} anim @param {() => Promise<any>} run */
+    add(anim, run) {
+      const at = jobs.push({ anim, run, taken: false }) - 1;
+      return () => start().then((out) => {
+        if (jobs[at].taken) return jobs[at].run();
+        jobs[at].taken = true;
+        const pic = out[at];
+        out[at] = null;
+        return pic;
+      });
+    },
+  };
+}
+
 export async function buildKeptHeld(archive, record, frame, pending) {
   const pic = await pending;
   if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
@@ -305,12 +360,13 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
       layersOf(look, anim, looks).every((layer) => listed.has(layerPath(look.body, layer, anim)) && listed.has(layerPath(look.body, layer, anim, true))));
     if (!whole) continue;
     const fileName = `studio:${LAYER_DIR}/${look.body}#${archive}`;
+    const group = composeGroup();
     look.records.forEach((rec, record) => {
       for (let frame = 0; frame < rec.frames; frame++) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
           archive, record, frame, studio: true, fileName,
-          build: () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks)),
+          build: group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks))),
         });
       }
     });
@@ -320,24 +376,25 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
         const at = kind.archive(archive, layer), anim = kind.anim(look);
         if (at == null || !listed.has(layerPath(look.body, layer, anim)) || !listed.has(layerPath(look.body, layer, anim, true))) continue;
         const held = { ...look, [kind.key]: layer, dyes: { ...(look.dyes ?? {}), [layer]: kind.dye(layer) } };
+        const heldGroup = composeGroup();
         look.records.forEach((rec, record) => {
           for (let frame = 0; frame < rec.frames; frame++) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
               archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
-              build: async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE }),
+              build: heldGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE })),
             });
           }
         });
       }
     }
-    const own = forgeMovesArchive(archive);
+    const own = forgeMovesArchive(archive), ownGroup = composeGroup();
     look.own.forEach((rec, record) => {
       const { cell, root } = lookCell(look, rec.anim, looks);
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, fileName,
-          build: async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }),
+          build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => onGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })),
         });
       }
     });

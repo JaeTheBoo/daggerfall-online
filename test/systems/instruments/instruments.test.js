@@ -104,11 +104,12 @@ test('INSTR5: the eight notes are the first eight hotbar keys as bound, the nint
   assert.equal(instrumentTakesAction('QuickUse1', 1, sound), true);
   assert.equal(instrumentTakesAction('Hotbar8', 2, sound), true);
   assert.equal(instrumentTakesAction('Hotbar9', 3, sound), true, 'slot 9 is the songbook while one is up');
-  assert.equal(instrumentTakesAction('Hotbar10', 3, sound), true, 'slot 10 is the stop while one is up');
   assert.equal(instrumentTakesAction('Interact', 3, sound), false);
   assert.equal(replayNote(4, sound), true, 'the attack plays the last note again');
   assert.equal(playNote(9, 5, sound), false);
   assert.deepEqual(played, [['recorder', 1], ['recorder', 8], ['recorder', 8]]);
+  assert.equal(instrumentTakesAction('Hotbar10', 6, sound), true, 'slot 10 is the stop while one is up');
+  assert.equal(heldInstrument(), null, 'with no song and no songbook, the stop lowers it');
   lowerInstrument();
 });
 

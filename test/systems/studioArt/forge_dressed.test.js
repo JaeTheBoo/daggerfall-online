@@ -22,19 +22,22 @@ const helm = { templateIndex: 107, material: IRON_PLATE }, cuirass = { templateI
 const longsword = { templateIndex: 120, material: 0 }, waraxe = { templateIndex: 128, material: 1 };
 const slotsOf = (/** @type {Record<number, any>} */ pieces) => Object.assign([], pieces);
 
-test('FD1: a weapon is held as its metal\'s own layer where the body has it, else its kind\'s class layer; a mace or a bow has none', () => {
-  const drawn = { sword_iron: ['walk'], dagger_iron: ['walk'] };
+test('FD1: a weapon is held as its metal\'s own layer where the body has it, else its kind\'s class layer; a bow has none', () => {
+  const drawn = { sword_iron: ['walk'], dagger_iron: ['walk'], mace_iron: ['walk'], flail_iron: ['walk'] };
   assert.equal(heldWeaponLayer(longsword, drawn), 'sword_iron');
   assert.equal(heldWeaponLayer({ ...longsword, material: 9 }, drawn), 'sword', 'no daedric sword layer yet: the class sword');
   assert.equal(heldWeaponLayer({ templateIndex: 113, material: 0 }, drawn), 'dagger_iron');
   assert.equal(heldWeaponLayer({ templateIndex: 122, material: 0 }, drawn), 'sword_iron', 'a claymore as the sword');
   assert.equal(heldWeaponLayer(waraxe, drawn), 'axe');
-  assert.equal(heldWeaponLayer({ templateIndex: 124, material: 0 }, drawn), null, 'a mace');
+  assert.equal(heldWeaponLayer({ templateIndex: 124, material: 0 }, drawn), 'mace_iron', 'a mace in its own metal');
+  assert.equal(heldWeaponLayer({ templateIndex: 125, material: 0 }, drawn), 'flail_iron', 'a flail in its own metal');
+  assert.equal(heldWeaponLayer({ templateIndex: 126, material: 0 }, drawn), 'axe', 'a warhammer with no layer: the class axe, held in both hands');
+  assert.equal(heldWeaponLayer({ templateIndex: 124, material: 9 }, drawn), 'sword', 'a mace with no layer: the class sword, held in one hand');
   assert.equal(heldWeaponLayer({ templateIndex: 129, material: 0 }, drawn), null, 'a bow is held as a bow');
   assert.equal(heldWeaponLayer(null, drawn), null);
 });
 
-test('FD2: a dressed look wears each piece in its own metal and holds its own weapon; a blade in an axe archive swings as the sword does, an axe in a sword archive as its class swings', () => {
+test('FD2: a dressed look wears each piece in its own metal and holds its own weapon, swung as its own kind swings in the class\'s attack records', () => {
   const look = dressedLook(488, slotsOf({ [EQUIP_SLOTS.Head]: helm, [EQUIP_SLOTS.ChestArmor]: cuirass, [EQUIP_SLOTS.RightHand]: longsword }), { race: 'nord' });
   assert.ok(look);
   for (const layer of ['face_iron', 'helm_iron', 'cuirass_steel', 'under_steel']) assert.ok(look.gear.includes(layer), layer);
@@ -46,7 +49,9 @@ test('FD2: a dressed look wears each piece in its own metal and holds its own we
   assert.deepEqual(look.records.map((rec) => [rec.canvas, rec.place]), LOOKS.looks[488].records.map((rec) => [rec.canvas, rec.place]), 'in the class archive\'s canvases');
   const archer = dressedLook(482, slotsOf({ [EQUIP_SLOTS.RightHand]: waraxe }));
   assert.equal(archer.weapon, 'axe_steel', 'the steel war axe in its own metal');
-  assert.equal(archer.records, LOOKS.looks[482].records, 'the class sword\'s swing, the axe in hand');
+  const swings = archer.records.filter((rec) => rec.anim.startsWith('attack_')).map((rec) => rec.anim);
+  assert.ok(swings.length && swings.every((anim) => anim === 'attack_axe'), 'the axe\'s swing, the axe in hand');
+  assert.deepEqual(archer.records.map((rec) => [rec.canvas, rec.place]), LOOKS.looks[482].records.map((rec) => [rec.canvas, rec.place]), 'in the archer\'s own canvases');
   const bowman = dressedLook(482, slotsOf({ [EQUIP_SLOTS.RightHand]: { templateIndex: 130, material: 7 } }));
   assert.equal(bowman.bow, 'bow_long_ebony');
   assert.equal(bowman.weapon, LOOKS.looks[482].weapon, 'the class weapon in the hand between shots');

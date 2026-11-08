@@ -11,12 +11,17 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { composeFrame, composeRecord, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, LAYER_DIR } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, onGround, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
+/** The blunt weapons by template (blunts3p.py LAYERS): the layer each is held as and the swing it plays. A mace is held
+ *  in one hand, where the sword is; a flail or a warhammer in both, where the axe is (DFU ItemEquipTable.GetItemHands). */
+const BLUNTS = Object.freeze({ 124: ['mace', 'attack_sword'], 125: ['flail', 'attack_axe'], 126: ['warhammer', 'attack_axe'] });
+/** The swing each held layer plays, by its kind: the class layer's own where a kind has none here. */
+const swingOf = (/** @type {string} */ layer) => (/^(axe|flail|warhammer)(_|$)/.test(layer) ? 'attack_axe' : 'attack_sword');
 /** A layer worn on the body that is drawn by design in a few frames only (sheaths.py `anims_of`). */
 const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_)/.test(layer) || layer === 'quiver';
 
@@ -28,6 +33,8 @@ const wornWeapon = (/** @type {string} */ layer) => /^(sheath_|scabbard_)/.test(
 export function heldWeaponLayer(item, drawn) {
   const kind = SHEATH_OF_TEMPLATE[/** @type {number} */ (item?.templateIndex)];
   const metal = (MATERIAL_NAMES[item?.material ?? -1] ?? '').toLowerCase();
+  const blunt = BLUNTS[/** @type {keyof typeof BLUNTS} */ (item?.templateIndex)];
+  if (blunt) return metal && drawn[`${blunt[0]}_${metal}`] ? `${blunt[0]}_${metal}` : blunt[1] === 'attack_axe' ? 'axe' : 'sword';
   const own = !metal ? null : kind === 'axe' ? `axe_${metal}` : kind === 'dagger' ? `dagger_${metal}` : BLADES.has(kind) ? `sword_${metal}` : null;
   if (own && drawn[own]) return own;
   return kind === 'axe' ? 'axe' : BLADES.has(kind) ? 'sword' : null;
@@ -62,15 +69,19 @@ export function dressedLook(base, slots, { race = null, looks = LOOKS } = {}) {
       out.staff = staff;
       const dye = forgeStaffDye(staff);
       if (dye != null) out.dyes[staff] = dye;
+    } else {   // the staff records hold no other weapon: one held in the right hand is worn in its sheath, not drawn out
+      const sheathed = wornLook(slots, drawn, false);
+      out.gear = sheathed.gear;
+      out.dyes = { ...sheathed.dyes };
     }
     return out;
   }
   const held = heldWeaponLayer(right, drawn);
   if (!held) return out;
   out.weapon = held;   // a class sword or axe in its own grey, as the class looks draw it
-  if (BLADES.has(SHEATH_OF_TEMPLATE[right.templateIndex]) && look.weapon === 'axe') {
-    out.records = look.records.map((/** @type {any} */ rec) => (rec.anim === 'attack_axe' ? { ...rec, anim: 'attack_sword' } : rec));
-  }
+  // a weapon swings its own kind's swing in the class's attack records, whose canvases hold both (tools/forgeCanvas.mjs)
+  const swing = swingOf(held);
+  out.records = look.records.map((/** @type {any} */ rec) => (/^attack_(axe|sword)$/.test(rec.anim) && rec.anim !== swing ? { ...rec, anim: swing } : rec));
   return out;
 }
 
@@ -113,18 +124,19 @@ export function dressedArchive(look, { strips, register, looks = LOOKS }) {
   const fileName = `studio:${LAYER_DIR}/${look.body}#dressed-${archive}`;
   /** @type {any[]} */
   const entries = [];
+  const group = composeGroup(), ownGroup = composeGroup();
   look.records.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
     for (let frame = 0; frame < rec.frames; frame++) {
       const key = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
       entries.push({ archive, record, frame, studio: true, standIn: true, fileName,
-        build: async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE }) });
+        build: group.add(rec.anim, async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE })) });
     }
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
     const { cell, root } = lookCell(look, rec.anim, looks);
     for (let frame = 0; frame < rec.frames; frame++) {
       entries.push({ archive: own, record, frame, studio: true, standIn: true, fileName,
-        build: async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks))), scale: FORGE_MOVES_SCALE }) });
+        build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => onGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })) });
     }
   });
   register(entries);

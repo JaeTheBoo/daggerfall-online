@@ -253,7 +253,10 @@ export function batchReach(b) {
   const r = b.bounds[3],
     z = b.size;
   if (!z) return r;
-  const q = (z.w * z.w + z.h * z.h) * 0.25; // the half-diagonal, squared - a root only when it is the answer
+  // a forge picture is drawn bigger than its record (`_quad`, renderer.js _quadArt): across about its middle, up from its
+  // feet - so its farthest corner from the sphere's centre (half the record's height up) is this far
+  const g = b._quad, w = g ? z.w * g[0] : z.w, h = g ? z.h * (2 * g[1] - 1) : z.h;
+  const q = (w * w + h * h) * 0.25; // the half-diagonal, squared - a root only when it is the answer
   return q > r * r * (1 + 1e-6) ? Math.sqrt(q) : r;
 }
 

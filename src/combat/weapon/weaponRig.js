@@ -576,7 +576,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   };
   /** The sides of the screen this frame's held things take: a mount's reins are held by the others (rideHands.js). */
   const handsBusyNow = () => handsBusyOf({
-    arm: fpArm.active() || eotbHidesWeapon(), weapon: shown() || (gunUp() && thunderlockSliding()), pair: pairUp() && shown(),
+    arm: fpArm.active() || eotbHidesWeapon() || heldInstrument() != null, weapon: shown() || (gunUp() && thunderlockSliding()), pair: pairUp() && shown(),   // an instrument takes both hands: no rein under it
     spell: spellArmed() || fpsSpellCasting.isPlayingAnim, light: lightInHand(), shield: shieldOn() && !!shield.drawRect(), leftHanded: handedFlip(),
   });
   /** SPELL-HAND (combat/twoHands/spellHand.js spellHandOf): the hands allow a spell beside the weapon - a one-handed weapon

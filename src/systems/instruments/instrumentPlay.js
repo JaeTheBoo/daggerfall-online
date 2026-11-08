@@ -9,7 +9,7 @@ import { audio } from '../audio.js';
 import { HOTBAR_SLOT_ACTIONS } from '../inputActions.js';
 import { instrumentKind, INSTRUMENT_FRAMES, INSTRUMENT_KINDS } from './instrumentIds.js';
 export { INSTRUMENT_FRAMES };
-import { registeredVoice, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
+import { registeredVoice, voiceSamples, NOTES, TAMBOURINE_STROKES } from './instrumentVoices.js';
 import { createPerformance, judgePress, sweepMisses, performanceQuality, performanceDone } from './performance.js';
 import { songIndexOf, SONG_PARTS } from './songScores.js';
 import { sharedNowMs } from '../../net/sharedClock.js';
@@ -68,6 +68,7 @@ export function raiseInstrument(item) {
   held = { kind, item, note: 0, at: -Infinity, sheathe: true };
   perf = null;   // a song is the instrument's that began it: another raised takes the hands, and the song stops
   freeSaid = false;
+  warmVoices(kind);
   return kind;
 }
 
@@ -130,6 +131,18 @@ export function instrumentPose() {
   return freeSaid ? { ik: kindCode, in: (((freeCount - 1) % 255) + 1) * 16 + freeNote } : { ik: kindCode };
 }
 
+/** A kind's eight voices made one a tick, off the press: the first press of a note made its samples in the keydown
+ *  (a shaken Tambourine's is a fifth of a second), late on the beat the lane judges. */
+export function warmVoices(kind, later = (fn) => setTimeout(fn, 0)) {
+  let note = 0;
+  const next = () => {
+    if (++note > NOTES) return;
+    voiceSamples(kind, note);
+    later(next);
+  };
+  later(next);
+}
+
 /** The sound a note makes: its samples made once and registered with the game's audio, then played flat at the ear. */
 export function soundNote(kind, note) {
   const voice = registeredVoice(kind, note, audio);
@@ -159,13 +172,17 @@ export const instrumentKeyOfAction = (action) =>
   noteOfAction(action) || (action === SONGBOOK_ACTION ? SONGBOOK_KEY : action === STOP_ACTION ? STOP_KEY : 0);
 
 /** Key `n` pressed while an instrument is up: the open songbook's, else a note played, else the songbook's door's
- *  (the songbook opened, the song stopped). Whether it was taken. */
+ *  (the songbook opened, the song stopped). With no song and no songbook, the stop lowers the instrument: the hotbar's
+ *  keys are its notes while it is up, so the hotbar cannot Use it again. Whether it was taken. */
 export function instrumentKey(n, now = nowS(), sound = soundNote) {
   if (!held || !n) return false;
   if (menu?.open()) return menu.key(n);
   if (n <= NOTES) return playNote(n, now, sound);
   if (n === STOP_KEY && stopPerformance()) return true;
-  return menu?.key(n) ?? false;
+  if (menu?.key(n)) return true;
+  if (n !== STOP_KEY) return false;
+  lowerInstrument();
+  return true;
 }
 
 /** An action pressed while an instrument may be up (ui/input.js routeAction): a note key plays its note and is spent;

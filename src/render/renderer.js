@@ -9135,8 +9135,9 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       const b = batches[batchIndex];
       if (b.castOnly) continue;   // MWNPC5b: a foe stood in its Morrowind body - its billboard draws nothing (recorded above, the shadow pass passes it over - MWNPC16: the body casts)
       if (ghostShaded(b) || b.conceal) continue;
+      const tex = this.textures.get(billboardKey(b));
+      b._quad = (tex && this._quadArt?.get(tex)) || null;   // the cull's sphere holds the picture as big as it is drawn (bounds.js batchReach)
       if (bbCull && !this._bbVisible(b)) { this.stats.bbCulled++; continue; }   // PERF-CROWD2
-      billboardKey(b);
       opaque[opaqueCount++] = b;
     }
     sortByKey(opaque, opaqueCount);   // LA-COST2: the key order the string sort gave (a depth tie keeps its first-drawn flat), by bucket (billboardKey.js)

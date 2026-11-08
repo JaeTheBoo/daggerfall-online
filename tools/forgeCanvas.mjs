@@ -17,9 +17,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX = join(ROOT, 'src/systems/studioArt/forgeLooks.json');
 const STUDIO = join(ROOT, 'public/art/studio');
 
-/** The animations a record's canvas holds: its own, and the sword's swing where a dressed blade swings in an axe's
- *  records (forgeDressed.js dressedLook). */
-export const recordAnims = (look, rec) => (look.weapon === 'axe' && rec.anim === 'attack_axe' ? ['attack_axe', 'attack_sword'] : [rec.anim]);
+/** The animations a record's canvas holds: its own, and the other swing where a dressed weapon swings in a class's
+ *  attack records (forgeDressed.js dressedLook: a blade or a mace in an axe's, an axe, a flail or a warhammer in a
+ *  sword's). */
+export const recordAnims = (look, rec) => (/^attack_(axe|sword)$/.test(rec.anim) && /^(axe|sword)$/.test(look.weapon) ? ['attack_axe', 'attack_sword'] : [rec.anim]);
 
 /**
  * Each look's growth, [side, top] a record, from the strips `strip(path)` reads (null where there is none).

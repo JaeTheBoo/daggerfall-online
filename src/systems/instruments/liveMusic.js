@@ -139,7 +139,7 @@ export function soundLiveNote(/** @type {string} */ kind, /** @type {number} */ 
  *   onBuff?: ((song: any, key: string) => void) | null }} o
  */
 export function liveMusicFrame({ nowMs, mine, kind, listener, entity, ctxNow = audio.contextNow(), sound = soundLiveNote, onBuff = null }) {
-  const dt = _lastMs == null ? 0 : Math.max(0, Math.min(250, nowMs - _lastMs));
+  const dt = _lastMs == null ? 0 : Math.max(0, Math.min(1000, nowMs - _lastMs));   // a slow frame still hears its time; a hidden tab (no frames) does not
   _lastMs = nowMs;
   _joinable = [];
   _held = false;
