@@ -316,6 +316,7 @@ on:
       - "src/systems/aetheric.js"
       - "src/systems/appRoot.js"
       - "src/systems/appStorage.js"
+      - "src/systems/offlineOnly.js"
       - "src/systems/arcanePaths.js"
       - "src/systems/armorMaterials.js"
       - "src/systems/artifactEffects.js"

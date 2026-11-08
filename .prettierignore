@@ -1571,6 +1571,7 @@
 !/src/systems/npcSession.js
 !/src/systems/oblivionLeveling.js
 !/src/systems/offlineCopy.js
+!/src/systems/offlineOnly.js
 !/src/systems/online/
 /src/systems/online/*
 !/src/systems/online/*.js
