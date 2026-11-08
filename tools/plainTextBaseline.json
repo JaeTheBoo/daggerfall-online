@@ -703,7 +703,7 @@
   "src/net/npcChapterLaw.js": 82,
   "src/net/npcHallBook.js": 14,
   "src/net/npcRollTracker.js": 68,
-  "src/net/oneSeat.js": 14,
+  "src/net/oneSeat.js": 13,
   "src/net/online.js": 239,
   "src/net/overworldLaw.js": 37,
   "src/net/ownerClock.js": 17,

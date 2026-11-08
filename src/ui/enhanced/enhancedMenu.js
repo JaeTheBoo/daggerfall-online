@@ -140,6 +140,7 @@ import { legacySettings } from '../../systems/legacy/settings.js';   // RPT1026-
 import { mintCharacterId } from '../../systems/characterId.js';   // REALM P1.4: a copy to offline is a new offline character
 import { exportSavesZip, collectSlots, importSlots, entriesFromFiles, slotPathOf, TRANSFER_ZIP_NAME } from '../../systems/save/saveTransfer.js';   // SP1: saves move between the website and the app
 import { appStorage, tabStorage } from '../../systems/appStorage.js';   // SP1: the store under this build - the browser's on the site, the file store in the app   // SAV4: the slot store; SLOTS1: every slot
+import { OFFLINE_ONLY, ownStorage } from '../../systems/offlineOnly.js';   // a preview build has no online door, and keeps its own tab's words
 import { uiSkin, SKIN_NAMES, isEnhanced } from '../../systems/uiSkin.js';   // FD1: which boot rail
 import { getPref, setPref, isOpen, setOpen, PREF_DEFAULTS } from '../../systems/uiPrefs.js';
 import { EG_DANGER_PALETTES, EG_DANGER_PALETTE_KEYS } from '../eliteGates/egAccess.js';   // EG-G1: the Spire's danger palettes, named once
@@ -344,6 +345,8 @@ const RAIL_TEXT = Object.freeze({
   exit: () => t('menu.rail.exit', 'Exit'),
 });
 const railLabel = (label) => RAIL_TEXT[idOf(label)]?.() ?? label;
+/** What a preview build says where the Online door stands: it never goes online, and its saves are its own. */
+const previewOfflineText = () => t('menu.home.previewOffline', 'This preview plays offline only. Your live saves stay apart.');
 
 /** Rail entries that ACT rather than navigate. Resume has no pane to
  *  show - a screen whose only content is a button repeating the word
@@ -1332,6 +1335,7 @@ function accountWindow() {
 // head and the relay to join ride the prefs shelf. The action boots
 // the world host with ?online beside ?load (main.js).
 function paneOnline(body) {
+  if (OFFLINE_ONLY) { body.append(empty(railLabel('Online'), previewOfflineText())); return; }
   // ═══ ACC1h: THE PANE IS THE TILES ══════════════════════════════════
   //
   // Mac: "So the online pane should just be the new save panels,
@@ -4776,7 +4780,7 @@ function renderHome() {
   // L10N1b: the language is asked first - the window waits while the
   // offer stands (found by tools/languageProbe.mjs: it covered the
   // offer, so a French player was asked in English before French).
-  if (!offer && !accountOpen && !accountOffered && !signedIn()) { accountOffered = true; accountOpen = true; }
+  if (!OFFLINE_ONLY && !offer && !accountOpen && !accountOffered && !signedIn()) { accountOffered = true; accountOpen = true; }   // a preview build has no service to sign in to
   if (accountOpen) {
     const acct = el('div', 'px-stage px-acctstage');
     acct.append(accountWindow());
@@ -4867,7 +4871,7 @@ function drawDoors(menu) {
     return;
   }
   page('px-page-online', t('menu.home.realmHead', 'The Realm'))
-    .append(doorBtn('online', railLabel('Online'), t('menu.home.onlineSub', 'Play with others in the shared world'), globalThis.daggerShell ? () => go('online') : level('where')));
+    .append(OFFLINE_ONLY ? el('p', 'px-pagenote', previewOfflineText()) : doorBtn('online', railLabel('Online'), t('menu.home.onlineSub', 'Play with others in the shared world'), globalThis.daggerShell ? () => go('online') : level('where')));
   page('px-page-offline', t('menu.home.ownHead', 'Thine Own Tale'))
     .append(doorBtn('offline', t('menu.home.offline', 'Offline'), t('menu.home.offlineSub', 'Your own game, kept on this device'), level('offline')));
   // Settings and Overhauls stand in the foot's box beside Screenshots and About (appendPxFoot) - UI-CALM, a player:
@@ -6532,7 +6536,7 @@ export function mountEnhancedMenu(host, {
   injectEnhancedStyle();
   injectEnhancedFonts();
   app = host;
-  onAction = handler;
+  onAction = OFFLINE_ONLY ? (act, ...rest) => { if (!String(act).startsWith('online')) handler(act, ...rest); } : handler;   // no online boot from a preview build
   mode = m === 'pause' ? 'pause' : 'boot';
   hooks = h ?? {};
   windowOwner = owner;   // before the first render: the Growth tab hands it to the Ascension it draws
@@ -6580,7 +6584,7 @@ export function mountEnhancedMenu(host, {
   cloudWhy = null;   // the pre-merge audit (0927b): a refusal is last visit's news - this visit asks the service again
   realmAsked = false; realmRows = null; realmRowsOk = false; realmBusy = false; realmLinesAsked = false; realmLineIds = null;   // REALM P1.3: the realm is asked again each visit
   // REALM P1.3: why the last online boot came back here - a refused Play in a popup over the Online door, any other on it
-  const notice = takeRealmNoticeEntry(globalThis.sessionStorage);
+  const notice = takeRealmNoticeEntry(ownStorage(globalThis.sessionStorage));
   realmWords = notice && !notice.popup ? [notice.text] : [];
   if (notice?.popup && globalThis.document) Promise.resolve().then(() => showRealmMessage(globalThis.document, notice.text));
   sections = mode === 'pause' ? SECTIONS_PAUSE : isEnhanced() ? SECTIONS_BOOT : SECTIONS_CLASSIC;   // FD1: one door, two rails

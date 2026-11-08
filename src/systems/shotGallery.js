@@ -18,7 +18,9 @@
 // NEVER SILENT, NEVER LOSSY: a full gallery refuses the next shot and says so (`keepShot` answers 'full'); it never
 // drops the oldest on its own - a player's pictures are theirs to delete.
 
-export const SHOT_DB = 'dagger-shots';
+import { storeName } from './offlineOnly.js'; // a preview build's databases apart from the live game's
+
+export const SHOT_DB = storeName('dagger-shots');
 export const SHOT_STORE = 'shots';
 /** The most the gallery keeps. At FULL_EDGE and JPEG_Q a shot is about 150-400 KB, so a full gallery is tens of MB -
  *  well inside a browser's per-site quota, and a number a pane can page through. */

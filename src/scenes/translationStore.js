@@ -17,8 +17,9 @@ import {
   packNameOf,
   TEXT_KINDS,
 } from '../systems/translationPacks.js';
+import { storeName } from '../systems/offlineOnly.js'; // a preview build's databases apart from the live game's
 
-const DB_NAME = 'daggerfall-translations';
+const DB_NAME = storeName('daggerfall-translations');
 const PACKS = 'packs';
 const FILES = 'files';
 let _db = null;

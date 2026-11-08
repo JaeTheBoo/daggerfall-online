@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { idbStore } from '../roadsCache.js';
+import { storeName } from '../../systems/offlineOnly.js'; // a preview build's databases apart from the live game's
 import { fnv1a } from '../../formats/fnv1a.js';
 
 /** Bump when the bake's rules change shape. 2 (AUDIT TESA III E1-4): a coastal town's blend follows its outline (TOWN-SHAPES
@@ -74,7 +75,7 @@ export function bakeCacheKey({ woodsHash, rectsHash }) {
 
 /** The default store: IndexedDB's, in its own database. */
 export const bakeStore = (indexedDBRef = globalThis.indexedDB) =>
-  idbStore(indexedDBRef, { db: 'daggerfall-deepwaters', store: 'bakes' });
+  idbStore(indexedDBRef, { db: storeName('daggerfall-deepwaters'), store: 'bakes' });
 
 /**
  * Build-through: a hit returns the stored record; a miss builds, stores,
