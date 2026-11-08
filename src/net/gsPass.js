@@ -8,8 +8,9 @@ import { whoIdOf } from './wire.js';
 
 /** The relay welcome's field that carries the pass, beside the game server's address (`gs`). */
 export const GS_PASS_FIELD = 'gp';
-/** How long a pass stands. The page shows it again on each new socket to the game server while the room lasts. */
-export const GS_PASS_TTL_S = 3600;
+/** How long a pass stands. The page shows it again on each new socket to the game server while the room lasts, so a
+ *  long stay keeps its name. A pass names only its own account's character, so a day costs nothing. */
+export const GS_PASS_TTL_S = 86_400;
 /** The longest pass a reader takes, so a stranger's text is refused before any crypto. */
 export const GS_PASS_MAX = 512;
 /** The secret's form: 32 bytes as hex, as `openssl rand -hex 32` writes it. */

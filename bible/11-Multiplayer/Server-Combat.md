@@ -212,7 +212,7 @@ record carries its wrath and its ward's share (`bw`, `bv`, `traitWire`), as a ro
 The hello's `id` names the seat in the foes stream: in a foe's `g`, a kill's `v` and a soul trap's `j`. The identity
 token does not carry the relay id. The relay binds each id to the page that first named it, which the game server
 cannot see, so the relay vouches for it. A dungeon's welcome carries `gp`, a pass sealed with `GS_PASS_KEY` over the
-account, the realm character, the room, the id and an expiry an hour on (`src/net/gsPass.js`,
+account, the realm character, the room, the id and an expiry a day on (`src/net/gsPass.js`,
 `server/src/gsDungeons.js` `gsPassFor`). The page keeps it with its room (`src/net/online.js` `gsPass`) and sends it
 in the hello as `pass`.
 

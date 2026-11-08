@@ -7,7 +7,7 @@ import { encodeFrame, inputOf, readInputBatch, readStats, placeFileName, placeOf
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { MovementShadow, aheadBy, AHEAD_FLAG_M, SETTLE_MS, JUMP_BANK } from '../../game-server/src/shadow.js';
 import { createGameServer, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
-import { createGsShadowHost, PLACEMENTS, roomFrame, unmodelled } from '../../src/scenes/gsShadowHost.js';
+import { createGsShadowHost, PLACEMENTS, roomFrame, unmodelled, GS_TOKEN_ROOM } from '../../src/scenes/gsShadowHost.js';
 import { trs, multiply } from '../../src/world/mat4.js';
 import { executeConsoleCommand } from '../../src/systems/consoleCommands.js';
 
@@ -249,7 +249,8 @@ test('client host: off without ?gs; with it, a hello per dungeon room, batches o
   let clock = 0;
   const lines = [];
   const relayed = [];
-  const session = { room: DUNGEON, mintToken: async (r) => (r === DUNGEON ? 'tok' : null), sendAct: (data) => relayed.push(data) };
+  // The game server's token is minted under its one room, which spends a token once in all its rooms.
+  const session = { room: DUNGEON, mintToken: async (r) => (r === GS_TOKEN_ROOM ? 'tok' : null), sendAct: (data) => relayed.push(data) };
   const doors = [{ key: 'act:0:7', state: 'end' }];
   const modes = { mode: 'dungeon', dungeonCtx: { actions: { collectSaveData: () => doors } } };
   const host = createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: (l) => lines.push(l) });

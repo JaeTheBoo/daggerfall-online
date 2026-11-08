@@ -254,14 +254,19 @@ flagged, cut or logged past its record. The tool prints a table and exits non-ze
 The cheats are god mode, a blow too far or too fast, a take too far or just after a jump, a cast not in the book, a
 carried spell, an item's cast with no item, guard claims, a companion's blow with no companion, arrows past the
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
-ask and forged loot claims. One more bot sends a malformed `vit`, `gift`, `ally` and `cast` with `it`, and each
-closes with 4002. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+ask and forged loot claims. One more bot tries three hellos. The first names the honest bot's id, and the server never
+names it by that id. The second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs
+it. The third says the same token again, and the server closes it with 4001. Then the bot sends a malformed `vit`,
+`gift`, `ally` and `cast` with `it`, and each closes with 4002. Under `GS_VITALS=measure` the health cheats are
+logged, not cut.
 
 With no target the bots join a game server in their own process, set as the beta sets it
-(`test/server/gameserver_cheatbots.test.js`). On the beta each bot is a real account. The load key signs it up,
-registers its handle and makes its realm character with the kit's first save. `~/.dfo-load/gsbots-<host>.jsonl` keeps
-them for the next run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game
-server's journal for the run's window, which the run prints:
+(`test/server/gameserver_cheatbots.test.js`). That server has a pass key of its own, and the tool seals each bot's
+pass with it, as the relay does. On the beta each bot is a real account, and with no pass it plays named nobody. The
+load key signs it up, registers its handle and makes its realm character with the kit's first save. Each join takes a
+fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
+run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
+the run's window, which the run prints:
 
 ```sh
 set -a; . /root/bench/load.env; set +a

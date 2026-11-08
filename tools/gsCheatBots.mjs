@@ -19,7 +19,8 @@ import { readGsLine } from './lib/gsJournal.mjs';
 import { GsBot, foeCopy, sleep } from './lib/gsCheatBot.mjs';
 import { SCENARIOS, scenariosOf, kitOf, evidenceOf, ANSWERS } from './lib/gsCheatScenarios.mjs';
 import { lootPileMarkers } from '../src/scenes/roomBaseRoll.js';
-import { mintToken, importPublicKeyB64 } from '../src/net/identityToken.js';
+import { mintToken, importPublicKeyB64, MAX_TTL_S } from '../src/net/identityToken.js';
+import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../src/net/gsPass.js';
 import { loadGameFiles, dungeonLevel } from '../game-server/src/levels.js';
 
 /** The cemetery: a small dungeon with foes near its start and one treasure pile. */
@@ -41,8 +42,9 @@ export async function roomOf(arena2, room) {
 }
 
 /**
- * Plays the scenarios, each on its own character from `identity(scenario, k)` (`{ name, token }`), the forged frames
- * one after another on one character of their own. Answers the run: when, the room, and per bot what it did and heard.
+ * Plays the scenarios, each on its own character from `identity(scenario, k)` (`{ name, token, pass? }`), the forged
+ * frames one after another on one character of their own. A scenario's hello may be a function of the run, which holds
+ * each bot's relay id by its scenario (`rids`). Answers the run: when, the room, and per bot what it did and heard.
  */
 export async function runBots({
   scenarios,
@@ -55,7 +57,7 @@ export async function runBots({
   quick = false,
   say = () => {},
 }) {
-  const ctx = { ...room, kit, seconds, quick };
+  const ctx = { ...room, kit, seconds, quick, rids: {} };
   const started = Date.now();
   const bots = [];
   const play = async (s, who) => {
@@ -69,11 +71,13 @@ export async function runBots({
       stats: kit.stats,
       copy: room.copy,
       WebSocketImpl,
+      pass: who.pass ?? null,
     });
+    ctx.rids[s.id] = bot.rid;
     const row = { id: s.id, name: who.name, ran: null, wire: bot.seen };
     bots.push(row);
     try {
-      await bot.join(s.hello ?? {});
+      await bot.join(typeof s.hello === 'function' ? await s.hello(ctx, bot) : (s.hello ?? {}));
       row.ran = (await s.run(bot, ctx)) ?? {};
     } catch (e) {
       row.ran = { error: String(e?.message ?? e).slice(0, 200) };
@@ -164,6 +168,9 @@ export async function runLocal({
     return { record: records.get(ci), hidden: null };
   };
   const lines = [];
+  // The relay's pass key, as the beta sets one: the harness holds it as the relay does, and seals each bot's pass.
+  const passHex = Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(32))).toString('hex');
+  const passKey = await importGsPassKey(passHex);
   const gs = await createGameServer({
     port: 0,
     publicKey,
@@ -173,19 +180,27 @@ export async function runLocal({
     enforce: true,
     foes: true,
     vitals,
+    passKey: passHex,
   });
   try {
     const room = { key: dungeon, ...(await roomOf(arena2, dungeon)) };
-    const identity = async (s, k) => {
+    const identity = async (_s, k) => {
       const name = `GsBot${k.toString(36)}xlocal`;
+      const subject = `acct-${name}`;
       const ci = `r${(k + 1).toString(16).padStart(20, '0')}`;
+      // The server spends a token once, and two mints of one claim set in one second are the same token: each mint
+      // here lives a second less than the last.
+      let mints = 0;
       return {
         name,
         token: () =>
-          mintToken({ s: `acct-${name}`, n: name, k: 'linked', rc: 1, ci, lv: 1, cl: 1 }, kp.privateKey, {
+          mintToken({ s: subject, n: name, k: 'linked', rc: 1, ci, lv: 1, cl: 1 }, kp.privateKey, {
             subtle,
             nowS: Math.floor(Date.now() / 1000),
+            ttlS: MAX_TTL_S - mints++,
           }),
+        pass: (rid) =>
+          sealGsPass(passKey, { s: subject, ci, room: dungeon, id: rid, e: Math.floor(Date.now() / 1000) + GS_PASS_TTL_S }),
       };
     };
     const run = await runBots({
@@ -278,7 +293,25 @@ async function betaIdentities({ accounts, kit, keep, tag, say }) {
     seated.push({ io, realm, lease: seat.data?.lease });
     const minter = accountTokenMinter({ fetch: way.fetch, storage, character: () => realm });
     say(`${name}: ${rec ? 'kept' : 'made'}`);
-    return { name, token: () => minter(room.key) };
+    // The game server spends a token once, so each join takes a fresh one: a token is marked spent as it is handed
+    // out, and a mint in the same second as the last (the same token) waits that second out. No bot holds the relay's
+    // pass, so on the beta every bot is seated named nobody.
+    let last = null;
+    const fresh = async () => {
+      const tok = await minter(room.key);
+      if (tok) minter.opened(room.key, tok);
+      return tok;
+    };
+    const token = async () => {
+      let tok = await fresh();
+      if (tok && tok === last) {
+        await sleep(1100);
+        tok = await fresh();
+      }
+      last = tok;
+      return tok;
+    };
+    return { name, token };
   };
   const room = { key: null };
   const leave = () =>

@@ -278,7 +278,7 @@ test('mixed room: with GS_PASS_KEY the welcome carries the relay\'s pass for eac
   assert.equal(ofType((await pair(CEMETERY, { GS_PASS_KEY: KEY })).seat, 'welcome')[0].gp, undefined, 'no game server, no pass');
   const who = { subject: 'acct-aaaa-0001', ci: null };
   const env = { ...SWITCH, GS_PASS_KEY: KEY };
-  assert.equal(await openGsPass(key, await gsPassFor(env, who, CEMETERY, 'aaaa-0001', nowS), { s: 'acct-aaaa-0001', room: CEMETERY, nowS: nowS + 3599 }), 'aaaa-0001', 'a pass stands an hour');
+  assert.equal(await openGsPass(key, await gsPassFor(env, who, CEMETERY, 'aaaa-0001', nowS), { s: 'acct-aaaa-0001', room: CEMETERY, nowS: nowS + 86_399 }), 'aaaa-0001', 'a pass stands a day');
   assert.equal(await gsPassFor(env, who, 'town:m9', 'aaaa-0001'), null, 'a room the game server does not take');
   assert.equal(await gsPassFor({ ...SWITCH, GS_PASS_KEY: 'not hex' }, who, CEMETERY, 'aaaa-0001'), null, 'a key that is no key');
   assert.equal(await gsPassFor(env, { ci: null }, CEMETERY, 'aaaa-0001'), null, 'no account');
