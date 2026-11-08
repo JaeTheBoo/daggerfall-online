@@ -63,10 +63,10 @@
     ]
   },
   {
-    "name": "CT-trade-on-by-default",
+    "name": "CT-trade-off-by-default",
     "file": "src/systems/uiPrefs.js",
-    "old": "  chatTrade: false,",
-    "new": "  chatTrade: true,",
+    "old": "  chatTrade: true,",
+    "new": "  chatTrade: false,",
     "tests": [
       "test/ui/chattrade1.test.js"
     ]
