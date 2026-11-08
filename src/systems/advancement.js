@@ -93,9 +93,17 @@ export const LEVELUP_BONUS_POOL_MAX = 6;
 export function raisePriceLevel(entity) {
   const level = entity?.level ?? 1;
   if (entity?._online !== true || !entity.career || !Array.isArray(entity.skills)) return level;
-  const live = levelUpSkillSum(entity),
+  const held = heldSum(entity);
+  return Math.max(level, onlineLevelFor(entity.startingLevelUpSkillSum ?? levelUpSkillSum(entity), held));
+}
+
+/** The sum the level stands on: the stored current sum, caught up with the class's own where no raise has stored it
+ *  yet. Online the page stores no raise, because the sum is the server's (each level-up and swap act stores it), so
+ *  every online reader of the level reads this. A swap that lowers the class's sum leaves it where it stands. */
+export function heldSum(entity) {
+  const sum = levelUpSkillSum(entity),
     held = entity.currentLevelUpSkillSum;
-  return Math.max(level, onlineLevelFor(entity.startingLevelUpSkillSum ?? live, held >= live ? held : live));
+  return held >= sum ? held : sum;
 }
 
 export function skillUsesForAdvancement(skillValue, skillMult, careerAdvMult, level) {
@@ -270,7 +278,8 @@ export function raiseSkills(
   // fall (a permanent skill only rises), so for a class as made nothing changes; a class skill given up for a less
   // trained one (skillSwap.js) lowers the class's sum, and its ground is made up before the level moves again - stored
   // where it fell, the swap undone would lose that ground for good, and the bar would read a lower level's fraction.
-  if (raised.length) {
+  // Online the sum is the server's: a store here would be undone at the next checkpoint, so its readers read heldSum.
+  if (raised.length && entity._online !== true) {
     const sum = levelUpSkillSum(entity);
     if (!(entity.currentLevelUpSkillSum >= sum)) entity.currentLevelUpSkillSum = sum;
   }
@@ -388,16 +397,22 @@ export const skillsReadyToImprove = (entity) => {
 export function checkForLevelUp(entity) {
   // LEVEL-45 (systems/levelCap.js): no level is owed past the cap, however far the sum climbs - and one latched before it is let go
   releaseCapLatch(entity);
-  const calculated =
-    entity._online === true // LEVEL-45: online, the climb shared out to exactly 45 (systems/levelClimb.js)
-      ? onlineLevelFor(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum)
-      : Math.min(LEVEL_CAP, calculatePlayerLevel(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum));
+  const calculated = earnedLevel(entity);
   const levelUp = entity.level < calculated;
   if (levelUp) {
     entity.readyToLevelUp = true;
     entity.pendingLevel = entity.level + 1;
   }
   return levelUp;
+}
+
+/** The level the sums earn, changing nothing: checkForLevelUp's question, and the level-up act's (levelUpAct.js). */
+export function earnedLevel(entity) {
+  const calculated =
+    entity._online === true // LEVEL-45: online, the climb shared out to exactly 45 (systems/levelClimb.js)
+      ? onlineLevelFor(entity.startingLevelUpSkillSum, heldSum(entity))
+      : Math.min(LEVEL_CAP, calculatePlayerLevel(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum));
+  return calculated;
 }
 
 /**
@@ -426,8 +441,10 @@ export function checkForLevelUp(entity) {
  * numbers from the stream than DFU does, where AUDIT 23's rule was
  * about never drawing MORE (a shown pool must be the spent pool, so a
  * second discarded draw never burns a number). One level, one pool.
+ *
+ * Online is the sheet's word as well as the page's: the server's judge runs in a worker, where no page is online.
  */
-export function bonusPoolFor(entity, rolls = Math.random, { online = isOnlinePage() } = {}) {
+export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {
   if (entity.pendingBonusPool == null) {
     // LEVEL-EVEN (systems/levelEven.js): online the pool is BonusPool's mean, drawn from no stream
     entity.pendingBonusPool = online

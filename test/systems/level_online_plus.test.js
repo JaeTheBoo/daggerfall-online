@@ -227,18 +227,22 @@ test('LEVEL-ONLINE-2: a character brought online is a NEW online character - it 
   assert.match(menu, /lines: \[\.\.\.\(leveling \? \[LEVELING_CROSS_LINE\.after\] : \[\]\), \.\.\.customsLines\(report\)\]/, 'and the report after says it happened');
 });
 
-test('LEVEL-ONLINE-3: an Oblivion character already online is switched at its realm boot, before the save is restored, and told', () => {
+test('an Oblivion character already online is switched by the server at its home\'s boot, before the record reaches the page', async () => {
   const world = read('src/scenes/world.js');
-  const at = world.indexOf('const releveled = realmBoot && bootSnapRead ? crossLeveling(bootSnapRead) : false;');
-  assert.ok(at > 0, 'the realm boot runs the crossing on the joined save');
+  assert.ok(!world.includes('crossLeveling('), 'the page restores the server\'s record and crosses nothing itself');
+  const at = world.indexOf('if (realmBoot && bootSnapRead) realmLevelAtLoad(bootSnapRead, playerEntity);');
+  assert.ok(at > 0, 'the realm boot works the level owed out of the record\'s sums');
   assert.ok(at > world.indexOf('if (realmBoot) { bootSnapRead = realmBoot.snap; realmBoot.snap = null; }'), 'on the one parse');
   assert.ok(at < world.indexOf('const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;'), 'beside the boot\'s other realm laws, before the restore');
-  assert.match(world, /if \(releveled\) townTalk\.say\(LEVELING_CROSS_LINE\.switched\);/, 'and says it once the world stands');
+  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) bootLeveling\(m\.save\);\s+entity = restoredSheet\(m\.save, spellsByIndex\);/, 'the judge crosses the record before it restores it');
   assert.ok(LEVELING_CROSS_LINE.switched.includes('the classic way'));   // PIN MOVED: BR5, the classic, not the game's name
-  // a second boot of the switched save changes nothing
+  // a second boot of the switched record moves none of its level fields
+  const { bootLeveling } = await import('../../game-server/src/actVerdict.js');
   const snap = { levelingSystem: LEVELING_VIRTUE, level: 6, startingLevelUpSkillSum: 50, currentLevelUpSkillSum: 300, levelProgress: 70 };
-  assert.equal(crossLeveling(snap), true);
-  const once = JSON.parse(JSON.stringify(snap));
-  assert.equal(crossLeveling(snap), false);
-  assert.deepEqual(snap, once);
+  assert.equal(bootLeveling(snap), true);
+  assert.equal(snap.levelingSystem, LEVELING_CLASSIC);
+  const fields = (s) => JSON.stringify(['levelingSystem', 'level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'levelProgress', 'levelRollUp'].map((k) => s[k]));
+  const once = fields(snap);
+  assert.equal(bootLeveling(snap), false);
+  assert.equal(fields(snap), once);
 });

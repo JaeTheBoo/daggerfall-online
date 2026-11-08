@@ -81,6 +81,10 @@ export function crownTitle(crown) {
   // is the same sentence about a different cause, and a view asked for
   // by a player who owes nothing is the second.
   if (crown.to === crown.from) return t('levelup.crown.level', 'Level {level}', { level: crown.from });
+  // online the health the level adds is known before the player confirms (systems/levelUpAct.js levelHealthGain)
+  if (crown.health != null) {
+    return t('levelup.crown.levelUpHealth', 'Level {from} → {to}, health +{health}', { from: crown.from, to: crown.to, health: crown.health });
+  }
   return t('levelup.crown.levelUp', 'Level {from} → {to}', { from: crown.from, to: crown.to });
 }
 
@@ -407,6 +411,12 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
   function confirm() {
     if (dead || (embed && screen?.viewOnly)) return false;   // LANE3-7: nothing to close in the tab
     if (ascend(screen)) { onExit(); return true; }
+    // Online the confirm asked the server (ui/charsheet.js LevelUpScreen._ask): the window waits for its answer
+    if (screen?.asking) {
+      paint();
+      screen.asking.then(() => { if (dead) return; if (screen.done) onExit(); else paint(); });
+      return false;
+    }
     refused = true;
     paint();
     return false;

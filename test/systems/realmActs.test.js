@@ -4,7 +4,7 @@
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SKILLS, SKILL_NAMES } from '../../src/systems/skills.js';
+import { SKILLS, SKILL_NAMES, levelUpSkillSum } from '../../src/systems/skills.js';
 import { PATHS } from '../../src/systems/arcanePaths.js';
 import { ACT_RULES } from '../../src/systems/realmActRules.js';
 import { ACT_KINDS } from '../../src/net/realm/actKinds.js';
@@ -138,5 +138,18 @@ test('the same act asked again before the home answers is not sent twice, and he
   assert.equal((await again).ok, true);
   home.hold = false;
   assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Already mastered.' }, 'answered: asked afresh');
+  setActHome(null);
+});
+
+test('the level-up and Oghma acts: what their rules refuse is said on the page and never asked of the home', async () => {
+  const home = fakeHome();
+  setActHome(home);
+  const e = { ...hero(), career: { primarySkills: [LB, ALT, RES], majorSkills: [SKILLS.Axe, SKILLS.Dodging], minorSkills: [SKILLS.Medical] }, level: 1, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 } };
+  e.startingLevelUpSkillSum = e.currentLevelUpSkillSum = levelUpSkillSum(e);
+  assert.deepEqual(await doAct(e, 'levelUp', { s: [5, 0, 0, 0, 0, 0, 0, 0] }), { ok: false, text: 'No level is owed yet.' });
+  assert.deepEqual(await doAct(e, 'oghma', { s: [5, 5, 5, 5, 5, 5, 0, 0] }), { ok: false, text: 'You do not carry the Oghma Infinium.' });
+  e.startingLevelUpSkillSum -= 20;
+  assert.deepEqual(await doAct(e, 'levelUp', { s: [4, 0, 0, 0, 0, 0, 0, 0] }), { ok: false, text: 'Spend all your points first.' });
+  assert.deepEqual(home.asked, []);
   setActHome(null);
 });

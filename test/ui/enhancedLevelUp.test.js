@@ -312,7 +312,7 @@ test('LV1: ALL-MAX IS THE OTHER TERM OF CheckIfDoneLeveling, and the first cut h
 
 test('LV1: DaggerfallStats.IsAllMax has ONE home, and both faces read it', () => {
   const cs = src('src/ui/charsheet.js');
-  assert.match(cs, /import \{ statUp, statDown, allStatsMax \} from '\.\/chargen\.js'/,
+  assert.match(cs, /import \{ statUp, statDown, allStatsMax, spreadOf \} from '\.\.\/systems\/statSpread\.js'/,
     'and MAX_STAT_VALUE left with the copy that used it - this file\'s last reader WAS that copy');
   assert.match(cs, /_workingAllMax\(\) \{\n\s*return allStatsMax\(this\.working\);/,
     'the sheet\'s private copy delegates rather than restating the law');
@@ -320,7 +320,7 @@ test('LV1: DaggerfallStats.IsAllMax has ONE home, and both faces read it', () =>
     'and the canvas screen carries both of CheckIfDoneLeveling\'s terms');
   assert.doesNotMatch(cs, /STAT_KEYS_ORDER\.every\(\(k\) => this\.working\[k\] === MAX_STAT_VALUE\)/,
     'no second copy of IsAllMax');
-  assert.match(src('src/ui/chargen.js'), /export const allStatsMax =/, 'the one home is beside statUp/statDown');
+  assert.match(src('src/systems/statSpread.js'), /export const allStatsMax =/, 'the one home is beside statUp/statDown');
   // The VIEW asks the screen rather than re-deriving it from the rows.
   assert.match(src('src/ui/levelUp/levelUpView.js'), /typeof screen\?\.allMax === 'function' && screen\.allMax\(\)/);
 });
