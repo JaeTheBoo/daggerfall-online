@@ -13,6 +13,7 @@ animation's own size with the ground under the body on the cell's root pixel. Th
 `(depth - DEPTH_BASE) * DEPTH_SCALE` along the camera's forward, nearer smaller. The cells, the roots, the layers and
 each class archive's look go to src/systems/studioArt/forgeLooks.json."""
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -54,6 +55,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SPECS = os.path.join(HERE, 'specs')
 LOOKS = os.environ.get('FORGE_LOOKS') or os.path.join(ROOT, 'src', 'systems', 'studioArt', 'forgeLooks.json')
+# each strip's bare body: the body strips' hash it was drawn to fit, by body (`fitted_mark`); a strip whose body has been
+# drawn again since is stale (test/systems/studioArt/forgeFitted.test.js)
+FITTED = os.environ.get('FORGE_FITTED') or os.path.join(HERE, 'fitted')
 # the skin of a face under a helm, drawn in its own colours and never graded: Daggerfall's helmed faces are drawn in
 # a run of browns from (47, 31, 15) to (173, 127, 78) (TEXTURE.399, 478, 487, 488), far under the bare skin's
 FACE_SKIN = (132, 98, 64)
@@ -88,7 +92,8 @@ BODIES = {
 }
 # What each class archive wears: its body, its gear, its weapon (and, where it has the bow's records, its bow), and
 # the dye each of its wardrobe's layers takes (DYE_COLORS)
-MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7}   # Daggerfall's mage's teal robe: Aquamarine
+# Daggerfall's mage's teal robe, Aquamarine, and his shoes DarkBrown: they are drawn grey, as every garment's leather
+MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7, 'shoes': 3}
 MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
 # steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
 # lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
@@ -140,6 +145,9 @@ OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l')
 # the weapons worn on the body (sheaths.py): sheathed, and the empty sheath or the quiver worn while one is drawn
 SHEATH_LAYERS = sheaths.LAYERS
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
+# rows under the ground in the work frame, by animation: a weapon a fallen body drops lies nearer the eye than the body
+# and lower on the screen, seen from behind most of all
+BELOW = {'death': 60, 'fallen': 60}
 RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
 # a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
 # view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
@@ -876,7 +884,9 @@ def main():
     index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
     cells = index.setdefault('bodies', {}).setdefault(args.body, {}).setdefault('anims', {})
     drawn = index['bodies'][args.body].setdefault('layers', {})
+    fitted = {}   # the layers drawn this run, by animation (`fitted_mark`)
     for anim in want_anims:
+        stage.resize(*WORK, below=BELOW.get(anim, 12))
         mine = [ly for ly in layers if (ly.name not in (*WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
                                                         *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS,
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
@@ -895,11 +905,11 @@ def main():
             cell, root = cells[anim]['cell'], cells[anim]['root']
         cells[anim] = {'frames': ANIMS[anim], 'cell': cell, 'root': root}
         own = beastfolk.own_cells(works, cell, root) if args.set == 'beast' else {}
-        # a worn weapon past the animation's cell (a staff's head over the body's) has a cell of its own, round it, and
-        # so has a held one (a warhammer's head carried out past the cell the class weapons set)
-        worn = beastfolk.own_cells({n: rows for n, rows in works.items() if n in SHEATH_LAYERS or n in HELD}, cell,
-                                   root)
-        own.update({n: got for n, got in worn.items() if list(got) != [cell, root]})
+        # a layer drawn past the animation's cell has a cell of its own, round it, so nothing of it is cut: a worn
+        # staff's head over the body's, a warhammer's head carried out past it, a helm's crest over a cell an earlier
+        # run set, a weapon dropped nearer the eye than the fallen body
+        past = beastfolk.own_cells({n: rows for n, rows in works.items() if n not in own}, cell, root)
+        own.update({n: got for n, got in past.items() if list(got) != [cell, root]})
         for name, rows in works.items():
             rgba, zimg = strip(rows, *own.get(name, (cell, root)))
             mine_cells = index['bodies'][args.body].setdefault('cells', {})
@@ -927,6 +937,7 @@ def main():
                     index.setdefault(key, [])
                     if name not in index[key]:
                         index[key].append(name)
+        fitted[anim] = (fitted_mark(out, anim), [n for n in works if not n.startswith('body')])
         print(f'{args.body} {anim}: {len(works)} layers, cell {cell}, root {root}', flush=True)
     index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
     looks = index.setdefault('looks', {})
@@ -949,7 +960,46 @@ def main():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
     write_index(index, args.body)
+    write_fitted(fitted, args.body)
     print(f'{args.body}: the index -> {LOOKS}')
+
+
+def fitted_mark(out, anim):
+    """The bare body's strips in `anim` as they stand in `out` (colour and depth), a short hash of their bytes: the
+    body a layer drawn now is drawn to fit. None where the body has no strip there."""
+    h = hashlib.sha256()
+    for depth in ('', '_z'):
+        path = os.path.join(out, f'body_{anim}{depth}.png')
+        if not os.path.exists(path):
+            return None
+        with open(path, 'rb') as f:
+            h.update(f.read())
+    return h.hexdigest()[:12]
+
+
+def write_fitted(fitted, body):
+    """Each layer drawn this run listed under the body it was drawn to fit, in `FITTED/<body>.json`: by animation, the
+    body's mark and the layers drawn to fit it. A layer leaves the mark it was listed under before."""
+    import fcntl
+    os.makedirs(FITTED, exist_ok=True)
+    path = os.path.join(FITTED, f'{body}.json')
+    with open(path + '.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = json.load(open(path)) if os.path.exists(path) else {}
+        for anim, (mark, names) in fitted.items():
+            if mark is None:
+                continue
+            marks = now.setdefault(anim, {})
+            for m in list(marks):
+                marks[m] = [n for n in marks[m] if n not in names]
+                if not marks[m]:
+                    del marks[m]
+            marks[mark] = sorted(set(marks.get(mark, [])) | set(names))
+        tmp = path + '.tmp'
+        with open(tmp, 'w') as f:
+            json.dump(now, f, indent=1, sort_keys=True)
+            f.write('\n')
+        os.replace(tmp, path)
 
 
 def write_index(index, body):
