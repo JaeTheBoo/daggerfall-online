@@ -53,6 +53,7 @@ export function holdWindup(f, seat) {
   if (!b || b.hold !== undefined) return;
   b.hold = b.kind === 'aimed' || b.kind === 'charge' || b.kind === 'pyre' ? 0 : holdOf(seat);
   if (!(b.hold > 0)) return;
+  seat?.feel?.held(b.hold * 1000);
   b.start += b.hold;
   b.land += b.hold;
   if (Number.isFinite(b.jumpAt)) b.jumpAt += b.hold;

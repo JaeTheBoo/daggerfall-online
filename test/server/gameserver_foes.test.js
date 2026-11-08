@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
+import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { readGsHit, readGsHarm, encodeFrame, GS_FOE_OWNER, GS_FOES_MS, GS_FOES_MAX, GS_HIT_DMG_MAX } from '../../src/net/gsWire.js';
 import { registerFormulaOverride } from '../../src/combat/formulas.js';
 import { stockSheet } from '../../game-server/src/character.js';
@@ -154,7 +155,7 @@ test('foes: a delta carries what changed; a full frame comes after a join and ev
   const { foes } = await cemeteryFoes();
   const first = foes.due(0);
   assert.equal(first.lc, foes.foes.length, 'a seat joined: the first frame is full');
-  assert.equal(foes.due(GS_FOES_MS - 1), null, 'not due yet');
+  assert.equal(foes.due(SIM_TICK_MS), null, 'not due on the next tick');
   assert.equal(foes.due(GS_FOES_MS), null, 'nothing changed');
   foes.foes[1].ai.feet[0] += 1;
   const delta = foes.due(GS_FOES_MS * 2);
@@ -165,6 +166,22 @@ test('foes: a delta carries what changed; a full frame comes after a join and ev
   assert.equal(foes.due(FOES_FULL_MS).f.length, foes.foes.length);
   foes.owed = true;
   assert.equal(foes.due(FOES_FULL_MS + GS_FOES_MS).f.length, foes.foes.length, 'a join is owed a full frame');
+});
+
+test('foes: the stream keeps every other tick when the clock stamps a tick a hair early', { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const jitter = [0, -0.4, 0.3, -0.1, 0.6, -0.7, 0.2, 0, -0.3, 0.5];
+  const sent = [];
+  for (let k = 0; k < 60; k++) {
+    const nowMs = k * SIM_TICK_MS + jitter[k % jitter.length];
+    foes.foes[1].ai.feet[0] += 1;
+    if (foes.due(nowMs)) sent.push(nowMs);
+  }
+  const gaps = sent.slice(1).map((ms, i) => ms - sent[i]);
+  assert.ok(gaps.length >= 25, 'a frame every other tick');
+  for (const gap of gaps) {
+    assert.ok(Math.abs(gap - GS_FOES_MS) < SIM_TICK_MS / 2, `a gap of ${gap} ms is not every other tick`);
+  }
 });
 
 async function keys() {

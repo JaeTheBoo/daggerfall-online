@@ -25,10 +25,10 @@
 
 export const PERF_EVERY = 120;
 
-/** The door: `?perf` anywhere in the query. */
+/** The door: `?perf` anywhere in the query, but not `?perf=combat`, which is the combat readout alone. */
 export function perfOn(search = globalThis.location?.search ?? '') {
   try {
-    return /[?&]perf\b/.test(search);
+    return /[?&]perf\b(?!=combat\b)/.test(search);
   } catch {
     return false;
   }

@@ -67,6 +67,8 @@ import {
   threadsFor,
 } from './lib/fleetPlan.mjs';
 import { fleetPlacesFor } from './lib/fleetPlaces.mjs';
+import { WebSocket as PingingSocket } from 'ws';
+import { startFighter, FightWalker, armFighter, feelOfFighters, mergeFeel, feelLine } from './lib/fightBot.mjs';
 import {
   accountWay,
   freshCharacter,
@@ -118,6 +120,9 @@ export const FLEET_KNOBS = Object.freeze({
   json: ['', 'a file for every figure, written after each step'],
   keep: [0, "1 keeps a local stack's state directory"],
   home: [0, "1 plays each bot's realm character through its home on the relay, as a page with ?charhome=1 does"],
+  fight: [0, '1: a game-server bot walks to the foes it sees, swings in reach at its pace and takes from its kills'],
+  feel: [0, '1: each game-server bot measures the combat feel, said and kept each step'],
+  dungeons: ['', 'the dungeon rooms the dungeon share plays in, as dungeon:m1,dungeon:m2 (none: spread over the Bay)'],
 });
 
 const ADDRESS = Object.freeze({
@@ -153,6 +158,9 @@ export function parseFleetArgs(argv) {
   for (const k of ['chat-every', 'save-kb', 'welcome-wait'])
     if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);
   if (out.wire !== 1 && out.wire !== 2) throw new Error('--wire is 1 or 2');
+  for (const k of ['fight', 'feel']) if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
+  if (out.dungeons && !/^dungeon:m\d+(\.[a-z])?(,dungeon:m\d+(\.[a-z])?)*$/.test(out.dungeons))
+    throw new Error('--dungeons takes dungeon:m<location>, comma-separated');
   const shares = out.shares.split(',').map(Number);
   if (shares.length !== 4 || shares.some((s) => !(s >= 0)) || !(shares.reduce((a, b) => a + b, 0) > 0))
     throw new Error('--shares takes four shares, as 0.5,0.2,0.18,0.12');
@@ -216,7 +224,8 @@ export class BotThread {
     this.gs = gsTally();
     this.account = accountTally();
     this.WS = localWebSocket({ port: 0, tally: this.relay, allowed: `${targets.relay}/room/` });
-    this.GS = gsSocket({ url: targets.gs, tally: this.gs });
+    // a socket that pings, so a fighter times its round trip on a server that answers no `rt` frame
+    this.GS = gsSocket({ url: targets.gs, tally: this.gs, ...(o.feel ? { Base: PingingSocket } : {}) });
     this.levelOf = plan.some((b) => b.gs) && arena2 ? createLevelSource(arena2) : null;
     this.levels = new Map();
     this.bots = plan.map((entry) => this.makeBot(entry, loadKey));
@@ -266,6 +275,7 @@ export class BotThread {
     });
     bot.fetch = way.fetch;
     bot.base = way.base;
+    if (this.o.fight) armFighter(bot.entity);
     bot.saveText = (at) => saveOf(bot.entity, bot, this.o['save-kb'], at);
     // the welcome in the bot's own room, whatever layer it was seated in
     bot.relayWelcome = (room) => {
@@ -387,6 +397,17 @@ export class BotThread {
     const page = { wave: reconnectWave(), wire2: this.o.wire !== 1 };
     const common = { url: this.targets.relay, name: bot.account.name, look: LOOK, id: bot.id, secret: bot.secret };
     const presence = new OnlineSession({ ...common, mintToken: bot.minter, WebSocketImpl: WS.relay, ...page });
+    if (level && (this.o.fight || this.o.feel)) {
+      bot.fightBot = startFighter({
+        rid: bot.id,
+        rank: bot.fightRank ?? 0,
+        of: bot.fightOf ?? 1,
+        level,
+        pos: () => bot.body?.motor.pos ?? null,
+        sendHit: (data) => presence.sendHit(data),
+        fight: this.o.fight === 1,
+      });
+    }
     if (level) {
       bot.body = startBody({
         level,
@@ -397,6 +418,8 @@ export class BotThread {
         WebSocketImpl: WS.gs,
         k: bot.n,
       });
+      if (bot.body && this.o.fight)
+        bot.body.walker = new FightWalker({ level, motor: bot.body.motor, brain: bot.fightBot.brain });
     }
     presence.join(bot.room, this.poseOf(bot));
     if (!bot.gs) presence.setHalo(cellHaloFor(bot.px, bot.py));
@@ -434,6 +457,15 @@ export class BotThread {
         this.onWelcome = (ms) => {
           bot.gsMs ??= ms;
         };
+        if (!bot.fightBot) return;
+        bot.fightBot.tap(this);
+        this.addEventListener('message', (e) => {
+          if (typeof e.data === 'string') bot.fightBot.heard(e.data);
+        });
+      }
+      send(data) {
+        bot.fightBot?.said(String(data));
+        return super.send(data);
       }
     };
     return { relay, gs };
@@ -453,6 +485,7 @@ export class BotThread {
       if (b.body) {
         b.body.walker.step((now - b.lastStep) / 1000);
         b.lastStep = now;
+        b.fightBot?.act(b.body.walker.jumpedAt ?? 0);
       }
       b.presence.sendPose(this.poseOf(b));
       for (const s of b.sessions) s.tick();
@@ -506,6 +539,7 @@ export class BotThread {
     this.relay.poseMs.list.length = 0;
     this.poseSeen = 0;
     this.loop.reset();
+    for (const b of this.bots) b.fightBot?.reset();
     this.mark = { ...this.mark, cpu: process.threadCpuUsage(), heldAt: Date.now() };
     return true;
   }
@@ -529,6 +563,7 @@ export class BotThread {
       cpu: (used.user + used.system) / 1000 / wallMs,
       loopP99Ms: this.loop.percentile(99) / 1e6,
       loopMaxMs: this.loop.max / 1e6,
+      feel: this.o.feel ? feelOfFighters(this.bots.filter((b) => b.fightBot).map((b) => b.fightBot)) : null,
     };
   }
 
@@ -537,6 +572,7 @@ export class BotThread {
     clearInterval(this.ticker);
     for (const b of this.bots) {
       for (const s of b.sessions) quietly(() => s.leave());
+      b.fightBot?.close();
       b.heartbeat?.stop();
       b.stopBeat?.();
     }
@@ -547,7 +583,9 @@ export class BotThread {
           .slice(i, i + this.o.setup)
           .map((b) =>
             quietly(() =>
-              b.realm.session.home ? b.realm.session.leave() : realmLeave(b.realm.io, b.realm.id, b.realm.session.lease),
+              b.realm.session.home
+                ? b.realm.session.leave()
+                : realmLeave(b.realm.io, b.realm.id, b.realm.session.lease),
             ),
           ),
       );
@@ -653,7 +691,10 @@ async function standGameServer({ port, publicKey, accountPort, arena2, lines }) 
   let log = '';
   const hear = (d) => {
     log = (log + d).slice(-20_000);
-    for (const line of String(d).split('\n')) if (/^rooms \d+ ticks/.test(line)) lines.push([Date.now(), line]);
+    for (const line of String(d).split('\n')) {
+      if (/^rooms \d+ ticks/.test(line)) lines.push([Date.now(), line]);
+      if (/^(rooms|worker \d+) feel:|blows landed/.test(line)) lines.feel?.push([Date.now(), line]);
+    }
   };
   p.stdout.on('data', hear);
   p.stderr.on('data', hear);
@@ -681,11 +722,23 @@ async function main(o) {
   const total = o.ramp[o.ramp.length - 1];
   say(`== the places for ${total} bots, from the game files`);
   const places = fleetPlacesFor(arena2, total);
+  if (o.dungeons)
+    places.dungeons = o.dungeons
+      .split(',')
+      .map((room) => places.dungeons.find((p) => p.room === room) ?? { room, px: null, py: null, region: null });
   const plan = planFleet(total, places, {
     shares: o.roomShares,
     crowds: o.crowds < 0 ? null : o.crowds,
     crowdSize: o['crowd-size'],
   });
+  // each room's bots in turn, so a fighter owns the foes whose number falls to it and no two swing at one foe
+  const ranked = new Map();
+  for (const b of plan) {
+    if (!b.gs) continue;
+    b.fightRank = ranked.get(b.room) ?? 0;
+    ranked.set(b.room, b.fightRank + 1);
+  }
+  for (const b of plan) if (b.gs) b.fightOf = ranked.get(b.room);
   const threads = o.threads || autoThreads(plan);
   const lists = threadsFor(plan, threads);
   const kinds = {};
@@ -700,6 +753,7 @@ async function main(o) {
   const out = { knobs: { ...o, ramp: undefined, roomShares: undefined }, started: new Date().toISOString(), steps: [] };
   const state = o.remote ? null : mkdtempSync(join(tmpdir(), 'dfo-fleet-'));
   const gsLines = [];
+  gsLines.feel = [];
   let gsProc = null;
   let svc = null;
   let workers = [];
@@ -862,6 +916,13 @@ async function main(o) {
           ]),
         );
       }
+      if (o.feel) {
+        row.feel = mergeFeel(reports.map((r) => r.feel));
+        row.feel.gsLines = gsLines.feel
+          .filter(([at, line]) => at >= heldAt && / feel:/.test(line))
+          .map(([, line]) => line);
+        say(`  ${feelLine(row.feel)}`);
+      }
       rows.push(row);
       out.steps = rows;
       for (const line of fleetTable(rows)) say(line);
@@ -871,6 +932,12 @@ async function main(o) {
       from = step;
     }
     await all('finish');
+    if (o.feel && gsProc) {
+      await sleep(2000);
+      out.leaves = gsLines.feel.map(([, line]) => line).filter((line) => /blows landed/.test(line));
+      for (const line of out.leaves) say(`  ${line}`);
+      if (o.json) writeFileSync(o.json, JSON.stringify(out, null, 2));
+    }
   } finally {
     cleanUp();
   }

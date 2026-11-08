@@ -163,6 +163,19 @@ heap. The main thread logs its seats, its loop's delay and how busy it is. A wor
 second, such as flags, and counts the lines past that in its report. The main thread writes every line, so a flood
 from one worker would stall the sockets of all of them.
 
+Beside its report, each worker says a `worker N feel:` line about its seats (`game-server/src/seatFeel.js`). A server
+with no workers says `rooms feel:`. Each value is p50 and p99 over the 10 s:
+
+- `answer`: a `hit`, `shot` or `cast` arriving, until the seat's next `foes` frame; or a `claim`, until its next
+  `loot` frame. The count follows in brackets.
+- `verdict`: how long the worker judges one such frame.
+- `queue`: how long a seat's oldest movement batch waited when the seat stepped.
+- `held` and `hold`: the wind-ups held for a seat's lag, and each hold.
+- `fixes` and `harms`: the frames of each sent. `out`: the bytes a second sent to each seat, and the most.
+
+A value is the top of its bucket (`FEEL_EDGES`), and never more than the largest sample. A worker with no seat
+says no line. The page's side is `?perf=combat` (`Server-Combat.md`, Measuring the feel).
+
 On the dedicated box a seat costs a worker about 0.1 ms a tick. One worker holds about 250 seats with room to spare
 and falls behind past 400. With 2,000 bots, 16 workers tick within 27 ms at p99 and 32 within 14 ms. The main
 thread takes about 11 µs a frame, so it holds about 4,500 seats. The VPS's cores are about three times slower:
@@ -198,6 +211,14 @@ server, pose ages, game-server flags and fixes, account failures (429, 5xx, no a
 code, and each thread's CPU and event-loop delay. A thread past 85% of a core, or a loop delay p99 past 100 ms, marks
 the step's bots as saturated. A stack on the same box also gives the servers' own cores. `--json` keeps every figure.
 An honest bot hears no `flag`. Close 4001 is the hub sending a bot to its shard, once a bot.
+
+`--fight 1` makes each game-server bot fight as an honest player (`tools/lib/fightBot.mjs`). It walks to a foe it
+sees, swings only in reach and at a Longsword's pace, stops jumping while it fights, and takes from the bodies it
+felled. It fights a foe hunting it, or one hunting nobody whose number falls to it, so no two bots strike one foe.
+`--feel 1` measures what each bot feels with the page's own `src/net/combatFeel.js`, and its round trip with
+WebSocket pings. Each step says the merged measures and `--json` keeps them (`Server-Combat.md`, Measuring the
+feel). A stack on this box adds its server's feel lines, and each seat's blows landed and refused as it leaves.
+`--dungeons` puts the dungeon share in the rooms it names.
 
 With no addresses the fleet stands a stack on this box: both Workers under `wrangler dev`, as the harness does, and the
 game server beside them on loopback only, trusting the stack's identity key. `--port` and `--inspect-port` keep a

@@ -1019,6 +1019,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. At most `GS_LOOT_WORDS_MAX` of each a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins gets every container's word. The client leaves a malformed word, bonus list or id out and lands the rest (`readGsLoot`). |
+| `rt` | up and down | a round trip's ask: `n`, 1 to 65535. The main thread sends the same frame back at once, at most `ROUND_TRIPS_HZ` a second. A welcome with `rt` 1 says the server answers it (Measuring the feel). |
 | `ping` | down | a WebSocket ping, not a frame: every `LAG_PING_MS` the main thread pings each seated socket with a count, and the browser's pong carries it back. The round trip is the seat's lag (The hold). |
 
 Each record is one the relay's `validFoeRecord` takes. Its `g` is the relay id of the seat the foe hunts, or
@@ -1114,6 +1115,35 @@ built whole under a smaller draw. In a server dungeon:
 So a client that leaves the server out gains nothing through the relay. Its own copy of the layout, and the kills
 on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, does as `Multiplayer.md` says.
 
+## Measuring the feel
+
+`?perf=combat` measures what this player feels of a fight and shows it in a small panel at the top left. Reading
+`window.__DF_COMBAT_FEEL` in the console turns on the same measures with no panel, and answers them as one object.
+Without either, nothing runs. `src/net/combatFeel.js` keeps each measure over the last 60 s, at most 2,048 samples,
+and gives its p50, p95 and p99. `src/scenes/combatFeelHost.js` feeds it and `src/ui/combatFeelReadout.js` draws it.
+The load harness's bots feed the same module, so a bot and a page measure one way.
+
+The panel's first line says whether the game server runs the foes (`server`) or a room host does
+(`room host`). It adds `fighting` after a blow, a harm or a foe hunting this player in the last 5 s. Each other
+line is p50/p95/p99:
+
+- `round trip`: an `rt` frame to the game server and back, once a second. A room host's page has none.
+- `blow`: a melee `hit` sent, until a `foes` frame shows that foe's health lower. A drop answers the newest
+  blow on that foe sent most of a round trip before. A miss lowers nothing: it counts as unanswered after 1.5 s, or
+  once a later blow on that foe shows. With a room host, the blow starts where the page tells the relay.
+- `shot` and `cast`: the loose or the release, until the foe it struck shows lower health.
+- `take`: a claim sent, until the `loot` frame with its verdict. A refused take is counted apart.
+- `foe blow`: from where a foe's wind-up at this player lands on this page's clock, until its `harm`. It is the
+  hold plus the trip down.
+- `foes every`: the gap between two `foes` frames. The server sends one on every other tick (`GS_FOES_MS`) while
+  a foe changes. A tick that the clock stamps a hair early still sends (`FOES_DUE_MS`).
+- `snap`: how far each record moves a puppet from where the page led it. Past 3 m the puppet jumps (`far`).
+- `fixes` and `cuts`: the `fix` frames, with how far each moved the body, and the health the server cut. In
+  measure mode the cuts stay 0.
+- `frame`: the frame time while fighting, at p50 and the 1% slowest.
+
+The server's side of the same fight is each worker's feel line (`Hosting.md`, The game server).
+
 ## Rules
 
 | Rule | DFU | Here |
@@ -1208,6 +1238,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 
 ## Code and tests
 
+- `game-server/src/seatFeel.js` - `ThreadFeel` and `SeatFeel`: each seat's answer, verdict, queue, hold and bytes
+  in buckets, and the worker's feel line; `roundTripAnswer`, the main thread's answer to an `rt` frame.
+- `src/net/combatFeel.js` - `createCombatFeel`: what one player feels of a fight, from the frames it sends and hears.
+- `src/scenes/combatFeelHost.js` - `startCombatFeel`, the page's half: off until `?perf=combat` or the console.
 - `game-server/src/foes.js` - `RoomFoes`: the roster and its marks, the tick, the judgement, the boss traits, a
   foe's blow and the stream.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `ally`, `rest`, `shot`,
@@ -1473,6 +1507,10 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   bound and its copies; the rooms' `onGrant` on this thread and from a worker; and a take in a worker's room, the
   record the service writes.
 - `test/server/gsLootSeats.mjs` - what the loot tests share.
+- `test/server/gameserver_feel.test.js` - the feel's buckets, where each server measure starts and stops, the
+  feel line, a seat's welcome, and the main thread's round trip.
+- `test/net/combatfeelmeasures.test.js` - the window, and each player measure's start and stop.
+- `test/scenes/combatfeelhost.test.js` - the feel off by default, its two doors, its feeds and its readout.
 - `test/systems/partyloot.test.js` - the room's loot on two clients while the server owns it: no terms minted, no
   relay word landed, the claim up the socket, the verdict and the grant's id, nothing given back on a leave, the
   open once a generation and the served bonus. The server's ids, a bonus shown at the next tick by its signature,

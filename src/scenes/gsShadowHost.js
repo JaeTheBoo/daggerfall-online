@@ -17,6 +17,7 @@ import { createGsFoesHost } from './gsFoesHost.js';
 import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
+import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
 
@@ -73,9 +74,10 @@ export const liveActions = (modes) =>
  * Tokens come from the online session's own minter, so the game server believes what the relay does.
  * `modes` is the world's mode machine, read for the level's doors. `entity` is the player whose sheet the hello claims.
  * @param {any} motor @param {() => any} session @param {any} [modes]
- * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any }} [opts]
+ * `feel` hears every frame the socket sends and takes, for the combat feel (combatFeelHost.js).
+ * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any, feel?: any }} [opts]
  */
-export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = (room) => session()?.mintToken?.(room) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null } = {}) {
   if (!url) return null;
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -100,6 +102,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
   const send = (f) => {
     if (!open) return false;
     ws.send(JSON.stringify(f));
+    feel?.said(f);
     return true;
   };
   const foes = createGsFoesHost(session, modes, { send, log });
@@ -152,6 +155,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
       sock.onmessage = (e) => {
         if (ws !== sock) return;
         const frame = JSON.parse(String(e.data));
+        feel?.heard(frame);
         if (frame.t === 'welcome') {
           open = true;
           anchor = true;
@@ -212,6 +216,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = (room)
     if (room !== wsRoom && now() >= retryAt) connect(room);
     if (open) renewId();
     if (open) vitals.pump(now());
+    if (open) feel?.pump(send);
     const frame = open ? roomFrame(modes) : null;
     if (!frame) {
       frames = [];
@@ -303,13 +308,15 @@ export function startGsShadowHost(motor, session, modes = null, opts = {}) {
   };
   const asked = opts.url === undefined ? pageGs() : opts.url;
   const page = usable(asked, 'the page');
-  let host = page ? createGsShadowHost(motor, session, modes, { ...opts, url: page }) : null;
+  // The combat feel stands whether or not a game server is joined: a room a client hosts is measured too.
+  const felt = { feel: startCombatFeel({ motor, session, modes }), ...opts };
+  let host = page ? createGsShadowHost(motor, session, modes, { ...felt, url: page }) : null;
   if (!asked && typeof motor?.update === 'function') {
     const update = motor.update.bind(motor);
     motor.update = (...args) => {
       const out = update(...args);
       const named = host || refused ? null : usable(session()?.gsAt, 'the relay');
-      if (named) host = createGsShadowHost(motor, session, modes, { ...opts, url: named });
+      if (named) host = createGsShadowHost(motor, session, modes, { ...felt, url: named });
       return out;
     };
   }

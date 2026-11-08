@@ -432,6 +432,7 @@
 !/src/net/chapterSheet.js
 !/src/net/chatCommands.js
 !/src/net/chatVoice.js
+!/src/net/combatFeel.js
 !/src/net/craftWritLaw.js
 !/src/net/crewSignLaw.js
 !/src/net/dayTurn.js
@@ -869,6 +870,7 @@
 !/src/scenes/chapterBanners.js
 !/src/scenes/chatSafetyHost.js
 !/src/scenes/chestRecords.js
+!/src/scenes/combatFeelHost.js
 !/src/scenes/comeSailAway/
 /src/scenes/comeSailAway/*
 !/src/scenes/comeSailAway/comeSailAwayAboard.js
@@ -2029,6 +2031,7 @@
 !/src/ui/collections/*.js
 !/src/ui/collections/*.mjs
 !/src/ui/collectionsPage.js
+!/src/ui/combatFeelReadout.js
 !/src/ui/companionRoster.js
 !/src/ui/conductCard.js
 !/src/ui/covenWindow.js

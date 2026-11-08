@@ -12,6 +12,7 @@ import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
 import { noteLag } from './seatLag.js';
+import { ThreadFeel } from './seatFeel.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, emptyKeepMs, reportMs } = workerData;
 const clock = () => performance.now();
@@ -78,14 +79,18 @@ const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: gra
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
+const feel = new ThreadFeel();
 
 function join(id, { room, who, hello, kept = null }) {
   if (kept) rooms.offer(room, kept);
   let closed = false;
+  let seat = null;
   const conn = {
     send: (f) => {
       if (closed) return;
-      out.push(id, JSON.stringify(f), SENT);
+      const text = JSON.stringify(f);
+      out.push(id, text, SENT);
+      if (seat?.feel) seat.feel.bytes += text.length;
       soon();
     },
     close: (code, why) => {
@@ -96,7 +101,8 @@ function join(id, { room, who, hello, kept = null }) {
     },
     open: () => !closed && seats.has(id),
   };
-  seats.set(id, seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals }));
+  seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes, vitals, feel });
+  seats.set(id, seat);
 }
 
 function leave(id) {
@@ -133,6 +139,8 @@ startTicking(
         ` lines dropped ${dropped}`,
     );
     dropped = 0;
+    const felt = feel.line(`worker ${index}`, seats.values(), reportMs);
+    if (felt) say(felt);
   },
   clock,
   { after: builds.after, every: reportMs },

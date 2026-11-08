@@ -285,7 +285,8 @@ export class Walker {
 
 /** The world's mode as the shadow host reads it: a dungeon at the origin, a building turned as the server stands it and at no place. */
 export function modesOf(level) {
-  if (!level.interior) return { mode: 'dungeon', dungeonCtx: { actions: level.actions } };
+  // the server's foes frame lands on no dungeon here: a bot draws nothing
+  if (!level.interior) return { mode: 'dungeon', dungeonCtx: { actions: level.actions }, applyDungeonFoes: () => true };
   const [m0, m2, m8, m10] = level.interior.turn;
   const origin = [m0, 0, m2, 0, 0, 1, 0, 0, m8, 0, m10, 0, 0, 0, 0, 1];
   return { mode: 'interior', interiorCtx: { origin, actions: level.actions } };

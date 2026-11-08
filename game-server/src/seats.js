@@ -37,12 +37,20 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
  *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any, vt?: number },
  *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
- *   enforce?: boolean, foes?: boolean, vitals?: string }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
+ *   enforce?: boolean, foes?: boolean, vitals?: string, feel?: import('./seatFeel.js').ThreadFeel|null }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
  *   `foes` makes the server run a dungeon's foes, and the welcome says so. A hello that reports its health (`vt`) has it
  *   counted there (seatVitals.js), in the `vitals` mode; under `enforce` one that does not is seated without the foes.
+ *   `feel` is the thread's tally of what its seats feel (seatFeel.js), which sees every frame the seat is sent.
  */
-export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure' }) {
-  const seat = { account: who.s, name: who.n, send: conn.send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log };
+export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, log, clock, enforce = false, foes = false, vitals = 'measure', feel = null }) {
+  const own = feel?.seat(clock) ?? null;
+  const send = own
+    ? (frame) => {
+        own.sent(frame);
+        return conn.send(frame);
+      }
+    : conn.send;
+  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log, feel: own };
   const room = rooms.join(roomKey, seat);
   const home = homeOf(roomKey);
   seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {
@@ -78,7 +86,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     }
     const served = !!room.foes && !seat.unserved;
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
-    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
+    seat.send({ t: 'welcome', room: roomKey, hz: SIM_TICK_HZ, tick: room.tick, built: !!(level?.dungeon || level?.interior), stats, rt: 1, ...(enforce ? { enforce: true } : {}), ...(served ? { foes: true, loot: room.foes.key, ...(seat.lootServed ? { lb: 1 } : {}), ...vt } : {}) });
     if (served) room.foes.loot?.welcome(seat);
   });
   return seat;
@@ -109,8 +117,11 @@ function foesFor(rooms, seat, kind) {
  * closes that seat's socket alone, and the thread goes on for every other seat.
  */
 export function seatFrame(rooms, seat, text) {
+  const startedAt = seat.feel ? seat.feel.clock() : 0;
   try {
-    return readFrame(rooms, seat, text);
+    const out = readFrame(rooms, seat, text);
+    seat.feel?.judged(startedAt);
+    return out;
   } catch (e) {
     thrown.n++;
     const now = Date.now();
@@ -133,6 +144,7 @@ function readFrame(rooms, seat, text) {
   }
   if (!m || typeof m !== 'object') return seat.close(CLOSE_BAD_HELLO, 'not a frame');
   if (seat.left) return undefined;
+  seat.feel?.arrived(m.t);
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
