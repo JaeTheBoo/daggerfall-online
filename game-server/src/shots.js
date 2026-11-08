@@ -34,6 +34,7 @@ import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { rollAsSeat, rollAtSeat } from './seatRolls.js';
+import { strikeCtx } from './itemSpells.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -181,14 +182,16 @@ export class RoomShots {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, heardMs: nowMs };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
     }
-    // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent. The
-    // check is here, not at a shot, so rounds a foe or a take gave before the seat's first shot are kept.
+    // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent, and
+    // holds the pieces granted before it. The check is here, not at a shot, so a foe's or a take's gift before the
+    // seat's first shot is kept.
     if (s.roundsOf !== seat.sheet) {
       s.roundsOf = seat.sheet;
       s.arrows = null;
       s.spent = s.kept = 0;
+      s.pieces = null;
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -211,7 +214,11 @@ export class RoomShots {
     return null;
   }
 
-  /** The seat's bow for a shot naming `named`, made once while the seat names the same one. */
+  /**
+   * The seat's bow for a shot naming `named`, made once while the seat names the same one. Only the record's own bow of
+   * the named material casts its Cast When Strikes spells (`s.strikes`). One the record does not hold casts none, and
+   * that is logged once.
+   */
   _bow(seat, s, named) {
     const key = `${seat.sheetFrom ?? ''}:${named[0]}:${named[1]}`;
     if (s.named !== key || seat.sheet !== s.sheet) {
@@ -220,6 +227,8 @@ export class RoomShots {
       const dropped = { n: 0 };
       s.bow = shotBow(seat, named, dropped);
       if (dropped.n && s.malformed++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} holds a bow its record cannot roll, passed over`);
+      s.strikes = !!s.bow && seat.sheetFrom === 'record' && (s.bow.material ?? 0) === named[1];
+      if (s.bow && seat.sheetFrom === 'record' && !s.strikes && s.unheld++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} loosed a bow its record does not hold: no strike spell is cast`);
     }
     return s.bow;
   }
@@ -269,7 +278,7 @@ export class RoomShots {
       pull = kind.pull;
     }
     const off = !!shot.offHand && seat.sheetFrom === 'record' && holdsPair(seat.sheet);
-    const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs };
+    const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs, strikes: s.strikes };
     const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
     if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
     const summoned = !this._spend(seat, s, bow, shot.summoned);
@@ -338,6 +347,21 @@ export class RoomShots {
   }
 
   /**
+   * A piece the room granted a seat that casts a spell when used (loot.js _grant), as granted: its id, its enchantments
+   * and its condition. The record holds none of it until it saves, so it is kept as the granted rounds are, by
+   * character, until the seat's sheet changes or the room forgets the character.
+   */
+  tookPiece(seat, piece) {
+    const s = this._seat(seat, this.room.nowMs);
+    (s.pieces ??= new Map()).set(piece.uid, piece);
+  }
+
+  /** The piece with id `uid` the room granted the seat (`tookPiece`), or null. */
+  grantedPiece(seat, uid) {
+    return this._seat(seat, this.room.nowMs).pieces?.get(uid) ?? null;
+  }
+
+  /**
    * A shaft's round, from the real rounds the seat's record began with, the arrows foes' shafts gave it since and the
    * rounds the room granted it.
    * Answers whether it spent one: only such a shaft may lodge. A seat with no record spends none. A round the client
@@ -357,12 +381,13 @@ export class RoomShots {
 
   /**
    * A seat's shot on a foe: the client's roll on the seat's sheet, with its martial path (seatRolls.js), weighed by its
-   * technique, landed as a blow, its arrow lodged as the client lodges one. A Piercing Shot flies on until it has
-   * struck its number (techniquePierces). A seat that left lands nothing.
+   * technique, landed as a blow, its arrow lodged as the client lodges one. A hit casts the bow's Cast When Strikes
+   * spells, as DFU's shaft strikes with its bow, where the record holds that bow (`_bow`). A Piercing Shot flies on
+   * until it has struck its number (techniquePierces). A seat that left lands nothing.
    */
   _shotHit(flight, kind, foe) {
     if (kind !== 'foe') return true;
-    const { seat, weapon, fast, pull, off, summoned, drawMs, technique } = flight.data;
+    const { seat, weapon, fast, pull, off, summoned, drawMs, technique, strikes } = flight.data;
     if (seat.left) return true;
     const room = this.room;
     seat.sheet ??= stockSheet();
@@ -376,6 +401,7 @@ export class RoomShots {
         back: feet ? isBackFacing(foe.ai.yaw, foe.ai.feet, feet) : false,
         weaponAnimTime: drawMs,
         rolls: room.rolls,
+        enchantCtx: strikes ? strikeCtx(room.spells, seat, foe) : null,
       }),
     );
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));

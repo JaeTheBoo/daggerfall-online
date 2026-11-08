@@ -8,7 +8,7 @@ import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
 import { equipTableOf } from '../../src/systems/equip.js';
-import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { itemEnchantments, ENCHANTMENT_TYPES, DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { servedRecord } from '../../src/systems/ownPowers.js';
 import { pickTouchTarget, sweepFoes, sphereOverlapsCapsule, EXPLOSION_RADIUS, TOUCH_RANGE, PLAYER_BODY_RADIUS } from '../../src/systems/spellcast.js';
 import { castingLevel } from '../../src/systems/mentorMode.js';
@@ -26,6 +26,7 @@ import { take } from './bucket.js';
 import { stockSheet } from './character.js';
 import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
+import { usedItem, liveTrap } from './itemSpells.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -108,6 +109,8 @@ export class RoomSpells {
     this.held = new Set();
     this.minute = 0;
     this.roundAt = -Infinity;
+    /** Each Soul Trap a seat's spell laid, by its effect: the seat the soul goes to when the foe dies (`fell`). */
+    this.traps = new WeakMap();
   }
 
   /**
@@ -120,7 +123,7 @@ export class RoomSpells {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [], mirror: { chance: 0, until: -Infinity }, unreflected: 0, heardMs: nowMs };
+      s = { bank: { n: CAST_BANK, at: nowMs }, sheet: null, magicka: 0, cast: 0, landed: 0, refused: 0, short: 0, past: 0, sent: [], mirror: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -148,16 +151,19 @@ export class RoomSpells {
    * must come no quicker than the cast floor allows, and its cost is spent from the record's magicka. A cast past
    * what the meter holds is counted and logged, not refused. Self lands nothing here, nor a touch whose frame says it
    * met a body the server does not run (`o`). Touch and area land now, and a missile goes to the flight core. Each
-   * landing of one cast shares one token, `{ cost }`, as the client's release does. Answers `{ landed }`, `{ flew }`
-   * or `{ refused }`.
+   * landing of one cast shares one token, `{ cost }`, as the client's release does. An item's cast names its piece
+   * (`it`): the record, or the room's grant since, must hold that piece with that Cast When Used spell, and the cast is
+   * free (`_use`). Answers `{ landed }`, `{ flew }` or `{ refused }`.
    */
   cast(seat, cast, nowMs = this.room.nowMs) {
     const s = this._seat(seat, nowMs);
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return this._refuse(s, 'no body');
+    const item = cast.it ? usedItem(seat.sheet, cast.it, (uid) => this.room.shots?.grantedPiece(seat, uid)) : null;
+    if (cast.it && !(item && this.book?.get(cast.it.s))) return this._unheld(seat, s);
     const book = seat.sheet?.spells;
-    let spell = bookSpell(book, cast.k, cast.h);
-    const place = spell ? book.indexOf(spell) : cast.k;
+    let spell = item ? this.book.get(cast.it.s) : bookSpell(book, cast.k, cast.h);
+    const place = item ? -1 : spell ? book.indexOf(spell) : cast.k;
     const carried = !spell && servedRecord(seat.sheet);
     if (carried) spell = carriedSpell(cast, cast.h, this.book, seat.sheet);
     if (!spell) return this._refuse(s, 'not in the book');
@@ -165,7 +171,7 @@ export class RoomSpells {
     if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
-    const token = { cost: this._spend(seat, s, spell) };
+    const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, s, spell) };
     s.cast++;
     const level = castingLevel(seat.sheet);
     const eye = this._eye(m.pos, cast.e);
@@ -225,6 +231,24 @@ export class RoomSpells {
     return cost;
   }
 
+  /**
+   * An item's cast, free of magicka: its use comes off the seat's meter of that piece, which starts at the piece's
+   * condition in the record or as granted, as CastWhenUsed.cs spends DURABILITY_LOSS_ON_USE a use. A use past that is
+   * counted and logged, not refused: a repair since the save is not in the record. Answers the cast's cost, 0.
+   */
+  _use(seat, state, item) {
+    const left = state.uses.get(item) ?? (Number.isFinite(item.currentCondition) ? item.currentCondition : 0);
+    if (left <= 0 && state.worn++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} used ${item.shortName ?? item.name ?? 'an item'} past its record's condition`);
+    state.uses.set(item, Math.max(0, left - DURABILITY_LOSS_ON_USE));
+    return 0;
+  }
+
+  /** An item's cast from a piece neither the record nor the room's grant holds: refused, counted and logged once. */
+  _unheld(seat, state) {
+    if (state.unheld++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast from an item its record does not hold`);
+    return this._refuse(state, 'an item its record does not hold');
+  }
+
   /** The eye a cast leaves from: the client's when it stands near the believed body's with no wall between, else the believed body's. */
   _eye(feet, e) {
     const eye = [feet[0], feet[1] + EYE_HEIGHT, feet[2]];
@@ -279,10 +303,32 @@ export class RoomSpells {
     });
     if (r?.pacify && !f.entity.pacifyImmune) f.ai.isHostile = false;
     if (r?.drained) f.drainBy = seat;
+    const trap = r?.trapAlert === 'trapActive' ? liveTrap(f.entity) : null;
+    if (trap) this.traps.set(trap, seat);
     if (r?.reflected && place >= 0) seat.send?.({ t: 'harm', i: f.i, dmg: 0, bk: place, bh: bookKey(spell), sl: level, ...(f.enc ? { xs: 1 } : {}) });
     this._gain(seat, gain);
     this._hold(f, seat);
     return r;
+  }
+
+  /**
+   * A seat's weapon's Cast When Strikes spell on `foe`, as its blow or shot lands (itemSpells.js strikeCtx). It lands
+   * as the seat's spell does, saves rolled (CastWhenStrikes.cs AssignBundle), at the record's level, as the client's
+   * strike casts it. It names no place in the book, so one the foe reflects goes back to no one.
+   */
+  strikeSpell(seat, foe, spell) {
+    this._seat(seat, this.room.nowMs).struck++;
+    return this._strike(foe, seat, spell, seat.sheet?.level ?? 1);
+  }
+
+  /**
+   * Whose Soul Trap `foe` held as it fell, and its chance, for its record's `j` and `q` (foes.js `_record`): the
+   * seat whose spell laid it, whoever struck the last blow. That seat's client rolls the trap against its own pack.
+   */
+  fell(foe) {
+    const trap = liveTrap(foe.entity);
+    foe.trapBy = (trap && this.traps.get(trap)) ?? null;
+    foe.trapQ = foe.trapBy ? Math.max(0, Math.min(100, Math.trunc(Number(trap.chance) || 0))) : 0;
   }
 
   /** What a landing gave its caster, as one `gain` frame: health, fatigue and magicka, and a rider's bundle by its path. */
@@ -568,6 +614,6 @@ export class RoomSpells {
   /** A seat's casts in this room, for its leave line, or '' for a seat that cast none. */
   summary(seat) {
     const s = this.seats.get(casterKeyOf(seat));
-    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}` : '';
+    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.short ? `, ${s.short} past the record's magicka` : ''}${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}${s.struck ? `, ${s.struck} strike spells` : ''}${s.unheld ? `, ${s.unheld} from an item its record does not hold` : ''}${s.worn ? `, ${s.worn} past an item's condition` : ''}` : '';
   }
 }

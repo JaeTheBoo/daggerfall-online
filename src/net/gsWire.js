@@ -205,17 +205,46 @@ export function carriedPart(/** @type {any} */ spell) {
   return readCarried(made) ? { m: made } : {};
 }
 
+/** No pack holds this many pieces. */
+export const GS_PACK_MAX = 0xffff;
+/** A valuable piece's id (itemLaw.js ITEM_UID_RE). */
+const ITEM_ID = /^[0-9a-f]{16}$/;
+
 /**
- * @typedef {{ n: number, k: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried }} GsCast
+ * @typedef {{ u: string, s: number } | { p: number, s: number }} GsUsed
+ * The piece an item's cast came from: `u` its id, or `p` its place in the pack when it has none, and `s` the spell its
+ * Cast When Used enchantment casts.
+ */
+
+/** A used item's `it` part: its id, else its place in `items`, and its spell's index. Null for a piece not in the pack. */
+export function usedPart(/** @type {any[]|null|undefined} */ items, /** @type {any} */ item, /** @type {any} */ spell) {
+  if (!item || !(count(spell?.index) && spell.index < GS_SPELL_INDEX_MAX)) return null;
+  if (typeof item.uid === 'string' && ITEM_ID.test(item.uid)) return { u: item.uid, s: spell.index };
+  const place = Array.isArray(items) ? items.indexOf(item) : -1;
+  return place >= 0 && place < GS_PACK_MAX ? { p: place, s: spell.index } : null;
+}
+
+/** A cast's `it` part as the server takes it, or null: an id or a place, never both, and the spell's index. @returns {GsUsed|null} */
+function readUsed(/** @type {any} */ part) {
+  if (!part || typeof part !== 'object' || !(count(part.s) && part.s < GS_SPELL_INDEX_MAX) || (part.u == null) === (part.p == null)) return null;
+  if (part.u != null) return typeof part.u === 'string' && ITEM_ID.test(part.u) ? { u: part.u, s: part.s } : null;
+  return count(part.p) && part.p < GS_PACK_MAX ? { p: part.p, s: part.s } : null;
+}
+
+/**
+ * @typedef {{ n: number, k?: number, h: number, e: number[]|null, d: number[], o?: true, s?: number, m?: GsCarried, it?: GsUsed }} GsCast
  * A spell this player released, as its `cast` frame carries it: its number `n`, its place `k` in the book and its key
  * `h` (spellKey), the eye `e` it left from and the aim `d`, made a unit here. `o` says a touch met a body the server
- * does not run. The server finds the spell in the record's book. A spell bought or made since the record was saved
- * is not there yet, so the frame carries it too (carriedPart): `s` a stock spell's index, or `m` a made spell.
+ * does not run. A spell bought or made since the record was saved is not in its book, so the frame carries it too
+ * (carriedPart): `s` a stock spell's index, or `m` a made spell. An item's spell names its piece, `it`, in their place.
  */
 
 /** A `cast` frame as the server takes it, or null for anything malformed. @returns {GsCast|null} */
 export function readGsCast(/** @type {any} */ frame) {
-  if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX || !count(frame.k) || frame.k >= GS_BOOK_MAX || !uint32(frame.h)) return null;
+  if (!frame || !count(frame.n) || frame.n > GS_CAST_N_MAX || !uint32(frame.h)) return null;
+  const it = frame.it == null ? null : readUsed(frame.it);
+  if (frame.it != null && (!it || frame.k != null || frame.s != null || frame.m != null)) return null;
+  if (!it && !(count(frame.k) && frame.k < GS_BOOK_MAX)) return null;
   const aim = frame.d;
   if (!Array.isArray(aim) || aim.length !== 3 || !aim.every(finite)) return null;
   const len = Math.hypot(aim[0], aim[1], aim[2]);
@@ -227,7 +256,7 @@ export function readGsCast(/** @type {any} */ frame) {
   const made = frame.m == null ? null : readCarried(frame.m);
   if (frame.m != null && !made) return null;
   /** @type {GsCast} */
-  const cast = { n: frame.n, k: frame.k, h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
+  const cast = { n: frame.n, ...(it ? { it } : { k: frame.k }), h: frame.h, e: e ? e.slice() : null, d: [aim[0] / len, aim[1] / len, aim[2] / len] };
   if (frame.o === 1) cast.o = true;
   if (frame.s != null) cast.s = frame.s;
   if (made) cast.m = made;

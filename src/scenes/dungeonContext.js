@@ -5027,8 +5027,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // GRANT0 (bible/11-Multiplayer/Spawn-Grants.md section 8): a spell its kind casts at its owner's level (a copy is
         // built at MINE), never from a paralysed copy - the record named any spell in SPELLS.STD (the street's AUDIT WORLD6b-iii(a) B1/A4)
         // The game server lands its foes' spells by a `harm` frame (servedFoeBlow): its stream's cast is the one-shot, and a missile drawn.
-        const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
-        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
+        const sp = !gsRollsFoe(f, _foesFrom, isRoomFoe) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
+        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom, isRoomFoe) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
         p.cast = null;
       }
     } else { f.ai.moving = false; f.ai.hurtKnock = false; }
@@ -5759,8 +5759,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (r.d === 1 && !f.dead && r.v != null && r.v === (opts.selfId?.() ?? null)) sayEnemyDied((l) => hudText.add(l), f.mobileType, f.entity);
     // STRIKE-SHARED: MY SOUL TRAP WAS ON IT AS IT FELL - the soul is mine to roll for, into my own pack, as
     // EnemyEntity.AttemptSoulTrap rolls it at the kill (the gate court's own arm, WBX7), with no tether: the foe fell on
-    // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked.
-    if (r.d === 1 && !f.dead && r.j !== undefined && f._trapSent && r.j === (opts.selfId?.() ?? null)) {
+    // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked - or
+    // on a foe the game server runs, which lays my cast's trap there and names me itself.
+    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null)) {
       f._trapSent = false;
       const res = attemptSoulTrap({ activeEffects: [{ kind: 'soulTrap', chance: r.q }] }, f.mobileType, playerEntity.items ?? [], Math.random());
       if (res.alert && SOUL_TRAP_TEXT[res.alert]) hudText.add(SOUL_TRAP_TEXT[res.alert]);

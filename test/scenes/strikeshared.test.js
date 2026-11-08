@@ -187,7 +187,7 @@ test('STRIKE-SHARED: the dungeon twin and the hosts, by source - the same field 
   assert.match(d, /const hs = f\.dead \? null : hitSpellOf\(data\);\n\s*if \(hs\) \{\n\s*magic\.applySpellToFoe\(hs\.spell, hs\.level, f, \{ entity: \{ level: hs\.level \} \}, \{ peerCaster: id \}, \{\n\s*\.\.\.foeSinks\(f\),\n\s*hurt: \(n, o\) => damageFoe\(f, bossStrikeAt\(f\.entity, n, 'spell', null, o\?\.element \?\? null, !!o\?\.whole, null\), null, null, \{ fromPlayer: true, peer: true, peerId: id, kind: 'spell', whole: !!o\?\.whole, element: o\?\.element \?\? null \}\),/, 'landPeerBlow lands it with the striker\'s provenance');   // PIN MOVED (AUDIT WORLD-EVENTS L2-1): and its element, resisted at the owner for the peer
   assert.match(d, /const trap = _peerTrap \? \{ allowDeath: true \} : attemptSoulTrap\(foe\.entity/);   // PIN MOVED (RPT1026-FIGHTS TRAP-TO-OWNER): the runner's own trap read whoever struck
   assert.match(d, /r\.j = f\._trapBy; r\.q = f\._trapQ \| 0;/);
-  assert.match(d, /if \(r\.d === 1 && !f\.dead && r\.j !== undefined && f\._trapSent && r\.j === \(opts\.selfId\?\.\(\) \?\? null\)\) \{/);
+  assert.match(d, /if \(r\.d === 1 && !f\.dead && r\.j !== undefined && \(f\._trapSent \|\| \(f\._ownFrom \?\? _foesFrom\) === GS_FOE_OWNER\) && r\.j === \(opts\.selfId\?\.\(\) \?\? null\)\) \{/);
   assert.match(d, /spellToOwner: \(f, record, level\) => spellToOwner\(f, record, level\),/, 'the standalone host\'s enchant ctx');
   assert.match(d, /\n\s*spellToOwner,   \/\/ STRIKE-SHARED/, 'on the context\'s API');
   const w = rd('src/scenes/world.js');

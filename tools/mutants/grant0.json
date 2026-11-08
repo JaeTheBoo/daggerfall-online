@@ -92,8 +92,8 @@
   {
     "name": "GRANT0-dungeon-cast-any-spell",
     "file": "src/scenes/dungeonContext.js",
-    "old": "const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (",
-    "new": "const sp = !gsRollsFoe(f, _foesFrom) && f._pupMine ? (",
+    "old": "const sp = !gsRollsFoe(f, _foesFrom, isRoomFoe) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (",
+    "new": "const sp = !gsRollsFoe(f, _foesFrom, isRoomFoe) && f._pupMine ? (",
     "why": "a peer's cast from the whole spell table again",
     "tests": [
       "test/scenes/grant0_reader.test.js"

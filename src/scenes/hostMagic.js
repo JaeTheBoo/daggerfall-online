@@ -539,6 +539,9 @@ export function createPlayerMagic({
   const setPending = (on) => { pendingClickCast = !!on; tellCastPending(pendingClickCast); };
   let readiedSpell = null;
   let readiedFree = false;   // readySpellDoesNotCostSpellPoints (magic-8)
+  // The piece a free ready came from, with its spell (bundle.CastByItem): a game server lands the release only when
+  // its record holds that piece, so the `cast` names it. Read only while the same spell stands readied and free.
+  let readiedItem = null;
   // AUDIT 58: readySpellCastingCost (EntityEffectManager.cs:61). The
   // spell is PRICED ONCE, at the ready (:326-328
   // `readySpellCastingCost = spellPointCost;`), and CastReadySpell
@@ -1217,7 +1220,7 @@ export function createPlayerMagic({
       return done(true);
     }
     const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
-    servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet));   // the game server is told of the release; the spend and the draw stay here
+    servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet), readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
     if (sp.rangeType === 0) {
       // S7: CasterOnly applies to SELF (Balyna's Balm heals) - no
@@ -1384,7 +1387,7 @@ export function createPlayerMagic({
    *  (:315 gates SilenceCheck on !noSpellPointCost) and the cost.
    *  Answers as SetReadySpell does (AUDIT CONTRIB H3): true when the spell
    *  is in hand or cast, false when a gate refused it. */
-  function readySpell(sp, { free = false } = {}) {
+  function readySpell(sp, { free = false, item = null } = {}) {
     const prevArm = _lastArm; _lastArm = null;   // GIFT-QUIET: a ready that arms nothing ends the arm
     if (pendingClickCast) setPending(false);   // AUDIT SPELL-HAND L4-6: a press waiting on a blow was the last spell's - never this one's
     if (barredHere()) return false;   // HOME-MAGIC: before every other gate, a free ready's too (an item's spell)
@@ -1407,6 +1410,7 @@ export function createPlayerMagic({
     }
     readiedSpell = sp;
     readiedFree = free;
+    readiedItem = free && item ? { sp, item } : null;
     readiedCost = spellPointCost;
     mwFx.prepare(sp);   // MW-SPELLFX1: its visuals load while it waits, so the cast is not a frame late
     onNewReadySpell?.(sp);   // :348 - after the assignment, before the CasterOnly instant cast
@@ -1933,10 +1937,12 @@ export function createPlayerMagic({
     handReadyTo(other) {
       if (!readiedSpell || !other?.takeReady) return false;
       other.takeReady({ sp: readiedSpell, free: readiedFree, cost: readiedCost, pending: pendingClickCast });   // AUDIT SPELL-HAND L4-6: a press waiting on a blow crosses with its spell
+      other.takeItem?.(readiedItem);   // and an item's ready with its piece
       readiedSpell = null; readiedFree = false; readiedCost = 0; pendingClickCast = false;
       return true;
     },
     takeReady({ sp = null, free = false, cost = 0, pending = false } = {}) { readiedSpell = sp; readiedFree = !!sp && !!free; readiedCost = sp ? cost : 0; setPending(!!sp && !!pending); },
+    takeItem(ready) { readiedItem = readiedFree && ready?.sp === readiedSpell ? ready : null; },
     allyInReach,   // AUDIT ALLY-CAST A5: the plaque's question, answered by THIS engine's pick and collider
     setReadiedByIndex(index, spellsByIndex) {
       // S1: a MADE spell has no SPELLS.STD index (it carries a
