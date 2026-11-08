@@ -271,7 +271,9 @@ export function ownModeRefusal(text) {
   const known = words.every(([g, m, ...rest]) =>
     rest.length ? false : m === undefined ? OWN_MODES.includes(g) : OWN_GROUPS.includes(g) && OWN_MODES.includes(m),
   );
-  return known ? null : `ownMode is ${OWN_MODES.join(' or ')}, or group:mode pairs between commas (${OWN_GROUPS.join(', ')})`;
+  return known
+    ? null
+    : `ownMode is ${OWN_MODES.join(' or ')}, or group:mode pairs between commas (${OWN_GROUPS.join(', ')})`;
 }
 
 /**
