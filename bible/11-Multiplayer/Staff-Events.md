@@ -60,7 +60,8 @@ blow past `PEER_HIT_DMG_MAX` lands at that cap on it, and its health is said on 
 A peer's copy is held to the event's health, not a plain elite's (`staffBossBound`).
 
 **The reward.** At the boss's first fall the cell pays (`server/src/staffEvents.js` `payReward`). Every account with
-`STAFF_EVENT_EARN_KILLS` kills of its own earns, once an event (`staffEventEarned`). The board is the top
+`STAFF_EVENT_EARN_KILLS` kills of its own earns, once an event (`staffEventEarned`). The moderator who staged a toybox
+event (`nr`) never earns and holds no place (`Toybox.md`). The board is the top
 `STAFF_EVENT_BOARD_MAX` by kills (`staffEventBoard`). Each earner gets a receipt signed with the relay's key
 (`src/net/staffEvent/staffEventReceipt.js`). The spoils are rolled on the device off the receipt's seed into the pack,
 from `STAFF_SPOILS_TABLE` (`src/systems/staffEventSpoils.js`): gold by level and a Magic-or-better piece for every

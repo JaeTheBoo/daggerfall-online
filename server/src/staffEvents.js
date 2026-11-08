@@ -52,6 +52,7 @@ import {
   staffEventBegun,
   TB_DRAGON,
   TB_INVASION,
+  staffEventForGame,
 } from '../../src/net/staffEvent/staffEventLaw.js';
 import { isToyboxEvent } from '../../src/net/staffEvent/toyboxEvent.js';
 import { mintStaffReceipt } from '../../src/net/staffEvent/staffEventReceipt.js';
@@ -111,8 +112,8 @@ async function saveBook(room) {
     console.warn('[sev] write', /** @type {any} */ (e)?.message ?? e);
   }
 }
-/** The book as the game hears it. @param {any[]} l */
-const bookFrame = (l) => JSON.stringify({ t: 'sev', k: 'ev', l });
+/** The book as the game hears it, with no moderator's account in it. @param {any[]} l */
+const bookFrame = (l) => JSON.stringify({ t: 'sev', k: 'ev', l: l.map(staffEventForGame) });
 /** The book as a socket's game hears it: a game whose hello did not say it reads a toybox event's fields (`tb`) hears
  *  none, since it reads one as a plain staff event and stands its monsters the moment it is staged. @param {any} attachment @param {any[]} book */
 export const bookFor = (attachment, book) =>

@@ -5,7 +5,7 @@
 import { PIXEL_FONT_CSS, PIXEL_TEXT_SHADOW } from '../pixelifyFive.js';
 import { STAFF_TAG_COLORS } from '../staffTags.js';
 import { capturePointer, releasePointer } from '../pointerCapture.js';
-import { TOYBOX_OPTIONS, TOYBOX_ONLINE_ONLY } from '../../systems/toybox/toyboxLaw.js';
+import { TOYBOX_OPTIONS, TOYBOX_ONLINE_ONLY, TOYBOX_DEV_ONLY, TOYBOX_DEV_ONLY_TIP } from '../../systems/toybox/toyboxLaw.js';
 
 export const TOYBOX_PANEL_CSS =
   `position:fixed;z-index:37;box-sizing:border-box;${PIXEL_FONT_CSS}font-size:13px;color:${STAFF_TAG_COLORS.plain};` +
@@ -176,18 +176,20 @@ export function createToyboxWindow({ doc, win = doc.defaultView ?? globalThis, o
     },
     close,
     isOpen: () => shown,
-    /** Lights the toggles that are on and greys the online-only options offline. Writes only on a change.
-     *  @param {{ lit: Record<string, boolean>, online: boolean }} s */
-    paint({ lit, online }) {
-      const key = JSON.stringify([TOYBOX_OPTIONS.map((option) => !!lit?.[option.id]), !!online]);
+    /** Lights the toggles that are on, greys the online-only options offline and greys the developers' options for
+     *  anyone else (`dev` false). Writes only on a change.
+     *  @param {{ lit: Record<string, boolean>, online: boolean, dev?: boolean }} s */
+    paint({ lit, online, dev = true }) {
+      const key = JSON.stringify([TOYBOX_OPTIONS.map((option) => !!lit?.[option.id]), !!online, !!dev]);
       if (key === painted) return;
       painted = key;
       for (const option of TOYBOX_OPTIONS) {
+        const notMine = !dev && TOYBOX_DEV_ONLY.includes(option.id);
         const off = !online && TOYBOX_ONLINE_ONLY.includes(option.id);
         paintToyButton(/** @type {HTMLButtonElement} */ (buttons.get(option.id)), {
           lit: option.toggle && !!lit?.[option.id],
-          disabled: off,
-          tip: off ? TOYBOX_OFFLINE_TIP : '',
+          disabled: notMine || off,
+          tip: notMine ? TOYBOX_DEV_ONLY_TIP : off ? TOYBOX_OFFLINE_TIP : '',
         });
       }
     },

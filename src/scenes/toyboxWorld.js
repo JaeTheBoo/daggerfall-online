@@ -5,7 +5,7 @@
 import { createToyboxHost } from './toyboxHost.js';
 import { createItemForge } from '../ui/toybox/itemForge.js';
 import { createOfflineCommandBar } from '../ui/offlineCommandBar.js';
-import { parseToyboxCommand, mayToybox, TOYBOX_GLYPH } from '../systems/toybox/toyboxLaw.js';
+import { parseToyboxCommand, mayToybox, isToyboxDeveloper, TOYBOX_GLYPH } from '../systems/toybox/toyboxLaw.js';
 import { setStaffPowers, staffPowers } from '../characters/playerEntity.js';
 import { ghostOn, setGhost, setGhostSend } from '../systems/toybox/toyboxGhost.js';
 import { toyboxGrant, toyboxGrantText } from '../net/toyboxGrant.js';
@@ -157,7 +157,7 @@ export function createToyboxWorld(w) {
     /** Each frame: the local runner's clock offline; and the powers go when the developer glyph does. */
     frame() {
       if (!isOnline()) local.tick();
-      if (!mayToybox(glyphs()) && (ghostOn() || staffPowers().noclip)) {
+      if (!isToyboxDeveloper(glyphs()) && (ghostOn() || staffPowers().noclip)) {
         setGhost(false);
         setStaffPowers({ noclip: false });
       }

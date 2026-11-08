@@ -11,7 +11,12 @@ import {
   TOYBOX_EVENT_WAIT_MS,
   TOYBOX_EVENT_WAIT_OFFLINE_MS,
   DRAGON_ATTACK_RUN_MS,
+  TOYBOX_DEV_ONLY,
+  mayToyboxOption,
+  isToyboxDeveloper,
+  toyboxEventAllowance,
 } from '../../src/systems/toybox/toyboxLaw.js';
+import { startToyboxEvent, TOYBOX_EVENT_LIMIT } from '../../src/net/toyboxEvents.js';
 import { DRAGON_STAY_MS } from '../../src/net/dragon/dragonLaw.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 
@@ -64,4 +69,31 @@ test('the waits and the dragon attack\'s run: offline a minute, online ten; the 
   assert.equal(TOYBOX_EVENT_WAIT_OFFLINE_MS, 60_000);
   assert.equal(TOYBOX_EVENT_WAIT_MS, 600_000);
   assert.equal(DRAGON_ATTACK_RUN_MS, DRAGON_STAY_MS);
+});
+
+test('the tools of developers: a moderator may use the events alone, a developer every option, anyone else none (mutants: a tool left to a moderator; an event kept from one)', () => {
+  assert.deepEqual([...TOYBOX_DEV_ONLY].sort(), ['ghost', 'invincible', 'item', 'noclip', 'summon', 'teleport']);
+  assert.ok(TOYBOX_DEV_ONLY.every((id) => TOYBOX_OPTIONS.some((option) => option.id === id)));
+  for (const option of TOYBOX_OPTIONS) {
+    assert.equal(mayToyboxOption(option.id, ['dev']), true, option.id);
+    assert.equal(mayToyboxOption(option.id, ['mod']), !TOYBOX_DEV_ONLY.includes(option.id), option.id);
+    assert.equal(mayToyboxOption(option.id, ['dm', 'laurel']), false, option.id);
+  }
+  assert.deepEqual([isToyboxDeveloper(['mod', 'dev']), isToyboxDeveloper(['mod']), isToyboxDeveloper('dev')], [true, false, false]);
+});
+
+test('the daily allowance: the variable when it is a whole number, else 5 invasions and 2 dragon attacks (mutants: a default changed; a bad variable read)', () => {
+  assert.deepEqual([toyboxEventAllowance('invasion', {}), toyboxEventAllowance('dragon', {})], [5, 2]);
+  assert.deepEqual([toyboxEventAllowance('invasion', { INVASION_DEV_ALLOWANCE: ' 9 ' }), toyboxEventAllowance('dragon', { DWEOMER_DRAGON_ALLOWANCE: '0' })], [9, 0]);
+  for (const bad of ['', '-1', '2.5', 'many', null]) assert.equal(toyboxEventAllowance('dragon', { DWEOMER_DRAGON_ALLOWANCE: bad }), 2, String(bad));
+  assert.equal(toyboxEventAllowance('dragon', { INVASION_DEV_ALLOWANCE: '9' }), 2, 'each kind reads its own');
+  assert.equal(toyboxEventAllowance('raid', {}), 0);
+});
+
+test('a spent allowance says "Limit has been reached today." on the popup (mutant: the refusal word shown)', async () => {
+  const city = { rg: 17, loc: 0, px: 207, py: 213, nm: 'Daggerfall', ct: 1 };
+  const got = await startToyboxEvent({ kind: 'dragon', city }, { online: () => true, relayOk: () => true, post: async () => ({ ok: false, error: TOYBOX_EVENT_LIMIT }) });
+  assert.deepEqual(got, { ok: false, error: 'Limit has been reached today.' });
+  const other = await startToyboxEvent({ kind: 'dragon', city }, { online: () => true, relayOk: () => true, post: async () => ({ ok: false, error: 'event-full' }) });
+  assert.deepEqual(other, { ok: false, error: 'event-full' });
 });

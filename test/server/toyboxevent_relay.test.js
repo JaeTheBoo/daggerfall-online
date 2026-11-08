@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   takeStaffEventOrder, takeStaffEventLaw, staffEventWord, staffBookInternal, staffTellInternal, staffCallInternal,
-  SEV_INTERNAL_BOOK, SEV_INTERNAL_TELL, SEV_INTERNAL_CALL,
+  SEV_INTERNAL_BOOK, SEV_INTERNAL_TELL, SEV_INTERNAL_CALL, sayStaffBook,
 } from '../../server/src/staffEvents.js';
 import { SOCIAL_ROOM, worldRoom, PIXEL_UNITS, SAFE_LAW_PATH } from '../../src/net/wire.js';
 import { toyboxStaffEvent, INVASION_METER } from '../../src/net/staffEvent/toyboxEvent.js';
@@ -67,8 +67,8 @@ test('TOYBOX RELAY: the hub keeps an invasion\'s fields; its cell counts no word
 
 // ═══ THE ACCOUNT SERVICE ═══
 const RELAY = 'https://relay.example' + SAFE_LAW_PATH;
-async function stand() {
-  const s = await standService({ DEVELOPER_HANDLES: 'SirMcMobdon', RELAY_LAW_URL: RELAY });
+async function stand(env = {}) {
+  const s = await standService({ DEVELOPER_HANDLES: 'SirMcMobdon', RELAY_LAW_URL: RELAY, ...env });
   const R = relay();
   R.hub._loadKey = async () => {};
   R.hub._verifyKey = s.identityPublic;
@@ -79,7 +79,7 @@ async function stand() {
     door.pushed++;
     const said = await takeStaffEventLaw(R.hub, JSON.parse(init.body).order, Date.now());
     // an older relay: it keeps the event and drops the fields its law does not know
-    if (door.strip && said.l) said.l = said.l.map(({ tb, fm, go, ...e }) => e);
+    if (door.strip && said.l) said.l = said.l.map(door.strip === 'nr' ? ({ nr, ...e }) => e : ({ tb, fm, go, ...e }) => e);
     return Response.json(said.ok ? said : { ...said, error: 'not taken' }, { status: said.ok ? 200 : 409 });
   };
   const dev = await s.registered('SirMcMobdon');
@@ -121,6 +121,72 @@ test('TOYBOX ROUTE: a developer\'s game session stages an invasion and a dragon 
     r = await s.call(DEV_EVENT_PATH, { kind: 'dragon', city: BAY }, s.dev.secret);
     assert.deepEqual([r.status, r.body], [409, { error: 'event-relay-old' }]);
     assert.equal(s.R.hub._sevBook.length, 2, 'ended at the hub');
+  } finally {
+    s.restore();
+  }
+});
+
+test('TOYBOX ALLOWANCE: the invasions and dragon attacks of moderators a day, server-wide; a developer has none; every staging kept in user_ran_events; a failed one counts nothing (mutants: no allowance; a developer counted; a failed staging counted)', async () => {
+  const s = await stand({ MODERATOR_HANDLES: 'Moira', INVASION_DEV_ALLOWANCE: '1' });
+  try {
+    const mo = await s.registered('Moira');
+    const stage = (who, body) => s.call(DEV_EVENT_PATH, body, who.secret);
+    const dragon = { kind: 'dragon', city: PAST };
+    const invasion = { kind: 'invasion', city: BAY, family: 'orcs' };
+    let r = await stage(mo, dragon);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    // a relay that drops the moderator's account would pay them: the event is ended there, and counts nothing
+    s.door.strip = 'nr';
+    r = await stage(mo, { ...dragon, city: BAY });
+    assert.deepEqual([r.status, r.body], [409, { error: 'event-relay-old' }]);
+    s.door.strip = false;
+    r = await stage(mo, { ...dragon, city: BAY });
+    assert.equal(r.status, 200, 'the failed staging spent none of the two');
+    const pushed = s.door.pushed;
+    r = await stage(mo, dragon);
+    assert.deepEqual([r.status, r.body], [429, { error: 'event-limit' }], 'the third dragon attack of the day');
+    assert.equal(s.door.pushed, pushed, 'refused before the relay is asked');
+    r = await stage(mo, invasion);
+    assert.equal(r.status, 200, 'the variable of the service sets one invasion');
+    r = await stage(mo, invasion);
+    assert.deepEqual([r.status, r.body], [429, { error: 'event-limit' }]);
+    r = await stage(s.dev, invasion);
+    assert.equal(r.status, 200, 'a developer is never refused for it');
+    const rows = s.raw.prepare('SELECT account, role, kind, place, state FROM user_ran_events ORDER BY rowid').all().map((x) => ({ ...x }));
+    assert.deepEqual(rows, [
+      { account: mo.id, role: 'moderator', kind: 'dragon', place: 'Mournhold', state: 'staged' },
+      { account: mo.id, role: 'moderator', kind: 'dragon', place: 'Daggerfall', state: 'failed' },
+      { account: mo.id, role: 'moderator', kind: 'dragon', place: 'Daggerfall', state: 'staged' },
+      { account: mo.id, role: 'moderator', kind: 'invasion', place: 'Daggerfall', state: 'staged' },
+      { account: s.dev.id, role: 'developer', kind: 'invasion', place: 'Daggerfall', state: 'staged' },
+    ]);
+    const limits = s.raw.prepare('SELECT outcome, detail FROM staff_audit WHERE act = ?').all(DEV_EVENT_ACT).filter((x) => x.detail.includes('event-limit'));
+    assert.equal(limits.length, 2, 'each refusal audited');
+    // a new UTC day: yesterday's count is spent no more (the full book refuses it now, past the allowance)
+    s.raw.prepare('UPDATE user_ran_events SET at = at - 86400').run();
+    r = await stage(mo, dragon);
+    assert.deepEqual([r.status, r.body], [409, { error: 'event-full' }]);
+  } finally {
+    s.restore();
+  }
+});
+
+test('TOYBOX ALLOWANCE: the event of a moderator names their account at the hub, and no game hears it; one of a developer names none (mutant: the account told to every game)', async () => {
+  const s = await stand({ MODERATOR_HANDLES: 'Moira' });
+  try {
+    const mo = await s.registered('Moira');
+    const game = s.R.hub.join('a-game', { tb: 1 });
+    let r = await s.call(DEV_EVENT_PATH, { kind: 'invasion', city: PAST, family: 'undead' }, mo.secret);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const held = s.R.hub._sevBook.find((e) => e.id === r.body.event.id);
+    assert.equal(held.nr, mo.id, 'the hub holds whose it is');
+    assert.ok(game.ws.got.length && game.ws.got.every((f) => !JSON.stringify(f).includes(mo.id)), 'no game hears the account');
+    const late = s.R.hub.join('late', { tb: 1 });
+    await sayStaffBook(s.R.hub, late.ws, Date.now());
+    assert.ok(late.ws.got.at(-1).l.every((e) => !('nr' in e)), 'nor a joiner told the book');
+    r = await s.call(DEV_EVENT_PATH, { kind: 'dragon', city: BAY }, s.dev.secret);
+    assert.equal(r.status, 200);
+    assert.equal('nr' in s.R.hub._sevBook.find((e) => e.id === r.body.event.id), false);
   } finally {
     s.restore();
   }

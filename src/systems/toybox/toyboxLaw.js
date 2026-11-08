@@ -23,6 +23,31 @@ export const TOYBOX_OPTIONS = Object.freeze([
 ]);
 /** The options that need another player, the relay or the account service, so offline play greys them out. */
 export const TOYBOX_ONLINE_ONLY = Object.freeze(['summon']);
+/** The options a developer alone may use. A moderator sees them greyed, and every server door behind them refuses one. */
+export const TOYBOX_DEV_ONLY = Object.freeze(['invincible', 'noclip', 'ghost', 'teleport', 'summon', 'item']);
+/** Whether `glyphs` hold the developer's glyph. @param {unknown} glyphs */
+export const isToyboxDeveloper = (glyphs) => Array.isArray(glyphs) && glyphs.includes(TOYBOX_GLYPH);
+/** Whether a player wearing `glyphs` may use the option `id`. @param {string} id @param {unknown} glyphs */
+export const mayToyboxOption = (id, glyphs) =>
+  mayToybox(glyphs) && (!TOYBOX_DEV_ONLY.includes(id) || isToyboxDeveloper(glyphs));
+/** The tooltip on an option a moderator may not use. */
+export const TOYBOX_DEV_ONLY_TIP = 'Developers only.';
+
+/** A moderator's daily allowance of each event, server-wide: the service's variable, else this. Developers have none. */
+export const TOYBOX_EVENT_ALLOWANCE = Object.freeze({
+  invasion: Object.freeze({ env: 'INVASION_DEV_ALLOWANCE', fallback: 5 }),
+  dragon: Object.freeze({ env: 'DWEOMER_DRAGON_ALLOWANCE', fallback: 2 }),
+});
+/** The allowance of `kind` the service's `env` sets: a whole number 0 or more, else the fallback. @param {unknown} kind @param {any} env */
+export function toyboxEventAllowance(kind, env) {
+  const row = TOYBOX_EVENT_ALLOWANCE[/** @type {'invasion'|'dragon'} */ (kind)];
+  if (!row) return 0;
+  const raw = env?.[row.env];
+  const n = typeof raw === 'string' && /^\d{1,4}$/.test(raw.trim()) ? Number(raw.trim()) : Number.isSafeInteger(raw) && raw >= 0 ? raw : null;
+  return n ?? row.fallback;
+}
+/** The line the toybox says when the day's allowance is spent. */
+export const TOYBOX_EVENT_LIMIT_LINE = 'Limit has been reached today.';
 
 /** `/toybox` typed in the chat (or the offline command bar), or null for any other line. @param {unknown} text */
 export function parseToyboxCommand(text) {

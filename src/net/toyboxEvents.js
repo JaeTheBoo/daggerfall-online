@@ -6,6 +6,10 @@
 import { relaySupportsToyboxEvents } from './staffEvent/staffEventLaw.js';
 import { call, storedSession, serviceBase } from './accountClient.js';
 import { toyboxCityNamed } from '../systems/toybox/toyboxCities.js';
+import { TOYBOX_EVENT_LIMIT_LINE } from '../systems/toybox/toyboxLaw.js';
+
+/** The service's refusal when a moderator's daily allowance of the kind is spent (devEvents.js). */
+export const TOYBOX_EVENT_LIMIT = 'event-limit';
 
 /** The developer's route (server-account/src/devEvents.js DEV_EVENT_PATH). */
 export const TOYBOX_EVENT_PATH = '/v1/dev/event';
@@ -29,7 +33,7 @@ export function accountToyboxEvents({ fetch, storage }) {
 /**
  * START ONE: `spec.city` a name from toyboxCities.js's list (`cities`) or the place's fields. Online the route is asked,
  * if the relay keeps a toybox event's fields; offline the local runner stages it. Answers `{ ok: true, event }` or
- * `{ ok: false, error }` (`city`, `relay-old`, the route's or the runner's word).
+ * `{ ok: false, error }` (`city`, `relay-old`, the route's or the runner's word; a spent allowance its line).
  * @param {{ kind: string, city: any, family?: string }} spec
  * @param {{ online: () => boolean, relayOk?: () => boolean, relayVersion?: () => (string|null), post?: (body: any) => Promise<any>, local?: { start: (spec: any) => any } | null, cities?: () => any[] }} deps
  * @returns {Promise<{ ok: true, event: any } | { ok: false, error: string }>}
@@ -44,7 +48,8 @@ export async function startToyboxEvent(spec, deps) {
     if (!kept) return { ok: false, error: 'relay-old' };
     if (!deps.post) return { ok: false, error: 'no-session' };
     const answer = await deps.post(body);
-    return answer?.ok && answer.data?.event ? { ok: true, event: answer.data.event } : { ok: false, error: answer?.error ?? 'server' };
+    if (answer?.ok && answer.data?.event) return { ok: true, event: answer.data.event };
+    return { ok: false, error: answer?.error === TOYBOX_EVENT_LIMIT ? TOYBOX_EVENT_LIMIT_LINE : (answer?.error ?? 'server') };
   }
   if (!deps.local) return { ok: false, error: 'offline' };
   const started = deps.local.start(body);

@@ -198,6 +198,11 @@ REPORT_READER_HANDLES = "Lattymoy"
 # ingame"): the second, with the same shield and commands. MOD3 (same
 # day, Mac: "Also add Starempire42 as a moderator"): the third.
 MODERATOR_HANDLES = "Asynian,tabbyvish,Starempire42"
+# The toybox's daily allowances for moderators, server-wide, counted from the start of the UTC day
+# (src/devEvents.js). A moderator's Invasion or Dragon Attack past the allowance is refused. Developers have none.
+# A whole number; empty or anything else is the default, 5 invasions and 2 dragon attacks.
+INVASION_DEV_ALLOWANCE = "5"
+DWEOMER_DRAGON_ALLOWANCE = "2"
 # SAFE1-SAFE8 (2026-10-17, Mac: "Lets do every single thing here. I want a full fledged future proof system";
 # bible/11-Multiplayer/Chat-Safety-Arc.md): THE CHAT'S SAFETY.
 #

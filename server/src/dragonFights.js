@@ -408,7 +408,8 @@ async function dragonIn(room, ws, a, m, now, fights) {
   }
   // A called dragon (the toybox's Dragon Attack): the hub's book holds its event, signed by the account service for a
   // developer, and the site is its city's pixel. Every screen was told of it, so no dwell and no budget stand before it.
-  const held = m.ev ? dragonCalledOf(await staffEventHeld(room, m.ev, now)) : null;
+  const event = m.ev ? await staffEventHeld(room, m.ev, now) : null;
+  const held = event ? dragonCalledOf(event) : null;
   const called = held && held.w === m.w && dragonSiteOk(held, m.sx, m.sz) ? held : null;
   // AUDIT DRAGON-CELL II E2: and none for a socket not yet stood in its cell - `st` against `gone` told a new one which cell
   // held a dragon; a fighter already in this fight learns nothing new
@@ -457,6 +458,7 @@ async function dragonIn(room, ws, a, m, now, fights) {
       roost: roostLeg(o),
     });
     if (called) f.ev = called.ev;
+    if (called && typeof event?.nr === 'string') f.nr = event.nr; // the moderator who called it: no receipt is theirs
     fights.set(id, f);
     await index(room, fights);
     born = true;
@@ -556,7 +558,7 @@ async function fallOnce(room, id, f, now) {
   const p = dragonPlaceOf(f.sx, f.sz); // DRAGON-EACH: each dragon of a watch its own kill
   if (p >= 0) f.p = p; // AUDIT DRAGON-CELL III G11: told the hub as minted - a fall from before tells none
   for (const sub of Object.keys(f.players)) {
-    if (!DRAGON_SEAM.earned(f, sub)) continue;
+    if (!DRAGON_SEAM.earned(f, sub) || sub === f.nr) continue;
     const q = {
       q: f.w,
       ...(p >= 0 ? { p } : {}),
@@ -621,6 +623,7 @@ async function tellHub(room, id, f, now) {
         w: f.w,
         ...(Number.isSafeInteger(f.p) ? { p: f.p } : {}),
         ...(f.ev ? { ev: f.ev } : {}),
+        ...(typeof f.nr === 'string' ? { nr: f.nr } : {}),
         rc: Object.entries(f.rc ?? {}),
         here: f.here ?? [],
         kin: dragonBrain.dragonKinOf(f),
@@ -709,7 +712,7 @@ export async function dragonFellInternal(room, request) {
 async function kinShare(room, body, rc, now, p) {
   const kin = (Array.isArray(body?.kin) ? body.kin : [])
     .slice(0, dragonBrain.DRAGON_FIGHTERS_MAX)
-    .filter((e) => Array.isArray(e) && typeof e[0] === 'string' && e[0] && !rc.has(e[0]) && Number.isInteger(e[1]));
+    .filter((e) => Array.isArray(e) && typeof e[0] === 'string' && e[0] && !rc.has(e[0]) && e[0] !== body.nr && Number.isInteger(e[1]));
   if (!kin.length) return;
   const dealers = new Set();
   let look = 0; // DRAGON-HIDDEN: its look as a dealer's own receipt carries it - the hub rolls no watch

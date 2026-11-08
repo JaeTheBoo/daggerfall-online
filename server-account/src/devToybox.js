@@ -1,11 +1,12 @@
 // @ts-check
 // THE TOYBOX'S GRANT, THE SERVICE'S SIDE: a developer's game session sends a piece the window made (toyboxItem.js
-// buildToyboxItem) to an account, their own when the box was empty. A developer or a moderator alone; every act is a staff_audit row.
+// buildToyboxItem) to an account, their own when the box was empty. A developer alone: a moderator is refused as anyone
+// is (toyboxLaw.js TOYBOX_DEV_ONLY). Every act is a staff_audit row.
 // The piece never goes straight into a record: seizing a live record (realm.js seizeRealmRecord) refuses its tab's
 // next save. It goes as a piece of the server's post, which a live session claims under its own lease (post.js
 // claimPost), the record and the claim in one batch. The game claims a grant to oneself at once; another account
 // finds it in their mailbox, playing now or later.
-import { isDeveloper, isModerator } from './titles.js';
+import { isDeveloper } from './titles.js';
 import { displayName } from './accounts.js';
 import { auditStatement } from './staff.js';
 import { REALM_PLAYING_S } from './realm.js';
@@ -56,9 +57,8 @@ async function targetOf(db, actor, to) {
  * @param {any} actor the session's player row @param {any} env @param {any} body
  */
 export async function devGrantItem({ db, nowS, rand }, actor, env, body) {
-  const dev = isDeveloper(actor, env);
-  if (!dev && !isModerator(actor, env)) return { error: 'not-developer' };
-  const role = dev ? 'admin' : 'moderator';
+  if (!isDeveloper(actor, env)) return { error: 'not-developer' };
+  const role = 'admin';
   const refuse = async (/** @type {string|null} */ target, /** @type {any} */ detail, /** @type {any} */ refusal) => {
     await auditStatement(db, nowS, { actor, role, act: DEV_GRANT_ACT, target, detail: { ...detail, error: refusal.error }, outcome: 'failed' }).run();
     return refusal;

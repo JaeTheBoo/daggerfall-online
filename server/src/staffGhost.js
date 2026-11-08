@@ -3,11 +3,12 @@
 // `{t:'ghost', on}`. While on, its poses and presence reach only sockets whose verified glyphs name a developer or a
 // moderator; to everyone else it is gone as a hidden staff socket is (staffHidden.js): a leave when it turns on, a
 // join when it turns off. Unlike a hidden socket it is still a player: its other frames are heard and it may host.
-// Who may is the glyphs `_named` wrote off the verified token, never the frame's word; a refusal is answered, never
-// struck. A hello may carry `gh: 1`, so a ghost crossing into a room or reconnecting never shows there. Channels and
-// the hub keep their own rosters: there the frame is answered and changes nothing.
+// Who may is a developer's glyph `_named` wrote off the verified token, never the frame's word. A moderator still sees a
+// ghost but may not be one. A refusal is answered, never struck. A hello may carry `gh: 1`, so a ghost crossing into a
+// room or reconnecting never shows there. Channels and the hub keep their own rosters: there the frame is answered and
+// changes nothing.
 import { badged, isChatRoom, isSocialRoom } from './relay.js';
-import { mayToybox } from '../../src/systems/toybox/toyboxLaw.js';
+import { isToyboxDeveloper } from '../../src/systems/toybox/toyboxLaw.js';
 
 /** The glyphs that still see a ghost: a developer's and a moderator's (server-account/src/titles.js glyphsOf). */
 export const GHOST_SEERS = Object.freeze(['dev', 'mod']);
@@ -26,7 +27,7 @@ export const ghostRoom = (key) => !!key && !isChatRoom(key) && !isSocialRoom(key
 /** A hello that asked for it (`gh: 1`), from a developer, in a place: the attachment marked before any join is fanned.
  *  @param {any} room @param {any} ws @param {any} hello @param {any} who */
 export function ghostHello(room, ws, hello, who) {
-  if (hello?.gh !== 1 || !mayToybox(who?.glyphs)) return;
+  if (hello?.gh !== 1 || !isToyboxDeveloper(who?.glyphs)) return;
   const a = room._attach(ws);
   if (!ghostRoom(a.key) || isGhost(a)) return;
   room._setAttach(ws, { ...a, gh: 1 });
@@ -48,7 +49,7 @@ const joinOf = (room, a) =>
  * @param {any} room @param {any} ws @param {any} a @param {{ on: boolean }} frame
  */
 export function ghostFrame(room, ws, a, frame) {
-  if (!mayToybox(a?.glyphs)) {
+  if (!isToyboxDeveloper(a?.glyphs)) {
     const no = { t: 'ghost', on: false, no: GHOST_REFUSED };
     room._send(ws, JSON.stringify(no));
     return no;

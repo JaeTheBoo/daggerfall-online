@@ -119,8 +119,8 @@ hold the Wyrm Rider or Aether Rider title, and the first of each look the First 
 **The Aetherbright** (`src/characters/dwarvenDragonShiny.js`). Archive 1801 is archive 1800's pictures with their palette
 turned to aetherium's blue and violet at load; no new picture ships. A tamed Aetherbright keeps its colours.
 
-**A called dragon.** A developer's Dragon Attack (`Toybox.md`) is an event in the hub's book, signed by the account
-service for a `dev` glyph. `dragonCalledOf` reads it as an omen that carries its landing (`la`, the event's `go`) and its
+**A called dragon.** A developer's or a moderator's Dragon Attack (`Toybox.md`) is an event in the hub's book, signed
+by the account service for a `dev` or `mod` glyph. `dragonCalledOf` reads it as an omen that carries its landing (`la`, the event's `go`) and its
 city's pixel. Its cell is that pixel's, its site that pixel's centre and no other (`dragonSiteOk`), and its seed is the
 event's id hashed, since every screen was told of it. The host draws it beside any hidden one and fights the nearer
 (`skyDragonsAt`); its `in` names the event (`ev`). The relay takes that `in` only for a dragon attack its book holds
@@ -128,6 +128,10 @@ at that site, with no dwell and no budget, and fans its words to passers-by free
 any dragon's, and the hub ends the event (`endCalledDragon`). Every screen says its landing on the World Events board.
 
 If a called dragon leaves unslain, its cell tells the hub (`tellHubLeft`), which ends the event (`endLeftDragon`).
+
+A moderator's Dragon Attack names their account (`nr`). The fight keeps it (`f.nr`), its fall signs that account no
+`z1` receipt, and the hub's party share (`kinShare`) signs it no `stood` one. So the moderator who called it gets no
+hoard, no tame and no kill.
 
 **A called dragon offline** (`src/systems/dragon/localDragonFights.js`). `createDragonSky`'s `offline()` turns its words
 to a local cell: the relay's own brain (`DRAGON_SEAM`), stepped every `DRAGON_TICK_MS` over the one player's body. Only a

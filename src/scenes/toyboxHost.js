@@ -1,8 +1,9 @@
 // @ts-check
 // THE TOYBOX'S HOST MODULE: /toybox's word, the window and its three popups, wired to what the world gives it. Only a
-// developer opens it; to anyone else /toybox is an unknown command. The window closes when the dev glyph goes. Every
+// developer or a moderator opens it; to anyone else /toybox is an unknown command. A moderator's window greys the
+// developers' options (toyboxLaw.js TOYBOX_DEV_ONLY). The window closes when the dev glyph goes. Every
 // power is read back from `powers.get` after a press, so the lit buttons show what took, not what was asked.
-import { mayToybox, TOYBOX_ONLINE_ONLY, TOYBOX_OPTIONS } from '../systems/toybox/toyboxLaw.js';
+import { mayToybox, mayToyboxOption, isToyboxDeveloper, TOYBOX_ONLINE_ONLY, TOYBOX_OPTIONS } from '../systems/toybox/toyboxLaw.js';
 import { createToyboxWindow } from '../ui/toybox/toyboxWindow.js';
 import { createSummonPopup, createTeleportPopup, createInvasionPopup, createDragonPopup } from '../ui/toybox/toyboxPopups.js';
 
@@ -36,7 +37,7 @@ export function createToyboxHost(deps) {
       return {};
     }
   };
-  const repaint = () => box?.paint({ lit: { ...lit() }, online: !!online() });
+  const repaint = () => box?.paint({ lit: { ...lit() }, online: !!online(), dev: isToyboxDeveloper(glyphs()) });
   const closePopups = () => {
     for (const pop of Object.values(pops ?? {})) pop.close();
   };
@@ -51,7 +52,7 @@ export function createToyboxHost(deps) {
   };
 
   const toggle = async (/** @type {ToyPower} */ id) => {
-    if (busy.has(id)) return;
+    if (busy.has(id) || !mayToyboxOption(id, glyphs())) return;
     busy.add(id);
     const on = !lit()[id];
     let took = false;
@@ -68,6 +69,7 @@ export function createToyboxHost(deps) {
   const pick = (/** @type {string} */ id) => {
     if (!mayToybox(glyphs())) return close();
     if (!online() && TOYBOX_ONLINE_ONLY.includes(id)) return;
+    if (!mayToyboxOption(id, glyphs())) return void repaint();
     box?.say('');
     if (id === 'invincible' || id === 'noclip' || id === 'ghost') return void toggle(id);
     if (id === 'item') deps.openForge();
@@ -147,7 +149,8 @@ export function createToyboxHost(deps) {
     refresh() {
       if (!box?.isOpen()) return;
       if (!mayToybox(glyphs())) return close();
-      if (!online()) pops?.summon.close();
+      if (!online() || !isToyboxDeveloper(glyphs())) pops?.summon.close();
+      if (!isToyboxDeveloper(glyphs())) pops?.teleport.close();
       pops?.teleport.refresh();
       repaint();
     },

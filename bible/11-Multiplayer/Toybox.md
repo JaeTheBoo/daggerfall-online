@@ -13,6 +13,13 @@ developer: it opens on a local build (`npm run dev`) alone, and a production pag
 reaches another player is checked again by the relay or the account service. Losing the glyph closes the window and
 turns Ghost and No-Clip off.
 
+**Developers' tools.** Invincible, No-Clip, Ghost, Teleport, Summon and Create Item are a developer's alone
+(`TOYBOX_DEV_ONLY`, `mayToyboxOption`). A moderator's window shows them greyed, with the tip "Developers only.", and a
+press does nothing. The doors behind them refuse a moderator too. The account service refuses a moderator's grant, the
+relay refuses a moderator's ghost, and Summon and To Player keep their own rules, which leave a moderator out.
+Invincible, No-Clip and Open Map make no call to a server. They are this machine's, gated by the signed glyph, and a
+moderator's frame turns No-Clip and Ghost off. A moderator keeps Invasion and Dragon Attack.
+
 **The window** (`src/ui/toybox/toyboxWindow.js`). Semi-transparent, moved by its title bar, closed by its X or Escape.
 Toggles stay lit while on. Summon is greyed offline, because no other player is there to bring.
 
@@ -22,20 +29,20 @@ Toggles stay lit while on. Summon is greyed offline, because no other player is 
 | No-Clip | flies through the world at `NOCLIP_RUN_MULT` times their running speed, no collision (`src/player/noClip.js`) |
 | Ghost | unseen by every player but developers and moderators; drawn faint on their own screen and to staff |
 | Teleport | a popup: Open Map is the world map as a portal stone opens it, its button "Teleport" and the arrival instant; To Player goes to where a named online player stands (`/tp @player`'s path), greyed offline |
-| Summon | brings a named online player in front of the developer (`/tpa`'s path); an admin's or the Shadow Fang's alone, so a moderator is refused |
+| Summon | brings a named online player in front of the developer (`/tpa`'s path); an admin's or the Shadow Fang's alone |
 | Create Item | the forge: any wearable piece, its fields, special effects, enchantments and side effects, granted to a pack |
 | Invasion | stages a siege of a city by a family of foes |
 | Dragon Attack | calls the world's Dwarven Dragon down on a city |
 
 **Ghost** (`server/src/staffGhost.js`). The developer's socket sends `ghost`; the relay takes it only from a `dev`
-or `mod` glyph. While on, its poses, its place in rosters and counts, and its joins and leaves reach only sockets whose glyphs
+glyph. While on, its poses, its place in rosters and counts, and its joins and leaves reach only sockets whose glyphs
 hold `dev` or `mod`. Everyone else sees a leave when it turns on and a join when it turns off. The hub's search and
 World list, chat channels and friends' presence do not hide a ghost yet.
 
 **Create Item** (`src/ui/toybox/itemForge.js`, `src/systems/toybox/toyboxItem.js`). The editable fields are the ones a
 piece carries: material, condition, weight, value, name, special effects, enchantments, side effects and Soulbound.
 Damage and armour follow from the template and material, shown and not typed. The enchantment list is the item maker's
-own for that piece. Online, `/v1/dev/item/grant` (`server-account/src/devToybox.js`) takes a developer's game session,
+own for that piece. Online, `/v1/dev/item/grant` (`server-account/src/devToybox.js`) takes a developer's game session alone,
 mints the piece, holds it to the item law and sends it as server post; a grant to oneself is claimed at once, another
 account's waits in its mailbox. Offline the piece goes straight into the pack, and another account is refused. The
 found-item banner shows with a moving rainbow border and the delve puzzle's fanfare.
@@ -50,12 +57,30 @@ Online it blocks the grant; offline the piece goes in as made.
 
 **Invasion and Dragon Attack** are staff events the toybox stages through `/v1/dev/event`
 (`server-account/src/devEvents.js`), or through the local runner offline (`src/systems/toybox/localToyboxEvents.js`).
-Every screen is told, the city is marked on the map with a countdown, and nothing stands for `TOYBOX_EVENT_WAIT_MS`
+A developer or a moderator stages them. Every screen is told, the city is marked on the map with a countdown, and nothing stands for `TOYBOX_EVENT_WAIT_MS`
 online or `TOYBOX_EVENT_WAIT_OFFLINE_MS` (a minute) offline. An invasion's purple mark reads "Invasion in 0:42", then
 "Invasion Active". Online the relay hosts the invasion as it hosts Dagon's Breach: its city's cell owns every foe's
 health and judges every blow first. Offline this machine runs the same brain for the one player. Its waves, rising
 boss and rewards are in `Staff-Events.md`. Near its city a side panel counts the waves left, as the Starfall's does.
 The risen boss has the gate's bar with three phases, and its blows are telegraphed on the ground. They run whether or not the Raiding Parties mod is on.
+
+**A moderator's allowance.** Each day a moderator may stage at most `INVASION_DEV_ALLOWANCE` invasions and
+`DWEOMER_DRAGON_ALLOWANCE` dragon attacks. These are the service's variables in `server-account/wrangler.toml`, 5 and 2,
+read by `toyboxEventAllowance`. The count is server-wide: every moderator's stagings of the kind since the UTC day began.
+Past it the service answers `event-limit` (429) before it asks the relay, and the popup says "Limit has been reached
+today." A developer has no allowance. A staging the relay did not take counts nothing.
+
+**Who ran it.** Every staging, a developer's or a moderator's, is a row of `user_ran_events`: the event, the account,
+its name, its role, its kind, its city, when, and `staged` or `failed`. Unlike `staff_events` and the staff audit, it is
+kept for good. The allowance's count is read from it, in the same statement that writes the row, so two moderators at
+once cannot both take the last place.
+
+**No reward for the moderator who staged it.** A moderator's event names their account (`nr`). The hub keeps it and
+strips it from every book a game hears (`staffEventForGame`). An invasion's earners leave that account out
+(`staffEventEarned`), so it gets no receipt and holds no place on the board. A called dragon's fight keeps it, its cell
+signs that account no receipt, and the hub signs it no party share. Without a receipt there is no hoard, no tame and no
+kill counted. A relay that drops `nr` is treated as an old one: the event is ended there at once. A developer's event
+names nobody, and a developer is paid as any fighter is.
 
 **Dragon Attack** calls the world dragon, not a raid boss: at `go` a real Dwarven Dragon lands at the city, with its own
 roost, fight, blows, receipt, hoard and tame (`Dwarven-Dragon.md`, "A called dragon"). Online the relay hosts it; offline
@@ -70,8 +95,10 @@ guards by, so a stray swing is no Assault or Murder and calls no watch. A natura
 
 ## Rules
 
-- Developers and moderators only; the relay and the account service each check the glyph again. Summon and To Player
-  keep their own rules (`staffPullAllowed`, `isStaff` in `src/net/`), which leave a moderator out.
+- Developers and moderators only; the relay and the account service each check the glyph again. A moderator has
+  Invasion and Dragon Attack alone, within the day's allowance. Summon and To Player keep their own rules
+  (`staffPullAllowed`, `isStaff` in `src/net/`), which leave a moderator out.
+- The moderator who staged an event gets no reward from it.
 - Every grant and every staged event writes a staff audit row.
 - Online, a granted piece passes the item law. Offline, only its special effects may be what the law refuses.
 
@@ -89,4 +116,4 @@ guards by, so a stray swing is no Assault or Murder and calls no watch. A natura
 - `src/systems/toybox/toyboxItem.js`, `src/systems/toybox/toyboxSpecial.js` - the forge's pure maker and its special
   effects (`test/systems/toyboxitem.test.js`, `test/ui/itemforge.test.js`)
 - `test/scenes/toyboxworld.test.js`, `test/scenes/toyboxhost.test.js`, `test/server/staffghost.test.js`,
-  `test/server/devtoybox.test.js`, `test/systems/toyboxdragon_local.test.js`, `test/server/dragon_called_relay.test.js`
+  `test/server/devtoybox.test.js`, `test/server/toyboxevent_relay.test.js`, `test/server/toyboxunrewarded.test.js`, `test/systems/toyboxdragon_local.test.js`, `test/server/dragon_called_relay.test.js`

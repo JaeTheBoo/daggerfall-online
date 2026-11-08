@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeDom } from '../ui/toyboxDom.mjs';
 import { createToyboxHost } from '../../src/scenes/toyboxHost.js';
-import { parseToyboxCommand } from '../../src/systems/toybox/toyboxLaw.js';
+import { parseToyboxCommand, TOYBOX_DEV_ONLY, TOYBOX_DEV_ONLY_TIP } from '../../src/systems/toybox/toyboxLaw.js';
 
 
 function rig(over = {}) {
@@ -195,4 +195,31 @@ test('Escape closes the top popup first, then the window, and the window listene
   r.dom.fire(r.dom.byAttr('data-toybox-close', undefined, r.win()), 'click');
   assert.equal(r.host.isOpen(), false);
   assert.equal(r.dom.win.on.length, 0, 'closed by its X, the listener goes too');
+});
+
+test('a moderator: the six developer tools are greyed and do nothing, Invasion and Dragon Attack still open; a developer turned moderator loses their popups (mutants: a moderator tool lit; a greyed press run; the popups kept)', async () => {
+  const r = rig();
+  r.setGlyphs(['mod']);
+  assert.equal(r.host.open(), true, 'a moderator opens the toybox');
+  for (const id of TOYBOX_DEV_ONLY) {
+    assert.equal(r.btn(id).disabled, true, id);
+    assert.equal(r.btn(id).attrs.title, TOYBOX_DEV_ONLY_TIP, id);
+    r.dom.fire(r.btn(id), 'click');
+  }
+  await tick();
+  assert.deepEqual(r.log, [['cursor']], 'no power set, no forge, no map');
+  for (const tag of ['summon', 'teleport']) assert.notEqual(r.popup(tag)?.style.display, 'block', tag);
+  for (const id of ['invasion', 'dragon']) assert.equal(r.btn(id).disabled, false, id);
+  r.dom.fire(r.btn('dragon'), 'click');
+  assert.equal(r.popup('dragon').style.display, 'block');
+  // a developer's window, then the glyph is a moderator's
+  const d = rig();
+  d.host.open();
+  d.dom.fire(d.btn('teleport'), 'click');
+  assert.equal(d.popup('teleport').style.display, 'block');
+  d.setGlyphs(['mod']);
+  d.host.refresh();
+  assert.equal(d.host.isOpen(), true);
+  assert.equal(d.popup('teleport').style.display, 'none');
+  assert.equal(d.btn('item').disabled, true);
 });

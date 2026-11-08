@@ -128,7 +128,7 @@ export const staffEventKindOk = (t) =>
 /**
  * @typedef {{ id: string, rg: number, loc: number, px: number, py: number, nm: string, ct: 0|1, mt: number[], n: number, m: number,
  *   b: number, bs: number, bh: number, hp: number, at: number, ue: number, eb: 0|1, fb: number, by: string,
- *   tb?: number, fm?: number, go?: number }} StaffEvent
+ *   tb?: number, fm?: number, go?: number, nr?: string }} StaffEvent
  *   `loc` -1 for an area (the pixel alone), else its town's - a Bay town's MAPS.BSA location, a town past the Bay's own
  *   index (negative, WW6); `ct` 1 when the place is a city (a town on the game's own map - the panel's
  *   pick), never for an area, so its lines say a city or an area; `ue` the end it was set to (ms, 0 none); `eb` 1 ends it at the boss's fall;
@@ -136,6 +136,7 @@ export const staffEventKindOk = (t) =>
  *   `fb` how many times staff called the boss by hand (Spawn mini boss now) - each call is one more boss.
  *   A toybox event (a developer's) carries three more: `tb` 1 an invasion, 2 a dragon attack (none, 0, a staff event's);
  *   `fm` the invasion's family (toyboxLaw.js INVASION_FAMILIES' index); `go` when it begins, ms (`at` when absent).
+ *   `nr` the account of the moderator who staged it, which the relay signs no reward for. It never reaches a game.
  */
 
 /** The toybox's kinds of event (`tb`): a staff event's own, an invasion, a dragon attack. */
@@ -146,6 +147,16 @@ export const TB_DRAGON = 2;
 export const TB_FAMILIES = 5;
 /** The longest wait between a toybox event's staging and its start, ms (toyboxLaw.js TOYBOX_EVENT_WAIT_MS is within it). */
 export const TB_WAIT_MAX_MS = 60 * 60 * 1000;
+/** An account's id as `nr` names it (identityToken.js ID_RE, pinned equal - this file imports nothing). */
+export const TB_UNREWARDED_RE = /^[A-Za-z0-9_-]{4,40}$/;
+/** Whether `acct` staged the event `e` as a moderator, so it earns nothing from it. @param {{ nr?: string }|null|undefined} e @param {unknown} acct */
+export const staffEventUnrewarded = (e, acct) => typeof e?.nr === 'string' && e.nr === acct;
+/** The event as a game hears it: the moderator's account left out. @param {StaffEvent} e */
+export const staffEventForGame = (e) => {
+  if (e.nr === undefined) return e;
+  const { nr: _nr, ...rest } = e;
+  return rest;
+};
 /** When an event begins: its `go`, or its staging for one that has none. @param {{ at: number, go?: number }} e */
 export const staffEventGo = (e) => e.go ?? e.at;
 /** Has it begun at `nowMs`? Nothing of a toybox event stands, and no word counts, before it. @param {{ at: number, go?: number }} e @param {number} nowMs */
@@ -179,6 +190,7 @@ export function validStaffEvent(e) {
     fb: e.fb ?? 0,
     by: clean(e.by, STAFF_EVENT_BY_MAX),
     ...(e.tb ? { tb: e.tb, fm: e.fm ?? 0, go: e.go ?? e.at } : {}), // a staff event's shape is the one it always was
+    ...(e.tb && typeof e.nr === 'string' ? { nr: e.nr } : {}),
   };
 }
 /**
@@ -209,6 +221,7 @@ export function staffEventFault(e) {
     return 'runs';
   if (!intIn(e.fb ?? 0, 0, 99)) return 'calls';
   if (!intIn(e.tb ?? 0, TB_STAFF, TB_DRAGON) || !intIn(e.fm ?? 0, 0, TB_FAMILIES - 1)) return 'toybox';
+  if (e.nr !== undefined && (typeof e.nr !== 'string' || !TB_UNREWARDED_RE.test(e.nr))) return 'staffer';
   const go = e.go ?? e.at;
   if (!Number.isSafeInteger(go) || go < e.at || go - e.at > TB_WAIT_MAX_MS || (e.ue > 0 && go >= e.ue)) return 'begins';
   return null;
@@ -424,14 +437,18 @@ export function staffEventDone(led, e) {
  * kills of its own (`h`) - REWARD-KILLS: a stand alone no longer earns - most kills first, the killer before an equal
  * count, then the longest stand. Each with its RANK on the board (1 to STAFF_EVENT_BOARD_MAX, 0 past it).
  * A toybox event's fighter earns by a blow too (`s`): a dragon attack has one foe, the dragon, and no kills to count.
- * @param {StaffEventLedger} led @param {{ tb?: number }|null} [e] the event, for its kind
+ * The moderator who staged a toybox event (`nr`) is never an earner.
+ * @param {StaffEventLedger} led @param {{ tb?: number, nr?: string }|null} [e] the event, for its kind
  * @returns {{ acct: string, rec: StaffEventAccount, rank: number }[]}
  */
 export function staffEventEarned(led, e = null) {
   const struckEarns = !!e?.tb;
   const rows = Object.entries(led.a)
     .filter(
-      ([acct, r]) => !acct.startsWith('id:') && ((r.h ?? 0) >= STAFF_EVENT_EARN_KILLS || (struckEarns && r.s === 1)),
+      ([acct, r]) =>
+        !acct.startsWith('id:') &&
+        !staffEventUnrewarded(e, acct) && // the moderator who staged it earns nothing and holds no place
+        ((r.h ?? 0) >= STAFF_EVENT_EARN_KILLS || (struckEarns && r.s === 1)),
     ) // REWARD-KILLS (mob 2026-10-25: "im getting drops even tho i barlky particpate"; card "Kills only (3+)"): a stand alone earns nothing
     .sort(
       ([a, x], [b, y]) =>

@@ -52,11 +52,11 @@ export function invasionWaveOf(n) {
 /**
  * THE EVENT the toybox stages: `kind` 'invasion' or 'dragon', `place` the city's fields (toyboxCities.js), `family` an
  * invasion's id, `id` and `at` the service's (or the offline runner's), `by` who staged it, `wait` the ms before it
- * begins. `{ ev }`, or `{ error }`: `kind`, `family`, or the law's own field (staffEventFault's word).
- * @param {{ kind: unknown, place: any, family?: unknown, id: string, at: number, by: string, wait?: number }} o
+ * begins, `nr` the account of a moderator who staged it (none for a developer's). `{ ev }`, or `{ error }`: `kind`, `family`, or the law's own field (staffEventFault's word).
+ * @param {{ kind: unknown, place: any, family?: unknown, id: string, at: number, by: string, wait?: number, nr?: string }} o
  * @returns {{ ev: import('./staffEventLaw.js').StaffEvent } | { error: string }}
  */
-export function toyboxStaffEvent({ kind, place, family, id, at, by, wait = TOYBOX_EVENT_WAIT_MS }) {
+export function toyboxStaffEvent({ kind, place, family, id, at, by, wait = TOYBOX_EVENT_WAIT_MS, nr }) {
   const kindCode = TOYBOX_EVENT_KINDS[/** @type {'invasion'|'dragon'} */ (kind)];
   if (kindCode !== TB_INVASION && kindCode !== TB_DRAGON) return { error: 'kind' };
   const fam = kindCode === TB_INVASION ? invasionFamily(family) : null;
@@ -85,6 +85,7 @@ export function toyboxStaffEvent({ kind, place, family, id, at, by, wait = TOYBO
     tb: kindCode,
     fm: fam ? INVASION_FAMILIES.indexOf(fam) : 0,
     go,
+    ...(nr === undefined ? {} : { nr }),
   };
   const event = validStaffEvent(raw);
   return event ? { ev: event } : { error: staffEventFault(raw) ?? 'event' };
