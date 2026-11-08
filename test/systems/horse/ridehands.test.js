@@ -136,6 +136,7 @@ test('RIDE-HANDS the draw: on the ride\'s foot in its middle, the right as drawn
   noteHandsBusy({ right: false, left: false });
   assert.equal(hands.draw(rideRect, { width: 64, height: 64 }, 0, {}, undefined), false, 'the classic picture has no hands');
   assert.equal(drawn.length, 0);
+  assert.equal(hands.draw(rideRect, { forged: true, width: 170, height: 130, records: ['ride:art/ride/CART_stand-0.png'] }, 0, { standing: true }, undefined), true, 'the forged cart takes them as the ride does');
 });
 
 test('RIDE-HANDS the wiring: the weapon\'s rig says which hands it takes, and the mount draws the reins over its ride', () => {

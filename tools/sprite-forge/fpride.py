@@ -20,7 +20,11 @@ with its few bright glints. The mane is its strands (horse.py) and its cards, to
 coat held out. `--reference` (from rideReference.mjs, outside the repo) fits the grade again from the ungraded frames.
 
 Writes `RIDE_<gait>-<frame>.png` for each gait's frames (`GAITS`), every frame on one canvas: the whole of the screen's
-width the horse reaches in any frame, from the highest row it reaches to the screen's foot."""
+width the horse reaches in any frame, from the highest row it reaches to the screen's foot.
+
+`--cart` forges the cart's picture (MRED01I0.CFA) instead, as `CART_<gait>-<frame>.png`: the Small Cart's driver rides
+the horse in its shafts, so the eye is the same, and the horse wears the driving harness over its tack (tack.py
+`collar_pieces`, `blinker_pieces`). The cart is never dyed, so it has no coat maps."""
 import argparse
 import json
 import math
@@ -56,6 +60,7 @@ LIGHT = {'lamp': [0.0, 0.0, 0.0, 0.0], 'sun': [0.35, 0.6, -1.0, 40.0], 'world': 
 GRADE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'RIDE-grade.json')
 PARTS = ('horse', 'mane')   # the grade's parts, a texel's part counted from 1 (0 none)
 CARDS = True
+HARNESS = []   # set by --cart: the horse in the Small Cart's harness, and no coat maps
 
 
 def eye_at(anim, frame):
@@ -108,7 +113,7 @@ def setup(samples):
 def frames(samples):
     """Every gait's frames over the whole screen, and each texel's part: {gait: [((h, w, 4) uint8, (h, w)), ...]}."""
     setup(samples)
-    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False)   # the bridle on, the reins in the hands
+    courser = horse.Courser(tack_height=riding.HEIGHT, reins=False, harness=bool(HARNESS))   # the reins in the hands
     courser.parts['hair'][0].hide_render = not CARDS   # so near, the mane is its strands: the cards only lay them out
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     out = {}
@@ -124,7 +129,8 @@ def frames(samples):
             shot = stage.render_rgba(tmp)
             parts = courser.mane_where(shot, lambda: stage.render_rgba(tmp))
             out[gait].append((shot, parts))
-            TEXELS[(gait, k)] = courser.coat_texels(parts == 1, lambda: stage.render_rgba(tmp))
+            if not HARNESS:
+                TEXELS[(gait, k)] = courser.coat_texels(parts == 1, lambda: stage.render_rgba(tmp))
             print(f'{gait} {k}', flush=True)
     return out
 
@@ -171,9 +177,12 @@ def main():
     ap.add_argument('--samples', type=int, default=64)
     ap.add_argument('--preview', default='', help='also write the whole screen of each frame here')
     ap.add_argument('--reference', default='', help="rideReference.mjs's measure: fit the grade again from it")
+    ap.add_argument('--cart', action='store_true', help="the cart's picture: the horse in harness, CART_ frames")
     args = ap.parse_args()
+    if args.cart:
+        HARNESS.append(True)
     rendered = frames(args.samples)
-    if args.reference:
+    if args.reference and not args.cart:
         with open(GRADE_PATH, 'w') as fh:
             json.dump(fit_grade(rendered, json.load(open(args.reference))), fh, indent=1)
             fh.write('\n')
@@ -183,10 +192,12 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for gait, fs in shots.items():
         for k, f in enumerate(fs):
-            stage.write_png(os.path.join(args.out, f'RIDE_{gait}-{k}.png'), f[y0:y0 + ch, x0:x0 + cw])
-            coat = rendered[gait][k][1] == 1
-            stage.write_png(os.path.join(args.out, f'RIDE_{gait}-{k}_uv.png'),
-                            texel_picture(TEXELS[(gait, k)], coat)[y0:y0 + ch, x0:x0 + cw])
+            stage.write_png(os.path.join(args.out, f'{"CART" if args.cart else "RIDE"}_{gait}-{k}.png'),
+                            f[y0:y0 + ch, x0:x0 + cw])
+            if not args.cart:
+                coat = rendered[gait][k][1] == 1
+                stage.write_png(os.path.join(args.out, f'RIDE_{gait}-{k}_uv.png'),
+                                texel_picture(TEXELS[(gait, k)], coat)[y0:y0 + ch, x0:x0 + cw])
             if args.preview:
                 os.makedirs(args.preview, exist_ok=True)
                 stage.write_png(os.path.join(args.preview, f'screen_{gait}-{k}.png'), f)

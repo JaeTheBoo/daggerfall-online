@@ -267,9 +267,10 @@ class Courser:
     mane and tail laid on the cards (`strand_radius` metres round: about a pixel at the view it is drawn for). `pose`
     lays a gait's frame on them, turned as the view turns the body."""
 
-    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True):
+    def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False):
         """`tack_height`: the horse wears its tack (tack.py), the stirrups and reins hung for a rider of that height
-        (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py)."""
+        (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py).
+        `harness` puts the Small Cart's driving harness on as well (tack.py `all_pieces`)."""
         import bpy
         b = bake()
         self.strand_radius = strand_radius
@@ -309,7 +310,7 @@ class Courser:
         self.tack = []
         if tack_height is not None:
             import tack
-            for pc in tack.all_pieces(tack_height, reins):
+            for pc in tack.all_pieces(tack_height, reins, harness):
                 me = bpy.data.meshes.new(f'tack_{pc['name']}')
                 me.from_pydata(pc['positions'].tolist(), [], pc['triangles'].tolist())
                 me.materials.append(_tack_material(pc['material']))
