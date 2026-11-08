@@ -106,13 +106,15 @@ test('FB5: a foe\'s billboard draws its class archive with the bow it carries on
   const none = { archive: 482 };
   wieldForgedWeapon(none, daedric, getTexture, () => false);
   wieldForgedWeapon(none, { weapon: bow(WEAPONS.Longsword, 'Daedric') }, getTexture, () => true);
+  const lone = { archive: 482 };   // its bow not composed, and nothing asked after it
+  wieldForgedWeapon(lone, daedric, getTexture, () => false);
   const failed = { archive: 482 };
   wieldForgedWeapon(failed, daedric, async () => { throw new Error('no'); }, () => true);
   const moved = { archive: 482 };
   wieldForgedWeapon(moved, daedric, async () => ({}), () => true);
   moved.archive = 481;   // the billboard re-pointed meanwhile (a respawn)
   await new Promise((r) => setTimeout(r, 0));
-  assert.deepEqual([none.archive, failed.archive, moved.archive], [482, 482, 481]);
+  assert.deepEqual([none.archive, lone.archive, failed.archive, moved.archive], [482, 482, 482, 481]);
 });
 
 test('FB6: both scenes wrap a foe\'s billboard so, and draw its frames from the billboard\'s archive', () => {
