@@ -4,15 +4,18 @@
 // or staff it carries (forgeBows.js, forgeCrossbows.js, forgeStaffs.js) in its class outfit. Its billboard keeps the
 // class archive until the new archive has loaded, then draws from it, so the foe is never drawn from an archive with
 // nothing in it. Its name in a revenant's tale stays the class archive's; a dressed foe falls in its own dress.
+// A peer's copy of a street foe is dressed in its owner's kit, as each record brings it (puppetGear). A dressed look
+// no living billboard draws lets its pictures go (forgetDressed).
 
 import { forgeBowArchive, forgeBowLayerOf } from '../../systems/studioArt/forgeBows.js';
 import { forgeStaffArchive, forgeStaffLayerOf } from '../../systems/studioArt/forgeStaffs.js';
 import { forgeCrossbowArchive, forgeCrossbowLayerOf } from '../../systems/studioArt/forgeCrossbows.js';
 import { studioComposes, studioForgeStrips } from '../../systems/studioArt/studioArt.js';
-import { dressedLook, dressedArchive } from '../../systems/studioArt/forgeDressed.js';
-import { forgeMovesArchive } from '../../systems/studioArt/forgeMoves.js';
+import { dressedLook, dressedArchive, forgetDressed } from '../../systems/studioArt/forgeDressed.js';
+import { forgeMovesArchive, isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
 import { forgeRaceOf } from '../../systems/studioArt/forgeRaces.js';
-import { addVendorTextures } from '../../systems/textureReplacement.js';
+import { addVendorTextures, releaseVendorArchive } from '../../systems/textureReplacement.js';
+import { createWeapon } from '../../combat/enemyEquipment.js';
 import { RACES } from '../../systems/races.js';
 import { foeSpriteDress } from '../foeBodies.js';
 import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
@@ -28,39 +31,146 @@ export function forgedWeaponArchive(archive, item) {
 }
 
 /** Class foe `entity`'s dressed archive on class archive `base` (forgeDressed.js), or null where its look is not whole
- *  or the studio has not installed the forge's strips. @param {number} base @param {any} entity */
-export function dressedFoeArchive(base, entity) {
+ *  or the studio has not installed the forge's strips. `worn` what it wears, where not its own equip table (a peer's
+ *  copy: its owner's kit). @param {number} base @param {any} entity @param {any[]} [worn] */
+export function dressedFoeArchive(base, entity, worn) {
   const body = LOOKS.looks[/** @type {keyof typeof LOOKS.looks} */ (String(base))]?.body;
-  const dress = body ? foeSpriteDress(entity, body) : null;
+  const dress = body ? foeSpriteDress(entity, body, worn) : null;
   if (!dress) return null;
   const raceId = RACES[/** @type {keyof typeof RACES} */ (dress.race)];
   const look = dressedLook(base, dress.slots, { race: forgeRaceOf(raceId) });
   return look ? dressedArchive(look, { strips: studioForgeStrips(), register: addVendorTextures }) : null;
 }
 
+/** The foes whose kit is their owner's, still to come on the wire: none is dressed at its stand. @type {WeakSet<object>} */
+const KIT_OWED = new WeakSet();
+/** A peer's copy of a street foe: no loot of this player's (its body is its owner's), and its sprite waits for its
+ *  owner's kit (puppetGear). @param {any} entity */
+export function puppetEntity(entity) {
+  entity.items = [];
+  KIT_OWED.add(entity);
+}
+
+/** Each foe's dressed archive its host loads before standing it (standingTexture), and the foes it has loaded for. */
+const LOADED = new WeakMap(), READY = new WeakSet();
+/** Each billboard's class archive, and the archive it was last told to draw. */
+const BASE = new WeakMap(), DRESSING = new WeakMap();
+/** Who draws each dressed archive: billboards, and foes loading it to stand, with when they asked. */
+const BATCHES = new Map(), STANDING = new Map();
+/** A stand that has not put up its billboard this long after loading its look never will. */
+const STAND_MS = 30_000;
+const clock = () => globalThis.performance?.now?.() ?? Date.now();
+const holders = (/** @type {Map<number, Map<any, number>>} */ of, /** @type {number} */ archive) => {
+  if (!of.has(archive)) of.set(archive, new Map());
+  return /** @type {Map<any, number>} */ (of.get(archive));
+};
+
+/**
+ * Let go of the pictures of every dressed look no living billboard draws and no foe is loading to stand. A street's
+ * foes are nearly all dressed apart, so a look kept for good was 13 MB a foe that ever stood.
+ * @param {(archive: number) => any} [forget]
+ */
+export function sweepDressed(forget = (archive) => forgetDressed(archive, releaseVendorArchive)) {
+  const now = clock();
+  for (const archive of new Set([...BATCHES.keys(), ...STANDING.keys()])) {
+    const batches = BATCHES.get(archive), standing = STANDING.get(archive);
+    for (const batch of batches?.keys() ?? []) if (batch._dead || DRESSING.get(batch) !== archive) batches?.delete(batch);
+    for (const [entity, since] of standing ?? []) if (now - since > STAND_MS || LOADED.get(entity) !== archive) standing?.delete(entity);
+    if (batches?.size || standing?.size) continue;
+    BATCHES.delete(archive);
+    STANDING.delete(archive);
+    forget(archive);
+  }
+}
+
+/**
+ * The texture a class foe stands on: its class archive's file. A foe dressed in a look of its own draws none of the
+ * class archive's pictures, so the file is read alone (dataPipeline.js getTexture `pictures: false`) while its look is
+ * composed, and its billboard draws its look at once (wieldForgedWeapon). Any other foe: its class archive as ever.
+ * @param {number} archive @param {any} entity @param {(archive: number, how?: { pictures?: boolean }) => Promise<any>} getTexture
+ * @param {(archive: number) => boolean} [composes] @param {(base: number, entity: any) => number | null} [dress]
+ */
+export async function standingTexture(archive, entity, getTexture, composes = studioComposes, dress = dressedFoeArchive) {
+  sweepDressed();
+  const dressed = !KIT_OWED.has(entity) && composes(archive) ? dress(archive, entity) : null;
+  if (dressed == null) return getTexture(archive);
+  holders(STANDING, dressed).set(entity, clock());
+  LOADED.set(entity, dressed);
+  const [own, file] = await Promise.all([
+    Promise.resolve().then(() => getTexture(dressed)).catch(() => null),
+    getTexture(archive, { pictures: false }),
+  ]);
+  if (!own) {   // its look would not load: the class look stands
+    LOADED.delete(entity);
+    return getTexture(archive);
+  }
+  READY.add(entity);
+  return file;
+}
+
 /**
  * Point `batch` (a foe's billboard, drawn from class archive `batch.archive`) at the foe dressed in what `entity` wears,
  * else at that archive composed with the bow or staff it holds, once `getTexture` has it - where the studio composes
  * the class archive's look. A dressed foe's own moves (its fall) are asked for with it. Answers the batch, so a host
- * wraps its billboard in it and grows nothing.
+ * wraps its billboard in it and grows nothing. A peer's copy waits for its owner's kit (puppetGear).
  * @param {any} batch @param {any} entity @param {(archive: number) => Promise<any>} getTexture
  * @param {(archive: number) => boolean} [composes] @param {(base: number, entity: any) => number | null} [dress]
  */
 export function wieldForgedWeapon(batch, entity, getTexture, composes = studioComposes, dress = dressedFoeArchive) {
   if (!batch || typeof getTexture !== 'function') return batch;
-  const dressed = composes(batch.archive) ? dress(batch.archive, entity) : null;
-  const weapon = forgedWeaponArchive(batch.archive, entity?.weapon);
+  if (!BASE.has(batch)) BASE.set(batch, batch.archive);
+  if (KIT_OWED.has(entity)) return batch;
+  return dressBatch(batch, entity, getTexture, composes, dress);
+}
+
+/** The archive a billboard draws for `entity` (wieldForgedWeapon), moved to once loaded: at once where its stand
+ *  loaded it. */
+function dressBatch(/** @type {any} */ batch, /** @type {any} */ entity, /** @type {any} */ getTexture, /** @type {any} */ composes, /** @type {any} */ dress) {
+  const from = BASE.get(batch) ?? batch.archive;
+  const dressed = composes(from) ? dress(from, entity) : null;
+  const weapon = forgedWeaponArchive(from, entity?.weapon);
   const at = dressed ?? (weapon != null && composes(weapon) ? weapon : null);
-  if (at == null) return batch;
-  const from = batch.archive;
+  if (at == null && !DRESSING.has(batch)) return batch;
+  const target = at ?? from;
+  DRESSING.set(batch, target);
+  if (dressed != null) holders(BATCHES, dressed).set(batch, clock());
+  if (target === batch.archive) return batch;
+  const moves = dressed != null ? forgeMovesArchive(dressed) : null;
+  if (dressed != null && LOADED.get(entity) === dressed && READY.has(entity)) batch.archive = target;
+  const was = batch.archive;
   Promise.resolve()
-    .then(() => getTexture(at))
+    .then(() => getTexture(target))
     .then((texture) => {
-      if (!texture || batch.archive !== from) return;
-      batch.archive = at;
-      const moves = dressed != null ? forgeMovesArchive(at) : null;
+      if (!texture || batch.archive !== was || DRESSING.get(batch) !== target) return;
+      batch.archive = target;
       if (moves != null) Promise.resolve(getTexture(moves)).catch(() => {});
     })
     .catch(() => {});
   return batch;
 }
+
+/**
+ * A peer's copy's record onto its gear: its owner's weapon (`w`, rebuilt from the descriptor, no dice: the stack roll
+ * is fixed), and its sprite dressed in its owner's kit (`lw`, read by foeBodies.js applyWireLook) - so it wears the
+ * pieces, clothes and race its owner's sprite does - dressed again when the kit or the weapon changes. It carries no
+ * loot: the kit is drawn, never held.
+ * @param {any} foe the copy, its `batch` its billboard @param {any} record its owner's record @param {(archive: number) => Promise<any>} getTexture
+ * @param {{ composes?: (archive: number) => boolean, dress?: (base: number, entity: any, worn?: any[]) => number | null }} [o]
+ */
+export function puppetGear(foe, record, getTexture, { composes = studioComposes, dress = dressedFoeArchive } = {}) {
+  if (record.w !== undefined) {
+    const cur = foe.entity.weapon;
+    if (record.w === null) { if (cur) foe.entity.weapon = null; }
+    else if (!cur || cur.templateIndex !== record.w[0] || (cur.material | 0) !== record.w[1]) foe.entity.weapon = createWeapon(record.w[0], record.w[1], () => 0.5);
+  }
+  if (!foe.batch || foe.batch._dead || foe._mwWornWire == null || typeof getTexture !== 'function') return;
+  const held = foe.entity.weapon;
+  const key = `${foe._mwWornWireKey}|${held ? `${held.templateIndex}:${held.material | 0}` : ''}`;
+  if (foe._spriteKit === key) return;
+  foe._spriteKit = key;
+  sweepDressed();
+  dressBatch(foe.batch, foe.entity, getTexture, composes, (/** @type {number} */ base, /** @type {any} */ e) => dress(base, e, foe._mwWornWire));
+}
+
+/** Whether `archive` is a dressed look's that some billboard or stand still holds (tests). @param {number} archive */
+export const dressedHeld = (archive) => isDressedArchive(archive) && (!!BATCHES.get(archive)?.size || !!STANDING.get(archive)?.size);

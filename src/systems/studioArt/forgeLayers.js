@@ -38,6 +38,37 @@ export function forgeLayerFile(path, looks = LOOKS) {
 /** A layer strip's path. */
 export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
 
+/** Every strip the index names: each body's layers in each animation it draws them, the colour and the depth. */
+export function forgeLayerPaths(looks = LOOKS) {
+  const out = [];
+  for (const [body, own] of Object.entries(looks.bodies ?? {})) {
+    for (const [layer, anims] of Object.entries(own.layers ?? {})) {
+      for (const anim of anims) out.push(layerPath(body, layer, anim), layerPath(body, layer, anim, true));
+    }
+  }
+  return out.sort();
+}
+
+/**
+ * The studio's listing says its strips by what the index names, not one path each (13,406 of them, most of its
+ * bytes): `only` the strips shipped, or `missing` the named strips not shipped, whichever is shorter
+ * (scripts/studioArtIndex.mjs). A strip not shipped is never listed, so no look is drawn without it.
+ * @param {ReadonlyArray<string>} shipped the strips the folder holds @returns {{ only?: string[], missing?: string[] }}
+ */
+export function forgeLayerListing(shipped, looks = LOOKS) {
+  const held = new Set(shipped.filter((path) => forgeLayerFile(path, looks)));
+  const named = forgeLayerPaths(looks), missing = named.filter((path) => !held.has(path));
+  return missing.length <= held.size ? { missing } : { only: [...held].sort() };
+}
+
+/** The strips a listing's `layers` says are shipped (forgeLayerListing), or none. @param {any} layers */
+export function forgeLayersListed(layers, looks = LOOKS) {
+  if (Array.isArray(layers?.only)) return layers.only.filter((path) => typeof path === 'string');
+  if (!Array.isArray(layers?.missing)) return [];
+  const missing = new Set(layers.missing);
+  return forgeLayerPaths(looks).filter((path) => !missing.has(path));
+}
+
 /** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
 export const HORSE_LAYER = 'horse';
 
@@ -255,16 +286,90 @@ export function recordCanvas(looks, base, record, rec = looks.looks[base].record
 }
 
 /** Frame `key` of class archive `base`'s record `record` (`rec`, a dressed look's swing renamed), composed on its
- *  forge canvas; the picture carries its `quad`. */
+ *  forge canvas, its soles on the canvas's bottom row (recordLift); the picture carries its `quad`. */
 export async function composeRecord(look, base, record, rec, key, strip, looks = LOOKS) {
   const { canvas, place, quad } = recordCanvas(looks, base, record, rec);
-  const pic = await composeFrame(look, rec.anim, rec.view, key, canvas, place, strip, looks);
+  const lift = await liftOf(look, rec, key, strip, looks);
+  const pic = await composeFrame(look, rec.anim, rec.view, key, canvas, [place[0], place[1] + lift], strip, looks);
   if (pic && quad) pic.quad = quad;
   return pic;
 }
 
 /** The forge's own moves that lie on the ground: the corpse marker stands their picture's bottom row on the floor. */
 const LAID = new Set(['death', 'fallen']);
+
+/** The layer a look's feet are read off in `anim`: its bare body (a beast race's own, where the body draws it). */
+export function groundLayerOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
+  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  return drawn[own]?.includes(anim) ? own : null;
+}
+
+/**
+ * A bare body strip's soles: for each view and keyed frame, the lowest row of its cell the depth names a foot
+ * (PART.footL, PART.footR), else its lowest opaque row, else -1. A beast's tail can hang under its soles, so the
+ * feet are read by their part. @param {any} colour @param {any} depth @param {number} cellW @param {number} cellH
+ */
+export function solesOf(colour, depth, cellW, cellH) {
+  const frames = Math.max(1, Math.round(colour.width / cellW));
+  const feet = new Int16Array(5 * frames).fill(-1), low = new Int16Array(5 * frames).fill(-1);
+  for (let y = Math.min(colour.height, 5 * cellH) - 1; y >= 0; y--) {
+    const view = Math.floor(y / cellH), row = y - view * cellH;
+    for (let x = 0; x < Math.min(colour.width, frames * cellW); x++) {
+      const at = (y * colour.width + x) * 4;
+      if (!colour.data[at + 3]) continue;
+      const cell = view * frames + Math.floor(x / cellW), part = depth?.data?.[at + 2];
+      if (low[cell] < 0) low[cell] = row;
+      if (feet[cell] < 0 && (part === PART.footL || part === PART.footR)) feet[cell] = row;
+    }
+  }
+  return feet.map((row, cell) => (row >= 0 ? row : low[cell]));
+}
+
+/** Each bare body strip's soles (solesOf): the newest read by its path, for the points laid on a frame
+ *  (forgePoints.js), and by the decoded strip, read once. */
+const SOLES = new Map();
+const SOLES_OF = new WeakMap();
+
+/**
+ * How far a class record's frame is moved down its canvas (up, negative) so its bare body's soles stand on the
+ * canvas's bottom row, where Daggerfall's ground line is. The forge fits a record's root once a record, and the soles
+ * drift a few rows either side of it frame by frame: a foe floated and bobbed, or sank under the ground. `soles` is
+ * the soles' row in the body's cell, `root` the cell's root. A lying frame stays: onGround lays it.
+ * @param {any} rec @param {number[]} root @param {number | null | undefined} soles
+ */
+export function groundLift(rec, root, soles) {
+  if (soles == null || soles < 0 || LAID.has(rec.anim)) return 0;
+  return rec.canvas[1] - 1 - (soles - root[1] + rec.place[1]);
+}
+
+/** The lift of a look's record's keyed frame (groundLift) once its body's soles have been read, else null. */
+export function recordLift(look, rec, key, looks = LOOKS) {
+  const layer = groundLayerOf(look, rec.anim, looks);
+  if (!layer) return 0;
+  const soles = SOLES.get(layerPath(look.body, layer, rec.anim));
+  if (!soles) return null;
+  const frames = Math.max(1, soles.length / 5);
+  return key < frames ? groundLift(rec, layerCellOf(looks, look.body, layer, rec.anim).root, soles[rec.view * frames + key]) : 0;
+}
+
+/** recordLift, its body's strips read through `strip`. */
+async function liftOf(look, rec, key, strip, looks) {
+  const layer = groundLayerOf(look, rec.anim, looks);
+  if (!layer || LAID.has(rec.anim)) return 0;
+  const path = layerPath(look.body, layer, rec.anim);
+  const [colour, depth] = await Promise.all([strip(path), strip(layerPath(look.body, layer, rec.anim, true))]);
+  if (!colour?.data) return 0;
+  let soles = SOLES_OF.get(colour);
+  if (!soles) {
+    const { cell } = layerCellOf(looks, look.body, layer, rec.anim);
+    soles = solesOf(colour, depth, cell[0], cell[1]);
+    SOLES_OF.set(colour, soles);
+  }
+  SOLES.set(path, soles);
+  return recordLift(look, rec, key, looks) ?? 0;
+}
+
 /**
  * A death or fallen frame moved down its canvas until its lowest opaque row is the last: its cell keeps rows under the
  * root for a body falling toward the eye, so the picture otherwise floats over the floor the marker stands it on.
@@ -283,9 +388,24 @@ export function onGround(anim, pic) {
   return pic;
 }
 
-/** The forge's archives compose one after another: a hall of foes asks for dozens at once, and frames of many archives
- *  composed side by side push each other's strips out of the few kept, so a strip is decoded again and again. */
-let _composing = Promise.resolve();
+/** How many of the forge's archives compose at once. A hall of foes asks for dozens together, and frames of many
+ *  archives composed side by side push each other's strips out of the few kept, so a strip is decoded again and
+ *  again; each lane keeps STRIPS_KEPT of its own. */
+let lanes = 1, running = 0;
+/** @type {{ run: () => Promise<any>, done: (out: any) => void, fail: (e: any) => void }[]} */
+const waiting = [];
+const inLane = (/** @type {() => Promise<any>} */ run) => new Promise((done, fail) => { waiting.push({ run, done, fail }); pump(); });
+function pump() {
+  while (running < lanes && waiting.length) {
+    const job = /** @type {any} */ (waiting.shift());
+    running++;
+    job.run().then(job.done, job.fail).finally(() => { running--; pump(); });
+  }
+}
+/** Set how many archives compose at once (the bench's seam, and a test's). @param {number} n */
+export function setForgeLanes(n) { lanes = Math.max(1, Math.floor(n) || 1); pump(); }
+/** How many decoded strips a listing keeps at hand: each lane's. */
+const stripsKept = () => STRIPS_KEPT * lanes;
 /**
  * One archive's frames composed together, an animation at a time, when the first is asked: each strip is decoded once
  * an archive, and only one animation's strips are held. `add(anim, run)` names a frame and answers its `build`; a frame
@@ -296,13 +416,13 @@ export function composeGroup() {
   const jobs = [];
   /** @type {Promise<any[]> | null} */
   let all = null;
-  const start = () => (all ??= (_composing = _composing.then(async () => {
+  const start = () => (all ??= inLane(async () => {
     const out = new Array(jobs.length).fill(null);
     for (const anim of new Set(jobs.map((job) => job.anim))) {   // an animation's frames side by side: they share its strips
       await Promise.all(jobs.map(async (job, at) => { if (job.anim === anim) out[at] = await job.run().catch(() => null); }));
     }
     return out;
-  })));
+  }));
   return {
     /** @param {string} anim @param {() => Promise<any>} run */
     add(anim, run) {
@@ -336,7 +456,7 @@ export function forgeStripsOf(files, reader, looks = LOOKS) {
   const kept = new Map();
   const strip = (/** @type {string} */ path) => {
     if (!kept.has(path)) {
-      if (kept.size >= STRIPS_KEPT) kept.delete(kept.keys().next().value);
+      if (kept.size >= stripsKept()) kept.delete(kept.keys().next().value);
       kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
     }
     return kept.get(path);
@@ -365,7 +485,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
       for (let frame = 0; frame < rec.frames; frame++) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
-          archive, record, frame, studio: true, fileName,
+          archive, record, frame, studio: true, readOnly: true, fileName,
           build: group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks))),
         });
       }
@@ -381,7 +501,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
           for (let frame = 0; frame < rec.frames; frame++) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
-              archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
+              archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${layer}`,
               build: heldGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE })),
             });
           }
@@ -393,7 +513,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
       const { cell, root } = lookCell(look, rec.anim, looks);
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
-          archive: own, record, frame, studio: true, standIn: true, fileName,
+          archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
           build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => onGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })),
         });
       }
@@ -419,7 +539,7 @@ function playingEntries(look, archive, listed, strip, fileName, looks) {
       const record = order * PLAYING_VIEWS + view;
       for (let frame = 0; frame < frames; frame++) {
         out.push({
-          archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${anim}`,
+          archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${anim}`,
           build: async () => ({ ...(await composeFrame(look, anim, view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
         });
       }

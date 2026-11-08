@@ -230,3 +230,72 @@ test('texture: registration rides the ONE bootstrap, and the row reports it', ()
   assert.match(d, /indexedDB\.open\(DB_NAME, \d+\)/);
   assert.match(d, /for \(const name of ASSET_STORES\)/);
 });
+
+test('texture: a vendor registration moves the epoch of the archives it adds to and no other; a readOnly frame let go is asked again, never the file\'s own record, and an archive\'s readOnly pictures can be let go at once', async () => {
+  const {
+    addVendorTextures, clearVendorTextures, textureTierEpoch, letGoTexture, releaseVendorArchive, decodedTextureBytes,
+  } = await import('../../src/systems/textureReplacement.js');
+  clearVendorTextures();
+  const picture = () => ({ width: 2, height: 2, data: new Uint8Array(16).fill(255) });
+  const { setTextureDeriveContext } = await import('../../src/systems/textureReplacement.js');
+  setTextureDeriveContext({ classicRgba: async () => null });
+  let builds = 0;
+  addVendorTextures([{ archive: 488, record: 0, frame: 0, studio: true, readOnly: true, fileName: 't:488', build: async () => { builds++; return picture(); } }]);
+  const other = textureTierEpoch(210), mine = textureTierEpoch(488), every = textureTierEpoch();
+  addVendorTextures([{ archive: 488, record: 1, frame: 0, studio: true, readOnly: true, fileName: 't:488b', build: async () => picture() }]);
+  assert.equal(textureTierEpoch(210), other, 'an archive no registration touched keeps its epoch');
+  assert.notEqual(textureTierEpoch(488), mine, 'the archive it adds to moves');
+  assert.notEqual(textureTierEpoch(), every, 'the epoch of no archive moves with any');
+  await preloadTextureArchive(488);
+  assert.equal(builds, 1);
+  assert.equal(letGoTexture(488, 0, 0), null, 'decoded: nothing to ask');
+  assert.ok(decodedTexture(488, 0, 0), 'the upload takes it');
+  const asked = letGoTexture(488, 0, 0);
+  assert.equal(typeof asked?.pending, 'function', 'let go: a placeholder that asks it again');
+  asked.pending();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(builds, 2, 'composed again');
+  assert.ok(decodedTextureBytes() > 0);
+  assert.equal(releaseVendorArchive(488), 2, 'both frames let go at once');
+  assert.equal(decodedTextureBytes(), 0);
+  assert.equal(releaseVendorArchive(488), 0);
+  clearVendorTextures();
+});
+
+test('texture: the pipeline reads a file alone when asked (`pictures: false`), decodes its pictures at the next plain ask, and uploads a let-go forge frame of a real archive by asking it again, never as the classic record', { skip: !process.env.ARENA2_PATH && 'no ARENA2' }, async () => {
+  const { existsSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const at = join(process.env.ARENA2_PATH ?? '', 'TEXTURE.488');
+  if (!existsSync(at)) return;
+  await import('../modsOff.js');
+  const { createDataPipeline } = await import('../../src/scenes/dataPipeline.js');
+  const { addVendorTextures, clearVendorTextures, decodedTextureBytes } = await import('../../src/systems/textureReplacement.js');
+  clearVendorTextures();
+  let builds = 0;
+  addVendorTextures([{ archive: 488, record: 0, frame: 0, studio: true, readOnly: true, fileName: 't:forge488',
+    build: async () => { builds++; return { width: 2, height: 2, data: new Uint8Array(16).fill(255) }; } }]);
+  const uploads = [];
+  const renderer = {
+    textures: new Map(),
+    uploadTexture(archive, key, c32) { if (c32.pending) { c32.pending(); return null; } uploads.push([archive, key, c32.width]); this.textures.set(`${archive}_${key}`, 1); return 1; },
+    uploadEmissionTexture() {}, heldTexture() { return false; }, createMesh: (m) => ({ mesh: m }),
+  };
+  const pipe = createDataPipeline({ renderer, arch: null, palette: null, fetch: async (name) => new Uint8Array(readFileSync(join(process.env.ARENA2_PATH ?? '', name))) });
+  await pipe.getTexture(488, { pictures: false });
+  assert.equal(builds, 0, 'the file alone');
+  await pipe.getTexture(488);
+  assert.equal(builds, 1, 'a plain ask decodes its pictures');
+  pipe.uploadRecordFrame(488, 0, 0);
+  assert.deepEqual(uploads.at(-1), [488, '0#0', 2], 'the forge frame');
+  assert.equal(decodedTextureBytes(), 0, 'its CPU copy gone once uploaded');
+  pipe.uploadRecordFrame(488, 0, 0);
+  assert.equal(uploads.length, 1, 'a let-go frame is not uploaded as the classic record');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(builds, 2, 'it is composed again');
+  pipe.uploadRecordFrame(488, 0, 0);
+  assert.deepEqual(uploads.at(-1), [488, '0#0', 2]);
+  addVendorTextures([{ archive: 70000, record: 0, frame: 0, studio: true, standIn: true, readOnly: true, fileName: 't:dressed', build: async () => null }]);
+  await pipe.getTexture(488);
+  assert.equal(builds, 2, 'another archive\'s registration asks nothing of this one');
+  clearVendorTextures();
+});

@@ -32,8 +32,8 @@
   {
     "name": "FORGEBOWS-bow-archive-not-standin",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "              archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,",
-    "new": "              archive: at, record, frame, studio: true, fileName: `${fileName}:${layer}`,",
+    "old": "              archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${layer}`,",
+    "new": "              archive: at, record, frame, studio: true, readOnly: true, fileName: `${fileName}:${layer}`,",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
     ],
@@ -62,8 +62,8 @@
   {
     "name": "FORGEBOWS-switch-before-load",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "  const from = batch.archive;\n",
-    "new": "  const from = batch.archive;\n  batch.archive = at;\n",
+    "old": "  const was = batch.archive;\n",
+    "new": "  const was = batch.archive;\n  batch.archive = target;\n",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
     ],
@@ -82,8 +82,8 @@
   {
     "name": "FORGEBOWS-respawn-overwritten",
     "file": "src/characters/enemy/foeWeapon.js",
-    "old": "      if (!texture || batch.archive !== from) return;",
-    "new": "      if (!texture) return;",
+    "old": "      if (!texture || batch.archive !== was || DRESSING.get(batch) !== target) return;",
+    "new": "      if (!texture || DRESSING.get(batch) !== target) return;",
     "tests": [
       "test/systems/studioArt/forge_bows.test.js"
     ],

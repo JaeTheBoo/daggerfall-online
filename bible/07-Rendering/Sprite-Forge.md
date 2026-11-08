@@ -266,8 +266,15 @@ A record's canvas is Daggerfall's, grown so no layer is cut (`forgeLooks.json` `
 `recordCanvas`). The forge's strides, carried weapons and staffs reach past Daggerfall's frames.
 `tools/forgeCanvas.mjs` measures how far every layer the body draws reaches past each record's canvas, in every frame
 the record plays, and writes one `[side, top]` a record. The canvas grows by `side` on each side, so its middle stays
-Daggerfall's, and by `top` over the head. Its bottom stays on Daggerfall's ground line: a sole a few pixels under it
-is under the ground, and is cut.
+Daggerfall's, and by `top` over the head. Its bottom is Daggerfall's ground line.
+
+Each frame of a class record is moved up or down its canvas so the bare body's soles stand on the bottom row
+(`forgeLayers.js` `groundLift`). The forge fits a record's root once, and the soles drift a few rows from it frame by
+frame. Daggerfall draws a frame as it was stored, its bottom at the foe's feet (DFU `MobileUnit`); the forge's frames
+are rendered, so it stands them there itself. The soles are the lowest row the depth strip names a foot (`solesOf`).
+A beast's tail that hangs toward the eye under them lies under the ground, and is cut. Every layer moves with the
+body, and so do the body's points (`forgePoints.js`). The death and the fallen are laid by `onGround` instead. The
+tool measures each frame so moved, at every body a look may wear.
 
 The picture carries how much bigger than its record it is (`quad`, through the texture door to the upload). The
 renderer draws the billboard that much bigger and casts its shadow that big (`renderer.js` `_quadArt`, `drawnQuad`). A
@@ -349,6 +356,31 @@ A class foe is dressed at its spawn (`characters/enemy/foeWeapon.js` `wieldForge
 already calls): its rolled pieces as rolled, and under the armour it lacks, the shirt, legs and shoes the Morrowind
 lane gives it (`foeBodies.js` `foeSpriteDress`). Its race is a Bay person's, seeded by its kind and its pieces. A
 dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
+
+A dressed foe's stand loads its dressed look, never its class look (`foeWeapon.js` `standingTexture`, which the street's
+pool awaits). The class archive's file is read alone, for the billboard's size (`dataPipeline.js` `getTexture` with
+`pictures: false`), and its own moves are not warmed. The billboard then draws the dressed archive from its first frame.
+
+A peer's copy of a street foe holds no loot and no kit of its own (`puppetEntity`): its owner's grant holds its body.
+Its sprite is dressed off the kit its owner streams (`lw`, read by `foeBodies.js` `applyWireLook`): the very pieces
+its owner's sprite was seeded by, so it is the same person in the same clothes (`puppetGear`). A new kit, or a new
+weapon (`w`), dresses it again. Until the kit comes it draws its class look.
+
+### Memory
+
+Every picture the forge composes is registered `readOnly`, as DFU imports a mobile's pictures
+(`TextureReplacement.GetMobileBillboardMaterial`). Once a frame is uploaded its CPU copy goes. A frame asked again after
+its GPU copy was evicted is composed again (`textureReplacement.js` `letGoTexture`), a class archive's too, never the
+classic record in its place. A dressed look that no living billboard draws, and no stand is loading, lets every picture
+go at once (`foeWeapon.js` `sweepDressed`, `forgeDressed.js` `forgetDressed`). Asked again, it is registered afresh
+under its own archive, so its frames are composed together again.
+
+A registration moves the texture tiers' epoch of the archives it adds to, and of no other (`textureTierEpoch(archive)`),
+so a scene asks no other archive again when a foe's look is registered.
+
+An archive's frames are composed together, an animation at a time, so each strip is decoded once an archive
+(`forgeLayers.js` `composeGroup`). The forge's archives compose one at a time (`setForgeLanes`). Two at once, each with
+strips of its own, changed a hall's metal under a tenth faster and held 100 MB more.
 
 ## The wardrobe and the armour sets in layers
 
