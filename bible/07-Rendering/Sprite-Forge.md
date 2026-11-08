@@ -357,6 +357,27 @@ already calls): its rolled pieces as rolled, and under the armour it lacks, the 
 lane gives it (`foeBodies.js` `foeSpriteDress`). Its race is a Bay person's, seeded by its kind and its pieces. A
 dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
 
+A dressed foe's stand loads its dressed look, never its class look (`foeWeapon.js` `standingTexture`, which the street's
+pool awaits). The class archive's file is read alone, for the billboard's size (`dataPipeline.js` `getTexture` with
+`pictures: false`), and its own moves are not warmed. The billboard then draws the dressed archive from its first frame.
+
+A peer's copy of a street foe holds no loot and no kit of its own (`puppetEntity`): its owner's grant holds its body.
+Its sprite is dressed off the kit its owner streams (`lw`, read by `foeBodies.js` `applyWireLook`): the very pieces
+its owner's sprite was seeded by, so it is the same person in the same clothes (`puppetGear`). A new kit, or a new
+weapon (`w`), dresses it again. Until the kit comes it draws its class look.
+
+### Memory
+
+Every picture the forge composes is registered `readOnly`, as DFU imports a mobile's pictures
+(`TextureReplacement.GetMobileBillboardMaterial`). Once a frame is uploaded its CPU copy goes. A frame asked again after
+its GPU copy was evicted is composed again (`textureReplacement.js` `letGoTexture`), a class archive's too, never the
+classic record in its place. A dressed look that no living billboard draws, and no stand is loading, lets every picture
+go at once (`foeWeapon.js` `sweepDressed`, `forgeDressed.js` `forgetDressed`). Asked again, it is registered afresh
+under its own archive, so its frames are composed together again.
+
+A registration moves the texture tiers' epoch of the archives it adds to, and of no other (`textureTierEpoch(archive)`),
+so a scene asks no other archive again when a foe's look is registered.
+
 ## The wardrobe and the armour sets in layers
 
 Every garment Daggerfall's players wear is a layer of its own on each body (`tools/sprite-forge/clothes.py`), and so

@@ -38,6 +38,37 @@ export function forgeLayerFile(path, looks = LOOKS) {
 /** A layer strip's path. */
 export const layerPath = (body, layer, anim, depth = false) => `${LAYER_DIR}/${body}/${layer}_${anim}${depth ? '_z' : ''}.png`;
 
+/** Every strip the index names: each body's layers in each animation it draws them, the colour and the depth. */
+export function forgeLayerPaths(looks = LOOKS) {
+  const out = [];
+  for (const [body, own] of Object.entries(looks.bodies ?? {})) {
+    for (const [layer, anims] of Object.entries(own.layers ?? {})) {
+      for (const anim of anims) out.push(layerPath(body, layer, anim), layerPath(body, layer, anim, true));
+    }
+  }
+  return out.sort();
+}
+
+/**
+ * The studio's listing says its strips by what the index names, not one path each (13,406 of them, most of its
+ * bytes): `only` the strips shipped, or `missing` the named strips not shipped, whichever is shorter
+ * (scripts/studioArtIndex.mjs). A strip not shipped is never listed, so no look is drawn without it.
+ * @param {ReadonlyArray<string>} shipped the strips the folder holds @returns {{ only?: string[], missing?: string[] }}
+ */
+export function forgeLayerListing(shipped, looks = LOOKS) {
+  const held = new Set(shipped.filter((path) => forgeLayerFile(path, looks)));
+  const named = forgeLayerPaths(looks), missing = named.filter((path) => !held.has(path));
+  return missing.length <= held.size ? { missing } : { only: [...held].sort() };
+}
+
+/** The strips a listing's `layers` says are shipped (forgeLayerListing), or none. @param {any} layers */
+export function forgeLayersListed(layers, looks = LOOKS) {
+  if (Array.isArray(layers?.only)) return layers.only.filter((path) => typeof path === 'string');
+  if (!Array.isArray(layers?.missing)) return [];
+  const missing = new Set(layers.missing);
+  return forgeLayerPaths(looks).filter((path) => !missing.has(path));
+}
+
 /** The horse a rider sits (the forge's riding.py): a layer of its own, drawn in the mounted animations alone. */
 export const HORSE_LAYER = 'horse';
 
@@ -357,9 +388,24 @@ export function onGround(anim, pic) {
   return pic;
 }
 
-/** The forge's archives compose one after another: a hall of foes asks for dozens at once, and frames of many archives
- *  composed side by side push each other's strips out of the few kept, so a strip is decoded again and again. */
-let _composing = Promise.resolve();
+/** How many of the forge's archives compose at once. A hall of foes asks for dozens together, and frames of many
+ *  archives composed side by side push each other's strips out of the few kept, so a strip is decoded again and
+ *  again; each lane keeps STRIPS_KEPT of its own. */
+let lanes = 1, running = 0;
+/** @type {{ run: () => Promise<any>, done: (out: any) => void, fail: (e: any) => void }[]} */
+const waiting = [];
+const inLane = (/** @type {() => Promise<any>} */ run) => new Promise((done, fail) => { waiting.push({ run, done, fail }); pump(); });
+function pump() {
+  while (running < lanes && waiting.length) {
+    const job = /** @type {any} */ (waiting.shift());
+    running++;
+    job.run().then(job.done, job.fail).finally(() => { running--; pump(); });
+  }
+}
+/** Set how many archives compose at once (the bench's seam, and a test's). @param {number} n */
+export function setForgeLanes(n) { lanes = Math.max(1, Math.floor(n) || 1); pump(); }
+/** How many decoded strips a listing keeps at hand: each lane's. */
+const stripsKept = () => STRIPS_KEPT * lanes;
 /**
  * One archive's frames composed together, an animation at a time, when the first is asked: each strip is decoded once
  * an archive, and only one animation's strips are held. `add(anim, run)` names a frame and answers its `build`; a frame
@@ -370,13 +416,13 @@ export function composeGroup() {
   const jobs = [];
   /** @type {Promise<any[]> | null} */
   let all = null;
-  const start = () => (all ??= (_composing = _composing.then(async () => {
+  const start = () => (all ??= inLane(async () => {
     const out = new Array(jobs.length).fill(null);
     for (const anim of new Set(jobs.map((job) => job.anim))) {   // an animation's frames side by side: they share its strips
       await Promise.all(jobs.map(async (job, at) => { if (job.anim === anim) out[at] = await job.run().catch(() => null); }));
     }
     return out;
-  })));
+  }));
   return {
     /** @param {string} anim @param {() => Promise<any>} run */
     add(anim, run) {
@@ -410,7 +456,7 @@ export function forgeStripsOf(files, reader, looks = LOOKS) {
   const kept = new Map();
   const strip = (/** @type {string} */ path) => {
     if (!kept.has(path)) {
-      if (kept.size >= STRIPS_KEPT) kept.delete(kept.keys().next().value);
+      if (kept.size >= stripsKept()) kept.delete(kept.keys().next().value);
       kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
     }
     return kept.get(path);
@@ -439,7 +485,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
       for (let frame = 0; frame < rec.frames; frame++) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
-          archive, record, frame, studio: true, fileName,
+          archive, record, frame, studio: true, readOnly: true, fileName,
           build: group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks))),
         });
       }
@@ -455,7 +501,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
           for (let frame = 0; frame < rec.frames; frame++) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
-              archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${layer}`,
+              archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${layer}`,
               build: heldGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE })),
             });
           }
@@ -467,7 +513,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
       const { cell, root } = lookCell(look, rec.anim, looks);
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
-          archive: own, record, frame, studio: true, standIn: true, fileName,
+          archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
           build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => onGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })),
         });
       }
@@ -493,7 +539,7 @@ function playingEntries(look, archive, listed, strip, fileName, looks) {
       const record = order * PLAYING_VIEWS + view;
       for (let frame = 0; frame < frames; frame++) {
         out.push({
-          archive: at, record, frame, studio: true, standIn: true, fileName: `${fileName}:${anim}`,
+          archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${anim}`,
           build: async () => ({ ...(await composeFrame(look, anim, view, frame, cell, root, strip, looks)), scale: FORGE_MOVES_SCALE }),
         });
       }

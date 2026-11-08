@@ -16,7 +16,7 @@ import { isInteriorGlassArchive, interiorGlassMask, interiorWindowOf } from '../
 import { isEmissive, FIRE_WALLS_ARCHIVE, FIRE_WALL_COLOR, FIRE_WALL_SCALE } from '../world/emissiveTextures.js';   // TextureReader's auto-emissive table (lit lanterns, fireplaces, fire daedra)
 import { dfMeshToModel } from '../world/meshReader.js'; import { patchSeams } from '../world/arch3dSeams.js';   // DUNGEON-SEAMS (one line: the cites below stand)
 import { fetchBytes, texName } from './shared.js';
-import { decodedTexture, preloadTextureArchive, isVendorArchive, vendorTextureStandIn, setTextureDeriveContext, textureTierEpoch, textureTiersSettled, vendorCutout } from '../systems/textureReplacement.js';   // M-TEX: user-supplied textures override the classic ones; AUDIT VE R1: the tiers' epoch
+import { decodedTexture, letGoTexture, preloadTextureArchive, isVendorArchive, vendorTextureStandIn, setTextureDeriveContext, textureTierEpoch, textureTiersSettled, vendorCutout } from '../systems/textureReplacement.js';   // M-TEX: user-supplied textures override the classic ones; AUDIT VE R1: the tiers' epoch
 import { classicRecordRgba } from '../formats/derivedTexture.js';   // WD2: a mod sprite rebuilt from the player's own record
 import { setDfLookPalette } from '../world/dfLook.js';   // DF-LOOK: the port's own painted pictures in this palette's colours
 import { customModelBuilt, customAliasFor, aliasSubMeshes, customModelNeeds } from '../world/customModels.js';   // DS1: models no ARCH3D carries; WD3: a classic model with its pictures swapped
@@ -73,22 +73,32 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   const refreshing = new Map();    // archive -> its pictures being decoded again, after a change
   const refresh = (archive) => {
     if (!refreshing.has(archive)) {
-      const epoch = textureTierEpoch();   // read before the decode: a change while it runs is asked again
+      const epoch = textureTierEpoch(archive);   // read before the decode: a change while it runs is asked again
       refreshing.set(archive, preloadTextureArchive(archive).catch(() => {})
-        .then(() => { preloadedAt.set(archive, epoch); refreshing.delete(archive); }));
+        .then(() => { preloadedAt.set(archive, epoch); refreshing.delete(archive); warmMoves(archive); }));
     }
     return refreshing.get(archive);
   };
+  // a forged class archive's own animations warm with its pictures, so the first body to fall falls at once
+  const warmed = new Set();
+  const warmMoves = (archive) => {
+    if (warmed.has(archive)) return;
+    warmed.add(archive);
+    if (hasForgeMove(archive, 'death', studioPaints())) getTexture(forgeMovesArchive(archive)).catch(() => {});
+  };
   /** AUDIT VE R1: a synchronous upload of an archive behind the tiers starts its pictures' refresh - the records it
    *  uploads after that find them (what it uploads now stands as it is, as anything already drawn does). */
-  const freshen = (archive) => { if (preloadedAt.get(archive) !== textureTierEpoch()) refresh(archive); };
-  async function getTexture(archive) {
+  const freshen = (archive) => { if (preloadedAt.get(archive) !== textureTierEpoch(archive)) refresh(archive); };
+  /** An archive's TEXTURE file, its replacement pictures decoded with it. `pictures: false` reads the file alone - a
+   *  foe dressed in an archive of its own sizes its billboard by its class record and never draws the class's pictures
+   *  (characters/enemy/foeWeapon.js standingTexture); the next plain ask, or an upload, decodes them. */
+  async function getTexture(archive, { pictures = true } = {}) {
     // STUDIO1: a registration on its way (the studio's listing) is waited for before an archive is first decided - at
     // most a bounded while (textureReplacement.js holdTextureTiers) - so the first area is not drawn without it
     const held = textureTiersSettled();
     if (held) await held;
     if (textureFiles.has(archive)) {
-      if (preloadedAt.get(archive) !== textureTierEpoch()) await refresh(archive);   // AUDIT VE R1
+      if (pictures && preloadedAt.get(archive) !== textureTierEpoch(archive)) await refresh(archive);   // AUDIT VE R1
       return textureFiles.get(archive);
     }
     if (!texturePromises.has(archive)) {
@@ -98,7 +108,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
         // decode the PNGs and stand a sized shell in for the file, and
         // the swap arm below draws them.
         if (isVendorArchive(archive)) {
-          const epoch = textureTierEpoch();   // AUDIT VE R1
+          const epoch = textureTierEpoch(archive);   // AUDIT VE R1
           await preloadTextureArchive(archive).catch(() => {});
           preloadedAt.set(archive, epoch);
           const v = vendorTextureStandIn(archive);
@@ -132,12 +142,13 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
         // visible pop or a missing wall - by the time anything uploads
         // a record its replacement is decoded and waiting, or genuinely
         // absent. Never throws: one bad PNG costs that texture.
-        const epoch = textureTierEpoch();   // AUDIT VE R1
-        await preloadTextureArchive(archive).catch(() => {});
-        preloadedAt.set(archive, epoch);
+        if (pictures) {
+          const epoch = textureTierEpoch(archive);   // AUDIT VE R1
+          await preloadTextureArchive(archive).catch(() => {});
+          preloadedAt.set(archive, epoch);
+          warmMoves(archive);
+        }
         textureFiles.set(archive, t);
-        // a forged class archive's own animations warm with it, so the first body to fall falls at once
-        if (hasForgeMove(archive, 'death', studioPaints())) getTexture(forgeMovesArchive(archive)).catch(() => {});
         return t;
       })();
       texturePromises.set(archive, asked);
@@ -148,7 +159,10 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       // is forgotten and the next one reads (AUDIT VE R12's law for a tile set; getGpuMesh's in-flight map's)
       asked.catch(() => { if (texturePromises.get(archive) === asked) texturePromises.delete(archive); });
     }
-    return texturePromises.get(archive);
+    const t = await texturePromises.get(archive);
+    // a file first read alone: a plain ask decodes its pictures
+    if (pictures && t && !t.vendor && preloadedAt.get(archive) !== textureTierEpoch(archive)) await refresh(archive);
+    return t;
   }
   // WD2: a vendored sprite that IS a classic record (or one with the author's
   // paint on it) is built from THIS pipeline's own archives - the player's
@@ -312,6 +326,9 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // a whole-record swap - replacing frame 0 of a torch and nothing
     // else leaves the remaining frames classic, which is what a
     // partial pack should do.
+    // a readOnly frame the GPU held alone and let go is decoded again, never stood in for by the file's own record
+    const letGo = letGoTexture(archive, record, frame);
+    if (letGo) { renderer.uploadTexture(archive, key, letGo, { replacement: true }); return; }
     const swapFrame = decodedTexture(archive, record, frame);
     const color32 = swapFrame ?? t.getColor32(bitmap, 0);
     const replacement = !!swapFrame;   // AUDIT RETRO1 A4 (second pass F2): a pack's frame is TryImportTexture's too

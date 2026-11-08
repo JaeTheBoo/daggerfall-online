@@ -230,3 +230,34 @@ test('texture: registration rides the ONE bootstrap, and the row reports it', ()
   assert.match(d, /indexedDB\.open\(DB_NAME, \d+\)/);
   assert.match(d, /for \(const name of ASSET_STORES\)/);
 });
+
+test('texture: a vendor registration moves the epoch of the archives it adds to and no other; a readOnly frame let go is asked again, never the file\'s own record, and an archive\'s readOnly pictures can be let go at once', async () => {
+  const {
+    addVendorTextures, clearVendorTextures, textureTierEpoch, letGoTexture, releaseVendorArchive, decodedTextureBytes,
+  } = await import('../../src/systems/textureReplacement.js');
+  clearVendorTextures();
+  const picture = () => ({ width: 2, height: 2, data: new Uint8Array(16).fill(255) });
+  const { setTextureDeriveContext } = await import('../../src/systems/textureReplacement.js');
+  setTextureDeriveContext({ classicRgba: async () => null });
+  let builds = 0;
+  addVendorTextures([{ archive: 488, record: 0, frame: 0, studio: true, readOnly: true, fileName: 't:488', build: async () => { builds++; return picture(); } }]);
+  const other = textureTierEpoch(210), mine = textureTierEpoch(488), every = textureTierEpoch();
+  addVendorTextures([{ archive: 488, record: 1, frame: 0, studio: true, readOnly: true, fileName: 't:488b', build: async () => picture() }]);
+  assert.equal(textureTierEpoch(210), other, 'an archive no registration touched keeps its epoch');
+  assert.notEqual(textureTierEpoch(488), mine, 'the archive it adds to moves');
+  assert.notEqual(textureTierEpoch(), every, 'the epoch of no archive moves with any');
+  await preloadTextureArchive(488);
+  assert.equal(builds, 1);
+  assert.equal(letGoTexture(488, 0, 0), null, 'decoded: nothing to ask');
+  assert.ok(decodedTexture(488, 0, 0), 'the upload takes it');
+  const asked = letGoTexture(488, 0, 0);
+  assert.equal(typeof asked?.pending, 'function', 'let go: a placeholder that asks it again');
+  asked.pending();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(builds, 2, 'composed again');
+  assert.ok(decodedTextureBytes() > 0);
+  assert.equal(releaseVendorArchive(488), 2, 'both frames let go at once');
+  assert.equal(decodedTextureBytes(), 0);
+  assert.equal(releaseVendorArchive(488), 0);
+  clearVendorTextures();
+});

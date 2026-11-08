@@ -203,6 +203,7 @@ const _vendor = new Map();
  *  nothing until its decode - asked by the upload that finds the key empty - lands (vendorTextureStandIn getColor32). */
 export function addVendorTextures(entries) {
   let n = 0;
+  const touched = new Map(); // archive -> the keys this registration set
   for (const e of entries ?? []) {
     if (
       !Number.isFinite(e?.archive) ||
@@ -239,6 +240,8 @@ export function addVendorTextures(entries) {
       readOnly: e.readOnly === true,
       cutout: e.cutout === true,
     }; // WD2: `build(ctx)` - a picture DERIVED from the player's own classic records (formats/derivedTexture.js), never a file   // FIELD-GUN4: a WORN stand-in needs a place on the doll, which only its registration knows; AUDIT-DW F1: `lazy` - decoded per record when asked, never by the archive's preload
+    if (!touched.has(entry.archive)) touched.set(entry.archive, []);
+    touched.get(entry.archive).push(key);
     if (prev?.studio && !entry.studio) {
       coverWith(prev, entry);
       dropDecoded(key); // decoded again with what it covers
@@ -249,7 +252,7 @@ export function addVendorTextures(entries) {
     _vendor.set(key, entry);
     n++;
   }
-  if (n) tierChanged(); // AUDIT VE R1: a scene's archives are asked again
+  if (n) archivesChanged(touched); // a scene asks those archives again, and no other
   return n;
 }
 export const vendorTextureCount = () => _vendor.size;
@@ -468,6 +471,7 @@ function pendingPicture(archive, record, frame) {
   if (!p) {
     let asking = false;
     p = Object.freeze({
+      archive: Number(archive),
       width: 1,
       height: 1,
       colors: CLEAR_TEXEL,
@@ -732,6 +736,9 @@ function sameEntries(a, b) {
   return true;
 }
 let _tierGen = 0;
+/** Each archive's own registrations, counted, and every registration's (the epoch asked of no archive). */
+const _archiveGen = new Map();
+let _addedGen = 0;
 /** A tier's answers changed: the pictures no tier registers any more are let go (memory - the read checks anyway), and
  *  the epoch moves, so a scene asks its archives again (scenes/dataPipeline.js getTexture). */
 function tierChanged() {
@@ -740,11 +747,28 @@ function tierChanged() {
   for (const [k, r] of [..._released]) if (!sourceRegistered(k, r.src)) _released.delete(k); // AUDIT DEX B5
   _pending.clear(); // AUDIT DEX B5: a picture that would not decode is asked again under the new tiers
 }
+/** A registration that added to the vendor tier changed those archives alone (`touched`, each with its keys): only
+ *  their epochs move, and only their keys' old pictures are let go. A forge look registered as a foe stands sent every
+ *  archive a scene held through its preload again. @param {Map<number, string[]>} touched */
+function archivesChanged(touched) {
+  _addedGen++;
+  for (const [archive, keys] of touched) {
+    _archiveGen.set(archive, (_archiveGen.get(archive) ?? 0) + 1);
+    _frameCounts.delete(archive);
+    for (const k of keys) {
+      if (_decodedFrom.has(k) && !sourceRegistered(k, _decodedFrom.get(k))) dropDecoded(k);
+      if (_released.has(k) && !sourceRegistered(k, _released.get(k).src)) _released.delete(k);
+    }
+  }
+  for (const [k, p] of _pending) if (touched.has(p.archive)) _pending.delete(k); // asked again under the archive's new tiers
+}
 /** AUDIT VE R1: what a scene's decoded archives are current with - every tier's registrations and Replace Game Artwork.
  *  A scene preloads an archive's pictures once; when this moves, its next ask of the archive decodes what answers now,
  *  so a switch takes effect for whatever is drawn after it (what is already drawn keeps its pictures until its area loads
- *  again, as the Texture Overhaul card says). */
-export const textureTierEpoch = () => `${_tierGen}:${textureReplacementEnabled() ? 1 : 0}`;
+ *  again, as the Texture Overhaul card says). With `archive`, that archive's alone: a vendor registration moves only the
+ *  archives it adds to. @param {number} [archive] */
+export const textureTierEpoch = (archive) =>
+  `${_tierGen}:${archive == null ? `+${_addedGen}` : (_archiveGen.get(Number(archive)) ?? 0)}:${textureReplacementEnabled() ? 1 : 0}`;
 
 /** Synchronous, and for the same reason music's is: the upload path
  *  has to know which branch it is on before it can proceed. */
@@ -1032,6 +1056,32 @@ function decodedNow(key) {
 export function decodedTextureTopDown(archive, record, frame = 0, map = 'Albedo', dye = null) {
   const d = decodedTexture(archive, record, frame, map, dye);
   return d ? { width: d.width, height: d.height, rgba: topDownRgba(d) } : null;
+}
+
+/**
+ * The placeholder an upload draws for a readOnly frame whose picture the GPU held alone and has let go: it asks the
+ * decode again (pendingPicture). Null for any other frame. A frame over a real archive's record needs it too, or the
+ * classic record would be uploaded under its key for good. @param {number} archive @param {number} record
+ */
+export function letGoTexture(archive, record, frame = 0) {
+  const key = textureKey(archive, record, frame);
+  const e = liveEntry(key);
+  return e?.readOnly && releasedFrom(key, e) ? pendingPicture(archive, record, frame) : null;
+}
+
+/** Let go of the CPU copies of `archive`'s readOnly pictures now, as their upload would: a picture asked again is
+ *  decoded again (pendingPicture). Answers how many went. @param {number} archive */
+export function releaseVendorArchive(archive) {
+  let n = 0;
+  for (const [key, e] of _vendor) {
+    if (e.archive !== Number(archive) || !e.readOnly || liveEntry(key) !== e) continue;
+    const pic = decodedFrom(key, e);
+    if (pic) {
+      release(key, e, pic);
+      n++;
+    }
+  }
+  return n;
 }
 
 export const decodedTextureCount = () => _decoded.size;
