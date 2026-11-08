@@ -190,3 +190,31 @@ test('MARKET-SEARCH the book: a Goods search\'s words and its affix lines each t
   assert.equal(asked.length, qs.length, 'the same again: the minute\'s');
   assert.equal(book.cached('goods', { ...base, find: 'iron' })?.find, 'iron');
 });
+
+test('MARKET-STAMP the book: a cached view stands while the market\'s mark stands, and is read again the moment it moves, the other views kept; one mark serves every view a few seconds (mutants: the mark unread; never shared)', async () => {
+  let t = 1000, mark = 'a', stamps = 0;
+  const asked = [];
+  const door = {
+    read: async (req) => { asked.push(req); return { ok: true, status: 200, data: { ok: true, rows: [], page: 0 } }; },
+    stamp: async () => { stamps++; return { ok: true, status: 200, data: { stamp: { goods: mark, materials: 'm' } } }; },
+  };
+  const book = createMarketBook({ door, character: () => 'c1', now: () => t });
+  const q = { region: 17, hubs: {} };
+  await book.read('goods', q);
+  t += 10_000;
+  await book.read('goods', q);
+  assert.equal(asked.length, 1, 'the mark stood: the cache answered');
+  await book.read('materials', q);
+  assert.equal(asked.length, 2);
+  mark = 'b';
+  t += 10_000;
+  await book.read('goods', q);
+  assert.equal(asked.length, 3, 'the Goods mark moved: Goods read again');
+  await book.read('materials', q);
+  assert.equal(asked.length, 3, 'Materials still the cache\'s');
+  const before = stamps;
+  await book.read('goods', q);
+  await book.read('goods', q);
+  assert.equal(stamps, before, 'one mark serves a few seconds');
+  assert.equal(asked.length, 3);
+});

@@ -63,3 +63,33 @@ test('MARKET-AFFIX law: every line a piece may carry named once, plainly; a read
   assert.equal(marketAffixesOf(many).length, MARKET_AFFIX_MAX);
   for (const raw of [null, 'stat', {}, [null, 1, 'x']]) assert.deepEqual(marketAffixesOf(raw), []);
 });
+
+// each view's change mark: a new piece and a closed one move the Goods mark alone, a read moves none (mutants: one mark
+// for all; the count or the newest id dropped)
+test('MARKET-STAMP a piece listed or closed moves the Goods mark and no other view\'s; a read moves nothing', async () => {
+  const realNow = Date.now;
+  Date.now = () => T0 * 1000;
+  try {
+    const service = await standService({ PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on', BOARD_OPEN: 'on' });
+    const buyer = await service.registered('Buyer');
+    const db = service.env.DB._raw;
+    db.prepare('INSERT INTO players (id, handle, handle_lc, guest_name, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?)')
+      .run('fixture-seller', 'Seller', 'seller', 'Fixture Seller', T0 - 10000, T0);
+    const stamp = async () => { const r = await service.call('/v1/market/stamp', {}, buyer.secret); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body.stamp; };
+    const s0 = await stamp();
+    for (const v of ['materials', 'crafted', 'goods', 'auctions', 'orders', 'mine', 'history']) assert.equal(typeof s0[v], 'string', v);
+    await service.call('/v1/market/read', { character: buyer.character, region: 17, view: 'goods', hubs: { 17: [207, 212] } }, buyer.secret);
+    assert.deepEqual(await stamp(), s0, 'a read moves nothing');
+    db.prepare(`INSERT INTO market_listings (id, seller, char_id, region, kind, units, price, fee, at, expires_at, rid, n, currency, item)
+      VALUES ('x1', 'fixture-seller', 'char-seller', 17, 'item', 1, 5, 1, ?, ?, 'r1', '', 'gold', '{}')`).run(T0, T0 + 86400);
+    const s1 = await stamp();
+    assert.notEqual(s1.goods, s0.goods, 'a new piece');
+    assert.equal(s1.materials, s0.materials, 'Materials untouched');
+    assert.equal(s1.orders, s0.orders, 'Orders untouched');
+    assert.notEqual(s1.mine, s0.mine, 'My listings moves with any');
+    db.prepare(`UPDATE market_listings SET state = 'cancelled', closed_at = ? WHERE id = 'x1'`).run(T0 + 5);
+    assert.notEqual((await stamp()).goods, s1.goods, 'a piece closed');
+  } finally {
+    Date.now = realNow;
+  }
+});

@@ -651,6 +651,21 @@ function mediansFrom(keys, /** @type {any[]} */ results, today) {
   return new Map(keys.map((k) => { const rows = by.get(k) ?? []; return [k, { median: medianOf(rows), line: medianLine(rows, today) }]; }));
 }
 
+/** Each view's change mark, from its open rows: their count, newest id and units left. A change moves its own view's
+ *  mark alone. My listings and History move with any change. */
+export async function marketStamp(ctx) {
+  const [listed, auctions, orders, done] = await readAll(ctx.db, [
+    ctx.db.prepare(`SELECT kind AS k, COUNT(*) || '.' || MAX(rowid) || '.' || TOTAL(own) || '.' || TOTAL(bought) AS m FROM market_listings WHERE state = 'open' GROUP BY kind`),
+    ctx.db.prepare(`SELECT COUNT(*) || '.' || COALESCE(MAX(rowid), 0) || '.' || TOTAL(bids) AS m FROM market_auctions WHERE state = 'open'`),
+    ctx.db.prepare(`SELECT COUNT(*) || '.' || COALESCE(MAX(rowid), 0) || '.' || TOTAL(left_units) AS m FROM market_orders WHERE state = 'open'`),
+    ctx.db.prepare(`SELECT COALESCE((SELECT MAX(rowid) FROM market_sales), 0) || '.' || COALESCE((SELECT MAX(rowid) FROM market_fills), 0) AS m`),
+  ]);
+  const kind = (name) => listed.find((row) => row.k === name)?.m ?? '0';
+  const stamp = { materials: kind('material'), crafted: kind('piece'), goods: kind('item'), auctions: auctions[0]?.m ?? '0', orders: orders[0]?.m ?? '0' };
+  const all = [...Object.values(stamp), done[0]?.m ?? '0'].join('|');
+  return { stamp: { ...stamp, mine: all, history: all } };
+}
+
 /**
  * THE MARKET TAB: `{ character, region, view, family?, tier?, material?, hubs? }` - the board's region and one of its
  * views (marketLaw MARKET_VIEWS), after the account's own market is settled. Every answer carries what is on its way
