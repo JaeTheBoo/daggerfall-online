@@ -99,6 +99,40 @@ seconds, for the home, then reads the account service's record. It keeps a recor
 it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
 
+## The judge
+
+The game server judges the acts a realm page asks of its home: a skill mastered, a path chosen, a path reset and a
+class skill swapped (`src/net/realm/actKinds.js`). The home asks over HTTP and sends its copy of the save. The judge
+runs the act's rule on that save (`src/systems/realmActRules.js`, the page's own rule) and answers the server fields
+the act changed (`game-server/src/actJudge.js`). It listens on `127.0.0.1` alone, at `GS_JUDGE_PORT` (8791), and only
+when `GS_JUDGE_KEY` is set. It hears only a `POST /v1/judge` that carries the key in `x-dfo-judge-key`, checked in
+constant time. Anything else is answered 404 with an empty body.
+
+The request is JSON, `{ id, k, a, save }`: an id for the log, the act's kind, its arguments, and the save as an
+object. The kind may also be `boot`, the home's own ask at a checkout.
+
+| Answer | Why |
+| --- | --- |
+| 200 `{ ok: true, set }` | The rule allowed the act. `set` holds the act's own fields (`ACT_KINDS`) as the sheet saves them after it. |
+| 200 `{ ok: true, set }` to `boot` | No rule runs. `set` holds every server field the save writes, as this build restores and saves it. |
+| 200 `{ ok: false, why }` | The rule refused. `why` is its text for the player. |
+| 400 `shape` | Not JSON, no save object, a kind the judge does not know, or arguments of the wrong shape. |
+| 400 `save` | The save does not restore. |
+| 413 `size` | Past `JUDGE_BODY_MAX`, by its length or by the bytes read. |
+| 500 `error` | The rule threw, or its thread ran past 3 seconds or was lost. |
+| 503 `busy` | 64 acts wait already, the act waited 4 seconds unrun, or the judge is closing. |
+
+**How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
+(`character.js` `restoredSheet`): an online character, as its page is, with its own powers counted. The rule runs on
+the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The
+judge never answers a page field, so the gold an act costs is paid by the page's own run of the rule.
+
+**Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
+main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a
+millisecond on a small save and a few on a large one. An act waits in a queue for a free thread, and a thread past 3
+seconds on an act is ended and started again. Each act refused or failed is one log line: its kind, its id and why.
+A rule's refusal says `refused`, never its text, and no line holds the save.
+
 ## The feed on disk
 
 The game server's two feeds, the grants for the account service and the events for the homes, share one engine
@@ -147,6 +181,9 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   with `OWN_MODE` beneath it.
 - The account service: `HOME_DOOR`, `refuse` unless it says `measure`, where homes run. It sets what may go around a home: a
   tab's join and save, and a device's copy (`Character-Home.md`, The homes' door).
+- The judge: `GS_JUDGE_KEY` opens it on the game server, at `GS_JUDGE_PORT` with `GS_JUDGE_WORKERS` threads. The
+  relay's `RELAY_JUDGE` (`relayConfig.mjs --judge`) binds `JUDGE` to it, and the relay's env file holds the same key.
+  With no key there is no judge, and a relay with no address has no `JUDGE`.
 
 ## Code and tests
 
@@ -159,7 +196,13 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `src/net/gsEvLaw.js` - a batch of events and its signature: `sealGsEvs` on the game server, `openGsEvs` on the relay.
 - `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`; `gsRecDoor`
   and the home's `_record`.
-- `game-server/src/character.js` - `createSeatSource`, which reads a seat's record from its home, then the service.
+- `game-server/src/character.js` - `createSeatSource`, which reads a seat's record from its home, then the service,
+  and `restoredSheet`, the sheet a record and a judged save are restored onto.
+- `src/net/realm/actKinds.js` - the acts, the fields each may change and the shape of its arguments, and the judge's
+  path, header and bound. `src/systems/realmActRules.js` - each act's rule, which the page and the judge both run.
+- `game-server/src/actJudge.js` - the judge's door: its key, its bound, and its start from the environment.
+- `game-server/src/actPool.js` and `actWorker.js` - the judge's threads: the queue, a stale act, a stuck thread.
+- `game-server/src/actVerdict.js` - one act judged: the save restored, the rule run, and the fields answered.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent.
 - `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, and `lootEventOf`.
 - `game-server/src/grantFeed.js` - `createFeed`, the engine both feeds run on.
@@ -180,6 +223,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   the door's answer, and the feed off.
 - `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a cut line, the rewrite, a
   disk that fails, and the grant feed over it.
+- `test/server/gameserver_actjudge.test.js` - each act allowed and refused on a built save, a boot, a shape refused,
+  and the door: its key, its bound, a full queue, a stale act and a stuck thread.
 - `test/tooling/owndigest.test.js` - the digest's states, its caps, the door's lines and its command line.
 - `test/server/homedoor.test.js` - over the real service and vault: the door's modes, a tab's join and save logged
   and refused, a new character's first save, a home's commit under `refuse`, and the home's `ready` and `copy`.

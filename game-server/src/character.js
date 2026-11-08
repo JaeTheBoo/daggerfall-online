@@ -18,7 +18,8 @@ import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
 let folds = null;
-const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../src/systems/${m}.js`))));
+/** Every fold loaded, once a thread. */
+export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../src/systems/${m}.js`))));
 
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
 export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
@@ -40,6 +41,22 @@ function blankSheet() {
   const data = { ...playerEntity };
   delete data.equip;
   return Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone(data));
+}
+
+/**
+ * A saved realm character restored onto a fresh sheet, or null when the save does not restore. A realm record is an
+ * online character: its mastered skills pass 100 here as on its client, and its own powers count, in its folds as in
+ * its blows and casts. The folds must be loaded first (foldsLoaded). A seat's record and a judged act both stand on it.
+ * @param {any} snap the save @param {Map<number, any>|null} [spellsByIndex]
+ */
+export function restoredSheet(snap, spellsByIndex = null) {
+  const entity = blankSheet();
+  if (!restorePlayer(entity, snap, spellsByIndex)) return null;
+  entity._online = true;
+  entity.servedPlayer = true;
+  computeEnchantmentMods(entity);
+  computeEntityMods(entity);
+  return entity;
 }
 
 /**
@@ -69,18 +86,13 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   } catch {
     return null;
   }
-  const entity = blankSheet();
+  let entity = null;
   try {
-    if (!restorePlayer(entity, snap, spellsByIndex)) return null;
-    // A realm record is an online character: its mastered skills pass 100 here as on its client, and its own powers
-    // count, in its folds as in its blows and casts.
-    entity._online = true;
-    entity.servedPlayer = true;
-    computeEnchantmentMods(entity);
-    computeEntityMods(entity);
+    entity = restoredSheet(snap, spellsByIndex);
   } catch {
     return null;
   }
+  if (!entity) return null;
   const live = motorStats(entity);
   // A Jump spell in the save is the client's to say it moves under, as free movement.
   const jump = jumpSpeedMultiplier(entity) - (isEnhancedJumping(entity) ? JUMP_SPELL_MULTIPLIER : 0);
