@@ -389,7 +389,7 @@ test('mixed room: the beta\'s relay config sets the switch and the live one does
   assert.match(beta.vars.BOSS_BODY, /"enforce":true/, 'the boss count stays on');
   assert.equal(wranglerConfig(betaRelayToml(live, 'PUBKEY', { gsFoes: false })).vars.GAME_SERVER_FOES, undefined, 'GS_FOES=0 sets none');
   assert.ok(read('infra/beta/beta-page.sh').includes(`q.set('gs','${BETA_GS}')`), 'the address is the one the beta page adds');
-  assert.match(read('infra/beta/beta-stack.sh'), /env CHAR_HOME="\$CHAR_HOME" GS_FOES="\$GS_FOES" bash/, 'the config step hears GS_FOES');
+  assert.match(read('infra/beta/beta-stack.sh'), /sudo -u dfo -H env [^\n]*\bGS_FOES="\$GS_FOES" [^\n]*bash -euo pipefail <<'AS_DFO'/, 'the config step hears GS_FOES');
 });
 
 test('mixed room: the beta\'s config step sets the relay\'s switch only under GS_FOES=1, as the game server runs foes only then', (t) => {
