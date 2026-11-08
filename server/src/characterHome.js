@@ -2,8 +2,15 @@
 // hello, the home checks the character out of the vault with the player's token. It keeps the save in memory and each
 // change in its own storage, and commits through a vault line: gold, items and the level within seconds, the rest
 // within minutes, and everything before it lets the character go. The vault judges each commit as it judges a
-// checkpoint. Behind CHAR_HOME = "on" and VAULT_KEY: off, the path answers 404.
+// checkpoint. Behind CHAR_HOME = "on" and VAULT_KEY: off, the path answers 404. Beside the save it keeps an owned copy
+// of the save's values (src/net/realm/ownedFields.js), which only the game server's events (gsEvDoor) and the vault's
+// acts move, and it logs where a page's save differs from it in each group the relay's `ownMode` measures.
 import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S } from '../../src/net/identityToken.js';
+import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
+import { SOCIAL_ROOM } from '../../src/net/wire.js';
+import { ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
+import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
+import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
   VAULT_KEY_HEADER,
   VAULT_CHECKOUT_PATH,
@@ -39,6 +46,13 @@ import {
 
 /** The storage keys: the home's record, and its save in parts under a generation, so a crash mid-write keeps the last. */
 const META = 'home:meta';
+/** The owned copy, with the last sequence applied from each producer and the differences last logged: its own key, so
+ *  an event writes it alone. */
+const OWN_KEY = 'home:own';
+/** How long the door waits on one home's answer to its events. */
+const HOME_EV_MS = 5_000;
+/** How long a home waits on the hub's answer for the relay's settings. */
+const CFG_ASK_MS = 2_000;
 const partKey = (/** @type {number} */ gen, /** @type {number} */ i) => `home:s${gen}:${i}`;
 /** A stored part's characters, inside a stored value's bound. */
 const STORE_PART_CHARS = 60_000;
@@ -136,6 +150,119 @@ export async function vaultAsk(env, path, body) {
 
 let verifyFor = { raw: '', key: /** @type {any} */ (null) };
 
+/** The relay's settings as the hub last said them, for every home in this isolate, and when they were last asked. */
+let cfgHeld = { at: -Infinity, cfg: /** @type {any} */ (null) };
+/**
+ * Each value group's mode (ownedFields.js ownModesOf): the hub's `ownMode`, else the Worker's OWN_MODE. It never waits
+ * on the hub: the hub is asked again in the background once RELAY_CFG_TTL_MS has passed, so a change is in force
+ * everywhere within that time, and a home that has heard nothing yet reads the var.
+ * @param {any} env
+ */
+export function ownModesNow(env) {
+  const now = Date.now();
+  const rooms = env?.ROOMS;
+  if (now - cfgHeld.at >= RELAY_CFG_TTL_MS && rooms?.idFromName && rooms?.get) {
+    cfgHeld.at = now;
+    const ask = new Request(`https://relay.internal${RELAY_INTERNAL_CFG}`, { signal: AbortSignal.timeout(CFG_ASK_MS) });
+    Promise.resolve()
+      .then(() => rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(ask))
+      .then((/** @type {any} */ res) => (res?.ok ? res.json() : null))
+      .then((/** @type {any} */ v) => {
+        if (v && typeof v === 'object' && !Array.isArray(v)) cfgHeld.cfg = v;
+      })
+      .catch((/** @type {any} */ e) => console.warn('[home] the hub did not say the settings', e?.message ?? e));
+  }
+  return ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode'));
+}
+
+/** The game server's public half (GS_GRANT_PUBLIC_KEY, base64url raw), imported once a value. */
+let evKeyHeld = { raw: '', key: /** @type {CryptoKey|null} */ (null) };
+/** @param {any} env */
+async function evKeyOf(env) {
+  const raw = String(env?.GS_GRANT_PUBLIC_KEY ?? '');
+  if (!raw) return null;
+  if (evKeyHeld.raw !== raw)
+    evKeyHeld = { raw, key: await importPublicKeyB64(raw, { subtle: crypto.subtle }).catch(() => null) };
+  return evKeyHeld.key;
+}
+
+/** A request's body, `max` bytes at most: null past it, unread where its length says so. @param {Request} request @param {number} max */
+async function bodyUpTo(request, max) {
+  const said = Number(request.headers.get('content-length'));
+  if (Number.isFinite(said) && said > max) return null;
+  const body = new Uint8Array(await request.arrayBuffer());
+  return body.byteLength > max ? null : body;
+}
+
+/** One home asked to apply its character's events: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
+async function askHome(env, ci, ask) {
+  const ns = env.CHARACTERS;
+  try {
+    const res = await ns.get(ns.idFromName(ci)).fetch(
+      new Request(`https://home${CHAR_HOME_PREFIX}${ci}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: String(env.VAULT_KEY ?? '') },
+        body: JSON.stringify(ask),
+        signal: AbortSignal.timeout(HOME_EV_MS),
+      }),
+    );
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The relay's door for the game server's events: a batch signed with its grant key for this environment
+ * (src/net/gsEvLaw.js), each event handed to its character's home in the order it came. A stranger's post costs one
+ * verify and wakes no home. Answers `{ ok }` once every home named has answered, and 503 when one has not, so the
+ * game server sends the batch again: a home applies each event once by its sequence.
+ * @param {Request} request @param {any} env
+ */
+export async function gsEvDoor(request, env) {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (!charHomesOn(env) || !env.CHARACTERS) return json({ error: 'no such room' }, 404);
+  const key = await evKeyOf(env);
+  const audience = gsGrantAudienceOf(env);
+  if (!key || !audience) return json({ error: 'gs-closed' }, 503);
+  const raw = await bodyUpTo(request, GS_EV_MAX_BYTES);
+  if (!raw) return json({ error: 'gs-shape' }, 413);
+  const nowMs = Date.now();
+  const r = await openGsEvs(raw, request.headers.get(GS_EV_SIG_HEADER), key, { subtle: crypto.subtle, nowMs, audience });
+  if (!r.ok) return json({ error: r.error, ...(r.error === 'gs-stale' ? { now: nowMs } : {}) }, r.error === 'gs-shape' ? 400 : 403);
+  /** @type {Map<string, any[]>} */
+  const byHome = new Map();
+  let bad = 0;
+  for (const ev of r.batch.evs) {
+    if (!gsEvValid(ev)) {
+      bad++;
+      continue;
+    }
+    const list = byHome.get(ev.ci) ?? [];
+    list.push(ev);
+    byHome.set(ev.ci, list);
+  }
+  const answers = await Promise.all([...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs })));
+  const failed = answers.filter((a) => a?.ok !== true).length;
+  if (failed) return json({ error: 'homes', failed }, 503);
+  const applied = answers.reduce((n, a) => n + (Number(a.applied) || 0), 0);
+  const unheld = answers.filter((a) => a.held === false).length;
+  return json({ ok: true, homes: byHome.size, applied, unheld, bad });
+}
+
+/** A stored owned copy, when it is one. @param {any} o */
+const ownedValid = (o) =>
+  !!o && typeof o === 'object' && ownValid(o.own) && !!o.at && typeof o.at === 'object' && !!o.said && typeof o.said === 'object';
+/** An owned copy freshly read off a save: no producer heard yet, nothing logged, no act lent. @param {string | null} text */
+const ownedOf = (text) => ({
+  own: ownOf(parsed(text)),
+  at: /** @type {Record<string, number>} */ ({}),
+  said: /** @type {Record<string, number>} */ ({}),
+  from: /** @type {any} */ (null),
+  n: { loot: 0, use: 0, kill: 0, death: 0 },
+  measured: false,
+});
+
 export class Character {
   constructor(/** @type {any} */ state, /** @type {any} */ env) {
     this.state = state;
@@ -181,6 +308,9 @@ export class Character {
     // a commit out when the home stopped may have landed: its answer is lost, as one the line dropped
     const unsure = rec.unsure === true || rec.out === true;
     this.held = { ...rec, save: whole ? parts.join('') || null : null, dirty: whole && rec.dirty, unsure, out: false, going: false };
+    // a copy that will not come back is read again off the save the home holds, which the page last sent
+    const owned = await this.state.storage.get(OWN_KEY);
+    this.held.owned = ownedValid(owned) ? owned : whole ? ownedOf(this.held.save) : null;
     // a lend cut off before it answered: the page asks again
     if (this.held.lent?.until == null) this.held.lent = null;
     // a restart takes the sockets with it, and no close comes: with none left that said hello, the wait starts now
@@ -197,6 +327,8 @@ export class Character {
     const h = this.held;
     if (!h) return;
     const { save, ...rest } = h;
+    // the owned copy has its own key (_keepOwn)
+    delete rest.owned;
     // the tokens said here go with the record, so a restart takes none of them twice
     const meta = { ...rest, spent: [...this.spent] };
     if (!withSave) return st.put(META, meta);
@@ -216,6 +348,11 @@ export class Character {
     await st.put(META, { ...meta, gen, parts });
     const old = Array.from({ length: was.parts }, (_, i) => partKey(was.gen, i));
     for (let i = 0; i < old.length; i += STORE_KEYS_MAX) await st.delete(old.slice(i, i + STORE_KEYS_MAX));
+  }
+  /** The owned copy in storage. */
+  async _keepOwn() {
+    const o = this.held?.owned;
+    if (o) await this.state.storage.put(OWN_KEY, o);
   }
 
   /** The alarm at the next thing to do: a commit due, a lent lease's time out, or the end of the wait for a reconnect. A
@@ -332,8 +469,10 @@ export class Character {
         going: false,
         gen: 0,
         parts: 0,
+        owned: ownedOf(out.save ?? null),
       };
       await this._keep(true);
+      await this._keepOwn();
     }
     // the newest socket holds the character, as the newest tab holds a lease; the one it replaces says nothing more
     for (const other of this._sockets()) {
@@ -394,8 +533,81 @@ export class Character {
     if (!charHomesOn(this.env) || !sameKey(request.headers.get(VAULT_KEY_HEADER) ?? '', key))
       return json({ error: 'no such room' }, 404);
     const m = await request.json().catch(() => null);
+    if (m?.t === 'ev') {
+      if (typeof m.p !== 'string' || !GS_EV_PRODUCER_RE.test(m.p) || !Array.isArray(m.evs)) return json({ error: 'body' }, 400);
+      return json(await this._events(m.p, m.evs));
+    }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
+  }
+
+  /**
+   * The game server's events for this character, from the relay's door: each past the last sequence applied from its
+   * producer is applied to the owned copy, kept, and told to the page, so an event sent twice applies once. With no
+   * character held the events are spent: the next checkout reads the vault's record afresh. Answers `{ ok, applied }`.
+   * @param {string} producer @param {any[]} evs
+   */
+  _events(producer, evs) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h?.owned) return { ok: true, held: false, applied: 0 };
+      const o = h.owned;
+      const last = o.at[producer] ?? 0;
+      const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
+      if (!fresh.length) return { ok: true, applied: 0 };
+      for (const ev of fresh) {
+        applyOwn(o.own, ev);
+        o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
+      }
+      o.at[producer] = fresh[fresh.length - 1].s;
+      await this._keepOwn();
+      this._tell({ t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) });
+      return { ok: true, applied: fresh.length };
+    });
+  }
+
+  /**
+   * Where the page's save differs from the owned copy, logged for each group the relay's `ownMode` measures: a
+   * difference when it appears or changes, and again when it is gone, so a held difference is said once. Answers
+   * whether the record of what was said changed.
+   * @param {any} h @param {any} save
+   */
+  _measure(h, save) {
+    const o = h.owned;
+    if (!o) return false;
+    const modes = ownModesNow(this.env);
+    if (!Object.values(modes).includes('measure')) return false;
+    o.measured = true;
+    const { diffs, more } = ownDiff(o.own, save);
+    /** @type {Record<string, number>} */
+    const now = {};
+    let changed = false;
+    for (const d of diffs) {
+      if (modes[d.g] !== 'measure') continue;
+      const key = `${d.g} ${d.k}`;
+      now[key] = d.page - d.own;
+      if (o.said[key] === now[key]) continue;
+      console.log(`own: ${h.id} ${key}: the server holds ${d.own}, the page ${d.page}`);
+      changed = true;
+    }
+    for (const [g, n] of Object.entries(more)) {
+      if (modes[g] !== 'measure') continue;
+      now[`${g} +`] = n;
+      if (o.said[`${g} +`] === n) continue;
+      console.log(`own: ${h.id} ${g}: ${n} more differences`);
+      changed = true;
+    }
+    for (const key of Object.keys(o.said)) {
+      if (key in now || modes[key.slice(0, key.indexOf(' '))] !== 'measure') continue;
+      console.log(`own: ${h.id} ${key}: agrees again`);
+      changed = true;
+    }
+    if (changed) {
+      for (const key of Object.keys(o.said)) if (modes[key.slice(0, key.indexOf(' '))] === 'measure') delete o.said[key];
+      Object.assign(o.said, now);
+    }
+    return changed;
   }
 
   /**
@@ -456,6 +668,7 @@ export class Character {
     h.save = text;
     if (m.summary && typeof m.summary === 'object') h.summary = m.summary;
     h.print = printOf(save, h.summary);
+    if (this._measure(h, save)) await this._keepOwn();
     const due = Date.now() + (h.print !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
     h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
     h.dirty = true;
@@ -534,7 +747,10 @@ export class Character {
         return this._refuse(ws, h.stuck ?? 'offline', m.n);
       }
       h.lent.until = Date.now() + HOME_LEND_MS;
+      // the record as the vault holds it now, so what the act changes on it can be told apart when it comes back
+      if (h.owned) h.owned.from = ownOf(parsed(h.save));
       await this._keep();
+      await this._keepOwn();
       this._lent(ws, h);
       await this._arm();
     });
@@ -583,7 +799,13 @@ export class Character {
         h.summary = r.summary ?? h.summary;
         h.sent = h.print = printOf(parsed(h.save), h.summary);
       }
+      // the act's change moves the owned copy by as much, the events that came meanwhile kept
+      if (h.owned) {
+        if (!h.dead && h.owned.from && h.save != null) ownShift(h.owned.own, h.owned.from, ownOf(parsed(h.save)));
+        h.owned.from = null;
+      }
       await this._keep(!h.dead);
+      await this._keepOwn();
       this._tell({ t: 'back', n, seq: h.seq, ...(h.dead ? { dead: true } : {}) });
       await this._arm();
     });
@@ -684,6 +906,12 @@ export class Character {
   }
 
   async _empty() {
+    const o = this.held?.owned;
+    if (o?.measured) {
+      const n = o.n.loot + o.n.use + o.n.kill + o.n.death;
+      const what = `loot ${o.n.loot}, use ${o.n.use}, kill ${o.n.kill}, death ${o.n.death}`;
+      console.log(`own: ${this.held.id} left after ${n} events from the game server (${what}), ${Object.keys(o.said).length} differences open`);
+    }
     this.held = null;
     this.retryMs = 0;
     await this.state.storage.deleteAll();

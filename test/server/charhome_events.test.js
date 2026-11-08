@@ -1,0 +1,249 @@
+// The game server's events in a character's home (server/src/characterHome.js): the relay's door checks a signed
+// batch and hands each event to its character's home, which applies it once to its owned copy, tells the page, and
+// logs where the page's saves differ from the copy in each group the relay measures. Over the real vault, with the
+// home's object state and its sockets faked.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../../server-account/src/index.js';
+import { _resetVaultKey } from '../../server-account/src/vault.js';
+import { Character, gsEvDoor, _resetHomeKey } from '../../server/src/characterHome.js';
+import { framesOf } from '../../src/net/realm/charHome.js';
+import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
+import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { standService } from '../accountDb.mjs';
+import { freshSave, layRecord } from '../realmSeat.mjs';
+
+const { subtle } = globalThis.crypto;
+const KEY = 'vault-key-for-the-event-pins';
+const P = '0011223344556677';
+const realNow = Date.now;
+let skew = 0;
+Date.now = () => realNow() + skew;
+
+function fakeState() {
+  const store = new Map();
+  const sockets = [];
+  return {
+    store,
+    sockets,
+    storage: {
+      get: async (k) =>
+        Array.isArray(k) ? new Map(k.filter((x) => store.has(x)).map((x) => [x, structuredClone(store.get(x))])) : structuredClone(store.get(k)),
+      put: async (k, v) => {
+        if (typeof k === 'object') for (const [a, b] of Object.entries(k)) store.set(a, structuredClone(b));
+        else store.set(k, structuredClone(v));
+      },
+      delete: async (k) => {
+        for (const x of [k].flat()) store.delete(x);
+      },
+      deleteAll: async () => store.clear(),
+      setAlarm: async () => {},
+      deleteAlarm: async () => {},
+    },
+    acceptWebSocket: (ws) => sockets.push(ws),
+    getWebSockets: () => sockets.filter((s) => !s.closed),
+  };
+}
+function fakeSocket(state, id) {
+  let att = { id, hello: false };
+  const ws = {
+    frames: [],
+    closed: null,
+    send: (s) => ws.frames.push(JSON.parse(s)),
+    close: (code, why) => {
+      ws.closed = { code, why };
+    },
+    serializeAttachment: (a) => {
+      att = structuredClone(a);
+    },
+    deserializeAttachment: () => att,
+    all: (t) => ws.frames.filter((f) => f.t === t),
+  };
+  state.sockets.push(ws);
+  return ws;
+}
+
+/** The vault, a game server's key pair, and the relay's env with its homes by realm id. */
+async function stood() {
+  _resetVaultKey();
+  _resetHomeKey();
+  skew = 0;
+  const S = await standService({ VAULT_KEY: KEY });
+  const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
+  S.env.IDENTITY_PUBLIC_KEY = pub;
+  const gs = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const homes = new Map();
+  const env = {
+    CHAR_HOME: 'on',
+    VAULT_KEY: KEY,
+    IDENTITY_PUBLIC_KEY: pub,
+    GS_GRANT_PUBLIC_KEY: Buffer.from(new Uint8Array(await subtle.exportKey('raw', gs.publicKey))).toString('base64url'),
+    GS_GRANT_AUDIENCE: 'beta',
+    ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) },
+    CHARACTERS: {
+      idFromName: (n) => n,
+      get: (n) => {
+        if (!homes.has(n)) homes.set(n, new Character(fakeState(), env));
+        const home = homes.get(n);
+        return { fetch: (req, init) => home.fetch(new Request(req, init)) };
+      },
+    },
+  };
+  const player = async (handle, save) => {
+    const who = await S.seated(handle, { save });
+    const tok = async () => {
+      skew += 1000;
+      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+    };
+    return { ...who, tok };
+  };
+  const seat = async (p) => {
+    const state = fakeState();
+    const home = new Character(state, env);
+    homes.set(p.character, home);
+    const ws = fakeSocket(state, p.character);
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok() }));
+    return { home, ws, state };
+  };
+  const ck = (home, ws, n, save) =>
+    Promise.all(framesOf({ t: 'ck', n, summary: null }, JSON.stringify(save)).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
+  /** A batch sealed with the game server's key (or `key`) and posted to the relay's door. */
+  const post = async (evs, { key = gs.privateKey, audience = 'beta', nowMs = Date.now(), env_ = env } = {}) => {
+    const sealed = await sealGsEvs(evs, key, { subtle, nowMs, producer: P, audience });
+    const res = await gsEvDoor(
+      new Request(`https://relay${GS_EV_PATH}`, { method: 'POST', headers: { [GS_EV_SIG_HEADER]: sealed.sig }, body: sealed.body }),
+      env_,
+    );
+    return { status: res.status, body: await res.json() };
+  };
+  return { S, env, gs, homes, player, seat, ck, post };
+}
+
+/** What the home logs while `fn` runs. */
+async function logged(fn) {
+  const lines = [];
+  const was = console.log;
+  console.log = (line) => lines.push(String(line));
+  try {
+    await fn();
+  } finally {
+    console.log = was;
+  }
+  return lines.filter((l) => l.startsWith('own: '));
+}
+
+test('home events: the door hands each event to its home, which applies it once by its sequence and tells the page', async () => {
+  const { player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, ws, state } = await seat(a);
+  assert.equal(home.held.owned.own.gold.purse, 50, 'the copy is read off the record checked out');
+  const evs = [
+    { s: 1, ci: a.character, k: 'loot', gold: 30 },
+    { s: 2, ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 4, [SKILLS.CriticalStrike]: 4 } },
+    { s: 3, ci: a.character, k: 'kill', t: 7, l: 3 },
+  ];
+  const r = await post(evs);
+  assert.deepEqual([r.status, r.body], [200, { ok: true, homes: 1, applied: 3, unheld: 0, bad: 0 }]);
+  const own = home.held.owned.own;
+  assert.equal(own.gold.purse, 80);
+  assert.equal(own.skills.uses[SKILLS.LongBlade] - (freshSave().skillUses?.[SKILLS.LongBlade] ?? 0), 4);
+  assert.equal(own.seen.kills, 1);
+  assert.deepEqual(ws.all('own').at(-1), {
+    t: 'own',
+    evs: [
+      { k: 'loot', gold: 30 },
+      { k: 'use', u: { [SKILLS.LongBlade]: 4, [SKILLS.CriticalStrike]: 4 } },
+      { k: 'kill', t: 7, l: 3 },
+    ],
+  });
+  assert.deepEqual(state.store.get('home:own').at, { [P]: 3 }, 'kept with the last sequence applied');
+  assert.equal(state.store.get('home:meta').owned, undefined, 'and not in the record the save rides');
+  const again = await post(evs);
+  assert.deepEqual([again.status, again.body.applied], [200, 0], 'a batch sent twice applies once');
+  assert.equal(home.held.owned.own.gold.purse, 80);
+  assert.equal(ws.all('own').length, 1);
+  const later = await post([...evs, { s: 4, ci: a.character, k: 'loot', gold: 5 }]);
+  assert.equal(later.body.applied, 1, 'only what is past the last sequence');
+  assert.equal(home.held.owned.own.gold.purse, 85);
+});
+
+test('home events: a forged batch, another environment\'s, or a relay with no key moves nothing', async () => {
+  const { env, player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home } = await seat(a);
+  const evs = [{ s: 1, ci: a.character, k: 'loot', gold: 9000 }];
+  const other = await subtle.generateKey({ name: 'Ed25519' }, false, ['sign', 'verify']);
+  assert.equal((await post(evs, { key: other.privateKey })).status, 403);
+  assert.equal((await post(evs, { audience: 'live' })).status, 403);
+  assert.equal((await post(evs, { nowMs: Date.now() - 3_600_000 })).body.error, 'gs-stale');
+  assert.equal((await post(evs, { env_: { ...env, GS_GRANT_PUBLIC_KEY: '' } })).status, 503);
+  assert.equal((await post(evs, { env_: { ...env, CHAR_HOME: 'off' } })).status, 404);
+  assert.equal(home.held.owned.own.gold.purse, 50);
+  const res = await gsEvDoor(new Request(`https://relay${GS_EV_PATH}`), env);
+  assert.equal(res.status, 405);
+});
+
+test('home events: an event for a character no home holds is spent, and a home asked directly needs the relay\'s key', async () => {
+  const { env, homes, post } = await stood();
+  const nobody = 'r0123456789abcdef0123';
+  const r = await post([{ s: 1, ci: nobody, k: 'loot', gold: 5 }]);
+  assert.deepEqual([r.status, r.body.unheld, r.body.applied], [200, 1, 0]);
+  assert.equal(homes.get(nobody).held, null, 'nothing kept for it');
+  const direct = await homes.get(nobody).fetch(
+    new Request(`https://home/char/${nobody}`, { method: 'POST', body: JSON.stringify({ t: 'ev', p: P, evs: [] }) }),
+  );
+  assert.equal(direct.status, 404, 'a stranger reaches no home');
+  assert.ok(env.VAULT_KEY);
+});
+
+test('home events: under measure each difference is logged once, and again when it agrees; under page nothing is', async () => {
+  const { env, player, seat, ck, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, ws } = await seat(a);
+  assert.deepEqual(await logged(() => ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 150 }))), [], 'page: nothing');
+  env.OWN_MODE = 'gold:measure';
+  const first = await logged(() => ck(home, ws, 2, freshSave({ name: 'Aldric', goldPieces: 150 })));
+  assert.deepEqual(first, [`own: ${a.character} gold purse: the server holds 50, the page 150`]);
+  assert.deepEqual(await logged(() => ck(home, ws, 3, freshSave({ name: 'Aldric', goldPieces: 150 }))), [], 'said once');
+  await post([{ s: 1, ci: a.character, k: 'loot', gold: 100 }]);
+  const after = await logged(() => ck(home, ws, 4, freshSave({ name: 'Aldric', goldPieces: 150 })));
+  assert.deepEqual(after, [`own: ${a.character} gold purse: agrees again`]);
+  assert.deepEqual(home.held.owned.said, {});
+  const items = await logged(() => ck(home, ws, 5, freshSave({ name: 'Aldric', goldPieces: 150, items: [{ templateIndex: 131, material: 1, stackCount: 20 }] })));
+  assert.deepEqual(items, [], 'a group the setting does not measure says nothing');
+  env.OWN_MODE = '';
+});
+
+test('home events: what a lent act changed on the record moves the copy, the events that came meanwhile kept', async () => {
+  const { S, player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, ws } = await seat(a);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n: 1 }));
+  assert.ok(ws.all('lent').length === 1, 'the lease is lent');
+  assert.equal(home.held.owned.from.gold.purse, 50);
+  await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
+  layRecord(S.env, a.character, freshSave({ name: 'Aldric', goldPieces: 450 }));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 1 }));
+  assert.ok(ws.all('back').length === 1, 'the lease is back');
+  assert.equal(home.held.owned.own.gold.purse, 480, 'the act\'s 400 on top of the event\'s 30');
+  assert.equal(home.held.owned.from, null);
+});
+
+test('home events: the owned copy and its sequences survive a restart', async () => {
+  const { env, player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { state } = await seat(a);
+  await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
+  const again = new Character(state, env);
+  const r = await again.fetch(
+    new Request(`https://home/char/${a.character}`, {
+      method: 'POST',
+      headers: { [VAULT_KEY_HEADER]: KEY },
+      body: JSON.stringify({ t: 'ev', p: P, evs: [{ s: 1, ci: a.character, k: 'loot', gold: 30 }, { s: 2, ci: a.character, k: 'loot', gold: 7 }] }),
+    }),
+  );
+  const body = await r.json();
+  assert.equal(body.applied, 1, 'the first was applied before the restart');
+  assert.equal(again.held.owned.own.gold.purse, 87);
+});
