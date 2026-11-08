@@ -1,0 +1,298 @@
+// @ts-check
+// A realm character's owned copy: the values of its save the server keeps for itself, group by group, and the
+// arithmetic that moves them. The character's home (server/src/characterHome.js) reads the copy off the record it
+// checks out, applies each event the game server sends and each act the vault ran while the lease was lent, and
+// compares the copy with every save the page sends. No game rule lives here: the game server decides what an event is
+// worth, and this file only adds and lists.
+import { possessedItemLists } from '../../systems/item/possessedItems.js';
+import { ledgerKeyOf } from '../../systems/item/itemIds.js';
+
+/** The copy's shape; a stored copy of another is read again from the record. */
+export const OWN_V = 1;
+/** The value groups, in the order their differences are said. */
+export const OWN_GROUPS = Object.freeze(['gold', 'items', 'skills', 'level', 'spells', 'standing']);
+/** A group's modes: `page` commits the page's values, `measure` commits them too and logs each difference. */
+export const OWN_MODES = Object.freeze(['page', 'measure']);
+/** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called. */
+export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death']);
+/** The most differences one comparison lists in a group; past it the group says how many more. */
+export const OWN_DIFF_MAX = 64;
+/** A save's skill slots (systems/skills.js SKILL_COUNT, pinned equal by the test). */
+export const OWN_SKILL_SLOTS = 35;
+/** The most uses one event may count for one skill: a second of a busy fight, many times over. */
+export const OWN_USES_MAX = 10_000;
+
+const STATS = Object.freeze([
+  'strength',
+  'intelligence',
+  'willpower',
+  'agility',
+  'endurance',
+  'personality',
+  'speed',
+  'luck',
+]);
+
+const whole = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
+const int = (/** @type {unknown} */ v) => (Number.isSafeInteger(v) ? /** @type {number} */ (v) : 0);
+const ints = (/** @type {unknown} */ a) => (Array.isArray(a) ? a.map(int) : []);
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** FNV-1a over a string, as 8 hex digits. @param {string} s */
+const fnv = (s) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, '0');
+};
+
+/** A piece's name in the copy: its ledger key when it has one, else its template and material, so plain pieces of
+ *  one kind count together. @param {any} it */
+export function pieceKeyOf(it) {
+  const k = ledgerKeyOf(it);
+  if (k) return k;
+  const t = Number.isSafeInteger(it?.templateIndex) ? it.templateIndex : '-';
+  const m = Number.isSafeInteger(it?.material) ? it.material : '-';
+  return `t${t}:${m}`;
+}
+/** How many a piece is: its stack, or one. @param {any} it */
+export const pieceCountOf = (it) => (Number.isSafeInteger(it?.stackCount) && it.stackCount > 0 ? it.stackCount : 1);
+
+/** @param {any} save @returns {Record<string, number>} */
+function piecesOf(save) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const list of possessedItemLists(save))
+    for (const it of list) {
+      if (!it || typeof it !== 'object') continue;
+      const k = pieceKeyOf(it);
+      out[k] = (out[k] ?? 0) + pieceCountOf(it);
+    }
+  return out;
+}
+
+/** A spell's name in the copy: a book spell by its index, a made one by its whole record. @param {unknown} sp */
+const spellKeyOf = (sp) => (Number.isSafeInteger(sp) ? `i${sp}` : record(sp) ? `c${fnv(JSON.stringify(sp))}` : null);
+
+/** @param {any} save @returns {string[]} */
+const spellsOf = (save) =>
+  [...new Set((Array.isArray(save?.spells) ? save.spells : []).map(spellKeyOf).filter((k) => k != null))].sort();
+
+/** Each faction's reputation, by its id. @param {any} save @returns {Record<string, number>} */
+function standingOf(save) {
+  const f = save?.factionRep;
+  /** @type {Record<string, number>} */
+  const out = {};
+  if (!f || !Array.isArray(f.ids) || !Array.isArray(f.rep)) return out;
+  for (let i = 0; i < f.ids.length; i++) if (Number.isSafeInteger(f.ids[i])) out[`f${f.ids[i]}`] = int(f.rep[i]);
+  return out;
+}
+
+/** @param {any} save @returns {Record<string, number>} */
+function statsOf(save) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const k of STATS) out[k] = int(save?.stats?.[k]);
+  return out;
+}
+
+/**
+ * The owned copy of a save: its purse and banks, every piece it possesses with its count, its skills and their uses,
+ * its level, health and attributes, its spells, its reputations. `seen` counts what the server credited that the save
+ * keeps nowhere: kills and deaths.
+ * @param {any} save
+ */
+export function ownOf(save) {
+  const banks = Array.isArray(save?.bankAccounts) ? save.bankAccounts : [];
+  return {
+    v: OWN_V,
+    gold: { purse: int(save?.goldPieces), bank: banks.reduce((s, /** @type {any} */ a) => s + int(a?.accountGold), 0) },
+    items: piecesOf(save),
+    skills: { val: ints(save?.skills), uses: ints(save?.skillUses) },
+    level: { level: int(save?.level), hp: int(save?.maxHealth), stats: statsOf(save) },
+    spells: spellsOf(save),
+    standing: standingOf(save),
+    seen: { kills: 0, deaths: 0 },
+  };
+}
+/** @typedef {ReturnType<typeof ownOf>} Owned */
+
+/** Whether a stored copy is one this file reads. @param {any} own */
+export const ownValid = (own) =>
+  record(own) &&
+  own.v === OWN_V &&
+  OWN_GROUPS.every((g) => g in own) &&
+  record(own.gold) &&
+  record(own.items) &&
+  record(own.skills) &&
+  Array.isArray(own.skills.val) &&
+  Array.isArray(own.skills.uses) &&
+  record(own.level) &&
+  Array.isArray(own.spells) &&
+  record(own.standing) &&
+  record(own.seen);
+
+/**
+ * Whether one event is one: a loot take (gold past 0, or a piece), skill uses (slot -> count), a kill (the foe's type
+ * and level) or a death. The relay's door and the game server's feed both ask it.
+ * @param {any} ev
+ */
+export function ownEventValid(ev) {
+  if (!record(ev) || !OWN_EVENT_KINDS.includes(ev.k)) return false;
+  if (ev.k === 'loot') return ev.item == null ? whole(ev.gold) && ev.gold > 0 : record(ev.item) && int(ev.gold) === 0;
+  if (ev.k === 'use') {
+    const u = Object.entries(record(ev.u) ? ev.u : {});
+    return (
+      u.length > 0 &&
+      u.every(([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX)
+    );
+  }
+  if (ev.k === 'kill') return whole(ev.t) && whole(ev.l);
+  return true;
+}
+
+/**
+ * One event applied to the copy, in place. Answers the groups it changed: a kill or a death changes none, since the
+ * save keeps neither. An event that is none changes nothing.
+ * @param {Owned} own @param {any} ev @returns {string[]}
+ */
+export function applyOwn(own, ev) {
+  if (!ownEventValid(ev)) return [];
+  if (ev.k === 'loot') {
+    if (ev.item == null) {
+      own.gold.purse += ev.gold;
+      return ['gold'];
+    }
+    const k = pieceKeyOf(ev.item);
+    own.items[k] = (own.items[k] ?? 0) + pieceCountOf(ev.item);
+    return ['items'];
+  }
+  if (ev.k === 'use') {
+    for (const [s, n] of Object.entries(ev.u)) {
+      const i = Number(s);
+      while (own.skills.uses.length <= i) own.skills.uses.push(0);
+      own.skills.uses[i] += n;
+    }
+    return ['skills'];
+  }
+  if (ev.k === 'kill') own.seen.kills++;
+  else own.seen.deaths++;
+  return [];
+}
+
+/** @param {Record<string, number>} to @param {Record<string, number>} a @param {Record<string, number>} b */
+function shiftCounts(to, a, b) {
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const n = (to[k] ?? 0) + (a[k] ?? 0) - (b[k] ?? 0);
+    if (n === 0) delete to[k];
+    else to[k] = n;
+  }
+}
+/** @param {number[]} to @param {number[]} a @param {number[]} b */
+function shiftList(to, a, b) {
+  const n = Math.max(to.length, a.length, b.length);
+  for (let i = 0; i < n; i++) to[i] = (to[i] ?? 0) + (a[i] ?? 0) - (b[i] ?? 0);
+}
+
+/**
+ * What an act changed, applied to the copy in place: the vault ran the act on the record while the lease was lent, so
+ * the change is `after` (the record it answered) less `before` (the record the home committed before it lent).
+ * Counts may go below 0: the vault took what the server never gave.
+ * @param {Owned} own @param {Owned} before @param {Owned} after
+ */
+export function ownShift(own, before, after) {
+  own.gold.purse += after.gold.purse - before.gold.purse;
+  own.gold.bank += after.gold.bank - before.gold.bank;
+  shiftCounts(own.items, after.items, before.items);
+  shiftList(own.skills.val, after.skills.val, before.skills.val);
+  shiftList(own.skills.uses, after.skills.uses, before.skills.uses);
+  own.level.level += after.level.level - before.level.level;
+  own.level.hp += after.level.hp - before.level.hp;
+  shiftCounts(own.level.stats, after.level.stats, before.level.stats);
+  const spells = new Set(own.spells);
+  for (const k of after.spells) if (!before.spells.includes(k)) spells.add(k);
+  for (const k of before.spells) if (!after.spells.includes(k)) spells.delete(k);
+  own.spells = [...spells].sort();
+  shiftCounts(own.standing, after.standing, before.standing);
+}
+
+/** @typedef {{ g: string, k: string, own: number, page: number }} OwnDiff */
+
+/**
+ * Where a save differs from the copy, group by group: each value the two hold differently, as the copy holds it and as
+ * the page sent it. A spell is 1 where it is held and 0 where it is not. Each group lists OWN_DIFF_MAX at most, by
+ * name, and `more` counts the rest.
+ * @param {Owned} own @param {any} save
+ * @returns {{ diffs: OwnDiff[], more: Record<string, number> }}
+ */
+export function ownDiff(own, save) {
+  const page = ownOf(save);
+  /** @type {OwnDiff[]} */
+  const diffs = [];
+  /** @type {Record<string, number>} */
+  const more = {};
+  /** @param {string} g @param {Record<string, number>} a @param {Record<string, number>} b */
+  const counts = (g, a, b) => {
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => (a[k] ?? 0) !== (b[k] ?? 0)).sort();
+    for (const k of keys.slice(0, OWN_DIFF_MAX)) diffs.push({ g, k, own: a[k] ?? 0, page: b[k] ?? 0 });
+    if (keys.length > OWN_DIFF_MAX) more[g] = keys.length - OWN_DIFF_MAX;
+  };
+  /** @param {number[]} list */
+  const named = (/** @type {string} */ p, list) => Object.fromEntries(list.map((n, i) => [`${p}${i}`, n]));
+  counts('gold', own.gold, page.gold);
+  counts('items', own.items, page.items);
+  counts(
+    'skills',
+    { ...named('v', own.skills.val), ...named('u', own.skills.uses) },
+    { ...named('v', page.skills.val), ...named('u', page.skills.uses) },
+  );
+  /** @param {Owned['level']} l */
+  const level = (l) => ({
+    level: l.level,
+    hp: l.hp,
+    ...Object.fromEntries(Object.entries(l.stats).map(([k, n]) => [`s.${k}`, n])),
+  });
+  counts('level', level(own.level), level(page.level));
+  /** @param {string[]} list */
+  const held = (list) => Object.fromEntries(list.map((k) => [k, 1]));
+  counts('spells', held(own.spells), held(page.spells));
+  counts('standing', own.standing, page.standing);
+  return { diffs, more };
+}
+
+/**
+ * Why a value is no setting of the modes, for the developer who said it at the hub, or null when it is one: `page` or
+ * `measure`, or `group:mode` pairs between commas, each naming a group and a mode this file knows.
+ * @param {unknown} text @returns {string|null}
+ */
+export function ownModeRefusal(text) {
+  const words = String(text ?? '')
+    .split(',')
+    .map((w) => w.split(':').map((x) => x.trim()));
+  const known = words.every(([g, m, ...rest]) =>
+    rest.length ? false : m === undefined ? OWN_MODES.includes(g) : OWN_GROUPS.includes(g) && OWN_MODES.includes(m),
+  );
+  return known
+    ? null
+    : `ownMode is ${OWN_MODES.join(' or ')}, or group:mode pairs between commas (${OWN_GROUPS.join(', ')})`;
+}
+
+/**
+ * Each group's mode from the relay's setting: `measure` or `page` for every group, or `group:mode` pairs between
+ * commas (`gold:measure,items:measure`), the groups unnamed in `page`. A word this file does not know is `page`.
+ * @param {unknown} text @returns {Record<string, string>}
+ */
+export function ownModesOf(text) {
+  /** @type {Record<string, string>} */
+  const out = Object.fromEntries(OWN_GROUPS.map((g) => [g, 'page']));
+  const words = String(text ?? '')
+    .split(',')
+    .map((w) => w.trim())
+    .filter(Boolean);
+  for (const w of words) {
+    const [g, m] = w.includes(':') ? w.split(':', 2).map((x) => x.trim()) : ['*', w];
+    if (!OWN_MODES.includes(m)) continue;
+    if (g === '*') for (const k of OWN_GROUPS) out[k] = m;
+    else if (OWN_GROUPS.includes(g)) out[g] = m;
+  }
+  return out;
+}

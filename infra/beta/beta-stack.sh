@@ -22,6 +22,9 @@ VAULT_AT=${VAULT_AT:-}
 LINK_SELF=${LINK_SELF:-10.66.0.1}
 # A realm character lives in its home on the relay, and the home saves it to the account service's vault.
 CHAR_HOME=${CHAR_HOME:-on}
+# Each value group's mode in the homes (src/net/realm/ownedFields.js): page commits the page's save, and measure also
+# logs where it differs from the server's copy. A developer's `/relay ownMode` at the hub stands over it.
+OWN_MODE=${OWN_MODE:-page}
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
 if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
@@ -74,8 +77,13 @@ if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^GS_GRANT_PUBLIC_KEY=.' "$BE
   sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/account.env"
   grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/account.env"
 fi
-sed -i '/^CHAR_HOME=/d' "$BETA/secrets/relay.env"
-printf 'CHAR_HOME=%s\n' "$CHAR_HOME" >> "$BETA/secrets/relay.env"
+# The relay's homes check what the game server decides for them (src/net/gsEvLaw.js) with the same public half, signed
+# for the beta. Both are written again from the game server's on every run.
+sed -i '/^GS_GRANT_PUBLIC_KEY=/d; /^GS_GRANT_AUDIENCE=/d' "$BETA/secrets/relay.env"
+grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/relay.env"
+printf 'GS_GRANT_AUDIENCE=beta\n' >> "$BETA/secrets/relay.env"
+sed -i '/^CHAR_HOME=/d; /^OWN_MODE=/d' "$BETA/secrets/relay.env"
+printf 'CHAR_HOME=%s\nOWN_MODE=%s\n' "$CHAR_HOME" "$OWN_MODE" >> "$BETA/secrets/relay.env"
 node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
 AS_DFO
@@ -186,6 +194,8 @@ Environment=GS_ENFORCE=$GS_ENFORCE
 Environment=GS_FOES=$GS_FOES
 Environment=GS_VITALS=$GS_VITALS
 Environment=GS_GRANT_AUDIENCE=beta
+Environment=GS_HOME_URL=http://127.0.0.1:8400
+Environment=GS_FEED_DIR=$BETA/state/gs-feed
 ExecStart=/usr/local/bin/node game-server/src/gameServer.js
 Restart=always
 RestartSec=3

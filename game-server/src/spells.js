@@ -29,6 +29,7 @@ import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
+import { tallyCast } from './seatEvents.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -180,6 +181,7 @@ export class RoomSpells {
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
     s.cast++;
+    tallyCast(seat, spell);
     const level = castingLevel(seat.sheet);
     if (cast.a) return { landed: this.room.vitals.allyCast(seat, spell, level, cast.a, nowMs) ? 1 : 0 };
     if (spell.rangeType !== 0 && allyCastable(spell)) this._gives(seat, s, cast.n, spell, level, m.pos, nowMs);

@@ -46,14 +46,14 @@ export function workerOf(roomKey, count) {
 export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, Math.floor(threads / 2));
 
 /**
- * Starts `count` room workers. `setup` is what each builds its rooms and reads its seats from:
- * `{ arena2, places, accountUrl }`, any of them null. Returns what gameServer.js seats a believed
- * hello through: `join` hands back the seat's `frame(text)`, `leave()` and `lag(ms)`, or null when its worker is down.
- * Each worker, and this thread, logs a line every `reportMs`. A dungeon a worker drops is kept here (roomKeep.js),
- * since a worker that dies forgets it, and handed to the worker that next builds the room, with its first join. With
- * `onGrant` each worker sends the takes its rooms' loot grants back with its frames, and this thread hands each to it.
+ * Starts `count` room workers. `setup` is what each builds its rooms and reads its seats from: `{ arena2, places,
+ * accountUrl }`, any of them null. Returns what gameServer.js seats a believed hello through: `join` hands back the
+ * seat's `frame(text)`, `leave()` and `lag(ms)`, or null when its worker is down. Each worker, and this thread, logs a
+ * line every `reportMs`. A dungeon a worker drops is kept here (roomKeep.js), since a worker that dies forgets it, and
+ * handed to the worker that next builds the room, with its first join. With `onGrant` each worker sends its rooms'
+ * grants back with its frames, and this thread hands each to it; with `onEvent`, its seats' events (seatEvents.js).
  */
-export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null }) {
+export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null }) {
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set() }));
   const kept = new KeptRooms();
   /** @type {Map<number, { ws: any, slot: any }>} */
@@ -77,7 +77,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     setTimeout(flush, FORWARD_MS);
   };
 
-  const answer = ({ q, logs, keeps, grants }, slot) => {
+  const answer = ({ q, logs, keeps, grants, evs }, slot) => {
     for (const [key, room] of keeps ?? []) {
       kept.put(key, room);
       slot.handed.delete(key);
@@ -90,6 +90,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     }
     for (const line of logs) log(line);
     if (grants && onGrant) for (const grant of grants) onGrant(grant);
+    if (evs && onEvent) for (const ev of evs) onEvent(ev);
   };
 
   const lost = (slot) => {
@@ -103,7 +104,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
 
   const spawn = (slot) => {
     slot.timer = null;
-    const worker = new Worker(WORKER, { workerData: { index: slot.index, ...setup, reportMs, grants: !!onGrant } });
+    const worker = new Worker(WORKER, { workerData: { index: slot.index, ...setup, reportMs, grants: !!onGrant, events: !!onEvent } });
     slot.worker = worker;
     slot.bornAt = performance.now();
     slot.handed.clear();

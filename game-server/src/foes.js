@@ -56,6 +56,7 @@ import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
+import { tallySwing, tallyDodge, tellKill } from './seatEvents.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -408,6 +409,7 @@ export class RoomFoes {
     if (f.enc) harm.xs = 1;
     if (!foeMeleeReaches(f.ai, m.pos)) harm.far = 1;
     else {
+      tallyDodge(seat);
       const hits = [];
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
@@ -488,6 +490,7 @@ export class RoomFoes {
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
+    tallySwing(seat, weapon);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 
@@ -522,6 +525,7 @@ export class RoomFoes {
     f.killedMs = nowMs;
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
+    tellKill(seat, f);
     this.loot.fell(f, nowMs);
     return d;
   }

@@ -97,16 +97,17 @@ export function joined(a, b) {
 
 export class MovementShadow {
   /**
-   * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with.
-   * The body jumps with the boost the stats carry, as the client's does from its Jumping skill. With a `clock`, each
-   * batch is stamped as it arrives, and `trail` (seatLag.js) is told where the body stood after it.
-   * @param {{ level: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null }|null,
-   *   stats: { jump?: number }, report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void,
-   *   clock?: (() => number)|null, trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null }} deps
+   * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with. The body jumps with
+   * the boost the stats carry, as the client's does from its Jumping skill. With a `clock` each batch is stamped as it
+   * arrives; `trail` (seatLag.js) is told where the body stood after it, and `moved` of each replayed step (seatEvents.js).
+   * @param {{ level: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null }|null, stats: { jump?: number },
+   *   report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void, clock?: (() => number)|null,
+   *   trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null, moved?: ((m: any, dt: number) => void)|null }} deps
    */
-  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null }) {
+  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null, moved = null }) {
     this.clock = clock;
     this.trail = trail;
+    this.moved = moved;
     this.level = level;
     this.motor = level ? new PlayerMotor(level.collider, stats, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
     this.report = report;
@@ -296,6 +297,7 @@ export class MovementShadow {
       if (told) input.jump = this._asTold(m, got, input.jump && told.has(i));
       m.update(got, input, yaw, pitch);
       if (told) this.owed = m.jumped ? 0 : Math.max(0, this.owed - got);
+      this.moved?.(m, got);
     }
     if (!this._nearMover([s0, b.pos])) {
       this.judged++;

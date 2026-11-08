@@ -34,6 +34,7 @@ export const RELAY_CFG_VARS = Object.freeze({
   leaseDoor: 'LEASE_DOOR', // LEASE1 (net/roomLease.js): 'on' - a lease room refuses a hello that does not hand on its hub's lease, and hears a bound socket in nothing but its ping while it holds no live lease; off unset, and off until the site serves the build that says it, since the relay deploys first
   lootDoor: 'LOOT_DOOR', // LOOT-DOOR (AUDIT HORIZONTAL B7, bible/06-Systems/Professions-Arc.md 57.8): 'on' - a loot room refuses a build whose hello reads less loot than the relay's law (net/wire.js LOOT_HELLO_LAW); off unset, and off until the site serves the build that says it, since the relay deploys first
   sdCollapse: 'SD_COLLAPSE', // SD-PARTY (bible/11-Multiplayer/Super-Dungeons.md SD-PARTY): 'on' - the first party to break an Abyss Dungeon's Hour collapses it for everyone (the law before SD-PARTY); off unset - each party's win closes its own Hour, and the Hollow stands until it fades
+  ownMode: 'OWN_MODE', // each value group's mode in the characters' homes (net/realm/ownedFields.js ownModesOf): every group `page` unset
 });
 /** The settings a developer may set. */
 export const RELAY_CFG_KEYS = Object.freeze(Object.keys(RELAY_CFG_VARS));

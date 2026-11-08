@@ -35,6 +35,7 @@ import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { rollAsSeat, rollAtSeat } from './seatRolls.js';
 import { strikeCtx } from './itemSpells.js';
+import { tallySwing, tallyDodge } from './seatEvents.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -261,6 +262,8 @@ export class RoomShots {
     if (this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
     if (technique) s.ready.set(technique.slot, nowMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+    // Every loose the server takes trains as the page's does, hit or miss.
+    tallySwing(seat, bow);
     const gun = !!orbArchiveFor(bow);
     // A technique has no draw: the client's bow machine is cut for it (playerWeapon.js techniqueStrike). Any other is
     // held to the server's clock since the weapon last loosed, with the seat's slack. Every loose starts that clock again.
@@ -449,6 +452,7 @@ export class RoomShots {
   _shaftHit(flight, kind, body) {
     const { foe, seat, weapon, aimed } = flight.data;
     if (kind !== 'seat' || body !== seat || seat.left) return true;
+    tallyDodge(seat);
     const room = this.room;
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
