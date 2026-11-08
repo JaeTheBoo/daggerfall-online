@@ -583,7 +583,9 @@ export class BotThread {
           .slice(i, i + this.o.setup)
           .map((b) =>
             quietly(() =>
-              b.realm.session.home ? b.realm.session.leave() : realmLeave(b.realm.io, b.realm.id, b.realm.session.lease),
+              b.realm.session.home
+                ? b.realm.session.leave()
+                : realmLeave(b.realm.io, b.realm.id, b.realm.session.lease),
             ),
           ),
       );
@@ -721,9 +723,9 @@ async function main(o) {
   say(`== the places for ${total} bots, from the game files`);
   const places = fleetPlacesFor(arena2, total);
   if (o.dungeons)
-    places.dungeons = o.dungeons.split(',').map(
-      (room) => places.dungeons.find((p) => p.room === room) ?? { room, px: null, py: null, region: null },
-    );
+    places.dungeons = o.dungeons
+      .split(',')
+      .map((room) => places.dungeons.find((p) => p.room === room) ?? { room, px: null, py: null, region: null });
   const plan = planFleet(total, places, {
     shares: o.roomShares,
     crowds: o.crowds < 0 ? null : o.crowds,
@@ -916,7 +918,9 @@ async function main(o) {
       }
       if (o.feel) {
         row.feel = mergeFeel(reports.map((r) => r.feel));
-        row.feel.gsLines = gsLines.feel.filter(([at, line]) => at >= heldAt && / feel:/.test(line)).map(([, line]) => line);
+        row.feel.gsLines = gsLines.feel
+          .filter(([at, line]) => at >= heldAt && / feel:/.test(line))
+          .map(([, line]) => line);
         say(`  ${feelLine(row.feel)}`);
       }
       rows.push(row);
