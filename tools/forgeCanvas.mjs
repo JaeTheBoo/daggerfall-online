@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPng } from './pngIO.mjs';
+import { isMain } from './lib/isMain.mjs';
 import { layerCellOf, layerPath } from '../src/systems/studioArt/forgeLayers.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,7 +90,7 @@ const readStrip = (path) => {
   return existsSync(file) ? readPng(readFileSync(file)) : null;
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const raw = readFileSync(INDEX, 'utf8');
   const looks = JSON.parse(raw);
   const { grow, bottom } = measureGrowth(looks, readStrip);
