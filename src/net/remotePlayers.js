@@ -73,6 +73,9 @@ import { RACES } from '../systems/races.js'; import { PeerClimbSounds, peerBodyY
 import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound through the place's scope (Elite-Gates.md section 26)
 import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
 import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
+import { PeerMusic } from './peer/peerMusic.js';   // INSTRUMENTS: a peer's instrument heard - free notes at them, a song's part in time
+import { createPeerPlaying } from './peer/peerPlaying.js';   // INSTRUMENTS: a forged class sprite with its instrument up, drawn playing it
+import { soundLiveNote } from '../systems/instruments/liveMusic.js';   // INSTRUMENTS: their notes as the songs' engine plays them
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
 //
@@ -569,9 +572,13 @@ export class RemotePlayers {
     this._attackAn = new Map();  // PEER-FS2: peer id -> the last `an` heard, so a new swing count is a swing
     this._climbSounds = new PeerClimbSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // CLIMB5: peer id -> their climb's last state and place, heard at them
     this._gatherSounds = new PeerGatherSounds({ audio: deps?.audio ?? null, profile: PEER_SOUND_PROFILE });   // PEER-ACTS: peer id -> their act's last state, its blows in the air - heard at them
+    // INSTRUMENTS: peer id -> their free notes' count, each heard through this engine and the place's scope; their song
+    // handed to the songs near me, heard through the same scope
+    this._music = new PeerMusic({ play: (kind, key, pos, at) => peerHeard(() => soundLiveNote(kind, key, pos, at, deps?.audio ?? undefined)), heard: peerHeard });   // INSTRUMENTS: their songs through the place's scope
     this._riding = new Map();
     this._onFoot = new Set();    // AUDIT DISC7 B4: peer ids last seen on foot - their next mount is a mount (the neigh soon after)    // RIDE-SOUND: peer id -> { anim: RidingAnimator, rd } - the mounted peer's hooves
     this._forge = createPeerForge(renderer);   // a forge-drawn class sprite's weapon glow and body points
+    this._playing = createPeerPlaying({ getTexture: (archive) => deps?.getTexture?.(archive) });   // INSTRUMENTS: the instrument in their hands
     this._batches = new Map();   // peer id -> { batch, key, doll, peer } (doll kind) | { batch, kind: 'mobile', mobileType, gender, mobileUnit, archive, tex, height, lastAn, lastCn, peer } (mobile kind)
     this._shown = [];            // the last sync's drawable peers with their head heights - the name pass reads it
     this._wanted = new Set();    // SLAM7: the look keys the last sync ASKED FOR - composed or composing, drawn or not
@@ -934,6 +941,7 @@ export class RemotePlayers {
       this._syncClimbSound(peer, toScene, eye);   // CLIMB5
       this._syncAttackSound(peer, toScene, eye);
       this._syncGatherSound(peer, toScene, eye);   // PEER-ACTS
+      this._syncMusic(peer, toScene, eye);   // INSTRUMENTS
       this._syncRidingSound(peer, toScene, dt, eye, poseAgeMs);
       // AUDIT (the pre-merge audit, I-G): a peer the classic lane stands NOWHERE (INVIS-NET) is still heard - DFU turns a
       // concealed entity's renderer off, not its sounds - but has no sprite, no doll and no name here
@@ -1007,6 +1015,7 @@ export class RemotePlayers {
     for (const id of this._footsteps.keys()) if (!seen.has(id)) this._footsteps.delete(id);
     for (const id of this._climbSounds.peers.keys()) if (!seen.has(id)) this._climbSounds.forget(id);   // CLIMB5: a peer gone - their next climb seen is a first
     for (const id of this._gatherSounds.peers.keys()) if (!seen.has(id)) this._gatherSounds.forget(id);   // PEER-ACTS: and their next act - its blows in the air with them
+    for (const id of this._music.peers.keys()) if (!seen.has(id)) this._music.forget(id);   // INSTRUMENTS: their song goes with them
     for (const id of this._attackAn.keys()) if (!seen.has(id)) this._attackAn.delete(id);
     for (const id of this._riding.keys()) if (!seen.has(id)) this._stopRidingSound(id);   // RIDE-SOUND: a peer gone (or every peer, on the dead's empty sync) takes their hooves with them
     for (const id of this._onFoot) if (!seen.has(id)) this._onFoot.delete(id);   // AUDIT DISC7 B4: and what they were last seen on
@@ -1111,6 +1120,13 @@ export class RemotePlayers {
     if (!this.deps?.audio?.play3d) return;
     const f = this._feet(peer, toScene);
     this._gatherSounds.update(peer.id, peer.shown, f, getPref('peerAttackSounds') !== false && peerInEarshot(f, eye));
+  }
+
+  /** INSTRUMENTS: a peer's instrument - a free note at them, their song's part handed to the songs near me (peerMusic.js). */
+  _syncMusic(peer, toScene, eye) {
+    if (!this.deps?.audio?.play3d) return;
+    const feet = this._feet(peer, toScene);
+    this._music.update(peer.id, peer.shown, feet, peerInEarshot(feet, eye));
   }
 
   /** RIDE-SOUND (Mac: the known limit - "other players' horses make no hoof sounds yet"): A PEER IN THE SADDLE IS
@@ -1254,29 +1270,34 @@ export class RemotePlayers {
     // kneels (REVENANT-FATE's held hurt frame, systems/revenant/revenantFate.js), its own clock untouched; a one-shot plays through
     // DRAGON-HOVER: a dragon's rider at rest hovers, wings beating (characters/dwarvenDragonId.js), never the ground's still idle
     const hover = shown.rd === POSE_RIDE.Dragon && !moving && bundle.mobileUnit.state === 'idle' && !bundle.mobileUnit.isPlayingOneShot();
-    const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
+    const kneeling = peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot();
+    const out = hover ? bundle.mobileUnit.heldPose('ranged', dragonHoverFrame(performance.now()), yaw, f, viewer) : kneeling ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;
+    // INSTRUMENTS: standing still with an instrument up, a forged class plays it (peer/peerPlaying.js), else as before
+    const playing = moving || hover || kneeling || shown.rd || seatedSink(shown) > 0 ? null : this._playing.frameOf(bundle.archive, shown, bundle.mobileUnit.orientation, this._music.struckAt(peer.id), performance.now());
+    const pic = playing ?? { archive: bundle.archive, tex: bundle.tex, record: out.record, frame: out.frame, flip: out.flip };
     // the frame's two key strings, built again only when the record, the frame or the archive moves
     const keys = entry?.frameKeys;
-    const fresh = !keys || keys.record !== out.record || keys.frame !== out.frame || keys.archive !== bundle.archive;
-    const rkey = fresh ? `${out.record}#${out.frame}` : keys.rkey;
-    const textureKey = fresh ? `${bundle.archive}_${rkey}` : keys.textureKey;
-    if (!this.renderer.textures?.has?.(textureKey)) this.deps.uploadRecordFrame(bundle.archive, out.record, out.frame);
-    const sz = mobileBillboardSize(bundle.tex, out.record);
+    const fresh = !keys || keys.record !== pic.record || keys.frame !== pic.frame || keys.archive !== pic.archive;
+    const rkey = fresh ? `${pic.record}#${pic.frame}` : keys.rkey;
+    const textureKey = fresh ? `${pic.archive}_${rkey}` : keys.textureKey;
+    if (!this.renderer.textures?.has?.(textureKey)) this.deps.uploadRecordFrame(pic.archive, pic.record, pic.frame);
+    const sz = mobileBillboardSize(pic.tex, pic.record);
     const g = this._growAt(f);   // OW-PEERS: grown under the Overworld, as the traveller is
-    const size = { w: (out.flip ? -sz.w : sz.w) * g, h: sz.h * g };
+    const size = { w: (pic.flip ? -sz.w : sz.w) * g, h: sz.h * g };
     if (!entry) {
-      const batch = this.renderer.createBillboardBatch(bundle.archive, rkey, size, [[0, 0, 0]]);
+      const batch = this.renderer.createBillboardBatch(pic.archive, rkey, size, [[0, 0, 0]]);
       batch.origin = [0, 0, 0];
       entry = { kind: 'mobile', batch, mobileUnit: bundle.mobileUnit, archive: bundle.archive, tex: bundle.tex, height: sz.h * g, lastAn: an, gather, peer, g: 1, drawnFrames: 0 };   // PEER-ACTS: `gather` the act as last seen
       this._batches.set(peer.id, entry);
     } else {
+      entry.batch.archive = pic.archive;
       entry.batch.record = rkey;
       entry.batch.size = size;
       entry.height = sz.h * g;
       entry.lastAn = an;
       entry.peer = peer;
     }
-    if (fresh) entry.frameKeys = { record: out.record, frame: out.frame, archive: bundle.archive, rkey, textureKey };
+    if (fresh) entry.frameKeys = { record: pic.record, frame: pic.frame, archive: pic.archive, rkey, textureKey };
     // PERF-PEERS4 (2026-10-10, Dudey: "Eye of the Beholder / class skin sprites" - "a lot if not most of the players play
     // with morrowind assets"): A CLASS SPRITE'S ARCHIVE IS WARMED ONCE IT STANDS AS THE PEER. PERF-PEERS1 put every
     // picture of a class's archive up at idle the moment its bundle landed - and a bundle lands for every peer, the
@@ -1391,8 +1412,9 @@ export class RemotePlayers {
         title: e.peer.title ?? null, glyphs: Array.isArray(e.peer.glyphs) ? e.peer.glyphs : [], lv: e.peer.lv ?? null, gt: e.peer.gt ?? null,   // GUILD1c: and the guild's tag, the relay's stamp
         rb: e.peer.rb ?? null,   // SEASON1 part two: and a Season's banner ribbon, the relay's stamp - under the name in both faces
         house: e.peer.house ?? null,   // LEGACY7: and the house, the relay's stamp - a line under the name
+        music: !!e.peer.shown?.ps,   // INSTRUMENTS: a song played - a note before the name (ui/nameLayer.js), the body holding no instrument yet
         scale: nameScaleFor(s.depth) * lens, depth: s.depth, lens, off: nameOffDeg(view, head) });   // PVP-CONE: its angle off the crosshair
-      if (e.hid) out.push({ ...out.pop(), name: '', title: null, glyphs: [], lv: null, gt: null, rb: null, house: null, hid: true });   // PVP-SEEN: a hidden player's point has no name
+      if (e.hid) out.push({ ...out.pop(), name: '', title: null, glyphs: [], lv: null, gt: null, rb: null, house: null, music: false, hid: true });   // PVP-SEEN: a hidden player's point has no name
     }
     return out;
   }

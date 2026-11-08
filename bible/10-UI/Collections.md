@@ -7,7 +7,7 @@ even if it cannot be had now. It shows for every player.
 ## How it works
 
 **Parts** (`src/ui/collectionsPage.js` `COLLECTION_PARTS`), a switch of tiles at the top, in order: Titles, Auras, Aura
-Armory, Icons, Glyphs (the account's wardrobe); Appearances, Codex, Cards, Trophies, Fish, Tunes (the character's); and
+Armory, Icons, Glyphs (the account's wardrobe); Appearances, Codex, Cards, Trophies, Fish, Tunes, Songs (the character's); and
 Annals (the account's). The Codex shows while Loot rarity is on, Cards while a Card Binder is carried
 (`collectionParts`). Each tile shows its name, its count ("3 / 52") and a meter; a count the page cannot know is a
 dash. The page opens on Titles; a landing may name any part by id.
@@ -39,9 +39,9 @@ bestowed, closed, retired, shop, store, pass and daily.
 - High Master is the one `via` entry: it follows Chapter Master's holding and is never worn from here.
 
 **Other parts.** Appearances (`src/ui/collections/appearancesPart.js`) lists every look a piece can be drawn as, opens
-on Held, and groups by kind head to foot (see `04-Characters/Wardrobe.md`). Trophies, Fish and Tunes
-(`src/ui/collections/gatheredPart.js`) read the character's gathered log (`src/systems/hunt/gatheredLog.js`) and the
-music box (`src/systems/musicBox.js`). Annals lists the thirty pages, kept ones from the account read.
+on Held, and groups by kind head to foot (see `04-Characters/Wardrobe.md`). Trophies, Fish, Tunes and Songs
+(`src/ui/collections/gatheredPart.js`) read the character's gathered log (`src/systems/hunt/gatheredLog.js`), the
+music box (`src/systems/musicBox.js`) and the songbook (`src/systems/instruments/songbook.js`). Annals lists the thirty pages, kept ones from the account read.
 
 **Dress.** Every surface is a role of `src/ui/enhanced/enhancedFrame.js` `FRAME_ROLES`; the part's own sheet
 (`WARDROBE_PART_CSS`) writes geometry and word colors only. The Stone theme has its own sheet (`WARDROBE_THEME_CSS`) so

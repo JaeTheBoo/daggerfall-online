@@ -93,7 +93,7 @@ test('INSTR4: Use raises it into both hands and closes the pack; Use again lower
   assert.equal(useInstrument({ templateIndex: 128 }, null, { say: silent }), null);
 });
 
-test('INSTR5: the eight notes are the first eight hotbar keys as bound; an action that is no note passes, and nothing is taken with none up', () => {
+test('INSTR5: the eight notes are the first eight hotbar keys as bound, the ninth and tenth the songbook and the stop; an action that is none passes, and nothing is taken with none up', () => {
   assert.deepEqual(NOTE_ACTIONS, ['QuickUse1', 'QuickUse2', 'QuickSpell', 'QuickOffHand', 'Hotbar5', 'Hotbar6', 'Hotbar7', 'Hotbar8']);
   assert.deepEqual(NOTE_ACTIONS, HOTBAR_SLOT_ACTIONS.slice(0, 8));
   lowerInstrument();
@@ -103,7 +103,8 @@ test('INSTR5: the eight notes are the first eight hotbar keys as bound; an actio
   raiseInstrument(mint(568));
   assert.equal(instrumentTakesAction('QuickUse1', 1, sound), true);
   assert.equal(instrumentTakesAction('Hotbar8', 2, sound), true);
-  assert.equal(instrumentTakesAction('Hotbar9', 3, sound), false, 'slot 9 stays the hotbar\'s');
+  assert.equal(instrumentTakesAction('Hotbar9', 3, sound), true, 'slot 9 is the songbook while one is up');
+  assert.equal(instrumentTakesAction('Hotbar10', 3, sound), true, 'slot 10 is the stop while one is up');
   assert.equal(instrumentTakesAction('Interact', 3, sound), false);
   assert.equal(replayNote(4, sound), true, 'the attack plays the last note again');
   assert.equal(playNote(9, 5, sound), false);

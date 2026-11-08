@@ -30,6 +30,7 @@ import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the tra
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
 import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
+import { noteHandsBusy, handsBusyOf } from '../../systems/horse/rideHands.js';   // the hands on a mount's reins
 import { bowLookOf, bowLookKey } from '../bowLook.js';   // each bow type its own first-person frames
 import { drawnEquipTable } from '../../systems/capeShown.js';   // CAPE-TOGGLE: the worn read as the body is drawn
 import { swapPace } from './swapPace.js';   // SWAP-PACE: the swap pause's drain, halved outside the open PvP zone
@@ -573,6 +574,11 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     if (spellArmed() || fpsSpellCasting.isPlayingAnim || actTool() || sheetWindowUp()) return false;
     return (entity.equipCountdown ?? 0) <= 0;
   };
+  /** The sides of the screen this frame's held things take: a mount's reins are held by the others (rideHands.js). */
+  const handsBusyNow = () => handsBusyOf({
+    arm: fpArm.active() || eotbHidesWeapon(), weapon: shown() || (gunUp() && thunderlockSliding()), pair: pairUp() && shown(),
+    spell: spellArmed() || fpsSpellCasting.isPlayingAnim, light: lightInHand(), shield: shieldOn() && !!shield.drawRect(), leftHanded: handedFlip(),
+  });
   /** SPELL-HAND (combat/twoHands/spellHand.js spellHandOf): the hands allow a spell beside the weapon - a one-handed weapon
    *  (a blade or a Pistolet) in the hand that fights, nothing in the other: the weapon hand and the spell hand, or null.
    *  The equip table's hands (bindWorn). Read whether or not a spell is readied - drawing the weapon with one readied keeps
@@ -2343,6 +2349,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     {
       bindArm();    // AUDIT 39: the DRAWING rig owns it too - the arm renders through it
       bowArrowGuard();
+      noteHandsBusy(handsBusyNow());   // a rein in each hand left free
       const c = cv();   // AUDIT 68 S09-eotb-canvas-null: the spell-hands hide is the HANDS' alone (below) - nulling the canvas took Don'tHideWeapon's weapon with it
       // MW-D24: in THIRD PERSON nothing first-person draws at all - not
       // the arm (its predicate is view-gated) and not the classic

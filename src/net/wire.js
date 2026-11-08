@@ -1711,7 +1711,7 @@ export const KEEPALIVE_FAN_MS = HEARTBEAT_MS / 2;
  *  is deployed by CI and the relay by hand, so a skew between them is the ordinary state of a release day, and until
  *  now nothing on either end could see it. */
 // Integrated Arena spectator visibility with staff teleport, stable boat identity and private ownership; deploy relay before clients.
-export const RELAY_VERSION = 'world304';   // world304: the toybox - a developer's ghost frame (`ghost`, GHOST_RELAY_MIN), a toybox event's fields and moments (`tb`, TOYBOX_EVENT_RELAY_MIN) and an invasion's fight (`inv`, INVASION_RELAY_MIN); an older relay refuses them, so deploy the relay before the site. Carried: the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
+export const RELAY_VERSION = 'world306';   // world306: the songs' clock ping (`clk`, CLOCK_RELAY_MIN) answered in any room, and the pose's instrument (`ik`, `in`, `ps`, `pp`, `pt`, `pq`); an older relay closes the socket on `clk`, so deploy the relay before the site. world305: the Moderator title joins TITLES (net/identityToken.js), so a token wearing it verifies; an older relay refuses it, so deploy the relay before the service mints it. world304: the toybox - a developer's ghost frame (`ghost`, GHOST_RELAY_MIN), a toybox event's fields and moments (`tb`, TOYBOX_EVENT_RELAY_MIN) and an invasion's fight (`inv`, INVASION_RELAY_MIN); an older relay refuses them, so deploy the relay before the site. Carried: the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
 // world302: LEGIBLE (2026-10-31, world295, world298 then world299 on its branch, renumbered past main's world295-world301 at the merges; bible/01-Overview/Readability-Arc.md LEGIBLE 3 and LEGIBLE 4; NOT YET DEPLOYED): the relay's files formatted by the one formatter (tools/format.mjs) and net/eliteGates/egFragLaw.js's comma sequence written as two statements - the same behaviour, new bytes (tools/sameProgram.mjs proves every formatted file the same program); world297 STOREFRONT's law is unchanged. Carried from world299 (DRAGON-CELL): its ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`. Carried from world297 (STOREFRONT): a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay (bible/06-Systems/Storefront.md section 10).
 // world301: CACHE-SPREAD (2026-10-31, world300 on its branch, renumbered past EG-MIGHT's world300 at the merge of main; Mac: "no daily cap ... value finds from 5 to 10"; bible/06-Systems/Aurum.md section 3a): net/aurumCacheLaw.js, in the bundle through net/cacheProof.js - a cache gives 5 to 10 Aurum by its hash and the law holds no day's bound. The relay's own words are unchanged: the welcome's `cp` as world299 signs it. Deploy the relay, then the service (acct235), then clients. EG-MIGHT's note (world300, below) stands.
 // world300: EG-MIGHT (2026-10-31, world298 then world299 on its branch, renumbered past LITANY-STAND's world298 and DRAGON-CELL's world299 at the merges of main; the owner: "Address DMG cap in Elite Breach"; bible/11-Multiplayer/Elite-Gates.md section 21.1): a breach member's token's kit might (`mg`, net/mightLaw.js) rides its socket and its admission (net/eliteGates/egMight.js egTokenAtt - it joins the bundle with net/mightLaw.js), its purse grown by it and its share of a body's health by its root; AUDIT POTION-MIGHT: the first entry's might kept, a health potion told (`pot`, EG_POT_RELAY_MIN) and believed on the room's own clock, the receipt's share at the reference. An older relay ignores `mg` and `pot`; deploy it and the account service (acct234) in either order. The rollback floor below stands.   // world299: DRAGON-CELL (2026-10-31, world298 on its branch, renumbered past LITANY-STAND's world298 at the merge of main; from Discord: a player read every dragon's pixel off the omen the relay told the whole world at its landing; the owner chose "Cell-scoped"; bible/11-Multiplayer/Dwarven-Dragon.md DRAGON-CELL, audits/Audit-Dragon-Cell.md and Audit-Dragon-Cell-II.md; NOT YET DEPLOYED, re-hashed in place by both audits, DRAGON-BUDGET and DRAGON-EACH): a watch holds four omens, each seed its own HMAC (net/dragon/dragonSeed.js dragonOmenSeeds) and each a world cell (net/dragon/dragonLaw.js dragonCellOf); on `ask` the relay tells a dragon's omen only to a socket posed within DRAGON_TELL_PX of its cell - judged in a cell room within its cover or in a battle, never a private room - that has stood DRAGON_TELL_DWELL_MS in that cell; a socket not yet stood hears nothing, any other null no sooner than a quiet watch; an `in` reads no omen outside its cover, from a far pose or before its socket has stood; DRAGON-BUDGET (the owner: "Do it"): an account is judged in at most DRAGON_JUDGED_CELLS_MAX cells a watch, the hub's count (DRAGON_INTERNAL_JUDGE); a site is a pixel's centre in its omen's cell (dragonSiteOk); DRAGON-EACH (the owner: "open up the rewards"): a receipt signs its dragon's place (`p`, dragonPlaceOf) and the hub keeps one a dragon of the newest watch; AUDIT DRAGON-CELL III: an ask is charged each cell it could be told of (DRAGON_JUDGED_CELLS_MAX 48, the hub's word `cs`), an `in` its site's cell, and a fight's words reach a passer-by once it is granted the cell. DRAGON_RELAY_MIN 299, DRAGON_BRAIN_MIN 3. CI deploys the relay, then the service (acct233, migration 0203), then clients; in between acct232 pays one dragon a watch, and acct233 refuses a placed receipt it counted (G2). ROLLBACK FLOOR (G2): the service never below acct233 for a week after this relay last minted `p`; world298 and older read the hub's keep by its newest receipt. Carried from world297 (STOREFRONT): its kill fields and rollback floor, now carried on world301's line.
@@ -1966,7 +1966,9 @@ export function poseChanged(a, b, eps = 0.01) {
     || (a.cl | 0) !== (b.cl | 0) || ((a.cl | 0) > 0 && Math.abs(wrapAngle((a.cw ?? 0) - (b.cw ?? 0))) > eps)   // CLIMB5: a hold taken or let go, a move begun, goes out at once - and the body turning on the wall, as a turn does
     || (a.ck | 0) !== (b.ck | 0) || (a.cy | 0) !== (b.cy | 0)   // CLIMB6: a move of another kind, or on another lip, is another move - at once
     || (a.st | 0) !== (b.st | 0)   // CARDS2b: sitting down or standing up goes out at once, as a mount does
-    || (a.ga | 0) !== (b.ga | 0) || (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0);   // PEER-ACTS: an act begun, a beat, the net thrown - at once, as a swing
+    || (a.ga | 0) !== (b.ga | 0) || (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0)   // PEER-ACTS: an act begun, a beat, the net thrown - at once, as a swing
+    || (a.ik | 0) !== (b.ik | 0) || (a.in | 0) !== (b.in | 0) || (a.ps | 0) !== (b.ps | 0) || (a.pt | 0) !== (b.pt | 0)   // INSTRUMENTS: one raised, a free note, a song begun or stopped - at once, as a swing
+    || (a.pq ?? -1) !== (b.pq ?? -1);   // and the song's quality in tens (a listener's copy of a still player keeps none of a heartbeat)
 }
 
 /** SCALE5b (2026-10-10, Mac: "lets now tackle the bigger work ... really future proof our archetecture while also
@@ -2049,7 +2051,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost, ik: kindCode, in: freeNotes, ps: songCode, pp: partCode, pt: songStart, pq: songQuality } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2152,6 +2154,9 @@ export function validPose(p) {
     // others see the swing, the kneel and the throw and hear each beat at the act's place (net/peer/peerGather.js). OMITTED
     // at 0 (validLook's `class` law): a player who never gathered keeps the bytes it had.
     ...gatherOf(ga, gb, gm),
+    // INSTRUMENTS: the instrument up, the free notes played and the song played, so
+    // the others see it held and hear each note and every part in time (net/peer/peerMusic.js). Omitted with none up.
+    ...instrumentOf(kindCode, freeNotes, songCode, partCode, songStart, songQuality),
     // SCALE2b: the send time - an integer inside POSE_TS_MOD, or nothing (never clamped: a clamped time would order
     // every later pose behind it). OMITTED when absent (validLook's `class` law).
     ...(Number.isInteger(ts) && ts >= 0 && ts < POSE_TS_MOD ? { ts } : {}),
@@ -2160,6 +2165,43 @@ export function validPose(p) {
     ...(finite(fy) && Math.abs(fy) <= POSE_Y_BOUND ? { fy } : {}),
   };
 }
+/** INSTRUMENTS: the kinds `ik` names (1 the Lute to 4 the Tambourine - systems/instruments/instrumentIds.js INSTRUMENT_KINDS),
+ *  the free notes `in` counts (1 to 255 notes round and round, each times 16 with the last note, 1 to 8, under it), the
+ *  songs `ps` names (index + 1, systems/instruments/songScores.js SONG_INDEX_MAX), the parts `pp` names, the song's start
+ *  `pt` (shared ms modulo POSE_SONG_TS_MOD) and its quality `pq` (per cent, in tens). */
+export const POSE_INSTRUMENT_KINDS = 4;
+export const POSE_FREE_NOTE_MIN = 16 + 1;
+export const POSE_FREE_NOTE_MAX = 255 * 16 + 8;
+export const POSE_SONG_MAX = 250;
+export const POSE_SONG_TS_MOD = 2 ** 30;
+/** INSTRUMENTS: the pose's instrument fields, bounded - nothing without an instrument up; a free note's count only in its
+ *  bounds with a note under it; a song only whole (its index, part and start), its quality dropped out of bounds. */
+function instrumentOf(kindCode, freeNotes, songCode, partCode, songStart, songQuality) {
+  if (!(Number.isInteger(kindCode) && kindCode >= 1 && kindCode <= POSE_INSTRUMENT_KINDS)) return {};
+  const out = { ik: kindCode };
+  const note = freeNotes % 16;
+  if (Number.isInteger(freeNotes) && freeNotes >= POSE_FREE_NOTE_MIN && freeNotes <= POSE_FREE_NOTE_MAX && note >= 1 && note <= 8) out.in = freeNotes;
+  const song = Number.isInteger(songCode) && songCode >= 1 && songCode <= POSE_SONG_MAX;
+  const part = Number.isInteger(partCode) && partCode >= 1 && partCode <= POSE_INSTRUMENT_KINDS;
+  const start = Number.isInteger(songStart) && songStart >= 0 && songStart < POSE_SONG_TS_MOD;
+  if (song && part && start) {
+    Object.assign(out, { ps: songCode, pp: partCode, pt: songStart });
+    if (Number.isInteger(songQuality) && songQuality >= 0 && songQuality <= 100 && songQuality % 10 === 0) out.pq = songQuality;
+  }
+  return out;
+}
+/** INSTRUMENTS: THE SHARED CLOCK'S PING (net/sharedClock.js) - `{ t: 'clk', c }`, answered at once with the relay's time,
+ *  `{ t: 'clk', c, now }`, in any room, so the players of one song keep its bars together. An older relay closes the
+ *  socket on the frame, so a client sends none to it. A burst is five pings a quarter second apart (egClock.js). */
+export const CLOCK_RELAY_MIN = 306;
+export const relaySupportsClock = (version) => { const hit = /^world(\d+)$/.exec(typeof version === 'string' ? version : ''); return !!hit && Number(hit[1]) >= CLOCK_RELAY_MIN; };
+export const CLOCK_HZ_MAX = 4;
+export const CLOCK_BURST = 6;
+export const clockGate = (bucket, nowMs) => tokenGate(bucket, nowMs, CLOCK_HZ_MAX, CLOCK_BURST);
+export const CLOCK_PING_MAX = 0x7fffffff;
+export const validClockIn = (frame) => (frame && Number.isInteger(frame.c) && frame.c >= 0 && frame.c <= CLOCK_PING_MAX ? { c: frame.c } : null);
+export const validClockOut = (frame) =>
+  frame && Number.isInteger(frame.c) && frame.c >= 0 && frame.c <= CLOCK_PING_MAX && Number.isFinite(frame.now) ? { c: frame.c, now: frame.now } : null;
 /** PEER-ACTS (GATHER-FEEL II): how many acts the pose's `ga` can name - its code is the index + 1 into the client's
  *  table (net/peer/peerGather.js GATHER_POSE_ACTS, pinned to this count: the names are the client's, the bound the law's);
  *  the least and the most `gb` says - 1 to 255 beats counted, round and round, each times 16 with the last beat's kind
@@ -2416,7 +2458,7 @@ export function inRangeOf(roomKey, from) {
   return (to) => !!to && Math.max(Math.abs(fx - Math.floor(to.x / PIXEL_UNITS)), Math.abs(fy - Math.floor(to.z / PIXEL_UNITS))) <= RANGE_PIXELS;
 }
 
-/** One client frame, parsed and checked: {t:'hello'|'inv'|'pose'|'ping'|'chat'|'roll'|'say'|'narrate'|'stage'|'mute'|'ban'|'renown'|'guild'|'guildout'|'home'|'yard'|'world'|'foes'|'own'|'hit'|'act'|'who'|'quest'|'social'|'party'|'trade'|'cast'|'card'|'page'|'duel'|'wed'|'park'|'caravan'|'look'|'gate'|'grant'|'siege'|'arena'|'raid'|'raidtowns'|'sev'|'rite'|'star'|'ow'|'trav'|'amap'|'stp'|'cfg'|'find'|'serpent'|'dragon'|'sd'|'kt'|'eg'|'wild'|'vit'|'wdun'|'holdem'|'iliac'|'gambit'|'lease'|'dv'|'ghost', ...}
+/** One client frame, parsed and checked: {t:'hello'|'inv'|'pose'|'ping'|'chat'|'roll'|'say'|'narrate'|'stage'|'mute'|'ban'|'renown'|'guild'|'guildout'|'home'|'yard'|'world'|'foes'|'own'|'hit'|'act'|'who'|'quest'|'social'|'party'|'trade'|'cast'|'card'|'page'|'duel'|'wed'|'park'|'caravan'|'look'|'gate'|'grant'|'siege'|'arena'|'raid'|'raidtowns'|'sev'|'rite'|'star'|'clk'|'ow'|'trav'|'amap'|'stp'|'cfg'|'find'|'serpent'|'dragon'|'sd'|'kt'|'eg'|'wild'|'vit'|'wdun'|'holdem'|'iliac'|'gambit'|'lease'|'dv'|'ghost', ...}
  *  or {error} - the caller closes on an error. INSPECT1: every arm below, named - this line had fallen seven behind
  *  (test/net/auditworld2.test.js derives the list from the arms now, so it cannot fall behind again - the merge with
  *  main's HCC-PARK was its first catch: the park arm, unnamed). */
@@ -2564,6 +2606,11 @@ export function parseClient(text, { hasHello = false } = {}) {
     if (!hasHello) return { error: 'star before hello' };
     const r = validStarIn(m);
     return r ? { t: 'star', ...r } : { error: 'bad star' };
+  }
+  if (m.t === 'clk') {   // INSTRUMENTS: the shared clock's ping, answered at once in any room (net/sharedClock.js)
+    if (!hasHello) return { error: 'clk before hello' };
+    const ping = validClockIn(m);
+    return ping ? { t: 'clk', ...ping } : { error: 'bad clk' };
   }
   if (m.t === 'dv') {   // DELVE II (DLV3): a word at a dungeon's encounter, to its room - projected by validDelveIn; the room's ledger (net/delve/delveLaw.js) judges where and when
     if (!hasHello) return { error: 'dv before hello' };

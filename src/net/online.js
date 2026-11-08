@@ -2,6 +2,8 @@
 import { validStaffEventIn, validStaffEventOut, relaySupportsStaffEvents, relaySupportsToyboxEvents } from './staffEvent/staffEventLaw.js';   // STAFF-EVENT; and a toybox event's fields
 import { yardLinkWelcomed, yardLinkClosed, hearYardFrame } from './yardPush.js';   // YARD-CELL YC2: the hub link's end of the yard push
 import { relaySupportsFoeInventory } from './wire.js';
+import { relaySupportsClock, clockGate, validClockOut } from './wire.js';   // INSTRUMENTS: the shared clock's ping
+import { setSharedClockRough, sharedClockDue, sharedClockAnswer, resetSharedClock, sharedClockWanted } from './sharedClock.js';   // INSTRUMENTS: the songs' clock
 import { loneStep, loneWake, loneAhead, loneSupported, aloneOf, LONE_HOLD, LONE_SAY } from './loneSleep.js';   // LONE-SLEEP: a lone session's pose at LONE_POSE_MS
 // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer. The goal is
 // being able to see others in the world while allowing you to bring
@@ -418,8 +420,14 @@ export function lerpPose(from, to, t) {
     ...(to.ab ? { ab: aboardAlong(from.ab, to.ab, k) } : {}),   // DECK-POSE: the place aboard, eased along its deck as the feet are - omitted ashore as the wire omits it
     ...(to.pl ? { pl: rideAlong(from.pl, to.pl, k) } : {}),   // EG-H1 (RIDE-PLAY): the ride on a breach's moving piece, eased on one piece as the feet are - dropped here, no ridden peer ever reached rideAt
     ...(Number.isFinite(to.fy) ? { fy: to.fy } : {}),   // INDOOR-FLOOR: the sender's room floor - discrete, omitted outdoors as the wire omits it
+    ...instrumentAlong(to),   // INSTRUMENTS: the instrument, the free notes and the song - discrete, omitted with none up as the wire omits them
   };
 }
+/** INSTRUMENTS: the pose's instrument fields, the newer pose's whole (none eases): omitted with none up. Pure. */
+const instrumentAlong = (to) =>
+  to.ik
+    ? { ik: to.ik, ...(to.in ? { in: to.in } : {}), ...(to.ps ? { ps: to.ps, pp: to.pp, pt: to.pt, ...(to.pq != null ? { pq: to.pq } : {}) } : {}) }
+    : {};
 /** DECK-POSE (net/wire.js validAboard): a place aboard drawn between two poses' - on one deck, the feet in her frame eased
  *  as the pose's own place is; onto a deck, or onto another, the newer whole (a place in one boat's frame is no place in
  *  another's). Pure. */
@@ -935,6 +943,8 @@ export class OnlineSession {
     this.ww5Ok = false;           // WW5: and keeps a star and a Hollow past the Bay (relaySupportsWw5) - an older one refuses a star word past the Bay's map as junk, and holds no lane's Hollow
     this.onStar = null;           // STAR3: (word, room) => void - a star's cell's word (its ledger, its hold, my receipt) or the hub's (a hold anywhere, my receipt, the night's held stars), projected by the wire's validStarOut
     this._starBucket = null;      // STAR3: my own star words out - starGate's law
+    this.clockOk = false;         // INSTRUMENTS: the relay answers the songs' clock pings (relaySupportsClock)
+    this._clockBucket = null;     // INSTRUMENTS: my clock pings out - clockGate's law
     this._sdBucket = null;        // SD3: my own Super dungeon words out - sdGate's law
     this._sdPzBucket = null;      // SD6b: my own turns of the Orrery's stones - sdPzGate's law
     this._sdTurnQ = 0;            // SD6b: my last turn's number (the realm takes a number once: a word said twice is one turn)
@@ -1399,6 +1409,17 @@ export class OnlineSession {
    *  seat among the sockets it hears, and a joiner standing still says a pose only every HEARTBEAT_MS - so while the named
    *  host's stream has not come for FOES_STALE_MS (its page hidden: the page here has taken its foes), my pose goes every
    *  FOES_FULL_MS, unmoved: the relay hears me, names the seat, and the memory is the room's again. Answers whether it went. */
+  /** INSTRUMENTS: the songs' clock - the ping its burst asks for now, on the room's own socket, when the relay answers it
+   *  and music is in play (net/sharedClock.js); the ping a gate holds back is forgotten, never sent late. */
+  _askClock() {
+    if (!this.clockOk || this.status !== 'open' || !this._ws || !sharedClockWanted()) return;
+    const ping = sharedClockDue(Date.now());
+    if (ping == null) return;
+    const gate = clockGate(this._clockBucket, Date.now());
+    if (!gate.pass) return;
+    this._clockBucket = gate.bucket;
+    this._send({ t: 'clk', c: ping });
+  }
   _askSeat(now) {
     if (!this.presence || !this._lastSent || !seatAskDue({ streams: seatStreams(this.room), ok: this.seatLiveOk, open: this.status === 'open', host: this.host, mine: this.isHost(), heardAt: this._seatHeardAt, askedAt: this._seatAskedAt, now })) return false;
     this._seatAskedAt = now;
@@ -3831,6 +3852,7 @@ export class OnlineSession {
       else { const h = this._halo.get(room); if (h) h.sevOk = relaySupportsStaffEvents(relayV); }
       if (primary) this.riteOk = relaySupportsRite(relayV);   // WB12d: the cell keeps the rite - an older relay closes the socket on `rite`
       else { const h = this._halo.get(room); if (h) h.riteOk = relaySupportsRite(relayV); }
+      if (primary) { this.clockOk = relaySupportsClock(relayV); resetSharedClock(); }   // INSTRUMENTS: the relay answers the songs' clock pings - an older one closes the socket on `clk`
       if (primary) { this.starOk = relaySupportsStar(relayV); this.ww5Ok = relaySupportsWw5(relayV); this.delveOk = relaySupportsDelve(relayV); }   // STAR3: the cell keeps a fallen star - an older relay closes the socket on `star`; WW5: and a province's
       else { const h = this._halo.get(room); if (h) { h.starOk = relaySupportsStar(relayV); h.ww5Ok = relaySupportsWw5(relayV); } }   // WW5: a halo says for itself (AUDIT RAID R8b's law)
       if (primary) this.egOk = relaySupportsEg(relayV);   // EG-PLAY: a relay that opens Elite Breaches - an older one closes the socket on `eg`
@@ -3930,7 +3952,7 @@ export class OnlineSession {
       if (!primary) return;
       this._setHost(m.host);   // WORLD1: the room's host, and the room's memory when it keeps one
       if (Number.isFinite(m.now)) {   // WORLD5: the relay's clock - a year off is no clock; OL3: and is SAID, on the console and the HUD line, rather than run uncorrected in silence
-        if (Math.abs(m.now - Date.now()) < 366 * 24 * 3600 * 1000) { this.clockOffsetMs = m.now - Date.now(); this.clockRead = true; this.clockWarning = null; this._deliver('clock', () => this.onClock?.(this.clockOffsetMs)); }
+        if (Math.abs(m.now - Date.now()) < 366 * 24 * 3600 * 1000) { this.clockOffsetMs = m.now - Date.now(); setSharedClockRough(this.clockOffsetMs); this.clockRead = true; this.clockWarning = null; this._deliver('clock', () => this.onClock?.(this.clockOffsetMs)); }
         else if (!this.clockWarning) { this.clockWarning = clockWarningText(); console.warn(`[online] ${CLOCK_WARNING} (relay ${new Date(m.now).toISOString()}, this machine ${new Date().toISOString()})`); }
       }
       for (const o of owIn) this._deliver('ow', () => this.onOverworld?.(o, room));   // OW6L: my own cell's ledger, after its clock
@@ -4086,6 +4108,10 @@ export class OnlineSession {
       // projected by the wire's own law; from any other room it is dropped (scenes/delve/delveHost.js decides what it means)
       const r = validDelveOut(m);
       if (r && isWorldRoom(room)) this._deliver('delve', () => this.onDelve?.(r, room));
+    } else if (m.t === 'clk') {
+      // INSTRUMENTS: the relay's answer to the songs' clock ping, on the room's own socket alone
+      const answer = validClockOut(m);
+      if (answer && primary) sharedClockAnswer(answer.c, answer.now);
     } else if (m.t === 'star') {
       // STAR3: a star's cell's word (its ledger, its hold, my receipt - on any cell socket I hold, my own cell's or a halo's)
       // or the hub's (a hold anywhere, my receipt, the night's held stars at my hello), projected by the wire's own law; a
@@ -4729,6 +4755,7 @@ export class OnlineSession {
       // AUDIT WORLD6b-iii(b) A7: a halo that never opens and never closes is not immortal - past the longest backoff it is dropped and retried
       if (h.ws && h.status === 'connecting' && now - (h.since ?? now) > BACKOFF_MAX_MS) { const ws = h.ws; h.ws = null; h.status = 'closed'; h.retryAt = now + BACKOFF_MIN_MS + this._rand() * Math.max(BACKOFF_MIN_MS, h.backoff - BACKOFF_MIN_MS); h.backoff = Math.min(BACKOFF_MAX_MS, h.backoff * 2); try { ws.close(1000, 'timeout'); } catch { /* already closed */ } }   // SLAM2: a halo's retry is jittered like the primary's - eight rooms a client, all refused together otherwise
     }
+    this._askClock();   // INSTRUMENTS: the songs' clock, a burst of pings now and then (net/sharedClock.js) - before the line's own ping
     if (!this.presence && this.status === 'open' && now - this._lastSentAt >= HEARTBEAT_MS && this._send({ t: 'ping' })) this._lastSentAt = now;
     if (this.leaseOk && (this.leaseDoor || this._leaseOnce) && this.status === 'open' && isSocialRoom(this.room) && now - this._leaseAskAt >= LEASE_MS && this._send({ t: 'lease' })) { this._leaseAskAt = now; this._leaseOnce = false; }   // LEASE1: my hub's lease, asked every LEASE_MS while the door is on - off, the ask would only wake the shard
     if (this.status === 'open' && isSocialRoom(this.room)) this._wave.noteOnline(this.othersHere + 1);   // SCALE2c: the hub's count sizes a wave's spread

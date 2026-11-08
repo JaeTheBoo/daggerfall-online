@@ -22,6 +22,7 @@ import { SOCIAL_GROUPS, GUILD_GROUPS, FACTION_TYPES } from '../formats/factionFi
 import { isNpcFlat } from '../world/npcFlatArchives.js'; // STALL-FLATS: RDBLayout.NPCFlatArchives, the people's pictures
 import { dressPerson } from './wardrobe.js'; // MWNPC17: the wardrobe's roles
 import { nativeAt } from './provinceFolk.js'; // PROVINCE-FOLK: the place's own people past the Bay
+import { isMusicianFlat } from '../systems/instruments/musicianIds.js'; // INSTRUMENTS: Daggerfall's musicians keep their pictures
 
 const RACE_NAME = Object.freeze(Object.fromEntries(Object.entries(RACES).map(([k, v]) => [v, k])));
 
@@ -107,6 +108,8 @@ export function personLook(pn, data, faction, feet = null) {
   // quest's person is one by the quest's word, whatever FLATS.CFG pictures them with (`questPerson`). The editor's 199 is
   // no person's archive, so this one law keeps the marker's sprite-less flat bodiless too.
   if (!data.questPerson && !isNpcFlat(data.billboardArchiveIndex)) return (pn._mwLook = null);
+  if (!data.questPerson && isMusicianFlat(data.billboardArchiveIndex, data.billboardRecordIndex))
+    return (pn._mwLook = null); // INSTRUMENTS: a musician's picture is its instrument (systems/instruments/npcMusicians.js)
   const kind = wardrobeOf(faction);
   const race = standingRace(data, faction, feet); // PROVINCE-FOLK: past the Bay the place's own people - AUDIT TAMRIEL-WIDE E2: where they stand
   if (kind === 'none' || !race) return (pn._mwLook = null);

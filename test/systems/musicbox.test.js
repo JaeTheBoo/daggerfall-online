@@ -125,12 +125,12 @@ test('MUSIC-BOX the press: no tunes says so and opens nothing; else the list is 
   } finally { _setListPickerArtForTests(null); }
 });
 
-test('MUSIC-BOX the hosts: the interior host opens a box after a piece\'s own use and before any station and says which piece is a box in this room; the world host runs the box\'s score last before the director; Collections lists the Tunes (mutants: unwired)', () => {
+test('MUSIC-BOX the hosts: the interior host opens a box after a piece\'s own use and before any station and says which piece is a box in this room; the world host runs the box\'s score last of the scores, before the songs\' hold and the director; Collections lists the Tunes (mutants: unwired)', () => {
   const modes = src('src/scenes/worldModes.js'), world = src('src/scenes/world.js');
   assert.match(modes, /if \(piece\?\.station === MUSIC_STATION\) return void openMusicBox\(piece\.id \?\? id, \{ show: mountInterior, say \}\);/);
   assert.ok(modes.indexOf('openMusicBox(piece.id') < modes.indexOf('if (piece?.station) { useDecorStation(piece); return; }'));
   assert.match(modes, /musicBoxHere: \(id\) => mode === 'interior' && interiorDecor\.pieceOf\(id\)\?\.station === MUSIC_STATION/);
-  assert.match(world, /!soundscape\.scoreFrame\(\) && !musicBoxScore\.frame\(\)\) musicDirector\.update\(/);
+  assert.match(world, /!soundscape\.scoreFrame\(\) && !musicBoxScore\.frame\(\) && !songsHoldMusic\(\)\) musicDirector\.update\(/, 'the box last of the scores, the songs\' hold after it (scenes/performanceHost.js)');
   assert.ok(GATHERED_PARTS.some(([id]) => id === 'tunes'));
   _resetMusicBoxForTests({ tunes: { FOLK1: 1 } });
   assert.deepEqual(gatheredCount('tunes', null), { held: 1, total: 62 });
@@ -174,5 +174,5 @@ test('MUSIC-BOX the find: a kill of my blow drops a sheet into my pack MUSIC_SHE
     Math.random = () => 0;
     reportPlayerKill({}, { kind: 'melee' });
   } finally { Math.random = was; setPlayerDoor(null); }
-  assert.equal(me.items.length, 2, 'the kill listener is registered');
+  assert.equal(me.items.filter((it) => sheetTuneOf(it)).length, 2, 'the kill listener is registered (a song sheet\'s listener drops its own beside it)');
 });

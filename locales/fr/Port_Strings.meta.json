@@ -4404,6 +4404,11 @@
   "tr": "0a2bd013038b",
   "by": "claude-in-session"
  },
+ "account.title.moderator": {
+  "en": "ad3b15c3a7bc",
+  "tr": "e4ef91cb0190",
+  "by": "claude-in-session"
+ },
  "account.title.numidiumecho": {
   "en": "fca2e27e7936",
   "tr": "fca2e27e7936",
@@ -9884,6 +9889,11 @@
   "tr": "71daf93d93e5",
   "by": "claude-in-session"
  },
+ "coll.part.songs": {
+  "en": "e1404b4267e4",
+  "tr": "fdb51ff5415e",
+  "by": "claude-in-session"
+ },
  "coll.part.titles": {
   "en": "a116f7255e19",
   "tr": "e8384542b126",
@@ -9902,6 +9912,31 @@
  "coll.season.on": {
   "en": "20219242b724",
   "tr": "508d989780f2",
+  "by": "claude-in-session"
+ },
+ "coll.songs.head": {
+  "en": "e5217470ea60",
+  "tr": "bc1f542ee2a5",
+  "by": "claude-in-session"
+ },
+ "coll.songs.how": {
+  "en": "50228cd0b73c",
+  "tr": "1f8fd5eb5bd7",
+  "by": "claude-in-session"
+ },
+ "coll.songs.none": {
+  "en": "b9881ac7b986",
+  "tr": "f03735dacf4a",
+  "by": "claude-in-session"
+ },
+ "coll.songs.row": {
+  "en": "999dcc2b7438",
+  "tr": "fb4308f3fecc",
+  "by": "claude-in-session"
+ },
+ "coll.songs.starter": {
+  "en": "d6c3a481ed5b",
+  "tr": "889e2ebe4cb1",
   "by": "claude-in-session"
  },
  "coll.src.abyss": {
@@ -18114,9 +18149,29 @@
   "tr": "e36dd483e5b3",
   "by": "claude-in-session"
  },
+ "instruments.part.flute": {
+  "en": "f5854d682c2b",
+  "tr": "e77f9077b7a2",
+  "by": "claude-in-session"
+ },
+ "instruments.part.lute": {
+  "en": "7a8cb948dd6f",
+  "tr": "8f432487421f",
+  "by": "claude-in-session"
+ },
+ "instruments.part.recorder": {
+  "en": "114edfc04a1a",
+  "tr": "c4db806cb17e",
+  "by": "claude-in-session"
+ },
+ "instruments.part.tambourine": {
+  "en": "2ec672741a69",
+  "tr": "2ef74d8de283",
+  "by": "claude-in-session"
+ },
  "instruments.raised": {
-  "en": "7cc8f51b3baf",
-  "tr": "2b4c8e1c6bc6",
+  "en": "e6740667f3b8",
+  "tr": "7a578b20f215",
   "by": "claude-in-session"
  },
  "interior.setDown.buried": {
@@ -24152,6 +24207,36 @@
  "menu.video.backendVulkan": {
   "en": "96631601269e",
   "tr": "96631601269e",
+  "by": "claude-in-session"
+ },
+ "minstrel.ask": {
+  "en": "28a592ecf39d",
+  "tr": "ce66ee57bf7f",
+  "by": "claude-in-session"
+ },
+ "minstrel.bought": {
+  "en": "b677d5ad459e",
+  "tr": "9af34ede4048",
+  "by": "claude-in-session"
+ },
+ "minstrel.buy": {
+  "en": "a2154a213765",
+  "tr": "3ae9978ffcae",
+  "by": "claude-in-session"
+ },
+ "minstrel.bye": {
+  "en": "7a314282a9ff",
+  "tr": "8b6672f69dea",
+  "by": "claude-in-session"
+ },
+ "minstrel.noCoin": {
+  "en": "154fc337155d",
+  "tr": "245cde804dba",
+  "by": "claude-in-session"
+ },
+ "minstrel.talk": {
+  "en": "fba7e7c64360",
+  "tr": "cdd75a926376",
   "by": "claude-in-session"
  },
  "mods.ambientText.Enabled.description": {
@@ -43052,6 +43137,166 @@
  "social.vault.rarity": {
   "en": "2eb0674c7553",
   "tr": "3b6599d336a8",
+  "by": "claude-in-session"
+ },
+ "song.book.foot": {
+  "en": "45de4b52c82b",
+  "tr": "7e3dc8ea3c15",
+  "by": "claude-in-session"
+ },
+ "song.book.join": {
+  "en": "3e77fcd495b9",
+  "tr": "b81ada9b4885",
+  "by": "claude-in-session"
+ },
+ "song.book.title": {
+  "en": "262e210de603",
+  "tr": "28c22d3ecb10",
+  "by": "claude-in-session"
+ },
+ "song.book.titlePage": {
+  "en": "dca592118341",
+  "tr": "003358ba36e3",
+  "by": "claude-in-session"
+ },
+ "song.buff": {
+  "en": "eb817ac93612",
+  "tr": "bb76a10de0e1",
+  "by": "claude-in-session"
+ },
+ "song.buff.carry": {
+  "en": "a58af48fb4c1",
+  "tr": "4a687a94a9b4",
+  "by": "claude-in-session"
+ },
+ "song.buff.cold": {
+  "en": "1e2394f70677",
+  "tr": "7664b90fa682",
+  "by": "claude-in-session"
+ },
+ "song.buff.dry": {
+  "en": "f9c9a2d5b69d",
+  "tr": "609e43fca821",
+  "by": "claude-in-session"
+ },
+ "song.buff.fall": {
+  "en": "5885d2913aa4",
+  "tr": "2e598db68a96",
+  "by": "claude-in-session"
+ },
+ "song.buff.fatigue": {
+  "en": "9e913ca06215",
+  "tr": "b650522fd6c1",
+  "by": "claude-in-session"
+ },
+ "song.buff.heat": {
+  "en": "7cf98ebf0894",
+  "tr": "20d819d2d71b",
+  "by": "claude-in-session"
+ },
+ "song.buff.warmth": {
+  "en": "390d9759f79a",
+  "tr": "75c1488d283f",
+  "by": "claude-in-session"
+ },
+ "song.ended": {
+  "en": "f032f7806976",
+  "tr": "3b89ea2038a0",
+  "by": "claude-in-session"
+ },
+ "song.join.word": {
+  "en": "ce96f67abd47",
+  "tr": "d578543c7c7a",
+  "by": "claude-in-session"
+ },
+ "song.lane.playing": {
+  "en": "eaa42faceceb",
+  "tr": "eaa42faceceb",
+  "by": "claude-in-session"
+ },
+ "song.lane.soon": {
+  "en": "271e82671c03",
+  "tr": "0ff899db93c2",
+  "by": "claude-in-session"
+ },
+ "song.sheet.found": {
+  "en": "8ee760431186",
+  "tr": "7475adf86c50",
+  "by": "claude-in-session"
+ },
+ "song.sheet.item": {
+  "en": "f7e9d7e9ee59",
+  "tr": "1b0cfd4965ad",
+  "by": "claude-in-session"
+ },
+ "song.sheet.known": {
+  "en": "54784a2751c4",
+  "tr": "a3071f3a0bb9",
+  "by": "claude-in-session"
+ },
+ "song.sheet.learned": {
+  "en": "5215d1bd806c",
+  "tr": "82ce95e2470f",
+  "by": "claude-in-session"
+ },
+ "song.title.ashWind": {
+  "en": "32ba8fbd1ab3",
+  "tr": "b09dca1c1b92",
+  "by": "claude-in-session"
+ },
+ "song.title.greenPact": {
+  "en": "c963b7a3f445",
+  "tr": "f89b97bd04ea",
+  "by": "claude-in-session"
+ },
+ "song.title.lanternWaltz": {
+  "en": "23a1c0996d8c",
+  "tr": "49d0bb7f6219",
+  "by": "claude-in-session"
+ },
+ "song.title.longRoad": {
+  "en": "4498ee48fde8",
+  "tr": "39ecddda4066",
+  "by": "claude-in-session"
+ },
+ "song.title.rubyRoad": {
+  "en": "f5f081054c06",
+  "tr": "1961104502ad",
+  "by": "claude-in-session"
+ },
+ "song.title.sentinelSands": {
+  "en": "25c997bda65e",
+  "tr": "e344f8bb67e0",
+  "by": "claude-in-session"
+ },
+ "song.title.simpleAir": {
+  "en": "30c3528c64a1",
+  "tr": "4978a3ed5dbe",
+  "by": "claude-in-session"
+ },
+ "song.title.throatNight": {
+  "en": "29bc2fed7517",
+  "tr": "5da72b367b18",
+  "by": "claude-in-session"
+ },
+ "song.title.towerLight": {
+  "en": "b19b14f5473a",
+  "tr": "3fb0492de00e",
+  "by": "claude-in-session"
+ },
+ "song.title.twoMoons": {
+  "en": "f9f94db956b0",
+  "tr": "6be9b0b174ec",
+  "by": "claude-in-session"
+ },
+ "song.title.underHist": {
+  "en": "73c74ecfd078",
+  "tr": "71e819332bd4",
+  "by": "claude-in-session"
+ },
+ "song.title.wayrestRose": {
+  "en": "c873c1009638",
+  "tr": "df8235a7923b",
   "by": "claude-in-session"
  },
  "spellbook.effect.chance": {

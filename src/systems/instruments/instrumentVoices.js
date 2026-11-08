@@ -211,3 +211,10 @@ export function voiceSamples(kind, note) {
   }
   return _made.get(key);
 }
+
+/** A note's voice made and registered with `sounds` (the game's audio): its key to play it by, or null. */
+export function registeredVoice(kind, note, /** @type {any} */ sounds) {
+  const key = voiceKey(kind, note);
+  const samples = voiceSamples(kind, note);
+  return samples && sounds?.registerSamples(key, samples, VOICE_RATE) ? key : null;
+}

@@ -164,8 +164,8 @@
   {
     "name": "AUDITMWNPC2-K1-beggar-stood",
     "file": "src/characters/rosterBodies.js",
-    "old": "  if (role === 'beggar') return null;\n  const cls = person.stillLook ? null : (person.cls ?? null);",
-    "new": "  const cls = person.stillLook ? null : (person.cls ?? null);",
+    "old": "  if (role === 'beggar' || (picture && isMusicianFlat(picture.archive, picture.record))) return null; // INSTRUMENTS: nor a musician's, its instrument the picture\n  const cls = person.stillLook ? null : (person.cls ?? null);",
+    "new": "  if (picture && isMusicianFlat(picture.archive, picture.record)) return null; // INSTRUMENTS: nor a musician's, its instrument the picture\n  const cls = person.stillLook ? null : (person.cls ?? null);",
     "tests": [
       "test/characters/mwnpc_audit2.test.js"
     ]

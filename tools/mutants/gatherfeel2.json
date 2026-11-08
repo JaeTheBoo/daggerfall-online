@@ -597,8 +597,8 @@
   {
     "name": "GF2-PEERACTS-a-throw-not-news",
     "file": "src/net/wire.js",
-    "old": "|| (a.gm | 0) !== (b.gm | 0);",
-    "new": ";",
+    "old": "|| (a.gb | 0) !== (b.gb | 0) || (a.gm | 0) !== (b.gm | 0)   // PEER-ACTS",
+    "new": "|| (a.gb | 0) !== (b.gb | 0)   // PEER-ACTS",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]
@@ -939,7 +939,7 @@
   {
     "name": "GF2-PEERACTS-the-sprite-never-kneels",
     "file": "src/net/remotePlayers.js",
-    "old": "peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;",
+    "old": "kneeling ? bundle.mobileUnit.heldPose('hurt', -1, yaw, f, viewer) : stepped;",
     "new": "stepped;",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
@@ -948,8 +948,8 @@
   {
     "name": "GF2-PEERACTS-the-kneel-over-a-one-shot",
     "file": "src/net/remotePlayers.js",
-    "old": "peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot() ?",
-    "new": "peerKneeling(shown) && !moving ?",
+    "old": "const kneeling = peerKneeling(shown) && !moving && !bundle.mobileUnit.isPlayingOneShot();",
+    "new": "const kneeling = peerKneeling(shown) && !moving;",
     "tests": [
       "test/systems/gf2_peeracts.test.js"
     ]

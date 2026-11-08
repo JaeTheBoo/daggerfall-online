@@ -12,12 +12,15 @@ import { PASSIVE_FISH_SPECIES } from '../../world/passiveFish.js';
 import { EG_ANNALS, EG_ANNALS_FOUND } from '../../net/eliteGates/egAnnals.js';
 import { wordPair } from './wardrobeCatalogue.js';
 import { MUSIC_TUNES, tunesHeard, tuneCount, tuneName } from '../../systems/musicBox.js'; // MUSIC-BOX: the Tunes part
+import { SONGS, STARTER_SONG } from '../../systems/instruments/songScores.js'; // INSTRUMENTS: the Songs part
+import { songsLearned, songCount } from '../../systems/instruments/songbook.js';
 
-/** The parts, in the switch's order after the codex and the cards: the character's three, then the account's. */
+/** The parts, in the switch's order after the codex and the cards: the character's four, then the account's. */
 export const GATHERED_PARTS = Object.freeze([
   wordPair('trophies', () => t('coll.part.trophies', 'Trophies')),
   wordPair('fish', () => t('coll.part.fish', 'Fish')),
   wordPair('tunes', () => t('coll.part.tunes', 'Tunes')), // MUSIC-BOX: the songs a music box can play
+  wordPair('songs', () => t('coll.part.songs', 'Songs')), // INSTRUMENTS: the songs a bard can play
   wordPair('annals', () => t('coll.part.annals', 'Annals')),
 ]);
 export const isGatheredPart = (/** @type {string} */ id) => GATHERED_PARTS.some(([k]) => k === id);
@@ -39,6 +42,7 @@ export function gatheredCount(/** @type {string} */ id, /** @type {any} */ wardr
     return { held: keys.filter((k) => have[k]).length, total: keys.length };
   }
   if (id === 'tunes') return tuneCount();
+  if (id === 'songs') return songCount();
   if (id === 'fish') {
     const have = gatheredOf('fish');
     return {
@@ -115,6 +119,36 @@ export function drawGatheredPart(detail, { el, divider }, id, wardrobe) {
             ? t('coll.fish.row', '{n} hauls · first on {date}', { n: row.n, date: dateOf(row.day) })
             : t('coll.fish.none', 'Not caught yet'),
           !!row,
+        ),
+      );
+    }
+  } else if (id === 'songs') {
+    const have = songsLearned();
+    const n = songCount();
+    detail.append(divider(t('coll.songs.head', 'Songs - {n} of {total}', { n: n.held, total: n.total })));
+    detail.append(
+      el(
+        'p',
+        'coll-acct',
+        t(
+          'coll.songs.how',
+          'Foes sometimes drop song sheets, and minstrels sell them. Raise an instrument and open your songbook to play one.',
+        ),
+      ),
+    );
+    for (const song of SONGS) {
+      const day = have[song.key];
+      const known = song.key === STARTER_SONG || day != null;
+      list.append(
+        line(
+          el,
+          song.title,
+          song.key === STARTER_SONG
+            ? t('coll.songs.starter', 'Every bard knows it')
+            : day != null
+              ? t('coll.songs.row', 'Learned on {date}', { date: dateOf(day) })
+              : t('coll.songs.none', 'Not found yet'),
+          known,
         ),
       );
     }

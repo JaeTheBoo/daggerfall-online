@@ -294,6 +294,14 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     60415,
   ),
   N(
+    60416,
+    'systems/studioArt/forgePlaying.js',
+    'FORGE_PLAYING_ARCHIVE',
+    'port',
+    "the sprite forge's class archives playing the bard's instruments, at 60416 plus the archive's number",
+    60927,
+  ),
+  N(
     70000,
     'systems/studioArt/forgeMoves.js',
     'DRESSED_ARCHIVE',
