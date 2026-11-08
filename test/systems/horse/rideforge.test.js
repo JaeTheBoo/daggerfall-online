@@ -119,6 +119,113 @@ test('RIDE-FORGE the mane: grown on the neck, a band down its left side as wide 
   assert.ok(swing(gallop) > swing(walk) + 0.1, `the gallop swings it more than the walk (${walk.join(', ')})`);
 });
 
+/** A row's runs of drawn texels between columns `x0` and `x1`: [[first, last], ...]. */
+const runsOf = (f, y, x0 = 0, x1 = f.width) => {
+  const out = [];
+  for (let x = x0; x < x1; x++) {
+    if (!f.data[(y * f.width + x) * 4 + 3]) continue;
+    if (out.length && out.at(-1)[1] === x - 1) out.at(-1)[1] = x;
+    else out.push([x, x]);
+  }
+  return out;
+};
+/** The ears of a frame: the highest drawn row, the row where both ears show (a little under the higher tip) and its two
+ *  runs, and the row where the gap between them closes on the poll. */
+const earsOf = (f) => {
+  let top = 0;
+  while (!runsOf(f, top).length) top++;
+  let y = top;
+  while (runsOf(f, y).length < 2) y++;
+  y += 3;
+  const [left, right] = [runsOf(f, y)[0], runsOf(f, y).at(-1)];
+  let closed = y;
+  while (closed < f.height && runsOf(f, closed, left[0], right[1] + 1).length >= 2) closed++;
+  return { top, y, left, right, closed };
+};
+/** How high the hair between the ears stands: the highest texel in the middle half of the gap between them, as a share
+ *  of the way from the ears' tips (0) down to where the gap closes (1). */
+const tuftOf = (f) => {
+  const { top, y, left, right, closed } = earsOf(f);
+  const [g0, g1] = [left[1] + 1, right[0]];
+  let high = f.height;
+  for (let x = g0 + Math.floor((g1 - g0) / 4); x < g1 - Math.floor((g1 - g0) / 4); x++)
+    for (let yy = y + 1; yy < high; yy++) if (f.data[(yy * f.width + x) * 4 + 3]) high = yy;
+  return (high - top) / (closed - top);
+};
+/** A glossy stripe down the ears: each ear's light across its width, every row's run sampled at 8 points and averaged
+ *  down the ear; a stripe stands as a peak over the profile's own smooth curve (a parabola: the cone's own shading).
+ *  The two ears' peaks, averaged. */
+const stripeOf = (f) => {
+  const { top, closed } = earsOf(f);
+  const lum = (x, y) => { const i = (y * f.width + x) * 4; return 0.299 * f.data[i] + 0.587 * f.data[i + 1] + 0.114 * f.data[i + 2]; };
+  const peaks = [0, -1].map((side) => {
+    const prof = new Array(8).fill(0);
+    let rows = 0;
+    for (let y = top; y < closed; y++) {
+      const r = runsOf(f, y);
+      if (r.length < 2) continue;
+      const [a, b] = r.at(side);
+      if (b - a < 5) continue;
+      for (let k = 0; k < 8; k++) {
+        const at = (k / 7) * (b - a), i = Math.floor(at), t = at - i;
+        prof[k] += lum(a + i, y) * (1 - t) + (t ? lum(a + i + 1, y) * t : 0);
+      }
+      rows++;
+    }
+    const p = prof.map((v) => v / rows);
+    // the least-squares parabola through the profile: the normal equations over x = 0..7
+    const S = [0, 1, 2, 3, 4].map((e) => p.reduce((s, _, x) => s + x ** e, 0));
+    const T = [0, 1, 2].map((e) => p.reduce((s, v, x) => s + v * x ** e, 0));
+    const M = [[S[4], S[3], S[2]], [S[3], S[2], S[1]], [S[2], S[1], S[0]]];
+    const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    const D = det(M), rhs = [T[2], T[1], T[0]];
+    const [c2, c1, c0] = [0, 1, 2].map((c) => det(M.map((row, i) => row.map((v, j) => (j === c ? rhs[i] : v)))) / D);
+    return Math.max(...p.map((v, x) => v - (c2 * x * x + c1 * x + c0)));
+  });
+  return (peaks[0] + peaks[1]) / 2;
+};
+/** The ears' fur: each texel's step from its 5x5 mean over the ears, on average. */
+const earFurOf = (f) => {
+  const { top, closed } = earsOf(f), W = f.width;
+  const ear = new Uint8Array(W * f.height), lum = new Float64Array(W * f.height);
+  for (let yy = top; yy < closed; yy++) {
+    const r = runsOf(f, yy);
+    if (r.length < 2) continue;
+    for (const [a, b] of [r[0], r.at(-1)]) for (let x = a; x <= b; x++) ear[yy * W + x] = 1;
+  }
+  for (let i = 0; i < lum.length; i++) lum[i] = 0.299 * f.data[i * 4] + 0.587 * f.data[i * 4 + 1] + 0.114 * f.data[i * 4 + 2];
+  const fine = [];
+  for (let yy = top + 1; yy < closed - 1; yy++)
+    for (let x = 1; x < W - 1; x++) {
+      const i = yy * W + x;
+      if (!ear[i] || !ear[i - 1] || !ear[i + 1] || !ear[i - W] || !ear[i + W]) continue;
+      let s = 0, n = 0;
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const j = (yy + dy) * W + x + dx;
+          if (yy + dy >= 0 && yy + dy < f.height && x + dx >= 0 && x + dx < W && ear[j]) { s += lum[j]; n++; }
+        }
+      fine.push(Math.abs(lum[i] - s / n));
+    }
+  return fine.reduce((s, v) => s + v, 0) / fine.length;
+};
+
+test('RIDE-FORGE the ears and the forelock: matte and furred, no glossy stripe; the forelock a low tuft between the ears, no crest standing up', () => {
+  // MRED00I0's hair between the ears stands 0.58 to 0.80 of the way down them at rest; a forelock arching off the poll
+  // stood 0.36 to 0.50, a crest between the ears
+  for (const key of rideShotKeys()) {
+    const tuft = tuftOf(png(rideFrameFile(key)));
+    assert.ok(tuft > 0.52, `${key}: the hair between the ears low, a tuft and no crest (${tuft.toFixed(2)} of the way down)`);
+  }
+  // a glossy stripe down each ear stood 13 to 17 over the cone's own shading; MRED00I0's fur steps 11 to 12.5
+  for (const key of ['stand-0', 'walk-0', 'walk-2', 'gallop-0', 'gallop-2']) {
+    const f = png(rideFrameFile(key));
+    const [stripe, fine] = [stripeOf(f), earFurOf(f)];
+    assert.ok(stripe < 11, `${key}: no glossy stripe down the ears (${stripe.toFixed(1)} over the cone)`);
+    assert.ok(fine > 11, `${key}: the ears furred, as Daggerfall's (${fine.toFixed(1)})`);
+  }
+});
+
 test('RIDE-FORGE the ears: a flick moves its ear and no more, the ears move on the move', () => {
   const forge = rd('tools/sprite-forge/fpride.py').toString();
   const stand = png(rideFrameFile('stand-0'));
@@ -301,8 +408,8 @@ test('RIDE-FORGE the shading: the coat and the mane graded onto the riding pictu
   const [r] = grade.mane.rgb;
   assert.ok(r[1][3] < 40 && r[1][6] > 80, 'a black mane, its brightest few texels glinting');
   const forge = rd('tools/sprite-forge/fpride.py').toString();
-  const near = /^COAT = \{'roughness': ([\d.]+), 'specular': ([\d.]+), 'filter': 'Linear'\}/m.exec(forge);
-  assert.ok(near && Number(near[1]) >= 0.5 && Number(near[2]) <= 0.4, 'the hide this near matte, its painted shading sampled smoothly');
+  const near = /^COAT = \{'roughness': ([\d.]+), 'specular': ([\d.]+), 'filter': 'Linear', 'fur': \(/m.exec(forge);
+  assert.ok(near && Number(near[1]) >= 0.8 && Number(near[2]) === 0, 'the hide this near matte with no shine, its painted shading sampled smoothly, the ears furred');
   assert.match(forge, /groomed=True, coat=COAT\)/, 'the ride wears it');
   const sun = /^LIGHT = \{'lamp': \[[^\]]+\], 'sun': \[([-\d.]+), ([-\d.]+), ([-\d.]+), /m.exec(forge).slice(1).map(Number);
   assert.ok(-sun[2] > Math.hypot(sun[0], sun[1]), 'lit from high over the rider, so the crest catches it and the far side falls into shade');

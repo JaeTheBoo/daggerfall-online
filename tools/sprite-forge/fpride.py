@@ -90,9 +90,11 @@ EYES = (0.0, -0.1, 0.1)
 # the light high over the rider's left shoulder, a little behind, as Daggerfall lights its riding picture: the crest and
 # the poll catch it, the neck turns into shade on its far side, and the mane's strands glint; a faint ambient round it
 LIGHT = {'lamp': [0.0, 0.0, 0.0, 0.0], 'sun': [0.3, 0.3, -1.0, 40.0], 'world': 4.0}
-# the hide this near (horse.py `COAT`): matte, so the ears hold no glossy stripe, and smoothly sampled, so the coat's
-# painted shading reads as form and not as the picture's texels in blocks
-COAT = {'roughness': 0.6, 'specular': 0.3, 'filter': 'Linear'}
+# the hide this near (horse.py `COAT`): matte, with no shine at all, so the ears hold no glossy stripe; smoothly
+# sampled, so the coat's painted shading reads as form and not as the picture's texels in blocks; and the ears furred as
+# Daggerfall's are (`fur`): flecked (how much, how fine), lighter toward their tips (how much), from a quarter of the
+# way up each, where the ear leaves the poll (its skin runs down onto it)
+COAT = {'roughness': 0.9, 'specular': 0.0, 'filter': 'Linear', 'fur': (0.8, 200.0, 1.0, 0.25)}
 GRADE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'RIDE-grade.json')
 PARTS = ('horse', 'mane')   # the grade's parts, a texel's part counted from 1 (0 none)
 HARNESS = []   # set by --cart: the horse in the Small Cart's harness, and no coat maps
@@ -162,7 +164,8 @@ def ears_moving(strip, k, n):
     for side, at in (('L', 0.0), ('R', e['lag'])):
         beat = 2 * math.pi * (k / n + at)
         out_way = -1.0 if side == 'R' else 1.0
-        out[EAR_ON[side]] = [('y', out_way * e['swivel'] * math.sin(beat)), ('x', e['back'] + e['bob'] * math.sin(beat))]
+        out[EAR_ON[side]] = [('y', out_way * e['swivel'] * math.sin(beat)),
+                             ('x', e['back'] + e['bob'] * math.sin(beat))]
     return out
 
 
@@ -287,7 +290,8 @@ def canvas_of(shots):
     cw, ch = CANVAS
     x0, y0 = w // 2 - cw // 2, h - ch
     if cols.min() < x0 or cols.max() >= x0 + cw or rows.min() < y0:
-        raise ValueError(f'the horse reaches past the canvas: columns {cols.min()}..{cols.max()}, from row {rows.min()}')
+        raise ValueError(f'the horse reaches past the canvas: columns {cols.min()}..{cols.max()}, '
+                         f'from row {rows.min()}')
     return x0, y0, cw, ch
 
 

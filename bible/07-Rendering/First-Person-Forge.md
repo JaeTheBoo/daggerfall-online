@@ -732,8 +732,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
 - **The groom.** About 1,400 strands, 3.4 mm round, grow from the crest in 20 uneven locks from the withers to the poll
   (`GROOM`, `LOCKS`). Each rises off the hide toward the left, bends toward its pull a step at a time and lies on the
   hide. Only a fifth of its pull runs along the crest, so it lies across the neck, and its lie holds it out to the
-  left. A lock's top strands draw together toward the tip; its deepest lie loose and thick, a dark mass under it. The
-  forelock grows from the poll and falls over the brow.
+  left. A lock's top strands draw together toward the tip; its deepest lie loose and thick, a dark mass under it.
+- **The forelock.** It grows from the poll between the ears, a little toward the right ear, where the mane falling left
+  leaves the poll bare (`FORELOCK`). Its strands hug the poll and fall forward over the brow, each fanned toward its own
+  side. From the saddle the eye looks along the neck nearly level with the poll, so a forelock arching off it stands up
+  between the ears as a crest. This one is a low tuft as wide as the gap between the ears, as Daggerfall's hair there is.
 - **The mane's look.** A lock's middle is rooted further over the crest than its edges, so the mane's edge there is a
   row of scallops. Each strand crosses its lock a little (`cross`) and waves off the hide (`WAVE`), so some strands
   everywhere catch the light along their length and show as strokes. Its hair is rougher than the sprites'
@@ -749,8 +752,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   on its far side, the ears matte. So the sun stands high over the rider's left shoulder, a little behind (`fpride.py`
   `LIGHT`), with a faint ambient round it: the crest and the poll catch the light, the far side falls away, and the
   mane's strands still glint. The Courser's neck is smooth, so its form is the coat's painted shading. The hide this
-  near is matte and sampled smoothly (`COAT`; `horse.py` `COAT` keeps the sprites' sheen and texels), so the ears hold
-  no glossy stripe and the painting reads as form and not as blocks of texels.
+  near has no shine and is sampled smoothly (`COAT`; `horse.py` `COAT` keeps the sprites' sheen and texels), so the
+  painting reads as form and not as blocks of texels.
+- **The ears.** Any shine lays a glossy stripe down each ear, a cone. Daggerfall's ears are matte and furred: flecked,
+  lighter toward their tips. So the ears are flecked with fur fixed on the hide whatever the pose, lighter toward the tip
+  (`COAT` `fur`), from a quarter of the way up each (`horse.py` `ear_ramp`): an ear's skin runs down onto the poll, and
+  the poll stays smooth.
 - **The ride's shading.** The coat and the mane are graded onto the riding picture, colour for colour at the grade's
   shares (`specs/RIDE-grade.json`): the warm, bright hide and the black mane, a few of its texels glinting grey. The
   mane is its grown strands alone. The sprites keep the cards and their strands (`07-Rendering/Sprite-Forge.md`).
@@ -1316,7 +1323,8 @@ too. The tiers follow `DaggerfallUnityItemMCP` `Condition()`'s words, as the shi
   catalogue, their load
   (snapped and dyed in the horse's look) and the frame a gait shows; `src/systems/riding.js` `loadRidingArt` takes
   them for a horse; `test/systems/horse/rideforge.test.js` - the catalogue against the forge and the animator, every
-  frame on its canvas, the mane's band against Daggerfall's and its swing with the gallop, the loader all or nothing,
+  frame on its canvas, the mane's band against Daggerfall's and its swing with the gallop, the forelock a low tuft and
+  the ears matte and furred, the loader all or nothing,
   the cart and a failed load on Daggerfall's picture, and the law
 - `tools/sprite-forge/fpreins.py` - the reins and the fists; `src/systems/horse/rideHands.js` - their load, the hands
   a frame leaves free and their draw over the ride; `test/systems/horse/ridehands.test.js` - every rein and fist on

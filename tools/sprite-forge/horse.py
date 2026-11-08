@@ -37,14 +37,18 @@ LOCK, CLUMP = 8, 0.7
 # the mane groomed on the neck for the eye up close (`Courser(groomed=True)`, `Groom`): seen from the saddle the cards
 # stand out from the neck as a wing, where Daggerfall's mane falls over the crest and lies down the neck's left side in
 # locks, its top level and its tips drooping. Each strand grows from the crest (`CREST`, the bake's +Y from the withers
-# to the poll), `rise` degrees off the hide's normal toward the left, bends `bend` a step toward its pull and lies on the
-# hide, up to `mass` metres deep. Its pull is its load, but only `along` of it along the crest, so it lies across the
-# neck, and its lie, `lie` g to the left, `lie_down` of that down, which holds it out when it floats. The forelock grows
-# from the poll between the ears (`POLL`)
+# to the poll), `rise` degrees off the hide's normal toward the left, bends `bend` a step toward its pull and lies on
+# the hide, up to `mass` metres deep. Its pull is its load, but only `along` of it along the crest, so it lies across
+# the neck, and its lie, `lie` g to the left, `lie_down` of that down, which holds it out when it floats
 CREST, POLL = (0.32, 1.14), (1.17, 1.25)
 GROOM = {'locks': 20, 'per_lock': 70, 'length': 0.17, 'segments': 18, 'rise': 75.0, 'bend': 0.1, 'mass': 0.02,
-         'along': 0.2, 'lie': 0.45, 'lie_down': 0.05, 'forelock': 30, 'forelock_length': 0.09,
-         'forelock_rise': (60.0, 80.0), 'radius': 0.0034, 'seed': 11}
+         'along': 0.2, 'lie': 0.45, 'lie_down': 0.05, 'radius': 0.0034, 'seed': 11}
+# the forelock, from the poll between the ears (`POLL`), `width` metres either side of `middle` (a little toward the
+# right ear, where the mane falling left leaves the poll bare): it hugs the poll (`rise` degrees off the hide's normal,
+# nearly along it) and falls forward over the brow, each strand fanned toward its own side (`fan`), so from the saddle
+# it is a low tuft as wide as the gap between the ears and not a crest standing up
+FORELOCK = {'strands': 90, 'length': 0.06, 'middle': 0.008, 'width': 0.025, 'rise': (88.0, 92.0), 'fan': 0.3,
+            'lie_down': 1.0}
 # the locks: each `per_lock` strands, `width` the share of a lock's room along the crest it may differ by; the lock's
 # middle rooted `root` (metres across the crest, from its edges' and the bump to its middle's), so its edge on the crest
 # is a scallop; its length a share of `length` (`profile`: the withers' and the poll's, the whole midway); its strands
@@ -442,21 +446,22 @@ class Groom:
             w, p = k_['profile']
             length = g['length'] * ((1 - s) * w + s * p + (1 - (w + p) / 2) * math.sin(math.pi * s)) * \
                 rng.uniform(0.88, 1.12)
-            rise, sweep, bend = g['rise'] + rng.uniform(-8, 8), rng.uniform(-10, 10), g['bend'] * rng.uniform(0.85, 1.15)
+            rise, sweep = g['rise'] + rng.uniform(-8, 8), rng.uniform(-10, 10)
+            bend = g['bend'] * rng.uniform(0.85, 1.15)
             for j in range(g['per_lock']):
                 u = (j + rng.uniform(0.1, 0.9)) / g['per_lock']
                 x = k_['root'][0] + k_['root'][1] * math.sin(math.pi * u) * rng.uniform(0.7, 1.0)   # a scallop
                 free = rng.uniform() < k_['flyaway']
                 rows.append((x, edges[i] + u * (edges[i + 1] - edges[i]), i,
                              length * rng.uniform(0.9, 1.05), rise + rng.uniform(-4, 4),
-                             sweep + rng.uniform(-k_['cross'], k_['cross']), bend * (0.8 if free else 1.0), rng.uniform(),
-                             0.6 if free else 1.0, free))
-        locks = g['locks']
-        for j in range(g['forelock']):
-            x = rng.uniform(-0.025, 0.025)
-            rows.append((x, rng.uniform(*POLL), locks + int((x + 0.025) / 0.0125), g['forelock_length'] *
-                         rng.uniform(0.8, 1.1), rng.uniform(*g['forelock_rise']), 0.0, g['bend'], rng.uniform(), 1.0,
-                         False))
+                             sweep + rng.uniform(-k_['cross'], k_['cross']), bend * (0.8 if free else 1.0),
+                             rng.uniform(), 0.6 if free else 1.0, free))
+        locks, f_ = g['locks'], FORELOCK
+        for j in range(f_['strands']):
+            x = f_['middle'] + rng.uniform(-f_['width'], f_['width'])
+            rows.append((x, rng.uniform(*POLL), locks + min(3, int((x - f_['middle'] + f_['width']) / f_['width'] * 2)),
+                         f_['length'] * rng.uniform(0.8, 1.1), rng.uniform(*f_['rise']), 0.0, g['bend'],
+                         rng.uniform(), 1.0, False))
         a = np.array(rows, dtype=object)
         xy = np.array(a[:, :2], dtype=np.float64)
         self.lock = np.array(a[:, 2], dtype=np.int64)
@@ -466,6 +471,8 @@ class Groom:
         self.free = np.array(a[:, 9], dtype=bool)
         self.share = np.where(self.depth < k_['base'][0], k_['base'][1], self.share)   # the base: thick, deep, loose
         self.phase = rng.uniform(0, 2 * math.pi, len(rows))
+        f_ = FORELOCK   # each forelock strand fanned toward its own side of the tuft
+        self.fan = np.where(self.forelock, -(xy[:, 0] - f_['middle']) / f_['width'] * f_['fan'], 0.0)
         self.root = _down_hits(rest, self.faces, xy)
         self.ahead = _down_hits(rest, self.faces, xy + np.array([0.0, 0.03]))
         heads = [np.nonzero(self.lock == k)[0][0] for k in range(self.lock.max() + 1)]
@@ -504,13 +511,15 @@ class Groom:
         tri = self.faces[self.root[0]]
         n = _unit(np.cross(P[tri[:, 1]] - P[tri[:, 0]], P[tri[:, 2]] - P[tri[:, 0]])) * self.out
         t = _unit(ahead - r)
-        side = np.where(self.forelock[:, None], t, _unit(np.cross(n, t)))   # the mane to the left, the forelock ahead
+        left = _unit(np.cross(n, t))
+        side = np.where(self.forelock[:, None], _unit(t + self.fan[:, None] * left), left)   # the forelock ahead
         rise = np.radians(self.rise)[:, None]
         d = _unit(np.cos(rise) * n + np.sin(rise) * side - np.tan(np.radians(self.sweep))[:, None] * t)
         pull = load[self.lock] / GRAVITY
         across = ~self.forelock[:, None]   # the forelock falls forward over the brow, along its own way
         pull = pull - across * (1.0 - g['along']) * (pull * t).sum(axis=1, keepdims=True) * t
-        pull = pull + g['lie'] * _unit(side - g['lie_down'] * n)
+        down = np.where(self.forelock, FORELOCK['lie_down'], g['lie_down'])[:, None]
+        pull = pull + g['lie'] * _unit(side - down * n)
         seg = (self.length / g['segments'])[:, None]
         want = 0.002 + self.depth * g['mass']
         p = r + n * 0.001
@@ -582,6 +591,12 @@ class Courser:
             me.materials.append(mat)
             for poly in me.polygons:
                 poly.use_smooth = not mesh['alpha']
+            if place[0] == 'welded':   # where each point lies at rest and its way up an ear, for the fur (`COAT`)
+                rest = np.array(mesh['positions'], dtype=np.float64).reshape(-1, 3)[place[1]]
+                me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT').data.foreach_set(
+                    'vector', rest.astype(np.float32).ravel())
+                me.attributes.new('ear_up', 'FLOAT', 'POINT').data.foreach_set(
+                    'value', ear_ramp(b)[place[1]].astype(np.float32))
             ob = bpy.data.objects.new(f'horse_{part}', me)
             bpy.context.scene.collection.objects.link(ob)
             self.parts[part] = (ob, mesh, place)
@@ -624,7 +639,42 @@ class Courser:
         tex = nt.nodes.new('ShaderNodeTexImage')
         tex.image = bpy.data.images.load(picture, check_existing=True)
         tex.interpolation = CARD_FILTER if alpha else coat['filter']
-        if alpha:   # the cards under the strands, darkened (`CARD_SHADE`)
+        if not alpha and coat.get('fur'):   # flecks of fur on the ears, fixed on the hide whatever the pose, and
+            amp, scale, tip, root = coat['fur']   # each ear lighter toward its tip, as Daggerfall paints them
+            rest = nt.nodes.new('ShaderNodeAttribute')
+            rest.attribute_name = 'rest'
+            noise = nt.nodes.new('ShaderNodeTexNoise')
+            noise.inputs['Scale'].default_value = scale
+            noise.inputs['Detail'].default_value = 1.0
+            nt.links.new(rest.outputs['Vector'], noise.inputs['Vector'])
+            fleck = nt.nodes.new('ShaderNodeMapRange')
+            fleck.inputs['From Min'].default_value, fleck.inputs['From Max'].default_value = 0.3, 0.7
+            fleck.inputs['To Min'].default_value, fleck.inputs['To Max'].default_value = 1.0 - amp, 1.0 + amp
+            nt.links.new(noise.outputs['Fac'], fleck.inputs['Value'])
+            up = nt.nodes.new('ShaderNodeAttribute')
+            up.attribute_name = 'ear_up'
+            lit = nt.nodes.new('ShaderNodeMath')
+            lit.operation = 'MULTIPLY_ADD'   # 1 at the root, 1 + tip at the tip
+            nt.links.new(up.outputs['Fac'], lit.inputs[0])
+            lit.inputs[1].default_value, lit.inputs[2].default_value = tip, 1.0
+            ear_light = nt.nodes.new('ShaderNodeMath')
+            ear_light.operation = 'MULTIPLY'
+            nt.links.new(fleck.outputs['Result'], ear_light.inputs[0])
+            nt.links.new(lit.outputs['Value'], ear_light.inputs[1])
+            ear_proper = nt.nodes.new('ShaderNodeMapRange')   # the ear above its root: its skin runs onto the poll
+            ear_proper.inputs['From Min'].default_value, ear_proper.inputs['From Max'].default_value = root, root + 0.25
+            nt.links.new(up.outputs['Fac'], ear_proper.inputs['Value'])
+            on = nt.nodes.new('ShaderNodeMix')
+            on.data_type = 'FLOAT'
+            nt.links.new(ear_proper.outputs['Result'], on.inputs['Factor'])
+            on.inputs['A'].default_value = 1.0
+            nt.links.new(ear_light.outputs['Value'], on.inputs['B'])
+            fur = nt.nodes.new('ShaderNodeVectorMath')
+            fur.operation = 'SCALE'
+            nt.links.new(tex.outputs['Color'], fur.inputs[0])
+            nt.links.new(on.outputs['Result'], fur.inputs['Scale'])
+            nt.links.new(fur.outputs[0], bsdf.inputs['Base Color'])
+        elif alpha:   # the cards under the strands, darkened (`CARD_SHADE`)
             shade = nt.nodes.new('ShaderNodeVectorMath')
             shade.operation = 'SCALE'
             shade.inputs['Scale'].default_value = CARD_SHADE
