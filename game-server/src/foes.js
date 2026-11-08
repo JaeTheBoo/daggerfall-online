@@ -33,6 +33,7 @@ import { XF_WHOLE, XF_STANDING, REST_ASK_GAP_MS } from '../../src/systems/dungeo
 import { stockSheet } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
 import { RestEncounters } from './restEncounters.js';
+import { AllyBlows } from './allyBlows.js';
 import { RoomLoot } from './loot.js';
 import { lootBuiltOf } from '../../src/systems/loot/lifeAdds.js';
 import { restoreDead, settleKeptDead } from './roomKeep.js';
@@ -122,6 +123,8 @@ export class RoomFoes {
     this.seats = new WeakMap();
     /** The rest encounters the room's seats asked for, which hunt beside the layout's foes and never respawn. */
     this.rest = new RestEncounters(this);
+    /** The seats' companions' blows on the room's foes, rolled here from each companion's species. */
+    this.allies = new AllyBlows(this);
     /** The seats' casts, the foes' own casts and the rounds of what lingers on a foe. */
     this.spells = new RoomSpells(this);
     /** The seats' bodies the last step hunted: `{ seat, feet }`. */
@@ -543,7 +546,7 @@ export class RoomFoes {
     const shots = this.shots.summary(seat);
     const loot = this.loot.summary(seat);
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}` : '0 blows';
-    return `${blows}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}`;
+    return `${blows}${this.allies.summary(seat)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */

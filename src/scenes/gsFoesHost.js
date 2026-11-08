@@ -1,11 +1,11 @@
-// The client's half of the server's dungeon foes (game-server/src/foes.js). A game server whose welcome
-// says it runs the foes streams them as a room host streams its own, so this client stands every layout
-// foe as a puppet. While it does, the dungeon takes no foes frame from the relay and never steps its own
-// foes, and a blow on a layout foe goes to the game server, not to the relay's host. A foe's blow at this
-// player is rolled there too: its `harm` frame lands here, and the dungeon rolls none of its own. A rest's
-// encounter is the server's as well: the rest's ask goes up as a `rest` frame, where it would go to the
-// relay's host, and a blow on the encounter it stands goes to the server too. So do a shot (`shot`, gsShots.js) and
-// a cast (`cast`, gsMagicHost.js): the server lands both, so the blow a shaft or a spell lands here is dropped.
+// The client's half of the server's dungeon foes (game-server/src/foes.js). A game server whose welcome says it runs
+// the foes streams them as a room host streams its own, so this client stands every layout foe as a puppet. While it
+// does, the dungeon takes no foes frame from the relay and never steps its own foes, and a blow on a layout foe goes
+// to the game server, not to the relay's host. A foe's blow at this player is rolled there too: its `harm` frame lands
+// here, and the dungeon rolls none of its own. A rest's ask goes up as a `rest` frame, and a blow on the encounter it
+// stands goes to the server too. So do a shot (`shot`, gsShots.js) and a cast (`cast`, gsMagicHost.js): the server
+// lands both, so the blow a shaft or a spell lands here is dropped. A companion's swing goes up as an `ally` frame,
+// which the server rolls from the companion's species.
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
@@ -22,6 +22,28 @@ export const layoutBlow = (blow) => ownBlow(blow) && blow.i >= 0 && blow.xs !== 
 
 /** A blow on a rest's encounter by the room's number for it, which counts from 1. */
 export const encounterBlow = (blow) => ownBlow(blow) && blow.i >= 1 && blow.xs === 1;
+
+/** A blow on a layout foe or a rest's encounter that the room names by its own number, not an owned foe's. */
+const roomBlow = (blow) =>
+  !!blow && typeof blow === 'object' && Number.isInteger(blow.i) && blow.own !== 1 && (blow.xs === 1 ? blow.i >= 1 : blow.i >= 0 && blow.xs == null);
+
+/** A companion's blow on a foe the room shares, naming the companion by its number on this player's own lane. */
+export const allyBlow = (blow) => roomBlow(blow) && blow.al === 1 && Number.isInteger(blow.ac);
+
+/** A spell at a dead foe's body for its corpse prefab: the server runs none, so it has nothing to land on. */
+export const corpseSpell = (blow) => roomBlow(blow) && blow.cs === 1;
+
+/**
+ * The server's `ally` frame for a companion's blow: the foe, the companion's number, its species and its feet. It
+ * carries no damage, as the server rolls the blow. Null when this client stands no such companion.
+ */
+export function gsAllyOf(blow, companion) {
+  const feet = companion?.ai?.feet;
+  if (!companion || companion.dead || !feet || !Number.isInteger(companion.mobileType)) return null;
+  const centimetres = (value) => Math.round(value * 100) / 100;
+  const encounter = blow.xs === 1 ? { xs: 1 } : {};
+  return { t: 'ally', i: blow.i, n: blow.ac, m: companion.mobileType, f: [centimetres(feet[0]), centimetres(feet[1]), centimetres(feet[2])], ...encounter };
+}
 
 /** The server's `hit` frame for a client's blow, or null for a kind the server takes none of. */
 export function gsHitOf(blow) {
@@ -76,14 +98,23 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
    * A blow the session would send the relay's host goes to the game server while it runs the foes, and so does a
    * rest's ask: an act frame that carries `rs` carries nothing else, so it goes up whole as a `rest` frame. It is
    * true when the socket took it, and the rest then breaks once, as it does for an ask the relay took. An arrow's
-   * blow is taken and dropped: its `shot` went up when it was loosed.
+   * blow is taken and dropped: its `shot` went up when it was loosed. A companion's blow goes up as an `ally` frame,
+   * and one from a companion this client no longer stands is dropped. A corpse spell is dropped.
    */
+  const companionOf = (number) =>
+    modes?.dungeonCtx?.foes?.find((foe) => foe?._ownSeq === number && foe.companion != null && foe._ownFrom == null) ?? null;
   const route = (relay) => {
     if (!relay || routed.has(relay) || typeof relay.sendHit !== 'function') return;
     routed.add(relay);
     const own = relay.sendHit.bind(relay);
     relay.sendHit = (data) => {
-      if (!live || !inDungeon() || !(layoutBlow(data) || encounterBlow(data))) return own(data);
+      if (!live || !inDungeon()) return own(data);
+      if (allyBlow(data)) {
+        const frame = gsAllyOf(data, companionOf(data.ac));
+        return frame ? send(frame) : true;
+      }
+      if (corpseSpell(data)) return true;
+      if (!(layoutBlow(data) || encounterBlow(data))) return own(data);
       if (data.kind === 'arrow' || data.kind === 'spell') return true;
       const hit = gsHitOf(data);
       return hit ? send(hit) : false;

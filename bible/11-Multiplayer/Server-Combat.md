@@ -57,6 +57,32 @@ inside `withTacticsScope` (`src/ai/tactics.js`) for the seat it hunts. Each seat
 turns to another seat, loses its seat or dies gives back its place on the old seat's board at once. Its brain
 still steps, so a token left there would never go stale.
 
+**A companion's blow.** A crew hand or a sworn revenant stands on its player's own client, so the server holds no
+body for it. While the server runs the foes, that client sends each companion swing that reaches a layout foe or a
+rest encounter as an `ally` frame (`src/scenes/gsFoesHost.js`). The frame names the foe, the companion's number on
+the player's own lane, its species and its feet, and no damage. `game-server/src/allyBlows.js` `AllyBlows.blow`
+judges it and rolls it with `calculateAttackDamage` from a stand-in. The stand-in is that species built at the
+seat's level with the roster's kit, as DFU rolls one foe's blow at another (`EnemyAttack.cs`
+`ApplyDamageToNonPlayer`). The blow then lands as the seat's own blow (A landed blow and a kill). A corpse spell
+(`cs`) at a server foe's body is dropped, as the server runs no corpse prefab.
+
+**A companion's judgement.** The server stands only a species the seat's record holds as a companion
+(`recordCompanions`): each crew hand ashore and each sworn revenant. A seat holds at most `COMPANION_SLOTS`
+numbers, and a new number takes the slot of one idle for `ALLY_IDLE_MS`. A number keeps its species. The blow
+spends the seat's own `HIT_HZ_MAX` bank. The feet must stand within the leash, `CATCH_UP_M` plus
+`ALLY_LEASH_SLACK_M`, of the believed body. The foe must stand within `MELEE_DISTANCE` plus `ALLY_REACH_SLACK_M`
+of the feet across the ground and `ALLY_UP_M` in height, along its trail, with no wall between their chests. Each
+companion banks `ALLY_SWING_BANK` swings, refilled at its species' quickest attack (`allySwingS`). A refused blow
+lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave line counts each reason.
+
+**A quest's foes.** The server runs no quest foe, and it does not hold one back. The quest's owner spawns and steps
+its quest foes on its own client, on its own lane (`Multiplayer.md`), as in a room a client hosts. Every other
+player stands them as puppets, and its blows on them go to the owner through the relay. A quest foe's blow on its
+owner rolls on the owner's client, and so does the owner's blow, shaft or spell on it. The kill, the injury and the
+body's loot are the owner's. A quest foe and the server's foes each hunt a player on their own. A quest's things
+stand only in a room built whole (`questMountsHere`). For a dungeon drawn smaller, that is a room a client hosts
+(The relay in a server dungeon).
+
 **The cost.** Measured on the dedicated box with one body in the room: the cemetery (`dungeon:m131233`, 16 foes)
 costs about 0.05 ms a tick at p50 and 0.22 ms at p99. The castle (`dungeon:m9570447`, 103 foes) costs about
 0.18 ms and 0.39 ms. Each foe's sprite machine (A foe's blow, below) adds about a tenth to a tick. A full foes
@@ -832,6 +858,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
+| `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. An item's cast carries `it` in place of `k`, `s` and `m`: `u` the piece's id or `p` its place in the pack, and `s` its spell's index. |
 | `reflect` | up | `i` the foe (`xs` 1 for a rest encounter) and `sp` the spell of its that the server reflected, once the player's chain reached the reflection. |
@@ -869,9 +896,9 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
 - The dungeon never steps its own layout foes: `setDungeonAuthority` is held off.
 - A `foes` frame from the relay is refused. The server's frame is applied through `applyDungeonFoes` with the
   owner `GS_FOE_OWNER`, inside `applyingOwnerTm`, so the puppets ease by the server's clock.
-- A blow on a layout foe or a rest encounter goes to the server as a `hit`, not to the relay's host. A blow on an
-  owned foe or a companion still goes to the relay. A blow the socket refuses stays in the client's blow queue
-  (`src/net/hitPend.js`).
+- A blow on a layout foe or a rest encounter goes to the server as a `hit`, not to the relay's host. A companion's
+  blow on one goes as an `ally` frame, and a corpse spell at its body is dropped. A blow on an owned foe still goes
+  to the relay. A blow the socket refuses stays in the client's blow queue (`src/net/hitPend.js`).
 - A rest's ask goes to the server as a `rest` frame, not to the relay's host.
 - A spell's release goes to the server as a `cast` frame, and the spell lands on no layout foe here (Spells, above).
 - A puppet's blow at this player rolls nothing on this client. The server's `harm` frame lands through the
@@ -945,6 +972,12 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised or the stock sheet (The seat's sheet). |
 | A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with Strength, Agility and Luck of 50, the other attributes 0 and no armour. The hello's claim may lower it, and its weapon stands at Iron within the signed arms. A judged character whose read is refused stands on the stock sheet at level 1. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
+| A companion's damage | `EnemyAttack.cs` `ApplyDamageToNonPlayer`: `FormulaHelper.CalculateAttackDamage` from the companion's own entity | **Departure.** Rolled on the server from a stand-in: the species at the record's level, with the server's own kit roll. It has no kit of the companion's own, no revenant's stars or devotion, no place's scale and no mentor's level. A client host lands its client's number, held only under `HIT_DMG_MAX`. |
+| Whom a companion's foe turns on | `ApplyDamageToNonPlayer` turns the foe on the companion | **Departure.** The blow lands as the seat's own: the foe turns on the seat, and the kill, the fighters, the wrath's clock and the loot's killer are the seat's. A client host turns the foe on the companion, and credits the kill to its player. The striker's half of a boss trait resists the blow, where a client host's applies none. |
+| A companion's reach and pace | The companion's own motor and attack frames | **Departure.** The feet are the client's word, held to the leash round the believed body. The reach, the clear line and a swing bank at the species' quickest attack are the server's, inside the seat's `HIT_HZ_MAX`. A client host holds only the relay's rate. |
+| Which companions | The companion's own entity | **Departure.** Only a species the record holds as a companion, at most `COMPANION_SLOTS` at once. A seat with no record lands none. |
+| A corpse spell | None in DFU: DFO's Enemy Expansion bodies rise or burn by their prefab | **Departure.** Dropped: the server runs no corpse prefab, so a body of its foes never rises. |
+| A quest's foes | `Questing/Actions/CreateFoe.cs` and `PlaceFoe.cs`: the player's own game spawns them | Kept as a room a client hosts: the quest's owner spawns and steps them on its own lane, beside the server's foes. **Departure.** The server neither runs them nor sees them. |
 | A respawn | None. A dead foe stays dead while its level stands, and a save keeps it dead. | **Departure**, the one a client host makes online: a dead layout foe stands again after the dungeon's respawn time, through `sweepRespawns`. The server rebuilds it at the room's level, where a client host rebuilds it at its own. |
 | When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
@@ -1320,8 +1353,9 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   spell, so there a trait resists it and the kill is the player's.
 - **A gift since the save.** A spell lycanthropy or vampirism gives does what a `!` spell does, and the maker cannot
   make it. So the server refuses it until the record's book holds it.
-- **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe another
-  player owns, where the client's shaft stops, so it can land on a foe behind it too.
+- **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe a player
+  owns, the shooter's own quest foe among them, where the client's shaft stops. So it can land on a foe behind it
+  too.
 - **A dodge's lag.** The hold covers a round trip up to 175 ms. Past that, a seat must leave the mark sooner by
   the rest. A charge's run is judged on the body the server believes as it runs, a round trip behind the seat's
   screen. The trail draws a line between batches 50 ms apart, so a turn inside a batch is judged on that line. The
@@ -1365,14 +1399,27 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   a spawn's. The abyss's lane holds one MAPS.BSA id, which is not a dungeon.
 - **A relay id the client names.** The token does not carry the relay id, so a hello can name another player's
   id. Only a renewal is refused an id another seat of the room answers to.
-- **Quest foes.** Only the layout's foes and the rest encounters run on the server. A quest's foes spawn only
-  where the dungeon's authority is, so none spawns while the server runs the foes.
+- **Quest foes.** The server runs no quest foe: its owner's client spawns, steps and rolls it. To run one, the
+  server must spawn it from the quest's word, send its kill and injury to the owner's quest, and keep it through
+  the owner's save.
+- **A quest foe's body.** Its loot is rolled and judged by its owner's client, not by the server, as in a room a
+  client hosts, so the server's grant feed never sees a take from it.
 - **A refused rest.** The asker's rest breaks once the socket takes its ask, as it does for the relay. If the
   server refuses the ask or finds no spot, the rest broke for nothing, and the server says nothing back.
 - **The server's walls.** The server reads a dungeon's models without the client's seam patches (`patchSeams`).
   A spot or a fire by a patched model can differ from a client's.
-- **A companion's blow.** A companion's blow (`al`) or a corpse spell (`cs`) on a layout foe or a rest encounter
-  goes to the relay, where no host steps the foes, so it reaches no one.
+- **A companion's stand-in.** The server rolls a companion's blow from its species at the record's level, with
+  its own kit roll. It holds none of the companion's own kit, a revenant's stars or devotion, a place's scale, a
+  mentor's level, a blade's poison or a wind-up's weight. So a companion lands another blow on a server foe than
+  on a client host's.
+- **A companion's foe.** A server foe a companion strikes turns on the companion's player, since the server holds
+  no body for the companion.
+- **A companion since the save.** The server reads a seat's companions from its record. A companion taken since
+  the last save lands nothing on the server's foes, and neither does any companion of a seat with no record.
+- **A companion's first blow.** The server builds a companion's stand-in at its first blow, so that blow lands only
+  once the build is done.
+- **A body that rises.** The server runs no corpse prefab, so a body of its foes never rises, and a spell at the
+  body is dropped.
 - **Other mods.** For its foes the server installs Daggerfall Enemy Expansion and MUDEX, and PCAAO's formula hooks
   stand through the world's tick at the switches the online page reads. For its loot it installs the page's loot
   hooks, Foraging and the Items mod among them (`lootRolls.js`). Roleplay & Realism's draw rule reaches the server's
