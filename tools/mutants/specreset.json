@@ -334,8 +334,8 @@
   },
   {
     "name": "AUDIT-SPEC-RESET-L2-1-mirror-unwritten",
-    "file": "src/systems/save/save.js",
-    "old": "    snap.career.arcaneMirror = { path: snap.arcanePath, prompted: snap.pathPrompted, of: snap.characterId };\n",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  out.arcaneMirror = { path: save.arcanePath, prompted: save.pathPrompted, of: save.characterId };",
     "new": "",
     "tests": [
       "test/ui/growth/specreset.test.js",

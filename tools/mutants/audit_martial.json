@@ -162,8 +162,8 @@
   },
   {
     "name": "AUDIT-MARTIAL-L3F1-no-mirror-written",
-    "file": "src/systems/save/save.js",
-    "old": "    if (snap.martialPath) snap.career.martialMirror = { path: snap.martialPath, of: snap.characterId };\n",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (save.martialPath) out.martialMirror = { path: save.martialPath, of: save.characterId };",
     "new": "",
     "tests": [
       "test/systems/audit_martial.test.js",
