@@ -1,11 +1,6 @@
-// HAND-IN-FIRST (FIELD BUGS 2026-11-08, Discord: "I got the Emperor's letter from Orsinium (it's in my main inventory
-// and the journal says DONE), but back at the castle I cannot interact with Queen Mynisera at all to hand it in"):
-// S0000020, The Orcish Treaty, on the real parser and machine. Its `until _S.02_ performed:` block clears
-// `_S.00_ task: clicked npc _Mynisera_` in the very tick she offers the quest, so back from Orsinium the first click
-// on her went to `_S.00_` re-arming - first in the order, it takes the click (Quest.cs:330-335) - and `_S.06_`'s
-// `toting EmperorsLetter and _Mynisera_ clicked` never saw it: nothing said, nothing happened. A copy whose `_S.00_`
-// is unset again before each click (a party resync, a load) lost every click. The click is the hand-in's now, when
-// the letter is carried (actions.js handInWaits); without it the click is DFU's.
+// S0000020 on the real parser and machine: its `until _S.02_ performed:` block clears `_S.00_` (clicked npc
+// _Mynisera_) as she offers the quest, so `_S.00_` re-armed on the next click and took the letter's hand-in from
+// `_S.06_`. With the letter carried, the hand-in takes the click (actions.js handInWaits).
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
