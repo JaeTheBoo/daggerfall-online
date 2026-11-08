@@ -1,0 +1,69 @@
+// A newborn realm character's makeup at its first save (src/net/realm/birthMakeup.js, server-account/src/realm.js
+// firstSaveRefusal): what character creation makes passes, and a mastery, a path or its mirror, a prompt, reflexes, a
+// race or a biography modifier past creation's range is refused before a byte lands. Customs keeps its own measure.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { birthMakeupRefusal, BIOGRAPHY_MODS } from '../../src/net/realm/birthMakeup.js';
+import { firstSaveRefusal } from '../../server-account/src/realm.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { freshSave } from '../realmSeat.mjs';
+
+/** A newborn as creation saves it: a Breton with average reflexes and the biography's usual answers. */
+const born = (extra = {}) =>
+  freshSave({
+    race: 'Breton',
+    raceId: 1,
+    reflexes: 2,
+    masteredSkills: [],
+    arcanePath: null,
+    martialPath: null,
+    pathPrompted: false,
+    martialPrompted: false,
+    biographyResistPoisonMod: -10,
+    biographyAvoidHitMod: -5,
+    ...extra,
+  });
+
+test('birth makeup: what creation makes passes, a save of this build\'s newborn too', () => {
+  assert.equal(birthMakeupRefusal(born()), null);
+  assert.equal(birthMakeupRefusal(freshSave()), null, 'a field left out is creation\'s default');
+  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  assert.equal(birthMakeupRefusal(snapshotPlayer(entity)), null);
+  for (let r = 0; r <= 4; r++) assert.equal(birthMakeupRefusal(born({ reflexes: r })), null);
+  for (const k of BIOGRAPHY_MODS) assert.equal(birthMakeupRefusal(born({ [k]: -5 })), null, k);
+});
+
+test('birth makeup: a mastery, a path, a path hidden in the career\'s mirror, or a prompt already asked is refused', () => {
+  assert.equal(birthMakeupRefusal(born({ masteredSkills: [3] })), 'masteries');
+  assert.equal(birthMakeupRefusal(born({ masteredSkills: 'all' })), 'masteries');
+  assert.equal(birthMakeupRefusal(born({ arcanePath: 'battlemage' })), 'paths');
+  assert.equal(birthMakeupRefusal(born({ martialPath: 'blademaster' })), 'paths');
+  const hidden = born({ career: { ...born().career, martialMirror: { path: 'blademaster', of: 'x' } } });
+  delete hidden.martialPath;
+  assert.equal(birthMakeupRefusal(hidden), 'paths', 'a restore reads the mirror where the path is left out');
+  assert.equal(birthMakeupRefusal(born({ career: { ...born().career, arcaneMirror: { path: 'seer' } } })), 'paths');
+  assert.equal(birthMakeupRefusal(born({ pathPrompted: true })), 'prompts');
+});
+
+test('birth makeup: reflexes, a race or a biography modifier past creation\'s range is refused', () => {
+  assert.equal(birthMakeupRefusal(born({ reflexes: 5 })), 'reflexes');
+  assert.equal(birthMakeupRefusal(born({ reflexes: -1 })), 'reflexes');
+  assert.equal(birthMakeupRefusal(born({ reflexes: 1.5 })), 'reflexes');
+  assert.equal(birthMakeupRefusal(born({ race: 'Vampire' })), 'race');
+  assert.equal(birthMakeupRefusal(born({ race: 'toString' })), 'race');
+  assert.equal(birthMakeupRefusal(born({ raceId: 3 })), 'race', 'the id is the race\'s own');
+  for (const k of BIOGRAPHY_MODS) {
+    assert.equal(birthMakeupRefusal(born({ [k]: 5 })), 'biography', `${k} above`);
+    assert.equal(birthMakeupRefusal(born({ [k]: -50 })), 'biography', `${k} below`);
+  }
+});
+
+test('birth makeup: the first save\'s law refuses a newborn past it, and leaves a customs character to customs', () => {
+  const law = (save, row = { origin_id: null }) => firstSaveRefusal(JSON.stringify(save), row);
+  assert.equal(law(born()), null);
+  assert.deepEqual(law(born({ masteredSkills: [3, 4] })), { error: 'realm-birth' });
+  assert.deepEqual(law(born({ biographyAvoidHitMod: 40 })), { error: 'realm-birth' });
+  const customs = law(born({ masteredSkills: [3, 4], level: 12 }), { origin_id: 'o1', summary: JSON.stringify({ level: 12 }) });
+  assert.equal(customs, null, 'a customs character brings what it earned offline');
+});

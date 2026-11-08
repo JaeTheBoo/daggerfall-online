@@ -1,14 +1,79 @@
 # The server's character
 
-Where the server decides what a realm character holds. A character's home (`Character-Home.md`) keeps an **owned
-copy** of its save's values beside the save. Only what a server saw moves the copy: the game server's events, and
-the acts the vault ran under the home's lease. Each value group runs in a **mode**. Under `page` the home commits the
-page's save as it comes. Under `measure` it commits the same save, and logs where the save differs from the copy.
-No group is enforced yet: the page's save is still what the vault keeps.
+Where the server decides what a realm character holds. Each field of a realm save has an **owner**. The server's
+fields move only by an act the game server's judge ran, and a checkpoint keeps the home's values of them. Today they
+are the character's makeup: race, class, reflexes, biography, masteries and specialisations. The fields of the
+systems not under the server yet still take the page's word, in a list that only shrinks.
+
+A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
+a server saw moves the copy: the game server's events, and the acts the vault ran under the home's lease. Each value
+group runs in a **mode**. Under `page` the home commits the page's values as they come. Under `measure` it commits the
+same values, and logs where they differ from the copy.
 
 Daggerfall Unity has no server: the player's own entity tallies its skill uses (`PlayerEntity.TallySkill`) and
 writes its own save. Here the game server counts the uses it sees by the page's own rules, and the home keeps the
 count. That is a departure the multiplayer game needs, and every rule it counts by is the page's.
+
+## The save's owners
+
+`src/net/realm/saveOwners.js` places each top-level field of a realm save. It holds no game rule.
+
+| Owner | Fields | At a checkpoint |
+| --- | --- | --- |
+| `client` | where the character stands and looks, what it has seen, its settings (`CLIENT_FIELDS`) | The page's value is kept. |
+| `server` | the makeup and its markers (`SERVER_FIELDS`), and any field in no list | The home's value stands, unless the field's rule lets the page's in. |
+| `page` | the systems not under the server yet (`PAGE_FIELDS`) | The page's value is kept. The list only shrinks (`tools/serverFieldsBaseline.json`). |
+
+**A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
+`masteredSkills`, `arcanePath` and `martialPath`. Only an act moves them. `once`: `characterId`, `legacyChoice`,
+`pathPrompted` and `martialPrompted`. The page may set one that is unset, and never clear it. `rises`: `loanAmnesty`
+and the five gift markers. The page may raise one, as a whole number, and never lower it. A field the server holds
+no value for takes an empty value from the page: null, false, an empty list or record.
+
+**A field in no list is the server's.** The merge drops a field the page adds that no list names, and keeps one the home
+holds that the page left out. A field the page leaves out is one its build never writes, so it is not said as a cheat.
+Two tests walk the fields a checkpoint carries: those `src/systems/save/save.js` writes, the spoils the pack holds
+(`realmHeld`) and the page's stamp. They fail on one in no list (`test/net/saveowners.test.js`). The career carries two
+mirrors of the paths, for an older build that drops a path key it never knew. The save writes them from its own fields
+(`careerWithMirrors`), and so does the home after a merge, so a mirror is never the page's word.
+
+## Acts
+
+The page asks the home `do { n, k, a }`, and the game server's judge runs the act's rule on the save the home holds
+(`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and the
+judge cannot disagree on what an act does.
+
+| Act | Arguments | Server fields it moves | Rule |
+| --- | --- | --- | --- |
+| `master` | `id`, a skill's slot | `masteredSkills` | `masterSkill` |
+| `arcanePath` | `id`, a path's id | `arcanePath` | `choosePath` |
+| `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
+| `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
+| `skillSwap` | `out`, `inn`, two skill slots | `career` | `swapSkill` |
+
+**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
+time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
+checkpoint or an event meanwhile waits for nothing. It writes the judge's answer into the save as it then stands,
+commits it within seconds, and answers `did`. A judge's answer that names a field the act may not move is not
+believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held`, `leaving`, `hello` or `judge`.
+
+**The page.** It sends its checkpoint, then the act, so the judge reads its newest save. On `did` it runs the rule
+itself too, for the parts no server owns yet, and writes the server's fields in. Offline it runs the rule alone.
+
+## The judge
+
+The game server answers the home at `POST /v1/judge` on its own internal port, `GS_JUDGE_PORT` (8791), on
+127.0.0.1 only. The request carries `GS_JUDGE_KEY` in `x-dfo-judge-key`, and a wrong key is answered 404. The body is
+`{ id, k, a, save }`. The judge restores the save onto a fresh character as a seat's sheet is restored, runs the rule
+online, saves the character again, and answers `{ ok, set }` with the act's fields only, or `{ ok: false, why }`.
+
+**The boot.** At a checkout the home asks `k: 'boot'`: the judge restores the record and saves it again, and answers
+every server field. The home writes them into the record before the page reads it, so an older build's record is
+read on the server, never on the page. A judge away leaves the record as the vault holds it, and the home says so.
+
+**Its own workers.** The judge runs on its own small pool of worker threads (`GS_JUDGE_WORKERS`, 2), never on a room's
+tick. Acts are rare and a boot comes once a join, so one restore a job is cheap. A queue past its bound answers
+`busy`, and a job that hangs is cut off. The relay reaches the judge through its `JUDGE` binding (`RELAY_JUDGE`).
 
 ## The owned copy
 
@@ -144,12 +209,26 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   address. Without the key or the address, the home feed is off and says so once. `GS_FEED_DIR` keeps both queues
   on disk. With `GS_HOME_URL` it reads its seats' records from the homes first, and its start line says so.
 - The relay: `CHAR_HOME = "on"`, with `GS_GRANT_PUBLIC_KEY` and `GS_GRANT_AUDIENCE` for the door, and `ownMode`
-  with `OWN_MODE` beneath it.
+  with `OWN_MODE` beneath it. `GS_JUDGE_KEY` and the `JUDGE` binding (`RELAY_JUDGE`) reach the judge. Without them a
+  home refuses every act with `judge` and boots nothing.
+- The judge: `GS_JUDGE_KEY` turns it on, on `GS_JUDGE_PORT` with `GS_JUDGE_WORKERS` workers. `infra/beta/beta-stack.sh`
+  mints the key into both env files and never prints it.
 - The account service: `HOME_DOOR`, `refuse` unless it says `measure`, where homes run. It sets what may go around a home: a
   tab's join and save, and a device's copy (`Character-Home.md`, The homes' door).
 
 ## Code and tests
 
+- `src/net/realm/saveOwners.js` - the save's owners and their rules: `mergeServerFields`, `withServerSet`,
+  `careerWithMirrors`.
+- `src/net/realm/actKinds.js` - the acts, the fields each may move, and `actSetOf`, which checks a judge's answer.
+- `src/systems/realmActRules.js` - each act's rule, which the page and the judge both run.
+- `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
+- `src/net/realm/birthMakeup.js` - a newborn's makeup at its first save, which the first save's law asks.
+- `test/net/birthmakeup.test.js` - creation's makeup passing, each refusal, and the first save's law.
+- `test/net/saveowners.test.js` - every field placed, the page's list only shrinking, each rule, the mirrors, and a
+  judge's answer past its act.
+- `test/server/charhome_fields.test.js` - over the real vault: a checkpoint's makeup kept and told, the rules at a
+  checkpoint, an act judged and committed, its refusals, one act at a time, and the boot.
 - `src/net/realm/ownedFields.js` - the owned copy: `ownOf`, `applyOwn`, `ownShift`, `ownDiff` and `ownModesOf`, and
   `ownEventValid`, which the door and the game server's feed both ask. `ownGroupsApart` names the groups a device's
   copy changes.
@@ -196,6 +275,16 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 
 ## Open
 
+- **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
+  until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
+  reads both off the page's checkpoint. Each closes when its group moves to `server`.
+- **A newborn's class is not judged whole.** The first save's law (`realm.js` `firstSaveRefusal`) holds a newborn's
+  makeup to what creation makes (`src/net/realm/birthMakeup.js`): no mastery, path or prompt, reflexes 0 to 4, a
+  playable race, and each biography modifier from -10 to 0, the range the game's biography files give. The class's
+  own numbers (hit points a level, advantages and disadvantages) are still the page's word, until creation is judged.
+- **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
+  refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
+  server's journal.
 - One home that does not answer makes the door answer 503, and the game server sends the whole batch again. The other
   homes apply nothing twice, but the batch waits on the slow home.
 - A checkout reads a fresh copy and forgets the producers' sequences. An event sent again after the character came
@@ -214,6 +303,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 | 1 | Identity: the relay's pass for a seat's relay id, one seat a token, private credit frames | built |
 | 2 | One writer: the event door, the owned copy, the modes and the feed on disk | built |
 | 2 | One writer: the game server reads the seat's record from the home, and the homes' door measures or refuses the bypasses | built |
-| 3 | The record, one group at a time: the change log, the judge, then `enforce` group by group | next |
+| 3 | The save's owners, the act door and the judge; the makeup under the server | built |
+| 3 | Level, attributes and maximum health, the clocks and the spells | next |
+| 3 | Skills, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
 | 4 | Health and fights between players from the server's numbers | later |
 | 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |

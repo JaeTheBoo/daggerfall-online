@@ -119,11 +119,14 @@ export function statsOf(entity) {
 }
 
 /**
- * A save of `entity` as the client writes one, the harness's load of items beside it (about `kb` KB, in a field the
- * restore does not read) and stamped `at`, so every checkpoint is a save that changed.
+ * A save of `entity` as the client writes one, the harness's load of items beside it (about `kb` KB) and stamped `at`,
+ * so every checkpoint is a save that changed. Both ride a mod's record: the restore reads a mod's record only by its
+ * name, and a home keeps the field as the page writes it, where a field in no list would be dropped.
  */
 export function saveOf(entity, bot, kb, at) {
-  return JSON.stringify({ ...snapshotPlayer(entity), at, carried: JSON.parse(saveText(bot, kb, at)).items });
+  const snap = snapshotPlayer(entity);
+  const ballast = { at, items: JSON.parse(saveText(bot, kb, at)).items };
+  return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast } });
 }
 
 // ═══ THE GAME SERVER ════════════════════════════════════════════════════════════════════════════════════════════════

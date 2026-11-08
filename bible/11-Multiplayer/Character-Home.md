@@ -71,7 +71,9 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ready { seq, summary, door }` | home | The save, in parts, and the homes' door. |
 | `copy { g, kept }` | page | The device's copy was newer than the save: the value groups it changes, and whether it played. The home logs it once a socket. |
 | `ck { n, summary }` | page | A checkpoint, in parts. |
-| `ckd { n }` | home | That checkpoint is kept in the home's storage. |
+| `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
+| `do { n, k, a }` | page | An act the server judges: its kind and its arguments (`src/net/realm/actKinds.js`). |
+| `did { n, ok, set }` or `did { n, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
 | `no { why, n }` | home | A frame or a save refused. `parts`: send that checkpoint again from its first part. `too-large`: past the vault's bound in bytes. `leaving`: the home is letting the character go. |
 | `lend { n }` | page | The page asks for the lease to run an act. |
@@ -93,6 +95,12 @@ generation, then its record, then drops the old parts. A home that wakes from st
 commits what it kept under the lease it kept. It keeps a mark while a commit is out, so one cut off counts as a commit
 whose answer was lost. A restart closes the sockets with no word, so a home that wakes with none starts its 30-second
 wait then. It keeps the tokens it took, as digests, so none is taken twice.
+
+**The server's fields stay the home's.** Before it keeps a checkpoint, the home merges the server's fields of the save
+it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
+`ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`). At a checkout the
+judge boots the record once, so an older build's record is read as this build writes it. `Server-Character.md` has
+the owners, the rules, the acts and the judge.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest

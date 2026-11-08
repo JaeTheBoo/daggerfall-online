@@ -238,12 +238,12 @@ test('home: a checkpoint is kept and answered; gold, items or the level go to th
   const { S, player, seat, ck, ring, row } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
   const { home, ws, state } = await seat(a);
-  await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 50, posX: 10 }));
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 50, readiedSpellIndex: 10 }));
   assert.deepEqual(ws.last('ckd'), { t: 'ckd', n: 1 });
   assert.equal(state.store.get('home:meta').dirty, true, 'kept before it is answered');
   const due = home.held.due - Date.now();
   assert.ok(due > HOME_FLUSH_LATER_MS - 1000 && due <= HOME_FLUSH_LATER_MS, `a walk waits for later (${due} ms)`);
-  await ck(home, ws, 2, freshSave({ name: 'Aldric', goldPieces: 60, posX: 11 }));
+  await ck(home, ws, 2, freshSave({ name: 'Aldric', goldPieces: 60, readiedSpellIndex: 11 }));
   const soon = home.held.due - Date.now();
   assert.ok(soon > 0 && soon <= HOME_FLUSH_SOON_MS, `gold goes soon (${soon} ms)`);
   assert.equal(state.alarm, home.held.due, 'the alarm is set at it');
@@ -308,7 +308,7 @@ test('home: a socket that closes keeps the character for a reconnect; past the w
   assert.equal(back.last('ready').seq, 1);
   assert.equal(row(a.character).lease_epoch, epoch);
   assert.equal(home.held.linger, null);
-  await ck(home, back, 1, freshSave({ name: 'Aldric', posX: 3 }));
+  await ck(home, back, 1, freshSave({ name: 'Aldric', readiedSpellIndex: 3 }));
   await home.webSocketClose(back);
   back.closed = { code: 1006 };
   later(HOME_LINGER_MS);
@@ -335,7 +335,7 @@ test('home: a bye commits and gives the character back at once', async () => {
   const { player, seat, ck, ring, row } = await stood();
   const a = await player('Aldric');
   const { home, ws, state } = await seat(a);
-  await ck(home, ws, 1, freshSave({ name: 'Aldric', posX: 9 }));
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', readiedSpellIndex: 9 }));
   await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
   assert.ok(state.alarm <= Date.now(), 'the alarm is now');
   await ring(home);
@@ -429,7 +429,7 @@ test('home: a save\'s print moves with its gold, its pieces and its level, never
   const sword = { templateIndex: 120, uid: 'u0123456789abcdef', currentCondition: 1000, value: 100 };
   const base = freshSave({ goldPieces: 10, items: [sword] });
   const print = urgentPrintOf(base);
-  assert.equal(urgentPrintOf({ ...base, posX: 5 }), print);
+  assert.equal(urgentPrintOf({ ...base, readiedSpellIndex: 5 }), print);
   assert.equal(urgentPrintOf({ ...base, items: [{ ...sword, currentCondition: 400 }] }), print);
   assert.notEqual(urgentPrintOf({ ...base, goldPieces: 11 }), print);
   assert.notEqual(urgentPrintOf({ ...base, level: 2 }), print);
@@ -444,9 +444,9 @@ test('home: a piece the save\'s judge finds goes to the vault soon, though its v
   assert.equal(urgentPrintOf(freshSave({ items: [forged] })), urgentPrintOf(freshSave({ items: [sword] })), 'its value is the same');
   const a = await player('Aldric', freshSave({ name: 'Aldric', items: [sword] }));
   const { home, ws } = await seat(a);
-  await ck(home, ws, 1, freshSave({ name: 'Aldric', items: [sword], posX: 4 }));
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', items: [sword], readiedSpellIndex: 4 }));
   assert.ok(home.held.due - Date.now() > HOME_FLUSH_SOON_MS, 'a walk waits');
-  await ck(home, ws, 2, freshSave({ name: 'Aldric', items: [forged], posX: 4 }));
+  await ck(home, ws, 2, freshSave({ name: 'Aldric', items: [forged], readiedSpellIndex: 4 }));
   const soon = home.held.due - Date.now();
   assert.ok(soon > 0 && soon <= HOME_FLUSH_SOON_MS, `a finding goes soon (${soon} ms)`);
 });
@@ -473,17 +473,17 @@ test('home: an act borrows the lease - what waits is committed first, checkpoint
   const { S, player, seat, ck, ring, row, sendLines } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
   const { home, ws } = await seat(a);
-  await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 80, posX: 2 }));
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 80, readiedSpellIndex: 2 }));
   const lent = await lend(home, ws, 7, sendLines);
   assert.equal(row(a.character).seq, 2, 'what waited went first');
   assert.deepEqual(lent, { t: 'lent', n: 7, lease: home.held.lease, seq: 2 });
   await ck(home, ws, 2, freshSave({ name: 'Aldric', goldPieces: 9999 }));
   assert.deepEqual(ws.last('no'), { t: 'no', why: 'held', n: 2 });
-  const seq = actOn(S, a.character, lent.lease, freshSave({ name: 'Aldric', goldPieces: 30, posX: 2 }));
+  const seq = actOn(S, a.character, lent.lease, freshSave({ name: 'Aldric', goldPieces: 30, readiedSpellIndex: 2 }));
   await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 7, seq }));
   assert.deepEqual(ws.last('back'), { t: 'back', n: 7, seq: 3 });
   assert.equal(JSON.parse(home.held.save).goldPieces, 30, "the home holds the act's record");
-  await ck(home, ws, 3, freshSave({ name: 'Aldric', goldPieces: 35, posX: 2 }));
+  await ck(home, ws, 3, freshSave({ name: 'Aldric', goldPieces: 35, readiedSpellIndex: 2 }));
   assert.deepEqual(ws.last('ckd'), { t: 'ckd', n: 3 });
   later(HOME_FLUSH_SOON_MS);
   await ring(home);
@@ -820,7 +820,7 @@ test('home: a checkpoint\'s parts the home cannot put together are answered, so 
   const { home, ws } = await seat(a);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'ck', n: 4, summary: null, i: 1, of: 2, d: 'x' }));
   assert.deepEqual(ws.last('no'), { t: 'no', why: 'parts', n: 4 });
-  await ck(home, ws, 5, freshSave({ name: 'Aldric', posX: 5 }));
+  await ck(home, ws, 5, freshSave({ name: 'Aldric', readiedSpellIndex: 5 }));
   assert.deepEqual(ws.last('ckd'), { t: 'ckd', n: 5 }, 'a stream sent again is taken');
   const r = partsReader(3);
   assert.equal(r.take({ i: 0, of: 1, d: 'abcd' }), null);
@@ -857,7 +857,7 @@ test('home: a checkout of another character of the player asks its home to commi
   const tok2 = (await S.call('/v1/auth/token', { character: second.id }, a.secret)).body.token;
   await realmJoinAt(S.env, a.secret, a.character);
   const one = await seat(a);
-  await ck(one.home, one.ws, 1, freshSave({ name: 'Aldric', posX: 21 }));
+  await ck(one.home, one.ws, 1, freshSave({ name: 'Aldric', readiedSpellIndex: 21 }));
   assert.ok(one.home.held.due - Date.now() > HOME_FLUSH_SOON_MS, 'a walk waits for later');
   const keyless = await one.home.fetch(
     new Request(`https://home/char/${a.character}`, { method: 'POST', body: JSON.stringify({ t: 'letgo', player: a.id }) }),
@@ -866,7 +866,7 @@ test('home: a checkout of another character of the player asks its home to commi
   assert.ok(one.home.held, 'and lets nothing go');
   const two = await seat({ ...a, character: second.id, tok: async () => tok2 });
   assert.equal(row(a.character).seq, 2, 'the walk landed');
-  assert.equal(recordOf(S.env, a.character).posX, 21);
+  assert.equal(recordOf(S.env, a.character).readiedSpellIndex, 21);
   assert.equal(one.ws.last('lost')?.why, 'elsewhere');
   assert.equal(one.ws.closed?.code, HOME_CLOSE.lost);
   assert.equal(one.home.held, null);

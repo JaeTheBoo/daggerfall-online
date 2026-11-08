@@ -59,7 +59,9 @@ export async function kitOf({ arena2 }) {
     entity.items = [bow, quiver];
     entity.spells = [structuredClone(spell)];
     entity.maxMagicka = entity.magicka = KIT_MAGICKA;
-    return JSON.stringify({ ...snapshotPlayer(entity), at });
+    // the stamp rides a mod's record, a field the home keeps as the page writes it (fleetBot.mjs saveOf)
+    const snap = snapshotPlayer(entity);
+    return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast: { at } } });
   };
   const record = await recordStats(saveOf('Kit'), { arena2 });
   if (!record) throw new Error('the kit save did not restore');

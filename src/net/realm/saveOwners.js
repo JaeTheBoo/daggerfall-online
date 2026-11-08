@@ -133,11 +133,13 @@ export const PAGE_FIELDS = Object.freeze([
   'quest',
   'racialOverridePending',
   'readyToLevelUp',
+  'realmHeld',
   'regionConditions',
   'regionPrices',
   'rentedRooms',
   'restNightAt',
   'sceneCache',
+  'sGroupReputations',
   'shipCrossed',
   'skillProgress',
   'skillUseFrac',
@@ -260,7 +262,8 @@ export function mergeServerFields(fields, save) {
     if (out === save) out = { ...save };
     if (take === undefined) delete out[key];
     else out[key] = take;
-    kept.push(key);
+    // a field in no list that the page leaves out is one its build never writes: it stays, and is no cheat
+    if (page !== undefined || Object.hasOwn(SERVER_FIELDS, key)) kept.push(key);
   }
   out = withMirrors(out);
   /** @type {Record<string, unknown>} */
