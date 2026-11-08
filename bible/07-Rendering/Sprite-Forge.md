@@ -293,9 +293,9 @@ both bodies, in the bow's place. A look that draws a bow is composed again with 
 own: 57344, plus 512 a crossbow, plus the class archive's number (`src/systems/studioArt/forgeCrossbows.js`). A foe
 carrying a dwarven crossbow is its class archive drawn with `crossbow_dwarven`, in the crossbow's own colours.
 
-Each metal's sword and battleaxe becomes a layer of its own on both bodies once the owner approves it (`sword_iron`,
-`layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Iron's sword is so far. Each is drawn in every animation its class weapon
-is drawn in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. A
+Each metal's sword and battleaxe is a layer of its own on both bodies (`sword_iron` .. `sword_daedric`, `axe_iron` ..
+`axe_daedric`, `layers.py` `SWORD_LAYERS`, `AXE_LAYERS`). Each is drawn in every animation its class weapon is drawn
+in, held and sized as the class weapon is. Each keeps its metal's own colours, so no dye touches it. A
 dressed look holds them (below).
 
 Each metal's dagger (`dagger_iron` .. `dagger_daedric`, `tools/sprite-forge/daggers3p.py`) is a layer held where the
@@ -894,7 +894,7 @@ body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossb
 
 `--anims walk,attack_sword,attack_axe,hurt,idle,spell,death,fallen,parry,warcry,breathe --layers sword_iron,axe_iron`
 renders each metal's sword and axe (`SWORD_LAYERS`, `AXE_LAYERS`), held and sized as the class weapon is
-(`layers.py` `HELD`, `Bare.arm_held`), in its metal's own colours. All twenty take about half an hour a body. A sword is drawn in the
+(`layers.py` `HELD`, `Bare.arm_held`), in its metal's own colours. All twenty take under an hour a body. A sword is drawn in the
 one-handed animations too (`onehand.py` `ONEHAND`), as the class sword is.
 
 `--layers mace_iron,flail_iron,warhammer_iron` with the same `--anims` renders those (`blunts3p.py`), each held as
@@ -998,8 +998,8 @@ tables and sizes are read as they are.
 
 - A player's or a peer's look by what they wear (`wornLook`) and their race (`forgeRaceOf`) is not drawn yet: their
   sprite is still their class's archive. The layers, their order, dye and skins, and the look stand ready.
-- A worn sword or great sword is the class sword's hilt in every metal, as the held third-person sword is, and a
-  worn axe the class axe. Each metal's own waits on its third-person weapon.
+- A worn sword or great sword is the class sword's hilt in every metal, and a worn axe the class axe. Each metal's
+  held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
 - The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
