@@ -1,0 +1,290 @@
+[
+  {
+    "name": "GSWINDUP-no-seat-noted",
+    "file": "game-server/src/foes.js",
+    "old": "      noteSeat(body, nowMs, f);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-unscope-off-the-room",
+    "file": "game-server/src/foes.js",
+    "old": "if (f.scope) withBlowRoom(this, () => withTacticsScope(f.scope, () => releaseTactics(f.ai)));",
+    "new": "if (f.scope) withTacticsScope(f.scope, () => releaseTactics(f.ai));",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-dedupe-on-the-old-key",
+    "file": "game-server/src/foes.js",
+    "old": "if (!full && f.sent === sent && f.maxSent) return null;",
+    "new": "if (!full && f.sent === key && f.maxSent) return null;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-one-live-set",
+    "file": "src/ai/foeBlows.js",
+    "old": "  if (room == null) return fn();\n  let own",
+    "new": "  return fn();\n  let own",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-room-set-left-in",
+    "file": "src/ai/foeBlows.js",
+    "old": "    _live = live;\n    _shards = shards;",
+    "new": "    _shards = shards;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-no-wire",
+    "file": "game-server/src/windups.js",
+    "old": "  Object.assign(r, w);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-wire-out-of-the-key",
+    "file": "game-server/src/windups.js",
+    "old": "  return `,${blowWireKey(r)}`;",
+    "new": "  return '';",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-facing-fixed",
+    "file": "game-server/src/windups.js",
+    "old": "[Math.sin(yaw), 0, Math.cos(yaw)]",
+    "new": "[0, 0, 1]",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-facing-reversed",
+    "file": "game-server/src/windups.js",
+    "old": "[Math.sin(yaw), 0, Math.cos(yaw)]",
+    "new": "[-Math.sin(yaw), 0, -Math.cos(yaw)]",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-shadow-yaw-unread",
+    "file": "game-server/src/windups.js",
+    "old": "const yaw = seen ? seen.yaw : Number.isFinite(looked) ? looked : 0;",
+    "new": "const yaw = seen ? seen.yaw : 0;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-yaw-not-kept",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (b.frames.length) this.yaw = b.frames[b.frames.length - 1][1];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-yaw-first-frame",
+    "file": "game-server/src/shadow.js",
+    "old": "this.yaw = b.frames[b.frames.length - 1][1];",
+    "new": "this.yaw = b.frames[0][1];",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-hold-never",
+    "file": "game-server/src/foes.js",
+    "old": "          holdWindup(f, body.seat);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-hold-uncapped",
+    "file": "game-server/src/windups.js",
+    "old": "Math.min(lag + HOLD_MARGIN_MS, HOLD_MAX_MS)",
+    "new": "(lag + HOLD_MARGIN_MS)",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-hold-no-margin",
+    "file": "game-server/src/windups.js",
+    "old": "Math.min(lag + HOLD_MARGIN_MS, HOLD_MAX_MS)",
+    "new": "Math.min(lag, HOLD_MAX_MS)",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-hold-junk-lag",
+    "file": "game-server/src/windups.js",
+    "old": "  if (typeof lag !== 'number' || !Number.isFinite(lag) || lag < 0) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-held-read-live",
+    "file": "game-server/src/windups.js",
+    "old": "  const seen = s?.state === 'windup' && s.blow?.hold > 0 ? body.seat.trail?.seen(nowMs - HOLD_MARGIN_MS) : null;",
+    "new": "  const seen = null;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-held-read-at-the-tick",
+    "file": "game-server/src/windups.js",
+    "old": "body.seat.trail?.seen(nowMs - HOLD_MARGIN_MS)",
+    "new": "body.seat.trail?.seen(nowMs)",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-held-twice",
+    "file": "game-server/src/windups.js",
+    "old": "  if (!b || b.hold !== undefined) return;",
+    "new": "  if (!b) return;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-aimed-held",
+    "file": "game-server/src/windups.js",
+    "old": "  b.hold = b.kind === 'aimed' || b.kind === 'charge' || b.kind === 'pyre' ? 0 : holdOf(seat);",
+    "new": "  b.hold = holdOf(seat);",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-wire-tells-held",
+    "file": "game-server/src/windups.js",
+    "old": "    const left = b.land - b.hold - now;",
+    "new": "    const left = b.land - now;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-hold-not-told-landed",
+    "file": "game-server/src/windups.js",
+    "old": "      w.wk |= WIRE_LANDED;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-trail-unstamped",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (this.clock) batch.at = this.clock();\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-trail-not-noted",
+    "file": "game-server/src/shadow.js",
+    "old": "      if (this.anchored) this.trail?.note(b.at ?? nowMs, this.motor.pos, this.yaw);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-trail-not-between",
+    "file": "game-server/src/seatLag.js",
+    "old": "    const share = span > 0 ? (atMs - this.at[from]) / span : 1;",
+    "new": "    const share = 0;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-lag-junk-kept",
+    "file": "game-server/src/seatLag.js",
+    "old": "  if (seat && typeof ms === 'number' && Number.isFinite(ms) && ms >= 0) seat.lagMs = ms;",
+    "new": "  if (seat && typeof ms === 'number') seat.lagMs = ms;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-pong-any-number",
+    "file": "game-server/src/seatLag.js",
+    "old": "    if (!sent || sent.n !== n) return null;",
+    "new": "    if (!sent) return null;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-pong-stall-kept",
+    "file": "game-server/src/seatLag.js",
+    "old": "    if (!(rtt >= 0 && rtt <= LAG_MAX_MS)) return null;",
+    "new": "    if (!(rtt >= 0)) return null;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-lag-last-not-median",
+    "file": "game-server/src/seatLag.js",
+    "old": "    return median(this.samples);",
+    "new": "    return rtt;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-no-ping",
+    "file": "game-server/src/gameServer.js",
+    "old": "      if (seat) stopLag = pingSeat(ws, seat.lag, clock);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-local-lag-dropped",
+    "file": "game-server/src/gameServer.js",
+    "old": "lag: (ms) => noteLag(seat, ms) };",
+    "new": "lag: () => {} };",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-no-trail",
+    "file": "game-server/src/seats.js",
+    "old": "clock, trail: seat.trail });",
+    "new": "clock });",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  }
+]

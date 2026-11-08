@@ -18,6 +18,7 @@ import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from './seats.js';
 import { createRoomPool, defaultWorkers } from './pool.js';
+import { noteLag, pingSeat } from './seatLag.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { grantFeedFromEnv } from './grantFeed.js';
 
@@ -40,7 +41,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
     join({ ws, room, who, hello }) {
       const conn = { send: (f) => ws.send(JSON.stringify(f)), close: (code, why) => ws.close(code, why), open: () => ws.readyState === ws.OPEN };
       const seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, enforce, foes });
-      return { frame: (text) => seatFrame(rooms, seat, text), leave: () => seatLeave(rooms, seat, clock(), log) };
+      return { frame: (text) => seatFrame(rooms, seat, text), leave: () => seatLeave(rooms, seat, clock(), log), lag: (ms) => noteLag(seat, ms) };
     },
     close: stopTicking,
   };
@@ -65,6 +66,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
 
   wss.on('connection', (ws) => {
     let seat = null;
+    let stopLag = null;
     let helloHeard = false;
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
@@ -74,6 +76,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (!roomAccepted(m.room)) return close(CLOSE_BAD_ROOM, 'room not served here');
       if (ws.readyState !== ws.OPEN) return undefined;
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: m });
+      // The seat's round trip, which holds a foe's landing at it (windups.js).
+      if (seat) stopLag = pingSeat(ws, seat.lag, clock);
       return undefined;
     };
 
@@ -96,6 +100,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
 
     ws.on('close', () => {
       clearTimeout(deadline);
+      stopLag?.();
       seat?.leave();
     });
   });
