@@ -27,6 +27,11 @@ mod.
 
 - The dev server answers `art/studio/index.json` by reading the folder on every ask, so a dropped picture is worn on
   the next load. The build writes the same listing beside the copied pictures for the site and the desktop app.
+- The forge's layer strips are not listed one by one. The listing's `layers` names those the forge's index
+  (`forgeLooks.json`) names and the folder lacks, or those it holds, whichever is shorter
+  (`src/systems/studioArt/forgeLayers.js` `forgeLayerListing`). The install reads every shipped strip back
+  (`forgeLayersListed`), so a strip not shipped is never listed, and no look is drawn without it.
+- The dev server's watcher passes the forge's renders by (`vite.config.js` `server.watch`): no module imports them.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture
   door's vendor tier. An archive's first load waits for that registration at most `STUDIO_HOLD_MS` (3 s), so a slow
   network costs the art, never the world. Pictures of archives past TEXTURE.511 are decoded up front for the painted

@@ -192,3 +192,32 @@ test('STUDIO1 F6: the slots - every model the port paints itself, each key read 
   }
   assert.deepEqual(STUDIO_SETS.map((s) => s.id).sort(), [...Object.keys(DOORS), ...Object.keys(STANDS)].sort(), 'every set has its door');
 });
+
+test('STUDIO1 F7: the listing says the forge\'s strips by the index\'s names - the shorter of those shipped and those missing - and the install reads back every strip the folder holds, never one it lacks', async () => {
+  const { forgeLayerListing, forgeLayersListed, forgeLayerPaths, forgeLayerFile } = await import('../../../src/systems/studioArt/forgeLayers.js');
+  const { installStudioArt, studioForgeStrips, _resetStudioArt } = await import('../../../src/systems/studioArt/studioArt.js');
+  const TINY = { bodies: { male: { anims: { walk: {}, idle: {} }, layers: { body: ['walk', 'idle'], helm: ['walk'] } } } };
+  const named = forgeLayerPaths(TINY);
+  assert.deepEqual(named, ['forge/layers/male/body_idle.png', 'forge/layers/male/body_idle_z.png', 'forge/layers/male/body_walk.png',
+    'forge/layers/male/body_walk_z.png', 'forge/layers/male/helm_walk.png', 'forge/layers/male/helm_walk_z.png']);
+  const most = named.filter((p) => !p.startsWith('forge/layers/male/helm_walk_z'));
+  assert.deepEqual(forgeLayerListing(most, TINY), { missing: ['forge/layers/male/helm_walk_z.png'] }, 'most shipped: the one missing named');
+  assert.deepEqual(forgeLayersListed(forgeLayerListing(most, TINY), TINY), most, 'read back: what is shipped, never what is not');
+  assert.deepEqual(forgeLayerListing(named.slice(0, 2), TINY), { only: named.slice(0, 2) }, 'few shipped: those named');
+  assert.deepEqual(forgeLayersListed(forgeLayerListing(named.slice(0, 2), TINY), TINY), named.slice(0, 2));
+  assert.deepEqual(forgeLayersListed(undefined, TINY), []);
+  // the folder as it stands: the served listing carries no strip path, and the install lists every one again
+  const listing = studioListing(ROOT), doc = JSON.parse(studioIndexJson(listing));
+  assert.equal(doc.files.filter((p) => forgeLayerFile(p)).length, 0, 'no strip path served one by one');
+  const strips = listing.files.filter((p) => forgeLayerFile(p));
+  _resetStudioArt();
+  const fetch = async (url) => (String(url).endsWith('index.json') ? { ok: true, json: async () => doc } : { ok: false });
+  await installStudioArt({ fetch, root: 'http://localhost/', decode: async () => null });
+  assert.deepEqual([...(studioForgeStrips()?.listed ?? [])].sort(), [...strips].sort(), 'the install knows each strip shipped');
+  _resetStudioArt();
+});
+
+test('STUDIO1 F8: the dev server watches none of the forge\'s renders - no module imports them, and a listing is read at every ask', () => {
+  const config = readFileSync(join(ROOT, 'vite.config.js'), 'utf8');
+  assert.match(config, /server: \{ watch: \{ ignored: \['\*\*\/public\/art\/studio\/forge\/\*\*'\] \} \},/);
+});

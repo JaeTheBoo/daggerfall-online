@@ -32,13 +32,14 @@ import { DYE_COLORS, dyeToken } from '../../characters/dyes.js';
 import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
-import { forgeLookEntries, forgeStripsOf } from './forgeLayers.js';
+import { forgeLookEntries, forgeStripsOf, forgeLayersListed } from './forgeLayers.js';
 import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
 
 /** Where the studio is served, under the site's root (`public/art/studio/` in the tree). */
 export const STUDIO_DIR = 'art/studio';
 /** The folder's listing, written by the dev server and the build (scripts/studioArtIndex.mjs) - never a file in the
- *  tree: `{ studio: 1, files: ["<artist>/<name>.png", ...] }`. */
+ *  tree: `{ studio: 1, files: ["<artist>/<name>.png", ...], layers? }`, the forge's strips in `layers`
+ *  (forgeLayers.js forgeLayerListing). */
 export const STUDIO_INDEX = 'index.json';
 /** What parts a picture's name from its label (`38181_1-0--cart-side.png`): a DFU name never holds it - its record and
  *  frame are digits on either side of ONE dash. */
@@ -245,7 +246,9 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   try {
     const r = await fetch(studioUrl(STUDIO_INDEX, root));
     if (!r?.ok) return 0;
-    files = (await r.json())?.files;
+    const listing = await r.json();
+    files = listing?.files;
+    if (listing?.layers) files = [...(Array.isArray(files) ? files : []), ...forgeLayersListed(listing.layers)];   // the forge's strips, by the index's names
   } catch { return null; }
   // a monster keeps Daggerfall's own sprite unless the forge's monster pictures are switched on (forgeMonsters.js)
   const monsters = forgeMonstersWorn();
