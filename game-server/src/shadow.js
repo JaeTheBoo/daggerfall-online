@@ -141,6 +141,8 @@ export class MovementShadow {
     this.judged = 0;
     this.free = 0;
     this.anchors = 0;
+    /** The way the player looked at the end of its last batch, as the view's yaw: a foe's brain reads it as its facing. */
+    this.yaw = 0;
   }
 
   /** Whether the body stands where a jump or its first placement put it, under SETTLE_MS ago or with no checked batch since. */
@@ -258,6 +260,7 @@ export class MovementShadow {
       return;
     }
     this.waiting = false;
+    if (b.frames.length) this.yaw = b.frames[b.frames.length - 1][1];
     if (b.anchor && this.level.interior) this._turn(b.turn, b.pos);
     if (!this.anchored || b.free || b.anchor) {
       for (const f of b.frames) this._spend(f[0]);

@@ -35,7 +35,8 @@ stand's burst) wait for Enhanced AI; the rest run without it.
 - **Who and how often.** Level 10 and up, elites, champions and revenants. Elites, champions and revenants throw
   their family's whole set and wind up more often; cooldowns shorten by tier.
 - **Online.** A wind-up rides the foe stream; peers see it, a foe can wind up at the peer it hunts, and each client
-  judges its own feet. Poise filled by peers counts.
+  judges its own feet. Poise filled by peers counts. The game server judges the seat's believed body, and its foes
+  take no poise (`Server-Combat.md`).
 - **On screen.** The enhanced target bar shows poise and the stagger; hit words say what a blow did.
 
 ### RVN (`src/systems/revenant/revenantFeud.js`)

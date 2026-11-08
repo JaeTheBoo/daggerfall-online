@@ -1,0 +1,110 @@
+[
+  {
+    "name": "GSWINDUP-no-seat-noted",
+    "file": "game-server/src/foes.js",
+    "old": "      noteSeat(body);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-unscope-off-the-room",
+    "file": "game-server/src/foes.js",
+    "old": "if (f.scope) withBlowRoom(this, () => withTacticsScope(f.scope, () => releaseTactics(f.ai)));",
+    "new": "if (f.scope) withTacticsScope(f.scope, () => releaseTactics(f.ai));",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-dedupe-on-the-old-key",
+    "file": "game-server/src/foes.js",
+    "old": "if (!full && f.sent === sent && f.maxSent) return null;",
+    "new": "if (!full && f.sent === key && f.maxSent) return null;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-one-live-set",
+    "file": "src/ai/foeBlows.js",
+    "old": "  if (room == null) return fn();\n  let own",
+    "new": "  return fn();\n  let own",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-room-set-left-in",
+    "file": "src/ai/foeBlows.js",
+    "old": "    _live = live;\n    _shards = shards;",
+    "new": "    _shards = shards;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-no-wire",
+    "file": "game-server/src/windups.js",
+    "old": "  Object.assign(r, w);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-wire-out-of-the-key",
+    "file": "game-server/src/windups.js",
+    "old": "  return `,${blowWireKey(r)}`;",
+    "new": "  return '';",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-facing-fixed",
+    "file": "game-server/src/windups.js",
+    "old": "[Math.sin(yaw), 0, Math.cos(yaw)]",
+    "new": "[0, 0, 1]",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-facing-reversed",
+    "file": "game-server/src/windups.js",
+    "old": "[Math.sin(yaw), 0, Math.cos(yaw)]",
+    "new": "[-Math.sin(yaw), 0, -Math.cos(yaw)]",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-shadow-yaw-unread",
+    "file": "game-server/src/windups.js",
+    "old": "const yaw = Number.isFinite(body.seat.shadow?.yaw) ? body.seat.shadow.yaw : 0;",
+    "new": "const yaw = 0;",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-yaw-not-kept",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (b.frames.length) this.yaw = b.frames[b.frames.length - 1][1];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  },
+  {
+    "name": "GSWINDUP-yaw-first-frame",
+    "file": "game-server/src/shadow.js",
+    "old": "this.yaw = b.frames[b.frames.length - 1][1];",
+    "new": "this.yaw = b.frames[0][1];",
+    "tests": [
+      "test/server/gameserver_windup.test.js"
+    ]
+  }
+]

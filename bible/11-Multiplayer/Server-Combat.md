@@ -272,9 +272,23 @@ At the damage frame, `RoomFoes.blow` judges the blow against the seat the foe hu
 
 The struck seat alone gets a `harm` frame. A swing that does not reach is a miss, with `far` set.
 
-Each blow is the classic swing. The brain winds up a telegraphed blow only at the player its host notes
-(`noteLocalPlayer`, `src/ai/tactics.js`), and the server notes none. `RoomFoes.blow` answers a landed wind-up's
-verdict and weighs it by `blowScaled` (`src/ai/foeBlows.js`), but no wind-up comes (Open).
+**A telegraphed blow.** A foe of the tier winds up as it does on a client host (`Tactics-Arc.md`). The brain winds
+up only at the player its host notes (`noteLocalPlayer`, `src/ai/tactics.js`). So before each foe steps, `noteSeat`
+(`game-server/src/windups.js`) notes the seat it hunts: the body the server believes, and the view's yaw at the end
+of that seat's last batch (`MovementShadow.yaw`). A waiting foe reads that seat's back by the same note. Each room
+keeps its own live wind-ups (`withBlowRoom`, `src/ai/foeBlows.js`), so a wind-up in one room never holds back a foe
+in another room on the same thread.
+
+**Its landing.** The brain judges the landing at the server's own time, on the seat's believed body. A seat out of
+the mark then is missed: its `harm` has `far` set, and the foe overreaches. A seat that leaves after the landing is
+still struck. The `harm` goes at the sprite's damage frame after the landing, never before it. `RoomFoes.blow` takes
+the brain's verdict in place of the reach, and weighs the roll by the shape once (`blowScaled`). An elite archer's
+aimed shot looses its shaft at the landing (A foe's shot).
+
+**What a client draws.** The foe's record carries its wind-up as a room host's record does (`windupWire`, The
+wire). Each client draws it on its puppet, as it draws a room host's (`applyBlowRecord`, `src/ai/puppetBlows.js`).
+A client that joins halfway draws the rest of it. The struck client also judges its own feet, for its cues and for
+what the landing does to it, but the `harm` decides the blow.
 
 ## Shots
 
@@ -771,7 +785,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. |
 | `welcome` | down | adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. `ws` is 2 while the foe overreaches. At any other time the record carries none of them. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
 | `cast` | up | a player's release: `n` the cast's number, `k` the spell's place in the record's book, `h` its key (`spellKey`), `e` the eye, `d` the aim. A spell at range flies from the judged eye down `d`, on the server. `o` 1 for a touch that met a body the server does not run. `s` a stock spell's index, or `m` a made spell (`r` its range, `e` its element, `f` each real effect's numbers), for a spell past the record. |
@@ -889,7 +903,11 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
 | When a foe's blow lands | `EnemyAttack.cs` `MeleeDamage`, at the sprite's damage frame | Kept on the server's own `MobileUnit`. **Departure.** The server's sprite rolls its own attack frames, and the client lands the blow when the `harm` frame comes, not at its puppet's damage frame. |
 | A foe's reach | `EnemyAttack.MeleeDamage`: in sight, within 0.25, or within `MeleeDistance` and the hit yaw | Kept, through `foeMeleeReaches`. **Departure.** It is measured to the body the server believes, not to the client's own. |
 | A foe's damage | `FormulaHelper.CalculateAttackDamage` on the player's entity | **Departure.** Rolled on the server on the seat's sheet, the record's or the raised or the stock sheet: what changed since the last save, and mentor mode, are not in it. The armour that wears is the server's copy. |
-| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. No telegraph weighs it (Open). |
+| A foe's weight | One player | **Departure.** `partyFoeHits` by the seats that landed a blow on the foe on the server. A landed wind-up's shape weighs it once (`blowScaled`). |
+| A telegraphed blow | None in DFU: DFO's brain winds up at the player its host notes (`Tactics-Arc.md`) | Kept for each seat: the server notes the seat a foe hunts, at its believed body and its view's yaw (`noteSeat`). The shapes, the timing and the record's fields are the client's. |
+| A wind-up's landing | None in DFU: DFO's brain judges where its target's feet stand at the landing, and online each client judges its own | **Departure.** The server judges the seat's believed body at its own landing. A seat's move reaches that body a batch and a tick late, so a seat must leave the mark about one round trip sooner than on a client host (Open). |
+| A seat's back | None in DFU: DFO's ring lets a waiting foe in when its target turns its back | Kept, from the yaw of the seat's last batch. |
+| A blow on a wind-up | None in DFU: DFO's poise breaks a wind-up, and the first blow on an overreached foe staggers it | **Departure.** A seat's blow on the server's foe fills no poise and staggers nothing (Open). |
 | A foe's scale | None: DFO's elite, champion, place and hero scales set a foe's `damageScale` | **Departure.** The server's foe wears its marks' scale, and its roll at a seat holds it out (`rollAtSeat`). The client puts its own copy's `damageScale` on the served number once, so the scaling is the client copy's. A foe's spell on another foe takes the server's scale. |
 | A foe's riders | `EnemyAttack.cs` `OnMonsterHit` per hit, `FormulaHelper.InflictPoison` | **Departure.** The server says which hits set off a rider and which poison its blade dosed. The client rolls each rider's own chances. |
 | A blow under a window | `GameManager.PauseGame`: an open window stops the world | **Departure.** The server's world does not pause, so a foe's blow lands while this player has a window open. |
@@ -1228,8 +1246,15 @@ on it, stay on its own screen. A relay with no `GAME_SERVER_FOES`, as on live, d
   make it. So the server refuses it until the record's book holds it.
 - **A foe the server does not run.** A shot flies only against the server's foes. It passes through a foe another
   player owns, where the client's shaft stops, so it can land on a foe behind it too.
-- **Telegraphs.** The server's foes never wind up, since the server notes no player for the brain. A wind-up at
-  each seat needs that note for each seat, and the foes frame must carry the wind-up so a client draws it.
+- **A dodge's lag.** The server judges a landing on the believed body, which takes a seat's move a trip up, a
+  batch and a tick late. The mark a client draws lands a trip down after the server's landing. So a seat must leave
+  the mark about one round trip, and up to 100 ms more, before its drawn mark lands. On a client host each client
+  judges its own feet. Leading `wl` by the seat's lag, or judging the landing later, would close the gap.
+- **Two judges.** The struck client judges its own feet as well. Its dodge cue can show where the server struck,
+  and a landing's push or knockdown comes only where both judged a hit.
+- **Poise.** A seat's blow on the server's foe fills no poise, so it never breaks a wind-up, and the first blow on
+  an overreached foe does not stagger it. So no record carries a stagger (`ws` 1). An overreached foe still takes
+  more from each blow.
 - **The sheet a foe strikes.** The roll reads the record, or the sheet of a seat with none: buffs, drains and
   wounds since the last save, and mentor mode, are not in it. The armour that wears is the server's copy, and the
   client's own armour does not wear.

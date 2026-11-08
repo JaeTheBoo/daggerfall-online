@@ -22,7 +22,7 @@ import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponSt
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy } from '../../src/scenes/hostCombat.js';
-import { blowScaled } from '../../src/ai/foeBlows.js';
+import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
 import { releaseTactics, withTacticsScope } from '../../src/ai/tactics.js';
 import { noteFighter, foeFighters, partyFoeHits } from '../../src/systems/party/partyScale.js';
 import { FOES_FULL_MS, FOE_HEALTH_MAX, FOE_LEVEL_MAX, HIT_HZ_MAX } from '../../src/net/wire.js';
@@ -47,6 +47,7 @@ import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { bossStrikeAt, bossTakeAt, bossClockS, bossTraitsTick } from '../../src/systems/bossTraits.js';
 import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
+import { noteSeat, windupWire } from './windups.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -323,12 +324,16 @@ export class RoomFoes {
       const feet = [body.feet[0], body.feet[1], body.feet[2]];
       // A paralysed foe's brain holds it still, and it neither swings, casts nor moves its sprite, as on the client.
       const held = f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity);
-      withTacticsScope(f.scope, () => {
-        f.ai.update(dt, feet, null, held);
-        if (held) return;
-        f.attack.update(dt, f.ai, feet);
-        if (f.caster && f.ai.isHostile) this.spells.decide(f, body, dt);
-      });
+      // The brain's player is the seat it hunts, so it winds up at that seat and reads its back (windups.js).
+      noteSeat(body);
+      withBlowRoom(this, () =>
+        withTacticsScope(f.scope, () => {
+          f.ai.update(dt, feet, null, held);
+          if (held) return;
+          f.attack.update(dt, f.ai, feet);
+          if (f.caster && f.ai.isHostile) this.spells.decide(f, body, dt);
+        }),
+      );
       if (held) continue;
       const swung = f.attack.swingSeq !== f.swings;
       if (swung) {
@@ -337,6 +342,7 @@ export class RoomFoes {
       }
       this._animate(f, dt, swung, body, nowMs);
     }
+    noteSeat(null);
     // The held effects' rounds run though the shots' step throws: the room's guard still hears of the throw.
     try {
       this.shots.step(dt, bodies);
@@ -350,7 +356,7 @@ export class RoomFoes {
    * Each step keeps a holder's token fresh, so one left on the old seat's board would never go stale.
    */
   _unscope(f) {
-    if (f.scope) withTacticsScope(f.scope, () => releaseTactics(f.ai));
+    if (f.scope) withBlowRoom(this, () => withTacticsScope(f.scope, () => releaseTactics(f.ai)));
     f.scope = null;
   }
 
@@ -568,12 +574,14 @@ export class RoomFoes {
     const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
     if (traited) Object.assign(r, traitWire(e));
     const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
-    if (!full && f.sent === key && f.maxSent) return null;
+    // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
+    const sent = key + windupWire(f, r);
+    if (!full && f.sent === sent && f.maxSent) return null;
     if ((full || !f.maxSent) && !f.dead && Number.isFinite(e.maxHealth) && e.maxHealth >= 1) {
       r.k = Math.min(FOE_HEALTH_MAX, e.maxHealth);
       f.maxSent = true;
     }
-    f.sent = key;
+    f.sent = sent;
     return r;
   }
 
