@@ -580,6 +580,27 @@ export function tamrielFoundRows(found) {
   return out;
 }
 
+/** QUEST-FIND (Discord, 2026-11-03: a vampire's letter sent a player to "Kjan Orchard" in Skyrim and the find box had no
+ *  such place): THE FIND BOX'S QUEST PLACES PAST THE BAY - a quest's remote site there (a person's home, a dungeon) may be
+ *  a countryside place or a lair the player has never found, and the box listed only the found ones (FIND-FOUND), so a
+ *  place the journal names could not be looked up at all. In the Bay a farm or a manor is baked discovered (MAPS.BSA's
+ *  bit; systems/discovery.js BAKED_KNOWN_TYPES), so the box finds it by name - past the Bay the quest's own site, which
+ *  carries its pixel (systems/quest/place.js siteWorldPixel), is its row. `sites` the quests' site details; one name on
+ *  one pixel once.
+ *  @param {Iterable<{ locationName?: string, regionName?: string, worldPixel?: { x: number, y: number } }>} sites */
+export function tamrielQuestRows(sites) {
+  const out = [], seen = new Set();
+  for (const sd of sites ?? []) {
+    const p = sd?.worldPixel, name = sd?.locationName;
+    if (!name || !p || !Number.isInteger(p.x) || !Number.isInteger(p.y) || inBay(p.x, p.y)) continue;
+    const key = `${name}\n${p.x},${p.y}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name, regionName: sd.regionName ?? '', x: p.x, y: p.y, port: false });
+  }
+  return out;
+}
+
 export { ROAD_TILE };   // TESA13: the tile the layer is walked in - TESA15: world/arenaRoads.js's, which stamps it
 
 /** TESA13: ARENA'S ROADS AND TRACKS AS THE SHEET'S CHAINS - the layer the kernels paint past the Bay (world/arenaRoads.js:
