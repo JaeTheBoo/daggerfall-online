@@ -255,16 +255,90 @@ export function recordCanvas(looks, base, record, rec = looks.looks[base].record
 }
 
 /** Frame `key` of class archive `base`'s record `record` (`rec`, a dressed look's swing renamed), composed on its
- *  forge canvas; the picture carries its `quad`. */
+ *  forge canvas, its soles on the canvas's bottom row (recordLift); the picture carries its `quad`. */
 export async function composeRecord(look, base, record, rec, key, strip, looks = LOOKS) {
   const { canvas, place, quad } = recordCanvas(looks, base, record, rec);
-  const pic = await composeFrame(look, rec.anim, rec.view, key, canvas, place, strip, looks);
+  const lift = await liftOf(look, rec, key, strip, looks);
+  const pic = await composeFrame(look, rec.anim, rec.view, key, canvas, [place[0], place[1] + lift], strip, looks);
   if (pic && quad) pic.quad = quad;
   return pic;
 }
 
 /** The forge's own moves that lie on the ground: the corpse marker stands their picture's bottom row on the floor. */
 const LAID = new Set(['death', 'fallen']);
+
+/** The layer a look's feet are read off in `anim`: its bare body (a beast race's own, where the body draws it). */
+export function groundLayerOf(look, anim, looks = LOOKS) {
+  const drawn = looks.bodies?.[look.body]?.layers ?? {};
+  const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
+  return drawn[own]?.includes(anim) ? own : null;
+}
+
+/**
+ * A bare body strip's soles: for each view and keyed frame, the lowest row of its cell the depth names a foot
+ * (PART.footL, PART.footR), else its lowest opaque row, else -1. A beast's tail can hang under its soles, so the
+ * feet are read by their part. @param {any} colour @param {any} depth @param {number} cellW @param {number} cellH
+ */
+export function solesOf(colour, depth, cellW, cellH) {
+  const frames = Math.max(1, Math.round(colour.width / cellW));
+  const feet = new Int16Array(5 * frames).fill(-1), low = new Int16Array(5 * frames).fill(-1);
+  for (let y = Math.min(colour.height, 5 * cellH) - 1; y >= 0; y--) {
+    const view = Math.floor(y / cellH), row = y - view * cellH;
+    for (let x = 0; x < Math.min(colour.width, frames * cellW); x++) {
+      const at = (y * colour.width + x) * 4;
+      if (!colour.data[at + 3]) continue;
+      const cell = view * frames + Math.floor(x / cellW), part = depth?.data?.[at + 2];
+      if (low[cell] < 0) low[cell] = row;
+      if (feet[cell] < 0 && (part === PART.footL || part === PART.footR)) feet[cell] = row;
+    }
+  }
+  return feet.map((row, cell) => (row >= 0 ? row : low[cell]));
+}
+
+/** Each bare body strip's soles (solesOf): the newest read by its path, for the points laid on a frame
+ *  (forgePoints.js), and by the decoded strip, read once. */
+const SOLES = new Map();
+const SOLES_OF = new WeakMap();
+
+/**
+ * How far a class record's frame is moved down its canvas (up, negative) so its bare body's soles stand on the
+ * canvas's bottom row, where Daggerfall's ground line is. The forge fits a record's root once a record, and the soles
+ * drift a few rows either side of it frame by frame: a foe floated and bobbed, or sank under the ground. `soles` is
+ * the soles' row in the body's cell, `root` the cell's root. A lying frame stays: onGround lays it.
+ * @param {any} rec @param {number[]} root @param {number | null | undefined} soles
+ */
+export function groundLift(rec, root, soles) {
+  if (soles == null || soles < 0 || LAID.has(rec.anim)) return 0;
+  return rec.canvas[1] - 1 - (soles - root[1] + rec.place[1]);
+}
+
+/** The lift of a look's record's keyed frame (groundLift) once its body's soles have been read, else null. */
+export function recordLift(look, rec, key, looks = LOOKS) {
+  const layer = groundLayerOf(look, rec.anim, looks);
+  if (!layer) return 0;
+  const soles = SOLES.get(layerPath(look.body, layer, rec.anim));
+  if (!soles) return null;
+  const frames = Math.max(1, soles.length / 5);
+  return key < frames ? groundLift(rec, layerCellOf(looks, look.body, layer, rec.anim).root, soles[rec.view * frames + key]) : 0;
+}
+
+/** recordLift, its body's strips read through `strip`. */
+async function liftOf(look, rec, key, strip, looks) {
+  const layer = groundLayerOf(look, rec.anim, looks);
+  if (!layer || LAID.has(rec.anim)) return 0;
+  const path = layerPath(look.body, layer, rec.anim);
+  const [colour, depth] = await Promise.all([strip(path), strip(layerPath(look.body, layer, rec.anim, true))]);
+  if (!colour?.data) return 0;
+  let soles = SOLES_OF.get(colour);
+  if (!soles) {
+    const { cell } = layerCellOf(looks, look.body, layer, rec.anim);
+    soles = solesOf(colour, depth, cell[0], cell[1]);
+    SOLES_OF.set(colour, soles);
+  }
+  SOLES.set(path, soles);
+  return recordLift(look, rec, key, looks) ?? 0;
+}
+
 /**
  * A death or fallen frame moved down its canvas until its lowest opaque row is the last: its cell keeps rows under the
  * root for a body falling toward the eye, so the picture otherwise floats over the floor the marker stands it on.

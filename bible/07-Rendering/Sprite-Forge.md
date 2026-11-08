@@ -266,8 +266,15 @@ A record's canvas is Daggerfall's, grown so no layer is cut (`forgeLooks.json` `
 `recordCanvas`). The forge's strides, carried weapons and staffs reach past Daggerfall's frames.
 `tools/forgeCanvas.mjs` measures how far every layer the body draws reaches past each record's canvas, in every frame
 the record plays, and writes one `[side, top]` a record. The canvas grows by `side` on each side, so its middle stays
-Daggerfall's, and by `top` over the head. Its bottom stays on Daggerfall's ground line: a sole a few pixels under it
-is under the ground, and is cut.
+Daggerfall's, and by `top` over the head. Its bottom is Daggerfall's ground line.
+
+Each frame of a class record is moved up or down its canvas so the bare body's soles stand on the bottom row
+(`forgeLayers.js` `groundLift`). The forge fits a record's root once, and the soles drift a few rows from it frame by
+frame. Daggerfall draws a frame as it was stored, its bottom at the foe's feet (DFU `MobileUnit`); the forge's frames
+are rendered, so it stands them there itself. The soles are the lowest row the depth strip names a foot (`solesOf`).
+A beast's tail that hangs toward the eye under them lies under the ground, and is cut. Every layer moves with the
+body, and so do the body's points (`forgePoints.js`). The death and the fallen are laid by `onGround` instead. The
+tool measures each frame so moved, at every body a look may wear.
 
 The picture carries how much bigger than its record it is (`quad`, through the texture door to the upload). The
 renderer draws the billboard that much bigger and casts its shadow that big (`renderer.js` `_quadArt`, `drawnQuad`). A

@@ -11,7 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { recordCanvas, composeRecord, composeFrame } from '../../../src/systems/studioArt/forgeLayers.js';
+import { recordCanvas, composeRecord, composeFrame, solesOf, groundLift, recordLift, PART } from '../../../src/systems/studioArt/forgeLayers.js';
 import { measureGrowth, recordAnims, withGrow } from '../../../tools/forgeCanvas.mjs';
 import {
   addVendorTextures, clearVendorTextures, preloadTextureRecord, decodedTexture, setTextureDeriveContext,
@@ -52,7 +52,8 @@ test('FC1: the growth is how far any layer reaches past a record\'s canvas, at t
   const { grow } = measureGrowth(looks, (path) => strips[/** @type {keyof typeof strips} */ (path)] ?? null);
   assert.deepEqual(grow, { 488: [[2, 0], [0, 2]] });
   assert.deepEqual(recordAnims(looks.looks[488], looks.looks[488].records[1]), ['attack_axe', 'attack_sword']);
-  assert.deepEqual(recordAnims({ weapon: 'sword' }, { anim: 'attack_sword' }), ['attack_sword']);
+  assert.deepEqual(recordAnims({ weapon: 'sword' }, { anim: 'attack_sword' }), ['attack_axe', 'attack_sword'], 'an axe swung in a sword\'s records');
+  assert.deepEqual(recordAnims({ weapon: 'staff' }, { anim: 'attack_staff' }), ['attack_staff']);
 });
 
 test('FC2: a record\'s forge canvas grows evenly at the sides and over the head - its middle and its feet where Daggerfall\'s are - and its picture says how much bigger it is', () => {
@@ -128,6 +129,40 @@ test('FC6: the index\'s growth is current with the studio\'s strips - a strip re
   }
   const { grow } = measureGrowth(LOOKS, studioStrip);
   assert.deepEqual(grow, /** @type {any} */ (LOOKS).grow, 'stale: run node tools/forgeCanvas.mjs');
+});
+
+test('FC8: a record\'s frame stands its bare body\'s soles on the canvas\'s bottom row - the feet the depth names, under a tail - and the growth is measured so moved', async () => {
+  // the soles: the lowest row the depth names a foot, else the lowest opaque one
+  const colour = stripWith([[4, 5], [6, 7]]), depth = { ...colour, data: new Uint8Array(colour.data.length) };
+  depth.data[(5 * 10 + 4) * 4 + 2] = PART.footL;   // the foot at row 5; the tail (no part) at row 7, under it
+  assert.equal(solesOf(colour, depth, 10, 8)[0], 5);
+  assert.equal(solesOf(colour, null, 10, 8)[0], 7, 'no depth: the lowest opaque row');
+  assert.equal(solesOf(colour, depth, 10, 8)[1], -1, 'an empty cell');
+  const rec = { anim: 'walk', canvas: [6, 6], place: [3, 5] };
+  assert.equal(groundLift(rec, [5, 7], 6), 1, 'a row over the bottom: moved down one');
+  assert.equal(groundLift(rec, [5, 7], 8), -1, 'a row under it: up one');
+  assert.equal(groundLift({ ...rec, anim: 'death' }, [5, 7], 3), 0, 'a lying frame is laid by onGround');
+  assert.equal(groundLift(rec, [5, 7], -1), 0);
+  // the growth: a frame moved up one row needs one more row over the head
+  const anim = { frames: 1, cell: [10, 8], root: [5, 7] };
+  const looks = { bodies: { male: { anims: { idle: anim }, layers: { body: ['idle'], helm: ['idle'] } } },
+    looks: { 488: { body: 'male', weapon: 'axe', records: [{ anim: 'idle', view: 0, frames: 1, canvas: [6, 6], place: [3, 6] }] } } };
+  // the soles a row under the canvas, the helm on its top row
+  const strips = { 'forge/layers/male/body_idle.png': stripWith([[4, 7]]), 'forge/layers/male/helm_idle.png': stripWith([[4, 1]]) };
+  assert.deepEqual(measureGrowth(looks, (path) => strips[/** @type {keyof typeof strips} */ (path)] ?? null).grow, { 488: [[0, 1]] });
+  // the forge's own records: the mage walking away and the woman's walk, every frame on the ground
+  for (const [base, record] of [[486, 4], [487, 0], [399, 14]]) {
+    const cls = /** @type {any} */ (LOOKS.looks)[base], at = cls.records[record];
+    const bare = { body: cls.body, gear: [], weapon: 'none', dyes: {}, records: cls.records };
+    for (let frame = 0; frame < at.frames; frame++) {
+      const key = at.keys?.[frame] ?? frame;
+      const pic = await composeRecord(bare, base, record, at, key, async (p) => studioStrip(p), LOOKS);
+      let low = -1;
+      for (let y = pic.height - 1; y >= 0 && low < 0; y--) for (let x = 0; x < pic.width; x++) if (pic.data[(y * pic.width + x) * 4 + 3]) { low = y; break; }
+      assert.equal(low, pic.height - 1, `${base} record ${record} frame ${frame}: the soles on the bottom row`);
+      assert.equal(typeof recordLift(bare, at, key, LOOKS), 'number', 'its lift is known once composed');
+    }
+  }
 });
 
 test('FC7: the tool sets its key in the index as the forge\'s own sorted dump lays it out, the rest of the text untouched', () => {
