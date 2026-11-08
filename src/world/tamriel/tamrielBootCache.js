@@ -16,7 +16,7 @@
 // No IndexedDB, a blocked one, a store that fails: the boot builds as it always did, and keeps nothing.
 // ═══════════════════════════════════════════════════════════════════
 import { idbStore } from '../roadsCache.js';
-import { storeName } from '../../systems/offlineOnly.js'; // a preview build's databases apart from the live game's
+import { storeName } from '../offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** Moved whenever the trace's law (ui/tamrielTrace.js traceTamrielPicture), the relief's mask (tamrielRelief.js
  *  maskRelief) or the fit's (tamrielLand.js fitBayToPicture) moves - every kept continent is then built again. */

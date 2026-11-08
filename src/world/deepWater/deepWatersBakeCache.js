@@ -20,7 +20,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { idbStore } from '../roadsCache.js';
-import { storeName } from '../../systems/offlineOnly.js'; // a preview build's databases apart from the live game's
+import { storeName } from '../offlineOnly.js'; // a preview build's databases apart from the live game's
 import { fnv1a } from '../../formats/fnv1a.js';
 
 /** Bump when the bake's rules change shape. 2 (AUDIT TESA III E1-4): a coastal town's blend follows its outline (TOWN-SHAPES

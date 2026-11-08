@@ -14,7 +14,7 @@ import {
   offlineParams,
   prefixedStorage,
   ownStorage,
-} from '../../src/systems/offlineOnly.js';
+} from '../../src/world/offlineOnly.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

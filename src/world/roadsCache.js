@@ -30,7 +30,7 @@
 
 import { ROAD_DIALS } from './road/roadNetwork.js';
 import { landLayer } from './land/landLayer.js'; // FOUNDATION F4: the land's rows
-import { storeName } from '../systems/offlineOnly.js'; // a preview build's databases apart from the live game's
+import { storeName } from './offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** Bump when the generator changes shape. The dials are in the key on
  *  their own, so a tuned number does not need this.

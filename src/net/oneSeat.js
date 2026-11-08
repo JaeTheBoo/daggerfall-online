@@ -17,7 +17,7 @@
 //
 // Pure of the DOM: the channel class is handed in.
 
-import { storeName } from '../systems/offlineOnly.js'; // a preview build's tabs apart from the live game's
+import { storeName } from '../world/offlineOnly.js'; // a preview build's tabs apart from the live game's
 
 /** The channel every tab of this origin shares. */
 export const SEAT_CHANNEL = storeName('dagger.online.seat');

@@ -17,7 +17,7 @@ import { isTouchDevice } from '../ui/touch/touchDevice.js';   // TI3
 import { isEnhanced } from '../systems/uiSkin.js';   // FONT3: the asset picker's face follows the skin
 import { PIXEL_FONT_CSS } from '../ui/pixelifyFive.js';   // FONT3
 import { optionPath } from '../ui/settings/settingsMap.js';   // ORG2
-import { storeName } from '../systems/offlineOnly.js';   // a preview build's databases apart from the live game's
+import { storeName } from '../world/offlineOnly.js';   // a preview build's databases apart from the live game's
 
 const DB_NAME = storeName('project-dagger');
 const STORE = 'arena2';

@@ -136,7 +136,7 @@ At runtime `src/scenes/dataSource.js` resolves files from memory, then IndexedDB
 site a boot overlay asks once for the player's ARENA2 folder and keeps it in IndexedDB.
 
 A preview build is built with `VITE_OFFLINE_ONLY=1 npm run build` and served at `/preview/next/`, on the live game's
-origin. `src/systems/offlineOnly.js` holds the flag. The build plays offline only: the boot drops the `online`,
+origin. `src/world/offlineOnly.js` holds the flag. The build plays offline only: the boot drops the `online`,
 `realm`, `realmnew` and `server` keys from its URL, the account service and the relay resolve to no address, and the
 front menu shows a note where the Online door stands. It also keeps storage of its own, since a browser gives an origin
 one set: each localStorage and sessionStorage key, IndexedDB database, Cache Storage box and BroadcastChannel takes

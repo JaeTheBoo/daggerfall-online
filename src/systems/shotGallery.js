@@ -18,7 +18,7 @@
 // NEVER SILENT, NEVER LOSSY: a full gallery refuses the next shot and says so (`keepShot` answers 'full'); it never
 // drops the oldest on its own - a player's pictures are theirs to delete.
 
-import { storeName } from './offlineOnly.js'; // a preview build's databases apart from the live game's
+import { storeName } from '../world/offlineOnly.js'; // a preview build's databases apart from the live game's
 
 export const SHOT_DB = storeName('dagger-shots');
 export const SHOT_STORE = 'shots';

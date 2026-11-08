@@ -39,7 +39,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { privateRunOn, privateRunMinter } from './privateServer.js';   // a private run reaches no account service (serviceBase)
-import { OFFLINE_ONLY } from '../systems/offlineOnly.js';   // nor does a preview build (serviceBase)
+import { OFFLINE_ONLY } from '../world/offlineOnly.js';   // nor does a preview build (serviceBase)
 import { HANDLE_RE } from './handleShape.js';
 import { GUILD_RENAME_SILVER } from './guild/guildShopLaw.js';
 import { noteHallArms } from './guild/guildArmsBook.js';   // GUILD-SHOP: a hall's arms, read with its pieces   // GUILD-SHOP: a new name's price, in silver

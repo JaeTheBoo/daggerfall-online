@@ -30,7 +30,7 @@
 // localStorage THROWS under some privacy modes, and "no storage" must
 // read as null, never as a crash.
 
-import { ownStorage } from './offlineOnly.js'; // a preview build's keys apart from the live game's, on one origin
+import { ownStorage } from '../world/offlineOnly.js'; // a preview build's keys apart from the live game's, on one origin
 
 let _wrapped = null; // the shell bridge, wrapped once
 let _wrappedFrom = null;

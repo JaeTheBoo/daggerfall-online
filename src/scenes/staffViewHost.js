@@ -38,7 +38,7 @@ import { NAMEPLATE_DIST } from '../net/staffHook.js';
 import { projectToScreen } from '../player/tapRay.js';
 import { worldViewportRect } from '../ui/hud/hudLarge.js';
 import { multiply } from '../world/mat4.js';
-import { ownStorage } from '../systems/offlineOnly.js'; // a preview build's keys apart from the live game's
+import { ownStorage } from '../world/offlineOnly.js'; // a preview build's keys apart from the live game's
 import { STAFF_LINE, createStaffTags } from '../ui/staffTags.js';
 import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { createStaffFlatMapHost } from './staffFlatMapHost.js'; // STAFF-FLATMAP: Shift+N

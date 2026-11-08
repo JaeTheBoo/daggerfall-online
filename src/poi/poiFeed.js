@@ -27,7 +27,7 @@
 
 import { poiDocProblems, poiPixelId, poiPixelKey, POI_SHA_RE } from './poiLaw.js';
 import { idbStore } from '../world/roadsCache.js';
-import { storeName } from '../systems/offlineOnly.js'; // a preview build's databases apart from the live game's
+import { storeName } from '../world/offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** How often a playing game asks whether the approved set moved. */
 export const POI_FEED_POLL_MS = 60_000;
