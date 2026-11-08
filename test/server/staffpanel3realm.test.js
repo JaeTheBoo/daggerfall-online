@@ -12,7 +12,7 @@ import { standService } from '../accountDb.mjs';
 import { seatRealm, freshSave, recordOf, realmJoinAt, layRecord } from '../realmSeat.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import {
-  REALM_ROUTES, MOD_REALM, REALM_PAGE, EVIDENCE_KEEP_S, GAINS_KEEP_MS, HOME_WATCH, holdUrgency, takeOut, gainsRanked,
+  REALM_ROUTES, REALM_PAGE, EVIDENCE_KEEP_S, GAINS_KEEP_MS, HOME_WATCH, holdUrgency, takeOut, gainsRanked,
 } from '../../server-account/src/staffRealm.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { runCron, CRON_HOUR, HOUR_JOBS } from '../../server-account/src/cron.js';
@@ -94,17 +94,15 @@ async function stand() {
   return { ...s, raw, staff, admin, chief, asy, put, seat, row, staffFindings, audits };
 }
 
-test('STAFF-PANEL3-REALM: every door is listed among the staff panel\'s, none opens without a staff session, and each is an Admin\'s but a reported listing\'s pull and remove - a Moderator refused the rest and written down (mutant: the role check dropped)', async () => {
+test('STAFF-PANEL3-REALM: every door is listed among the staff panel\'s, none opens without a staff session, and each is an Admin\'s - a Moderator refused and written down (mutant: the role check dropped)', async () => {
   for (const r of REALM_ROUTES) assert.ok(STAFF_ROUTES.has(r), r);
   const s = await stand();
   for (const r of REALM_ROUTES) {
     assert.deepEqual(await s.staff(r, {}), { status: 401, body: { error: 'staff-session' } }, r);
-    const mod = await s.staff(r, { id: 'r00000000000000000000' }, s.asy.session);
-    if (MOD_REALM.includes(r)) assert.notEqual(mod.status, 403, `${r}: a Moderator's`);
-    else assert.deepEqual(mod, { status: 403, body: { error: 'staff-admin' } }, `${r}: a Moderator`);
+    assert.deepEqual(await s.staff(r, { id: 'r00000000000000000000' }, s.asy.session), { status: 403, body: { error: 'staff-admin' } }, `${r}: a Moderator`);
   }
   const refused = s.audits('refused');
-  assert.equal(refused.length, REALM_ROUTES.length - MOD_REALM.length);
+  assert.equal(refused.length, REALM_ROUTES.length);
   assert.ok(refused.every((a) => a.outcome === 'denied' && a.detail.need === 'admin'));
 });
 

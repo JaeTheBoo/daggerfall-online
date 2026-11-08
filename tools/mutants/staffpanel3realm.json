@@ -2,7 +2,7 @@
   {
     "name": "STAFF-PANEL3-REALM-role-check-dropped",
     "file": "server-account/src/staffRealm.js",
-    "old": "  if (who.role !== 'admin' && !MOD_REALM.includes(path)) {",
+    "old": "  if (who.role !== 'admin') {",
     "new": "  if (false) {",
     "why": "a Moderator opens every Admin door",
     "tests": [
