@@ -36,7 +36,6 @@ function rig(over = {}) {
     },
     players: () => ['Bran', 'Cat'],
     cities: () => ['Daggerfall', 'Mournhold'],
-    openForge: () => log.push(['forge']),
     startEvent: async (spec) => {
       log.push(['event', spec]);
       return { ok: true };
@@ -126,12 +125,9 @@ test('the window closes when the dev glyph goes', () => {
   assert.equal(r.host.isOpen(), false);
 });
 
-test('Teleport opens its popup: Open Map closes the window and opens the map, To Player goes to the one picked; Create Item opens the forge', () => {
+test('Teleport opens its popup: Open Map closes the window and opens the map, To Player goes to the one picked', () => {
   const r = rig();
   r.host.open();
-  r.dom.fire(r.btn('item'), 'click');
-  assert.deepEqual(r.log.at(-1), ['forge']);
-  assert.equal(r.host.isOpen(), true);
   r.dom.fire(r.btn('teleport'), 'click');
   assert.equal(r.popup('teleport').style.display, 'block', 'the popup, not the map at once');
   assert.equal(r.host.isOpen(), true);
@@ -197,17 +193,20 @@ test('Escape closes the top popup first, then the window, and the window listene
   assert.equal(r.dom.win.on.length, 0, 'closed by its X, the listener goes too');
 });
 
-test('a moderator: the six developer tools are greyed and do nothing, Invasion and Dragon Attack still open; a developer turned moderator loses their popups (mutants: a moderator tool lit; a greyed press run; the popups kept)', async () => {
+test('a moderator: the developer tools are greyed and do nothing, Invasion and Dragon Attack still open; a developer turned moderator loses their popups (mutants: a moderator tool lit; a greyed press run; the popups kept)', async () => {
   const r = rig();
   r.setGlyphs(['mod']);
   assert.equal(r.host.open(), true, 'a moderator opens the toybox');
-  for (const id of TOYBOX_DEV_ONLY) {
+  // Create Item has no button: the item maker is a Staff Panel page (Admins alone)
+  const shown = TOYBOX_DEV_ONLY.filter((id) => id !== 'item');
+  assert.equal(r.btn('item'), null, 'no Create Item button');
+  for (const id of shown) {
     assert.equal(r.btn(id).disabled, true, id);
     assert.equal(r.btn(id).attrs.title, TOYBOX_DEV_ONLY_TIP, id);
     r.dom.fire(r.btn(id), 'click');
   }
   // a page script that un-greys a button reaches the host's own refusal
-  for (const id of TOYBOX_DEV_ONLY) {
+  for (const id of shown) {
     r.btn(id).disabled = false;
     r.dom.fire(r.btn(id), 'click');
   }
@@ -226,5 +225,5 @@ test('a moderator: the six developer tools are greyed and do nothing, Invasion a
   d.host.refresh();
   assert.equal(d.host.isOpen(), true);
   assert.equal(d.popup('teleport').style.display, 'none');
-  assert.equal(d.btn('item').disabled, true);
+  assert.equal(d.btn('summon').disabled, true);
 });

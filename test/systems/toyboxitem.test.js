@@ -1,18 +1,13 @@
-// The toybox's item maker (src/systems/toybox/toyboxItem.js) and its grant as the game asks it (src/net/toyboxGrant.js):
-// every wearable piece listed, a spec checked and made by the game's own producers, the item maker's own lists for an
-// item, the special effects each piece may carry and how it carries them, the law's findings, and the grant's offline
-// and online arms.
+// The item maker (src/systems/toybox/toyboxItem.js): every wearable piece listed, a spec checked and made by the game's
+// own producers, the special effects each piece may carry and how it carries them, the ladder's marks, and the law's findings.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as TB from '../../src/systems/toybox/toyboxItem.js';
-import { toyboxGrant, toyboxGrantText, TOYBOX_GRANT_PATH } from '../../src/net/toyboxGrant.js';
-import { DEV_GRANT_PATH } from '../../server-account/src/devToybox.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
 import { itemFindings } from '../../src/systems/item/itemLaw.js';
 import { isBound } from '../../src/systems/item/itemBound.js';
 import { isAmmunition } from '../../src/systems/item/itemTemplates.js';
-import { primaryPickerList, hasItemMakerFlag, ITEM_MAKER_FLAGS } from '../../src/systems/enchantmentCatalogue.js';
 import * as SP from '../../src/systems/toybox/toyboxSpecial.js';
 import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
 import { setIdOf } from '../../src/systems/sigil/sigilSets.js';
@@ -20,6 +15,7 @@ import { SIGIL_SET_IDS, SIGIL_STAGES } from '../../src/systems/sigil/sigil.js';
 import { techniqueLineOf, powerOf } from '../../src/systems/loot/lootRarity.js';
 import { techniquesFor } from '../../src/combat/technique/techniqueRoster.js';
 import { validGildedMarks } from '../../src/systems/gilded.js';
+import { AETHERIC_RECORDS } from '../../src/systems/aetheric.js';
 
 const SWORD = { template: 120, material: 7 };
 
@@ -63,20 +59,8 @@ test('a spec out of its bounds is refused with its word', () => {
   assert.equal(no({ template: 120, enchantments: [{ type: 'ExtraSpellPts', param: 999 }] }), 'toybox-enchant');
 });
 
-test('the add lists are the item maker\'s for the piece, and the law has the last word', () => {
-  const sword = { template: 120, material: 9 };
-  const powers = TB.toyboxEnchantChoices(sword, true).map((c) => c.type);
-  assert.deepEqual(powers, primaryPickerList(true, { item: { group: 'Weapons', templateIndex: 120 } }));
-  const ring = TB.toyboxEnchantChoices({ template: 135 }, true).map((c) => c.type);
-  assert.ok(!ring.includes('PotentVs'), 'a weapon\'s power is not a ring\'s');
-  const sides = TB.toyboxEnchantChoices(sword, false);
-  assert.ok(sides.length && sides.every((c) => c.params.length), 'every side effect with a setting to take');
-  const single = powers.find((t) => !hasItemMakerFlag(t, ITEM_MAKER_FLAGS.AllowMultiplePrimaryInstances));
-  const onlyOne = { ...sword, enchantments: [{ type: single, param: TB.toyboxEnchantChoices(sword, true).find((c) => c.type === single).params[0].param }] };
-  assert.ok(!TB.toyboxEnchantChoices(onlyOne, true).some((c) => c.type === single), `${single}: one of a kind`);
-  const one = { ...sword, enchantments: [{ type: 'ExtraSpellPts', param: 0 }] };
-  const params = TB.toyboxParamChoices(one, true, 0);
-  assert.ok(params.length > 1 && params.some((p) => p.param === 0), 'its own setting among the others');
+test('the law has the last word on the item maker\'s rows', () => {
+  const one = { template: 120, material: 9, enchantments: [{ type: 'ExtraSpellPts', param: 0 }] };
   const made = TB.buildToyboxItem({ ...one, sideEffects: [{ type: 'ExtraWeight', param: -1 }] });
   assert.deepEqual(made.findings, []);
   assert.equal(made.item.enchantments.length, 2);
@@ -85,37 +69,6 @@ test('the add lists are the item maker\'s for the piece, and the law has the las
   const over = TB.buildToyboxItem(dagger);
   assert.ok(over.cost > over.power && over.findings.includes('enchantments'), 'past its power, the law finds it');
   assert.deepEqual(over.findings, itemFindings(over.item));
-});
-
-test('the grant offline: one\'s own pack takes the piece; another account and an unlawful piece are refused', async () => {
-  const pack = [];
-  const r = await toyboxGrant({ spec: { template: 135, bound: true }, target: null, online: false, addToPack: (i) => pack.push(i) });
-  assert.equal(r.ok, true);
-  assert.deepEqual(pack, [r.item]);
-  assert.equal(pack[0].bound, true);
-  assert.deepEqual(await toyboxGrant({ spec: { template: 135 }, target: 'Ann', online: false, addToPack: (i) => pack.push(i) }), { ok: false, error: 'toybox-offline-target' });
-  const bad = await toyboxGrant({ spec: { template: 113, material: 0, enchantments: ['ExtraSpellPts', 'RegensHealth', 'ImprovesTalents'].map((type) => ({ type, param: 0 })) }, target: null, online: false, addToPack: (i) => pack.push(i) });
-  assert.equal(bad.error, 'toybox-unlawful');
-  assert.equal(pack.length, 1);
-  assert.match(toyboxGrantText('toybox-offline-target'), /needs the server/);
-});
-
-test('the grant online: the route asked with the spec; one\'s own is claimed at once, another\'s waits in their post', async () => {
-  assert.equal(TOYBOX_GRANT_PATH, DEV_GRANT_PATH, 'the client and the service name one route');
-  const calls = [], claims = [];
-  const call = async (io, body) => {
-    calls.push(body);
-    return { ok: true, data: { ok: true, post: 'p'.repeat(24), item: { name: 'Ring' }, to: { self: body.to == null, name: body.to ?? 'Dev' } } };
-  };
-  const claim = async (id) => { claims.push(id); return { ok: true, item: { name: 'Ring', claimed: true } }; };
-  const mine = await toyboxGrant({ spec: { template: 135 }, target: '  ', online: true, io: {}, claim, call });
-  assert.deepEqual([calls[0].to, mine.ok, mine.item.claimed, claims], [null, true, true, ['p'.repeat(24)]]);
-  const theirs = await toyboxGrant({ spec: { template: 135 }, target: 'Ann', online: true, io: {}, claim, call });
-  assert.deepEqual([calls[1].to, theirs.ok, theirs.sent, claims.length], ['Ann', true, true, 1]);
-  const refused = await toyboxGrant({ spec: { template: 135 }, target: null, online: true, io: {}, call: async () => ({ ok: false, error: 'not-developer' }) });
-  assert.deepEqual(refused, { ok: false, error: 'not-developer' });
-  const unclaimed = await toyboxGrant({ spec: { template: 135 }, target: null, online: true, io: {}, claim: async () => ({ ok: false, error: 'busy' }), call });
-  assert.equal(unclaimed.error, 'claim', 'a claim that did not land: the piece waits in the mailbox');
 });
 
 const piece = (templateIndex, group) => ({ group, templateIndex });
@@ -149,7 +102,6 @@ test('special effects: the piece carries them as the game\'s own doors lay them,
   assert.deepEqual(techniqueLineOf(magic.item), { id: 'technique', param: 'leap', value: 10 });
   assert.equal(setIdOf(magic.item), 'malacath', 'a piece of the set its wearer counts');
   assert.equal(magic.item.sigil.xp, SIGIL_STAGES[2].xp);
-  assert.ok(SP.specialLines(magic.item).includes("Set: Malacath's Bulwark (Bright)"), 'and its stats say so');
   const lines = [{ kind: 'line', id: 'damage', value: 12 }, { kind: 'line', id: 'leech', value: 5 }, { kind: 'line', id: 'stat', param: 'agility', value: 6 }, { kind: 'line', id: 'skill', param: 18, value: 12 }];
   const rare = TB.buildToyboxItem({ ...SWORD, tier: 'rare', flavour: 0, special: lines });
   assert.deepEqual(rare.findings, [], JSON.stringify(rare.findings));
@@ -159,23 +111,16 @@ test('special effects: the piece carries them as the game\'s own doors lay them,
   assert.equal(powerOf(legend.item.legendary).name, 'Dragonsbane');
   const plate = TB.buildToyboxItem({ template: 102, material: 0, special: [{ kind: 'set', id: 'ruhn' }] });
   assert.deepEqual([plate.item.aetheric, plate.item.sigil.set, plate.findings], ['ruhn-warden-plate', 'ruhn', []], 'an Aetheric set makes its own piece');
-  assert.equal(SP.specialMaterial(piece(102, 'Armor'), [{ kind: 'set', id: 'ruhn' }]), plate.item.material, 'of its own make');
   const gun = TB.buildToyboxItem({ template: 130, material: 0, special: [{ kind: 'gilded', id: 'the-hourlock' }] });
   assert.deepEqual([gun.item.gilded, gun.findings], ['the-hourlock', []]);
   assert.ok(validGildedMarks(gun.item));
 });
 
-test('special effects the law refuses online: marked, granted offline as made, and the spec bounded', async () => {
+test('special effects the law refuses online, and the spec bounded', () => {
   const forged = { ...SWORD, special: [{ kind: 'line', id: 'damage', value: 8 }, { kind: 'set', id: 'ruhn' }] };
   const made = TB.buildToyboxItem(forged);
   assert.ok(made.findings.includes('sigil'), 'an Aetheric set on a piece that is not its record');
-  assert.deepEqual(made.baseFindings, [], 'the piece without it is lawful');
-  assert.deepEqual(TB.toyboxSpecialRefused(forged), [false, true]);
-  assert.deepEqual(TB.toyboxSpecialRefused({ ...SWORD, special: [{ kind: 'line', id: 'damage', value: 40 }] }), [true], 'a value past its tier\'s band');
-  const pack = [];
-  const r = await toyboxGrant({ spec: forged, target: null, online: false, addToPack: (i) => pack.push(i) });
-  assert.equal(r.ok, true, 'offline it goes in');
-  assert.equal(setIdOf(pack[0]), 'ruhn');
+  assert.equal(setIdOf(made.item), 'ruhn', 'the piece is made as asked; the law refuses it');
   const no = (spec) => TB.toyboxSpecOf(spec).error;
   assert.equal(no({ template: 135, special: [{ kind: 'line', id: 'damage', value: 5 }] }), 'toybox-special', 'a weapon\'s line on a ring');
   assert.equal(no({ template: 135, special: [{ kind: 'set', id: 'malacath' }] }), 'toybox-special');
@@ -197,4 +142,110 @@ test('A RARE WEAPON\'S BONUSES: the special effects offer a found Rare\'s lines 
   assert.deepEqual(own.findings, [], JSON.stringify(own.findings));
   assert.equal(own.item.enchantments.length, 2, 'the row moved, never doubled');
   assert.deepEqual([own.item.enchantments[0].type, own.item.enchantments[0].param, own.item.enchantments[0].enchantCost], [ENCHANTMENT_TYPES.PotentVs, 1, undefined], 'Potent vs Daedra first, the Rare\'s own');
+});
+
+// ── the ladder's marks: curse, Damned, Exalted, imprint, sockets, sigil, a record's own values ──
+const LEGEND = { template: 120, material: 7, special: [{ kind: 'legendary', id: 'wyrmbane' }] };
+const RARE = {
+  template: 120,
+  material: 7,
+  tier: 'rare',
+  flavour: 0,
+  special: [
+    { kind: 'line', id: 'damage', value: 12 },
+    { kind: 'line', id: 'stat', param: 'strength', value: 8 },
+    { kind: 'line', id: 'skill', param: 34, value: 12 },
+  ],
+};
+const DRAWBACK = { type: 25, param: 0 };
+const lawful = (spec) => {
+  const r = TB.buildToyboxItem(spec);
+  assert.equal(r.error, undefined);
+  assert.deepEqual(r.findings, [], JSON.stringify(spec));
+  return r.item;
+};
+
+test('a curse: a Rare takes a drawback and its extra line, and the law passes it', () => {
+  const item = lawful({ ...RARE, curse: DRAWBACK, extra: { id: 'stat', param: 'intelligence', value: 9 } });
+  assert.deepEqual(item.cursed, DRAWBACK);
+  assert.deepEqual(item.enchantments.at(-1), DRAWBACK, 'the drawback among the enchantments');
+  assert.deepEqual(item.affixes.at(-1), { id: 'stat', param: 'intelligence', value: 9 });
+  assert.ok(item.value > lawful(RARE).value, 'the line adds its worth');
+  const legend = lawful({ ...LEGEND, curse: DRAWBACK, extra: { id: 'stat', param: 'agility', value: 14 } });
+  assert.deepEqual(legend.cursed, DRAWBACK);
+});
+
+test('Damned: a Legendary weapon, its line at the top, the Health Leech drawback', () => {
+  const item = lawful({ ...LEGEND, damned: true, extra: { id: 'stat', param: 'agility', value: 15 } });
+  assert.equal(item.cursed.type, 21);
+  assert.equal(item.affixes.at(-1).value, 15);
+  const no = (spec) => TB.toyboxSpecOf({ ...LEGEND, ...spec }).error;
+  assert.equal(no({ damned: true, extra: { id: 'stat', param: 'agility', value: 14 } }), 'toybox-curse', 'not at the top');
+  assert.equal(no({ damned: true, curse: DRAWBACK, extra: { id: 'stat', param: 'agility', value: 15 } }), 'toybox-curse', 'never both');
+  assert.equal(TB.toyboxSpecOf({ template: 135, special: [{ kind: 'legendary', id: 'wyrmbane' }], damned: true }).error, 'toybox-special', 'a ring has no such record');
+});
+
+test('Exalted: a Legendary, one extra line in the top half of its band, never a record line', () => {
+  const item = lawful({ ...LEGEND, exalted: true, extra: { id: 'leech', value: 10 } });
+  assert.equal(item.exalted, true);
+  assert.deepEqual(item.affixes.at(-1), { id: 'leech', value: 10 });
+  const no = (spec) => TB.toyboxSpecOf({ ...LEGEND, ...spec }).error;
+  assert.equal(no({ exalted: true, extra: { id: 'leech', value: 7 } }), 'toybox-curse', 'the bottom half');
+  assert.equal(no({ exalted: true, extra: { id: 'damage', value: 40 } }), 'toybox-curse', 'a record line again');
+  assert.equal(no({ exalted: true }), 'toybox-curse', 'no extra line');
+  assert.equal(no({ extra: { id: 'leech', value: 10 } }), 'toybox-curse', 'an extra line with no mark');
+  assert.equal(TB.toyboxSpecOf({ ...RARE, exalted: true, extra: { id: 'leech', value: 7 } }).error, 'toybox-curse', 'a Rare is never Exalted');
+  assert.equal(TB.toyboxSpecOf({ template: 120, exalted: true, extra: { id: 'leech', value: 10 } }).error, 'toybox-curse', 'a piece of no tier');
+  assert.equal(no({ curse: { type: 25, param: 99 }, extra: { id: 'stat', param: 'agility', value: 14 } }), undefined);
+  assert.equal(TB.buildToyboxItem({ ...LEGEND, curse: { type: 25, param: 99 }, extra: { id: 'stat', param: 'agility', value: 14 } }).error, 'toybox-curse', 'a drawback setting the game never draws');
+});
+
+test('an imprint: a Rare takes the power of a Legendary its group and kind can use', () => {
+  assert.equal(lawful({ ...RARE, imprint: 'wyrmbane' }).imprint, 'wyrmbane');
+  assert.equal(TB.toyboxSpecOf({ ...RARE, imprint: 'no-such-record' }).error, 'toybox-imprint');
+  assert.equal(TB.toyboxSpecOf({ ...LEGEND, imprint: 'wyrmbane' }).error, 'toybox-imprint', 'Rare only');
+  assert.equal(TB.toyboxSpecOf({ template: 135, tier: 'rare', special: [{ kind: 'line', id: 'resist', param: 'fire', value: 20 }], imprint: 'wyrmbane' }).error, 'toybox-imprint', 'a sword record on a ring');
+});
+
+test('sockets: up to the piece\'s size, each empty or a gem, the gem\'s line as setGem writes it', () => {
+  const item = lawful({ ...RARE, sockets: ['ruby', 'empty'] });
+  assert.deepEqual(item.sockets, ['ruby', 'empty']);
+  assert.deepEqual(item.affixes.at(-1), { id: 'elemental', param: 'fire', value: 3, gem: 'ruby' });
+  assert.ok(lawful({ ...LEGEND, sockets: ['flawless-diamond'] }).affixes.at(-1).gem);
+  const no = (sockets, base = RARE) => TB.toyboxSpecOf({ ...base, sockets }).error;
+  assert.equal(no(['empty', 'empty', 'empty']), 'toybox-socket', 'a longsword holds two');
+  assert.equal(no(['topaz']), 'toybox-socket', 'a gem the game does not know');
+  assert.equal(no('ruby'), 'toybox-socket');
+  assert.equal(no(['empty', 'empty'], { template: 120, special: [{ kind: 'line', id: 'damage', value: 12 }] }), 'toybox-socket', 'a Magic weapon holds one');
+  assert.equal(TB.toyboxSpecOf({ template: 120, sockets: ['empty'] }).error, 'toybox-socket', 'a piece of no tier');
+});
+
+test('a sigil\'s party and xp, inside the sigil law\'s bounds', () => {
+  const spec = { template: 120, material: 7, special: [{ kind: 'line', id: 'damage', value: 8 }, { kind: 'blow', id: 'sigil', value: 5 }] };
+  const item = lawful({ ...spec, sigil: { party: 3, xp: 5000 } });
+  assert.deepEqual([item.sigil.party, item.sigil.xp, item.sigil.power], [3, 5000, 5]);
+  const no = (sigil) => TB.toyboxSpecOf({ ...spec, sigil }).error;
+  assert.equal(no({ party: 0, xp: 0 }), 'toybox-sigil');
+  assert.equal(no({ party: 9, xp: 0 }), 'toybox-sigil');
+  assert.equal(no({ party: 1, xp: -1 }), 'toybox-sigil');
+  assert.equal(no({ party: 1, xp: SIGIL_STAGES.at(-1).xp + 1 }), 'toybox-sigil');
+  assert.equal(TB.toyboxSpecOf({ template: 120, sigil: { party: 1, xp: 0 } }).error, 'toybox-sigil', 'a piece with no sigil');
+});
+
+test('an Aetheric piece takes its sigil\'s party and xp', () => {
+  const rec = AETHERIC_RECORDS.find((r) => r.group === 'Armor');
+  const item = lawful({ template: rec.templateIndex, special: [{ kind: 'set', id: rec.set }], sigil: { party: 4, xp: 12500 } });
+  assert.deepEqual([item.rarity, item.sigil.party, item.sigil.xp], ['aetheric', 4, 12500]);
+});
+
+test('a Legendary\'s own lines can roll below their record\'s value', () => {
+  const full = lawful(LEGEND);
+  const item = lawful({ ...LEGEND, recordValues: [10, 5, 3] });
+  assert.deepEqual(item.affixes.slice(0, 3).map((l) => l.value), [10, 5, 3]);
+  assert.ok(item.value < full.value, 'a smaller line is worth less');
+  const no = (recordValues, base = LEGEND) => TB.toyboxSpecOf({ ...base, recordValues }).error;
+  assert.equal(no([10, 5]), 'toybox-record', 'one line short');
+  assert.equal(no([36, 5, 3]), 'toybox-record', 'past the record\'s value');
+  assert.equal(no([0, 5, 3]), 'toybox-record');
+  assert.equal(no([1], RARE), 'toybox-record', 'a Rare has no record');
 });

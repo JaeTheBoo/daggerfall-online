@@ -1,35 +1,29 @@
-// The toybox's grant (server-account/src/devToybox.js): a developer's own game session sends a piece the window made, as
-// a piece of the server's post, to their own account or another's. A non-developer and a guest are refused, a piece the
-// item law finds is refused (a special effect's too), a bound piece is lawful, and a live character's record is never
-// seized: the piece waits in the post and its own session claims it under its own lease.
+// The item maker's grant (server-account/src/devToybox.js grantItem): a staff member sends a piece the maker made, as a
+// piece of the server's post, to their own account or another's. A guest target is refused, a piece the item law finds is
+// refused (a special effect's too), a bound piece is lawful, and a live character's record is never seized: the piece
+// waits in the post and its own session claims it under its own lease. The panel's door: staffitemmaker.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { seatRealm, recordOf } from '../realmSeat.mjs';
-import { ROUTES, OPEN_ROUTES } from '../../server-account/src/service.js';
-import { DEV_GRANT_PATH, DEV_GRANT_BATCH, DEV_GRANT_ACT, DEV_GRANT_BODY, devGrantSubject } from '../../server-account/src/devToybox.js';
+import { grantItem, DEV_GRANT_BATCH, DEV_GRANT_ACT, DEV_GRANT_BODY, devGrantSubject } from '../../server-account/src/devToybox.js';
 import { POST_BATCH_RE, POST_BODY_MAX, POST_SENDER } from '../../src/net/postLaw.js';
 
-const grant = (svc, who, body) => svc.call(DEV_GRANT_PATH, body, who.secret);
+/** The grant as the panel's door asks it, answered as `{ status, body }`. */
+const grant = async (svc, who, body, role = 'admin') => {
+  const actor = svc.env.DB._raw.prepare('SELECT * FROM players WHERE id = ?').get(who.id);
+  const r = await grantItem({ db: svc.env.DB, nowS: Math.floor(Date.now() / 1000), rand: (b) => globalThis.crypto.getRandomValues(b) }, actor, role, body);
+  const status = 'error' in r ? (r.error === 'no-player' ? 404 : 400) : 200;
+  return { status, body: r };
+};
 const posts = (svc, who) => svc.env.DB._raw.prepare('SELECT id, batch, sender, subject, body, item FROM server_post WHERE to_id = ?').all(who.id);
 const audits = (svc) => svc.env.DB._raw.prepare('SELECT actor, act, target, detail, outcome FROM staff_audit WHERE act = ?').all(DEV_GRANT_ACT);
 const LONGSWORD = { template: 120, material: 7 };
 
-test('the route is listed behind a session, and its words fit the post', () => {
-  assert.ok(ROUTES.has(DEV_GRANT_PATH) && !OPEN_ROUTES.has(DEV_GRANT_PATH));
+test('the grant\'s words fit the post', () => {
   assert.match(DEV_GRANT_BATCH + 'a'.repeat(24), POST_BATCH_RE);
   assert.ok(DEV_GRANT_BODY.length <= POST_BODY_MAX);
   assert.ok(devGrantSubject('x'.repeat(200)).length <= 80);
-});
-
-test('a guest and a player who is not a developer are refused, and nothing is written', async () => {
-  const svc = await standService({ DEVELOPER_HANDLES: 'Dev' });
-  const g = await svc.guest();
-  const ann = await svc.registered('Ann');
-  assert.deepEqual(await grant(svc, g, { spec: LONGSWORD }), { status: 403, body: { error: 'not-developer' } });
-  assert.deepEqual(await grant(svc, ann, { spec: LONGSWORD }), { status: 403, body: { error: 'not-developer' } });
-  assert.equal(svc.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM server_post').get().n, 0);
-  assert.equal((await svc.call(DEV_GRANT_PATH, { spec: LONGSWORD })).status, 401, 'no session, no door');
 });
 
 test('an unlawful piece and a bad spec are refused and audited as failed', async () => {
@@ -106,10 +100,11 @@ test('to another account: one playing now and one away each find it waiting in t
   assert.deepEqual(await grant(svc, dev, { spec: LONGSWORD, to: 42 }), { status: 400, body: { error: 'body' } });
 });
 
-test('a moderator is refused as a player is: Create Item is for developers alone, and nothing is written', async () => {
+test('a moderator\'s grant: the audit row names the moderator role', async () => {
   const svc = await standService({ DEVELOPER_HANDLES: 'Dev', MODERATOR_HANDLES: 'Moira' });
   const mo = await svc.registered('Moira');
-  assert.deepEqual(await grant(svc, mo, { spec: LONGSWORD }), { status: 403, body: { error: 'not-developer' } });
-  assert.equal(posts(svc, mo).length, 0);
-  assert.equal(audits(svc).length, 0);
+  const r = await grant(svc, mo, { spec: LONGSWORD }, 'moderator');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const row = svc.env.DB._raw.prepare('SELECT actor, role, outcome FROM staff_audit WHERE act = ?').all(DEV_GRANT_ACT).at(-1);
+  assert.deepEqual([row.actor, row.role, row.outcome], [mo.id, 'moderator', 'ok']);
 });

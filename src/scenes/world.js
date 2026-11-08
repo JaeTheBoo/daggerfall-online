@@ -18889,7 +18889,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // the developer's toybox (scenes/toyboxWorld.js): /toybox in the chat, or the / key in offline play
   const toybox = createToyboxWorld({ glyphs: staffGlyphs, online: () => online, storage: appStorage, worldLink: () => chatLinks?.get('world') ?? null,
     summon: (name, say) => staffPull.command(name, say), teleportToPlayer: (name, say) => { teleportToStaffPlayer(name).then((who) => say(staffTpLine(who))).catch((e) => say(String(e?.message ?? e))); }, openTeleport: () => { const win = openTeleportMap({ confirmLabel: 'Teleport' }); if (win) townTalk.showOverlay(win); },
-    addToPack: (item) => takeGateSpoil({ kind: 'item', item }), postBox: () => postBox, deliver: (sev, room) => raidRelayWord({ k: 'sev', sev }, room),
+    deliver: (sev, room) => raidRelayWord({ k: 'sev', sev }, room),
     playerName: () => playerEntity.name ?? '', audio: () => audio, relayNowMs: () => Date.now() + _sharedOffsetMs });
   // RENOWN1: WHAT THIS CHARACTER EARNS (RENOWN-CHAR: its own track again) - online only (the tracker is never built offline, and earns only while a session
   // exists). A foe pays when it dies within RENOWN_ASSIST_MS of my own blow, whoever struck last (net/renownTracker.js - the one rule every kill door agrees

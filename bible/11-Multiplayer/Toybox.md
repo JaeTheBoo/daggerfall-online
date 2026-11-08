@@ -30,7 +30,6 @@ Toggles stay lit while on. Summon is greyed offline, because no other player is 
 | Ghost | unseen by every player but developers and moderators; drawn faint on their own screen and to staff |
 | Teleport | a popup: Open Map is the world map as a portal stone opens it, its button "Teleport" and the arrival instant; To Player goes to where a named online player stands (`/tp @player`'s path), greyed offline |
 | Summon | brings a named online player in front of the developer (`/tpa`'s path); an admin's or the Shadow Fang's alone |
-| Create Item | the forge: any wearable piece, its fields, special effects, enchantments and side effects, granted to a pack |
 | Invasion | stages a siege of a city by a family of foes |
 | Dragon Attack | calls the world's Dwarven Dragon down on a city |
 
@@ -39,21 +38,25 @@ glyph. While on, its poses, its place in rosters and counts, and its joins and l
 hold `dev` or `mod`. Everyone else sees a leave when it turns on and a join when it turns off. The hub's search and
 World list, chat channels and friends' presence do not hide a ghost yet.
 
-**Create Item** (`src/ui/toybox/itemForge.js`, `src/systems/toybox/toyboxItem.js`). The editable fields are the ones a
-piece carries: material, condition, weight, value, name, special effects, enchantments, side effects and Soulbound.
-Damage and armour follow from the template and material, shown and not typed. The enchantment list is the item maker's
-own for that piece. Online, `/v1/dev/item/grant` (`server-account/src/devToybox.js`) takes a developer's game session alone,
-mints the piece, holds it to the item law and sends it as server post; a grant to oneself is claimed at once, another
-account's waits in its mailbox. Offline the piece goes straight into the pack, and another account is refused. The
-found-item banner shows with a moving rainbow border and the delve puzzle's fanfare.
+**Item Maker.** Not in the toybox: it is a page of the Staff Panel for Admins alone (a Moderator is refused)
+(`server-account/src/staffItemMaker.js`). `/v1/staff/maker/catalogue` serves the form's tables from the game's own data
+(`src/systems/toybox/toyboxMakerCatalogue.js`). `/v1/staff/maker/make` previews a piece, or with `confirm: true` sends it
+to a player's post through `grantItem` (`server-account/src/devToybox.js`). Each grant is audited as `toybox-give`, door
+`panel`, and a refusal is audited as failed. One maker mints every piece: `buildToyboxItem`
+(`src/systems/toybox/toyboxItem.js`). It uses the game's own producers and holds the piece to the item law. A piece the
+law finds is refused.
 
-**Special Effects** (`src/systems/toybox/toyboxSpecial.js`) stands above Enchantments. Set bonuses: any set's
+
+**Special Effects** (`src/systems/toybox/toyboxSpecial.js`) are laid as the loot doors lay them. Set bonuses: any set's
 membership at a chosen stage; an Aetheric set whose record is this template makes that record. Special moves: the
 family's techniques, and the Legendary and Gilded records the piece may be. Special effects: the bonuses a found Rare
-of its group can roll, at a Rare's range, and a weapon's Sigil. A piece with them and no record is a Rare. Its own
-enchantment is the first Enchantments row a found Rare carries; with none, the law refuses it online. Each is laid as
-the loot doors lay it. The stats and the law's findings show live: a row the law refuses is marked Offline only.
-Online it blocks the grant; offline the piece goes in as made.
+of its group can roll, and a weapon's Sigil. A piece with them and no record is a Magic piece, or a Rare when asked.
+
+**Ladder marks** (`src/systems/toybox/toyboxExtras.js`). A curse (a Rare or a Legendary) or Damned (a Legendary weapon)
+brings a drawback and one extra number line. Exalted (a Legendary) brings one extra line. The extra line is in the top
+half of its tier's band and never repeats a held line. An imprint (a Rare) is a Legendary's power the piece can use.
+Sockets hold up to the piece's size, each empty or a gem. A sigil takes a party and xp inside the sigil law's bounds. A
+Legendary's own lines may be set below their record's value.
 
 **Invasion and Dragon Attack** are staff events the toybox stages through `/v1/dev/event`
 (`server-account/src/devEvents.js`), or through the local runner offline (`src/systems/toybox/localToyboxEvents.js`).
@@ -96,11 +99,11 @@ guards by, so a stray swing is no Assault or Murder and calls no watch. A natura
 ## Rules
 
 - Developers and moderators only; the relay and the account service each check the glyph again. A moderator has
-  Invasion and Dragon Attack alone, within the day's allowance. Summon and To Player keep their own rules
-  (`staffPullAllowed`, `isStaff` in `src/net/`), which leave a moderator out.
+  Invasion and Dragon Attack alone, within the day's allowance; Invincible, No-Clip, Ghost, Teleport and Summon are
+  greyed for them (`TOYBOX_DEV_ONLY`). A moderator's chat `/tp` and `/tpa` keep their own rules (`mayTeleport`).
 - The moderator who staged an event gets no reward from it.
-- Every grant and every staged event writes a staff audit row.
-- Online, a granted piece passes the item law. Offline, only its special effects may be what the law refuses.
+- Every staged event writes a staff audit row. Every item grant (Staff Panel only) writes one too, refusals included.
+- A granted piece passes the item law; a piece the law finds is refused.
 
 ## Code and tests
 
@@ -112,8 +115,8 @@ guards by, so a stray swing is no Assault or Murder and calls no watch. A natura
 - `src/systems/dragon/calledDragons.js`, `src/systems/dragon/localDragonFights.js` - a Dragon Attack as the world dragon,
   and its fight offline
 - `src/scenes/toyboxHost.js`, `src/scenes/toyboxWorld.js` - the window's host and its wiring into the world
-- `src/ui/toybox/`, `src/ui/offlineCommandBar.js` - the window, popups, forge and the offline bar
-- `src/systems/toybox/toyboxItem.js`, `src/systems/toybox/toyboxSpecial.js` - the forge's pure maker and its special
-  effects (`test/systems/toyboxitem.test.js`, `test/ui/itemforge.test.js`)
+- `src/ui/toybox/`, `src/ui/offlineCommandBar.js` - the window, popups and the offline bar
+- `src/systems/toybox/toyboxItem.js`, `src/systems/toybox/toyboxSpecial.js` - the item maker and its special
+  effects (`test/systems/toyboxitem.test.js`)
 - `test/scenes/toyboxworld.test.js`, `test/scenes/toyboxhost.test.js`, `test/server/staffghost.test.js`,
   `test/server/devtoybox.test.js`, `test/server/toyboxevent_relay.test.js`, `test/server/toyboxunrewarded.test.js`, `test/systems/toyboxdragon_local.test.js`, `test/server/dragon_called_relay.test.js`

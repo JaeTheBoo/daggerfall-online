@@ -5,7 +5,11 @@
 import { PIXEL_FONT_CSS, PIXEL_TEXT_SHADOW } from '../pixelifyFive.js';
 import { STAFF_TAG_COLORS } from '../staffTags.js';
 import { capturePointer, releasePointer } from '../pointerCapture.js';
-import { TOYBOX_OPTIONS, TOYBOX_ONLINE_ONLY, TOYBOX_DEV_ONLY, TOYBOX_DEV_ONLY_TIP } from '../../systems/toybox/toyboxLaw.js';
+import { TOYBOX_OPTIONS as LAW_OPTIONS, TOYBOX_ONLINE_ONLY, TOYBOX_DEV_ONLY, TOYBOX_DEV_ONLY_TIP } from '../../systems/toybox/toyboxLaw.js';
+
+// The law's 'item' entry has no button: the item maker is a Staff Panel page. The law file is in the relay's bundle, so
+// the entry stays there until a relay version is due.
+const TOYBOX_OPTIONS = LAW_OPTIONS.filter((option) => option.id !== 'item');
 
 export const TOYBOX_PANEL_CSS =
   `position:fixed;z-index:37;box-sizing:border-box;${PIXEL_FONT_CSS}font-size:13px;color:${STAFF_TAG_COLORS.plain};` +

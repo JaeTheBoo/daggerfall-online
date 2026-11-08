@@ -515,8 +515,6 @@ export const ROUTES = new Set([
   // CUSTOMS-PASS: a developer grants one account one character through
   // customs - the same wall, the developers' list alone.
   '/v1/mod/customs-pass',
-  // The toybox's grant: a developer's game session sends a piece it made through the server's post (devToybox.js)
-  '/v1/dev/item/grant',
   // The toybox's events: a developer's game session stages an invasion or a dragon attack (devEvents.js)
   '/v1/dev/event',
   // INT6: the review of the judge's verdicts - the same wall, the developers' list alone (review.js)
@@ -908,6 +906,8 @@ export const ROUTES = new Set([
   // STAFF-EVENT: a staff event staged, ended or its mini boss called, and the events with their meters (staffEvents.js)
   '/v1/staff/event',
   '/v1/staff/events',
+  '/v1/staff/maker/catalogue',
+  '/v1/staff/maker/make',
   // STAFF-PANEL5-FEEDS: the relay's counts - Network bursts, Monster watch and its Flag, the bot check's Reactions and
   // their keeping (staffNet.js, staffMonsters.js, staffReactions.js); and the relay's net feed in, by its signature
   '/v1/staff/net',

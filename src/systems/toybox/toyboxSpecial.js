@@ -10,22 +10,19 @@ import {
   AFFIX_IDS,
   AFFIX_RANGES,
   RARE_FLAVOURS,
-  RARITIES,
   kindParams,
   legendariesFor,
   powerOf,
   powerFits,
-  powerLine,
   rarityName,
   affixesWorth,
-  affixLabel,
   rareEnchantWorth,
 } from '../loot/lootRarity.js';
 import { techniquesFor, techniqueById, techniqueBrief } from '../../combat/technique/techniqueRoster.js';
-import { AETHERIC_RECORDS, aethericMaterial, mintAetheric } from '../aetheric.js';
+import { AETHERIC_RECORDS, mintAetheric } from '../aetheric.js';
 import { GILDED_RECORDS, mintGilded } from '../gilded.js';
 import { SIGIL_SETS, SET_STAGE_MAX, setById, setPieceKind } from '../sigil/sigilSets.js';
-import { SIGIL_BANDS, SIGIL_POWER_MAX, SIGIL_STAGES, SIGIL_SET_IDS, sigilRank } from '../sigil/sigil.js';
+import { SIGIL_BANDS, SIGIL_POWER_MAX, SIGIL_STAGES, SIGIL_SET_IDS } from '../sigil/sigil.js';
 import { SKILL_NAMES } from '../skills.js';
 import { ENCHANTMENT_TYPES } from '../../formats/magicDef.js';
 import { enchantmentName, enchantmentParamName } from '../enchantmentCatalogue.js';
@@ -147,14 +144,6 @@ export function specialRecord(piece, special) {
   }
   return null;
 }
-/** The material a record fixes, or undefined. @param {Piece} piece @param {SpecialEntry[]} special */
-export function specialMaterial(piece, special) {
-  const found = specialRecord(piece, special);
-  if (found?.kind === 'aetheric') return aethericMaterial(/** @type {any} */ (found.rec));
-  if (found?.kind === 'gilded') return /** @type {any} */ (found.rec).material;
-  return undefined;
-}
-
 /**
  * A SPEC'S SPECIAL EFFECTS READ AND CHECKED for its piece: `special` (each entry the piece may carry, no key twice, one
  * record at most), `tier` ('magic' or 'rare', for a piece of no record) and a Rare's `flavour` (its place in
@@ -199,9 +188,9 @@ export function mintSpecialRecord(piece, special) {
  * (its name, its lines, a Rare's or a Legendary's own enchantment ahead of the item maker's rows), the chosen lines after
  * a record's own, a technique line last, the sigil a set or a blow writes, and the price the lines add. A record's piece
  * comes minted (mintSpecialRecord); its lines are added after its own.
- * @param {any} item @param {Piece} piece @param {{ special: SpecialEntry[], tier?: string, flavour?: number }} chosen
+ * @param {any} item @param {Piece} piece @param {{ special: SpecialEntry[], tier?: string, flavour?: number, recordValues?: number[] }} chosen
  */
-export function laySpecial(item, piece, { special, tier = 'magic', flavour = undefined }) {
+export function laySpecial(item, piece, { special, tier = 'magic', flavour = undefined, recordValues = undefined }) {
   if (!special.length) return item;
   const found = specialRecord(piece, special);
   const lines = special
@@ -216,7 +205,7 @@ export function laySpecial(item, piece, { special, tier = 'magic', flavour = und
     item.rarity = 'legendary';
     item.legendary = rec.id;
     item.name = rec.name;
-    const signature = rec.affixes.map((/** @type {any} */ line) => ({ ...line }));
+    const signature = rec.affixes.map((/** @type {any} */ line, /** @type {number} */ i) => ({ ...line, value: recordValues?.[i] ?? line.value }));
     item.affixes = [...signature, ...lines];
     added = item.affixes;
     own = rec.enchantment ?? null;
@@ -320,69 +309,5 @@ export function specialChoices(piece, held = []) {
     const does = `+${SIGIL_BANDS.magic[0]}-${SIGIL_POWER_MAX}% damage at Ascendant, as it grows with Renown. Works online only.`;
     out.push({ section: 'effects', kind: 'blow', id: 'sigil', name: 'Sigil', does, params: STAGES, band: SIGIL_BANDS, max: SIGIL_POWER_MAX });
   }
-  return out;
-}
-
-/** The settings one held entry may change to: its own and every one no other entry holds. @param {Piece} piece
- *  @param {SpecialEntry[]} held @param {number} at */
-export function specialParams(piece, held, at) {
-  const entry = held[at];
-  if (!entry) return null;
-  if (entry.kind === 'set' || entry.kind === 'blow') return STAGES;
-  if (entry.kind !== 'line') return null;
-  const all = kindParams(entry.id, piece);
-  if (!all) return null;
-  const taken = new Set(held.filter((_, i) => i !== at).map(keyOf));
-  return all.filter((param) => !taken.has(`line:${entry.id}:${param}`)).map((param) => ({ param, label: paramLabel(entry.id, param) }));
-}
-
-/** One held entry as its row names it: `{ name, does, band, max }`. @param {Piece} piece @param {SpecialEntry} entry */
-export function specialView(piece, entry) {
-  switch (entry.kind) {
-    case 'line': {
-      const band = /** @type {any} */ (AFFIX_RANGES)[entry.id];
-      return { name: LINE_NAMES[/** @type {keyof typeof LINE_NAMES} */ (entry.id)] ?? entry.id, does: affixLabel(entry), band, max: band.legendary[1] };
-    }
-    case 'technique':
-      return { name: techniqueById(entry.id)?.name ?? entry.id, does: techniqueBrief(entry.id, entry.value ?? 0), band: AFFIX_RANGES.technique, max: AFFIX_RANGES.technique.legendary[1] };
-    case 'blow':
-      return { name: 'Sigil', does: `+${entry.value}% damage at Ascendant. Works online only.`, band: SIGIL_BANDS, max: SIGIL_POWER_MAX };
-    case 'set': {
-      const set = setById(entry.id);
-      const rec = aethericRecordOf(piece, entry.id);
-      const does = `${rec ? `Makes this piece ${rec.name}. ` : ''}Sets only work online.`;
-      return { name: set?.name ?? entry.id, does, band: null, max: null };
-    }
-    default: {
-      const found = specialRecord(piece, [entry]);
-      const power = powerOf(entry.id);
-      return { name: power?.name ? `${power.name} (${/** @type {any} */ (found?.rec)?.name ?? entry.id})` : entry.id, does: power?.text ?? '', band: null, max: null };
-    }
-  }
-}
-
-/** The tier whose band a held entry's value is read against. @param {Piece} piece @param {SpecialEntry[]} special
- *  @param {string} [tier] */
-export function specialBandTier(piece, special, tier = 'magic') {
-  return specialRecord(piece, special) ? 'legendary' : tier;
-}
-
-/** THE STATS' LINES for a piece's special effects, as its card would say them: its tier, its lines, its own
- *  enchantment, its power and its sigil. [] for a piece of no tier. @param {any} item */
-export function specialLines(item) {
-  const tier = /** @type {any} */ (RARITIES)[item?.rarity];
-  if (!tier || item.rarity === 'common' || item.rarity === 'artifact') return [];
-  const out = [`Tier: ${tier.label}`];
-  for (const line of item.affixes ?? []) {
-    const label = affixLabel(line);
-    if (label) out.push(label);
-  }
-  const own = Array.isArray(item.enchantments) ? item.enchantments.find((row) => row && row.enchantCost === undefined) : null;
-  if (own) out.push(`Enchantment: ${rowName(own)}`);
-  const power = powerOf(item.legendary ?? item.gilded ?? null);
-  if (power) out.push(powerLine(power));
-  const set = setById(item.sigil?.set);
-  if (set) out.push(`Set: ${set.name} (${SIGIL_STAGES[sigilRank(item.sigil)].name})`);
-  if (item.sigil?.power !== undefined) out.push(`Sigil: +${item.sigil.power}% at Ascendant`);
   return out;
 }
