@@ -117,8 +117,8 @@ test('FC5: the renderer keeps an uploaded picture\'s quad on its texture, for ev
   assert.equal(r.drawnQuad('487_3#0'), null);
   assert.equal(r.drawnQuad('487_9#9'), null, 'nothing uploaded: none');
   const src = readFileSync(join(root, 'src/render/renderer.js'), 'utf8'), shadows = readFileSync(join(root, 'src/render/shadowPass.js'), 'utf8');
-  assert.match(src, /const q = this\._quadArt\?\.get\(tex\);[^\n]*\n\s*const w = q \? b\.size\.w \* q\[0\]/, 'the main pass draws it that big');
-  assert.match(shadows, /const q = f\.quadArt\?\.get\(tex\);[^\n]*\n\s*const w = q \? b\.size\.w \* q\[0\]/, 'and it casts that big');
+  assert.match(src, /const grow = this\._quadArt\?\.get\(tex\);[^\n]*\n\s*const w = grow \? b\.size\.w \* grow\[0\]/, 'the main pass draws it that big');
+  assert.match(shadows, /const grow = f\.quadArt\?\.get\(tex\);[^\n]*\n\s*const w = grow \? b\.size\.w \* grow\[0\]/, 'and it casts that big');
   assert.match(src, /quadArt: this\._quadArt/, 'the shadow pass is handed the table');
 });
 

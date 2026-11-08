@@ -9086,8 +9086,8 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
         this.stats.texBinds += 2;
         lastKey = key;
       }
-      const q = this._quadArt?.get(tex);   // a forge picture stands bigger than its record, its feet and middle where the record's are
-      const w = q ? b.size.w * q[0] : b.size.w, h = q ? b.size.h * q[1] : b.size.h;
+      const grow = this._quadArt?.get(tex);   // a forge picture stands bigger than its record, its feet and middle where the record's are
+      const w = grow ? b.size.w * grow[0] : b.size.w, h = grow ? b.size.h * grow[1] : b.size.h;
       if (w !== lastW || h !== lastH) { gl.uniform2f(this.bbUSize, w, h); lastW = w; lastH = h; }   // PERF-EXT11
       const o = b.origin || ZERO_ORIGIN;
       if (o[0] !== lastOx || o[1] !== lastOy || o[2] !== lastOz) { gl.uniform3f(this.bbUOrigin, o[0], o[1], o[2]); lastOx = o[0]; lastOy = o[1]; lastOz = o[2]; }   // PERF-EXT11

@@ -2946,8 +2946,8 @@ export class ShadowPass {
             rightOx = o[0]; rightOz = o[2];
           }
           if (o[0] !== lastOx || o[1] !== lastOy || o[2] !== lastOz) { gl.uniform3f(P.bb.origin, o[0], o[1], o[2]); lastOx = o[0]; lastOy = o[1]; lastOz = o[2]; }   // PERF-EXT11
-          const q = f.quadArt?.get(tex);   // a forge picture casts as big as it is drawn (renderer.js _quadArt)
-          const w = q ? b.size.w * q[0] : b.size.w, h = q ? b.size.h * q[1] : b.size.h;
+          const grow = f.quadArt?.get(tex);   // a forge picture casts as big as it is drawn (renderer.js _quadArt)
+          const w = grow ? b.size.w * grow[0] : b.size.w, h = grow ? b.size.h * grow[1] : b.size.h;
           if (w !== lastW || h !== lastH) { gl.uniform2f(P.bb.size, w, h); lastW = w; lastH = h; }   // PERF-EXT11
           const sw = swayShare(b, law);   // WINDFALL1: the mod's mask under its law
           if (sw !== lastSway) { gl.uniform1f(P.bb.sway, sw); lastSway = sw; }
