@@ -85,7 +85,8 @@ export const ridingLook = (mode, look) => (mode === TRANSPORT_MODES.Horse ? hors
 export async function loadRidingArt(getBytes, palette, renderer, mode, look = 0, forge = {}) {
   const fileName = ridingTextureName(mode);
   const c = ridingLook(mode, look);
-  if (mode === TRANSPORT_MODES.Horse) {   // the forge's ride where it loads (horse/rideForge.js); `forge`: its doors
+  if (mode === TRANSPORT_MODES.Horse) {
+    // the forge's ride where it loads (horse/rideForge.js); `forge`: its doors
     const forged = await loadRideForgeArt(palette, renderer, c, forge);
     if (forged) return forged;
   }

@@ -28,7 +28,9 @@ export const rideForgeFiles = () =>
 
 /** A forged frame's bytes, fetched from the build beside the page. */
 async function fetchRideFrame(file) {
-  const response = await fetch(new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href);
+  const response = await fetch(
+    new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href,
+  );
   if (!response.ok) throw new Error(`${file}: ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -40,14 +42,20 @@ async function fetchRideFrame(file) {
  * the doors a test comes through.
  * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], gaits: Record<string, any[]>, look: number, records: string[] } | null>}
  */
-export async function loadRideForgeArt(palette, renderer, look = 0, { fetchArt = fetchRideFrame, decode = decodePng } = {}) {
+export async function loadRideForgeArt(
+  palette,
+  renderer,
+  look = 0,
+  { fetchArt = fetchRideFrame, decode = decodePng } = {},
+) {
   if (!renderer || !palette) return null;
   let pics;
   try {
     pics = await Promise.all(
       rideForgeFiles().map(async (file) => {
         const pic = await decode(await fetchArt(file));
-        if (pic?.width !== RIDE_CANVAS.width || pic?.height !== RIDE_CANVAS.height) throw new Error(`${file}: not the canvas's size`);
+        if (pic?.width !== RIDE_CANVAS.width || pic?.height !== RIDE_CANVAS.height)
+          throw new Error(`${file}: not the canvas's size`);
         return { file, pic };
       }),
     );
@@ -57,7 +65,11 @@ export async function loadRideForgeArt(palette, renderer, look = 0, { fetchArt =
   }
   const records = pics.map(({ file }) => `ride:${file}${lookSuffix(look)}`);
   const frames = pics.map(({ pic }, i) => {
-    const c32 = recolorHorse(frameToColor32(snapForgeFrame(pic, palette), palette, null), look, { bottomFirst: false, legs: false, tack: false });
+    const c32 = recolorHorse(frameToColor32(snapForgeFrame(pic, palette), palette, null), look, {
+      bottomFirst: false,
+      legs: false,
+      tack: false,
+    });
     return renderer.uploadTexture('img', records[i], c32, { clamp: true });
   });
   const gaits = {};
@@ -66,7 +78,16 @@ export async function loadRideForgeArt(palette, renderer, look = 0, { fetchArt =
     gaits[gait] = frames.slice(at, at + n);
     at += n;
   }
-  return { forged: true, fileName: RIDE_FORGE_DIR, width: RIDE_CANVAS.width, height: RIDE_CANVAS.height, frames, gaits, look, records };
+  return {
+    forged: true,
+    fileName: RIDE_FORGE_DIR,
+    width: RIDE_CANVAS.width,
+    height: RIDE_CANVAS.height,
+    frames,
+    gaits,
+    look,
+    records,
+  };
 }
 
 /** The picture a mount shows this frame: a forged ride's stand while still, its walk's or its gallop's frame at the
