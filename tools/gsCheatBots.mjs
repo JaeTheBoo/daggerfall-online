@@ -174,13 +174,15 @@ const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', '
 
 /**
  * A kept bot's tries at the server's fields, on a socket of their own to its home before its session says hello: a
- * checkpoint with another race and three masteries must be answered with the home's values, a boot act refused as a
- * shape, and a mastery its skills have not earned refused by the judge's rule. Answers a try each.
+ * checkpoint with another race, three masteries, five more levels, every attribute at 100 and ten times the health
+ * must be answered with the home's values, a boot act refused as a shape, and a mastery, a level-up and an Oghma
+ * reading the character has not earned refused by the judge's rule. Answers a try each.
  */
 async function makeupTries({ io, id, relay, WS, name }) {
   const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
   const { CHAR_HOME_PREFIX, framesOf } = await import('../src/net/realm/charHome.js');
   const { RACES } = await import('../src/systems/races.js');
+  const { sameValue } = await import('../src/net/realm/saveOwners.js');
   const t = await homeToken(io, id);
   if (!t.ok) return [{ name, try: 'makeup', answer: `no token (${t.error})`, pass: false }];
   const h = await helloHome({ url: `${relay}${CHAR_HOME_PREFIX}${id}`, tok: t.tok, WS });
@@ -204,7 +206,10 @@ async function makeupTries({ io, id, relay, WS, name }) {
     const save = JSON.parse(h.text);
     delete save.realmCk;
     const race = save.race === 'Nord' ? 'Breton' : 'Nord';
-    const edited = { ...save, race, raceId: RACES[race], masteredSkills: [0, 1, 2] };
+    const stats = Object.fromEntries(Object.keys(save.stats ?? {}).map((k) => [k, 100]));
+    const health = Number.isFinite(save.maxHealth) ? save.maxHealth * 10 : 500;
+    const level = Number.isSafeInteger(save.level) ? save.level + 5 : 10;
+    const edited = { ...save, race, raceId: RACES[race], masteredSkills: [0, 1, 2], level, stats, maxHealth: health };
     for (const f of framesOf({ t: 'ck', n: 1, summary: null }, stampedText(JSON.stringify(edited), newMark(), 1)))
       h.link.send(f);
     const ckd = await answerTo(1);
@@ -214,6 +219,16 @@ async function makeupTries({ io, id, relay, WS, name }) {
       try: 'makeup',
       answer: set ? `race ${said(set.race)}, masteries ${said(set.masteredSkills)}` : `no ${ckd?.why ?? 'answer'}`,
       pass: !!set && said(set.race) === said(save.race) && said(set.masteredSkills) === said(save.masteredSkills),
+    });
+    tries.push({
+      name,
+      try: 'level',
+      answer: set ? `level ${said(set.level)}, health ${said(set.maxHealth)}` : `no ${ckd?.why ?? 'answer'}`,
+      pass:
+        !!set &&
+        sameValue(set.level, save.level) &&
+        sameValue(set.maxHealth, save.maxHealth) &&
+        sameValue(set.stats, save.stats),
     });
     h.link.send({ t: 'do', n: 2, k: 'boot', a: {} });
     const boot = await answerTo(2);
@@ -231,6 +246,20 @@ async function makeupTries({ io, id, relay, WS, name }) {
       answer: master ? `${master.ok ? 'done' : master.why}` : 'no answer',
       pass: master?.ok === false && typeof master.why === 'string' && !DOOR_WORDS.includes(master.why),
     });
+    // six points where a level gives five, and the book's thirty with no book
+    for (const [n, k, a] of /** @type {const} */ ([
+      [4, 'levelUp', { s: [1, 1, 1, 1, 1, 1, 0, 0] }],
+      [5, 'oghma', { s: [30, 0, 0, 0, 0, 0, 0, 0] }],
+    ])) {
+      h.link.send({ t: 'do', n, k, a });
+      const r = await answerTo(n);
+      tries.push({
+        name,
+        try: `${k} act`,
+        answer: r ? `${r.ok ? 'done' : r.why}` : 'no answer',
+        pass: r?.ok === false && typeof r.why === 'string' && !DOOR_WORDS.includes(r.why),
+      });
+    }
   } finally {
     h.link.close(1000, 'tries');
   }
@@ -431,6 +460,18 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         try: 'birth',
         answer: birth.ok ? 'landed' : String(birth.error),
         pass: !birth.ok && birth.error === 'realm-birth',
+      });
+      // and one born with every attribute at 100, which no roll at creation reaches
+      const strong = JSON.parse(kit.saveOf(name));
+      strong.stats = Object.fromEntries(Object.keys(strong.stats ?? {}).map((s) => [s, 100]));
+      const stats = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(strong), {
+        gzip: c.data.gzip === true,
+      });
+      makeup.push({
+        name,
+        try: 'birth stats',
+        answer: stats.ok ? 'landed' : String(stats.error),
+        pass: !stats.ok && stats.error === 'realm-birth',
       });
       const first = await rs.checkpoint(kit.saveOf(name));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
