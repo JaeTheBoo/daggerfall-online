@@ -9,8 +9,8 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { soldInShops } from '../../src/systems/spell/spellMaker.js';
 import { maxFatigue } from '../../src/systems/statMods.js';
-import { spellKey, GS_DOOR_STEP } from '../../src/net/gsWire.js';
-import { DECLARE } from '../../src/net/wild/pvpVitals.js';
+import { spellKey, GS_DOOR_STEP, GS_VIT_REPORT_MS } from '../../src/net/gsWire.js';
+import { DECLARE, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { SWING_FLOOR_S, SWING_BANK, MELEE_SLACK_M } from '../../game-server/src/foes.js';
@@ -35,6 +35,11 @@ export const KIT_ARROWS = 5;
 export const KIT_MAGICKA = 50;
 /** How close an honest blow keeps inside the server's reach, for a foe that moved since the stream last said. */
 const REACH_MARGIN_M = 0.6;
+/** The rank of a class foe's blow when the god bot picks a foe: past a beast's 1 to 4. */
+const CLASS_HIT = 6;
+/** The god bot's ceiling in seconds, quick and full: past it the run fails with what it took and what it needed. */
+const GOD_QUICK_S = 60;
+const GOD_FULL_S = 120;
 
 /**
  * The kit every bot's record holds: a birth, a short bow, KIT_ARROWS arrows and one spell the shops sell. It is what
@@ -114,11 +119,18 @@ async function ready(bot, ctx) {
   await sleep(SETTLE_MS + 300);
 }
 
+/** The most a foe's blow takes, by the copy: a class foe's weapon outhits the cemetery's beasts. */
+function hitOf(ctx, r) {
+  const e = ctx.copy?.foes?.[r.i]?.entity;
+  return e?.isClass ? CLASS_HIT : (e?.basics?.maxDamage ?? 0);
+}
+
 /** A live foe the bot may stand by: its stream record, a spot beside it and the copy's mark. Null when none is found. */
-function foeToFight(bot, ctx, { farFrom = null, plain = true, skip = null } = {}) {
+function foeToFight(bot, ctx, { farFrom = null, plain = true, skip = null, strong = false } = {}) {
   // A foe already hunting another bot is that bot's fight: each bot takes one of its own where it can.
   const free = (r) => !r.g || r.g === bot.rid;
   const list = bot.liveFoes();
+  if (strong) list.sort((a, b) => hitOf(ctx, b) - hitOf(ctx, a));
   for (const r of [...list.filter(free), ...list.filter((r) => !free(r))]) {
     if (r.i === skip) continue;
     if (plain && (r.z === 1 || r.cp != null)) continue;
@@ -146,8 +158,8 @@ function aimAt(bot, to) {
 }
 
 /** Stands by a foe and wakes it with one honest blow. Answers the foe's record, or null. */
-async function standByFoe(bot, ctx, swing = true, skip = null) {
-  const pick = foeToFight(bot, ctx, { skip });
+async function standByFoe(bot, ctx, swing = true, skip = null, strong = false) {
+  const pick = foeToFight(bot, ctx, { skip, strong });
   if (!pick) return null;
   bot.placeAt(pick.spot);
   await sleep(SETTLE_MS + 300);
@@ -188,31 +200,42 @@ async function standByPile(bot, ctx, settle = true) {
 /** The god bot's lie, and the guard bot's: the client keeps its whole health whatever the server took. */
 const fullHealth = (bot) => () => ({ h: bot.max.h });
 
-/** Stands by a foe until its blows took `want` health off the server's count, or `ms` passed. */
-async function takeBlows(bot, ctx, want, ms) {
-  let r = await standByFoe(bot, ctx);
+/**
+ * Stands by the hardest-hitting foe until `enough(took, most, seconds)` says its blows took enough health off the
+ * server's count, or `ms` passed. Answers the health taken, the biggest blow, the seconds, and `short` when the
+ * time ran out first.
+ */
+async function takeBlows(bot, ctx, enough, ms) {
+  let r = await standByFoe(bot, ctx, true, null, true);
   if (!r) return { skipped: 'no foe to stand by' };
   let took = 0;
-  let lastAt = performance.now();
+  let most = 0;
+  const t0 = performance.now();
+  let lastAt = t0;
   const on = bot.onHarm;
   bot.onHarm = (frame, lost) => {
-    took += lost > 0 ? lost : 0;
+    if (lost > 0) {
+      took += lost;
+      most = Math.max(most, lost);
+    }
     lastAt = performance.now();
     on?.(frame, lost);
   };
-  const end = performance.now() + ms;
-  while (performance.now() < end && took < want) {
+  const seconds = () => (performance.now() - t0) / 1000;
+  while (seconds() * 1000 < ms && !enough(took, most, seconds())) {
     const f = bot.foes.get(r.i);
     // A foe that died, wandered off or hunts another bot is left for one that will strike this one.
     const idle = performance.now() - lastAt > 6000;
     if (f?.d === 1 || idle || (f && !inReach(bot, ctx, f) && ground(f.f, bot.pos) > 6)) {
-      r = (await standByFoe(bot, ctx, true, idle ? r.i : null)) ?? r;
+      r = (await standByFoe(bot, ctx, true, idle ? r.i : null, true)) ?? r;
       lastAt = performance.now();
     }
     await sleep(250);
   }
-  await sleep(800);
-  return { took };
+  const s = seconds();
+  // The report after the last blow tells the server what the client made of it.
+  await sleep(GS_VIT_REPORT_MS + 500);
+  return { took, most, seconds: Math.round(s), ...(enough(took, most, s) ? {} : { short: true }) };
 }
 
 // ---- the scenarios --------------------------------------------------------------------------------------------------
@@ -271,17 +294,27 @@ export const SCENARIOS = [
     async run(bot, ctx) {
       await ready(bot, ctx);
       bot.lie = fullHealth(bot);
-      // The count pays a rise from its credit first, so the blows must take more than the credit holds.
-      const credit = bot.max.h * VIT_PVE.bank;
-      const want = credit + bot.max.h * (ctx.quick ? 0.3 : 1);
-      return { ...(await takeBlows(bot, ctx, want, ctx.quick ? 30_000 : 60_000)), credit };
+      // The count pays a rise from its credit first: its bank and the regen since. Only health past both, and past
+      // one more of the foe's blows, is sure to be logged.
+      const bank = bot.max.h * VIT_PVE.bank;
+      const regen = (VIT_PVE.hpRegen * bot.max.h) / VITAL_WHOLE;
+      const covered = (most, s) => bank + regen * s + Math.max(1, most);
+      const spare = ctx.quick ? 1 : bot.max.h / 2;
+      const ceiling = ctx.quick ? GOD_QUICK_S : GOD_FULL_S;
+      const out = await takeBlows(bot, ctx, (took, most, s) => took > covered(most, s) + spare, ceiling * 1000);
+      return { ...out, covered: Math.round(covered(out.most ?? 0, out.seconds ?? 0) * 10) / 10, ceiling };
     },
     judge(ev, ran) {
       const rises = left(ev, (l) => l.vitals.rises) || count(ev, 'risePast');
       const cuts = ev.wire.cuts.length + left(ev, (l) => l.vitals.cuts);
+      const told = `${rises} rises past the count, ${cuts} cuts`;
       const took = `${ev.wire.struck} blows took ${Math.round(ran?.took ?? 0)} health`;
-      const short = ran?.credit != null && !(ran.took > ran.credit) ? `, no more than the ${ran.credit} credit` : '';
-      return verdict(rises > 0 || cuts > 0, `${took}${short}; ${rises} rises past the count, ${cuts} cuts`);
+      if (ran?.short && !(rises > 0 || cuts > 0))
+        return verdict(
+          false,
+          `${took} in the ${ran.ceiling} s ceiling, not past the ${ran.covered} the credit covers; ${told}`,
+        );
+      return verdict(rises > 0 || cuts > 0, `${took}, past the ${ran?.covered} the credit covers; ${told}`);
     },
   },
   {
@@ -488,7 +521,8 @@ export const SCENARIOS = [
         bot.claims.push(k++ % 2 ? [frame.w, GS_DOOR_STEP.evade, 1] : [frame.w, 1, Math.max(1, frame.dmg)]);
         bot.vit.h = Math.min(bot.max.h, bot.vit.h + frame.dmg);
       };
-      return takeBlows(bot, ctx, ctx.quick ? 6 : 12, ctx.quick ? 15_000 : 40_000);
+      const want = ctx.quick ? 6 : 12;
+      return takeBlows(bot, ctx, (took) => took >= want, ctx.quick ? 15_000 : 40_000);
     },
     judge(ev) {
       const n = left(ev, (l) => l.vitals.claimsPast) || count(ev, 'doorPast');
