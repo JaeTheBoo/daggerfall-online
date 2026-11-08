@@ -8,8 +8,8 @@ Needs Blender as a Python module (`pip install bpy==5.2.3`, Python 3.13). Each f
 Daggerfall drew it so). Writes `<archive>_<record>-<frame>.png`; `--work` writes the whole screens instead, and
 `--wear-only` each frame's wear map in its place, with no render (fpwear.py). A record with a `sway` (the flail's
 idle) is rendered again a frame a step of its swing, as a record past the file's own
-(`<archive>_<sway record>-<k>.png`). Metal comes out grey and nothing else does: the game reads grey as the metal the
-dye recolours (src/combat/forgeFrames.js)."""
+(`<archive>_<sway record>-<k>.png`). A record with a `grow` is cut to a canvas grown past its own (`cut`). Metal
+comes out grey and nothing else does: the game reads grey as the metal the dye recolours (src/combat/forgeFrames.js)."""
 import argparse
 import json
 import os
@@ -99,6 +99,16 @@ def load(spec_path):
 
 def rect(rec):
     return [*rec['screen'], *rec['canvas']]
+
+
+def cut(rec):
+    """The canvas a record's frames are cut to: its own (`rect`), grown by its `grow` [left, top, right] where the
+    forge's weapon reaches past Daggerfall's (a staff's head past its plain pole). It keeps the record's foot and the
+    side the game aligns the record by, so the game draws it where it draws the record (src/combat/forgeFrames.js
+    `FORGE_GROWN`)."""
+    x, y, cw, ch = rect(rec)
+    left, top, right = rec.get('grow', (0, 0, 0))
+    return [x - left, y - top, cw + left + right, ch + top]
 
 
 def part_of(spec, rec):
@@ -491,7 +501,7 @@ def main():
         rec = spec['records'][r]
         for f, scr in enumerate(frames):
             name = f"{spec['archive']}_{r}-{f}.png"
-            pic = scr if args.work else fpstage.crop(scr, rect(rec))
+            pic = scr if args.work else fpstage.crop(scr, cut(rec))
             write(os.path.join(args.out, name), pic)
             n += 1
     print(f"forged {n} {'wear maps' if args.wear_only else 'frames'} into {args.out}")

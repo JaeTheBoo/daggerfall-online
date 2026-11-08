@@ -4,7 +4,7 @@ hand's weapon lit from the same side as the right's. Daggerfall draws the left h
 flipping a frame flips its light too, and two blades lit from two sides read as two lamps.
 
     python -I tools/sprite-forge/fpleft.py --spec tools/sprite-forge/specs/WEAPON04.json \\
-        --out public/art/studio/forge/WEAPON04 [--sets Iron,Daedric] [--samples 128]
+        --out public/art/studio/forge/WEAPON04 [--sets Iron,Daedric] [--samples 128] [--records 0,6]
 
 Writes each frame beside its right-hand one with `Left` after its name: `WEAPON04.CIF_1-2_Left.png` for the frame every
 metal shares, `WEAPON04.CIF_1-2_IronLeft.png` for a metal's own, `WEAPON10.CIF_0-0_DaedricLeft.png` for an armour
@@ -62,8 +62,9 @@ def left_name(name):
     return f'{stem}_{SUFFIX}{ext}'
 
 
-def render(spec, out, sets, samples, shared=True):
-    """The spec's frames under the mirrored light into `out`: the shared ones and each of `sets`."""
+def render(spec, out, sets, samples, shared=True, records=''):
+    """The spec's frames under the mirrored light into `out`: the shared ones and each of `sets`, of `records` alone
+    where it names some."""
     import json
     import fparmour
     import fpforge
@@ -74,12 +75,12 @@ def render(spec, out, sets, samples, shared=True):
     load = mirror_light()
     try:
         if shared:
-            sys.argv = ['fpforge.py', '--spec', spec, '--out', work, '--samples', str(samples)]
+            sys.argv = ['fpforge.py', '--spec', spec, '--out', work, '--samples', str(samples), '--records', records]
             fpforge.main()
         if sets:
             if kind == 'metals':
                 sys.argv = ['fpmetals.py', '--weapon', weapon, '--out', work, '--metals', ','.join(sets),
-                            '--samples', str(samples)]
+                            '--samples', str(samples), '--records', records]
                 fpmetals.main()
             else:
                 sys.argv = ['fparmour.py', '--spec', spec, '--out', work, '--materials', ','.join(sets),
@@ -99,12 +100,13 @@ def main():
     ap.add_argument('--sets', default=None, help='the metals or armour sets (default: all of the weapon\'s)')
     ap.add_argument('--no-shared', action='store_true', help='skip the frames every metal shares')
     ap.add_argument('--samples', type=int, default=128)
+    ap.add_argument('--records', default='', help='only these records (fpforge.py --records)')
     args = ap.parse_args()
     import json
     weapon = json.load(open(args.spec))['weapon']
     sets = WEAPONS[weapon][1] if args.sets is None else tuple(s for s in args.sets.split(',') if s)
     os.makedirs(args.out, exist_ok=True)
-    render(args.spec, args.out, sets, args.samples, shared=not args.no_shared)
+    render(args.spec, args.out, sets, args.samples, shared=not args.no_shared, records=args.records)
 
 
 if __name__ == '__main__':

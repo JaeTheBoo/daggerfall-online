@@ -3,12 +3,12 @@
  "name": "Staff, first person",
  "weapon": "staff",
  "records": [
-  {"state": "Idle", "frames": 1, "canvas": [37, 116], "screen": [276, 84]},
+  {"state": "Idle", "frames": 1, "canvas": [37, 116], "screen": [276, 84], "grow": [30, 28, 0]},
   {"state": "StrikeDown", "frames": 5, "canvas": [103, 200], "screen": [217, 0]},
   {"state": "StrikeDownLeft", "frames": 5, "canvas": [271, 200], "screen": [49, 0]},
   {"state": "StrikeLeft", "frames": 5, "canvas": [320, 165], "screen": [0, 35]},
   {"state": "StrikeRight", "frames": 5, "canvas": [320, 165], "screen": [0, 35], "mirror": 3},
   {"state": "StrikeDownRight", "frames": 5, "canvas": [270, 199], "screen": [0, 1]},
-  {"state": "StrikeUp", "frames": 5, "canvas": [83, 140], "screen": [237, 60]}
+  {"state": "StrikeUp", "frames": 5, "canvas": [83, 140], "screen": [237, 60], "grow": [17, 22, 0]}
  ]
 }

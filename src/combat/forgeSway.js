@@ -12,7 +12,7 @@ import { snapForgeFrame } from './forgeFrames.js';
 /** Each weapon file the forge swings: the record its frames stand as, how many, their canvas, the arc's half (degrees
  *  about the eye, either way; the first frame the far left, the middle at rest, the last the far right). */
 export const FORGE_SWAY = Object.freeze({
-  'WEAPON06.CIF': Object.freeze({ record: 7, frames: 9, width: 130, height: 109, angle: 25 }),
+  'WEAPON06.CIF': Object.freeze({ record: 7, frames: 9, width: 146, height: 109, angle: 25 }),
 });
 
 /**
