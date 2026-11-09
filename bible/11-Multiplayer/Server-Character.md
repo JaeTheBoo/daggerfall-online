@@ -91,9 +91,11 @@ each socket that has said hello. The home keeps the last act it kept, with its m
 timed out asks `last { m, n }`. The home says that act's `did` again when it is the last one kept for that mark, and
 `unkept` when it is not. While the act is between its check and its write, the home says nothing: the act's own
 `did` comes. A socket hears each act's answer once. A reloaded page has a new mark, so it never takes an answer meant
-for the page before it. A home that let the character go since, after the page was away more than 30 seconds, no
-longer knows the act and says `unkept`. The server's fields still reach the page with the next checkpoint's answer,
-but the page's own half, such as the gold a reset costs, does not run.
+for the page before it.
+
+**A home that let the character go.** After the page was away more than 30 seconds, the home may have let the
+character go. It no longer knows the act and says `unkept`. The server's fields still reach the page with the next
+checkpoint's answer, but the page's own half, such as the gold a reset costs, does not run.
 
 **The page** (`src/systems/realmHome.js` `act`, `src/systems/realmActs.js` `doAct`). One act waits at a time: the
 pressed button says "Asking the realm...", and every act button stands down until the answer. The page sends its

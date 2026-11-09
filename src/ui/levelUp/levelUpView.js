@@ -852,8 +852,7 @@ export function levelUpFrame(entity, screen, refused = false) {
     // enhanced skin's OK button would refuse a classic level-up in
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
-    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask), its asking line, or
-    // its late answer
+    // ...and online the realm's asking line, its late answer or its refusal (ui/charsheet.js LevelUpScreen._ask)
     refusal: screen?.asking ? actAskingText() : screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
     // that late answer shown: the window's button closes it
     answered: screen?.result != null,

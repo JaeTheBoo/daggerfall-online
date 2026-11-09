@@ -126,9 +126,8 @@ export function actSettle(entity, k, a, shown = null, onLate = null) {
 
 /**
  * Act `k` with arguments `a` on `entity`: `{ ok, text }`, in the rule's words or the realm's. With no home it runs at
- * once. The same act asked again before the home answers gets the first ask's answer and is not sent twice; another
- * act is refused until it comes, and until the late answer of one that timed out. `shown` says whether the window
- * that asked still stands, and `onLate` hands it a late answer (actSettle).
+ * once. The same act asked again before its answer gets that answer and is not sent twice. Another act is refused
+ * while one waits, a timed-out one too. `shown` and `onLate` let the window that asked say the answer (actSettle).
  * @param {any} entity @param {string} k @param {any} [a]
  * @param {{ shown?: (() => boolean) | null, onLate?: ((out: ActAnswer) => boolean) | null }} [o]
  * @returns {Promise<ActAnswer>}

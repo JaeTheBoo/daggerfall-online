@@ -899,12 +899,11 @@ export function createHomeSession({
       }
     },
     /**
-     * A realm act (net/realm/actKinds.js) for the server to judge. The save as it stands goes first, as a checkpoint, so
-     * the judge reads it. Answers `settle(answer, false)`: the home's `did` as `{ ok: true, set }` or `{ ok: false, why }`,
-     * `timeout` when it went and none came, `offline` when it could not go. One the home did not keep is asked again
-     * (askKept). A late `did` runs `settle(answer, true)`. An act asked while another waits goes once that one is
-     * settled, its page's half run, so its checkpoint reads what the one before it paid. One that timed out holds it
-     * until the home says whether it kept it: past ACT_WAIT_MAX_MS this one is `unanswered`, and never sent.
+     * A realm act (net/realm/actKinds.js) for the server to judge, sent after the save as it stands, as a checkpoint.
+     * Answers `settle(answer, false)`: the home's `did` as `{ ok: true, set }` or `{ ok: false, why }`, `timeout`
+     * when it went and none came, `offline` when it could not go. One the home did not keep is asked again (askKept);
+     * a late `did` runs `settle(answer, true)`. The next act goes once this one is settled and its page's half run, so
+     * its checkpoint reads what this one paid. One that timed out holds it until the home says whether it kept it.
      * @param {string} k @param {any} [a] @param {(r: any, late: boolean) => any} [settle] @returns {Promise<any>}
      */
     act(k, a = {}, settle = (r) => r) {
