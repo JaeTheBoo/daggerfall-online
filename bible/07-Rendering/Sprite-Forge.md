@@ -109,8 +109,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   in its own colours, so no dye touches it (`gear.py` `build_crossbow`). It is 0.70 m long. The left fist holds it
   near the stock's end, aimed along the left forearm, so it rises and falls with the arm (`crossbow_at`).
 - **The mages' gear.** The man wears the wardrobe's hooded plain robe, dyed Daggerfall's teal (Aquamarine), with
-  its cord, and shoes. The woman wears the hooded cloak in teal, the archer's green top, and the long loincloth in
-  green, bare-legged and barefoot. Under a hood, each face is painted in its shade, as a helmed face is (`face_hooded`).
+  its cord, and shoes dyed DarkBrown five steps deep (`SHADES_OF`), as dark as Daggerfall's. The woman wears the
+  hooded cloak in teal, the archer's green top, and the long loincloth in green, bare-legged and barefoot. Under a
+  hood, each face is painted in its shade, as a helmed face is (`face_hooded`).
 - **Each metal's language.** Iron is a smith's plain bar, wheel and peen. Steel is squared, collared and langeted.
   Silver is scrolled and beaded. Elven is the Altmer's gold wings, leaf and spines. Dwarven is the Dwemer's stepped
   blocks, bolts and bands. Mithril is a fine crescent, orbs and a gem. Adamantium is a broad riveted slab. Ebony is the
@@ -256,6 +257,19 @@ Each layer and animation is two strips in `public/art/studio/forge/layers/<body>
 every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
 the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles draws (`fit.py` `rasterize`).
 
+A layer drawn past its animation's cell has a cell of its own, round every frame it draws, so nothing of it is cut
+(`layers.py`, `beastfolk.py` `own_cells`, `forgeLooks.json` `cells`). A run that draws a few layers keeps the cell an
+earlier run set, so a layer that reaches past it takes its own. The death and the fall render with 60 rows under the
+ground (`layers.py` `BELOW`). A weapon a fallen body drops lies nearer the eye than the body, so it is drawn under the
+body's feet, most of all seen from behind.
+
+Each strip is drawn to fit the bare body strip of its animation. `layers.py` lists every layer it draws under a hash
+of that body strip's colour and depth (`tools/sprite-forge/fitted/<body>.json`, `fitted_mark`). When the body is
+drawn again, every strip listed under the old hash is stale: a garment drawn on a broader body lies behind the new
+one, and the skin shows through it. `test/systems/studioArt/forge_fitted.test.js` fails until each is drawn again.
+It reads the body strips' bytes alone, so it is cheap. After the body is drawn again, draw again every layer in that
+animation.
+
 `src/systems/studioArt/forgeLooks.json` holds the cells, the layers each body draws, and each class archive's look:
 its body, gear and weapon, and its records' canvases, places and keys (`layers.py` `LOOKS_OF`). The studio composes a
 look's records from its strips when they are first asked (`src/systems/studioArt/forgeLayers.js`). Each pixel takes
@@ -328,7 +342,7 @@ Elven's is gold, adamantium's dark steel in a pale steel sleeve banded gold, dae
 A flail's chain does not swing with the frames: it keeps one rest pose (`blunts3p.py` `CHAIN`). It leaves the
 ferrule's eye 40 degrees off the handle and curls 40 more. So in the carry the ball hangs below the handle's end, and
 in a blow it stands out from the handle. At a sprite's size it never reads as a mace's head. A held weapon drawn
-past its animation's cell has a cell of its own, as a worn one does (`forgeLooks.json` `cells`). A warhammer's
+past its animation's cell has a cell of its own, as any layer does (`forgeLooks.json` `cells`). A warhammer's
 head in the carry is one. No look carries one of these weapons yet.
 
 ## A person drawn in what they wear
@@ -349,6 +363,10 @@ A class foe is dressed at its spawn (`characters/enemy/foeWeapon.js` `wieldForge
 already calls): its rolled pieces as rolled, and under the armour it lacks, the shirt, legs and shoes the Morrowind
 lane gives it (`foeBodies.js` `foeSpriteDress`). Its race is a Bay person's, seeded by its kind and its pieces. A
 dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
+
+A Mage or a Healer is dressed too. Each piece a foe can roll, in each of the twelve sets (the helm, the pauldrons,
+the cuirass, the greaves, the boots and the face under the helm), and the shirts, legs and shoes it can wear under
+them, are drawn in the staff's animations as well. Its staff stays in its hand; a sword it rolled is worn sheathed.
 
 ## The wardrobe and the armour sets in layers
 
@@ -956,6 +974,8 @@ draws; `--anims walk,idle` writes those again. Run it after the poses, the carry
 changes.
 
 `layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
+`--views 4` renders the back view alone and keeps the other views from the strips as they stand, each in the cell
+the run gives the layer (`kept_view`).
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
 
@@ -973,7 +993,8 @@ animation's cell is set by its first run, so that run holds the widest layers: t
 which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, about twenty minutes a body. The layers
-render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length.
+render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length, and
+the death and the fall with room under the ground (`BELOW`). Every run lists what it drew in `fitted/<body>.json`.
 
 `ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/horse-ref.json TEXTURE.201:0`, then
 `python -I tools/sprite-forge/horsegrade.py --reference /tmp/horse-ref.json`, fits the horse's grade again.
@@ -1078,6 +1099,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   (ARENA2) the canvases against each spec's archive
 - `test/systems/studioArt/forge_layers.test.js` - the looks, the strips, their names, the stack by depth, the order
   and the dye, the looks installed, and a look composed from the real layers
+- `tools/sprite-forge/fitted/<body>.json` - each strip listed under the body it was drawn over;
+  `test/systems/studioArt/forge_fitted.test.js` - every strip drawn over the body strips that stand now
 - `test/systems/studioArt/forge_moves.test.js` - the own table, the archive block and views, which body a foe lies as,
   the fall played once, the class scale through the texture door, the drive's stamp, and (ARENA2) the class records'
   scale
