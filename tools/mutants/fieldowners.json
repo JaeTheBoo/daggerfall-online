@@ -2,8 +2,8 @@
   {
     "name": "FIELDOWNERS-unknown-field-is-the-page's",
     "file": "src/net/realm/saveOwners.js",
-    "old": "  Object.hasOwn(SERVER_FIELDS, key) ? 'server' : CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'server';",
-    "new": "  Object.hasOwn(SERVER_FIELDS, key) ? 'server' : CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'page';",
+    "old": "CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'server';",
+    "new": "CLIENT.has(key) ? 'client' : PAGE.has(key) ? 'page' : 'page';",
     "tests": [
       "test/net/saveowners.test.js",
       "test/server/charhome_fields.test.js"
@@ -22,8 +22,8 @@
   {
     "name": "FIELDOWNERS-once-flag-moves-again",
     "file": "src/net/realm/saveOwners.js",
-    "old": "    else if (rule === 'once' && unset(have)) take = page;",
-    "new": "    else if (rule === 'once') take = page;",
+    "old": "else if (rule === 'once' && unset(have)) take = page;",
+    "new": "else if (rule === 'once') take = page;",
     "tests": [
       "test/net/saveowners.test.js",
       "test/server/charhome_fields.test.js"
@@ -32,8 +32,8 @@
   {
     "name": "FIELDOWNERS-rising-marker-falls",
     "file": "src/net/realm/saveOwners.js",
-    "old": "    else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;",
-    "new": "    else if (rule === 'rises' && Number.isSafeInteger(page)) take = page;",
+    "old": "Number.isSafeInteger(page) && !(Number(have) >= Number(page))",
+    "new": "Number.isSafeInteger(page)",
     "tests": [
       "test/net/saveowners.test.js",
       "test/server/charhome_fields.test.js"
@@ -42,8 +42,8 @@
   {
     "name": "FIELDOWNERS-empty-fill-takes-a-value",
     "file": "src/net/realm/saveOwners.js",
-    "old": "    else if (have == null && empty(page)) take = page;",
-    "new": "    else if (have == null) take = page;",
+    "old": "if (have == null && empty(page)) take = page;",
+    "new": "if (have == null) take = page;",
     "tests": [
       "test/net/saveowners.test.js"
     ]
@@ -70,8 +70,8 @@
   {
     "name": "FIELDOWNERS-leftover-said-as-a-cheat",
     "file": "src/net/realm/saveOwners.js",
-    "old": "    if (page !== undefined || Object.hasOwn(SERVER_FIELDS, key)) kept.push(key);",
-    "new": "    kept.push(key);",
+    "old": "if (page !== undefined || Object.hasOwn(SERVER_FIELDS, key)) kept.push(key);",
+    "new": "kept.push(key);",
     "tests": [
       "test/net/saveowners.test.js"
     ]
@@ -89,8 +89,8 @@
   {
     "name": "FIELDOWNERS-act-set-past-its-act",
     "file": "src/net/realm/actKinds.js",
-    "old": "every((key) => keys.includes(key) && Object.hasOwn(SERVER_FIELDS, key)) ? s : null;",
-    "new": "every((key) => Object.hasOwn(SERVER_FIELDS, key)) ? s : null;",
+    "old": "every((key) => keys.includes(key) && (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))",
+    "new": "every((key) => Object.hasOwn(SERVER_FIELDS, key) || slotField(key))",
     "tests": [
       "test/net/saveowners.test.js",
       "test/server/charhome_fields.test.js"

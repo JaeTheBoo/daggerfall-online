@@ -391,7 +391,7 @@
   {
     "name": "LEVELUP-crown-reads-the-latch",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
+    "old": "    to: took\n      ? took.to\n      : viewOnly || lane === LANE_OGHMA\n        ? from\n        : e._online === true\n          ? from + 1\n          : (e.pendingLevel ?? from + 1),",
     "new": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
     "tests": [
       "test/server/levelup_flows.test.js"
