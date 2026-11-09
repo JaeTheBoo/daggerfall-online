@@ -116,6 +116,7 @@ test("tongue: a recast onto a live Comprehend Languages renews its rounds and ke
   spells._self(seat, s, weak, 1, 1000);
   assert.equal(spells.tongueChance(seat, 2000), comprehendLanguagesChance(pageWith([], [strong, weak])), 'the live one stands');
   assert.equal(spells.tongueChance(seat, 2000), 40);
+  assert.equal(spells.tongueChance(seat, 1e7 - 1000), 0, 'it ends with its rounds');
   spells._self(seat, s, weak, 1, 1e7);
   assert.equal(spells.tongueChance(seat, 1e7 + 1000), comprehendLanguagesChance(pageWith([], [weak])), 'past its rounds a weaker cast is its own');
   const saver = seatOf([strong, weak], { account: 'acct-ben' });
