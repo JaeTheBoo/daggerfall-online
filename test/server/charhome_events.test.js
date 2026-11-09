@@ -1,7 +1,9 @@
 // The game server's events in a character's home (server/src/characterHome.js): the relay's door checks a signed
-// batch and hands each event to its character's home, which applies it once to its owned copy, tells the page, and
-// logs where the page's saves differ from the copy in each group the relay measures. Over the real vault, with the
-// home's object state and its sockets faked.
+// batch and hands each event to its character's home, which applies it once to its owned copy, tells a socket that
+// asked, stores the copy when the feed asks or a group is measured, and logs where the page's saves differ from the
+// copy in each group the relay measures. The feed holds what a home has not stored and sends it again after a
+// restart, and a home that does not answer is sent its events again alone. Over the real vault, with the home's
+// object state and its sockets faked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
@@ -80,6 +82,8 @@ async function stood() {
   S.env.IDENTITY_PUBLIC_KEY = pub;
   const gs = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const homes = new Map();
+  /** By realm id, what stands between the door and a home: `(request, pass) => answer`. */
+  const hooks = new Map();
   const env = {
     CHAR_HOME: 'on',
     VAULT_KEY: KEY,
@@ -91,8 +95,13 @@ async function stood() {
       idFromName: (n) => n,
       get: (n) => {
         if (!homes.has(n)) homes.set(n, new Character(fakeState(), env));
-        const home = homes.get(n);
-        return { fetch: (req, init) => home.fetch(new Request(req, init)) };
+        return {
+          fetch: (req, init) => {
+            const r = new Request(req, init);
+            const pass = () => homes.get(n).fetch(r);
+            return hooks.has(n) ? hooks.get(n)(r, pass) : pass();
+          },
+        };
       },
     },
   };
@@ -123,7 +132,28 @@ async function stood() {
     );
     return { status: res.status, body: await res.json() };
   };
-  return { S, env, gs, homes, player, seat, ck, post };
+  /** The game server's home feed, posting to the relay's door. */
+  const feedOf = (more = {}) =>
+    createHomeFeed({
+      url: 'https://relay',
+      key: gs.privateKey,
+      audience: 'beta',
+      fetch: (url, init) => gsEvDoor(new Request(url, init), env),
+      log: () => {},
+      waitMs: 5,
+      reportMs: 0,
+      ...more,
+    });
+  return { S, env, gs, homes, hooks, player, seat, ck, post, feedOf };
+}
+
+/** Waits, in real time, until `fn` holds. */
+async function until(fn, ms = 3000) {
+  const end = realNow() + ms;
+  while (!fn()) {
+    if (realNow() > end) throw new Error(`timed out waiting for ${fn}`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
 }
 
 /** What the home logs while `fn` runs. */
@@ -139,11 +169,12 @@ async function logged(fn) {
   return lines.filter((l) => l.startsWith('own: '));
 }
 
-test('home events: the door hands each event to its home, which applies it once by its sequence and tells the page', async () => {
+test('home events: the door hands each event to its home, which applies it once by its sequence and tells a socket that asked', async () => {
   const { player, seat, post } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
   const { home, ws, state } = await seat(a);
   assert.equal(home.held.owned.own.gold.purse, 50, 'the copy is read off the record checked out');
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'own', on: true }));
   const evs = [
     { s: 1, ci: a.character, k: 'loot', gold: 30 },
     { s: 2, ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 4, [SKILLS.CriticalStrike]: 4 } },
@@ -169,9 +200,21 @@ test('home events: the door hands each event to its home, which applies it once 
   assert.deepEqual([again.status, again.body.applied], [200, 0], 'a batch sent twice applies once');
   assert.equal(home.held.owned.own.gold.purse, 80);
   assert.equal(ws.all('own').length, 1);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'own', on: false }));
   const later = await post([...evs, { s: 4, ci: a.character, k: 'loot', gold: 5 }]);
   assert.equal(later.body.applied, 1, 'only what is past the last sequence');
   assert.equal(home.held.owned.own.gold.purse, 85);
+  assert.equal(ws.all('own').length, 1, 'a socket that stopped asking hears no more of them');
+});
+
+test('home events: a socket that never asked is told nothing of them, since the page reads none', async () => {
+  const { player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, ws } = await seat(a);
+  const r = await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
+  assert.equal(r.body.applied, 1);
+  assert.equal(home.held.owned.own.gold.purse, 80);
+  assert.deepEqual(ws.all('own'), []);
 });
 
 test('home events: a forged batch, another environment\'s, or a relay with no key moves nothing', async () => {
@@ -305,4 +348,108 @@ test('home events: the game server\'s home feed reaches the door, and what a res
   assert.deepEqual([second.stats().sent, second.stats().applied], [2, 0], 'sent again, applied once');
   assert.equal(home.held.owned.own.gold.purse, 80);
   assert.equal(home.held.owned.own.skills.uses[SKILLS.Running], uses);
+});
+
+test('home events: under page a fighting seat\'s copy is stored about once a minute, not once an event, and a home that restarts loses none', async (t) => {
+  const { env, homes, player, seat, post, feedOf } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, state } = await seat(a);
+  let stores = 0;
+  const put = state.storage.put;
+  state.storage.put = async (k, v) => {
+    if (k === 'home:own') stores++;
+    return put(k, v);
+  };
+  const skill = SKILLS.LongBlade;
+  const uses = () => homes.get(a.character).held.owned.own.skills.uses[skill] ?? 0;
+  const from = uses();
+  const MINUTES = 10;
+  // A use a second for ten minutes from a feed that sends no mark: each batch is stored as it lands.
+  for (let s = 1; s <= MINUTES * 60; s++) {
+    skew += 1000;
+    await post([{ s, ci: a.character, k: 'use', u: { [skill]: 1 } }]);
+  }
+  const before = stores;
+  // The same ten minutes from the game server's feed, which holds what its home has not stored.
+  stores = 0;
+  const feed = feedOf();
+  t.after(() => feed.close(10));
+  for (let i = 0; i < MINUTES * 60; i++) {
+    skew += 1000;
+    feed.push({ ci: a.character, k: 'use', u: { [skill]: 1 } });
+    await feed.flush();
+  }
+  const after = stores;
+  t.diagnostic(`owned copy stores a minute for a seat with a use a second: ${before / MINUTES} before, ${after / MINUTES} after`);
+  assert.equal(before, MINUTES * 60);
+  assert.ok(after <= MINUTES + 1, `${after} stores in ${MINUTES} minutes`);
+  assert.equal(uses() - from, 2 * MINUTES * 60);
+  assert.ok(feed.stats().holding > 0, 'the feed holds what the home applied and has not stored');
+  // The home restarts with its copy as last stored: the feed sends again what it lost, ahead of the new.
+  homes.set(a.character, new Character(state, env));
+  feed.push({ ci: a.character, k: 'use', u: { [skill]: 1 } });
+  await feed.flush();
+  assert.equal(uses() - from, 2 * MINUTES * 60 + 1, 'every applied event is in the copy');
+  assert.ok(feed.stats().resent > 0);
+  assert.equal(home.held.owned.life, homes.get(a.character).held.owned.life, 'the same copy, read back');
+  // While a group is measured, each batch is stored as before.
+  env.OWN_MODE = 'gold:measure';
+  stores = 0;
+  for (let i = 0; i < 3; i++) {
+    feed.push({ ci: a.character, k: 'use', u: { [skill]: 1 } });
+    await feed.flush();
+  }
+  env.OWN_MODE = '';
+  assert.equal(stores, 3);
+  assert.equal(feed.stats().holding, 0);
+});
+
+test('home events: a home that does not answer is sent its events again alone, the others\' go on meanwhile, and each character\'s go in order', async (t) => {
+  const { hooks, player, seat, feedOf } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const b = await player('Brenna', freshSave({ name: 'Brenna', goldPieces: 50 }));
+  const ha = await seat(a);
+  const hb = await seat(b);
+  /** The sequences each home was handed, ask by ask. */
+  const asked = { [a.character]: [], [b.character]: [] };
+  const handed = async (/** @type {string} */ ci, /** @type {Request} */ req) => asked[ci].push((await req.clone().json()).evs.map((e) => e.s));
+  hooks.set(b.character, async (req, pass) => {
+    await handed(b.character, req);
+    return pass();
+  });
+  // Aldric's home keeps each ask waiting until the test fails it or lets it through.
+  const waiting = [];
+  let through = false;
+  hooks.set(a.character, async (req, pass) => {
+    if (through) {
+      await handed(a.character, req);
+      return pass();
+    }
+    return new Promise((resolve, reject) => {
+      waiting.push({
+        fail: () => reject(new Error('the home did not answer in time')),
+        pass: () => handed(a.character, req).then(pass).then(resolve, reject),
+      });
+    });
+  });
+  const feed = feedOf({ retryMs: 20, random: () => 0.5 });
+  t.after(() => feed.close(10));
+  const gold = (/** @type {any} */ h) => h.home.held.owned.own.gold.purse;
+  feed.push({ ci: a.character, k: 'loot', gold: 1, item: null });
+  feed.push({ ci: b.character, k: 'loot', gold: 10, item: null });
+  await until(() => waiting.length === 1);
+  waiting.shift().fail();
+  await until(() => feed.stats().failing === 1 && gold(hb) === 60);
+  // Aldric's event goes again alone after its backoff, and waits on his home; Brenna's next goes meanwhile.
+  await until(() => waiting.length === 1);
+  feed.push({ ci: b.character, k: 'loot', gold: 100, item: null });
+  feed.push({ ci: a.character, k: 'loot', gold: 2, item: null });
+  await until(() => gold(hb) === 160);
+  assert.equal(waiting.length, 1, 'his second event waits behind his first');
+  through = true;
+  waiting.shift().pass();
+  await until(() => gold(ha) === 53);
+  assert.deepEqual(asked[a.character], [[1], [4]], 'his events reach his home in order, each once');
+  assert.deepEqual(asked[b.character], [[2], [3]], 'hers went once each: nothing was sent her again');
+  assert.equal(feed.stats().failing, 0);
 });

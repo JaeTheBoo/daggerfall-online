@@ -5,6 +5,8 @@
 // relay both import it. A batch is signed with the game server's grant key over "gs-ev1\n", the environment and "\n",
 // then the body; a grant batch over "gs-grant1", so neither passes for the other. Each event carries its producer's
 // sequence, and a home applies only those past the last it applied from that producer: a batch sent twice applies once.
+// A batch with marks (`hs`) comes from a feed that holds each event until its home has stored it, so the home may keep
+// its copy in memory meanwhile, and the door answers it home by home.
 import { _b64url, SIG_BYTES, REALM_CHARACTER_RE } from './identityToken.js';
 import { GS_GRANT_AUDIENCE_LIVE } from './gsGrantLaw.js';
 import { ownEventValid } from './realm/ownedFields.js';
@@ -33,15 +35,39 @@ const seqOk = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type
 export const gsEvValid = (ev) =>
   record(ev) && seqOk(ev.s) && typeof ev.ci === 'string' && REALM_CHARACTER_RE.test(ev.ci) && ownEventValid(ev);
 
-/** Whether a parsed batch is one: its version, its signing time, its producer, and 1 to GS_EV_BATCH_MAX events whose
- *  sequences rise. The door judges each event alone, so one bad event costs itself and never its batch. @param {any} batch */
+/** The name a home gives the copy it checked out, so a feed's marks for one copy are never read as another's. */
+export const GS_EV_LIFE_RE = /^[a-f0-9]{0,16}$/;
+
+/**
+ * A feed's marks for one home, `[life, at, keep]`: the copy it last heard from (empty for none), the last sequence that
+ * copy said it applied, and 1 when the home is to store its copy now. @param {unknown} m
+ */
+export const gsEvMarkValid = (m) =>
+  Array.isArray(m) &&
+  m.length === 3 &&
+  typeof m[0] === 'string' &&
+  GS_EV_LIFE_RE.test(m[0]) &&
+  Number.isSafeInteger(m[1]) &&
+  m[1] >= 0 &&
+  (m[2] === 0 || m[2] === 1);
+
+/** A batch's marks: at most one a character of the batch's bound, each one a mark. @param {unknown} hs */
+const marksValid = (hs) => {
+  if (!record(hs)) return false;
+  const entries = Object.entries(/** @type {Record<string, unknown>} */ (hs));
+  return entries.length <= GS_EV_BATCH_MAX && entries.every(([ci, m]) => REALM_CHARACTER_RE.test(ci) && gsEvMarkValid(m));
+};
+
+/** Whether a parsed batch is one: its version, its signing time, its producer, 1 to GS_EV_BATCH_MAX events whose
+ *  sequences rise, and its marks when it has them. The door judges each event alone, so one bad event costs itself and
+ *  never its batch. @param {any} batch */
 export function gsEvBatchValid(batch) {
   if (!record(batch) || batch.v !== GS_EV_V || !seqOk(batch.at)) return false;
   if (typeof batch.p !== 'string' || !GS_EV_PRODUCER_RE.test(batch.p)) return false;
   const list = batch.evs;
   if (!Array.isArray(list) || list.length < 1 || list.length > GS_EV_BATCH_MAX) return false;
   for (let i = 0; i < list.length; i++) if (!seqOk(list[i]?.s) || (i > 0 && list[i].s <= list[i - 1].s)) return false;
-  return true;
+  return batch.hs === undefined || marksValid(batch.hs);
 }
 
 const enc = new TextEncoder();
@@ -56,12 +82,12 @@ const signedBytes = (/** @type {Uint8Array} */ body, /** @type {string} */ audie
 /**
  * The game server's half: `evs` from `producer` for `audience`, signed at `nowMs` (its body and signature), or null
  * with no key, an audience that is no name, a batch that is no batch or holds an event that is none, or one past
- * GS_EV_MAX_BYTES.
+ * GS_EV_MAX_BYTES. `hs` are the feed's marks by character (gsEvMarkValid), from a feed that holds what is unstored.
  * @param {any[]} evs @param {CryptoKey|null} privateKey
- * @param {{ subtle: SubtleCrypto, nowMs: number, producer: string, audience?: string | null }} env
+ * @param {{ subtle: SubtleCrypto, nowMs: number, producer: string, audience?: string | null, hs?: Record<string, unknown> | null }} env
  */
-export async function sealGsEvs(evs, privateKey, { subtle, nowMs, producer, audience = GS_GRANT_AUDIENCE_LIVE }) {
-  const batch = { v: GS_EV_V, at: nowMs, p: producer, evs };
+export async function sealGsEvs(evs, privateKey, { subtle, nowMs, producer, audience = GS_GRANT_AUDIENCE_LIVE, hs = null }) {
+  const batch = { v: GS_EV_V, at: nowMs, p: producer, evs, ...(hs ? { hs } : {}) };
   if (!privateKey || !AUDIENCE_RE.test(audience ?? '') || !gsEvBatchValid(batch) || !evs.every(gsEvValid)) return null;
   const body = enc.encode(JSON.stringify(batch));
   if (body.length > GS_EV_MAX_BYTES) return null;

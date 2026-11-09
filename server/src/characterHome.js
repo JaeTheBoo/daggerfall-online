@@ -13,7 +13,7 @@ import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } 
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
-import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
+import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
   VAULT_KEY_HEADER,
@@ -237,8 +237,9 @@ async function askHome(env, ci, ask) {
 /**
  * The relay's door for the game server's events: a batch signed with its grant key for this environment
  * (src/net/gsEvLaw.js), each event handed to its character's home in the order it came. A stranger's post costs one
- * verify and wakes no home. Answers `{ ok }` once every home named has answered, and 503 when one has not, so the
- * game server sends the batch again: a home applies each event once by its sequence.
+ * verify and wakes no home. A batch with marks is answered home by home (`r`, by character), so the game server sends
+ * again only to the homes that failed. One without is answered `{ ok }` once every home named has answered, and 503
+ * when one has not, so the game server sends the batch again: a home applies each event once by its sequence.
  * @param {Request} request @param {any} env
  */
 export async function gsEvDoor(request, env) {
@@ -264,7 +265,14 @@ export async function gsEvDoor(request, env) {
     list.push(ev);
     byHome.set(ev.ci, list);
   }
-  const answers = await Promise.all([...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs })));
+  const marks = r.batch.hs ?? null;
+  const answers = await Promise.all(
+    [...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs, ...(marks ? { h: marks[ci] ?? null } : {}) })),
+  );
+  if (marks) {
+    const each = Object.fromEntries([...byHome.keys()].map((ci, i) => [ci, answers[i]?.ok === true ? answers[i] : { ok: false }]));
+    return json({ ok: true, homes: byHome.size, bad, r: each });
+  }
   const failed = answers.filter((a) => a?.ok !== true).length;
   if (failed) return json({ error: 'homes', failed }, 503);
   const applied = answers.reduce((n, a) => n + (Number(a.applied) || 0), 0);
@@ -294,6 +302,8 @@ export async function gsRecDoor(request, env) {
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
 
+/** A name for an owned copy (gsEvLaw.js GS_EV_LIFE_RE): 16 hex digits. */
+const lifeOf = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 /** A stored owned copy, when it is one. @param {any} o */
 const ownedValid = (o) =>
   !!o && typeof o === 'object' && ownValid(o.own) && !!o.at && typeof o.at === 'object' && !!o.said && typeof o.said === 'object';
@@ -466,6 +476,7 @@ export class Character {
     if (m.t === 'lend') return this._lend(ws, m);
     if (m.t === 'acted') return this._acted(ws, m);
     if (m.t === 'do') return this._do(ws, m, raw);
+    if (m.t === 'own') return this._ownAsked(ws, m);
     return this._serial(async () => {
       await this._ready();
       if (m.t === 'hello') return this._hello(ws, m);
@@ -622,7 +633,8 @@ export class Character {
     const m = await request.json().catch(() => null);
     if (m?.t === 'ev') {
       if (typeof m.p !== 'string' || !GS_EV_PRODUCER_RE.test(m.p) || !Array.isArray(m.evs)) return json({ error: 'body' }, 400);
-      return json(await this._events(m.p, m.evs));
+      if (m.h != null && !gsEvMarkValid(m.h)) return json({ error: 'body' }, 400);
+      return json(await this._events(m.p, m.evs, m.h ?? null));
     }
     if (m?.t === 'rec') {
       if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
@@ -634,28 +646,52 @@ export class Character {
 
   /**
    * The game server's events for this character, from the relay's door: each past the last sequence applied from its
-   * producer is applied to the owned copy, kept, and told to the page, so an event sent twice applies once. With no
-   * character held the events are spent: the next checkout reads the vault's record afresh. Answers `{ ok, applied }`.
-   * @param {string} producer @param {any[]} evs
+   * producer is applied to the owned copy, so an event sent twice applies once, and told to the sockets that asked for
+   * them (`own`). A feed that sends its mark (gsEvLaw.js gsEvMarkValid) holds each event until the home has stored it,
+   * so the copy waits in memory until the mark asks for a store; one with no mark, or a group measured, stores each
+   * time. A home that came back from storage behind the mark applies nothing and answers `gap`: the feed sends again
+   * from where it stands. With no character held the events are spent: the next checkout reads the vault's record
+   * afresh. Answers `{ ok, applied }`, and with a mark the copy's `life`, the last sequence applied and the last stored.
+   * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark]
    */
-  _events(producer, evs) {
+  _events(producer, evs, mark = null) {
     return this._serial(async () => {
       await this._ready();
       const h = this.held;
       if (!h?.owned) return { ok: true, held: false, applied: 0 };
       const o = h.owned;
+      // the sequences as the copy was last stored or read: only this method moves them between
+      if (this.ownKept?.o !== o) this.ownKept = { o, at: { ...o.at } };
+      const where = () => (mark ? { life: o.life, at: o.at[producer] ?? 0, kept: this.ownKept.at[producer] ?? 0 } : {});
       const last = o.at[producer] ?? 0;
+      if (mark && mark[0] === o.life && mark[1] > last) return { ok: true, gap: true, applied: 0, ...where() };
+      // a copy is named once, and stored with its name, so a feed never reads one copy's sequences as another's
+      const named = !!mark && !o.life;
+      if (named) o.life = lifeOf();
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
-      if (!fresh.length) return { ok: true, applied: 0 };
       for (const ev of fresh) {
         applyOwn(o.own, ev);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
-      o.at[producer] = fresh[fresh.length - 1].s;
-      await this._keepOwn();
-      this._tell({ t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) });
-      return { ok: true, applied: fresh.length };
+      if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
+      const behind = Object.keys(o.at).some((p) => o.at[p] !== this.ownKept.at[p]);
+      if (named || (asked && behind)) {
+        await this._keepOwn();
+        this.ownKept = { o, at: { ...o.at } };
+      }
+      if (fresh.length) this._tellOwn(fresh);
+      return { ok: true, applied: fresh.length, ...where() };
     });
+  }
+  /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
+  _tellOwn(fresh) {
+    const msg = { t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) };
+    for (const o of this._sockets()) if (hears(o) && o.deserializeAttachment()?.own === true) this._tellOne(o, msg);
+  }
+  /** A socket asks for the game server's events (`own { on }`), or stops them. @param {any} ws @param {any} m */
+  _ownAsked(ws, m) {
+    ws.serializeAttachment({ ...(ws.deserializeAttachment() ?? {}), own: m.on === true });
   }
 
   /**

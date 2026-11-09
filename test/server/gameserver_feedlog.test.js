@@ -1,7 +1,8 @@
 // A feed's queue on disk (game-server/src/feedLog.js): what a run held and the far end never took is what the next run
-// sends first, in its order; the mark moves only past what was all taken; the log empties once all was taken, and is
-// written afresh when it grows past what is owed; a cut line is passed over; and a failing disk is said once while the
-// feed goes on. Then the grant feed over it: a restart sends what the last run left.
+// sends first, in its order; the mark moves only past what was all taken, and a record taken above one still owed is
+// named in a line so no restart sends it; the log empties once all was taken, and is written afresh when it grows past
+// what is owed; a cut line is passed over; and a failing disk is said once while the feed goes on. Then the grant feed
+// over it: a restart sends what the last run left.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -60,6 +61,29 @@ test('feed log: a record taken out of order waits on those below it for the mark
   assert.equal(log.stats().mark, 8);
   assert.deepEqual(lines(path).map((l) => JSON.parse(l).n), [9, 10], 'ten lines for two owed: written afresh');
   assert.deepEqual(openFeedLog(path, quiet).pending, [recs[8], recs[9]]);
+});
+
+test('feed log: a record taken while one below it is owed is named in a line at the next write, so a restart sends it no more', (t) => {
+  const path = join(dirFor(t), 'homes.log');
+  const log = openFeedLog(path, quiet);
+  const recs = Array.from({ length: 4 }, (_, i) => rec(i + 1));
+  for (const r of recs) log.add(r);
+  log.flush();
+  log.took([recs[1], recs[3]]);
+  assert.equal(log.stats().mark, 0, 'the first is still owed');
+  log.flush();
+  assert.deepEqual(JSON.parse(lines(path).at(-1)), { x: [2, 4] });
+  assert.deepEqual(openFeedLog(path, quiet).pending, [recs[0], recs[2]], 'a restart sends what is owed alone');
+  const fleeting = rec(5);
+  log.add(fleeting);
+  log.took([fleeting]);
+  log.flush();
+  assert.equal(lines(path).length, 5, 'one taken before it was written needs no line');
+  log.took([recs[0]]);
+  assert.equal(log.stats().mark, 2, 'the mark moves to below the oldest owed');
+  log.took([recs[2]]);
+  assert.equal(log.stats().mark, 5);
+  assert.deepEqual(lines(path), [], 'all taken: the log is empty');
 });
 
 test('feed log: a line a stop cut short is passed over, and the feed\'s own record is kept with the mark', (t) => {
