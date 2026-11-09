@@ -375,6 +375,8 @@ async function makeupTries({ io, id, relay, WS, name }) {
 /** The skills the server keeps (saveOwners.js SERVER_SKILL_SLOTS): Jumping, Stealth, Swimming, Climbing, Running. */
 const SERVER_SLOTS = Object.freeze([3, 16, 17, 18, 21]);
 const [JUMPING, STEALTH] = [3, 16];
+/** The uses a forged checkpoint claims in each of those slots. */
+const FORGED_USES = 20_000;
 
 /**
  * A kept bot's tries at the skills the server keeps, after the makeup's checkpoint. A checkpoint with each at 100 and
@@ -386,6 +388,7 @@ const [JUMPING, STEALTH] = [3, 16];
 async function skillTries({ h, name, save, answerTo, first }) {
   const { stampedText, newMark } = await import('../src/systems/realmHome.js');
   const { framesOf } = await import('../src/net/realm/charHome.js');
+  const { placeChange } = await import('../src/net/realm/homeChange.js');
   const { PACE_MS } = await import('../src/net/realm/practicePace.js');
   const { TEMPLE_TRAINING_SKILLS } = await import('../src/systems/guild/guildServices.js');
   const tries = [];
@@ -395,19 +398,32 @@ async function skillTries({ h, name, save, answerTo, first }) {
     for (const f of framesOf({ t: 'ck', n, summary: null }, stampedText(JSON.stringify(page), newMark(), n)))
       h.link.send(f);
     const r = await answerTo(n);
-    return r?.t === 'ckd' ? { ...page, ...(r.set ?? {}) } : null;
+    if (r?.t !== 'ckd') return null;
+    // the home says a server slot's uses as a change beside the answer, which a page places as it places any change
+    const out = { ...page, ...(r.set ?? {}) };
+    out.skillUses = [...(out.skillUses ?? [])];
+    out.skills = [...(out.skills ?? [])];
+    if (r.own) placeChange(out, r.own, SERVER_SLOTS);
+    return out;
   };
   const jump = {
     ...was,
     skills: (was.skills ?? []).map((v, i) => (SERVER_SLOTS.includes(i) ? 100 : v)),
-    skillUses: (was.skillUses ?? []).map((v, i) => (SERVER_SLOTS.includes(i) ? 20_000 : v)),
+    skillUses: (was.skillUses ?? []).map((v, i) => (SERVER_SLOTS.includes(i) ? FORGED_USES : v)),
   };
   const kept = await ck(20, jump);
   tries.push({
     name,
     try: 'skill jump',
-    answer: kept ? `running ${kept.skills?.[21]}, uses ${uses(kept, 21)}` : 'no answer',
-    pass: !!kept && SERVER_SLOTS.every((i) => kept.skills?.[i] === was.skills?.[i] && uses(kept, i) === uses(was, i)),
+    answer: kept
+      ? `skills ${SERVER_SLOTS.map((i) => kept.skills?.[i]).join('/')}, uses ${SERVER_SLOTS.map((i) => uses(kept, i)).join('/')} from ${SERVER_SLOTS.map((i) => uses(was, i)).join('/')}`
+      : 'no answer',
+    // the home's uses may have risen since the hello by what its servers counted, but never to the forged count
+    pass:
+      !!kept &&
+      SERVER_SLOTS.every(
+        (i) => kept.skills?.[i] === was.skills?.[i] && uses(kept, i) >= uses(was, i) && uses(kept, i) < FORGED_USES,
+      ),
   });
   const base = kept ?? was;
   const spam = (/** @type {number} */ k) => ({
