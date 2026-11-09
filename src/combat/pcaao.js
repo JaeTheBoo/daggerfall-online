@@ -582,7 +582,13 @@ export function pcaaoWeaponAttackDamage(
   let damage =
     weaponDamageMods(
       weapon,
-      weaponRollWithGear(range(weaponMinDamage(weapon.templateIndex), weaponMaxDamage(weapon.templateIndex), rolls), attacker, weapon, target, rolls), // the gear on its skill, in its roll as the fists' (GEAR-WEAR: its share remembered)
+      weaponRollWithGear(
+        range(weaponMinDamage(weapon.templateIndex), weaponMaxDamage(weapon.templateIndex), rolls),
+        attacker,
+        weapon,
+        target,
+        rolls,
+      ), // the gear on its skill, in its roll as the fists' (GEAR-WEAR: its share remembered)
     ) + damageModifier;
   if (!isPlayer(target)) {
     if (target.careerIndex === SKELETAL_WARRIOR) {
