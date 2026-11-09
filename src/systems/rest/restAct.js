@@ -98,7 +98,11 @@ export const nightOpen = (entity, ownNow) => nightDue(entity, ownNow) && heldWai
 export function nightRealMinutesLeft(entity, ownNow) {
   const held = Math.ceil(heldWaitMs('night') / 60_000);
   if (nightDue(entity, ownNow)) return held;
-  return Math.max(1, held, Math.ceil((NIGHT_INTERVAL_MINUTES - (ownNow - entity.restNightAt)) / OWN_MINUTES_PER_REAL_MINUTE));
+  return Math.max(
+    1,
+    held,
+    Math.ceil((NIGHT_INTERVAL_MINUTES - (ownNow - entity.restNightAt)) / OWN_MINUTES_PER_REAL_MINUTE),
+  );
 }
 
 /** The night's end, stamped on the character's clock. */

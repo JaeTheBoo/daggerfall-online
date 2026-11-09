@@ -27,7 +27,8 @@ export const HELD_SESSION_MINUTES = 180;
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
-const mark = (/** @type {unknown} */ v, /** @type {number} */ most) => v === null || (count(v) && /** @type {number} */ (v) <= most);
+const mark = (/** @type {unknown} */ v, /** @type {number} */ most) =>
+  v === null || (count(v) && /** @type {number} */ (v) <= most);
 
 /** A clock at its start: none held, no marks. @returns {Held} */
 export const newHeld = () => ({ minutes: 0, seconds: 0, raise: null, train: null, night: null });
@@ -42,14 +43,21 @@ export function heldOf(v) {
   const m = /** @type {number} */ (minutes);
   const s = /** @type {number} */ (seconds);
   if (!mark(raise, m) || !mark(train, m) || !mark(night, s)) return null;
-  return { minutes: m, seconds: s, raise: /** @type {number | null} */ (raise), train: /** @type {number | null} */ (train), night: /** @type {number | null} */ (night) };
+  return {
+    minutes: m,
+    seconds: s,
+    raise: /** @type {number | null} */ (raise),
+    train: /** @type {number | null} */ (train),
+    night: /** @type {number | null} */ (night),
+  };
 }
 
 /** `held` after `s` more live seconds: a held minute for each five. @param {Held} held @param {number} s @returns {Held} */
 export function heldTicked(held, s) {
   if (!(Number.isSafeInteger(s) && s > 0)) return held;
   const seconds = held.seconds + s;
-  const minutes = held.minutes + Math.floor(seconds / SECONDS_PER_MINUTE) - Math.floor(held.seconds / SECONDS_PER_MINUTE);
+  const minutes =
+    held.minutes + Math.floor(seconds / SECONDS_PER_MINUTE) - Math.floor(held.seconds / SECONDS_PER_MINUTE);
   return { ...held, seconds, minutes };
 }
 
@@ -74,7 +82,8 @@ export const heldRaised = (held) => ({ ...held, raise: held.minutes });
  * training sooner. @param {Held} held @returns {{ night: number, raise: number, train: number }}
  */
 export function heldWaits(held) {
-  const minutesWait = (/** @type {number} */ need) => (need > 0 ? need * SECONDS_PER_MINUTE - (held.seconds % SECONDS_PER_MINUTE) : 0);
+  const minutesWait = (/** @type {number} */ need) =>
+    need > 0 ? need * SECONDS_PER_MINUTE - (held.seconds % SECONDS_PER_MINUTE) : 0;
   return {
     night: held.night == null ? 0 : Math.max(0, HELD_NIGHT_SECONDS - (held.seconds - held.night)),
     raise: held.raise == null ? 0 : minutesWait(HELD_RAISE_MINUTES + 1 - (held.minutes - held.raise)),
