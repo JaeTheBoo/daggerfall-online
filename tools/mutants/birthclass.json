@@ -253,6 +253,33 @@
     ]
   },
   {
+    "name": "BIRTHCLASS-index-unbounded",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!Number.isInteger(index) || index < 0 || index >= STOCK_CAREERS.length) return 'class';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-banked-leveling-unread",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!absentOr(save.levelProgress, 0) || !absentOr(save.levelRollUp, 0)) return 'leveling';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-skill-id-fraction",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return ids.every((id) => Number.isInteger(id) && id >= 0 && id < SKILL_COUNT) && new Set(ids).size === ids.length;",
+    "new": "  return ids.every((id) => typeof id === 'number' && id >= 0 && id < SKILL_COUNT) && new Set(ids).size === ids.length;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
     "name": "CUSTOMS-CLOSED-open-by-default",
     "file": "server-account/src/realm.js",
     "old": "export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS === 'open';",

@@ -96,6 +96,27 @@ test('the career index is one of the eighteen, and a career is a record', () => 
   assert.equal(birthClassRefusal(null), 'class');
 });
 
+test("an heir's index is one of the eighteen too: 18, -1, 999, '7' and 7.5 answer 'class', a swapped heir's without a throw", () => {
+  const burglar = { career: plain(STOCK_CAREERS[7]), careerIndex: 7 };
+  const swapped = { ...plain(STOCK_CAREERS[7]), ...SWAPPED_LISTS, swapped: true };
+  const swappedParent = { career: plain(swapped), careerIndex: 7 };
+  for (const careerIndex of [18, -1, 999, '7', 7.5]) {
+    assert.equal(birthClassRefusal(stock(7, { careerIndex }), { heir: burglar }), 'class', `the Burglar at ${careerIndex}`);
+    const heir = stock(7, { careerIndex, career: plain(swapped) });
+    assert.doesNotThrow(() => birthClassRefusal(heir, { heir: swappedParent }));
+    assert.equal(birthClassRefusal(heir, { heir: swappedParent }), 'class', `swapped at ${careerIndex}`);
+  }
+  assert.equal(birthClassRefusal(stock(7, { career: plain(swapped) }), { heir: swappedParent }), null, 'at 7');
+});
+
+test("an heir's twelve skills are whole skill ids: 10.5 is none", () => {
+  const lists = { ...SWAPPED_LISTS, minorSkills: [6, 7, 8, 9, 10.5, 11] };
+  const career = { ...plain(STOCK_CAREERS[0]), ...lists, swapped: true };
+  assert.equal(birthClassRefusal(stock(0, { career }), { heir: { career: plain(career), careerIndex: 0 } }), 'class');
+  const whole = { ...career, minorSkills: [6, 7, 8, 9, 10, 11] };
+  assert.equal(birthClassRefusal(stock(0, { career: whole }), { heir: { career: plain(whole), careerIndex: 0 } }), null);
+});
+
 test('a custom class the builder makes passes, and its index is the class it is closest to', () => {
   const save = custom();
   assert.equal(birthClassRefusal(save), null);
@@ -271,6 +292,9 @@ test("the leveling is an online character's: classic, nothing banked", () => {
   assert.equal(birthClassRefusal(stock(0, { levelingSystem: LEVELING_VIRTUE })), 'leveling');
   assert.equal(birthClassRefusal(stock(0, { levelProgress: 3 })), 'leveling');
   assert.equal(birthClassRefusal(stock(0, { levelRollUp: 1 })), 'leveling');
+  for (const banked of [{ levelProgress: 3 }, { levelRollUp: 1 }]) {
+    assert.equal(birthClassRefusal(stock(0, banked), { heir: MAGE_PARENT }), 'leveling', `an heir banks nothing: ${Object.keys(banked)}`);
+  }
 });
 
 test("the service's first save: a newborn with a forged class is 'realm-birth', an heir's blood is not, a line's alone is", () => {
