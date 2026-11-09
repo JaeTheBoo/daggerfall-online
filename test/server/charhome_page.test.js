@@ -628,6 +628,45 @@ test("a page that comes back after a seizure ends its session, and the record ke
   assert.deepEqual([after.items.length, after.goldPieces], [0, 900]);
 });
 
+test("a page's copy from before another browser's act never plays over it: the next boot sets it aside", async () => {
+  const { S, ring, row, homeFor, player, boot, sendLines } = await stood('refuse');
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD] }));
+  const at = homeFor(a.character);
+  const first = await boot(a, at);
+  assert.equal((await first.s.checkpoint(ARMED())).ok, true);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(at.home);
+  at.last().drop();
+  await ticks();
+  assert.equal((await first.s.checkpoint(ARMED({ foragingWait: 1 }))).ok, false);
+  const kept = readUnsent(a.storage, a.character);
+  assert.equal(kept?.missed, true);
+  skewBy(HOME_LINGER_MS + 1000);
+  await ring(at.home);
+  assert.equal(row(a.character).lease, null, 'let go');
+  // the player's other browser: its act moves the purse and the pack out, before any checkpoint of its own
+  const storage = memStore();
+  const b = await boot({ ...a, storage, io: { ...a.io, storage } }, at, null, NEXT_PAGE);
+  const act = b.s.transact(async (/** @type {any} */ lent) => {
+    const key = `act-${a.character}-${lent.seq + 1}`;
+    const bytes = new TextEncoder().encode(JSON.stringify({ ...recordOf(S.env, a.character), goldPieces: 0, items: [] }));
+    S.env.SAVES._map.set(key, bytes);
+    S.env.DB._raw.prepare('UPDATE realm_characters SET seq = ?, obj = ?, bytes = ?, svc_seq = ? WHERE id = ? AND lease = ?').run(lent.seq + 1, key, bytes.byteLength, lent.seq + 1, a.character, lent.lease);
+    return { ok: true, seq: lent.seq + 1 };
+  });
+  await sendLines();
+  assert.equal((await act).ok, true);
+  assert.equal(stampIn(JSON.stringify(recordOf(S.env, a.character)))?.mark, '0123456789abcdef', "the act kept the first page's stamp");
+  const left = b.s.leave();
+  await until(() => at.home.held?.linger != null);
+  await ring(at.home);
+  assert.equal((await left).ok, true);
+  const next = await boot(a, at, null, 'aaaaaaaaaaaaaaaa');
+  assert.equal(next.b.restored, undefined, "the copy is older than the other browser's act");
+  assert.equal(next.b.stranded, true, 'set aside, for the Online door to offer');
+  assert.deepEqual([next.b.snap.items.length, next.b.snap.goldPieces], [0, 0]);
+});
+
 /** A page closed as its network dies, after a checkpoint the home holds and has not committed: the page still sees
  *  its socket open, so its copy is not marked, and letting go commits the home's earlier save. */
 async function closedAsTheNetworkDies(/** @type {any} */ stand, /** @type {any} */ a) {

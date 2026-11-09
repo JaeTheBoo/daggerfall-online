@@ -109,8 +109,7 @@ export function bootThroughHome(/** @type {string} */ id, { location: at = globa
  * The world's session over the booted character: the home's, over the socket its boot opened, for a home's boot; else
  * the realm session (realmSaves.js createRealmSession) under the join's lease. A home's session judges the realm acts
  * (systems/realmActs.js) and writes the server's fields into the player as the home tells them. A join's session the
- * homes' door refuses (`home`) ends quietly, and the page boots again through the home, which plays its device copy.
- * A page leaving goes where it was going, and its copy waits for that character's next boot.
+ * homes' door refuses (`home`) ends quietly and boots again through the home to play its copy, unless the page leaves.
  * @param {any} o
  * @param {{ entity?: any, toHome?: (id: string) => void }} [at]
  */
