@@ -696,18 +696,18 @@
   },
   {
     "name": "GSUSES-pick-in-an-unserved-room",
-    "file": "game-server/src/seats.js",
-    "old": "    const picked = seat.events ? (n) => !!room.foes && !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
-    "new": "    const picked = seat.events ? (n) => !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
+    "file": "game-server/src/seatPicks.js",
+    "old": "    if (!room.foes || seat.unserved) return;",
+    "new": "    if (seat.unserved) return;",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]
   },
   {
     "name": "GSUSES-pick-by-an-unserved-seat",
-    "file": "game-server/src/seats.js",
-    "old": "    const picked = seat.events ? (n) => !!room.foes && !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
-    "new": "    const picked = seat.events ? (n) => !!room.foes && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
+    "file": "game-server/src/seatPicks.js",
+    "old": "    if (!room.foes || seat.unserved) return;",
+    "new": "    if (!room.foes) return;",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]
@@ -724,8 +724,8 @@
   {
     "name": "GSUSES-uses-before-the-record-unheld",
     "file": "game-server/src/seatEvents.js",
-    "old": "  if (seat.sheetFrom !== 'record' && !seat.left) return hold(e, skill, n, movement);",
-    "new": "  if (false) return hold(e, skill, n, movement);",
+    "old": "  if (seat.sheetFrom !== 'record' && !seat.left) {",
+    "new": "  if (false) {",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]
@@ -787,7 +787,7 @@
   {
     "name": "GSUSES-second-seat-stands",
     "file": "game-server/src/rooms.js",
-    "old": "    if (older && older !== ws) older.close(CLOSE_REPLACED, 'seated elsewhere');",
+    "old": "    older.ws.close(CLOSE_REPLACED, 'seated elsewhere');",
     "new": "",
     "tests": [
       "test/server/gameserver_hello.test.js"
@@ -877,7 +877,7 @@
   {
     "name": "GSUSES-lock-counted-each-time",
     "file": "game-server/src/acts.js",
-    "old": "        if (metres <= ACT_REACH_M && picks(rec, o) && !this.picks.has(rec.key)) {",
+    "old": "        if (metres <= ACT_REACH_M && picks(rec, o) && !this.lot.locks.has(rec.key)) {",
     "new": "        if (metres <= ACT_REACH_M && picks(rec, o)) {",
     "tests": [
       "test/server/gameserver_exemptions.test.js"
@@ -1608,7 +1608,7 @@
   {
     "name": "GSUSES-home-tally-trusted",
     "file": "src/net/realm/ownUses.js",
-    "old": "  if (record(t) && record(t.swing) && finite(t.swing.n) && finite(t.swing.at) && record(t.spam) && Array.isArray(t.frac)) return t;",
+    "old": "  if (\n    record(t) &&\n    record(t.swing) &&\n    finite(t.swing.n) &&\n    finite(t.swing.at) &&\n    record(t.spam) &&\n    Array.isArray(t.frac)\n  )\n    return t;",
     "new": "  if (record(t)) return t;",
     "tests": [
       "test/net/ownuses.test.js"
@@ -1676,6 +1676,393 @@
     "new": "",
     "tests": [
       "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-a-seats-own",
+    "file": "game-server/src/acts.js",
+    "old": "    this.lot = lot ?? pickLot();",
+    "new": "    this.lot = pickLot();",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-snaps-dropped",
+    "file": "game-server/src/acts.js",
+    "old": "          snaps += this._snapsOn(rec.key, nowMs);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-snaps-stale",
+    "file": "game-server/src/acts.js",
+    "old": "    return due && due.until > nowMs ? due.sn : 0;",
+    "new": "    return due ? due.sn : 0;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-snaps-on-any-door",
+    "file": "game-server/src/acts.js",
+    "old": "      if (o && pickable(o) && !this.lot.locks.has(k)) this._wait(k, sn, nowMs);",
+    "new": "      if (o) this._wait(k, sn, nowMs);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-snaps-on-a-counted-door",
+    "file": "game-server/src/acts.js",
+    "old": "      if (o && pickable(o) && !this.lot.locks.has(k)) this._wait(k, sn, nowMs);",
+    "new": "      if (o && pickable(o)) this._wait(k, sn, nowMs);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-unlocked-pickable",
+    "file": "game-server/src/acts.js",
+    "old": "const pickable = (o) => (o.currentLockValue ?? 0) > 0 && o.currentLockValue < MAGIC_LOCK_THRESHOLD;",
+    "new": "const pickable = (o) => o.currentLockValue < MAGIC_LOCK_THRESHOLD;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-wait-unbounded",
+    "file": "game-server/src/acts.js",
+    "old": "    if (this.due.size >= PICKS_DUE_MAX) this.due.delete(this.due.keys().next().value);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-box-unplaced",
+    "file": "game-server/src/acts.js",
+    "old": "    if (!at || !box || metresTo(box, at) > ACT_REACH_M) return NO_PICK;",
+    "new": "    if (!box || (at && metresTo(box, at) > ACT_REACH_M)) return NO_PICK;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-box-twice",
+    "file": "game-server/src/acts.js",
+    "old": "    if (this.lot.locks.has(key)) return PICKED_BEFORE;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-box-from-afar",
+    "file": "game-server/src/acts.js",
+    "old": "    if (!at || !box || metresTo(box, at) > ACT_REACH_M) return NO_PICK;",
+    "new": "    if (!at || !box) return NO_PICK;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-box-unmarked",
+    "file": "game-server/src/acts.js",
+    "old": "    this.lot.locks.add(key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-box-no-snaps",
+    "file": "game-server/src/acts.js",
+    "old": "    return { picked: 1, snaps: sn };",
+    "new": "    return { picked: 1, snaps: 0 };",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadow-pick-unheard",
+    "file": "game-server/src/shadow.js",
+    "old": "    const { picked, snaps, again = 0 } = this.gate.pick(read, { at: this.anchored ? this.motor.pos : null, nowMs: this.nowMs });\n    if (picked > 0 || again > 0) this.picked?.(picked, snaps, again);",
+    "new": "    this.gate.pick(read, { at: this.anchored ? this.motor.pos : null, nowMs: this.nowMs });",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadow-act-snaps-unheard",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (picked > 0 || again > 0) this.picked?.(picked, snaps, again);\n    this.level.actions.applyRemote(admitted);",
+    "new": "    if (picked > 0 || again > 0) this.picked?.(picked, 0, again);\n    this.level.actions.applyRemote(admitted);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadow-lot-unshared",
+    "file": "game-server/src/shadow.js",
+    "old": "new ActGate(level.actions, { lot, boxes: level.boxes ?? null })",
+    "new": "new ActGate(level.actions, { boxes: level.boxes ?? null })",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadow-boxes-unread",
+    "file": "game-server/src/shadow.js",
+    "old": "new ActGate(level.actions, { lot, boxes: level.boxes ?? null })",
+    "new": "new ActGate(level.actions, { lot })",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-snaps-uncounted",
+    "file": "game-server/src/seatPicks.js",
+    "old": "    if (n + owed > 0) tallyUse(seat, SKILLS.Lockpicking, n + owed);",
+    "new": "    if (n > 0) tallyUse(seat, SKILLS.Lockpicking, n);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-pick-unread",
+    "file": "game-server/src/seats.js",
+    "old": "    return seat.shadow?.pick(pick);",
+    "new": "    return undefined;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-pick-unchecked",
+    "file": "game-server/src/seats.js",
+    "old": "    if (!pick) return seat.close(CLOSE_BAD_FRAME, 'bad pick');",
+    "new": "    if (!pick) return undefined;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-lot-a-seats",
+    "file": "game-server/src/seatPicks.js",
+    "old": "const lotKeyOf = (seat) => `${seat.account ?? ''}\\n${seat.ci ?? ''}`;",
+    "new": "const lotKeyOf = (seat) => seat;",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-snaps-most-now",
+    "file": "game-server/src/seatPicks.js",
+    "old": "  lot.most = Math.max(lot.most, lockpickCount(sheet?.items));",
+    "new": "  lot.most = lockpickCount(sheet?.items);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-snaps-unbounded",
+    "file": "game-server/src/seatPicks.js",
+    "old": "  const owed = Math.max(0, Math.min(Math.trunc(snaps) || 0, lot.most - lot.snapped));",
+    "new": "  const owed = Math.max(0, Math.trunc(snaps) || 0);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-snaps-unspent",
+    "file": "game-server/src/seatPicks.js",
+    "old": "  lot.snapped += owed;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-relock-unheard",
+    "file": "game-server/src/seatPicks.js",
+    "old": "  for (const lot of room.picks.values()) lot.locks.delete(key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-room-relock-unwired",
+    "file": "game-server/src/rooms.js",
+    "old": "        if (this.level?.actions) this.level.actions.onRelock = (o) => relocked(this, o.key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-lockdoor-unheard",
+    "file": "src/world/actionSystem.js",
+    "old": "        o.currentLockValue = ACTION_LOCK_VALUE; // \"don't know what setting Daggerfall uses here\"\n        this.onRelock?.(o);",
+    "new": "        o.currentLockValue = ACTION_LOCK_VALUE; // \"don't know what setting Daggerfall uses here\"",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-closedoor-unheard",
+    "file": "src/world/actionSystem.js",
+    "old": "      if (o.currentLockValue > 0) this.onRelock?.(o);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-closedoor-unlocked-heard",
+    "file": "src/world/actionSystem.js",
+    "old": "      if (o.currentLockValue > 0) this.onRelock?.(o);",
+    "new": "      this.onRelock?.(o);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-box-action-placement",
+    "file": "game-server/src/levels.js",
+    "old": "(p.action ? 0 : searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`))",
+    "new": "searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`)",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-box-place-unnamed",
+    "file": "game-server/src/levels.js",
+    "old": "(p.action ? 0 : searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`))",
+    "new": "(p.action ? 0 : searchLockValue(searchableKind(p.modelIdNum), `d:${mapId}`, `${bi}:${p.position}`))",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-host-snaps-uncounted",
+    "file": "src/scenes/lockpickHost.js",
+    "old": "            snaps++;",
+    "new": "",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-host-open-unheard",
+    "file": "src/scenes/lockpickHost.js",
+    "old": "            lockOpened({ key, snaps });",
+    "new": "",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadowhost-pick-unsent",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "    if (frame) send(frame);",
+    "new": "",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-frame-snaps-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "  const sn = clamp(Math.trunc(Number(snaps)) || 0, 0, GS_PICK_SNAPS_MAX);",
+    "new": "  const sn = Math.trunc(Number(snaps)) || 0;",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-frame-hall-chest",
+    "file": "src/net/gsWire.js",
+    "old": "  const box = /^d-?\\d+\\|(.+)$/.exec(String(key));",
+    "new": "  const box = /^d[^|]*\\|(.+)$/.exec(String(key));",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-read-snaps-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!frame || typeof frame.k !== 'string' || !(count(frame.sn) && frame.sn <= GS_PICK_SNAPS_MAX)) return null;",
+    "new": "  if (!frame || typeof frame.k !== 'string' || !count(frame.sn)) return null;",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-read-box-any",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.b !== undefined && frame.b !== 1) return null;",
+    "new": "",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-read-key-any",
+    "file": "src/net/gsWire.js",
+    "old": "  return (box ? GS_PICK_BOX : GS_PICK_DOOR).test(frame.k) ? { k: frame.k, sn: frame.sn, b: box } : null;",
+    "new": "  return { k: frame.k, sn: frame.sn, b: box };",
+    "tests": [
+      "test/scenes/gspick_host.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-picks-again-uncounted",
+    "file": "game-server/src/acts.js",
+    "old": "        } else if (metres <= ACT_REACH_M && picks(rec, o)) again++;",
+    "new": "        }",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadow-again-unheard",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (picked > 0 || again > 0) this.picked?.(picked, snaps, again);\n    this.level.actions.applyRemote(admitted);",
+    "new": "    if (picked > 0) this.picked?.(picked, snaps, again);\n    this.level.actions.applyRemote(admitted);",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-again-undeclined",
+    "file": "game-server/src/seatPicks.js",
+    "old": "    if (again > 0) decline(seat, 'a lock it picked before');",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-snaps-undeclined",
+    "file": "game-server/src/seatPicks.js",
+    "old": "    if (owed < snaps) decline(seat, 'snaps past its lockpicks');",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-shadow-pick-again-unheard",
+    "file": "game-server/src/shadow.js",
+    "old": "    if (picked > 0 || again > 0) this.picked?.(picked, snaps, again);\n  }",
+    "new": "    if (picked > 0) this.picked?.(picked, snaps, again);\n  }",
+    "tests": [
+      "test/server/gameserver_picks.test.js"
     ]
   }
 ]

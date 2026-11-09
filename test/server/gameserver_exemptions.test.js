@@ -207,7 +207,7 @@ test('exempt: the state a seat joins with stands only in a room it has alone', (
   const gate = new ActGate(actions);
   const all = [rec('far', 'end'), rec('near', 'end')];
   assert.deepEqual(gate.admit(all, { at: null, sole: true, nowMs: 0 }).admitted, all);
-  assert.deepEqual(gate.admit(all, { at: null, sole: false, nowMs: 0 }), { admitted: [], refused: [], picked: 0 });
+  assert.deepEqual(gate.admit(all, { at: null, sole: false, nowMs: 0 }), { admitted: [], refused: [], picked: 0, snaps: 0, again: 0 });
 });
 
 test('exempt: a shadow flags a door opened from afar and leaves it shut', () => {

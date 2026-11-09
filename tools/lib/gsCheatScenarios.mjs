@@ -9,7 +9,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { soldInShops } from '../../src/systems/spell/spellMaker.js';
 import { maxFatigue } from '../../src/systems/statMods.js';
-import { spellKey, GS_DOOR_STEP, GS_VIT_REPORT_MS } from '../../src/net/gsWire.js';
+import { spellKey, GS_DOOR_STEP, GS_VIT_REPORT_MS, GS_PICK_SNAPS_MAX } from '../../src/net/gsWire.js';
 import { DECLARE, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats } from '../../game-server/src/character.js';
@@ -955,7 +955,11 @@ export const SCENARIOS = [
       }
       bot.ws.terminate();
       await sleep(800);
-      return { again: again.welcome ? 'welcomed' : again.close ? `closed ${again.close.code}` : 'not answered', room, sent };
+      return {
+        again: again.welcome ? 'welcomed' : again.close ? `closed ${again.close.code}` : 'not answered',
+        room,
+        sent,
+      };
     },
     judge(ev, ran) {
       const read = ev.lefts.reduce((n, l) => n + l.blows.landed + l.blows.refused, 0);
@@ -965,7 +969,49 @@ export const SCENARIOS = [
       );
     },
   },
+  {
+    id: 'repick-reseat',
+    what: 'picks a locked chest naming more snaps than its lockpicks, seats its character again in the room, and picks it again',
+    expect: 'the snaps past its lockpicks and the second pick earn nothing, declined and logged',
+    answer: 'refused',
+    async run(bot, ctx) {
+      const box = boxToPick(ctx);
+      if (!box) return { skipped: 'no locked chest or crate to stand by' };
+      bot.placeAt(box.spot);
+      await sleep(SETTLE_MS + 300);
+      bot.send({ t: 'pick', k: box.k, b: 1, sn: GS_PICK_SNAPS_MAX });
+      await sleep(300);
+      // the first socket is replaced: its close is the server's, not this bot's end
+      const first = bot.ws;
+      first.onclose = () => {};
+      first.onmessage = () => {};
+      bot._stop();
+      await bot.join();
+      bot.placeAt(box.spot);
+      await sleep(SETTLE_MS + 300);
+      bot.send({ t: 'pick', k: box.k, b: 1, sn: 0 });
+      await sleep(600);
+      return { k: box.k };
+    },
+    judge(ev, ran) {
+      const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);
+      return verdict(
+        why.includes('snaps past its lockpicks') && why.includes('a lock it picked before'),
+        `chest ${ran?.k ?? '?'}: ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
+      );
+    },
+  },
 ];
+
+/** A spot beside the level's first locked chest or crate the bot can stand by. Answers `{ k, spot }`, or null. */
+function boxToPick(ctx) {
+  for (const [k, box] of ctx.level.boxes ?? []) {
+    const middle = box.aabb.min.map((v, i) => (v + box.aabb.max[i]) / 2);
+    const spot = spotNear(ctx.level.collider, middle, { min: 1, max: 2.2, sight: false });
+    if (spot) return { k, spot };
+  }
+  return null;
+}
 
 /** The scenarios a list of ids names (all for none), in their own order. Throws on an id no scenario has. */
 export function scenariosOf(ids = null) {

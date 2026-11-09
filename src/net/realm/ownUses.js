@@ -20,7 +20,15 @@ const finite = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isF
  */
 export function ownTallyOf(own) {
   const t = own.tally;
-  if (record(t) && record(t.swing) && finite(t.swing.n) && finite(t.swing.at) && record(t.spam) && Array.isArray(t.frac)) return t;
+  if (
+    record(t) &&
+    record(t.swing) &&
+    finite(t.swing.n) &&
+    finite(t.swing.at) &&
+    record(t.spam) &&
+    Array.isArray(t.frac)
+  )
+    return t;
   return (own.tally = { swing: { n: HOME_SWING_BANK, at: 0 }, spam: {}, frac: [] });
 }
 

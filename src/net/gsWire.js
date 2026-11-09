@@ -17,6 +17,11 @@ export const IN_DT_MAX = 0.25;
 export const COORD_MAX = 1e7;
 /** The most door and platform records one `act` frame carries; the server checks each one itself. */
 export const ACT_RECORDS_MAX = 64;
+/** The most snapped picks one `pick` frame names; the server holds them to the lockpicks the record holds. */
+export const GS_PICK_SNAPS_MAX = 255;
+/** A door's key in the room's action graph, or a chest's or a crate's `block:position` in a dungeon. */
+const GS_PICK_DOOR = /^(?:act:\d{1,6}:\d{1,10}|door:\d{1,6})$/;
+const GS_PICK_BOX = /^\d{1,6}:\d{1,10}$/;
 /** The close a client gets for a room the server has no walls for: it does not ask again. */
 export const CLOSE_NO_WALLS = 4004;
 /** The highest jump boost a hello may claim: a full Jumping skill, the Jump spell and both athletic abilities, with room. */
@@ -551,6 +556,28 @@ export function readGsVitDown(/** @type {any} */ frame) {
   if (!frame || !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;
   if (frame.d != null) return frame.d === 1 && frame.c == null ? { w: frame.w, c: 0, d: true } : null;
   return finite(frame.c) && frame.c > 0 && frame.c < GS_VIT_MOST ? { w: frame.w, c: frame.c, d: false } : null;
+}
+
+/**
+ * The `pick` frame for a lock the page opened in its window (scenes/lockpickHost.js names it): a door of a dungeon's or a
+ * building's graph by its key, or a dungeon's chest or crate by its place (`b`). Null for a lock the server does not
+ * count: a front door, or a chest in a zone hall, whose lock turns with the hall's reset.
+ * @returns {{ t: 'pick', k: string, sn: number, b?: 1 }|null}
+ */
+export function pickFrameOf(/** @type {string} */ key, /** @type {number} */ snaps) {
+  const sn = clamp(Math.trunc(Number(snaps)) || 0, 0, GS_PICK_SNAPS_MAX);
+  const door = /^(?:door|inner):-?\d+:(.+)$/.exec(String(key));
+  if (door && GS_PICK_DOOR.test(door[1])) return { t: 'pick', k: door[1], sn };
+  const box = /^d-?\d+\|(.+)$/.exec(String(key));
+  return box && GS_PICK_BOX.test(box[1]) ? { t: 'pick', k: box[1], sn, b: 1 } : null;
+}
+
+/** A `pick` frame as the server takes it, or null for anything malformed. @returns {{ k: string, sn: number, b: boolean }|null} */
+export function readGsPick(/** @type {any} */ frame) {
+  if (!frame || typeof frame.k !== 'string' || !(count(frame.sn) && frame.sn <= GS_PICK_SNAPS_MAX)) return null;
+  if (frame.b !== undefined && frame.b !== 1) return null;
+  const box = frame.b === 1;
+  return (box ? GS_PICK_BOX : GS_PICK_DOOR).test(frame.k) ? { k: frame.k, sn: frame.sn, b: box } : null;
 }
 
 /** A harm's spell fields, `{}` for a blow that carries none, or null for a malformed one. */

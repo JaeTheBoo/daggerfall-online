@@ -9,6 +9,7 @@ import { tickBossClock } from '../../src/systems/bossTraits.js';
 import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
 import { sendUses, USES_SEND_MS } from './seatEvents.js';
 import { mentorSeats } from './seatKin.js';
+import { relocked } from './seatPicks.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -56,6 +57,8 @@ export class Room {
     this.ready = Promise.resolve(level).then(
       (built) => {
         this.level = built ?? null;
+        // Only the room's own relock lets a lock count again (seatPicks.js).
+        if (this.level?.actions) this.level.actions.onRelock = (o) => relocked(this, o.key);
       },
       () => {},
     );
@@ -69,6 +72,8 @@ export class Room {
     /** When the seats' mentor levels were last read (seatKin.js mentorSeats), and the relay it asks of their parties. */
     this.mentoredMs = -Infinity;
     this.kin = null;
+    /** Each character's picks in the room's life (seatPicks.js), by its account and realm character. */
+    this.picks = new Map();
   }
 
   /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order.

@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { SeatTrail } from './seatLag.js';
@@ -13,9 +13,9 @@ import { RoomFoes } from './foes.js';
 import { sheetOpened } from './spells.js';
 import { standLootSeat } from './loot.js';
 import { standSheet, sheetLevel } from './sheet.js';
-import { openSeatEvents, tallyMotion, tallyUse, sendUses, seatJoined, seatLeft } from './seatEvents.js';
+import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
-import { SKILLS } from '../../src/systems/skills.js';
+import { picksOf, pickCount } from './seatPicks.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -83,9 +83,10 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // Its trail keeps where its body stood lately, for a foe's landing judged as the seat saw it (windups.js).
     seat.trail = new SeatTrail();
     const moved = seat.events ? (m, dt) => tallyMotion(seat, m, dt) : null;
-    // A lock picked from a body the server stands counts Lockpicking, in a room whose foes the server runs.
-    const picked = seat.events ? (n) => !!room.foes && !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;
-    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked });
+    // A lock picked from a body the server stands counts Lockpicking once a character in the room (seatPicks.js).
+    const lot = picksOf(room, seat);
+    const picked = seat.events ? pickCount(room, seat, lot) : null;
+    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
     standSheet(seat, { who, hello, read, log });
     seatJoined(seat);
     read?.late?.then(() => seatJoined(seat));
@@ -192,6 +193,11 @@ function readFrame(rooms, seat, text) {
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
+  }
+  if (m.t === 'pick') {
+    const pick = readGsPick(m);
+    if (!pick) return seat.close(CLOSE_BAD_FRAME, 'bad pick');
+    return seat.shadow?.pick(pick);
   }
   if (m.t === 'id') {
     const rid = whoIdOf(m);

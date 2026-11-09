@@ -6,7 +6,8 @@
 // their blows at this player, and this client's blows on them go back (gsFoesHost.js), as do its casts, while their
 // spells at this player, and what its own Transfer gave back, come down (gsMagicHost.js). It counts this player's
 // health too (gsVitalsHost.js). A changed relay id or pass goes up as `id` (gsPassAsk.js), so foes name this player.
-import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
+import { encodeFrame, placeOfCollider, placeFileName, readFix, pickFrameOf, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
+import { onLockOpened } from '../systems/lockpick/lockpickHeard.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
 import { gsAddressOf } from '../net/gsAddress.js';
 import { registerCommand } from '../systems/consoleCommands.js';
@@ -131,6 +132,11 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   const loot = createGsLootHost(modes, { send, log });
   const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now });
   log(`[gs] on: dungeons and buildings shadow on ${playUrl}`);
+  // A lock opened names the picks that snapped on it, which the server counts with the lock (game-server/src/acts.js).
+  onLockOpened(({ key, snaps }) => {
+    const frame = pickFrameOf(key, snaps);
+    if (frame) send(frame);
+  });
 
   /** Door and platform records up to the server, as many frames as they need. */
   const sendActs = (records) => {

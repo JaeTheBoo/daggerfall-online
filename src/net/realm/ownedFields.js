@@ -48,7 +48,9 @@ const int = (/** @type {unknown} */ v) => (Number.isSafeInteger(v) ? /** @type {
 const ints = (/** @type {unknown} */ a) => (Array.isArray(a) ? a.map(int) : []);
 /** A save's mastered skills: the slots it names, each once, in order. @param {unknown} a */
 const slotsOf = (a) =>
-  Array.isArray(a) ? [...new Set(a.filter((s) => Number.isSafeInteger(s) && s >= 0 && s < OWN_SKILL_SLOTS))].sort((x, y) => x - y) : [];
+  Array.isArray(a)
+    ? [...new Set(a.filter((s) => Number.isSafeInteger(s) && s >= 0 && s < OWN_SKILL_SLOTS))].sort((x, y) => x - y)
+    : [];
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** FNV-1a over a string, as 8 hex digits. @param {string} s */

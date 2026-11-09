@@ -341,9 +341,18 @@ hears. A join, a leave and a pupil state are kept beside the owned copy and move
 skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. One that lands from behind counts
 Backstabbing. A foe's blow in reach of the seat, or its arrow on the seat, counts Dodging, hit or miss. A cast counts
 the school of each effect the cost table knows (`hostMagic.js` `tallyCastSkills`). The movement replay (`shadow.js`)
-counts a jump, a Running use each quarter second of a run, and a Swimming use each game minute of a swim. A lock that
-a placed body within reach takes off counts Lockpicking, once a lock (`game-server/src/acts.js`). A foe counts Stealth
-and the languages (`Server-Combat.md`, Skill uses). One event holds at most 10,000 uses of a skill.
+counts a jump, a Running use each quarter second of a run, and a Swimming use each game minute of a swim. A picked
+lock counts Lockpicking with the picks that snapped on it (The picks, below). A foe counts Stealth and the languages
+(`Server-Combat.md`, Skill uses). One event holds at most 10,000 uses of a skill.
+
+**The picks.** The page counts each pick that snaps and the open. A lock opened in its window sends a `pick` frame
+that names its snaps (`gsShadowHost.js`, `gsWire.js` `pickFrameOf`). A door counts when a placed body within
+`ACT_REACH_M` takes its lock off by its record, and its snaps count with it if they came within `PICK_DUE_MS`. A
+dungeon's chest or crate sends no record, so it counts on its frame, from within reach of a lock the server's level
+gives it, the page's own lock (`levels.js` `boxLockOf`). The room keeps each character's counted locks for its life,
+whatever the seat (`game-server/src/seatPicks.js`). Only the room's own relock lets a lock count again: a LockDoor, or
+a CloseDoor that returns a door to its starting lock. The snaps count up to the most lockpicks a record of the
+character held in the room.
 
 **The credit.** A seat earns only what the page's own rules allow, and the server declines the credit, never the act.
 A swing earns one credit each `SWING_FLOOR_S` across all its foes, melee and bow alike, with two banked for the two
@@ -579,6 +588,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent: the credit, the
   held uses, a seat's join and leave.
 - `game-server/src/seatChallenge.js` - the tier a served foe teaches a seat at past 100, its own page copy's.
+- `game-server/src/seatPicks.js` - each character's picks on its room: `picksOf`, `snapsOwed` and `relocked`.
+  `game-server/src/acts.js` `ActGate.pick` counts a chest's or a crate's pick and holds a door's snaps.
 - `game-server/src/seatKin.js` - mentor mode on the seats, on the relay's word: `mentorSeats` and `kinAskerOf`.
 - `server/src/gsKin.js` and `src/net/gsKinLaw.js` - the relay's door for the game server's ask about its seats'
   parties, and the ask's seal.
@@ -612,6 +623,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, the events from a room worker, the credit, the carries and the held uses.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
+- `test/server/gameserver_picks.test.js` - a lock once a character in a room's life, the room's own relock, the
+  snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -
+  the window naming its snaps, the `pick` frame, and the shadow host sending it.
 - `test/net/ownseats.test.js` - a use's marks, a join, a leave and a pupil state, and two seats in two rooms.
 - `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, and the game server's asker.
 - `test/server/refereecredit.test.js` - one bucket a striker across its targets, a pair's floor, the targets' levels,
@@ -646,8 +660,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A shot that earns nothing.** A conjured arrow, one picked up or bought since the save, and a shot from a seat not
   yet on its record earn no Archery, where the page counts each loose. The server checks a loose against the record's
   bow and rounds, and cannot tell a conjured round from a claim.
-- **A lock** counts once, when a placed body takes it off. The page counts each try. A failed pick waits for the skill
-  to change before it tries again (`failedSkillLevel`), and that gate is the client's alone.
+- **A lock** counts once a character in a room's life. A pick that snaps counts only with its lock's open, where
+  the page counts it at once, so a lock left after a snap counts nothing here. The snaps count up to the most
+  lockpicks a record held in the room, so picks bought since the record do not count. A zone hall's chest counts
+  nothing: its lock turns with the hall's reset, which the server does not hold.
 - **The parkour moves and the climb** (the vault, the leap, the mantle, a climb's check) are not counted. The replay
   takes them as free movement, which it places but does not step. The page paces its vault and leap with its jumps.
 - **A mentor's partners** count at once. The page waits to take a partner (`MENTOR_JOIN_MS`), to let one go
