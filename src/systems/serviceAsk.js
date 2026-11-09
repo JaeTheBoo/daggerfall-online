@@ -14,20 +14,21 @@ export const servicesThroughHome = () => actThroughHome();
 
 /** A box of one centred line. @param {string} text */
 export const lineBox = (text) => ({ rows: [{ text, center: true }] });
-/** The gold an answer paid, as the home moved it: coin and paper. @param {import('./realmActs.js').ActAnswer} out */
-export const paidOf = (out) => -((out.gold?.c ?? 0) + (out.gold?.p ?? 0));
+/** The gold an answer paid, as the home moved it, coin and paper: its half holds the change. @param {any} out */
+export const paidOf = (out) => -((out?.half?.gold?.c ?? 0) + (out?.half?.gold?.p ?? 0));
 /** The book's last answer of a service, as the answer left it on the character. @param {any} entity @param {string} k */
 export const bookAnswer = (entity, k) => rewardBookOf(entity?.rewardBook).a[k];
 
-/** The window's own half of a service: nothing, since the gold and the fields are the home's. */
-const NO_HALF = () => ({ ok: true, text: '' });
+/** The window's own half of a service: nothing but the home's change kept, since the gold and the fields are the
+ *  home's. @param {any} [g] */
+const NO_HALF = (g = null) => ({ ok: true, text: '', gold: g ?? {} });
 
 /**
  * Act `k` asked through the home from a window: the boxes to show now (the asking box), and the realm's own once it
  * comes, through `said(out)` into `answer(boxes)`. `answer` is false once the window has gone, and a late answer is
  * then said on the HUD's line. `half` is the page's own part of a yes, run as the act lands.
  * @param {any} entity @param {string} k @param {any} a
- * @param {{ said: (out: import('./realmActs.js').ActAnswer) => any[] | null, answer: (boxes: any[]) => boolean, half?: (() => any) | null }} o
+ * @param {{ said: (out: import('./realmActs.js').ActAnswer) => any[] | null, answer: (boxes: any[]) => boolean, half?: ((g?: any) => any) | null }} o
  */
 export function askService(entity, k, a, { said, answer, half = null }) {
   /** @type {any} */
@@ -81,9 +82,9 @@ export function donateThroughHome(entity, { g, store, divine, poor, thanks, answ
  *   answer: (boxes: any[]) => boolean }} o
  */
 export function rentThroughHome(entity, { m, b, d, free, sceneCache, done, answer }) {
-  const half = () => {
+  const half = (/** @type {any} */ g = null) => {
     if (sceneCache) addPermanentScene(sceneCache, interiorSceneName(m, b));
-    return { ok: true, text: '' };
+    return NO_HALF(g);
   };
   return askService(entity, 'rentRoom', { m, b, d, k: free ? 1 : 0 }, {
     half,

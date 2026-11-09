@@ -25,7 +25,7 @@ import { trainWhy } from './skillActs.js';
 import { heldWaitMs } from './heldWaits.js';
 import { ownMinutes } from './worldTick.js';
 
-/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, gold?: { c?: number, p?: number } }} ActAnswer */
+/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any }} ActAnswer */
 /** A money act's page half, handed the home's gold change (null for none).
  *  @typedef {((gold: { c?: number, p?: number } | null) => any) | null} ActHalf */
 
@@ -199,9 +199,7 @@ function lined(entity, k, a, r, half) {
     return true;
   });
   const text = half ? '' : mine?.ok ? mine.text : null;
-  // the gold the home moved, so a window's "you paid" is what the record keeps
-  const gold = g ? { ...(g.c ? { c: g.c } : {}), ...(g.p ? { p: g.p } : {}) } : null;
-  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}), ...(gold ? { gold } : {}) };
+  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}) };
 }
 
 /**
