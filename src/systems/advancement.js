@@ -433,7 +433,8 @@ export function earnedLevel(entity) {
  * about never drawing MORE (a shown pool must be the spent pool, so a
  * second discarded draw never burns a number). One level, one pool.
  */
-export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {   // the sheet's word too: the judge's worker has no page
+export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {
+  // the sheet's word too: the judge's worker has no page
   if (entity.pendingBonusPool == null) {
     // LEVEL-EVEN (systems/levelEven.js): online the pool is BonusPool's mean, drawn from no stream
     entity.pendingBonusPool = online

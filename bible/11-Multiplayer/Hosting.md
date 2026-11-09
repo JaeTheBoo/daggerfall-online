@@ -317,11 +317,13 @@ node tools/gsCheatBots.mjs --target beta --out run.json
 journalctl -u dfo-beta-gs --since @<start> --until @<end> -o cat | node tools/gsCheatBots.mjs --judge run.json
 ```
 
-Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends a save with a
-mastery, which the first save's law must refuse (`realm-birth`). A kept character opens a socket of its own to its
-home before its session. A checkpoint with another race and three masteries must come back with the home's values. A
-`boot` act must be refused as a shape, and a mastery its skills have not earned refused by the judge's rule. The
-judge's `home-makeup` row passes when every try got the server's answer.
+Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends three saves the
+first save's law must refuse (`realm-birth`): one with a mastery, one with every attribute at 100, and one whose class
+gives 40 hit points a level. It then asks customs to bring in an offline character, which must answer
+`customs-closed`. A kept character opens a socket of its own to its home before its session. A checkpoint with another
+race, three masteries, five more levels, every attribute at 100 and ten times the health must come back with the home's
+values. A `boot` act must be refused as a shape. A mastery, a level-up with six points and an Oghma reading with no
+book must be refused by the judge's rule. The judge's `home-makeup` row passes when every try got the server's answer.
 
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other

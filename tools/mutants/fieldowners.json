@@ -159,5 +159,19 @@
     "old": "  level: 'act',",
     "new": "  level: 'rises',",
     "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-tile-not-moved-by-an-act",
+    "file": "server/src/characterHome.js",
+    "old": "      h.summary = summaryOwned(h.summary, next);",
+    "new": "",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "FIELDOWNERS-tile-not-moved-by-the-boot",
+    "file": "server/src/characterHome.js",
+    "old": "summary: booted && typeof booted === 'object' && !Array.isArray(booted) ? summaryOwned(out.summary ?? null, booted) : (out.summary ?? null),",
+    "new": "summary: out.summary ?? null,",
+    "tests": ["test/server/charhome_fields.test.js"]
   }
 ]

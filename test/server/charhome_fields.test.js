@@ -191,10 +191,42 @@ test("home fields: the summary's level, class and race are the kept save's, its 
   const save = makeup({ level: 40 });
   await Promise.all(framesOf({ t: 'ck', n: 1, summary }, JSON.stringify(save)).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
   assert.deepEqual(ws.last('ckd').set, { level: 3 });
-  assert.deepEqual(home.held.summary, { level: 3, className: null, race: 'breton', gender: 'female', face: 7 });
+  const className = makeup().career?.name ?? null;
+  assert.notEqual(className, 'Archmage');
+  assert.deepEqual(home.held.summary, { level: 3, className, race: 'breton', gender: 'female', face: 7 });
   later(HOME_FLUSH_SOON_MS);
   await ring(home);
   assert.equal(recordOf(S.env, a.character).level, 3, "the vault keeps the home's level");
+});
+
+const rowSummary = (S, id) => JSON.parse(S.env.DB._raw.prepare('SELECT summary FROM realm_characters WHERE id = ?').get(id).summary ?? 'null');
+
+test("home acts: an act that moves the level moves the tile's with it, so the vault commits no level claim", async () => {
+  const { S, judge, player, seat, act, ring } = await stood();
+  judge.answer = (b) => (b.k === 'levelUp' ? { ok: true, set: { level: 4 } } : { ok: true, set: {} });
+  const a = await player('Aldric', makeup({ level: 3 }));
+  const { home, ws } = await seat(a);
+  const summary = { level: 3, className: null, race: 'breton', gender: 'female', face: 7 };
+  await Promise.all(framesOf({ t: 'ck', n: 1, summary }, JSON.stringify(makeup({ level: 3 }))).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
+  await act(home, ws, 2, 'levelUp', { s: [1, 1, 1, 1, 1, 0, 0, 0] });
+  assert.deepEqual(ws.last('did'), { t: 'did', n: 2, ok: true, set: { level: 4 } });
+  assert.equal(home.held.summary.level, 4);
+  later(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(recordOf(S.env, a.character).level, 4);
+  assert.equal(rowSummary(S, a.character).level, 4, "the committed tile claims the save's level");
+});
+
+test("home boot: a boot that lowers the level lowers the tile's, before anything is committed", async () => {
+  const { S, judge, player, seat } = await stood();
+  judge.answer = (b) => (b.k === 'boot' ? { ok: true, set: { level: 2 } } : { ok: false, why: 'x' });
+  const a = await player('Aldric', makeup({ level: 3 }));
+  S.env.DB._raw
+    .prepare('UPDATE realm_characters SET summary = ? WHERE id = ?')
+    .run(JSON.stringify({ level: 3, className: null, race: 'breton', gender: 'male', face: 2 }), a.character);
+  const { home } = await seat(a);
+  assert.equal(JSON.parse(home.held.save).level, 2);
+  assert.deepEqual([home.held.summary.level, home.held.summary.face], [2, 2], "the booted record's level, the page's face");
 });
 
 test('home fields: a once flag set and a rising marker climbed at a checkpoint stand; cleared or lowered, they do not', async () => {
