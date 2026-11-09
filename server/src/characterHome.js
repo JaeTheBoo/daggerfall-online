@@ -10,13 +10,16 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE 
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
-import { seatEventTakes, seatRead, seatNonceOk } from '../../src/net/realm/ownSeats.js';
+import { seatEventTakes, seatRead, seatNonceOk, pupilHeld } from '../../src/net/realm/ownSeats.js';
+import { ownReadOf, ownReadMoved, ownReadSeen } from '../../src/net/realm/ownRead.js';
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/heldClock.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
+import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
+import { gsPassKeyOf } from './gsPassKey.js';
 import {
   VAULT_KEY_HEADER,
   VAULT_CHECKOUT_PATH,
@@ -290,9 +293,11 @@ export async function gsEvDoor(request, env) {
 }
 
 /**
- * The relay's door for the game server's read of a seat's record. The player's token is the proof, as at the account
- * service's /v1/gs/seat, and it names the character, so a read reaches no other home. The home answers the save it
- * holds (Character _record), or `{ held: false }`, and the game server then reads the vault's.
+ * The relay's door for the game server's read of a seat's record. A read the game server sealed (src/net/gsRecLaw.js)
+ * names its character, its account and the seat that reads, at a time held to the relay's clock. Any other read has
+ * the player's token as its proof, as at the account service's /v1/gs/seat, and names no seat. Either way it reaches
+ * only its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
+ * server then reads the vault's.
  * @param {Request} request @param {any} env
  */
 export async function gsRecDoor(request, env) {
@@ -301,14 +306,16 @@ export async function gsRecDoor(request, env) {
   const raw = await bodyUpTo(request, GS_REC_MAX_BYTES);
   if (!raw) return json({ error: 'body' }, 413);
   const m = parsed(new TextDecoder().decode(raw));
-  if (!m || typeof m !== 'object' || typeof m.tok !== 'string') return json({ error: 'body' }, 400);
-  const claims = await tokenClaimsOf(env, m.tok, Date.now());
+  if (!m || typeof m !== 'object') return json({ error: 'body' }, 400);
+  const now = Date.now();
+  const sig = request.headers.get(GS_REC_SIG_HEADER);
+  const sealed = sig ? await openGsRec(await gsPassKeyOf(env), m, sig, now) : null;
+  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);
   if (!claims) return json({ error: 'token' }, 401);
   if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
     return json({ held: false });
   const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
-  // the seat that reads, and when on the game server's clock (src/net/realm/ownSeats.js seatRead)
-  const seat = seatNonceOk(m.seat) ? { seat: m.seat, at: Number.isSafeInteger(m.at) && m.at > 0 ? m.at : Date.now() } : {};
+  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};
   const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev, ...seat });
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
@@ -348,6 +355,8 @@ export class Character {
     this.readers = new WeakMap();
     /** @type {{ text: string, rev: string } | null} the revision of the save the game server last read, hashed once a save */
     this.rev = null;
+    /** @type {{ o: any, text: string } | null} the save the owned copy's read was last moved to (_readNow) */
+    this.readAt = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
     this.fields = { text: null, fields: {} };
     /** the acts of the last minute, and the act from its check until its answer is written, one at a time */
@@ -763,9 +772,10 @@ export class Character {
       const named = !!mark && !o.life;
       if (named) o.life = lifeOf();
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
+      this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
-        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
+        if (seatEventTakes(o, ev)) applyOwn(o.own, ev, undefined, o.read);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
@@ -776,8 +786,24 @@ export class Character {
         this.ownKept = { o, at: { ...o.at } };
       }
       if (fresh.length) this._tellOwn(fresh);
-      return { ok: true, applied: fresh.length, ...where() };
+      // the seat that plays the copy reads the record again once its read moved (src/net/realm/ownRead.js)
+      const rr = o.read?.rr && o.seat ? { rr: o.seat.n } : {};
+      return { ok: true, applied: fresh.length, ...where(), ...rr };
     });
+  }
+
+  /**
+   * The owned copy's read moved to the save the home holds now (src/net/realm/ownRead.js), read once a save. A copy
+   * with none takes the save's as loose and asks its seat to read: that seat may stand on another save.
+   * @param {any} h
+   */
+  _readNow(h) {
+    const o = h?.owned;
+    if (!o || typeof h.save !== 'string' || (this.readAt?.o === o && this.readAt.text === h.save)) return;
+    const now = ownReadOf(ownOf(parsed(h.save)));
+    if (o.read) ownReadMoved(o.read, now);
+    else o.read = { ...now, rr: true, loose: true };
+    this.readAt = { o, text: h.save };
   }
   /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
   _tellOwn(fresh) {
@@ -801,12 +827,14 @@ export class Character {
     await this._ready();
     const h = this.held;
     const named = !!seat && !!h?.owned && h.player === player;
-    if (named) {
-      seatRead(h.owned, seat.n, seat.at);
-      await this._keepOwn();
-    }
+    if (named && seatRead(h.owned, seat.n, seat.at)) await this._keepOwn();
     const text = h?.save;
     if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
+    // the seat reads the save held now, so each move of its read stands from this read's time
+    if (named) {
+      this._readNow(h);
+      ownReadSeen(h.owned.read, seat.at);
+    }
     const seq = h.seq;
     if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
     const now = this.rev.rev;
@@ -816,7 +844,8 @@ export class Character {
 
   /**
    * The relay's own events for this character: the uses its referees counted (`r`) and the pupil state it verified. The
-   * relay sends each once, so they take no sequence. Answers `{ ok, applied }`.
+   * relay sends each once, so they take no sequence. A pupil state the copy holds already is not stored again. Answers
+   * `{ ok, applied }`.
    * @param {any[]} evs
    */
   _relayed(evs) {
@@ -828,6 +857,7 @@ export class Character {
       let applied = 0;
       for (const ev of evs.slice(0, RELAY_EVS_MAX)) {
         if (!ownEventValid(ev) || ev.ci !== h.id || !(ev.k === 'pupil' || (ev.k === 'use' && ev.r === 1))) continue;
+        if (ev.k === 'pupil' && pupilHeld(o, ev)) continue;
         if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
         applied++;

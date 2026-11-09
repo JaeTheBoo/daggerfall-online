@@ -13,6 +13,10 @@ import { collectDungeonEnemies, dungeonPlace } from '../../src/characters/dungeo
 import { ENEMY_BASICS, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes, KILLED_BY_MS, SWING_BANK, SWING_FLOOR_S, TRAIL_TICKS } from '../../game-server/src/foes.js';
+import { SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
 import { tacticsNow } from '../../src/ai/tacticsClock.js';
@@ -120,6 +124,22 @@ test('foes: a melee blow must reach, have a clear line and come no quicker than 
   assert.match(foes.summary(near), /^3 blows landed, 1 refused$/);
   assert.match(foes.summary(far), /^0 blows landed, 1 refused$/);
   assert.equal(foes.hit(near, { i: 999, kind: 'melee' }, 2000), null, 'no such foe');
+});
+
+test("foes: a pair's blows on one foe come at its flurry's pace, quicker than one weapon's", { skip }, async () => {
+  const { foes } = await cemeteryFoes();
+  const f = foes.foes[0];
+  standIn(foes, f, [1.5, 0, 0]);
+  const pairSheet = stockSheet();
+  const daggers = [createWeapon(WEAPONS.Dagger, 0, () => 0.5), createWeapon(WEAPONS.Dagger, 0, () => 0.5)];
+  equipItem(pairSheet, daggers[0], EQUIP_SLOTS.RightHand);
+  equipItem(pairSheet, daggers[1], EQUIP_SLOTS.LeftHand);
+  const pair = { ...seatAt([0, 0, 0]), sheet: pairSheet };
+  const one = seatAt([0, 0, 0.2], 'seat0002');
+  for (const seat of [pair, one]) for (let k = 0; k < SWING_BANK; k++) foes.hit(seat, { i: 0, kind: 'melee', dmg: 0 }, 1000);
+  const soon = 1000 + SWING_PAIR_FLOOR_S * 1000 + 1;
+  assert.ok(Number.isFinite(foes.hit(pair, { i: 0, kind: 'melee', dmg: 0 }, soon)), "the pair's next blow lands");
+  assert.equal(foes.hit(one, { i: 0, kind: 'melee', dmg: 0 }, soon), null, "one weapon's is too quick");
 });
 
 test('foes: a blow that reaches a foe where the client last saw it lands while the server\'s foe has moved on', { skip }, async () => {

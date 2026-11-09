@@ -5558,7 +5558,8 @@ export function validSiegeIn(m) {
   const npc = isSiegeNpcId(m.to) && (m.k === 'blow' || m.k === 'cast');   // SEAT2b part two (c): a blow or a cast on one of the relay's own fighters
   if (typeof m.to !== 'string' || !(ID_RE.test(m.to) || (work && m.k === 'blow') || npc)) return null;
   if (m.k === 'ask' || m.k === 'yes') return { k: m.k, to: m.to };
-  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;
+  // A blow of 0 is a swing that connected and missed, which the referee counts; a cast of 0 is nothing.
+  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;
   if (m.k === 'cast') return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}) };   // PVP-WARD
   if (!(m.w === -1 || intIn(m.w, 0, 65535)) || !intIn(m.m, 0, 9)) return null;
   if (m.r !== SIEGE_HIT.Melee && m.r !== SIEGE_HIT.Shaft) return null;

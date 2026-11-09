@@ -317,8 +317,8 @@
   {
     "name": "LOCKPICK-snap-tallies-nothing",
     "file": "src/scenes/lockpickHost.js",
-    "old": "            tallySkill(player, SKILLS.Lockpicking, 1); // TallySkill(Lockpicking, 1) - an attempt, ended by a snap\n            changed();",
-    "new": "            changed();",
+    "old": "            tallySkill(player, SKILLS.Lockpicking, 1); // TallySkill(Lockpicking, 1) - an attempt, ended by a snap\n            snaps++;",
+    "new": "            snaps++;",
     "tests": [
       "test/systems/lockpick/lockpick.test.js"
     ]

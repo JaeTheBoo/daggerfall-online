@@ -141,7 +141,7 @@ export function duelBlow(st, sub, to, { d = 0, r = SIEGE_HIT.Melee, held = null,
     r === SIEGE_HIT.Spell
       ? refereeCast(me.f, them.f, { from: me.pose, at: them.pose, d, el }, now)
       : refereeBlow(me.f, them.f, { from: me.pose, at: them.pose, held, d, r, wa }, now);
-  return { ok: res.ok, dealt: res.dealt, fell: res.fell, bout, why: res.why };
+  return { ok: res.ok, dealt: res.dealt, fell: res.fell, bout, why: res.why, lv: them.f.lv };
 }
 
 /**

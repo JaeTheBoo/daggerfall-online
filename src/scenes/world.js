@@ -20313,10 +20313,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = withoutFirmament(playerEntity, () => duelAttackerOf(playerEntity, weapon, weaponRig?.playerWeapon?.wraps, to)), w = duelWeaponOf(weapon), sw = duelSwingOf(swing);
     const at = drawMs > 0 ? { at: Math.min(60000, Math.trunc(drawMs)) } : {};
     const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));
-    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); return true; }
-    const n = duelMgr.blow('strike', { by, p: campToWire(player.feetAt()), d: Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
-    if (n) { _duelSent.set(n, { kind: 'strike', weapon }); _duelLastWeapon = weapon ?? null; if (_duelSent.size > 64) _duelSent.delete(_duelSent.keys().next().value); }
-    return !!n;
+    // A miss goes to the referee too, as a blow of 0: the swing connected, and the page's skills count it.
+    const miss = !(r.dmg > 0);
+    if (miss) reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false });
+    const n = duelMgr.blow('strike', { by, p: campToWire(player.feetAt()), d: miss ? 0 : Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
+    if (n && !miss) { _duelSent.set(n, { kind: 'strike', weapon }); _duelLastWeapon = weapon ?? null; if (_duelSent.size > 64) _duelSent.delete(_duelSent.keys().next().value); }
+    return miss || !!n;
   };
   /** My spell reached my opponent (the cast engine's duel marks, scenes/hostMagic.js): INT8 - its harm counted on the
    *  neutral stand-in (combat/siegeCombat.js siegeSpellNumbers, a siege's way - AUDIT C&C H5), to the referee as a cast. */
@@ -20395,10 +20397,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (!to || !battle?.active() || !battle.foes().includes(to)) return wildStrikeOut(to, by, weapon, swing, drawMs, { off });   // WILD1: not the battle's - perhaps a fair player of the open zone's
     const a = withoutFirmament(playerEntity, () => duelAttackerOf(playerEntity, weapon, weaponRig?.playerWeapon?.wraps, to)), w = duelWeaponOf(weapon), sw = duelSwingOf(swing);
     const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...(drawMs > 0 ? { at: Math.min(60000, Math.trunc(drawMs)) } : {}), ...(off ? { off } : {}) }, duelStandIn(playerEntity));
-    if (r.dmg > 0) {
-      const held = weapon ? (composeLook(playerEntity)?.items ?? []).find((i) => i?.group === 'Weapons' && i.templateIndex === weapon.templateIndex) ?? null : null;
-      battle.blow(to, { w: weapon ? weapon.templateIndex : -1, m: held?.material ?? 0, d: r.dmg, r: siegeBlowKind(by) });
-    }
+    // A miss goes to the referee too, as a blow of 0, as a duel's does.
+    const held = weapon ? (composeLook(playerEntity)?.items ?? []).find((i) => i?.group === 'Weapons' && i.templateIndex === weapon.templateIndex) ?? null : null;
+    battle.blow(to, { w: weapon ? weapon.templateIndex : -1, m: held?.material ?? 0, d: r.dmg > 0 ? r.dmg : 0, r: siegeBlowKind(by) });
     return true;
   };
   /** AUDIT-SEATS G5: a battle's foes' bodies (the Royal Tourney's bout's one, or a siege's other side), named - [] outside
@@ -21021,10 +21022,13 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = withoutFirmament(playerEntity, () => duelAttackerOf(playerEntity, weapon, weaponRig?.playerWeapon?.wraps, to)), w = duelWeaponOf(weapon), sw = duelSwingOf(swing);
     const at = { relayCut: true, ...(drawMs > 0 ? { at: Math.min(60000, Math.trunc(drawMs)) } : {}) };   // BOW-FAST: the zone referee cuts a quick shaft
     const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));
-    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); zoneWatchCall(); return true; }
-    const n = wildFight.blow(to, 'strike', { by, p: campToWire(player.feetAt()), d: Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
-    if (n) { _wildLastWeapon = weapon ?? null; zoneWatchCall(); }
-    return !!n;
+    // A miss goes to the referee too, as a blow of 0, as a duel's does.
+    const miss = !(r.dmg > 0);
+    if (miss) reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false });
+    const n = wildFight.blow(to, 'strike', { by, p: campToWire(player.feetAt()), d: miss ? 0 : Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
+    if (n && !miss) _wildLastWeapon = weapon ?? null;
+    if (n || miss) zoneWatchCall();
+    return miss || !!n;
   };
   /** My harmful spell met a fair player (the cast engine's marks): INT9 - its harm counted on the neutral stand-in
    *  (combat/siegeCombat.js siegeSpellNumbers, a siege's way), to the referee as a cast (it clips, and bounds the rate). */

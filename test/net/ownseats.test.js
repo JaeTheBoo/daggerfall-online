@@ -8,6 +8,7 @@ import {
   useMarksValid,
   seatRead,
   seatEventTakes,
+  pupilHeld,
   SEATS_IN_MAX,
   SKILL_WEIGHED_MAX,
 } from '../../src/net/realm/ownSeats.js';
@@ -107,7 +108,15 @@ test('own seats: a join and a leave keep the seats in, the newest SEATS_IN_MAX, 
   seatEventTakes(o, { ci: CI, k: 'leave', n: nonces[3] });
   assert.equal(o.seats.includes(nonces[3]), false);
   const pupil = { ci: CI, k: 'pupil', pl: 4, ml: 12 };
+  assert.equal(pupilHeld(o, pupil), false, 'none held');
   assert.equal(seatEventTakes(o, pupil, 5000), false);
   assert.deepEqual(o.pupil, { pl: 4, ml: 12, at: 5000 });
+  assert.equal(pupilHeld(o, { ...pupil }), true, 'held');
+  assert.equal(pupilHeld(o, { ...pupil, ml: 0 }), false);
+  assert.equal(pupilHeld(o, { ...pupil, pl: 5 }), false);
+  seatEventTakes(o, { ci: CI, k: 'leave', n: nonces[2] });
+  assert.deepEqual(o.pupil, { pl: 4, ml: 12, at: 5000 }, 'a seat that does not play the copy leaves it');
+  seatEventTakes(o, { ci: CI, k: 'leave', n: o.seat.n });
+  assert.equal(o.pupil, null, 'the seat that plays it takes it away');
   assert.deepEqual(own, before, 'no value moved');
 });

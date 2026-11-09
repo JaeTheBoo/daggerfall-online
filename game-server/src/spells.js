@@ -82,14 +82,28 @@ function ownWardChance(sheet, spell, e, level) {
 /** Whether effect `e` is of the kind an entry names: the two kinds the server reads off a record's saved entries. */
 const ofKind = (kind, e) => (kind === 'spellReflection' ? isSpellReflectionEffect(e) : isComprehendLanguages(e));
 
+/** The spells of SPELLS.STD (`std`, by index) that the record's pieces cast when used. */
+function usedSpells(sheet, std) {
+  const out = [];
+  for (const item of Array.isArray(sheet.items) ? sheet.items : []) {
+    for (const e of (item && itemEnchantments(item)) ?? []) {
+      const spell = e?.type === ENCHANTMENT_TYPES.CastWhenUsed ? std?.get(e.param) : null;
+      if (spell) out.push(spell);
+    }
+  }
+  return out;
+}
+
 /**
- * The most the record's own book casts of `kind` at its casting level, its chance and its rounds. A saved entry is the
- * page's word, so it holds no more than this; a ward's chance is its school's past 100, as a self cast freezes it.
+ * The most the record casts of `kind` on itself at its casting level, its chance and its rounds: each spell of its own
+ * book, and each its pieces cast when used, which land on the user as its own cast (hostMagic.js castByItemSelf). A
+ * saved entry is the page's word, so it holds no more than this; a ward's chance is its school's past 100, as a self
+ * cast freezes it.
  */
-function bookCap(sheet, kind) {
+function ownCap(sheet, kind, std) {
   const level = castingLevel(sheet);
   const cap = { chance: 0, rounds: 0 };
-  for (const spell of Array.isArray(sheet.spells) ? sheet.spells : []) {
+  for (const spell of [...(Array.isArray(sheet.spells) ? sheet.spells : []), ...usedSpells(sheet, std)]) {
     for (const e of spell?.effects ?? []) {
       if (!e || !ofKind(kind, e)) continue;
       cap.chance = Math.max(cap.chance, kind === 'spellReflection' ? ownWardChance(sheet, spell, e, level) : chanceValue(e, level));
@@ -100,16 +114,16 @@ function bookCap(sheet, kind) {
 }
 
 /**
- * A `kind` entry the record saved that still runs at `nowMs`, its chance and rounds held to the book's cap: the first
- * of the seat's own (no gift, no duel), which a recast renews, or the best of any. Its rounds run from the time the
- * server first saw the sheet. Answers `{ chance, until }`, or null.
+ * A `kind` entry the record saved that still runs at `nowMs`, its chance and rounds held to what the record casts on
+ * itself (ownCap, `std` SPELLS.STD by index): the first of the seat's own (no gift, no duel), which a recast renews,
+ * or the best of any. Its rounds run from the time the server first saw the sheet. Answers `{ chance, until }`, or null.
  */
-function savedEntry(sheet, kind, nowMs, own = false) {
+function savedEntry(sheet, kind, nowMs, std, own = false) {
   let best = null;
   let cap = null;
   for (const a of sheet.activeEffects ?? []) {
     if (a?.kind !== kind || a.ended || a.heldItem || (own && (a.bundleAlly || a.bundleDuel))) continue;
-    cap ??= bookCap(sheet, kind);
+    cap ??= ownCap(sheet, kind, std);
     const rounds = Math.min(cap.rounds, Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0);
     const entry = { chance: Math.min(cap.chance, Number.isFinite(a.chance) ? a.chance : 0), until: sheetOpened(sheet, nowMs) + rounds * ROUND_MS };
     if (nowMs >= entry.until) continue;
@@ -171,7 +185,7 @@ export class RoomSpells {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, mateTongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
+      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, mateMirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, mateTongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -181,7 +195,8 @@ export class RoomSpells {
   /** The characters not heard of for SPELL_MEMORY_MS whose judged reflection ended let go, and the least lately heard past SPELL_MEMORY_MOST. */
   _forget(nowMs) {
     for (const [key, s] of this.seats) {
-      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;
+      const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until;
+      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live)) break;
       this.seats.delete(key);
     }
   }
@@ -263,7 +278,7 @@ export class RoomSpells {
       if (!e || !isSpellReflectionEffect(e)) continue;
       const rounds = rollDuration(e, level);
       if (rounds <= 0) continue;
-      renew(s.mirror, rounds, nowMs, () => savedEntry(seat.sheet, 'spellReflection', nowMs, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });
+      renew(s.mirror, rounds, nowMs, () => savedEntry(seat.sheet, 'spellReflection', nowMs, this.book, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });
     }
     return { landed: 0 };
   }
@@ -274,28 +289,30 @@ export class RoomSpells {
    */
   _tongue(seat, s, e, level, nowMs) {
     const rounds = rollDuration(e, level);
-    if (rounds > 0) renew(s.tongue, rounds, nowMs, () => savedEntry(seat.sheet, 'comprehendLanguages', nowMs, true) ?? { chance: chanceValue(e, level), until: -Infinity });
+    if (rounds > 0) renew(s.tongue, rounds, nowMs, () => savedEntry(seat.sheet, 'comprehendLanguages', nowMs, this.book, true) ?? { chance: chanceValue(e, level), until: -Infinity });
   }
 
   /**
    * A cast or a gift that reached the mate `rid`: its heal credited to the mate (seatVitals.js allyCast), and its
-   * Comprehend Languages kept on the mate's state at the caster's level, apart from the mate's own, as the page never
-   * merges a gift with its own cast (effects.js findInc). Answers whether it landed.
+   * Comprehend Languages and Spell Reflection kept on the mate's state at the caster's level with no school, apart
+   * from the mate's own, as the page never merges a gift with its own cast (effects.js findInc). Answers whether it
+   * landed.
    */
   _ally(seat, spell, level, rid, nowMs, near = undefined) {
     if (!this.room.vitals.allyCast(seat, spell, level, rid, nowMs, near)) return false;
     const to = this.room.bodies.find((b) => b.seat !== seat && b.seat.rid === rid)?.seat;
     for (const e of to ? (spell.effects ?? []) : []) {
-      const rounds = e && isComprehendLanguages(e) ? rollDuration(e, level) : 0;
-      if (rounds > 0) renew(this._seat(to, nowMs).mateTongue, rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));
+      const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : isSpellReflectionEffect(e) ? 'mateMirror' : null;
+      const rounds = kept ? rollDuration(e, level) : 0;
+      if (rounds > 0) renew(this._seat(to, nowMs)[kept], rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));
     }
     return true;
   }
 
   /**
    * The Comprehend Languages chance the server sees on a seat, the best of its sources as the page's check reads its
-   * best live one: its own cast and a mate's, as judged here, in their rounds; one the record saved, held to its
-   * book's cap; and each worn item that casts one while held.
+   * best live one: its own cast and a mate's, as judged here, in their rounds; one the record saved, held to what
+   * the record casts on itself; and each worn item that casts one while held.
    */
   tongueChance(seat, nowMs = this.room.nowMs) {
     const s = this.seats.get(casterKeyOf(seat));
@@ -303,7 +320,7 @@ export class RoomSpells {
     for (const t of s ? [s.tongue, s.mateTongue] : []) if (nowMs < t.until) best = Math.max(best, t.chance);
     const sheet = seat.sheet;
     if (!sheet) return best;
-    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));
+    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs, this.book)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));
   }
 
   /**
@@ -678,14 +695,15 @@ export class RoomSpells {
 
   /**
    * The Spell Reflection chance the server sees on a seat, the best of its sources, as the client's chain takes the
-   * best live one: a self cast it judged, in its rounds; one the record saved, held to its book's cap; and each worn
-   * item that casts one while held.
+   * best live one: a self cast and a mate's gift it judged, in their rounds; one the record saved, held to what the
+   * record casts on itself; and each worn item that casts one while held.
    */
   _wardChance(seat, s, nowMs) {
-    const best = nowMs < s.mirror.until ? s.mirror.chance : 0;
+    let best = 0;
+    for (const t of [s.mirror, s.mateMirror]) if (nowMs < t.until) best = Math.max(best, t.chance);
     const sheet = seat.sheet;
     if (!sheet) return best;
-    return Math.min(100, Math.max(best, savedEntry(sheet, 'spellReflection', nowMs)?.chance ?? 0, this._heldChance(sheet, isSpellReflectionEffect)));
+    return Math.min(100, Math.max(best, savedEntry(sheet, 'spellReflection', nowMs, this.book)?.chance ?? 0, this._heldChance(sheet, isSpellReflectionEffect)));
   }
 
   /** The best chance of an effect `is` picks that a worn item casts while held: at the record's level and with no school, as the client's held cast lands. */

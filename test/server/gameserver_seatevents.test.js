@@ -11,7 +11,11 @@ import { tmpdir } from 'node:os';
 import { openSeatEvents, tallyUse, tallySwing, tallyDodge, tallyCast, tallyMotion, sendUses, tellKill, tellDeath, seatJoined, seatLeft, USES_SEND_MS, CARRIES_MAX } from '../../game-server/src/seatEvents.js';
 import { RoomShots } from '../../game-server/src/shots.js';
 import { SWING_BANK } from '../../game-server/src/foes.js';
-import { SWING_FLOOR_S, SWING_CREDIT_BANK } from '../../src/net/refereeUses.js';
+import { SWING_FLOOR_S, SWING_CREDIT_BANK, SWING_PAIR_FLOOR_S } from '../../src/net/refereeUses.js';
+import { holdsPair, swingFloorOf } from '../../game-server/src/seatHands.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
 import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
 import { seatPlayer } from '../../game-server/src/seats.js';
@@ -208,6 +212,24 @@ test('seat events: a seat earns one swing credit a SWING_FLOOR_S across all its 
   assert.deepEqual(logs, ['uses: Ann in dungeon:m1 earned no credit for swings past the swing floor']);
 });
 
+test("seat events: a batch names its swings that counted a use, the credits its home draws, and the next batch starts again", () => {
+  const got = [];
+  const { seat } = seated(got);
+  const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
+  const t0 = 60_000;
+  tallySwing(seat, sword, t0);
+  tallySwing(seat, sword, t0 + 1);
+  tallySwing(seat, sword, t0 + 2);
+  tallyDodge(seat, t0 + 3);
+  sendUses(seat, t0 + 4, true);
+  assert.equal(got.length, 1);
+  assert.equal(got[0].sw, SWING_CREDIT_BANK, 'the two the bank gave, not the third');
+  assert.ok(ownEventValid(got[0]));
+  tallyDodge(seat, t0 + 5);
+  sendUses(seat, t0 + 6, true);
+  assert.equal(got[1].sw, undefined, 'a batch with no swing names none');
+});
+
 test("seat events: a swing whose hits reach three foes in one step counts once, as the page counts it; the next step's swing counts again", () => {
   const { seat } = seated();
   const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
@@ -274,6 +296,36 @@ test("seat events: at the page's quickest swing every blow earns, as the page co
   assert.equal(SWING_CREDIT_BANK, SWING_BANK, 'the bank a foe takes blows at');
 });
 
+/** A stock sheet whose hands hold `left` beside a dagger: a pair when `left` is a weapon a hand may pair. */
+function handsSheet(left = createWeapon(WEAPONS.Dagger, 0, () => 0.5)) {
+  const sheet = stockSheet();
+  const right = createWeapon(WEAPONS.Dagger, 0, () => 0.5);
+  equipItem(sheet, right, EQUIP_SLOTS.RightHand);
+  if (left) equipItem(sheet, left, EQUIP_SLOTS.LeftHand);
+  return { sheet, right };
+}
+
+test("seat events: a record holding a pair earns at the page's flurry, one a SWING_PAIR_FLOOR_S; one weapon at that pace earns less, and says so", () => {
+  const pair = handsSheet();
+  assert.equal(holdsPair(pair.sheet), true);
+  assert.equal(swingFloorOf(pair.sheet), SWING_PAIR_FLOOR_S);
+  assert.equal(swingFloorOf(handsSheet(null).sheet), SWING_FLOOR_S, 'one hand');
+  assert.equal(swingFloorOf(stockSheet()), SWING_FLOOR_S);
+  assert.equal(swingFloorOf(null), SWING_FLOOR_S);
+  const swing = (sheet) => {
+    const { seat } = logged();
+    seat.sheet = sheet;
+    for (let i = 0; i < 40; i++) tallySwing(seat, pair.right, 60_000 + i * SWING_PAIR_FLOOR_S * 1000);
+    return seat;
+  };
+  const two = swing(pair.sheet);
+  assert.equal(usesOf(two)[SKILLS.ShortBlade], 40, 'every blow of the flurry, as the page counts each');
+  assert.equal(two.events.declined.size, 0, 'no cheat line for an honest pair');
+  const one = swing(handsSheet(null).sheet);
+  assert.ok(usesOf(one)[SKILLS.ShortBlade] < 40);
+  assert.ok(one.events.declined.has('swings past the swing floor'));
+});
+
 test("seat events: a seat whose record has not stood holds its uses and sends none; once the record stands they are weighed on it, and a seat that leaves first sends none", () => {
   const { seat, got } = seated();
   seat.sheetFrom = 'claim';
@@ -315,16 +367,19 @@ test('seat events: a seat out of the fight counts none and says so once', () => 
   assert.deepEqual(logs, ['uses: Ann in dungeon:m1 earned no credit for uses out of the fight']);
 });
 
-test("seat events: a loose earns only from the bow its record holds and on a real round, and an item's cast only within its condition", () => {
+test("seat events: a loose earns only from the bow its record holds and on a round it paid, a use a round, and an item's cast only within its condition", () => {
   const { seat, logs } = logged();
   const bow = { templateIndex: templateFor(SKILLS.Archery) };
-  const credit = (strikes, real, nowMs) => RoomShots.prototype._credit.call(null, seat, { strikes }, bow, real, nowMs);
-  credit(false, true, 1000);
-  credit(true, false, 2000);
-  credit(true, false, 3000);
+  const credit = (strikes, paid, nowMs) => RoomShots.prototype._credit.call(null, seat, { strikes }, bow, paid, nowMs);
+  credit(false, 1, 1000);
+  credit(true, 0, 2000);
+  credit(true, 0, 3000);
   assert.deepEqual(usesOf(seat), {});
-  credit(true, true, 4000);
+  credit(true, 1, 4000);
   assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 1, [SKILLS.CriticalStrike]: 1 });
+  credit(true, 6, 8000);
+  assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 7, [SKILLS.CriticalStrike]: 7 }, "a Volley's six rounds paid count six, on its one credit");
+  assert.equal(seat.events.sw, 2);
   const [type, subType] = Object.keys(EFFECT_COST_TABLE)[0].split(',').map(Number);
   const spell = { name: 'Test', effects: [{ type, subType }] };
   tallyCast(seat, spell, 5000, false);
@@ -333,7 +388,7 @@ test("seat events: a loose earns only from the bow its record holds and on a rea
   assert.equal(usesOf(seat)[castSchool(seat.sheet, spell, spell.effects[0])], 1);
   assert.deepEqual(logs, [
     'uses: Ann in dungeon:m1 earned no credit for a bow its record does not hold',
-    'uses: Ann in dungeon:m1 earned no credit for shots past its rounds or conjured',
+    'uses: Ann in dungeon:m1 earned no credit for shots past its rounds',
     "uses: Ann in dungeon:m1 earned no credit for item casts past the piece's condition",
   ]);
 });

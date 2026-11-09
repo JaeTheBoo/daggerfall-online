@@ -321,36 +321,57 @@ uses its referees counted, and the pupil state it verified.
 | Event | When it goes | What makes it |
 | --- | --- | --- |
 | `loot { gold }` or `loot { item }` | at once | each take the room grants (`lootEventOf`) |
-| `use { u, w, n, m }` | at most once a second for a seat, and when it leaves | the skill uses below: `u` the count for each skill, `w` the value and mastery it was weighed at, `n` the seat's nonce and `m` the time it went |
-| `use { u, r }` | from the relay, a second after a believed blow | the blows the relay's referees believed, marked `r` 1 (The relay's referees) |
+| `use { u, w, n, m, sw }` | at most once a second for a seat, and when it leaves | the skill uses below: `u` the count for each skill, `w` the value and mastery it was weighed at, `n` the seat's nonce, `m` the time it went, and `sw` the swings that counted |
+| `use { u, r, m, c }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level (The relay's referees) |
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
-| `pupil { pl, ml }` | from the relay, each time it answers the game server's ask for the seat | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
+| `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
 | `kill { t, l }` | at once | a foe the seat is credited with: its kind and its level |
 | `death` | at once | the seat's count calls its death, under `GS_VITALS=enforce` only |
 
 **One seat a character.** The main thread keeps one seat for each realm character, whatever room or worker holds it
-(`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat closes that seat with
-`CLOSE_REPLACED`. Each seat mints a nonce, and its record read carries the nonce to the home. The home folds only the
-uses of the seat that read the record last, and those the seat before it sent before that read
-(`src/net/realm/ownSeats.js` `seatEventTakes`). A copy no seat has read takes the first seat it hears. A join, a
-leave and a pupil state are kept beside the owned copy and move no value.
+(`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat makes that seat leave at
+once and closes its socket with `CLOSE_REPLACED`. A socket being closed is read no more, though its client never
+answers. Each seat mints a nonce, and its record read carries the nonce to the home, sealed (The record the game
+server reads). The home folds only the uses of the seat that read the record last, and those the seat before it sent
+before that read (`src/net/realm/ownSeats.js` `seatEventTakes`). A copy no seat has read takes the first seat it
+hears. A join, a leave and a pupil state are kept beside the owned copy and move no value. The leave of the seat
+that plays the copy takes its pupil state away.
 
 **The uses** are counted as the page counts them. An accepted melee blow and each arrow loosed count the weapon's
 skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. One that lands from behind counts
 Backstabbing. A foe's blow in reach of the seat, or its arrow on the seat, counts Dodging, hit or miss. A cast counts
 the school of each effect the cost table knows (`hostMagic.js` `tallyCastSkills`). The movement replay (`shadow.js`)
-counts a jump, a Running use each quarter second of a run, and a Swimming use each game minute of a swim. A lock that
-a placed body within reach takes off counts Lockpicking, once a lock (`game-server/src/acts.js`). A foe counts Stealth
-and the languages (`Server-Combat.md`, Skill uses). One event holds at most 10,000 uses of a skill.
+counts a jump, a Running use each quarter second of a run, and a Swimming use each game minute of a swim. A picked
+lock counts Lockpicking with the picks that snapped on it (The picks, below). A foe counts Stealth and the languages
+(`Server-Combat.md`, Skill uses). One event holds at most 10,000 uses of a skill.
+
+**The picks.** The page counts each pick that snaps and the open. A lock opened in its window sends a `pick` frame
+that names its snaps (`gsShadowHost.js`, `gsWire.js` `pickFrameOf`). A door counts when a placed body within
+`ACT_REACH_M` takes its lock off by its record, and its snaps count with it if they came within `PICK_DUE_MS`. A
+dungeon's chest or crate sends no record, so it counts on its frame, from within reach of a lock the server's level
+gives it, the page's own lock (`levels.js` `boxLockOf`). The room keeps each character's counted locks for its life,
+whatever the seat (`game-server/src/seatPicks.js`). Only the room's own relock lets a lock count again: a LockDoor, or
+a CloseDoor that returns a door to its starting lock. The snaps count up to the most lockpicks a record of the
+character held in the room.
 
 **The credit.** A seat earns only what the page's own rules allow, and the server declines the credit, never the act.
 A swing earns one credit each `SWING_FLOOR_S` across all its foes, melee and bow alike, with two banked for the two
-hands (`src/net/refereeUses.js` `takeSwingCredit`). The hits of one swing on several foes in one step count once. A
-jump earns one each `JUMP_FLOOR_S` of replay, two banked (`src/systems/skillUses.js` `paceJump`), and the page paces
-its own jumps the same way. A loose earns only from the record's own bow, on a round it spent. An item's cast earns
-only within its piece's condition. Under `GS_VITALS=enforce` a seat out of the fight earns none. Each refusal is
+hands (`src/net/refereeUses.js` `takeSwingCredit`). A record that holds a pair earns one each `SWING_PAIR_FLOOR_S`,
+the pace of the page's flurry (`game-server/src/seatHands.js`). The hits of one swing on several foes in one step
+count once. A jump earns one each `JUMP_FLOOR_S` of replay, two banked (`src/systems/skillUses.js` `paceJump`), and
+the page paces its own jumps the same way.
+
+**What else holds a credit.** A loose earns only from the record's own bow, on a round it spent, and a Volley a use
+for each round its shafts spent, on one credit. An item's cast earns
+only within its piece's condition. Under `GS_VITALS=enforce` a seat out of the fight earns none. Under `measure` a
+seat the server counts at 0 still earns: only enforce closes that gap. Each refusal is
 logged once a seat: `uses: <name> in <room> earned no credit for <why>`.
+
+**The home's bank.** Each seat and each relay room paces a striker on its own, so the home paces them all again
+(`src/net/realm/ownUses.js`). It keeps one bank of `HOME_SWING_BANK` swing credits a character, refilled at one a
+`SWING_PAIR_FLOOR_S` on each batch's send time, held to the home's clock. A seat's batch draws its swings (`sw`), and
+its swing skills shrink to what the bank gave. A relay batch draws one a credit and drops the rest.
 
 **Before the record.** A seat whose record has not stood yet holds its uses, by skill. When its record stands, the
 seat joins and its held uses are weighed on the record. A seat that leaves first sends none of them. A seat whose read
@@ -362,32 +383,56 @@ skill counts a challenging foe, the spam counter, or the ground the replayed bod
 foe where the page's roll does, at the tier the seat's own page copy of that foe teaches at
 (`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. A blow's swing counts
 after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
-and run on the server's clock. A room table keeps them for each character, so a seat that joins again goes on from
-its last.
+and run on the server's clock.
+
+**The carries between seats.** The game server's main thread keeps each character's carries (`game-server/src/pool.js`).
+A join takes them to its room's worker, and the leave hands them back, so a seat on any worker goes on from its last
+and refills nothing. A join waits for them while a worker still holds them, at most `CARRY_WAIT_MS`. Their times cross
+threads on the wall clock. A seat that left holds none of them, so they keep no seat, shadow or level alive
+(`seatEvents.js` `carryOut`, `carryIn`, `carryLetGo`). With `GS_WORKERS=0` the room table keeps them.
 
 **Mentor mode.** A seat's partners are the room's other seats that the relay says share its party on the hub
 (`game-server/src/seatKin.js`, `server/src/gsKin.js`). A dungeon or a building is the bound, as on the page. Both
-sides read the level their skills owe (`raisePriceLevel`). The mentor's profile and the pupil's factor go on the
+sides read the level their skills owe (`raisePriceLevel`), held to the level the token signs (`sheet.js` `sheetLevel`),
+since the skills are the page's word. The mentor's profile and the pupil's factor go on the
 seat's tally, where the page's rule reads them, and the relay tells the pupil's home the state it verified. A seat asks
-the relay when the seats it names change, and every `KIN_ASK_MS` while others stand beside it. A room lays the
-profiles again only when its seats, their owed levels or the relay's word change. With no relay (`GS_HOME_URL`,
-`GS_PASS_KEY`), no seat has a partner.
+the relay when the seats it names change, and every `KIN_ASK_MS` while others stand beside it. An ask reads all its
+seats' parties in one hub request. A room lays the profiles again only when its seats, their owed levels or a
+party the relay names change. With no relay (`GS_HOME_URL`, `GS_PASS_KEY`), no seat has a partner.
+
+**The pupil state** goes to the home only when it changes. Each ask says the state the seat's home took last, as the
+relay's answer named it. The relay writes the home only when the state it verifies differs, and names it in its
+answer once the home has taken it. A home also stores nothing for a state it holds already (`ownSeats.js`
+`pupilHeld`).
 
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
-credit from its target's bucket, as a seat's swing takes one from its own. A room gathers the uses by character and
-hands them to each home a second later, marked `r` 1. They are not weighed, and a spell earns none.
+credit from one bucket a striker across all its targets, refilled at a pair's floor when its look holds a weapon in
+each hand or none. A room gathers the credits by character, each with its target's level, and hands them to each home
+once a `REFEREE_SEND_MS`, marked `r` 1. The home weighs each credit as the page's `skillUseGain` does: whole below
+100, and past 100 by its target's level against the copy's value and mastery. A spell earns none.
 
-**What a use does.** The home adds it to the copy's uses. Nothing on the server raises a skill yet: the page still
+**A referee's miss.** A swing that connected and missed earns as a hit does: the page sends it as a blow of 0, which
+the referee judges on the same rate, reach and bucket. A swing that met no one earns nothing, as on the page. In the
+arena such a whiff's frame names no weapon.
+
+**The dragon's blow** names no weapon, so a melee one counts the weapon in the lead hand of the striker's look, the
+paperdoll the relay keeps and draws for every other player (`leadWeaponOf`). A room that woke reads the look again
+from its storage. A shaft counts Archery.
+
+**What a use does.** The home adds it to the copy's uses, when it was weighed at what its skill held then (The read,
+below). Nothing on the server raises a skill yet: the page still
 raises its own, and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
 only the server counts in a served room (`OWN_UNMEASURED_USES`). The counts stand on served rooms: the relay's
 `GAME_SERVER_FOES` must send the dungeons to this server, and the beta's deploy stops when the two disagree
 (`infra/beta/betaConfigs.mjs` `servedRoomsWrong`).
 
 **The cost.** Each event costs O(1): a swing, a jump and a credit take one bucket, a held use one entry, and a note of
-the foe is kept in place. The mentor read costs a few comparisons a seat each second. Laying the profiles again costs
-each seat its party, and an ask names at most `GS_KIN_NEAR_MAX` seats. At 256 seats in one room the read's median is
-0.03 ms, and a re-lay with its asks at most about 1 ms.
+the foe is kept in place. The relay's referees write each fighter's home at most once a `REFEREE_SEND_MS`, 5 s. The
+mentor read costs a few comparisons a seat each second. Laying the profiles again costs each seat its party, and an
+ask names at most `GS_KIN_NEAR_MAX` seats. At 256 seats in one room, in parties of four, the read's median is 0.01
+ms, and 0.08 ms when it asks. A seat that comes or goes lays the room again: median 0.5 ms, at most about 1.1 ms. A
+room's first read lays and asks for every seat: about 1 to 2 ms.
 
 ## The door
 
@@ -427,19 +472,34 @@ When a seat joins a room, the game server reads the character's record to stand 
 | --- | --- |
 | 200 `{ held: true, seq, rev, save }` | The home holds the character for the token's player. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
 | 200 `{ held: false }` | No home holds it, an act is lent, or the character goes. The game server reads the account service's. |
-| 400, 413 `body` | No token, or past 16 KiB. |
-| 401 `token` | A token that does not verify. |
+| 400, 413 `body` | Not a read, or past 16 KiB. |
+| 401 `token` | A read with no good seal, and a token that does not verify. |
 | 404 | Homes are off (`CHAR_HOME`). |
 | 503 `homes` | The home did not answer within 5 seconds. |
 
-**The token is the proof**, as at the account service's `/v1/gs/seat`, and it names the character, so a read reaches
-no other home. The read does not take the token, since the game server's seat joined with it. A home names its save
-by the first 16 bytes of its SHA-256, and hashes each save once.
+**The proof.** The game server seals its read with an HMAC under `GS_PASS_KEY` (`src/net/gsRecLaw.js`): the
+character, its account, the seat's nonce and the time. A sealed read names its seat, at its time held to the relay's
+clock, and needs no token. One more than `GS_REC_STALE_MS` (a minute) from the relay's clock is no seal. Any other
+read has the player's token as its proof, as at the account service's `/v1/gs/seat`, and names no seat, so a page
+that knows a seat's nonce cannot name it. Either way the read reaches only its character's home. The read does not
+take the token. A home names its save by the first 16 bytes of its SHA-256, and hashes each save once.
 
-**The game server's side** (`game-server/src/character.js` `createSeatSource`) waits `SEAT_HOME_WAIT_MS`, 1.5
-seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
+**The game server's side** (`game-server/src/character.js` `createSeatSource`) seals its read when it holds
+`GS_PASS_KEY`. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
 it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
+
+**The read.** A home keeps what its seats read off the save it holds (`src/net/realm/ownRead.js`): each skill's
+value and mastery, and the pack's pieces and counts. It reads each save once, when the feed's events come or a seat
+reads. When a checkpoint or an act moved one of them, its answer to the feed names the seat that plays the copy
+(`rr`). That seat reads its record again (`game-server/src/seatReread.js`), sealed, with no token. Its uses go out
+first, weighed on the old sheet, and those it makes while the read is out wait for the new one. A new sheet also
+counts its rounds afresh (`shots.js`).
+
+**A use weighed off the record.** A moved skill keeps its value before until the seat has read the move. A seat's
+use then lands only at the value its skill held when it was sent (`m`): the value before for one sent before that
+read, the new one after, and either while the seat has not read it. A use at another value is dropped, and its seat
+is asked to read again. So a seat cannot go on weighing its uses on a sheet the record left behind.
 
 ## The feed on disk
 
@@ -566,14 +626,24 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `game-server/src/actPool.js` and `actWorker.js` - the judge's threads: the queue, a stale act, a stuck thread.
 - `game-server/src/actVerdict.js` - one act judged: the save restored, the rule run, and the fields answered.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent: the credit, the
-  held uses, a seat's join and leave.
+  held uses, a seat's join and leave, and the carries a worker takes in and hands back.
 - `game-server/src/seatChallenge.js` - the tier a served foe teaches a seat at past 100, its own page copy's.
+- `game-server/src/seatPicks.js` - each character's picks on its room: `picksOf`, `snapsOwed` and `relocked`.
+  `game-server/src/acts.js` `ActGate.pick` counts a chest's or a crate's pick and holds a door's snaps.
 - `game-server/src/seatKin.js` - mentor mode on the seats, on the relay's word: `mentorSeats` and `kinAskerOf`.
 - `server/src/gsKin.js` and `src/net/gsKinLaw.js` - the relay's door for the game server's ask about its seats'
   parties, and the ask's seal.
 - `src/net/realm/ownSeats.js` - what a home keeps of the seats that play its character: `seatEventTakes`.
+- `src/net/realm/ownRead.js` - what a home keeps of the save its seats read, a moved skill's value before, and which
+  uses land. `game-server/src/seatReread.js` - a seat's read again, its uses held meanwhile.
+- `test/net/ownread.test.js` - a save's read, a move kept until its seat reads it, and the uses that land.
+- `test/server/gameserver_reread.test.js` - a seat's read again, the uses before it and meanwhile, and the ask's road
+  from the feed through the main thread and the pool.
+- `src/net/gsRecLaw.js` - the seal on the game server's record read. `test/net/gsreclaw.test.js` - a seal under
+  another key, over other fields, or past its time names nothing.
 - `server/src/refereeCredit.js` and `src/net/refereeUses.js` - the uses the relay's referees count, and the swing
   credit both servers take.
+- `src/net/realm/ownUses.js` - the home's swing bank and its weighing of the relay's credits.
 - `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, its bound and `lootEventOf`.
 - `game-server/src/laneFeed.js` - `createLaneFeed`, the homes' feed's engine: a lane for each character, its mark,
   the stores it asks for, what it sends again, and the bound that drops none owed.
@@ -589,15 +659,28 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
   The `own` frame to a socket that asked alone. The copy's stores under `page` before and after the marks, and a
   home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
-  alone, each character's in order. An `own` asked while a hello checks out.
+  alone, each character's in order. An `own` asked while a hello checks out. A raise and a pack moved by a
+  checkpoint, the read asked and answered, and a copy kept with no read.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
-  sent twice, and the game server's read from the home, from the service, and in a player's house.
+  sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
+  forged names no seat, and a sealed one needs no token. A seat's read again, with no token.
+- `test/server/gameserver_hello.test.js` - one seat a character: a replaced seat leaves at once, though its client
+  never answers the close, and reads no frame after.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, the events from a room worker, the credit, the carries and the held uses.
+- `test/server/gameserver_carries.test.js` - the carries on the wall clock, a worker's take and hand-back, a left
+  seat that holds none, a join that waits for them, a stuck or lost worker, and a reseat across two real workers.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
+- `test/server/gameserver_picks.test.js` - a lock once a character in a room's life, the room's own relock, the
+  snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -
+  the window naming its snaps, the `pick` frame, and the shadow host sending it.
 - `test/net/ownseats.test.js` - a use's marks, a join, a leave and a pupil state, and two seats in two rooms.
-- `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, and the game server's asker.
-- `test/server/refereecredit.test.js` - the referees' credits by target, a room's gathering, and a duel's strike.
+- `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, one hub request an ask, a
+  pupil state told only on a change, and the game server's asker.
+- `test/server/refereecredit.test.js` - one bucket a striker across its targets, a pair's floor, the targets' levels,
+  a room's gathering, and a duel's strike.
+- `test/net/ownuses.test.js` - the home's bank across seats and the relay, and a credit weighed as the page weighs a
+  use.
 - `test/scenes/gsdoorsave.test.js` - a page entering a served dungeon asks a checkpoint, and a building none.
 - `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
   the door's answer, and the feed off.
@@ -623,27 +706,39 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   swing, of its own hand's skill. The melee frame names the hand when weapon skills move to the server.
 - **A swing's hits across a step.** The hits of one swing that the server takes in two steps take two credits, which
   the swing bank bounds.
-- **A shot that earns nothing.** A conjured arrow, one picked up or bought since the save, and a shot from a seat not
-  yet on its record earn no Archery, where the page counts each loose. The server checks a loose against the record's
-  bow and rounds, and cannot tell a conjured round from a claim.
-- **A lock** counts once, when a placed body takes it off. The page counts each try. A failed pick waits for the skill
-  to change before it tries again (`failedSkillLevel`), and that gate is the client's alone.
+- **A shot that earns nothing.** A shot past the rounds the server counts, and one from a seat not yet on its record,
+  earn no Archery, where the page counts each loose. The record holds no arrow bought or conjured since the save. A
+  shaft stuck in a wall counts again once the seat's body is within `ACT_REACH_M` of it, where the page needs a press.
+- **A lock** counts once a character in a room's life. A pick that snaps counts only with its lock's open, where
+  the page counts it at once, so a lock left after a snap counts nothing here. The snaps count up to the most
+  lockpicks a record held in the room, so picks bought since the record do not count. A zone hall's chest counts
+  nothing: its lock turns with the hall's reset, which the server does not hold.
 - **The parkour moves and the climb** (the vault, the leap, the mantle, a climb's check) are not counted. The replay
   takes them as free movement, which it places but does not step. The page paces its vault and leap with its jumps.
 - **A mentor's partners** count at once. The page waits to take a partner (`MENTOR_JOIN_MS`), to let one go
   (`MENTOR_LEAVE_MS`) and through a fight (`MENTOR_FIGHT_HOLD_MS`), and the server waits for none. It hears of a
   party joined or left at the seat's next ask, up to `KIN_ASK_MS` later. In a room of more than `GS_KIN_NEAR_MAX`
   others, a seat names them in turns, so finding its party can take a few asks.
-- **The sheet the counts read** is the one the seat stood on. A raise or a checkpoint since does not reach it, so a
-  skill mastered since counts whole here and weighed on the page. Each event says what its uses were weighed at.
+- **A moved skill** lands at either value until its seat has read the move, and within `OWN_READ_SLACK_MS` of that
+  read, since the relay holds a read's time to its own clock. A seat whose record a home answers `held: false` reads
+  nothing new and is asked again. With no `GS_PASS_KEY` a seat never reads again, and a moved skill lands at either.
+- **A copy kept with no read** weighs nothing until its seat has read the record once.
+- **The uses a seat makes while its record is read again** are lost when it leaves before the answer.
 - **The carries** (the fractions, the spam counter, the last challenge, the Stealth minute, the swing and jump banks)
-  are kept by the worker that seated the character. A seat in a room on another worker starts them afresh.
+  of a seat whose worker died, or did not hand them back in `CARRY_WAIT_MS`, are lost. The character's next seat goes
+  on from the carries that seat's join took.
 - **Held uses** are weighed on the record when it stands, at its values then. A seat that leaves first loses them.
-- **A saved Comprehend Languages** counts only as far as the record's own book casts one. One from a scroll, a potion
-  or a mate since the save counts at the book's chance and rounds, or not at all when the book has none.
-- **The relay's referees** test reach on the pages' poses with no wall between, and credit a striker by target, so
-  blows at two targets earn twice. A miss never reaches them and counts nothing, where the page counts a swing hit or
-  miss.
+- **A saved Comprehend Languages** counts only as far as the record casts one on itself, from its book or a piece it
+  holds that casts one when used. A mate's gift from before the door, a piece used up since or a spell struck from
+  the book counts at that cap, or not at all. The player misses the calm foes past it, for the rounds it had left.
+- **The relay's referees** test reach on the pages' poses with no wall between.
+- **The dragon's blow** counts the lead hand's weapon from the striker's look, not the hand that struck: a pair's
+  off-hand blow counts the lead weapon's skill. A miss on the dragon never reaches its referee and counts nothing.
+- **A relay credit** takes no pupil's factor below 100, and past 100 the home's spam counter stands apart from a
+  seat's. Where the relay holds no character level for a struck player (a siege, the arena's player bouts), the
+  Renown level its token signed stands in.
+- **The home's bank** refills at a pair's floor for every character, a quarter faster than one weapon allows: a seat
+  and a relay room do not share which hands they saw.
 - **A foe's first contact** is its first detection of the seat it hunts. A detecting foe's ear is asked once a game
   minute for each seat, where the page asks it each frame while its foe detects its player.
 - **A kill** is counted only. Renown for it stays with the account service.

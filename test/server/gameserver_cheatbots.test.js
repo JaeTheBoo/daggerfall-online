@@ -54,6 +54,14 @@ test("cheat bots: the makeup row passes only when every try at the server's fiel
   assert.equal(judgeRun({ bots: [], makeup: [] }, [])[0].pass, false, 'no try is no proof');
 });
 
+test("cheat bots: the record row passes only when every forged read got its record and named no seat", () => {
+  const tries = [{ name: 'a', try: 'forged seat', answer: 'named none', pass: true }];
+  assert.deepEqual(judgeRun({ bots: [], read: tries }, []).map((r) => [r.id, r.pass, r.seen]), [['home-read', true, "1 of 1 as the server's"]]);
+  const named = judgeRun({ bots: [], read: [...tries, { name: 'b', try: 'forged seat', answer: 'named 0123456789abcdef', pass: false }] }, []);
+  assert.deepEqual([named[0].pass, named[0].seen], [false, "1 of 2 as the server's; b forged seat: named 0123456789abcdef"]);
+  assert.equal(judgeRun({ bots: [], read: [] }, [])[0].pass, false, 'no try is no proof');
+});
+
 test("cheat bots: the level row, apart from the makeup's, passes only when a forged level was kept and a level-up and a second read were refused", () => {
   const tries = [
     { name: 'b', try: 'level', answer: 'level 1, health 50', pass: true },

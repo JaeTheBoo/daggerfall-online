@@ -518,6 +518,8 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     // LOCKPICK (bible/06-Systems/Lockpicking.md): onLockpickAttempt(o) - a host that plays the lock's tumblers
     // (scenes/lockpickHost.js) takes the attempt from the roll below, and answers its opened lock through lockpicked(o)
     this.onLockpickAttempt = null;
+    // onRelock(o): the graph's own action locked door `o` again; the game server lets a pick of it count once more
+    this.onRelock = null;
     // WAVE D: onFlatMoved(o) - a MOVE-flag FLAT reached a new pose.
     // The host owns the billboard, so it owns the draw; this system
     // owns the tween. Fires on every advance and on a restore settle,
@@ -1240,8 +1242,12 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
       if (o.state !== 'end') return;            // only closes an OPEN door
       this.toggleDoor(o);
       o.currentLockValue = o.startingLockValue; // re-lock to the starting value
+      if (o.currentLockValue > 0) this.onRelock?.(o);
     } else if (o.actionFlag === F.LockDoor) {
-      if (o.currentLockValue <= 0) o.currentLockValue = ACTION_LOCK_VALUE; // "don't know what setting Daggerfall uses here"
+      if (o.currentLockValue <= 0) {
+        o.currentLockValue = ACTION_LOCK_VALUE; // "don't know what setting Daggerfall uses here"
+        this.onRelock?.(o);
+      }
     } else if (o.actionFlag === F.UnlockDoor) {
       o.currentLockValue = 0;
     }

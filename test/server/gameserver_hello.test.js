@@ -20,10 +20,11 @@ async function keys() {
 const tokenFor = (privateKey, s, n = 'Tester') =>
   mintToken({ s, n, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
-/** Opens a socket, sends a hello, and resolves with the first frame or the close. */
-function hello(port, frame) {
+/** Opens a socket, sends a hello, and resolves with the first frame or the close. A `deaf` client never answers a close. */
+function hello(port, frame, { deaf = false } = {}) {
   return new Promise((resolve) => {
     const ws = new WebSocket(`ws://localhost:${port}/play`);
+    if (deaf) ws.close = () => {};
     ws.on('open', () => ws.send(JSON.stringify(frame)));
     ws.on('message', (data) => resolve({ ws, frame: JSON.parse(String(data)) }));
     ws.on('close', (code, why) => resolve({ ws, code, why: String(why) }));
@@ -112,6 +113,44 @@ test('game server: one seat a realm character on the whole server - a seat in a 
   assert.equal(third.frame.t, 'welcome', 'the character back in the first room');
   assert.equal(await within(secondClosed), CLOSE_REPLACED);
   for (const s of [other, third]) s.ws.close();
+});
+
+test('game server: a replaced seat leaves at once though its client never answers the close, and reads no frame after', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const nowS = Math.floor(Date.now() / 1000);
+  const events = [];
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {}, onEvent: (ev) => events.push(ev) });
+  t.after(() => gs.close());
+  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', rc: 1, ci: 'r0123456789abcdef0001' }, privateKey, { subtle, nowS });
+  const first = await hello(gs.port, { t: 'hello', tok: await mint(), room: DUNGEON }, { deaf: true });
+  assert.equal(first.frame.t, 'welcome');
+  t.after(() => first.ws.terminate());
+  const older = gs.rooms.get(DUNGEON).players.get('acct-one');
+  const second = await hello(gs.port, { t: 'hello', tok: await mint(), room: 'dungeon:m124' });
+  assert.equal(second.frame.t, 'welcome');
+  assert.equal(older.left, true, 'the older seat left with the hello that replaced it');
+  assert.equal(gs.rooms.get(DUNGEON).players.has('acct-one'), false, 'and its room holds it no more');
+  first.ws.send(JSON.stringify({ t: 'in', f: [], p: [5, 0, 7], anchor: true }));
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(older.shadow?.anchored ?? false, false, 'a frame its socket sends after the close reaches no seat');
+  assert.equal(gs.rooms.get('dungeon:m124').players.size, 1);
+  second.ws.close();
+});
+
+test('game server: a socket the server closed reads no more frames, though its client never answers the close', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
+  t.after(() => gs.close());
+  const deaf = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON }, { deaf: true });
+  assert.equal(deaf.frame.t, 'welcome');
+  t.after(() => deaf.ws.terminate());
+  const seat = gs.rooms.get(DUNGEON).players.get('acct-one');
+  deaf.ws.send(JSON.stringify({ t: 'hit' }));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  deaf.ws.send(JSON.stringify({ t: 'in', f: [], p: [5, 0, 7], anchor: true }));
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(seat.left, false, 'the seat stands until its socket is gone');
+  assert.equal(seat.shadow?.anchored ?? false, false, 'but a frame after its close is never read');
 });
 
 test('rooms: a room steps while held and is dropped once empty past EMPTY_KEEP_MS', () => {

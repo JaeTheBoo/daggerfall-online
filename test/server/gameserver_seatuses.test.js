@@ -6,11 +6,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatBehind, noteChallenge, sendUses } from '../../game-server/src/seatEvents.js';
-import { mentorSeats, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
+import { mentorSeats, owedLevelOf, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
 import { GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { senseSeat, realmMinute } from '../../game-server/src/seatSenses.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
+import { seatPlayer } from '../../game-server/src/seats.js';
 import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
 import { RoomShots } from '../../game-server/src/shots.js';
 import { RoomSpells } from '../../game-server/src/spells.js';
@@ -38,9 +39,9 @@ const ROOM = 'dungeon:4242';
 const ORC = 7; // an Orc's career speaks Orcish (formulas.js MONSTER_LANGUAGE)
 
 /** A seat of a realm character on its record at `level`, its body placed at `pos`. */
-function seatAt(pos = [0, 0, 0], { level = 10, sheet = stockSheet(), ci = CI, account = 'acct-ann' } = {}) {
+function seatAt(pos = [0, 0, 0], { level = 10, sheet = stockSheet(), ci = CI, account = 'acct-ann', signedLevel = 100 } = {}) {
   const sent = [];
-  const seat = { account, name: 'Ann', ci, sheet, sheetFrom: 'record', nonce: '00000000000000aa', level, send: (m) => sent.push(m), shadow: { anchored: true, motor: { pos: [...pos], height: 1.8, movingLessThanHalfSpeed: false }, sheathed: false } };
+  const seat = { account, name: 'Ann', ci, sheet, sheetFrom: 'record', nonce: '00000000000000aa', level, signedLevel, send: (m) => sent.push(m), shadow: { anchored: true, motor: { pos: [...pos], height: 1.8, movingLessThanHalfSpeed: false }, sheathed: false } };
   openSeatEvents(seat, () => {});
   return { seat, sent };
 }
@@ -109,12 +110,21 @@ function owing(level, climbed = 0) {
   sheet.startingLevelUpSkillSum = levelUpSkillSum(sheet) - climbed;
   return sheet;
 }
-/** The relay as a stub: one hub party `party`; a seat in it keeps the named accounts it holds, and every ask is in `asked`. */
-function relayOf(party) {
+/**
+ * The relay as a stub: one hub party `party`; a seat in it keeps the named accounts it holds, and every ask is in
+ * `asked`. With `told` each home takes the pupil state the relay verified, and the answer names it.
+ */
+function relayOf(party, told = false) {
   const asked = [];
   const ask = async (asks) => {
     asked.push(asks);
-    return new Map(asks.map((k) => [k.ci, new Set(party.has(k.s) ? k.near.map(([s]) => s).filter((s) => party.has(s)) : [])]));
+    return new Map(
+      asks.map((k) => {
+        const near = party.has(k.s) ? k.near.filter(([s]) => party.has(s)) : [];
+        const pu = told ? [k.pl, pupilMentorLevel(k.pl, near.map((n) => n[1])) ?? 0] : null;
+        return [k.ci, { kin: new Set(near.map(([s]) => s)), pu }];
+      }),
+    );
   };
   return { ask, asked };
 }
@@ -200,6 +210,29 @@ test('pupil: no factor from a mentor outside the party, with only a claimed leve
   await settle();
   mentorSeats(players(), party.ask, 8000);
   assert.equal(pupil.events.tally._pupil, null, 'nor a seat with no record');
+});
+
+test("pupil: a record's skills owe no more than the level its token signs, and a seat with none signed owes level 1", async () => {
+  const pupil = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
+  const mentor = seatAt([20, 0, 0], { sheet: owing(5, 300), account: 'acct-ben', ci: BEN, signedLevel: 6 }).seat;
+  assert.ok(raisePriceLevel(mentor.sheet) > 6);
+  assert.equal(owedLevelOf(mentor), 6, 'the signed level');
+  assert.equal(owedLevelOf(pupil), raisePriceLevel(pupil.sheet), 'under it, what the skills owe');
+  const players = new Map([
+    [pupil.account, pupil],
+    [mentor.account, mentor],
+  ]);
+  const relay = relayOf(new Set(['acct-ann', 'acct-ben']));
+  mentorSeats(players, relay.ask, 0);
+  await settle();
+  assert.deepEqual(relay.asked[0][0].near, [['acct-ben', 6]], 'the relay hears the signed level');
+  delete mentor.signedLevel;
+  assert.equal(owedLevelOf(mentor), 1, 'none signed');
+  const rooms = new RoomTable({ placeOf: () => null });
+  const conn = { send() {}, close() {}, open: () => false };
+  const sit = (who) => seatPlayer({ rooms, conn, roomKey: ROOM, who: { s: 'acct-cat', n: 'Cat', rc: 1, ci: CI, ...who }, hello: { tok: 't' }, log: () => {}, clock: () => 0 }).signedLevel;
+  assert.equal(sit({ cl: 12, wa: [1, 0] }), 12, "a seat takes its token's signed level");
+  assert.equal(sit({ cl: 12 }), 1, 'and none the judge did not sign beside its arms');
 });
 
 test('pupil: a seat asks the relay again when its partners change and each KIN_ASK_MS while any stand near, one ask at a time', async () => {
@@ -902,4 +935,62 @@ test('senses through the room\'s own step: the seat a foe hunts trains Stealth o
   room.step(1200, players);
   assert.deepEqual([...f.met], [seat.ci], 'its first sight of the seat');
   assert.equal(used(seat, SKILLS.Orcish), tongueUses(f.ai.isHostile === false, SKILLS.Orcish), 'its language rolled once');
+});
+
+test("pupil: an answer that moves no party lays nothing again, and each ask says the pupil state its seat's home took last", async () => {
+  const pupil = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
+  const mentor = seatAt([20, 0, 0], { sheet: owing(5, 300), account: 'acct-ben', ci: BEN }).seat;
+  const players = new Map([
+    [pupil.account, pupil],
+    [mentor.account, mentor],
+  ]);
+  const party = new Set(['acct-ann', 'acct-ben']);
+  const relay = relayOf(party, true);
+  const [pl, owes] = [raisePriceLevel(pupil.sheet), raisePriceLevel(mentor.sheet)];
+  mentorSeats(players, relay.ask, 0);
+  await settle();
+  mentorSeats(players, relay.ask, 1000);
+  assert.deepEqual(pupil.events.tally._pupil, { mentor: owes });
+  assert.deepEqual(relay.asked[0].map((k) => k.pu), [undefined, undefined], 'no home has taken one yet');
+  const laidOn = pupil.events.partners;
+  mentorSeats(players, relay.ask, KIN_ASK_MS);
+  assert.deepEqual(relay.asked[1].map((k) => k.pu), [[pl, pupilMentorLevel(pl, [owes])], [owes, 0]], 'the state each home took');
+  await settle();
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 1000);
+  assert.equal(pupil.events.partners, laidOn, 'the same party: nothing laid again');
+  party.delete('acct-ben');
+  mentorSeats(players, relay.ask, 2 * KIN_ASK_MS);
+  await settle();
+  mentorSeats(players, relay.ask, 2 * KIN_ASK_MS + 1000);
+  assert.equal(pupil.events.tally._pupil, null, 'a party left on the hub: laid again');
+  assert.equal(mentor.events.kin.has(pupil.account), false, 'on both sides');
+});
+
+test("pupil: a seat back in the room as a new seat is laid again when only its partner's answer names it", async () => {
+  const pupil = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
+  const mentor = seatAt([20, 0, 0], { sheet: owing(5, 300), account: 'acct-ben', ci: BEN }).seat;
+  const players = new Map([
+    [pupil.account, pupil],
+    [mentor.account, mentor],
+  ]);
+  const relay = relayOf(new Set(['acct-ann', 'acct-ben']), true);
+  mentorSeats(players, relay.ask, 0);
+  await settle();
+  mentorSeats(players, relay.ask, 1000);
+  const back = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
+  players.delete(pupil.account);
+  players.set(back.account, back);
+  mentorSeats(players, relay.ask, KIN_ASK_MS);
+  assert.deepEqual(relay.asked.at(-1).map((k) => k.s), ['acct-ben', 'acct-ann'], "the mentor's ask is due as the pupil comes back");
+  await settle();
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 1000);
+  assert.deepEqual(back.events.tally._pupil, { mentor: raisePriceLevel(mentor.sheet) }, "laid on its partner's word");
+  const again = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
+  players.delete(back.account);
+  players.set(again.account, again);
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 2000);
+  assert.deepEqual(relay.asked.at(-1).map((k) => k.s), ['acct-ann'], 'back again at a step its partner does not ask');
+  await settle();
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 3000);
+  assert.deepEqual(again.events.tally._pupil, { mentor: raisePriceLevel(mentor.sheet) }, 'laid on its own answer');
 });
