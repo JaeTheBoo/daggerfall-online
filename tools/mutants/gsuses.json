@@ -655,7 +655,8 @@
     "old": "  if (!e.out?.()) return true;",
     "new": "  return true;",
     "tests": [
-      "test/server/gameserver_seatevents.test.js"
+      "test/server/gameserver_seatevents.test.js",
+      "test/server/gameserver_vitals.test.js"
     ]
   },
   {
@@ -2414,6 +2415,15 @@
     "new": "      if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);",
     "tests": [
       "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-out-dead-under-measure",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    return seat.unserved === true || (this.enforce && seat.vitals?.dead === true);",
+    "new": "    return seat.unserved === true || seat.vitals?.dead === true;",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
     ]
   }
 ]
