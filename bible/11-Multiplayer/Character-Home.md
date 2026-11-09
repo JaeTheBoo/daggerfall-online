@@ -78,7 +78,7 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `ck { n, summary, ca }` | page | A checkpoint, in parts, and the last numbered change the page applied. |
 | `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
 | `do { n, k, a, m }` | page | An act the server judges: its kind, its arguments (`src/net/realm/actKinds.js`) and the page's mark. |
-| `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark, and for a money act its id `i` and `own`, the numbered change of its gold. |
+| `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark, and for a money act its id `i` and `own`, the numbered change of its gold. A station's fee carries its voucher, `v`. |
 | `own { n, u, d, c, p }` | home | A numbered change: uses, a shift, coin or paper the server moved (`Server-Character.md`, Gold, the bank and the ship). |
 | `last { m, n }` | page | Did the home keep act `n` of mark `m`? The home says its `did` again, or `did { why: unkept }`, once a socket an act. It says nothing while the act is still judged or written (`Server-Character.md`, Acts). |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
@@ -104,6 +104,21 @@ home closes its hello with `reload` and checks nothing out for it. The page relo
 **Where the character sits.** The relay tells the home each place room the character sits in or leaves, and each fall
 the Wild signs, over an internal ask with the vault's key (`server/src/homeSeats.js`). The home keeps the 8 newest
 rooms in the owned copy, for the acts with a place, and files a fall's gold with the vault.
+
+**A station's fee is the home's own act.** `stationFee` and `stationRefund` (`server/src/stationActs.js`) are money
+acts the home works out itself, with no judge (`homeKind`). A fee is asked in a town seat: every station that charges
+stands in a town, at a shop, a Mages Guild hall or a joinery's yard. The home places the coin it heard, then takes the
+fee from the save it holds: coin first, then the pack's letters, as a numbered change. It takes one fee a work (`w`)
+and keeps the 16 newest in the held clock (`held.sv`).
+
+**A fee's voucher and its refund.** The fee's answer carries a voucher for its work, signed with a key the stations
+derive from the vault's key, apart from every other use of it (`src/net/stationLaw.js`). An ask again by its id hears
+the same voucher. A refund needs the account service's signed refusal of a work the home took a fee for. It gives
+back the coin and paper as they were taken, once.
+
+**What a fee costs.** A fee or a refund writes the save's parts, the record and the owned copy once each, and drops
+the old parts. It asks no judge and signs or checks one HMAC. It has no vault commit of its own: the commit due within
+two seconds carries it with everything else waiting. Nothing runs on the room tick.
 
 **Each checkpoint is kept before it is answered.** The home writes the save to its own storage in parts under a new
 generation, then its record, then drops the old parts. A home that wakes from storage, after a crash or a deploy,

@@ -566,7 +566,7 @@ test('BAG1 (AUDIT2 K5/K6/K8/K12): a station\'s put-in refused for a later input 
   assert.deepEqual(r, { ok: false, error: 'stores-full', material: 'metal:tin', moved: 1 }, 'the iron in, the tin refused');
   assert.equal(movedFirstText(r), ' 1 of the materials went into your Stores first. Your next try uses them from there.');
   assert.equal(movedFirstText({ moved: 0 }), '');
-  assert.match(hostText('src/scenes/world.js'), /text: `\$\{accountRefusalText\(r\?\.error\)\}\$\{movedFirstText\(r\)\}` \};\n\s+\/\/ the fee for the smelt/);
+  assert.match(hostText('src/scenes/world.js'), /text: `\$\{workRefusalText\(r\)\}\$\{movedFirstText\(r\)\}` \};\n\s+\/\/ the fee for the smelt/);
   assert.equal(book.storesHeld('ingot:iron'), 1, 'the iron waits in the Stores for the next craft');
   tin = { ok: false, error: 'offline' };
   const r2 = await book.craft('dagger:iron', {}, () => {});

@@ -369,7 +369,9 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
     silver: Object.fromEntries(silverRows.map((r) => [r.material, Number(r.qty)])),   // WOVEN-PAYS: the cloth's silver counts standing
     made: madeFrom(made),   // CRAFT-HALL
     master: { made: master.length > 0 },   // MASTER-ART (Professions-Arc 57): whether today's Master's work is made
-    stations: 1,   // a station's work checks its fee's voucher (stationVouchers.js): a page pays through its home
+    // a station's work checks its fee's voucher (stationVouchers.js): a page pays through its home. With no vault key
+    // no voucher could be read, so the page pays itself
+    stations: env?.VAULT_KEY ? 1 : 0,
   };
 }
 

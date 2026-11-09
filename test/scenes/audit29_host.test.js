@@ -299,7 +299,7 @@ test('AUDIT 29: the hosts by source - the seams the audit moved', () => {
   // C1: the host's sight, handed in
   assert.match(w, /clear: \(from, to, underground, interior = false\) => \{/);   // PIN MOVED (INDOOR-SKIN): and a building's walls
   // B3 + B4: the fee on the first answer; the kept withdrawals settled on every good read and on the Stores page
-  assert.match(w, /if \(f\.fee > 0\) \{ deductGold\(playerEntity, f\.fee\); saveSoon\.changed\(\); \}/);   // PROF-SAVE: and the save soon
+  assert.match(w, /if \(f\.fee > 0 && !press\.home\) \{ deductGold\(playerEntity, f\.fee\); saveSoon\.changed\(\); \}/);   // PROF-SAVE: and the save soon
   assert.doesNotMatch(w, /!r\.data\?\.repeat\) \{? ?deductGold/);
   assert.match(g, /if \(r\?\.ok\) \{ refreshAt = 0; restandAll\(\); if \(book\.pendingWithdrawals \|\| book\.pendingCrafts \|\| book\.pendingDeposits\) deps\.onSettle\?\.\(\); \}/);   // PIN MOVED (AUDIT2 BAG1 K3): and a kept deposit
   assert.match(src('src/ui/professions/profPages.js'), /if \(\(book\.pendingWithdrawals \|\| book\.pendingCrafts \|\| book\.pendingDeposits\) && p\.settle && Date\.now\(\) - _stores\.settledAt > 30_000\)/);   // PROF5 (FOUND): a kept craft settles too; BAG1 (PIN MOVED): and a kept deposit

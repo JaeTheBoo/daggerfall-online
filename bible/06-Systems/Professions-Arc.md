@@ -76,6 +76,19 @@ or a caravan's station for its visitor:
 | Enchanting | Mages Guild hall | disenchant, reforge |
 | Fire | any hearth or campfire | dishes |
 
+**A shop station's fee through the home.** While a home holds a realm character, the page asks the home for the fee
+before the work (`stationFee`, `src/scenes/stationFeeHost.js`). The home takes it from the coin first, then from the
+pack's letters of credit. It answers a voucher signed for that one work (`src/net/stationLaw.js`). The work carries
+the voucher, and the account service spends it in the work's own batch (`server-account/src/stationVouchers.js`). So
+one fee makes one work, and an ask again by its id pays nothing more. The service checks the voucher on the craft,
+brew, disenchant, temper, reforge, smelt and Master's work.
+
+**A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
+with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
+free station's work says it is free. A held character's work with neither word comes from an older page: the service
+answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state has no
+`stations`), the page pays the fee itself on the work's answer.
+
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
 (`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
@@ -150,6 +163,10 @@ DFU has no crafting skill, no gathering and no player market. Its three makers (
 `DaggerfallSpellMakerWindow`, `DaggerfallItemMakerWindow`) are kept as they are, and Alchemy and Enchanting are layers
 beside them online. The professions are this game's own: online play needed a skill path the service can witness.
 
+DFU's `PlayerEntity.DeductGoldAmount` spends the purse alone when it covers the sum, else the letters of credit first. A station's
+fee through the home takes coin first, then letters (`feeSplit`), so a letter is broken only when the coin falls short.
+This is a departure.
+
 ## Code and tests
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
@@ -167,6 +184,10 @@ beside them online. The professions are this game's own: online play needed a sk
 - `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
   tiles, their law and the held map's wash
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
+- `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
+  `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
+- `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
+  `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service
 - `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, five crafts, temper,
   consumables
@@ -180,3 +201,6 @@ beside them online. The professions are this game's own: online play needed a sk
 ## Open
 
 - Couturier (two-colour dyes) and Saddler (a wagon upgrade) wait for their systems and cannot be chosen.
+- A free station is the page's word (`free: 1`): the service cannot yet see whose station the character stands at.
+  A chain's smelts say it too, since the craft they serve pays its own fee.
+- A fee paid for a work that never reaches the service, and is never asked again, stays paid.

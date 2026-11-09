@@ -61,6 +61,9 @@ test('service stations: the state says the service checks vouchers', async () =>
   const { S, mac } = await stood();
   const st = await S.call('/v1/prof/state', { character: mac.character }, mac.secret);
   assert.equal(st.body.stations, 1);
+  // with no vault key no voucher could be read: the page pays itself
+  delete S.env.VAULT_KEY;
+  assert.equal((await S.call('/v1/prof/state', { character: mac.character }, mac.secret)).body.stations, 0);
 });
 
 test('service stations: a voucher makes one work; asked again it is the same work, and on another it is refused (mutants: voucher used twice)', async () => {

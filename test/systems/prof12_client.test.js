@@ -383,7 +383,7 @@ test('PROF12 book: a brew is kept as a craft - a lost answer asked again with th
   const ds = asked.filter((a) => a[0] === 'disenchant');
   assert.equal(ds[0][2], ds[1][2], 'the same id');
   assert.equal(book.held('essence:arcane'), 6);
-  assert.match(src('src/net/accountClient.js'), /brew: \(character, potion, keys, rid, seat = null\) => post\('\/v1\/prof\/brew', \{ character, potion, keys, rid, \.\.\.\(seat == null \? \{\} : \{ seat \}\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /brew: \(character, potion, keys, rid, seat = null, st = null\) => post\('\/v1\/prof\/brew', \{ character, potion, keys, rid, \.\.\.\(seat == null \? \{\} : \{ seat \}\), \.\.\.stationWord\(st\) \}\),/);
   assert.match(accountRefusalText('prof-transmuter'), /Only a Transmuter/);
   assert.match(accountRefusalText('prof-no-essence'), /Arcane Essence/);
   assert.match(accountRefusalText('bad-brew'), /no such potion/);
@@ -402,7 +402,7 @@ test('PROF12 wiring: the alchemy station an Alchemist\'s (open for trade) or a h
   const w = hostText('src/scenes/world.js');
   assert.match(w, /alchemy: \(\) => host\.modes\?\.alchemyHere\?\.\(\) \?\? null,/);
   assert.match(w, /const myHall = \(profession\) => hallStepsFor\(seatHere\(host\._musicLoc\?\.mapTableData\?\.mapId\), host\.guildBook\?\.guild\?\.id \?\? null, profession\);\n\s*const alchemyHall = \(\) => myHall\('alchemy'\);/);   // PIN MOVED (AUDIT PROF-541 R2-H1): the guard fortLaw.js hallStepsFor's (prof9_client.test.js drives it)
-  assert.match(w, /const \{ seat \} = alchemyHall\(\);\n\s*const r = await profBook\.brew\(potion, keys, \{ fee: f\.fee > 0 \? f\.fee : 0, seat \}, profMintCraft\);/);
+  assert.match(w, /const \{ seat \} = alchemyHall\(\);\n\s*const press = fees\.press\('alchemy', f\.fee > 0 \? f\.fee : 0\);\n\s*const r = await profBook\.brew\(potion, keys, \{ fee: f\.fee > 0 && !press\.home \? f\.fee : 0, seat, pay: press\.pay \}, profMintCraft\);/);
   assert.match(w, /alchemySteps: \(\) => alchemyHall\(\)\.steps,/, 'AUDIT PROF-541 B4: the station\'s line says the steps the service adds');
   assert.match(w, /if \(typeof data\?\.potion === 'string'\) \{\n\s*const potions = brewItems\(data\);/);
   assert.match(w, /const f = \(alch \? host\.modes\?\.alchemyHere\?\.\(\) : mason \?/);
@@ -573,7 +573,7 @@ test('AUDIT PROF-541 B2 client: a realm character\'s disenchant names where its 
   await wire.disenchant('char-1', 'aaaaaaaaaaaaaaaa', 'rid-2');
   assert.deepEqual(bodies.map((b) => b.realm ?? null), [at, null], 'the record where it stands, on the wire - and none for another character');
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /call: \(at\) => \{ if \(!here\(\)\) return Promise\.resolve\(\{ ok: false, error: 'elsewhere', elsewhere: true \}\); if \(!asked\) \{ asked = true; takeOut\(\); \} return out \? profBook\.disenchant\(provenance, at\) : Promise\.resolve\(\{ ok: false, error: 'prof-piece-gone' \}\); \},/);
+  assert.match(w, /call: \(at\) => \{ if \(!here\(\)\) return Promise\.resolve\(\{ ok: false, error: 'elsewhere', elsewhere: true \}\); if \(!asked\) \{ asked = true; takeOut\(\); \} return out \? profBook\.disenchant\(provenance, at, \{ pay: press\.pay \}\) : Promise\.resolve\(\{ ok: false, error: 'prof-piece-gone' \}\); \},/);
   assert.match(w, /if \(r\?\.error === 'prof-no-piece' && r\?\.why === 'disenchanted' && takeOut\(\)\)/);
 });
 
@@ -588,7 +588,7 @@ test('AUDIT PROF-541 R2-C1/N1: a realm disenchant that LANDED (its first answer 
   const r = await realmGoldAct({ session, checkpoint: () => {}, wait: noWait, call: (at) => book.disenchant('aaaaaaaaaaaaaaaa', at) });
   assert.deepEqual([r.ok, r.landed, r.data], [true, true, undefined], 'landed, its Essence and XP unsaid');
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /if \(paid\) deductGold\(playerEntity, Math\.min\(f\.fee, totalGoldAmount\(playerEntity\)\)\);\n(?:\s*\/\/[^\n]*\n)*\s*if \(!r\.data\) profBook\.refresh\(\{ force: true \}\)\.catch\(\(\) => \{\}\);/, 'a landed act: the state read again');
+  assert.match(w, /if \(paid && !press\.home\) deductGold\(playerEntity, Math\.min\(f\.fee, totalGoldAmount\(playerEntity\)\)\);\n(?:\s*\/\/[^\n]*\n)*\s*if \(!r\.data\) profBook\.refresh\(\{ force: true \}\)\.catch\(\(\) => \{\}\);/, 'a landed act: the state read again');
   assert.match(w, /if \(r\?\.error === 'prof-no-piece' && r\?\.why === 'disenchanted' && takeOut\(\)\) \{\n\s*const owed = f\.fee > 0 \? Math\.min\(f\.fee, totalGoldAmount\(playerEntity\)\) : 0;\n\s*if \(owed > 0\) deductGold\(playerEntity, owed\);\n\s*profBook\.refresh\(\{ force: true \}\)\.catch\(\(\) => \{\}\);/, 'disenchanted already: the fee paid, the state read again');
   assert.match(w, /and it leaves your pack\$\{owed > 0 \? `; you paid the enchanter \$\{owed\} gold` : ''\}\./);
 });
@@ -597,7 +597,7 @@ test('AUDIT PROF-541 R2-C2: one latch holds every craft and brew (profBook _craf
   assert.equal(accountRefusalText('prof-busy'), 'Your hands are busy with another craft.');
   const w = hostText('src/scenes/world.js');
   assert.doesNotMatch(w, /'The anvil is still ringing|'Your last (?:work|dish|piece) is still on the/);
-  assert.match(w, /if \(!r\?\.ok\) return \{ ok: false, text: r\?\.kept \? `\$\{st\.kept\}\$\{chain \? ` \$\{chain\}` : ''\}` : `\$\{accountRefusalText\(r\?\.error\)\}\$\{movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);   // PIN MOVED (AUDIT2 BAG1 K8): and what went into the Stores first; (CRAFT1) and what the chain refined first - kept or refused (AUDIT CRAFT1 F3)
+  assert.match(w, /if \(!r\?\.ok\) return \{ ok: false, text: r\?\.kept \? `\$\{st\.kept\}\$\{chain \? ` \$\{chain\}` : ''\}` : `\$\{workRefusalText\(r\)\}\$\{movedFirstText\(r\)\}\$\{chain \? ` \$\{chain\}` : ''\}` \};/);   // PIN MOVED (AUDIT2 BAG1 K8): and what went into the Stores first; (CRAFT1) and what the chain refined first - kept or refused (AUDIT CRAFT1 F3)
   // the latch is one: a brew under way refuses a dish
   let release;
   const door = { account: () => 'acc', brew: () => new Promise((r) => { release = r; }), craft: async () => ({ ok: true, data: {} }) };

@@ -495,7 +495,7 @@ test('PROF11 book: a mason\'s work carries the chisel\'s report to the door - `c
   await book.smelt('cut:stone', 2);
   assert.deepEqual(asked.at(-1).slice(0, 2).concat(asked.at(-1)[3]), ['cut:stone', 2, false]);
   // the door: `clean` sent only when true - a work without it posts the body every client before it posted
-  assert.match(src('src/net/accountClient.js'), /smelt: \(character, recipe, count, rid, clean = false\) => post\('\/v1\/prof\/smelt', \{ character, recipe, count, rid, \.\.\.\(clean === true \? \{ clean: true \} : \{\}\) \}\),/);
+  assert.match(src('src/net/accountClient.js'), /smelt: \(character, recipe, count, rid, clean = false, st = null\) => post\('\/v1\/prof\/smelt', \{ character, recipe, count, rid, \.\.\.\(clean === true \? \{ clean: true \} : \{\}\), \.\.\.stationWord\(st\) \}\),/);
 });
 
 // ─── THE WIRING ──────────────────────────────────────────────────────
@@ -510,7 +510,7 @@ test('PROF11 wiring: the mason\'s bench a General Store\'s (open for trade) or a
   assert.match(w, /mason: \(\) => host\.modes\?\.masonHere\?\.\(\) \?\? null,/);
   assert.match(w, /chiselBand: \(\) => chiselBand\(\{ strength: liveStat\(playerEntity, 'strength'\), endurance: liveStat\(playerEntity, 'endurance'\) \}\),/);
   assert.match(w, /smelt: async \(recipe, count, \{ clean = false \} = \{\}\) => \{/);
-  assert.match(w, /const r = await profBook\.smelt\(recipe, count, \{ clean \}\);/);
+  assert.match(w, /const r = await profBook\.smelt\(recipe, count, \{ clean, pay: press\.pay \}\);/);
   assert.match(w, /const xpWord = professionName\(smeltRecipe\(r\.data\.recipe\)\?\.xp \?\? 'smithing'\);/);
   assert.match(w, /: id\.startsWith\('cut:'\) \? 'Cut' : id\.startsWith\('mix:'\) \? 'Mixed' : alch \? 'Transmuted into' : 'Smelted';/);   // PIN MOVED (PROF12): the Transmuter's word between
   const b = src('src/net/profBook.js');

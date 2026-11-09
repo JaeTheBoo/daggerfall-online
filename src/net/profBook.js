@@ -205,9 +205,9 @@ export function createProfBook({ door, storage = null, character = () => null, n
     const rs = typeof r?.rs === 'string' ? r.rs : r?.data?.rs;
     if (typeof st?.v === 'string' && typeof rs === 'string') stationRefund?.(st.v, rs);
   };
-  /** A station's word for one work (a voucher, or that the station is free), from the page's `pay`, or none.
-   *  @param {(() => Promise<any>) | null} pay @returns {Promise<{ ok: boolean, st?: any, text?: string }>} */
-  const stationPaid = async (pay) => (pay ? pay() : { ok: true, st: null });
+  /** No station's word, for a work the page asks no fee of. A work awaits its `pay` only when it has one, so a work
+   *  with none waits on nothing more than it did. */
+  const NO_FEE = Object.freeze({ ok: true, st: null });
   const account = () => { try { return door.account?.() ?? null; } catch { return null; } };
   /** BAG1: the carried count as far as the bag and the pack still hold it (bagLaw.js clampCarried). */
   const clampedCarried = (m) => { const c = state.carried.get(m) ?? { own: 0, bought: 0 }; return carry ? clampCarried(c, carry.held(m)) : c; };
@@ -977,7 +977,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const fell = !cats.ok ? cats : both;
         if (!fell.ok) return { ok: false, error: fell.error ?? 'materials-short', material: fell.material, moved: (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0), ...(refined.length ? { refined } : {}) };
         // the station's fee last, once nothing else can stop the craft: its voucher is kept with the craft
-        const paid = await stationPaid(pay);
+        const paid = pay ? await pay() : NO_FEE;
         if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0), ...(refined.length ? { refined } : {}) };
         const w = { rid: rid(), recipe, clean: clean === true, name: typeof name === 'string' ? name : null, character: c, heartwood: heartwood === true,   // PROF4: a Heartwood for a plank
           ...(paid.st ? { st: paid.st } : {}),
@@ -1013,7 +1013,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });   // BAG-CRAFT
         // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
         if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 };
-        const paid = await stationPaid(pay);
+        const paid = pay ? await pay() : NO_FEE;
         if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 };
         const w = { rid: rid(), brew: true, recipe: potion, keys: Array.isArray(keys) ? [...keys] : [], character: c,
           fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isSafeInteger(seat) && seat > -1 ? { seat } : {}),
@@ -1040,7 +1040,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       m.promise = (async () => {
         // a station's fee once an id: a press after a lost answer carries the voucher the first one paid
         if (!m.st) {
-          const paid = await stationPaid(pay);
+          const paid = pay ? await pay() : NO_FEE;
           if (!paid.ok) { m.promise = null; return { ok: false, error: 'station-fee', text: paid.text }; }
           m.st = paid.st;
         }
@@ -1075,7 +1075,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const ready = temperableRecipe(r0) ? await book.ensureInStores([temperCost(r0)], { work: true }) : { ok: true };   // BAG-CRAFT
         if (!ready.ok) { m.promise = null; ids.delete(key); return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 }; }
         if (!m.st) {
-          const paid = await stationPaid(pay);
+          const paid = pay ? await pay() : NO_FEE;
           if (!paid.ok) { m.promise = null; return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 }; }
           m.st = paid.st;
         }
@@ -1101,7 +1101,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       if (m.promise) return m.promise;
       m.promise = (async () => {
         if (!m.st) {
-          const paid = await stationPaid(pay);
+          const paid = pay ? await pay() : NO_FEE;
           if (!paid.ok) { m.promise = null; return { ok: false, error: 'station-fee', text: paid.text }; }
           m.st = paid.st;
         }
@@ -1269,7 +1269,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         if (took && took.taken < embers) { took.back(); m.promise = null; return { ok: false, error: 'embers', need: embers, have: pack?.held() ?? 0 }; }
         // a chain's work rides the craft it serves, which pays its own station's fee
         if (stay !== true && !m.st) {
-          const paid = await stationPaid(pay);
+          const paid = pay ? await pay() : NO_FEE;
           if (!paid.ok) { took?.back(); m.promise = null; return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 }; }
           m.st = paid.st;
         }
