@@ -201,8 +201,8 @@ rolls each foe's melee blow at the seat it hunts, too. The castle's 103 foes cos
 machine. Without the flag the clients run the foes. The
 beta runs them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise, and
 `betaConfigs.mjs` writes the relay's `BOSS_BODY` line with enforce on, so a boss's blow the count lands is a fall.
-`GS_VITALS` is how those dungeons count a player's health: `measure`, the script's default, logs what it would cut,
-and `enforce` cuts it (`Server-Combat.md`, A seat's vitals).
+`GS_VITALS` is how those dungeons count a player's health: `enforce`, the script's default, cuts what it cannot
+account for and calls a death at 0, and `measure` only logs (`Server-Combat.md`, A seat's vitals).
 
 Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
 server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
@@ -298,7 +298,7 @@ flagged, cut or logged past its record. The tool prints a table and exits non-ze
 The cheats are god mode, a blow too far or too fast, a take too far or just after a jump, a cast not in the book, a
 carried spell, an item's cast with no item, guard claims, a companion's blow with no companion, arrows past the
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
-ask and forged loot claims. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+ask and forged loot claims. Under `GS_VITALS=enforce` the health cheats are cut, and a count at 0 is a death.
 
 One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
 second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs it. The third says the

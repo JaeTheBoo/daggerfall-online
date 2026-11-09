@@ -11,10 +11,11 @@ ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 GS_WORKERS=${GS_WORKERS:-24}
 # The beta judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
 # unless the caller says otherwise, so a re-run keeps them. The relay's config follows GS_FOES (betaConfigs.mjs).
-# GS_VITALS is how those dungeons count a player's health: measure logs what it would cut, enforce cuts it.
+# GS_VITALS is how those dungeons count a player's health: enforce cuts a rise it cannot account for and calls a
+# death at 0; measure only logs, for a local check.
 GS_ENFORCE=${GS_ENFORCE:-1}
 GS_FOES=${GS_FOES:-1}
-GS_VITALS=${GS_VITALS:-measure}
+GS_VITALS=${GS_VITALS:-enforce}
 # The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
 GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
 # The load bots' box. Its requests that carry the load key name their own address (tools/loadFleet.mjs).
