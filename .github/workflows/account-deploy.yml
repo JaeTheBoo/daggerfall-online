@@ -52,6 +52,7 @@ on:
       - "server-account/**"
       - "src/net/identityToken.js"
       - "src/net/gsGrantLaw.js"
+      - "src/net/gsChaptersLaw.js"
       - "src/net/sessionPassLaw.js"
       - "src/net/staffTeleport.js"
       - "src/net/gate/gateCourts.js"
