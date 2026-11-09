@@ -824,6 +824,10 @@ const REFUSAL_WORDS = {
   seq: () => t('account.refusal.seq', 'This character was saved from somewhere else in the meantime. Rejoin to carry on.'),
   // the character's home: a record its judge could not read, even with the page's own fields left out
   unbooted: () => t('account.refusal.unbooted', 'The realm cannot read this character\'s record, so you cannot play it. Ask the developers on Discord.'),
+  // the home's law moved on: a page from before it reads gold its own way
+  reload: () => t('account.refusal.reload', 'The realm has changed. Reload the page to play.'),
+  // a loan is the character's own debt, paid before the character goes
+  loan: () => t('account.refusal.loan', 'Repay your loan before you delete this character.'),
   // CUSTOMS-CARRY (2026-09-29): the census is every trace the realm has from before it began (migration 0022) - said as
   // what counts, since "played online" read false to a player who had and never killed there
   // CUSTOMS-PASS (2026-09-29): and the one way past it, a developer's pass - named for the case it exists for, a character

@@ -8,7 +8,7 @@ import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { _resetGsSeatKey } from '../../server-account/src/gsSeat.js';
 import { Character, gsRecDoor, _resetHomeKey } from '../../server/src/characterHome.js';
-import { framesOf, GS_REC_PATH, GS_REC_MAX_BYTES, GS_REC_REV_RE } from '../../src/net/realm/charHome.js';
+import { framesOf, GS_REC_PATH, GS_REC_MAX_BYTES, GS_REC_REV_RE, HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { createSeatSource } from '../../game-server/src/character.js';
 import { sealGsRec, GS_REC_SIG_HEADER, GS_REC_STALE_MS } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
@@ -129,7 +129,7 @@ async function stood() {
     const home = new Character(state, env);
     homes.set(p.character, home);
     const ws = fakeSocket(state, p.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok() }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await p.tok() }));
     assert.ok(home.held, 'the home holds the character');
     return { home, ws, state };
   };
@@ -191,7 +191,7 @@ test('home record: the door answers the save a home holds for the token, by its 
   raiseHeld(home, 45);
   assert.equal(JSON.parse((await read({ tok, rev: after.body.rev })).body.save).skills[SKILLS.Running], 45);
   const next = fakeSocket(state, a.character);
-  await home.webSocketMessage(next, JSON.stringify({ t: 'hello', tok }));
+  await home.webSocketMessage(next, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
   assert.equal(next.closed, null, 'the reads spent no token: a hello still takes it');
 });
 
