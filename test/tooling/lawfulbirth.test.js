@@ -11,6 +11,8 @@ import { BIRTH } from '../../tools/loadHarness.mjs';
 import { freshCharacter, saveOf } from '../../tools/lib/fleetBot.mjs';
 import { kitSave, KIT_MAGICKA } from '../../tools/lib/gsCheatScenarios.mjs';
 import { freshSave } from '../realmSeat.mjs';
+import { STAT_KEYS_ORDER, STAT_MAX_BONUS_ROLL, STAT_MAX_BONUS_POOL } from '../../src/systems/chargen.js';
+import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 
 const ID = 'r0123456789abcdef0123';
 /** Both laws over a first save's text: the class law's reason and the service's answer for a newborn's row, the text
@@ -24,9 +26,24 @@ test('the helper: a class the builder makes, with the numbers the fixtures had, 
   assert.deepEqual([...b.career.primarySkills, ...b.career.majorSkills, ...b.career.minorSkills], [...BIRTH_SKILLS]);
   assert.deepEqual([b.maxHealth, b.health, b.maxMagicka, b.magicka, b.level], [50, 50, 50, 50, 1]);
   assert.equal(birthClassRefusal(b), null);
+  // a typical roll: each stat its class's own plus 0 to 10, then a pool of 6 to 14 spent whole
+  const over = STAT_KEYS_ORDER.map((k) => b.stats[k] - b.career[k]);
+  assert.ok(over.every((d) => d >= 0 && d <= STAT_MAX_BONUS_ROLL + STAT_MAX_BONUS_POOL), over.join());
+  const total = over.reduce((n, d) => n + d, 0);
+  assert.ok(total >= 6 && total <= STAT_KEYS_ORDER.length * STAT_MAX_BONUS_ROLL + STAT_MAX_BONUS_POOL, String(total));
+  assert.equal(b.stats.intelligence, 50, 'magicka stays 50');
+  assert.equal(b.fatigue, (b.stats.strength + b.stats.endurance) * FATIGUE_MULTIPLIER);
   b.career.hitPointsPerLevel = 31;
   b.stats.strength = 99;
   assert.equal(birthClassRefusal(lawfulBirth()), null, 'a caller that changes its copy changes no other');
+});
+
+test('a short pool is lawful too: every stat at its class\'s own, nothing rolled or spent', () => {
+  const b = lawfulBirth();
+  const short = { ...b, stats: Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, b.career[k]])) };
+  short.fatigue = (short.stats.strength + short.stats.endurance) * FATIGUE_MULTIPLIER;
+  assert.equal(birthClassRefusal(short), null);
+  assert.deepEqual(judged(JSON.stringify(short)), LAWFUL);
 });
 
 test("the realm pins' first save (freshSave) is lawful, and a pin's extra fields still ride it", () => {

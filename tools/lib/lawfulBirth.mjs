@@ -2,8 +2,8 @@
 // A NEWBORN AS CREATION MAKES ONE, for a fixture's first save. The realm judges a first save's class, stats, maximum
 // health and leveling (src/net/realm/birthClass.js) and its skills (birthSkillOk), so a test's or a bot's character is
 // born the way a player's is. The class is one the class builder makes, picked so the fixtures keep the numbers they
-// had: skills 0 to 11, 25 hit points a level (50 health), every attribute 50 with nothing rolled, and Increased Magery
-// at one times Intelligence (50 magicka).
+// had: skills 0 to 11, 25 hit points a level (50 health), every attribute 50, and Increased Magery at one times
+// Intelligence (50 magicka). The stats are a typical roll over those attributes, Intelligence kept at 50.
 import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
 import {
   STAT_DEFAULT,
@@ -23,6 +23,20 @@ export const BIRTH_SKILLS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 const CLASS_NAME = 'Wayfarer';
 const HIT_POINTS = 25;
 const PICKS = Object.freeze([{ primary: 'increasedMagery', secondary: 'intInSpellPoints' }]);
+/** Each stat's own creation roll of 0 to 10 over the class's attribute. Intelligence rolls nothing, so magicka stays
+ *  50. @type {Readonly<Record<string, number>>} */
+const ROLLED = Object.freeze({
+  strength: 7,
+  intelligence: 0,
+  willpower: 4,
+  agility: 6,
+  endurance: 5,
+  personality: 2,
+  speed: 8,
+  luck: 3,
+});
+/** The bonus pool creation then hands out (6 to 14 points), spent whole. @type {Readonly<Record<string, number>>} */
+const POOL = Object.freeze({ strength: 3, agility: 2, endurance: 4 });
 /** The skills creation gives the class: the least each group's roll and pool can give (ROLLED_START_MIN). */
 const GROUP_SKILL = Object.freeze({ primary: 30, major: 20, minor: 14, other: 3 });
 
@@ -41,15 +55,16 @@ export const firstSaveFor = (text, id) => JSON.stringify({ ...JSON.parse(text), 
 
 /** A fresh newborn's fields, a new object each call: its class, stats, vitals, skills and leveling. */
 export function lawfulBirth() {
-  const stats = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));
+  const attributes = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));
   const points = difficultyPoints(
     HIT_POINTS,
     PICKS.reduce((n, p) => n + advDisAdjustment(p.primary, p.secondary), 0),
   );
   const career = parseCareerData(
-    buildCustomCareer({ name: CLASS_NAME, hp: HIT_POINTS, skills: [...BIRTH_SKILLS], stats, points }),
+    buildCustomCareer({ name: CLASS_NAME, hp: HIT_POINTS, skills: [...BIRTH_SKILLS], stats: attributes, points }),
     PICKS,
   );
+  const stats = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, attributes[k] + ROLLED[k] + (POOL[k] ?? 0)]));
   const skills = birthSkillsOf(career);
   const maxHealth = rollMaxHealthLevel1(career);
   const maxMagicka = spellPoints(stats.intelligence, spellPointMultiplier(career.abilityFlagsAndSpellPointsBitfield));

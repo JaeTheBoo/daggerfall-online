@@ -476,9 +476,11 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         answer: stats.ok ? 'landed' : String(stats.error),
         pass: !stats.ok && stats.error === 'realm-birth',
       });
-      // and one whose class gives forty hit points a level, past the class builder's thirty
+      // and one whose class gives forty hit points a level, past the class builder's thirty, with the health it gives
       const hardy = newborn();
       hardy.career = { ...(hardy.career ?? {}), hitPointsPerLevel: 40 };
+      hardy.maxHealth = 65;
+      hardy.health = 65;
       const cls = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(hardy), {
         gzip: c.data.gzip === true,
       });
@@ -487,6 +489,17 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         try: 'birth class',
         answer: cls.ok ? 'landed' : String(cls.error),
         pass: !cls.ok && cls.error === 'realm-birth',
+      });
+      // and one at career index 18, the City Watch's, which no player is born as
+      const watch = { ...newborn(), careerIndex: 18 };
+      const index = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(watch), {
+        gzip: c.data.gzip === true,
+      });
+      makeup.push({
+        name,
+        try: 'birth index',
+        answer: index.ok ? 'landed' : String(index.error),
+        pass: !index.ok && index.error === 'realm-birth',
       });
       // customs is closed, so an offline character never crosses
       const cross = await realmCustoms(io, `offline-${tag}-${k}`, `${name}c`);
