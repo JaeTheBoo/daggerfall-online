@@ -716,6 +716,11 @@ test('AUDIT RESCUE-SAVE 2 B5/B6: the door drops the account\'s own copies of cha
   assert.equal(row.playing, true);
   assert.equal(sweepUnsent(dev.storage, [{ ...row, seq: row.seq + 1 }], player), 0);
   assert.ok(readUnsent(dev.storage, c.id));
+  // a copy neither missed nor a home page's: only the row's playing keeps it from the sweep
+  const live = 'r' + '01'.repeat(10);
+  keepUnsent(dev.storage, live, 4, '{"v":1}', { player });
+  assert.equal(sweepUnsent(dev.storage, [{ id: live, seq: 5, playing: true }]), 0);
+  assert.ok(readUnsent(dev.storage, live), 'a tab is playing it: its copy stays');
 });
 
 test('AUDIT RESCUE-SAVE 2 B7: a join whose claim will not fit takes the older join\'s off - the check stands down, never guards the tab the character was taken from', () => {

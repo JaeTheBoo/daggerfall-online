@@ -85,7 +85,8 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `lent { n, lease, seq }` | home | What waited is committed. The act runs under this lease and sequence. |
 | `acted { n, seq }` | page | The act is over, at the sequence it answered. |
 | `back { n, seq }` | home | The home read the record again and holds it at `seq`. |
-| `own { evs }` | home | The game server's events the home just applied to its owned copy (`Server-Character.md`). The page reads nothing in it yet. |
+| `own { on }` | page | The socket asks for the game server's events (`on` true), or stops them. The page asks for none yet. |
+| `own { evs }` | home | The game server's events the home just applied to its owned copy (`Server-Character.md`), to each socket that asked. |
 | `lost { why }` | home | A newer checkout, a death or a ban took the character, or `elsewhere`: the player took another character. Close 4410. |
 | `bye` | both | The page leaves. The home commits, gives the lease back, says `bye` and closes 1000. |
 
@@ -141,8 +142,9 @@ run under it. A tab's join takes a new lease, and the mark goes with the old one
 
 **The owned copy.** Beside the save, the home keeps a copy of the save's values that only a server's word moves: the
 game server's events, at the relay's door, and what a lent act changed on the record. In each group the relay's
-`ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save.
-`Server-Character.md` has the copy, the events, the door and the modes.
+`ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save. An
+event moves the copy in memory, and the home stores it when the game server's feed asks or a group is measured, so a
+fight costs about one store a minute. `Server-Character.md` has the copy, the events, the door and the modes.
 
 **The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
 record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the

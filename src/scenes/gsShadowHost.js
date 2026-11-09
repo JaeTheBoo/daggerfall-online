@@ -5,7 +5,7 @@
 // `state` stands a door it refused as the room has it. A server that runs a dungeon's foes streams them here with
 // their blows at this player, and this client's blows on them go back (gsFoesHost.js), as do its casts, while their
 // spells at this player, and what its own Transfer gave back, come down (gsMagicHost.js). It counts this player's
-// health too (gsVitalsHost.js). A changed relay id goes up as `id`, so the foes that hunt this player name its id.
+// health too (gsVitalsHost.js). A changed relay id or pass goes up as `id` (gsPassAsk.js), so foes name this player.
 import { encodeFrame, placeOfCollider, placeFileName, readFix, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
 import { isWorldRoom, whoIdOf } from '../net/wire.js';
 import { gsAddressOf } from '../net/gsAddress.js';
@@ -17,6 +17,7 @@ import { createGsFoesHost } from './gsFoesHost.js';
 import { createGsMagicHost } from './gsMagicHost.js';
 import { createGsLootHost } from './gsLootHost.js';
 import { createGsVitalsHost } from './gsVitalsHost.js';
+import { createGsPassAsk } from './gsPassAsk.js';
 import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
@@ -85,9 +86,10 @@ export const GS_TOKEN_ROOM = 'gs';
  * `modes` is the world's mode machine, read for the level's doors. `entity` is the player whose sheet the hello claims.
  * @param {any} motor @param {() => any} session @param {any} [modes]
  * `feel` hears every frame the socket sends and takes, for the combat feel (combatFeelHost.js).
- * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any, feel?: any }} [opts]
+ * `rand` is Math.random's shape, for the wait before a failed mint is tried again.
+ * @param {{ mint?: (room: string) => any, url?: string|null, WebSocketImpl?: any, now?: () => number, log?: (line: string) => void, entity?: any, feel?: any, rand?: () => number }} [opts]
  */
-export function createGsShadowHost(motor, session, modes = null, { mint = () => session()?.mintToken?.(GS_TOKEN_ROOM) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null } = {}) {
+export function createGsShadowHost(motor, session, modes = null, { mint = () => session()?.mintToken?.(GS_TOKEN_ROOM) ?? null, url = pageGs(), WebSocketImpl = globalThis.WebSocket, now = () => performance.now(), log = console.info, entity = playerEntity, feel = null, rand = Math.random } = {}) {
   if (!url) return null;
   const playUrl = url.endsWith('/play') ? url : `${url.replace(/\/$/, '')}/play`;
   let ws = null;
@@ -101,6 +103,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   let free = false;
   let anchor = true;
   let failed = false;
+  let unminted = false;
   let held = null;
   /** Whether the welcome said the server corrects, the last fix this body obeyed, and one waiting for the next update. */
   let enforce = false;
@@ -114,6 +117,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const p = session()?.gsPass;
     return p && p.room === room ? p.pass : null;
   };
+  /** The relay asked for that pass again when the seat goes unnamed or the pass runs out soon (gsPassAsk.js). */
+  const passAsk = createGsPassAsk({ ask: () => session()?.askGsPass?.() === true, now });
   const mirrored = new WeakSet();
   const send = (f) => {
     if (!open) return false;
@@ -144,6 +149,18 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     };
   };
 
+  /**
+   * A mint that gave no token lets the room go, so the pump mints for it again once RETRY_MS and the minter's own hold
+   * are both over, and up to half as long again, so pages that failed together do not ask together. Said once a streak.
+   */
+  const mintFailed = (room, line) => {
+    if (wsRoom !== room) return;
+    if (!unminted) log(line);
+    unminted = true;
+    wsRoom = null;
+    retryAt = now() + Math.max(RETRY_MS, session()?.mintToken?.coolMs?.() ?? 0) * (1 + rand() / 2);
+  };
+
   const connect = (room) => {
     try { ws?.close(1000, 'leaving'); } catch { /* already closed */ }
     ws = null;
@@ -160,7 +177,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (room.startsWith('dungeon:')) askCheckpoint();
     Promise.resolve(mint(room)).then((tok) => {
       if (wsRoom !== room) return;
-      if (!tok) return log(`[gs] no identity token (${session()?.mintToken?.lastWhy ?? 'not signed in'}) - sign in to shadow movement`);
+      if (!tok) return mintFailed(room, `[gs] no identity token (${session()?.mintToken?.lastWhy ?? 'not signed in'}) - sign in to shadow movement`);
+      unminted = false;
       const sock = new WebSocketImpl(playUrl);
       ws = sock;
       const stats = motor.stats;
@@ -190,6 +208,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
           if (passSent && frame.id !== undefined && frame.id !== named) log(`[gs] the server did not take the relay's pass for ${named}`);
+          // a seat is unnamed for want of a pass only when the server was given one: a hello that beat the relay's
+          // pass sends it up in an `id` frame (renewId), and the answer says
+          if (passSent && frame.id !== undefined) passAsk.heard(frame.id !== null && frame.id === named);
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
@@ -200,7 +221,10 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'gain') magic.gain(frame);
         else if (frame.t === 'calm') foes.calm(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
-        else if (frame.t === 'id' && frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);
+        else if (frame.t === 'id') {
+          if (passSent) passAsk.heard(frame.ok === 1);
+          if (frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);
+        }
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
         else if (frame.t === 'state' && enforce && Array.isArray(frame.a)) liveActions(modes)?.applyRemote(frame.a);
         vitals.pump(now());
@@ -224,7 +248,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         wsRoom = null;
         retryAt = now() + RETRY_MS;
       };
-    }, (err) => log(`[gs] the token mint failed: ${err?.message ?? err}`));
+    }, (err) => mintFailed(room, `[gs] the token mint failed: ${err?.message ?? err}`));
   };
 
   /**
@@ -246,6 +270,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const room = session()?.room ?? null;
     if (room !== wsRoom && now() >= retryAt) connect(room);
     if (open) renewId();
+    if (open) passAsk.pump(passOf(wsRoom));
     if (open) vitals.pump(now());
     if (open) feel?.pump(send);
     const frame = open ? roomFrame(modes) : null;

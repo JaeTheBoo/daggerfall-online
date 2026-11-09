@@ -7,10 +7,13 @@ import { createHash, createHmac } from 'node:crypto';
 import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 import { ownerOf, sameKey, crossRooms, roomDoor, doorNamespace, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
-import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout, writeProc } from '../../infra/relay/relayConfig.mjs';
+import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout, writeProc, startRefusal, workerSettings } from '../../infra/relay/relayConfig.mjs';
+import { charHomesOn } from '../../server/src/characterHome.js';
 import { migrate, ALARMS_FILE } from '../../infra/relay/relayMigrate.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -203,6 +206,42 @@ test("RELAY-PROCS the judge: a judge's address binds JUDGE to it as a service, i
     const written = await writeProc({ proc: 0, procs: 1, out: join(root, 'out'), state: join(root, 'state'), toml, secrets: [], judge: '127.0.0.1:8791', bundled });
     assert.match(readFileSync(written.configFile, 'utf8'), /\(name = "JUDGE", service = "judge"\)/, 'the process files carry it');
     assert.equal(readFileSync(join(written.dir, 'relay.js'), 'utf8'), 'export default {};\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('RELAY-PROCS the start: a process whose homes are on with no judge to ask writes nothing and exits 1, and the homes switch stands without a judge (mutants: the judge address unasked, the refusal not acted on)', () => {
+  const on = { CHAR_HOME: 'on', VAULT_KEY: 'v'.repeat(64) };
+  const key = { GS_JUDGE_KEY: 'k'.repeat(64) };
+  const judge = '127.0.0.1:8791';
+  assert.match(startRefusal(on, null), /no judge to ask: set GS_JUDGE_KEY and a judge address \(--judge, RELAY_JUDGE or GS_JUDGE_URL\)$/);
+  assert.match(startRefusal(on, judge), /set GS_JUDGE_KEY$/, 'an address with no key');
+  assert.match(startRefusal({ ...on, ...key }, null), /set a judge address/, 'a key with no address');
+  assert.match(startRefusal({ ...on, GS_JUDGE_URL: 'http://127.0.0.1:8791' }, null), /set GS_JUDGE_KEY$/);
+  assert.equal(startRefusal({ ...on, ...key }, judge), null, 'a key and the JUDGE binding');
+  assert.equal(startRefusal({ ...on, ...key, GS_JUDGE_URL: 'http://127.0.0.1:8791' }, null), null, 'a key and an address');
+  assert.equal(startRefusal({ ...on, VAULT_KEY: '' }, null), null, 'no vault key: the homes are off');
+  assert.equal(startRefusal({ ...on, CHAR_HOME: 'off' }, null), null);
+  assert.equal(charHomesOn(on), true, 'the start refuses, never the switch');
+  const toml = (vars) => `name = "x"\ncompatibility_date = "2026-01-01"\n[vars]\n${vars}`;
+  assert.deepEqual(
+    workerSettings(wranglerConfig(toml('CHAR_HOME = "off"\nX = "1"\n')), ['CHAR_HOME', 'VAULT_KEY'], { CHAR_HOME: 'on', VAULT_KEY: 'v', Y: '2' }),
+    { CHAR_HOME: 'on', VAULT_KEY: 'v', X: '1' },
+    "the env file's names as the environment holds them, over the toml's vars",
+  );
+
+  const root = mkdtempSync(join(tmpdir(), 'relay-start-'));
+  try {
+    writeFileSync(join(root, 'wrangler.toml'), toml(''));
+    writeFileSync(join(root, 'relay.env'), 'CHAR_HOME=x\nVAULT_KEY=x\n');
+    const env = { ...process.env, ...on };
+    for (const name of ['GS_JUDGE_KEY', 'GS_JUDGE_URL', 'RELAY_JUDGE']) delete env[name];
+    const args = ['infra/relay/relayConfig.mjs', '--proc', '0', '--procs', '1', '--out', join(root, 'out'), '--state', join(root, 'state'), '--toml', join(root, 'wrangler.toml'), '--env-file', join(root, 'relay.env')];
+    const r = spawnSync(process.execPath, args, { cwd: fileURLToPath(new URL('../../', import.meta.url)), env, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /relay process 0 does not start: the homes are on \(CHAR_HOME on, VAULT_KEY set\) with no judge to ask/);
+    assert.ok(!existsSync(join(root, 'out')) && !existsSync(join(root, 'state')), 'nothing written');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

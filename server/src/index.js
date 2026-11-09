@@ -362,7 +362,7 @@ import { flushAtDrain } from './drainWindows.js';   // COST-1: a drained room le
 import { grantGate, grantModeOf, GRANT_MODES, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
 import { newGrantMeasure, foldGrantAsk, foldGrantTally, grantMeasureBatch, sealGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_POST_MS, GRANT_RELAY_READER, grantMeasureDue } from '../../src/net/grantMeasure.js';   // GRANT2: and its measure, to the service
 import { foeStatsRefusal } from '../../src/net/foeBounds.js';   // FOE-BOUNDS: the most health a streamed foe can legally have (GRANT9's strip reads it)
-import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField, gsPassFor } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
+import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField, gsPassFor, gsPassAgain } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
 import { seatOf, seatElder, seatStreams, seatTraffic, seatSilent, seatHeardAt, seatInAt, othersInOf } from '../../src/net/seatLive.js';   // FIELD BUGS 2026-10-18d SEAT-LIVE: a dungeon room's seat is a live socket's
 import { FOES_STALE_MS } from './relay.js';   // SEAT-LIVE: the seat's staleness, the page's own (net/wire.js)
 import { FOES_FULL_MS, isRoomKey } from './relay.js';   // FOES-HOLD: a held sender still streaming; AUDIT FOES-HOLD 1: its beat's key
@@ -3560,6 +3560,18 @@ export class Room {
   }
 
   /**
+   * A page's ask for its game server pass again (gsDungeons.js gsPassAgain), answered on its own socket. A seat the
+   * game server named nobody, its pass run out or never carried, would lose its kills and its finds. An ask inside the
+   * wait is struck, as a page waits it out: a flood of them costs its socket, as any other.
+   * @param {any} ws @param {any} a the socket's attachment as `_message` read it
+   */
+  async _gsPassAsk(ws, a) {
+    const { early, frame } = await gsPassAgain(this.env, a, (this._gpAsked ??= new WeakMap()), ws);
+    if (early) this._junk(ws);
+    else if (frame) this._send(ws, frame);
+  }
+
+  /**
    * PERF-RELAY1 (2026-10-09, Mac: "Yes and audit everything", of PERF-NEXT item 15 - bible/07-Rendering/Performance-Next.md;
    * bible/11-Multiplayer/Scale-Arc.md PERF-RELAY1): A POSE AND A PING, IN A METHOD OF THEIR OWN. They were an arm of
    * `_message`, and `_message` is past V8's ceiling for an optimized function (--max-optimized-bytecode-size): it runs
@@ -4895,6 +4907,7 @@ export class Room {
     }
     if (a.hid && (m.t === 'pose' || m.t === 'ping')) return hiddenPose(this, ws, a, m);   // STAFF-PANEL5-HIDDEN: a hidden pose kept for range, never fanned
     if (m.t === 'pose' || m.t === 'ping') return this._poseFrame(ws, a, m);   // PERF-RELAY1: the room's hottest path, a method of its own
+    if (m.t === 'gp') return this._gsPassAsk(ws, a);   // the game server's pass sealed again, for a seat it named nobody
     if (m.t === 'chat') {
       this._metrics.c.chats++;   // SCALE5b: the frames by type
       // CHAT1: the chat gate, its own bucket and strikes (a talker is not a mover)
