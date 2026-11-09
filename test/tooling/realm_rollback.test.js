@@ -154,6 +154,7 @@ test('PURSE-BACK: a purse the counter wrapped below nothing - the dry run is the
     assert.deepEqual(recordOf(k.s.env, k.kura.character), k.clean, 'the record is the clean save: three claymores, both letters, the purse of 25,000');
     const row = k.row();
     assert.deepEqual([row.seq, row.obj, row.held, row.lease, row.clean_seq], [before.row.seq + 1, before.row.clean_obj, null, null, before.row.seq + 1], 'one sequence on, the hold lifted, the seat taken from any tab');
+    assert.equal(row.svc_seq, before.row.seq + 1, "a service move: a page's device copy from before it never plays over it");
     const staff = k.findings().filter((f) => f.kind === 'staff').map((f) => JSON.parse(f.detail));
     assert.deepEqual(staff, [{ act: 'rollback', by: 'mac', note: noteFor({ first: k.wrapSeq }, '78'), from: before.row.seq, to: k.cleanSeq }], 'the staff finding: who, the cause, the run');
     assert.ok(!k.s.env.SAVES._map.has(before.row.prev), 'the save before the one rolled away is dropped');

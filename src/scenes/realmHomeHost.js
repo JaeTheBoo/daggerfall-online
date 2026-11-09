@@ -4,10 +4,13 @@
 // Then, or at once under the page's switch, the boot says hello to the character's home on the relay, and the
 // session sends its checkpoints there. A page in its home never joins a character a home holds, since a join takes a
 // new lease and fences the home. A tab's save the door refuses boots the page again through the home.
-import { openRealmBoot as joinBoot, createRealmSession as joinSession, readUnsent, realmBootSearch } from '../systems/realmSaves.js';
+import {
+  openRealmBoot as joinBoot, createRealmSession as joinSession, readUnsent, realmBootSearch, realmRefusalText, REALM_RESTORED_TEXT,
+} from '../systems/realmSaves.js';
 import { openHomeBoot, stampIn, stampWord } from '../systems/realmHome.js';
 import { BOOT_DOOR_KEYS } from '../systems/online/onlineLane.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';
+import { tabStorage } from '../systems/appStorage.js';
 import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTracker.js';
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
@@ -37,6 +40,20 @@ const homeSessions = new Map();
  *  device copy carries it, so a boot through the home can tell the copy continues the save the home holds. */
 const joinBases = new Map();
 
+/** The tab's word, across the reload, that its next boot is the hand-off: a tab's save the homes' door sent home. */
+const HANDED_KEY = 'dagger.realm.handed';
+/** Whether the tab's word names `id`. It is read once. */
+function takeHanded(/** @type {any} */ tab, /** @type {string} */ id) {
+  try {
+    const was = tab?.getItem?.(HANDED_KEY) ?? null;
+    if (was != null) tab.removeItem(HANDED_KEY);
+    return was === id;
+  } catch { return false; }
+}
+/** The line once the world stands, for a boot that played the device's copy of a save the realm never took. After the
+ *  hand-off it is the realm's own word, since the player never left. */
+export const realmRestoredText = (/** @type {any} */ boot) => (boot?.handed ? realmRefusalText('home') : REALM_RESTORED_TEXT);
+
 /** The loading screen's line while the boot's token waits in the sign-in line, with its place when the line told it. */
 export const homeLineText = (/** @type {any} */ position) => (Number.isSafeInteger(position) && position > 0
   ? t('realm.home.inLinePlace', 'Many players are signing in. You are number {n} in line.', { n: position })
@@ -57,11 +74,12 @@ export const bootWords = {
  * The realm character's boot: through its home when the switch is on, else the join, and the home after all when the
  * service refuses the join for one ('home'). Both answer the one shape (realmSaves.js openRealmBoot); the home's adds
  * `home(o)`, the session over its open socket. While its token waits in the sign-in line, the boot says so (`words`),
- * then gives the screen back.
+ * then gives the screen back. A boot the hand-off made says so (`handed`).
  * @param {{ io: any, id: string }} at
- * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void } }} [o]
+ * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void }, tab?: any }} [o]
  */
-export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords } = {}) {
+export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords, tab = tabStorage() } = {}) {
+  const handed = takeHanded(tab, id);
   if (!charHomeOn(params)) {
     const joined = await joinBoot({ io, id });
     // a played copy builds on what its own record says; the record's save, on its own stamp
@@ -75,12 +93,15 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
   };
   const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS, onLine });
   if (boot.ok) homeBoots.set(/** @type {any} */ (boot).lease, boot);
+  if (boot.ok && handed) /** @type {any} */ (boot).handed = true;
   return boot;
 }
 
-/** The page boots again through the character's home: the same character, with the page's switch on. */
-export function bootThroughHome(/** @type {string} */ id, { location: at = globalThis.location } = {}) {
+/** The page boots again through the character's home: the same character, with the page's switch on. The tab keeps
+ *  word of it for that boot. */
+export function bootThroughHome(/** @type {string} */ id, { location: at = globalThis.location, tab = tabStorage() } = {}) {
   releaseUnloadGuard();
+  try { tab?.setItem?.(HANDED_KEY, id); } catch { /* the boot says the restore's own line */ }
   at.replace(`${at.pathname}${realmBootSearch(at.search, id, [...BOOT_DOOR_KEYS, CHAR_HOME_PARAM])}&${CHAR_HOME_PARAM}=1`);
 }
 
@@ -89,6 +110,7 @@ export function bootThroughHome(/** @type {string} */ id, { location: at = globa
  * the realm session (realmSaves.js createRealmSession) under the join's lease. A home's session judges the realm acts
  * (systems/realmActs.js) and writes the server's fields into the player as the home tells them. A join's session the
  * homes' door refuses (`home`) ends quietly, and the page boots again through the home, which plays its device copy.
+ * A page leaving goes where it was going, and its copy waits for that character's next boot.
  * @param {any} o
  * @param {{ entity?: any, toHome?: (id: string) => void }} [at]
  */
@@ -98,8 +120,12 @@ export function createRealmSession(o, { entity = playerEntity, toHome = bootThro
     setActHome(null);
     const base = joinBases.get(o?.lease) ?? null;
     joinBases.delete(o?.lease);
-    const onLost = (/** @type {string} */ why) => (why === 'home' ? toHome(o.id) : o.onLost?.(why));
-    return joinSession({ ...o, base, onLost });
+    let leaving = false;
+    const onLost = (/** @type {string} */ why) => (why !== 'home' ? o.onLost?.(why) : leaving ? undefined : toHome(o.id));
+    const s = joinSession({ ...o, base, onLost });
+    const leave = s.leave;
+    s.leave = (/** @type {any} */ a) => { leaving = true; return leave(a); };
+    return s;
   }
   homeBoots.delete(o.lease);
   const s = boot.home({ onLost: o.onLost });

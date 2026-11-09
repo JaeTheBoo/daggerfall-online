@@ -142,9 +142,10 @@ const frameOf = (/** @type {unknown} */ data) => {
 };
 
 /**
- * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq,
- * summary, text }`, or `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that
- * wait in the link until `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
+ * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq, svc,
+ * summary, text }` (`svc` the sequence of the service's last move on the record, or null), or `{ ok: false, error }`,
+ * with `again` when the home said to try again later. Frames after that wait in the link until
+ * `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
  * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean }} at
  * @returns {Promise<any>}
  */
@@ -194,7 +195,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (f.t !== 'ready') return;
       const text = reader.take(f);
       if (text == null) return;
-      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, summary: f.summary ?? null, text });
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text });
     };
     ws.onclose = (/** @type {any} */ e) => {
       const code = Number(e?.code ?? 1006);
@@ -210,11 +211,11 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
  * Which save a boot plays: the home's, or the device's copy of one the home never took. A copy plays when it continues
  * the home's save: a later save of the page that stamped it, or one built on that very save (`base`, the stamp its page
  * last heard, or none) with the record where the copy left it, the home's server fields over it. A copy the home holds
- * is forgotten. Any other was built on a save another page replaced: set aside or dropped (realmSaves.js
- * settleMovedCopy). Answers `{ snap, text, restored?, missed?, stranded?, copy? }`.
- * @param {{ storage: any, id: string, seq: number, text: string }} at
+ * is forgotten. One built on a save another page replaced, or older than the service's last move (`svc`), is set aside
+ * or dropped (realmSaves.js settleMovedCopy). Answers `{ snap, text, restored?, missed?, stranded?, copy? }`.
+ * @param {{ storage: any, id: string, seq: number, svc?: number | null, text: string }} at
  */
-export async function homeBootSave({ storage, id, seq, text }) {
+export async function homeBootSave({ storage, id, seq, svc = null, text }) {
   const home = realmDeviceCopy.parseSave(text);
   const kept = home ? readUnsent(storage, id) : null;
   if (!kept) return { snap: home, text };
@@ -227,7 +228,9 @@ export async function homeBootSave({ storage, id, seq, text }) {
     forgetUnsent(storage, id);
     return { snap: home, text };
   }
-  if (samePage || (kept.seq === seq && sameStamp(hs, stampOf(kept.base)))) {
+  // a seizure, a wreck or a staff move keeps the page's stamp: only its sequence says it came after the copy
+  const moved = typeof svc === 'number' && svc > kept.seq;
+  if (!moved && (samePage || (kept.seq === seq && sameStamp(hs, stampOf(kept.base))))) {
     const save = mergeServerFields(serverFieldsOf(home), keptSnap).save;
     delete save[HOME_STAMP_FIELD];
     return { snap: save, text: JSON.stringify(save), restored: true, missed: kept.missed, copy: { g: ownGroupsApart(home, save) } };
@@ -271,7 +274,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   if (!h.ok) return { ok: false, error: h.error };
   if (!h.text) { h.link.close(1000, 'no-data'); return { ok: false, error: 'no-data' }; }
   claimUnsent(io.storage, id, mark);
-  const played = await homeBootSave({ storage: io.storage, id, seq: h.seq, text: h.text });
+  const played = await homeBootSave({ storage: io.storage, id, seq: h.seq, svc: h.svc, text: h.text });
   // the home logs what a played copy changed
   if (played.copy) h.link.send({ t: 'copy', g: played.copy.g, kept: true });
   const snap = played.snap;
@@ -376,6 +379,8 @@ export function createHomeSession({
   let copyGen = 0;
   /** @type {(() => void) | null} */
   let pageSave = null;
+  /** the page-hide checkpoint of a page going is being made */
+  let going = false;
 
   const markMissed = () => { missed = true; missedSince ??= now(); };
   const toldAnswered = () => {
@@ -502,8 +507,8 @@ export function createHomeSession({
   };
 
   /** A hello on a new socket. The home's save must be this page's or the one the home held when this page last heard
-   *  it, else another page played the character since. Answers `{ ok }` or `{ ok: false, error, fatal }`, or `stale`
-   *  for a hello a rejoin outlived. */
+   *  it, with no service move since, else the character moved on without this page. Answers `{ ok }` or `{ ok: false,
+   *  error, fatal }`, or `stale` for a hello a rejoin outlived. */
   async function hello() {
     const at = life;
     const stale = { ok: false, error: 'again', stale: true };
@@ -526,8 +531,10 @@ export function createHomeSession({
     }
     const s = stampIn(h.text);
     const ours = !!s && s.mark === mark && s.n <= ckN;
+    // a service move past all this page heard is the record's own, though a seizure keeps this page's stamp
+    const moved = typeof h.svc === 'number' && h.svc > Math.max(current, giving?.seq ?? current);
     // a save never stamped is the one this page left where the record stands as it last heard, or as its act left it
-    if (!ours && !(sameStamp(s, stamp) && (s != null || h.seq === current || h.seq === giving?.seq))) {
+    if (moved || (!ours && !(sameStamp(s, stamp) && (s != null || h.seq === current || h.seq === giving?.seq)))) {
       h.link.close(1000, 'moved');
       lose('seq');
       return { ok: false, error: 'seq', fatal: true };
@@ -735,7 +742,9 @@ export function createHomeSession({
       if (lost) return Promise.resolve({ ok: false, error: lost });
       if (holding) return Promise.resolve({ ok: false, error: 'held' });
       const key = checkpointKeyOf(text, summary);
-      if (idleOk && landedKey != null && !pending && !running && !missed && !hidden() && now() - landedAt < REALM_IDLE_CHECKPOINT_MS && key === landedKey) {
+      // the save the home holds, nothing waiting: the periodic one goes now and then, a page going's never
+      const holds = landedKey != null && !pending && !running && !missed && key === landedKey;
+      if (holds && (going || (idleOk && !hidden() && now() - landedAt < REALM_IDLE_CHECKPOINT_MS))) {
         savedAt = now();
         return Promise.resolve({ ok: true, seq: current, idle: true });
       }
@@ -870,10 +879,14 @@ export function createHomeSession({
     saveAsItGoes(/** @type {() => void} */ fn) { pageSave = fn; },
     /** The session's end: an act under way and what waits go first, the device keeps what the home never answered,
      *  and the home is told `bye`, so it commits and gives the lease back. A page that is going waits for nothing:
-     *  its page-hide checkpoint goes at once, ahead of the `bye`. The home takes nothing after a `bye` but a new hello. */
+     *  its page-hide checkpoint goes at once, ahead of the `bye`, unless the home holds that very save already. The
+     *  home takes nothing after a `bye` but a new hello. */
     async leave({ keepalive = false } = {}) {
       if (lost) return { ok: false, error: lost };
-      if (keepalive) { try { pageSave?.(); } catch (e) { console.warn('[realm] the page\'s last checkpoint failed', e); } }
+      if (keepalive) {
+        going = true;
+        try { pageSave?.(); } catch (e) { console.warn('[realm] the page\'s last checkpoint failed', e); } finally { going = false; }
+      }
       if (!keepalive) {
         while (acting) await acting.catch(() => null);
         if (lost) return { ok: false, error: lost };

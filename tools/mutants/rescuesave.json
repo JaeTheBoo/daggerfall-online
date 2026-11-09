@@ -110,7 +110,7 @@
   {
     "name": "RESCUE-SAVE-the-host-never-says",
     "file": "src/scenes/world.js",
-    "old": "  if (realmBoot?.restored && realmBoot.missed) townTalk.say(REALM_RESTORED_TEXT);",
+    "old": "  if (realmBoot?.restored && realmBoot.missed) townTalk.say(realmRestoredText(realmBoot));",
     "new": "",
     "tests": [
       "test/server/rescuesave.test.js"
@@ -263,8 +263,8 @@
   {
     "name": "AUDIT-RESCUE-SAVE-A7-a-standing-copy-swept",
     "file": "src/systems/realmSaves.js",
-    "old": "    if (kept && kept.seq !== row.seq && !kept.missed) { forgetUnsent(storage, row.id); n++; }",
-    "new": "    if (kept && !kept.missed) { forgetUnsent(storage, row.id); n++; }",
+    "old": "    if (kept && kept.seq !== row.seq && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }",
+    "new": "    if (kept && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }",
     "tests": [
       "test/server/rescuesave.test.js"
     ]

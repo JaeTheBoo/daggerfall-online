@@ -300,7 +300,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   and refused, a new character's first save, a home's commit under `refuse`, and the home's `ready` and `copy`.
 - `test/systems/realmHome.test.js` - among the page's home tests: the join refused `home` and the boot through the
   home, a tab's save refused `home` and the boot again, the page-hide checkpoint ahead of the `bye`, and a device's
-  copy played, forgotten or set aside.
+  copy played, forgotten or set aside, and one from before a service move never played.
 
 ## Departures
 

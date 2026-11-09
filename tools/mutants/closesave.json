@@ -146,7 +146,7 @@
   {
     "name": "CLOSESAVE-home-refusal-ends-loud",
     "file": "src/scenes/realmHomeHost.js",
-    "old": "why === 'home' ? toHome(o.id) : o.onLost?.(why)",
+    "old": "why !== 'home' ? o.onLost?.(why) : leaving ? undefined : toHome(o.id)",
     "new": "o.onLost?.(why)",
     "tests": [
       "test/systems/realmHome.test.js",
@@ -176,6 +176,228 @@
     "file": "src/scenes/realmHomeHost.js",
     "old": "[...BOOT_DOOR_KEYS, CHAR_HOME_PARAM]",
     "new": "BOOT_DOOR_KEYS",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-copy-over-a-service-move",
+    "file": "src/systems/realmHome.js",
+    "old": "const moved = typeof svc === 'number' && svc > kept.seq;",
+    "new": "const moved = false;",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-copy-after-its-own-act-refused",
+    "file": "src/systems/realmHome.js",
+    "old": "svc > kept.seq;",
+    "new": "svc >= kept.seq;",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-ready-svc-unread",
+    "file": "src/systems/realmHome.js",
+    "old": "svc: Number.isSafeInteger(f.svc) ? f.svc : null",
+    "new": "svc: null",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-boot-svc-unpassed",
+    "file": "src/systems/realmHome.js",
+    "old": "seq: h.seq, svc: h.svc, text: h.text",
+    "new": "seq: h.seq, text: h.text",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-checkout-names-no-svc",
+    "file": "server-account/src/vault.js",
+    "old": "svc: row.svc_seq ?? null, seq: row.seq",
+    "new": "seq: row.seq",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-peek-names-no-svc",
+    "file": "server-account/src/vault.js",
+    "old": "seq: row.seq, svc: row.svc_seq ?? null, ...record",
+    "new": "seq: row.seq, ...record",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-home-holds-no-svc",
+    "file": "server/src/characterHome.js",
+    "old": "svc: Number.isSafeInteger(out.svc) ? out.svc : null,",
+    "new": "svc: null,",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-ready-names-no-svc",
+    "file": "server/src/characterHome.js",
+    "old": "svc: h.svc ?? null, summary",
+    "new": "summary",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-take-back-keeps-a-stale-svc",
+    "file": "server/src/characterHome.js",
+    "old": "if (Number.isSafeInteger(r.svc)) h.svc = r.svc;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-rollback-no-service-move",
+    "file": "server-account/src/review.js",
+    "old": "' svc_seq = seq + 1,' +",
+    "new": "'' +",
+    "tests": [
+      "test/tooling/realm_rollback.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-hello-plays-on-over-a-move",
+    "file": "src/systems/realmHome.js",
+    "old": "if (moved || (!ours &&",
+    "new": "if (false || (!ours &&",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-own-act-reads-as-a-move",
+    "file": "src/systems/realmHome.js",
+    "old": "Math.max(current, giving?.seq ?? current)",
+    "new": "current",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-going-sends-the-held-save-again",
+    "file": "src/systems/realmHome.js",
+    "old": "(going || (idleOk",
+    "new": "((idleOk",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-sweep-drops-a-home-copy",
+    "file": "src/systems/realmSaves.js",
+    "old": " && !kept.base) { forgetUnsent(storage, row.id); n++; }",
+    "new": ") { forgetUnsent(storage, row.id); n++; }",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-hand-off-unmarked",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "  try { tab?.setItem?.(HANDED_KEY, id); } catch { /* the boot says the restore's own line */ }",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-hand-off-unnamed",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "if (boot.ok && handed) /** @type {any} */ (boot).handed = true;",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-hand-off-said-as-a-leave",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "boot?.handed ? realmRefusalText('home') : REALM_RESTORED_TEXT",
+    "new": "REALM_RESTORED_TEXT",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-hand-off-word-read-twice",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "if (was != null) tab.removeItem(HANDED_KEY);",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-join-base-off-the-played-copy",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "joined.restored ? readUnsent(io?.storage, id)?.base ?? null : stampWord(stampIn(null, joined.snap))",
+    "new": "stampWord(stampIn(null, joined.snap))",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-every-restore-said",
+    "file": "src/systems/realmHome.js",
+    "old": "restored: true, missed: kept.missed",
+    "new": "restored: true, missed: true",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-hand-off-asks-leave-site",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "  releaseUnloadGuard();",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-adopted-copy-keeps-the-home-base",
+    "file": "src/systems/realmSaves.js",
+    "old": "          base = null;\n          rebaseCopy();",
+    "new": "          rebaseCopy();",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-rejoin-copy-keeps-the-home-base",
+    "file": "src/systems/realmSaves.js",
+    "old": "if (moved) { base = null; rebaseCopy(); }",
+    "new": "if (moved) { rebaseCopy(); }",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-exit-lands-in-the-world",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "leaving ? undefined : toHome(o.id)",
+    "new": "toHome(o.id)",
     "tests": [
       "test/systems/realmHome.test.js"
     ]

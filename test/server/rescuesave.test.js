@@ -293,9 +293,9 @@ test('RESCUE-SAVE: the player\'s own delete drops the copy', async () => {
 
 test('RESCUE-SAVE: the world host says it once the world stands - only for a copy a put missed (A8) - beside the realm\'s other boot words', () => {
   const w = src('src/scenes/world.js');
-  const said = w.indexOf('if (realmBoot?.restored && realmBoot.missed) townTalk.say(REALM_RESTORED_TEXT);');
+  const said = w.indexOf('if (realmBoot?.restored && realmBoot.missed) townTalk.say(realmRestoredText(realmBoot));');
   assert.ok(said > 0, 'the host says the restore');
-  const strandedSaid = w.indexOf('if (realmBoot?.stranded) townTalk.say(realmStrandedText(realmBoot.stranded));');
+  const strandedSaid = w.indexOf('if (realmBoot?.stranded) townTalk.say(realmStrandedText());');
   assert.ok(strandedSaid > 0 && Math.abs(strandedSaid - said) < 400, 'STRANDED: and a copy set aside, beside it');
   assert.match(realmStrandedText(), /may hold progress/i, 'may: a put whose answer was lost may have landed');
   assert.ok(w.includes('createOnlineCheckpointClock({ session: realmSession, checkpoint: () => onlineCheckpoint(), lastAt: () => _checkpointAt, say: (text) => townTalk.say(text), stands: () => _bootLoaded })'), 'SAVES-SAID: the host has the realm\'s silence said (online/onlineCheckpointClock.js, realmUnsavedNotice.js)');

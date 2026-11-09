@@ -425,8 +425,8 @@ export function keepUnsent(/** @type {any} */ storage, /** @type {string} */ id,
     return false;
   }
 }
-/** The device's copy - `{ seq, text, at, missed, base? }` - or null. RESCUE-PACK: a packed copy's `text` is null and its
- *  stored form is `packed` (unpackUnsent opens it); a copy kept as it stands has no `packed`. */
+/** The device's copy - `{ seq, text, at, missed, base? }` - or null. A packed copy's `text` is null and its stored
+ *  form is `packed` (unpackUnsent opens it); a copy kept as it stands has no `packed`. */
 export function readUnsent(/** @type {any} */ storage, /** @type {string} */ id) {
   try {
     const at = JSON.parse(storage?.getItem?.(unsentAtKey(id)) ?? 'null');
@@ -601,10 +601,11 @@ async function settleMovedCopy(/** @type {any} */ storage, /** @type {string} */
   }
   return strandUnsent(storage, id, recordSeq);
 }
-/** AUDIT RESCUE-SAVE A7: THE ONLINE DOOR'S SWEEP - a copy of one of the account's characters whose record has moved
- *  past it (played on elsewhere, a trade, an act) can never be played: dropped as the door lists them - unless a put of
- *  it failed, when the next join sets it aside or drops it after reading the realm's save (STRANDED). Another account's
- *  characters on this device are not listed, and theirs stay. Answers how many went. */
+/** THE ONLINE DOOR'S SWEEP - a copy of one of the account's characters whose record has moved past it (played on
+ *  elsewhere, a trade, an act) can never be played: dropped as the door lists them. Two wait for the next boot, which
+ *  reads the realm's save: a copy whose put failed, set aside or dropped then, and a home page's copy (`base`), which
+ *  plays when the save the home committed since is its own page's. Another account's characters on this device are
+ *  not listed, and theirs stay. Answers how many went. */
 export function sweepUnsent(/** @type {any} */ storage, /** @type {any[]} */ rows, /** @type {string | null} */ player = null) {
   let n = 0;
   const listed = new Set();
@@ -613,8 +614,8 @@ export function sweepUnsent(/** @type {any} */ storage, /** @type {any[]} */ row
     listed.add(row.id);
     if (row.playing) continue;   // AUDIT RESCUE-SAVE 2 B6: a tab is playing it - its put may have landed unanswered yet
     const kept = readUnsent(storage, row.id);
-    // a copy whose put failed is left for the next join, which sets it aside unless the realm holds it (STRANDED)
-    if (kept && kept.seq !== row.seq && !kept.missed) { forgetUnsent(storage, row.id); n++; }
+    // the list holds no save, so only the boot can read whose save the record holds now
+    if (kept && kept.seq !== row.seq && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }
   }
   // AUDIT RESCUE-SAVE 2 B5: the account's own copies of characters it no longer holds (deleted from another device, never
   // joined here again) - found by the account their record names; another account's are not this door's to judge
@@ -1039,7 +1040,7 @@ export function createRealmSession({
       current = at;
       unsure = false;
       claimUnsent(storage, id, lease);   // AUDIT RESCUE-SAVE A4: this tab's join is the device's last again
-      if (moved) { base = null; rebaseCopy(); }   // RESCUE-SAVE, AUDIT 2 B3: one on is this tab's own put, landed - the newest written anew
+      if (moved) { base = null; rebaseCopy(); }   // one on is this tab's own put, landed: the newest written anew, on no home's save
       return { ok: true, seq: current };
     },
   };
