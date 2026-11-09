@@ -9,7 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { birthClassRefusal, CLASS_NAME_MAX } from '../../src/net/realm/birthClass.js';
 import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
-import { STOCK_CLASS_REVISIONS } from '../../src/systems/stockClasses.js';
+import { STOCK_CLASS_REVISIONS, reviseStockCareer } from '../../src/systems/stockClasses.js';
+import { canonical } from '../../src/net/realm/saveOwners.js';
 import { CLASS_CAREERS, STAT_KEYS_ORDER, STAT_MAX_BONUS_ROLL, STAT_MAX_BONUS_POOL } from '../../src/systems/chargen.js';
 import {
   HP_MIN, HP_MAX, FREE_EDIT_MIN, FREE_EDIT_MAX, DIFFICULTY_MIN, DIFFICULTY_MAX,
@@ -68,6 +69,17 @@ test('the table is the revised careers: each name and skill list is the revision
     assert.deepEqual([c.primarySkills, c.majorSkills, c.minorSkills].map((g) => [...g]), [[...r.primary], [...r.major], [...r.minor]]);
   });
   assert.ok(Object.isFrozen(STOCK_CAREERS[0]) && Object.isFrozen(STOCK_CAREERS[0].primarySkills), 'no reader can change it');
+});
+
+test("the table is what the page hands out: each row revised again is itself, and every row has the same 27 career keys", () => {
+  // without the game's files, CI cannot rebuild the table; a revision changed without a rerun of the tool leaves rows
+  // the page no longer hands out, and the service would refuse every honest newborn of that class
+  const keys = Object.keys(STOCK_CAREERS[0]).sort();
+  assert.equal(keys.length, 27);
+  STOCK_CAREERS.forEach((row, i) => {
+    assert.deepEqual(Object.keys(row).sort(), keys, `${CLASS_CAREERS[i]}'s keys`);
+    assert.equal(canonical(reviseStockCareer(i, structuredClone(row))), canonical(row), CLASS_CAREERS[i]);
+  });
 });
 
 test('a stock class that differs from the table by one number is refused', () => {

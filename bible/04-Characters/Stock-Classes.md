@@ -24,7 +24,9 @@ The account service takes a realm character's first save only with a class creat
 
 - A stock class is its table career number for number, at its index. The table (`src/net/realm/stockClassTable.js`)
   is written from CLASS00..17.CFG and the revisions by `node tools/stockClassTable.mjs <folder>`, since the service has
-  no game files. CLASS18.CFG is the City Watch's career, never a player's.
+  no game files. A change to a revision or to the Burglar's armour reruns the tool: a stale row would refuse every
+  newborn of its class, and CI holds each row to `reviseStockCareer` of itself. CLASS18.CFG is the City Watch's
+  career, never a player's.
 - A custom class is rebuilt from its picks with the builder's own functions and must come out the same: a name the
   builder's box holds, 4 to 30 hit points a level, twelve different skills, each attribute 10 to 75, and the flags and
   multiplier its picks give, the tally -12 to 40. The attributes may sum to anything, since the builder's hidden pool
