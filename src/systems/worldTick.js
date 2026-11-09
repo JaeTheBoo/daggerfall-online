@@ -802,7 +802,7 @@ function tickPlayerMinutesOnce({
   // below). The port drove both off one `activity.running` that the
   // hosts built with the fatigue condition, so a grounded player
   // holding Run in place tallied nothing where DFU tallies 4/s.
-  if (activity.runningTally) {
+  if (activity.runningTally && !activity.climbing) {   // a climb begun at a run counts the climb alone: one body lane
     entity._runTallyAcc = (entity._runTallyAcc ?? 0) + dt / pace;   // RPT1026-PROGRESS: a journey's run, its real seconds
     while (entity._runTallyAcc >= 0.25) {
       entity._runTallyAcc -= 0.25;
@@ -846,7 +846,13 @@ function tickPlayerMinutesOnce({
       // the parallel Player lane the same day - two finders, one law.)
       if (entity.raceId !== RACES.Argonian
         && !dice100(skillValue(entity, SKILLS.Swimming), rolls())) loss = FATIGUE_LOSS.Swimming;
-      tallyMovementSkill(entity, SKILLS.Swimming);  // the 20000 clamp is load-bearing; MOVE-REAL: past 100, treading water teaches nothing
+      // a journey's swim counts its real minutes, as its run does
+      entity._swimTallyAcc = (entity._swimTallyAcc ?? 0) + 1 / pace;
+      if (entity._swimTallyAcc >= 1) {
+        entity._swimTallyAcc -= 1;
+        // the 20000 clamp is load-bearing; MOVE-REAL: past 100, treading water teaches nothing
+        tallyMovementSkill(entity, SKILLS.Swimming);
+      }
     }
     // S40 - PlayerEntity.cs:417-418, `if (!isResting) DecreaseFatigue`.
     // The gate is on THIS drain only: the jumping one above is C#'s

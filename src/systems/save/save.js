@@ -67,6 +67,7 @@ import { GUILD_GROUPS } from '../../formats/factionFile.js';   // the membership
 import { appStorage } from '../appStorage.js';   // DA1: localStorage in a browser, real save files in the desktop shell
 import { normalTribute } from '../../world/lefayMonument.js';   // LEFAY1: the flowers a character laid at Julian LeFay's monument
 import { SKILL_COUNT } from '../skills.js';
+import { practiceSaved, lessonsSaved } from '../practiceDoor.js';
 import { normalPracticeHeld } from '../masterSkills.js';   // AUDIT RPT1026 F1: the practice Master Skills switched off holds aside
 import { characterIdOf, adoptLegacyCards, mintCharacterId } from '../characterId.js';   // CHARID1: a character is an id, not a name
 import { isOnlinePage } from '../online/onlineLane.js';   // ONLINE-DEATH-FIX: the page is online
@@ -371,6 +372,8 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   // is automatic and recomputed from the party.
   snap.skillUseFrac = Array.isArray(entity.skillUseFrac) ? [...entity.skillUseFrac] : null;
   snap.skillProgress = Array.isArray(entity.skillProgress) ? [...entity.skillProgress] : null;
+  snap.practice = practiceSaved(entity.practice);   // the practice a realm character's home takes (practiceDoor.js)
+  snap.lessons = lessonsSaved(entity.lessons);   // a quest's lessons the home has not taken yet (trainAct.js)
   snap.masterSkills = entity.masterSkills === true;   // SOFTCAP3: the Master Skills switch
   snap.masterSkillsAsked = !!entity.masterSkillsAsked;   // SOFTCAP3: the one-time offline offer, made
   snap.masterSkillsInfoSeen = !!entity.masterSkillsInfoSeen;   // SOFTCAP3: the one-time online explanation, shown
@@ -876,6 +879,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   entity.skillUses = Array.isArray(snap.skillUses) ? [...snap.skillUses] : new Array(SKILL_COUNT).fill(0);
   entity.skillUseFrac = Array.isArray(snap.skillUseFrac) ? [...snap.skillUseFrac] : null;   // SOFTCAP1
   entity.skillProgress = Array.isArray(snap.skillProgress) ? [...snap.skillProgress] : null;   // SOFTCAP1
+  entity.practice = practiceSaved(snap.practice);
+  entity.lessons = lessonsSaved(snap.lessons);
   entity.masterSkills = snap.masterSkills === true;   // SOFTCAP3
   entity.masterSkillsAsked = snap.masterSkillsAsked === true;   // SOFTCAP3
   entity.masterSkillsInfoSeen = snap.masterSkillsInfoSeen === true;   // SOFTCAP3

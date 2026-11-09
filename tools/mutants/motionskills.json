@@ -1,0 +1,790 @@
+[
+  {
+    "name": "MOTION-claim-whole-count",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    const rise = (said[i] ?? 0) - (out.seen[i] ?? 0);",
+    "new": "    const rise = said[i] ?? 0;",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "a count sent again would be claimed again"
+  },
+  {
+    "name": "MOTION-seen-unmarked",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    out.seen[i] = (out.seen[i] ?? 0) + n;",
+    "new": "    out.seen[i] = out.seen[i] ?? 0;",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the next checkpoint would claim the same rise"
+  },
+  {
+    "name": "MOTION-pace-uncut",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    let n = Math.min(rise, Math.max(0, Math.floor((room(out, i, t) + bankOf(sheet, i)) / per)));",
+    "new": "    let n = rise;",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "any practice count would be taken whole"
+  },
+  {
+    "name": "MOTION-run-own-lane",
+    "file": "src/net/realm/practicePace.js",
+    "old": "  if (i === RUNNING) return t - p.r - p.b;",
+    "new": "  if (i === RUNNING) return t - p.r;",
+    "tests": [
+      "test/net/practicepace.test.js"
+    ],
+    "why": "a body would run while it swims or climbs"
+  },
+  {
+    "name": "MOTION-jump-no-bank",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    ? JUMP_BANK_MS",
+    "new": "    ? 0",
+    "tests": [
+      "test/net/practicepace.test.js"
+    ],
+    "why": "two quick jumps after a rest would lose one"
+  },
+  {
+    "name": "MOTION-stealth-law-off",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    if (i === STEALTH && past(sheet, i)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/net/practicepace.test.js"
+    ],
+    "why": "Stealth spam past 100 would be taken at the plain pace"
+  },
+  {
+    "name": "MOTION-served-spend-nothing",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    spend(out, i, n * paceOf(sheet, i, pupil));\n    if (i === STEALTH && past(sheet, i)) out.sw -= n;",
+    "new": "    if (i === STEALTH && past(sheet, i)) out.sw -= n;",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the game server's uses would leave the pace for a claim beside them"
+  },
+  {
+    "name": "MOTION-home-no-claim",
+    "file": "server/src/characterHome.js",
+    "old": "    this._practised(h, o, paged);",
+    "new": "    void paged;",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the page's practice would never count"
+  },
+  {
+    "name": "MOTION-checkpoint-spends-nothing",
+    "file": "server/src/characterHome.js",
+    "old": "    const spent = practiceSpent(held.pr ?? newPractice(t), o.pend, sheet, t, { pupil });",
+    "new": "    const spent = held.pr ?? newPractice(t);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the game server's uses would leave the pace to a claim beside them"
+  },
+  {
+    "name": "MOTION-fold-spends-nothing",
+    "file": "server/src/characterHome.js",
+    "old": "    const pr = pend ? practiceSpent(held.pr ?? null, pend, this._sheetOf(h), held.seconds * 1000, { pupil }) : null;",
+    "new": "    const pr = null;",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the game server's uses folded at a let-go would spend no pace"
+  },
+  {
+    "name": "MOTION-served-counted",
+    "file": "src/systems/practiceDoor.js",
+    "old": "export const servedCounts = (id) =>\n  homed && SERVED_COUNTS.includes(id) && served() === true && !(FREE_COUNTS.includes(id) && free() === true);",
+    "new": "export const servedCounts = (id) => false;",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ],
+    "why": "in a served room the page and the game server would both count"
+  },
+  {
+    "name": "MOTION-practice-uncounted",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  if (!homed || !(n > 0) || !PACED.includes(id)) return;",
+    "new": "  if (true) return;",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ],
+    "why": "the page would count no practice"
+  },
+  {
+    "name": "MOTION-tally-ignores-served",
+    "file": "src/systems/skills.js",
+    "old": "  if (!entity.skillUses || servedCounts(skillId)) return;",
+    "new": "  if (!entity.skillUses) return;",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ],
+    "why": "the page would tally what the game server counts"
+  },
+  {
+    "name": "MOTION-run-on-climb",
+    "file": "src/systems/worldTick.js",
+    "old": "  if (activity.runningTally && !activity.climbing) {",
+    "new": "  if (activity.runningTally) {",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ],
+    "why": "a climb begun at a run would count both in one body lane"
+  },
+  {
+    "name": "MOTION-journey-swim-fast",
+    "file": "src/systems/worldTick.js",
+    "old": "      entity._swimTallyAcc = (entity._swimTallyAcc ?? 0) + 1 / pace;",
+    "new": "      entity._swimTallyAcc = (entity._swimTallyAcc ?? 0) + 1;",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ],
+    "why": "a journey's swim would count its game minutes, past the pace"
+  },
+  {
+    "name": "MOTION-raise-gate-open",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (gate === 'raise') return held.raise == null || held.minutes - held.raise > HELD_RAISE_MINUTES;",
+    "new": "  if (gate === 'raise') return true;",
+    "tests": [
+      "test/net/heldclock.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a raise every checkpoint"
+  },
+  {
+    "name": "MOTION-train-gate-open",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (gate === 'train') return held.train == null || held.minutes - held.train >= HELD_TRAIN_MINUTES;",
+    "new": "  if (gate === 'train') return true;",
+    "tests": [
+      "test/net/heldclock.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a session every moment"
+  },
+  {
+    "name": "MOTION-lesson-own-gate",
+    "file": "src/net/realm/heldClock.js",
+    "old": "export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'train' });",
+    "new": "export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'lesson' });",
+    "tests": [
+      "test/net/heldclock.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "lessons would pass training's gate"
+  },
+  {
+    "name": "MOTION-session-no-hours",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  minutes: held.minutes + HELD_SESSION_MINUTES,",
+    "new": "  minutes: held.minutes,",
+    "tests": [
+      "test/net/heldclock.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a session's three hours would cost the clock nothing"
+  },
+  {
+    "name": "MOTION-session-uncounted",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  ts: (held.ts ?? 0) + 1,",
+    "new": "  ts: held.ts ?? 0,",
+    "tests": [
+      "test/net/heldclock.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "every session would roll on the same seed"
+  },
+  {
+    "name": "MOTION-home-gate-unasked",
+    "file": "server/src/characterHome.js",
+    "old": "      if (!heldGateOpen(held, m.k)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the judge would run a raise or session the clock holds shut"
+  },
+  {
+    "name": "MOTION-page-seed",
+    "file": "server/src/homeActs.js",
+    "old": "  return seededArgs(env, id, k, own, ts);",
+    "new": "  return own;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the page's own seed would choose its roll"
+  },
+  {
+    "name": "MOTION-seed-unkeyed",
+    "file": "server/src/homeActs.js",
+    "old": "  return { ...(a ?? {}), r };",
+    "new": "  return { r, ...(a ?? {}) };",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a page's seed would stand over the home's"
+  },
+  {
+    "name": "MOTION-marks-unstamped",
+    "file": "server/src/characterHome.js",
+    "old": "        if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);",
+    "new": "        void judged;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a kept act would stamp no mark, and the gate would never shut"
+  },
+  {
+    "name": "MOTION-raise-spends-no-pace",
+    "file": "server/src/characterHome.js",
+    "old": "    const pr = practiceRaised(held.pr ?? null, spent, held.seconds * 1000);",
+    "new": "    const pr = null;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "practice held back past a raise would count twice"
+  },
+  {
+    "name": "MOTION-raised-run-unspent",
+    "file": "src/net/realm/practicePace.js",
+    "old": "    if (i === RUNNING) out.r = Math.max(out.r, t - out.b);",
+    "new": "    if (i === RUNNING) out.r = out.r;",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a raise would leave the run's lane unspent"
+  },
+  {
+    "name": "MOTION-page-rule-over-answer",
+    "file": "src/systems/realmActs.js",
+    "old": "  if (SET_FIRST.includes(k)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "the page's own pass would run over the realm's answer"
+  },
+  {
+    "name": "MOTION-raise-held-wait-unasked",
+    "file": "src/systems/realmActs.js",
+    "old": "  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 ? refusedText() : null;",
+    "new": "  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 || heldWaitMs('raise') > 0 ? refusedText() : null;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a raise the held clock shuts would never reach the home, which keeps its uses owed"
+  },
+  {
+    "name": "MOTION-told-no-mastery",
+    "file": "src/systems/raiseAct.js",
+    "old": "      else if (now === 100 && entity.career?.primarySkills?.includes(i)) onMastery?.(i);",
+    "new": "      else if (false) onMastery?.(i);",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a primary's mastery on 100 would go unsaid"
+  },
+  {
+    "name": "MOTION-told-no-milestone",
+    "file": "src/systems/raiseAct.js",
+    "old": "      const ms = was >= SKILL_SOFT_CAP ? milestoneAt(now) : null;",
+    "new": "      const ms = null;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a milestone past 100 would go unsaid"
+  },
+  {
+    "name": "MOTION-told-no-level",
+    "file": "src/systems/raiseAct.js",
+    "old": "    if (checkForLevelUp(entity)) onLevelUp?.(entity);",
+    "new": "    void checkForLevelUp;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "the level a raise owes would wait for another pass"
+  },
+  {
+    "name": "MOTION-raise-no-retry",
+    "file": "src/systems/raiseAct.js",
+    "old": "    else if (again && notKept(out.why)) raiseThroughHome(entity, present, false);",
+    "new": "    else if (false) raiseThroughHome(entity, present, false);",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a raise the realm did not keep would be lost until the next rest"
+  },
+  {
+    "name": "MOTION-raise-retry-on-words",
+    "file": "src/systems/raiseAct.js",
+    "old": "const notKept = (why) => why === 'offline' || (typeof why === 'string' && ACT_NOT_KEPT.includes(why));",
+    "new": "const notKept = (why) => true;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a judge's refusal would be asked again"
+  },
+  {
+    "name": "MOTION-train-no-membership",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!temple && !(guild && isMember(membershipOf(activeMemberships(entity), guild)))) return 'member';",
+    "new": "  void guild;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js",
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a guild would train a stranger"
+  },
+  {
+    "name": "MOTION-train-no-seed",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity))) return refused();",
+    "new": "  if (trainWhy(entity, a.g, a.k, minutesOf(entity))) return refused();",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a session with no seed of the home would roll anyway"
+  },
+  {
+    "name": "MOTION-lesson-no-seed",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!sessionSeed(a.r)) return refused();",
+    "new": "  if (false) return refused();",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a lesson with no seed of the home would roll anyway"
+  },
+  {
+    "name": "MOTION-raise-virtue",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!entity.chargenDone || usesVirtueLeveling(entity) || skillCheckWait(entity, minutes) > 0) return refused();",
+    "new": "  if (!entity.chargenDone || skillCheckWait(entity, minutes) > 0) return refused();",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "the virtue rules would run the classic pass"
+  },
+  {
+    "name": "MOTION-raise-six-hours",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!entity.chargenDone || usesVirtueLeveling(entity) || skillCheckWait(entity, minutes) > 0) return refused();",
+    "new": "  if (!entity.chargenDone || usesVirtueLeveling(entity)) return refused();",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "the save's six hours would not hold a raise"
+  },
+  {
+    "name": "MOTION-page-tallies-session",
+    "file": "src/systems/trainAct.js",
+    "old": "      const session = { skill: k, tally: 0, advanceMinutes: TRAINING_HOURS * 60, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };",
+    "new": "      const session = { skill: k, tally: 15, advanceMinutes: TRAINING_HOURS * 60, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "the page's roll would add to the realm's uses"
+  },
+  {
+    "name": "MOTION-train-wait-unread",
+    "file": "src/systems/trainAct.js",
+    "old": "export const trainHeldShut = () => actThroughHome() && heldWaitMs('train') > 0;",
+    "new": "export const trainHeldShut = () => false;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a hall would name a price for a session the clock holds shut"
+  },
+  {
+    "name": "MOTION-lesson-on-page",
+    "file": "src/systems/trainAct.js",
+    "old": "  if (!actThroughHome()) return false;",
+    "new": "  if (true) return false;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "through a home a quest would tally its lesson on the page"
+  },
+  {
+    "name": "MOTION-lessons-unsaved",
+    "file": "src/systems/save/save.js",
+    "old": "  snap.lessons = lessonsSaved(entity.lessons);   // a quest's lessons the home has not taken yet (trainAct.js)",
+    "new": "  void lessonsSaved;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a reload would lose the lessons owed"
+  },
+  {
+    "name": "MOTION-birth-outside-top",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "      if (v < SKILL_DEFAULT_MIN || rolled > SKILL_DEFAULT_MAX) return false;",
+    "new": "      if (v < SKILL_DEFAULT_MIN) return false;",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a skill outside the class could start at 100"
+  },
+  {
+    "name": "MOTION-birth-outside-floor",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "      if (v < SKILL_DEFAULT_MIN || rolled > SKILL_DEFAULT_MAX) return false;",
+    "new": "      if (rolled > SKILL_DEFAULT_MAX) return false;",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a skill outside the class could start under 3"
+  },
+  {
+    "name": "MOTION-birth-group-floor",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "      if (v < FLOORS[g]) return false;",
+    "new": "      if (false) return false;",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a class skill could start under its floor"
+  },
+  {
+    "name": "MOTION-birth-roll-top",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "      pools[g] += Math.max(0, rolled - FLOORS[g] - SKILL_BONUS_ROLL_MAX);",
+    "new": "      pools[g] += Math.max(0, rolled - FLOORS[g] - SKILL_BONUS_ROLL_MAX - 1);",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a roll one past creation's would pass"
+  },
+  {
+    "name": "MOTION-birth-pool",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  return pools.every((n) => n <= BONUS_POOL_PER_SKILL_GROUP);",
+    "new": "  return true;",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a group's pool would have no end"
+  },
+  {
+    "name": "MOTION-birth-hearth-anywhere",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "    const rolled = v - (hearth.get(i) ?? 0);",
+    "new": "    const rolled = v - (hearth.size ? HEARTH_MAX : 0);",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "an heir's hearth would land on any skill"
+  },
+  {
+    "name": "MOTION-birth-hearth-unswapped",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "    ...keptListsOf(heir?.swappedFrom).map((e) => e.slice(0, 2)),",
+    "new": "    ...[],",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "an heir of a parent who swapped since its birth would be refused"
+  },
+  {
+    "name": "MOTION-birth-clock-unbounded",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  if (!(checked >= 0 && checked <= HELD_RAISE_MINUTES)) return 'clock';",
+    "new": "  if (!(checked >= 0)) return 'clock';",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a newborn's first raise could come at once"
+  },
+  {
+    "name": "MOTION-birth-train-unread",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  const trained = save.timeOfLastSkillTraining == null ? 0 : since(save.timeOfLastSkillTraining);",
+    "new": "  const trained = 0;",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a newborn's training mark would be the page's word"
+  },
+  {
+    "name": "MOTION-birth-progress",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  if (!absent(save.skillProgress)) return 'progress';",
+    "new": "  if (false) return 'progress';",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a newborn could carry progress past 100"
+  },
+  {
+    "name": "MOTION-birth-pace-loose",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  const { take } = practiceClaim(newPractice(), counts, (minutes + 1) * OWN_MINUTE_MS, null);",
+    "new": "  const { take } = practiceClaim(newPractice(), counts, (minutes + 2) * OWN_MINUTE_MS, null);",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "a newborn's motion uses could pass their pace"
+  },
+  {
+    "name": "MOTION-birth-uses-shape",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  if (!uses.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= USES_MAX)) return 'uses';",
+    "new": "  if (false) return 'uses';",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "uses past the tally would be born"
+  },
+  {
+    "name": "MOTION-birth-unwired",
+    "file": "server-account/src/realm.js",
+    "old": "      birthSkillsRefusal(save, { heir }) == null &&",
+    "new": "      true &&",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "the first save would take any skills"
+  },
+  {
+    "name": "MOTION-tab-level-taken",
+    "file": "server-account/src/verdict.js",
+    "old": "  const lv =\n    tab && !first && row.level_seen != null\n      ? { level: row.level_seen, at }\n      : trustedLevel({\n          seen: first ? (baseline?.level ?? null) : (row.level_seen ?? null),\n          at,\n          level: save?.level,\n          played: playedS,\n        });",
+    "new": "  const lv = false\n    ? { level: row.level_seen, at }\n    : trustedLevel({\n        seen: first ? (baseline?.level ?? null) : (row.level_seen ?? null),\n        at,\n        level: save?.level,\n        played: playedS,\n      });",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ],
+    "why": "where homes run, a tab's forged level would become the trusted one"
+  },
+  {
+    "name": "MOTION-tab-level-no-homes",
+    "file": "server-account/src/realm.js",
+    "old": "    { db, nowS, firmOpen, tab: epoch == null && door != null },",
+    "new": "    { db, nowS, firmOpen, tab: epoch == null },",
+    "tests": [
+      "test/server/homedoor.test.js"
+    ],
+    "why": "where no home runs, the level would never move"
+  },
+  {
+    "name": "MOTION-legacy-top",
+    "file": "src/systems/levelClimb.js",
+    "old": "export const LEGACY_START_MAX = ROLLED_START_MAX + 6 * 3;",
+    "new": "export const LEGACY_START_MAX = ROLLED_START_MAX + 5 * 3;",
+    "tests": [
+      "test/systems/level45_cap.test.js"
+    ],
+    "why": "an heir at the top would be refused"
+  },
+  {
+    "name": "MOTION-master-keeps-uses",
+    "file": "src/net/realm/actKinds.js",
+    "old": "keys: Object.freeze(['masteredSkills', 'skillUses'])",
+    "new": "keys: Object.freeze(['masteredSkills'])",
+    "tests": [
+      "test/server/charhome_fields.test.js",
+      "test/server/gameserver_actjudge.test.js",
+      "test/systems/skillacts.test.js"
+    ],
+    "why": "a mastery would keep the plain uses it drops, which then pay out past 100"
+  },
+  {
+    "name": "MOTION-master-spends-no-pace",
+    "file": "server/src/characterHome.js",
+    "old": "        if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held",
+    "new": "        if (Object.hasOwn(HELD_GATES, m.k)) next.held",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "jumps held back past a mastery would count the time before it"
+  },
+  {
+    "name": "MOTION-idle-banks",
+    "file": "src/net/realm/practicePace.js",
+    "old": "function floored(p) {\n  const t = p.pt;",
+    "new": "function floored(p) {\n  const t = 0;",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "held time no claim spent would bank up, for one claim to spend at once"
+  },
+  {
+    "name": "MOTION-hello-no-start",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!clock.pr) this.held.heldClock = { ...clock, pr: newPractice(clock.seconds * 1000) };",
+    "new": "    void newPractice;",
+    "tests": [
+      "test/server/charhome_changes.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a record the pace never saw would claim its whole held life"
+  },
+  {
+    "name": "MOTION-spend-uncapped",
+    "file": "src/net/realm/practicePace.js",
+    "old": "  const most = Math.max(t, out.pt);",
+    "new": "  const most = Infinity;",
+    "tests": [
+      "test/net/practicepace.test.js"
+    ],
+    "why": "a run in water would leave a debt that starves the next claims"
+  },
+  {
+    "name": "MOTION-birth-hearth-union",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  const hearths = heir ? [new Map(), ...hearthsOf(heir)] : [new Map()];",
+    "new": "  const hearths = heir ? [new Map(hearthsOf(heir).flatMap((m) => [...m]))] : [new Map()];",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "an heir's hearth would be every kept career at once"
+  },
+  {
+    "name": "MOTION-birth-hearth-flat",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "      const v = Math.min(HEARTH_MAX, Math.max(0, Math.floor((Number(skills[id]) || 0) / 20)));",
+    "new": "      const v = HEARTH_MAX;",
+    "tests": [
+      "test/net/birthskills.test.js"
+    ],
+    "why": "an heir would carry the full hearth from a parent who never earned it"
+  },
+  {
+    "name": "MOTION-owed-unkept",
+    "file": "server/src/characterHome.js",
+    "old": "        if (HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (m.k)] === 'raise' && !held.ro) {",
+    "new": "        if (false) {",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a raise the held clock shuts would lose the point it was owed"
+  },
+  {
+    "name": "MOTION-owed-unpassed",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (Array.isArray(a?.o)) owedPass(entity, a.o, minutes);",
+    "new": "  void owedPass;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the owed uses would reach the judge and raise nothing"
+  },
+  {
+    "name": "MOTION-owed-page-word",
+    "file": "server/src/homeActs.js",
+    "old": "    delete own.o;\n    if (owed) own.o = owed;",
+    "new": "    if (owed) own.o = owed;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the page's own owed uses would be passed"
+  },
+  {
+    "name": "MOTION-free-unread",
+    "file": "src/systems/practiceDoor.js",
+    "old": " && !(FREE_COUNTS.includes(id) && free() === true);",
+    "new": ";",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ],
+    "why": "buffed motion in a served room would count nothing"
+  },
+  {
+    "name": "MOTION-free-unwired",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "  setPracticeFree(() => free || unmodelled(motor, held));",
+    "new": "  setPracticeFree(null);",
+    "tests": [
+      "test/scenes/gsshadow_obey.test.js"
+    ],
+    "why": "the page would never learn a batch went free"
+  },
+  {
+    "name": "MOTION-pupil-pace-plain",
+    "file": "src/net/realm/practicePace.js",
+    "old": "(pupil && !past(sheet, i) ? PUPIL_FACTOR : 1)",
+    "new": "(1)",
+    "tests": [
+      "test/net/practicepace.test.js",
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "a pupil's practice would go at the plain pace"
+  },
+  {
+    "name": "MOTION-pupil-unread",
+    "file": "server/src/characterHome.js",
+    "old": "    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;",
+    "new": "    return 0;",
+    "tests": [
+      "test/server/charhome_changes.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the home would never read the mentor the relay vouched for"
+  },
+  {
+    "name": "MOTION-pupil-tally-plain",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (Number.isSafeInteger(a?.u) && a.u > 0) entity._pupil = { mentor: a.u };",
+    "new": "  void a;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a pupil's session and lesson would tally at the plain rate"
+  },
+  {
+    "name": "MOTION-mentor-page-word",
+    "file": "server/src/homeActs.js",
+    "old": "    delete own.u;\n    if (mentor > 0) own.u = mentor;",
+    "new": "    if (mentor > 0) own.u = mentor;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the page's own word on a mentor would be passed"
+  },
+  {
+    "name": "MOTION-restart-room-lost",
+    "file": "server/src/characterHome.js",
+    "old": "      if (clock?.pr && lost > 0) this.held.heldClock",
+    "new": "      if (false) this.held.heldClock",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "a restart would drop the pace of the time it could not hold"
+  },
+  {
+    "name": "MOTION-stealth-burst-uncapped",
+    "file": "src/net/realm/practicePace.js",
+    "old": "      out.sw = Math.min(SPAM_FREE, law.w + out.sw - n);",
+    "new": "      out.sw = law.w + out.sw - n;",
+    "tests": [
+      "test/net/practicepace.test.js"
+    ],
+    "why": "a quiet sneak past 100 would keep more than the spam counter's free six"
+  },
+  {
+    "name": "MOTION-fold-parses-idle",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;\n    const save = parsed(h.save);",
+    "new": "    const save = parsed(h.save);\n    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "a fold with nothing waiting would parse the whole save"
+  }
+]

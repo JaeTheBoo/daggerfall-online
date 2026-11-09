@@ -11,6 +11,7 @@ import { MARTIAL_PATHS } from '../../src/systems/martialPaths.js';
 import { setSharedClock, setOwnMinutes, ownMinutes, worldMinutesToSave } from '../../src/systems/worldTick.js';
 import { heldWaitMs, forgetHeldWaits } from '../../src/systems/heldWaits.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 const ARCANE = PATHS[0].id;
 const MARTIAL = MARTIAL_PATHS[0].id;
@@ -216,4 +217,27 @@ test('a held clock told sets the waits alone, and the character keeps none', () 
     applyServerFields(e, { held: bad });
     assert.ok(heldWaitMs('night') > 290_000, `${JSON.stringify(bad)} tells nothing`);
   }
+});
+
+test("a checkpoint's skill lists write the server's slots alone; an act's write each slot it holds (mutants: every slot at a checkpoint)", () => {
+  const RUN = SKILLS.Running;
+  const LB = SKILLS.LongBlade;
+  const e = { skills: new Array(35).fill(30), skillUses: new Array(35).fill(4), skillProgress: null };
+  const told = new Array(35).fill(30);
+  told[RUN] = 41;
+  told[LB] = 10;
+  assert.deepEqual(applyServerFields(e, { skills: told }), ['skills']);
+  assert.deepEqual([e.skills[RUN], e.skills[LB]], [41, 30], "the page's own slot stays its own");
+  const uses = new Array(35).fill(0);
+  uses[RUN] = 7;
+  uses[SKILLS.Stealth] = 'x';
+  applyServerFields(e, { skillUses: uses });
+  assert.deepEqual([e.skillUses[RUN], e.skillUses[SKILLS.Stealth], e.skillUses[LB]], [7, 4, 4], 'a slot told no count stays');
+  const progress = new Array(35).fill(0);
+  progress[RUN] = 0.25;
+  applyServerFields(e, { skillProgress: progress });
+  assert.equal(e.skillProgress[RUN], 0.25, 'a list the character had none of is made');
+  assert.deepEqual(applyServerFields(e, { skills: told }, { all: true }), ['skills']);
+  assert.equal(e.skills[LB], 10, "an act's answer writes the page's slots too");
+  assert.deepEqual(applyServerFields(e, { skills: told }, { all: true }), [], 'nothing moved, nothing said');
 });

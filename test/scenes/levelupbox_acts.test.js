@@ -37,9 +37,18 @@ function hero(career, mastered) {
 /** A home whose answer `answer(k, a)` reaches the page's half after the press, as the session's frames do. */
 const homeOf = (answer) => ({ lost: null, act: async (k, a, settle) => { await null; return settle(answer(k, a), false); } });
 
-/** One pass of the box, its asks and its lines kept. */
-function pass(e, asks, said) {
-  raisePlayerSkills(e, { ask: (rows, onYes, onNo) => { asks.push({ rows, onYes, onNo }); }, say: (m) => said.push(m), rolls: () => 0.99 });
+/** One pass of the box, its asks and its lines kept. The raise is an act of its own (raiseAct.js): the pass here is
+ *  the page's, and the home, when one is given, hears the choices. */
+function pass(e, asks, said, home = null) {
+  setActHome(null);
+  raisePlayerSkills(e, {
+    ask: (rows, onYes, onNo) => {
+      asks.push({ rows, onYes, onNo });
+    },
+    say: (m) => said.push(m),
+    rolls: () => 0.99,
+  });
+  setActHome(home);
 }
 
 const CHOICES = [
@@ -73,12 +82,16 @@ for (const c of CHOICES) {
       const sent = [];
       /** @type {any[]} */
       const args = [];
-      setActHome(homeOf((k, a) => { sent.push(k); args.push(a); return answer; }));
+      const home = homeOf((k, a) => {
+        sent.push(k);
+        args.push(a);
+        return answer;
+      });
       /** @type {any[]} */
       const asks = [];
       /** @type {string[]} */
       const said = [];
-      pass(e, asks, said);
+      pass(e, asks, said, home);
       assert.equal(asks.length, 1);
       assert.equal(c.marked(e), false, 'asked, not yet answered');
       asks[0].onYes();
@@ -86,7 +99,7 @@ for (const c of CHOICES) {
       assert.deepEqual(sent, [c.k]);
       assert.equal(said.at(-1), `${AWAY} ${where}`);
       assert.equal(c.marked(e), false, 'the realm did not keep it');
-      pass(e, asks, said);
+      pass(e, asks, said, home);
       assert.equal(asks.length, 2, 'offered again');
       assert.deepEqual(asks[1].rows, asks[0].rows);
       answer = { ok: true, set: c.set(e) };
@@ -96,7 +109,7 @@ for (const c of CHOICES) {
       await flush();
       assert.equal(c.marked(e), true, 'kept, and marked');
       assert.equal(said.at(-1), kept.text, "the rule's own line");
-      pass(e, asks, said);
+      pass(e, asks, said, home);
       assert.equal(asks.length, 2, 'asked no more');
     } finally { setActHome(null); }
   });

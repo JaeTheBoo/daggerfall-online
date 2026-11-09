@@ -2620,8 +2620,8 @@
   {
     "name": "GSUSES-home-read-not-passed",
     "file": "server/src/characterHome.js",
-    "old": "        if (seatEventTakes(o, ev)) applyOwn(o.own, ev, undefined, o.read);",
-    "new": "        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);",
+    "old": "          applyOwn(o.own, ev, undefined, o.read);",
+    "new": "          applyOwn(o.own, ev);",
     "tests": [
       "test/server/charhome_events.test.js"
     ]

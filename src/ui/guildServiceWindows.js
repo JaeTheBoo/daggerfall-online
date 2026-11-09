@@ -26,8 +26,11 @@ import {
   trainingOffer, canAffordTraining, tooSkilledToTrain, trainSkill, trainableSkills,
   donate, DONATION_DEFAULT, DONATION_MAX_CHARACTERS,
   cureDiseaseOffer, payForCure, cureForFree,
-  expandGuildMacros, NOT_ENOUGH_GOLD_ID, TRAINING_TOO_SKILLED_ID,
+  expandGuildMacros, NOT_ENOUGH_GOLD_ID, TRAINING_TOO_SKILLED_ID, TRAINING_TOO_SOON_ID,
 } from '../systems/guild/guildServiceActions.js';
+import { actThroughHome } from '../systems/realmActs.js';
+import { trainThroughHome, trainHeldShut } from '../systems/trainAct.js';
+import { hallKeyOf } from '../systems/skillActs.js';
 import { SKILL_NAMES, permanentSkillValue } from '../systems/skills.js';
 import { trainingMax } from '../systems/guild/guildServices.js';   // RR2: the cap the refined price scales against
 import { rrTrainingCost, rrIntensiveCost, rrIntensiveOffered, RR_WEEK_BUTTON, RR_INTENSIVE_DAYS, RR_INTENSIVE_SKILL_POINTS, RR_TRAINING_LINES } from '../systems/roleplayRealism/rrRealism.js';   // RR2: GuildServiceTrainingRR's laws
@@ -147,6 +150,15 @@ export class ServiceFlowWindow {
   }
 
   _close() { this.done = true; noticeRelease(this); this.onClose?.(); }
+
+  /** The realm's answer to the box that waits on it (`waiting`): its boxes take that box's place, or go in front. False
+   *  once the window has closed, so the caller says it elsewhere. */
+  answer(boxes) {
+    if (this.done) return false;
+    if (this.top?.waiting) this._advance(boxes);
+    else this.push(boxes);
+    return true;
+  }
 
   push(boxes) {
     const front = (boxes ?? []).filter((b) => !b?.behind);
@@ -292,6 +304,10 @@ const identity = (entity, { shopName = null, cityName = null } = {}) => ({
 
 // ── TRAINING ──────────────────────────────────────────────────────
 
+/** Online the session is the realm's (systems/trainAct.js): the window shows its question, then its answer. */
+const realmSession = (win, entity, guild, skill, minutes, cost, read, apply) =>
+  trainThroughHome(entity, { g: hallKeyOf(guild), k: skill, minutes, cost, rows: read, apply, answer: (b) => win.answer(b) });
+
 /** TrainingService -> ConfirmTraining -> the skill picker ->
  *  TrainingSkill_OnItemPicked, as one chain (:50-127).
  *
@@ -302,11 +318,12 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
   const { rows, now, applyTraining, onClose, rolls = Math.random, guildTitle = '', shopName = null, cityName = null, priceFactor = 1 } = deps;
   const offer = trainingOffer(entity, guild, membership, now(), priceFactor);   // CHAP3c: the hall's chapter's band on the price
   const ctx = { amount: offer.price, gold: goldAmount(entity), guildTitle, playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
-  if (offer.kind === 'tooSoon') {
-    return new ServiceFlowWindow([{ rows: macroRows(rows, offer.textId, ctx) }], { onClose });
+  // the held clock's wait is told before the price, as the hall's own
+  if (offer.kind === 'tooSoon' || trainHeldShut()) {
+    return new ServiceFlowWindow([{ rows: macroRows(rows, TRAINING_TOO_SOON_ID, ctx) }], { onClose });
   }
   const skills = trainableSkills(guild);
-  return new ServiceFlowWindow([{
+  const win = new ServiceFlowWindow([{
     rows: macroRows(rows, offer.textId, ctx),
     buttons: 'YesNo',
     onYes: () => {
@@ -321,6 +338,7 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
           if (tooSkilledToTrain(entity, guild, skill)) {
             return [{ rows: macroRows(rows, TRAINING_TOO_SKILLED_ID, { ...ctx, guildTitle }) }];
           }
+          if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), offer.price, (id) => macroRows(rows, id, ctx), applyTraining);
           const result = trainSkill(entity, skill, now(), rolls);
           applyTraining?.(result, offer.price);
           return [{ rows: macroRows(rows, result.textId, ctx) }];
@@ -328,6 +346,7 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
       }];
     },
   }], { onClose });
+  return win;
 }
 
 // ── DONATION ──────────────────────────────────────────────────────
@@ -346,11 +365,11 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
     variablePrice = true, intensive = false, level = entity.level ?? 1, priceFactor = 1 } = deps;
   const offer = trainingOffer(entity, guild, membership, now(), priceFactor);   // CHAP3c: the hall's chapter's band on the price
   const baseCtx = { gold: goldAmount(entity), guildTitle, playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
-  if (offer.kind === 'tooSoon') {
-    return new ServiceFlowWindow([{ rows: macroRows(rows, offer.textId, { ...baseCtx, amount: offer.price }) }], { onClose });
+  if (offer.kind === 'tooSoon' || trainHeldShut()) {
+    return new ServiceFlowWindow([{ rows: macroRows(rows, TRAINING_TOO_SOON_ID, { ...baseCtx, amount: offer.price }) }], { onClose });
   }
   const skills = trainableSkills(guild);
-  return new ServiceFlowWindow([{
+  const win = new ServiceFlowWindow([{
     picker: skills.map((s) => SKILL_NAMES[s] ?? String(s)),
     onPick: (i) => {
       const skill = skills[i];
@@ -368,6 +387,7 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
         return train();
       };
       const trainOnce = (cost) => {
+        if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), cost, (id) => macroRows(rows, id, ctx), applyTraining);
         const result = trainSkill(entity, skill, now(), rolls);
         applyTraining?.(result, cost);
         return [{ rows: macroRows(rows, result.textId, ctx) }];
@@ -395,6 +415,7 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
       return [{ rows: offerRows, buttons: 'YesNo', onYes: () => pay(trainingCost, () => trainOnce(trainingCost)) }];
     },
   }], { onClose });
+  return win;
 }
 /** `tokens[0].text.Substring(0, pos) + " " + skillName + tokens[0].text.Substring(pos)` - after the first space. */
 export function spliceSkillName(text, skillName) {

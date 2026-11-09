@@ -62,6 +62,7 @@ import { raisedSince } from './questStamps.js';   // TIME3: a wave's interval ch
 import { waveIsAwaited, questWaitsShort, ONLINE_DELAY_SECONDS } from './clock.js';   // WAVE-WAIT: a wave the quest waits on comes on the short wait online
 import { stringHash } from '../../formats/netRuntime.js';   // VERMIN-SHARED: a shared copy's pick, seeded (a leaf)
 import { seededFirst } from '../wind/wind.js';   // VERMIN-SHARED: the port's one seeded die (imports nothing)
+import { lessonThroughHome } from '../trainAct.js';
 /** TIME3 (bible/06-Systems/Online-Time-Arc.md 6.3): the SKY a quest reads an hour, a date or a season on - its own
  *  seam, and the quest's clock where none is given (offline, a headless quest: DFU's one clock). */
 const skySecondsOf = (quest) => (quest?.skySeconds ?? quest?.nowSeconds)?.() ?? 0;
@@ -3391,7 +3392,11 @@ export class TrainPc extends ActionTemplate {
     // and the empty-token bail with it
     q.showMessagePopup(QUEST_MESSAGES.QuestComplete);
     const e = hooks?.playerEntity?.();
-    if (e) {
+    // through a home the lesson is the realm's act, on training's held gate, and it stamps no training mark here
+    if (e && lessonThroughHome(e, this.skill)) {
+      hooks?.raiseTime?.(3 * 3600);
+      e.fatigue = Math.max(0, (e.fatigue ?? 0) - FATIGUE_LOSS.Default * 180);
+    } else if (e) {
       const own = hooks?.ownMinutes?.();
       // ToClassicDaggerfallTime is classic MINUTES. AUDIT LIVED1 D: the guild's twelve-hour gate reads this on the
       // character's clock, so it is stamped there (nowSeconds is the world's online); a host with no word keeps it

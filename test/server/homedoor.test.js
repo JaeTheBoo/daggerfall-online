@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey, homeDoorOf } from '../../server-account/src/vault.js';
+import { LEVEL_RISE_S } from '../../server-account/src/verdict.js';
 import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH } from '../../src/net/realm/vaultWire.js';
 import { standService } from '../accountDb.mjs';
@@ -236,4 +237,33 @@ test("the home hands its page the door in ready, and logs once a socket what the
   } finally {
     ears.done();
   }
+});
+
+test("the trusted level: where homes run, a tab's save keeps it and a home's commit moves it; where none run, a tab's save moves it (mutants: the tab's level taken)", async () => {
+  const seen = (/** @type {any} */ S, /** @type {string} */ id) =>
+    S.env.DB._raw.prepare('SELECT level_seen FROM realm_characters WHERE id = ?').get(id).level_seen;
+  const played = (/** @type {any} */ S, /** @type {any} */ who) =>
+    S.env.DB._raw.prepare('UPDATE players SET played_s = ? WHERE id = ?').run(20 * LEVEL_RISE_S, who.id);
+  const homed = await stood({ HOME_DOOR: 'measure' });
+  const ears = listen();
+  try {
+    const a = await homed.player('Aldric');
+    assert.equal(seen(homed.S, a.character), 1, 'the first save, a newborn');
+    played(homed.S, a);
+    const j = await homed.join(a);
+    assert.equal((await homed.put(a, j.body.lease, 2, freshSave({ name: 'Aldric', level: 5 }))).status, 200);
+    assert.equal(seen(homed.S, a.character), 1, "a tab's save around the home moves no level");
+    const out = (await homed.vault(VAULT_CHECKOUT_PATH, { tok: await a.tok(), id: a.character })).body;
+    const entry = { player: out.player, id: out.id, lease: out.lease, epoch: out.epoch, seq: out.seq + 1, save: JSON.stringify(freshSave({ name: 'Aldric', level: 5 })) };
+    assert.equal((await homed.vault(VAULT_COMMIT_PATH, { entries: [entry] })).body.results[0].ok, true);
+    assert.equal(seen(homed.S, a.character), 5, "the home's commit does");
+  } finally {
+    ears.done();
+  }
+  const bare = await stood({ VAULT_KEY: '' });
+  const b = await bare.player('Brynja');
+  played(bare.S, b);
+  const j = await bare.join(b);
+  assert.equal((await bare.put(b, j.body.lease, 2, freshSave({ name: 'Brynja', level: 5 }))).status, 200);
+  assert.equal(seen(bare.S, b.character), 5, 'with no home, the tab is the only writer');
 });

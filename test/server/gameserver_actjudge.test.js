@@ -74,13 +74,31 @@ test('act judge: a boot answers every server field the save writes and nothing t
   assert.equal(back.martialPrompted, true);
 });
 
-test('act judge: master - refused below 100, outside the class and past its group\'s slots; at 100 the masteries alone are answered (mutants: the act\'s keys not picked)', () => {
-  assert.deepEqual(act('master', { id: DES }, saveOf({ skills: { [DES]: 99 } })).body, { ok: false, why: 'A skill can be mastered once it reaches 100.' });
-  assert.deepEqual(act('master', { id: Medical }, saveOf({ skills: { [Medical]: 100 } })).body, { ok: false, why: 'Only primary, major and minor skills can be mastered.' });
-  assert.deepEqual(act('master', { id: THA }, saveOf({ skills: { [ILL]: 100, [THA]: 100 }, mastered: [ILL] })).body, { ok: false, why: 'All 1 minor masteries are chosen.' });
-  const done = act('master', { id: DES }, saveOf({ skills: { [DES]: 100 }, mastered: [LB] }));
+test("act judge: master - refused below 100, outside the class and past its group's slots; at 100 the masteries and the uses the rule drops are answered (mutants: the act's keys not picked)", () => {
+  assert.deepEqual(act('master', { id: DES }, saveOf({ skills: { [DES]: 99 } })).body, {
+    ok: false,
+    why: 'A skill can be mastered once it reaches 100.',
+  });
+  assert.deepEqual(act('master', { id: Medical }, saveOf({ skills: { [Medical]: 100 } })).body, {
+    ok: false,
+    why: 'Only primary, major and minor skills can be mastered.',
+  });
+  assert.deepEqual(act('master', { id: THA }, saveOf({ skills: { [ILL]: 100, [THA]: 100 }, mastered: [ILL] })).body, {
+    ok: false,
+    why: 'All 1 minor masteries are chosen.',
+  });
+  const used = saveOf({ skills: { [DES]: 100 }, mastered: [LB] });
+  used.skillUses[DES] = 500;
+  used.skillUses[ALT] = 70;
+  const done = act('master', { id: DES }, used);
   assert.equal(done.status, 200);
-  assert.deepEqual(done.body, { ok: true, set: { masteredSkills: [LB, DES] } }, 'online, so Master Skills is in force; the mastery and nothing else');
+  assert.equal(done.body.ok, true);
+  assert.deepEqual(done.body.set.masteredSkills, [LB, DES], 'online, so Master Skills is in force');
+  assert.deepEqual(
+    [done.body.set.skillUses[DES], done.body.set.skillUses[ALT]],
+    [0, 70],
+    'the plain uses at 100 dropped, as the rule drops them',
+  );
   assert.deepEqual(Object.keys(done.body.set), [...ACT_KINDS.master.keys]);
 });
 
@@ -369,9 +387,20 @@ test('act judge from the environment: none without a key, and a key, port or cou
     assert.deepEqual(boot.json.set.masteredSkills, [LB]);
     assert.ok(Object.keys(boot.json.set).every((key) => Object.hasOwn(SERVER_FIELDS, key)));
     const refused = await ask(judge.port, { id: 'c1', k: 'master', a: { id: DES }, save: saveOf({ gold: 777 }) });
-    assert.deepEqual([refused.status, refused.json], [200, { ok: false, why: 'A skill can be mastered once it reaches 100.' }]);
-    const done = await ask(judge.port, { id: 'c1', k: 'master', a: { id: DES }, save: saveOf({ skills: { [DES]: 100 } }) });
-    assert.deepEqual(done.json, { ok: true, set: { masteredSkills: [DES] } });
+    assert.deepEqual(
+      [refused.status, refused.json],
+      [200, { ok: false, why: 'A skill can be mastered once it reaches 100.' }],
+    );
+    const done = await ask(judge.port, {
+      id: 'c1',
+      k: 'master',
+      a: { id: DES },
+      save: saveOf({ skills: { [DES]: 100 } }),
+    });
+    assert.deepEqual(
+      [done.json.ok, done.json.set.masteredSkills, Object.keys(done.json.set)],
+      [true, [DES], ['masteredSkills', 'skillUses']],
+    );
     assert.deepEqual(lines, ['judge: master for c1: refused'], 'one line, the kind and id alone');
   } finally {
     await judge.close();
@@ -386,11 +415,116 @@ test('act judge on the game files: a thread loads the magic files once and judge
     const save = saveOf({ skills: { [DES]: 100 } });
     save.spells = [1, 2, 3];
     const done = await ask(judge.port, { id: 'c1', k: 'master', a: { id: DES }, save });
-    assert.deepEqual(done.json, { ok: true, set: { masteredSkills: [DES] } });
+    assert.deepEqual([done.json.ok, done.json.set.masteredSkills, Object.keys(done.json.set)], [true, [DES], ['masteredSkills', 'skillUses']]);
     const boot = await ask(judge.port, { id: 'c1', k: BOOT_KIND, save });
     assert.equal(boot.json.set.characterId, ID);
     assert.deepEqual(lines, []);
   } finally {
     await judge.close();
   }
+});
+
+// The skill acts (src/systems/skillActs.js): each reads the save's own clock, and a session rolls on the home's seed.
+const SEED = 'ab'.repeat(32);
+const NOW = 10_000;
+const skillSave = (o = {}, extra = {}) => ({ ...saveOf({ ...o, extra: { chargenDone: true, ...sums(240), ...extra } }), classicMinutes: NOW });
+
+test('act judge: raise - DFU\'s pass on the save\'s clock, refused inside six hours or on the virtue rules, and a level owed is never spent here (mutants: the clock the pass reads; the headless arm)', async () => {
+  const { SKILL_ADVANCEMENT_MULTIPLIER } = await import('../../src/systems/advancement.js');
+  const uses = new Array(35).fill(0);
+  uses[LB] = 20_000;
+  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: NOW - 360 })).body.ok, false, 'six hours are not past six hours');
+  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, levelingSystem: LEVELING_VIRTUE })).body.ok, false);
+  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, chargenDone: false })).body.ok, false);
+  // a sum that owes a level: the pass asks the level-up's own act, and spends nothing
+  const { body } = act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, ...sums(230) }));
+  assert.equal(body.ok, true);
+  assert.deepEqual(Object.keys(body.set).sort(), [...ACT_KINDS.raise.keys].filter((k) => k in body.set).sort());
+  for (const k of ['level', 'stats', 'maxHealth', 'levelProgress', 'levelRollUp']) assert.ok(!(k in body.set), `never ${k}`);
+  assert.equal(body.set.skills[LB], 41);
+  assert.equal(body.set.skillUses[LB], 0);
+  assert.equal(body.set.lastSkillCheckTime, NOW, 'the save\'s clock, never one the act carries');
+  assert.ok(SKILL_ADVANCEMENT_MULTIPLIER[LB] > 0);
+});
+
+test('act judge: raise - the uses a pass the held clock refused would have read pass first, and the pass then weighs those gained since (mutants: the owed pass; its stamp)', () => {
+  // a career's own price, so a pass raises only a skill whose uses reach it (some 34 uses of Long Blade at 40)
+  const priced = (/** @type {number[]} */ uses) => {
+    const s = skillSave({}, { skillUses: uses, lastSkillCheckTime: 0 });
+    s.career.advancementMultiplier = 1;
+    return s;
+  };
+  const owed = new Array(35).fill(0);
+  owed[LB] = 100;
+  const now = [...owed];
+  now[LB] = 200;
+  now[AR] = 3;
+  const save = priced(now);
+  const plain = act('raise', {}, save).body;
+  assert.equal(plain.set.skills[LB], 41, 'one point a pass');
+  const { body } = act('raise', { o: owed }, save);
+  assert.equal(body.ok, true);
+  assert.equal(body.set.skills[LB], 42, 'the owed point, then the pass on the uses since');
+  assert.equal(body.set.skillUses[LB], 0);
+  assert.deepEqual(
+    [body.set.skills[AR], body.set.skillUses[AR]],
+    [plain.set.skills[AR], plain.set.skillUses[AR]],
+    'a skill that owed nothing goes as the plain pass takes it',
+  );
+  assert.equal(body.set.lastSkillCheckTime, NOW);
+  const fewer = new Array(35).fill(0);
+  fewer[LB] = 30;
+  assert.equal(
+    act('raise', { o: owed }, priced(fewer)).body.set.skills[LB],
+    40,
+    'uses spent since owe nothing more than they hold',
+  );
+  assert.equal(act('raise', { o: [1, 2] }, save).body.ok, false, 'owed uses are the 35 counts the home writes');
+});
+
+test("act judge: a session and a lesson of a pupil the relay vouched for tally at the pupil's factor below 100 (mutants: the mentor unread)", async () => {
+  const { MENTOR_PUPIL_TALLY } = await import('../../src/systems/mentorMode.js');
+  const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
+  const plain = act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh).body.set.skillUses[AR] - fresh.skillUses[AR];
+  const pupil =
+    act('train', { g: 'Akatosh', k: AR, r: SEED, u: 20 }, fresh).body.set.skillUses[AR] - fresh.skillUses[AR];
+  assert.equal(pupil, Math.floor(plain * MENTOR_PUPIL_TALLY + 1e-9));
+  const lesson = act('lesson', { k: AR, r: SEED, u: 20 }, fresh).body.set.skillUses[AR] - fresh.skillUses[AR];
+  const lessonPlain = act('lesson', { k: AR, r: SEED }, fresh).body.set.skillUses[AR] - fresh.skillUses[AR];
+  assert.equal(lesson, Math.floor(lessonPlain * MENTOR_PUPIL_TALLY + 1e-9));
+  assert.equal(
+    act('lesson', { k: AR, r: SEED, u: 0 }, fresh).body.ok,
+    false,
+    "a mentor's level is one the home writes",
+  );
+});
+
+test('act judge: train - a hall\'s skill on the home\'s seed: the temple trains anyone, a guild its members, never past 50 or inside twelve hours (mutants: the membership; the seed)', async () => {
+  const { seededRolls } = await import('../../src/systems/seededRolls.js');
+  const { SKILL_ADVANCEMENT_MULTIPLIER } = await import('../../src/systems/advancement.js');
+  const { GUILDS } = await import('../../src/systems/guild/guilds.js');
+  const roll = (r, prefix = 'train') => (10 + Math.floor(seededRolls(`${prefix}:${r}`)() * 11)) * SKILL_ADVANCEMENT_MULTIPLIER[AR];
+  const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
+  const { body } = act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh);
+  assert.equal(body.ok, true, 'a temple trains a stranger');
+  assert.deepEqual(Object.keys(body.set).sort(), ['skillUses', 'timeOfLastSkillTraining']);
+  assert.equal(body.set.skillUses[AR], fresh.skillUses[AR] + roll(SEED));
+  assert.equal(body.set.timeOfLastSkillTraining, NOW, 'stamped on the save\'s clock');
+  const other = 'cd'.repeat(32);
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: other }, fresh).body.set.skillUses[AR], fresh.skillUses[AR] + roll(other), 'another session, another roll');
+  assert.equal(act('train', { g: 'Akatosh', k: AR }, fresh).body.ok, false, 'no seed of the home\'s, no session');
+  assert.equal(act('train', { g: 'FightersGuild', k: AR, r: SEED }, fresh).body.ok, false, 'a guild trains no stranger');
+  const book = { mortal: { [GUILDS.FightersGuild.guildGroup]: { guild: 'FightersGuild', rank: 0, lastRankChange: 0 } }, vampire: {} };
+  assert.equal(act('train', { g: 'FightersGuild', k: AR, r: SEED }, skillSave({}, { guildMemberships: book })).body.ok, true, 'and trains its member');
+  assert.equal(act('train', { g: 'FightersGuild', k: SKILLS.Destruction, r: SEED }, skillSave({}, { guildMemberships: book })).body.ok, false, 'a skill the hall does not train');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({ skills: { [AR]: 51 } })).body.ok, false, 'past 50');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({ skills: { [AR]: 50 } })).body.ok, true, 'on 50 still');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({}, { timeOfLastSkillTraining: NOW - 719 })).body.ok, false, 'inside twelve hours');
+  assert.equal(act('train', { g: 'Nobody', k: AR, r: SEED }, fresh).body.ok, false);
+  // a quest's lesson: a session's tally on its own seed, past 50 too, and no training mark
+  const lesson = act('lesson', { k: AR, r: SEED }, skillSave({ skills: { [AR]: 80 } }, { timeOfLastSkillTraining: NOW - 10 }));
+  assert.equal(lesson.body.ok, true, 'no cap and no gate of the save\'s');
+  assert.deepEqual(Object.keys(lesson.body.set), ['skillUses']);
+  assert.equal(lesson.body.set.skillUses[AR], fresh.skillUses[AR] + roll(SEED, 'lesson'));
+  assert.equal(act('lesson', { k: AR }, fresh).body.ok, false, 'no seed of the home\'s, no lesson');
 });

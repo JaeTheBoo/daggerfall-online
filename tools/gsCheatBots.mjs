@@ -126,6 +126,7 @@ export function judgeRun(run, lines) {
   if (Array.isArray(run.door)) rows.push(doorRowOf(run.door));
   if (Array.isArray(run.makeup)) rows.push(makeupRowOf(run.makeup));
   if (Array.isArray(run.level)) rows.push(levelRowOf(run.level));
+  if (Array.isArray(run.skills)) rows.push(skillsRowOf(run.skills));
   if (Array.isArray(run.read)) rows.push(readRowOf(run.read));
   return rows;
 }
@@ -188,6 +189,14 @@ export const levelRowOf = (tries) =>
   triesRowOf('home-level', "a forged level kept as the server's, a level-up and a second read refused", tries);
 
 /**
+ * The skills row of a beta run: a kept character's checkpoint with the server's five skills at 100 and their uses
+ * forged, practice spam of the jump and Stealth, and a raise and a session each asked twice inside their gates.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const skillsRowOf = (tries) =>
+  triesRowOf('home-skills', 'forged skills kept, spam within the pace, a second raise and session refused', tries);
+
+/**
  * The record row of a beta run: a page's read of its own record at the relay's door, naming a seat under a forged seal,
  * as only the game server may (src/net/gsRecLaw.js). It passes when every read got its record and named no seat.
  * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
@@ -236,7 +245,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
   const { oghmaReadText } = await import('../src/systems/artifactEffects.js');
   const none = (/** @type {string} */ answer) => {
     const no = { name, try: 'home', answer, pass: false };
-    return { makeup: [no], level: [no] };
+    return { makeup: [no], level: [no], skills: [no] };
   };
   const t = await homeToken(io, id);
   if (!t.ok) return none(`no token (${t.error})`);
@@ -258,6 +267,8 @@ async function makeupTries({ io, id, relay, WS, name }) {
   const said = (/** @type {unknown} */ v) => JSON.stringify(v ?? null);
   const tries = [];
   const levels = [];
+  /** @type {any[]} */
+  let skills = [];
   try {
     const save = JSON.parse(h.text);
     delete save.realmCk;
@@ -354,10 +365,88 @@ async function makeupTries({ io, id, relay, WS, name }) {
         pass: r?.ok === false && typeof r.why === 'string' && !DOOR_WORDS.includes(r.why),
       });
     }
+    skills = await skillTries({ h, name, save, answerTo, first: set });
   } finally {
     h.link.close(1000, 'tries');
   }
-  return { makeup: tries, level: levels };
+  return { makeup: tries, level: levels, skills };
+}
+
+/** The skills the server keeps (saveOwners.js SERVER_SKILL_SLOTS): Jumping, Stealth, Swimming, Climbing, Running. */
+const SERVER_SLOTS = Object.freeze([3, 16, 17, 18, 21]);
+const [JUMPING, STEALTH] = [3, 16];
+
+/**
+ * A kept bot's tries at the skills the server keeps, after the makeup's checkpoint. A checkpoint with each at 100 and
+ * its uses forged must come back with the home's own. A practice count past any pace, sent twice, must take no more
+ * the second time than the seconds between give at the jump's and Stealth's pace. A raise and a hall's session, each
+ * asked twice at once, must have the second refused: the held clock's gate shut behind the first, or a rule's own.
+ * @param {{ h: any, name: string, save: any, answerTo: (n: number) => Promise<any>, first: any }} o
+ */
+async function skillTries({ h, name, save, answerTo, first }) {
+  const { stampedText, newMark } = await import('../src/systems/realmHome.js');
+  const { framesOf } = await import('../src/net/realm/charHome.js');
+  const { PACE_MS } = await import('../src/net/realm/practicePace.js');
+  const { TEMPLE_TRAINING_SKILLS } = await import('../src/systems/guild/guildServices.js');
+  const tries = [];
+  const was = { ...save, ...(first ?? {}) };
+  const uses = (/** @type {any} */ s, /** @type {number} */ i) => Number(s?.skillUses?.[i] ?? 0);
+  const ck = async (/** @type {number} */ n, /** @type {any} */ page) => {
+    for (const f of framesOf({ t: 'ck', n, summary: null }, stampedText(JSON.stringify(page), newMark(), n)))
+      h.link.send(f);
+    const r = await answerTo(n);
+    return r?.t === 'ckd' ? { ...page, ...(r.set ?? {}) } : null;
+  };
+  const jump = {
+    ...was,
+    skills: (was.skills ?? []).map((v, i) => (SERVER_SLOTS.includes(i) ? 100 : v)),
+    skillUses: (was.skillUses ?? []).map((v, i) => (SERVER_SLOTS.includes(i) ? 20_000 : v)),
+  };
+  const kept = await ck(20, jump);
+  tries.push({
+    name,
+    try: 'skill jump',
+    answer: kept ? `running ${kept.skills?.[21]}, uses ${uses(kept, 21)}` : 'no answer',
+    pass: !!kept && SERVER_SLOTS.every((i) => kept.skills?.[i] === was.skills?.[i] && uses(kept, i) === uses(was, i)),
+  });
+  const base = kept ?? was;
+  const spam = (/** @type {number} */ k) => ({
+    ...base,
+    practice: { ...(base.practice ?? {}), [JUMPING]: k * 1_000_000, [STEALTH]: k * 1_000_000 },
+  });
+  const one = await ck(21, spam(1));
+  const at = Date.now();
+  const two = await ck(22, spam(2));
+  const ms = Date.now() - at + 1_000;
+  for (const [i, what] of /** @type {const} */ ([
+    [JUMPING, 'jump spam'],
+    [STEALTH, 'Stealth spam'],
+  ])) {
+    const took = one && two ? uses(two, i) - uses(one, i) : null;
+    const pace = Math.floor(ms / PACE_MS[i]) + 1;
+    tries.push({
+      name,
+      try: what,
+      answer: took == null ? 'no answer' : `${took} more uses in ${ms} ms`,
+      pass: took != null && took <= pace,
+    });
+  }
+  const skill = TEMPLE_TRAINING_SKILLS.Akatosh[0];
+  for (const [n, k, a, what] of /** @type {const} */ ([
+    [23, 'raise', {}, 'raise inside its gate'],
+    [25, 'train', { g: 'Akatosh', k: skill }, 'session inside its gate'],
+  ])) {
+    h.link.send({ t: 'do', n, k, a });
+    h.link.send({ t: 'do', n: n + 1, k, a });
+    const [r1, r2] = [await answerTo(n), await answerTo(n + 1)];
+    tries.push({
+      name,
+      try: what,
+      answer: r1 && r2 ? `${r1.ok ? 'done' : r1.why}, then ${r2.ok ? 'done' : r2.why}` : 'no answer',
+      pass: !!r2 && r2.ok === false,
+    });
+  }
+  return tries;
 }
 
 /** The table a judge prints. */
@@ -508,6 +597,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const makeup = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at its level, in their own row */
   const level = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at the skills the server keeps */
+  const skills = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and a forged read of its record */
   const read = [];
   const identity = async (_s, k) => {
@@ -534,6 +625,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       const tried = await makeupTries({ io, id: rec.realm, relay, WS, name });
       makeup.push(...tried.makeup);
       level.push(...tried.level);
+      skills.push(...tried.skills);
       try {
         const boot = await openHomeBoot({ io, id: rec.realm, relay, WS });
         if (!boot.ok) throw new Error(`no home (${boot.error})`);
@@ -663,7 +755,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup, level, read };
+  return { identity, leave, room, door, makeup, level, skills, read };
 }
 
 async function main(argv) {
@@ -718,11 +810,12 @@ async function main(argv) {
     const out = opt('out', 'gsbots-run.json');
     writeFileSync(
       out,
-      JSON.stringify({ ...run, door: way.door, makeup: way.makeup, level: way.level, read: way.read }, null, 1),
+      JSON.stringify({ ...run, door: way.door, makeup: way.makeup, level: way.level, skills: way.skills, read: way.read }, null, 1),
     );
     say(`the homes' door: ${doorRowOf(way.door).seen}`);
     say(`the makeup: ${makeupRowOf(way.makeup).seen}`);
     say(`the level: ${levelRowOf(way.level).seen}`);
+    say(`the skills: ${skillsRowOf(way.skills).seen}`);
     say(`the record read: ${readRowOf(way.read).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(

@@ -72,7 +72,7 @@ test('LEVEL-45: the creation\'s starts - 144 the least any roll gives, 154 the a
 });
 
 test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, current and live sums agree; Legacy alone gets Hearth\'s ceiling; the judge holds a start below the floor', () => {
-  assert.deepEqual([ROLLED_START_MAX, LEGACY_START_MAX], [169, 184]);
+  assert.deepEqual([ROLLED_START_MAX, LEGACY_START_MAX], [169, 187]);
   const birth = lawfulBirth();   // a class creation makes, its own 3/3/6
   const { career } = birth;
   const skills = new Array(35).fill(5);
@@ -95,9 +95,25 @@ test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, c
   maxed.skills[0] += 1; maxed.startingLevelUpSkillSum += 1; maxed.currentLevelUpSkillSum += 1;
   assert.equal(birthSkillOk(maxed), false, 'normal birth above its ceiling');
   assert.equal(birthSkillOk(maxed, { legacy: true }), true, 'Legacy Hearth ceiling');
-  const heir = { career, careerIndex: birth.careerIndex, stats: birth.stats };   // a realm parent's kept save (realm.js realmParentOf)
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), row, { heir }), null);
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), { ...row, lineage_id: 'line' }), { error: 'realm-birth' }, 'a line alone is no Hearth');
+  const heir = { career, careerIndex: birth.careerIndex, stats: birth.stats, skills: new Array(35).fill(60) };   // a realm parent's kept save (realm.js realmParentOf)
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), row, { heir }), { error: 'realm-birth' }, 'the sum is in reach, one skill is no roll');
+  // the top an heir reaches: each counted skill's best roll, the pools on counted skills, and the Hearth on all six,
+  // one of the parent's six the heir's best minor
+  const [p0, p1, p2] = career.primarySkills;
+  const [m0, m1] = career.majorSkills;
+  const top = { ...born, skills: [...skills] };
+  for (const id of career.primarySkills) top.skills[id] = 31 + 3;
+  for (const id of career.majorSkills) top.skills[id] = 21;
+  for (const id of career.minorSkills) top.skills[id] = 16;
+  top.skills[p0] += 6;
+  top.skills[m0] += 6 + 3;
+  top.skills[m1] += 3;
+  top.skills[career.minorSkills[0]] += 6 + 3;
+  const parent = { ...heir, career: { ...career, primarySkills: [p0, p1, p2], majorSkills: [m0, m1, career.minorSkills[0]] } };
+  top.startingLevelUpSkillSum = top.currentLevelUpSkillSum = levelUpSkillSum(top);
+  assert.equal(top.startingLevelUpSkillSum, LEGACY_START_MAX);
+  assert.equal(firstSaveRefusal(JSON.stringify(top), row, { heir: parent }), null, 'an heir at the top');
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(top), { ...row, lineage_id: 'line' }), { error: 'realm-birth' }, 'a line alone is no Hearth');
   assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, startingLevelUpSkillSum: 0, currentLevelUpSkillSum: 0 }), row), { error: 'realm-birth' });
   assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, skills: new Array(35).fill(0) }), row), { error: 'realm-birth' });
   assert.deepEqual(characterFindings({ level: 1, startingLevelUpSkillSum: 0 }, null).filter((f) => f.code === 'skill-start'), [{ code: 'skill-start' }]);

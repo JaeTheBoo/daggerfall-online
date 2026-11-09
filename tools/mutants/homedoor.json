@@ -157,8 +157,8 @@
   {
     "name": "HOMEDOOR-ready-no-door",
     "file": "server/src/characterHome.js",
-    "old": "summary: h.summary, door: h.door ?? null, ...this._told(h) }",
-    "new": "summary: h.summary, ...this._told(h) }",
+    "old": "summary: h.summary, door: h.door ?? null, tn:",
+    "new": "summary: h.summary, tn:",
     "tests": [
       "test/server/homedoor.test.js"
     ]
@@ -328,8 +328,8 @@
   {
     "name": "HOMEDOOR-cheat-door-no-try-passes",
     "file": "tools/gsCheatBots.mjs",
-    "old": "pass: door.length > 0 && !through.length,",
-    "new": "pass: !through.length,",
+    "old": "    pass: door.length > 0 && !through.length,",
+    "new": "    pass: !through.length,",
     "tests": [
       "test/server/gameserver_cheatbots.test.js"
     ]
@@ -337,8 +337,8 @@
   {
     "name": "HOMEDOOR-cheat-door-landed-passes",
     "file": "tools/gsCheatBots.mjs",
-    "old": "door.filter((d) => d.answer !== 'home')",
-    "new": "door.filter(() => false)",
+    "old": "  const through = door.filter((d) => d.answer !== 'home');",
+    "new": "  const through = door.filter(() => false);",
     "tests": [
       "test/server/gameserver_cheatbots.test.js"
     ]

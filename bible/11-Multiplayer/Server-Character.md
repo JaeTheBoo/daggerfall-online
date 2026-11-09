@@ -3,8 +3,8 @@
 Where the server decides what a realm character holds. Each field of a realm save has an **owner**. The server's
 fields move only by an act the game server's judge ran or by the home's own rule, and a checkpoint keeps the home's
 values of them. Today they are the character's makeup (race, class, reflexes, biography, masteries and
-specialisations), its level, attributes and maximum health, its spellbook, its two clocks, its last night and its
-held clock. The fields of the systems not under the server yet still take the page's word, in a list that only
+specialisations), its level, attributes and maximum health, its spellbook, its five motion skills, its two clocks,
+its last night and its held clock. The fields of the systems not under the server yet still take the page's word, in a list that only
 shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
@@ -47,7 +47,7 @@ saves stamp (`src/systems/serverFields.js`).
 **The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts
 game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
-night, raise and training read it. No act stamps the raise or training mark yet. A checkout that finds none starts
+night, raise and training read it, and `ts` counts the sessions it judged. A checkout that finds none starts
 one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none. The home
 keeps its own against any the page sends, and tells the page.
 
@@ -81,6 +81,73 @@ Two tests walk the fields a checkpoint carries: those `src/systems/save/save.js`
 mirrors of the paths, for an older build that drops a path key it never knew. The save writes them from its own fields
 (`careerWithMirrors`), and so does the home after a merge, so a mirror is never the page's word.
 
+## The skills the server keeps
+
+**The slots.** `skills`, `skillUses` and `skillProgress` have an owner for each of their 35 slots (`SLOT_FIELDS`).
+Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the server's, and the other thirty slots
+are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
+game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
+`timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
+motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). `PAGE_FIELDS` holds 66.
+
+**Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
+uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
+in order, by the tally's own rule, and its save says the last it applied (`held.tn`, `held.tl`). A page back on a new
+socket hears each change after that one again, or is told to skip when the home keeps it no more. An act's uses go as
+a shift on the save as it then stands, so uses heard while the judge ran stand too. Where the page's uses of a server
+slot differ from the home's at a checkpoint, the difference is told back as a change of its own.
+
+**Practice and its pace** (`src/net/realm/practicePace.js`, `src/systems/practiceDoor.js`). Through a home, each use
+the page tallies of a motion skill also counts in `practice`, a count that never falls. At a checkpoint the home takes
+the rise since its last take, as far as each skill's timer allows, and the rest waits for time of its own. The
+timers are a run's quarter second, a swim's and a Stealth check's game minute, a climb's slip check, and a jump's air
+time. A body runs, swims or climbs one at a time, and a run may jump. Stealth runs beside them, and past 100 a
+mastered Stealth takes the spam counter's law. The pace is the rule's own timer: an honest page reaches it and never
+passes it.
+
+**The room.** Each skill's lane may spend the held time since the last checkpoint the home took, and the skill's own
+bank: a jump's two, two uses of a mastered run, swim or climb (`MOVE_CREDIT_CAP`), and a mastered Stealth's free six
+(the spam counter's own cap). Each checkpoint moves every lane up to its time, so held time no claim spent is gone,
+and idle play banks nothing. A record the pace never saw starts at the checkout, with no room. The game server's uses
+spend the same lanes when they fold, held to the time held, so a run in water starves no other lane. A raise and a
+mastery spend the lane of each skill they reset.
+
+**In a served room** the game server counts Running, Swimming, Jumping and Stealth, so there the page tallies none of
+them, save the motion of a batch it sends free. The game server never steps such a batch, as under a buff it does not
+model (`src/scenes/gsShadowHost.js` `unmodelled`). The page claims that run, swim and jump within each skill's pace,
+as outside served rooms. Stealth there is the server's alone. The climb is not served, so its claims go on. A seat
+puts no claim off.
+
+**The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
+on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
+rules, and it never spends a level. `train { g, k }` asks hall `g` for skill `k`. It is refused for a skill the hall
+does not teach, a guild's hall for a stranger, a skill past training's cap, and within twelve hours. `lesson { k }` is
+a quest's lesson: a session's uses with no hall and no cap. Each waits for the page's checkpoint to land (`landed`),
+and the page writes the answer before it shows anything (`SET_FIRST`).
+
+**The held gates.** Before the judge, the home asks the held clock. A raise needs more than 360 held minutes since the
+last raise. A session and a lesson share training's gate, 720 minutes since the last. A kept raise stamps its mark. A
+kept session or lesson stamps training's, adds 180 minutes for its three hours, and counts one more session (`ts`). A
+gate that is shut answers `soon`, with the waits. A session's and a lesson's roll is seeded by the home: an HMAC of the
+act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
+page sends. So waiting, moving a clock or practising rolls nothing again.
+
+**An owed raise.** A raise the held gate shuts keeps the uses each skill held then (`held.ro`). The next raise kept
+first runs a pass on those uses, or fewer where a skill holds fewer now, then its own pass on the uses since
+(`skillActs.js` `owedPass`). So a point a rest or a journey made is not lost to the wait. The home writes `ro` over
+any the page sends (`homeActs.js` `actArgs`).
+
+**On the page.** A rest's end or a journey's arrival asks the raise (`src/systems/raiseAct.js`). The page shows what
+the answer moved in the pass's order: each raise, a milestone past 100 or a primary's mastery on 100, then the
+level-up. A refusal is silent, and an ask the realm did not keep is asked once more. A hall's window says it is asking
+the realm until the answer comes. On a yes the page pays and spends the fatigue and the three hours. A told wait
+answers "too soon" before a price. A quest's lesson is owed in the save while the gate is shut, and asked once it
+opens (`src/systems/trainAct.js`).
+
+**The level the realm trusts** (`server-account/src/verdict.js` `trustedLevel`) rises at most one level each 300
+seconds of play. Where homes run, only a home's commit moves it, and a tab's save around the home leaves it as it
+stands. Where no home runs, the tab is the only writer, and its save moves it.
+
 ## A newborn
 
 A character's first save passes the first save's law (`server-account/src/realm.js` `firstSaveRefusal`) before the
@@ -94,6 +161,13 @@ health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
   a level. Leveling is classic, with nothing banked.
 - A Legacy heir may carry its blood and the class its realm parent kept. A founder, and a member no realm parent
   bore, get the plain law.
+- Each skill is one creation's rolls give (`birthMakeup.js` `birthSkillsRefusal`). A skill outside the class is 3 to
+  6. A class skill is at least its group's floor of 28, 18 or 13 and rolls up to 3 over it, and each group's pool of 6
+  goes on any of its skills. An heir may carry up to 3 more on each of its realm parent's primary and major skills, now
+  or in lists a swap gave up.
+- The skill check was stamped at creation, at most six hours back, and so was a training mark. There is no progress
+  past 100. The motion skills' uses are at most their pace since the check, and the page's own are whole counts within
+  the tally's clamp.
 
 Every character the creator makes passes, and a refused newborn gets `realm-birth`.
 
@@ -110,7 +184,7 @@ numbers start again with it.
 
 | Act | Arguments | Server fields it moves | Rule |
 | --- | --- | --- | --- |
-| `master` | `id`, a skill's slot | `masteredSkills` | `masterSkill` |
+| `master` | `id`, a skill's slot | `masteredSkills`, and the slot's uses, which it drops | `masterSkill` |
 | `arcanePath` | `id`, a path's id | `arcanePath` | `choosePath` |
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
@@ -121,6 +195,9 @@ numbers start again with it.
 | `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells`, `lastMadeIndex` | `makeSpell` |
 | `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
 | `curseSpells` | none | `spells` | `curseSpells` |
+| `raise` | `o`, the home's owed uses | the skills, their uses and progress, `lastSkillCheckTime` and the current level-up sum | `raiseRule` |
+| `train` | `g`, a hall's key; `k`, a skill's slot; `r`, the home's seed; `u`, the home's mentor level | `skillUses`, `timeOfLastSkillTraining` | `trainRule` |
+| `lesson` | `k`, a skill's slot; `r`, the home's seed; `u`, the home's mentor level | `skillUses` | `lessonRule` |
 
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
 minute a character, in frames of 512 characters at most. It holds one act at a time, from its check until its answer
@@ -403,7 +480,9 @@ party the relay names change. With no relay (`GS_HOME_URL`, `GS_PASS_KEY`), no s
 **The pupil state** goes to the home only when it changes. Each ask says the state the seat's home took last, as the
 relay's answer named it. The relay writes the home only when the state it verifies differs, and names it in its
 answer once the home has taken it. A home also stores nothing for a state it holds already (`ownSeats.js`
-`pupilHeld`).
+`pupilHeld`). While the state it took names a mentor, the home paces the pupil's practice below 100 at the pupil's
+factor, and a session and a lesson carry the mentor's level to the judge (`u`). The page's word on a mentor is never
+read.
 
 A home's copy that holds no pupil state says so in its answer to the game server's events (`pupil: false`). That is
 a copy made afresh while the seat stays, or one whose playing seat left. The main thread hands the word to the seat,
@@ -427,8 +506,9 @@ paperdoll the relay keeps and draws for every other player (`leadWeaponOf`). A r
 from its storage. A shaft counts Archery.
 
 **What a use does.** The home adds it to the copy's uses, when it was weighed at what its skill held then (The read,
-below). Nothing on the server raises a skill yet: the page still
-raises its own, and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
+below). A use of a server slot waits in the home's copy, goes to the page as a numbered change and folds into the save
+at the next checkpoint. Only the raise act turns uses into a skill. For the page's slots the page still raises its own,
+and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
 only the server counts in a served room (`OWN_UNMEASURED_USES`). The counts stand on served rooms: the relay's
 `GAME_SERVER_FOES` must send the dungeons to this server, and the beta's deploy stops when the two disagree
 (`infra/beta/betaConfigs.mjs` `servedRoomsWrong`).
@@ -759,16 +839,47 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   language, which can be longer.
 - **A book holds 1,024 spells.** DFU's book has no bound. Past 1,024 a sale and a made spell wait for a delete, and a
   boot keeps the first 1,024.
+- **A run stops on a climb.** A climb begun at a run counts the climb alone, where DFU tallies both: one body lane.
+- **A journey's swim** counts its real minutes, as its run does, not each game minute the journey passes.
+- **Training's price is the page's word** until gold moves to the server, so a session pays page gold.
+- **A pupil outside a served room** practises, trains and takes a lesson at the plain rate, without the mentor's
+  factor of 1.2: the relay vouches for a mentor only where the game server stands both seats.
+- **A mastered motion skill's claims** count whole uses at the pace, where past 100 the page's rule counts only the
+  ground the body covered (`skillSoftcap.js`). A page that claims steadily while it stands still earns a runner's
+  uses. In a served room the game server counts by the ground.
+- **The page's word on the foe, the water and the wall.** A Stealth claim needs no foe near, a swim no water and a
+  climb no wall: the home reads only the pace.
+- **Guild membership for `train`** is the page's word until guilds move to the server.
+- **A quest's foes give no Stealth in a served room.** The game server counts Stealth only against the foes it stands,
+  and it stands none of a quest's, while the page tallies no Stealth there.
+- **A quest's lesson shares training's gate** and its three hours, where DFU's TrainPc has no wait. It is owed in the
+  save while the gate is shut, so none is lost.
+- **Remote training is free until gold moves.** A lesson asks no hall, pays nothing and has no training cap, so a
+  page may ask one each twelve held hours.
+- **A newborn's uses** may hold what its first minutes gave before the first save, at their pace, where DFU starts at
+  0.
 
 ## Open
 
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.
-- **Skills still earn levels on the page's word.** A level is owed from the skill sums, and skills are the page's
-  until their group moves. A cheater who raises skills is owed levels, one an act, never past an honest level 45's
-  level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays until
-  skills move (Mac).
+- **Most skills still earn levels on the page's word.** A level is owed from the skill sums, and thirty skills are the
+  page's until their groups move. A cheater who raises them is owed levels, one an act, never past an honest level
+  45's level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays
+  until the last skill moves (Mac).
+- **A raise reads the page's uses of its thirty slots.** The judge's pass weighs them as the checkpoint said.
+- **The climb's timer is its slip check**, about three times a steady climb, so a page at the climb's pace earns
+  that much more.
+- **A restart** gives the pace back the time the home could not hold, at most `RESTART_ROOM_MS` (a checkpoint's
+  period and the wait after a drop). The held clock gains none of it, so the held gates open that much later.
+- **A seat with no leave**, as when its game server dies, keeps its pupil state at the home until the relay sends
+  another.
+- **Practice made while the socket is down** counts only as far as the held clock ran, which is 30 seconds past a
+  drop.
+- **The skill screen** reads the save's six hours and the told held wait apart, so it can say a raise is open that the
+  home holds shut for a while.
+- **Owed lessons** are asked only while the page is open.
 - **A spell's price and the spellbook it needs are the page's word.** A sale and a made spell pay gold, and a sale
   needs a spellbook in the pack. The price's other inputs are the page's too: the shop's quality `q`, the hall's band
   `f`, and the guild, for `spellMake` asks no membership. Gold, items and guilds are the page's until their groups
@@ -806,6 +917,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 | 3 | The save's owners, the act door and the judge; the makeup under the server | built |
 | 3 | Level, attributes and maximum health; the newborn's class; customs closed | built |
 | 3 | The spells: the book's rule, the four spell acts, the boot's book and the newborn's book | built |
-| 3 | Skills and the clocks, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
+| 3 | The clocks, the held clock and the five motion skills: numbered changes, practice at its pace, the raise, training and lessons, the newborn's skills | built |
+| 3 | The other skills, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
 | 4 | Health and fights between players from the server's numbers | later |
 | 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |

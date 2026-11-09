@@ -38,6 +38,14 @@ function realSave({ speed = 62, running = 41 } = {}) {
   return snapshotPlayer(entity);
 }
 
+/** The home's save with Running raised as the server raises it, by an act or a fold, not yet committed. */
+function raiseHeld(home, running) {
+  const save = JSON.parse(home.held.save);
+  save.skills[SKILLS.Running] = running;
+  home.held.save = JSON.stringify(save);
+  home.held.dirty = true;
+}
+
 function fakeState() {
   const store = new Map();
   const sockets = [];
@@ -179,7 +187,9 @@ test('home record: the door answers the save a home holds for the token, by its 
   const after = await read({ tok, rev: first.body.rev });
   assert.notEqual(after.body.rev, first.body.rev, 'a checkpoint is a new revision');
   assert.equal(after.body.save, home.held.save);
-  assert.equal(JSON.parse(after.body.save).skills[SKILLS.Running], 45);
+  assert.equal(JSON.parse(after.body.save).skills[SKILLS.Running], 41, "Running is the server's: the page's word does not raise it");
+  raiseHeld(home, 45);
+  assert.equal(JSON.parse((await read({ tok, rev: after.body.rev })).body.save).skills[SKILLS.Running], 45);
   const next = fakeSocket(state, a.character);
   await home.webSocketMessage(next, JSON.stringify({ t: 'hello', tok }));
   assert.equal(next.closed, null, 'the reads spent no token: a hello still takes it');
@@ -214,6 +224,7 @@ test("seat record: the game server reads the home's newer save first, and the ac
   house(a);
   const { home, ws } = await seat(a);
   await ck(home, ws, 1, realSave({ speed: 62, running: 45 }));
+  raiseHeld(home, 45);
   const { seatOf, asked, logs } = source();
   const tok = await a.tok();
   const first = await seatOf(tok, a.character, null);
@@ -236,6 +247,7 @@ test("seat record: a relay down or without homes reads the vault's, and the vaul
   const a = await player('Aldric', realSave({ running: 41 }));
   const { home, ws } = await seat(a);
   await ck(home, ws, 1, realSave({ running: 45 }));
+  raiseHeld(home, 45);
   const tok = await a.tok();
   const down = source({ relayDown: true });
   assert.equal((await down.seatOf(tok, a.character, null)).record.running, 41, "the relay down: the vault's");
@@ -310,12 +322,13 @@ test("seat record: a seat its home asks to read again reads with no token; the s
   const saves = asked.saves;
   assert.equal(await seatOf.reread(a.character, N, account), first.record, 'the same save: the record kept, and no save sent');
   assert.equal(asked.saves, saves);
-  await ck(home, ws, 1, { ...save, skills: save.skills.map((v, i) => (i === SKILLS.Running ? 42 : v)) });
+  // Running is a server slot: only an act or a fold raises it (charhome_changes.test.js)
+  raiseHeld(home, 42);
   await home._events('0011223344556677', []);
-  assert.equal(home.held.owned.read.rr, true, 'the checkpoint moved Running, and a read is asked');
+  assert.equal(home.held.owned.read.rr, true, 'the raise moved Running, and a read is asked');
   const again = await seatOf.reread(a.character, N, account);
   assert.notEqual(again, first.record);
-  assert.equal(again.sheet.skills[SKILLS.Running], 42, "the record the home holds now, with the page's raise");
+  assert.equal(again.sheet.skills[SKILLS.Running], 42, "the record the home holds now, with the server's raise");
   assert.equal(home.held.owned.read.rr, false, 'the seat read it: none is asked');
   assert.equal(home.held.owned.read.ch[SKILLS.Running].was[0], 41);
   assert.equal(await source({ passKey: null }).seatOf.reread(a.character, N, account), null, 'with no pass key a seat cannot read again');

@@ -77,7 +77,7 @@ export function kitSave(spell, name, at = Date.now()) {
   entity.items = [bow, quiver];
   entity.spells = [structuredClone(spell)];
   // the stamp rides a mod's record, a field the home keeps as the page writes it (fleetBot.mjs saveOf)
-  const snap = snapshotPlayer(entity);
+  const snap = snapshotPlayer(entity, { classicMinutes: entity.classicMinutes });
   return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast: { at } } });
 }
 

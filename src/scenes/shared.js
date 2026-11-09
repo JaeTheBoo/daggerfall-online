@@ -58,6 +58,7 @@ import { nextMartialChoice, martialChoices, martialChoiceRows, martialOpenRows, 
 import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
 import { DOOR_SPELL_TEXT, castBySkeletonKey } from '../systems/mysticism.js';   // X1: the door-spell alert lines; D9: Open.CheckCastByItem
 import { raiseSkills } from '../systems/advancement.js';   // AUDIT 23 (entity-1): the rest-end raise
+import { raiseThroughHome } from '../systems/raiseAct.js';
 import { tickPlayerMinutes, runMagicRoundsFor, worldMinutes, skyMinutes, setWorldMinutes, ownMinutes, advanceOwnMinutes, tickInFlight, MINUTES_PER_DAY, CLASSIC_MINUTES_PER_SECOND, sharedClockOn } from '../systems/worldTick.js';
 import { REST_KIND, REST_TEXT_SURVIVAL, restCost, restHour, stiffen } from '../systems/survival/rest.js';   // SURV4: the rest law - a bed and a fire sleep, the window alone is rough
 import { survivalRules } from '../systems/survival/switch.js';   // SURV-TIERS: the rest's price is the tier's, read at the open
@@ -1602,7 +1603,14 @@ export function outdoorFogColor(fogSettings, skyClearColor) {
  *  It is DFU's member name instead. */
 export const MASTERY_TEXT_ID = 4020;   // youAreNowAMasterOfTextID (PlayerEntity.cs:1361)
 
-export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, rolls = Math.random,
+// through a home the realm's judge runs the pass, and its answer is shown as the pass shows its own (raiseAct.js)
+export function raisePlayerSkills(entity, opts = {}) {
+  if (raiseThroughHome(entity, (pass) => passPlayerSkills(entity, pass, opts))) return [];
+  return passPlayerSkills(entity, raiseSkills, opts);
+}
+
+/** The pass `pass` (raiseSkills's arguments) run and shown: its lines, boxes and the level-up, then the choices. */
+function passPlayerSkills(entity, pass, { say = () => {}, onLevelUp = null, rolls = Math.random,
   // THE MASTERY BOX (RaiseSkills :1390-1407). `lines` is the host's
   // TEXT.RSC reader (townTalk.lines), `box` its click-anywhere
   // presenter. A host that hands neither still gets the fanfare, the
@@ -1650,7 +1658,7 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
   // lands on top of one, because a single-slot host would lose the window under it (R12's lesson, above)
   let windowed = false;
   const levelUpHook = onLevelUp ? (e) => { windowed = true; return onLevelUp(e); } : null;
-  const raised = raiseSkills(entity, Math.floor(ownMinutes()), rolls, levelUpHook,
+  const raised = pass(entity, Math.floor(ownMinutes()), rolls, levelUpHook,
     (id) => {
       windowed = true;
       // AUDIT LV2 F3: the TEXT.RSC read is a THUNK, so it happens on
