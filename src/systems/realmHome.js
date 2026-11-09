@@ -150,12 +150,10 @@ const frameOf = (/** @type {unknown} */ data) => {
 };
 
 /**
- * One socket to the home, said hello on with `tok`, and `ca`, the last change this page applied (homeChange.js), when it
+ * One socket to the home, said hello on with `tok`, and `ca`, the last change this page applied (homeChange.js), if it
  * plays the character already. Answers once the home hands its save over: `{ ok, link, seq, svc, summary, text, w, tn }`
- * (`svc` the sequence of the service's last move on the record, or null; `w` the held waits; `tn` the last change the
- * save holds), or
- * `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that wait in the link until
- * `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
+ * (`svc` the service's last move on the record or null, `w` the held waits, `tn` the last change the save holds), or
+ * `{ ok: false, error }`, `again` if the home said to try later. A socket opening after `stop` says so says nothing.
  * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean, ca?: number | null }} at
  * @returns {Promise<any>}
  */

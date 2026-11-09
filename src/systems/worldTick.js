@@ -802,8 +802,7 @@ function tickPlayerMinutesOnce({
   // below). The port drove both off one `activity.running` that the
   // hosts built with the fatigue condition, so a grounded player
   // holding Run in place tallied nothing where DFU tallies 4/s.
-  // A climb begun at a run counts the climb alone: a body runs or climbs, and the home paces the two as one.
-  if (activity.runningTally && !activity.climbing) {
+  if (activity.runningTally && !activity.climbing) {   // a climb begun at a run counts the climb alone: one body lane
     entity._runTallyAcc = (entity._runTallyAcc ?? 0) + dt / pace;   // RPT1026-PROGRESS: a journey's run, its real seconds
     while (entity._runTallyAcc >= 0.25) {
       entity._runTallyAcc -= 0.25;

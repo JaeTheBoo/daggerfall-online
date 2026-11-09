@@ -39,6 +39,8 @@ const ROLLED = Object.freeze({
 });
 /** The bonus pool creation then hands out (6 to 14 points), spent whole. @type {Readonly<Record<string, number>>} */
 const POOL = Object.freeze({ strength: 3, agility: 2, endurance: 4 });
+/** The minute of its own clock a newborn was made at, the skill check stamped then; its first save comes two later. */
+const BORN_AT = 600_000;
 /** The skills creation gives the class: the least each group's roll and pool can give (ROLLED_START_MIN). */
 const GROUP_SKILL = Object.freeze({ primary: 30, major: 20, minor: 14, other: 3 });
 
@@ -86,5 +88,7 @@ export function lawfulBirth() {
     levelingSystem: ONLINE_LEVELING_SYSTEM,
     levelProgress: 0,
     levelRollUp: 0,
+    classicMinutes: BORN_AT + 2,
+    lastSkillCheckTime: BORN_AT,
   };
 }

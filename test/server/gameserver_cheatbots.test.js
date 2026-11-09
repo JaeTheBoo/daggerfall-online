@@ -66,3 +66,16 @@ test("cheat bots: the level row, apart from the makeup's, passes only when a for
   assert.deepEqual([off[0].id, off[0].pass, off[0].seen], ['home-level', false, "2 of 3 as the server's; b second Oghma read: done"]);
   assert.equal(judgeRun({ bots: [], level: [] }, [])[0].pass, false, 'no try is no proof');
 });
+
+test("cheat bots: the skills row passes only when forged skills were kept, spam stayed within the pace, and each second ask was refused", () => {
+  const tries = [
+    { name: 'b', try: 'skill jump', answer: 'running 12, uses 40', pass: true },
+    { name: 'b', try: 'jump spam', answer: '3 more uses in 1400 ms', pass: true },
+    { name: 'b', try: 'raise inside its gate', answer: 'done, then soon', pass: true },
+  ];
+  const rows = judgeRun({ bots: [], skills: tries }, []);
+  assert.deepEqual(rows.map((r) => [r.id, r.pass, r.seen]), [['home-skills', true, "3 of 3 as the server's"]]);
+  const off = judgeRun({ bots: [], skills: [...tries, { name: 'b', try: 'session inside its gate', answer: 'done, then done', pass: false }] }, []);
+  assert.deepEqual([off[0].pass, off[0].seen], [false, "3 of 4 as the server's; b session inside its gate: done, then done"]);
+  assert.equal(judgeRun({ bots: [], skills: [] }, [])[0].pass, false, 'no try is no proof');
+});

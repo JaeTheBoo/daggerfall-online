@@ -1,11 +1,10 @@
 // @ts-check
 // The held clock: game minutes the server vouches for, because only the home moves them. It runs while the home holds
 // the character with a live socket (and the short wait for a reconnect), at the realm's pace, and each night the home
-// accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as the server
-// field `held`, so a checkout keeps it, and its marks are where the night, the raise and training last read it. It also
-// carries what the home must not forget across a checkout: each producer's last sequence (`at`), the last change it
-// numbered (`tn`) and the changes told that the page has not said it holds (`tl`, homeChange.js), the pace of the
-// skills it holds (`pr`, practicePace.js), and the sessions it judged (`ts`), which seed each new session's roll.
+// accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as `held`, so a
+// checkout keeps it, with its marks where the night, the raise and training last read it, each producer's last sequence
+// (`at`), the last change numbered (`tn`), the changes told and not yet held (`tl`, homeChange.js), the motion skills'
+// pace (`pr`, practicePace.js) and the sessions judged (`ts`), which seed each new session's roll.
 // Pure: the home (server/src/characterHome.js) runs it, the merge (saveOwners.js) reads it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';

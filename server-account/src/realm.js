@@ -54,7 +54,7 @@ import {
   REALM_BIRTH_LEVEL,
   REALM_BIRTH_WEALTH_MAX,
 } from '../../src/net/realm/realmGoldLaw.js';
-import { birthMakeupRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
+import { birthMakeupRefusal, birthSkillsRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
 import { birthBookRefusal } from '../../src/net/realm/birthBook.js'; // and its spellbook, the one creation hands its class
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
@@ -681,11 +681,13 @@ export function firstSaveRefusal(text, row, { customsOpen = false, heir = null }
     // and no sealed pack - chargen hands none, and the first save lands before the world is played
     // LEVEL-45 / BIRTH-SKILL: the skill start, current sum, 3/3/6 career and 35 skills agree; only the Hearth of an heir
     // of a realm parent may use the larger start ceiling. And the makeup is creation's: no mastery or path, reflexes,
-    // race and biography in creation's range, since the server keeps those fields from here on
+    // race and biography in creation's range, since the server keeps those fields from here on. Each skill is a roll's,
+    // with its clock and uses a newborn's
     return shaped &&
       save.level === REALM_BIRTH_LEVEL &&
       birthSkillOk(save, { legacy: heir != null }) &&
       birthMakeupRefusal(save) == null &&
+      birthSkillsRefusal(save, { heir }) == null &&
       birthClassRefusal(save, { heir }) == null &&
       birthBookRefusal(save) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
@@ -993,7 +995,7 @@ export async function planCheckpoint(
   // the stored record measured again under the new one
   const baseline = row.wealth == null || row.wealth_v !== WEALTH_VERSION ? await baselineOf(bucket, row, save) : null;
   const v = await verdictOn(
-    { db, nowS, firmOpen },
+    { db, nowS, firmOpen, tab: epoch == null && door != null },
     { player: playerId, char: id, seq: at.seq, key },
     row,
     save,

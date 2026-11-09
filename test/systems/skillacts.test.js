@@ -57,7 +57,9 @@ test('skill acts: the raise, a session and a lesson wait for their checkpoint to
 });
 
 test('skill acts: through a home a raise writes the answer and runs no rule of the page\'s (mutants: the rule run over the answer)', async () => {
-  const e = sheet();
+  // uses enough for the page's own pass to raise, on a clock that lets it
+  const e = { ...sheet(), lastGameMinutes: 100_000 };
+  e.skillUses[LB] = 20_000;
   const skills = [...e.skills];
   skills[LB] = 31;
   setOwnMinutes(100_000);
@@ -67,7 +69,7 @@ test('skill acts: through a home a raise writes the answer and runs no rule of t
     assert.equal(out.ok, true);
     assert.equal(e.skills[LB], 31);
     assert.equal(e.lastSkillCheckTime, 4321, 'the answer\'s stamp, not the page\'s clock');
-    assert.equal(e.skillUses[LB], 7, 'the page\'s pass never ran');
+    assert.equal(e.skillUses[LB], 20_000, 'the page\'s pass never ran');
   } finally {
     setActHome(null);
   }
@@ -190,7 +192,7 @@ test('skill acts: online a quest\'s lesson is owed in the save and asked of the 
     assert.deepEqual(e.lessons, [AR], 'owed while the gate is shut');
     assert.equal(home.asked.length, 0);
     const back = sheet();
-    restorePlayer(back, { ...snapshotPlayer(e), lessons: e.lessons });
+    restorePlayer(back, snapshotPlayer(e));
     assert.deepEqual(back.lessons, [AR], 'the save keeps it');
     forgetHeldWaits();
     askLessons(e, true);

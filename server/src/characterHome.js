@@ -1041,13 +1041,11 @@ export class Character {
   }
 
   /**
-   * The game server's events for this character, from the relay's door: each past the last sequence applied from its
-   * producer goes into the owned copy once, and to the sockets that asked (`own`). A feed that sends its mark holds each
-   * event until the home stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each
-   * time. A home back from storage behind the mark applies nothing and answers `gap`, and the feed sends again. A use
-   * for one of the server's skill slots waits in `pend` for a fold, and the page is told it as a numbered change. With
-   * no character held, the home's own character's uses wait for its next checkout (_keepLate). Answers `{ ok, applied }`,
-   * and with a mark the copy's `life`, `at` and `kept`.
+   * The game server's events for this character, from the relay: each past its producer's last sequence goes into the
+   * owned copy once, and to the sockets that asked (`own`). A feed that sends its mark holds each event until the home
+   * stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each time. A home back from
+   * storage behind the mark applies nothing and answers `gap`, and the feed sends again. With no character held, its
+   * uses wait for a checkout (_keepLate). Answers `{ ok, applied }`, and with a mark the copy's `life`, `at`, `kept`.
    * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark] @param {string | null} [id]
    */
   _events(producer, evs, mark = null, id = null) {

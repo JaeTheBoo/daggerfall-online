@@ -41,6 +41,8 @@ test('practice pace: a claim takes the rise within the pace, gives up the rest, 
   assert.deepEqual(take, {}, 'and never claimed again');
   ({ take } = practiceClaim(p, { [RUN]: 800 }, 120_000, sheet()));
   assert.deepEqual(take, {}, 'a count that fell claims nothing');
+  ({ take } = practiceClaim(p, { [RUN]: 905 }, 600_000, sheet()));
+  assert.deepEqual(take, { [RUN]: 5 }, 'only the rise since the count last seen, however long the time held');
 });
 
 test('practice pace: a body swims, climbs or runs one at a time, a run may jump, two jumps are banked, and Stealth runs beside them (mutants: the joint lane; the jump bank)', () => {
@@ -59,6 +61,7 @@ test('practice pace: a body swims, climbs or runs one at a time, a run may jump,
   let jumps = 0;
   for (let i = 0; i < 600; i++) if (paceJump(bank, 0.1, true)) jumps++;
   assert.equal(practiceClaim(null, { [JUMP]: jumps }, 60_000, sheet()).take[JUMP], jumps, 'the page\'s jumps at its fastest');
+  assert.deepEqual(practiceClaim(null, { [SWIM]: 12, [RUN]: 10 }, 60_000, sheet()).take, { [SWIM]: 12 }, 'no run in a minute swum');
   // a climb shares the swim's lane
   ({ take } = practiceClaim(null, { [SWIM]: 6, [CLIMB]: 200 }, 60_000, sheet()));
   assert.deepEqual(take, { [CLIMB]: 200, [SWIM]: 1 }, 'the climb first: 200 checks leave 5.2 s');

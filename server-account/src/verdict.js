@@ -177,7 +177,7 @@ export function trustedLevel({ seen, at, level, played }) {
  * the config, answered in the checkpoint's first batch (realm.js checkpointRealm) - null, and they are asked here
  */
 export async function verdictOn(
-  { db, nowS, firmOpen = false },
+  { db, nowS, firmOpen = false, tab = false }, // `tab`: a tab's save where homes run, which keeps the trusted level
   { player, char, seq, key },
   row,
   save,
@@ -187,12 +187,17 @@ export async function verdictOn(
 ) {
   const first = row.wealth == null;
   const playedS = Number.isSafeInteger(row.played_now) ? row.played_now : 0;
-  const lv = trustedLevel({
-    seen: first ? (baseline?.level ?? null) : (row.level_seen ?? null),
-    at: first ? (row.played_at ?? playedS) : (row.level_at ?? row.played_at ?? playedS),
-    level: save?.level,
-    played: playedS,
-  });
+  const at = first ? (row.played_at ?? playedS) : (row.level_at ?? row.played_at ?? playedS);
+  // where homes run, a home's commit carries the level the server keeps, and a tab's save around it moves nothing
+  const lv =
+    tab && !first && row.level_seen != null
+      ? { level: row.level_seen, at }
+      : trustedLevel({
+          seen: first ? (baseline?.level ?? null) : (row.level_seen ?? null),
+          at,
+          level: save?.level,
+          played: playedS,
+        });
   // AUDIT POTION-MIGHT A5: the sky the kit's might reads - the tree the checkpoint's batch read, none while it is shut
   const firm = firmOpen ? treeStats(unpackTree(typeof row.firm_tree === 'string' ? row.firm_tree : '')) : {};
   const judged = judgeSave(save, summary, { level: lv.level, firm });

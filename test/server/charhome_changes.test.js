@@ -541,7 +541,7 @@ test('home practice: while a seat holds the character in a served room, the clai
   assert.equal(kept.skillUses[CLIMB], 50, 'and the climb once');
 });
 
-test("home practice: the game server's uses spend the pace when they fold, so a claim beside them takes only what is left (mutants: the fold spends nothing)", async () => {
+test("home practice: the game server's uses spend the pace when they fold, so a claim beside them takes only what is left (mutants: the checkpoint spends nothing)", async () => {
   const { player, hello, ck, post } = await stood();
   const a = await player('Aldric');
   const { home, ws } = await hello(a);
@@ -552,4 +552,14 @@ test("home practice: the game server's uses spend the pace when they fold, so a 
   const kept = JSON.parse(home.held.save);
   assert.equal(runUses(kept), base + 4 * heldSeconds(kept), 'ten seconds held: forty runs, thirty of them the server\'s');
   assert.equal(heldOf(kept.held)?.pr?.r, 4 * heldSeconds(kept) * 250);
+});
+
+test("home practice: the game server's uses a let-go folds spend the pace too (mutants: the fold spends nothing)", async () => {
+  const { S, player, hello, ck, post, leave } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character }), 0);
+  await post([useEv(1, a.character, 6)]);
+  await leave(home, ws);
+  assert.equal(heldOf(recordOf(S.env, a.character).held)?.pr?.r, 6 * 250, "six runs of the server's: a second and a half");
 });
