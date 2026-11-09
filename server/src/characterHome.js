@@ -9,7 +9,8 @@
 import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
-import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
+import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
+import { seatEventTakes, seatRead, seatNonceOk } from '../../src/net/realm/ownSeats.js';
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
@@ -57,6 +58,8 @@ const META = 'home:meta';
 const OWN_KEY = 'home:own';
 /** How long the door waits on one home's answer to its events. */
 const HOME_EV_MS = 5_000;
+/** The most events the relay's rooms hand a home at once (_relayed). */
+export const RELAY_EVS_MAX = 64;
 /** How long a home waits on the hub's answer for the relay's settings. */
 const CFG_ASK_MS = 2_000;
 const partKey = (/** @type {number} */ gen, /** @type {number} */ i) => `home:s${gen}:${i}`;
@@ -220,8 +223,8 @@ async function bodyUpTo(request, max) {
   return body.byteLength > max ? null : body;
 }
 
-/** One home asked by the game server's doors: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
-async function askHome(env, ci, ask) {
+/** One home asked by the game server's doors and the relay's rooms: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
+export async function askHome(env, ci, ask) {
   const ns = env.CHARACTERS;
   try {
     const res = await ns.get(ns.idFromName(ci)).fetch(
@@ -294,7 +297,9 @@ export async function gsRecDoor(request, env) {
   if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
     return json({ held: false });
   const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
-  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev });
+  // the seat that reads, and when on the game server's clock (src/net/realm/ownSeats.js seatRead)
+  const seat = seatNonceOk(m.seat) ? { seat: m.seat, at: Number.isSafeInteger(m.at) && m.at > 0 ? m.at : Date.now() } : {};
+  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev, ...seat });
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
 
@@ -654,7 +659,12 @@ export class Character {
     }
     if (m?.t === 'rec') {
       if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
-      return json(await this._record(m.player, typeof m.rev === 'string' ? m.rev : null));
+      const seat = seatNonceOk(m.seat) && Number.isSafeInteger(m.at) ? { n: m.seat, at: m.at } : null;
+      return json(await this._record(m.player, typeof m.rev === 'string' ? m.rev : null, seat));
+    }
+    if (m?.t === 'rel') {
+      if (!Array.isArray(m.evs)) return json({ error: 'body' }, 400);
+      return json(await this._relayed(m.evs));
     }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
@@ -676,7 +686,8 @@ export class Character {
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
       if (!fresh.length) return { ok: true, applied: 0 };
       for (const ev of fresh) {
-        applyOwn(o.own, ev);
+        // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
+        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       o.at[producer] = fresh[fresh.length - 1].s;
@@ -690,18 +701,48 @@ export class Character {
    * The record the game server reads for a seat: the save this home holds for `player`, named by its revision, and the
    * save itself unless the game server holds that revision. `seq` is the vault's sequence the save stands on. None
    * while an act is lent, since the vault's record is then the newer, nor while the character goes: the game server
-   * then reads the vault's. Read outside the queue, so a checkout or a commit never holds a seat's welcome.
-   * @param {string} player @param {string | null} rev
+   * then reads the vault's. Read outside the queue, so a checkout or a commit never holds a seat's welcome. The seat that
+   * reads (`seat`, src/net/realm/ownSeats.js) is the one whose uses fold from now, lent or not, and the answer names it.
+   * @param {string} player @param {string | null} rev @param {{ n: string, at: number } | null} [seat]
    */
-  async _record(player, rev) {
+  async _record(player, rev, seat = null) {
     await this._ready();
     const h = this.held;
+    const named = !!seat && !!h?.owned && h.player === player;
+    if (named) {
+      seatRead(h.owned, seat.n, seat.at);
+      await this._keepOwn();
+    }
     const text = h?.save;
     if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
     const seq = h.seq;
     if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
     const now = this.rev.rev;
-    return now === rev ? { held: true, seq, rev: now } : { held: true, seq, rev: now, save: text };
+    const reader = named ? { seat: seat.n } : {};
+    return now === rev ? { held: true, seq, rev: now, ...reader } : { held: true, seq, rev: now, save: text, ...reader };
+  }
+
+  /**
+   * The relay's own events for this character: the uses its referees counted (`r`) and the pupil state it verified. The
+   * relay sends each once, so they take no sequence. Answers `{ ok, applied }`.
+   * @param {any[]} evs
+   */
+  _relayed(evs) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h?.owned) return { ok: true, held: false, applied: 0 };
+      const o = h.owned;
+      let applied = 0;
+      for (const ev of evs.slice(0, RELAY_EVS_MAX)) {
+        if (!ownEventValid(ev) || ev.ci !== h.id || !(ev.k === 'pupil' || (ev.k === 'use' && ev.r === 1))) continue;
+        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
+        o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
+        applied++;
+      }
+      if (applied) await this._keepOwn();
+      return { ok: true, applied };
+    });
   }
 
   /**

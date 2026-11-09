@@ -429,6 +429,9 @@ import { egPoseClock, egPoseShared, egTrailPush, EG_TRAIL_MS, EG_TS_LAG_MAX_MS }
 import { signEgCall } from '../../src/net/eliteGates/egCallSig.js';   // EG-F: the hub's signature on the call's arch fields
 import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_MIN } from './relay.js';
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
+import { creditBlow } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
+import { gsKinDoor } from './gsKin.js';   // the game server's ask about its seats' partners
+import { GS_KIN_PATH } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
@@ -699,6 +702,7 @@ export default {
     if (url.pathname === SAFE_LAW_PATH) return lawDoor(request, env);   // SAFE4: a mute or ban the account service pushed, for the hub
     if (url.pathname === GS_EV_PATH) return gsEvDoor(request, env);   // the game server's events for the characters' homes
     if (url.pathname === GS_REC_PATH) return gsRecDoor(request, env);   // the game server's read of a seat's record from its home
+    if (url.pathname === GS_KIN_PATH) return gsKinDoor(request, env);   // the game server's ask whether its seats' partners share a party
     if (url.pathname.startsWith(CHAR_HOME_PREFIX)) return charHomeDoor(request, env);   // a realm character's home (characterHome.js)
     const key = roomOf(url.pathname);
     if (!key || (key.startsWith('chat:') && !isChatRoom(key))) return json({ error: 'no such room' }, 404);   // AUDIT CHAT A1: no object is minted for a channel the port does not run
@@ -6268,6 +6272,7 @@ export class Room {
       // the striker's place is its last good pose, as its pose frames said it (_message's pose arm) - never re-stamped
       // here, or a stale place would read as fresh and the next real move as a run too fast to believe
       const r = refBlow(st, cur.afid, m, now, cur.wa ?? null);   // INT7: the striker's signed arms, off this room's own token
+      if (r.got > 0) creditBlow(this, cur, m.i, m.r, Number.isInteger(m.w) ? m.w : -1, now);   // the claimed weapon, held to its signed reach
       this._boutFan(r.words);
       return;
     }
@@ -6806,6 +6811,7 @@ export class Room {
     const r = d.k === 'spell' ? SIEGE_HIT.Spell : d.by === 'arrow' ? SIEGE_HIT.Shaft : SIEGE_HIT.Melee;
     const held = d.k === 'strike' ? siegeHeld(look, d.w ? d.w.t : -1, d.w ? d.w.m : 0) : null;
     const res = duelBlow(st, a.sub, d.to, { d: d.d, r, held, wa: a.wa ?? null, el: d.el ?? null }, now);   // PVP-WARD: the spell's element
+    if (res.ok && held) creditBlow(this, a, d.to, r, held.w, now);
     if (!res.ok || !res.dealt) return;
     this._duelSay(bout, { t: 'dref', k: 'hp', s: bout.s, by: a.id, to: d.to, d: res.dealt, r, h: duelVitals(bout) });
     const struck = bout.a.id === d.to ? bout.a : bout.b;
@@ -6969,9 +6975,11 @@ export class Room {
     // the striker's look - the paperdoll every other player draws - names the weapon it holds (a woken object reads it)
     let look = this._looks.get(a.id) ?? null;
     if (!look && m.k === 'blow') { look = (await this.state.storage.get(lookKey(a.id))) ?? null; if (look) this._looks.set(a.id, look); }
+    const held = m.k === 'cast' ? null : siegeHeld(look, m.w, m.m);
     const res = m.k === 'cast'
       ? refereeCast(by, to, { from: by.pose, at: to.pose, d: m.d, heal, el: m.el ?? null }, now)
-      : refereeBlow(by, to, { from: by.pose, at: to.pose, held: siegeHeld(look, m.w, m.m), d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7: clipped to the striker's signed arms
+      : refereeBlow(by, to, { from: by.pose, at: to.pose, held, d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7: clipped to the striker's signed arms
+    if (res.ok && held) creditBlow(this, a, target.sub, m.r, held.w, now);
     if (!res.ok || !res.dealt) return;
     if (b?.kind !== 'royal') this._vitSay(target.sub, to);   // SHARED-HEALTH: the blow or the heal on the player's own health
     const frames = [{ k: 'hp', id: m.to, h: to.hp, m: to.max }];
@@ -7031,9 +7039,11 @@ export class Room {
     let look = this._looks.get(a.id) ?? null;
     if (m.k === 'blow' && !look) { look = (await this.state.storage.get(lookKey(a.id))) ?? null; if (look) this._looks.set(a.id, look); }
     const at = siegeNpcPose(n, now, b.ground ?? null, by.pose?.y ?? 0);
+    const held = m.k === 'cast' ? null : siegeHeld(look, m.w, m.m);
     const res = m.k === 'cast'
       ? refereeCast(by, n, { from: by.pose, at, d: m.d }, now)
-      : refereeBlow(by, n, { from: by.pose, at, held: siegeHeld(look, m.w, m.m), d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7
+      : refereeBlow(by, n, { from: by.pose, at, held, d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7
+    if (res.ok && held) creditBlow(this, a, n.id, m.r, held.w, now);
     if (!res.ok || !res.dealt) return;
     if (res.fell) {
       siegeNpcFell(b, n, now);
@@ -11584,6 +11594,7 @@ export class Room {
     globalThis.crypto.getRandomValues(bytes);
     const rid = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
     const res = wildBlow(st, a.sub, tb.sub, { d: d.d, r, held, wa: a.wa ?? null, kin, rid, room: a.key, el: d.el ?? null, c: d.c ?? null }, now);   // PVP-VITALS: the cast's number   // SEA-BOUNTY: the room it fell in
+    if (res.ok && held) creditBlow(this, a, tb.sub, r, held.w, now);
     if (res.evicted) await this._wildSign(res.evicted, now);   // INT9 (AUDIT): a full room's oldest fall, signed without its pick - never forgotten
     if (res.graceEnded || res.why === 'grace') this._wildGraceBlow(a, tb, st, res, now);   // ZONE-GRACE
     if (res.why === 'evade') { this._wildEvadeSay(st, a, tb, target[0], r); return; }   // PVP-EVADE

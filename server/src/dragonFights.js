@@ -5,6 +5,7 @@
 // `z1` receipt, kept before a word is said, and the hub keeps each account's receipts, one a dragon, for its hellos.
 // index.js holds the few hooks that call in here; the state rides the room under `_dg`.
 import { DRAGON_SEAM } from '../../src/net/bossSeam.js';
+import { creditBlow } from './refereeCredit.js';
 import * as dragonBrain from '../../src/net/dragon/dragonBrain.js';
 import {
   dragonHolds,
@@ -235,7 +236,8 @@ export async function dragonWord(room, ws, a, m, now) {
   await sayAll(room, id, f, dragonBrain.dragonResume(f, now), now);
   const own = room._siegeSocketOf(a.sub)?.[0] === ws;
   const pose = a.pose && !a.pose.dd && own ? frameOf(f, a.pose) : null;
-  DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now);
+  // the dragon's blow names no weapon: a melee one counts Critical Strike alone, a shaft Archery too (refereeCredit.js)
+  if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0) creditBlow(room, a, `dragon:${id}`, m.r, null, now);
   if (f.fell && !f.said) {
     await fall(room, id, f, now);
     return;

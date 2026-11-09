@@ -148,6 +148,20 @@ export function stealthChance(distance, liveStealth) {
   return 2 * ((Math.trunc(distance / GLOBAL_SCALE) * liveStealth) >> 10);
 }
 export const STEALTH_MAX_DISTANCE = 1024 * GLOBAL_SCALE;   // 25.6
+/** A stealth check's minute for the player target (EnemySenses.cs:633-650): it tallies Stealth and rolls. */
+export const STEALTH_TALLY = 0;
+/** An odd minute, which a slow mover's check skips: the standing detection holds. */
+export const STEALTH_SKIP = 1;
+/** A fast mover the foe has met before: detected outright, with no roll and no tally. */
+export const STEALTH_SEEN = 2;
+/**
+ * What a stealth check makes of its minute for the player target, `slowMover` moving under half speed and `met` the
+ * foe's first encounter spent. The game server counts a seat's Stealth by it too (game-server/src/seatSenses.js).
+ */
+export function stealthMinute(/** @type {boolean} */ slowMover, /** @type {boolean} */ met, /** @type {number} */ minute) {
+  if (slowMover) return (minute & 1) === 1 ? STEALTH_SKIP : STEALTH_TALLY;
+  return met ? STEALTH_SEEN : STEALTH_TALLY;
+}
 
 // The classic spawn/despawn bands (EnemySenses.Start's five distance
 // arrays, verbatim - index = MobileUnit.ClassicSpawnDistanceType,
@@ -911,11 +925,9 @@ export class EnemyAI {
     // field; until then the candidate answers 0, the same fallback the foe arm below already takes.
     const foeTarget = this._armedTargeting && this._targetCandidate && (!this._targetCandidate.isPlayer || this._targetCandidate.isPeer === true);
     if (!foeTarget) {
-      if (senses.movingLessThanHalfSpeed) {
-        if ((gameMinutes & 1) === 1) return this.detected;
-      } else if (this.hasEncounteredPlayer) {
-        return true;
-      }
+      const step = stealthMinute(senses.movingLessThanHalfSpeed, this.hasEncounteredPlayer, gameMinutes);
+      if (step === STEALTH_SKIP) return this.detected;
+      if (step === STEALTH_SEEN) return true;
       if (senses.sharedStealth && senses.sharedStealth.minute !== gameMinutes) {
         senses.tallyStealth?.();
         senses.sharedStealth.minute = gameMinutes;
@@ -1998,7 +2010,7 @@ export class EnemyAI {
     // with no senses argument, so the live player capsule is cached
     // HERE, with the rest of the per-step senses reads, and read by
     // _targetHeight/_targetCentreOffset and _classicSenses below.
-    this._playerHeight = senses?.playerHeight ?? CAPSULE_HEIGHT;
+    this._playerHeight = senses?.playerHeight ?? this.seatHeight ?? CAPSULE_HEIGHT;   // a game server hands its brain the hunted seat's capsule with no senses
     let classicTicks = 0;
     this._classicTimer += dt;
     while (this._classicTimer >= CLASSIC_UPDATE_INTERVAL) {

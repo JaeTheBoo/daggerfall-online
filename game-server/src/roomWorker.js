@@ -14,6 +14,7 @@ import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
+import { kinAskerOf } from './seatKin.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null } = workerData;
 const clock = () => performance.now();
@@ -87,7 +88,9 @@ const onEvent = (ev) => {
   evented.push(ev);
   soon();
 };
-const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
+// The seats' parties are the relay's to say (seatKin.js), asked under the pass's key, only where the seats count.
+const kin = events ? await kinAskerOf({ url: homeUrl, secret: passKey, log }) : null;
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();

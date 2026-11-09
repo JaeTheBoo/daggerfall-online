@@ -184,7 +184,7 @@ test('RPT1026-PROGRESS (the movement tallies on a journey): one real second of a
     return [p.skillUses[SKILLS.Running], p.skillUses[SKILLS.Jumping]];
   };
   try {
-    assert.deepEqual(second(1), [4, 64], 'on foot: four Running uses a second, one Jumping use a jump');
+    assert.deepEqual(second(1), [4, 4], 'on foot: four Running uses a second, and a jump told each frame trains at the jump pace - two banked, then one a JUMP_FLOOR_S');
     assert.deepEqual(second(60), [4, 1], 'on an x60 journey the same real second trains as walking does - not 240 and 64');
     assert.deepEqual(second(100), [4, 0], 'x100 on the road: a jump in a hundred');
   } finally { resetTimeScale(); }

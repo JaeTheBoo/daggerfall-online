@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calculateEnemyPacification, enemyLanguageSkill } from '../../src/combat/formulas.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { tongueUses } from '../../src/systems/skillUses.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const player = (skillVal, personality) => {
@@ -81,8 +82,15 @@ test('pacification: the host runs it on the FIRST-encounter edge and a pacified 
     && /calculateEnemyPacification\([^)]*comprehend\)/.test(arm),
   'and so does the Comprehend Languages bonus (X11 - DFU reads it inside the formula, FormulaHelper.cs:377-380)');
   assert.ok(arm.includes('ai.isHostile = false'), 'success stands the foe down');
-  assert.ok(arm.includes('tallySkill(playerEntity, lang, 3)'), 'success tallies 3 (DFU BCHG)');
-  assert.ok(arm.includes('lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise'), 'a failed tongue still tallies 1');
+  // The uses are the rule the game server counts by as well (systems/skillUses.js tongueUses), so the arm names it and
+  // the rule's answers are pinned here: 3 for a success, 1 for a failed monster tongue, none for a failed Etiquette.
+  assert.ok(arm.includes('tallySkill(playerEntity, lang, tongueUses(true, lang))'), 'success tallies tongueUses: 3 (DFU BCHG)');
+  assert.ok(arm.includes('const failed = tongueUses(false, lang);') && arm.includes('if (failed) tallySkill(playerEntity, lang, failed)'), 'a failed tongue tallies what tongueUses says');
+  assert.equal(tongueUses(true, SKILLS.Orcish), 3);
+  assert.equal(tongueUses(true, SKILLS.Streetwise), 3);
+  assert.equal(tongueUses(false, SKILLS.Orcish), 1, 'a failed tongue still tallies 1');
+  assert.equal(tongueUses(false, SKILLS.Etiquette), 0);
+  assert.equal(tongueUses(false, SKILLS.Streetwise), 0);
   // and all three pools call it now, not one
   for (const f of ['src/scenes/dungeonContext.js', 'src/scenes/exteriorFoes.js', 'src/scenes/cityGuards.js']) {
     assert.ok(readFileSync(join(root, f), 'utf8').includes('tryLanguagePacification('), `${f} runs the roll`);

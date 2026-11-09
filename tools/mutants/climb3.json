@@ -542,8 +542,8 @@
   {
     "name": "CLIMB3-leap-trains-climbing",
     "file": "src/systems/worldTick.js",
-    "old": "kind === 'vault' || kind === 'leap' ? SKILLS.Jumping",
-    "new": "kind === 'vault' ? SKILLS.Jumping",
+    "old": "    const leap = kind === 'vault' || kind === 'leap';",
+    "new": "    const leap = kind === 'vault';",
     "tests": [
       "test/player/climb3.test.js",
       "test/systems/parkour.test.js"

@@ -25,6 +25,7 @@ import { consumeVampirismPending, vampirismMagicRound } from './vampirism.js';  
 import { updatePoisons } from './poisons.js';
 import { tickActiveEffects } from './effects.js';
 import { skillValue, tallyMovementSkill, SKILLS } from './skills.js';   // MOVE-REAL: the motion tallies' own door
+import { paceJump, JUMP_CREDIT_BANK } from './skillUses.js';   // the jump's pace, the game server's too
 import { timeScale } from './timeScale.js';   // RPT1026-PROGRESS: a journey's acceleration, which trains at the real clock
 import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE, killIfAnyLiveStatZero } from './statMods.js';
 import { decayEnemyAlert } from './encounters.js';   // PlayerEntity.Update:380-384, the 8-hour alert decay
@@ -768,9 +769,13 @@ function tickPlayerMinutesOnce({
   // fast travel trains nothing. Here a journey's run counts its REAL seconds and each jump 1/scale of a use, so a
   // journey trains as walking the same real minutes does; at x1 nothing changes. Port-Ledger A.
   const pace = Math.max(1, timeScale());
+  // A jump, a vault or a leap trains Jumping at most once a flat jump's air time on the motor's clock, two banked
+  // (skillUses.js paceJump), as the game server counts a replayed body's: a jump told each frame trains no faster.
+  const jumpBank = (entity._jumpBank ??= { n: JUMP_CREDIT_BANK });
+  const jumpCounts = paceJump(jumpBank, dt, activity.jumped === true);
   if (activity.jumped) {
     sinks.drainFatigue?.(Math.trunc(FATIGUE_LOSS.Jumping * fatigueMultiplier * FATIGUE_DRAIN_SCALE));   // BALANCE1: exertion's scale
-    entity._jumpTallyAcc = (entity._jumpTallyAcc ?? 0) + 1 / pace;
+    if (jumpCounts) entity._jumpTallyAcc = (entity._jumpTallyAcc ?? 0) + 1 / pace;
     if (entity._jumpTallyAcc >= 1) { entity._jumpTallyAcc -= 1; tallyMovementSkill(entity, SKILLS.Jumping); }
   }
   // CLIMB1 (the Enhanced Climbing arc): a mantle or a vault the enhanced
@@ -782,7 +787,8 @@ function tickPlayerMinutesOnce({
   for (const kind of [].concat(activity.parkoured || [])) {
     const exertion = FATIGUE_LOSS.Jumping;   // priced as the jump it takes the place of
     sinks.drainFatigue?.(Math.trunc(exertion * fatigueMultiplier * FATIGUE_DRAIN_SCALE));
-    tallyMovementSkill(entity, kind === 'vault' || kind === 'leap' ? SKILLS.Jumping : SKILLS.Climbing);   // CLIMB3: a leap is the Jumping skill's
+    const leap = kind === 'vault' || kind === 'leap';   // CLIMB3: a leap is the Jumping skill's
+    if (!leap || paceJump(jumpBank, 0)) tallyMovementSkill(entity, leap ? SKILLS.Jumping : SKILLS.Climbing);
   }
 
   // AUDIT 23 (entity-5) - PlayerEntity.cs:309-320: TallySkill(Running, 1)

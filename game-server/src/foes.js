@@ -18,7 +18,7 @@ import { TextureFile, texName } from '../../src/formats/textureFile.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { calculateAttackDamage, chooseEnemyWeapon } from '../../src/combat/formulas.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
-import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
+import { SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
@@ -56,7 +56,8 @@ import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
-import { tallySwing, tallyDodge, tellKill } from './seatEvents.js';
+import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
+import { senseSeat, realmMinute } from './seatSenses.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -69,7 +70,7 @@ export const MELEE_UP_M = 3;
 /** The ticks of each foe's feet a blow is judged against: the half second a client's puppet trails the server's foe. */
 export const TRAIL_TICKS = 10;
 /** The quickest melee swing the shared weapon machine allows, in seconds. */
-export const SWING_FLOOR_S = MELEE_NUM_FRAMES.StrikeDown * SWING_FRAME_MIN;
+export { SWING_FLOOR_S };
 /** Swings a seat may bank against one foe: one in each hand. */
 export const SWING_BANK = 2;
 /** A dead foe's record names the seat that killed it this long, as the client host's record does. */
@@ -146,6 +147,8 @@ export class RoomFoes {
     this.keptDead = false;
     /** Each seat's health, magicka and fatigue as the server counts them. */
     this.vitals = new RoomVitals(this, { mode: vitals });
+    /** The wall clock the realm's game minute is read on (seatSenses.js). */
+    this.wallMs = Date.now;
   }
 
   /** Stands the layout's foes at a player's level, once; later calls get the same promise. A room built again
@@ -314,6 +317,7 @@ export class RoomFoes {
     if (this.vitals.pending.size) this.vitals.step(nowMs);
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
+    const minute = realmMinute(this.wallMs());
     const bodies = [];
     // A seat out of the fight (dead on the server's count) is no body: no foe hunts it.
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });
@@ -342,6 +346,8 @@ export class RoomFoes {
       // The brain's player is the seat it hunts, so it winds up at that seat and reads its back. A wind-up it begins
       // is held for that seat's lag (windups.js).
       noteSeat(body, nowMs, f);
+      // Its eye aims at the seat's own capsule, crouched or standing, as a page's foe aims at its player's.
+      f.ai.seatHeight = body.height;
       withBlowRoom(this, () =>
         withTacticsScope(f.scope, () => {
           f.ai.update(dt, feet, null, held);
@@ -351,6 +357,7 @@ export class RoomFoes {
           if (f.caster && f.ai.isHostile) this.spells.decide(f, body, dt);
         }),
       );
+      senseSeat(this, f, body, minute, nowMs);
       if (held) continue;
       const swung = f.attack.swingSeq !== f.swings;
       if (swung) {
@@ -409,7 +416,7 @@ export class RoomFoes {
     if (f.enc) harm.xs = 1;
     if (!foeMeleeReaches(f.ai, m.pos)) harm.far = 1;
     else {
-      tallyDodge(seat);
+      tallyDodge(seat, nowMs);
       const hits = [];
       seat.sheet ??= stockSheet();
       const weapon = chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);
@@ -422,6 +429,7 @@ export class RoomFoes {
           onStruckPart: (part) => part >= 0 && (harm.bp = part),
         }),
       );
+      noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
@@ -490,7 +498,10 @@ export class RoomFoes {
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
-    tallySwing(seat, weapon);
+    // The page's order: the back is read before the roll, the roll notes the foe, and the swing is counted after it.
+    tallyBackstab(seat, seatBehind(seat, f), f, nowMs);
+    noteChallenge(seat, f, nowMs, this);
+    tallySwing(seat, weapon, nowMs);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 
@@ -585,6 +596,9 @@ export class RoomFoes {
       // A foe that is not hostile (a pacify turned it) names no target, so no client turns its puppet on anyone.
       g: f.dead || f.ai.isHostile === false ? '' : (f.target?.rid ?? ''),
     };
+    // A live foe that is not hostile, a passive one from its build or one a language check or a spell calmed: every
+    // client's puppet stands down with it.
+    if (!f.dead && f.ai.isHostile === false) r.pc = 1;
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));
     if (f.dead && f.killedBy?.rid && nowMs - f.killedMs <= KILLED_BY_MS) r.v = f.killedBy.rid;
@@ -605,7 +619,7 @@ export class RoomFoes {
     // A traited foe's wrath and its ward's share, as a room host streams its own: each client's copy shows them.
     const traited = Array.isArray(e.bossTraits) && e.bossTraits.length > 0;
     if (traited) Object.assign(r, traitWire(e));
-    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
+    const key = `${r.f},${r.y},${r.h},${r.d},${r.a},${r.m},${r.g},${r.pc ?? ''},${r.v ?? ''},${r.j ?? ''},${r.c ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;
     // Its wind-up, its stagger and its overreach, as a room host streams its own: each client draws them on its puppet.
     const sent = key + windupWire(f, r);
     if (!full && f.sent === sent && f.maxSent) return null;

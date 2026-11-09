@@ -9,6 +9,7 @@ import { encodeFrame, readInputBatch, CLOSE_NO_WALLS } from '../../src/net/gsWir
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { MovementShadow, aboveBy, FREE_M_PER_S, JUMP_BANK, JUMP_REFILL_MS, AIR_GRACE_MS, OUTSIDE_M } from '../../game-server/src/shadow.js';
 import { ActGate, ACT_REACH_M, ACT_CHAIN_MS } from '../../game-server/src/acts.js';
+import { MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { createGsShadowHost, unmodelled } from '../../src/scenes/gsShadowHost.js';
@@ -206,7 +207,7 @@ test('exempt: the state a seat joins with stands only in a room it has alone', (
   const gate = new ActGate(actions);
   const all = [rec('far', 'end'), rec('near', 'end')];
   assert.deepEqual(gate.admit(all, { at: null, sole: true, nowMs: 0 }).admitted, all);
-  assert.deepEqual(gate.admit(all, { at: null, sole: false, nowMs: 0 }), { admitted: [], refused: [] });
+  assert.deepEqual(gate.admit(all, { at: null, sole: false, nowMs: 0 }), { admitted: [], refused: [], picked: 0 });
 });
 
 test('exempt: a shadow flags a door opened from afar and leaves it shut', () => {
@@ -217,6 +218,48 @@ test('exempt: a shadow flags a door opened from afar and leaves it shut', () => 
   assert.deepEqual(actions.applied, []);
   shadow.act([rec('near', 'forward')], false);
   assert.deepEqual(actions.applied.map((r) => r.key), ['near']);
+});
+
+test('exempt: a lock a positioned body takes off within reach is one pick, once a door; a magic lock, a far one down a chain, and an unplaced seat pick none', () => {
+  const actions = doors();
+  const lock = (key, value, x) => {
+    const o = { key, state: 'start', aabb: { min: [x - 1, 0, -1], max: [x + 1, 3, 1] }, currentLockValue: value };
+    actions.objects.set(key, o);
+    return o;
+  };
+  lock('locked', 5, 1);
+  lock('magic', MAGIC_LOCK_THRESHOLD, 1);
+  const linked = lock('linked', 5, 100);
+  actions.nextOf = (o) => (o === actions.objects.get('near') ? linked : null);
+  const gate = new ActGate(actions);
+  const at = [0, 1, 0];
+  const heard = (rs) => gate.admit(rs, { at, sole: true, nowMs: 0 });
+  assert.equal(heard([rec('locked', 'start', { lock: 0 }), rec('locked', 'start', { lock: 0 })]).picked, 1, 'one door, one pick');
+  assert.equal(heard([rec('locked', 'start', { lock: 9 })]).picked, 0, 'locking is no pick');
+  actions.objects.get('locked').currentLockValue = 9;
+  assert.equal(heard([rec('locked', 'start', { lock: 0 })]).picked, 0, 'nor a lock put back on and taken off again');
+  const magic = heard([rec('magic', 'start', { lock: 0 })]);
+  assert.deepEqual([magic.admitted.length, magic.picked], [1, 0], 'a magic lock has no pick');
+  heard([rec('near', 'forward')]);
+  const chained = heard([rec('linked', 'start', { lock: 0 })]);
+  assert.deepEqual([chained.admitted.length, chained.picked], [1, 0], 'what a chain opens far off is no pick');
+  lock('alone', 5, 1);
+  const unplaced = gate.admit([rec('alone', 'start', { lock: 0 })], { at: null, sole: true, nowMs: 0 });
+  assert.deepEqual([unplaced.admitted.length, unplaced.picked], [1, 0], 'a seat with no position stands its records alone, and picks none');
+});
+
+test("exempt: a shadow hands the seat's picks on, and a pick it refused hands none", () => {
+  const actions = doors();
+  actions.objects.set('locked', { key: 'locked', state: 'start', aabb: { min: [0, 0, -1], max: [2, 3, 1] }, currentLockValue: 5 });
+  const picks = [];
+  const shadow = new MovementShadow({ level: { collider: room(), actions }, stats: STATS, report: () => {}, picked: (n) => picks.push(n) });
+  shadow.push(readInputBatch({ f: [], p: [0, 0, 0], anchor: true }));
+  shadow.step(50);
+  shadow.act([rec('far', 'start', { lock: 0 })], true);
+  assert.deepEqual(picks, [], 'too far');
+  shadow.act([rec('locked', 'start', { lock: 0 })], true);
+  assert.deepEqual(picks, [1]);
+  assert.equal(actions.applied.at(-1).key, 'locked');
 });
 
 async function keys() {

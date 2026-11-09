@@ -91,6 +91,7 @@ const SEAT_LINES = [
     (m) => ({ n: +m[3], pool: m[4] }),
   ],
   ['allyStandFailed', /^ally: \S+ could not stand a (\d+) for (.+): (.*)$/, (m) => ({ species: +m[1], why: m[3] }), 2],
+  ['creditDeclined', /^uses: (.+) in (\S+) earned no credit for (.*)$/, (m) => ({ why: m[3] })],
 ];
 
 /** Lines about the server or a room, with no seat. */
@@ -99,6 +100,7 @@ const SERVER_LINES = [
   ['thrown', /^frame: (\d+) threw, the last from (.+) in (\S+): (.*)$/],
   ['roomFault', /^(?:room|loot): \S+ (?:threw|kept nothing)/],
   ['foes', /^(?:foes|rest|build): /],
+  ['kin', /^kin: /],
   ['seatRead', /^seat: /],
   ['flights', /^flights: /],
   ['worker', /^worker \d+: /],

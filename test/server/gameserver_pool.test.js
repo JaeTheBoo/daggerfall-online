@@ -177,6 +177,25 @@ test('pool: a server that enforces says so in a worker\'s welcome, and a step th
   s.ws.close();
 });
 
+test('pool: one seat a realm character across the workers - its seat in a room on the other worker closes the first', async (t) => {
+  const [a, b] = roomsByWorker(WORKERS);
+  const dir = mkdtempSync(join(tmpdir(), 'gs-pool-'));
+  for (const room of [a, b]) writeFileSync(join(dir, placeFileName(room)), JSON.stringify({ ...PLACE, room }));
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, workers: WORKERS, setup: { places: dir }, log: () => {} });
+  t.after(async () => {
+    await gs.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const tok = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', rc: 1, ci: 'r0123456789abcdef0001' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const first = seat(gs.port, { t: 'hello', tok: await tok(), room: a });
+  assert.ok(await first.frameOf('welcome'));
+  const second = seat(gs.port, { t: 'hello', tok: await tok(), room: b });
+  assert.ok(await second.frameOf('welcome'));
+  assert.deepEqual(await first.closed, { code: CLOSE_REPLACED, why: 'seated elsewhere' });
+  second.ws.close();
+});
+
 test('pool: joining a room again closes the older seat, and malformed frames are closed as in one process', async (t) => {
   const [room] = roomsByWorker(WORKERS);
   const { gs, tok } = await pool(t, [room]);

@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
-import { Character, gsEvDoor, _resetHomeKey } from '../../server/src/characterHome.js';
-import { framesOf } from '../../src/net/realm/charHome.js';
+import { Character, gsEvDoor, gsRecDoor, askHome, _resetHomeKey, RELAY_EVS_MAX } from '../../server/src/characterHome.js';
+import { framesOf, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 import { SKILLS } from '../../src/systems/skills.js';
@@ -305,4 +305,59 @@ test('home events: the game server\'s home feed reaches the door, and what a res
   assert.deepEqual([second.stats().sent, second.stats().applied], [2, 0], 'sent again, applied once');
   assert.equal(home.held.owned.own.gold.purse, 80);
   assert.equal(home.held.owned.own.skills.uses[SKILLS.Running], uses);
+});
+
+test('home events: two seats in two rooms - only the seat that read the record last earns, and the one before keeps what it sent before that read', async () => {
+  const { env, player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home, state } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const SEAT_B = '00000000000000bb';
+  const read = async (n, at) => {
+    const res = await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', body: JSON.stringify({ tok: await a.tok(), seat: n, at }) }), env);
+    return res.json();
+  };
+  const run = (s, n, m) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.Running]: 1 }, n, m });
+  const uses = () => home.held.owned.own.skills.uses[SKILLS.Running] ?? 0;
+  const base = uses();
+  const first = await read(SEAT_A, 1000);
+  assert.deepEqual([first.held, first.seat], [true, SEAT_A], 'the answer names the seat that read');
+  await post([run(1, SEAT_A, 1500), run(2, SEAT_B, 1600)]);
+  assert.equal(uses(), base + 1, 'a seat that did not read earns nothing');
+  await read(SEAT_B, 2000);
+  assert.deepEqual(state.store.get('home:own').seat, { n: SEAT_B, at: 2000 }, 'kept with the copy');
+  const r = await post([run(3, SEAT_A, 1900), run(4, SEAT_A, 2100), run(5, SEAT_B, 2200)]);
+  assert.equal(r.body.applied, 3, 'each is spent once');
+  assert.equal(uses(), base + 3, "the first seat's last uses before the read, and the newer seat's");
+  await post([{ s: 6, ci: a.character, k: 'leave', n: SEAT_B }, run(7, SEAT_A, 2300)]);
+  assert.deepEqual(home.held.owned.seat, { n: SEAT_A, at: 0 }, "the newer seat's leave frees the character, and the next seat heard takes it");
+  assert.equal(uses(), base + 4);
+  home.held.lent = { until: Date.now() + 60_000 };
+  assert.deepEqual(await read(SEAT_B, 3000), { held: false }, "an act lent: the vault's record is read");
+  assert.equal(home.held.owned.seat.n, SEAT_B, 'but the seat that read is kept');
+});
+
+test("home events: the relay's own uses and pupil state land as they come, for the character the home holds alone", async () => {
+  const { env, player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, state } = await seat(a);
+  const before = home.held.owned.own.skills.uses[SKILLS.LongBlade] ?? 0;
+  const evs = [
+    { ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 2, [SKILLS.CriticalStrike]: 2 }, r: 1 },
+    { ci: a.character, k: 'pupil', pl: 3, ml: 9 },
+    { ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 5 } },
+    { ci: a.character, k: 'loot', gold: 5000 },
+    { ci: 'r0123456789abcdef0999', k: 'use', u: { [SKILLS.LongBlade]: 5 }, r: 1 },
+    { ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 0 }, r: 1 },
+  ];
+  assert.deepEqual(await askHome(env, a.character, { t: 'rel', evs }), { ok: true, applied: 2 });
+  const o = home.held.owned;
+  assert.equal(o.own.skills.uses[SKILLS.LongBlade], before + 2, "the relay's marked uses alone");
+  assert.equal(o.own.gold.purse, 50, 'no loot from the relay');
+  assert.deepEqual([o.pupil.pl, o.pupil.ml], [3, 9]);
+  assert.deepEqual(state.store.get('home:own').pupil, o.pupil, 'kept with the copy');
+  const many = Array.from({ length: RELAY_EVS_MAX + 5 }, () => evs[0]);
+  assert.equal((await askHome(env, a.character, { t: 'rel', evs: many })).applied, RELAY_EVS_MAX, 'at most RELAY_EVS_MAX an ask');
+  const direct = await home.fetch(new Request(`https://home/char/${a.character}`, { method: 'POST', body: JSON.stringify({ t: 'rel', evs }) }));
+  assert.equal(direct.status, 404, "a stranger's word reaches no home");
 });

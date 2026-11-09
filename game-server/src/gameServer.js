@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { verifyToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
-import { RoomTable, roomAccepted } from './rooms.js';
+import { RoomTable, roomAccepted, CharacterSeats } from './rooms.js';
 import { startTicking, percentile, REPORT_MS } from './tick.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { levelSourceFor } from './levels.js';
@@ -26,6 +26,7 @@ import { grantFeedFromEnv } from './grantFeed.js';
 import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { VITALS_MODES } from './seatVitals.js';
 import { seatPassOf } from './seatPass.js';
+import { kinAskerOf } from './seatKin.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
 
@@ -38,8 +39,8 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen }) {
-  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent });
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen, kin = null }) {
+  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin });
   const feel = new ThreadFeel();
   const seats = new Set();
   const stopTicking = startTicking(rooms, (spent) => {
@@ -81,14 +82,17 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen: pass?.open ?? null });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen: pass?.open ?? null, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
+  const characters = new CharacterSeats();
 
   wss.on('connection', (ws) => {
     let seat = null;
+    /** The realm character this socket seats, once its hello is believed. */
+    let ci = null;
     let stopLag = null;
     let helloHeard = false;
     const roundTrips = { n: ROUND_TRIPS_HZ, at: clock() };
@@ -105,6 +109,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       const id = pass ? await pass.open(m.pass, r.claims, m.room, nowS) : whoIdOf(m);
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);
       if (ws.readyState !== ws.OPEN) return undefined;
+      ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
+      if (ci) characters.take(ci, ws);
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
       if (seat) stopLag = pingSeat(ws, seat.lag, clock);
@@ -138,6 +144,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       clearTimeout(deadline);
       stopLag?.();
       seat?.leave();
+      if (ci) characters.drop(ci, ws);
     });
   });
 

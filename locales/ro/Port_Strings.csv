@@ -3305,6 +3305,8 @@ growth.swap.noSlots,"Locurile tale de măiestrie pentru abilitate {group} sunt o
 growth.swap.noSlotsOut,"Locurile tale de măiestrie pentru abilitate {other} sunt ocupate, deci {out} n-ar putea fi stăpânită niciodată."
 growth.swap.out,"Renunță la"
 growth.swap.title,"Schimbă o abilitate a clasei"
+gs.calm.foe,"Inamicul"
+gs.calm.line,"{foe} este îmblânzit de abilitatea ta {skill}."
 guild.banker.shut,"Bancherul îi servește doar pe membrii acestei bresle."
 guild.logo.about,"Breasla ta își poate arăta propria imagine în locul emblemei de pe scut. Un moderator verifică mai întâi fiecare imagine pe Discord."
 guild.logo.approved,"Aprobată. Apare pe scuturile, stindardele, brățările, velele și piesele din sediul breslei."

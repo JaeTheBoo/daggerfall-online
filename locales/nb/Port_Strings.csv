@@ -3305,6 +3305,8 @@ growth.swap.noSlots,"Mesterskapsplassene dine for {group} er brukt opp, så {inn
 growth.swap.noSlotsOut,"Mesterskapsplassene dine for {other} er brukt opp, så {out} kunne aldri mestres."
 growth.swap.out,"Gi opp"
 growth.swap.title,"Bytt en klasseferdighet"
+gs.calm.foe,"Fienden"
+gs.calm.line,"{foe} blir roet ned av ferdigheten din i {skill}."
 guild.banker.shut,"Bankieren betjener bare medlemmene i dette lauget."
 guild.logo.about,"Lauget ditt kan vise sitt eget bilde i stedet for merket på skjoldet sitt. En moderator sjekker hvert bilde på Discord først."
 guild.logo.approved,"Godkjent. Den vises på laugets skjold, bannere, armringer, seil og hallgjenstander."

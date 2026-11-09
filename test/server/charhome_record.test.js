@@ -245,3 +245,17 @@ test("seat record: a relay down or without homes reads the vault's, and the vaul
   assert.equal(asked.service, 1, 'an act lent: the service is asked');
   assert.equal(lent.record.running, 45, "its record stands at the number the home's save stands on, so the home's newer save stays");
 });
+
+test("seat record: the seat's nonce goes with its read, and the home keeps that seat as the one whose uses fold", async () => {
+  const { player, seat, source } = await stood();
+  const a = await player('Aldric', realSave());
+  const { home } = await seat(a);
+  const { seatOf } = source();
+  const before = Date.now();
+  await seatOf(await a.tok(), a.character, null, '0123456789abcdef');
+  const o = home.held.owned;
+  assert.equal(o.seat.n, '0123456789abcdef');
+  assert.ok(o.seat.at >= before && o.seat.at <= Date.now(), "stamped with the game server's wall clock");
+  await seatOf(await a.tok(), a.character, null);
+  assert.equal(o.seat.n, '0123456789abcdef', 'a read with no seat names none');
+});

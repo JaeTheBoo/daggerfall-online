@@ -19,7 +19,6 @@ import { handsModeOf, HANDS_MODE } from '../../src/combat/twoHands/handsLaw.js';
 import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
-import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { enemyArrowOrigin, enemyTransformPoint, arrowAimDirection } from '../../src/characters/enemy/enemyTargets.js';
 import { BOW_NUM_FRAMES, CLASSIC_UPDATE_INTERVAL, MAX_BOW_HELD_DRAWN_SECONDS } from '../../src/characters/weaponStates.js';
 import { orbArchiveFor } from '../../src/characters/thunderlockIds.js';
@@ -35,7 +34,7 @@ import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { rollAsSeat, rollAtSeat } from './seatRolls.js';
 import { strikeCtx } from './itemSpells.js';
-import { tallySwing, tallyDodge } from './seatEvents.js';
+import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -262,8 +261,6 @@ export class RoomShots {
     if (this.flights.refuses(seat)) return this._refuse(seat, s, 'a room full of shots');
     if (!take(s.bank, nowMs, 1 / SHOT_FLOOR_S, SHOT_BANK)) return this._refuse(seat, s, 'shooting too fast');
     if (technique) s.ready.set(technique.slot, nowMs + technique.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
-    // Every loose the server takes trains as the page's does, hit or miss.
-    tallySwing(seat, bow);
     const gun = !!orbArchiveFor(bow);
     // A technique has no draw: the client's bow machine is cut for it (playerWeapon.js techniqueStrike). Any other is
     // held to the server's clock since the weapon last loosed, with the seat's slack. Every loose starts that clock again.
@@ -285,6 +282,7 @@ export class RoomShots {
     const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
     if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
     const summoned = !this._spend(seat, s, bow, shot.summoned);
+    this._credit(seat, s, bow, !summoned, nowMs);
     const pierce = technique ? { technique: { id: technique.id, mult: technique.mult, pierce: technique.rule.through ?? 1 } } : null;
     const flight = this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, summoned, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
     s.flown++;
@@ -310,15 +308,29 @@ export class RoomShots {
   _rain(seat, s, bow, technique, fall, feet, data, nowMs) {
     const { shafts } = volleyShafts(technique.rule, fall.centre, feet, fall.shafts, fall.turn, this.room.level.collider);
     let first = null;
+    let real = false;
     for (let i = 0; i < shafts.length; i++) {
       const summoned = !this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1);
+      real ||= !summoned;
       const shot = { seat, from: shafts[i].from, dir: shafts[i].dir, data: { ...data, summoned, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };
       if (i === 0) {
         first = this._launchShot(shot);
         if (first) s.flown++;
       } else this.falling.push({ dueMs: nowMs + (shafts[i].at - shafts[0].at) * 1000, ...shot });
     }
+    this._credit(seat, s, bow, real, nowMs);
     return first;
+  }
+
+  /**
+   * A loose trains as the page's does, hit or miss, once a loose: only from the record's own bow (`s.strikes`, _bow)
+   * and on a real round it spent (`real`, _spend). A conjured round, one past the count and another bow earn none.
+   */
+  _credit(seat, s, bow, real, nowMs) {
+    if (seat.sheetFrom !== 'record') return;
+    if (!s.strikes) return decline(seat, 'a bow its record does not hold');
+    if (!real) return decline(seat, 'shots past its rounds or conjured');
+    tallySwing(seat, bow, nowMs);
   }
 
   /**
@@ -394,14 +406,14 @@ export class RoomShots {
     if (seat.left) return true;
     const room = this.room;
     seat.sheet ??= stockSheet();
-    const feet = seat.shadow?.motor?.pos ?? null;
+    const behind = seatBehind(seat, foe);
     const shaft = { weapon, fast, pull, summoned };
     const rolled = rollAsSeat(seat.sheet, foe.entity, () =>
       playerArrowDamage(shaft, foe, {
         playerEntity: seat.sheet,
         swing: RESTING_SWING,
         off,
-        back: feet ? isBackFacing(foe.ai.yaw, foe.ai.feet, feet) : false,
+        back: behind,
         weaponAnimTime: drawMs,
         rolls: room.rolls,
         enchantCtx: strikes ? strikeCtx(room.spells, seat, foe) : null,
@@ -409,6 +421,8 @@ export class RoomShots {
     );
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     this._seat(seat, room.nowMs).landed++;
+    tallyBackstab(seat, behind, foe, room.nowMs);
+    noteChallenge(seat, foe, room.nowMs, room);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
@@ -452,8 +466,9 @@ export class RoomShots {
   _shaftHit(flight, kind, body) {
     const { foe, seat, weapon, aimed } = flight.data;
     if (kind !== 'seat' || body !== seat || seat.left) return true;
-    tallyDodge(seat);
     const room = this.room;
+    tallyDodge(seat, room.nowMs);
+    noteChallenge(seat, foe, room.nowMs, room);
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
     seat.sheet ??= stockSheet();

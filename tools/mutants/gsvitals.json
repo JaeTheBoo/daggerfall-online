@@ -479,8 +479,8 @@
   {
     "name": "GSVIT-own-heal-uncounted",
     "file": "game-server/src/spells.js",
-    "old": "      this.room.vitals.healCast(seat, spell, level, seat, nowMs);\n",
-    "new": "",
+    "old": "    if (spell.rangeType === 0) {\n      this.room.vitals.healCast(seat, spell, level, seat, nowMs);",
+    "new": "    if (spell.rangeType === 0) {",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]
@@ -488,7 +488,7 @@
   {
     "name": "GSVIT-ally-cast-flies",
     "file": "game-server/src/spells.js",
-    "old": "    if (cast.a) return { landed: this.room.vitals.allyCast(seat, spell, level, cast.a, nowMs) ? 1 : 0 };\n",
+    "old": "    if (cast.a) return { landed: this._ally(seat, spell, level, cast.a, nowMs) ? 1 : 0 };",
     "new": "",
     "tests": [
       "test/server/gameserver_vitals.test.js"
@@ -921,8 +921,8 @@
   {
     "name": "GSVIT-gift-twice",
     "file": "game-server/src/spells.js",
-    "old": "      if (r.given.has(rid) || !this.room.vitals.allyCast(",
-    "new": "      if (!this.room.vitals.allyCast(",
+    "old": "      if (r.given.has(rid) || !this._ally(",
+    "new": "      if (!this._ally(",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]
@@ -957,8 +957,8 @@
   {
     "name": "GSVIT-area-caster-uncredited",
     "file": "game-server/src/spells.js",
-    "old": "    if (spell.rangeType === 3 || spell.rangeType === 4) this.room.vitals.healCast(seat, spell, level, seat, nowMs);\n",
-    "new": "",
+    "old": "    if (spell.rangeType === 3 || spell.rangeType === 4) {\n      this.room.vitals.healCast(seat, spell, level, seat, nowMs);",
+    "new": "    if (spell.rangeType === 3 || spell.rangeType === 4) {",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]

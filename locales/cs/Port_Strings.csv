@@ -3305,6 +3305,8 @@ growth.swap.noSlots,"Tvé sloty pro mistrovství {group} dovedností jsou vyčer
 growth.swap.noSlotsOut,"Tvé sloty pro mistrovství {other} dovedností jsou vyčerpané, takže v dovednosti {out} bys mistrovství nikdy nedosáhl."
 growth.swap.out,"Vzdát se"
 growth.swap.title,"Vyměnit dovednost povolání"
+gs.calm.foe,"Nepřítel"
+gs.calm.line,"{foe} se uklidní díky tvé dovednosti {skill}."
 guild.banker.shut,"Bankéř slouží jen členům tohoto cechu."
 guild.logo.about,"Tvůj cech může místo znamení na štítu ukazovat vlastní obrázek. Každý obrázek nejdřív zkontroluje moderátor na Discordu."
 guild.logo.approved,"Schváleno. Zobrazuje se na štítech, praporech, náramcích, plachtách a vybavení síně cechu."

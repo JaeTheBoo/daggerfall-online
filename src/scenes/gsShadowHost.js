@@ -20,6 +20,7 @@ import { createGsVitalsHost } from './gsVitalsHost.js';
 import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
+import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -53,6 +54,9 @@ export function unmodelled(motor, held = null) {
     || (held && (stats.speed > held.speed || stats.running > held.running || stats.swimming > held.swimming))
     || (held?.jump != null && jumpBase(motor) > held.jump));
 }
+
+/** Whether the player's weapon is sheathed in the dungeon's hands, which a served room's language check reads. */
+export const sheathedHand = (/** @type {any} */ modes) => modes?.dungeonCtx?.weaponRig?.()?.playerWeapon?.sheathed === true;
 
 /**
  * Where the room's frame stands: a building is judged in its own frame, turned as it stands but at
@@ -152,6 +156,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     wsRoom = room;
     if (!room) return;
     if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
+    // A spell cast at the door is in no record until a checkpoint, and the server reads the record for this dungeon.
+    if (room.startsWith('dungeon:')) askCheckpoint();
     Promise.resolve(mint(room)).then((tok) => {
       if (wsRoom !== room) return;
       if (!tok) return log(`[gs] no identity token (${session()?.mintToken?.lastWhy ?? 'not signed in'}) - sign in to shadow movement`);
@@ -192,6 +198,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
+        else if (frame.t === 'calm') foes.calm(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'id' && frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
@@ -254,7 +261,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};
-    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
     jumps = [];
     free = false;

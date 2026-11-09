@@ -100,14 +100,17 @@ export class MovementShadow {
    * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with. The body jumps with
    * the boost the stats carry, as the client's does from its Jumping skill. With a `clock` each batch is stamped as it
    * arrives; `trail` (seatLag.js) is told where the body stood after it, and `moved` of each replayed step (seatEvents.js).
+   * `picked` hears how many locks the seat's records took off from within reach (acts.js).
    * @param {{ level: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null }|null, stats: { jump?: number },
    *   report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void, clock?: (() => number)|null,
-   *   trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null, moved?: ((m: any, dt: number) => void)|null }} deps
+   *   trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null, moved?: ((m: any, dt: number) => void)|null,
+   *   picked?: ((n: number) => void)|null }} deps
    */
-  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null, moved = null }) {
+  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null, moved = null, picked = null }) {
     this.clock = clock;
     this.trail = trail;
     this.moved = moved;
+    this.picked = picked;
     this.level = level;
     this.motor = level ? new PlayerMotor(level.collider, stats, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
     this.report = report;
@@ -180,7 +183,8 @@ export class MovementShadow {
   /** Door and platform records this seat sent: `sole` when no other seat shares the room. */
   act(records, sole) {
     if (!this.gate) return;
-    const { admitted, refused } = this.gate.admit(records, { at: this.anchored ? this.motor.pos : null, sole, nowMs: this.nowMs });
+    const { admitted, refused, picked } = this.gate.admit(records, { at: this.anchored ? this.motor.pos : null, sole, nowMs: this.nowMs });
+    if (picked > 0) this.picked?.(picked);
     this.level.actions.applyRemote(admitted);
     for (const r of refused) this._flag('act', r.metres, [...this.motor.pos]);
     // A refused record leaves the client's object as the room's is not, so the room's own goes back.
@@ -269,6 +273,8 @@ export class MovementShadow {
       return;
     }
     this.waiting = false;
+    // The hand the client says it holds sheathed, for a language check (seatSenses.js): any player may sheathe it.
+    this.sheathed = b.sheathed === true;
     if (b.frames.length) this.yaw = b.frames[b.frames.length - 1][1];
     if (b.anchor && this.level.interior) this._turn(b.turn, b.pos);
     if (!this.anchored || b.free || b.anchor) {

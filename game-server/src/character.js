@@ -14,6 +14,9 @@ import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
 import { recordCompanions } from './allyBlows.js';
 import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
+import { LYCANTHROPE_SKILLS, LYCANTHROPE_SKILL_MOD, LYCANTHROPE_STATS, LYCANTHROPE_STAT_MOD } from '../../src/systems/lycanthropy.js';
+import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -43,6 +46,44 @@ function blankSheet() {
   return Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), globalThis.structuredClone(data));
 }
 
+const NONE = new Set();
+/**
+ * A curse entry's own table: the skills and attributes it may raise, and by how much at most either way. A
+ * werewolf's stand in beast form alone, and an Anthotis vampire's take Intelligence too.
+ */
+function curseTable(/** @type {any} */ a) {
+  if (a.racial === 'lycanthropy') {
+    const beast = a.isTransformed === true;
+    return { skills: beast ? new Set(LYCANTHROPE_SKILLS) : NONE, skill: LYCANTHROPE_SKILL_MOD, stats: beast ? new Set(LYCANTHROPE_STATS) : NONE, stat: LYCANTHROPE_STAT_MOD };
+  }
+  if (a.racial !== 'vampirism') return { skills: NONE, skill: 0, stats: NONE, stat: 0 };
+  const stats = a.clan === VAMPIRE_CLANS.Anthotis ? [...VAMPIRE_STATS, 'intelligence'] : VAMPIRE_STATS;
+  return { skills: new Set(VAMPIRE_SKILLS), skill: VAMPIRE_SKILL_MOD, stats: new Set(stats), stat: VAMPIRE_STAT_MOD };
+}
+
+/** A map of mods held to `keys`, each within `most` either way. */
+function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @type {number} */ most) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const [k, v] of Object.entries(mods && typeof mods === 'object' ? mods : {})) {
+    if (keys.has(k) || keys.has(Number(k))) out[k] = Math.max(-most, Math.min(most, Number(v) || 0));
+  }
+  return out;
+}
+
+/**
+ * A curse's entry held to its own table (lycanthropy.js, vampirism.js): the page writes the maps its rounds keep, so a
+ * forged map raises no roll here past what the curse itself gives. An entry of no known curse raises nothing.
+ */
+export function clipCurses(/** @type {any} */ entity) {
+  for (const a of entity.activeEffects ?? []) {
+    if (a?.kind !== 'racialOverride') continue;
+    const t = curseTable(a);
+    a.skillMods = clipMods(a.skillMods, t.skills, t.skill);
+    a.statMods = clipMods(a.statMods, t.stats, t.stat);
+  }
+}
+
 /**
  * A saved realm character restored onto a fresh sheet, or null when the save does not restore. A realm record is an
  * online character: its mastered skills pass 100 here as on its client, and its own powers count, in its folds as in
@@ -52,6 +93,7 @@ function blankSheet() {
 export function restoredSheet(snap, spellsByIndex = null) {
   const entity = blankSheet();
   if (!restorePlayer(entity, snap, spellsByIndex)) return null;
+  clipCurses(entity);
   entity._online = true;
   entity.servedPlayer = true;
   computeEnchantmentMods(entity);
@@ -132,7 +174,9 @@ export function boundStats(claim, record) {
  * a save and kept, so a player who moves room is not restored again. A seat in a player's house asks the service too,
  * for the pieces taken out of it. When the service is not reached, the record kept stands. A refusal stands none and
  * says `refused`: a client can make the service refuse its read, and the record kept may be older than the realm's. A
- * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record.
+ * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record. The
+ * seat's nonce and the wall clock go with the home's read, so the home folds the uses of the seat that read it last
+ * (src/net/realm/ownSeats.js).
  */
 export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
   /** @type {Map<string, { seq: number, rev?: string, stats: object }>} */
@@ -161,13 +205,13 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
    * answered in time, or its save does not read. Its number is the vault's the save stands on, so a later answer of
    * the service replaces it only once a newer save landed there.
    */
-  const fromHome = async (tok, ci, kept) => {
+  const fromHome = async (tok, ci, kept, nonce) => {
     let answer = null;
     try {
       const res = await fetch(`${homeUrl}${GS_REC_PATH}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}) }),
+        body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(nonce ? { seat: nonce, at: Date.now() } : {}) }),
         signal: globalThis.AbortSignal.timeout(SEAT_HOME_WAIT_MS),
       });
       // a relay without homes answers 404, and the service's record is then the only one
@@ -226,12 +270,12 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
     if (first !== LATE) return first;
     return { record: held?.record ?? null, hidden: null, late: asked.then((answer) => (answer === UNREACHED ? null : answer), () => null) };
   };
-  return async (tok, ci, home = null) => {
+  return async (tok, ci, home = null, nonce = null) => {
     const kept = ci ? records.get(ci) : null;
     if (!homeUrl || !ci) return fromService(tok, ci, home, kept);
     // the pieces taken out of a player's house are the service's alone, so a seat in one asks it beside the home
     const beside = home ? fromService(tok, ci, home, kept) : null;
-    const record = await fromHome(tok, ci, kept);
+    const record = await fromHome(tok, ci, kept, nonce);
     if (!record) return beside ?? fromService(tok, ci, home, kept);
     return { record, hidden: beside ? ((await beside)?.hidden ?? null) : null };
   };

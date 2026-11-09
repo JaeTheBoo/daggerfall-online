@@ -3305,6 +3305,8 @@ growth.swap.noSlots,"Your {group} mastery slots are spent, so {inn} could never 
 growth.swap.noSlotsOut,"Your {other} mastery slots are spent, so {out} could never be mastered."
 growth.swap.out,"Give up"
 growth.swap.title,"Change a class skill"
+gs.calm.foe,"The enemy"
+gs.calm.line,"{foe} is pacified by your {skill} skill."
 guild.banker.shut,"The banker serves this guild's members alone."
 guild.logo.about,"Your guild can show its own picture in place of the device on its shield. A moderator checks each picture on Discord first."
 guild.logo.approved,"Approved. It shows on the guild's shields, banners, armlets, sails and hall pieces."

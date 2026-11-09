@@ -364,6 +364,8 @@ export async function runLocal({
     foes: true,
     vitals,
     passKey: passHex,
+    // the seats count their uses as the beta's do, for the homes this run has none of
+    onEvent: () => {},
   });
   try {
     const room = { key: dungeon, ...(await roomOf(arena2, dungeon)) };
