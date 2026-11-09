@@ -70,8 +70,6 @@ export const bookCountOf = (k, book) => {
   const c = Object.hasOwn(BOOK_SEEDED, k) ? book?.n?.[BOOK_SEEDED[/** @type {keyof typeof BOOK_SEEDED} */ (k)]] : 0;
   return Number.isSafeInteger(c) && c >= 0 ? c : 0;
 };
-/** The acts that read the held minutes (`m`): a borrow's due date, a room's end. */
-const HELD_MINUTES = Object.freeze(['borrow', 'rentRoom']);
 /** @type {{ raw: string, key: Promise<CryptoKey> } | null} the key last imported */
 let seedKey = null;
 
@@ -97,7 +95,7 @@ export async function seededArgs(env, id, k, a, ts) {
  * Act `k`'s arguments as the judge reads them: the page's own, with the home's word in place of the page's where only
  * the home may speak. A raise carries the uses the held clock refused (`o`, heldClock.js), and a session the level of
  * the mentor the relay vouched for (`u`) and its seed (seededArgs). A borrow carries the held minutes (`m`) and the
- * sky's (`c`) its due date is counted from, and a room the held minutes its end is counted from. An act with a place
+ * sky's (`c`) its due date is counted from, and a room the held minutes its end is counted from (`h`). An act with a place
  * carries the seat the home read it from (`at`, homeSeats.js seatFor). A service's seed counts its kept asks in the
  * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new.
  * @param {any} env @param {string} id @param {string} k @param {any} a
@@ -107,8 +105,11 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
   const own = { ...(a ?? {}) };
   delete own.at;
   if (typeof at === 'string') own.at = at;
-  if (HELD_MINUTES.includes(k)) own.m = minutes;
-  if (k === 'borrow') own.c = sky;
+  if (k === 'borrow') {
+    own.m = minutes;
+    own.c = sky;
+  }
+  if (k === 'rentRoom') own.h = minutes;
   if (k === 'raise') {
     delete own.o;
     if (owed) own.o = owed;
