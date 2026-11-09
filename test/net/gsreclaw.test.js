@@ -20,6 +20,8 @@ test('gs rec: a sealed read opens to its character, account, seat and time', asy
   assert.equal(await openGsRec(key, read(), undefined, NOW), null);
   for (const field of [{ ci: 'r0123456789abcdef0002' }, { s: 'acct-two' }, { seat: 'fedcba9876543210' }, { at: NOW - 1 }])
     assert.equal(await openGsRec(key, read(field), sig, NOW), null, `a seal over other fields: ${Object.keys(field)[0]}`);
+  const short = read({ seat: '0123' });
+  assert.equal(await openGsRec(key, short, await sealGsRec(key, short), NOW), null, 'a good seal over a seat that is none');
 });
 
 test('gs rec: a read past GS_REC_STALE_MS either way opens to nothing, and a time ahead is held to the relay', async () => {
