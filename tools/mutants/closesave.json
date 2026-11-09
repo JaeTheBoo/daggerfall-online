@@ -165,8 +165,17 @@
   {
     "name": "CLOSESAVE-boot-again-without-the-switch",
     "file": "src/scenes/realmHomeHost.js",
-    "old": "p.set(CHAR_HOME_PARAM, '1');",
-    "new": "p.set(CHAR_HOME_PARAM, '0');",
+    "old": "&${CHAR_HOME_PARAM}=1`",
+    "new": "&${CHAR_HOME_PARAM}=0`",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-boot-again-keeps-the-switch-off",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "[...BOOT_DOOR_KEYS, CHAR_HOME_PARAM]",
+    "new": "BOOT_DOOR_KEYS",
     "tests": [
       "test/systems/realmHome.test.js"
     ]

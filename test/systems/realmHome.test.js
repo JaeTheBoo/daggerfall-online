@@ -864,7 +864,7 @@ test("a tab's copy names the home's save it builds on until a put of its own lan
 test('the page boots again through the home: the same character, the switch on, the relay kept', () => {
   /** @type {string[]} */
   const went = [];
-  const at = { pathname: '/play/', search: `?server=${RELAY}&online=1&load=1&realm=rold&loadkey=k1`, replace: (/** @type {string} */ u) => { went.push(u); } };
+  const at = { pathname: '/play/', search: `?${CHAR_HOME_PARAM}=0&server=${RELAY}&online=1&load=1&realm=rold&loadkey=k1`, replace: (/** @type {string} */ u) => { went.push(u); } };
   bootThroughHome(ID, { location: /** @type {any} */ (at) });
   assert.equal(went.length, 1);
   assert.ok(went[0].startsWith('/play/?'));

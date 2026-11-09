@@ -80,10 +80,8 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
 
 /** The page boots again through the character's home: the same character, with the page's switch on. */
 export function bootThroughHome(/** @type {string} */ id, { location: at = globalThis.location } = {}) {
-  const p = new URLSearchParams(realmBootSearch(at.search, id, BOOT_DOOR_KEYS));
-  p.set(CHAR_HOME_PARAM, '1');
   releaseUnloadGuard();
-  at.replace(`${at.pathname}?${p}`);
+  at.replace(`${at.pathname}${realmBootSearch(at.search, id, [...BOOT_DOOR_KEYS, CHAR_HOME_PARAM])}&${CHAR_HOME_PARAM}=1`);
 }
 
 /**
