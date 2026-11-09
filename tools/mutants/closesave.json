@@ -1,0 +1,174 @@
+[
+  {
+    "name": "CLOSESAVE-ck-after-bye",
+    "file": "src/systems/realmHome.js",
+    "old": "      if (keepalive && pending) sendCk(l, pending);\n      l.send({ t: 'bye' });",
+    "new": "      l.send({ t: 'bye' });\n      if (keepalive && pending) sendCk(l, pending);",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-going-sends-nothing",
+    "file": "src/systems/realmHome.js",
+    "old": "if (keepalive && pending) sendCk(l, pending);",
+    "new": "if (false) sendCk(l, pending);",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-down-copy-unmarked",
+    "file": "src/systems/realmHome.js",
+    "old": "if (keepalive && pending && !link) { markMissed(); revise({ missed: true }); }",
+    "new": "if (false) { markMissed(); revise({ missed: true }); }",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-old-answer-drops-going-copy",
+    "file": "src/systems/realmHome.js",
+    "old": "if (lost !== 'left') { if (pending) rebaseCopy(); else dropCopy(); }",
+    "new": "if (pending) rebaseCopy(); else dropCopy();",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-another-pages-save-played-over",
+    "file": "src/systems/realmHome.js",
+    "old": "(kept.seq === seq && sameStamp(hs, stampOf(kept.base)))",
+    "new": "(kept.seq === seq)",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-any-mark-continues",
+    "file": "src/systems/realmHome.js",
+    "old": "const samePage = !!ks && !!hs && ks.mark === hs.mark;",
+    "new": "const samePage = !!ks && !!hs;",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-stale-copy-played",
+    "file": "src/systems/realmHome.js",
+    "old": "if (!keptSnap || (samePage && ks.n <= hs.n)) {",
+    "new": "if (!keptSnap) {",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-held-copy-played-again",
+    "file": "src/systems/realmHome.js",
+    "old": "samePage && ks.n <= hs.n",
+    "new": "samePage && ks.n < hs.n",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-copy-over-server-fields",
+    "file": "src/systems/realmHome.js",
+    "old": "const save = mergeServerFields(serverFieldsOf(home), keptSnap).save;",
+    "new": "const save = keptSnap;",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-first-checkpoint-unsent",
+    "file": "src/systems/realmHome.js",
+    "old": "if (firstSave) session.checkpoint(firstSave.text, firstSave.summary);",
+    "new": "if (false) session.checkpoint(firstSave.text, firstSave.summary);",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-home-copy-names-no-base",
+    "file": "src/systems/realmHome.js",
+    "old": "how = { lease: mark, missed, player, base: stampWord(stamp) };",
+    "new": "how = { lease: mark, missed, player, base: null };",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-home-refusal-drops-copy",
+    "file": "src/systems/realmSaves.js",
+    "old": "const UNSENT_KEPT_ON = Object.freeze(['lease', 'auth', 'signed-out', 'home']);",
+    "new": "const UNSENT_KEPT_ON = Object.freeze(['lease', 'auth', 'signed-out']);",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-home-refusal-packs-later",
+    "file": "src/systems/realmSaves.js",
+    "old": "keepNow(r.error === 'home');",
+    "new": "keepNow();",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-tab-copy-names-no-base",
+    "file": "src/systems/realmSaves.js",
+    "old": "how = { lease, missed, player, base };",
+    "new": "how = { lease, missed, player };",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-tab-base-outlives-its-put",
+    "file": "src/systems/realmSaves.js",
+    "old": "          base = null;   // the record holds this tab's save now, which no home stamped",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-home-refusal-ends-loud",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "why === 'home' ? toHome(o.id) : o.onLost?.(why)",
+    "new": "o.onLost?.(why)",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-join-base-forgotten",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "joinBases.set(joined.lease, joined.restored ? readUnsent(io?.storage, id)?.base ?? null : stampWord(stampIn(null, joined.snap)));",
+    "new": "joinBases.set(joined.lease, null);",
+    "tests": [
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOSESAVE-boot-again-without-the-switch",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "p.set(CHAR_HOME_PARAM, '1');",
+    "new": "p.set(CHAR_HOME_PARAM, '0');",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  }
+]
