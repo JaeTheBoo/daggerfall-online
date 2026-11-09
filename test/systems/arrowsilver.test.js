@@ -1,6 +1,5 @@
-// ARROW-SILVER (2026-11-09, a player: "you can shoot arrows into the ground, pick them back up and you get silver"):
-// a stuck shaft is a pile the host's pile door opens, and seedPile marks every pile `container: true` - so each shot
-// was a new treasure pile and each pick-up rolled SILVER-FINDS again. A player's own shaft holds no find.
+// A stuck shaft is a pile the host's pile door opens, and seedPile marks every pile a container - so each shot was a
+// new treasure pile and each pick-up rolled a silver find again. A player's own shaft holds no find.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stickArrow } from '../../src/combat/arrowFlight.js';

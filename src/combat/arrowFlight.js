@@ -93,7 +93,7 @@ export function stickArrow(loot, at, dir, { pixelKey = null } = {}) {
     { unsaved: true, drawn: false, owner: STUCK_ARROW_OWNER });
   pile.label = STUCK_ARROW_LABEL;
   pile.noStore = STUCK_ARROW_NO_STORE;
-  pile.noFind = true;   // ARROW-SILVER (2026-11-09, a player: "shoot arrows into the ground, pick them back up and you get silver"): the pile is seedPile's `container: true`, so every pile door rolled it as a treasure pile's SILVER-FINDS - a fresh object each shot, a fresh roll each pick-up. A player's own shaft holds no find (systems/silverFinds.js FB1013d)
+  pile.noFind = true;   // seedPile marks every pile a container, so the pile doors would roll a treasure pile's silver on each shaft
   pile.stuckDir = [dir[0] / l, dir[1] / l, dir[2] / l];
   const all = stuckPilesOf(loot);
   for (let i = 0; i < all.length - STUCK_ARROWS_MAX; i++) loot.removePile(all[i]);
