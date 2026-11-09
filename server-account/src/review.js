@@ -393,10 +393,12 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     if (!save) return { error: 'no-clean' };
     // the clean save becomes the record, one sequence on, its seat taken from any tab - and the hold lifted with what made it.
     // STAFF-PANEL3-REALM (design doc weak spots, "Items, census and economy": "keep staff holds through it"): staff's own
-    // hold is a person's word, never the save's - it stands through a rollback, and only a clear lifts it
+    // hold is a person's word, never the save's - it stands through a rollback, and only a clear lifts it. The rollback is
+    // a service move (`svc_seq`): a page's device copy from before it never plays over it
     const moved = await db
       .prepare(
         'UPDATE realm_characters SET seq = seq + 1, obj = clean_obj, prev = obj, bytes = ?, lease = NULL, judged_seq = seq + 1, clean_seq = seq + 1,' +
+          ' svc_seq = seq + 1,' +
           " held = CASE WHEN held = 'staff' THEN 'staff' END, held_at = CASE WHEN held = 'staff' THEN held_at END," +
           ' held_until = NULL, strikes = 0, law_holds = 0, law_at = NULL, law_sig = NULL, wealth = ?, witnessed = 0, judge_rev = judge_rev + 1, updated_at = ?,' +
           // AUDIT POTION-MIGHT A4: the arms and the might the rolled-away save was judged with go too - the next join signs none

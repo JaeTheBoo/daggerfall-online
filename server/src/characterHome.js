@@ -524,6 +524,8 @@ export class Character {
         lease: out.lease,
         epoch: out.epoch,
         seq: out.seq,
+        // the sequence of the service's last move: a page's copy from before it never plays over what it took
+        svc: Number.isSafeInteger(out.svc) ? out.svc : null,
         save,
         // the boot can lower the level, so the tile is the booted record's
         summary: booted && typeof booted === 'object' && !Array.isArray(booted) ? summaryOwned(out.summary ?? null, booted) : (out.summary ?? null),
@@ -554,8 +556,8 @@ export class Character {
     this.held.linger = null;
     await this._keep();
     const h = this.held;
-    for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary, door: h.door ?? null }, h.save ?? ''))
-      ws.send(JSON.stringify(f));
+    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null };
+    for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
     await this._arm();
   }
 
@@ -1021,6 +1023,7 @@ export class Character {
       if (r.error) return this._lose(r.error === 'stale' ? 'moved' : r.error);
       const n = h.lent.n;
       Object.assign(h, { lent: null, seq: r.seq, dead: r.dead === true, dirty: false, due: null, stuck: null, unsure: false });
+      if (Number.isSafeInteger(r.svc)) h.svc = r.svc;
       if (!h.dead) {
         h.save = r.save ?? null;
         h.summary = r.summary ?? h.summary;

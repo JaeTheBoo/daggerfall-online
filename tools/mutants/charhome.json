@@ -31,8 +31,8 @@
   {
     "name": "VAULT-PEEK-epoch-unasked",
     "file": "server-account/src/vault.js",
-    "old": "'SELECT lease, rez_lease, dead_at, seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease_epoch = ?3',",
-    "new": "'SELECT lease, rez_lease, dead_at, seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND ?3 = ?3',",
+    "old": "'SELECT lease, rez_lease, dead_at, seq, svc_seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease_epoch = ?3',",
+    "new": "'SELECT lease, rez_lease, dead_at, seq, svc_seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND ?3 = ?3',",
     "tests": [
       "test/server/vault_lease.test.js"
     ]

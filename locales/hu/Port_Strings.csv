@@ -2893,6 +2893,7 @@ realm.act.refused,"A birodalom elutasította ezt a változtatást. Próbáld új
 realm.act.waiting,"A birodalom még nem válaszolt."
 realm.home.inLine,"Sok játékos jelentkezik be. Sorban állsz."
 realm.home.inLinePlace,"Sok játékos jelentkezik be. A helyed a sorban: {n}."
+realm.home.tabSave,"A birodalom mostantól a saját szerverén menti ezt a karaktert. A játék ott nyitja meg újra, a legutóbbi mentéseddel."
 realm.private,"Privát szerveren vagy. Ha online karaktert szeretnél hozni, előbb használd rajta a „Másolás offline” lehetőséget, majd töltsd be a másolatot. Az online karaktered változatlan marad."
 realm.roll.stopped,"A birodalom ebben a munkamenetben nem hallja a céhekkel való állásodat. Amit most szerzel, a mentésedben marad, és a birodalom akkor veszi át, amikor legközelebb online játszol ezzel a karakterrel."
 realm.stranded,"Ez az eszköz megőrizte ennek a karakternek egy mentését, amely nem jutott el a birodalomba, és a karaktert azóta máshol játszották. Ez a mentés olyan előrehaladást tartalmazhat, amely most nincs meg neked. Félre van téve ezen az eszközön, és nem játszható."

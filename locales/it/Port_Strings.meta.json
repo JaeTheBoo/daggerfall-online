@@ -37464,6 +37464,11 @@
   "tr": "08dbbc280862",
   "by": "claude-in-session"
  },
+ "realm.home.tabSave": {
+  "en": "09a49c8fee5e",
+  "tr": "95023d8adf36",
+  "by": "claude-in-session"
+ },
  "realm.locked.line": {
   "en": "d832224ab72a",
   "tr": "b841b4890edc",
@@ -37517,11 +37522,6 @@
  "realm.stranded": {
   "en": "0c41402dad0b",
   "tr": "6c1ee0298f08",
-  "by": "claude-in-session"
- },
- "realm.strandedHome": {
-  "en": "3e71d13f0e73",
-  "tr": "369b1507cf34",
   "by": "claude-in-session"
  },
  "realm.strandedWayBack": {
