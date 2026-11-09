@@ -1,15 +1,20 @@
 // What the game server sees a seat's character do, for the character's home (server/src/characterHome.js, through
 // homeFeed.js on the main thread): the skill uses it counts as the page counts them, each kill and each death. A melee
-// blow it took and every loose count the weapon's skill and Critical Strike (src/scenes/hostCombat.js tallySwingSkills).
-// A foe's attack that reaches the seat counts Dodging, and a cast counts the school of each of its effects. The
-// replayed body counts its jumps, a use each quarter second it runs, and one each game minute it swims
-// (src/systems/worldTick.js). Uses gather on the seat and go at most once a USES_SEND_MS; a kill or a death goes at
-// once. A seat with no realm character, or a server with no home feed, counts nothing.
-import { SKILLS } from '../../src/systems/skills.js';
+// blow it took and every loose count the weapon's skill and Critical Strike (src/scenes/hostCombat.js tallySwingSkills),
+// and one from behind counts Backstabbing. A foe's attack that reaches the seat counts Dodging, and a cast counts the
+// school of each of its effects. The replayed body counts its jumps, a use each quarter second it runs, and one each
+// game minute it swims (src/systems/worldTick.js). Each use is weighed by the page's own rule (skills.js
+// skillUseGain). Uses gather on the seat and go at most once a USES_SEND_MS; a kill or a death goes at once. A seat
+// with no realm character, or a server with no home feed, counts nothing.
+import { SKILLS, skillUseGain } from '../../src/systems/skills.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { EFFECT_COST_TABLE, castSchool } from '../../src/systems/spellcost.js';
 import { attackSkillOf } from '../../src/scenes/hostCombat.js';
 import { OWN_USES_MAX } from '../../src/net/realm/ownedFields.js';
+import { noteSkillChallenge } from '../../src/systems/skillSoftcap.js';
+import { refreshMentor, refreshPupil } from '../../src/systems/mentorMode.js';
+import { backstabCounts } from '../../src/systems/skillUses.js';
+import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -17,53 +22,138 @@ export const USES_SEND_MS = 1000;
 const RUN_USE_S = 0.25;
 
 /**
+ * What the page's tally rule reads of a seat: its sheet's skills and masteries, online, the mentor and pupil levels
+ * the room's other seats give it, and the tally's own carries (the fractions, the spam counter, the last challenge,
+ * the ground covered). The carries and the mentor's levels stay off the sheet, which the seat's blows are rolled on.
+ */
+export class SeatTally {
+  constructor(/** @type {any} */ seat) {
+    this.seat = seat;
+    this._online = true;
+    /** @type {any} */
+    this._pupil = null;
+    /** @type {any} */
+    this._mentor = null;
+    /** @type {any} */
+    this._odometer = null;
+  }
+  get skills() {
+    return this.seat.sheet?.skills;
+  }
+  get masteredSkills() {
+    return this.seat.sheet?.masteredSkills;
+  }
+  get career() {
+    return this.seat.sheet?.career;
+  }
+  get level() {
+    return this.seat.level ?? this.seat.sheet?.level ?? 1;
+  }
+  get stats() {
+    return this.seat.sheet?.stats;
+  }
+  get maxHealth() {
+    return this.seat.sheet?.maxHealth;
+  }
+  get rawMaxHealth() {
+    return this.seat.sheet?.rawMaxHealth;
+  }
+  get evenHp() {
+    return this.seat.sheet?.evenHp;
+  }
+}
+
+/**
  * Opens the seat's count when its room table sends events (`onEvent`) and the seat plays a realm character.
  * @param {any} seat @param {((ev: object) => void) | null} onEvent
  */
 export function openSeatEvents(seat, onEvent) {
-  seat.events = onEvent && seat.ci ? { onEvent, uses: new Map(), sentMs: -Infinity, runS: 0, swimMin: 0 } : null;
+  seat.events =
+    onEvent && seat.ci
+      ? { onEvent, uses: new Map(), sentMs: -Infinity, runS: 0, swimMin: 0, tally: new SeatTally(seat), partners: [], stealthMin: null }
+      : null;
 }
 
-/** `n` uses of skill `skill` by the seat. */
-export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n = 1) {
+/**
+ * `n` uses of skill `skill` by the seat, weighed as the page weighs them: a pupil's factor below 100, and past 100
+ * the foe's challenge and the spam counter, or the ground covered for a `movement` use. `nowMs` is the server's clock.
+ */
+export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n = 1, movement = false, nowMs = performance.now()) {
   const e = seat?.events;
   if (!e || !(n > 0)) return;
-  e.uses.set(skill, (e.uses.get(skill) ?? 0) + n);
+  const whole = skillUseGain(e.tally, skill, n, movement, nowMs);
+  if (whole > 0) e.uses.set(skill, (e.uses.get(skill) ?? 0) + whole);
+}
+
+/** The seat traded a blow or a spell with foe entity `foe`: its uses past 100 are weighed by that foe for a while. */
+export function noteChallenge(/** @type {any} */ seat, /** @type {any} */ foe, nowMs = performance.now()) {
+  const e = seat?.events;
+  if (e && foe) noteSkillChallenge(e.tally, foe, nowMs);
 }
 
 /** A blow or a loose the server took: the weapon's skill, Hand-to-Hand with none, and Critical Strike. */
-export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon) {
+export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon, nowMs = performance.now()) {
   if (!seat?.events) return;
-  tallyUse(seat, attackSkillOf(weapon));
-  tallyUse(seat, SKILLS.CriticalStrike);
+  tallyUse(seat, attackSkillOf(weapon), 1, false, nowMs);
+  tallyUse(seat, SKILLS.CriticalStrike, 1, false, nowMs);
+}
+
+/** Whether foe `f` faces away from the seat's body, by the page's test (enemyMotor.js isBackFacing). */
+export function seatBehind(/** @type {any} */ seat, /** @type {any} */ f) {
+  const feet = seat?.shadow?.motor?.pos;
+  return !!feet && isBackFacing(f.ai.yaw, f.ai.feet, feet);
+}
+
+/** A blow the server took on foe `f`, from behind when `behind`: Backstabbing by the page's rule (hostCombat.js). */
+export function tallyBackstab(/** @type {any} */ seat, /** @type {boolean} */ behind, /** @type {any} */ f, nowMs = performance.now()) {
+  if (backstabCounts(behind, f)) tallyUse(seat, SKILLS.Backstabbing, 1, false, nowMs);
 }
 
 /** A foe's blow in reach of the seat, or its shaft on the seat, hit or miss (dungeonContext.js, foeShaft.js). */
-export const tallyDodge = (/** @type {any} */ seat) => tallyUse(seat, SKILLS.Dodging);
+export const tallyDodge = (/** @type {any} */ seat, nowMs = performance.now()) => tallyUse(seat, SKILLS.Dodging, 1, false, nowMs);
 
 /** A cast the server took: each effect the cost table knows counts its school (hostMagic.js tallyCastSkills). */
-export function tallyCast(/** @type {any} */ seat, /** @type {any} */ spell) {
+export function tallyCast(/** @type {any} */ seat, /** @type {any} */ spell, nowMs = performance.now()) {
   if (!seat?.events) return;
   for (const e of spell?.effects ?? []) {
     if (!(e?.type >= 0) || !EFFECT_COST_TABLE[`${e.type},${e.subType & 0xff}`]) continue;
-    tallyUse(seat, castSchool(seat.sheet, spell, e));
+    tallyUse(seat, castSchool(seat.sheet, spell, e), 1, false, nowMs);
+  }
+}
+
+/**
+ * Mentor mode for each counted seat, from the levels of the room's other seats, as the page's refreshMentor and
+ * refreshPupil take its partners' (mentorMode.js). The server keeps no party, so every seat in the room is a partner.
+ * @param {Map<string, any>} players
+ */
+export function mentorSeats(players) {
+  for (const seat of players.values()) {
+    const e = seat?.events;
+    if (!e) continue;
+    const levels = e.partners;
+    levels.length = 0;
+    for (const other of players.values()) if (other !== seat && Number.isFinite(other?.level)) levels.push(other.level);
+    refreshMentor(e.tally, levels);
+    refreshPupil(e.tally, levels);
   }
 }
 
 /**
  * One replayed step of the seat's body (shadow.js), `dt` seconds of it: a jump it started, its run, its swim.
- * @param {any} seat @param {{ jumped?: boolean, isRunning?: boolean, swimming?: boolean }} m @param {number} dt
+ * @param {any} seat @param {{ jumped?: boolean, isRunning?: boolean, swimming?: boolean, odometer?: any }} m @param {number} dt
  */
 export function tallyMotion(seat, m, dt) {
   const e = seat?.events;
   if (!e || !(dt > 0)) return;
-  if (m.jumped) tallyUse(seat, SKILLS.Jumping);
+  // Past 100 a motion's use counts the ground the replayed body covered, as the page's counts its own motor's.
+  e.tally._odometer = m.odometer ?? null;
+  if (m.jumped) tallyUse(seat, SKILLS.Jumping, 1, true);
   if (m.isRunning) {
     e.runS += dt;
     const n = Math.floor(e.runS / RUN_USE_S);
     if (n > 0) {
       e.runS -= n * RUN_USE_S;
-      tallyUse(seat, SKILLS.Running, n);
+      for (let i = 0; i < n; i++) tallyUse(seat, SKILLS.Running, 1, true);
     }
   }
   if (m.swimming) {
@@ -71,7 +161,7 @@ export function tallyMotion(seat, m, dt) {
     const n = Math.floor(e.swimMin);
     if (n > 0) {
       e.swimMin -= n;
-      tallyUse(seat, SKILLS.Swimming, n);
+      for (let i = 0; i < n; i++) tallyUse(seat, SKILLS.Swimming, 1, true);
     }
   }
 }

@@ -7,7 +7,7 @@ import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { tickTactics } from '../../src/ai/tacticsClock.js';
 import { tickBossClock } from '../../src/systems/bossTraits.js';
 import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
-import { sendUses } from './seatEvents.js';
+import { sendUses, mentorSeats, USES_SEND_MS } from './seatEvents.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -38,6 +38,8 @@ export class Room {
     this.foes = null;
     /** What the room kept at its last drop, for its foes to take back (roomKeep.js). */
     this.kept = null;
+    /** When the seats' mentor levels were last read (seatEvents.js mentorSeats). */
+    this.mentoredMs = -Infinity;
   }
 
   /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order.
@@ -50,6 +52,10 @@ export class Room {
     }
     if (this.foes) this.stepFoes(nowMs);
     this.level?.actions?.update(SIM_TICK_MS / 1000);
+    if (nowMs - this.mentoredMs >= USES_SEND_MS) {
+      this.mentoredMs = nowMs;
+      mentorSeats(this.players);
+    }
     for (const player of this.players.values()) if (player.events) sendUses(player, nowMs);
   }
 

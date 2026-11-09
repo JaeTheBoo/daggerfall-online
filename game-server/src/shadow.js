@@ -269,6 +269,8 @@ export class MovementShadow {
       return;
     }
     this.waiting = false;
+    // The hand the client says it holds sheathed, for a language check (seatSenses.js): any player may sheathe it.
+    this.sheathed = b.sheathed === true;
     if (b.frames.length) this.yaw = b.frames[b.frames.length - 1][1];
     if (b.anchor && this.level.interior) this._turn(b.turn, b.pos);
     if (!this.anchored || b.free || b.anchor) {
