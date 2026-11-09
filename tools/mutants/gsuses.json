@@ -2388,5 +2388,32 @@
     "tests": [
       "test/net/ownseats.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-pair-credit-floor-unread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (!takeSwingCredit(c.swing, nowMs, swingFloorOf(seat.sheet))) return decline(seat, 'swings past the swing floor');",
+    "new": "  if (!takeSwingCredit(c.swing, nowMs)) return decline(seat, 'swings past the swing floor');",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pair-floor-unread",
+    "file": "game-server/src/seatHands.js",
+    "old": "  if (s === undefined) floors.set(sheet, (s = holdsPair(sheet) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S));",
+    "new": "  if (s === undefined) floors.set(sheet, (s = SWING_FLOOR_S));",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pair-blow-floor-unread",
+    "file": "game-server/src/foes.js",
+    "old": "      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);",
+    "new": "      if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);",
+    "tests": [
+      "test/server/gameserver_foes.test.js"
+    ]
   }
 ]

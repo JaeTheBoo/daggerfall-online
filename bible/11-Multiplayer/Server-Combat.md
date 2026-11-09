@@ -115,7 +115,8 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   its last `TRAIL_TICKS` ticks, since a client strikes the puppet it sees, which trails the server's foe.
 - **The line.** A ray at chest height from the body to that place must meet no wall.
 - **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
-  `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows.
+  `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
+  `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
 and its right hand's weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
@@ -1249,7 +1250,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. **Departure** for detection: a foe finds its seat in sight or within 25 m, through walls, with no Stealth roll (Open). |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
-| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
+| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. |
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised or the stock sheet (The seat's sheet). |
 | A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with Strength, Agility and Luck of 50, the other attributes 0 and no armour. The hello's claim may lower it, and its weapon stands at Iron within the signed arms. A judged character whose read is refused stands on the stock sheet at level 1. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |

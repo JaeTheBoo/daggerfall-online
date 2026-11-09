@@ -357,9 +357,10 @@ character held in the room.
 
 **The credit.** A seat earns only what the page's own rules allow, and the server declines the credit, never the act.
 A swing earns one credit each `SWING_FLOOR_S` across all its foes, melee and bow alike, with two banked for the two
-hands (`src/net/refereeUses.js` `takeSwingCredit`). The hits of one swing on several foes in one step count once. A
-jump earns one each `JUMP_FLOOR_S` of replay, two banked (`src/systems/skillUses.js` `paceJump`), and the page paces
-its own jumps the same way. A loose earns only from the record's own bow, on a round it spent. An item's cast earns
+hands (`src/net/refereeUses.js` `takeSwingCredit`). A record that holds a pair earns one each `SWING_PAIR_FLOOR_S`,
+the pace of the page's flurry (`game-server/src/seatHands.js`). The hits of one swing on several foes in one step
+count once. A jump earns one each `JUMP_FLOOR_S` of replay, two banked (`src/systems/skillUses.js` `paceJump`), and
+the page paces its own jumps the same way. A loose earns only from the record's own bow, on a round it spent. An item's cast earns
 only within its piece's condition. Under `GS_VITALS=enforce` a seat out of the fight earns none. Each refusal is
 logged once a seat: `uses: <name> in <room> earned no credit for <why>`.
 

@@ -16,6 +16,7 @@ import { backstabCounts, paceJump, JUMP_CREDIT_BANK } from '../../src/systems/sk
 import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { isMasteredSkill } from '../../src/systems/masterSkills.js';
 import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js';
+import { swingFloorOf } from './seatHands.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -237,6 +238,7 @@ export function noteChallenge(/** @type {any} */ seat, /** @type {any} */ f, now
 /**
  * A blow or a loose the server took: the weapon's skill, Hand-to-Hand with none, and Critical Strike. The seat earns one
  * credit a SWING_FLOOR_S across all its foes, melee and bow alike, two banked; past it the blow lands and earns none.
+ * A record holding a pair earns one a SWING_PAIR_FLOOR_S, the pace of the page's flurry (seatHands.js).
  * The hits of a swing that reaches several foes come in one step, and the page counts that swing once: so does this.
  * A swing that counted a use is one of the batch's `sw`, the credits the home draws from its own bank.
  */
@@ -244,7 +246,7 @@ export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon, n
   const c = seat?.events?.carry;
   if (!c || c.swungAt === nowMs) return;
   c.swungAt = nowMs;
-  if (!takeSwingCredit(c.swing, nowMs)) return decline(seat, 'swings past the swing floor');
+  if (!takeSwingCredit(c.swing, nowMs, swingFloorOf(seat.sheet))) return decline(seat, 'swings past the swing floor');
   const got = tallyUse(seat, attackSkillOf(weapon), 1, false, nowMs) + tallyUse(seat, SKILLS.CriticalStrike, 1, false, nowMs);
   if (got > 0) seat.events.sw++;
 }

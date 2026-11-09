@@ -12,10 +12,7 @@ import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueB
 import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
 import { techniqueLineOf } from '../../src/systems/loot/lootRarity.js';
 import { SIGNATURE_TECHNIQUES, signatureFor } from '../../src/systems/martialPaths.js';
-import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
-import { isShieldTemplate } from '../../src/systems/armorMaterials.js';
-import { handDesc } from '../../src/combat/playerWeapon.js';
-import { handsModeOf, HANDS_MODE } from '../../src/combat/twoHands/handsLaw.js';
+import { holdsPair } from './seatHands.js';
 import { bowFastDamage, bowFastStacks, bowKindOf } from '../../src/combat/bowBloom.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -94,19 +91,6 @@ export function realRoundsOf(items, bow) {
 
 /** The key a seat's shot clocks are kept by: its account and its record's character, or its account alone. */
 const shotKeyOf = (seat) => (seat.account == null ? seat : `${seat.account}\n${seat.ci ?? ''}`);
-
-/** Whether a record's sheet holds a pair, a weapon in each hand, as the two-hands law reads its hands. */
-function holdsPair(sheet) {
-  try {
-    const table = equipTableOf(sheet);
-    const right = table?.[EQUIP_SLOTS.RightHand] ?? null;
-    const left = table?.[EQUIP_SLOTS.LeftHand] ?? null;
-    if (!right || !left || isShieldTemplate(left.templateIndex)) return false;
-    return handsModeOf({ right: handDesc(right), left: handDesc(left) }) === HANDS_MODE.Dual;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The technique a seat's loose may be, by the client's technique key: the line on the bow (techniqueLineOf), or the
