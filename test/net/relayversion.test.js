@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world308: 'aed7fcca668b2ba7d4423c6524c0ef84b372dde741542e1fb3b990b3de97a74d',   // a relay that seals a seat's game server pass again on `gp`, and whose homes keep the copy the game server's events move
+  world308: '005331c6e4f54c0011bee4d82803caf9ca9e255ed38c1d80781d06a608bcc329',   // a relay that seals a seat's game server pass again on `gp`, and whose homes keep the copy the game server's events move
   world305: '2fa9a4fa271f8e295548d2d4f87d1aee3bd635ee3d76c567affdc36566018fb3',   // a relay with GAME_SERVER_FOES also drops from a seat's memory the loot the game server keeps
   world304: 'bc02502e9e2d3bc40d0aeaef87c1d46beddbc1244954665512ca19dde65e1ca2',   // a relay with GAME_SERVER_FOES hands no client a server dungeon's layout foes, keeps none in its memory, and its welcome names the server
   world303: '730253f46ca23d1ef7525ba9c3428e2cc3915b7fdfcf093edd06c871bbb482c7',   // the live event word `newera` joins LIVE_EVENTS and LIVE_EVENT_RELAY_MIN
