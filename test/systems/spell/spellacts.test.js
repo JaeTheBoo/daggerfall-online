@@ -376,7 +376,8 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
   const answer = () => { for (const f of asked.splice(0)) f(); };
   setActHome({ act: (k, a, settle) => new Promise((resolve) => { asked.push(() => resolve(home.act(k, a, settle))); }) });
   let checkpoints = 0;
-  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
+  // a checkpoint that lands moves the last save, which is how the clock knows its ask got past the gate
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000 + checkpoints, say: () => {}, now: () => 1000 });
   clock.frame(1000);   // an ask an earlier test left
   checkpoints = 0;
   try {
@@ -428,7 +429,8 @@ test('spell acts: a sale the realm answers late holds the book until it lands, a
     return Promise.resolve(settle({ ok: false, why: 'timeout' }, false));
   } });
   let checkpoints = 0;
-  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
+  // a checkpoint that lands moves the last save, which is how the clock knows its ask got past the gate
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000 + checkpoints, say: () => {}, now: () => 1000 });
   clock.frame(1000);   // an ask an earlier test left
   checkpoints = 0;
   try {
