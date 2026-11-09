@@ -11,7 +11,7 @@ import { forgeBowArchive, forgeBowLayerOf } from '../../systems/studioArt/forgeB
 import { forgeStaffArchive, forgeStaffLayerOf } from '../../systems/studioArt/forgeStaffs.js';
 import { forgeCrossbowArchive, forgeCrossbowLayerOf } from '../../systems/studioArt/forgeCrossbows.js';
 import { studioComposes, studioForgeStrips } from '../../systems/studioArt/studioArt.js';
-import { dressedLook, dressedArchive, forgetDressed } from '../../systems/studioArt/forgeDressed.js';
+import { dressedLook, dressedArchive, forgetDressed, setFoeHolds, wornByPeople } from '../../systems/studioArt/forgeDressed.js';
 import { forgeMovesArchive, isDressedArchive } from '../../systems/studioArt/forgeMoves.js';
 import { forgeRaceOf } from '../../systems/studioArt/forgeRaces.js';
 import { addVendorTextures, releaseVendorArchive } from '../../systems/textureReplacement.js';
@@ -64,10 +64,12 @@ const holders = (/** @type {Map<number, Map<any, number>>} */ of, /** @type {num
   if (!of.has(archive)) of.set(archive, new Map());
   return /** @type {Map<any, number>} */ (of.get(archive));
 };
+setFoeHolds((archive) => !!BATCHES.get(archive)?.size || !!STANDING.get(archive)?.size);
 
 /**
- * Let go of the pictures of every dressed look no living billboard draws and no foe is loading to stand. A street's
- * foes are nearly all dressed apart, so a look kept for good was 13 MB a foe that ever stood.
+ * Let go of the pictures of every dressed look no living billboard draws, no foe is loading to stand and no person
+ * wears (forgeDressed.js holdDressed). A street's foes are nearly all dressed apart, so a look kept for good was 13 MB
+ * a foe that ever stood.
  * @param {(archive: number) => any} [forget]
  */
 export function sweepDressed(forget = (archive) => forgetDressed(archive, releaseVendorArchive)) {
@@ -76,7 +78,7 @@ export function sweepDressed(forget = (archive) => forgetDressed(archive, releas
     const batches = BATCHES.get(archive), standing = STANDING.get(archive);
     for (const batch of batches?.keys() ?? []) if (batch._dead || DRESSING.get(batch) !== archive) batches?.delete(batch);
     for (const [entity, since] of standing ?? []) if (now - since > STAND_MS || LOADED.get(entity) !== archive) standing?.delete(entity);
-    if (batches?.size || standing?.size) continue;
+    if (batches?.size || standing?.size || wornByPeople(archive)) continue;
     BATCHES.delete(archive);
     STANDING.delete(archive);
     forget(archive);
@@ -172,5 +174,5 @@ export function puppetGear(foe, record, getTexture, { composes = studioComposes,
   dressBatch(foe.batch, foe.entity, getTexture, composes, (/** @type {number} */ base, /** @type {any} */ e) => dress(base, e, foe._mwWornWire));
 }
 
-/** Whether `archive` is a dressed look's that some billboard or stand still holds (tests). @param {number} archive */
-export const dressedHeld = (archive) => isDressedArchive(archive) && (!!BATCHES.get(archive)?.size || !!STANDING.get(archive)?.size);
+/** Whether `archive` is a dressed look's that some billboard, stand or person still holds (tests). @param {number} archive */
+export const dressedHeld = (archive) => isDressedArchive(archive) && (!!BATCHES.get(archive)?.size || !!STANDING.get(archive)?.size || wornByPeople(archive));

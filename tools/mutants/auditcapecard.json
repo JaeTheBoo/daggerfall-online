@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-CAPECARD-A1-a-class-sprite-turned-to-the-listener",
     "file": "src/net/remotePlayers.js",
-    "old": "this._syncMobilePeer(peer, bundle, toScene, dt, view ?? eye, veil);",
-    "new": "this._syncMobilePeer(peer, bundle, toScene, dt, eye, veil);",
+    "old": "this._syncMobilePeer(peer, drawn, toScene, dt, view ?? eye, veil);",
+    "new": "this._syncMobilePeer(peer, drawn, toScene, dt, eye, veil);",
     "tests": [
       "test/render/auditcapecard.test.js"
     ]

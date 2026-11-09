@@ -14,6 +14,7 @@ import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
+import { releaseVendorArchive } from '../textureReplacement.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
@@ -172,5 +173,33 @@ export function forgetDressed(archive, release) {
   return release(archive) + release(archive + 1);
 }
 
+/** The people drawn in a dressed look - the player's own sprite, another player's - each with the archives it holds. */
+const PEOPLE = new Map();
+/** Whether a foe's billboard or stand still holds an archive: characters/enemy/foeWeapon.js answers once it loads. */
+let foesHold = (/** @type {number} */ archive) => archive < 0;
+
+/** Who answers whether a foe holds an archive (foeWeapon.js). @param {(archive: number) => boolean} test */
+export function setFoeHolds(test) { foesHold = test; }
+
+/** Whether some person draws or composes `archive`. @param {number} archive */
+export function wornByPeople(archive) {
+  for (const held of PEOPLE.values()) if (held.has(archive)) return true;
+  return false;
+}
+
+/**
+ * Hold the dressed archives `holder` draws or composes; none lets go of them all. A person's look stays on screen
+ * after its foes are gone, so the foes' sweep keeps it (foeWeapon.js sweepDressed). One let go that no person and no
+ * foe holds lets its pictures go at once; one a foe holds is left to the foes' sweep.
+ * @param {any} holder @param {Iterable<number | null | undefined>} [archives] @param {(archive: number) => number} [release]
+ */
+export function holdDressed(holder, archives = [], release = releaseVendorArchive) {
+  const was = PEOPLE.get(holder);
+  const now = new Set([...archives].filter((archive) => isDressedArchive(archive)));
+  if (now.size) PEOPLE.set(holder, now);
+  else PEOPLE.delete(holder);
+  for (const archive of was ?? []) if (!now.has(archive) && !wornByPeople(archive) && !foesHold(archive)) forgetDressed(archive, release);
+}
+
 /** Forget every dressed look (tests). */
-export function _resetDressed() { dressed.clear(); forgotten.clear(); }
+export function _resetDressed() { dressed.clear(); forgotten.clear(); PEOPLE.clear(); }

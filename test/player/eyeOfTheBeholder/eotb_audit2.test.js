@@ -592,7 +592,8 @@ test('EOTB-FLIP: the body\'s decode is the dropped torch\'s door - decodePng, th
   // PIN MOVED (PROFILE-SLOTS): the door is eotbSprite.js's, the body's (and the profile's stage's) one decode
   const body = rd('src/player/eyeOfTheBeholder/eotbSprite.js');
   assert.match(rd('src/player/eyeOfTheBeholder/eotbBody.js'), /decode = decodeSprite/);
-  assert.match(body, /export async function decodeSprite\(url\) \{\s*(?:if \(isLayeredKey\(url\)\)[^\n]*\s*)?return worldOrderColors\(await decodeServedPng\(url\), \{ owned: true \}\);[^\n]*\s*\}/,
+  // a worn-armour key and a dressed one (the texture door's composed picture, no PNG) each have an arm of their own
+  assert.match(body, /export async function decodeSprite\(url\) \{\s*(?:if \(isLayeredKey\(url\)\)[^\n]*\s*)?(?:if \(isDressedSpriteKey\(url\)\) return decodeDressedSprite\(url\);\s*)?return worldOrderColors\(await decodeServedPng\(url\), \{ owned: true \}\);[^\n]*\s*\}/,
     'FIRST-VISIT: the decode workers\' fetch and decode (vanillaEnhancedPack.js decodeServedPng - decodePng\'s own, off this thread), then worldOrderColors');
   assert.ok(!/getImageData|new Image\(|OffscreenCanvas/.test(body + rd('src/player/eyeOfTheBeholder/eotbBody.js')), 'no canvas door of its own');
   assert.match(rd('src/player/eyeOfTheBeholder/eotbSprite.js'), /import \{ toColor32, toColor32OrderInPlace \} from '\.\.\/\.\.\/formats\/color32Order\.js';/, 'the converter is the tree\'s (PERF-PEERS5: its in-place twin beside it)');

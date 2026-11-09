@@ -386,6 +386,18 @@ Its sprite is dressed off the kit its owner streams (`lw`, read by `foeBodies.js
 its owner's sprite was seeded by, so it is the same person in the same clothes (`puppetGear`). A new kit, or a new
 weapon (`w`), dresses it again. Until the kit comes it draws its class look.
 
+### The players
+
+The players are dressed as a foe is, with the forge's art on (`src/systems/studioArt/forgePeople.js`). A person is drawn
+on the class body whose records fit their right hand: the Archer's for a bow or a crossbow, the Mage's for a staff,
+the Warrior's for anything else (`personClassOf`). It is that class's archive in the person's own body, in their race
+and in each piece they wear (`personArchive`). DFU draws no player in the world, so this is the game's own.
+
+My own sprite wears my kit as drawn: a hidden cloak is not worn (`eotbBody.js` `playerPerson`). Another player wears
+the kit their look carries (`src/net/peer/peerDress.js`, `peerStubEntity`), as a walker or a class sprite. A beast form
+and a rider keep their own sprites. Each look is composed whole before it is drawn (`createDressing`), and the look
+before it stands until then. Where no look is whole, or the art is off, the sprite is drawn as before.
+
 ### Memory
 
 Every picture the forge composes is registered `readOnly`, as DFU imports a mobile's pictures
