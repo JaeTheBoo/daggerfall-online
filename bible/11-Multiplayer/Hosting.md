@@ -308,9 +308,15 @@ A deaf bot seats its character again elsewhere and never answers the close, then
 seat must have left at once and read none of the blows (`deaf-seat`). Another picks a locked chest, naming more snaps
 than its lockpicks, then seats its character again in the room and picks the chest again. The snaps past its
 lockpicks and the second pick must earn nothing, each declined and logged (`repick-reseat`). It needs a dungeon with a
-locked chest or crate; the cemetery has none, so there the row is skipped and passes. A third swings past its bank, a
-step apart so that each is its own swing, seats its character again in the room, then swings at an honest pace. The new seat must be welcomed once its
+locked chest or crate; the cemetery has none, so there the row is skipped and passes. A third swings past its swing
+credit, seats its character again in the room, then swings at an honest pace. The new seat must be welcomed once its
 carries come back, and only the first seat may decline a swing (`reseat-swings`).
+
+A bot swings past its swing credit (`credit-floor`, and the first seat of `reseat-swings`) with a blow and two loosed
+shafts. Each goes on the server's answer to the one before: its round trip comes back, then the next foes frame. So
+the room has stepped, and counts each as its own swing. The foes frames' clock (`tm`) bounds the three on the server's
+own time. A round past one swing floor there is tried again once the credit is whole, and the row says each round's
+bound.
 
 One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
 second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs it. The third says the

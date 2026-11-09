@@ -696,6 +696,41 @@ test("home practice: a pupil the relay vouches for goes at the pupil's pace, unt
   assert.equal(runUses(JSON.parse(home.held.save)), base + 288 + 240, 'and the plain pace with no mentor');
 });
 
+test("home practice: with no seat that plays it, a pupil goes at the pupil's pace while the room its page names says a mentor stands by; a seat that plays wins (mutants: the checkpoint's ask; the room's word unread)", async () => {
+  const { env, player, hello } = await stood();
+  const asks = [];
+  env.ROOMS = {
+    idFromName: (n) => n,
+    get: (id) => ({
+      fetch: async (req) => {
+        asks.push([id, await req.json()]);
+        return Response.json({ ok: true, here: true, pl: 1, ml: 20 });
+      },
+    }),
+  };
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  const ckIn = (n, save, room) =>
+    Promise.all(
+      framesOf({ t: 'ck', n, summary: null, ...room }, JSON.stringify({ ...save, [HOME_STAMP_FIELD]: `${'ab'.repeat(8)}.${n}` })).map((f) =>
+        home.webSocketMessage(ws, JSON.stringify(f)),
+      ),
+    );
+  skew += 60_000;
+  await ckIn(1, pageSave(a, base + 288, 0, { practice: { [RUN]: 288 } }), { wr: 'interior:m5.3' });
+  assert.deepEqual(asks, [['interior:m5.3', { ci: a.character, wr: 'interior:m5.3' }]], 'the room the page names, asked once');
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 288, "a minute's runs at the pupil's factor");
+  // a game server's seat reads the record and plays the character: its own word wins, and it says no mentor
+  home.held.owned.seat = { n: P, at: 0 };
+  home.held.owned.heard = Date.now();
+  skew += 60_000;
+  home.held.owned.heard = Date.now();
+  await ckIn(2, pageSave(a, base + 576, 0, { practice: { [RUN]: 576 } }), { wr: 'interior:m5.3' });
+  assert.equal(asks.length, 1, 'no ask while a seat plays');
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 288 + 240, 'the plain pace');
+});
+
 test('home folds: with nothing waiting and the clock as the save holds it, a fold reads no save (mutants: the parse)', async () => {
   const { player, hello, ck } = await stood();
   const a = await player('Aldric');

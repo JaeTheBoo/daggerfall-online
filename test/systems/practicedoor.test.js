@@ -1,7 +1,7 @@
 // The page's door for the skills the server holds (src/systems/practiceDoor.js): through a home its tally of one
 // counts in `practice`, which the save carries and never lowers; in a room the game server runs, the server counts
-// the run, the swim, the jump and Stealth, so the page tallies none of them. The world tick's run stops on a climb,
-// and a journey's swim counts its real minutes, as its run does.
+// the run, the swim, the jump and Stealth, so the page tallies none of them, and a Stealth check of its own goes to
+// the server. The world tick's run stops on a climb, and a journey's swim counts its real minutes, as its run does.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +10,12 @@ import {
   setPracticeHome,
   setPracticeServed,
   setPracticeFree,
+  setPracticeRoom,
+  practiceRoom,
   servedCounts,
   practiceSaved,
 } from '../../src/systems/practiceDoor.js';
+import { startGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { tickPlayerMinutes } from '../../src/systems/worldTick.js';
 import { setTimeScale } from '../../src/systems/timeScale.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
@@ -89,6 +92,31 @@ test('practice door: in a served room a batch the page sends free is never stepp
   }
 });
 
+test('practice door: in a served room a Stealth check the page makes goes to the server, one frame a check, and no motion does (mutants: sneak unsent)', () => {
+  const e = fresh();
+  const told = [];
+  setPracticeHome(true);
+  setPracticeServed(() => true, () => told.push('sneak'));
+  try {
+    for (const id of [RUN, SWIM, SKILLS.Jumping]) tallySkill(e, id, 1);
+    assert.deepEqual(told, [], 'the server replays the motion itself');
+    tallySkill(e, STEALTH, 1);
+    tallySkill(e, STEALTH, 1);
+    assert.deepEqual(told, ['sneak', 'sneak']);
+    assert.deepEqual([e.skillUses[STEALTH], e.practice], [0, undefined], 'the page counts and claims none');
+    setPracticeServed(() => false, () => told.push('sneak'));
+    tallySkill(e, STEALTH, 1);
+    assert.equal(told.length, 2, 'outside a served room nothing goes up');
+    assert.ok(e.skillUses[STEALTH] > 0, 'and the page counts its own');
+    setPracticeServed(() => true);
+    tallySkill(e, STEALTH, 1);
+    assert.equal(told.length, 2, 'a door with no server to tell drops it');
+  } finally {
+    setPracticeServed(null);
+    setPracticeHome(false);
+  }
+});
+
 test('practice door: the save carries the practice, whole counts of the paced skills', () => {
   assert.deepEqual(practiceSaved({ [RUN]: 4, [LongBlade]: 2, [CLIMB]: -1 }), { [RUN]: 4 });
   const e = { ...tickEntity(), name: 'Pace', practice: { [RUN]: 7 } };
@@ -119,4 +147,41 @@ test('practice door: a climb begun at a run counts the climb alone, and a journe
   };
   assert.equal(swimmer(1), 12, 'a use each game minute');
   assert.equal(swimmer(4), 3, 'a journey four times as fast: a use each four game minutes');
+});
+
+test("practice door: through a home the page names the cell or the place its open socket stands in, and its layer; nothing else (mutants: the home unread; the socket's state; the room's kind; the layer)", () => {
+  const s = { status: 'open', room: 'world:10,20', layer: 0 };
+  setPracticeRoom(() => s);
+  try {
+    setPracticeHome(false);
+    assert.deepEqual(practiceRoom(), {}, 'no home, no room');
+    setPracticeHome(true);
+    assert.deepEqual(practiceRoom(), { wr: 'world:10,20' }, 'a cell, its own layer');
+    s.layer = 2;
+    assert.deepEqual(practiceRoom(), { wr: 'world:10,20', ly: 2 });
+    s.room = 'interior:m5.3';
+    assert.deepEqual(practiceRoom(), { wr: 'interior:m5.3', ly: 2 }, 'a place');
+    s.status = 'connecting';
+    assert.deepEqual(practiceRoom(), {}, 'a socket not open');
+    s.status = 'open';
+    s.room = 'town:x';
+    assert.deepEqual(practiceRoom(), {}, 'a room no pupil stands in');
+    setPracticeRoom(null);
+    assert.deepEqual(practiceRoom(), {}, 'no session');
+  } finally {
+    setPracticeRoom(null);
+    setPracticeHome(false);
+  }
+});
+
+test('practice door: the world wires the online session as the page starts, with or without a game server (mutants: the session unwired)', () => {
+  const s = { status: 'open', room: 'world:3,4', layer: 0 };
+  setPracticeHome(true);
+  try {
+    startGsShadowHost({}, () => s, null, { url: null, log: () => {} });
+    assert.deepEqual(practiceRoom(), { wr: 'world:3,4' });
+  } finally {
+    setPracticeRoom(null);
+    setPracticeHome(false);
+  }
 });

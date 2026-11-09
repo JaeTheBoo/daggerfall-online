@@ -20,6 +20,7 @@ import { CELL_DIRECTORY, CELL_INTERNAL_TREE, CELL_TREE_KEY, NODE_HEADER, CELL_TE
 import { RELAY_CFG_TTL_MS } from '../../src/net/relayCfg.js';
 import { CELL_MOVED_KEY, CELL_PULLED_KEY } from '../../server/src/cellHandover.js';
 import { tellCell, SEV_INTERNAL_CALL } from '../../server/src/staffEvents.js';
+import { PUPIL_NEAR_PATH } from '../../server/src/pupilNear.js';
 import { RoomMetrics } from '../../server/src/relayScale.js';
 import { loadSql } from '../../tools/relayLoad.mjs';
 import { L0_TREE, seedTree, splitTree, childNodes, nodeHolds } from '../../src/net/cellTree.js';
@@ -305,6 +306,7 @@ test('COST-2 part two A MOVED NODE SENDS ITS CALLER TO THE TREE AGAIN: a socket 
     assert.equal(res?.status, 503);
     assert.equal(res.headers.get(MOVED_HEADER), '1');
     assert.equal((await cellDoors(r.room, PARK_INTERNAL_DROP, new Request(`https://relay.internal${PARK_INTERNAL_DROP}`, { method: 'POST', body: '{}', headers: { [CELL_TELL_HEADER]: '1' } })))?.status, 503, 'the registry\'s drop too');
+    assert.equal((await cellDoors(r.room, PUPIL_NEAR_PATH, new Request(`https://relay.internal${PUPIL_NEAR_PATH}`, { method: 'POST', body: '{}', headers: { [CELL_TELL_HEADER]: '1' } })))?.status, 503, "a home's ask for its pupil too");
     assert.equal(await cellDoors(r.room, '/room/world:25,9', sock('')), null, 'a fixed tree\'s caller: no mark read');
     assert.equal(await cellDoors(r.room, '/room/town:x', sock('1')), null, 'no cell');
     now += MOVED_KEEP_MS;

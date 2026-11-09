@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, gsEvDoor, gsRecDoor, askHome, _resetHomeKey, RELAY_EVS_MAX } from '../../server/src/characterHome.js';
+import { SEAT_QUIET_MS } from '../../src/net/realm/ownSeats.js';
 import { framesOf, GS_REC_PATH, HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
@@ -480,6 +481,36 @@ test("home events: a copy that holds no pupil state says so to the game server's
   feed.push({ ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
   await feed.flush();
   assert.deepEqual(lost, [a.character], "a copy reset while the seat stays: its seat hears it");
+});
+
+test("home events: the pupil state is the playing seat's - a new seat's read ends it, and so does that seat unheard past SEAT_QUIET_MS, as when its game server stopped", async () => {
+  const { env, player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const SEAT_B = '00000000000000bb';
+  const Q = SEAT_QUIET_MS;
+  const read = (n) => home._record(home.held.player, null, { n, at: 1 });
+  const tell = () => askHome(env, a.character, { t: 'rel', evs: [{ ci: a.character, k: 'pupil', pl: 3, ml: 9 }] });
+  const run = (s) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.Running]: 1 }, n: SEAT_B, m: Date.now() });
+  const mentor = () => home._mentor(home.held.owned);
+  await read(SEAT_A);
+  await tell();
+  assert.equal(mentor(), 9, 'the relay vouched for it');
+  await read(SEAT_B);
+  assert.equal(home.held.owned.pupil, null, "a new seat's read: the state was the seat before's");
+  assert.equal((await home._events(P, [run(1)])).pupil, false, 'and its seat has the relay tell it again');
+  await tell();
+  skew += Q - 5000;
+  assert.equal(mentor(), 9, 'heard within the bound');
+  await home._events(P, [run(2)]);
+  skew += Q - 5000;
+  assert.equal(mentor(), 9, 'its use is heard');
+  skew += 6000;
+  assert.equal(mentor(), 0, 'unheard past the bound: a pupil no more');
+  assert.equal(home.held.owned.pupil, null);
+  const r = await home._events(P, [run(3)]);
+  assert.deepEqual([r.applied, r.pupil], [1, false], 'its late uses still fold, and its seat has the relay tell it again');
 });
 
 test('home events: under page a fighting seat\'s copy is stored about once a minute, not once an event, and a home that restarts loses none', async (t) => {

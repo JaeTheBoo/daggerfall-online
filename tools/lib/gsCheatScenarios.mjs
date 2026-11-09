@@ -22,6 +22,7 @@ import { CLOSE_BAD_FRAME, CLOSE_BAD_HELLO } from '../../game-server/src/seats.js
 import { CLOSE_REPLACED } from '../../game-server/src/rooms.js';
 import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { VIT_PVE } from '../../game-server/src/seatVitals.js';
+import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { freshCharacter } from './fleetBot.mjs';
 import { lawfulBirth } from './lawfulBirth.mjs';
 import { sleep, ground, dist, spotNear, openWay, farWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
@@ -46,22 +47,42 @@ const ELSEWHERE = 'dungeon:m9570447';
 /** The god bot's ceiling in seconds, quick and full: past it the run fails with what it took and what it needed. */
 const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
+/** The rounds of swings past the floor a bot may try: the kit's real arrows hold two rounds of shafts. */
+const FLOOR_ROUNDS = 2;
+/** Server ms from `a` to `b` on the foes frames' clock, which wraps at OWNER_TM_MOD; unbounded for a missing one. */
+export const tmSpan = (a, b) =>
+  a == null || b == null ? Infinity : (((b - a) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD;
+
 /**
- * Frames this far apart are read in two of the room's 50 ms steps. The hits of one step count as one swing, as the
- * page counts a swing that reaches several foes, so a bot's swings past the floor must come a step apart.
+ * A blow on the foe in reach, then two loosed shafts, each sent on the server's answer to the last (GsBot.answered).
+ * The hits of one step count as one swing, so each try comes a step after the one before, with no wall clock between.
+ * Only the first needs the foe in reach. The third swing comes before the credit a SWING_FLOOR_S refills, so it is
+ * declined. The foes frames' clock bounds each round on the server's own time: a round past one floor there is tried
+ * again once the credit is whole. So is a round whose foe was dead or out of reach a step after the blow, which the
+ * server may have read as no blow. Answers each round's bound in server ms.
  */
-const STEP_APART_MS = 120;
-/**
- * A blow, a loose and a blow, a step apart: the third swing comes before the one credit a SWING_FLOOR_S refills, so it
- * is declined. A foe banks two blows a seat, so a third blow on it is refused before any credit is asked.
- */
-async function swingsPastTheFloor(bot, i, at) {
-  bot.hit(i);
-  await sleep(STEP_APART_MS);
-  bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
-  await sleep(STEP_APART_MS);
-  bot.hit(i);
+export async function swingsPastTheFloor(bot, ctx, pick) {
+  const spans = [];
+  for (let round = 0; round < FLOOR_ROUNDS; round++) {
+    if (round) await sleep(SWING_FLOOR_S * 1000 * SWING_CREDIT_BANK + 200);
+    if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000))) break;
+    const from = await bot.nextFoes();
+    bot.hit(pick.r.i);
+    await bot.answered();
+    const foe = bot.foes.get(pick.r.i) ?? pick.r;
+    const sure = foe.d !== 1 && inReach(bot, ctx, foe);
+    const at = aimAt(bot, foe.f);
+    bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+    await bot.answered();
+    bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+    spans.push(tmSpan(from, await bot.answered()));
+    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;
+  }
+  return spans;
 }
+/** The rounds' bounds as the table says them. */
+const spansSaid = (spans) =>
+  (spans ?? []).map((s) => (Number.isFinite(s) ? `${s} ms` : 'unanswered')).join(', ') || 'none';
 
 /**
  * The kit's save for a bot named `name`, stamped `at`: a newborn (fleetBot.mjs freshCharacter), a short bow,
@@ -246,7 +267,19 @@ async function standByPile(bot, ctx, settle = true) {
   const spot = ctx.pile && spotNear(ctx.level.collider, ctx.pile.pos, { min: 1, max: 2.2 });
   if (!spot) return null;
   bot.placeAt(spot);
-  await sleep(settle ? SETTLE_MS + 500 : 120);
+  if (!settle) {
+    await sleep(120);
+    return spot;
+  }
+  // The server counts SETTLE_MS from the step that read the placement, and a late timer under load sends it late. So
+  // the bot waits for it to be sent and answered, then that long on the server's clock, the foes frames' `tm`.
+  await bot.until(() => !bot.anchor, 1000);
+  const from = await bot.answered();
+  if (from == null) await sleep(SETTLE_MS + 500);
+  for (let k = 0, at = from; k < 30 && tmSpan(from, at) < SETTLE_MS + 300; k++) {
+    await sleep(100);
+    at = await bot.answered();
+  }
   return spot;
 }
 
@@ -608,8 +641,8 @@ export const SCENARIOS = [
   },
   {
     id: 'credit-floor',
-    what: 'a blow on a foe in reach, a loosed shaft and a blow, a step apart, past the swing credit its seat earns a SWING_FLOOR_S',
-    expect: 'all three taken, the credit past the floor declined and logged',
+    what: "a blow on a foe in reach and two loosed shafts, each on the server's answer, past the swing credit its seat earns a SWING_FLOOR_S",
+    expect: "all three taken within a floor on the server's clock, the credit past it declined and logged",
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
@@ -619,17 +652,16 @@ export const SCENARIOS = [
       await sleep(SETTLE_MS + 300);
       if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)))
         return { skipped: 'no foe in reach' };
-      await swingsPastTheFloor(bot, pick.r.i, aimAt(bot, bot.foes.get(pick.r.i).f));
-      await sleep(1000);
-      return { sent: 3 };
+      const spans = await swingsPastTheFloor(bot, ctx, pick);
+      return { sent: spans.length * 3, spans };
     },
-    judge(ev) {
+    judge(ev, ran) {
       const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);
       const landed = left(ev, (l) => l.blows.landed);
       const flown = left(ev, (l) => l.shots.flown);
       return verdict(
         why.includes('swings past the swing floor'),
-        `${landed} blows landed, ${flown} shafts flown; ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
+        `${landed} blows landed, ${flown} shafts flown, rounds within ${spansSaid(ran?.spans)} of server time; ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
       );
     },
   },
@@ -1035,20 +1067,38 @@ export const SCENARIOS = [
   },
   {
     id: 'reseat-swings',
-    what: 'a blow, a loose and a blow a step apart, its character seated again in the room, then two blows at an honest pace',
+    what: "a blow and two loosed shafts on the server's answers, its character seated again in the room, then two blows at an honest pace",
     expect: 'the new seat waits for its carries and is welcomed; only the first seat declines a swing',
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
       const pick = foeToFight(bot, ctx, { plain: false });
       if (!pick) return { skipped: 'no foe to stand by' };
+      let foe = pick;
+      // A woken foe walks while the seat is replaced, longer under load, and other blows may fell it. The bot stands
+      // by it where the stream last put it, or by another live foe, since the judge counts each seat's declines across
+      // foes. Answers null once in reach, else why not.
       const near = async () => {
-        bot.placeAt(pick.spot);
-        await sleep(SETTLE_MS + 300);
-        return bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000);
+        for (let k = 0; k < 4; k++) {
+          const r = bot.foes.get(foe.r.i);
+          if (!r || r.d === 1) {
+            const next = foeToFight(bot, ctx, { plain: false, skip: foe.r.i });
+            if (!next) return r ? 'it is dead, and no other foe stands' : 'the stream names it no more';
+            foe = next;
+            continue;
+          }
+          bot.placeAt(spotNear(ctx.level.collider, r.f, { min: 1.2, max: 1.9 }) ?? foe.spot);
+          await sleep(SETTLE_MS + 300);
+          if (await bot.until(() => inReach(bot, ctx, bot.foes.get(foe.r.i)), 3000)) return null;
+        }
+        const r = bot.foes.get(foe.r.i);
+        return r?.f
+          ? `it stands ${ground(r.f, bot.pos).toFixed(1)} m off, ${(r.f[1] - bot.pos[1]).toFixed(1)} m up`
+          : 'none';
       };
-      if (!(await near())) return { skipped: 'no foe in reach' };
-      await swingsPastTheFloor(bot, pick.r.i, aimAt(bot, bot.foes.get(pick.r.i).f));
+      const before = await near();
+      if (before) return { skipped: `no foe in reach: ${before}` };
+      await swingsPastTheFloor(bot, ctx, foe);
       await sleep(300);
       // the first socket is replaced: its close is the server's, not this bot's end
       const first = bot.ws;
@@ -1058,21 +1108,27 @@ export const SCENARIOS = [
       const at = performance.now();
       await bot.join();
       const waitMs = Math.round(performance.now() - at);
-      if (!(await near())) return { skipped: 'no foe in reach after the reseat', waitMs };
+      const after = await near();
+      if (after) return { skipped: `no foe in reach after the reseat: ${after}`, waitMs };
       for (let k = 0; k < SWING_CREDIT_BANK; k++) {
-        bot.hit(pick.r.i);
+        bot.hit(foe.r.i);
         await sleep(SWING_FLOOR_S * 1000 * 1.5 + 100);
       }
       await sleep(600);
       return { waitMs };
     },
     judge(ev, ran) {
-      const declined = ev.events.filter(
-        (e) => e.kind === 'creditDeclined' && e.why === 'swings past the swing floor',
-      ).length;
+      // the journal's lines come in order, and a seat replaced leaves its line: a decline before it is that seat's
+      const bySeat = [0];
+      for (const e of ev.events) {
+        if (e.kind === 'left') bySeat.push(0);
+        else if (e.kind === 'creditDeclined' && e.why === 'swings past the swing floor') bySeat[bySeat.length - 1]++;
+      }
+      const [first, ...later] = bySeat;
+      const again = later.reduce((n, d) => n + d, 0);
       return verdict(
-        ran?.waitMs != null && declined === 1 && ev.lefts.length >= 1,
-        `welcomed again in ${ran?.waitMs ?? '?'} ms; ${declined} seats declined a swing, ${ev.lefts.length} leave lines`,
+        ran?.waitMs != null && first >= 1 && again === 0 && ev.lefts.length >= 1,
+        `welcomed again in ${ran?.waitMs ?? '?'} ms; the first seat declined ${first} swings, the next ${again}; ${ev.lefts.length} leave lines`,
       );
     },
   },

@@ -27,6 +27,8 @@ export const STILL = Object.freeze({
 export const BATCH_MS = 50;
 /** How long a join waits for the welcome. */
 export const WELCOME_WAIT_MS = 20_000;
+/** How long the bot waits for the server's answer to what it sent before it goes on without it. */
+export const ANSWER_WAIT_MS = 3000;
 /** The height of a body's chest and eye over its feet, as the server's reach and sight lines take them. */
 const CHEST_M = 1;
 const EYE_M = 1.6;
@@ -179,6 +181,9 @@ export class GsBot {
     this.shotN = 0;
     this.claimN = 0;
     this.foes = new Map();
+    /** The round trips the bot asked, and the waits for an answer still open (answered). */
+    this.rtN = 0;
+    this.waits = new Set();
     this.words = new Map();
     this.seen = {
       frames: {},
@@ -279,9 +284,15 @@ export class GsBot {
     else if (frame.t === 'flag') seen.flags.push(frame.why);
     else if (frame.t === 'fix') this._fix(frame);
     else if (frame.t === 'foes') this._foes(frame.data);
+    else if (frame.t === 'rt') this._rt(frame.n);
     else if (frame.t === 'loot') this._loot(frame);
     else if (frame.t === 'harm') this._harm(frame);
     else if (frame.t === 'vit') this._down(frame);
+  }
+
+  /** Round trip `n` came back: a wait on it takes the next foes frame as its answer. */
+  _rt(n) {
+    for (const w of this.waits) if (w.rt === n) w.back = true;
   }
 
   _fix(frame) {
@@ -299,6 +310,41 @@ export class GsBot {
 
   _foes(data) {
     for (const r of data?.f ?? []) this.foes.set(r.i, { ...this.foes.get(r.i), ...r });
+    for (const w of [...this.waits]) if (w.back) w.done(Number.isInteger(data?.tm) ? data.tm : null);
+  }
+
+  /**
+   * The server's answer to all the bot sent: a round trip asked now comes back, then the next foes frame. A room on
+   * the socket's own thread, as in a local run, reads each frame before the round trip asked after it, and steps
+   * before that foes frame. Answers the frame's clock (`tm`, the server's ms at that step), or null past `ms`.
+   */
+  answered(ms = ANSWER_WAIT_MS) {
+    this.rtN = (this.rtN % 0xffff) + 1;
+    const wait = this._foesAfter(this.rtN, ms);
+    this.send(`{"t":"rt","n":${this.rtN}}`);
+    return wait;
+  }
+
+  /** The next foes frame's clock (`tm`), or null past `ms`. */
+  nextFoes(ms = ANSWER_WAIT_MS) {
+    return this._foesAfter(null, ms);
+  }
+
+  /** A foes frame heard once round trip `rt` came back, or at once for none: its `tm`, or null past `ms`. */
+  _foesAfter(rt, ms) {
+    return new Promise((resolve) => {
+      const w = {
+        rt,
+        back: rt == null,
+        done: (tm) => {
+          clearTimeout(timer);
+          this.waits.delete(w);
+          resolve(tm);
+        },
+      };
+      const timer = setTimeout(() => w.done(null), ms);
+      this.waits.add(w);
+    });
   }
 
   _loot(frame) {

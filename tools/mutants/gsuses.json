@@ -1004,7 +1004,7 @@
   {
     "name": "GSUSES-stealth-box-left-open",
     "file": "game-server/src/seatSenses.js",
-    "old": "    c.stealthMin = minute;",
+    "old": "  c.stealthMin = minute;",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
@@ -3429,6 +3429,579 @@
     "new": "    e.pu = said.pu;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-uncounted",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  return countStealth(seat, minute, nowMs);",
+    "new": "  return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-odd-minute",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, false, minute) !== STEALTH_TALLY) return false;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-stock-counted",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!seat?.sheet || seat.stock) return false;",
+    "new": "  if (!seat?.sheet) return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-twice-a-minute",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!c || c.stealthMin === minute) return false;",
+    "new": "  if (!c) return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-unrouted",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'sneak')?.sneak(seat);",
+    "new": "    return undefined;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-out-of-the-fight",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'sneak')?.sneak(seat);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.sneak(seat);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-room-clock",
+    "file": "game-server/src/foes.js",
+    "old": "    return sneakSeat(seat, realmMinute(this.wallMs()), nowMs);",
+    "new": "    return sneakSeat(seat, realmMinute(nowMs), nowMs);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-rt-unheard",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    else if (frame.t === 'rt') this._rt(frame.n);",
+    "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-any-rt",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    for (const w of this.waits) if (w.rt === n) w.back = true;",
+    "new": "    for (const w of this.waits) w.back = true;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-rt-is-the-answer",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    for (const w of this.waits) if (w.rt === n) w.back = true;",
+    "new": "    for (const w of this.waits) if (w.rt === n) w.done(null);",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-one-round",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "const FLOOR_ROUNDS = 2;",
+    "new": "const FLOOR_ROUNDS = 1;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-always-again",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;",
+    "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-never-sure",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    const sure = foe.d !== 1 && inReach(bot, ctx, foe);",
+    "new": "    const sure = false;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-again-unrested",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    if (round) await sleep(SWING_FLOOR_S * 1000 * SWING_CREDIT_BANK + 200);",
+    "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-span-unwrapped",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "  a == null || b == null ? Infinity : (((b - a) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD;",
+    "new": "  a == null || b == null ? Infinity : b - a;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-from-anywhere",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    const from = await bot.nextFoes();",
+    "new": "    const from = 0;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-never",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  return false;",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-bound-short",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) < SEAT_QUIET_MS) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-seatless",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  if (!o?.pupil || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-drops-marks",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "SEAT_QUIET_MS) return false;\n  o.pupil = null;",
+    "new": "SEAT_QUIET_MS) return false;\n  o.pupil = null;\n  o.seat = null;\n  o.prev = null;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-unread",
+    "file": "server/src/characterHome.js",
+    "old": "    seatQuiet(o);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-keeps-pupil",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  o.seat = { n, at };\n  o.pupil = null;",
+    "new": "  o.seat = { n, at };",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  o.heard = nowMs;\n  if (o.seat?.n === n) return false;",
+    "new": "  if (o.seat?.n === n) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-use-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "      o.heard = nowMs;\n      return true;",
+    "new": "      return true;",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-join-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    if (ev.n === o.seat.n) o.heard = nowMs;",
+    "new": "",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-any-join-heard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    if (ev.n === o.seat.n) o.heard = nowMs;",
+    "new": "    o.heard = nowMs;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };\n    o.heard = nowMs;",
+    "new": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-floor-none",
+    "file": "server/src/pupilNear.js",
+    "old": "  if (was && nowMs - was.at < NEAR_ASK_MS) return;",
+    "new": "",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-floor-long",
+    "file": "server/src/pupilNear.js",
+    "old": "  if (was && nowMs - was.at < NEAR_ASK_MS) return;",
+    "new": "  if (was && nowMs - was.at <= NEAR_ASK_MS) return;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-seat-unread-at-ask",
+    "file": "server/src/pupilNear.js",
+    "old": "  if (!o || (m?.t === 'do' && !PUPIL_ACTS.includes(m.k)) || seatPlays(o, nowMs)) return;",
+    "new": "  if (!o || (m?.t === 'do' && !PUPIL_ACTS.includes(m.k))) return;",
+    "tests": [
+      "test/server/pupilnear.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-act-kind",
+    "file": "server/src/pupilNear.js",
+    "old": "  if (!o || (m?.t === 'do' && !PUPIL_ACTS.includes(m.k)) || seatPlays(o, nowMs)) return;",
+    "new": "  if (!o || seatPlays(o, nowMs)) return;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-no-room-keeps",
+    "file": "server/src/pupilNear.js",
+    "old": "  if (!room) return void heard.delete(o);",
+    "new": "  if (!room) return;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-hold-none",
+    "file": "server/src/pupilNear.js",
+    "old": "  return n && !seatPlays(o, nowMs) && nowMs - n.at <= SEAT_QUIET_MS ? n.ml : 0;",
+    "new": "  return n && !seatPlays(o, nowMs) ? n.ml : 0;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-hold-short",
+    "file": "server/src/pupilNear.js",
+    "old": "  return n && !seatPlays(o, nowMs) && nowMs - n.at <= SEAT_QUIET_MS ? n.ml : 0;",
+    "new": "  return n && !seatPlays(o, nowMs) && nowMs - n.at < SEAT_QUIET_MS ? n.ml : 0;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-seat-unread-at-read",
+    "file": "server/src/pupilNear.js",
+    "old": "  return n && !seatPlays(o, nowMs) && nowMs - n.at <= SEAT_QUIET_MS ? n.ml : 0;",
+    "new": "  return n && nowMs - n.at <= SEAT_QUIET_MS ? n.ml : 0;",
+    "tests": [
+      "test/server/pupilnear.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-layer-unread",
+    "file": "server/src/pupilNear.js",
+    "old": "  return { wr, ly: layerOf(m.ly) };",
+    "new": "  return { wr, ly: 0 };",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-room-unchecked",
+    "file": "server/src/pupilNear.js",
+    "old": "  if (typeof wr !== 'string' || !(isCellRoom(wr) || isWorldRoom(wr))) return null;",
+    "new": "  if (typeof wr !== 'string') return null;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-bound-unread",
+    "file": "server/src/pupilNear.js",
+    "old": "    return Number.isSafeInteger(a?.ml) && a.ml >= 1 && a.ml <= LEVEL_MAX ? a.ml : 0;",
+    "new": "    return Number.isSafeInteger(a?.ml) && a.ml >= 1 ? a.ml : 0;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-status-unread",
+    "file": "server/src/pupilNear.js",
+    "old": "    const a = res?.ok ? await res.json() : null;",
+    "new": "    const a = res ? await res.json() : null;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-NEAR-wait-unbounded",
+    "file": "server/src/pupilNear.js",
+    "old": "  heard.set(o, { ml: await within(roomMentor(env, room, h.id), NEAR_WAIT_MS, 0), at: nowMs });",
+    "new": "  heard.set(o, { ml: await roomMentor(env, room, h.id), at: nowMs });",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-cell-unread",
+    "file": "server/src/gsKin.js",
+    "old": "    if (b?.key !== wr || typeof b.sub !== 'string' || b.hid || room._dead?.has(ws) || room._gone?.has(ws)) continue;",
+    "new": "    if (typeof b?.sub !== 'string' || b.hid || room._dead?.has(ws) || room._gone?.has(ws)) continue;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-hidden-counts",
+    "file": "server/src/gsKin.js",
+    "old": "    if (b?.key !== wr || typeof b.sub !== 'string' || b.hid || room._dead?.has(ws) || room._gone?.has(ws)) continue;",
+    "new": "    if (b?.key !== wr || typeof b.sub !== 'string' || room._dead?.has(ws) || room._gone?.has(ws)) continue;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-closed-counts",
+    "file": "server/src/gsKin.js",
+    "old": "    if (b?.key !== wr || typeof b.sub !== 'string' || b.hid || room._dead?.has(ws) || room._gone?.has(ws)) continue;",
+    "new": "    if (b?.key !== wr || typeof b.sub !== 'string' || b.hid || room._gone?.has(ws)) continue;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-own-account",
+    "file": "server/src/gsKin.js",
+    "old": "  const able = others.filter((b) => b.sub !== me.sub && mentorEngages(signedLevel(b), pl));",
+    "new": "  const able = others.filter((b) => mentorEngages(signedLevel(b), pl));",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-unjudged",
+    "file": "server/src/gsKin.js",
+    "old": "const signedLevel = (b) => (b?.ci && armsOk(b.wa) && Number.isSafeInteger(b.cl) && b.cl >= 1 ? b.cl : null);",
+    "new": "const signedLevel = (b) => (b?.ci && Number.isSafeInteger(b.cl) && b.cl >= 1 ? b.cl : null);",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-stranger",
+    "file": "server/src/gsKin.js",
+    "old": "  const ml = pupilMentorLevel(pl, able.filter((b) => party.includes(b.sub)).map(signedLevel)) ?? 0;",
+    "new": "  const ml = pupilMentorLevel(pl, able.map(signedLevel)) ?? 0;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-hub-every",
+    "file": "server/src/gsKin.js",
+    "old": "  if (!able.length) return json({ ok: true, here: true, pl, ml: 0 });",
+    "new": "",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-bad-ask",
+    "file": "server/src/gsKin.js",
+    "old": "  if (typeof ci !== 'string' || !REALM_CHARACTER_RE.test(ci) || typeof wr !== 'string') return json({ error: 'ask' }, 400);",
+    "new": "  if (typeof ci !== 'string' || typeof wr !== 'string') return json({ error: 'ask' }, 400);",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-route",
+    "file": "server/src/index.js",
+    "old": "    if (path === PUPIL_NEAR_PATH) return pupilNearInternal(this, request);   // a character's home asking whether a mentor of its party stands by it here",
+    "new": "",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ROOM-moved-unsaid",
+    "file": "server/src/cellMoves.js",
+    "old": "  if (!isSocket && path !== PARK_INTERNAL_DROP && path !== SEV_INTERNAL_CALL && path !== PUPIL_NEAR_PATH) return null;",
+    "new": "  if (!isSocket && path !== PARK_INTERNAL_DROP && path !== SEV_INTERNAL_CALL) return null;",
+    "tests": [
+      "test/server/cellmoves.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-HOME-ck-unasked",
+    "file": "server/src/characterHome.js",
+    "old": "    await nearAsked(this.env, h, m);\n    const now = Date.now();",
+    "new": "    const now = Date.now();",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-HOME-act-unasked",
+    "file": "server/src/characterHome.js",
+    "old": "      await nearAsked(this.env, h, m);\n      const a = await actArgs(",
+    "new": "      const a = await actArgs(",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-HOME-near-unread",
+    "file": "server/src/characterHome.js",
+    "old": "    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : nearMentor(o);",
+    "new": "    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;",
+    "tests": [
+      "test/server/charhome_changes.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-SEATPLAYS-bound-short",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "export const seatPlays = (o, nowMs = Date.now()) => !!o?.seat && nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS;",
+    "new": "export const seatPlays = (o, nowMs = Date.now()) => !!o?.seat && nowMs - (o.heard ?? 0) < SEAT_QUIET_MS;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-SEATPLAYS-seatless",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "export const seatPlays = (o, nowMs = Date.now()) => !!o?.seat && nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS;",
+    "new": "export const seatPlays = (o, nowMs = Date.now()) => nowMs - (o?.heard ?? 0) <= SEAT_QUIET_MS;",
+    "tests": [
+      "test/server/pupilnear.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-room-homeless",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  const s = homed ? online() : null;",
+    "new": "  const s = online();",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-room-closed",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  if (s?.status !== 'open' || !streamsFoes(wr)) return {};",
+    "new": "  if (!streamsFoes(wr)) return {};",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-room-any",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  if (s?.status !== 'open' || !streamsFoes(wr)) return {};",
+    "new": "  if (s?.status !== 'open' || !wr) return {};",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-room-layer",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  return { wr, ...(Number.isSafeInteger(s.layer) && s.layer > 0 ? { ly: s.layer } : {}) };",
+    "new": "  return { wr };",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-room-unwired",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "  setPracticeRoom(session);",
+    "new": "",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-ck-unnamed",
+    "file": "src/systems/realmHome.js",
+    "old": "summary: job.summary, ...practiceRoom() }, job.text)",
+    "new": "summary: job.summary }, job.text)",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-act-unnamed",
+    "file": "src/systems/realmHome.js",
+    "old": "      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark, ...roomFor(k) }, ACT_KINDS[k]?.landed === true);",
+    "new": "      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark }, ACT_KINDS[k]?.landed === true);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-PAGE-act-any",
+    "file": "src/systems/realmHome.js",
+    "old": "  const roomFor = (k) => (PUPIL_ACTS.includes(k) ? practiceRoom() : {});",
+    "new": "  const roomFor = (k) => (k ? practiceRoom() : {});",
+    "tests": [
+      "test/systems/realmHome.test.js"
     ]
   }
 ]

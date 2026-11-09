@@ -62,6 +62,7 @@ import {
   takeHandover,
 } from './cellHandover.js';
 import { SEV_INTERNAL_CALL } from './staffEvents.js';
+import { PUPIL_NEAR_PATH } from './pupilNear.js';
 
 /**
  * The move the directory is making, as it stores it (CELL_PLAN_KEY).
@@ -260,7 +261,8 @@ export const cellDoorShut = (room, socket, hello) =>
 /**
  * THE CELL TREE'S DOORS, AT THE TOP OF Room.fetch (null: none of theirs - the fetch goes on): every `/internal/cells/`
  * door, and - for a request the Worker sent under a moving tree - a moved node's answer to a socket or a call that names
- * a cell (the park registry's drop, a staff event's call), and the seed's pull before a socket is admitted.
+ * a cell (the park registry's drop, a staff event's call, a home's ask for its pupil), and the seed's pull before a
+ * socket is admitted.
  * @param {any} room @param {string} path @param {Request} request
  */
 export async function cellDoors(room, path, request) {
@@ -268,7 +270,7 @@ export async function cellDoors(room, path, request) {
   if (request.headers.get(CELL_TELL_HEADER) !== '1') return null;
   const key = path.startsWith('/room/') ? roomOf(path) : null;
   const isSocket = isCellRoom(key);
-  if (!isSocket && path !== PARK_INTERNAL_DROP && path !== SEV_INTERNAL_CALL) return null;
+  if (!isSocket && path !== PARK_INTERNAL_DROP && path !== SEV_INTERNAL_CALL && path !== PUPIL_NEAR_PATH) return null;
   const now = Date.now();
   if (await movedNow(room, now)) {
     const answer = json({ error: 'moved' }, 503);

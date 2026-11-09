@@ -28,6 +28,7 @@ import {
 } from '../../src/scenes/realmHomeHost.js';
 import { armUnloadGuard, unloadGuardArmed, unloadGuardWouldAsk, resetUnloadGuard } from '../../src/systems/unloadGuard.js';
 import { tellHeldWaits, heldWaitMs } from '../../src/systems/heldWaits.js';
+import { setPracticeHome, setPracticeRoom } from '../../src/systems/practiceDoor.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -1901,6 +1902,23 @@ test("a checkpoint of the save just written reads its idle key off the save, not
   assert.ok(sent() > before, 'a changed save goes');
   assert.equal(JSON.parse(home.text).goldPieces, 11);
   assert.equal(parsed, 0, "no checkpoint parsed its save's text for its idle key");
+});
+
+test("through a home a checkpoint, a training and a lesson name the room the page stands in, and no other act does (mutants: the checkpoint's room; the act's)", async () => {
+  setPracticeHome(true);
+  setPracticeRoom(() => ({ status: 'open', room: 'world:10,20', layer: 2 }));
+  try {
+    const { home, s } = await booted();
+    s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });
+    home.judge = () => ({ ok: true, set: {} });
+    assert.equal((await s.act('master', { id: 3 })).ok, true);
+    assert.equal((await s.act('lesson', { k: 3 })).ok, true);
+    const frames = home.got.filter((f) => f.t !== 'hello');
+    assert.deepEqual(frames.map((f) => [f.t, f.wr, f.ly]), [['ck', 'world:10,20', 2], ['do', undefined, undefined], ['ck', 'world:10,20', 2], ['do', 'world:10,20', 2]]);
+  } finally {
+    setPracticeRoom(null);
+    setPracticeHome(false);
+  }
 });
 
 test("a realm act goes right after a checkpoint of the save as it stands, and the home's did answers it", async () => {

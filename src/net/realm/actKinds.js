@@ -212,6 +212,8 @@ export const SEATED_KINDS = Object.freeze(['shipBuy', 'shipSell']);
 export const actFrameMax = (k) => (Object.hasOwn(ACT_KINDS, k) ? (ACT_KINDS[k].frame ?? ACT_FRAME_MAX) : ACT_FRAME_MAX);
 /** The acts whose answer the page writes before it shows anything: their words are made from what the answer moved. */
 export const SET_FIRST = Object.freeze(['raise', 'train', 'lesson']);
+/** The acts the mentor's level goes with (`u`): the page names its room with them, as with a checkpoint. */
+export const PUPIL_ACTS = Object.freeze(['train', 'lesson']);
 
 /** The home's ask at a checkout: every server field, as this build's restore and save write them. */
 export const BOOT_KIND = 'boot';

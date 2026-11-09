@@ -9,9 +9,9 @@ import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatB
 import { mentorSeats, owedLevelOf, pupilLost, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
 import { GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
-import { senseSeat, realmMinute } from '../../game-server/src/seatSenses.js';
+import { senseSeat, sneakSeat, realmMinute } from '../../game-server/src/seatSenses.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
-import { seatPlayer } from '../../game-server/src/seats.js';
+import { seatPlayer, seatFrame } from '../../game-server/src/seats.js';
 import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
 import { RoomShots } from '../../game-server/src/shots.js';
 import { RoomSpells } from '../../game-server/src/spells.js';
@@ -544,6 +544,50 @@ test("eye: a server foe's brain aims at the hunted seat's own capsule - a crouch
   const page = new EnemyAI(wall, [0, 0, 0], 0, { liveSpeed: 50, rolls: () => 0.5 });
   page.update(1 / 20, [0, 0, 4], { playerHeight: 0.9, gameMinutes: 0, sharedStealth: { minute: null }, playerStealth: 0, rolls: () => 0.5 });
   assert.equal(page.inSight, false, "the page's foe, its player crouched");
+});
+
+test("stealth: a quest foe's check the page sends (`sneak`) counts in the minute the server's foes count: once across them all, not on a slow mover's odd minute, not on the stock sheet", () => {
+  const room = { key: ROOM, rolls: () => 0 };
+  const { seat } = seatAt([0, 0, 10]);
+  seat.shadow.motor.movingLessThanHalfSpeed = true;
+  assert.equal(sneakSeat(seat, evenMinute, 0), true, "a quest foe's check counts");
+  assert.equal(sneakSeat(seat, evenMinute, 1), false, 'once in its minute');
+  senseSeat(room, unseenFoe(), bodyOf(seat), evenMinute, 1);
+  assert.equal(used(seat, SKILLS.Stealth), 1, "a server foe's check in the same minute adds none");
+  assert.equal(sneakSeat(seat, evenMinute + 1, 2), false, "a slow mover's odd minute");
+  senseSeat(room, unseenFoe(), bodyOf(seat), evenMinute + 2, 3);
+  assert.equal(sneakSeat(seat, evenMinute + 2, 3), false, 'a server foe counted the minute first');
+  assert.equal(used(seat, SKILLS.Stealth), 2);
+  seat.shadow.motor.movingLessThanHalfSpeed = false;
+  assert.equal(sneakSeat(seat, evenMinute + 3, 4), true, 'a fast mover, odd minute or not');
+  assert.equal(used(seat, SKILLS.Stealth), 3);
+  const stock = seatAt([0, 0, 10]).seat;
+  stock.stock = true;
+  assert.equal(sneakSeat(stock, evenMinute, 0), false, 'a seat on the stock sheet takes no part');
+  assert.equal(sneakSeat({ ...stock, stock: false, sheet: null }, evenMinute, 0), false, 'nor one with no sheet');
+});
+
+test("stealth: a `sneak` frame reaches the room's foes, counted on the realm's minute; a seat with no body, or out of the fight, counts none", () => {
+  const t0 = 1_800_000_000_000;
+  const { seat } = seatAt([0, 0, 10]);
+  Object.assign(seat, { roomKey: ROOM, close: () => assert.fail('a sneak closes nothing') });
+  const refused = [];
+  let out = false;
+  const foes = { wallMs: () => t0, nowMs: 7, sneak: RoomFoes.prototype.sneak, vitals: { refuses: (s, kind) => out && refused.push(kind) > 0 } };
+  const rooms = new Map([[ROOM, { foes, players: new Map([[seat.account, seat]]) }]]);
+  assert.equal(seatFrame(rooms, seat, JSON.stringify({ t: 'sneak' })), true);
+  assert.deepEqual([used(seat, SKILLS.Stealth), seat.events.carry.stealthMin], [1, realmMinute(t0)], "on the realm's minute");
+  foes.wallMs = () => t0 + 5000;
+  out = true;
+  assert.equal(seatFrame(rooms, seat, JSON.stringify({ t: 'sneak' })), undefined);
+  assert.deepEqual([used(seat, SKILLS.Stealth), refused], [1, ['sneak']], 'out of the fight');
+  out = false;
+  const shadow = seat.shadow;
+  seat.shadow = null;
+  assert.equal(seatFrame(rooms, seat, JSON.stringify({ t: 'sneak' })), undefined, 'no body yet');
+  seat.shadow = shadow;
+  assert.equal(seatFrame(rooms, seat, JSON.stringify({ t: 'sneak' })), true);
+  assert.equal(used(seat, SKILLS.Stealth), 2, 'the next minute');
 });
 
 test('stealth: the server\'s minute rule is the page\'s (enemyMotor.js stealthMinute) - its foe\'s _stealthCheck tallies where the server counts', () => {

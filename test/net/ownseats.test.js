@@ -8,8 +8,10 @@ import {
   useMarksValid,
   seatRead,
   seatEventTakes,
+  seatQuiet,
   pupilHeld,
   SEATS_IN_MAX,
+  SEAT_QUIET_MS,
   SKILL_WEIGHED_MAX,
 } from '../../src/net/realm/ownSeats.js';
 import { ownEventValid, applyOwn, ownOf } from '../../src/net/realm/ownedFields.js';
@@ -119,4 +121,56 @@ test('own seats: a join and a leave keep the seats in, the newest SEATS_IN_MAX, 
   seatEventTakes(o, { ci: CI, k: 'leave', n: o.seat.n });
   assert.equal(o.pupil, null, 'the seat that plays it takes it away');
   assert.deepEqual(own, before, 'no value moved');
+});
+
+test("own seats: the pupil state is the playing seat's - a new seat's read takes it away, and so does that seat unheard past SEAT_QUIET_MS, whose late uses still fold", () => {
+  const T = 1_000_000;
+  const Q = SEAT_QUIET_MS;
+  const pupil = { ci: CI, k: 'pupil', pl: 4, ml: 12 };
+  const o = {};
+  seatRead(o, A, 100, T);
+  seatEventTakes(o, pupil, T);
+  assert.equal(seatRead(o, A, 150, T + 10), false);
+  assert.deepEqual(o.pupil, { pl: 4, ml: 12, at: T }, 'a read the same seat makes again keeps it');
+  assert.equal(seatRead(o, B, 200, T + 20), true);
+  assert.equal(o.pupil, null, "a new seat's read: the state was the seat before's");
+  /** A copy whose seat B read the record after A, its pupil state told at T. */
+  const played = () => {
+    const p = {};
+    seatRead(p, A, 100, T - 10);
+    seatRead(p, B, 200, T - 5);
+    seatEventTakes(p, pupil, T);
+    return p;
+  };
+  const heard = {
+    'its use': (p, t) => seatEventTakes(p, use(B, 250), t),
+    'its join': (p, t) => seatEventTakes(p, { ci: CI, k: 'join', n: B }, t),
+    'its read again': (p, t) => seatRead(p, B, 300, t),
+    'a pupil state the relay told on its ask': (p, t) => seatEventTakes(p, pupil, t),
+  };
+  for (const [why, hear] of Object.entries(heard)) {
+    const p = played();
+    hear(p, T + Q);
+    assert.equal(seatQuiet(p, T + 2 * Q), false, `${why} is heard`);
+    assert.ok(p.pupil, why);
+  }
+  const unheard = {
+    "the seat before's use": (p, t) => seatEventTakes(p, use(A, 150), t),
+    "another seat's join": (p, t) => seatEventTakes(p, { ci: CI, k: 'join', n: C }, t),
+    "the relay's own uses": (p, t) => seatEventTakes(p, use(null, null, { r: 1 }), t),
+  };
+  for (const [why, hear] of Object.entries(unheard)) {
+    const p = played();
+    hear(p, T + Q);
+    assert.equal(seatQuiet(p, T + Q), false, `${why}: within the bound`);
+    assert.equal(seatQuiet(p, T + Q + 1), true, `${why} is not its seat heard`);
+  }
+  const p = played();
+  assert.equal(seatQuiet(p, T + Q + 1), true);
+  assert.equal(p.pupil, null, 'unheard past the bound: the state goes, as its leave would take it');
+  assert.equal(seatQuiet(p, T + 3 * Q), false, 'gone once');
+  assert.equal(seatEventTakes(p, use(B, 400), T + 3 * Q), true, 'its late uses still fold');
+  assert.equal(seatEventTakes(p, use(A, 150), T + 3 * Q), true, 'and the seat before still keeps what it sent before the read');
+  assert.equal(seatQuiet({ pupil: { pl: 4, ml: 12, at: T } }, T + 3 * Q), false, 'no seat plays: none to go quiet');
+  assert.equal(seatQuiet({ seat: { n: A, at: 0 }, pupil: { pl: 4, ml: 12, at: T } }, T), true, 'a copy that never heard its seat');
 });
