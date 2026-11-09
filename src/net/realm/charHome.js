@@ -57,7 +57,7 @@ export const lineOf = (id) => parseInt(id.slice(1, 9), 16) % VAULT_LINES;
 /** The socket's close codes. */
 /** The home's law: each part of the gold's move to the server raises it, and a page whose hello names an older one
  *  is closed with `reload`, since it reads gold its own way. */
-export const HOME_LAW_V = 1;
+export const HOME_LAW_V = 2;
 export const HOME_CLOSE = Object.freeze({
   /** a hello the home cannot take: no token, a bad one, another character's */
   refused: 4400,
