@@ -59,7 +59,7 @@ test('with no home the rule runs at once: the mastery and the fold before the an
   assert.ok(e._mods, 'the mods folded');
   assert.deepEqual(await p, { ok: true, text: `${SKILL_NAMES[LB]} mastered: it can now pass 100.` });
   assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Already mastered.' });
-  assert.deepEqual(await doAct(e, 'fly', {}), { ok: false, text: 'No such act.' });
+  assert.deepEqual(await doAct(e, 'fly', {}), { ok: false, text: 'The realm refused this change. Try again later.' });
   const away = fakeHome();
   away.lost = 'left';
   setActHome(away);
