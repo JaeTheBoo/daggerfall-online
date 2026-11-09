@@ -71,17 +71,28 @@ export async function kitOf({ arena2 }) {
   const other = magic?.spellsByIndex?.get(UNBOOKED_SPELL);
   if (!spell || !other || !soldInShops(other)) throw new Error('the kit needs SPELLS.STD from ARENA2');
   const saveOf = (/** @type {string} */ name, at = Date.now()) => kitSave(spell, name, at);
-  const record = await recordStats(saveOf('Kit'), { arena2 });
-  if (!record) throw new Error('the kit save did not restore');
-  const sheet = record.sheet;
+  /** What an honest client of the record `text` claims: its motor's stats and its sheet's maxima. */
+  const own = async (/** @type {string} */ text) => {
+    const r = await recordStats(text, { arena2 });
+    if (!r) return null;
+    const s = r.sheet;
+    return {
+      record: r,
+      stats: { speed: r.speed, running: r.running, swimming: r.swimming },
+      max: { maxHealth: s.maxHealth, maxMagicka: s.maxMagicka || KIT_MAGICKA, maxFatigue: maxFatigue(s) },
+    };
+  };
+  const mine = await own(saveOf('Kit'));
+  if (!mine) throw new Error('the kit save did not restore');
   return {
     saveOf,
-    record,
+    own,
+    record: mine.record,
     spell,
     other,
-    cost: calculateCastCost(spell, sheet, { online: true }).sp,
-    stats: { speed: record.speed, running: record.running, swimming: record.swimming },
-    max: { maxHealth: sheet.maxHealth, maxMagicka: sheet.maxMagicka || KIT_MAGICKA, maxFatigue: maxFatigue(sheet) },
+    cost: calculateCastCost(spell, mine.record.sheet, { online: true }).sp,
+    stats: mine.stats,
+    max: mine.max,
   };
 }
 
