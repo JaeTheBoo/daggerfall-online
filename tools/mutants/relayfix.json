@@ -313,5 +313,19 @@
     "old": "if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));",
     "new": "if (m.t === 'own') return this._ownAsked(ws, m);",
     "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-gp-sent-to-an-older-relay",
+    "file": "src/net/online.js",
+    "old": "return this.gpOk && isWorldRoom(this.room) && this._send({ t: 'gp' });",
+    "new": "return isWorldRoom(this.room) && this._send({ t: 'gp' });",
+    "tests": ["test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "RELAYFIX-gp-gate-read-from-no-welcome",
+    "file": "src/net/online.js",
+    "old": "      if (primary) this.gpOk = relaySupportsGp(relayV);",
+    "new": "      if (primary) this.gpOk = true;",
+    "tests": ["test/server/gameserver_mixedroom.test.js"]
   }
 ]

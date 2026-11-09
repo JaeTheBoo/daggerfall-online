@@ -15,7 +15,7 @@ import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { fakeRoom } from '../fakeRoom.mjs';
 import { fakeSocketClass } from '../fakeSocket.mjs';
 import { OnlineSession, roomKeyFor } from '../../src/net/online.js';
-import { PIXEL_UNITS, seaVaultRoomMapId, parseClient } from '../../src/net/wire.js';
+import { PIXEL_UNITS, seaVaultRoomMapId, parseClient, GP_RELAY_MIN, relaySupportsGp, RELAY_VERSION } from '../../src/net/wire.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { loadGameFiles, dungeonLevel, bayLocationOf } from '../../game-server/src/levels.js';
@@ -322,6 +322,16 @@ test('mixed room: a page asks for its pass again (gp) and is sealed a fresh day 
   assert.deepEqual(s.gsPass, { room: CEMETERY, pass: passes()[1].gp }, 'the answer stands in for the welcome\'s pass');
   sockets[0].receive({ t: 'gp', gp: 7 });
   assert.deepEqual(s.gsPass, { room: CEMETERY, pass: passes()[1].gp }, 'and an answer with no pass leaves it');
+  // an older relay answers a gp 'unknown message' and closes the socket, which the page reads as final
+  assert.deepEqual([relaySupportsGp(`world${GP_RELAY_MIN - 1}`), relaySupportsGp(`world${GP_RELAY_MIN}`), relaySupportsGp(RELAY_VERSION)], [false, true, true]);
+  const older = new OnlineSession({ url: 'wss://relay.test', name: 'Mac', id: 'aaaa-0001', secret: 'secret-of-aaaa-0001', WebSocketImpl: FakeWS });
+  older.join(CEMETERY, at(1, 1));
+  const oldSocket = sockets.at(-1);
+  oldSocket.open();
+  oldSocket.receive({ ...ofType(seat, 'welcome')[0], v: `world${GP_RELAY_MIN - 1}` });
+  assert.equal(older.status, 'open');
+  assert.equal(older.askGsPass(), false, 'a welcome from an older relay: no ask');
+  assert.ok(!oldSocket.sent.includes('{"t":"gp"}'), 'and nothing sent');
 });
 
 test('mixed room: the session keeps the address its room\'s welcome names, and none from a relay that names none or a bad one', async () => {

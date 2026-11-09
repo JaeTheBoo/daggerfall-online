@@ -239,12 +239,17 @@ on hunting the same seat, and the next frame names the new id in `g`. A kill nam
 the foe holds the seat, not its id. A malformed id closes the socket with 4002.
 
 A seat named nobody runs no kill of this player's as its own. So the page asks the relay for its pass again, a `gp`
-frame (`src/scenes/gsPassAsk.js`), when the welcome or an `id` answer names the seat nobody, and when its pass has
-`GS_PASS_RENEW_S` (an hour) or less to run. The relay seals a fresh pass for the account, character, room and id the
-socket's hello proved (`gsPassAgain`). It answers `{ t: 'gp', gp }` on that socket alone, at most once in
-`GS_PASS_ASK_MS` (30 s). The session keeps it (`askGsPass`), and the shadow host sends it up in an `id` frame. The page
-waits `GS_PASS_ASK_MS` after an ask, twice as long after each next one, up to `PASS_ASK_MAX_MS` (10 minutes), until the
-server names the seat. The server reads the new pass as it reads any: a run-out or forged one still names nobody.
+frame (`src/scenes/gsPassAsk.js`), when the server names the seat nobody after a hello or an `id` frame that carried a
+pass, and when its pass has `GS_PASS_RENEW_S` (an hour) or less to run. The session asks only a relay at
+`GP_RELAY_MIN` or later (`askGsPass`), as an older one closes the socket on a `gp`. The relay seals a fresh pass for
+the account, character, room and id the socket's hello proved (`gsPassAgain`). It answers `{ t: 'gp', gp }` on that
+socket alone, at most once in `GS_PASS_ASK_MS` (30 s), and counts an ask inside that wait as junk, as a page never
+sends one.
+
+The session's `gp` handler keeps the new pass, and the shadow host sends it up in an `id` frame. The page waits
+`GS_PASS_ASK_MS` and `PASS_ASK_SLACK_MS` (2 s) after an ask, twice as long after each next one, up to
+`PASS_ASK_MAX_MS` (10 minutes), until the server names the seat. The server reads the new pass as it reads any: a
+run-out or forged one still names nobody.
 
 The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
 token marks it spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
@@ -1291,7 +1296,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/net/gsPass.js` - the relay's pass: `sealGsPass` on the relay, `openGsPass` on the game server, `gsPassOf` on
   the page, and `gsPassExpiry`, when the page's own pass runs out.
 - `src/scenes/gsPassAsk.js` - `createGsPassAsk`: when the page asks the relay for its pass again, and how long it
-  waits between asks.
+  waits between asks: none before a pass went up.
 - `game-server/src/allyBlows.js` - `AllyBlows`: a companion's blow judged, its stand-in built and its blow rolled
   and landed as the seat's; `recordCompanions`, the companions a record holds; `allySwingS`, a species' swing.
 - `game-server/src/itemSpells.js` - `strikeCtx`, the door a weapon's strike spell lands through; `usedItem`, the
@@ -1457,7 +1462,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   room worker; each refused change; the client's `id` frame. With the relay's key: a hello's id only on its pass, and
   each pass refused; an id another seat holds; a renewal's pass and its answer; a token spent once. A seat a run-out
   pass left unnamed, named by the relay's fresh one, and a run-out, forged or stretched one refused. The page's asks
-  and their waits, the new pass sent up, and a failed mint tried again.
+  and their waits, none before a pass went up, the new pass sent up, a realm character's pass, and a failed mint
+  tried again.
 - `test/net/gspass.test.js` - a pass sealed and opened, each field that refuses it, a forged one, the key's form,
   and the spent tokens' bound.
 - `test/server/gameserver_hello.test.js` - a hello welcomed, refused or replacing an older seat; a token for a
@@ -1478,7 +1484,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
   word and the page's, and an address it refuses; a page without `?gs=` end to end; the beta's and live's
   configs, and `GS_FOES=1` alone setting the switch. A page's ask for its pass again: answered once in the wait
-  with a fresh day for its own id, none with no key, and the session keeping it.
+  with a fresh day for its own id, an ask inside the wait counted as junk, none with no key, the session keeping it,
+  and no ask to a relay older than `GP_RELAY_MIN`.
 - `test/server/gameserver_rest.test.js` - an ask that stands an encounter in the stream; the server's own spot,
   never the asker's; the expansion's table and species; the species the server rolls at the asker's level; the fires
   it wards; the hunt and its `harm`; each refusal and the wire's bounds; no ask before the layout; an account's cap;
