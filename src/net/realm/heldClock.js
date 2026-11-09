@@ -4,9 +4,11 @@
 // accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as the server
 // field `held`, so a checkout keeps it, and its marks are where the night, the raise and training last read it. It also
 // carries what the home must not forget across a checkout: each producer's last sequence (`at`), the last change it
-// numbered (`tn`) and the changes told that the page has not said it holds (`tl`, homeChange.js).
+// numbered (`tn`) and the changes told that the page has not said it holds (`tl`, homeChange.js), and the pace of the
+// skills it holds (`pr`, practicePace.js).
 // Pure: the home (server/src/characterHome.js) runs it, the merge (saveOwners.js) reads it.
 import { toldOf } from './homeChange.js';
+import { practiceOf } from './practicePace.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
 export const HELD_MINUTES_PER_REAL_MINUTE = 12;
@@ -29,9 +31,10 @@ const PRODUCERS_MAX = 16;
 
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
- * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, when it wrote any.
+ * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, and `pr` the pace,
+ * when it wrote any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
- *   at?: Record<string, number>, tn?: number, tl?: any[] }} Held
+ *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -62,12 +65,14 @@ export function heldOf(v) {
 }
 
 /**
- * The home's sequences a clock carries, each left out when it is none: a sequence the home cannot read starts again,
- * and never makes the clock unreadable. @param {Record<string, unknown>} o
+ * The home's sequences a clock carries, and its pace, each left out when it is none: one the home cannot read starts
+ * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[] }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice }} */
   const out = {};
+  const pr = practiceOf(o.pr);
+  if (pr) out.pr = pr;
   const at = o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? Object.entries(o.at) : [];
   const kept = at.filter(([p, n]) => PRODUCER_RE.test(p) && count(n)).slice(0, PRODUCERS_MAX);
   if (kept.length) out.at = Object.fromEntries(kept);

@@ -108,6 +108,8 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
       entity.lastMadeIndex = lastMadeIndexOf(v);
     },
     oghmaRead: count,
+    lastSkillCheckTime: finite,
+    timeOfLastSkillTraining: finite,
     // the home tells a clock only where it kept its own, and the page's clock moves only forward on it, so a clock told
     // never pulls an honest page back
     classicMinutes: (_entity, v) => {

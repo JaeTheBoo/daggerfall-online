@@ -16,6 +16,7 @@ import { adoptGsMarks } from './gsFoeMarks.js';
 import { calmLine } from './gsCalm.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
+import { setPracticeServed } from '../systems/practiceDoor.js';
 
 /** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
 const ownBlow = (blow) =>
@@ -90,6 +91,8 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
   setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || send(gsShotOf(shaft, drawMs, ++shots, offHand))));
+  // the server counts the motion and Stealth of a room it runs, so the page counts none of them there
+  setPracticeServed(() => live && inDungeon());
 
   if (typeof modes?.setDungeonAuthority === 'function') {
     const own = modes.setDungeonAuthority.bind(modes);

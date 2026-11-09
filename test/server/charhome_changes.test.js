@@ -494,3 +494,62 @@ test("home changes: an act's uses go as a change on the save as it stands, after
   assert.equal(whole.own, null);
   assert.deepEqual(whole.set.skillUses, set.skillUses);
 });
+
+const heldSeconds = (save) => heldOf(save.held)?.seconds ?? 0;
+
+test("home practice: a checkpoint takes the rise of the page's practice within the pace, and a count sent twice claims nothing twice (mutants: no claim; the claim past its pace)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  skew += 60_000;
+  await ck(home, ws, 1, pageSave(a, base + 200, 0, { practice: { [RUN]: 200 } }));
+  let kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 200, 'a minute held allows 240 runs');
+  assert.equal(ws.all('ckd').at(-1).own, undefined, 'the page holds what the home took');
+  assert.deepEqual(heldOf(kept.held)?.pr?.seen, { [RUN]: 200 });
+  await ck(home, ws, 2, pageSave(a, base + 200, 0, { practice: { [RUN]: 200 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 200, 'the same count again');
+  // a forged count is cut to four runs a second held, and the page is told the rest is not its own
+  await ck(home, ws, 3, pageSave(a, base + 50_200, 0, { practice: { [RUN]: 50_200 } }));
+  kept = JSON.parse(home.held.save);
+  const most = 4 * heldSeconds(kept);
+  assert.equal(runUses(kept), base + most);
+  assert.deepEqual(ws.all('ckd').at(-1).own?.d, { [RUN]: most - 50_200 });
+});
+
+test('home practice: while a seat holds the character in a served room, the claims of what the game server counts wait, and the climb goes (mutants: seated claims taken)', async () => {
+  const { env, player, hello, ck, post } = await stood();
+  env.GAME_SERVER_FOES = 'wss://gs.example';
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  const CLIMB = SKILLS.Climbing;
+  const seat = 'aa00aa00aa00aa00';
+  await post([{ s: 1, ci: a.character, k: 'join', n: seat }]);
+  skew += 60_000;
+  const save = pageSave(a, base + 100, 0, { practice: { [RUN]: 100, [CLIMB]: 50 } });
+  save.skillUses[CLIMB] = 50;
+  await ck(home, ws, 1, save);
+  let kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base, 'the run waits');
+  assert.equal(kept.skillUses[CLIMB], 50, 'the game server counts no climb');
+  await post([{ s: 2, ci: a.character, k: 'leave', n: seat }]);
+  await ck(home, ws, 2, save);
+  kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 100, 'taken once the seat left');
+  assert.equal(kept.skillUses[CLIMB], 50, 'and the climb once');
+});
+
+test("home practice: the game server's uses spend the pace when they fold, so a claim beside them takes only what is left (mutants: the fold spends nothing)", async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  skew += 10_000;
+  await post([useEv(1, a.character, 30)]);
+  await ck(home, ws, 1, pageSave(a, base + 30 + 40, 0, { practice: { [RUN]: 40 } }));
+  const kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 4 * heldSeconds(kept), 'ten seconds held: forty runs, thirty of them the server\'s');
+  assert.equal(heldOf(kept.held)?.pr?.r, 4 * heldSeconds(kept) * 250);
+});

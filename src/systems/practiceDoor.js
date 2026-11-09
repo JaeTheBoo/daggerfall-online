@@ -1,0 +1,37 @@
+// @ts-check
+// The page's door for the skills the server holds (net/realm/practicePace.js). While a realm character plays through
+// its home, each use the page tallies of one is counted in its `practice`, a count that never falls, and the home takes
+// the rise at a checkpoint as far as the skill's pace allows. In a room the game server runs, the server counts
+// Running, Swimming, Jumping and Stealth itself and its changes bring them, so there the page tallies none of them.
+import { PACED, SERVED_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
+
+/** Whether a realm character plays through its home (realmHomeHost.js). */
+let homed = false;
+/** @type {() => boolean} whether the game server runs the room the page stands in (gsFoesHost.js) */
+let served = () => false;
+
+/** The realm host's door: a home's session plays the character, or none does. @param {boolean} on */
+export function setPracticeHome(on) {
+  homed = on === true;
+}
+/** The game server's door: whether it runs the room the page stands in, or null for none. @param {(() => boolean) | null} fn */
+export function setPracticeServed(fn) {
+  served = typeof fn === 'function' ? fn : () => false;
+}
+
+/** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
+export const servedCounts = (id) => homed && SERVED_COUNTS.includes(id) && served() === true;
+
+/**
+ * `n` uses the page tallied of skill `id`, counted in the character's practice while it plays through its home.
+ * @param {any} entity @param {number} id @param {number} n
+ */
+export function notePractice(entity, id, n) {
+  if (!homed || !(n > 0) || !PACED.includes(id)) return;
+  const held = entity.practice;
+  const p = held && typeof held === 'object' && !Array.isArray(held) ? held : (entity.practice = {});
+  p[id] = (Number.isSafeInteger(p[id]) && p[id] >= 0 ? p[id] : 0) + n;
+}
+
+/** A practice as a save keeps it: the whole counts of the paced skills. @param {unknown} v */
+export const practiceSaved = (v) => practiceCounts(v);

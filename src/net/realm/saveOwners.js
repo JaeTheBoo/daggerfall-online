@@ -44,6 +44,9 @@ export const SERVER_FIELDS = Object.freeze({
   levelRollUp: 'act',
   lastMadeIndex: 'act',
   swappedFrom: 'act',
+  // the raise's and training's game minutes: the acts write them, and the gates read the held clock (heldClock.js)
+  lastSkillCheckTime: 'act',
+  timeOfLastSkillTraining: 'act',
   characterId: 'once',
   legacyChoice: 'once',
   pathPrompted: 'once',
@@ -93,6 +96,8 @@ export const FIELD_LAWS = Object.freeze({
   startingLevelUpSkillSum: (v) => finite(v) && v >= 0,
   currentLevelUpSkillSum: (v) => finite(v) && v >= 0,
   oghmaRead: (v) => Number.isSafeInteger(v) && v >= 0,
+  lastSkillCheckTime: (v) => finite(v) && v >= 0,
+  timeOfLastSkillTraining: (v) => finite(v) && v >= 0,
   skills: slotsLaw('skills'),
   skillUses: slotsLaw('skillUses'),
   skillProgress: slotsLaw('skillProgress'),
@@ -139,6 +144,8 @@ export const CLIENT_FIELDS = Object.freeze([
   'readyToLevelUp',
   'pendingLevel',
   'pendingBonusPool',
+  // a count that never falls: the home takes only what the pace allows of its rise (practicePace.js)
+  'practice',
 ]);
 
 /** Fields that still take the page's word, until their system's acts are judged. This list only shrinks. */
@@ -171,7 +178,6 @@ export const PAGE_FIELDS = Object.freeze([
   'houses',
   'iliacForfeits',
   'items',
-  'lastSkillCheckTime',
   'lastTimePlayerAteOrDrankAtTavern',
   'lefayTribute',
   'legacyBlessings',
@@ -206,7 +212,6 @@ export const PAGE_FIELDS = Object.freeze([
   'thievesGuildRequirementTally',
   'timeForDarkBrotherhoodLetter',
   'timeForThievesGuildLetter',
-  'timeOfLastSkillTraining',
   'timeToBecomeVampireOrWerebeast',
   'wagonItems',
   'world',

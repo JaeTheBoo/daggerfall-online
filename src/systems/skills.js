@@ -18,6 +18,7 @@ import {
   SKILL_HARD_CAP,
 } from './skillSoftcap.js'; // MOVE-REAL: the movement skills' own weight
 import { mentoredSkill, MENTOR_PUPIL_TALLY } from './mentorMode.js';
+import { servedCounts, notePractice } from './practiceDoor.js';
 import { masterCappedSkill, skillCanPassCap } from './masterSkills.js'; // SOFTCAP3: Master Skills - past 100 only when on (and online)
 export { SKILL_SOFT_CAP, SKILL_HARD_CAP, effectiveSkill } from './skillSoftcap.js';
 
@@ -266,9 +267,18 @@ export function skillValueText(entity, skillId) {
  *  The 20000 clamp is VERBATIM (PlayerEntity.TallySkill) - and it is
  *  what keeps the source's (uses * reflexesMod) >> 16 inside int32:
  *  20000 * 0x14000 fits; an unclamped tally would overflow the shift
- *  in C# and JS alike (caught by S3b's own test). */
+ *  in C# and JS alike (caught by S3b's own test). Online, a use the game server counts where the page stands is its
+ *  alone, and one of a skill the server holds counts in the practice its home takes (practiceDoor.js). */
 export function tallySkill(entity, skillId, amount = 1, movement = false) {
-  if (!entity.skillUses) return;
+  if (!entity.skillUses || servedCounts(skillId)) return;
+  const was = entity.skillUses[skillId];
+  addUses(entity, skillId, amount, movement);
+  notePractice(entity, skillId, entity.skillUses[skillId] - was);
+}
+
+/** The tally's own count of `amount` uses.
+ *  @param {any} entity @param {number} skillId @param {number} amount @param {boolean} movement */
+function addUses(entity, skillId, amount, movement) {
   if (passesSoftCap(entity, skillId)) {
     const whole = skillUseGain(entity, skillId, amount, movement);
     if (!whole) return;

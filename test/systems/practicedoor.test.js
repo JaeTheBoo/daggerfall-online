@@ -1,0 +1,94 @@
+// The page's door for the skills the server holds (src/systems/practiceDoor.js): through a home its tally of one
+// counts in `practice`, which the save carries and never lowers; in a room the game server runs, the server counts
+// the run, the swim, the jump and Stealth, so the page tallies none of them. The world tick's run stops on a climb,
+// and a journey's swim counts its real minutes, as its run does.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SKILLS, tallySkill, tallyMovementSkill } from '../../src/systems/skills.js';
+import { setPracticeHome, setPracticeServed, servedCounts, practiceSaved } from '../../src/systems/practiceDoor.js';
+import { tickPlayerMinutes } from '../../src/systems/worldTick.js';
+import { setTimeScale } from '../../src/systems/timeScale.js';
+import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
+
+const { Running: RUN, Climbing: CLIMB, Stealth: STEALTH, Swimming: SWIM, LongBlade } = SKILLS;
+const fresh = () => ({ skills: new Array(35).fill(30), skillUses: new Array(35).fill(0), masteredSkills: [] });
+const tickEntity = () => ({
+  chargenDone: true, skillUses: new Array(35).fill(0), stats: { strength: 50, endurance: 50 },
+  skills: 30, activeEffects: [], lastSkillCheckTime: 0, fatigue: 3200, health: 50, maxHealth: 50,
+});
+const sinks = () => ({ drainFatigue() {}, hurt() {}, heal() {}, drainMagicka() {}, restoreFatigue() {}, restoreMagicka() {}, say() {} });
+
+test('practice door: through a home the tally of a server skill counts its practice, and only then (mutants: no count)', () => {
+  const e = fresh();
+  setPracticeHome(false);
+  tallySkill(e, RUN, 1);
+  assert.equal(e.practice, undefined, 'no home, no practice');
+  setPracticeHome(true);
+  try {
+    tallyMovementSkill(e, RUN);
+    tallySkill(e, CLIMB, 1);
+    tallySkill(e, LongBlade, 1);
+    assert.deepEqual(e.practice, { [RUN]: 1, [CLIMB]: 1 }, 'the page\'s own skills count no practice');
+    assert.equal(e.skillUses[RUN], 2);
+    e.skillUses[STEALTH] = 20_000;
+    tallySkill(e, STEALTH, 1);
+    assert.equal(e.practice[STEALTH], undefined, 'a use the clamp took counts none');
+  } finally {
+    setPracticeHome(false);
+  }
+});
+
+test('practice door: in a room the game server runs, the page tallies none of what it counts there (mutants: served tallied)', () => {
+  const e = fresh();
+  setPracticeHome(true);
+  setPracticeServed(() => true);
+  try {
+    for (const id of [RUN, SWIM, SKILLS.Jumping, STEALTH]) {
+      assert.equal(servedCounts(id), true);
+      tallySkill(e, id, 1);
+      assert.equal(e.skillUses[id], 0, `skill ${id}`);
+    }
+    tallySkill(e, CLIMB, 1);
+    assert.equal(e.skillUses[CLIMB], 1, 'the game server counts no climb');
+    assert.deepEqual(e.practice, { [CLIMB]: 1 });
+    setPracticeHome(false);
+    tallySkill(e, RUN, 1);
+    assert.equal(e.skillUses[RUN], 1, 'a character with no home counts its own');
+  } finally {
+    setPracticeServed(null);
+    setPracticeHome(false);
+  }
+});
+
+test('practice door: the save carries the practice, whole counts of the paced skills', () => {
+  assert.deepEqual(practiceSaved({ [RUN]: 4, [LongBlade]: 2, [CLIMB]: -1 }), { [RUN]: 4 });
+  const e = { ...tickEntity(), name: 'Pace', practice: { [RUN]: 7 } };
+  const snap = snapshotPlayer(e);
+  assert.deepEqual(snap.practice, { [RUN]: 7 });
+  const back = { ...tickEntity() };
+  restorePlayer(back, { ...snap, practice: { [RUN]: 9 } });
+  assert.deepEqual(back.practice, { [RUN]: 9 });
+});
+
+test('practice door: a climb begun at a run counts the climb alone, and a journey swims its real minutes (mutants: the run on a climb; the journey swim)', () => {
+  const climber = tickEntity();
+  tickPlayerMinutes({ entity: climber, classicMinutes: 0, dt: 1.0, sinks: sinks(), activity: { runningTally: true, climbing: true }, rolls: () => 0.5 });
+  assert.equal(climber.skillUses[RUN], 0);
+  const swimmer = (scale) => {
+    const e = tickEntity();
+    setTimeScale(scale);
+    try {
+      let minutes = 0;
+      for (let i = 0; i < 12; i++) {
+        tickPlayerMinutes({ entity: e, classicMinutes: minutes, dt: 5.0, sinks: sinks(), activity: { swimming: true }, rolls: () => 0.99 });
+        minutes += 1;
+      }
+    } finally {
+      setTimeScale(1);
+    }
+    return e.skillUses[SWIM];
+  };
+  assert.equal(swimmer(1), 12, 'a use each game minute');
+  assert.equal(swimmer(4), 3, 'a journey four times as fast: a use each four game minutes');
+});

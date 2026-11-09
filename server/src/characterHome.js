@@ -24,6 +24,8 @@ import {
 } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/heldClock.js';
+import { practiceSpent, practiceClaim } from '../../src/net/realm/practicePace.js';
+import { gsFoesAddress } from './gsDungeons.js';
 import {
   applyChange,
   placeChange,
@@ -513,6 +515,8 @@ export class Character {
     const was = heldOf(save.held);
     const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
     if (!pend && (whole ? sameValue(save.held, held) : sameValue(seqs, sequencesOf(o)))) return null;
+    const pr = pend ? practiceSpent(held.pr ?? null, pend, this._sheetOf(h)) : null;
+    if (pr) held.pr = pr;
     const next = pend ? applyChange(save, { u: pend }, SERVER_SKILL_SLOTS).save : save;
     return { held, save: { ...next, held } };
   }
@@ -1276,10 +1280,10 @@ export class Character {
 
   /**
    * A checkpoint's save caught up with the home: it holds each change the page applied, up to its `ca`, and the changes
-   * told after are placed in it as the page will place them. Where its uses of a server slot still differ from the
-   * home's, the difference is a change of its own (`own`), told with the answer, so what the page practised since its
-   * save stands. So the save holds the home's uses, and none waits any more. The held clock takes the sequences. A slot
-   * that holds no count is set by the merge. Answers whether the save moved, the change, and the uses held.
+   * told after are placed in it as the page will place them. Its practice is taken within the pace. Where its uses of a
+   * server slot still differ from the home's, the difference is a change of its own (`own`), told with the answer, so
+   * what the page practised since its save stands. So the save holds the home's uses, and none waits any more. The held
+   * clock takes the sequences. A slot that holds no count is set by the merge. Answers whether the save moved, the change, and the uses held.
    * @param {any} h @param {any} paged @param {unknown} ca
    */
   _caught(h, paged, ca) {
@@ -1290,6 +1294,7 @@ export class Character {
     const after = changesAfter(o.tl, from);
     for (const c of after) placeChange(paged, c, SERVER_SKILL_SLOTS);
     this._heard(h, from);
+    this._practised(h, o, paged);
     const uses = this._usesHeld(h);
     const list = Array.isArray(paged.skillUses) ? paged.skillUses : [];
     /** @type {Record<string, number>} */
@@ -1304,6 +1309,21 @@ export class Character {
     if (own) placeChange(paged, own, SERVER_SKILL_SLOTS);
     h.heldClock = clockOf(h.heldClock, o);
     return { moved: after.length > 0 || own != null, own, uses };
+  }
+
+  /**
+   * The page's practice taken as far as the pace allows (practicePace.js), once the game server's uses that wait have
+   * spent theirs, and placed to fold with them. While a seat holds the character in a room the game server runs, the
+   * server counts its skills there, so their claims wait. @param {any} h @param {any} o @param {any} paged
+   */
+  _practised(h, o, paged) {
+    const sheet = this._sheetOf(h);
+    const held = heldOf(h.heldClock) ?? newHeld();
+    const seated = !!gsFoesAddress(this.env) && (o.seats?.length ?? 0) > 0;
+    const spent = practiceSpent(held.pr ?? null, o.pend, sheet);
+    const { p, take } = practiceClaim(spent, paged.practice, held.seconds * 1000, sheet, { seated });
+    if (p) h.heldClock = { ...held, pr: p };
+    for (const [s, n] of Object.entries(take)) this._placeUses(h, o, s, n, {});
   }
 
   /**

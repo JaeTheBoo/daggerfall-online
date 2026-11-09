@@ -1,0 +1,171 @@
+// @ts-check
+// The pace of the skills the server holds (saveOwners.js SERVER_SKILL_SLOTS): the page's practice of them, a count that
+// never falls (`practice`), reaches the home at a checkpoint, and the home takes the rise since it last looked as far
+// as each skill's own timer allows on the held clock (heldClock.js). A pace is the rule's timer, not a budget: an
+// honest page that does the thing the whole time reaches it, and nothing honest passes it. The game server's uses of a
+// skill spend the same pace. Pure: the home (server/src/characterHome.js) and the tests run it.
+
+/** Skill ids (skills.js SKILLS, pinned by test). */
+const JUMPING = 3;
+const STEALTH = 16;
+const SWIMMING = 17;
+const CLIMBING = 18;
+const RUNNING = 21;
+
+/**
+ * Real milliseconds each use of a paced skill takes at the least: the run's quarter second (PlayerEntity.cs:309-320),
+ * the swim's and the Stealth check's game minute (12 game minutes a real minute), the climb's slip check (5 x 0.0549 s,
+ * climbing.js, rounded down) and a flat jump's air time (skillUses.js JUMP_FLOOR_S). A steady climb checks each 0.82 s,
+ * so a page at the climb's pace earns about three times a steady climber: the slip's timer is the one the home can read.
+ */
+export const PACE_MS = Object.freeze({
+  [JUMPING]: 450,
+  [STEALTH]: 5000,
+  [SWIMMING]: 5000,
+  [CLIMBING]: 274,
+  [RUNNING]: 250,
+});
+/** The skills paced, in the order a claim takes them: the body's states first, then the run, then Stealth. */
+export const PACED = Object.freeze([CLIMBING, SWIMMING, JUMPING, RUNNING, STEALTH]);
+/** The skills the game server counts in a room it serves (game-server/src/seatEvents.js, seatSenses.js). */
+export const SERVED_COUNTS = Object.freeze([JUMPING, STEALTH, SWIMMING, RUNNING]);
+/** The jumps a body banks (skillUses.js JUMP_CREDIT_BANK, pinned by test): two quick jumps after a rest both count. */
+const JUMP_BANK_MS = 2 * PACE_MS[JUMPING];
+
+/** The Stealth spam counter past 100 (skillSoftcap.js): its half-life, its free burst, and its decay a check. */
+const SPAM_HALF_LIFE_MS = 60_000;
+const SPAM_FREE = 6;
+const DECAY = 0.5 ** (PACE_MS[STEALTH] / SPAM_HALF_LIFE_MS);
+/** Checks the counter is run for one by one; past them it holds its steady weight. */
+const LAW_STEPS = 256;
+const SKILL_PASS = 100;
+
+/**
+ * The pace's state, kept in the held clock: the practice counts last seen (`seen`), the milliseconds of body time
+ * spent in each lane, and the Stealth counter past 100 (`sv` at held ms `sa`, `sw` the weight carried). The run's lane
+ * (`r`) and the jump's (`j`) each share the body's (`b`, the swim and the climb) with the clock: a body swims, climbs or
+ * runs one at a time, and a run may jump. Stealth (`s`) runs beside them all.
+ * @typedef {{ seen: Record<string, number>, r: number, b: number, j: number, s: number, sv: number, sa: number,
+ *   sw: number }} Practice
+ */
+
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
+const LANES = /** @type {const} */ (['r', 'b', 'j', 's', 'sa']);
+
+/** A pace at its start. @returns {Practice} */
+export const newPractice = () => ({ seen: {}, r: 0, b: 0, j: 0, s: 0, sv: 0, sa: 0, sw: 0 });
+
+/** `v` as a pace's state, a fresh copy, or null when it is none. @param {unknown} v @returns {Practice | null} */
+export function practiceOf(v) {
+  if (!record(v)) return null;
+  const o = /** @type {Record<string, any>} */ (v);
+  if (!LANES.every((k) => count(o[k]))) return null;
+  if (!(Number.isFinite(o.sv) && o.sv >= 0) || !(Number.isFinite(o.sw) && o.sw <= 1)) return null;
+  if (!record(o.seen)) return null;
+  const seen = Object.entries(o.seen).filter(([s, n]) => PACED.includes(Number(s)) && count(n));
+  return { seen: Object.fromEntries(seen), r: o.r, b: o.b, j: o.j, s: o.s, sv: o.sv, sa: o.sa, sw: o.sw };
+}
+
+/** The page's practice counts by slot, each a whole count; anything else counts none. @param {unknown} v */
+export function practiceCounts(v) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  if (!record(v)) return out;
+  for (const [s, n] of Object.entries(/** @type {Record<string, unknown>} */ (v)))
+    if (PACED.includes(Number(s)) && count(n)) out[s] = /** @type {number} */ (n);
+  return out;
+}
+
+/** Whether skill `i` weighs its uses past 100 on the save (`skills`, `mastered`). */
+const past = (/** @type {any} */ sheet, /** @type {number} */ i) =>
+  Number(sheet?.skills?.[i]) >= SKILL_PASS && (sheet?.mastered ?? []).includes(i);
+
+/** Body time skill `i` may still spend on held ms `t`. @param {Practice} p @param {number} i @param {number} t */
+function room(p, i, t) {
+  if (i === RUNNING) return t - p.r - p.b;
+  if (i === JUMPING) return t + JUMP_BANK_MS - p.j - p.b;
+  if (i === STEALTH) return t - p.s;
+  return t - Math.max(p.r, p.j) - p.b;
+}
+
+/** `n` uses of skill `i` spent from its lane. @param {Practice} p @param {number} i @param {number} n */
+function spend(p, i, n) {
+  const ms = n * PACE_MS[/** @type {keyof typeof PACE_MS} */ (i)];
+  if (i === RUNNING) p.r += ms;
+  else if (i === JUMPING) p.j += ms;
+  else if (i === STEALTH) p.s += ms;
+  else p.b += ms;
+}
+
+/**
+ * The weight the spam counter gives past 100 to a Stealth check at each pace slot from `sa` to `t` (skillSoftcap.js
+ * spamWeight): the free burst of 6, then about 4 uses a minute. A check at every slot gives the most.
+ * @param {Practice} p @param {number} t @returns {{ w: number, v: number, at: number }}
+ */
+export function stealthLaw(p, t) {
+  const n = Math.max(0, Math.floor((t - p.sa) / PACE_MS[STEALTH]));
+  let v = p.sv;
+  let w = 0;
+  const steps = Math.min(n, LAW_STEPS);
+  for (let k = 0; k < steps; k++) {
+    v = v * DECAY + 1;
+    w += v <= SPAM_FREE ? 1 : SPAM_FREE / v;
+  }
+  if (n > steps) {
+    v = 1 / (1 - DECAY);
+    w += (n - steps) * SPAM_FREE * (1 - DECAY);
+  }
+  return { w, v, at: p.sa + n * PACE_MS[STEALTH] };
+}
+
+/**
+ * `p` after the game server's uses `u` (slot -> count) went into the save: each spends its lane, and past 100 a
+ * Stealth use spends the counter's weight too. `p` itself when none is paced. @param {Practice | null} p
+ * @param {Record<string, number>} u @param {any} sheet the save's skills and masteries @returns {Practice | null}
+ */
+export function practiceSpent(p, u, sheet) {
+  const paced = Object.entries(u).filter(([s, n]) => PACED.includes(Number(s)) && count(n) && n > 0);
+  if (!paced.length) return p;
+  const out = p ? { ...p, seen: { ...p.seen } } : newPractice();
+  for (const [s, n] of paced) {
+    const i = Number(s);
+    spend(out, i, n);
+    if (i === STEALTH && past(sheet, i)) out.sw -= n;
+  }
+  return out;
+}
+
+/**
+ * A checkpoint's claim: the rise of each practice count since the one last seen, taken as far as its pace allows on
+ * held ms `t`, the rest given up. While a seat holds the character (`seated`), the game server counts its skills, so
+ * their claims wait, seen as they were. Answers the state after (`p` itself when no count rose) and the uses taken by
+ * slot. @param {Practice | null} p @param {unknown} counts the page's `practice` @param {number} t @param {any} sheet
+ * @param {{ seated?: boolean }} [o] @returns {{ p: Practice | null, take: Record<string, number> }}
+ */
+export function practiceClaim(p, counts, t, sheet, { seated = false } = {}) {
+  /** @type {Record<string, number>} */
+  const take = {};
+  const said = practiceCounts(counts);
+  const risen = PACED.filter((i) => said[i] !== undefined && said[i] > (p?.seen[i] ?? 0));
+  const claimed = risen.filter((i) => !(seated && SERVED_COUNTS.includes(i)));
+  if (!claimed.length) return { p, take };
+  const out = p ? { ...p, seen: { ...p.seen } } : newPractice();
+  for (const i of claimed) {
+    const c = said[i];
+    const rise = c - (out.seen[i] ?? 0);
+    let n = Math.min(rise, Math.max(0, Math.floor(room(out, i, t) / PACE_MS[/** @type {keyof typeof PACE_MS} */ (i)])));
+    if (i === STEALTH && past(sheet, i)) {
+      const law = stealthLaw(out, t);
+      n = Math.min(n, Math.max(0, Math.floor(law.w + out.sw)));
+      out.sw = Math.min(1, law.w + out.sw - n);
+      out.sv = law.v;
+      out.sa = law.at;
+    }
+    out.seen[i] = c;
+    if (n <= 0) continue;
+    spend(out, i, n);
+    take[i] = n;
+  }
+  return { p: out, take };
+}
