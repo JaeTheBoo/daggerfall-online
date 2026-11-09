@@ -1059,10 +1059,16 @@ export const SCENARIOS = [
       await ready(bot, ctx);
       const pick = foeToFight(bot, ctx, { plain: false });
       if (!pick) return { skipped: 'no foe to stand by' };
+      // a woken foe walks while the seat is replaced, longer under load: stand by it where the stream last put it
       const near = async () => {
-        bot.placeAt(pick.spot);
-        await sleep(SETTLE_MS + 300);
-        return bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000);
+        for (let k = 0; k < 3; k++) {
+          const r = bot.foes.get(pick.r.i);
+          if (!r || r.d === 1) return false;
+          bot.placeAt(spotNear(ctx.level.collider, r.f, { min: 1.2, max: 1.9 }) ?? pick.spot);
+          await sleep(SETTLE_MS + 300);
+          if (await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)) return true;
+        }
+        return false;
       };
       if (!(await near())) return { skipped: 'no foe in reach' };
       await swingsPastTheFloor(bot, ctx, pick);
