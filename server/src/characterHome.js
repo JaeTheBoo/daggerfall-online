@@ -39,6 +39,7 @@ import {
   CHANGE_MOST,
 } from '../../src/net/realm/homeChange.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
+import { nearAsked, nearMentor } from './pupilNear.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
@@ -1298,6 +1299,7 @@ export class Character {
     if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });
     const paged = parsed(text);
     if (!paged || typeof paged !== 'object' || Array.isArray(paged)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
+    await nearAsked(this.env, h, m);
     const now = Date.now();
     this._heldFold(h, now, true);
     const caught = this._caught(h, paged, m.ca);
@@ -1377,12 +1379,13 @@ export class Character {
   /**
    * The level of the mentor the relay says stands by this pupil (ownSeats.js `o.pupil`), else 0. The relay writes the
    * state as it changes, and a seat's leave frees it, as a new seat's read does and its seat gone quiet (seatQuiet).
+   * While no seat plays the character, the room its page names says it (pupilNear.js).
    * @param {any} o
    */
   _mentor(o) {
     seatQuiet(o);
     const p = o?.pupil;
-    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;
+    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : nearMentor(o);
   }
   /** Whether a mentor stands by this pupil now. @param {any} o */
   _pupil(o) {
@@ -1434,6 +1437,7 @@ export class Character {
         }
         return no('soon');
       }
+      await nearAsked(this.env, h, m);
       const a = await actArgs(this.env, h.id, m.k, m.a, {
         ts: held.ts ?? 0,
         owed: held.ro ?? null,

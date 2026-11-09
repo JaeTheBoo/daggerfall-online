@@ -10,9 +10,12 @@ import {
   setPracticeHome,
   setPracticeServed,
   setPracticeFree,
+  setPracticeRoom,
+  practiceRoom,
   servedCounts,
   practiceSaved,
 } from '../../src/systems/practiceDoor.js';
+import { startGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { tickPlayerMinutes } from '../../src/systems/worldTick.js';
 import { setTimeScale } from '../../src/systems/timeScale.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
@@ -144,4 +147,41 @@ test('practice door: a climb begun at a run counts the climb alone, and a journe
   };
   assert.equal(swimmer(1), 12, 'a use each game minute');
   assert.equal(swimmer(4), 3, 'a journey four times as fast: a use each four game minutes');
+});
+
+test("practice door: through a home the page names the cell or the place its open socket stands in, and its layer; nothing else (mutants: the home unread; the socket's state; the room's kind; the layer)", () => {
+  const s = { status: 'open', room: 'world:10,20', layer: 0 };
+  setPracticeRoom(() => s);
+  try {
+    setPracticeHome(false);
+    assert.deepEqual(practiceRoom(), {}, 'no home, no room');
+    setPracticeHome(true);
+    assert.deepEqual(practiceRoom(), { wr: 'world:10,20' }, 'a cell, its own layer');
+    s.layer = 2;
+    assert.deepEqual(practiceRoom(), { wr: 'world:10,20', ly: 2 });
+    s.room = 'interior:m5.3';
+    assert.deepEqual(practiceRoom(), { wr: 'interior:m5.3', ly: 2 }, 'a place');
+    s.status = 'connecting';
+    assert.deepEqual(practiceRoom(), {}, 'a socket not open');
+    s.status = 'open';
+    s.room = 'town:x';
+    assert.deepEqual(practiceRoom(), {}, 'a room no pupil stands in');
+    setPracticeRoom(null);
+    assert.deepEqual(practiceRoom(), {}, 'no session');
+  } finally {
+    setPracticeRoom(null);
+    setPracticeHome(false);
+  }
+});
+
+test('practice door: the world wires the online session as the page starts, with or without a game server (mutants: the session unwired)', () => {
+  const s = { status: 'open', room: 'world:3,4', layer: 0 };
+  setPracticeHome(true);
+  try {
+    startGsShadowHost({}, () => s, null, { url: null, log: () => {} });
+    assert.deepEqual(practiceRoom(), { wr: 'world:3,4' });
+  } finally {
+    setPracticeRoom(null);
+    setPracticeHome(false);
+  }
 });

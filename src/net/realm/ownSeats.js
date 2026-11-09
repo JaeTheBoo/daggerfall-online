@@ -105,6 +105,9 @@ export function seatQuiet(o, nowMs = Date.now()) {
   return true;
 }
 
+/** Whether a seat plays the copy at `nowMs`: the seat that read it last, heard within SEAT_QUIET_MS. @param {any} o @param {number} [nowMs] */
+export const seatPlays = (o, nowMs = Date.now()) => !!o?.seat && nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS;
+
 /**
  * One event at the home's owned record `o`: answers whether it goes on to the copy (ownedFields.js applyOwn). A use
  * goes on from the seat that read last (`o.seat`), from the seat before it when sent before that read, and from the

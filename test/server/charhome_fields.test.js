@@ -858,3 +858,26 @@ test("home skill acts: a session and a lesson carry the level of the mentor the 
   assert.equal(ws.last('did').ok, true);
   assert.equal(asks.at(-1).body.a.u, 20);
 });
+
+test("home skill acts: with no seat that plays it, a session and a lesson carry the mentor the room the page names says stands by (mutants: the act's ask)", async () => {
+  const { SKILLS } = await import('../../src/systems/skills.js');
+  const AR = SKILLS.Archery;
+  const { env, judge, asks, player, seat } = await stood();
+  const rooms = [];
+  env.ROOMS = {
+    idFromName: (n) => n,
+    get: (id) => ({
+      fetch: async (req) => {
+        rooms.push([id, await req.json()]);
+        return Response.json({ ok: true, here: true, pl: 1, ml: 30 });
+      },
+    }),
+  };
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup({ classicMinutes: OWN }));
+  const { home, ws } = await seat(a);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'do', n: 1, k: 'lesson', a: { k: AR }, wr: 'interior:m5.3', ly: 2 }));
+  assert.equal(ws.last('did').ok, true);
+  assert.deepEqual(rooms, [['interior:m5.3#2', { ci: a.character, wr: 'interior:m5.3' }]]);
+  assert.equal(asks.at(-1).body.a.u, 30);
+});

@@ -496,6 +496,15 @@ read. The main thread hands the word to the seat, by the pool where a worker hol
 said and asks at the next step, alone or not (`seatKin.js` `pupilLost`). The ask says no state, so the relay tells
 the home again. An answer to an ask still out keeps the state forgotten. A seat that said no state asks nothing more.
 
+**A pupil outside a served room.** While no seat plays the character, the room its page stands in speaks for it.
+With each checkpoint, training and lesson the page names its relay room and layer: a cell outdoors, or a building's
+or a dungeon's place (`practiceDoor.js` `practiceRoom`). The home asks that room once (`server/src/pupilNear.js`).
+The room finds the character's socket and the others there whose tokens sign a judged level. It asks the hub for the
+pupil's party only when one of them could mentor it (`gsKin.js` `pupilNearInternal`). The answer is the highest
+partner there who mentors the pupil, 0 for none. The home holds it as a seat's state, `SEAT_QUIET_MS`, and asks no
+oftener than `NEAR_ASK_MS`, 30 s, so no tick pays for it. A seat that plays the character wins: its home asks no
+room and reads no answer it holds.
+
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
 credit from one bucket a striker across all its targets, refilled at a pair's floor when its look holds a weapon in
@@ -725,7 +734,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `game-server/src/seatKin.js` - mentor mode on the seats, on the relay's word: `mentorSeats` and `kinAskerOf`.
 - `server/src/gsKin.js` and `src/net/gsKinLaw.js` - the relay's door for the game server's ask about its seats'
   parties, and the ask's seal.
-- `src/net/realm/ownSeats.js` - what a home keeps of the seats that play its character: `seatEventTakes`.
+- `src/net/realm/ownSeats.js` - what a home keeps of the seats that play its character: `seatEventTakes`, and
+  whether a seat plays it (`seatPlays`).
+- `server/src/pupilNear.js` - a home's ask of the room its page names, for a pupil outside a served room. The room's
+  answer is `gsKin.js` `pupilNearInternal`.
 - `src/net/realm/ownRead.js` - what a home keeps of the save its seats read, a moved skill's value before, and which
   uses land. `game-server/src/seatReread.js` - a seat's read again, its uses held meanwhile.
 - `test/net/ownread.test.js` - a save's read, a move kept until its seat reads it, and the uses that land.
@@ -771,6 +783,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   pupil state taken by a new seat's read, and by its seat unheard past the bound, and what is heard.
 - `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, one hub request an ask, a
   pupil state told only on a change, and the game server's asker.
+- `test/server/pupilnear.test.js` - a room's answer from its sockets and one hub request, the levels the tokens sign,
+  the home's ask of a place or a cell, its floor and hold, a seat that plays, and a room that never answers. The home's
+  pace and a lesson's mentor on that answer are in `charhome_changes.test.js` and `charhome_fields.test.js`.
 - `test/server/refereecredit.test.js` - one bucket a striker across its targets, a pair's floor, the targets' levels,
   a room's gathering, and a duel's strike.
 - `test/net/ownuses.test.js` - the home's bank across seats and the relay, and a credit weighed as the page weighs a
@@ -849,8 +864,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A run stops on a climb.** A climb begun at a run counts the climb alone, where DFU tallies both: one body lane.
 - **A journey's swim** counts its real minutes, as its run does, not each game minute the journey passes.
 - **Training's price is the page's word** until gold moves to the server, so a session pays page gold.
-- **A pupil outside a served room** practises, trains and takes a lesson at the plain rate, without the mentor's
-  factor of 1.2: the relay vouches for a mentor only where the game server stands both seats.
+- **A pupil outside a served room** is vouched for by the relay room its page names. That room is the bound, so a
+  partner in sight in the next cell does not count. The room reads the level each token signs, not the level the
+  skills owe. Its answer at a checkpoint paces the whole span since the last one, and holds five minutes. A home
+  keeps an answer `NEAR_ASK_MS`, wherever the page stands meanwhile, and a partner counts at once, as on a seat.
 - **A mastered motion skill's claims** count whole uses at the pace, where past 100 the page's rule counts only the
   ground the body covered (`skillSoftcap.js`). A page that claims steadily while it stands still earns a runner's
   uses. In a served room the game server counts by the ground.
@@ -881,7 +898,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A restart** gives the pace back the time the home could not hold, at most `RESTART_ROOM_MS` (a checkpoint's
   period and the wait after a drop). The held clock gains none of it, so the held gates open that much later.
 - **A pupil's seat quiet for five minutes** loses its pupil state until its next use, when the home says it holds
-  none and the relay tells it again. A climb or a lesson in that gap goes at the plain rate.
+  none and the relay tells it again. In that gap the relay room its page names speaks for it, as outside a served
+  room.
 - **Practice made while the socket is down** counts only as far as the held clock ran, which is 30 seconds past a
   drop.
 - **The skill screen** reads the save's six hours and the told held wait apart, so it can say a raise is open that the

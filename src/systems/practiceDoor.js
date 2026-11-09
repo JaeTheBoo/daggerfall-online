@@ -4,8 +4,10 @@
 // the rise at a checkpoint as far as the skill's pace allows. In a room the game server runs, the server counts
 // Running, Swimming, Jumping and Stealth itself and its changes bring them, so there the page tallies none of them,
 // save the motion of a batch the page sends free, which the server never steps. A Stealth check by a foe the page
-// runs there, as a quest's, goes to the server, which counts it in the minute its own foes count.
+// runs there, as a quest's, goes to the server, which counts it in the minute its own foes count. With a checkpoint, a
+// training and a lesson the page names the relay room it stands in, so the home asks it whether a mentor stands by.
 import { PACED, SERVED_COUNTS, FREE_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
+import { streamsFoes } from '../net/wire.js';
 
 /** Whether a realm character plays through its home (realmHomeHost.js). */
 let homed = false;
@@ -15,6 +17,8 @@ let served = () => false;
 let sneak = () => {};
 /** @type {() => boolean} whether the page's motion now goes in a batch the game server does not step (gsShadowHost.js) */
 let free = () => false;
+/** @type {() => any} the online session, whose room the page names to its home (gsShadowHost.js) */
+let online = () => null;
 
 /** The realm host's door: a home's session plays the character, or none does. @param {boolean} on */
 export function setPracticeHome(on) {
@@ -32,6 +36,22 @@ export function setPracticeServed(fn, tell = null) {
 /** The shadow's door: whether the motion now goes free, or null for never. @param {(() => boolean) | null} fn */
 export function setPracticeFree(fn) {
   free = typeof fn === 'function' ? fn : () => false;
+}
+
+/** The world's door: the online session, read each call, or null for none. @param {(() => any) | null} fn */
+export function setPracticeRoom(fn) {
+  online = typeof fn === 'function' ? fn : () => null;
+}
+
+/**
+ * The relay room the page stands in, as a checkpoint, a training and a lesson name it to the home: `{ wr, ly }`, a cell
+ * or a place and its layer. Nothing while no home plays the character, or with no open socket to such a room.
+ */
+export function practiceRoom() {
+  const s = homed ? online() : null;
+  const wr = s?.room;
+  if (s?.status !== 'open' || !streamsFoes(wr)) return {};
+  return { wr, ...(Number.isSafeInteger(s.layer) && s.layer > 0 ? { ly: s.layer } : {}) };
 }
 
 /** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
