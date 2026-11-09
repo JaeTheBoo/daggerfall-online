@@ -434,7 +434,7 @@ import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server'
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
-import { tellSeat, tellFall } from './homeSeats.js';   // a realm character's home hears where it sits, and its falls
+import { tellSeat, tellCell, tellFall } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
@@ -3641,6 +3641,7 @@ export class Room {
     if (posed && this._trailing(a)) this._trailPose(ws, m.p, now);   // INT11: where a boss fight's body stood, as its poses came - AUDIT INT11: its socket's, in a fight that lives
     if (posed && isEgRoom(a.key) && typeof a.sub === 'string' && a.sub) this._egPoseIn(ws, a, m.p, now);   // EG-H1: a breach member's pose at its shared time - its trail and THE FAIR TRAIL
     if (posed && a.vid && a.ly && isGateRoom(a.key)) this._hubUpOwe(a.vid, 'p', m.p);   // SCALE5d part two: a court copy's pose is the court's too - where its body stands, and its trail
+    if (posed) tellCell(this, ws, a, m.p, now);   // the cell a realm character stands in on the road, told to its home
     if (posed && isCellRoom(a.key) && this._refereesPoses() !== this._rfSaid) this._rfSay();   // SCALE5b: a referee begun or ended here - the halos told
     // AUDIT-SEATS T2 (Seats-Arc 6.6: "no body drawn to fighters, no collider, excluded from every banner count, a free
     // camera over the town"): A SPECTATOR IS NO BODY - in a battle room a socket that is no fighter (a spectator's pass,
@@ -5259,7 +5260,7 @@ export class Room {
     this._gone.add(ws);
     this._dead.delete(ws);
     const a = this._attach(ws);
-    tellSeat(this, a, false);   // and the unseat
+    tellSeat(this, a, false, ws);   // and the unseat, a cell's too
     staffLeft(this, ws, a, Date.now());   // STAFF-PANEL5-FEEDS: its counts folded, its open episodes ended
     this._foesLeft(ws, a, Date.now());   // FOES-HOLD: what its foes lanes still hold, said before its leave
     this._trails?.delete(ws);   // AUDIT INT11: its trail with it

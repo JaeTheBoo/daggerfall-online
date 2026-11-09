@@ -62,7 +62,16 @@ export const actFrameOk = (raw, m) =>
   raw.length <= actFrameMax(m?.k) && Number.isSafeInteger(m?.n) && (m.m === undefined || (typeof m.m === 'string' && ACT_MARK_RE.test(m.m))) && actValid(m);
 
 /** The acts whose roll the home seeds: the judge rolls a session on the seed, never on anything the page sends. */
-const SEEDED = Object.freeze(['train', 'lesson']);
+const SEEDED = Object.freeze(['train', 'lesson', 'summon', 'donate', 'rentRoom']);
+/** The service acts whose seed counts their own kept asks, by their count in `rewardBook` (serviceActs.js BOOK_COUNT). */
+const BOOK_SEEDED = Object.freeze({ summon: 's', donate: 'd', rentRoom: 'r' });
+/** Act `k`'s count in the book `book` (the save's `rewardBook`), 0 for none. @param {string} k @param {any} book */
+export const bookCountOf = (k, book) => {
+  const c = Object.hasOwn(BOOK_SEEDED, k) ? book?.n?.[BOOK_SEEDED[/** @type {keyof typeof BOOK_SEEDED} */ (k)]] : 0;
+  return Number.isSafeInteger(c) && c >= 0 ? c : 0;
+};
+/** The acts that read the held minutes (`m`): a borrow's due date, a room's end. */
+const HELD_MINUTES = Object.freeze(['borrow', 'rentRoom']);
 /** @type {{ raw: string, key: Promise<CryptoKey> } | null} the key last imported */
 let seedKey = null;
 
@@ -88,25 +97,27 @@ export async function seededArgs(env, id, k, a, ts) {
  * Act `k`'s arguments as the judge reads them: the page's own, with the home's word in place of the page's where only
  * the home may speak. A raise carries the uses the held clock refused (`o`, heldClock.js), and a session the level of
  * the mentor the relay vouched for (`u`) and its seed (seededArgs). A borrow carries the held minutes (`m`) and the
- * sky's (`c`) its due date is counted from.
+ * sky's (`c`) its due date is counted from, and a room the held minutes its end is counted from. An act with a place
+ * carries the seat the home read it from (`at`, homeSeats.js seatFor). A service's seed counts its kept asks in the
+ * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new.
  * @param {any} env @param {string} id @param {string} k @param {any} a
- * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number }} home
+ * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any }} home
  */
-export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0 }) {
+export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null }) {
   const own = { ...(a ?? {}) };
-  if (k === 'borrow') {
-    own.m = minutes;
-    own.c = sky;
-  }
+  delete own.at;
+  if (typeof at === 'string') own.at = at;
+  if (HELD_MINUTES.includes(k)) own.m = minutes;
+  if (k === 'borrow') own.c = sky;
   if (k === 'raise') {
     delete own.o;
     if (owed) own.o = owed;
   }
-  if (SEEDED.includes(k)) {
+  if (k === 'train' || k === 'lesson') {
     delete own.u;
     if (mentor > 0) own.u = mentor;
   }
-  return seededArgs(env, id, k, own, ts);
+  return seededArgs(env, id, k, own, Object.hasOwn(BOOK_SEEDED, k) ? bookCountOf(k, book) : ts);
 }
 
 /** One home's acts in the last minute: whether one more may run now. */

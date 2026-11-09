@@ -206,8 +206,18 @@ export const ACT_KINDS = Object.freeze({
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
 /** Whether act `k` moves gold. @param {string} k */
 export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold === true;
-/** The acts whose seat the home checks: a town the relay told it the character stands in. */
-export const SEATED_KINDS = Object.freeze(['shipBuy', 'shipSell']);
+/**
+ * Where each act with a place is asked, by the seats the relay told the home (server/src/homeSeats.js seatFor): `town`
+ * a town or a building in one, `building` a building, `indoors` a building or a dungeon, `any` a place or the road's
+ * world cell. The home hands the judge the seat it read (`at`), never the page's word for it.
+ * @type {Readonly<Record<string, 'town' | 'building' | 'indoors' | 'any'>>}
+ */
+export const SEAT_OF = Object.freeze({
+  shipBuy: 'town',
+  shipSell: 'town',
+});
+/** The acts whose seat the home checks. */
+export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));
 /** The longest frame act `k` may send. @param {string} k */
 export const actFrameMax = (k) => (Object.hasOwn(ACT_KINDS, k) ? (ACT_KINDS[k].frame ?? ACT_FRAME_MAX) : ACT_FRAME_MAX);
 /** The acts whose answer the page writes before it shows anything: their words are made from what the answer moved. */

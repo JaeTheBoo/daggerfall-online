@@ -924,6 +924,41 @@ test('home gold: a ship is bought only where the relay told a seat in a town; un
   assert.deepEqual(judge.asks, ['boot', 'shipBuy']);
 });
 
+test("home seats: one world cell is kept, the last told, beside the place rooms; a cell's unseat leaves the others (mutants: cell seat)", async () => {
+  const { player, hello, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home } = await hello(a);
+  await seat(home, a, 'town:Daggerfall');
+  await seat(home, a, 'world:3,4');
+  await seat(home, a, 'world:-3,4');
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:-3,4'], 'the cell past the Bay took the one in the Bay');
+  await seat(home, a, 'world:3,4', false);
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:-3,4'], 'an unseat of a cell no longer kept moves nothing');
+  await seat(home, a, 'world:-3,4', false);
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall']);
+});
+
+test('home seats: a seat left while the judge runs makes the act ask again, and nothing moves (mutants: seat changed mid-ask)', async () => {
+  const { player, hello, judge, act, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const before = home.held.save;
+  await seat(home, a, 'town:Daggerfall');
+  let release = () => {};
+  judge.hold = new Promise((r) => {
+    release = r;
+  });
+  const acting = act(home, ws, 2, 'shipBuy', { r: 17, s: 0, p: 1, i: I1 });
+  await ticks();
+  await seat(home, a, 'town:Daggerfall', false);
+  judge.hold = null;
+  release();
+  await acting;
+  const did = ws.all('did').at(-1);
+  assert.deepEqual([did.n, did.i, did.ok, did.why], [2, I1, false, 'again']);
+  assert.equal(home.held.save, before, 'nothing kept');
+});
+
 test("home gold: a paid act's frame is held to its kind's bound, and one past it is refused", () => {
   const cases = [
     ['deposit', { r: 64, g: 5, i: I1 }],

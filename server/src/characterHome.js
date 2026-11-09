@@ -23,7 +23,7 @@ import {
   slotField,
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, SEATED_KINDS } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import {
@@ -41,7 +41,7 @@ import {
   countGold,
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
-import { seatRoomOk, seatedInTown, SEAT_ROOMS_MAX } from './homeSeats.js';
+import { seatRoomOk, cellSeatOk, seatFor, SEAT_ROOMS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -1488,8 +1488,10 @@ export class Character {
       if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept });
       if (this.acting != null || !this.acts.take()) return no('busy');
       // an act with a place needs a seat there; until the relay told one, the page asks again
-      if (SEATED_KINDS.includes(m.k) && !h.owned?.rooms?.length) return no('again');
-      if (SEATED_KINDS.includes(m.k) && !seatedInTown(h.owned.rooms)) return no('seat');
+      const seated = SEATED_KINDS.includes(m.k);
+      if (seated && !h.owned?.rooms?.length) return no('again');
+      const at = seated ? seatFor(h.owned.rooms, SEAT_OF[m.k]) : null;
+      if (seated && !at) return no('seat');
       // the judge reads every use the home heard
       await this._foldKept(h);
       // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
@@ -1511,12 +1513,14 @@ export class Character {
         mentor: this._mentor(h.owned),
         minutes: held.minutes,
         sky: Number.isFinite(sky) ? Math.floor(/** @type {number} */ (sky)) : 0,
+        at,
+        book: this._fieldsOf(h).rewardBook,
       });
-      this.acting = { n, m: mark };
+      this.acting = { n, m: mark, at };
       this.actDone = new Promise((resolve) => {
         this.actEnd = resolve;
       });
-      return { h, text: h.save, a };
+      return { h, text: h.save, a, at };
     });
     if (!job) return;
     /** @type {Awaited<ReturnType<typeof askJudge>>} */
@@ -1531,6 +1535,8 @@ export class Character {
       try {
         const h = job.h;
         if (this.held !== h || h.lent || h.going || h.dead) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
+        // a seat left while the judge ran: the act's place is not the one its page stands in now, and it asks again
+        if (job.at && !h.owned?.rooms?.includes(job.at)) return tell({ t: 'did', n, ...said, ...(goldKind(m.k) ? { i: m.a.i } : {}), ok: false, why: 'again' });
         if (!r.ok) {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });
@@ -1661,14 +1667,16 @@ export class Character {
 
   /**
    * The relay's word that the character sat down in place room `room`, or left it: kept in the owned copy, the newest
-   * SEAT_ROOMS_MAX, for the acts with a place. @param {string} room @param {boolean} on
+   * SEAT_ROOMS_MAX, for the acts with a place. A character stands in one world cell: the cell told last wins.
+   * @param {string} room @param {boolean} on
    */
   _seat(room, on) {
     return this._serial(async () => {
       await this._ready();
       const o = this.held?.owned;
       if (!o) return { ok: true, held: false };
-      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room);
+      const cell = on && cellSeatOk(room);
+      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room && !(cell && cellSeatOk(r)));
       if (on) rooms.push(room);
       o.rooms = rooms.slice(-SEAT_ROOMS_MAX);
       await this._keepOwn();
