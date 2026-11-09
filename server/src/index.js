@@ -6285,7 +6285,8 @@ export class Room {
       // the striker's place is its last good pose, as its pose frames said it (_message's pose arm) - never re-stamped
       // here, or a stale place would read as fresh and the next real move as a run too fast to believe
       const r = refBlow(st, cur.afid, m, now, cur.wa ?? null);   // INT7: the striker's signed arms, off this room's own token
-      if (r.got > 0) creditBlow(this, cur, m.r, Number.isInteger(m.w) ? m.w : -1, now, boutLevelOf(st, m.i));   // the claimed weapon, held to its signed reach
+      // A blow of nothing in reach that names its weapon is a swing that connected and missed, which the page counts.
+      if (r.got > 0 || (r.reached && Number.isInteger(m.w))) creditBlow(this, cur, m.r, Number.isInteger(m.w) ? m.w : -1, now, boutLevelOf(st, m.i));   // the claimed weapon, held to its signed reach
       this._boutFan(r.words);
       return;
     }

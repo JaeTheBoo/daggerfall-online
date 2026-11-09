@@ -152,8 +152,8 @@
   {
     "name": "STRIKE-UNVEILS-zone-blow-unnamed",
     "file": "src/scenes/world.js",
-    "old": "    const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));\n    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); zoneWatchCall(); return true; }",
-    "new": "    const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn());\n    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); zoneWatchCall(); return true; }",
+    "old": "    const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));\n    // A miss goes to the referee too, as a blow of 0, as a duel's does.\n    const miss = !(r.dmg > 0);",
+    "new": "    const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn());\n    // A miss goes to the referee too, as a blow of 0, as a duel's does.\n    const miss = !(r.dmg > 0);",
     "tests": [
       "test/combat/rpt1026_fights_unveil.test.js"
     ],

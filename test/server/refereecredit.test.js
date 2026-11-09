@@ -14,7 +14,8 @@ import { boutLevelOf } from '../../src/net/arena/arenaBrain.js';
 import { weaponSkillUsed } from '../../src/characters/weapons.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { SIEGE_HIT, ROYAL_RING, SIEGE_UNITS_PER_M } from '../../src/net/siege/siegeRef.js';
-import { ARENA_HIT } from '../../src/net/arena/arenaLaw.js';
+import { ARENA_HIT, ARENA_FLOOR_CENTRE, ARENA_TICK_MS, arenaBoutRoom } from '../../src/net/arena/arenaLaw.js';
+import { callMs, COUNT_MS } from '../../src/systems/arena/arenaBout.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { attackSkillOf } from '../../src/scenes/hostCombat.js';
 import { ownEventValid } from '../../src/net/realm/ownedFields.js';
@@ -139,7 +140,7 @@ test("referee uses: a credit names the struck player's signed character level wh
   assert.equal(boutLevelOf(st, 'zz'), 0);
 });
 
-test("referee uses: a duel's believed strike earns its striker's realm character, and a striker with none earns nothing", async () => {
+test("referee uses: a duel's believed strike earns its striker's realm character, a miss as a hit, and a striker with none earns nothing", async () => {
   const M = SIEGE_UNITS_PER_M;
   const realNow = Date.now;
   let clock = 1_800_000_000_000;
@@ -164,6 +165,8 @@ test("referee uses: a duel's believed strike earns its striker's realm character
     await say(a, { to: 'peer-0002', s: S, k: 'start', c: [1000 * M, 0, 1000 * M] });
     clock += ROYAL_RING.countdownMs + 1;
     await say(a, { to: 'peer-0002', s: S, k: 'strike', n: 1, by: 'melee', p: [P(-2).x, 0, P(-2).z], d: 5, w: { t: 123, m: 9, c: 100 } });
+    clock += 1000;
+    await say(a, { to: 'peer-0002', s: S, k: 'strike', n: 2, by: 'melee', p: [P(-2).x, 0, P(-2).z], d: 0, w: { t: 123, m: 9, c: 100 } });
     clock += 300;
     await say(b, { to: 'peer-0001', s: S, k: 'strike', n: 1, by: 'melee', p: [P(2).x, 0, P(2).z], d: 5 });
     const c = r.room._refCredits;
@@ -172,9 +175,54 @@ test("referee uses: a duel's believed strike earns its striker's realm character
     await flushCredits(r.room);
     assert.deepEqual(
       asked.map(([ci, ask]) => [ci, ask.evs[0].u, ask.evs[0].c]),
-      [[CI, { [SKILLS.LongBlade]: 1, [SKILLS.CriticalStrike]: 1 }, [[SKILLS.LongBlade, 10]]]],
-      "the Dai-Katana its look holds, on its partner's level, and nothing for the fists of a striker with no realm character",
+      [[CI, { [SKILLS.LongBlade]: 2, [SKILLS.CriticalStrike]: 2 }, [[SKILLS.LongBlade, 10], [SKILLS.LongBlade, 10]]]],
+      "the Dai-Katana its look holds, hit and miss, on its partner's level, and nothing for the fists of a striker with no realm character",
     );
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test("referee uses: an arena blow of nothing in reach that names its weapon earns, as the page counts a swing that connects; a whiff and a blow out of reach earn nothing", async () => {
+  const realNow = Date.now;
+  let clock = 1_800_000_000_000;
+  Date.now = () => clock;
+  try {
+    const step = (ms) => (clock += ms);
+    const R = fakeRoom(arenaBoutRoom('00000000000000aa'), { now: () => clock });
+    const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+    R.env.GATE_SIGNING_KEY = Buffer.from(await subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+    R.env.CHARACTERS = roomOf().room.env.CHARACTERS;
+    const C = ARENA_FLOOR_CENTRE;
+    const here = { x: C[0] - 6, y: 0.3, z: C[2], yaw: 0, pitch: 0, mv: 0 };
+    const p = R.connect();
+    const word = (w) => R.raw(p, JSON.stringify({ t: 'arena', ...w }));
+    await R.hello(p, 'fight-ceryn', here, { name: 'Ceryn', kind: 'linked', tokenSub: 'acct-ceryn', rc: 1, ci: CI });
+    await word({ k: 'in', r: 'f', tier: 0, bout: 1, lv: 6, mh: 90, z: 'feedc0de00000001' });
+    const total = callMs({ fighters: Array(2) }) + 300 + COUNT_MS + 600;
+    for (let t = 0; t < total; t += ARENA_TICK_MS) {
+      step(ARENA_TICK_MS);
+      await R.fire();
+    }
+    const due = () => R.room._refCredits?.due.get(CI) ?? [];
+    await word({ k: 'hit', i: 'a0', d: 0, r: 0, w: 116, m: 1, q: 1 });
+    assert.equal(due().length, 0, 'out of reach across the sand');
+    const blows = () => p.sent.filter((m) => m.t === 'arena' && m.k === 'blow').length;
+    for (let t = 0; t < 6000 && !blows(); t += ARENA_TICK_MS) {
+      step(ARENA_TICK_MS);
+      await R.pose(p, here);
+      await R.fire();
+    }
+    assert.ok(blows(), 'the Rogue came into reach');
+    step(400);
+    await R.pose(p, here);
+    await word({ k: 'hit', i: 'a0', d: 0, r: 0, q: 2 });
+    assert.equal(due().length, 0, 'a whiff names no weapon, and the page counts none');
+    step(400);
+    await R.pose(p, here);
+    await word({ k: 'hit', i: 'a0', d: 0, r: 0, w: 116, m: 1, q: 3 });
+    assert.deepEqual(due().map(([s]) => s), [blowSkillOf(BLOW_KINDS.Melee, 116)], 'a miss in reach, with its weapon');
+    clearTimeout(R.room._refCredits.timer);
   } finally {
     Date.now = realNow;
   }

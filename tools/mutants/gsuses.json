@@ -2943,5 +2943,141 @@
     "tests": [
       "test/server/gameserver_rounds.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-duel-miss-unsent",
+    "file": "src/scenes/world.js",
+    "old": "    const n = duelMgr.blow('strike', { by, p: campToWire(player.feetAt()), d: miss ? 0 : Math.trunc(r.dmg),",
+    "new": "    const n = miss ? 0 : duelMgr.blow('strike', { by, p: campToWire(player.feetAt()), d: miss ? 0 : Math.trunc(r.dmg),",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-duel-miss-keeps-the-weapon",
+    "file": "src/scenes/world.js",
+    "old": "    if (n && !miss) { _duelSent.set(n, { kind: 'strike', weapon });",
+    "new": "    if (n) { _duelSent.set(n, { kind: 'strike', weapon });",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-duel-refused-miss-no-swing",
+    "file": "src/scenes/world.js",
+    "old": "    return miss || !!n;\n  };\n  /** My spell reached my opponent",
+    "new": "    return !!n;\n  };\n  /** My spell reached my opponent",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-duel-miss-unsaid",
+    "file": "src/scenes/world.js",
+    "old": "    if (miss) reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false });\n    const n = duelMgr.blow(",
+    "new": "    const n = duelMgr.blow(",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-zone-miss-unsent",
+    "file": "src/scenes/world.js",
+    "old": "    const n = wildFight.blow(to, 'strike', {",
+    "new": "    const n = miss ? 0 : wildFight.blow(to, 'strike', {",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-zone-refused-miss-calls-no-watch",
+    "file": "src/scenes/world.js",
+    "old": "    if (n || miss) zoneWatchCall();",
+    "new": "    if (n) zoneWatchCall();",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-zone-miss-keeps-the-weapon",
+    "file": "src/scenes/world.js",
+    "old": "    if (n && !miss) _wildLastWeapon = weapon ?? null;",
+    "new": "    if (n) _wildLastWeapon = weapon ?? null;",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-siege-miss-unsent",
+    "file": "src/scenes/world.js",
+    "old": "    battle.blow(to, { w: weapon ? weapon.templateIndex : -1, m: held?.material ?? 0, d: r.dmg > 0 ? r.dmg : 0,",
+    "new": "    if (r.dmg > 0) battle.blow(to, { w: weapon ? weapon.templateIndex : -1, m: held?.material ?? 0, d: r.dmg > 0 ? r.dmg : 0,",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-siege-wire-refuses-a-miss",
+    "file": "src/net/wire.js",
+    "old": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;",
+    "new": "  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
+    "tests": [
+      "test/net/refereemiss.test.js",
+      "test/systems/pvpref_law.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-zone-miss-evaded",
+    "file": "src/net/wild/wildRef.js",
+    "old": "  const evaded = !spell && d > 0 && roll()",
+    "new": "  const evaded = !spell && roll()",
+    "tests": [
+      "test/net/refereemiss.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-arena-miss-uncredited",
+    "file": "server/src/index.js",
+    "old": "      if (r.got > 0 || (r.reached && Number.isInteger(m.w))) creditBlow(",
+    "new": "      if (r.got > 0) creditBlow(",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-arena-whiff-credited",
+    "file": "server/src/index.js",
+    "old": "      if (r.got > 0 || (r.reached && Number.isInteger(m.w))) creditBlow(",
+    "new": "      if (r.got > 0 || r.reached) creditBlow(",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-arena-miss-out-of-reach-credited",
+    "file": "server/src/index.js",
+    "old": "      if (r.got > 0 || (r.reached && Number.isInteger(m.w))) creditBlow(",
+    "new": "      if (r.got > 0 || Number.isInteger(m.w)) creditBlow(",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-arena-judged-miss-unreached",
+    "file": "src/net/arena/arenaBrain.js",
+    "old": "    return { words: takeWords(st), got: 0, reached: true };",
+    "new": "    return { words: takeWords(st), got: 0, reached: false };",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-arena-far-melee-reached",
+    "file": "src/net/arena/arenaBrain.js",
+    "old": "    return { words: takeWords(st), got: 0, reached: false };\n  }\n  if (r === ARENA_HIT.Shaft",
+    "new": "    return { words: takeWords(st), got: 0, reached: true };\n  }\n  if (r === ARENA_HIT.Shaft",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
   }
 ]

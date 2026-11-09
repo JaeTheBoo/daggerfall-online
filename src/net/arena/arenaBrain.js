@@ -379,11 +379,11 @@ export function hpWord(st) {
  * the striker under ARENA_HIT_HZ_MAX a second (a swing through two bodies is ONE blow by its `q`), a melee blow within
  * reach of the striker's own last good pose and a shaft within a bow's, a spell under its count; the damage capped by the
  * weapon's DFU maximum (doubled for a critical) and the striker's bucket. Answers the words to fan (none for a blow not
- * believed) and what landed (`got`). INT7: `wa` the striker's signed arms (its socket's token - null: a token from before
+ * believed), what landed (`got`), and whether the blow passed the rate and the reach (`reached`). INT7: `wa` the striker's signed arms (its socket's token - null: a token from before
  * them) - the weapon's maximum never past their reach (arenaBlowCap), and a shaft only where they hold a bow.
  */
 export function refBlow(st, id, { i: to, d, r, w = -1, m = 0, q = null }, now, wa = null) {
-  const out = { words: [], got: 0 };
+  const out = { words: [], got: 0, reached: false };
   if (!st.b || !boutLive(st.b) || id === to) return out;
   const a = hpOf(st, id),
     t = hpOf(st, to);
@@ -411,7 +411,7 @@ export function refBlow(st, id, { i: to, d, r, w = -1, m = 0, q = null }, now, w
   const gap = Math.hypot(from[0] - at[0], from[1] - at[1]);
   if (r === ARENA_HIT.Melee && gap > ARENA_MELEE_REACH + ARENA_POSE_SLACK) {
     boutMiss(st.b, { from: id, now });
-    return { words: takeWords(st), got: 0 };
+    return { words: takeWords(st), got: 0, reached: false };
   }
   if (r === ARENA_HIT.Shaft && (gap > ARENA_BOW_REACH || (arenaArmsOk(wa) && wa[1] !== 1))) return out; // INT7: a shaft a signed bow's
   // THE CAP AND THE BUCKET
@@ -422,10 +422,10 @@ export function refBlow(st, id, { i: to, d, r, w = -1, m = 0, q = null }, now, w
   M.bucket -= got;
   if (!(got > 0)) {
     boutMiss(st.b, { from: id, now });
-    return { words: takeWords(st), got: 0 };
+    return { words: takeWords(st), got: 0, reached: true };
   }
   land(st, id, to, got, now, got >= t.maxHealth * 0.15);
-  return { words: takeWords(st), got };
+  return { words: takeWords(st), got, reached: true };
 }
 
 /** A blow lands: the struck's health down by it, the law told; a blow that would take them under 1 holds them at it, and

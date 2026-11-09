@@ -721,7 +721,7 @@
   {
     "name": "PVPREF-wire-zero-damage",
     "file": "src/net/wire.js",
-    "old": "  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
+    "old": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;",
     "new": "  if (!finite(m.d) || m.d < 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
     "tests": [
       "test/systems/pvpref_law.test.js"
@@ -739,8 +739,8 @@
   {
     "name": "PVPREF-wire-damage-max-open",
     "file": "src/net/wire.js",
-    "old": "  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
-    "new": "  if (!finite(m.d) || m.d <= 0 || m.d >= SIEGE_DMG_WIRE_MAX) return null;",
+    "old": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;",
+    "new": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d >= SIEGE_DMG_WIRE_MAX) return null;",
     "tests": [
       "test/systems/pvpref_law.test.js"
     ]
