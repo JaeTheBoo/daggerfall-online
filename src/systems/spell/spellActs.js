@@ -12,13 +12,13 @@ import {
   soldInShops,
   hasSpellbook,
   isReadyMadeSpellIndex,
+  lastMadeIndexOf,
   seedCustomSpellIndex,
   spinnerRange,
   NO_SPELLBOOK_ID,
   SPELLMAKER_NOT_ENOUGH_GOLD_ID,
   MUST_CHOOSE_NAME_ID,
   MAX_SPELL_NAME,
-  SPELL_ICON_COUNT,
 } from './spellMaker.js';
 import { madeByMaker, madeEffectKey, MADE_SETTINGS } from './madeSpell.js';
 import { spellOfferPrice, makerPrice, onlineOf } from './spellPrices.js';
@@ -27,10 +27,13 @@ import { resurrectionSpell } from '../resurrect.js';
 import { sharedCartographySpell } from '../party/partyMap.js';
 import { signatureOffers } from '../signatureSpells.js';
 import { liveVampirism } from '../racialLive.js';
-import { vampireSpellIds, vampireSpellsOf } from '../vampirism.js';
-import { liveLycanthropy, lycanthropySpells, LYCANTHROPY_SPELL_ID, LYCANTHROPY_SPELL_TAG, VAMPIRE_SPELL_TAG } from '../lycanthropy.js';
+import { vampireSpellIds, vampireBookSpell } from '../vampirism.js';
+import { liveLycanthropy, lycanthropyBookSpell, LYCANTHROPY_SPELL_ID, LYCANTHROPY_SPELL_TAG, VAMPIRE_SPELL_TAG } from '../lycanthropy.js';
 import { CHAPTER_BANDS } from '../../net/npcChapterLaw.js';
-import { SPELL_RENAME_MAX } from '../../net/realm/actKinds.js';
+import { SPELL_RENAME_MAX, spellNameOk, iconOk } from '../../net/realm/actKinds.js';
+import { GS_BOOK_MAX } from '../../net/gsWire.js';
+
+export { spellNameOk };
 
 /** @typedef {{ ok: boolean, text: string }} RuleAnswer */
 
@@ -41,16 +44,15 @@ const nameText = () => t('realm.act.spellName', 'Give the spell a name of 1 to {
 const renameText = () => t('realm.act.spellName', 'Give the spell a name of 1 to {n, number} characters.', { n: SPELL_RENAME_MAX });
 const missingText = () => t('realm.act.spellMissing', 'That spell is not in your book.');
 const iconText = () => t('realm.act.spellIcon', 'That spell icon does not exist.');
+const fullText = () => t('realm.act.spellBookFull', 'Your spellbook is full. Delete a spell first.');
 const noBookText = () => localizedText('noSpellbook', 'You have no spellbook!');
 const YES = Object.freeze({ ok: true, text: '' });
 
 /** A hall's band as the page names it: 1 with no chapter, else one band's own price factor. @param {unknown} f */
 const bandOk = (f) => f === 1 || CHAPTER_BANDS.some((b) => b.price === f);
-/** A spell's name: 1 to `most` characters, none a control character. @param {unknown} m @param {number} [most] */
-export const spellNameOk = (m, most = MAX_SPELL_NAME) =>
-  typeof m === 'string' && m.length >= 1 && m.length <= most && !/[\u0000-\u001f\u007f]/.test(m);
-/** One of the icons the pickers show. @param {unknown} i */
-const iconOk = (i) => Number.isSafeInteger(i) && /** @type {number} */ (i) >= 0 && /** @type {number} */ (i) < SPELL_ICON_COUNT;
+/** Whether a book holds as many spells as a cast can name (gsWire.js GS_BOOK_MAX). DFU's book has no bound; past this
+ *  one a sale or a make waits for a delete. @param {any} entity */
+const bookFull = (entity) => Array.isArray(entity?.spells) && entity.spells.length >= GS_BOOK_MAX;
 
 /**
  * GetSpell/SetSpell (DaggerfallSpellBookWindow :940-951, :960-974): an edit lands on a copy of the book's entry, marked
@@ -84,6 +86,7 @@ export function spellBuyRefusal(entity, a) {
   const spell = offeredSpell(entity, a?.i);
   if (!spell || !bandOk(a.f) || !Number.isSafeInteger(a.q)) return notSoldText();
   if (!hasSpellbook(entity)) return noBookText();
+  if (bookFull(entity)) return fullText();
   if (totalGoldAmount(entity) < spellOfferPrice(spell, entity, { quality: a.q, factor: a.f })) return goldText();
   return null;
 }
@@ -99,10 +102,13 @@ export function buySpell(entity, a) {
 
 // ---- spellMake { e, r, l, m, i, f }: a spell the maker makes ----
 
-/** The next made spell's index: one below the lowest the book holds, so the page and the server mint the same. @param {unknown} spells */
-export function nextMadeIndex(spells) {
-  let low = 0;
-  for (const sp of Array.isArray(spells) ? spells : []) {
+/**
+ * The next made spell's index: one below the lowest the book holds and the last the maker gave (`lastMadeIndex`), so
+ * the page and the server mint the same, and a deleted spell's index is never used again. @param {any} entity
+ */
+export function nextMadeIndex(entity) {
+  let low = lastMadeIndexOf(entity?.lastMadeIndex);
+  for (const sp of Array.isArray(entity?.spells) ? entity.spells : []) {
     const i = sp?.index;
     if (Number.isSafeInteger(i) && i < low && !isReadyMadeSpellIndex(i)) low = i;
   }
@@ -119,18 +125,20 @@ export const madeRows = (spell) =>
 const slotsOf = (rows) =>
   rows.map((row) => ({ type: row[0], subType: row[1], settings: Object.fromEntries(MADE_SETTINGS.map((k, j) => [k, row[j + 2]])) }));
 
-/** Each number a whole one from 0 to its spinner's most, as the act sent it: one past is refused, never lowered. @param {any[]} slots */
+/** Each number a whole one in its spinner's range, from its least (1, where every spinner starts) to its most, as the
+ *  act sent it: one outside is refused, never moved. @param {any[]} slots */
 const withinSpinners = (slots) =>
   slots.every((s) =>
     MADE_SETTINGS.every((k) => {
       const n = s.settings[k];
-      return Number.isSafeInteger(n) && n >= 0 && n <= spinnerRange(k, madeEffectKey(s))[1];
+      const [least, most] = spinnerRange(k, madeEffectKey(s));
+      return Number.isSafeInteger(n) && n >= least && n <= most;
     }),
   );
 
 /** The record act `a` makes for `entity`: the maker's own, at the book's next made index. @param {any} entity @param {any} a */
 const madeOf = (entity, a) =>
-  buildCustomSpell({ slots: slotsOf(a.e), rangeType: a.r, element: a.l, name: a.m, icon: a.i, index: nextMadeIndex(entity?.spells) });
+  buildCustomSpell({ slots: slotsOf(a.e), rangeType: a.r, element: a.l, name: a.m, icon: a.i, index: nextMadeIndex(entity) });
 
 /** The maker's ladder's words for a refusal (validateSpellPurchase). @param {{ textId?: number, text?: string }} check */
 const ladderText = (check) =>
@@ -149,7 +157,9 @@ export function spellMakeRefusal(entity, a) {
   const spell = madeOf(entity, a);
   const check = validateSpellPurchase({ entity, slots, goldCost: makerPrice(spell, entity, a.f), name: a.m });
   if (!check.ok) return ladderText(check);
+  if (bookFull(entity)) return fullText();
   if (!spellNameOk(a.m)) return nameText();
+  if (isReadyMadeSpellIndex(spell.index)) return unmadeText();
   if (!iconOk(a.i) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();
   return null;
 }
@@ -160,6 +170,7 @@ export function makeSpell(entity, a) {
   if (why) return { ok: false, text: why };
   const spell = madeOf(entity, a);
   purchaseSpell(entity, spell, makerPrice(spell, entity, a.f));
+  entity.lastMadeIndex = spell.index;
   seedCustomSpellIndex([spell]);
   return YES;
 }
@@ -191,12 +202,24 @@ export function editSpell(entity, a) {
 
 // ---- curseSpells {}: the book's curse spells, as the live curse grants them ----
 
-/** What the live curse grants: its tag, the SPELLS.STD indices and the records loaded of them. @param {any} entity */
-function curseGrant(entity) {
+/**
+ * What the live curse grants, or null for none: its tag, the SPELLS.STD indices of its spells, and `copy`, the book's
+ * copy of one of their records (tagged, at the flat cost). @param {any} entity
+ * @returns {{ tag: string, ids: number[], copy: (record: any) => any } | null}
+ */
+export function liveCurseGrant(entity) {
   const vampire = liveVampirism(entity);
-  if (vampire) return { tag: VAMPIRE_SPELL_TAG, ids: vampireSpellIds(vampire.clan), spells: vampireSpellsOf(vampire.clan) };
-  if (liveLycanthropy(entity)) return { tag: LYCANTHROPY_SPELL_TAG, ids: [LYCANTHROPY_SPELL_ID], spells: lycanthropySpells() };
-  return { tag: null, ids: /** @type {number[]} */ ([]), spells: /** @type {any[]} */ ([]) };
+  if (vampire) return { tag: VAMPIRE_SPELL_TAG, ids: vampireSpellIds(vampire.clan), copy: vampireBookSpell };
+  if (liveLycanthropy(entity)) return { tag: LYCANTHROPY_SPELL_TAG, ids: [LYCANTHROPY_SPELL_ID], copy: lycanthropyBookSpell };
+  return null;
+}
+
+/** What the live curse grants: its tag, the SPELLS.STD indices and the copies of the records loaded of them. @param {any} entity */
+function curseGrant(entity) {
+  const grant = liveCurseGrant(entity);
+  if (!grant) return { tag: null, ids: /** @type {number[]} */ ([]), spells: /** @type {any[]} */ ([]) };
+  const records = grant.ids.map((id) => spellRecordOfIndex(id)).filter(Boolean);
+  return { tag: grant.tag, ids: grant.ids, spells: records.map((record) => grant.copy(record)) };
 }
 
 /** @param {any} s */

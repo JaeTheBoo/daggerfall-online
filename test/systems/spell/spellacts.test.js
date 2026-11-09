@@ -2,8 +2,10 @@
 // whose judge is the game server's own (game-server/src/actVerdict.js judgeBody). Every spell move an honest player
 // makes online goes through: a spell of each kind a shop offers, a made spell (one whose effects allow no range in
 // common too), a new name, a new icon, the icon hidden and shown, a delete, a swap, a sort, and a curse's spells as it
-// starts and ends. The page's own rule predicts each answer, and at every checkpoint the home keeps nothing against
-// the page (saveOwners.js mergeServerFields). Then each act's refusals, and the shop's and the maker's prices.
+// starts and ends. The page's own rule predicts each answer, at every checkpoint the home keeps nothing against the
+// page (saveOwners.js mergeServerFields), and a boot keeps the book. Then each act's refusals, a made spell's index and
+// floor, the full book, the clean entries a boot writes, a clan's name, the edits held while an act waits, and the
+// shop's and the maker's prices.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playerEntity } from '../../../src/characters/playerEntity.js';
@@ -29,6 +31,13 @@ import {
 } from '../../../src/systems/spell/spellPrices.js';
 import { chapterPriced, CHAPTER_BANDS } from '../../../src/net/npcChapterLaw.js';
 import { getHolidayId, HOLIDAYS } from '../../../src/systems/holidays.js';
+import { storedBook, heldBook, carriedSpell } from '../../../game-server/src/spellBook.js';
+import { spellKey, carriedPart, GS_BOOK_MAX } from '../../../src/net/gsWire.js';
+import { calculateCastCost } from '../../../src/systems/spellcost.js';
+import { RRI_SPELLS } from '../../../src/systems/roleplayRealismItems/rriSpells.js';
+import { bookAct, bookActWaits, bookWaitText } from '../../../src/systems/spell/bookActs.js';
+import { createOnlineCheckpointClock } from '../../../src/systems/online/onlineCheckpointClock.js';
+import { SpellbookWindow } from '../../../src/ui/spellbookWindow.js';
 import { stockEffect, stockSpell, stockOf } from '../../spellShop.mjs';
 
 const { Destruction: DES, Restoration: RES, Alteration: ALT, Illusion: ILL, Thaumaturgy: THA, Mysticism: MYS } = SKILLS;
@@ -161,6 +170,14 @@ test('spell acts, the honest flow: every spell move a player makes online passes
     assert.ok(restorePlayer(again, saveOf(me), STOCK));
     assert.deepEqual(saveOf(again).spells, saveOf(me).spells);
     assert.deepEqual(saveOf(me).spells, home.fields.spells);
+    // a boot keeps that book as it stands, and the seat casts all of it: the spell whose effects share no range too,
+    // from the book, for a frame carries no made spell
+    assert.deepEqual(judged({ id: 'b2', k: BOOT_KIND, save: saveOf(me) }).body.set.spells, saveOf(me).spells);
+    const seat = heldBook(me.spells, STOCK, me);
+    assert.deepEqual([seat.dropped, seat.held, seat.book.map((s) => s.name)], [0, 0, names(me)]);
+    const leap = me.spells.find((s) => s.name === 'Leap and Strike');
+    assert.equal(spellKey(seat.book[me.spells.indexOf(leap)]), spellKey(leap));
+    assert.equal(carriedSpell(carriedPart(leap), spellKey(leap), STOCK), null);
   } finally {
     setActHome(null);
     openCurseBookDoor(null);
@@ -228,13 +245,160 @@ test('spell acts: offline the rule runs at once, and an unsold, a shelf spell of
   assert.equal(offeredSpell(character(), 32), null, 'a record whose name starts with ! is never sold');
   const other = PATHS.find((p) => p.id !== WARDEN.id);
   assert.equal(offeredSpell(character(), signatureSpell(other.id).index), null, 'another path\'s signature is not mine to buy');
-  assert.equal(nextMadeIndex([{ index: -3 }, { index: resurrectionSpell().index }, { index: 30 }]), -4, 'a ready-made band never sets the next made index');
+  assert.equal(nextMadeIndex({ spells: [{ index: -3 }, { index: resurrectionSpell().index }, { index: 30 }] }), -4, 'a ready-made band never sets the next made index');
+  assert.equal(nextMadeIndex({ spells: [{ index: -1 }], lastMadeIndex: -3 }), -4, 'nor a deleted made spell\'s');
+  assert.equal(nextMadeIndex({ spells: [], lastMadeIndex: resurrectionSpell().index }), -1, 'a ready-made index is no made one');
   assert.equal(spellNameOk('a'.repeat(MAX_SPELL_NAME)), true);
   assert.equal(spellNameOk('a'.repeat(MAX_SPELL_NAME + 1)), false);
   // a curse's book: its spells kept as they stand, the missing ones added, another curse's taken
   const cursed = character();
   createVampirismCurse(cursed, CLAN, { now: 0 });
   assert.deepEqual(curseBookOf(cursed).filter((s) => s.tag === VAMPIRE_SPELL_TAG).map((s) => s.index), CURSE_IDS);
+});
+
+const FULL = 'Your spellbook is full. Delete a spell first.';
+const UNMADE = 'The spell maker cannot make that spell.';
+/** The spellMake act's arguments for a made Damage Health named `m`: each number 1, as the maker starts it, but `over`. */
+const madeAct = (m, over = {}) => ({ e: madeRows({ effects: [{ type: 4, subType: 0, ...blankEffectSettings(), ...over }] }), r: 2, l: 0, m, i: 5, f: 1 });
+
+test('spell acts: a made spell\'s index is never used again, each number starts at 1 as the maker\'s spinners do, and a full book takes no more', async () => {
+  const me = character();
+  const home = judgeHome(me);
+  setActHome(home);
+  try {
+    assert.ok(!Object.hasOwn(saveOf(me), 'lastMadeIndex'), 'a book that never held a made spell writes none');
+    assert.equal((await doAct(me, 'spellMake', madeAct('Ember'))).ok, true);
+    me.spells.splice(0, 1);   // the page's delete
+    assert.equal(nextMadeIndex(me), -2, 'the deleted spell\'s index stays used');
+    assert.equal((await doAct(me, 'spellMake', madeAct('Spark'))).ok, true);
+    assert.deepEqual(me.spells.map((s) => [s.name, s.index]), [['Spark', -2]]);
+    assert.deepEqual([saveOf(me).lastMadeIndex, home.fields.lastMadeIndex, home.kept, home.unpredicted], [-2, -2, [], []]);
+    const again = character();
+    assert.ok(restorePlayer(again, saveOf(me), STOCK));
+    assert.equal(nextMadeIndex(again), -3, 'a load keeps it');
+  } finally {
+    setActHome(null);
+  }
+  // 0 is below every spinner; a boot still takes it, for the mod's Knock holds some
+  for (const k of Object.keys(blankEffectSettings())) {
+    const a = madeAct('Naught', { [k]: 0 });
+    assert.equal(ACT_REFUSALS.spellMake(me, a), UNMADE, `${k} at 0`);
+    assert.equal(judged({ id: 'c', k: 'spellMake', a, save: saveOf(me) }).body.why, UNMADE, `${k} at 0, on the server`);
+  }
+  // a book as long as a cast can name takes no sale and no made spell, and a boot keeps no more of a longer one
+  const full = character();
+  full.spells = Array.from({ length: GS_BOOK_MAX }, () => STOCK.get(30));
+  for (const [k, a] of [['spellBuy', { i: 30, q: 12, f: 1 }], ['spellMake', madeAct('One Too Many')]]) {
+    const r = judged({ id: 'c', k, a, save: saveOf(full) });
+    assert.deepEqual([ACT_REFUSALS[k](full, a), r.body.ok, r.body.why], [FULL, false, FULL], k);
+  }
+  assert.equal(storedBook([...full.spells, STOCK.get(31)], STOCK).length, GS_BOOK_MAX);
+  full.spells.pop();
+  assert.equal(ACT_REFUSALS.spellBuy(full, { i: 30, q: 12, f: 1 }), null, 'one fewer, and the shop sells');
+});
+
+test('spell acts: a vampire who bought a curse\'s spell in a shop keeps it beside the curse\'s own copy, through the act, the boot, the seat and the cure', () => {
+  const levitate = stockSpell('Levitate', 4, { rangeType: 0, element: 4, effects: [stockEffect(14, 255), { type: -1, subType: -1 }, { type: -1, subType: -1 }] });
+  const sold = new Map([...STOCK, [4, levitate]]);
+  const judgedSold = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), { spellsByIndex: sold });
+  stockOf([...sold.values()]);
+  try {
+    const me = character();
+    const bought = judgedSold({ id: 'c', k: 'spellBuy', a: { i: 4, q: 12, f: 1 }, save: saveOf(me) });
+    assert.deepEqual([bought.body.ok, bought.body.set.spells], [true, [4]]);
+    me.spells = [levitate];
+    createVampirismCurse(me, CLAN, { now: 0 });
+    const save = { ...saveOf(me), spells: [4] };   // the book as the realm holds it when the curse asks
+    const book = judgedSold({ id: 'c', k: 'curseSpells', a: {}, save }).body.set.spells;
+    const curse = CURSE_IDS.map((id) => [id, VAMPIRE_SPELL_TAG]);
+    assert.deepEqual(book.map((s) => (typeof s === 'number' ? s : [s.index, s.tag])), [4, ...curse], 'the bought one, and the curse\'s copy of it');
+    assert.deepEqual(judgedSold({ id: 'b', k: BOOT_KIND, save: { ...save, spells: book } }).body.set.spells, book, 'a boot keeps both');
+    const page = character();
+    assert.ok(restorePlayer(page, structuredClone({ ...save, spells: book }), sold));
+    const seat = heldBook(page.spells, sold, page).book.filter((s) => s.index === 4);
+    assert.deepEqual(seat.map((s) => [s.tag ?? null, s.minimumCastingCost ?? false]), [[null, false], [VAMPIRE_SPELL_TAG, true]], 'the seat casts each at its own price');
+    cureVampirism(me);
+    const cured = judgedSold({ id: 'c', k: 'curseSpells', a: {}, save: { ...saveOf(me), spells: book } });
+    assert.deepEqual(cured.body.set.spells, [4], 'the cure takes the curse\'s copy alone');
+  } finally {
+    stockOf(RECORDS);
+  }
+});
+
+test('spell acts: the boot and the seat write each entry back clean - no price, mark or field of its own, no spell the shops never sell, and no throw on a hole', () => {
+  const me = character();
+  const boot = (spells) => {
+    const r = judged({ id: 'b', k: BOOT_KIND, save: { ...saveOf(me), spells } });
+    assert.equal(r.status, 200, r.note);
+    return r.body.set.spells;
+  };
+  // copies of stock spells saved with a price of their own, a curse's flat price, and marks no book holds
+  const priced = [{ ...STOCK.get(31), custom: true, pvpKitCost: 1 }, { ...STOCK.get(30), custom: true, minimumCastingCost: true, pvpKit: true, junk: 'x'.repeat(1000) }];
+  assert.deepEqual(boot(priced), [{ ...STOCK.get(31), custom: true }, { ...STOCK.get(30), custom: true }]);
+  const cost = (s) => calculateCastCost(s, me, { online: true }).sp;
+  assert.deepEqual(heldBook(priced, STOCK, me).book.map(cost), [STOCK.get(31), STOCK.get(30)].map(cost), 'the seat casts each at its record\'s price');
+  // an entry whose effects hold a hole, and one no shop sells, by its index: the boot answers without them
+  assert.deepEqual(boot([{ index: 31, name: 'x', custom: true, rangeType: 1, element: 1, effects: [null] }, 32, 30]), [30]);
+  assert.deepEqual(heldBook([STOCK.get(32)], STOCK, me).book, []);
+  // the mod's spell a newborn holds, with a price, a name past a book's bound and a field of its own: the mod's record
+  const shock = RRI_SPELLS.minorShock;
+  const named = [{ ...shock, name: 'Shock', custom: true, pvpKitCost: 1 }, { ...shock, name: 'n'.repeat(100_000), junk: 'y' }];
+  assert.deepEqual(boot(named), [{ ...shock, name: 'Shock', custom: true }, { ...shock }]);
+});
+
+test('spell acts: a vampire\'s clan named like an object\'s own key has no spells of its own, and the boot and the act answer', () => {
+  for (const clan of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 999]) {
+    const me = character();
+    createVampirismCurse(me, CLAN, { now: 0 });
+    const save = { ...saveOf(me), spells: [] };
+    for (const a of save.activeEffects) if (a?.kind === 'racialOverride') a.clan = clan;
+    for (const k of [BOOT_KIND, 'curseSpells']) {
+      const r = judged({ id: 'c', k, a: {}, save });
+      assert.equal(r.status, 200, `${clan} ${k}: ${r.note}`);
+      assert.deepEqual(r.body.set.spells.map((s) => [s.index, s.tag]), VAMPIRE_BASE_SPELLS.map((i) => [i, VAMPIRE_SPELL_TAG]), `${clan} ${k}`);
+    }
+  }
+});
+
+test('spell acts: while a book act waits the book takes no delete, swap or sort, and a paid yes asks for a checkpoint at once', async () => {
+  const me = character();
+  me.spells = [STOCK.get(31), STOCK.get(30)];
+  const home = judgeHome(me);
+  /** @type {() => void} */
+  let answer = () => {};
+  setActHome({ act: (k, a) => new Promise((resolve) => { answer = () => resolve(home.act(k, a)); }) });
+  let checkpoints = 0;
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
+  clock.frame(1000);   // an ask an earlier test left
+  checkpoints = 0;
+  try {
+    const book = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
+    const bought = bookAct(me, 'spellBuy', { i: 30, q: 12, f: 1 });
+    assert.equal(bookActWaits(me), true);
+    book.deleteButton();
+    assert.deepEqual([book.top, book._noteRows], ['note', [bookWaitText()]], 'the delete is held, and the book says why');
+    book.top = null;
+    book.swap(1);
+    book.confirmSort(true);
+    assert.deepEqual(names(me), ['Frost Kiss', 'Arc Bolt'], 'and so are the swap and the sort');
+    answer();
+    assert.equal((await bought).ok, true);
+    assert.equal(bookActWaits(me), false);
+    clock.frame(1000);
+    assert.equal(checkpoints, 1, 'the sale\'s yes asked for a checkpoint');
+    const renamed = bookAct(me, 'spellEdit', { x: 0, m: 'Chill' });
+    answer();
+    assert.equal((await renamed).ok, true);
+    clock.frame(1000);
+    assert.equal(checkpoints, 1, 'an edit costs no gold, and asks none');
+    const open = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
+    open.deleteButton();
+    open.confirmDelete(true);
+    assert.deepEqual(names(me), ['Arc Bolt', 'Arc Bolt'], 'with nothing waiting, the delete goes');
+    assert.deepEqual([home.checkpoint().kept, home.kept, home.unpredicted], [[], [], []]);
+  } finally {
+    setActHome(null);
+  }
 });
 
 test('spell prices: the shop\'s is the cast cost times four, halved in the Witches Festival, haggled and banded; the maker\'s is its gold, banded; the server reads the sky through its own clock', () => {

@@ -114,7 +114,7 @@ test('AUDIT 39: DELETE is two presses in BOTH books, and the words are the class
   // RefreshSpellsList(true) and UpdateSelection().
   const confirm = src.slice(src.indexOf('function confirmDelete(yes) {'));
   const bodyOf = confirm.slice(0, confirm.indexOf('\n}'));
-  assert.match(bodyOf, /if \(yes && deleting !== null\)/, 'only Yes splices');
+  assert.match(bodyOf, /if \(yes && !held && deleting !== null\)/, 'only Yes splices, and not while a book act waits');
   assert.match(bodyOf, /list\.splice\(deleting, 1\);/);
   assert.match(bodyOf, /deleting = null;\n\s*render\(\);/, 'both answers redraw the book that stays');
   assert.doesNotMatch(bodyOf, /onExit/, 'no answer to this box closes the spellbook');
@@ -142,7 +142,7 @@ test('AUDIT 39: DELETE is two presses in BOTH books, and the words are the class
   // and the classic window it is now level with reads the same law.
   const classic = read('src/ui/spellbookWindow.js');
   assert.match(classic, /this\.deleteSpellIndex = this\.selectedIndex;\n\s*this\.top = 'delete';/);
-  assert.match(classic, /confirmDelete\(yes\) \{\n\s*if \(yes && this\.deleteSpellIndex !== -1\)/);
+  assert.match(classic, /confirmDelete\(yes\) \{\n\s*const held = yes && bookActWaits\(this\.deps\.entity\);\n\s*if \(yes && !held && this\.deleteSpellIndex !== -1\)/);
   const classicConfirm = classic.slice(classic.indexOf('confirmDelete(yes) {'));
   assert.doesNotMatch(classicConfirm.slice(0, classicConfirm.indexOf('\n  }')), /this\._close\(\)/,
     'the classic book carried the same misreading and no longer does');
@@ -236,7 +236,7 @@ test('PX23b: RENAME comes back, and the book says when you cannot afford a spell
   // `sel.spell.name = name`, a write into the shared (or frozen RRI) record; the edit is the classic's copy now, which
   // the realm's spellEdit act writes (spellActs.js editSpell -> editBookSpell), asked with the name changed alone
   assert.match(src, /if \(name && name !== sel\.spell\?\.name\) bookEdit\(\{ x: sel\.i, m: name \}, null\);/);
-  assert.match(src, /doAct\(at\.entity, 'spellEdit', a\)/);
+  assert.match(src, /bookAct\(at\.entity, 'spellEdit', a\)/);
   assert.match(src, /^let renaming = null;/m, 'the edit survives a re-render');
   assert.match(src, /renaming = null;/, 'and a new pick abandons it');
   // AFFORDABILITY: the question a player opens the book with, which the

@@ -24,8 +24,10 @@ const MADE_EFFECTS_MAX = 3;
  *  and a translated name can be longer. */
 export const SPELL_RENAME_MAX = 64;
 /** A spell's name: 1 to `most` characters, none a control character. @param {unknown} v @param {number} [most] */
-const spellName = (v, most = SPELL_NAME_MAX) =>
+export const spellNameOk = (v, most = SPELL_NAME_MAX) =>
   typeof v === 'string' && v.length >= 1 && v.length <= most && !/[\u0000-\u001f\u007f]/.test(v);
+/** One of the icons the pickers show. @param {unknown} v */
+export const iconOk = (v) => whole(v, 0, SPELL_ICONS - 1);
 /** A made effect as the wire carries it: its type, its subtype and its 11 settings (gsWire.js SPELL_EFFECT_KEYS). */
 const madeRow = (/** @type {unknown} */ v) =>
   Array.isArray(v) &&
@@ -66,7 +68,7 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) => whole(a?.i, -1_000_000, 1_000_000) && whole(a.q, 0, QUALITY_MAX) && band(a.f),
   }),
   spellMake: Object.freeze({
-    keys: Object.freeze(['spells']),
+    keys: Object.freeze(['spells', 'lastMadeIndex']),
     ok: (a) =>
       Array.isArray(a?.e) &&
       a.e.length >= 1 &&
@@ -74,8 +76,8 @@ export const ACT_KINDS = Object.freeze({
       a.e.every(madeRow) &&
       whole(a.r, 0, 4) &&
       whole(a.l, 0, 4) &&
-      spellName(a.m) &&
-      whole(a.i, 0, SPELL_ICONS - 1) &&
+      spellNameOk(a.m) &&
+      iconOk(a.i) &&
       band(a.f),
   }),
   spellEdit: Object.freeze({
@@ -83,8 +85,8 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) =>
       whole(a?.x, 0, BOOK_MAX) &&
       (a.m !== undefined || a.i !== undefined || a.o !== undefined) &&
-      (a.m === undefined || spellName(a.m, SPELL_RENAME_MAX)) &&
-      (a.i === undefined || whole(a.i, 0, SPELL_ICONS - 1)) &&
+      (a.m === undefined || spellNameOk(a.m, SPELL_RENAME_MAX)) &&
+      (a.i === undefined || iconOk(a.i)) &&
       (a.o === undefined || a.o === 0 || a.o === 1),
   }),
   curseSpells: Object.freeze({ keys: Object.freeze(['spells']), ok: () => true }),

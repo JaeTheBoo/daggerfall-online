@@ -3,7 +3,7 @@
 // moment, never the player's, so a refusal is not shown. When the realm does not answer, a book the act would only
 // shorten (a cure's) is written here at once, for the home takes a book with spells gone. New spells only the server
 // adds: they are asked again, and a boot gives them where no ask was heard (game-server/src/actVerdict.js).
-import { doAct } from '../realmActs.js';
+import { bookAct } from './bookActs.js';
 import { curseBookOf } from './spellActs.js';
 import { setCurseBookDoor } from './curseBookDoor.js';
 
@@ -25,7 +25,7 @@ function stop() {
 export function askCurseBook(entity) {
   stop();
   const mine = ++round;
-  return doAct(entity, 'curseSpells', {}).then((r) => {
+  return bookAct(entity, 'curseSpells', {}).then((r) => {
     if (mine !== round) return r.ok;
     if (r.ok) {
       tries = 0;

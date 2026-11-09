@@ -26,8 +26,9 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 | `page` | the systems not under the server yet (`PAGE_FIELDS`) | The page's value is kept. The list only shrinks (`tools/serverFieldsBaseline.json`). |
 
 **A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
-`masteredSkills`, `arcanePath` and `martialPath`, and the level's fields: `level`, `stats`, `maxHealth`, the two
-level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`. Only an act moves them. `once`:
+`masteredSkills`, `arcanePath` and `martialPath`, the level's fields (`level`, `stats`, `maxHealth`, the two
+level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`), and `lastMadeIndex`, the index the spell
+maker gave last. Only an act moves them. `once`:
 `characterId`, `legacyChoice`, `pathPrompted` and `martialPrompted`. The page may set one that is unset, and never
 clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
 and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
@@ -81,7 +82,7 @@ judge cannot disagree on what an act does.
 | `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
 | `spellBuy` | `i`, a spell's index; `q`, the shop's quality; `f`, the hall's band | `spells` | `buySpell` |
-| `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells` | `makeSpell` |
+| `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells`, `lastMadeIndex` | `makeSpell` |
 | `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
 | `curseSpells` | none | `spells` | `curseSpells` |
 
@@ -101,20 +102,29 @@ the page's word for them. The face and gender stay the page's.
 ## The spellbook
 
 The four spell acts' rules are in `src/systems/spell/spellActs.js`, and the prices in `spellPrices.js`. The save keeps
-a stock spell as its SPELLS.STD index and any other spell whole: a made one, a renamed copy, a mod's or a curse's.
+a stock spell as its SPELLS.STD index and any other spell whole: a made one, a renamed copy, a mod's or a curse's. A
+book holds 1,024 spells at most (`GS_BOOK_MAX`), as many as a cast can name. A full book takes no sale and no made
+spell until the player deletes one.
 
 **A sale** (`spellBuy`). The shop must offer the spell (`offeredSpell`): a SPELLS.STD or mod record the shops sell,
 online the ready-made Resurrection and Shared Cartography, or the character's own path's signature spell. The price is
 the shop's: the cast cost times four, halved in the Witches Festival, haggled, then banded by the hall's chapter. The
 band is a chapter's own price or 1. The character needs a spellbook in the pack and the price in gold.
 
-**A made spell** (`spellMake`). The act carries the maker's numbers as the page set them. Each is a whole number within
-its spinner, and one past it is refused, never lowered (`madeSpell.js` `madeByMaker`). The effects are ones the maker
-offers, with a range and an element they allow. Where they share no range, any range stands, since the maker keeps the
-one it had. The name is 1 to 31 characters, and the spell takes the book's next made index (`nextMadeIndex`).
+**A made spell** (`spellMake`). The act carries the maker's numbers as the page set them. Each is a whole number from
+1, where every spinner starts, to its spinner's most. One outside is refused, never moved (`withinSpinners`,
+`madeSpell.js` `madeByMaker`). The effects are ones the maker offers, with a range and an element they allow. Where
+they share no range, any range stands, since the maker keeps the one it had. The name is 1 to 31 characters. The
+spell takes the next made index (`nextMadeIndex`): one below the lowest the book holds and the last the maker gave
+(`lastMadeIndex`), so a deleted spell's index is never given again.
 
 **An edit** (`spellEdit`). An entry of the book takes a new name of 1 to 64 characters, an icon from 0 to 68, or its
 icon hidden or shown. A delete, a swap and a sort are no acts: the book rule takes them at the checkpoint.
+
+**While a book act waits.** An act's yes writes the server's whole book, read before the act, so a delete, a swap or
+a sort made meanwhile would come back. Both spellbook windows hold each one while a book act waits for the realm, and
+say so (`bookActs.js`). A sale's or a made spell's yes asks for a checkpoint at once, so the realm's save holds the
+gold it cost beside the spell.
 
 **A curse's spells** (`curseSpells`). When a vampire's or a werebeast's curse starts or ends, the page asks this act
 (`curseBookAsk.js`). The book takes the live curse's grant (`curseBookOf`): each of its spells the book lacks is added,
@@ -122,9 +132,12 @@ another curse's spells go, and the rest stay as they stand. A realm that does no
 shorter book is written at once, since the book rule takes it. New spells wait for the realm, or for the next boot.
 
 **The boot's book.** A checkout's boot answers the book the server keeps (`game-server/src/spellBook.js`
-`storedBook`), with the live curse's spells. A spell an honest player can hold stands as the record keeps it: a stock
-record, a copy that does what its record does, a known spell, or one the maker could make. Any other is held to the
-maker's limits, or dropped when no maker could make it.
+`storedBook`), with the live curse's spells. It writes each entry back clean, as an honest book holds it: the live
+curse's copy of its record, a record's copy, a known spell's copy, or a made spell held to the maker's limits in the
+maker's own shape. Only a name of 1 to 64 characters, an icon and the copy's marks come from the entry, so no entry
+keeps a price or a mark of its own. A spell no shop sells stands only as the live curse's. A spell that is none is
+dropped, and so are a made one no maker could make and an index no record answers. A made number may be 0 here, as
+in the mod's Knock. The boot keeps 1,024 spells at most.
 
 **The judge's records.** Each judge thread reads SPELLS.STD and the mods' spells off the game's files once
 (`judgeSetup`), where the rules read them, as a page's loader does. A thread without them answers a spell act 503
@@ -135,8 +148,10 @@ maker's limits, or dropped when no maker could make it.
 its career's primary and major skills, for a stock class and a custom one alike (`rriSpells.js`
 `assignSkillSpellbook`). The first save's law (`server-account/src/realm.js` `firstSaveRefusal`) holds a newborn's
 book to that list (`src/net/realm/birthBook.js` `birthBookRefusal`), a founder's and an heir's alike. Fewer of its
-spells pass, in any order, and so does a renamed copy of the mod's spell. Any other spell, a second copy or a changed
-number is refused `book`, and the first save with it `realm-birth`. The law reads no game file, since a stock spell is
+spells pass, in any order. A copy of the mod's spell holds the record's own fields and no other, in its effects too.
+Its name may be 1 to 64 characters, its icon any from 0 to 68, and its `custom` and `noIcon` marks true or false. Any
+other spell, a second copy, a changed number, a curse's tag or a field of its own is refused `book`, and the first
+save with it `realm-birth`. The law reads no game file, since a stock spell is
 its index. The fixtures' newborn (`tools/lib/lawfulBirth.mjs`) has Thaumaturgy as a major skill, so creation hands it
 Buoyancy, the spell the cheat bots' kit holds.
 
@@ -342,13 +357,15 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `test/net/birthbook.test.js` - creation's books passing, each refusal, the first save's law over every stock class's
   newborn, a founder's, an heir's and the headless start's, and the leaf the account service reads.
 - `src/systems/spell/spellActs.js` - the spell acts' rules: `offeredSpell`, `nextMadeIndex` and `curseBookOf`.
-  `spellPrices.js` holds the shop's and the maker's prices, `madeSpell.js` `madeByMaker`, and `curseBookAsk.js` a
-  curse's spells asked of the realm until it answers.
-- `game-server/src/spellBook.js` - `storedBook`, the book a boot answers, and the book a seat casts from.
+  `spellPrices.js` holds the shop's and the maker's prices, `madeSpell.js` `madeByMaker`, `bookActs.js` the book's
+  acts and their wait, and `curseBookAsk.js` a curse's spells asked of the realm until it answers.
+- `game-server/src/spellBook.js` - `storedBook`, the book a boot answers, each entry written back clean, and the book
+  a seat casts from.
 - `test/systems/spell/spellacts.test.js` - every spell move an honest player makes, through the page's door to the
-  judge, each refusal on both sides, and the prices.
-- `test/server/gameserver_spellacts.test.js` - the judge's spell records off the files, the shop's calendar, and the
-  boot's book.
+  judge, each refusal on both sides, a made spell's index and floor, the full book, the clean entries, a vampire's
+  bought copy, a clan's name, the edits held while an act waits, and the prices.
+- `test/server/gameserver_spellacts.test.js` - the judge's spell records off the files, the shop's calendar, the
+  boot's book, a newborn's mod spells, and a boot and the acts over hostile books and effect lists.
 - `tools/mutants/spells.json` - the book rule, each spell act's checks, the judge's records and the newborn's book.
 - `test/net/saveowners.test.js` - every field placed, the page's list only shrinking, each rule, the mirrors, and a
   judge's answer past its act.
@@ -413,6 +430,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   DFU has none of them, and the server cannot read them, so the page and the judge price alike.
 - **A book entry's new name** may run to 64 characters, past the maker's 31: the box opens on the name in the player's
   language, which can be longer.
+- **A book holds 1,024 spells.** DFU's book has no bound. Past 1,024 a sale and a made spell wait for a delete, and a
+  boot keeps the first 1,024.
 
 ## Open
 
@@ -424,11 +443,14 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays until
   skills move (Mac).
 - **A spell's price and the spellbook it needs are the page's word.** A sale and a made spell pay gold, and a sale
-  needs a spellbook in the pack. Gold and items are the page's until their groups move.
+  needs a spellbook in the pack. The price's other inputs are the page's too: the shop's quality `q`, the hall's band
+  `f`, and the guild, for `spellMake` asks no membership. Gold, items and guilds are the page's until their groups
+  move.
+- **A curse is the page's word.** The curse whose spells the book holds is read from `activeEffects`, the page's until
+  the effects' group moves, and a boot's repair makes a curse from a curse spell's tag. So a page that writes a curse
+  gets its spells at the curse's price until then.
 - **The Witches Festival's edge.** The page prices by its own sky, and the judge by the sky's law at its own clock. In
   the festival's first or last minute the two can price a sale on either side of it.
-- **A seat drops a made spell whose effects share no range.** The book keeps it, but the game server's seat holds a
-  made spell to a range its effects allow (`madeSpellHeld`), so it is not cast in a room the game server runs.
 - **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
   refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
   server's journal.

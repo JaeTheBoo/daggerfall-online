@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthBookRefusal } from '../../src/net/realm/birthBook.js';
+import { SPELL_RENAME_MAX } from '../../src/net/realm/actKinds.js';
 import * as leaf from '../../src/systems/roleplayRealismItems/rriSpells.js';
 import * as kits from '../../src/systems/roleplayRealismItems/rriKits.js';
 import { installRoleplayRealismModules } from '../../src/systems/roleplayRealismItems/rriInstall.js';
@@ -153,6 +154,23 @@ test('birth book: a spell past creation\'s is refused - another classic one, a s
   const touch = whole(healOtherSpell(STOCK));
   assert.equal(birthBookRefusal({ ...healer, spells: [...healer.spells, touch] }), 'book', 'online a healer is born without the touch');
   assert.equal(birthBookRefusal({ ...mage, career: { primarySkills: 'x', majorSkills: null }, spells: [1] }), 'book', 'a career with no skill lists hands out nothing');
+});
+
+test('birth book: a copy of the mod\'s spell holds the record\'s own fields and no other - no curse\'s tag, price or mark - and a name and an icon a book may hold', () => {
+  const mage = bornSave('mage');
+  const at = mage.spells.findIndex((sp) => sp?.rri);
+  const copy = (over) => ({ ...mage, spells: mage.spells.map((sp, i) => (i === at ? { ...sp, ...over } : sp)) });
+  assert.equal(birthBookRefusal(copy({ tag: 'vampire' })), 'book', 'a curse\'s tag, which a boot would read as a curse');
+  const wrong = [
+    { tag: 'lycanthrope' }, { pvpKitCost: 1 }, { minimumCastingCost: true }, { junk: 'x' }, { custom: 1 }, { noIcon: 'yes' },
+    { name: 'n'.repeat(SPELL_RENAME_MAX + 1) }, { name: { x: 1 } }, { name: '' }, { name: 'a\u0007b' }, { icon: 69 }, { icon: -1 }, { icon: '3' },
+  ];
+  for (const over of wrong) assert.equal(birthBookRefusal(copy(over)), 'book', JSON.stringify(over).slice(0, 60));
+  const effects = structuredClone(mage.spells[at].effects);
+  effects[0].junk = 1;
+  assert.equal(birthBookRefusal(copy({ effects })), 'book', 'a field of its own in an effect');
+  for (const over of [{ custom: true }, { custom: false, noIcon: true }, { noIcon: false }, { name: 'n'.repeat(SPELL_RENAME_MAX), icon: 0 }])
+    assert.equal(birthBookRefusal(copy(over)), null, JSON.stringify(over).slice(0, 60));
 });
 
 test('birth book: online the starting book is the mod\'s whatever the player\'s switches say, and offline it is their choice', () => {

@@ -37,7 +37,7 @@ import {
   cannotDeleteVampText, cannotDeleteWereText, deleteSpellPrompt,
   VAMPIRE_SPELL_TAG, LYCANTHROPY_SPELL_TAG,
 } from '../spellbookWindow.js';
-import { doAct } from '../../systems/realmActs.js';   // a new name, a new icon and the no-icon mark are realm acts
+import { bookAct, bookActWaits, bookWaitText } from '../../systems/spell/bookActs.js';   // a new name, a new icon and the no-icon mark are realm acts
 import { effectByKey, classicEffectSettings } from '../../systems/spell/spellEffects.js';   // the classic book's own source (spellbookWindow.js:"computed from the"); SB-FX: and the settings its effect popup reads
 import { t } from '../../systems/textManager.js';   // SB-FX: an effect's numbers in the player's language
 import { shownSpellName } from '../../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
@@ -72,10 +72,12 @@ let choosingIcon = false;   // SB-ICON: the icon grid is open under the chosen s
 let deleting = null;   // AUDIT 39: DeleteButton's deleteSpellIndex - the row the YesNo is asking about
 
 /** A book entry's edit asked of the realm (the spellEdit act, the classic book's own edit): `said` is the notice on
- *  its yes, the refusal's words on its no. A book shut or opened again since keeps its own notice. */
+ *  its yes, the refusal's words on its no. A book shut or opened again since keeps its own notice. While a book act
+ *  waits the edit is held, and the notice says so. */
 function bookEdit(a, said) {
   const at = deps;
-  doAct(at.entity, 'spellEdit', a).then((r) => {
+  const held = bookActWaits(at.entity) ? Promise.resolve({ ok: false, text: bookWaitText() }) : null;
+  (held ?? bookAct(at.entity, 'spellEdit', a)).then((r) => {
     if (deps !== at) return;
     notice = r.ok ? said : r.text;
     render();
@@ -365,6 +367,7 @@ function paint() {
   const del = el('button', 'act', 'Delete');
   del.onclick = () => {
     if (sel.undeletable) { notice = sel.undeletable; render(); return; }
+    if (bookActWaits(deps.entity)) { notice = bookWaitText(); render(); return; }
     deleting = sel.i;
     choosingIcon = false;
     notice = null;
@@ -456,11 +459,13 @@ function paint() {
  *  same law is written out one file over, in nativeTrade's _confirm.
  *  So: either answer dismisses the CARD, and only Yes splices. */
 function confirmDelete(yes) {
-  if (yes && deleting !== null) {
+  const held = yes && bookActWaits(deps.entity);
+  if (yes && !held && deleting !== null) {
     const list = deps.spells?.() ?? [];
     list.splice(deleting, 1);
     picked = Math.max(0, Math.min(picked, list.length - 1));   // UpdateSelection, with the row gone
   }
+  if (held) notice = bookWaitText();
   deleting = null;
   render();
 }

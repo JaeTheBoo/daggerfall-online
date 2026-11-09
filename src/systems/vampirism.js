@@ -224,8 +224,12 @@ export function createVampirismCurse(entity, clan, { now = 0, restore = false } 
   return entry;
 }
 
-/** The SPELLS.STD indices a clan's curse grants: the three every vampire has, then the clan's own. @param {string} clan */
-export const vampireSpellIds = (clan) => [...VAMPIRE_BASE_SPELLS, ...(VAMPIRE_CLAN_SPELLS[clan] ?? [])];
+/** The SPELLS.STD indices a clan's curse grants: the three every vampire has, then the clan's own. A clan the table
+ *  does not name ("constructor" among them) has none of its own. @param {string} clan */
+export const vampireSpellIds = (clan) => [
+  ...VAMPIRE_BASE_SPELLS,
+  ...(Object.hasOwn(VAMPIRE_CLAN_SPELLS, clan) ? VAMPIRE_CLAN_SPELLS[clan] : []),
+];
 /** A granted spell as the book holds it: the record's copy, its '!' off its name, tagged, at the flat cost. @param {any} record */
 export function vampireBookSpell(record) {
   const name = String(record.name ?? record.spellName ?? '').replace(/^!/, '');

@@ -123,7 +123,7 @@ import { firstHotkey, shortcutBinding, sequenceString, normalizeCode } from '../
 import { localizedStrings } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { makerPrice } from '../../systems/spell/spellPrices.js'; // the maker's price, the one the realm's spellMake act charges
 import { madeRows } from '../../systems/spell/spellActs.js';
-import { doAct } from '../../systems/realmActs.js'; // a made spell is a realm act
+import { bookAct } from '../../systems/spell/bookActs.js'; // a made spell is a realm act
 import { noteFirstUse } from '../../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 
 // TargetTypes / ElementTypes in DFU's declaration order, which IS the
@@ -817,7 +817,7 @@ export class SpellMakerWindow {
       f: this.priceFactor?.() ?? 1,
     };
     this._making = true;
-    doAct(this.entity, 'spellMake', a).then((r) => {
+    bookAct(this.entity, 'spellMake', a).then((r) => {
       this._making = false;
       if (!r.ok) {
         this._sayText(r.text);

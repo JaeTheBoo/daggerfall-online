@@ -2,8 +2,8 @@
 // as a seat's record is (character.js restoredSheet), the act's rule runs on it (src/systems/realmActRules.js, the
 // page's own) and the sheet is saved again. An act answers only the server fields it may change (ACT_KINDS). A boot
 // runs no rule and answers every server field, as this build's restore and save write them, once it has converted the
-// leveling (bootLeveling). Its book is the one the server keeps: the live curse's spells, and a spell no honest player
-// holds held or dropped (spellBook.js).
+// leveling (bootLeveling). Its book is the one the server keeps: the live curse's spells, and each entry written back
+// as an honest book holds it, or dropped (spellBook.js storedBook).
 import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid } from '../../src/net/realm/actKinds.js';
@@ -67,7 +67,8 @@ export async function judgeSetup({ arena2 = null } = {}) {
 function bootSet(entity, spellsByIndex) {
   if (spellsByIndex) {
     curseSpells(entity);
-    entity.spells = storedBook(entity.spells, spellsByIndex);
+    entity.spells = storedBook(entity.spells, spellsByIndex, entity);
+    entity.spellsPending = [];   // with the records read, an index none of them answers is no spell
   }
   const set = setOf(snapshotPlayer(entity, {}), SERVER_KEYS);
   if (!spellsByIndex) delete set.spells;

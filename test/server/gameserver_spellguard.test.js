@@ -14,10 +14,14 @@ import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { masterSkill } from '../../src/systems/masterSkills.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
+import { vampireBookSpell } from '../../src/systems/vampirism.js';
+import { lycanthropyBookSpell } from '../../src/systems/lycanthropy.js';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats, stockSheet } from '../../game-server/src/character.js';
-import { heldBook, carriedSpell, bookKey } from '../../game-server/src/spellBook.js';
+import { heldBook, storedBook, carriedSpell, bookKey } from '../../game-server/src/spellBook.js';
+import { calculateCastCost } from '../../src/systems/spellcost.js';
+import { soldInShops } from '../../src/systems/spell/spellMaker.js';
 import { REFLECT_WINDOW_MS } from '../../game-server/src/spells.js';
 import { seatFrame, CLOSE_BAD_FRAME, THROWN_LOG_MS } from '../../game-server/src/seats.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';
@@ -29,6 +33,8 @@ const { subtle } = globalThis.crypto;
 const BAD = { name: 'Bad', custom: true, rangeType: 1, element: 4, effects: 5 };
 /** A made spell past every limit the maker sets: 900 damage held 1000 rounds. */
 const FORGED = { name: 'Forged', custom: true, rangeType: 1, element: 4, effects: [fx(4, 0, { durationBase: 1000, magnitudeBaseLow: 900, magnitudeBaseHigh: 900 })] };
+/** A made Levitate and Damage Health by touch: Levitate is the caster's alone, so the two share no range and any stands. */
+const LEAP = { name: 'Leap and Strike', index: -2, custom: true, rangeType: 1, element: 4, effects: [fx(14, 255), fx(4, 0)] };
 /** A made drain of Strength by touch, past any foe's Strength. */
 const SAP = { name: 'Sap', custom: true, rangeType: 1, element: 4, effects: [fx(7, 0, { magnitudeBaseLow: 100, magnitudeBaseHigh: 100, durationBase: 20 })] };
 
@@ -71,11 +77,32 @@ test('book: a record restores to the book the server casts from - no spell that 
   const forged = book[2];
   assert.deepEqual([forged.effects[0].durationBase, forged.effects[0].magnitudeBaseLow, forged.effects[0].magnitudeBaseHigh], [60, 100, 100], 'held to the spinners');
   assert.equal(bookKey(forged), spellKey(FORGED), 'keyed as its record keyed it, so its cast still names it');
-  assert.deepEqual(book.slice(3), [rez, vampire], 'a ready-made spell, and a stock record with its tag, stand');
+  assert.deepEqual(book.slice(3), [rez, { ...shock, name: 'Vampire Shock', custom: true }], 'a ready-made spell stands, and a stock copy keeps its name, not a tag or a price of its own');
   const stats = await recordStats(saveWith([BAD, shock, FORGED]), { arena2: ARENA2 });
   assert.deepEqual(stats.spells, { dropped: 1, held: 1 }, 'the restore counts them');
   assert.equal(stats.sheet.spells.length, 2);
   assert.equal(stats.sheet.servedPlayer, true, 'and the sheet\'s powers are its player\'s own');
+  // a stock copy saved with a price of its own casts at its record's, and no spell the shops never sell stands
+  const negation = spellsByIndex.get(55);
+  const kept = heldBook([{ ...negation, custom: true, pvpKitCost: 1, minimumCastingCost: true }], spellsByIndex, stats.sheet).book[0];
+  const cost = (s) => calculateCastCost(s, stats.sheet, { online: true }).sp;
+  assert.equal(cost(kept), cost(negation), `${negation.name} at its own price, not 1`);
+  const unsold = [...spellsByIndex.values()].filter((s) => !soldInShops(s));
+  assert.ok(unsold.length > 10);
+  assert.deepEqual([storedBook(unsold, spellsByIndex).length, heldBook(unsold, spellsByIndex, stats.sheet).book.length], [0, 0]);
+});
+
+test('book: a made spell whose effects share no range stands in the record\'s book, and the seat casts it as the maker made it', { skip }, async () => {
+  const { foes, used: [f] } = await room([[1.5, 0, 0]]);
+  foes.rolls = () => 0.99;
+  const stats = await recordStats(saveWith([LEAP]), { arena2: ARENA2 });
+  assert.deepEqual(stats.spells, { dropped: 0, held: 0 });
+  const seat = caster([0, 0, 0], []);
+  seat.sheet = stats.sheet;
+  seat.sheet.magicka = 1e4;
+  const health = f.entity.health;
+  assert.deepEqual(foes.spells.cast(seat, aimAt(seat, f, 0, spellKey(LEAP)), 1000), { landed: 1 });
+  assert.ok(f.entity.health < health, 'its Damage Health landed');
 });
 
 test('book: a cast of a dropped spell is refused, and a forged one lands no more than the maker allows', { skip }, async () => {
@@ -162,32 +189,33 @@ test('game server: a room worker restores a record holding a spell that is none,
   three.ws.close();
 });
 
-test('cast: a spell bought or made since the record was saved is the one the frame carries, held as the record would hold it', { skip }, async () => {
+test('cast: the seat casts only what its record\'s book holds, and of the spells a frame carries a curse\'s stock spell alone', { skip }, async () => {
   const { foes, used: [f], book } = await room([[1.5, 0, 0]]);
   foes.rolls = () => 0.99;
   const shock = book.get(8);
+  const paralysis = book.get(50);
   const seat = recordCaster([0, 0, 0], []);
   const aim = (spell, n) => aimAt(seat, f, 0, spellKey(spell), n, carriedPart(spell));
   const health = f.entity.health;
   assert.deepEqual(carriedPart(shock), { s: 8 }, 'a stock spell by its index');
-  assert.deepEqual(foes.spells.cast(seat, aim(shock, 1), 1000), { landed: 1 });
-  assert.ok(f.entity.health < health, 'the stock spell landed');
+  assert.deepEqual(foes.spells.cast(seat, aim(shock, 1), 1000), { refused: 'not in the book' }, 'a stock spell the book lacks');
   const forged = aim(FORGED, 2);
   assert.deepEqual(forged.m.effects.length, 1, 'a made spell by its numbers');
-  assert.deepEqual(foes.spells.cast(seat, forged, 5000), { landed: 1 });
-  assert.ok(f.entity.activeEffects.every((a) => (a.roundsRemaining ?? 0) <= 60 + seat.sheet.level), 'held to the maker');
-  assert.deepEqual(foes.spells.cast(seat, { ...aim(ROT, 3), h: (spellKey(ROT) ^ 1) >>> 0 }, 9000), { refused: 'not in the book' }, 'a key the numbers do not make');
-  assert.deepEqual(foes.spells.cast(seat, { ...aim(shock, 4), s: 3, h: spellKey(shock) }, 13000), { refused: 'not in the book' }, 'an index of another spell');
-  for (const index of [77, 92, 500]) {
-    const internal = book.get(index);
-    assert.ok(internal.name.startsWith('!'), internal.name);
-    assert.equal(carriedSpell({ s: index }, spellKey(internal), book, seat.sheet), null, `${internal.name}: no shop sells it`);
-  }
+  assert.deepEqual(foes.spells.cast(seat, forged, 5000), { refused: 'not in the book' }, 'and a made one');
+  assert.equal(f.entity.health, health, 'neither landed');
+  // a vampire's copy of Khulari's Paralysis, as the realm writes it into a book after a curse caught in the room
+  assert.deepEqual(foes.spells.cast(seat, aim(vampireBookSpell(paralysis), 3), 9000), { landed: 1 }, 'a curse\'s spell');
+  assert.deepEqual(foes.spells.cast(seat, { ...aim(vampireBookSpell(paralysis), 4), h: (spellKey(paralysis) ^ 1) >>> 0 }, 13000), { refused: 'not in the book' }, 'a key the numbers do not make');
+  // the frames as the seat reads them (readGsCast), none cast
+  assert.equal(carriedSpell(aim(vampireBookSpell(paralysis), 5), spellKey(paralysis), book), paralysis, 'cast as the stock spell');
+  assert.equal(carriedSpell({ s: 50 }, spellKey(paralysis), book), null, 'a curse\'s spell rides as the copy the curse gives, never by its index');
+  const were = lycanthropyBookSpell(book.get(92));
+  assert.equal(carriedSpell(aim(were, 6), spellKey(were), book), null, 'the werebeast\'s own is no spell the shops sell');
+  const copy = { ...shock, custom: true };
+  assert.equal(carriedSpell(aim(copy, 7), spellKey(copy), book), null, 'a made copy of a stock spell no curse grants');
   const recordless = caster([0, 0, 0], []);
-  assert.deepEqual(foes.spells.cast(recordless, aimAt(recordless, f, 0, spellKey(shock), 1, carriedPart(shock)), 1000), { refused: 'not in the book' }, 'a seat with no record still casts nothing');
-  assert.match(foes.spells.summary(seat), /^2 casts, 2 landed, 2 refused, .*2 past the record's book$/);
-  assert.equal(carriedSpell({ s: 8 }, spellKey(shock), book), shock);
-  assert.equal(carriedSpell({ m: { rangeType: shock.rangeType, element: shock.element, effects: shock.effects.filter((e) => e.type >= 0) } }, spellKey(shock), book), shock, 'a made copy of a stock spell is the stock spell');
+  assert.deepEqual(foes.spells.cast(recordless, aimAt(recordless, f, 0, spellKey(paralysis), 1, carriedPart(vampireBookSpell(paralysis))), 1000), { refused: 'not in the book' }, 'a seat with no record still casts nothing');
+  assert.match(foes.spells.summary(seat), /^1 casts, 1 landed, 3 refused, .*1 past the record's book$/);
 });
 
 test('gs wire: what a cast carries is bounded, and a gain and a reflect read only whole', () => {

@@ -9,7 +9,7 @@ import { isMartialPathId } from './martialPaths.js';
 import { computeEntityMods } from './entityMods.js';
 import { refreshOnlineLayer } from './renownLayer.js';
 import { spellRecordOfIndex } from './loot/loot.js';
-import { seedCustomSpellIndex } from './spell/spellMaker.js';
+import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -88,6 +88,9 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     levelingSystem: copy,
     levelProgress: finite,
     levelRollUp: finite,
+    lastMadeIndex: (entity, v) => {
+      entity.lastMadeIndex = lastMadeIndexOf(v);
+    },
     oghmaRead: count,
     // a stock spell is its SPELLS.STD index: the record it names, or held as a number while the table loads
     spells: (entity, v) => {

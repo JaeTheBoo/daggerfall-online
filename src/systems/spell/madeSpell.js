@@ -4,13 +4,16 @@
 // (madeByMaker), on the page and on the server alike. The game server casts a book's made spells as madeSpellHeld
 // holds them (game-server/src/spellBook.js).
 import { SPELL_EFFECT_KEYS } from '../../net/gsWire.js';
+import { spellNameOk, iconOk, SPELL_RENAME_MAX } from '../../net/realm/actKinds.js';
 import {
   spinnerRange,
   allowedTargetsOf,
   allowedElementsOf,
   flagOfIndex,
   isReadyMadeSpellIndex,
+  emptyEffect,
   MAX_EFFECTS_PER_SPELL,
+  DEFAULT_SPELL_ICON,
   TARGET_FLAGS_ALL,
   ELEMENT_FLAGS_MAGIC_ONLY,
 } from './spellMaker.js';
@@ -27,7 +30,7 @@ let makerKeys = null;
 const offered = () => (makerKeys ??= new Set(SPELL_MAKER_EFFECTS.filter((e) => e.craftable).map((e) => e.key)));
 
 /** @param {any} e */
-const real = (e) => e.type >= 0;
+const real = (e) => e?.type >= 0;
 /** An effect's key as the maker lists it. @param {{ type: number, subType: number }} e */
 export const madeEffectKey = (e) => `${e.type & 0xff},${e.subType & 0xff}`;
 
@@ -46,9 +49,16 @@ const ownIndex = (i) =>
 const fiveWay = (n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= 4;
 
 /**
+ * Whether a spell's range and element stand with what its effects allow, `targets` and `elements` as flags. Where the
+ * effects allow no range at all, the maker keeps the range it had (spellMaker.js enforceSelected), so any range stands.
+ * @param {any} spell @param {number} targets @param {number} elements
+ */
+const allowedBy = (spell, targets, elements) =>
+  (!targets || !!(targets & flagOfIndex(spell.rangeType))) && !!(elements & flagOfIndex(spell.element));
+
+/**
  * Whether the spell maker could have made `spell`: one to three effects it offers, each number a whole one from 0 to
- * its spinner's most, an element its effects allow, and a range they allow. Where its effects allow no range at all,
- * the maker keeps the range it had (spellMaker.js enforceSelected), so any range stands there.
+ * its spinner's most, and a range and an element its effects allow (allowedBy).
  * @param {any} spell
  */
 export function madeByMaker(spell) {
@@ -64,12 +74,14 @@ export function madeByMaker(spell) {
     targets &= allowedTargetsOf(e.type & 0xff, e.subType & 0xff);
     elements |= allowedElementsOf(e.type & 0xff, e.subType & 0xff);
   }
-  return (!targets || !!(targets & flagOfIndex(spell.rangeType))) && !!(elements & flagOfIndex(spell.element));
+  return allowedBy(spell, targets, elements);
 }
 
 /**
- * `spell` held to the maker's limits, or null for one it could not make. Each number goes to the most its spinner
- * allows (and no lower than 0). Only its name, icon, the no-icon mark and its own index come with it.
+ * `spell` held to the maker's limits, in the shape the maker gives a spell (spellMaker.js buildCustomSpell), or null
+ * for one it could not make. Each number goes to the most its spinner allows (and no lower than 0), and its range and
+ * element must be ones madeByMaker takes. Only its name (1 to SPELL_RENAME_MAX characters, else none), its icon (else
+ * the maker's first), the no-icon mark and its own index come with it. An honest made spell comes out as it went in.
  * @param {any} spell a spell whose effects are a list of whole effects
  */
 export function madeSpellHeld(spell) {
@@ -88,17 +100,19 @@ export function madeSpellHeld(spell) {
     for (const k of MADE_SETTINGS) held[k] = Math.max(0, Math.min(spinnerRange(k, key)[1], Math.trunc(e[k])));
     effects.push(held);
   }
-  if (!(targets & flagOfIndex(spell.rangeType)) || !(elements & flagOfIndex(spell.element))) return null;
+  if (!allowedBy(spell, targets, elements)) return null;
+  while (effects.length < MAX_EFFECTS_PER_SPELL) effects.push(emptyEffect());
   /** @type {Record<string, unknown>} */
   const out = {
-    name: typeof spell.name === 'string' ? spell.name : '',
-    icon: spell.icon | 0,
-    index: ownIndex(spell.index) ? spell.index : -1,
-    rangeType: spell.rangeType,
-    element: spell.element,
     effects,
+    element: spell.element,
+    rangeType: spell.rangeType,
+    name: spellNameOk(spell.name, SPELL_RENAME_MAX) ? spell.name : '',
+    icon: iconOk(spell.icon) ? spell.icon : DEFAULT_SPELL_ICON,
+    cost: 0,
+    index: ownIndex(spell.index) ? spell.index : -1,
     custom: true,
   };
-  if (spell.noIcon === true) out.noIcon = true;
+  if (typeof spell.noIcon === 'boolean') out.noIcon = spell.noIcon;
   return out;
 }

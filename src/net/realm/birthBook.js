@@ -5,22 +5,36 @@
 // save on (saveOwners.js), so a spell slipped in here would stay. The save holds a classic spell as its SPELLS.STD
 // index and the mod's own spells whole, so the book is judged with no game files.
 import { assignSkillSpellbook } from '../../systems/roleplayRealismItems/rriSpells.js';
+import { spellNameOk, iconOk, SPELL_RENAME_MAX } from './actKinds.js';
 
 /** SPELLS.STD as the judge needs it: each classic spell the mod picks, by its index alone. */
 const CLASSIC_BY_INDEX = Object.freeze({ get: (/** @type {number} */ index) => ({ index }) });
 
 const listOf = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
+/** The marks an edited copy carries beside the record's own fields (spellActs.js editBookSpell). */
+const COPY_MARKS = Object.freeze(['custom', 'noIcon']);
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** Whether `entry` does what the mod's spell `spell` does: its index, range, element and each effect's numbers. A
- *  name or an icon may differ. @param {any} entry @param {any} spell */
+/** Whether `got` holds exactly the keys of `want`, each with the same value. @param {any} got @param {any} want */
+const sameRecord = (got, want) =>
+  record(got) && Object.keys(got).length === Object.keys(want).length && Object.keys(want).every((k) => got[k] === want[k]);
+
+/**
+ * Whether `entry` is the mod's spell `spell` as a book holds it: the record's own fields and no other, each the same,
+ * and each effect the record's. A name (1 to SPELL_RENAME_MAX characters) and an icon (one the pickers show) may
+ * differ, and an edited copy's marks are true or false. @param {any} entry @param {any} spell
+ */
 function sameSpell(entry, spell) {
-  if (!entry || typeof entry !== 'object' || entry.index !== spell.index) return false;
-  if (entry.rangeType !== spell.rangeType || entry.element !== spell.element) return false;
+  if (!record(entry) || !spellNameOk(entry.name, SPELL_RENAME_MAX) || !iconOk(entry.icon)) return false;
+  for (const k of Object.keys(entry)) {
+    if (COPY_MARKS.includes(k) ? typeof entry[k] !== 'boolean' : !Object.hasOwn(spell, k)) return false;
+  }
+  for (const k of Object.keys(spell)) {
+    if (k !== 'name' && k !== 'icon' && k !== 'effects' && entry[k] !== spell[k]) return false;
+  }
   const effects = entry.effects;
   if (!Array.isArray(effects) || effects.length !== spell.effects.length) return false;
-  return spell.effects.every((/** @type {any} */ e, /** @type {number} */ i) =>
-    Object.keys(e).every((k) => effects[i]?.[k] === e[k]),
-  );
+  return spell.effects.every((/** @type {any} */ e, /** @type {number} */ i) => sameRecord(effects[i], e));
 }
 
 /**

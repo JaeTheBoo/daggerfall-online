@@ -150,7 +150,7 @@ import {
 } from '../systems/guild/guildServiceActions.js';   // DaggerfallTradeWindow's shared ids (:33-34) and the three haggle BANDS, all already homed
 import { NO_SPELLBOOK_ID, SPELLBOOK_TEMPLATE_INDEX, MAX_SPELL_NAME, soldInShops } from '../systems/spell/spellMaker.js';
 import { presentedCost, shopPrice, onlineOf } from '../systems/spell/spellPrices.js';   // the shop's price, the one the realm's spellBuy charges
-import { doAct } from '../systems/realmActs.js';   // a sale, a new name and a new icon are realm acts
+import { bookAct, bookActWaits, bookWaitText } from '../systems/spell/bookActs.js';   // a sale, a new name and a new icon are realm acts
 import { popupMessage } from '../systems/notify.js';
 import { shownSpellName } from '../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
 import { totalGoldAmount } from '../systems/court.js';
@@ -577,9 +577,17 @@ export class SpellbookWindow {
     this._noteRows = [text];
   }
 
+  /** Whether a book act waits for the realm: then the book takes no change, and says so. */
+  _held() {
+    if (!bookActWaits(this.deps.entity)) return false;
+    this._say(bookWaitText());
+    return true;
+  }
+
   /** A book entry's edit asked of the realm (the spellEdit act): the page's edit sound on its yes. @param {any} a */
   _editAct(a) {
-    doAct(this.deps.entity, 'spellEdit', a).then((r) => {
+    if (this._held()) return;
+    bookAct(this.deps.entity, 'spellEdit', a).then((r) => {
       if (!r.ok) { this._say(r.text); return; }
       this.refreshSpellsList(true);
       this._edit();
@@ -597,7 +605,7 @@ export class SpellbookWindow {
 
   /** DeleteButton_OnMouseClick (:811-837). */
   deleteButton() {
-    if (this.selectedIndex === -1) return;
+    if (this.selectedIndex === -1 || this._held()) return;
     const spell = this.selected;
     if (spell?.tag === VAMPIRE_SPELL_TAG) { this.top = 'note'; this._noteRows = [cannotDeleteVampText()]; return; }
     if (spell?.tag === LYCANTHROPY_SPELL_TAG) { this.top = 'note'; this._noteRows = [cannotDeleteWereText()]; return; }
@@ -619,7 +627,8 @@ export class SpellbookWindow {
    *  port already writes that law out in nativeTrade's _confirm; the
    *  book had been reading it backwards since U42. */
   confirmDelete(yes) {
-    if (yes && this.deleteSpellIndex !== -1) {
+    const held = yes && bookActWaits(this.deps.entity);
+    if (yes && !held && this.deleteSpellIndex !== -1) {
       const list = this.deps.spells?.() ?? [];
       list.splice(this.deleteSpellIndex, 1);
       this.refreshSpellsList(true);   // UpdateSelection rides along: the clamp is in here
@@ -627,12 +636,13 @@ export class SpellbookWindow {
     }
     this.deleteSpellIndex = -1;
     this.top = null;
+    if (held) this._say(bookWaitText());
   }
 
   /** SwapButton_OnMouseClick (:872-897), both arms including the
    *  force-one-more-row-into-view step. */
   swap(dir) {
-    if (this.selectedIndex === -1) return;
+    if (this.selectedIndex === -1 || this._held()) return;
     const list = this.deps.spells?.() ?? [];
     const i = this.selectedIndex;
     if (dir > 0 && i < list.length - 1) {
@@ -654,7 +664,8 @@ export class SpellbookWindow {
    *  point cost only if the alphabetical pass changed nothing (:912-
    *  918). This one closes the book on either answer too (:924). */
   confirmSort(yes) {
-    if (yes) {
+    const held = yes && bookActWaits(this.deps.entity);
+    if (yes && !held) {
       const list = this.deps.spells?.() ?? [];
       const before = list.slice();
       list.sort(byShownName);
@@ -677,6 +688,7 @@ export class SpellbookWindow {
     }
     this.top = null;
     this._close();
+    if (held) this._say(bookWaitText());
   }
 
   /** SpellNameLabel_OnMouseClick (:927-938) + RenameSpellPromptHandler
@@ -775,7 +787,7 @@ export class SpellbookWindow {
     if (spell) {
       // the realm's spellBuy act: the shop's index, quality and band, which its rule prices as tradePrice does
       const a = { i: spell.index, q: this.deps.buildingQuality?.() ?? 0, f: this.deps.priceFactor?.() ?? 1 };
-      doAct(this.deps.entity, 'spellBuy', a).then((r) => {
+      bookAct(this.deps.entity, 'spellBuy', a).then((r) => {
         if (r.ok) audio.playOneShot(SOUND.GoldPieces, 1);
         else popupMessage(r.text);
       });

@@ -207,6 +207,7 @@ on:
       - "src/net/realm/realmGoldLaw.js"
       - "src/net/realm/realmSaveCodec.js"
       - "src/net/realm/birthBook.js"
+      - "src/net/realm/actKinds.js"
       - "src/world/mat4.js"
       - "src/characters/handWrapsIds.js"
       - "src/characters/nameGen.json"
