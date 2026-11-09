@@ -930,7 +930,7 @@
   {
     "name": "LEVELUP-crown-took-ignored",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
+    "old": "    to: took\n      ? took.to\n      : viewOnly || lane === LANE_OGHMA\n        ? from\n        : e._online === true\n          ? from + 1\n          : (e.pendingLevel ?? from + 1),",
     "new": "    to: viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
     "tests": [
       "test/ui/levelup_asking.test.js"
@@ -940,8 +940,8 @@
   {
     "name": "LEVELUP-plate-result-unsaid",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "    refusal: screen?.asking ? actAskingText() : screen?.result ?? screen?.actRefusal ?? (",
-    "new": "    refusal: screen?.asking ? actAskingText() : screen?.actRefusal ?? (",
+    "old": "      : (screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null)),",
+    "new": "      : (screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null)),",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],

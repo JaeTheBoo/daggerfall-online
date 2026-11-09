@@ -44,7 +44,7 @@ export async function roomOf(arena2, room) {
 }
 
 /**
- * Plays the scenarios, each on its own character from `identity(scenario, k)` (`{ name, token, pass? }`), the forged
+ * Plays the scenarios, each on its own character from `identity(scenario, k)` (`{ name, token, pass?, stats?, max? }`), the forged
  * frames one after another on one character of their own. A scenario's hello may be a function of the run, which holds
  * each bot's relay id by its scenario (`rids`). Answers the run: when, the room, and per bot what it did and heard.
  */
@@ -69,8 +69,9 @@ export async function runBots({
       token: who.token,
       room: room.key,
       level: room.level,
-      sheet: kit.max,
-      stats: kit.stats,
+      // a kept character plays the record its home holds, which an older kit may have made
+      sheet: who.max ?? kit.max,
+      stats: who.stats ?? kit.stats,
       copy: room.copy,
       WebSocketImpl,
       pass: who.pass ?? null,
@@ -490,7 +491,8 @@ function keptOf(file) {
  */
 async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const { accountWay, signUp } = await import('./lib/fleetBot.mjs');
-  const { botStorage, homeSessionOf } = await import('./loadHarness.mjs');
+  const { botStorage } = await import('./loadHarness.mjs');
+  const { openHomeBoot } = await import('../src/systems/realmHome.js');
   const { accountTokenMinter, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
   const { realmIo, realmCreate, realmJoin, realmPut, realmLeave, realmCustoms, createRealmSession } =
     await import('../src/systems/realmSaves.js');
@@ -523,6 +525,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
     const storage = botStorage({ [SESSION_KEY]: JSON.stringify(account), [SERVICE_KEY]: way.base });
     const io = realmIo({ fetch: way.fetch, storage });
     let home = null;
+    /** @type {any} the stats and maxima of the record the home holds, for a kept character */
+    let held = null;
     if (rec?.realm) {
       // the homes' door must refuse a tab's join of a character with a save, so each kept bot tries one first
       const j = await realmJoin(io, rec.realm);
@@ -531,7 +535,10 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       makeup.push(...tried.makeup);
       level.push(...tried.level);
       try {
-        home = await homeSessionOf({ io, id: rec.realm, relayUrl: relay, WS });
+        const boot = await openHomeBoot({ io, id: rec.realm, relay, WS });
+        if (!boot.ok) throw new Error(`no home (${boot.error})`);
+        home = boot.home({ hidden: () => false, watchHidden: () => {} });
+        held = await kit.own?.(JSON.stringify(boot.snap));
       } catch (e) {
         say(`${name}: its home did not take it (${e instanceof Error ? e.message : e}), so a new character`);
       }
@@ -643,7 +650,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       last = tok;
       return tok;
     };
-    return { name, token };
+    return { name, token, ...(held ? { stats: held.stats, max: held.max } : {}) };
   };
   const room = { key: null };
   const leave = () =>
