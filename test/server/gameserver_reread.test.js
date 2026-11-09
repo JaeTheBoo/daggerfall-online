@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import { rereadSeat } from '../../game-server/src/seatReread.js';
 import { openSeatEvents, tallyUse, sendUses, seatLeft } from '../../game-server/src/seatEvents.js';
 import { CharacterSeats } from '../../game-server/src/rooms.js';
-import { createRoomPool, workerOf, JOIN, REREAD, FORWARD_MS } from '../../game-server/src/pool.js';
+import { createRoomPool, workerOf, JOIN, REREAD, PUPIL_LOST, FORWARD_MS } from '../../game-server/src/pool.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { SKILLS } from '../../src/systems/skills.js';
 
@@ -93,13 +93,17 @@ test('reread: only the seat the home named, on its record, reads; the same save 
   assert.ok(gone.logs.some((l) => l.includes('uses held while its record was read again')), gone.logs.join('\n'));
 });
 
-test("reread: the home feed's ask reaches the character's seat by the main thread, and a pool posts it to the seat's worker", async (t) => {
+test("reread: the home feed's ask, and its word that the home holds no pupil state, reach the character's seat by the main thread, and a pool posts each to the seat's worker", async (t) => {
   const characters = new CharacterSeats();
   const asked = [];
-  characters.take(CI, { close: () => {} }, () => {}, (nonce) => asked.push(nonce));
+  const lost = [];
+  characters.take(CI, { close: () => {} }, () => {}, (nonce) => asked.push(nonce), () => lost.push(CI));
   characters.reread(CI, N);
   characters.reread(`r${'e'.repeat(20)}`, N);
+  characters.pupilLost(CI);
+  characters.pupilLost(`r${'e'.repeat(20)}`);
   assert.deepEqual(asked, [N], 'its own seat, once; a character seated nowhere here hears nothing');
+  assert.deepEqual(lost, [CI], 'the pupil state lost, the same');
   const workers = [];
   const pool = createRoomPool({
     count: 1,
@@ -115,11 +119,13 @@ test("reread: the home feed's ask reaches the character's seat by the main threa
   assert.equal(workerOf('dungeon:m1', 1), 0);
   const seat = pool.join({ ws: { close: () => {} }, room: 'dungeon:m1', who: { s: 'acct', n: 'Ann', rc: 1, ci: CI }, hello: { tok: 't' } });
   seat.reread(N);
+  seat.pupilLost();
   await new Promise((resolve) => setTimeout(resolve, FORWARD_MS + 10));
   const id = workers[0].got[0][1];
-  assert.deepEqual(workers[0].got.map(([k, i, p]) => [k, i, k === REREAD ? p : null]), [[JOIN, id, null], [REREAD, id, N]]);
+  assert.deepEqual(workers[0].got.map(([k, i, p]) => [k, i, k === REREAD ? p : null]), [[JOIN, id, null], [REREAD, id, N], [PUPIL_LOST, id, null]]);
   seat.leave();
   seat.reread(N);
+  seat.pupilLost();
   await new Promise((resolve) => setTimeout(resolve, FORWARD_MS + 10));
-  assert.equal(workers[0].got.filter(([k]) => k === REREAD).length, 1, 'a seat that left is asked nothing');
+  assert.equal(workers[0].got.filter(([k]) => k === REREAD || k === PUPIL_LOST).length, 2, 'a seat that left is asked nothing');
 });

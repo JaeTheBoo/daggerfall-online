@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatBehind, noteChallenge, sendUses } from '../../game-server/src/seatEvents.js';
-import { mentorSeats, owedLevelOf, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
+import { mentorSeats, owedLevelOf, pupilLost, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
 import { GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { senseSeat, realmMinute } from '../../game-server/src/seatSenses.js';
@@ -964,6 +964,51 @@ test("pupil: an answer that moves no party lays nothing again, and each ask says
   mentorSeats(players, relay.ask, 2 * KIN_ASK_MS + 1000);
   assert.equal(pupil.events.tally._pupil, null, 'a party left on the hub: laid again');
   assert.equal(mentor.events.kin.has(pupil.account), false, 'on both sides');
+});
+
+test('pupil: a home that holds no pupil state has its seat ask at the next step saying none, so the relay tells it again; an answer still out keeps it forgotten', async () => {
+  const pupil = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
+  const mentor = seatAt([20, 0, 0], { sheet: owing(5, 300), account: 'acct-ben', ci: BEN }).seat;
+  const players = new Map([
+    [pupil.account, pupil],
+    [mentor.account, mentor],
+  ]);
+  const relay = relayOf(new Set(['acct-ann', 'acct-ben']), true);
+  const [pl, owes] = [raisePriceLevel(pupil.sheet), raisePriceLevel(mentor.sheet)];
+  const state = [pl, pupilMentorLevel(pl, [owes])];
+  const last = () => relay.asked.at(-1).map((k) => [k.s, k.pu]);
+  mentorSeats(players, relay.ask, 0);
+  await settle();
+  assert.deepEqual(pupil.events.pu, state);
+  pupilLost(pupil);
+  mentorSeats(players, relay.ask, 1000);
+  assert.deepEqual(last(), [['acct-ann', undefined]], 'asked at the next step, alone of the room, saying none');
+  await settle();
+  assert.deepEqual(pupil.events.pu, state, 'the relay told the home again');
+  mentorSeats(players, relay.ask, 2000);
+  assert.equal(relay.asked.length, 2, 'told: nothing more asked');
+  mentorSeats(players, relay.ask, KIN_ASK_MS);
+  assert.deepEqual(last(), [['acct-ben', [owes, 0]]]);
+  pupilLost(mentor);
+  await settle();
+  assert.equal(mentor.events.pu, undefined, 'lost while its ask was out: the answer, on the word the ask said, keeps it forgotten');
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 500);
+  assert.deepEqual(last(), [['acct-ben', undefined]]);
+  await settle();
+  assert.deepEqual(mentor.events.pu, [owes, 0]);
+  players.delete(mentor.account);
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 1000);
+  await settle();
+  assert.deepEqual(pupil.events.pu, [pl, 0], 'its partner gone, the state the home took');
+  pupilLost(pupil);
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 2000);
+  assert.deepEqual(last(), [['acct-ann', undefined]], 'a seat alone asks too');
+  await settle();
+  const asks = relay.asked.length;
+  pupil.events.pu = null;
+  pupilLost(pupil);
+  mentorSeats(players, relay.ask, KIN_ASK_MS + 3000);
+  assert.equal(relay.asked.length, asks, 'a seat whose home took none asks nothing more');
 });
 
 test("pupil: a seat back in the room as a new seat is laid again when only its partner's answer names it", async () => {

@@ -27,7 +27,7 @@ import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { rereadSeat } from './seatReread.js';
 import { VITALS_MODES } from './seatVitals.js';
 import { seatPassOf } from './seatPass.js';
-import { kinAskerOf } from './seatKin.js';
+import { kinAskerOf, pupilLost } from './seatKin.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
 
@@ -65,7 +65,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
         seats.delete(seat);
         seatLeave(rooms, seat, clock(), log);
       };
-      return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms), reread: (nonce) => rereadSeat(seat, nonce, { seatOf, clock }) };
+      return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms), reread: (nonce) => rereadSeat(seat, nonce, { seatOf, clock }), pupilLost: () => pupilLost(seat) };
     },
     close: stopTicking,
   };
@@ -118,7 +118,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);
       if (ws.readyState !== ws.OPEN) return undefined;
       ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
-      if (ci) characters.take(ci, ws, leave, (nonce) => seat?.reread?.(nonce));
+      if (ci) characters.take(ci, ws, leave, (nonce) => seat?.reread?.(nonce), () => seat?.pupilLost?.());
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
       if (seat) stopLag = pingSeat(ws, seat.lag, clock);
@@ -167,6 +167,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     pool: workers > 0 ? holder : null,
     /** Character `ci`'s home asks its seat of nonce `nonce` to read its record again (seatReread.js). */
     reread: (/** @type {string} */ ci, /** @type {string} */ nonce) => characters.reread(ci, nonce),
+    /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js). */
+    pupilLost: (/** @type {string} */ ci) => characters.pupilLost(ci),
     close: async () => {
       for (const ws of wss.clients) ws.terminate();
       await new Promise((resolve) => {
@@ -213,8 +215,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   // The same key signs what the server decides for the characters' homes on the relay at GS_HOME_URL: each grant's
   // loot, and its seats' skill uses, kills and deaths
   // a home's ask that its seat read the record again reaches the seat once the server stands
-  const asked = { reread: (/** @type {string} */ _ci, /** @type {string} */ _nonce) => {} };
-  const homes = await homeFeedFromEnv(process.env, { reread: (ci, nonce) => asked.reread(ci, nonce) });
+  const asked = { reread: (/** @type {string} */ _ci, /** @type {string} */ _nonce) => {}, pupilLost: (/** @type {string} */ _ci) => {} };
+  const homes = await homeFeedFromEnv(process.env, { reread: (ci, nonce) => asked.reread(ci, nonce), pupilLost: (ci) => asked.pupilLost(ci) });
   const onGrant =
     feed.on || homes.on
       ? (grant) => {
@@ -226,6 +228,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const judge = await judgeFromEnv(process.env);
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
   asked.reread = gs.reread;
+  asked.pupilLost = gs.pupilLost;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.

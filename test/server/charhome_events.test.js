@@ -454,6 +454,31 @@ test("home events: the relay's own uses and pupil state land as they come, for t
   assert.equal(direct.status, 404, "a stranger's word reaches no home");
 });
 
+test("home events: a copy that holds no pupil state says so to the game server's feed, which hands it to the seat; one that holds it says nothing", async (t) => {
+  const { env, player, seat, feedOf } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const use = (s) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
+  assert.equal((await home._events(P, [use(1)])).pupil, false, 'none yet');
+  await askHome(env, a.character, { t: 'rel', evs: [{ ci: a.character, k: 'pupil', pl: 3, ml: 9 }] });
+  assert.equal((await home._events(P, [use(2)])).pupil, undefined, 'the state the relay told it');
+  await home._events(P, [{ s: 3, ci: a.character, k: 'join', n: SEAT_A }, { s: 4, ci: a.character, k: 'leave', n: SEAT_A }]);
+  assert.equal(home.held.owned.pupil, null);
+  assert.equal((await home._events(P, [use(5)])).pupil, false, 'the leave of the seat that plays took it');
+  home.held.owned = { ...home.held.owned, pupil: { pl: 3, ml: 9, at: 1 } };
+  const lost = [];
+  const feed = feedOf({ pupilLost: (ci) => lost.push(ci) });
+  t.after(() => feed.close(10));
+  feed.push({ ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
+  await feed.flush();
+  assert.deepEqual(lost, [], 'held: the feed hands nothing');
+  home.held.owned = { ...home.held.owned, pupil: null };
+  feed.push({ ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
+  await feed.flush();
+  assert.deepEqual(lost, [a.character], "a copy reset while the seat stays: its seat hears it");
+});
+
 test('home events: under page a fighting seat\'s copy is stored about once a minute, not once an event, and a home that restarts loses none', async (t) => {
   const { env, homes, player, seat, post, feedOf } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));

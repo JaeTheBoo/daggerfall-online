@@ -398,8 +398,8 @@
   {
     "name": "GSUSES-asks-uncapped",
     "file": "game-server/src/seatKin.js",
-    "old": "    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due)) return;",
-    "new": "    if (e.asking || !(e.stale || due)) return;",
+    "old": "    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due || e.retell)) return;",
+    "new": "    if (e.asking || !(e.stale || due || e.retell)) return;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -407,7 +407,7 @@
   {
     "name": "GSUSES-asks-the-same-names-again",
     "file": "game-server/src/seatKin.js",
-    "old": "    if (!due && said === (e.said ?? '')) return;",
+    "old": "    if (!due && !e.retell && said === (e.said ?? '')) return;",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
@@ -2748,8 +2748,8 @@
   {
     "name": "GSUSES-homefeed-rr-unread",
     "file": "game-server/src/homeFeed.js",
-    "old": "  const answered = reread ? (/** @type {string} */ ci, /** @type {any} */ a) => (seatNonceOk(a?.rr) ? reread(ci, a.rr) : undefined) : null;",
-    "new": "  const answered = null;",
+    "old": "    if (reread && seatNonceOk(a?.rr)) reread(ci, a.rr);",
+    "new": "",
     "tests": [
       "test/server/charhome_events.test.js"
     ]
@@ -3164,8 +3164,8 @@
   {
     "name": "GSUSES-pupil-state-unkept",
     "file": "game-server/src/seatKin.js",
-    "old": "    e.pu = said.pu;",
-    "new": "    e.pu = null;",
+    "old": "    if (!e.retell) e.pu = said.pu;",
+    "new": "    if (!e.retell) e.pu = null;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]
@@ -3294,6 +3294,141 @@
     "new": "    if (Array.isArray(body?.as) && body.as.length <= GS_KIN_ASKS_MAX) {",
     "tests": [
       "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-none-unsaid",
+    "file": "server/src/characterHome.js",
+    "old": "...rr, ...(o.pupil ? {} : { pupil: false }) };",
+    "new": "...rr };",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-none-always",
+    "file": "server/src/characterHome.js",
+    "old": "...rr, ...(o.pupil ? {} : { pupil: false }) };",
+    "new": "...rr, pupil: false };",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-homefeed-pupil-unhanded",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    if (pupilLost && a?.pupil === false) pupilLost(ci);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-homefeed-pupil-any-answer",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    if (pupilLost && a?.pupil === false) pupilLost(ci);",
+    "new": "    if (pupilLost) pupilLost(ci);",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-characters-pupil-unrouted",
+    "file": "game-server/src/rooms.js",
+    "old": "    this.held.get(ci)?.pupilLost?.();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-characters-pupil-unkept",
+    "file": "game-server/src/rooms.js",
+    "old": "    this.held.set(ci, { ws, leave, reread, pupilLost });",
+    "new": "    this.held.set(ci, { ws, leave, reread, pupilLost: null });",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-pupil-unposted",
+    "file": "game-server/src/pool.js",
+    "old": "          if (sockets.has(id)) post(PUPIL_LOST, null);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-pupil-after-leave",
+    "file": "game-server/src/pool.js",
+    "old": "          if (sockets.has(id)) post(PUPIL_LOST, null);",
+    "new": "          post(PUPIL_LOST, null);",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-lost-kept",
+    "file": "game-server/src/seatKin.js",
+    "old": "  e.pu = undefined;\n  e.retell = true;",
+    "new": "  e.retell = true;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-lost-unasked",
+    "file": "game-server/src/seatKin.js",
+    "old": "  e.pu = undefined;\n  e.retell = true;",
+    "new": "  e.pu = undefined;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-lost-on-none",
+    "file": "game-server/src/seatKin.js",
+    "old": "  if (!e?.pu) return;\n  e.pu = undefined;",
+    "new": "  if (!e) return;\n  e.pu = undefined;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-retell-not-due",
+    "file": "game-server/src/seatKin.js",
+    "old": "!(e.stale || due || e.retell)) return;",
+    "new": "!(e.stale || due)) return;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-retell-same-names",
+    "file": "game-server/src/seatKin.js",
+    "old": "    if (!due && !e.retell && said === (e.said ?? '')) return;",
+    "new": "    if (!due && said === (e.said ?? '')) return;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-retell-never-cleared",
+    "file": "game-server/src/seatKin.js",
+    "old": "    e.retell = false;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-retell-answer-restores",
+    "file": "game-server/src/seatKin.js",
+    "old": "    if (!e.retell) e.pu = said.pu;",
+    "new": "    e.pu = said.pu;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
     ]
   }
 ]

@@ -11,12 +11,12 @@ import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { carryJoin, carryLeave } from './seatEvents.js';
-import { JOIN, FRAME, LEAVE, LAG, REREAD, SENT, LOG_LINES_PER_S } from './pool.js';
+import { JOIN, FRAME, LEAVE, LAG, REREAD, PUPIL_LOST, SENT, LOG_LINES_PER_S } from './pool.js';
 import { rereadSeat } from './seatReread.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
-import { kinAskerOf } from './seatKin.js';
+import { kinAskerOf, pupilLost } from './seatKin.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', grants = false, events = false, emptyKeepMs, reportMs, passKey = null } = workerData;
 const clock = () => performance.now();
@@ -152,6 +152,7 @@ parentPort.on('message', (q) => {
     else if (kind === LEAVE) leave(id);
     else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
     else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
+    else if (kind === PUPIL_LOST) pupilLost(seats.get(id));
   }
 });
 

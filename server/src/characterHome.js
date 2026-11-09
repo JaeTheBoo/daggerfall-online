@@ -755,6 +755,7 @@ export class Character {
    * event until the home stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each
    * time. A home back from storage behind the mark applies nothing and answers `gap`, and the feed sends again. With no
    * character held the events are spent. Answers `{ ok, applied }`, and with a mark the copy's `life`, `at` and `kept`.
+   * A copy that holds no pupil state says so (`pupil: false`), and its seat has the relay tell it again (seatKin.js).
    * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark]
    */
   _events(producer, evs, mark = null) {
@@ -788,7 +789,7 @@ export class Character {
       if (fresh.length) this._tellOwn(fresh);
       // the seat that plays the copy reads the record again once its read moved (src/net/realm/ownRead.js)
       const rr = o.read?.rr && o.seat ? { rr: o.seat.n } : {};
-      return { ok: true, applied: fresh.length, ...where(), ...rr };
+      return { ok: true, applied: fresh.length, ...where(), ...rr, ...(o.pupil ? {} : { pupil: false }) };
     });
   }
 

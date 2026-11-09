@@ -4,7 +4,7 @@
 // party the relay names change, each seat at the cost of its party; the mentor's profile and the pupil's factor go on
 // the seat's tally, never on the sheet its blows roll on. A seat asks when the seats it names change and each
 // KIN_ASK_MS while others stand beside it, saying the pupil state its home took last, so the relay tells the home only a
-// change. A server with no relay (no GS_HOME_URL or GS_PASS_KEY) gives no seat a partner.
+// change; a home that lost it is told again. A server with no relay (no GS_HOME_URL or GS_PASS_KEY) gives no partner.
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { mentorProfile, pupilMentorLevel } from '../../src/systems/mentorMode.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
@@ -80,7 +80,7 @@ async function askKin(/** @type {any} */ ask, /** @type {any[]} */ seats, /** @t
     e.asking = false;
     const said = verdict?.get(seat.ci);
     if (!said) continue;
-    e.pu = said.pu;
+    if (!e.retell) e.pu = said.pu;
     e.kin ??= new Set();
     for (const [a] of e.asked) {
       const other = players.get(a)?.events;
@@ -139,12 +139,13 @@ export function mentorSeats(players, ask = null, nowMs = performance.now()) {
     e.turn ??= i;
     if (moved) e.stale = true;
     const due = seats.length > 1 && nowMs - (e.askedMs ?? -Infinity) >= KIN_ASK_MS;
-    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due)) return;
+    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due || e.retell)) return;
     if (due && e.said != null) e.turn += GS_KIN_NEAR_MAX;
     const near = namesOf(seat, seats, state.byAccount);
     const said = near.map((n) => n.join(':')).join(',');
     e.stale = false;
-    if (!due && said === (e.said ?? '')) return;
+    if (!due && !e.retell && said === (e.said ?? '')) return;
+    e.retell = false;
     e.said = said;
     e.askedMs = nowMs;
     e.asked = near;
@@ -152,6 +153,19 @@ export function mentorSeats(players, ask = null, nowMs = performance.now()) {
     asking.push(seat);
   });
   if (asking.length) void askKin(ask, asking, players);
+}
+
+/**
+ * The seat's home holds no pupil state, as its answer to the home feed says (homeFeed.js): the seat forgets the one it
+ * said the home took and asks at the next step, so the relay tells the home again. An answer still out keeps the state
+ * forgotten. A seat that said none asks nothing more.
+ * @param {any} seat
+ */
+export function pupilLost(seat) {
+  const e = seat?.events;
+  if (!e?.pu) return;
+  e.pu = undefined;
+  e.retell = true;
 }
 
 /**
