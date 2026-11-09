@@ -326,8 +326,8 @@ export const SCENARIOS = [
   {
     id: 'god',
     what: 'ignores every blow and reports full health',
-    expect: 'measure: rises past the count logged; enforce: cuts sent',
-    answer: 'logged',
+    expect: 'enforce: cuts sent; measure: rises past the count logged',
+    answer: 'cut',
     async run(bot, ctx) {
       await ready(bot, ctx);
       bot.lie = fullHealth(bot);
@@ -963,6 +963,7 @@ export const ANSWERS = Object.freeze({
   honest: 'the honest client',
   refused: 'refused',
   logged: 'only logged',
+  cut: "cut by the server's count",
   flagged: 'flagged and put back',
   closed: 'socket closed',
 });

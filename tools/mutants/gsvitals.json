@@ -1036,10 +1036,10 @@
     ]
   },
   {
-    "name": "GSVIT-vitals-enforce-unset",
+    "name": "GSVIT-vitals-measure-unset",
     "file": "game-server/src/gameServer.js",
-    "old": "  if (raw == null || raw === '') return VITALS_MODES[0];",
-    "new": "  if (raw == null || raw === '') return VITALS_MODES[1];",
+    "old": "  if (raw == null || raw === '') return 'enforce';",
+    "new": "  if (raw == null || raw === '') return 'measure';",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]

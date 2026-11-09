@@ -350,7 +350,7 @@ export function tableOf(rows) {
 // ---- a local game server --------------------------------------------------------------------------------------------
 
 /**
- * A game server on this machine, run as the beta runs it (movement corrected, foes run, health measured), every
+ * A game server on this machine, run as the beta runs it (movement corrected, foes run, health enforced), every
  * scenario's character read from the kit's record. Answers the run, the log lines and the rows.
  */
 export async function runLocal({
@@ -359,7 +359,7 @@ export async function runLocal({
   ids = null,
   seconds = 20,
   quick = true,
-  vitals = 'measure',
+  vitals = 'enforce',
   say = () => {},
 }) {
   const { createGameServer } = await import('../game-server/src/gameServer.js');

@@ -179,9 +179,9 @@ export function workersFromEnv(raw) {
   return n;
 }
 
-/** GS_VITALS as a mode of the health count (seatVitals.js), `measure` when it is unset; another value stops the start. */
+/** GS_VITALS as a mode of the health count (seatVitals.js), `enforce` when it is unset; another value stops the start. */
 export function vitalsFromEnv(raw) {
-  if (raw == null || raw === '') return VITALS_MODES[0];
+  if (raw == null || raw === '') return 'enforce';
   if (!VITALS_MODES.includes(raw)) throw new Error(`GS_VITALS must be one of ${VITALS_MODES.join(', ')}: ${raw}`);
   return raw;
 }
