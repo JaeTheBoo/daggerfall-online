@@ -67,8 +67,8 @@ export function gsPassExpiry(pass) {
   if (typeof pass !== 'string' || pass.length > GS_PASS_MAX) return null;
   const bytes = unb64u(pass.slice(0, Math.max(0, pass.indexOf('.'))));
   try {
-    const f = bytes ? JSON.parse(dec.decode(bytes)) : null;
-    return Array.isArray(f) && Number.isSafeInteger(f[4]) ? f[4] : null;
+    const fields = bytes ? JSON.parse(dec.decode(bytes)) : null;
+    return Array.isArray(fields) && Number.isSafeInteger(fields[4]) ? fields[4] : null;
   } catch {
     return null;
   }

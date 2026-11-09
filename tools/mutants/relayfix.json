@@ -2,21 +2,21 @@
   {
     "name": "RELAYFIX-unnamed-welcome-asks-nothing",
     "file": "src/scenes/gsShadowHost.js",
-    "old": "if (frame.id !== undefined) passAsk.heard(frame.id !== null && frame.id === named);",
+    "old": "if (passSent && frame.id !== undefined) passAsk.heard(frame.id !== null && frame.id === named);",
     "new": "",
     "tests": ["test/server/gameserver_relayid.test.js"]
   },
   {
     "name": "RELAYFIX-id-answer-unheard",
     "file": "src/scenes/gsShadowHost.js",
-    "old": "passAsk.heard(frame.ok === 1);",
+    "old": "if (passSent) passAsk.heard(frame.ok === 1);",
     "new": "",
     "tests": ["test/server/gameserver_relayid.test.js"]
   },
   {
     "name": "RELAYFIX-pass-asked-every-frame",
     "file": "src/scenes/gsPassAsk.js",
-    "old": "if (t - at < wait || !ask()) return;",
+    "old": "if (time - at < wait || !ask()) return;",
     "new": "if (!ask()) return;",
     "tests": ["test/server/gameserver_relayid.test.js"]
   },
@@ -37,7 +37,7 @@
   {
     "name": "RELAYFIX-relay-reseals-every-ask",
     "file": "server/src/gsDungeons.js",
-    "old": "if (nowMs - (asked.get(ws) ?? -Infinity) < GS_PASS_ASK_MS) return null;",
+    "old": "if (nowMs - (asked.get(ws) ?? -Infinity) < GS_PASS_ASK_MS) return { early: true, frame: null };",
     "new": "",
     "tests": ["test/server/gameserver_mixedroom.test.js"]
   },
@@ -121,8 +121,8 @@
   {
     "name": "RELAYFIX-own-told-to-every-socket",
     "file": "server/src/characterHome.js",
-    "old": "if (hears(o) && o.deserializeAttachment()?.own === true) this._tellOne(o, msg);",
-    "new": "if (hears(o)) this._tellOne(o, msg);",
+    "old": "if (hears(socket) && socket.deserializeAttachment()?.own === true) this._tellOne(socket, msg);",
+    "new": "if (hears(socket)) this._tellOne(socket, msg);",
     "tests": ["test/server/charhome_events.test.js"]
   },
   {
@@ -278,5 +278,40 @@
     "old": "    if (run !== mine) return;",
     "new": "",
     "tests": ["test/server/gameserver_feedlog.test.js"]
+  },
+  {
+    "name": "RELAYFIX-early-pass-ask-unstruck",
+    "file": "server/src/index.js",
+    "old": "if (early) this._junk(ws);",
+    "new": "if (early) return;",
+    "tests": ["test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "RELAYFIX-passless-hello-asks-a-pass",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "if (passSent && frame.id !== undefined) passAsk.heard(",
+    "new": "if (frame.id !== undefined) passAsk.heard(",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-pass-asked-inside-the-relays-wait",
+    "file": "src/scenes/gsPassAsk.js",
+    "old": "let wait = GS_PASS_ASK_MS + PASS_ASK_SLACK_MS;",
+    "new": "let wait = GS_PASS_ASK_MS;",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-pass-sealed-for-no-character",
+    "file": "server/src/gsDungeons.js",
+    "old": "{ subject: a?.sub, ci: a?.ci ?? null }",
+    "new": "{ subject: a?.sub, ci: null }",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-own-asked-outside-the-queue",
+    "file": "server/src/characterHome.js",
+    "old": "if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));",
+    "new": "if (m.t === 'own') return this._ownAsked(ws, m);",
+    "tests": ["test/server/charhome_events.test.js"]
   }
 ]

@@ -218,6 +218,35 @@ test('home events: a socket that never asked is told nothing of them, since the 
   assert.deepEqual(ws.all('own'), []);
 });
 
+test('home events: an ask for the events that lands while the hello checks the character out is kept', async () => {
+  const { env, homes, player, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const state = fakeState();
+  const home = new Character(state, env);
+  homes.set(a.character, home);
+  const ws = fakeSocket(state, a.character);
+  // the hello has read the socket's attachment, and waits on the vault's checkout
+  const vault = env.ACCOUNTS.fetch;
+  let release = () => {};
+  const held = new Promise((resolve) => (release = resolve));
+  let reached = () => {};
+  const inside = new Promise((resolve) => (reached = resolve));
+  env.ACCOUNTS.fetch = async (req) => {
+    reached();
+    await held;
+    return vault(req);
+  };
+  const hello = home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await inside;
+  const own = home.webSocketMessage(ws, JSON.stringify({ t: 'own', on: true }));
+  env.ACCOUNTS.fetch = vault;
+  release();
+  await Promise.all([hello, own]);
+  assert.equal(ws.deserializeAttachment().own, true, 'the ask is kept');
+  await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
+  assert.equal(ws.all('own').length, 1, 'and the socket hears the events');
+});
+
 test('home events: a forged batch, another environment\'s, or a relay with no key moves nothing', async () => {
   const { env, player, seat, post } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
@@ -388,13 +417,21 @@ test('home events: under page a fighting seat\'s copy is stored about once a min
   assert.ok(after >= MINUTES && after <= MINUTES + 1, `${after} stores in ${MINUTES} minutes: about one a minute`);
   assert.equal(uses() - from, 2 * MINUTES * 60);
   assert.ok(feed.stats().holding > 0, 'the feed holds what the home applied and has not stored');
-  // The home restarts with its copy as last stored: the feed sends again what it lost, ahead of the new.
+  // The next event fills the hold and is stored; five more are held, far from a full hold.
+  for (let i = 0; i < 6; i++) {
+    feed.push({ ci: a.character, k: 'use', u: { [skill]: 1 } });
+    await feed.flush();
+  }
+  assert.equal(feed.stats().holding, 5);
+  // The home restarts with its copy as last stored: the feed sends again what it lost, ahead of the new, and asks a store.
   homes.set(a.character, new Character(state, env));
   feed.push({ ci: a.character, k: 'use', u: { [skill]: 1 } });
   await feed.flush();
-  assert.equal(uses() - from, 2 * MINUTES * 60 + 1, 'every applied event is in the copy');
-  assert.ok(feed.stats().resent > 0);
+  assert.equal(uses() - from, 2 * MINUTES * 60 + 7, 'every applied event is in the copy');
+  assert.equal(feed.stats().resent, 6);
   assert.equal(home.held.owned.life, homes.get(a.character).held.owned.life, 'the same copy, read back');
+  assert.deepEqual(state.store.get('home:own').at, homes.get(a.character).held.owned.at, 'and what went again is stored');
+  assert.equal(feed.stats().holding, 0);
   // While a group is measured, each batch is stored as before.
   env.OWN_MODE = 'gold:measure';
   stores = 0;

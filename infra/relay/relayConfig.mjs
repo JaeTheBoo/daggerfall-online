@@ -116,8 +116,8 @@ export const workerSettings = (config, names, environ) => ({ ...config.vars, ...
 
 /**
  * Why a relay process with `settings` must not start, or null. Homes that are on (characterHome.js charHomesOn) ask
- * the game server's judge for every act and every record they boot (homeActs.js), and with no judge they refuse them
- * all. `judge` is the address bound as JUDGE, or null.
+ * the game server's judge for every act (homeActs.js) and refuse each with no judge to ask. A record they boot is then
+ * kept as the vault holds it (characterHome.js _booted). `judge` is the address bound as JUDGE, or null.
  * @param {Record<string, unknown>} settings @param {string | null} judge
  */
 export function startRefusal(settings, judge) {

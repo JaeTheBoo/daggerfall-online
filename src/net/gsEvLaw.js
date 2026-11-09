@@ -39,22 +39,22 @@ export const GS_EV_LIFE_RE = /^[a-f0-9]{0,16}$/;
 
 /**
  * A feed's marks for one home, `[life, at, keep]`: the copy it last heard from (empty for none), the last sequence that
- * copy said it applied, and 1 when the home is to store its copy now. @param {unknown} m
+ * copy said it applied, and 1 when the home is to store its copy now. @param {unknown} mark
  */
-export const gsEvMarkValid = (m) =>
-  Array.isArray(m) &&
-  m.length === 3 &&
-  typeof m[0] === 'string' &&
-  GS_EV_LIFE_RE.test(m[0]) &&
-  Number.isSafeInteger(m[1]) &&
-  m[1] >= 0 &&
-  (m[2] === 0 || m[2] === 1);
+export const gsEvMarkValid = (mark) =>
+  Array.isArray(mark) &&
+  mark.length === 3 &&
+  typeof mark[0] === 'string' &&
+  GS_EV_LIFE_RE.test(mark[0]) &&
+  Number.isSafeInteger(mark[1]) &&
+  mark[1] >= 0 &&
+  (mark[2] === 0 || mark[2] === 1);
 
-/** A batch's marks: at most one a character of the batch's bound, each one a mark. @param {unknown} hs */
-const marksValid = (hs) => {
-  if (!record(hs)) return false;
-  const entries = Object.entries(/** @type {Record<string, unknown>} */ (hs));
-  return entries.length <= GS_EV_BATCH_MAX && entries.every(([ci, m]) => REALM_CHARACTER_RE.test(ci) && gsEvMarkValid(m));
+/** A batch's marks: at most one a character of the batch's bound, each one a mark. @param {unknown} marks */
+const marksValid = (marks) => {
+  if (!record(marks)) return false;
+  const entries = Object.entries(/** @type {Record<string, unknown>} */ (marks));
+  return entries.length <= GS_EV_BATCH_MAX && entries.every(([character, mark]) => REALM_CHARACTER_RE.test(character) && gsEvMarkValid(mark));
 };
 
 /** Whether a parsed batch is one: its version, its signing time, its producer, 1 to GS_EV_BATCH_MAX events whose
@@ -85,8 +85,8 @@ const signedBytes = (/** @type {Uint8Array} */ body, /** @type {string} */ audie
  * @param {any[]} evs @param {CryptoKey|null} privateKey
  * @param {{ subtle: SubtleCrypto, nowMs: number, producer: string, audience?: string | null, hs?: Record<string, unknown> | null }} env
  */
-export async function sealGsEvs(evs, privateKey, { subtle, nowMs, producer, audience = GS_GRANT_AUDIENCE_LIVE, hs = null }) {
-  const batch = { v: GS_EV_V, at: nowMs, p: producer, evs, ...(hs ? { hs } : {}) };
+export async function sealGsEvs(evs, privateKey, { subtle, nowMs, producer, audience = GS_GRANT_AUDIENCE_LIVE, hs: marks = null }) {
+  const batch = { v: GS_EV_V, at: nowMs, p: producer, evs, ...(marks ? { hs: marks } : {}) };
   if (!privateKey || !AUDIENCE_RE.test(audience ?? '') || !gsEvBatchValid(batch) || !evs.every(gsEvValid)) return null;
   const body = enc.encode(JSON.stringify(batch));
   if (body.length > GS_EV_MAX_BYTES) return null;

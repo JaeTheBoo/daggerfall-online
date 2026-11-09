@@ -270,7 +270,7 @@ export async function gsEvDoor(request, env) {
     [...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs, ...(marks ? { h: marks[ci] ?? null } : {}) })),
   );
   if (marks) {
-    const each = Object.fromEntries([...byHome.keys()].map((ci, i) => [ci, answers[i]?.ok === true ? answers[i] : { ok: false }]));
+    const each = Object.fromEntries([...byHome.keys()].map((character, i) => [character, answers[i]?.ok === true ? answers[i] : { ok: false }]));
     return json({ ok: true, homes: byHome.size, bad, r: each });
   }
   const failed = answers.filter((a) => a?.ok !== true).length;
@@ -476,7 +476,8 @@ export class Character {
     if (m.t === 'lend') return this._lend(ws, m);
     if (m.t === 'acted') return this._acted(ws, m);
     if (m.t === 'do') return this._do(ws, m, raw);
-    if (m.t === 'own') return this._ownAsked(ws, m);
+    // behind a hello, which writes back the attachment it read before its checkout
+    if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {
       await this._ready();
       if (m.t === 'hello') return this._hello(ws, m);
@@ -673,7 +674,7 @@ export class Character {
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
-      const behind = Object.keys(o.at).some((p) => o.at[p] !== this.ownKept.at[p]);
+      const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();
         this.ownKept = { o, at: { ...o.at } };
@@ -685,11 +686,11 @@ export class Character {
   /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
   _tellOwn(fresh) {
     const msg = { t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) };
-    for (const o of this._sockets()) if (hears(o) && o.deserializeAttachment()?.own === true) this._tellOne(o, msg);
+    for (const socket of this._sockets()) if (hears(socket) && socket.deserializeAttachment()?.own === true) this._tellOne(socket, msg);
   }
-  /** A socket asks for the game server's events (`own { on }`), or stops them. @param {any} ws @param {any} m */
-  _ownAsked(ws, m) {
-    ws.serializeAttachment({ ...(ws.deserializeAttachment() ?? {}), own: m.on === true });
+  /** A socket asks for the game server's events (`own { on }`), or stops them. @param {any} ws @param {any} ask */
+  _ownAsked(ws, ask) {
+    ws.serializeAttachment({ ...(ws.deserializeAttachment() ?? {}), own: ask.on === true });
   }
 
   /**

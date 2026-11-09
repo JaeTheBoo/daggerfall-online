@@ -297,8 +297,11 @@ test('mixed room: a page asks for its pass again (gp) and is sealed a fresh day 
   assert.equal(await openGsPass(key, fresh, { s: 'acct-aaaa-0001', room: CEMETERY, nowS }), 'aaaa-0001', 'its own account, room and id');
   assert.equal(await openGsPass(key, fresh, { s: 'acct-bbbb-0002', room: CEMETERY, nowS }), null, 'no other account\'s');
   assert.ok(gsPassExpiry(fresh) >= nowS + GS_PASS_TTL_S, 'a day from the ask');
+  const junk = () => r.room._meterOf(seat).junk ?? 0;
+  const struck = junk();
   await r.raw(seat, '{"t":"gp"}');
   assert.equal(passes().length, 1, 'asked again within the wait: no answer');
+  assert.equal(junk(), struck + 1, 'and struck, as a page waits the wait out');
   t.mock.method(Date, 'now', () => base + GS_PASS_ASK_MS + 1000);
   await r.raw(seat, '{"t":"gp"}');
   assert.equal(passes().length, 2, 'asked once the wait is over: answered');

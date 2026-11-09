@@ -3557,12 +3557,14 @@ export class Room {
 
   /**
    * A page's ask for its game server pass again (gsDungeons.js gsPassAgain), answered on its own socket. A seat the
-   * game server named nobody, its pass run out or never carried, would lose its kills and its finds.
+   * game server named nobody, its pass run out or never carried, would lose its kills and its finds. An ask inside the
+   * wait is struck, as a page waits it out: a flood of them costs its socket, as any other.
    * @param {any} ws @param {any} a the socket's attachment as `_message` read it
    */
   async _gsPassAsk(ws, a) {
-    const frame = await gsPassAgain(this.env, a, (this._gpAsked ??= new WeakMap()), ws);
-    if (frame) this._send(ws, frame);
+    const { early, frame } = await gsPassAgain(this.env, a, (this._gpAsked ??= new WeakMap()), ws);
+    if (early) this._junk(ws);
+    else if (frame) this._send(ws, frame);
   }
 
   /**

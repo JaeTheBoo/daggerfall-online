@@ -121,14 +121,15 @@ export function gsWelcomeField(env, pass = null) {
 
 /**
  * The answer to a page's ask for its pass again (`gp`): the pass sealed afresh from its socket's attachment `a`, for
- * the account, character, room and relay id its hello proved, as the welcome sealed it; null with none to give. The
- * page asks when the game server names its seat nobody, or before its pass runs out. A socket is answered once in
- * GS_PASS_ASK_MS, and `asked` keeps when each was last.
+ * the account, character, room and relay id its hello proved, as the welcome sealed it (`frame`, null with none to
+ * give). The page asks when the game server names its seat nobody, or before its pass runs out. A socket is answered
+ * once in GS_PASS_ASK_MS, and `asked` keeps when each was last: an ask inside the wait is `early`, which no page sends.
  * @param {any} env @param {any} a @param {WeakMap<object, number>} asked @param {object} ws @param {number} [nowMs]
+ * @returns {Promise<{ early: boolean, frame: string | null }>}
  */
 export async function gsPassAgain(env, a, asked, ws, nowMs = Date.now()) {
-  if (nowMs - (asked.get(ws) ?? -Infinity) < GS_PASS_ASK_MS) return null;
+  if (nowMs - (asked.get(ws) ?? -Infinity) < GS_PASS_ASK_MS) return { early: true, frame: null };
   asked.set(ws, nowMs);
   const pass = await gsPassFor(env, { subject: a?.sub, ci: a?.ci ?? null }, a?.key, a?.id, Math.floor(nowMs / 1000));
-  return pass ? JSON.stringify({ t: 'gp', [GS_PASS_FIELD]: pass }) : null;
+  return { early: false, frame: pass ? JSON.stringify({ t: 'gp', [GS_PASS_FIELD]: pass }) : null };
 }

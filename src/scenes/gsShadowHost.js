@@ -202,7 +202,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           sendActs(liveActions(modes)?.collectSaveData());
           log(`[gs] shadowing ${room}${enforce ? ': the server corrects movement' : ''}`);
           if (passSent && frame.id !== undefined && frame.id !== named) log(`[gs] the server did not take the relay's pass for ${named}`);
-          if (frame.id !== undefined) passAsk.heard(frame.id !== null && frame.id === named);
+          // a seat is unnamed for want of a pass only when the server was given one: a hello that beat the relay's
+          // pass sends it up in an `id` frame (renewId), and the answer says
+          if (passSent && frame.id !== undefined) passAsk.heard(frame.id !== null && frame.id === named);
           foes.welcome(frame.foes === true);
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
@@ -213,7 +215,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'gain') magic.gain(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'id') {
-          passAsk.heard(frame.ok === 1);
+          if (passSent) passAsk.heard(frame.ok === 1);
           if (frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);
         }
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
