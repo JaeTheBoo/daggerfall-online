@@ -109,6 +109,12 @@ it. The level-up box (`src/scenes/shared.js` `raisePlayerSkills`) marks a choice
 Yes the realm kept, or a No. A Yes the realm did not keep ends its line with where to choose it, and a later pass
 asks again.
 
+**The level-up screens** (`src/ui/charsheet.js`, `src/ui/enhanced/enhancedLevelUp.js`). While the realm answers a
+level-up, the screen says "Asking the realm..." and its presses and buttons wait. Escape leaves at once, and so does
+Tab on the enhanced skin. The answer still lands: the HUD's line says it, and the level owed is worked out from it.
+After a refusal the level stays owed, and the next opening offers it again. A refusal box never covers a window
+opened while the realm answered.
+
 **No judge, no homes.** A relay process with the homes on and no judge to ask does not start
 (`infra/relay/relayConfig.mjs` `homesWithoutJudge`). The judge is `GS_JUDGE_KEY` with a `JUDGE` binding or
 `GS_JUDGE_URL`. The homes' own switch never needs the judge.

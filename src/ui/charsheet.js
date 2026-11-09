@@ -158,18 +158,20 @@ export class LevelUpScreen {
   }
 
   /** Online: the spread asked of the server as the act, the screen held until it answers. On the yes it closes; a
-   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). After a
-   *  refusal Escape leaves with the level still owed, so a realm that does not answer never holds the player here. */
+   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). Escape
+   *  leaves while the realm answers or after a refusal, so a realm that does not answer never holds the player here:
+   *  the answer still lands, said on the HUD's line, and the latch is worked out from it. */
   _ask() {
     if (this.asking) return;
     this.actRefusal = null;
     const e = this.entity;
-    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }).then((r) => {
-      this.asking = null;
-      if (r.ok || !settleRefusal(e, this.oghma)) this.done = true;
-      else this.actRefusal = r.text;
-      return r;
-    });
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }, { shown: () => !this.done })
+      .then((r) => {
+        if (r.ok || !settleRefusal(e, this.oghma)) this.done = true;
+        else if (!this.done) this.actRefusal = r.text;
+      })
+      .catch((err) => console.warn('[realm] the level act could not be settled', err))
+      .finally(() => { this.asking = null; });
   }
 
   /** The font-less escape (scenes/dungeonContext.js): the pool spent lowest first, then the screen's own confirm. */
@@ -183,8 +185,8 @@ export class LevelUpScreen {
   allMax() { return allStatsMax(this.working); }
 
   input(action) {
+    if (action === 'back' && (this.asking || this.actRefusal)) { this.done = true; return; }   // the level stays owed until the answer says otherwise
     if (this.asking || (this.online && this.done)) return;   // online: the act is asked, or answered
-    if (action === 'back' && this.actRefusal) { this.done = true; return; }   // the level stays owed and is offered again
     const key = STAT_KEYS_ORDER[this.cursor];
     if (action === 'up') this.cursor = (this.cursor + 7) % 8;
     else if (action === 'down') this.cursor = (this.cursor + 1) % 8;
@@ -519,21 +521,24 @@ export class CharSheet {
 
   /** Online, the close's act: the rollout's spread asked of the server, and `next` (the close, or the crossing to the
    *  pack) on its yes. A refusal is said in a box and ends the rollout, so the sheet closes as any sheet does; a level
-   *  still owed keeps its latch, and the next opening offers it again. */
+   *  still owed keeps its latch, and the next opening offers it again. A sheet left while the realm answers (Escape)
+   *  hears the answer on the HUD's line, and no box covers a window opened since. */
   _askLevel(next) {
     if (this.asking) return;
     const e = this.entity;
     this.notice = actAskingText(); this.noticeOk = true;
-    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }).then((r) => {
-      this.asking = null;
-      this.notice = null;
-      this.leveling = false;
-      this.preview = null;
-      if (r.ok) { next?.(); return r; }
-      settleRefusal(e, this.oghma);
-      this.child = new ActionTextBox([r.text]);
-      return r;
-    });
+    const shown = () => !this.done && !this.child;
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }, { shown })
+      .then((r) => {
+        this.notice = null;
+        this.leveling = false;
+        this.preview = null;
+        if (r.ok) { if (!this.done) next?.(); return; }
+        settleRefusal(e, this.oghma);
+        if (shown()) this.child = new ActionTextBox([r.text]);
+      })
+      .catch((err) => console.warn('[realm] the level act could not be settled', err))
+      .finally(() => { this.asking = null; });
   }
 
   /** The font-less escape (scenes/dungeonContext.js): the rollout's pool spent lowest first, then the sheet's own
@@ -621,7 +626,7 @@ export class CharSheet {
   input(action, e = null) {
     // A pushed window owns the keyboard until it closes.
     if (this.child) { this.child.input?.(action, e); this._stepChild(); return; }
-    if (this.asking) return;   // online, the close's act is asked
+    if (this.asking) { if (action === 'back' || action === 'Escape') this.done = true; return; }   // online, the close's act is asked: Escape leaves, and the answer lands all the same
     this.notice = null; this.noticeOk = false;
     // CM4: the four residual buttons' DaggerfallShortcut bindings
     // (CharacterSheetName N, CharacterSheetLevel V, CharacterSheetHealth,
@@ -689,6 +694,7 @@ export class CharSheet {
       this._stepChild();
       return true;
     }
+    if (this.asking) return true;   // online, the close's act is asked: the sheet's buttons wait for its answer
     // AUDIT 63 F35 (review): THE SKILLS DIALOG EATS THE CLICK.
     // ShowSkillsDialog's box is `messageBox.ClickAnywhereToClose = true`
     // (DaggerfallCharacterSheetWindow.cs:323), and DaggerfallMessageBox's

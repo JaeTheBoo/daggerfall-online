@@ -73,15 +73,29 @@ function runHere(entity, k, a) {
   return r;
 }
 
+/** One step of the page's half of an answer. A throw is logged and reads as "could not run", so the answer still lands
+ *  and the window that asked is still told. @template T @param {string} what @param {() => T} step @returns {T | null} */
+function tried(what, step) {
+  try {
+    return step();
+  } catch (err) {
+    console.warn(`[realm] ${what} threw`, err);
+    return null;
+  }
+}
+
 /** The home's answer to an act, made the page's. On a yes the server's fields land even when the page's rule cannot
- *  run, and the line says only part of it applied. @param {any} entity @param {string} k @param {any} a @param {any} r */
+ *  run or throws, and the line says only part of it applied. @param {any} entity @param {string} k @param {any} a @param {any} r */
 function answered(entity, k, a, r) {
-  if (!r?.ok) return { ok: false, text: refusalOf(entity, k, a) ?? wordsOf(r?.why) ?? codeText(r?.why) };
-  const mine = runActRule(entity, k, a);
-  applyServerFields(entity, r.set);
-  computeEntityMods(entity);
-  if (mine.ok) return { ok: true, text: mine.text };
-  console.warn(`[realm] the realm kept ${k}, and the page's rule refused it: ${mine.text}`);
+  if (!r?.ok) return { ok: false, text: tried(`${k}'s refusal`, () => refusalOf(entity, k, a)) ?? wordsOf(r?.why) ?? codeText(r?.why) };
+  const mine = tried(`${k}'s rule`, () => runActRule(entity, k, a));
+  const landed = tried(`${k}'s answer`, () => {
+    applyServerFields(entity, r.set);
+    computeEntityMods(entity);
+    return true;
+  });
+  if (mine?.ok && landed) return { ok: true, text: mine.text };
+  if (mine && !mine.ok) console.warn(`[realm] the realm kept ${k}, and the page's rule refused it: ${mine.text}`);
   return { ok: true, text: partlyText() };
 }
 

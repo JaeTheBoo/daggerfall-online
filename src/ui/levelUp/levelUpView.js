@@ -573,9 +573,9 @@ export function ascend(screen) {
   return !!screen.done;
 }
 
-/** Online a refused act lets the player go: the window closes on Escape or Tab, and the level stays owed, offered
- *  again at the next opening (ui/charsheet.js LevelUpScreen._ask). Never while the realm is still answering. */
-export const leavesRefused = (screen) => !!screen?.actRefusal && !screen.asking;
+/** Online an act the realm refused, or has not answered yet, lets the player go: the window closes on Escape or Tab,
+ *  and the level stays owed until the answer says otherwise (ui/charsheet.js LevelUpScreen._ask). */
+export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking;
 
 /**
  * THE CROWN - name, level and race, which is Skyrim's top rail and

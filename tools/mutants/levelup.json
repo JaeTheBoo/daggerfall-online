@@ -142,20 +142,22 @@
   {
     "name": "LEVELUP-screen-holds-after-refusal",
     "file": "src/ui/charsheet.js",
-    "old": "    if (action === 'back' && this.actRefusal) { this.done = true; return; }",
+    "old": "    if (action === 'back' && (this.asking || this.actRefusal)) { this.done = true; return; }",
     "new": "    if (false) { this.done = true; return; }",
     "tests": [
-      "test/server/levelup_flows.test.js"
+      "test/server/levelup_flows.test.js",
+      "test/ui/levelup_asking.test.js"
     ],
     "why": "a realm that does not answer would hold the player at the level-up screen"
   },
   {
     "name": "LEVELUP-window-holds-after-refusal",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal && !screen.asking;",
+    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking;",
     "new": "export const leavesRefused = (screen) => false && !!screen;",
     "tests": [
-      "test/server/levelup_flows.test.js"
+      "test/server/levelup_flows.test.js",
+      "test/ui/levelup_asking.test.js"
     ],
     "why": "a realm that does not answer would hold the player in the enhanced window"
   },
@@ -165,7 +167,7 @@
     "old": "    if (leavesRefused(screen)) { onExit(); return; }",
     "new": "    if (false) { onExit(); return; }",
     "tests": [
-      "test/ui/enhancedLevelUp.test.js"
+      "test/ui/levelup_asking.test.js"
     ],
     "why": "Tab's arm would ask again, and a realm away would never let it close"
   },
@@ -175,15 +177,15 @@
     "old": "      if (leavesRefused(screen)) onExit();",
     "new": "      if (false) onExit();",
     "tests": [
-      "test/ui/enhancedLevelUp.test.js"
+      "test/ui/levelup_asking.test.js"
     ],
     "why": "Escape would ask again, and a realm away would never let it close"
   },
   {
     "name": "LEVELUP-sheet-holds-after-refusal",
     "file": "src/ui/charsheet.js",
-    "old": "      if (r.ok) { next?.(); return r; }",
-    "new": "      if (r.ok) { next?.(); return r; } this.leveling = true;",
+    "old": "        if (r.ok) { if (!this.done) next?.(); return; }",
+    "new": "        if (r.ok) { if (!this.done) next?.(); return; } this.leveling = true;",
     "tests": [
       "test/server/levelup_flows.test.js"
     ],

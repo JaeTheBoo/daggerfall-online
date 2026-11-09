@@ -120,6 +120,23 @@ test("the server's yes over a rule that now refuses: its fields still land, the 
   setActHome(null);
 });
 
+test("the page's half throwing at the answer: the server's yes still lands and says it only partly applied; its no keeps the realm's line, and neither reads as a realm away (mutants: the rule's throw, the refusal's throw)", async () => {
+  /** A sheet the rules cannot read once the act is asked (its skills throw), as a page torn mid-act would be. */
+  const torn = (/** @type {any} */ e) => Object.defineProperty(e, 'skills', { get() { throw new Error('torn sheet'); }, configurable: true });
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const e = hero();
+    setActHome(fakeHome(() => { torn(e); return { ok: true, set: { masteredSkills: [LB] } }; }));
+    assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: true, text: 'The realm made this change, but part of it could not be applied.' });
+    assert.deepEqual(e.masteredSkills, [LB], "the server's fields landed");
+    const no = hero();
+    setActHome(fakeHome(() => { torn(no); return { ok: false, why: 'nope' }; }));
+    assert.deepEqual(await doAct(no, 'master', { id: LB }), { ok: false, text: 'The realm refused this change. Try again later.' });
+  } finally { console.warn = warn; }
+  setActHome(null);
+});
+
 test("a refusal says the rule's own words first, then the server's, then a short line of the page's", async () => {
   const e = hero();
   const never = fakeHome();

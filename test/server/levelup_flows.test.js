@@ -143,7 +143,7 @@ test('the enhanced skin presses the same screen: its stars, its Ascend held whil
   const scr = new LevelUpScreen(page);
   for (let i = 0; i < 5; i++) assert.equal(raiseAt(scr, 'luck'), true);
   assert.equal(ascend(scr), false, 'the window waits for the answer');
-  assert.equal(leavesRefused(scr), false, 'and Escape does not leave while the realm answers');
+  assert.equal(leavesRefused(scr), true, 'Escape and Tab may leave while the realm answers (test/ui/levelup_asking.test.js)');
   await scr.asking;
   assert.equal(scr.done, true);
   assert.deepEqual([page.level, page.stats.luck], [2, STATS.luck + 5]);
