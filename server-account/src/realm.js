@@ -55,6 +55,7 @@ import {
   REALM_BIRTH_WEALTH_MAX,
 } from '../../src/net/realm/realmGoldLaw.js';
 import { birthMakeupRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
+import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
 import { cardWorthOf, cardPacksOf, customsCardAllowance, STARTER_DECK_WORTH } from '../../src/net/card/cardWorthLaw.js'; // CARDS9: the cards' customs - the client's law   // AUDIT REALM2 S1: the first save, measured as customs measures it
 import { ID_RE, armsIssuable } from '../../src/net/identityToken.js'; // CUSTOMS-PASS: an account named by its id; INT7: the arms' claim
@@ -392,6 +393,10 @@ const customsCarry = (
 const openPassOf = (/** @type {any} */ db, /** @type {string} */ playerId) =>
   db.prepare('SELECT id FROM realm_passes WHERE player = ? AND spent_at IS NULL').bind(playerId).first();
 
+/** Customs is closed: no offline character comes into the realm, by the door or by a first save under a customs row.
+ *  A deployment opens it only with REALM_CUSTOMS = 'open'. The code stays for the characters that crossed before. */
+export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS === 'open';
+
 /** CUSTOMS-PASS: is this character already in - its census spent on any account, or a realm character standing on it? */
 const originIn = async (/** @type {any} */ db, /** @type {string} */ originId) =>
   !!(await db
@@ -493,11 +498,12 @@ export async function customsRefusal({ db }, playerId, originId) {
  * write, at one site; customsRefusal only names why it refused. A customs whose first save never landed (the door's PUT
  * lost on the way) is RESUMED - the same row, a new lease - rather than refused for good, which left the character
  * barred and its online life under a row nobody could play. Answers `{ id, lease, seq }` (`resumed` for the row taken
- * up again) or `{ error }`.
+ * up again) or `{ error }`: 'customs-closed' first, unless the deployment opened customs (customsOpenOf).
  * @param {any} ctx @param {string} playerId @param {{ origin: unknown, name: unknown, summary?: unknown }} at
  */
 export async function customsRealm(ctx, playerId, { origin, name, summary = null }) {
-  const { db, rand, nowS } = ctx;
+  const { db, rand, nowS, customsOpen = false } = ctx;
+  if (!customsOpen) return { error: 'customs-closed' };
   if (typeof origin !== 'string' || !ORIGIN_ID_RE.test(origin) || REALM_ID_RE.test(origin)) return { error: 'body' };
   const mine = await db
     .prepare('SELECT id, bytes FROM realm_characters WHERE player = ? AND origin_id = ?')
@@ -655,10 +661,10 @@ export async function realmSaveTextOf(/** @type {any} */ object) {
  * Wealth is customs' own measure (net/realm/realmGoldLaw.js liquidWealthOf): the purse, the banks, and every gold-piece item
  * and letter of credit wherever it lies. A save that is no JSON object is neither. Answers null, or `{ error }`.
  * REALM-GZIP: it reads the save's TEXT, opened by the checkpoint - a packed first save is measured as a plain one, and
- * one that will not open (null) is no JSON object.
- * @param {string | null} text @param {{ origin_id?: string | null, summary?: string | null }} row
+ * one that will not open (null) is no JSON object. A newborn's class is creation's too (net/realm/birthClass.js).
+ * @param {string | null} text @param {{ origin_id?: string | null, summary?: string | null, lineage_id?: unknown }} row
  */
-export function firstSaveRefusal(text, row) {
+export function firstSaveRefusal(text, row, { customsOpen = false } = {}) {
   let save = null;
   try {
     save = JSON.parse(text);
@@ -676,12 +682,14 @@ export function firstSaveRefusal(text, row) {
       save.level === REALM_BIRTH_LEVEL &&
       birthSkillOk(save, { legacy: row.lineage_id != null }) &&
       birthMakeupRefusal(save) == null &&
+      birthClassRefusal(save, { legacy: row.lineage_id != null }) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
       cardWorthOf(save) <= STARTER_DECK_WORTH &&
       cardPacksOf(save) === 0
       ? null
       : { error: 'realm-birth' };
   }
+  if (!customsOpen) return { error: 'customs-closed' }; // while customs is closed, no customs row's first save lands
   let level = null;
   try {
     level = JSON.parse(row.summary ?? 'null')?.level ?? null;
@@ -862,7 +870,7 @@ export const checkpointReadCount = (grantsOn = false) => (grantsOn ? 4 : 3);
  * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}
  */
 export async function planCheckpoint(
-  { db, bucket, rand, nowS, firmOpen = false, onKey = null, door = null },
+  { db, bucket, rand, nowS, firmOpen = false, onKey = null, door = null, customsOpen = false },
   playerId,
   { id, lease, seq, summary = null, session = null },
   body,
@@ -899,7 +907,7 @@ export async function planCheckpoint(
   const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);
   if (at.seq === 1) {
     // AUDIT REALM2 S1: a new character's, or customs' own - before a byte lands
-    const refused = firstSaveRefusal(text, row);
+    const refused = firstSaveRefusal(text, row, { customsOpen });
     if (refused) return refused;
   }
   let save = null;

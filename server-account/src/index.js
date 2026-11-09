@@ -352,7 +352,7 @@ import { profGround } from './witnessTiles.js';   // AUDIT FB1031 W3: the held m
 import { marketRead, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
-  realmMintFacts, grantCustomsPass, REALM_CHARACTERS_MAX, REALM_MAX_BYTES, objectBytesOf,
+  realmMintFacts, grantCustomsPass, REALM_CHARACTERS_MAX, REALM_MAX_BYTES, objectBytesOf, customsOpenOf,
 } from './realm.js';   // REALM P1: the realm's characters; ARENA4b: the level on a realm character's tile, the token's `cl`
 import { grantSpoils, portentPieces } from './budget.js';   // INT5: a signed win's spoils fill the playing character's budget (AUDIT WB14 WIRE-6: a portent's pieces with them)
 import { reviewAct } from './review.js';   // INT6: the review of the judge's verdicts
@@ -484,6 +484,7 @@ const REALM_STATUS = Object.freeze({
   ...JUDGE_STATUS,   // INT3/INT4
   'no-realm-character': 404, 'no-data': 404, lease: 409, seq: 409, 'too-many-characters': 409, auth: 401,   // SESSION-SIGN E3: a checkpoint's session gone
   'customs-never-online': 403, 'customs-other-account': 403, 'customs-already': 409, 'no-storage': 503,   // CUSTOMS-ELSEWHERE: the other account's
+  'customs-closed': 403,   // no offline character comes in
   'trade-spent': 409,   // REALM P2.1: a trade's sid another pair settled
   home: 409,   // a character home's lease: the page's checkpoint goes to its home
   'guild-master-leaves': 409,   // AUDIT REALM L1-F7: a guildmaster deleted hands the guild over first
@@ -1079,7 +1080,7 @@ const service = {
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
       // is asked before a byte of the body is read.
       if (VAULT_PATHS.includes(path)) {
-        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES, customsOpen: customsOpenOf(env) }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
         return json(r.body, r.status, origin);
       }
 
@@ -2873,7 +2874,7 @@ const service = {
       // account's as its Renown is.
       if (path.startsWith('/v1/realm')) {
         const me = who.player.id;
-        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), door: homeDoorOf(env), firmOpen: firmamentOpenFor(who.player, env) };   // the sky's switch, the kit's might reads the tree
+        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), door: homeDoorOf(env), firmOpen: firmamentOpenFor(who.player, env), customsOpen: customsOpenOf(env) };   // the sky's switch, the kit's might reads the tree; customs shut unless the deployment opens it
         const answer = (r, ok = 200) => (r.error ? no(r.error, REALM_STATUS[r.error] ?? 400, origin) : json(r, ok, origin));
         if (path === '/v1/realm') {
           if (request.method !== 'GET') return no('method', 405, origin);

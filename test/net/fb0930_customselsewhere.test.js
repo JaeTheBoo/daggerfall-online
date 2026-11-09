@@ -15,7 +15,7 @@ import { accountRefusalText, REFUSALS } from '../../src/net/accountClient.js';
 const ORIGIN = 'tabby-the-sneaky-01';
 
 test('CUSTOMS-ELSEWHERE a character the census counted on ANOTHER account is refused as that - sign in with it - never "no record"; one it counted nowhere is still "no record", and one already brought in anywhere is "already" (mutants: the other account unread; a spent row read as waiting; the refusal unsaid)', async () => {
-  const s = await standService();
+  const s = await standService({ REALM_CUSTOMS: 'open' });   // customs runs open here, as a deployment that opens it
   const here = await s.registered('Dwarfblood');
   const there = await s.registered('DwarfbloodGuest');
   const customs = (who, origin) => s.call('/v1/realm/customs', { origin, name: 'Tabby', summary: { level: 1 } }, who.secret);

@@ -14,6 +14,11 @@
   "tr": "2b4ec6eb538f",
   "by": "claude-in-session"
  },
+ "account.refusal.customsClosed": {
+  "en": "371953f523ec",
+  "tr": "db730f0bad55",
+  "by": "claude-in-session"
+ },
  "account.refusal.decorLapsed": {
   "en": "18bf013073c6",
   "tr": "c5594fd50312",
@@ -3289,6 +3294,16 @@
   "tr": "daa07001e094",
   "by": "claude-in-session"
  },
+ "menu.online.closed": {
+  "en": "371953f523ec",
+  "tr": "db730f0bad55",
+  "by": "claude-in-session"
+ },
+ "menu.online.offlineOnly": {
+  "en": "c6330d0dddb8",
+  "tr": "8cec58df9a67",
+  "by": "claude-in-session"
+ },
  "menu.rail.about": {
   "en": "6b21fb791ac0",
   "tr": "f4272d6e949a",
@@ -3384,6 +3399,11 @@
   "tr": "7c5b38eea4bf",
   "by": "claude-in-session"
  },
+ "menu.realm.noneClosed": {
+  "en": "70b7b3f1e530",
+  "tr": "50d56f08a8ba",
+  "by": "claude-in-session"
+ },
  "menu.realm.removeFamily": {
   "en": "a53c064ca700",
   "tr": "0616010af6c6",
@@ -3427,6 +3447,16 @@
  "menu.realm.strandedRecover": {
   "en": "43a870077e3d",
   "tr": "0bc3b5fc5f76",
+  "by": "claude-in-session"
+ },
+ "menu.realm.undoBodyClosed": {
+  "en": "77ba7fb5e336",
+  "tr": "83175013fde5",
+  "by": "claude-in-session"
+ },
+ "menu.realm.undoneClosed": {
+  "en": "1c296a36832d",
+  "tr": "3e832bfa7c89",
   "by": "claude-in-session"
  },
  "menu.settings.tip.vsyncVulkan": {

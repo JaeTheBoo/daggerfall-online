@@ -1619,6 +1619,11 @@
   "tr": "307bb35127db",
   "by": "claude-in-session"
  },
+ "account.refusal.customsClosed": {
+  "en": "371953f523ec",
+  "tr": "0fba370a51de",
+  "by": "claude-in-session"
+ },
  "account.refusal.customsNeverOnline": {
   "en": "3b52be195adb",
   "tr": "77aeac3e5240",
@@ -22679,6 +22684,11 @@
   "tr": "8f3bcf26f9c2",
   "by": "claude-in-session"
  },
+ "menu.online.closed": {
+  "en": "371953f523ec",
+  "tr": "0fba370a51de",
+  "by": "claude-in-session"
+ },
  "menu.online.groundNote": {
   "en": "3e3556cb0512",
   "tr": "d9d96339c6bd",
@@ -22717,6 +22727,11 @@
  "menu.online.noSaves": {
   "en": "49ccf5086e2f",
   "tr": "00979047961a",
+  "by": "claude-in-session"
+ },
+ "menu.online.offlineOnly": {
+  "en": "c6330d0dddb8",
+  "tr": "a166043817ba",
   "by": "claude-in-session"
  },
  "menu.online.realmCopyOffline": {
@@ -23444,6 +23459,11 @@
   "tr": "f635f6d6b071",
   "by": "claude-in-session"
  },
+ "menu.realm.noneClosed": {
+  "en": "70b7b3f1e530",
+  "tr": "3e3e40b53e55",
+  "by": "claude-in-session"
+ },
  "menu.realm.play": {
   "en": "5d12bd53552c",
   "tr": "c289e3c7354b",
@@ -23509,6 +23529,11 @@
   "tr": "abee35d45bfb",
   "by": "claude-in-session"
  },
+ "menu.realm.undoBodyClosed": {
+  "en": "77ba7fb5e336",
+  "tr": "be99797ec7ef",
+  "by": "claude-in-session"
+ },
  "menu.realm.undoYes": {
   "en": "39fc72124884",
   "tr": "19b2d19bc141",
@@ -23517,6 +23542,11 @@
  "menu.realm.undone": {
   "en": "59330dde370d",
   "tr": "6d557598eb73",
+  "by": "claude-in-session"
+ },
+ "menu.realm.undoneClosed": {
+  "en": "1c296a36832d",
+  "tr": "cb38cdd3be6a",
   "by": "claude-in-session"
  },
  "menu.save.agoDays": {

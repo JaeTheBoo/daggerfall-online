@@ -21,6 +21,7 @@ import { CLOSE_BAD_FRAME, CLOSE_BAD_HELLO } from '../../game-server/src/seats.js
 import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { VIT_PVE } from '../../game-server/src/seatVitals.js';
 import { freshCharacter } from './fleetBot.mjs';
+import { lawfulBirth } from './lawfulBirth.mjs';
 import { sleep, ground, dist, spotNear, openWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
 
 export const SHORT_BOW = 129;
@@ -32,8 +33,8 @@ export const BOOK_SPELL = 2;
 export const UNBOOKED_SPELL = 10;
 /** The real rounds the kit's record holds. */
 export const KIT_ARROWS = 5;
-/** The kit's magicka: a birth's at Intelligence 50 (chargen.js spellPoints at x1). */
-export const KIT_MAGICKA = 50;
+/** The kit's magicka: its birth's (lawfulBirth.mjs: Intelligence 50 at one times). */
+export const KIT_MAGICKA = lawfulBirth().maxMagicka;
 /** How close an honest blow keeps inside the server's reach, for a foe that moved since the stream last said. */
 const REACH_MARGIN_M = 0.6;
 /** The rank of a class foe's blow when the god bot picks a foe: past a beast's 1 to 4. */
@@ -43,26 +44,33 @@ const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
 
 /**
- * The kit every bot's record holds: a birth, a short bow, KIT_ARROWS arrows and one spell the shops sell. It is what
- * a new character may lawfully hold, so a first save of it lands as a load bot's does. Answers its save and its sheet.
+ * The kit's save for a bot named `name`, stamped `at`: a newborn (fleetBot.mjs freshCharacter), a short bow,
+ * KIT_ARROWS arrows and `spell` in its book. It is what a new character may lawfully hold, so a first save of it lands
+ * as a load bot's does.
+ * @param {any} spell @param {string} name @param {number} [at]
+ */
+export function kitSave(spell, name, at = Date.now()) {
+  const entity = freshCharacter(name);
+  const bow = createWeapon(SHORT_BOW, 0, () => 0.5);
+  const quiver = createWeapon(ARROWS, 0, () => 0.5);
+  quiver.stackCount = KIT_ARROWS;
+  entity.items = [bow, quiver];
+  entity.spells = [structuredClone(spell)];
+  // the stamp rides a mod's record, a field the home keeps as the page writes it (fleetBot.mjs saveOf)
+  const snap = snapshotPlayer(entity);
+  return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast: { at } } });
+}
+
+/**
+ * The kit every bot's record holds (kitSave), with one spell the shops sell in its book. Answers its save and its
+ * sheet.
  */
 export async function kitOf({ arena2 }) {
   const magic = await magicFiles({ arena2 });
   const spell = magic?.spellsByIndex?.get(BOOK_SPELL);
   const other = magic?.spellsByIndex?.get(UNBOOKED_SPELL);
   if (!spell || !other || !soldInShops(other)) throw new Error('the kit needs SPELLS.STD from ARENA2');
-  const saveOf = (name, at = Date.now()) => {
-    const entity = freshCharacter(name);
-    const bow = createWeapon(SHORT_BOW, 0, () => 0.5);
-    const quiver = createWeapon(ARROWS, 0, () => 0.5);
-    quiver.stackCount = KIT_ARROWS;
-    entity.items = [bow, quiver];
-    entity.spells = [structuredClone(spell)];
-    entity.maxMagicka = entity.magicka = KIT_MAGICKA;
-    // the stamp rides a mod's record, a field the home keeps as the page writes it (fleetBot.mjs saveOf)
-    const snap = snapshotPlayer(entity);
-    return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast: { at } } });
-  };
+  const saveOf = (/** @type {string} */ name, at = Date.now()) => kitSave(spell, name, at);
   const record = await recordStats(saveOf('Kit'), { arena2 });
   if (!record) throw new Error('the kit save did not restore');
   const sheet = record.sheet;

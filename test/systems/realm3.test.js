@@ -68,7 +68,7 @@ function fakeStorage() {
 }
 async function device() {
   _resetKeyForTests();
-  const env = { DB: d1(), SAVES: r2(), ACCOUNT_VERSION: 'test1' };
+  const env = { DB: d1(), SAVES: r2(), ACCOUNT_VERSION: 'test1', REALM_CUSTOMS: 'open' };   // customs runs open here, as a deployment that opens it
   const g = await (await worker.fetch(new Request('https://accounts.invalid/v1/auth/guest', { method: 'POST', body: JSON.stringify(ACCEPTED) }), env)).json();
   const storage = fakeStorage();
   storage.setItem(SESSION_KEY, JSON.stringify({ id: g.id, secret: g.secret }));
