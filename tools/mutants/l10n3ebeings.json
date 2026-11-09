@@ -45,7 +45,7 @@
   },
   {
     "name": "L10N3e-scenes-hostCombat-679-Enemy",
-    "file": "src/scenes/gsCalm.js",
+    "file": "src/scenes/hostCombat.js",
     "old": "  const foe = getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? t('gs.calm.foe', 'The enemy'));",
     "new": "  const foe = enemyDisplayName(mobileType) ?? t('gs.calm.foe', 'The enemy');",
     "tests": [

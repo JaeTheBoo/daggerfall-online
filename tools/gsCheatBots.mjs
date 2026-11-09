@@ -810,7 +810,11 @@ async function main(argv) {
     const out = opt('out', 'gsbots-run.json');
     writeFileSync(
       out,
-      JSON.stringify({ ...run, door: way.door, makeup: way.makeup, level: way.level, skills: way.skills, read: way.read }, null, 1),
+      JSON.stringify(
+        { ...run, door: way.door, makeup: way.makeup, level: way.level, skills: way.skills, read: way.read },
+        null,
+        1,
+      ),
     );
     say(`the homes' door: ${doorRowOf(way.door).seen}`);
     say(`the makeup: ${makeupRowOf(way.makeup).seen}`);
