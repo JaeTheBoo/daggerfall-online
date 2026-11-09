@@ -4,6 +4,7 @@
 // run it. The page offers no crossing: an offline character's button is dead and says why.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 import { customsOpenOf, firstSaveRefusal } from '../../server-account/src/realm.js';
@@ -41,12 +42,51 @@ test('the door: closed, customs refuses a character the census counts, and spend
   assert.equal((await customs()).status, 200, 'opened, the same character comes in by the census');
 });
 
+test("the pass: closed, a developer's grant is refused and writes no pass; a revoke still takes one back", async () => {
+  const s = await standService({ DEVELOPER_HANDLES: 'MacDev' });
+  const dev = await s.registered('MacDev');
+  const who = await s.registered('Stranded');
+  const passes = () => s.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM realm_passes WHERE player = ?').get(who.id).n;
+  const grant = (body, by = dev) => s.call('/v1/mod/customs-pass', body, by.secret);
+  assert.deepEqual((await grant({ name: 'Stranded' }, who)).body, { error: 'not-developer' }, 'a player is no developer');
+  const shut = await grant({ name: 'Stranded' });
+  assert.deepEqual([shut.status, shut.body], [403, { error: 'customs-closed' }]);
+  assert.equal(passes(), 0, 'no pass written');
+  s.env.REALM_CUSTOMS = 'open';
+  assert.equal((await grant({ name: 'Stranded' })).body.changed, true, 'opened, the grant lands');
+  delete s.env.REALM_CUSTOMS;
+  const back = await grant({ name: 'Stranded', revoke: true });
+  assert.deepEqual([back.status, back.body.open, back.body.changed], [200, false, true], 'closed, a revoke still lands');
+  assert.equal(passes(), 0);
+});
+
 test("the first save: closed, a customs row's is refused and its undo still gives back; a newborn's lands", async () => {
   const s = await standService({ REALM_CUSTOMS: 'open' });
   const who = await s.registered('Crosser');
-  s.env.DB._raw.prepare('INSERT INTO realm_census (player, char_id) VALUES (?, ?)').run(who.id, ORIGIN);
+  const raw = s.env.DB._raw;
+  raw.prepare('INSERT INTO realm_census (player, char_id) VALUES (?, ?)').run(who.id, ORIGIN);
+  raw
+    .prepare(
+      "INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at) VALUES (1, 2, ?, ?, 'Hero', 17, 'private', 1000, 1)",
+    )
+    .run(who.id, ORIGIN);
+  raw
+    .prepare(
+      "INSERT INTO guilds (id, name, name_key, tag, ranks, treasury, founded_at) VALUES ('g1', 'The Order', 'the order', 'ORD', '[]', 0, 1)",
+    )
+    .run();
+  raw
+    .prepare("INSERT INTO guild_members (player, char_id, guild_id, rank, name, joined_at) VALUES (?, ?, 'g1', 5, 'Hero', 1)")
+    .run(who.id, ORIGIN);
+  /** Where the census row, the home and the guild place stand now. */
+  const standing = () => [
+    raw.prepare('SELECT spent FROM realm_census WHERE player = ? AND char_id = ?').get(who.id, ORIGIN)?.spent,
+    raw.prepare('SELECT char_id FROM homes WHERE player = ?').get(who.id)?.char_id,
+    raw.prepare('SELECT char_id FROM guild_members WHERE player = ?').get(who.id)?.char_id,
+  ];
   const came = await s.call('/v1/realm/customs', { origin: ORIGIN, name: 'Hero', summary: { level: 1 } }, who.secret);
   assert.equal(came.status, 200);
+  assert.deepEqual(standing(), [1, came.body.id, came.body.id], 'customs spent the census and carried the home and guild place');
   delete s.env.REALM_CUSTOMS;
   const first = (id, lease, name) =>
     s.fetch(`https://accounts.invalid/v1/realm/${id}/data`, {
@@ -58,6 +98,7 @@ test("the first save: closed, a customs row's is refused and its undo still give
   assert.deepEqual([landed.status, await landed.json()], [403, { error: 'customs-closed' }]);
   const undone = await s.call('/v1/realm/undo', { id: came.body.id }, who.secret);
   assert.equal(undone.status, 200, JSON.stringify(undone.body));
+  assert.deepEqual(standing(), [0, ORIGIN, ORIGIN], 'the census row, the home and the guild place come back');
   const made = await s.call('/v1/realm/create', { name: 'Newborn' }, who.secret);
   assert.equal(made.status, 200);
   assert.equal((await first(made.body.id, made.body.lease, 'Newborn')).status, 200, 'born online, as ever');
@@ -99,6 +140,27 @@ test("the first-save law: a customs row's save is 'customs-closed' unless custom
   assert.deepEqual(firstSaveRefusal(text, row, { customsOpen: false }), { error: 'customs-closed' });
   assert.equal(firstSaveRefusal(text, row, { customsOpen: true }), null);
   assert.equal(firstSaveRefusal(text, { id: 'r1', origin_id: null }), null);
+});
+
+test("the page's five switches: while customs is closed, each says the closed words, never a way in", () => {
+  const menu = readFileSync(new URL('../../src/ui/enhanced/enhancedMenu.js', import.meta.url), 'utf8');
+  const q = String.raw`'(?:[^'\\]|\\.)*'`;
+  const named = String.raw`, \{ name: row\.name \}`;
+  const call = (key, more = '') => String.raw`t\('${key.replaceAll('.', '\\.')}', ${q}${more}\)`;
+  const sites = [
+    ['no saves', String.raw`CUSTOMS_OPEN \? ${call('menu.online.noSaves')} : ${call('menu.online.closed')}`],
+    ['the heading', String.raw`CUSTOMS_OPEN \? el\('h4', null, ${call('menu.online.bringHeading')}\) : el\('p', 'meta', ${call('menu.online.closed')}\)`],
+    ['the undo ask', String.raw`\(CUSTOMS_OPEN \? ${call('menu.realm.undoBody', named)} : ${call('menu.realm.undoBodyClosed', named)}\)`],
+    ['the undo done', String.raw`\[CUSTOMS_OPEN \? ${call('menu.realm.undone', named)} : ${call('menu.realm.undoneClosed', named)}\]`],
+    ['no online characters', String.raw`CUSTOMS_OPEN \? ${call('menu.realm.none')} : ${call('menu.realm.noneClosed')}`],
+  ];
+  for (const [what, src] of sites) assert.equal(menu.match(new RegExp(src, 'g'))?.length, 1, what);
+  const closed = (key) => menu.match(new RegExp(String.raw`t\('${key.replaceAll('.', '\\.')}', '((?:[^'\\]|\\.)*)'`))?.[1];
+  assert.equal(closed('menu.online.closed'), 'Offline characters cannot come online. Make a new online character instead.');
+  for (const key of ['menu.realm.undoBodyClosed', 'menu.realm.undoneClosed', 'menu.realm.noneClosed']) {
+    assert.ok(closed(key), key);
+    assert.doesNotMatch(closed(key), /bring|Bring/, `${key} offers no way in`);
+  }
 });
 
 test("the page: an offline character's button is dead and says it plays offline only", () => {

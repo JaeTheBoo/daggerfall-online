@@ -370,6 +370,69 @@
     ]
   },
   {
+    "name": "CUSTOMS-CLOSED-pass-granted-while-closed",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!revoke && !customsOpenOf(env)) return { error: 'customs-closed' };",
+    "new": "",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-pass-revoke-refused",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!revoke && !customsOpenOf(env)) return { error: 'customs-closed' };",
+    "new": "  if (!customsOpenOf(env)) return { error: 'customs-closed' };",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-no-saves-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "CUSTOMS_OPEN ? t('menu.online.noSaves'",
+    "new": "true ? t('menu.online.noSaves'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-heading-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "CUSTOMS_OPEN ? el('h4', null, t('menu.online.bringHeading'",
+    "new": "true ? el('h4', null, t('menu.online.bringHeading'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-undo-ask-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "(CUSTOMS_OPEN ? t('menu.realm.undoBody'",
+    "new": "(true ? t('menu.realm.undoBody'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-undone-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "[CUSTOMS_OPEN ? t('menu.realm.undone'",
+    "new": "[true ? t('menu.realm.undone'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-none-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "CUSTOMS_OPEN ? t('menu.realm.none'",
+    "new": "true ? t('menu.realm.none'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
     "name": "CUSTOMS-CLOSED-page-open",
     "file": "src/ui/enhanced/bringOnlineButton.js",
     "old": "export const CUSTOMS_OPEN = false;",

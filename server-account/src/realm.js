@@ -412,7 +412,7 @@ const originIn = async (/** @type {any} */ db, /** @type {string} */ originId) =
  * is), or a guest's two-word name when exactly one account without a handle wears it - the two never overlap
  * (net/handleShape.js) - or else by its id. A second grant is the same open pass; a revoke takes back an open one and
  * never a spent one, which is the record of whom it let in. Answers `{ ok, target, name, open, changed }` or `{ error }`:
- * 'not-developer', 'body', 'no-player', 'ambiguous' (two guests wear the name: name the account by its id).
+ * 'not-developer', 'body', 'customs-closed', 'no-player', 'ambiguous' (two guests wear the name: use its id).
  * @param {any} ctx @param {any} actor the caller's player row
  * @param {any} env @param {{ name?: unknown, account?: unknown, revoke?: unknown }} at
  */
@@ -420,6 +420,8 @@ export async function grantCustomsPass({ db, nowS }, actor, env, { name, account
   if (!isDeveloper(actor, env)) return { error: 'not-developer' };
   if ((name === undefined) === (account === undefined) || (revoke !== true && revoke !== false))
     return { error: 'body' };
+  // a pass works only while customs is open; a revoke still takes an unspent one back
+  if (!revoke && !customsOpenOf(env)) return { error: 'customs-closed' };
   let found;
   if (account !== undefined) {
     if (typeof account !== 'string' || !ID_RE.test(account)) return { error: 'body' };
