@@ -1,7 +1,8 @@
 // @ts-check
 // Decor in a room no online home holds (a deed's house, the ship's or a boat's cabin, the caravan) through a home: the
 // record's money acts. The judge prices a piece by the decor law and keeps half of it as the room's refund units, and a
-// refund pays only from those units. The page asks the acts in place of its own purse at every pay site.
+// refund pays only from those units. The page asks the acts in place of its own purse at every pay site, and a sale
+// takes its room's half from the record.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,11 @@ import { cabinSceneName } from '../../src/systems/sailingCabin.js';
 import { CARAVAN_SCENE_NAME } from '../../src/systems/caravanRoom.js';
 import { homeSceneName } from '../../src/net/homeScene.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { roomActs, roomRowed, roomPay, roomBack, roomMove, roomDraft, roomHeld } from '../../src/scenes/decor/decorRoomPay.js';
+import { roomActs, roomRowed, roomPay, roomBack, roomMove, roomDraft, roomHeld, roomSalePaid, roomSaleBack, cabinSaleBack } from '../../src/scenes/decor/decorRoomPay.js';
+import { createShipyardHost } from '../../src/scenes/shipyardHost.js';
+import { _resetFleetForTests, titleDeed, fleetShip } from '../../src/systems/fleet.js';
+import { mintDeed } from '../../src/systems/comeSailAway/comeSailAwayItems.js';
+import { HULL_PRICES } from '../../src/systems/comeSailAway/comeSailAwayHulls.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { judgeRun } from '../../tools/gsCheatBots.mjs';
 
@@ -217,4 +222,89 @@ test('the cheat bot asks a decor refund with no units paid, and its row passes o
   const refused = { name: 'b', try: 'a decor refund with no units paid', answer: "This room's decor holds no gold to give back.", pass: true };
   assert.equal(judgeRun({ bots: [], bank: [...tries, refused] }, [])[0].pass, true);
   assert.equal(judgeRun({ bots: [], bank: [...tries, { ...refused, answer: 'done', pass: false }] }, [])[0].pass, false);
+});
+
+test('a sale through a home: the bank\'s ship sale says what its act paid, and a boat\'s or a deed\'s house\'s half is asked of the record first, into the Empire\'s account (mutants: the sale read off the record; the half into the purse; the cabin unnamed)', async () => {
+  const e = entityOf({ gold: 100, paid: { [cabinSceneName(501)]: 40, [ROW]: 7 } });
+  const home = judgedHome(e);
+  assert.equal(roomSalePaid(ROW), null, 'no home: the page pays as before');
+  assert.equal(roomSaleBack(ROW), null);
+  assert.equal(cabinSaleBack(501), null);
+  try {
+    setActHome(home, e);
+    assert.equal(roomSalePaid(ROW), 7, 'the ship sale act pays what the record holds');
+    assert.deepEqual(await cabinSaleBack(501), { ok: true, text: '', gold: 40 });
+    assert.deepEqual(home.asked.map((x) => [x.k, x.a.w, x.a.g, x.a.s]), [['decorBack', cabinSceneName(501), 40, 1]]);
+    assert.deepEqual([e.goldPieces, e.bankAccounts[E].accountGold, e.sceneDecorPaid], [100, 40, { [ROW]: 7 }]);
+    assert.deepEqual(await cabinSaleBack(502), { ok: true, text: '', gold: 0 }, 'a cabin with nothing held');
+    assert.equal(home.asked.length, 1, 'and nothing asked');
+  } finally {
+    setActHome(null);
+  }
+});
+
+const YARD = Object.freeze({ regionIndex: 17, townName: 'Sentinel' });
+/** A shipyard where boat 501, the player's, lies at hand; `cabinBack` her cabin's ask, else the host's own. */
+function yardWith(cabinBack = null) {
+  _resetFleetForTests();
+  titleDeed(mintDeed(2, 0, 501, HULL_PRICES[2]));
+  const log = { sold: [], credited: [] };
+  const boat = { uid: 501, hull: 2, Cargo: { Items: [] } };
+  const fleet = {
+    model: () => ({ ships: fleetShip(501) ? [{ uid: 501, hull: 2, status: { hull: 100, maxHull: 100 } }] : [] }),
+    whereIs: () => ({ where: 'here', boat }),
+  };
+  const host = createShipyardHost({
+    fleet: () => fleet,
+    naval: () => null,
+    csa: () => ({ state: {}, LayUpBoat: () => true, forgetHold: () => true }),
+    forgetBoat: () => {},
+    pack: () => [],
+    gold: () => 0,
+    skills: () => ({ mercantile: 40, personality: 50 }),
+    credit: (n) => log.credited.push(n),
+    cabinHolds: () => 0,
+    passengersAboard: () => 0,
+    cabinSold: (uid, region, paid) => log.sold.push([uid, region, paid]),
+    ...(cabinBack ? { cabinBack } : {}),
+  });
+  return { log, host };
+}
+
+test('a boat sold at a yard through a home: her cabin\'s half from the record first, then the sale asked again with it; a refusal sells nothing (mutants: the half never asked; the sale made on a refusal; the half unsaid)', async () => {
+  let y = yardWith();
+  assert.equal(y.host.act(YARD, 'sell', 501).ok, true, 'no home: the page sells at once');
+  assert.deepEqual(y.log.sold, [[501, 17, null]]);
+  y = yardWith(() => Promise.resolve({ ok: false, text: 'The realm refused this change. Try again later.' }));
+  const no = await y.host.act(YARD, 'sell', 501);
+  assert.deepEqual([no.ok, y.log.sold, y.log.credited, !!fleetShip(501)], [false, [], [], true], 'refused: she is still the player\'s');
+  y = yardWith(() => Promise.resolve({ ok: true, text: '', gold: 40 }));
+  const yes = await y.host.act(YARD, 'sell', 501);
+  assert.equal(yes.ok, true);
+  assert.deepEqual([y.log.sold, fleetShip(501), y.log.credited.length], [[[501, 17, 40]], null, 1], 'the cabin says what the record paid');
+  const e = entityOf({ paid: { [cabinSceneName(501)]: 40 } });
+  try {
+    setActHome(judgedHome(e), e);
+    y = yardWith();
+    assert.equal((await y.host.act(YARD, 'sell', 501)).ok, true);
+    assert.deepEqual([y.log.sold, e.bankAccounts[E].accountGold, e.sceneDecorPaid ?? {}], [[[501, 17, 40]], 40, {}], 'the record paid it into the account');
+  } finally {
+    setActHome(null);
+  }
+});
+
+test('the host: through a home a sale\'s decor half is the record\'s - the page credits none and says what it paid (mutants: credited online; the page\'s own figure said; the ship sale unread; the house\'s half unasked; the paid dropped)', () => {
+  const m = src('src/scenes/worldModes.js');
+  for (const line of [
+    'function decorSold(sceneName, region, paid = null) {',
+    'const back = paid ?? decorSaleBack(pieces);',
+    'if (paid == null && account && back > 0) account.accountGold += back;',
+    'decorSold(cabin, bankRegion(), roomSalePaid(cabin));',
+    'const back = owned && slot && !slot.crossed ? roomSaleBack(interiorSceneName(slot.mapId, slot.buildingKey)) : null;',
+    'if (back) back.then((r) => (!r.ok ? townTalk?.say?.(r.text) : held ? release(r.gold) : sell(r.gold)))',
+    '{ decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(',
+    'const back = decorSold(name, region, paid);',
+  ])
+    assert.ok(m.includes(line), line);
+  assert.ok(src('src/scenes/world.js').includes('cabinSold: (uid, region, paid) => modes?.cabinSold?.(uid, region, paid),'));
 });

@@ -395,6 +395,10 @@ purse, or into the Empire's account for a sale. A room with no units refunds not
 there. A caravan's draft gives back first, then pays a frame of pieces at a time. Each answer settles its pieces, so
 a draft kept in part asks only the rest.
 
+**A sold room's decor half** (`roomSalePaid`, `roomSaleBack`). Through a home a sale takes the half from the
+record, into the Empire's account. The bank's ship sale pays it in `shipSell`. A boat sold at a yard and a deed's
+house ask `decorBack` first, and a refusal sells nothing. The page credits nothing and says what the record paid.
+
 **Marks sold at the Bank** (`server-account/src/marks.js` `exchangeMarks`, `src/net/marksBook.js`). A realm
 character's sale is a lent act: the service burns the Marks and pays the record's Empire account in one batch. The
 page credits its own account as the act lands, never on a repeat, so a replayed sale pays once.

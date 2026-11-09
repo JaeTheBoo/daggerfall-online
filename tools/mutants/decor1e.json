@@ -503,7 +503,7 @@
   {
     "name": "DECOR1e-the-house-hook-unwired",
     "file": "src/scenes/worldModes.js",
-    "old": "{ decorSold(interiorSceneName(mapId, k), region); removePermanentScene(",
+    "old": "{ decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(",
     "new": "{ removePermanentScene(",
     "tests": [
       "test/systems/online/decor1e.test.js"
@@ -512,7 +512,7 @@
   {
     "name": "DECOR1e-the-ship-hook-unwired",
     "file": "src/scenes/worldModes.js",
-    "old": "          decorSold(interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0), bankRegion());",
+    "old": "          decorSold(cabin, bankRegion(), roomSalePaid(cabin));",
     "new": "          void bankRegion;",
     "tests": [
       "test/systems/online/decor1e.test.js"
@@ -539,8 +539,8 @@
   {
     "name": "DECOR1e-the-sold-half-unread",
     "file": "src/scenes/worldModes.js",
-    "old": "    if (account && back > 0) account.accountGold += back;",
-    "new": "    if (account && back > 0) account.accountGold += 0;",
+    "old": "    if (paid == null && account && back > 0) account.accountGold += back;",
+    "new": "    if (paid == null && account && back > 0) account.accountGold += 0;",
     "tests": [
       "test/systems/online/decor1e.test.js"
     ]

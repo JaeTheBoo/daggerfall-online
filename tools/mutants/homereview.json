@@ -583,5 +583,122 @@
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-credited-online",
+    "file": "src/scenes/worldModes.js",
+    "old": "    if (paid == null && account && back > 0) account.accountGold += back;",
+    "new": "    if (account && back > 0) account.accountGold += back;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-pages-figure-said",
+    "file": "src/scenes/worldModes.js",
+    "old": "    const back = paid ?? decorSaleBack(pieces);",
+    "new": "    const back = decorSaleBack(pieces);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-ship-sale-unread",
+    "file": "src/scenes/worldModes.js",
+    "old": "          decorSold(cabin, bankRegion(), roomSalePaid(cabin));",
+    "new": "          decorSold(cabin, bankRegion());",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-house-half-unasked",
+    "file": "src/scenes/worldModes.js",
+    "old": "        const back = owned && slot && !slot.crossed ? roomSaleBack(interiorSceneName(slot.mapId, slot.buildingKey)) : null;",
+    "new": "        const back = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-house-paid-dropped",
+    "file": "src/scenes/worldModes.js",
+    "old": "{ decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(",
+    "new": "{ decorSold(interiorSceneName(mapId, k), region); removePermanentScene(",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-cabin-paid-dropped",
+    "file": "src/scenes/worldModes.js",
+    "old": "    const back = decorSold(name, region, paid);",
+    "new": "    const back = decorSold(name, region);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-host-drops-the-paid",
+    "file": "src/scenes/world.js",
+    "old": "cabinSold: (uid, region, paid) => modes?.cabinSold?.(uid, region, paid),",
+    "new": "cabinSold: (uid, region) => modes?.cabinSold?.(uid, region),",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-yard-half-never-asked",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      const back = cabinPaid.has(uid) ? null : (deps.cabinBack ?? cabinSaleBack)(uid);",
+    "new": "      const back = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-yard-sells-on-a-refusal",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "(r.ok ? soldWith(uid, r.gold, () => act(site, verb, a, b)) : said(false, r.text))",
+    "new": "soldWith(uid, r.gold, () => act(site, verb, a, b))",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-yard-half-unsaid",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      deps.cabinSold?.(uid, site?.regionIndex ?? 0, cabinPaid.get(uid) ?? null);",
+    "new": "      deps.cabinSold?.(uid, site?.regionIndex ?? 0, null);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-sale-read-off-the-record",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const roomSalePaid = (row) => (actThroughHome() ? roomHeld(row) : null);",
+    "new": "export const roomSalePaid = (row) => roomHeld(row);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-half-into-the-purse",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "roomBack(row, roomHeld(row), true)",
+    "new": "roomBack(row, roomHeld(row))",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-cabin-unnamed",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const cabinSaleBack = (uid) => roomSaleBack(cabinSceneName(uid));",
+    "new": "export const cabinSaleBack = (uid) => roomSaleBack(null);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
   }
 ]

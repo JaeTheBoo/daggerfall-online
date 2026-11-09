@@ -6,6 +6,7 @@
 import { doAct, actEntity, actThroughHome } from '../../systems/realmActs.js';
 import { decorRefund } from '../../net/decorLaw.js';
 import { DECOR_ROWS_MOST } from '../../net/realm/actKinds.js';
+import { cabinSceneName } from '../../systems/sailingCabin.js';
 
 /** The longest text of pieces one decorPay carries: the room's name and the act's own fit in its frame beside it. */
 export const DECOR_ROWS_TEXT_MOST = 300;
@@ -37,6 +38,17 @@ export async function roomBack(row, g, sale = false) {
   const res = await doAct(actEntity(), 'decorBack', { w: row, g: ask, ...(sale ? { s: 1 } : {}) });
   return { ok: res.ok, text: res.text, gold: res.ok ? Math.max(0, was - roomHeld(row)) : 0 };
 }
+
+/** What the bank's ship sale pays for room `row`'s decor through the record (bankActs.js shipSell pays it in the
+ *  act), read before the answer lands; null off the record. @param {string} row */
+export const roomSalePaid = (row) => (actThroughHome() ? roomHeld(row) : null);
+
+/** A sold room's decor half asked of the record before the sale, into the Empire's account: a boat sold at a yard, a
+ *  deed's house. Null off the record, where the sale pays it as before. @param {string | null} row */
+export const roomSaleBack = (row) => (actThroughHome() && row ? roomBack(row, roomHeld(row), true) : null);
+
+/** A boat's cabin's half, as roomSaleBack asks it (shipyardHost.js). @param {number} uid */
+export const cabinSaleBack = (uid) => roomSaleBack(cabinSceneName(uid));
 
 /** A placed piece's new size (`price`, decorTool.js decorEditPrice) through the record: grown, the difference paid;
  *  shrunk, half of it back. @param {any} r @param {number} was @param {{ pay: number, refund: number, paid: number }} price */

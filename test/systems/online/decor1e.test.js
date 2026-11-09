@@ -503,9 +503,9 @@ test('DECOR1e a room sold takes its placed pieces: online, the service\'s count 
   assert.deepEqual([takeSceneDecor(cache, 'Nowhere'), decorSaleBack(null), decorSaleBack([{ paid: -4 }, {}])], [[], 0, 0]);
   // the host's hooks
   const m = src('src/scenes/worldModes.js');
-  assert.match(m, /const pieces = takeSceneDecor\(sceneCache\(\), sceneName\)\.filter\(\(p\) => !p\?\.item\);[^\n]*\n\s*if \(!pieces\.length\) return 0;\n\s*const back = decorSaleBack\(pieces\);\n\s*const account = homeAccount\(region\);\n\s*if \(account && back > 0\) account\.accountGold \+= back;/, 'DECOR2a: the bought pieces alone - the owner\'s own were never bought');
-  assert.match(m, /removePermanentScene: \(mapId, k\) => \{ decorSold\(interiorSceneName\(mapId, k\), region\); removePermanentScene\(sceneCache\(\), interiorSceneName\(mapId, k\)\); \},/, 'the house: its pieces\' half before its scene is dropped');
-  assert.match(m, /removePermanentScene: \(ship\) => \{\n\s*decorSold\(interiorSceneName\(SHIP_INTERIOR_MAP_IDS\[ship\], BUILDING_KEY_0\), bankRegion\(\)\);/, 'the ship: its interior\'s');
+  assert.match(m, /const pieces = takeSceneDecor\(sceneCache\(\), sceneName\)\.filter\(\(p\) => !p\?\.item\);[^\n]*\n\s*if \(!pieces\.length\) return paid \?\? 0;\n\s*const back = paid \?\? decorSaleBack\(pieces\);\n\s*const account = homeAccount\(region\);\n\s*if \(paid == null && account && back > 0\) account\.accountGold \+= back;/,'DECOR2a: the bought pieces alone - the owner\'s own were never bought');
+  assert.match(m, /removePermanentScene: \(mapId, k\) => \{ decorSold\(interiorSceneName\(mapId, k\), region, paid\); removePermanentScene\(sceneCache\(\), interiorSceneName\(mapId, k\)\); \},/, 'the house: its pieces\' half before its scene is dropped');
+  assert.match(m, /removePermanentScene: \(ship\) => \{\n\s*const cabin = interiorSceneName\(SHIP_INTERIOR_MAP_IDS\[ship\], BUILDING_KEY_0\);\n\s*decorSold\(cabin, bankRegion\(\), roomSalePaid\(cabin\)\);/,'the ship: its interior\'s');
   assert.match(m, /townTalk\?\.say\?\.\(homeSoldLine\(r\.refund, r\.decorBack, r\.rent \?\? 0\) \+ /, 'the online sale says both');   // HOME-RENT re-aim: and the held rent
   assert.match(m, /credit: \(n\) => \{ purse\.addGold\(n\); \},/, 'a removal\'s or a shrink\'s half into the purse');
 });

@@ -9194,7 +9194,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     day: () => Math.floor(worldMinutes() / 1440),
     changed: () => surfacePlayer(),
     cabinHolds: (uid) => modes?.cabinHolds?.(uid) ?? 0,
-    cabinSold: (uid, region) => modes?.cabinSold?.(uid, region),
+    cabinSold: (uid, region, paid) => modes?.cabinSold?.(uid, region, paid),
     passengersAboard: (boat) => csaPassengersOn(boat),
     online: () => _onlineWorldSession() && characterIdOf(playerEntity),   // CREW-SIGNED: in the shared world a hire asks the service first - AUDIT HORIZONTAL C8: as this character
   }) : null;

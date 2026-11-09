@@ -289,7 +289,8 @@ test('KNIGHT-HOUSE the hosts, by source: the door never prices the knight\'s own
   assert.equal(HOUSE_FLAG_MASK, 2);
   // the bank's sale
   const sale = m.slice(m.indexOf('      sellHouse: (i = 0) => {'), m.indexOf('      sellShip: () =>'));   // PIN MOVED (HOUSES-3): the i-th house offered
-  assert.match(sale, /if \(host\.onlineHomes && owned && realmDeedAt\(playerEntity\.houses, region, slot\?\.mapId, owned\.buildingKey\)\) \{\n\s*host\.onlineHomes\.releaseDeed\(slot\.mapId, owned\.buildingKey\)\n\s*\.then\(\(r\) => \{ if \(r\.ok \|\| r\.error === 'no-home'\) sell\(\); else townTalk\?\.say\?\.\(accountRefusalText\(r\.error\)\); \}\)/);
+  assert.match(sale, /const held = host\.onlineHomes && owned && realmDeedAt\(playerEntity\.houses, region, slot\?\.mapId, owned\.buildingKey\);\n\s*const release = \(paid\) => host\.onlineHomes\.releaseDeed\(slot\.mapId, owned\.buildingKey\)\n\s*\.then\(\(r\) => \{ if \(r\.ok \|\| r\.error === 'no-home'\) sell\(paid\); else townTalk\?\.say\?\.\(accountRefusalText\(r\.error\)\); \}\);/);
+  assert.match(sale, /else if \(held\) release\(null\)\.catch\(\(e\) => console\.error\(e\)\);\n\s*return back \|\| held \? null : sell\(\);/, 'the hold goes first, and only a deed it holds waits for it');
   assert.match(sale, /found: owned !== null/, 'DFU\'s resolver still guards the sale (AUDIT 64 F26)');
   // world.js
   const w = src('src/scenes/world.js');

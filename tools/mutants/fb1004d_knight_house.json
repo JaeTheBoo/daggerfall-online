@@ -353,8 +353,8 @@
   {
     "name": "KNIGHT-HOUSE-bank-sells-held",
     "file": "src/scenes/worldModes.js",
-    "old": ".then((r) => { if (r.ok || r.error === 'no-home') sell(); else townTalk?.say?.(accountRefusalText(r.error)); })",
-    "new": ".then(() => { sell(); })",
+    "old": ".then((r) => { if (r.ok || r.error === 'no-home') sell(paid); else townTalk?.say?.(accountRefusalText(r.error)); });",
+    "new": ".then(() => { sell(paid); });",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -363,8 +363,8 @@
   {
     "name": "KNIGHT-HOUSE-bank-sale-unreleased",
     "file": "src/scenes/worldModes.js",
-    "old": "        if (host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey)) {\n",
-    "new": "        if (false) {\n",
+    "old": "        const held = host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey);",
+    "new": "        const held = false;",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
