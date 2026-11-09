@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatBehind, noteChallenge, sendUses } from '../../game-server/src/seatEvents.js';
 import { mentorSeats, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
-import { senseSeat, realmMinute, tongueRoll, foeDiceName } from '../../game-server/src/seatSenses.js';
+import { senseSeat, realmMinute } from '../../game-server/src/seatSenses.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
 import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
 import { RoomShots } from '../../game-server/src/shots.js';
@@ -17,18 +17,17 @@ import { MovementShadow } from '../../game-server/src/shadow.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { SKILLS, SKILL_COUNT, tallySkill, tallyMovementSkill, levelUpSkillSum } from '../../src/systems/skills.js';
-import { backstabCounts, tongueUses, tongueRollName } from '../../src/systems/skillUses.js';
+import { backstabCounts, tongueUses } from '../../src/systems/skillUses.js';
 import { noteSkillChallenge } from '../../src/systems/skillSoftcap.js';
 import { refreshPupil, pupilMentorLevel, MENTOR_NEAR_METRES } from '../../src/systems/mentorMode.js';
-import { seededRolls } from '../../src/systems/roomLoot.js';
 import { calculateEnemyPacification, enemyLanguageSkill } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { EnemyAI, isBackFacing, stealthMinute, wouldBeSpawnedInClassic, STEALTH_MAX_DISTANCE, STEALTH_TALLY, STEALTH_SKIP, STEALTH_SEEN } from '../../src/characters/enemy/enemyMotor.js';
 import { backstabChanceOf, tryLanguagePacification } from '../../src/scenes/hostCombat.js';
-import { calmPuppets, calmLine } from '../../src/scenes/gsCalm.js';
-import { readInputBatch, readGsCalm, GS_SKILL_IDS } from '../../src/net/gsWire.js';
+import { calmPuppet, calmLine } from '../../src/scenes/gsCalm.js';
+import { readInputBatch, readGsCalm, GS_SKILL_IDS, GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { PlayerMotor } from '../../src/player/motor.js';
@@ -240,7 +239,7 @@ test('past 100: a mastered combat skill trains only against a challenging foe, d
   }
   assert.equal(used(seat, SKILLS.LongBlade), 0, 'no foe, no use past 100');
   const foe = { level: 40 };
-  noteChallenge(seat, foe, T);
+  noteChallenge(seat, { t: ORC, entity: foe }, T);
   noteSkillChallenge(page, foe, T);
   for (let i = 0; i < 200; i++) {
     tallyUse(seat, SKILLS.LongBlade, 1, false, T + i * 10);
@@ -256,7 +255,7 @@ test('past 100: a mastered combat skill trains only against a challenging foe, d
   tallyUse(unmastered, SKILLS.ShortBlade, 5, false, T);
   assert.equal(used(unmastered, SKILLS.ShortBlade), 5, 'a skill not mastered counts as Daggerfall counts it');
   const capped = seatWith({ [SKILLS.Axe]: 200 }, [SKILLS.Axe]);
-  noteChallenge(capped, foe, T);
+  noteChallenge(capped, { t: ORC, entity: foe }, T);
   tallyUse(capped, SKILLS.Axe, 5, false, T);
   assert.equal(used(capped, SKILLS.Axe), 0, 'nothing at 200');
 });
@@ -265,7 +264,7 @@ test('past 100: the server weighs a blow and a foe\'s blow on the server\'s cloc
   const seat = seatWith({ [SKILLS.HandToHand]: 110, [SKILLS.CriticalStrike]: 110 }, [SKILLS.HandToHand, SKILLS.CriticalStrike]);
   tallySwing(seat, null, 5000);
   assert.deepEqual(usesOf(seat), {}, 'no challenge yet');
-  noteChallenge(seat, { level: 60 }, 5000);
+  noteChallenge(seat, { t: ORC, entity: { level: 60 } }, 5000);
   for (let i = 0; i < 4; i++) tallySwing(seat, null, 5000 + i);
   assert.ok(used(seat, SKILLS.HandToHand) >= 1 && used(seat, SKILLS.CriticalStrike) >= 1);
 });
@@ -395,12 +394,12 @@ test('stealth: the server reads the realm\'s game minute, a minute every five re
   assert.equal(realmMinute(t0 + 5000) - realmMinute(t0), 1);
 });
 
-/** The foe numbers in `room` whose language check `sheet` wins (`want` true) or loses, sheathed. */
-function rollsFor(sheet, want, n = 2) {
+/** Rolls in [0, 1) on which `sheet`'s language check wins (`want` true) or loses, sheathed, with `bonus` Comprehend Languages. */
+function rollsFor(sheet, want, n = 2, bonus = 0) {
   const out = [];
-  for (let i = 0; i < 400 && out.length < n; i++) {
-    const f = foeAt({ i });
-    if (calculateEnemyPacification(sheet, SKILLS.Orcish, true, tongueRoll(ROOM, f, CI), 0) === want) out.push(i);
+  for (let k = 0; k < 400 && out.length < n; k++) {
+    const r = (k + 0.5) / 400;
+    if (calculateEnemyPacification(sheet, SKILLS.Orcish, true, r, bonus) === want) out.push(r);
   }
   return out;
 }
@@ -410,56 +409,68 @@ function orcishSheet() {
   sheet.skills[SKILLS.Orcish] = 30;
   return sheet;
 }
+/** A room whose dice give `rolls` in turn, and counts what it gave. */
+function dice(rolls, tongueChance = () => 0) {
+  const room = { key: ROOM, spells: { tongueChance }, given: 0, rolls: () => (room.given++, rolls.shift() ?? 0.5) };
+  return room;
+}
 
-test('tongue: a foe\'s first sight of a seat rolls its language once a character, on the room\'s dice; a win calms it and trains 3, a loss trains 1', () => {
-  const room = { key: ROOM, spells: { tongueChance: () => 0 } };
+test('tongue: a foe\'s first sight of a seat rolls its language once a body and character, on the room\'s dice; a win calms it and trains 3, a loss trains 1', () => {
   const sheet = orcishSheet();
   const [win] = rollsFor(sheet, true, 1);
   const [lose] = rollsFor(sheet, false, 1);
   assert.ok(win != null && lose != null);
+  const room = dice([win, lose]);
   const { seat, sent } = seatAt([0, 0, 3], { sheet });
   seat.shadow.sheathed = true;
-  const calmed = foeAt({ i: win, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  const calmed = foeAt({ i: 4, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
   senseSeat(room, calmed, bodyOf(seat, 3), evenMinute, 0);
   assert.equal(calmed.ai.isHostile, false, 'calmed for the room');
   assert.equal(used(seat, SKILLS.Orcish), 3);
-  assert.deepEqual(sent, [{ t: 'calm', i: win, m: ORC, s: SKILLS.Orcish }]);
-  assert.deepEqual(readGsCalm(sent[0]), { i: win, m: ORC, s: SKILLS.Orcish });
-  const angry = foeAt({ i: lose, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  assert.deepEqual(sent, [{ t: 'calm', i: 4, m: ORC, s: SKILLS.Orcish }]);
+  assert.deepEqual(readGsCalm(sent[0]), { i: 4, m: ORC, s: SKILLS.Orcish });
+  const angry = foeAt({ i: 5, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
   senseSeat(room, angry, bodyOf(seat, 3), evenMinute, 0);
   senseSeat(room, angry, bodyOf(seat, 3), evenMinute, 1);
   assert.equal(angry.ai.isHostile, true);
-  assert.equal(used(seat, SKILLS.Orcish), 4, 'one roll a foe and character: a loss trains 1, once');
+  assert.equal(used(seat, SKILLS.Orcish), 4, 'one roll a body and character: a loss trains 1, once');
   assert.deepEqual(angry.met, [CI]);
   assert.equal(sent.length, 1, 'a loss says nothing');
+  assert.equal(room.given, 2);
 });
 
-test('tongue: the roll is the dice the page can work out, the hand and Comprehend Languages read as the page reads them', () => {
-  const f = foeAt({ i: 17 });
-  assert.equal(tongueRoll(ROOM, f, CI), seededRolls(tongueRollName(ROOM, '17', CI))());
-  assert.equal(foeDiceName({ i: 4, enc: true }), 'x4');
-  assert.notEqual(tongueRoll(ROOM, f, CI), tongueRoll(ROOM, { i: 17, enc: true }, CI), 'a rest encounter rolls its own dice');
+test('tongue: the dice are fresh for each body - a seat that joins again rolls no second time, a risen foe and a rest encounter roll anew - and Comprehend Languages and the hand are read as the page reads them', () => {
   const sheet = orcishSheet();
-  const lose = rollsFor(sheet, false, 40).find((i) => calculateEnemyPacification(sheet, SKILLS.Orcish, true, tongueRoll(ROOM, foeAt({ i }), CI), 100));
-  assert.ok(lose != null, 'a roll Comprehend Languages turns');
+  const room = dice([]);
   const { seat } = seatAt([0, 0, 3], { sheet });
-  seat.shadow.sheathed = true;
-  const g = foeAt({ i: lose, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
-  senseSeat({ key: ROOM, spells: { tongueChance: (s) => (s === seat ? 100 : 0) } }, g, bodyOf(seat, 3), evenMinute, 0);
+  const f = foeAt({ i: 17, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(room, f, bodyOf(seat, 3), evenMinute, 0);
+  const { seat: again } = seatAt([0, 0, 3], { sheet });
+  senseSeat(room, f, bodyOf(again, 3), evenMinute, 1);
+  assert.equal(room.given, 1, 'the same character on a new seat: no second roll');
+  const risen = foeAt({ i: 17, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(room, risen, bodyOf(seat, 3), evenMinute, 2);
+  senseSeat(room, foeAt({ i: 17, enc: true, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } }), bodyOf(seat, 3), evenMinute, 3);
+  assert.equal(room.given, 3, 'a risen body at the slot and a rest encounter each roll their own');
+  const [turned] = rollsFor(sheet, true, 400, 100).filter((r) => !calculateEnemyPacification(sheet, SKILLS.Orcish, true, r, 0));
+  assert.ok(turned != null, 'a roll Comprehend Languages turns');
+  const { seat: reader } = seatAt([0, 0, 3], { sheet, ci: `r${'c'.repeat(20)}` });
+  reader.shadow.sheathed = true;
+  const g = foeAt({ i: 2, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(dice([turned], (s) => (s === reader ? 100 : 0)), g, bodyOf(reader, 3), evenMinute, 0);
   assert.equal(g.ai.isHostile, false, 'its bonus is read');
-  const drawn = rollsFor(sheet, true, 40).find((i) => !calculateEnemyPacification(sheet, SKILLS.Orcish, false, tongueRoll(ROOM, foeAt({ i }), CI), 0));
+  const drawn = rollsFor(sheet, true, 400).find((r) => !calculateEnemyPacification(sheet, SKILLS.Orcish, false, r, 0));
   assert.ok(drawn != null);
-  const { seat: armed } = seatAt([0, 0, 3], { sheet });
-  const h = foeAt({ i: drawn, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
-  senseSeat({ key: ROOM, spells: { tongueChance: () => 0 } }, h, bodyOf(armed, 3), evenMinute, 0);
+  const { seat: armed } = seatAt([0, 0, 3], { sheet, ci: `r${'b'.repeat(20)}` });
+  const h = foeAt({ i: 3, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(dice([drawn]), h, bodyOf(armed, 3), evenMinute, 0);
   assert.equal(h.ai.isHostile, true, 'a drawn weapon costs the roll it would have won sheathed');
 });
 
 test('tongue: the server\'s check is the page\'s (hostCombat.js tryLanguagePacification) on the same roll - the same foe calmed, the same uses', () => {
   for (const want of [true, false]) {
-    for (const i of rollsFor(orcishSheet(), want, 3)) {
+    for (const roll of rollsFor(orcishSheet(), want, 3)) {
       const sheet = orcishSheet();
-      const roll = tongueRoll(ROOM, foeAt({ i }), CI);
       const ai = { justEncountered: true, isHostile: true };
       const said = [];
       const got = tryLanguagePacification(ai, { careerIndex: ORC }, ORC, sheet, {
@@ -470,11 +481,11 @@ test('tongue: the server\'s check is the page\'s (hostCombat.js tryLanguagePacif
       });
       const { seat } = seatAt([0, 0, 3], { sheet: orcishSheet() });
       seat.shadow.sheathed = true;
-      const f = foeAt({ i, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
-      senseSeat({ key: ROOM, spells: { tongueChance: () => 0 } }, f, bodyOf(seat, 3), evenMinute, 0);
+      const f = foeAt({ ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+      senseSeat(dice([roll]), f, bodyOf(seat, 3), evenMinute, 0);
       assert.equal(got.pacified, want);
-      assert.equal(f.ai.isHostile, ai.isHostile, `foe ${i}`);
-      assert.equal(used(seat, SKILLS.Orcish), sheet.skillUses[SKILLS.Orcish], `foe ${i}: the uses`);
+      assert.equal(f.ai.isHostile, ai.isHostile, `roll ${roll}`);
+      assert.equal(used(seat, SKILLS.Orcish), sheet.skillUses[SKILLS.Orcish], `roll ${roll}: the uses`);
       assert.equal(used(seat, SKILLS.Orcish), tongueUses(want, SKILLS.Orcish));
       if (want) assert.equal(calmLine(ORC, SKILLS.Orcish), said[0], 'the HUD says what the page says');
     }
@@ -485,7 +496,7 @@ test('tongue: the server\'s check is the page\'s (hostCombat.js tryLanguagePacif
 });
 
 test('tongue: a foe with no language, or immune, rolls nothing; a counted seat alone takes part', () => {
-  const room = { key: ROOM, spells: { tongueChance: () => 0 } };
+  const room = dice([]);
   const { seat, sent } = seatAt([0, 0, 3], { sheet: orcishSheet() });
   const mute = foeAt({ entity: { careerIndex: 99 }, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
   assert.equal(enemyLanguageSkill(mute.entity), -1);
@@ -508,13 +519,12 @@ test('tongue: the record says a calmed foe is calm, so every page\'s puppet stan
   assert.ok(woken, 'a change of calm is sent');
   assert.equal(woken.pc, undefined);
   const puppet = { ai: { isHostile: true } };
-  const ctx = { foes: [null, puppet] };
-  calmPuppets(ctx, { f: [calm] });
+  calmPuppet(puppet, calm, GS_FOE_OWNER);
   assert.equal(puppet.ai.isHostile, false);
-  calmPuppets(ctx, { f: [{ i: 1 }] });
+  calmPuppet(puppet, { i: 1 }, GS_FOE_OWNER);
   assert.equal(puppet.ai.isHostile, true);
   const passive = { ai: { isHostile: false } };
-  calmPuppets({ foes: [passive] }, { f: [{ i: 0 }] });
+  calmPuppet(passive, { i: 0 }, GS_FOE_OWNER);
   assert.equal(passive.ai.isHostile, false, 'a puppet the stream never calmed keeps its own word');
 });
 
@@ -552,6 +562,7 @@ test('tongue: the shadow keeps the hand its last batch said, and the server trac
   assert.equal(spells.tongueChance(seat, 1000), 40);
   assert.equal(spells.tongueChance(seat, 1e9), 0, 'its rounds run out');
   seat.sheet.activeEffects = [{ kind: 'comprehendLanguages', chance: 55, roundsRemaining: 3 }];
+  seat.sheet.spells = [{ effects: [{ ...comprehend, chanceBase: 55 }] }];
   assert.equal(spells.tongueChance(seat, 1e9), 55, 'one the record saved, for the rounds it had left');
   assert.equal(spells.tongueChance(seat, 1e9 + 1e6), 0);
 });

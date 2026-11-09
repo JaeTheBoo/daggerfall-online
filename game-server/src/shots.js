@@ -422,7 +422,7 @@ export class RoomShots {
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     this._seat(seat, room.nowMs).landed++;
     tallyBackstab(seat, behind, foe, room.nowMs);
-    noteChallenge(seat, foe.entity, room.nowMs);
+    noteChallenge(seat, foe, room.nowMs, room);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
@@ -468,7 +468,7 @@ export class RoomShots {
     if (kind !== 'seat' || body !== seat || seat.left) return true;
     const room = this.room;
     tallyDodge(seat, room.nowMs);
-    noteChallenge(seat, foe.entity, room.nowMs);
+    noteChallenge(seat, foe, room.nowMs, room);
     const harm = { t: 'harm', i: foe.i, dmg: 0, k: 'arrow', ra: 1 };
     if (foe.enc) harm.xs = 1;
     seat.sheet ??= stockSheet();

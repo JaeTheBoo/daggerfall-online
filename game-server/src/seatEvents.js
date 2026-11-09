@@ -14,7 +14,8 @@ import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { EFFECT_COST_TABLE, castSchool } from '../../src/systems/spellcost.js';
 import { attackSkillOf } from '../../src/scenes/hostCombat.js';
 import { OWN_USES_MAX } from '../../src/net/realm/ownedFields.js';
-import { noteSkillChallenge } from '../../src/systems/skillSoftcap.js';
+import { challengeTier } from '../../src/systems/skillSoftcap.js';
+import { copyChallengeLevel, termsOf } from './seatChallenge.js';
 import { backstabCounts } from '../../src/systems/skillUses.js';
 import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
 import { isMasteredSkill } from '../../src/systems/masterSkills.js';
@@ -114,10 +115,24 @@ export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n
   e.at.set(skill, at);
 }
 
-/** The seat traded a blow or a spell with foe entity `foe`: its uses past 100 are weighed by that foe for a while. */
-export function noteChallenge(/** @type {any} */ seat, /** @type {any} */ foe, nowMs = performance.now()) {
+/** The copy a note's tier is read off, one for every note. */
+const COPY = { challengeLevel: 0 };
+
+/**
+ * The seat traded a blow or a spell with server foe `f` of `room`: its uses past 100 are weighed for a while by the
+ * tier its own page copy of the foe teaches at (seatChallenge.js), noted in place as the page's note keeps it.
+ */
+export function noteChallenge(/** @type {any} */ seat, /** @type {any} */ f, nowMs = performance.now(), /** @type {any} */ room = null) {
   const e = seat?.events;
-  if (e && foe) noteSkillChallenge(e.tally, foe, nowMs);
+  if (!e || !f?.entity) return;
+  COPY.challengeLevel = copyChallengeLevel(e, f, termsOf(room));
+  const tier = challengeTier(COPY);
+  if (!(tier > 0)) return;
+  const c = e.tally._skillChallenge;
+  if (c) {
+    c.tier = tier;
+    c.at = nowMs;
+  } else e.tally._skillChallenge = { tier, at: nowMs };
 }
 
 /**

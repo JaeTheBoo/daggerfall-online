@@ -427,7 +427,7 @@ export class RoomFoes {
           onStruckPart: (part) => part >= 0 && (harm.bp = part),
         }),
       );
-      noteChallenge(seat, f.entity, nowMs);
+      noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
@@ -498,7 +498,7 @@ export class RoomFoes {
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
     // The page's order: the back is read before the roll, the roll notes the foe, and the swing is counted after it.
     tallyBackstab(seat, seatBehind(seat, f), f, nowMs);
-    noteChallenge(seat, f.entity, nowMs);
+    noteChallenge(seat, f, nowMs, this);
     tallySwing(seat, weapon, nowMs);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }

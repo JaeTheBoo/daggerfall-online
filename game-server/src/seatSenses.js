@@ -1,12 +1,11 @@
 // What the page's foe senses count for the seat a server foe hunts, beside the server's own detection, which stays as it
 // is. The first time a foe sees a seat is its first contact (EnemySenses.cs:503-528): a foe with a language rolls the
-// page's check once for that character, on dice the page can work out, and a success calms the foe for the room. While
+// page's check once for that body and character, on the room's dice, and a success calms the foe for the room. While
 // the foe does not see the seat, the minute's Stealth check counts as the page's does (enemyMotor.js _stealthCheck):
 // once a game minute a seat, in the classic spawn band and in stealth reach, a slow mover on even minutes alone and a
 // fast mover only before contact, never while the foe can hear a seat it has met.
 import { SKILLS } from '../../src/systems/skills.js';
-import { seededRolls } from '../../src/systems/roomLoot.js';
-import { tongueUses, tongueRollName } from '../../src/systems/skillUses.js';
+import { tongueUses } from '../../src/systems/skillUses.js';
 import { enemyLanguageSkill, calculateEnemyPacification } from '../../src/combat/formulas.js';
 import { STEALTH_MAX_DISTANCE, STEALTH_TALLY, stealthMinute, wouldBeSpawnedInClassic, canHearTarget } from '../../src/characters/enemy/enemyMotor.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -15,12 +14,6 @@ import { tallyUse } from './seatEvents.js';
 
 /** The realm's game minute at wall time `ms`: the page's foes check Stealth on its clock. */
 export const realmMinute = (/** @type {number} */ ms) => Math.floor(sharedClassicMinutes(ms));
-
-/** A foe's number on the dice: a rest encounter's has an `x` before it, as its own numbers are. */
-export const foeDiceName = (/** @type {any} */ f) => `${f.enc ? 'x' : ''}${f.i}`;
-
-/** The roll of the language check of foe `f` against character `ci` in room `room`, in [0, 1). */
-export const tongueRoll = (/** @type {string} */ room, /** @type {any} */ f, /** @type {string} */ ci) => seededRolls(tongueRollName(room, foeDiceName(f), ci))();
 
 /**
  * One step of foe `f` hunting `body` (`{ seat, feet, height }`) in `room`, after its brain ran: contact or Stealth.
@@ -37,7 +30,11 @@ export function senseSeat(room, f, body, minute, nowMs) {
   stealthCheck(f, body, minute, nowMs);
 }
 
-/** The foe's first contact with the seat's character: its language check, when it speaks one (hostCombat.js). */
+/**
+ * The foe's first contact with the seat's character: its language check, when it speaks one (hostCombat.js), rolled
+ * fresh on the room's dice as the page rolls fresh. `met` keeps it to one roll a body and character, so a seat that
+ * joins again rolls no second time; a risen foe is a new body and meets the seat anew.
+ */
 function meet(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ seat, /** @type {number} */ nowMs) {
   (f.met ??= []).push(seat.ci);
   if (f.entity.pacifyImmune) return;
@@ -45,7 +42,7 @@ function meet(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ 
   if (lang === -1) return;
   seat.sheet ??= stockSheet();
   const comprehend = room.spells?.tongueChance?.(seat, nowMs) ?? 0;
-  const calmed = calculateEnemyPacification(seat.sheet, lang, seat.shadow?.sheathed === true, tongueRoll(room.key, f, seat.ci), comprehend);
+  const calmed = calculateEnemyPacification(seat.sheet, lang, seat.shadow?.sheathed === true, room.rolls(), comprehend);
   if (calmed) {
     f.ai.isHostile = false;
     seat.send?.({ t: 'calm', i: f.i, m: f.t, s: lang, ...(f.enc ? { xs: 1 } : {}) });

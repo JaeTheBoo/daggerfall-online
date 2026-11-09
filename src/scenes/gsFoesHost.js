@@ -9,10 +9,11 @@
 import { GS_FOE_OWNER, GS_HIT_KINDS, GS_HIT_DMG_MAX, readGsHarm } from '../net/gsWire.js';
 import { applyingOwnerTm } from '../net/ownerClock.js';
 import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
+import { noteSkillChallenge } from '../systems/skillSoftcap.js';
 import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
-import { calmPuppets, calmLine } from './gsCalm.js';
+import { calmLine } from './gsCalm.js';
 import { readGsCalm } from '../net/gsWire.js';
 import { hudText } from '../systems/notify.js';
 
@@ -58,14 +59,16 @@ export function gsHitOf(blow) {
 }
 
 /**
- * The server's roll of a foe's blow at this player, in the shape of the formula it stands in for. The dungeon hands
- * it the riders it hands the formula, and it sets off the ones the server's roll set off: each monster hit's, then
- * the blade's dose. The damage the server landed, already weighed there, takes this client's scale of the foe where
- * the formula takes it, and the blow is told to what listens for a foe's blow, as the formula's tail tells it.
+ * The server's roll of a foe's blow at this player, in the shape of the formula it stands in for. The player notes
+ * the foe it traded the blow with, as the formula notes it, so Dodging past 100 weighs it. The dungeon hands it the
+ * riders it hands the formula, and it sets off the ones the server's roll set off: each monster hit's, then the
+ * blade's dose. The damage the server landed, already weighed there, takes this client's scale of the foe where the
+ * formula takes it, and the blow is told to what listens for a foe's blow, as the formula's tail tells it.
  * @param {import('../net/gsWire.js').GsHarm} harm
  */
 export const servedRoll = (harm) => ({
   calculateAttackDamage(attacker, target, { onMonsterHit = null, onInflictPoison = null } = {}) {
+    if (target?.isPlayer && !target.peer) noteSkillChallenge(target, attacker);
     for (const hit of harm.mh) onMonsterHit?.(attacker, target, hit);
     if (harm.pt != null) onInflictPoison?.(attacker, target, harm.pt);
     const damage = foeDamageScaled(attacker, harm.dmg);
@@ -143,9 +146,7 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
-      const applied = applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
-      calmPuppets(modes.dungeonCtx, data);
-      return applied;
+      return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
     },
     /** One `calm` frame: this player's language check talked a server foe down, so the HUD says so. */
     calm(frame) {

@@ -75,10 +75,11 @@ test('reflect: the server rolls a seat\'s Spell Reflection at its chance, says i
   assert.ok(landed <= 3, `a 1% reflection reflects about one spell in a hundred (${landed} of 50)`);
 });
 
-test('reflect: a Spell Reflection the record saved runs out with the rounds it had left, from when the server first saw the sheet', { skip }, async () => {
+test('reflect: a Spell Reflection the record saved runs out with the rounds it had left, from when the server first saw the sheet, held to what its book casts', { skip }, async () => {
   const { foes, used: [f], book } = await room([[1.2, 0, 0]]);
   foes.rolls = () => 0;
-  const seat = ownCaster([0, 0, 0], []);
+  const mirror = { name: 'Mirror', element: 4, rangeType: 0, custom: true, effects: [fx(21, 255, { chanceBase: 100, chanceMod: 0, durationBase: 60 })] };
+  const seat = ownCaster([0, 0, 0], [mirror]);
   seat.sheet.activeEffects = [{ kind: 'spellReflection', chance: 100, roundsRemaining: 1, ended: false }];
   foes.nowMs = 1000;
   foes.spells._harm(seat, f, book.get(SHOCK));
@@ -88,6 +89,10 @@ test('reflect: a Spell Reflection the record saved runs out with the rounds it h
   foes.spells._harm(seat, f, book.get(SHOCK));
   assert.equal(harms(seat).at(-1).rf, undefined, 'past it the server sees no reflection');
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: SHOCK }, foes.nowMs), false);
+  const forger = ownCaster([0, 0, 0], [], 'seat0002');
+  forger.sheet.activeEffects = [{ kind: 'spellReflection', chance: 100, roundsRemaining: 1e9, ended: false }];
+  foes.spells._harm(forger, f, book.get(SHOCK));
+  assert.equal(harms(forger).at(-1).rf, undefined, 'a book that casts no reflection holds none');
 });
 
 test('reflect: a character that joins again keeps the reflection it cast, and a room keeps a bounded few characters', { skip }, async () => {

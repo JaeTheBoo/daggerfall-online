@@ -16,8 +16,3 @@ export function tongueUses(/** @type {boolean} */ pacified, /** @type {number} *
   return lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise ? 1 : 0;
 }
 
-/**
- * The name of the dice a served room rolls a language check on (roomLoot.js seededRolls): one roll for each foe and
- * character, so the page can work it out. `foe` is the foe's number, `x` before it for a rest encounter's.
- */
-export const tongueRollName = (/** @type {string} */ room, /** @type {string} */ foe, /** @type {string} */ ci) => `${room}|tongue|${foe}|${ci}`;

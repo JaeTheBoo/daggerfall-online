@@ -19,6 +19,13 @@ export const OWN_MODES = Object.freeze(['page', 'measure']);
 export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS]);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
+/**
+ * The skills whose uses the measure leaves out, by id (skills.js SKILLS): Stealth, and the languages with Etiquette and
+ * Streetwise, the tongues of class foes. In a served room only the game server counts them, since the page's puppets
+ * run neither check, so the page's count and the server's differ there by construction.
+ */
+export const OWN_UNMEASURED_USES = Object.freeze([1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16]);
+const UNMEASURED = new Set(OWN_UNMEASURED_USES);
 /** A save's skill slots (systems/skills.js SKILL_COUNT, pinned equal by the test). */
 export const OWN_SKILL_SLOTS = 35;
 /** The most uses one event may count for one skill: a second of a busy fight, many times over. */
@@ -243,13 +250,11 @@ export function ownDiff(own, save) {
   };
   /** @param {number[]} list */
   const named = (/** @type {string} */ p, list) => Object.fromEntries(list.map((n, i) => [`${p}${i}`, n]));
+  /** @param {number[]} list */
+  const uses = (list) => Object.fromEntries(list.flatMap((n, i) => (UNMEASURED.has(i) ? [] : [[`u${i}`, n]])));
   counts('gold', own.gold, page.gold);
   counts('items', own.items, page.items);
-  counts(
-    'skills',
-    { ...named('v', own.skills.val), ...named('u', own.skills.uses) },
-    { ...named('v', page.skills.val), ...named('u', page.skills.uses) },
-  );
+  counts('skills', { ...named('v', own.skills.val), ...uses(own.skills.uses) }, { ...named('v', page.skills.val), ...uses(page.skills.uses) });
   /** @param {Owned['level']} l */
   const level = (l) => ({
     level: l.level,
