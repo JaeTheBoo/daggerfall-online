@@ -154,8 +154,9 @@ that does not see the seat counts its Stealth once a game minute, and a foe's fi
 
 **How a use is weighed.** Each use goes through the page's own rule (`skills.js` `skillUseGain`). Below 100 a pupil
 trains at the pupil's factor. The server reads mentor mode from the levels of the room's other seats. Past 100 a
-mastered skill counts a challenging foe, the spam counter, or the ground the replayed body covered. The carries live on
-the seat's tally (`SeatTally`), never on its sheet, and run on the server's clock.
+mastered skill counts a challenging foe, the spam counter, or the ground the replayed body covered. A blow or a spell
+notes its foe where the page's roll does: a blow's swing counts after the note, and a dodge before it. The carries live
+on the seat's tally (`SeatTally`), never on its sheet, and run on the server's clock.
 
 **What a use does.** The home adds it to the copy's uses. Nothing on the server raises a skill yet: the page still
 raises its own, and the measure compares its uses with the server's.
