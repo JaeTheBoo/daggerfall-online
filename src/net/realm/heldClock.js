@@ -2,8 +2,11 @@
 // The held clock: game minutes the server vouches for, because only the home moves them. It runs while the home holds
 // the character with a live socket (and the short wait for a reconnect), at the realm's pace, and each night the home
 // accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as the server
-// field `held`, so a checkout keeps it, and its marks are where the night, the raise and training last read it.
+// field `held`, so a checkout keeps it, and its marks are where the night, the raise and training last read it. It also
+// carries what the home must not forget across a checkout: each producer's last sequence (`at`), the last change it
+// numbered (`tn`) and the changes told that the page has not said it holds (`tl`, homeChange.js).
 // Pure: the home (server/src/characterHome.js) runs it, the merge (saveOwners.js) reads it.
+import { toldOf } from './homeChange.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
 export const HELD_MINUTES_PER_REAL_MINUTE = 12;
@@ -20,10 +23,15 @@ export const HELD_TRAIN_MINUTES = 720;
 /** What a training session spends after its mark: three hours (guildServiceActions.js TRAINING_HOURS). */
 export const HELD_SESSION_MINUTES = 180;
 
+/** A producer's name as the home keys its sequence (gsEvLaw.js GS_EV_PRODUCER_RE), and the most it keeps. */
+const PRODUCER_RE = /^[a-f0-9]{16}$/;
+const PRODUCERS_MAX = 16;
+
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
- * `train` read `minutes`, `night` reads `seconds`.
- * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null }} Held
+ * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, when it wrote any.
+ * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
+ *   at?: Record<string, number>, tn?: number, tl?: any[] }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -49,7 +57,26 @@ export function heldOf(v) {
     raise: /** @type {number | null} */ (raise),
     train: /** @type {number | null} */ (train),
     night: /** @type {number | null} */ (night),
+    ...sequencesOf(o),
   };
+}
+
+/**
+ * The home's sequences a clock carries, each left out when it is none: a sequence the home cannot read starts again,
+ * and never makes the clock unreadable. @param {Record<string, unknown>} o
+ */
+function sequencesOf(o) {
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[] }} */
+  const out = {};
+  const at = o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? Object.entries(o.at) : [];
+  const kept = at.filter(([p, n]) => PRODUCER_RE.test(p) && count(n)).slice(0, PRODUCERS_MAX);
+  if (kept.length) out.at = Object.fromEntries(kept);
+  if (count(o.tn) && /** @type {number} */ (o.tn) > 0) {
+    out.tn = /** @type {number} */ (o.tn);
+    const tl = toldOf(o.tl, out.tn);
+    if (tl.length) out.tl = tl;
+  }
+  return out;
 }
 
 /** `held` after `s` more live seconds: a held minute for each five. @param {Held} held @param {number} s @returns {Held} */

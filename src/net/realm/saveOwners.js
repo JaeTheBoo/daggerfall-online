@@ -191,6 +191,12 @@ export const PAGE_FIELDS = Object.freeze([
   'worldVariation',
 ]);
 
+/**
+ * The skill slots the server holds (skills.js SKILLS): Jumping, Stealth, Swimming, Climbing and Running, each moved
+ * once every source of its practice had a check. The rest of `skills`, `skillUses` and `skillProgress` stays the page's.
+ */
+export const SERVER_SKILL_SLOTS = Object.freeze([3, 16, 17, 18, 21]);
+
 const CLIENT = new Set(CLIENT_FIELDS);
 const PAGE = new Set(PAGE_FIELDS);
 

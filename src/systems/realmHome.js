@@ -14,6 +14,7 @@ import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import { ownGroupsApart } from '../net/realm/ownedFields.js';
 import { mergeServerFields, serverFieldsOf } from '../net/realm/saveOwners.js';
+import { changeValid, TOLD_MAX } from '../net/realm/homeChange.js';
 import {
   realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
   REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
@@ -140,14 +141,16 @@ const frameOf = (/** @type {unknown} */ data) => {
 };
 
 /**
- * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq, svc,
- * summary, text, w }` (`svc` the sequence of the service's last move on the record, or null; `w` the held waits), or
+ * One socket to the home, said hello on with `tok`, and `ca`, the last change this page applied (homeChange.js), when it
+ * plays the character already. Answers once the home hands its save over: `{ ok, link, seq, svc, summary, text, w, tn }`
+ * (`svc` the sequence of the service's last move on the record, or null; `w` the held waits; `tn` the last change the
+ * save holds), or
  * `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that wait in the link until
  * `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
- * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean }} at
+ * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean, ca?: number | null }} at
  * @returns {Promise<any>}
  */
-export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_ANSWER_MS, stop: unwanted = () => false }) {
+export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_ANSWER_MS, stop: unwanted = () => false, ca = null }) {
   return new Promise((resolve) => {
     let ws;
     try { ws = new WS(url); } catch { resolve({ ok: false, error: 'offline' }); return; }
@@ -179,7 +182,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
     };
     const stop = later(() => { finish({ ok: false, error: 'offline' }); link.close(1000, 'late'); }, waitMs);
     ws.onopen = () => {
-      if (!unwanted()) { link.send({ t: 'hello', tok }); return; }
+      if (!unwanted()) { link.send({ t: 'hello', tok, ...(Number.isSafeInteger(ca) ? { ca } : {}) }); return; }
       finish({ ok: false, error: 'offline' });
       link.close(1000, 'gone');
     };
@@ -193,7 +196,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (f.t !== 'ready') return;
       const text = reader.take(f);
       if (text == null) return;
-      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null });
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text, w: f.w ?? null, tn: Number.isSafeInteger(f.tn) && f.tn > 0 ? f.tn : 0 });
     };
     ws.onclose = (/** @type {any} */ e) => {
       const code = Number(e?.code ?? 1006);
@@ -293,7 +296,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
     home(o = {}) {
       if (made) return null;
       made = true;
-      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, firstSave, token: reconnectToken, WS, later, ...o });
+      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, firstSave, ca: h.tn, token: reconnectToken, WS, later, ...o });
     },
   };
 }
@@ -303,11 +306,11 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
  * answered once the home keeps it (`ckd`). An act borrows the home's lease (`lend`, `acted`, `back`). A socket that
  * drops is said hello on again. The device keeps each save the home has not answered, as the realm session does.
  * @param {{ io: any, id: string, url: string, link: any, seq: number, mark: string, known?: { mark: string, n: number } | null,
- *   firstSave?: { text: string, summary: any } | null, token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
+ *   firstSave?: { text: string, summary: any } | null, ca?: number, token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
  *   watchHidden?: (fn: () => void) => void, pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
  */
 export function createHomeSession({
-  io, id, url, link: first, seq, mark, known = null, firstSave = null, token, onLost = () => {}, WS = globalThis.WebSocket,
+  io, id, url, link: first, seq, mark, known = null, firstSave = null, ca: heldTn = 0, token, onLost = () => {}, WS = globalThis.WebSocket,
   later = defaultLater,
   hidden = () => globalThis.document?.visibilityState === 'hidden',
   watchHidden = (fn) => whenPageHides(globalThis.document, fn),
@@ -338,8 +341,12 @@ export function createHomeSession({
   let actTail = Promise.resolve();
   /** the checkpoint the home last said it holds */
   let stamp = known;
-  /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
+  /** @type {{ text: string, summary: any, n: number, ca: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
   let pending = null;
+  /** The last change the home told that this page applied, and the later ones held until the gap before them fills. */
+  let ca = Number.isSafeInteger(heldTn) && heldTn > 0 ? heldTn : 0;
+  /** @type {Map<number, any>} */
+  const early = new Map();
   /** @type {Promise<any> | null} */
   let running = null;
   /** @type {string | null} */
@@ -364,6 +371,7 @@ export function createHomeSession({
   let unkeptTimer = null;
   /** @type {string | null} */
   let latest = null;
+  let latestCa = ca;
   let missed = false;
   /** @type {number | null} */
   let missedSince = null;
@@ -467,7 +475,25 @@ export function createHomeSession({
   const toldWaits = (/** @type {unknown} */ w) => {
     try { session.onHeldWaits?.(w ?? null); } catch (e) { console.warn('[realm] the held waits handler failed', e); }
   };
+  /** One change the home told: applied when it is the next, held while one before it is on its way. `all` says the home
+   *  keeps none before it now, and the next checkpoint puts the values right. @param {any} ch */
+  const takeChange = (ch) => {
+    if (!ch || !Number.isSafeInteger(ch.n) || ch.n <= ca) return;
+    if (ch.all !== true && ch.n > ca + 1) {
+      if (early.size < TOLD_MAX) early.set(ch.n, ch);
+      return;
+    }
+    if (ch.all !== true && changeValid(ch)) {
+      try { session.onChange?.(ch); } catch (e) { console.warn('[realm] the change handler failed', e); }
+    }
+    ca = ch.n;
+    for (const n of [...early.keys()]) if (n <= ca) early.delete(n);
+    const next = early.get(ca + 1);
+    if (next) takeChange(next);
+  };
   const onFrame = (/** @type {any} */ f) => {
+    if (f.t === 'own' && Number.isSafeInteger(f.n)) takeChange(f);
+    if ((f.t === 'ckd' || f.t === 'did') && f.own && typeof f.own === 'object') takeChange(f.own);
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
       try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
     }
@@ -523,7 +549,7 @@ export function createHomeSession({
       if (FATAL.includes(t.error)) { lose(t.error); return { ok: false, error: t.error, fatal: true }; }
       return { ok: false, error: t.error };
     }
-    const h = await helloHome({ url, tok: t.tok, WS, later, stop: unwanted });
+    const h = await helloHome({ url, tok: t.tok, WS, later, stop: unwanted, ca });
     if (lost || at !== life) {
       if (h.ok) h.link.close(1000, 'gone');
       return lost ? { ok: false, error: lost, fatal: true } : stale;
@@ -554,7 +580,7 @@ export function createHomeSession({
     // the home lets no hello in while its lease is lent, so this one finds the lease back and the record read again
     if (giving) { const g = giving; giving = null; onFrame({ t: 'back', n: g.n, seq: h.seq }); }
     // a home that holds less than this page last heard (its commit refused, then let go) is sent the newest save
-    if (behind && !pending && latest) pending = { text: latest, summary: null, n: ckN, key: null, waiters: [] };
+    if (behind && !pending && latest) pending = { text: latest, summary: null, n: ckN, ca: latestCa, key: null, waiters: [] };
     if (pending && !running) running = drain();
     return { ok: true };
   }
@@ -574,8 +600,8 @@ export function createHomeSession({
   }
 
   const answer = (/** @type {{ waiters: Array<(r: any) => void> }} */ job, /** @type {any} */ r) => { for (const settle of job.waiters.splice(0)) settle(r); };
-  const sendCk = (/** @type {any} */ l, /** @type {{ text: string, summary: any, n: number }} */ job) => {
-    for (const f of framesOf({ t: 'ck', n: job.n, summary: job.summary }, job.text)) l.send(f);
+  const sendCk = (/** @type {any} */ l, /** @type {{ text: string, summary: any, n: number, ca: number }} */ job) => {
+    for (const f of framesOf({ t: 'ck', n: job.n, ca: job.ca, summary: job.summary }, job.text)) l.send(f);
   };
   /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way. */
   const sendActs = (/** @type {number} */ n) => {
@@ -739,6 +765,11 @@ export function createHomeSession({
     onServerFields: null,
     /** @type {((w: unknown) => void) | null} the held waits the home tells with each answer (heldWaits.js) */
     onHeldWaits: null,
+    /** @type {((ch: { n: number, u?: Record<string, number>, d?: Record<string, number> }) => void) | null} each change
+     *  the home tells, once and in order (homeChange.js placeChange) */
+    onChange: null,
+    /** The last change applied. */
+    get ca() { return ca; },
     get lost() { return lost; },
     get waiting() { return !!pending; },
     /** No lease rides this page: the home holds it. This names the session, so a caller that keys by lease still can;
@@ -759,9 +790,11 @@ export function createHomeSession({
       const stamped = stampedText(text, mark, n);
       unkept = stamped;
       latest = stamped;
+      // the save was taken in this turn, so it holds each change applied up to now and none after
+      latestCa = ca;
       if (hidden()) keepNow(); else if (!unkeptTimer) unkeptTimer = later(keepNow, REALM_UNSENT_GRACE_MS);
       return new Promise((settle) => {
-        pending = { text: stamped, summary, n, key, waiters: [...(pending?.waiters ?? []), settle] };
+        pending = { text: stamped, summary, n, ca, key, waiters: [...(pending?.waiters ?? []), settle] };
         if (!running) running = drain();
       });
     },
