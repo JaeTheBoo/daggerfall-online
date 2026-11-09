@@ -2,10 +2,14 @@
 // The host constructs it where the code stood. What it reads of the host's scope comes through `host`: the
 // settled names by value at construction, every live one (a `let` someone writes, a `const` made below) read at its
 // use as `host.<name>` - as the code read them where it was.
+import { activeMemberships, joinedGuildOfGroup } from '../systems/guild/guilds.js';
 import { diseaseCount } from '../systems/diseases.js';
+import { freeShipTravel, freeTavernRooms } from '../systems/guild/guildServices.js';
 import { goldAmount, totalGoldAmount } from '../systems/court.js';
+import { GUILD_GROUPS } from '../formats/factionFile.js';
 import { isOnShip } from '../systems/ship.js';
-import { journeyShipFree, journeyInnsFree } from '../systems/travel/journeyAct.js';
+import { orderOf } from '../systems/guild/guildVariants.js';
+import { sailsShip } from '../systems/banking.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { poisonCount } from '../systems/poisons.js';
 import { sharedClockOn } from '../systems/worldTick.js';
@@ -41,9 +45,13 @@ export function createTravelFareDeps(host) {
       // so the order slot of the membership book is the only one that
       // can answer yes; the record keys by GROUP and carries the
       // guild's name, so the order is recoverable from it (the tavern
-      // window's free-rooms read does the same). The journey act's judge
-      // reads the same law (systems/travel/journeyAct.js).
-      hasShip: () => journeyShipFree(playerEntity),
+      // window's free-rooms read does the same).
+      hasShip: () => {
+        if (sailsShip(playerEntity)) return true;
+        const km = joinedGuildOfGroup(activeMemberships(playerEntity), GUILD_GROUPS.KnightlyOrder);
+        const order = km?.guild?.startsWith('Order:') ? orderOf(km.guild.slice('Order:'.length)) : null;
+        return !!order && freeShipTravel(order, km);
+      },
       // TravelTimeCalculator.cs:163 - `GetGuild(KnightlyOrder)
       // .FreeTavernRooms()`, read inside CalculateTripCost, so the inn
       // nights of a fare are waived for the same knight the tavern
@@ -52,9 +60,14 @@ export function createTravelFareDeps(host) {
       // PlayerGPS.CurrentLocation.RegionIndex, which is 0 in open
       // wilderness because CurrentLocation is a default struct there.
       freeTavernRooms: () => {
+        const km = joinedGuildOfGroup(activeMemberships(playerEntity), GUILD_GROUPS.KnightlyOrder);
+        const order = km?.guild?.startsWith('Order:') ? orderOf(km.guild.slice('Order:'.length)) : null;
+        if (!order) return false;
         const px = playerTravelPixel();
-        const regionIndex = locationIndex.get(`${px.x},${px.y}`)?.regionIndex ?? 0;
-        return journeyInnsFree(playerEntity, regionIndex, (f) => townTalk.factionDict?.get(f)?.region ?? null);
+        return freeTavernRooms(order, km, {
+          regionIndex: locationIndex.get(`${px.x},${px.y}`)?.regionIndex ?? 0,
+          orderRegion: townTalk.factionDict?.get(order.factionId)?.region ?? null,
+        });
       },
       diseaseCount: () => diseaseCount(playerEntity),
       poisonCount: () => poisonCount(playerEntity),

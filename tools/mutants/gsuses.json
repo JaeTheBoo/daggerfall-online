@@ -3898,8 +3898,8 @@
   {
     "name": "GSUSES-HOME-act-unasked",
     "file": "server/src/characterHome.js",
-    "old": "      await nearAsked(this.env, h, m);\n      const a = await actArgs(",
-    "new": "      const a = await actArgs(",
+    "old": "      await nearAsked(this.env, h, m);\n      const rode = await journeyRode(this.env, h, m);",
+    "new": "      const rode = await journeyRode(this.env, h, m);",
     "tests": [
       "test/server/charhome_fields.test.js"
     ]

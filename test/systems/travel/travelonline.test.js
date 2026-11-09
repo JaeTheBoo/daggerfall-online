@@ -31,7 +31,9 @@ const landTrips = () => {
 test('TRAVEL-ONLINE: online every land trip is travelled, whatever the player turned off - the mod, Cautiously, Inns; offline the same switches still give Daggerfall\'s fast travel (mutants: each of the three keys)', () => {
   _resetModSettings();
   try {
-    assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS[TRAVEL_OPTIONS_VENDOR] }, { Enabled: true, [CAUTIOUS]: true, [INNS]: true, [PORTS]: true });
+    // the fare's two scales are the room's at 1: the server prices every journey at them
+    const SCALES = { 'FastTravelCostScaling.FastTravelCostScaleFactor': 1, 'FastTravelCostScaling.ShipTravelCostScaleFactor': 1 };
+    assert.deepEqual({ ...ONLINE_ROOM_MOD_KEYS[TRAVEL_OPTIONS_VENDOR] }, { Enabled: true, [CAUTIOUS]: true, [INNS]: true, [PORTS]: true, ...SCALES });
     assert.ok(!ONLINE_PLAYERS_OWN_MODS.includes(TRAVEL_OPTIONS_VENDOR), 'no longer every switch the player\'s');
     for (const [key, value] of [[CAUTIOUS, false], [INNS, false], ['Enabled', false]]) {
       setModSetting(TRAVEL_OPTIONS_VENDOR, key, value);
