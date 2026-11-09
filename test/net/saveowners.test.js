@@ -20,7 +20,13 @@ import {
   mergeServerFields,
   serverSetOf,
   withServerSet,
+  withActSlots,
+  slotsTaken,
+  lawfulSet,
+  SLOT_FIELDS,
+  SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
+import { SKILLS } from '../../src/systems/skills.js';
 import { ACT_KINDS, actValid, actSetOf, BOOT_KIND } from '../../src/net/realm/actKinds.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
@@ -181,7 +187,8 @@ test('saveOwners: values compare by content, keys in any order; a missing field 
 
 test('actKinds: each act names only server fields; a judge\'s answer past its act, or a page\'s boot, is not believed', () => {
   for (const [k, kind] of Object.entries(ACT_KINDS))
-    for (const key of kind.keys) assert.ok(Object.hasOwn(SERVER_FIELDS, key), `${k} may move ${key}, a field the server does not own`);
+    for (const key of kind.keys)
+      assert.ok(Object.hasOwn(SERVER_FIELDS, key) || SLOT_FIELDS.includes(key), `${k} may move ${key}, a field the server does not own`);
   assert.ok(actValid({ k: 'master', a: { id: 34 } }));
   assert.ok(!actValid({ k: 'master', a: { id: 35 } }));
   assert.ok(!actValid({ k: 'master', a: { id: '3' } }));
@@ -308,4 +315,96 @@ test("saveOwners: a clock is never an empty value, and a night needs a clock a s
   const sane = { ...bare, classicMinutes: REALM + 7000 };
   const taken = mergeServerFields(sane, { ...sane, restNightAt: REALM + 6000 }, { now: NOW, held: newHeld() });
   assert.deepEqual([taken.save.restNightAt, taken.kept], [REALM + 6000, []], 'a sane clock: the night is taken');
+});
+
+/** A save's three skill lists, 35 slots each: values 30, no uses, no progress. */
+const sheet = () => ({ skills: new Array(35).fill(30), skillUses: new Array(35).fill(0), skillProgress: new Array(35).fill(0) });
+const RUN = SKILLS.Running;
+const LB = SKILLS.LongBlade;
+
+test("saveOwners: the skills' lists have an owner for each slot, and stay the page's field until the last slot moves", () => {
+  assert.deepEqual(
+    SERVER_SKILL_SLOTS.map((i) => Object.keys(SKILLS).find((k) => SKILLS[k] === i)).sort(),
+    ['Climbing', 'Jumping', 'Running', 'Stealth', 'Swimming'],
+  );
+  for (const key of SLOT_FIELDS) {
+    assert.ok(PAGE_FIELDS.includes(key), `${key} keeps its page slots`);
+    assert.equal(ownerOf(key), 'page');
+    assert.ok(Object.hasOwn(serverFieldsOf(sheet()), key), "the merge reads the server's slots of it");
+  }
+  assert.ok(!Object.hasOwn(serverFieldsOf(sheet(), { slots: false }), 'skills'), 'the boot asked again leaves the lists out');
+});
+
+test("saveOwners: a checkpoint keeps the server's slots of a skill and tells the list; the page's slots pass (mutants: the slot pass)", () => {
+  const home = sheet();
+  const page = sheet();
+  page.skills[RUN] = 99;
+  page.skillUses[RUN] = 5000;
+  page.skillProgress[RUN] = 0.9;
+  page.skills[LB] = 44;
+  page.skillUses[LB] = 12;
+  const r = mergeServerFields(home, { ...page });
+  assert.deepEqual([r.save.skills[RUN], r.save.skillUses[RUN], r.save.skillProgress[RUN]], [30, 0, 0], "the server's slots");
+  assert.deepEqual([r.save.skills[LB], r.save.skillUses[LB]], [44, 12], "the page's slots pass");
+  assert.deepEqual(r.kept.sort(), ['skillProgress', 'skillUses', 'skills']);
+  assert.deepEqual(r.told.skills, r.save.skills, 'the list is told whole; the page writes its server slots');
+  assert.equal(page.skills[RUN], 99, "the page's object is not written");
+  const honest = sheet();
+  honest.skills[LB] = 50;
+  const quiet = mergeServerFields(home, honest);
+  assert.deepEqual(quiet.kept, [], "a page that moves only its own slots keeps nothing against it");
+  assert.equal(quiet.save.skills, honest.skills);
+});
+
+test("saveOwners: a slot the server never wrote holds 0, and a slot that holds no value of its field is set", () => {
+  assert.equal(slotsTaken('skillProgress', undefined, undefined), null, 'no list on either side agrees');
+  const forged = new Array(35).fill(0);
+  forged[RUN] = 0.5;
+  assert.deepEqual(slotsTaken('skillProgress', undefined, forged)?.[RUN], 0, 'progress the server never banked');
+  const odd = new Array(35).fill(0);
+  odd[RUN] = '7';
+  assert.equal(slotsTaken('skillUses', new Array(35).fill(0), odd)?.[RUN], 0, 'a count that is no count');
+  const held = new Array(35).fill(0);
+  held[RUN] = 5;
+  assert.deepEqual(slotsTaken('skillUses', held, [1, 2])?.slice(0, 3), [1, 2, 0], 'a short list grows to the slots');
+  assert.equal(slotsTaken('skillUses', held, [1, 2])?.[RUN], 5);
+  const holes = new Array(35).fill(0);
+  holes[RUN] = null;
+  assert.equal(slotsTaken('skillUses', new Array(35).fill(0), holes), null, 'an empty slot reads as 0');
+});
+
+test("saveOwners: an act's slots are written as it moved them, the uses as a shift, the rest as the set (mutants: whole lists)", () => {
+  const judged = sheet();
+  judged.skillUses[RUN] = 40;
+  judged.skillUses[LB] = 9;
+  const now = structuredClone(judged);
+  // the save moved while the judge ran: a use heard, a page slot's checkpoint
+  now.skillUses[RUN] = 43;
+  now.skills[LB] = 31;
+  const set = { ...structuredClone(judged), level: 3 };
+  set.skills[RUN] = 31;
+  set.skillUses[RUN] = 0;
+  set.skillUses[LB] = 19;
+  delete set.skillProgress;
+  const w = withActSlots(now, judged, set);
+  assert.equal(w.save.skills[RUN], 31, 'the slot the act moved');
+  assert.equal(w.save.skills[LB], 31, 'a slot it did not move stays as the save now holds it');
+  assert.deepEqual(w.d, { [RUN]: -40, [LB]: 10 }, 'the uses as a shift from what the judge read');
+  assert.equal(w.save.skillUses[RUN], 43, 'the shift is not placed here');
+  assert.deepEqual(w.rest, { level: 3 });
+  assert.deepEqual(Object.keys(w.told), ['skills']);
+  assert.equal(now.skills[RUN], 30, 'the save given is not written');
+});
+
+test("saveOwners: a judge's skill lists keep their bounds", () => {
+  const s = sheet();
+  assert.ok(lawfulSet(s));
+  for (const [key, bad] of [['skills', 201], ['skills', 1.5], ['skillUses', -1], ['skillUses', 0.5], ['skillProgress', -0.1]]) {
+    const set = sheet();
+    set[key][RUN] = bad;
+    assert.ok(!lawfulSet(set), `${key} ${bad}`);
+  }
+  assert.ok(!lawfulSet({ skills: new Array(36).fill(1) }), 'no more slots than a save has');
+  assert.ok(!lawfulSet({ skillUses: 'x' }));
+  assert.equal(serverSetOf({ skills: [], level: 2 })?.level, 2, 'a judge may answer the lists');
 });

@@ -12,7 +12,7 @@ export const SKILL_TOP = 200;
 /** A save's skill slots (ownedFields.js OWN_SKILL_SLOTS). */
 const SLOTS = 35;
 /** The most one change moves a slot by. */
-const CHANGE_MOST = 1_000_000;
+export const CHANGE_MOST = 1_000_000;
 /**
  * The most changes a home keeps told and unheard. Past it the oldest go: a page that missed one is told so, and its
  * next checkpoint puts its values right.

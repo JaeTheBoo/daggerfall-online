@@ -14,7 +14,7 @@ import { SKILLS, levelUpSkillSum } from '../../../src/systems/skills.js';
 import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME } from '../../../src/systems/spell/spellMaker.js';
 import { doAct, setActHome, ACT_REFUSALS } from '../../../src/systems/realmActs.js';
 import { runActRule } from '../../../src/systems/realmActRules.js';
-import { mergeServerFields } from '../../../src/net/realm/saveOwners.js';
+import { mergeServerFields, serverFieldsOf } from '../../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, SPELL_RENAME_MAX } from '../../../src/net/realm/actKinds.js';
 import { judgeBody } from '../../../game-server/src/actVerdict.js';
 import { resurrectionSpell } from '../../../src/systems/resurrect.js';
@@ -91,7 +91,8 @@ function judgeHome(entity) {
   const home = { lost: null, fields: {}, kept: [], unpredicted: [], asked: [] };
   const boot = judged({ id: 'b', k: BOOT_KIND, save: saveOf(entity) });
   assert.equal(boot.status, 200);
-  home.fields = boot.body.set;
+  // the home holds the booted save: its server fields, and the server's slots of the skills' lists with them
+  home.fields = { ...serverFieldsOf(saveOf(entity)), ...boot.body.set };
   /** The page's checkpoint as the home merges it. */
   home.checkpoint = () => {
     const m = mergeServerFields(home.fields, saveOf(entity));

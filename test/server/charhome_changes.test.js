@@ -398,3 +398,99 @@ test('home changes: an act is judged on a save with every use heard, and a commi
   assert.ok(ws.all('lent').length);
   skew += HOME_LINGER_MS;
 });
+
+/** A checkpoint's save as the page writes it, with Running's uses and Long Blade's at `lb`. */
+const pageSave = (a, uses, lb = 0, more = {}) => {
+  const s = freshSave({ name: 'Aldric', characterId: a.character });
+  s.skillUses = new Array(35).fill(0);
+  s.skillUses[RUN] = uses;
+  s.skillUses[SKILLS.LongBlade] = lb;
+  return { ...s, ...more };
+};
+
+test('home changes: uses of a server slot the home never heard are taken back by a numbered change, and practice since the save stands (mutants: no shift at a checkpoint)', async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await post([useEv(1, a.character, 3)]);
+  // the page claims 50 it never had, and its own slot's practice
+  await ck(home, ws, 1, pageSave(a, base + 3 + 50, 12), 1);
+  const ckd = ws.all('ckd').at(-1);
+  assert.deepEqual(ckd.own, { n: 2, d: { [RUN]: -50 } }, 'numbered after the use it told');
+  assert.equal(ckd.set?.skillUses, undefined, 'the uses go as a shift, never as a list');
+  const kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 3);
+  assert.equal(kept.skillUses[SKILLS.LongBlade], 12, "the page's slot is its own");
+  assert.equal(heldOf(kept.held).tn, 2);
+  // the page, two uses on since its save, places the shift on what it holds now
+  const page = { skillUses: [] };
+  page.skillUses[RUN] = base + 53 + 2;
+  placeChange(page, ckd.own);
+  assert.equal(page.skillUses[RUN], base + 5);
+  // a page that has the shift says so, and nothing more is taken
+  await ck(home, ws, 2, pageSave(a, base + 3, 12), 2);
+  assert.equal(ws.all('ckd').at(-1).own, undefined);
+  assert.deepEqual(home.held.owned.tl, []);
+});
+
+test("home changes: a server slot's value or progress the page forged is kept and told; one that holds no count is set (mutants: the slot pass)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const was = ws.ready();
+  const forged = pageSave(a, runUses(was), 0, { skills: [...was.skills], skillProgress: new Array(35).fill(0) });
+  forged.skills[RUN] = 99;
+  forged.skills[SKILLS.LongBlade] = was.skills[SKILLS.LongBlade] + 1;
+  forged.skillProgress[RUN] = 0.75;
+  await ck(home, ws, 1, forged, 0);
+  const ckd = ws.all('ckd').at(-1);
+  assert.equal(ckd.set.skills[RUN], was.skills[RUN]);
+  assert.equal(ckd.set.skillProgress[RUN], 0);
+  const kept = JSON.parse(home.held.save);
+  assert.equal(kept.skills[RUN], was.skills[RUN]);
+  assert.equal(kept.skills[SKILLS.LongBlade], was.skills[SKILLS.LongBlade] + 1, "the page's slot passes");
+  // a count that is no count: the merge sets the slot and tells the list
+  await ck(home, ws, 2, { ...pageSave(a, 0), skillUses: Object.assign(new Array(35).fill(0), { [RUN]: 2.5 }) }, 0);
+  const odd = ws.all('ckd').at(-1);
+  assert.equal(odd.own, undefined);
+  assert.equal(odd.set.skillUses[RUN], runUses(was));
+  assert.equal(runUses(JSON.parse(home.held.save)), runUses(was));
+});
+
+test("home changes: an act's uses go as a change on the save as it stands, after the uses heard while the judge ran (mutants: the act's lists whole)", async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const h = home.held;
+  // the server holds 20 uses of Running, heard and folded
+  await post([useEv(1, a.character, 20)]);
+  await ck(home, ws, 1, pageSave(a, 20), 1);
+  const judged = JSON.parse(h.save);
+  const base = runUses(judged);
+  assert.equal(base, 20);
+  // a use heard while the judge ran: told, and waiting
+  await post([useEv(2, a.character, 3)]);
+  const set = { skills: [...judged.skills], skillUses: [...judged.skillUses] };
+  set.skills[RUN] += 1;
+  set.skillUses[RUN] = 0;
+  set.skillUses[SKILLS.LongBlade] = (judged.skillUses[SKILLS.LongBlade] ?? 0) + 10;
+  home._fold(h);
+  const { next, set: told, own } = home._actWrite(h, JSON.parse(h.save), judged, set);
+  assert.deepEqual(own, { n: 3, d: { [RUN]: -base, [SKILLS.LongBlade]: 10 } });
+  assert.equal(runUses(next), 3, 'the use heard after the judge read the save stands');
+  assert.equal(next.skills[RUN], judged.skills[RUN] + 1);
+  assert.equal(told.skillUses, undefined, 'the uses are told as the change');
+  assert.deepEqual(told.skills, next.skills);
+  assert.equal(heldOf(next.held).tn, 3, 'the change rides the save, so a stop before the copy finds it');
+  // the page places both changes in order and lands where the home does
+  const page = { skills: [...judged.skills], skillUses: [...judged.skillUses] };
+  placeChange(page, ws.all('own').at(-1));
+  placeChange(page, own);
+  assert.deepEqual(page.skillUses, next.skillUses);
+  // a home with no copy to number it writes the uses whole and tells them
+  const bare = { ...h, owned: null };
+  const whole = home._actWrite(bare, JSON.parse(h.save), judged, set);
+  assert.equal(whole.own, null);
+  assert.deepEqual(whole.set.skillUses, set.skillUses);
+});

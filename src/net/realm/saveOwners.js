@@ -2,7 +2,8 @@
 // Who owns each top-level field of a realm character's save. The page writes its client fields freely. The server
 // keeps its own: a checkpoint that changes one is answered with the server's value, and only an act the judge ran
 // or the field's rule moves it. A field whose system is not under the server yet keeps the page's word (PAGE_FIELDS,
-// a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed.
+// a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed. The
+// skills' three lists have an owner for each slot (SLOT_FIELDS), since a skill moves once every source of it has a check.
 // No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts. The
 // bounds a judge's answer keeps are shapes, not rules: a value outside them is none this build writes.
 import { LEVEL_CAP } from '../../systems/levelCap.js';
@@ -64,6 +65,21 @@ export const SERVER_FIELDS = Object.freeze({
 
 /** A finite number. @param {unknown} v @returns {v is number} */
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+/** The highest a skill goes (skillSoftcap.js SKILL_HARD_CAP, pinned by test). */
+const SKILL_MOST = 200;
+/** A save's skill slots (ownedFields.js OWN_SKILL_SLOTS). */
+const SKILL_SLOTS = 35;
+/** What one slot of each slot field holds: a skill's value, a count of uses, a point's progress past 100. */
+export const SLOT_VALUES = /** @type {Readonly<Record<string, (v: unknown) => boolean>>} */ (
+  Object.freeze({
+    skills: (v) => Number.isInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) <= SKILL_MOST,
+    skillUses: (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0,
+    skillProgress: (v) => finite(v) && v >= 0,
+  })
+);
+/** A slot field's list: no longer than a save's slots, each slot empty or a value its field holds. @param {string} key */
+const slotsLaw = (key) => (/** @type {unknown} */ v) =>
+  Array.isArray(v) && v.length <= SKILL_SLOTS && v.every((x) => x == null || SLOT_VALUES[key](x));
 /**
  * The bounds each bounded server field keeps in a judge's answer. The home refuses a whole answer with one value
  * outside them (actKinds.js actSetOf), so a sum that is not a number never reaches a record.
@@ -77,6 +93,9 @@ export const FIELD_LAWS = Object.freeze({
   startingLevelUpSkillSum: (v) => finite(v) && v >= 0,
   currentLevelUpSkillSum: (v) => finite(v) && v >= 0,
   oghmaRead: (v) => Number.isSafeInteger(v) && v >= 0,
+  skills: slotsLaw('skills'),
+  skillUses: slotsLaw('skillUses'),
+  skillProgress: slotsLaw('skillProgress'),
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>
@@ -199,6 +218,19 @@ export const PAGE_FIELDS = Object.freeze([
  * once every source of its practice had a check. The rest of `skills`, `skillUses` and `skillProgress` stays the page's.
  */
 export const SERVER_SKILL_SLOTS = Object.freeze([3, 16, 17, 18, 21]);
+/**
+ * The fields with an owner for each slot: the server's slots are the server's, the rest the page's. Each stays in
+ * PAGE_FIELDS until its last slot moves. An act may move any slot of them, since the judge reads the save the page
+ * last sent.
+ */
+export const SLOT_FIELDS = Object.freeze(['skills', 'skillUses', 'skillProgress']);
+/** Whether `key` is a field owned slot by slot. @param {string} key */
+export const slotField = (key) => SLOT_FIELDS.includes(key);
+/** A slot's value as the merge compares it: one its field holds, else 0. @param {string} key @param {unknown} list @param {number} i */
+export const slotValue = (key, list, i) => {
+  const v = Array.isArray(list) ? list[i] : undefined;
+  return SLOT_VALUES[key](v) ? /** @type {number} */ (v) : 0;
+};
 
 const CLIENT = new Set(CLIENT_FIELDS);
 const PAGE = new Set(PAGE_FIELDS);
@@ -279,12 +311,34 @@ export function careerWithMirrors(career, save) {
 /** A field's value as the merge compares it: a career without its mirrors. @param {string} key @param {unknown} v */
 const compared = (key, v) => (key === 'career' ? bareCareer(v) : v);
 
-/** The server's fields of a save: each one the save carries that the page does not own. @param {any} save */
-export function serverFieldsOf(save) {
+/**
+ * The server's fields of a save: each one the save carries that the page does not own, and each slot field whole,
+ * whose server slots the merge reads, unless `slots` is false. @param {any} save @param {{ slots?: boolean }} [o]
+ */
+export function serverFieldsOf(save, { slots = true } = {}) {
   /** @type {Record<string, unknown>} */
   const out = {};
   if (!record(save)) return out;
-  for (const [k, v] of Object.entries(save)) if (ownerOf(k) === 'server' && v !== undefined) out[k] = v;
+  for (const [k, v] of Object.entries(save))
+    if ((ownerOf(k) === 'server' || (slots && slotField(k))) && v !== undefined) out[k] = v;
+  return out;
+}
+
+/**
+ * Slot field `key` as a checkpoint keeps it: the page's list with the server's slots as the server holds them, or
+ * null when each agrees already. A slot the server never wrote holds 0.
+ * @param {string} key @param {unknown} have the server's list @param {unknown} page the page's
+ */
+export function slotsTaken(key, have, page) {
+  const agrees = (/** @type {number} */ i) =>
+    slotValue(key, have, i) === slotValue(key, page, i) &&
+    (!Array.isArray(page) || page[i] == null || SLOT_VALUES[key](page[i]));
+  if (SERVER_SKILL_SLOTS.every(agrees)) return null;
+  const out = Array.isArray(page) ? [...page] : [];
+  for (const i of SERVER_SKILL_SLOTS) {
+    while (out.length <= i) out.push(0);
+    out[i] = slotValue(key, have, i);
+  }
   return out;
 }
 
@@ -356,6 +410,13 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
     // a field in no list that the page leaves out is one its build never writes: it stays, and is no cheat
     if (page !== undefined || Object.hasOwn(SERVER_FIELDS, key)) kept.push(key);
   }
+  // a skill the server holds keeps its value, its uses and its progress; the page's slots pass
+  for (const key of SLOT_FIELDS) {
+    const take = slotsTaken(key, fields[key], save[key]);
+    if (take === null) continue;
+    put(key, take);
+    kept.push(key);
+  }
   // a night rises past the home's, within the character's clock, once ten live minutes have passed since the last
   // night the home took; each night taken adds its sleep to the held clock
   let clock = heldOf(held) ?? heldOf(fields.held) ?? newHeld();
@@ -377,7 +438,7 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
   out = withMirrors(out);
   /** @type {Record<string, unknown>} */
   const told = {};
-  for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key)) told[key] = out[key] ?? null;
+  for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)) told[key] = out[key] ?? null;
   return { save: out, kept, told, fields: serverFieldsOf(out), held: clock };
 }
 
@@ -399,7 +460,47 @@ export function summaryOwned(summary, save) {
 export function serverSetOf(set) {
   if (!record(set)) return null;
   const s = /** @type {Record<string, unknown>} */ (set);
-  return Object.keys(s).every((k) => Object.hasOwn(SERVER_FIELDS, k)) ? s : null;
+  return Object.keys(s).every((k) => Object.hasOwn(SERVER_FIELDS, k) || slotField(k)) ? s : null;
+}
+
+/**
+ * An act's slot fields written into `save`, the save as it now stands, from `judged`, the save the judge read: each
+ * slot of the value and the progress that the act moved takes the act's value, and the others stay as they stand. The
+ * uses go as a shift (homeChange.js), so a use heard while the judge ran is kept. Answers the save, the lists to tell,
+ * the shift, and the set's other fields.
+ * @param {Record<string, unknown>} save @param {any} judged @param {Record<string, unknown>} set
+ */
+export function withActSlots(save, judged, set) {
+  const out = { ...save };
+  /** @type {Record<string, unknown>} */
+  const rest = {};
+  /** @type {Record<string, unknown>} */
+  const told = {};
+  /** @type {Record<string, number>} */
+  const d = {};
+  for (const [key, v] of Object.entries(set)) {
+    if (!slotField(key) || !Array.isArray(v)) {
+      rest[key] = v;
+      continue;
+    }
+    const was = Array.isArray(judged?.[key]) ? judged[key] : [];
+    if (key === 'skillUses') {
+      for (let i = 0; i < v.length; i++) {
+        const n = slotValue(key, v, i) - slotValue(key, was, i);
+        if (n) d[i] = n;
+      }
+      continue;
+    }
+    const now = Array.isArray(out[key]) ? [.../** @type {unknown[]} */ (out[key])] : [];
+    for (let i = 0; i < v.length; i++) {
+      if (sameValue(v[i], was[i])) continue;
+      while (now.length <= i) now.push(0);
+      now[i] = v[i];
+    }
+    out[key] = now;
+    told[key] = now;
+  }
+  return { save: out, told, d, rest };
 }
 
 /** `save` with the server's `set` written in, and the career's mirrors after it. @param {Record<string, unknown>} save @param {Record<string, unknown>} set */

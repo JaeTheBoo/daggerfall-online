@@ -103,7 +103,7 @@ function answered(entity, k, a, r) {
   if (!r?.ok) return { ok: false, text: tried(`${k}'s refusal`, () => refusalOf(entity, k, a)) ?? wordsOf(r?.why) ?? codeText(r?.why) };
   const mine = tried(`${k}'s rule`, () => runActRule(entity, k, a));
   const landed = tried(`${k}'s answer`, () => {
-    applyServerFields(entity, r.set);
+    applyServerFields(entity, r.set, { all: true });
     computeEntityMods(entity);
     return true;
   });

@@ -34,6 +34,14 @@ function realSave({ speed = 62, running = 41 } = {}) {
   return snapshotPlayer(entity);
 }
 
+/** The home's save with Running raised as the server raises it, by an act or a fold, not yet committed. */
+function raiseHeld(home, running) {
+  const save = JSON.parse(home.held.save);
+  save.skills[SKILLS.Running] = running;
+  home.held.save = JSON.stringify(save);
+  home.held.dirty = true;
+}
+
 function fakeState() {
   const store = new Map();
   const sockets = [];
@@ -174,7 +182,9 @@ test('home record: the door answers the save a home holds for the token, by its 
   const after = await read({ tok, rev: first.body.rev });
   assert.notEqual(after.body.rev, first.body.rev, 'a checkpoint is a new revision');
   assert.equal(after.body.save, home.held.save);
-  assert.equal(JSON.parse(after.body.save).skills[SKILLS.Running], 45);
+  assert.equal(JSON.parse(after.body.save).skills[SKILLS.Running], 41, "Running is the server's: the page's word does not raise it");
+  raiseHeld(home, 45);
+  assert.equal(JSON.parse((await read({ tok, rev: after.body.rev })).body.save).skills[SKILLS.Running], 45);
   const next = fakeSocket(state, a.character);
   await home.webSocketMessage(next, JSON.stringify({ t: 'hello', tok }));
   assert.equal(next.closed, null, 'the reads spent no token: a hello still takes it');
@@ -209,6 +219,7 @@ test("seat record: the game server reads the home's newer save first, and the ac
   house(a);
   const { home, ws } = await seat(a);
   await ck(home, ws, 1, realSave({ speed: 62, running: 45 }));
+  raiseHeld(home, 45);
   const { seatOf, asked, logs } = source();
   const tok = await a.tok();
   const first = await seatOf(tok, a.character, null);
@@ -231,6 +242,7 @@ test("seat record: a relay down or without homes reads the vault's, and the vaul
   const a = await player('Aldric', realSave({ running: 41 }));
   const { home, ws } = await seat(a);
   await ck(home, ws, 1, realSave({ running: 45 }));
+  raiseHeld(home, 45);
   const tok = await a.tok();
   const down = source({ relayDown: true });
   assert.equal((await down.seatOf(tok, a.character, null)).record.running, 41, "the relay down: the vault's");

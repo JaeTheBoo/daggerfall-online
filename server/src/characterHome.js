@@ -11,10 +11,31 @@ import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/n
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
 import { seatEventTakes, seatRead, seatNonceOk } from '../../src/net/realm/ownSeats.js';
-import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned, SERVER_SKILL_SLOTS } from '../../src/net/realm/saveOwners.js';
+import {
+  mergeServerFields,
+  serverFieldsOf,
+  withServerSet,
+  withActSlots,
+  sameValue,
+  summaryOwned,
+  slotValue,
+  slotField,
+  SERVER_SKILL_SLOTS,
+} from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/heldClock.js';
-import { applyChange, placeChange, changesAfter, toldOf, weighedAlike, usesValid, usesAfter, TOLD_MAX } from '../../src/net/realm/homeChange.js';
+import {
+  applyChange,
+  placeChange,
+  changesAfter,
+  toldOf,
+  weighedAlike,
+  usesValid,
+  shiftsValid,
+  usesAfter,
+  TOLD_MAX,
+  CHANGE_MOST,
+} from '../../src/net/realm/homeChange.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
@@ -415,12 +436,22 @@ export class Character {
 
   /** The skills, masteries and uses of the save held: a use's weighing must match them, and its count is placed on them. @param {any} h */
   _sheetOf(h) {
-    if (this.sheet.text !== h.save) {
-      const save = parsed(h.save);
-      const list = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
-      this.sheet = { text: h.save, skills: list(save?.skills), mastered: list(save?.masteredSkills), uses: list(save?.skillUses) };
-    }
+    if (this.sheet.text !== h.save) this._sheetSet(h.save, parsed(h.save));
     return this.sheet;
+  }
+  /** The skills of a save just written, so it is not read again. @param {string | null} text @param {any} save */
+  _sheetSet(text, save) {
+    const list = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
+    this.sheet = { text, skills: list(save?.skills), mastered: list(save?.masteredSkills), uses: list(save?.skillUses) };
+  }
+  /** The uses the home holds: the save held's, with what waits placed in the server's slots. @param {any} h */
+  _usesHeld(h) {
+    const uses = [...this._sheetOf(h).uses];
+    for (const i of SERVER_SKILL_SLOTS) {
+      while (uses.length <= i) uses.push(0);
+      uses[i] = slotValue('skillUses', uses, i) + (h.owned?.pend[i] ?? 0);
+    }
+    return uses;
   }
   /**
    * A use's counts for the server's skill slots, kept to fold (`o.pend`) and added to the change it tells (`u`). A slot
@@ -495,6 +526,7 @@ export class Character {
     if (!f) return false;
     h.heldClock = f.held;
     h.save = JSON.stringify(f.save);
+    this._sheetSet(h.save, f.save);
     h.owned.pend = {};
     h.dirty = true;
     h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
@@ -930,7 +962,7 @@ export class Character {
     // fields alone, the page's left out as empty
     if (!r.ok && !judgeAway(r.why)) {
       console.log(`fields: ${id} boot: ${r.why}, asked again without the page's fields`);
-      r = await askJudge(this.env, id, BOOT_KIND, {}, JSON.stringify(serverFieldsOf(save)));
+      r = await askJudge(this.env, id, BOOT_KIND, {}, JSON.stringify(serverFieldsOf(save, { slots: false })));
       // refused again, the record itself is unreadable, so it is never played as the vault holds it
       if (!r.ok && !judgeAway(r.why)) {
         console.log(`fields: ${id} boot refused: ${r.why}`);
@@ -1217,12 +1249,14 @@ export class Character {
     if (!paged || typeof paged !== 'object' || Array.isArray(paged)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
     const now = Date.now();
     this._heldFold(h, now, true);
-    const placed = this._caught(h, paged, m.ca);
-    const merged = mergeServerFields(this._fieldsOf(h), paged, { now, held: h.heldClock });
+    const caught = this._caught(h, paged, m.ca);
+    const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
+    const merged = mergeServerFields(fields, paged, { now, held: h.heldClock });
     h.heldClock = merged.held;
     const save = merged.save;
-    h.save = save === paged && !placed ? text : JSON.stringify(save);
+    h.save = save === paged && !caught.moved ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
+    this._sheetSet(h.save, save);
     this._keptSaid(h, merged.kept);
     // the tile's level, class and race are the kept save's, so the vault's row never takes the page's word for them
     if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);
@@ -1236,26 +1270,40 @@ export class Character {
     // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
     if (measured) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
-    this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...this._told(h) });
+    this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     await this._arm();
   }
 
   /**
    * A checkpoint's save caught up with the home: it holds each change the page applied, up to its `ca`, and the changes
-   * told after are placed in it as the page will place them. So it holds every use told, and none waits any more. The
-   * held clock takes the sequences. Answers whether the save moved. @param {any} h @param {any} paged @param {unknown} ca
+   * told after are placed in it as the page will place them. Where its uses of a server slot still differ from the
+   * home's, the difference is a change of its own (`own`), told with the answer, so what the page practised since its
+   * save stands. So the save holds the home's uses, and none waits any more. The held clock takes the sequences. A slot
+   * that holds no count is set by the merge. Answers whether the save moved, the change, and the uses held.
+   * @param {any} h @param {any} paged @param {unknown} ca
    */
   _caught(h, paged, ca) {
     const o = h.owned;
-    if (!o) return false;
+    if (!o) return { moved: false, own: null, uses: null };
     // a page that names none is a build from before the changes, which applied none of them
     const from = Number.isSafeInteger(ca) ? /** @type {number} */ (ca) : o.tn;
     const after = changesAfter(o.tl, from);
     for (const c of after) placeChange(paged, c, SERVER_SKILL_SLOTS);
     this._heard(h, from);
+    const uses = this._usesHeld(h);
+    const list = Array.isArray(paged.skillUses) ? paged.skillUses : [];
+    /** @type {Record<string, number>} */
+    const d = {};
+    for (const i of SERVER_SKILL_SLOTS) {
+      const page = list[i] ?? 0;
+      const n = uses[i] - page;
+      if (Number.isSafeInteger(page) && page >= 0 && n !== 0 && Math.abs(n) <= CHANGE_MOST) d[i] = n;
+    }
     o.pend = {};
+    const own = Object.keys(d).length ? this._change(o, { d }) : null;
+    if (own) placeChange(paged, own, SERVER_SKILL_SLOTS);
     h.heldClock = clockOf(h.heldClock, o);
-    return after.length > 0;
+    return { moved: after.length > 0 || own != null, own, uses };
   }
 
   /**
@@ -1312,11 +1360,15 @@ export class Character {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });
         }
+        const slotted = Object.keys(r.set).some(slotField);
+        // the uses heard while the judge ran go in first, in the order the page places them
+        const folded = slotted && this._fold(h);
         const save = parsed(h.save);
         if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
-        const next = withServerSet(save, r.set);
+        const { next, set, own } = this._actWrite(h, save, slotted ? parsed(job.text) : null, r.set);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
+        this._sheetSet(h.save, next);
         // an act can move the level, and a tile that claims another level than the save is a law finding at the vault
         h.summary = summaryOwned(h.summary, next);
         h.print = printOf(next, h.summary);
@@ -1324,11 +1376,13 @@ export class Character {
         h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
         h.dirty = true;
         h.stuck = null;
+        const told = { set, ...(own ? { own } : {}) };
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
-        if (mark) h.did = { n, m: mark, set: r.set };
+        if (mark) h.did = { n, m: mark, ...told };
         await this._keep(true);
+        if (folded || own) await this._keepOwn();
         console.log(`acts: ${h.id} ${m.k} done`);
-        tell({ t: 'did', n, ...said, ok: true, set: r.set });
+        tell({ t: 'did', n, ...said, ok: true, ...told });
         await this._arm();
       } finally {
         this.acting = null;
@@ -1351,8 +1405,33 @@ export class Character {
     if (this.acting?.n === n && this.acting.m === mark) return;
     ws.serializeAttachment({ ...at, lastN: n });
     const d = this.held.did;
-    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set });
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set, ...(d.own ? { own: d.own } : {}) });
     else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
+  }
+
+  /**
+   * The judge's `set` written into `save`, the save as it now stands. Its skill slots go as the act moved them from
+   * `judged`, the save the judge read (saveOwners.js withActSlots), and its uses as a numbered change, told as `own`.
+   * A home with no copy to number it, or a shift past a change's bound, writes the uses whole and tells them in the set.
+   * @param {any} h @param {Record<string, unknown>} save @param {any} judged @param {Record<string, unknown>} r
+   */
+  _actWrite(h, save, judged, r) {
+    if (!judged) return { next: withServerSet(save, r), set: r, own: null };
+    const w = withActSlots(save, judged, r);
+    /** @type {Record<string, unknown>} */
+    const set = { ...w.rest, ...w.told };
+    let next = w.save;
+    let own = null;
+    if (Object.keys(w.d).length && h.owned && shiftsValid(w.d)) {
+      own = this._change(h.owned, { d: w.d });
+      next = applyChange(next, own).save;
+      h.heldClock = clockOf(h.heldClock, h.owned);
+      next.held = h.heldClock;
+    } else if (Object.keys(w.d).length) {
+      next.skillUses = r.skillUses;
+      set.skillUses = r.skillUses;
+    }
+    return { next: withServerSet(next, w.rest), set, own };
   }
 
   /**

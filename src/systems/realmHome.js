@@ -8,7 +8,7 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX, ACT_ASK_AGAIN } from '../net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS } from '../net/realm/actKinds.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -347,6 +347,8 @@ export function createHomeSession({
   /** @type {Set<{ frame: any, after: number, go: (ahead: number | null) => void, drop: () => void }>} acts waiting to go
    *  right after checkpoint `after`, so the judge reads it */
   const actsOut = new Set();
+  /** the last checkpoint the home answered `ckd` */
+  let landedN = 0;
   /** @type {Promise<unknown>} the last act asked, its page's half and its late answer: the home judges one at a time */
   let actTail = Promise.resolve();
   /** @type {{ n: number, run: (f: any) => void, end: () => void } | null} the act that timed out, until the home says
@@ -654,6 +656,7 @@ export function createHomeSession({
           last = { ok: true, seq: current };
           answer(job, last);
           stamp = { mark, n: job.n };
+          landedN = Math.max(landedN, job.n);
           landedText = job.text;
           if (job.key != null) { landedKey = job.key; landedAt = now(); }
           savedAt = now();
@@ -703,6 +706,14 @@ export function createHomeSession({
     return last;
   }
 
+  /** Whether a checkpoint made since checkpoint `made` landed: the newest one, or with none made the one on its way.
+   *  @param {number} made */
+  async function landedSince(made) {
+    const want = ckN > made || running || pending ? ckN : 0;
+    while (want && landedN < want && running && !lost) await running.catch(() => null);
+    return want > 0 && landedN >= want && !lost && !!link;
+  }
+
   /** A `did` as the act's answer: `{ ok: true, set }` or `{ ok: false, why }`. @param {any} f */
   const didAnswer = (f) => (f.ok === true
     ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} }
@@ -712,14 +723,17 @@ export function createHomeSession({
    * One ask of an act: the save as it stands first, as a checkpoint, then `do`. `{ r, late }`: the home's answer;
    * `offline` when the frame never went; `timeout`, with `late` its number, when it went and no answer came. The act's
    * own clock starts once nothing is ahead of its frame: a checkpoint whose parts went first is answered first, and a
-   * big save on a slow link takes longer than the act. ACT_WAIT_MAX_MS bounds the whole wait.
-   * @param {any} frame @returns {Promise<{ r: any, late: number | null }>}
+   * big save on a slow link takes longer than the act. ACT_WAIT_MAX_MS bounds the whole wait. An act whose rule reads
+   * the uses (`landed`) goes only once the home holds that save, and is refused `unlanded` when it holds none newer.
+   * @param {any} frame @param {boolean} [landed] @returns {Promise<{ r: any, late: number | null }>}
    */
-  async function askAct(frame) {
+  async function askAct(frame, landed = false) {
     if (lost || !link) return { r: { ok: false, why: 'offline' }, late: null };
     if (holding) return { r: { ok: false, why: 'busy' }, late: null };
+    const made = ckN;
     try { pageSave?.(); } catch (e) { console.warn('[realm] the checkpoint before an act failed', e); }
     if (lost || !link) return { r: { ok: false, why: 'offline' }, late: null };
+    if (landed && !(await landedSince(made))) return { r: { ok: false, why: lost || !link ? 'offline' : 'unlanded' }, late: null };
     const l = link;
     /** @type {{ f: any, went: boolean }} */
     const { f, went } = await new Promise((resolve) => {
@@ -764,7 +778,7 @@ export function createHomeSession({
    *  again: the act may have landed, and its late `did` says so. @param {string} k @param {any} a */
   async function askKept(k, a) {
     for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
-      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark });
+      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark }, ACT_KINDS[k]?.landed === true);
       const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
       if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;
       await new Promise((res) => { later(() => res(null), ms * (0.75 + rand() / 2)); });
