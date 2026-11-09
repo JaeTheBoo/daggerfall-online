@@ -358,7 +358,7 @@ test('CRAFT4 the host wires it (scenes/world.js): the anvil\'s and the loom\'s p
   assert.match(w, /const line = pack\.includes\(it\) && r\.data\?\.tier === it\.rarity \? reforgeItem\(it, index, r\.data\.seed\) : null;/);
   assert.match(w, /const r = await profBook\.reforge\(offer\.tier, reforgeCount\(it\), \{ pay: press\.pay \}\);/, 'REFORGE-REPLACE: the piece\'s count asked, its price');
   const idx = src('server-account/src/index.js');
-  assert.match(idx, /'\/v1\/prof\/temper': \(\) => temperPiece\(ctx, who\.player, env, body\)/);
-  assert.match(idx, /'\/v1\/prof\/reforge': \(\) => reforgeWithEssence\(ctx, who\.player, env, body\)/);
+  assert.match(idx, /'\/v1\/prof\/temper': \(\) => stationWork\(ctx, who\.player, env, 'temper', body, \(c\) => temperPiece\(ctx, who\.player, env, body, c\)\)/);
+  assert.match(idx, /'\/v1\/prof\/reforge': \(\) => stationWork\(ctx, who\.player, env, 'reforge', body, \(c\) => reforgeWithEssence\(ctx, who\.player, env, body, c\)\)/);
   assert.match(src('server-account/migrations/0089_temper_reforge.sql'), /CREATE TABLE IF NOT EXISTS prof_tempers[\s\S]*CREATE TABLE IF NOT EXISTS prof_reforges/);
 });
