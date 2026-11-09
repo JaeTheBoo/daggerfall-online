@@ -8,10 +8,11 @@
 import { LEVEL_CAP } from '../../systems/levelCap.js';
 import { STAT_KEYS_ORDER, MAX_STAT_VALUE } from '../../systems/statMods.js';
 
-/** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up. */
-export const FIELD_RULES = Object.freeze(['act', 'once', 'rises']);
+/** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, and
+ *  `book` by the page's delete, swap and sort alone (bookWithin). */
+export const FIELD_RULES = Object.freeze(['act', 'once', 'rises', 'book']);
 
-/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises'>>} */
+/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises' | 'book'>>} */
 export const SERVER_FIELDS = Object.freeze({
   race: 'act',
   raceId: 'act',
@@ -35,6 +36,7 @@ export const SERVER_FIELDS = Object.freeze({
   levelingSystem: 'act',
   levelProgress: 'act',
   levelRollUp: 'act',
+  lastMadeIndex: 'act',
   characterId: 'once',
   legacyChoice: 'once',
   pathPrompted: 'once',
@@ -46,6 +48,7 @@ export const SERVER_FIELDS = Object.freeze({
   portalGift: 'rises',
   portalBookGift: 'rises',
   oghmaRead: 'rises',
+  spells: 'book',
 });
 
 /** A finite number. @param {unknown} v @returns {v is number} */
@@ -169,7 +172,6 @@ export const PAGE_FIELDS = Object.freeze([
   'skillUses',
   'skills',
   'spawns',
-  'spells',
   'standing',
   'stewartTribute',
   'survival',
@@ -215,6 +217,29 @@ const unset = (v) => v == null || v === false || v === '';
 const empty = (v) => unset(v) || (Array.isArray(v) && !v.length) || (record(v) && !Object.keys(v).length);
 /** Two values the same, a missing field equal to null. @param {unknown} a @param {unknown} b */
 export const sameValue = (a, b) => (a == null && b == null) || canonical(a) === canonical(b);
+
+/**
+ * Whether a page's book is the server's with entries taken out or moved: each entry the same, by canonical JSON, as a
+ * different entry of the server's, in any order. A delete, a swap and a sort pass. An entry added, changed or written
+ * twice does not: those are acts (spellBuy, spellMake, spellEdit, curseSpells). Linear in the book's size.
+ * @param {unknown} have the server's book @param {unknown} page the page's
+ */
+export function bookWithin(have, page) {
+  if (!Array.isArray(page)) return false;
+  /** @type {Map<string, number>} */
+  const left = new Map();
+  for (const entry of Array.isArray(have) ? have : []) {
+    const k = canonical(entry);
+    left.set(k, (left.get(k) ?? 0) + 1);
+  }
+  for (const entry of page) {
+    const k = canonical(entry);
+    const n = left.get(k) ?? 0;
+    if (!n) return false;
+    left.set(k, n - 1);
+  }
+  return true;
+}
 
 /** The career's two path mirrors, which the save writes from its own fields (careerWithMirrors). */
 export const CAREER_MIRRORS = Object.freeze(['martialMirror', 'arcaneMirror']);
@@ -279,6 +304,7 @@ export function mergeServerFields(fields, save) {
     if (have == null && empty(page)) take = page;
     else if (rule === 'once' && unset(have)) take = page;
     else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
+    else if (rule === 'book' && bookWithin(have, page)) take = page;
     if (take === page) continue;
     if (out === save) out = { ...save };
     if (take === undefined) delete out[key];

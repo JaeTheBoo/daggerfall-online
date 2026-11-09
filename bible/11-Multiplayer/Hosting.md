@@ -332,6 +332,9 @@ The level tries have a row of their own, `home-level`. The same checkpoint carri
 be refused by the judge's rule. The checkpoint also counts one Oghma Infinium read, so an Oghma reading after it must be
 refused as a second read.
 
+The book's tries go on the same socket. The checkpoint adds a spell, and the home's book must come back. A spell no
+shop sells, a made number past its spinner and an edit of an entry the book lacks must each be refused by the rule.
+
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other
 counts. Bots (`LoadBot`, `GsBot`) stand apart from testers, and `--json` keeps it all. The journal names no grant by

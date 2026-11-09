@@ -187,6 +187,7 @@ export const VAMPIRE_HOOD_TEXT_CLASSIC = 'Use a cloak or robe on your doll until
  *  reading it from the module that owns the subject. */
 import { liveVampirism } from './racialLive.js';
 export { liveVampirism };
+import { curseBookAsked } from './spell/curseBookDoor.js';   // a realm home keeps the book: the curse's spells are the server's act
 
 /**
  * The deploy: DeployFullBlownVampirism's tail V1 could not own (the
@@ -218,22 +219,37 @@ export function createVampirismCurse(entity, clan, { now = 0, restore = false } 
   entity.activeEffects.push(entry);
   entity.racialOverride = entry;
   delete entity.racialOverridePending;
-  grantVampireSpells(entity, entry.clan);
+  // a curse given back finds its spells in the book already (curseRepair.js); a new one online asks the realm for them
+  if (restore || !curseBookAsked(entity)) grantVampireSpells(entity, entry.clan);
   return entry;
 }
+
+/** The SPELLS.STD indices a clan's curse grants: the three every vampire has, then the clan's own. A clan the table
+ *  does not name ("constructor" among them) has none of its own. @param {string} clan */
+export const vampireSpellIds = (clan) => [
+  ...VAMPIRE_BASE_SPELLS,
+  ...(Object.hasOwn(VAMPIRE_CLAN_SPELLS, clan) ? VAMPIRE_CLAN_SPELLS[clan] : []),
+];
+/** A granted spell as the book holds it: the record's copy, its '!' off its name, tagged, at the flat cost. @param {any} record */
+export function vampireBookSpell(record) {
+  const name = String(record.name ?? record.spellName ?? '').replace(/^!/, '');
+  return { ...record, name, tag: VAMPIRE_SPELL_TAG, custom: true, minimumCastingCost: true };
+}
+/** The clan's spells as the book holds them, each whose record is loaded. @param {string} clan */
+export const vampireSpellsOf = (clan) =>
+  vampireSpellIds(clan).map((id) => spellRecordOfIndex(id)).filter(Boolean).map(vampireBookSpell);
 
 /** AssignPlayerVampireSpells, through the same registry the werewolf
  *  spell uses; a headless run skips loudly. */
 export function grantVampireSpells(entity, clan) {
-  const ids = [...VAMPIRE_BASE_SPELLS, ...(VAMPIRE_CLAN_SPELLS[clan] ?? [])];
   let granted = 0;
   entity.spells = entity.spells || [];
-  for (const id of ids) {
+  for (const id of vampireSpellIds(clan)) {
     const record = spellRecordOfIndex(id);
     if (!record) continue;
-    const name = String(record.name ?? record.spellName ?? '').replace(/^!/, '');
-    if (entity.spells.some((s) => s.tag === VAMPIRE_SPELL_TAG && s.name === name)) continue;
-    entity.spells.push({ ...record, name, tag: VAMPIRE_SPELL_TAG, custom: true, minimumCastingCost: true });
+    const spell = vampireBookSpell(record);
+    if (entity.spells.some((s) => s.tag === VAMPIRE_SPELL_TAG && s.name === spell.name)) continue;
+    entity.spells.push(spell);
     granted++;
   }
   if (!granted && !entity.spells.some((s) => s.tag === VAMPIRE_SPELL_TAG)) {
@@ -474,7 +490,7 @@ export function cureVampirism(entity, { advanceMinutes = null } = {}) {
   entity.previousVampireClan = entry.clan;
   entity.minMetalToHit = undefined;
   advanceMinutes?.(1);   // RaiseTime(60) - sixty SECONDS, the V2a lesson
-  if (entity.spells) entity.spells = entity.spells.filter((s) => s.tag !== VAMPIRE_SPELL_TAG);
+  if (!curseBookAsked(entity) && entity.spells) entity.spells = entity.spells.filter((s) => s.tag !== VAMPIRE_SPELL_TAG);
   endVampireQuests();
   return true;
 }

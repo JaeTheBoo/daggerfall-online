@@ -2,8 +2,10 @@
 // as a seat's record is (character.js restoredSheet), the act's rule runs on it (src/systems/realmActRules.js, the
 // page's own) and the sheet is saved again. An act answers only the server fields it may change (ACT_KINDS). A boot
 // runs no rule and answers every server field, as this build's restore and save write them, once it has converted the
-// leveling (bootLeveling). The save's version is the page's word, so the save is read as this build's; and an act's
-// rule reads the character's id from the request, the home's own, so the page never picks the dice a rule seeds.
+// leveling (bootLeveling). Its book is the one the server keeps: the live curse's spells, and each entry written back
+// as an honest book holds it, or dropped (spellBook.js storedBook). The save's version is the page's word, so the save
+// is read as this build's; and an act's rule reads the character's id from the request, the home's own, so the page
+// never picks the dice a rule seeds.
 import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid } from '../../src/net/realm/actKinds.js';
@@ -14,10 +16,15 @@ import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/s
 import { atLevelCap } from '../../src/systems/levelCap.js';
 import { restoredSheet, foldsLoaded } from './character.js';
 import { magicFiles } from './magicFiles.js';
+import { storedBook } from './spellBook.js';
+import { curseSpells } from '../../src/systems/spell/spellActs.js';
+import { setShopSky } from '../../src/systems/spell/spellPrices.js';
+import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const UNREAD = Object.freeze({ ok: false, why: 'save' });
+const NO_FILES = Object.freeze({ ok: false, why: 'files' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
 const decoder = new TextDecoder();
 
@@ -46,10 +53,28 @@ export function bootLeveling(save) {
   return crossLeveling(save);
 }
 
-/** What a thread loads once for every act: the folds, and the stock spells off the game's files at `arena2`. */
+/**
+ * What a thread loads once for every act: the folds, and the stock spells off the game's files at `arena2`, which the
+ * client's loader puts where the spell acts read them, as a page's does (a shop's stock, a curse's spells). A shop
+ * reads the sky's calendar, which the server has as the sky's law at its own clock.
+ */
 export async function judgeSetup({ arena2 = null } = {}) {
   await foldsLoaded();
-  return { spellsByIndex: (await magicFiles({ arena2 }))?.spellsByIndex ?? null };
+  const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;
+  setShopSky(() => skyClassicMinutes(Date.now()));
+  return { spellsByIndex };
+}
+
+/** A boot's answer: every server field, the book as the server keeps it. With no spell records the book is left out. @param {any} entity @param {Map<number, any>|null} spellsByIndex */
+function bootSet(entity, spellsByIndex) {
+  if (spellsByIndex) {
+    curseSpells(entity);
+    entity.spells = storedBook(entity.spells, spellsByIndex, entity);
+    entity.spellsPending = [];   // with the records read, an index none of them answers is no spell
+  }
+  const set = setOf(snapshotPlayer(entity, {}), SERVER_KEYS);
+  if (!spellsByIndex) delete set.spells;
+  return set;
 }
 
 /**
@@ -69,16 +94,19 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   const id = idOf(m.id);
   const boot = m.k === BOOT_KIND;
   if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };
+  // a book read without the records would lose its stock spells' places
+  if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };
   let entity = null;
   try {
     if (boot) bootLeveling(m.save);
-    entity = restoredSheet({ ...m.save, v: SAVE_VERSION }, spellsByIndex);
+    // an act reads the curse as the save holds it, so a cure's book is the cure's (a boot repairs, as a page's load)
+    entity = restoredSheet({ ...m.save, v: SAVE_VERSION }, spellsByIndex, { repairCurses: boot });
   } catch {
     entity = null;
   }
   if (!entity) return { status: 400, body: UNREAD, k, id };
   try {
-    if (boot) return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };
+    if (boot) return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex) }, k, id };
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
     const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };

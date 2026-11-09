@@ -98,6 +98,7 @@ const ROUTED = {
   'src/systems/rumorMill.js': 1,
   'src/systems/skills.js': 37,
   'src/systems/specialAdvantages.js': 71,
+  'src/systems/spell/spellActs.js': 1,
   'src/systems/spell/spellEffects.js': 68,
   'src/systems/spell/spellMaker.js': 1,
   'src/systems/talk/talk.js': 12,
