@@ -4,10 +4,12 @@
 // out at a time, so a character's events reach its home in order. A home keeps its owned copy in memory until a mark
 // asks it to store, so a lane holds what its home applied and has not stored, asks for a store once it holds
 // LANE_HOLD_MAX or has held one LANE_HOLD_MS, and sends again what a home that came back from storage lost. A record
-// leaves the feed's log (feedLog.js) once its home stored it, held no character, or the relay refused it.
+// leaves the feed's log (feedLog.js) once its home stored it or did not apply it, read a new copy off the save or held
+// no character, or once the relay refused it or the queue's bound dropped it.
 import { Buffer } from 'node:buffer';
 import { setInterval, clearInterval } from 'node:timers';
 import { GS_GRANT_AUDIENCE_LIVE } from '../../src/net/gsGrantLaw.js';
+import { GS_EV_LIFE_RE } from '../../src/net/gsEvLaw.js';
 import { REPORT_MS } from './tick.js';
 import { FEED_WAIT_MS, FEED_QUEUE_MAX, FEED_RETRY_MS, FEED_RETRY_MAX_MS, FEED_POST_MS, FEED_DRAIN_MS, FEED_STALE_TRIES } from './grantFeed.js';
 
@@ -21,6 +23,8 @@ const BATCH_WRAP = 128;
 const MARK_BYTES = 80;
 /** A dropped record, or a home that failed, is said at most this often. */
 const SAID_MS = 60_000;
+/** Past its bound the feed drops down to this share of it, so it reads its lanes once for many records. */
+const TRIM_TO = 0.95;
 
 /**
  * One feed's carrier, as grantFeed.js FeedSpec has it, for records that carry their character (`ci`) and a sequence
@@ -66,11 +70,12 @@ export function createLaneFeed(
   /** @type {Record<string, number>} */
   const counts = { taken: 0, unseated: 0, sent: 0, applied: 0, unheld: 0, resent: 0, bad: 0, rejected: 0, stale: 0, dropped: 0 };
   /**
-   * A character's lane: what waits to go (since when), whether a post holds it, what its home applied and has not stored
-   * (since when), its failed tries and when it may go again, and its home's copy as last heard: its name, the last
-   * sequence applied and the last stored.
-   * @typedef {{ ci: string, q: any[], since: number, out: boolean, held: any[], heldAt: number, fails: number, until: number,
-   *   life: string, at: number, kept: number }} Lane
+   * A character's lane: what waits to go (since when), how many of those at its front are owed, whether a post holds it,
+   * what its home applied and has not stored (since when), its failed tries and when it may go again, its home's copy as
+   * last heard (its name, the last sequence applied and the last stored), the last sequence a gap sent again, and the
+   * count of posts failed whole when its home last answered.
+   * @typedef {{ ci: string, q: any[], owed: number, since: number, out: boolean, held: any[], heldAt: number, fails: number,
+   *   until: number, life: string, at: number, kept: number, resentTo: number, heard: number }} Lane
    */
   /** @type {Map<string, Lane>} */
   const lanes = new Map();
@@ -87,7 +92,16 @@ export function createLaneFeed(
   let unsent = 0;
   let flying = 0;
   let stuck = 0;
-  /** @typedef {{ lane: Lane, recs: any[], again: boolean, keep: boolean }} Part */
+  /** Records owed: the last run's, and those a home lost. The bound never drops one, as its home may have applied it. */
+  let owing = 0;
+  /** Posts that failed whole, since the start; store asks a home answered without a store. */
+  let failedPosts = 0;
+  let unkept = 0;
+  /**
+   * A lane's records in one post: whether it carries only an event its home applied (`again`), whether it asks a store,
+   * how many of its records were owed, and whether it carries the last a gap sent again.
+   * @typedef {{ lane: Lane, recs: any[], again: boolean, keep: boolean, owed: number, resent: boolean }} Part
+   */
   /** @type {WeakMap<object, number>} each record's bytes */
   const sizes = new WeakMap();
   /** @type {Set<Promise<void>>} */
@@ -104,7 +118,7 @@ export function createLaneFeed(
   let skew = 0;
   let down = 0;
   let homesFailed = 0;
-  const said = { drop: -Infinity, home: -Infinity };
+  const said = { drop: -Infinity, home: -Infinity, keep: -Infinity };
   let reported = '';
 
   if (!key || !url) {
@@ -124,7 +138,7 @@ export function createLaneFeed(
   const laneOf = (ci) => {
     let lane = lanes.get(ci);
     if (!lane) {
-      lane = { ci, q: [], since: 0, out: false, held: [], heldAt: 0, fails: 0, until: 0, life: '', at: 0, kept: 0 };
+      lane = { ci, q: [], owed: 0, since: 0, out: false, held: [], heldAt: 0, fails: 0, until: 0, life: '', at: 0, kept: 0, resentTo: 0, heard: failedPosts };
       lanes.set(ci, lane);
     }
     return lane;
@@ -133,7 +147,11 @@ export function createLaneFeed(
   const forget = (lane) => {
     if (!lane.q.length && !lane.held.length && !lane.out && !lane.fails) lanes.delete(lane.ci);
   };
-  /** A record into its lane, or counted bad and taken: its law and its bytes. @param {any} rec @param {boolean} stored */
+  /**
+   * A record into its lane, or counted bad and taken: its law and its bytes. One the last run left (`stored`) is owed,
+   * as its home may hold it unstored, and the last run's go before any new one.
+   * @param {any} rec @param {boolean} stored
+   */
   const admit = (rec, stored) => {
     const size = spec.valid(rec) ? Buffer.byteLength(JSON.stringify(rec)) : -1;
     if (size < 0 || size > spec.itemMaxBytes) {
@@ -147,19 +165,50 @@ export function createLaneFeed(
     if (!lane.q.length) lane.since = nowMs();
     lane.q.push(rec);
     unsent++;
-  };
-  /** Past its bound the feed loses its oldest unsent records: a long outage costs the oldest, never the newest. */
-  const trim = () => {
-    const gone = [];
-    while (unsent > queueMax) {
-      /** @type {Lane | null} */
-      let oldest = null;
-      for (const lane of lanes.values()) if (lane.q.length && (!oldest || lane.q[0].s < oldest.q[0].s)) oldest = lane;
-      if (!oldest) break;
-      gone.push(oldest.q.shift());
-      unsent--;
-      forget(oldest);
+    if (stored) {
+      lane.owed++;
+      owing++;
     }
+  };
+  /**
+   * Past its bound the feed drops its oldest records that are not owed, down to TRIM_TO of the bound: a long outage
+   * costs the oldest, never the newest. Past its owed ones each lane's records rise by sequence, so a heap of the lanes
+   * by the next to drop finds the oldest of all.
+   */
+  const trim = () => {
+    if (unsent - owing <= queueMax) return;
+    let drop = unsent - owing - Math.floor(queueMax * TRIM_TO);
+    /** @type {{ lane: Lane, cut: number }[]} */
+    const cuts = [];
+    for (const lane of lanes.values()) if (lane.q.length > lane.owed) cuts.push({ lane, cut: lane.owed });
+    const heap = cuts.slice();
+    const seqAt = (/** @type {number} */ i) => heap[i].lane.q[heap[i].cut].s;
+    const sift = (/** @type {number} */ i) => {
+      for (;;) {
+        let low = i;
+        if (2 * i + 1 < heap.length && seqAt(2 * i + 1) < seqAt(low)) low = 2 * i + 1;
+        if (2 * i + 2 < heap.length && seqAt(2 * i + 2) < seqAt(low)) low = 2 * i + 2;
+        if (low === i) return;
+        [heap[i], heap[low]] = [heap[low], heap[i]];
+        i = low;
+      }
+    };
+    for (let i = (heap.length >> 1) - 1; i >= 0; i--) sift(i);
+    for (; drop > 0 && heap.length; drop--) {
+      if (++heap[0].cut >= heap[0].lane.q.length) {
+        const end = /** @type {{ lane: Lane, cut: number }} */ (heap.pop());
+        if (heap.length) heap[0] = end;
+      }
+      if (heap.length) sift(0);
+    }
+    /** @type {any[]} */
+    const gone = [];
+    for (const { lane, cut } of cuts) {
+      if (cut === lane.owed) continue;
+      for (const rec of lane.q.splice(lane.owed, cut - lane.owed)) gone.push(rec);
+      forget(lane);
+    }
+    unsent -= gone.length;
     if (!gone.length) return;
     store?.took(gone);
     counts.dropped += gone.length;
@@ -197,7 +246,8 @@ export function createLaneFeed(
 
   /**
    * Starts every post it may. A lane goes when it is due, or with the others while a full batch waits or a flush runs;
-   * lanes whose homes failed go in posts of their own, so a slow home holds no other's events.
+   * lanes whose homes failed go in posts of their own, so a home that failed holds no other's events. A slow home that
+   * answers within the door's wait holds its post until it does.
    */
   const pump = () => {
     if (closed) return;
@@ -234,21 +284,25 @@ export function createLaneFeed(
     for (; i < kind.length && n < spec.batchMax; i++) {
       const lane = kind[i];
       let room = bytes + MARK_BYTES;
+      // after a post failed whole, a lane that holds events first sends the oldest alone: a relay that came back may be
+      // an old one, whose home would apply a newer event and then skip what the lane holds (oldHome)
+      const probe = lane.held.length > 0 && lane.heard < failedPosts;
       /** @type {any[]} */
       const recs = [];
-      for (const rec of lane.q) {
-        const size = sizes.get(rec) ?? spec.itemMaxBytes;
-        if (n + recs.length >= spec.batchMax || room + size + 1 > spec.maxBytes) break;
-        recs.push(rec);
-        room += size + 1;
-      }
-      // a store asked with nothing new carries the newest event the home applied, which it applies no more
-      const again = !recs.length && keepDue(lane, now);
+      if (!probe)
+        for (const rec of lane.q) {
+          const size = sizes.get(rec) ?? spec.itemMaxBytes;
+          if (n + recs.length >= spec.batchMax || room + size + 1 > spec.maxBytes) break;
+          recs.push(rec);
+          room += size + 1;
+        }
+      // a store asked with nothing new carries the oldest event the home applied, which it applies no more
+      const again = probe || (!recs.length && keepDue(lane, now));
       if (again) {
-        const last = lane.held[lane.held.length - 1];
-        const size = sizes.get(last) ?? spec.itemMaxBytes;
+        const first = lane.held[0];
+        const size = sizes.get(first) ?? spec.itemMaxBytes;
         if (room + size + 1 <= spec.maxBytes) {
-          recs.push(last);
+          recs.push(first);
           room += size + 1;
         }
       }
@@ -256,15 +310,20 @@ export function createLaneFeed(
         if (parts.length) break;
         continue;
       }
+      const owed = again ? 0 : Math.min(lane.owed, recs.length);
       if (!again) {
         lane.q.splice(0, recs.length);
         unsent -= recs.length;
         flying += recs.length;
+        lane.owed -= owed;
+        owing -= owed;
       }
       lane.out = true;
       n += recs.length;
       bytes = room;
-      parts.push({ lane, recs, again, keep: keepAll || again || keepDue(lane, now) || lane.held.length + recs.length >= holdMax });
+      const resent = !again && lane.resentTo > 0 && recs[recs.length - 1].s >= lane.resentTo;
+      const keep = keepAll || keepDue(lane, now) || resent || (!again && lane.held.length + recs.length >= holdMax);
+      parts.push({ lane, recs, again, keep, owed, resent });
     }
     if (parts.length) send(parts);
     return i > from ? i : from + 1;
@@ -331,10 +390,32 @@ export function createLaneFeed(
       if (!lane.q.length) lane.since = now;
       lane.q.unshift(...part.recs);
       unsent += part.recs.length;
+      lane.owed += part.owed;
+      owing += part.owed;
     }
     lane.fails++;
     lane.until = now + backoff(lane.fails);
     flushing?.add(lane);
+  };
+  /** What a home lost goes back to the front of its lane, owed, and goes at once. @param {Lane} lane @param {any[]} back @param {number} now */
+  const requeue = (lane, back, now) => {
+    lane.q.unshift(...back);
+    lane.owed += back.length;
+    owing += back.length;
+    unsent += back.length;
+    lane.since = now - waitMs;
+    counts.resent += back.length;
+  };
+  /**
+   * A lane whose home answered as an old relay's does: that home stores each event it applies and names no copy, and one
+   * back from a rollback lacks what the lane held. That goes again first, owed, and the home applies what is past its
+   * sequence. @param {Lane} lane @param {number} now
+   */
+  const oldHome = (lane, now) => {
+    const back = lane.held;
+    Object.assign(lane, { held: [], heldAt: 0, life: '', at: 0, kept: 0, resentTo: 0, heard: failedPosts });
+    if (back.length) requeue(lane, back, now);
+    forget(lane);
   };
 
   /** @param {Part[]} parts @param {{ answer?: any, drop?: 'bad' | 'rejected' | 'stale', fail?: string }} outcome */
@@ -346,6 +427,7 @@ export function createLaneFeed(
     }
     if (outcome.fail) {
       down++;
+      failedPosts++;
       if (down === 1) log(`${spec.name}: ${spec.far} ${outcome.fail}; trying again with ${unsent + flying} more waiting`);
       for (const part of parts) failLane(part, now);
       return;
@@ -369,23 +451,26 @@ export function createLaneFeed(
     if (each) {
       for (const part of parts) {
         const a = each[part.lane.ci];
-        // a lane the door does not name had no event it found good: they are counted bad, and go no more
+        // a lane the door does not name had no event it found good: they are counted bad and go no more, and a store
+        // asked with one waits out the lane's backoff
         if (a !== undefined) settleLane(part, a, now);
         else if (!part.again) store?.took(part.recs);
+        else failLane(part, now);
         forget(part.lane);
       }
       return;
     }
-    // a relay whose homes store each event they apply answers once for the batch, when every home has
+    // an old relay answers once for the batch, when every home has: its homes store each event they apply
     counts.applied += Number(answer?.applied) || 0;
     counts.unheld += Number(answer?.unheld) || 0;
     for (const part of parts) {
-      const { lane } = part;
-      if (!part.again) counts.sent += part.recs.length;
-      store?.took(part.again ? lane.held : [...lane.held, ...part.recs]);
-      Object.assign(lane, { held: [], heldAt: 0, fails: 0, until: 0 });
-      forget(lane);
+      if (!part.again) {
+        counts.sent += part.recs.length;
+        store?.took(part.recs);
+      }
+      Object.assign(part.lane, { fails: 0, until: 0 });
     }
+    for (const lane of lanes.values()) if (!lane.out) oldHome(lane, now);
   };
 
   /** One home's answer for its lane's part (characterHome.js Character _events). @param {Part} part @param {any} a @param {number} now */
@@ -400,18 +485,24 @@ export function createLaneFeed(
       return failLane(part, now);
     }
     const sent = part.again ? [] : part.recs;
-    lane.fails = 0;
-    lane.until = 0;
+    const fails = lane.fails;
+    Object.assign(lane, { fails: 0, until: 0, heard: failedPosts });
     counts.sent += sent.length;
     counts.applied += Number(a.applied) || 0;
     if (a.held === false) {
       counts.unheld++;
       store?.took([...lane.held, ...sent]);
-      Object.assign(lane, { held: [], heldAt: 0, life: '', at: 0, kept: 0 });
+      Object.assign(lane, { held: [], heldAt: 0, life: '', at: 0, kept: 0, resentTo: 0 });
       return forget(lane);
     }
-    const life = typeof a.life === 'string' ? a.life : '';
-    const at = Number.isSafeInteger(a.at) ? a.at : 0;
+    // a home that answers no sequence is an old relay's, and stored what it applied
+    if (!Number.isSafeInteger(a.at)) {
+      store?.took(sent);
+      return oldHome(lane, now);
+    }
+    // a name past the law would make the seal refuse every post that carries the lane
+    const life = typeof a.life === 'string' && GS_EV_LIFE_RE.test(a.life) ? a.life : '';
+    const at = a.at;
     const kept = Number.isSafeInteger(a.kept) ? a.kept : 0;
     // a copy checked out afresh was read off the save, which already holds what the last copy applied
     let held = lane.held;
@@ -422,22 +513,33 @@ export function createLaneFeed(
     Object.assign(lane, { life, at, kept });
     const all = held.concat(sent);
     if (a.gap) {
-      // the home came back from storage behind the mark: what it lost goes again first, in order
+      // the home came back from storage behind the mark: what it lost goes again first, in order, and the post that
+      // carries the last of it asks a store, so a home that goes again soon loses no more
       const back = all.filter((r) => r.s > at);
       store?.took(all.filter((r) => r.s <= at));
       Object.assign(lane, { held: [], heldAt: 0 });
       if (back.length) {
-        lane.q.unshift(...back);
-        lane.since = now - waitMs;
-        unsent += back.length;
-        counts.resent += back.length;
+        requeue(lane, back, now);
+        lane.resentTo = Math.max(lane.resentTo, back[back.length - 1].s);
       }
       return;
     }
+    if (part.resent) lane.resentTo = 0;
     const still = all.filter((r) => r.s > kept && r.s <= at);
     store?.took(all.filter((r) => r.s <= kept || r.s > at));
     lane.heldAt = !still.length ? 0 : held.length ? lane.heldAt : now;
     lane.held = still;
+    // a store asked and not made: the lane waits out its backoff before it asks again
+    if (part.keep && still.length) {
+      lane.fails = fails + 1;
+      lane.until = now + backoff(lane.fails);
+      flushing?.add(lane);
+      unkept++;
+      if (now - said.keep >= SAID_MS) {
+        said.keep = now;
+        log(`${spec.name}: ${unkept} store asks to ${spec.far} were answered with no store; each lane waits and asks again`);
+      }
+    }
     forget(lane);
   };
 
@@ -455,7 +557,6 @@ export function createLaneFeed(
   if (store?.pending.length) {
     for (const rec of store.pending) admit(rec, true);
     log(`${spec.name}: ${store.pending.length} ${spec.noun} left by the last run go first`);
-    trim();
     arm(nowMs() + waitMs);
   }
 

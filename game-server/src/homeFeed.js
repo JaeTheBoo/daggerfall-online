@@ -12,6 +12,8 @@ import { openFeedLog } from './feedLog.js';
 
 /** How many sequences one write of the log's mark keeps: a restart starts past the block it was in. */
 export const HOME_SEQ_BLOCK = 10_000;
+/** The most events waiting to go past those owed (laneFeed.js trim): 1.5k seats' events for a minute, and more. */
+export const HOME_FEED_QUEUE_MAX = 100_000;
 
 const { subtle: defaultSubtle } = globalThis.crypto;
 
@@ -76,7 +78,7 @@ export function createHomeFeed(options) {
     report: (c, now) =>
       `home feed: taken ${c.taken} sent ${c.sent} applied ${c.applied} unheld ${c.unheld} waiting ${now.waiting} held ${now.holding} failing ${now.failing} dropped ${c.dropped + c.stale} bad ${c.bad + c.rejected} no character ${c.unseated}`,
   };
-  return { ...createLaneFeed(spec, options), producer };
+  return { ...createLaneFeed(spec, { ...options, queueMax: options.queueMax ?? HOME_FEED_QUEUE_MAX }), producer };
 }
 
 /**

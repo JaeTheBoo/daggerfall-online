@@ -158,7 +158,7 @@ signed over `gs-grant1`, so neither passes for the other.
 
 | Answer | Why |
 | --- | --- |
-| 200 `{ ok, homes, bad, r }` | A batch with marks. `r` answers each home by its character: `{ ok, applied, life, at, kept }`, `kept` the last sequence its stored copy holds, `held: false` with no character held, `gap` for a copy behind the mark, or `{ ok: false }` when the home did not answer within 5 seconds. |
+| 200 `{ ok, homes, bad, r }` | A batch with marks. `r` answers each home by its character: `{ ok, applied, life, at, kept }`, `kept` the last sequence its copy held when the door last stored it or the home read it, `held: false` with no character held, `gap` for a copy behind the mark, or `{ ok: false }` when the home did not answer within 5 seconds. |
 | 200 `{ ok, homes, applied, unheld, bad }` | A batch with no marks: every home named took its events. `unheld`: homes that hold no character. `bad`: events that are none. |
 | 400 `gs-shape` | Not a batch, or its sequences do not rise. |
 | 403 `gs-signature`, `gs-stale` | A signature that fails, or a batch signed more than 10 minutes away. `gs-stale` gives the relay's `now`. |
@@ -206,15 +206,25 @@ the events for the homes (`game-server/src/laneFeed.js` `createLaneFeed`). Each 
 under `GS_FEED_DIR`: `grants.log` and `homes.log` (`game-server/src/feedLog.js`). A record is written before its first
 send. A mark in `<file>.at` moves past every record up to the oldest still owed. A record done ahead of an older one
 is written as a line `{ x }`, so a start sends it no more. At a start, what the file still owes goes first. The file
-is written again when nothing is owed, or when it reaches 4,096 lines and four times what is owed. A disk that fails
-is said once, and the feed goes on in memory.
+is emptied when nothing is owed. At 4,096 lines and four times what is owed, it is written afresh beside the old,
+`FEED_LOG_STEP_BYTES` (32 KiB) a step, each step after what waits on the thread, and renamed into place. A disk that
+fails is said once, and the feed goes on in memory.
 
 **A lane for each character.** The home feed keeps each character's events apart. A lane has one post out at a time, so
 its home gets its events in order, and up to `LANE_POSTS_MAX` (4) posts are out at once. A home that fails waits out its
 own backoff and goes again in a post with the other failing ones, while every other lane goes on, during a drain as
-well. A lane holds what its home applied and has not stored. It asks the home to store, `keep` 1 in its mark, once it
-holds `LANE_HOLD_MAX` (60) events or has held one for `LANE_HOLD_MS` (a minute), and at the drain. A record leaves the
-file once its home stored it, held no character, or the relay refused it.
+well. A home that answers slowly, within the door's 5 seconds, holds its post until it does. A lane holds what its
+home applied and has not stored. It asks the home to store, `keep` 1 in its mark, once it holds `LANE_HOLD_MAX` (60)
+events or has held one for `LANE_HOLD_MS` (a minute), at the drain, and with what a gap sent again. A store ask
+answered with no store waits out the lane's backoff.
+
+**What leaves the file.** A record leaves it once its home stored it or did not apply it, read a new copy off the save
+or held no character, and once the relay refused it or the queue's bound dropped it. `kept` can lag behind the copy as
+stored, since a checkpoint or a measure stores it too: the lane then holds those events until its next store ask. The
+bound, `HOME_FEED_QUEUE_MAX` (100,000), drops the oldest events not yet sent, down to 95% of it, and never one owed: one
+the last run left, or one a home lost. After a post failed whole, a lane that holds events first sends the oldest alone:
+the relay back may be an older one. An older relay's home stores each event it applies, so what the lane held goes again
+first, and that home applies what is past its sequence.
 
 **Sequences survive a restart.** The home feed keeps its producer and its sequence block in the mark file. It takes
 sequences 10,000 at a time (`HOME_SEQ_BLOCK`), so a restart starts past every sequence the last run could have used.
@@ -292,11 +302,11 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `game-server/src/actPool.js` and `actWorker.js` - the judge's threads: the queue, a stale act, a stuck thread.
 - `game-server/src/actVerdict.js` - one act judged: the save restored, the rule run, and the fields answered.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent.
-- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, and `lootEventOf`.
+- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, its bound and `lootEventOf`.
 - `game-server/src/laneFeed.js` - `createLaneFeed`, the homes' feed's engine: a lane for each character, its mark,
-  the stores it asks for and what it sends again.
+  the stores it asks for, what it sends again, and the bound that drops none owed.
 - `game-server/src/grantFeed.js` - `createFeed`, the grants' feed's engine, and the waits both feeds share.
-- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in.
+- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in, written afresh a step at a time.
 - `tools/ownDigest.mjs` - the measure's digest.
 - `test/net/ownedfields.test.js` - a save read group by group, each event, each difference and its cap, an act's
   change, the modes read from the setting, and the hub's refusal.
@@ -306,16 +316,20 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `test/server/charhome_events.test.js` - over the real vault: the door, an event applied once, a forged batch, the
   measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
   The `own` frame to a socket that asked alone. The copy's stores under `page` before and after the marks, and a
-  home that restarted losing no event. A home that does not answer sent its events again alone, each character's in
-  order.
+  home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
+  alone, each character's in order. An `own` asked while a hello checks out.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, and the events from a room worker.
 - `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
   the door's answer, and the feed off.
+- `test/server/gameserver_lanefeed.test.js` - the lane feed against a relay the test plays: a store ask answered with
+  no store, a restart that owes 45,000 events, the bound's batches, a gap's resend stored, a slow trickle, a home's
+  name past the law, and a relay rolled back.
 - `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a record done ahead of an
-  older one named so no restart sends it, a cut line, the rewrite, a disk that fails, and the grant feed over it.
+  older one named so no restart sends it, a cut line, the rewrite a step at a time with records added and taken
+  meanwhile, a disk that fails, and the grant feed over it.
 - `test/server/gameserver_actjudge.test.js` - each act allowed and refused on a built save, a boot, a shape refused,
   and the door: its key, its bound, a full queue, a stale act and a stuck thread.
 - `test/tooling/owndigest.test.js` - the digest's states, its caps, the door's lines and its command line.
@@ -344,8 +358,9 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
   refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
   server's journal.
-- One home that does not answer makes the door answer 503, and the game server sends the whole batch again. The other
-  homes apply nothing twice, but the batch waits on the slow home.
+- A home that answers slowly, within the door's 5 seconds, holds the other lanes in its post until it does. A batch
+  with no marks waits on it too, and one home that does not answer makes the door answer 503, so the game server
+  sends the whole batch again. The other homes apply nothing twice.
 - A checkout reads a fresh copy and forgets the producers' sequences. An event sent again after the character came
   back applies a second time. Only an event no answer reached is sent again, so this is rare.
 - A difference carries no reason. The page's change log, with a reason for each change, comes with the record's

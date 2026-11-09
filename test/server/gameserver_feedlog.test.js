@@ -5,6 +5,7 @@
 // over it: a restart sends what the last run left.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as nodeFs from 'node:fs';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -48,7 +49,7 @@ test('feed log: what a run held and the far end never took is pending at the nex
   assert.deepEqual(openFeedLog(path, quiet).pending, []);
 });
 
-test('feed log: a record taken out of order waits on those below it for the mark, and a log grown past what is owed is written afresh', (t) => {
+test('feed log: a record taken out of order waits on those below it for the mark, and a log grown past what is owed is written afresh', async (t) => {
   const path = join(dirFor(t), 'grants.log');
   const log = openFeedLog(path, { ...quiet, compactLines: 8 });
   const recs = Array.from({ length: 10 }, (_, i) => rec(i + 1));
@@ -59,8 +60,59 @@ test('feed log: a record taken out of order waits on those below it for the mark
   assert.deepEqual(openFeedLog(path, quiet).pending.map((r) => r.n), recs.map((r) => r.n), 'a restart sends the second again: the far end takes it once');
   log.took(recs.slice(0, 8));
   assert.equal(log.stats().mark, 8);
-  assert.deepEqual(lines(path).map((l) => JSON.parse(l).n), [9, 10], 'ten lines for two owed: written afresh');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(lines(path).map((l) => JSON.parse(l).n), [9, 10], 'ten lines for two owed: written afresh at the next turn');
   assert.deepEqual(openFeedLog(path, quiet).pending, [recs[8], recs[9]]);
+});
+
+test('feed log: a big log is written afresh a step at a time beside the old, and what came and went meanwhile is kept right', (t) => {
+  const path = join(dirFor(t), 'homes.log');
+  /** @type {number[]} */
+  const writes = [];
+  const fs = {
+    ...nodeFs,
+    appendFileSync: (/** @type {string} */ p, /** @type {string} */ text) => {
+      if (p.endsWith('homes.log.tmp')) writes.push(Buffer.byteLength(text));
+      return nodeFs.appendFileSync(p, text);
+    },
+  };
+  /** @type {(() => void)[]} */
+  const turns = [];
+  const STEP = 1024;
+  const log = openFeedLog(path, { ...quiet, fs, compactLines: 64, stepBytes: STEP, defer: (fn) => turns.push(fn) });
+  const recs = Array.from({ length: 400 }, (_, i) => rec(i + 1));
+  for (const r of recs) log.add(r);
+  log.flush();
+  // three quarters taken: four lines for each owed, so the log is written afresh, and its first step waits its turn
+  log.took(recs.slice(0, 300));
+  assert.equal(log.stats().compacting, true);
+  assert.deepEqual(writes, [], 'the call that begins it writes none of it');
+  assert.equal(turns.length, 1, 'the first step waits its turn');
+  /** @type {() => void} */ (turns.shift())();
+  assert.equal(turns.length, 1, 'and so does the next');
+  // meanwhile one comes and is written to the old log, one the walk passed is taken, and one it has not reached
+  const late = rec(401);
+  log.add(late);
+  log.flush();
+  log.took([recs[310], recs[398]]);
+  while (turns.length) /** @type {() => void} */ (turns.shift())();
+  assert.equal(log.stats().compacting, false);
+  assert.ok(writes.length >= 3 && writes.every((n) => n <= STEP + 64), `steps of ${writes.join(', ')} bytes`);
+  const owed = [...recs.slice(300).filter((r) => r.n !== 311 && r.n !== 399), late];
+  assert.deepEqual(openFeedLog(path, quiet).pending, owed, 'a restart sends what is owed, once each, and nothing taken');
+  assert.equal(lines(path).length, owed.length + 2, 'written afresh: what is owed, the one taken after the walk wrote it, and a line naming it');
+  assert.deepEqual(JSON.parse(lines(path).at(-1)), { x: [311, 399] });
+  // a log all taken while it is written afresh is emptied at once, and the steps left do nothing
+  const more = Array.from({ length: 300 }, (_, i) => rec(500 + i));
+  for (const r of more) log.add(r);
+  log.flush();
+  log.took([...recs.slice(300), late]);
+  log.took(more.slice(0, 250));
+  assert.equal(log.stats().compacting, true);
+  log.took(more.slice(250));
+  assert.deepEqual([log.stats().owed, log.stats().compacting], [0, false]);
+  while (turns.length) /** @type {() => void} */ (turns.shift())();
+  assert.deepEqual(lines(path), [], 'all taken: the log is empty');
 });
 
 test('feed log: a record taken while one below it is owed is named in a line at the next write, so a restart sends it no more', (t) => {

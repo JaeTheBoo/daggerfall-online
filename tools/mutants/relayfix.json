@@ -173,5 +173,110 @@
     "old": "  if (refused) {",
     "new": "  if (false) {",
     "tests": ["test/server/relaybox.test.js"]
+  },
+  {
+    "name": "RELAYFIX-unmade-store-asked-again-at-once",
+    "file": "game-server/src/laneFeed.js",
+    "old": "    if (part.keep && still.length) {",
+    "new": "    if (false) {",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-unnamed-store-ask-posts-again-at-once",
+    "file": "game-server/src/laneFeed.js",
+    "old": "        else failLane(part, now);",
+    "new": "",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-last-runs-records-trimmed",
+    "file": "game-server/src/laneFeed.js",
+    "old": "    if (stored) {",
+    "new": "    if (false) {",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-home-feed-bound-unraised",
+    "file": "game-server/src/homeFeed.js",
+    "old": "queueMax: options.queueMax ?? HOME_FEED_QUEUE_MAX",
+    "new": "queueMax: options.queueMax",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-bound-drops-one-a-pass",
+    "file": "game-server/src/laneFeed.js",
+    "old": "const TRIM_TO = 0.95;",
+    "new": "const TRIM_TO = 1;",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-gap-resend-asks-no-store",
+    "file": "game-server/src/laneFeed.js",
+    "old": "keepDue(lane, now) || resent ||",
+    "new": "keepDue(lane, now) ||",
+    "tests": ["test/server/gameserver_lanefeed.test.js", "test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-home-name-unchecked",
+    "file": "game-server/src/laneFeed.js",
+    "old": "typeof a.life === 'string' && GS_EV_LIFE_RE.test(a.life) ? a.life : ''",
+    "new": "typeof a.life === 'string' ? a.life : ''",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-rollback-takes-what-lanes-held",
+    "file": "game-server/src/laneFeed.js",
+    "old": "    if (back.length) requeue(lane, back, now);",
+    "new": "    store?.took(back);",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-rollback-reaches-only-the-post",
+    "file": "game-server/src/laneFeed.js",
+    "old": "for (const lane of lanes.values()) if (!lane.out) oldHome(lane, now);",
+    "new": "for (const part of parts) oldHome(part.lane, now);",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-failed-post-sends-no-probe",
+    "file": "game-server/src/laneFeed.js",
+    "old": "const probe = lane.held.length > 0 && lane.heard < failedPosts;",
+    "new": "const probe = false;",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-hold-clock-restarts-each-answer",
+    "file": "game-server/src/laneFeed.js",
+    "old": "lane.heldAt = !still.length ? 0 : held.length ? lane.heldAt : now;",
+    "new": "lane.heldAt = !still.length ? 0 : now;",
+    "tests": ["test/server/gameserver_lanefeed.test.js"]
+  },
+  {
+    "name": "RELAYFIX-log-written-afresh-at-once",
+    "file": "game-server/src/feedLog.js",
+    "old": "    while (text.length < stepBytes) {",
+    "new": "    for (;;) {",
+    "tests": ["test/server/gameserver_feedlog.test.js"]
+  },
+  {
+    "name": "RELAYFIX-log-rewrite-begins-in-the-call",
+    "file": "game-server/src/feedLog.js",
+    "old": "    defer(() => step(mine));",
+    "new": "    step(mine);",
+    "tests": ["test/server/gameserver_feedlog.test.js"]
+  },
+  {
+    "name": "RELAYFIX-log-rewrite-forgets-what-went-meanwhile",
+    "file": "game-server/src/feedLog.js",
+    "old": "      run?.taken.push(n);",
+    "new": "",
+    "tests": ["test/server/gameserver_feedlog.test.js"]
+  },
+  {
+    "name": "RELAYFIX-log-rewrite-outlives-its-emptying",
+    "file": "game-server/src/feedLog.js",
+    "old": "    if (run !== mine) return;",
+    "new": "",
+    "tests": ["test/server/gameserver_feedlog.test.js"]
   }
 ]
