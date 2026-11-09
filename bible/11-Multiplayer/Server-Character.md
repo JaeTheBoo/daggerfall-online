@@ -385,6 +385,10 @@ every deed and the ship crossed (`crossDeeds`) and the held clock takes the mark
 crossed house and ship stay usable, and their sale pays nothing. Decor placed before the crossing refunds nothing:
 the boot sets `sceneDecorPaid` empty.
 
+**Marks sold at the Bank** (`server-account/src/marks.js` `exchangeMarks`, `src/net/marksBook.js`). A realm
+character's sale is a lent act: the service burns the Marks and pays the record's Empire account in one batch. The
+page credits its own account as the act lands, never on a repeat, so a replayed sale pays once.
+
 **An order's house** (`src/scenes/orderHouseHost.js`, `server-account/src/homes.js` `holdDeed`). Through a home
 the Seneschal's grant is a lent act. The service holds the building and writes the deed into the record in the same
 batch (`deedIntoSave` in `src/net/homeLaw.js`). The order's flag waits for that answer, so a refused grant leaves it
@@ -970,7 +974,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **An order's house is granted on the page's word.** The order's rank and flag are guild membership, the page's
   until guilds move to the server. The service holds the building and writes the deed, but it does not check the rank.
 - **The page's other gold moves** (a shop, a fine, a quest's reward) are not acts yet. A credit to an account outside
-  a bank act, such as a sale paid into the bank, is overwritten by the home's accounts.
+  a bank act is overwritten by the home's accounts, unless the service paid it into the record as well.
+- **A Marks sale kept unanswered from before this law** settles as a repeat: the record never took its gold, and the
+  page's credit through a home is overwritten.
 - **A yard's purchase** has no act yet, and `sceneDecorPaid` has no writer: decor bought now refunds nothing.
 - **The world's cells are not told as seats**, so a ship act on the open map answers `again`.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's

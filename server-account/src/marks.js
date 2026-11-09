@@ -48,6 +48,9 @@
 // EVERY CLOCK IS AN ARGUMENT, as in accounts.js.
 // ═══════════════════════════════════════════════════════════════════
 import { accountKind, displayName, overRate } from './accounts.js';
+import { realmActFirst, prepareRealmRecord, mustChange, dropIfUnnamed, recordMovedOf, dropObjects } from './realm.js';   // a sale paid into a realm record
+import { creditSave } from '../../src/net/realm/realmGoldLaw.js';
+import { regionOk } from '../../src/net/nodeLaw.js';
 import { isDeveloper } from './titles.js';
 import { guildActorOf, guildKeepsSql } from './guilds.js';
 import {
@@ -416,13 +419,17 @@ export async function marksCardOf(ctx, player, env) {
 // ─── THE BANK: MARKS FOR GOLD, NEVER GOLD FOR MARKS ─────────────────
 
 /**
- * SELL MARKS TO THE BANK OF THE EMPIRE: `marks` burnt, `gold` = marks x 8 for the client to put in the purse, at most
- * 300 Marks a UTC day. The gold is the save's (it always is); the service's part is the burn and its cap.
+ * SELL MARKS TO THE BANK OF THE EMPIRE: `marks` burnt, `gold` = marks x 8, at most 300 Marks a UTC day. With no realm
+ * record the gold is the client's to put in its account. Through a realm character's record (`realm`, its `character`
+ * and the bank's `region`) the record takes the gold in the same batch as the burn, asked first as every realm act is.
  */
-export async function exchangeMarks(ctx, player, env, { marks, rid } = {}) {
+export async function exchangeMarks(ctx, player, env, { marks, rid, character = null, realm = null, region = null } = {}) {
   const { db, nowS } = ctx;
   const refused = whoAsks(player, rid);
   if (refused) return refused;
+  const side = realm == null ? null : await realmActFirst(db, player.id, character, realm);
+  if (side?.error) return side;
+  if (side && !side.at) return { error: 'realm-only' };
   const day = utcDay(nowS);
   // AUDIT 28 M9: every answer says today's sales, so "Sold today" moves with the sale
   const sold = async () => (await todayOf(db, player.id, day)).exchanged;
@@ -433,18 +440,32 @@ export async function exchangeMarks(ctx, player, env, { marks, rid } = {}) {
   const closed = shut(player, env);
   if (closed) return closed;
   if (!marksAmountOk(marks, MARKS_BANK.perDay)) return { error: 'bad-marks' };
+  if (side && !regionOk(region)) return { error: 'bad-region' };
   if (await overRate(ctx, `marks:${player.id}`, MARKS_OPS_MAX, MARKS_OPS_WINDOW_S)) return { error: 'marks-rate' };
-  const made = await decide(db.prepare(`${INSERT_LINE}
+  const burn = db.prepare(`${INSERT_LINE}
     SELECT 'account', ?1, 'burn', NULL, 'exchange', ?2, ?3, ?4, ?1, NULL, ?5
     WHERE COALESCE((SELECT balance FROM marks WHERE account = ?1), 0) >= ?2
       AND COALESCE((SELECT SUM(amount) FROM marks_ledger WHERE src_id = ?1 AND kind = 'exchange' AND day = ?3), 0) + ?2 <= ?6`)
-    .bind(player.id, marks, day, nowS, rid, MARKS_BANK.perDay));
+    .bind(player.id, marks, day, nowS, rid, MARKS_BANK.perDay);
+  const gold = exchangeGold(marks);
+  let prep = null;
+  if (side) {
+    prep = await prepareRealmRecord(ctx, player.id, side.at, (save) => (creditSave(save, gold, { bank: region }) ? null : 'bad-gold'));
+    if (prep.error) return prep;
+  }
+  const made = prep ? await db.batch([...prep.steps, burn, mustChange(db)]).then(() => true, () => false) : await decide(burn);
+  if (prep && !made) {
+    await dropIfUnnamed(db, ctx.bucket, player.id, side.at.id, prep.key);
+    const moved = await recordMovedOf(db, player.id, side.at);
+    if (moved) return moved;
+  }
   if (!made) {
     const again = await lineOf(db, player.id, rid);
     if (again) return repeat(again);   // the same request, racing itself - or an id another act already took, which is never a sale
     return { error: (await sold()) + marks > MARKS_BANK.perDay ? 'marks-bank-cap' : 'marks-short' };
   }
-  return { ok: true, marks, gold: exchangeGold(marks), balance: await balanceOf(db, player.id), exchangedToday: await sold() };
+  if (prep) await dropObjects(ctx.bucket, [prep.prev]);
+  return { ok: true, marks, gold, balance: await balanceOf(db, player.id), exchangedToday: await sold(), ...(prep ? { realm: { seq: prep.seq } } : {}) };
 }
 
 // ─── A GUILD'S MARKS TREASURY ───────────────────────────────────────

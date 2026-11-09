@@ -205,5 +205,95 @@
     "tests": [
       "test/systems/legacy/pr7a_inherit_lent.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-record-unpaid",
+    "file": "server-account/src/marks.js",
+    "old": "(save) => (creditSave(save, gold, { bank: region }) ? null : 'bad-gold')",
+    "new": "() => null",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-burn-unguarded",
+    "file": "server-account/src/marks.js",
+    "old": "db.batch([...prep.steps, burn, mustChange(db)])",
+    "new": "db.batch([...prep.steps, burn])",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-record-asked-after-the-line",
+    "file": "server-account/src/marks.js",
+    "old": "  if (side?.error) return side;\n  if (side && !side.at)",
+    "new": "  if (side && !side.at)",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-region-unread",
+    "file": "server-account/src/marks.js",
+    "old": "  if (side && !regionOk(region)) return { error: 'bad-region' };",
+    "new": "",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-route-unsaid",
+    "file": "server-account/src/index.js",
+    "old": "        if (r.error === 'seq') return json({ error: 'seq', seq: r.seq }, 409, origin);   // a sale through a home: where its record stands",
+    "new": "",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-credit-on-a-repeat",
+    "file": "src/net/marksBook.js",
+    "old": "          if (!a?.data?.repeat) pay(a);",
+    "new": "          pay(a);",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-sale-asked-without-the-record",
+    "file": "src/net/marksBook.js",
+    "old": "    if (realm) {\n      return realm.act({",
+    "new": "    if (false) {\n      return realm.act({",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-kept-record-sale-paid-again",
+    "file": "src/net/marksBook.js",
+    "old": "    if (r?.ok && !(sale.lent && r.data?.repeat)) pay(r);",
+    "new": "    if (r?.ok) pay(r);",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-sale-kept-unmarked",
+    "file": "src/net/marksBook.js",
+    "old": "...(realm ? { lent: true } : {}),",
+    "new": "...{},",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-host-sells-without-the-record",
+    "file": "src/scenes/world.js",
+    "old": "      realm: realmSession ? { act: (o) => realmGoldAct({ ...o, session: realmSession, checkpoint: () => onlineCheckpoint() }) } : null,   // a sale the record takes with the burn",
+    "new": "      realm: null,",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
   }
 ]

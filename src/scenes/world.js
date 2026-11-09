@@ -2036,6 +2036,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // (a sale whose answer was lost is kept and settled), a guild's Marks moved (net/marksBook.js). Online only.
   const marksBook = params.has('online')
     ? createMarksBook({ door: accountMarks({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), store: { get: (k) => _spoilsStore.get(k), set: (k, v) => _spoilsStore.set(k, v) }, character: () => characterIdOf(playerEntity),   // AUDIT WB A6's one store, reached at bank time (it is made below)
+      realm: realmSession ? { act: (o) => realmGoldAct({ ...o, session: realmSession, checkpoint: () => onlineCheckpoint() }) } : null,   // a sale the record takes with the burn
       nowMs: () => Date.now() + _sharedOffsetMs })   // SILVER-FINDS: the day's finds counted by the shared clock
     : null;
   // NOTICE1 (PROF0 10.1): this device's Notice Boards - each town's board read through a minute's cache, what has been

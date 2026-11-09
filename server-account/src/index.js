@@ -2106,7 +2106,7 @@ const service = {
         if (request.method !== 'POST') return no('method', 405, origin);
         const act = {
           '/v1/marks/balance': () => marksOf(ctx, who.player, env),
-          '/v1/marks/exchange': () => exchangeMarks(ctx, who.player, env, body),
+          '/v1/marks/exchange': () => exchangeMarks({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // a realm record's sale: its record in R2
           '/v1/marks/find': () => findMarks(ctx, who.player, env, body),   // SILVER-FINDS: a loot find
           '/v1/marks/guild/deposit': () => depositGuildMarks(ctx, who.player, env, body),
           '/v1/marks/guild/withdraw': () => withdrawGuildMarks(ctx, who.player, env, body),
@@ -2115,6 +2115,7 @@ const service = {
         if (!act) return no('not-found', 404, origin);
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a find
+        if (r.error === 'seq') return json({ error: 'seq', seq: r.seq }, 409, origin);   // a sale through a home: where its record stands
         return 'error' in r ? no(r.error, MARKS_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
       }
 

@@ -2415,7 +2415,7 @@ export function accountMarks({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   return {
     account: () => storedSession(storage)?.id ?? null,
     balance: () => post('/v1/marks/balance', {}),
-    exchange: (marks, rid) => post('/v1/marks/exchange', { marks, rid }),
+    exchange: (marks, rid, lent = null) => post('/v1/marks/exchange', { marks, rid, ...(lent ?? {}) }),   // lent: { character, realm, region }, a sale the record takes
     guildDeposit: (character, marks, rid) => post('/v1/marks/guild/deposit', { character, marks, rid }),
     guildWithdraw: (character, marks, rid) => post('/v1/marks/guild/withdraw', { character, marks, rid }),
     report: () => post('/v1/marks/report', {}),
