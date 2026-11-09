@@ -2507,5 +2507,287 @@
     "tests": [
       "test/server/gameserver_savedward.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-read-pack-unread",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  let moved = read.pack !== now.pack;",
+    "new": "  let moved = false;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-second-move-forgets",
+    "file": "src/net/realm/ownRead.js",
+    "old": "    if (read.ch[s]?.at !== null) read.ch[s] = { was, at: null };",
+    "new": "    read.ch[s] = { was, at: null };",
+    "tests": [
+      "test/net/ownread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-mastery-unread",
+    "file": "src/net/realm/ownRead.js",
+    "old": "const heldAt = (read, s) => [read.val[s] ?? 0, read.ma.includes(s) ? 1 : 0];",
+    "new": "const heldAt = (read, s) => [read.val[s] ?? 0, 0];",
+    "tests": [
+      "test/net/ownread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-seen-settles-nothing",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  for (const c of Object.values(read.ch)) if (c.at === null) c.at = /** @type {number} */ (at);",
+    "new": "  void at;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js",
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-seen-keeps-asking",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  read.rr = false;",
+    "new": "  void read;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js",
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-loose-weighs",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (!read || read.loose || !Array.isArray(w)) return true;",
+    "new": "  if (!read || !Array.isArray(w)) return true;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-slack-none",
+    "file": "src/net/realm/ownRead.js",
+    "old": "    const either = at === null || Math.abs(sent - at) <= OWN_READ_SLACK_MS;",
+    "new": "    const either = at === null;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-either-never",
+    "file": "src/net/realm/ownRead.js",
+    "old": "    takes = either ? takes || same(w, c.was) : same(w, sent < /** @type {number} */ (at) ? c.was : is);",
+    "new": "    takes = either ? takes : same(w, sent < /** @type {number} */ (at) ? c.was : is);",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-before-unread",
+    "file": "src/net/realm/ownRead.js",
+    "old": "    takes = either ? takes || same(w, c.was) : same(w, sent < /** @type {number} */ (at) ? c.was : is);",
+    "new": "    takes = either ? takes || same(w, c.was) : same(w, is);",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-drop-asks-nothing",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (!takes) read.rr = true;",
+    "new": "  void takes;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-applyown-read-unread",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "    for (const [s, n] of Object.entries(ownUsesOf(own, read ? weighedRight(read, ev) : ev, nowMs))) {",
+    "new": "    for (const [s, n] of Object.entries(ownUsesOf(own, ev, nowMs))) {",
+    "tests": [
+      "test/net/ownread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-read-not-passed",
+    "file": "server/src/characterHome.js",
+    "old": "        if (seatEventTakes(o, ev)) applyOwn(o.own, ev, undefined, o.read);",
+    "new": "        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-rr-unsaid",
+    "file": "server/src/characterHome.js",
+    "old": "      const rr = o.read?.rr && o.seat ? { rr: o.seat.n } : {};",
+    "new": "      const rr = {};",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-read-once-ever",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!o || typeof h.save !== 'string' || (this.readAt?.o === o && this.readAt.text === h.save)) return;",
+    "new": "    if (!o || typeof h.save !== 'string' || this.readAt?.o === o) return;",
+    "tests": [
+      "test/server/charhome_events.test.js",
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-read-unsettled",
+    "file": "server/src/characterHome.js",
+    "old": "      ownReadSeen(h.owned.read, seat.at);",
+    "new": "      void seat;",
+    "tests": [
+      "test/server/charhome_events.test.js",
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-read-unmoved-at-seat",
+    "file": "server/src/characterHome.js",
+    "old": "    if (named) {\n      this._readNow(h);",
+    "new": "    if (named) {",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-loose-init",
+    "file": "server/src/characterHome.js",
+    "old": "    else o.read = { ...now, rr: true, loose: true };",
+    "new": "    else o.read = now;",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-no-flush",
+    "file": "game-server/src/seatReread.js",
+    "old": "  sendUses(seat, clock(), true);",
+    "new": "  void sendUses;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-held-lost",
+    "file": "game-server/src/seatReread.js",
+    "old": "  heldTallied(seat, clock());",
+    "new": "  void heldTallied;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-other-nonce",
+    "file": "game-server/src/seatReread.js",
+    "old": "  if (!e || seat.left || seat.nonce !== nonce || seat.sheetFrom !== 'record' || e.reading || typeof seatOf?.reread !== 'function') return false;",
+    "new": "  if (!e || seat.left || seat.sheetFrom !== 'record' || e.reading || typeof seatOf?.reread !== 'function') return false;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-twice",
+    "file": "game-server/src/seatReread.js",
+    "old": "  if (!e || seat.left || seat.nonce !== nonce || seat.sheetFrom !== 'record' || e.reading || typeof seatOf?.reread !== 'function') return false;",
+    "new": "  if (!e || seat.left || seat.nonce !== nonce || seat.sheetFrom !== 'record' || typeof seatOf?.reread !== 'function') return false;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-sheet-kept",
+    "file": "game-server/src/seatReread.js",
+    "old": "    seat.sheet = sheet;",
+    "new": "    void sheet;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-no-hold",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if ((seat.sheetFrom !== 'record' || e.reading) && !seat.left) {",
+    "new": "  if (seat.sheetFrom !== 'record' && !seat.left) {",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-reread-leave-unsaid",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (e?.held.size) decline(seat, e.reading ? 'uses held while its record was read again' : 'uses held for a record that never stood');",
+    "new": "  if (e?.held.size) decline(seat, 'uses held for a record that never stood');",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-feed-answer-unheard",
+    "file": "game-server/src/laneFeed.js",
+    "old": "    answered?.(lane.ci, a);",
+    "new": "    void answered;",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-homefeed-rr-unread",
+    "file": "game-server/src/homeFeed.js",
+    "old": "  const answered = reread ? (/** @type {string} */ ci, /** @type {any} */ a) => (seatNonceOk(a?.rr) ? reread(ci, a.rr) : undefined) : null;",
+    "new": "  const answered = null;",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-reread-unposted",
+    "file": "game-server/src/pool.js",
+    "old": "          if (sockets.has(id)) post(REREAD, nonce);",
+    "new": "          void nonce;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-reread-after-leave",
+    "file": "game-server/src/pool.js",
+    "old": "          if (sockets.has(id)) post(REREAD, nonce);",
+    "new": "          post(REREAD, nonce);",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-characters-reread-unrouted",
+    "file": "game-server/src/rooms.js",
+    "old": "    this.held.get(ci)?.reread?.(nonce);",
+    "new": "    void nonce;",
+    "tests": [
+      "test/server/gameserver_reread.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-source-reread-forgets-kept",
+    "file": "game-server/src/character.js",
+    "old": "    homeUrl && passKey ? fromHome(null, ci, records.get(ci) ?? null, nonce, account) : Promise.resolve(null);",
+    "new": "    homeUrl && passKey ? fromHome(null, ci, null, nonce, account) : Promise.resolve(null);",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
   }
 ]

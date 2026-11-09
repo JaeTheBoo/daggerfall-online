@@ -162,7 +162,7 @@ export function carryLeave(/** @type {Map<string, any>} */ store, /** @type {str
  */
 export function openSeatEvents(seat, onEvent, store = null) {
   const carry = onEvent && seat.ci ? carriesOf(seat, store) : null;
-  seat.events = carry ? { onEvent, uses: new Map(), at: new Map(), sw: 0, sentMs: -Infinity, carry, tally: carry.tally, held: new Map(), joined: false, out: null, declined: new Set() } : null;
+  seat.events = carry ? { onEvent, uses: new Map(), at: new Map(), sw: 0, sentMs: -Infinity, carry, tally: carry.tally, held: new Map(), joined: false, out: null, declined: new Set(), reading: false } : null;
 }
 
 /** The seat earns no credit for `why`: said once a seat, and never refused. */
@@ -199,7 +199,7 @@ const weighedAt = (/** @type {any} */ e, /** @type {number} */ skill) => [Math.m
 export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n = 1, movement = false, nowMs = performance.now()) {
   const e = seat?.events;
   if (!e || !(n > 0)) return 0;
-  if (seat.sheetFrom !== 'record' && !seat.left) {
+  if ((seat.sheetFrom !== 'record' || e.reading) && !seat.left) {
     hold(e, skill, n, movement);
     return 0;
   }
@@ -341,6 +341,13 @@ export function seatJoined(/** @type {any} */ seat, nowMs = performance.now()) {
   if (!e || e.joined || seat.left || seat.sheetFrom !== 'record') return;
   e.joined = true;
   e.onEvent({ ci: seat.ci, k: 'join', n: seat.nonce });
+  heldTallied(seat, nowMs);
+}
+
+/** The uses the seat held, weighed on the sheet it stands on now. */
+export function heldTallied(/** @type {any} */ seat, nowMs = performance.now()) {
+  const e = seat?.events;
+  if (!e?.held.size) return;
   const held = [...e.held];
   e.held.clear();
   for (const [skill, h] of held) tallyUse(seat, skill, h.n, h.movement, nowMs);
@@ -357,7 +364,7 @@ export function carryLetGo(/** @type {any} */ seat) {
 /** The seat left: its home hears it no longer plays the character, after its last uses. Uses still held go unsent. */
 export function seatLeft(/** @type {any} */ seat) {
   const e = seat?.events;
-  if (e?.held.size) decline(seat, 'uses held for a record that never stood');
+  if (e?.held.size) decline(seat, e.reading ? 'uses held while its record was read again' : 'uses held for a record that never stood');
   e?.held.clear();
   carryLetGo(seat);
   if (!e?.joined) return;

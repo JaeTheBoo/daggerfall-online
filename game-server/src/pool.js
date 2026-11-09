@@ -11,11 +11,15 @@ import { REPORT_MS } from './tick.js';
 import { KeptRooms } from './roomKeep.js';
 import { carryKeyOf, CARRIES_MAX } from './seatEvents.js';
 
-/** The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, and its measured round trip. */
+/**
+ * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, and its
+ * home's ask to read its record again.
+ */
 export const JOIN = 1;
 export const FRAME = 2;
 export const LEAVE = 3;
 export const LAG = 4;
+export const REREAD = 5;
 /** A worker-to-main entry with this code is a frame to send; any other code closes the socket. */
 export const SENT = 0;
 /** What a seat is closed with when its worker dies: the standard "service restart", which the client retries. */
@@ -276,6 +280,9 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
         },
         lag: (ms) => {
           if (sockets.has(id)) post(LAG, ms);
+        },
+        reread: (/** @type {string} */ nonce) => {
+          if (sockets.has(id)) post(REREAD, nonce);
         },
       };
     },

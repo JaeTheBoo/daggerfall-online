@@ -406,7 +406,8 @@ each hand or none. A room gathers the credits by character, each with its target
 once a `REFEREE_SEND_MS`, marked `r` 1. The home weighs each credit as the page's `skillUseGain` does: whole below
 100, and past 100 by its target's level against the copy's value and mastery. A spell earns none.
 
-**What a use does.** The home adds it to the copy's uses. Nothing on the server raises a skill yet: the page still
+**What a use does.** The home adds it to the copy's uses, when it was weighed at what its skill held then (The read,
+below). Nothing on the server raises a skill yet: the page still
 raises its own, and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
 only the server counts in a served room (`OWN_UNMEASURED_USES`). The counts stand on served rooms: the relay's
 `GAME_SERVER_FOES` must send the dungeons to this server, and the beta's deploy stops when the two disagree
@@ -471,6 +472,18 @@ take the token. A home names its save by the first 16 bytes of its SHA-256, and 
 `GS_PASS_KEY`. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
 it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
+
+**The read.** A home keeps what its seats read off the save it holds (`src/net/realm/ownRead.js`): each skill's
+value and mastery, and the pack's pieces and counts. It reads each save once, when the feed's events come or a seat
+reads. When a checkpoint or an act moved one of them, its answer to the feed names the seat that plays the copy
+(`rr`). That seat reads its record again (`game-server/src/seatReread.js`), sealed, with no token. Its uses go out
+first, weighed on the old sheet, and those it makes while the read is out wait for the new one. A new sheet also
+counts its rounds afresh (`shots.js`).
+
+**A use weighed off the record.** A moved skill keeps its value before until the seat has read the move. A seat's
+use then lands only at the value its skill held when it was sent (`m`): the value before for one sent before that
+read, the new one after, and either while the seat has not read it. A use at another value is dropped, and its seat
+is asked to read again. So a seat cannot go on weighing its uses on a sheet the record left behind.
 
 ## The feed on disk
 
@@ -605,6 +618,11 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `server/src/gsKin.js` and `src/net/gsKinLaw.js` - the relay's door for the game server's ask about its seats'
   parties, and the ask's seal.
 - `src/net/realm/ownSeats.js` - what a home keeps of the seats that play its character: `seatEventTakes`.
+- `src/net/realm/ownRead.js` - what a home keeps of the save its seats read, a moved skill's value before, and which
+  uses land. `game-server/src/seatReread.js` - a seat's read again, its uses held meanwhile.
+- `test/net/ownread.test.js` - a save's read, a move kept until its seat reads it, and the uses that land.
+- `test/server/gameserver_reread.test.js` - a seat's read again, the uses before it and meanwhile, and the ask's road
+  from the feed through the main thread and the pool.
 - `src/net/gsRecLaw.js` - the seal on the game server's record read. `test/net/gsreclaw.test.js` - a seal under
   another key, over other fields, or past its time names nothing.
 - `server/src/refereeCredit.js` and `src/net/refereeUses.js` - the uses the relay's referees count, and the swing
@@ -625,10 +643,11 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
   The `own` frame to a socket that asked alone. The copy's stores under `page` before and after the marks, and a
   home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
-  alone, each character's in order. An `own` asked while a hello checks out.
+  alone, each character's in order. An `own` asked while a hello checks out. A raise and a pack moved by a
+  checkpoint, the read asked and answered, and a copy kept with no read.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
-  forged names no seat, and a sealed one needs no token.
+  forged names no seat, and a sealed one needs no token. A seat's read again, with no token.
 - `test/server/gameserver_hello.test.js` - one seat a character: a replaced seat leaves at once, though its client
   never answers the close, and reads no frame after.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
@@ -683,8 +702,11 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   (`MENTOR_LEAVE_MS`) and through a fight (`MENTOR_FIGHT_HOLD_MS`), and the server waits for none. It hears of a
   party joined or left at the seat's next ask, up to `KIN_ASK_MS` later. In a room of more than `GS_KIN_NEAR_MAX`
   others, a seat names them in turns, so finding its party can take a few asks.
-- **The sheet the counts read** is the one the seat stood on. A raise or a checkpoint since does not reach it, so a
-  skill mastered since counts whole here and weighed on the page. Each event says what its uses were weighed at.
+- **A moved skill** lands at either value until its seat has read the move, and within `OWN_READ_SLACK_MS` of that
+  read, since the relay holds a read's time to its own clock. A seat whose record a home answers `held: false` reads
+  nothing new and is asked again. With no `GS_PASS_KEY` a seat never reads again, and a moved skill lands at either.
+- **A copy kept with no read** weighs nothing until its seat has read the record once.
+- **The uses a seat makes while its record is read again** are lost when it leaves before the answer.
 - **The carries** (the fractions, the spam counter, the last challenge, the Stealth minute, the swing and jump banks)
   of a seat whose worker died, or did not hand them back in `CARRY_WAIT_MS`, are lost. The character's next seat goes
   on from the carries that seat's join took.

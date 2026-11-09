@@ -297,3 +297,26 @@ test("seat record: a page that knows a seat's nonce cannot name it; a sealed rea
   assert.deepEqual([named.status, named.body.held, named.body.seat], [200, true, '0123456789abcdef'], 'a sealed read needs no token');
   assert.ok(o.seat.at < ahead && o.seat.at <= Date.now(), "a time ahead of the relay's is held to it");
 });
+
+test("seat record: a seat its home asks to read again reads with no token; the same save keeps its record, and a moved skill gives a new one and is read", async () => {
+  const { player, seat, ck, source } = await stood();
+  const save = realSave({ running: 41 });
+  const a = await player('Aldric', save);
+  const { home, ws } = await seat(a);
+  const { seatOf, asked } = source();
+  const account = home.held.player;
+  const N = '0123456789abcdef';
+  const first = await seatOf(await a.tok(), a.character, null, N, account);
+  const saves = asked.saves;
+  assert.equal(await seatOf.reread(a.character, N, account), first.record, 'the same save: the record kept, and no save sent');
+  assert.equal(asked.saves, saves);
+  await ck(home, ws, 1, { ...save, skills: save.skills.map((v, i) => (i === SKILLS.Running ? 42 : v)) });
+  await home._events('0011223344556677', []);
+  assert.equal(home.held.owned.read.rr, true, 'the checkpoint moved Running, and a read is asked');
+  const again = await seatOf.reread(a.character, N, account);
+  assert.notEqual(again, first.record);
+  assert.equal(again.sheet.skills[SKILLS.Running], 42, "the record the home holds now, with the page's raise");
+  assert.equal(home.held.owned.read.rr, false, 'the seat read it: none is asked');
+  assert.equal(home.held.owned.read.ch[SKILLS.Running].was[0], 41);
+  assert.equal(await source({ passKey: null }).seatOf.reread(a.character, N, account), null, 'with no pass key a seat cannot read again');
+});

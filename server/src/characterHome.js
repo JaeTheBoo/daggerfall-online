@@ -11,6 +11,7 @@ import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/n
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
 import { seatEventTakes, seatRead, seatNonceOk } from '../../src/net/realm/ownSeats.js';
+import { ownReadOf, ownReadMoved, ownReadSeen } from '../../src/net/realm/ownRead.js';
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/heldClock.js';
@@ -354,6 +355,8 @@ export class Character {
     this.readers = new WeakMap();
     /** @type {{ text: string, rev: string } | null} the revision of the save the game server last read, hashed once a save */
     this.rev = null;
+    /** @type {{ o: any, text: string } | null} the save the owned copy's read was last moved to (_readNow) */
+    this.readAt = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
     this.fields = { text: null, fields: {} };
     /** the acts of the last minute, and the act from its check until its answer is written, one at a time */
@@ -769,9 +772,10 @@ export class Character {
       const named = !!mark && !o.life;
       if (named) o.life = lifeOf();
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
+      this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
-        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
+        if (seatEventTakes(o, ev)) applyOwn(o.own, ev, undefined, o.read);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
@@ -782,8 +786,24 @@ export class Character {
         this.ownKept = { o, at: { ...o.at } };
       }
       if (fresh.length) this._tellOwn(fresh);
-      return { ok: true, applied: fresh.length, ...where() };
+      // the seat that plays the copy reads the record again once its read moved (src/net/realm/ownRead.js)
+      const rr = o.read?.rr && o.seat ? { rr: o.seat.n } : {};
+      return { ok: true, applied: fresh.length, ...where(), ...rr };
     });
+  }
+
+  /**
+   * The owned copy's read moved to the save the home holds now (src/net/realm/ownRead.js), read once a save. A copy
+   * with none takes the save's as loose and asks its seat to read: that seat may stand on another save.
+   * @param {any} h
+   */
+  _readNow(h) {
+    const o = h?.owned;
+    if (!o || typeof h.save !== 'string' || (this.readAt?.o === o && this.readAt.text === h.save)) return;
+    const now = ownReadOf(ownOf(parsed(h.save)));
+    if (o.read) ownReadMoved(o.read, now);
+    else o.read = { ...now, rr: true, loose: true };
+    this.readAt = { o, text: h.save };
   }
   /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
   _tellOwn(fresh) {
@@ -810,6 +830,11 @@ export class Character {
     if (named && seatRead(h.owned, seat.n, seat.at)) await this._keepOwn();
     const text = h?.save;
     if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
+    // the seat reads the save held now, so each move of its read stands from this read's time
+    if (named) {
+      this._readNow(h);
+      ownReadSeen(h.owned.read, seat.at);
+    }
     const seq = h.seq;
     if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
     const now = this.rev.rev;

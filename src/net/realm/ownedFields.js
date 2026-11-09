@@ -8,6 +8,7 @@ import { possessedItemLists } from '../../systems/item/possessedItems.js';
 import { ledgerKeyOf } from '../../systems/item/itemIds.js';
 import { SEAT_EVENT_KINDS, useMarksValid, seatEventValid } from './ownSeats.js';
 import { ownUsesOf } from './ownUses.js';
+import { ownReadTakes } from './ownRead.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 1;
@@ -170,13 +171,21 @@ export function ownEventValid(ev) {
   return true;
 }
 
+/** A use event with only the skills weighed at what `read` held for them when it was sent (ownRead.js ownReadTakes). */
+function weighedRight(/** @type {import('./ownRead.js').OwnRead} */ read, /** @type {any} */ ev) {
+  if (!record(ev.w)) return ev;
+  const u = Object.fromEntries(Object.entries(ev.u).filter(([s]) => ownReadTakes(read, Number(s), ev.w[s], ev.m)));
+  return Object.keys(u).length === Object.keys(ev.u).length ? ev : { ...ev, u };
+}
+
 /**
  * One event applied to the copy, in place. Answers the groups it changed: a kill or a death changes none, since the
  * save keeps neither. An event that is none changes nothing. Uses go in as ownUses.js draws and weighs them on
- * `nowMs`, the home's clock.
- * @param {Owned} own @param {any} ev @returns {string[]}
+ * `nowMs`, the home's clock. With the read of the save the home holds (`read`, ownRead.js), a skill's uses weighed at
+ * another value or mastery than its skill held when they were sent are dropped.
+ * @param {Owned} own @param {any} ev @param {import('./ownRead.js').OwnRead | null} [read] @returns {string[]}
  */
-export function applyOwn(own, ev, nowMs = Date.now()) {
+export function applyOwn(own, ev, nowMs = Date.now(), read = null) {
   if (!ownEventValid(ev)) return [];
   if (ev.k === 'loot') {
     if (ev.item == null) {
@@ -188,7 +197,7 @@ export function applyOwn(own, ev, nowMs = Date.now()) {
     return ['items'];
   }
   if (ev.k === 'use') {
-    for (const [s, n] of Object.entries(ownUsesOf(own, ev, nowMs))) {
+    for (const [s, n] of Object.entries(ownUsesOf(own, read ? weighedRight(read, ev) : ev, nowMs))) {
       const i = Number(s);
       while (own.skills.uses.length <= i) own.skills.uses.push(0);
       own.skills.uses[i] += n;

@@ -277,7 +277,7 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
     if (first !== LATE) return first;
     return { record: held?.record ?? null, hidden: null, late: asked.then((answer) => (answer === UNREACHED ? null : answer), () => null) };
   };
-  return async (tok, ci, home = null, nonce = null, account = null) => {
+  const source = async (tok, ci, home = null, nonce = null, account = null) => {
     const kept = ci ? records.get(ci) : null;
     if (!homeUrl || !ci) return fromService(tok, ci, home, kept);
     // the pieces taken out of a player's house are the service's alone, so a seat in one asks it beside the home
@@ -286,4 +286,11 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
     if (!record) return beside ?? fromService(tok, ci, home, kept);
     return { record, hidden: beside ? ((await beside)?.hidden ?? null) : null };
   };
+  /**
+   * The home's record again, for a seat it asked to read it (seatReread.js): sealed with the seat's nonce, so it needs
+   * no token. Null with no `passKey`, or when the home holds no save, and the record kept when its save is the same.
+   */
+  source.reread = (/** @type {string} */ ci, /** @type {string} */ nonce, /** @type {string} */ account) =>
+    homeUrl && passKey ? fromHome(null, ci, records.get(ci) ?? null, nonce, account) : Promise.resolve(null);
+  return source;
 }

@@ -42,7 +42,8 @@ const { subtle: defaultSubtle } = globalThis.crypto;
  * what waits and the stores due, `close()` asks every home to store and sends what it can within FEED_DRAIN_MS.
  * @param {LaneSpec} spec @param {{ url: string, key: CryptoKey|null, audience?: string, fetch?: typeof globalThis.fetch, log?: (line: string) => void,
  *   nowMs?: () => number, subtle?: SubtleCrypto, waitMs?: number, queueMax?: number, retryMs?: number, retryMaxMs?: number, postMs?: number, reportMs?: number,
- *   random?: () => number, store?: import('./feedLog.js').FeedLog | null, holdMax?: number, holdMs?: number, postsMax?: number }} options
+ *   random?: () => number, store?: import('./feedLog.js').FeedLog | null, holdMax?: number, holdMs?: number, postsMax?: number,
+ *   answered?: ((ci: string, answer: any) => void) | null }} options
  */
 export function createLaneFeed(
   spec,
@@ -65,6 +66,7 @@ export function createLaneFeed(
     holdMax = LANE_HOLD_MAX,
     holdMs = LANE_HOLD_MS,
     postsMax = LANE_POSTS_MAX,
+    answered = null,
   },
 ) {
   /** @type {Record<string, number>} */
@@ -487,6 +489,7 @@ export function createLaneFeed(
     const sent = part.again ? [] : part.recs;
     const fails = lane.fails;
     Object.assign(lane, { fails: 0, until: 0, heard: failedPosts });
+    answered?.(lane.ci, a);
     counts.sent += sent.length;
     counts.applied += Number(a.applied) || 0;
     if (a.held === false) {

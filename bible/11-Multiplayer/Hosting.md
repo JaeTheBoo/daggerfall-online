@@ -192,7 +192,8 @@ seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since
 of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
 
 The main thread keeps each character's carries between its seats, so a join waits for the worker of its last seat to hand
-them back (`Server-Character.md`, The carries between seats).
+them back (`Server-Character.md`, The carries between seats). It hands a seat its home's ask to read its record
+again (`Server-Character.md`, The read).
 `GS_WORKERS=0` holds every room on the main thread.
 
 **The judge of the realm acts** runs on threads of its own beside the room workers, when `GS_JUDGE_KEY` is set:

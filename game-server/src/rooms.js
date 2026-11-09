@@ -28,17 +28,25 @@ export const roomAccepted = (key) => isWorldRoom(key);
  */
 export class CharacterSeats {
   constructor() {
-    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void }>} */
+    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void, reread: ((nonce: string) => void) | null }>} */
     this.held = new Map();
   }
 
-  /** Socket `ws` takes character `ci`'s seat, which `leave` gives up; the seat that held it leaves, and its socket is closed. */
-  take(ci, ws, leave) {
+  /**
+   * Socket `ws` takes character `ci`'s seat, which `leave` gives up and `reread` reads its record again; the seat that
+   * held it leaves, and its socket is closed.
+   */
+  take(ci, ws, leave, reread = null) {
     const older = this.held.get(ci);
-    this.held.set(ci, { ws, leave });
+    this.held.set(ci, { ws, leave, reread });
     if (!older || older.ws === ws) return;
     older.leave();
     older.ws.close(CLOSE_REPLACED, 'seated elsewhere');
+  }
+
+  /** Character `ci`'s home asks its seat of nonce `nonce` to read its record again (seatReread.js). */
+  reread(ci, nonce) {
+    this.held.get(ci)?.reread?.(nonce);
   }
 
   /** Socket `ws` closed: its character's seat is free, unless a newer socket holds it. */

@@ -11,7 +11,8 @@ import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
 import { carryJoin, carryLeave } from './seatEvents.js';
-import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
+import { JOIN, FRAME, LEAVE, LAG, REREAD, SENT, LOG_LINES_PER_S } from './pool.js';
+import { rereadSeat } from './seatReread.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
 import { seatPassOf } from './seatPass.js';
@@ -150,6 +151,7 @@ parentPort.on('message', (q) => {
     } else if (kind === JOIN) join(id, q[i + 2]);
     else if (kind === LEAVE) leave(id);
     else if (kind === LAG) noteLag(seats.get(id), q[i + 2]);
+    else if (kind === REREAD) rereadSeat(seats.get(id), q[i + 2], { seatOf, clock });
   }
 });
 

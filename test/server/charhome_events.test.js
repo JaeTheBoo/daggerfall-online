@@ -580,3 +580,64 @@ test('home events: a home that does not answer is sent its events again alone, t
   assert.equal(gold(ha), 81);
   assert.deepEqual(asked[a.character].slice(2), [[1, 3], [5]], 'his in order, one post at a time');
 });
+
+test("home events: a checkpoint that moves a skill asks the seat that plays the copy to read again; until it reads, either value lands, and after it only the new one", async () => {
+  const { env, player, seat, ck, feedOf } = await stood();
+  const save = freshSave({ name: 'Aldric' });
+  const a = await player('Aldric', save);
+  const { home, ws } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const key = await importGsPassKey(PASS_KEY);
+  // the game server's clock, half a minute back, so each sealed read stands within GS_REC_STALE_MS
+  const T = Date.now() - 30_000;
+  const read = async (at) => {
+    const f = { ci: a.character, s: home.held.player, seat: SEAT_A, at: T + at };
+    const headers = { [GS_REC_SIG_HEADER]: await sealGsRec(key, f) };
+    return (await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', headers, body: JSON.stringify(f) }), env)).json();
+  };
+  const L = SKILLS.LongBlade;
+  const was = save.skills[L];
+  const use = (s, w, m) => ({ s, ci: a.character, k: 'use', u: { [L]: 1 }, w: { [L]: [w, 0] }, n: SEAT_A, m: T + m });
+  const uses = () => home.held.owned.own.skills.uses[L] ?? 0;
+  // the home's answer to the feed, as the door hands it back for the lane
+  const asked = async (evs) => (await home._events(P, evs)).rr;
+  assert.equal((await read(1000)).seat, SEAT_A);
+  const base = uses();
+  assert.equal(await asked([use(1, was, 1500)]), undefined, 'weighed at the value the record holds: no read asked');
+  assert.equal(uses(), base + 1);
+  assert.equal(await asked([use(2, was + 5, 1600)]), SEAT_A, 'a value the record never held is dropped, and its seat asked to read');
+  assert.equal(uses(), base + 1);
+  await read(1700);
+  await ck(home, ws, 1, { ...save, skills: save.skills.map((v, i) => (i === L ? v + 1 : v)) });
+  assert.equal(await asked([use(3, was, 2000), use(4, was + 1, 2100)]), SEAT_A, 'the raise asks the seat to read the record again');
+  assert.equal(uses(), base + 3, 'and until it reads, either value lands');
+  await read(10_000);
+  assert.equal(await asked([use(5, was, 8000), use(6, was + 1, 10_500), use(7, was + 1, 12_000)]), undefined, 'read: no more asked');
+  assert.equal(uses(), base + 6, 'the value before for a use sent before the read, the new one after');
+  assert.equal(await asked([use(8, was, 12_100)]), SEAT_A, 'the value before, sent after the read: a sheet left behind, dropped and asked again');
+  assert.equal(uses(), base + 6);
+  await ck(home, ws, 2, { ...save, skills: save.skills.map((v, i) => (i === L ? v + 1 : v)), items: [{ group: 'Weapons', templateIndex: 131, material: 0, stackCount: 12 }] });
+  await read(13_000);
+  assert.equal(await asked([use(9, was + 1, 13_100)]), undefined, "a pack moved asks a read, and the seat's read answers it");
+  const asks = [];
+  const feed = feedOf({ reread: (ci, nonce) => asks.push([ci, nonce]) });
+  await ck(home, ws, 3, { ...save, skills: save.skills.map((v, i) => (i === L ? v + 2 : v)) });
+  feed.push({ ci: a.character, k: 'use', u: { [L]: 1 }, w: { [L]: [was + 1, 0] }, n: SEAT_A, m: T + 14_000 });
+  await feed.flush();
+  assert.deepEqual(asks, [[a.character, SEAT_A]], "the game server's feed hands the ask to its seats");
+  await feed.close();
+});
+
+test('home events: a copy kept with no read weighs nothing until its seat has read the record, and asks that read', async () => {
+  const { player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const L = SKILLS.LongBlade;
+  delete home.held.owned.read;
+  home.readAt = null;
+  const r = await home._events(P, [{ s: 1, ci: a.character, k: 'use', u: { [L]: 1 }, w: { [L]: [99, 1] }, n: SEAT_A, m: Date.now() }]);
+  assert.equal(r.rr, SEAT_A);
+  assert.equal(home.held.owned.own.skills.uses[L], 1, 'taken: the seat may stand on another save');
+  assert.equal(home.held.owned.read.loose, true);
+});
