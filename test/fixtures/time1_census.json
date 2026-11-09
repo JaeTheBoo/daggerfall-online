@@ -69,6 +69,12 @@
    "why": "the overworld rows' stamps and keep"
   },
   {
+   "file": "src/net/realm/saveOwners.js",
+   "has": "const v = key === 'worldMinutes' ? Math.min(floored, Math.floor(sharedClassicMinutes(now))) : floored;",
+   "clock": "event",
+   "why": "a save's world minute is the event clock's: a home's checkpoint keeps it no later than the realm's minute at arrival (Server-Character.md)"
+  },
+  {
    "file": "src/net/skyLaw.js",
    "has": "sharedClassicMinutes(s.fromMs",
    "clock": "law",
