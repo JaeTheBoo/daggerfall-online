@@ -209,12 +209,12 @@ is written as a line `{ x }`, so a start sends it no more. At a start, what the 
 is written again when nothing is owed, or when it reaches 4,096 lines and four times what is owed. A disk that fails
 is said once, and the feed goes on in memory.
 
-**A lane for each character.** The home feed keeps each character's events apart. A lane has one post out at a time,
-so its home gets its events in order, and up to `LANE_POSTS_MAX` (4) posts are out at once. A home that fails waits
-out its own backoff and goes again in a post with the other failing ones, while every other lane goes on. A lane
-holds what its home applied and has not stored. It asks the home to store, `keep` 1 in its mark, once it holds
-`LANE_HOLD_MAX` (60) events or has held one for `LANE_HOLD_MS` (a minute), and at the drain. A record leaves the file
-once its home stored it, held no character, or the relay refused it.
+**A lane for each character.** The home feed keeps each character's events apart. A lane has one post out at a time, so
+its home gets its events in order, and up to `LANE_POSTS_MAX` (4) posts are out at once. A home that fails waits out its
+own backoff and goes again in a post with the other failing ones, while every other lane goes on, during a drain as
+well. A lane holds what its home applied and has not stored. It asks the home to store, `keep` 1 in its mark, once it
+holds `LANE_HOLD_MAX` (60) events or has held one for `LANE_HOLD_MS` (a minute), and at the drain. A record leaves the
+file once its home stored it, held no character, or the relay refused it.
 
 **Sequences survive a restart.** The home feed keeps its producer and its sequence block in the mark file. It takes
 sequences 10,000 at a time (`HOME_SEQ_BLOCK`), so a restart starts past every sequence the last run could have used.
