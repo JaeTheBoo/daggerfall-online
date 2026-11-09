@@ -25,7 +25,7 @@ import { trainWhy } from './skillActs.js';
 import { heldWaitMs } from './heldWaits.js';
 import { ownMinutes } from './worldTick.js';
 
-/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any }} ActAnswer */
+/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, gold?: { c?: number, p?: number } }} ActAnswer */
 /** A money act's page half, handed the home's gold change (null for none).
  *  @typedef {((gold: { c?: number, p?: number } | null) => any) | null} ActHalf */
 
@@ -65,6 +65,10 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     decorBack: () => null,
     // the fare is the judge's, from the seat the home read: the page's window checked its own purse already
     journey: () => null,
+    // the services' windows say their own refusals before they ask (serviceAsk.js)
+    summon: () => null,
+    donate: () => null,
+    rentRoom: () => null,
   })
 );
 
@@ -195,7 +199,9 @@ function lined(entity, k, a, r, half) {
     return true;
   });
   const text = half ? '' : mine?.ok ? mine.text : null;
-  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}) };
+  // the gold the home moved, so a window's "you paid" is what the record keeps
+  const gold = g ? { ...(g.c ? { c: g.c } : {}), ...(g.p ? { p: g.p } : {}) } : null;
+  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}), ...(gold ? { gold } : {}) };
 }
 
 /**

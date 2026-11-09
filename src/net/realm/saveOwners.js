@@ -10,15 +10,16 @@ import { LEVEL_CAP } from '../../systems/levelCap.js';
 import { STAT_KEYS_ORDER, MAX_STAT_VALUE } from '../../systems/statMods.js';
 import { sharedClassicMinutes } from '../wire.js';
 import { heldOf, newHeld, nightHeldOpen, heldNight } from './heldClock.js';
+import { rewardBookOk } from './rewardBook.js';
 
 /**
  * How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, `clock`
- * as a clock runs (whole minutes, never back), `night` up once the held clock allows a night, and `book` by the page's
- * delete, swap and sort alone (bookWithin).
+ * as a clock runs (whole minutes, never back), `night` up once the held clock allows a night, `book` by the page's
+ * delete, swap and sort alone (bookWithin), and `falls` by the page's entries ending sooner or going (fallsWithin).
  */
-export const FIELD_RULES = Object.freeze(['act', 'once', 'rises', 'clock', 'night', 'book']);
+export const FIELD_RULES = Object.freeze(['act', 'once', 'rises', 'clock', 'night', 'book', 'falls']);
 
-/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises' | 'clock' | 'night' | 'book'>>} */
+/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises' | 'clock' | 'night' | 'book' | 'falls'>>} */
 export const SERVER_FIELDS = Object.freeze({
   race: 'act',
   raceId: 'act',
@@ -56,6 +57,12 @@ export const SERVER_FIELDS = Object.freeze({
   loanAmnesty: 'act',
   loanHeldDue: 'act',
   sceneDecorPaid: 'act',
+  // the paid services (systems/serviceActs.js): a coven's prince of the day and the book of counts, keys and answers
+  // are their acts' alone; a rented room the page may sleep down or let go, never lengthen
+  daedraSummonDay: 'act',
+  daedraSummonIndex: 'act',
+  rewardBook: 'act',
+  rentedRooms: 'falls',
   characterId: 'once',
   legacyChoice: 'once',
   pathPrompted: 'once',
@@ -105,6 +112,27 @@ export const SLOT_VALUES = /** @type {Readonly<Record<string, (v: unknown) => bo
     skillProgress: (v) => finite(v) && v >= 0,
   })
 );
+/** A year's days (gameDate.js DAYS_PER_YEAR) and the princes a coven draws from (daedraSummoning.js DAEDRA), pinned by
+ *  test. */
+const YEAR_DAYS = 360;
+const PRINCES = 16;
+/** The rooms a character holds at most: one in every tavern a long life rents. */
+const ROOMS_MOST = 256;
+/** A rented room as tavern.js and the room act write it: its tavern, its bed, its end on the character's clock, and,
+ *  when the server rented it, its nights and its end on the held clock. @param {unknown} v */
+const roomRow = (v) => {
+  const r = /** @type {any} */ (v);
+  const count = (/** @type {unknown} */ n) => n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0);
+  return (
+    record(r) &&
+    Number.isSafeInteger(r.mapId) &&
+    Number.isSafeInteger(r.buildingKey) &&
+    finite(r.expiryMinutes) &&
+    count(r.allocatedBedIndex) &&
+    count(r.nights) &&
+    count(r.heldEnd)
+  );
+};
 /** A slot field's list: no longer than a save's slots, each slot empty or a value its field holds. @param {string} key */
 const slotsLaw = (key) => (/** @type {unknown} */ v) =>
   Array.isArray(v) && v.length <= SKILL_SLOTS && v.every((x) => x == null || SLOT_VALUES[key](x));
@@ -136,6 +164,10 @@ export const FIELD_LAWS = Object.freeze({
     record(v) &&
     Object.keys(v).length <= DECOR_PAID_ROWS_MOST &&
     Object.values(v).every((n) => Number.isSafeInteger(n) && n >= 0 && n <= DECOR_PAID_MOST),
+  daedraSummonDay: (v) => Number.isSafeInteger(v) && v >= 0 && v <= YEAR_DAYS,
+  daedraSummonIndex: (v) => Number.isSafeInteger(v) && v >= 0 && v < PRINCES,
+  rewardBook: (v) => rewardBookOk(v),
+  rentedRooms: (v) => Array.isArray(v) && v.length <= ROOMS_MOST && v.every(roomRow),
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>
@@ -197,8 +229,6 @@ export const PAGE_FIELDS = Object.freeze([
   'cardRegulars',
   'crimeCommitted',
   'currentBreath',
-  'daedraSummonDay',
-  'daedraSummonIndex',
   'darkBrotherhoodRequirementTally',
   'dragonKeep',
   'factionRep',
@@ -231,7 +261,6 @@ export const PAGE_FIELDS = Object.freeze([
   'realmHeld',
   'regionConditions',
   'regionPrices',
-  'rentedRooms',
   'sceneCache',
   'sGroupReputations',
   'skillProgress',
@@ -321,6 +350,39 @@ export function bookWithin(have, page) {
     const n = left.get(k) ?? 0;
     if (!n) return false;
     left.set(k, n - 1);
+  }
+  return true;
+}
+
+/** A room's parts that only end: its end on the character's clock and the nights it has left. */
+const FALLING = Object.freeze(['expiryMinutes', 'nights']);
+/** A room without the parts that fall, as the merge compares who it is. @param {Record<string, unknown>} r */
+const roomIdentity = (r) => canonical(Object.fromEntries(Object.entries(r).filter(([k]) => !FALLING.includes(k))));
+/** Whether room `p` is room `h` ending no later, with no more nights: a count the server keeps is never dropped, and
+ *  a room from before the count takes one no larger than a rental's longest. @param {any} h @param {any} p */
+function roomFell(h, p) {
+  if (!finite(p.expiryMinutes) || !finite(h.expiryMinutes) || p.expiryMinutes > h.expiryMinutes) return false;
+  const most = Number.isSafeInteger(h.nights) ? h.nights : ROOM_NIGHTS_MOST;
+  return p.nights === undefined ? !Number.isSafeInteger(h.nights) : Number.isSafeInteger(p.nights) && p.nights >= 0 && p.nights <= most;
+}
+/** The most nights a room from before the count may say it has: a rental's longest (tavern.js MAX_RENTAL_DAYS). */
+const ROOM_NIGHTS_MOST = 350;
+
+/**
+ * Whether a page's rooms are the server's with some gone or ending sooner: each entry is a different one of the
+ * server's, the same room (every part but its end and its nights), ending no later and with no more nights. A sweep, a
+ * night slept and a room let go pass. A room added, moved or lengthened does not: those are the room act's.
+ * @param {unknown} have the server's rooms @param {unknown} page the page's
+ */
+export function fallsWithin(have, page) {
+  if (!Array.isArray(page)) return false;
+  const left = (Array.isArray(have) ? have : []).filter(record).map((h) => ({ h, id: roomIdentity(h) }));
+  for (const p of page) {
+    if (!record(p)) return false;
+    const id = roomIdentity(p);
+    const i = left.findIndex((e) => e.id === id && roomFell(e.h, p));
+    if (i < 0) return false;
+    left.splice(i, 1);
   }
   return true;
 }
@@ -441,6 +503,7 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
     else if (rule === 'once' && unset(have)) take = page;
     else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
     else if (rule === 'book' && bookWithin(have, page)) take = page;
+    else if (rule === 'falls' && fallsWithin(have, page)) take = page;
     if (take === page) continue;
     put(key, take);
     // a clock floored is the page's own minute

@@ -112,6 +112,18 @@ const decorRows = (v) =>
 const QUALITY_MAX = 255;
 /** A book's length past any a player keeps. */
 const BOOK_MAX = 10_000;
+/** A faction's id past any FACTION.TXT or a pack names, and the princes a summoner calls (daedraSummoning.js DAEDRA,
+ *  pinned by test). */
+const FACTION_ID_MOST = 1_000_000;
+const PRINCES = 16;
+/** A building's key under its layout's tag (interiorShared.js layoutRoomKey), and the days a room is rented at most
+ *  (tavern.js MAX_RENTAL_DAYS, pinned by test). */
+const BUILDING_KEY_MOST = 0xffffff;
+const ROOM_DAYS_MOST = 350;
+/** A map id as the page holds it: MAPS.BSA's 32 bits, read signed or not, never 0. @param {unknown} v */
+const mapIdOk = (v) => whole(v, -(2 ** 31), 2 ** 32 - 1) && v !== 0;
+/** A seed the home wrote, or none on the page's own frame. @param {unknown} v */
+const seedOk = (v) => v === undefined || sessionSeed(v);
 
 /**
  * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape, and
@@ -227,6 +239,24 @@ export const ACT_KINDS = Object.freeze({
       flag(a.rp),
     ACT_FRAME_MAX,
   ),
+  // the paid services (systems/serviceActs.js), each rolled on the home's seed `r`: a summoning `t` the summoner, `d`
+  // the prince, `q` the quests the page can make; a donation's `g`; a room's map `m`, building `b`, days `d` and `k`
+  // the page's word that a knight stands in his order's region, with the home's held minutes `h`
+  summon: money(
+    ['daedraSummonDay', 'daedraSummonIndex', 'rewardBook'],
+    (a) => whole(a?.t, 0, FACTION_ID_MOST) && whole(a.d, 0, PRINCES - 1) && whole(a.q, 0, 3) && seedOk(a.r),
+  ),
+  donate: money(['rewardBook'], (a) => goldOk(a?.g) && seedOk(a.r)),
+  rentRoom: money(
+    ['rentedRooms', 'rewardBook'],
+    (a) =>
+      mapIdOk(a?.m) &&
+      whole(a.b, 1, BUILDING_KEY_MOST) &&
+      whole(a.d, 1, ROOM_DAYS_MOST) &&
+      flag(a.k) &&
+      (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&
+      seedOk(a.r),
+  ),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
@@ -242,6 +272,9 @@ export const SEAT_OF = Object.freeze({
   shipBuy: 'town',
   shipSell: 'town',
   journey: 'any',
+  summon: 'indoors',
+  donate: 'building',
+  rentRoom: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

@@ -7,7 +7,7 @@
 /**
  * A place as a rule reads it. `kind` is the seat's room kind. `regionIndex` is 0..70, past the Bay too. `mapPixel` is
  * the world's pixel (worldPixelKey's frame), `mapId` MAPS.BSA's id when the place has one. `building` is the building
- * the seat stands in, when the files say what it is.
+ * the seat stands in, when the files say what it is; `beds` its rest markers, when the reader counts them.
  * @typedef {{
  *   room: string,
  *   kind: 'town' | 'interior' | 'dungeon' | 'world',
@@ -16,7 +16,7 @@
  *   mapId: number | null,
  *   locationType?: number | null,
  *   name?: string | null,
- *   building?: { type: number, quality: number, factionId: number } | null,
+ *   building?: { type: number, quality: number, factionId: number, beds?: number } | null,
  * }} ActPlace
  */
 

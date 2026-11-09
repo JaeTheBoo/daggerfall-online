@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js';
 import { birthBookRefusal } from '../../src/net/realm/birthBook.js';
+import { serviceBirthRefusal } from '../../src/net/realm/birthMakeup.js';
 import { applyCreationExtras } from '../../src/systems/chargenSession.js';
 import { installRoleplayRealismModules } from '../../src/systems/roleplayRealismItems/rriInstall.js';
 import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
@@ -91,10 +92,11 @@ function rollAndSpread(f, rand, { reroll = 0 } = {}) {
   }
 }
 
-/** The class law and the book law both take the save. */
+/** The class law, the book law and the services' law all take the save. */
 const lawful = (save, why) => {
   assert.equal(birthClassRefusal(save), null, why);
   assert.equal(birthBookRefusal(save), null, why);
+  assert.equal(serviceBirthRefusal(save), null, why);
 };
 
 /** A builder open on the Custom row, with a name and twelve skills (the dice's, when given). */
@@ -414,6 +416,7 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
     const parent = { career: structuredClone(save.career), careerIndex: i, stats: highBorn };
     assert.equal(birthClassRefusal(save, { heir: parent }), null, CAREERS[i].name);
     assert.equal(birthBookRefusal(save), null, CAREERS[i].name);
+    assert.equal(serviceBirthRefusal(save), null, `${CAREERS[i].name}: an heir is born with no room, prince or book`);
   }
   // the heir of a custom class, its skills swapped
   const f = builder();

@@ -27,6 +27,7 @@ import { heldOf, heldWaits } from '../net/realm/heldClock.js';
 import { tellHeldWaits } from './heldWaits.js';
 import { keptListsOf } from './skillSwapKept.js';
 import { padRegionTable, blankAccount, blankHouse, copyHouseSlot } from './banking.js';
+import { storedRewardBook } from '../net/realm/rewardBook.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -172,6 +173,22 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     sceneDecorPaid: (entity, v) => {
       if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) entity.sceneDecorPaid = { ...v };
       else delete entity.sceneDecorPaid;
+    },
+    // the paid services': the coven's prince of the day as the restore copies it, the rooms each a fresh record, and
+    // the book with its parts, or none
+    daedraSummonDay: (entity, v) => {
+      entity.daedraSummonDay = Number.isSafeInteger(v) ? v : undefined;
+    },
+    daedraSummonIndex: (entity, v) => {
+      entity.daedraSummonIndex = Number.isSafeInteger(v) ? v : undefined;
+    },
+    rentedRooms: (entity, v) => {
+      entity.rentedRooms = Array.isArray(v) ? v.filter((r) => r && typeof r === 'object' && !Array.isArray(r)).map((r) => ({ ...r })) : [];
+    },
+    rewardBook: (entity, v) => {
+      const book = storedRewardBook(v);
+      if (book) entity.rewardBook = book;
+      else delete entity.rewardBook;
     },
   })
 );

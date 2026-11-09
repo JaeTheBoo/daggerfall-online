@@ -4,7 +4,7 @@
 // A newborn's bank is creation's too: blank accounts, no deed, no ship. Customs keeps its own measure.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { birthMakeupRefusal, BIOGRAPHY_MODS } from '../../src/net/realm/birthMakeup.js';
+import { birthMakeupRefusal, serviceBirthRefusal, BIOGRAPHY_MODS } from '../../src/net/realm/birthMakeup.js';
 import { firstSaveRefusal } from '../../server-account/src/realm.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
@@ -117,4 +117,25 @@ test("birth makeup: a newborn's bank is creation's - blank accounts, no deed, no
   assert.equal(birthMakeupRefusal(born({ sceneDecorPaid: {} })), null);
   const law = (save) => firstSaveRefusal(JSON.stringify(save), { origin_id: null });
   assert.deepEqual(law(born({ ownedShip: 1 })), { error: 'realm-birth' });
+});
+
+test("birth makeup: a newborn's services are creation's - no coven's prince drawn, no room rented, an empty book", () => {
+  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  const honest = snapshotPlayer(entity);
+  assert.deepEqual(honest.rentedRooms, [], 'this build writes no rooms for a newborn');
+  assert.equal(honest.rewardBook, undefined, 'and no book');
+  assert.equal(serviceBirthRefusal(honest), null);
+  assert.equal(serviceBirthRefusal(born({ daedraSummonDay: 0, daedraSummonIndex: 0, rentedRooms: [], rewardBook: {} })), null);
+  assert.equal(serviceBirthRefusal(born({ daedraSummonDay: null, rewardBook: { n: {}, k: {}, a: {} } })), null);
+  assert.equal(birthMakeupRefusal(born({ daedraSummonDay: 41 })), 'summon');
+  assert.equal(birthMakeupRefusal(born({ daedraSummonIndex: 3 })), 'summon');
+  const room = { name: 'Inn', mapId: 3, buildingKey: 9, allocatedBedIndex: 0, expiryMinutes: 9e5, nights: 30 };
+  assert.equal(birthMakeupRefusal(born({ rentedRooms: [room] })), 'rooms');
+  assert.equal(birthMakeupRefusal(born({ rentedRooms: 'all' })), 'rooms');
+  assert.equal(birthMakeupRefusal(born({ rewardBook: { n: { s: 4 } } })), 'book');
+  assert.equal(birthMakeupRefusal(born({ rewardBook: 'paid' })), 'book');
+  const law = (save) => firstSaveRefusal(JSON.stringify({ ...save, characterId: 'r1' }), { id: 'r1', origin_id: null });
+  assert.equal(law(born()), null);
+  assert.deepEqual(law(born({ rentedRooms: [room] })), { error: 'realm-birth' });
+  assert.deepEqual(law(born({ rewardBook: { k: { s3: 1 } } })), { error: 'realm-birth' });
 });

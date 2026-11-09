@@ -77,6 +77,7 @@ import { setLightSource } from '../lightSource.js';   // DISC7: the light in han
 import { renownHpOf, onlineMpOf, offlineVitals } from '../renownLayer.js';   // RENOWN1: the online layer never reaches a save (EG15: nor the folds' magicka)
 import { keptListsOf } from '../skillSwapKept.js';   // the lists the character's swaps gave up
 import { careerWithMirrors } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
+import { storedRewardBook } from '../../net/realm/rewardBook.js';   // the paid services' book, as their acts write it
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
 import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
 import { dragonKeepSaved, dragonKeepRestored } from '../dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon's keep, saved with the character
@@ -439,6 +440,9 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   if (Number.isSafeInteger(entity.loanHeldDue) && entity.loanHeldDue > 0) snap.loanHeldDue = entity.loanHeldDue;
   if (entity.sceneDecorPaid && typeof entity.sceneDecorPaid === 'object' && Object.keys(entity.sceneDecorPaid).length)
     snap.sceneDecorPaid = { ...entity.sceneDecorPaid };
+  // the paid services' book (rewardBook.js), when it holds anything: only their acts write it
+  const book = storedRewardBook(entity.rewardBook);
+  if (book) snap.rewardBook = book;
   snap.binderGift = Number.isSafeInteger(entity.binderGift) ? entity.binderGift : BINDER_GIFT;   // CARDS8: whether this character has been given its binder - the Wallet's law: one never restored from an older save is born with it (chargen's)
   snap.walletGift = Number.isSafeInteger(entity.walletGift) ? entity.walletGift : WALLET_GIFT;   // WALLET1: whether this character has been given its wallet - one never restored from an older save is born with it (its kit's)
   snap.lockpickGift = Number.isSafeInteger(entity.lockpickGift) ? entity.lockpickGift : LOCKPICK_GIFT;   // LOCKPICK: the Wallet's law - one never restored from an older save is born with its picks (its kit's)
@@ -953,6 +957,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   if (Number.isSafeInteger(snap.loanHeldDue) && snap.loanHeldDue > 0) entity.loanHeldDue = snap.loanHeldDue; else delete entity.loanHeldDue;
   if (snap.sceneDecorPaid && typeof snap.sceneDecorPaid === 'object' && !Array.isArray(snap.sceneDecorPaid)) entity.sceneDecorPaid = { ...snap.sceneDecorPaid };
   else delete entity.sceneDecorPaid;
+  const book = storedRewardBook(snap.rewardBook);
+  if (book) entity.rewardBook = book; else delete entity.rewardBook;
   entity.portalGift = Number.isSafeInteger(snap.portalGift) ? snap.portalGift : 0;   // PORTAL-GIFT: a save from before the gift has had none
   entity.portalBookGift = Number.isSafeInteger(snap.portalBookGift) ? snap.portalBookGift : 0;   // PORTAL-BOOK: a save from before the book has had none
   entity.portalBook = readPortalBook(snap.portalBook);   // PORTAL-BOOK: a spot outside its law is dropped

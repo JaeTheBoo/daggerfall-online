@@ -19,6 +19,7 @@ import { HELD_RAISE_MINUTES } from './heldClock.js';
 import { PACED, newPractice, practiceClaim } from './practicePace.js';
 import { LOAN_AMNESTY } from './realmGoldLaw.js';
 import { deedsOfHouses } from '../homeLaw.js';
+import { rewardBookEmpty } from './rewardBook.js';
 
 /** The reflex settings character creation offers: 0, very high, to 4, very low. */
 const REFLEX_MAX = 4;
@@ -61,6 +62,18 @@ function bankBirthRefusal(save) {
   return null;
 }
 
+/**
+ * Why a newborn's paid services are none creation makes, or null: no coven's prince drawn, no room rented and an empty
+ * book, since only the services' acts write them from the first save on. @param {any} save
+ */
+export function serviceBirthRefusal(save) {
+  const unset = (/** @type {unknown} */ v) => absent(v) || v === 0;
+  if (!unset(save.daedraSummonDay) || !unset(save.daedraSummonIndex)) return 'summon';
+  if (!absent(save.rentedRooms) && !(Array.isArray(save.rentedRooms) && save.rentedRooms.length === 0)) return 'rooms';
+  if (!rewardBookEmpty(save.rewardBook)) return 'book';
+  return null;
+}
+
 const raceOk = (/** @type {unknown} */ race) => typeof race === 'string' && Object.hasOwn(RACES, race);
 
 /**
@@ -87,7 +100,7 @@ export function birthMakeupRefusal(save) {
     const v = save[k];
     if (!absent(v) && !(Number.isInteger(v) && v >= BIOGRAPHY_MIN && v <= BIOGRAPHY_MAX)) return 'biography';
   }
-  return bankBirthRefusal(save);
+  return bankBirthRefusal(save) ?? serviceBirthRefusal(save);
 }
 
 /** Real milliseconds in a minute of the character's own clock online: 12 game minutes a real minute (net/wire.js
