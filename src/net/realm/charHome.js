@@ -40,6 +40,9 @@ export const HOME_PART_CHARS = 256 * 1024;
 export const HOME_FRAME_MAX = 2 * HOME_PART_CHARS + 4096;
 /** How long a checkout waits for another home of the player to commit and let its character go, before it takes its own. */
 export const HOME_LETGO_MS = 10_000;
+/** The field a checkpoint's save carries last: `<page mark>.<count>`, the page that sent it and which of its saves.
+ *  The home hands the save back as it holds it, so a later hello reads whose save the home holds. */
+export const HOME_STAMP_FIELD = 'realmCk';
 
 /** The relay's door for the game server's read of a seat's record: the save the character's home holds. */
 export const GS_REC_PATH = '/v1/gs/rec';

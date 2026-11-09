@@ -1,7 +1,7 @@
 // The page's half of a realm character's home (src/systems/realmHome.js), over a fake home socket: the boot's hello,
 // the checkpoints in parts and their answers, the device's copy of what the home has not answered, the commit's word,
 // the drops and the hello again, the lent lease, the realm acts and the server's fields, the leave and the page's switch
-// (src/scenes/realmHomeHost.js).
+// (src/scenes/realmHomeHost.js), and the held waits the home tells.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
@@ -24,6 +24,7 @@ import {
   charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, bootWords, CHAR_HOME_PARAM, bootThroughHome, realmRestoredText,
 } from '../../src/scenes/realmHomeHost.js';
 import { armUnloadGuard, unloadGuardArmed, unloadGuardWouldAsk, resetUnloadGuard } from '../../src/systems/unloadGuard.js';
+import { tellHeldWaits, heldWaitMs } from '../../src/systems/heldWaits.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -96,6 +97,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
     /** @type {(f: any) => any} the judge's answer to an act, as the home hands it on in its `did` */
     judge: (/** @type {any} */ _f) => ({ ok: true, set: {} }),
     /** @type {Record<string, unknown> | null} the server's fields a checkpoint's answer tells the page */ ckSet: null,
+    /** @type {Record<string, number> | null} the held waits its ready and each checkpoint's answer tell */ w: null,
     last: () => home.sockets.at(-1),
     /** @type {any} */ WS: null,
   };
@@ -138,7 +140,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       const again = home.again.shift();
       if (again) { ws.say({ t: 'no', why: again }); ws.close(1013, again); return; }
       if (home.refuseHello) { ws.say({ t: 'no', why: home.refuseHello }); ws.close(HOME_CLOSE.refused, home.refuseHello); return; }
-      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null, ...(home.svc != null ? { svc: home.svc } : {}), ...(home.door ? { door: home.door } : {}) }, home.text)) ws.say(p);
+      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null, ...(home.svc != null ? { svc: home.svc } : {}), ...(home.door ? { door: home.door } : {}), ...(home.w ? { w: home.w } : {}) }, home.text)) ws.say(p);
     }
     else if (f.t === 'ck') {
       const t = ws.reader.take(f);
@@ -147,7 +149,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       if (once || home.refuse) { ws.say({ t: 'no', why: once ?? home.refuse, n: f.n }); return; }
       home.text = t;
       home.kept.push(t);
-      ws.say({ t: 'ckd', n: f.n, ...(home.ckSet ? { set: home.ckSet } : {}) });
+      ws.say({ t: 'ckd', n: f.n, ...(home.ckSet ? { set: home.ckSet } : {}), ...(home.w ? { w: home.w } : {}) });
     } else if (f.t === 'do') ws.say({ t: 'did', n: f.n, ...home.judge(f) });
     else if (f.t === 'lend') {
       if (home.refuseLend) ws.say({ t: 'no', why: home.refuseLend, n: f.n });
@@ -1985,5 +1987,44 @@ test("the server's fields a checkpoint's answer tells reach the player, and the 
   const offline = { ...entity, masteredSkills: [], skillUses: Array(35).fill(5) };
   assert.equal((await doAct(offline, 'master', { id: 3 })).ok, true);
   assert.equal(home.got.filter((f) => f.t === 'do').length, 1, 'nothing more asked of the home');
+  await s.leave();
+});
+
+test('the held waits the home tells: with the ready, with each answer, and with the ready of a hello again', async () => {
+  const home = fakeHome();
+  home.w = { night: 300 };
+  const { s, boot, clk } = await booted({ home });
+  assert.deepEqual(boot.waits, { night: 300 }, "the boot's ready");
+  /** @type {unknown[]} */
+  const told = [];
+  s.onHeldWaits = (/** @type {unknown} */ w) => { told.push(w); };
+  home.w = { night: 240, raise: 30 };
+  assert.equal((await s.checkpoint(saveOf({ level: 3 }))).ok, true);
+  home.w = null;
+  assert.equal((await s.act('master', { id: 3 })).ok, true);
+  home.judge = () => ({ ok: false, why: 'early', w: { raise: 20 } });
+  assert.equal((await s.act('master', { id: 3 })).ok, false);
+  home.w = { night: 100 };
+  home.last().drop(1006);
+  await clk.run(HOME_AGAIN_MS);
+  await flush();
+  assert.equal(home.sockets.length, 2);
+  assert.deepEqual(told, [{ night: 240, raise: 30 }, null, { raise: 20 }, { night: 100 }], 'an answer that tells none opens them all');
+  await s.leave();
+});
+
+test("the page's held waits: the boot's ready tells them as its session starts, each answer anew, and a new session none", async () => {
+  const home = fakeHome();
+  home.w = { night: 300 };
+  const boot = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
+  const left = () => ['night', 'raise'].map((k) => Math.ceil(heldWaitMs(/** @type {any} */ (k)) / 1000));
+  tellHeldWaits({ raise: 50 });
+  const s = createRealmSession({ io: null, id: ID, lease: boot.lease, seq: boot.seq, gzip: boot.gzip, onLost: () => {} });
+  assert.deepEqual(left(), [300, 0], "the ready's waits, and none from before");
+  home.w = { raise: 30 };
+  assert.equal((await s.checkpoint(saveOf())).ok, true);
+  assert.deepEqual(left(), [0, 30], "a checkpoint's answer tells them anew");
+  createRealmSession({ io: null, id: ID, lease: 'L9', seq: 1, gzip: false, onLost: () => {} });
+  assert.deepEqual(left(), [0, 0], "a join's session: every wait open");
   await s.leave();
 });

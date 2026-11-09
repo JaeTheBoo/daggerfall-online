@@ -25,9 +25,13 @@ const raceOk = (/** @type {unknown} */ race) => typeof race === 'string' && Obje
 /**
  * Why a newborn's makeup is none character creation makes, or null: a mastery, a path (or a path's mirror in the
  * career, which a restore reads where the path's own field is left out), a prompt already asked, reflexes, a race or
- * a biography modifier out of creation's range. A field left out is creation's default. @param {any} save
+ * a biography modifier out of creation's range, a held clock or a night slept. A field left out is creation's default.
+ * @param {any} save
  */
 export function birthMakeupRefusal(save) {
+  // the home starts the held clock at the first checkout, and a newborn has slept no night it could take
+  if (!absent(save.held)) return 'held';
+  if (!absent(save.restNightAt)) return 'night';
   const m = save.masteredSkills;
   if (!absent(m) && !(Array.isArray(m) && m.length === 0)) return 'masteries';
   if (!absent(save.arcanePath) || !absent(save.martialPath)) return 'paths';

@@ -54,13 +54,21 @@ left at. Copying a character to offline rebases the world's stamps onto the char
 (`src/systems/offlineCopy.js` `offlineCopyOf`); bringing one online moves them back and joins fresh, so the first join
 pays no absence (`onlineCopyOf`). A tampered clock is refused (`saneSaveClock`).
 
+**The home's clocks.** A realm character's home checks both clocks at each checkpoint
+(`11-Multiplayer/Server-Character.md`). It floors each to its whole minute, keeps its own where the page's falls behind
+it, and never lets the world's minute pass the realm's. The page moves a clock the home tells only forward. Nothing
+yet bounds how far the character's clock runs ahead of the world's: a journey, a sentence, a quest or a cure moves it
+on the page's word. Beside them the home runs a held clock of game minutes it vouches for. Only two things move it:
+live play, 12 minutes for each real minute, and each night the home takes, 480 minutes. A night needs ten live
+minutes since the last.
+
 ## Rules
 
 - **A real system for time online, not a band-aid** (Mac): two clocks, the rule above for which a law reads.
 - **Absence recovers only reputation** (Mac, "Recovery only").
 - **The clock does not punish absence**: nothing ages while the player is away.
 - **The character's clock opens no faucet the world pays for.**
-- No relay change: servers keep the save opaque.
+- No relay change: the relay keeps the save opaque. Only the character's home reads its clocks.
 
 ## Daggerfall Unity
 
@@ -75,9 +83,13 @@ every RaiseTime instead.
 - `src/net/skyLaw.js` - the sky's rate
 - `src/systems/offlineCopy.js` - the two doors between offline and online
 - `src/systems/online/onlineCheckpoint.js` - no checkpoint while a raise waits
-- `test/systems/lived1.test.js`, `test/systems/auditlived1.test.js`, `test/systems/auditlived1b.test.js`
+- `src/net/realm/saveOwners.js` - the home's clock rule; `src/net/realm/heldClock.js` - the held clock
+- `src/systems/serverFields.js` - a clock the home tells, set on the page
+- `test/systems/lived1.test.js`, `test/systems/auditlived1.test.js`, `test/systems/auditlived1b.test.js`,
+  `test/net/saveowners.test.js`, `test/net/heldclock.test.js`, `test/server/charhome_fields.test.js`
 
 ## Open
 
 - A rest cooldown (a cap on how fast resting spends the character's clock) is available if play shows it is needed
   (Mac's call).
+- A ceiling on the character's clock: journeys, sentences, quests and cures still move it on the page's word.

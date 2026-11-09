@@ -9518,7 +9518,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (madeLevelRule(_made, 'save') === 'refused') { if (!quiet) hudText.add(madeLevelSays(_made, 'save')); return false; }   // SD5a, EG-PLAY: nor the Hour nor the Spire - EG-H2: the law's
       if (isArenaFloor(dfLocation)) { if (!quiet) hudText.add(ARENA_TEXT.refuse.save); return false; }   // ARENA2: a made level no save re-enters
       const snap = snapshotPlayer(playerEntity, {
-        position: lastPlayerFeet, classicMinutes: classicMinutesRef.value,
+        // a whole minute, as the world host saves it: the home keeps a clock in whole minutes
+        position: lastPlayerFeet, classicMinutes: Math.floor(classicMinutesRef.value),
         readiedSpellIndex: magic.readiedIndex(),
         // AUDIT 25 B4: DFU saves quest + conversation WHEREVER the
         // player stands (SaveLoadManager.cs:1113-1121); this context

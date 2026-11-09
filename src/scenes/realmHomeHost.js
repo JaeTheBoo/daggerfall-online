@@ -20,6 +20,7 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
+import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -115,6 +116,8 @@ export function bootThroughHome(/** @type {string} */ id, { location: at = globa
  */
 export function createRealmSession(o, { entity = playerEntity, toHome = bootThroughHome } = {}) {
   const boot = homeBoots.get(o?.lease);
+  // a session starts with every held wait open, and only a home tells one
+  forgetHeldWaits();
   if (!boot) {
     setActHome(null);
     const base = joinBases.get(o?.lease) ?? null;
@@ -129,6 +132,9 @@ export function createRealmSession(o, { entity = playerEntity, toHome = bootThro
   homeBoots.delete(o.lease);
   const s = boot.home({ onLost: o.onLost });
   s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
+  s.onHeldWaits = (/** @type {unknown} */ w) => { tellHeldWaits(w); };
+  // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home
+  tellHeldWaits(boot.waits);
   setActHome(s);
   homeSessions.set(o.lease, s);
   return s;

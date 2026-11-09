@@ -13,6 +13,7 @@ import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, o
 import { seatEventTakes, seatRead, seatNonceOk } from '../../src/net/realm/ownSeats.js';
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
+import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/heldClock.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
@@ -46,6 +47,7 @@ import {
   HOME_RETRY_MAX_MS,
   HOME_FRAME_MAX,
   HOME_LETGO_MS,
+  HOME_STAMP_FIELD,
   LINE_TICK_MS,
   GS_REC_MAX_BYTES,
   GS_REC_REV_RE,
@@ -358,6 +360,45 @@ export class Character {
     return true;
   }
 
+  /**
+   * The held clock run to `now`, and the instant it counts to: each second a live socket holds the character, and with
+   * none, up to `heldTo`, the end of the wait for a reconnect after a drop. Time no socket held is never counted.
+   * @param {any} h @param {number} [now] @param {boolean} [live]
+   */
+  _heldNow(h, now = Date.now(), live = this._live()) {
+    const from = h.heldAt ?? now;
+    const to = live ? now : Math.max(from, Math.min(now, h.heldTo ?? from));
+    const s = Math.floor((to - from) / 1000);
+    return { clock: heldTicked(heldOf(h.heldClock) ?? newHeld(), s), at: to < now ? now : from + s * 1000 };
+  }
+  /** The held clock run to `now` and kept on the record. @param {any} h @param {number} [now] @param {boolean} [live] */
+  _heldFold(h, now = Date.now(), live = this._live()) {
+    const { clock, at } = this._heldNow(h, now, live);
+    h.heldClock = clock;
+    h.heldAt = at;
+  }
+  /**
+   * Before a let-go's commit: the held clock run to now and written into the save, since the last checkpoint's save
+   * holds only the time to that checkpoint. A save no page stamped is left as it stands: the page's next hello finds
+   * such a save by its sequence, which this commit would move. Answers whether the save changed. @param {any} h
+   */
+  _heldOut(h) {
+    this._heldFold(h);
+    const save = parsed(h.save);
+    if (h.dead || !save || typeof save !== 'object' || Array.isArray(save)) return false;
+    if (typeof save[HOME_STAMP_FIELD] !== 'string' || sameValue(save.held, h.heldClock)) return false;
+    h.save = JSON.stringify({ ...save, held: h.heldClock });
+    h.dirty = true;
+    h.due ??= Date.now();
+    return true;
+  }
+  /** The held waits an answer tells (`w`, real seconds), the open ones left out. @param {any} h */
+  _told(h) {
+    if (!h) return {};
+    const w = Object.entries(heldWaits(this._heldNow(h).clock)).filter(([, s]) => s > 0);
+    return w.length ? { w: Object.fromEntries(w) } : {};
+  }
+
   /** @param {() => Promise<unknown>} fn */
   _serial(fn) {
     const run = this.work.then(fn, fn);
@@ -391,6 +432,9 @@ export class Character {
     // a restart takes the sockets with it, and no close comes: with none left that said hello, the wait starts now
     if (this.held.linger == null && !this._live()) {
       this.held.linger = now + HOME_LINGER_MS;
+      // how long a socket held it before the stop is not known, so none of that time is held, only a drop's wait
+      this.held.heldAt = now;
+      this.held.heldTo = this.held.linger;
       await this._keep();
       await this._arm();
     }
@@ -489,6 +533,9 @@ export class Character {
       await this._ready();
       const h = this.held;
       if (!h || this._live(ws)) return;
+      // the socket that held it counts to its drop, and the wait for a reconnect from there
+      this._heldFold(h, Date.now(), saidHello(ws));
+      if (saidHello(ws)) h.heldTo = Date.now() + HOME_LINGER_MS;
       h.linger ??= Date.now() + HOME_LINGER_MS;
       await this._keep();
       await this._arm();
@@ -505,6 +552,8 @@ export class Character {
     const now = Date.now();
     if (h.lent?.until != null && h.lent.until <= now) await this._takeBack(h);
     const letGo = h.linger != null && h.linger <= now && !h.lent;
+    // the held time to the end of the wait goes with the let-go's commit
+    if (letGo) await this._serial(async () => { if (this.held === h && this._heldOut(h)) await this._keep(true); });
     // letting go commits first: a change waiting for later goes now, unless the vault was away and its retry is due later
     if (letGo && h.dirty && !h.stuck && !this.retryMs) h.due = Math.min(h.due ?? now, now);
     if (h.dirty && !h.stuck && h.due != null && h.due <= now) await this._flush();
@@ -551,10 +600,15 @@ export class Character {
         parts: 0,
         owned: ownedOf(save),
         door: typeof out.door === 'string' ? out.door : null,
+        // a checkout keeps the held clock the save carries, and one that finds none starts it
+        heldClock: heldOf(parsed(save)?.held) ?? newHeld(),
+        heldAt: null,
+        heldTo: null,
       };
       await this._keep(true);
       await this._keepOwn();
     }
+    this._heldFold(this.held);
     // the newest socket holds the character, as the newest tab holds a lease; the one it replaces says nothing more
     for (const other of this._sockets()) {
       if (other === ws) continue;
@@ -563,9 +617,11 @@ export class Character {
     }
     ws.serializeAttachment({ ...at, hello: true, bye: false });
     this.held.linger = null;
+    this.held.heldTo = null;
     await this._keep();
     const h = this.held;
-    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null };
+    // the page's waits start from the home's, so a night it sleeps before its first checkpoint is one the home takes
+    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, ...this._told(h) };
     for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
     await this._arm();
   }
@@ -803,6 +859,7 @@ export class Character {
       if (h.player !== player) return { ok: false, why: 'player' };
       if (h.lent) return { ok: false, why: 'lent' };
       h.going = true;
+      if (this._heldOut(h)) await this._keep(true);
       if (h.dirty && !h.stuck) h.due = Date.now();
       return { h };
     });
@@ -846,7 +903,10 @@ export class Character {
     if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });
     const paged = parsed(text);
     if (!paged || typeof paged !== 'object' || Array.isArray(paged)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
-    const merged = mergeServerFields(this._fieldsOf(h), paged);
+    const now = Date.now();
+    this._heldFold(h, now, true);
+    const merged = mergeServerFields(this._fieldsOf(h), paged, { now, held: h.heldClock });
+    h.heldClock = merged.held;
     const save = merged.save;
     h.save = save === paged ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
@@ -861,7 +921,7 @@ export class Character {
     h.stuck = null;
     await this._keep(true);
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
-    this._tellOne(ws, { t: 'ckd', n: m.n, ...told });
+    this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...this._told(h) });
     await this._arm();
   }
 
@@ -874,7 +934,8 @@ export class Character {
   async _do(ws, m, raw) {
     const n = Number.isSafeInteger(m.n) ? m.n : null;
     const no = (/** @type {string} */ why) => {
-      this._tellOne(ws, { t: 'did', n, ok: false, why });
+      // the waits are the player's: a socket that never said hello hears none
+      this._tellOne(ws, { t: 'did', n, ok: false, why, ...(saidHello(ws) ? this._told(this.held) : {}) });
       return null;
     };
     const job = await this._serial(async () => {
@@ -917,7 +978,7 @@ export class Character {
       h.stuck = null;
       await this._keep(true);
       console.log(`acts: ${h.id} ${m.k} done`);
-      this._tellOne(ws, { t: 'did', n, ok: true, set: r.set });
+      this._tellOne(ws, { t: 'did', n, ok: true, set: r.set, ...this._told(h) });
       await this._arm();
     });
   }
@@ -940,6 +1001,8 @@ export class Character {
   async _bye(/** @type {any} */ ws) {
     const at = ws.deserializeAttachment();
     if (!this.held || !at?.hello) return;
+    // the socket held it to the bye: counted now, since with its hello gone no later count can know it
+    this._heldFold(this.held, Date.now(), true);
     // the leaving socket hears the last commit and the bye, but holds the character no more
     ws.serializeAttachment({ ...at, hello: false, bye: true });
     this.held.linger = Date.now();

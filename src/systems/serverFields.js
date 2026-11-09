@@ -10,6 +10,10 @@ import { isMartialPathId } from './martialPaths.js';
 import { computeEntityMods } from './entityMods.js';
 import { refreshOnlineLayer } from './renownLayer.js';
 import { settleTold } from './levelUpAct.js';
+import { sharedClockOn, ownMinutes, setOwnMinutes, floorWorldMinutesToSave } from './worldTick.js';
+import { nightDue } from './rest/restAct.js';
+import { heldOf, heldWaits } from '../net/realm/heldClock.js';
+import { tellHeldWaits } from './heldWaits.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -89,6 +93,25 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     levelProgress: finite,
     levelRollUp: finite,
     oghmaRead: count,
+    // the home tells a clock only where it kept its own, and the page's clock moves only forward on it, so a clock told
+    // never pulls an honest page back
+    classicMinutes: (_entity, v) => {
+      if (sharedClockOn() && typeof v === 'number' && v >= 0 && v < 2 ** 31 && v > ownMinutes()) setOwnMinutes(v);
+    },
+    // the world's clock is the realm's: a minute told is the lowest the page's saves stamp, and the sky stays
+    worldMinutes: (_entity, v) => floorWorldMinutesToSave(v),
+    // a night the page slept stays slept: a stamp told that is older, or would open a night again, is left
+    restNightAt: (entity, v) => {
+      if (!Number.isSafeInteger(v) || v < 0) return;
+      if (Number.isFinite(entity.restNightAt) && v < entity.restNightAt) return;
+      if (!nightDue(entity, ownMinutes()) && nightDue({ restNightAt: v }, ownMinutes())) return;
+      entity.restNightAt = v;
+    },
+    // the page keeps no held clock, only its waits
+    held: (_entity, v) => {
+      const held = heldOf(v);
+      if (held) tellHeldWaits(heldWaits(held));
+    },
   })
 );
 
