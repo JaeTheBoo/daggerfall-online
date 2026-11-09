@@ -133,14 +133,14 @@ test('act judge: levelUp - refused when the sums owe no level, whatever the save
   assert.equal(act('levelUp', { s: FIVE }, saveOf({ extra: { ...sums(230), stats: { ...STATS }, levelingSystem: LEVELING_VIRTUE } })).body.why, 'This character levels up another way.');
 });
 
-test('act judge: oghma - refused without the book in the save or once it is read; read, the thirty points and the read are answered', () => {
+test('act judge: oghma - refused without the book in the save; read, the thirty points and the read counted are answered, a second book as the first (mutants: the book not held)', () => {
   const book = { name: 'Oghma Infinium', enchantments: [{ type: 26, param: ARTIFACTS.OghmaInfinium }] };
   const THIRTY = [5, 5, 5, 5, 5, 5, 0, 0];
   assert.deepEqual(act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS } } })).body, { ok: false, why: 'You do not carry the Oghma Infinium.' });
-  assert.deepEqual(act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS }, items: [book], oghmaRead: 1 } })).body, { ok: false, why: 'You have already read the Oghma Infinium.' });
   const read = act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS }, items: [book] } }));
   const stats = Object.fromEntries(Object.entries(STATS).map(([k, v]) => [k, ['speed', 'luck'].includes(k) ? v : v + 5]));
   assert.deepEqual(read.body, { ok: true, set: { stats, oghmaRead: 1 } });
+  assert.deepEqual(act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS }, items: [book], oghmaRead: 1 } })).body, { ok: true, set: { stats, oghmaRead: 2 } }, 'a second book reads as the first');
 });
 
 test('act judge: a boot moves a record on the Oblivion rules onto the classic leveling, its level read from its sums, and answers the eight level fields', () => {

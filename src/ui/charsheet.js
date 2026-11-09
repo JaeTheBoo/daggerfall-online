@@ -35,7 +35,7 @@ import { STAT_KEYS_ORDER } from '../systems/chargen.js';
 import { statDescriptionRows } from '../systems/talk/talkMacros.js';   // ATTRMACRO1: SetTextTokens' macro pass over TEXT.RSC records 0..7
 import { SKILLS, SKILL_NAMES, skillValue, skillValueText, getSkillRecentlyIncreased, resetSkillsRecentlyRaised } from '../systems/skills.js';
 import { applyLevelUp, bonusPoolFor, LEVELUP_SKILL_SUM_PER_LEVEL } from '../systems/advancement.js';
-import { onlineLevelFraction } from '../systems/levelClimb.js';   // LEVEL-45
+import { onlineLevelFraction, heldSum } from '../systems/levelClimb.js';   // LEVEL-45
 import { refreshOnlineLayer } from '../systems/renownLayer.js';   // AUDIT LEVEL-EVEN L2-2: the rollout's points reach the online floor
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../systems/oblivionLeveling.js';   // ORL1: whose law levels this character
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from '../systems/levelCap.js';   // LEVEL-45: the Level box at the cap
@@ -104,6 +104,13 @@ export const charSheetArtLoaded = () => !!_art;
 // would be this comment's own warning happening again one file over.
 export { carriedWeight };
 
+/** The font-less escape's spend on a rollout: the pool left goes lowest first and never past 100 (systems/statSpread.js
+ *  lowestSpread), and what no attribute can take is dropped, as the screens drop it. @param {any} rollout */
+function spendLowest(rollout) {
+  addSpread(rollout.working, lowestSpread(rollout.working, rollout.pool));
+  rollout.pool = 0;
+}
+
 export class LevelUpScreen {
   /**
    * LV2: `fanfare` is the third argument and it is a QUESTION ABOUT
@@ -151,7 +158,8 @@ export class LevelUpScreen {
   }
 
   /** Online: the spread asked of the server as the act, the screen held until it answers. On the yes it closes; a
-   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). */
+   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). After a
+   *  refusal Escape leaves with the level still owed, so a realm that does not answer never holds the player here. */
   _ask() {
     if (this.asking) return;
     this.actRefusal = null;
@@ -164,11 +172,9 @@ export class LevelUpScreen {
     });
   }
 
-  /** The font-less escape (scenes/dungeonContext.js): the pool left goes lowest first and never past 100, then the
-   *  screen's own confirm. */
+  /** The font-less escape (scenes/dungeonContext.js): the pool spent lowest first, then the screen's own confirm. */
   spendRemainingHeadless() {
-    addSpread(this.working, lowestSpread(this.working, this.pool));
-    this.pool = 0;
+    spendLowest(this);
     this.input('confirm');
   }
 
@@ -178,6 +184,7 @@ export class LevelUpScreen {
 
   input(action) {
     if (this.asking || (this.online && this.done)) return;   // online: the act is asked, or answered
+    if (action === 'back' && this.actRefusal) { this.done = true; return; }   // the level stays owed and is offered again
     const key = STAT_KEYS_ORDER[this.cursor];
     if (action === 'up') this.cursor = (this.cursor + 7) % 8;
     else if (action === 'down') this.cursor = (this.cursor + 1) % 8;
@@ -336,7 +343,7 @@ export const NO_AFFILIATIONS_TEXT_ID = 19;
 export function levelProgressPercent(entity) {
   if (atLevelCap(entity)) return 100;   // LEVEL-45 (systems/levelCap.js): no next level - the box reads it whole
   if (usesVirtueLeveling(entity)) return Math.trunc((levelBarProgress(entity) * 100) / LEVELUP_TOTAL);
-  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, entity.currentLevelUpSkillSum ?? 0) * 100);   // LEVEL-45: the online law's bar (systems/levelClimb.js)
+  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0) * 100);   // LEVEL-45: the online law's bar (systems/levelClimb.js)
   const current = Math.fround(((entity?.currentLevelUpSkillSum ?? 0)
     - (entity?.startingLevelUpSkillSum ?? 0) + 28) / LEVELUP_SKILL_SUM_PER_LEVEL);
   return Math.trunc((current % 1) * 100);
@@ -510,17 +517,28 @@ export class CharSheet {
   }
 
   /** Online, the close's act: the rollout's spread asked of the server, and `next` (the close, or the crossing to the
-   *  pack) on its yes. A refusal is said in a box; the rollout stays while the level is still owed. */
+   *  pack) on its yes. A refusal is said in a box and ends the rollout, so the sheet closes as any sheet does; a level
+   *  still owed keeps its latch, and the next opening offers it again. */
   _askLevel(next) {
     if (this.asking) return;
     const e = this.entity;
     this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }).then((r) => {
       this.asking = null;
-      if (r.ok) { this.leveling = false; this.preview = null; next?.(); return r; }
-      if (!settleRefusal(e, this.oghma)) { this.leveling = false; this.preview = null; }
+      this.leveling = false;
+      this.preview = null;
+      if (r.ok) { next?.(); return r; }
+      settleRefusal(e, this.oghma);
       this.child = new ActionTextBox([r.text]);
       return r;
     });
+  }
+
+  /** The font-less escape (scenes/dungeonContext.js): the rollout's pool spent lowest first, then the sheet's own
+   *  close. */
+  spendRemainingHeadless() {
+    if (!this.leveling) return;
+    spendLowest(this);
+    this.input('confirm');
   }
 
   /** The pushed window's lifetime: a finished child pops, revealing

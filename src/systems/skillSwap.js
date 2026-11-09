@@ -36,7 +36,7 @@ import { careerGroupOf, isMasteredSkill } from './masterSkills.js';
 import { resetGold } from './specReset.js'; // SPEC-RESET's purse: coins, letters and online the Empire's account
 import { payUndoable } from './court.js';
 import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js';
-import { heldSum } from './advancement.js'; // SWAP-CYCLE: the sum the level stands on
+import { heldSum } from './levelClimb.js'; // the sum the level stands on
 import { onlineLevelFor, LEVEL_SUM_TOP } from './levelClimb.js'; // AUDIT SKILL-TRADE A2: the online level reads the start
 import { t } from './textManager.js';
 

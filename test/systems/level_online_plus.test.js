@@ -23,6 +23,7 @@ import {
   LEVELING_FACE_ID, LEVELING_FACE_TEXT, levelingFaceOwner, releaseLevelingFace, _setLevelingFaceClockForTests,
 } from '../../src/ui/enhanced/enhancedLevelingChoice.js';
 import { _frameForTests, DRAW_FRAMES_UNDRAWN } from '../../src/ui/drawWatchdog.js';
+import { realmLevelAtLoad } from '../../src/systems/levelUpAct.js';
 import { crossLeveling, LEVELING_CROSS_LINE, applyCustoms, customsLines } from '../../src/systems/realmCustoms.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -227,18 +228,25 @@ test('LEVEL-ONLINE-2: a character brought online is a NEW online character - it 
   assert.match(menu, /lines: \[\.\.\.\(leveling \? \[LEVELING_CROSS_LINE\.after\] : \[\]\), \.\.\.customsLines\(report\)\]/, 'and the report after says it happened');
 });
 
-test('an Oblivion character already online is switched by the server at its home\'s boot, before the record reaches the page', async () => {
+test('LEVEL-ONLINE-3: an Oblivion character already online is switched at its realm boot, before the save is restored, and told: a join\'s record on the page, a home\'s by the server', async () => {
   const world = read('src/scenes/world.js');
-  assert.ok(!world.includes('crossLeveling('), 'the page restores the server\'s record and crosses nothing itself');
-  const at = world.indexOf('if (realmBoot && bootSnapRead) realmLevelAtLoad(bootSnapRead, playerEntity);');
-  assert.ok(at > 0, 'the realm boot works the level owed out of the record\'s sums');
+  const at = world.indexOf('const releveled = realmBoot && bootSnapRead ? realmLevelAtLoad(bootSnapRead, playerEntity, realmBoot) : false;');
+  assert.ok(at > 0, 'the realm boot works the level out on the joined save');
   assert.ok(at > world.indexOf('if (realmBoot) { bootSnapRead = realmBoot.snap; realmBoot.snap = null; }'), 'on the one parse');
   assert.ok(at < world.indexOf('const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;'), 'beside the boot\'s other realm laws, before the restore');
-  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) bootLeveling\(m\.save\);\s+entity = restoredSheet\(m\.save, spellsByIndex\);/, 'the judge crosses the record before it restores it');
+  assert.match(world, /if \(releveled\) townTalk\.say\(LEVELING_CROSS_LINE\.switched\);/, 'and says it once the world stands');
+  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) bootLeveling\(m\.save\);\s+entity = restoredSheet\(m\.save, spellsByIndex\);/, 'the judge crosses a home\'s record before it restores it');
   assert.ok(LEVELING_CROSS_LINE.switched.includes('the classic way'));   // PIN MOVED: BR5, the classic, not the game's name
+  const virtue = () => ({ levelingSystem: LEVELING_VIRTUE, level: 6, startingLevelUpSkillSum: 50, currentLevelUpSkillSum: 300, levelProgress: 70 });
+  const joined = virtue();
+  assert.equal(realmLevelAtLoad(joined, null, { ok: true }), true, 'a join\'s record crosses on the page, which says so');
+  assert.equal(joined.levelingSystem, LEVELING_CLASSIC);
+  const homed = virtue();
+  assert.equal(realmLevelAtLoad(homed, null, { ok: true, home: () => null }), false, 'a home\'s record is the server\'s to cross');
+  assert.equal(homed.levelingSystem, LEVELING_VIRTUE);
   // a second boot of the switched record moves none of its level fields
   const { bootLeveling } = await import('../../game-server/src/actVerdict.js');
-  const snap = { levelingSystem: LEVELING_VIRTUE, level: 6, startingLevelUpSkillSum: 50, currentLevelUpSkillSum: 300, levelProgress: 70 };
+  const snap = virtue();
   assert.equal(bootLeveling(snap), true);
   assert.equal(snap.levelingSystem, LEVELING_CLASSIC);
   const fields = (s) => JSON.stringify(['levelingSystem', 'level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'levelProgress', 'levelRollUp'].map((k) => s[k]));

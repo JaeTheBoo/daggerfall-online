@@ -1,7 +1,7 @@
 // The level-up and Oghma Infinium acts (src/systems/levelUpAct.js). The page runs a rule's check before it asks, and
 // the whole rule on the server's yes; the server's judge runs it on its own copy. So each rule reads only the sheet
 // and the spread: the level owed from the sums, never a latch; the health from dice seeded by the character and the
-// level, never Math.random; and the Oghma read once.
+// level, never Math.random; and the Oghma Infinium read from a book the pack holds.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,9 +12,10 @@ import { CLASSIC_GAME_START_TIME } from '../../src/systems/gameDate.js';
 import { ARTIFACTS, OGHMA_BONUS_POOL } from '../../src/systems/artifactEffects.js';
 import { doItemEnchantmentPayloads, PAYLOAD, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { ONLINE_BONUS_POOL } from '../../src/systems/levelEven.js';
-import { bonusPoolFor, earnedLevel, heldSum, raiseSkills } from '../../src/systems/advancement.js';
+import { bonusPoolFor, earnedLevel, raiseSkills } from '../../src/systems/advancement.js';
+import { heldSum } from '../../src/systems/levelClimb.js';
 import { LEVEL_CAP } from '../../src/systems/levelCap.js';
-import { LEVELING_VIRTUE } from '../../src/systems/oblivionLeveling.js';
+import { LEVELING_CLASSIC, LEVELING_VIRTUE } from '../../src/systems/oblivionLeveling.js';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS } from '../../src/net/realm/actKinds.js';
 import {
@@ -147,11 +148,21 @@ test('online a raise stores no sum: the level and its bar read the held sum, the
   offline.skillUses[SKILLS.Axe] = 20000;
   raiseSkills(offline, CLASSIC_GAME_START_TIME + 500, seq(0), () => {});
   assert.equal(offline.currentLevelUpSkillSum, levelUpSkillSum(offline), 'offline it stores, as DFU does');
+  const lowered = hero({ owed: 0 });
+  lowered._online = false;
+  lowered.currentLevelUpSkillSum = levelUpSkillSum(lowered) + 10;   // a swap gave a trained skill up
+  const ground = lowered.currentLevelUpSkillSum;
+  lowered.skillUses[SKILLS.Axe] = 20000;
+  raiseSkills(lowered, CLASSIC_GAME_START_TIME + 500, seq(0), () => {});
+  assert.equal(lowered.currentLevelUpSkillSum, ground, 'and never lowers the sum a swap left (mutant: a raise lowering the stored sum)');
+  assert.equal(heldSum(lowered), ground);
 });
 
-test('the Oghma act: the book\'s 30 spread, no level and no health, the read marked and the book used up (mutants: a second read passes)', () => {
+test('the Oghma act: the book\'s 30 spread, no level and no health, the read counted and the book used up; each book held reads (mutants: the book not held)', () => {
   const p = hero({ owed: 0 });
   assert.equal(oghmaRefusal(p, { s: THIRTY }), 'You do not carry the Oghma Infinium.');
+  assert.deepEqual(oghmaAct(p, { s: THIRTY }), { ok: false, text: 'You do not carry the Oghma Infinium.' });
+  assert.equal(p.oghmaRead, undefined, 'nothing moved');
   p.items.push(BOOK(), BOOK());
   assert.equal(holdsOghma(p), true);
   assert.equal(oghmaRefusal(p, { s: FIVE }), 'Spend all your points first.');
@@ -162,12 +173,13 @@ test('the Oghma act: the book\'s 30 spread, no level and no health, the read mar
   assert.deepEqual([p.level, p.maxHealth, p.oghmaRead], [level, maxHealth, 1]);
   STAT_KEYS_ORDER.forEach((k, i) => assert.equal(p.stats[k], stats[k] + THIRTY[i], k));
   assert.equal(p.items.length, 1, 'one book used up');
-  assert.equal(oghmaRefusal(p, { s: THIRTY }), 'You have already read the Oghma Infinium.');
-  assert.deepEqual(oghmaAct(p, { s: THIRTY }), { ok: false, text: 'You have already read the Oghma Infinium.' });
-  assert.equal(p.items.length, 1);
+  assert.deepEqual(oghmaAct(p, { s: THIRTY }), { ok: true, text: 'You have read the Oghma Infinium.' }, 'the second book reads as the first');
+  assert.deepEqual([p.oghmaRead, p.items.length], [2, 0]);
+  STAT_KEYS_ORDER.forEach((k, i) => assert.equal(p.stats[k], stats[k] + 2 * THIRTY[i], k));
+  assert.equal(oghmaRefusal(p, { s: THIRTY }), 'You do not carry the Oghma Infinium.', 'and with none left none is read');
 });
 
-test('online the book is not used up at its use, which the act does on the server\'s yes; a character who has read it is told', () => {
+test('online the book is not used up at its use, which the act does on the server\'s yes; a character who has read one reads the next; offline the use takes it, as DFU does', () => {
   const p = hero({ owed: 0 });
   const book = BOOK();
   p.items.push(book);
@@ -177,10 +189,13 @@ test('online the book is not used up at its use, which the act does on the serve
   const read = hero({ owed: 0 });
   read.oghmaRead = 1;
   read.items.push(BOOK());
-  const said = [];
-  doItemEnchantmentPayloads(PAYLOAD.Used, read.items[0], { entity: read, ctx: { say: (s) => said.push(s), openCharacterSheet: () => opened++ }, collection: read.items });
-  assert.deepEqual(said, ['You have already read the Oghma Infinium.']);
-  assert.deepEqual([read.readyToLevelUp ?? false, read.oghmaLevelUp ?? false, opened, read.items.length], [false, false, 1, 1]);
+  doItemEnchantmentPayloads(PAYLOAD.Used, read.items[0], { entity: read, ctx: { openCharacterSheet: () => opened++ }, collection: read.items });
+  assert.deepEqual([read.readyToLevelUp, read.oghmaLevelUp, opened, read.items.length], [true, true, 2, 1]);
+  const offline = hero({ owed: 0 });
+  offline._online = false;
+  offline.items.push(BOOK());
+  doItemEnchantmentPayloads(PAYLOAD.Used, offline.items[0], { entity: offline, ctx: { openCharacterSheet: () => opened++ }, collection: offline.items });
+  assert.deepEqual([offline.readyToLevelUp, offline.oghmaLevelUp, offline.items.length], [true, true, 0]);
 });
 
 test('after a refusal: a level or a read still owed keeps its latch; one no longer owed is let go, and a level owed under the book offered', () => {
@@ -198,22 +213,29 @@ test('after a refusal: a level or a read still owed keeps its latch; one no long
   assert.deepEqual([gone.oghmaLevelUp, gone.readyToLevelUp, gone.pendingLevel], [false, true, gone.level + 1], 'the level under it');
   const book = hero({ owed: 0 });
   book.items.push(BOOK());
-  book.oghmaLevelUp = true;
-  assert.equal(settleRefusal(book, true), true);
+  Object.assign(book, { oghmaLevelUp: true, oghmaRead: 3 });
+  assert.equal(settleRefusal(book, true), true, 'a book held is still owed, however many were read');
+  assert.equal(book.oghmaLevelUp, true);
 });
 
-test('a realm load works the latch out from the sums, as the act does; a character on the Oblivion rules keeps its own', () => {
+test('a realm load works the latch out from the sums, as the act does; a join\'s record on the Oblivion rules crosses here and says so, a home\'s is the server\'s', () => {
+  const HOME = { ok: true, home: () => null };
   const page = {};
   const owed = hero();
   const snap = { ...owed, readyToLevelUp: false, pendingLevel: null, pendingBonusPool: 6 };
   delete snap._online;
-  assert.equal(realmLevelAtLoad(snap, page), true);
+  assert.equal(realmLevelAtLoad(snap, page, HOME), false, 'nothing crossed');
   assert.deepEqual([snap.readyToLevelUp, snap.pendingLevel, snap.pendingBonusPool, page._online], [true, owed.level + 1, null, true]);
   assert.equal(snap._online, undefined, 'the save gains no flag');
   const stale = { ...hero({ owed: 0 }), readyToLevelUp: true, pendingLevel: 2 };
-  assert.equal(realmLevelAtLoad(stale, null), false);
+  assert.equal(realmLevelAtLoad(stale, null, { ok: true }), false);
   assert.deepEqual([stale.readyToLevelUp, stale.pendingLevel], [false, null]);
-  const virtue = { ...hero({ owed: 0 }), levelingSystem: LEVELING_VIRTUE, readyToLevelUp: true, pendingLevel: 2 };
-  assert.equal(realmLevelAtLoad(virtue, null), false);
-  assert.deepEqual([virtue.readyToLevelUp, virtue.pendingLevel], [true, 2]);
+  const virtue = () => ({ ...hero({ owed: 0 }), levelingSystem: LEVELING_VIRTUE, readyToLevelUp: true, pendingLevel: 2 });
+  const homed = virtue();
+  assert.equal(realmLevelAtLoad(homed, null, HOME), false);
+  assert.deepEqual([homed.levelingSystem, homed.readyToLevelUp, homed.pendingLevel], [LEVELING_VIRTUE, true, 2], 'the server\'s boot crosses a home\'s');
+  const joined = virtue();
+  assert.equal(realmLevelAtLoad(joined, null, { ok: true }), true, 'a join\'s crosses here');
+  assert.equal(joined.levelingSystem, LEVELING_CLASSIC);
+  assert.equal(joined.readyToLevelUp, levelOwed({ ...joined, _online: true }), 'its latch read from its sums');
 });

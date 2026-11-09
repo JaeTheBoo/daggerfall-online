@@ -42,6 +42,10 @@
 // live region and the refusal is written into it - because a control
 // that declines in silence is indistinguishable from an input that
 // was not received (ui/enhanced/enhancedChunk.js's whole header).
+// Online the server takes the level, so one more way out stands: once
+// the realm has refused the act or not answered, Escape and Tab close
+// the window and the level stays owed, offered again at the next
+// opening. A realm away must never hold a player here.
 // ═══════════════════════════════════════════════════════════════════
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
@@ -52,7 +56,7 @@ import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { t } from '../../systems/textManager.js';   // AUDIT GROWTH LANE5-1: the window's own words, read in the player's language when drawn
 import {
   STAR_FIGURE, ATTRIBUTE_BLURB, attributeLabel, levelUpModel, levelUpFrame, levelUpVitals,
-  focusAt, raiseAt, lowerAt, ascend, focusedKey, starBrightness, refusalText,
+  focusAt, raiseAt, lowerAt, ascend, leavesRefused, focusedKey, starBrightness, refusalText,
   LANE_OGHMA, liveNote, liveTint, starLabel,
 } from '../levelUp/levelUpView.js';
 
@@ -407,7 +411,8 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
 
   /** THE COMMIT, through the screen's own door. A refusal latches the
    *  line rather than doing nothing, and the window stays up: there is
-   *  no other way out of a level-up, in either lane. */
+   *  no other way out of a level-up, in either lane - save online,
+   *  where a realm that refused the act lets Escape and Tab close it. */
   function confirm() {
     if (dead || (embed && screen?.viewOnly)) return false;   // LANE3-7: nothing to close in the tab
     if (ascend(screen)) { onExit(); return true; }
@@ -428,6 +433,7 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
    *  rest of its life. */
   function closeArm() {
     if (dead) return;
+    if (leavesRefused(screen)) { onExit(); return; }   // the level stays owed and is offered again
     if (confirm()) return;
     unregister = registerOverlay(closeArm);
   }
@@ -582,9 +588,11 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
       // Escape is the only other key this screen answers, and it
       // answers it the way the OK button does: a level-up has one
       // exit, and it is spent. GROWTH3: in the tab the window's back
-      // stack owns it - the level stays owed, nothing is lost.
+      // stack owns it - the level stays owed, nothing is lost. Online a
+      // refused act lets the player go the same way.
       if (embed || overlayAction(e) !== 'back') return;
-      confirm();
+      if (leavesRefused(screen)) onExit();
+      else confirm();
     }
     // A MODAL OVERLAY OWNS ITS INPUT (U50's law): on CAPTURE and
     // stopped, so the host's own keydown never sees a key this screen

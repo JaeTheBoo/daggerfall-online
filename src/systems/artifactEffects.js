@@ -38,7 +38,7 @@ import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { liveStat as liveStatOf, increaseDrainMagnitude } from './statMods.js';
 import { markWholeBlow } from './party/partyScale.js'; // AUDIT PSCALE1 DOORS-1: the Razor's strike is a kill
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js'; // AUDIT 63 F6: the Masque raises ALL eleven groups (MasqueOfClavicusEffect.cs:39-43 over FactionFile.cs:552-566)
-import { localizedText, t } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 /** ItemEnums.ArtifactsSubTypes (:238-262), the payload-bearing nine
  *  named; Hircine_Ring (3) has no effect class - lycanthropy reads it
@@ -64,8 +64,6 @@ export const SUMMON_ENEMY_RANGE = 12;
 export const SUMMON_DURABILITY_LOSS = 100;
 /** DaggerfallCharacterSheetWindow.cs:44 - the Oghma's fixed pool. */
 export const OGHMA_BONUS_POOL = 30;
-/** Online a character reads the Oghma Infinium once: the words when it has. */
-export const oghmaReadText = () => t('realm.act.oghma.read', 'You have already read the Oghma Infinium.');
 /** MaceOfMolagBalEffect.cs:36 - strikes decay after 12 game minutes. */
 export const MACE_MAX_INCREASE_ROUNDS = 12;
 /** The localized noMonstersNearby line (SanguineRoseEffect.cs:51,
@@ -304,22 +302,16 @@ const HANDLERS = new Map([
    *  (advancement's oghma arm: a 30-point pool with NO Level++ and no
    *  health raise), the char sheet opens, and the book is consumed.
    *  Online the server spends the points and takes the book (levelUpAct.js
-   *  oghmaAct), so the book stays until it says yes; and a character
-   *  reads it once there, which DFU does not ask. */
+   *  oghmaAct), so the book stays until it says yes. */
   [
     ARTIFACTS.OghmaInfinium,
     {
       used({ entity, ctx }) {
         if (!entity?.isPlayer) return null;
-        const online = entity._online === true;
-        if (online && entity.oghmaRead >= 1) {
-          ctx?.say?.(oghmaReadText());
-          return null;
-        }
         entity.readyToLevelUp = true;
         entity.oghmaLevelUp = true;
         ctx?.openCharacterSheet?.();
-        return online ? null : { removeItem: true };
+        return entity._online === true ? null : { removeItem: true };
       },
     },
   ],

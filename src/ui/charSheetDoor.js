@@ -50,7 +50,6 @@ import { levelNotices } from './levelUp/levelNotice.js';   // LV2: who already p
 import { usesVirtueLeveling } from '../systems/oblivionLeveling.js';   // ORL1
 import { pvp30Asks, pvp30Box } from './levelUp/pvp30Ask.js';   // PVP-30: the level that opens PvP asks first
 import { releaseCapLatch } from '../systems/levelCap.js';   // AUDIT FB1026d C1: F5 at the cap opens the sheet, never a level-up with no level
-import { spendPoolLowest } from '../systems/chargen.js';   // LV1: the headless pool policy, for the font-less escape
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { listenWindowKeys } from './windowStack.js';   // COVERED-KEYS: the sheet's own keys, gated while a box covers it
 
@@ -534,19 +533,14 @@ function enhancedLevelUpOverlay(screen, entity) {
      * bonus pool - spending it with spendPoolLowest would ignore the
      * three-attribute cap, the +5 ceiling and Luck's price - so its own
      * planner runs and commits through the same `confirm` a player's
-     * Enter uses. The classic pool takes the policy every other
-     * headless path takes (systems/chargen.js's spendPoolLowest), which
-     * is what scenes/dungeonContext.js's `.leveling` arm already does
-     * to the sheet's rollout; the shape is the same because the state
-     * is the same.
+     * Enter uses. The classic pool takes the screen's own headless
+     * spend - lowest first, never past 100, then its confirm (online the
+     * server's level-up act) - as scenes/dungeonContext.js's
+     * `.leveling` arm takes the sheet's.
      */
     spendRemainingHeadless() {
       if (screen?.isVirtueLevelUp) { screen.spendRemainingHeadless(); close(); return true; }
-      if (screen?.working) {
-        spendPoolLowest(screen.working, Object.keys(screen.working), screen.pool ?? 0);
-        screen.pool = 0;
-        screen.input('confirm');   // applyLevelUp writes the working stats home, with the PRE-ROLLED pool
-      }
+      if (screen?.working) screen.spendRemainingHeadless();
       close();
       return true;
     },

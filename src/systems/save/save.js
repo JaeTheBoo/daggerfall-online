@@ -436,7 +436,7 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   snap.portalGift = Number.isSafeInteger(entity.portalGift) ? entity.portalGift : PORTAL_GIFT;   // PORTAL-GIFT: which gift this character has had - one never restored from an older save is born after it   // LOAN-AMNESTY: which amnesty this character has had - a character never restored from an older save is born after the last
   snap.portalBookGift = Number.isSafeInteger(entity.portalBookGift) ? entity.portalBookGift : PORTAL_BOOK_GIFT;   // PORTAL-BOOK: the Wallet's law - a new character's kit holds its book
   snap.portalBook = readPortalBook(entity.portalBook);   // PORTAL-BOOK: the kept house doors
-  snap.oghmaRead = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;   // the Oghma Infinium's reads online: one for each character (systems/levelUpAct.js)
+  snap.oghmaRead = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;   // the Oghma Infinium's reads online, which the server counts (systems/levelUpAct.js)
   // TR4: SerializablePlayer.cs:180 - the BOARDING MEMORY is saved
   // beside the deed. Without it a save taken at sea loads with no way
   // back: IsOnShip needs the memory to answer true, so disembarking

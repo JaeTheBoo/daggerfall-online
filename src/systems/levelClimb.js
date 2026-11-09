@@ -119,10 +119,21 @@ export function onlineLevelPoints(startingSum, currentSum) {
 /** LEVEL-RAW: the skill sheet's points one counted point costs past 100 (2.5: 100 points climb 40). */
 export const RAW_PER_POINT_PAST = (2 * SKILL_SOFT_CAP - SKILL_SOFT_CAP) / (EFFECTIVE_SKILL_MAX - SKILL_SOFT_CAP);
 
+/** The sum the level stands on: the stored current sum, caught up with the class's own where no raise has stored it
+ *  yet. Online the page stores no raise, because the sum is the server's (each level-up and swap act stores it), so
+ *  every online reader of the level and its bar reads this. A swap that lowers the class's sum leaves it where it
+ *  stands. A sheet with no class reads its stored sum. @param {any} entity */
+export function heldSum(entity) {
+  const held = entity?.currentLevelUpSkillSum;
+  if (!entity?.career || !Array.isArray(entity.skills)) return held;
+  const sum = levelUpSkillSum(entity);
+  return held >= sum ? held : sum;
+}
+
 /** LEVEL-RAW ("show raw point to each level"): the bar in the sheet's own points - the counted span times the
  *  mean cost of the six counted skills still climbing (1 to 100, 2.5 past it), so ~38 a level at the masteries. */
 export function onlineLevelRawPoints(entity) {
-  const { now, max } = onlineLevelPoints(entity.startingLevelUpSkillSum ?? 0, entity.currentLevelUpSkillSum ?? 0);
+  const { now, max } = onlineLevelPoints(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0);
   const rate = countedRate(entity);
   return { now: Math.round(now * rate), max: Math.max(1, Math.round(max * rate)) };
 }

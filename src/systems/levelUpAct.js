@@ -5,10 +5,11 @@
 // the same level, health and stats.
 //
 // Departures from DFU, online only: the health roll draws from dice seeded by the character and the level, so the
-// page can show it before the player confirms (DFU draws from Unity's random, over the same range); and a character
-// reads the Oghma Infinium once (`oghmaRead`), because the page still holds the items and a copied book would give
-// thirty points at every read.
-import { applyLevelUp, checkForLevelUp, earnedLevel, heldSum } from './advancement.js';
+// page can show it before the player confirms (DFU draws from Unity's random, over the same range); and the Oghma
+// Infinium leaves the pack at the server's yes, not at its use, so a read the realm refuses keeps the book.
+import { applyLevelUp, checkForLevelUp, earnedLevel } from './advancement.js';
+import { heldSum } from './levelClimb.js';
+import { crossLeveling } from './realmCustoms.js';
 import { hitPointsPerLevelUp } from './chargen.js';
 import { ONLINE_BONUS_POOL } from './levelEven.js';
 import { atLevelCap } from './levelCap.js';
@@ -16,7 +17,7 @@ import { usesVirtueLeveling } from './oblivionLeveling.js';
 import { refreshOnlineLayer } from './renownLayer.js';
 import { seededRolls } from './seededRolls.js';
 import { addSpread, spreadRefusal } from './statSpread.js';
-import { ARTIFACTS, OGHMA_BONUS_POOL, hasArtifactSubtype, oghmaReadText } from './artifactEffects.js';
+import { ARTIFACTS, OGHMA_BONUS_POOL, hasArtifactSubtype } from './artifactEffects.js';
 import { t } from './textManager.js';
 
 /** @typedef {{ ok: boolean, text: string }} ActAnswer */
@@ -69,12 +70,11 @@ export const holdsOghma = (entity) =>
 /** Why the Oghma act would refuse the spread `a.s` now, or null. Changes nothing. @param {any} entity @param {any} a */
 export function oghmaRefusal(entity, a) {
   if (!holdsOghma(entity)) return t('realm.act.oghma.none', 'You do not carry the Oghma Infinium.');
-  if (entity.oghmaRead >= 1) return oghmaReadText();
   return spreadRefusal(entity.stats, a?.s, OGHMA_BONUS_POOL);
 }
 
 /**
- * The Oghma act: the book's 30 points spread as `a.s`, with no level and no health (DFU's Oghma arm), the read marked
+ * The Oghma act: the book's 30 points spread as `a.s`, with no level and no health (DFU's Oghma arm), the read counted
  * and the book used up. A level owed under it is offered again.
  * @param {any} entity @param {any} a @returns {ActAnswer}
  */
@@ -84,7 +84,7 @@ export function oghmaAct(entity, a) {
   letGoLatches(entity);
   addSpread(entity.stats, a.s);
   refreshOnlineLayer(entity, { keepHealth: true });
-  entity.oghmaRead = 1;
+  entity.oghmaRead = (Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0) + 1;
   entity.items.splice(
     entity.items.findIndex((it) => hasArtifactSubtype(it, ARTIFACTS.OghmaInfinium)),
     1,
@@ -94,12 +94,12 @@ export function oghmaAct(entity, a) {
 }
 
 /**
- * After a refused act: whether what it asked for is still owed. When it is not (the book gone or read, no level due),
- * its latch is let go, and a level owed under the book is offered, so no screen opens again for nothing.
+ * After a refused act: whether what it asked for is still owed. When it is not (the book gone, no level due), its
+ * latch is let go, and a level owed under the book is offered, so no screen opens again for nothing.
  * @param {any} entity @param {boolean} [oghma]
  */
 export function settleRefusal(entity, oghma = false) {
-  const owed = oghma ? holdsOghma(entity) && !(entity.oghmaRead >= 1) : !usesVirtueLeveling(entity) && levelOwed(entity);
+  const owed = oghma ? holdsOghma(entity) : !usesVirtueLeveling(entity) && levelOwed(entity);
   if (owed) return true;
   letGoLatches(entity);
   checkForLevelUp(entity);
@@ -107,18 +107,23 @@ export function settleRefusal(entity, oghma = false) {
 }
 
 /**
- * A realm character's level at its load. The saved latch is worked out again from the sums, as the act works it out,
- * and the sheet reads the online rules from the restore on (the host sets the flag each frame too). A character on
- * the Oblivion rules keeps its own latch. Answers whether a level is owed. @param {any} snap @param {any} entity
+ * A realm character's level at its load. A join's record crosses onto the classic leveling here (realmCustoms.js
+ * crossLeveling); a home's was crossed by the server at the home's boot, and the page leaves it as it came. The saved
+ * latch is worked out again from the sums, as the act works it out, and the sheet reads the online rules from the
+ * restore on (the host sets the flag each frame too). A record still on the Oblivion rules keeps its own latch.
+ * Answers whether the record crossed here, which the host says once the world stands.
+ * @param {any} snap @param {any} entity @param {any} [boot] the realm boot the record came from; a home's has `home`
  */
-export function realmLevelAtLoad(snap, entity) {
+export function realmLevelAtLoad(snap, entity, boot = null) {
   if (entity) entity._online = true;
-  if (!snap || typeof snap !== 'object' || usesVirtueLeveling(snap)) return false;
+  if (!snap || typeof snap !== 'object') return false;
+  const crossed = typeof boot?.home !== 'function' && crossLeveling(snap);
+  if (usesVirtueLeveling(snap)) return crossed;
   const view = { ...snap, _online: true, isPlayer: true };
   letGoLatches(view);
-  const owed = checkForLevelUp(view);
+  checkForLevelUp(view);
   snap.readyToLevelUp = view.readyToLevelUp;
   snap.pendingLevel = view.pendingLevel;
   snap.pendingBonusPool = null;
-  return owed;
+  return crossed;
 }

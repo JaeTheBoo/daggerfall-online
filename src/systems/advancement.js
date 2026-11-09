@@ -28,7 +28,7 @@ import { SKILL_SOFT_CAP, SKILL_HARD_CAP, softcapCostMultiplier, milestoneAt } fr
 import { masterSkillsActive, skillCanPassCap, masteryRefusal } from './masterSkills.js'; // SOFTCAP3: the climb past 100 and the lifted 95 lock are Master Skills'
 import { hitPointsPerLevelUp, spendPoolLowest } from './chargen.js';
 import { ONLINE_BONUS_POOL } from './levelEven.js'; // LEVEL-EVEN: online, every level's pool is 5
-import { onlineLevelFor } from './levelClimb.js'; // LEVEL-45: the online level, shared out to 45
+import { onlineLevelFor, heldSum } from './levelClimb.js'; // LEVEL-45: the online level, shared out to 45
 import { refreshOnlineLayer } from './renownLayer.js'; // LEVEL-EVEN: the online health floor read again over the level's new maximum
 import { isOnlinePage } from './online/onlineLane.js';
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from './levelCap.js'; // LEVEL-45: the level stops at 45
@@ -95,15 +95,6 @@ export function raisePriceLevel(entity) {
   if (entity?._online !== true || !entity.career || !Array.isArray(entity.skills)) return level;
   const held = heldSum(entity);
   return Math.max(level, onlineLevelFor(entity.startingLevelUpSkillSum ?? levelUpSkillSum(entity), held));
-}
-
-/** The sum the level stands on: the stored current sum, caught up with the class's own where no raise has stored it
- *  yet. Online the page stores no raise, because the sum is the server's (each level-up and swap act stores it), so
- *  every online reader of the level reads this. A swap that lowers the class's sum leaves it where it stands. */
-export function heldSum(entity) {
-  const sum = levelUpSkillSum(entity),
-    held = entity.currentLevelUpSkillSum;
-  return held >= sum ? held : sum;
 }
 
 export function skillUsesForAdvancement(skillValue, skillMult, careerAdvMult, level) {
