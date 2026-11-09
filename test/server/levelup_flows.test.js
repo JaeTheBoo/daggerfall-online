@@ -29,7 +29,7 @@ const { Medical, Destruction: DES, Restoration: RES, Alteration: ALT, Illusion: 
 const { ShortBlade: SB, LongBlade: LB, Archery: AR, HandToHand: HH, Axe: AX, BluntWeapon: BL } = SKILLS;
 const STATS = { strength: 50, intelligence: 55, willpower: 45, agility: 60, endurance: 52, personality: 40, speed: 48, luck: 50 };
 const BOOK = () => ({ name: 'Oghma Infinium', currentCondition: 800, maxCondition: 800, enchantments: [{ type: ENCHANTMENT_TYPES.SpecialArtifactEffect, param: ARTIFACTS.OghmaInfinium }] });
-const AWAY = 'The realm did not answer. Try again in a moment.';
+const AWAY = 'The realm has not answered yet.';
 
 /** A fresh sheet off the player's defaults, as a page's player and the judge's own both are. */
 function blank() {
@@ -55,7 +55,8 @@ const judged = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)
 const checkpointOf = (page) => JSON.parse(JSON.stringify(snapshotPlayer(page, {})));
 
 /** A character's home: the record with the boot's server fields in it; a checkpoint merged; an act judged after the
- *  page's save goes first, its answer kept to the act's keys. `away` stands for a realm that does not answer. */
+ *  page's save goes first, its answer kept to the act's keys and handed to the page's half as realmHome.js's session
+ *  does. `away` stands for a realm that does not answer. */
 function homeOf(save) {
   const boot = judged({ id: 'boot', k: BOOT_KIND, save });
   assert.equal(boot.status, 200);
@@ -72,7 +73,8 @@ function homeOf(save) {
       record = m.save;
       return m.kept;
     },
-    async act(k, a) {
+    /** The judge's answer to an act, after the page's save. */
+    judge(k, a) {
       if (home.away) return { ok: false, why: 'timeout' };
       assert.deepEqual(home.checkpoint(home.page), [], `the save before ${k} agrees with its home`);
       const r = judged({ id: 'c1', k, a, save: record });
@@ -83,6 +85,12 @@ function homeOf(save) {
       assert.ok(set, 'the judge answers within its act');
       record = withServerSet(record, set);
       return { ok: true, set };
+    },
+    /** The answer reaches the page after the press, as the session's frames do. */
+    async act(k, a, settle = (/** @type {any} */ r) => r) {
+      const r = home.judge(k, a);
+      await null;
+      return settle(r, false);
     },
   };
   return home;

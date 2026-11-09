@@ -3,14 +3,16 @@
 // and the migration that lays stored rooms out for a count of processes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash, createHmac } from 'node:crypto';
 import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
 import { ownerOf, sameKey, crossRooms, roomDoor, doorNamespace, PointLog, boxOf, KEY_HEADER, URL_HEADER, ID_HEADER, NAME_HEADER, NS_HEADER, ERROR_HEADER, DOOR_PATH } from '../../infra/relay/relayRooms.js';
-import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout, writeProc } from '../../infra/relay/relayConfig.mjs';
+import { wranglerConfig, envNames, procConfig, hostPort, checkLayout, readLayout, writeLayout, writeProc, homesWithoutJudge } from '../../infra/relay/relayConfig.mjs';
 import { migrate, ALARMS_FILE } from '../../infra/relay/relayMigrate.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -203,6 +205,41 @@ test("RELAY-PROCS the judge: a judge's address binds JUDGE to it as a service, i
     const written = await writeProc({ proc: 0, procs: 1, out: join(root, 'out'), state: join(root, 'state'), toml, secrets: [], judge: '127.0.0.1:8791', bundled });
     assert.match(readFileSync(written.configFile, 'utf8'), /\(name = "JUDGE", service = "judge"\)/, 'the process files carry it');
     assert.equal(readFileSync(join(written.dir, 'relay.js'), 'utf8'), 'export default {};\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("RELAY-PROCS no judge, no homes: a relay with the homes on and no judge to ask does not start - its start says why and writes nothing; a judge's key with its binding or its address lets it start, and the homes' switch never needs the judge (mutants: the check never made; the key alone taken for a judge)", () => {
+  const HOMES = ['CHAR_HOME', 'VAULT_KEY'];
+  const on = { CHAR_HOME: 'on', VAULT_KEY: 'k' };
+  const keyed = { ...on, GS_JUDGE_KEY: 'j' };
+  const stops = (o) => homesWithoutJudge(o) !== null;
+  assert.equal(stops({ secrets: HOMES, env: on }), true, 'the homes on, no judge');
+  assert.equal(stops({ secrets: [...HOMES, 'GS_JUDGE_KEY'], env: keyed }), true, 'a key with nowhere to ask');
+  assert.equal(stops({ secrets: HOMES, env: keyed, judge: '127.0.0.1:8791' }), true, 'a judge bound, its key never handed to the relay');
+  assert.equal(stops({ secrets: [...HOMES, 'GS_JUDGE_KEY'], env: { ...on, GS_JUDGE_KEY: '' }, judge: '127.0.0.1:8791' }), true, 'an empty key');
+  assert.equal(stops({ vars: { JUDGE: '127.0.0.1:1' }, secrets: [...HOMES, 'GS_JUDGE_KEY'], env: keyed }), true, 'a var never stands for the binding');
+  assert.equal(stops({ secrets: [...HOMES, 'GS_JUDGE_KEY'], env: keyed, judge: '127.0.0.1:8791' }), false, 'the key and the binding');
+  assert.equal(stops({ vars: { GS_JUDGE_URL: 'http://127.0.0.1:8791' }, secrets: [...HOMES, 'GS_JUDGE_KEY'], env: keyed }), false, 'the key and the address');
+  assert.equal(stops({ vars: { CHAR_HOME: 'on' }, secrets: ['VAULT_KEY'], env: on }), true, "the switch from wrangler's vars");
+  assert.equal(stops({}), false, 'the homes off: no judge needed');
+  assert.equal(stops({ secrets: ['CHAR_HOME'], env: on }), false, 'no vault key: the homes are off');
+
+  const root = mkdtempSync(join(tmpdir(), 'relay-nojudge-'));
+  try {
+    const toml = join(root, 'wrangler.toml');
+    writeFileSync(toml, 'name = "x"\ncompatibility_date = "2026-01-01"\n');
+    const envFile = join(root, 'relay.env');
+    writeFileSync(envFile, 'CHAR_HOME=on\nVAULT_KEY=k\n');
+    const env = { ...process.env, CHAR_HOME: 'on', VAULT_KEY: 'k' };
+    for (const name of ['GS_JUDGE_KEY', 'GS_JUDGE_URL', 'RELAY_JUDGE']) delete env[name];
+    const out = join(root, 'out');
+    const script = new URL('../../infra/relay/relayConfig.mjs', import.meta.url);
+    const r = spawnSync(process.execPath, [fileURLToPath(script), '--proc', '0', '--out', out, '--state', join(root, 'state'), '--toml', toml, '--env-file', envFile], { env, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /relay process 0: the homes are on and no judge is set/);
+    assert.equal(existsSync(out), false, 'nothing written');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

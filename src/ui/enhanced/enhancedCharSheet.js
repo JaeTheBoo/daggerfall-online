@@ -221,7 +221,7 @@ export function sheetModel(entity) {
         rows: masteryChoiceRows(e, id, SKILL_NAMES),
       })),
       isMastered: (id) => isMasteredSkill(e, id),
-      master: (id) => doAct(e, 'master', { id }),
+      master: (id, o) => doAct(e, 'master', { id }, o),
       // SCHOOLS1/MARTIAL1's specialisations moved to the Growth tab's guide (GROWTH2, ui/growth/specGuide.js specGuideModel);
       // AUDIT GROWTH LANE5-6 (AUDIT SCHOOLS L4 8's law again): the families this character can still reach (none held, the
       // slots left hold a pair) and those it holds - the page's line is drawn from them, never for a class with neither

@@ -62,7 +62,7 @@ import { YesNoBoxWindow } from './yesNoBox.js';   // SOFTCAP3: the Master Skills
 import { masterSkillsActive, masterSkillsSwitchable, masterSkillsBlockReason, masterSkillsStatusText, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTERY_GROUP_NAMES, masterySlots, masteryCandidates, masteryChoiceRows, isMasteredSkill, careerGroupOf } from '../systems/masterSkills.js';   // SOFTCAP3/4
 import { pathOf, pathChoices, pathChoiceRows, pathAboutRows, pathPossible } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation row
 import { martialPathOf, martialChoices, martialChoiceRows, martialAboutRows, martialPossible } from '../systems/martialPaths.js';   // MARTIAL1: and the martial one
-import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
+import { doAct, actAskingText } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
 import { levelHealthGain, settleRefusal } from '../systems/levelUpAct.js';   // online the server takes the level: its seeded health shown first
 import { liveRaceTemplate, liveRaceName } from '../systems/vampirism.js';   // DISC10-D V5: the live race the sheet names
 /** AUDIT LIVED1 Q: the sheet's due column online - "in 359 days" / "due now"; null offline, where DFU's date stands. */
@@ -236,7 +236,8 @@ export class LevelUpScreen {
     // instruction this screen will never honour (LV1's audit).
     drawText(renderer, font, this.allMax() ? 'every attribute is at its maximum   ENTER to continue'
       : '+/- assign   ENTER when pool 0', 40 * s, (56 + 10 * 12) * s, s, dim);
-    if (this.actRefusal) drawText(renderer, font, this.actRefusal, 40 * s, (56 + 11 * 12) * s, s, hot);
+    const said = this.asking ? actAskingText() : this.actRefusal;
+    if (said) drawText(renderer, font, said, 40 * s, (56 + 11 * 12) * s, s, hot);
   }
 }
 
@@ -522,8 +523,10 @@ export class CharSheet {
   _askLevel(next) {
     if (this.asking) return;
     const e = this.entity;
+    this.notice = actAskingText(); this.noticeOk = true;
     this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }).then((r) => {
       this.asking = null;
+      this.notice = null;
       this.leveling = false;
       this.preview = null;
       if (r.ok) { next?.(); return r; }
@@ -998,6 +1001,13 @@ export class CharSheet {
     return true;
   }
 
+  /** A realm act from one of the sheet's boxes: its line says it is asked, then its answer. Once the sheet has closed
+   *  the answer is said on the HUD's line instead. @param {any} e @param {string} k @param {any} a */
+  _act(e, k, a) {
+    this.notice = actAskingText(); this.noticeOk = true;
+    doAct(e, k, a, { shown: () => !this.done }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; });
+  }
+
   /** MARTIAL1 (bible/05-Combat/Martial-Specialisations.md section 3): the Martial row, classic face - the Specialisation
    *  row's own law. A path chosen: DFU's OK box says what it does. None yet: each open path is asked about in DFU's Yes/No
    *  box - chosen on Yes (given up only by SPEC-RESET); No, then W, offers the next (the plate stays behind the box, AUDIT
@@ -1013,7 +1023,7 @@ export class CharSheet {
     const more = pool.length > 1 ? ['', t('martial.sheet.next', '{n, plural, one {# martial specialization is open. Choose No, then press W to see the next.} other {# martial specializations are open. Choose No, then press W to see the next.}}', { n: pool.length })] : [];
     this.child = new YesNoBoxWindow({
       rows: [...martialChoiceRows(e, p.id, { others: false }), ...more],
-      onYes: () => { doAct(e, 'martialPath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+      onYes: () => this._act(e, 'martialPath', { id: p.id }),
     });
   }
 
@@ -1032,7 +1042,7 @@ export class CharSheet {
     const more = pool.length > 1 ? ['', t('schools.sheet.next', '{n, plural, one {# specialization is open. Choose No, then press S to see the next.} other {# specializations are open. Choose No, then press S to see the next.}}', { n: pool.length })] : [];
     this.child = new YesNoBoxWindow({
       rows: [...pathChoiceRows(e, p.id, { others: false }), ...more],
-      onYes: () => { doAct(e, 'arcanePath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+      onYes: () => this._act(e, 'arcanePath', { id: p.id }),
     });
   }
 
@@ -1061,7 +1071,7 @@ export class CharSheet {
       const more = pool.length > 1 ? ['', `${pool.length} skills are ready. Choose No, then press M to see the next.`] : [];   // SOFTCAP6
       this.child = new YesNoBoxWindow({
         rows: [...masteryChoiceRows(e, id, SKILL_NAMES), ...more],
-        onYes: () => { doAct(e, 'master', { id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+        onYes: () => this._act(e, 'master', { id }),
       });
       return;
     }

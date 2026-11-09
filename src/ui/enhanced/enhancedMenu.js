@@ -126,6 +126,7 @@ import {
   sweepUnsent, realmLineageRemove,
 } from '../../systems/realmSaves.js';   // REALM P1.3: the Online door lists the realm's characters, the service's
 import { applyCustoms, customsLines, crossLeveling, LEVELING_CROSS_LINE } from '../../systems/realmCustoms.js';   // REALM P1.5: an offline character comes in once, through customs
+import { actWaiting, actAskingText } from '../../systems/realmActs.js';   // a mastery waiting on the realm's answer
 import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.js';   // a copy of a realm character never comes in
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
@@ -5344,6 +5345,10 @@ function statsAttributes(detail, m) {
 /** SKILLS: the three career groups open - the character's chosen
  *  shape - and Miscellaneous behind the sheet's own disclosure. */
 let _masterNote = null;   // SOFTCAP3: the switch's last answer, said under it until the page is left
+/** The skill whose Master the realm has not answered yet, and the page's lead as last drawn: while it stands, the
+ *  answer is the page's note, else the HUD's line. */
+let _masterAsking = null;
+let _masterPane = null;
 
 /** SOFTCAP3: THE MASTER SKILLS PANE - the state and the rules in words, always. ONLINE it is always on, so the pane
  *  only explains. OFFLINE it carries the switch: a refusal (inside a dungeon) is said, never a greyed button (the kit's
@@ -5362,7 +5367,8 @@ function statsMaster(detail, m) {
   const lead = !ms.on
     ? (ms.switchable ? t('pause.master.offClassic', 'Off \u2013 your skills stop at 100, as in the original game.') : t('pause.master.off', 'Off.'))
     : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. A choice is permanent.');
-  detail.append(el('div', 'px-master-lead', lead));
+  _masterPane = el('div', 'px-master-lead', lead);
+  detail.append(_masterPane);
   if (_masterNote) detail.append(el('div', 'px-master-note', _masterNote));
   // GROWTH2 (bible/10-UI/Growth.md section 5): the two specialisation cards (SCHOOLS1's, MARTIAL1's) moved to the Growth
   // tab's guide - every path, what opens it and what it does; one line and its door stand here
@@ -5389,8 +5395,17 @@ function statsMaster(detail, m) {
       const side = el('div', 'px-mside');
       if (sk.mastered) side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
       else if (sk.candidate) {
-        const b = el('button', 'act primary px-mbtn', t('pause.master.master', 'Master'));
-        b.onclick = () => askCard(sk.rows, () => { ms.master(sk.id).then((r) => { _masterNote = r.text; render(); }); });
+        const b = el('button', 'act primary px-mbtn', _masterAsking === sk.id ? actAskingText() : t('pause.master.master', 'Master'));
+        b.disabled = actWaiting();
+        b.onclick = () => {
+          if (actWaiting()) return;
+          askCard(sk.rows, () => {
+            const asked = ms.master(sk.id, { shown: () => _masterPane?.isConnected === true });
+            _masterAsking = sk.id;
+            render();
+            asked.then((r) => { if (_masterAsking === sk.id) _masterAsking = null; _masterNote = r.text; render(); });
+          });
+        };
         side.append(b);
       } else side.append(el('span', 'px-mtag', sk.why));
       const body = el('div', 'px-mbody');

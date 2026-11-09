@@ -11,7 +11,7 @@ import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/n
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
-import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
+import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
@@ -472,6 +472,7 @@ export class Character {
       if (m.t === 'ck') return this._checkpoint(ws, m);
       if (m.t === 'bye') return this._bye(ws);
       if (m.t === 'copy') return this._copy(ws, m);
+      if (m.t === 'last') return this._last(ws, m);
     });
   }
 
@@ -804,8 +805,17 @@ export class Character {
    */
   async _do(ws, m, raw) {
     const n = Number.isSafeInteger(m.n) ? m.n : null;
+    // the page's mark, echoed on its answers: a page reloaded starts its numbers again under a new one
+    const mark = typeof m.m === 'string' && ACT_MARK_RE.test(m.m) ? m.m : null;
+    const said = mark ? { m: mark } : {};
     const no = (/** @type {string} */ why) => {
-      this._tellOne(ws, { t: 'did', n, ok: false, why });
+      this._tellOne(ws, { t: 'did', n, ...said, ok: false, why });
+      return null;
+    };
+    // after the judge, the answer goes to the socket that asked and, with the page's mark, to the one that holds the
+    // character now: a page back on a new socket while the judge ran hears it there
+    const tell = (/** @type {any} */ msg) => {
+      for (const o of new Set([ws, ...(mark ? this._sockets().filter(saidHello) : [])])) this._tellOne(o, msg);
       return null;
     };
     const job = await this._serial(async () => {
@@ -829,13 +839,13 @@ export class Character {
     }
     return this._serial(async () => {
       const h = job.h;
-      if (this.held !== h || h.lent || h.going || h.dead) return no('held');
+      if (this.held !== h || h.lent || h.going || h.dead) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
       if (!r.ok) {
         console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
-        return no(r.why);
+        return tell({ t: 'did', n, ...said, ok: false, why: r.why });
       }
       const save = parsed(h.save);
-      if (!save || typeof save !== 'object' || Array.isArray(save)) return no('held');
+      if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
       const next = withServerSet(save, r.set);
       h.save = JSON.stringify(next);
       this.fields = { text: h.save, fields: serverFieldsOf(next) };
@@ -844,11 +854,24 @@ export class Character {
       h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
       h.dirty = true;
       h.stuck = null;
+      // the last act kept for a page, said again when it asks after a reconnect (_last); kept with the record
+      if (mark) h.did = { n, m: mark, set: r.set };
       await this._keep(true);
       console.log(`acts: ${h.id} ${m.k} done`);
-      this._tellOne(ws, { t: 'did', n, ok: true, set: r.set });
+      tell({ t: 'did', n, ...said, ok: true, set: r.set });
       await this._arm();
     });
+  }
+
+  /**
+   * A page back on a new socket asks for the last act the home kept: its `did` again, only to the page that asked it
+   * (its mark), so a reloaded page, whose numbers start again, never takes another page's answer.
+   * @param {any} ws @param {any} m
+   */
+  _last(ws, m) {
+    const d = this.held?.did;
+    if (!d || !saidHello(ws) || typeof m.m !== 'string' || m.m !== d.m) return;
+    this._tellOne(ws, { t: 'did', n: d.n, m: d.m, ok: true, set: d.set });
   }
 
   /**

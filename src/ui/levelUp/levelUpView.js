@@ -71,6 +71,7 @@
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { statUp, statDown, MAX_STAT_VALUE } from '../../systems/statSpread.js';
 import { mustDistributeBonusPointsText } from '../charsheet.js';
+import { actAskingText } from '../../systems/realmActs.js';
 import { REMAINING_POINTS_ERROR, remainingPointsLabel, TAKE_ONE_BACK_HINT } from '../virtueLevelUp.js';
 import {
   attributeOffset,
@@ -848,8 +849,8 @@ export function levelUpFrame(entity, screen, refused = false) {
     // enhanced skin's OK button would refuse a classic level-up in
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
-    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask)
-    refusal: screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
+    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask), or its asking line
+    refusal: screen?.asking ? actAskingText() : screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
     cornered: corneredHint(screen),
   };
 }

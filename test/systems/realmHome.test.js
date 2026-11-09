@@ -10,9 +10,11 @@ import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSE
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS, ACT_ANSWER_MS,
+  ACT_WAIT_MAX_MS, ACT_LATE_MS, ACT_RETRIES, ACT_RETRY_MS,
 } from '../../src/systems/realmHome.js';
-import { ACT_FRAME_MAX } from '../../src/net/realm/actKinds.js';
-import { doAct } from '../../src/systems/realmActs.js';
+import { ACT_FRAME_MAX, ACTS_PER_MINUTE } from '../../src/net/realm/actKinds.js';
+import { doAct, actSettle } from '../../src/systems/realmActs.js';
+import { SPEC_RESET_GOLD } from '../../src/systems/arcanePaths.js';
 import { SKILL_NAMES } from '../../src/systems/skills.js';
 import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
@@ -90,6 +92,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
     /** @type {(f: any) => any} the judge's answer to an act, as the home hands it on in its `did` */
     judge: (/** @type {any} */ _f) => ({ ok: true, set: {} }),
     /** @type {Record<string, unknown> | null} the server's fields a checkpoint's answer tells the page */ ckSet: null,
+    /** @type {any} the last act the home kept, said again to a `last` with its mark */ lastDid: null,
     last: () => home.sockets.at(-1),
     /** @type {any} */ WS: null,
   };
@@ -141,7 +144,11 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       home.text = t;
       home.kept.push(t);
       ws.say({ t: 'ckd', n: f.n, ...(home.ckSet ? { set: home.ckSet } : {}) });
-    } else if (f.t === 'do') ws.say({ t: 'did', n: f.n, ...home.judge(f) });
+    } else if (f.t === 'do') {
+      const did = { t: 'did', n: f.n, ...(f.m ? { m: f.m } : {}), ...home.judge(f) };
+      if (did.ok && f.m) home.lastDid = did;
+      ws.say(did);
+    } else if (f.t === 'last') { if (home.lastDid && home.lastDid.m === f.m) ws.say(home.lastDid); }
     else if (f.t === 'lend') {
       if (home.refuseLend) ws.say({ t: 'no', why: home.refuseLend, n: f.n });
       else { home.lent = f.n; ws.say({ t: 'lent', n: f.n, lease: home.lease, seq: home.seq }); }
@@ -1537,7 +1544,7 @@ test("a realm act goes right after a checkpoint of the save as it stands, and th
   assert.deepEqual(await s.act('master', { id: 3 }), { ok: true, set: { masteredSkills: [3] } });
   const frames = home.got.filter((f) => f.t !== 'hello');
   assert.deepEqual(frames.map((f) => f.t), ['ck', 'do']);
-  assert.deepEqual(frames[1], { t: 'do', n: 1, k: 'master', a: { id: 3 } });
+  assert.deepEqual(frames[1], { t: 'do', n: 1, k: 'master', a: { id: 3 }, m: MARK }, "the act carries the page's mark");
   assert.equal(JSON.parse(home.text).level, 9, 'the judge reads the save as it stood');
   assert.equal((await s.act('master', { id: 4 })).ok, true);
   assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1, 2], 'each act its own number');
@@ -1579,7 +1586,7 @@ test('an act held behind a checkpoint the home holds back still goes, on the sav
   assert.deepEqual(home.got.filter((f) => f.t !== 'hello').map((f) => `${f.t}${f.n}`), ['ck1', 'ck1', 'do1']);
 });
 
-test('an act the home leaves unanswered is a timeout; one asked with the socket away, or too long, is never sent', async () => {
+test('an act the home leaves unanswered is a timeout, and is never asked again: it may have landed; one too long is never sent (mutants: a timeout asked again)', async () => {
   const { home, s, clk } = await booted();
   home.hold.add('do');
   const p = s.act('master', { id: 3 });
@@ -1588,37 +1595,193 @@ test('an act the home leaves unanswered is a timeout; one asked with the socket 
   await clk.run(ACT_ANSWER_MS);
   assert.deepEqual(await p, { ok: false, why: 'timeout' });
   assert.deepEqual(await s.act('master', { id: 'x'.repeat(ACT_FRAME_MAX) }), { ok: false, why: 'too-large' });
-  assert.equal(home.got.filter((f) => f.t === 'do').length, 1);
-  const waiting = s.act('master', { id: 4 });
-  await flush();
-  home.last().drop();
-  assert.deepEqual(await settled(waiting), { ok: false, why: 'offline' }, 'the socket dropped under it');
-  assert.deepEqual(await settled(s.act('master', { id: 3 })), { ok: false, why: 'offline' });
-  assert.equal(home.got.filter((f) => f.t === 'do').length, 2);
+  await clk.run(ACT_LATE_MS + ACT_RETRY_MS * 16);
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 1, 'asked once');
 });
 
-test('no act while the lease is lent for another', async () => {
-  const { home, s } = await booted();
+test("an act asked with the socket away is asked again once it is back; with it away still, it is offline (mutants: offline never asked again)", async () => {
+  const { home, s, clk } = await booted();
+  home.last().drop();
+  const p = s.act('master', { id: 3 });
+  await flush();
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 0, 'nothing went');
+  await clk.run(ACT_RETRY_MS * 3);
+  assert.deepEqual(await p, { ok: true, set: {} }, 'the hello again came first, and the ask went on it');
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 1);
+  home.holdOpen = true;
+  home.last().drop();
+  const q = s.act('master', { id: 4 });
+  await clk.run(ACT_RETRY_MS * (2 ** ACT_RETRIES));
+  assert.deepEqual(await settled(q), { ok: false, why: 'offline' });
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 1, 'still nothing sent');
+});
+
+test("no act while the lease is lent for another: it is asked again a few times, then the home's word stands", async () => {
+  const { home, s, clk } = await booted();
   home.hold.add('lend');
   s.transact(async () => ({ ok: true }));
   await flush();
-  assert.deepEqual(await s.act('master', { id: 3 }), { ok: false, why: 'busy' });
+  const p = s.act('master', { id: 3 });
+  await clk.run(ACT_RETRY_MS * (2 ** ACT_RETRIES));
+  assert.deepEqual(await p, { ok: false, why: 'busy' });
   assert.equal(home.got.filter((f) => f.t === 'do').length, 0);
 });
 
-test('an act asked while another waits on its answer goes once that one is answered: the home judges one at a time', async () => {
+test('an act asked while another waits on its answer goes once that one is settled: the home judges one at a time', async () => {
   const { home, s } = await booted();
   home.hold.add('do');
   const first = s.act('master', { id: 3 });
   const second = s.act('master', { id: 4 });
   await flush();
   assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1], 'the second waits for the first');
-  home.last().say({ t: 'did', n: 1, ok: true, set: { masteredSkills: [3] } });
+  home.last().say({ t: 'did', n: 1, m: MARK, ok: true, set: { masteredSkills: [3] } });
   assert.deepEqual(await first, { ok: true, set: { masteredSkills: [3] } });
   await flush();
   assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => [f.n, f.a.id]), [[1, 3], [2, 4]]);
-  home.last().say({ t: 'did', n: 2, ok: false, why: 'busy' });
-  assert.deepEqual(await second, { ok: false, why: 'busy' });
+  home.last().say({ t: 'did', n: 2, m: MARK, ok: false, why: 'Master Skills is off.' });
+  assert.deepEqual(await second, { ok: false, why: 'Master Skills is off.' });
+});
+
+test("THE PAID RACE: a second paid act asked before the first is answered goes on the purse the first one paid - with 300,000 gold and both paths, the arcane reset then the martial reset: the first lands and pays, the judge refuses the second (mutants: the page's half run after the next act's checkpoint)", async () => {
+  const { home, s } = await booted();
+  const e = {
+    _online: true, career: { primarySkills: [], majorSkills: [], minorSkills: [] }, skills: Array(35).fill(30), skillUses: Array(35).fill(0),
+    masteredSkills: [], arcanePath: 'warden', martialPath: 'ranger', goldPieces: 300000, items: [],
+  };
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ goldPieces: e.goldPieces, arcanePath: e.arcanePath, martialPath: e.martialPath })); });
+  /** @type {number[]} the purse each act's checkpoint carried to the judge */
+  const seen = [];
+  home.judge = (/** @type {any} */ f) => {
+    const purse = JSON.parse(home.text).goldPieces;
+    seen.push(purse);
+    if (purse < SPEC_RESET_GOLD) return { ok: false, why: `Resetting costs 200,000 gold. You have ${purse.toLocaleString('en-US')}.` };
+    return { ok: true, set: f.a.family === 'arcane' ? { arcanePath: null, pathPrompted: true } : { martialPath: null, martialPrompted: true } };
+  };
+  const arcane = s.act('specReset', { family: 'arcane' }, actSettle(e, 'specReset', { family: 'arcane' }));
+  const martial = s.act('specReset', { family: 'martial' }, actSettle(e, 'specReset', { family: 'martial' }));
+  assert.deepEqual(await arcane, { ok: true, text: 'Warden is reset.' });
+  assert.deepEqual(await martial, { ok: false, text: 'Resetting costs 200,000 gold. You have 100,000.' });
+  assert.deepEqual(seen, [300000, 100000], "the second act's checkpoint carried what the first one paid");
+  assert.deepEqual([e.goldPieces, e.arcanePath, e.martialPath], [100000, null, 'ranger'], 'one reset, paid once');
+});
+
+test("an act's clock starts once nothing is ahead of its frame: a checkpoint's parts sent first are answered first, and the whole wait has its bound (mutants: the clock from the ask)", async () => {
+  const { home, s, clk } = await booted();
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });
+  home.hold.add('ck');
+  home.hold.add('do');
+  const p = s.act('master', { id: 3 });
+  await flush();
+  assert.deepEqual(home.got.filter((f) => f.t !== 'hello').map((f) => f.t), ['ck', 'do'], 'the parts, then the act');
+  await clk.run(ACT_ANSWER_MS + 2000);
+  assert.equal(await settled(p), 'pending', 'a big save on a slow link: the act waits behind its parts');
+  const ck = home.got.find((f) => f.t === 'ck');
+  home.last().say({ t: 'ckd', n: ck.n });
+  await clk.run(ACT_ANSWER_MS - 1000);
+  assert.equal(await settled(p), 'pending', 'its own clock runs from there');
+  home.last().say({ t: 'did', n: 1, m: MARK, ok: true, set: {} });
+  assert.deepEqual(await p, { ok: true, set: {} });
+  const q = s.act('master', { id: 4 });
+  await flush();
+  await clk.run(ACT_WAIT_MAX_MS - 100);
+  assert.equal(await settled(q), 'pending');
+  await clk.run(200);
+  assert.deepEqual(await q, { ok: false, why: 'timeout' }, 'a checkpoint never answered: the bound');
+});
+
+test("a late did is kept by its number: the page's half runs for it, and the next act waits for it a while (mutants: the late did dropped; the next act not waiting)", async () => {
+  const { home, s, clk } = await booted();
+  home.hold.add('do');
+  /** @type {any[]} */
+  const told = [];
+  const settle = (/** @type {any} */ r, /** @type {boolean} */ late) => { told.push([r, late]); return r; };
+  const p = s.act('master', { id: 3 }, settle);
+  await flush();
+  await clk.run(ACT_ANSWER_MS);
+  assert.deepEqual(await p, { ok: false, why: 'timeout' });
+  const next = s.act('master', { id: 4 });
+  await flush();
+  assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1], 'the next act waits for the late answer');
+  home.last().say({ t: 'did', n: 1, m: MARK, ok: true, set: { masteredSkills: [3] } });
+  await flush();
+  assert.deepEqual(told, [[{ ok: false, why: 'timeout' }, false], [{ ok: true, set: { masteredSkills: [3] } }, true]]);
+  assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1, 2], 'then it goes');
+  home.last().say({ t: 'did', n: 2, m: MARK, ok: true, set: {} });
+  assert.equal((await next).ok, true);
+  // one whose late answer never comes holds the next act ACT_LATE_MS at most, and its late answer still lands after
+  const lost = s.act('master', { id: 5 }, settle);
+  await flush();
+  await clk.run(ACT_ANSWER_MS);
+  assert.deepEqual(await lost, { ok: false, why: 'timeout' });
+  const after = s.act('master', { id: 6 });
+  await clk.run(ACT_LATE_MS - 100);
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 3);
+  await clk.run(200);
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 4, 'it goes without it');
+  home.last().say({ t: 'did', n: 3, m: MARK, ok: true, set: { masteredSkills: [5] } });
+  home.last().say({ t: 'did', n: 4, m: MARK, ok: true, set: {} });
+  assert.equal((await after).ok, true);
+  assert.deepEqual(told.at(-1), [{ ok: true, set: { masteredSkills: [5] } }, true]);
+});
+
+test("an act that landed while the socket was away: back on a new socket the page asks the home for its last did, and takes a did only with its own mark - a reload's numbers start again (mutants: no ask after the hello; another page's did taken)", async () => {
+  const { home, s, clk } = await booted();
+  home.hold.add('do');
+  /** @type {any[]} */
+  const late = [];
+  const settle = (/** @type {any} */ r, /** @type {boolean} */ isLate) => { if (isLate) late.push(r); return r; };
+  const p = s.act('master', { id: 3 }, settle);
+  await flush();
+  const asked = home.got.find((f) => f.t === 'do');
+  // the home keeps the act, and the socket drops before its did comes
+  home.lastDid = { t: 'did', n: asked.n, m: MARK, ok: true, set: { masteredSkills: [3] } };
+  home.last().drop();
+  assert.deepEqual(await p, { ok: false, why: 'timeout' }, 'its frame went: it may have landed');
+  await clk.run(HOME_AGAIN_MS * 2);
+  assert.deepEqual(home.got.filter((f) => f.t === 'last'), [{ t: 'last', m: MARK }], 'the hello again asks for it');
+  assert.deepEqual(late, [{ ok: true, set: { masteredSkills: [3] } }]);
+  assert.equal(home.got.filter((f) => f.t === 'do').length, 1, 'never asked twice');
+  // the guard: a did for the same number under another page's mark is not this page's
+  const q = s.act('master', { id: 4 }, settle);
+  await flush();
+  const n = home.got.filter((f) => f.t === 'do').at(-1).n;
+  await clk.run(ACT_ANSWER_MS);
+  assert.deepEqual(await q, { ok: false, why: 'timeout' });
+  home.last().say({ t: 'did', n, m: OTHER, ok: true, set: { masteredSkills: [9] } });
+  await flush();
+  assert.equal(late.length, 1, "another page's did answers nothing here");
+  home.last().say({ t: 'did', n, m: MARK, ok: true, set: { masteredSkills: [4] } });
+  await flush();
+  assert.deepEqual(late.at(-1), { ok: true, set: { masteredSkills: [4] } });
+});
+
+test("an act the home did not keep is asked again after a backoff, a few times at most and well under the home's minute; a judge's own refusal is final (mutants: never asked again; asked again without end; words asked again)", async () => {
+  const { home, s, clk } = await booted();
+  assert.ok((1 + ACT_RETRIES) * 5 <= ACTS_PER_MINUTE, "an act's asks are a few of the home's minute");
+  const answers = [{ ok: false, why: 'busy' }, { ok: false, why: 'judge' }, { ok: true, set: { masteredSkills: [3] } }];
+  home.judge = () => answers.shift();
+  const dos = () => home.got.filter((f) => f.t === 'do');
+  const p = s.act('master', { id: 3 });
+  await flush();
+  assert.equal(dos().length, 1);
+  await clk.run(ACT_RETRY_MS - 300);
+  assert.equal(dos().length, 1, 'a backoff first');
+  await clk.run(300);
+  assert.equal(dos().length, 2);
+  await clk.run(ACT_RETRY_MS * 2);
+  assert.deepEqual(await p, { ok: true, set: { masteredSkills: [3] } });
+  assert.deepEqual(dos().map((f) => f.n), [1, 2, 3], 'each ask its own number');
+  home.judge = () => ({ ok: false, why: 'busy' });
+  const q = s.act('master', { id: 4 });
+  await clk.run(ACT_RETRY_MS * (2 ** ACT_RETRIES));
+  assert.deepEqual(await q, { ok: false, why: 'busy' });
+  assert.equal(dos().length, 3 + 1 + ACT_RETRIES);
+  await clk.run(ACT_RETRY_MS * 16);
+  assert.equal(dos().length, 3 + 1 + ACT_RETRIES, 'then it stops');
+  home.judge = () => ({ ok: false, why: 'Master Skills is off.' });
+  assert.deepEqual(await s.act('master', { id: 3 }), { ok: false, why: 'Master Skills is off.' });
+  await clk.run(ACT_RETRY_MS * 16);
+  assert.equal(dos().length, 3 + 1 + ACT_RETRIES + 1, 'asked once');
 });
 
 test("the server's fields a checkpoint's answer tells reach the player, and the world's session is the acts' door", async () => {
@@ -1634,6 +1797,7 @@ test("the server's fields a checkpoint's answer tells reach the player, and the 
   home.ckSet = null;
   home.judge = (/** @type {any} */ f) => ({ ok: true, set: { masteredSkills: [1, 2, f.a.id] } });
   assert.deepEqual(await doAct(entity, 'master', { id: 3 }), { ok: true, text: `${SKILL_NAMES[3]} mastered: it can now pass 100.` });
+  assert.equal(home.got.find((f) => f.t === 'do')?.m, boot.lease.slice('home.'.length), "the act carries the boot's mark");
   assert.deepEqual([entity.masteredSkills, entity.skillUses[3]], [[1, 2, 3], 0]);
   assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => [f.k, f.a]), [['master', { id: 3 }]]);
   // a join's session: the acts run on the page

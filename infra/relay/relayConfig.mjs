@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 import { isMain } from '../../tools/lib/isMain.mjs';
 import { KEY_HEADER } from './relayRooms.js';
+import { charHomesOn } from '../../server/src/characterHome.js';
+import { judgeOn } from '../../server/src/homeActs.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fromServer = createRequire(join(ROOT, 'server/package.json'));
@@ -259,6 +261,21 @@ export async function writeProc({ proc, procs, out, state, toml, envFile, secret
   return { dir, configFile, stateDir };
 }
 
+/**
+ * Why a relay must not start, or null: its homes on (CHAR_HOME, VAULT_KEY) with no judge to ask (GS_JUDGE_KEY, and
+ * a JUDGE binding or GS_JUDGE_URL). Such a relay refuses every act and boots no record. The Worker's env is read as
+ * workerd builds it: the vars, the env file's names with their values from `env`, and JUDGE where a judge is named.
+ * @param {{ vars?: Record<string, unknown>, secrets?: string[], env?: Record<string, string | undefined>, judge?: string | null }} o
+ */
+export function homesWithoutJudge({ vars = {}, secrets = [], env = {}, judge = null }) {
+  const worker = /** @type {Record<string, unknown>} */ ({});
+  for (const [name, value] of Object.entries(vars)) if (name !== 'JUDGE') worker[name] = value;
+  for (const name of secrets) worker[name] = env[name];
+  if (judge) worker.JUDGE = { fetch: () => null };
+  if (!charHomesOn(worker) || judgeOn(worker)) return null;
+  return 'the homes are on and no judge is set: set GS_JUDGE_KEY in the env file and RELAY_JUDGE or --judge, or turn CHAR_HOME off';
+}
+
 /** `--name value` pairs. @param {string[]} argv */
 function argsOf(argv) {
   const out = /** @type {Record<string, string>} */ ({});
@@ -273,18 +290,26 @@ function argsOf(argv) {
 if (isMain(import.meta.url)) {
   const a = argsOf(process.argv.slice(2));
   const procs = Number(a.procs ?? process.env.RELAY_PROCS ?? 1);
+  const toml = a.toml ?? join(ROOT, 'server/wrangler.toml');
+  // --judge host:port binds JUDGE to a game server's judge of the realm acts; with neither, the relay has none.
+  const judge = a.judge || process.env.RELAY_JUDGE || null;
+  const secrets = a['env-file'] ? envNames(readFileSync(a['env-file'], 'utf8')) : [];
+  const stop = homesWithoutJudge({ vars: wranglerConfig(readFileSync(toml, 'utf8')).vars, secrets, env: process.env, judge });
+  if (stop) {
+    console.error(`relay process ${a.proc ?? 0}: ${stop}`);
+    process.exit(1);
+  }
   const written = await writeProc({
     proc: Number(a.proc ?? 0),
     procs,
     out: a.out ?? join(ROOT, 'infra/relay/.run'),
     state: a.state ?? join(ROOT, 'infra/relay/.run/state'),
-    toml: a.toml ?? join(ROOT, 'server/wrangler.toml'),
-    envFile: a['env-file'],
+    toml,
+    secrets,
     publicPort: Number(a.port ?? PUBLIC_PORT),
     doorPort: Number(a['door-port'] ?? DOOR_PORT),
     accounts: a.accounts ?? process.env.RELAY_ACCOUNTS ?? ACCOUNTS_ADDRESS,
-    // --judge host:port binds JUDGE to a game server's judge of the realm acts; with neither, the relay has none.
-    judge: a.judge || process.env.RELAY_JUDGE || null,
+    judge,
   });
   console.log(`relay process ${a.proc ?? 0} of ${procs}: ${written.configFile}`);
 }

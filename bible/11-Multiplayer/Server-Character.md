@@ -63,9 +63,10 @@ character whose numbers creation and levels could not give starts over.
 
 ## Acts
 
-The page asks the home `do { n, k, a }`, and the game server's judge runs the act's rule on the save the home holds
-(`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and the
-judge cannot disagree on what an act does.
+The page asks the home `do { n, k, a, m }`, and the game server's judge runs the act's rule on the save the home
+holds (`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and
+the judge cannot disagree on what an act does. `m` is the page's mark, 16 hex digits made at each boot: a page's act
+numbers start again with it.
 
 | Act | Arguments | Server fields it moves | Rule |
 | --- | --- | --- | --- |
@@ -80,11 +81,37 @@ judge cannot disagree on what an act does.
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
 time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
 checkpoint or an event meanwhile waits for nothing. It writes the judge's answer into the save as it then stands,
-commits it within seconds, and answers `did`. A judge's answer that names a field the act may not move is not
-believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held`, `leaving`, `hello` or `judge`.
+commits it within seconds, and answers `did { n, m, ok, set }`. A judge's answer that names a field the act may not
+move is not believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held`, `leaving`, `hello` or
+`judge`.
 
-**The page.** It sends its checkpoint, then the act, so the judge reads its newest save. On `did` it runs the rule
-itself too, for the parts no server owns yet, and writes the server's fields in. Offline it runs the rule alone.
+**A page back on a new socket.** An answer after the judge goes to the socket that asked and, for an act with a mark,
+to each socket that said hello since. The home keeps the last act it kept, with its mark, in its record. A page that
+says hello again asks `last { m }`, and the home sends that `did` again to the same mark only. A reloaded page has a
+new mark, so it never takes an answer meant for the page before it.
+
+**The page** (`src/systems/realmHome.js` `act`, `src/systems/realmActs.js` `doAct`). One act waits at a time: the
+pressed button says "Asking the realm...", and every act button stands down until the answer. The page sends its
+checkpoint, then the act, so the judge reads its newest save. The act's own clock, 8 seconds, starts once nothing is
+ahead of its frame: when the home has answered that checkpoint. The whole wait is bound at 23 seconds. On `did` the
+page runs the rule itself too, for the parts no server owns yet, and writes the server's fields in. This runs before
+the next act's checkpoint, so a second act pays from what the first one left. Offline the page runs the rule alone.
+
+**An act the realm did not keep.** The home's short answers (`hello`, `shape`, `held`, `leaving`, `busy`, `judge`) and
+a socket that went away mean the act was not kept. The page asks again up to three times, after about 1, 2 and 4
+seconds, then says the realm did not answer. A refusal in words is final. A timeout is never asked again: the page
+says "The realm has not answered yet." and listens for that act for 15 seconds more. A late `did` runs the page's
+half then, and the HUD's line says it. A yes whose rule the page cannot run still writes the server's fields: the
+page logs it and says part of the change could not be applied.
+
+**Where the answer is said.** The window that asked says it while it stands; once it has closed, the HUD's line says
+it. The level-up box (`src/scenes/shared.js` `raisePlayerSkills`) marks a choice as asked only once it is decided: a
+Yes the realm kept, or a No. A Yes the realm did not keep ends its line with where to choose it, and a later pass
+asks again.
+
+**No judge, no homes.** A relay process with the homes on and no judge to ask does not start
+(`infra/relay/relayConfig.mjs` `homesWithoutJudge`). The judge is `GS_JUDGE_KEY` with a `JUDGE` binding or
+`GS_JUDGE_URL`. The homes' own switch never needs the judge.
 
 **The tile.** The home writes a checkpoint's summary with the level, the class's name and the race of the save it
 keeps (`summaryOwned` in `saveOwners.js`). The vault's row, the Online door's tiles and the token's level never take

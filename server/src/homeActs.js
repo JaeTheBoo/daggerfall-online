@@ -2,7 +2,7 @@
 // The home's way to the game server's judge (src/net/realm/actKinds.js). A page's act, and the home's own boot of a
 // record at a checkout, are run there on the save the home holds: the judge answers the server fields the rule set,
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
-import { ACT_FRAME_MAX, ACTS_PER_MINUTE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, actValid, actSetOf } from '../../src/net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, actValid, actSetOf } from '../../src/net/realm/actKinds.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
 export const judgeOn = (env) =>
@@ -44,8 +44,10 @@ export async function askJudge(env, id, k, a, text) {
   }
 }
 
-/** A page's act frame the home takes: short, numbered, a known act with arguments of the right shape. @param {string} raw @param {any} m */
-export const actFrameOk = (raw, m) => raw.length <= ACT_FRAME_MAX && Number.isSafeInteger(m?.n) && actValid(m);
+/** A page's act frame the home takes: short, numbered, a known act with arguments of the right shape, and the page's
+ *  mark when it carries one. @param {string} raw @param {any} m */
+export const actFrameOk = (raw, m) =>
+  raw.length <= ACT_FRAME_MAX && Number.isSafeInteger(m?.n) && (m.m === undefined || (typeof m.m === 'string' && ACT_MARK_RE.test(m.m))) && actValid(m);
 
 /** One home's acts in the last minute: whether one more may run now. */
 export class ActGate {
