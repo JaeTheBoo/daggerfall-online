@@ -41,7 +41,8 @@ town's ponds and moats by the RMB's ground tiles. The terrain pass draws it opaq
 - **The body.** Beer-Lambert absorption (`WATER_ABSORB` 0.55, 0.30, 0.22 a unit), replaced by the water's own colour
   (the climate's water texel's mean) lit by the ground's light. On the lighting lane the frame's colour and depth are
   copied once a frame before the first water draw (`AirPass.snapshotUnderWater`), so the water refracts what lies under
-  it; on the classic lane the blend does the same sum. Schlick Fresnel over the sky (capped at 0.85), glints of sun,
+  it. Only the part of the frame the water can read is copied (`waterRowsReach`, `Performance-Exterior.md`). On the
+  classic lane the blend does the same sum. Schlick Fresnel over the sky (capped at 0.85), glints of sun,
   moon and lamps, the fog.
 - **The shore is a curve, never a tile's edge.** Where the plane runs on over ground no higher than it, a cut field from
   the votes ends it, with the coast's wander. The field is smoothed (`shoreMap`): laid on a lattice of half tiles,
