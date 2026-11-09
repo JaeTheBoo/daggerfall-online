@@ -47,8 +47,11 @@ game minutes the server vouches for: 12 for each real minute the home holds the 
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
 night, raise and training read it. No act stamps the raise or training mark yet. A checkout that finds none starts
 one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none. The home
-keeps its own against any the page sends, and tells the page. It counts time at the hello, at each checkpoint, at a
-bye and when a socket closes, and a let-go commits it as counted then. It counts none from before a restart.
+keeps its own against any the page sends, and tells the page.
+
+**When it counts.** The home counts held time at the hello, at each checkpoint, at a bye and when a socket closes,
+but none from before a restart. A let-go commits the count into a save a page stamped. A save no page stamped stays
+as it stands: the page's next hello finds such a save by its sequence (`Character-Home.md`, The stamp).
 
 **A night.** `night`: `restNightAt`, the end of the last night slept on the character's clock (`stampNight`). The
 home takes a later stamp, no later than the character's clock, once 600 live seconds have passed on the held clock

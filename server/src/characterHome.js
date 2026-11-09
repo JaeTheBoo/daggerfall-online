@@ -46,6 +46,7 @@ import {
   HOME_RETRY_MAX_MS,
   HOME_FRAME_MAX,
   HOME_LETGO_MS,
+  HOME_STAMP_FIELD,
   LINE_TICK_MS,
   GS_REC_MAX_BYTES,
   GS_REC_REV_RE,
@@ -369,12 +370,14 @@ export class Character {
   }
   /**
    * Before a let-go's commit: the held clock run to now and written into the save, since the last checkpoint's save
-   * holds only the time to that checkpoint. Answers whether the save changed. @param {any} h
+   * holds only the time to that checkpoint. A save no page stamped is left as it stands: the page's next hello finds
+   * such a save by its sequence, which this commit would move. Answers whether the save changed. @param {any} h
    */
   _heldOut(h) {
     this._heldFold(h);
     const save = parsed(h.save);
-    if (!save || typeof save !== 'object' || Array.isArray(save) || sameValue(save.held, h.heldClock)) return false;
+    if (h.dead || !save || typeof save !== 'object' || Array.isArray(save)) return false;
+    if (typeof save[HOME_STAMP_FIELD] !== 'string' || sameValue(save.held, h.heldClock)) return false;
     h.save = JSON.stringify({ ...save, held: h.heldClock });
     h.dirty = true;
     h.due ??= Date.now();

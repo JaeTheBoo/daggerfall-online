@@ -10,7 +10,7 @@ import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { ActGate } from '../../server/src/homeActs.js';
-import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, CHAR_HOME_PREFIX, framesOf } from '../../src/net/realm/charHome.js';
+import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, CHAR_HOME_PREFIX, HOME_STAMP_FIELD, framesOf } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { newHeld, heldTicked, heldTrained, HELD_TRAIN_MINUTES, HELD_SESSION_MINUTES } from '../../src/net/realm/heldClock.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -167,6 +167,8 @@ async function stood({ judged = true } = {}) {
 
 const makeup = (extra = {}) =>
   freshSave({ name: 'Aldric', race: 'breton', reflexes: 2, masteredSkills: [], arcanePath: null, pathPrompted: false, ...extra });
+/** A save as a page's checkpoint sends it, stamped with the page's mark and its count (realmHome.js stampedText). */
+const paged = (save, n) => ({ ...save, [HOME_STAMP_FIELD]: `${'ab'.repeat(8)}.${n}` });
 
 test('home fields: a checkpoint that edits the makeup keeps the home\'s, says so to the page, and commits the home\'s', async () => {
   const { S, judge, player, seat, ck, ring } = await stood();
@@ -472,13 +474,13 @@ test('home held clock: a bye counts the play since the last checkpoint, and a qu
   const a = await player('Aldric', makeup());
   const { home, ws, state } = await seat(a);
   later(60_000);
-  await ck(home, ws, 1, makeup());
+  await ck(home, ws, 1, paged(makeup(), 1));
   later(240_000);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
   later(2_000);
   const back = fakeSocket(state, a.character);
   await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
-  await ck(home, back, 2, makeup());
+  await ck(home, back, 2, paged(makeup(), 2));
   assert.equal(JSON.parse(home.held.save).held.seconds, 300, 'four live minutes on the minute the checkpoint held');
   // a bye that no hello follows: the let-go commits the play since the checkpoint
   later(120_000);
@@ -494,7 +496,7 @@ test('home held clock: a drop and its let-go commit the play since the last chec
   const a = await player('Aldric', makeup());
   const { home, ws } = await seat(a);
   later(60_000);
-  await ck(home, ws, 1, makeup());
+  await ck(home, ws, 1, paged(makeup(), 1));
   later(240_000);
   await home.webSocketClose(ws);
   ws.closed = { code: 1006 };
@@ -510,7 +512,7 @@ test("home held clock: a let-go for another of the player's characters commits t
   const a = await player('Aldric', makeup());
   const { home, ws } = await seat(a);
   later(60_000);
-  await ck(home, ws, 1, makeup());
+  await ck(home, ws, 1, paged(makeup(), 1));
   later(120_000);
   const init = { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'letgo', player: a.id }) };
   const res = await home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${a.character}`, init));
@@ -533,4 +535,18 @@ test('home waits: the ready tells them, and a socket that never said hello hears
   const tab = fakeSocket(state, a.character);
   await home.webSocketMessage(tab, JSON.stringify({ t: 'hello', tok: await a.tok() }));
   assert.deepEqual(tab.last('ready').w, { night: 539 }, 'the night wait as the home holds it');
+});
+
+test("home held clock: a let-go leaves a save no page stamped as it stands, since the page's next hello finds it by its sequence", async () => {
+  const { S, judge, player, seat, ring } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup());
+  const { home, ws } = await seat(a);
+  later(60_000);
+  await home.webSocketClose(ws);
+  ws.closed = { code: 1006 };
+  later(HOME_LINGER_MS);
+  await ring(home);
+  assert.equal(home.held, null);
+  assert.equal(recordOf(S.env, a.character).held, undefined, 'the boot save goes back as it came');
 });

@@ -7,7 +7,7 @@
 import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
-import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
+import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, framesOf, partsReader } from '../net/realm/charHome.js';
 import { ACT_FRAME_MAX } from '../net/realm/actKinds.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
@@ -35,9 +35,7 @@ export const HOME_LINE_WAIT_MAX_MS = 300_000;
 /** The WebSocket's own close for "try again later": the home's lease lent, the character leaving, a checkout that met
  *  another join. */
 const CLOSE_TRY_AGAIN = 1013;
-/** The field a checkpoint's save carries last: `<page mark>.<count>`, the page that sent it and which of its saves.
- *  The home hands the save back as it holds it, so a later hello reads whose save the home holds. */
-export const HOME_STAMP_FIELD = 'realmCk';
+export { HOME_STAMP_FIELD };
 const STAMP_RE = /^([0-9a-f]{16})\.(\d{1,15})$/;
 const STAMP_TAIL_RE = /"realmCk":"([0-9a-f]{16})\.(\d{1,15})"\}\s*$/;
 

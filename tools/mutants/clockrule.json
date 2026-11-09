@@ -112,6 +112,20 @@
     "tests": ["test/server/charhome_fields.test.js"]
   },
   {
+    "name": "CLOCKRULE-a-let-go-writes-into-a-save-no-page-stamped",
+    "file": "server/src/characterHome.js",
+    "old": "typeof save[HOME_STAMP_FIELD] !== 'string' || ",
+    "new": "",
+    "tests": ["test/server/charhome_fields.test.js", "test/server/charhome_page.test.js"]
+  },
+  {
+    "name": "CLOCKRULE-a-let-go-writes-for-the-dead",
+    "file": "server/src/characterHome.js",
+    "old": "if (h.dead || !save || typeof save",
+    "new": "if (!save || typeof save",
+    "tests": ["test/server/charhome_fields.test.js", "test/server/charhome_page.test.js", "test/server/charhome_actor.test.js"]
+  },
+  {
     "name": "CLOCKRULE-the-ask-spent-on-a-refusal",
     "file": "src/systems/online/onlineCheckpointClock.js",
     "old": "        if (!session || session.lost || lastAt() !== was) _asked = false;",
