@@ -92,7 +92,8 @@ import {
   searchWords,   // a Goods search's words
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
-import { marketAffixesOf } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
+import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
+import { masterLinesOfRecord } from '../../src/net/masterLaw.js';   // a Master's work's lines, as its record signs them
 import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js';   // INT19: a crafted piece out of its seller's record, and back as it
@@ -249,6 +250,8 @@ const PIECE_ORDER = Object.freeze({ cheap: 'l.price, l.at, l.id', dear: 'l.price
 const AUCTION_ORDER = Object.freeze({ ending: 'a.ends_at, a.at, a.id', cheap: 'COALESCE(a.high, a.opening), a.ends_at, a.id',
   dear: 'COALESCE(a.high, a.opening) DESC, a.ends_at, a.id', new: 'a.at DESC, a.id' });
 /** BOARD-SIFT: a page's rows - MARKET_SHOWN of them, `page` pages in. */
+/** The most made pieces one affix search reads to sift (piecesRead). */
+const MARKET_AFFIX_SCAN = 1000;
 const pageSql = (page) => `LIMIT ${MARKET_SHOWN} OFFSET ${marketPageOf(page) * MARKET_SHOWN}`;
 function listingView(l, me, extra = {}) {
   return {
@@ -704,6 +707,8 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
   const page = marketPageOf(pageAsked), sort = marketSortOf(view, sortAsked), recipes = marketRecipesOf(recipesAsked), quality = marketQualityOf(qualityAsked);
   /** BOARD-SIFT: a paged view's answer's page and its whole count (MARKET_PAGED_VIEWS - each reads its COUNT beside its rows). */
   const paged = (/** @type {any[]} */ [counted] = []) => ({ page, total: Number(counted?.n ?? 0) });
+  // the affix lines asked (marketAffixLaw.js), every one required; Goods reads them in SQL, made pieces below
+  const affixes = marketAffixesOf(affixesAsked);
   // AUDIT 30 U1: this character's Stores the settle moved, answered so the pages read them
   const stores = await Promise.all([...touched].map((t) => t.split('|')).filter(([c]) => c === character).map(([c, m]) => storeOf(db, me, c, m)));
   /** MARKET-SPEED: THE VIEW'S ROWS AND THE ACCOUNT'S OWN, ONE BATCH - `reads` the view's statements, answered in order
@@ -788,6 +793,18 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
       medians: Object.fromEntries([...medians].map(([k, v]) => [k, v])),
     };
   }
+  /** Made pieces' rows, a page and its count. Asked by affix, a Master's work's lines are in its signed record, which
+   *  SQL cannot read: the view's rows are read in its order and sifted here, then paged. */
+  const piecesRead = async (/** @type {any} */ counting, /** @type {string} */ rowsSql, /** @type {any[]} */ binds) => {
+    if (!affixes.length) {
+      const { rows: [counted, rows], base } = await read([counting, db.prepare(`${rowsSql} ${pageSql(page)}`).bind(...binds)]);
+      return { rows, base, total: paged(counted) };
+    }
+    // shortcut: sifts the first MARKET_AFFIX_SCAN rows of a search; sift in SQL if one search ever lists more
+    const { rows: [all], base } = await read([db.prepare(`${rowsSql} LIMIT ${MARKET_AFFIX_SCAN}`).bind(...binds)]);
+    const hit = all.filter((row) => affixesCarried(masterLinesOfRecord(masterLinesOf(row.record)), affixes));
+    return { rows: hit.slice(page * MARKET_SHOWN, (page + 1) * MARKET_SHOWN), base, total: { page, total: hit.length } };
+  };
   if (view === 'crafted') {
     // BOARD-SIFT: every filter in the query - the family, the crafted families alone (they were kept after a 500-row
     // cutoff), a search's recipes and the least quality - so a page of it is a page; and its whole count
@@ -795,12 +812,12 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     const from = `FROM market_listings l JOIN products p ON p.provenance = l.provenance
       WHERE l.state = 'open' AND l.kind = 'piece' AND l.expires_at > ?1 AND l.currency = '${currency}'
         AND p.recipe IN (SELECT value FROM json_each(?2)) AND (?3 = 0 OR p.quality >= ?3)`;   // GOLD-MARKET
-    const { rows: [counted, rows], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, keys, quality),
-      db.prepare(`SELECT l.*, p.recipe, p.quality, p.seed, p.maker, p.marked, p.dye, p.hand, p.record, p.template, p.material AS dfu_material
-      ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(nowS, keys, quality)]);
+    const { rows, base, total } = await piecesRead(db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, keys, quality),
+      `SELECT l.*, p.recipe, p.quality, p.seed, p.maker, p.marked, p.dye, p.hand, p.record, p.template, p.material AS dfu_material
+      ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]}`, [nowS, keys, quality]);
     const { quotes, reports } = await after({ quoted: rows, reported: rows.map((l) => l.id) });
     return {
-      ...base, ...paged(counted),
+      ...base, ...total,
       rows: rows.map((l, i) => listingView(l, me, {
         road: quotes[i], piece: pieceOf({ ...l, material: l.dfu_material }, l.wear), ...(moderator ? { reports: reports.get(l.id) ?? 0 } : {}),
       })),
@@ -817,7 +834,6 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     const words = goodsWordsOf(findAsked);
     // And by affix (src/net/marketAffixLaw.js) - each line asked carried by the piece, its kind,
     // its param (none where the kind takes none) and at least its value; every line required. Nothing asked, nothing added.
-    const affixes = marketAffixesOf(affixesAsked);
     const binds = [nowS, familyFilter, ...words, ...affixes.flatMap((a) => [a.id, a.param, a.min])];
     const affixSql = affixes.map((_, i) => {
       const n = 3 + words.length + i * 3;
@@ -840,13 +856,13 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     const from = `FROM market_auctions a JOIN products p ON p.provenance = a.provenance
       WHERE a.state = 'open' AND a.ends_at > ?1
         AND (?2 IS NULL OR p.recipe IN (SELECT value FROM json_each(?2)))`;
-    const { rows: [counted, rows], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, keys),
-      db.prepare(`SELECT a.*, p.recipe, p.quality, p.seed, p.maker, p.marked, p.dye, p.hand, p.record, p.template, p.material AS dfu_material,
+    const { rows, base, total } = await piecesRead(db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(nowS, keys),
+      `SELECT a.*, p.recipe, p.quality, p.seed, p.maker, p.marked, p.dye, p.hand, p.record, p.template, p.material AS dfu_material,
         (SELECT bidder FROM market_bids WHERE id = a.high_bid) AS high_bidder
-      ${from} ORDER BY ${AUCTION_ORDER[/** @type {keyof typeof AUCTION_ORDER} */ (sort)]} ${pageSql(page)}`).bind(nowS, keys)]);
+      ${from} ORDER BY ${AUCTION_ORDER[/** @type {keyof typeof AUCTION_ORDER} */ (sort)]}`, [nowS, keys]);
     const { quotes, auctionReports: reported } = await after({ quoted: rows, auctions: rows.map((a) => a.id) });
     return {
-      ...base, ...paged(counted),
+      ...base, ...total,
       rows: rows.map((a, i) => auctionView(a, me, {
         road: quotes[i], piece: pieceOf({ ...a, material: a.dfu_material }, a.wear), leading: a.high_bidder === me,
         ...(moderator ? { reports: reported.get(a.id) ?? 0 } : {}),

@@ -114,6 +114,8 @@ import { itemLongName } from '../systems/item/itemInfo.js';
 import { walledText } from './storesWalled.js'; // RPT1026-MARKET STORES-SAID: what a listing may not take, said
 import { isStolen, stolenTag, stolenLine } from '../systems/stolenGoods.js'; // RPT1026-LEDGERLAW: a stolen piece said so where another player buys it
 import { marketAffixLines, marketAffixLine } from '../net/marketAffixLaw.js'; // the Goods searched by affix
+/** The views searched by affix: the Goods, and made pieces (a Master's work's lines). */
+const AFFIX_VIEWS = ['goods', 'crafted', 'auctions'];
 import { typedField } from './workSift.js'; // AUDIT BOARD-SIFT: a search read once its word is whole
 import { packPickerNode, packCardNode, freshPackSift, packTierWord } from './packPicker.js'; // PACK-PICK: a piece chosen from its picture
 import { itemLookRows } from '../systems/item/itemLook.js'; // PACK-PICK: and looked at before it is listed; MARKET-LOOK: and before it is bought
@@ -459,7 +461,7 @@ export function createMarketTab(m, ui) {
       ...(sorts && st.sort && st.sort !== sorts[0] ? { sort: st.sort } : {}),
       ...(find ? (st.view === 'goods' ? { find } : { recipes: recipesNamed(find, families, recipeShownName) }) : {}),
       ...(st.view === 'crafted' && st.quality > 0 ? { quality: st.quality } : {}),
-      ...(st.view === 'goods' && st.affixes.some(Boolean)
+      ...(AFFIX_VIEWS.includes(st.view) && st.affixes.some(Boolean)
         ? {
             affixes: st.affixes
               .filter((a) => a !== null)
@@ -600,7 +602,7 @@ export function createMarketTab(m, ui) {
     st.page = 0;
     st.sort = null;
     if (word != null) st.query = st.find = word;
-    st.affixes = [null, null, null]; // the Goods' own
+    st.affixes = [null, null, null]; // each view's own
     st.quality = 0; // BOARD-SIFT: a view opens on its first page, its own order
     st.data = m.book.cached(view, q());
     load(false);
@@ -2110,7 +2112,7 @@ export function createMarketTab(m, ui) {
     }
     if (st.loading && !st.data) box.append(el('p', 'notice-empty', MARKET_WORDS.reading));
     if (st.view === 'auctions') {
-      box.append(filtersNode(CRAFTED_FAMILIES));
+      box.append(filtersNode(CRAFTED_FAMILIES), affixesNode());
       const rows = st.data?.rows ?? [];
       const list = el('div', 'market-rows');
       if (rows.length) list.append(listHead('market-auction', ['Masterwork', 'Quality', 'Standing bid']));
@@ -2124,7 +2126,7 @@ export function createMarketTab(m, ui) {
           el(
             'p',
             'notice-empty',
-            st.family || marketQueryOf(st.find)
+            st.family || st.affixes.some(Boolean) || marketQueryOf(st.find)
               ? 'No Masterwork of that kind is up for auction.'
               : 'No Masterwork is up for auction.',
           ),
@@ -2133,6 +2135,7 @@ export function createMarketTab(m, ui) {
       paged(box, list);
     } else if (st.view === 'materials' || st.view === 'crafted') {
       box.append(filtersNode(st.view === 'materials' ? LISTED_FAMILIES : CRAFTED_FAMILIES));
+      if (st.view === 'crafted') box.append(affixesNode());
       const rows = byLanded(st.data?.rows ?? []);
       const list = el('div', 'market-rows');
       if (rows.length)
