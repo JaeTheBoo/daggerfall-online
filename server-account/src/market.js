@@ -94,7 +94,7 @@ import {
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
 import { masterLinesOfRecord } from '../../src/net/masterLaw.js';
-import { MATERIAL_NAMES } from '../../src/systems/item/itemInfo.js';   // a piece's metal, as its name says it
+import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';   // a piece's metal, as its name says it
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { ITEM_TEMPLATES } from '../../src/systems/item/itemTemplates.js';
 import { potionRecipeKeys, potionRecipeByKey } from '../../src/systems/potions.js';   // a Master's work's lines, as its record signs them
@@ -243,11 +243,12 @@ export const goodsWordsOf = (query) => [...new Set(searchWords(typeof query === 
 /** A listed piece's name as a search reads it - lower case, its spaces, hyphens and apostrophes dropped. */
 // The words a piece is found by: its own name, its metal and its template's name (a plain piece saves neither, so a
 // search for "daedric" or "cuirass" missed it) and a potion's kind (a potion saves no name)
+const METALS = Object.entries(WEAPON_MATERIALS).filter(([, v]) => v >= 0);
 const GOODS_FIELD = (/** @type {string} */ f) => `json_extract(l.item, '$.${f}')`;
 const GOODS_METAL_SQL = `CASE ${GOODS_FIELD('group')}
-  WHEN 'Weapons' THEN CASE ${GOODS_FIELD('material')} ${MATERIAL_NAMES.map((n, i) => `WHEN ${i} THEN ${goodSqlText(n)}`).join(' ')} ELSE '' END
+  WHEN 'Weapons' THEN CASE ${GOODS_FIELD('material')} ${METALS.map(([n, v]) => `WHEN ${v} THEN ${goodSqlText(n)}`).join(' ')} ELSE '' END
   WHEN 'Armor' THEN CASE ${GOODS_FIELD('material')} WHEN ${ARMOR_MATERIAL.Leather} THEN 'Leather' WHEN ${ARMOR_MATERIAL.Chain} THEN 'Chain' WHEN ${ARMOR_MATERIAL.Chain2} THEN 'Chain'
-    ${MATERIAL_NAMES.map((n, i) => `WHEN ${ARMOR_MATERIAL.Iron + i} THEN ${goodSqlText(n)}`).join(' ')} ELSE '' END
+    ${METALS.map(([n, v]) => `WHEN ${ARMOR_MATERIAL.Iron + v} THEN ${goodSqlText(n)}`).join(' ')} ELSE '' END
   ELSE '' END`;
 const GOODS_TEMPLATE_SQL = `CASE ${GOODS_FIELD('templateIndex')} ${ITEM_TEMPLATES.filter((t) => t?.name).map((t) => `WHEN ${t.index} THEN ${goodSqlText(t.name)}`).join(' ')} ELSE '' END`;
 const GOODS_POTION_SQL = `CASE ${GOODS_FIELD('potionRecipeKey')} ${potionRecipeKeys().map((k) => `WHEN ${k} THEN ${goodSqlText(`potion of ${potionRecipeByKey(k)?.displayName ?? ''}`)}`).join(' ')} ELSE '' END`;
