@@ -46,8 +46,8 @@
   },
   {
     "name": "SUMMON-OFFER-the-host-pays-before-it-asks",
-    "file": "src/scenes/worldModes.js",
-    "old": "        if (r.kind === 'noQuest') return { rows: [{ text: noQuestText(r.daedra), center: true }] };\n",
+    "file": "src/scenes/summonAsk.js",
+    "old": "  if (r.kind === 'noQuest') return { rows: [{ text: noQuestText(r.daedra), center: true }] };",
     "new": "",
     "tests": [
       "test/systems/fb1014_summonoffer.test.js"

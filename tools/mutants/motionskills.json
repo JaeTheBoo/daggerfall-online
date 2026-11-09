@@ -221,7 +221,7 @@
   {
     "name": "MOTION-page-seed",
     "file": "server/src/homeActs.js",
-    "old": "  return seededArgs(env, id, k, own, ts);",
+    "old": "  return seededArgs(env, id, k, own, Object.hasOwn(BOOK_SEEDED, k) ? bookCountOf(k, book) : ts);",
     "new": "  return own;",
     "tests": [
       "test/server/charhome_fields.test.js"

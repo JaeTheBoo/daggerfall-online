@@ -82,9 +82,9 @@
   },
   {
     "name": "DAEDRA2-the-summoning-gates-on-coins-again",
-    "file": "src/scenes/worldModes.js",
-    "old": "          gold: totalGoldAmount(playerEntity),",
-    "new": "          gold: goldAmount(playerEntity),",
+    "file": "src/scenes/summonAsk.js",
+    "old": "      gold: totalGoldAmount(entity),",
+    "new": "      gold: goldAmount(entity),",
     "tests": [
       "test/systems/daedrasummoning.test.js"
     ]

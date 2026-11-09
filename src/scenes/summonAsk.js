@@ -21,21 +21,14 @@ import { servicesThroughHome, askService, bookAnswer, paidOf, lineBox } from '..
 import { ServiceFlowWindow } from '../ui/guildServiceWindows.js';
 import { t } from '../systems/textManager.js';
 
-/**
- * @typedef {{ t: number, store: any, guildGroup: number | null, offerQuest: (quest: string) => any,
- *   weather: () => { raining: boolean, storming: boolean }, outcome: (r: any) => any, mount: (win: any) => void,
- *   close: (win: any) => void }} Summoner
- * `t` the summoner's faction, `guildGroup` its group (a coven's sets daedra on a failure), `offerQuest` the offer
- * flow's step for a quest or null, `outcome(r)` the host's words and windows for a paid answer (a box, or null once a
- * window is up), `mount` and `close` the host's overlay doors.
- */
+/** The host's summoner: faction `t`, its regard's `store` and group, the offer flow's step, the sky, the host's words
+ *  for a paid answer (`outcome`: a box, or null once a window is up) and its overlay doors.
+ * @typedef {{ t: number, store: any, guildGroup: number | null, offerQuest: (quest: string) => any, weather: () => any,
+ *   outcome: (r: any) => any, mount: (win: any) => void, close: (win: any) => void }} Summoner */
+export function summonerPrince(/** @type {any} */ entity, /** @type {any} */ o) {
+  // DFU's draw offline, the coven's kept on the character; online a coven's prince of the realm's event day, from its
+  // public seed, with nothing written
 
-/**
- * Who answers a summoner: DFU's draw, the coven's kept on the character, offline; online a coven's prince of the
- * realm's event day from its public seed, with nothing written. @param {any} entity
- * @param {{ factionId: number, factionType: number | null, dayOfYear: number, rerollDay: number }} o
- */
-export function summonerPrince(entity, o) {
   if (!servicesThroughHome()) return daedraForSummoner({ ...o, state: entity });
   const day = serviceEventDay();
   return daedraForSummoner({ ...o, rerollDay: day, state: covenDraw(entity, day) });
