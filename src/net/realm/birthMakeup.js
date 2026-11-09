@@ -17,6 +17,8 @@ import { HEARTH_MAX } from '../../systems/legacy/legacyLaw.js';
 import { keptListsOf } from '../../systems/skillSwapKept.js';
 import { HELD_RAISE_MINUTES } from './heldClock.js';
 import { PACED, newPractice, practiceClaim } from './practicePace.js';
+import { LOAN_AMNESTY } from './realmGoldLaw.js';
+import { deedsOfHouses } from '../homeLaw.js';
 
 /** The reflex settings character creation offers: 0, very high, to 4, very low. */
 const REFLEX_MAX = 4;
@@ -34,12 +36,38 @@ export const BIOGRAPHY_MIN = -10;
 export const BIOGRAPHY_MAX = 0;
 
 const absent = (/** @type {unknown} */ v) => v == null;
+/** A bank account as creation opens one: no gold, no loan, no due date and no default. @param {any} a */
+const accountBlank = (a) =>
+  a == null || (typeof a === 'object' && !a.accountGold && !a.loanTotal && !a.loanDueDate && a.hasDefaulted !== true);
+/** Whether a save's decor refunds are none. @param {unknown} v */
+const nonePaid = (v) =>
+  absent(v) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(/** @type {object} */ (v)).length === 0);
+
+/**
+ * Why a newborn's bank is none creation opens, or null. The server keeps the accounts, deeds and ship from the first
+ * save on, so a newborn starts with blank accounts, no deed, no ship, no decor paid, no loan's due date and the
+ * amnesty every new save carries. @param {any} save
+ */
+function bankBirthRefusal(save) {
+  const accounts = save.bankAccounts;
+  if (!absent(accounts) && !(Array.isArray(accounts) && accounts.every(accountBlank))) return 'accounts';
+  if (!absent(save.houses) && !(Array.isArray(save.houses) && deedsOfHouses(save.houses).length === 0)) return 'deeds';
+  if (!absent(save.ownedShip) && save.ownedShip !== -1) return 'ship';
+  if (!absent(save.shipCrossed) && save.shipCrossed !== false) return 'ship';
+  if (!nonePaid(save.sceneDecorPaid)) return 'decor';
+  if (!absent(save.loanHeldDue) && save.loanHeldDue !== 0) return 'accounts';
+  const amnesty = save.loanAmnesty;
+  if (!absent(amnesty) && amnesty !== 0 && amnesty !== LOAN_AMNESTY) return 'accounts';
+  return null;
+}
+
 const raceOk = (/** @type {unknown} */ race) => typeof race === 'string' && Object.hasOwn(RACES, race);
 
 /**
  * Why a newborn's makeup is none character creation makes, or null: a mastery, a path (or a path's mirror in the
  * career, which a restore reads where the path's own field is left out), a prompt already asked, reflexes, a race or
- * a biography modifier out of creation's range, a held clock or a night slept. A field left out is creation's default.
+ * a biography modifier out of creation's range, a held clock or a night slept, or a bank creation does not open
+ * (bankBirthRefusal). A field left out is creation's default.
  * @param {any} save
  */
 export function birthMakeupRefusal(save) {
@@ -59,7 +87,7 @@ export function birthMakeupRefusal(save) {
     const v = save[k];
     if (!absent(v) && !(Number.isInteger(v) && v >= BIOGRAPHY_MIN && v <= BIOGRAPHY_MAX)) return 'biography';
   }
-  return null;
+  return bankBirthRefusal(save);
 }
 
 /** Real milliseconds in a minute of the character's own clock online: 12 game minutes a real minute (net/wire.js

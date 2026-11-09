@@ -1,7 +1,7 @@
 // A newborn realm character's makeup at its first save (src/net/realm/birthMakeup.js, server-account/src/realm.js
 // firstSaveRefusal): what character creation makes passes, and a mastery, a path or its mirror, a prompt, reflexes, a
 // race or a biography modifier past creation's range, a held clock or a night slept is refused before a byte lands.
-// Customs keeps its own measure.
+// A newborn's bank is creation's too: blank accounts, no deed, no ship. Customs keeps its own measure.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthMakeupRefusal, BIOGRAPHY_MODS } from '../../src/net/realm/birthMakeup.js';
@@ -9,6 +9,7 @@ import { firstSaveRefusal } from '../../server-account/src/realm.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { freshSave } from '../realmSeat.mjs';
+import { createBankAccounts, createHouses, LOAN_AMNESTY } from '../../src/systems/banking.js';
 
 /** A newborn as creation saves it: a Breton with average reflexes and the biography's usual answers. */
 const born = (extra = {}) =>
@@ -81,4 +82,39 @@ test('birth makeup: a newborn carries no held clock and has slept no night', () 
   const law = (save) => firstSaveRefusal(JSON.stringify(save), { origin_id: null });
   assert.deepEqual(law(born({ held: { minutes: 0, seconds: 0 } })), { error: 'realm-birth' });
   assert.deepEqual(law(born({ restNightAt: 600_000 })), { error: 'realm-birth' });
+});
+
+test("birth makeup: a newborn's bank is creation's - blank accounts, no deed, no ship, no decor paid, no loan's due date", () => {
+  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+  entity.bankAccounts = createBankAccounts();
+  entity.houses = createHouses(entity.bankAccounts.length);
+  const honest = snapshotPlayer(entity);
+  assert.equal(birthMakeupRefusal(honest), null, "this build's newborn, its 71 blank rows and the amnesty it carries");
+  assert.equal(honest.loanAmnesty, LOAN_AMNESTY);
+  assert.equal(birthMakeupRefusal(born({ loanAmnesty: 0 })), null, 'a save from before the amnesty mark');
+  const row = (o) => {
+    const rows = createBankAccounts();
+    Object.assign(rows[64], o);
+    return rows;
+  };
+  assert.equal(birthMakeupRefusal(born({ bankAccounts: row({ accountGold: 5 }) })), 'accounts', 'gold in a bank past the Bay');
+  assert.equal(birthMakeupRefusal(born({ bankAccounts: row({ loanTotal: 1100 }) })), 'accounts');
+  assert.equal(birthMakeupRefusal(born({ bankAccounts: row({ loanDueDate: 9 }) })), 'accounts');
+  assert.equal(birthMakeupRefusal(born({ bankAccounts: row({ hasDefaulted: true }) })), 'accounts');
+  assert.equal(birthMakeupRefusal(born({ bankAccounts: 'rich' })), 'accounts');
+  assert.equal(birthMakeupRefusal(born({ loanHeldDue: 518_400 })), 'accounts');
+  assert.equal(birthMakeupRefusal(born({ loanAmnesty: 2 })), 'accounts');
+  const houses = createHouses(71);
+  houses[64] = { ...houses[64], buildingKey: 9, mapId: 3 };
+  assert.equal(birthMakeupRefusal(born({ houses })), 'deeds');
+  const more = createHouses(71);
+  more[3] = { ...more[3], more: [{ buildingKey: 4, mapId: 3 }] };
+  assert.equal(birthMakeupRefusal(born({ houses: more })), 'deeds', "a region's second deed too");
+  assert.equal(birthMakeupRefusal(born({ ownedShip: 0 })), 'ship');
+  assert.equal(birthMakeupRefusal(born({ shipCrossed: true })), 'ship');
+  assert.equal(birthMakeupRefusal(born({ ownedShip: -1, shipCrossed: false })), null);
+  assert.equal(birthMakeupRefusal(born({ sceneDecorPaid: { cabin: 120 } })), 'decor');
+  assert.equal(birthMakeupRefusal(born({ sceneDecorPaid: {} })), null);
+  const law = (save) => firstSaveRefusal(JSON.stringify(save), { origin_id: null });
+  assert.deepEqual(law(born({ ownedShip: 1 })), { error: 'realm-birth' });
 });

@@ -435,6 +435,10 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   snap.boatCabinLink = readBankCabinLink(entity.boatCabinLink);
   if (entity.shipCrossed === true) snap.shipCrossed = true;   // RESTORE: a ship that came through customs, which the realm's bank never buys back (banking.js)
   snap.loanAmnesty = Number.isSafeInteger(entity.loanAmnesty) ? entity.loanAmnesty : LOAN_AMNESTY;
+  // online a loan falls due on the held clock, and a deed's decor refunds what the server recorded (banking.js)
+  if (Number.isSafeInteger(entity.loanHeldDue) && entity.loanHeldDue > 0) snap.loanHeldDue = entity.loanHeldDue;
+  if (entity.sceneDecorPaid && typeof entity.sceneDecorPaid === 'object' && Object.keys(entity.sceneDecorPaid).length)
+    snap.sceneDecorPaid = { ...entity.sceneDecorPaid };
   snap.binderGift = Number.isSafeInteger(entity.binderGift) ? entity.binderGift : BINDER_GIFT;   // CARDS8: whether this character has been given its binder - the Wallet's law: one never restored from an older save is born with it (chargen's)
   snap.walletGift = Number.isSafeInteger(entity.walletGift) ? entity.walletGift : WALLET_GIFT;   // WALLET1: whether this character has been given its wallet - one never restored from an older save is born with it (its kit's)
   snap.lockpickGift = Number.isSafeInteger(entity.lockpickGift) ? entity.lockpickGift : LOCKPICK_GIFT;   // LOCKPICK: the Wallet's law - one never restored from an older save is born with its picks (its kit's)
@@ -946,6 +950,9 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   entity.boatCabinLink = readBankCabinLink(snap.boatCabinLink);
   if (snap.shipCrossed === true) entity.shipCrossed = true; else delete entity.shipCrossed;   // RESTORE: its customs mark, or none
   entity.loanAmnesty = Number.isSafeInteger(snap.loanAmnesty) ? snap.loanAmnesty : 0;   // LOAN-AMNESTY: a save from before the first amnesty has had none
+  if (Number.isSafeInteger(snap.loanHeldDue) && snap.loanHeldDue > 0) entity.loanHeldDue = snap.loanHeldDue; else delete entity.loanHeldDue;
+  if (snap.sceneDecorPaid && typeof snap.sceneDecorPaid === 'object' && !Array.isArray(snap.sceneDecorPaid)) entity.sceneDecorPaid = { ...snap.sceneDecorPaid };
+  else delete entity.sceneDecorPaid;
   entity.portalGift = Number.isSafeInteger(snap.portalGift) ? snap.portalGift : 0;   // PORTAL-GIFT: a save from before the gift has had none
   entity.portalBookGift = Number.isSafeInteger(snap.portalBookGift) ? snap.portalBookGift : 0;   // PORTAL-BOOK: a save from before the book has had none
   entity.portalBook = readPortalBook(snap.portalBook);   // PORTAL-BOOK: a spot outside its law is dropped

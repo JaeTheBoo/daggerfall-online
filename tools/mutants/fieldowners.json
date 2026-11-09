@@ -89,8 +89,8 @@
   {
     "name": "FIELDOWNERS-act-set-past-its-act",
     "file": "src/net/realm/actKinds.js",
-    "old": "every((key) => keys.includes(key) && (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))",
-    "new": "every((key) => Object.hasOwn(SERVER_FIELDS, key) || slotField(key))",
+    "old": "  return Object.keys(s).every((key) => keys.includes(key) && (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))\n    ? s\n    : null;",
+    "new": "  return Object.keys(s).every((key) => Object.hasOwn(SERVER_FIELDS, key) || slotField(key)) ? s : null;",
     "tests": [
       "test/net/saveowners.test.js",
       "test/server/charhome_fields.test.js"
@@ -136,8 +136,8 @@
   {
     "name": "FIELDOWNERS-boot-set-dropped",
     "file": "server/src/characterHome.js",
-    "old": "    return JSON.stringify(withServerSet(save, r.set));",
-    "new": "    return text;",
+    "old": "    const next = withServerSet(save, r.set);",
+    "new": "    const next = save;",
     "tests": [
       "test/server/charhome_fields.test.js"
     ]
@@ -172,7 +172,7 @@
   {
     "name": "FIELDOWNERS-newborn-path-in-the-mirror",
     "file": "src/net/realm/birthMakeup.js",
-    "old": "if (save.career?.arcaneMirror?.path != null || save.career?.martialMirror?.path != null) return 'paths';",
+    "old": "  if (save.career?.arcaneMirror?.path != null || save.career?.martialMirror?.path != null) return 'paths';",
     "new": "",
     "tests": [
       "test/net/birthmakeup.test.js"

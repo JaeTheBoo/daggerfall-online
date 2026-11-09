@@ -468,8 +468,8 @@
   {
     "name": "BIRTHCLASS-swap-kept-unanswered",
     "file": "src/net/realm/actKinds.js",
-    "old": "    keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'swappedFrom']),",
-    "new": "    keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum']),",
+    "old": "    ['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'swappedFrom', 'bankAccounts'],",
+    "new": "    ['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'bankAccounts'],",
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ]

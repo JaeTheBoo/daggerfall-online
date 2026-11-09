@@ -9,9 +9,10 @@ import { ledgerKeyOf } from '../../systems/item/itemIds.js';
 import { SEAT_EVENT_KINDS, useMarksValid, seatEventValid } from './ownSeats.js';
 import { ownUsesOf } from './ownUses.js';
 import { ownReadTakes } from './ownRead.js';
+import { countGold } from './homeChange.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
-export const OWN_V = 1;
+export const OWN_V = 2;
 /** The value groups, in the order their differences are said. */
 export const OWN_GROUPS = Object.freeze(['gold', 'items', 'skills', 'level', 'spells', 'standing']);
 /** A group's modes: `page` commits the page's values, `measure` commits them too and logs each difference. */
@@ -112,16 +113,15 @@ function statsOf(save) {
 }
 
 /**
- * The owned copy of a save: its purse and banks, every piece it possesses with its count, its skills, their uses and
- * the ones mastered, its level, health and attributes, its spells, its reputations. `seen` counts what the server credited that the save
- * keeps nowhere: kills and deaths.
+ * The owned copy of a save: its gold, coin and paper apart (homeChange.js countGold), every piece it possesses with
+ * its count, its skills, their uses and the ones mastered, its level, health and attributes, its spells, its
+ * reputations. `seen` counts what the server credited that the save keeps nowhere: kills and deaths.
  * @param {any} save
  */
 export function ownOf(save) {
-  const banks = Array.isArray(save?.bankAccounts) ? save.bankAccounts : [];
   return {
     v: OWN_V,
-    gold: { purse: int(save?.goldPieces), bank: banks.reduce((s, /** @type {any} */ a) => s + int(a?.accountGold), 0) },
+    gold: countGold(save),
     items: piecesOf(save),
     skills: { val: ints(save?.skills), uses: ints(save?.skillUses), ma: slotsOf(save?.masteredSkills) },
     level: { level: int(save?.level), hp: int(save?.maxHealth), stats: statsOf(save) },
@@ -189,7 +189,7 @@ export function applyOwn(own, ev, nowMs = Date.now(), read = null) {
   if (!ownEventValid(ev)) return [];
   if (ev.k === 'loot') {
     if (ev.item == null) {
-      own.gold.purse += ev.gold;
+      own.gold.c += ev.gold;
       return ['gold'];
     }
     const k = pieceKeyOf(ev.item);
@@ -230,8 +230,8 @@ function shiftList(to, a, b) {
  * @param {Owned} own @param {Owned} before @param {Owned} after
  */
 export function ownShift(own, before, after) {
-  own.gold.purse += after.gold.purse - before.gold.purse;
-  own.gold.bank += after.gold.bank - before.gold.bank;
+  own.gold.c += after.gold.c - before.gold.c;
+  own.gold.p += after.gold.p - before.gold.p;
   shiftCounts(own.items, after.items, before.items);
   shiftList(own.skills.val, after.skills.val, before.skills.val);
   shiftList(own.skills.uses, after.skills.uses, before.skills.uses);
