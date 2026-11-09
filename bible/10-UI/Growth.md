@@ -42,12 +42,14 @@ first (`stageAsks`): unaccepted stars are named once, and a second leave discard
 open the guide on their family. No Growth window opens while the classic level rollout stands. The classic level-up and
 pause window are DFU's.
 
-**Online, the server takes the level** (`06-Systems/Systems-Arc.md`). Every rollout shows the health the level adds
-before the player confirms. Ascend, or the classic sheet's close, asks the realm, and its yes shows the new level,
+**Online, the server takes the level** (`06-Systems/Systems-Arc.md`). Every rollout shows the health the level lands
+at before the player confirms, and works it out again as points move Endurance. Ascend, or the classic sheet's close,
+asks the realm, and its yes shows the new level,
 health and points at once. A refusal names what was wrong. The window keeps it on screen and Ascend asks again, while
 Escape or Tab leaves with the level still owed. The classic sheet ends its rollout with the refusal's words, closes as
 any sheet does, and offers the level again at its next opening. The font-less escape spends what is left lowest first,
-never past 100, then asks the same way. The Oghma Infinium's 30 points take the same road.
+never past 100, then asks the same way. The Oghma Infinium's 30 points take the same road, once a character: a second
+book, or one outside the pack, says why and opens no sheet.
 
 **Specialization reset** (`src/systems/specReset.js`). A held path is given up for `SPEC_RESET_GOLD` (200,000 gold a
 family, in `src/systems/arcanePaths.js`). It pays as the Firmament's respec does: coins, then letters of credit, and

@@ -68,8 +68,8 @@
   {
     "name": "the-oghma-is-promised-a-level-it-does-not-grant",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "    to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
-    "new": "    to: viewOnly ? from : (e.pendingLevel ?? from + 1),",
+    "old": "    to: viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
+    "new": "    to: viewOnly ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
     "tests": [
       "test/ui/enhancedLevelUp.test.js"
     ],

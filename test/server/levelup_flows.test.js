@@ -4,7 +4,8 @@
 // level-up screen in both skins, the classic sheet's close, the font-less escapes, the Oghma Infinium, a class swap
 // and a record still on the Oblivion rules at the boot - goes through doAct, and the checkpoint after it keeps
 // nothing: the page asked for what the server gave. A realm that does not answer holds no one: each screen lets the
-// player go with the level still owed, and the next opening lands it.
+// player go with the level still owed, and the next opening lands it. An answer the page lost lands with the next
+// checkpoint's told set.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,13 +16,18 @@ import { createBankAccounts } from '../../src/systems/banking.js';
 import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { computeEnchantmentMods, doItemEnchantmentPayloads, PAYLOAD, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { ARTIFACTS } from '../../src/systems/artifactEffects.js';
+import { setRenownLayer } from '../../src/systems/renownLayer.js';
+import { applyServerFields } from '../../src/systems/serverFields.js';
+import { ATLAS_COLS, ATLAS_ROWS } from '../../src/ui/text.js';
+import { FNT_ASCII_START } from '../../src/formats/fntFile.js';
+import { DFPalette } from '../../src/formats/dfPalette.js';
 import { LEVELING_CLASSIC, LEVELING_VIRTUE, LEVELUP_TOTAL } from '../../src/systems/oblivionLeveling.js';
 import { mergeServerFields, serverFieldsOf, withServerSet } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, actSetOf } from '../../src/net/realm/actKinds.js';
 import { doAct, setActHome } from '../../src/systems/realmActs.js';
-import { realmLevelAtLoad, levelHealthGain } from '../../src/systems/levelUpAct.js';
-import { LevelUpScreen, CharSheet, levelProgressPercent } from '../../src/ui/charsheet.js';
-import { raiseAt, ascend, leavesRefused, levelProgress } from '../../src/ui/levelUp/levelUpView.js';
+import { realmLevelAtLoad, levelHealthGain, levelHealthPreview } from '../../src/systems/levelUpAct.js';
+import { LevelUpScreen, CharSheet, levelProgressPercent, preloadCharSheetArt } from '../../src/ui/charsheet.js';
+import { raiseAt, ascend, leavesRefused, levelProgress, levelUpCrown } from '../../src/ui/levelUp/levelUpView.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 
 const ID = 'r0123456789abcdef0456';
@@ -30,6 +36,8 @@ const { ShortBlade: SB, LongBlade: LB, Archery: AR, HandToHand: HH, Axe: AX, Blu
 const STATS = { strength: 50, intelligence: 55, willpower: 45, agility: 60, endurance: 52, personality: 40, speed: 48, luck: 50 };
 const BOOK = () => ({ name: 'Oghma Infinium', currentCondition: 800, maxCondition: 800, enchantments: [{ type: ENCHANTMENT_TYPES.SpecialArtifactEffect, param: ARTIFACTS.OghmaInfinium }] });
 const AWAY = 'The realm did not answer. Try again in a moment.';
+const READ = 'You have already read the Oghma Infinium.';
+const books = (page) => page.items.filter((it) => it.name === 'Oghma Infinium').length;
 
 /** A fresh sheet off the player's defaults, as a page's player and the judge's own both are. */
 function blank() {
@@ -55,7 +63,8 @@ const judged = (body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)
 const checkpointOf = (page) => JSON.parse(JSON.stringify(snapshotPlayer(page, {})));
 
 /** A character's home: the record with the boot's server fields in it; a checkpoint merged; an act judged after the
- *  page's save goes first, its answer kept to the act's keys. `away` stands for a realm that does not answer. */
+ *  page's save goes first, its answer kept to the act's keys, with the home's own id for the character, as the honest
+ *  page's record holds it. `away` stands for a realm that does not answer. */
 function homeOf(save) {
   const boot = judged({ id: 'boot', k: BOOT_KIND, save });
   assert.equal(boot.status, 200);
@@ -68,14 +77,21 @@ function homeOf(save) {
     get record() { return record; },
     /** The page's checkpoint merged: answers the fields the server kept against it. */
     checkpoint(page) {
+      return home.merge(page).kept;
+    },
+    /** The page's checkpoint merged: answers the set the home tells the page back, its value of each field kept. */
+    tell(page) {
+      return home.merge(page).told;
+    },
+    merge(page) {
       const m = mergeServerFields(serverFieldsOf(record), checkpointOf(page));
       record = m.save;
-      return m.kept;
+      return m;
     },
     async act(k, a) {
       if (home.away) return { ok: false, why: 'timeout' };
       assert.deepEqual(home.checkpoint(home.page), [], `the save before ${k} agrees with its home`);
-      const r = judged({ id: 'c1', k, a, save: record });
+      const r = judged({ id: ID, k, a, save: record });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       home.answers.push(r.body);
       if (!r.body.ok) return { ok: false, why: r.body.why };
@@ -173,7 +189,7 @@ test('the classic sheet online: its opening shows the next level and health and 
   const sheet = new CharSheet(page, {}, () => 0);
   assert.deepEqual([sheet.leveling, sheet.pool, page.level, page.maxHealth], [true, 5, 1, health], 'nothing taken at the opening');
   const shown = { ...sheet.preview };
-  assert.deepEqual(shown, { level: 2, maxHealth: health + levelHealthGain(page) });
+  assert.deepEqual(shown, { level: 2, maxHealth: health + levelHealthGain(page), gain: levelHealthGain(page) });
   sheet.input('back');
   assert.ok(sheet.child, 'the close refused while points are owed');
   sheet.child = null;
@@ -242,13 +258,14 @@ test('a font-less escape never spends past 100: what no attribute can take is dr
   }
 });
 
-test('the Oghma Infinium: the book stays until the server says yes, then its thirty points land, the read is counted and the book is gone; a second book reads as the first', async () => {
+test('the Oghma Infinium: the book stays until the server says yes, then its thirty points land, the read is counted and the book is gone; a second book is not read', async () => {
   const { home, page } = boot(saveOf({ start: 240 }));
   assert.equal(page.readyToLevelUp, false, 'no level owed');
   page.items.push(BOOK(), BOOK());
-  doItemEnchantmentPayloads(PAYLOAD.Used, page.items.at(-1), { entity: page, ctx: { openCharacterSheet() {} }, collection: page.items });
-  const books = () => page.items.filter((it) => it.name === 'Oghma Infinium').length;
-  assert.deepEqual([books(), page.readyToLevelUp, page.oghmaLevelUp], [2, true, true], 'the use leaves the book');
+  const said = [];
+  const ctx = { openCharacterSheet() {}, say: (/** @type {string} */ text) => said.push(text) };
+  doItemEnchantmentPayloads(PAYLOAD.Used, page.items.at(-1), { entity: page, ctx, collection: page.items });
+  assert.deepEqual([books(page), page.readyToLevelUp, page.oghmaLevelUp], [2, true, true], 'the use leaves the book');
   const SIX = ['strength', 'intelligence', 'willpower', 'agility', 'endurance', 'personality'];
   const scr = new LevelUpScreen(page);
   assert.equal(scr.pool, 30);
@@ -257,17 +274,25 @@ test('the Oghma Infinium: the book stays until the server says yes, then its thi
   await scr.asking;
   assert.equal(scr.done, true);
   assert.deepEqual([page.oghmaRead, page.level, page.stats.strength], [1, 1, STATS.strength + 5]);
-  assert.equal(books(), 1, 'one book used up');
+  assert.equal(books(page), 1, 'one book used up');
   assert.deepEqual(home.checkpoint(page), []);
-  doItemEnchantmentPayloads(PAYLOAD.Used, page.items.at(-1), { entity: page, ctx: { openCharacterSheet() {} }, collection: page.items });
-  assert.deepEqual([page.readyToLevelUp, page.oghmaLevelUp], [true, true], 'the second book opens the sheet as the first');
-  const next = new LevelUpScreen(page);
-  for (const key of SIX) for (let i = 0; i < 5; i++) raiseAt(next, key);
-  next.input('confirm');
-  await next.asking;
-  assert.deepEqual([next.done, page.oghmaRead, books(), page.stats.strength], [true, 2, 0, STATS.strength + 10]);
+  doItemEnchantmentPayloads(PAYLOAD.Used, page.items.at(-1), { entity: page, ctx, collection: page.items });
+  assert.deepEqual([said, page.readyToLevelUp, page.oghmaLevelUp], [[READ], false, false], 'the second book says so and opens no sheet');
+  assert.deepEqual(await doAct(page, 'oghma', { s: [5, 5, 5, 5, 5, 5, 0, 0] }), { ok: false, text: READ }, 'nor is it read');
+  assert.deepEqual([page.oghmaRead, books(page), page.stats.strength], [1, 1, STATS.strength + 5], 'the book kept, nothing taken');
   assert.deepEqual(home.checkpoint(page), []);
-  assert.deepEqual(await doAct(page, 'oghma', { s: [5, 5, 5, 5, 5, 5, 0, 0] }), { ok: false, text: 'You do not carry the Oghma Infinium.' }, 'with no book, no read');
+  setActHome(null);
+});
+
+test('the Oghma Infinium asked twice of one record with no checkpoint between, as a page that kept the book would ask it: the second read is refused (mutants: OGHMA-second-read)', async () => {
+  const { home, page } = boot(saveOf({ start: 240 }));
+  page.items.push(BOOK());
+  const s = [5, 5, 5, 5, 5, 5, 0, 0];
+  assert.equal((await home.act('oghma', { s })).ok, true);
+  assert.equal(books({ items: home.record.items }), 1, 'the record still holds the book the page kept');
+  const again = judged({ id: ID, k: 'oghma', a: { s }, save: home.record });
+  assert.deepEqual(again.body, { ok: false, why: READ });
+  assert.deepEqual([home.record.oghmaRead, home.record.stats.strength], [1, STATS.strength + 5], 'one read, one thirty');
   setActHome(null);
 });
 
@@ -314,4 +339,106 @@ test('a record still on the Oblivion rules at the boot: a home\'s comes crossed 
   at.input('confirm');
   await at.asking;
   assert.deepEqual([at.done, joined.level], [true, 2], 'with no home the rule runs here, at once');
+});
+
+test('online under the health floor: the screens show the health the level lands at with the Endurance as placed, it lands at that, and the book\'s Endurance reaches the floor at once (mutants: the Endurance placed unread, a latch\'s level on the crown, the book\'s floor left unread)', async () => {
+  // a spellsword at 40 under its floor of 45; at an Endurance of 58 the second point crosses into the next ten
+  const { home, page } = boot(saveOf({ stats: { ...STATS, endurance: 58 } }));
+  setRenownLayer(page, 1);
+  assert.equal(page.maxHealth, 45, 'the floor tops the stored 40 up');
+  const scr = new LevelUpScreen(page);
+  page.pendingLevel = 3;
+  assert.equal(levelUpCrown(page, scr).to, 2, 'the crown names the level the act takes, whatever a latch says');
+  page.pendingLevel = 2;
+  const before = scr.healthGain;
+  raiseAt(scr, 'endurance');
+  assert.equal(scr.healthGain, before, 'a point inside the ten');
+  raiseAt(scr, 'endurance');
+  assert.equal(scr.healthGain, before + 1, 'the point that crosses it raises the level\'s floor');
+  assert.equal(levelUpCrown(page, scr).health, before + 1, 'the crown shows the same');
+  for (let i = 0; i < 3; i++) raiseAt(scr, 'luck');
+  const shown = page.maxHealth + scr.healthGain;
+  scr.input('confirm');
+  await scr.asking;
+  assert.deepEqual([scr.done, page.level, page.maxHealth], [true, 2, shown], 'it lands at what the screen showed');
+  assert.ok(home.record.maxHealth < shown, 'over the stored maximum the judge answered');
+  assert.deepEqual(home.checkpoint(page), []);
+  page.items.push(BOOK());
+  const r = await doAct(page, 'oghma', { s: [10, 10, 0, 0, 10, 0, 0, 0] });
+  assert.equal(r.ok, true, r.text);
+  assert.equal(page.maxHealth, shown + 1, 'ten points of Endurance, from 60 to 70, raise the floor a point');
+  const fresh = pageOf(JSON.parse(JSON.stringify(home.record)));
+  setRenownLayer(fresh, 1);
+  assert.equal(page.maxHealth, fresh.maxHealth, 'as a load of the home\'s record shows it');
+  assert.deepEqual(home.checkpoint(page), []);
+  setActHome(null);
+});
+
+test('an answer the page lost lands with the next checkpoint\'s told set: the level at the health the screens showed, the latches let go, and a book read leaves the pack (mutants: the told set\'s layer left unread, its latches left standing, its book kept)', async () => {
+  const { home, page } = boot(saveOf({ stats: { ...STATS, endurance: 58 } }));
+  setRenownLayer(page, 1);
+  const s = [0, 0, 0, 0, 2, 0, 0, 3];
+  const shown = levelHealthPreview(page, s);
+  assert.equal((await home.act('levelUp', { s, to: 2 })).ok, true, 'judged and kept by the home, the answer lost');
+  assert.deepEqual([page.level, page.readyToLevelUp], [1, true], 'the page has not heard');
+  applyServerFields(page, home.tell(page));
+  assert.deepEqual([page.level, page.maxHealth, page.stats.endurance], [2, shown.maxHealth, 60], 'the level, at the health shown');
+  assert.deepEqual([page.readyToLevelUp, page.pendingLevel], [false, null], 'no level owed now');
+  assert.deepEqual(home.checkpoint(page), []);
+  page.items.push(BOOK());
+  doItemEnchantmentPayloads(PAYLOAD.Used, page.items.at(-1), { entity: page, ctx: { openCharacterSheet() {} }, collection: page.items });
+  assert.equal(page.oghmaLevelUp, true);
+  assert.equal((await home.act('oghma', { s: [10, 10, 0, 0, 10, 0, 0, 0] })).ok, true);
+  applyServerFields(page, home.tell(page));
+  assert.deepEqual([page.oghmaRead, page.oghmaLevelUp, page.readyToLevelUp, books(page)], [1, false, false, 0], 'counted, the latch let go, the book gone');
+  assert.equal(page.maxHealth, shown.maxHealth + 1, 'its Endurance reaches the floor');
+  assert.deepEqual(home.checkpoint(page), []);
+  setActHome(null);
+});
+
+const CANVAS = { width: 320, height: 200 };
+/** A font of 4px glyphs, its space 3. */
+const FONT = { tex: 'font', fnt: { fixedHeight: 6, fixedWidth: 4, glyphWidth: () => 4 } };
+/** A renderer that reads each painted string back from its glyph cells (test/ui/l10n3g_wiring.test.js's): `at(x, y)`
+ *  is the string whose first glyph stands there. */
+function painter() {
+  const drawn = [];
+  return {
+    at: (x, y) => drawn.find((d) => d.x === x && d.y === y)?.text ?? null,
+    uploadTexture: () => 'tex', releaseTexture() {}, createTexture: () => ({}),
+    setScreenScissor() {}, clearScreenScissor() {}, screenScissor: (_rect, body) => body(), endUiRun() {},
+    drawScreenQuad() {},
+    drawScreenQuadRun(_tex, run) {
+      let text = '';
+      let pen = null;
+      for (const { dst, src } of run) {
+        if (pen != null) text += ' '.repeat(Math.max(0, Math.round((dst.x - pen) / 3)));
+        text += String.fromCharCode(Math.round(src.v0 * ATLAS_ROWS) * ATLAS_COLS + Math.round(src.u0 * ATLAS_COLS) + FNT_ASCII_START);
+        pen = dst.x + 5;
+      }
+      drawn.push({ text, x: run[0].dst.x, y: run[0].dst.y });
+    },
+  };
+}
+/** A 320x200 IMG of index 0 with its palette: what the sheet needs to draw its art at all. */
+const ART = { renderer: { uploadTexture: () => 'tex', createTexture: () => ({}) }, fetchBytes: async () => new Uint8Array(64768), palette: new DFPalette() };
+
+test('the screens draw what they show: the sheet the level and the health the close lands at, the level-up screen the realm\'s words when it did not answer (mutants: the labels drawn from the sheet as it stands, the refusal not drawn)', async () => {
+  await preloadCharSheetArt(ART);
+  const { home, page } = boot(saveOf());
+  const sheet = new CharSheet(page, {}, () => 0);
+  const p = painter();
+  sheet.draw(p, CANVAS, FONT, 1);
+  assert.equal(p.at(45, 34), '2', 'the level the close lands');
+  assert.equal(p.at(52, 64), `${page.health}/${sheet.preview.maxHealth}`, 'and the health');
+  assert.notEqual(sheet.preview.maxHealth, page.maxHealth);
+  home.away = true;
+  const scr = new LevelUpScreen(page);
+  for (let i = 0; i < 5; i++) raiseAt(scr, 'strength');
+  ascend(scr);
+  await scr.asking;
+  const q = painter();
+  scr.draw(q, CANVAS, FONT, 1);
+  assert.equal(q.at(40, 188), AWAY);
+  setActHome(null);
 });

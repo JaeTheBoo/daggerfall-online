@@ -38,7 +38,7 @@ import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { liveStat as liveStatOf, increaseDrainMagnitude } from './statMods.js';
 import { markWholeBlow } from './party/partyScale.js'; // AUDIT PSCALE1 DOORS-1: the Razor's strike is a kill
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js'; // AUDIT 63 F6: the Masque raises ALL eleven groups (MasqueOfClavicusEffect.cs:39-43 over FactionFile.cs:552-566)
-import { localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { localizedText, t } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 
 /** ItemEnums.ArtifactsSubTypes (:238-262), the payload-bearing nine
  *  named; Hircine_Ring (3) has no effect class - lycanthropy reads it
@@ -64,6 +64,12 @@ export const SUMMON_ENEMY_RANGE = 12;
 export const SUMMON_DURABILITY_LOSS = 100;
 /** DaggerfallCharacterSheetWindow.cs:44 - the Oghma's fixed pool. */
 export const OGHMA_BONUS_POOL = 30;
+/** Whether a character has read the Oghma Infinium: online it reads one once, while the pack is the page's word. Any
+ *  count but 0 has, since a record from before the count can hold any number. @param {any} entity */
+export const oghmaReadBefore = (entity) => (Number.isSafeInteger(entity?.oghmaRead) ? entity.oghmaRead : 0) !== 0;
+export const oghmaReadText = () => t('realm.act.oghma.read', 'You have already read the Oghma Infinium.');
+/** Online the book is read from the pack: the words for one used from the wagon or a pile. */
+export const oghmaPackText = () => t('realm.act.oghma.pack', 'Put the Oghma Infinium in your pack to read it.');
 /** MaceOfMolagBalEffect.cs:36 - strikes decay after 12 game minutes. */
 export const MACE_MAX_INCREASE_ROUNDS = 12;
 /** The localized noMonstersNearby line (SanguineRoseEffect.cs:51,
@@ -302,12 +308,25 @@ const HANDLERS = new Map([
    *  (advancement's oghma arm: a 30-point pool with NO Level++ and no
    *  health raise), the char sheet opens, and the book is consumed.
    *  Online the server spends the points and takes the book (levelUpAct.js
-   *  oghmaAct), so the book stays until it says yes. */
+   *  oghmaAct), so the book stays until it says yes; and a character reads
+   *  one once, from the pack, which DFU does not ask. */
   [
     ARTIFACTS.OghmaInfinium,
     {
-      used({ entity, ctx }) {
+      used({ entity, item, ctx }) {
         if (!entity?.isPlayer) return null;
+        const why =
+          entity._online !== true
+            ? null
+            : oghmaReadBefore(entity)
+              ? oghmaReadText()
+              : !(Array.isArray(entity.items) && entity.items.includes(item))
+                ? oghmaPackText()
+                : null;
+        if (why) {
+          ctx?.say?.(why); // refused before the sheet opens, so no points are placed for nothing
+          return null;
+        }
         entity.readyToLevelUp = true;
         entity.oghmaLevelUp = true;
         ctx?.openCharacterSheet?.();

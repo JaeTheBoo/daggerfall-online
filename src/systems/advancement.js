@@ -28,7 +28,7 @@ import { SKILL_SOFT_CAP, SKILL_HARD_CAP, softcapCostMultiplier, milestoneAt } fr
 import { masterSkillsActive, skillCanPassCap, masteryRefusal } from './masterSkills.js'; // SOFTCAP3: the climb past 100 and the lifted 95 lock are Master Skills'
 import { hitPointsPerLevelUp, spendPoolLowest } from './chargen.js';
 import { ONLINE_BONUS_POOL } from './levelEven.js'; // LEVEL-EVEN: online, every level's pool is 5
-import { onlineLevelFor, heldSum } from './levelClimb.js'; // LEVEL-45: the online level, shared out to 45
+import { onlineLevelFor, heldSum } from './levelClimb.js'; // the online level: the climb shared out to 45
 import { refreshOnlineLayer } from './renownLayer.js'; // LEVEL-EVEN: the online health floor read again over the level's new maximum
 import { isOnlinePage } from './online/onlineLane.js';
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from './levelCap.js'; // LEVEL-45: the level stops at 45
@@ -400,7 +400,7 @@ export function checkForLevelUp(entity) {
 /** The level the sums earn, changing nothing: checkForLevelUp's question, and the level-up act's (levelUpAct.js). */
 export function earnedLevel(entity) {
   const calculated =
-    entity._online === true // LEVEL-45: online, the climb shared out to exactly 45 (systems/levelClimb.js)
+    entity._online === true // online the climb is shared out to exactly 45 (systems/levelClimb.js)
       ? onlineLevelFor(entity.startingLevelUpSkillSum, heldSum(entity))
       : Math.min(LEVEL_CAP, calculatePlayerLevel(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum));
   return calculated;
@@ -434,7 +434,7 @@ export function earnedLevel(entity) {
  * second discarded draw never burns a number). One level, one pool.
  */
 export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {
-  // the sheet's word too: the judge's worker has no page
+  // the sheet's flag as well as the page's: a screen where no online page is open still reads the online pool
   if (entity.pendingBonusPool == null) {
     // LEVEL-EVEN (systems/levelEven.js): online the pool is BonusPool's mean, drawn from no stream
     entity.pendingBonusPool = online

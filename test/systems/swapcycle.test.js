@@ -47,7 +47,7 @@ const swap = (p, out, inn) => { p.goldPieces = SKILL_SWAP_GOLD; const r = swapSk
 // Online a raise stores no sum (the server's acts store it), so the sum the level stands on is the held one.
 const sums = (p) => ({ starting: p.startingLevelUpSkillSum, current: heldSum(p), level: p.level });
 
-test('SWAP-CYCLE THE REPORT: every skill outside the class cycled through a primary place and trained to 100 takes the level no further than the class\'s own lists hold - 31, not 223 (mutants: a drop moving the starting sum; a raise lowering the stored sum)', () => {
+test('SWAP-CYCLE THE REPORT: every skill outside the class cycled through a primary place and trained to 100 takes the level no further than the class\'s own lists hold - 31, not 223 (mutant: a drop moving the starting sum)', () => {
   const p = made();
   const start = p.startingLevelUpSkillSum;
   // PIN MOVED: LEVEL-45 online (2026-10-27, systems/levelClimb.js) - online the climb is shared out to 45 at the six-skill
@@ -71,7 +71,7 @@ test('SWAP-CYCLE THE REPORT: every skill outside the class cycled through a prim
   assert.equal(p.currentLevelUpSkillSum, 600);
 });
 
-test('SWAP-CYCLE THE GROUND: a trained class skill given up for an untrained one leaves both sums and the level where they stand, and the new skill makes the ground up before the level moves again (mutants: a drop moving the starting sum; a raise lowering the stored sum)', () => {
+test('SWAP-CYCLE THE GROUND: a trained class skill given up for an untrained one leaves both sums and the level where they stand, and the new skill makes the ground up before the level moves again (mutant: a drop moving the starting sum)', () => {
   const p = made();
   const [ls, dodge] = PRIMARY;
   train(p, ls, 100);
@@ -87,7 +87,7 @@ test('SWAP-CYCLE THE GROUND: a trained class skill given up for an untrained one
   assert.equal(heldSum(p), before.current + 1, 'past it, a point is the level\'s again');
 });
 
-test('SWAP-CYCLE UNDONE: a trained skill given up and taken back - a point trained between - leaves both sums exactly as they were (mutant: a raise lowering the stored sum)', () => {
+test('SWAP-CYCLE UNDONE: a trained skill given up and taken back - a point trained between - leaves both sums exactly as they were', () => {
   const p = made();
   const [ls] = PRIMARY;
   train(p, ls, 100);

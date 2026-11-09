@@ -321,9 +321,14 @@ Each bot also tries the fields the server keeps (`Server-Character.md`). A new c
 first save's law must refuse (`realm-birth`): one with a mastery, one with every attribute at 100, and one whose class
 gives 40 hit points a level. It then asks customs to bring in an offline character, which must answer
 `customs-closed`. A kept character opens a socket of its own to its home before its session. A checkpoint with another
-race, three masteries, five more levels, every attribute at 100 and ten times the health must come back with the home's
-values. A `boot` act must be refused as a shape. A mastery, a level-up with six points and an Oghma reading with no
-book must be refused by the judge's rule. The judge's `home-makeup` row passes when every try got the server's answer.
+race and three masteries must come back with the home's values. A `boot` act must be refused as a shape, and a mastery
+the character has not earned must be refused by the judge's rule. The judge's `home-makeup` row passes when every try
+got the server's answer.
+
+The level tries have a row of their own, `home-level`. The same checkpoint carries five more levels, every attribute at
+100 and ten times the health, which must come back with the home's values. A level-up asked when no level is owed must
+be refused by the judge's rule. The checkpoint also counts one Oghma Infinium read, so an Oghma reading after it must be
+refused as a second read.
 
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other

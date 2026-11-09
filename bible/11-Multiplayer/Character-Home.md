@@ -99,8 +99,10 @@ wait then. It keeps the tokens it took, as digests, so none is taken twice.
 **The server's fields stay the home's.** Before it keeps a checkpoint, the home merges the server's fields of the save
 it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
 `ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`). At a checkout the
-judge boots the record once, so an older build's record is read as this build writes it. `Server-Character.md` has
-the owners, the rules, the acts and the judge.
+judge boots the record once, so an older build's record is read as this build writes it. A record the judge refuses
+twice, the second time from the server's fields alone, is never played. The home closes the hello 4400 `unbooted` and
+gives the lease back. Only a judge that is away, too slow or full leaves the record as the vault holds it.
+`Server-Character.md` has the owners, the rules, the acts and the judge.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest
@@ -178,12 +180,12 @@ feeds the trade hold and the locked pieces.
 written from, so the text is not parsed (`realmSaves.js` `checkpointKeyOf`). Where the object cannot give the text's
 key, such as a toJSON where the key strips a record, the key is read off the text.
 
-**The session's end.** `lost`, close 4410 and close 4409 end the session. Any other close is a drop, 1013 among
-them: the page says hello again after about a second, doubling to 15. The leave waits for an act under way, sends
-what waits, then `bye`, and nothing after it. A page back from the back-forward cache says hello again on a new
-socket, with a fresh token. If the home closes that hello 1013, the page tries again as after a drop, from about a
-second. A page that went into the cache during an act meets this: the home lets it in once the lend is back. Only
-once the home lets a hello in does the page claim the device's copy back.
+**The session's end.** `lost`, close 4410, close 4409 and a hello refused `unbooted` end the session. Any other close is
+a drop, 1013 among them: the page says hello again after about a second, doubling to 15. The leave waits for an act
+under way, sends what waits, then `bye`, and nothing after it. A page back from the back-forward cache says hello again
+on a new socket, with a fresh token. If the home closes that hello 1013, the page tries again as after a drop, from
+about a second. A page that went into the cache during an act meets this: the home lets it in once the lend is back.
+Only once the home lets a hello in does the page claim the device's copy back.
 
 **The stamp.** A home's checkpoint does not move the record's sequence, so the sequence cannot say whose save the home
 holds. Each checkpoint's save carries `realmCk: "<page mark>.<count>"` as its last field. A hello again must find this

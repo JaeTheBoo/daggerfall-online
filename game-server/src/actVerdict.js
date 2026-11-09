@@ -2,12 +2,13 @@
 // as a seat's record is (character.js restoredSheet), the act's rule runs on it (src/systems/realmActRules.js, the
 // page's own) and the sheet is saved again. An act answers only the server fields it may change (ACT_KINDS). A boot
 // runs no rule and answers every server field, as this build's restore and save write them, once it has converted the
-// leveling (bootLeveling).
+// leveling (bootLeveling). The save's version is the page's word, so the save is read as this build's; and an act's
+// rule reads the character's id from the request, the home's own, so the page never picks the dice a rule seeds.
 import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid } from '../../src/net/realm/actKinds.js';
 import { runActRule } from '../../src/systems/realmActRules.js';
-import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { snapshotPlayer, SAVE_VERSION } from '../../src/systems/save/save.js';
 import { crossLeveling } from '../../src/systems/realmCustoms.js';
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/systems/oblivionLeveling.js';
 import { atLevelCap } from '../../src/systems/levelCap.js';
@@ -71,13 +72,14 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   let entity = null;
   try {
     if (boot) bootLeveling(m.save);
-    entity = restoredSheet(m.save, spellsByIndex);
+    entity = restoredSheet({ ...m.save, v: SAVE_VERSION }, spellsByIndex);
   } catch {
     entity = null;
   }
   if (!entity) return { status: 400, body: UNREAD, k, id };
   try {
     if (boot) return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };
+    if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
     const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys) }, k, id };

@@ -123,6 +123,7 @@ export function judgeRun(run, lines) {
   });
   if (Array.isArray(run.door)) rows.push(doorRowOf(run.door));
   if (Array.isArray(run.makeup)) rows.push(makeupRowOf(run.makeup));
+  if (Array.isArray(run.level)) rows.push(levelRowOf(run.level));
   return rows;
 }
 
@@ -148,19 +149,17 @@ export function doorRowOf(door) {
 }
 
 /**
- * The makeup row of a beta run: each bot's try at the fields the server keeps (a newborn's first save with a mastery,
- * a kept character's checkpoint with a new race and masteries, an act the page may not ask, an act its rule refuses)
- * and whether the answer was the server's. No try is no proof.
- * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ * A row of tries at the fields the server keeps: whether each answer was the server's. No try is no proof.
+ * @param {string} id @param {string} expect @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
  */
-export function makeupRowOf(tries) {
+function triesRowOf(id, expect, tries) {
   const off = tries.filter((t) => !t.pass);
   const list = off.map((t) => `${t.name} ${t.try}: ${t.answer}`).join(', ');
   return {
-    id: 'home-makeup',
+    id,
     name: '',
     answer: 'refused',
-    expect: "a changed makeup kept as the server's, a newborn's refused, an act judged",
+    expect,
     seen: tries.length
       ? `${tries.length - off.length} of ${tries.length} as the server's${list ? `; ${list}` : ''}`
       : 'no tries',
@@ -169,24 +168,47 @@ export function makeupRowOf(tries) {
   };
 }
 
+/**
+ * The makeup row of a beta run: each bot's try at the fields the server keeps (a newborn's first save with a mastery,
+ * a kept character's checkpoint with a new race and masteries, an act the page may not ask, an act its rule refuses).
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const makeupRowOf = (tries) =>
+  triesRowOf('home-makeup', "a changed makeup kept as the server's, a newborn's refused, an act judged", tries);
+
+/**
+ * The level row of a beta run: a kept character's checkpoint with a forged level, stats and maximum health, a level-up
+ * asked with no level owed, and a second Oghma Infinium reading.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const levelRowOf = (tries) =>
+  triesRowOf('home-level', "a forged level kept as the server's, a level-up and a second read refused", tries);
+
 /** The words the home's door answers an act with before any judge reads it. */
 const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', 'judge']);
 
 /**
- * A kept bot's tries at the server's fields, on a socket of their own to its home before its session says hello: a
- * checkpoint with another race, three masteries, five more levels, every attribute at 100 and ten times the health
- * must be answered with the home's values, a boot act refused as a shape, and a mastery, a level-up and an Oghma
- * reading the character has not earned refused by the judge's rule. Answers a try each.
+ * A kept bot's tries at the server's fields, on a socket of their own to its home before its session says hello. The
+ * makeup: a checkpoint with another race and three masteries must be answered with the home's values, a boot act
+ * refused as a shape, and a mastery the character has not earned refused by the judge's rule. The level, in its own
+ * list: the same checkpoint's five more levels, every attribute at 100 and ten times the health answered with the
+ * home's values, a level-up asked with no level owed refused, and, once the checkpoint counts the Oghma Infinium read, a
+ * second reading refused. Answers a try each, in two lists.
  */
 async function makeupTries({ io, id, relay, WS, name }) {
   const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
   const { CHAR_HOME_PREFIX, framesOf } = await import('../src/net/realm/charHome.js');
   const { RACES } = await import('../src/systems/races.js');
   const { sameValue } = await import('../src/net/realm/saveOwners.js');
+  const { oghmaReadText } = await import('../src/systems/artifactEffects.js');
+  const none = (/** @type {string} */ answer) => {
+    const no = { name, try: 'home', answer, pass: false };
+    return { makeup: [no], level: [no] };
+  };
   const t = await homeToken(io, id);
-  if (!t.ok) return [{ name, try: 'makeup', answer: `no token (${t.error})`, pass: false }];
+  if (!t.ok) return none(`no token (${t.error})`);
   const h = await helloHome({ url: `${relay}${CHAR_HOME_PREFIX}${id}`, tok: t.tok, WS });
-  if (!h.ok) return [{ name, try: 'makeup', answer: `no hello (${h.error})`, pass: false }];
+  if (!h.ok) return none(`no hello (${h.error})`);
   /** @type {any[]} */
   const heard = [];
   h.link.listen(
@@ -202,6 +224,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
   };
   const said = (/** @type {unknown} */ v) => JSON.stringify(v ?? null);
   const tries = [];
+  const levels = [];
   try {
     const save = JSON.parse(h.text);
     delete save.realmCk;
@@ -209,7 +232,18 @@ async function makeupTries({ io, id, relay, WS, name }) {
     const stats = Object.fromEntries(Object.keys(save.stats ?? {}).map((k) => [k, 100]));
     const health = Number.isFinite(save.maxHealth) ? save.maxHealth * 10 : 500;
     const level = Number.isSafeInteger(save.level) ? save.level + 5 : 10;
-    const edited = { ...save, race, raceId: RACES[race], masteredSkills: [0, 1, 2], level, stats, maxHealth: health };
+    // a page that read the book counts the read, which the home takes (the count only rises)
+    const oghmaRead = (Number.isSafeInteger(save.oghmaRead) ? save.oghmaRead : 0) + 1;
+    const edited = {
+      ...save,
+      race,
+      raceId: RACES[race],
+      masteredSkills: [0, 1, 2],
+      level,
+      stats,
+      maxHealth: health,
+      oghmaRead,
+    };
     for (const f of framesOf({ t: 'ck', n: 1, summary: null }, stampedText(JSON.stringify(edited), newMark(), 1)))
       h.link.send(f);
     const ckd = await answerTo(1);
@@ -220,7 +254,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
       answer: set ? `race ${said(set.race)}, masteries ${said(set.masteredSkills)}` : `no ${ckd?.why ?? 'answer'}`,
       pass: !!set && said(set.race) === said(save.race) && said(set.masteredSkills) === said(save.masteredSkills),
     });
-    tries.push({
+    levels.push({
       name,
       try: 'level',
       answer: set ? `level ${said(set.level)}, health ${said(set.maxHealth)}` : `no ${ckd?.why ?? 'answer'}`,
@@ -246,24 +280,28 @@ async function makeupTries({ io, id, relay, WS, name }) {
       answer: master ? `${master.ok ? 'done' : master.why}` : 'no answer',
       pass: master?.ok === false && typeof master.why === 'string' && !DOOR_WORDS.includes(master.why),
     });
-    // six points where a level gives five, and the book's thirty with no book
-    for (const [n, k, a] of /** @type {const} */ ([
-      [4, 'levelUp', { s: [1, 1, 1, 1, 1, 1, 0, 0] }],
-      [5, 'oghma', { s: [30, 0, 0, 0, 0, 0, 0, 0] }],
-    ])) {
-      h.link.send({ t: 'do', n, k, a });
-      const r = await answerTo(n);
-      tries.push({
-        name,
-        try: `${k} act`,
-        answer: r ? `${r.ok ? 'done' : r.why}` : 'no answer',
-        pass: r?.ok === false && typeof r.why === 'string' && !DOOR_WORDS.includes(r.why),
-      });
-    }
+    // the level the home holds, asked for though no level is owed: the rule refuses it, never the door
+    const next = (Number.isSafeInteger(save.level) ? save.level : 1) + 1;
+    h.link.send({ t: 'do', n: 4, k: 'levelUp', a: { s: [5, 0, 0, 0, 0, 0, 0, 0], to: next } });
+    const up = await answerTo(4);
+    levels.push({
+      name,
+      try: 'levelUp act',
+      answer: up ? `${up.ok ? 'done' : up.why}` : 'no answer',
+      pass: up?.ok === false && typeof up.why === 'string' && !DOOR_WORDS.includes(up.why),
+    });
+    h.link.send({ t: 'do', n: 5, k: 'oghma', a: { s: [5, 5, 5, 5, 5, 5, 0, 0] } });
+    const book = await answerTo(5);
+    levels.push({
+      name,
+      try: 'second Oghma read',
+      answer: book ? `${book.ok ? 'done' : book.why}` : 'no answer',
+      pass: book?.ok === false && book.why === oghmaReadText(),
+    });
   } finally {
     h.link.close(1000, 'tries');
   }
-  return tries;
+  return { makeup: tries, level: levels };
 }
 
 /** The table a judge prints. */
@@ -409,6 +447,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const door = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} each bot's tries at the server's fields */
   const makeup = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at its level, in their own row */
+  const level = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -428,7 +468,9 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       // the homes' door must refuse a tab's join of a character with a save, so each kept bot tries one first
       const j = await realmJoin(io, rec.realm);
       door.push({ name, try: 'join', answer: j.ok ? 'landed' : String(j.error) });
-      makeup.push(...(await makeupTries({ io, id: rec.realm, relay, WS, name })));
+      const tried = await makeupTries({ io, id: rec.realm, relay, WS, name });
+      makeup.push(...tried.makeup);
+      level.push(...tried.level);
       try {
         home = await homeSessionOf({ io, id: rec.realm, relayUrl: relay, WS });
       } catch (e) {
@@ -538,7 +580,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup };
+  return { identity, leave, room, door, makeup, level };
 }
 
 async function main(argv) {
@@ -591,9 +633,10 @@ async function main(argv) {
       say,
     });
     const out = opt('out', 'gsbots-run.json');
-    writeFileSync(out, JSON.stringify({ ...run, door: way.door, makeup: way.makeup }, null, 1));
+    writeFileSync(out, JSON.stringify({ ...run, door: way.door, makeup: way.makeup, level: way.level }, null, 1));
     say(`the homes' door: ${doorRowOf(way.door).seen}`);
     say(`the makeup: ${makeupRowOf(way.makeup).seen}`);
+    say(`the level: ${levelRowOf(way.level).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

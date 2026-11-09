@@ -192,7 +192,7 @@ test('LEVEL-45: the conversion keeps the sum the level stands on (SWAP-CYCLE) an
   assert.equal(held.currentLevelUpSkillSum, 640, 'never below the held sum');
   const crossing = { ...save({ level: 60, start: 200, current: 700 }), levelingSystem: 'virtue', levelProgress: 40, readyToLevelUp: false };
   crossLeveling(crossing);
-  assert.equal(crossing.level, 38, 'switched, then converted');
+  assert.equal(crossing.level, 45, 'switched at the level it has, the cap, and the conversion keeps it');
   const classic = save({ level: 113, start: 150, current: LEVEL_SUM_TOP });
   assert.equal(crossLeveling(classic), false, 'no switch said for a Daggerfall character');
   assert.equal(classic.level, 45, 'but converted all the same');

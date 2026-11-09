@@ -485,7 +485,7 @@ export const poolLabel = (screen) =>
  * the port's classic sheet has carried that since AUDIT 44
  * (`_workingAllMax`). `ui/charsheet.js`'s LevelUpScreen did NOT - the
  * screen the enhanced skin mounted until this slice - so this is a
- * hole closed in both faces at once, from ui/chargen.js's one home.
+ * hole closed in both faces at once, from systems/statSpread.js's one home.
  *
  * THE MOD'S LANE NEEDS NO SUCH ARM and must not get one: `virtuePurse`
  * clamps the purse to what a legal spend can actually pay for (ORL1's
@@ -495,7 +495,7 @@ export const poolLabel = (screen) =>
 export const canAscend = (screen) => !!screen && (rolloutPool(screen) === 0 || allMaxed(screen));
 
 /** DaggerfallStats.IsAllMax, asked of whichever screen is live - the
- *  classic rollout answers it from ui/chargen.js's one home, and the
+ *  classic rollout answers it from systems/statSpread.js's one home, and the
  *  mod's window does not answer it at all (it has no such branch, and
  *  its purse is clamped instead). */
 export const allMaxed = (screen) => typeof screen?.allMax === 'function' && screen.allMax();
@@ -603,8 +603,9 @@ export function levelUpCrown(entity, screen) {
     lane,
     viewOnly,
     from,
-    to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),
-    // online, the maximum health the level's seeded roll adds (ui/charsheet.js LevelUpScreen)
+    // online the act takes one level, the next, whatever a saved latch says
+    to: viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),
+    // online, what the level adds to the maximum health as it lands (ui/charsheet.js LevelUpScreen healthGain)
     health: viewOnly ? null : (screen?.healthGain ?? null),
   };
 }

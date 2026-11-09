@@ -9,7 +9,7 @@
 
 import { EFFECTIVE_SKILL_MAX, SKILL_SOFT_CAP } from './skillSoftcap.js';
 import { PRIMARY_SKILL_MIN, MAJOR_SKILL_MIN, MINOR_SKILL_MIN, BONUS_POOL_PER_SKILL_GROUP } from './chargen.js';
-import { levelUpSkillSum } from './skills.js';
+import { levelUpSkillSum, SKILL_COUNT } from './skills.js';
 import { masterCappedSkill, skillCanPassCap } from './masterSkills.js';
 import { evenHpFloor } from './levelEven.js';
 import { LEVEL_CAP } from './levelCap.js';
@@ -82,8 +82,10 @@ export function birthSkillOk(save, { legacy = false } = {}) {
   return live === start;
 }
 
-/** The level a start and a current sum make online, 1 to ONLINE_LEVEL_CAP. Integer arithmetic, so the top is exactly 45. */
+/** The level a start and a current sum make online, 1 to ONLINE_LEVEL_CAP. Integer arithmetic, so the top is exactly 45.
+ *  A sum that is not a number makes level 1, so it owes no level: a null start never reads as 0. */
 export function onlineLevelFor(startingSum, currentSum) {
+  if (!Number.isFinite(startingSum) || !Number.isFinite(currentSum)) return 1;
   const room = LEVEL_SUM_TOP - startingSum;
   if (!(room > 0)) return ONLINE_LEVEL_CAP; // a start at the top has nothing left to climb
   const climbed = Math.min(currentSum - startingSum, room);
@@ -119,16 +121,40 @@ export function onlineLevelPoints(startingSum, currentSum) {
 /** LEVEL-RAW: the skill sheet's points one counted point costs past 100 (2.5: 100 points climb 40). */
 export const RAW_PER_POINT_PAST = (2 * SKILL_SOFT_CAP - SKILL_SOFT_CAP) / (EFFECTIVE_SKILL_MAX - SKILL_SOFT_CAP);
 
+/** Whether `skills` is a save's whole list of skills: SKILL_COUNT numbers. @param {unknown} skills */
+export const skillsWhole = (skills) =>
+  Array.isArray(skills) &&
+  skills.length === SKILL_COUNT &&
+  skills.every((v) => typeof v === 'number' && Number.isFinite(v));
+
+/** The class's sum of its skills now, or NaN where the sheet has no class or not the whole list of skills. @param {any} entity */
+function liveSum(entity) {
+  if (!entity?.career || !skillsWhole(entity.skills)) return NaN;
+  try {
+    return levelUpSkillSum(entity);
+  } catch {
+    return NaN;
+  }
+}
+
 /** The sum the level stands on: the stored current sum, caught up with the class's own where no raise has stored it
  *  yet. Online the page stores no raise, because the sum is the server's (each level-up and swap act stores it), so
  *  every online reader of the level and its bar reads this. A swap that lowers the class's sum leaves it where it
- *  stands. A sheet with no class reads its stored sum. @param {any} entity */
+ *  stands. A sheet with no class, or skills that give no sum, reads its stored sum. @param {any} entity */
 export function heldSum(entity) {
   const held = entity?.currentLevelUpSkillSum;
-  if (!entity?.career || !Array.isArray(entity.skills)) return held;
-  const sum = levelUpSkillSum(entity);
+  const sum = liveSum(entity);
+  if (!Number.isFinite(sum)) return held;
   return held >= sum ? held : sum;
 }
+
+/** Whether the sums the level reads are numbers: both stored sums, and the class's own over the whole list of skills.
+ *  The acts that store a sum refuse a sheet where one is not, so no answer carries a sum that is not a number.
+ *  @param {any} entity */
+export const sumsFinite = (entity) =>
+  Number.isFinite(entity?.startingLevelUpSkillSum) &&
+  Number.isFinite(entity?.currentLevelUpSkillSum) &&
+  Number.isFinite(liveSum(entity));
 
 /** LEVEL-RAW ("show raw point to each level"): the bar in the sheet's own points - the counted span times the
  *  mean cost of the six counted skills still climbing (1 to 100, 2.5 past it), so ~38 a level at the masteries. */
@@ -168,16 +194,15 @@ function countedRate(entity) {
  * @param {any} snap
  */
 export function onlineLevelConvert(snap) {
-  if (!snap || typeof snap !== 'object' || !snap.career || !Array.isArray(snap.skills)) return false;
-  const live = levelUpSkillSum(snap);
-  const current =
-    Number.isFinite(snap.currentLevelUpSkillSum) && snap.currentLevelUpSkillSum >= live
-      ? snap.currentLevelUpSkillSum
-      : live;
+  if (!snap || typeof snap !== 'object' || !snap.career) return false;
   const start =
     Number.isFinite(snap.startingLevelUpSkillSum) && snap.startingLevelUpSkillSum >= ROLLED_START_MIN
       ? snap.startingLevelUpSkillSum
       : ROLLED_START_AVERAGE;
+  // skills that are not the whole list give no sum, so the stored sum stands; with neither, the start alone
+  const live = liveSum(snap);
+  const stored = snap.currentLevelUpSkillSum;
+  const current = Number.isFinite(stored) ? (live > stored ? live : stored) : Number.isFinite(live) ? live : start;
   const earned = onlineLevelFor(start, current);
   const level = Number.isFinite(snap.level) ? Math.trunc(snap.level) : 1;
   let moved = start !== snap.startingLevelUpSkillSum || current !== snap.currentLevelUpSkillSum;
@@ -209,4 +234,30 @@ export function onlineLevelConvert(snap) {
     moved = true;
   }
   return moved;
+}
+
+/**
+ * The sums of a record switched onto the online law, set at the start of level `target` (realmCustoms.js
+ * switchLeveling), so the switch keeps its level and pays none out. The start moves, as the classic anchor moved it,
+ * where a creation's start gives that level. Else the start stands and the current sum rises to the level's start: the
+ * skills make that ground up before the next level comes, as after a swap that lowers the class's sum.
+ * @param {any} snap @param {number} target
+ */
+export function onlineLevelAnchor(snap, target) {
+  const held = heldSum(snap);
+  if (!Number.isFinite(held)) return;
+  const level = Math.max(1, Math.min(ONLINE_LEVEL_CAP, Math.trunc(target) || 1));
+  const share = (PER_LEVEL * level - HEAD_START) / CLIMB_SHARE;
+  const moved = share < 1 ? Math.floor((held - LEVEL_SUM_TOP * share) / (1 - share)) : NaN;
+  if (moved >= ROLLED_START_MIN && onlineLevelFor(moved, held) === level) {
+    snap.startingLevelUpSkillSum = moved;
+    snap.currentLevelUpSkillSum = held;
+    return;
+  }
+  const start =
+    Number.isFinite(snap.startingLevelUpSkillSum) && snap.startingLevelUpSkillSum >= ROLLED_START_MIN
+      ? snap.startingLevelUpSkillSum
+      : ROLLED_START_AVERAGE;
+  snap.startingLevelUpSkillSum = start;
+  snap.currentLevelUpSkillSum = Math.max(held, start + levelStart(level, LEVEL_SUM_TOP - start));
 }
