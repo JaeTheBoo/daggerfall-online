@@ -3,7 +3,7 @@
 // shape here before it asks the judge, and keeps from the judge's answer only the fields the act names. The rule
 // itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
 // own ask at a checkout, never the page's: the record as this build writes it.
-import { SERVER_FIELDS, serverSetOf, ruleOf } from './saveOwners.js';
+import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
@@ -30,9 +30,10 @@ export const ACT_KINDS = Object.freeze({
     keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum']),
     ok: (a) => skillSlot(a?.out) && skillSlot(a?.inn) && a.out !== a.inn,
   }),
+  // `to` is the level asked for, so an answer for a screen left open over a level already taken is refused
   levelUp: Object.freeze({
     keys: Object.freeze(['level', 'maxHealth', 'stats', 'currentLevelUpSkillSum']),
-    ok: (a) => spread(a?.s, 5),
+    ok: (a) => spread(a?.s, 5) && Number.isSafeInteger(a?.to),
   }),
   oghma: Object.freeze({ keys: Object.freeze(['stats', 'oghmaRead']), ok: (a) => spread(a?.s, 30) }),
 });
@@ -57,13 +58,20 @@ export const actValid = (m) =>
   !!m && typeof m.k === 'string' && Object.hasOwn(ACT_KINDS, m.k) && ACT_KINDS[m.k].ok(m.a ?? {});
 
 /**
- * The fields of a judge's answer that act `k` may change, or null when the answer names another: a judge that answers
- * past its act is not believed at all. A boot keeps the `act` fields alone. The page's restore moves the others with
- * page fields (a gift's marker with its item), and their rules take the page's word. @param {string} k @param {unknown} set
+ * The fields of a judge's answer that act `k` may change, or null when the answer names another or holds a value
+ * outside its field's bounds (saveOwners.js FIELD_LAWS): such a judge is not believed at all. A boot keeps the `act`
+ * fields alone. The page's restore moves the others with page fields (a gift's marker with its item), and their rules
+ * take the page's word. @param {string} k @param {unknown} set
  */
 export function actSetOf(k, set) {
   const s = serverSetOf(set);
   if (!s) return null;
+  const kept = keptOf(k, s);
+  return kept && lawfulSet(kept) ? kept : null;
+}
+
+/** The fields of `s` act `k` keeps, or null. @param {string} k @param {Record<string, unknown>} s */
+function keptOf(k, s) {
   if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act'));
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;

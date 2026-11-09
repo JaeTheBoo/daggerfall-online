@@ -11,7 +11,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { createBankAccounts } from '../../src/systems/banking.js';
 import { REALM_EMPIRE_ACCOUNT } from '../../src/net/realm/realmGoldLaw.js';
-import { SERVER_FIELDS, ownerOf } from '../../src/net/realm/saveOwners.js';
+import { SERVER_FIELDS, PAGE_FIELDS, CLIENT_FIELDS, ownerOf } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { levelHealthGain } from '../../src/systems/levelUpAct.js';
@@ -49,7 +49,8 @@ function saveOf({ skills = {}, mastered = [], arcanePath = null, martialPath = n
 const ctx = await judgeSetup();
 /** The judge's answer to `body`, sent as the home sends it: JSON bytes. */
 const judged = (body) => judgeBody(new TextEncoder().encode(typeof body === 'string' ? body : JSON.stringify(body)), ctx);
-const act = (k, a, save) => judged({ id: 'c1', k, a, save });
+/** An act asked as a home asks it: with the home's own id for the character, which its honest save carries too. */
+const act = (k, a, save) => judged({ id: ID, k, a, save });
 
 test('act judge: a boot answers every server field the save writes and nothing the page owns, and an older build\'s save comes back as this build writes it (mutants: the boot set unfiltered)', () => {
   const save = saveOf({ mastered: [LB, SB], gold: 5000 });
@@ -116,34 +117,49 @@ test('act judge: skillSwap - refused without the gold or for a mastered skill; p
   assert.deepEqual(paid.body.set.career.primarySkills, [DES, ALT, Medical]);
   assert.equal(paid.body.set.career.swapped, true);
   assert.deepEqual([paid.body.set.startingLevelUpSkillSum, paid.body.set.currentLevelUpSkillSum], [230, 240], 'the held sum, its skills\' 240, which the swap leaves');
+  for (const skills of [[], 5, new Array(35).fill(null)]) {
+    const broken = saveOf({ gold: 100000, extra: sums(230) });
+    broken.skills = skills;
+    assert.deepEqual(act('skillSwap', { out: LB, inn: Medical }, broken).body, { ok: false, why: 'Your skills cannot be read. Load your character again first.' }, `skills ${JSON.stringify(skills).slice(0, 20)}: no sum stored as nothing`);
+  }
 });
 
 test('act judge: levelUp - refused when the sums owe no level, whatever the saved latch, and for points past the pool; owed, one level, its seeded health and the points (mutants: the owed check dropped)', () => {
-  assert.deepEqual(act('levelUp', { s: FIVE }, saveOf({ extra: { ...sums(240), stats: { ...STATS }, readyToLevelUp: true, pendingLevel: 2 } })).body, { ok: false, why: 'No level is owed yet.' });
+  assert.deepEqual(act('levelUp', { s: FIVE, to: 2 }, saveOf({ extra: { ...sums(240), stats: { ...STATS }, readyToLevelUp: true, pendingLevel: 2 } })).body, { ok: false, why: 'No level is owed yet.' });
   const owed = saveOf({ extra: { ...sums(230), stats: { ...STATS }, maxHealth: 40, health: 40 } });
-  assert.deepEqual(act('levelUp', { s: [3, 3, 0, 0, 0, 0, 0, 0] }, owed).body, { ok: false, why: 'You have 5 points to spend.' });
-  assert.deepEqual(act('levelUp', { s: [4, 0, 0, 0, 0, 0, 0, 0] }, owed).body, { ok: false, why: 'Spend all your points first.' });
-  const done = act('levelUp', { s: FIVE }, owed);
+  assert.deepEqual(act('levelUp', { s: [3, 3, 0, 0, 0, 0, 0, 0], to: 2 }, owed).body, { ok: false, why: 'You have 5 points to spend.' });
+  assert.deepEqual(act('levelUp', { s: [4, 0, 0, 0, 0, 0, 0, 0], to: 2 }, owed).body, { ok: false, why: 'Spend all your points first.' });
+  assert.deepEqual(act('levelUp', { s: FIVE, to: 3 }, owed).body, { ok: false, why: 'Your next level is 2.' }, 'a level past the next');
+  assert.deepEqual(act('levelUp', { s: FIVE }, owed), { status: 400, body: { ok: false, why: 'shape' }, k: 'levelUp', id: ID }, 'no level named: no act');
+  const done = act('levelUp', { s: FIVE, to: 2 }, owed);
   assert.equal(done.status, 200);
   assert.equal(done.body.ok, true);
   assert.deepEqual(Object.keys(done.body.set).sort(), [...ACT_KINDS.levelUp.keys].sort());
   assert.deepEqual(done.body.set, {
     level: 2, maxHealth: 40 + levelHealthGain(owed), stats: { ...STATS, strength: STATS.strength + 5 }, currentLevelUpSkillSum: 240,
   }, 'the health the page showed before the confirm: dice seeded by the character and its next level');
-  assert.equal(act('levelUp', { s: FIVE }, saveOf({ extra: { ...sums(230), stats: { ...STATS }, levelingSystem: LEVELING_VIRTUE } })).body.why, 'This character levels up another way.');
+  assert.equal(act('levelUp', { s: FIVE, to: 2 }, saveOf({ extra: { ...sums(230), stats: { ...STATS }, levelingSystem: LEVELING_VIRTUE } })).body.why, 'This character levels up another way.');
 });
 
-test('act judge: oghma - refused without the book in the save; read, the thirty points and the read counted are answered, a second book as the first (mutants: the book not held)', () => {
+test('act judge: the health roll is seeded by the id the home sends, never by the id the page saved (mutants: the saved id seeding the roll)', () => {
+  const owed = saveOf({ extra: { ...sums(230), stats: { ...STATS }, maxHealth: 40, health: 40 } });
+  const home = { ...owed, characterId: 'c1' };
+  assert.notEqual(levelHealthGain(owed), levelHealthGain(home), 'two ids, two rolls');
+  const done = judged({ id: 'c1', k: 'levelUp', a: { s: FIVE, to: 2 }, save: owed });
+  assert.equal(done.body.set.maxHealth, 40 + levelHealthGain(home), 'the home\'s id, though the save names another');
+});
+
+test('act judge: oghma - refused without the book in the save; read, the thirty points and the read counted are answered; a second read refused (mutants: the book not held, the second read taken)', () => {
   const book = { name: 'Oghma Infinium', enchantments: [{ type: 26, param: ARTIFACTS.OghmaInfinium }] };
   const THIRTY = [5, 5, 5, 5, 5, 5, 0, 0];
   assert.deepEqual(act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS } } })).body, { ok: false, why: 'You do not carry the Oghma Infinium.' });
   const read = act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS }, items: [book] } }));
   const stats = Object.fromEntries(Object.entries(STATS).map(([k, v]) => [k, ['speed', 'luck'].includes(k) ? v : v + 5]));
   assert.deepEqual(read.body, { ok: true, set: { stats, oghmaRead: 1 } });
-  assert.deepEqual(act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS }, items: [book], oghmaRead: 1 } })).body, { ok: true, set: { stats, oghmaRead: 2 } }, 'a second book reads as the first');
+  assert.deepEqual(act('oghma', { s: THIRTY }, saveOf({ extra: { stats: { ...STATS }, items: [book], oghmaRead: 1 } })).body, { ok: false, why: 'You have already read the Oghma Infinium.' }, 'a second book is not read');
 });
 
-test('act judge: a boot moves a record on the Oblivion rules onto the classic leveling, its level read from its sums, and answers the eight level fields', () => {
+test('act judge: a boot moves a record on the Oblivion rules onto the classic leveling at the level it has, and answers the eight level fields (mutants: the switch anchored on Daggerfall\'s law)', () => {
   const save = saveOf({ extra: { ...sums(230), stats: { ...STATS }, level: 3, maxHealth: 70, levelingSystem: LEVELING_VIRTUE, levelProgress: 40, levelRollUp: 2, readyToLevelUp: true } });
   const { set } = judged({ id: 'c1', k: BOOT_KIND, save }).body;
   for (const key of ['level', 'stats', 'maxHealth', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'levelingSystem', 'levelProgress', 'levelRollUp'])
@@ -153,8 +169,39 @@ test('act judge: a boot moves a record on the Oblivion rules onto the classic le
   assert.equal(set.level, 3, 'the level it has, kept');
   assert.equal(set.currentLevelUpSkillSum, 240);
   assert.equal(onlineLevelFor(set.startingLevelUpSkillSum, set.currentLevelUpSkillSum), 3, 'the sums re-anchored at the start of the level it has');
+  // a level no creation's start gives on these skills: Daggerfall's anchor set it under any start, and the conversion
+  // lowered it to 7 and the health to 106
+  const high = saveOf({ extra: { ...sums(230), stats: { ...STATS }, level: 12, maxHealth: 210, levelingSystem: LEVELING_VIRTUE, levelProgress: 40 } });
+  const kept = judged({ id: 'c1', k: BOOT_KIND, save: high }).body.set;
+  assert.deepEqual([kept.level, kept.maxHealth, kept.startingLevelUpSkillSum], [12, 210, 230], 'the level, the health and the start it has');
+  assert.equal(onlineLevelFor(kept.startingLevelUpSkillSum, kept.currentLevelUpSkillSum), 12, 'the stored sum at the start of level 12');
+  assert.ok(kept.currentLevelUpSkillSum > 240, 'which the skills make up before level 13');
   const classic = judged({ id: 'c1', k: BOOT_KIND, save: saveOf({ extra: { ...sums(230), stats: { ...STATS }, level: 5, maxHealth: 90 } }) }).body.set;
   assert.equal(classic.level, 2, 'a level past what its skills earned is read again from them');
+});
+
+test('act judge: a boot reads a record whose skills are not the 35 numbers from its stored sums: none is written as nothing, the level they earn is kept and one past it lowered (mutants: the boot left unconverted)', () => {
+  for (const skills of [5, [], null, 'x', new Array(35).fill(null)]) {
+    for (const [level, kept] of [[2, 2], [5, 2]]) {
+      const save = saveOf({ extra: { startingLevelUpSkillSum: 230, currentLevelUpSkillSum: 240, stats: { ...STATS }, level } });
+      save.skills = skills;
+      const r = judged({ id: 'c1', k: BOOT_KIND, save });
+      assert.equal(r.status, 200, JSON.stringify(skills));
+      const { set } = r.body;
+      assert.deepEqual([set.level, set.startingLevelUpSkillSum, set.currentLevelUpSkillSum], [kept, 230, 240], `skills ${JSON.stringify(skills)?.slice(0, 20)} at level ${level}`);
+    }
+  }
+});
+
+test('act judge: no shape of a field the page writes makes its save unreadable, nor the save\'s version, so the page can stop no boot and no act (mutants: a page list read unguarded)', () => {
+  for (const shape of [null, 5, 'x', true, -1, {}, [], [null], [5], ['x'], [[1]], { a: null }, [{ a: null }]]) {
+    const save = saveOf({ extra: { startingLevelUpSkillSum: 230, currentLevelUpSkillSum: 240, stats: { ...STATS }, level: 5 } });
+    for (const key of [...PAGE_FIELDS, ...CLIENT_FIELDS]) save[key] = structuredClone(shape);
+    const boot = judged({ id: ID, k: BOOT_KIND, save });
+    assert.equal(boot.status, 200, `every field ${JSON.stringify(shape)}: ${JSON.stringify(boot.body)}`);
+    assert.equal(boot.body.set.level, 2, 'the level read again from the stored sums');
+    assert.equal(act('master', { id: DES }, save).status, 200, `an act on every field ${JSON.stringify(shape)}`);
+  }
 });
 
 test('act judge: a body that is not an act is refused shape before any rule runs, and a save that does not restore is refused save (mutants: the shape unchecked)', () => {

@@ -120,9 +120,11 @@ the sheet, and the sheet is saved again. An act answers its own fields alone, an
 judge never answers a page field, so the gold an act costs is paid by the page's own run of the rule.
 
 **The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields into the record before the
-page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the record
-holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and their
-rules take the page's word. A judge away leaves the record as the vault holds it, and the home says so.
+page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the record holds
+them. The page's restore moves them together with page fields, such as a gift's item and its marker, and their rules
+take the page's word. A boot the judge refuses is asked again with the server's fields alone. Refused twice, the record
+never plays: the home closes the hello `unbooted` and gives the lease back. A judge away or busy leaves the record as
+the vault holds it, and the home says so in its log.
 
 **Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
 main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a

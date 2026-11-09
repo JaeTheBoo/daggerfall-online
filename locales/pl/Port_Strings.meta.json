@@ -2894,6 +2894,11 @@
   "tr": "41f7ac570cbb",
   "by": "claude-in-session"
  },
+ "account.refusal.unbooted": {
+  "en": "f3d2893c6187",
+  "tr": "abe94abff541",
+  "by": "claude-in-session"
+ },
  "account.refusal.unknown": {
   "en": "03e28763e2af",
   "tr": "8dd6f5b6b362",
@@ -7282,6 +7287,11 @@
  "levelup.refuse.spread": {
   "en": "cacb48ea57ad",
   "tr": "d9eb8eb7d4a3",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.sums": {
+  "en": "167165cffaf9",
+  "tr": "c75275ccd17d",
   "by": "claude-in-session"
  },
  "levelup.refuse.unspent": {
@@ -15474,6 +15484,11 @@
   "tr": "a5012390703e",
   "by": "claude-in-session"
  },
+ "realm.act.levelUp.class": {
+  "en": "f25a8bdb628f",
+  "tr": "f63c0bd191bb",
+  "by": "claude-in-session"
+ },
  "realm.act.levelUp.done": {
   "en": "bbabf3ccf3df",
   "tr": "ef9e2aeea6aa",
@@ -15482,6 +15497,11 @@
  "realm.act.levelUp.none": {
   "en": "19d902230492",
   "tr": "5d16cb60d1c5",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.to": {
+  "en": "328772f6f256",
+  "tr": "a0c3466d778f",
   "by": "claude-in-session"
  },
  "realm.act.levelUp.virtue": {
@@ -15497,6 +15517,16 @@
  "realm.act.oghma.none": {
   "en": "a1959848ab87",
   "tr": "24e6c028eda6",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.pack": {
+  "en": "cb8f8bbf2683",
+  "tr": "0e7c640de684",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.read": {
+  "en": "b226aa7c26d3",
+  "tr": "09f2665a9911",
   "by": "claude-in-session"
  },
  "realm.act.refused": {

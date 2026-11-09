@@ -193,13 +193,13 @@ test('RPT1026-LEDGERLAW (#99) lawValuesOf, pure: each character finding\'s key a
   assert.equal(lawValuesOf(freshSave(), null), null);
   assert.equal(lawValuesOf(freshSave({ goldPieces: -8_000_000 }), null), 'gold@=-8000000');
   assert.equal(lawValuesOf(freshSave({ goldPieces: 9e15 }), null), 'gold@=9000000000000000');
-  assert.equal(lawValuesOf(freshSave({ stats: { strength: 100, agility: 101 }, skills: [5, 201] }), null), 'skill@1=201,stat@agility=101');
+  assert.equal(lawValuesOf(freshSave({ stats: { strength: 100, agility: 101 }, skills: [5, 201] }), null), 'skill@1=201,skills@=2,stat@agility=101');
   assert.equal(lawValuesOf(freshSave({ bankAccounts: [{ accountGold: -5, loanTotal: 0 }] }), null), 'bank@0=[-5,0]');
   assert.equal(lawValuesOf(freshSave({ level: 3 }), { level: 4 }), 'level-claim@=[3,4]');
   // every character finding is read: the values name the same findings the character law makes
   const forged = freshSave({ level: 3, goldPieces: -1, stats: { strength: 999 }, skills: [999], bankAccounts: [{ accountGold: 1.5 }] });
-  assert.equal(characterFindings(forged, { level: 4 }).length, 5);
-  assert.equal(lawValuesOf(forged, { level: 4 }), 'bank@0=[1.5,null],gold@=-1,level-claim@=[3,4],skill@0=999,stat@strength=999');
+  assert.equal(characterFindings(forged, { level: 4 }).length, 6);
+  assert.equal(lawValuesOf(forged, { level: 4 }), 'bank@0=[1.5,null],gold@=-1,level-claim@=[3,4],skill@0=999,skills@=1,stat@strength=999');
   assert.equal(lawExcuseOf('gold:', 'gold@=-8000000'), 'gold:|gold@=-8000000');
   assert.equal(lawExcuseOf('rarity:113', null), 'rarity:113', 'a finding of pieces alone: its signature, as every excuse was');
   assert.equal(lawExcused('gold:|gold@=-8000000', 'gold:', 'gold@=-8000000'), true);

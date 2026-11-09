@@ -35,7 +35,7 @@ import { STAT_KEYS_ORDER } from '../systems/chargen.js';
 import { statDescriptionRows } from '../systems/talk/talkMacros.js';   // ATTRMACRO1: SetTextTokens' macro pass over TEXT.RSC records 0..7
 import { SKILLS, SKILL_NAMES, skillValue, skillValueText, getSkillRecentlyIncreased, resetSkillsRecentlyRaised } from '../systems/skills.js';
 import { applyLevelUp, bonusPoolFor, LEVELUP_SKILL_SUM_PER_LEVEL } from '../systems/advancement.js';
-import { onlineLevelFraction, heldSum } from '../systems/levelClimb.js';   // LEVEL-45
+import { onlineLevelFraction, heldSum } from '../systems/levelClimb.js';   // the online level's bar
 import { refreshOnlineLayer } from '../systems/renownLayer.js';   // AUDIT LEVEL-EVEN L2-2: the rollout's points reach the online floor
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../systems/oblivionLeveling.js';   // ORL1: whose law levels this character
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from '../systems/levelCap.js';   // LEVEL-45: the Level box at the cap
@@ -63,7 +63,7 @@ import { masterSkillsActive, masterSkillsSwitchable, masterSkillsBlockReason, ma
 import { pathOf, pathChoices, pathChoiceRows, pathAboutRows, pathPossible } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation row
 import { martialPathOf, martialChoices, martialChoiceRows, martialAboutRows, martialPossible } from '../systems/martialPaths.js';   // MARTIAL1: and the martial one
 import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
-import { levelHealthGain, settleRefusal } from '../systems/levelUpAct.js';   // online the server takes the level: its seeded health shown first
+import { levelHealthPreview, settleRefusal } from '../systems/levelUpAct.js';   // online the server takes the level: the health it lands at shown first
 import { liveRaceTemplate, liveRaceName } from '../systems/vampirism.js';   // DISC10-D V5: the live race the sheet names
 /** AUDIT LIVED1 Q: the sheet's due column online - "in 359 days" / "due now"; null offline, where DFU's date stands. */
 const loanDueShort = (due) => { const s = ownTimeLeftShort(due); return s == null ? null : s === 'now' ? 'due now' : `in ${s}`; };
@@ -150,11 +150,17 @@ export class LevelUpScreen {
     this.cursor = 0;
     this.done = false;
     this._rolls = rolls;
-    // Online the server takes the level: the screen shows the health its seeded roll adds, and the confirm asks
+    // Online the server takes the level: the screen shows the health it adds (healthGain), and the confirm asks
     this.online = entity._online === true;
-    this.healthGain = this.online && !this.oghma && entity.career ? levelHealthGain(entity) : null;
     this.asking = null;
     this.actRefusal = null;
+  }
+
+  /** Online: what the level adds to the maximum health as it lands, with the Endurance the points place now
+   *  (levelUpAct.js levelHealthPreview); null for the book, which adds none. */
+  get healthGain() {
+    const e = this.entity;
+    return this.online && !this.oghma && !this.done && e.career ? levelHealthPreview(e, spreadOf(this.base, this.working)).gain : null;
   }
 
   /** Online: the spread asked of the server as the act, the screen held until it answers. On the yes it closes; a
@@ -164,7 +170,8 @@ export class LevelUpScreen {
     if (this.asking) return;
     this.actRefusal = null;
     const e = this.entity;
-    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }).then((r) => {
+    const s = spreadOf(this.base, this.working);
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }).then((r) => {
       this.asking = null;
       if (r.ok || !settleRefusal(e, this.oghma)) this.done = true;
       else this.actRefusal = r.text;
@@ -343,7 +350,7 @@ export const NO_AFFILIATIONS_TEXT_ID = 19;
 export function levelProgressPercent(entity) {
   if (atLevelCap(entity)) return 100;   // LEVEL-45 (systems/levelCap.js): no next level - the box reads it whole
   if (usesVirtueLeveling(entity)) return Math.trunc((levelBarProgress(entity) * 100) / LEVELUP_TOTAL);
-  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0) * 100);   // LEVEL-45: the online law's bar (systems/levelClimb.js)
+  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0) * 100);   // online the bar is the shared climb's (systems/levelClimb.js)
   const current = Math.fround(((entity?.currentLevelUpSkillSum ?? 0)
     - (entity?.startingLevelUpSkillSum ?? 0) + 28) / LEVELUP_SKILL_SUM_PER_LEVEL);
   return Math.trunc((current % 1) * 100);
@@ -431,7 +438,7 @@ export class CharSheet {
     this.working = null;    // StatsRollout.WorkingStats
     this.cursor = 0;        // StatsRollout.selectedStat
     this.asking = null;     // online: the close's level act while the server answers
-    this.preview = null;    // online: the level and health that act asks for
+    this.previewing = false;    // online: the rollout shows the level and health that act asks for (preview)
     this._rolls = rolls;
     this._mountStatsRollout(rolls);
     refreshPaperDoll(entity);     // compose fresh on open, as the inventory does
@@ -482,14 +489,20 @@ export class CharSheet {
     // Online the server takes the level, its health and the points together, at the close: the sheet shows the level
     // and health the close asks for, and commits nothing now (DFU and the offline sheet take them here)
     if (e._online === true) {
-      this.preview = this.oghma || !e.career ? null : { level: (e.level ?? 1) + 1, maxHealth: e.maxHealth + levelHealthGain(e) };
+      this.previewing = !this.oghma && !!e.career;
       return;
     }
     applyLevelUp(e, () => {}, rolls, this.pool);
   }
 
+  /** Online, while the rollout is up: the level its close asks for and the maximum health that lands at, with the
+   *  Endurance the points place now (levelUpAct.js levelHealthPreview). */
+  get preview() {
+    return this.previewing && this.leveling ? levelHealthPreview(this.entity, spreadOf(this.base, this.working)) : null;
+  }
+
   /** DaggerfallStats.IsAllMax (:85-97) over the working stats - the
-   *  shared law (ui/chargen.js), not a second copy of it. */
+   *  shared law (systems/statSpread.js), not a second copy of it. */
   _workingAllMax() {
     return allStatsMax(this.working);
   }
@@ -522,10 +535,11 @@ export class CharSheet {
   _askLevel(next) {
     if (this.asking) return;
     const e = this.entity;
-    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', { s: spreadOf(this.base, this.working) }).then((r) => {
+    const s = spreadOf(this.base, this.working);
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }).then((r) => {
       this.asking = null;
       this.leveling = false;
-      this.preview = null;
+      this.previewing = false;
       if (r.ok) { next?.(); return r; }
       settleRefusal(e, this.oghma);
       this.child = new ActionTextBox([r.text]);

@@ -68,6 +68,10 @@ const STORE_KEYS_MAX = 128;
 const CLOSE_TRY_AGAIN = 1013;
 /** A checkout's refusals a later hello may clear: the vault away, or a join that came between its write and its read. */
 const CHECKOUT_AGAIN = [...VAULT_TRANSIENT, 'stale'];
+/** A boot the judge could not take - away, timed out, full or closing - plays the record as the vault holds it. */
+const judgeAway = (/** @type {unknown} */ why) => why === 'judge' || why === 'busy';
+/** What a boot answers for a record the judge refused twice: no record to play. */
+const UNBOOTED = Symbol('unbooted');
 /** A group's body around its entries, as the line sends it. */
 const GROUP_WRAP = '{"entries":[]}'.length;
 
@@ -516,6 +520,7 @@ export class Character {
       const out = await this._checkout(m.tok, at.id, claims.s);
       if (out.error) return this._close(ws, CHECKOUT_AGAIN.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
       const save = await this._booted(out.id, out.save ?? null);
+      if (save === UNBOOTED) return this._bootRefused(ws, out);
       const booted = parsed(save);
       this.held = {
         player: out.player,
@@ -576,12 +581,24 @@ export class Character {
   /**
    * A record checked out, as this build writes it: the judge restores it and saves it again, and the server fields it
    * answers stand in for the record's, so an older build's record is read on the server, never on the page. With the
-   * judge away the record stays as the vault holds it. @param {string} id @param {string | null} text
+   * judge away the record stays as the vault holds it. A record the judge refuses twice answers UNBOOTED.
+   * @param {string} id @param {string | null} text
    */
   async _booted(id, text) {
     const save = parsed(text);
     if (!save || typeof save !== 'object' || Array.isArray(save) || !judgeOn(this.env)) return text;
-    const r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));
+    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));
+    // a field of the page's that the judge could not read is no veto, so the boot is asked again of the server's
+    // fields alone, the page's left out as empty
+    if (!r.ok && !judgeAway(r.why)) {
+      console.log(`fields: ${id} boot: ${r.why}, asked again without the page's fields`);
+      r = await askJudge(this.env, id, BOOT_KIND, {}, JSON.stringify(serverFieldsOf(save)));
+      // refused again, the record itself is unreadable, so it is never played as the vault holds it
+      if (!r.ok && !judgeAway(r.why)) {
+        console.log(`fields: ${id} boot refused: ${r.why}`);
+        return UNBOOTED;
+      }
+    }
     if (!r.ok) {
       console.log(`fields: ${id} boot: ${r.why}`);
       return text;
@@ -590,6 +607,13 @@ export class Character {
     if (!moved.length) return text;
     console.log(`fields: ${id} boot set ${moved.join(', ')}`);
     return JSON.stringify(withServerSet(save, r.set));
+  }
+
+  /** A checkout whose record the judge could not boot: the page refused with a word of its own, the lease given back.
+   *  @param {any} ws @param {any} out */
+  async _bootRefused(ws, out) {
+    this._close(ws, HOME_CLOSE.refused, 'unbooted');
+    await vaultAsk(this.env, VAULT_RELEASE_PATH, { player: out.player, id: out.id, lease: out.lease, epoch: out.epoch });
   }
 
   /** Each other home of the player asked to let go, for at most HOME_LETGO_MS. @param {string} player @param {string[]} ids */

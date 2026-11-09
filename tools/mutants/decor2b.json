@@ -240,8 +240,8 @@
   {
     "name": "DECOR2b-the-deliveries-read-back-shared",
     "file": "src/systems/save/save.js",
-    "old": "  entity.furnishings = (snap.furnishings ?? []).map((it) => setItemFields(it));",
-    "new": "  entity.furnishings = snap.furnishings ?? [];",
+    "old": "  entity.furnishings = recordsOf(snap.furnishings).map((it) => setItemFields(it));",
+    "new": "  entity.furnishings = recordsOf(snap.furnishings);",
     "tests": [
       "test/systems/decor/decor2b.test.js"
     ]
