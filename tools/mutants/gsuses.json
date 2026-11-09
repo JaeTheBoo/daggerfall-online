@@ -3533,8 +3533,17 @@
   {
     "name": "GSUSES-pace-always-again",
     "file": "tools/lib/gsCheatScenarios.mjs",
-    "old": "    if (spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;",
+    "old": "    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;",
     "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-never-sure",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    const sure = foe.d !== 1 && inReach(bot, ctx, foe);",
+    "new": "    const sure = false;",
     "tests": [
       "test/server/gscheatpace.test.js"
     ]

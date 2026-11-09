@@ -1080,7 +1080,9 @@ export const SCENARIOS = [
           if (await bot.until(() => inReach(bot, ctx, bot.foes.get(foe.r.i)), 3000)) return null;
         }
         const r = bot.foes.get(foe.r.i);
-        return r?.f ? `it stands ${ground(r.f, bot.pos).toFixed(1)} m off, ${(r.f[1] - bot.pos[1]).toFixed(1)} m up` : 'none';
+        return r?.f
+          ? `it stands ${ground(r.f, bot.pos).toFixed(1)} m off, ${(r.f[1] - bot.pos[1]).toFixed(1)} m up`
+          : 'none';
       };
       const before = await near();
       if (before) return { skipped: `no foe in reach: ${before}` };
