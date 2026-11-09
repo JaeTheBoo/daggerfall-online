@@ -2064,5 +2064,293 @@
     "tests": [
       "test/server/gameserver_picks.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-carry-out-swing-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    swing: { n: c.swing.n, at: moved(c.swing.at, origin) },",
+    "new": "    swing: { n: c.swing.n, at: c.swing.at },",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-in-swing-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.swing = { n: Number(d.swing?.n) || 0, at: moved(d.swing?.at, -origin) ?? 0 };",
+    "new": "  c.swing = { n: Number(d.swing?.n) || 0, at: d.swing?.at ?? 0 };",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-out-swung-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    swungAt: moved(c.swungAt, origin),",
+    "new": "    swungAt: c.swungAt,",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-in-swung-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.swungAt = moved(d.swungAt, -origin) ?? null;",
+    "new": "  c.swungAt = d.swungAt ?? null;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-out-challenge-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "at: moved(ch.at, origin) }",
+    "new": "at: ch.at }",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-in-challenge-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "at: moved(t._skillChallenge.at, -origin) };",
+    "new": "at: t._skillChallenge.at };",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-out-spam-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "_skillSpam: spamMoved(t._skillSpam, origin) },",
+    "new": "_skillSpam: t._skillSpam },",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-in-spam-unmoved",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (t._skillSpam) c.tally._skillSpam = spamMoved(t._skillSpam, -origin);",
+    "new": "  if (t._skillSpam) c.tally._skillSpam = t._skillSpam;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-in-fractions-dropped",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-in-stealth-dropped",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.stealthMin = d.stealthMin ?? null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-join-stale",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  else store.delete(key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-worker-keeps",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (store.get(key) === c) store.delete(key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-let-go-keeps-seat",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  t.seat = null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-let-go-keeps-marks",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  t._pupil = t._mentor = t._odometer = null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-let-go-newer",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (!t || t.seat !== seat) return;",
+    "new": "  if (!t) return;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-left-seat-held",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  e?.held.clear();\n  carryLetGo(seat);",
+    "new": "  e?.held.clear();",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-carry-unstood-seat-held",
+    "file": "game-server/src/seats.js",
+    "old": "  if (seat.left) return carryLetGo(seat);",
+    "new": "  if (seat.left) return;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-tally-reads-left-seat",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    return this.seat?.level ?? this.seat?.sheet?.level ?? 1;",
+    "new": "    return this.seat.level ?? this.seat.sheet?.level ?? 1;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-join-unheld",
+    "file": "game-server/src/pool.js",
+    "old": "        if (!c.out.size && !c.waits.length) begin(id, key, c);",
+    "new": "        if (!c.waits.length) begin(id, key, c);",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-join-uncarried",
+    "file": "game-server/src/pool.js",
+    "old": "    enqueue(s.slot, JOIN, id, { ...joinOf(s.slot, h), carry: c.data });",
+    "new": "    enqueue(s.slot, JOIN, id, joinOf(s.slot, h));",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-back-unkept",
+    "file": "game-server/src/pool.js",
+    "old": "    if (data) c.data = data;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-held-frames-dropped",
+    "file": "game-server/src/pool.js",
+    "old": "        else if (h.then.length < HELD_FRAMES_MAX * 2) h.then.push(kind, payload);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-held-frames-unposted",
+    "file": "game-server/src/pool.js",
+    "old": "    for (let i = 0; i < h.then.length; i += 2) enqueue(s.slot, h.then[i], id, h.then[i + 1]);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-cancelled-join-waits",
+    "file": "game-server/src/pool.js",
+    "old": "          if (held.delete(id)) unwait(key, id);",
+    "new": "          if (held.delete(id)) void key;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-stuck-worker-holds",
+    "file": "game-server/src/pool.js",
+    "old": "      c.out.clear();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-lost-worker-holds",
+    "file": "game-server/src/pool.js",
+    "old": "    for (const [id, key] of gone) back(id, key, null);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-lost-forgets-left",
+    "file": "game-server/src/pool.js",
+    "old": "    s.slot.carried.set(id, key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-late-read",
+    "file": "game-server/src/pool.js",
+    "old": "    if (!c?.out.delete(id)) return;",
+    "new": "    c?.out.delete(id);\n    if (!c) return;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pool-carries-unkeyed",
+    "file": "game-server/src/pool.js",
+    "old": "      const key = onEvent && who.rc === 1 && who.ci ? carryKeyOf(who.s, who.ci) : null;",
+    "new": "      const key = null;",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-worker-join-uncarried",
+    "file": "game-server/src/roomWorker.js",
+    "old": "  if (carry !== undefined) carryKeys.set(id, carryJoin(rooms.carries, who, carry));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-worker-leave-unhanded",
+    "file": "game-server/src/roomWorker.js",
+    "old": "  carried.push([id, key, carryLeave(rooms.carries, key, seat)]);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-worker-turn-uncarried",
+    "file": "game-server/src/roomWorker.js",
+    "old": "  if (carried.length) turn.carries = carried;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_carries.test.js"
+    ]
   }
 ]

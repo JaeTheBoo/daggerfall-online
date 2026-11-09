@@ -377,8 +377,13 @@ skill counts a challenging foe, the spam counter, or the ground the replayed bod
 foe where the page's roll does, at the tier the seat's own page copy of that foe teaches at
 (`game-server/src/seatChallenge.js`), scaled by the seat's standing as its page scales the copy. A blow's swing counts
 after the note, and a dodge before it. The carries live on the character's tally (`SeatTally`), never on its sheet,
-and run on the server's clock. A room table keeps them for each character, so a seat that joins again goes on from
-its last.
+and run on the server's clock.
+
+**The carries between seats.** The game server's main thread keeps each character's carries (`game-server/src/pool.js`).
+A join takes them to its room's worker, and the leave hands them back, so a seat on any worker goes on from its last
+and refills nothing. A join waits for them while a worker still holds them, at most `CARRY_WAIT_MS`. Their times cross
+threads on the wall clock. A seat that left holds none of them, so they keep no seat, shadow or level alive
+(`seatEvents.js` `carryOut`, `carryIn`, `carryLetGo`). With `GS_WORKERS=0` the room table keeps them.
 
 **Mentor mode.** A seat's partners are the room's other seats that the relay says share its party on the hub
 (`game-server/src/seatKin.js`, `server/src/gsKin.js`). A dungeon or a building is the bound, as on the page. Both
@@ -586,7 +591,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `game-server/src/actPool.js` and `actWorker.js` - the judge's threads: the queue, a stale act, a stuck thread.
 - `game-server/src/actVerdict.js` - one act judged: the save restored, the rule run, and the fields answered.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent: the credit, the
-  held uses, a seat's join and leave.
+  held uses, a seat's join and leave, and the carries a worker takes in and hands back.
 - `game-server/src/seatChallenge.js` - the tier a served foe teaches a seat at past 100, its own page copy's.
 - `game-server/src/seatPicks.js` - each character's picks on its room: `picksOf`, `snapsOwed` and `relocked`.
   `game-server/src/acts.js` `ActGate.pick` counts a chest's or a crate's pick and holds a door's snaps.
@@ -622,6 +627,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   never answers the close, and reads no frame after.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, the events from a room worker, the credit, the carries and the held uses.
+- `test/server/gameserver_carries.test.js` - the carries on the wall clock, a worker's take and hand-back, a left
+  seat that holds none, a join that waits for them, a stuck or lost worker, and a reseat across two real workers.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
 - `test/server/gameserver_picks.test.js` - a lock once a character in a room's life, the room's own relock, the
   snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -
@@ -673,7 +680,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **The sheet the counts read** is the one the seat stood on. A raise or a checkpoint since does not reach it, so a
   skill mastered since counts whole here and weighed on the page. Each event says what its uses were weighed at.
 - **The carries** (the fractions, the spam counter, the last challenge, the Stealth minute, the swing and jump banks)
-  are kept by the worker that seated the character. A seat in a room on another worker starts them afresh.
+  of a seat whose worker died, or did not hand them back in `CARRY_WAIT_MS`, are lost. The character's next seat goes
+  on from the carries that seat's join took.
 - **Held uses** are weighed on the record when it stands, at its values then. A seat that leaves first loses them.
 - **A saved Comprehend Languages** counts only as far as the record's own book casts one. One from a scroll, a potion
   or a mate since the save counts at the book's chance and rounds, or not at all when the book has none.

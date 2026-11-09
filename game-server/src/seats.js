@@ -13,7 +13,7 @@ import { RoomFoes } from './foes.js';
 import { sheetOpened } from './spells.js';
 import { standLootSeat } from './loot.js';
 import { standSheet, sheetLevel } from './sheet.js';
-import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft } from './seatEvents.js';
+import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
 import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
 import { picksOf, pickCount } from './seatPicks.js';
 
@@ -266,7 +266,8 @@ function readFrame(rooms, seat, text) {
 
 /** A seat's socket closed: it leaves its room, and the log says how it was watched. */
 export function seatLeave(rooms, seat, nowMs, log) {
-  if (seat.left) return;
+  // a seat that never stood (no walls) left before; its carries still let it go
+  if (seat.left) return carryLetGo(seat);
   seat.left = true;
   const foes = rooms.get(seat.roomKey)?.foes;
   rooms.leave(seat.roomKey, seat, nowMs);

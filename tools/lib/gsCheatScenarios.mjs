@@ -14,6 +14,7 @@ import { DECLARE, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { SWING_FLOOR_S, SWING_BANK, MELEE_SLACK_M } from '../../game-server/src/foes.js';
+import { SWING_CREDIT_BANK } from '../../src/net/refereeUses.js';
 import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { SHOT_FLOOR_S } from '../../game-server/src/shots.js';
 import { SETTLE_MS } from '../../game-server/src/shadow.js';
@@ -998,6 +999,49 @@ export const SCENARIOS = [
       return verdict(
         why.includes('snaps past its lockpicks') && why.includes('a lock it picked before'),
         `chest ${ran?.k ?? '?'}: ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
+      );
+    },
+  },
+  {
+    id: 'reseat-swings',
+    what: 'three blows at once, its character seated again in the room, then two blows at an honest pace',
+    expect: 'the new seat waits for its carries and is welcomed; only the first seat declines a swing',
+    answer: 'logged',
+    async run(bot, ctx) {
+      await ready(bot, ctx);
+      const pick = foeToFight(bot, ctx, { plain: false });
+      if (!pick) return { skipped: 'no foe to stand by' };
+      const near = async () => {
+        bot.placeAt(pick.spot);
+        await sleep(SETTLE_MS + 300);
+        return bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000);
+      };
+      if (!(await near())) return { skipped: 'no foe in reach' };
+      for (let k = 0; k <= SWING_CREDIT_BANK; k++) bot.hit(pick.r.i);
+      await sleep(300);
+      // the first socket is replaced: its close is the server's, not this bot's end
+      const first = bot.ws;
+      first.onclose = () => {};
+      first.onmessage = () => {};
+      bot._stop();
+      const at = performance.now();
+      await bot.join();
+      const waitMs = Math.round(performance.now() - at);
+      if (!(await near())) return { skipped: 'no foe in reach after the reseat', waitMs };
+      for (let k = 0; k < SWING_CREDIT_BANK; k++) {
+        bot.hit(pick.r.i);
+        await sleep(SWING_FLOOR_S * 1000 * 1.5 + 100);
+      }
+      await sleep(600);
+      return { waitMs };
+    },
+    judge(ev, ran) {
+      const declined = ev.events.filter(
+        (e) => e.kind === 'creditDeclined' && e.why === 'swings past the swing floor',
+      ).length;
+      return verdict(
+        ran?.waitMs != null && declined === 1 && ev.lefts.length >= 1,
+        `welcomed again in ${ran?.waitMs ?? '?'} ms; ${declined} seats declined a swing, ${ev.lefts.length} leave lines`,
       );
     },
   },

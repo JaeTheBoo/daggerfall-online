@@ -9,6 +9,7 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { setInterval, clearInterval } from 'node:timers';
 import { REPORT_MS } from './tick.js';
 import { KeptRooms } from './roomKeep.js';
+import { carryKeyOf, CARRIES_MAX } from './seatEvents.js';
 
 /** The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, and its measured round trip. */
 export const JOIN = 1;
@@ -31,6 +32,13 @@ export const RESPAWN_MAX_MS = 30_000;
 export const FORWARD_MS = 4;
 /** The lines a worker logs a second at most, besides its report: enough for a room's flags, not a flood's. */
 export const LOG_LINES_PER_S = 50;
+/**
+ * How long a join waits for its character's carries to come back from the worker its last seat left. A worker answers
+ * within a turn of its loop; one that has not answered by then is stuck, and the join goes on from what this thread kept.
+ */
+export const CARRY_WAIT_MS = 2000;
+/** The frames a waiting join holds at most; past them its frames are dropped. */
+export const HELD_FRAMES_MAX = 256;
 
 const WORKER = new URL('./roomWorker.js', import.meta.url);
 const DELAY_RESOLUTION_MS = 10;
@@ -52,12 +60,23 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
  * line every `reportMs`. A dungeon a worker drops is kept here (roomKeep.js), since a worker that dies forgets it, and
  * handed to the worker that next builds the room, with its first join. With `onGrant` each worker sends its rooms'
  * grants back with its frames, and this thread hands each to it; with `onEvent`, its seats' events (seatEvents.js).
+ * With `onEvent` this thread also keeps each realm character's carries, so a seat on any worker goes on where its last
+ * seat left off: a join waits until the worker of its character's last seat hands them back, at most `carryWaitMs`.
+ * `start` makes a worker of its data.
  */
-export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null }) {
-  const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set() }));
+export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null, carryWaitMs = CARRY_WAIT_MS, start = (/** @type {any} */ workerData) => new Worker(WORKER, { workerData }) }) {
+  const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set(), carried: new Map() }));
   const kept = new KeptRooms();
-  /** @type {Map<number, { ws: any, slot: any }>} */
+  /** @type {Map<number, { ws: any, slot: any, key: string | null }>} */
   const sockets = new Map();
+  /**
+   * Each realm character's carries (seatEvents.js carryOut), least lately seated first. `out` names the seats whose
+   * worker holds them now, and `waits` the joins waiting for them.
+   * @type {Map<string, { data: any, out: Set<number>, waits: number[], timer: any }>}
+   */
+  const carries = new Map();
+  /** The joins waiting for their carries, each with the frames it was sent meanwhile. */
+  const held = new Map();
   let nextId = 1;
   let closing = false;
   let flushing = false;
@@ -77,10 +96,82 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     setTimeout(flush, FORWARD_MS);
   };
 
-  const answer = ({ q, logs, keeps, grants, evs }, slot) => {
+  /** A seat's join as its worker reads it: a dropped room's keep goes with the first join to the worker that builds it. */
+  const joinOf = (slot, { room, who, hello }) => {
+    const keep = slot.handed.has(room) ? null : kept.get(room);
+    if (keep) slot.handed.add(room);
+    return { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet, vt: hello.vt }, ...(keep ? { kept: keep } : {}) };
+  };
+
+  const carryOf = (key) => {
+    let c = carries.get(key);
+    if (c) return c;
+    c = { data: null, out: new Set(), waits: [], timer: null };
+    carries.set(key, c);
+    if (carries.size > CARRIES_MAX) {
+      for (const [k, o] of carries) {
+        if (k === key || o.out.size || o.waits.length) continue;
+        carries.delete(k);
+        break;
+      }
+    }
+    return c;
+  };
+  /** Posts a waiting join with its character's carries, then the frames it held. The worker holds them till it hands them back. */
+  const begin = (id, key, c) => {
+    const h = held.get(id);
+    const s = sockets.get(id);
+    held.delete(id);
+    if (!h || !s) return;
+    c.out.add(id);
+    s.slot.carried.set(id, key);
+    enqueue(s.slot, JOIN, id, { ...joinOf(s.slot, h), carry: c.data });
+    for (let i = 0; i < h.then.length; i += 2) enqueue(s.slot, h.then[i], id, h.then[i + 1]);
+  };
+  const waitFor = (key, c) => {
+    if (c.timer || !c.waits.length) return;
+    // the seats still out are let go: what they hand back late is not read
+    c.timer = setTimeout(() => {
+      c.timer = null;
+      c.out.clear();
+      handOn(key, c);
+    }, carryWaitMs);
+  };
+  /** Hands the carries to the first join waiting, once no worker holds them, and keeps the rest waiting. */
+  const handOn = (key, c) => {
+    clearTimeout(c.timer);
+    c.timer = null;
+    if (!c.out.size && c.waits.length) begin(c.waits.shift(), key, c);
+    if (c.waits.length) return waitFor(key, c);
+    carries.delete(key);
+    carries.set(key, c);
+    return undefined;
+  };
+  const unwait = (key, id) => {
+    const c = carries.get(key);
+    const i = c ? c.waits.indexOf(id) : -1;
+    if (i < 0) return;
+    c.waits.splice(i, 1);
+    if (c.waits.length) return;
+    clearTimeout(c.timer);
+    c.timer = null;
+  };
+  /** A worker hands back the carries of seat `id`, which left; null keeps what this thread had. */
+  const back = (id, key, data) => {
+    const c = carries.get(key);
+    if (!c?.out.delete(id)) return;
+    if (data) c.data = data;
+    if (!c.out.size) handOn(key, c);
+  };
+
+  const answer = ({ q, logs, keeps, grants, evs, carries: given }, slot) => {
     for (const [key, room] of keeps ?? []) {
       kept.put(key, room);
       slot.handed.delete(key);
+    }
+    for (const [id, key, data] of given ?? []) {
+      slot.carried.delete(id);
+      back(id, key, data);
     }
     for (let i = 0; i < q.length; i += 3) {
       const ws = sockets.get(q[i])?.ws;
@@ -96,15 +187,21 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
   const lost = (slot) => {
     slot.queue = [];
     for (const id of slot.seats) {
-      sockets.get(id)?.ws.close(CLOSE_WORKER_LOST, 'room worker lost');
+      const s = sockets.get(id);
+      s?.ws.close(CLOSE_WORKER_LOST, 'room worker lost');
       sockets.delete(id);
+      if (s?.key != null && held.delete(id)) unwait(s.key, id);
     }
     slot.seats.clear();
+    const gone = [...slot.carried];
+    slot.carried.clear();
+    // a worker that died hands nothing back: its seats' characters go on from what this thread kept at their joins
+    for (const [id, key] of gone) back(id, key, null);
   };
 
   const spawn = (slot) => {
     slot.timer = null;
-    const worker = new Worker(WORKER, { workerData: { index: slot.index, ...setup, reportMs, grants: !!onGrant, events: !!onEvent } });
+    const worker = start({ index: slot.index, ...setup, reportMs, grants: !!onGrant, events: !!onEvent });
     slot.worker = worker;
     slot.bornAt = performance.now();
     slot.handed.clear();
@@ -149,25 +246,41 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
         return null;
       }
       const id = nextId++;
-      sockets.set(id, { ws, slot });
+      const key = onEvent && who.rc === 1 && who.ci ? carryKeyOf(who.s, who.ci) : null;
+      sockets.set(id, { ws, slot, key });
       slot.seats.add(id);
-      const keep = slot.handed.has(room) ? null : kept.get(room);
-      if (keep) slot.handed.add(room);
-      enqueue(slot, JOIN, id, { room, who: { s: who.s, n: who.n, rc: who.rc, ci: who.ci, lv: who.lv, cl: who.cl, wa: who.wa }, hello: { tok: hello.tok, stats: hello.stats, id: hello.id, sheet: hello.sheet, vt: hello.vt }, ...(keep ? { kept: keep } : {}) });
+      if (key === null) enqueue(slot, JOIN, id, joinOf(slot, { room, who, hello }));
+      else {
+        const c = carryOf(key);
+        held.set(id, { room, who, hello, then: [] });
+        if (!c.out.size && !c.waits.length) begin(id, key, c);
+        else {
+          c.waits.push(id);
+          waitFor(key, c);
+        }
+      }
+      const post = (kind, payload) => {
+        const h = held.get(id);
+        if (!h) enqueue(slot, kind, id, payload);
+        else if (h.then.length < HELD_FRAMES_MAX * 2) h.then.push(kind, payload);
+      };
       return {
         frame: (text) => {
-          if (sockets.has(id)) enqueue(slot, FRAME, id, text);
+          if (sockets.has(id)) post(FRAME, text);
         },
         leave: () => {
           if (!sockets.delete(id)) return;
           slot.seats.delete(id);
-          enqueue(slot, LEAVE, id, null);
+          if (held.delete(id)) unwait(key, id);
+          else enqueue(slot, LEAVE, id, null);
         },
         lag: (ms) => {
-          if (sockets.has(id)) enqueue(slot, LAG, id, ms);
+          if (sockets.has(id)) post(LAG, ms);
         },
       };
     },
+    /** The carries this thread keeps for a character (carryKeyOf), as its last seat's worker handed them back. */
+    carryOf: (/** @type {string} */ key) => carries.get(key)?.data ?? null,
     /** The live workers, a slot each (null while one is starting again). */
     get workers() {
       return slots.map((s) => s.worker);
@@ -177,6 +290,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
       clearInterval(report);
       delay.disable();
       for (const slot of slots) clearTimeout(slot.timer);
+      for (const c of carries.values()) clearTimeout(c.timer);
       return Promise.all(slots.map((s) => s.worker?.terminate()));
     },
   };

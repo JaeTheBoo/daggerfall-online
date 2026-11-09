@@ -10,6 +10,7 @@ import { startTicking, deferBuilds, percentile } from './tick.js';
 import { levelSourceFor } from './levels.js';
 import { createSeatSource } from './character.js';
 import { seatPlayer, seatFrame, seatLeave } from './seats.js';
+import { carryJoin, carryLeave } from './seatEvents.js';
 import { JOIN, FRAME, LEAVE, LAG, SENT, LOG_LINES_PER_S } from './pool.js';
 import { noteLag } from './seatLag.js';
 import { ThreadFeel } from './seatFeel.js';
@@ -31,6 +32,8 @@ let keeps = [];
 let granted = [];
 /** What the seats' characters did since the last turn, for the main thread's feed to their homes (homeFeed.js). */
 let evented = [];
+/** The carries of the seats that left, `[id, key, data]`, for the main thread to keep for their characters (pool.js). */
+let carried = [];
 let flushing = false;
 
 const flush = () => {
@@ -39,17 +42,19 @@ const flush = () => {
   if (keeps.length) turn.keeps = keeps;
   if (granted.length) turn.grants = granted;
   if (evented.length) turn.evs = evented;
+  if (carried.length) turn.carries = carried;
   try {
     parentPort.postMessage(turn);
   } catch {
-    // a keep, a grant or an event that cannot be copied to the main thread is lost, never the turn's frames
-    parentPort.postMessage({ q: out, logs: [...logs, `worker ${index}: ${granted.length} grants, ${evented.length} events and ${keeps.length} keeps could not be sent`] });
+    // a keep, a grant or an event that cannot be copied to the main thread is lost, never the turn's frames or carries
+    parentPort.postMessage({ q: out, logs: [...logs, `worker ${index}: ${granted.length} grants, ${evented.length} events and ${keeps.length} keeps could not be sent`], ...(carried.length ? { carries: carried } : {}) });
   }
   out = [];
   logs = [];
   keeps = [];
   granted = [];
   evented = [];
+  carried = [];
 };
 const soon = () => {
   if (flushing) return;
@@ -94,10 +99,13 @@ const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: gra
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log, passKey }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
+/** The key each seat's carries go back under, for the seats whose join brought them. */
+const carryKeys = new Map();
 const feel = new ThreadFeel();
 
-function join(id, { room, who, hello, kept = null }) {
+function join(id, { room, who, hello, kept = null, carry = undefined }) {
   if (kept) rooms.offer(room, kept);
+  if (carry !== undefined) carryKeys.set(id, carryJoin(rooms.carries, who, carry));
   let closed = false;
   let seat = null;
   const conn = {
@@ -125,6 +133,11 @@ function leave(id) {
   if (!seat) return;
   seats.delete(id);
   seatLeave(rooms, seat, clock(), log);
+  const key = carryKeys.get(id);
+  if (key === undefined) return;
+  carryKeys.delete(id);
+  carried.push([id, key, carryLeave(rooms.carries, key, seat)]);
+  soon();
 }
 
 parentPort.on('message', (q) => {
