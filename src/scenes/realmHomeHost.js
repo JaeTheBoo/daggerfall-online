@@ -20,6 +20,7 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
+import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -117,6 +118,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = bootThro
   const boot = homeBoots.get(o?.lease);
   if (!boot) {
     setActHome(null);
+    openCurseBookDoor(null);
     const base = joinBases.get(o?.lease) ?? null;
     joinBases.delete(o?.lease);
     let leaving = false;
@@ -130,6 +132,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = bootThro
   const s = boot.home({ onLost: o.onLost });
   s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
   setActHome(s);
+  openCurseBookDoor(entity);
   homeSessions.set(o.lease, s);
   return s;
 }

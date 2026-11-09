@@ -103,7 +103,6 @@ import {
   buildCustomSpell,
   spellMakerCost,
   validateSpellPurchase,
-  purchaseSpell,
   editedEffectCost,
   NO_SPELLBOOK_ID,
   SPELLMAKER_NOT_ENOUGH_GOLD_ID,
@@ -122,7 +121,9 @@ import {
 import { goldAmount } from '../../systems/court.js';
 import { firstHotkey, shortcutBinding, sequenceString, normalizeCode } from '../../systems/dialogShortcuts.js';
 import { localizedStrings } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
-import { chapterPriced } from '../../net/npcChapterLaw.js'; // CHAP3c / AUDIT CHAP3 R12: a hall's band laid over a spell's making
+import { makerPrice } from '../../systems/spell/spellPrices.js'; // the maker's price, the one the realm's spellMake act charges
+import { madeRows } from '../../systems/spell/spellActs.js';
+import { bookAct } from '../../systems/spell/bookActs.js'; // a made spell is a realm act
 import { noteFirstUse } from '../../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 
 // TargetTypes / ElementTypes in DFU's declaration order, which IS the
@@ -567,10 +568,10 @@ export class SpellMakerWindow {
       this.totalSpellPointCost = 0;
       return;
     }
-    const { gold, sp } = spellMakerCost(this._spell(), this.entity);
-    // CHAP3c (Chapters-Arc 5.2): online, the hall's chapter's band laid over DFU's gold cost - DFU's own at 1 or none
-    this.totalGoldCost = chapterPriced(gold, this.priceFactor?.() ?? 1); // AUDIT CHAP3 R12: the law's one rounding
-    this.totalSpellPointCost = sp;
+    const spell = this._spell();
+    // online, the hall's chapter's band laid over DFU's gold cost - DFU's own at 1 or none
+    this.totalGoldCost = makerPrice(spell, this.entity, this.priceFactor?.() ?? 1);
+    this.totalSpellPointCost = spellMakerCost(spell, this.entity).sp;
   }
 
   _spell() {
@@ -804,27 +805,38 @@ export class SpellMakerWindow {
       else this._sayText(check.text ?? noEffectsText());
       return;
     }
-    const spell = buildCustomSpell({
-      slots: this.slots,
-      rangeType: this.rangeType,
-      element: this.element,
-      name: this.name.trim(),
-      icon: this.icon,
-    });
-    purchaseSpell(this.entity, spell, this.totalGoldCost);
-    audio.playOneShot(SOUND.ParchmentScratching, 1); // inscribeGrimoire (:136)
-    // "Notify player and exit when this messagebox is dismissed"
-    // (:790-795) - SpellHasBeenInscribed_OnClose is SetDefaults plus
-    // the icon picker's ResetScrollPosition (:802-806).
-    this._box(SPELL_INSCRIBED_ID, {
-      onDismiss: () => {
-        const keep = this.onClose;
-        const picker = this.iconPicker;
-        this._reset();
-        this.onClose = keep;
-        this.iconPicker = picker;
-        picker?.resetScrollPosition();
-      },
+    // the realm's spellMake act makes it, by the same rule offline; one ask at a time, so a second press makes no second
+    if (this._making) return;
+    const spell = this._spell();
+    const a = {
+      e: madeRows(spell),
+      r: spell.rangeType,
+      l: spell.element,
+      m: this.name.trim(),
+      i: spell.icon,
+      f: this.priceFactor?.() ?? 1,
+    };
+    this._making = true;
+    bookAct(this.entity, 'spellMake', a).then((r) => {
+      this._making = false;
+      if (!r.ok) {
+        this._sayText(r.text);
+        return;
+      }
+      audio.playOneShot(SOUND.ParchmentScratching, 1); // inscribeGrimoire (:136)
+      // "Notify player and exit when this messagebox is dismissed"
+      // (:790-795) - SpellHasBeenInscribed_OnClose is SetDefaults plus
+      // the icon picker's ResetScrollPosition (:802-806).
+      this._box(SPELL_INSCRIBED_ID, {
+        onDismiss: () => {
+          const keep = this.onClose;
+          const picker = this.iconPicker;
+          this._reset();
+          this.onClose = keep;
+          this.iconPicker = picker;
+          picker?.resetScrollPosition();
+        },
+      });
     });
   }
 

@@ -4,11 +4,14 @@ import { readFileSync } from 'node:fs';
 import { editBookSpell } from '../../../src/ui/spellbookWindow.js';
 
 const src = readFileSync(new URL('../../../src/ui/enhanced/enhancedSpellbook.js', import.meta.url), 'utf8');
+const acts = readFileSync(new URL('../../../src/systems/spell/spellActs.js', import.meta.url), 'utf8');
 
 test('enhanced book: Icon button opens a grid of every icon and writes through editBookSpell', () => {
   assert.match(src, /'act sb-iconbtn|`act sb-iconbtn/);
   assert.match(src, /for \(let n = 0; n < SPELL_ICON_COUNT; n\+\+\)/);
-  assert.match(src, /editBookSpell\(deps\.spells\?\.\(\), sel\.i, \{ icon: n, noIcon: false \}\)/);
+  // the realm's spellEdit act, whose rule writes through editBookSpell: the icon `i`, and the icon shown again (`o: 0`)
+  assert.match(src, /bookEdit\(\{ x: sel\.i, i: n, o: 0 \}, 'Icon changed\.'\)/);
+  assert.match(acts, /if \(a\.o !== undefined\) fields\.noIcon = a\.o === 1;\s*editBookSpell\(entity\.spells, a\.x, fields\);/);
 });
 
 test('an icon change copies the spell and keeps it custom, leaving the rest alone', () => {

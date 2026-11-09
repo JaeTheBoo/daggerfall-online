@@ -13,6 +13,7 @@ import { martialRefusal } from './martialPaths.js';
 import { specResetRefusal } from './specReset.js';
 import { skillSwapRefusal } from './skillSwap.js';
 import { levelUpRefusal, oghmaRefusal } from './levelUpAct.js';
+import { spellBuyRefusal, spellMakeRefusal, spellEditRefusal } from './spell/spellActs.js';
 import { hudTextWhenShown } from './notify.js';
 import { ACT_NOT_KEPT } from '../net/realm/actKinds.js';
 import { t } from './textManager.js';
@@ -29,6 +30,10 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     skillSwap: (entity, a) => skillSwapRefusal(entity, a.out, a.inn),
     levelUp: (entity, a) => levelUpRefusal(entity, a),
     oghma: (entity, a) => oghmaRefusal(entity, a),
+    spellBuy: (entity, a) => spellBuyRefusal(entity, a),
+    spellMake: (entity, a) => spellMakeRefusal(entity, a),
+    spellEdit: (entity, a) => spellEditRefusal(entity, a),
+    curseSpells: () => null,
   })
 );
 

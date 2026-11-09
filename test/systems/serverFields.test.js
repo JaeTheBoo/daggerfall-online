@@ -7,6 +7,7 @@ import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { applyServerFields, FIELD_SETTERS } from '../../src/systems/serverFields.js';
 import { PATHS } from '../../src/systems/arcanePaths.js';
 import { MARTIAL_PATHS } from '../../src/systems/martialPaths.js';
+import { resurrectionSpell } from '../../src/systems/resurrect.js';
 
 const ARCANE = PATHS[0].id;
 const MARTIAL = MARTIAL_PATHS[0].id;
@@ -86,6 +87,17 @@ test('a change to the class, a path or a mastery folds the mods; another field, 
     delete e._mods;
     applyServerFields(e, set);
     assert.ok(e._mods, Object.keys(set)[0]);
+  }
+});
+
+test('the last made spell\'s index is a whole number below 0 and outside the ready-made bands, else 0', () => {
+  const e = {};
+  assert.deepEqual(applyServerFields(e, { lastMadeIndex: -7 }), ['lastMadeIndex']);
+  assert.equal(e.lastMadeIndex, -7);
+  for (const bad of [0, 3, -2.5, '-4', null, NaN, resurrectionSpell().index]) {
+    e.lastMadeIndex = -7;
+    applyServerFields(e, { lastMadeIndex: bad });
+    assert.equal(e.lastMadeIndex, 0, String(bad));
   }
 });
 

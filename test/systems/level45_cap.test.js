@@ -73,12 +73,12 @@ test('LEVEL-45: the creation\'s starts - 144 the least any roll gives, 154 the a
 
 test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, current and live sums agree; Legacy alone gets Hearth\'s ceiling; the judge holds a start below the floor', () => {
   assert.deepEqual([ROLLED_START_MAX, LEGACY_START_MAX], [169, 184]);
-  const birth = lawfulBirth();   // a class creation makes, its 3/3/6 the skills 0..11
+  const birth = lawfulBirth();   // a class creation makes, its own 3/3/6
   const { career } = birth;
   const skills = new Array(35).fill(5);
-  for (const id of [0, 1, 2]) skills[id] = 30;
-  for (const id of [3, 4, 5]) skills[id] = 20;
-  for (const id of [6, 7, 8, 9, 10, 11]) skills[id] = 15;
+  for (const id of career.primarySkills) skills[id] = 30;
+  for (const id of career.majorSkills) skills[id] = 20;
+  for (const id of career.minorSkills) skills[id] = 15;
   const live = levelUpSkillSum({ career, skills });
   assert.ok(live >= ROLLED_START_MIN);
   const born = { ...birth, level: 1, goldPieces: 100, items: [], career, skills, startingLevelUpSkillSum: live, currentLevelUpSkillSum: live, characterId: 'r1' };

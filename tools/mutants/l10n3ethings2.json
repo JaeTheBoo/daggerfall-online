@@ -174,8 +174,8 @@
   {
     "name": "L10N3e-shown-ui-spellbookWindow-695-Spell",
     "file": "src/ui/spellbookWindow.js",
-    "old": "    const name = sp && input === shownSpellName(sp) ? sp.name : input;",
-    "new": "    const name = sp && input === (sp).name ? sp.name : input;",
+    "old": "    const name = input === shownSpellName(sp) ? sp.name : input;",
+    "new": "    const name = input === (sp).name ? sp.name : input;",
     "tests": [
       "test/systems/l10n3e_things.test.js"
     ]

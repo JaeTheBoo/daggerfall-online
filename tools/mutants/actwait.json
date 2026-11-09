@@ -1006,5 +1006,25 @@
       "test/ui/levelup_asking.test.js"
     ],
     "why": "the canvas screen would say nothing while the realm answers, or when it refuses"
+  },
+  {
+    "name": "ACTWAIT-book-let-go-at-the-timeout",
+    "file": "src/systems/spell/bookActs.js",
+    "old": "  !!entity && typeof entity === 'object' && ((waiting.get(entity) ?? 0) > 0 || (onlineOf(entity) && actWaiting()));",
+    "new": "  !!entity && typeof entity === 'object' && (waiting.get(entity) ?? 0) > 0;",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ],
+    "why": "a book act's timeout would free the book, and the late yes would bring back a delete, a swap or a sort made meanwhile"
+  },
+  {
+    "name": "ACTWAIT-book-late-sale-unsaved",
+    "file": "src/systems/spell/bookActs.js",
+    "old": "    if (out.ok && PAID.includes(k)) askCheckpoint();\n    return false;",
+    "new": "    return false;",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ],
+    "why": "a sale the realm answered late would ask no checkpoint, so the save would not hold the gold it cost at once"
   }
 ]

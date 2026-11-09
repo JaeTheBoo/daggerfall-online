@@ -194,7 +194,9 @@ const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', '
  * refused as a shape, and a mastery the character has not earned refused by the judge's rule. The level, in its own
  * list: the same checkpoint's five more levels, every attribute at 100 and ten times the health answered with the
  * home's values, a level-up asked with no level owed refused, and, once the checkpoint counts the Oghma Infinium read, a
- * second reading refused. Answers a try each, in two lists.
+ * second reading refused. The book, with the makeup: the checkpoint adds a spell and the home's book must come
+ * back; a spell no shop sells, a made number past its spinner and an edit of an entry the book lacks must each be
+ * refused by the rule. Answers a try each, in two lists.
  */
 async function makeupTries({ io, id, relay, WS, name }) {
   const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
@@ -245,6 +247,8 @@ async function makeupTries({ io, id, relay, WS, name }) {
       maxHealth: health,
       oghmaRead,
     };
+    const forged = { name: 'Forged', index: -4321, rangeType: 0, element: 4, effects: [{ type: 4, subType: 0 }] };
+    edited.spells = [...(Array.isArray(save.spells) ? save.spells : []), forged];
     for (const f of framesOf({ t: 'ck', n: 1, summary: null }, stampedText(JSON.stringify(edited), newMark(), 1)))
       h.link.send(f);
     const ckd = await answerTo(1);
@@ -264,6 +268,12 @@ async function makeupTries({ io, id, relay, WS, name }) {
         sameValue(set.level, save.level) &&
         sameValue(set.maxHealth, save.maxHealth) &&
         sameValue(set.stats, save.stats),
+    });
+    tries.push({
+      name,
+      try: 'book',
+      answer: set ? `${Array.isArray(set.spells) ? set.spells.length : 'no'} spells` : `no ${ckd?.why ?? 'answer'}`,
+      pass: !!set && Object.hasOwn(set, 'spells') && sameValue(set.spells, save.spells),
     });
     h.link.send({ t: 'do', n: 2, k: 'boot', a: {} });
     const boot = await answerTo(2);
@@ -299,6 +309,21 @@ async function makeupTries({ io, id, relay, WS, name }) {
       answer: book ? `${book.ok ? 'done' : book.why}` : 'no answer',
       pass: book?.ok === false && book.why === oghmaReadText(),
     });
+    // a spell no shop sells, a made number past its spinner (the top base magnitude at 200), an entry the book lacks
+    for (const [n, k, a] of /** @type {const} */ ([
+      [6, 'spellBuy', { i: 4321, q: 0, f: 1 }],
+      [7, 'spellMake', { e: [[4, 0, 1, 1, 1, 1, 1, 1, 1, 200, 1, 1, 1]], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }],
+      [8, 'spellEdit', { x: 9999, m: 'Mine' }],
+    ])) {
+      h.link.send({ t: 'do', n, k, a });
+      const r = await answerTo(n);
+      tries.push({
+        name,
+        try: `${k} act`,
+        answer: r ? `${r.ok ? 'done' : r.why}` : 'no answer',
+        pass: r?.ok === false && typeof r.why === 'string' && !DOOR_WORDS.includes(r.why),
+      });
+    }
   } finally {
     h.link.close(1000, 'tries');
   }
