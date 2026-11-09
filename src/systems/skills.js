@@ -300,8 +300,8 @@ export function skillUseGain(entity, skillId, amount = 1, movement = false, now 
     const real = realSkill(entity, skillId);
     // SOFTCAP4: and only for a MASTERED skill
     if (real >= SKILL_HARD_CAP) return 0;
-    // SOFTCAP1: the weight is fractional, so the remainder rides entity.skillUseFrac and only whole uses count.
-    // MENTOR2: the foe is weighed against the skill the mentor FIGHTS with (mentoredSkill).
+    // SOFTCAP1: the weight is fractional, so the remainder rides entity.skillUseFrac and only whole uses count. The
+    // foe is weighed against the skill the mentor fights with (mentoredSkill).
     const w = movement
       ? movementTallyWeight(entity, skillId, amount, real)
       : overcapTallyWeight(entity, skillId, amount, mentoredSkill(entity, real), now); // MOVE-REAL; MENTOR2

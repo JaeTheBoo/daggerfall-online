@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatBehind, noteChallenge, mentorSeats, sendUses } from '../../game-server/src/seatEvents.js';
 import { senseSeat, realmMinute, tongueRoll, foeDiceName } from '../../game-server/src/seatSenses.js';
 import { Room } from '../../game-server/src/rooms.js';
-import { RoomFoes } from '../../game-server/src/foes.js';
+import { RoomFoes, TRAIL_TICKS } from '../../game-server/src/foes.js';
+import { RoomShots } from '../../game-server/src/shots.js';
 import { RoomSpells } from '../../game-server/src/spells.js';
 import { MovementShadow } from '../../game-server/src/shadow.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
@@ -19,11 +20,15 @@ import { noteSkillChallenge } from '../../src/systems/skillSoftcap.js';
 import { refreshPupil, pupilMentorLevel } from '../../src/systems/mentorMode.js';
 import { seededRolls } from '../../src/systems/roomLoot.js';
 import { calculateEnemyPacification, enemyLanguageSkill } from '../../src/combat/formulas.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
+import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { EnemyAI, isBackFacing, stealthMinute, wouldBeSpawnedInClassic, STEALTH_MAX_DISTANCE, STEALTH_TALLY, STEALTH_SKIP, STEALTH_SEEN } from '../../src/characters/enemy/enemyMotor.js';
 import { backstabChanceOf, tryLanguagePacification } from '../../src/scenes/hostCombat.js';
 import { calmPuppets, calmLine } from '../../src/scenes/gsCalm.js';
 import { readInputBatch, readGsCalm, GS_SKILL_IDS } from '../../src/net/gsWire.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
+import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 
 const CI = `r${'d'.repeat(20)}`;
@@ -203,6 +208,13 @@ test('past 100: a movement skill counts the ground the replayed body covered, as
   assert.equal(used(seat, SKILLS.Running), page.skillUses[SKILLS.Running]);
   assert.equal(used(seat, SKILLS.Jumping), page.skillUses[SKILLS.Jumping]);
   assert.equal(seat.events.tally._odometer, odometer, 'the replay\'s odometer');
+  for (let i = 0; i < 4; i++) {
+    odometer.h += 6;
+    tallyMotion(seat, { swimming: true, odometer }, 1 / CLASSIC_MINUTES_PER_SECOND);
+    tallyMovementSkill(page, SKILLS.Swimming);
+  }
+  assert.ok(used(seat, SKILLS.Swimming) > 0, 'a swim\'s game minutes, by the water covered');
+  assert.equal(used(seat, SKILLS.Swimming), page.skillUses[SKILLS.Swimming]);
 });
 
 test('jump: below 100 each jump the replay sees counts one Jumping, the page\'s rule in a dungeon (its time scale is one)', () => {
@@ -465,4 +477,121 @@ test('seat events: the new counts go home in the use event like the rest', () =>
   tallyBackstab(seat, seatBehind(seat, foeAt()), foeAt(), 0);
   sendUses(seat, 0, true);
   assert.deepEqual(got, [{ ci: CI, k: 'use', u: { [SKILLS.Backstabbing]: 1 } }]);
+});
+
+const LONG_BOW = 130; // the Long Bow's weapon template
+/** A real Orc at the origin facing +z, at `level`: a challenge to a skill past 100 from level 16 up. */
+function orcAt(level = 40) {
+  const entity = makeEnemyEntity(ORC, ENEMY_BASICS[ORC], null, 10, () => 0.5);
+  entity.level = level;
+  const ai = { yaw: 0, feet: [0, 0, 0], isHostile: true, inSight: false, _dist: 1, centreOffset: 0.9, height: 1.8, spawnDistanceType: 0, playerInside: true, collider: { raycast: () => 0.1 }, update() {} };
+  return { i: 0, t: ORC, entity, ai, attack: { update() {}, swingSeq: 0, firedRanged: false }, swings: 0, trail: new Float64Array(TRAIL_TICKS * 3), trailN: 0, scope: null, target: null, by: null, byMs: -Infinity, banks: new WeakMap(), dead: false };
+}
+/** The server's own room code on foe `f`, with what a level's files would build stood in by hand. */
+function roomOf(f, over = {}) {
+  return Object.assign(
+    Object.create(RoomFoes.prototype),
+    {
+      key: ROOM,
+      foes: [f],
+      rest: new Map(),
+      seats: new WeakMap(),
+      rolls: () => 0.5,
+      nowMs: 1000,
+      lastMs: null,
+      keptDead: false,
+      reaches: () => true,
+      vitals: { pending: new Map(), out: () => false, spent() {}, harm() {} },
+      spells: { book: null, strikeSpell() {}, step() {}, decide() {}, tongueChance: () => 0 },
+      shots: { step() {} },
+      level: { collider: { raycast: () => Infinity } },
+      log() {},
+      _land: (_f, _s, dmg) => dmg,
+      _respawn() {},
+      _unscope() {},
+      _animate() {},
+      wallMs: () => 1_800_000_000_000,
+    },
+    over,
+  );
+}
+/** An anchored seat at `pos`, every skill 30 but those `skills` names, mastered as `mastered` says. */
+function bodySeat(pos, skills = {}, mastered = [], account = 'acct-ann') {
+  const sheet = stockSheet();
+  sheet.skills = new Array(SKILL_COUNT).fill(30);
+  for (const [id, v] of Object.entries(skills)) sheet.skills[id] = v;
+  sheet.masteredSkills = [...mastered];
+  const { seat } = seatAt(pos, { sheet, account });
+  seat.shadow.anchored = true;
+  return seat;
+}
+
+test('backstab through the room\'s own paths: a melee blow it took and an arrow it landed from behind count Backstabbing, from the front nothing', () => {
+  const f = orcAt();
+  const room = roomOf(f);
+  const behind = bodySeat([0, 0, -1.5]);
+  const front = bodySeat([0, 0, 1.5], {}, [], 'acct-ben');
+  assert.ok(Number.isFinite(room.hit(behind, { i: 0, kind: 'melee', dmg: 0 }, 1000)));
+  assert.ok(Number.isFinite(room.hit(front, { i: 0, kind: 'melee', dmg: 0 }, 1000)));
+  assert.equal(used(behind, SKILLS.Backstabbing), 1);
+  assert.equal(used(front, SKILLS.Backstabbing), 0);
+  assert.equal(used(behind, SKILLS.HandToHand), 1, 'and the blow itself');
+  const shots = new RoomShots(room);
+  const bow = createWeapon(LONG_BOW, 0, () => 0.5);
+  for (const seat of [behind, front]) shots._shotHit({ data: { seat, weapon: bow, fast: false, pull: 1, off: false, summoned: false, drawMs: 500, technique: null, strikes: false } }, 'foe', f);
+  assert.equal(used(behind, SKILLS.Backstabbing), 2, 'an arrow in the back');
+  assert.equal(used(front, SKILLS.Backstabbing), 0);
+});
+
+test('past 100 through the room\'s own paths: the foe is noted before a blow is counted and after a dodge is, as the page\'s roll notes it, and a spell either way notes it', () => {
+  const T = 1000;
+  const f = orcAt(40);
+  const room = roomOf(f);
+  const master = bodySeat([0, 0, 1.5], { [SKILLS.HandToHand]: 110 }, [SKILLS.HandToHand]);
+  const page = pagePlayer({ [SKILLS.HandToHand]: 110 }, [SKILLS.HandToHand]);
+  room.hit(master, { i: 0, kind: 'melee', dmg: 0 }, T);
+  noteSkillChallenge(page, f.entity, T);
+  at(T, () => tallySkill(page, SKILLS.HandToHand, 1));
+  assert.ok(used(master, SKILLS.HandToHand) >= 1, 'the first blow at a challenging foe teaches');
+  assert.equal(used(master, SKILLS.HandToHand), page.skillUses[SKILLS.HandToHand], 'as the page counts it');
+  const dodger = bodySeat([0, 0, 1], { [SKILLS.Dodging]: 110 }, [SKILLS.Dodging], 'acct-cy');
+  const pd = pagePlayer({ [SKILLS.Dodging]: 110 }, [SKILLS.Dodging]);
+  f.ai.inSight = true;
+  for (const t of [T, T + 500]) {
+    assert.equal(room.blow(f, dodger, t).far, undefined, 'a blow in reach');
+    at(t, () => tallySkill(pd, SKILLS.Dodging, 1));
+    noteSkillChallenge(pd, f.entity, t);
+    if (t === T) assert.equal(used(dodger, SKILLS.Dodging), 0, 'the page counts a dodge before its roll notes the foe');
+  }
+  assert.ok(used(dodger, SKILLS.Dodging) >= 1, 'the foe noted, the next blow teaches');
+  assert.equal(used(dodger, SKILLS.Dodging), pd.skillUses[SKILLS.Dodging], 'as the page counts it');
+  const spells = new RoomSpells({ key: ROOM, nowMs: T, log: () => {}, rolls: () => 0.5, vitals: { out: () => true } });
+  const caster = bodySeat([0, 0, 5], {}, [], 'acct-dee');
+  spells._strike(f, caster, { effects: [], index: 1 }, 1);
+  assert.equal(caster.events.tally._skillChallenge?.at, T, 'a spell the seat landed on a foe');
+  const struck = bodySeat([0, 0, 5], {}, [], 'acct-eve');
+  spells._harm(struck, f, { effects: [], index: 1 });
+  assert.equal(struck.events.tally._skillChallenge?.at, T, 'a foe\'s spell on the seat');
+});
+
+test('senses through the room\'s own step: the seat a foe hunts trains Stealth once a game minute of the realm\'s clock, and its first sight rolls the language once', () => {
+  const f = orcAt(12);
+  f.ai.update = function (_dt, feet) {
+    this._dist = Math.hypot(feet[0] - this.feet[0], feet[1] - this.feet[1], feet[2] - this.feet[2]);
+  };
+  let wall = 1_800_000_000_000;
+  const room = roomOf(f, { wallMs: () => wall });
+  const seat = bodySeat([0, 0, 10], { [SKILLS.Orcish]: 30 });
+  const players = new Map([[seat.account, seat]]);
+  room.step(1000, players);
+  room.step(1050, players);
+  assert.equal(used(seat, SKILLS.Stealth), 1, 'once in the minute');
+  wall += 5000;
+  room.step(1100, players);
+  assert.equal(used(seat, SKILLS.Stealth), 2, 'once in the next');
+  f.ai.inSight = true;
+  room.step(1150, players);
+  room.step(1200, players);
+  assert.deepEqual(f.met, [seat.ci], 'its first sight of the seat');
+  assert.equal(used(seat, SKILLS.Orcish), tongueUses(f.ai.isHostile === false, SKILLS.Orcish), 'its language rolled once');
 });

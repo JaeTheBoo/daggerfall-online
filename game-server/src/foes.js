@@ -496,9 +496,10 @@ export class RoomFoes {
     }
     s.landed++;
     this.vitals.spent(seat, 'f', SWING_FATIGUE_COST, nowMs);
-    tallySwing(seat, weapon, nowMs);
+    // The page's order: the back is read before the roll, the roll notes the foe, and the swing is counted after it.
     tallyBackstab(seat, seatBehind(seat, f), f, nowMs);
     noteChallenge(seat, f.entity, nowMs);
+    tallySwing(seat, weapon, nowMs);
     return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });
   }
 
