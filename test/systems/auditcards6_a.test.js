@@ -72,14 +72,14 @@ test('AUDIT CARDS-6 A1: a sealed pack is counted at its worth - the mean of what
   offline.goldPieces = 0;
   assert.equal(cardPacksOf(offline), 220);
   assert.equal(cardWorthOf(offline), STARTER_DECK_WORTH + 220 * CARD_PACK_WORTH, 'every list counts the packs');
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(offline), customsRow(5)), { error: 'customs-cards' }, 'the service counts them');
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(offline), customsRow(5), { customsOpen: true }), { error: 'customs-cards' }, 'the service counts them');
   const copy = structuredClone(offline);
   const rep = applyCustoms(copy);
   const fit = Math.floor((customsCardAllowance(5) - STARTER_DECK_WORTH) / CARD_PACK_WORTH);   // 4
   assert.equal(rep.cardsKept, 220 - fit);
   assert.deepEqual([packsIn(copy.wagonItems), packsIn(copy.items)], [0, fit], 'the wagon\'s before the pack\'s, one at a time');
   assert.ok(cardWorthOf(copy) <= customsCardAllowance(5));
-  assert.equal(firstSaveRefusal(JSON.stringify(copy), customsRow(5)), null, 'what customs left, the service takes');
+  assert.equal(firstSaveRefusal(JSON.stringify(copy), customsRow(5), { customsOpen: true }), null, 'what customs left, the service takes');
   assert.equal(deckHeldRefusal(STARTER_DECK, copy.items), null, 'the starter deck untouched');
   assert.ok(customsLines(rep).some((l) => l === `Your cards are worth ${STARTER_DECK_WORTH + 220 * CARD_PACK_WORTH} gold; the realm lets a character of this level bring ${customsCardAllowance(5)}. ${220 - fit} cards, the dearest, stayed with your offline character.`), customsLines(rep).join(' | '));
   assert.equal(packsIn(offline.wagonItems) + packsIn(offline.items), 220, 'the offline character keeps every pack');
@@ -110,7 +110,7 @@ test('AUDIT CARDS-6 A2: a card or a pack standing as the owner\'s own decor (DEC
   const worth = STARTER_DECK_WORTH + 3 * CARD_WORTH.aetheric + 3 * CARD_WORTH.artifact + 2 * CARD_PACK_WORTH;
   assert.equal(cardWorthOf(snap), worth, 'the decor counts');
   assert.equal(cardPacksOf(snap), 2);
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(snap), customsRow(1)), { error: 'customs-cards' }, 'and the service counts it');
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(snap), customsRow(1), { customsOpen: true }), { error: 'customs-cards' }, 'and the service counts it');
   const copy = structuredClone(snap);
   const rep = applyCustoms(copy);
   const room = copy.sceneCache.scenes[0];
@@ -118,7 +118,7 @@ test('AUDIT CARDS-6 A2: a card or a pack standing as the owner\'s own decor (DEC
   assert.deepEqual(Object.keys(room.decorOwn), [], 'none of the owner\'s cards stand in the realm\'s copy');
   assert.deepEqual(room.decor.map((p) => p.id), ['chair'], 'their pieces gone with them - a bought piece stays');
   assert.equal(cardWorthOf(copy), STARTER_DECK_WORTH, 'the gift crosses whole: the decor went first');
-  assert.equal(firstSaveRefusal(JSON.stringify(copy), customsRow(1)), null);
+  assert.equal(firstSaveRefusal(JSON.stringify(copy), customsRow(1), { customsOpen: true }), null);
   // online, the house sold: nothing of them comes back to the pack
   const back = takeSceneOwn({ scenes: new Map([[room.sceneName, room]]) }, room.sceneName);
   assert.deepEqual(back, []);

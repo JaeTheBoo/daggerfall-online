@@ -88,7 +88,7 @@ test('AUDIT SET D4: a Test Room character stays offline - the mark rides its sav
   assert.match(M, /testRoom: snap\.testRoom === true,/);
   // REALM P1.5: the Online pane's local tile brings a character in through customs (PIN MOVED: ui/enhanced/bringOnlineButton.js)
   assert.deepEqual(bringOnlineButton({ testRoom: true }, { realmCopy: false }), { label: 'Test Room: offline only', offlineOnly: true });
-  assert.deepEqual(bringOnlineButton({ testRoom: false }, { realmCopy: false }), { label: 'Bring online', offlineOnly: false });
+  assert.deepEqual(bringOnlineButton({ testRoom: false }, { realmCopy: false, customsOpen: true }), { label: 'Bring online', offlineOnly: false });
   assert.match(M, /disabled: !who \|\| button\.offlineOnly,/);
 });
 

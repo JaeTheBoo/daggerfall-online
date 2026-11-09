@@ -266,13 +266,13 @@ test('CARDS9 THE CUSTOMS: a character brings cards worth the starter deck\'s and
   snap.items.push(mintIliacCard('lich', 2));
   assert.equal(cardWorthOf(snap), 810, 'every list counts: the stashes, the wagon, the pack');
   const row = { origin_id: 'o1', summary: JSON.stringify({ level: 2 }) };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(snap), row), { error: 'customs-cards' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(snap), row, { customsOpen: true }), { error: 'customs-cards' });
   const copy = structuredClone(snap);
   const done = cardCustoms(copy);
   assert.deepEqual(done, { kept: 1, worth: 810, allowance: 585 }, 'the Ancient Lich alone was past it');
   assert.equal(copy.wagonItems.length, 0, 'the dearest went first');
   assert.equal(cardWorthOf(copy), 510);
-  assert.equal(firstSaveRefusal(JSON.stringify(copy), row), null, 'what customs left, the service takes');
+  assert.equal(firstSaveRefusal(JSON.stringify(copy), row, { customsOpen: true }), null, 'what customs left, the service takes');
   // one card at a time off a stack: a level-1 character with six Giants (450) and thirty Rats (150) against its 435 -
   // three Giants off the stack (600 to 375), the Rats untouched
   const six = { level: 1, goldPieces: 0, items: [mintIliacCard('giant', 6), mintIliacCard('rat', 30)] };

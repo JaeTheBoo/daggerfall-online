@@ -147,5 +147,79 @@
     "tests": [
       "test/net/birthclass.test.js"
     ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-open-by-default",
+    "file": "server-account/src/realm.js",
+    "old": "export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS === 'open';",
+    "new": "export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS !== 'closed';",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-door-unshut",
+    "file": "server-account/src/realm.js",
+    "old": "  const { db, rand, nowS, customsOpen = false } = ctx;\n  if (!customsOpen) return { error: 'customs-closed' };",
+    "new": "  const { db, rand, nowS, customsOpen = false } = ctx;",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-first-save-unshut",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!customsOpen) return { error: 'customs-closed' }; // while customs is closed, no customs row's first save lands\n  let level = null;",
+    "new": "  let level = null;",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-checkpoint-open",
+    "file": "server-account/src/realm.js",
+    "old": "    const refused = firstSaveRefusal(text, row, { customsOpen });",
+    "new": "    const refused = firstSaveRefusal(text, row, { customsOpen: true });",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-route-open",
+    "file": "server-account/src/index.js",
+    "old": "firmOpen: firmamentOpenFor(who.player, env), customsOpen: customsOpenOf(env) };",
+    "new": "firmOpen: firmamentOpenFor(who.player, env), customsOpen: true };",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-vault-open",
+    "file": "server-account/src/index.js",
+    "old": "bucket: env.SAVES, customsOpen: customsOpenOf(env) }, env, path, request,",
+    "new": "bucket: env.SAVES, customsOpen: true }, env, path, request,",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-open",
+    "file": "src/ui/enhanced/bringOnlineButton.js",
+    "old": "export const CUSTOMS_OPEN = false;",
+    "new": "export const CUSTOMS_OPEN = true;",
+    "tests": [
+      "test/server/customsclosed.test.js",
+      "test/systems/realm_copy_mark.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-button-live",
+    "file": "src/ui/enhanced/bringOnlineButton.js",
+    "old": "  if (!customsOpen) return { label: t('menu.online.offlineOnly', 'Offline only'), offlineOnly: true };",
+    "new": "",
+    "tests": [
+      "test/server/customsclosed.test.js",
+      "test/systems/realm_copy_mark.test.js"
+    ]
   }
 ]

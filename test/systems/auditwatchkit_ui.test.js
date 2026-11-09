@@ -317,9 +317,9 @@ test('AUDIT WK-P1 (major): realm customs and the account service\'s first save c
   assert.deepEqual(pack.map(liquidWorthOf), [customsAllowance(1)], 'his coin went first, then his letter down to the allowance');
   // the service's first save: a customs character's, and one born online - and what customs let through passes
   const row = { origin_id: 'offline-1', summary: JSON.stringify({ level: 1 }) };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(save()), row), { error: 'customs-allowance' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(save()), row, { customsOpen: true }), { error: 'customs-allowance' });
   assert.deepEqual(firstSaveRefusal(JSON.stringify(save()), { origin_id: null }), { error: 'realm-birth' });
-  assert.equal(firstSaveRefusal(JSON.stringify(snap), row), null);
+  assert.equal(firstSaveRefusal(JSON.stringify(snap), row, { customsOpen: true }), null);
   // the twin it is (AUDIT REALM2 T2): the hold's million, counted alike
   const hold = { level: 1, goldPieces: 0, items: [], wagonItems: [], bankAccounts: [], modData: { [COME_SAIL_AWAY_VENDOR]: { placedBoats: [{ UID: 42, Items: [goldStack(1_000_000)] }] } } };
   assert.equal(liquidWealthOf(hold), 1_000_000);

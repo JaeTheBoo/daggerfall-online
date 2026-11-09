@@ -75,6 +75,7 @@ test('REALM-COPY: the copies among the slot cards - by the mark, or by the slot 
 
 test('REALM-COPY: a copy\'s Bring online button is dead and says why; a Test Room character keeps its own words', () => {
   assert.deepEqual(bringOnlineButton({ testRoom: false }, { realmCopy: true }), { label: 'Copied from online: offline only', offlineOnly: true });
-  assert.deepEqual(bringOnlineButton({ testRoom: false }, { realmCopy: false }), { label: 'Bring online', offlineOnly: false });
+  assert.deepEqual(bringOnlineButton({ testRoom: false }, { realmCopy: false, customsOpen: true }), { label: 'Bring online', offlineOnly: false });
   assert.deepEqual(bringOnlineButton({ testRoom: true }, { realmCopy: true }), { label: 'Test Room: offline only', offlineOnly: true });
+  assert.deepEqual(bringOnlineButton({ testRoom: false }, { realmCopy: false }), { label: 'Offline only', offlineOnly: true }, 'customs closed: no character comes in');
 });
