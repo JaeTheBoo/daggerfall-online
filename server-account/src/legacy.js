@@ -215,8 +215,7 @@ async function fallenEstateOf(/** @type {any} */ db, /** @type {any} */ bucket, 
  * A FALL'S ESTATE, HELD TO THE FALLEN'S RECORD. The family law sums the estate on the device, from the purse it saw.
  * The realm holds it to what the fallen's own record leaves once its loan is paid: a copy's waiting estate past that is
  * written down to it, and a copy that settles the stored fall grows its members' estates by no more than the stored
- * fall held. Written down, never refused, so an honest device's write still lands. Answers `{ record, estate }`,
- * `estate` the sum held, or null when nothing was.
+ * fall held. Written down, never refused, so an honest write lands. Answers `{ record, estate }`: the sum, or null.
  * @param {any} ctx `{ db, bucket }` @param {string} playerId @param {string} lineageId @param {any} record
  * @param {any} stored the stored copy this write was made from, or null
  */
