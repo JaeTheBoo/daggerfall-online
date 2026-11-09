@@ -153,7 +153,9 @@ export function ownEventValid(ev) {
     const u = Object.entries(record(ev.u) ? ev.u : {});
     return (
       u.length > 0 &&
-      u.every(([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX) &&
+      u.every(
+        ([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX,
+      ) &&
       useMarksValid(ev)
     );
   }
@@ -254,7 +256,11 @@ export function ownDiff(own, save) {
   const uses = (list) => Object.fromEntries(list.flatMap((n, i) => (UNMEASURED.has(i) ? [] : [[`u${i}`, n]])));
   counts('gold', own.gold, page.gold);
   counts('items', own.items, page.items);
-  counts('skills', { ...named('v', own.skills.val), ...uses(own.skills.uses) }, { ...named('v', page.skills.val), ...uses(page.skills.uses) });
+  counts(
+    'skills',
+    { ...named('v', own.skills.val), ...uses(own.skills.uses) },
+    { ...named('v', page.skills.val), ...uses(page.skills.uses) },
+  );
   /** @param {Owned['level']} l */
   const level = (l) => ({
     level: l.level,

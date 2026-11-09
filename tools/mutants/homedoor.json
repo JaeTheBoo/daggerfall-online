@@ -292,8 +292,8 @@
   {
     "name": "HOMEDOOR-groups-apart-none",
     "file": "src/net/realm/ownedFields.js",
-    "old": "const apart = new Set(ownDiff(ownOf(held), copy).diffs.map((d) => d.g));",
-    "new": "const apart = new Set();",
+    "old": "  const apart = new Set(ownDiff(ownOf(held), copy).diffs.map((d) => d.g));",
+    "new": "  const apart = new Set();",
     "tests": [
       "test/net/ownedfields.test.js"
     ]

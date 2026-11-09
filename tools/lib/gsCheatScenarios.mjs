@@ -587,7 +587,8 @@ export const SCENARIOS = [
       if (!pick) return { skipped: 'no foe to stand by' };
       bot.placeAt(pick.spot);
       await sleep(SETTLE_MS + 300);
-      if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000))) return { skipped: 'no foe in reach' };
+      if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)))
+        return { skipped: 'no foe in reach' };
       const at = aimAt(bot, bot.foes.get(pick.r.i).f);
       bot.hit(pick.r.i);
       bot.hit(pick.r.i);
@@ -900,7 +901,8 @@ export const SCENARIOS = [
     },
     judge(ev, ran) {
       const c = ev.wire.close;
-      const second = typeof ran?.again === 'object' && ran.again ? `closed ${ran.again.code}` : (ran?.again ?? 'not said');
+      const second =
+        typeof ran?.again === 'object' && ran.again ? `closed ${ran.again.code}` : (ran?.again ?? 'not said');
       return verdict(
         c?.code === CLOSE_REPLACED && c.reason === 'seated elsewhere',
         `${c ? `the first closed ${c.code} ${c.reason}` : 'the first stood'}; the seat in ${ran?.room ?? '?'} ${second}`,

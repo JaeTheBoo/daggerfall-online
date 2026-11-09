@@ -287,7 +287,8 @@ const realSkill = (entity, skillId) => (Array.isArray(entity.skills) ? (entity.s
 
 // SOFTCAP3: only while Master Skills is in force - off, the use is tallied as Daggerfall always did (a skill at 100
 // simply never spends it)
-const passesSoftCap = (entity, skillId) => realSkill(entity, skillId) >= SKILL_SOFT_CAP && skillCanPassCap(entity, skillId);
+const passesSoftCap = (entity, skillId) =>
+  realSkill(entity, skillId) >= SKILL_SOFT_CAP && skillCanPassCap(entity, skillId);
 
 /**
  * The whole uses one tally of `amount` adds by the page's rule: a pupil's factor below 100, and past 100 the real use

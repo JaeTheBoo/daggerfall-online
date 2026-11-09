@@ -40,7 +40,8 @@ export function useMarksValid(ev) {
   if (ev.w === undefined) return true;
   if (!record(ev.w) || !record(ev.u)) return false;
   return Object.entries(ev.w).every(
-    ([s, v]) => s in ev.u && Array.isArray(v) && v.length === 2 && whole(v[0], SKILL_WEIGHED_MAX) && (v[1] === 0 || v[1] === 1),
+    ([s, v]) =>
+      s in ev.u && Array.isArray(v) && v.length === 2 && whole(v[0], SKILL_WEIGHED_MAX) && (v[1] === 0 || v[1] === 1),
   );
 }
 

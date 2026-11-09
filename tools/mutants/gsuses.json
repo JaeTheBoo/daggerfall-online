@@ -4,1007 +4,1297 @@
     "file": "game-server/src/seatEvents.js",
     "old": "  if (backstabCounts(behind, f)) tallyUse(seat, SKILLS.Backstabbing, 1, false, nowMs);",
     "new": "  if (backstabCounts(behind, f)) tallyUse(seat, SKILLS.Backstabbing, 0, false, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-backstab-doubled",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (backstabCounts(behind, f)) tallyUse(seat, SKILLS.Backstabbing, 1, false, nowMs);",
     "new": "  if (backstabCounts(behind, f)) tallyUse(seat, SKILLS.Backstabbing, 2, false, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-backstab-facing-inverted",
     "file": "game-server/src/seatEvents.js",
     "old": "  return !!feet && isBackFacing(f.ai.yaw, f.ai.feet, feet);",
     "new": "  return !!feet && !isBackFacing(f.ai.yaw, f.ai.feet, feet);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-backstab-facing-ignored",
     "file": "src/systems/skillUses.js",
     "old": "!!facingAway && foe",
     "new": "true && foe",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-melee-backstab-unwired",
     "file": "game-server/src/foes.js",
     "old": "    tallyBackstab(seat, seatBehind(seat, f), f, nowMs);",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-arrow-backstab-unwired",
     "file": "game-server/src/shots.js",
     "old": "    tallyBackstab(seat, behind, foe, room.nowMs);",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-arrow-back-unread",
     "file": "game-server/src/shots.js",
     "old": "    const behind = seatBehind(seat, foe);",
     "new": "    const behind = false;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-pupil-factor-dropped",
     "file": "src/systems/skills.js",
     "old": "  return entity._pupil ? pupilUses(entity, skillId, amount) : amount;",
     "new": "  return entity._pupil ? amount : amount;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-uses-unweighed",
     "file": "game-server/src/seatEvents.js",
     "old": "  const whole = skillUseGain(e.tally, skill, n, movement, nowMs);",
     "new": "  const whole = n;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-server-clock-unread",
     "file": "game-server/src/seatEvents.js",
     "old": "  const whole = skillUseGain(e.tally, skill, n, movement, nowMs);",
     "new": "  const whole = skillUseGain(e.tally, skill, n, movement);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-page-rule-clock-unread",
     "file": "src/systems/skills.js",
-    "old": "mentoredSkill(entity, real), now); // MOVE-REAL; MENTOR2",
-    "new": "mentoredSkill(entity, real)); // MOVE-REAL; MENTOR2",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "old": "      : overcapTallyWeight(entity, skillId, amount, mentoredSkill(entity, real), now); // MOVE-REAL; MENTOR2",
+    "new": "      : overcapTallyWeight(entity, skillId, amount, mentoredSkill(entity, real)); // MOVE-REAL; MENTOR2",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-run-not-movement",
     "file": "game-server/src/seatEvents.js",
     "old": "      for (let i = 0; i < n; i++) tallyUse(seat, SKILLS.Running, 1, true);",
     "new": "      for (let i = 0; i < n; i++) tallyUse(seat, SKILLS.Running, 1, false);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-swim-not-movement",
     "file": "game-server/src/seatEvents.js",
     "old": "      for (let i = 0; i < n; i++) tallyUse(seat, SKILLS.Swimming, 1, true);",
     "new": "      for (let i = 0; i < n; i++) tallyUse(seat, SKILLS.Swimming, 1, false);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-dropped",
     "file": "game-server/src/seatSenses.js",
     "old": "  tallyUse(seat, SKILLS.Stealth, 1, false, nowMs);",
     "new": "  tallyUse(seat, SKILLS.Stealth, 0, false, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-doubled",
     "file": "game-server/src/seatSenses.js",
     "old": "  tallyUse(seat, SKILLS.Stealth, 1, false, nowMs);",
     "new": "  tallyUse(seat, SKILLS.Stealth, 2, false, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-slow-mover-every-minute",
     "file": "src/characters/enemy/enemyMotor.js",
     "old": "  if (slowMover) return (minute & 1) === 1 ? STEALTH_SKIP : STEALTH_TALLY;",
     "new": "  if (slowMover) return STEALTH_TALLY;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-met-fast-mover-hides",
     "file": "src/characters/enemy/enemyMotor.js",
     "old": "  return met ? STEALTH_SEEN : STEALTH_TALLY;",
     "new": "  return STEALTH_TALLY;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-senses-unwired",
     "file": "game-server/src/foes.js",
     "old": "      senseSeat(this, f, body, minute, nowMs);",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-minute-off-the-tick",
     "file": "game-server/src/foes.js",
     "old": "    const minute = realmMinute(this.wallMs());",
     "new": "    const minute = realmMinute(nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-immune-rolls",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (f.entity.pacifyImmune) return;",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-hand-unread",
     "file": "game-server/src/seatSenses.js",
     "old": "seat.shadow?.sheathed === true",
     "new": "true",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-comprehend-unread",
     "file": "game-server/src/seatSenses.js",
     "old": "  const comprehend = room.spells?.tongueChance?.(seat, nowMs) ?? 0;",
     "new": "  const comprehend = 0;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-calm-unapplied",
     "file": "game-server/src/seatSenses.js",
     "old": "    f.ai.isHostile = false;",
     "new": "    f.ai.isHostile = true;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-calm-unsaid",
     "file": "game-server/src/seatSenses.js",
     "old": "    seat.send?.({ t: 'calm', i: f.i, m: f.t, s: lang, ...(f.enc ? { xs: 1 } : {}) });",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-uses-dropped",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (n) tallyUse(seat, lang, n, false, nowMs);",
     "new": "  if (n) tallyUse(seat, lang, 0, false, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-uses-doubled",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (n) tallyUse(seat, lang, n, false, nowMs);",
     "new": "  if (n) tallyUse(seat, lang, 2 * n, false, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-win-doubled",
     "file": "src/systems/skillUses.js",
     "old": "  if (pacified) return 3;",
     "new": "  if (pacified) return 6;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-loss-dropped",
     "file": "src/systems/skillUses.js",
     "old": "  return lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise ? 1 : 0;",
     "new": "  return 0;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-loss-doubled",
     "file": "src/systems/skillUses.js",
     "old": "  return lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise ? 1 : 0;",
     "new": "  return lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise ? 2 : 0;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-calm-unrecorded",
     "file": "game-server/src/foes.js",
     "old": "    if (!f.dead && f.ai.isHostile === false) r.pc = 1;",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-calm-change-unsent",
     "file": "game-server/src/foes.js",
     "old": "${r.g},${r.pc ?? ''},",
     "new": "${r.g},",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-calm-frame-lax",
     "file": "src/net/gsWire.js",
     "old": "!count(frame.s) || frame.s >= GS_SKILL_IDS",
     "new": "!count(frame.s)",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-hand-lax",
     "file": "src/net/gsWire.js",
     "old": "  if (frame.h != null && frame.h !== 0 && frame.h !== 1) return null;",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-hand-unkept",
     "file": "game-server/src/shadow.js",
     "old": "    this.sheathed = b.sheathed === true;",
     "new": "    this.sheathed = false;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-pupil-unread",
     "file": "game-server/src/seatKin.js",
     "old": "  e.tally._pupil = ml == null ? null : { mentor: ml };",
     "new": "  e.tally._pupil = null;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-mentor-unread",
     "file": "game-server/src/seatKin.js",
     "old": "  e.tally._mentor = e.owed ? mentorProfile(Object.create(e.tally, { level: { value: e.owed } }), levels) : null;",
     "new": "  e.tally._mentor = null;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-partner-at-its-claimed-level",
     "file": "game-server/src/seatKin.js",
     "old": "    else if (other !== seat && e.owed) levels.push(other.events.owed);",
     "new": "    else if (other !== seat && e.owed) levels.push(other.sheet?.level ?? 1);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-owed-without-a-record",
     "file": "game-server/src/seatKin.js",
     "old": "  if (seat?.sheetFrom !== 'record' || !seat.sheet) return null;",
     "new": "  if (!seat?.sheet) return null;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-kin-laid-every-read",
     "file": "game-server/src/seatKin.js",
     "old": "  const moved = owed || seats.length !== state.seats.length || seats.some((seat, i) => seat !== state.seats[i]);",
     "new": "  const moved = true;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-kin-blind-to-a-leave",
     "file": "game-server/src/seatKin.js",
     "old": "  const moved = owed || seats.length !== state.seats.length || seats.some((seat, i) => seat !== state.seats[i]);",
     "new": "  const moved = owed;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-relay-word-unlaid",
     "file": "game-server/src/seatKin.js",
     "old": "  if (moved || state.heard) {",
     "new": "  if (moved) {",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-kin-one-sided",
     "file": "game-server/src/seatKin.js",
     "old": "        if (other) (other.kin ??= new Set()).add(seat.account);",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-names-never-turn",
     "file": "game-server/src/seatKin.js",
     "old": "  const from = seats.length - 1 > GS_KIN_NEAR_MAX ? e.turn : 0;",
     "new": "  const from = 0;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-asks-uncapped",
     "file": "game-server/src/seatKin.js",
     "old": "    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due)) return;",
     "new": "    if (e.asking || !(e.stale || due)) return;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-asks-the-same-names-again",
     "file": "game-server/src/seatKin.js",
     "old": "    if (!due && said === (e.said ?? '')) return;",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-room-never-mentors",
     "file": "game-server/src/rooms.js",
     "old": "      mentorSeats(this.players, this.kin, nowMs);",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-copy-at-the-bare-level",
     "file": "game-server/src/seatEvents.js",
     "old": "  COPY.challengeLevel = copyChallengeLevel(e, f, termsOf(room));",
     "new": "  COPY.challengeLevel = f.entity.level ?? 1;",
-    "tests": ["test/server/gameserver_challenge.test.js"]
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
   },
   {
     "name": "GSUSES-copy-unscaled",
     "file": "game-server/src/seatChallenge.js",
     "old": "  return level + (scaling?.challengeLevels ?? 0);",
     "new": "  return level;",
-    "tests": ["test/server/gameserver_challenge.test.js"]
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
   },
   {
     "name": "GSUSES-rest-encounter-scaled-by-standing",
     "file": "game-server/src/seatChallenge.js",
     "old": "  const puppet = f.enc === true;",
     "new": "  const puppet = false;",
-    "tests": ["test/server/gameserver_challenge.test.js"]
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
   },
   {
     "name": "GSUSES-melee-challenge-after-the-swing",
     "file": "game-server/src/foes.js",
     "old": "    noteChallenge(seat, f, nowMs, this);\n    tallySwing(seat, weapon, nowMs);",
     "new": "    tallySwing(seat, weapon, nowMs);\n    noteChallenge(seat, f, nowMs, this);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-blow-challenge-unnoted",
     "file": "game-server/src/foes.js",
     "old": "      noteChallenge(seat, f, nowMs, this);\n      harm.dmg = ",
     "new": "      harm.dmg = ",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-arrow-challenge-unnoted",
     "file": "game-server/src/shots.js",
     "old": "    noteChallenge(seat, foe, room.nowMs, room);\n    room._land(",
     "new": "    room._land(",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-shaft-challenge-unnoted",
     "file": "game-server/src/shots.js",
     "old": "    tallyDodge(seat, room.nowMs);\n    noteChallenge(seat, foe, room.nowMs, room);",
     "new": "    tallyDodge(seat, room.nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-strike-challenge-unnoted",
     "file": "game-server/src/spells.js",
     "old": "    noteChallenge(seat, f, this.room.nowMs, this.room);",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-harm-challenge-unnoted",
     "file": "game-server/src/spells.js",
     "old": "    noteChallenge(seat, f, nowMs, this.room);\n    const s = this._seat(seat, nowMs);",
     "new": "    const s = this._seat(seat, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-served-dodge-unnoted",
     "file": "src/scenes/gsFoesHost.js",
     "old": "    if (target?.isPlayer && !target.peer) noteSkillChallenge(target, attacker);",
     "new": "",
-    "tests": ["test/scenes/gsserved_blow.test.js"]
+    "tests": [
+      "test/scenes/gsserved_blow.test.js"
+    ]
   },
   {
     "name": "GSUSES-odometer-unread",
     "file": "game-server/src/seatEvents.js",
     "old": "  c.tally._odometer = m.odometer ?? null;",
     "new": "  c.tally._odometer = null;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-jump-unpaced",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (paceJump(c.jump, dt, m.jumped === true)) tallyUse(seat, SKILLS.Jumping, 1, true);",
     "new": "  if (m.jumped === true) tallyUse(seat, SKILLS.Jumping, 1, true);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-jump-doubled",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (paceJump(c.jump, dt, m.jumped === true)) tallyUse(seat, SKILLS.Jumping, 1, true);",
     "new": "  if (paceJump(c.jump, dt, m.jumped === true)) tallyUse(seat, SKILLS.Jumping, 2, true);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-jump-not-movement",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (paceJump(c.jump, dt, m.jumped === true)) tallyUse(seat, SKILLS.Jumping, 1, true);",
     "new": "  if (paceJump(c.jump, dt, m.jumped === true)) tallyUse(seat, SKILLS.Jumping, 1, false);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-jump-bank-never-refills",
     "file": "src/systems/skillUses.js",
     "old": "  bank.n = Math.min(JUMP_CREDIT_BANK, bank.n + Math.max(0, s) / JUMP_FLOOR_S);",
     "new": "  bank.n = Math.min(JUMP_CREDIT_BANK, bank.n);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-jump-bank-unspent",
     "file": "src/systems/skillUses.js",
     "old": "  if (!jumped || bank.n < 1) return false;",
     "new": "  if (!jumped) return false;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-page-jump-unpaced",
     "file": "src/systems/worldTick.js",
     "old": "  const jumpCounts = paceJump(jumpBank, dt, activity.jumped === true);",
     "new": "  const jumpCounts = activity.jumped === true;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-swing-hits-each-count",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (!c || c.swungAt === nowMs) return;",
     "new": "  if (!c) return;",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-swing-floor-unread",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (!takeSwingCredit(c.swing, nowMs)) return decline(seat, 'swings past the swing floor');",
     "new": "  if (false) return decline(seat, 'swings past the swing floor');",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-swing-bank-unspent",
     "file": "src/net/refereeUses.js",
     "old": "  if (bank.n < 1) return false;",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js", "test/server/refereecredit.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js",
+      "test/server/refereecredit.test.js"
+    ]
   },
   {
     "name": "GSUSES-swing-bank-never-refills",
     "file": "src/net/refereeUses.js",
     "old": "  bank.n = Math.min(SWING_CREDIT_BANK, bank.n + Math.max(0, now - bank.at) / 1000 / SWING_FLOOR_S);",
     "new": "  bank.n = Math.min(SWING_CREDIT_BANK, bank.n);",
-    "tests": ["test/server/gameserver_seatevents.test.js", "test/server/refereecredit.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js",
+      "test/server/refereecredit.test.js"
+    ]
   },
   {
     "name": "GSUSES-foreign-bow-earns",
     "file": "game-server/src/shots.js",
     "old": "    if (!s.strikes) return decline(seat, 'a bow its record does not hold');",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-unspent-round-earns",
     "file": "game-server/src/shots.js",
     "old": "    if (!real) return decline(seat, 'shots past its rounds or conjured');",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-item-cast-past-condition-earns",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (!within) return decline(seat, \"item casts past the piece's condition\");",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-out-of-the-fight-counts",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (!e.out?.()) return true;",
     "new": "  return true;",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-carries-never-kept",
     "file": "game-server/src/seatEvents.js",
     "old": "  let c = store?.get(key);",
     "new": "  let c = null;",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-carries-unbounded",
     "file": "game-server/src/seatEvents.js",
     "old": "    if (store && store.size >= CARRIES_MAX) store.delete(store.keys().next().value);",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-carries-not-refreshed",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (c) store?.delete(key);",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-table-keeps-no-carries",
     "file": "game-server/src/rooms.js",
     "old": "    this.carries = new Map();",
     "new": "    this.carries = null;",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-uses-before-the-record-unheld",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (seat.sheetFrom !== 'record' && !seat.left) return hold(e, skill, n, movement);",
     "new": "  if (false) return hold(e, skill, n, movement);",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-held-uses-not-summed",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (h) h.n = Math.min(OWN_USES_MAX, h.n + n);",
     "new": "  if (h) h.n = Math.min(OWN_USES_MAX, n);",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-held-uses-never-weighed",
     "file": "game-server/src/seatEvents.js",
     "old": "  for (const [skill, h] of held) tallyUse(seat, skill, h.n, h.movement, nowMs);",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-weighed-at-unsent",
     "file": "game-server/src/seatEvents.js",
     "old": "    if (at) w[skill] = at;",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-weights-mixed-in-one-event",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (was && (was[0] !== at[0] || was[1] !== at[1])) sendUses(seat, nowMs, true);",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-join-unsent",
     "file": "game-server/src/seatEvents.js",
     "old": "  e.onEvent({ ci: seat.ci, k: 'join', n: seat.nonce });",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-leave-unsent",
     "file": "game-server/src/seatEvents.js",
     "old": "  e.onEvent({ ci: seat.ci, k: 'leave', n: seat.nonce });",
     "new": "",
-    "tests": ["test/server/gameserver_seatevents.test.js"]
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
   },
   {
     "name": "GSUSES-second-seat-stands",
     "file": "game-server/src/rooms.js",
     "old": "    if (older && older !== ws) older.close(CLOSE_REPLACED, 'seated elsewhere');",
     "new": "",
-    "tests": ["test/server/gameserver_hello.test.js"]
+    "tests": [
+      "test/server/gameserver_hello.test.js"
+    ]
   },
   {
     "name": "GSUSES-older-seat-folds-after-the-read",
     "file": "src/net/realm/ownSeats.js",
     "old": "    return ev.n === o.prev?.n && Number.isSafeInteger(ev.m) && ev.m < o.seat.at;",
     "new": "    return ev.n === o.prev?.n;",
-    "tests": ["test/net/ownseats.test.js"]
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
   },
   {
     "name": "GSUSES-unmarked-use-folds-always",
     "file": "src/net/realm/ownSeats.js",
     "old": "    if (ev.n === undefined) return !o.seat;",
     "new": "    if (ev.n === undefined) return true;",
-    "tests": ["test/net/ownseats.test.js"]
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
   },
   {
     "name": "GSUSES-weighed-value-unbounded",
     "file": "src/net/realm/ownSeats.js",
-    "old": "whole(v[0], SKILL_WEIGHED_MAX)",
-    "new": "whole(v[0])",
-    "tests": ["test/net/ownseats.test.js"]
+    "old": "    ([s, v]) =>\n      s in ev.u && Array.isArray(v) && v.length === 2 && whole(v[0], SKILL_WEIGHED_MAX) && (v[1] === 0 || v[1] === 1),",
+    "new": "    ([s, v]) => s in ev.u && Array.isArray(v) && v.length === 2 && whole(v[0]) && (v[1] === 0 || v[1] === 1),",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
   },
   {
     "name": "GSUSES-seats-in-unbounded",
     "file": "src/net/realm/ownSeats.js",
     "old": "    o.seats = [...(o.seats ?? []).filter((/** @type {string} */ n) => n !== ev.n), ev.n].slice(-SEATS_IN_MAX);",
     "new": "    o.seats = [...(o.seats ?? []).filter((/** @type {string} */ n) => n !== ev.n), ev.n];",
-    "tests": ["test/net/ownseats.test.js"]
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
   },
   {
     "name": "GSUSES-referee-credit-unpaced",
     "file": "src/net/refereeUses.js",
     "old": "  if (!takeSwingCredit(bank, now)) return null;",
     "new": "  takeSwingCredit(bank, now);",
-    "tests": ["test/server/refereecredit.test.js"]
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
   },
   {
     "name": "GSUSES-referee-targets-unbounded",
     "file": "src/net/refereeUses.js",
     "old": "    if (credits.size >= CREDIT_TARGETS_MAX) credits.delete(/** @type {string} */ (credits.keys().next().value));",
     "new": "",
-    "tests": ["test/server/refereecredit.test.js"]
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
   },
   {
     "name": "GSUSES-referee-use-unmarked",
     "file": "server/src/refereeCredit.js",
     "old": "{ ci, k: 'use', u, r: 1 }",
     "new": "{ ci, k: 'use', u }",
-    "tests": ["test/server/refereecredit.test.js"]
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
   },
   {
     "name": "GSUSES-referee-spell-earns",
     "file": "server/src/refereeCredit.js",
     "old": "  if (!ci || r === BLOW_KINDS.Spell || !room?.env?.CHARACTERS) return false;",
     "new": "  if (!ci || !room?.env?.CHARACTERS) return false;",
-    "tests": ["test/server/refereecredit.test.js"]
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
   },
   {
     "name": "GSUSES-kin-past-the-party",
     "file": "server/src/gsKin.js",
     "old": "      const near = k.near.filter((/** @type {any[]} */ n) => n[0] !== k.s && party.includes(n[0]));",
     "new": "      const near = k.near.filter((/** @type {any[]} */ n) => n[0] !== k.s);",
-    "tests": ["test/server/gskin.test.js"]
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
   },
   {
     "name": "GSUSES-pupil-state-untold",
     "file": "server/src/gsKin.js",
     "old": "      if (env?.CHARACTERS) await askHome(env, k.ci, { t: 'rel', evs: [{ ci: k.ci, k: 'pupil', pl: k.pl, ml }] });",
     "new": "",
-    "tests": ["test/server/gskin.test.js"]
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
   },
   {
     "name": "GSUSES-lock-counted-each-time",
     "file": "game-server/src/acts.js",
     "old": "        if (metres <= ACT_REACH_M && picks(rec, o) && !this.picks.has(rec.key)) {",
     "new": "        if (metres <= ACT_REACH_M && picks(rec, o)) {",
-    "tests": ["test/server/gameserver_exemptions.test.js"]
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
   },
   {
     "name": "GSUSES-magic-lock-picked",
     "file": "game-server/src/acts.js",
     "old": " && o.currentLockValue < MAGIC_LOCK_THRESHOLD;",
     "new": ";",
-    "tests": ["test/server/gameserver_exemptions.test.js"]
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
   },
   {
     "name": "GSUSES-stock-seat-rolls",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (!seat?.sheet || seat.stock || f.ai.isHostile === false) return;",
     "new": "  if (!seat?.sheet || f.ai.isHostile === false) return;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-from-a-calm-foe",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (!seat?.sheet || seat.stock || f.ai.isHostile === false) return;",
     "new": "  if (!seat?.sheet || seat.stock) return;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-senses-need-the-count",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (!seat?.sheet || seat.stock || f.ai.isHostile === false) return;",
     "new": "  if (!seat?.events || seat.stock || f.ai.isHostile === false) return;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-meets-by-account-alone",
     "file": "game-server/src/seatSenses.js",
     "old": "const keyOf = (/** @type {any} */ seat) => seat.ci ?? seat.account;",
     "new": "const keyOf = (/** @type {any} */ seat) => seat.ci;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-band-forgets",
     "file": "game-server/src/seatSenses.js",
     "old": "  st.band = wouldBeSpawnedInClassic(dist, yDiff, st.band === true, ai.spawnDistanceType, ai.playerInside ?? true);",
     "new": "  st.band = wouldBeSpawnedInClassic(dist, yDiff, false, ai.spawnDistanceType, ai.playerInside ?? true);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-while-seen",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (ai.inSight) st.det = true;",
     "new": "  if (false) st.det = true;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-heard-ignored",
     "file": "game-server/src/seatSenses.js",
     "old": "  else if (!(st.det && hears(f, body, minute))) st.det = stealthCheck(room, f, body, st, minute, nowMs);",
     "new": "  else st.det = stealthCheck(room, f, body, st, minute, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-ear-asked-undetected",
     "file": "game-server/src/seatSenses.js",
     "old": "  else if (!(st.det && hears(f, body, minute))) st.det = stealthCheck(room, f, body, st, minute, nowMs);",
     "new": "  else if (!hears(f, body, minute)) st.det = stealthCheck(room, f, body, st, minute, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-meets-on-sight-alone",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (st.det && !f.met?.has(keyOf(seat))) meet(room, f, seat, nowMs);",
     "new": "  if (ai.inSight && !f.met?.has(keyOf(seat))) meet(room, f, seat, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-meets-undetected",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (st.det && !f.met?.has(keyOf(seat))) meet(room, f, seat, nowMs);",
     "new": "  if (!f.met?.has(keyOf(seat))) meet(room, f, seat, nowMs);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-reach-ignored",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (!st.band || !(ai._dist <= STEALTH_MAX_DISTANCE)) return false;",
     "new": "  if (!st.band) return false;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-band-ignored",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (!st.band || !(ai._dist <= STEALTH_MAX_DISTANCE)) return false;",
     "new": "  if (!(ai._dist <= STEALTH_MAX_DISTANCE)) return false;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-box-left-open",
     "file": "game-server/src/seatSenses.js",
     "old": "    c.stealthMin = minute;",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-slow-mover-unread",
     "file": "game-server/src/seatSenses.js",
     "old": "  const step = stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, f.met?.has(keyOf(seat)) === true, minute);",
     "new": "  const step = stealthMinute(false, f.met?.has(keyOf(seat)) === true, minute);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-met-unread",
     "file": "game-server/src/seatSenses.js",
     "old": "  const step = stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, f.met?.has(keyOf(seat)) === true, minute);",
     "new": "  const step = stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, false, minute);",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-roll-never-finds",
     "file": "game-server/src/seatSenses.js",
     "old": "  return !dice100(stealthChance(ai._dist, skillValue(reader(seat), SKILLS.Stealth)), (room.rolls ?? Math.random)());",
     "new": "  return false;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-stealth-roll-always-finds",
     "file": "game-server/src/seatSenses.js",
     "old": "  return !dice100(stealthChance(ai._dist, skillValue(reader(seat), SKILLS.Stealth)), (room.rolls ?? Math.random)());",
     "new": "  return true;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-ear-asked-once-a-foe",
     "file": "game-server/src/seatSenses.js",
     "old": "  if (f.earMin !== minute || f.earSeat !== body.seat) {",
     "new": "  if (f.earMin !== minute) {",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-every-sight",
     "file": "game-server/src/seatSenses.js",
     "old": "  (f.met ??= new Set()).add(keyOf(seat));",
     "new": "  f.met ??= new Set();",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-roll-off-the-room-dice",
     "file": "game-server/src/seatSenses.js",
     "old": "calculateEnemyPacification(reader(seat), lang, seat.shadow?.sheathed === true, room.rolls(), comprehend)",
     "new": "calculateEnemyPacification(reader(seat), lang, seat.shadow?.sheathed === true, Math.random(), comprehend)",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-mentor-unread",
     "file": "game-server/src/seatSenses.js",
     "old": "calculateEnemyPacification(reader(seat), lang, seat.shadow?.sheathed === true, room.rolls(), comprehend)",
     "new": "calculateEnemyPacification(seat.sheet, lang, seat.shadow?.sheathed === true, room.rolls(), comprehend)",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-mentor-overlay-dropped",
     "file": "game-server/src/seatSenses.js",
     "old": "  return m ? Object.create(seat.sheet, { _mentor: { value: m } }) : seat.sheet;",
     "new": "  return seat.sheet;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-eye-unread",
     "file": "src/characters/enemy/enemyMotor.js",
     "old": "    this._playerHeight = senses?.playerHeight ?? this.seatHeight ?? CAPSULE_HEIGHT;",
     "new": "    this._playerHeight = senses?.playerHeight ?? CAPSULE_HEIGHT;",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-eye-unsent",
     "file": "game-server/src/foes.js",
     "old": "      f.ai.seatHeight = body.height;",
     "new": "",
-    "tests": ["test/server/gameserver_seatuses.test.js"]
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
   },
   {
     "name": "GSUSES-saved-tongue-rounds-uncapped",
     "file": "game-server/src/spells.js",
     "old": "    const rounds = Math.min(cap.rounds, Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0);",
     "new": "    const rounds = Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0;",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-saved-tongue-chance-uncapped",
     "file": "game-server/src/spells.js",
     "old": "chance: Math.min(cap.chance, Number.isFinite(a.chance) ? a.chance : 0)",
     "new": "chance: Number.isFinite(a.chance) ? a.chance : 0",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-saved-tongue-unread",
     "file": "game-server/src/spells.js",
     "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));",
     "new": "    return Math.max(best, this._heldChance(sheet, isComprehendLanguages));",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-worn-tongue-unread",
     "file": "game-server/src/spells.js",
     "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));",
     "new": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0);",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-mate-tongue-unread",
     "file": "game-server/src/spells.js",
     "old": "    for (const t of s ? [s.tongue, s.mateTongue] : []) if (nowMs < t.until) best = Math.max(best, t.chance);",
     "new": "    for (const t of s ? [s.tongue] : []) if (nowMs < t.until) best = Math.max(best, t.chance);",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-tongue-rounds-unending",
     "file": "game-server/src/spells.js",
     "old": "    for (const t of s ? [s.tongue, s.mateTongue] : []) if (nowMs < t.until) best = Math.max(best, t.chance);",
     "new": "    for (const t of s ? [s.tongue, s.mateTongue] : []) best = Math.max(best, t.chance);",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-self-tongue-untracked",
     "file": "game-server/src/spells.js",
     "old": "      if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);",
     "new": "",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-mate-tongue-untracked",
     "file": "game-server/src/spells.js",
     "old": "      if (rounds > 0) renew(this._seat(to, nowMs).mateTongue, rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));",
     "new": "",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-own-tongue-forgotten",
     "file": "game-server/src/spells.js",
     "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;",
     "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.mateTongue.until)) break;",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-mate-tongue-forgotten",
     "file": "game-server/src/spells.js",
     "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;",
     "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-curse-unclipped",
     "file": "game-server/src/character.js",
     "old": "  clipCurses(entity);",
     "new": "",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-werewolf-man-gets-the-beast",
     "file": "game-server/src/character.js",
     "old": "    const beast = a.isTransformed === true;",
     "new": "    const beast = true;",
-    "tests": ["test/server/gameserver_tongue.test.js"]
+    "tests": [
+      "test/server/gameserver_tongue.test.js"
+    ]
   },
   {
     "name": "GSUSES-any-lane-calms",
     "file": "src/scenes/gsCalm.js",
     "old": "  if (from !== GS_FOE_OWNER || !foe?.ai || foe.dead) return;",
     "new": "  if (!foe?.ai || foe.dead) return;",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-puppet-not-calmed",
     "file": "src/scenes/gsCalm.js",
     "old": "    foe.ai.isHostile = false;\n    foe.gsCalm = true;",
     "new": "    foe.gsCalm = true;",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-puppet-never-wakes",
     "file": "src/scenes/gsCalm.js",
     "old": "  } else if (foe.gsCalm) {\n    foe.ai.isHostile = true;",
     "new": "  } else if (foe.gsCalm) {",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-every-puppet-wakes",
     "file": "src/scenes/gsCalm.js",
     "old": "  } else if (foe.gsCalm) {",
     "new": "  } else {",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-hand-back-rolls-again",
     "file": "src/scenes/gsCalm.js",
     "old": "  if (from === GS_FOE_OWNER && foe?.ai) foe.ai.justEncountered = false;",
     "new": "",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-calm-unread-where-records-land",
     "file": "src/scenes/dungeonContext.js",
     "old": "    calmPuppet(f, r, f._ownFrom ?? _foesFrom);",
     "new": "",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-hand-back-unwired",
     "file": "src/scenes/dungeonContext.js",
     "old": "        handBackCalm(f, _foesFrom);",
     "new": "",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-calm-record-unread",
     "file": "src/net/wire.js",
     "old": "['x', 'd', 'm', 'z', 'bw', 'rl', 'pc']",
     "new": "['x', 'd', 'm', 'z', 'bw', 'rl']",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-calm-frame-unread",
     "file": "src/scenes/gsShadowHost.js",
     "old": "        else if (frame.t === 'calm') foes.calm(frame);",
     "new": "",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-hand-unsent",
     "file": "src/scenes/gsShadowHost.js",
     "old": " ...(sheathedHand(modes) ? { h: 1 } : {}),",
     "new": "",
-    "tests": ["test/scenes/gscalm_host.test.js"]
+    "tests": [
+      "test/scenes/gscalm_host.test.js"
+    ]
   },
   {
     "name": "GSUSES-door-checkpoint-unasked",
     "file": "src/scenes/gsShadowHost.js",
     "old": "    if (room.startsWith('dungeon:')) askCheckpoint();",
     "new": "",
-    "tests": ["test/scenes/gsdoorsave.test.js"]
+    "tests": [
+      "test/scenes/gsdoorsave.test.js"
+    ]
   },
   {
     "name": "GSUSES-building-checkpoint-asked",
     "file": "src/scenes/gsShadowHost.js",
     "old": "    if (room.startsWith('dungeon:')) askCheckpoint();",
     "new": "    askCheckpoint();",
-    "tests": ["test/scenes/gsdoorsave.test.js"]
+    "tests": [
+      "test/scenes/gsdoorsave.test.js"
+    ]
   },
   {
     "name": "GSUSES-measure-counts-the-unmeasured",
     "file": "src/net/realm/ownedFields.js",
-    "old": "(UNMEASURED.has(i) ? [] : [[`u${i}`, n]])",
-    "new": "[[`u${i}`, n]]",
-    "tests": ["test/net/ownedfields.test.js"]
+    "old": "  const uses = (list) => Object.fromEntries(list.flatMap((n, i) => (UNMEASURED.has(i) ? [] : [[`u${i}`, n]])));",
+    "new": "  const uses = (list) => Object.fromEntries(list.flatMap((n, i) => [[`u${i}`, n]]));",
+    "tests": [
+      "test/net/ownedfields.test.js"
+    ]
   }
 ]
