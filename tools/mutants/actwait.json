@@ -526,8 +526,8 @@
   {
     "name": "ACTWAIT-answer-to-asker-alone",
     "file": "server/src/characterHome.js",
-    "old": "for (const o of new Set([ws, ...(mark ? this._sockets().filter(saidHello) : [])])) {",
-    "new": "for (const o of [ws]) {",
+    "old": "      for (const o of new Set([ws, ...(mark ? this._sockets().filter(saidHello) : [])])) {",
+    "new": "      for (const o of [ws]) {",
     "tests": [
       "test/server/charhome_lastact.test.js"
     ],

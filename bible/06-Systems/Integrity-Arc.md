@@ -86,8 +86,8 @@ staff set `enforce`, a body the count takes to nothing falls by the relay's word
 In a dungeon the game server runs, the server rolls each foe's blow at a seat and keeps its own count of that seat's
 health (`game-server/src/seatVitals.js`, `bible/11-Multiplayer/Server-Combat.md`). What the client's damage door
 kept off a blow is held to what the record's powers reach on it, its evasions rolled on the blow's seed. The count
-measures first: `GS_VITALS` is `measure` on the beta (`infra/beta/beta-stack.sh`), and a rise it cannot account for
-is logged. Once the owner sets `enforce`, the rise is cut, and a count at nothing is a death the client is told of.
+enforces: `GS_VITALS` is `enforce` on the beta (`infra/beta/beta-stack.sh`) and when it is unset. A rise it cannot
+account for is cut, and a count at nothing is a death the client is told of. `measure` only logs, for a local check.
 Magicka and fatigue are counted and only logged.
 
 ### Progression

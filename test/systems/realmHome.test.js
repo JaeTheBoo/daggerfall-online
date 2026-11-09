@@ -2357,7 +2357,8 @@ test("the server's fields a checkpoint's answer tells reach the player, and the 
   await s.leave();
 });
 
-test('the held waits the home tells: with the ready, with each answer, and with the ready of a hello again', async () => {
+// a mutant that asks an act again without end stalls this test on real waits: the limit fails it instead
+test('the held waits the home tells: with the ready, with each answer, and with the ready of a hello again', { timeout: 10_000 }, async () => {
   const home = fakeHome();
   home.w = { night: 300 };
   const { s, boot, clk } = await booted({ home });

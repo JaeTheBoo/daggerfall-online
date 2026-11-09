@@ -383,14 +383,14 @@ what the landing does to it, but the `harm` decides the blow.
 
 The server counts each seat's health in the rooms it runs, so a client that ignores a blow is found out.
 `game-server/src/seatVitals.js` `RoomVitals` (`RoomFoes.vitals`) keeps one count for each account and record's
-character. `GS_VITALS` sets its mode (`VITALS_MODES`): `measure`, the default, only counts and logs, and `enforce` cuts
-a rise it cannot account for and calls a death. Any other value stops the server's start (`vitalsFromEnv`).
+character. `GS_VITALS` sets its mode (`VITALS_MODES`): `enforce`, the default, cuts a rise it cannot account for and calls a
+death, and `measure` only counts and logs. Any other value stops the server's start (`vitalsFromEnv`).
 `GS_ENFORCE` is apart: it makes the server the authority on where a body stands.
 
-**What flips it.** The beta sets `GS_VITALS` in `infra/beta/beta-stack.sh`, `measure` unless its caller says
-otherwise, and writes it into the game server's unit file. The owner flips it by running the script again with
-`GS_VITALS=enforce`. The measuring logs say when: an honest player's leave line names no rise past the credit and no
-claim past the record (Measuring, below).
+**Where it is set.** The beta sets `GS_VITALS` in `infra/beta/beta-stack.sh`, `enforce` unless its caller says
+otherwise, and writes it into the game server's unit file. A server started with it unset enforces too
+(`vitalsFromEnv`). `measure` is for a local check: an honest player's leave line names no rise past the credit and
+no claim past the record (Measuring, below).
 
 **The start.** A count starts full, at the record's maximum health. Each level the token signs past the record adds
 `VIT_HEALTH_PER_LEVEL`, the best body's health a level (`healthCapAt`). A seat with no record gets `healthCapAt` at
