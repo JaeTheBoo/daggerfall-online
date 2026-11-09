@@ -88,3 +88,45 @@ test('a change to the class, a path or a mastery folds the mods; another field, 
     assert.ok(e._mods, Object.keys(set)[0]);
   }
 });
+
+test('the level fields: a level is a whole number from 1, the sums and the bar finite, else the value stands', () => {
+  const e = { level: 3, startingLevelUpSkillSum: 200, currentLevelUpSkillSum: 250, levelProgress: 4, levelRollUp: 1 };
+  assert.deepEqual(applyServerFields(e, { level: 4, startingLevelUpSkillSum: 201.5, currentLevelUpSkillSum: 260, levelProgress: 0, levelRollUp: 0 }),
+    ['level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'levelProgress', 'levelRollUp']);
+  assert.deepEqual([e.level, e.startingLevelUpSkillSum, e.currentLevelUpSkillSum, e.levelProgress, e.levelRollUp], [4, 201.5, 260, 0, 0]);
+  for (const bad of [0, -2, 2.5, '5', null, NaN]) applyServerFields(e, { level: bad });
+  assert.equal(e.level, 4);
+  applyServerFields(e, { startingLevelUpSkillSum: null, currentLevelUpSkillSum: Infinity, levelProgress: '9', levelRollUp: undefined });
+  assert.deepEqual([e.startingLevelUpSkillSum, e.currentLevelUpSkillSum, e.levelProgress, e.levelRollUp], [201.5, 260, 0, 0]);
+  const system = { name: 'classic' };
+  applyServerFields(e, { levelingSystem: system });
+  assert.equal(e.levelingSystem, system);
+});
+
+test('the stats land as a fresh copy and fold the mods; the Oghma\'s reads are a safe whole number, else 0', () => {
+  const sent = { strength: 55, agility: 50 };
+  const e = { stats: { strength: 50, agility: 50 } };
+  assert.deepEqual(applyServerFields(e, { stats: sent }), ['stats']);
+  assert.deepEqual(e.stats, sent);
+  assert.notEqual(e.stats, sent);
+  assert.ok(e._mods, 'the attributes fold at once');
+  for (const bad of [null, 7, [55, 50]]) applyServerFields(e, { stats: bad });
+  assert.deepEqual(e.stats, sent);
+  applyServerFields(e, { oghmaRead: 1 });
+  assert.equal(e.oghmaRead, 1);
+  applyServerFields(e, { oghmaRead: 'yes' });
+  assert.equal(e.oghmaRead, 0);
+});
+
+test('the maximum health is written raw, under the live property, and the health stays under it', () => {
+  const e = { maxHealth: 80, health: 75 };
+  let raw = 80;
+  Object.defineProperty(e, 'maxHealth', { configurable: true, enumerable: true, get: () => raw + 10, set: (v) => { raw = v; } });
+  assert.deepEqual(applyServerFields(e, { maxHealth: 60 }), ['maxHealth']);
+  assert.deepEqual([raw, e.maxHealth, e.health], [60, 70, 70]);
+  applyServerFields(e, { maxHealth: 'x' });
+  assert.equal(raw, 60);
+  const plain = { maxHealth: 50, health: 20 };
+  applyServerFields(plain, { maxHealth: 55 });
+  assert.deepEqual([plain.maxHealth, plain.health], [55, 20], 'a health under it is left');
+});

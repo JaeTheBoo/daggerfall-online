@@ -36,6 +36,7 @@ import { careerGroupOf, isMasteredSkill } from './masterSkills.js';
 import { resetGold } from './specReset.js'; // SPEC-RESET's purse: coins, letters and online the Empire's account
 import { payUndoable } from './court.js';
 import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js';
+import { heldSum } from './levelClimb.js'; // the sum the level stands on
 import { onlineLevelFor, LEVEL_SUM_TOP } from './levelClimb.js'; // AUDIT SKILL-TRADE A2: the online level reads the start
 import { t } from './textManager.js';
 
@@ -115,13 +116,6 @@ export function swappedCareer(entity, out, inn) {
 export const swapOpens = (entity, out, inn, possible) =>
   !!entity?.career && possible({ ...entity, career: swappedCareer(entity, out, inn) });
 
-/** SWAP-CYCLE: the sum the level stands on - the stored current sum, caught up with the class's own where a raise has not
- *  stored it yet (a point trained by other means is the level's; the next raise's SetCurrentLevelUpSkillSum stores it). */
-function heldSum(entity) {
-  const sum = levelUpSkillSum(entity),
-    held = entity.currentLevelUpSkillSum;
-  return held >= sum ? held : sum;
-}
 /** SWAP-CYCLE: the points the class's sum would sit under the sum the level stands on once `out` is given up for `inn` -
  *  what its skills make up before the next level comes any closer; 0 when it would sit under none. */
 export const swapShortfall = (entity, out, inn) =>
