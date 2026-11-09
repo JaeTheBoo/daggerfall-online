@@ -1176,9 +1176,9 @@ export function createHorseCartPool({
   const driverSeat = () => driverDrawn('', {});
   /** My driven bench wagon's team for the bench's forged view: its kind, its heading (the seat's, the camera's
    *  radians) and its front axle's steer (degrees) - or null while I drive none. */
-  function benchTeamOf(s) {
-    const seat = s?.wagon ? driverSeat() : null;
-    return seat ? { kind: s.wagon.model, yaw: seat.yaw, steer: s.wagon.turn?.steer ?? 0 } : null;
+  function benchTeamOf(shownNow) {
+    const seat = shownNow?.wagon ? driverSeat() : null;
+    return seat ? { kind: shownNow.wagon.model, yaw: seat.yaw, steer: shownNow.wagon.turn?.steer ?? 0 } : null;
   }
   /** AUDIT WAGONS3 B2: whether the wagon I drive is driven from a bench - its KIND's (wagonModels.js driverSeatFor, no
    *  bake needed), never this frame's seat: a journey, a teleport and a load's first frames stand no seat, and a frame

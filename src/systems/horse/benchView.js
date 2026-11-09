@@ -54,27 +54,27 @@ export function benchRect(canvas, art, look = 0, heading = 0, hudOffset = 0) {
   const turned = wrap(look - heading);
   if (!(Math.abs(turned) < OFF_SCREEN)) return null;
   const scaleY = canvas.height / 200;
-  const w = art.width * scaleY * 0.8,
-    h = art.height * scaleY;
+  const width = art.width * scaleY * 0.8,
+    height = art.height * scaleY;
   const slide = -Math.tan(turned) * BENCH_FOCAL * scaleY;
-  return { x: canvas.width / 2 - w / 2 + slide, y: canvas.height - h - hudOffset, w, h };
+  return { x: canvas.width / 2 - width / 2 + slide, y: canvas.height - height - hudOffset, w: width, h: height };
 }
 
 /** Where the bench draws a hand's line and its fist: the line on the lines' canvas over the bench's box, the fist on the
  *  hands' canvas moved by `BENCH_HANDS` (the left the mirror), both on the bench's scale and its foot. */
 export function benchPlace(benchBox, bench, hands, side) {
-  const sx = benchBox.w / bench.width,
-    sy = benchBox.h / bench.height;
+  const scaleX = benchBox.w / bench.width,
+    scaleY = benchBox.h / bench.height;
   const mid = benchBox.x + benchBox.w / 2,
     foot = benchBox.y + benchBox.h;
-  const lw = hands.lines.width * sx,
-    lh = hands.lines.height * sy;
-  const fw = hands.width * sx,
-    fh = hands.height * sy;
-  const dx = (side === 'R' ? BENCH_HANDS.x : -BENCH_HANDS.x) * sx;
+  const lineWidth = hands.lines.width * scaleX,
+    lineHeight = hands.lines.height * scaleY;
+  const fistWidth = hands.width * scaleX,
+    fistHeight = hands.height * scaleY;
+  const dx = (side === 'R' ? BENCH_HANDS.x : -BENCH_HANDS.x) * scaleX;
   return {
-    rein: { x: mid - lw / 2, y: foot - lh, w: lw, h: lh },
-    fist: { x: mid - fw / 2 + dx, y: foot - fh + BENCH_HANDS.y * sy, w: fw, h: fh },
+    rein: { x: mid - lineWidth / 2, y: foot - lineHeight, w: lineWidth, h: lineHeight },
+    fist: { x: mid - fistWidth / 2 + dx, y: foot - fistHeight + BENCH_HANDS.y * scaleY, w: fistWidth, h: fistHeight },
   };
 }
 
@@ -112,7 +112,8 @@ export function createBenchView({ renderer, palette, load = loadRideForgeArt, lo
       const lines = rideShotKeys().flatMap((key) =>
         RIDE_SIDES.map((side) => [`${key}_${side}`, benchLineFile(kind, key, side)]),
       );
-      const loadKind = (p, r, armour) => loadHands(p, r, armour, { reins: lines, lines: BENCH_LINES_CANVAS });
+      const loadKind = (paletteNow, rendererNow, armour) =>
+        loadHands(paletteNow, rendererNow, armour, { reins: lines, lines: BENCH_LINES_CANVAS });
       hands.set(kind, createRideHands({ renderer, palette, load: loadKind, place: benchPlace }));
     }
     return hands.get(kind);

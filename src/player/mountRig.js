@@ -155,14 +155,14 @@ export function createMountRig({
   const bench = createBenchView({ renderer, palette });
   /** The bench's view in the riding picture's place: on a bench wagon's bench in first person, its pair, its lines and
    *  the hands (systems/horse/benchView.js), in my horses' look. Answers whether it drew. */
-  function drawBench(dt, r, ridePaused) {
-    const ui = canvasOf();
+  function drawBench(dt, ride, ridePaused) {
+    const screen = canvasOf();
     const on = player.transportMode === TRANSPORT_MODES.Cart && !ridePaused && mwViewBenchFirstPerson();
-    if (!on) return bench.draw(ui);
+    if (!on) return bench.draw(screen);
     const tint = fpLightingOn() ? (renderer?.flatLightAt?.() ?? undefined) : undefined;
-    const state = { dt, on, frame: r.frame, standing: !!player.standing, yaw: lookYaw?.() ?? 0, look: lookNow(TRANSPORT_MODES.Horse), tint, armour: fistArmourOf(playerEntity?.equip?.slots), hudOffset: horseOffsetHeight(), walking: !!player.rideWalking };
+    const state = { dt, on, frame: ride.frame, standing: !!player.standing, yaw: lookYaw?.() ?? 0, look: lookNow(TRANSPORT_MODES.Horse), tint, armour: fistArmourOf(playerEntity?.equip?.slots), hudOffset: horseOffsetHeight(), walking: !!player.rideWalking };
     let drew = false;
-    onUiScreen(renderer, ui, () => { drew = bench.draw(ui, state); });   // in the pillarbox, as the ride is
+    onUiScreen(renderer, screen, () => { drew = bench.draw(screen, state); });   // in the pillarbox, as the ride is
     return drew;
   }
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
