@@ -73,7 +73,8 @@ test('AUDIT 68 S31-enhanced-rename-mutates-shared-spell: the enhanced book renam
     assert.equal(mine[0], RRI_SPELLS.candle);
     assert.ok(Object.isFrozen(mine[0]));
     const host = mkEl('div');
-    const book = mountEnhancedSpellbook(host, { spells: () => mine, castCost: () => 5, entity: { magicka: 20 } });
+    // the book is the character's own list, as the host hands it, which the spellEdit act edits
+    const book = mountEnhancedSpellbook(host, { spells: () => mine, castCost: () => 5, entity: { magicka: 20, spells: mine } });
     findAll(host, (n) => n.textContent === 'Rename')[0].onclick();
     const input = findAll(host, (n) => n.tag === 'input')[0];
     const form = findAll(host, (n) => n.tag === 'form')[0];

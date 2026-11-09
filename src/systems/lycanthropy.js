@@ -71,6 +71,7 @@ import { SOUND } from './soundClips.js'; // V4: the transformed attack voices
 import { renownHpOf } from './renownLayer.js'; // AUDIT RENOWN1 GAME-4: the online layer rides above the limiter
 import { endLycanthropyQuests } from './racialQuests.js'; // V2d: the cure's $CUREWER tombstone sweep
 import { localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
+import { curseBookAsked } from './spell/curseBookDoor.js'; // a realm home keeps the book: the curse's spell is the server's act
 
 /** LycanthropyEffect.LycanthropyCurseKey (:33). */
 export const LYCANTHROPY_CURSE_KEY = 'Lycanthropy-Curse';
@@ -209,8 +210,20 @@ export function createLycanthropyCurse(entity, infectionType, { now = 0, rolls =
   // from activeEffects on restore (save.js), never persisted itself
   entity.racialOverride = entry;
   delete entity.racialOverridePending;
-  grantLycanthropySpell(entity);
+  // a curse given back finds its spell in the book already (curseRepair.js); a new one online asks the realm for it
+  if (restore || !curseBookAsked(entity)) grantLycanthropySpell(entity);
   return entry;
+}
+
+/** The werebeast's spell as the book holds it: record 92's copy, its '!' off its name, tagged, at the flat cost. @param {any} record */
+export function lycanthropyBookSpell(record) {
+  const name = String(record.name ?? record.spellName ?? 'Lycanthropy').replace(/^!/, '');
+  return { ...record, name, tag: LYCANTHROPY_SPELL_TAG, custom: true, minimumCastingCost: true };
+}
+/** The werebeast's spells as the book holds them: the one, when its record is loaded. */
+export function lycanthropySpells() {
+  const record = spellRecordOfIndex(LYCANTHROPY_SPELL_ID);
+  return record ? [lycanthropyBookSpell(record)] : [];
 }
 
 /** AssignPlayerLycanthropySpell (PlayerEntity.cs:1143-1170): record
@@ -225,12 +238,11 @@ export function grantLycanthropySpell(entity) {
     console.warn('[lycanthropy] SPELLS.STD 92 unavailable - the free spell is not granted');
     return false;
   }
-  const name = String(record.name ?? record.spellName ?? 'Lycanthropy').replace(/^!/, '');
   entity.spells = entity.spells || [];
   // AUDIT 39: MinimumCastingCost (PlayerEntity.cs:1162) - the morph is
   // a flat 5 spell points, not the 48-84 its MorphSelf effect prices
   // out at through the no-active-components fudge.
-  entity.spells.push({ ...record, name, tag: LYCANTHROPY_SPELL_TAG, custom: true, minimumCastingCost: true });
+  entity.spells.push(lycanthropyBookSpell(record));
   return true;
 }
 
@@ -576,7 +588,8 @@ export function cureLycanthropy(entity, { nowMinutes = 0, advanceMinutes = null,
   // RaiseTime(60) is SIXTY SECONDS - one classic minute, not an hour;
   // a port that read the 60 as minutes would jump the clock 60x
   advanceMinutes?.(1);
-  if (entity.spells) entity.spells = entity.spells.filter((s) => s.tag !== LYCANTHROPY_SPELL_TAG);
+  if (!curseBookAsked(entity) && entity.spells)
+    entity.spells = entity.spells.filter((s) => s.tag !== LYCANTHROPY_SPELL_TAG);
   endLycanthropyQuests();
   return true;
 }

@@ -32,7 +32,7 @@ import { setFirmamentTree, setFirmamentOnline, _resetFirmamentLiveForTests } fro
 import { firmamentAwake, withoutFirmament } from '../../src/systems/firmamentPowers.js';
 import { spellKey } from '../../src/net/gsWire.js';
 import { recordStats, stockSheet } from '../../game-server/src/character.js';
-import { carriedSpell } from '../../game-server/src/spellBook.js';
+import { carriedSpell, heldBook } from '../../game-server/src/spellBook.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { weaponOf } from '../../game-server/src/foes.js';
 import { asSeat, rollAsSeat } from '../../game-server/src/seatRolls.js';
@@ -300,19 +300,20 @@ test('reflect: a reflection lands from a self cast the server judged, in its dur
   assert.equal(foes.spells.reflect(holder, { i: f.i, sp: 8 }, until + 30), true, 'a ring that casts it while held');
 });
 
-test('carried: a made copy of a signature spell is the caster\'s own path\'s, never another path\'s alike', { skip }, async () => {
+test('book: a copy of a signature spell is the caster\'s own path\'s, never another path\'s alike, and no frame carries one', { skip }, async () => {
   const { book } = await room([]);
   const parts = (sp) => ({ m: { rangeType: sp.rangeType, element: sp.element, effects: sp.effects.filter((e) => e.type >= 0) } });
   const aegis = signatureSpell('battlemage');
   const chain = signatureSpell('elementalist');
   const sheet = (arcanePath) => Object.assign(stockSheet(), { arcanePath });
+  const held = (sp, path) => heldBook([JSON.parse(JSON.stringify(sp))], book, sheet(path)).book[0];
   assert.equal(spellKey(aegis), spellKey(chain), 'the two do the same');
-  assert.equal(carriedSpell(parts(aegis), spellKey(aegis), book, sheet('elementalist'))?.path, 'elementalist');
-  assert.equal(carriedSpell(parts(chain), spellKey(chain), book, sheet('battlemage'))?.path, 'battlemage');
-  const plain = carriedSpell(parts(aegis), spellKey(aegis), book, sheet('necromancer'));
+  assert.equal(held(aegis, 'elementalist')?.path, 'elementalist');
+  assert.equal(held(chain, 'battlemage')?.path, 'battlemage');
+  const plain = held(aegis, 'necromancer');
   assert.ok(plain && !plain.path, 'another path\'s caster casts the plain bundle');
-  const bolt = carriedSpell(parts(signatureSpell('shadowcaster')), spellKey(signatureSpell('shadowcaster')), book, sheet('necromancer'));
-  assert.equal(bolt?.path, 'necromancer', 'Shadow Bolt\'s shape is Siphon Life for a Necromancer');
+  assert.equal(held(signatureSpell('shadowcaster'), 'necromancer')?.path, 'necromancer', 'Shadow Bolt\'s shape is Siphon Life for a Necromancer');
+  assert.equal(carriedSpell(parts(aegis), spellKey(aegis), book), null, 'a seat casts a signature spell from its book alone');
 });
 
 test('puppet: a foe\'s spell the player reflects lands nothing on the puppet of a foe the server runs', { skip }, async () => {

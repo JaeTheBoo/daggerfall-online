@@ -4,21 +4,27 @@ import assert from 'node:assert/strict';
 import { SpellbookWindow } from '../../src/ui/spellbookWindow.js';
 import { PORT_SPECS } from '../../src/ui/enhanced/enhancedPorts.js';
 import { SPELLBOOK_TEMPLATE_INDEX } from '../../src/systems/spell/spellMaker.js';
+import { shopPriceDeps, stockEffect, stockOf } from '../spellShop.mjs';   // a sale is the realm's spellBuy act
 
 const fx = (type, subType, o = {}) => ({ type, subType, magnitudeBaseLow: 0, magnitudeBaseHigh: 0, durationBase: 0, chanceBase: 0, ...o });
-function shop(gold = 400) {
+/** The shop, priced by each offer's `cost` - or, `priced`, with the host's price deps over records whose every number
+ *  is the stock's, as a sale (the realm's spellBuy act) prices them. */
+function shop(gold = 400, { priced = false } = {}) {
   const entity = { goldPieces: gold, items: [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX }], spells: [] };
+  const fxOf = priced ? stockEffect : fx;
+  const offered = [
+    { name: 'Shock', index: 30, icon: 16, rangeType: 2, element: 3, cost: 22, effects: [fxOf(4, 0, { magnitudeBaseLow: 3, magnitudeBaseHigh: 12 })] },
+    { name: 'Frostbite', index: 31, icon: 14, rangeType: 1, element: 1, cost: 20, effects: [fxOf(4, 0, { magnitudeBaseLow: 4, magnitudeBaseHigh: 9 }), fxOf(1, 1, { magnitudeBaseLow: 1, magnitudeBaseHigh: 3, durationBase: 2 })] },
+    { name: '!Hidden', index: 32, icon: 0, rangeType: 0, element: 0, cost: 1, effects: [] },
+    { name: 'Levitate', index: 33, icon: 7, rangeType: 0, element: 4, cost: 400, effects: [fxOf(14, 255, { durationBase: 3 })] },
+  ];
   const w = new SpellbookWindow({
     spells: () => entity.spells, entity, castCost: (sp) => sp.cost, buildingQuality: () => 12, shopName: () => 'Mages Guild',
     skills: () => ({ mercantile: 35, personality: 55 }), classicMinutes: () => 0, rows: () => ['ok'],
-    offered: () => [
-      { name: 'Shock', icon: 16, rangeType: 2, element: 3, cost: 22, effects: [fx(4, 0, { magnitudeBaseLow: 3, magnitudeBaseHigh: 12 })] },
-      { name: 'Frostbite', icon: 14, rangeType: 1, element: 1, cost: 20, effects: [fx(4, 0, { magnitudeBaseLow: 4, magnitudeBaseHigh: 9 }), fx(1, 1, { magnitudeBaseLow: 1, magnitudeBaseHigh: 3, durationBase: 2 })] },
-      { name: '!Hidden', icon: 0, rangeType: 0, element: 0, cost: 1, effects: [] },
-      { name: 'Levitate', icon: 7, rangeType: 0, element: 4, cost: 400, effects: [fx(14, 255, { durationBase: 3 })] },
-    ],
+    offered: () => offered,
+    ...(priced ? shopPriceDeps(entity) : {}),
   }, { buyMode: true });
-  return { w, entity };
+  return { w, entity, offered };
 }
 const find = (blocks, pred) => {
   for (const b of blocks ?? []) {
@@ -46,7 +52,8 @@ test('SHOP-PLUS: the shelf is the offer, sorted, the internal spells gone, each 
 });
 
 test('SHOP-PLUS: choosing a row selects it; the chosen spell says its effects with their numbers; Buy is the window\'s own', () => {
-  const { w, entity } = shop();
+  const { w, entity, offered } = shop(5000, { priced: true });
+  const unload = stockOf(offered);
   let v = PORT_SPECS.spellShop.view(w);
   find(v.blocks, (b) => b.type === 'rows' && b.key === 'offer').items[0].act();
   v = PORT_SPECS.spellShop.view(w);
@@ -61,7 +68,8 @@ test('SHOP-PLUS: choosing a row selects it; the chosen spell says its effects wi
   v.foot[0].act();
   assert.equal(w.top, 'trade', 'the haggle line and its Yes/No, as the classic Buy opens them');
   w.confirmTrade(true);
+  unload();
   assert.deepEqual(entity.spells.map((s) => s.name), ['Frostbite']);
-  assert.equal(entity.goldPieces, 400 - price);
+  assert.equal(entity.goldPieces, 5000 - price);
   assert.equal(w.done, true);
 });

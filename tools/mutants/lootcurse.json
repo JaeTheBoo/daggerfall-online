@@ -50,7 +50,7 @@
     "tests": [
       "test/systems/curse_persist.test.js"
     ],
-    "old": "  repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });\n",
+    "old": "  if (repairCurses) repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });",
     "new": ""
   },
   {

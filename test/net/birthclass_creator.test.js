@@ -2,11 +2,15 @@
 // (ui/chargen.js ChargenFlow): each stock class with each race, the class questions, the class builder through its own
 // windows (every pick of every kind, the picks that write over each other, every hit point value, attributes at their
 // bounds and the hidden pool reset, the import door), every roll, spread, reroll and a roll loaded under another
-// class, and a Project Legacy heir's roll and blood. Each character is saved as the game saves one, and the law
-// refuses none. A class the builder itself refuses (its dagger past the bounds) the law refuses too.
+// class, and a Project Legacy heir's roll and blood. Each character is saved as the game saves one online, its
+// spellbook the one creation hands (src/net/realm/birthBook.js), and neither law refuses it. A class the builder itself
+// refuses (its dagger past the bounds) the law refuses too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js';
+import { birthBookRefusal } from '../../src/net/realm/birthBook.js';
+import { applyCreationExtras } from '../../src/systems/chargenSession.js';
+import { installRoleplayRealismModules } from '../../src/systems/roleplayRealismItems/rriInstall.js';
 import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
 import { ChargenFlow } from '../../src/ui/chargen.js';
 import { applyCharacter, rollStats, spendPoolLowest, STAT_KEYS_ORDER } from '../../src/systems/chargen.js';
@@ -23,20 +27,41 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { bornValues, familyRng } from '../../src/systems/legacy/family.js';
 import { BLOOD_MAX } from '../../src/systems/legacy/legacyLaw.js';
-import { SKILL_COUNT } from '../../src/systems/skills.js';
+import { SKILL_COUNT, SKILLS } from '../../src/systems/skills.js';
 
 const CAREERS = STOCK_CAREERS.map((c) => ({ name: c.name, career: JSON.parse(JSON.stringify(c)) }));
 const CUSTOM_ROW = CAREERS.length;
 const pick = (rand, n) => Math.floor(rand() * n);
+/** A stand-in for each SPELLS.STD record the mod's spellbook may hand out at creation. */
+const STOCK = new Map(
+  [1, 2, 38, 44, 94, 97].map((index) => [
+    index,
+    { index, name: `Stock ${index}`, icon: 1, rangeType: 0, element: 4, cost: 10, effects: [{ type: 10, subType: 8 }] },
+  ]),
+);
+installRoleplayRealismModules();
 
-/** The character the flow made, saved as the game saves a new one online: applyCharacter, the online leveling, the
- *  save's own snapshot. */
+/** Runs `fn` on an online page, where creation hands the mod's spellbook. */
+function online(fn) {
+  const was = globalThis.location;
+  globalThis.location = { search: '?online=1' };
+  try {
+    return fn();
+  } finally {
+    globalThis.location = was;
+  }
+}
+
+/** The character the flow made, saved as the game saves a new one online: applyCharacter, creation's book and kit
+ *  (applyCreationExtras), the online leveling, the save's own snapshot. */
 function savedAs(f, { race = 0, stats = f.stats } = {}) {
   const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
   const r = RACE_TEMPLATES[race];
   applyCharacter(entity, f.career, f.classIndex, {
     name: 'Newborn', race: r.key, raceId: r.id, stats: { ...stats }, skills: new Array(SKILL_COUNT).fill(3),
   });
+  const made = { careerIndex: f.classIndex, career: f.career, isCustom: f.isCustom };
+  online(() => applyCreationExtras(entity, made, STOCK, { rolls: () => 0.5 }));
   initVirtueLeveling(entity, newCharacterLevelingSystem(undefined, { online: true }));
   return JSON.parse(JSON.stringify(snapshotPlayer(entity)));
 }
@@ -66,7 +91,11 @@ function rollAndSpread(f, rand, { reroll = 0 } = {}) {
   }
 }
 
-const lawful = (save, why) => assert.equal(birthClassRefusal(save), null, why);
+/** The class law and the book law both take the save. */
+const lawful = (save, why) => {
+  assert.equal(birthClassRefusal(save), null, why);
+  assert.equal(birthBookRefusal(save), null, why);
+};
 
 /** A builder open on the Custom row, with a name and twelve skills (the dice's, when given). */
 function builder(rand = null, careers = CAREERS) {
@@ -110,8 +139,9 @@ const setHp = (f, hp) => {
 const ctrlU = (f) => f.input('char:u', { key: 'u', ctrlKey: true });
 const leftBuilder = (f) => f.state !== 'customClass';
 
-test('each stock class with each race, rolled, spread and rerolled, is lawful', () => {
+test('each stock class with each race, rolled, spread and rerolled, is lawful, its book among them', () => {
   const rand = familyRng(1);
+  let books = 0;
   for (let race = 0; race < RACE_TEMPLATES.length; race++) {
     for (let i = 0; i < CAREERS.length; i++) {
       const f = new ChargenFlow(CAREERS, rand);
@@ -121,9 +151,12 @@ test('each stock class with each race, rolled, spread and rerolled, is lawful', 
       f.useClass();
       assert.equal(f.classIndex, i);
       rollAndSpread(f, rand, { reroll: pick(rand, 3) });
-      lawful(savedAs(f, { race }), `${RACE_TEMPLATES[race].key} ${CAREERS[i].name}`);
+      const save = savedAs(f, { race });
+      lawful(save, `${RACE_TEMPLATES[race].key} ${CAREERS[i].name}`);
+      if (save.spells.length) books++;
     }
   }
+  assert.equal(books, 7 * RACE_TEMPLATES.length, 'the seven classes with a school among their six start with a book');
 });
 
 test('a class the questions pick is lawful', () => {
@@ -368,6 +401,7 @@ test('a roll saved under one class and loaded under another (the stats screen\'s
 test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood are lawful for a born heir alone", () => {
   const rand = familyRng(12);
   const blood = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, BLOOD_MAX]));
+  const highBorn = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, 80]));   // a parent whose stats hand down that blood
   for (let i = 0; i < CAREERS.length; i++) {
     const f = new ChargenFlow(CAREERS, rand);
     f.state = 'class';
@@ -377,8 +411,9 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
     spendPoolLowest(stats, STAT_KEYS_ORDER, bonusPool);
     const values = bornValues({ blood, hearth: {} }, { stats, skills: new Array(SKILL_COUNT).fill(3) });
     const save = savedAs(f, { stats: values.stats });
-    const parent = { career: structuredClone(save.career), careerIndex: i, stats: save.stats };
+    const parent = { career: structuredClone(save.career), careerIndex: i, stats: highBorn };
     assert.equal(birthClassRefusal(save, { heir: parent }), null, CAREERS[i].name);
+    assert.equal(birthBookRefusal(save), null, CAREERS[i].name);
   }
   // the heir of a custom class, its skills swapped
   const f = builder();
@@ -389,7 +424,12 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
   const g = { ...f, career, classIndex: 9, stats: f.stats };
   f._enterStats();
   const save = savedAs({ ...g, stats: f.stats });
-  const parent = { career: structuredClone(save.career), careerIndex: 9, stats: save.stats };
+  const parent = { career: structuredClone(save.career), careerIndex: 9, stats: highBorn };
   assert.equal(birthClassRefusal(save, { heir: parent }), null, 'an inherited custom class');
+  assert.equal(birthBookRefusal(save), null, 'and its book');
+  // an heir whose swapped six hold a school starts with the school's book, which the law takes
+  const schooled = savedAs({ ...g, career: { ...career, majorSkills: [SKILLS.Thaumaturgy, 31, 32] }, stats: f.stats });
+  assert.deepEqual(schooled.spells, [2], 'Buoyancy, for Thaumaturgy among the major skills');
+  assert.equal(birthBookRefusal(schooled), null, 'a schooled heir\'s book');
   assert.equal(birthClassRefusal(save), 'class', 'and no one else carries a swapped class');
 });

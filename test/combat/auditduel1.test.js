@@ -181,7 +181,7 @@ test('AUDIT DUEL1 B2 + B4 + C1 + D2 + D5 the hosts by source: a swing bashes no 
   assert.match(wm, /function attemptExteriorDoorBash\(eye, dir\) \{\n\s+if \(mode !== 'exterior'\) return false;\n(?:\s+\/\/.*\n)+\s+if \(host\.duelHolds\?\.\(\)\) return false;/, 'B2: the bash is refused before any door is picked');
   const sv = rd('src/systems/save/save.js');
   assert.match(sv, /snap\.activeEffects = \(entity\.activeEffects \?\? \[\]\)\.filter\(\(a\) => !a\.heldItem && !a\.bundleDuel\)/, 'B4: not saved');
-  assert.match(sv, /entity\.activeEffects = \(snap\.activeEffects \?\? \[\]\)\.filter\(\(a\) => !a\.heldItem && !a\.bundleDuel\)/, 'B4: not restored from an older save');
+  assert.match(sv, /entity\.activeEffects = recordsOf\(snap\.activeEffects\)\.filter\(\(a\) => !a\.heldItem && !a\.bundleDuel\)/, 'B4: not restored from an older save');
   const w = hostText('src/scenes/world.js');
   assert.match(w, /if \(online && isCellRoom\(online\.room\) && \(duelMgr\.live\?\.s \?\? null\) !== _duelRingSaid\) _foesFullAt = -Infinity;/, 'C1');
   // D2: PIN MOVED (INT8): THE FULL HEAL - Mac's "both are fully healed on duel end" - stood because a duel's blows
