@@ -3718,7 +3718,8 @@ export function createFpArm() {
   // _drawWeaponGlows 'hands') while the fists are up: drawn, empty (AUDIT C4: a swap done, no sheet held up before the
   // first person), no spell in them, not on the stone
   let handGlowSpec = null;
-  const handGlowShown = () => (handGlowSpec && !climbHands && !(sheathed && viewMode === 'first') && !spellStance() && wornWeaponKey === EMPTY_HAND_KEY && !(viewMode === 'first' && held) ? handGlowSpec : null);   // WRAPS-AWAY: put away, the body's hands still glow
+  // the wolf's claws stay in shot put away, so they keep it there too
+  const handGlowShown = () => (handGlowSpec && !climbHands && !(sheathed && viewMode === 'first' && !built?.werewolf) && !spellStance() && wornWeaponKey === EMPTY_HAND_KEY && !(viewMode === 'first' && held) ? handGlowSpec : null);   // WRAPS-AWAY: put away, the body's hands still glow
   let torchState = null;
   let torchSource = null;
   let torchGroup = null;
@@ -5286,7 +5287,9 @@ export function createFpArm() {
         // the rig's own rebuild carried over - `offWeapon`), or binds it at the next frame's door
         offKey = res && res.ok && !res.werewolf && opts && opts.offWeapon ? fpWeaponKey(opts.offWeapon, false) : null;
         strikeSides.clear(); mirrorCarry.first = {}; mirrorCarry.third = {};
-        wornWeaponKey = fpWeaponKey(opts && opts.weapon, false);   // WEAPON-GLOW1 (AUDIT NET-1): the hand the mesh holds
+        // WEAPON-GLOW1 (AUDIT NET-1): the hand the mesh holds - the wolf's the empty hand (its claws), whatever weapon the
+        // person's opts keep for the way back (the wolf's hands took no glow when the person had held one)
+        wornWeaponKey = res && res.ok && res.werewolf ? EMPTY_HAND_KEY : fpWeaponKey(opts && opts.weapon, false);
         wornEquipKey = wornEquipKeyOf(opts && opts.armor);
         lastBuildOpts = opts ? { ...opts } : null;
         buildDeps = (opts && opts.deps) || null;
