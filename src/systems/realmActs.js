@@ -25,11 +25,10 @@ import { ownMinutes } from './worldTick.js';
 
 /** @typedef {{ ok: boolean, text: string, why?: string | null }} ActAnswer */
 
-/** Why a raise would be refused now: no character yet, or a gate shut on the page's clock or the held one's told wait. */
+/** Why a raise would be refused now: no character yet, or a gate shut on the page's clock. One the held clock shuts is
+ *  still asked: the home keeps its uses for the next raise. */
 const raiseRefusal = (/** @type {any} */ entity) =>
-  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 || heldWaitMs('raise') > 0
-    ? refusedText()
-    : null;
+  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 ? refusedText() : null;
 
 /** Why each act's rule would refuse now, or null: the rule's own check, which changes nothing. */
 export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: any) => string | null>>} */ (

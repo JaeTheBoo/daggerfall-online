@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
-import { Character, gsEvDoor, _resetHomeKey } from '../../server/src/characterHome.js';
+import { Character, gsEvDoor, _resetHomeKey, RESTART_ROOM_MS } from '../../server/src/characterHome.js';
 import { framesOf, HOME_STAMP_FIELD, HOME_LINGER_MS } from '../../src/net/realm/charHome.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 import { SKILLS, tallySkill } from '../../src/systems/skills.js';
@@ -19,7 +19,8 @@ import {
   applyChange, placeChange, usesAfter, changeValid, weighedAlike, movedBy, changesAfter, toldOf, USES_CLAMP, SKILL_PASS, SKILL_TOP, TOLD_MAX,
 } from '../../src/net/realm/homeChange.js';
 import { standService } from '../accountDb.mjs';
-import { freshSave, recordOf } from '../realmSeat.mjs';
+import { freshSave, recordOf, layRecord } from '../realmSeat.mjs';
+import { ONLINE_CHECKPOINT_MS } from '../../src/systems/online/onlineCheckpoint.js';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-change-pins';
@@ -497,7 +498,7 @@ test("home changes: an act's uses go as a change on the save as it stands, after
 
 const heldSeconds = (save) => heldOf(save.held)?.seconds ?? 0;
 
-test("home practice: a checkpoint takes the rise of the page's practice within the pace, and a count sent twice claims nothing twice (mutants: no claim; the claim past its pace)", async () => {
+test("home practice: a checkpoint takes the rise of the page's practice within the time since the last, and a count sent twice claims nothing twice (mutants: no claim; the claim past its pace)", async () => {
   const { player, hello, ck } = await stood();
   const a = await player('Aldric');
   const { home, ws } = await hello(a);
@@ -510,15 +511,16 @@ test("home practice: a checkpoint takes the rise of the page's practice within t
   assert.deepEqual(heldOf(kept.held)?.pr?.seen, { [RUN]: 200 });
   await ck(home, ws, 2, pageSave(a, base + 200, 0, { practice: { [RUN]: 200 } }));
   assert.equal(runUses(JSON.parse(home.held.save)), base + 200, 'the same count again');
-  // a forged count is cut to four runs a second held, and the page is told the rest is not its own
+  // a forged count is cut to four runs a second since the last checkpoint, and the page is told the rest is not its own
+  skew += 30_000;
   await ck(home, ws, 3, pageSave(a, base + 50_200, 0, { practice: { [RUN]: 50_200 } }));
   kept = JSON.parse(home.held.save);
-  const most = 4 * heldSeconds(kept);
-  assert.equal(runUses(kept), base + most);
-  assert.deepEqual(ws.all('ckd').at(-1).own?.d, { [RUN]: most - 50_200 });
+  assert.equal(heldSeconds(kept), 90);
+  assert.equal(runUses(kept), base + 200 + 120);
+  assert.deepEqual(ws.all('ckd').at(-1).own?.d, { [RUN]: 320 - 50_200 });
 });
 
-test('home practice: while a seat holds the character in a served room, the claims of what the game server counts wait, and the climb goes (mutants: seated claims taken)', async () => {
+test('home practice: a seat in a served room puts no claim off: what the page claims there is taken within the pace as it comes, and the seated time is not claimed again after the leave (mutants: seated claims wait)', async () => {
   const { env, player, hello, ck, post } = await stood();
   env.GAME_SERVER_FOES = 'wss://gs.example';
   const a = await player('Aldric');
@@ -528,17 +530,18 @@ test('home practice: while a seat holds the character in a served room, the clai
   const seat = 'aa00aa00aa00aa00';
   await post([{ s: 1, ci: a.character, k: 'join', n: seat }]);
   skew += 60_000;
+  // a buffed run the page sent free, which the game server never steps, and a climb it counts none of
   const save = pageSave(a, base + 100, 0, { practice: { [RUN]: 100, [CLIMB]: 50 } });
   save.skillUses[CLIMB] = 50;
   await ck(home, ws, 1, save);
   let kept = JSON.parse(home.held.save);
-  assert.equal(runUses(kept), base, 'the run waits');
-  assert.equal(kept.skillUses[CLIMB], 50, 'the game server counts no climb');
+  assert.equal(runUses(kept), base + 100, 'the run is taken while seated');
+  assert.equal(kept.skillUses[CLIMB], 50);
   await post([{ s: 2, ci: a.character, k: 'leave', n: seat }]);
-  await ck(home, ws, 2, save);
+  skew += 1000;
+  await ck(home, ws, 2, pageSave(a, base + 20_000, 0, { practice: { [RUN]: 20_000, [CLIMB]: 50 } }));
   kept = JSON.parse(home.held.save);
-  assert.equal(runUses(kept), base + 100, 'taken once the seat left');
-  assert.equal(kept.skillUses[CLIMB], 50, 'and the climb once');
+  assert.equal(runUses(kept), base + 104, 'after the leave, only the second since');
 });
 
 test("home practice: the game server's uses spend the pace when they fold, so a claim beside them takes only what is left (mutants: the checkpoint spends nothing)", async () => {
@@ -559,7 +562,125 @@ test("home practice: the game server's uses a let-go folds spend the pace too (m
   const a = await player('Aldric');
   const { home, ws } = await hello(a);
   await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character }), 0);
+  skew += 5_000;
   await post([useEv(1, a.character, 6)]);
   await leave(home, ws);
   assert.equal(heldOf(recordOf(S.env, a.character).held)?.pr?.r, 6 * 250, "six runs of the server's: a second and a half");
+});
+
+const JUMP = SKILLS.Jumping;
+const jumpUses = (save) => save?.skillUses?.[JUMP] ?? 0;
+
+test("home practice: two held hours of checkpoints that claim nothing bank nothing: a claim after them takes the second since the last and the jump's own bank (mutants: the floor)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  const jumps = jumpUses(ws.ready());
+  for (let n = 1; n <= 12; n++) {
+    skew += 600_000;
+    await ck(home, ws, n, pageSave(a, base));
+  }
+  assert.equal(heldSeconds(JSON.parse(home.held.save)), 7200);
+  skew += 1000;
+  const save = pageSave(a, base, 0, { practice: { [JUMP]: 1_000_000 } });
+  save.skillUses[JUMP] = jumps + 1_000_000;
+  await ck(home, ws, 13, save);
+  assert.equal(jumpUses(JSON.parse(home.held.save)) - jumps, 4, 'a second of jumps and the two banked');
+});
+
+test('home practice: a record the pace never saw starts its pace at the checkout, so none of its held life is room (mutants: the start at hello)', async () => {
+  const { S, player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const laid = freshSave({
+    name: 'Aldric',
+    characterId: a.character,
+    held: { minutes: 72_000, seconds: 360_000, raise: null, train: null, night: null },
+  });
+  layRecord(S.env, a.character, laid);
+  const { home, ws } = await hello(a);
+  const jumps = jumpUses(ws.ready());
+  skew += 1000;
+  const save = pageSave(a, runUses(ws.ready()), 0, { practice: { [JUMP]: 10_000_000 } });
+  save.skillUses[JUMP] = jumps + 10_000_000;
+  await ck(home, ws, 1, save);
+  assert.equal(jumpUses(JSON.parse(home.held.save)) - jumps, 4, 'a second of jumps and the two banked');
+});
+
+test('home practice: an honest page at full pace counts in full, between checkpoints and across a dropped socket (mutants: the floor past the checkpoint)', async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const first = await hello(a);
+  const { home } = first;
+  let { ws } = first;
+  const base = runUses(ws.ready());
+  skew += 300_000;
+  await ck(home, ws, 1, pageSave(a, base + 1200, 0, { practice: { [RUN]: 1200 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 1200);
+  // running on: the socket drops at 450 s, the page is back 20 s later, and checkpoints at 600 s
+  skew += 150_000;
+  await home.webSocketClose(ws);
+  ws.closed = { code: 1006 };
+  skew += 19_000;
+  ({ ws } = await hello(a, { ca: 0 }));
+  skew += 130_000;
+  await ck(home, ws, 2, pageSave(a, base + 2400, 0, { practice: { [RUN]: 2400 } }));
+  const kept = JSON.parse(home.held.save);
+  assert.equal(heldSeconds(kept), 600);
+  assert.equal(runUses(kept), base + 2400, 'every run the page made');
+});
+
+test("home practice: a restart gives the pace back the time it could not hold, at most a checkpoint's period and the wait (mutants: the room a restart lost)", async () => {
+  assert.equal(RESTART_ROOM_MS, ONLINE_CHECKPOINT_MS + HOME_LINGER_MS);
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const first = await hello(a);
+  const base = runUses(first.ws.ready());
+  skew += 300_000;
+  await ck(first.home, first.ws, 1, pageSave(a, base + 1200, 0, { practice: { [RUN]: 1200 } }));
+  // four minutes on, a deploy stops the home: the socket goes with it, and no close reaches the home
+  skew += 239_000;
+  first.ws.closed = { code: 1006 };
+  const { home, ws } = await hello(a, { ca: 0, restart: true });
+  skew += 60_000;
+  await ck(home, ws, 2, pageSave(a, base + 2400, 0, { practice: { [RUN]: 2400 } }));
+  const kept = JSON.parse(home.held.save);
+  assert.equal(heldSeconds(kept), 360, 'the clock holds none of the four minutes');
+  assert.equal(runUses(kept), base + 2400, 'and the pace takes every run');
+});
+
+test("home practice: a pupil the relay vouches for goes at the pupil's pace, until the state says no mentor (mutants: the pupil unread)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await home._relayed([{ ci: a.character, k: 'pupil', pl: 1, ml: 20 }]);
+  skew += 60_000;
+  await ck(home, ws, 1, pageSave(a, base + 288, 0, { practice: { [RUN]: 288 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 288, "a minute's runs at the pupil's factor");
+  await home._relayed([{ ci: a.character, k: 'pupil', pl: 1, ml: 0 }]);
+  skew += 60_000;
+  await ck(home, ws, 2, pageSave(a, base + 288 + 288, 0, { practice: { [RUN]: 576 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 288 + 240, 'and the plain pace with no mentor');
+});
+
+test('home folds: with nothing waiting and the clock as the save holds it, a fold reads no save (mutants: the parse)', async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  skew += 10_000;
+  await ck(home, ws, 1, pageSave(a, runUses(ws.ready())));
+  const parse = JSON.parse;
+  let n = 0;
+  JSON.parse = (...args) => {
+    n++;
+    return parse(...args);
+  };
+  try {
+    assert.equal(home._folded(home.held), null);
+    assert.equal(home._folded(home.held, true), null);
+  } finally {
+    JSON.parse = parse;
+  }
+  assert.equal(n, 0);
 });

@@ -99,15 +99,24 @@ slot differ from the home's at a checkpoint, the difference is told back as a ch
 
 **Practice and its pace** (`src/net/realm/practicePace.js`, `src/systems/practiceDoor.js`). Through a home, each use
 the page tallies of a motion skill also counts in `practice`, a count that never falls. At a checkpoint the home takes
-the rise since it last looked, as far as each skill's timer allows on the held clock, and gives up the rest. The
+the rise since its last take, as far as each skill's timer allows, and the rest waits for time of its own. The
 timers are a run's quarter second, a swim's and a Stealth check's game minute, a climb's slip check, and a jump's air
-time with two banked. A body runs, swims or climbs one at a time, and a run may jump. Stealth runs beside them, and
-past 100 a mastered Stealth takes the spam counter's law. The game server's uses spend the same pace when they fold,
-and a raise spends the pace of each skill it reset. The pace is the rule's own timer: an honest page reaches it and
-never passes it.
+time. A body runs, swims or climbs one at a time, and a run may jump. Stealth runs beside them, and past 100 a
+mastered Stealth takes the spam counter's law. The pace is the rule's own timer: an honest page reaches it and never
+passes it.
+
+**The room.** Each skill's lane may spend the held time since the last checkpoint the home took, and the skill's own
+bank: a jump's two, two uses of a mastered run, swim or climb (`MOVE_CREDIT_CAP`), and a mastered Stealth's free six
+(the spam counter's own cap). Each checkpoint moves every lane up to its time, so held time no claim spent is gone,
+and idle play banks nothing. A record the pace never saw starts at the checkout, with no room. The game server's uses
+spend the same lanes when they fold, held to the time held, so a run in water starves no other lane. A raise and a
+mastery spend the lane of each skill they reset.
 
 **In a served room** the game server counts Running, Swimming, Jumping and Stealth, so there the page tallies none of
-them, and while a seat holds the character their claims wait. The climb is not served, so its claims go on.
+them, save the motion of a batch it sends free. The game server never steps such a batch, as under a buff it does not
+model (`src/scenes/gsShadowHost.js` `unmodelled`). The page claims that run, swim and jump within each skill's pace,
+as outside served rooms. Stealth there is the server's alone. The climb is not served, so its claims go on. A seat
+puts no claim off.
 
 **The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
 on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
@@ -122,6 +131,11 @@ kept session or lesson stamps training's, adds 180 minutes for its three hours, 
 gate that is shut answers `soon`, with the waits. A session's and a lesson's roll is seeded by the home: an HMAC of the
 act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
 page sends. So waiting, moving a clock or practising rolls nothing again.
+
+**An owed raise.** A raise the held gate shuts keeps the uses each skill held then (`held.ro`). The next raise kept
+first runs a pass on those uses, or fewer where a skill holds fewer now, then its own pass on the uses since
+(`skillActs.js` `owedPass`). So a point a rest or a journey made is not lost to the wait. The home writes `ro` over
+any the page sends (`homeActs.js` `actArgs`).
 
 **On the page.** A rest's end or a journey's arrival asks the raise (`src/systems/raiseAct.js`). The page shows what
 the answer moved in the pass's order: each raise, a milestone past 100 or a primary's mastery on 100, then the
@@ -170,7 +184,7 @@ numbers start again with it.
 
 | Act | Arguments | Server fields it moves | Rule |
 | --- | --- | --- | --- |
-| `master` | `id`, a skill's slot | `masteredSkills` | `masterSkill` |
+| `master` | `id`, a skill's slot | `masteredSkills`, and the slot's uses, which it drops | `masterSkill` |
 | `arcanePath` | `id`, a path's id | `arcanePath` | `choosePath` |
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
@@ -181,9 +195,9 @@ numbers start again with it.
 | `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells`, `lastMadeIndex` | `makeSpell` |
 | `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
 | `curseSpells` | none | `spells` | `curseSpells` |
-| `raise` | none | the skills, their uses and progress, `lastSkillCheckTime` and the current level-up sum | `raiseRule` |
-| `train` | `g`, a hall's key; `k`, a skill's slot; `r`, the home's seed | `skillUses`, `timeOfLastSkillTraining` | `trainRule` |
-| `lesson` | `k`, a skill's slot; `r`, the home's seed | `skillUses` | `lessonRule` |
+| `raise` | `o`, the home's owed uses | the skills, their uses and progress, `lastSkillCheckTime` and the current level-up sum | `raiseRule` |
+| `train` | `g`, a hall's key; `k`, a skill's slot; `r`, the home's seed; `u`, the home's mentor level | `skillUses`, `timeOfLastSkillTraining` | `trainRule` |
+| `lesson` | `k`, a skill's slot; `r`, the home's seed; `u`, the home's mentor level | `skillUses` | `lessonRule` |
 
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
 minute a character, in frames of 512 characters at most. It holds one act at a time, from its check until its answer
@@ -466,7 +480,9 @@ party the relay names change. With no relay (`GS_HOME_URL`, `GS_PASS_KEY`), no s
 **The pupil state** goes to the home only when it changes. Each ask says the state the seat's home took last, as the
 relay's answer named it. The relay writes the home only when the state it verifies differs, and names it in its
 answer once the home has taken it. A home also stores nothing for a state it holds already (`ownSeats.js`
-`pupilHeld`).
+`pupilHeld`). While the state it took names a mentor, the home paces the pupil's practice below 100 at the pupil's
+factor, and a session and a lesson carry the mentor's level to the judge (`u`). The page's word on a mentor is never
+read.
 
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
@@ -819,12 +835,20 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A run stops on a climb.** A climb begun at a run counts the climb alone, where DFU tallies both: one body lane.
 - **A journey's swim** counts its real minutes, as its run does, not each game minute the journey passes.
 - **Training's price is the page's word** until gold moves to the server, so a session pays page gold.
-- **A pupil's plain rate.** The home holds no party, so a pupil's paced practice, sessions and lessons count at the
-  plain rate, without the mentor's factor of 1.2.
+- **A pupil outside a served room** practises, trains and takes a lesson at the plain rate, without the mentor's
+  factor of 1.2: the relay vouches for a mentor only where the game server stands both seats.
+- **A mastered motion skill's claims** count whole uses at the pace, where past 100 the page's rule counts only the
+  ground the body covered (`skillSoftcap.js`). A page that claims steadily while it stands still earns a runner's
+  uses. In a served room the game server counts by the ground.
+- **The page's word on the foe, the water and the wall.** A Stealth claim needs no foe near, a swim no water and a
+  climb no wall: the home reads only the pace.
+- **Guild membership for `train`** is the page's word until guilds move to the server.
+- **A quest's foes give no Stealth in a served room.** The game server counts Stealth only against the foes it stands,
+  and it stands none of a quest's, while the page tallies no Stealth there.
 - **A quest's lesson shares training's gate** and its three hours, where DFU's TrainPc has no wait. It is owed in the
   save while the gate is shut, so none is lost.
-- **Remote training is free until gold moves.** A lesson asks no hall and pays nothing, so a page may ask one each
-  twelve held hours.
+- **Remote training is free until gold moves.** A lesson asks no hall, pays nothing and has no training cap, so a
+  page may ask one each twelve held hours.
 - **A newborn's uses** may hold what its first minutes gave before the first save, at their pace, where DFU starts at
   0.
 
@@ -838,8 +862,12 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   45's level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays
   until the last skill moves (Mac).
 - **A raise reads the page's uses of its thirty slots.** The judge's pass weighs them as the checkpoint said.
-- **Idle time on the held clock is practice room.** A page that stood still may claim its pace's worth of motion
-  later, up to the time it held. The climb's timer is its slip check, about three times a steady climb.
+- **The climb's timer is its slip check**, about three times a steady climb, so a page at the climb's pace earns
+  that much more.
+- **A restart** gives the pace back the time the home could not hold, at most `RESTART_ROOM_MS` (a checkpoint's
+  period and the wait after a drop). The held clock gains none of it, so the held gates open that much later.
+- **A seat with no leave**, as when its game server dies, keeps its pupil state at the home until the relay sends
+  another.
 - **Practice made while the socket is down** counts only as far as the held clock ran, which is 30 seconds past a
   drop.
 - **The skill screen** reads the save's six hours and the told held wait apart, so it can say a raise is open that the

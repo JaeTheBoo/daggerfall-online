@@ -51,16 +51,39 @@ const sessionTally = (k, roll) => (10 + Math.floor(roll() * 11)) * (SKILL_ADVANC
 
 /**
  * The raise: DFU's pass on the character's clock, which needs more than six hours since the last. The level-up stays
- * its own act, so the pass never spends a level here, and only the classic leveling is played online.
- * @param {any} entity
+ * its own act, so the pass never spends a level here, and only the classic leveling is played online. The uses a
+ * pass the held clock refused would have read (`a.o`, the home's) pass first, as that pass would have, and the pass
+ * then weighs only the uses gained since.
+ * @param {any} entity @param {any} [a]
  */
-export function raiseRule(entity) {
+export function raiseRule(entity, a = {}) {
   const minutes = minutesOf(entity);
   if (!entity.chargenDone || usesVirtueLeveling(entity) || skillCheckWait(entity, minutes) > 0) return refused();
   // an act's lists go whole, and a save that never passed 100 holds no progress yet: the pass's own start for it
   if (!Array.isArray(entity.skillProgress)) entity.skillProgress = new Array(entity.skillUses?.length ?? 35).fill(0);
+  if (Array.isArray(a?.o)) owedPass(entity, a.o, minutes);
   raiseSkills(entity, minutes, () => 0, () => {});
   return { ok: true, text: '' };
+}
+
+/**
+ * The pass a refused raise owes: each skill weighs the uses it held then (`owed`), or fewer if it holds fewer now, and
+ * gets back what it gained since. The check's stamp is left for the pass that follows.
+ * @param {any} entity @param {number[]} owed @param {number} minutes
+ */
+function owedPass(entity, owed, minutes) {
+  const uses = entity.skillUses;
+  const gained = uses.map((/** @type {number} */ n, /** @type {number} */ i) => Math.max(0, n - (owed[i] ?? 0)));
+  for (let i = 0; i < uses.length; i++) uses[i] = Math.min(uses[i], owed[i] ?? 0);
+  const stamp = entity.lastSkillCheckTime;
+  raiseSkills(
+    entity,
+    minutes,
+    () => 0,
+    () => {},
+  );
+  entity.lastSkillCheckTime = stamp;
+  for (let i = 0; i < uses.length; i++) uses[i] += gained[i];
 }
 
 /**
@@ -70,9 +93,15 @@ export function raiseRule(entity) {
 export function trainRule(entity, a) {
   if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity))) return refused();
   const { tally } = trainSkill(entity, a.k, minutesOf(entity), seededRolls(`train:${a.r}`));
+  pupilOf(entity, a);
   tallySkill(entity, a.k, tally);
   return { ok: true, text: '' };
 }
+
+/** A pupil's session: the mentor the home's relay vouched for (`a.u`) stands by the tally (skills.js pupilUses). */
+const pupilOf = (/** @type {any} */ entity, /** @type {any} */ a) => {
+  if (Number.isSafeInteger(a?.u) && a.u > 0) entity._pupil = { mentor: a.u };
+};
 
 /**
  * A quest's lesson (`a.k`), on the home's roll: a session's tally with no cap and no hall. It stamps no training mark
@@ -81,6 +110,7 @@ export function trainRule(entity, a) {
  */
 export function lessonRule(entity, a) {
   if (!sessionSeed(a.r)) return refused();
+  pupilOf(entity, a);
   tallySkill(entity, a.k, sessionTally(a.k, seededRolls(`lesson:${a.r}`)));
   return { ok: true, text: '' };
 }

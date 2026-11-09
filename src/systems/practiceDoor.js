@@ -2,13 +2,16 @@
 // The page's door for the skills the server holds (net/realm/practicePace.js). While a realm character plays through
 // its home, each use the page tallies of one is counted in its `practice`, a count that never falls, and the home takes
 // the rise at a checkpoint as far as the skill's pace allows. In a room the game server runs, the server counts
-// Running, Swimming, Jumping and Stealth itself and its changes bring them, so there the page tallies none of them.
-import { PACED, SERVED_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
+// Running, Swimming, Jumping and Stealth itself and its changes bring them, so there the page tallies none of them,
+// save the motion of a batch the page sends free, which the server never steps.
+import { PACED, SERVED_COUNTS, FREE_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
 
 /** Whether a realm character plays through its home (realmHomeHost.js). */
 let homed = false;
 /** @type {() => boolean} whether the game server runs the room the page stands in (gsFoesHost.js) */
 let served = () => false;
+/** @type {() => boolean} whether the page's motion now goes in a batch the game server does not step (gsShadowHost.js) */
+let free = () => false;
 
 /** The realm host's door: a home's session plays the character, or none does. @param {boolean} on */
 export function setPracticeHome(on) {
@@ -19,8 +22,14 @@ export function setPracticeServed(fn) {
   served = typeof fn === 'function' ? fn : () => false;
 }
 
+/** The shadow's door: whether the motion now goes free, or null for never. @param {(() => boolean) | null} fn */
+export function setPracticeFree(fn) {
+  free = typeof fn === 'function' ? fn : () => false;
+}
+
 /** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
-export const servedCounts = (id) => homed && SERVED_COUNTS.includes(id) && served() === true;
+export const servedCounts = (id) =>
+  homed && SERVED_COUNTS.includes(id) && served() === true && !(FREE_COUNTS.includes(id) && free() === true);
 
 /**
  * `n` uses the page tallied of skill `id`, counted in the character's practice while it plays through its home.

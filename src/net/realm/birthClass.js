@@ -45,9 +45,9 @@ export const CLASS_NAME_MAX = 32;
 const OVERWRITTEN = Object.freeze(['rapidHealing', 'spellAbsorption', 'regenerateHealth']);
 
 /**
- * What the server holds of an heir's realm parent: the parent's kept save's career, career index, stats and the lists
- * its swaps gave up (server-account/src/realm.js realmParentOf).
- * @typedef {{ career?: unknown, careerIndex?: unknown, stats?: unknown, swappedFrom?: unknown }} Heir
+ * What the server holds of an heir's realm parent: the parent's kept save's career, career index, stats, skills and the
+ * lists its swaps gave up (server-account/src/realm.js realmParentOf).
+ * @typedef {{ career?: unknown, careerIndex?: unknown, stats?: unknown, skills?: unknown, swappedFrom?: unknown }} Heir
  */
 
 const record = (/** @type {unknown} */ value) => !!value && typeof value === 'object' && !Array.isArray(value);

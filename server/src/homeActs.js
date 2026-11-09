@@ -72,6 +72,26 @@ export async function seededArgs(env, id, k, a, ts) {
   return { ...(a ?? {}), r };
 }
 
+/**
+ * Act `k`'s arguments as the judge reads them: the page's own, with the home's word in place of the page's where only
+ * the home may speak. A raise carries the uses the held clock refused (`o`, heldClock.js), and a session the level of
+ * the mentor the relay vouched for (`u`) and its seed (seededArgs).
+ * @param {any} env @param {string} id @param {string} k @param {any} a
+ * @param {{ ts: number, owed?: number[] | null, mentor?: number }} home
+ */
+export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0 }) {
+  const own = { ...(a ?? {}) };
+  if (k === 'raise') {
+    delete own.o;
+    if (owed) own.o = owed;
+  }
+  if (SEEDED.includes(k)) {
+    delete own.u;
+    if (mentor > 0) own.u = mentor;
+  }
+  return seededArgs(env, id, k, own, ts);
+}
+
 /** One home's acts in the last minute: whether one more may run now. */
 export class ActGate {
   constructor(max = ACTS_PER_MINUTE, windowMs = 60_000) {

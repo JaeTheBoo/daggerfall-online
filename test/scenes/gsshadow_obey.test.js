@@ -7,6 +7,8 @@ import { colliderOfPlace } from '../../game-server/src/places.js';
 import { createGsShadowHost, unmodelled, jumpBase } from '../../src/scenes/gsShadowHost.js';
 import { JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
 import { trs } from '../../src/world/mat4.js';
+import { setPracticeHome, setPracticeServed, servedCounts } from '../../src/systems/practiceDoor.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 const DUNGEON = 'dungeon:m123';
 const STATS = { speed: 50, running: 30, swimming: 30 };
@@ -157,6 +159,23 @@ test('client host: a batch the server does not replay carries the motor step clo
   h.motor.levitating = true;
   h.tick(WALK, 100);
   assert.deepEqual([h.ins().at(-1).free, h.ins().at(-1).a], [true, h.motor._acc]);
+});
+
+test('client host: while a batch goes free the page counts its motion, since the server never steps it (mutants: the door unwired)', async () => {
+  setPracticeHome(true);
+  try {
+    const h = await hosted();
+    // the room is served: its foes host's door, said here for a room with no foes live
+    setPracticeServed(() => true);
+    h.tick(WALK, 100);
+    assert.equal(servedCounts(SKILLS.Running), true, 'a batch the server steps');
+    h.motor.levitating = true;
+    h.motor.update(1 / 60, WALK, 0);
+    assert.equal(servedCounts(SKILLS.Running), false, 'a frame it cannot replay');
+  } finally {
+    setPracticeServed(null);
+    setPracticeHome(false);
+  }
 });
 
 test('client host: each batch says which of its frames the body jumped on', async () => {

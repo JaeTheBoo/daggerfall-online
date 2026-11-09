@@ -25,8 +25,7 @@ import {
 } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES } from '../../src/net/realm/heldClock.js';
-import { practiceSpent, practiceClaim, practiceRaised } from '../../src/net/realm/practicePace.js';
-import { gsFoesAddress } from './gsDungeons.js';
+import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import {
   applyChange,
   placeChange,
@@ -39,7 +38,7 @@ import {
   TOLD_MAX,
   CHANGE_MOST,
 } from '../../src/net/realm/homeChange.js';
-import { askJudge, actFrameOk, ActGate, judgeOn, seededArgs } from './homeActs.js';
+import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
@@ -412,6 +411,8 @@ const clockOf = (held, o) => {
 };
 /** How far a page's `ca` may run ahead of the home's last change: a stop lost those it told and had not stored. */
 const CA_AHEAD_MAX = 1_000_000;
+/** The most room a restart gives the pace back: a checkpoint's period and the wait for a reconnect (pinned by test). */
+export const RESTART_ROOM_MS = 330_000;
 
 export class Character {
   constructor(/** @type {any} */ state, /** @type {any} */ env) {
@@ -441,8 +442,8 @@ export class Character {
     this.acts = new ActGate();
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
-    /** @type {{ text: string | null, skills: number[], mastered: number[], uses: number[] }} the skills of the save held, read once a save */
-    this.sheet = { text: null, skills: [], mastered: [], uses: [] };
+    /** @type {{ text: string | null, skills: number[], mastered: number[], uses: number[], held: unknown }} the save held's skills and clock, read once a save */
+    this.sheet = { text: null, skills: [], mastered: [], uses: [], held: null };
   }
 
   /** The skills, masteries and uses of the save held: a use's weighing must match them, and its count is placed on them. @param {any} h */
@@ -453,7 +454,13 @@ export class Character {
   /** The skills of a save just written, so it is not read again. @param {string | null} text @param {any} save */
   _sheetSet(text, save) {
     const list = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
-    this.sheet = { text, skills: list(save?.skills), mastered: list(save?.masteredSkills), uses: list(save?.skillUses) };
+    this.sheet = {
+      text,
+      skills: list(save?.skills),
+      mastered: list(save?.masteredSkills),
+      uses: list(save?.skillUses),
+      held: save?.held ?? null,
+    };
   }
   /** The uses the home holds: the save held's, with what waits placed in the server's slots. @param {any} h */
   _usesHeld(h) {
@@ -517,14 +524,18 @@ export class Character {
    */
   _folded(h, whole = false) {
     const o = h.owned;
-    const save = parsed(h.save);
-    if (!o || !save || typeof save !== 'object' || Array.isArray(save)) return null;
+    if (!o || typeof h.save !== 'string') return null;
     const held = clockOf(h.heldClock, o);
     const pend = Object.keys(o.pend).length ? o.pend : null;
-    const was = heldOf(save.held);
+    // with nothing waiting, the clock the sheet read off the save says whether there is a fold at all
+    const kept = this._sheetOf(h).held;
+    const was = heldOf(kept);
     const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
-    if (!pend && (whole ? sameValue(save.held, held) : sameValue(seqs, sequencesOf(o)))) return null;
-    const pr = pend ? practiceSpent(held.pr ?? null, pend, this._sheetOf(h)) : null;
+    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
+    const save = parsed(h.save);
+    if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+    const pupil = this._pupil(o);
+    const pr = pend ? practiceSpent(held.pr ?? null, pend, this._sheetOf(h), held.seconds * 1000, { pupil }) : null;
     if (pr) held.pr = pr;
     const next = pend ? applyChange(save, { u: pend }, SERVER_SKILL_SLOTS).save : save;
     return { held, save: { ...next, held } };
@@ -653,7 +664,11 @@ export class Character {
     // a restart takes the sockets with it, and no close comes: with none left that said hello, the wait starts now
     if (this.held.linger == null && !this._live()) {
       this.held.linger = now + HOME_LINGER_MS;
-      // how long a socket held it before the stop is not known, so none of that time is held, only a drop's wait
+      // how long a socket held it before the stop is not known, so none of that time is held, only a drop's wait. The
+      // pace gets the time since the last fold back as room, at most a checkpoint's period and the wait
+      const lost = this.held.heldAt == null ? 0 : Math.min(now - this.held.heldAt, RESTART_ROOM_MS);
+      const clock = heldOf(this.held.heldClock);
+      if (clock?.pr && lost > 0) this.held.heldClock = { ...clock, pr: practiceLost(clock.pr, lost) };
       this.held.heldAt = now;
       this.held.heldTo = this.held.linger;
       await this._keep();
@@ -848,6 +863,9 @@ export class Character {
       await this._foldKept(this.held);
     }
     this._heldFold(this.held);
+    // a pace starts where the clock stands, so held time before it is no practice's
+    const clock = heldOf(this.held.heldClock) ?? newHeld();
+    if (!clock.pr) this.held.heldClock = { ...clock, pr: newPractice(clock.seconds * 1000) };
     // the newest socket holds the character, as the newest tab holds a lease; the one it replaces says nothing more
     for (const other of this._sockets()) {
       if (other === ws) continue;
@@ -1341,17 +1359,31 @@ export class Character {
 
   /**
    * The page's practice taken as far as the pace allows (practicePace.js), once the game server's uses that wait have
-   * spent theirs, and placed to fold with them. While a seat holds the character in a room the game server runs, the
-   * server counts its skills there, so their claims wait. @param {any} h @param {any} o @param {any} paged
+   * spent theirs, and placed to fold with them. A pupil the relay vouched for goes at the pupil's pace.
+   * @param {any} h @param {any} o @param {any} paged
    */
   _practised(h, o, paged) {
     const sheet = this._sheetOf(h);
     const held = heldOf(h.heldClock) ?? newHeld();
-    const seated = !!gsFoesAddress(this.env) && (o.seats?.length ?? 0) > 0;
-    const spent = practiceSpent(held.pr ?? null, o.pend, sheet);
-    const { p, take } = practiceClaim(spent, paged.practice, held.seconds * 1000, sheet, { seated });
-    if (p) h.heldClock = { ...held, pr: p };
+    const t = held.seconds * 1000;
+    const pupil = this._pupil(o);
+    const spent = practiceSpent(held.pr ?? newPractice(t), o.pend, sheet, t, { pupil });
+    const { p, take } = practiceClaim(spent, paged.practice, t, sheet, { pupil });
+    h.heldClock = { ...held, pr: p };
     for (const [s, n] of Object.entries(take)) this._placeUses(h, o, s, n, {});
+  }
+
+  /**
+   * The level of the mentor the relay says stands by this pupil (ownSeats.js `o.pupil`), else 0. The relay writes the
+   * state as it changes, and a seat's leave frees it. @param {any} o
+   */
+  _mentor(o) {
+    const p = o?.pupil;
+    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;
+  }
+  /** Whether a mentor stands by this pupil now. @param {any} o */
+  _pupil(o) {
+    return this._mentor(o) > 0;
   }
 
   /**
@@ -1391,8 +1423,19 @@ export class Character {
       // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
       this._heldFold(h);
       const held = heldOf(h.heldClock) ?? newHeld();
-      if (!heldGateOpen(held, m.k)) return no('soon');
-      const a = await seededArgs(this.env, h.id, m.k, m.a, held.ts ?? 0);
+      if (!heldGateOpen(held, m.k)) {
+        // the first raise the clock refuses is owed: the next one kept passes on these uses first
+        if (HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (m.k)] === 'raise' && !held.ro) {
+          h.heldClock = { ...held, ro: this._usesHeld(h).map((v) => Math.max(0, Math.floor(Number(v) || 0))) };
+          await this._keep();
+        }
+        return no('soon');
+      }
+      const a = await actArgs(this.env, h.id, m.k, m.a, {
+        ts: held.ts ?? 0,
+        owed: held.ro ?? null,
+        mentor: this._mentor(h.owned),
+      });
       this.acting = { n, m: mark };
       return { h, text: h.save, a };
     });
@@ -1420,7 +1463,7 @@ export class Character {
         if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
         const judged = slotted ? parsed(job.text) : null;
         const { next, set, own } = this._actWrite(h, save, judged, r.set);
-        if (Object.hasOwn(HELD_GATES, m.k)) next.held = this._heldMarked(h, m.k, judged, r.set);
+        if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -1446,8 +1489,8 @@ export class Character {
   }
 
   /**
-   * The held clock after act `k` the judge kept, run to now: its gate's mark stamped, and after a raise the pace of each
-   * skill whose uses it spent is spent up to now, so practice held back past the raise counts only the time after it.
+   * The held clock after act `k` the judge kept, run to now: a gate's mark stamped, and the pace of each skill whose
+   * uses the act spent (a raise, a mastery) spent up to now, so practice held back past it counts only the time after.
    * @param {any} h @param {string} k @param {any} judged the save the judge read @param {Record<string, unknown>} set
    */
   _heldMarked(h, k, judged, set) {
@@ -1456,7 +1499,7 @@ export class Character {
     const was = Array.isArray(judged?.skillUses) ? judged.skillUses : [];
     const now = Array.isArray(set.skillUses) ? set.skillUses : null;
     const spent = now ? now.flatMap((v, i) => (Number(v) < Number(was[i] ?? 0) ? [i] : [])) : [];
-    const pr = k === 'raise' ? practiceRaised(held.pr ?? null, spent, held.seconds * 1000) : null;
+    const pr = practiceRaised(held.pr ?? null, spent, held.seconds * 1000);
     if (pr) held = { ...held, pr };
     h.heldClock = held;
     return held;

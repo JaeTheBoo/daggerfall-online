@@ -95,7 +95,7 @@ test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, c
   maxed.skills[0] += 1; maxed.startingLevelUpSkillSum += 1; maxed.currentLevelUpSkillSum += 1;
   assert.equal(birthSkillOk(maxed), false, 'normal birth above its ceiling');
   assert.equal(birthSkillOk(maxed, { legacy: true }), true, 'Legacy Hearth ceiling');
-  const heir = { career, careerIndex: birth.careerIndex, stats: birth.stats };   // a realm parent's kept save (realm.js realmParentOf)
+  const heir = { career, careerIndex: birth.careerIndex, stats: birth.stats, skills: new Array(35).fill(60) };   // a realm parent's kept save (realm.js realmParentOf)
   assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), row, { heir }), { error: 'realm-birth' }, 'the sum is in reach, one skill is no roll');
   // the top an heir reaches: each counted skill's best roll, the pools on counted skills, and the Hearth on all six,
   // one of the parent's six the heir's best minor

@@ -23,6 +23,7 @@ import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
+import { setPracticeFree } from '../systems/practiceDoor.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -128,6 +129,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     return true;
   };
   const foes = createGsFoesHost(session, modes, { send, log });
+  // a batch sent free is never stepped, so the server counts none of its motion and the page counts it
+  setPracticeFree(() => free || unmodelled(motor, held));
   const magic = createGsMagicHost(modes, { live: () => foes.live, send, entity });
   const loot = createGsLootHost(modes, { send, log });
   const vitals = createGsVitalsHost(modes, { live: () => foes.live, send, entity, now });

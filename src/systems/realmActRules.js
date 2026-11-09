@@ -26,7 +26,7 @@ export const ACT_RULES = Object.freeze({
   spellMake: (entity, a) => makeSpell(entity, a),
   spellEdit: (entity, a) => editSpell(entity, a),
   curseSpells: (entity) => curseSpells(entity),
-  raise: (entity) => raiseRule(entity),
+  raise: (entity, a) => raiseRule(entity, a),
   train: (entity, a) => trainRule(entity, a),
   lesson: (entity, a) => lessonRule(entity, a),
 });

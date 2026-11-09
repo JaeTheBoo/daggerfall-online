@@ -6,7 +6,13 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SKILLS, tallySkill, tallyMovementSkill } from '../../src/systems/skills.js';
-import { setPracticeHome, setPracticeServed, servedCounts, practiceSaved } from '../../src/systems/practiceDoor.js';
+import {
+  setPracticeHome,
+  setPracticeServed,
+  setPracticeFree,
+  servedCounts,
+  practiceSaved,
+} from '../../src/systems/practiceDoor.js';
 import { tickPlayerMinutes } from '../../src/systems/worldTick.js';
 import { setTimeScale } from '../../src/systems/timeScale.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
@@ -56,6 +62,28 @@ test('practice door: in a room the game server runs, the page tallies none of wh
     tallySkill(e, RUN, 1);
     assert.equal(e.skillUses[RUN], 1, 'a character with no home counts its own');
   } finally {
+    setPracticeServed(null);
+    setPracticeHome(false);
+  }
+});
+
+test('practice door: in a served room a batch the page sends free is never stepped, so the page counts its run, swim and jump, and never Stealth (mutants: the free batch unread)', () => {
+  const e = fresh();
+  setPracticeHome(true);
+  setPracticeServed(() => true);
+  let free = true;
+  setPracticeFree(() => free);
+  try {
+    for (const id of [RUN, SWIM, SKILLS.Jumping]) {
+      assert.equal(servedCounts(id), false, `skill ${id}`);
+      tallySkill(e, id, 1);
+    }
+    assert.equal(servedCounts(STEALTH), true, 'the server counts Stealth against its own foes, free or not');
+    assert.deepEqual(e.practice, { [RUN]: 1, [SWIM]: 1, [SKILLS.Jumping]: 1 }, 'a buffed run is claimed');
+    free = false;
+    assert.equal(servedCounts(RUN), true, 'a batch the server steps is its own');
+  } finally {
+    setPracticeFree(null);
     setPracticeServed(null);
     setPracticeHome(false);
   }

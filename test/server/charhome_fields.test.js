@@ -13,7 +13,8 @@ import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterH
 import { ActGate } from '../../server/src/homeActs.js';
 import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, CHAR_HOME_PREFIX, HOME_STAMP_FIELD, HOME_CLOSE, framesOf } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
-import { newHeld, heldTicked, heldTrained, HELD_TRAIN_MINUTES, HELD_SESSION_MINUTES } from '../../src/net/realm/heldClock.js';
+import { newHeld, heldOf, heldTicked, heldTrained, HELD_TRAIN_MINUTES, HELD_SESSION_MINUTES } from '../../src/net/realm/heldClock.js';
+import { newPractice } from '../../src/net/realm/practicePace.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { setSharedClock, setOwnMinutes, ownMinutes } from '../../src/systems/worldTick.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
@@ -472,16 +473,25 @@ test("home boot: a record the judge refuses twice is never played: the checkout 
 });
 /** The character's own clock a test starts from: the realm's minute at the start of play. */
 const OWN = 600_000;
+/** A held clock without its pace, which the practice pins read (charhome_changes.test.js). @param {any} held */
+const bare = (held) => {
+  const { pr: _pr, ...clock } = held ?? {};
+  return clock;
+};
 
 test('home held clock: a checkout that finds none starts it; it runs while a socket holds the character, and the wait after a drop only', async () => {
   const { S, env, judge, player, seat, ck, ring } = await stood();
   judge.answer = () => ({ ok: true, set: {} });
   const a = await player('Aldric', makeup());
   const { home, ws, state } = await seat(a);
-  assert.deepEqual(home.held.heldClock, newHeld(), 'a checkout that finds none starts it');
+  assert.deepEqual(
+    home.held.heldClock,
+    { ...newHeld(), pr: newPractice(0) },
+    'a checkout that finds none starts it, and its pace',
+  );
   later(60_000);
   await ck(home, ws, 1, makeup());
-  assert.deepEqual(JSON.parse(home.held.save).held, { ...newHeld(), seconds: 60, minutes: 12 }, 'twelve held minutes a live minute');
+  assert.deepEqual(bare(JSON.parse(home.held.save).held), { ...newHeld(), seconds: 60, minutes: 12 }, 'twelve held minutes a live minute');
   // ten minutes with no socket count only the wait for a reconnect
   await home.webSocketClose(ws);
   ws.closed = { code: 1006 };
@@ -490,16 +500,16 @@ test('home held clock: a checkout that finds none starts it; it runs while a soc
   await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
   await ck(home, back, 2, makeup());
   const kept = { ...newHeld(), seconds: 60 + HOME_LINGER_MS / 1000, minutes: 18 };
-  assert.deepEqual(JSON.parse(home.held.save).held, kept);
+  assert.deepEqual(bare(JSON.parse(home.held.save).held), kept);
   assert.equal(back.last('ckd').set, undefined, 'the page sends none, and is told none');
   // it rides the save: the commit carries it, and the next checkout keeps it
   await home.webSocketMessage(back, JSON.stringify({ t: 'bye' }));
   await ring(home);
-  assert.deepEqual(recordOf(S.env, a.character).held, kept);
+  assert.deepEqual(bare(recordOf(S.env, a.character).held), kept);
   const at = fakeState();
   const two = new Character(at, env);
   await two.webSocketMessage(fakeSocket(at, a.character), JSON.stringify({ t: 'hello', tok: await a.tok({ home: true }) }));
-  assert.deepEqual(two.held.heldClock, kept);
+  assert.deepEqual(bare(two.held.heldClock), kept);
 });
 
 test('home held clock: a forged clock in a checkpoint is never taken; a restart holds none of the time it cannot know', async () => {
@@ -511,8 +521,9 @@ test('home held clock: a forged clock in a checkpoint is never taken; a restart 
   const forged = { minutes: 99_999, seconds: 99_999, raise: null, train: null, night: null };
   await ck(home, ws, 1, makeup({ held: forged }));
   const held = { ...newHeld(), seconds: 30, minutes: 6 };
-  assert.deepEqual(ws.last('ckd').set, { held });
-  assert.deepEqual(JSON.parse(home.held.save).held, held);
+  assert.deepEqual(Object.keys(ws.last('ckd').set), ['held']);
+  assert.deepEqual(bare(ws.last('ckd').set.held), held);
+  assert.deepEqual(bare(JSON.parse(home.held.save).held), held);
   // the restart takes the socket, and no close reaches the home
   ws.closed = { code: 1006 };
   later(60_000);
@@ -756,4 +767,94 @@ test('home skill acts: a raise spends the pace of each skill it reset, so practi
   await ck(home, ws, 3, paged(page, 3));
   const kept = JSON.parse(home.held.save);
   assert.ok(kept.skillUses[RUN] <= 8, `only the time since the raise: ${kept.skillUses[RUN]}`);
+});
+
+test('home skill acts: a mastery drops the plain uses at 100 of a server slot, as the rule does, and spends its pace to the act (mutants: the mastery keeps the uses; the act spends nothing)', async () => {
+  const { SKILLS } = await import('../../src/systems/skills.js');
+  const JUMP = SKILLS.Jumping;
+  const { S, judge, asks, player, seat, ck, act } = await stood();
+  judge.answer = (b) => (b.k === 'boot' ? { ok: true, set: {} } : realJudge(b));
+  const base = makeup({ classicMinutes: OWN, lastSkillCheckTime: 0, chargenDone: true });
+  assert.ok(base.career.majorSkills.includes(JUMP), 'a skill of the class');
+  const skills = [...base.skills];
+  skills[JUMP] = 100;
+  const uses = Array.isArray(base.skillUses) ? [...base.skillUses] : new Array(35).fill(0);
+  uses[JUMP] = 20_000;
+  const save = { ...base, skills, skillUses: uses };
+  const a = await player('Aldric', makeup());
+  layRecord(S.env, a.character, save);
+  const { home, ws } = await seat(a);
+  await ck(home, ws, 1, paged(save, 1));
+  later(120_000);
+  await act(home, ws, 2, 'master', { id: JUMP });
+  assert.equal(ws.last('did').ok, true, JSON.stringify(ws.last('did')));
+  const m = JSON.parse(home.held.save);
+  assert.deepEqual(m.masteredSkills, [JUMP]);
+  assert.equal(m.skillUses[JUMP], 0, 'the plain uses at 100 are dropped');
+  // the page dropped them too, and jumps it held back past the mastery count only the time after it
+  const honest = { ...save, masteredSkills: [JUMP], skillUses: uses.map((n, i) => (i === JUMP ? 0 : n)) };
+  await ck(home, ws, 3, paged({ ...honest, practice: { [JUMP]: 1000 } }, 3));
+  assert.ok(JSON.parse(home.held.save).skillUses[JUMP] <= 2, "the jump's own bank alone");
+  // and the raise has nothing to land past 100
+  await act(home, ws, 5, 'raise', {});
+  assert.equal(ws.last('did').ok, true);
+  assert.equal(JSON.parse(home.held.save).skills[JUMP], 100);
+  assert.deepEqual(
+    asks.map((x) => x.body.k),
+    ['boot', 'master', 'raise'],
+  );
+});
+
+test("home skill acts: a raise the held clock refuses keeps the uses it would have read, and the next raise kept gives that point first; the page's own owed uses are written over (mutants: the owed record; the owed pass)", async () => {
+  const { SKILLS } = await import('../../src/systems/skills.js');
+  const LB = SKILLS.LongBlade;
+  const { judge, asks, player, seat, ck, act } = await stood();
+  judge.answer = (b) => (b.k === 'boot' ? { ok: true, set: {} } : realJudge(b));
+  const base = makeup({ classicMinutes: OWN, lastSkillCheckTime: 0, chargenDone: true });
+  const at = (/** @type {number} */ lb, /** @type {number} */ minutes, /** @type {any} */ from = base) => {
+    const uses = Array.isArray(from.skillUses) ? [...from.skillUses] : new Array(35).fill(0);
+    uses[LB] = lb;
+    return { ...from, skillUses: uses, classicMinutes: minutes };
+  };
+  const a = await player('Aldric', base);
+  const { home, ws } = await seat(a);
+  later(60_000);
+  await ck(home, ws, 1, paged(at(0, OWN), 1));
+  await act(home, ws, 2, 'raise', { o: new Array(35).fill(9_999) });
+  assert.equal(ws.last('did').ok, true);
+  assert.equal(asks.at(-1).body.a.o, undefined, "the page's own owed uses are none of the judge's");
+  const raised = JSON.parse(home.held.save);
+  // ten minutes on, a journey's arrival: enough Long Blade for a point, and the held clock shuts the raise
+  later(600_000);
+  const ready = at(5_000, OWN + 2_000, raised);
+  await ck(home, ws, 3, paged(ready, 3));
+  const asked = asks.length;
+  await act(home, ws, 4, 'raise', {});
+  assert.deepEqual([ws.last('did').ok, ws.last('did').why], [false, 'soon']);
+  assert.equal(asks.length, asked, 'the judge is never asked');
+  assert.equal(heldOf(home.held.heldClock)?.ro?.[LB], 5_000, 'the uses it would have read');
+  // more practice, then the gate opens: the owed point, then the pass on the uses since
+  later(30 * 60_000);
+  await ck(home, ws, 5, paged(at(10_000, OWN + 3_000, raised), 5));
+  await act(home, ws, 6, 'raise', {});
+  assert.equal(ws.last('did').ok, true, JSON.stringify(ws.last('did')));
+  assert.equal(asks.at(-1).body.a.o[LB], 5_000);
+  assert.equal(JSON.parse(home.held.save).skills[LB], raised.skills[LB] + 2);
+  assert.equal(heldOf(home.held.heldClock)?.ro, undefined, 'nothing is owed any more');
+});
+
+test("home skill acts: a session and a lesson carry the level of the mentor the relay says stands by the pupil, and never the page's (mutants: the mentor unsent)", async () => {
+  const { SKILLS } = await import('../../src/systems/skills.js');
+  const AR = SKILLS.Archery;
+  const { judge, asks, player, seat, act } = await stood();
+  judge.answer = (b) => (b.k === 'lesson' ? { ok: true, set: {} } : { ok: true, set: {} });
+  const a = await player('Aldric', makeup({ classicMinutes: OWN }));
+  const { home, ws } = await seat(a);
+  await act(home, ws, 1, 'lesson', { k: AR, u: 50 });
+  assert.equal(asks.at(-1).body.a.u, undefined, "the page's word on a mentor is none");
+  await home._relayed([{ ci: a.character, k: 'pupil', pl: 1, ml: 20 }]);
+  later((HELD_TRAIN_MINUTES + 1) * 5_000);
+  await act(home, ws, 2, 'lesson', { k: AR });
+  assert.equal(ws.last('did').ok, true);
+  assert.equal(asks.at(-1).body.a.u, 20);
 });

@@ -16,7 +16,7 @@ import {
 import { HEARTH_MAX } from '../../systems/legacy/legacyLaw.js';
 import { keptListsOf } from '../../systems/skillSwapKept.js';
 import { HELD_RAISE_MINUTES } from './heldClock.js';
-import { PACED, practiceClaim } from './practicePace.js';
+import { PACED, newPractice, practiceClaim } from './practicePace.js';
 
 /** The reflex settings character creation offers: 0, very high, to 4, very low. */
 const REFLEX_MAX = 4;
@@ -70,19 +70,33 @@ const USES_MAX = 20_000;
 /** Each class group's floor: primary, major, minor (chargen.js rollSkills). */
 const FLOORS = Object.freeze([PRIMARY_SKILL_MIN, MAJOR_SKILL_MIN, MINOR_SKILL_MIN]);
 
-/** The skills an heir's realm parent hands a hearth on: its primary and major skills, now or in lists its swaps gave
- *  up, since the line recorded them before any swap. @param {any} heir @returns {Set<number>} */
-function hearthIds(heir) {
+/**
+ * The hearths an heir's realm parent may have handed down, one for each career it held: the current one, or one its
+ * swaps gave up, since the line recorded it before any swap. Each is that career's primary and major skills, a gift of
+ * `floor(parent / 20)` held to 0..3 (family.js hearthOf). @param {any} heir @returns {Map<number, number>[]}
+ */
+function hearthsOf(heir) {
   const career = heir?.career ?? {};
-  const given = keptListsOf(heir?.swappedFrom).flatMap((entry) => entry.slice(0, 2));
-  const lists = [career.primarySkills, career.majorSkills, ...given];
-  return new Set(lists.flatMap((list) => (Array.isArray(list) ? list.filter(Number.isInteger) : [])));
+  const careers = [
+    [career.primarySkills, career.majorSkills],
+    ...keptListsOf(heir?.swappedFrom).map((e) => e.slice(0, 2)),
+  ];
+  const skills = Array.isArray(heir?.skills) ? heir.skills : [];
+  return careers.map((lists) => {
+    /** @type {Map<number, number>} */
+    const gift = new Map();
+    for (const id of lists.flatMap((list) => (Array.isArray(list) ? list.filter(Number.isInteger) : []))) {
+      const v = Math.min(HEARTH_MAX, Math.max(0, Math.floor((Number(skills[id]) || 0) / 20)));
+      if (v > 0) gift.set(id, v);
+    }
+    return gift;
+  });
 }
 
 /**
  * Why a newborn's skills are none creation makes, or null. A skill outside the class rolls 3 to 6, and a class skill
  * its group's floor plus up to 3, with the group's pool of 6 on any of its skills ('skills'). An heir (`heir`) may
- * carry up to 3 more on each of its realm parent's primary and major skills. The skill check and any session were
+ * carry one of its realm parent's hearths over the roll (hearthsOf). The skill check and any session were
  * stamped at creation, at most six hours back ('clock'), and no progress is past 100 ('progress'). The server's skills
  * hold at most their pace's uses since then, and the page's are its word ('uses').
  * @param {any} save @param {{ heir?: any }} [o]
@@ -95,21 +109,8 @@ export function birthSkillsRefusal(save, { heir = null } = {}) {
   /** @type {Map<number, number>} */
   const groupOf = new Map();
   groups.forEach((list, g) => list.forEach((/** @type {number} */ id) => groupOf.set(id, g)));
-  const hearth = heir ? hearthIds(heir) : new Set();
-  const pools = [0, 0, 0];
-  for (let i = 0; i < SKILL_COUNT; i++) {
-    const v = skills[i];
-    if (!Number.isInteger(v)) return 'skills';
-    const rolled = v - (hearth.has(i) ? HEARTH_MAX : 0);
-    const g = groupOf.get(i);
-    if (g === undefined) {
-      if (v < SKILL_DEFAULT_MIN || rolled > SKILL_DEFAULT_MAX) return 'skills';
-    } else {
-      if (v < FLOORS[g]) return 'skills';
-      pools[g] += Math.max(0, rolled - FLOORS[g] - SKILL_BONUS_ROLL_MAX);
-    }
-  }
-  if (pools.some((n) => n > BONUS_POOL_PER_SKILL_GROUP)) return 'skills';
+  const hearths = heir ? [new Map(), ...hearthsOf(heir)] : [new Map()];
+  if (!hearths.some((hearth) => rolledOk(skills, groupOf, hearth))) return 'skills';
   const now = save.classicMinutes;
   const since = (/** @type {unknown} */ at) => (Number.isFinite(at) && Number.isFinite(now) ? now - Number(at) : NaN);
   const checked = since(save.lastSkillCheckTime);
@@ -118,6 +119,28 @@ export function birthSkillsRefusal(save, { heir = null } = {}) {
   if (!(trained >= 0 && trained <= HELD_RAISE_MINUTES)) return 'clock';
   if (!absent(save.skillProgress)) return 'progress';
   return usesRefusal(save.skillUses, checked);
+}
+
+/**
+ * Whether `skills` are a roll creation gives, each above it by no more than `hearth` hands it: outside the class 3 to
+ * 6, in a group its floor plus up to 3, and each group's pool of 6.
+ * @param {number[]} skills @param {Map<number, number>} groupOf @param {Map<number, number>} hearth
+ */
+function rolledOk(skills, groupOf, hearth) {
+  const pools = [0, 0, 0];
+  for (let i = 0; i < SKILL_COUNT; i++) {
+    const v = skills[i];
+    if (!Number.isInteger(v)) return false;
+    const rolled = v - (hearth.get(i) ?? 0);
+    const g = groupOf.get(i);
+    if (g === undefined) {
+      if (v < SKILL_DEFAULT_MIN || rolled > SKILL_DEFAULT_MAX) return false;
+    } else {
+      if (v < FLOORS[g]) return false;
+      pools[g] += Math.max(0, rolled - FLOORS[g] - SKILL_BONUS_ROLL_MAX);
+    }
+  }
+  return pools.every((n) => n <= BONUS_POOL_PER_SKILL_GROUP);
 }
 
 /**
@@ -130,6 +153,6 @@ function usesRefusal(uses, minutes) {
   if (!Array.isArray(uses) || uses.length !== SKILL_COUNT) return 'uses';
   if (!uses.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= USES_MAX)) return 'uses';
   const counts = Object.fromEntries(PACED.map((i) => [i, uses[i]]));
-  const { take } = practiceClaim(null, counts, (minutes + 1) * OWN_MINUTE_MS, null);
+  const { take } = practiceClaim(newPractice(), counts, (minutes + 1) * OWN_MINUTE_MS, null);
   return PACED.every((i) => uses[i] === 0 || take[i] === uses[i]) ? null : 'uses';
 }

@@ -50,8 +50,10 @@ The account service takes a realm character's first save only with a class creat
 - What stays open: a page can add a member to its own line whose parent is a bound member. That member gets no more
   than a real child of that parent, so the server counts no births. Honest play gives a parent any number of children:
   up to six with each spouse, and at each fall a newborn heir and up to ten siblings, offered again until one is born.
-  The Hearth stays a flat allowance while skills are the page's word. A parent that swapped before swaps kept their
-  lists holds only its current ones, so an heir recorded before such a swap is refused.
+  The Hearth reads the parent's kept skills: one career's primary and major six, the current one or one its swaps
+  gave up, each at most a fifth of the parent's value and `HEARTH_MAX` (`birthMakeup.js` `hearthsOf`). The parent's
+  skills are the page's word until their groups move. A parent that swapped before swaps kept their lists holds only
+  its current ones, so an heir recorded before such a swap is refused.
 
 ## Rules
 

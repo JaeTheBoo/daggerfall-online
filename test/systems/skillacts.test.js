@@ -54,6 +54,16 @@ test('skill acts: the raise, a session and a lesson wait for their checkpoint to
   assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, r: 'x' }), false, 'a seed is the home\'s hash or none');
   assert.equal(ACT_KINDS.train.ok({ g: 'a b', k: AR }), false);
   assert.equal(ACT_KINDS.lesson.ok({ k: 35 }), false);
+  // what only the home writes: a raise's owed uses, a session's mentor
+  assert.equal(ACT_KINDS.raise.ok({ o: new Array(35).fill(3) }), true);
+  assert.equal(ACT_KINDS.raise.ok({ o: new Array(35).fill(-1) }), false);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, u: 20 }), true);
+  assert.equal(ACT_KINDS.lesson.ok({ k: AR, u: 1.5 }), false);
+  assert.deepEqual(
+    [...ACT_KINDS.master.keys],
+    ['masteredSkills', 'skillUses'],
+    'a mastery drops the plain uses at 100',
+  );
 });
 
 test('skill acts: through a home a raise writes the answer and runs no rule of the page\'s (mutants: the rule run over the answer)', async () => {
@@ -124,7 +134,7 @@ test('skill acts: a raise through a home is shown once kept, silent when refused
   assert.equal(raiseThroughHome(e, present), false, 'with no home the page runs its own pass');
 });
 
-test('skill acts: the page asks no raise or session the held clock holds shut, by the wait the home told (mutants: the told wait unread)', () => {
+test('skill acts: the page asks no session the held clock holds shut, by the wait the home told, and asks a raise it holds shut, whose uses the home keeps (mutants: the told wait unread; the raise held back)', () => {
   setOwnMinutes(100_000);
   const e = sheet();
   forgetHeldWaits();
@@ -133,7 +143,7 @@ test('skill acts: the page asks no raise or session the held clock holds shut, b
   assert.equal(ACT_REFUSALS.lesson(e, { k: AR }), null);
   tellHeldWaits({ raise: 100, train: 100 });
   try {
-    assert.notEqual(ACT_REFUSALS.raise(e, {}), null);
+    assert.equal(ACT_REFUSALS.raise(e, {}), null, 'the home keeps the uses of a raise it refuses');
     assert.notEqual(ACT_REFUSALS.train(e, { g: 'Akatosh', k: AR }), null);
     assert.notEqual(ACT_REFUSALS.lesson(e, { k: AR }), null);
   } finally {

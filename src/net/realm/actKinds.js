@@ -8,6 +8,11 @@ import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
+/** A save's uses as the home writes them: 35 whole counts. @param {unknown} v */
+const usesList = (v) => Array.isArray(v) && v.length === 35 && v.every((n) => Number.isSafeInteger(n) && n >= 0);
+/** A mentor's level as the home writes it (ownSeats.js). @param {unknown} v */
+const mentorLevel = (v) =>
+  v === undefined || (Number.isSafeInteger(v) && /** @type {number} */ (v) >= 1 && /** @type {number} */ (v) <= 1000);
 /** A hall's key: a short word, a divine's name or a guild's, which the rule looks up. @param {unknown} v */
 const hallWord = (v) => typeof v === 'string' && /^[A-Za-z]{1,24}$/.test(v);
 /** A session's seed as the home writes it: a hex HMAC (server/src/characterHome.js). @param {unknown} v */
@@ -52,7 +57,7 @@ const BOOK_MAX = 10_000;
  * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean, landed?: boolean }>>}
  */
 export const ACT_KINDS = Object.freeze({
-  master: Object.freeze({ keys: Object.freeze(['masteredSkills']), ok: (a) => skillSlot(a?.id) }),
+  master: Object.freeze({ keys: Object.freeze(['masteredSkills', 'skillUses']), ok: (a) => skillSlot(a?.id) }),
   arcanePath: Object.freeze({ keys: Object.freeze(['arcanePath']), ok: (a) => pathWord(a?.id) }),
   martialPath: Object.freeze({ keys: Object.freeze(['martialPath']), ok: (a) => pathWord(a?.id) }),
   specReset: Object.freeze({
@@ -96,21 +101,21 @@ export const ACT_KINDS = Object.freeze({
       (a.o === undefined || a.o === 0 || a.o === 1),
   }),
   curseSpells: Object.freeze({ keys: Object.freeze(['spells']), ok: () => true }),
-  // the raise and a session read the uses, so each waits for the save made for it. A session's seed `r` is the home's:
-  // the page's own is written over
+  // the raise and a session read the uses, so each waits for the save made for it. A raise's owed uses `o`, a session's
+  // seed `r` and its mentor's level `u` are the home's: the page's own are written over
   raise: Object.freeze({
     keys: Object.freeze(['skills', 'skillUses', 'skillProgress', 'lastSkillCheckTime', 'currentLevelUpSkillSum']),
-    ok: () => true,
+    ok: (a) => a?.o === undefined || usesList(a.o),
     landed: true,
   }),
   train: Object.freeze({
     keys: Object.freeze(['skillUses', 'timeOfLastSkillTraining']),
-    ok: (a) => skillSlot(a?.k) && hallWord(a.g) && (a.r === undefined || sessionSeed(a.r)),
+    ok: (a) => skillSlot(a?.k) && hallWord(a.g) && (a.r === undefined || sessionSeed(a.r)) && mentorLevel(a.u),
     landed: true,
   }),
   lesson: Object.freeze({
     keys: Object.freeze(['skillUses']),
-    ok: (a) => skillSlot(a?.k) && (a.r === undefined || sessionSeed(a.r)),
+    ok: (a) => skillSlot(a?.k) && (a.r === undefined || sessionSeed(a.r)) && mentorLevel(a.u),
     landed: true,
   }),
 });

@@ -99,19 +99,61 @@ test("birth skills: an heir carries up to 3 on each of its realm parent's primar
   const parent = { skills: new Array(35).fill(95), groups: parentGroups };
   const hearth = hearthOf(parent);
   assert.deepEqual(Object.values(hearth), new Array(6).fill(HEARTH_MAX));
-  const kept = { career: { primarySkills: parentGroups.primary, majorSkills: parentGroups.major, minorSkills: [] } };
+  const kept = {
+    career: { primarySkills: parentGroups.primary, majorSkills: parentGroups.major, minorSkills: [] },
+    skills: parent.skills,
+  };
   for (let k = 0; k < 500; k++) {
     const { skills } = bornValues({ blood: {}, hearth }, { stats: {}, skills: handSpent(career, rng) });
     assert.equal(birthSkillsRefusal(newborn(skills), { heir: kept }), null, `heir ${k}`);
   }
   const { skills: top } = bornValues({ blood: {}, hearth }, { stats: {}, skills: handSpent(career, () => 0.999999) });
   assert.equal(birthSkillsRefusal(newborn(top)), 'skills', 'no realm parent, no hearth');
-  assert.equal(birthSkillsRefusal(newborn(top), { heir: { career: { primarySkills: [0, 1, 2], majorSkills: [3, 4, 6] } } }), 'skills', "another parent's skills");
-  const swapped = { career: { primarySkills: [30, 31, 32], majorSkills: [33, 34, 29] }, swappedFrom: [[parentGroups.primary, parentGroups.major, [7, 8, 9, 10, 11, 12]]] };
-  assert.equal(birthSkillsRefusal(newborn(top), { heir: swapped }), null, 'lists the parent gave up since the line recorded them');
+  assert.equal(
+    birthSkillsRefusal(newborn(top), { heir: { career: { primarySkills: [0, 1, 2], majorSkills: [3, 4, 6] } } }),
+    'skills',
+    "another parent's skills",
+  );
+  const swapped = {
+    career: { primarySkills: [30, 31, 32], majorSkills: [33, 34, 29] },
+    skills: parent.skills,
+    swappedFrom: [[parentGroups.primary, parentGroups.major, [7, 8, 9, 10, 11, 12]]],
+  };
+  assert.equal(
+    birthSkillsRefusal(newborn(top), { heir: swapped }),
+    null,
+    'lists the parent gave up since the line recorded them',
+  );
   const over = [...top];
   over[20] += 1;
   assert.equal(birthSkillsRefusal(newborn(over), { heir: kept }), 'skills', 'a hearth past 3');
+});
+
+test("birth skills: an heir's hearth is one career's six at the parent's own floor(value / 20), never the union of its kept careers (mutants: the parent's value; one career)", () => {
+  const born = lawfulBirth();
+  const cls = new Set([...born.career.primarySkills, ...born.career.majorSkills, ...born.career.minorSkills]);
+  const misc = Array.from({ length: 35 }, (_, i) => i).filter((i) => !cls.has(i));
+  const at = (/** @type {Record<number, number>} */ plus, /** @type {any} */ heir) => {
+    const skills = [...born.skills];
+    for (const [i, n] of Object.entries(plus)) skills[Number(i)] = 6 + n;
+    return birthSkillsRefusal(newborn(skills), { heir });
+  };
+  const [a, b, c, d] = misc;
+  const lists = (/** @type {number[]} */ six) => [six.slice(0, 3), six.slice(3, 6), [24, 25, 26, 27, 28, 29]];
+  const one = [a, b, 20, 21, 22, 23];
+  const two = [c, d, 30, 31, 32, 33];
+  const skillsAt = (/** @type {number} */ v) => new Array(35).fill(v);
+  const heir = (/** @type {number} */ v, /** @type {number[][]} */ kept) => ({
+    career: born.career,
+    skills: skillsAt(v),
+    swappedFrom: kept.map(lists),
+  });
+  assert.equal(at({ [a]: 3, [b]: 3 }, heir(60, [one])), null, 'one kept career, the parent at 60');
+  assert.equal(at({ [a]: 3, [b]: 3 }, heir(0, [one])), 'skills', 'a parent at 0 hands nothing down');
+  assert.equal(at({ [a]: 2 }, heir(40, [one])), null, 'a parent at 40 hands 2');
+  assert.equal(at({ [a]: 3 }, heir(59, [one])), 'skills', 'and at 59 no more');
+  assert.equal(at({ [a]: 3, [c]: 3 }, heir(100, [one, two])), 'skills', 'the union of two kept careers');
+  assert.equal(at({ [c]: 3, [d]: 3 }, heir(100, [one, two])), null, 'either one of them');
 });
 
 test('birth skills: the skill check stamped at creation and a session trained then, at most six hours back; no progress past 100 (mutants: the clock; progress)', () => {

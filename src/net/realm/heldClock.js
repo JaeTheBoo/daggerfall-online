@@ -1,10 +1,10 @@
 // @ts-check
 // The held clock: game minutes the server vouches for, because only the home moves them. It runs while the home holds
 // the character with a live socket (and the short wait for a reconnect), at the realm's pace, and each night the home
-// accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as `held`, so a
-// checkout keeps it, with its marks where the night, the raise and training last read it, each producer's last sequence
-// (`at`), the last change numbered (`tn`), the changes told and not yet held (`tl`, homeChange.js), the motion skills'
-// pace (`pr`, practicePace.js) and the sessions judged (`ts`), which seed each new session's roll.
+// accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as `held`: the
+// marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
+// the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
+// (`ts`), which seed each roll, and the uses of a refused raise (`ro`), which the next raise passes on first.
 // Pure: the home (server/src/characterHome.js) runs it, the merge (saveOwners.js) reads it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';
@@ -24,16 +24,19 @@ export const HELD_TRAIN_MINUTES = 720;
 /** What a training session spends after its mark: three hours (guildServiceActions.js TRAINING_HOURS). */
 export const HELD_SESSION_MINUTES = 180;
 
+/** The skills a save holds (skills.js SKILL_COUNT, pinned by test). */
+const SKILL_COUNT = 35;
 /** A producer's name as the home keys its sequence (gsEvLaw.js GS_EV_PRODUCER_RE), and the most it keeps. */
 const PRODUCER_RE = /^[a-f0-9]{16}$/;
 const PRODUCERS_MAX = 16;
 
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
- * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace and `ts`
- * the sessions, when it wrote any.
+ * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
+ * the sessions and `ro` the uses a refused raise owes, when it wrote any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
- *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number }} Held
+ *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
+ *   ro?: number[] }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -68,11 +71,13 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[] }} */
   const out = {};
   const pr = practiceOf(o.pr);
   if (pr) out.pr = pr;
   if (count(o.ts) && /** @type {number} */ (o.ts) > 0) out.ts = /** @type {number} */ (o.ts);
+  if (Array.isArray(o.ro) && o.ro.length === SKILL_COUNT && o.ro.every(count))
+    out.ro = [.../** @type {number[]} */ (o.ro)];
   const at = o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? Object.entries(o.at) : [];
   const kept = at.filter(([p, n]) => PRODUCER_RE.test(p) && count(n)).slice(0, PRODUCERS_MAX);
   if (kept.length) out.at = Object.fromEntries(kept);
@@ -111,8 +116,11 @@ export const heldTrained = (held) => ({
   ts: (held.ts ?? 0) + 1,
 });
 
-/** `held` after a raise: its mark. @param {Held} held @returns {Held} */
-export const heldRaised = (held) => ({ ...held, raise: held.minutes });
+/** `held` after a raise: its mark, and nothing owed any more. @param {Held} held @returns {Held} */
+export function heldRaised(held) {
+  const { ro: _owed, ...out } = held;
+  return { ...out, raise: held.minutes };
+}
 
 /** The acts each held gate holds: a raise, and a guild's session or a quest's lesson, which share training's. */
 export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'train' });

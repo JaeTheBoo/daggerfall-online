@@ -875,7 +875,7 @@ const HEIR_PARENTS_READ = 2;
 /**
  * An heir's realm parent: of the first HEIR_PARENTS_READ parents its line's record names, the account's realm character
  * bound to this line and that person, never one the record says played them. Answers that character's kept save's
- * `{ career, careerIndex, stats, swappedFrom }` (a tombstone keeps its save), null when none is bound, or
+ * `{ career, careerIndex, stats, skills, swappedFrom }` (a tombstone keeps its save), null when none is bound, or
  * `{ error: 'lineage-parents' }` when the record's parents are not whole numbers.
  * @param {any} db @param {any} bucket @param {string} playerId @param {{ lineage_id?: unknown, person_id?: unknown }} row
  * @returns {Promise<import('../../src/net/realm/birthClass.js').Heir | { error: string } | null>}
@@ -911,7 +911,13 @@ export async function realmParentOf(db, bucket, playerId, row) {
       save = null;
     }
     if (save && typeof save === 'object') {
-      return { career: save.career, careerIndex: save.careerIndex, stats: save.stats, swappedFrom: save.swappedFrom };
+      return {
+        career: save.career,
+        careerIndex: save.careerIndex,
+        stats: save.stats,
+        skills: save.skills,
+        swappedFrom: save.swappedFrom,
+      };
     }
   }
   return null;
