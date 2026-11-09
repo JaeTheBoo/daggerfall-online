@@ -11,7 +11,7 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, onGround, LAYER_DIR } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, LAYER_DIR } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 
@@ -155,7 +155,7 @@ function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, 
     const { cell, root } = lookCell(look, rec.anim, looks);
     for (let frame = 0; frame < rec.frames; frame++) {
       entries.push({ archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
-        build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => onGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })) });
+        build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => laidOnGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })) });
     }
   });
   return entries;

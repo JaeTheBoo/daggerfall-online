@@ -141,7 +141,7 @@ test('FC8: a record\'s frame stands its bare body\'s soles on the canvas\'s bott
   const rec = { anim: 'walk', canvas: [6, 6], place: [3, 5] };
   assert.equal(groundLift(rec, [5, 7], 6), 1, 'a row over the bottom: moved down one');
   assert.equal(groundLift(rec, [5, 7], 8), -1, 'a row under it: up one');
-  assert.equal(groundLift({ ...rec, anim: 'death' }, [5, 7], 3), 0, 'a lying frame is laid by onGround');
+  assert.equal(groundLift({ ...rec, anim: 'death' }, [5, 7], 3), 0, 'a lying frame is laid by laidOnGround');
   assert.equal(groundLift(rec, [5, 7], -1), 0);
   // the growth: a frame moved up one row needs one more row over the head
   const anim = { frames: 1, cell: [10, 8], root: [5, 7] };

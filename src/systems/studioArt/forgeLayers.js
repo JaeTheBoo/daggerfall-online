@@ -335,7 +335,7 @@ const SOLES_OF = new WeakMap();
  * How far a class record's frame is moved down its canvas (up, negative) so its bare body's soles stand on the
  * canvas's bottom row, where Daggerfall's ground line is. The forge fits a record's root once a record, and the soles
  * drift a few rows either side of it frame by frame: a foe floated and bobbed, or sank under the ground. `soles` is
- * the soles' row in the body's cell, `root` the cell's root. A lying frame stays: onGround lays it.
+ * the soles' row in the body's cell, `root` the cell's root. A lying frame stays: laidOnGround lays it.
  * @param {any} rec @param {number[]} root @param {number | null | undefined} soles
  */
 export function groundLift(rec, root, soles) {
@@ -375,7 +375,7 @@ async function liftOf(look, rec, key, strip, looks) {
  * root for a body falling toward the eye, so the picture otherwise floats over the floor the marker stands it on.
  * Other animations pass unchanged. @param {string} anim @param {any} pic
  */
-export function onGround(anim, pic) {
+export function laidOnGround(anim, pic) {
   if (!LAID.has(anim) || !pic?.data) return pic;
   const { width, height, data } = pic;
   let low = -1;
@@ -514,7 +514,7 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
-          build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => onGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })),
+          build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => laidOnGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })),
         });
       }
     });

@@ -287,7 +287,7 @@ Each frame of a class record is moved up or down its canvas so the bare body's s
 frame. Daggerfall draws a frame as it was stored, its bottom at the foe's feet (DFU `MobileUnit`); the forge's frames
 are rendered, so it stands them there itself. The soles are the lowest row the depth strip names a foot (`solesOf`).
 A beast's tail that hangs toward the eye under them lies under the ground, and is cut. Every layer moves with the
-body, and so do the body's points (`forgePoints.js`). The death and the fallen are laid by `onGround` instead. The
+body, and so do the body's points (`forgePoints.js`). The death and the fallen are laid by `laidOnGround` instead. The
 tool measures each frame so moved, at every body a look may wear.
 
 The picture carries how much bigger than its record it is (`quad`, through the texture door to the upload). The
