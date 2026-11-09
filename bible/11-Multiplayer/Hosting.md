@@ -189,8 +189,9 @@ The game server is one Node process (`game-server/src/gameServer.js`) with `GS_W
 reads only the hello. It checks the token, then passes the seat and each frame after it, as it came, to the worker
 its room's key hashes to, so every seat of a room meets on one thread. Each worker has its own rooms, game files,
 seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since a dungeon or a building takes tens
-of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again. The main
-thread keeps each character's carries between its seats, so a join waits for the worker of its last seat to hand
+of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
+
+The main thread keeps each character's carries between its seats, so a join waits for the worker of its last seat to hand
 them back (`Server-Character.md`, The carries between seats).
 `GS_WORKERS=0` holds every room on the main thread.
 
