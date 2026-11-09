@@ -254,7 +254,7 @@ page in `ready`.
 - **A tab's save past the first.** A plain checkpoint past sequence 1 is refused with `home`, logged
   `homes: <id> save by a tab refused at <seq>`. Under `measure` it lands, logged `homes: <id> saved by a tab at <seq>`.
   The tab keeps the refused save on the device, and the page boots again through the home at once, which plays it
-  (`realmHomeHost.js` `bootThroughHome`). A save the player pressed says why in one line (`realmSaves.js`
+  (`realmHomeHost.js` `reloadThroughHome`). A save the player pressed says why in one line (`realmSaves.js`
   `realmRefusalText`). The tab's session storage marks that boot, which says the same line once the world stands.
   A page that is leaving, to the title or closed, does not boot again: its copy waits for the character's next boot.
 

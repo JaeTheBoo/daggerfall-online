@@ -21,7 +21,7 @@ import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
 import {
-  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, bootWords, CHAR_HOME_PARAM, bootThroughHome, realmRestoredText,
+  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, bootWords, CHAR_HOME_PARAM, reloadThroughHome, realmRestoredText,
 } from '../../src/scenes/realmHomeHost.js';
 import { armUnloadGuard, unloadGuardArmed, unloadGuardWouldAsk, resetUnloadGuard } from '../../src/systems/unloadGuard.js';
 
@@ -896,7 +896,7 @@ test('the page boots again through the home: the same character, the switch on, 
   const at = { pathname: '/play/', search: `?${CHAR_HOME_PARAM}=0&server=${RELAY}&online=1&load=1&realm=rold&loadkey=k1`, replace: (/** @type {string} */ u) => { went.push(u); } };
   armUnloadGuard(() => true, { addEventListener: () => {} });
   assert.equal(unloadGuardWouldAsk(), true);
-  bootThroughHome(ID, { location: /** @type {any} */ (at), tab: memStore() });
+  reloadThroughHome(ID, { location: /** @type {any} */ (at), tab: memStore() });
   assert.equal(unloadGuardArmed(), false, 'the game itself navigates: the browser asks nothing, and the reload goes');
   resetUnloadGuard();
   assert.equal(went.length, 1);
@@ -1017,7 +1017,7 @@ test("a tab's copy leaves the home's base once the record holds the tab's own pu
 
 test("the boot after the hand-off says the realm's own line, once; any other restore says the device kept the save", async () => {
   const tab = memStore();
-  bootThroughHome(ID, { location: /** @type {any} */ ({ pathname: '/play/', search: '', replace: () => {} }), tab });
+  reloadThroughHome(ID, { location: /** @type {any} */ ({ pathname: '/play/', search: '', replace: () => {} }), tab });
   const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
   const storage = memStore();
   keepUnsent(storage, ID, 3, saveOf({ goldPieces: 500 }), { lease: 'J1', missed: true });

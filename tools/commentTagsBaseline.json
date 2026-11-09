@@ -4242,7 +4242,7 @@
  "test/net/superDungeon/sd8b_fight.test.js": 15,
  "test/net/superDungeon/sd8c_remnant_page.test.js": 24,
  "test/net/superDungeon/sd8d_remnant_blows.test.js": 8,
- "test/net/superDungeon/sd9a_receipt.test.js": 6,
+ "test/net/superDungeon/sd9a_receipt.test.js": 5,
  "test/net/superDungeon/sdParty.mjs": 1,
  "test/net/superDungeon/sdclears.test.js": 1,
  "test/net/superDungeon/sdherald.test.js": 6,

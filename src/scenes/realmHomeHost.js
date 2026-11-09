@@ -100,7 +100,7 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
 
 /** The page boots again through the character's home: the same character, with the page's switch on. The tab keeps
  *  word of it for that boot. */
-export function bootThroughHome(/** @type {string} */ id, { location: at = globalThis.location, tab = tabStorage() } = {}) {
+export function reloadThroughHome(/** @type {string} */ id, { location: at = globalThis.location, tab = tabStorage() } = {}) {
   releaseUnloadGuard();
   try { tab?.setItem?.(HANDED_KEY, id); } catch { /* the boot says the restore's own line */ }
   at.replace(`${at.pathname}${realmBootSearch(at.search, id, [...BOOT_DOOR_KEYS, CHAR_HOME_PARAM])}&${CHAR_HOME_PARAM}=1`);
@@ -114,7 +114,7 @@ export function bootThroughHome(/** @type {string} */ id, { location: at = globa
  * @param {any} o
  * @param {{ entity?: any, toHome?: (id: string) => void }} [at]
  */
-export function createRealmSession(o, { entity = playerEntity, toHome = bootThroughHome } = {}) {
+export function createRealmSession(o, { entity = playerEntity, toHome = reloadThroughHome } = {}) {
   const boot = homeBoots.get(o?.lease);
   if (!boot) {
     setActHome(null);
