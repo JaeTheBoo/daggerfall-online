@@ -37319,6 +37319,36 @@
   "tr": "a870c6bb988b",
   "by": "claude-in-session"
  },
+ "realm.act.spellGold": {
+  "en": "653aa31b6f48",
+  "tr": "a501df05e345",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellIcon": {
+  "en": "4c7ebdc4a421",
+  "tr": "318142155bd0",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellMissing": {
+  "en": "21bda9535b63",
+  "tr": "71fe265a9170",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellName": {
+  "en": "74b59e1465cf",
+  "tr": "cbb9b5fcf67a",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellNotSold": {
+  "en": "31e7d46d3ec6",
+  "tr": "647289b7cffa",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellUnmade": {
+  "en": "3323253c34e1",
+  "tr": "f58a392a04d2",
+  "by": "claude-in-session"
+ },
  "realm.held.budget": {
   "en": "7cef71666585",
   "tr": "f902127b13f8",

@@ -2,8 +2,8 @@
 
 Where the server decides what a realm character holds. Each field of a realm save has an **owner**. The server's
 fields move only by an act the game server's judge ran, and a checkpoint keeps the home's values of them. Today they
-are the character's makeup: race, class, reflexes, biography, masteries and specialisations. The fields of the
-systems not under the server yet still take the page's word, in a list that only shrinks.
+are the character's makeup (race, class, reflexes, biography, masteries and specialisations), its level and its
+spellbook. The fields of the systems not under the server yet still take the page's word, in a list that only shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
 a server saw moves the copy: the game server's events, and the acts the vault ran under the home's lease. Each value
@@ -32,6 +32,10 @@ clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The pag
 and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
 list or record.
 
+**The book is the page's to trim.** `spells` has the rule `book`. The page may take spells out of the book and move
+the rest: at a checkpoint each entry must be one of the home's, in any order (`bookWithin`). So a delete, a swap and a
+sort pass. A spell added, changed or written twice is an act's work, and the home keeps its own book and says so.
+
 **The level's latches are the page's.** `readyToLevelUp`, `pendingLevel` and `pendingBonusPool` grant nothing. The
 judge works the owed level out from the skill sums on every act, so a latch the page sets asks for nothing.
 
@@ -57,6 +61,10 @@ judge cannot disagree on what an act does.
 | `skillSwap` | `out`, `inn`, two skill slots | `career` and both level-up sums | `swapSkill` |
 | `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
+| `spellBuy` | `i`, a spell's index; `q`, the shop's quality; `f`, the hall's band | `spells` | `buySpell` |
+| `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells` | `makeSpell` |
+| `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
+| `curseSpells` | none | `spells` | `curseSpells` |
 
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
 time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
@@ -71,10 +79,50 @@ itself too, for the parts no server owns yet, and writes the server's fields in.
 keeps (`summaryOwned` in `saveOwners.js`). The vault's row, the Online door's tiles and the token's level never take
 the page's word for them. The face and gender stay the page's.
 
+## The spellbook
+
+The four spell acts' rules are in `src/systems/spell/spellActs.js`, and the prices in `spellPrices.js`. The save keeps
+a stock spell as its SPELLS.STD index and any other spell whole: a made one, a renamed copy, a mod's or a curse's.
+
+**A sale** (`spellBuy`). The shop must offer the spell (`offeredSpell`): a SPELLS.STD or mod record the shops sell,
+online the ready-made Resurrection and Shared Cartography, or the character's own path's signature spell. The price is
+the shop's: the cast cost times four, halved in the Witches Festival, haggled, then banded by the hall's chapter. The
+band is a chapter's own price or 1. The character needs a spellbook in the pack and the price in gold.
+
+**A made spell** (`spellMake`). The act carries the maker's numbers as the page set them. Each is a whole number within
+its spinner, and one past it is refused, never lowered (`madeSpell.js` `madeByMaker`). The effects are ones the maker
+offers, with a range and an element they allow. Where they share no range, any range stands, since the maker keeps the
+one it had. The name is 1 to 31 characters, and the spell takes the book's next made index (`nextMadeIndex`).
+
+**An edit** (`spellEdit`). An entry of the book takes a new name of 1 to 64 characters, an icon from 0 to 68, or its
+icon hidden or shown. A delete, a swap and a sort are no acts: the book rule takes them at the checkpoint.
+
+**A curse's spells** (`curseSpells`). When a vampire's or a werebeast's curse starts or ends, the page asks this act
+(`curseBookAsk.js`). The book takes the live curse's grant (`curseBookOf`): each of its spells the book lacks is added,
+another curse's spells go, and the rest stay as they stand. A realm that does not answer is asked again. A cure's
+shorter book is written at once, since the book rule takes it. New spells wait for the realm, or for the next boot.
+
+**The boot's book.** A checkout's boot answers the book the server keeps (`game-server/src/spellBook.js`
+`storedBook`), with the live curse's spells. A spell an honest player can hold stands as the record keeps it: a stock
+record, a copy that does what its record does, a known spell, or one the maker could make. Any other is held to the
+maker's limits, or dropped when no maker could make it.
+
+**The judge's records.** Each judge thread reads SPELLS.STD and the mods' spells off the game's files once
+(`judgeSetup`), where the rules read them, as a page's loader does. A thread without them answers a spell act 503
+`files`, and its boot leaves the book out. A shop reads the calendar at the sky's law for the server's clock
+(`setShopSky`), as a page reads its sky.
+
+**A newborn's book.** Online, creation hands each character the starting spellbook of Roleplay & Realism: Items for
+its career's primary and major skills, for a stock class and a custom one alike (`rriSpells.js`
+`assignSkillSpellbook`). The first save's law holds a newborn's book to that list (`src/net/realm/birthBook.js`
+`birthBookRefusal`). Fewer of its spells pass, in any order, and so does a renamed copy of the mod's spell. Any other
+spell, a second copy or a changed number is refused `book`. The law reads no game file, since a stock spell is its
+index.
+
 ## The judge
 
-The game server judges the acts a realm page asks of its home: a skill mastered, a path chosen, a path reset and a class
-skill swapped (`src/net/realm/actKinds.js`). The home asks over HTTP and sends its copy of the save. The judge runs the
+The game server judges the acts a realm page asks of its home (`src/net/realm/actKinds.js`, the table above). The home
+asks over HTTP and sends its copy of the save. The judge runs the
 act's rule on that save (`src/systems/realmActRules.js`, the page's own rule) and answers the server fields the act
 changed (`game-server/src/actJudge.js`). It listens on `127.0.0.1` alone, at `GS_JUDGE_PORT` (8791), and only when
 `GS_JUDGE_KEY` is set. It hears only a `POST /v1/judge` that carries the key in `x-dfo-judge-key`, checked in constant
@@ -93,6 +141,7 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 | 400 `save` | The save does not restore. |
 | 413 `size` | Past `JUDGE_BODY_MAX`, by its length or by the bytes read. |
 | 500 `error` | The rule threw, or its thread ran past 3 seconds or was lost. |
+| 503 `files` | A spell act, on a thread that read no spell records. |
 | 503 `busy` | 64 acts wait already, the act waited 4 seconds unrun, or the judge is closing. |
 
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
@@ -100,10 +149,10 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The
 judge never answers a page field, so the gold an act costs is paid by the page's own run of the rule.
 
-**The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields into the record before the
-page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the record
-holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and their
-rules take the page's word. A judge away leaves the record as the vault holds it, and the home says so.
+**The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields and book into the record
+before the page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the
+record holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and
+their rules take the page's word. A judge away leaves the record as the vault holds it, and the home says so.
 
 **Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
 main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a
@@ -263,6 +312,18 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup at its first save, which the first save's law asks.
 - `test/net/birthmakeup.test.js` - creation's makeup passing, each refusal, and the first save's law.
+- `src/net/realm/birthBook.js` - a newborn's book at its first save. `src/systems/roleplayRealismItems/rriSpells.js`
+  holds the mod's nine spells and its starting spellbook by skill, a leaf the account service reads.
+- `test/net/birthbook.test.js` - creation's books passing, each refusal, and the leaf the account service reads.
+- `src/systems/spell/spellActs.js` - the spell acts' rules: `offeredSpell`, `nextMadeIndex` and `curseBookOf`.
+  `spellPrices.js` holds the shop's and the maker's prices, `madeSpell.js` `madeByMaker`, and `curseBookAsk.js` a
+  curse's spells asked of the realm until it answers.
+- `game-server/src/spellBook.js` - `storedBook`, the book a boot answers, and the book a seat casts from.
+- `test/systems/spell/spellacts.test.js` - every spell move an honest player makes, through the page's door to the
+  judge, each refusal on both sides, and the prices.
+- `test/server/gameserver_spellacts.test.js` - the judge's spell records off the files, the shop's calendar, and the
+  boot's book.
+- `tools/mutants/spells.json` - the book rule, each spell act's checks, the judge's records and the newborn's book.
 - `test/net/saveowners.test.js` - every field placed, the page's list only shrinking, each rule, the mirrors, and a
   judge's answer past its act.
 - `test/server/charhome_fields.test.js` - over the real vault: a checkpoint's makeup kept and told, the rules at a
@@ -320,6 +381,10 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.
 - **The Oghma Infinium** is read once by a character while items are the page's word (`oghmaRead`), so a forged book
   gives its points once (Mac). DFU has no such limit.
+- **A shop's price online** is the cast cost without the port's cast-cost powers (sets, Legendary powers, free casts).
+  DFU has none of them, and the server cannot read them, so the page and the judge price alike.
+- **A book entry's new name** may run to 64 characters, past the maker's 31: the box opens on the name in the player's
+  language, which can be longer.
 
 ## Open
 
@@ -334,6 +399,12 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   makeup to what creation makes (`src/net/realm/birthMakeup.js`): no mastery, path or prompt, reflexes 0 to 4, a
   playable race, and each biography modifier from -10 to 0, the range the game's biography files give. The class's
   own numbers (hit points a level, advantages and disadvantages) are still the page's word, until creation is judged.
+- **A spell's price and the spellbook it needs are the page's word.** A sale and a made spell pay gold, and a sale
+  needs a spellbook in the pack. Gold and items are the page's until their groups move.
+- **The Witches Festival's edge.** The page prices by its own sky, and the judge by the sky's law at its own clock. In
+  the festival's first or last minute the two can price a sale on either side of it.
+- **A seat drops a made spell whose effects share no range.** The book keeps it, but the game server's seat holds a
+  made spell to a range its effects allow (`madeSpellHeld`), so it is not cast in a room the game server runs.
 - **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
   refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
   server's journal.
@@ -357,7 +428,7 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 | 2 | One writer: the game server reads the seat's record from the home, and the homes' door measures or refuses the bypasses | built |
 | 3 | The save's owners, the act door and the judge; the makeup under the server | built |
 | 3 | Level, attributes and maximum health; the newborn's class; customs closed | built |
-| 3 | The spells | next |
+| 3 | The spells: the book's rule, the four spell acts, the boot's book and the newborn's book | built |
 | 3 | Skills and the clocks, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
 | 4 | Health and fights between players from the server's numbers | later |
 | 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |

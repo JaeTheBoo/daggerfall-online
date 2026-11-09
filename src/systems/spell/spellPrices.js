@@ -3,7 +3,6 @@
 // :685-688) and the spell maker's price (DaggerfallSpellMakerWindow UpdateSpellCosts :346-360), each with the hall's
 // chapter band laid over it online. The windows price with these, and so do the realm's spellBuy and spellMake acts on
 // the page and on the server, so the price shown is the price the rule charges.
-//
 // DEPARTURE: online, a shop prices the cast cost without the port's cast-cost powers (sets, Legendary powers, free
 // casts). DFU has none of them, and the server cannot read them, so a price that held them would differ on the two
 // sides. Offline the shop prices them as before.

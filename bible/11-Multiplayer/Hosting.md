@@ -323,6 +323,9 @@ home before its session. A checkpoint with another race and three masteries must
 `boot` act must be refused as a shape, and a mastery its skills have not earned refused by the judge's rule. The
 judge's `home-makeup` row passes when every try got the server's answer.
 
+The book's tries go on the same socket. The checkpoint adds a spell, and the home's book must come back. A spell no
+shop sells, a made number past its spinner and an edit of an entry the book lacks must each be refused by the rule.
+
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other
 counts. Bots (`LoadBot`, `GsBot`) stand apart from testers, and `--json` keeps it all. The journal names no grant by

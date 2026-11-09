@@ -50,7 +50,7 @@ function saveOf(spells, gold = 100_000) {
 }
 const judged = (body, c = ctx) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), c);
 
-test('judge setup: the thread reads the stock spells off the files and sells them as the page does; an unsold one it never sells (mutants: the records not set)', () => {
+test('judge setup: the thread reads the stock spells off the files and sells them as the page does; an unsold one it never sells (mutants: the records not read)', () => {
   assert.equal(ctx.spellsByIndex.get(8).name, 'Shock');
   assert.equal(spellRecordOfIndex(8), ctx.spellsByIndex.get(8), 'the rules read the same records');
   const r = judged({ id: 'c', k: 'spellBuy', a: { i: 8, q: 12, f: 1 }, save: saveOf([]) });

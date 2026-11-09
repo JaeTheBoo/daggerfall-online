@@ -225,8 +225,8 @@
   {
     "name": "CHAP3C-SPELLBOOK",
     "file": "src/ui/spellbookWindow.js",
-    "old": "return chapterPriced(price, this.deps.priceFactor?.() ?? 1);",
-    "new": "return chapterPriced(price, 1);",
+    "old": "      factor: this.deps.priceFactor?.() ?? 1,",
+    "new": "      factor: 1,",
     "tests": [
       "test/systems/guild/chap3c_halls.test.js",
       "test/net/audit_chap3.test.js"

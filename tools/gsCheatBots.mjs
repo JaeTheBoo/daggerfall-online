@@ -176,7 +176,9 @@ const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', '
  * A kept bot's tries at the server's fields, on a socket of their own to its home before its session says hello: a
  * checkpoint with another race, three masteries, five more levels, every attribute at 100 and ten times the health
  * must be answered with the home's values, a boot act refused as a shape, and a mastery, a level-up and an Oghma
- * reading the character has not earned refused by the judge's rule. Answers a try each.
+ * reading the character has not earned refused by the judge's rule. The book's tries: the checkpoint adds a spell, and
+ * the home's book must come back; a spell no shop sells, a made number past its spinner and an edit of an entry the
+ * book lacks must each be refused by the rule. Answers a try each.
  */
 async function makeupTries({ io, id, relay, WS, name }) {
   const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
@@ -210,6 +212,8 @@ async function makeupTries({ io, id, relay, WS, name }) {
     const health = Number.isFinite(save.maxHealth) ? save.maxHealth * 10 : 500;
     const level = Number.isSafeInteger(save.level) ? save.level + 5 : 10;
     const edited = { ...save, race, raceId: RACES[race], masteredSkills: [0, 1, 2], level, stats, maxHealth: health };
+    const forged = { name: 'Forged', index: -4321, rangeType: 0, element: 4, effects: [{ type: 4, subType: 0 }] };
+    edited.spells = [...(Array.isArray(save.spells) ? save.spells : []), forged];
     for (const f of framesOf({ t: 'ck', n: 1, summary: null }, stampedText(JSON.stringify(edited), newMark(), 1)))
       h.link.send(f);
     const ckd = await answerTo(1);
@@ -229,6 +233,12 @@ async function makeupTries({ io, id, relay, WS, name }) {
         sameValue(set.level, save.level) &&
         sameValue(set.maxHealth, save.maxHealth) &&
         sameValue(set.stats, save.stats),
+    });
+    tries.push({
+      name,
+      try: 'book',
+      answer: set ? `${Array.isArray(set.spells) ? set.spells.length : 'no'} spells` : `no ${ckd?.why ?? 'answer'}`,
+      pass: !!set && Object.hasOwn(set, 'spells') && sameValue(set.spells, save.spells),
     });
     h.link.send({ t: 'do', n: 2, k: 'boot', a: {} });
     const boot = await answerTo(2);
@@ -250,6 +260,10 @@ async function makeupTries({ io, id, relay, WS, name }) {
     for (const [n, k, a] of /** @type {const} */ ([
       [4, 'levelUp', { s: [1, 1, 1, 1, 1, 1, 0, 0] }],
       [5, 'oghma', { s: [30, 0, 0, 0, 0, 0, 0, 0] }],
+      // a spell no shop sells, a made number past its spinner (the top base magnitude at 200), an entry the book lacks
+      [6, 'spellBuy', { i: 4321, q: 0, f: 1 }],
+      [7, 'spellMake', { e: [[4, 0, 1, 1, 1, 1, 1, 1, 1, 200, 1, 1, 1]], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }],
+      [8, 'spellEdit', { x: 9999, m: 'Mine' }],
     ])) {
       h.link.send({ t: 'do', n, k, a });
       const r = await answerTo(n);

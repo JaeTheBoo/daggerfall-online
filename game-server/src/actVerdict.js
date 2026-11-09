@@ -11,7 +11,6 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { restoredSheet, foldsLoaded } from './character.js';
 import { magicFiles } from './magicFiles.js';
 import { storedBook } from './spellBook.js';
-import { setSpellRecordsByIndex } from '../../src/systems/loot/loot.js';
 import { curseSpells } from '../../src/systems/spell/spellActs.js';
 import { setShopSky } from '../../src/systems/spell/spellPrices.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
@@ -38,13 +37,12 @@ function setOf(snap, keys) {
 
 /**
  * What a thread loads once for every act: the folds, and the stock spells off the game's files at `arena2`, which the
- * spell acts read as the page reads them (a shop's stock, a curse's spells). A shop reads the sky's calendar, which
- * the server has as the sky's law at its own clock.
+ * client's loader puts where the spell acts read them, as a page's does (a shop's stock, a curse's spells). A shop
+ * reads the sky's calendar, which the server has as the sky's law at its own clock.
  */
 export async function judgeSetup({ arena2 = null } = {}) {
   await foldsLoaded();
   const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;
-  setSpellRecordsByIndex(spellsByIndex);
   setShopSky(() => skyClassicMinutes(Date.now()));
   return { spellsByIndex };
 }

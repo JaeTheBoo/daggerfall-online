@@ -6,16 +6,12 @@ import { classicCastingCost } from '../spellcost.js';
 import { SKILLS } from '../skills.js';
 
 // ---- the nine spells (:1001-1096) as classic records -----------------------
-// The mod builds EffectBundleSettings; the port's spellbook and caster
-// read SPELLS.STD-shaped records (formats/spellsStd.js), which is the
-// same data the other way round - EntityEffectBroker
-// .ClassicEffectRecordToEffectSettings (:950-977) maps durationBase/
-// Mod/PerLevel, chanceBase/Mod/PerLevel and magnitudeBaseLow/High,
-// LevelBase/High, PerLevel onto DurationBase/Plus/PerLevel, Chance...,
-// MagnitudeBaseMin/Max, PlusMin/Max, PerLevel, and ClassicTargetIndex/
-// ClassicElementIndex onto the two enums (:985-1027). A field the mod's
-// initialiser leaves unset is the C# struct's 0, carried as 0 here.
-// Each effect's classic key is its DFU class's MakeClassicKey.
+// The mod builds EffectBundleSettings; the port's spellbook and caster read SPELLS.STD-shaped records
+// (formats/spellsStd.js), the same data the other way round: EntityEffectBroker.ClassicEffectRecordToEffectSettings
+// (:950-977) maps durationBase/Mod/PerLevel, chanceBase/Mod/PerLevel and magnitudeBaseLow/High, LevelBase/High,
+// PerLevel onto DurationBase/Plus/PerLevel, Chance..., MagnitudeBaseMin/Max, PlusMin/Max, PerLevel, and
+// ClassicTargetIndex/ClassicElementIndex onto the two enums (:985-1027). A field the mod's initialiser leaves unset is
+// the C# struct's 0, carried as 0 here. Each effect's classic key is its DFU class's MakeClassicKey.
 const TARGET = Object.freeze({ CasterOnly: 0, ByTouch: 1, SingleTargetAtRange: 2 });
 const ELEMENT = Object.freeze({ Shock: 3, Magic: 4 });
 const EFFECT_KEY = Object.freeze({

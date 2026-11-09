@@ -198,6 +198,12 @@ test('spell acts: what the rules refuse, the page refuses before it asks, and th
   const r = judged({ id: 'c', k: 'spellMake', a: { e: [past], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }, save: saveOf(rich) });
   assert.deepEqual([r.body.ok, r.body.why], [false, 'The spell maker cannot make that spell.']);
   assert.equal(ACT_REFUSALS.spellMake(rich, { e: [past], r: 2, l: 0, m: 'Too Much', i: 5, f: 1 }), 'The spell maker cannot make that spell.');
+  // Spell Absorption's chance stops at 50, where the maker's record would lower a higher one: the act refuses it
+  const absorb = madeRows({ effects: [{ type: 20, subType: 255, ...blankEffectSettings() }] })[0];
+  const sponge = (chance) => ({ e: [[...absorb.slice(0, 5), chance, ...absorb.slice(6)]], r: 0, l: 4, m: 'Sponge', i: 5, f: 1 });
+  assert.equal(ACT_REFUSALS.spellMake(rich, sponge(50)), null, 'at the spinner\'s top it is made');
+  assert.equal(ACT_REFUSALS.spellMake(rich, sponge(51)), 'The spell maker cannot make that spell.');
+  assert.equal(judged({ id: 'c', k: 'spellMake', a: sponge(51), save: saveOf(rich) }).body.why, 'The spell maker cannot make that spell.');
   assert.equal(ACT_REFUSALS.spellMake(rich, { e: [row], r: 2, l: 0, m: 'n'.repeat(MAX_SPELL_NAME + 1), i: 5, f: 1 }), `Give the spell a name of 1 to ${MAX_SPELL_NAME} characters.`);
   assert.equal(ACT_REFUSALS.spellMake(rich, { e: [row], r: 2, l: 0, m: 'Ember', i: 70, f: 1 }), 'The spell maker cannot make that spell.');
   // no spellbook, no sale: the classic words

@@ -5,10 +5,8 @@
 // a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed.
 // No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts.
 
-/**
- * How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, and
- * `book` by the page's delete, swap and sort alone (bookWithin).
- */
+/** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, and
+ *  `book` by the page's delete, swap and sort alone (bookWithin). */
 export const FIELD_RULES = Object.freeze(['act', 'once', 'rises', 'book']);
 
 /** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises' | 'book'>>} */

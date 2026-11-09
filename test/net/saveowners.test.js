@@ -120,6 +120,22 @@ test('saveOwners: a once flag is set and never cleared; a rising marker climbs a
   assert.equal(odd.save.loanAmnesty, 0, 'a marker is a whole number');
 });
 
+test('saveOwners: a book loses spells and moves them at a checkpoint, and gains or changes none (mutants: the book rule)', () => {
+  const bolt = { name: 'Bolt', index: -1, effects: [{ type: 4, subType: 0, magnitudeBaseHigh: 10 }] };
+  const have = { ...held(), spells: [30, bolt, 31] };
+  const take = (spells) => mergeServerFields(have, { ...held(), spells });
+  for (const spells of [[31, 30, bolt], [bolt, 31], [], [{ effects: [{ magnitudeBaseHigh: 10, subType: 0, type: 4 }], index: -1, name: 'Bolt' }]]) {
+    const r = take(spells);
+    assert.deepEqual([r.save.spells, r.kept], [spells, []], `${JSON.stringify(spells)}: a delete, a swap or a sort`);
+  }
+  const raised = { ...bolt, effects: [{ ...bolt.effects[0], magnitudeBaseHigh: 100 }] };
+  for (const spells of [[30, bolt, 31, 32], [30, bolt, 31, 30], [30, raised, 31], [30, { ...bolt, name: 'Big' }, 31], [30, 30], { 0: 30 }, null]) {
+    const r = take(spells);
+    assert.deepEqual([r.save.spells, r.kept], [have.spells, ['spells']], `${JSON.stringify(spells)}: an act's work, not the page's`);
+    assert.deepEqual(r.told.spells, have.spells);
+  }
+});
+
 test('saveOwners: a field the server has no value for takes an empty one, never a value', () => {
   const have = { race: 'breton' };
   const r = mergeServerFields(have, { race: 'breton', masteredSkills: [], arcanePath: null, martialPath: 'blademaster' });
@@ -179,6 +195,14 @@ test('actKinds: each act names only server fields; a judge\'s answer past its ac
   // a gift's marker rises with its item, which the page's restore gives: a boot that set it would keep the item away
   const boot = actSetOf(BOOT_KIND, { race: 'nord', binderGift: 1, loanAmnesty: 1, pathPrompted: true, characterId: 'c9' });
   assert.deepEqual(boot, { race: 'nord' }, 'a boot keeps the act fields alone');
+  assert.deepEqual(actSetOf(BOOT_KIND, { race: 'nord', spells: [8] }), { race: 'nord', spells: [8] }, 'and the book, as the server keeps it');
+  const row = [4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+  assert.ok(actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', i: 68, f: 1 } }));
+  for (const a of [{ e: [row.slice(1)] }, { e: [[...row.slice(0, 12), 256]] }, { e: [row, row, row, row] }, { r: 5 }, { m: 'n'.repeat(32) }, { i: 69 }, { f: 2.5 }])
+    assert.ok(!actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', i: 5, f: 1, ...a } }), JSON.stringify(a));
+  assert.ok(actValid({ k: 'spellBuy', a: { i: 30, q: 255, f: 0.5 } }));
+  assert.ok(!actValid({ k: 'spellBuy', a: { i: 30, q: 256, f: 1 } }));
+  assert.ok(!actValid({ k: 'spellBuy', a: { i: 1.5, q: 0, f: 1 } }));
   assert.equal(actSetOf(BOOT_KIND, { goldPieces: 9 }), null, 'a boot moves only server fields');
   assert.equal(serverSetOf([1]), null);
 });

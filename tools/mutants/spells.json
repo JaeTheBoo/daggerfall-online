@@ -1,0 +1,228 @@
+[
+  {
+    "name": "SPELLS-book-takes-any-list",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    else if (rule === 'book' && bookWithin(have, page)) take = page;",
+    "new": "    else if (rule === 'book' && Array.isArray(page)) take = page;",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-book-second-copy-passes",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    left.set(k, n - 1);",
+    "new": "",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-boot-drops-book",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));",
+    "new": "  if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act'));",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-make-shape-rows-unchecked",
+    "file": "src/net/realm/actKinds.js",
+    "old": "      Array.isArray(a?.e) && a.e.length >= 1 && a.e.length <= MADE_EFFECTS_MAX && a.e.every(madeRow) &&",
+    "new": "      Array.isArray(a?.e) && a.e.length >= 1 &&",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-edit-shape-icon-unbounded",
+    "file": "src/net/realm/actKinds.js",
+    "old": "(a.i === undefined || whole(a.i, 0, SPELL_ICONS - 1))",
+    "new": "(a.i === undefined || Number.isSafeInteger(a.i))",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-unsold-spell-sold",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (stock) return soldInShops(stock) ? stock : null;",
+    "new": "  if (stock) return stock;",
+    "tests": [
+      "test/systems/spell/spellacts.test.js",
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-shelf-offline",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  const shelf = [...(onlineOf(entity) ? [resurrectionSpell(), sharedCartographySpell()] : []), ...signatureOffers(entity)];",
+    "new": "  const shelf = [resurrectionSpell(), sharedCartographySpell(), ...signatureOffers(entity)];",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-buy-band-unchecked",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (!spell || !bandOk(a.f) || !Number.isSafeInteger(a.q)) return notSoldText();",
+    "new": "  if (!spell || !Number.isSafeInteger(a.q)) return notSoldText();",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-buy-gold-unchecked",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (totalGoldAmount(entity) < spellOfferPrice(spell, entity, { quality: a.q, factor: a.f })) return goldText();",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-made-number-past-spinner",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (!iconOk(a.i) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
+    "new": "  if (!iconOk(a.i) || !madeByMaker(spell)) return unmadeText();",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-made-icon-unchecked",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (!iconOk(a.i) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
+    "new": "  if (!withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-made-name-unchecked",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (!spellNameOk(a.m)) return nameText();",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-edit-outside-book",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (!Array.isArray(book) || !Number.isSafeInteger(a?.x) || a.x < 0 || a.x >= book.length || !book[a.x]) return missingText();",
+    "new": "  if (!Array.isArray(book)) return missingText();",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-rename-unbounded",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (a.m !== undefined && !spellNameOk(a.m, SPELL_RENAME_MAX)) return renameText();",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-cured-curse-spells-kept",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  const book = (Array.isArray(entity?.spells) ? entity.spells : []).filter((s) => !cursed(s) || wanted(s));",
+    "new": "  const book = Array.isArray(entity?.spells) ? [...entity.spells] : [];",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-judge-records-unread",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;",
+    "new": "  const spellsByIndex = null;",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-judge-sky-unset",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  setShopSky(() => skyClassicMinutes(Date.now()));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-boot-book-unstored",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    entity.spells = storedBook(entity.spells, spellsByIndex);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-acts-judged-without-records",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-stored-book-unheld",
+    "file": "game-server/src/spellBook.js",
+    "old": "      const held = wellFormed(spell) ? heldMadeSpell(spell) : null;",
+    "new": "      const held = spell;",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-birth-second-copy-passes",
+    "file": "src/net/realm/birthBook.js",
+    "old": "    left.splice(at, 1);",
+    "new": "",
+    "tests": [
+      "test/net/birthbook.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-birth-numbers-unchecked",
+    "file": "src/net/realm/birthBook.js",
+    "old": "    Object.keys(e).every((k) => effects[i]?.[k] === e[k]),",
+    "new": "    true,",
+    "tests": [
+      "test/net/birthbook.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-birth-range-unchecked",
+    "file": "src/net/realm/birthBook.js",
+    "old": "  if (entry.rangeType !== spell.rangeType || entry.element !== spell.element) return false;",
+    "new": "",
+    "tests": [
+      "test/net/birthbook.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-birth-classic-written-whole",
+    "file": "src/net/realm/birthBook.js",
+    "old": "      spell.rri === true ? sameSpell(entry, spell) : typeof entry === 'number' && entry === spell.index,",
+    "new": "      spell.rri === true ? sameSpell(entry, spell) : (typeof entry === 'number' ? entry : entry?.index) === spell.index,",
+    "tests": [
+      "test/net/birthbook.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-birth-no-list-passes",
+    "file": "src/net/realm/birthBook.js",
+    "old": "  if (!Array.isArray(book)) return 'book';",
+    "new": "  if (!Array.isArray(book)) return null;",
+    "tests": [
+      "test/net/birthbook.test.js"
+    ]
+  }
+]
