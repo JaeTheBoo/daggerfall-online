@@ -3,7 +3,7 @@
 // asks and the whole rule again on the server's yes; the server's judge runs it on its own copy of the character. A
 // rule reads only the sheet and the spread, never a latch the page set and never Math.random, so both sides answer
 // the same level, health and stats.
-//
+
 // Departures from DFU, online only: the health roll draws from dice seeded by the character and the level, so the
 // page can show it before the player confirms (DFU draws from Unity's random, over the same range); and the Oghma
 // Infinium leaves the pack at the server's yes, not at its use, so a read the realm refuses keeps the book.

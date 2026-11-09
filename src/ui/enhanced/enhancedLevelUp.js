@@ -39,13 +39,9 @@
 // the mod's window refuses the same way (player.lua:532-552). So does
 // this one, and it refuses in every vocabulary a player has: the OK
 // button, Escape, and PX28's Tab. A refusal SAYS SO - the plate is a
-// live region and the refusal is written into it - because a control
-// that declines in silence is indistinguishable from an input that
-// was not received (ui/enhanced/enhancedChunk.js's whole header).
-// Online the server takes the level, so one more way out stands: once
-// the realm has refused the act or not answered, Escape and Tab close
-// the window and the level stays owed, offered again at the next
-// opening. A realm away must never hold a player here.
+// live region and the refusal is written into it - because a silent
+// refusal reads as a lost input. Online, a realm that refused or did
+// not answer lets Escape and Tab close it, and the level stays owed.
 // ═══════════════════════════════════════════════════════════════════
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';

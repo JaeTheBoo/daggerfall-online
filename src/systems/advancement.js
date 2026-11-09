@@ -432,10 +432,8 @@ export function earnedLevel(entity) {
  * numbers from the stream than DFU does, where AUDIT 23's rule was
  * about never drawing MORE (a shown pool must be the spent pool, so a
  * second discarded draw never burns a number). One level, one pool.
- *
- * Online is the sheet's word as well as the page's: the server's judge runs in a worker, where no page is online.
  */
-export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {
+export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {   // the sheet's word too: the judge's worker has no page
   if (entity.pendingBonusPool == null) {
     // LEVEL-EVEN (systems/levelEven.js): online the pool is BonusPool's mean, drawn from no stream
     entity.pendingBonusPool = online
