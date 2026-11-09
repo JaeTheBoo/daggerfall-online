@@ -137,7 +137,9 @@ hex (`Server-Character.md`, The judge). `beta-stack.sh` makes it in `relay.env` 
 game server's copy into `gs.env` from it on every run, as it does the pass key. The judge listens on `127.0.0.1` at
 `GS_JUDGE_PORT`, 8791 unless the caller says otherwise. The script writes the same address into `relay.conf` as
 `RELAY_JUDGE`, and each relay process binds `JUDGE` to it. A game server whose key is shorter than 32 characters stops
-at its start.
+at its start. A relay process whose homes are on with no judge to ask does not start: its config step
+(`relayConfig.mjs` `startRefusal`) writes nothing and exits 1 unless `GS_JUDGE_KEY` is set with `RELAY_JUDGE`,
+`--judge` or `GS_JUDGE_URL`, and the journal says which is missing. The homes' switch itself needs no judge.
 
 **The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`

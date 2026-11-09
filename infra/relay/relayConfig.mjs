@@ -6,13 +6,16 @@
 //     --state /srv/dfo/beta/state/relay --toml server/wrangler.beta.toml --env-file /srv/dfo/beta/secrets/relay.env
 //
 // It writes <out>/p<proc>/relay.js and <out>/p<proc>/relay.capnp. The config holds no secret: each
-// name in --env-file becomes a binding read from the process's environment, and only names are read.
+// name in --env-file becomes a binding read from the process's environment, and only names are written.
+// A process whose homes are on with no judge to ask writes nothing and exits 1 (startRefusal).
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isMain } from '../../tools/lib/isMain.mjs';
+import { charHomesOn } from '../../server/src/characterHome.js';
+import { judgeOn } from '../../server/src/homeActs.js';
 import { KEY_HEADER } from './relayRooms.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -102,6 +105,27 @@ export function envNames(text) {
     names.push(m[1]);
   }
   return names;
+}
+
+/**
+ * The values a process's Worker reads, as far as its start is checked: the toml's vars, with each name the env file
+ * sets read from `environ` instead, as workerd reads it.
+ * @param {ReturnType<typeof wranglerConfig>} config @param {string[]} names @param {Record<string, string | undefined>} environ
+ * @returns {Record<string, unknown>}
+ */
+export const workerSettings = (config, names, environ) => ({ ...config.vars, ...Object.fromEntries(names.map((n) => [n, environ[n]])) });
+
+/**
+ * Why a relay process with `settings` must not start, or null. Homes that are on (characterHome.js charHomesOn) ask
+ * the game server's judge for every act and every record they boot (homeActs.js), and with no judge they refuse them
+ * all. `judge` is the address bound as JUDGE, or null.
+ * @param {Record<string, unknown>} settings @param {string | null} judge
+ */
+export function startRefusal(settings, judge) {
+  const keyed = typeof settings.GS_JUDGE_KEY === 'string' && settings.GS_JUDGE_KEY.length > 0;
+  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;
+  const wants = [...(keyed ? [] : ['GS_JUDGE_KEY']), ...(judge || settings.GS_JUDGE_URL ? [] : ['a judge address (--judge, RELAY_JUDGE or GS_JUDGE_URL)'])];
+  return `the homes are on (CHAR_HOME on, VAULT_KEY set) with no judge to ask: set ${wants.join(' and ')}`;
 }
 
 /** A capnp text string. @param {string} s */
@@ -273,18 +297,28 @@ function argsOf(argv) {
 if (isMain(import.meta.url)) {
   const a = argsOf(process.argv.slice(2));
   const procs = Number(a.procs ?? process.env.RELAY_PROCS ?? 1);
+  const toml = a.toml ?? join(ROOT, 'server/wrangler.toml');
+  const envFile = a['env-file'];
+  // --judge host:port binds JUDGE to a game server's judge of the realm acts; with neither, the relay has none.
+  const judge = a.judge || process.env.RELAY_JUDGE || null;
+  // workerd reads the env file's names from this process's environment, as systemd hands both the same file.
+  const names = envFile ? envNames(readFileSync(envFile, 'utf8')) : [];
+  const refused = startRefusal(workerSettings(wranglerConfig(readFileSync(toml, 'utf8')), names, process.env), judge);
+  if (refused) {
+    console.error(`relay process ${a.proc ?? 0} does not start: ${refused}`);
+    process.exit(1);
+  }
   const written = await writeProc({
     proc: Number(a.proc ?? 0),
     procs,
     out: a.out ?? join(ROOT, 'infra/relay/.run'),
     state: a.state ?? join(ROOT, 'infra/relay/.run/state'),
-    toml: a.toml ?? join(ROOT, 'server/wrangler.toml'),
-    envFile: a['env-file'],
+    toml,
+    envFile,
     publicPort: Number(a.port ?? PUBLIC_PORT),
     doorPort: Number(a['door-port'] ?? DOOR_PORT),
     accounts: a.accounts ?? process.env.RELAY_ACCOUNTS ?? ACCOUNTS_ADDRESS,
-    // --judge host:port binds JUDGE to a game server's judge of the realm acts; with neither, the relay has none.
-    judge: a.judge || process.env.RELAY_JUDGE || null,
+    judge,
   });
   console.log(`relay process ${a.proc ?? 0} of ${procs}: ${written.configFile}`);
 }
