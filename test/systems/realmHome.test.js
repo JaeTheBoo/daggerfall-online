@@ -1549,7 +1549,7 @@ test("a realm act goes right after a checkpoint of the save as it stands, and th
   assert.equal((await s.act('master', { id: 4 })).ok, true);
   assert.deepEqual(home.got.filter((f) => f.t === 'do').map((f) => f.n), [1, 2], 'each act its own number');
   home.judge = () => ({ ok: false, why: 'Master Skills is off.' });
-  assert.deepEqual(await s.act('master', { id: 3 }), { ok: false, why: 'Master Skills is off.' });
+  assert.deepEqual(await settled(s.act('master', { id: 3 })), { ok: false, why: 'Master Skills is off.' });
   home.judge = () => ({ ok: true, set: [1] });
   assert.deepEqual(await s.act('master', { id: 3 }), { ok: true, set: {} }, 'a set that is no record sets nothing');
 });
