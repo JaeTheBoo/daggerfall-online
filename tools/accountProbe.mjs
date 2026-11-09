@@ -568,7 +568,11 @@ try {
   const born = await raw(
     'PUT',
     RS,
-    Buffer.from(await gzipText(JSON.stringify({ level: 1, goldPieces: 100, items: [], ...lawfulBirth() }))),
+    Buffer.from(
+      await gzipText(
+        JSON.stringify({ level: 1, goldPieces: 100, items: [], ...lawfulBirth(), characterId: made.body?.id }),
+      ),
+    ),
     realmer.secret,
     at(1),
   );

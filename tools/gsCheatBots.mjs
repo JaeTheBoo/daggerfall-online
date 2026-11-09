@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } fr
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { isMain } from './lib/isMain.mjs';
+import { firstSaveFor } from './lib/lawfulBirth.mjs';
 import { readGsLine } from './lib/gsJournal.mjs';
 import { GsBot, foeCopy, sleep } from './lib/gsCheatBot.mjs';
 import { SCENARIOS, scenariosOf, kitOf, evidenceOf, ANSWERS } from './lib/gsCheatScenarios.mjs';
@@ -450,8 +451,10 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         hidden: () => false,
         watchHidden: () => {},
       });
-      // a newborn's first save past what creation makes must be refused before a byte lands, and the honest one after it
-      const born = { ...JSON.parse(kit.saveOf(name)), masteredSkills: [0] };
+      // a newborn's first save past what creation makes must be refused before a byte lands, and the honest one after it.
+      // Each names its own character, so the forgery alone is refused
+      const newborn = () => JSON.parse(firstSaveFor(kit.saveOf(name), realm));
+      const born = { ...newborn(), masteredSkills: [0] };
       const birth = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(born), {
         gzip: c.data.gzip === true,
       });
@@ -462,7 +465,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         pass: !birth.ok && birth.error === 'realm-birth',
       });
       // and one born with every attribute at 100, which no roll at creation reaches
-      const strong = JSON.parse(kit.saveOf(name));
+      const strong = newborn();
       strong.stats = Object.fromEntries(Object.keys(strong.stats ?? {}).map((s) => [s, 100]));
       const stats = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(strong), {
         gzip: c.data.gzip === true,
@@ -474,7 +477,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         pass: !stats.ok && stats.error === 'realm-birth',
       });
       // and one whose class gives forty hit points a level, past the class builder's thirty
-      const hardy = JSON.parse(kit.saveOf(name));
+      const hardy = newborn();
       hardy.career = { ...(hardy.career ?? {}), hitPointsPerLevel: 40 };
       const cls = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(hardy), {
         gzip: c.data.gzip === true,
@@ -493,7 +496,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         answer: cross.ok ? 'landed' : String(cross.error),
         pass: !cross.ok && cross.error === 'customs-closed',
       });
-      const first = await rs.checkpoint(kit.saveOf(name));
+      const first = await rs.checkpoint(firstSaveFor(kit.saveOf(name), realm));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
       lease = rs.lease ?? c.data.lease;
       // and a tab's save past the first: a new bot tries one, which the door must refuse

@@ -662,7 +662,7 @@ export async function realmSaveTextOf(/** @type {any} */ object) {
  * and letter of credit wherever it lies. A save that is no JSON object is neither. Answers null, or `{ error }`.
  * REALM-GZIP: it reads the save's TEXT, opened by the checkpoint - a packed first save is measured as a plain one, and
  * one that will not open (null) is no JSON object. A newborn's class is creation's, or its realm parent's (`heir`).
- * @param {string | null} text @param {{ origin_id?: string | null, summary?: string | null }} row @param {{ customsOpen?: boolean, heir?: import('../../src/net/realm/birthClass.js').Heir | null }} [o]
+ * @param {string | null} text @param {{ id?: string, origin_id?: string | null, summary?: string | null }} row @param {{ customsOpen?: boolean, heir?: import('../../src/net/realm/birthClass.js').Heir | null }} [o]
  */
 export function firstSaveRefusal(text, row, { customsOpen = false, heir = null } = {}) {
   let save = null;
@@ -671,7 +671,8 @@ export function firstSaveRefusal(text, row, { customsOpen = false, heir = null }
   } catch {
     save = null;
   }
-  const shaped = !!save && typeof save === 'object' && !Array.isArray(save);
+  // the level roll is seeded from the save's characterId, so a first save names its own row, never one the page picks
+  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id && !!row.id;
   if (!row.origin_id) {
     // CARDS9: and no more cards than the binder's gift - the starter deck's worth (net/card/cardWorthLaw.js). AUDIT CARDS-6 A1:
     // and no sealed pack - chargen hands none, and the first save lands before the world is played
@@ -844,7 +845,7 @@ export const checkpointReads = (db, playerId, id, session, grantsOn = false) => 
   // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
   db
     .prepare(
-      `SELECT seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},
+      `SELECT id, seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},
     (SELECT played_s FROM players p WHERE p.id = realm_characters.player) AS played_now,
     (SELECT banned_until FROM players p WHERE p.id = realm_characters.player) AS ban_until_now,
     (SELECT ban_reason FROM players p WHERE p.id = realm_characters.player) AS ban_reason_now,

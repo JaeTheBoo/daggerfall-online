@@ -307,7 +307,7 @@ test('AUDIT WK-P1 (major): realm customs and the account service\'s first save c
   const name = h.host.crewOf(h.boat).hands[0].name;
   assert.equal(h.host.companionPress(h.boat, name, 0), 'take');
   h.host.companionPack(`42:${name}`).items.push(goldStack(1_000_000), letterOfCredit(50_000));
-  const save = () => ({ level: 1, goldPieces: 0, items: [], wagonItems: [], bankAccounts: [], houses: [], modData: { [NAVAL_SAVE_VENDOR]: JSON.parse(JSON.stringify(h.host.getSaveData())) } });
+  const save = () => ({ level: 1, goldPieces: 0, items: [], wagonItems: [], bankAccounts: [], houses: [], characterId: 'r1', modData: { [NAVAL_SAVE_VENDOR]: JSON.parse(JSON.stringify(h.host.getSaveData())) } });
   const snap = save();
   const pack = snap.modData[NAVAL_SAVE_VENDOR].party.party[0].items;
   assert.ok(stashedItemLists(snap).includes(pack), 'his pack is a stash customs reads');
@@ -316,9 +316,9 @@ test('AUDIT WK-P1 (major): realm customs and the account service\'s first save c
   assert.deepEqual([r.wealth, r.taken, liquidWealthOf(snap)], [1_050_000, 1_050_000 - customsAllowance(1), customsAllowance(1)], 'capped at the allowance');
   assert.deepEqual(pack.map(liquidWorthOf), [customsAllowance(1)], 'his coin went first, then his letter down to the allowance');
   // the service's first save: a customs character's, and one born online - and what customs let through passes
-  const row = { origin_id: 'offline-1', summary: JSON.stringify({ level: 1 }) };
+  const row = { id: 'r1', origin_id: 'offline-1', summary: JSON.stringify({ level: 1 }) };
   assert.deepEqual(firstSaveRefusal(JSON.stringify(save()), row, { customsOpen: true }), { error: 'customs-allowance' });
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(save()), { origin_id: null }), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(save()), { id: 'r1', origin_id: null }), { error: 'realm-birth' });
   assert.equal(firstSaveRefusal(JSON.stringify(snap), row, { customsOpen: true }), null);
   // the twin it is (AUDIT REALM2 T2): the hold's million, counted alike
   const hold = { level: 1, goldPieces: 0, items: [], wagonItems: [], bankAccounts: [], modData: { [COME_SAIL_AWAY_VENDOR]: { placedBoats: [{ UID: 42, Items: [goldStack(1_000_000)] }] } } };

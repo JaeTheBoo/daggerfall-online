@@ -176,10 +176,10 @@ test('REALM-GZIP: the text\'s own bound - a packed save whose trailer says past 
   // though opened whole it would be one, so the refusal is the bound's
   const Q = await r.player();
   const made = (await realmCreate(Q.io, 'Liar')).data;
-  const past = freshSave({ name: 'Liar', pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) });
+  const past = freshSave({ name: 'Liar', characterId: made.id, pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) });
   const packed = await gzipText(JSON.stringify(past));
   assert.ok(packed.byteLength < REALM_MAX_BYTES, 'it packs small');
-  assert.equal(firstSaveRefusal(await saveTextOf(packed, Infinity), { origin_id: null, lineage_id: null }), null, 'opened whole, it is a new character\'s');
+  assert.equal(firstSaveRefusal(await saveTextOf(packed, Infinity), { id: made.id, origin_id: null, lineage_id: null }), null, 'opened whole, it is a new character\'s');
   assert.deepEqual(await checkpointPastTheDoor(Q, made, packed), { error: 'realm-birth' }, 'opened within the bound, it is no save');
   assert.equal(rowOf(r.env, made.id).bytes, 0, 'the row waits unsaved');
   // ...and every opening keeps the bound: a build from before is told there is no save, never handed sixteen megabytes

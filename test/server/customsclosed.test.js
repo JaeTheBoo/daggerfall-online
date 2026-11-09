@@ -52,7 +52,7 @@ test("the first save: closed, a customs row's is refused and its undo still give
     s.fetch(`https://accounts.invalid/v1/realm/${id}/data`, {
       method: 'PUT',
       headers: { authorization: `Bearer ${who.secret}`, 'x-realm-lease': lease, 'x-realm-seq': '1' },
-      body: JSON.stringify(freshSave({ name })),
+      body: JSON.stringify(freshSave({ name, characterId: id })),
     });
   const landed = await first(came.body.id, came.body.lease, 'Hero');
   assert.deepEqual([landed.status, await landed.json()], [403, { error: 'customs-closed' }]);
@@ -86,19 +86,19 @@ test("the vault: closed, a character home commits no customs row's first save; o
   });
   const out = await res.json();
   const entry = { player: out.player, id: out.id, lease: out.lease, epoch: out.epoch, seq: 1 };
-  const commit = () => vault(VAULT_COMMIT_PATH, { entries: [{ ...entry, save: JSON.stringify(freshSave({ name: 'Hero' })) }] });
+  const commit = () => vault(VAULT_COMMIT_PATH, { entries: [{ ...entry, save: JSON.stringify(freshSave({ name: 'Hero', characterId: out.id })) }] });
   assert.equal((await commit()).error, 'customs-closed');
   s.env.REALM_CUSTOMS = 'open';
   assert.equal((await commit()).ok, true);
 });
 
 test("the first-save law: a customs row's save is 'customs-closed' unless customs is open; a newborn is no customs", () => {
-  const text = JSON.stringify(freshSave({ name: 'Hero' }));
-  const row = { origin_id: ORIGIN, summary: JSON.stringify({ level: 1 }) };
+  const text = JSON.stringify(freshSave({ name: 'Hero', characterId: 'r1' }));
+  const row = { id: 'r1', origin_id: ORIGIN, summary: JSON.stringify({ level: 1 }) };
   assert.deepEqual(firstSaveRefusal(text, row), { error: 'customs-closed' });
   assert.deepEqual(firstSaveRefusal(text, row, { customsOpen: false }), { error: 'customs-closed' });
   assert.equal(firstSaveRefusal(text, row, { customsOpen: true }), null);
-  assert.equal(firstSaveRefusal(text, { origin_id: null }), null);
+  assert.equal(firstSaveRefusal(text, { id: 'r1', origin_id: null }), null);
 });
 
 test("the page: an offline character's button is dead and says it plays offline only", () => {

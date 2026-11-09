@@ -38,7 +38,8 @@ gate and broker grants move gold on the character's record in the act's own batc
 
 **Validation.** Every checkpoint is judged by the Integrity arc (`06-Systems/Integrity-Arc.md`): what breaks the law or
 the budget holds the character's trade for review, never a refused checkpoint. A first save is checked
-(`firstSaveRefusal`): a newborn must be level 1, within `REALM_BIRTH_WEALTH_MAX` (10,000), carrying a creation's 35
+(`firstSaveRefusal`). It names its own character: its `characterId` is its row's id, since the level roll is seeded
+from that id. A newborn must be level 1, within `REALM_BIRTH_WEALTH_MAX` (10,000), carrying a creation's 35
 skills and one unique career, with the class, stats, maximum health and leveling creation gives
 (`src/net/realm/birthClass.js`, `04-Characters/Stock-Classes.md`); a customs character within its level's allowance.
 The online level cap is `LEVEL_CAP` (45, `src/systems/levelCap.js`).
@@ -115,6 +116,7 @@ why it cannot be brought online.
 - `test/server/customsclosed.test.js` - customs closed at the door, the first save, the vault and the page
 - `test/net/birthclass.test.js`, `test/net/birthclass_creator.test.js` - the birth law, and every character the
   creator makes passing it
+- `test/server/firstsaveid.test.js` - a first save naming its own character
 - `test/net/realmdoor.test.js` - the door at the servers
 - `test/net/realm_gzip.test.js`, `test/server/rescuesave.test.js`, `test/net/realm_restore.test.js` - packed saves,
   the rescue copy, restoring lost homes

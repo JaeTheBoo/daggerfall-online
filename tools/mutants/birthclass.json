@@ -280,6 +280,33 @@
     ]
   },
   {
+    "name": "BIRTHID-any-id",
+    "file": "server-account/src/realm.js",
+    "old": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id && !!row.id;",
+    "new": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save);",
+    "tests": [
+      "test/server/firstsaveid.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHID-row-without-id",
+    "file": "server-account/src/realm.js",
+    "old": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id && !!row.id;",
+    "new": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id;",
+    "tests": [
+      "test/server/firstsaveid.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHID-row-id-unread",
+    "file": "server-account/src/realm.js",
+    "old": "`SELECT id, seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
+    "new": "`SELECT seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
+    "tests": [
+      "test/server/firstsaveid.test.js"
+    ]
+  },
+  {
     "name": "CUSTOMS-CLOSED-open-by-default",
     "file": "server-account/src/realm.js",
     "old": "export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS === 'open';",

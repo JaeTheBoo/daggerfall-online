@@ -35,6 +35,10 @@ export function birthSkillsOf(career) {
   return skills;
 }
 
+/** A first save's text for the realm character `id`: the realm takes a first save only when it names its own
+ *  character (server-account/src/realm.js firstSaveRefusal). @param {string} text @param {string} id */
+export const firstSaveFor = (text, id) => JSON.stringify({ ...JSON.parse(text), characterId: id });
+
 /** A fresh newborn's fields, a new object each call: its class, stats, vitals, skills and leveling. */
 export function lawfulBirth() {
   const stats = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));

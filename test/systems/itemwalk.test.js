@@ -50,7 +50,7 @@ function swornOne() {
   const r = N.revenantDeed(me, { mobileType, level: 6, champion: 'mighty', unquiet: true, health: 5, maxHealth: 50, team: 'Orcs' }, 'fled', { mobileType, rolls: at(0) });   // UNQUIET (Revenants.md section 46): a marked foe
   return N.revenantSpared(me, { revenant: { id: r.id } }, { state: 'with' });
 }
-const feudSave = () => ({ level: 1, goldPieces: 0, items: [], wagonItems: [], bankAccounts: [], houses: [], modData: { [N.REVENANT_SAVE]: JSON.parse(JSON.stringify(modSaveRecords()[N.REVENANT_SAVE])) } });
+const feudSave = () => ({ level: 1, goldPieces: 0, items: [], wagonItems: [], bankAccounts: [], houses: [], characterId: 'r1', modData: { [N.REVENANT_SAVE]: JSON.parse(JSON.stringify(modSaveRecords()[N.REVENANT_SAVE])) } });
 
 test('ITEM-WALK C: customs and the account service\'s first save count a sworn revenant\'s pack - the storage the player fills as the crew\'s (revenantCompanions.js packOf), saved in the feud\'s record: a million gold in it crossed whole while the same million in a crew hand\'s pack was capped; now capped alike, taken from as the crew\'s is; a pack the load keeps for no one (not sworn, or defeated) counts nothing (mutants: the pack unread; the oath or the defeat unasked; the key misnamed)', () => {
   const r = swornOne();
@@ -62,7 +62,7 @@ test('ITEM-WALK C: customs and the account service\'s first save count a sworn r
   const out = applyCustoms(snap);
   assert.deepEqual([out.wealth, out.taken, liquidWealthOf(snap)], [1_050_000, 1_050_000 - customsAllowance(1), customsAllowance(1)], 'capped at the allowance');
   // the service's first save: a customs character's - and what customs let through passes
-  const row = { origin_id: 'offline-1', summary: JSON.stringify({ level: 1 }) };
+  const row = { id: 'r1', origin_id: 'offline-1', summary: JSON.stringify({ level: 1 }) };
   assert.deepEqual(firstSaveRefusal(JSON.stringify(feudSave()), row, { customsOpen: true }), { error: 'customs-allowance' });
   assert.equal(firstSaveRefusal(JSON.stringify(snap), row, { customsOpen: true }), null);
   // a record the load keeps no pack for (revenant.js sanitize: sworn and not defeated) counts nothing, whatever it holds

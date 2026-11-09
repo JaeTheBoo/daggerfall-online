@@ -635,8 +635,13 @@ test('INT1 (its audit): THE ACCOUNT WORKER LOADS WHERE A MODULE\'S URL IS NO URL
 
 test('BIRTH-SKILL (#1484): the post-deploy smoke\'s first realm save is one the first-save law takes', async () => {
   // main's account deploy went red on 'realm-birth' when #1484 judged a first save's skills and the smoke sent none
-  const m = rd(WF).match(/put \/tmp\/realmsave\.json "\$base\/v1\/realm\/\$rc\/data" '([^']+)'/);
+  const wf = rd(WF);
+  const m = wf.match(/^\s*birth='([^']+)'$/m);
   assert.ok(m, 'the smoke\'s realm first save, found in the workflow');
+  assert.match(wf, /put \/tmp\/realmsave\.json "\$base\/v1\/realm\/\$rc\/data" "\$\{birth\/\/@RC@\/\$rc\}" "\$lease"/, 'sent naming the character just made');
   const { firstSaveRefusal } = await import(pathToFileURL(join(root, 'server-account/src/realm.js')).href);
-  assert.equal(firstSaveRefusal(m[1], { origin_id: null, lineage_id: null }), null, 'a fresh character\'s first save is taken');
+  const id = 'r0123456789abcdef0123';
+  const text = m[1].replaceAll('@RC@', id);
+  assert.equal(firstSaveRefusal(text, { id, origin_id: null }), null, 'a fresh character\'s first save is taken');
+  assert.deepEqual(firstSaveRefusal(m[1], { id, origin_id: null }), { error: 'realm-birth' }, 'one naming no character is not');
 });

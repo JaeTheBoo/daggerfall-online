@@ -49,8 +49,8 @@ const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, trai
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const packsIn = (list) => (list ?? []).filter(isPackRecord).reduce((s, it) => s + (it.stackCount ?? 1), 0);
-const customsRow = (level) => ({ origin_id: 'offline-id', summary: JSON.stringify({ level }) });
-const born = () => { const e = freshSave(); giveBinderAtChargen(e); return e; };
+const customsRow = (level) => ({ id: 'r1', origin_id: 'offline-id', summary: JSON.stringify({ level }) });
+const born = () => { const e = freshSave({ characterId: 'r1' }); giveBinderAtChargen(e); return e; };
 /** Math.random answering `v` for the length of `fn` (the death handler's draw is the module's own Math.random). */
 const withRandom = (v, fn) => { const r = Math.random; Math.random = () => v; try { return fn(); } finally { Math.random = r; } };
 
@@ -66,7 +66,7 @@ test('AUDIT CARDS-6 A1: a sealed pack is counted at its worth - the mean of what
   assert.equal(cardRecordWorth(mintCardPack(3)), 3 * CARD_PACK_WORTH, 'the stack counts');
   assert.equal(isCardRecord(mintCardPack()), false, 'a pack is no card (the cap, a deck)');
   // an honest offline level-5 character: the gift, twenty packs bought at the tavern and two hundred in the wagon
-  const offline = { level: 5, goldPieces: 100_000, items: [], wagonItems: [mintCardPack(200)], bankAccounts: [] };
+  const offline = { level: 5, goldPieces: 100_000, items: [], wagonItems: [mintCardPack(200)], bankAccounts: [], characterId: 'r1' };
   giveBinderAtChargen(offline);
   for (let i = 0; i < 20; i++) assert.equal(buyCardPack(offline, { quality: 10 }).ok, true);
   offline.goldPieces = 0;
@@ -88,19 +88,19 @@ test('AUDIT CARDS-6 A1: a sealed pack is counted at its worth - the mean of what
   assert.deepEqual(cardCustoms(mixed), { kept: 2, worth: 300 + 2 * CARD_PACK_WORTH, allowance: customsCardAllowance(1) });
   assert.deepEqual(mixed.items.map((it) => [isPackRecord(it) ? 'pack' : it.card, it.stackCount]), [['lich', 4]]);
   // a character born online: the gift crosses; a pack beside it never - nor one where cards were dropped to make room
-  assert.equal(firstSaveRefusal(JSON.stringify(born()), { origin_id: null }), null);
+  assert.equal(firstSaveRefusal(JSON.stringify(born()), { id: 'r1', origin_id: null }), null);
   const more = born();
   more.items.push(mintCardPack());
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(more), { origin_id: null }), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(more), { id: 'r1', origin_id: null }), { error: 'realm-birth' });
   const thin = born();
   thin.items = thin.items.filter((it) => !(isIliacCard(it) && cardById(it.card).tier === 'magic'));
   thin.items.push(mintCardPack());
   assert.ok(cardWorthOf(thin) <= STARTER_DECK_WORTH, 'within the gift\'s worth');
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(thin), { origin_id: null }), { error: 'realm-birth' }, 'chargen hands no pack, whatever the worth');
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(thin), { id: 'r1', origin_id: null }), { error: 'realm-birth' }, 'chargen hands no pack, whatever the worth');
 });
 
 test('AUDIT CARDS-6 A2: a card or a pack standing as the owner\'s own decor (DECOR2a decorOwn) is counted by the customs and the service, and taken first among its worth - the item stays offline and its piece goes with it; nothing comes back to the pack online (mutants: the decor uncounted; untaken; its piece left standing)', () => {
-  const snap = { level: 1, items: [], sceneCache: { scenes: [{ sceneName: 'house-1', decorOwn: {}, decor: [] }], permanentScenes: ['house-1'] } };
+  const snap = { level: 1, items: [], characterId: 'r1', sceneCache: { scenes: [{ sceneName: 'house-1', decorOwn: {}, decor: [] }], permanentScenes: ['house-1'] } };
   giveBinderAtChargen(snap);
   const sc = snap.sceneCache.scenes[0];
   for (let i = 0; i < 6; i++) { sc.decorOwn[`p${i}`] = mintIliacCard(i % 2 ? 'valkynaz-ruhn' : 'sanguine-rose'); sc.decor.push({ id: `p${i}`, item: { t: 581 } }); }

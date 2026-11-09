@@ -298,15 +298,16 @@ test("the leveling is an online character's: classic, nothing banked", () => {
 });
 
 test("the service's first save: a newborn with a forged class is 'realm-birth', an heir's blood is not, a line's alone is", () => {
-  const born = { name: 'Newborn', goldPieces: 100, items: [], ...lawfulBirth() };
-  assert.equal(firstSaveRefusal(JSON.stringify(born), {}), null);
+  const born = { name: 'Newborn', goldPieces: 100, items: [], ...lawfulBirth(), characterId: 'r1' };
+  const row = { id: 'r1' };
+  assert.equal(firstSaveRefusal(JSON.stringify(born), row), null);
   const forged = { ...born, maxHealth: born.maxHealth + 1 };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(forged), {}), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(forged), row), { error: 'realm-birth' });
   const blooded = { ...born, stats: every(() => REACH + BLOOD_MAX) };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), {}), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), row), { error: 'realm-birth' });
   const parent = { career: born.career, careerIndex: born.careerIndex, stats: born.stats };
-  assert.equal(firstSaveRefusal(JSON.stringify(blooded), {}, { heir: parent }), null);
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), { lineage_id: 'line-1' }), { error: 'realm-birth' }, 'a line with no realm parent');
+  assert.equal(firstSaveRefusal(JSON.stringify(blooded), row, { heir: parent }), null);
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), { ...row, lineage_id: 'line-1' }), { error: 'realm-birth' }, 'a line with no realm parent');
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
