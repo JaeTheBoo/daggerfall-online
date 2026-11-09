@@ -824,6 +824,10 @@ const REFUSAL_WORDS = {
   seq: () => t('account.refusal.seq', 'This character was saved from somewhere else in the meantime. Rejoin to carry on.'),
   // the character's home: a record its judge could not read, even with the page's own fields left out
   unbooted: () => t('account.refusal.unbooted', 'The realm cannot read this character\'s record, so you cannot play it. Ask the developers on Discord.'),
+  // the home's law moved on: a page from before it reads gold its own way
+  reload: () => t('account.refusal.reload', 'The realm has changed. Reload the page to play.'),
+  // a loan is the character's own debt, paid before the character goes
+  loan: () => t('account.refusal.loan', 'Repay your loan before you delete this character.'),
   // CUSTOMS-CARRY (2026-09-29): the census is every trace the realm has from before it began (migration 0022) - said as
   // what counts, since "played online" read false to a player who had and never killed there
   // CUSTOMS-PASS (2026-09-29): and the one way past it, a developer's pass - named for the case it exists for, a character
@@ -2298,11 +2302,11 @@ export function accountHomes({ fetch, storage }) {
     arenaSeen: (mapId, from) => post('/v1/homes/arena-seen', { mapId, from }),
     // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the building a deed the realm gave names (a Knightly Order's house), held off the
     // character's record from anyone else's claim; and that hold given up as the deed sells at the bank
-    deed: ({ mapId, buildingKey, region, character, layout = null }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null }),
+    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, ...(realm ? { realm, location } : {}) }),
     releaseDeed: (mapId, buildingKey) => post('/v1/homes/release', { mapId, buildingKey, deed: true }),
     // PERMADEATH-HOUSES: a fallen member's home (`from`, their tombstoned realm character) taken up by the living realm
     // character of their line who carries it on (`character`) - server-account/src/homes.js inheritHome
-    inherit: ({ mapId, buildingKey, character, from }) => post('/v1/homes/inherit', { mapId, buildingKey, character, from }),
+    inherit: ({ mapId, buildingKey, character, from, realm = null, location = '' }) => post('/v1/homes/inherit', { mapId, buildingKey, character, from, ...(realm ? { realm, location } : {}) }),   // a deed through the heir's home: its lent record
   };
 }
 
@@ -2411,7 +2415,7 @@ export function accountMarks({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   return {
     account: () => storedSession(storage)?.id ?? null,
     balance: () => post('/v1/marks/balance', {}),
-    exchange: (marks, rid) => post('/v1/marks/exchange', { marks, rid }),
+    exchange: (marks, rid, lent = null) => post('/v1/marks/exchange', { marks, rid, ...(lent ?? {}) }),   // lent: { character, realm, region }, a sale the record takes
     guildDeposit: (character, marks, rid) => post('/v1/marks/guild/deposit', { character, marks, rid }),
     guildWithdraw: (character, marks, rid) => post('/v1/marks/guild/withdraw', { character, marks, rid }),
     report: () => post('/v1/marks/report', {}),

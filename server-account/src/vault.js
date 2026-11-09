@@ -22,6 +22,7 @@ import { firmSwitchOf, firmamentOpenFor } from './firmament.js';
 import { budgetKept, budgetRead, budgetFrom } from './budget.js';
 import { countedDb } from './metrics.js';
 import { gsGrantsOn } from './gsGrants.js';
+import { vaultFall, VAULT_FALL_PATH } from './fallSnap.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -112,7 +113,9 @@ export async function vaultDoor(ctx, env, path, request, read) {
           ? await vaultRelease(ctx, body)
           : path === VAULT_PEEK_PATH
             ? await vaultPeek(ctx, body)
-            : { error: 'not-found' };
+            : path === VAULT_FALL_PATH
+              ? await vaultFall(ctx, body)
+              : { error: 'not-found' };
   if (!('error' in r)) return { status: 200, body: r };
   return refuse(/** @type {any} */ (r.error), 'others' in r ? { others: r.others } : {});
 }

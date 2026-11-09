@@ -2,7 +2,8 @@
 // The home's way to the game server's judge (src/net/realm/actKinds.js). A page's act, and the home's own boot of a
 // record at a checkout, are run there on the save the home holds: the judge answers the server fields the rule set,
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
-import { ACT_FRAME_MAX, ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, actValid, actSetOf } from '../../src/net/realm/actKinds.js';
+import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
+import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
 export const judgeOn = (env) =>
@@ -12,12 +13,20 @@ export const judgeOn = (env) =>
 
 /** The longest refusal the home passes on from the judge, in characters. */
 const WHY_MAX = 200;
+/** A judge's gold answer: coin and paper apart, each a whole move within a change's bound, at least one. @param {unknown} v */
+export const goldAnswerOk = (v) => {
+  const g = /** @type {any} */ (v);
+  const move = (/** @type {unknown} */ n) =>
+    n === undefined || (Number.isSafeInteger(n) && n !== 0 && Math.abs(/** @type {number} */ (n)) <= GOLD_CHANGE_MOST);
+  return !!g && typeof g === 'object' && !Array.isArray(g) && move(g.c) && move(g.p) && (g.c !== undefined || g.p !== undefined);
+};
 
 /**
- * The judge's answer for act `k` on the save `text`: `{ ok: true, set }`, the set checked against the act, or
- * `{ ok: false, why }`. The body is built around the save's text, so a large save is not escaped a second time.
+ * The judge's answer for act `k` on the save `text`: `{ ok: true, set }`, the set checked against the act, with the
+ * gold it moved (`own`, coin and paper) and a boot's `report`, or `{ ok: false, why }`. The body is built around the
+ * save's text, so a large save is not escaped a second time.
  * @param {any} env @param {string} id @param {string} k @param {unknown} a @param {string} text
- * @returns {Promise<{ ok: true, set: Record<string, unknown> } | { ok: false, why: string }>}
+ * @returns {Promise<{ ok: true, set: Record<string, unknown>, own?: { c?: number, p?: number }, report?: Record<string, number> } | { ok: false, why: string }>}
  */
 export async function askJudge(env, id, k, a, text) {
   if (!judgeOn(env)) return { ok: false, why: 'judge' };
@@ -38,16 +47,19 @@ export async function askJudge(env, id, k, a, text) {
     if (!out || typeof out !== 'object') return { ok: false, why: 'judge' };
     if (out.ok !== true) return { ok: false, why: typeof out.why === 'string' && out.why ? out.why.slice(0, WHY_MAX) : 'judge' };
     const set = actSetOf(k, out.set);
-    return set ? { ok: true, set } : { ok: false, why: 'judge' };
+    // a gold answer outside its bounds is no answer: the judge is not believed at all
+    if (!set || (out.own !== undefined && !goldAnswerOk(out.own))) return { ok: false, why: 'judge' };
+    const report = out.report && typeof out.report === 'object' && !Array.isArray(out.report) ? { report: out.report } : {};
+    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...report };
   } catch {
     return { ok: false, why: 'judge' };
   }
 }
 
-/** A page's act frame the home takes: short, numbered, a known act with arguments of the right shape, and the page's
- *  mark when it carries one. @param {string} raw @param {any} m */
+/** A page's act frame the home takes: within its kind's bound, numbered, a known act with arguments of the right
+ *  shape, and the page's mark when it carries one. @param {string} raw @param {any} m */
 export const actFrameOk = (raw, m) =>
-  raw.length <= ACT_FRAME_MAX && Number.isSafeInteger(m?.n) && (m.m === undefined || (typeof m.m === 'string' && ACT_MARK_RE.test(m.m))) && actValid(m);
+  raw.length <= actFrameMax(m?.k) && Number.isSafeInteger(m?.n) && (m.m === undefined || (typeof m.m === 'string' && ACT_MARK_RE.test(m.m))) && actValid(m);
 
 /** The acts whose roll the home seeds: the judge rolls a session on the seed, never on anything the page sends. */
 const SEEDED = Object.freeze(['train', 'lesson']);
@@ -75,12 +87,17 @@ export async function seededArgs(env, id, k, a, ts) {
 /**
  * Act `k`'s arguments as the judge reads them: the page's own, with the home's word in place of the page's where only
  * the home may speak. A raise carries the uses the held clock refused (`o`, heldClock.js), and a session the level of
- * the mentor the relay vouched for (`u`) and its seed (seededArgs).
+ * the mentor the relay vouched for (`u`) and its seed (seededArgs). A borrow carries the held minutes (`m`) and the
+ * sky's (`c`) its due date is counted from.
  * @param {any} env @param {string} id @param {string} k @param {any} a
- * @param {{ ts: number, owed?: number[] | null, mentor?: number }} home
+ * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number }} home
  */
-export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0 }) {
+export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0 }) {
   const own = { ...(a ?? {}) };
+  if (k === 'borrow') {
+    own.m = minutes;
+    own.c = sky;
+  }
   if (k === 'raise') {
     delete own.o;
     if (owed) own.o = owed;

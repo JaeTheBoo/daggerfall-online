@@ -87,3 +87,17 @@ test("cheat bots: the skills row passes only when forged skills were kept, spam 
   assert.deepEqual([off[0].pass, off[0].seen], [false, "3 of 4 as the server's; b session inside its gate: done, then done"]);
   assert.equal(judgeRun({ bots: [], skills: [] }, [])[0].pass, false, 'no try is no proof');
 });
+
+test("cheat bots: the bank row passes only when a forged balance, loan, deed and ship came back as the server's and each bank cheat was refused", () => {
+  const tries = [
+    { name: 'b', try: 'forged balance', answer: '120 gold', pass: true },
+    { name: 'b', try: 'forged deed', answer: 'deed {"buildingKey":0}', pass: true },
+    { name: 'b', try: 'withdraw past the account', answer: 'You do not have that much gold in your account.', pass: true },
+    { name: 'b', try: 'second borrow', answer: 'done, then You already have a loan.', pass: true },
+  ];
+  const rows = judgeRun({ bots: [], bank: tries }, []);
+  assert.deepEqual(rows.map((r) => [r.id, r.answer, r.pass, r.seen]), [['home-bank', 'refused', true, "4 of 4 as the server's"]]);
+  const off = judgeRun({ bots: [], bank: [...tries, { name: 'b', try: 'shipSell, none or crossed', answer: 'done', pass: false }] }, []);
+  assert.deepEqual([off[0].pass, off[0].seen], [false, "4 of 5 as the server's; b shipSell, none or crossed: done"]);
+  assert.equal(judgeRun({ bots: [], bank: [] }, [])[0].pass, false, 'no try is no proof');
+});

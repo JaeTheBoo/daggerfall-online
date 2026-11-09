@@ -79,6 +79,7 @@ export const MARKS_FINAL = Object.freeze([
   'marks-rate',
   'marks-rid',
   'marks-closed',
+  'bad-region',
 ]);
 /** How many times one press asks before the sale is left to settle later. */
 export const MARKS_TRIES = 3;
@@ -160,10 +161,10 @@ export function mintMarksRid(rand = (b) => globalThis.crypto.getRandomValues(b))
  *   character?: () => (string|null),
  *   rid?: () => string,
  *   sleep?: (ms: number) => Promise<void>,
- *   nowMs?: () => number,
+ *   nowMs?: () => number, realm?: { act: (o: any) => Promise<any> }|null,
  * }} deps `character` the character this device plays now (a kept sale pays only it); `sleep` the wait between a
  *   press's asks (SCALE1 - the pins pass their own); `nowMs` the clock the day's finds are counted by (SILVER-FINDS -
- *   the host's shared one)
+ *   the host's shared one); `realm` the record's act, when a home keeps the record
  */
 export function createMarksBook({
   door,
@@ -172,6 +173,7 @@ export function createMarksBook({
   rid = () => mintMarksRid(),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   nowMs = () => Date.now(),
+  realm = null,
 }) {
   const state = {
     balance: /** @type {number|null} */ (null),
@@ -294,6 +296,26 @@ export function createMarksBook({
       }
       if (r?.ok || !RETRY.includes(r?.error)) return r;
     }
+    return r;
+  }
+
+  const goldOf = (r, marks) => (Number.isSafeInteger(r?.data?.gold) ? r.data.gold : exchangeGold(marks));
+  /** A sale asked, its gold credited once. Through a realm record (`realm`) the service pays the record with the burn,
+   *  and the host's `credit` follows as the act lands, never on a repeat. With no record `credit` pays on the service's
+   *  word, but never a repeat of a sale a record took. */
+  async function exchange(sale, credit) {
+    const pay = (r) => credit(goldOf(r, sale.marks), sale.where ?? null);
+    if (realm) {
+      return realm.act({
+        apply: (/** @type {any} */ a) => {
+          if (!a?.data?.repeat) pay(a);
+        },
+        call: (/** @type {any} */ at) =>
+          door.exchange(sale.marks, sale.rid, { character: sale.character, realm: at, region: sale.where }),
+      });
+    }
+    const r = await ask(() => door.exchange(sale.marks, sale.rid));
+    if (r?.ok && !(sale.lent && r.data?.repeat)) pay(r);
     return r;
   }
 
@@ -434,8 +456,9 @@ export function createMarksBook({
     },
 
     /**
-     * SELL `marks` TO THE BANK: burnt on the service, then `credit(gold, where)` - the host's, into the account at this
-     * bank. A sale not answered is kept, with `where`, and paid when it settles.
+     * SELL `marks` TO THE BANK: burnt on the service, and `credit(gold, where)`, the host's, into the account at this
+     * bank (exchange: through a realm record the record takes it). A sale not answered is kept, with `where`, and paid
+     * when it settles.
      * @returns {Promise<{ ok: boolean, text: string, gold?: number }>}
      */
     async sell(marks, credit, where = null) {
@@ -444,14 +467,20 @@ export function createMarksBook({
       const run = once(async () => {
         if (kept()) return { ok: false, text: MARKS_TEXT.kept }; // this account's and character's last sale must settle first
         const key = slot();
-        const sale = { rid: rid(), marks, account: account(), character: character(), where };
+        const sale = {
+          rid: rid(),
+          marks,
+          account: account(),
+          character: character(),
+          where,
+          ...(realm ? { lent: true } : {}),
+        };
         keep(sale, key);
-        const r = await ask(() => door.exchange(marks, sale.rid));
+        const r = await exchange(sale, credit);
         if (r?.ok) {
           keep(null, key);
           noteAnswer(r.data);
-          const gold = Number.isSafeInteger(r.data?.gold) ? r.data.gold : exchangeGold(marks);
-          credit(gold, where);
+          const gold = goldOf(r, marks);
           return { ok: true, gold, text: MARKS_TEXT.sold(marks, gold) };
         }
         if (!MARKS_FINAL.includes(r?.error)) return { ok: false, text: MARKS_TEXT.kept }; // the line may be there: kept
@@ -473,13 +502,11 @@ export function createMarksBook({
         }
         // (another account's sale, or another character's, is never found here: the kept table is keyed by the account
         // signed in and the character playing - their gold waits for them)
-        const r = await ask(() => door.exchange(sale.marks, sale.rid));
+        const r = await exchange(sale, credit);
         if (r?.ok) {
           keep(null, key);
           noteAnswer(r.data);
-          const gold = Number.isSafeInteger(r.data?.gold) ? r.data.gold : exchangeGold(sale.marks);
-          credit(gold, sale.where ?? null);
-          return MARKS_TEXT.settled(sale.marks, gold);
+          return MARKS_TEXT.settled(sale.marks, goldOf(r, sale.marks));
         }
         if (MARKS_FINAL.includes(r?.error)) keep(null, key);
         return null;

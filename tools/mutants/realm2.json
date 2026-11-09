@@ -65,8 +65,8 @@
   {
     "name": "REALM2-lease-not-lost",
     "file": "src/systems/realmSaves.js",
-    "old": "export const REALM_LOST = Object.freeze(['lease', 'no-realm-character', 'auth', 'signed-out']);",
-    "new": "export const REALM_LOST = Object.freeze(['no-realm-character', 'auth', 'signed-out']);",
+    "old": "export const REALM_LOST = Object.freeze(['lease', 'no-realm-character', 'auth', 'signed-out', 'reload']);",
+    "new": "export const REALM_LOST = Object.freeze(['no-realm-character', 'auth', 'signed-out', 'reload']);",
     "tests": [
       "test/server/realm2.test.js"
     ]

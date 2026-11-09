@@ -21,6 +21,7 @@ import { rollContainerBase } from './roomBaseRoll.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { grantUid } from '../systems/loot/grantUid.js';
+import { actThroughHome } from '../systems/realmActs.js';   // a realm character's granted coin is its home's change
 
 /** @param {any} host */
 export function createRoomLoot(host) {
@@ -644,7 +645,10 @@ export function createRoomLoot(host) {
     _roomMine.delete(id);
     const key = `${canon}#${m.terms.g}|${m.claim.p ?? m.claim.sp ?? `b${m.claim.bp}`}`;
     if (g > 0 && gsJudges(canon)) servedGrant(canon, m);
-    if (g > 0) { roomGive(m.item, Math.min(g, m.give)); _roomWon.add(key); if (_roomWon.size > ROOM_CLAIMS_MAX * 4) _roomWon.delete(_roomWon.values().next().value); }
+    // a realm character's coin the game server granted comes as its home's numbered change, never twice
+    const told = isGoldPieces(m.item) && gsJudges(canon) && actThroughHome();
+    if (g > 0 && !told) roomGive(m.item, Math.min(g, m.give));
+    if (g > 0) { _roomWon.add(key); if (_roomWon.size > ROOM_CLAIMS_MAX * 4) _roomWon.delete(_roomWon.values().next().value); }
     else if (!_roomWon.has(key)) setMidScreenText(ROOM_TAKEN_TEXT);
   }
   /** A piece the game server granted: a bonus place taken whole is spent (a stack's count left stays in the list),

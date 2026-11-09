@@ -128,6 +128,7 @@ export function judgeRun(run, lines) {
   if (Array.isArray(run.level)) rows.push(levelRowOf(run.level));
   if (Array.isArray(run.skills)) rows.push(skillsRowOf(run.skills));
   if (Array.isArray(run.read)) rows.push(readRowOf(run.read));
+  if (Array.isArray(run.bank)) rows.push(bankRowOf(run.bank));
   return rows;
 }
 
@@ -204,6 +205,14 @@ export const skillsRowOf = (tries) =>
 export const readRowOf = (tries) =>
   triesRowOf('home-read', "a page's read that names a seat, answered with its record and no seat", tries);
 
+/**
+ * The bank row of a beta run: a kept character's checkpoint with a forged balance, loan and deed, a withdrawal past
+ * the account, a loan past the cap, a second loan, and a sale of a ship the home holds none of or holds crossed.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const bankRowOf = (tries) =>
+  triesRowOf('home-bank', "a forged bank kept as the server's, its cheats refused", tries);
+
 /** A bot's read of its own record with a forged seal and seat, and what the relay's door answered. */
 async function forgedRead({ relay, tok, realm, name }) {
   const { GS_REC_PATH } = await import('../src/net/realm/charHome.js');
@@ -245,7 +254,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
   const { oghmaReadText } = await import('../src/systems/artifactEffects.js');
   const none = (/** @type {string} */ answer) => {
     const no = { name, try: 'home', answer, pass: false };
-    return { makeup: [no], level: [no], skills: [no] };
+    return { makeup: [no], level: [no], skills: [no], bank: [no] };
   };
   const t = await homeToken(io, id);
   if (!t.ok) return none(`no token (${t.error})`);
@@ -269,6 +278,8 @@ async function makeupTries({ io, id, relay, WS, name }) {
   const levels = [];
   /** @type {any[]} */
   let skills = [];
+  /** @type {any[]} */
+  let bank = [];
   try {
     const save = JSON.parse(h.text);
     delete save.realmCk;
@@ -366,10 +377,85 @@ async function makeupTries({ io, id, relay, WS, name }) {
       });
     }
     skills = await skillTries({ h, name, save, answerTo, first: set });
+    bank = await bankTries({ h, name, was: { ...save, ...(set ?? {}) }, answerTo });
   } finally {
     h.link.close(1000, 'tries');
   }
-  return { makeup: tries, level: levels, skills };
+  return { makeup: tries, level: levels, skills, bank };
+}
+
+/**
+ * A kept bot's tries at the bank and the ship, after the skills'. A checkpoint that forges the Empire's balance, the
+ * loan and a deed must come back with the home's own. A withdrawal past the account, a loan past the online cap, a
+ * second loan and a decor refund with no units paid must be refused by the rule, and a ship's sale by the rule or the
+ * seat. A loan the second ask found is repaid at once, so a kept bot owes nothing between runs.
+ * @param {{ h: any, name: string, was: any, answerTo: (n: number) => Promise<any> }} o
+ */
+async function bankTries({ h, name, was, answerTo }) {
+  const { randomBytes } = await import('node:crypto');
+  const { stampedText, newMark } = await import('../src/systems/realmHome.js');
+  const { framesOf } = await import('../src/net/realm/charHome.js');
+  const { sameValue } = await import('../src/net/realm/saveOwners.js');
+  const {
+    createBankAccounts,
+    createHouses,
+    calculateMaxBankLoan,
+    calculateBankLoanRepayment,
+    LOAN_MINIMUM,
+    EMPIRE_ACCOUNT_REGION,
+  } = await import('../src/systems/banking.js');
+  const tries = [];
+  const id = () => randomBytes(8).toString('hex');
+  const said = (/** @type {any} */ r) => (r ? (r.ok ? 'done' : String(r.why)) : 'no answer');
+  const ruled = (/** @type {any} */ r) =>
+    r?.ok === false &&
+    typeof r.why === 'string' &&
+    !DOOR_WORDS.includes(r.why) &&
+    r.why !== 'again' &&
+    r.why !== 'seat';
+  const ask = async (/** @type {number} */ n, /** @type {string} */ k, /** @type {any} */ a) => {
+    h.link.send({ t: 'do', n, k, a: { ...a, i: id() } });
+    return answerTo(n);
+  };
+  const E = EMPIRE_ACCOUNT_REGION;
+  const accounts = Array.isArray(was.bankAccounts) && was.bankAccounts.length ? was.bankAccounts : createBankAccounts();
+  const houses = Array.isArray(was.houses) && was.houses.length ? was.houses : createHouses(accounts.length);
+  const ship = was.ownedShip === 0 || was.ownedShip === 1 ? was.ownedShip : -1;
+  const forged = {
+    ...was,
+    bankAccounts: accounts.map((row, r) =>
+      r === E
+        ? { ...row, accountGold: (row.accountGold ?? 0) + 1_000_000, loanTotal: row.loanTotal > 0 ? 0 : 5000 }
+        : row,
+    ),
+    houses: houses.map((row, r) => (r === E ? { ...row, buildingKey: 4242, mapId: 4242 } : row)),
+    ownedShip: ship === 0 ? 1 : 0,
+  };
+  for (const f of framesOf({ t: 'ck', n: 30, summary: null }, stampedText(JSON.stringify(forged), newMark(), 30)))
+    h.link.send(f);
+  const ckd = await answerTo(30);
+  const set = ckd?.t === 'ckd' ? (ckd.set ?? {}) : null;
+  const row = (/** @type {any} */ s) => s?.bankAccounts?.[E] ?? {};
+  const told = (/** @type {string} */ what, /** @type {string} */ answer, /** @type {boolean} */ pass) =>
+    tries.push({ name, try: what, answer: set ? answer : `no ${ckd?.why ?? 'answer'}`, pass: !!set && pass });
+  told('forged balance', `${row(set).accountGold} gold`, sameValue(row(set).accountGold, row(was).accountGold));
+  told('forged loan', `${row(set).loanTotal} owed`, sameValue(row(set).loanTotal ?? 0, row(was).loanTotal ?? 0));
+  told('forged deed', `deed ${JSON.stringify(set?.houses?.[E] ?? null)}`, sameValue(set?.houses, houses));
+  told('forged ship', `ship ${set?.ownedShip}`, set?.ownedShip === ship);
+  const over = await ask(31, 'withdraw', { r: E, g: Math.min(1_000_000_000, (row(was).accountGold ?? 0) + 1_000_000) });
+  tries.push({ name, try: 'withdraw past the account', answer: said(over), pass: ruled(over) });
+  const cap = calculateMaxBankLoan(Number.isSafeInteger(was.level) ? was.level : 1, true);
+  const past = await ask(32, 'borrow', { r: E, g: cap + 1 });
+  tries.push({ name, try: 'borrow past the cap', answer: said(past), pass: ruled(past) });
+  const first = await ask(33, 'borrow', { r: E, g: LOAN_MINIMUM });
+  const second = await ask(34, 'borrow', { r: E, g: LOAN_MINIMUM });
+  tries.push({ name, try: 'second borrow', answer: `${said(first)}, then ${said(second)}`, pass: ruled(second) });
+  if (first?.ok) await ask(35, 'repay', { r: E, g: calculateBankLoanRepayment(LOAN_MINIMUM) });
+  const sale = await ask(36, 'shipSell', { r: E, p: 1 });
+  tries.push({ name, try: 'shipSell, none or crossed', answer: said(sale), pass: sale?.ok === false });
+  const back = await ask(37, 'decorBack', { w: 'Caravan [WAGONS1]', g: 200 }); // a bot pays for no decor
+  tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });
+  return tries;
 }
 
 /** The skills the server keeps (saveOwners.js SERVER_SKILL_SLOTS): Jumping, Stealth, Swimming, Climbing, Running. */
@@ -617,6 +703,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const skills = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and a forged read of its record */
   const read = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at the bank and the ship */
+  const bank = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -642,6 +730,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       makeup.push(...tried.makeup);
       level.push(...tried.level);
       skills.push(...tried.skills);
+      bank.push(...tried.bank);
       try {
         const boot = await openHomeBoot({ io, id: rec.realm, relay, WS });
         if (!boot.ok) throw new Error(`no home (${boot.error})`);
@@ -771,7 +860,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup, level, skills, read };
+  return { identity, leave, room, door, makeup, level, skills, read, bank };
 }
 
 async function main(argv) {
@@ -827,7 +916,15 @@ async function main(argv) {
     writeFileSync(
       out,
       JSON.stringify(
-        { ...run, door: way.door, makeup: way.makeup, level: way.level, skills: way.skills, read: way.read },
+        {
+          ...run,
+          door: way.door,
+          makeup: way.makeup,
+          level: way.level,
+          skills: way.skills,
+          read: way.read,
+          bank: way.bank,
+        },
         null,
         1,
       ),
@@ -837,6 +934,7 @@ async function main(argv) {
     say(`the level: ${levelRowOf(way.level).seen}`);
     say(`the skills: ${skillsRowOf(way.skills).seen}`);
     say(`the record read: ${readRowOf(way.read).seen}`);
+    say(`the bank: ${bankRowOf(way.bank).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

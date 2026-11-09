@@ -10,7 +10,7 @@ import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, gsEvDoor, gsRecDoor, askHome, _resetHomeKey, RELAY_EVS_MAX } from '../../server/src/characterHome.js';
 import { SEAT_QUIET_MS } from '../../src/net/realm/ownSeats.js';
-import { framesOf, GS_REC_PATH } from '../../src/net/realm/charHome.js';
+import { framesOf, GS_REC_PATH, HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
@@ -125,7 +125,7 @@ async function stood() {
     const home = new Character(state, env);
     homes.set(p.character, home);
     const ws = fakeSocket(state, p.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok() }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await p.tok() }));
     return { home, ws, state };
   };
   const ck = (home, ws, n, save) =>
@@ -176,11 +176,14 @@ async function logged(fn) {
   return lines.filter((l) => l.startsWith('own: '));
 }
 
+/** The event frames a socket heard: the coin a loot grants goes as a numbered change of its own (`own` with `n`). */
+const evsOf = (ws) => ws.all('own').filter((f) => f.evs);
+
 test('home events: the door hands each event to its home, which applies it once by its sequence and tells a socket that asked', async () => {
   const { player, seat, post } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
   const { home, ws, state } = await seat(a);
-  assert.equal(home.held.owned.own.gold.purse, 50, 'the copy is read off the record checked out');
+  assert.equal(home.held.owned.own.gold.c, 50, 'the copy is read off the record checked out');
   await home.webSocketMessage(ws, JSON.stringify({ t: 'own', on: true }));
   const evs = [
     { s: 1, ci: a.character, k: 'loot', gold: 30 },
@@ -190,10 +193,10 @@ test('home events: the door hands each event to its home, which applies it once 
   const r = await post(evs);
   assert.deepEqual([r.status, r.body], [200, { ok: true, homes: 1, applied: 3, unheld: 0, bad: 0 }]);
   const own = home.held.owned.own;
-  assert.equal(own.gold.purse, 80);
+  assert.equal(own.gold.c, 80);
   assert.equal(own.skills.uses[SKILLS.LongBlade] - (freshSave().skillUses?.[SKILLS.LongBlade] ?? 0), 4);
   assert.equal(own.seen.kills, 1);
-  assert.deepEqual(ws.all('own').at(-1), {
+  assert.deepEqual(evsOf(ws).at(-1), {
     t: 'own',
     evs: [
       { k: 'loot', gold: 30 },
@@ -205,13 +208,13 @@ test('home events: the door hands each event to its home, which applies it once 
   assert.equal(state.store.get('home:meta').owned, undefined, 'and not in the record the save rides');
   const again = await post(evs);
   assert.deepEqual([again.status, again.body.applied], [200, 0], 'a batch sent twice applies once');
-  assert.equal(home.held.owned.own.gold.purse, 80);
-  assert.equal(ws.all('own').length, 1);
+  assert.equal(home.held.owned.own.gold.c, 80);
+  assert.equal(evsOf(ws).length, 1);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'own', on: false }));
   const later = await post([...evs, { s: 4, ci: a.character, k: 'loot', gold: 5 }]);
   assert.equal(later.body.applied, 1, 'only what is past the last sequence');
-  assert.equal(home.held.owned.own.gold.purse, 85);
-  assert.equal(ws.all('own').length, 1, 'a socket that stopped asking hears no more of them');
+  assert.equal(home.held.owned.own.gold.c, 85);
+  assert.equal(evsOf(ws).length, 1, 'a socket that stopped asking hears no more of them');
 });
 
 test('home events: a socket that never asked is told nothing of them, since the page reads none', async () => {
@@ -220,8 +223,8 @@ test('home events: a socket that never asked is told nothing of them, since the 
   const { home, ws } = await seat(a);
   const r = await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
   assert.equal(r.body.applied, 1);
-  assert.equal(home.held.owned.own.gold.purse, 80);
-  assert.deepEqual(ws.all('own'), []);
+  assert.equal(home.held.owned.own.gold.c, 80);
+  assert.deepEqual(evsOf(ws), []);
 });
 
 test('home events: an ask for the events that lands while the hello checks the character out is kept', async () => {
@@ -242,7 +245,7 @@ test('home events: an ask for the events that lands while the hello checks the c
     await held;
     return vault(req);
   };
-  const hello = home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  const hello = home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   await inside;
   const own = home.webSocketMessage(ws, JSON.stringify({ t: 'own', on: true }));
   env.ACCOUNTS.fetch = vault;
@@ -250,7 +253,7 @@ test('home events: an ask for the events that lands while the hello checks the c
   await Promise.all([hello, own]);
   assert.equal(ws.deserializeAttachment().own, true, 'the ask is kept');
   await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
-  assert.equal(ws.all('own').length, 1, 'and the socket hears the events');
+  assert.equal(evsOf(ws).length, 1, 'and the socket hears the events');
 });
 
 test('home events: a forged batch, another environment\'s, or a relay with no key moves nothing', async () => {
@@ -264,7 +267,7 @@ test('home events: a forged batch, another environment\'s, or a relay with no ke
   assert.equal((await post(evs, { nowMs: Date.now() - 3_600_000 })).body.error, 'gs-stale');
   assert.equal((await post(evs, { env_: { ...env, GS_GRANT_PUBLIC_KEY: '' } })).status, 503);
   assert.equal((await post(evs, { env_: { ...env, CHAR_HOME: 'off' } })).status, 404);
-  assert.equal(home.held.owned.own.gold.purse, 50);
+  assert.equal(home.held.owned.own.gold.c, 50);
   const res = await gsEvDoor(new Request(`https://relay${GS_EV_PATH}`), env);
   assert.equal(res.status, 405);
 });
@@ -289,11 +292,11 @@ test('home events: under measure each difference is logged once, and again when 
   assert.deepEqual(await logged(() => ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 150 }))), [], 'page: nothing');
   env.OWN_MODE = 'gold:measure';
   const first = await logged(() => ck(home, ws, 2, freshSave({ name: 'Aldric', goldPieces: 150 })));
-  assert.deepEqual(first, [`own: ${a.character} gold purse: the server holds 50, the page 150`]);
+  assert.deepEqual(first, [`own: ${a.character} gold c: the server holds 50, the page 150`]);
   assert.deepEqual(await logged(() => ck(home, ws, 3, freshSave({ name: 'Aldric', goldPieces: 150 }))), [], 'said once');
   await post([{ s: 1, ci: a.character, k: 'loot', gold: 100 }]);
   const after = await logged(() => ck(home, ws, 4, freshSave({ name: 'Aldric', goldPieces: 150 })));
-  assert.deepEqual(after, [`own: ${a.character} gold purse: agrees again`]);
+  assert.deepEqual(after, [`own: ${a.character} gold c: agrees again`]);
   assert.deepEqual(home.held.owned.said, {});
   const items = await logged(() => ck(home, ws, 5, freshSave({ name: 'Aldric', goldPieces: 150, items: [{ templateIndex: 131, material: 1, stackCount: 20 }] })));
   assert.deepEqual(items, [], 'a group the setting does not measure says nothing');
@@ -330,12 +333,12 @@ test('home events: what a lent act changed on the record moves the copy, the eve
   const { home, ws } = await seat(a);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n: 1 }));
   assert.ok(ws.all('lent').length === 1, 'the lease is lent');
-  assert.equal(home.held.owned.from.gold.purse, 50);
+  assert.equal(home.held.owned.from.gold.c, 50);
   await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
   layRecord(S.env, a.character, freshSave({ name: 'Aldric', goldPieces: 450 }));
   await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 1 }));
   assert.ok(ws.all('back').length === 1, 'the lease is back');
-  assert.equal(home.held.owned.own.gold.purse, 480, 'the act\'s 400 on top of the event\'s 30');
+  assert.equal(home.held.owned.own.gold.c, 480, 'the act\'s 400 on top of the event\'s 30');
   assert.equal(home.held.owned.from, null);
 });
 
@@ -354,7 +357,7 @@ test('home events: the owned copy and its sequences survive a restart', async ()
   );
   const body = await r.json();
   assert.equal(body.applied, 1, 'the first was applied before the restart');
-  assert.equal(again.held.owned.own.gold.purse, 87);
+  assert.equal(again.held.owned.own.gold.c, 87);
 });
 
 test('home events: the game server\'s home feed reaches the door, and what a restart sends again lands once', async (t) => {
@@ -375,14 +378,14 @@ test('home events: the game server\'s home feed reaches the door, and what a res
   await first.flush();
   await first.close(10);
   assert.deepEqual([first.stats().sent, first.stats().applied, first.stats().unseated], [2, 2, 1]);
-  assert.equal(home.held.owned.own.gold.purse, 80);
+  assert.equal(home.held.owned.own.gold.c, 80);
   const uses = home.held.owned.own.skills.uses[SKILLS.Running];
   const second = feedOf(openFeedLog(join(dir, 'homes.log'), { log: () => {} }));
   assert.equal(second.producer, first.producer, 'the producer is kept with the log');
   await second.flush();
   await second.close(10);
   assert.deepEqual([second.stats().sent, second.stats().applied], [2, 0], 'sent again, applied once');
-  assert.equal(home.held.owned.own.gold.purse, 80);
+  assert.equal(home.held.owned.own.gold.c, 80);
   assert.equal(home.held.owned.own.skills.uses[SKILLS.Running], uses);
 });
 
@@ -437,7 +440,7 @@ test("home events: the relay's own uses and pupil state land as they come, for t
   assert.deepEqual(await askHome(env, a.character, { t: 'rel', evs }), { ok: true, applied: 2 });
   const o = home.held.owned;
   assert.equal(o.own.skills.uses[SKILLS.LongBlade], before + 2, "the relay's marked uses alone");
-  assert.equal(o.own.gold.purse, 50, 'no loot from the relay');
+  assert.equal(o.own.gold.c, 50, 'no loot from the relay');
   assert.deepEqual([o.pupil.pl, o.pupil.ml], [3, 9]);
   assert.deepEqual(state.store.get('home:own').pupil, o.pupil, 'kept with the copy');
   let puts = 0;
@@ -604,7 +607,7 @@ test('home events: a home that does not answer is sent its events again alone, t
   });
   const feed = feedOf({ retryMs: 20, random: () => 0.5 });
   t.after(() => feed.close(10));
-  const gold = (/** @type {any} */ h) => h.home.held.owned.own.gold.purse;
+  const gold = (/** @type {any} */ h) => h.home.held.owned.own.gold.c;
   feed.push({ ci: a.character, k: 'loot', gold: 1, item: null });
   feed.push({ ci: b.character, k: 'loot', gold: 10, item: null });
   await until(() => waiting.length === 1);

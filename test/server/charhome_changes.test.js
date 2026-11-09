@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, gsEvDoor, _resetHomeKey, RESTART_ROOM_MS } from '../../server/src/characterHome.js';
-import { framesOf, HOME_STAMP_FIELD, HOME_LINGER_MS } from '../../src/net/realm/charHome.js';
+import { framesOf, HOME_STAMP_FIELD, HOME_LINGER_MS, HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
 import { SKILLS, tallySkill } from '../../src/systems/skills.js';
 import { SKILL_SOFT_CAP, SKILL_HARD_CAP } from '../../src/systems/skillSoftcap.js';
@@ -21,6 +21,12 @@ import {
 import { standService } from '../accountDb.mjs';
 import { freshSave, recordOf, layRecord } from '../realmSeat.mjs';
 import { ONLINE_CHECKPOINT_MS } from '../../src/systems/online/onlineCheckpoint.js';
+import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { ACT_KINDS, JUDGE_KEY_HEADER, actFrameMax } from '../../src/net/realm/actKinds.js';
+import { actFrameOk } from '../../server/src/homeActs.js';
+import { HOME_CLOSE, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
+import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
+import { EMPIRE_ACCOUNT_REGION } from '../../src/systems/banking.js';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-change-pins';
@@ -81,7 +87,12 @@ function fakeSocket(state, id) {
 }
 
 /** The vault, a game server's key, and the relay's env with one home a character, kept across its let-gos. */
-async function stood() {
+/** The game server's judge, run in this process on each ask the homes make. */
+const judgeCtx = await judgeSetup();
+const JUDGE_KEY = 'judge-key-for-the-change-pins';
+
+/** `judged`: the homes ask the real judge (actVerdict.js judgeBody); `judge.hold` holds each answer until it settles. */
+async function stood({ judged = false } = {}) {
   _resetVaultKey();
   _resetHomeKey();
   skew = 0;
@@ -107,8 +118,24 @@ async function stood() {
       },
     },
   };
+  const judge = { asks: /** @type {string[]} */ ([]), hold: /** @type {Promise<unknown> | null} */ (null) };
+  if (judged)
+    Object.assign(env, {
+      GS_JUDGE_KEY: JUDGE_KEY,
+      JUDGE: {
+        fetch: async (/** @type {Request} */ req) => {
+          if (req.headers.get(JUDGE_KEY_HEADER) !== JUDGE_KEY) return new Response('{}', { status: 404 });
+          const bytes = new Uint8Array(await req.arrayBuffer());
+          judge.asks.push(JSON.parse(new TextDecoder().decode(bytes)).k);
+          if (judge.hold) await judge.hold;
+          return Response.json(judgeBody(bytes, judgeCtx).body);
+        },
+      },
+    });
   const player = async (handle) => {
     const who = await S.seated(handle, { save: freshSave({ name: handle }) });
+    // a record names its own row, as every first save does: the judge restores it by that id
+    if (judged) layRecord(S.env, who.character, freshSave({ name: handle, characterId: who.character }));
     const tok = async () => {
       skew += 1000;
       // a mint asked for a home signs the character at rest, once a let-go gave its lease back
@@ -126,7 +153,7 @@ async function stood() {
   const hello = async (p, { ca, restart } = {}) => {
     const { home, state } = homeOf(p, { restart });
     const ws = fakeSocket(state, p.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok(), ...(ca === undefined ? {} : { ca }) }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await p.tok(), ...(ca === undefined ? {} : { ca }) }));
     return { home, ws, state };
   };
   /** A checkpoint as the page sends it, stamped as a page stamps it, with the last change it applied. */
@@ -150,7 +177,12 @@ async function stood() {
     await home.alarm();
     assert.equal(home.held, null, 'the home let the character go');
   };
-  return { S, env, homes, player, hello, ck, post, leave };
+  /** An act as the page asks it. */
+  const act = (home, ws, n, k, a) => home.webSocketMessage(ws, JSON.stringify({ t: 'do', n, k, a }));
+  /** The relay's word that the character sat down in `room`. */
+  const seat = (home, p, room, on = true) =>
+    home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${p.character}`, { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'seat', room, on }) }));
+  return { S, env, homes, player, hello, ck, post, leave, judge, act, seat };
 }
 
 const runUses = (save) => save?.skillUses?.[RUN] ?? 0;
@@ -718,4 +750,195 @@ test('home folds: with nothing waiting and the clock as the save holds it, a fol
     JSON.parse = parse;
   }
   assert.equal(n, 0);
+});
+
+// ── gold: the home's own, as numbered changes (coin `c`, paper `p`) ──
+
+const I1 = '00000000000000a1';
+const I2 = '00000000000000b2';
+const ticks = async (n = 30) => {
+  for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r));
+};
+const goldOf = (save) => save?.goldPieces ?? 0;
+const empireGold = (save) => save?.bankAccounts?.[EMPIRE_ACCOUNT_REGION]?.accountGold ?? 0;
+
+test("home gold: a page from before the home's law is closed with reload, and nothing is checked out for it", async () => {
+  const { player, env } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const state = fakeState();
+  const home = new Character(state, env);
+  const ws = fakeSocket(state, a.character);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  assert.deepEqual(ws.closed, { code: HOME_CLOSE.refused, why: 'reload' });
+  assert.equal(home.held, null);
+});
+
+test('home gold: the boot is asked once a checkout, and marks the deeds crossed once (mutants: ask the boot twice)', async () => {
+  const { player, hello, judge } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { ws } = await hello(a);
+  assert.deepEqual(judge.asks, ['boot']);
+  assert.equal(heldOf(ws.ready().held)?.dx, 1, 'a newborn starts its held clock with the mark');
+});
+
+test("home gold: a loot's coin crossing a queued checkpoint is placed once, never lost (mutants: skip the re-apply)", async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = goldOf(ws.ready());
+  await post([{ s: 1, ci: a.character, k: 'loot', gold: 30 }]);
+  assert.deepEqual(ws.all('own').filter((f) => f.n), [{ t: 'own', n: 1, c: 30 }], 'told as a numbered change');
+  assert.equal(goldOf(JSON.parse(home.held.save)), base, 'an event writes no save');
+  const save = (gold) => freshSave({ name: 'Aldric', characterId: a.character, goldPieces: gold });
+  await ck(home, ws, 1, save(base), 0);
+  assert.equal(goldOf(JSON.parse(home.held.save)), base + 30, 'the change told after it is placed in it');
+  await ck(home, ws, 2, save(base + 30), 1);
+  assert.equal(goldOf(JSON.parse(home.held.save)), base + 30, 'not twice');
+});
+
+test("home gold: a loot's coin heard after a let-go waits, and the next checkout takes it once", async () => {
+  const { S, player, hello, ck, post, leave } = await stood();
+  const a = await player('Aldric');
+  let { home, ws, state } = await hello(a);
+  const base = goldOf(ws.ready());
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character }), 0);
+  await leave(home, ws);
+  assert.equal((await post([{ s: 1, ci: a.character, k: 'loot', gold: 9 }])).body.unheld, 1);
+  assert.ok(state.store.has('late:uses'), 'the coin waits with the uses');
+  ({ home, ws } = await hello(a, { ca: 0 }));
+  assert.equal(goldOf(ws.ready()), base + 9, 'the boot plays it');
+  await leave(home, ws);
+  assert.equal(goldOf(recordOf(S.env, a.character)), base + 9, 'once');
+});
+
+test('home gold: a deposit is judged, numbered and placed once; a checkpoint queued before its answer and a restart after keep the vault right (mutants: skip the re-apply)', async () => {
+  const { S, player, hello, ck, judge, act, homes } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws, state } = await hello(a);
+  const base = goldOf(ws.ready());
+  const tn = ws.all('ready')[0].tn;
+  const page = freshSave({ name: 'Aldric', characterId: a.character, goldPieces: base });
+  await ck(home, ws, 1, page, tn);
+  await act(home, ws, 2, 'deposit', { r: 64, g: 60, i: I1 });
+  const did = ws.all('did').at(-1);
+  assert.deepEqual([did.ok, did.i, did.own], [true, I1, { n: tn + 1, c: -60 }]);
+  assert.equal(empireGold({ bankAccounts: did.set.bankAccounts }), 60, 'online the Empire holds it, though the bank is past the Bay');
+  // the page's checkpoint was taken before the answer came, so it names no change and holds the coin
+  await ck(home, ws, 2, page, tn);
+  const kept = JSON.parse(home.held.save);
+  assert.deepEqual([goldOf(kept), empireGold(kept)], [base - 60, 60], 'the coin went once, into the account once');
+  assert.deepEqual(judge.asks, ['boot', 'deposit']);
+  // the home restarts with its socket gone: what it kept is committed, gold and account as one
+  ws.closed = { code: 1006 };
+  const at = homes.get(a.character);
+  at.home = new Character(state, at.home.env);
+  await at.home.alarm();
+  skew += HOME_LINGER_MS + 1000;
+  await at.home.alarm();
+  const rec = recordOf(S.env, a.character);
+  assert.deepEqual([goldOf(rec), empireGold(rec)], [base - 60, 60]);
+});
+
+test("home gold: a checkpoint and a lend while an act's judge runs: the checkpoint is answered, never busy, and the lend waits for the act's write (mutants: answer busy to a checkpoint; clear acting before the write)", async () => {
+  const { player, hello, ck, judge, act } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = goldOf(ws.ready());
+  const tn = ws.all('ready')[0].tn;
+  let release = () => {};
+  judge.hold = new Promise((r) => {
+    release = r;
+  });
+  const acting = act(home, ws, 3, 'deposit', { r: 17, g: 40, i: I1 });
+  await ticks();
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character, goldPieces: base }), tn);
+  assert.equal(ws.all('ckd').at(-1)?.n, 1, 'the checkpoint is kept while the judge runs');
+  assert.equal(ws.all('no').length, 0, 'never busy');
+  const lending = home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n: 9 }));
+  await ticks();
+  assert.equal(ws.all('lent').length, 0, 'the lend waits for the act');
+  judge.hold = null;
+  release();
+  await acting;
+  await lending;
+  const order = ws.frames.map((f) => f.t).filter((t) => t === 'did' || t === 'lent');
+  assert.deepEqual(order, ['did', 'lent'], "the lent record holds the act's write");
+  assert.equal(goldOf(JSON.parse(home.held.save)), base - 40);
+});
+
+test('home gold: a paid act asked again by its id is answered from what the home kept, and runs once', async () => {
+  const { player, hello, ck, judge, act } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = goldOf(ws.ready());
+  const tn = ws.all('ready')[0].tn;
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character, goldPieces: base }), tn);
+  await act(home, ws, 4, 'deposit', { r: 17, g: 25, i: I1 });
+  const first = ws.all('did').at(-1);
+  // the page's answer was late: it asks again with the same id
+  await act(home, ws, 5, 'deposit', { r: 17, g: 25, i: I1 });
+  const again = ws.all('did').at(-1);
+  assert.deepEqual([again.n, again.ok, again.i, again.own], [5, true, I1, first.own], 'the kept answer, with the change it told');
+  assert.deepEqual(judge.asks, ['boot', 'deposit'], 'the judge ran it once');
+  assert.equal(goldOf(JSON.parse(home.held.save)), base - 25);
+  // the same amount under a new id is a new deposit
+  await act(home, ws, 6, 'deposit', { r: 17, g: 25, i: I2 });
+  assert.equal(goldOf(JSON.parse(home.held.save)), base - 50);
+  assert.deepEqual(heldOf(JSON.parse(home.held.save).held).ma.map((e) => e.i), [I1, I2]);
+});
+
+test('home gold: a checkpoint that spends the coin while the judge runs leaves the act short, and the page is asked to ask again', async () => {
+  const { player, hello, ck, judge, act } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = goldOf(ws.ready());
+  const tn = ws.all('ready')[0].tn;
+  let release = () => {};
+  judge.hold = new Promise((r) => {
+    release = r;
+  });
+  const acting = act(home, ws, 3, 'deposit', { r: 17, g: base, i: I1 });
+  await ticks();
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character, goldPieces: 5 }), tn);
+  judge.hold = null;
+  release();
+  await acting;
+  const did = ws.all('did').at(-1);
+  assert.deepEqual([did.n, did.i, did.ok, did.why], [3, I1, false, 'again']);
+  const kept = JSON.parse(home.held.save);
+  assert.deepEqual([goldOf(kept), empireGold(kept)], [5, 0], 'nothing moved');
+});
+
+test('home gold: a ship is bought only where the relay told a seat in a town; until one is told the page asks again', async () => {
+  const { player, hello, judge, act, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  await act(home, ws, 2, 'shipBuy', { r: 17, s: 0, p: 1, i: I1 });
+  assert.equal(ws.all('did').at(-1).why, 'again');
+  await seat(home, a, 'dungeon:Privateers~Hold');
+  await act(home, ws, 3, 'shipBuy', { r: 17, s: 0, p: 1, i: I2 });
+  assert.equal(ws.all('did').at(-1).why, 'seat');
+  await seat(home, a, 'town:Daggerfall');
+  await act(home, ws, 4, 'shipBuy', { r: 17, s: 0, p: 1, i: '00000000000000c3' });
+  assert.equal(ws.all('did').at(-1).why, 'You cannot afford this ship.', 'seated in town, the judge hears it');
+  assert.deepEqual(judge.asks, ['boot', 'shipBuy']);
+});
+
+test("home gold: a paid act's frame is held to its kind's bound, and one past it is refused", () => {
+  const cases = [
+    ['deposit', { r: 64, g: 5, i: I1 }],
+    ['shipSell', { r: 64, p: 1, i: I1 }],
+    ['specReset', { family: 'arcane', i: I1 }],
+    ['master', { id: 3 }],
+  ];
+  for (const [k, a] of cases) {
+    const m = { t: 'do', n: 1, k, a };
+    const raw = JSON.stringify(m);
+    const bound = actFrameMax(k);
+    assert.ok(raw.length < bound, k);
+    assert.equal(actFrameOk(raw + ' '.repeat(bound - raw.length), m), true, `${k} at its bound`);
+    assert.equal(actFrameOk(raw + ' '.repeat(bound - raw.length + 1), m), false, `${k} past it`);
+    assert.equal(ACT_KINDS[k].gold === true, k !== 'master');
+  }
+  assert.equal(actFrameMax('deposit'), 160);
 });

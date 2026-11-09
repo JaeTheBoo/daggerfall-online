@@ -187,8 +187,9 @@ test('AUDIT 68 S22-ship-disembark-compensation: boarded after a highland recente
   const { StreamingWorldState } = await import('../../src/world/streamingWorld.js');
   const { SHIP_TYPES, shipCoords } = await import('../../src/systems/banking.js');
   const { STREAMING_TERRAIN_SCALE, RECORD_GROUND_STAMP } = await import('../../src/world/terrain/terrainSampler.js');   // PIN MOVED (BAY-LEFT-GROUND, D5): the deck's stamp, its scale and its frame's law
-  // boardOrDisembark's own decision half, lifted: the transition and the landing it hands the teleport
-  const arm = lift(WORLD, '    const here = playerTravelPixel();\n    const t = shipTransition(playerEntity, {', ' : null;\n');
+  // boardOrDisembark's own decision half, lifted: the transition and the landing it hands the teleport. The bank
+  // cabin's door, asked once the transition is decided, is no part of the landing
+  const arm = lift(WORLD, '    const here = playerTravelPixel();\n    const t = shipTransition(playerEntity, {', ' : null;\n').replace('    if (await enterLinkedBankCabin()) return;\n', '');
   // PIN MOVED (AUDIT ETHER-OW C2-3, test/systems/audit_etherow.test.js): the board asks the Veil before it is taken - the Bay's
   // dock here, never refused. PIN MOVED (HOST-SPLIT, scenes/shipBoardHost.js): it reads the Veil through its host
   const run = (playerEntity, here, feet, state) => new Function('shipTransition', 'shipMemory', 'shipRestorePos', 'REPOSITION', 'playerEntity', 'playerTravelPixel', 'player', 'cam', 'state', 'STREAMING_TERRAIN_SCALE', 'RECORD_GROUND_STAMP', 'groundFrameHeight', 'host',

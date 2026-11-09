@@ -36,9 +36,11 @@ import { checkName } from '../../src/net/nameFilter.js';   // ...through the nam
 import { ID_RE, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';   // LEGACY7 part three: the other's account, by the token's own shape; AUDIT LEGACY III O1: and its realm character
 import { releaseSteps } from './ledger.js';   // INT4: a tombstone's pieces let go - an heir, a looter takes them up
 import { guildMemberDead } from './guilds.js';   // AUDIT LEGACY III O5: a tombstone's guild seat handed on
-import { lineageLawFindings } from '../../src/systems/legacy/legacyLaw.js';   // INT18: a line's copy held to the family's own law
+import { lineageLawFindings, ESTATE_MAX } from '../../src/systems/legacy/legacyLaw.js';   // INT18: a line's copy held to the family's own law
 import { takeRevived, revivedOf, stampRevived, dropRevived, REZ_HOLD_S } from '../../src/systems/legacy/revived.js';   // REVIVE: a death taken back - the client's law; REZ-BLOODLINE AUDIT R1: and a Resurrect's, inside its window
 import { kinCard, UNION_KIN_MAX } from '../../src/systems/legacy/unionKinLaw.js';   // UNION-CHILDREN: a union child's card, both ends' law
+import { realmSaveTextOf } from './realm.js';   // the fallen's realm record, read for what its estate may hand on
+import { estateAfterLoansOf } from './estateLoan.js';   // ...once its open loan is paid
 
 /** A family's id, as the client mints it (src/systems/legacy/family.js mintFamilyId). */
 export const LINEAGE_ID_RE = /^fam-[0-9a-z]{1,12}-[0-9a-z]{6}$/;
@@ -105,7 +107,7 @@ export async function listLineages({ db }, /** @type {string} */ playerId) {
  * line tombstones that member's realm character (W2, entombLineDead).
  * @param {any} ctx @param {string} playerId @param {{ id: unknown, record: unknown, base?: unknown }} at
  */
-export async function putLineage({ db, nowS }, playerId, { id, record: sent, base = null }) {
+export async function putLineage({ db, nowS, bucket = null }, playerId, { id, record: sent, base = null }) {
   if (!playerId || typeof id !== 'string' || !LINEAGE_ID_RE.test(id)) return { error: 'body' };
   if (!recordShapeOf(sent, id)) return { error: 'body' };
   if (base !== null && !(Number.isSafeInteger(base) && /** @type {number} */ (base) >= 0)) return { error: 'body' };
@@ -113,7 +115,11 @@ export async function putLineage({ db, nowS }, playerId, { id, record: sent, bas
   // AUDIT FB1029e F2: a copy made from a stored line (`base`) whose line is gone was removed (removeLineage) - never
   // founded again unasked, a slot taken behind the player's back; only a founding (no base) founds
   if (!had && base !== null) return { error: 'no-lineage' };
-  const record = had ? withoutRevived(sent, had.record) : sent;   // REVIVE: a death the stored copy says was taken back
+  const revived = had ? withoutRevived(sent, had.record) : sent;   // REVIVE: a death the stored copy says was taken back
+  // a fall's estate, held to what the fallen's realm record leaves once its loan is paid
+  const held = await estateHeld({ db, bucket }, playerId, id, revived, had && base === had.rev ? parsed(had.record) : null);
+  const record = held.record;
+  const said = held.estate == null ? {} : { estate: held.estate };
   const rec = recordShapeOf(record, id);
   if (!rec) return { error: 'body' };
   if (rec.bytes > LINEAGE_MAX_BYTES) return { error: 'lineage-too-large' };
@@ -131,7 +137,7 @@ export async function putLineage({ db, nowS }, playerId, { id, record: sent, bas
       .bind(rec.text, rec.rev, rec.surname, nowS, playerId, id, base ?? -1, rec.rev).run();
     if (moved.meta.changes) {
       await entombLineDead({ db, nowS }, playerId, id, had.record, /** @type {any} */ (record));
-      return { ok: true, rev: rec.rev };
+      return { ok: true, rev: rec.rev, ...said };
     }
     const stale = await staleLine(db, playerId, id, rec.model);
     if (stale) return stale;
@@ -147,7 +153,7 @@ export async function putLineage({ db, nowS }, playerId, { id, record: sent, bas
   ).bind(playerId, id, rec.surname, rec.model, rec.text, rec.rev, nowS, nowS, playerId, LINEAGES_MAX).run();
   if (wrote.meta.changes) {
     await entombLineDead({ db, nowS }, playerId, id, null, /** @type {any} */ (record));
-    return { ok: true, rev: rec.rev };
+    return { ok: true, rev: rec.rev, ...said };
   }
   // a race founded it between the read and the write - the founding is another device's: stale, to merge and write again
   return (await staleLine(db, playerId, id, rec.model)) ?? { error: 'too-many-lineages' };
@@ -186,6 +192,60 @@ function withoutRevived(sent, storedText) {
   const out = JSON.parse(JSON.stringify(sent));
   takeRevived(out, stored);
   return out;
+}
+
+const whole = (/** @type {unknown} */ v) => Math.max(0, Math.floor(Number(v) || 0));
+
+/** What the fallen's realm record hands on once its loan is paid (estateLoan.js), or null when the line's member has
+ *  no realm record to read: a member played offline keeps the family law's own sum. */
+async function fallenEstateOf(/** @type {any} */ db, /** @type {any} */ bucket, /** @type {string} */ playerId, /** @type {string} */ lineageId, /** @type {number} */ fallenId) {
+  const row = await db.prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ? ORDER BY dead_at IS NULL LIMIT 1')
+    .bind(playerId, lineageId, fallenId).first();
+  if (!row?.obj) return null;
+  try {
+    const text = await realmSaveTextOf(await bucket.get(row.obj));
+    const save = text ? JSON.parse(text) : null;
+    return save && typeof save === 'object' ? estateAfterLoansOf(save) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A FALL'S ESTATE, HELD TO THE FALLEN'S RECORD. The family law sums the estate on the device, from the purse it saw.
+ * The realm holds it to what the fallen's own record leaves once its loan is paid: a copy's waiting estate past that is
+ * written down to it, and a copy that settles the stored fall grows its members' estates by no more than the stored
+ * fall held. Written down, never refused, so an honest write lands. Answers `{ record, estate }`: the sum, or null.
+ * @param {any} ctx `{ db, bucket }` @param {string} playerId @param {string} lineageId @param {any} record
+ * @param {any} stored the stored copy this write was made from, or null
+ */
+async function estateHeld({ db, bucket }, playerId, lineageId, record, stored) {
+  if (!bucket || !record || typeof record !== 'object') return { record, estate: null };
+  let out = record;
+  let estate = null;
+  const own = () => (out === record ? (out = JSON.parse(JSON.stringify(record))) : out);
+  const pend = record.pending;
+  // an estate past the family law's own bound is the law's to refuse whole, never written down here
+  if (pend && Number.isSafeInteger(pend.fallenId) && Number.isInteger(pend.estate) && pend.estate <= ESTATE_MAX) {
+    const cap = await fallenEstateOf(db, bucket, playerId, lineageId, pend.fallenId);
+    if (cap != null && pend.estate > cap) own().pending.estate = estate = cap;
+  }
+  const was = stored?.pending;
+  if (was && Number.isSafeInteger(was.fallenId) && pend?.fallenId !== was.fallenId && Array.isArray(record.people)) {
+    const cap = await fallenEstateOf(db, bucket, playerId, lineageId, was.fallenId);
+    let room = Math.min(cap ?? Infinity, whole(was.estate));
+    const before = new Map((stored.people ?? []).map((/** @type {any} */ p) => [p?.id, whole(p?.estate)]));
+    let cut = false;
+    record.people.forEach((/** @type {any} */ p, /** @type {number} */ i) => {
+      const grew = whole(p?.estate) - (before.get(p?.id) ?? 0);
+      if (grew <= 0) return;
+      const take = Math.min(grew, room);
+      room -= take;
+      if (take < grew) { own().people[i].estate = whole(p.estate) - (grew - take); cut = true; }
+    });
+    if (cut && estate == null) estate = Math.min(cap ?? Infinity, whole(was.estate));
+  }
+  return { record: out, estate };
 }
 
 /** INT18: a copy the family's own law refuses - the first of its findings named, and every one. */

@@ -233,7 +233,6 @@ import { canAccessService , getCustomMerchantService, getCustomMerchantServiceLa
 import {
   receiveArmorDecision, claimArmor, SPYMASTER_GREETING_TEXT_ID,
   receiveHouseDecision, claimHouse, alreadyGivenHouseText,   // H1
-  HOUSE_FLAG_MASK,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the order's gift given back when the service will not hold it
 } from '../systems/knightlyGifts.js';   // G6
 import { mintCondition, setItemFields, itemValueOf } from '../systems/item/itemTemplates.js';   // G6: the gift's pieces mint like any other item; MAC-N1: with SetItem's name and value
 import { npcServiceKind, freeHealing, freeMagickaRecharge, avoidDeath, avoidDeathText, DEITY_DESCRIPTIONS } from '../systems/guild/guildServices.js';   // MACRO-4: %gdd
@@ -359,7 +358,7 @@ import { freeTavernRooms } from '../systems/guild/guildServices.js';
 import { BankWindow, preloadBankArt, bankArtLoaded, BANK_RECTS, BANK_PANEL_X, BANK_PANEL_Y } from '../ui/bankWindow.js';
 import { BankPurchaseWindow, preloadPurchaseArt, purchaseArtLoaded } from '../ui/bankPurchaseWindow.js';   // H2
 import { titleDeed, shipLabel, BOAT_DEED_TEMPLATE as FLEET_DEED_TEMPLATE } from '../systems/fleet.js';   // HOLDINGS: a bought deed into the Fleet's book
-import { createBankAccounts, createHouses, BANK_REGION_COUNT, TRANSACTION_RESULT, ownsHouse, isHouseOwned, deedStands, deedHeldIn, regionDeeds, regionHousesFull, dropDeed, townDeeds, houseSellPrice, housesForSale, allocateHouseToPlayer, purchaseHouse, ownsShip, ownedShipType, purchaseShip, sellShip, sellHouse, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, creditMarksSale, marksSaleCredit, crossedDeedLines, goldRegion } from '../systems/banking.js';   // H1/H2   // H3: the two leaves - the sell price and the ship
+import { createBankAccounts, createHouses, BANK_REGION_COUNT, TRANSACTION_RESULT, ownsHouse, isHouseOwned, deedStands, deedHeldIn, regionHousesFull, townDeeds, houseSellPrice, housesForSale, allocateHouseToPlayer, purchaseHouse, ownsShip, ownedShipType, purchaseShip, sellShip, sellHouse, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, creditMarksSale, marksSaleCredit, crossedDeedLines, goldRegion } from '../systems/banking.js';   // H1/H2   // H3: the two leaves - the sell price and the ship
 import { isEtherPlaceId } from '../world/etherPlaces.js';   // AUDIT CAPTAIN'S SEA P9: an isle town's buildings are no deed's
 // HOME1: the online homes - the door's one answer, the offer, the owner's menu, and an owned home's own scene
 import {
@@ -409,6 +408,7 @@ const DECOR_STATION_REFUSED = 'You cannot use the station right now.';
 import { createDecorRoom, decorIdOfKey, askDecorList, offerDecorFigures, primeDecorList, primedDecorList, decorListKey } from './decor/decorRoom.js';   // MWNPC18: a placed figure in its body; the door's list starts when the player goes in
 // DECOR1d: the decorator itself - the button, the panel, the free camera - and what its catalogue scan reads
 import { createDecorTool } from './decor/decorTool.js';
+import { roomRowed, roomSalePaid, roomSaleBack } from './decor/decorRoomPay.js';   // the row the record keeps a room's decor half under, and a sale's half
 import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEON: the scan's deps, one constructor for both hosts
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { loadIcon } from '../ui/textureCanvas.js';
@@ -419,6 +419,7 @@ import { decorBuiltInPlaque, decorPlaque, decorVerbKey } from '../systems/decor/
 import { bookHouseOf } from './portalBookHost.js';   // PORTAL-BOOK: the house a Portal Book keeps
 import { BULLETIN_BOARD_MODEL_ID } from '../world/rmbLayout.js';   // GUILD1e: Daggerfall's own board, placed in a guild's hall
 import { accountRefusalText } from '../net/accountClient.js';
+import { createOrderHouseHold, heldDeedOffer } from './orderHouseHost.js';   // the order's house held online, and never sold for gold
 // P1: the scene cache - what an interior remembers across a visit.
 import {
   createSceneCache, cacheScene, restoreCachedScene,
@@ -1864,7 +1865,7 @@ export function createWorldModes(host) {
   const decorTool = createDecorTool({
     doc: typeof document !== 'undefined' ? document : null, win: typeof window !== 'undefined' ? window : null,
     canvas, touch: isTouchDevice(), renderer, pool: interiorDecor, names: decorNames,
-    room: () => decorRoomHere(), scanDeps: () => decorScanDepsHere(),
+    room: () => roomRowed(decorRoomHere(), currentInteriorScene), scanDeps: () => decorScanDepsHere(),
     look: () => caravanPaintDoor(),   // WAGONS2: the decorator's painter, in my caravan's room
     base: () => interiorCtx?.base ?? null,   // BASE-HIDE: the room's own furniture, piece by piece
     getGpuMesh, cpuModels, getTexture, uploadRecord, iconUrl: (a, r, dye = null, dyeTarget = null) => loadIcon(a, r, { scale: 1, dye, dyeTarget }),
@@ -4714,34 +4715,8 @@ export function createWorldModes(host) {
       addNote: (text) => questBridge?.notebook?.addNote?.(text),
     };
   }
-  /**
-   * FIELD BUGS 2026-10-04d KNIGHT-HOUSE (the Discord: "Houses earned through Knightly Orders still possibly purchaseable?
-   * ... I don't want to risk my Knight House being bought out from under me"): ONLINE, THE ORDER'S HOUSE IS HELD BY THE
-   * ACCOUNT SERVICE. ReceiveHouse wrote Daggerfall's deed into the save and nothing else, so every other door read the
-   * building as nobody's and sold it from under its knight. The host holds it once the checkpoint carrying the deed has
-   * landed (scenes/world.js - the service reads the deed off the record). A hold refused because the building is another
-   * player's now, or its town keeps another layout, GIVES THE GIFT BACK to the order - the deed, its name, its scene and
-   * the order's flag undone, so the Seneschal gives another - as a claim no longer paid for is given back (onlineHomes.js
-   * buyOnlineHome); the deed's note stays, as Daggerfall's SellHouse leaves it. Any other refusal keeps the deed, held at
-   * the next boot.
-   */
-  function holdGrantedHouse(region, membership, slot) {
-    const mapId = Number(slot.mapId) >>> 0, key = slot.buildingKey;
-    Promise.resolve(host.holdRealmDeed({ region, mapId, buildingKey: key })).then((r) => {
-      if (r?.ok || (r?.error !== 'home-taken' && r?.error !== 'home-layout')) return;
-      // HOUSES-3: the deed given, among the region's three - none when it moved on meanwhile
-      const now = regionDeeds(playerEntity.houses, region).find((d) => d.buildingKey === key && (Number(d.mapId) >>> 0) === mapId);
-      if (!now) return;
-      dropDeed(playerEntity.houses, region, now);
-      membership.flags = (membership.flags ?? 0) & ~HOUSE_FLAG_MASK;
-      removePermanentScene(sceneCache(), interiorSceneName(now.mapId, key));
-      const locId = discoveryLocationId?.();
-      if (locId) undiscoverBuilding(locId, key);
-      townTalk?.say?.(accountRefusalText(r.error));
-      if (r.error === 'home-layout') host.hearHomeLayouts?.();
-      host.saveSoon?.();
-    }).catch((e) => console.error(e));
-  }
+  // an order's house, held by the account service
+  const holdGrantedHouse = createOrderHouseHold({ host, player: () => playerEntity, sceneCache, locationId: () => discoveryLocationId?.(), say: (t) => townTalk?.say?.(t) });
 
   /** DaggerfallInterior.GetSceneName for the interior the player is
    *  standing in. Null when the building has no key - an unkeyed
@@ -5296,17 +5271,18 @@ export function createWorldModes(host) {
    *  its ARCH3D header, a flat's billboard as the room stands it - the one constructor the yards' host builds too. */
   const decorScanDepsHere = () => decorScanDeps({ blocks, arch, getTexture });
   /** DECOR1e: A SOLD HOUSE'S OR SHIP'S PLACED PIECES (the save's - scene cache) go with it, and half of what each
-   *  cost comes back into the account the sale pays into, as removing each would give; said, when there were any. */
-  function decorSold(sceneName, region) {
+   *  cost comes back into the account the sale pays into, as removing each would give; said, when there were any.
+   *  Through a home the record pays it (decorRoomPay.js): `paid` is what it paid, and the page credits nothing. */
+  function decorSold(sceneName, region, paid = null) {
     clearSceneHidden(sceneCache(), sceneName);   // BASE-HIDE: the room's own furniture comes back for its next owner
     const own = takeSceneOwn(sceneCache(), sceneName);   // DECOR2a: Mac - "Back to pack"
     for (const item of own) decorPackGive(item);
     if (own.length) say(ownBackLines(own, decorOwnBackLine));   // DECOR2b: furniture back among "Your things"
     const pieces = takeSceneDecor(sceneCache(), sceneName).filter((p) => !p?.item);   // the owner's own were never bought
-    if (!pieces.length) return 0;
-    const back = decorSaleBack(pieces);
+    if (!pieces.length) return paid ?? 0;
+    const back = paid ?? decorSaleBack(pieces);
     const account = homeAccount(region);
-    if (account && back > 0) account.accountGold += back;
+    if (paid == null && account && back > 0) account.accountGold += back;
     // AUDIT HOME-PRICE E4: the account the half went into, said as it is - online the Empire's (EMPIRE-ACCOUNT)
     say(`Its ${pieces.length} placed piece${pieces.length === 1 ? '' : 's'} went with it: ${goldSum(back)} gold to ${accountWords(goldRegion(playerEntity.bankAccounts, region) !== region)}.`);
     return back;
@@ -5331,11 +5307,11 @@ export function createWorldModes(host) {
   /** SHIPYARDS: A SOLD SHIP'S CABIN goes with her, as a sold house's room does (decorSold's law: the owner's own things
    *  back to the pack, half of what its placed pieces cost into the region's account) - and its scene is let go from the
    *  cache for good, so the next ship of her number (none: a number is a ship's for life) finds nothing. Answers the
-   *  gold the pieces brought back. */
-  function cabinSold(uid, region) {
+   *  gold the pieces brought back, `paid` the record's through a home (decorSold). */
+  function cabinSold(uid, region, paid = null) {
     const name = cabinSceneName(uid);
-    if (!name || !sceneCache().scenes.has(name)) return 0;
-    const back = decorSold(name, region);
+    if (!name || !sceneCache().scenes.has(name)) return paid ?? 0;
+    const back = decorSold(name, region, paid);
     sceneCache().scenes.delete(name);
     sceneCache().permanent.delete(name);
     return back;
@@ -5591,7 +5567,7 @@ export function createWorldModes(host) {
       // owned-but-unresolved house gets no box at all - not a box priced at zero. HOUSES-3: each house of the region
       // this town resolves is an offer, in turn, priced as H3 prices one (AUDIT HOME-PRICE C1: online, the online
       // price's share) - and RESTORE's crossed words beside it: what came through customs is never bought back online.
-      houseOffers: () => townHouses().map(({ deed, summary }) => ({
+      houseOffers: () => townHouses().map(({ deed, summary }) => heldDeedOffer(playerEntity.houses, bankRegion(), deed) ?? ({
         price: deedSellPrice(summary),
         crossed: crossedDeedLines('house', { houses: playerEntity.houses, regionIndex: bankRegion(), player: playerEntity, deed }),
       })),
@@ -5609,9 +5585,9 @@ export function createWorldModes(host) {
         // the i-th house offered here, the deed itself sold.
         const offered = townHouses()[i] ?? null;
         const owned = offered?.summary ?? null;
-        const sell = () => sellHouse(playerEntity.bankAccounts, playerEntity.houses, region,
+        const sell = (paid = null) => sellHouse(playerEntity.bankAccounts, playerEntity.houses, region,
           { meshRadius: owned ? houseMeshRadius(owned) : 0, found: owned !== null, price: deedSellPrice(owned), deed: offered?.deed ?? null }, {   // AUDIT HOME-PRICE C1
-            removePermanentScene: (mapId, k) => { decorSold(interiorSceneName(mapId, k), region); removePermanentScene(sceneCache(), interiorSceneName(mapId, k)); },   // DECOR1e: its placed pieces' half first
+            removePermanentScene: (mapId, k) => { decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(sceneCache(), interiorSceneName(mapId, k)); },   // DECOR1e: its placed pieces' half first
             // the deed named the building "<player>'s residence"; selling
             // takes that name back off the map
             undiscoverBuilding: (k) => {
@@ -5623,13 +5599,14 @@ export function createWorldModes(host) {
         // goes first and the deed sells once the service agrees (HOME1's order: credited only once it is gone), or a
         // building sold here stayed held from every buyer; a deed it never held (`no-home`) sells as Daggerfall's
         const slot = offered?.deed;
-        if (host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey)) {
-          host.onlineHomes.releaseDeed(slot.mapId, owned.buildingKey)
-            .then((r) => { if (r.ok || r.error === 'no-home') sell(); else townTalk?.say?.(accountRefusalText(r.error)); })
-            .catch((e) => console.error(e));
-          return null;
-        }
-        return sell();
+        const held = host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey);
+        const release = (paid) => host.onlineHomes.releaseDeed(slot.mapId, owned.buildingKey)
+          .then((r) => { if (r.ok || r.error === 'no-home') sell(paid); else townTalk?.say?.(accountRefusalText(r.error)); });
+        // through a home the house's decor half is the record's, asked before the sale and said as it paid
+        const back = owned && slot && !slot.crossed ? roomSaleBack(interiorSceneName(slot.mapId, slot.buildingKey)) : null;
+        if (back) back.then((r) => (!r.ok ? townTalk?.say?.(r.text) : held ? release(r.gold) : sell(r.gold))).catch((e) => console.error(e));
+        else if (held) release(null).catch((e) => console.error(e));
+        return back || held ? null : sell();
       },
       // AssignShipToPlayer/SellShip add and drop BOTH of the ship's
       // scenes (:494-495, :502-503) - the exterior is keyed by the
@@ -5638,7 +5615,8 @@ export function createWorldModes(host) {
       // pair is exact rather than half a port.
       sellShip: () => sellShip(playerEntity.bankAccounts, bankRegion(), playerEntity, {
         removePermanentScene: (ship) => {
-          decorSold(interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0), bankRegion());   // DECOR1e: its placed pieces' half first
+          const cabin = interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0);
+          decorSold(cabin, bankRegion(), roomSalePaid(cabin));   // DECOR1e: its placed pieces' half first - through a home, the act's (bankActs.js shipSell)
           removePermanentScene(sceneCache(), worldSceneName(SHIP_COORDS[ship].x, SHIP_COORDS[ship].y));
           removePermanentScene(sceneCache(), interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0));
         },
@@ -6589,9 +6567,9 @@ export function createWorldModes(host) {
         playerName: playerEntity.name ?? '',
         regionName: dir?.regionName ?? '',
       });
-      claimHouse(kept);
+      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given, dir?.locationName ?? '');   // HOUSES-3: the deed given, one of the region's three
+      else claimHouse(kept);
       surfacePlayer();
-      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given);   // HOUSES-3: the deed given, one of the region's three
       return { rows: rows?.(decision.textId) ?? [{ text: 'I have a house for you.', center: true }] };
     }
     if (destination === 'guildServiceTeleport') {

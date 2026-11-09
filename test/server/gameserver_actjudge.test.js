@@ -12,7 +12,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { createBankAccounts } from '../../src/systems/banking.js';
 import { REALM_EMPIRE_ACCOUNT } from '../../src/net/realm/realmGoldLaw.js';
 import { SERVER_FIELDS, PAGE_FIELDS, CLIENT_FIELDS, ownerOf } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX, goldKind } from '../../src/net/realm/actKinds.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { levelHealthGain } from '../../src/systems/levelUpAct.js';
 import { LEVELING_CLASSIC, LEVELING_VIRTUE } from '../../src/systems/oblivionLeveling.js';
@@ -49,8 +49,14 @@ function saveOf({ skills = {}, mastered = [], arcanePath = null, martialPath = n
 const ctx = await judgeSetup();
 /** The judge's answer to `body`, sent as the home sends it: JSON bytes. */
 const judged = (body) => judgeBody(new TextEncoder().encode(typeof body === 'string' ? body : JSON.stringify(body)), ctx);
-/** An act asked as a home asks it: with the home's own id for the character, which its honest save carries too. */
-const act = (k, a, save) => judged({ id: ID, k, a, save });
+/** An act asked as a home asks it: with the home's own id for the character, which its honest save carries too, and a
+ *  paid act's own id. */
+const act = (k, a, save) => judged({ id: ID, k, a: goldKind(k) ? { ...a, i: '0123456789abcdef' } : a, save });
+/** An answer's set without the accounts a paid act answers. @param {any} set */
+const unbanked = (set) => {
+  const { bankAccounts: _b, ...rest } = set;
+  return rest;
+};
 
 test('act judge: a boot answers every server field the save writes and nothing the page owns, and an older build\'s save comes back as this build writes it (mutants: the boot set unfiltered)', () => {
   const save = saveOf({ mastered: [LB, SB], gold: 5000 });
@@ -120,10 +126,13 @@ test('act judge: specReset - refused with nothing held or without the gold; paid
   assert.match(poor.body.why, /^Resetting costs 200,000 gold\. You have 199,999\.$/);
   const both = { mastered: [DES, ALT, LB, SB], arcanePath: 'battlemage', martialPath: 'blademaster' };
   const paid = act('specReset', { family: 'arcane' }, saveOf({ ...both, gold: 200000 }));
-  assert.deepEqual(paid.body, { ok: true, set: { arcanePath: null, martialPath: 'blademaster', pathPrompted: true, martialPrompted: false } });
+  assert.deepEqual(unbanked(paid.body.set), { arcanePath: null, martialPath: 'blademaster', pathPrompted: true, martialPrompted: false });
+  assert.deepEqual(paid.body.own, { c: -200000 }, 'the purse paid: its coin is answered as the gold the act moved');
   assert.deepEqual(Object.keys(paid.body.set), [...ACT_KINDS.specReset.keys]);
   const banked = act('specReset', { family: 'martial' }, saveOf({ ...both, bank: 200000 }));
-  assert.deepEqual(banked.body.set, { arcanePath: 'battlemage', martialPath: null, pathPrompted: false, martialPrompted: true }, 'the Empire\'s account pays online');
+  assert.deepEqual(unbanked(banked.body.set), { arcanePath: 'battlemage', martialPath: null, pathPrompted: false, martialPrompted: true });
+  assert.equal(banked.body.set.bankAccounts[REALM_EMPIRE_ACCOUNT].accountGold, 0, "the Empire's account pays online");
+  assert.equal(banked.body.own, undefined, 'and no coin moved');
 });
 
 test('act judge: skillSwap - refused without the gold or for a mastered skill; paid, the career and the two sums the level stands on are answered', () => {

@@ -23,8 +23,8 @@ import {
   slotField,
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
-import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
-import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES } from '../../src/net/realm/heldClock.js';
+import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, SEATED_KINDS } from '../../src/net/realm/actKinds.js';
+import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import {
   applyChange,
@@ -37,7 +37,11 @@ import {
   usesAfter,
   TOLD_MAX,
   CHANGE_MOST,
+  GOLD_CHANGE_MOST,
+  countGold,
 } from '../../src/net/realm/homeChange.js';
+import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
+import { seatRoomOk, seatedInTown, SEAT_ROOMS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -75,6 +79,7 @@ import {
   HOME_FRAME_MAX,
   HOME_LETGO_MS,
   HOME_STAMP_FIELD,
+  HOME_LAW_V,
   LINE_TICK_MS,
   GS_REC_MAX_BYTES,
   GS_REC_REV_RE,
@@ -89,6 +94,8 @@ const OWN_KEY = 'home:own';
  *  checkout applies them. Every other key goes when the home empties. */
 const LATE_PREFIX = 'late:';
 const LATE_KEY = `${LATE_PREFIX}uses`;
+/** The events kept for a character the home does not hold: uses, and loot that grants coin. @param {any} ev */
+const lateKept = (ev) => ev.k === 'use' || (ev.k === 'loot' && ev.item == null && coinIn(ev.gold));
 /** The most late events a producer keeps, the newest, and the most producers. */
 const LATE_EVS_MAX = 256;
 const LATE_PRODUCERS_MAX = 16;
@@ -124,6 +131,11 @@ const parsed = (/** @type {string | null} */ text) => {
     return null;
   }
 };
+
+/** Coin as an event or a change moves it: whole, past 0, within a change's bound. @param {unknown} v */
+const coinIn = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 && /** @type {number} */ (v) <= GOLD_CHANGE_MOST;
+/** Whether `have` covers the debits of gold change `g`, coin and paper apart. @param {{ c: number, p: number }} have @param {any} g */
+const covers = (have, g) => !(g.c < 0 && have.c < -g.c) && !(g.p < 0 && have.p < -g.p);
 
 /** Two keys compared in time that does not depend on where they differ. @param {string} a @param {string} b */
 const sameKey = (a, b) => {
@@ -373,6 +385,10 @@ const ownedOf = (text) => {
     n: { loot: 0, use: 0, kill: 0, death: 0 },
     measured: false,
     pend: /** @type {Record<string, number>} */ ({}),
+    // the coin the game server's loot granted, until a fold writes it into the save
+    pc: 0,
+    // the place rooms the relay says the character sits in (homeSeats.js)
+    rooms: /** @type {string[]} */ ([]),
     tn: held?.tn ?? 0,
     tl: /** @type {any[]} */ (held?.tl ?? []),
   };
@@ -385,10 +401,15 @@ const ownedOf = (text) => {
 function ownedSequenced(o, text) {
   const held = heldOf(parsed(text)?.held);
   if (!usesValid(o.pend)) o.pend = {};
+  if (!coinIn(o.pc)) o.pc = 0;
+  if (!Array.isArray(o.rooms)) o.rooms = [];
   if (!(Number.isSafeInteger(o.tn) && o.tn >= 0)) o.tn = 0;
   o.tl = toldOf(o.tl, o.tn);
   const tn = held?.tn ?? 0;
-  if (tn >= o.tn) o.pend = {};
+  if (tn >= o.tn) {
+    o.pend = {};
+    o.pc = 0;
+  }
   if (tn > o.tn) {
     o.tn = tn;
     o.tl = held?.tl ?? [];
@@ -443,6 +464,8 @@ export class Character {
     this.acts = new ActGate();
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
+    /** @type {Promise<void>} settles as the act that holds the home is written or refused: a lend waits for it */
+    this.actDone = Promise.resolve();
     /** @type {{ text: string | null, skills: number[], mastered: number[], uses: number[], held: unknown }} the save held's skills and clock, read once a save */
     this.sheet = { text: null, skills: [], mastered: [], uses: [], held: null };
   }
@@ -528,17 +551,19 @@ export class Character {
     if (!o || typeof h.save !== 'string') return null;
     const held = clockOf(h.heldClock, o);
     const pend = Object.keys(o.pend).length ? o.pend : null;
+    const pc = coinIn(o.pc) ? o.pc : 0;
     // with nothing waiting, the clock the sheet read off the save says whether there is a fold at all
     const kept = this._sheetOf(h).held;
     const was = heldOf(kept);
     const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
-    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
+    if (!pend && !pc && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
     const pupil = this._pupil(o);
     const pr = pend ? practiceSpent(held.pr ?? null, pend, this._sheetOf(h), held.seconds * 1000, { pupil }) : null;
     if (pr) held.pr = pr;
-    const next = pend ? applyChange(save, { u: pend }, SERVER_SKILL_SLOTS).save : save;
+    const ch = { ...(pend ? { u: pend } : {}), ...(pc ? { c: pc } : {}) };
+    const next = pend || pc ? applyChange(save, ch, SERVER_SKILL_SLOTS).save : save;
     return { held, save: { ...next, held } };
   }
   /**
@@ -553,6 +578,7 @@ export class Character {
     h.save = JSON.stringify(f.save);
     this._sheetSet(h.save, f.save);
     h.owned.pend = {};
+    h.owned.pc = 0;
     h.dirty = true;
     h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
     return true;
@@ -567,10 +593,12 @@ export class Character {
   /** The save the game server reads: the save held with the uses that wait, read without a write. @param {any} h */
   _recordText(h) {
     const o = h.owned;
-    if (!o || !Object.keys(o.pend).length) return h.save;
+    const pc = coinIn(o?.pc) ? o.pc : 0;
+    if (!o || (!Object.keys(o.pend).length && !pc)) return h.save;
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save)) return h.save;
-    return JSON.stringify(applyChange(save, { u: o.pend }, SERVER_SKILL_SLOTS).save);
+    const ch = { ...(Object.keys(o.pend).length ? { u: o.pend } : {}), ...(pc ? { c: pc } : {}) };
+    return JSON.stringify(applyChange(save, ch, SERVER_SKILL_SLOTS).save);
   }
 
   /** The server's fields of the save held. @param {any} h */
@@ -812,6 +840,8 @@ export class Character {
     const claims = await this._claims(m.tok);
     if (!claims || homeCharacterOf(claims) !== at.id) return this._close(ws, HOME_CLOSE.refused, 'token');
     if (this.held && this.held.player !== claims.s) return this._close(ws, HOME_CLOSE.refused, 'token');
+    // a page older than this home's law reads gold its own way: it reloads before it plays
+    if (!(Number.isSafeInteger(m.hv) && m.hv >= HOME_LAW_V)) return this._close(ws, HOME_CLOSE.refused, 'reload');
     // while the lease is lent the act may not have landed, so a new socket waits for the record to come back
     if (this.held?.lent) return this._close(ws, CLOSE_TRY_AGAIN, 'lent');
     if (this.held?.going) return this._close(ws, CLOSE_TRY_AGAIN, 'leaving');
@@ -910,23 +940,28 @@ export class Character {
       if (GS_EV_PRODUCER_RE.test(p) && Number.isSafeInteger(n) && n > (o.at[p] ?? 0)) o.at[p] = n;
     /** @type {Record<string, number>} */
     const u = {};
+    let c = 0;
     // what the last let-go parked was weighed then, on the save the vault now holds
     if (usesValid(late.pend))
       for (const [s, n] of Object.entries(late.pend)) if (SERVER_SKILL_SLOTS.includes(Number(s))) this._placeUses(h, o, s, n, u);
+    if (coinIn(late.pc)) c += late.pc;
     for (const [p, list] of Object.entries(late.evs ?? {})) {
       if (!GS_EV_PRODUCER_RE.test(p) || !Array.isArray(list)) continue;
       const last = o.at[p] ?? 0;
-      const fresh = list.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.k === 'use' && ev.s > last).sort((a, b) => a.s - b.s);
+      const fresh = list.filter((ev) => gsEvValid(ev) && ev.ci === h.id && lateKept(ev) && ev.s > last).sort((a, b) => a.s - b.s);
       for (const ev of fresh) {
         if (seatEventTakes(o, ev)) {
           applyOwn(o.own, ev);
-          this._pendUses(h, o, ev, u);
+          if (ev.k === 'use') this._pendUses(h, o, ev, u);
+          else c += ev.gold;
         }
-        o.n.use++;
+        o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[p] = fresh[fresh.length - 1].s;
     }
-    if (Object.keys(u).length) this._change(o, { u });
+    if (coinIn(c)) o.pc += c;
+    const ch = { ...(Object.keys(u).length ? { u } : {}), ...(coinIn(c) ? { c } : {}) };
+    if (Object.keys(ch).length) this._change(o, ch);
     return true;
   }
   /**
@@ -935,7 +970,7 @@ export class Character {
    * @param {string | null} id
    */
   async _keepLate(producer, evs, id) {
-    const mine = id ? evs.filter((ev) => gsEvValid(ev) && ev.ci === id && ev.k === 'use') : [];
+    const mine = id ? evs.filter((ev) => gsEvValid(ev) && ev.ci === id && lateKept(ev)) : [];
     if (!mine.length) return { ok: true, held: false, applied: 0 };
     const st = this.state.storage;
     const late = (await st.get(LATE_KEY)) ?? {};
@@ -955,15 +990,17 @@ export class Character {
     const o = h?.owned;
     if (!o) return false;
     const pend = Object.keys(o.pend).length ? o.pend : null;
+    const pc = coinIn(o.pc) ? o.pc : 0;
     const folded = heldOf(h.heldClock)?.at ?? {};
-    if (!pend && Object.keys(o.at).every((p) => o.at[p] === folded[p])) return false;
+    if (!pend && !pc && Object.keys(o.at).every((p) => o.at[p] === folded[p])) return false;
     const st = this.state.storage;
     const late = (await st.get(LATE_KEY)) ?? {};
     const parked = { ...(usesValid(late.pend) ? late.pend : {}) };
     for (const [s, n] of Object.entries(pend ?? {})) parked[s] = (parked[s] ?? 0) + n;
+    const coin = (coinIn(late.pc) ? late.pc : 0) + pc;
     const at = { ...(late.at ?? {}) };
     for (const [p, n] of Object.entries(o.at)) if (!(at[p] >= n)) at[p] = n;
-    await st.put(LATE_KEY, { ...late, pend: parked, at });
+    await st.put(LATE_KEY, { ...late, pend: parked, ...(coinIn(coin) ? { pc: coin } : {}), at });
     return true;
   }
 
@@ -1006,9 +1043,18 @@ export class Character {
       return text;
     }
     const moved = Object.keys(r.set).filter((k) => !sameValue(save[k], r.set[k]));
-    if (!moved.length) return text;
-    console.log(`fields: ${id} boot set ${moved.join(', ')}`);
-    return JSON.stringify(withServerSet(save, r.set));
+    if (r.report) console.log(`bank: ${id} boot ${JSON.stringify(r.report)}`);
+    // the deeds cross once: the mark rides the held clock, which only the home writes
+    const held = heldOf(save.held);
+    const crossed = held?.dx === 1;
+    if (!moved.length && !r.own && crossed) return text;
+    if (moved.length) console.log(`fields: ${id} boot set ${moved.join(', ')}`);
+    const next = withServerSet(save, r.set);
+    // the boot's gold, the call-in's draw on the purse and its letters, goes into the save the page is handed
+    const out = r.own ? applyChange(next, r.own).save : next;
+    // a newborn's first boot starts the held clock with the mark, so a deed it buys later is never crossed
+    if (!crossed) out.held = { ...(held ?? newHeld()), dx: 1 };
+    return JSON.stringify(out);
   }
 
   /** A checkout whose record the judge could not boot: the page refused with a word of its own, the lease given back.
@@ -1064,6 +1110,14 @@ export class Character {
       if (!Array.isArray(m.evs)) return json({ error: 'body' }, 400);
       return json(await this._relayed(m.evs));
     }
+    if (m?.t === 'seat') {
+      if (!seatRoomOk(m.room) || typeof m.on !== 'boolean') return json({ error: 'body' }, 400);
+      return json(await this._seat(m.room, m.on));
+    }
+    if (m?.t === 'fall') {
+      if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
+      return json(await this._fall(m.i));
+    }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
   }
@@ -1093,17 +1147,22 @@ export class Character {
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
       /** @type {Record<string, number>} */
       const u = {};
+      let c = 0;
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
         if (seatEventTakes(o, ev)) {
           applyOwn(o.own, ev, undefined, o.read);
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
+          // loot's coin waits in the copy, as the uses do, until a fold writes it into the save
+          if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
-      const told = Object.keys(u).length ? this._change(o, { u }) : null;
+      o.pc += c;
+      const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
+      const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
@@ -1354,6 +1413,7 @@ export class Character {
       if (Number.isSafeInteger(page) && page >= 0 && n !== 0 && Math.abs(n) <= CHANGE_MOST) d[i] = n;
     }
     o.pend = {};
+    o.pc = 0;
     const own = Object.keys(d).length ? this._change(o, { d }) : null;
     if (own) placeChange(paged, own, SERVER_SKILL_SLOTS);
     h.heldClock = clockOf(h.heldClock, o);
@@ -1423,7 +1483,13 @@ export class Character {
       if (!actFrameOk(raw, m)) return no('shape');
       if (h.lent || h.dead || typeof h.save !== 'string') return no('held');
       if (h.going) return no('leaving');
+      // a money act asked again by its id is answered from what the home kept, and never runs twice
+      const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
+      if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept });
       if (this.acting != null || !this.acts.take()) return no('busy');
+      // an act with a place needs a seat there; until the relay told one, the page asks again
+      if (SEATED_KINDS.includes(m.k) && !h.owned?.rooms?.length) return no('again');
+      if (SEATED_KINDS.includes(m.k) && !seatedInTown(h.owned.rooms)) return no('seat');
       // the judge reads every use the home heard
       await this._foldKept(h);
       // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
@@ -1437,13 +1503,19 @@ export class Character {
         }
         return no('soon');
       }
+      const sky = this._fieldsOf(h).classicMinutes;
       await nearAsked(this.env, h, m);
       const a = await actArgs(this.env, h.id, m.k, m.a, {
         ts: held.ts ?? 0,
         owed: held.ro ?? null,
         mentor: this._mentor(h.owned),
+        minutes: held.minutes,
+        sky: Number.isFinite(sky) ? Math.floor(/** @type {number} */ (sky)) : 0,
       });
       this.acting = { n, m: mark };
+      this.actDone = new Promise((resolve) => {
+        this.actEnd = resolve;
+      });
       return { h, text: h.save, a };
     });
     if (!job) return;
@@ -1464,13 +1536,21 @@ export class Character {
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });
         }
         const slotted = Object.keys(r.set).some(slotField);
-        // the uses heard while the judge ran go in first, in the order the page places them
-        const folded = slotted && this._fold(h);
+        const gold = goldKind(m.k) && r.own ? r.own : null;
+        const id = goldKind(m.k) ? { i: m.a.i } : {};
+        // the uses and the coin heard while the judge ran go in first, in the order the page places them
+        const folded = (slotted || !!gold) && this._fold(h);
         const save = parsed(h.save);
         if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
+        // a checkpoint that spent the coin while the judge ran leaves it short: the page asks again on the save as it is
+        if (gold && !covers(countGold(save), gold)) {
+          console.log(`acts: ${h.id} ${m.k} again: the save no longer covers ${JSON.stringify(gold)}`);
+          return tell({ t: 'did', n, ...said, ...id, ok: false, why: 'again' });
+        }
         const judged = slotted ? parsed(job.text) : null;
-        const { next, set, own } = this._actWrite(h, save, judged, r.set);
+        const { next, set, own } = this._actWrite(h, save, judged, r.set, gold);
         if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
+        if (goldKind(m.k)) next.held = this._keptMark(h, m.a.i, own);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -1483,14 +1563,15 @@ export class Character {
         h.stuck = null;
         const told = { set, ...(own ? { own } : {}) };
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
-        if (mark) h.did = { n, m: mark, ...told };
+        if (mark) h.did = { n, m: mark, ...id, ...told };
         await this._keep(true);
         if (folded || own) await this._keepOwn();
         console.log(`acts: ${h.id} ${m.k} done`);
-        tell({ t: 'did', n, ...said, ok: true, ...told });
+        tell({ t: 'did', n, ...said, ...id, ok: true, ...told });
         await this._arm();
       } finally {
         this.acting = null;
+        this.actEnd?.();
       }
     });
   }
@@ -1527,7 +1608,7 @@ export class Character {
     if (this.acting?.n === n && this.acting.m === mark) return;
     ws.serializeAttachment({ ...at, lastN: n });
     const d = this.held.did;
-    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set, ...(d.own ? { own: d.own } : {}) });
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}) });
     else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
   }
 
@@ -1537,23 +1618,79 @@ export class Character {
    * A home with no copy to number it, or a shift past a change's bound, writes the uses whole and tells them in the set.
    * @param {any} h @param {Record<string, unknown>} save @param {any} judged @param {Record<string, unknown>} r
    */
-  _actWrite(h, save, judged, r) {
-    if (!judged) return { next: withServerSet(save, r), set: r, own: null };
-    const w = withActSlots(save, judged, r);
+  _actWrite(h, save, judged, r, gold = null) {
+    if (!judged && !gold) return { next: withServerSet(save, r), set: r, own: null };
+    const w = judged ? withActSlots(save, judged, r) : { save, rest: r, told: {}, d: {} };
     /** @type {Record<string, unknown>} */
     const set = { ...w.rest, ...w.told };
     let next = w.save;
     let own = null;
-    if (Object.keys(w.d).length && h.owned && shiftsValid(w.d)) {
-      own = this._change(h.owned, { d: w.d });
+    const shifted = Object.keys(w.d).length > 0;
+    if ((shifted || gold) && h.owned && (!shifted || shiftsValid(w.d))) {
+      // the act's gold goes as a change of its own, numbered with the uses it shifted, so the page places it once
+      own = this._change(h.owned, { ...(shifted ? { d: w.d } : {}), ...(gold ?? {}) });
       next = applyChange(next, own).save;
       h.heldClock = clockOf(h.heldClock, h.owned);
       next.held = h.heldClock;
-    } else if (Object.keys(w.d).length) {
+    } else if (shifted) {
       next.skillUses = r.skillUses;
       set.skillUses = r.skillUses;
     }
     return { next: withServerSet(next, w.rest), set, own };
+  }
+
+  /**
+   * Money act `k`'s answer kept under id `i` (heldClock.js `ma`), or null: the fields the act may change as the home
+   * holds them now, and the change it told, which a page that applied it skips by its number.
+   * @param {any} h @param {string} k @param {unknown} i
+   */
+  _keptAct(h, k, i) {
+    const e = (heldOf(h.heldClock)?.ma ?? []).find((x) => x.i === i);
+    if (!e) return null;
+    const fields = this._fieldsOf(h);
+    const set = Object.fromEntries(ACT_KINDS[k].keys.filter((key) => fields[key] !== undefined).map((key) => [key, fields[key]]));
+    return { ok: true, set, ...(e.c ? { own: e.c } : {}) };
+  }
+  /** The held clock with money act `i` kept, and the change it told, the oldest let go past KEPT_ACTS_MAX. @param {any} h @param {string} i @param {any} own */
+  _keptMark(h, i, own) {
+    const held = heldOf(h.heldClock) ?? newHeld();
+    const ma = [...(held.ma ?? []).filter((e) => e.i !== i), { i, ...(own ? { c: own } : {}) }].slice(-KEPT_ACTS_MAX);
+    h.heldClock = { ...held, ma };
+    return h.heldClock;
+  }
+
+  /**
+   * The relay's word that the character sat down in place room `room`, or left it: kept in the owned copy, the newest
+   * SEAT_ROOMS_MAX, for the acts with a place. @param {string} room @param {boolean} on
+   */
+  _seat(room, on) {
+    return this._serial(async () => {
+      await this._ready();
+      const o = this.held?.owned;
+      if (!o) return { ok: true, held: false };
+      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room);
+      if (on) rooms.push(room);
+      o.rooms = rooms.slice(-SEAT_ROOMS_MAX);
+      await this._keepOwn();
+      return { ok: true };
+    });
+  }
+
+  /**
+   * The Wild signed a fall of this character at `at` (seconds): what the save held then is filed with the vault, so a
+   * seizure takes its last roll's share from that, never from a later record. @param {number} at
+   */
+  async _fall(at) {
+    const body = await this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h || h.lent || typeof h.save !== 'string') return null;
+      return { id: h.id, lease: h.lease, epoch: h.epoch, at, ...fallTotalsOf(parsed(this._recordText(h))) };
+    });
+    if (!body) return { ok: true, held: false };
+    const r = await vaultAsk(this.env, VAULT_FALL_PATH, body);
+    if (r.error) console.log(`wild: ${body.id} fall not filed: ${r.error}`);
+    return r.error ? { ok: false, why: r.error } : { ok: true };
   }
 
   /**
@@ -1618,6 +1755,8 @@ export class Character {
    * @param {any} ws @param {any} m
    */
   async _lend(ws, m) {
+    // an act between its judge and its write holds the save the lend would hand out: the lend waits for its write
+    while (this.acting) await this.actDone;
     const h = await this._serial(async () => {
       await this._ready();
       const h = this.held;
@@ -1691,6 +1830,7 @@ export class Character {
       }
       if (r.error) return this._lose(r.error === 'stale' ? 'moved' : r.error);
       const n = h.lent.n;
+      const was = countGold(parsed(h.save));
       Object.assign(h, { lent: null, seq: r.seq, dead: r.dead === true, dirty: false, due: null, stuck: null, unsure: false });
       if (Number.isSafeInteger(r.svc)) h.svc = r.svc;
       if (!h.dead) {
@@ -1705,7 +1845,10 @@ export class Character {
       }
       await this._keep(!h.dead);
       await this._keepOwn();
-      this._tell({ t: 'back', n, seq: h.seq, ...(h.dead ? { dead: true } : {}) });
+      // the counted change the lent act made, told: the page's own wallet calls made it there already
+      const now = h.dead ? was : countGold(parsed(h.save));
+      const g = { ...(now.c !== was.c ? { c: now.c - was.c } : {}), ...(now.p !== was.p ? { p: now.p - was.p } : {}) };
+      this._tell({ t: 'back', n, seq: h.seq, ...(g.c || g.p ? { g } : {}), ...(h.dead ? { dead: true } : {}) });
       await this._arm();
     });
   }

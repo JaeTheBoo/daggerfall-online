@@ -20,6 +20,7 @@ import {
   partsReader,
   urgentPrintOf,
   lineOf,
+  HOME_LAW_V,
 } from '../../src/net/realm/charHome.js';
 import {
   VAULT_COMMIT_PATH,
@@ -176,7 +177,7 @@ async function stood() {
     const home = new Character(state, env);
     homes.set(p.character, home);
     const ws = fakeSocket(state, p.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: tok ?? (await p.tok()) }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: tok ?? (await p.tok()) }));
     return { home, ws, state };
   };
   /** A checkpoint as the page sends it: its save names the character, as every save the page writes does. */
@@ -223,19 +224,19 @@ test('home: a hello checks the character out with the player\'s token and hands 
   assert.equal(state.store.get('home:meta').lease, home.held.lease, 'and the home keeps it in its storage');
   // Brenna's token at Aldric's home
   const other = fakeSocket(state, a.character);
-  await home.webSocketMessage(other, JSON.stringify({ t: 'hello', tok: await b.tok() }));
+  await home.webSocketMessage(other, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await b.tok() }));
   assert.equal(other.closed.code, HOME_CLOSE.refused);
   // a token said twice
   const tok = await a.tok();
   const fresh = new Character(fakeState(), env);
   const w1 = fakeSocket(fresh.state, a.character);
-  await fresh.webSocketMessage(w1, JSON.stringify({ t: 'hello', tok }));
+  await fresh.webSocketMessage(w1, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
   const w2 = fakeSocket(fresh.state, a.character);
-  await fresh.webSocketMessage(w2, JSON.stringify({ t: 'hello', tok }));
+  await fresh.webSocketMessage(w2, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
   assert.equal(w2.closed.code, HOME_CLOSE.refused, 'a token is taken once');
   assert.equal(w1.closed, null, 'a refused hello takes nothing over');
   const w3 = fakeSocket(fresh.state, a.character);
-  await fresh.webSocketMessage(w3, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await fresh.webSocketMessage(w3, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   assert.equal(w1.closed.code, HOME_CLOSE.replaced, 'the newest socket holds the character');
   assert.ok(w3.last('ready'));
 });
@@ -310,7 +311,7 @@ test('home: a socket that closes keeps the character for a reconnect; past the w
   assert.ok(home.held.linger > Date.now());
   // a reconnect inside the wait: the same checkout, no new epoch
   const back = fakeSocket(state, a.character);
-  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   assert.equal(back.last('ready').seq, 1);
   assert.equal(row(a.character).lease_epoch, epoch);
   assert.equal(home.held.linger, null);
@@ -487,7 +488,7 @@ test('home: an act borrows the lease - what waits is committed first, checkpoint
   assert.deepEqual(ws.last('no'), { t: 'no', why: 'held', n: 2 });
   const seq = actOn(S, a.character, lent.lease, freshSave({ name: 'Aldric', goldPieces: 30, readiedSpellIndex: 2 }));
   await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 7, seq }));
-  assert.deepEqual(ws.last('back'), { t: 'back', n: 7, seq: 3 });
+  assert.deepEqual(ws.last('back'), { t: 'back', n: 7, seq: 3, g: { c: -50 } }, "the gold the act moved, coin and paper, told");
   assert.equal(JSON.parse(home.held.save).goldPieces, 30, "the home holds the act's record");
   await ck(home, ws, 3, freshSave({ name: 'Aldric', goldPieces: 35, readiedSpellIndex: 2 }));
   assert.deepEqual(ws.last('ckd'), { t: 'ckd', n: 3 });
@@ -525,7 +526,7 @@ test('home: a lent lease not given back is taken back, and a new socket waits wh
   assert.equal(lent.seq, 1);
   assert.equal(state.alarm, home.held.lent.until, 'the alarm waits for it');
   const other = fakeSocket(state, a.character);
-  await home.webSocketMessage(other, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(other, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   assert.deepEqual([other.closed.code, other.closed.why], [1013, 'lent']);
   assert.equal(ws.closed, null, 'the lender keeps the character');
   later(HOME_LEND_MS);
@@ -666,7 +667,7 @@ test('home: a release looks again in the queue - a hello since the alarm looked 
   const rung = home.alarm();
   await until(lineWaits);
   const back = fakeSocket(state, a.character);
-  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   await sendLines();
   await rung;
   assert.equal(row(a.character).seq, 2);
@@ -694,7 +695,7 @@ test('home: a release looks again in the queue - a hello since the alarm looked 
   const going = ring(home);
   await until(() => held);
   const third = fakeSocket(state, a.character);
-  const hello = home.webSocketMessage(third, JSON.stringify({ t: 'hello', tok }));
+  const hello = home.webSocketMessage(third, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
   const kept = ck(home, third, 3, freshSave({ name: 'Aldric', goldPieces: 170 }));
   await ticks();
   open();
@@ -775,7 +776,7 @@ test('home: a socket a newer one replaced says nothing more - its checkpoint is 
   const a = await player('Aldric');
   const { home, ws, state } = await seat(a);
   const newer = fakeSocket(state, a.character);
-  await home.webSocketMessage(newer, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(newer, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   assert.equal(ws.closed.code, HOME_CLOSE.replaced);
   await ck(home, ws, 1, freshSave({ name: 'Aldric', goldPieces: 9999 }));
   assert.equal(ws.last('ckd'), undefined);
@@ -790,11 +791,11 @@ test('home: a token said once is refused after a restart too, and the storage ke
   const home = new Character(state, env);
   const ws = fakeSocket(state, a.character);
   const tok = await a.tok();
-  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok }));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
   assert.ok(ws.last('ready'));
   const woke = new Character(state, env);
   const again = fakeSocket(state, a.character);
-  await woke.webSocketMessage(again, JSON.stringify({ t: 'hello', tok }));
+  await woke.webSocketMessage(again, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
   assert.deepEqual([again.closed?.code, again.closed?.why], [HOME_CLOSE.refused, 'token']);
   assert.equal(ws.closed, null, 'the player keeps the character');
   assert.ok(!JSON.stringify([...state.store.values()]).includes(tok), 'and the storage holds no token');
@@ -867,7 +868,7 @@ test('home: a hello whose checkout raced another join is asked to try again, not
   const state = fakeState();
   const home = new Character(state, env);
   const ws = fakeSocket(state, a.character);
-  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   env.ACCOUNTS.fetch = real;
   assert.deepEqual([ws.closed.code, ws.closed.why], [1013, 'stale']);
   assert.equal(home.held, null);

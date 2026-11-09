@@ -72,13 +72,14 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 
 | Frame | From | What it says |
 | --- | --- | --- |
-| `hello { tok }` | page | The player's identity token. The home takes each token once. |
+| `hello { tok, hv, ca }` | page | The player's identity token, the page's law (`HOME_LAW_V`) and the last numbered change it applied. The home takes each token once. |
 | `ready { seq, svc, summary, door }` | home | The save, in parts, the service's last move on the record, and the homes' door. |
 | `copy { g, kept }` | page | The boot played the device's copy over the save: the value groups it changes, and `kept` true. The home logs it once a socket. |
-| `ck { n, summary }` | page | A checkpoint, in parts. |
+| `ck { n, summary, ca }` | page | A checkpoint, in parts, and the last numbered change the page applied. |
 | `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
 | `do { n, k, a, m }` | page | An act the server judges: its kind, its arguments (`src/net/realm/actKinds.js`) and the page's mark. |
-| `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark. |
+| `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark, and for a money act its id `i` and `own`, the numbered change of its gold. |
+| `own { n, u, d, c, p }` | home | A numbered change: uses, a shift, coin or paper the server moved (`Server-Character.md`, Gold, the bank and the ship). |
 | `last { m, n }` | page | Did the home keep act `n` of mark `m`? The home says its `did` again, or `did { why: unkept }`, once a socket an act. It says nothing while the act is still judged or written (`Server-Character.md`, Acts). |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
 | `no { why, n }` | home | A frame or a save refused. `parts`: send that checkpoint again from its first part. `too-large`: past the vault's bound in bytes. `leaving`: the home is letting the character go. |
@@ -96,6 +97,13 @@ sequence, `svc` and the save. A later hello for the same player takes the same c
 character: an older one is closed 4409, and nothing it sends counts. A save rides in parts of 256 Ki characters. A
 frame may be twice a part and a little more (`HOME_FRAME_MAX`), since a save's quotes are escaped in it. A hello the
 vault could not check out yet, or one that met another join, is closed 1013 to try again.
+
+**The home's law.** A hello names the page's law (`hv`). A page older than the home's reads gold its own way, so the
+home closes its hello with `reload` and checks nothing out for it. The page reloads to the new build.
+
+**Where the character sits.** The relay tells the home each place room the character sits in or leaves, and each fall
+the Wild signs, over an internal ask with the vault's key (`server/src/homeSeats.js`). The home keeps the 8 newest
+rooms in the owned copy, for the acts with a place, and files a fall's gold with the vault.
 
 **Each checkpoint is kept before it is answered.** The home writes the save to its own storage in parts under a new
 generation, then its record, then drops the old parts. A home that wakes from storage, after a crash or a deploy,

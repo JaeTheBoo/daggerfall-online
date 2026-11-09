@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
+import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 import worker from '../../server-account/src/index.js';
@@ -122,7 +123,7 @@ test("home acts: the page's mark comes back on its answers; a page that asks aft
   const home = new Character(state, env);
   const hello = async () => {
     const o = fakeSocket(state, who.character);
-    await home.webSocketMessage(o, JSON.stringify({ t: 'hello', tok: await tok() }));
+    await home.webSocketMessage(o, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await tok() }));
     return o;
   };
   const ws = await hello();
@@ -186,7 +187,7 @@ test("home acts: a socket hears the answer to `last` once an act, and only after
   // a socket that never said hello hears nothing
   await last(ws, { m: MARK, n: 1 });
   assert.deepEqual(ws.frames, []);
-  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await tok() }));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await tok() }));
   // a socket that has not said hello yet, beside the one that holds the character: a hello would close it
   const stranger = fakeSocket(state, who.character);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'do', n: 1, k: 'master', a: { id: 3 }, m: MARK }));
@@ -204,7 +205,7 @@ test("home acts: a socket hears the answer to `last` once an act, and only after
   assert.deepEqual(stranger.all('did'), [], "a socket that never said hello hears no act's answer, told or asked");
   // a new socket of the same page asks afresh
   const back = fakeSocket(state, who.character);
-  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await tok() }));
+  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await tok() }));
   await last(back, { m: MARK, n: 1 });
   assert.deepEqual(back.all('did'), [kept]);
 });
@@ -221,7 +222,7 @@ test("home acts: an act holds the home from its check until its answer is writte
   const state = fakeState();
   const home = new Character(state, env);
   const ws = fakeSocket(state, who.character);
-  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await tok() }));
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await tok() }));
   const act = (n, id) => home.webSocketMessage(ws, JSON.stringify({ t: 'do', n, k: 'master', a: { id } }));
   let answer = () => {};
   judge.hold = new Promise((r) => {

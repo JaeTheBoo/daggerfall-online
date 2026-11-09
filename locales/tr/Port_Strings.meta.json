@@ -619,6 +619,11 @@
   "tr": "c1cc9692aadc",
   "by": "claude-in-session"
  },
+ "account.refusal.loan": {
+  "en": "a9e45da8643d",
+  "tr": "343a1f910d8c",
+  "by": "claude-in-session"
+ },
  "account.refusal.marketSellerFrozen": {
   "en": "e83eacbb66fb",
   "tr": "d64ba5595d16",
@@ -642,6 +647,11 @@
  "account.refusal.profEmbers": {
   "en": "d2777e4fd91c",
   "tr": "13840deebbc3",
+  "by": "claude-in-session"
+ },
+ "account.refusal.reload": {
+  "en": "f4dbcb0208bd",
+  "tr": "a624ee9b75bd",
   "by": "claude-in-session"
  },
  "account.refusal.repairNoFaction": {
@@ -682,6 +692,131 @@
  "account.refusal.unbooted": {
   "en": "f3d2893c6187",
   "tr": "5eaa537b2ff2",
+  "by": "claude-in-session"
+ },
+ "bank.act.defaulted": {
+  "en": "496822d624c8",
+  "tr": "23864721841f",
+  "by": "claude-in-session"
+ },
+ "bank.act.deposited": {
+  "en": "4d114d416e86",
+  "tr": "84c3a2e3e2d8",
+  "by": "claude-in-session"
+ },
+ "bank.act.heavy": {
+  "en": "a3775f25a08b",
+  "tr": "6e88b16a79e3",
+  "by": "claude-in-session"
+ },
+ "bank.act.lent": {
+  "en": "a0009ac6ee0d",
+  "tr": "7aaab47967b6",
+  "by": "claude-in-session"
+ },
+ "bank.act.letterOut": {
+  "en": "3cd9383d3a9a",
+  "tr": "3b46beb53b7d",
+  "by": "claude-in-session"
+ },
+ "bank.act.letterSmall": {
+  "en": "231b05c85222",
+  "tr": "bf63e1afaffd",
+  "by": "claude-in-session"
+ },
+ "bank.act.lettersIn": {
+  "en": "52c4fb5e7213",
+  "tr": "925fa1ff5e73",
+  "by": "claude-in-session"
+ },
+ "bank.act.loanHigh": {
+  "en": "53447adc0c84",
+  "tr": "d33907ea1038",
+  "by": "claude-in-session"
+ },
+ "bank.act.loanLow": {
+  "en": "f06a829b3654",
+  "tr": "9a6813b05f64",
+  "by": "claude-in-session"
+ },
+ "bank.act.loanOpen": {
+  "en": "d3d36fbd158e",
+  "tr": "bc35568803f5",
+  "by": "claude-in-session"
+ },
+ "bank.act.noAccount": {
+  "en": "d5c9eea5c00a",
+  "tr": "442242f43121",
+  "by": "claude-in-session"
+ },
+ "bank.act.noGold": {
+  "en": "74dd010aeeb5",
+  "tr": "00467878f602",
+  "by": "claude-in-session"
+ },
+ "bank.act.noLetter": {
+  "en": "2aafc37016aa",
+  "tr": "058a1bc2de55",
+  "by": "claude-in-session"
+ },
+ "bank.act.noLetters": {
+  "en": "f03c5dfd973e",
+  "tr": "ae8aaddee113",
+  "by": "claude-in-session"
+ },
+ "bank.act.noLoan": {
+  "en": "db65360d0bc7",
+  "tr": "1a6f9b583aa0",
+  "by": "claude-in-session"
+ },
+ "bank.act.noShip": {
+  "en": "932358ebe591",
+  "tr": "ddaa6c0edd20",
+  "by": "claude-in-session"
+ },
+ "bank.act.notPort": {
+  "en": "43f35159489b",
+  "tr": "be3e45e17e20",
+  "by": "claude-in-session"
+ },
+ "bank.act.repaid": {
+  "en": "588b6c4f6891",
+  "tr": "f0383955e07a",
+  "by": "claude-in-session"
+ },
+ "bank.act.shipBought": {
+  "en": "7672abbf49c9",
+  "tr": "43a8508836eb",
+  "by": "claude-in-session"
+ },
+ "bank.act.shipCrossed": {
+  "en": "6026b8136e9a",
+  "tr": "06893a215f85",
+  "by": "claude-in-session"
+ },
+ "bank.act.shipGold": {
+  "en": "fa3a122401b4",
+  "tr": "b1e71e5ad798",
+  "by": "claude-in-session"
+ },
+ "bank.act.shipOwned": {
+  "en": "d8ff8cd670a1",
+  "tr": "29e0bc830f5d",
+  "by": "claude-in-session"
+ },
+ "bank.act.shipSold": {
+  "en": "d90509fb2caf",
+  "tr": "611539d85e9a",
+  "by": "claude-in-session"
+ },
+ "bank.act.withdrew": {
+  "en": "0a854ce1eeb4",
+  "tr": "04c3544a6767",
+  "by": "claude-in-session"
+ },
+ "bank.deed.held": {
+  "en": "341b80050b27",
+  "tr": "f64505d1b93f",
   "by": "claude-in-session"
  },
  "body.beast.feet": {
@@ -1492,6 +1627,11 @@
  "credits.mudex.what": {
   "en": "dab7ae5a1402",
   "tr": "9bc83b07c72a",
+  "by": "claude-in-session"
+ },
+ "decor.act.none": {
+  "en": "fa94b6e4ea86",
+  "tr": "e71e3341adaa",
   "by": "claude-in-session"
  },
  "decor.bar.keys.nudge": {
@@ -5429,6 +5569,11 @@
   "tr": "6996b278302e",
   "by": "claude-in-session"
  },
+ "realm.act.moneyWait": {
+  "en": "5e4c5775ccf4",
+  "tr": "c774e5246e4a",
+  "by": "claude-in-session"
+ },
  "realm.act.oghma.done": {
   "en": "63e3b4e557a4",
   "tr": "a2bd71bb4673",
@@ -5462,6 +5607,11 @@
  "realm.act.refused": {
   "en": "f508e48d0bce",
   "tr": "01af8a3cde43",
+  "by": "claude-in-session"
+ },
+ "realm.act.seat": {
+  "en": "c1e5491de9fa",
+  "tr": "4e2253880ae0",
   "by": "claude-in-session"
  },
  "realm.act.spellBookFull": {

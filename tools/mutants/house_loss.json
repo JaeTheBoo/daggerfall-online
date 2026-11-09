@@ -2,8 +2,8 @@
   {
     "name": "HOUSE-LOSS-the-delete-takes-the-house",
     "file": "server-account/src/realm.js",
-    "old": "  if (row.origin_id && !(row.bytes > 0)) return undoCustoms({ db, bucket }, playerId, id, row.origin_id);\n  const master = await db",
-    "new": "  const master = await db",
+    "old": "  if (row.origin_id && !(row.bytes > 0)) return undoCustoms({ db, bucket }, playerId, id, row.origin_id);\n  if (await openLoanOf(bucket, row.obj)) return { error: 'loan' };",
+    "new": "  if (await openLoanOf(bucket, row.obj)) return { error: 'loan' };",
     "tests": [
       "test/systems/house_loss.test.js"
     ]

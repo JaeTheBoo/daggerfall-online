@@ -246,7 +246,7 @@
   {
     "name": "SHIPYARDS-a-sold-ships-cabin-kept",
     "file": "src/scenes/shipyardHost.js",
-    "old": "      deps.cabinSold?.(uid, site?.regionIndex ?? 0);\n      if (s.at.boat) for (const h of naval()?.crewHands?.(s.at.boat) ?? []) letGo(h); // CREW-SIGNED: her hands back at the hall",
+    "old": "      deps.cabinSold?.(uid, site?.regionIndex ?? 0, cabinPaid.get(uid) ?? null);\n      if (s.at.boat) for (const h of naval()?.crewHands?.(s.at.boat) ?? []) letGo(h); // CREW-SIGNED: her hands back at the hall",
     "new": "      if (s.at.boat) for (const h of naval()?.crewHands?.(s.at.boat) ?? []) letGo(h); // CREW-SIGNED: her hands back at the hall",
     "tests": [
       "test/systems/shipyards1_host.test.js"

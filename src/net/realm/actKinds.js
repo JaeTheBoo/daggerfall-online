@@ -3,7 +3,7 @@
 // shape here before it asks the judge, and keeps from the judge's answer only the fields the act names. The rule
 // itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
 // own ask at a checkout, never the page's: the record as this build writes it.
-import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField } from './saveOwners.js';
+import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
@@ -46,6 +46,57 @@ const madeRow = (/** @type {unknown} */ v) =>
   v.slice(2).every((n) => whole(n, 0, 255));
 /** A hall's chapter band on a price (npcChapterLaw.js CHAPTER_BANDS); the rule takes only a band's own. @param {unknown} v */
 const band = (v) => typeof v === 'number' && v > 0 && v <= 2;
+/** The longest act frame a page may send, in characters. */
+export const ACT_FRAME_MAX = 512;
+/** A money act's id, which the page mints: the home answers a repeat from what it kept (heldClock.js `ma`). */
+export const ACT_ID_RE = /^[0-9a-f]{16}$/;
+/** A bank's region: one of Tamriel's 71 (banking.js BANK_REGION_COUNT, pinned by test). */
+const BANK_REGIONS = 71;
+/** The most gold one bank act moves: past any account, loan or ship. */
+const BANK_GOLD_MOST = 1_000_000_000;
+/** The held minutes and the sky's minutes the home hands a borrow: whole, and below 2^53. */
+const MINUTES_MOST = Number.MAX_SAFE_INTEGER;
+/** A bank act's frame: its id, its region and an amount. */
+const BANK_FRAME_MAX = 160;
+/** A bank act's region and amount. @param {any} a */
+const regionOk = (a) => whole(a?.r, 0, BANK_REGIONS - 1);
+const goldOk = (/** @type {unknown} */ v) => whole(v, 1, BANK_GOLD_MOST);
+/** A port flag: 1 a port town, 0 or none not. @param {unknown} v */
+const flag = (v) => v === undefined || v === 0 || v === 1;
+/**
+ * A money act: one that moves gold or the bank, which the page asks with an id of its own (`i`) and the home answers
+ * once by it. Its gold goes as the home's numbered change, never as the page's own run of the rule.
+ * @param {readonly string[]} keys @param {(a: any) => boolean} ok @param {number} [frame]
+ */
+const money = (keys, ok, frame = BANK_FRAME_MAX) =>
+  Object.freeze({
+    keys: Object.freeze([...keys]),
+    ok: (/** @type {any} */ a) => ACT_ID_RE.test(a?.i) && ok(a),
+    gold: true,
+    frame,
+  });
+/** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
+ *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
+export const DECOR_ROOM_RE =
+  /^(DaggerfallInterior \[MapID=-?\d{1,10}, BuildingKey=\d{1,10}\]|SailingCabin \[UID=\d{1,16}\]|Caravan \[WAGONS1\])$/;
+const decorRoom = (/** @type {unknown} */ v) => typeof v === 'string' && DECOR_ROOM_RE.test(v);
+/** A piece's price at most (decorLaw.js DECOR_PRICE_MAX, pinned by test), and the pieces one decor act pays for. */
+export const DECOR_PIECE_MOST = 400;
+export const DECOR_ROWS_MOST = 40;
+/** The pieces a decor act pays for, each `[now, was]`, its price now and before, or `[now, was, station]` with the
+ *  craft it is made. Each one grows or is made a station. @param {unknown} v */
+const decorRows = (v) =>
+  Array.isArray(v) &&
+  v.length >= 1 &&
+  v.length <= DECOR_ROWS_MOST &&
+  v.every(
+    (r) =>
+      Array.isArray(r) &&
+      (r.length === 2 || (r.length === 3 && pathWord(r[2]))) &&
+      whole(r[0], 0, DECOR_PIECE_MOST) &&
+      whole(r[1], 0, r[0]) &&
+      (r[0] > r[1] || r.length === 3),
+  );
 /** A building's quality: a byte, as a world-data pack may set it past DFU's 20. */
 const QUALITY_MAX = 255;
 /** A book's length past any a player keeps. */
@@ -53,21 +104,25 @@ const BOOK_MAX = 10_000;
 
 /**
  * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape, and
- * `landed` when its rule reads the uses: the page asks it only once the home holds the save made for it.
- * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean, landed?: boolean }>>}
+ * `landed` when its rule reads the uses: the page asks it only once the home holds the save made for it. A money act
+ * (`gold`) carries an id, and `frame` bounds its frame (ACT_FRAME_MAX where none is named).
+ * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean, landed?: boolean, gold?: boolean, frame?: number }>>}
  */
 export const ACT_KINDS = Object.freeze({
   master: Object.freeze({ keys: Object.freeze(['masteredSkills', 'skillUses']), ok: (a) => skillSlot(a?.id) }),
   arcanePath: Object.freeze({ keys: Object.freeze(['arcanePath']), ok: (a) => pathWord(a?.id) }),
   martialPath: Object.freeze({ keys: Object.freeze(['martialPath']), ok: (a) => pathWord(a?.id) }),
-  specReset: Object.freeze({
-    keys: Object.freeze(['arcanePath', 'martialPath', 'pathPrompted', 'martialPrompted']),
-    ok: (a) => a?.family === 'arcane' || a?.family === 'martial',
-  }),
-  skillSwap: Object.freeze({
-    keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'swappedFrom']),
-    ok: (a) => skillSlot(a?.out) && skillSlot(a?.inn) && a.out !== a.inn,
-  }),
+  // the two growth payments draw on the Empire's account once the purse and its letters run short (court.js payUndoable)
+  specReset: money(
+    ['arcanePath', 'martialPath', 'pathPrompted', 'martialPrompted', 'bankAccounts'],
+    (a) => a?.family === 'arcane' || a?.family === 'martial',
+    ACT_FRAME_MAX,
+  ),
+  skillSwap: money(
+    ['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'swappedFrom', 'bankAccounts'],
+    (a) => skillSlot(a?.out) && skillSlot(a?.inn) && a.out !== a.inn,
+    ACT_FRAME_MAX,
+  ),
   // `to` is the level asked for, so an answer for a screen left open over a level already taken is refused
   levelUp: Object.freeze({
     keys: Object.freeze(['level', 'maxHealth', 'stats', 'currentLevelUpSkillSum']),
@@ -118,7 +173,43 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) => skillSlot(a?.k) && (a.r === undefined || sessionSeed(a.r)) && mentorLevel(a.u),
     landed: true,
   }),
+  // the bank (banking.js, systems/bankActs.js): a loan's held minutes `m` and sky minutes `c` are the home's
+  deposit: money(['bankAccounts'], (a) => regionOk(a) && goldOk(a.g)),
+  withdraw: money(['bankAccounts'], (a) => regionOk(a) && goldOk(a.g)),
+  depositLetters: money(['bankAccounts'], (a) => regionOk(a)),
+  letter: money(['bankAccounts'], (a) => regionOk(a) && goldOk(a.g)),
+  repay: money(['bankAccounts', 'loanHeldDue'], (a) => regionOk(a) && goldOk(a.g)),
+  borrow: money(
+    ['bankAccounts', 'loanHeldDue'],
+    (a) =>
+      regionOk(a) &&
+      goldOk(a.g) &&
+      (a.m === undefined || whole(a.m, 0, MINUTES_MOST)) &&
+      (a.c === undefined || whole(a.c, 0, MINUTES_MOST)),
+  ),
+  // the ship: `s` its type, `p` the port flag; the home checks the seat (`t`, a town the relay told)
+  shipBuy: money(
+    ['bankAccounts', 'ownedShip', 'shipCrossed'],
+    (a) => regionOk(a) && (a.s === 0 || a.s === 1) && flag(a.p),
+  ),
+  shipSell: money(['bankAccounts', 'ownedShip', 'shipCrossed', 'sceneDecorPaid'], (a) => regionOk(a) && flag(a.p)),
+  // decor in a room no online home holds (systems/decor/decorActs.js): `w` the room, `p` the pieces paid for, `g` the
+  // gold asked back and `s` 1 for a sale's, which goes into the account
+  decorPay: money(['bankAccounts', 'sceneDecorPaid'], (a) => decorRoom(a?.w) && decorRows(a.p), ACT_FRAME_MAX),
+  decorBack: money(
+    ['bankAccounts', 'sceneDecorPaid'],
+    (a) => decorRoom(a?.w) && whole(a.g, 1, DECOR_PAID_MOST) && flag(a.s),
+    ACT_FRAME_MAX,
+  ),
 });
+/** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
+export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
+/** Whether act `k` moves gold. @param {string} k */
+export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold === true;
+/** The acts whose seat the home checks: a town the relay told it the character stands in. */
+export const SEATED_KINDS = Object.freeze(['shipBuy', 'shipSell']);
+/** The longest frame act `k` may send. @param {string} k */
+export const actFrameMax = (k) => (Object.hasOwn(ACT_KINDS, k) ? (ACT_KINDS[k].frame ?? ACT_FRAME_MAX) : ACT_FRAME_MAX);
 /** The acts whose answer the page writes before it shows anything: their words are made from what the answer moved. */
 export const SET_FIRST = Object.freeze(['raise', 'train', 'lesson']);
 /** The acts the mentor's level goes with (`u`): the page names its room with them, as with a checkpoint. */
@@ -126,8 +217,6 @@ export const PUPIL_ACTS = Object.freeze(['train', 'lesson']);
 
 /** The home's ask at a checkout: every server field, as this build's restore and save write them. */
 export const BOOT_KIND = 'boot';
-/** The longest act frame a page may send, in characters. */
-export const ACT_FRAME_MAX = 512;
 /** Acts a character may ask in a minute; past it the home answers `busy`. */
 export const ACTS_PER_MINUTE = 30;
 /** The home's short answers that say an act was not kept: nothing changed, and the page may ask again. A judge's own
@@ -145,10 +234,11 @@ export const ACT_NOT_KEPT = Object.freeze([
   'size',
   'unkept',
   'unlanded',
+  'again',
 ]);
 /** Of those, the ones the page asks again on its own, after a backoff: they can change by the next ask. A frame, a save
  *  or a size the home refused is refused again, and the save goes whole with each ask. */
-export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded']);
+export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded', 'again']);
 /** The page's mark on its acts: the home answers an act again only to the page that asked it. */
 export const ACT_MARK_RE = /^[0-9a-f]{16}$/;
 /** How long the home waits for the judge before it refuses the act. */

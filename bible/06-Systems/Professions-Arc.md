@@ -99,7 +99,9 @@ plus 2 Heartwood, 3 Pearls and 10 Arcane Essence.
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege
 Honours, guild deeds, Motherlodes. Two small faucets are capped by the day instead of witnessed: a find while gathering
-and a find in loot. A Bank of the Empire counter buys Marks at 8 gold each, 300 a day; gold never buys Marks.
+and a find in loot. A Bank of the Empire counter buys Marks at 8 gold each, 300 a day; gold never buys Marks. For a
+realm character the service pays the gold into the record's Empire account in the same write as the burn
+(`server-account/src/marks.js` `exchangeMarks`), so a sale whose answer was lost is paid once.
 
 **The Notice Board.** Every rumour board in a town is one board for that town. It holds up to 30 player notes and 20
 server notices. An account may have three notes pinned (1, 3 or 7 days); three reports from established accounts hide

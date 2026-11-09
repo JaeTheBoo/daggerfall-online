@@ -47,11 +47,19 @@ export const SERVER_FIELDS = Object.freeze({
   // the raise's and training's game minutes: the acts write them, and the gates read the held clock (heldClock.js)
   lastSkillCheckTime: 'act',
   timeOfLastSkillTraining: 'act',
+  // the bank, the deeds and the ship: their acts (actKinds.js) and the boot's loan pass write them. A loan falls due on
+  // the held clock (loanHeldDue), and a deed's or cabin's decor refunds only what the server recorded (sceneDecorPaid)
+  bankAccounts: 'act',
+  houses: 'act',
+  ownedShip: 'act',
+  shipCrossed: 'act',
+  loanAmnesty: 'act',
+  loanHeldDue: 'act',
+  sceneDecorPaid: 'act',
   characterId: 'once',
   legacyChoice: 'once',
   pathPrompted: 'once',
   martialPrompted: 'once',
-  loanAmnesty: 'rises',
   binderGift: 'rises',
   walletGift: 'rises',
   lockpickGift: 'rises',
@@ -72,6 +80,23 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 const SKILL_MOST = 200;
 /** A save's skill slots (ownedFields.js OWN_SKILL_SLOTS). */
 const SKILL_SLOTS = 35;
+/** A bank's or a deed's region table: a row for each region of Tamriel (banking.js BANK_REGION_COUNT), with room. */
+const REGION_ROWS_MOST = 128;
+/** An account row as banking.js writes it: gold either way, a loan and its due date whole and not below 0. @param {unknown} a */
+const accountRow = (a) => {
+  const r = /** @type {any} */ (a);
+  return (
+    r == null ||
+    (record(r) &&
+      (r.accountGold === undefined || Number.isSafeInteger(r.accountGold)) &&
+      (r.loanTotal === undefined || (Number.isSafeInteger(r.loanTotal) && r.loanTotal >= 0)) &&
+      (r.loanDueDate === undefined || (finite(r.loanDueDate) && r.loanDueDate >= 0)))
+  );
+};
+/** The decor rooms a character's deeds and ship hold, and the refund units one room holds at most: the largest
+ *  room's pieces (decorLaw.js DECOR_CAP_MAX) at 200 units each. */
+export const DECOR_PAID_ROWS_MOST = 64;
+export const DECOR_PAID_MOST = 600 * 200;
 /** What one slot of each slot field holds: a skill's value, a count of uses, a point's progress past 100. */
 export const SLOT_VALUES = /** @type {Readonly<Record<string, (v: unknown) => boolean>>} */ (
   Object.freeze({
@@ -101,6 +126,16 @@ export const FIELD_LAWS = Object.freeze({
   skills: slotsLaw('skills'),
   skillUses: slotsLaw('skillUses'),
   skillProgress: slotsLaw('skillProgress'),
+  bankAccounts: (v) => Array.isArray(v) && v.length <= REGION_ROWS_MOST && v.every(accountRow),
+  houses: (v) => Array.isArray(v) && v.length <= REGION_ROWS_MOST && v.every((h) => h == null || record(h)),
+  ownedShip: (v) => v === -1 || v === 0 || v === 1,
+  shipCrossed: (v) => v === true || v === false,
+  loanAmnesty: (v) => Number.isSafeInteger(v) && v >= 0,
+  loanHeldDue: (v) => Number.isSafeInteger(v) && v >= 0,
+  sceneDecorPaid: (v) =>
+    record(v) &&
+    Object.keys(v).length <= DECOR_PAID_ROWS_MOST &&
+    Object.values(v).every((n) => Number.isSafeInteger(n) && n >= 0 && n <= DECOR_PAID_MOST),
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>
@@ -158,7 +193,6 @@ export const PAGE_FIELDS = Object.freeze([
   'arenaLeague',
   'bagItems',
   'bagTakes',
-  'bankAccounts',
   'boatCabinLink',
   'cardRegulars',
   'crimeCommitted',
@@ -177,7 +211,6 @@ export const PAGE_FIELDS = Object.freeze([
   'guildMemberships',
   'haveShownSurrenderDialogue',
   'health',
-  'houses',
   'iliacForfeits',
   'items',
   'lastTimePlayerAteOrDrankAtTavern',
@@ -191,7 +224,6 @@ export const PAGE_FIELDS = Object.freeze([
   'minMetalToHit',
   'modData',
   'otherItems',
-  'ownedShip',
   'pendingFactionRep',
   'portalBook',
   'quest',
@@ -202,7 +234,6 @@ export const PAGE_FIELDS = Object.freeze([
   'rentedRooms',
   'sceneCache',
   'sGroupReputations',
-  'shipCrossed',
   'skillProgress',
   'skillUseFrac',
   'skillUses',

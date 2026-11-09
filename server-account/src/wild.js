@@ -67,7 +67,6 @@ import { streamsFoes, WILD_REMAINS_MS, sanitizeName, FALLBACK_NAME } from '../..
 import { GUILD_ID_RE } from '../../src/net/guild/guildLaw.js';
 import {
   takeWildDeath,
-  takeWildLastRoll,
   wildDropCandidates,
   wildTookOf,
   WILD_FALL_LETTERS,
@@ -105,6 +104,7 @@ import { wornNameOf } from './accounts.js'; // WILD-REMAINS-LOSS: the name the f
 import { seaKillSteps } from './seaBounty.js'; // SEA-BOUNTY: a kill at sea, written with its fall
 import { villainFallSteps } from './villainy.js';
 import { isVillain } from '../../src/systems/wild/villainLaw.js'; // PVP-VILLAIN: a villain's policies keep nothing   // PVP-VILLAIN-KEEP: a kill's villain points, written with its fall
+import { fallSnapOf, lastRollOf } from './fallSnap.js'; // a seizure's last roll, held to what the home saw at the fall
 
 /** How long a fall's row is kept (its receipt's hour, and the room's remains' ten minutes past its respawn's two). */
 export const WILD_FALLS_KEEP_S = 2 * 3600;
@@ -406,13 +406,15 @@ export async function wildFall(ctx, player, body, { gateKey, signing }, again = 
   // PVP-NO-TENTH: no gold and no letter pays a kill a tenth, but THE LAST ROLL - no piece to take and no policy to pay,
   // a tenth of the coin and the letters together (wildDropLaw.js takeWildLastRoll), escrowed as a policy's gold is
   const lastRoll = !burnt && collect && roll === null;
+  // a seizure reads the last committed record: the home's snapshot at the fall, where one covers it, holds the roll down
+  const snap = seize && lastRoll ? await fallSnapOf(ctx.db, charId, fallAt) : null;
   /** @type {any} */ let drop = null,
     lastPile = null;
   /** @type {Set<string>} */ const escrowKeys = new Set();
   const change = (/** @type {any} */ save) => {
     drop = takeWildDeath(save, w, keep, wt, { insured, bag: false, purse: false });
     if (lastRoll)
-      ({ pile: lastPile, gold: drop.gold } = takeWildLastRoll(save, (it) => keep(it) || insured(it), { letters }));
+      ({ pile: lastPile, gold: drop.gold } = lastRollOf(save, (it) => keep(it) || insured(it), { letters }, snap));
     if (collect && drop.killer) {
       const k = ledgerKeyOf(drop.taken[0]);
       if (k != null) escrowKeys.add(k);

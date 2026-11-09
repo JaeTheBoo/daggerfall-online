@@ -25,8 +25,8 @@
 //     pack() -> the pack (live)    addToPack(item)    gold() -> the purse    pay(n)    credit(n)
 //     skills() -> { mercantile, personality } (live)    traded() -> a concluded deal's Mercantile tally (DFU OnTrade)
 //     mintUid() -> a new Come Sail Away UID    day() -> the world's day
-//     changed() -> the boats' word owed    cabinHolds(uid) / cabinSold(uid, region) -> scenes/worldModes.js's
-//     passengersAboard(boat) -> other players standing on her
+//     changed() -> the boats' word owed    cabinHolds(uid) / cabinSold(uid, region, paid) -> scenes/worldModes.js's
+//     passengersAboard(boat) -> other players standing on her    cabinBack(uid) -> her cabin's decor half, the record's
 //     canCarry(item) -> whether the pack takes `item` (the counter's carry gate)    ashore(uid) -> her hands at the
 //     player's side, by her number, whatever the sea fight's switch    forgetBoat(uid) -> her sea-fight record let go,
 //     whatever the switch (AUDIT SHIPYARDS L1-4, L1-6)
@@ -54,6 +54,7 @@ import { CREWED_HULLS } from './fleetHost.js';
 import { MOBILE } from '../systems/naval/navalBoarding.js'; // AUDIT SHIPYARDS L2-7: a Bard by his class, as the Fleet page reads him
 import { createCrewSignBook } from './crewSignBook.js'; // CREW-SIGNED: a recruit signed once online
 import { crewSignOf } from '../net/crewSignLaw.js';
+import { cabinSaleBack } from './decor/decorRoomPay.js';
 
 /** The window's pages, in its tabs' order. */
 export const SHIPYARD_PAGES = Object.freeze(['ships', 'fleet', 'yard', 'refits', 'crew']);
@@ -72,6 +73,16 @@ export function createShipyardHost(deps) {
     deps.signs ?? createCrewSignBook({ live: () => !!deps.online?.(), character: () => deps.online?.() || null });
   /** CREW-SIGNED: the recruit ids a hire holds at the service while its act is asked again. */
   const held = new Set();
+  /** The decor half the record paid for a ship's cabin, by her number, while her sale is asked again. */
+  const cabinPaid = new Map();
+  const soldWith = (uid, gold, again) => {
+    cabinPaid.set(uid, gold);
+    try {
+      return again();
+    } finally {
+      cabinPaid.delete(uid);
+    }
+  };
   /** CREW-SIGNED: a hand who leaves a ship of the player's goes back to the hall for every player. */
   const letGo = (hand) => {
     if (hand?.hall && signs.live()) signs.release(hand.hall);
@@ -313,6 +324,11 @@ export function createShipyardHost(deps) {
     if (verb === 'sell') {
       const why = saleWhy(s);
       if (why) return said(false, why);
+      // through a home her cabin's decor half is the record's, paid into the account first. Its answer in, the sale is
+      // asked again with it in hand (the world moved while it was out), and the cabin's words say what it paid
+      const back = cabinPaid.has(uid) ? null : (deps.cabinBack ?? cabinSaleBack)(uid);
+      if (back)
+        return back.then((r) => (r.ok ? soldWith(uid, r.gold, () => act(site, verb, a, b)) : said(false, r.text)));
       const { offer } = saleOf(s);
       // AUDIT SHIPYARDS L1-1: a placing armed with her deed or her parts (Bring her here with no berth, her parts Used) is
       // let go first - its click would stand her again off the item the sale spends, a ship sold twice
@@ -325,7 +341,7 @@ export function createShipyardHost(deps) {
         const i = pack.findIndex((it) => it?.templateIndex === BOAT_PARTS_TEMPLATE && it.UID === uid);
         if (i >= 0) pack.splice(i, 1);
       }
-      deps.cabinSold?.(uid, site?.regionIndex ?? 0);
+      deps.cabinSold?.(uid, site?.regionIndex ?? 0, cabinPaid.get(uid) ?? null);
       if (s.at.boat) for (const h of naval()?.crewHands?.(s.at.boat) ?? []) letGo(h); // CREW-SIGNED: her hands back at the hall
       forgetShip(uid);
       (deps.forgetBoat ?? ((u) => naval()?.forgetBoat?.(u)))(uid); // AUDIT SHIPYARDS L1-6: whatever the sea fight's switch

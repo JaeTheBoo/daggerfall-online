@@ -83,8 +83,8 @@
   {
     "name": "KNIGHT-HOUSE-hold-repeat-unsaid",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "if (r?.ok) return { ok: true, repeat: r.data?.repeat === true };",
-    "new": "if (r?.ok) return { ok: true, repeat: false };",
+    "old": "if (r?.ok) return { ok: true, repeat: r.data?.repeat === true, ...realmOf(r) };",
+    "new": "if (r?.ok) return { ok: true, repeat: false, ...realmOf(r) };",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -313,8 +313,8 @@
   {
     "name": "KNIGHT-HOUSE-grant-unheld",
     "file": "src/scenes/worldModes.js",
-    "old": "      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given);   // HOUSES-3: the deed given, one of the region's three\n",
-    "new": "",
+    "old": "      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given, dir?.locationName ?? '');",
+    "new": "      if (host.holdRealmDeed && given && false) holdGrantedHouse(region, kept, given, dir?.locationName ?? '');",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -332,7 +332,7 @@
   },
   {
     "name": "KNIGHT-HOUSE-gift-flag-kept",
-    "file": "src/scenes/worldModes.js",
+    "file": "src/scenes/orderHouseHost.js",
     "old": "      membership.flags = (membership.flags ?? 0) & ~HOUSE_FLAG_MASK;\n",
     "new": "",
     "tests": [
@@ -342,9 +342,9 @@
   },
   {
     "name": "KNIGHT-HOUSE-gift-back-on-any",
-    "file": "src/scenes/worldModes.js",
-    "old": "if (r?.ok || (r?.error !== 'home-taken' && r?.error !== 'home-layout')) return;",
-    "new": "if (r?.ok) return;",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "if (r?.ok || r?.unknown || (!lent && r?.error !== 'home-taken' && r?.error !== 'home-layout')) return;",
+    "new": "if (r?.ok || r?.unknown) return;",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -353,8 +353,8 @@
   {
     "name": "KNIGHT-HOUSE-bank-sells-held",
     "file": "src/scenes/worldModes.js",
-    "old": ".then((r) => { if (r.ok || r.error === 'no-home') sell(); else townTalk?.say?.(accountRefusalText(r.error)); })",
-    "new": ".then(() => { sell(); })",
+    "old": ".then((r) => { if (r.ok || r.error === 'no-home') sell(paid); else townTalk?.say?.(accountRefusalText(r.error)); });",
+    "new": ".then(() => { sell(paid); });",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -363,8 +363,8 @@
   {
     "name": "KNIGHT-HOUSE-bank-sale-unreleased",
     "file": "src/scenes/worldModes.js",
-    "old": "        if (host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey)) {\n",
-    "new": "        if (false) {\n",
+    "old": "        const held = host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey);",
+    "new": "        const held = false;",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],

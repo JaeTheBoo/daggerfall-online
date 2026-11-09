@@ -24,7 +24,9 @@ fittings.
 - **Your fleet.** Every ship of the player's, where she lies, her worth (`shipWorth`: what she was bought for, never
   more than a new hull, by her state) and the offer. Bring her here, lay her up, rename, sell. The shipmaster buys only a
   ship that is here, empty of cargo and cabin goods, not at her helm, fighting or crewed by another player, and never
-  one that came into the realm through customs (`src/systems/realmCustoms.js`).
+  one that came into the realm through customs (`src/systems/realmCustoms.js`). Her cabin's placed pieces go with
+  her, and half of what they cost goes into the account. Through a home the record pays that half first
+  (`src/scenes/decor/decorRoomPay.js` `cabinSaleBack`), and a refusal sells nothing.
 - **The crew hall** (`src/systems/crewHall.js` `recruitsOf`). `RECRUITS_A_DAY` (6) sailors a day, seeded on the town's
   map id and the day so every client meets the same roster: a name, a class of the crews', a grade (Green, Able,
   Seasoned, Veteran) and a trade (the post he signs on for). The fee is his grade's times his trade's premium, never

@@ -74,8 +74,8 @@
   {
     "name": "REV-putLineage-deaf",
     "file": "server-account/src/legacy.js",
-    "old": "  const record = had ? withoutRevived(sent, had.record) : sent;",
-    "new": "  const record = sent;",
+    "old": "  const revived = had ? withoutRevived(sent, had.record) : sent;",
+    "new": "  const revived = sent;",
     "tests": [
       "test/systems/legacy/revive.test.js"
     ]

@@ -4,8 +4,8 @@
 // accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as `held`: the
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
-// (`ts`), which seed each roll, and the uses of a refused raise (`ro`), which the next raise passes on first.
-// Pure: the home (server/src/characterHome.js) runs it, the merge (saveOwners.js) reads it.
+// (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
+// run once, and the deeds' crossing done once (`dx`). Pure: characterHome.js runs it, saveOwners.js reads it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';
 
@@ -29,14 +29,24 @@ const SKILL_COUNT = 35;
 /** A producer's name as the home keys its sequence (gsEvLaw.js GS_EV_PRODUCER_RE), and the most it keeps. */
 const PRODUCER_RE = /^[a-f0-9]{16}$/;
 const PRODUCERS_MAX = 16;
+/** A money act's id as the page mints it (actKinds.js ACT_ID_RE), and the most the clock keeps, the newest. */
+const ACT_ID_RE = /^[0-9a-f]{16}$/;
+export const KEPT_ACTS_MAX = 32;
+/** A kept money act: its id, and the change it told, when it told one. @param {unknown} v */
+const keptAct = (v) => {
+  const e = /** @type {any} */ (v);
+  return (
+    !!e && typeof e === 'object' && ACT_ID_RE.test(e.i) && (e.c === undefined || (!!e.c && typeof e.c === 'object'))
+  );
+};
 
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
  * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
- * the sessions and `ro` the uses a refused raise owes, when it wrote any.
+ * the sessions, `ro` the uses a refused raise owes, `ma` the money acts kept and `dx` the crossing, when it wrote any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[] }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1 }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -71,8 +81,11 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[] }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1 }} */
   const out = {};
+  const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
+  if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
+  if (o.dx === 1) out.dx = 1;
   const pr = practiceOf(o.pr);
   if (pr) out.pr = pr;
   if (count(o.ts) && /** @type {number} */ (o.ts) > 0) out.ts = /** @type {number} */ (o.ts);

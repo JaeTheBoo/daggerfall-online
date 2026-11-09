@@ -110,8 +110,8 @@
   {
     "name": "LOAN-AMNESTY-applied-offline",
     "file": "src/scenes/world.js",
-    "old": "const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;",
-    "new": "const loansForgiven = bootSnapRead ? forgiveLoans(bootSnapRead) : null;",
+    "old": "const loansForgiven = realmBoot && !loansServed() ? forgiveLoans(bootSnapRead) : null;",
+    "new": "const loansForgiven = bootSnapRead && !loansServed() ? forgiveLoans(bootSnapRead) : null;",
     "tests": [
       "test/systems/loan_amnesty.test.js"
     ]

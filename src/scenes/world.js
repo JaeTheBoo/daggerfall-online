@@ -192,7 +192,7 @@ import { maxFatigue, FATIGUE_MULTIPLIER, liveStat, STAT_KEYS_ORDER, clampFatigue
 // finished since U7; what was missing was a host outside the dungeon
 // that opens one, and CanRest's whole town half.
 import { restDecision, getPreventedRestMessage, REST_TEXT } from '../systems/rest/restSession.js';   // U48: the DISPATCH (DaggerfallUI.cs:651-688) above the rest window   // ROAD-B B5: GetPreventedRestMessage   // PARTY-REST5: enemiesNearby's own textId, for a follower's own relayed break
-import { isHouseOwned, deedStands, regionDeedOf, allDeeds, regionHousesFull, shipCoords, ownsShip, assignShipToPlayer, resetShip, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, SHIP_TYPES, createBankAccounts, BANK_REGION_COUNT, createHouses, allocateHouseToPlayer, forgiveLoans, loanAmnestyLines, foldEmpireAccounts, empireAccountLines, goldRegion } from '../systems/banking.js';   // H1: the quest residence filter; GetShipCoords for the map-pixel scene clear; OwnsShip for the travel popup   // AUDIT 58: AssignShipToPlayer's permanent half, which the classic import owed
+import { isHouseOwned, deedStands, regionDeedOf, allDeeds, regionHousesFull, shipCoords, assignShipToPlayer, lendShip, returnLentShip, sailsShip, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, SHIP_TYPES, createBankAccounts, BANK_REGION_COUNT, createHouses, allocateHouseToPlayer, forgiveLoans, loanAmnestyLines, foldEmpireAccounts, empireAccountLines, goldRegion, loansServed } from '../systems/banking.js';   // H1: the quest residence filter; GetShipCoords for the map-pixel scene clear; OwnsShip for the travel popup   // AUDIT 58: AssignShipToPlayer's permanent half, which the classic import owed
 import {
   clearSceneCache,           // P1: SaveLoadManager.ClearSceneCache, at PlayerGPS's map-pixel seam
   createSceneCache, cacheScene, restoreCachedScene, worldSceneName, LOOT_CONTAINER_TYPES,   // A10: the ship arm's Cache/RestoreCachedScene pair (TransportManager.cs:382-398)
@@ -1422,9 +1422,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const testRoomOffline = testRoomOnlineRefused(params, { snap: bootSnap });
   if (testRoomOffline) { params.delete('online'); publishBootParams(params); }
   if (testRoomOffline && realmSession) { setRealmNotice(globalThis.sessionStorage, realmRefusalText('test-room')); exitToTitleMenu(); return; }   // REALM P1.3: never the realm's
-  const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;   // LOAN-AMNESTY: the Empire's amnesty, into the one parse before it is restored and before the join settles a loan (systems/banking.js)
+  const loansForgiven = realmBoot && !loansServed() ? forgiveLoans(bootSnapRead) : null;   // LOAN-AMNESTY: the Empire's amnesty, into the one parse before it is restored and before the join settles a loan (systems/banking.js); through a home the judged boot runs it, and the page says nothing it cannot keep
   const releveled = realmBoot && bootSnapRead ? realmLevelAtLoad(bootSnapRead, playerEntity, realmBoot) : false;   // the level owed, from the sums, into the one parse before it is restored; a join's record crosses onto the classic leveling here, a home's at the server's boot (systems/levelUpAct.js)
-  const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;   // EMPIRE-ACCOUNT: every branch's gold into the Empire's one account, before it is restored and before the join settles a loan (systems/banking.js)
+  const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;   // EMPIRE-ACCOUNT: every branch's gold into the Empire's one account, before it is restored and before the join settles a loan (systems/banking.js); through a home, the judged boot's
   if (refuseOnlinePowerFlags(params).length) publishBootParams(params);   // REALM P0.1: ?shot, ?fly, ?nofoes and the rest - dropped online before anything below reads them
   const regionName = params.get('region') || 'Daggerfall';
   const locationName = params.get('loc') || 'Daggerfall';
@@ -2036,6 +2036,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // (a sale whose answer was lost is kept and settled), a guild's Marks moved (net/marksBook.js). Online only.
   const marksBook = params.has('online')
     ? createMarksBook({ door: accountMarks({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), store: { get: (k) => _spoilsStore.get(k), set: (k, v) => _spoilsStore.set(k, v) }, character: () => characterIdOf(playerEntity),   // AUDIT WB A6's one store, reached at bank time (it is made below)
+      realm: realmSession ? { act: (o) => realmGoldAct({ ...o, session: realmSession, checkpoint: () => onlineCheckpoint() }) } : null,   // a sale the record takes with the burn
       nowMs: () => Date.now() + _sharedOffsetMs })   // SILVER-FINDS: the day's finds counted by the shared clock
     : null;
   // NOTICE1 (PROF0 10.1): this device's Notice Boards - each town's board read through a minute's cache, what has been
@@ -7943,8 +7944,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       isOnShip: () => isOnShip(playerEntity, playerEntity.boardShipPosition ?? null, playerTravelPixel()),   // CSA-F: TransportManager.IsOnShip
     },
     ship: {
-      owns: () => ownsShip(playerEntity),
-      assign: (type) => assignShipToPlayer(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }),   // DaggerfallBankManager.AssignShipToPlayer
+      owns: () => sailsShip(playerEntity),
+      assign: (type) => lendShip(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }),   // DaggerfallBankManager.AssignShipToPlayer; through a home, the page's lent ship
       removePermanentScene: (name) => removePermanentScene(_sceneCache(), name),   // SaveLoadManager.StateManager.RemovePermanentScene (CSA-G: the lazy cache, as the add's)
     },
     entity: {
@@ -8026,7 +8027,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT REALM2 C3: off, the mod's record is carried whole from the load to every save (the switch is the player's
     // online, and a realm character's one record lost every boat at an off boot's first checkpoint); M3: and a lent ship
     // taken back as it loads, before a bank can buy it (comeSailAway.js comeSailAwayCarrier)
-    registerModSaveData(COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier({ ship: { assign: (type) => assignShipToPlayer(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }), removePermanentScene: (name) => removePermanentScene(_sceneCache(), name) } }));
+    registerModSaveData(COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier({ ship: { assign: (type) => lendShip(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }), removePermanentScene: (name) => removePermanentScene(_sceneCache(), name) } }));
   }
   /** CSA-C: the runtime's call, as a MonoBehaviour's: an exception in it is logged and the frame goes on. */
   const csaCall = (fn) => { try { fn(); } catch (e) { console.error('[come-sail-away]', e); } };
@@ -9193,7 +9194,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     day: () => Math.floor(worldMinutes() / 1440),
     changed: () => surfacePlayer(),
     cabinHolds: (uid) => modes?.cabinHolds?.(uid) ?? 0,
-    cabinSold: (uid, region) => modes?.cabinSold?.(uid, region),
+    cabinSold: (uid, region, paid) => modes?.cabinSold?.(uid, region, paid),
     passengersAboard: (boat) => csaPassengersOn(boat),
     online: () => _onlineWorldSession() && characterIdOf(playerEntity),   // CREW-SIGNED: in the shared world a hire asks the service first - AUDIT HORIZONTAL C8: as this character
   }) : null;
@@ -14434,9 +14435,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       return null;
     }
   }
-  /** FIELD BUGS 2026-10-04d KNIGHT-HOUSE: THE HOUSE AN ORDER HAS JUST GIVEN, HELD (scenes/worldModes.js holdGrantedHouse) -
-   *  once the checkpoint carrying its deed has landed, since the service reads the deed off the record. */
-  async function holdGrantedDeed({ region, mapId, buildingKey }) {
+  /** An order's house held (scenes/orderHouseHost.js): through a home the lent record takes the deed with the hold, else once the checkpoint carrying it landed. */
+  async function holdGrantedDeed({ region, mapId, buildingKey, location = '' }) {
+    if (onlineHomes && realmSession?.home) return realmGoldAct({ session: realmSession, checkpoint: () => onlineCheckpoint(), call: (realm) => onlineHomes.holdDeed({ region, mapId, buildingKey, layout: homeClaimLayout(mapId), location, realm }) });
     if (!onlineHomes || !checkpointLanded(await onlineCheckpointLanded())) return { ok: false, error: 'offline' };   // no record holds it yet: the next boot holds it
     return onlineHomes.holdDeed({ region, mapId, buildingKey, layout: homeClaimLayout(mapId) });
   }
@@ -18052,9 +18053,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // WA1: the mod's reaches into GameManager and DaggerfallBankManager, answered by this host (systems/warmAshesShips.js)
   setWarmAshesHost({
     random: Math.random,   // UnityEngine.Random.Range - THE ENGINE-PRNG RULE
-    ownsShip: () => ownsShip(playerEntity),
-    assignShip: (shipType) => assignShipToPlayer(playerEntity, shipType, { addPermanentScene: shipPermanentScenes }),
-    resetShip: () => resetShip(playerEntity),
+    ownsShip: () => sailsShip(playerEntity),
+    assignShip: (shipType) => lendShip(playerEntity, shipType, { addPermanentScene: shipPermanentScenes }),
+    resetShip: () => returnLentShip(playerEntity),
     getQuest: (name, factionId) => waRaidQuest(name, factionId),   // AUDIT NAV1 (B2): the raid, parsed where its places stand
     startQuest: (quest) => questBridge.machine.startQuestImmediate(quest),
     setTransportModeShip: () => shipTransportMode(),
@@ -25277,9 +25278,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // (HOUSES-3): it waits while the region holds three others
       const deed = (mine ?? theirs).deed === true;
       if (deed && !regionDeedOf(playerEntity.houses, row.regionIndex | 0, row.mapId, row.buildingKey) && regionHousesFull(playerEntity.houses, row.regionIndex | 0)) return 'waits';
-      if (!mine) {
-        const r = await homesApi.inherit({ mapId: row.mapId >>> 0, buildingKey: row.buildingKey | 0, character: me, from });
-        if (!r?.ok) { if (r?.error === 'no-home') return 'gone'; throw new Error(r?.error ?? 'offline'); }
+      // through a home the deed is the server's: the heir's lent record takes it with the row, and asks again if it lost it
+      const lent = deed && realmSession.home;
+      if (!mine || lent) {
+        const ask = (realm) => homesApi.inherit({ mapId: row.mapId >>> 0, buildingKey: row.buildingKey | 0, character: me, from, realm, location: row.location ?? '' });
+        const r = lent ? await realmGoldAct({ session: realmSession, checkpoint: () => onlineCheckpoint(), call: ask }) : await ask(null);
+        if (!r?.ok) { if (r?.error === 'no-home' || r?.error === 'home-full') return r.error === 'no-home' ? 'gone' : 'waits'; throw new Error(r?.error ?? 'offline'); }
       }
       // what they kept in it is their record's (the owner's storage is the owner's save - HOME1)
       const rec = await realmFetch(realmIoNow(), from);
@@ -27734,7 +27738,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's
     homeTownsMissing: () => homeLayoutsOnline && worldDataPacksMissing().length > 0,
     hearHomeLayouts,
-    holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
+    holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null, deedLent: () => !!(onlineHomes && realmSession?.home),   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service; through a home, the deed with it
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
     saveSoon: () => saveSoon.changed(),   // PROF-SAVE: a Marks sale's gold in the Bank's account saved soon
     homeDecor,   // DECOR1c: an online home's placed pieces (null offline - the house's and the ship's are the save's)

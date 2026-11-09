@@ -95,7 +95,7 @@ test('AUDIT 28 M2: a kept sale is asked again only under the account that made i
   assert.equal(await asA.settle((gold, region) => paid.push([gold, region])), MARKS_TEXT.settled(50, 400));
   assert.deepEqual(paid, [[400, 7]]);
   assert.equal(store._m.has(MARKS_PENDING_KEY), false);
-  assert.deepEqual(MARKS_FINAL, ['bad-marks', 'marks-short', 'marks-bank-cap', 'marks-rate', 'marks-rid', 'marks-closed'], 'the refusals that let a sale go - each given after the line was looked for');
+  assert.deepEqual(MARKS_FINAL, ['bad-marks', 'marks-short', 'marks-bank-cap', 'marks-rate', 'marks-rid', 'marks-closed', 'bad-region'], 'the refusals that let a sale go - each given after the line was looked for');
   const x = src('server-account/src/marks.js');
   // PIN MOVED (SILVER-FINDS): read inside each act's own body - findMarks stands above the exchange now, with the same law
   const body = (name) => { const at = x.indexOf(`export async function ${name}(`); return x.slice(at, x.indexOf('\n}\n', at)); };

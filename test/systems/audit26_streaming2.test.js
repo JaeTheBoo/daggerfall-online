@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { areEnemiesNearby } from '../../src/systems/encounters.js';
 import { exhaustionOutcome, EXHAUSTED_SAFE_TEXT_ID, EXHAUSTED_FIGHTING_LINE } from '../../src/systems/rest/rest.js';
 import { calculateTripCost } from '../../src/systems/travel/travel.js';
-import { ownsShip, SHIP_TYPES } from '../../src/systems/banking.js';
+import { sailsShip, SHIP_TYPES } from '../../src/systems/banking.js';
 import { freeShipTravel } from '../../src/systems/guild/guildServices.js';
 import { orderOf } from '../../src/systems/guild/guildVariants.js';
 import { joinedGuildOfGroup, activeMemberships } from '../../src/systems/guild/guilds.js';
@@ -112,8 +112,8 @@ function hostHasShip(playerEntity) {
   // vampire-aware book pick), so the harness injects it too - a plain
   // fixture book migrates in place as the mortal book, which is the pin's
   // intent.
-  const make = new Function('ownsShip', 'joinedGuildOfGroup', 'GUILD_GROUPS', 'orderOf', 'freeShipTravel', 'activeMemberships', 'playerEntity', `return (${body});`);
-  return make(ownsShip, joinedGuildOfGroup, GUILD_GROUPS, orderOf, freeShipTravel, activeMemberships, playerEntity)();
+  const make = new Function('sailsShip', 'joinedGuildOfGroup', 'GUILD_GROUPS', 'orderOf', 'freeShipTravel', 'activeMemberships', 'playerEntity', `return (${body});`);
+  return make(sailsShip, joinedGuildOfGroup, GUILD_GROUPS, orderOf, freeShipTravel, activeMemberships, playerEntity)();
 }
 
 const knight = (rank) => ({ guildMemberships: { [GUILD_GROUPS.KnightlyOrder]: { guild: 'Order:Rose', rank, lastRankChange: 0 } } });

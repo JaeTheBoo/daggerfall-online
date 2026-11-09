@@ -143,7 +143,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   s.onChange = (/** @type {any} */ ch) => { placeChange(entity, ch); };
   // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home
   tellHeldWaits(boot.waits);
-  setActHome(s);
+  setActHome(s, entity);
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);

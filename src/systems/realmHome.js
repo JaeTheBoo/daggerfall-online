@@ -7,7 +7,7 @@
 import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
-import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, framesOf, partsReader } from '../net/realm/charHome.js';
+import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, HOME_LAW_V, framesOf, partsReader } from '../net/realm/charHome.js';
 import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS } from '../net/realm/actKinds.js';
 import { practiceRoom } from './practiceDoor.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
@@ -31,6 +31,8 @@ export const ACT_ANSWER_MS = 8_000;
 /** The bound on one ask's wait, from its ask: the checkpoint's parts ahead of it, then its own answer. The same bound
  *  holds an act behind the one before it. */
 export const ACT_WAIT_MAX_MS = HOME_ANSWER_MS + ACT_ANSWER_MS;
+/** How many times a lend is asked while the home lends to another ask. */
+const LEND_ASKS = 3;
 /** An act the home did not keep is asked again this many times at most, the first after about ACT_RETRY_MS, each
  *  wait twice the last: a few asks a minute, well under ACTS_PER_MINUTE. An act that timed out asks the home whether
  *  it kept it (`last`) on the same backoff, up to HOME_AGAIN_MAX_MS apart. */
@@ -190,7 +192,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
     };
     const stop = later(() => { finish({ ok: false, error: 'offline' }); link.close(1000, 'late'); }, waitMs);
     ws.onopen = () => {
-      if (!unwanted()) { link.send({ t: 'hello', tok, ...(Number.isSafeInteger(ca) ? { ca } : {}) }); return; }
+      if (!unwanted()) { link.send({ t: 'hello', tok, hv: HOME_LAW_V, ...(Number.isSafeInteger(ca) ? { ca } : {}) }); return; }
       finish({ ok: false, error: 'offline' });
       link.close(1000, 'gone');
     };
@@ -717,7 +719,7 @@ export function createHomeSession({
 
   /** A `did` as the act's answer: `{ ok: true, set }` or `{ ok: false, why }`. @param {any} f */
   const didAnswer = (f) => (f.ok === true
-    ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} }
+    ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {}, ...(f.own && typeof f.own === 'object' ? { own: f.own } : {}) }
     : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' });
 
   /**
@@ -835,9 +837,16 @@ export function createHomeSession({
   async function lendOnce(/** @type {(at: { io: any, id: string, lease: string, seq: number }) => Promise<{ r: any, seq: number }>} */ run) {
     if (!link) return { ok: false, error: 'offline', why: 'offline' };
     const n = ++lendN;
-    link.send({ t: 'lend', n });
-    // a home woken from its storage mid-lend drops the lend unanswered, so a lend not answered in its own time is off
-    const got = await waitFor((f) => (f.t === 'lent' || f.t === 'no') && f.n === n, HOME_LEND_MS, true);
+    /** @type {any} */
+    let got = null;
+    // a home that is lending to another of this page's asks says `busy`: the lend is asked again, never given up
+    for (let i = 0; i < LEND_ASKS && link; i++) {
+      link.send({ t: 'lend', n });
+      // a home woken from its storage mid-lend drops the lend unanswered, so a lend not answered in its own time is off
+      got = await waitFor((f) => (f.t === 'lent' || f.t === 'no') && f.n === n, HOME_LEND_MS, true);
+      if (got?.t !== 'no' || got.why !== 'busy') break;
+      await new Promise((res) => { later(() => res(null), ACT_RETRY_MS * (0.75 + rand() / 2)); });
+    }
     if (got?.t !== 'lent' || typeof got.lease !== 'string' || !Number.isSafeInteger(got.seq)) {
       if (!got) dropped.add(n);
       const why = got ? homeWord(got.why) : 'offline';
@@ -929,6 +938,8 @@ export function createHomeSession({
       landedKey = null;
       try {
         if (running) await running;
+        // an act on its way holds the save the lend hands out: the lend waits for its answer, within an ask's bound
+        await settlesWithin(actTail, ACT_WAIT_MAX_MS);
         if (lost) return { ok: false, error: lost };
         if (pending) return { ok: false, error: 'offline', why: 'offline' };
         const r = await lend(async (at) => {

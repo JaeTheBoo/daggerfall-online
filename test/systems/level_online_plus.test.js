@@ -234,9 +234,9 @@ test('LEVEL-ONLINE-3: an Oblivion character already online is switched at its re
   const at = world.indexOf('const releveled = realmBoot && bootSnapRead ? realmLevelAtLoad(bootSnapRead, playerEntity, realmBoot) : false;');
   assert.ok(at > 0, 'the realm boot works the level out on the joined save');
   assert.ok(at > world.indexOf('if (realmBoot) { bootSnapRead = realmBoot.snap; realmBoot.snap = null; }'), 'on the one parse');
-  assert.ok(at < world.indexOf('const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;'), 'beside the boot\'s other realm laws, before the restore');
+  assert.ok(at < world.indexOf('const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;'),'beside the boot\'s other realm laws, before the restore');
   assert.match(world, /if \(releveled\) townTalk\.say\(LEVELING_CROSS_LINE\.switched\);/, 'and says it once the world stands');
-  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) bootLeveling\(m\.save\);\s+(?:\/\/[^\n]*\n\s+)?entity = restoredSheet\(\{ \.\.\.m\.save, v: SAVE_VERSION \}, spellsByIndex, \{ repairCurses: boot \}\);/, 'the judge crosses a home\'s record before it restores it');
+  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) \{\s+bootLeveling\(m\.save\);\s+bank = bootBank\(m\.save\);\s+\}\s+(?:\/\/[^\n]*\n\s+)?entity = restoredSheet\(\{ \.\.\.m\.save, v: SAVE_VERSION \}, spellsByIndex, \{ repairCurses: boot \}\);/, 'the judge crosses a home\'s record before it restores it');
   assert.ok(LEVELING_CROSS_LINE.switched.includes('the classic way'));   // PIN MOVED: BR5, the classic, not the game's name
   const virtue = () => ({ levelingSystem: LEVELING_VIRTUE, level: 6, startingLevelUpSkillSum: 50, currentLevelUpSkillSum: 300, levelProgress: 70 });
   const joined = virtue();

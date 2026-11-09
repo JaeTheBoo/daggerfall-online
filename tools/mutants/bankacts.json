@@ -1,0 +1,56 @@
+[
+  {
+    "name": "BANKACTS-the-online-cap-dropped",
+    "file": "src/systems/banking.js",
+    "old": "  return online ? Math.floor(cap / EMPIRE_LOAN_DIVISOR) : cap;",
+    "new": "  return cap;",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  },
+  {
+    "name": "BANKACTS-due-at-525600",
+    "file": "src/systems/bankActs.js",
+    "old": "    if (result === TRANSACTION_RESULT.NONE && Number.isSafeInteger(a.m)) entity.loanHeldDue = a.m + LOAN_REPAY_MINUTES;",
+    "new": "    if (result === TRANSACTION_RESULT.NONE && Number.isSafeInteger(a.m)) entity.loanHeldDue = a.m + 525600;",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  },
+  {
+    "name": "BANKACTS-OVERPAID_LOAN-refused",
+    "file": "src/systems/bankActs.js",
+    "old": "    if (r.result === TRANSACTION_RESULT.OVERPAID_LOAN) r.result = TRANSACTION_RESULT.NONE;",
+    "new": "",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  },
+  {
+    "name": "BANKACTS-the-garnish-skipped",
+    "file": "src/systems/banking.js",
+    "old": "  if (online) garnishDeposit(accounts, g, amount);",
+    "new": "  if (false) garnishDeposit(accounts, g, amount);",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  },
+  {
+    "name": "BANKACTS-the-call-in-takes-no-letters",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  const purse = bankPurseOf(entity);\n  const call = callInEmpireDebt(",
+    "new": "  const coins = bankPurseOf(entity);\n  const purse = { ...coins, deductGold: (/** @type {number} */ n) => { const have = entity.goldPieces ?? 0; entity.goldPieces = Math.max(0, have - n); return Math.max(0, n - have); } };\n  const call = callInEmpireDebt(",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  },
+  {
+    "name": "BANKACTS-the-boot-asked-twice",
+    "file": "server/src/characterHome.js",
+    "old": "    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));",
+    "new": "    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));\n    r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  }
+]

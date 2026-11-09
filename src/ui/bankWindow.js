@@ -74,6 +74,14 @@ import { REGION_NAMES } from '../formats/mapsFile.js'; // REALM P0.3: the branch
 import { expandMacroValues } from '../systems/quest/questMacros.js'; // MH1: the ONE walk
 import { localizedText, getLocalizedRegionName } from '../systems/textManager.js'; // L10N3d: the TOO_HEAVY line; L10N3e: %reg's region shown
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
+import {
+  BANK_ACT_OF_TYPE,
+  bankThroughHome,
+  bankAsk,
+  bankAskingText,
+  bankWindowOpened,
+  shipListAt,
+} from './bankActAsk.js';
 
 /** mainPanel.Size (:77) - and the size BANK00I0.IMG ships. */
 export const BANK_PANEL_W = 225,
@@ -179,6 +187,7 @@ export class BankWindow {
     this.transactionType = TRANSACTION_TYPE.None;
     this.value = '';
     this.box = null;
+    bankWindowOpened(this); // the ship list's ask is answered in this window
   }
 
   _close() {
@@ -272,14 +281,20 @@ export class BankWindow {
     // letter deposit and BOTH sell offers. H3 - the two sell arms
     // raised a click-anywhere box and no sale, so a player could
     // accept an offer and keep the house.
+    const letters = () => this._garnished(() => depositAllLetters(this.accounts, this.region, this.hooks.player));
+    const port = () => (this.hooks.isPortTown?.() ? 1 : 0);
     const ASKS = {
+      // through the realm's home each is asked of the server first, and the window's own runs on its yes
       [TRANSACTION_RESULT.DEPOSIT_LOC]: () =>
-        this._garnished(() => depositAllLetters(this.accounts, this.region, this.hooks.player)),
+        bankThroughHome() ? this._ask('depositLetters', { r: this.region }, letters) : letters(),
       // MakeTransaction(Sell_house / Sell_ship, 0, regionIndex)
       // (:355, :364) - the amount is IGNORED on both, because the
       // price is the deed's, not the player's to name.
       [TRANSACTION_RESULT.SELL_HOUSE_OFFER]: () => this.hooks.sellHouse?.(),
-      [TRANSACTION_RESULT.SELL_SHIP_OFFER]: () => this.hooks.sellShip?.(),
+      [TRANSACTION_RESULT.SELL_SHIP_OFFER]: () =>
+        bankThroughHome()
+          ? this._ask('shipSell', { r: this.region, p: port() }, () => this.hooks.sellShip?.())
+          : this.hooks.sellShip?.(),
     };
     const onYes = ASKS[result] ?? null;
     this.box = {
@@ -288,6 +303,27 @@ export class BankWindow {
       amount,
       onYes,
     };
+  }
+
+  /**
+   * Act `k` asked of the realm's home, the box counting until it answers: on a yes the window's own transaction
+   * (`half`) has run, and its result is said as Daggerfall says it; a refusal is said in the realm's words.
+   * @param {string} k @param {any} a @param {() => any} half @param {number} [amount]
+   */
+  _ask(k, a, half, amount = 0) {
+    this.box = {
+      rows: [{ text: bankAskingText(), center: true }],
+      buttons: null,
+      amount: 0,
+      onYes: null,
+      waiting: true,
+    };
+    void bankAsk(k, a, half).then((out) => {
+      if (!out.ok) return this._lines([out.text]);
+      if (this.box?.waiting) this.box = null;
+      if (typeof out.half === 'number') this._popup(out.half, amount);
+      return null;
+    });
   }
 
   /** REALM P0.3: a box of the Empire's own lines, which no Daggerfall record says. */
@@ -323,27 +359,27 @@ export class BankWindow {
     const a = this.accounts,
       r = this.region,
       p = this.hooks.player;
-    let result = TRANSACTION_RESULT.NONE;
-    switch (type) {
-      case TRANSACTION_TYPE.Depositing_gold:
-        result = this._garnished(() => depositGold(a, r, amount, p));
-        break;
-      case TRANSACTION_TYPE.Withdrawing_gold:
-        result = withdrawGold(a, r, amount, p);
-        break;
-      case TRANSACTION_TYPE.Withdrawing_Letter:
-        result = withdrawLetter(a, r, amount, p);
-        break;
-      case TRANSACTION_TYPE.Repaying_loan:
-        result = repayLoan(a, r, amount, p).result;
-        break;
-      case TRANSACTION_TYPE.Borrowing_loan:
-        result = borrowLoan(a, r, amount, { level: this.hooks.level?.() ?? 1, nowMinutes: this.hooks.now?.() ?? 0 });
-        break;
-      default:
-        return;
-    }
-    this._popup(result, amount);
+    const run = () => {
+      switch (type) {
+        case TRANSACTION_TYPE.Depositing_gold:
+          return this._garnished(() => depositGold(a, r, amount, p));
+        case TRANSACTION_TYPE.Withdrawing_gold:
+          return withdrawGold(a, r, amount, p);
+        case TRANSACTION_TYPE.Withdrawing_Letter:
+          return withdrawLetter(a, r, amount, p);
+        case TRANSACTION_TYPE.Repaying_loan:
+          return repayLoan(a, r, amount, p).result;
+        case TRANSACTION_TYPE.Borrowing_loan:
+          return borrowLoan(a, r, amount, { level: this.hooks.level?.() ?? 1, nowMinutes: this.hooks.now?.() ?? 0 });
+        default:
+          return null;
+      }
+    };
+    const kind = Object.hasOwn(BANK_ACT_OF_TYPE, type) ? BANK_ACT_OF_TYPE[type] : null;
+    if (!kind) return;
+    // through the realm's home the server judges it first, and the window's own transaction runs on the yes
+    if (bankThroughHome()) return this._ask(kind, { r, g: amount }, run, amount);
+    this._popup(run(), amount);
   }
 
   /** MARKS1: the sale, asked of the service; the box counts until it answers, then says what the Bank paid (into this
@@ -423,6 +459,7 @@ export class BankWindow {
         this._popup(d.result);
         return;
       }
+      shipListAt(this.region, this.hooks.isPortTown?.() === true);
       this.hooks.openShipPurchase?.();
       return;
     }

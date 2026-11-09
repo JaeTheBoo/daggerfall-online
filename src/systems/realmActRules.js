@@ -12,6 +12,8 @@ import { SKILL_NAMES } from './skills.js';
 import { t } from './textManager.js';
 import { buySpell, makeSpell, editSpell, curseSpells } from './spell/spellActs.js';
 import { raiseRule, trainRule, lessonRule } from './skillActs.js';
+import { BANK_RULES } from './bankActs.js';
+import { DECOR_RULES } from './decor/decorActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const ACT_RULES = Object.freeze({
@@ -29,6 +31,8 @@ export const ACT_RULES = Object.freeze({
   raise: (entity, a) => raiseRule(entity, a),
   train: (entity, a) => trainRule(entity, a),
   lesson: (entity, a) => lessonRule(entity, a),
+  ...BANK_RULES,
+  ...DECOR_RULES,
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */

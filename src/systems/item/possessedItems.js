@@ -5,6 +5,7 @@
 // that landed (scenes/realmHoldHost.js), so a piece stowed in a ship's hold or a room's chest never lands back off a
 // stale shop shelf as a second of itself. One home: the judge hands it on.
 import { deedsOf } from '../../net/realm/realmGoldLaw.js';
+import { deedsOfHouses } from '../../net/homeLaw.js';
 
 const lists = (/** @type {any[]} */ ...ls) => ls.filter(Array.isArray);
 const arrayOf = (/** @type {unknown} */ x) => (Array.isArray(x) ? x : []);
@@ -19,18 +20,30 @@ const CSA_VENDOR = 'come-sail-away',
  *  keeps the same). */
 const interiorSceneName = (/** @type {unknown} */ mapId, /** @type {unknown} */ buildingKey) =>
   `DaggerfallInterior [MapID=${mapId}, BuildingKey=${buildingKey}]`;
+/** The ship's two cabins (banking.js SHIP_INTERIOR_MAP_IDS) and their building key, as realmGoldLaw.js keeps them. */
+const SHIP_CABINS = Object.freeze([1050578, 2102157]);
+const SHIP_KEY = 1 << 24;
+/** The room names of every deed held, crossed or not. @param {any} save */
+const allDeedRooms = (save) => {
+  const ship = save?.ownedShip;
+  const names = ship === 0 || ship === 1 ? [interiorSceneName(SHIP_CABINS[ship], SHIP_KEY)] : [];
+  for (const slot of deedsOfHouses(save?.houses)) names.push(interiorSceneName(slot.mapId, slot.buildingKey));
+  return new Set(names);
+};
 
 /**
  * THE LISTS THE CHARACTER HOLDS - what the item law judges and the id ledger reads: its five own lists (the pack, the
  * wagon, the Materials Bag, the furnisher's deliveries, the repairer's shelf); what it set out in a room (DECOR2a
  * `decorOwn`) or stored there (DECOR1c `decorItems`); the chests of the rooms its deeds stand for and of the rooms it
  * rents (tavern.js - a room's chest is the renter's); a boat's hold and its cargo; a companion's pack; a sworn
- * revenant's pack; a tamed dragon's saddlebags (DRAGON5b). Never what lies on the ground (groundItemLists - anyone may take a pile up), and never a list the
- * world fills: a dungeon's chest, a body, a shop's shelf.
- * @param {any} save
+ * revenant's pack; a tamed dragon's saddlebags (DRAGON5b). Never what lies on the ground (groundItemLists - anyone may
+ * take a pile up), and never a list the world fills: a dungeon's chest, a body, a shop's shelf.
+ * @param {any} save @param {{ crossed?: boolean }} [o] `crossed` counts a crossed deed's rooms too
  */
-export function possessedItemLists(save) {
+export function possessedItemLists(save, { crossed = false } = {}) {
   const out = lists(save?.items, save?.wagonItems, save?.bagItems, save?.furnishings, save?.otherItems);
+  // a crossed house still stands and its chest is still the character's, for the gold walk (homeChange.js countGold)
+  const deedRooms = crossed ? allDeedRooms(save) : null;
   const rooms = new Set(
     deedsOf(save)
       .map((d) => d.room)
@@ -46,7 +59,7 @@ export function possessedItemLists(save) {
     for (const piece of Object.values(objectOf(sc?.decorOwn)))
       if (piece && typeof piece === 'object') out.push([piece]);
     for (const held of Object.values(objectOf(sc?.decorItems))) out.push(...lists(held));
-    if (rooms.has(sc) || rented.has(sc?.sceneName))
+    if (rooms.has(sc) || rented.has(sc?.sceneName) || deedRooms?.has(sc?.sceneName))
       for (const c of arrayOf(sc?.lootContainers)) out.push(...lists(/** @type {any} */ (c)?.items));
   }
   const csa = save?.modData?.[CSA_VENDOR];

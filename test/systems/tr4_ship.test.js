@@ -88,8 +88,8 @@ test('TR4: the picker\'s row is live for an owner, and Ship routes to the telepo
   // takes a SECOND gate - `!!onShip` - because the fixed-city host has
   // no world to sail across and a live row there would open onto
   // nothing. world.js is the host that has one, and hands it in.
-  assert.match(read('src/player/mountRig.js'), /shipAvailable: isShipAvailable\(\{ canSail: !!onShip, ownsShip: ownsShip\(playerEntity\), \.\.\.\(shipLocation\?\.\(\) \?\? \{\}\) \}\),/,   // RR1: the delegate; HasShip is its default
-    'the row the bank arc has been able to answer since H3, and the host that can actually sail');
+  assert.match(read('src/player/mountRig.js'), /shipAvailable: isShipAvailable\(\{ canSail: !!onShip, ownsShip: sailsShip\(playerEntity\), \.\.\.\(shipLocation\?\.\(\) \?\? \{\}\) \}\),/,   // RR1: the delegate; HasShip is its default
+    'the row the bank arc has been able to answer since H3 (or a ship a quest lent), and the host that can actually sail');
   assert.match(read('src/player/mountRig.js'), /if \(mode === TRANSPORT_MODES\.Ship\) \{ onShip\?\.\(\); return; \}/);
   assert.match(world, /onShip: \(\) => boardOrDisembark\(\),/, 'and world.js is the host that hands the teleport in');
   assert.match(read('src/scenes/exterior.js'), /onShip: null,/, 'the fixed city hands none, so its row is dark');

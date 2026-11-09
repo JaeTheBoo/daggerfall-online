@@ -9,6 +9,7 @@ import { _resetVaultKey, homeDoorOf } from '../../server-account/src/vault.js';
 import { LEVEL_RISE_S } from '../../server-account/src/verdict.js';
 import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH } from '../../src/net/realm/vaultWire.js';
+import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 
@@ -219,7 +220,7 @@ test("the home hands its page the door in ready, and logs once a socket what the
     const state = fakeState();
     const home = new Character(state, relayEnv);
     const ws = fakeSocket(state, a.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
     const ready = ws.frames.find((f) => f.t === 'ready');
     assert.equal(ready?.door, 'refuse', "the checkout's door rides in ready");
     const stranger = fakeSocket(state, a.character);
@@ -230,7 +231,7 @@ test("the home hands its page the door in ready, and logs once a socket what the
     assert.deepEqual(ears.lines, [`own: ${a.character} device copy set aside: gold, items`], "once, in the groups' order, words it does not know dropped");
     const again = new Character(state, relayEnv);
     const ws2 = fakeSocket(state, a.character);
-    await again.webSocketMessage(ws2, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+    await again.webSocketMessage(ws2, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
     assert.equal(ws2.frames.find((f) => f.t === 'ready')?.door, 'refuse', 'the door is kept with the record across a restart');
     await again.webSocketMessage(ws2, JSON.stringify({ t: 'copy', g: [], kept: true }));
     assert.equal(ears.lines.at(-1), `own: ${a.character} device copy played: no values`);

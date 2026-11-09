@@ -58,7 +58,7 @@ test('HOUSES-3 the hosts, by source: the bank refuses at the region\'s three and
   const M = rd('src/scenes/worldModes.js'), W = rd('src/scenes/world.js'), S = rd('src/systems/save/save.js');
   assert.match(M, /housesFull: \(\) => regionHousesFull\(playerEntity\.houses \?\? \[\], bankRegion\(\)\),/);
   assert.match(M, /housesFull: regionHousesFull\(playerEntity\.houses, region\),/);
-  assert.match(M, /houseOffers: \(\) => townHouses\(\)\.map\(\(\{ deed, summary \}\) => \(\{\n\s*price: deedSellPrice\(summary\),\n\s*crossed: crossedDeedLines\('house', \{ houses: playerEntity\.houses, regionIndex: bankRegion\(\), player: playerEntity, deed \}\),/);
+  assert.match(M, /houseOffers: \(\) => townHouses\(\)\.map\(\(\{ deed, summary \}\) => heldDeedOffer\(playerEntity\.houses, bankRegion\(\), deed\) \?\? \(\{\n\s*price: deedSellPrice\(summary\),\n\s*crossed: crossedDeedLines\('house', \{ houses: playerEntity\.houses, regionIndex: bankRegion\(\), player: playerEntity, deed \}\),/);
   assert.match(M, /const offered = townHouses\(\)\[i\] \?\? null;/);
   assert.match(M, /deed: offered\?\.deed \?\? null \}/);
   assert.match(S, /snap\.houses = \(entity\.houses \?\? \[\]\)\.map\(copyHouseSlot\);/);

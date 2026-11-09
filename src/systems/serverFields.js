@@ -26,6 +26,7 @@ import { nightDue } from './rest/restAct.js';
 import { heldOf, heldWaits } from '../net/realm/heldClock.js';
 import { tellHeldWaits } from './heldWaits.js';
 import { keptListsOf } from './skillSwapKept.js';
+import { padRegionTable, blankAccount, blankHouse, copyHouseSlot } from './banking.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -147,6 +148,30 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     },
     swappedFrom: (entity, value) => {
       entity.swappedFrom = keptListsOf(value);
+    },
+    // the bank's and the ship's fields, each padded or left out as a load reads them
+    bankAccounts: (entity, v) => {
+      const rows = Array.isArray(v) ? v.filter((a) => a && typeof a === 'object') : [];
+      entity.bankAccounts = padRegionTable(rows.map((a) => ({ ...a })), blankAccount);
+    },
+    houses: (entity, v) => {
+      const rows = Array.isArray(v) ? v.filter((h) => h && typeof h === 'object') : [];
+      entity.houses = padRegionTable(rows.map(copyHouseSlot), blankHouse);
+    },
+    ownedShip: (entity, v) => {
+      entity.ownedShip = v === 0 || v === 1 ? v : -1;
+    },
+    shipCrossed: (entity, v) => {
+      if (v === true) entity.shipCrossed = true;
+      else delete entity.shipCrossed;
+    },
+    loanHeldDue: (entity, v) => {
+      if (Number.isSafeInteger(v) && v > 0) entity.loanHeldDue = v;
+      else delete entity.loanHeldDue;
+    },
+    sceneDecorPaid: (entity, v) => {
+      if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) entity.sceneDecorPaid = { ...v };
+      else delete entity.sceneDecorPaid;
     },
   })
 );

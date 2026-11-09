@@ -11,7 +11,7 @@ import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { ActGate } from '../../server/src/homeActs.js';
-import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, CHAR_HOME_PREFIX, HOME_STAMP_FIELD, HOME_CLOSE, framesOf } from '../../src/net/realm/charHome.js';
+import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, CHAR_HOME_PREFIX, HOME_STAMP_FIELD, HOME_CLOSE, HOME_LAW_V, framesOf } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { newHeld, heldOf, heldTicked, heldTrained, HELD_TRAIN_MINUTES, HELD_SESSION_MINUTES } from '../../src/net/realm/heldClock.js';
 import { newPractice } from '../../src/net/realm/practicePace.js';
@@ -169,7 +169,7 @@ async function stood({ judged = true } = {}) {
     const state = fakeState();
     const home = new Character(state, env);
     const ws = fakeSocket(state, p.character);
-    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok() }));
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await p.tok() }));
     return { home, ws, state };
   };
   const ck = (home, ws, n, save) =>
@@ -275,12 +275,12 @@ test("home boot: a boot that lowers the level lowers the tile's, before anything
 test('home fields: a once flag set and a rising marker climbed at a checkpoint stand; cleared or lowered, they do not', async () => {
   const { judge, player, seat, ck } = await stood();
   judge.answer = () => ({ ok: true, set: {} });
-  const a = await player('Aldric', makeup({ loanAmnesty: 0 }));
+  const a = await player('Aldric', makeup({ binderGift: 1 }));
   const { home, ws } = await seat(a);
-  await ck(home, ws, 1, makeup({ pathPrompted: true, loanAmnesty: 1 }));
+  await ck(home, ws, 1, makeup({ pathPrompted: true, binderGift: 2 }));
   assert.equal(ws.last('ckd').set, undefined);
-  await ck(home, ws, 2, makeup({ pathPrompted: false, loanAmnesty: 0 }));
-  assert.deepEqual(ws.last('ckd').set, { pathPrompted: true, loanAmnesty: 1 });
+  await ck(home, ws, 2, makeup({ pathPrompted: false, binderGift: 1 }));
+  assert.deepEqual(ws.last('ckd').set, { pathPrompted: true, binderGift: 2 });
 });
 
 test('home acts: an act runs on the save the page last sent; the judge\'s fields are kept, committed soon and told', async () => {
@@ -346,7 +346,7 @@ test('home acts: a judge answer with a value no field of its kind holds is refus
     assert.deepEqual(ws.last('did'), { t: 'did', n, ok: false, why: 'judge' }, JSON.stringify(set));
   }
   judge.answer = () => ({ ok: true, set: { startingLevelUpSkillSum: null, currentLevelUpSkillSum: null } });
-  await act(home, ws, 5, 'skillSwap', { out: 0, inn: 20 });
+  await act(home, ws, 5, 'skillSwap', { out: 0, inn: 20, i: '0123456789abcdef' });
   assert.deepEqual(ws.last('did'), { t: 'did', n: 5, ok: false, why: 'judge' }, 'a swap that would store no sums');
   assert.equal(home.held.save, saved, 'nothing refused moved the save');
 });
@@ -475,7 +475,7 @@ test("home boot: a record the judge refuses twice is never played: the checkout 
 const OWN = 600_000;
 /** A held clock without its pace, which the practice pins read (charhome_changes.test.js). @param {any} held */
 const bare = (held) => {
-  const { pr: _pr, ...clock } = held ?? {};
+  const { pr: _pr, dx: _dx, ...clock } = held ?? {};
   return clock;
 };
 
@@ -486,8 +486,8 @@ test('home held clock: a checkout that finds none starts it; it runs while a soc
   const { home, ws, state } = await seat(a);
   assert.deepEqual(
     home.held.heldClock,
-    { ...newHeld(), pr: newPractice(0) },
-    'a checkout that finds none starts it, and its pace',
+    { ...newHeld(), dx: 1, pr: newPractice(0) },
+    'a checkout that finds none starts it, its pace, and the mark of the boot that crossed the deeds',
   );
   later(60_000);
   await ck(home, ws, 1, makeup());
@@ -497,7 +497,7 @@ test('home held clock: a checkout that finds none starts it; it runs while a soc
   ws.closed = { code: 1006 };
   later(10 * 60_000);
   const back = fakeSocket(state, a.character);
-  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   await ck(home, back, 2, makeup());
   const kept = { ...newHeld(), seconds: 60 + HOME_LINGER_MS / 1000, minutes: 18 };
   assert.deepEqual(bare(JSON.parse(home.held.save).held), kept);
@@ -508,7 +508,7 @@ test('home held clock: a checkout that finds none starts it; it runs while a soc
   assert.deepEqual(bare(recordOf(S.env, a.character).held), kept);
   const at = fakeState();
   const two = new Character(at, env);
-  await two.webSocketMessage(fakeSocket(at, a.character), JSON.stringify({ t: 'hello', tok: await a.tok({ home: true }) }));
+  await two.webSocketMessage(fakeSocket(at, a.character), JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok({ home: true }) }));
   assert.deepEqual(bare(two.held.heldClock), kept);
 });
 
@@ -529,7 +529,7 @@ test('home held clock: a forged clock in a checkpoint is never taken; a restart 
   later(60_000);
   const woke = new Character(state, env);
   const back = fakeSocket(state, a.character);
-  await woke.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await woke.webSocketMessage(back, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   await ck(woke, back, 2, makeup());
   assert.equal(JSON.parse(woke.held.save).held.seconds, 30, 'none of the minute it was away');
 });
@@ -637,7 +637,7 @@ test('home held clock: a bye counts the play since the last checkpoint, and a qu
   await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
   later(2_000);
   const back = fakeSocket(state, a.character);
-  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   await ck(home, back, 2, paged(makeup(), 2));
   assert.equal(JSON.parse(home.held.save).held.seconds, 300, 'four live minutes on the minute the checkpoint held');
   // a bye that no hello follows: the let-go commits the play since the checkpoint
@@ -691,7 +691,7 @@ test('home waits: the ready tells them, and a socket that never said hello hears
   await act(home, stranger, 1, 'master', { id: 3 });
   assert.deepEqual(stranger.last('did'), { t: 'did', n: 1, ok: false, why: 'hello' });
   const tab = fakeSocket(state, a.character);
-  await home.webSocketMessage(tab, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await home.webSocketMessage(tab, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
   assert.deepEqual(tab.last('ready').w, { night: 539 }, 'the night wait as the home holds it');
 });
 

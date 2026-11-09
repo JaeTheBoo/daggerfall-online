@@ -346,8 +346,8 @@ test('PERMADEATH-HOUSES: the world host hands the house on - offline the bank\'s
   assert.match(w, /if \(deed && !regionDeedOf\(playerEntity\.houses, row\.regionIndex \| 0, row\.mapId, row\.buildingKey\) && regionHousesFull\(playerEntity\.houses, row\.regionIndex \| 0\)\) return 'waits';/);
   assert.match(w, /graftPermanentScene\(playerEntity\.sceneCache \?\?= createSceneCache\(\), scenes\(\), interiorSceneName\(row\.mapId, row\.buildingKey \| 0\)\);/);
   assert.match(w, /return legacyInheritDeed\(row, \(\) => \(at >= 0 \? loadSlot\(at\)\?\.sceneCache \?\? null : null\)\);/);
-  assert.match(w, /const r = await homesApi\.inherit\(\{ mapId: row\.mapId >>> 0, buildingKey: row\.buildingKey \| 0, character: me, from \}\);/);
+  assert.match(w, /const ask = \(realm\) => homesApi\.inherit\(\{ mapId: row\.mapId >>> 0, buildingKey: row\.buildingKey \| 0, character: me, from, realm, location: row\.location \?\? '' \}\);/);
   assert.match(w, /const rec = await realmFetch\(realmIoNow\(\), from\);/);
-  assert.match(rd('src/net/accountClient.js'), /inherit: \(\{ mapId, buildingKey, character, from \}\) => post\('\/v1\/homes\/inherit', \{ mapId, buildingKey, character, from \}\),/);
+  assert.match(rd('src/net/accountClient.js'), /inherit: \(\{ mapId, buildingKey, character, from, realm = null, location = '' \}\) => post\('\/v1\/homes\/inherit', \{ mapId, buildingKey, character, from, \.\.\.\(realm \? \{ realm, location \} : \{\}\) \}\),/);
   assert.match(rd('server-account/src/index.js'), /if \(path === '\/v1\/homes\/inherit'\) \{\n[^]*?const r = await inheritHome\(hctx, who\.player, body\);/);
 });

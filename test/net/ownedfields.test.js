@@ -44,7 +44,8 @@ const saveOf = (o = {}) => ({
 test('owned copy: a save read group by group', () => {
   const own = ownOf(saveOf());
   assert.ok(ownValid(own));
-  assert.deepEqual(own.gold, { purse: 150, bank: 1025 });
+  assert.deepEqual(own.gold, { c: 150, p: 0 }, "coin and paper; the accounts are the server's act field");
+  assert.deepEqual(ownOf(saveOf({ items: [{ templateIndex: 275, value: 400 }] })).gold, { c: 150, p: 400 }, 'a letter is paper');
   assert.equal(own.items[UID], 1, 'a keyed piece by its uid');
   assert.equal(own.items['t131:1'], 35, 'plain pieces of a kind counted together, pack and wagon');
   assert.equal(own.skills.val[SKILLS.LongBlade], 10 + SKILLS.LongBlade);
@@ -62,7 +63,7 @@ test('owned copy: a save that is no save reads as nothing, and a stored copy tha
   for (const junk of [null, 7, 'x', [], { goldPieces: 'lots', items: 'many', skills: {} }]) {
     const own = ownOf(junk);
     assert.ok(ownValid(own));
-    assert.deepEqual(own.gold, { purse: 0, bank: 0 });
+    assert.deepEqual(own.gold, { c: 0, p: 0 });
     assert.deepEqual(own.items, {});
   }
   assert.equal(ownValid(null), false);
@@ -73,7 +74,7 @@ test('owned copy: a save that is no save reads as nothing, and a stored copy tha
 test('owned copy: the game server\'s events move gold, pieces and uses; a kill and a death are counted apart', () => {
   const own = ownOf(saveOf());
   assert.deepEqual(applyOwn(own, { k: 'loot', gold: 40 }), ['gold']);
-  assert.equal(own.gold.purse, 190);
+  assert.equal(own.gold.c, 190);
   assert.deepEqual(applyOwn(own, { k: 'loot', gold: 0, item: arrows(12) }), ['items']);
   assert.equal(own.items['t131:1'], 47);
   const ring = { templateIndex: 133, material: 0, magic: true, uid: 'fedcba9876543210' };
@@ -122,7 +123,7 @@ test('owned copy: a save that agrees with the copy shows no difference; each one
   });
   const { diffs, more } = ownDiff(own, page);
   const by = (g, k) => diffs.find((d) => d.g === g && d.k === k);
-  assert.deepEqual(by('gold', 'purse'), { g: 'gold', k: 'purse', own: 150, page: 5150 });
+  assert.deepEqual(by('gold', 'c'), { g: 'gold', k: 'c', own: 150, page: 5150 });
   assert.deepEqual(by('items', 'aaaaaaaaaaaaaaaa'), { g: 'items', k: 'aaaaaaaaaaaaaaaa', own: 0, page: 1 });
   assert.deepEqual(by('skills', `u${SKILLS.Archery}`), { g: 'skills', k: `u${SKILLS.Archery}`, own: 3, page: 900 });
   assert.deepEqual(by('level', 'level'), { g: 'level', k: 'level', own: 4, page: 9 });
@@ -160,10 +161,10 @@ test('owned copy: what a lent act changed on the record moves the copy by as muc
   const before = saveOf();
   const own = ownOf(before);
   applyOwn(own, { k: 'loot', gold: 40 });
-  // the act sold the sword for 300 and put 500 in the bank
+  // the act sold the sword for 300 and put 500 in the bank, which the copy does not count
   const after = saveOf({ goldPieces: 450, bankAccounts: [{ accountGold: 1500 }, { accountGold: 25 }], items: [arrows(30)] });
   ownShift(own, ownOf(before), ownOf(after));
-  assert.deepEqual(own.gold, { purse: 490, bank: 1525 }, 'the act\'s change on top of the event');
+  assert.deepEqual(own.gold, { c: 490, p: 0 }, 'the act\'s change on top of the event');
   assert.equal(own.items[UID], undefined, 'the sold piece is gone');
   assert.equal(own.items['t131:1'], 35);
   const spells = ownOf(saveOf());

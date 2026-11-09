@@ -124,11 +124,13 @@ test('saveOwners: a once flag is set and never cleared; a rising marker climbs a
   assert.deepEqual(cleared.told, { pathPrompted: true });
   const id = mergeServerFields(held(), { ...held(), characterId: 'someone-else' });
   assert.equal(id.save.characterId, 'c1', 'an id once set stays');
-  assert.equal(mergeServerFields(held(), { ...held(), loanAmnesty: 1 }).save.loanAmnesty, 1);
+  assert.equal(mergeServerFields(held(), { ...held(), binderGift: 2 }).save.binderGift, 2);
   const fell = mergeServerFields({ ...held(), binderGift: 2 }, { ...held(), binderGift: 1 });
   assert.equal(fell.save.binderGift, 2);
-  const odd = mergeServerFields(held(), { ...held(), loanAmnesty: 1.5 });
-  assert.equal(odd.save.loanAmnesty, 0, 'a marker is a whole number');
+  const odd = mergeServerFields(held(), { ...held(), binderGift: 1.5 });
+  assert.equal(odd.save.binderGift, 1, 'a marker is a whole number');
+  // the amnesty is the server's now: the boot runs it, and a checkpoint's word is never taken
+  assert.equal(mergeServerFields(held(), { ...held(), loanAmnesty: 1 }).save.loanAmnesty, 0);
 });
 
 test('saveOwners: a book loses spells and moves them at a checkpoint, and gains or changes none (mutants: the book rule)', () => {
@@ -194,10 +196,13 @@ test('actKinds: each act names only server fields; a judge\'s answer past its ac
   assert.ok(!actValid({ k: 'master', a: { id: '3' } }));
   assert.ok(actValid({ k: 'arcanePath', a: { id: 'battlemage' } }));
   assert.ok(!actValid({ k: 'arcanePath', a: { id: 'Battle-Mage!' } }));
-  assert.ok(actValid({ k: 'specReset', a: { family: 'martial' } }));
-  assert.ok(!actValid({ k: 'specReset', a: { family: 'both' } }));
-  assert.ok(actValid({ k: 'skillSwap', a: { out: 3, inn: 4 } }));
-  assert.ok(!actValid({ k: 'skillSwap', a: { out: 3, inn: 3 } }));
+  // a paid act carries its id, so it is never taken for another asked alike
+  const i = '0123456789abcdef';
+  assert.ok(actValid({ k: 'specReset', a: { family: 'martial', i } }));
+  assert.ok(!actValid({ k: 'specReset', a: { family: 'martial' } }));
+  assert.ok(!actValid({ k: 'specReset', a: { family: 'both', i } }));
+  assert.ok(actValid({ k: 'skillSwap', a: { out: 3, inn: 4, i } }));
+  assert.ok(!actValid({ k: 'skillSwap', a: { out: 3, inn: 3, i } }));
   assert.ok(!actValid({ k: BOOT_KIND }), 'the boot is the home\'s ask, never the page\'s');
   assert.ok(!actValid({ k: 'toString' }));
   assert.deepEqual(actSetOf('master', { masteredSkills: [3] }), { masteredSkills: [3] });
@@ -206,7 +211,7 @@ test('actKinds: each act names only server fields; a judge\'s answer past its ac
   assert.deepEqual(actSetOf(BOOT_KIND, { race: 'nord', career: {} }), { race: 'nord', career: {} });
   // a gift's marker rises with its item, which the page's restore gives: a boot that set it would keep the item away
   const boot = actSetOf(BOOT_KIND, { race: 'nord', binderGift: 1, loanAmnesty: 1, pathPrompted: true, characterId: 'c9' });
-  assert.deepEqual(boot, { race: 'nord' }, 'a boot keeps the act fields alone');
+  assert.deepEqual(boot, { race: 'nord', loanAmnesty: 1 }, 'a boot keeps the act fields alone, the amnesty it ran among them');
   assert.deepEqual(actSetOf(BOOT_KIND, { race: 'nord', spells: [8] }), { race: 'nord', spells: [8] }, 'and the book, as the server keeps it');
   const row = [4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
   assert.ok(actValid({ k: 'spellMake', a: { e: [row], r: 2, l: 0, m: 'Ember', i: 68, f: 1 } }));

@@ -211,7 +211,7 @@ export const realmPut = async (/** @type {any} */ io, /** @type {string} */ id, 
 export const realmTradeCall = (/** @type {any} */ io, /** @type {any} */ half) => realmAsk(io, '/v1/realm/trade', { method: 'POST', json: half });
 
 /** The answers that end a session: the character is not this tab's to write any more. */
-export const REALM_LOST = Object.freeze(['lease', 'no-realm-character', 'auth', 'signed-out']);
+export const REALM_LOST = Object.freeze(['lease', 'no-realm-character', 'auth', 'signed-out', 'reload']);
 /** AUTO-HOLD: a ledger key as a checkpoint's answer names a locked piece (an item's uid or a craft's provenance, sixteen
  *  hex either way - systems/item/itemIds.js ledgerKeyOf; pinned equal to both, test/server/autohold.test.js). */
 export const LEDGER_KEY_RE = /^[0-9a-f]{16}$/;

@@ -493,8 +493,8 @@
   {
     "name": "MOTION-birth-hearth-unswapped",
     "file": "src/net/realm/birthMakeup.js",
-    "old": "    ...keptListsOf(heir?.swappedFrom).map((e) => e.slice(0, 2)),",
-    "new": "    ...[],",
+    "old": "  const careers = [\n    [career.primarySkills, career.majorSkills],\n    ...keptListsOf(heir?.swappedFrom).map((e) => e.slice(0, 2)),\n  ];",
+    "new": "  const careers = [[career.primarySkills, career.majorSkills], ...[]];",
     "tests": [
       "test/net/birthskills.test.js"
     ],
@@ -593,8 +593,8 @@
   {
     "name": "MOTION-master-keeps-uses",
     "file": "src/net/realm/actKinds.js",
-    "old": "keys: Object.freeze(['masteredSkills', 'skillUses'])",
-    "new": "keys: Object.freeze(['masteredSkills'])",
+    "old": "  master: Object.freeze({ keys: Object.freeze(['masteredSkills', 'skillUses']), ok: (a) => skillSlot(a?.id) }),",
+    "new": "  master: Object.freeze({ keys: Object.freeze(['masteredSkills']), ok: (a) => skillSlot(a?.id) }),",
     "tests": [
       "test/server/charhome_fields.test.js",
       "test/server/gameserver_actjudge.test.js",
@@ -780,8 +780,8 @@
   {
     "name": "MOTION-fold-parses-idle",
     "file": "server/src/characterHome.js",
-    "old": "    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;\n    const save = parsed(h.save);",
-    "new": "    const save = parsed(h.save);\n    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;",
+    "old": "    if (!pend && !pc && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;\n    const save = parsed(h.save);",
+    "new": "    const save = parsed(h.save);\n    if (!pend && !pc && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;",
     "tests": [
       "test/server/charhome_changes.test.js"
     ],

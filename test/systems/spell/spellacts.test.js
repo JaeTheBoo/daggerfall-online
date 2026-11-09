@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playerEntity } from '../../../src/characters/playerEntity.js';
+import { createBankAccounts, createHouses } from '../../../src/systems/banking.js';
 import { snapshotPlayer, restorePlayer } from '../../../src/systems/save/save.js';
 import { SKILLS, levelUpSkillSum } from '../../../src/systems/skills.js';
 import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME } from '../../../src/systems/spell/spellMaker.js';
@@ -67,6 +68,8 @@ function character(gold = 500_000) {
   e.items = [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX }];
   e.spells = [];
   e.activeEffects = [];
+  e.bankAccounts = createBankAccounts();   // a character's 71 rows, as its home keeps them
+  e.houses = createHouses(e.bankAccounts.length);
   return e;
 }
 
