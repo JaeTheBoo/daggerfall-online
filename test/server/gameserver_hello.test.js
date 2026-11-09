@@ -137,6 +137,22 @@ test('game server: a replaced seat leaves at once though its client never answer
   second.ws.close();
 });
 
+test('game server: a socket the server closed reads no more frames, though its client never answers the close', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
+  t.after(() => gs.close());
+  const deaf = await hello(gs.port, { t: 'hello', tok: await tokenFor(privateKey, 'acct-one'), room: DUNGEON }, { deaf: true });
+  assert.equal(deaf.frame.t, 'welcome');
+  t.after(() => deaf.ws.terminate());
+  const seat = gs.rooms.get(DUNGEON).players.get('acct-one');
+  deaf.ws.send(JSON.stringify({ t: 'hit' }));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  deaf.ws.send(JSON.stringify({ t: 'in', f: [], p: [5, 0, 7], anchor: true }));
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(seat.left, false, 'the seat stands until its socket is gone');
+  assert.equal(seat.shadow?.anchored ?? false, false, 'but a frame after its close is never read');
+});
+
 test('rooms: a room steps while held and is dropped once empty past EMPTY_KEEP_MS', () => {
   const rooms = new RoomTable();
   const player = { account: 'acct-one', name: 'Tester', send() {}, close() {} };
