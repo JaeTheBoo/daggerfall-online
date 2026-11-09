@@ -567,6 +567,15 @@
     ]
   },
   {
+    "name": "GSUSES-page-vault-unpaced",
+    "file": "src/systems/worldTick.js",
+    "old": "    if (!leap || paceJump(jumpBank, 0)) tallyMovementSkill(entity, leap ? SKILLS.Jumping : SKILLS.Climbing);",
+    "new": "    tallyMovementSkill(entity, leap ? SKILLS.Jumping : SKILLS.Climbing);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
     "name": "GSUSES-swing-hits-each-count",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (!c || c.swungAt === nowMs) return;",
@@ -672,6 +681,33 @@
     "file": "game-server/src/rooms.js",
     "old": "    this.carries = new Map();",
     "new": "    this.carries = null;",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-in-an-unserved-room",
+    "file": "game-server/src/seats.js",
+    "old": "    const picked = seat.events ? (n) => !!room.foes && !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
+    "new": "    const picked = seat.events ? (n) => !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pick-by-an-unserved-seat",
+    "file": "game-server/src/seats.js",
+    "old": "    const picked = seat.events ? (n) => !!room.foes && !seat.unserved && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
+    "new": "    const picked = seat.events ? (n) => !!room.foes && tallyUse(seat, SKILLS.Lockpicking, n) : null;",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-carries-unpassed",
+    "file": "game-server/src/seats.js",
+    "old": "  openSeatEvents(seat, rooms.onEvent, rooms.carries);",
+    "new": "  openSeatEvents(seat, rooms.onEvent);",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]

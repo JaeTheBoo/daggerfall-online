@@ -347,6 +347,16 @@ test("jump: a jump the replay sees counts one Jumping at the page's jump pace - 
   assert.equal(JUMP_FLOOR_S, Math.round(((2 * JUMP_SPEED) / GRAVITY) * 100) / 100, "a flat jump's air time");
 });
 
+test("jump: the page's vault and leap take the jump's bank - 5 told in 5 frames count two Jumping - and a mantle's Climbing counts each", () => {
+  const page = pagePlayer();
+  const tick = (/** @type {string} */ parkoured) => tickPlayerMinutes({ entity: page, classicMinutes: 0, dt: 1 / 60, sinks: { drainFatigue() {}, restoreFatigue() {} }, activity: { parkoured }, rolls: () => 0.5 });
+  for (let i = 0; i < 5; i++) tick(i % 2 ? 'leap' : 'vault');
+  assert.equal(page.skillUses[SKILLS.Jumping], 2, 'what the bucket allows');
+  for (let i = 0; i < 5; i++) tick('mantle');
+  assert.equal(page.skillUses[SKILLS.Climbing], 5, 'a climb is not a jump');
+  assert.equal(page.skillUses[SKILLS.Jumping], 2);
+});
+
 /** A hostile foe at the origin that does not see a seat `dist` away, its ear walled off unless `hears`. */
 function unseenFoe({ dist = 10, met = false, hears = false } = {}) {
   const ai = { isHostile: true, inSight: false, feet: [0, 0, 0], centreOffset: 0.9, height: 1.8, spawnDistanceType: 0, playerInside: true, _dist: dist, collider: { raycast: () => (hears ? Infinity : 0.1) } };

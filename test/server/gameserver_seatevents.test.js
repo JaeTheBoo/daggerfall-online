@@ -14,6 +14,8 @@ import { SWING_BANK } from '../../game-server/src/foes.js';
 import { SWING_FLOOR_S, SWING_CREDIT_BANK } from '../../src/net/refereeUses.js';
 import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
+import { seatPlayer } from '../../game-server/src/seats.js';
+import { Collider } from '../../src/player/collider.js';
 import { MovementShadow } from '../../game-server/src/shadow.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { stockSheet } from '../../game-server/src/character.js';
@@ -362,4 +364,26 @@ test('seat events: a seat on its record tells its home it joined, once, and that
   seatLeft(seat);
   assert.deepEqual(got.map((ev) => [ev.k, ev.n]), [['join', NONCE], ['use', NONCE], ['leave', NONCE]]);
   assert.ok(got.every(ownEventValid));
+});
+
+test("seat events: a seated character's pick counts Lockpicking only where the server runs the room's foes, and seated again on the table it goes on with its carries", async () => {
+  const rooms = new RoomTable({ placeOf: () => ({ collider: new Collider(() => -Infinity) }), onEvent: () => {}, log: () => {} });
+  const conn = { send() {}, close() {}, open: () => true };
+  const seatIn = () => seatPlayer({ rooms, conn, roomKey: 'dungeon:m123', who: { s: 'acct', n: 'Tester', rc: 1, ci: CI }, hello: { tok: 't' }, log: () => {}, clock: () => 0 });
+  const seat = seatIn();
+  await seat.welcomed;
+  const picks = () => seat.events.held.get(SKILLS.Lockpicking)?.n ?? 0;
+  seat.shadow.picked(1);
+  assert.equal(picks(), 0, "a room whose foes are the pages' counts no pick");
+  const room = rooms.get('dungeon:m123');
+  room.foes = {};
+  seat.shadow.picked(1);
+  assert.equal(picks(), 1, 'a served room counts it');
+  seat.unserved = true;
+  seat.shadow.picked(1);
+  assert.equal(picks(), 1, 'a seat seated out of the foes counts none');
+  room.foes = null;
+  const carry = seat.events.carry;
+  rooms.leave('dungeon:m123', seat, 0);
+  assert.equal(seatIn().events.carry, carry, "the table hands the character's carries to its next seat");
 });
