@@ -54,6 +54,14 @@ test("cheat bots: the makeup row passes only when every try at the server's fiel
   assert.equal(judgeRun({ bots: [], makeup: [] }, [])[0].pass, false, 'no try is no proof');
 });
 
+test("cheat bots: the record row passes only when every forged read got its record and named no seat", () => {
+  const tries = [{ name: 'a', try: 'forged seat', answer: 'named none', pass: true }];
+  assert.deepEqual(judgeRun({ bots: [], read: tries }, []).map((r) => [r.id, r.pass, r.seen]), [['home-read', true, "1 of 1 as the server's"]]);
+  const named = judgeRun({ bots: [], read: [...tries, { name: 'b', try: 'forged seat', answer: 'named 0123456789abcdef', pass: false }] }, []);
+  assert.deepEqual([named[0].pass, named[0].seen], [false, "1 of 2 as the server's; b forged seat: named 0123456789abcdef"]);
+  assert.equal(judgeRun({ bots: [], read: [] }, [])[0].pass, false, 'no try is no proof');
+});
+
 test("cheat bots: the level row, apart from the makeup's, passes only when a forged level was kept and a level-up and a second read were refused", () => {
   const tries = [
     { name: 'b', try: 'level', answer: 'level 1, health 50', pass: true },
@@ -65,4 +73,17 @@ test("cheat bots: the level row, apart from the makeup's, passes only when a for
   const off = judgeRun({ bots: [], level: [...tries.slice(0, 2), { ...tries[2], answer: 'done', pass: false }] }, []);
   assert.deepEqual([off[0].id, off[0].pass, off[0].seen], ['home-level', false, "2 of 3 as the server's; b second Oghma read: done"]);
   assert.equal(judgeRun({ bots: [], level: [] }, [])[0].pass, false, 'no try is no proof');
+});
+
+test("cheat bots: the skills row passes only when forged skills were kept, spam stayed within the pace, and each second ask was refused", () => {
+  const tries = [
+    { name: 'b', try: 'skill jump', answer: 'running 12, uses 40', pass: true },
+    { name: 'b', try: 'jump spam', answer: '3 more uses in 1400 ms', pass: true },
+    { name: 'b', try: 'raise inside its gate', answer: 'done, then soon', pass: true },
+  ];
+  const rows = judgeRun({ bots: [], skills: tries }, []);
+  assert.deepEqual(rows.map((r) => [r.id, r.pass, r.seen]), [['home-skills', true, "3 of 3 as the server's"]]);
+  const off = judgeRun({ bots: [], skills: [...tries, { name: 'b', try: 'session inside its gate', answer: 'done, then done', pass: false }] }, []);
+  assert.deepEqual([off[0].pass, off[0].seen], [false, "3 of 4 as the server's; b session inside its gate: done, then done"]);
+  assert.equal(judgeRun({ bots: [], skills: [] }, [])[0].pass, false, 'no try is no proof');
 });

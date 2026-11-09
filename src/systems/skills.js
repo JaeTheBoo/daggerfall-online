@@ -18,6 +18,7 @@ import {
   SKILL_HARD_CAP,
 } from './skillSoftcap.js'; // MOVE-REAL: the movement skills' own weight
 import { mentoredSkill, MENTOR_PUPIL_TALLY } from './mentorMode.js';
+import { servedCounts, notePractice } from './practiceDoor.js';
 import { masterCappedSkill, skillCanPassCap } from './masterSkills.js'; // SOFTCAP3: Master Skills - past 100 only when on (and online)
 export { SKILL_SOFT_CAP, SKILL_HARD_CAP, effectiveSkill } from './skillSoftcap.js';
 
@@ -266,29 +267,20 @@ export function skillValueText(entity, skillId) {
  *  The 20000 clamp is VERBATIM (PlayerEntity.TallySkill) - and it is
  *  what keeps the source's (uses * reflexesMod) >> 16 inside int32:
  *  20000 * 0x14000 fits; an unclamped tally would overflow the shift
- *  in C# and JS alike (caught by S3b's own test). */
+ *  in C# and JS alike (caught by S3b's own test). Online, a use the game server counts where the page stands is its
+ *  alone, and one of a skill the server holds counts in the practice its home takes (practiceDoor.js). */
 export function tallySkill(entity, skillId, amount = 1, movement = false) {
-  if (!entity.skillUses) return;
-  // SOFTCAP1: a skill at 100+ counts only REAL use (skillSoftcap.js
-  // overcapTallyWeight - a foe tough for the skill, no spam). The weight
-  // is fractional, so the remainder rides entity.skillUseFrac and only
-  // whole uses reach the int32 counter below. MENTOR2: the foe is weighed
-  // against the skill the mentor FIGHTS with (mentoredSkill) - the fight
-  // they had; the cost ladder still reads the real value.
-  const real = Array.isArray(entity.skills) ? (entity.skills[skillId] ?? 0) : 0;
-  // SOFTCAP3: only while Master Skills is in force - off, the use is tallied as Daggerfall always did (a skill at
-  // 100 simply never spends it)
-  if (real >= SKILL_SOFT_CAP && skillCanPassCap(entity, skillId)) {
-    // SOFTCAP4: and only for a MASTERED skill
-    if (real >= SKILL_HARD_CAP) return;
-    const w = movement
-      ? movementTallyWeight(entity, skillId, amount, real)
-      : overcapTallyWeight(entity, skillId, amount, mentoredSkill(entity, real)); // MOVE-REAL; MENTOR2
-    if (!(w > 0)) return;
-    const frac = (entity.skillUseFrac ??= new Array(SKILL_COUNT).fill(0));
-    const total = (frac[skillId] ?? 0) + w;
-    const whole = Math.floor(total);
-    frac[skillId] = total - whole;
+  if (!entity.skillUses || servedCounts(skillId)) return;
+  const was = entity.skillUses[skillId];
+  addUses(entity, skillId, amount, movement);
+  notePractice(entity, skillId, entity.skillUses[skillId] - was);
+}
+
+/** The tally's own count of `amount` uses.
+ *  @param {any} entity @param {number} skillId @param {number} amount @param {boolean} movement */
+function addUses(entity, skillId, amount, movement) {
+  if (passesSoftCap(entity, skillId)) {
+    const whole = skillUseGain(entity, skillId, amount, movement);
     if (!whole) return;
     // MOVE-BANK (FIELD BUGS 2026-10-01 #7): past 100 the count is PROGRESS's - advancement.js raiseSkills spends it in
     // float, so DFU's 20000 clamp below (which keeps its int32 shift in range) has nothing to guard here. It threw away
@@ -297,8 +289,41 @@ export function tallySkill(entity, skillId, amount = 1, movement = false) {
     entity.skillUses[skillId] += whole;
     return;
   }
-  entity.skillUses[skillId] += entity._pupil ? pupilUses(entity, skillId, amount) : amount;
+  entity.skillUses[skillId] += skillUseGain(entity, skillId, amount, movement);
   if (entity.skillUses[skillId] > 20000) entity.skillUses[skillId] = 20000;
+}
+
+const realSkill = (entity, skillId) => (Array.isArray(entity.skills) ? (entity.skills[skillId] ?? 0) : 0);
+
+// SOFTCAP3: only while Master Skills is in force - off, the use is tallied as Daggerfall always did (a skill at 100
+// simply never spends it)
+const passesSoftCap = (entity, skillId) =>
+  realSkill(entity, skillId) >= SKILL_SOFT_CAP && skillCanPassCap(entity, skillId);
+
+/**
+ * The whole uses one tally of `amount` adds by the page's rule: a pupil's factor below 100, and past 100 the real use
+ * alone (a tough foe, no spam, the ground covered), nothing at 200. The fractions ride the entity. The page adds the
+ * uses to skillUses (tallySkill); the game server sends them to the character's home (game-server/src/seatEvents.js).
+ * `now` is the clock the spam counter and the last challenge are read on.
+ */
+export function skillUseGain(entity, skillId, amount = 1, movement = false, now = Date.now()) {
+  if (passesSoftCap(entity, skillId)) {
+    const real = realSkill(entity, skillId);
+    // SOFTCAP4: and only for a MASTERED skill
+    if (real >= SKILL_HARD_CAP) return 0;
+    // SOFTCAP1: the weight is fractional, so the remainder rides entity.skillUseFrac and only whole uses count. The
+    // foe is weighed against the skill the mentor fights with (mentoredSkill).
+    const w = movement
+      ? movementTallyWeight(entity, skillId, amount, real)
+      : overcapTallyWeight(entity, skillId, amount, mentoredSkill(entity, real), now); // MOVE-REAL; MENTOR2
+    if (!(w > 0)) return 0;
+    const frac = (entity.skillUseFrac ??= new Array(SKILL_COUNT).fill(0));
+    const total = (frac[skillId] ?? 0) + w;
+    const whole = Math.floor(total);
+    frac[skillId] = total - whole;
+    return whole;
+  }
+  return entity._pupil ? pupilUses(entity, skillId, amount) : amount;
 }
 
 /** MENTOR2: a pupil beside a mentor (mentorMode.js refreshPupil) trains MENTOR_PUPIL_TALLY times as fast below 100 -

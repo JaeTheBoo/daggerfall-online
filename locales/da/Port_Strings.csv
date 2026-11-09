@@ -3305,6 +3305,8 @@ growth.swap.noSlots,"Dine mesterskabspladser for {group} færdigheder er brugt, 
 growth.swap.noSlotsOut,"Dine mesterskabspladser for {other} færdigheder er brugt, så {out} ville aldrig kunne mestres."
 growth.swap.out,"Opgiv"
 growth.swap.title,"Byt en klassefærdighed"
+gs.calm.foe,"Fjenden"
+gs.calm.line,"{foe} bliver beroliget af din færdighed i {skill}."
 guild.banker.shut,"Bankieren betjener kun dette laugs medlemmer."
 guild.logo.about,"Dit laug kan vise sit eget billede i stedet for figuren på skjoldet. En moderator tjekker først hvert billede på Discord."
 guild.logo.approved,"Godkendt. Det vises på laugets skjolde, bannere, armringe, sejl og laugshusgenstande."

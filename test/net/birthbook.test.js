@@ -80,6 +80,8 @@ const PRISTINE = structuredClone({ ...playerEntity });
 const fresh = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(PRISTINE));
 const BLOOD = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, BLOOD_MAX]));
 const ID = 'r0123456789abcdef0123';
+/** The minute of the own clock a newborn is made at; its first save comes a minute later. */
+const BORN_AT = 600_000;
 const FOUNDER = { id: ID, origin_id: null, lineage_id: null };
 const HEIR = { id: ID, origin_id: null, lineage_id: 'line' };
 /** The first save's law over a newborn's text, named as its row (firstSaveFor), an heir's with its realm parent. */
@@ -109,7 +111,8 @@ function stockBorn(i, rng, { heir = false } = {}) {
   };
   const entity = fresh();
   online(() => finishChargen(entity, result, STOCK, { rolls: rng }));
-  return JSON.stringify(snapshotPlayer(entity, {}));
+  entity.lastSkillCheckTime = BORN_AT; // online the wizard stamps the skill check on the character's own clock
+  return JSON.stringify(snapshotPlayer(entity, { classicMinutes: BORN_AT + 1 }));
 }
 
 test('birth book: each book creation hands out online passes - the mod\'s by the skills, for a stock class and a custom one', () => {

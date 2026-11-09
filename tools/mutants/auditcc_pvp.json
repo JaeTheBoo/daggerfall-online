@@ -102,8 +102,8 @@
   {
     "name": "AUDIT-CC-H5-the-duels-roll-on-my-own-sheet",
     "file": "src/scenes/world.js",
-    "old": "...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));\n    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); return true; }",
-    "new": "...at, ...(off ? { off } : {}) }, duelStub(a).stub);\n    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); return true; }",
+    "old": "...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));\n    // A miss goes to the referee too, as a blow of 0: the swing connected, and the page's skills count it.",
+    "new": "...at, ...(off ? { off } : {}) }, duelStub(a).stub);\n    // A miss goes to the referee too, as a blow of 0: the swing connected, and the page's skills count it.",
     "tests": [
       "test/systems/auditcc_pvp.test.js"
     ],
@@ -132,8 +132,8 @@
   {
     "name": "AUDIT-CC-H5-the-zones-roll-on-my-own-sheet",
     "file": "src/scenes/world.js",
-    "old": "...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));\n    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); zoneWatchCall(); return true; }",
-    "new": "...at, ...(off ? { off } : {}) }, duelStub(a).stub);\n    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); zoneWatchCall(); return true; }",
+    "old": "...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));\n    // A miss goes to the referee too, as a blow of 0, as a duel's does.\n    const miss = !(r.dmg > 0);",
+    "new": "...at, ...(off ? { off } : {}) }, duelStub(a).stub);\n    // A miss goes to the referee too, as a blow of 0, as a duel's does.\n    const miss = !(r.dmg > 0);",
     "tests": [
       "test/systems/auditcc_pvp.test.js"
     ],

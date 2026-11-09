@@ -2,8 +2,9 @@
 // The page's one door to a realm act (net/realm/actKinds.js). With no home the act's rule runs here at once. Through
 // a home the server judges first, and the page asks only what its own rule allows. On the server's yes the rule runs
 // here too, for the page's own fields (the gold a reset costs), and then the server's fields are written as it
-// answered them. One act waits at a time, and an act whose answer timed out holds the next one until the home says
-// whether it kept it. The host hands the home's session in (setActHome).
+// answered them. An act that moves a skill writes them alone, and its caller shows what they moved. One act waits at
+// a time, and an act whose answer timed out holds the next one until the home says whether it kept it. The host hands
+// the home's session in (setActHome).
 import { ACT_RULES, runActRule } from './realmActRules.js';
 import { applyServerFields } from './serverFields.js';
 import { computeEntityMods } from './entityMods.js';
@@ -15,10 +16,19 @@ import { skillSwapRefusal } from './skillSwap.js';
 import { levelUpRefusal, oghmaRefusal } from './levelUpAct.js';
 import { spellBuyRefusal, spellMakeRefusal, spellEditRefusal } from './spell/spellActs.js';
 import { hudTextWhenShown } from './notify.js';
-import { ACT_NOT_KEPT } from '../net/realm/actKinds.js';
+import { ACT_NOT_KEPT, SET_FIRST } from '../net/realm/actKinds.js';
 import { t } from './textManager.js';
+import { skillCheckWait } from './advancement.js';
+import { trainWhy } from './skillActs.js';
+import { heldWaitMs } from './heldWaits.js';
+import { ownMinutes } from './worldTick.js';
 
-/** @typedef {{ ok: boolean, text: string }} ActAnswer */
+/** @typedef {{ ok: boolean, text: string, why?: string | null }} ActAnswer */
+
+/** Why a raise would be refused now: no character yet, or a gate shut on the page's clock. One the held clock shuts is
+ *  still asked: the home keeps its uses for the next raise. */
+const raiseRefusal = (/** @type {any} */ entity) =>
+  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 ? refusedText() : null;
 
 /** Why each act's rule would refuse now, or null: the rule's own check, which changes nothing. */
 export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: any) => string | null>>} */ (
@@ -34,6 +44,9 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     spellMake: (entity, a) => spellMakeRefusal(entity, a),
     spellEdit: (entity, a) => spellEditRefusal(entity, a),
     curseSpells: () => null,
+    raise: (entity) => raiseRefusal(entity),
+    train: (entity, a) => (trainWhy(entity, a.g, a.k, Math.floor(ownMinutes())) || heldWaitMs('train') > 0 ? refusedText() : null),
+    lesson: () => (heldWaitMs('train') > 0 ? refusedText() : null),
   })
 );
 
@@ -54,6 +67,9 @@ let home = null;
 const asked = new Map();
 /** @type {Set<object>} acts that timed out, until their late answer: the home may have kept them */
 const unanswered = new Set();
+
+/** Whether acts go through a home now. */
+export const actThroughHome = () => !!home && !home.lost;
 
 /** The host's door: the home's session, or null with none. @param {any} session */
 export function setActHome(session) {
@@ -100,10 +116,19 @@ function tried(what, step) {
 /** The home's answer to an act, made the page's. On a yes the server's fields land even when the page's rule cannot
  *  run or throws, and the line says only part of it applied. @param {any} entity @param {string} k @param {any} a @param {any} r */
 function answered(entity, k, a, r) {
-  if (!r?.ok) return { ok: false, text: tried(`${k}'s refusal`, () => refusalOf(entity, k, a)) ?? wordsOf(r?.why) ?? codeText(r?.why) };
+  if (!r?.ok) {
+    const why = typeof r?.why === 'string' ? r.why : null;
+    const text = tried(`${k}'s refusal`, () => refusalOf(entity, k, a)) ?? wordsOf(why) ?? codeText(why);
+    // an act that moves a skill is shown by its caller, which reads the realm's own code
+    return SET_FIRST.includes(k) ? { ok: false, text, why } : { ok: false, text };
+  }
+  if (SET_FIRST.includes(k)) {
+    const landed = tried(`${k}'s answer`, () => { applyServerFields(entity, r.set, { all: true }); computeEntityMods(entity); return true; });
+    return { ok: true, text: landed ? '' : partlyText() };
+  }
   const mine = tried(`${k}'s rule`, () => runActRule(entity, k, a));
   const landed = tried(`${k}'s answer`, () => {
-    applyServerFields(entity, r.set);
+    applyServerFields(entity, r.set, { all: true });
     computeEntityMods(entity);
     return true;
   });

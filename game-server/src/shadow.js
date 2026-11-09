@@ -100,14 +100,18 @@ export class MovementShadow {
    * `enforce` makes the shadow correct as well as report; `send` takes the frames it corrects with. The body jumps with
    * the boost the stats carry, as the client's does from its Jumping skill. With a `clock` each batch is stamped as it
    * arrives; `trail` (seatLag.js) is told where the body stood after it, and `moved` of each replayed step (seatEvents.js).
+   * `picked` hears how many locks the seat took off from within reach, the picks that snapped on them, and how many it
+   * had counted before in `lot`, its character's picks in the room (acts.js, seatPicks.js).
    * @param {{ level: { collider: any, waterSurfaceYAt?: ((x: number, z: number) => number|null)|null }|null, stats: { jump?: number },
    *   report: (flag: object) => void, enforce?: boolean, send?: (frame: object) => void, clock?: (() => number)|null,
-   *   trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null, moved?: ((m: any, dt: number) => void)|null }} deps
+   *   trail?: { note: (atMs: number, pos: ArrayLike<number>, yaw: number) => void }|null, moved?: ((m: any, dt: number) => void)|null,
+   *   picked?: ((n: number, snaps: number, again: number) => void)|null, lot?: any }} deps
    */
-  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null, moved = null }) {
+  constructor({ level, stats, report, enforce = false, send = () => {}, clock = null, trail = null, moved = null, picked = null, lot = null }) {
     this.clock = clock;
     this.trail = trail;
     this.moved = moved;
+    this.picked = picked;
     this.level = level;
     this.motor = level ? new PlayerMotor(level.collider, stats, stats.jump ? { jumpBoost: () => stats.jump } : {}) : null;
     this.report = report;
@@ -121,7 +125,7 @@ export class MovementShadow {
     this.waiting = false;
     this.fixes = 0;
     this.stale = 0;
-    this.gate = level?.actions ? new ActGate(level.actions) : null;
+    this.gate = level?.actions ? new ActGate(level.actions, { lot, boxes: level.boxes ?? null }) : null;
     this.queue = [];
     this.anchored = false;
     this.bank = TIME_SLACK_S;
@@ -180,11 +184,19 @@ export class MovementShadow {
   /** Door and platform records this seat sent: `sole` when no other seat shares the room. */
   act(records, sole) {
     if (!this.gate) return;
-    const { admitted, refused } = this.gate.admit(records, { at: this.anchored ? this.motor.pos : null, sole, nowMs: this.nowMs });
+    const { admitted, refused, picked, snaps, again } = this.gate.admit(records, { at: this.anchored ? this.motor.pos : null, sole, nowMs: this.nowMs });
+    if (picked > 0 || again > 0) this.picked?.(picked, snaps, again);
     this.level.actions.applyRemote(admitted);
     for (const r of refused) this._flag('act', r.metres, [...this.motor.pos]);
     // A refused record leaves the client's object as the room's is not, so the room's own goes back.
     if (this.enforce && refused.length) this.send({ t: 'state', a: stateOf(this.level.actions, refused.map((r) => r.key)) });
+  }
+
+  /** A lock this seat opened in its window, and the picks that snapped on it (acts.js pick). */
+  pick(read) {
+    if (!this.gate) return;
+    const { picked, snaps, again = 0 } = this.gate.pick(read, { at: this.anchored ? this.motor.pos : null, nowMs: this.nowMs });
+    if (picked > 0 || again > 0) this.picked?.(picked, snaps, again);
   }
 
   step(nowMs) {
@@ -269,6 +281,8 @@ export class MovementShadow {
       return;
     }
     this.waiting = false;
+    // The hand the client says it holds sheathed, for a language check (seatSenses.js): any player may sheathe it.
+    this.sheathed = b.sheathed === true;
     if (b.frames.length) this.yaw = b.frames[b.frames.length - 1][1];
     if (b.anchor && this.level.interior) this._turn(b.turn, b.pos);
     if (!this.anchored || b.free || b.anchor) {

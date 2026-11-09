@@ -89,6 +89,14 @@ test('MAC-LVL1 (LIVED1) by source: no credit is banked, spent or saved - the gat
   assert.doesNotMatch(rd('src/systems/save/save.js'), /'restSimMinutes'/, 'the save carries no credit');
   const sh = rd('src/scenes/shared.js');
   assert.doesNotMatch(sh, /restSimMinutes/, 'nothing banks or spends it');
-  assert.match(sh, /const raised = raiseSkills\(entity, Math\.floor\(ownMinutes\(\)\), rolls, levelUpHook,/, 'RaiseSkills\' gate on the character\'s clock');
+  // the page's own pass, where no home plays the character, runs on the character's clock
+  assert.match(sh, /return passPlayerSkills\(entity, raiseSkills, opts\);/, 'the page runs RaiseSkills itself');
+  assert.match(sh, /const raised = pass\(entity, Math\.floor\(ownMinutes\(\)\), rolls, levelUpHook,/, 'RaiseSkills\' gate on the character\'s clock');
+  // through a home, the judge's raise act runs it on the save's own clock: the character's
+  const acts = rd('src/systems/skillActs.js');
+  assert.match(acts, /const minutesOf = \(\/\*\* @type \{any\} \*\/ entity\) => Math\.max\(0, Math\.floor\(Number\(entity\.lastGameMinutes\) \|\| 0\)\);/);
+  assert.match(acts, /export function raiseRule\(entity, a = \{\}\) \{\n  const minutes = minutesOf\(entity\);\n  if \(!entity\.chargenDone \|\| usesVirtueLeveling\(entity\) \|\| skillCheckWait\(entity, minutes\) > 0\) return refused\(\);/, 'the act\'s gate on the character\'s clock');
+  assert.match(acts, /\n  raiseSkills\(entity, minutes, \(\) => 0, \(\) => \{\}\);\n/, 'and its pass');
+  for (const src of [acts, rd('src/systems/raiseAct.js')]) assert.doesNotMatch(src, /restSimMinutes|creditSkillMinutes/, 'the act banks and spends no credit');
   assert.doesNotMatch(rd('src/systems/rest/restSession.js'), /creditSkillMinutes/);
 });

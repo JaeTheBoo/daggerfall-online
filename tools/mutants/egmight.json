@@ -506,8 +506,8 @@
   {
     "name": "EG-MIGHT-the-checkpoint-hands-no-switch",
     "file": "server-account/src/realm.js",
-    "old": "    { db, nowS, firmOpen },",
-    "new": "    { db, nowS },",
+    "old": "    { db, nowS, firmOpen, tab: epoch == null && door != null },",
+    "new": "    { db, nowS, tab: epoch == null && door != null },",
     "tests": [
       "test/net/eliteGates/egmight.test.js"
     ]

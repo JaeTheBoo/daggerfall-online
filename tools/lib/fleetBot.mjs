@@ -124,7 +124,8 @@ export function statsOf(entity) {
  * name, and a home keeps the field as the page writes it, where a field in no list would be dropped.
  */
 export function saveOf(entity, bot, kb, at) {
-  const snap = snapshotPlayer(entity);
+  // the character's own clock as its birth stamped it, so its first save meets the birth law's skill clock
+  const snap = snapshotPlayer(entity, { classicMinutes: entity.classicMinutes });
   const ballast = { at, items: JSON.parse(saveText(bot, kb, at)).items };
   return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast } });
 }

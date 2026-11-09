@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { verifyToken, importPublicKeyB64, MAX_TTL_S } from '../../src/net/identityToken.js';
-import { RoomTable, roomAccepted } from './rooms.js';
+import { RoomTable, roomAccepted, CharacterSeats } from './rooms.js';
 import { startTicking, percentile, REPORT_MS } from './tick.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { levelSourceFor } from './levels.js';
@@ -24,8 +24,10 @@ import { take } from './bucket.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 import { grantFeedFromEnv } from './grantFeed.js';
 import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
+import { rereadSeat } from './seatReread.js';
 import { VITALS_MODES } from './seatVitals.js';
 import { seatPassOf } from './seatPass.js';
+import { kinAskerOf, pupilLost } from './seatKin.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
 
@@ -38,8 +40,8 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen }) {
-  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent });
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen, kin = null }) {
+  const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin });
   const feel = new ThreadFeel();
   const seats = new Set();
   const stopTicking = startTicking(rooms, (spent) => {
@@ -63,7 +65,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
         seats.delete(seat);
         seatLeave(rooms, seat, clock(), log);
       };
-      return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms) };
+      return { frame: (text) => seatFrame(rooms, seat, text), leave, lag: (ms) => noteLag(seat, ms), reread: (nonce) => rereadSeat(seat, nonce, { seatOf, clock }), pupilLost: () => pupilLost(seat) };
     },
     close: stopTicking,
   };
@@ -81,16 +83,26 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen: pass?.open ?? null });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, passKey: pass ? passKey : null }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, onGrant, onEvent, passOpen: pass?.open ?? null, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null });
   const http = createServer((_req, res) => {
     res.writeHead(404).end();
   });
   const wss = new WebSocketServer({ server: http, path: '/play', maxPayload: FRAME_BYTES_MAX });
+  const characters = new CharacterSeats();
 
   wss.on('connection', (ws) => {
     let seat = null;
+    /** The realm character this socket seats, once its hello is believed. */
+    let ci = null;
     let stopLag = null;
     let helloHeard = false;
+    let left = false;
+    /** The seat leaves once: at its close, or at once when a newer socket takes its character. */
+    const leave = () => {
+      if (left) return;
+      left = true;
+      seat?.leave();
+    };
     const roundTrips = { n: ROUND_TRIPS_HZ, at: clock() };
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
@@ -105,6 +117,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       const id = pass ? await pass.open(m.pass, r.claims, m.room, nowS) : whoIdOf(m);
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);
       if (ws.readyState !== ws.OPEN) return undefined;
+      ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
+      if (ci) characters.take(ci, ws, leave, (nonce) => seat?.reread?.(nonce), () => seat?.pupilLost?.());
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
       if (seat) stopLag = pingSeat(ws, seat.lag, clock);
@@ -112,6 +126,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     };
 
     ws.on('message', (data, isBinary) => {
+      // a socket being closed is read no more, though its client never answers the close
+      if (ws.readyState !== ws.OPEN) return undefined;
       if (isBinary) return close(CLOSE_BAD_HELLO, 'not a frame');
       // After the hello this thread reads nothing, and makes no promise a frame: the seat's own thread reads it. A round
       // trip's ask is answered here, so it measures the road and not a busy room.
@@ -137,7 +153,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     ws.on('close', () => {
       clearTimeout(deadline);
       stopLag?.();
-      seat?.leave();
+      leave();
+      if (ci) characters.drop(ci, ws);
     });
   });
 
@@ -148,6 +165,10 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     rooms: holder.rooms ?? null,
     /** The room workers, when there are any. */
     pool: workers > 0 ? holder : null,
+    /** Character `ci`'s home asks its seat of nonce `nonce` to read its record again (seatReread.js). */
+    reread: (/** @type {string} */ ci, /** @type {string} */ nonce) => characters.reread(ci, nonce),
+    /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js). */
+    pupilLost: (/** @type {string} */ ci) => characters.pupilLost(ci),
     close: async () => {
       for (const ws of wss.clients) ws.terminate();
       await new Promise((resolve) => {
@@ -185,7 +206,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const workers = workersFromEnv(process.env.GS_WORKERS);
   const arena2 = process.env.ARENA2_PATH || null;
   const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null };
-  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log }) };
+  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log, passKey: process.env.GS_PASS_KEY || null }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const vitals = vitalsFromEnv(process.env.GS_VITALS);
@@ -193,7 +214,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const feed = await grantFeedFromEnv(process.env, { url: setup.accountUrl });
   // The same key signs what the server decides for the characters' homes on the relay at GS_HOME_URL: each grant's
   // loot, and its seats' skill uses, kills and deaths
-  const homes = await homeFeedFromEnv(process.env);
+  // a home's ask that its seat read the record again reaches the seat once the server stands
+  const asked = { reread: (/** @type {string} */ _ci, /** @type {string} */ _nonce) => {}, pupilLost: (/** @type {string} */ _ci) => {} };
+  const homes = await homeFeedFromEnv(process.env, { reread: (ci, nonce) => asked.reread(ci, nonce), pupilLost: (ci) => asked.pupilLost(ci) });
   const onGrant =
     feed.on || homes.on
       ? (grant) => {
@@ -204,6 +227,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const passKey = process.env.GS_PASS_KEY || null;
   const judge = await judgeFromEnv(process.env);
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
+  asked.reread = gs.reread;
+  asked.pupilLost = gs.pupilLost;
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.

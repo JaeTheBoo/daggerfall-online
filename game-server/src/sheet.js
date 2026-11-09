@@ -102,7 +102,8 @@ export function claimedSheet(who, claim) {
  */
 function standNoRecord(seat, { who, hello, refused, log }) {
   seat.sheetFrom = 'claim';
-  if (refused && judged(who)) {
+  seat.stock = refused && judged(who);
+  if (seat.stock) {
     seat.sheet = stockSheet();
     log(`sheet: ${seat.name}'s read was refused, so it stands on the stock sheet`);
     return;
@@ -116,7 +117,7 @@ function standNoRecord(seat, { who, hello, refused, log }) {
  * Gives a welcomed seat its sheet for the read it got (createSeatSource): the record's, else the stock or the claimed
  * one. An answer the read hands in late (`read.late`) takes the seat over when it comes, unless the seat has left: a
  * new record becomes its sheet, and a refusal stands it as a refused read does. `seat.sheetFrom` says which it
- * stands on: 'record', or 'claim' for the stock and the claimed sheets alike.
+ * stands on: 'record', or 'claim' for the stock and the claimed sheets alike, and `seat.stock` marks the stock one.
  * @param {any} seat @param {{ who: any, hello: { sheet?: unknown }, read: any, log: (line: string) => void }} deps
  */
 export function standSheet(seat, { who, hello, read, log }) {
@@ -125,6 +126,7 @@ export function standSheet(seat, { who, hello, read, log }) {
   if (read?.record?.sheet) {
     seat.sheet = read.record.sheet;
     seat.sheetFrom = 'record';
+    seat.stock = false;
   } else standNoRecord(seat, { who, hello, refused: !!read?.refused, log });
   read?.late?.then((answer) => {
     if (!answer || seat.left) return;
@@ -132,6 +134,7 @@ export function standSheet(seat, { who, hello, read, log }) {
     if (sheet && sheet !== seat.sheet) {
       seat.sheet = sheet;
       seat.sheetFrom = 'record';
+      seat.stock = false;
       seat.companions = answer.record.companions ?? null;
       log(`sheet: ${seat.name}'s record came after the welcome and is its sheet now`);
     } else if (!sheet && answer.refused) standNoRecord(seat, { who, hello, refused: true, log });

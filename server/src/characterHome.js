@@ -9,12 +9,40 @@
 import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
-import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
-import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
+import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
+import { seatEventTakes, seatRead, seatNonceOk, pupilHeld } from '../../src/net/realm/ownSeats.js';
+import { ownReadOf, ownReadMoved, ownReadSeen } from '../../src/net/realm/ownRead.js';
+import {
+  mergeServerFields,
+  serverFieldsOf,
+  withServerSet,
+  withActSlots,
+  sameValue,
+  summaryOwned,
+  slotValue,
+  slotField,
+  SERVER_SKILL_SLOTS,
+} from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
-import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
+import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES } from '../../src/net/realm/heldClock.js';
+import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
+import {
+  applyChange,
+  placeChange,
+  changesAfter,
+  toldOf,
+  weighedAlike,
+  usesValid,
+  shiftsValid,
+  usesAfter,
+  TOLD_MAX,
+  CHANGE_MOST,
+} from '../../src/net/realm/homeChange.js';
+import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
+import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
+import { gsPassKeyOf } from './gsPassKey.js';
 import {
   VAULT_KEY_HEADER,
   VAULT_CHECKOUT_PATH,
@@ -45,6 +73,7 @@ import {
   HOME_RETRY_MAX_MS,
   HOME_FRAME_MAX,
   HOME_LETGO_MS,
+  HOME_STAMP_FIELD,
   LINE_TICK_MS,
   GS_REC_MAX_BYTES,
   GS_REC_REV_RE,
@@ -55,8 +84,17 @@ const META = 'home:meta';
 /** The owned copy, with the last sequence applied from each producer and the differences last logged: its own key, so
  *  an event writes it alone. */
 const OWN_KEY = 'home:own';
+/** Uses heard while the home held no character, and what a let-go had not folded, by producer and sequence: the next
+ *  checkout applies them. Every other key goes when the home empties. */
+const LATE_PREFIX = 'late:';
+const LATE_KEY = `${LATE_PREFIX}uses`;
+/** The most late events a producer keeps, the newest, and the most producers. */
+const LATE_EVS_MAX = 256;
+const LATE_PRODUCERS_MAX = 16;
 /** How long the door waits on one home's answer to its events. */
 const HOME_EV_MS = 5_000;
+/** The most events the relay's rooms hand a home at once (_relayed). */
+export const RELAY_EVS_MAX = 64;
 /** How long a home waits on the hub's answer for the relay's settings. */
 const CFG_ASK_MS = 2_000;
 const partKey = (/** @type {number} */ gen, /** @type {number} */ i) => `home:s${gen}:${i}`;
@@ -220,8 +258,8 @@ async function bodyUpTo(request, max) {
   return body.byteLength > max ? null : body;
 }
 
-/** One home asked by the game server's doors: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
-async function askHome(env, ci, ask) {
+/** One home asked by the game server's doors and the relay's rooms: its answer, or null when it gave none in time. @param {any} env @param {string} ci @param {any} ask */
+export async function askHome(env, ci, ask) {
   const ns = env.CHARACTERS;
   try {
     const res = await ns.get(ns.idFromName(ci)).fetch(
@@ -285,9 +323,11 @@ export async function gsEvDoor(request, env) {
 }
 
 /**
- * The relay's door for the game server's read of a seat's record. The player's token is the proof, as at the account
- * service's /v1/gs/seat, and it names the character, so a read reaches no other home. The home answers the save it
- * holds (Character _record), or `{ held: false }`, and the game server then reads the vault's.
+ * The relay's door for the game server's read of a seat's record. A read the game server sealed (src/net/gsRecLaw.js)
+ * names its character, its account and the seat that reads, at a time held to the relay's clock. Any other read has
+ * the player's token as its proof, as at the account service's /v1/gs/seat, and names no seat. Either way it reaches
+ * only its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
+ * server then reads the vault's.
  * @param {Request} request @param {any} env
  */
 export async function gsRecDoor(request, env) {
@@ -296,13 +336,17 @@ export async function gsRecDoor(request, env) {
   const raw = await bodyUpTo(request, GS_REC_MAX_BYTES);
   if (!raw) return json({ error: 'body' }, 413);
   const m = parsed(new TextDecoder().decode(raw));
-  if (!m || typeof m !== 'object' || typeof m.tok !== 'string') return json({ error: 'body' }, 400);
-  const claims = await tokenClaimsOf(env, m.tok, Date.now());
+  if (!m || typeof m !== 'object') return json({ error: 'body' }, 400);
+  const now = Date.now();
+  const sig = request.headers.get(GS_REC_SIG_HEADER);
+  const sealed = sig ? await openGsRec(await gsPassKeyOf(env), m, sig, now) : null;
+  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);
   if (!claims) return json({ error: 'token' }, 401);
   if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
     return json({ held: false });
   const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
-  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev });
+  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};
+  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev, ...seat });
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
 
@@ -311,15 +355,64 @@ const lifeOf = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) =
 /** A stored owned copy, when it is one. @param {any} o */
 const ownedValid = (o) =>
   !!o && typeof o === 'object' && ownValid(o.own) && !!o.at && typeof o.at === 'object' && !!o.said && typeof o.said === 'object';
-/** An owned copy freshly read off a save: no producer heard yet, nothing logged, no act lent. @param {string | null} text */
-const ownedOf = (text) => ({
-  own: ownOf(parsed(text)),
-  at: /** @type {Record<string, number>} */ ({}),
-  said: /** @type {Record<string, number>} */ ({}),
-  from: /** @type {any} */ (null),
-  n: { loot: 0, use: 0, kill: 0, death: 0 },
-  measured: false,
+/**
+ * An owned copy freshly read off a save: nothing logged, no act lent, and the producers' sequences and the changes told
+ * as the save's held clock keeps them, so a batch sent again across a checkout applies once. `pend` holds the uses
+ * heard for the server's skill slots until a fold writes them into the save.
+ * @param {string | null} text
+ */
+const ownedOf = (text) => {
+  const save = parsed(text);
+  const held = heldOf(save?.held);
+  return {
+    own: ownOf(save),
+    at: /** @type {Record<string, number>} */ ({ ...(held?.at ?? {}) }),
+    said: /** @type {Record<string, number>} */ ({}),
+    from: /** @type {any} */ (null),
+    n: { loot: 0, use: 0, kill: 0, death: 0 },
+    measured: false,
+    pend: /** @type {Record<string, number>} */ ({}),
+    tn: held?.tn ?? 0,
+    tl: /** @type {any[]} */ (held?.tl ?? []),
+  };
+};
+/**
+ * A stored copy read back beside the save stored with it. A copy from before the sequences rode the save starts them
+ * from the save. A stop between a fold's save and its copy leaves the copy behind: the save holds its uses, its
+ * sequences and its changes, so they are taken from the save. @param {any} o @param {string | null} text
+ */
+function ownedSequenced(o, text) {
+  const held = heldOf(parsed(text)?.held);
+  if (!usesValid(o.pend)) o.pend = {};
+  if (!(Number.isSafeInteger(o.tn) && o.tn >= 0)) o.tn = 0;
+  o.tl = toldOf(o.tl, o.tn);
+  const tn = held?.tn ?? 0;
+  if (tn >= o.tn) o.pend = {};
+  if (tn > o.tn) {
+    o.tn = tn;
+    o.tl = held?.tl ?? [];
+  }
+  for (const [p, n] of Object.entries(held?.at ?? {})) if (!(o.at[p] >= n)) o.at[p] = n;
+  return o;
+}
+/** The home's sequences as a fold writes them into the held clock. @param {any} o */
+const sequencesOf = (o) => ({
+  ...(Object.keys(o.at).length ? { at: { ...o.at } } : {}),
+  ...(o.tn > 0 ? { tn: o.tn } : {}),
+  ...(o.tl.length ? { tl: o.tl.map((/** @type {any} */ c) => ({ ...c })) } : {}),
 });
+/** The held clock `held` with the copy's sequences in place of those it carried. @param {any} held @param {any} o */
+const clockOf = (held, o) => {
+  const clock = { ...(heldOf(held) ?? newHeld()) };
+  delete clock.at;
+  delete clock.tn;
+  delete clock.tl;
+  return { ...clock, ...sequencesOf(o) };
+};
+/** How far a page's `ca` may run ahead of the home's last change: a stop lost those it told and had not stored. */
+const CA_AHEAD_MAX = 1_000_000;
+/** The most room a restart gives the pace back: a checkpoint's period and the wait for a reconnect (pinned by test). */
+export const RESTART_ROOM_MS = 330_000;
 
 export class Character {
   constructor(/** @type {any} */ state, /** @type {any} */ env) {
@@ -341,12 +434,142 @@ export class Character {
     this.readers = new WeakMap();
     /** @type {{ text: string, rev: string } | null} the revision of the save the game server last read, hashed once a save */
     this.rev = null;
+    /** @type {{ o: any, text: string } | null} the save the owned copy's read was last moved to (_readNow) */
+    this.readAt = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
     this.fields = { text: null, fields: {} };
     /** the acts of the last minute, and the act from its check until its answer is written, one at a time */
     this.acts = new ActGate();
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
+    /** @type {{ text: string | null, skills: number[], mastered: number[], uses: number[], held: unknown }} the save held's skills and clock, read once a save */
+    this.sheet = { text: null, skills: [], mastered: [], uses: [], held: null };
+  }
+
+  /** The skills, masteries and uses of the save held: a use's weighing must match them, and its count is placed on them. @param {any} h */
+  _sheetOf(h) {
+    if (this.sheet.text !== h.save) this._sheetSet(h.save, parsed(h.save));
+    return this.sheet;
+  }
+  /** The skills of a save just written, so it is not read again. @param {string | null} text @param {any} save */
+  _sheetSet(text, save) {
+    const list = (/** @type {unknown} */ v) => (Array.isArray(v) ? v : []);
+    this.sheet = {
+      text,
+      skills: list(save?.skills),
+      mastered: list(save?.masteredSkills),
+      uses: list(save?.skillUses),
+      held: save?.held ?? null,
+    };
+  }
+  /** The uses the home holds: the save held's, with what waits placed in the server's slots. @param {any} h */
+  _usesHeld(h) {
+    const uses = [...this._sheetOf(h).uses];
+    for (const i of SERVER_SKILL_SLOTS) {
+      while (uses.length <= i) uses.push(0);
+      uses[i] = slotValue('skillUses', uses, i) + (h.owned?.pend[i] ?? 0);
+    }
+    return uses;
+  }
+  /**
+   * A use's counts for the server's skill slots, kept to fold (`o.pend`) and added to the change it tells (`u`). A slot
+   * whose use was weighed at another value or mastery than the save's is left out: the weight past 100 reads both.
+   * @param {any} h @param {any} o @param {any} ev @param {Record<string, number>} u
+   */
+  _pendUses(h, o, ev, u) {
+    const sheet = this._sheetOf(h);
+    for (const [s, n] of Object.entries(ev.u ?? {})) {
+      const i = Number(s);
+      if (!SERVER_SKILL_SLOTS.includes(i) || !(Number.isSafeInteger(n) && n > 0)) continue;
+      const value = Number.isFinite(sheet.skills[i]) ? sheet.skills[i] : 0;
+      if (weighedAlike(value, sheet.mastered.includes(i), ev.w?.[s])) this._placeUses(h, o, s, n, u);
+    }
+  }
+  /**
+   * `n` uses of slot `s` kept to fold and added to the change told, as many as the tally's rule places on the save held
+   * and what waits, so the page and the home move the slot alike, and a use at 200 is told as none.
+   * @param {any} h @param {any} o @param {string} s @param {number} n @param {Record<string, number>} u
+   */
+  _placeUses(h, o, s, n, u) {
+    const sheet = this._sheetOf(h);
+    const i = Number(s);
+    const have = (Number.isFinite(sheet.uses[i]) ? sheet.uses[i] : 0) + (o.pend[s] ?? 0);
+    const placed = usesAfter(have, n, Number.isFinite(sheet.skills[i]) ? sheet.skills[i] : 0, sheet.mastered.includes(i)) - have;
+    if (placed <= 0) return;
+    o.pend[s] = (o.pend[s] ?? 0) + placed;
+    u[s] = (u[s] ?? 0) + placed;
+  }
+  /** A change numbered and kept to tell again (homeChange.js), the oldest let go past TOLD_MAX. @param {any} o @param {any} ch */
+  _change(o, ch) {
+    const c = { n: ++o.tn, ...ch };
+    o.tl.push(c);
+    if (o.tl.length > TOLD_MAX) o.tl.splice(0, o.tl.length - TOLD_MAX);
+    return c;
+  }
+  /**
+   * The page holds every change up to `ca`: they are told no more. A page ahead of the home applied changes a stop lost
+   * before the copy was stored, so the next change is numbered past them. @param {any} h @param {unknown} ca
+   */
+  _heard(h, ca) {
+    const o = h.owned;
+    if (!o || !Number.isSafeInteger(ca) || /** @type {number} */ (ca) < 0) return;
+    const n = /** @type {number} */ (ca);
+    if (n > o.tn && n - o.tn <= CA_AHEAD_MAX) o.tn = n;
+    o.tl = o.tl.filter((/** @type {any} */ c) => c.n > n);
+  }
+  /**
+   * The save as a fold writes it: the uses heard for the server's slots placed by the tally's rule, and the held clock
+   * with the producers' sequences and the changes told. Null when neither moved, or with `whole` when the clock did not
+   * either. @param {any} h @param {boolean} [whole]
+   */
+  _folded(h, whole = false) {
+    const o = h.owned;
+    if (!o || typeof h.save !== 'string') return null;
+    const held = clockOf(h.heldClock, o);
+    const pend = Object.keys(o.pend).length ? o.pend : null;
+    // with nothing waiting, the clock the sheet read off the save says whether there is a fold at all
+    const kept = this._sheetOf(h).held;
+    const was = heldOf(kept);
+    const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
+    if (!pend && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
+    const save = parsed(h.save);
+    if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+    const pupil = this._pupil(o);
+    const pr = pend ? practiceSpent(held.pr ?? null, pend, this._sheetOf(h), held.seconds * 1000, { pupil }) : null;
+    if (pr) held.pr = pr;
+    const next = pend ? applyChange(save, { u: pend }, SERVER_SKILL_SLOTS).save : save;
+    return { held, save: { ...next, held } };
+  }
+  /**
+   * A fold: what `_folded` writes, made the save held, and the uses it took no longer pending. The caller keeps the save
+   * before the copy, so a stop between them finds the uses in the save once (ownedSequenced). @param {any} h
+   * @param {boolean} [whole]
+   */
+  _fold(h, whole = false) {
+    const f = this._folded(h, whole);
+    if (!f) return false;
+    h.heldClock = f.held;
+    h.save = JSON.stringify(f.save);
+    this._sheetSet(h.save, f.save);
+    h.owned.pend = {};
+    h.dirty = true;
+    h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+    return true;
+  }
+  /** A fold, kept: the save first, then the copy. @param {any} h */
+  async _foldKept(h) {
+    if (!this._fold(h)) return false;
+    await this._keep(true);
+    await this._keepOwn();
+    return true;
+  }
+  /** The save the game server reads: the save held with the uses that wait, read without a write. @param {any} h */
+  _recordText(h) {
+    const o = h.owned;
+    if (!o || !Object.keys(o.pend).length) return h.save;
+    const save = parsed(h.save);
+    if (!save || typeof save !== 'object' || Array.isArray(save)) return h.save;
+    return JSON.stringify(applyChange(save, { u: o.pend }, SERVER_SKILL_SLOTS).save);
   }
 
   /** The server's fields of the save held. @param {any} h */
@@ -361,6 +584,49 @@ export class Character {
     console.log(now ? `fields: ${h.id} kept ${now}` : `fields: ${h.id} agrees again`);
     h.keptSaid = now;
     return true;
+  }
+
+  /**
+   * The held clock run to `now`, and the instant it counts to: each second a live socket holds the character, and with
+   * none, up to `heldTo`, the end of the wait for a reconnect after a drop. Time no socket held is never counted.
+   * @param {any} h @param {number} [now] @param {boolean} [live]
+   */
+  _heldNow(h, now = Date.now(), live = this._live()) {
+    const from = h.heldAt ?? now;
+    const to = live ? now : Math.max(from, Math.min(now, h.heldTo ?? from));
+    const s = Math.floor((to - from) / 1000);
+    return { clock: heldTicked(heldOf(h.heldClock) ?? newHeld(), s), at: to < now ? now : from + s * 1000 };
+  }
+  /** The held clock run to `now` and kept on the record. @param {any} h @param {number} [now] @param {boolean} [live] */
+  _heldFold(h, now = Date.now(), live = this._live()) {
+    const { clock, at } = this._heldNow(h, now, live);
+    h.heldClock = clock;
+    h.heldAt = at;
+  }
+  /**
+   * Before a let-go's commit: the held clock run to now and written into the save, since the last checkpoint's save
+   * holds only the time to that checkpoint, and the uses heard folded with it. A save no page stamped is left as it
+   * stands: the page's next hello finds such a save by its sequence, which this commit would move, and what it did not
+   * fold waits for the next checkout (_park). Answers whether the save changed; the caller keeps it, then the copy.
+   * @param {any} h
+   */
+  _heldOut(h) {
+    this._heldFold(h);
+    const save = parsed(h.save);
+    if (h.dead || !save || typeof save !== 'object' || Array.isArray(save)) return false;
+    if (typeof save[HOME_STAMP_FIELD] !== 'string') return false;
+    if (h.owned) return this._fold(h, true);
+    if (sameValue(save.held, h.heldClock)) return false;
+    h.save = JSON.stringify({ ...save, held: h.heldClock });
+    h.dirty = true;
+    h.due ??= Date.now();
+    return true;
+  }
+  /** The held waits an answer tells (`w`, real seconds), the open ones left out. @param {any} h */
+  _told(h) {
+    if (!h) return {};
+    const w = Object.entries(heldWaits(this._heldNow(h).clock)).filter(([, s]) => s > 0);
+    return w.length ? { w: Object.fromEntries(w) } : {};
   }
 
   /** @param {() => Promise<unknown>} fn */
@@ -390,12 +656,21 @@ export class Character {
     this.held = { ...rec, save: whole ? parts.join('') || null : null, dirty: whole && rec.dirty, unsure, out: false, going: false };
     // a copy that will not come back is read again off the save the home holds, which the page last sent
     const owned = await this.state.storage.get(OWN_KEY);
-    this.held.owned = ownedValid(owned) ? owned : whole ? ownedOf(this.held.save) : null;
+    this.held.owned = ownedValid(owned) ? ownedSequenced(owned, this.held.save) : whole ? ownedOf(this.held.save) : null;
+    // late uses beside a held character were taken at its checkout, and a stop came before they were let go
+    await this.state.storage.delete(LATE_KEY);
     // a lend cut off before it answered: the page asks again
     if (this.held.lent?.until == null) this.held.lent = null;
     // a restart takes the sockets with it, and no close comes: with none left that said hello, the wait starts now
     if (this.held.linger == null && !this._live()) {
       this.held.linger = now + HOME_LINGER_MS;
+      // how long a socket held it before the stop is not known, so none of that time is held, only a drop's wait. The
+      // pace gets the time since the last fold back as room, at most a checkpoint's period and the wait
+      const lost = this.held.heldAt == null ? 0 : Math.min(now - this.held.heldAt, RESTART_ROOM_MS);
+      const clock = heldOf(this.held.heldClock);
+      if (clock?.pr && lost > 0) this.held.heldClock = { ...clock, pr: practiceLost(clock.pr, lost) };
+      this.held.heldAt = now;
+      this.held.heldTo = this.held.linger;
       await this._keep();
       await this._arm();
     }
@@ -497,6 +772,9 @@ export class Character {
       await this._ready();
       const h = this.held;
       if (!h || this._live(ws)) return;
+      // the socket that held it counts to its drop, and the wait for a reconnect from there
+      this._heldFold(h, Date.now(), saidHello(ws));
+      if (saidHello(ws)) h.heldTo = Date.now() + HOME_LINGER_MS;
       h.linger ??= Date.now() + HOME_LINGER_MS;
       await this._keep();
       await this._arm();
@@ -513,6 +791,13 @@ export class Character {
     const now = Date.now();
     if (h.lent?.until != null && h.lent.until <= now) await this._takeBack(h);
     const letGo = h.linger != null && h.linger <= now && !h.lent;
+    // the held time to the end of the wait goes with the let-go's commit, and the uses heard
+    if (letGo)
+      await this._serial(async () => {
+        if (this.held !== h || !this._heldOut(h)) return;
+        await this._keep(true);
+        await this._keepOwn();
+      });
     // letting go commits first: a change waiting for later goes now, unless the vault was away and its retry is due later
     if (letGo && h.dirty && !h.stuck && !this.retryMs) h.due = Math.min(h.due ?? now, now);
     if (h.dirty && !h.stuck && h.due != null && h.due <= now) await this._flush();
@@ -559,10 +844,28 @@ export class Character {
         parts: 0,
         owned: ownedOf(save),
         door: typeof out.door === 'string' ? out.door : null,
+        // a checkout keeps the held clock the save carries, and one that finds none starts it
+        heldClock: heldOf(parsed(save)?.held) ?? newHeld(),
+        heldAt: null,
+        heldTo: null,
       };
+      // the uses heard while no character was held go in before the page reads the save
+      const late = await this._takeLate(this.held);
+      if (late) this._fold(this.held);
       await this._keep(true);
       await this._keepOwn();
+      if (late) await this.state.storage.delete(LATE_KEY);
     }
+    const o = this.held.owned;
+    // the save the page plays holds every change told, so what waits is folded first
+    if (o) {
+      this._heard(this.held, m.ca);
+      await this._foldKept(this.held);
+    }
+    this._heldFold(this.held);
+    // a pace starts where the clock stands, so held time before it is no practice's
+    const clock = heldOf(this.held.heldClock) ?? newHeld();
+    if (!clock.pr) this.held.heldClock = { ...clock, pr: newPractice(clock.seconds * 1000) };
     // the newest socket holds the character, as the newest tab holds a lease; the one it replaces says nothing more
     for (const other of this._sockets()) {
       if (other === ws) continue;
@@ -571,11 +874,96 @@ export class Character {
     }
     ws.serializeAttachment({ ...at, hello: true, bye: false });
     this.held.linger = null;
+    this.held.heldTo = null;
     await this._keep();
     const h = this.held;
-    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null };
+    // the page's waits start from the home's, so a night it sleeps before its first checkpoint is one the home takes
+    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...this._told(h) };
     for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
+    // a page that plays the character already hears again each change told after the last it applied
+    if (o && Number.isSafeInteger(m.ca)) this._tellAgain(ws, o, m.ca);
     await this._arm();
+  }
+
+  /**
+   * Each change told after `ca` sent again, in order. When the home keeps them no more, the page is told to skip to
+   * the last, and its next checkpoint puts its values right. @param {any} ws @param {any} o @param {number} ca
+   */
+  _tellAgain(ws, o, ca) {
+    if (ca >= o.tn) return;
+    const after = o.tl.filter((/** @type {any} */ c) => c.n > ca);
+    if (after[0]?.n === ca + 1) for (const c of after) this._tellOne(ws, { t: 'own', ...c });
+    else this._tellOne(ws, { t: 'own', n: o.tn, all: true });
+  }
+
+  /**
+   * At a checkout: the uses heard while no character was held, past the sequence the save holds for their producer,
+   * applied as the events would have been, and what the last let-go parked (_park). They are told as one change.
+   * Answers whether any waited, so the caller drops them once the save that holds them is kept. @param {any} h
+   */
+  async _takeLate(h) {
+    const late = await this.state.storage.get(LATE_KEY);
+    const o = h.owned;
+    if (!late || typeof late !== 'object' || !o) return false;
+    for (const [p, n] of Object.entries(late.at ?? {}))
+      if (GS_EV_PRODUCER_RE.test(p) && Number.isSafeInteger(n) && n > (o.at[p] ?? 0)) o.at[p] = n;
+    /** @type {Record<string, number>} */
+    const u = {};
+    // what the last let-go parked was weighed then, on the save the vault now holds
+    if (usesValid(late.pend))
+      for (const [s, n] of Object.entries(late.pend)) if (SERVER_SKILL_SLOTS.includes(Number(s))) this._placeUses(h, o, s, n, u);
+    for (const [p, list] of Object.entries(late.evs ?? {})) {
+      if (!GS_EV_PRODUCER_RE.test(p) || !Array.isArray(list)) continue;
+      const last = o.at[p] ?? 0;
+      const fresh = list.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.k === 'use' && ev.s > last).sort((a, b) => a.s - b.s);
+      for (const ev of fresh) {
+        if (seatEventTakes(o, ev)) {
+          applyOwn(o.own, ev);
+          this._pendUses(h, o, ev, u);
+        }
+        o.n.use++;
+      }
+      if (fresh.length) o.at[p] = fresh[fresh.length - 1].s;
+    }
+    if (Object.keys(u).length) this._change(o, { u });
+    return true;
+  }
+  /**
+   * Uses for a character the home does not hold: kept by producer and sequence, the newest LATE_EVS_MAX of each, for
+   * the next checkout. Only the uses of the home's own character are kept. @param {string} producer @param {any[]} evs
+   * @param {string | null} id
+   */
+  async _keepLate(producer, evs, id) {
+    const mine = id ? evs.filter((ev) => gsEvValid(ev) && ev.ci === id && ev.k === 'use') : [];
+    if (!mine.length) return { ok: true, held: false, applied: 0 };
+    const st = this.state.storage;
+    const late = (await st.get(LATE_KEY)) ?? {};
+    const by = { ...(late.evs ?? {}) };
+    if (!(producer in by) && Object.keys(by).length >= LATE_PRODUCERS_MAX) return { ok: true, held: false, applied: 0 };
+    const seqs = new Map((Array.isArray(by[producer]) ? by[producer] : []).map((/** @type {any} */ ev) => [ev.s, ev]));
+    for (const ev of mine) seqs.set(ev.s, ev);
+    by[producer] = [...seqs.values()].sort((a, b) => a.s - b.s).slice(-LATE_EVS_MAX);
+    await st.put(LATE_KEY, { ...late, evs: by });
+    return { ok: true, held: false, late: mine.length, applied: 0 };
+  }
+  /**
+   * The home empties: the uses no fold took, and the producers' sequences past the save's, wait for the next checkout
+   * (_takeLate), so a let-go neither loses nor repeats one. Answers whether they wait. @param {any} h
+   */
+  async _park(h) {
+    const o = h?.owned;
+    if (!o) return false;
+    const pend = Object.keys(o.pend).length ? o.pend : null;
+    const folded = heldOf(h.heldClock)?.at ?? {};
+    if (!pend && Object.keys(o.at).every((p) => o.at[p] === folded[p])) return false;
+    const st = this.state.storage;
+    const late = (await st.get(LATE_KEY)) ?? {};
+    const parked = { ...(usesValid(late.pend) ? late.pend : {}) };
+    for (const [s, n] of Object.entries(pend ?? {})) parked[s] = (parked[s] ?? 0) + n;
+    const at = { ...(late.at ?? {}) };
+    for (const [p, n] of Object.entries(o.at)) if (!(at[p] >= n)) at[p] = n;
+    await st.put(LATE_KEY, { ...late, pend: parked, at });
+    return true;
   }
 
   /**
@@ -605,7 +993,7 @@ export class Character {
     // fields alone, the page's left out as empty
     if (!r.ok && !judgeAway(r.why)) {
       console.log(`fields: ${id} boot: ${r.why}, asked again without the page's fields`);
-      r = await askJudge(this.env, id, BOOT_KIND, {}, JSON.stringify(serverFieldsOf(save)));
+      r = await askJudge(this.env, id, BOOT_KIND, {}, JSON.stringify(serverFieldsOf(save, { slots: false })));
       // refused again, the record itself is unreadable, so it is never played as the vault holds it
       if (!r.ok && !judgeAway(r.why)) {
         console.log(`fields: ${id} boot refused: ${r.why}`);
@@ -664,29 +1052,34 @@ export class Character {
     if (m?.t === 'ev') {
       if (typeof m.p !== 'string' || !GS_EV_PRODUCER_RE.test(m.p) || !Array.isArray(m.evs)) return json({ error: 'body' }, 400);
       if (m.h != null && !gsEvMarkValid(m.h)) return json({ error: 'body' }, 400);
-      return json(await this._events(m.p, m.evs, m.h ?? null));
+      return json(await this._events(m.p, m.evs, m.h ?? null, charHomeIdOf(new URL(request.url).pathname)));
     }
     if (m?.t === 'rec') {
       if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
-      return json(await this._record(m.player, typeof m.rev === 'string' ? m.rev : null));
+      const seat = seatNonceOk(m.seat) && Number.isSafeInteger(m.at) ? { n: m.seat, at: m.at } : null;
+      return json(await this._record(m.player, typeof m.rev === 'string' ? m.rev : null, seat));
+    }
+    if (m?.t === 'rel') {
+      if (!Array.isArray(m.evs)) return json({ error: 'body' }, 400);
+      return json(await this._relayed(m.evs));
     }
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
   }
 
   /**
-   * The game server's events for this character, from the relay's door: each past the last sequence applied from its
-   * producer goes into the owned copy once, and to the sockets that asked (`own`). A feed that sends its mark holds each
-   * event until the home stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each
-   * time. A home back from storage behind the mark applies nothing and answers `gap`, and the feed sends again. With no
-   * character held the events are spent. Answers `{ ok, applied }`, and with a mark the copy's `life`, `at` and `kept`.
-   * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark]
+   * The game server's events for this character, from the relay: each past its producer's last sequence goes into the
+   * owned copy once, and to the sockets that asked (`own`). A feed that sends its mark holds each event until the home
+   * stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each time. A home back from
+   * storage behind the mark applies nothing and answers `gap`, and the feed sends again. With no character held, its
+   * uses wait for a checkout (_keepLate). Answers `{ ok, applied }`, and with a mark the copy's `life`, `at`, `kept`.
+   * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark] @param {string | null} [id]
    */
-  _events(producer, evs, mark = null) {
+  _events(producer, evs, mark = null, id = null) {
     return this._serial(async () => {
       await this._ready();
       const h = this.held;
-      if (!h?.owned) return { ok: true, held: false, applied: 0 };
+      if (!h?.owned) return this._keepLate(producer, evs, id);
       const o = h.owned;
       // the sequences as the copy was last stored or read: only this method moves them between
       if (this.ownKept?.o !== o) this.ownKept = { o, at: { ...o.at } };
@@ -697,11 +1090,19 @@ export class Character {
       const named = !!mark && !o.life;
       if (named) o.life = lifeOf();
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
+      /** @type {Record<string, number>} */
+      const u = {};
+      this._readNow(h);
       for (const ev of fresh) {
-        applyOwn(o.own, ev);
+        // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
+        if (seatEventTakes(o, ev)) {
+          applyOwn(o.own, ev, undefined, o.read);
+          if (ev.k === 'use') this._pendUses(h, o, ev, u);
+        }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      const told = Object.keys(u).length ? this._change(o, { u }) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
@@ -709,8 +1110,26 @@ export class Character {
         this.ownKept = { o, at: { ...o.at } };
       }
       if (fresh.length) this._tellOwn(fresh);
-      return { ok: true, applied: fresh.length, ...where() };
+      if (told) this._tell({ t: 'own', ...told });
+      // the seat that plays the copy reads the record again once its read moved (src/net/realm/ownRead.js)
+      const rr = o.read?.rr && o.seat ? { rr: o.seat.n } : {};
+      // a copy that holds no pupil state says so, and its seat has the relay tell it again (seatKin.js)
+      return { ok: true, applied: fresh.length, ...where(), ...rr, ...(o.pupil ? {} : { pupil: false }) };
     });
+  }
+
+  /**
+   * The owned copy's read moved to the save the home holds now (src/net/realm/ownRead.js), read once a save. A copy
+   * with none takes the save's as loose and asks its seat to read: that seat may stand on another save.
+   * @param {any} h
+   */
+  _readNow(h) {
+    const o = h?.owned;
+    if (!o || typeof h.save !== 'string' || (this.readAt?.o === o && this.readAt.text === h.save)) return;
+    const now = ownReadOf(ownOf(parsed(h.save)));
+    if (o.read) ownReadMoved(o.read, now);
+    else o.read = { ...now, rr: true, loose: true };
+    this.readAt = { o, text: h.save };
   }
   /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
   _tellOwn(fresh) {
@@ -726,18 +1145,52 @@ export class Character {
    * The record the game server reads for a seat: the save this home holds for `player`, named by its revision, and the
    * save itself unless the game server holds that revision. `seq` is the vault's sequence the save stands on. None
    * while an act is lent, since the vault's record is then the newer, nor while the character goes: the game server
-   * then reads the vault's. Read outside the queue, so a checkout or a commit never holds a seat's welcome.
-   * @param {string} player @param {string | null} rev
+   * then reads the vault's. Read outside the queue, so a checkout or a commit never holds a seat's welcome. The seat that
+   * reads (`seat`, src/net/realm/ownSeats.js) is the one whose uses fold from now, lent or not, and the answer names it.
+   * @param {string} player @param {string | null} rev @param {{ n: string, at: number } | null} [seat]
    */
-  async _record(player, rev) {
+  async _record(player, rev, seat = null) {
     await this._ready();
     const h = this.held;
-    const text = h?.save;
+    const named = !!seat && !!h?.owned && h.player === player;
+    if (named && seatRead(h.owned, seat.n, seat.at)) await this._keepOwn();
+    const text = h ? this._recordText(h) : null;
     if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
+    // the seat reads the save held now, so each move of its read stands from this read's time
+    if (named) {
+      this._readNow(h);
+      ownReadSeen(h.owned.read, seat.at);
+    }
     const seq = h.seq;
     if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
     const now = this.rev.rev;
-    return now === rev ? { held: true, seq, rev: now } : { held: true, seq, rev: now, save: text };
+    const reader = named ? { seat: seat.n } : {};
+    return now === rev ? { held: true, seq, rev: now, ...reader } : { held: true, seq, rev: now, save: text, ...reader };
+  }
+
+  /**
+   * The relay's own events for this character: the uses its referees counted (`r`) and the pupil state it verified. The
+   * relay sends each once, so they take no sequence. A pupil state the copy holds already is not stored again. Answers
+   * `{ ok, applied }`.
+   * @param {any[]} evs
+   */
+  _relayed(evs) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h?.owned) return { ok: true, held: false, applied: 0 };
+      const o = h.owned;
+      let applied = 0;
+      for (const ev of evs.slice(0, RELAY_EVS_MAX)) {
+        if (!ownEventValid(ev) || ev.ci !== h.id || !(ev.k === 'pupil' || (ev.k === 'use' && ev.r === 1))) continue;
+        if (ev.k === 'pupil' && pupilHeld(o, ev)) continue;
+        if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
+        o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
+        applied++;
+      }
+      if (applied) await this._keepOwn();
+      return { ok: true, applied };
+    });
   }
 
   /**
@@ -798,6 +1251,10 @@ export class Character {
       if (h.player !== player) return { ok: false, why: 'player' };
       if (h.lent) return { ok: false, why: 'lent' };
       h.going = true;
+      if (this._heldOut(h)) {
+        await this._keep(true);
+        await this._keepOwn();
+      }
       if (h.dirty && !h.stuck) h.due = Date.now();
       return { h };
     });
@@ -841,23 +1298,93 @@ export class Character {
     if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });
     const paged = parsed(text);
     if (!paged || typeof paged !== 'object' || Array.isArray(paged)) return this._tellOne(ws, { t: 'no', why: 'save', n: m.n });
-    const merged = mergeServerFields(this._fieldsOf(h), paged);
+    const now = Date.now();
+    this._heldFold(h, now, true);
+    const caught = this._caught(h, paged, m.ca);
+    const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
+    const merged = mergeServerFields(fields, paged, { now, held: h.heldClock });
+    h.heldClock = merged.held;
     const save = merged.save;
-    h.save = save === paged ? text : JSON.stringify(save);
+    h.save = save === paged && !caught.moved ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
+    this._sheetSet(h.save, save);
     this._keptSaid(h, merged.kept);
     // the tile's level, class and race are the kept save's, so the vault's row never takes the page's word for them
     if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);
     h.print = printOf(save, h.summary);
-    if (this._measure(h, save)) await this._keepOwn();
+    const measured = this._measure(h, save);
     const due = Date.now() + (h.print !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
     h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
     h.dirty = true;
     h.stuck = null;
     await this._keep(true);
+    // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
+    if (measured) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
-    this._tellOne(ws, { t: 'ckd', n: m.n, ...told });
+    this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     await this._arm();
+  }
+
+  /**
+   * A checkpoint's save caught up with the home: it holds each change the page applied, up to its `ca`, and the changes
+   * told after are placed in it as the page will place them. Its practice is taken within the pace. Where its uses of a
+   * server slot still differ from the home's, the difference is a change of its own (`own`), told with the answer, so
+   * what the page practised since its save stands. So the save holds the home's uses, and none waits any more. The held
+   * clock takes the sequences. A slot that holds no count is set by the merge. Answers whether the save moved, the change, and the uses held.
+   * @param {any} h @param {any} paged @param {unknown} ca
+   */
+  _caught(h, paged, ca) {
+    const o = h.owned;
+    if (!o) return { moved: false, own: null, uses: null };
+    // a page that names none is a build from before the changes, which applied none of them
+    const from = Number.isSafeInteger(ca) ? /** @type {number} */ (ca) : o.tn;
+    const after = changesAfter(o.tl, from);
+    for (const c of after) placeChange(paged, c, SERVER_SKILL_SLOTS);
+    this._heard(h, from);
+    this._practised(h, o, paged);
+    const uses = this._usesHeld(h);
+    const list = Array.isArray(paged.skillUses) ? paged.skillUses : [];
+    /** @type {Record<string, number>} */
+    const d = {};
+    for (const i of SERVER_SKILL_SLOTS) {
+      const page = list[i] ?? 0;
+      const n = uses[i] - page;
+      if (Number.isSafeInteger(page) && page >= 0 && n !== 0 && Math.abs(n) <= CHANGE_MOST) d[i] = n;
+    }
+    o.pend = {};
+    const own = Object.keys(d).length ? this._change(o, { d }) : null;
+    if (own) placeChange(paged, own, SERVER_SKILL_SLOTS);
+    h.heldClock = clockOf(h.heldClock, o);
+    return { moved: after.length > 0 || own != null, own, uses };
+  }
+
+  /**
+   * The page's practice taken as far as the pace allows (practicePace.js), once the game server's uses that wait have
+   * spent theirs, and placed to fold with them. A pupil the relay vouched for goes at the pupil's pace.
+   * @param {any} h @param {any} o @param {any} paged
+   */
+  _practised(h, o, paged) {
+    const sheet = this._sheetOf(h);
+    const held = heldOf(h.heldClock) ?? newHeld();
+    const t = held.seconds * 1000;
+    const pupil = this._pupil(o);
+    const spent = practiceSpent(held.pr ?? newPractice(t), o.pend, sheet, t, { pupil });
+    const { p, take } = practiceClaim(spent, paged.practice, t, sheet, { pupil });
+    h.heldClock = { ...held, pr: p };
+    for (const [s, n] of Object.entries(take)) this._placeUses(h, o, s, n, {});
+  }
+
+  /**
+   * The level of the mentor the relay says stands by this pupil (ownSeats.js `o.pupil`), else 0. The relay writes the
+   * state as it changes, and a seat's leave frees it. @param {any} o
+   */
+  _mentor(o) {
+    const p = o?.pupil;
+    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;
+  }
+  /** Whether a mentor stands by this pupil now. @param {any} o */
+  _pupil(o) {
+    return this._mentor(o) > 0;
   }
 
   /**
@@ -872,13 +1399,16 @@ export class Character {
     const mark = typeof m.m === 'string' && ACT_MARK_RE.test(m.m) ? m.m : null;
     const said = mark ? { m: mark } : {};
     const no = (/** @type {string} */ why) => {
-      this._tellOne(ws, { t: 'did', n, ...said, ok: false, why });
+      // the waits are the player's: a socket that never said hello hears none
+      this._tellOne(ws, { t: 'did', n, ...said, ok: false, why, ...(saidHello(ws) ? this._told(this.held) : {}) });
       return null;
     };
     // after the judge, the answer goes to the socket that asked and, with the page's mark, to the one that holds the
-    // character now: a page back on a new socket while the judge ran hears it there
+    // character now: a page back on a new socket while the judge ran hears it there, with the held waits
     const tell = (/** @type {any} */ msg) => {
-      for (const o of new Set([ws, ...(mark ? this._sockets().filter(saidHello) : [])])) this._tellOne(o, msg);
+      for (const o of new Set([ws, ...(mark ? this._sockets().filter(saidHello) : [])])) {
+        this._tellOne(o, saidHello(o) ? { ...msg, ...this._told(this.held) } : msg);
+      }
       return null;
     };
     const job = await this._serial(async () => {
@@ -889,14 +1419,32 @@ export class Character {
       if (h.lent || h.dead || typeof h.save !== 'string') return no('held');
       if (h.going) return no('leaving');
       if (this.acting != null || !this.acts.take()) return no('busy');
+      // the judge reads every use the home heard
+      await this._foldKept(h);
+      // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
+      this._heldFold(h);
+      const held = heldOf(h.heldClock) ?? newHeld();
+      if (!heldGateOpen(held, m.k)) {
+        // the first raise the clock refuses is owed: the next one kept passes on these uses first
+        if (HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (m.k)] === 'raise' && !held.ro) {
+          h.heldClock = { ...held, ro: this._usesHeld(h).map((v) => Math.max(0, Math.floor(Number(v) || 0))) };
+          await this._keep();
+        }
+        return no('soon');
+      }
+      const a = await actArgs(this.env, h.id, m.k, m.a, {
+        ts: held.ts ?? 0,
+        owed: held.ro ?? null,
+        mentor: this._mentor(h.owned),
+      });
       this.acting = { n, m: mark };
-      return { h, text: h.save };
+      return { h, text: h.save, a };
     });
     if (!job) return;
     /** @type {Awaited<ReturnType<typeof askJudge>>} */
     let r = { ok: false, why: 'judge' };
     try {
-      r = await askJudge(this.env, job.h.id, m.k, m.a ?? {}, job.text);
+      r = await askJudge(this.env, job.h.id, m.k, job.a, job.text);
     } catch (err) {
       console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);
     }
@@ -909,11 +1457,17 @@ export class Character {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });
         }
+        const slotted = Object.keys(r.set).some(slotField);
+        // the uses heard while the judge ran go in first, in the order the page places them
+        const folded = slotted && this._fold(h);
         const save = parsed(h.save);
         if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
-        const next = withServerSet(save, r.set);
+        const judged = slotted ? parsed(job.text) : null;
+        const { next, set, own } = this._actWrite(h, save, judged, r.set);
+        if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
+        this._sheetSet(h.save, next);
         // an act can move the level, and a tile that claims another level than the save is a law finding at the vault
         h.summary = summaryOwned(h.summary, next);
         h.print = printOf(next, h.summary);
@@ -921,16 +1475,35 @@ export class Character {
         h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
         h.dirty = true;
         h.stuck = null;
+        const told = { set, ...(own ? { own } : {}) };
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
-        if (mark) h.did = { n, m: mark, set: r.set };
+        if (mark) h.did = { n, m: mark, ...told };
         await this._keep(true);
+        if (folded || own) await this._keepOwn();
         console.log(`acts: ${h.id} ${m.k} done`);
-        tell({ t: 'did', n, ...said, ok: true, set: r.set });
+        tell({ t: 'did', n, ...said, ok: true, ...told });
         await this._arm();
       } finally {
         this.acting = null;
       }
     });
+  }
+
+  /**
+   * The held clock after act `k` the judge kept, run to now: a gate's mark stamped, and the pace of each skill whose
+   * uses the act spent (a raise, a mastery) spent up to now, so practice held back past it counts only the time after.
+   * @param {any} h @param {string} k @param {any} judged the save the judge read @param {Record<string, unknown>} set
+   */
+  _heldMarked(h, k, judged, set) {
+    this._heldFold(h);
+    let held = heldActed(heldOf(h.heldClock) ?? newHeld(), k);
+    const was = Array.isArray(judged?.skillUses) ? judged.skillUses : [];
+    const now = Array.isArray(set.skillUses) ? set.skillUses : null;
+    const spent = now ? now.flatMap((v, i) => (Number(v) < Number(was[i] ?? 0) ? [i] : [])) : [];
+    const pr = practiceRaised(held.pr ?? null, spent, held.seconds * 1000);
+    if (pr) held = { ...held, pr };
+    h.heldClock = held;
+    return held;
   }
 
   /**
@@ -948,8 +1521,33 @@ export class Character {
     if (this.acting?.n === n && this.acting.m === mark) return;
     ws.serializeAttachment({ ...at, lastN: n });
     const d = this.held.did;
-    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set });
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set, ...(d.own ? { own: d.own } : {}) });
     else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
+  }
+
+  /**
+   * The judge's `set` written into `save`, the save as it now stands. Its skill slots go as the act moved them from
+   * `judged`, the save the judge read (saveOwners.js withActSlots), and its uses as a numbered change, told as `own`.
+   * A home with no copy to number it, or a shift past a change's bound, writes the uses whole and tells them in the set.
+   * @param {any} h @param {Record<string, unknown>} save @param {any} judged @param {Record<string, unknown>} r
+   */
+  _actWrite(h, save, judged, r) {
+    if (!judged) return { next: withServerSet(save, r), set: r, own: null };
+    const w = withActSlots(save, judged, r);
+    /** @type {Record<string, unknown>} */
+    const set = { ...w.rest, ...w.told };
+    let next = w.save;
+    let own = null;
+    if (Object.keys(w.d).length && h.owned && shiftsValid(w.d)) {
+      own = this._change(h.owned, { d: w.d });
+      next = applyChange(next, own).save;
+      h.heldClock = clockOf(h.heldClock, h.owned);
+      next.held = h.heldClock;
+    } else if (Object.keys(w.d).length) {
+      next.skillUses = r.skillUses;
+      set.skillUses = r.skillUses;
+    }
+    return { next: withServerSet(next, w.rest), set, own };
   }
 
   /**
@@ -970,6 +1568,8 @@ export class Character {
   async _bye(/** @type {any} */ ws) {
     const at = ws.deserializeAttachment();
     if (!this.held || !at?.hello) return;
+    // the socket held it to the bye: counted now, since with its hello gone no later count can know it
+    this._heldFold(this.held, Date.now(), true);
     // the leaving socket hears the last commit and the bye, but holds the character no more
     ws.serializeAttachment({ ...at, hello: false, bye: true });
     this.held.linger = Date.now();
@@ -988,6 +1588,8 @@ export class Character {
     const go = await this._serial(async () => {
       const h = this.held;
       if (!h?.dirty || h.save == null) return null;
+      // the uses that wait go with it
+      await this._foldKept(h);
       // kept before it goes: a home that stops while it is out cannot know whether it landed
       h.out = true;
       await this._keep();
@@ -1020,6 +1622,8 @@ export class Character {
         if (h.lent.n === m.n && h.lent.until != null) return void this._lent(ws, h);
         return this._refuse(ws, 'busy', m.n);
       }
+      // the commit before the lend carries the uses that wait, so the record the act reads holds them
+      await this._foldKept(h);
       h.lent = { n: m.n, until: null };
       if (h.dirty && !h.stuck) h.due = Date.now();
       return h;
@@ -1195,16 +1799,24 @@ export class Character {
   }
 
   async _empty() {
-    const o = this.held?.owned;
+    const h = this.held;
+    const o = h?.owned;
     if (o?.measured) {
       const n = o.n.loot + o.n.use + o.n.kill + o.n.death;
       const what = `loot ${o.n.loot}, use ${o.n.use}, kill ${o.n.kill}, death ${o.n.death}`;
-      console.log(`own: ${this.held.id} left after ${n} events from the game server (${what}), ${Object.keys(o.said).length} differences open`);
+      console.log(`own: ${h.id} left after ${n} events from the game server (${what}), ${Object.keys(o.said).length} differences open`);
     }
+    const parked = h ? await this._park(h) : false;
     this.held = null;
     this.retryMs = 0;
-    await this.state.storage.deleteAll();
-    await this.state.storage.deleteAlarm();
+    const st = this.state.storage;
+    // the late uses stay for the next checkout, and every other key goes
+    if (!parked) await st.deleteAll();
+    else {
+      const keys = [META, OWN_KEY, ...Array.from({ length: h.parts ?? 0 }, (_, i) => partKey(h.gen ?? 0, i))];
+      for (let i = 0; i < keys.length; i += STORE_KEYS_MAX) await st.delete(keys.slice(i, i + STORE_KEYS_MAX));
+    }
+    await st.deleteAlarm();
   }
 
   _sockets() {

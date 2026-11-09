@@ -8,10 +8,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
-import { Character, gsEvDoor, _resetHomeKey } from '../../server/src/characterHome.js';
-import { framesOf } from '../../src/net/realm/charHome.js';
+import { Character, gsEvDoor, gsRecDoor, askHome, _resetHomeKey, RELAY_EVS_MAX } from '../../server/src/characterHome.js';
+import { framesOf, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
+import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
+import { importGsPassKey } from '../../src/net/gsPass.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { standService } from '../accountDb.mjs';
 import { createHomeFeed } from '../../game-server/src/homeFeed.js';
@@ -26,6 +28,8 @@ import { ownDigestOf } from '../../tools/ownDigest.mjs';
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-event-pins';
 const P = '0011223344556677';
+/** GS_PASS_KEY, which seals the game server's record reads. */
+const PASS_KEY = 'ab'.repeat(32);
 const realNow = Date.now;
 let skew = 0;
 Date.now = () => realNow() + skew;
@@ -89,6 +93,7 @@ async function stood() {
     CHAR_HOME: 'on',
     VAULT_KEY: KEY,
     IDENTITY_PUBLIC_KEY: pub,
+    GS_PASS_KEY: PASS_KEY,
     GS_GRANT_PUBLIC_KEY: Buffer.from(new Uint8Array(await subtle.exportKey('raw', gs.publicKey))).toString('base64url'),
     GS_GRANT_AUDIENCE: 'beta',
     ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) },
@@ -380,6 +385,100 @@ test('home events: the game server\'s home feed reaches the door, and what a res
   assert.equal(home.held.owned.own.skills.uses[SKILLS.Running], uses);
 });
 
+test('home events: two seats in two rooms - only the seat that read the record last earns, and the one before keeps what it sent before that read', async () => {
+  const { env, player, seat, post } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home, state } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const SEAT_B = '00000000000000bb';
+  const key = await importGsPassKey(PASS_KEY);
+  // the game server's clock, half a minute back, so each sealed read stands within GS_REC_STALE_MS
+  const T = Date.now() - 30_000;
+  const read = async (n, at) => {
+    const f = { ci: a.character, s: home.held.player, seat: n, at: T + at };
+    const headers = { [GS_REC_SIG_HEADER]: await sealGsRec(key, f) };
+    const res = await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', headers, body: JSON.stringify(f) }), env);
+    return res.json();
+  };
+  const run = (s, n, m) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.Running]: 1 }, n, m: T + m });
+  const uses = () => home.held.owned.own.skills.uses[SKILLS.Running] ?? 0;
+  const base = uses();
+  const first = await read(SEAT_A, 1000);
+  assert.deepEqual([first.held, first.seat], [true, SEAT_A], 'the answer names the seat that read');
+  await post([run(1, SEAT_A, 1500), run(2, SEAT_B, 1600)]);
+  assert.equal(uses(), base + 1, 'a seat that did not read earns nothing');
+  await read(SEAT_B, 2000);
+  assert.deepEqual(state.store.get('home:own').seat, { n: SEAT_B, at: T + 2000 }, 'kept with the copy');
+  const r = await post([run(3, SEAT_A, 1900), run(4, SEAT_A, 2100), run(5, SEAT_B, 2200)]);
+  assert.equal(r.body.applied, 3, 'each is spent once');
+  assert.equal(uses(), base + 3, "the first seat's last uses before the read, and the newer seat's");
+  await post([{ s: 6, ci: a.character, k: 'leave', n: SEAT_B }, run(7, SEAT_A, 2300)]);
+  assert.deepEqual(home.held.owned.seat, { n: SEAT_A, at: 0 }, "the newer seat's leave frees the character, and the next seat heard takes it");
+  assert.equal(uses(), base + 4);
+  home.held.lent = { until: Date.now() + 60_000 };
+  assert.deepEqual(await read(SEAT_B, 3000), { held: false }, "an act lent: the vault's record is read");
+  assert.equal(home.held.owned.seat.n, SEAT_B, 'but the seat that read is kept');
+});
+
+test("home events: the relay's own uses and pupil state land as they come, for the character the home holds alone", async () => {
+  const { env, player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { home, state } = await seat(a);
+  const before = home.held.owned.own.skills.uses[SKILLS.LongBlade] ?? 0;
+  const evs = [
+    { ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 2, [SKILLS.CriticalStrike]: 2 }, r: 1 },
+    { ci: a.character, k: 'pupil', pl: 3, ml: 9 },
+    { ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 5 } },
+    { ci: a.character, k: 'loot', gold: 5000 },
+    { ci: 'r0123456789abcdef0999', k: 'use', u: { [SKILLS.LongBlade]: 5 }, r: 1 },
+    { ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 0 }, r: 1 },
+  ];
+  assert.deepEqual(await askHome(env, a.character, { t: 'rel', evs }), { ok: true, applied: 2 });
+  const o = home.held.owned;
+  assert.equal(o.own.skills.uses[SKILLS.LongBlade], before + 2, "the relay's marked uses alone");
+  assert.equal(o.own.gold.purse, 50, 'no loot from the relay');
+  assert.deepEqual([o.pupil.pl, o.pupil.ml], [3, 9]);
+  assert.deepEqual(state.store.get('home:own').pupil, o.pupil, 'kept with the copy');
+  let puts = 0;
+  const put = state.storage.put;
+  state.storage.put = async (k, v) => (puts++, put.call(state.storage, k, v));
+  const pupil = (pl, ml) => askHome(env, a.character, { t: 'rel', evs: [{ ci: a.character, k: 'pupil', pl, ml }] });
+  assert.deepEqual(await pupil(3, 9), { ok: true, applied: 0 }, 'the same state again');
+  assert.equal(puts, 0, 'stores nothing');
+  assert.deepEqual(await pupil(3, 0), { ok: true, applied: 1 }, 'a change');
+  assert.deepEqual([o.pupil.pl, o.pupil.ml, puts], [3, 0, 1]);
+  state.storage.put = put;
+  const many = Array.from({ length: RELAY_EVS_MAX + 5 }, () => evs[0]);
+  assert.equal((await askHome(env, a.character, { t: 'rel', evs: many })).applied, RELAY_EVS_MAX, 'at most RELAY_EVS_MAX an ask');
+  const direct = await home.fetch(new Request(`https://home/char/${a.character}`, { method: 'POST', body: JSON.stringify({ t: 'rel', evs }) }));
+  assert.equal(direct.status, 404, "a stranger's word reaches no home");
+});
+
+test("home events: a copy that holds no pupil state says so to the game server's feed, which hands it to the seat; one that holds it says nothing", async (t) => {
+  const { env, player, seat, feedOf } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const use = (s) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
+  assert.equal((await home._events(P, [use(1)])).pupil, false, 'none yet');
+  await askHome(env, a.character, { t: 'rel', evs: [{ ci: a.character, k: 'pupil', pl: 3, ml: 9 }] });
+  assert.equal((await home._events(P, [use(2)])).pupil, undefined, 'the state the relay told it');
+  await home._events(P, [{ s: 3, ci: a.character, k: 'join', n: SEAT_A }, { s: 4, ci: a.character, k: 'leave', n: SEAT_A }]);
+  assert.equal(home.held.owned.pupil, null);
+  assert.equal((await home._events(P, [use(5)])).pupil, false, 'the leave of the seat that plays took it');
+  home.held.owned = { ...home.held.owned, pupil: { pl: 3, ml: 9, at: 1 } };
+  const lost = [];
+  const feed = feedOf({ pupilLost: (ci) => lost.push(ci) });
+  t.after(() => feed.close(10));
+  feed.push({ ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
+  await feed.flush();
+  assert.deepEqual(lost, [], 'held: the feed hands nothing');
+  home.held.owned = { ...home.held.owned, pupil: null };
+  feed.push({ ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 1 } });
+  await feed.flush();
+  assert.deepEqual(lost, [a.character], "a copy reset while the seat stays: its seat hears it");
+});
+
 test('home events: under page a fighting seat\'s copy is stored about once a minute, not once an event, and a home that restarts loses none', async (t) => {
   const { env, homes, player, seat, post, feedOf } = await stood();
   const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
@@ -514,4 +613,65 @@ test('home events: a home that does not answer is sent its events again alone, t
   await flushed;
   assert.equal(gold(ha), 81);
   assert.deepEqual(asked[a.character].slice(2), [[1, 3], [5]], 'his in order, one post at a time');
+});
+
+test("home events: a checkpoint that moves a skill asks the seat that plays the copy to read again; until it reads, either value lands, and after it only the new one", async () => {
+  const { env, player, seat, ck, feedOf } = await stood();
+  const save = freshSave({ name: 'Aldric' });
+  const a = await player('Aldric', save);
+  const { home, ws } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const key = await importGsPassKey(PASS_KEY);
+  // the game server's clock, half a minute back, so each sealed read stands within GS_REC_STALE_MS
+  const T = Date.now() - 30_000;
+  const read = async (at) => {
+    const f = { ci: a.character, s: home.held.player, seat: SEAT_A, at: T + at };
+    const headers = { [GS_REC_SIG_HEADER]: await sealGsRec(key, f) };
+    return (await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', headers, body: JSON.stringify(f) }), env)).json();
+  };
+  const L = SKILLS.LongBlade;
+  const was = save.skills[L];
+  const use = (s, w, m) => ({ s, ci: a.character, k: 'use', u: { [L]: 1 }, w: { [L]: [w, 0] }, n: SEAT_A, m: T + m });
+  const uses = () => home.held.owned.own.skills.uses[L] ?? 0;
+  // the home's answer to the feed, as the door hands it back for the lane
+  const asked = async (evs) => (await home._events(P, evs)).rr;
+  assert.equal((await read(1000)).seat, SEAT_A);
+  const base = uses();
+  assert.equal(await asked([use(1, was, 1500)]), undefined, 'weighed at the value the record holds: no read asked');
+  assert.equal(uses(), base + 1);
+  assert.equal(await asked([use(2, was + 5, 1600)]), SEAT_A, 'a value the record never held is dropped, and its seat asked to read');
+  assert.equal(uses(), base + 1);
+  await read(1700);
+  await ck(home, ws, 1, { ...save, skills: save.skills.map((v, i) => (i === L ? v + 1 : v)) });
+  assert.equal(await asked([use(3, was, 2000), use(4, was + 1, 2100)]), SEAT_A, 'the raise asks the seat to read the record again');
+  assert.equal(uses(), base + 3, 'and until it reads, either value lands');
+  await read(10_000);
+  assert.equal(await asked([use(5, was, 8000), use(6, was + 1, 10_500), use(7, was + 1, 12_000)]), undefined, 'read: no more asked');
+  assert.equal(uses(), base + 6, 'the value before for a use sent before the read, the new one after');
+  assert.equal(await asked([use(8, was, 12_100)]), SEAT_A, 'the value before, sent after the read: a sheet left behind, dropped and asked again');
+  assert.equal(uses(), base + 6);
+  await ck(home, ws, 2, { ...save, skills: save.skills.map((v, i) => (i === L ? v + 1 : v)), items: [{ group: 'Weapons', templateIndex: 131, material: 0, stackCount: 12 }] });
+  await read(13_000);
+  assert.equal(await asked([use(9, was + 1, 13_100)]), undefined, "a pack moved asks a read, and the seat's read answers it");
+  const asks = [];
+  const feed = feedOf({ reread: (ci, nonce) => asks.push([ci, nonce]) });
+  await ck(home, ws, 3, { ...save, skills: save.skills.map((v, i) => (i === L ? v + 2 : v)) });
+  feed.push({ ci: a.character, k: 'use', u: { [L]: 1 }, w: { [L]: [was + 1, 0] }, n: SEAT_A, m: T + 14_000 });
+  await feed.flush();
+  assert.deepEqual(asks, [[a.character, SEAT_A]], "the game server's feed hands the ask to its seats");
+  await feed.close();
+});
+
+test('home events: a copy kept with no read weighs nothing until its seat has read the record, and asks that read', async () => {
+  const { player, seat } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric' }));
+  const { home } = await seat(a);
+  const SEAT_A = '00000000000000aa';
+  const L = SKILLS.LongBlade;
+  delete home.held.owned.read;
+  home.readAt = null;
+  const r = await home._events(P, [{ s: 1, ci: a.character, k: 'use', u: { [L]: 1 }, w: { [L]: [99, 1] }, n: SEAT_A, m: Date.now() }]);
+  assert.equal(r.rr, SEAT_A);
+  assert.equal(home.held.owned.own.skills.uses[L], 1, 'taken: the seat may stand on another save');
+  assert.equal(home.held.owned.read.loose, true);
 });

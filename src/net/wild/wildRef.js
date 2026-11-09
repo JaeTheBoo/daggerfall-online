@@ -432,7 +432,8 @@ export function wildBlow(
   if (spell ? !castPaid(a.f, c, to, now) : !payFatigue(a.f, PVP_VITALS.swing, now))
     return { ok: false, dealt: 0, fell: false, fall: null, why: spell ? 'magicka' : 'tired', graceEnded };
   if (r === SIEGE_HIT.Shaft) d = bowFastCut(a.f, d, now, held?.w ?? null); // BOW-FAST: the game sends a shaft's claim uncut
-  const evaded = !spell && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'
+  // A blow of 0 is a miss already: there is nothing to evade.
+  const evaded = !spell && d > 0 && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'
   const res =
     r === SIEGE_HIT.Spell
       ? refereeCast(a.f, t.f, { from: a.pose, at: t.pose, d, el }, now)

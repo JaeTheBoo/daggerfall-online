@@ -25,6 +25,7 @@ import { consumeVampirismPending, vampirismMagicRound } from './vampirism.js';  
 import { updatePoisons } from './poisons.js';
 import { tickActiveEffects } from './effects.js';
 import { skillValue, tallyMovementSkill, SKILLS } from './skills.js';   // MOVE-REAL: the motion tallies' own door
+import { paceJump, JUMP_CREDIT_BANK } from './skillUses.js';   // the jump's pace, the game server's too
 import { timeScale } from './timeScale.js';   // RPT1026-PROGRESS: a journey's acceleration, which trains at the real clock
 import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE, killIfAnyLiveStatZero } from './statMods.js';
 import { decayEnemyAlert } from './encounters.js';   // PlayerEntity.Update:380-384, the 8-hour alert decay
@@ -768,9 +769,13 @@ function tickPlayerMinutesOnce({
   // fast travel trains nothing. Here a journey's run counts its REAL seconds and each jump 1/scale of a use, so a
   // journey trains as walking the same real minutes does; at x1 nothing changes. Port-Ledger A.
   const pace = Math.max(1, timeScale());
+  // A jump, a vault or a leap trains Jumping at most once a flat jump's air time on the motor's clock, two banked
+  // (skillUses.js paceJump), as the game server counts a replayed body's: a jump told each frame trains no faster.
+  const jumpBank = (entity._jumpBank ??= { n: JUMP_CREDIT_BANK });
+  const jumpCounts = paceJump(jumpBank, dt, activity.jumped === true);
   if (activity.jumped) {
     sinks.drainFatigue?.(Math.trunc(FATIGUE_LOSS.Jumping * fatigueMultiplier * FATIGUE_DRAIN_SCALE));   // BALANCE1: exertion's scale
-    entity._jumpTallyAcc = (entity._jumpTallyAcc ?? 0) + 1 / pace;
+    if (jumpCounts) entity._jumpTallyAcc = (entity._jumpTallyAcc ?? 0) + 1 / pace;
     if (entity._jumpTallyAcc >= 1) { entity._jumpTallyAcc -= 1; tallyMovementSkill(entity, SKILLS.Jumping); }
   }
   // CLIMB1 (the Enhanced Climbing arc): a mantle or a vault the enhanced
@@ -782,7 +787,8 @@ function tickPlayerMinutesOnce({
   for (const kind of [].concat(activity.parkoured || [])) {
     const exertion = FATIGUE_LOSS.Jumping;   // priced as the jump it takes the place of
     sinks.drainFatigue?.(Math.trunc(exertion * fatigueMultiplier * FATIGUE_DRAIN_SCALE));
-    tallyMovementSkill(entity, kind === 'vault' || kind === 'leap' ? SKILLS.Jumping : SKILLS.Climbing);   // CLIMB3: a leap is the Jumping skill's
+    const leap = kind === 'vault' || kind === 'leap';   // CLIMB3: a leap is the Jumping skill's
+    if (!leap || paceJump(jumpBank, 0)) tallyMovementSkill(entity, leap ? SKILLS.Jumping : SKILLS.Climbing);
   }
 
   // AUDIT 23 (entity-5) - PlayerEntity.cs:309-320: TallySkill(Running, 1)
@@ -796,7 +802,7 @@ function tickPlayerMinutesOnce({
   // below). The port drove both off one `activity.running` that the
   // hosts built with the fatigue condition, so a grounded player
   // holding Run in place tallied nothing where DFU tallies 4/s.
-  if (activity.runningTally) {
+  if (activity.runningTally && !activity.climbing) {   // a climb begun at a run counts the climb alone: one body lane
     entity._runTallyAcc = (entity._runTallyAcc ?? 0) + dt / pace;   // RPT1026-PROGRESS: a journey's run, its real seconds
     while (entity._runTallyAcc >= 0.25) {
       entity._runTallyAcc -= 0.25;
@@ -840,7 +846,13 @@ function tickPlayerMinutesOnce({
       // the parallel Player lane the same day - two finders, one law.)
       if (entity.raceId !== RACES.Argonian
         && !dice100(skillValue(entity, SKILLS.Swimming), rolls())) loss = FATIGUE_LOSS.Swimming;
-      tallyMovementSkill(entity, SKILLS.Swimming);  // the 20000 clamp is load-bearing; MOVE-REAL: past 100, treading water teaches nothing
+      // a journey's swim counts its real minutes, as its run does
+      entity._swimTallyAcc = (entity._swimTallyAcc ?? 0) + 1 / pace;
+      if (entity._swimTallyAcc >= 1) {
+        entity._swimTallyAcc -= 1;
+        // the 20000 clamp is load-bearing; MOVE-REAL: past 100, treading water teaches nothing
+        tallyMovementSkill(entity, SKILLS.Swimming);
+      }
     }
     // S40 - PlayerEntity.cs:417-418, `if (!isResting) DecreaseFatigue`.
     // The gate is on THIS drain only: the jumping one above is C#'s
@@ -1242,9 +1254,16 @@ export function hearSharedClock(perf = monotonicMs()) {
   settleAbsence();
   return true;
 }
+/** The lowest world minute an online save stamps this session: the one the character's home last kept. A machine whose
+ *  reading of the realm's clock runs a little behind would stamp a minute the home already passed. */
+let _worldSaveFloor = -Infinity;
+/** Raises the floor of the save's world minute to `v`, the home's. Never lowers it. @param {unknown} v */
+export function floorWorldMinutesToSave(v) {
+  if (_sharedClock && typeof v === 'number' && Number.isFinite(v)) _worldSaveFloor = Math.max(_worldSaveFloor, Math.floor(v));
+}
 /** AUDIT LIVED1b P4: the world's minute an online save stamps - the one the character left at while their absence
- *  waits for the relay's clock, the world's now once it is paid. */
-export const worldMinutesToSave = () => (_absenceWaiting ? _absenceWaiting.left : Math.floor(worldMinutes()));
+ *  waits for the relay's clock, the world's now once it is paid; never below the home's. */
+export const worldMinutesToSave = () => Math.max(_worldSaveFloor, _absenceWaiting ? _absenceWaiting.left : Math.floor(worldMinutes()));
 // AUDIT LIVED1 J (K6): a tick in flight - the exhaustion collapse's RaiseTime can fire from INSIDE one (a poison
 // draining fatigue within a round), and online the ticker's advance then ran a nested tick whose hour of rounds landed
 // before the outer window's own: a disease day rolled in the nested hour was given back by the outer round
@@ -1265,6 +1284,7 @@ export function setSharedClock(source, wallOf = null, { sky = null, skyWall = nu
   _sharedClockHeard = false;   // AUDIT LIVED1b P4: and it has not heard the relay's clock yet
   _heardMark = null;   // AUDIT FB1021 L3-1: nor marked it
   _absenceWaiting = null;
+  _worldSaveFloor = -Infinity;
   _ownMinutes = null;   // LIVED1: a clock installed or removed is a new session - the character's own time comes from its load
   _raisedMinutes = 0;   // TIME3: ...and its raises are counted from nought
   // ECON1: the world's prices stand with the world's clock - every consumer of regionPriceAdjustment reads today's

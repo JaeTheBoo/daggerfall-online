@@ -55,6 +55,25 @@ test('home feed: each event takes the producer and the next sequence, and the ba
   assert.deepEqual([feed.stats().sent, feed.stats().applied], [3, 3]);
 });
 
+test('home feed: a use goes with its seat, its time and what it was weighed at, copied at its push, and a join and a leave with their seat', async (t) => {
+  const d = await door();
+  const feed = feedOn(d);
+  t.after(() => feed.close(10));
+  const N = '0123456789abcdef';
+  const w = { [SKILLS.Running]: [42, 1] };
+  feed.push({ ci: CI, k: 'join', n: N });
+  feed.push({ ci: CI, k: 'use', u: { [SKILLS.Running]: 4 }, w, n: N, m: 1234 });
+  feed.push({ ci: CI, k: 'leave', n: N, extra: 'dropped' });
+  w[SKILLS.Running][0] = 99;
+  await feed.flush();
+  assert.deepEqual(d.batches[0].evs, [
+    { s: 1, ci: CI, k: 'join', n: N },
+    { s: 2, ci: CI, k: 'use', u: { [SKILLS.Running]: 4 }, w: { [SKILLS.Running]: [42, 1] }, n: N, m: 1234 },
+    { s: 3, ci: CI, k: 'leave', n: N },
+  ]);
+  assert.ok(d.batches[0].evs.every(gsEvValid));
+});
+
 test('home feed: a grant is the home\'s loot event - its gold, or its piece with none - and one with no character goes nowhere', async () => {
   assert.deepEqual(lootEventOf({ ci: CI, gold: 12, item: null, uid: 'x', worth: 12 }), { ci: CI, k: 'loot', gold: 12, item: null });
   assert.equal(lootEventOf(null), null);

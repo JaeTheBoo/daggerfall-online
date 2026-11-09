@@ -9,6 +9,7 @@ import {
   applyOwn,
   ownShift,
   ownDiff,
+  OWN_UNMEASURED_USES,
   ownModesOf,
   ownModeRefusal,
   ownGroupsApart,
@@ -193,4 +194,19 @@ test("ownGroupsApart: the value groups two saves differ in, in the groups' order
   assert.deepEqual(ownGroupsApart(held, { ...held, place: 'Wayrest', position: [1, 2, 3] }), []);
   assert.deepEqual(ownGroupsApart(held, { ...held, spells: [3, 4], goldPieces: 11 }), ['gold', 'spells']);
   assert.deepEqual(ownGroupsApart(held, { ...held, items: [], level: 3 }), ['items', 'level']);
+});
+
+test('owned copy: the measure leaves out Stealth and the languages, which only the game server counts in a served room, and compares every other use', () => {
+  assert.deepEqual(
+    [...OWN_UNMEASURED_USES].sort((a, b) => a - b),
+    [SKILLS.Etiquette, SKILLS.Streetwise, SKILLS.Orcish, SKILLS.Harpy, SKILLS.Giantish, SKILLS.Dragonish, SKILLS.Nymph, SKILLS.Daedric, SKILLS.Spriggan, SKILLS.Centaurian, SKILLS.Impish, SKILLS.Stealth].sort((a, b) => a - b),
+  );
+  const save = saveOf();
+  const own = ownOf(save);
+  applyOwn(own, { k: 'use', u: { [SKILLS.Stealth]: 4, [SKILLS.Orcish]: 3, [SKILLS.Etiquette]: 3, [SKILLS.LongBlade]: 2 } });
+  assert.deepEqual(
+    ownDiff(own, save).diffs.map((d) => d.k),
+    [`u${SKILLS.LongBlade}`],
+    'the served-only skills agree by construction; a blow the page did not count is a difference',
+  );
 });

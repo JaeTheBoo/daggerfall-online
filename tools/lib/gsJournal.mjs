@@ -54,7 +54,11 @@ const SEAT_LINES = [
   ['shotRefused', /^shots: (.+) in (\S+) loosed a shot refused for (.*)$/, (m) => ({ why: m[3] })],
   ['bowMalformed', /^shots: (.+) in (\S+) holds a bow its record cannot roll, passed over$/, () => ({})],
   ['bowUnheld', /^shots: (.+) in (\S+) loosed a bow its record does not hold: no strike spell is cast$/, () => ({})],
-  ['roundsPast', /^shots: (.+) in (\S+) shot past the (\d+) rounds its record holds$/, (m) => ({ rounds: +m[3] })],
+  [
+    'roundsPast',
+    /^shots: (.+) in (\S+) shot past the (\d+) (?:conjured )?rounds its record holds$/,
+    (m) => ({ rounds: +m[3] }),
+  ],
   ['bookPast', /^spells: (.+) in (\S+) cast (.+), past its record's book$/, (m) => ({ spell: m[3] })],
   ['conditionPast', /^spells: (.+) in (\S+) used (.+) past its record's condition$/, (m) => ({ item: m[3] })],
   ['itemUnheld', /^spells: (.+) in (\S+) cast from an item its record does not hold$/, () => ({})],
@@ -91,6 +95,7 @@ const SEAT_LINES = [
     (m) => ({ n: +m[3], pool: m[4] }),
   ],
   ['allyStandFailed', /^ally: \S+ could not stand a (\d+) for (.+): (.*)$/, (m) => ({ species: +m[1], why: m[3] }), 2],
+  ['creditDeclined', /^uses: (.+) in (\S+) earned no credit for (.*)$/, (m) => ({ why: m[3] })],
 ];
 
 /** Lines about the server or a room, with no seat. */
@@ -99,6 +104,7 @@ const SERVER_LINES = [
   ['thrown', /^frame: (\d+) threw, the last from (.+) in (\S+): (.*)$/],
   ['roomFault', /^(?:room|loot): \S+ (?:threw|kept nothing)/],
   ['foes', /^(?:foes|rest|build): /],
+  ['kin', /^kin: /],
   ['seatRead', /^seat: /],
   ['flights', /^flights: /],
   ['worker', /^worker \d+: /],

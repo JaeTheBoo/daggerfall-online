@@ -3,7 +3,7 @@
 // a seat behaves alike in both. A seat reaches its socket only through `conn`: `send(frame)` takes
 // any frame, `close(code, why)` ends it, and `open()` says whether the socket still stands.
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
-import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readStats, readGsHit, readGsAlly, readGsRest, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsPick, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { SeatTrail } from './seatLag.js';
@@ -13,7 +13,9 @@ import { RoomFoes } from './foes.js';
 import { sheetOpened } from './spells.js';
 import { standLootSeat } from './loot.js';
 import { standSheet, sheetLevel } from './sheet.js';
-import { openSeatEvents, tallyMotion, sendUses } from './seatEvents.js';
+import { openSeatEvents, tallyMotion, sendUses, seatJoined, seatLeft, carryLetGo } from './seatEvents.js';
+import { mintSeatNonce } from '../../src/net/realm/ownSeats.js';
+import { picksOf, pickCount } from './seatPicks.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -37,7 +39,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * seat of the room answers to it. With the relay's key it is the id the relay's pass vouched for.
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
  *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any, vt?: number },
- *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
+ *   seatOf?: ((tok: string, ci: string|null, home: object|null, nonce?: string|null, account?: string|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
  *   enforce?: boolean, foes?: boolean, vitals?: string, feel?: import('./seatFeel.js').ThreadFeel|null,
  *   passOpen?: ((pass: unknown, who: object, room: string) => Promise<string|null>)|null }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
  *   `foes` makes the server run a dungeon's foes, and the welcome says so. A hello that reports its health (`vt`) has it
@@ -53,9 +55,9 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
         return conn.send(frame);
       }
     : conn.send;
-  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0 };
+  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, signedLevel: sheetLevel(who), log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0, nonce: mintSeatNonce() };
   // What the seat's character does that the server sees goes to its home, when the table sends events.
-  openSeatEvents(seat, rooms.onEvent);
+  openSeatEvents(seat, rooms.onEvent, rooms.carries);
   const room = rooms.join(roomKey, seat);
   // Asked once the room holds the seat: joining put out an older seat of the same account, whose id this one keeps.
   if (seat.rid && !ridFree(room, seat, seat.rid)) {
@@ -63,7 +65,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     seat.rid = null;
   }
   const home = homeOf(roomKey);
-  seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home) : null]).then(([, read]) => {
+  seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home, seat.nonce, who.s) : null]).then(([, read]) => {
     if (!conn.open()) return;
     // A room with no walls checks nothing, so it is no room to stand in.
     if (!room.level) {
@@ -81,8 +83,13 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // Its trail keeps where its body stood lately, for a foe's landing judged as the seat saw it (windups.js).
     seat.trail = new SeatTrail();
     const moved = seat.events ? (m, dt) => tallyMotion(seat, m, dt) : null;
-    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved });
+    // A lock picked from a body the server stands counts Lockpicking once a character in the room (seatPicks.js).
+    const lot = picksOf(room, seat);
+    const picked = seat.events ? pickCount(room, seat, lot) : null;
+    seat.shadow = new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
     standSheet(seat, { who, hello, read, log });
+    seatJoined(seat);
+    read?.late?.then(() => seatJoined(seat));
     const level = room.level;
     if (foes && foesCanStand(level)) {
       room.foes ??= new RoomFoes({ level, log, onGrant: (grant) => rooms.onGrant?.(grant), kept: room.kept, vitals });
@@ -94,6 +101,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       room.foes.stand(seat.level).catch((e) => log(`foes: ${roomKey} did not stand: ${e?.message ?? e}`));
       room.foes.owed = true;
       room.foes.vitals?.join(seat, { vt: hello.vt === 1, signed: sheetLevel(who) }, clock());
+      // A seat out of the fight counts no uses: dead under enforce, or seated without a count (seatVitals.js out).
+      if (seat.events) seat.events.out = () => room.foes?.vitals?.out(seat) === true;
     }
     const served = !!room.foes && !seat.unserved;
     const vt = served && hello.vt === 1 ? { vt: 1 } : {};
@@ -185,6 +194,11 @@ function readFrame(rooms, seat, text) {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
   }
+  if (m.t === 'pick') {
+    const pick = readGsPick(m);
+    if (!pick) return seat.close(CLOSE_BAD_FRAME, 'bad pick');
+    return seat.shadow?.pick(pick);
+  }
   if (m.t === 'id') {
     const rid = whoIdOf(m);
     if (!rid) return seat.close(CLOSE_BAD_FRAME, 'bad id');
@@ -252,10 +266,12 @@ function readFrame(rooms, seat, text) {
 
 /** A seat's socket closed: it leaves its room, and the log says how it was watched. */
 export function seatLeave(rooms, seat, nowMs, log) {
-  if (seat.left) return;
+  // a seat that never stood (no walls) left before; its carries still let it go
+  if (seat.left) return carryLetGo(seat);
   seat.left = true;
   const foes = rooms.get(seat.roomKey)?.foes;
   rooms.leave(seat.roomKey, seat, nowMs);
   sendUses(seat, nowMs, true);
+  seatLeft(seat);
   if (seat.shadow?.level) log(`left: ${seat.name} from ${seat.roomKey}: ${seat.shadow.summary()}${foes ? `, ${foes.summary(seat)}` : ''}`);
 }

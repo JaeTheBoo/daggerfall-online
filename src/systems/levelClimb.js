@@ -40,7 +40,8 @@ export const ROLLED_START_MIN =
  *  153.8). What a character whose start is no roll's is given. */
 export const ROLLED_START_AVERAGE = 154;
 /** The highest start a creation can give: every counted skill's best roll, each group's six points spent where the
- *  level sum reads them (169). A Project Legacy birth can add Hearth's three to three primaries and two counted majors. */
+ *  level sum reads them (169). A Project Legacy birth can add Hearth's three to each of the six skills the sum counts:
+ *  the parent's six primary and major skills may land on any of the heir's groups. */
 export const ROLLED_START_MAX =
   3 * (PRIMARY_SKILL_MIN + 3) +
   BONUS_POOL_PER_SKILL_GROUP +
@@ -49,7 +50,7 @@ export const ROLLED_START_MAX =
   MINOR_SKILL_MIN +
   3 +
   BONUS_POOL_PER_SKILL_GROUP;
-export const LEGACY_START_MAX = ROLLED_START_MAX + 5 * 3;
+export const LEGACY_START_MAX = ROLLED_START_MAX + 6 * 3;
 
 /** A newborn's skill sums the realm takes at its first save: a real creation's start, the same current and live sum,
  *  over one valid 3/3/6 career and all 35 skills. Online creation skips the biography; the six-hour skill check cannot

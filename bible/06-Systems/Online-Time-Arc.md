@@ -13,7 +13,7 @@ Offline there is one clock, DFU's `TimeScale` 12.
 | Clock | Rate online | Moved by | Read by |
 |---|---|---|---|
 | The sky | `TimeScale` 24: a day each real hour | nobody; a function of wall time | the hour, the date, the moons, light, the season, holidays, opening hours, night spawns, a quest's hour window, the date the menus show |
-| The event clock | `TimeScale` 12: a day each two real hours | nobody; a function of wall time | what the world schedules, stocks, prices and meters for everyone: gates, raids, prices, shelves, faction powers, daily caps, weather rolls, time away |
+| The event clock | `TimeScale` 12: a day each two real hours | nobody; a function of wall time | what the world schedules, stocks, prices and meters for everyone: gates, raids, prices, shelves, faction powers, daily caps, weather rolls, time away, a save's world minute, which a home's checkpoint keeps no later than the realm's |
 | Your clock | `TimeScale` 12 while you play | rest, loitering, travel, a sentence | your body, magic, needs, contracts and standing |
 
 Which clock a law reads: what the world looks like is the sky's; what the world schedules for everyone is the event

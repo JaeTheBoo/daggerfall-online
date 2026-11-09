@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { betaAccountToml } from '../../infra/beta/betaConfigs.mjs';
+import { betaAccountToml, betaRelayToml, servedRoomsWrong, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
 const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -64,4 +64,20 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
   assert.ok(betaAccountToml(toml).split('\n').includes('HOME_DOOR = "refuse"'));
   assert.ok(betaAccountToml(toml, { door: 'measure' }).split('\n').includes('HOME_DOOR = "measure"'));
   assert.throws(() => betaAccountToml(toml, { door: 'on' }), /HOME_DOOR is refuse or measure, not on/);
+});
+
+test("beta stack: a seat's counted uses stand on served rooms, so the relay names the beta's game server exactly under GS_FOES=1, and the live relay none", () => {
+  const live = readFileSync(new URL('../../server/wrangler.toml', import.meta.url), 'utf8');
+  const served = betaRelayToml(live, 'PUB');
+  const unserved = betaRelayToml(live, 'PUB', { gsFoes: false });
+  assert.deepEqual(servedRoomsWrong(served, live, { gsFoes: true }), []);
+  assert.deepEqual(servedRoomsWrong(unserved, live, { gsFoes: false }), []);
+  assert.deepEqual(servedRoomsWrong(unserved, live, { gsFoes: true }), ['GS_FOES=1, but the relay sends the dungeons to no game server']);
+  assert.deepEqual(servedRoomsWrong(served, live, { gsFoes: false }), [`GS_FOES is not 1, but the relay sends the dungeons to ${BETA_GS}`]);
+  const elsewhere = served.replace(BETA_GS, 'wss://elsewhere.invalid');
+  assert.deepEqual(servedRoomsWrong(elsewhere, live, { gsFoes: true }), ['GS_FOES=1, but the relay sends the dungeons to wss://elsewhere.invalid']);
+  const liveServed = live.replace(/^\[vars\]\r?$/m, '[vars]\nGAME_SERVER_FOES = "wss://x.invalid"');
+  assert.deepEqual(servedRoomsWrong(served, liveServed, { gsFoes: true }), ['the live relay sends the dungeons to a game server']);
+  assert.match(script, /^GS_FOES=\$\{GS_FOES:-1\}$/m, 'the stack serves the rooms unless the caller says otherwise');
+  assert.match(script, /^set -e/m, 'and stops where the config step throws');
 });

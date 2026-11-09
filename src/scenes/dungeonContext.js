@@ -148,6 +148,7 @@ import {
 } from './hostCombat.js';   // AUDIT 18: the laws every host must share
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
 import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { calmPuppet, handBackCalm } from './gsCalm.js';
 import { servedRoll } from './gsFoesHost.js';
 import { castOneShot } from './gsMagicHost.js';
 import { foeShaftOnPlayer, gsRollsFoe, drawnShaftStops } from './foeShaft.js';
@@ -5722,6 +5723,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const r = validFoeRecord(raw);
     if (!r) return;
     if (grants?.()?.statsRefused?.(f._ownFrom ?? _foesFrom, { ...r, t: r.t ?? f.mobileType, l: r.l ?? f.streamedLevel }, { lane: 'dungeon' })) return;   // FOE-BOUNDS (section 19): a host's word no builder could give is not applied - my copy stands as it was, never rescaled
+    calmPuppet(f, r, f._ownFrom ?? _foesFrom);   // a game server's word on a calm foe, on every puppet its accepted frames reach
     if (f._mwWire) applyWireLook(f, r);   // AUDIT MW-NPC II K3: a puppet's owner's seed (a layout copy's is its layout point's, every machine's)
     const p = f._pup ?? (f._pup = { feet: [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]], yaw: f.ai.yaw, moving: false, hurt: false, hurtUntil: 0, strike: null, a: null, target: null, c: null, cast: null });
     if (typeof r.g === 'string') p.target = r.g;   // WORLD3: whose blow this puppet's is
@@ -5907,6 +5909,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         f._swingSeq = f.attack?.swingSeq ?? 0;
         if (f.mobile) { f.mobile.doMeleeDamage = false; f.mobile.shootArrow = false; }   // WORLD2 dropped unconsumed: no blow from a puppet's last frame on the first live one
         f._castPending = false;
+        handBackCalm(f, _foesFrom);
       }
       // AUDIT WORLD3 D3: the OFF direction forgot the motor's target, and nothing on a puppet ever writes it again -
       // so a stale PEER candidate sat in ai.target and updateMissiles minted a streamed cast's aimFoe from it, which
@@ -9515,7 +9518,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (madeLevelRule(_made, 'save') === 'refused') { if (!quiet) hudText.add(madeLevelSays(_made, 'save')); return false; }   // SD5a, EG-PLAY: nor the Hour nor the Spire - EG-H2: the law's
       if (isArenaFloor(dfLocation)) { if (!quiet) hudText.add(ARENA_TEXT.refuse.save); return false; }   // ARENA2: a made level no save re-enters
       const snap = snapshotPlayer(playerEntity, {
-        position: lastPlayerFeet, classicMinutes: classicMinutesRef.value,
+        // a whole minute, as the world host saves it: the home keeps a clock in whole minutes
+        position: lastPlayerFeet, classicMinutes: Math.floor(classicMinutesRef.value),
         readiedSpellIndex: magic.readiedIndex(),
         // AUDIT 25 B4: DFU saves quest + conversation WHEREVER the
         // player stands (SaveLoadManager.cs:1113-1121); this context

@@ -460,9 +460,9 @@
   },
   {
     "name": "RVN2-the-backstab-kept",
-    "file": "src/scenes/hostCombat.js",
-    "old": "  if (foe?.entity?.revenant?.edge?.watchful === true) return 0;   // RVN2",
-    "new": "  if (false) return 0;   // RVN2",
+    "file": "src/systems/skillUses.js",
+    "old": "  return !!facingAway && foe?.entity?.revenant?.edge?.watchful !== true;",
+    "new": "  return !!facingAway;",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]

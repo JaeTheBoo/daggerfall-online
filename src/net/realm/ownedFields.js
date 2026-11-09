@@ -6,6 +6,9 @@
 // worth, and this file only adds and lists.
 import { possessedItemLists } from '../../systems/item/possessedItems.js';
 import { ledgerKeyOf } from '../../systems/item/itemIds.js';
+import { SEAT_EVENT_KINDS, useMarksValid, seatEventValid } from './ownSeats.js';
+import { ownUsesOf } from './ownUses.js';
+import { ownReadTakes } from './ownRead.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 1;
@@ -13,10 +16,18 @@ export const OWN_V = 1;
 export const OWN_GROUPS = Object.freeze(['gold', 'items', 'skills', 'level', 'spells', 'standing']);
 /** A group's modes: `page` commits the page's values, `measure` commits them too and logs each difference. */
 export const OWN_MODES = Object.freeze(['page', 'measure']);
-/** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called. */
-export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death']);
+/** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
+ *  plays the character (ownSeats.js). */
+export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS]);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
+/**
+ * The skills whose uses the measure leaves out, by id (skills.js SKILLS): Stealth, and the languages with Etiquette and
+ * Streetwise, the tongues of class foes. In a served room only the game server counts them, since the page's puppets
+ * run neither check, so the page's count and the server's differ there by construction.
+ */
+export const OWN_UNMEASURED_USES = Object.freeze([1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16]);
+const UNMEASURED = new Set(OWN_UNMEASURED_USES);
 /** A save's skill slots (systems/skills.js SKILL_COUNT, pinned equal by the test). */
 export const OWN_SKILL_SLOTS = 35;
 /** The most uses one event may count for one skill: a second of a busy fight, many times over. */
@@ -36,6 +47,11 @@ const STATS = Object.freeze([
 const whole = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
 const int = (/** @type {unknown} */ v) => (Number.isSafeInteger(v) ? /** @type {number} */ (v) : 0);
 const ints = (/** @type {unknown} */ a) => (Array.isArray(a) ? a.map(int) : []);
+/** A save's mastered skills: the slots it names, each once, in order. @param {unknown} a */
+const slotsOf = (a) =>
+  Array.isArray(a)
+    ? [...new Set(a.filter((s) => Number.isSafeInteger(s) && s >= 0 && s < OWN_SKILL_SLOTS))].sort((x, y) => x - y)
+    : [];
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** FNV-1a over a string, as 8 hex digits. @param {string} s */
@@ -96,8 +112,8 @@ function statsOf(save) {
 }
 
 /**
- * The owned copy of a save: its purse and banks, every piece it possesses with its count, its skills and their uses,
- * its level, health and attributes, its spells, its reputations. `seen` counts what the server credited that the save
+ * The owned copy of a save: its purse and banks, every piece it possesses with its count, its skills, their uses and
+ * the ones mastered, its level, health and attributes, its spells, its reputations. `seen` counts what the server credited that the save
  * keeps nowhere: kills and deaths.
  * @param {any} save
  */
@@ -107,7 +123,7 @@ export function ownOf(save) {
     v: OWN_V,
     gold: { purse: int(save?.goldPieces), bank: banks.reduce((s, /** @type {any} */ a) => s + int(a?.accountGold), 0) },
     items: piecesOf(save),
-    skills: { val: ints(save?.skills), uses: ints(save?.skillUses) },
+    skills: { val: ints(save?.skills), uses: ints(save?.skillUses), ma: slotsOf(save?.masteredSkills) },
     level: { level: int(save?.level), hp: int(save?.maxHealth), stats: statsOf(save) },
     spells: spellsOf(save),
     standing: standingOf(save),
@@ -132,8 +148,9 @@ export const ownValid = (own) =>
   record(own.seen);
 
 /**
- * Whether one event is one: a loot take (gold past 0, or a piece), skill uses (slot -> count), a kill (the foe's type
- * and level) or a death. The relay's door and the game server's feed both ask it.
+ * Whether one event is one: a loot take (gold past 0, or a piece), skill uses (slot -> count, with their marks), a kill
+ * (the foe's type and level), a death, or a seat's word (ownSeats.js). The relay's door and the game server's feed both
+ * ask it.
  * @param {any} ev
  */
 export function ownEventValid(ev) {
@@ -143,19 +160,32 @@ export function ownEventValid(ev) {
     const u = Object.entries(record(ev.u) ? ev.u : {});
     return (
       u.length > 0 &&
-      u.every(([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX)
+      u.every(
+        ([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX,
+      ) &&
+      useMarksValid(ev)
     );
   }
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l);
+  if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   return true;
+}
+
+/** A use event with only the skills weighed at what `read` held for them when it was sent (ownRead.js ownReadTakes). */
+function weighedRight(/** @type {import('./ownRead.js').OwnRead} */ read, /** @type {any} */ ev) {
+  if (!record(ev.w)) return ev;
+  const u = Object.fromEntries(Object.entries(ev.u).filter(([s]) => ownReadTakes(read, Number(s), ev.w[s], ev.m)));
+  return Object.keys(u).length === Object.keys(ev.u).length ? ev : { ...ev, u };
 }
 
 /**
  * One event applied to the copy, in place. Answers the groups it changed: a kill or a death changes none, since the
- * save keeps neither. An event that is none changes nothing.
- * @param {Owned} own @param {any} ev @returns {string[]}
+ * save keeps neither. An event that is none changes nothing. Uses go in as ownUses.js draws and weighs them on
+ * `nowMs`, the home's clock. With the read of the save the home holds (`read`, ownRead.js), a skill's uses weighed at
+ * another value or mastery than its skill held when they were sent are dropped.
+ * @param {Owned} own @param {any} ev @param {import('./ownRead.js').OwnRead | null} [read] @returns {string[]}
  */
-export function applyOwn(own, ev) {
+export function applyOwn(own, ev, nowMs = Date.now(), read = null) {
   if (!ownEventValid(ev)) return [];
   if (ev.k === 'loot') {
     if (ev.item == null) {
@@ -167,7 +197,7 @@ export function applyOwn(own, ev) {
     return ['items'];
   }
   if (ev.k === 'use') {
-    for (const [s, n] of Object.entries(ev.u)) {
+    for (const [s, n] of Object.entries(ownUsesOf(own, read ? weighedRight(read, ev) : ev, nowMs))) {
       const i = Number(s);
       while (own.skills.uses.length <= i) own.skills.uses.push(0);
       own.skills.uses[i] += n;
@@ -175,7 +205,7 @@ export function applyOwn(own, ev) {
     return ['skills'];
   }
   if (ev.k === 'kill') own.seen.kills++;
-  else own.seen.deaths++;
+  else if (ev.k === 'death') own.seen.deaths++;
   return [];
 }
 
@@ -205,6 +235,10 @@ export function ownShift(own, before, after) {
   shiftCounts(own.items, after.items, before.items);
   shiftList(own.skills.val, after.skills.val, before.skills.val);
   shiftList(own.skills.uses, after.skills.uses, before.skills.uses);
+  const ma = new Set(own.skills.ma ?? []);
+  for (const s of after.skills.ma ?? []) if (!(before.skills.ma ?? []).includes(s)) ma.add(s);
+  for (const s of before.skills.ma ?? []) if (!(after.skills.ma ?? []).includes(s)) ma.delete(s);
+  own.skills.ma = [...ma].sort((x, y) => x - y);
   own.level.level += after.level.level - before.level.level;
   own.level.hp += after.level.hp - before.level.hp;
   shiftCounts(own.level.stats, after.level.stats, before.level.stats);
@@ -238,12 +272,14 @@ export function ownDiff(own, save) {
   };
   /** @param {number[]} list */
   const named = (/** @type {string} */ p, list) => Object.fromEntries(list.map((n, i) => [`${p}${i}`, n]));
+  /** @param {number[]} list */
+  const uses = (list) => Object.fromEntries(list.flatMap((n, i) => (UNMEASURED.has(i) ? [] : [[`u${i}`, n]])));
   counts('gold', own.gold, page.gold);
   counts('items', own.items, page.items);
   counts(
     'skills',
-    { ...named('v', own.skills.val), ...named('u', own.skills.uses) },
-    { ...named('v', page.skills.val), ...named('u', page.skills.uses) },
+    { ...named('v', own.skills.val), ...uses(own.skills.uses) },
+    { ...named('v', page.skills.val), ...uses(page.skills.uses) },
   );
   /** @param {Owned['level']} l */
   const level = (l) => ({

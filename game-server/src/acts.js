@@ -3,15 +3,31 @@
 // of it, or down the chain of something it opened; one that shuts something may come from anywhere,
 // since a far platform returns by itself. Before its first position a seat's records are the
 // state it joined with: those stand only in a room it has alone. A lock's pick is still the
-// client's roll, so a locked door within reach opens on its word.
-import { validActionRecord, sharedRecord } from '../../src/world/actionSystem.js';
+// client's roll, so a locked door within reach opens on its word. A lock a positioned body within
+// reach takes off is a pick for the character's Lockpicking, with the snaps its `pick` frame named.
+import { validActionRecord, sharedRecord, MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem.js';
 
 /** Metres from a body to what it opens: past the game's activation reach, for a spell's and a step's. */
 export const ACT_REACH_M = 8;
 /** How long a chain stays armed: past the slowest chain's travel. */
 export const ACT_CHAIN_MS = 60_000;
 
+/** How long the snaps a `pick` frame names wait for the record that takes their door's lock off. */
+export const PICK_DUE_MS = 10_000;
+/** The most doors a seat's snaps wait on at once. */
+export const PICKS_DUE_MAX = 4;
+
 const OPENED = new Set(['forward', 'end']);
+const NO_PICK = Object.freeze({ picked: 0, snaps: 0 });
+const PICKED_BEFORE = Object.freeze({ picked: 0, snaps: 0, again: 1 });
+
+/** Whether a lock is one a pick can open (actionSystem.js attemptLockpicking: a magic lock has no pick). */
+const pickable = (o) => (o.currentLockValue ?? 0) > 0 && o.currentLockValue < MAGIC_LOCK_THRESHOLD;
+/** Whether a record takes off a lock a pick can open. */
+const picks = (rec, o) => rec.lock != null && rec.lock < o.currentLockValue && pickable(o);
+
+/** A character's picks in a room (seatPicks.js): the locks it counted, and the snaps counted against `most` lockpicks. */
+export const pickLot = () => ({ locks: new Set(), snapped: 0, most: 0 });
 
 /** The room's own records of the objects `keys` names, as a peer's `applyRemote` takes them. */
 export function stateOf(actions, keys) {
@@ -28,17 +44,33 @@ function metresTo(o, at) {
 }
 
 export class ActGate {
-  constructor(actions) {
+  /**
+   * `lot` is the character's picks in the room (seatPicks.js picksOf), shared by its seats; `boxes` the level's locked
+   * chests and crates by place (levels.js).
+   * @param {any} actions @param {{ lot?: ReturnType<typeof pickLot>|null, boxes?: Map<string, { lock: number, aabb: any }>|null }} [opts]
+   */
+  constructor(actions, { lot = null, boxes = null } = {}) {
     this.actions = actions;
     /** @type {Map<string, number>} what this seat's openings armed, and until when */
     this.armed = new Map();
+    this.lot = lot ?? pickLot();
+    this.boxes = boxes;
+    /** @type {Map<string, { sn: number, until: number }>} snaps a `pick` frame named, waiting for their door's record */
+    this.due = new Map();
   }
 
-  /** @returns {{ admitted: any[], refused: { key: string, metres: number }[] }} */
+  /**
+   * `picked` counts the locks taken off within reach for the first time in the character's lot, `snaps` the picks that
+   * snapped on them, and `again` the locks it had counted before.
+   * @returns {{ admitted: any[], refused: { key: string, metres: number }[], picked: number, snaps: number, again: number }}
+   */
   admit(records, { at, sole, nowMs }) {
-    if (!at) return { admitted: sole ? records : [], refused: [] };
+    if (!at) return { admitted: sole ? records : [], refused: [], picked: 0, snaps: 0, again: 0 };
     const admitted = [];
     const refused = [];
+    let picked = 0;
+    let snaps = 0;
+    let again = 0;
     for (const raw of records) {
       const rec = validActionRecord(raw);
       const o = rec && this.actions.objects.get(rec.key);
@@ -49,11 +81,49 @@ export class ActGate {
           refused.push({ key: rec.key, metres });
           continue;
         }
+        if (metres <= ACT_REACH_M && picks(rec, o) && !this.lot.locks.has(rec.key)) {
+          this.lot.locks.add(rec.key);
+          picked++;
+          snaps += this._snapsOn(rec.key, nowMs);
+        } else if (metres <= ACT_REACH_M && picks(rec, o)) again++;
         this._arm(o, nowMs);
       }
       admitted.push(raw);
     }
-    return { admitted, refused };
+    return { admitted, refused, picked, snaps, again };
+  }
+
+  /**
+   * A lock the seat opened in its window (gsWire.js readGsPick). A door's snaps wait for the record that takes its lock
+   * off (admit). A chest or a crate sends no record, so it counts here, from a body within reach of a lock the level
+   * gives it. @param {{ k: string, sn: number, b: boolean }} read @returns {{ picked: number, snaps: number, again?: number }}
+   */
+  pick({ k, sn, b }, { at, nowMs }) {
+    if (!b) {
+      const o = this.actions.objects.get(k);
+      if (o && pickable(o) && !this.lot.locks.has(k)) this._wait(k, sn, nowMs);
+      return NO_PICK;
+    }
+    const box = this.boxes?.get(k);
+    const key = `box:${k}`;
+    if (!at || !box || metresTo(box, at) > ACT_REACH_M) return NO_PICK;
+    if (this.lot.locks.has(key)) return PICKED_BEFORE;
+    this.lot.locks.add(key);
+    return { picked: 1, snaps: sn };
+  }
+
+  /** Snaps wait on door `key`, a later frame's in place of an earlier one; past PICKS_DUE_MAX the oldest goes. */
+  _wait(key, sn, nowMs) {
+    this.due.delete(key);
+    if (this.due.size >= PICKS_DUE_MAX) this.due.delete(this.due.keys().next().value);
+    this.due.set(key, { sn, until: nowMs + PICK_DUE_MS });
+  }
+
+  /** The snaps waiting on door `key` while they are fresh, spent. */
+  _snapsOn(key, nowMs) {
+    const due = this.due.get(key);
+    this.due.delete(key);
+    return due && due.until > nowMs ? due.sn : 0;
   }
 
   /** Whether a record moves an object toward open, or takes a lock off. */

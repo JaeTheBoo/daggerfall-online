@@ -14,7 +14,7 @@ import { SKILLS, levelUpSkillSum } from '../../../src/systems/skills.js';
 import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME } from '../../../src/systems/spell/spellMaker.js';
 import { doAct, setActHome, ACT_REFUSALS } from '../../../src/systems/realmActs.js';
 import { runActRule } from '../../../src/systems/realmActRules.js';
-import { mergeServerFields } from '../../../src/net/realm/saveOwners.js';
+import { mergeServerFields, serverFieldsOf } from '../../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, SPELL_RENAME_MAX } from '../../../src/net/realm/actKinds.js';
 import { judgeBody } from '../../../game-server/src/actVerdict.js';
 import { resurrectionSpell } from '../../../src/systems/resurrect.js';
@@ -91,7 +91,8 @@ function judgeHome(entity) {
   const home = { lost: null, fields: {}, kept: [], unpredicted: [], asked: [] };
   const boot = judged({ id: 'b', k: BOOT_KIND, save: saveOf(entity) });
   assert.equal(boot.status, 200);
-  home.fields = boot.body.set;
+  // the home holds the booted save: its server fields, and the server's slots of the skills' lists with them
+  home.fields = { ...serverFieldsOf(saveOf(entity)), ...boot.body.set };
   /** The page's checkpoint as the home merges it. */
   home.checkpoint = () => {
     const m = mergeServerFields(home.fields, saveOf(entity));
@@ -376,7 +377,8 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
   const answer = () => { for (const f of asked.splice(0)) f(); };
   setActHome({ act: (k, a, settle) => new Promise((resolve) => { asked.push(() => resolve(home.act(k, a, settle))); }) });
   let checkpoints = 0;
-  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
+  // a checkpoint that lands moves the last save, which is how the clock knows its ask got past the gate
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000 + checkpoints, say: () => {}, now: () => 1000 });
   clock.frame(1000);   // an ask an earlier test left
   checkpoints = 0;
   try {
@@ -431,7 +433,8 @@ test('spell acts: a sale the realm answers late holds the book until it lands, a
     return Promise.resolve(settle({ ok: false, why: 'timeout' }, false));
   } });
   let checkpoints = 0;
-  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
+  // a checkpoint that lands moves the last save, which is how the clock knows its ask got past the gate
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000 + checkpoints, say: () => {}, now: () => 1000 });
   clock.frame(1000);   // an ask an earlier test left
   checkpoints = 0;
   try {

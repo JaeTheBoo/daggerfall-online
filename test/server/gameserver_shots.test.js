@@ -412,9 +412,11 @@ function techniqueBow(id, value = 20, template = LONG_BOW) {
   return bow;
 }
 /** A quiver of `n` arrows. */
-function quiverOf(n) {
+/** A stack of `n` arrows; a conjured one wears its time to vanish, as Conjure Arrows makes it (inventory.js isSummoned). */
+function quiverOf(n, conjured = false) {
   const quiver = createWeapon(ARROWS, 0, () => 0.5);
   quiver.stackCount = n;
+  if (conjured) quiver.timeForItemToDisappear = 123;
   return quiver;
 }
 /** A Volley's loose as the client frames it: the first shaft's point and aim, and the fall of them all. */
@@ -488,7 +490,7 @@ test('shots: one Volley loose carries its shafts - each falls on the client\'s o
   const rolled = pinnedRoll(t, 7);
   const foes = await roomFoes();
   const bow = techniqueBow('volley', 20);
-  const seat = recordSeat([0, 0, 0], [bow, quiverOf(20)], 'seat0001');
+  const seat = recordSeat([0, 0, 0], [bow, quiverOf(20), quiverOf(1, true)], 'seat0001');
   const centre = [-8, 0, -8];
   const { shafts } = volleyShafts(TECHNIQUES.volley, centre, seat.shadow.motor.pos, 6, 0.4, foes.level.collider);
   const [f] = standing(foes, [shafts[2].to]);
@@ -513,7 +515,7 @@ test('shots: one Volley loose carries its shafts - each falls on the client\'s o
   assert.ok(rolled.length >= 1, 'a shaft falls on the foe under it');
   assert.equal(f.entity.health, health - rolled.length * weighedShaft(bow, 7, techniqueMult(TECHNIQUES.volley.base, 20)), 'each weighed by the Volley, with no long bow\'s pull');
   assert.ok(seen.every(({ flight }) => flight.data.fast === 0 && flight.data.pull === 1), 'no shaft of it carries stacks or a pull');
-  assert.match(foes.summary(seat), /, 6 shots flown, \d landed, 0 refused$/, 'six rounds spent, none past the record');
+  assert.match(foes.summary(seat), /, 6 shots flown, \d landed, 0 refused$/, 'five real rounds and the conjured one the record holds, none past it');
 });
 
 test('shots: a Volley is refused past its count, out of its reach, behind a wall, before its cooldown and from a bow without it', { skip }, async () => {

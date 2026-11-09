@@ -15,6 +15,7 @@ import { registerPlayerStruckListener, setAttackOnPlayerHook } from '../../src/c
 import { playerEntity, hurtPlayer } from '../../src/characters/playerEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
+import { challengeTier } from '../../src/systems/skillSoftcap.js';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -215,4 +216,15 @@ test('served blow: through the player\'s door, a lethal served blow from full he
     setAttackOnPlayerHook(null);
     Object.assign(playerEntity, was);
   }
+});
+
+test("served blow: the player notes the foe it traded the blow with, as the formula notes it, so Dodging past 100 weighs that foe; a peer's copy notes none", () => {
+  const struck = makeEnemyEntity(0, ENEMY_BASICS[0], null, 5, () => 0.5);
+  struck.challengeLevel = 30;
+  const me = { isPlayer: true, health: 100, maxHealth: 100 };
+  servedRoll(harm({ i: 0, dmg: 0 })).calculateAttackDamage(struck, me, {});
+  assert.equal(me._skillChallenge?.tier, challengeTier(struck), "its copy's scaled tier");
+  const peer = { isPlayer: true, peer: true, health: 100, maxHealth: 100 };
+  servedRoll(harm({ i: 0, dmg: 0 })).calculateAttackDamage(struck, peer, {});
+  assert.equal(peer._skillChallenge, undefined);
 });

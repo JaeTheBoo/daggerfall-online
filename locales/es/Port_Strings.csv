@@ -3305,6 +3305,8 @@ growth.swap.noSlots,"Tus espacios de maestría de {group} están gastados, así 
 growth.swap.noSlotsOut,"Tus espacios de maestría de {other} están gastados, así que {out} nunca podría dominarse."
 growth.swap.out,"Renunciar a"
 growth.swap.title,"Cambiar una habilidad de clase"
+gs.calm.foe,"El enemigo"
+gs.calm.line,"{foe} se apacigua gracias a tu habilidad de {skill}."
 guild.banker.shut,"El banquero solo atiende a los miembros de este gremio."
 guild.logo.about,"Tu gremio puede mostrar su propia imagen en lugar de la figura de su escudo. Antes, un moderador revisa cada imagen en Discord."
 guild.logo.approved,"Aprobado. Se muestra en los escudos, estandartes, brazaletes, velas y piezas de la casa del gremio."

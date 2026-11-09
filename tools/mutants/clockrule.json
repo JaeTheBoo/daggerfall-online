@@ -1,0 +1,215 @@
+[
+  {
+    "name": "CLOCKRULE-a-fall-taken",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (saneClock(have) && v < Math.floor(/** @type {number} */ (have))) return [have, true];",
+    "new": "",
+    "tests": [
+      "test/net/saveowners.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-world-past-the-realm",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  const v = key === 'worldMinutes' ? Math.min(floored, Math.floor(sharedClassicMinutes(now))) : floored;",
+    "new": "  const v = key === 'worldMinutes' ? floored : floored;",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-fraction-refused",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (!saneClock(page)) return [have, true];",
+    "new": "  if (!saneClock(page) || !Number.isInteger(page)) return [have, true];",
+    "tests": [
+      "test/net/saveowners.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-night-inside-the-held-wait",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    if (rises && nightHeldOpen(clock)) clock = heldNight(clock);",
+    "new": "    if (rises) clock = heldNight(clock);",
+    "tests": [
+      "test/net/saveowners.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-held-ticks-with-no-socket",
+    "file": "server/src/characterHome.js",
+    "old": "const to = live ? now : Math.max(from, Math.min(now, h.heldTo ?? from));",
+    "new": "const to = now;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-newborn-carries-held",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  if (!absent(save.held)) return 'held';",
+    "new": "",
+    "tests": [
+      "test/net/birthmakeup.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-newborn-carries-a-night",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  if (!absent(save.restNightAt)) return 'night';",
+    "new": "",
+    "tests": [
+      "test/net/birthmakeup.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-page-held-taken",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  let clock = heldOf(held) ?? heldOf(fields.held) ?? newHeld();",
+    "new": "  let clock = heldOf(save.held) ?? heldOf(held) ?? heldOf(fields.held) ?? newHeld();",
+    "tests": [
+      "test/net/saveowners.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-stamp-past-the-clock-taken",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    const rises = stamp > was && saneClock(out.classicMinutes) && stamp <= Number(out.classicMinutes);",
+    "new": "    const rises = stamp > was && saneClock(out.classicMinutes);",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-night-with-no-sane-clock",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    const rises = stamp > was && saneClock(out.classicMinutes) && stamp <= Number(out.classicMinutes);",
+    "new": "    const rises = stamp > was && stamp <= Number(out.classicMinutes);",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-an-empty-clock-taken",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    if (rule === 'clock') [take, said] = clockTaken(key, have, page, now);",
+    "new": "    if (rule === 'clock' && !(have == null && empty(page))) [take, said] = clockTaken(key, have, page, now);",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-waits-told-to-a-stranger",
+    "file": "server/src/characterHome.js",
+    "old": "...(saidHello(ws) ? this._told(this.held) : {})",
+    "new": "...this._told(this.held)",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-ready-tells-no-waits",
+    "file": "server/src/characterHome.js",
+    "old": "tn: o?.tn ?? 0, ...this._told(h) }",
+    "new": "tn: o?.tn ?? 0 }",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-bye-counts-nothing",
+    "file": "server/src/characterHome.js",
+    "old": "    this._heldFold(this.held, Date.now(), true);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-let-go-drops-the-held-time",
+    "file": "server/src/characterHome.js",
+    "old": "        if (this.held !== h || !this._heldOut(h)) return;",
+    "new": "        if (this.held !== h || true) return;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-let-go-for-another-drops-the-held-time",
+    "file": "server/src/characterHome.js",
+    "old": "      if (this._heldOut(h)) {\n        await this._keep(true);",
+    "new": "      if (false) {\n        await this._keep(true);",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-let-go-writes-into-a-save-no-page-stamped",
+    "file": "server/src/characterHome.js",
+    "old": "    if (typeof save[HOME_STAMP_FIELD] !== 'string') return false;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_fields.test.js",
+      "test/server/charhome_page.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-let-go-writes-for-the-dead",
+    "file": "server/src/characterHome.js",
+    "old": "if (h.dead || !save || typeof save",
+    "new": "if (!save || typeof save",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-ask-spent-on-a-refusal",
+    "file": "src/systems/online/onlineCheckpointClock.js",
+    "old": "        if (!session || session.lost || lastAt() !== was) _asked = false;",
+    "new": "        _asked = false;",
+    "tests": [
+      "test/systems/online/onlineCheckpointClock.test.js",
+      "test/systems/rest/restheld.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-page-deaf-to-the-waits",
+    "file": "src/systems/realmHome.js",
+    "old": "    if (f.t === 'ckd' || f.t === 'did') toldWaits(f.w);",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-hello-again-tells-no-waits",
+    "file": "src/systems/realmHome.js",
+    "old": "    toldWaits(h.w);",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-the-boot-waits-untold",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "  tellHeldWaits(boot.waits);",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "CLOCKRULE-a-new-session-keeps-the-waits",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "  forgetHeldWaits();",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  }
+]

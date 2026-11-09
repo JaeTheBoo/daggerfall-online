@@ -1,16 +1,24 @@
 // The server's fields written into the live character (src/systems/serverFields.js), each as the save's restore reads
 // it (src/systems/save/save.js restorePlayer): every field the table names has a setter, a key it does not name is
-// skipped, and a change to the class, a path or a mastery folds the mods.
-import { test } from 'node:test';
+// skipped, and a change to the class, a path or a mastery folds the mods. A clock the home tells only moves the page's
+// forward, a night told never opens one again, and a held clock told sets the waits alone.
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { applyServerFields, FIELD_SETTERS } from '../../src/systems/serverFields.js';
 import { PATHS } from '../../src/systems/arcanePaths.js';
 import { MARTIAL_PATHS } from '../../src/systems/martialPaths.js';
+import { setSharedClock, setOwnMinutes, ownMinutes, worldMinutesToSave } from '../../src/systems/worldTick.js';
+import { heldWaitMs, forgetHeldWaits } from '../../src/systems/heldWaits.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 const ARCANE = PATHS[0].id;
 const MARTIAL = MARTIAL_PATHS[0].id;
+afterEach(() => {
+  setSharedClock(null);
+  forgetHeldWaits();
+});
 
 test('every server field has a setter, and no setter writes a field the table does not name', () => {
   assert.deepEqual(Object.keys(FIELD_SETTERS).sort(), Object.keys(SERVER_FIELDS).sort());
@@ -150,4 +158,86 @@ test('the maximum health is written raw, under the live property, and the health
   const plain = { maxHealth: 50, health: 20 };
   applyServerFields(plain, { maxHealth: 55 });
   assert.deepEqual([plain.maxHealth, plain.health], [55, 20], 'a health under it is left');
+});
+
+test("a clock told moves the page's own forward, online only; the world's is the lowest minute a save stamps", () => {
+  const offline = ownMinutes();
+  assert.deepEqual(applyServerFields({}, { classicMinutes: offline + 500, worldMinutes: offline + 500 }), []);
+  assert.equal(ownMinutes(), offline, 'offline the one clock is the page\'s alone');
+  assert.equal(worldMinutesToSave(), Math.floor(offline));
+  setSharedClock(() => 5_000_000);
+  setOwnMinutes(400_000);
+  const e = {};
+  assert.deepEqual(applyServerFields(e, { classicMinutes: 400_500 }), [], 'a clock, not a field of the character');
+  assert.equal(ownMinutes(), 400_500);
+  for (const v of [400_100, -1, 2 ** 31, NaN, '400600', null]) {
+    applyServerFields(e, { classicMinutes: v });
+    assert.equal(ownMinutes(), 400_500, String(v));
+  }
+  assert.equal(e.classicMinutes, undefined);
+  assert.equal(worldMinutesToSave(), 5_000_000);
+  applyServerFields(e, { worldMinutes: 5_000_100.7 });
+  assert.equal(worldMinutesToSave(), 5_000_100, "the home's minute");
+  for (const v of [4_000_000, NaN, '5000200', null]) {
+    applyServerFields(e, { worldMinutes: v });
+    assert.equal(worldMinutesToSave(), 5_000_100, String(v));
+  }
+  assert.equal(e.worldMinutes, undefined);
+  setSharedClock(() => 5_000_000);
+  assert.equal(worldMinutesToSave(), 5_000_000, 'a new session starts with no floor');
+});
+
+test('a night told never opens one the page slept, nor lowers its stamp', () => {
+  setSharedClock(() => 5_000_000);
+  setOwnMinutes(400_000);
+  const slept = { restNightAt: 399_950 };
+  for (const v of [399_900, 400_100, -1, 399_960.5, '399990', null]) {
+    applyServerFields(slept, { restNightAt: v });
+    assert.equal(slept.restNightAt, 399_950, String(v));
+  }
+  assert.deepEqual(applyServerFields(slept, { restNightAt: 399_980 }), ['restNightAt'], 'a later one that keeps it shut');
+  assert.equal(slept.restNightAt, 399_980);
+  const owed = { restNightAt: 399_000 };
+  applyServerFields(owed, { restNightAt: 399_950 });
+  assert.equal(owed.restNightAt, 399_950, 'a later one where a night was owed');
+  const none = {};
+  applyServerFields(none, { restNightAt: 399_950 });
+  assert.equal(none.restNightAt, 399_950);
+});
+
+test('a held clock told sets the waits alone, and the character keeps none', () => {
+  const e = {};
+  const held = { minutes: 100, seconds: 300, raise: null, train: null, night: 0 };
+  assert.deepEqual(applyServerFields(e, { held }), []);
+  assert.equal(e.held, undefined);
+  const night = heldWaitMs('night');
+  assert.ok(night > 290_000 && night <= 300_000, String(night));
+  assert.equal(heldWaitMs('raise'), 0);
+  for (const bad of [{ minutes: -1, seconds: 0 }, { minutes: 1, seconds: 1, night: 5 }, 'held', null]) {
+    applyServerFields(e, { held: bad });
+    assert.ok(heldWaitMs('night') > 290_000, `${JSON.stringify(bad)} tells nothing`);
+  }
+});
+
+test("a checkpoint's skill lists write the server's slots alone; an act's write each slot it holds (mutants: every slot at a checkpoint)", () => {
+  const RUN = SKILLS.Running;
+  const LB = SKILLS.LongBlade;
+  const e = { skills: new Array(35).fill(30), skillUses: new Array(35).fill(4), skillProgress: null };
+  const told = new Array(35).fill(30);
+  told[RUN] = 41;
+  told[LB] = 10;
+  assert.deepEqual(applyServerFields(e, { skills: told }), ['skills']);
+  assert.deepEqual([e.skills[RUN], e.skills[LB]], [41, 30], "the page's own slot stays its own");
+  const uses = new Array(35).fill(0);
+  uses[RUN] = 7;
+  uses[SKILLS.Stealth] = 'x';
+  applyServerFields(e, { skillUses: uses });
+  assert.deepEqual([e.skillUses[RUN], e.skillUses[SKILLS.Stealth], e.skillUses[LB]], [7, 4, 4], 'a slot told no count stays');
+  const progress = new Array(35).fill(0);
+  progress[RUN] = 0.25;
+  applyServerFields(e, { skillProgress: progress });
+  assert.equal(e.skillProgress[RUN], 0.25, 'a list the character had none of is made');
+  assert.deepEqual(applyServerFields(e, { skills: told }, { all: true }), ['skills']);
+  assert.equal(e.skills[LB], 10, "an act's answer writes the page's slots too");
+  assert.deepEqual(applyServerFields(e, { skills: told }, { all: true }), [], 'nothing moved, nothing said');
 });

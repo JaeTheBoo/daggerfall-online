@@ -1,0 +1,686 @@
+// What a character's home did to its save and tells the page (src/net/realm/homeChange.js), over the real vault: the
+// game server's uses for the server's skill slots wait in the owned copy and fold at the home's points, each batch is
+// told as a numbered change, the producers' sequences ride the save across a checkout, and the uses heard while no
+// character is held wait for the next checkout. The home's object state and its sockets are fakes of the runtime's
+// calls, as in charhome_events.test.js.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../../server-account/src/index.js';
+import { _resetVaultKey } from '../../server-account/src/vault.js';
+import { Character, gsEvDoor, _resetHomeKey, RESTART_ROOM_MS } from '../../server/src/characterHome.js';
+import { framesOf, HOME_STAMP_FIELD, HOME_LINGER_MS } from '../../src/net/realm/charHome.js';
+import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
+import { SKILLS, tallySkill } from '../../src/systems/skills.js';
+import { SKILL_SOFT_CAP, SKILL_HARD_CAP } from '../../src/systems/skillSoftcap.js';
+import { SKILL_WEIGHED_MAX } from '../../src/net/realm/ownSeats.js';
+import { SERVER_SKILL_SLOTS } from '../../src/net/realm/saveOwners.js';
+import { heldOf } from '../../src/net/realm/heldClock.js';
+import {
+  applyChange, placeChange, usesAfter, changeValid, weighedAlike, movedBy, changesAfter, toldOf, USES_CLAMP, SKILL_PASS, SKILL_TOP, TOLD_MAX,
+} from '../../src/net/realm/homeChange.js';
+import { standService } from '../accountDb.mjs';
+import { freshSave, recordOf, layRecord } from '../realmSeat.mjs';
+import { ONLINE_CHECKPOINT_MS } from '../../src/systems/online/onlineCheckpoint.js';
+
+const { subtle } = globalThis.crypto;
+const KEY = 'vault-key-for-the-change-pins';
+const P = '0011223344556677';
+const RUN = SKILLS.Running;
+const realNow = Date.now;
+let skew = 0;
+Date.now = () => realNow() + skew;
+
+function fakeState() {
+  const store = new Map();
+  const sockets = [];
+  const st = {
+    store,
+    sockets,
+    alarm: null,
+    storage: {
+      get: async (k) =>
+        Array.isArray(k) ? new Map(k.filter((x) => store.has(x)).map((x) => [x, structuredClone(store.get(x))])) : structuredClone(store.get(k)),
+      put: async (k, v) => {
+        if (typeof k === 'object') for (const [a, b] of Object.entries(k)) store.set(a, structuredClone(b));
+        else store.set(k, structuredClone(v));
+      },
+      delete: async (k) => {
+        for (const x of [k].flat()) store.delete(x);
+      },
+      deleteAll: async () => store.clear(),
+      setAlarm: async (t) => {
+        st.alarm = t;
+      },
+      deleteAlarm: async () => {
+        st.alarm = null;
+      },
+    },
+    acceptWebSocket: (ws) => sockets.push(ws),
+    getWebSockets: () => sockets.filter((s) => !s.closed),
+  };
+  return st;
+}
+function fakeSocket(state, id) {
+  let att = { id, hello: false };
+  const ws = {
+    frames: [],
+    closed: null,
+    send: (s) => ws.frames.push(JSON.parse(s)),
+    close: (code, why) => {
+      ws.closed = { code, why };
+    },
+    serializeAttachment: (a) => {
+      att = structuredClone(a);
+    },
+    deserializeAttachment: () => att,
+    all: (t) => ws.frames.filter((f) => f.t === t),
+    ready: () => JSON.parse(ws.frames.filter((f) => f.t === 'ready').map((f) => f.d).join('')),
+  };
+  state.sockets.push(ws);
+  return ws;
+}
+
+/** The vault, a game server's key, and the relay's env with one home a character, kept across its let-gos. */
+async function stood() {
+  _resetVaultKey();
+  _resetHomeKey();
+  skew = 0;
+  const S = await standService({ VAULT_KEY: KEY });
+  const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
+  S.env.IDENTITY_PUBLIC_KEY = pub;
+  const gs = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const homes = new Map();
+  const env = {
+    CHAR_HOME: 'on',
+    VAULT_KEY: KEY,
+    IDENTITY_PUBLIC_KEY: pub,
+    GS_GRANT_PUBLIC_KEY: Buffer.from(new Uint8Array(await subtle.exportKey('raw', gs.publicKey))).toString('base64url'),
+    GS_GRANT_AUDIENCE: 'beta',
+    ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) },
+    CHARACTERS: {
+      idFromName: (n) => n,
+      get: (n) => {
+        if (!homes.has(n)) homes.set(n, { state: fakeState() });
+        const at = homes.get(n);
+        at.home ??= new Character(at.state, env);
+        return { fetch: (req, init) => at.home.fetch(new Request(req, init)) };
+      },
+    },
+  };
+  const player = async (handle) => {
+    const who = await S.seated(handle, { save: freshSave({ name: handle }) });
+    const tok = async () => {
+      skew += 1000;
+      // a mint asked for a home signs the character at rest, once a let-go gave its lease back
+      return (await S.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
+    };
+    return { ...who, tok };
+  };
+  /** The character's home, the same storage each time: a restart reads it back when `restart` says so. */
+  const homeOf = (p, { restart = false } = {}) => {
+    if (!homes.has(p.character)) homes.set(p.character, { state: fakeState() });
+    const at = homes.get(p.character);
+    if (restart || !at.home) at.home = new Character(at.state, env);
+    return at;
+  };
+  const hello = async (p, { ca, restart } = {}) => {
+    const { home, state } = homeOf(p, { restart });
+    const ws = fakeSocket(state, p.character);
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await p.tok(), ...(ca === undefined ? {} : { ca }) }));
+    return { home, ws, state };
+  };
+  /** A checkpoint as the page sends it, stamped as a page stamps it, with the last change it applied. */
+  const ck = (home, ws, n, save, ca) =>
+    Promise.all(
+      framesOf({ t: 'ck', n, ...(ca === undefined ? {} : { ca }), summary: null }, JSON.stringify({ ...save, [HOME_STAMP_FIELD]: `${'ab'.repeat(8)}.${n}` })).map((f) =>
+        home.webSocketMessage(ws, JSON.stringify(f)),
+      ),
+    );
+  const post = async (evs) => {
+    const sealed = await sealGsEvs(evs, gs.privateKey, { subtle, nowMs: Date.now(), producer: P, audience: 'beta' });
+    const res = await gsEvDoor(
+      new Request(`https://relay${GS_EV_PATH}`, { method: 'POST', headers: { [GS_EV_SIG_HEADER]: sealed.sig }, body: sealed.body }),
+      env,
+    );
+    return { status: res.status, body: await res.json() };
+  };
+  /** The page leaves: its bye, then the alarm commits and lets the character go. */
+  const leave = async (home, ws) => {
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
+    await home.alarm();
+    assert.equal(home.held, null, 'the home let the character go');
+  };
+  return { S, env, homes, player, hello, ck, post, leave };
+}
+
+const runUses = (save) => save?.skillUses?.[RUN] ?? 0;
+const useEv = (s, ci, n, more = {}) => ({ s, ci, k: 'use', u: { [RUN]: n }, ...more });
+
+test('homeChange: the clamp, the pass and the top are the tally\'s own', () => {
+  assert.equal(SKILL_PASS, SKILL_SOFT_CAP);
+  assert.equal(SKILL_TOP, SKILL_HARD_CAP);
+  assert.equal(SKILL_TOP, SKILL_WEIGHED_MAX);
+  const e = { skills: [], skillUses: [], masteredSkills: [], _online: true };
+  e.skills[RUN] = 40;
+  e.skillUses[RUN] = USES_CLAMP - 2;
+  tallySkill(e, RUN, 5);
+  assert.equal(e.skillUses[RUN], USES_CLAMP, "DFU's clamp");
+  assert.equal(usesAfter(USES_CLAMP - 2, 5, 40, false), USES_CLAMP);
+});
+
+test('homeChange: a change is placed by the tally\'s own branch, page and home alike (mutants: the clamp past 100; nothing at 200)', () => {
+  /** [value, mastered, uses before]: below 100, at 100 unmastered, past 100 mastered, at 200 mastered */
+  const cases = [
+    [40, false, 10],
+    [100, false, USES_CLAMP - 1],
+    [150, true, USES_CLAMP + 50],
+    [SKILL_TOP, true, 7],
+  ];
+  for (const [value, mastered, have] of cases) {
+    const save = { skills: [], skillUses: [], masteredSkills: mastered ? [RUN] : [] };
+    save.skills[RUN] = value;
+    save.skillUses[RUN] = have;
+    const { save: out, rest } = applyChange(save, { n: 1, u: { [RUN]: 5 } });
+    assert.equal(out.skillUses[RUN], usesAfter(have, 5, value, mastered), `value ${value}`);
+    assert.equal(save.skillUses[RUN], have, 'the save given is left as it was');
+    // the page's own tally on a live character, one use at a time, lands where the change does below 100 and at 200
+    if (value < SKILL_PASS || value >= SKILL_TOP || !mastered) {
+      const e = { ...structuredClone(save), _online: true };
+      for (let i = 0; i < 5; i++) tallySkill(e, RUN, 1);
+      assert.equal(e.skillUses[RUN], out.skillUses[RUN], `the page's tally at value ${value}`);
+    }
+    const placed = out.skillUses[RUN] - have;
+    assert.deepEqual(rest.u, placed === 5 ? {} : { [RUN]: 5 - placed });
+  }
+  assert.equal(usesAfter(USES_CLAMP + 50, 5, 150, true), USES_CLAMP + 55, 'past 100 a mastered skill is not clamped');
+  assert.equal(usesAfter(7, 5, SKILL_TOP, true), 7, 'nothing at 200');
+});
+
+test('homeChange: shifts never take a slot below 0, `only` keeps a change to its slots, and the told list keeps its last', () => {
+  const save = { skillUses: [] };
+  save.skillUses[RUN] = 4;
+  const { save: out, rest } = applyChange(save, { n: 1, d: { [RUN]: -9, [SKILLS.LongBlade]: 3 } }, SERVER_SKILL_SLOTS);
+  assert.equal(out.skillUses[RUN], 0);
+  assert.deepEqual(rest.d, { [RUN]: -5 });
+  assert.equal(out.skillUses[SKILLS.LongBlade] ?? 0, 0, 'a slot past `only` is left');
+  assert.equal(changeValid({ n: 1, u: { [RUN]: 0 } }), false, 'a use is a count past 0');
+  assert.equal(changeValid({ n: 0, u: { [RUN]: 1 } }), false);
+  assert.equal(changeValid({ n: 2, d: { 40: 1 } }), false, 'a slot past the sheet');
+  assert.equal(changeValid({ n: 2 }), false);
+  assert.deepEqual(movedBy([{ n: 1, u: { [RUN]: 3 } }, { n: 2, d: { [RUN]: -1 } }]), { [RUN]: 2 });
+  assert.deepEqual(changesAfter([{ n: 1, u: { 3: 1 } }, { n: 2, u: { 3: 2 } }], 1), [{ n: 2, u: { 3: 2 } }]);
+  const many = Array.from({ length: TOLD_MAX + 5 }, (_, i) => ({ n: i + 1, u: { 3: 1 } }));
+  assert.equal(toldOf(many, TOLD_MAX + 5).length, TOLD_MAX);
+  assert.equal(toldOf(many, 3).length, 3, 'none past the last numbered');
+  const raw = { minutes: 5, seconds: 60, raise: null, train: null, night: null, at: { [P]: 9, bad: 3 }, tn: 4, tl: [{ n: 4, u: { 3: 1 } }, { n: 9, u: { 3: 1 } }] };
+  assert.deepEqual(heldOf(raw), { minutes: 5, seconds: 60, raise: null, train: null, night: null, at: { [P]: 9 }, tn: 4, tl: [{ n: 4, u: { 3: 1 } }] });
+  assert.equal(heldOf({ ...raw, tn: -1 }).tn, undefined, 'a sequence it cannot read starts again, the clock still read');
+});
+
+test('homeChange: a use weighed on another value or mastery than the save\'s goes in only below 100', () => {
+  assert.equal(weighedAlike(40, false, [55, 0]), true, 'two values below 100 weigh alike');
+  assert.equal(weighedAlike(40, false, undefined), true);
+  assert.equal(weighedAlike(120, true, undefined), false);
+  assert.equal(weighedAlike(120, true, [120, 1]), true);
+  assert.equal(weighedAlike(120, true, [119, 1]), false);
+  assert.equal(weighedAlike(120, true, [120, 0]), false);
+  assert.equal(weighedAlike(100, false, [99, 0]), false);
+});
+
+test('home changes: a use for a server slot waits in the copy, is told as a numbered change, and folds at a checkpoint (mutants: fold at each event)', async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws, state } = await hello(a);
+  const base = runUses(ws.ready());
+  assert.equal(ws.all('ready')[0].tn, 0);
+  const r = await post([useEv(1, a.character, 5, { w: { [RUN]: [3, 0] } }), { s: 2, ci: a.character, k: 'use', u: { [SKILLS.LongBlade]: 2 } }]);
+  assert.equal(r.body.applied, 2);
+  assert.deepEqual(home.held.owned.pend, { [RUN]: 5 }, 'only the server slot waits');
+  assert.deepEqual(ws.all('own').filter((f) => f.n), [{ t: 'own', n: 1, u: { [RUN]: 5 } }]);
+  assert.equal(runUses(JSON.parse(home.held.save)), base, 'an event writes no save');
+  const parts = [...state.store.keys()].filter((k) => k.startsWith('home:s')).length;
+  await post([useEv(3, a.character, 2)]);
+  assert.equal([...state.store.keys()].filter((k) => k.startsWith('home:s')).length, parts);
+  assert.deepEqual(ws.all('own').filter((f) => f.n).at(-1), { t: 'own', n: 2, u: { [RUN]: 2 } });
+  // the page applied both, and its checkpoint says so
+  const save = freshSave({ name: 'Aldric', characterId: a.character });
+  save.skillUses = [];
+  save.skillUses[RUN] = base + 7;
+  await ck(home, ws, 1, save, 2);
+  const kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 7, 'once');
+  assert.deepEqual(home.held.owned.pend, {});
+  assert.deepEqual(heldOf(kept.held).at, { [P]: 3 });
+  assert.equal(heldOf(kept.held).tn, 2);
+  assert.equal(heldOf(kept.held).tl, undefined, 'the page holds every change told');
+});
+
+test('home changes: an own that crosses a queued checkpoint is neither lost nor taken twice (mutants: skip the re-apply; drop tl before the checkpoint\'s ca)', async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  const save = (uses) => {
+    const s = freshSave({ name: 'Aldric', characterId: a.character });
+    s.skillUses = [];
+    s.skillUses[RUN] = uses;
+    return s;
+  };
+  await post([useEv(1, a.character, 3)]);
+  // the page took this checkpoint before the change came, so it names none
+  await ck(home, ws, 1, save(base), 0);
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 3, 'the change told after it is placed in it');
+  assert.deepEqual(home.held.owned.tl.map((c) => c.n), [1], 'and told again until the page says it holds it');
+  // the next checkpoint holds the change, as the page applied it
+  await ck(home, ws, 2, save(base + 3), 1);
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 3, 'not twice');
+  assert.deepEqual(home.held.owned.tl, []);
+  // a checkpoint older than one the home heard re-applies only what came after its own `ca`
+  await post([useEv(2, a.character, 4)]);
+  await ck(home, ws, 3, save(base + 3), 1);
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 7);
+});
+
+test('home changes: a batch sent again across a checkout applies once (mutants: held.at not kept)', async () => {
+  const { S, player, hello, ck, post, leave } = await stood();
+  const a = await player('Aldric');
+  let { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character }), 0);
+  const batch = [useEv(1, a.character, 6), useEv(2, a.character, 1)];
+  await post(batch);
+  await leave(home, ws);
+  const rec = recordOf(S.env, a.character);
+  assert.equal(runUses(rec), base + 7, "the let-go's commit folds the uses");
+  assert.deepEqual(heldOf(rec.held).at, { [P]: 2 }, 'and the sequences ride the save');
+  ({ home, ws } = await hello(a));
+  const again = await post(batch);
+  assert.deepEqual([again.status, again.body.applied], [200, 0], 'a batch sent again applies once');
+  assert.equal(runUses(ws.ready()), base + 7);
+  assert.deepEqual(home.held.owned.pend, {});
+});
+
+test('home changes: a use after a let-go is kept and applied at the next checkout, and one the let-go did not fold too (mutants: late uses spent; _empty deletes the late keys)', async () => {
+  const { S, player, hello, ck, post, leave } = await stood();
+  const a = await player('Aldric');
+  let { home, ws, state } = await hello(a);
+  const base = runUses(ws.ready());
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character }), 0);
+  await leave(home, ws);
+  assert.deepEqual([...state.store.keys()], [], 'nothing waits');
+  const r = await post([useEv(1, a.character, 4), { s: 2, ci: a.character, k: 'loot', gold: 9 }]);
+  assert.deepEqual([r.status, r.body.unheld], [200, 1]);
+  assert.deepEqual(Object.keys(state.store.get('late:uses').evs), [P], 'the use waits, by its producer');
+  ({ home, ws } = await hello(a, { ca: 0 }));
+  assert.equal(runUses(ws.ready()), base + 4, 'the boot plays it');
+  assert.equal(ws.all('ready')[0].tn, 1);
+  assert.equal(state.store.has('late:uses'), false, 'and lets it go once the save holds it');
+  assert.equal((await post([useEv(1, a.character, 4)])).body.applied, 0, 'its sequence rides the save');
+  // a commit folds what waits, the let-go's too
+  await post([useEv(3, a.character, 2)]);
+  await leave(home, ws);
+  assert.equal(runUses(recordOf(S.env, a.character)), base + 6);
+});
+
+test('home changes: a let-go that writes no save parks what waits, and the next checkout takes it once (mutants: _empty deletes the late keys)', async () => {
+  const { S, player, hello, post } = await stood();
+  const b = await player('Brenna');
+  // a save no page stamped, and nothing to commit: the let-go writes nothing
+  let { home, ws, state } = await hello(b);
+  const base = runUses(ws.ready());
+  await post([useEv(3, b.character, 2)]);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
+  await home.alarm();
+  assert.equal(home.held, null);
+  assert.deepEqual(state.store.get('late:uses'), { pend: { [RUN]: 2 }, at: { [P]: 3 } });
+  assert.deepEqual([...state.store.keys()], ['late:uses'], 'every other key went');
+  assert.equal(runUses(recordOf(S.env, b.character)), base, 'no commit carried it');
+  await post([useEv(4, b.character, 1)]);
+  ({ home, ws } = await hello(b));
+  assert.equal(runUses(ws.ready()), base + 3, 'the next checkout takes both once');
+  assert.equal(state.store.has('late:uses'), false);
+  assert.equal((await post([useEv(3, b.character, 2), useEv(4, b.character, 1)])).body.applied, 0);
+});
+
+test('home changes: a page that comes back hears again each change after the last it applied, or is told to skip when the home keeps them no more', async () => {
+  const { player, hello, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  await post([useEv(1, a.character, 1)]);
+  await post([useEv(2, a.character, 2)]);
+  await post([useEv(3, a.character, 3)]);
+  const back = (await hello(a, { ca: 1 })).ws;
+  assert.deepEqual(back.all('own').filter((f) => f.n), [
+    { t: 'own', n: 2, u: { [RUN]: 2 } },
+    { t: 'own', n: 3, u: { [RUN]: 3 } },
+  ]);
+  assert.deepEqual(home.held.owned.tl.map((c) => c.n), [2, 3], 'what it says it holds is told no more');
+  home.held.owned.tl = home.held.owned.tl.slice(1);
+  const gap = (await hello(a, { ca: 1 })).ws;
+  assert.deepEqual(gap.all('own').filter((f) => f.n), [{ t: 'own', n: 3, all: true }]);
+  assert.ok(ws.closed, 'the socket it replaced');
+});
+
+test('home changes: a page ahead of a home that restarted before storing its copy numbers the next change past it', async () => {
+  const { player, hello, post } = await stood();
+  const a = await player('Aldric');
+  const { home } = await hello(a);
+  await post([useEv(1, a.character, 1)]);
+  assert.equal(home.held.owned.tn, 1);
+  // the copy was stored before the use: a restart reads it back behind the page
+  const { home: again, ws } = await hello(a, { ca: 1, restart: true });
+  assert.equal(again.held.owned.tn, 1, 'the next change is numbered past what the page applied');
+  await post([useEv(5, a.character, 2)]);
+  assert.deepEqual(ws.all('own').filter((f) => f.n).at(-1), { t: 'own', n: 2, u: { [RUN]: 2 } });
+});
+
+test('home changes: the game server reads the save with the uses that wait, and no write comes of it', async () => {
+  const { player, hello, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await post([useEv(1, a.character, 3)]);
+  const before = home.held.save;
+  const rec = await home._record(home.held.player, null);
+  assert.equal(runUses(JSON.parse(rec.save)), base + 3);
+  assert.equal(home.held.save, before);
+  assert.deepEqual(home.held.owned.pend, { [RUN]: 3 });
+});
+
+test('home changes: an act is judged on a save with every use heard, and a commit carries them', async () => {
+  const { S, player, hello, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await post([useEv(1, a.character, 3)]);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'lend', n: 1 }));
+  assert.equal(runUses(recordOf(S.env, a.character)), base + 3, 'the commit before the lend folds them');
+  assert.deepEqual(home.held.owned.pend, {});
+  assert.ok(ws.all('lent').length);
+  skew += HOME_LINGER_MS;
+});
+
+/** A checkpoint's save as the page writes it, with Running's uses and Long Blade's at `lb`. */
+const pageSave = (a, uses, lb = 0, more = {}) => {
+  const s = freshSave({ name: 'Aldric', characterId: a.character });
+  s.skillUses = new Array(35).fill(0);
+  s.skillUses[RUN] = uses;
+  s.skillUses[SKILLS.LongBlade] = lb;
+  return { ...s, ...more };
+};
+
+test('home changes: uses of a server slot the home never heard are taken back by a numbered change, and practice since the save stands (mutants: no shift at a checkpoint)', async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await post([useEv(1, a.character, 3)]);
+  // the page claims 50 it never had, and its own slot's practice
+  await ck(home, ws, 1, pageSave(a, base + 3 + 50, 12), 1);
+  const ckd = ws.all('ckd').at(-1);
+  assert.deepEqual(ckd.own, { n: 2, d: { [RUN]: -50 } }, 'numbered after the use it told');
+  assert.equal(ckd.set?.skillUses, undefined, 'the uses go as a shift, never as a list');
+  const kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 3);
+  assert.equal(kept.skillUses[SKILLS.LongBlade], 12, "the page's slot is its own");
+  assert.equal(heldOf(kept.held).tn, 2);
+  // the page, two uses on since its save, places the shift on what it holds now
+  const page = { skillUses: [] };
+  page.skillUses[RUN] = base + 53 + 2;
+  placeChange(page, ckd.own);
+  assert.equal(page.skillUses[RUN], base + 5);
+  // a page that has the shift says so, and nothing more is taken
+  await ck(home, ws, 2, pageSave(a, base + 3, 12), 2);
+  assert.equal(ws.all('ckd').at(-1).own, undefined);
+  assert.deepEqual(home.held.owned.tl, []);
+});
+
+test("home changes: a server slot's value or progress the page forged is kept and told; one that holds no count is set (mutants: the slot pass)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const was = ws.ready();
+  const forged = pageSave(a, runUses(was), 0, { skills: [...was.skills], skillProgress: new Array(35).fill(0) });
+  forged.skills[RUN] = 99;
+  forged.skills[SKILLS.LongBlade] = was.skills[SKILLS.LongBlade] + 1;
+  forged.skillProgress[RUN] = 0.75;
+  await ck(home, ws, 1, forged, 0);
+  const ckd = ws.all('ckd').at(-1);
+  assert.equal(ckd.set.skills[RUN], was.skills[RUN]);
+  assert.equal(ckd.set.skillProgress[RUN], 0);
+  const kept = JSON.parse(home.held.save);
+  assert.equal(kept.skills[RUN], was.skills[RUN]);
+  assert.equal(kept.skills[SKILLS.LongBlade], was.skills[SKILLS.LongBlade] + 1, "the page's slot passes");
+  // a count that is no count: the merge sets the slot and tells the list
+  await ck(home, ws, 2, { ...pageSave(a, 0), skillUses: Object.assign(new Array(35).fill(0), { [RUN]: 2.5 }) }, 0);
+  const odd = ws.all('ckd').at(-1);
+  assert.equal(odd.own, undefined);
+  assert.equal(odd.set.skillUses[RUN], runUses(was));
+  assert.equal(runUses(JSON.parse(home.held.save)), runUses(was));
+});
+
+test("home changes: an act's uses go as a change on the save as it stands, after the uses heard while the judge ran (mutants: the act's lists whole)", async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const h = home.held;
+  // the server holds 20 uses of Running, heard and folded
+  await post([useEv(1, a.character, 20)]);
+  await ck(home, ws, 1, pageSave(a, 20), 1);
+  const judged = JSON.parse(h.save);
+  const base = runUses(judged);
+  assert.equal(base, 20);
+  // a use heard while the judge ran: told, and waiting
+  await post([useEv(2, a.character, 3)]);
+  const set = { skills: [...judged.skills], skillUses: [...judged.skillUses] };
+  set.skills[RUN] += 1;
+  set.skillUses[RUN] = 0;
+  set.skillUses[SKILLS.LongBlade] = (judged.skillUses[SKILLS.LongBlade] ?? 0) + 10;
+  home._fold(h);
+  const { next, set: told, own } = home._actWrite(h, JSON.parse(h.save), judged, set);
+  assert.deepEqual(own, { n: 3, d: { [RUN]: -base, [SKILLS.LongBlade]: 10 } });
+  assert.equal(runUses(next), 3, 'the use heard after the judge read the save stands');
+  assert.equal(next.skills[RUN], judged.skills[RUN] + 1);
+  assert.equal(told.skillUses, undefined, 'the uses are told as the change');
+  assert.deepEqual(told.skills, next.skills);
+  assert.equal(heldOf(next.held).tn, 3, 'the change rides the save, so a stop before the copy finds it');
+  // the page places both changes in order and lands where the home does
+  const page = { skills: [...judged.skills], skillUses: [...judged.skillUses] };
+  placeChange(page, ws.all('own').at(-1));
+  placeChange(page, own);
+  assert.deepEqual(page.skillUses, next.skillUses);
+  // a home with no copy to number it writes the uses whole and tells them
+  const bare = { ...h, owned: null };
+  const whole = home._actWrite(bare, JSON.parse(h.save), judged, set);
+  assert.equal(whole.own, null);
+  assert.deepEqual(whole.set.skillUses, set.skillUses);
+});
+
+const heldSeconds = (save) => heldOf(save.held)?.seconds ?? 0;
+
+test("home practice: a checkpoint takes the rise of the page's practice within the time since the last, and a count sent twice claims nothing twice (mutants: no claim; the claim past its pace)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  skew += 60_000;
+  await ck(home, ws, 1, pageSave(a, base + 200, 0, { practice: { [RUN]: 200 } }));
+  let kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 200, 'a minute held allows 240 runs');
+  assert.equal(ws.all('ckd').at(-1).own, undefined, 'the page holds what the home took');
+  assert.deepEqual(heldOf(kept.held)?.pr?.seen, { [RUN]: 200 });
+  await ck(home, ws, 2, pageSave(a, base + 200, 0, { practice: { [RUN]: 200 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 200, 'the same count again');
+  // a forged count is cut to four runs a second since the last checkpoint, and the page is told the rest is not its own
+  skew += 30_000;
+  await ck(home, ws, 3, pageSave(a, base + 50_200, 0, { practice: { [RUN]: 50_200 } }));
+  kept = JSON.parse(home.held.save);
+  assert.equal(heldSeconds(kept), 90);
+  assert.equal(runUses(kept), base + 200 + 120);
+  assert.deepEqual(ws.all('ckd').at(-1).own?.d, { [RUN]: 320 - 50_200 });
+});
+
+test('home practice: a seat in a served room puts no claim off: what the page claims there is taken within the pace as it comes, and the seated time is not claimed again after the leave (mutants: seated claims wait)', async () => {
+  const { env, player, hello, ck, post } = await stood();
+  env.GAME_SERVER_FOES = 'wss://gs.example';
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  const CLIMB = SKILLS.Climbing;
+  const seat = 'aa00aa00aa00aa00';
+  await post([{ s: 1, ci: a.character, k: 'join', n: seat }]);
+  skew += 60_000;
+  // a buffed run the page sent free, which the game server never steps, and a climb it counts none of
+  const save = pageSave(a, base + 100, 0, { practice: { [RUN]: 100, [CLIMB]: 50 } });
+  save.skillUses[CLIMB] = 50;
+  await ck(home, ws, 1, save);
+  let kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 100, 'the run is taken while seated');
+  assert.equal(kept.skillUses[CLIMB], 50);
+  await post([{ s: 2, ci: a.character, k: 'leave', n: seat }]);
+  skew += 1000;
+  await ck(home, ws, 2, pageSave(a, base + 20_000, 0, { practice: { [RUN]: 20_000, [CLIMB]: 50 } }));
+  kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 104, 'after the leave, only the second since');
+});
+
+test("home practice: the game server's uses spend the pace when they fold, so a claim beside them takes only what is left (mutants: the checkpoint spends nothing)", async () => {
+  const { player, hello, ck, post } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  skew += 10_000;
+  await post([useEv(1, a.character, 30)]);
+  await ck(home, ws, 1, pageSave(a, base + 30 + 40, 0, { practice: { [RUN]: 40 } }));
+  const kept = JSON.parse(home.held.save);
+  assert.equal(runUses(kept), base + 4 * heldSeconds(kept), 'ten seconds held: forty runs, thirty of them the server\'s');
+  assert.equal(heldOf(kept.held)?.pr?.r, 4 * heldSeconds(kept) * 250);
+});
+
+test("home practice: the game server's uses a let-go folds spend the pace too (mutants: the fold spends nothing)", async () => {
+  const { S, player, hello, ck, post, leave } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character }), 0);
+  skew += 5_000;
+  await post([useEv(1, a.character, 6)]);
+  await leave(home, ws);
+  assert.equal(heldOf(recordOf(S.env, a.character).held)?.pr?.r, 6 * 250, "six runs of the server's: a second and a half");
+});
+
+const JUMP = SKILLS.Jumping;
+const jumpUses = (save) => save?.skillUses?.[JUMP] ?? 0;
+
+test("home practice: two held hours of checkpoints that claim nothing bank nothing: a claim after them takes the second since the last and the jump's own bank (mutants: the floor)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  const jumps = jumpUses(ws.ready());
+  for (let n = 1; n <= 12; n++) {
+    skew += 600_000;
+    await ck(home, ws, n, pageSave(a, base));
+  }
+  assert.equal(heldSeconds(JSON.parse(home.held.save)), 7200);
+  skew += 1000;
+  const save = pageSave(a, base, 0, { practice: { [JUMP]: 1_000_000 } });
+  save.skillUses[JUMP] = jumps + 1_000_000;
+  await ck(home, ws, 13, save);
+  assert.equal(jumpUses(JSON.parse(home.held.save)) - jumps, 4, 'a second of jumps and the two banked');
+});
+
+test('home practice: a record the pace never saw starts its pace at the checkout, so none of its held life is room (mutants: the start at hello)', async () => {
+  const { S, player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const laid = freshSave({
+    name: 'Aldric',
+    characterId: a.character,
+    held: { minutes: 72_000, seconds: 360_000, raise: null, train: null, night: null },
+  });
+  layRecord(S.env, a.character, laid);
+  const { home, ws } = await hello(a);
+  const jumps = jumpUses(ws.ready());
+  skew += 1000;
+  const save = pageSave(a, runUses(ws.ready()), 0, { practice: { [JUMP]: 10_000_000 } });
+  save.skillUses[JUMP] = jumps + 10_000_000;
+  await ck(home, ws, 1, save);
+  assert.equal(jumpUses(JSON.parse(home.held.save)) - jumps, 4, 'a second of jumps and the two banked');
+});
+
+test('home practice: an honest page at full pace counts in full, between checkpoints and across a dropped socket (mutants: the floor past the checkpoint)', async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const first = await hello(a);
+  const { home } = first;
+  let { ws } = first;
+  const base = runUses(ws.ready());
+  skew += 300_000;
+  await ck(home, ws, 1, pageSave(a, base + 1200, 0, { practice: { [RUN]: 1200 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 1200);
+  // running on: the socket drops at 450 s, the page is back 20 s later, and checkpoints at 600 s
+  skew += 150_000;
+  await home.webSocketClose(ws);
+  ws.closed = { code: 1006 };
+  skew += 19_000;
+  ({ ws } = await hello(a, { ca: 0 }));
+  skew += 130_000;
+  await ck(home, ws, 2, pageSave(a, base + 2400, 0, { practice: { [RUN]: 2400 } }));
+  const kept = JSON.parse(home.held.save);
+  assert.equal(heldSeconds(kept), 600);
+  assert.equal(runUses(kept), base + 2400, 'every run the page made');
+});
+
+test("home practice: a restart gives the pace back the time it could not hold, at most a checkpoint's period and the wait (mutants: the room a restart lost)", async () => {
+  assert.equal(RESTART_ROOM_MS, ONLINE_CHECKPOINT_MS + HOME_LINGER_MS);
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const first = await hello(a);
+  const base = runUses(first.ws.ready());
+  skew += 300_000;
+  await ck(first.home, first.ws, 1, pageSave(a, base + 1200, 0, { practice: { [RUN]: 1200 } }));
+  // four minutes on, a deploy stops the home: the socket goes with it, and no close reaches the home
+  skew += 239_000;
+  first.ws.closed = { code: 1006 };
+  const { home, ws } = await hello(a, { ca: 0, restart: true });
+  skew += 60_000;
+  await ck(home, ws, 2, pageSave(a, base + 2400, 0, { practice: { [RUN]: 2400 } }));
+  const kept = JSON.parse(home.held.save);
+  assert.equal(heldSeconds(kept), 360, 'the clock holds none of the four minutes');
+  assert.equal(runUses(kept), base + 2400, 'and the pace takes every run');
+});
+
+test("home practice: a pupil the relay vouches for goes at the pupil's pace, until the state says no mentor (mutants: the pupil unread)", async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = runUses(ws.ready());
+  await home._relayed([{ ci: a.character, k: 'pupil', pl: 1, ml: 20 }]);
+  skew += 60_000;
+  await ck(home, ws, 1, pageSave(a, base + 288, 0, { practice: { [RUN]: 288 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 288, "a minute's runs at the pupil's factor");
+  await home._relayed([{ ci: a.character, k: 'pupil', pl: 1, ml: 0 }]);
+  skew += 60_000;
+  await ck(home, ws, 2, pageSave(a, base + 288 + 288, 0, { practice: { [RUN]: 576 } }));
+  assert.equal(runUses(JSON.parse(home.held.save)), base + 288 + 240, 'and the plain pace with no mentor');
+});
+
+test('home folds: with nothing waiting and the clock as the save holds it, a fold reads no save (mutants: the parse)', async () => {
+  const { player, hello, ck } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  skew += 10_000;
+  await ck(home, ws, 1, pageSave(a, runUses(ws.ready())));
+  const parse = JSON.parse;
+  let n = 0;
+  JSON.parse = (...args) => {
+    n++;
+    return parse(...args);
+  };
+  try {
+    assert.equal(home._folded(home.held), null);
+    assert.equal(home._folded(home.held, true), null);
+  } finally {
+    JSON.parse = parse;
+  }
+  assert.equal(n, 0);
+});

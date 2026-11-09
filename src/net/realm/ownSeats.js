@@ -1,0 +1,124 @@
+// @ts-check
+// What a realm character's home keeps of the seats that play it, beside its owned copy (server/src/characterHome.js).
+// A game server's seat mints a nonce, its record read carries the nonce to the home, and its events carry it back, so
+// the home folds only the uses of the seat that read the record last: one character in many seats earns once. The seat
+// read before it keeps the uses it made (`m`) before that read, so a room change loses none on the way. A copy no seat
+// has read takes the first seat it hears, and a seat's leave frees it. A use the relay's referees counted (`r`) has no
+// seat and folds as it comes. A seat's join and leave, and the relay's word on a pupil, are kept and move no value.
+import { SWING_SKILLS, REFEREE_CREDITS_MAX } from '../refereeUses.js';
+
+/** A seat's nonce: 16 hex digits, minted by the game server for each seat. */
+export const SEAT_NONCE_RE = /^[a-f0-9]{16}$/;
+/** The events that say who plays the character: a seat in, a seat out, and the pupil state the relay verified. */
+export const SEAT_EVENT_KINDS = Object.freeze(['join', 'leave', 'pupil']);
+/** The seats a home keeps as in; past it the one in longest is let go. */
+export const SEATS_IN_MAX = 4;
+/** The highest skill value a use may be weighed at (src/systems/skillSoftcap.js SKILL_HARD_CAP, pinned by test). */
+export const SKILL_WEIGHED_MAX = 200;
+/** The highest level a pupil state or a credit may name. */
+const LEVEL_MAX = 1000;
+/** The skills a relay credit may name beside Critical Strike: a weapon's, or -1 for a weapon it did not know. */
+const CREDIT_SKILLS = new Set([-1, ...Object.values(SWING_SKILLS).filter((s) => s !== SWING_SKILLS.CriticalStrike)]);
+/** The most swings one seat batch may draw. */
+const SWINGS_MAX = 10_000;
+
+const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const whole = (/** @type {unknown} */ v, most = Number.MAX_SAFE_INTEGER) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) <= most;
+/** Whether `n` is a seat's nonce. @param {unknown} n */
+export const seatNonceOk = (n) => typeof n === 'string' && SEAT_NONCE_RE.test(n);
+
+/** A fresh seat nonce. */
+export const mintSeatNonce = () =>
+  Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Whether a use event's marks hold: its seat's nonce (`n`), or the relay's mark (`r` 1); the time it was sent (`m`,
+ * ms on its sender's clock); a seat's swings (`sw`), or the relay's credits (`c`, each `[skill, the target's level]`,
+ * sent with `m`); and for each skill it counts at most one `[value, mastered]` it was weighed at (`w`). Its counts
+ * (`u`) are ownedFields.js's to judge.
+ * @param {any} ev
+ */
+export function useMarksValid(ev) {
+  if (ev.n !== undefined && !seatNonceOk(ev.n)) return false;
+  if (ev.m !== undefined && ((ev.n === undefined && ev.r !== 1) || !whole(ev.m))) return false;
+  if (ev.r !== undefined && (ev.r !== 1 || ev.n !== undefined)) return false;
+  if (ev.sw !== undefined && (ev.n === undefined || !whole(ev.sw, SWINGS_MAX) || ev.sw < 1)) return false;
+  if (ev.c !== undefined && !creditsValid(ev)) return false;
+  if (ev.w === undefined) return true;
+  if (!record(ev.w) || !record(ev.u)) return false;
+  return Object.entries(ev.w).every(
+    ([s, v]) =>
+      s in ev.u && Array.isArray(v) && v.length === 2 && whole(v[0], SKILL_WEIGHED_MAX) && (v[1] === 0 || v[1] === 1),
+  );
+}
+
+/** Whether a relay event's credits are some, each a skill it may name and a level, with the time it was sent. @param {any} ev */
+const creditsValid = (ev) =>
+  ev.r === 1 &&
+  ev.m !== undefined &&
+  Array.isArray(ev.c) &&
+  ev.c.length >= 1 &&
+  ev.c.length <= REFEREE_CREDITS_MAX &&
+  ev.c.every(
+    (/** @type {unknown} */ x) =>
+      Array.isArray(x) && x.length === 2 && CREDIT_SKILLS.has(x[0]) && whole(x[1], LEVEL_MAX),
+  );
+
+/** Whether a join, a leave or a pupil state is one: a seat's nonce, or the levels of the pupil and its mentor (0: none). @param {any} ev */
+export function seatEventValid(ev) {
+  if (ev.k === 'pupil') return whole(ev.pl, LEVEL_MAX) && ev.pl >= 1 && whole(ev.ml, LEVEL_MAX);
+  return seatNonceOk(ev.n);
+}
+
+/** Whether pupil state `ev` is the one the owned record `o` holds: the relay's word again, which moves nothing. @param {any} o @param {any} ev */
+export const pupilHeld = (o, ev) => o.pupil?.pl === ev.pl && o.pupil?.ml === ev.ml;
+
+/**
+ * A seat read the record at `at` (the game server's clock): it is the seat whose uses fold now, and the one before it
+ * folds only the uses it sent before `at`. A read the same seat makes again moves nothing. Answers whether it moved.
+ * @param {any} o the owned record @param {string} n @param {number} at
+ */
+export function seatRead(o, n, at) {
+  if (o.seat?.n === n) return false;
+  o.prev = o.seat ?? null;
+  o.seat = { n, at };
+  return true;
+}
+
+/**
+ * One event at the home's owned record `o`: answers whether it goes on to the copy (ownedFields.js applyOwn). A use
+ * goes on from the seat that read last (`o.seat`), from the seat before it when sent before that read, and from the
+ * relay. A copy no seat has read takes the first seat it hears, and a use with no nonce goes on only then. A join or a
+ * leave moves `o.seats`, the seats in, and a leave frees the seat it names, and with it the pupil state. A pupil state
+ * becomes `o.pupil`, stamped `nowMs`. None of these goes on.
+ * @param {any} o @param {any} ev @param {number} [nowMs]
+ */
+export function seatEventTakes(o, ev, nowMs = Date.now()) {
+  if (ev.k === 'use') {
+    if (ev.r === 1) return true;
+    if (ev.n === undefined) return !o.seat;
+    o.seat ??= { n: ev.n, at: 0 };
+    if (ev.n === o.seat.n) return true;
+    return ev.n === o.prev?.n && Number.isSafeInteger(ev.m) && ev.m < o.seat.at;
+  }
+  if (ev.k === 'join') {
+    o.seats = [...(o.seats ?? []).filter((/** @type {string} */ n) => n !== ev.n), ev.n].slice(-SEATS_IN_MAX);
+    o.seat ??= { n: ev.n, at: 0 };
+    return false;
+  }
+  if (ev.k === 'leave') {
+    o.seats = (o.seats ?? []).filter((/** @type {string} */ n) => n !== ev.n);
+    if (o.seat?.n === ev.n) {
+      o.seat = null;
+      o.prev = null;
+      o.pupil = null;
+    } else if (o.prev?.n === ev.n) o.prev = null;
+    return false;
+  }
+  if (ev.k === 'pupil') {
+    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };
+    return false;
+  }
+  return true;
+}

@@ -586,7 +586,8 @@ test('AUDIT-SEATS G5 A SHAFT, A SPELL AND THE WARDS: an arrow\'s blow is a shaft
   const rot = siegeSpellNumbers({ name: 'Rot', element: 0, rangeType: 2, effects: [{ ...eff(1, 0, 5), durationBase: 5 }] }, 10, stub(), me, { rolls: () => 0.99 });
   assert.equal(rot.harm, 0, 'PVP-SPELLS: a continuous damage reaches no player');
   siegeSpellNumbers({ name: 'Sap', element: 0, rangeType: 2, effects: [{ ...eff(7, 0, 5), durationBase: 5 }] }, 10, s, me, { rolls: () => 0.99 });
-  assert.deepEqual(s.activeEffects, [], 'the stand-in keeps nothing (a Drain\'s bundle would have stood on it)');
+  assert.ok(siegeSpellNumbers(fire, 10, s, me, { rolls: () => 0.99 }).harm > 0, 'the same stand-in takes a Damage');
+  assert.deepEqual(s.activeEffects, [], "the stand-in keeps nothing (a Damage's bundle would have stood on it)");
   // PVP-SPELLS: the first effect alone counts, and only Damage and Drain of the harmful families
   for (const t of [0, 1, 5, 19]) assert.equal(siegeSpellNumbers({ name: 'Off', element: 0, rangeType: 2, effects: [eff(t, 0, 25)] }, 10, stub(), me, { rolls: () => 0.99 }).harm, 0, `type ${t} reaches no player`);
   assert.deepEqual(siegeSpellNumbers({ ...fire, effects: [eff(0, 0, 25), eff(4, 0, 25)] }, 10, stub(), me, { rolls: () => 0.99 }), { harm: 0, heal: 0 }, 'a Damage behind a Paralyze is not the first effect');
@@ -692,7 +693,7 @@ test('AUDIT-SEATS G5 THE WORLD\'S BATTLE ARMS by source: the swing and the shaft
   assert.match(w, /const duelStrikeOut = \(by, weapon, swing, drawMs = 0, to = null, \{ off = false \} = \{\}\) => \{[^\n]*\n\s*if \(!duelMgr\.fighting\) return siegeStrikeOut\(to, by, weapon, swing, drawMs, \{ off \}\);/);   // PIN MOVED (TWO-HANDS AUDIT): the off hand's blow rides along
   assert.match(w, /const duelSpellOut = \(peerId, sp\) => \{\n\s*if \(!duelMgr\.fighting\) return siegeSpellOut\(peerId, sp\);/);
   assert.match(w, /siegeStrikeOut\(best, 'melee', weaponRig\.playerWeapon\.strikingWeapon, weaponRig\.playerWeapon\.machine\?\.state, 0, \{ off: weaponRig\.playerWeapon\.offStrike \}\);/);   // PIN MOVED (TWO-HANDS AUDIT)
-  assert.match(w, /battle\.blow\(to, \{ w: weapon \? weapon\.templateIndex : -1, m: held\?\.material \?\? 0, d: r\.dmg, r: siegeBlowKind\(by\) \}\);/);
+  assert.match(w, /battle\.blow\(to, \{ w: weapon \? weapon\.templateIndex : -1, m: held\?\.material \?\? 0, d: r\.dmg > 0 \? r\.dmg : 0, r: siegeBlowKind\(by\) \}\);/);
   assert.match(w, /duelStrikeOut\('arrow', m\.weapon \?\? null, 'StrikeDown', weaponRig\.playerWeapon\?\.lastDrawMs \?\? 0, t\.id, \{ off: !!weaponRig\.playerWeapon\?\.isOffHandItem\?\.\(m\.weapon\) \}\)/);
   assert.match(w, /const duelArrowTargets = \(\) => \{\n\s*if \(!duelMgr\.fighting\) \{\n\s*const bodies = battleFoeBodies\(royalSession\?\.active\(\) \? royalSession : siegeSession\);/);
   assert.match(w, /duelMark: \(\) => \{ if \(!duelMgr\.fighting\) return siegeSpellMarks\(\);/);

@@ -42,8 +42,8 @@ import { bloodCentre } from './hitEffects.js';   // AUDIT 62 F19: EnemyAttack.cs
 import { bloodHit } from '../combat/blood/bloodDecals.js';   // BLOOD1b: the blow, in the shape the mark's ladder reads
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js';
 import { ATTRACT_RADIUS, ignoreHumanSounds, attractStep } from '../characters/enemy/enemySounds.js';   // AUDIT 24 (wave 41); TELL2: a person's wind-up is a swing, not a voice
-import { enemyDisplayName, ENEMY_BASICS, isClassEnemyId } from '../characters/enemy/enemyBasics.js';   // AUDIT 24 (wave 42); TELL1: the bark a breaking blow wrings out
-import { getLocalizedEnemyName } from '../systems/textManager.js';   // L10N3e: the enemy's name in the player's language
+import { ENEMY_BASICS, isClassEnemyId, enemyDisplayName } from '../characters/enemy/enemyBasics.js';   // AUDIT 24 (wave 42); TELL1: the bark a breaking blow wrings out
+import { t, getLocalizedEnemyName } from '../systems/textManager.js';   // the calm line, in the player's language
 import { windupHolds, windupStruck, tacticsNow, overreachOpen, poiseTrack, LOCAL_TARGET } from '../ai/tactics.js';   // TELL1: poise and the stagger (bible/12-Enhanced-AI/Feud-Arc.md section 3); TELL2: the cues' clock; TELL4: the punish window
 import { blowK, blowWeight, behind, TELL } from '../ai/tells.js';   // TELL1: a blow's weight on the poise meter; TELL2: the cues' numbers
 import { noteFeud, feudWeakBlow } from '../systems/feudLedger.js';   // RVN1: my staggers and back hits, in a fight's ledger (a leaf); RVN3: a blow of its weakness
@@ -52,6 +52,7 @@ import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../s
 import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
 import { markFoeThreat, setFoePoiseReader } from '../ui/hud/hudFoeTarget.js';   // TELL9: the bar's foe on a threat, its poise track
 import { HIT_TAGS, tagHit, showWord } from '../ui/hitNumbers.js';   // TELL9: the words on the hit
+import { backstabCounts, tongueUses } from '../systems/skillUses.js';   // the rules the game server counts by as well
 import { comprehendLanguagesChance } from '../systems/effects.js';   // X11: the pacification bonus DFU reads inside its own formula
 
 // ---- DaggerfallUnityItem.GetWeaponSkillUsed / GetWeaponSkillIDAsShort ----
@@ -327,8 +328,7 @@ const _swingTallyCarry = new WeakMap();
  *  back-facing swing counts a Backstabbing use whether or not the x3
  *  roll lands. No host tallied it, so Backstabbing could never rise. */
 export function backstabChanceOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
-  if (!isEnemyFacingAwayFromPlayer) return 0;
-  if (foe?.entity?.revenant?.edge?.watchful === true) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
+  if (!backstabCounts(isEnemyFacingAwayFromPlayer, foe)) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
   tallySkill(player, SKILLS.Backstabbing, 1);
   return skillValue(player, SKILLS.Backstabbing);
 }
@@ -964,6 +964,12 @@ export function makeEnemiesHostile(foes) {
 }
 
 // ---- First-encounter language pacification (AUDIT 24, wave 42) ----
+/** The HUD line for a foe of kind `mobileType` talked down with language skill `lang`; the calm frame says it too. */
+export function calmLine(/** @type {number} */ mobileType, /** @type {number} */ lang) {
+  const foe = getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? t('gs.calm.foe', 'The enemy'));
+  return t('gs.calm.line', '{foe} is pacified by your {skill} skill.', { foe, skill: SKILL_NAMES[lang] ?? '' });
+}
+
 /**
  * EnemySenses.cs:504-527. On the FIRST time an enemy detects the
  * player, its language skill is rolled: a success stands it down
@@ -1002,15 +1008,15 @@ export function tryLanguagePacification(ai, entity, mobileType, playerEntity, {
   const comprehend = comprehendLanguagesChance(playerEntity);
   if (calculateEnemyPacification(playerEntity, lang, sheathed, undefined, comprehend)) {
     ai.isHostile = false;
-    // languagePacified %e/%s. L10N3e: %e is GetLocalizedEnemyName's (EnemySenses.cs:519) - the name in the player's
-    // language; the sentence around it is still the port's own (L10N3d's recorded difference from DFU's row).
-    say(`${getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? 'The enemy')} is pacified by your ${SKILL_NAMES[lang]} skill.`);
-    tallySkill(playerEntity, lang, 3);
+    // languagePacified %e/%s: the foe's name in the player's language (EnemySenses.cs:519), in a translated sentence.
+    say(calmLine(mobileType, lang));
+    tallySkill(playerEntity, lang, tongueUses(true, lang));
     return { pacified: true, lang };
   }
   // :525-526 - a failed roll still counts as USING a monster tongue,
   // but Etiquette and Streetwise get nothing for being ignored.
-  if (lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise) tallySkill(playerEntity, lang, 1);
+  const failed = tongueUses(false, lang);
+  if (failed) tallySkill(playerEntity, lang, failed);
   return { pacified: false, lang };
 }
 

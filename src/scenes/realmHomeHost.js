@@ -20,7 +20,11 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
+import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
+import { placeChange } from '../net/realm/homeChange.js';
+import { setPracticeHome } from '../systems/practiceDoor.js';
+import { askLessons } from '../systems/trainAct.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -116,8 +120,11 @@ export function reloadThroughHome(/** @type {string} */ id, { location: at = glo
  */
 export function createRealmSession(o, { entity = playerEntity, toHome = reloadThroughHome } = {}) {
   const boot = homeBoots.get(o?.lease);
+  // a session starts with every held wait open, and only a home tells one
+  forgetHeldWaits();
   if (!boot) {
     setActHome(null);
+    setPracticeHome(false);
     openCurseBookDoor(null);
     const base = joinBases.get(o?.lease) ?? null;
     joinBases.delete(o?.lease);
@@ -131,7 +138,15 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   homeBoots.delete(o.lease);
   const s = boot.home({ onLost: o.onLost });
   s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
+  s.onHeldWaits = (/** @type {unknown} */ w) => { tellHeldWaits(w); };
+  // what the home did to the save, placed as the home placed it
+  s.onChange = (/** @type {any} */ ch) => { placeChange(entity, ch); };
+  // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home
+  tellHeldWaits(boot.waits);
   setActHome(s);
+  setPracticeHome(true);
+  // a quest's lesson the last session could not take is asked of this one
+  askLessons(entity, true);
   openCurseBookDoor(entity);
   homeSessions.set(o.lease, s);
   return s;

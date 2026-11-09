@@ -7,7 +7,9 @@ import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { tickTactics } from '../../src/ai/tacticsClock.js';
 import { tickBossClock } from '../../src/systems/bossTraits.js';
 import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
-import { sendUses } from './seatEvents.js';
+import { sendUses, USES_SEND_MS } from './seatEvents.js';
+import { mentorSeats } from './seatKin.js';
+import { relocked } from './seatPicks.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -17,6 +19,46 @@ export const ROOM_FAULT_LOG_MS = 10_000;
 
 /** Dungeons and interiors only, for now; the open world's cells come later. */
 export const roomAccepted = (key) => isWorldRoom(key);
+
+/**
+ * One seat a realm character on the whole server, whatever room or worker holds it: the main thread keeps each
+ * character's socket and its seat's leave, and a hello for a character that holds a seat makes that seat leave at once
+ * and closes its socket. A client that never answers the close would otherwise keep its seat playing until ws gives
+ * up on it, and two seats would count the one character's uses twice.
+ */
+export class CharacterSeats {
+  constructor() {
+    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void, reread: ((nonce: string) => void) | null, pupilLost: (() => void) | null }>} */
+    this.held = new Map();
+  }
+
+  /**
+   * Socket `ws` takes character `ci`'s seat, which `leave` gives up, `reread` reads its record again and `pupilLost`
+   * tells its home's pupil state lost; the seat that held it leaves, and its socket is closed.
+   */
+  take(ci, ws, leave, reread = null, pupilLost = null) {
+    const older = this.held.get(ci);
+    this.held.set(ci, { ws, leave, reread, pupilLost });
+    if (!older || older.ws === ws) return;
+    older.leave();
+    older.ws.close(CLOSE_REPLACED, 'seated elsewhere');
+  }
+
+  /** Character `ci`'s home asks its seat of nonce `nonce` to read its record again (seatReread.js). */
+  reread(ci, nonce) {
+    this.held.get(ci)?.reread?.(nonce);
+  }
+
+  /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js pupilLost). */
+  pupilLost(ci) {
+    this.held.get(ci)?.pupilLost?.();
+  }
+
+  /** Socket `ws` closed: its character's seat is free, unless a newer socket holds it. */
+  drop(ci, ws) {
+    if (this.held.get(ci)?.ws === ws) this.held.delete(ci);
+  }
+}
 
 export class Room {
   /** @param {string} key @param {any} level the room's walls and water (levels.js), a promise of them, or null when the server has none for it */
@@ -28,6 +70,8 @@ export class Room {
     this.ready = Promise.resolve(level).then(
       (built) => {
         this.level = built ?? null;
+        // Only the room's own relock lets a lock count again (seatPicks.js).
+        if (this.level?.actions) this.level.actions.onRelock = (o) => relocked(this, o.key);
       },
       () => {},
     );
@@ -38,6 +82,11 @@ export class Room {
     this.foes = null;
     /** What the room kept at its last drop, for its foes to take back (roomKeep.js). */
     this.kept = null;
+    /** When the seats' mentor levels were last read (seatKin.js mentorSeats), and the relay it asks of their parties. */
+    this.mentoredMs = -Infinity;
+    this.kin = null;
+    /** Each character's picks in the room's life (seatPicks.js), by its account and realm character. */
+    this.picks = new Map();
   }
 
   /** Each player's movement first, then the foes, then the doors and platforms: the client's frame runs in that order.
@@ -50,6 +99,10 @@ export class Room {
     }
     if (this.foes) this.stepFoes(nowMs);
     this.level?.actions?.update(SIM_TICK_MS / 1000);
+    if (nowMs - this.mentoredMs >= USES_SEND_MS) {
+      this.mentoredMs = nowMs;
+      mentorSeats(this.players, this.kin, nowMs);
+    }
     for (const player of this.players.values()) if (player.events) sendUses(player, nowMs);
   }
 
@@ -65,12 +118,13 @@ export class Room {
 
 export class RoomTable {
   /**
-   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onGrant?: ((grant: object) => void) | null, onEvent?: ((ev: object) => void) | null, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms }} [opts]
+   * @param {{ placeOf?: (key: string) => any, log?: (line: string) => void, onGrant?: ((grant: object) => void) | null, onEvent?: ((ev: object) => void) | null, onKeep?: ((key: string, kept: any) => void) | null, emptyKeepMs?: number, kept?: KeptRooms, kin?: ((asks: any[]) => Promise<any>) | null }} [opts]
    * where a new room's level comes from, the log, what each take the rooms' loot grants is handed to (grantFeed.js),
    * what each event a seat's character makes is handed to (seatEvents.js, for homeFeed.js), what each dropped room's
-   * keep is handed to (a worker's main thread), how long an empty room stands, and the keeps this table holds.
+   * keep is handed to (a worker's main thread), how long an empty room stands, the keeps this table holds, and the
+   * relay's asker of the seats' parties (seatKin.js).
    */
-  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms() } = {}) {
+  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms(), kin = null } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
@@ -85,6 +139,9 @@ export class RoomTable {
     this.onKeep = onKeep;
     this.emptyKeepMs = emptyKeepMs;
     this.kept = kept;
+    this.kin = kin;
+    /** Each realm character's carries on this table (seatEvents.js openSeatEvents), so a seat that joins again goes on. */
+    this.carries = new Map();
   }
 
   /** A keep from elsewhere (the main thread's, for a room this worker builds): held unless the room stands. */
@@ -106,6 +163,7 @@ export class RoomTable {
     if (!room) {
       room = new Room(key, this.placeOf(key));
       room.kept = this.kept.get(key);
+      room.kin = this.kin;
       this.rooms.set(key, room);
     }
     room.players.get(player.account)?.close(CLOSE_REPLACED, 'joined again elsewhere');

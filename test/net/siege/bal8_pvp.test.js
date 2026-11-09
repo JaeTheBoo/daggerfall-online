@@ -49,7 +49,7 @@ test('PVP-CASTS: harmful and healing casts share one clock, at most 1.9 a second
 
 test('BAL8: one referee - the duel\'s, the Wild Zone\'s and the siege\'s rooms all judge a blow through refereeBlow, so the ceiling is every lane\'s', () => {
   for (const f of ['src/net/duel/duelRef.js', 'src/net/wild/wildRef.js']) assert.match(rd(f), /refereeBlow\(/, `${f} judges through refereeBlow`);
-  assert.match(rd('server/src/index.js'), /: refereeBlow\(by, to, \{ from: by\.pose, at: to\.pose, held: siegeHeld\(look, m\.w, m\.m\)/, 'and the siege\'s room');
+  assert.match(rd('server/src/index.js'), /const held = m\.k === 'cast' \? null : siegeHeld\(look, m\.w, m\.m\);\s+const res = m\.k === 'cast'\s+\? refereeCast\([^\n]*\s+: refereeBlow\(by, to, \{ from: by\.pose, at: to\.pose, held, /, 'and the siege\'s room');
 });
 
 test('BAL8: the arena\'s rival is never backstabbed - the swing\'s and the shaft\'s doors both hand no facing (mutants: the rival\'s facing read off its yaw 0; the shaft handed my feet)', () => {

@@ -38,8 +38,8 @@
   {
     "name": "GSREC-revision-unread",
     "file": "server/src/characterHome.js",
-    "old": "return now === rev ? { held: true, seq, rev: now } : { held: true, seq, rev: now, save: text };",
-    "new": "return { held: true, seq, rev: now, save: text };",
+    "old": "return now === rev ? { held: true, seq, rev: now, ...reader } : { held: true, seq, rev: now, save: text, ...reader };",
+    "new": "return { held: true, seq, rev: now, save: text, ...reader };",
     "tests": [
       "test/server/charhome_record.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "GSREC-revision-not-sent",
     "file": "game-server/src/character.js",
-    "old": "body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}) }),",
-    "new": "body: JSON.stringify({ tok }),",
+    "old": "body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(sig ? read : {}) }),",
+    "new": "body: JSON.stringify({ tok, ...(sig ? read : {}) }),",
     "tests": [
       "test/server/charhome_record.test.js"
     ]

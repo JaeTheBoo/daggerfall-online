@@ -67,6 +67,7 @@ import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, 
 import { bossClockS, eliteTraits } from '../../src/systems/bossTraits.js';
 import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { fakeRoom } from '../fakeRoom.mjs';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS, eliteTraits };
 installHealingSupply(); installRestItemLoot(); installSurvivalLoot();
@@ -163,6 +164,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     SUPER_LOOT_DROP_MULT: 1.5, ELITE_LOOT_DROP_MULT: 1.2, SUPER_LOOT_QUALITY_MULT: 1.5, ELITE_LOOT_QUALITY_MULT: 1.2,
     opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat.id },
     _foesFrom: host ? null : seat.id, _sharedStamp: `${id}:${seed}`, _sharedApplied: false, _foesSeqIn: -1, clearSurplus: () => {}, ...TRAIT_DOORS,
+    calmPuppet, handBackCalm,   // the calm doors applyFoeRecord and setAuthority call
     addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,

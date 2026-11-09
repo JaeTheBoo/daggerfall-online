@@ -269,7 +269,7 @@ test('audit24 wave38: the kill notice, and the name table that was out of reach'
   // AUDIT 24 (wave 42): the line moved into hostCombat's shared
   // pacification, which is where all three pools reach it now.
   const hc = rd('src/scenes/hostCombat.js');
-  assert.match(hc, /enemyDisplayName\(mobileType\) \?\? 'The enemy'/);
+  assert.match(hc, /enemyDisplayName\(mobileType\) \?\? t\('gs\.calm\.foe', 'The enemy'\)/);
   assert.doesNotMatch(rd('src/scenes/dungeonContext.js'), /ENEMY_BASICS\[f\.mobileType\]\?\.name/, 'the field that never existed');
 
   // both pools announce their kills

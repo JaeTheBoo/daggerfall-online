@@ -10,6 +10,7 @@ import { isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
 import { readTraitWire } from '../../src/scenes/foeTraitsHost.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 import { sweepRespawns, dungeonRespawnMsAt, RESPAWN_BURST, RESPAWN_SWEEP_S, DUNGEON_RESPAWN_MS, ELITE_DUNGEON_RESPAWN_MS } from '../../src/systems/dungeon/dungeonRespawn.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
@@ -164,6 +165,8 @@ function client(roster, locationKey) {
   const rebuilt = [];
   const state = {
     ...ROOM_LOOT_OFF,
+    calmPuppet,
+    handBackCalm,
     foes: roster.map((foe) => puppet(foe.t, foe.gender)),
     _layoutFoes: roster.length,
     _retyping: new Set(),

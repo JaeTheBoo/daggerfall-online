@@ -3,8 +3,17 @@
 // save's restore reads it (save/save.js restorePlayer), so a value the home or the judge answers lands as a load would
 // land it. A change to the class, a path, a mastery or the stats folds the character's mods at once, as the rules' doors
 // do, and a change to the level, the stats or the maximum health reads the online health layer again. A change to the
-// level, a sum or the reads works the level owed out again (levelUpAct.js settleTold).
-import { SERVER_FIELDS, bareCareer, sameValue } from '../net/realm/saveOwners.js';
+// level, a sum or the reads works the level owed out again (levelUpAct.js settleTold). A skill's three lists are
+// written slot by slot (SLOT_FIELDS): a checkpoint's answer writes the server's slots, an act's every slot it moved.
+import {
+  SERVER_FIELDS,
+  SERVER_SKILL_SLOTS,
+  SLOT_VALUES,
+  bareCareer,
+  canonical,
+  sameValue,
+  slotField,
+} from '../net/realm/saveOwners.js';
 import { isPathId } from './arcanePaths.js';
 import { isMartialPathId } from './martialPaths.js';
 import { computeEntityMods } from './entityMods.js';
@@ -12,6 +21,10 @@ import { refreshOnlineLayer } from './renownLayer.js';
 import { spellRecordOfIndex } from './loot/loot.js';
 import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
 import { settleTold } from './levelUpAct.js';
+import { sharedClockOn, ownMinutes, setOwnMinutes, floorWorldMinutesToSave } from './worldTick.js';
+import { nightDue } from './rest/restAct.js';
+import { heldOf, heldWaits } from '../net/realm/heldClock.js';
+import { tellHeldWaits } from './heldWaits.js';
 import { keptListsOf } from './skillSwapKept.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
@@ -95,6 +108,27 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
       entity.lastMadeIndex = lastMadeIndexOf(v);
     },
     oghmaRead: count,
+    lastSkillCheckTime: finite,
+    timeOfLastSkillTraining: finite,
+    // the home tells a clock only where it kept its own, and the page's clock moves only forward on it, so a clock told
+    // never pulls an honest page back
+    classicMinutes: (_entity, v) => {
+      if (sharedClockOn() && typeof v === 'number' && v >= 0 && v < 2 ** 31 && v > ownMinutes()) setOwnMinutes(v);
+    },
+    // the world's clock is the realm's: a minute told is the lowest the page's saves stamp, and the sky stays
+    worldMinutes: (_entity, v) => floorWorldMinutesToSave(v),
+    // a night the page slept stays slept: a stamp told that is older, or would open a night again, is left
+    restNightAt: (entity, v) => {
+      if (!Number.isSafeInteger(v) || v < 0) return;
+      if (Number.isFinite(entity.restNightAt) && v < entity.restNightAt) return;
+      if (!nightDue(entity, ownMinutes()) && nightDue({ restNightAt: v }, ownMinutes())) return;
+      entity.restNightAt = v;
+    },
+    // the page keeps no held clock, only its waits
+    held: (_entity, v) => {
+      const held = heldOf(v);
+      if (held) tellHeldWaits(heldWaits(held));
+    },
     // a stock spell is its SPELLS.STD index: the record it names, or held as a number while the table loads
     spells: (entity, v) => {
       if (!Array.isArray(v)) return;
@@ -121,20 +155,43 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
 const FOLDED = Object.freeze(['career', 'masteredSkills', 'arcanePath', 'martialPath', 'stats']);
 /** The fields the online health layer reads (renownLayer.js): a change to one reads it again, health kept. */
 const LAYERED = Object.freeze(['level', 'stats', 'maxHealth']);
-/** The fields the level owed is read from, with the reads: a change to one settles the latches again. */
-const LEVELED = Object.freeze(['level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'oghmaRead']);
+/** The fields the level owed is read from, with the reads: a change to one settles the latches again. The online sum
+ *  is read from the skills (advancement.js heldSum). */
+const LEVELED = Object.freeze(['level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'oghmaRead', 'skills']);
+
+/**
+ * Slot field `key` of `v` written into the character: the server's slots, or with `all` each slot `v` holds. A slot
+ * that holds no value its field takes stays as it stands. @param {any} entity @param {string} key @param {unknown} v
+ * @param {boolean} all
+ */
+export function writeSlots(entity, key, v, all) {
+  if (!Array.isArray(v)) return;
+  const list = Array.isArray(entity[key]) ? entity[key] : (entity[key] = []);
+  for (const i of all ? v.keys() : SERVER_SKILL_SLOTS) {
+    if (!SLOT_VALUES[key](v[i])) continue;
+    while (list.length <= i) list.push(0);
+    list[i] = v[i];
+  }
+}
 
 /**
  * Writes each server field of `set` into `entity`, as the restore reads it. A key the table does not name is skipped.
- * Answers the fields whose value changed.
- * @param {any} entity @param {unknown} set @returns {string[]}
+ * A slot field writes the server's slots, or with `all` (an act's answer) each slot. Answers the fields whose value
+ * changed.
+ * @param {any} entity @param {unknown} set @param {{ all?: boolean }} [o] @returns {string[]}
  */
-export function applyServerFields(entity, set) {
+export function applyServerFields(entity, set, { all = false } = {}) {
   /** @type {string[]} */
   const moved = [];
   if (!entity || !set || typeof set !== 'object' || Array.isArray(set)) return moved;
   const readBefore = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;
   for (const [key, v] of Object.entries(/** @type {Record<string, unknown>} */ (set))) {
+    if (slotField(key)) {
+      const was = canonical(entity[key]);
+      writeSlots(entity, key, v, all);
+      if (canonical(entity[key]) !== was) moved.push(key);
+      continue;
+    }
     if (!Object.hasOwn(SERVER_FIELDS, key) || !Object.hasOwn(FIELD_SETTERS, key)) continue;
     const was = entity[key];
     FIELD_SETTERS[key](entity, v, key);

@@ -214,7 +214,7 @@
   {
     "name": "AUDITREST3-C1-the-host-asks-no-debt",
     "file": "src/scenes/world.js",
-    "old": ", isNightStamp, () => nightDue(playerEntity, ownMinutes()))) continue;",
+    "old": ", isNightStamp, () => nightOpen(playerEntity, ownMinutes()))) continue;",
     "new": ", isNightStamp)) continue;",
     "tests": [
       "test/systems/auditrest3.test.js",

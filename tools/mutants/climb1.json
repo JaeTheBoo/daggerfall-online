@@ -205,8 +205,8 @@
   {
     "name": "CLIMB1-vault-tallies-climbing",
     "file": "src/systems/worldTick.js",
-    "old": "kind === 'vault' || kind === 'leap' ? SKILLS.Jumping",
-    "new": "kind === 'leap' ? SKILLS.Jumping",
+    "old": "    const leap = kind === 'vault' || kind === 'leap';",
+    "new": "    const leap = kind === 'leap';",
     "tests": [
       "test/systems/auditclimb1.test.js",
       "test/systems/parkour.test.js",

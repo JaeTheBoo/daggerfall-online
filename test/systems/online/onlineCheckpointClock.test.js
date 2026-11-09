@@ -175,3 +175,27 @@ test('AUDIT-STOREFRONT II (lane D 2): a checkpoint asked runs on the next standi
   lost.frame(1);
   assert.equal(ran, 0, 'a lost session is asked nothing');
 });
+
+test('a checkpoint asked stands while the gate is shut, and runs on the first frame it opens, once (mutant: the ask spent on a refusal)', async () => {
+  const r = realm();
+  let open = true;
+  const { clock } = host(r, { open: () => open });
+  clock.frame(0);
+  await settle();
+  assert.equal(r.puts.length, 1, 'the first frame\'s');
+  r.clock.at = 1000;
+  open = false;
+  askCheckpoint();
+  clock.frame(r.clock.at);
+  clock.frame(r.clock.at + 16);
+  await settle();
+  assert.equal(r.puts.length, 1, 'a shut gate sends nothing');
+  open = true;
+  r.clock.at += 32;
+  clock.frame(r.clock.at);
+  await settle();
+  assert.equal(r.puts.length, 2, 'the gate open: the ask runs, a period early');
+  clock.frame(r.clock.at + 16);
+  await settle();
+  assert.equal(r.puts.length, 2, 'once');
+});

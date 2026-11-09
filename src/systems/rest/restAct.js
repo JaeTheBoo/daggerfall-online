@@ -30,6 +30,7 @@ import { paySleep } from '../survival/needs.js'; // REST-SLEEP1: the short rest 
 import { liveVampirism } from '../racialLive.js';
 import { roomRemainingHours } from '../tavern.js'; // AUDIT REST II P6: an old save's room, its nights read off its hours
 import { BY_FIRE_REACH } from '../survival/camp.js'; // FIELD BUGS 2026-10-05 DUNGEON-BEDS: a bed's reach is a fire's
+import { heldWaitMs } from '../heldWaits.js';
 
 /** A night: DFU's customary eight hours, on the character's own clock. */
 export const NIGHT_HOURS = 8;
@@ -88,10 +89,20 @@ export function nightDue(entity, ownNow) {
   return ownNow < at || ownNow - at >= NIGHT_INTERVAL_MINUTES;
 }
 
-/** Real minutes until a night may pass again (0 when one may now) - the Next night tile's foot. */
+/** Whether the page sleeps a night now: one is due on the character's clock, and the home's held clock, whose wait
+ *  the home told (heldWaits.js), takes one too. Otherwise the rest is a short one. Offline the home tells nothing. */
+export const nightOpen = (entity, ownNow) => nightDue(entity, ownNow) && heldWaitMs('night') <= 0;
+
+/** Real minutes until a night may pass again (0 when one may now), the longer of the two clocks' waits - the Next
+ *  night tile's foot. */
 export function nightRealMinutesLeft(entity, ownNow) {
-  if (nightDue(entity, ownNow)) return 0;
-  return Math.max(1, Math.ceil((NIGHT_INTERVAL_MINUTES - (ownNow - entity.restNightAt)) / OWN_MINUTES_PER_REAL_MINUTE));
+  const held = Math.ceil(heldWaitMs('night') / 60_000);
+  if (nightDue(entity, ownNow)) return held;
+  return Math.max(
+    1,
+    held,
+    Math.ceil((NIGHT_INTERVAL_MINUTES - (ownNow - entity.restNightAt)) / OWN_MINUTES_PER_REAL_MINUTE),
+  );
 }
 
 /** The night's end, stamped on the character's clock. */

@@ -232,6 +232,8 @@ export const MELEE_NUM_FRAMES = {
   StrikeDownRight: 5,
   StrikeUp: 5,
 };
+/** The quickest melee swing the weapon machine allows, in seconds: five frames at the shortest frame. */
+export const SWING_FLOOR_S = MELEE_NUM_FRAMES.StrikeDown * SWING_FRAME_MIN;
 // FPSWeapon.cs verbatim hit frames: damage lands when
 // currentFrame == GetHitFrame().
 export const HIT_FRAME_MELEE = 2;

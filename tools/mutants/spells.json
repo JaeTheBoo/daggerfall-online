@@ -11,8 +11,8 @@
   {
     "name": "SPELLS-book-second-copy-passes",
     "file": "src/net/realm/saveOwners.js",
-    "old": "    left.set(k, n - 1);",
-    "new": "",
+    "old": "    left.set(k, n - 1);\n  }",
+    "new": "  }",
     "tests": [
       "test/net/saveowners.test.js"
     ]

@@ -3,11 +3,20 @@
 // shape here before it asks the judge, and keeps from the judge's answer only the fields the act names. The rule
 // itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
 // own ask at a checkout, never the page's: the record as this build writes it.
-import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet } from './saveOwners.js';
+import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
+/** A save's uses as the home writes them: 35 whole counts. @param {unknown} v */
+const usesList = (v) => Array.isArray(v) && v.length === 35 && v.every((n) => Number.isSafeInteger(n) && n >= 0);
+/** A mentor's level as the home writes it (ownSeats.js). @param {unknown} v */
+const mentorLevel = (v) =>
+  v === undefined || (Number.isSafeInteger(v) && /** @type {number} */ (v) >= 1 && /** @type {number} */ (v) <= 1000);
+/** A hall's key: a short word, a divine's name or a guild's, which the rule looks up. @param {unknown} v */
+const hallWord = (v) => typeof v === 'string' && /^[A-Za-z]{1,24}$/.test(v);
+/** A session's seed as the home writes it: a hex HMAC (server/src/characterHome.js). @param {unknown} v */
+export const sessionSeed = (v) => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
 /** A path's id: a short lowercase word, which the rule looks up. @param {unknown} v */
 const pathWord = (v) => typeof v === 'string' && /^[a-z]{1,24}$/.test(v);
 /** Attribute points to spend: eight whole numbers from 0 to `most`, in STAT_KEYS_ORDER. @param {unknown} v @param {number} most */
@@ -43,11 +52,12 @@ const QUALITY_MAX = 255;
 const BOOK_MAX = 10_000;
 
 /**
- * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape.
- * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean }>>}
+ * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape, and
+ * `landed` when its rule reads the uses: the page asks it only once the home holds the save made for it.
+ * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean, landed?: boolean }>>}
  */
 export const ACT_KINDS = Object.freeze({
-  master: Object.freeze({ keys: Object.freeze(['masteredSkills']), ok: (a) => skillSlot(a?.id) }),
+  master: Object.freeze({ keys: Object.freeze(['masteredSkills', 'skillUses']), ok: (a) => skillSlot(a?.id) }),
   arcanePath: Object.freeze({ keys: Object.freeze(['arcanePath']), ok: (a) => pathWord(a?.id) }),
   martialPath: Object.freeze({ keys: Object.freeze(['martialPath']), ok: (a) => pathWord(a?.id) }),
   specReset: Object.freeze({
@@ -91,7 +101,26 @@ export const ACT_KINDS = Object.freeze({
       (a.o === undefined || a.o === 0 || a.o === 1),
   }),
   curseSpells: Object.freeze({ keys: Object.freeze(['spells']), ok: () => true }),
+  // the raise and a session read the uses, so each waits for the save made for it. A raise's owed uses `o`, a session's
+  // seed `r` and its mentor's level `u` are the home's: the page's own are written over
+  raise: Object.freeze({
+    keys: Object.freeze(['skills', 'skillUses', 'skillProgress', 'lastSkillCheckTime', 'currentLevelUpSkillSum']),
+    ok: (a) => a?.o === undefined || usesList(a.o),
+    landed: true,
+  }),
+  train: Object.freeze({
+    keys: Object.freeze(['skillUses', 'timeOfLastSkillTraining']),
+    ok: (a) => skillSlot(a?.k) && hallWord(a.g) && (a.r === undefined || sessionSeed(a.r)) && mentorLevel(a.u),
+    landed: true,
+  }),
+  lesson: Object.freeze({
+    keys: Object.freeze(['skillUses']),
+    ok: (a) => skillSlot(a?.k) && (a.r === undefined || sessionSeed(a.r)) && mentorLevel(a.u),
+    landed: true,
+  }),
 });
+/** The acts whose answer the page writes before it shows anything: their words are made from what the answer moved. */
+export const SET_FIRST = Object.freeze(['raise', 'train', 'lesson']);
 
 /** The home's ask at a checkout: every server field, as this build's restore and save write them. */
 export const BOOT_KIND = 'boot';
@@ -100,7 +129,8 @@ export const ACT_FRAME_MAX = 512;
 /** Acts a character may ask in a minute; past it the home answers `busy`. */
 export const ACTS_PER_MINUTE = 30;
 /** The home's short answers that say an act was not kept: nothing changed, and the page may ask again. A judge's own
- *  refusal is words, and final. `unkept` answers a page that lost an act's answer and asks whether the home kept it. */
+ *  refusal is words, and final. `unkept` answers a page that lost an act's answer and asks whether the home kept it.
+ *  `unlanded` is the page's own: an act that reads the uses found no checkpoint of the save it asks on. */
 export const ACT_NOT_KEPT = Object.freeze([
   'hello',
   'shape',
@@ -112,10 +142,11 @@ export const ACT_NOT_KEPT = Object.freeze([
   'save',
   'size',
   'unkept',
+  'unlanded',
 ]);
 /** Of those, the ones the page asks again on its own, after a backoff: they can change by the next ask. A frame, a save
  *  or a size the home refused is refused again, and the save goes whole with each ask. */
-export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge']);
+export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded']);
 /** The page's mark on its acts: the home answers an act again only to the page that asked it. */
 export const ACT_MARK_RE = /^[0-9a-f]{16}$/;
 /** How long the home waits for the judge before it refuses the act. */
@@ -150,5 +181,7 @@ function keptOf(k, s) {
     return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
-  return Object.keys(s).every((key) => keys.includes(key) && Object.hasOwn(SERVER_FIELDS, key)) ? s : null;
+  return Object.keys(s).every((key) => keys.includes(key) && (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))
+    ? s
+    : null;
 }

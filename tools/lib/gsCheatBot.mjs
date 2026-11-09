@@ -80,6 +80,20 @@ export function openWay(collider, at, metres) {
   return null;
 }
 
+/** The way from `at` at the chest to its farthest wall within `metres`, as `{ dir: [dx, dz], hit }`. */
+export function farWay(collider, at, metres) {
+  let best = { dir: [0, 1], hit: 0 };
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2;
+    const hit = Math.min(
+      metres,
+      collider.raycast([at[0], at[1] + CHEST_M, at[2]], [Math.cos(a), 0, Math.sin(a)], metres),
+    );
+    if (hit > best.hit) best = { dir: [Math.cos(a), Math.sin(a)], hit };
+  }
+  return best;
+}
+
 /** The nearest wall from `at` at the chest within `metres`, as `{ dir, hit }`, or null. */
 export function nearWall(collider, at, metres) {
   let best = null;

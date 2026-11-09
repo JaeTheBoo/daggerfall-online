@@ -28,6 +28,7 @@ import { rollCorpseKit, capFoeLoot } from '../../src/systems/foeLootCap.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 import { registerRollerLevel, withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';   // AUDIT UPDATE L1: each peer's own level registered, as lootPowers.js registers it
 import { liveStat } from '../../src/systems/statMods.js';
 import { setSigilOnline, setSigilRenown } from '../../src/systems/sigil/sigil.js';
@@ -166,10 +167,13 @@ function relay() {
   };
 }
 
+/** The loot mods' switches a base roll reads, apart from Foraging's: a peer with `lootOff` has them off. */
+const LOOT_SWITCHES = [['unleveledLoot', 'Enabled'], ['roleplay-realism-items', 'newWeapons'], ['roleplay-realism-items', 'newArmor']];
+
 /** ONE PEER: a character (its level, Luck, Renown, dice and its own mod switch), and the real dungeon host's loot
  *  doors over one layout pile and one layout foe - built as the build builds them, on this peer's own roll. CHAMP-BASE:
  *  `kind` the layout's foe (a class foe takes `career`), `location` the dungeon's LocationId. */
-function peer(net, { id, level, luck, renown, seed, host, foraging, partners, characterId, seat = { id: host ? id : null }, kind = ORC, career = null, location = ROOM_ID }) {
+function peer(net, { id, level, luck, renown, seed, host, foraging, lootOff = false, partners, characterId, seat = { id: host ? id : null }, kind = ORC, career = null, location = ROOM_ID }) {
   const player = { level, gender: 'male', name: id, characterId, stats: { luck, strength: 60 }, activeEffects: [], items: [], goldPieces: 0 };
   const said = [];   // what the mid-screen line said to this player (the refusal's line)
   const bonusCalls = [];   // CHAMP-BASE: what each personal bonus was rolled with
@@ -179,6 +183,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
     Math.random = own;
     setSigilRenown(renown);
     setModSetting(FORAGING_VENDOR, 'Enabled', foraging);
+    for (const [vendor, key] of LOOT_SWITCHES) setModSetting(vendor, key, !lootOff);
     registerRollerLevel(() => effectiveLevel(player));   // AUDIT UPDATE L1: the shipping client's LOOT-GATE registry - this peer's own level, never the room's
     try { return fn(); } finally { Math.random = realRandom; registerRollerLevel(null); }
   };
@@ -189,7 +194,7 @@ function peer(net, { id, level, luck, renown, seed, host, foraging, partners, ch
     _superTier: false, _wildDungeon: false, _wildRing: null, _deepCleared: new Set(), _deepFoeCleared: new Set(),
     SUPER_LOOT_DROP_MULT: 1.5, ELITE_LOOT_DROP_MULT: 1.2, SUPER_LOOT_QUALITY_MULT: 1.5, ELITE_LOOT_QUALITY_MULT: 1.2,
     opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat.id },
-    _foesFrom: host ? null : seat.id, _sharedStamp: `st${seed}`, _foesSeqIn: -1, clearSurplus: () => {}, ...TRAIT_DOORS,   // WORLD2: the host this client follows, and the seat's handover
+    _foesFrom: host ? null : seat.id, _sharedStamp: `st${seed}`, _foesSeqIn: -1, clearSurplus: () => {}, calmPuppet, handBackCalm, ...TRAIT_DOORS,   // WORLD2: the host this client follows, and the seat's handover
     addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (offline here: no filter)
     onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
@@ -258,7 +263,7 @@ function room({ hostLevel = 30, joinerLevel = 3, ...layout } = {}) {
   const net = relay();
   const seat = { id: 'aaaa' };   // the relay's seat: A's
   const A = peer(net, { id: 'aaaa', level: hostLevel, luck: 70, renown: 45, seed: 11, host: true, foraging: true, partners: [joinerLevel], characterId: 'char-a', seat, ...layout });
-  const B = peer(net, { id: 'bbbb', level: joinerLevel, luck: 30, renown: 1, seed: 29, host: false, foraging: false, partners: [hostLevel], characterId: 'char-b', seat, ...layout });
+  const B = peer(net, { id: 'bbbb', level: joinerLevel, luck: 30, renown: 1, seed: 29, host: false, foraging: false, lootOff: true, partners: [hostLevel], characterId: 'char-b', seat, ...layout });
   return { net, A, B, seat };
 }
 /** A room of three: A hosts, B and C join (C at level 12, Luck 55, Renown 30 - a bonus of its own). */

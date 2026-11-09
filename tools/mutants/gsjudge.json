@@ -22,8 +22,8 @@
   {
     "name": "GSJUDGE-own-chance-sure",
     "file": "game-server/src/spells.js",
-    "old": "  return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;\n}\n\n/** When a Spell Reflection",
-    "new": "  return 100;\n}\n\n/** When a Spell Reflection",
+    "old": "  return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;",
+    "new": "  return 100;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -31,8 +31,8 @@
   {
     "name": "GSJUDGE-saved-never-ends",
     "file": "game-server/src/spells.js",
-    "old": " && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);",
-    "new": " && !a.heldItem;",
+    "old": "    if (nowMs >= entry.until) continue;",
+    "new": "",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -49,8 +49,8 @@
   {
     "name": "GSJUDGE-characters-never-forgotten",
     "file": "game-server/src/spells.js",
-    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;\n      this.seats.delete(key);\n",
-    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;\n",
+    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live)) break;\n      this.seats.delete(key);",
+    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || live)) break;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -58,8 +58,8 @@
   {
     "name": "GSJUDGE-recast-takes-the-new-chance",
     "file": "game-server/src/spells.js",
-    "old": "      if (nowMs >= s.mirror.until) {\n",
-    "new": "      if (true) {\n",
+    "old": "  if (nowMs >= t.until) Object.assign(t, start());",
+    "new": "  Object.assign(t, start());",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -67,8 +67,8 @@
   {
     "name": "GSJUDGE-saved-incumbent-passed-over",
     "file": "game-server/src/spells.js",
-    "old": "        const saved = (sheet.activeEffects ?? []).find((a) => savedWard(sheet, a, nowMs) && !a.bundleAlly && !a.bundleDuel);",
-    "new": "        const saved = null;",
+    "old": "() => savedEntry(seat.sheet, 'spellReflection', nowMs, this.book, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });",
+    "new": "() => ({ chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity }));",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -150,28 +150,31 @@
   {
     "name": "GSJUDGE-client-says-real",
     "file": "game-server/src/shots.js",
-    "old": "    const summoned = !this._spend(seat, s, bow, shot.summoned);\n",
-    "new": "    const summoned = shot.summoned;\n    this._spend(seat, s, bow, shot.summoned);\n",
+    "old": "    const round = this._spend(seat, s, bow, shot.summoned);\n    const summoned = round !== 'real';",
+    "new": "    const round = this._spend(seat, s, bow, shot.summoned);\n    const summoned = shot.summoned;",
     "tests": [
-      "test/server/gameserver_judge.test.js"
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_rounds.test.js"
     ]
   },
   {
     "name": "GSJUDGE-past-the-count-lodges",
     "file": "game-server/src/shots.js",
-    "old": "    if (s.spent < s.arrows + s.kept) {\n",
-    "new": "    if (s.spent >= 0) {\n",
+    "old": "    if (conjured ? s.conjuredSpent < s.conjured : s.spent < s.arrows + s.kept) {",
+    "new": "    if (conjured ? s.conjuredSpent < s.conjured : s.spent >= 0) {",
     "tests": [
-      "test/server/gameserver_judge.test.js"
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_rounds.test.js"
     ]
   },
   {
     "name": "GSJUDGE-conjured-spends",
     "file": "game-server/src/shots.js",
-    "old": "    if (seat.sheetFrom !== 'record' || conjured) return false;\n",
-    "new": "    if (seat.sheetFrom !== 'record') return false;\n",
+    "old": "      if (conjured) s.conjuredSpent++;\n      else s.spent++;",
+    "new": "      s.spent++;",
     "tests": [
-      "test/server/gameserver_judge.test.js"
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_rounds.test.js"
     ]
   },
   {
@@ -276,10 +279,11 @@
   {
     "name": "GSJUDGE-rounds-reset-at-the-bow",
     "file": "game-server/src/shots.js",
-    "old": "    if (s.roundsOf !== seat.sheet) {\n      s.roundsOf = seat.sheet;\n      s.arrows = null;\n      s.spent = s.kept = 0;\n      s.pieces = null;\n    }\n",
-    "new": "    if (s.roundsOf !== seat.sheet || s.named === '') {\n      s.roundsOf = seat.sheet;\n      s.arrows = null;\n      s.spent = s.kept = 0;\n      s.pieces = null;\n    }\n",
+    "old": "    if (s.roundsOf !== seat.sheet) {\n      s.roundsOf = seat.sheet;\n      s.arrows = s.conjured = null;\n      s.spent = s.kept = s.conjuredSpent = 0;\n      s.pieces = null;\n    }",
+    "new": "    if (s.roundsOf !== seat.sheet || s.named === '') {\n      s.roundsOf = seat.sheet;\n      s.arrows = s.conjured = null;\n      s.spent = s.kept = s.conjuredSpent = 0;\n      s.pieces = null;\n    }",
     "tests": [
-      "test/server/gameserver_judge.test.js"
+      "test/server/gameserver_judge.test.js",
+      "test/server/gameserver_rounds.test.js"
     ]
   }
 ]

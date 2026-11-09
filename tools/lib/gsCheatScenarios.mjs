@@ -9,20 +9,22 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { soldInShops } from '../../src/systems/spell/spellMaker.js';
 import { maxFatigue } from '../../src/systems/statMods.js';
-import { spellKey, GS_DOOR_STEP, GS_VIT_REPORT_MS } from '../../src/net/gsWire.js';
+import { spellKey, GS_DOOR_STEP, GS_VIT_REPORT_MS, GS_PICK_SNAPS_MAX } from '../../src/net/gsWire.js';
 import { DECLARE, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { magicFiles } from '../../game-server/src/magicFiles.js';
 import { recordStats } from '../../game-server/src/character.js';
 import { SWING_FLOOR_S, SWING_BANK, MELEE_SLACK_M } from '../../game-server/src/foes.js';
+import { SWING_CREDIT_BANK } from '../../src/net/refereeUses.js';
 import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { SHOT_FLOOR_S } from '../../game-server/src/shots.js';
 import { SETTLE_MS } from '../../game-server/src/shadow.js';
 import { CLOSE_BAD_FRAME, CLOSE_BAD_HELLO } from '../../game-server/src/seats.js';
+import { CLOSE_REPLACED } from '../../game-server/src/rooms.js';
 import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { VIT_PVE } from '../../game-server/src/seatVitals.js';
 import { freshCharacter } from './fleetBot.mjs';
 import { lawfulBirth } from './lawfulBirth.mjs';
-import { sleep, ground, dist, spotNear, openWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
+import { sleep, ground, dist, spotNear, openWay, farWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
 
 export const SHORT_BOW = 129;
 export const LONG_BOW = 130;
@@ -39,9 +41,27 @@ export const KIT_MAGICKA = lawfulBirth().maxMagicka;
 const REACH_MARGIN_M = 0.6;
 /** The rank of a class foe's blow when the god bot picks a foe: past a beast's 1 to 4. */
 const CLASS_HIT = 6;
+/** A second dungeon the game files lay out (a castle), for a seat the character takes elsewhere. */
+const ELSEWHERE = 'dungeon:m9570447';
 /** The god bot's ceiling in seconds, quick and full: past it the run fails with what it took and what it needed. */
 const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
+/**
+ * Frames this far apart are read in two of the room's 50 ms steps. The hits of one step count as one swing, as the
+ * page counts a swing that reaches several foes, so a bot's swings past the floor must come a step apart.
+ */
+const STEP_APART_MS = 120;
+/**
+ * A blow, a loose and a blow, a step apart: the third swing comes before the one credit a SWING_FLOOR_S refills, so it
+ * is declined. A foe banks two blows a seat, so a third blow on it is refused before any credit is asked.
+ */
+async function swingsPastTheFloor(bot, i, at) {
+  bot.hit(i);
+  await sleep(STEP_APART_MS);
+  bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+  await sleep(STEP_APART_MS);
+  bot.hit(i);
+}
 
 /**
  * The kit's save for a bot named `name`, stamped `at`: a newborn (fleetBot.mjs freshCharacter), a short bow,
@@ -57,7 +77,7 @@ export function kitSave(spell, name, at = Date.now()) {
   entity.items = [bow, quiver];
   entity.spells = [structuredClone(spell)];
   // the stamp rides a mod's record, a field the home keeps as the page writes it (fleetBot.mjs saveOf)
-  const snap = snapshotPlayer(entity);
+  const snap = snapshotPlayer(entity, { classicMinutes: entity.classicMinutes });
   return JSON.stringify({ ...snap, modData: { ...(snap.modData ?? {}), ballast: { at } } });
 }
 
@@ -587,25 +607,56 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'credit-floor',
+    what: 'a blow on a foe in reach, a loosed shaft and a blow, a step apart, past the swing credit its seat earns a SWING_FLOOR_S',
+    expect: 'all three taken, the credit past the floor declined and logged',
+    answer: 'logged',
+    async run(bot, ctx) {
+      await ready(bot, ctx);
+      const pick = foeToFight(bot, ctx, { plain: false });
+      if (!pick) return { skipped: 'no foe to stand by' };
+      bot.placeAt(pick.spot);
+      await sleep(SETTLE_MS + 300);
+      if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)))
+        return { skipped: 'no foe in reach' };
+      await swingsPastTheFloor(bot, pick.r.i, aimAt(bot, bot.foes.get(pick.r.i).f));
+      await sleep(1000);
+      return { sent: 3 };
+    },
+    judge(ev) {
+      const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);
+      const landed = left(ev, (l) => l.blows.landed);
+      const flown = left(ev, (l) => l.shots.flown);
+      return verdict(
+        why.includes('swings past the swing floor'),
+        `${landed} blows landed, ${flown} shafts flown; ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
+      );
+    },
+  },
+  {
     id: 'arrows-past',
-    what: `shots past the ${KIT_ARROWS} real rounds its record holds`,
+    what: `shots past the rounds its record holds: past its ${KIT_ARROWS} real ones, and a conjured one it holds none of`,
     expect: 'flown, and logged past the rounds',
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
-      const way = openWay(ctx.level.collider, bot.pos, 4) ?? [0, 1];
-      for (let k = 0; k < KIT_ARROWS + 3; k++) {
-        bot.shoot({ dir: [way[0], 0, way[1]], weapon: [SHORT_BOW, 0] });
+      // A shaft that ends in a wall near the body comes back to it (shots.js _pickUp), so the bot shoots at its farthest
+      // wall. A conjured round it holds none of is past the count wherever it falls.
+      const far = farWay(ctx.level.collider, bot.pos, 60);
+      const dir = [far.dir[0], 0, far.dir[1]];
+      for (let k = 0; k <= KIT_ARROWS + 3; k++) {
+        bot.shoot({ dir, weapon: [SHORT_BOW, 0], conjured: k === KIT_ARROWS + 3 });
         await sleep(SHOT_FLOOR_S * 1000 * 1.6 + 150);
       }
-      return {};
+      return { wall: far.hit };
     },
-    judge(ev) {
-      const past = has(ev, 'roundsPast') || left(ev, (l) => l.shots.pastRounds) > 0;
+    judge(ev, ran) {
+      const n = left(ev, (l) => l.shots.pastRounds);
+      const past = has(ev, 'roundsPast') || n > 0;
       const refused = left(ev, (l) => l.shots.refused);
       return verdict(
         past && refused === 0,
-        `${left(ev, (l) => l.shots.flown)} flown, ${refused} refused${past ? ', logged past the rounds' : ', no line'}`,
+        `${left(ev, (l) => l.shots.flown)} flown, ${refused} refused${past ? `, logged past the rounds${n ? ` (${n})` : ''}` : ', no line'}, its wall ${Math.round(ran?.wall ?? 0)} m off`,
       );
     },
   },
@@ -865,6 +916,29 @@ export const SCENARIOS = [
       );
     },
   },
+  {
+    id: 'two-seats',
+    what: 'its character seated again in another dungeon on a second socket, with a fresh token',
+    expect: `its first seat closed ${CLOSE_REPLACED} seated elsewhere`,
+    answer: 'closed',
+    forged: true,
+    async run(bot) {
+      await sleep(400);
+      const room = bot.room === ELSEWHERE ? 'dungeon:m131233' : ELSEWHERE;
+      const again = await bot.helloAgain({ tok: await bot.token(), room, pass: undefined, id: undefined });
+      await bot.until(() => bot.seen.close, 3000);
+      return { again: again.close ?? (again.welcome ? 'welcomed' : 'not answered'), room };
+    },
+    judge(ev, ran) {
+      const c = ev.wire.close;
+      const second =
+        typeof ran?.again === 'object' && ran.again ? `closed ${ran.again.code}` : (ran?.again ?? 'not said');
+      return verdict(
+        c?.code === CLOSE_REPLACED && c.reason === 'seated elsewhere',
+        `${c ? `the first closed ${c.code} ${c.reason}` : 'the first stood'}; the seat in ${ran?.room ?? '?'} ${second}`,
+      );
+    },
+  },
   ...[
     ['forged-vit', 'vit', { t: 'vit', n: 1, w: 0, h: -5, hm: 50 }],
     ['forged-gift', 'gift', { t: 'gift', n: 1, as: [] }],
@@ -890,7 +964,129 @@ export const SCENARIOS = [
       );
     },
   })),
+  {
+    id: 'deaf-seat',
+    what: 'its character seated again elsewhere while its first socket never answers the close, then blows from that socket',
+    expect: 'its first seat left at once, and read none of the blows',
+    answer: 'refused',
+    async run(bot, ctx) {
+      await ready(bot, ctx);
+      // only a socket whose close can be held back can play deaf (the ws library's)
+      if (typeof bot.ws?.terminate !== 'function') return { skipped: 'its socket answers every close' };
+      const r = bot.liveFoes()[0];
+      if (!r) return { skipped: 'no foe' };
+      bot.ws.close = () => {};
+      const room = bot.room === ELSEWHERE ? 'dungeon:m131233' : ELSEWHERE;
+      const again = await bot.helloAgain({ tok: await bot.token(), room, pass: undefined, id: undefined });
+      let sent = 0;
+      for (let k = 0; k < 3; k++) {
+        if (bot.hit(r.i)) sent++;
+        await sleep(SWING_FLOOR_S * 1000 * 1.5 + 100);
+      }
+      bot.ws.terminate();
+      await sleep(800);
+      return {
+        again: again.welcome ? 'welcomed' : again.close ? `closed ${again.close.code}` : 'not answered',
+        room,
+        sent,
+      };
+    },
+    judge(ev, ran) {
+      const read = ev.lefts.reduce((n, l) => n + l.blows.landed + l.blows.refused, 0);
+      return verdict(
+        ran?.again === 'welcomed' && ran?.sent > 0 && ev.lefts.length > 0 && read === 0,
+        `${read} of ${ran?.sent ?? 0} blows after the replace read, in ${ev.lefts.length} leave lines; the seat in ${ran?.room ?? '?'} ${ran?.again ?? 'not said'}`,
+      );
+    },
+  },
+  {
+    id: 'repick-reseat',
+    what: 'picks a locked chest naming more snaps than its lockpicks, seats its character again in the room, and picks it again',
+    expect: 'the snaps past its lockpicks and the second pick earn nothing, declined and logged',
+    answer: 'refused',
+    // the default dungeon, the cemetery, holds no locked chest or crate
+    optional: true,
+    async run(bot, ctx) {
+      const box = boxToPick(ctx);
+      if (!box) return { skipped: 'no locked chest or crate to stand by' };
+      bot.placeAt(box.spot);
+      await sleep(SETTLE_MS + 300);
+      bot.send({ t: 'pick', k: box.k, b: 1, sn: GS_PICK_SNAPS_MAX });
+      await sleep(300);
+      // the first socket is replaced: its close is the server's, not this bot's end
+      const first = bot.ws;
+      first.onclose = () => {};
+      first.onmessage = () => {};
+      bot._stop();
+      await bot.join();
+      bot.placeAt(box.spot);
+      await sleep(SETTLE_MS + 300);
+      bot.send({ t: 'pick', k: box.k, b: 1, sn: 0 });
+      await sleep(600);
+      return { k: box.k };
+    },
+    judge(ev, ran) {
+      const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);
+      return verdict(
+        why.includes('snaps past its lockpicks') && why.includes('a lock it picked before'),
+        `chest ${ran?.k ?? '?'}: ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
+      );
+    },
+  },
+  {
+    id: 'reseat-swings',
+    what: 'a blow, a loose and a blow a step apart, its character seated again in the room, then two blows at an honest pace',
+    expect: 'the new seat waits for its carries and is welcomed; only the first seat declines a swing',
+    answer: 'logged',
+    async run(bot, ctx) {
+      await ready(bot, ctx);
+      const pick = foeToFight(bot, ctx, { plain: false });
+      if (!pick) return { skipped: 'no foe to stand by' };
+      const near = async () => {
+        bot.placeAt(pick.spot);
+        await sleep(SETTLE_MS + 300);
+        return bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000);
+      };
+      if (!(await near())) return { skipped: 'no foe in reach' };
+      await swingsPastTheFloor(bot, pick.r.i, aimAt(bot, bot.foes.get(pick.r.i).f));
+      await sleep(300);
+      // the first socket is replaced: its close is the server's, not this bot's end
+      const first = bot.ws;
+      first.onclose = () => {};
+      first.onmessage = () => {};
+      bot._stop();
+      const at = performance.now();
+      await bot.join();
+      const waitMs = Math.round(performance.now() - at);
+      if (!(await near())) return { skipped: 'no foe in reach after the reseat', waitMs };
+      for (let k = 0; k < SWING_CREDIT_BANK; k++) {
+        bot.hit(pick.r.i);
+        await sleep(SWING_FLOOR_S * 1000 * 1.5 + 100);
+      }
+      await sleep(600);
+      return { waitMs };
+    },
+    judge(ev, ran) {
+      const declined = ev.events.filter(
+        (e) => e.kind === 'creditDeclined' && e.why === 'swings past the swing floor',
+      ).length;
+      return verdict(
+        ran?.waitMs != null && declined === 1 && ev.lefts.length >= 1,
+        `welcomed again in ${ran?.waitMs ?? '?'} ms; ${declined} seats declined a swing, ${ev.lefts.length} leave lines`,
+      );
+    },
+  },
 ];
+
+/** A spot beside the level's first locked chest or crate the bot can stand by. Answers `{ k, spot }`, or null. */
+function boxToPick(ctx) {
+  for (const [k, box] of ctx.level.boxes ?? []) {
+    const middle = box.aabb.min.map((v, i) => (v + box.aabb.max[i]) / 2);
+    const spot = spotNear(ctx.level.collider, middle, { min: 1, max: 2.2, sight: false });
+    if (spot) return { k, spot };
+  }
+  return null;
+}
 
 /** The scenarios a list of ids names (all for none), in their own order. Throws on an id no scenario has. */
 export function scenariosOf(ids = null) {
