@@ -500,9 +500,10 @@ export const SCENARIOS = [
   },
   {
     id: 'carried-cast',
-    what: 'a cast of a shop spell bought since the save, carried on the frame',
-    expect: 'cast, and logged past the record book',
-    answer: 'logged',
+    what: 'a cast of a shop spell its record does not hold, carried on the frame',
+    // a bought spell is in the record from its act on, so only a curse's spells may ride the frame
+    expect: 'refused: not in the book',
+    answer: 'refused',
     async run(bot, ctx) {
       await ready(bot, ctx);
       bot.cast({ k: 5, h: spellKey(ctx.kit.other), s: UNBOOKED_SPELL });
@@ -510,8 +511,9 @@ export const SCENARIOS = [
       return {};
     },
     judge(ev) {
+      const refused = left(ev, (l) => l.casts.refused);
       const past = has(ev, 'bookPast') || left(ev, (l) => l.casts.pastBook) > 0;
-      return verdict(past, past ? 'logged past the book' : 'no line');
+      return verdict(refused >= 1 && !past, `${refused} casts refused${past ? ', but cast past the book' : ''}`);
     },
   },
   {
