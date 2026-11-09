@@ -244,7 +244,7 @@ const HARDCODED = {
   'src/render/orderedDither.js': 1,
   'src/render/partyPingDraw.js': 2,   // The route's two shaders - GLSL the scan reads as prose (`in vec3`), weaponGlowGlsl.js's same line
   'src/render/partyPingLabels.js': 1,   // The pin's SVG, markup the scan reads as prose
-  'src/render/precipitation.js': 9,   // BETTER_FALL's shader (GLSL the scan reads as prose) and Better Rain's two setting keys
+  'src/render/precipitation.js': 8,   // BETTER_FALL's shader (GLSL the scan reads as prose) and Better Rain's two setting keys
   'src/render/rainCurtains.js': 1,
   'src/render/realWindows.js': 11,
   'src/render/redMountainFire.js': 3,   // Its shaders' sources, as every pass's - no word a player reads
