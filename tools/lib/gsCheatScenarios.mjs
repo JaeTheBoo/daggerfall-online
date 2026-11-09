@@ -267,7 +267,19 @@ async function standByPile(bot, ctx, settle = true) {
   const spot = ctx.pile && spotNear(ctx.level.collider, ctx.pile.pos, { min: 1, max: 2.2 });
   if (!spot) return null;
   bot.placeAt(spot);
-  await sleep(settle ? SETTLE_MS + 500 : 120);
+  if (!settle) {
+    await sleep(120);
+    return spot;
+  }
+  // The server counts SETTLE_MS from the step that read the placement, and a late timer under load sends it late. So
+  // the bot waits for it to be sent and answered, then that long on the server's clock, the foes frames' `tm`.
+  await bot.until(() => !bot.anchor, 1000);
+  const from = await bot.answered();
+  if (from == null) await sleep(SETTLE_MS + 500);
+  for (let k = 0, at = from; k < 30 && tmSpan(from, at) < SETTLE_MS + 300; k++) {
+    await sleep(100);
+    at = await bot.answered();
+  }
   return spot;
 }
 
