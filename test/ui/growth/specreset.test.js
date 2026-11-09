@@ -183,8 +183,9 @@ test('AUDIT SPEC-RESET L1-3 THE MODS NOW: a passive\'s stats leave with the rese
   assert.equal(entityStatMod(asked, 'personality'), glamour, 'the ask\'s Yes folds at once');
   // and the classic sheet's two Yes boxes (DFU's Yes/No - driven in the classic sheet's own suites), by source
   const sheet = readFileSync(new URL('../../../src/ui/charsheet.js', import.meta.url), 'utf8');
-  assert.match(sheet, /doAct\(e, 'arcanePath', \{ id: p\.id \}\)/);
-  assert.match(sheet, /doAct\(e, 'martialPath', \{ id: p\.id \}\)/);
+  assert.match(sheet, /this\._act\(e, 'arcanePath', \{ id: p\.id \}\)/);
+  assert.match(sheet, /this\._act\(e, 'martialPath', \{ id: p\.id \}\)/);
+  assert.match(sheet, /doAct\(e, k, a, \{ shown: \(\) => !this\.done \}\)/, 'the sheet\'s one door to the act');
 });
 
 test('SPEC-RESET THE SAVE: a reset path saves as none and loads as none - the martial mirror goes with it, the arcane mirror says none, and the old signature spell in the book is no witness to a newer save\'s own null (mutants: the mirror kept; the witness read)', () => {

@@ -698,7 +698,7 @@ test('AUDIT SCHOOLS L4 H2: NO ENGLISH LINE SAYS "a" BEFORE A VOWEL - every path\
   for (const l of lines.filter(Boolean)) assert.doesNotMatch(l, /\ba [AEIOUaeiou]/, l);
 });
 
-test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkills) - one path open is asked about and Yes chooses it; several are NAMED in an OK box that sends the player to the skill screen, choosing none; asked once; one box a pass - a mastery waiting is asked first (mutants: the ask never made; asked every pass; the first of several chosen on Yes; Yes chooses nothing)', () => {
+test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkills) - one path open is asked about and Yes chooses it; several are NAMED in an OK box that sends the player to the skill screen, choosing none; asked once, marked so once it is answered; one box a pass - a mastery waiting is asked first (mutants: the ask never made; asked every pass; the first of several chosen on Yes; Yes chooses nothing; marked before the answer)', async () => {
   const asks = [];
   const ask = (rows, onYes, onNo, o = {}) => { asks.push({ rows, onYes, onNo, okOnly: !!o.okOnly }); };
   const one = mage([RES, MYS], 100);
@@ -707,9 +707,11 @@ test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkil
   assert.equal(asks.length, 1);
   assert.equal(asks[0].rows[0], 'Specialize as Necromancer?');
   assert.equal(asks[0].okOnly, false);
-  assert.equal(one.pathPrompted, true);
+  assert.equal(one.pathPrompted ?? false, false, 'not marked until it is answered');
   asks[0].onYes();
   assert.equal(one.arcanePath, 'necromancer', 'Yes chooses it');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(one.pathPrompted, true, 'marked once the choice is kept');
   raisePlayerSkills(one, { ask, rolls: () => 0.99 });
   assert.equal(asks.length, 1, 'asked once');
   const three = mage([ALT, RES, MYS], 100);
@@ -730,6 +732,7 @@ test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkil
   assert.equal(asks.length, before + 1);
   assert.match(asks.at(-1).rows.join(' '), /Alteration/, 'the mastery first');
   assert.equal(busy.pathPrompted ?? false, false, 'the path not asked under it');
+  asks.at(-1).onNo();
   raisePlayerSkills(busy, { ask, rolls: () => 0.99 });
   assert.equal(asks.at(-1).rows[0], 'Specialize as Necromancer?', 'the next pass');
 });

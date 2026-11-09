@@ -95,6 +95,11 @@ node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/s
 grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
 AS_DFO
 
+echo "== the relay's judge"
+# A relay whose homes are on with no judge to ask refuses every act and boots no record, so the run stops here,
+# before it stops or restarts any unit.
+sudo -u dfo -H bash -c "cd $APP && node infra/beta/relayPreflight.mjs --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env --judge 127.0.0.1:$GS_JUDGE_PORT"
+
 echo "== the development-mode units go"
 # wrangler dev's relay and its cron timers held the same ports and files the new units take.
 systemctl disable --now dfo-beta-relay.service dfo-beta-cron-minute.timer dfo-beta-cron-hour.timer >/dev/null 2>&1 || true

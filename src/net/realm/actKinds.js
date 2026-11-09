@@ -99,6 +99,14 @@ export const BOOT_KIND = 'boot';
 export const ACT_FRAME_MAX = 512;
 /** Acts a character may ask in a minute; past it the home answers `busy`. */
 export const ACTS_PER_MINUTE = 30;
+/** The home's short answers that say an act was not kept: nothing changed, and the page may ask again. A judge's own
+ *  refusal is words, and final. `unkept` answers a page that lost an act's answer and asks whether the home kept it. */
+export const ACT_NOT_KEPT = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', 'judge', 'error', 'save', 'size', 'unkept']);
+/** Of those, the ones the page asks again on its own, after a backoff: they can change by the next ask. A frame, a save
+ *  or a size the home refused is refused again, and the save goes whole with each ask. */
+export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge']);
+/** The page's mark on its acts: the home answers an act again only to the page that asked it. */
+export const ACT_MARK_RE = /^[0-9a-f]{16}$/;
 /** How long the home waits for the judge before it refuses the act. */
 export const JUDGE_WAIT_MS = 4_000;
 /** The header that carries the judge's key, from the relay to the game server. */

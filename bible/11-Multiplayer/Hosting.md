@@ -141,6 +141,10 @@ at its start. A relay process whose homes are on with no judge to ask does not s
 (`relayConfig.mjs` `startRefusal`) writes nothing and exits 1 unless `GS_JUDGE_KEY` is set with `RELAY_JUDGE`,
 `--judge` or `GS_JUDGE_URL`, and the journal says which is missing. The homes' switch itself needs no judge.
 
+**The deploy's check.** Before it stops any unit, `beta-stack.sh` checks the relay it will start
+(`infra/beta/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what
+is missing, never a value.
+
 **The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
 into `relay.env`, so the relay never holds an older half. It runs the game server with

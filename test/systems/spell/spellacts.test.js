@@ -85,7 +85,7 @@ function predicted(save, k, a) {
 /**
  * A realm home for `entity`: it boots from the page's save, keeps the server's fields, and judges each act on the
  * page's checkpoint merged with them, as the relay's homes do. It notes each field it kept against the page, and each
- * act whose answer the page's own rule did not predict.
+ * act whose answer the page's own rule did not predict. It answers through the page's `settle` (realmHome.js act).
  */
 function judgeHome(entity) {
   const home = { lost: null, fields: {}, kept: [], unpredicted: [], asked: [] };
@@ -98,16 +98,16 @@ function judgeHome(entity) {
     home.kept.push(...m.kept);
     return m;
   };
-  home.act = (k, a) => {
+  home.act = (k, a, settle = (/** @type {any} */ r, /** @type {boolean} */ _late) => r) => {
     home.asked.push(k);
     const save = home.checkpoint().save;
     const r = judged({ id: `a${home.asked.length}`, k, a, save });
-    if (r.status !== 200) return { ok: false, why: r.body?.why ?? String(r.status) };
+    if (r.status !== 200) return settle({ ok: false, why: r.body?.why ?? String(r.status) }, false);
     if (r.body.ok) {
       if (JSON.stringify(predicted(save, k, a)) !== JSON.stringify(r.body.set.spells)) home.unpredicted.push(k);
       home.fields = { ...home.fields, ...r.body.set };
     }
-    return r.body;
+    return settle(r.body, false);
   };
   return home;
 }
@@ -374,7 +374,7 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
   /** @type {(() => void)[]} */
   const asked = [];
   const answer = () => { for (const f of asked.splice(0)) f(); };
-  setActHome({ act: (k, a) => new Promise((resolve) => { asked.push(() => resolve(home.act(k, a))); }) });
+  setActHome({ act: (k, a, settle) => new Promise((resolve) => { asked.push(() => resolve(home.act(k, a, settle))); }) });
   let checkpoints = 0;
   const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
   clock.frame(1000);   // an ask an earlier test left
@@ -410,6 +410,40 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
     open.confirmDelete(true);
     assert.deepEqual(names(me), ['Arc Bolt', 'Arc Bolt'], 'with nothing waiting, the delete goes');
     assert.deepEqual([home.checkpoint().kept, home.kept, home.unpredicted], [[], [], []]);
+  } finally {
+    setActHome(null);
+  }
+});
+
+test('spell acts: a sale the realm answers late holds the book until it lands, and its late yes asks for a checkpoint (mutants: the book let go at the timeout; the late sale never saved)', async () => {
+  const me = character();
+  me.spells = [STOCK.get(31)];
+  const home = judgeHome(me);
+  /** @type {(() => unknown)[]} */
+  const late = [];
+  // the home's timeout: the page hears it at once, and the answer judged on the ask comes later (realmHome.js act)
+  setActHome({ act: (k, a, settle) => {
+    const r = home.act(k, a);
+    late.push(() => settle(r, true));
+    return Promise.resolve(settle({ ok: false, why: 'timeout' }, false));
+  } });
+  let checkpoints = 0;
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
+  clock.frame(1000);   // an ask an earlier test left
+  checkpoints = 0;
+  try {
+    assert.equal((await bookAct(me, 'spellBuy', { i: 30, q: 12, f: 1 })).ok, false);
+    assert.equal(bookActWaits(me), true, 'the late answer may still write the book');
+    const book = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
+    book.deleteButton();
+    assert.deepEqual([book.top, book._noteRows, names(me)], ['note', [bookWaitText()], ['Frost Kiss']], 'so a delete asks nothing');
+    clock.frame(1000);
+    assert.equal(checkpoints, 0);
+    late.splice(0).forEach((f) => f());
+    assert.equal(bookActWaits(me), false);
+    assert.deepEqual(names(me), ['Frost Kiss', 'Arc Bolt'], 'the late yes wrote the book');
+    clock.frame(1000);
+    assert.equal(checkpoints, 1, 'and asked for a checkpoint, so the save holds the gold it cost');
   } finally {
     setActHome(null);
   }

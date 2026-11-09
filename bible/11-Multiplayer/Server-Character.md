@@ -70,9 +70,10 @@ character whose numbers creation and levels could not give starts over.
 
 ## Acts
 
-The page asks the home `do { n, k, a }`, and the game server's judge runs the act's rule on the save the home holds
-(`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and the
-judge cannot disagree on what an act does.
+The page asks the home `do { n, k, a, m }`, and the game server's judge runs the act's rule on the save the home
+holds (`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and
+the judge cannot disagree on what an act does. `m` is the page's mark, 16 hex digits made at each boot: a page's act
+numbers start again with it.
 
 | Act | Arguments | Server fields it moves | Rule |
 | --- | --- | --- | --- |
@@ -81,21 +82,74 @@ judge cannot disagree on what an act does.
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
 | `skillSwap` | `out`, `inn`, two skill slots | `career` and both level-up sums | `swapSkill` |
-| `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
+| `levelUp` | `s`, eight attribute points from 0 to 5, and `to`, the level asked for | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
 | `spellBuy` | `i`, a spell's index; `q`, the shop's quality; `f`, the hall's band | `spells` | `buySpell` |
 | `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells`, `lastMadeIndex` | `makeSpell` |
 | `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
 | `curseSpells` | none | `spells` | `curseSpells` |
 
-**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
-time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
+**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
+minute a character, in frames of 512 characters at most. It holds one act at a time, from its check until its answer
+is written, so the next act is judged on a save with this one in it. It asks the judge outside its queue, so a
 checkpoint or an event meanwhile waits for nothing. It writes the judge's answer into the save as it then stands,
-commits it within seconds, and answers `did`. A judge's answer that names a field the act may not move is not
-believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held`, `leaving`, `hello` or `judge`.
+commits it within seconds, and answers `did { n, m, ok, set }`. A judge's answer that names a field the act may not
+move is not believed at all. A refusal says why: the rule's words, or a short code. The home's own codes are
+`hello`, `shape`, `held`, `leaving` and `busy`. Asking the judge can answer `judge`, `shape`, `save`, `size` or `error`.
 
-**The page.** It sends its checkpoint, then the act, so the judge reads its newest save. On `did` it runs the rule
-itself too, for the parts no server owns yet, and writes the server's fields in. Offline it runs the rule alone.
+**Did the home keep it?** An answer after the judge goes to the socket that asked and, for an act with a mark, to
+each socket that has said hello. The home keeps the last act it kept, with its mark, in its record. A page whose act
+timed out asks `last { m, n }`. The home says that act's `did` again when it is the last one kept for that mark, and
+`unkept` when it is not. While the act is between its check and its write, the home says nothing: the act's own
+`did` comes. A socket hears each act's answer once. A reloaded page has a new mark, so it never takes an answer meant
+for the page before it.
+
+**A home that let the character go.** After the page was away more than 30 seconds, the home may have let the
+character go. It no longer knows the act and says `unkept`. The server's fields still reach the page with the next
+checkpoint's answer, but the page's own half, such as the gold a reset costs, does not run.
+
+**The page** (`src/systems/realmHome.js` `act`, `src/systems/realmActs.js` `doAct`). One act waits at a time: the
+pressed button says "Asking the realm...", and every act button stands down until the answer. The page sends its
+checkpoint, then the act, so the judge reads its newest save. The act's own clock, 8 seconds, starts once nothing is
+ahead of its frame: when the home has answered that checkpoint. Each ask's whole wait is bound at 23 seconds. An act
+asked again has a bound of its own, so a press can wait longer. On `did` the page runs the rule itself too, for the
+parts no server owns yet, and writes the server's fields in. This runs before the next act's checkpoint, so a second
+act pays from what the first one left. Offline the page runs the rule alone.
+
+**An act the realm did not keep.** A short code says the act was not kept, and so does a socket that was away before
+the frame went (`offline`). The page asks again on `offline` and on the codes that can change by the next ask:
+`hello`, `held`, `leaving`, `busy` and `judge`. It asks up to three times, after about 1, 2 and 4 seconds, then says
+the realm did not answer. A frame, a save or a size the judge refused gets the same code again, so `shape`, `save`,
+`size` and `error` are asked once. A refusal in words is final. A yes whose rule the page cannot run still writes the
+server's fields: the page logs it and says part of the change could not be applied. A late `did` whose fields a
+checkpoint's answer brought first is such a case.
+
+**An act with no answer.** An act whose frame went and whose answer did not come is a timeout, a drop after the frame
+went included. It is never asked again, since the home may have kept it. The page says "The realm has not answered
+yet." and sends no act until the home says whether it kept this one. It asks `last` at once and after each hello,
+and again after waits of about 1, 2, 4 and 8 seconds, then every 15 seconds. Meanwhile every act button waits, and a
+press is refused with "Wait for the realm to answer your last change." The session holds an act behind it 23 seconds
+at most, then refuses that act unsent. The late `did` runs the page's half, and `unkept` lets the next act go.
+
+**Where the answer is said.** The window that asked says it while it stands, a late answer too; once it has closed,
+the HUD's line says it. The level-up box (`src/scenes/shared.js` `raisePlayerSkills`) marks a choice as asked only
+once it is decided: a Yes the realm kept, or a No. A Yes the realm did not keep ends its line with where to choose
+it, and a later pass asks again.
+
+**The level-up screens** (`src/ui/charsheet.js`, `src/ui/enhanced/enhancedLevelUp.js`). While the realm answers a
+level-up, the screen says "Asking the realm..." and its presses and buttons wait. Escape leaves at once, and so does
+Tab on the enhanced skin. The answer still lands: the HUD's line says it, and the level owed is worked out from it.
+After a refusal the level stays owed, and the next opening offers it again. A late yes is shown in the window that
+asked while it stands, with the level and the health it took, and the next press closes the window. Ascend asks
+nothing while an act's answer has not come. A window whose level was taken under it shows that level and asks
+nothing, and the judge refuses an act for a level already taken. A refusal box never covers a window opened while the
+realm answered.
+
+**No judge, no homes.** Homes that are on ask the judge for every act and every record they boot, and with no judge
+they refuse them all. The judge is `GS_JUDGE_KEY` with a `JUDGE` binding (`RELAY_JUDGE`) or `GS_JUDGE_URL`. The
+beta's deploy (`infra/beta/beta-stack.sh`) checks the relay it is about to start, before it stops or restarts any
+unit (`infra/beta/relayPreflight.mjs`). With the homes on and no judge to ask, it stops there and names what is
+missing, never a value. The homes' own switch never needs the judge.
 
 **The tile.** The home writes a checkpoint's summary with the level, the class's name and the race of the save it
 keeps (`summaryOwned` in `saveOwners.js`). The vault's row, the Online door's tiles and the token's level never take
@@ -124,9 +178,9 @@ spell takes the next made index (`nextMadeIndex`): one below the lowest the book
 icon hidden or shown. A delete, a swap and a sort are no acts: the book rule takes them at the checkpoint.
 
 **While a book act waits.** An act's yes writes the server's whole book, read before the act, so a delete, a swap or
-a sort made meanwhile would come back. Both spellbook windows hold each one while a book act waits for the realm, and
-say so (`bookActs.js`). A sale's or a made spell's yes asks for a checkpoint at once, so the realm's save holds the
-gold it cost beside the spell.
+a sort made meanwhile would come back. Both spellbook windows hold each one while a book act waits for the realm, or
+any act's late answer, and say so (`bookActs.js`). A sale's or a made spell's yes, on time or late, asks for a
+checkpoint at once, so the realm's save holds the gold it cost beside the spell.
 
 **A curse's spells** (`curseSpells`). When a vampire's or a werebeast's curse starts or ends, the page asks this act
 (`curseBookAsk.js`). The book takes the live curse's grant (`curseBookOf`): each of its spells the book lacks is added,

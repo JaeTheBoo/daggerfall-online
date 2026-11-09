@@ -448,7 +448,7 @@
   {
     "name": "SPELLS-book-edit-unheld",
     "file": "src/systems/spell/bookActs.js",
-    "old": "export const bookActWaits = (entity) => !!entity && typeof entity === 'object' && (waiting.get(entity) ?? 0) > 0;",
+    "old": "export const bookActWaits = (entity) =>\n  !!entity && typeof entity === 'object' && ((waiting.get(entity) ?? 0) > 0 || (onlineOf(entity) && actWaiting()));",
     "new": "export const bookActWaits = (entity) => !!entity && false;",
     "tests": [
       "test/systems/spell/spellacts.test.js",
