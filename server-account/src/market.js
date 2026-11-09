@@ -652,16 +652,17 @@ function mediansFrom(keys, /** @type {any[]} */ results, today) {
   return new Map(keys.map((k) => { const rows = by.get(k) ?? []; return [k, { median: medianOf(rows), line: medianLine(rows, today) }]; }));
 }
 
-/** Each view's change mark, from its open rows: their count, newest id and units left. A change moves its own view's
- *  mark alone. My listings and History move with any change. */
+/** Each view's change mark, from its open rows: their count and newest id, read off the index alone; a listing's units
+ *  only fall by a sale, so the newest sale stands for them. My listings and History move with any change. */
 export async function marketStamp(ctx) {
   const [listed, auctions, orders, done] = await readAll(ctx.db, [
-    ctx.db.prepare(`SELECT kind AS k, COUNT(*) || '.' || MAX(rowid) || '.' || TOTAL(own) || '.' || TOTAL(bought) AS m FROM market_listings WHERE state = 'open' GROUP BY kind`),
+    ctx.db.prepare(`SELECT kind AS k, COUNT(*) || '.' || MAX(rowid) AS m FROM market_listings WHERE state = 'open' GROUP BY kind`),
     ctx.db.prepare(`SELECT COUNT(*) || '.' || COALESCE(MAX(rowid), 0) || '.' || TOTAL(bids) AS m FROM market_auctions WHERE state = 'open'`),
     ctx.db.prepare(`SELECT COUNT(*) || '.' || COALESCE(MAX(rowid), 0) || '.' || TOTAL(left_units) AS m FROM market_orders WHERE state = 'open'`),
     ctx.db.prepare(`SELECT COALESCE((SELECT MAX(rowid) FROM market_sales), 0) || '.' || COALESCE((SELECT MAX(rowid) FROM market_fills), 0) AS m`),
   ]);
-  const kind = (name) => listed.find((row) => row.k === name)?.m ?? '0';
+  const sold = String(done[0]?.m ?? '0').split('.')[0];
+  const kind = (name) => `${listed.find((row) => row.k === name)?.m ?? '0'}.${sold}`;
   const stamp = { materials: kind('material'), crafted: kind('piece'), goods: kind('item'), auctions: auctions[0]?.m ?? '0', orders: orders[0]?.m ?? '0' };
   const all = [...Object.values(stamp), done[0]?.m ?? '0'].join('|');
   return { stamp: { ...stamp, mine: all, history: all } };
@@ -825,11 +826,11 @@ export async function marketRead(ctx, player, env, { character, region, view, fa
     }).join('');
     const from = `FROM market_listings l WHERE state = 'open' AND kind = 'item' AND expires_at > ?1
       AND (CASE WHEN json_valid(item) THEN json_type(item) = 'object' ELSE 0 END) AND (?2 IS NULL OR (${GOODS_FAMILY_SQL}) = ?2)${words.map((_, i) => ` AND instr(${GOODS_NAME_SQL}, ?${i + 3}) > 0`).join('')}${affixSql}`;   // a trader's stock stands on the board too
-    const { rows: [counted, results], base } = await read([db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(...binds),
-      db.prepare(`SELECT * ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(...binds)]);
+    // the count beside the page, one walk of the listings (a COUNT of its own walked them twice)
+    const { rows: [results], base } = await read([db.prepare(`SELECT *, COUNT(*) OVER () AS goods_n ${from} ORDER BY ${PIECE_ORDER[/** @type {keyof typeof PIECE_ORDER} */ (sort)]} ${pageSql(page)}`).bind(...binds)]);
     const rows = results.filter((l) => { const it = goodOf(l.item); return !!it && (!family || goodFamily(it) === family); });
     const { quotes, reports } = await after({ quoted: rows, reported: rows.map((l) => l.id) });
-    return { ...base, ...paged(counted), rows: rows.map((l, i) => listingView(l, me, { road: quotes[i], ...(l.vendor_id != null ? { vendor: { map: Number(l.vendor_map), id: l.vendor_id } } : {}), ...(moderator ? { reports: reports.get(l.id) ?? 0 } : {}) })) };
+    return { ...base, ...paged([{ n: results[0]?.goods_n ?? 0 }]), rows: rows.map((l, i) => listingView(l, me, { road: quotes[i], ...(l.vendor_id != null ? { vendor: { map: Number(l.vendor_map), id: l.vendor_id } } : {}), ...(moderator ? { reports: reports.get(l.id) ?? 0 } : {}) })) };
   }
   if (view === 'auctions') {
     // PROF5b: every open auction, ending soonest first, each with its courier to this board (one piece)
@@ -1195,9 +1196,9 @@ async function listGood(ctx, player, env, { character, region, item, pick, price
   if (currency !== 'gold') return { error: 'market-goods-gold' };   // law 3: what a save holds never becomes Drakes
   if (!Number.isSafeInteger(pick) || pick < 0) return { error: 'bad-act' };
   if (goodRefusal(item)) return { error: 'market-not-good' };
-  // A stack priced `each` lists its every unit, bought a few at a time; one priced whole sells whole, as a trader's
-  // stock always does (its patrons buy a listing whole). The record's piece is the one offered, its stack too
-  const stack = !vend && each === true && Number.isSafeInteger(item.stackCount) && item.stackCount > 1 ? item.stackCount : 1;
+  // A stack priced `each` lists its every unit, bought a few at a time; one priced whole sells whole. A patron buys
+  // what is left of it whole, at its price each. The record's piece is the one offered, its stack too
+  const stack = each === true && Number.isSafeInteger(item.stackCount) && item.stackCount > 1 ? item.stackCount : 1;
   if (price * stack > MARKET_WORTH_MAX) return { error: 'bad-price' };
   if (typeof item.provenance === 'string') {
     const p = await db.prepare('SELECT owner, bought_with FROM products WHERE provenance = ?1').bind(item.provenance).first();
@@ -2444,7 +2445,7 @@ const PATRON_HELD_SQL = `EXISTS (SELECT 1 FROM realm_characters c WHERE c.id = l
  *  for it (`bkey`; none, a listing no patron sees) and whether its seller is held (`held`). AUDIT LW-II P7: a town whose
  *  traders stand all in homes no patron may enter is marked too, so its hours never wait to be paid when a door opens;
  *  AUDIT LW-II P5: and the mark is written only where one would move. */
-const PATRON_TOWN_SQL = `SELECT l.id, l.seller, l.char_id, l.kind, l.price, l.item, l.at, l.expires_at, l.patron_hour,
+const PATRON_TOWN_SQL = `SELECT l.id, l.seller, l.char_id, l.kind, l.price * (l.own + l.bought) AS price, l.item, l.at, l.expires_at, l.patron_hour,
     (SELECT h.building_key FROM home_decor d JOIN homes h ON h.map_id = d.map_id AND h.building_key = d.building_key
       WHERE d.map_id = l.vendor_map AND d.id = l.vendor_id AND ${PATRON_HOME_SQL} LIMIT 1) AS bkey, ${PATRON_HELD_SQL} AS held
   FROM market_listings l WHERE l.vendor_map = ?1 AND l.state = 'open' AND l.vendor_id IS NOT NULL AND l.currency = 'gold'`;
@@ -2591,11 +2592,11 @@ export async function reckonPatrons(ctx, { maps = null, region = null } = {}, en
                 // sold its seller to the ceiling: twelve an hour, 48,337 a day). AUDIT LW-II P4: never a seller the judge
                 // holds (realm.js holdRefusal's own: held, or a record no checkpoint has read)
                 db.prepare(`INSERT OR IGNORE INTO market_patron_sales (listing, map, hour, minute, seed, seller, char_id, region, price, tax, fee, gets, at, day, building_key)
-                  SELECT l.id, ?2, ?3, ?4, ?5, l.seller, l.char_id, l.region, l.price, ?6, ?7, ?8, ?9, ?10, ?13 FROM market_listings l WHERE l.id = ?1 AND l.state = 'open'
-                    AND l.price = ?11 AND COALESCE((SELECT gold FROM market_gold WHERE player = l.seller AND char_id = l.char_id), 0) + ?8 <= ?12
+                  SELECT l.id, ?2, ?3, ?4, ?5, l.seller, l.char_id, l.region, ?11, ?6, ?7, ?8, ?9, ?10, ?13 FROM market_listings l WHERE l.id = ?1 AND l.state = 'open'
+                    AND l.price * (l.own + l.bought) = ?11 AND COALESCE((SELECT gold FROM market_gold WHERE player = l.seller AND char_id = l.char_id), 0) + ?8 <= ?12
                     AND (SELECT COUNT(*) FROM market_patron_sales WHERE map = ?2 AND hour = ?3) < ${PATRON_TOWN_HOUR}
                     AND (SELECT COUNT(*) FROM market_patron_sales WHERE seller = l.seller AND day = ?10 AND hour = ?3) < ${PATRON_SELLER_HOUR}
-                    AND (SELECT COALESCE(SUM(price), 0) FROM market_patron_sales WHERE seller = l.seller AND day = ?10) + l.price <= ${PATRON_SELLER_DAY_GOLD}
+                    AND (SELECT COALESCE(SUM(price), 0) FROM market_patron_sales WHERE seller = l.seller AND day = ?10) + ?11 <= ${PATRON_SELLER_DAY_GOLD}
                     AND NOT ${PATRON_HELD_SQL}`)
                   .bind(l.id, map, hour, sale.minute, sale.seed, tax, fee, gets, at, day, sale.price, MARKET_GOLD_HELD_MAX, l.bkey),
                 mustChange(db),

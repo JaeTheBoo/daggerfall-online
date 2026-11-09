@@ -6669,6 +6669,11 @@
   "tr": "c1172a9da056",
   "by": "claude-in-session"
  },
+ "vendor.buy.units": {
+  "en": "b57ba0798735",
+  "tr": "84e0f7332b4f",
+  "by": "claude-in-session"
+ },
  "wagon.upkeep.boons.failing": {
   "en": "5e6a68b53a69",
   "tr": "d169dc87e5ec",

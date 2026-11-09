@@ -9016,6 +9016,7 @@ veil.party.follow,"{name} прекосява Завесата. Вие я пре�
 veil.party.landed,"Вие и {name} прекосявате Завесата."
 veil.party.missed,"Вие и {name} не успяхте да прекосите Завесата заедно."
 vendor.buy.onWay,"Купено: {name} за {price}. На път е към багажа ти и ще стигне сам."
+vendor.buy.units,"Брой за купуване"
 vendor.collect.done,"Приходите ти са в сметката ти в {region}."
 vendor.collect.noBank,"Приходите си можеш да вземеш само в регион с банка."
 vendor.collect.thisRegion,"този регион"

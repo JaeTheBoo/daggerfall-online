@@ -9016,6 +9016,7 @@ veil.party.follow,"{name} segelt über den Schleier. Du überquerst ihn mit dem 
 veil.party.landed,"Du und {name} überquert den Schleier."
 veil.party.missed,"Du und {name} konntet den Schleier nicht gemeinsam überqueren."
 vendor.buy.onWay,"{name} für {price} gekauft. Es ist auf dem Weg in dein Gepäck und kommt von selbst dort an."
+vendor.buy.units,"Anzahl zum Kaufen"
 vendor.collect.done,"Deine Einnahmen sind auf deinem Konto in {region}."
 vendor.collect.noBank,"Deine Einnahmen kannst du nur in einer Region mit Bank abholen."
 vendor.collect.thisRegion,"dieser Region"

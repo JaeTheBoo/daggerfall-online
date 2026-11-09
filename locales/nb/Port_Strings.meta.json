@@ -45074,6 +45074,11 @@
   "tr": "b1254d22f37c",
   "by": "claude-in-session"
  },
+ "vendor.buy.units": {
+  "en": "b57ba0798735",
+  "tr": "a6808deb6b10",
+  "by": "claude-in-session"
+ },
  "vendor.collect.done": {
   "en": "d4c1d819d31f",
   "tr": "7fa6954c519e",
