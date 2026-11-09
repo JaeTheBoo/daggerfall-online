@@ -140,7 +140,6 @@ import {
 } from './spell/spellIcons.js';
 import { effectByKey, spellBookDescriptionId, effectMacroSource, portEffectDescription } from '../systems/spell/spellEffects.js';
 import { expandRowValues, sourceValues } from '../systems/quest/questMacros.js';   // MACRO-5: the effect popup's source
-import { calculateTradePrice } from '../systems/shopStock.js';
 import { ROW_SPACING, SELECTED_TEXT_COLOR } from './listPicker.js';   // ListBox.cs:36-37 and DaggerfallUI.cs:62 - one home each
 import { VerticalScrollBar, drawScrollThumb } from './verticalScrollBar.js';   // ROAD-D2: DFU's own VerticalScrollBar, art and all - and ROAD-G G4: the LIVE component, drag included
 import { ALT_SHADOW_1, DOUBLE_CLICK_DELAY_MS } from './chargenArt.js';   // DaggerfallAlternateShadowColor1, already homed; OT1: the ListBox double-click window
@@ -149,8 +148,10 @@ import { SpellIconPickerWindow } from './spell/spellIconPickerWindow.js';   // M
 import {
   expandGuildMacros, TRADE_MESSAGE_BASE_ID, NOT_ENOUGH_GOLD_ID, cureOfferMessageOffset,
 } from '../systems/guild/guildServiceActions.js';   // DaggerfallTradeWindow's shared ids (:33-34) and the three haggle BANDS, all already homed
-import { getHolidayId, HOLIDAYS } from '../systems/holidays.js';
-import { NO_SPELLBOOK_ID, SPELLBOOK_TEMPLATE_INDEX, MAX_SPELL_NAME, purchaseSpell, soldInShops } from '../systems/spell/spellMaker.js';
+import { NO_SPELLBOOK_ID, SPELLBOOK_TEMPLATE_INDEX, MAX_SPELL_NAME, soldInShops } from '../systems/spell/spellMaker.js';
+import { presentedCost, shopPrice, onlineOf } from '../systems/spell/spellPrices.js';   // the shop's price, the one the realm's spellBuy charges
+import { doAct } from '../systems/realmActs.js';   // a sale, a new name and a new icon are realm acts
+import { popupMessage } from '../systems/notify.js';
 import { shownSpellName } from '../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
 import { totalGoldAmount } from '../systems/court.js';
 import { audio } from '../systems/audio.js';
@@ -268,16 +269,9 @@ const byShownName = (a, b) => {
   return x < y ? -1 : x > y ? 1 : 0;
 };
 
-/** GetSpell/SetSpell (:940-951, :960-974): an edit lands on a COPY of the
- *  book's entry, marked `custom` so the save keeps it whole - the entry
- *  may be the shared SPELLS.STD record or a frozen RRI one.
- *  AUDIT 68 S31-enhanced-rename-mutates-shared-spell: both skins edit here.
- *  Answers the new entry, or null when the row is empty. */
-export function editBookSpell(list, index, fields) {
-  const spell = list?.[index];
-  if (!spell) return null;
-  return (list[index] = { ...spell, ...fields, custom: true });
-}
+/** GetSpell/SetSpell (:940-951, :960-974): the edit on a copy of the book's entry, which both skins' books and the
+ *  realm's spellEdit act write (spellActs.js). */
+export { editBookSpell } from '../systems/spell/spellActs.js';
 
 let _art = null;
 /** SPBK00I0 (cast) and SPBK01I0 (buy), plus the icon sheets. */
@@ -526,13 +520,10 @@ export class SpellbookWindow {
     // minimumCastingCost, and so no lycanthropy free-cast quirk. The
     // port has one castCost hook, so the quirk is skipped HERE
     // rather than inside it; no offered spell carries the tag.
-    let cost = (this.deps.castCost ? this.deps.castCost(spell) : (spell.cost ?? 0)) * 4;
-    const minutes = this.deps.classicMinutes?.() ?? 0;
-    if (getHolidayId(minutes, 0) === HOLIDAYS.Witches_Festival) {
-      cost >>= 1;
-      if (cost === 0) cost = 1;
-    }
-    this.presentedCost = cost;
+    // `offerCost` is the shop's own cast cost where the host gives one (spellPrices.js offerCastCost), so the price
+    // shown is the one the spellBuy act charges
+    const castCost = this.deps.offerCost ?? this.deps.castCost;
+    this.presentedCost = presentedCost(castCost ? castCost(spell) : (spell.cost ?? 0), this.deps.classicMinutes?.() ?? 0);
   }
 
   /** GetTradePrice (:685-688) - the shop's quality prices the offer
@@ -542,11 +533,14 @@ export class SpellbookWindow {
    *  same pair every other trade surface does. */
   tradePrice() {
     this._updatePresentedCost();
-    const price = calculateTradePrice(this.presentedCost, this.deps.buildingQuality?.() ?? 0,
-      this.deps.skills?.() ?? {}, false);
-    // CHAP3c (Chapters-Arc 5.2): online, the hall's chapter's band laid over DFU's price (`priceFactor`, the host's) -
-    // DFU's own where it answers 1 or nothing
-    return chapterPriced(price, this.deps.priceFactor?.() ?? 1);   // AUDIT CHAP3 R12: the law's one rounding
+    // online, the hall's chapter's band laid over DFU's price (`priceFactor`, the host's) - DFU's own where it answers 1
+    // or nothing; the law is the spellBuy act's (spellPrices.js shopPrice)
+    return shopPrice(this.presentedCost, {
+      quality: this.deps.buildingQuality?.() ?? 0,
+      skills: this.deps.skills?.() ?? {},
+      factor: this.deps.priceFactor?.() ?? 1,
+      online: onlineOf(this.deps.entity),
+    });
   }
 
   /** SetEffectLabels (:624-649): the group and subgroup names of the
@@ -574,6 +568,23 @@ export class SpellbookWindow {
 
   _click() { audio.playOneShot(SOUND.ButtonClick, 1); }
   _edit() { audio.playOneShot(SOUND.PageTurn, 1); }
+
+  /** A refusal's words: the book's own note while it is open with nothing over it, else the HUD's. @param {string} text */
+  _say(text) {
+    if (!text) return;
+    if (this.done || this.top) { popupMessage(text); return; }
+    this.top = 'note';
+    this._noteRows = [text];
+  }
+
+  /** A book entry's edit asked of the realm (the spellEdit act): the page's edit sound on its yes. @param {any} a */
+  _editAct(a) {
+    doAct(this.deps.entity, 'spellEdit', a).then((r) => {
+      if (!r.ok) { this._say(r.text); return; }
+      this.refreshSpellsList(true);
+      this._edit();
+    });
+  }
 
   /** SpellsListBox_OnUseSelectedItem (:770-787): ready the spell and
    *  drop back to the HUD. Lycanthropy casts free. */
@@ -704,10 +715,10 @@ export class SpellbookWindow {
     // L10N3e: the box was seeded with the name as shown; handed back as
     // it was, the spell keeps its own canonical name under it
     const sp = this.selected;
-    const name = sp && input === shownSpellName(sp) ? sp.name : input;
-    if (!editBookSpell(this.deps.spells?.(), this.selectedIndex, { name })) return;
-    this.refreshSpellsList(true);
-    this._edit();
+    if (!sp) return;   // GetSpell's false arm
+    const name = input === shownSpellName(sp) ? sp.name : input;
+    if (name === sp.name) { this._edit(); return; }   // the name it has: nothing to ask
+    this._editAct({ x: this.selectedIndex, m: name });
   }
 
   /** MC1: the icon picker mounts over the book (uiManager.PushWindow,
@@ -722,9 +733,8 @@ export class SpellbookWindow {
       onClose: (icon) => {
         this.top = null;
         this._iconPicker = null;
-        if (!icon) return;
-        if (!editBookSpell(this.deps.spells?.(), this.selectedIndex, { icon: icon.index })) return;   // GetSpell's false arm (:963-964)
-        this._edit();   // editSpellBook (:972)
+        if (!icon || !this.selected) return;   // GetSpell's false arm (:963-964)
+        this._editAct({ x: this.selectedIndex, i: icon.index });   // editSpellBook (:972) on the realm's yes
       },
     });
   }
@@ -761,12 +771,14 @@ export class SpellbookWindow {
   /** ConfirmTrade_OnButtonClick (:1011-1024) - and the close is
    *  outside the Yes arm here as well. */
   confirmTrade(yes) {
-    if (yes) {
-      const spell = this.selected;
-      if (spell) {
-        purchaseSpell(this.deps.entity, { ...spell }, this.tradePrice());
-        audio.playOneShot(SOUND.GoldPieces, 1);
-      }
+    const spell = yes ? this.selected : null;
+    if (spell) {
+      // the realm's spellBuy act: the shop's index, quality and band, which its rule prices as tradePrice does
+      const a = { i: spell.index, q: this.deps.buildingQuality?.() ?? 0, f: this.deps.priceFactor?.() ?? 1 };
+      doAct(this.deps.entity, 'spellBuy', a).then((r) => {
+        if (r.ok) audio.playOneShot(SOUND.GoldPieces, 1);
+        else popupMessage(r.text);
+      });
     }
     this.top = null;
     this._close();

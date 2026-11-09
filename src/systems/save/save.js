@@ -807,7 +807,8 @@ export function repairItemLists(repairLists) {
  *  rather than each branch of each load. */
 let _restores = 0;
 export const restoresSoFar = () => _restores;
-export function restorePlayer(entity, snap, spellsByIndex = null) {
+/** `repairCurses` false leaves a curse its cure ended out of the book's word: the realm's judge reads a cure that way. */
+export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses = true } = {}) {
   if (!snap || snap.v !== SAVE_VERSION) {
     console.warn(`[save] version mismatch (got ${snap?.v}, want ${SAVE_VERSION}); refusing`);
     return null;
@@ -1205,7 +1206,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   }
   // CURSE-REPAIR1: after the spellbook AND the effect list (and the racial marker) are back - a tagged curse spell with no
   // curse behind it is a curse the round clock pruned before CURSE-PERSIST1, given back at the save's own clock.
-  repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });
+  if (repairCurses) repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });
   // T4: a load replaces the discovery store; a pre-T4 save carries no
   // field and restores an empty one (nothing was discoverable then).
   // BAY-LEFT-MAPS (C7 = E2): with the deeds restored above - a house past the Bay keeps its residence in its own town's book

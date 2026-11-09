@@ -233,8 +233,10 @@ test('PX23b: RENAME comes back, and the book says when you cannot afford a spell
   // dropped it - a prettier window that can do less.
   assert.match(src, /enterSpellNameLabel\(\)/);
   // AUDIT 68 S31-enhanced-rename-mutates-shared-spell: MOVED, deliberately - this pinned
-  // `sel.spell.name = name`, a write into the shared (or frozen RRI) record; the edit is the classic's copy now.
-  assert.match(src, /if \(name\) editBookSpell\(deps\.spells\?\.\(\), sel\.i, \{ name \}\);/);
+  // `sel.spell.name = name`, a write into the shared (or frozen RRI) record; the edit is the classic's copy now, which
+  // the realm's spellEdit act writes (spellActs.js editSpell -> editBookSpell), asked with the name changed alone
+  assert.match(src, /if \(name && name !== sel\.spell\?\.name\) bookEdit\(\{ x: sel\.i, m: name \}, null\);/);
+  assert.match(src, /doAct\(at\.entity, 'spellEdit', a\)/);
   assert.match(src, /^let renaming = null;/m, 'the edit survives a re-render');
   assert.match(src, /renaming = null;/, 'and a new pick abandons it');
   // AFFORDABILITY: the question a player opens the book with, which the

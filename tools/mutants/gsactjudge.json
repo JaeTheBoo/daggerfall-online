@@ -20,8 +20,8 @@
   {
     "name": "GSACTJUDGE-boot-set-unfiltered",
     "file": "game-server/src/actVerdict.js",
-    "old": "    if (boot) return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };",
-    "new": "    if (boot) return { status: 200, body: { ok: true, set: snapshotPlayer(entity, {}) }, k, id };",
+    "old": "  const set = setOf(snapshotPlayer(entity, {}), SERVER_KEYS);",
+    "new": "  const set = snapshotPlayer(entity, {});",
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ]

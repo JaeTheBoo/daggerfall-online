@@ -526,7 +526,7 @@ const HARDCODED = {
   'src/systems/roleplayRealism/rrQuestLine.js': 9,
   'src/systems/roleplayRealism/rrRealism.js': 18,
   'src/systems/roleplayRealismItems/rriItems.js': 5,
-  'src/systems/roleplayRealismItems/rriKits.js': 5,
+  'src/systems/roleplayRealismItems/rriSpells.js': 5,
   'src/systems/sailingCabin.js': 3,
   'src/systems/superDungeon/sdOmen.js': 21,
   'src/systems/superDungeon/sdSpoils.js': 5,

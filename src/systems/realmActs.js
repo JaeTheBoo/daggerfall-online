@@ -11,6 +11,7 @@ import { pathRefusal } from './arcanePaths.js';
 import { martialRefusal } from './martialPaths.js';
 import { specResetRefusal } from './specReset.js';
 import { skillSwapRefusal } from './skillSwap.js';
+import { spellBuyRefusal, spellMakeRefusal, spellEditRefusal } from './spell/spellActs.js';
 import { t } from './textManager.js';
 
 /** @typedef {{ ok: boolean, text: string }} ActAnswer */
@@ -23,6 +24,10 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     martialPath: (entity, a) => martialRefusal(entity, a.id),
     specReset: (entity, a) => specResetRefusal(entity, a.family),
     skillSwap: (entity, a) => skillSwapRefusal(entity, a.out, a.inn),
+    spellBuy: (entity, a) => spellBuyRefusal(entity, a),
+    spellMake: (entity, a) => spellMakeRefusal(entity, a),
+    spellEdit: (entity, a) => spellEditRefusal(entity, a),
+    curseSpells: () => null,
   })
 );
 

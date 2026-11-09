@@ -35,8 +35,9 @@ import { overlayAction, eventMeans } from '../input.js';   // KB1: and the regis
 import {
   spellEffects, spellPointCost, effectNotFoundText, enterSpellNameLabel,
   cannotDeleteVampText, cannotDeleteWereText, deleteSpellPrompt,
-  VAMPIRE_SPELL_TAG, LYCANTHROPY_SPELL_TAG, editBookSpell,
+  VAMPIRE_SPELL_TAG, LYCANTHROPY_SPELL_TAG,
 } from '../spellbookWindow.js';
+import { doAct } from '../../systems/realmActs.js';   // a new name, a new icon and the no-icon mark are realm acts
 import { effectByKey, classicEffectSettings } from '../../systems/spell/spellEffects.js';   // the classic book's own source (spellbookWindow.js:"computed from the"); SB-FX: and the settings its effect popup reads
 import { t } from '../../systems/textManager.js';   // SB-FX: an effect's numbers in the player's language
 import { shownSpellName } from '../../systems/loot/loot.js';   // L10N3e: a stock spell's name in the player's language
@@ -69,6 +70,17 @@ let notice = null;
 let renaming = null;   // PX23b: the name being edited, kept across renders
 let choosingIcon = false;   // SB-ICON: the icon grid is open under the chosen spell
 let deleting = null;   // AUDIT 39: DeleteButton's deleteSpellIndex - the row the YesNo is asking about
+
+/** A book entry's edit asked of the realm (the spellEdit act, the classic book's own edit): `said` is the notice on
+ *  its yes, the refusal's words on its no. A book shut or opened again since keeps its own notice. */
+function bookEdit(a, said) {
+  const at = deps;
+  doAct(at.entity, 'spellEdit', a).then((r) => {
+    if (deps !== at) return;
+    notice = r.ok ? said : r.text;
+    render();
+  });
+}
 
 /**
  * PX23b: AN EFFECT CARRIES NUMBERS, and the first draft read none.
@@ -339,7 +351,7 @@ function paint() {
   const noIcon = !!sel.spell?.noIcon;
   const noBtn = el('button', `act sb-iconbtn${noIcon ? ' on' : ''}`, noIcon ? 'Use icon' : 'No icon');
   noBtn.title = noIcon ? 'Show the spell\u2019s icon again' : `Show ${spellInitials(sel.name)} instead of an icon`;
-  noBtn.onclick = () => { editBookSpell(deps.spells?.(), sel.i, { noIcon: !noIcon }); choosingIcon = false; notice = noIcon ? 'Icon restored.' : `Now shown as ${spellInitials(sel.name)}.`; render(); };
+  noBtn.onclick = () => { bookEdit({ x: sel.i, o: noIcon ? 0 : 1 }, noIcon ? 'Icon restored.' : `Now shown as ${spellInitials(sel.name)}.`); choosingIcon = false; notice = null; render(); };
   acts.append(noBtn);
   // DELETE IS TWO PRESSES, and the second one is the classic's.
   // DeleteButton_OnMouseClick (:811-838) ends by parking the row in
@@ -374,7 +386,7 @@ function paint() {
       else c.append(el('span', 'sb-iconnum', String(n + 1)));
       c.onclick = () => {
         choosingIcon = false;
-        notice = editBookSpell(deps.spells?.(), sel.i, { icon: n, noIcon: false }) ? 'Icon changed.' : null;
+        bookEdit({ x: sel.i, i: n, o: 0 }, 'Icon changed.');
         render();
       };
       grid.append(c);
@@ -397,10 +409,11 @@ function paint() {
     ok.type = 'submit';
     form.onsubmit = (e) => {
       e.preventDefault();
-      const typed = renaming.trim();
+      // a pasted tab or line end is a space: a spell's name holds no control character (spellActs.js spellNameOk)
+      const typed = renaming.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
       // L10N3e: the field opened on the name as shown; handed back as it was, the spell keeps its canonical name
       const name = typed === sel.name ? (sel.spell?.name ?? typed) : typed;
-      if (name) editBookSpell(deps.spells?.(), sel.i, { name });   // AUDIT 68 S31-enhanced-rename-mutates-shared-spell: never the shared record
+      if (name && name !== sel.spell?.name) bookEdit({ x: sel.i, m: name }, null);   // on a copy, never the shared record
       renaming = null;
       render();
     };

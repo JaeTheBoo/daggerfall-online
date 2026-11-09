@@ -251,6 +251,10 @@ test('MC1 maker: the bought spell carries the picked icon', () => {
   pressMaker(w, 'selectIcon');
   w.click(...iconCenter(55));
   assert.equal(w.icon, 55);
-  // buildCustomSpell reads this.icon (:232's shape) - pinned at the source
-  assert.match(src('ui/spell/spellMakerWindow.js'), /name: this\.name\.trim\(\),\n\s*icon: this\.icon,/);
+  // buildCustomSpell reads this.icon (:232's shape) - pinned at the source: the maker's spell carries it, its ask of
+  // the realm's spellMake act names it, and the act's rule builds the made spell with it
+  const maker = src('ui/spell/spellMakerWindow.js');
+  assert.match(maker, /icon: this\.icon,\n\s*index: -1,/);
+  assert.match(maker, /m: this\.name\.trim\(\), i: spell\.icon,/);
+  assert.match(src('systems/spell/spellActs.js'), /name: a\.m, icon: a\.i,/);
 });

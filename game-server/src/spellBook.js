@@ -5,8 +5,8 @@
 // an element its effects allow. A spell that is no spell (its effects no list of whole effects) is dropped, and so is
 // a made one the maker could not make. A held spell keeps the key its record gave it, so a client's cast still names it.
 import { spellKey, SPELL_EFFECT_KEYS } from '../../src/net/gsWire.js';
-import { spinnerRange, allowedTargetsOf, allowedElementsOf, flagOfIndex, isReadyMadeSpellIndex, soldInShops, MAX_EFFECTS_PER_SPELL, TARGET_FLAGS_ALL, ELEMENT_FLAGS_MAGIC_ONLY } from '../../src/systems/spell/spellMaker.js';
-import { SPELL_MAKER_EFFECTS } from '../../src/systems/spell/spellEffects.js';
+import { soldInShops } from '../../src/systems/spell/spellMaker.js';
+import { madeSpellHeld, madeByMaker, whatItDoes } from '../../src/systems/spell/madeSpell.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
 import { sharedCartographySpell } from '../../src/systems/party/partyMap.js';
 import { signatureSpell } from '../../src/systems/signatureSpells.js';
@@ -20,11 +20,7 @@ const RANGE_MAX = 4;
 const ELEMENT_MAX = 4;
 /** The numbers past the type and subtype: each one a spinner of the maker's. */
 const SETTINGS = SPELL_EFFECT_KEYS.slice(2);
-/** The effects the maker offers, by their registry key. */
-const MAKER_KEYS = new Set(SPELL_MAKER_EFFECTS.filter((e) => e.craftable).map((e) => e.key));
 
-const real = (e) => e.type >= 0;
-const effectKey = (e) => `${e.type & 0xff},${e.subType & 0xff}`;
 const inRange = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
 
 /** Whether `spell` is a spell at all: a range, an element, and a list of whole effects with at least one real one. */
@@ -34,9 +30,6 @@ export function wellFormed(spell) {
   if (!Array.isArray(effects) || effects.length > BOOK_EFFECTS_MAX || !effects.some((e) => e?.type >= 0)) return false;
   return effects.every((e) => e && typeof e === 'object' && Number.isInteger(e.type) && Number.isInteger(e.subType) && SETTINGS.every((k) => Number.isFinite(e[k])));
 }
-
-/** What a spell does, as text: its range, its element and each real effect's numbers. Two spells alike do the same. */
-const whatItDoes = (spell) => `${spell.rangeType};${spell.element}${spell.effects.filter(real).map((e) => `|${SPELL_EFFECT_KEYS.map((k) => e[k]).join(',')}`).join('')}`;
 
 const NO_FILES = {};
 const knowns = new WeakMap();
@@ -70,28 +63,12 @@ export function bookKey(spell) {
 }
 
 /**
- * A made spell held to the maker's limits, or null for one it could not make. Each number goes to the most its
- * spinner allows (and no lower than 0). Only its name, icon and a made spell's index come with it.
+ * A made spell held to the maker's limits (src/systems/spell/madeSpell.js), or null for one it could not make,
+ * keyed as its record keyed it.
  */
 export function heldMadeSpell(spell) {
-  const used = spell.effects.filter(real);
-  if (used.length > MAX_EFFECTS_PER_SPELL) return null;
-  let targets = TARGET_FLAGS_ALL;
-  let elements = ELEMENT_FLAGS_MAGIC_ONLY;
-  const effects = [];
-  for (const e of used) {
-    const key = effectKey(e);
-    if (!MAKER_KEYS.has(key)) return null;
-    targets &= allowedTargetsOf(e.type & 0xff, e.subType & 0xff);
-    elements |= allowedElementsOf(e.type & 0xff, e.subType & 0xff);
-    const held = { type: e.type, subType: e.subType };
-    for (const k of SETTINGS) held[k] = Math.max(0, Math.min(spinnerRange(k, key)[1], Math.trunc(e[k])));
-    effects.push(held);
-  }
-  if (!(targets & flagOfIndex(spell.rangeType)) || !(elements & flagOfIndex(spell.element))) return null;
-  const index = Number.isInteger(spell.index) && spell.index < 0 && !isReadyMadeSpellIndex(spell.index) ? spell.index : -1;
-  const out = { name: typeof spell.name === 'string' ? spell.name : '', icon: spell.icon | 0, index, rangeType: spell.rangeType, element: spell.element, effects, custom: true };
-  recordKeys.set(out, spellKey(spell));
+  const out = madeSpellHeld(spell);
+  if (out) recordKeys.set(out, spellKey(spell));
   return out;
 }
 
@@ -126,6 +103,32 @@ export function heldBook(spells, spellsByIndex, sheet = null) {
     }
   }
   return { book, dropped, held };
+}
+
+/** Whether an honest player can hold `spell` as it stands: a record of `spellsByIndex` or a copy that does what its
+ *  index's record does (a renamed one, a curse's), one that does what a known spell does, or one the maker could make. */
+function honestSpell(spell, known, spellsByIndex) {
+  if (!spell || typeof spell !== 'object' || !Array.isArray(spell.effects)) return false;
+  const record = spellsByIndex?.get(spell.index);
+  if (record && (record === spell || whatItDoes(record) === whatItDoes(spell))) return true;
+  return known.has(whatItDoes(spell)) || madeByMaker(spell);
+}
+
+/**
+ * The book the realm keeps for a record, which a boot answers: each spell an honest player can hold stands as the
+ * record keeps it, and any other is held to the maker's limits, or dropped when no maker could make it.
+ */
+export function storedBook(spells, spellsByIndex) {
+  const known = knownSpells(spellsByIndex);
+  const book = [];
+  for (const spell of Array.isArray(spells) ? spells : []) {
+    if (honestSpell(spell, known, spellsByIndex)) book.push(spell);
+    else {
+      const held = wellFormed(spell) ? heldMadeSpell(spell) : null;
+      if (held) book.push(held);
+    }
+  }
+  return book;
 }
 
 /** Of the known spells that do what a spell does, the one it is for `sheet`: its own path's signature spell, else one

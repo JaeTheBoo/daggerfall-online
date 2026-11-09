@@ -8,6 +8,7 @@ import { chooseMartialPath } from './martialPaths.js';
 import { resetSpec } from './specReset.js';
 import { swapSkill } from './skillSwap.js';
 import { SKILL_NAMES } from './skills.js';
+import { buySpell, makeSpell, editSpell, curseSpells } from './spell/spellActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const ACT_RULES = Object.freeze({
@@ -16,6 +17,10 @@ export const ACT_RULES = Object.freeze({
   martialPath: (entity, a) => chooseMartialPath(entity, a.id),
   specReset: (entity, a) => resetSpec(entity, a.family),
   skillSwap: (entity, a) => swapSkill(entity, a.out, a.inn),
+  spellBuy: (entity, a) => buySpell(entity, a),
+  spellMake: (entity, a) => makeSpell(entity, a),
+  spellEdit: (entity, a) => editSpell(entity, a),
+  curseSpells: (entity) => curseSpells(entity),
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */
