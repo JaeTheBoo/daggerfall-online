@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { readPng } from '../../../tools/pngIO.mjs';
-import { RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, RIDE_FIDGETS, RIDE_TURNS, rideShotKey, rideShotKeys, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
+import { benchFiles, RIDE_CANVAS, RIDE_FORGE_DIR, RIDE_GAITS, loadRideForgeArt, rideForgeFiles, rideFrameFile, rideFrameFiles, rideCoatFiles, rideCoatFile, rideHandsFiles, cartFrameFile, cartFrameFiles, ridingFrame, RIDE_FIDGETS, RIDE_TURNS, rideShotKey, rideShotKeys, dyeRideFrame, coatInLook } from '../../../src/systems/horse/rideForge.js';
 import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { HORSE_TEXTURE, CART_TEXTURE, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
@@ -67,7 +67,7 @@ test('RIDE-FORGE the catalogue: each gait\'s stride, turned either way, and the 
   assert.equal(rideFrameFile('gallop-3_tL'), `${RIDE_FORGE_DIR}RIDE_gallop-3_tL.png`);
   assert.equal(rideCoatFile('earR-1'), `${RIDE_FORGE_DIR}RIDE_earR-1_uv.png`);
   assert.deepEqual(rideCoatFiles(), rideFrameFiles().map((f) => f.replace('.png', '_uv.png')), 'a coat map a frame, in its order');
-  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()], 'and the hands on the reins, and the cart');
+  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles(), ...benchFiles()], 'and the hands on the reins, the cart, and the bench');
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 

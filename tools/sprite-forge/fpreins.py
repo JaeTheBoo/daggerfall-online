@@ -13,7 +13,13 @@ turns it back about the screen's middle (src/systems/horse/rideHands.js).
 A rein frame is the rein alone, the fist hidden from the eye and the horse held out, so the head hides a rein where it
 passes behind the jaw; the game draws the fist over it. Writes `REIN_<shot>_<side>.png` and
 `FIST_<pose>_<side>{_<Set>}.png` on one canvas centred on the screen's middle, from the highest row a hand or a rein
-reaches to the screen's foot. Plate and mail are grey, which the game dyes as it dyes the fists' gauntlets."""
+reaches to the screen's foot. Plate and mail are grey, which the game dyes as it dyes the fists' gauntlets.
+
+`--bench` draws a bench wagon's lines instead (fpbench.py). The fists are the ride's, drawn in toward the middle and
+down (`BENCH_HANDS`), as a driver holds a pair's lines before the body. From each fist one line runs forward and forks
+(`FORK`): its draught rein to the horse on its side, its coupling rein across to the other horse, each over its horse's
+back through the terrets on that side (the pad's, then the hame's) to the bit. The couplings cross between the backs.
+The pair, the pole and the traces are held out. Writes `BENCHREIN_<kind>_<shot>_<side>.png` on `BENCH_CANVAS`."""
 import argparse
 import os
 import subprocess
@@ -24,9 +30,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
-from mathutils import Matrix  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import fparmour  # noqa: E402
+import fpbench  # noqa: E402
 import fpforge  # noqa: E402
 import fpmodel  # noqa: E402
 import fpride  # noqa: E402
@@ -58,7 +65,18 @@ STEER = {'in': (24.0, 10.0, -0.06, 16.0), 'out': (-10.0, -5.0, 0.05, -8.0)}
 POSES = ('stand-0', *(f'{g}-{k}' for g in ('walk', 'gallop') for k in range(4)), 'steerIn', 'steerOut')
 REIN_R = 0.007   # metres round: a strap two or three pixels wide at the fist
 REIN = (0.10, 0.05, 0.025)   # its leather, dark
+# a bench line's leather: matte, so a line lying along the view does not shine grey down its length
+LINE_FINISH = {'rough': 0.85, 'spec': 0.1}
 MIRROR = Matrix.Scale(-1.0, 4, (1.0, 0.0, 0.0))   # the camera's world turned over about the screen's middle
+# a bench wagon's lines on one canvas, centred on the screen's middle, from the highest row a line reaches to the
+# screen's foot, in texels (the game's rideForge.js BENCH_REINS_CANVAS; a line past it fails the forge)
+BENCH_CANVAS = (400, 96)
+# on the bench the right fist is drawn this far in toward the middle and down from its ride's place, in texels of the
+# 400-texel screen (rideForge.js BENCH_HANDS), the left the mirror: the hands sit between the horses, below their pads
+BENCH_HANDS = (-70, 8)
+# a line forks this share of the way back from its draught horse's pad terret to the fist, sagging this far (metres):
+# the coupling rein buckles on there, and from below the pads the two couplings rise across and cross between the backs
+FORK, SAG = 0.5, 0.08
 
 
 def pose_of(strip, k, turn, side):
@@ -96,7 +114,7 @@ def bit_at(shot, side):
     return p * np.array([-1.0, 1.0, 1.0]) if side == 'L' else p
 
 
-def rein_curve():
+def rein_curve(rough=0.55, spec=0.3):
     """The rein as a round strap: a curve, its points set each frame (`lay_rein`)."""
     c = bpy.data.curves.new('rein', 'CURVE')
     c.dimensions = '3D'
@@ -104,18 +122,19 @@ def rein_curve():
     c.bevel_resolution = 2
     sp = c.splines.new('POLY')
     sp.points.add(31)
-    c.materials.append(materials.plain('rein', REIN, rough=0.55, spec=0.3))
+    c.materials.append(materials.plain(f'rein{rough}', REIN, rough=rough, spec=spec))
     ob = bpy.data.objects.new('rein', c)
     bpy.context.scene.collection.objects.link(ob)
     return ob
 
 
-def lay_rein(ob, grip, bit):
-    """The rein from its slack below the view up into the fist and on to the bit, smooth through them."""
+def lay_rein(ob, grip, bit, via=()):
+    """The rein from its slack below the view up into the fist and on to the bit, smooth through them (and through
+    the rings `via` between, in order: a driving line's terrets)."""
     pts = ob.data.splines[0].points
     n = len(pts)
     tail = grip + np.array([-0.03, -0.02, -0.35])   # down past the screen's foot, toward the body's middle
-    ctrl = [tail, grip, bit]
+    ctrl = [tail, grip, *via, bit]
     seg = np.concatenate([[0.0], np.cumsum([np.linalg.norm(b - a) for a, b in zip(ctrl, ctrl[1:])])])
     at = np.linspace(0.0, seg[-1], n)
     for i, s_ in enumerate(at):
@@ -188,6 +207,69 @@ def render_reins(samples, harness=False):
     return out
 
 
+def bench_bits(pair, shot, side):
+    """The ring on `side` of each horse of the pair, in the camera's space of `shot` (turned over for the left)."""
+    b = horse.bake()
+    ring = tack.bits()[0 if side == 'R' else 1]
+    out = []
+    for i, (t, extra) in enumerate(zip(shot['times'], fpbench.pair_extra(shot))):
+        S = horse.skins(b, horse.worlds(b, shot['gait'], t, extra, shot['calm']))
+        q = S[tack.bone('Head')] @ np.append(ring, 1.0)
+        p = (np.array(fpbench.placed(pair.kind, shot, i)) @ q)[:3]
+        out.append(p * np.array([-1.0, 1.0, 1.0]) if side == 'L' else p)
+    return out
+
+
+def terrets(h, side):
+    """A horse's terrets on `side`, back to front (the pad's, the hame's), in the camera's space as its pieces stand
+    (the matrix they were last laid on: turned over for the left)."""
+    at = 0 if side == 'R' else 1   # tack.py's pieces: _0 on the horse's right, +X
+    out = []
+    for name in (f'pad_terret_{at}', f'terret_{at}'):
+        ob = next(o for o, pc in h.tack if pc['name'] == name)
+        local = np.mean([v.co for v in ob.data.vertices], axis=0)
+        out.append(np.array(ob.matrix_world @ Vector(local)))
+    return out
+
+
+def bench_grip(grip):
+    """A fist's grip (camera space) where the bench draws it: its screen point moved by `BENCH_HANDS`, at its depth."""
+    S = fpmodel.SHAPE
+    u, v, y = (a[0] for a in fpstage.project(np.array([grip]), S))
+    dx, dy = BENCH_HANDS
+    return fpstage.unproject(u + dx * fpride.TEXEL_X, v + dy, y, S)
+
+
+def render_bench_reins(kind, samples):
+    """Every shot of a kind's bench, each hand's line forked to both horses' rings on its side, the fist hidden from
+    the eye and the pair held out: {f'{key}_{side}': rgba}."""
+    eye = eye_for(samples)
+    pair = fpbench.Pair(kind)
+    held = horse._holdout()
+    for ob in pair.objects:
+        ob.data.materials[0] = held
+    lines = [rein_curve(**LINE_FINISH), rein_curve(**LINE_FINISH)]
+    length = fpmodel.length('fists', fpmodel.SHAPE, 'fist')
+    out = {}
+    for shot in fpbench.shots(kind):
+        pair.pose(shot)
+        own = {ob: ob.matrix_world.copy() for ob in pair.objects}
+        for side in SIDES:
+            for ob in pair.objects:
+                ob.matrix_world = (MIRROR @ own[ob]) if side == 'L' else own[ob]
+            p = hold(pose_of(shot['strip'], shot['k'], shot['turn'], side), side)
+            grip = bench_grip((eye.matrix(p, 'fist') @ np.array([0.0, 0.0, length - 0.045, 1.0]))[:3])
+            via = [terrets(h, side) for h in pair.horses]
+            pad = via[1 if side == 'R' else 0][0]   # the draught horse's: on the hand's side, on the screen's right
+            fork = pad + (grip - pad) * FORK - np.array([0.0, 0.0, SAG])
+            for line, v, bit in zip(lines, via, bench_bits(pair, shot, side)):
+                lay_rein(line, grip, bit, (fork, *v))   # over the horse's back, through its terrets
+            # the lines, the fist unseen and where the ride holds it: the game draws it moved by BENCH_HANDS
+            out[f'{shot["key"]}_{side}'] = eye.screen(p, 'fist', raw=True, only=())
+        print(kind, shot['key'], flush=True)
+    return out
+
+
 def render_alone(what, samples, work):
     """`what` ('reins', or a set's name, 'none' the glove's fists) rendered in a process of its own, as raw arrays in
     `work`: Blender's state grows with each scene, and a process a set keeps a long run from failing part way."""
@@ -205,14 +287,36 @@ def main():
     ap.add_argument('--sets', default='', help='these sets alone (the leather glove is `none`), all by default')
     ap.add_argument('--raw', help='render the one `--what` named and keep its frames as raw arrays here')
     ap.add_argument('--what', default='')
+    ap.add_argument('--bench', action='store_true', help="a bench wagon's lines (fpbench.py), each kind's")
     args = ap.parse_args()
     if args.raw:
-        frames = render_reins(args.samples) if args.what == 'reins' else \
-            render_fists(None if args.what == 'none' else args.what, args.samples)
+        if args.what.startswith('bench:'):
+            frames = render_bench_reins(args.what.split(':', 1)[1], args.samples)
+        else:
+            frames = render_reins(args.samples) if args.what == 'reins' else \
+                render_fists(None if args.what == 'none' else args.what, args.samples)
         np.savez_compressed(args.raw, **frames)
         return
     if not args.out:
         ap.error('--out is needed')
+    if args.bench:
+        work = tempfile.mkdtemp(prefix='fpreins-')
+        for kind in fpbench.KINDS:
+            frames = render_alone(f'bench:{kind}', args.samples, work)
+            alpha = np.any([f[..., 3] > 0 for f in frames.values()], axis=0)
+            rows, cols = np.nonzero(alpha)
+            h, w = alpha.shape
+            cw, ch = BENCH_CANVAS
+            x0, y0 = w // 2 - cw // 2, h - ch
+            if cols.min() < x0 or cols.max() >= x0 + cw or rows.min() < y0:
+                raise ValueError(f'the {kind} lines reach past their canvas: columns {cols.min()}..{cols.max()}, '
+                                 f'from row {rows.min()}')
+            os.makedirs(args.out, exist_ok=True)
+            for key, f in frames.items():
+                stage.write_png(os.path.join(args.out, f'BENCHREIN_{kind}_{key}.png'), f[y0:y0 + ch, x0:x0 + cw])
+            print(f'{kind}: {len(frames)} line frames on {cw} x {ch}, from texel {x0}, {y0} (reaching from row '
+                  f'{rows.min()})', flush=True)
+        return
     sets = run_sets() if not args.sets else [None if s == 'none' else s for s in args.sets.split(',')]
     work = tempfile.mkdtemp(prefix='fpreins-')
     shots = {'reins': render_alone('reins', args.samples, work)}

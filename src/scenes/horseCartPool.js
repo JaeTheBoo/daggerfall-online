@@ -105,6 +105,7 @@ import { validWagonKind, wagonHitchOf, WAGON_KINDS, wagonHorsesOf } from '../sys
 import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // COATS1: the horses' looks, dyed as they upload
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
+import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';   // the bench's forged view: my team told, and stood down under it
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-TEAMS: the host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 
@@ -608,8 +609,8 @@ export function createHorseCartPool({
    *  four-wheeler's front axle, pole and front pair turned `steer` on the kingpin; and `look` its paint
    *  (systems/wagon/wagonLooks.js - a look or its wire code), its body, bogie and wheels drawn on the paint's pictures, and a
    *  caravan's room inside its body, seen through its windows (world/caravanRoomModel.js - casting no shadow: the body
-   *  casts the caravan's). */
-  function drawWagon(r, texRemap, position, rotation, tier, turn, scale = 1, kind = myKind(), hitched = false, look = null) {
+   *  casts the caravan's). `pole` false leaves the bogie out: the bench's forged view draws the pole with its pair. */
+  function drawWagon(r, texRemap, position, rotation, tier, turn, scale = 1, kind = myKind(), hitched = false, look = null, pole = true) {
     const parts = partsOf(kind);
     if (!parts?.gpu?.body || !r?.drawMesh) return false;
     const grown = scale > 1;
@@ -624,7 +625,7 @@ export function createHorseCartPool({
       const paint = lookRemap(kind, l) ?? texRemap;
       r.drawMesh(g.body, body, paint, o);
       const steered = parts.bogie ? steeredMatrix(parts.bogie.kingpin, turn?.steer ?? 0) : null;
-      if (g.bogie && steered) r.drawMesh(g.bogie, multiply(body, steered), paint, o);
+      if (g.bogie && steered && pole) r.drawMesh(g.bogie, multiply(body, steered), paint, o);
       const front = steered ? multiply(m, steered) : m;
       g.wheels.forEach((w, i) => { if (w.gpu) r.drawMesh(w.gpu, wheelMatrix(w.front ? front : m, w.pivot, angleOf(i)), paint, o); });
       for (const def of parts.cargo) if (tier >= def.threshold) { const gpu = _cargo.get(def.modelId); if (gpu) r.drawMesh(gpu, cargoMatrix(body, def), texRemap, o); }
@@ -798,6 +799,7 @@ export function createHorseCartPool({
     _teams.set(owner, team);
     const rig = horses3d?.();
     if (rig?.ready()) { pose3dTeam(rig, owner, team, conceal, _dt3d); dropTeamBatches(owner, 0); return; }
+    if (owner === '' && benchShown()) { dropTeamBatches(owner, 0); return; }   // my pair is the bench's forged view's
     let i = 0;
     if (_stillReady) for (const h of team) {
       if (!h.drawn) continue;
@@ -824,9 +826,10 @@ export function createHorseCartPool({
     trim3d(); _dt3d = dt;   // COATS3D: last frame's 3D horses not posed again let go (before the frame's count moves on); this frame's step
     _dyeBudget = HORSE_DYE_PICTURES; _frameNo++; trimLooks();   // PERF-DYE: HORSE_DYE_PICTURES dyed a frame; COATS1: the looks long undrawn let go
     _eye = cameraPos ? [cameraPos[0], cameraPos[1], cameraPos[2]] : null;
-    if (!enabled) { if (_horseBatches.size || _peers.size || _bucketKey || _harness.size) destroyAll(); return; }
+    if (!enabled) { noteBenchTeam(null); if (_horseBatches.size || _peers.size || _bucketKey || _harness.size) destroyAll(); return; }
     runtime?.lateUpdate(gameDt);
     const s = shown();
+    noteBenchTeam(benchTeamOf(s));   // my driven bench wagon's team, for the bench's view (systems/horse/benchView.js)
     if (s?.wagon) partsOf(s.wagon.model);   // a wagon shown before the runtime asked for the parts (a peer's, a restored one) starts the build
     const myParts = partsOf(myKind());
     const parked = s?.deployed && s.wagon && myParts ? wagonMatrix(s.wagon.position, s.wagon.rotation) : null;
@@ -946,7 +949,7 @@ export function createHorseCartPool({
       // PERF-TEAMS: mine too - a wagon I parked in town and walked a league from is a wagon in the town's street
       const v = s.wagon.kind === HCC_WIRE_KIND.Deployed && reachCuts() && peerTeamFar(mine.at, _eye) ? DECOR_SKIP : teamVerdict(mine, cull);
       const to = v === DECOR_SHADOW ? castOnly(r) : r;
-      if (v !== DECOR_SKIP && drawWagon(to, texRemap, mine.at, mine.rotation, s.wagon.tier, grownTurn('', s.wagon.turn ?? { angle: s.wagon.angle }, mine.g), mine.g, s.wagon.model, s.wagon.hitched, s.wagon.look) && v === DECOR_DRAW) n++;
+      if (v !== DECOR_SKIP && drawWagon(to, texRemap, mine.at, mine.rotation, s.wagon.tier, grownTurn('', s.wagon.turn ?? { angle: s.wagon.angle }, mine.g), mine.g, s.wagon.model, s.wagon.hitched, s.wagon.look, !benchShown()) && v === DECOR_DRAW) n++;
     } else _grownWheels.delete('');
     for (const [owner, p] of _peers) {
       if (p.far) continue;   // PERF-TEAMS: past the reach (frame), nothing
@@ -1171,6 +1174,12 @@ export function createHorseCartPool({
   /** WAGONS3: my seat on my driven bench wagon where it truly stands (ungrown) - the hosts stand my camera and my body
    *  on it - or null while I drive none. */
   const driverSeat = () => driverDrawn('', {});
+  /** My driven bench wagon's team for the bench's forged view: its kind, its heading (the seat's, the camera's
+   *  radians) and its front axle's steer (degrees) - or null while I drive none. */
+  function benchTeamOf(s) {
+    const seat = s?.wagon ? driverSeat() : null;
+    return seat ? { kind: s.wagon.model, yaw: seat.yaw, steer: s.wagon.turn?.steer ?? 0 } : null;
+  }
   /** AUDIT WAGONS3 B2: whether the wagon I drive is driven from a bench - its KIND's (wagonModels.js driverSeatFor, no
    *  bake needed), never this frame's seat: a journey, a teleport and a load's first frames stand no seat, and a frame
    *  read as the saddle took the third-person body into the head (RIDE-POV) for good. */
@@ -1221,7 +1230,7 @@ export function createHorseCartPool({
     const s = mine ? shown() : null;
     const w = mine ? s?.wagon : p.wagon;
     const team = _teams.get(owner);
-    if (!w || !team?.length) return [];
+    if (!w || !team?.length || (mine && benchShown())) return [];   // my pair's traces and lines are the bench's view's
     const f = drawnFrameOf(owner, _lastGrows, mine ? s : undefined);
     const parts = f ? partsOf(w.model) : null;
     if (!parts?.traces?.length) return [];

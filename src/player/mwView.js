@@ -833,6 +833,12 @@ export function mwViewHides() {
   return benchSeated ? { ...hides, horse: true } : hides; // WAGONS3: on the bench the team is in the world, not on the screen
 }
 
+/** Whether the bench's forged view stands in first person (systems/horse/benchView.js): I drive from a bench, in my
+ *  head, and the world's team stands as billboards. The Morrowind lane's team is 3D and seen from the bench as it
+ *  stands, and the sprite lane's body, on the screen in first person, hides the first-person horse. */
+export const mwViewBenchFirstPerson = () =>
+  benchSeated && !mwViewThirdPerson() && !mwViewHorseRig() && !(eotbLane() && eotbBody.hides().horse);
+
 /** The third-person body composite, after the host's world draw. A
  *  no-op in first person or when the body cannot draw. */
 export function mwViewDrawBody(canvas, { proj, view, eye, feet, yaw, viewYaw = yaw, face = null }) {
