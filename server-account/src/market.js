@@ -70,7 +70,8 @@ import { faucetStatement } from './budget.js';   // LW15: the service's own fauc
 import { ledgerKeyOf } from './judge.js';   // AUDIT LW-II-2 S2: a patron's piece's key in the ledger
 import { escrowSpentSteps } from './ledger.js';   // AUDIT LW-II-2 S2: and the ledger told it is gone
 import { payFromSave, creditSave } from '../../src/net/realm/realmGoldLaw.js';   // GOLD-MARKET: a gold sale moves a realm record's gold
-import { CHAR_ID_RE, readAll } from './service.js';   // MARKET-SPEED: a read's queries in three round trips
+import { CHAR_ID_RE, readAll } from './service.js';
+import { mintItemId } from '../../src/systems/item/itemIds.js';   // MARKET-SPEED: a read's queries in three round trips
 import { MARKS_MAX, MARK_WORTH_GOLD, utcDay } from '../../src/net/marksLaw.js';
 import { STORES_MAX, looseOnly } from '../../src/net/professionLaw.js';   // CLOTH-GEMS: the loose door's materials are no market's
 import { material, regionOk, WITNESS } from '../../src/net/nodeLaw.js';   // WW7-5: a town book's region any of the world's
@@ -1006,9 +1007,9 @@ const pieceSoldSteps = (db, p, binds) => [
  * units, nor a piece bought with gold (the wall).
  * MARKET-ANY: `kind` 'item' - a piece from the pack, with `item`, `pick` and `realm` (listGood).
  */
-export async function marketList(ctx, player, env, { character, region, kind, material: key = null, units = 1, provenance = null, wear = null, price, hubs, rid, currency = 'marks', board = null, item = null, pick = null, realm = null, vendor = null } = {}) {
+export async function marketList(ctx, player, env, { character, region, kind, material: key = null, units = 1, provenance = null, wear = null, price, hubs, rid, currency = 'marks', board = null, item = null, pick = null, realm = null, vendor = null, each = false } = {}) {
   // MARKET-ANY: a piece from the pack moves its seller's realm record - its own door, where the record stands asked first
-  if (kind === 'item') return listGood(ctx, player, env, { character, region, item, pick, price, hubs, rid, currency, realm, board, vendor });   // AUDIT SEATS-3 D2: and its board
+  if (kind === 'item') return listGood(ctx, player, env, { character, region, item, pick, price, hubs, rid, currency, realm, board, vendor, each });   // AUDIT SEATS-3 D2: and its board
   if (vendor != null) return { error: 'bad-vendor' };   // HOME-VENDOR: a trader sells pieces from the pack alone
   const { db, bucket, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
@@ -1166,7 +1167,7 @@ async function pieceListRefusal(db, me, provenance, currency) {
  * as a crafted piece ('market-piece-route' - its record's owner then moves with its sale); one whose record names
  * another lists from the pack like any piece. Answers the listing and the record's new sequence (`realm.seq`).
  */
-async function listGood(ctx, player, env, { character, region, item, pick, price, hubs, rid, currency, realm, board = null, vendor = null }) {
+async function listGood(ctx, player, env, { character, region, item, pick, price, hubs, rid, currency, realm, board = null, vendor = null, each = false }) {
   const { db, bucket, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1194,6 +1195,10 @@ async function listGood(ctx, player, env, { character, region, item, pick, price
   if (currency !== 'gold') return { error: 'market-goods-gold' };   // law 3: what a save holds never becomes Drakes
   if (!Number.isSafeInteger(pick) || pick < 0) return { error: 'bad-act' };
   if (goodRefusal(item)) return { error: 'market-not-good' };
+  // A stack priced `each` lists its every unit, bought a few at a time; one priced whole sells whole, as a trader's
+  // stock always does (its patrons buy a listing whole). The record's piece is the one offered, its stack too
+  const stack = !vend && each === true && Number.isSafeInteger(item.stackCount) && item.stackCount > 1 ? item.stackCount : 1;
+  if (price * stack > MARKET_WORTH_MAX) return { error: 'bad-price' };
   if (typeof item.provenance === 'string') {
     const p = await db.prepare('SELECT owner, bought_with FROM products WHERE provenance = ?1').bind(item.provenance).first();
     if (p?.owner === me) return { error: 'market-piece-route' };
@@ -1217,7 +1222,7 @@ async function listGood(ctx, player, env, { character, region, item, pick, price
     const out = takeTradeGoods(save, { items: [item], gold: 0 }, [pick]);
     if (!out) return 'market-good-gone';
     moved = out[0];
-    return null;
+    return stack > 1 && moved?.stackCount !== stack ? 'market-good-gone' : null;
   }, { outbound: true, escrow: true });   // INT3: a listing hands the piece to the market's buyers; INT4: and the ledger holds it the market's
   if (prep.error) return prep;
   const id = mintId(rand);
@@ -1228,11 +1233,11 @@ async function listGood(ctx, player, env, { character, region, item, pick, price
       // THE DECISION: a place among the thirty, the id not spent - the record's piece on the listing, for gold
       // HOME-VENDOR: a trader's piece at its stall (`vendor_map`, `vendor_id`), its thirty days, while the stall stands
       db.prepare(`INSERT OR IGNORE INTO market_listings (id, seller, char_id, region, kind, units, own, bought, price, fee, at, expires_at, rid, n, currency, item, vendor_map, vendor_id)
-        SELECT ?3, ?1, ?2, ?4, 'item', 1, 1, 0, ?5, ?6, ?7, ?8, ?9, ?10, 'gold', ?11, ?13, ?14 WHERE ${vend ? stallSalesSql() : openSalesSql('?7')} < ?12
+        SELECT ?3, ?1, ?2, ?4, 'item', ?15, ?15, 0, ?5, ?6, ?7, ?8, ?9, ?10, 'gold', ?11, ?13, ?14 WHERE ${vend ? stallSalesSql() : openSalesSql('?7')} < ?12
           AND (?14 IS NULL OR EXISTS (SELECT 1 FROM home_decor d JOIN homes h ON h.map_id = d.map_id AND h.building_key = d.building_key
             WHERE d.map_id = ?13 AND d.id = ?14 AND d.yard = 0 AND json_extract(d.place, '$.station') = '${VENDOR_STATION}' AND h.player = ?1 AND h.guild_id IS NULL AND (h.deed = 0 OR h.char_id = ?2)))`)
-        .bind(me, character, id, region, price, listingFee(price), nowS, nowS + (vend ? VENDOR_LISTING_S : MARKET_LISTING_S), rid, nonce, JSON.stringify(moved), listingsMax,
-          vend?.map ?? null, vend?.id ?? null),
+        .bind(me, character, id, region, price, listingFee(price * stack), nowS, nowS + (vend ? VENDOR_LISTING_S : MARKET_LISTING_S), rid, nonce, JSON.stringify(moved), listingsMax,
+          vend?.map ?? null, vend?.id ?? null, stack),
       mustChange(db),   // no listing, no piece out of the record: the record's step rolls back with it
       ...witnessStatements(db, player, nowS, [region], hubsOf(hubs), 'EXISTS (SELECT 1 FROM market_listings WHERE seller = ?6 AND rid = ?7 AND n = ?8)', [me, rid, nonce]),
     ]);
@@ -1339,7 +1344,7 @@ export async function marketBuy(ctx, player, env, { character, region, listing: 
   }
   // GOLD-MARKET: a gold listing is bought with a realm record's gold, a Drakes listing with the account's Drakes
   if ((l.currency === 'gold') !== (at != null)) return { error: at ? 'market-currency' : 'market-gold-realm' };
-  if (l.kind === 'piece' || l.kind === 'item') units = 1;   // MARKET-ANY: a piece from a pack, whole
+  if (l.kind === 'piece' || (l.kind === 'item' && Number(l.units) <= 1)) units = 1;   // MARKET-ANY: a piece from a pack, whole - a stack listed each, a few at a time
   else if (!unitsOk(units)) return { error: 'bad-units' };
   // INT1 (AUDIT INT): a piece listed before the item law read listings is read as it is bought - one no honest client
   // mints is sold to nobody (it waits for staff, and its buyer's trade is never held over it)
@@ -1356,7 +1361,7 @@ export async function marketBuy(ctx, player, env, { character, region, listing: 
     at ? null : titheAt(db, nowS, from, rowBoard(l), env),
     at || from === region ? null : titheAt(db, nowS, region, boardOf(board), env),
   ]);
-  const road = courierOf(hubsNow, from, region, units, courierSlow(env, nowS, region));
+  const road = courierOf(hubsNow, from, region, l.kind === 'item' ? 1 : units, courierSlow(env, nowS, region));   // a stack's part rides as one piece
   if (!road) return { error: 'market-no-road' };
   if (at) return buyWithGold(ctx, player, { character, region, l, units, max, rid, road, own, at, answer, vend, landed: landed === true });
   const total = units * Number(l.price);
@@ -1516,10 +1521,15 @@ async function buyWithGold(ctx, player, { character, region, l, units, max, rid,
       ...pieceSoldSteps(db, "SELECT provenance FROM market_sales WHERE buyer = ?1 AND rid = ?2 AND n = ?3 AND kind = 'piece'", [me, rid, nonce]),   // INT19
       // MARKET-ANY: a piece from a pack on its way - here arrived at once, else after the courier's time - its record the
       // listing's, collected into the buyer's realm record by its own act (collectGood)
+      // a stack's part comes as its own piece, the units bought; the stack left on the listing keeps its record's id
       db.prepare(`INSERT OR IGNORE INTO market_deliveries (id, player, char_id, item, why, from_region, arrives_at, at)
-        SELECT s.dn, s.buyer, s.char_id, l.item, 'bought', s.from_region, s.arrives_at, s.at
+        SELECT s.dn, s.buyer, s.char_id,
+          CASE WHEN l.units > 1 THEN json_set(l.item, '$.stackCount', s.units, '$.uid', COALESCE(?4, json_extract(l.item, '$.uid'))) ELSE l.item END,
+          'bought', s.from_region, s.arrives_at, s.at
         FROM market_sales s JOIN market_listings l ON l.id = s.listing
-        WHERE s.buyer = ?1 AND s.rid = ?2 AND s.n = ?3 AND s.kind = 'item'`).bind(me, rid, nonce),
+        WHERE s.buyer = ?1 AND s.rid = ?2 AND s.n = ?3 AND s.kind = 'item'`).bind(me, rid, nonce, l.kind === 'item' && units < left ? mintItemId(rand) : null),
+      db.prepare(`UPDATE market_listings SET item = json_set(item, '$.stackCount', own + bought)
+        WHERE id = ?4 AND kind = 'item' AND units > 1 AND own + bought > 0 AND ${sold}`).bind(me, rid, nonce, l.id),
       // gold's own price table
       db.prepare(`INSERT INTO market_gold_prices (day, material, price, units)
         SELECT day, material, price, units FROM market_sales WHERE buyer = ?1 AND rid = ?2 AND n = ?3 AND kind = 'material'

@@ -420,6 +420,8 @@ export function createMarketTab(m, ui) {
   /** MARKET-ANY: a pack piece's name, and its stack ("x12"). */
   const goodName = (rec) =>
     `${m.goodName?.(rec) ?? 'a piece'}${(rec?.stackCount ?? 1) > 1 ? ` x${rec.stackCount}` : ''}`;
+  /** A stack listed each: its units bought a few at a time, its price a unit's. */
+  const splits = (row) => row.kind === 'item' && row.listed > 1;
   /** MARKET-ANY: the crafted pieces the save holds, for the service to say how each may list ("My listings" reads them). */
   const heldIds = () =>
     [
@@ -661,7 +663,7 @@ export function createMarketTab(m, ui) {
     row.region === m.region
       ? 0
       : row.road
-        ? courierFee(units, row.road.road) * (row.currency === 'gold' ? MARK_WORTH_GOLD : 1)
+        ? courierFee(row.kind === 'item' ? 1 : units, row.road.road) * (row.currency === 'gold' ? MARK_WORTH_GOLD : 1)
         : null;
   /** AUDIT 30 U16: a unit's price landed here - its courier's share of the pick's. */
   const landed = (row) => {
@@ -1034,9 +1036,15 @@ export function createMarketTab(m, ui) {
     const it = row.item;
     const b = rowButton(row, ' market-piece market-good');
     b.append(
-      named(goodName(it), itemPic(it)),
+      named(goodName(it), itemPic(it)), // a stack's name says how many are left
       el('span', 'market-quality', wearText(wearOf(it)) ?? 'whole'),
-      el('span', 'market-price', priceText(row.price, row.currency)),
+      el(
+        'span',
+        'market-price',
+        splits(row)
+          ? t('market.goods.each', '{price} each', { price: priceText(row.price, row.currency) })
+          : priceText(row.price, row.currency),
+      ),
       el('span', 'market-where', `${where(row)}${roadText(row)}`),
     );
     if (isStolen(it)) b.append(el('span', 'market-stolen', stolenTag())); // RPT1026-LEDGERLAW: the theft's mark rides the listing
@@ -1084,11 +1092,13 @@ export function createMarketTab(m, ui) {
    *  words and the button that hang on it, never the bar (AUDIT 30 U8). */
   function pickedBar(row) {
     const bar = el('div', 'market-bar');
-    const piece = row.kind === 'piece' || row.kind === 'item'; // MARKET-ANY: a pack's piece is bought whole
+    const piece = row.kind === 'piece' || (row.kind === 'item' && !splits(row)); // MARKET-ANY: a pack's piece is bought whole
     const unitsNow = () => (piece ? 1 : intOf(st.qty, 1, row.units));
     const what = (units) =>
       row.kind === 'item'
-        ? goodName(row.item)
+        ? splits(row)
+          ? `${m.goodName?.(row.item) ?? 'a piece'} x${units}`
+          : goodName(row.item)
         : piece
           ? m.pieceName(row.piece)
           : `${units} ${m.countName(row.material, units)}`;
@@ -1532,8 +1542,9 @@ export function createMarketTab(m, ui) {
           none: t('market.list.pickPack', 'Press a piece above to look at it and set its price.'),
         }),
       );
-      fields.append(field('Price in gold', price));
-      worth = () => st.list.price;
+      const stack = (chosen?.item?.stackCount ?? 1) > 1 ? chosen.item.stackCount : 1;
+      fields.append(field(stack > 1 ? t('market.list.goldEach', 'Price in gold, each') : 'Price in gold', price));
+      worth = () => st.list.price * stack;
       can = () => !!chosen;
       send = () =>
         act(
@@ -1550,12 +1561,13 @@ export function createMarketTab(m, ui) {
                 price: st.list.price,
                 hubs: hub ? { [m.region]: hub } : {},
                 currency: 'gold',
+                ...(stack > 1 ? { each: true } : {}),
               },
               null,
               g,
             );
           },
-          `Listed ${chosen ? goodName(chosen.item) : 'it'} at ${goldText(st.list.price)}.`,
+          `Listed ${chosen ? goodName(chosen.item) : 'it'} at ${goldText(st.list.price)}${stack > 1 ? ' each' : ''}.`,
         );
     } else {
       // PROF5b: an auction offers the Masterworks alone (10.2)

@@ -20874,6 +20874,11 @@
   "tr": "be7b1ca94d8b",
   "by": "claude-in-session"
  },
+ "market.goods.each": {
+  "en": "b390c8e65eb8",
+  "tr": "c06d0b35d4ef",
+  "by": "claude-in-session"
+ },
  "market.goods.sell": {
   "en": "c136aded14cc",
   "tr": "4ad0a665c70b",
@@ -20887,6 +20892,11 @@
  "market.list.craftedLabel": {
   "en": "28f64ab188cf",
   "tr": "3088ffb1ea1e",
+  "by": "claude-in-session"
+ },
+ "market.list.goldEach": {
+  "en": "0fdf585befc7",
+  "tr": "d9266c7d7afb",
   "by": "claude-in-session"
  },
  "market.list.kindAuction": {
