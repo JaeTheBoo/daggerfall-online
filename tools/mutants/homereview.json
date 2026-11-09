@@ -119,7 +119,7 @@
   {
     "name": "HOMEREVIEW-a-held-repeat-rewrites",
     "file": "server-account/src/homes.js",
-    "old": "    if (homeDeedOf(save?.houses, region, mapId, buildingKey)) return { ok: true, repeat: true };",
+    "old": "    if (await recordDeedOf(ctx, player.id, character, region, mapId, buildingKey)) return { ok: true, repeat: true };",
     "new": "",
     "tests": [
       "test/systems/pr7a_knight_lent.test.js"

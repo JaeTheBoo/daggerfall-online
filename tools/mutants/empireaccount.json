@@ -74,7 +74,7 @@
   {
     "name": "EMPIRE-ACCOUNT-no-fold-at-boot",
     "file": "src/scenes/world.js",
-    "old": "  const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;",
+    "old": "  const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;",
     "new": "  const empireFolded = null;",
     "tests": [
       "test/systems/empireaccount.test.js"

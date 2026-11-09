@@ -83,8 +83,8 @@
   {
     "name": "KNIGHT-HOUSE-hold-repeat-unsaid",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "if (r?.ok) return { ok: true, repeat: r.data?.repeat === true };",
-    "new": "if (r?.ok) return { ok: true, repeat: false };",
+    "old": "if (r?.ok) return { ok: true, repeat: r.data?.repeat === true, ...realmOf(r) };",
+    "new": "if (r?.ok) return { ok: true, repeat: false, ...realmOf(r) };",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
