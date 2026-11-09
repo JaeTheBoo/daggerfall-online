@@ -182,7 +182,7 @@
   {
     "name": "ACTWAIT-fixed-codes-retried",
     "file": "src/net/realm/actKinds.js",
-    "old": "export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded', 'again']);",
+    "old": "export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded', 'again', 'sheet']);",
     "new": "export const ACT_ASK_AGAIN = ACT_NOT_KEPT;",
     "tests": [
       "test/systems/realmHome.test.js"

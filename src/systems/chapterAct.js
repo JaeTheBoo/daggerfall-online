@@ -16,15 +16,14 @@ export const SHEET_WAIT = 'sheet';
 /** The code for a seat no reader can place: the page says the player must be there. */
 const SEAT_UNPLACED = 'seat';
 
-const movedText = () => t('realm.act.chapterPrice', 'The prices here have changed. Open the window again.');
-const shutText = () => t('realm.act.hallShut', "The hall is shut this Season, by the watch's order.");
-
 /**
  * A chapter's row as it crosses to a judge's thread: `[faction, region, strength, doctrine, patron, shut]`, what a
  * hall's factor reads.
  * @typedef {[number, number, number, string | null, string | null, boolean]} ChapterRow
  * @typedef {{ rev: number, closed: boolean, dev: boolean, rows: ChapterRow[] }} ChapterWire
  */
+const movedText = () => t('realm.act.chapterPrice', 'The prices here have changed. Open the window again.');
+const shutText = () => t('realm.act.hallShut', "The hall is shut this Season, by the watch's order.");
 
 /**
  * The service's answer to the game server's read as a judge's thread takes it, at revision `rev`, or null for an
@@ -108,8 +107,7 @@ function factorsOf(sheet, chapter, service, guild) {
  * reader places, SHEET_WAIT while this thread has held no sheet, a shut hall's words, or words for a price that moved.
  * `hall` is the chapter's faction, the hall's guild's own id (hallFactionOfKey); left out, the seat's building's. The
  * caller ties it to the building. `guild` is the player's guild as the home said it (see factorsOf).
- * @param {any} a @param {string} service @param {{ hall?: number | null, guild?: string | null }} [o]
- * @returns {string | null}
+ * @param {any} a @param {string} service @param {{ hall?: number | null, guild?: string | null }} [o] @returns {string | null}
  */
 export function chapterFactorRefusal(a, service, { hall, guild } = {}) {
   const place = actPlaceOf(a);

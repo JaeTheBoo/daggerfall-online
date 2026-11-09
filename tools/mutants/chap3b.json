@@ -419,8 +419,8 @@
   {
     "name": "CHAP3B-SHEET-SWITCH",
     "file": "server-account/src/npcChapters.js",
-    "old": "  if (!chaptersOpenFor(player, env)) return { error: 'chapters-closed' };\n  await settleChaptersDue",
-    "new": "  await settleChaptersDue",
+    "old": "  if (!chaptersOpenFor(player, env)) return { error: 'chapters-closed' };\n  return chapterSheetRead",
+    "new": "  return chapterSheetRead",
     "tests": [
       "test/net/chap3b_strength.test.js"
     ]
