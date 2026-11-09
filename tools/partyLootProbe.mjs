@@ -40,6 +40,7 @@ import { isMain } from './lib/isMain.mjs';
 import { standServices, stopAll, localFetch, botStorage, LOAD_SERVICE } from './loadHarness.mjs';
 import { SESSION_KEY, SERVICE_KEY } from '../src/net/accountClient.js';
 import { realmIo, realmCreate, createRealmSession } from '../src/systems/realmSaves.js';
+import { firstSaveFor } from './lib/lawfulBirth.mjs';
 import { ACCEPTED } from '../src/net/legalLaw.js';
 
 const ROOT = process.env.TREE || fileURLToPath(new URL('..', import.meta.url));
@@ -195,7 +196,7 @@ async function main() {
         hidden: () => false,
         watchHidden: () => {},
       });
-      const first = await rs.checkpoint(saveText);
+      const first = await rs.checkpoint(firstSaveFor(saveText, c.data.id));
       if (!first?.ok) throw new Error(`${label}'s first save did not land (${first?.error})`);
       const ctx = await browser.newContext({ viewport: { width: W, height: H } });
       // the tutorials' popups off (systems/tutorials.js TUTORIAL_POPUPS_PREF on the UI shelf): the first loot's page is a box

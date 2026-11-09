@@ -1850,8 +1850,8 @@ test('AUDIT LEGACY III W3/W4/W6/A12/F11c/F11d (the world host, by source): the w
 test('AUDIT LEGACY III O2/P1 (the world host, by source): a line the realm refuses is said, once; and the birth door waits on the line standing at the realm (a refusal the reason it gives, never "they cannot take up the line")', () => {
   const src = hostText('src/scenes/world.js');
   assert.match(src, /createRealmLine\(\{ io: realmIoNow, storage: \(\) => appStorage\(\), onRefused: \(id, error\) => \{ townTalk\.say\(LEGACY_TEXT\.lineRefused\(realmRefusalText\(error\)\)\); \} \}\)/);
-  assert.match(src, /for \(let i = 0; born && legacyRealmLine\?\.unwrittenOf\(fam\.id\) && !legacyRealmLine\.refusalOf\(fam\.id\) && i < 2; i\+\+\) \{/);
-  assert.match(src, /const unwritten = born \? legacyRealmLine\?\.unwrittenOf\(fam\.id\) \?\? null : null;\n    if \(unwritten\) return \{ ok: false, error: unwritten \};\n    let made = null;/);
+  assert.match(src, /for \(let i = 0; born && legacyRealmLine\?\.unwrittenOf\(born\.lineage\) && !legacyRealmLine\.refusalOf\(born\.lineage\) && i < 2; i\+\+\) \{/);
+  assert.match(src, /const unwritten = born \? legacyRealmLine\?\.unwrittenOf\(born\.lineage\) \?\? null : null;\n    if \(unwritten\) return \{ ok: false, error: unwritten \};\n    let made = null;/);
   assert.match(LEGACY_TEXT.lineRefused('X.'), /^The realm refused your family's record\. X\. It is kept on this device instead\.$/);
 });
 

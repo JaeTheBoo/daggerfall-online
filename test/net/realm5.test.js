@@ -92,7 +92,7 @@ async function stand() {
     const io = realmIo({ fetch, storage });
     const made = (await realmCreate(io, handle)).data;
     // AUDIT REALM2 S1: the first save a new character's (the service reads it); the record the pins count from laid over it
-    assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: handle })))).ok, true);
+    assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: handle, characterId: made.id })))).ok, true);
     layRecord(env, made.id, save);
     if (renown > 1) {
       env.DB._raw.prepare('INSERT OR REPLACE INTO renown_tracks (player, char_id, name, xp, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')

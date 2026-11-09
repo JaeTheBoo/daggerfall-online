@@ -122,7 +122,7 @@ const sessionOf = (dev, id, boot, { hidden = () => false, onLost = () => {}, pac
 /** A realm character saved at 1 and joined as a boot joins it, on `dev`: its session, and the service's row and save. */
 async function joined(acct, dev, save = { v: 1, name: 'SwordsmanEB', level: 12, goldPieces: 100 }, opts = {}) {
   const made = (await realmCreate(dev.io, 'SwordsmanEB')).data;
-  assert.equal((await realmPut(dev.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'SwordsmanEB' })))).ok, true);
+  assert.equal((await realmPut(dev.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'SwordsmanEB', characterId: made.id })))).ok, true);
   layRecord(acct.env, made.id, save);
   const boot = await openRealmBoot({ io: dev.io, id: made.id });
   const lost = [];

@@ -102,9 +102,9 @@ test('CUSTOMS-PASS, the field: a developer grants Gryphoth\'s account a pass by 
   const came = await s.customs(gryphoth, GRYPHOTH_ID);
   assert.equal(came.status, 200, `the pass admits him: ${JSON.stringify(came.body)}`);
   // THROUGH CUSTOMS AS ANY: the first save is read against the level's allowance (AUDIT REALM2 S1)
-  const rich = freshSave({ name: 'Gryphoth', level: 3, goldPieces: customsAllowance(3) + 1 });
+  const rich = freshSave({ name: 'Gryphoth', level: 3, goldPieces: customsAllowance(3) + 1, characterId: came.body.id });
   assert.deepEqual((await s.put(came.body.id, JSON.stringify(rich), gryphoth.secret, { lease: came.body.lease, seq: 1 })).body, { error: 'customs-allowance' }, 'no more than the allowance crosses');
-  assert.equal((await s.put(came.body.id, JSON.stringify(freshSave({ name: 'Gryphoth', level: 3 })), gryphoth.secret, { lease: came.body.lease, seq: 1 })).status, 200, 'customs\' own copy lands');
+  assert.equal((await s.put(came.body.id, JSON.stringify(freshSave({ name: 'Gryphoth', level: 3, characterId: came.body.id })), gryphoth.secret, { lease: came.body.lease, seq: 1 })).status, 200, 'customs\' own copy lands');
   const [spent] = s.rows('SELECT player, granted_by, origin_id, spent_at FROM realm_passes');
   assert.deepEqual({ ...spent, spent_at: spent.spent_at > 0 }, { player: gryphoth.id, granted_by: dev.id, origin_id: GRYPHOTH_ID, spent_at: true }, 'the pass is spent, and says on whom and by whose grant');
   assert.deepEqual(s.rows('SELECT player, char_id, spent FROM realm_census WHERE char_id = ?', GRYPHOTH_ID), [{ player: gryphoth.id, char_id: GRYPHOTH_ID, spent: 1 }], 'and the character is counted in - once');
@@ -132,7 +132,7 @@ test('CUSTOMS-PASS never admits a character already in, from any account, and a 
   s.counted(B, 'wdeleted001');
   const gone = await s.customs(B, 'wdeleted001');
   assert.equal(gone.status, 200);
-  assert.equal((await s.put(gone.body.id, JSON.stringify(freshSave({ name: 'Carried', level: 3 })), B.secret, { lease: gone.body.lease, seq: 1 })).status, 200, 'its first save lands: a realm character');
+  assert.equal((await s.put(gone.body.id, JSON.stringify(freshSave({ name: 'Carried', level: 3, characterId: gone.body.id })), B.secret, { lease: gone.body.lease, seq: 1 })).status, 200, 'its first save lands: a realm character');
   assert.equal((await s.call('/v1/realm/delete', { id: gone.body.id }, B.secret)).status, 200, 'B deletes the character it brought in');
   assert.deepEqual((await s.customs(A, 'wdeleted001')).body, { error: 'customs-already' }, 'nor one whose realm character was deleted');
   assert.deepEqual((await s.customs(A, `r${'1a'.repeat(10)}`)).body, { error: 'body' }, 'nor a realm id - never an origin');

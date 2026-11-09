@@ -317,9 +317,9 @@ node tools/gsCheatBots.mjs --target beta --out run.json
 journalctl -u dfo-beta-gs --since @<start> --until @<end> -o cat | node tools/gsCheatBots.mjs --judge run.json
 ```
 
-Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends three saves the
-first save's law must refuse (`realm-birth`): one with a mastery, one with every attribute at 100, and one whose class
-gives 40 hit points a level. It then asks customs to bring in an offline character, which must answer
+Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends four saves the
+first save's law must refuse (`realm-birth`): one with a mastery, one with every attribute at 100, one whose class
+gives 40 hit points a level, and one at career index 18. It then asks customs to bring in an offline character, which must answer
 `customs-closed`. A kept character opens a socket of its own to its home before its session. A checkpoint with another
 race and three masteries must come back with the home's values. A `boot` act must be refused as a shape, and a mastery
 the character has not earned must be refused by the judge's rule. The judge's `home-makeup` row passes when every try

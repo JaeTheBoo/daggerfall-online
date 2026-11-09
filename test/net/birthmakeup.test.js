@@ -60,7 +60,8 @@ test('birth makeup: reflexes, a race or a biography modifier past creation\'s ra
 });
 
 test('birth makeup: the first save\'s law refuses a newborn past it, and leaves a customs character to customs', () => {
-  const law = (save, row = { origin_id: null }, open = true) => firstSaveRefusal(JSON.stringify(save), row, { customsOpen: open });
+  // each names its own row, as every honest first save does
+  const law = (save, row = { origin_id: null }, open = true) => firstSaveRefusal(JSON.stringify({ ...save, characterId: 'r1' }), { id: 'r1', ...row }, { customsOpen: open });
   assert.equal(law(born()), null);
   assert.deepEqual(law(born({ masteredSkills: [3, 4] })), { error: 'realm-birth' });
   assert.deepEqual(law(born({ biographyAvoidHitMod: 40 })), { error: 'realm-birth' });

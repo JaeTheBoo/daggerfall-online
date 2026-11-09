@@ -96,7 +96,7 @@ async function stand() {
   const born = async (who, name = 'Born') => {
     const made = await call('/v1/realm/create', { name, summary: { level: 1 } }, who.secret);
     assert.equal(made.status, 200, 'a realm character is made');
-    assert.equal((await put(made.body.id, JSON.stringify(freshSave({ name })), who.secret, { lease: made.body.lease, seq: 1 })).status, 200);
+    assert.equal((await put(made.body.id, JSON.stringify(freshSave({ name, characterId: made.body.id })), who.secret, { lease: made.body.lease, seq: 1 })).status, 200);
     return made.body.id;
   };
   /** The claims the service signed, read off the token as the relay reads them (after its signature, which the relay checks). */

@@ -20,7 +20,7 @@ async function stand() {
   const g = await S.guest();
   const call = (path, body) => S.call(path, body, g.secret);
   const put = (id, lease, seq) => S.fetch(`https://accounts.invalid/v1/realm/${id}/data`, {
-    method: 'PUT', body: JSON.stringify(freshSave()), headers: { authorization: `Bearer ${g.secret}`, 'x-realm-lease': lease, 'x-realm-seq': String(seq) },
+    method: 'PUT', body: JSON.stringify(freshSave({ characterId: id })), headers: { authorization: `Bearer ${g.secret}`, 'x-realm-lease': lease, 'x-realm-seq': String(seq) },
   });
   const lines = async () => (await call('/v1/realm/lineages', {})).body.lineages.map((l) => l.id);
   return { S, g, call, put, lines };

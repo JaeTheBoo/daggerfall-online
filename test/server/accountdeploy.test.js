@@ -635,8 +635,32 @@ test('INT1 (its audit): THE ACCOUNT WORKER LOADS WHERE A MODULE\'S URL IS NO URL
 
 test('BIRTH-SKILL (#1484): the post-deploy smoke\'s first realm save is one the first-save law takes', async () => {
   // main's account deploy went red on 'realm-birth' when #1484 judged a first save's skills and the smoke sent none
-  const m = rd(WF).match(/put \/tmp\/realmsave\.json "\$base\/v1\/realm\/\$rc\/data" '([^']+)'/);
+  const wf = rd(WF);
+  const m = wf.match(/^\s*birth='([^']+)'$/m);
   assert.ok(m, 'the smoke\'s realm first save, found in the workflow');
+  assert.match(wf, /put \/tmp\/realmsave\.json "\$base\/v1\/realm\/\$rc\/data" "\$\{birth\/\/@RC@\/\$rc\}" "\$lease"/, 'sent naming the character just made');
   const { firstSaveRefusal } = await import(pathToFileURL(join(root, 'server-account/src/realm.js')).href);
-  assert.equal(firstSaveRefusal(m[1], { origin_id: null, lineage_id: null }), null, 'a fresh character\'s first save is taken');
+  const id = 'r0123456789abcdef0123';
+  const text = m[1].replaceAll('@RC@', id);
+  assert.equal(firstSaveRefusal(text, { id, origin_id: null }), null, 'a fresh character\'s first save is taken');
+  assert.deepEqual(firstSaveRefusal(m[1], { id, origin_id: null }), { error: 'realm-birth' }, 'one naming no character is not');
+  const { lawfulBirth } = await import(pathToFileURL(join(root, 'tools/lib/lawfulBirth.mjs')).href);
+  assert.deepEqual(JSON.parse(m[1]), { level: 1, goldPieces: 100, items: [], ...lawfulBirth(), characterId: '@RC@' }, 'the fixtures\' newborn (tools/lib/lawfulBirth.mjs)');
+});
+
+test('the post-deploy smoke sends a forged first save before its lawful one, and needs the law\'s refusal', async () => {
+  const wf = rd(WF);
+  const birth = wf.match(/^\s*birth='([^']+)'$/m)[1];
+  const forge = wf.match(/^\s*forged=\$\(printf '%s' "\$birth" \| sed 's\/([^/]+)\/([^/]+)\/'\)$/m);
+  assert.ok(forge, 'the forgery, made from the newborn');
+  const forged = wf.indexOf('code=$(put /tmp/realmforged.json "$base/v1/realm/$rc/data" "${forged//@RC@/$rc}" "$lease")');
+  const lawful = wf.indexOf('code=$(put /tmp/realmsave.json "$base/v1/realm/$rc/data" "${birth//@RC@/$rc}" "$lease")');
+  assert.ok(forged > 0 && lawful > forged, 'sent first');
+  assert.match(wf.slice(forged, lawful), /if \[ "\$code" != "403" \] \|\| ! grep -q '"realm-birth"' \/tmp\/realmforged\.json; then\n[^\n]*::error::[^\n]*\n\s*cat \/tmp\/realmforged\.json \|\| true; exit 1/, 'and the step fails unless refused');
+  const { firstSaveRefusal } = await import(pathToFileURL(join(root, 'server-account/src/realm.js')).href);
+  const id = 'r0123456789abcdef0123';
+  const text = birth.replace(forge[1], forge[2]).replaceAll('@RC@', id);
+  assert.notEqual(text, birth.replaceAll('@RC@', id), 'the forgery differs');
+  assert.equal(JSON.parse(text).careerIndex, 18);
+  assert.deepEqual(firstSaveRefusal(text, { id, origin_id: null }), { error: 'realm-birth' });
 });

@@ -172,7 +172,7 @@ async function party({ model = MODELS.bloodline, online = true, ear = true } = {
     const fam = r.host.family;
     const made = await (await worker.fetch(new Request('https://accounts.invalid/v1/realm/create', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${r.g.secret}` }, body: JSON.stringify({ name: 'Ysolde Gothway', lineage: fam.id, person: fam.currentId }) }), r.svc.env)).json();
     assert.ok(made.id, `born of the line: ${JSON.stringify(made)}`);
-    const put = await worker.fetch(new Request(`https://accounts.invalid/v1/realm/${made.id}/data`, { method: 'PUT', headers: { authorization: `Bearer ${r.g.secret}`, 'x-realm-lease': made.lease, 'x-realm-seq': '1' }, body: JSON.stringify(freshSave({ name: 'Ysolde Gothway' })) }), r.svc.env);
+    const put = await worker.fetch(new Request(`https://accounts.invalid/v1/realm/${made.id}/data`, { method: 'PUT', headers: { authorization: `Bearer ${r.g.secret}`, 'x-realm-lease': made.lease, 'x-realm-seq': '1' }, body: JSON.stringify(freshSave({ name: 'Ysolde Gothway', characterId: made.id })) }), r.svc.env);
     assert.equal(put.status, 200, 'her first save');
     r.id = made.id; r.lease = made.lease;
     r.host.rebind(r.e.characterId, made.id);   // world.js realmBirth: the realm names her

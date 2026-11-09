@@ -77,7 +77,8 @@ team and gifts, written by the operator's workflow (`tools/sendServerPost.mjs`).
 Player letters are `06-Systems/Community-Arc.md`; private reports `06-Systems/Private-Reports.md`.
 
 **Operator tools.** A developer can issue a new recovery code (`tools/reissueRecoveryCode.mjs`), grant a customs pass
-(`tools/customsPass.mjs`) or read an Abyss Dungeon's clears (`tools/sdClears.mjs`).
+(`tools/customsPass.mjs`) or read an Abyss Dungeon's clears (`tools/sdClears.mjs`). A customs pass works only while
+customs is open: while it is closed, the service refuses the grant (`customs-closed`).
 
 ## Rules
 

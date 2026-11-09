@@ -80,7 +80,7 @@ async function realm() {
 async function born(P, name = 'Thoryn') {
   const made = await realmCreate(P.io, name);
   assert.equal(made.ok, true);
-  const put = await realmPut(P.io, made.data.id, { lease: made.data.lease, seq: 1 }, JSON.stringify(freshSave({ name })), { gzip: made.data.gzip === true });
+  const put = await realmPut(P.io, made.data.id, { lease: made.data.lease, seq: 1 }, JSON.stringify(freshSave({ name, characterId: made.data.id })), { gzip: made.data.gzip === true });
   assert.equal(put.ok, true, `${name}'s first save lands`);
   return { id: made.data.id, lease: made.data.lease, gzip: made.data.gzip };
 }
@@ -176,10 +176,10 @@ test('REALM-GZIP: the text\'s own bound - a packed save whose trailer says past 
   // though opened whole it would be one, so the refusal is the bound's
   const Q = await r.player();
   const made = (await realmCreate(Q.io, 'Liar')).data;
-  const past = freshSave({ name: 'Liar', pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) });
+  const past = freshSave({ name: 'Liar', characterId: made.id, pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) });
   const packed = await gzipText(JSON.stringify(past));
   assert.ok(packed.byteLength < REALM_MAX_BYTES, 'it packs small');
-  assert.equal(firstSaveRefusal(await saveTextOf(packed, Infinity), { origin_id: null, lineage_id: null }), null, 'opened whole, it is a new character\'s');
+  assert.equal(firstSaveRefusal(await saveTextOf(packed, Infinity), { id: made.id, origin_id: null, lineage_id: null }), null, 'opened whole, it is a new character\'s');
   assert.deepEqual(await checkpointPastTheDoor(Q, made, packed), { error: 'realm-birth' }, 'opened within the bound, it is no save');
   assert.equal(rowOf(r.env, made.id).bytes, 0, 'the row waits unsaved');
   // ...and every opening keeps the bound: a build from before is told there is no save, never handed sixteen megabytes
@@ -194,9 +194,9 @@ test('REALM-GZIP: a first save packed is measured as a plain one - a new charact
   const r = await realm();
   const P = await r.player();
   const made = (await realmCreate(P.io, 'Rich')).data;
-  const rich = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'Rich', goldPieces: 10_000_000 })), { gzip: true });
+  const rich = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'Rich', goldPieces: 10_000_000, characterId: made.id })), { gzip: true });
   assert.deepEqual([rich.ok, rich.error], [false, 'realm-birth']);
-  const honest = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'Rich' })), { gzip: true });
+  const honest = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'Rich', characterId: made.id })), { gzip: true });
   assert.equal(honest.ok, true);
   assert.equal(isGzip(storedOf(r.env, made.id)), true, 'the packed first save is the one kept');
 });

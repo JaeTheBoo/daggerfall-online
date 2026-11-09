@@ -17,7 +17,7 @@ const record = (rev, people = [{ id: 1 }], extra = {}) => ({ v: 1, id: FAM, surn
 async function stand() {
   const S = await standService();
   const g = await S.guest();
-  const put = async (id, lease, seq, save = freshSave()) => {
+  const put = async (id, lease, seq, save = freshSave({ characterId: id })) => {
     const res = await S.fetch(`https://accounts.invalid/v1/realm/${id}/data`, {
       method: 'PUT', body: JSON.stringify(save), headers: { authorization: `Bearer ${g.secret}`, 'x-realm-lease': lease, 'x-realm-seq': String(seq) },
     });

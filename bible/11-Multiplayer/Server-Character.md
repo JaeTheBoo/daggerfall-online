@@ -46,14 +46,16 @@ mirrors of the paths, for an older build that drops a path key it never knew. Th
 ## A newborn
 
 A character's first save passes the first save's law (`server-account/src/realm.js` `firstSaveRefusal`) before the
-vault keeps it. Its makeup must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its
-attributes, its maximum health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
+vault keeps it. It names its own character: its `characterId` is its row's id, which seeds the level roll. Its makeup
+must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its attributes, its maximum
+health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
 - A stock class equals its row in `src/net/realm/stockClassTable.js`. `tools/stockClassTable.mjs` writes that table
   from the game's class files, and only the numbers enter the repo.
 - A custom class is built again from its picks with the creator's own functions, and must come out the same.
 - Each attribute is one that creation's rolls and points can reach. Maximum health is 25 plus the class's hit points
   a level. Leveling is classic, with nothing banked.
-- A Legacy heir may carry its blood, its swapped skills and its inherited class.
+- A Legacy heir may carry its blood and the class its realm parent kept. A founder, and a member no realm parent
+  bore, get the plain law.
 
 Every character the creator makes passes, and a refused newborn gets `realm-birth`.
 
