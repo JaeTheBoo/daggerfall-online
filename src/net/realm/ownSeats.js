@@ -87,8 +87,8 @@ export function seatRead(o, n, at) {
  * One event at the home's owned record `o`: answers whether it goes on to the copy (ownedFields.js applyOwn). A use
  * goes on from the seat that read last (`o.seat`), from the seat before it when sent before that read, and from the
  * relay. A copy no seat has read takes the first seat it hears, and a use with no nonce goes on only then. A join or a
- * leave moves `o.seats`, the seats in, and a leave frees the seat it names. A pupil state becomes `o.pupil`, stamped
- * `nowMs`. None of these goes on.
+ * leave moves `o.seats`, the seats in, and a leave frees the seat it names, and with it the pupil state. A pupil state
+ * becomes `o.pupil`, stamped `nowMs`. None of these goes on.
  * @param {any} o @param {any} ev @param {number} [nowMs]
  */
 export function seatEventTakes(o, ev, nowMs = Date.now()) {
@@ -109,6 +109,7 @@ export function seatEventTakes(o, ev, nowMs = Date.now()) {
     if (o.seat?.n === ev.n) {
       o.seat = null;
       o.prev = null;
+      o.pupil = null;
     } else if (o.prev?.n === ev.n) o.prev = null;
     return false;
   }

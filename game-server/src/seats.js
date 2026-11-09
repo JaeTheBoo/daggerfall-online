@@ -55,7 +55,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
         return conn.send(frame);
       }
     : conn.send;
-  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0, nonce: mintSeatNonce() };
+  const seat = { account: who.s, name: who.n, send, close: conn.close, shadow: null, roomKey, left: false, rid: whoIdOf(hello), sheet: null, arms: who.wa ?? null, ci: who.rc === 1 ? (who.ci ?? null) : null, signedLevel: sheetLevel(who), log, feel: own, passOf: passOpen ? (pass) => passOpen(pass, who, roomKey) : null, idAsked: 0, nonce: mintSeatNonce() };
   // What the seat's character does that the server sees goes to its home, when the table sends events.
   openSeatEvents(seat, rooms.onEvent, rooms.carries);
   const room = rooms.join(roomKey, seat);

@@ -335,7 +335,8 @@ once and closes its socket with `CLOSE_REPLACED`. A socket being closed is read 
 answers. Each seat mints a nonce, and its record read carries the nonce to the home, sealed (The record the game
 server reads). The home folds only the uses of the seat that read the record last, and those the seat before it sent
 before that read (`src/net/realm/ownSeats.js` `seatEventTakes`). A copy no seat has read takes the first seat it
-hears. A join, a leave and a pupil state are kept beside the owned copy and move no value.
+hears. A join, a leave and a pupil state are kept beside the owned copy and move no value. The leave of the seat
+that plays the copy takes its pupil state away.
 
 **The uses** are counted as the page counts them. An accepted melee blow and each arrow loosed count the weapon's
 skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. One that lands from behind counts
@@ -387,7 +388,8 @@ threads on the wall clock. A seat that left holds none of them, so they keep no 
 
 **Mentor mode.** A seat's partners are the room's other seats that the relay says share its party on the hub
 (`game-server/src/seatKin.js`, `server/src/gsKin.js`). A dungeon or a building is the bound, as on the page. Both
-sides read the level their skills owe (`raisePriceLevel`). The mentor's profile and the pupil's factor go on the
+sides read the level their skills owe (`raisePriceLevel`), held to the level the token signs (`sheet.js` `sheetLevel`),
+since the skills are the page's word. The mentor's profile and the pupil's factor go on the
 seat's tally, where the page's rule reads them, and the relay tells the pupil's home the state it verified. A seat asks
 the relay when the seats it names change, and every `KIN_ASK_MS` while others stand beside it. A room lays the
 profiles again only when its seats, their owed levels or the relay's word change. With no relay (`GS_HOME_URL`,

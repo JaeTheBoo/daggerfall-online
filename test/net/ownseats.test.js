@@ -109,5 +109,9 @@ test('own seats: a join and a leave keep the seats in, the newest SEATS_IN_MAX, 
   const pupil = { ci: CI, k: 'pupil', pl: 4, ml: 12 };
   assert.equal(seatEventTakes(o, pupil, 5000), false);
   assert.deepEqual(o.pupil, { pl: 4, ml: 12, at: 5000 });
+  seatEventTakes(o, { ci: CI, k: 'leave', n: nonces[2] });
+  assert.deepEqual(o.pupil, { pl: 4, ml: 12, at: 5000 }, 'a seat that does not play the copy leaves it');
+  seatEventTakes(o, { ci: CI, k: 'leave', n: o.seat.n });
+  assert.equal(o.pupil, null, 'the seat that plays it takes it away');
   assert.deepEqual(own, before, 'no value moved');
 });

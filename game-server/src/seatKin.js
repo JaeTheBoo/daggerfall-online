@@ -14,10 +14,14 @@ export const KIN_ASK_MS = 30_000;
 /** How long one ask waits on the relay. */
 export const KIN_WAIT_MS = 3000;
 
-/** The level a seat's record owes by its skills, or null for a seat with no record. @param {any} seat */
+/**
+ * The level a seat's record owes by its skills, held to the level its token signs (sheet.js sheetLevel), or null for a
+ * seat with no record. The record's skills are the page's word; the signed level is the judge's.
+ * @param {any} seat
+ */
 export function owedLevelOf(seat) {
   if (seat?.sheetFrom !== 'record' || !seat.sheet) return null;
-  const l = raisePriceLevel(seat.sheet);
+  const l = Math.min(raisePriceLevel(seat.sheet), seat.signedLevel ?? 1);
   return Number.isSafeInteger(l) && l >= 1 ? l : null;
 }
 

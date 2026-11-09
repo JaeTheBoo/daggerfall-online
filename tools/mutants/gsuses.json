@@ -2352,5 +2352,41 @@
     "tests": [
       "test/server/gameserver_carries.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-owed-uncapped",
+    "file": "game-server/src/seatKin.js",
+    "old": "  const l = Math.min(raisePriceLevel(seat.sheet), seat.signedLevel ?? 1);",
+    "new": "  const l = raisePriceLevel(seat.sheet);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-owed-unsigned-uncapped",
+    "file": "game-server/src/seatKin.js",
+    "old": "  const l = Math.min(raisePriceLevel(seat.sheet), seat.signedLevel ?? 1);",
+    "new": "  const l = Math.min(raisePriceLevel(seat.sheet), seat.signedLevel ?? Infinity);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-unsigned",
+    "file": "game-server/src/seats.js",
+    "old": "signedLevel: sheetLevel(who), ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-kept-on-leave",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "      o.pupil = null;",
+    "new": "",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
   }
 ]
