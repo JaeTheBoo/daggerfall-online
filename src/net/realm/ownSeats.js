@@ -1,11 +1,10 @@
 // @ts-check
 // What a realm character's home keeps of the seats that play it, beside its owned copy (server/src/characterHome.js).
-// A game server's seat mints a nonce, its record read carries the nonce to the home, and its events carry it back, so
-// the home folds only the uses of the seat that read the record last: one character in many seats earns once. The seat
-// read before it keeps the uses it made (`m`) before that read, so a room change loses none on the way. A copy no seat
-// has read takes the first seat it hears, and a seat's leave frees it. A use the relay's referees counted (`r`) has no
-// seat and folds as it comes. A seat's join and leave, and the relay's word on a pupil, are kept and move no value.
-// The pupil state is the playing seat's: a new seat's read ends it, and so does that seat gone quiet a while.
+// A game server's seat mints a nonce, its record read carries it to the home, and its events carry it back, so the
+// home folds only the uses of the seat that read last: one character in many seats earns once. The seat read before
+// it keeps the uses it made (`m`) before that read. A copy no seat has read takes the first seat it hears, and a leave
+// frees it. A relay referee's use (`r`) folds as it comes. Joins, leaves and the relay's pupil state move no value;
+// the pupil state is the playing seat's, ended by its leave, a new seat's read, or that seat gone quiet a while.
 import { SWING_SKILLS, REFEREE_CREDITS_MAX } from '../refereeUses.js';
 
 /** A seat's nonce: 16 hex digits, minted by the game server for each seat. */
@@ -111,9 +110,8 @@ export function seatQuiet(o, nowMs = Date.now()) {
  * goes on from the seat that read last (`o.seat`), from the seat before it when sent before that read, and from the
  * relay. A copy no seat has read takes the first seat it hears, and a use with no nonce goes on only then. A join or a
  * leave moves `o.seats`, the seats in, and a leave frees the seat it names, and with it the pupil state. A pupil state
- * becomes `o.pupil`, stamped `nowMs`. None of these goes on. The seat that plays is heard at `nowMs` (`o.heard`) by its
- * uses and its join, and by a pupil state, which the relay tells on that seat's ask.
- * @param {any} o @param {any} ev @param {number} [nowMs]
+ * becomes `o.pupil`, stamped `nowMs`. None of these goes on. The playing seat is heard at `nowMs` (`o.heard`) by its
+ * uses, its join and the relay's pupil state. @param {any} o @param {any} ev @param {number} [nowMs]
  */
 export function seatEventTakes(o, ev, nowMs = Date.now()) {
   if (ev.k === 'use') {
