@@ -175,7 +175,7 @@ test("home acts: the page's mark comes back on its answers; a page that asks aft
   assert.equal(third.last('did'), undefined);
 });
 
-test("home acts: a socket hears the answer to `last` once an act, and only after its hello; a frame of the wrong shape hears nothing (mutants: `last` answered each time; a lower number answered after a higher; no hello asked)", async () => {
+test("home acts: a socket hears the answer to `last` once an act, and only after its hello, and a socket without hello hears no act's answer; a frame of the wrong shape hears nothing (mutants: `last` answered each time; a lower number answered after a higher; no hello asked; the answer told to a socket without hello)", async () => {
   const { judge, env, who, tok } = await stood();
   judge.answer = (b) => ({ ok: true, set: { masteredSkills: [b.a.id] } });
   const state = fakeState();
@@ -186,8 +186,9 @@ test("home acts: a socket hears the answer to `last` once an act, and only after
   // a socket that never said hello hears nothing
   await last(ws, { m: MARK, n: 1 });
   assert.deepEqual(ws.frames, []);
-  const stranger = fakeSocket(state, who.character);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: await tok() }));
+  // a socket that has not said hello yet, beside the one that holds the character: a hello would close it
+  const stranger = fakeSocket(state, who.character);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'do', n: 1, k: 'master', a: { id: 3 }, m: MARK }));
   const kept = { t: 'did', n: 1, m: MARK, ok: true, set: { masteredSkills: [3] } };
   assert.deepEqual(ws.all('did'), [kept]);
