@@ -4,7 +4,7 @@ Where the server decides what a realm character holds. Each field of a realm sav
 fields move only by an act the game server's judge ran or by the home's own rule, and a checkpoint keeps the home's
 values of them. Today they are the character's makeup (race, class, reflexes, biography, masteries and
 specialisations), its level, attributes and maximum health, its spellbook, its five motion skills, its two clocks,
-its last night and its held clock. The fields of the systems not under the server yet still take the page's word, in a list that only
+its last night, its held clock, and its bank, deeds and ship. The fields of the systems not under the server yet still take the page's word, in a list that only
 shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
@@ -29,9 +29,10 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 **A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
 `masteredSkills`, `arcanePath` and `martialPath`, the level's fields (`level`, `stats`, `maxHealth`, the two
 level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`), `lastMadeIndex`, the index the spell
-maker gave last, and `swappedFrom`, the lists a skill swap gave up. Only an act moves them. `once`:
+maker gave last, `swappedFrom`, the lists a skill swap gave up, and the bank's, the deeds' and the ship's fields
+(Gold, the bank and the ship). Only an act or the boot moves them. `once`:
 `characterId`, `legacyChoice`, `pathPrompted` and `martialPrompted`. The page may set one that is unset, and never
-clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
+clear it. `rises`: the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
 and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
 list or record.
 
@@ -88,7 +89,7 @@ Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the 
 are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
 game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
-motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). `PAGE_FIELDS` holds 66.
+motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). `PAGE_FIELDS` holds 62.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
@@ -204,8 +205,9 @@ minute a character, in frames of 512 characters at most. It holds one act at a t
 is written, so the next act is judged on a save with this one in it. It asks the judge outside its queue, so a
 checkpoint or an event meanwhile waits for nothing. It writes the judge's answer into the save as it then stands,
 commits it within seconds, and answers `did { n, m, ok, set }`. A judge's answer that names a field the act may not
-move is not believed at all. A refusal says why: the rule's words, or a short code. The home's own codes are
-`hello`, `shape`, `held`, `leaving` and `busy`. Asking the judge can answer `judge`, `shape`, `save`, `size` or `error`.
+move is not believed. A refusal says why: the rule's words, or a short code. The home's codes are `hello`, `shape`,
+`held`, `leaving`, `busy`, and for a money act `again` and `seat`. Asking the judge can answer `judge`, `shape`,
+`save`, `size` or `error`.
 
 **Did the home keep it?** An answer after the judge goes to the socket that asked and, for an act with a mark, to
 each socket that has said hello. The home keeps the last act it kept, with its mark, in its record. A page whose act
@@ -320,6 +322,83 @@ of its own is refused `book`, and the first save with it `realm-birth`. The law 
 newborn (`tools/lib/lawfulBirth.mjs`) has Thaumaturgy as a major skill, so creation hands it Buoyancy, the cheat bots'
 spell.
 
+## Gold, the bank and the ship
+
+**Gold as a numbered change.** What the server does to a character's gold goes to the page as a numbered change, as
+the skills' uses do: `own { n, c }` for coin and `own { n, p }` for paper, the letters of credit
+(`src/net/realm/homeChange.js`). Coin in goes to the purse. Coin out comes from the purse, then from coin piles. Paper
+in is one letter at the front of the pack, and paper out draws the pack's letters down in order, as a payment does
+(`court.js` `deductGold`). `countGold` counts a save's coin and paper apart, over every list the character holds.
+
+**The game server's coin.** A `loot { gold }` event waits in the home's copy (`pc`), goes to the page as `own { n, c }`
+and folds into the save at the next checkpoint, as a use does. Coin heard while no character is held waits with the
+late uses, and the next checkout places it once. An event writes no save.
+
+**A checkpoint's `ca`.** A checkpoint says the last change the page applied. The home places each change told after it
+in the checkpoint's save, as the page will place it, so a change that crosses a queued checkpoint is never lost and
+never taken twice. The home tells a change again until a checkpoint's `ca` says the page holds it.
+
+**Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts and the two ship acts. The page
+mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act moved. The home places
+it as a numbered change, so the page's own run of the rule moves no gold that stands (`realmActs.js` `lined`). The home
+keeps the 32 newest answers by id (`held.ma`). An ask again with a kept id gets the kept answer, and the act runs
+once. A checkpoint that spent the coin while the judge ran leaves the save short: the home answers `again`, and the
+page asks again on the save as it stands.
+
+**While the judge runs.** A checkpoint is answered, never refused `busy`. A `lend` waits for the act's write, so the
+record it lends holds the act.
+
+| Act | Arguments | Server fields it moves |
+| --- | --- | --- |
+| `deposit`, `withdraw`, `letter` | `r`, a region from 0 to 70; `g`, the gold; `i` | `bankAccounts` |
+| `depositLetters` | `r`, `i` | `bankAccounts` |
+| `repay` | `r`, `g`, `i` | `bankAccounts`, `loanHeldDue` |
+| `borrow` | `r`, `g`, `i`; the home adds `m`, the held minutes, and `c`, the sky's minutes | `bankAccounts`, `loanHeldDue` |
+| `shipBuy` | `r`, `s` the ship's type, `p` the port flag, `i` | `bankAccounts`, `ownedShip`, `shipCrossed` |
+| `shipSell` | `r`, `p`, `i` | `bankAccounts`, `ownedShip`, `shipCrossed`, `sceneDecorPaid` |
+
+**The bank online** (`src/systems/bankActs.js`, `banking.js`). Every act takes any of Tamriel's 71 regions, and online
+the gold moves in the Empire's account (region 17). The Empire lends a tenth of the classic cap: the level times 5,000.
+A character holds one loan. A loan falls due 518,400 held minutes after it is taken, a year of 360 days on the held
+clock (`loanHeldDue`). The row's `loanDueDate` shows that day on the sky's clock. A repayment past what is owed pays the
+loan off and is a yes. A defaulter's deposit goes to the Empire (the garnish). The bank's refusals are its own words,
+in the bank's window, and the page refuses nothing before it asks.
+
+**The boot's loan pass** (`game-server/src/actVerdict.js` `bootBank`, `bootLoans`). At each checkout the judge runs the
+amnesty once, folds every branch's gold into the Empire's account, and crosses the deeds once (below). A loan from
+before the held clock falls due as many held minutes on as it had sky minutes left. The Empire calls in what it would
+not lend now: from the accounts, then the purse, then its letters. A loan past its held due date is settled from every
+account, else defaulted. The boot's gold goes into the save the page is handed.
+
+**The ship** needs a seat in a town or a building. The relay tells each realm character's home where it sits
+(`server/src/homeSeats.js`): `seat { room, on }` for each place room it sits in or leaves, the 8 newest kept. With no
+seat told the home answers `again`, and in a dungeon `seat`. The page says "You must be there to do that."
+
+**Deeds and decor.** `houses`, `ownedShip`, `shipCrossed` and `sceneDecorPaid` are the server's. Online a home is
+bought at its door, never at the bank (`purchaseHouse` refuses). At the first checkout of this law the boot marks
+every deed and the ship crossed (`crossDeeds`) and the held clock takes the mark (`held.dx`), so it happens once. A
+crossed house and ship stay usable, and their sale pays nothing. Decor placed before the crossing refunds nothing:
+the boot sets `sceneDecorPaid` empty.
+
+**A newborn's bank** (`birthMakeup.js` `bankBirthRefusal`). A first save holds blank accounts with no loan, no deed,
+no ship, no decor paid and no held due date. Its amnesty is 0 or the current one (`LOAN_AMNESTY`). The refusals are
+`accounts`, `deeds`, `ship` and `decor`, under `realm-birth`.
+
+**A fall's gold.** When the Wild signs a fall, the relay tells the fallen's home (`fall { i }`). The home files the
+coin and paper its save holds then with the vault (`/v1/vault/fall`, `server-account/src/fallSnap.js`). The seizure
+takes the last roll's tenth from the lesser of that snapshot and the record.
+
+**The home's law.** A page says its law's version in its hello (`hv`, `HOME_LAW_V` in `src/net/realm/charHome.js`). A
+home closes a hello from an older page with `reload`, and checks nothing out for it, since that page reads gold its
+own way.
+
+**The cost** at 1,500 players. An event with coin adds one number to the copy and tells one change: no save is read
+or written. A checkpoint places the changes told after its `ca`, at most `TOLD_MAX`, each O(1) for coin and O(lists)
+for paper. A money act is one judge ask and one storage write of the save, as any act, plus one copy store; the vault
+commits it within seconds, one commit an act. A repeat by id reads the kept list, 32 entries. The boot's loan pass
+runs once a checkout on the judge's thread: a walk of 71 rows. A seat's tell is one internal ask a seat change, with
+one copy store. Nothing runs on the room tick.
+
 ## The judge
 
 The game server judges the acts a realm page asks of its home (`src/net/realm/actKinds.js`, the table above). The home
@@ -336,7 +415,7 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 | Answer | Why |
 | --- | --- |
 | 200 `{ ok: true, set }` | The rule allowed the act. `set` holds the act's own fields (`ACT_KINDS`) as the sheet saves them after it. |
-| 200 `{ ok: true, set }` to `boot` | No rule runs. `set` holds every server field the save writes, as this build restores and saves it. |
+| 200 `{ ok: true, set, own, report }` to `boot` | `set` holds every server field the save writes, as this build restores and saves it, after the loan pass. `own` is the gold the pass moved, and `report` what it did. |
 | 200 `{ ok: false, why }` | The rule refused. `why` is its text for the player. |
 | 400 `shape` | Not JSON, no save object, a kind the judge does not know, or arguments of the wrong shape. |
 | 400 `save` | The save does not restore. |
@@ -348,7 +427,9 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
 (`character.js` `restoredSheet`): an online character, as its page is, with its own powers counted. The rule runs on
 the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The
-judge never answers a page field, so the gold an act costs is paid by the page's own run of the rule.
+judge never answers a page field. A money act's answer carries `own`, the gold it moved, which the home tells as a
+numbered change. A field the act emptied is answered empty. Every restore, rule and boot runs as an online page
+(`asOnlinePage`), so a worker reads the online numbers.
 
 **The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields and book into the record
 before the page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the
@@ -666,7 +747,12 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `src/net/realm/actKinds.js` - the acts, the fields each may move, and `actSetOf`, which checks a judge's answer.
 - `src/systems/realmActRules.js` - each act's rule, which the page and the judge both run.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
-- `src/net/realm/birthMakeup.js` - a newborn's makeup at its first save, which the first save's law asks.
+- `src/net/realm/birthMakeup.js` - a newborn's makeup and bank at its first save, which the first save's law asks.
+- `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
+  relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).
+- `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
+  `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
+  garnish and the call-in. Mutants: `tools/mutants/homechanges.json`, `tools/mutants/bankacts.json`.
 - `src/net/realm/birthClass.js` - a newborn's class, attributes, maximum health and leveling, against
   `src/net/realm/stockClassTable.js` and the creator's own rebuild.
 - `test/net/birthmakeup.test.js` - creation's makeup passing, each refusal, and the first save's law.
@@ -856,11 +942,26 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   save while the gate is shut, so none is lost.
 - **Remote training is free until gold moves.** A lesson asks no hall, pays nothing and has no training cap, so a
   page may ask one each twelve held hours.
+- **A loan falls due on the held clock**, 518,400 held minutes after it is taken. DFU counts a year on the sky's clock,
+  which a journey or a sentence moves on the page's word.
+- **A ship is bought or sold from any seat in a town or a building.** The home does not match the seat to a port:
+  the port flag `p` is the page's word.
+- **The bank sells no house online.** A home is bought at its door (`purchaseHouse` refuses online).
+- **A crossed deed or ship sells for nothing**, and decor placed before the crossing refunds nothing.
+- **A default's reputation drop** does not run through a home: the judge has no faction table.
 - **A newborn's uses** may hold what its first minutes gave before the first save, at their pace, where DFU starts at
   0.
 
 ## Open
 
+- **The purse is still the page's word at a checkpoint.** A money act's gold and the game server's loot coin are the
+  home's changes, but a checkpoint keeps the page's purse and letters. The comparison with the home's count comes later.
+- **The page's other gold moves** (a shop, a fine, a quest's reward) are not acts yet. A credit to an account outside
+  a bank act, such as a sale paid into the bank, is overwritten by the home's accounts.
+- **A yard's purchase** has no act yet, and `sceneDecorPaid` has no writer: decor bought now refunds nothing.
+- **The world's cells are not told as seats**, so a ship act on the open map answers `again`.
+- **The page's own boot calls** to the amnesty and the fold (`src/scenes/world.js`) still run online, on a save the
+  judge already passed. They find nothing to do.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.
@@ -918,6 +1019,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 | 3 | Level, attributes and maximum health; the newborn's class; customs closed | built |
 | 3 | The spells: the book's rule, the four spell acts, the boot's book and the newborn's book | built |
 | 3 | The clocks, the held clock and the five motion skills: numbered changes, practice at its pace, the raise, training and lessons, the newborn's skills | built |
-| 3 | The other skills, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
+| 3 | Gold: coin and paper as numbered changes, money acts by id, the bank and the ship as acts, the deeds and decor, the boot's loan pass | built |
+| 3 | The other skills, then the rest of gold, then items, then standing, crime, ranks and quests, each under the server | later |
 | 4 | Health and fights between players from the server's numbers | later |
 | 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |

@@ -82,6 +82,11 @@ why it cannot be brought online.
 - *Broker items* are bound to their buyer.
 - *Shared quest gold* is split across the copies held (`src/systems/quest/actions.js` `shareQuestGold`).
 
+**Gold through a home.** A realm character in its home gets its gold from the server as numbered changes: the game
+server's loot coin, and the gold of each money act the judge ran (a reset, a swap, the bank's and the ship's acts).
+The bank, the deeds and the ship are the server's fields. A loan falls due on the held clock, and the boot calls in
+what the Empire would not lend now (`11-Multiplayer/Server-Character.md`, Gold, the bank and the ship).
+
 ## Rules
 
 - Offline characters cannot bring massive resources online; the realm is a true separation that still allows offline
