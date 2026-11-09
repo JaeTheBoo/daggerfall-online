@@ -4,9 +4,12 @@
 // studio and worn by the first-person weapon in place of the classic frames, dyed by metal.
 //
 //   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen
-//   - each folder: one picture a frame at its record's canvas, edges hard; grey only where the band is drawn (all the
+//   - each folder: one picture a frame at its record's canvas (grown, where its spec grows it), edges hard; grey only
+//     where the band is drawn (all the
 //     blade, a punch's sleeve, never a kick's boot); a mirrored record is its source's screen flipped (lower if dropped,
 //     along if shifted)
+//   - a grown canvas: the game's table of them is the specs', it keeps the record's foot and aligned side, and the
+//     loader draws a record whose every frame is grown at that size, where the record stands
 //   - the studio: lists the forge's frames by their weapon file and refuses one anywhere else
 //   - the snap: grey into the metal band, every other colour outside it, clear below half alpha
 //   - the loader: a forge frame stands in for the classic one, dyed; a mod's frame still answers first
@@ -29,10 +32,10 @@ import {
   forgeCifFile, forgeWeaponPicture, installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, FORGE_FOLDER,
   forgeWearFile,
 } from '../../src/systems/studioArt/studioArt.js';
-import { snapForgeFrame, forgeBitmaps } from '../../src/combat/forgeFrames.js';
+import { snapForgeFrame, forgeBitmaps, forgedRecord, FORGE_GROWN } from '../../src/combat/forgeFrames.js';
 import {
   WEAPON_TYPES, WEAPON_FILE, STATE_INDEX, getWeaponAnims, fpsWeaponQuad, frameToColor32, loadFpsWeaponArt, NATIVE_W,
-  NATIVE_H,
+  NATIVE_H, ALIGN,
 } from '../../src/combat/fpsWeapon.js';
 import { METAL_DYE_BAND, DYE_COLORS } from '../../src/characters/dyes.js';
 import { WEAPON_MATERIALS, weaponDyeColor } from '../../src/characters/weapons.js';
@@ -79,6 +82,8 @@ const table = (spec, kind) => JSON.parse(readFileSync(join(specDir, `${stem(spec
 const swayFiles = (spec) => spec.records.flatMap((rec) => (rec.sway ? Array.from({ length: rec.sway.frames }, (_, k) => frameFile(spec, rec.sway.record, k)) : []));
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0) + swayFiles(spec).length;
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
+/** A record's frames' canvas: its own, grown by its `grow` [left, top, right] (tools/sprite-forge/fpforge.py `cut`). */
+const cutSize = (rec) => [rec.canvas[0] + (rec.grow?.[0] ?? 0) + (rec.grow?.[2] ?? 0), rec.canvas[1] + (rec.grow?.[1] ?? 0)];
 
 test('FP0: the forged archives are the staff, the dagger, the long blade, the mace, the flail, the warhammer, the battleaxe, the bow and the fists', () => {
   assert.deepEqual(specs.map((s) => s.archive), ['WEAPON01.CIF', 'WEAPON02.CIF', 'WEAPON04.CIF', 'WEAPON05.CIF',
@@ -133,7 +138,7 @@ test('FP2: each folder holds one picture a frame at its canvas, edges hard; grey
     spec.records.forEach((rec, r) => {
       for (let f = 0; f < rec.frames; f++) {
         const p = read(spec, r, f), at = frameFile(spec, r, f);
-        assert.deepEqual([p.width, p.height], rec.canvas, at);
+        assert.deepEqual([p.width, p.height], cutSize(rec), at);
         let opaque = 0;
         for (let i = 0; i < p.data.length; i += 4) {
           assert.ok(p.data[i + 3] === 0 || p.data[i + 3] === 255, `${at}: alpha ${p.data[i + 3]}`);
@@ -226,6 +231,43 @@ test('FP6: the forge\'s frames of a file, asked all at once; one not the classic
   assert.equal(out[1][1], null, 'none');
   const failing = await forgeBitmaps('WEAPON04.CIF', shape, palette, async () => { throw new Error('gone'); });
   assert.deepEqual(failing, [[null], [null, null]], 'a failed ask is the classic frame');
+});
+
+test('FP6b: a grown canvas is the spec\'s, keeps the record\'s foot and aligned side, and is drawn at its size there', async () => {
+  const grown = {};
+  for (const spec of specs) {
+    const anims = getWeaponAnims(WEAPONS[spec.weapon].type);
+    spec.records.forEach((rec, r) => {
+      if (!rec.grow) return;
+      (grown[spec.archive] ??= {})[r] = cutSize(rec);
+      const [left, top, right] = rec.grow, align = anims[STATE_INDEX[rec.state]].Alignment, at = `${spec.archive} record ${r}`;
+      assert.ok(left >= 0 && top >= 0 && right >= 0 && left + top + right > 0, at);
+      // the game anchors a record at its foot and by its alignment: a right-aligned one grows leftward alone
+      if (align === ALIGN.Right) assert.equal(right, 0, `${at}: right-aligned`);
+      else if (align === ALIGN.Left) assert.equal(left, 0, `${at}: left-aligned`);
+      else assert.equal(left, right, `${at}: centred`);
+      assert.ok(rec.screen[0] - left >= 0 && rec.screen[1] - top >= 0 && rec.screen[0] + rec.canvas[0] + right <= NATIVE_W, `${at}: on the screen`);
+      // drawn at its own size, the record's part of it stands where the classic record does
+      const art = { weaponType: WEAPONS[spec.weapon].type, anims, records: [] };
+      art.records[r] = { width: rec.canvas[0] + left + right, height: rec.canvas[1] + top, frames: [null] };
+      const q = fpsWeaponQuad({ width: NATIVE_W, height: NATIVE_H }, art, rec.state, 0, { flipHorizontal: false, offsetHeight: 0 });
+      assert.deepEqual([Math.floor(q.rect.x) + left, q.rect.y + top], rec.screen, `${at}: its record where the game draws it`);
+    });
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(FORGE_GROWN)), grown, 'the game\'s table is the specs\'');
+  // the door: a record's frames all at its grown canvas are drawn at it; some at it and some not, none of them is
+  const shape = { recordCount: 7, getFrameCount: (r) => (r ? 5 : 1), getSize: () => ({ width: 2, height: 2 }) };
+  const [w, h] = FORGE_GROWN['WEAPON01.CIF'][6];
+  const out = await forgeBitmaps('WEAPON01.CIF', shape, palette, async (file, r, f) =>
+    (r === 6 ? picture(w, h, [120, 120, 120, 255]) : r === 0 && f === 0 ? picture(w, h, [120, 120, 120, 255]) : null));
+  assert.equal(out[0][0], null, 'record 0 is not that size');
+  const drawn = forgedRecord(out[6], { width: 2, height: 2 });
+  assert.deepEqual([drawn.width, drawn.height], [w, h]);
+  assert.ok(drawn.row.every(Boolean));
+  const mixed = forgedRecord([out[6][0], null, out[6][2]], { width: 2, height: 2 });
+  assert.deepEqual([mixed.width, mixed.height, mixed.row.filter(Boolean).length], [2, 2, 0], 'a record missing a frame keeps its size');
+  const modded = forgedRecord(out[6], { width: 2, height: 2 }, [null, 'a mod\'s frame']);
+  assert.deepEqual([modded.width, modded.row.filter(Boolean).length], [2, 0], 'a mod\'s frame keeps the classic size');
 });
 
 test('FP7: the studio serves a forge frame by its weapon file once its listing lands, and only the forge\'s', async () => {

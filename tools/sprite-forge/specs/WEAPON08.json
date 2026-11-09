@@ -3,12 +3,12 @@
  "name": "Battleaxe, first person",
  "weapon": "battleaxe",
  "records": [
-  {"state": "Idle", "frames": 1, "canvas": [70, 150], "screen": [250, 50]},
+  {"state": "Idle", "frames": 1, "canvas": [70, 150], "screen": [250, 50], "grow": [6, 50, 0]},
   {"state": "StrikeDown", "frames": 5, "canvas": [86, 200], "screen": [234, 0]},
   {"state": "StrikeDownLeft", "frames": 5, "canvas": [242, 150], "screen": [78, 50]},
   {"state": "StrikeLeft", "frames": 5, "canvas": [320, 135], "screen": [0, 65]},
   {"state": "StrikeRight", "frames": 5, "canvas": [320, 137], "screen": [0, 63]},
   {"state": "StrikeDownRight", "frames": 5, "canvas": [241, 153], "screen": [0, 47]},
-  {"state": "StrikeUp", "frames": 5, "canvas": [188, 156], "screen": [132, 44]}
+  {"state": "StrikeUp", "frames": 5, "canvas": [188, 156], "screen": [132, 44], "grow": [13, 39, 0]}
  ]
 }

@@ -38,7 +38,7 @@ import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the 
 import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
-import { forgeBitmaps, LEFT_HAND } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeBitmaps, forgedRecord, LEFT_HAND } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 import { weaponWearer, wearMark } from './weaponWear.js'; // the forge frames worn as the weapon's condition falls
@@ -514,7 +514,8 @@ export async function loadFpsWeaponArt(
   }
   const records = [];
   for (let r = 0; r < cif.recordCount; r++) {
-    const size = cif.getSize(r);
+    // a record the forge draws on a grown canvas is drawn at its size (forgeFrames.js forgedRecord)
+    const size = forgedRecord(forged[r], cif.getSize(r), [...customs[r], ...(layered?.[r] ?? [])]);
     const frames = [];
     /** @type {any[]} */
     const mirrored = [];
@@ -528,7 +529,7 @@ export async function loadFpsWeaponArt(
       // and that is the other lane.
       const custom = customs[r][f];
       const laid = custom ? null : (layered?.[r]?.[f] ?? null);
-      const own = laid ? null : forged[r][f];
+      const own = laid ? null : size.row[f];
       const seen = own ? lookOf(r) : null;
       const over = seen?.over ? (overs?.[r]?.[f] ?? null) : null;
       const c32 =
@@ -545,7 +546,8 @@ export async function loadFpsWeaponArt(
           ? `fpw:layers:${fileName}:${material}:${hand ?? ''}:${r}:${f}${wearMark(laid.worn)}`
           : `fpw:${own ? 'forge:' : ''}${fileName}:${material}:${set}${r}:${f}${wearMark(own?.worn)}`;
       frames.push(renderer.uploadTexture('img', key, c32));
-      const left = !custom && own && !over ? (lefts[r][f] ?? sharedLefts[r][f]) : null;
+      const lefty = !custom && own && !over ? (lefts[r][f] ?? sharedLefts[r][f]) : null;
+      const left = lefty && lefty.width === own?.width && lefty.height === own?.height ? lefty : null;
       mirrored.push(
         left
           ? renderer.uploadTexture(

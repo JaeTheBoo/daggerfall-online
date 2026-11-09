@@ -374,7 +374,7 @@ def layer(eye, spec, mats, out, stem, records=None):
         if records is not None and r not in records:
             continue
         for f, scr in enumerate(frames):
-            pic = fpstage.crop(scr, fpforge.rect(spec['records'][r]))
+            pic = fpstage.crop(scr, fpforge.cut(spec['records'][r]))
             save(os.path.join(out, f"{spec['archive']}_{r}-{f}_{stem}.png"), pic)
             n += 1
     return n
