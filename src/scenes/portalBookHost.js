@@ -74,7 +74,7 @@ export function createPortalBookHost(host) {
   /** THE BOOK OPENED - the pack's Use or a hotbar press. Answers true: the window always stands. */
   function open() {
     const spots = book(), here = spotHere();
-    const lines = [TEXT.title(), (host.playerEntity.items ?? []).some(isEverPortalStone) ? TEXT.ever() : TEXT.stones(portalStonesIn(host.playerEntity.items)),   // EVER-PORTAL: the Everlasting stone's line over the count
+    const lines = [TEXT.title(), (host.playerEntity.items ?? []).some(isEverPortalStone) ? TEXT.ever() : TEXT.stones(portalStonesIn(host.playerEntity.items)),   // the Everlasting stone needs no count
       ...(spots.length ? [] : [TEXT.empty()]),
       ...(host.mode() === 'interior' && !here ? [TEXT.noHouse()] : [])];
     host.townTalk.showOverlay(new ChoiceWindow({

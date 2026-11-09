@@ -185,7 +185,7 @@ test('AUDIT REALM F1: BOUND_TEMPLATES is every row the game registers with `boun
     DRAGON_MOUNT_ROW,   // DRAGON5: the Dwarven Dragon - bound (and pack-only): a tame is its character's alone
     ...HAND_WRAPS_TEMPLATES,   // HAND-WRAPS: the Hand Wraps - not bound: a weapon changes hands
     ...PORTAL_BOOK_TEMPLATES,   // PORTAL-BOOK (PIN MOVED): the Portal Book - bound (and pack-only), as the wallet
-    ...EVER_PORTAL_STONE_TEMPLATES,   // EVER-PORTAL (PIN MOVED): the Everlasting Portal Stone - bound, as the Portal Stone
+    ...EVER_PORTAL_STONE_TEMPLATES,   // the Everlasting Portal Stone - bound, as the Portal Stone
   ];
   assert.deepEqual(rows.filter((t) => t.bound === true).map((t) => t.index).sort((a, b) => a - b), [...BOUND_TEMPLATES]);
   assert.ok(BOUND_TEMPLATES.includes(SIGIL_STONE_TEMPLATE));

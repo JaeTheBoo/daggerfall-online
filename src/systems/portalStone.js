@@ -49,8 +49,6 @@ import { POSE_BOUND, POSE_Y_BOUND, worldPixelOk } from '../net/wire.js';
 import { nativePointOk, nativeOnPixel } from './portalBook.js'; // PORTAL-BOOK: a portal's landing at a kept door
 
 export { PORTAL_STONE, PORTAL_STONE_TEMPLATE, PORTAL_STONE_SHARDS, isPortalStone, isEverPortalStone };
-/** EVER-PORTAL: a piece that opens a portal - a Portal Stone, spent by its use, or the Everlasting one, never spent. */
-export const opensPortal = (item) => isPortalStone(item) || isEverPortalStone(item);
 
 /** How long a portal stands, from the tear to the seal (ms). */
 export const PORTAL_OPEN_MS = 30000;
@@ -139,7 +137,7 @@ export function portalHold({
   return null;
 }
 
-/** The stone's card lines (systems/item/itemInfo.js builds the name and the weight around them); EVER-PORTAL: the
+/** The stone's card lines (systems/item/itemInfo.js builds the name and the weight around them); the
  *  Everlasting stone's say it is never used up. */
 export const portalStoneLines = (item = null) => [
   'Opens a portal to any place on the map.',
@@ -200,18 +198,18 @@ export function portalStoneRefusalText(items, reason) {
 }
 
 // ---- the use -------------------------------------------------------
-/** One stone off its stack, or the record off the list. Answers whether one was there to spend. EVER-PORTAL: the
+/** One stone off its stack, or the record off the list. Answers whether one was there to spend. The
  *  Everlasting stone is asked to be there, and stays. */
 export function spendPortalStone(item, list) {
-  if (!opensPortal(item) || !Array.isArray(list) || !list.includes(item)) return false;
-  if (isEverPortalStone(item)) return true;
+  if (isEverPortalStone(item)) return Array.isArray(list) && list.includes(item);
+  if (!isPortalStone(item) || !Array.isArray(list) || !list.includes(item)) return false;
   if ((item.stackCount ?? 1) > 1) item.stackCount -= 1;
   else list.splice(list.indexOf(item), 1);
   return true;
 }
 /** The pack's Use: the stone handed to the host's door (useItem.js's registered arm; the readers route 'openPortal'). */
 registerItemUseHandler(PORTAL_STONE_TEMPLATE, (item) => ({ kind: 'openPortal', item }));
-registerItemUseHandler(EVER_PORTAL_STONE_TEMPLATE, (item) => ({ kind: 'openPortal', item }));   // EVER-PORTAL: the same door
+registerItemUseHandler(EVER_PORTAL_STONE_TEMPLATE, (item) => ({ kind: 'openPortal', item }));   // the Everlasting stone: the same door
 
 // ---- the portal ----------------------------------------------------
 /**

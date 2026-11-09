@@ -141,7 +141,7 @@ export function createPortalStoneHost(host) {
     const why = portalDoorRefusal();
     if (why) { townTalk.say(why); return false; }
     const items = playerEntity.items ?? [];
-    const stone = items.find(isEverPortalStone) ?? items.find((i) => isPortalStone(i) && !i.locked) ?? items.find(isPortalStone);   // EVER-PORTAL: the Everlasting stone first - it is never spent
+    const stone = items.find(isEverPortalStone) ?? items.find((i) => isPortalStone(i) && !i.locked) ?? items.find(isPortalStone);   // the Everlasting stone first: it is never spent
     if (!stone) { townTalk.say(PORTAL_BOOK_TEXT.noStone()); return false; }
     standPortal({ pixel: { x: spot.d[0], y: spot.d[1] }, name: spot.t, mapId: spot.m, at: spot.a, yaw: spot.w }, stone, () => playerEntity.items ?? []);
     return true;

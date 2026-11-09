@@ -1,4 +1,4 @@
-// EVER-PORTAL - THE EVERLASTING PORTAL STONE: the Portal Stone's use, never spent. The laws pinned here:
+// THE EVERLASTING PORTAL STONE: the Portal Stone's use, never spent. The laws pinned here:
 //   - THE ROW: template 578, its own (no stack), bound (the realm's list names it), miscellany, lawful, known to a copy.
 //   - THE USE: the pack's Use hands it to the same `openPortal` door as a Portal Stone's; the pick finds it there and
 //     leaves it there. The Portal Book's spot opens with it before any Portal Stone, and its window says so.
@@ -19,7 +19,7 @@ import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { useItem } from '../../src/systems/useItem.js';
 import { survivalInfoTokens } from '../../src/systems/item/itemInfo.js';
 
-test('EVER-PORTAL the row: 578, one a record, bound, miscellany, lawful', () => {
+test('Everlasting Portal Stone, the row: 578, one a record, bound, miscellany, lawful', () => {
   const stone = everPortalStone();
   assert.equal(stone.templateIndex, EVER_PORTAL_STONE_TEMPLATE);
   assert.equal(EVER_PORTAL_STONE_TEMPLATE, 578);
@@ -28,15 +28,13 @@ test('EVER-PORTAL the row: 578, one a record, bound, miscellany, lawful', () => 
   assert.deepEqual(templateGroups(578), ['UselessItems2']);
   assert.equal(isEverPortalStone(stone), true);
   assert.equal(isPortalStone(stone), false, 'never counted as a spendable Portal Stone');
-  assert.equal(PS.opensPortal(stone), true);
-  assert.equal(PS.opensPortal(portalStones(1)), true);
   assert.equal(isStackable(stone), false);
   assert.equal(isBound(stone), true);
   assert.ok(BOUND_TEMPLATES.includes(578));
   assert.deepEqual(itemFindings(stone), [], 'the item law takes it');
 });
 
-test('EVER-PORTAL the use: the Portal Stone door; the pick never spends it', () => {
+test('Everlasting Portal Stone, the use: the Portal Stone door; the pick never spends it', () => {
   const stone = everPortalStone();
   const r = useItem(stone, [stone], { entity: { items: [stone] } });
   assert.equal(r?.kind, 'openPortal');
@@ -47,19 +45,19 @@ test('EVER-PORTAL the use: the Portal Stone door; the pick never spends it', () 
   assert.equal(PS.spendPortalStone(stone, []), false, 'a stone not there opens nothing');
 });
 
-test('EVER-PORTAL the card says it is never used up; the Portal Stone card does not', () => {
+test('Everlasting Portal Stone, the card says it is never used up; the Portal Stone card does not', () => {
   const ever = survivalInfoTokens(everPortalStone()).map((r) => r.text);
   assert.equal(ever[0], 'Everlasting Portal Stone');
   assert.ok(ever.includes('It is never used up.'));
   assert.ok(!survivalInfoTokens(portalStones(1)).some((r) => r.text === 'It is never used up.'));
 });
 
-test('EVER-PORTAL the book opens a spot with it first', () => {
+test('Everlasting Portal Stone, the book opens a spot with it first', () => {
   const host = readFileSync(new URL('../../src/scenes/portalStoneHost.js', import.meta.url), 'utf8');
   assert.match(host, /items\.find\(isEverPortalStone\) \?\? items\.find\(\(i\) => isPortalStone\(i\) && !i\.locked\)/);
 });
 
-test('EVER-PORTAL nothing gives one yet: no file but its home calls its maker', () => {
+test('Everlasting Portal Stone, nothing gives one yet: no file but its home calls its maker', () => {
   const root = new URL('../../src/', import.meta.url).pathname;
   const hits = [];
   const walk = (dir) => {

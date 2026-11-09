@@ -116,7 +116,7 @@ export const PORTAL_STONE_TEMPLATES = Object.freeze([{
 }]);
 registerCustomTemplates(PORTAL_STONE_TEMPLATES);
 export const isPortalStone = (item) => item?.templateIndex === PORTAL_STONE_TEMPLATE;
-/** EVER-PORTAL (2026-11-09, systems/portalStone.js): THE EVERLASTING PORTAL STONE - the Portal Stone's use, never spent.
+/** THE EVERLASTING PORTAL STONE (systems/portalStone.js) - the Portal Stone's use, never spent.
  *  Its own row beside the stone's: bound (realmTradeLaw.js BOUND_TEMPLATES names it), one a record (no stack - there is
  *  nothing to count), miscellany, the Diamond's art. NOTHING GIVES ONE YET: no shop, drop, craft, reward or gift mints
  *  it (everPortalStone is its only maker, and nothing in the game calls it) - the row is here so a piece made later
@@ -125,8 +125,8 @@ export const EVER_PORTAL_STONE_TEMPLATE = 578;
 export const EVER_PORTAL_STONE_TEMPLATES = Object.freeze([{
   index: EVER_PORTAL_STONE_TEMPLATE,
   name: 'Everlasting Portal Stone',
-  baseWeight: 0.25,
   hitPoints: 1000,
+  baseWeight: 0.25,
   basePrice: PORTAL_STONE.value,
   rarity: 20,
   worldTextureArchive: 254,
