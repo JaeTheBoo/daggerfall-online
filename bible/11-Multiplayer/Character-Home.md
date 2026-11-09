@@ -107,8 +107,7 @@ wait then. It keeps the tokens it took, as digests, so none is taken twice.
 it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
 `ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`), but for the two clocks,
 the last night and the held clock, which the home runs by its own rules. Each `ckd` and `did` also tells the held waits.
-
-**A checkout boots the record.** At a checkout the judge boots the record once, so an older build's record is read as this build writes it. A record the
+At a checkout the judge boots the record once, so an older build's record is read as this build writes it. A record the
 judge refuses twice, the second time from the server's fields alone, is never played. The home closes the hello 4400
 `unbooted` and gives the lease back. Only a judge that is away, too slow or full leaves the record as the vault holds
 it. `Server-Character.md` has the owners, the rules, the acts and the judge.
