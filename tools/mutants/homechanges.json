@@ -1,0 +1,74 @@
+[
+  {
+    "name": "HOMECHANGES-the-re-apply-skipped",
+    "file": "server/src/characterHome.js",
+    "old": "    for (const c of after) placeChange(paged, c, SERVER_SKILL_SLOTS);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-tl-dropped-before-the-checkpoints-ca",
+    "file": "server/src/characterHome.js",
+    "old": "    o.tl = o.tl.filter((/** @type {any} */ c) => c.n > n);",
+    "new": "    o.tl = o.tl.filter((/** @type {any} */ c) => c.n > o.tn);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-pend-folded-at-each-event",
+    "file": "server/src/characterHome.js",
+    "old": "      if (told) this._tell({ t: 'own', ...told });",
+    "new": "      if (told) this._tell({ t: 'own', ...told });\n      if (told) this._fold(h);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-acting-cleared-before-the-write",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!job) return;\n    /** @type {Awaited<ReturnType<typeof askJudge>>} */",
+    "new": "    if (!job) return;\n    this.acting = null;\n    /** @type {Awaited<ReturnType<typeof askJudge>>} */",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-a-checkpoint-answered-busy",
+    "file": "server/src/characterHome.js",
+    "old": "    if (h.going) return this._tellOne(ws, { t: 'no', why: 'leaving', n: m.n });\n    let reader = this.readers.get(ws);",
+    "new": "    if (h.going) return this._tellOne(ws, { t: 'no', why: 'leaving', n: m.n });\n    if (this.acting) return this._tellOne(ws, { t: 'no', why: 'busy', n: m.n });\n    let reader = this.readers.get(ws);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-a-money-kind-deduped-by-its-arguments",
+    "file": "src/systems/realmActs.js",
+    "old": "  const key = `${k}:${JSON.stringify(args)}`;",
+    "new": "  const key = `${k}:${JSON.stringify(a ?? {})}`;",
+    "tests": [
+      "test/systems/realmActs.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-the-judge-off-the-online-page",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  return asOnlinePage(() => judged(m, k, id, boot, spellsByIndex));",
+    "new": "  return judged(m, k, id, boot, spellsByIndex);",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  },
+  {
+    "name": "HOMECHANGES-borrowLoan-cap-not-told-online",
+    "file": "src/systems/banking.js",
+    "old": "  if (amount > calculateMaxBankLoan(level, online)) return TRANSACTION_RESULT.LOAN_REQUEST_TOO_HIGH;",
+    "new": "  if (amount > calculateMaxBankLoan(level)) return TRANSACTION_RESULT.LOAN_REQUEST_TOO_HIGH;",
+    "tests": [
+      "test/systems/bankacts.test.js"
+    ]
+  }
+]

@@ -202,7 +202,8 @@ test("a late answer runs the page's half, pays for it, and is said on the HUD's 
     e.items = [];
     const home = fakeHome(() => ({ ok: false, why: 'timeout' }));
     setActHome(home);
-    assert.deepEqual(await doAct(e, 'specReset', { family: 'arcane' }), { ok: false, text: 'The realm has not answered yet.' });
+    // a paid act not answered yet says to wait: asked again now, it could pay twice
+    assert.deepEqual(await doAct(e, 'specReset', { family: 'arcane' }), { ok: false, text: 'The realm has not answered yet. Wait before you try again.' });
     assert.deepEqual([e.arcanePath, e.goldPieces, said], ['warden', 300000, []], 'nothing moved, nothing said yet');
     assert.equal(actWaiting(), true, 'every act button waits for the late answer');
     assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Wait for the realm to answer your last change.' });
@@ -210,7 +211,10 @@ test("a late answer runs the page's half, pays for it, and is said on the HUD's 
     home.lost = 'left';
     assert.equal(actWaiting(), false, 'a session that ended answers nothing more');
     home.lost = null;
-    const out = home.settles[0]({ ok: true, set: { arcanePath: null, pathPrompted: true } }, true);
+    // the home's numbered change for the gold came first, and the session placed it
+    e.goldPieces -= 200000;
+    home.ca = 1;
+    const out = home.settles[0]({ ok: true, set: { arcanePath: null, pathPrompted: true }, own: { n: 1, c: -200000 } }, true);
     assert.deepEqual(out, { ok: true, text: 'Warden is reset.' });
     assert.deepEqual([e.arcanePath, e.goldPieces], [null, 100000], 'the late answer paid');
     assert.deepEqual(said, ['Warden is reset.']);
@@ -277,4 +281,31 @@ test('the level-up and Oghma acts: what their rules refuse is said on the page a
   assert.deepEqual(await doAct(e, 'levelUp', { s: [5, 0, 0, 0, 0, 0, 0, 0], to: 2 }), { ok: false, text: 'Your class does not follow the class rules, so it cannot level up.' });
   assert.deepEqual(home.asked, []);
   setActHome(null);
+});
+
+test("a paid act carries an id of its own: asked twice alike, the second is never the first's answer, and its gold is the home's change alone (mutants: dedupe a money kind by its arguments)", async () => {
+  try {
+    const home = fakeHome(() => ({ ok: true, set: {}, own: { n: 1, c: -50 } }));
+    home.hold = true;
+    home.ca = 0;
+    setActHome(home);
+    const e = { _online: true, goldPieces: 100, items: [], bankAccounts: [] };
+    let ran = 0;
+    const half = () => { ran++; e.goldPieces -= 50; return 'paid'; };
+    const p1 = doAct(e, 'deposit', { r: 64, g: 50 }, { half });
+    const p2 = doAct(e, 'deposit', { r: 64, g: 50 }, { half });
+    assert.notEqual(p1, p2, 'a second deposit alike is no double press of the first');
+    assert.deepEqual(await p2, { ok: false, text: 'Wait for the realm to answer your last change.' });
+    assert.equal(home.asked.length, 1);
+    assert.match(home.asked[0].a.i, /^[0-9a-f]{16}$/);
+    e.goldPieces -= 50;   // the home's numbered change, placed by the session as it came
+    home.ca = 1;
+    home.release();
+    assert.deepEqual(await p1, { ok: true, text: '', half: 'paid' });
+    assert.deepEqual([ran, e.goldPieces], [1, 50], "the window's half ran once, and only the home's change moved the gold");
+    home.hold = false;
+    const p3 = doAct(e, 'deposit', { r: 64, g: 50 }, { half });
+    assert.notEqual(home.asked.at(-1)?.a.i, home.asked[0].a.i, 'each ask its own id');
+    await p3;
+  } finally { setActHome(null); }
 });

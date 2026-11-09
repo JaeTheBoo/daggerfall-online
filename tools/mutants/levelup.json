@@ -255,8 +255,8 @@
   {
     "name": "LEVELUP-judge-boot-uncrossed",
     "file": "game-server/src/actVerdict.js",
-    "old": "    if (boot) bootLeveling(m.save);",
-    "new": "    if (false) bootLeveling(m.save);",
+    "old": "      bootLeveling(m.save);",
+    "new": "      void m;",
     "tests": [
       "test/server/levelup_flows.test.js"
     ],

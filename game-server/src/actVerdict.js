@@ -5,13 +5,19 @@
 // leveling (bootLeveling). Its book is the one the server keeps: the live curse's spells, and each entry written back
 // as an honest book holds it, or dropped (spellBook.js storedBook). The save's version is the page's word, so the save
 // is read as this build's; and an act's rule reads the character's id from the request, the home's own, so the page
-// never picks the dice a rule seeds.
+// never picks the dice a rule seeds. Every restore, rule and boot runs as an online page (asOnlinePage), so a price, a
+// cap or an account reads the online numbers. A money act answers its gold as coin and paper apart (`own`); a boot
+// runs the loan pass and, once, crosses the deeds the server never recorded.
 import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, actValid } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/actKinds.js';
+import { countGold } from '../../src/net/realm/homeChange.js';
+import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
+import { accountsOf, bankPurseOf } from '../../src/systems/bankActs.js';
+import { asOnlinePage } from './lootRolls.js';
 import { runActRule } from '../../src/systems/realmActRules.js';
 import { snapshotPlayer, SAVE_VERSION } from '../../src/systems/save/save.js';
-import { crossLeveling } from '../../src/systems/realmCustoms.js';
+import { crossLeveling, crossDeeds } from '../../src/systems/realmCustoms.js';
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/systems/oblivionLeveling.js';
 import { atLevelCap } from '../../src/systems/levelCap.js';
 import { restoredSheet, foldsLoaded } from './character.js';
@@ -40,6 +46,15 @@ function setOf(snap, keys) {
   for (const key of keys) if (snap[key] !== undefined) set[key] = snap[key];
   return set;
 }
+/** What an act's field the save leaves out when it is empty says to the home: it is gone (save.js restore reads each
+ *  as none), so a due date paid off or a refund spent is never kept from before. */
+const EMPTY_OF = Object.freeze({ loanHeldDue: 0, sceneDecorPaid: Object.freeze({}), shipCrossed: false });
+/** An act's set, each of its fields the save left out said empty. @param {any} snap @param {readonly string[]} keys */
+function actSet(snap, keys) {
+  const set = setOf(snap, keys);
+  for (const key of keys) if (set[key] === undefined && Object.hasOwn(EMPTY_OF, key)) set[key] = globalThis.structuredClone(EMPTY_OF[key]);
+  return set;
+}
 
 /**
  * The boot's conversion, on the save before it is restored: every realm character onto the classic leveling, its level
@@ -51,6 +66,52 @@ export function bootLeveling(save) {
   save.pendingLevel = null;
   save.pendingBonusPool = null;
   return crossLeveling(save);
+}
+
+/** The gold `after` holds past `before`, coin and paper apart, each left out when it did not move. @param {{ c: number, p: number }} before @param {{ c: number, p: number }} after */
+export function goldMove(before, after) {
+  const c = after.c - before.c;
+  const p = after.p - before.p;
+  return { ...(c ? { c } : {}), ...(p ? { p } : {}) };
+}
+
+/**
+ * The boot's loan pass on the save, before it is restored: the amnesty once, then every branch's gold folded into the
+ * Empire's account, and the deeds the server never recorded crossed once (`held.dx`, which the home marks). Answers
+ * what it did, for the log. @param {any} save
+ */
+export function bootBank(save) {
+  const forgiven = forgiveLoans(save);
+  const folded = foldEmpireAccounts(save);
+  const crossed = save.held?.dx === 1 ? [] : crossDeeds(save);
+  // the decor in a crossed room was paid before the server recorded any: it refunds nothing
+  if (save.held?.dx !== 1) save.sceneDecorPaid = {};
+  return { forgiven: forgiven?.forgiven ?? 0, folded: folded?.gold ?? 0, crossed: crossed.length };
+}
+
+/**
+ * The boot's loan pass on the restored sheet: a loan from before the held clock falls due as many held minutes on as
+ * it had sky minutes left; the Empire calls in what it would not lend, from the accounts, then the purse and its
+ * letters; and a loan past its held due date is settled from every account, else defaulted. The row's due date shows
+ * the held due date on the sky's clock. Answers what it did. @param {any} entity @param {any} save
+ */
+export function bootLoans(entity, save) {
+  const accounts = accountsOf(entity);
+  const minutes = Number.isSafeInteger(save.held?.minutes) ? save.held.minutes : 0;
+  const sky = Number.isFinite(save.classicMinutes) ? Math.floor(save.classicMinutes) : 0;
+  const loans = () => accounts.flatMap((a, r) => (hasLoan(accounts, r) ? [r] : []));
+  if (loans().length && !(entity.loanHeldDue > 0)) {
+    const left = Math.min(...loans().map((r) => accounts[r].loanDueDate || sky)) - sky;
+    entity.loanHeldDue = minutes + Math.max(0, Math.floor(left));
+  }
+  const purse = bankPurseOf(entity);
+  const call = callInEmpireDebt(accounts, purse, { cap: calculateMaxBankLoan(entity.level ?? 1, true), nowMinutes: sky, online: true });
+  let defaulted = 0;
+  const due = call.unpaid.length > 0 || (entity.loanHeldDue > 0 && minutes >= entity.loanHeldDue);
+  for (const r of due ? loans() : []) if (settleOverdueLoan(accounts, r, purse, { online: true }).kind === 'defaulted') defaulted++;
+  if (!loans().length) delete entity.loanHeldDue;
+  else for (const r of loans()) accounts[r].loanDueDate = sky + Math.max(0, entity.loanHeldDue - minutes);
+  return { called: call.called, paid: call.paid, owed: call.owed, defaulted };
 }
 
 /**
@@ -96,9 +157,18 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };
   // a book read without the records would lose its stock spells' places
   if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };
+  return asOnlinePage(() => judged(m, k, id, boot, spellsByIndex));
+}
+
+/** One request judged as an online page. @param {any} m @param {string} k @param {string} id @param {boolean} boot @param {Map<number, any>|null} spellsByIndex */
+function judged(m, k, id, boot, spellsByIndex) {
   let entity = null;
+  let bank = null;
   try {
-    if (boot) bootLeveling(m.save);
+    if (boot) {
+      bootLeveling(m.save);
+      bank = bootBank(m.save);
+    }
     // an act reads the curse as the save holds it, so a cure's book is the cure's (a boot repairs, as a page's load)
     entity = restoredSheet({ ...m.save, v: SAVE_VERSION }, spellsByIndex, { repairCurses: boot });
   } catch {
@@ -106,11 +176,19 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   }
   if (!entity) return { status: 400, body: UNREAD, k, id };
   try {
-    if (boot) return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex) }, k, id };
+    const before = countGold(entity);
+    if (boot) {
+      const loans = bootLoans(entity, m.save);
+      const own = goldMove(before, countGold(entity));
+      const report = { ...bank, ...loans };
+      return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex), ...(Object.keys(own).length ? { own } : {}), report }, k, id };
+    }
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
     const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
-    return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys) }, k, id };
+    const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
+    const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}) }, k, id };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }

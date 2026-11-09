@@ -11,8 +11,8 @@
   {
     "name": "GSACTJUDGE-act-keys-not-picked",
     "file": "game-server/src/actVerdict.js",
-    "old": "    return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys) }, k, id };",
-    "new": "    return { status: 200, body: { ok: true, set: setOf(snapshotPlayer(entity, {}), SERVER_KEYS) }, k, id };",
+    "old": "    const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);",
+    "new": "    const set = actSet(snapshotPlayer(entity, {}), SERVER_KEYS);",
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ]

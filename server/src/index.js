@@ -433,6 +433,7 @@ import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill u
 import { gsKinDoor } from './gsKin.js';   // the game server's ask about its seats' partners
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
+import { tellSeat, tellFall } from './homeSeats.js';   // a realm character's home hears where it sits, and its falls
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
@@ -1370,6 +1371,7 @@ export class Room {
     if (a.ig && a.gi !== a.ig) this._instanceGuildOut(ws);   // DOMAIN2: a castle's guest that no longer wears its guild
     if (ws.virtual && was) this._vlaw(ws, was, a);   // AUDIT SCALE II R2-5: a ShardSocket's law moved - said to its shard
     if (!was) this._enter(ws);   // SCALE5a: new to the index - last in its order
+    if (!was) tellSeat(this, a, true);   // its home hears the seat, for the acts with a place
     this._reindex(ws, was, a);   // SOC1: the account index follows the ids alone - a pose's write leaves it standing; SCALE5a: moved, not dropped
     idx.set(ws, a);
     return true;
@@ -5255,6 +5257,7 @@ export class Room {
     this._gone.add(ws);
     this._dead.delete(ws);
     const a = this._attach(ws);
+    tellSeat(this, a, false);   // and the unseat
     staffLeft(this, ws, a, Date.now());   // STAFF-PANEL5-FEEDS: its counts folded, its open episodes ended
     this._foesLeft(ws, a, Date.now());   // FOES-HOLD: what its foes lanes still hold, said before its leave
     this._trails?.delete(ws);   // AUDIT INT11: its trail with it
@@ -11740,6 +11743,7 @@ export class Room {
     wildSigned(this._wildRef, fall.r);
     try { await this.state.storage.delete(`${WILD_FALL_PREFIX}${fall.r}`); } catch { /* read back and signed again: the service takes a fall once */ }
     if (!rc) return;
+    tellFall(this.env, fall.ci, Math.floor(now / 1000));   // the fallen's home files what it held as it fell
     this._wildHand([fall.fallen, fall.killer], { t: 'wref', k: 'rc', r: fall.r, rc });
   }
   /** A signed word handed to each account named - kept for one that is away until its next word on the zone. */

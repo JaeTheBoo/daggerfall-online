@@ -182,7 +182,7 @@
   {
     "name": "ACTWAIT-fixed-codes-retried",
     "file": "src/net/realm/actKinds.js",
-    "old": "export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded']);",
+    "old": "export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded', 'again']);",
     "new": "export const ACT_ASK_AGAIN = ACT_NOT_KEPT;",
     "tests": [
       "test/systems/realmHome.test.js"
@@ -336,8 +336,8 @@
   {
     "name": "ACTWAIT-timeout-read-as-away",
     "file": "src/systems/realmActs.js",
-    "old": "  why === 'timeout' ? waitingText()",
-    "new": "  why === 'timeout' ? awayText()",
+    "old": "  why === 'timeout' ? (money ? moneyWaitText() : waitingText())",
+    "new": "  why === 'timeout' ? (money ? awayText() : awayText())",
     "tests": [
       "test/systems/realmActs.test.js"
     ],
@@ -446,7 +446,7 @@
   {
     "name": "ACTWAIT-home-did-unkept",
     "file": "server/src/characterHome.js",
-    "old": "        if (mark) h.did = { n, m: mark, ...told };",
+    "old": "        if (mark) h.did = { n, m: mark, ...id, ...told };",
     "new": "",
     "tests": [
       "test/server/charhome_lastact.test.js"
@@ -456,8 +456,8 @@
   {
     "name": "ACTWAIT-last-any-mark",
     "file": "server/src/characterHome.js",
-    "old": "    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set,",
-    "new": "    if (d) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set,",
+    "old": "    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set,",
+    "new": "    if (d) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set,",
     "tests": [
       "test/server/charhome_lastact.test.js"
     ],

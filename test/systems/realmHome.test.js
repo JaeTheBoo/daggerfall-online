@@ -18,6 +18,7 @@ import {
 import { ACT_FRAME_MAX, ACTS_PER_MINUTE } from '../../src/net/realm/actKinds.js';
 import { doAct, actSettle, actWaiting, setActHome } from '../../src/systems/realmActs.js';
 import { SPEC_RESET_GOLD } from '../../src/systems/arcanePaths.js';
+import { placeChange } from '../../src/net/realm/homeChange.js';
 import { SKILL_NAMES } from '../../src/systems/skills.js';
 import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from '../../src/net/accountClient.js';
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
@@ -159,7 +160,10 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       home.kept.push(t);
       ws.say({ t: 'ckd', n: f.n, ...(home.ckSet ? { set: home.ckSet } : {}), ...(home.w ? { w: home.w } : {}) });
     } else if (f.t === 'do') {
-      const did = { t: 'did', n: f.n, ...(f.m ? { m: f.m } : {}), ...home.judge(f) };
+      // a judged act's gold goes as a numbered change, as the home numbers it
+      const j = home.judge(f);
+      const own = j.ok && j.own && !Number.isSafeInteger(j.own.n) ? { own: { n: ++home.tn, ...j.own } } : {};
+      const did = { t: 'did', n: f.n, ...(f.m ? { m: f.m } : {}), ...j, ...own };
       if (did.ok && f.m) home.lastDid = did;
       ws.say(did);
     } else if (f.t === 'last') {
@@ -546,7 +550,14 @@ test('an act waits for what is being kept, and one at a time', async () => {
 test('a lend the home refuses is that word; one never answered is given back when it comes late', async () => {
   const { home, s, clk } = await booted();
   home.refuseLend = 'busy';
-  assert.deepEqual(await s.transact(async () => ({ ok: true })), { ok: false, error: 'offline', why: 'offline' });
+  // a home lending to another ask says busy: the lend is asked again, three times in all, then given up
+  const busy = s.transact(async () => ({ ok: true }));
+  for (let i = 0; i < 3; i++) {
+    await flush();
+    await clk.run(ACT_RETRY_MS * 2);
+  }
+  assert.deepEqual(await busy, { ok: false, error: 'offline', why: 'offline' });
+  assert.equal(home.got.filter((f) => f.t === 'lend').length, 3);
   home.refuseLend = null;
   home.hold.add('lend');
   const p = s.transact(async () => assert.fail('no act runs without the lease'));
@@ -2006,18 +2017,23 @@ test("THE PAID RACE: a second paid act asked before the first is answered goes o
   s.saveAsItGoes(() => { s.checkpoint(saveOf({ goldPieces: e.goldPieces, arcanePath: e.arcanePath, martialPath: e.martialPath })); });
   /** @type {number[]} the purse each act's checkpoint carried to the judge */
   const seen = [];
+  // the reset's gold is the home's numbered change, which the session places on the character as it comes
+  setActHome(s, e);
+  s.onChange = (/** @type {any} */ ch) => { placeChange(e, ch); };
   home.judge = (/** @type {any} */ f) => {
     const purse = JSON.parse(home.text).goldPieces;
     seen.push(purse);
     if (purse < SPEC_RESET_GOLD) return { ok: false, why: `Resetting costs 200,000 gold. You have ${purse.toLocaleString('en-US')}.` };
-    return { ok: true, set: f.a.family === 'arcane' ? { arcanePath: null, pathPrompted: true } : { martialPath: null, martialPrompted: true } };
+    return { ok: true, set: f.a.family === 'arcane' ? { arcanePath: null, pathPrompted: true } : { martialPath: null, martialPrompted: true }, own: { c: -SPEC_RESET_GOLD } };
   };
-  const arcane = s.act('specReset', { family: 'arcane' }, actSettle(e, 'specReset', { family: 'arcane' }));
-  const martial = s.act('specReset', { family: 'martial' }, actSettle(e, 'specReset', { family: 'martial' }));
-  assert.deepEqual(await settled(arcane), { ok: true, text: 'Warden is reset.' });
-  assert.deepEqual(await settled(martial), { ok: false, text: 'Resetting costs 200,000 gold. You have 100,000.' });
-  assert.deepEqual(seen, [300000, 100000], "the second act's checkpoint carried what the first one paid");
-  assert.deepEqual([e.goldPieces, e.arcanePath, e.martialPath], [100000, null, 'ranger'], 'one reset, paid once');
+  try {
+    const arcane = s.act('specReset', { family: 'arcane' }, actSettle(e, 'specReset', { family: 'arcane' }));
+    const martial = s.act('specReset', { family: 'martial' }, actSettle(e, 'specReset', { family: 'martial' }));
+    assert.deepEqual(await settled(arcane), { ok: true, text: 'Warden is reset.' });
+    assert.deepEqual(await settled(martial), { ok: false, text: 'Resetting costs 200,000 gold. You have 100,000.' });
+    assert.deepEqual(seen, [300000, 100000], "the second act's checkpoint carried what the first one paid");
+    assert.deepEqual([e.goldPieces, e.arcanePath, e.martialPath], [100000, null, 'ranger'], 'one reset, paid once');
+  } finally { setActHome(null); }
 });
 
 test("THE PAID RACE past the act's clock: the arcane reset's answer comes 23.5 s on, after the act timed out; the martial reset asked meanwhile is held until it comes, so the judge reads what the first one paid - one reset lands, 200,000 paid once (mutants: the next act not waiting for a late answer)", async () => {
@@ -2033,8 +2049,10 @@ test("THE PAID RACE past the act's clock: the arcane reset's answer comes 23.5 s
     const purse = JSON.parse(home.text).goldPieces;
     seen.push(purse);
     if (purse < SPEC_RESET_GOLD) return { ok: false, why: `Resetting costs 200,000 gold. You have ${purse.toLocaleString('en-US')}.` };
-    return { ok: true, set: f.a.family === 'arcane' ? { arcanePath: null, pathPrompted: true } : { martialPath: null, martialPrompted: true } };
+    return { ok: true, set: f.a.family === 'arcane' ? { arcanePath: null, pathPrompted: true } : { martialPath: null, martialPrompted: true }, own: { n: 1, c: -SPEC_RESET_GOLD } };
   };
+  setActHome(s, e);
+  s.onChange = (/** @type {any} */ ch) => { placeChange(e, ch); };
   // the home keeps the arcane reset (its judge read 300,000), and its answer is slow
   home.hold.add('do');
   const arcane = s.act('specReset', { family: 'arcane' }, actSettle(e, 'specReset', { family: 'arcane' }));
@@ -2043,7 +2061,7 @@ test("THE PAID RACE past the act's clock: the arcane reset's answer comes 23.5 s
   const kept = home.judge(first);
   home.hold.delete('do');
   await clk.run(ACT_ANSWER_MS + 500);
-  assert.deepEqual(await settled(arcane), { ok: false, text: 'The realm has not answered yet.' });
+  assert.deepEqual(await settled(arcane), { ok: false, text: 'The realm has not answered yet. Wait before you try again.' });
   const martial = s.act('specReset', { family: 'martial' }, actSettle(e, 'specReset', { family: 'martial' }));
   await clk.run(23_500 - ACT_ANSWER_MS - 500);
   assert.equal(await settled(martial), 'pending', 'held while the first one is not answered');
@@ -2053,6 +2071,7 @@ test("THE PAID RACE past the act's clock: the arcane reset's answer comes 23.5 s
   assert.deepEqual(await settled(martial), { ok: false, text: 'Resetting costs 200,000 gold. You have 100,000.' });
   assert.deepEqual(seen, [300000, 100000], "the second act's checkpoint carried what the first one paid");
   assert.deepEqual([e.goldPieces, e.arcanePath, e.martialPath], [100000, null, 'ranger'], 'one reset, paid once');
+  setActHome(null);
 });
 
 test("an act's clock starts once nothing is ahead of its frame: a checkpoint's parts sent first are answered first, and the whole wait has its bound (mutants: the clock from the ask)", async () => {
