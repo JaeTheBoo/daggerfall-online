@@ -129,6 +129,26 @@
   "tr": "ce767d811c95",
   "by": "claude-in-session"
  },
+ "account.card.art": {
+  "en": "44ba3f0b667f",
+  "tr": "0e07a8eadbac",
+  "by": "claude-in-session"
+ },
+ "account.card.artNote": {
+  "en": "a03ac1a23003",
+  "tr": "1e77713421f1",
+  "by": "claude-in-session"
+ },
+ "account.card.artOff": {
+  "en": "e3de5ab0ca4c",
+  "tr": "a8542c9d5b64",
+  "by": "claude-in-session"
+ },
+ "account.card.artOn": {
+  "en": "e0049a66519c",
+  "tr": "97ec36f1ecfa",
+  "by": "claude-in-session"
+ },
  "account.card.blurb.code": {
   "en": "42ef4423d9f5",
   "tr": "f06becba167d",
@@ -13422,6 +13442,16 @@
  "features.firstPersonLighting.title": {
   "en": "fc64a785bde6",
   "tr": "cfc646682d76",
+  "by": "claude-in-session"
+ },
+ "features.forgeArt.note": {
+  "en": "474348a3b578",
+  "tr": "ebb1a619152a",
+  "by": "claude-in-session"
+ },
+ "features.forgeArt.title": {
+  "en": "44ba3f0b667f",
+  "tr": "0e07a8eadbac",
   "by": "claude-in-session"
  },
  "features.grass.effect": {

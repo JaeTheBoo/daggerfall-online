@@ -540,7 +540,7 @@ test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the c
     const [w, h] = spec.records[R].canvas;
     const modded = picture(w, h, [1, 2, 3, 255]);
     const customImage = async (name) => (name === `${spec.archive}_${R}-1_Iron` ? { width: w, height: h, colors: modded.data } : null);
-    const art = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage, forgeImage });
+    const art = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage, forgeImage, forgeFirst: false });
     assert.equal(art.records.length, WEAPONS[spec.weapon].records ?? 7);
     const want = frameToColor32(snapForgeFrame(read(spec, R, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron));
     const forged = `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`;
@@ -563,4 +563,21 @@ test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the c
   const ebony = frameToColor32(snapForgeFrame(read(blade, 1, 2), pal), pal, DYE_COLORS.Ebony).colors;
   const iron = frameToColor32(snapForgeFrame(read(blade, 1, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron)).colors;
   assert.notDeepEqual(ebony, iron, 'another metal, another colour');
+});
+
+test('FP12b (ARENA2): the forge\'s frames first (Enhancements/ForgeArt) - the mod set the port ships yields where the forge draws a record, a mod the player attached does not', { skip: !ARENA2 && 'ARENA2_PATH is not set' }, async () => {
+  const pal = artPalette();
+  const spec = specs.find((s) => s.weapon === 'longblade');
+  const type = WEAPONS[spec.weapon].type;
+  const renderer = { uploadTexture: (kind, key) => key };
+  const forgeImage = async (file, r, f) => (file === spec.archive ? read(spec, r, f) : null);
+  const [w, h] = spec.records[1].canvas;
+  const modded = picture(w, h, [1, 2, 3, 255]);
+  const shipped = async (name) => (name === `${spec.archive}_1-1_Iron` ? { width: w, height: h, colors: modded.data } : null);
+  const ours = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: shipped, attachedImage: async () => null, forgeImage, forgeFirst: true });
+  assert.equal(ours.records[1].frames[1], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:1:1`, 'the shipped set yields to the forge');
+  const attached = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: shipped, attachedImage: shipped, forgeImage, forgeFirst: true });
+  assert.equal(attached.records[1].frames[1], `fpw:${spec.archive}_1-1_Iron`, 'a mod the player attached answers first');
+  const off = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: shipped, attachedImage: async () => null, forgeImage, forgeFirst: false });
+  assert.equal(off.records[1].frames[1], `fpw:${spec.archive}_1-1_Iron`, 'switched off: the mod first, as before the forge');
 });

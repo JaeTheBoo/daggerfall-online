@@ -1024,9 +1024,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   tier too (`src/combat/weapon/weaponRig.js` `artFor`). A tier crossed loads the atlas again. A point lost inside a tier
   does not. Until the new atlas is in, the rig draws the weapon's last one (`createWearHold`). The dagger's hand, a
   bow's hands, the fists, a mod's frame and a classic frame are never worn. A frame with no map is drawn as it is.
-- **Over and under.** A frame a mod answers (Diverse Weapons, Weapon Widget's, an attached texture mod) is worn first.
-  The forge's frame stands under them and over the classic one. A forge picture that is not the classic frame's size is
-  not worn.
+- **Over and under.** A mod the player attached (a texture mod, or Diverse Weapons' own bundle or pictures) is worn
+  first. Where the forge draws a record, its frames come next, over the Diverse Weapons and Weapon Widget sets the port
+  ships, and the classic frame is last (`loadFpsWeaponArt`'s `forgeFirst`, `attachedWeaponImage`). With the forge's art
+  switched off (`07-Rendering/Studio-Art.md`), every mod's frame is worn first again and the forge's not at all. A forge
+  picture that is not the classic frame's size is not worn.
 
 ## Wear maps
 

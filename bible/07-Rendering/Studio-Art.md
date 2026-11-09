@@ -58,6 +58,12 @@ mod.
 - The forge's creature frames (`forge/255/` and the others) are worn only while the monster switch is on
   (`src/systems/studioArt/forgeMonsters.js`, `07-Rendering/Beast-Forge.md`). It is off, so a monster keeps
   Daggerfall's sprite; an artist's picture of one is still worn.
+- The forge's art of weapons and people is worn unless the player turns it off: the `forge-art` row of the features
+  (`src/systems/features.js`, the `forgeArt` pref, on by default), which the settings (Graphics, Textures & looks) and
+  the profile card (`src/ui/enhanced/enhancedAccount.js` `artRow`) both show. Off, the install leaves out the forge's
+  first-person frames and their layers, its held pictures, its bows and the bodies' layer strips
+  (`studioArt.js` `forgeArtOn`, `isForgeCharacterArt`), so a weapon draws its mod's or Daggerfall's frames and a person
+  Daggerfall's sprite. It is read as the game loads.
 
 ### The painted doors
 

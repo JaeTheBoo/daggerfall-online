@@ -28,7 +28,8 @@ import { getPref } from '../systems/uiPrefs.js'; // MAC-I: the first-person ligh
 import { isEnchanted } from '../systems/inventory.js'; // AUDIT 17e C2
 import { WEAPONS, WEAPON_MATERIALS, weaponDyeColor } from '../characters/weapons.js';
 import { atlasFileName } from './diverseWeapons/diverseWeapons.js'; // DW1: FPSWeapon.cs:637-644 - the per-template name under Diverse Weapons' flag
-import { customWeaponImage } from './diverseWeapons/diverseWeaponsAssets.js'; // DW1: TryImportCifRci's answer, off the player's own bundles
+import { customWeaponImage, attachedWeaponImage } from './diverseWeapons/diverseWeaponsAssets.js'; // DW1: TryImportCifRci's answer, off the player's own bundles
+import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the forge's frames over the mod set the port ships
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js'; // MetalTypes' names, for GetNameCifRci's suffix
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js'; // RRI1: GetWeaponType is a virtual a custom class answers
 import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../characters/thunderlockIds.js'; // the port's own weapon (a leaf - see the file)
@@ -434,6 +435,8 @@ export async function loadFpsWeaponArt(
   item = null,
   {
     customImage = customWeaponImage,
+    attachedImage = attachedWeaponImage,
+    forgeFirst = forgeArtOn(),
     plain = false,
     forgeImage = undefined,
     look = null,
@@ -496,6 +499,13 @@ export async function loadFpsWeaponArt(
           ...(wearer ? { wear: (bmp, record, frame) => wearer.worn(bmp, record, frame, metal, { layer: true }) } : {}),
         })
       : null;
+  // the forge's frames first while the forge-art row is on: a record the forge draws keeps a mod's frame only where the player
+  // attached the mod; the Diverse Weapons set the port ships yields to it
+  if (forgeFirst) {
+    const attached = await customFrames(askName, metal, cif, attachedImage);
+    for (let r = 0; r < cif.recordCount; r++)
+      if (forged[r].some(Boolean) || layered?.[r]?.some(Boolean)) customs[r] = attached[r];
+  }
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
   // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
   // look in two layers (a bow's) has none
