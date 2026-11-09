@@ -2,7 +2,7 @@
 // The home's way to the game server's judge (src/net/realm/actKinds.js). A page's act, and the home's own boot of a
 // record at a checkout, are run there on the save the home holds: the judge answers the server fields the rule set,
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
-import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
+import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, JOURNEY_MINUTES_MOST, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
@@ -23,10 +23,10 @@ export const goldAnswerOk = (v) => {
 
 /**
  * The judge's answer for act `k` on the save `text`: `{ ok: true, set }`, the set checked against the act, with the
- * gold it moved (`own`, coin and paper) and a boot's `report`, or `{ ok: false, why }`. The body is built around the
- * save's text, so a large save is not escaped a second time.
+ * gold it moved (`own`, coin and paper), a journey's minutes (`hm`) and a boot's `report`, or `{ ok: false, why }`.
+ * The body is built around the save's text, so a large save is not escaped a second time.
  * @param {any} env @param {string} id @param {string} k @param {unknown} a @param {string} text
- * @returns {Promise<{ ok: true, set: Record<string, unknown>, own?: { c?: number, p?: number }, report?: Record<string, number> } | { ok: false, why: string }>}
+ * @returns {Promise<{ ok: true, set: Record<string, unknown>, own?: { c?: number, p?: number }, hm?: number, report?: Record<string, number> } | { ok: false, why: string }>}
  */
 export async function askJudge(env, id, k, a, text) {
   if (!judgeOn(env)) return { ok: false, why: 'judge' };
@@ -47,14 +47,19 @@ export async function askJudge(env, id, k, a, text) {
     if (!out || typeof out !== 'object') return { ok: false, why: 'judge' };
     if (out.ok !== true) return { ok: false, why: typeof out.why === 'string' && out.why ? out.why.slice(0, WHY_MAX) : 'judge' };
     const set = actSetOf(k, out.set);
-    // a gold answer outside its bounds is no answer: the judge is not believed at all
-    if (!set || (out.own !== undefined && !goldAnswerOk(out.own))) return { ok: false, why: 'judge' };
+    // a gold answer or a journey's minutes outside their bounds are no answer: the judge is not believed at all
+    if (!set || (out.own !== undefined && !goldAnswerOk(out.own)) || (out.hm !== undefined && !minutesOk(out.hm)))
+      return { ok: false, why: 'judge' };
     const report = out.report && typeof out.report === 'object' && !Array.isArray(out.report) ? { report: out.report } : {};
-    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...report };
+    const hm = out.hm !== undefined ? { hm: out.hm } : {};
+    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...hm, ...report };
   } catch {
     return { ok: false, why: 'judge' };
   }
 }
+
+/** A journey's minutes as a judge may answer them. @param {unknown} v */
+const minutesOk = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) <= JOURNEY_MINUTES_MOST;
 
 /** A page's act frame the home takes: within its kind's bound, numbered, a known act with arguments of the right
  *  shape, and the page's mark when it carries one. @param {string} raw @param {any} m */
@@ -97,11 +102,12 @@ export async function seededArgs(env, id, k, a, ts) {
  * the mentor the relay vouched for (`u`) and its seed (seededArgs). A borrow carries the held minutes (`m`) and the
  * sky's (`c`) its due date is counted from, and a room the held minutes its end is counted from (`h`). An act with a place
  * carries the seat the home read it from (`at`, homeSeats.js seatFor). A service's seed counts its kept asks in the
- * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new.
+ * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new. A wagon
+ * rider's journey carries `rp` when the hub vouched the leader's journey (journeyRide.js).
  * @param {any} env @param {string} id @param {string} k @param {any} a
- * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any }} home
+ * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean }} home
  */
-export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null }) {
+export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null, rode = false }) {
   const own = { ...(a ?? {}) };
   delete own.at;
   if (typeof at === 'string') own.at = at;
@@ -110,6 +116,10 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
     own.c = sky;
   }
   if (k === 'rentRoom') own.h = minutes;
+  if (k === 'journey') {
+    delete own.rp;
+    if (rode) own.rp = 1;
+  }
   if (k === 'raise') {
     delete own.o;
     if (owed) own.o = owed;

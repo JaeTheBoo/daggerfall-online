@@ -402,6 +402,10 @@ export const ONLINE_ROOM_MOD_KEYS = Object.freeze({
     'CautiousTravel.PlayerControlledCautiousTravel': true,
     'StopAtInnsTravel.PlayerControlledInnsTravel': true,
     'ShipTravel.OnlyFromPorts': true,
+    // the fare's two scales: the server works a journey's fare out (systems/travel/journeyAct.js), so the room's
+    // shipped 1 is the fare every window quotes
+    'FastTravelCostScaling.FastTravelCostScaleFactor': 1,
+    'FastTravelCostScaling.ShipTravelCostScaleFactor': 1,
   }),
   // IT1 (2026-10-04, the owner, on instant travel online "as an option but with a cost", then "let this be the next mod
   // we integrate 1:1" - and the choice put to them, "a driver's trip is Daggerfall's fast travel online ... the map's own

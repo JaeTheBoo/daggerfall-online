@@ -24,7 +24,7 @@ import {
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
-import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
+import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import {
   applyChange,
@@ -44,6 +44,7 @@ import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap
 import { seatRoomOk, cellSeatOk, seatFor, SEAT_ROOMS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
+import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
@@ -1507,6 +1508,7 @@ export class Character {
       }
       const sky = this._fieldsOf(h).classicMinutes;
       await nearAsked(this.env, h, m);
+      const rode = await journeyRode(this.env, h, m);
       const a = await actArgs(this.env, h.id, m.k, m.a, {
         ts: held.ts ?? 0,
         owed: held.ro ?? null,
@@ -1515,6 +1517,7 @@ export class Character {
         sky: Number.isFinite(sky) ? Math.floor(/** @type {number} */ (sky)) : 0,
         at,
         book: this._fieldsOf(h).rewardBook,
+        rode,
       });
       this.acting = { n, m: mark, at };
       this.actDone = new Promise((resolve) => {
@@ -1557,6 +1560,8 @@ export class Character {
         const { next, set, own } = this._actWrite(h, save, judged, r.set, gold);
         if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
         if (goldKind(m.k)) next.held = this._keptMark(h, m.a.i, own);
+        // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own
+        if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -1572,6 +1577,8 @@ export class Character {
         if (mark) h.did = { n, m: mark, ...id, ...told };
         await this._keep(true);
         if (folded || own) await this._keepOwn();
+        // a leader's riders ride free: the hub hears the journey before the page tells them to set out
+        if (m.k === 'journey') await journeyLed(this.env, h, job.a);
         console.log(`acts: ${h.id} ${m.k} done`);
         tell({ t: 'did', n, ...said, ...id, ok: true, ...told });
         await this._arm();

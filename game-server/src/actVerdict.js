@@ -26,6 +26,7 @@ import { storedBook } from './spellBook.js';
 import { curseSpells } from '../../src/systems/spell/spellActs.js';
 import { setShopSky } from '../../src/systems/spell/spellPrices.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
+import { judgePlacesSetup } from './judgePlaces.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
@@ -117,13 +118,15 @@ export function bootLoans(entity, save) {
 /**
  * What a thread loads once for every act: the folds, and the stock spells off the game's files at `arena2`, which the
  * client's loader puts where the spell acts read them, as a page's does (a shop's stock, a curse's spells). A shop
- * reads the sky's calendar, which the server has as the sky's law at its own clock.
+ * reads the sky's calendar, which the server has as the sky's law at its own clock. The places a seat names and the
+ * world a journey crosses are read off the same files (judgePlaces.js).
  */
 export async function judgeSetup({ arena2 = null } = {}) {
   await foldsLoaded();
   const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;
   setShopSky(() => skyClassicMinutes(Date.now()));
-  return { spellsByIndex };
+  const places = judgePlacesSetup({ arena2 });
+  return { spellsByIndex, places };
 }
 
 /** A boot's answer: every server field, the book as the server keeps it. With no spell records the book is left out. @param {any} entity @param {Map<number, any>|null} spellsByIndex */
@@ -188,7 +191,9 @@ function judged(m, k, id, boot, spellsByIndex) {
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
     const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);
-    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}) }, k, id };
+    // a journey's minutes, which the home puts on the held clock
+    const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }

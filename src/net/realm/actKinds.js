@@ -5,6 +5,7 @@
 // own ask at a checkout, never the page's: the record as this build writes it.
 import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
+import { worldPixelOk } from '../wire.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
@@ -63,6 +64,16 @@ const regionOk = (a) => whole(a?.r, 0, BANK_REGIONS - 1);
 const goldOk = (/** @type {unknown} */ v) => whole(v, 1, BANK_GOLD_MOST);
 /** A port flag: 1 a port town, 0 or none not. @param {unknown} v */
 const flag = (v) => v === undefined || v === 0 || v === 1;
+/** The most minutes a journey's answer may put on the held clock: the longest walk over the world (two bounds of
+ *  pixels), at most 512 minutes a pixel. */
+export const JOURNEY_MINUTES_MOST = 2 * 8192 * 512;
+/** How a journey goes (`w`): Daggerfall's fast travel (the map's ship passage, a party's journey), Immersive Travel's
+ *  driver or captain, or a seat in another's wagon. */
+export const JOURNEY_WAYS = Object.freeze({ fast: 0, carriage: 1, seafarer: 2, rider: 3 });
+/** How long a leader's journey vouches for its wagon's riders: the word's own hold (wagonRiders.js GO_HOLD_MS). */
+export const JOURNEY_RIDE_MS = 30_000;
+/** A map pixel of the world, `[x, y]`, past the Bay too. @param {unknown} v */
+const worldPair = (v) => Array.isArray(v) && v.length === 2 && worldPixelOk(v[0]) && worldPixelOk(v[1]);
 /**
  * A money act: one that moves gold or the bank, which the page asks with an id of its own (`i`) and the home answers
  * once by it. Its gold goes as the home's numbered change, never as the page's own run of the rule.
@@ -201,6 +212,21 @@ export const ACT_KINDS = Object.freeze({
     (a) => decorRoom(a?.w) && whole(a.g, 1, DECOR_PAID_MOST) && flag(a.s),
     ACT_FRAME_MAX,
   ),
+  // a journey's fare (systems/travel/journeyAct.js): `to` and the page's origin `o`, the window's three toggles, the way
+  // `w` and `rd` 1 when riders sit in its wagon. `rp` is the home's: the hub vouched a wagon rider's party
+  journey: money(
+    [],
+    (a) =>
+      worldPair(a?.to) &&
+      worldPair(a.o) &&
+      flag(a.sp) &&
+      flag(a.inn) &&
+      flag(a.ship) &&
+      whole(a.w, 0, JOURNEY_WAYS.rider) &&
+      flag(a.rd) &&
+      flag(a.rp),
+    ACT_FRAME_MAX,
+  ),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
@@ -215,6 +241,7 @@ export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold 
 export const SEAT_OF = Object.freeze({
   shipBuy: 'town',
   shipSell: 'town',
+  journey: 'any',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

@@ -129,6 +129,10 @@ export const heldTrained = (held) => ({
   ts: (held.ts ?? 0) + 1,
 });
 
+/** `held` after a journey the home kept: the trip's minutes pass, as they pass on the traveller's own clock.
+ *  @param {Held} held @param {number} minutes @returns {Held} */
+export const heldJourneyed = (held, minutes) => ({ ...held, minutes: held.minutes + Math.max(0, Math.floor(minutes) || 0) });
+
 /** `held` after a raise: its mark, and nothing owed any more. @param {Held} held @returns {Held} */
 export function heldRaised(held) {
   const { ro: _owed, ...out } = held;

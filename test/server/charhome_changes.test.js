@@ -977,3 +977,120 @@ test("home gold: a paid act's frame is held to its kind's bound, and one past it
   }
   assert.equal(actFrameMax('deposit'), 160);
 });
+
+// ── journeys: the fare and the minutes from the seat the home read ──
+
+const { setActPlaces } = await import('../../src/systems/actPlace.js');
+const { setJourneyGround } = await import('../../src/systems/travel/journeyAct.js');
+const { journeyHubInternal } = await import('../../server/src/journeyRide.js');
+const { JOURNEY_WAYS, JOURNEY_RIDE_MS } = await import('../../src/net/realm/actKinds.js');
+
+/** The judge's world for these pins: woodland everywhere, and a world cell placed as its own room. */
+function journeyWorld() {
+  setJourneyGround({ climateAt: () => 231 });
+  setActPlaces((room) => (room.startsWith('world:') ? { room, kind: 'world', regionIndex: 17, mapPixel: null, mapId: null } : null));
+}
+function journeyWorldGone() {
+  setJourneyGround(null);
+  setActPlaces(null);
+}
+/** A journey of 60 pixels east from the cell `world:12,9`, stopping at inns: 13 gold online, 6240 minutes. */
+const trip = (i, extra = {}) => ({ i, to: [260, 150], o: [200, 150], sp: 1, inn: 1, ship: 0, w: JOURNEY_WAYS.fast, ...extra });
+const heldMinutes = (home) => heldOf(home.held.heldClock)?.minutes ?? 0;
+
+test('home journeys: a journey from the cell the relay told is paid by the judge, and its minutes pass on the held clock (mutants: the minutes onto the held clock)', async (t) => {
+  journeyWorld();
+  t.after(journeyWorldGone);
+  const { player, hello, judge, act, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const base = goldOf(ws.ready());
+  await act(home, ws, 2, 'journey', trip(I1));
+  assert.equal(ws.all('did').at(-1).why, 'again', 'no seat told yet');
+  await seat(home, a, 'world:12,9');
+  const before = heldMinutes(home);
+  await act(home, ws, 3, 'journey', trip(I2));
+  const did = ws.all('did').at(-1);
+  assert.deepEqual([did.ok, did.i, did.own?.c], [true, I2, -13]);
+  assert.equal(goldOf(JSON.parse(home.held.save)), base - 13);
+  const moved = heldMinutes(home) - before;
+  assert.ok(moved >= 6240 && moved <= 6241, `the held clock moved ${moved}`);
+  assert.equal(heldOf(JSON.parse(home.held.save).held).minutes, heldMinutes(home), 'and the save keeps it');
+  assert.deepEqual(judge.asks, ['boot', 'journey']);
+});
+
+test("home journeys: an origin outside the told cell is refused, past the Bay too, and nothing moves (mutants: journey from the page's position)", async (t) => {
+  journeyWorld();
+  t.after(journeyWorldGone);
+  const { player, hello, act, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  const before = home.held.save;
+  const minutes = heldMinutes(home);
+  await seat(home, a, 'world:-3,4');
+  await act(home, ws, 2, 'journey', trip(I1, { o: [200, 150] }));
+  assert.deepEqual([ws.all('did').at(-1).ok, ws.all('did').at(-1).why], [false, 'You must be there to do that.']);
+  assert.equal(home.held.save, before, 'nothing kept');
+  assert.equal(heldMinutes(home), minutes, 'no minutes passed');
+  await act(home, ws, 3, 'journey', trip(I2, { o: [-40, 70] }));
+  assert.equal(ws.all('did').at(-1).ok, true, 'from inside the cell past the Bay');
+});
+
+test('home journeys: a seat left while the judge runs makes the journey ask again, and nothing moves (mutants: seat changed mid-ask)', async (t) => {
+  journeyWorld();
+  t.after(journeyWorldGone);
+  const { player, hello, judge, act, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  await seat(home, a, 'world:12,9');
+  const before = home.held.save;
+  const minutes = heldMinutes(home);
+  let release = () => {};
+  judge.hold = new Promise((r) => {
+    release = r;
+  });
+  const acting = act(home, ws, 2, 'journey', trip(I1));
+  await ticks();
+  await seat(home, a, 'world:13,9');
+  judge.hold = null;
+  release();
+  await acting;
+  const did = ws.all('did').at(-1);
+  assert.deepEqual([did.n, did.i, did.ok, did.why], [2, I1, false, 'again']);
+  assert.equal(home.held.save, before, 'nothing kept');
+  assert.equal(heldMinutes(home), minutes);
+});
+
+test("home journeys: a wagon rider rides free on its leader's journey in its party within the hold, and pays out of it or past it (mutants: the wagon rider's party check)", async (t) => {
+  journeyWorld();
+  t.after(journeyWorldGone);
+  const { env, player, hello, act, seat } = await stood({ judged: true });
+  const members = /** @type {string[]} */ ([]);
+  const room = { _acct: async () => ({ party: 'p' }), _myParty: async () => [{ members }] };
+  env.ROOMS = {
+    idFromName: (/** @type {string} */ n) => n,
+    get: () => ({ fetch: (/** @type {Request} */ req) => journeyHubInternal(room, new URL(req.url).pathname, req) }),
+  };
+  const lead = await player('Aldric');
+  const ride = await player('Brenna');
+  const L = await hello(lead);
+  const R = await hello(ride);
+  await seat(L.home, lead, 'world:12,9');
+  await seat(R.home, ride, 'world:12,9');
+  const riderGold = () => goldOf(JSON.parse(R.home.held.save));
+  const base = riderGold();
+  await act(L.home, L.ws, 2, 'journey', trip(I1, { rd: 1 }));
+  assert.equal(L.ws.all('did').at(-1).ok, true);
+  // out of the party: the rider pays the map's fare
+  members.push(R.home.held.player);
+  await act(R.home, R.ws, 2, 'journey', trip(I1, { w: JOURNEY_WAYS.rider, rp: 1 }));
+  assert.deepEqual([R.ws.all('did').at(-1).ok, riderGold()], [true, base - 13], "the page's word is struck");
+  // in it: free
+  members.push(L.home.held.player);
+  await act(R.home, R.ws, 3, 'journey', trip(I2, { w: JOURNEY_WAYS.rider }));
+  assert.deepEqual([R.ws.all('did').at(-1).ok, riderGold()], [true, base - 13], 'the leader vouched');
+  // past the hold: the word lapsed
+  skew += JOURNEY_RIDE_MS + 1000;
+  await act(R.home, R.ws, 4, 'journey', trip('00000000000000c3', { w: JOURNEY_WAYS.rider }));
+  assert.deepEqual([R.ws.all('did').at(-1).ok, riderGold()], [true, base - 26]);
+});

@@ -26,6 +26,8 @@ import { heldWaitMs } from './heldWaits.js';
 import { ownMinutes } from './worldTick.js';
 
 /** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any }} ActAnswer */
+/** A money act's page half, handed the home's gold change (null for none).
+ *  @typedef {((gold: { c?: number, p?: number } | null) => any) | null} ActHalf */
 
 /** Why a raise would be refused now: no character yet, or a gate shut on the page's clock. One the held clock shuts is
  *  still asked: the home keeps its uses for the next raise. */
@@ -61,6 +63,8 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     shipSell: () => null,
     decorPay: () => null,
     decorBack: () => null,
+    // the fare is the judge's, from the seat the home read: the page's window checked its own purse already
+    journey: () => null,
   })
 );
 
@@ -172,16 +176,16 @@ const against = (g) => ({ ...(g.c ? { c: -g.c } : {}), ...(g.p ? { p: -g.p } : {
 
 /**
  * A money act's yes made the page's. Its gold is the home's numbered change (`own`), which the session places as it
- * comes. The page's half (its own rule, or the window's `half`) runs on the wallet the judge saw, with that change
- * taken back off while it runs; then what the half moved is put back, so only the home's change stands. Then the
- * server's fields land. @param {any} entity @param {string} k @param {any} a @param {any} r @param {(() => any) | null} half
+ * comes. The page's half (its own rule, or the window's `half`, handed that change) runs on the wallet the judge saw,
+ * with that change taken back off while it runs; then what the half moved is put back, so only the home's change
+ * stands. Then the server's fields land. @param {any} entity @param {string} k @param {any} a @param {any} r @param {ActHalf} half
  */
 function lined(entity, k, a, r, half) {
   const g = r.own && goldIn(r.own) ? r.own : null;
   const placed = !!g && Number.isSafeInteger(g.n) && Number.isSafeInteger(home?.ca) && home.ca >= g.n;
   if (placed) tried(`${k}'s gold`, () => placeChange(entity, against(g)));
   const before = countGold(entity);
-  const mine = tried(`${k}'s rule`, () => (half ? half() : runActRule(entity, k, a)));
+  const mine = tried(`${k}'s rule`, () => (half ? half(g) : runActRule(entity, k, a)));
   const moved = countGold(entity);
   const fix = { c: (placed ? (g.c ?? 0) : 0) - (moved.c - before.c), p: (placed ? (g.p ?? 0) : 0) - (moved.p - before.p) };
   if (fix.c || fix.p) tried(`${k}'s gold`, () => placeChange(entity, { ...(fix.c ? { c: fix.c } : {}), ...(fix.p ? { p: fix.p } : {}) }));
@@ -199,7 +203,7 @@ function lined(entity, k, a, r, half) {
  * is said on the HUD's line when the window that asked has closed (`shown` false). A late one goes to `onLate`,
  * which answers true when the window that asked still stands and shows it; else it is said on the HUD's line.
  * @param {any} entity @param {string} k @param {any} a @param {(() => boolean) | null} [shown]
- * @param {((out: ActAnswer) => boolean) | null} [onLate] @param {(() => any) | null} [half] a money act's page half
+ * @param {((out: ActAnswer) => boolean) | null} [onLate] @param {ActHalf} [half] a money act's page half
  * @returns {(r: any, late: boolean) => ActAnswer}
  */
 export function actSettle(entity, k, a, shown = null, onLate = null, half = null) {
@@ -217,7 +221,7 @@ export function actSettle(entity, k, a, shown = null, onLate = null, half = null
  * while one waits, a timed-out one too. A money act has its own id, never taken for another with the same arguments.
  * `half` is the page's half its window runs on a yes. `shown` and `onLate` let the asking window say it (actSettle).
  * @param {any} entity @param {string} k @param {any} [a] @returns {Promise<ActAnswer>}
- * @param {{ shown?: (() => boolean) | null, onLate?: ((out: ActAnswer) => boolean) | null, half?: (() => any) | null }} [o]
+ * @param {{ shown?: (() => boolean) | null, onLate?: ((out: ActAnswer) => boolean) | null, half?: ActHalf }} [o]
  */
 export function doAct(entity, k, a = {}, { shown = null, onLate = null, half = null } = {}) {
   const session = home && !home.lost ? home : null;
