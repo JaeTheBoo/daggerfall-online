@@ -4839,6 +4839,11 @@
   "tr": "ee77fc0b0308",
   "by": "claude-in-session"
  },
+ "realm.act.asking": {
+  "en": "e2f9c946efcd",
+  "tr": "2f0902ea8320",
+  "by": "claude-in-session"
+ },
  "realm.act.away": {
   "en": "035049fe75d6",
   "tr": "f17fc49072f9",
@@ -4874,9 +4879,24 @@
   "tr": "01aab1b3648a",
   "by": "claude-in-session"
  },
+ "realm.act.one": {
+  "en": "a2a6e46d22fe",
+  "tr": "7d20ec6e4af9",
+  "by": "claude-in-session"
+ },
+ "realm.act.partly": {
+  "en": "9cc308ea0671",
+  "tr": "1e0c7c2d1f52",
+  "by": "claude-in-session"
+ },
  "realm.act.refused": {
   "en": "f508e48d0bce",
   "tr": "e5a28e4997b7",
+  "by": "claude-in-session"
+ },
+ "realm.act.waiting": {
+  "en": "29e29dbcdca8",
+  "tr": "caac64e6378c",
   "by": "claude-in-session"
  },
  "realm.home.inLine": {
