@@ -481,6 +481,14 @@ on:
       - "src/poi/poiImage.js"
       - "server/src/staffFeedLaw.js"
       - "src/ui/touch/touchDevice.js"
+      - "src/net/realm/birthClass.js"
+      - "src/net/realm/stockClassTable.js"
+      - "src/net/realm/saveOwners.js"
+      - "src/systems/customClass.js"
+      - "src/systems/oblivionLeveling.js"
+      - "src/net/realm/vaultWire.js"
+      - "src/net/realm/birthMakeup.js"
+      - "src/systems/ownPowers.js"
   workflow_dispatch:
 
 permissions:
