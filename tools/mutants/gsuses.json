@@ -605,8 +605,8 @@
   {
     "name": "GSUSES-swing-bank-unspent",
     "file": "src/net/refereeUses.js",
-    "old": "  if (bank.n < 1) return false;",
-    "new": "",
+    "old": "  const got = Math.max(0, Math.min(Math.floor(bank.n), Math.floor(want)));",
+    "new": "  const got = Math.max(0, Math.floor(want));",
     "tests": [
       "test/server/gameserver_seatevents.test.js",
       "test/server/refereecredit.test.js"
@@ -615,8 +615,8 @@
   {
     "name": "GSUSES-swing-bank-never-refills",
     "file": "src/net/refereeUses.js",
-    "old": "  bank.n = Math.min(SWING_CREDIT_BANK, bank.n + Math.max(0, now - bank.at) / 1000 / SWING_FLOOR_S);",
-    "new": "  bank.n = Math.min(SWING_CREDIT_BANK, bank.n);",
+    "old": "  bank.n = Math.min(cap, bank.n + Math.max(0, now - bank.at) / 1000 / floorS);",
+    "new": "  bank.n = Math.min(cap, bank.n);",
     "tests": [
       "test/server/gameserver_seatevents.test.js",
       "test/server/refereecredit.test.js"
@@ -831,18 +831,9 @@
   },
   {
     "name": "GSUSES-referee-credit-unpaced",
-    "file": "src/net/refereeUses.js",
-    "old": "  if (!takeSwingCredit(bank, now)) return null;",
-    "new": "  takeSwingCredit(bank, now);",
-    "tests": [
-      "test/server/refereecredit.test.js"
-    ]
-  },
-  {
-    "name": "GSUSES-referee-targets-unbounded",
-    "file": "src/net/refereeUses.js",
-    "old": "    if (credits.size >= CREDIT_TARGETS_MAX) credits.delete(/** @type {string} */ (credits.keys().next().value));",
-    "new": "",
+    "file": "server/src/refereeCredit.js",
+    "old": "  if (!takeSwingCredit(bank, now, floorOfLook(room._looks?.get?.(a.id)))) return false;",
+    "new": "  takeSwingCredit(bank, now, floorOfLook(room._looks?.get?.(a.id)));",
     "tests": [
       "test/server/refereecredit.test.js"
     ]
@@ -850,8 +841,8 @@
   {
     "name": "GSUSES-referee-use-unmarked",
     "file": "server/src/refereeCredit.js",
-    "old": "{ ci, k: 'use', u, r: 1 }",
-    "new": "{ ci, k: 'use', u }",
+    "old": "{ ci, k: 'use', u: creditUses(cr), r: 1, m, c: cr }",
+    "new": "{ ci, k: 'use', u: creditUses(cr), m, c: cr }",
     "tests": [
       "test/server/refereecredit.test.js"
     ]
@@ -1432,6 +1423,259 @@
     "new": "      // a socket being closed is read no more, though its client never answers the close\n      if (ws.readyState > ws.CLOSING) return undefined;",
     "tests": [
       "test/server/gameserver_hello.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-referee-single-floor-for-pair",
+    "file": "server/src/refereeCredit.js",
+    "old": "  return pairedHands(hand(SIEGE_HAND_SLOTS[0]), hand(SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "new": "  return SWING_FLOOR_S;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-referee-pair-floor-for-one",
+    "file": "server/src/refereeCredit.js",
+    "old": "  return pairedHands(hand(SIEGE_HAND_SLOTS[0]), hand(SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "new": "  return SWING_PAIR_FLOOR_S;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-referee-hands-any-item",
+    "file": "server/src/refereeCredit.js",
+    "old": "(look?.items ?? []).find((/** @type {any} */ i) => i?.group === 'Weapons' && i.equipSlot === slot)?.templateIndex ?? -1;",
+    "new": "(look?.items ?? []).find((/** @type {any} */ i) => i.equipSlot === slot)?.templateIndex ?? -1;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-paired-hands-one",
+    "file": "src/net/refereeUses.js",
+    "old": "export const pairedHands = (right, left) => (right === -1) === (left === -1);",
+    "new": "export const pairedHands = (right, left) => right !== -1 && left !== -1;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-referee-credit-no-level",
+    "file": "server/src/refereeCredit.js",
+    "old": "due.push([blowSkillOf(r, w) ?? -1, Math.min(LEVEL_MAX, Math.max(0, Math.trunc(Number(lv) || 0)))]);",
+    "new": "due.push([blowSkillOf(r, w) ?? -1, 0]);",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-referee-unsent-time",
+    "file": "server/src/refereeCredit.js",
+    "old": "  const m = Date.now();",
+    "new": "  const m = 0;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-target-level-unsigned",
+    "file": "server/src/refereeCredit.js",
+    "old": "  Number.isSafeInteger(att?.cl) && att.cl >= 1 ? att.cl : Math.max(0, Math.trunc(Number(lv) || 0));",
+    "new": "  Math.max(0, Math.trunc(Number(lv) || 0));",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-arena-level-renown",
+    "file": "src/net/arena/arenaBrain.js",
+    "old": "  return !p ? 0 : Number.isSafeInteger(p.cl) && p.cl >= 1 ? p.cl : p.lv;",
+    "new": "  return !p ? 0 : p.lv;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-duel-level-none",
+    "file": "src/net/duel/duelRef.js",
+    "old": "why: res.why, lv: them.f.lv };",
+    "new": "why: res.why, lv: 0 };",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-dragon-level",
+    "file": "server/src/dragonFights.js",
+    "old": "export const DRAGON_CHALLENGE_LEVEL = 24;",
+    "new": "export const DRAGON_CHALLENGE_LEVEL = 1;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-swings-unnamed",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (got > 0) seat.events.sw++;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-seat-swings-kept",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  e.sw = 0;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-seat-undrawn",
+    "file": "src/net/realm/ownUses.js",
+    "old": "  const got = sw > 0 ? drawSwingCredits(t.swing, m, sw, SWING_PAIR_FLOOR_S, HOME_SWING_BANK) : 0;",
+    "new": "  const got = sw;",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-relay-undrawn",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    const got = drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK);",
+    "new": "    const got = ev.c.length;",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-relay-unweighed",
+    "file": "src/net/realm/ownUses.js",
+    "old": "        const n = weighed(own, t, skill, lv, m);",
+    "new": "        const n = 1;",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-time-ahead",
+    "file": "src/net/realm/ownUses.js",
+    "old": "  const m = Math.min(ev.m, nowMs);",
+    "new": "  const m = ev.m;",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-shrinks-all",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    const k = got < sw && SWING_IDS.has(Number(s)) ? Math.floor((n * got) / sw) : n;",
+    "new": "    const k = got < sw ? Math.floor((n * got) / sw) : n;",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-mastery-unread",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    masteredSkills: own.skills.ma ?? [],",
+    "new": "    masteredSkills: [],",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-challenge-unread",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    _skillChallenge: { tier: challengeTier({ level: lv }), at: m },",
+    "new": "    _skillChallenge: { tier: challengeTier({ level: 99 }), at: m },",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-spam-fresh",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    _skillSpam: t.spam,",
+    "new": "    _skillSpam: {},",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-home-tally-trusted",
+    "file": "src/net/realm/ownUses.js",
+    "old": "  if (record(t) && record(t.swing) && finite(t.swing.n) && finite(t.swing.at) && record(t.spam) && Array.isArray(t.frac)) return t;",
+    "new": "  if (record(t)) return t;",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-own-mastery-unshifted",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  for (const s of after.skills.ma ?? []) if (!(before.skills.ma ?? []).includes(s)) ma.add(s);",
+    "new": "",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-own-uses-undrawn",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "    for (const [s, n] of Object.entries(ownUsesOf(own, ev, nowMs))) {",
+    "new": "    for (const [s, n] of Object.entries(ev.u)) {",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-marks-credit-skill",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "CREDIT_SKILLS.has(x[0])",
+    "new": "Number.isSafeInteger(x[0])",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-marks-credit-time",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  ev.m !== undefined &&",
+    "new": "",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-marks-credits-unbounded",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  ev.c.length <= REFEREE_CREDITS_MAX &&",
+    "new": "",
+    "tests": [
+      "test/net/ownuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-marks-relay-untimed",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "((ev.n === undefined && ev.r !== 1) || !whole(ev.m))",
+    "new": "(ev.n === undefined || !whole(ev.m))",
+    "tests": [
+      "test/net/ownuses.test.js",
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-marks-swings-anyone",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (ev.sw !== undefined && (ev.n === undefined || !whole(ev.sw, SWINGS_MAX) || ev.sw < 1)) return false;",
+    "new": "",
+    "tests": [
+      "test/net/ownuses.test.js"
     ]
   }
 ]
