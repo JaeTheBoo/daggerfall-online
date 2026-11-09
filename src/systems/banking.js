@@ -338,7 +338,7 @@ export function purchaseHouse(accounts, houses, regionIndex, house, player, {
   // letters too, so gate and payment agree again. Coins-only remains
   // right for deposit/withdraw, which move physical gold.
   const purse = player.totalGold?.() ?? player.gold();
-  const bank = accounts[goldRegion(accounts, regionIndex, online)];   // EMPIRE-ACCOUNT: online, the Empire's account pays
+  const bank = accounts[regionIndex];   // offline only: the region's own account pays
   const account = bank.accountGold;
   if (amount > purse + account) return { result: TRANSACTION_RESULT.NOT_ENOUGH_GOLD, amount };
   bank.accountGold -= player.deductGold(amount);
