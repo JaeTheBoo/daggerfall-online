@@ -2485,12 +2485,12 @@ export class OnlineSession {
     this._ws = ws;
     this.status = 'connecting';
     this._tokenRetry = false;   // DOOR-TOKEN: this socket's own hello says whether it waits on one again
+    this.gpOk = false;   // a new socket's relay may be an older one, which closes the socket on the pass's ask
     // AUDIT (the pre-merge audit, OWN1 O2): a new socket has no relay's word yet - the own lane waits for ITS welcome.
     // `ownOk` stood from the last socket's, and `status` reads 'open' at the socket's open, before the welcome: a
     // reconnect to a relay rolled back behind the lane sent its own stream (every ~200 ms, unasked) into a relay that
     // closes on it - the socket terminal, the player offline (AUDIT RENOWN1 WIRE-3's law, the renown order's)
     this.ownOk = false;
-    this.gpOk = false;   // and the pass's ask waits for it too: an older relay closes the socket on one
     this._bind(ws);
   }
 
