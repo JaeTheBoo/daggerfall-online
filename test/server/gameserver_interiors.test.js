@@ -78,7 +78,9 @@ test('interiors: a house stands with its furniture, whatever a client says of it
   shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn }));
   shadow.step(50);
   const before = pieces();
-  shadow.push(readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn, h: true }));
+  const claim = readInputBatch({ f: [], p: house.enter[0], anchor: true, o: house.interior.turn, home: true });
+  assert.ok(claim, 'a word the wire ignores, so the batch stands');
+  shadow.push(claim);
   shadow.step(100);
   assert.equal(pieces(), before, 'saying it is a home takes nothing out');
 });
