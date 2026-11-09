@@ -239,9 +239,9 @@ export function weaponRollWithGear(roll, attacker, weapon, target, rolls) {
 }
 /** The share of the last rolled blow that was the weapon's own (1 with no gear), and back to 1 - read once per blow. */
 export function takeWeaponWearShare() {
-  const s = _wearShare;
+  const share = _wearShare;
   _wearShare = 1;
-  return s;
+  return share;
 }
 /** The weapon's rolled damage through every registered modifier, in
  *  registration order. */
