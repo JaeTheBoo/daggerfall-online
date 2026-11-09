@@ -1,16 +1,10 @@
 // A served room's calm foes on the page. The game server rolls a seat's language check (game-server/src/seatSenses.js)
 // and a foe it talked down stands calm for everyone: its record says so (`pc`), and the puppet stands down with it
 // until a record says otherwise. The seat that talked it down hears it on the HUD, as the page's own check says it.
-import { t, getLocalizedEnemyName } from '../systems/textManager.js';
-import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
-import { SKILL_NAMES } from '../systems/skills.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 
-/** The HUD line for a foe of kind `mobileType` talked down with language skill `lang`. */
-export function calmLine(/** @type {number} */ mobileType, /** @type {number} */ lang) {
-  const foe = getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? t('gs.calm.foe', 'The enemy'));
-  return t('gs.calm.line', '{foe} is pacified by your {skill} skill.', { foe, skill: SKILL_NAMES[lang] ?? '' });
-}
+// The line is the page's own check's, kept with it so the HUD's reach stays clear of the wire.
+export { calmLine } from './hostCombat.js';
 
 /**
  * A record that the dungeon accepted from the lane `from`, on the puppet `foe` it lands on: a layout foe's, a surplus

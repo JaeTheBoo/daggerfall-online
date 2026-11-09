@@ -239,7 +239,8 @@ export async function dragonWord(room, ws, a, m, now) {
   await sayAll(room, id, f, dragonBrain.dragonResume(f, now), now);
   const own = room._siegeSocketOf(a.sub)?.[0] === ws;
   const pose = a.pose && !a.pose.dd && own ? frameOf(f, a.pose) : null;
-  if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0) await creditDragonBlow(room, a, m.r, now, DRAGON_CHALLENGE_LEVEL);
+  if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0)
+    await creditDragonBlow(room, a, m.r, now, DRAGON_CHALLENGE_LEVEL);
   if (f.fell && !f.said) {
     await fall(room, id, f, now);
     return;
