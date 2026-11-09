@@ -93,7 +93,7 @@ function carriesOf(/** @type {any} */ seat, /** @type {Map<string, any> | null} 
  */
 export function openSeatEvents(seat, onEvent, store = null) {
   const carry = onEvent && seat.ci ? carriesOf(seat, store) : null;
-  seat.events = carry ? { onEvent, uses: new Map(), at: new Map(), sentMs: -Infinity, carry, tally: carry.tally, held: new Map(), joined: false, out: null, declined: new Set() } : null;
+  seat.events = carry ? { onEvent, uses: new Map(), at: new Map(), sw: 0, sentMs: -Infinity, carry, tally: carry.tally, held: new Map(), joined: false, out: null, declined: new Set() } : null;
 }
 
 /** The seat earns no credit for `why`: said once a seat, and never refused. */
@@ -125,20 +125,25 @@ const weighedAt = (/** @type {any} */ e, /** @type {number} */ skill) => [Math.m
 /**
  * `n` uses of skill `skill` by the seat, weighed as the page weighs them: a pupil's factor below 100, and past 100
  * the foe's challenge and the spam counter, or the ground covered for a `movement` use. `nowMs` is the server's clock.
+ * Answers the whole uses it counted now.
  */
 export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n = 1, movement = false, nowMs = performance.now()) {
   const e = seat?.events;
-  if (!e || !(n > 0)) return;
-  if (seat.sheetFrom !== 'record' && !seat.left) return hold(e, skill, n, movement);
-  if (!counting(seat, e)) return;
+  if (!e || !(n > 0)) return 0;
+  if (seat.sheetFrom !== 'record' && !seat.left) {
+    hold(e, skill, n, movement);
+    return 0;
+  }
+  if (!counting(seat, e)) return 0;
   // A use gathered at another value or mastery goes first, so each event says what its uses were weighed at.
   const at = weighedAt(e, skill);
   const was = e.at.get(skill);
   if (was && (was[0] !== at[0] || was[1] !== at[1])) sendUses(seat, nowMs, true);
   const whole = skillUseGain(e.tally, skill, n, movement, nowMs);
-  if (!(whole > 0)) return;
+  if (!(whole > 0)) return 0;
   e.uses.set(skill, (e.uses.get(skill) ?? 0) + whole);
   e.at.set(skill, at);
+  return whole;
 }
 
 /** The copy a note's tier is read off, one for every note. */
@@ -165,14 +170,15 @@ export function noteChallenge(/** @type {any} */ seat, /** @type {any} */ f, now
  * A blow or a loose the server took: the weapon's skill, Hand-to-Hand with none, and Critical Strike. The seat earns one
  * credit a SWING_FLOOR_S across all its foes, melee and bow alike, two banked; past it the blow lands and earns none.
  * The hits of a swing that reaches several foes come in one step, and the page counts that swing once: so does this.
+ * A swing that counted a use is one of the batch's `sw`, the credits the home draws from its own bank.
  */
 export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon, nowMs = performance.now()) {
   const c = seat?.events?.carry;
   if (!c || c.swungAt === nowMs) return;
   c.swungAt = nowMs;
   if (!takeSwingCredit(c.swing, nowMs)) return decline(seat, 'swings past the swing floor');
-  tallyUse(seat, attackSkillOf(weapon), 1, false, nowMs);
-  tallyUse(seat, SKILLS.CriticalStrike, 1, false, nowMs);
+  const got = tallyUse(seat, attackSkillOf(weapon), 1, false, nowMs) + tallyUse(seat, SKILLS.CriticalStrike, 1, false, nowMs);
+  if (got > 0) seat.events.sw++;
 }
 
 /** Whether foe `f` faces away from the seat's body, by the page's test (enemyMotor.js isBackFacing). */
@@ -246,11 +252,14 @@ export function sendUses(/** @type {any} */ seat, /** @type {number} */ nowMs, n
     const at = e.at.get(skill);
     if (at) w[skill] = at;
   }
+  const sw = e.sw;
   e.uses.clear();
   e.at.clear();
+  e.sw = 0;
   e.sentMs = nowMs;
-  // The wall clock, shared by every thread: the home folds a seat's last uses by it once a newer seat read the record.
-  e.onEvent({ ci: seat.ci, k: 'use', u, w, n: seat.nonce, m: Date.now() });
+  // The wall clock, shared by every thread: the home folds a seat's last uses by it once a newer seat read the record,
+  // and draws the batch's swings from the character's bank on it.
+  e.onEvent({ ci: seat.ci, k: 'use', u, w, n: seat.nonce, m: Date.now(), ...(sw > 0 ? { sw } : {}) });
 }
 
 /**

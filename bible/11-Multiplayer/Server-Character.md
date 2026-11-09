@@ -321,8 +321,8 @@ uses its referees counted, and the pupil state it verified.
 | Event | When it goes | What makes it |
 | --- | --- | --- |
 | `loot { gold }` or `loot { item }` | at once | each take the room grants (`lootEventOf`) |
-| `use { u, w, n, m }` | at most once a second for a seat, and when it leaves | the skill uses below: `u` the count for each skill, `w` the value and mastery it was weighed at, `n` the seat's nonce and `m` the time it went |
-| `use { u, r }` | from the relay, a second after a believed blow | the blows the relay's referees believed, marked `r` 1 (The relay's referees) |
+| `use { u, w, n, m, sw }` | at most once a second for a seat, and when it leaves | the skill uses below: `u` the count for each skill, `w` the value and mastery it was weighed at, `n` the seat's nonce, `m` the time it went, and `sw` the swings that counted |
+| `use { u, r, m, c }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level (The relay's referees) |
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, each time it answers the game server's ask for the seat | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
@@ -353,6 +353,11 @@ its own jumps the same way. A loose earns only from the record's own bow, on a r
 only within its piece's condition. Under `GS_VITALS=enforce` a seat out of the fight earns none. Each refusal is
 logged once a seat: `uses: <name> in <room> earned no credit for <why>`.
 
+**The home's bank.** Each seat and each relay room paces a striker on its own, so the home paces them all again
+(`src/net/realm/ownUses.js`). It keeps one bank of `HOME_SWING_BANK` swing credits a character, refilled at one a
+`SWING_PAIR_FLOOR_S` on each batch's send time, held to the home's clock. A seat's batch draws its swings (`sw`), and
+its swing skills shrink to what the bank gave. A relay batch draws one a credit and drops the rest.
+
 **Before the record.** A seat whose record has not stood yet holds its uses, by skill. When its record stands, the
 seat joins and its held uses are weighed on the record. A seat that leaves first sends none of them. A seat whose read
 was refused stands on the stock sheet, so it holds its uses and no foe rolls its language.
@@ -376,8 +381,10 @@ profiles again only when its seats, their owed levels or the relay's word change
 
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
-credit from its target's bucket, as a seat's swing takes one from its own. A room gathers the uses by character and
-hands them to each home a second later, marked `r` 1. They are not weighed, and a spell earns none.
+credit from one bucket a striker across all its targets, refilled at a pair's floor when its look holds a weapon in
+each hand or none. A room gathers the credits by character, each with its target's level, and hands them to each home
+once a `REFEREE_SEND_MS`, marked `r` 1. The home weighs each credit as the page's `skillUseGain` does: whole below
+100, and past 100 by its target's level against the copy's value and mastery. A spell earns none.
 
 **What a use does.** The home adds it to the copy's uses. Nothing on the server raises a skill yet: the page still
 raises its own, and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
@@ -580,6 +587,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   another key, over other fields, or past its time names nothing.
 - `server/src/refereeCredit.js` and `src/net/refereeUses.js` - the uses the relay's referees count, and the swing
   credit both servers take.
+- `src/net/realm/ownUses.js` - the home's swing bank and its weighing of the relay's credits.
 - `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, its bound and `lootEventOf`.
 - `game-server/src/laneFeed.js` - `createLaneFeed`, the homes' feed's engine: a lane for each character, its mark,
   the stores it asks for, what it sends again, and the bound that drops none owed.
@@ -606,7 +614,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
 - `test/net/ownseats.test.js` - a use's marks, a join, a leave and a pupil state, and two seats in two rooms.
 - `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, and the game server's asker.
-- `test/server/refereecredit.test.js` - the referees' credits by target, a room's gathering, and a duel's strike.
+- `test/server/refereecredit.test.js` - one bucket a striker across its targets, a pair's floor, the targets' levels,
+  a room's gathering, and a duel's strike.
+- `test/net/ownuses.test.js` - the home's bank across seats and the relay, and a credit weighed as the page weighs a
+  use.
 - `test/scenes/gsdoorsave.test.js` - a page entering a served dungeon asks a checkpoint, and a building none.
 - `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
   the door's answer, and the feed off.
@@ -650,9 +661,13 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **Held uses** are weighed on the record when it stands, at its values then. A seat that leaves first loses them.
 - **A saved Comprehend Languages** counts only as far as the record's own book casts one. One from a scroll, a potion
   or a mate since the save counts at the book's chance and rounds, or not at all when the book has none.
-- **The relay's referees** test reach on the pages' poses with no wall between, and credit a striker by target, so
-  blows at two targets earn twice. A miss never reaches them and counts nothing, where the page counts a swing hit or
-  miss.
+- **The relay's referees** test reach on the pages' poses with no wall between. A miss never reaches them and counts
+  nothing, where the page counts a swing hit or miss.
+- **A relay credit** takes no pupil's factor below 100, and past 100 the home's spam counter stands apart from a
+  seat's. Where the relay holds no character level for a struck player (a siege, the arena's player bouts), the
+  Renown level its token signed stands in.
+- **The home's bank** refills at a pair's floor for every character, a quarter faster than one weapon allows: a seat
+  and a relay room do not share which hands they saw.
 - **A foe's first contact** is its first detection of the seat it hunts. A detecting foe's ear is asked once a game
   minute for each seat, where the page asks it each frame while its foe detects its player.
 - **A kill** is counted only. Renown for it stays with the account service.

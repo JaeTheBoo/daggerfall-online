@@ -353,6 +353,16 @@ export function aiAt(a, now) {
 
 /** The fighter's health as the law holds it. */
 const hpOf = (st, id) => boutFighter(st.b, id);
+/**
+ * The level fighter `id` of the bout teaches at: a foe's own, or a player's character level its token signed (`cl`),
+ * else the Renown level its token signed. 0 for none.
+ */
+export function boutLevelOf(st, id) {
+  const foe = st.ai.find((x) => x.id === id);
+  if (foe) return foe.level;
+  const p = st.f.find((x) => x.id === id);
+  return !p ? 0 : Number.isSafeInteger(p.cl) && p.cl >= 1 ? p.cl : p.lv;
+}
 /** The `hp` word: every fighter's health. */
 export function hpWord(st) {
   return {

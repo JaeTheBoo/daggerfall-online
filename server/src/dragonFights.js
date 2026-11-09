@@ -6,6 +6,9 @@
 // index.js holds the few hooks that call in here; the state rides the room under `_dg`.
 import { DRAGON_SEAM } from '../../src/net/bossSeam.js';
 import { creditBlow } from './refereeCredit.js';
+
+/** The level the dragon teaches at: the Dwarven Dragon's row (characters/dwarvenDragon.js DWARVEN_DRAGON_ROW, pinned equal). */
+export const DRAGON_CHALLENGE_LEVEL = 24;
 import * as dragonBrain from '../../src/net/dragon/dragonBrain.js';
 import {
   dragonHolds,
@@ -237,7 +240,7 @@ export async function dragonWord(room, ws, a, m, now) {
   const own = room._siegeSocketOf(a.sub)?.[0] === ws;
   const pose = a.pose && !a.pose.dd && own ? frameOf(f, a.pose) : null;
   // the dragon's blow names no weapon: a melee one counts Critical Strike alone, a shaft Archery too (refereeCredit.js)
-  if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0) creditBlow(room, a, `dragon:${id}`, m.r, null, now);
+  if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0) creditBlow(room, a, m.r, null, now, DRAGON_CHALLENGE_LEVEL);
   if (f.fell && !f.said) {
     await fall(room, id, f, now);
     return;

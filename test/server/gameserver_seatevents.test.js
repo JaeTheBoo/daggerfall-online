@@ -208,6 +208,24 @@ test('seat events: a seat earns one swing credit a SWING_FLOOR_S across all its 
   assert.deepEqual(logs, ['uses: Ann in dungeon:m1 earned no credit for swings past the swing floor']);
 });
 
+test("seat events: a batch names its swings that counted a use, the credits its home draws, and the next batch starts again", () => {
+  const got = [];
+  const { seat } = seated(got);
+  const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
+  const t0 = 60_000;
+  tallySwing(seat, sword, t0);
+  tallySwing(seat, sword, t0 + 1);
+  tallySwing(seat, sword, t0 + 2);
+  tallyDodge(seat, t0 + 3);
+  sendUses(seat, t0 + 4, true);
+  assert.equal(got.length, 1);
+  assert.equal(got[0].sw, SWING_CREDIT_BANK, 'the two the bank gave, not the third');
+  assert.ok(ownEventValid(got[0]));
+  tallyDodge(seat, t0 + 5);
+  sendUses(seat, t0 + 6, true);
+  assert.equal(got[1].sw, undefined, 'a batch with no swing names none');
+});
+
 test("seat events: a swing whose hits reach three foes in one step counts once, as the page counts it; the next step's swing counts again", () => {
   const { seat } = seated();
   const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
