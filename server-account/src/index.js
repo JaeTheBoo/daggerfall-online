@@ -391,6 +391,8 @@ import {
 import { gsSeat, GS_SEAT_PATH, GS_SEAT_STATUS } from './gsSeat.js';
 import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
+import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
+import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
 import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
 import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
@@ -1078,6 +1080,14 @@ const service = {
         if (!bytes) return no('too-large', 413, origin);
         const taken = await takeGsGrants(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GRANT_SIG_HEADER));
         return json(taken, 'error' in taken ? (GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400) : 202, origin);
+      }
+      // The game server's read of the chapter sheet for its judge (gsChapters.js): proven by its signature, never a session.
+      if (path === GS_CHAPTERS_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_CHAPTERS_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsChapterSheet(ctx, env, new Uint8Array(bytes), request.headers.get(GS_CHAPTERS_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_CHAPTERS_STATUS[/** @type {keyof typeof GS_CHAPTERS_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key

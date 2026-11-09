@@ -799,8 +799,14 @@ export async function regionStrengths(/** @type {any} */ db, /** @type {number} 
  * 'chapters-closed'.
  * @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} env
  */
-export async function chapterSheet({ db, nowS }, player, env) {
+export async function chapterSheet(ctx, player, env) {
   if (!chaptersOpenFor(player, env)) return { error: 'chapters-closed' };
+  return chapterSheetRead(ctx, env);
+}
+
+/** The sheet itself, for a reader the switch already let in: a page's session, or the game server's judge
+ *  (gsChapters.js). @param {{ db: any, nowS: number }} ctx @param {any} env */
+export async function chapterSheetRead({ db, nowS }, env) {
   await settleChaptersDue(db, nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK), env?.CHAPTERS_OPEN);
   const n = seasonNumberAt(nowS, seasonZeroOf(env?.SEASON_ZERO_WEEK));
   // PRIMARY-FOLD (bible/11-Multiplayer/Scale-Arc.md THE PLAN PAST 1,000): the sheet's reads in one trip - the regions'

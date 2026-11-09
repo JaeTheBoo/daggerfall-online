@@ -206,7 +206,7 @@ test('STAFF-PANEL5-FREEZE: ONE GATE - A MODDED CLIENT that ignores the freeze sc
     const want = { error: 'frozen', until, reason: 'botting in Daggerfall' };
     // the doors that take no game session at all: a stranger's, the self-proving, and the public reads answered before one
     // PIN MOVED (SHOP): the shop's doors are self-proving, as Patreon's - a sealed ticket or Stripe's signature, never a session
-    const selfProving = new Set([...OPEN_ROUTES, ...PATREON_OPEN_ROUTES, ...SAFE_OPEN_ROUTES, ...SHOP_OPEN_ROUTES, '/v1/auth/register', '/v1/pubkey', '/v1/relaykey', '/v1/mod/grant-feed', '/v1/gs/grant', '/v1/mod/reaction-feed', '/v1/mod/hidden-seen', '/v1/homes/yards', '/v1/homes/yards/cells', '/v1/seats/sieges/live',
+    const selfProving = new Set([...OPEN_ROUTES, ...PATREON_OPEN_ROUTES, ...SAFE_OPEN_ROUTES, ...SHOP_OPEN_ROUTES, '/v1/auth/register', '/v1/pubkey', '/v1/relaykey', '/v1/mod/grant-feed', '/v1/gs/grant', '/v1/gs/chapters', '/v1/mod/reaction-feed', '/v1/mod/hidden-seen', '/v1/homes/yards', '/v1/homes/yards/cells', '/v1/seats/sieges/live',
       ...VAULT_PATHS, VAULT_FALL_PATH]);   // the vault's doors: a character home's, behind the service's key
     const shut = [...ROUTES].filter((r) => !r.startsWith('/v1/staff/') && !selfProving.has(r) && !FREEZE_ALLOWED.includes(r));
     assert.ok(shut.length > 100, `every game door (${shut.length})`);

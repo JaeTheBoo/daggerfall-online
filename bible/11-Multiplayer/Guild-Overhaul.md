@@ -42,6 +42,11 @@ Stores, Arms, Shop and Settings. The arrow keys walk the pages. Each Members row
 from the account's play beat (`guildMemberOnline`, `guildSeenText`); a member is online while their last beat is within
 `PLAY_GRACE_S`. A hidden staff member reads as last seen when they hid.
 
+**Patronage** (`Chapters-Arc.md`). A guild that wins a chapter's patronage hangs its banners at the chapter's halls, and
+its members pay the Thriving price for training and spells there. The judge checks that price by the chapter sheet the
+game server reads (`src/systems/chapterAct.js`). Until the home names the player's guild, it takes the band's price or
+the patron member's at a patron's chapter.
+
 ## Rules
 
 - A guild can change its name for a price; the vault's use is granted and revoked by the leader; arms are chosen and

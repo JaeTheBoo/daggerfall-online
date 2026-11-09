@@ -62,6 +62,20 @@ one event, weighted by what its members did (`CHAPTER_EVENT_EFFECTS`): Calm, Sch
 (`/v1/chapters/patron`). At the Season's opening Turning the highest bid is spent and the rest go home
 (`patronWinnerOf`). The patron's banners hang at the chapter's halls and its members pay the Thriving price.
 
+**The judge checks the price** (`src/systems/chapterAct.js`, `game-server/src/chapterPull.js`). A hall's training and
+spells cost its chapter's factor (`chapterHallFactor`: band, doctrine, patron). The page prices by its own sheet and
+sends that factor as `f`. The game server reads the same sheet at start and every `CHAPTER_PULL_MS` (5 minutes), off
+the room tick, through a door signed with its grant key (`/v1/gs/chapters`, `src/net/gsChaptersLaw.js`). It posts each
+read to every judge thread, and a thread started again gets the last read first. The judge finds the hall by the
+seat's place: the hall's faction and the seat's region, any of 0..70. An `f` that is not that hall's factor is refused,
+and the player opens the window again. A shut hall refuses. A thread with no sheet yet answers `sheet`; the page asks
+again. The page's own run keeps its own `f`.
+
+**What the judge takes.** With the Chapters shut it takes DFU's price; while they are a developer's alone, DFU's or the
+sheet's. Until the home names the player's guild, a patron's chapter takes the band's price or the patron member's. A
+failed read keeps the last sheet; a thread can lag a Turning by one read. Each read costs one signed request per game
+server and one copy of the sheet per thread; each act, one lookup.
+
 **The living world shows it.** The hall's roll names the seat holders; the hall's people and the town's talk follow the
 band and the Season (`src/net/chapterEvents.js` `chapterSeasonLines`).
 
@@ -93,6 +107,8 @@ halls change with their chapter's Strength. Offline keeps DFU's law; its parity 
 - `src/net/npcRollTracker.js` - the client's Roll layer and claims
 - `src/net/npcHallBook.js` - halls reported
 - `src/net/chapterSheet.js` - the sheet held by the playing tab
+- `src/systems/chapterAct.js`, `game-server/src/chapterPull.js`, `server-account/src/gsChapters.js` - the judge's sheet
+- `test/server/pr7b_chaptersheet.test.js` - the judge's sheet, its door and its price check
 - `src/net/chapterEvents.js` - the Season's words and choices
 - `test/net/` `chap*.test.js`, `audit_chap*.test.js` - each slice and audit
 

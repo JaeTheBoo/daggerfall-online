@@ -225,7 +225,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         }
       : null;
   const passKey = process.env.GS_PASS_KEY || null;
-  const judge = await judgeFromEnv(process.env);
+  const judge = await judgeFromEnv(process.env, { url: setup.accountUrl });
   const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, workers, setup, enforce, foes, vitals, onGrant, onEvent: homes.on ? homes.push : null, passKey });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;

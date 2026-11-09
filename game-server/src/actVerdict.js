@@ -27,6 +27,7 @@ import { curseSpells } from '../../src/systems/spell/spellActs.js';
 import { setShopSky } from '../../src/systems/spell/spellPrices.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { judgePlacesSetup } from './judgePlaces.js';
+import { setChapterSheet } from '../../src/systems/chapterAct.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
@@ -127,6 +128,14 @@ export async function judgeSetup({ arena2 = null } = {}) {
   setShopSky(() => skyClassicMinutes(Date.now()));
   const places = judgePlacesSetup({ arena2 });
   return { spellsByIndex, places };
+}
+
+/** What the main thread tells every thread besides its acts (actPool.js post), by name: the chapter sheet. */
+const POSTS = Object.freeze({ chapters: setChapterSheet });
+
+/** A post from the main thread, held where the rules read it; a name this build does not know is let go. @param {string} name @param {unknown} value */
+export function judgePost(name, value) {
+  if (Object.hasOwn(POSTS, name)) POSTS[/** @type {keyof typeof POSTS} */ (name)](value);
 }
 
 /** A boot's answer: every server field, the book as the server keeps it. With no spell records the book is left out. @param {any} entity @param {Map<number, any>|null} spellsByIndex */

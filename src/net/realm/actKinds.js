@@ -272,10 +272,12 @@ export const ACT_NOT_KEPT = Object.freeze([
   'unkept',
   'unlanded',
   'again',
+  'sheet',
 ]);
 /** Of those, the ones the page asks again on its own, after a backoff: they can change by the next ask. A frame, a save
- *  or a size the home refused is refused again, and the save goes whole with each ask. */
-export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded', 'again']);
+ *  or a size the home refused is refused again, and the save goes whole with each ask. `sheet` is a judge's thread that
+ *  has held no chapter sheet yet (systems/chapterAct.js). */
+export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge', 'unlanded', 'again', 'sheet']);
 /** The page's mark on its acts: the home answers an act again only to the page that asked it. */
 export const ACT_MARK_RE = /^[0-9a-f]{16}$/;
 /** How long the home waits for the judge before it refuses the act. */

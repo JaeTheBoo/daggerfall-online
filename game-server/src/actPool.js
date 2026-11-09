@@ -23,6 +23,8 @@ export function createActPool({ count, arena2 = null, queueMax = ACT_QUEUE_MAX, 
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, ready: false, job: null, timer: null, bornAt: 0, wait: 0, respawn: null, fault: null }));
   /** The acts waiting, oldest first. */
   const queue = [];
+  /** What every thread is told besides its acts, the last of each name: a thread started again hears it first. */
+  const told = new Map();
   const loaded = new Set();
   let allLoaded = () => {};
   const ready = new Promise((resolve) => {
@@ -59,6 +61,8 @@ export function createActPool({ count, arena2 = null, queueMax = ACT_QUEUE_MAX, 
     if (closing) return;
     const w = new Worker(worker, { workerData: { arena2 } });
     Object.assign(slot, { worker: w, ready: false, fault: null, bornAt: performance.now() });
+    // queued until the thread listens, so it holds them before it says it is ready and takes an act
+    for (const [post, value] of told) w.postMessage({ post, value });
     w.on('message', (m) => {
       if (slot.worker !== w) return;
       if (m?.ready) {
@@ -120,6 +124,14 @@ export function createActPool({ count, arena2 = null, queueMax = ACT_QUEUE_MAX, 
         queue.push(job);
         pump();
       });
+    },
+    /**
+     * Tells every thread `value` under `post` (actWorker.js), and every thread started after: the chapter sheet. A
+     * thread takes it between acts, never during one. @param {string} post @param {unknown} value
+     */
+    post(post, value) {
+      told.set(post, value);
+      for (const slot of slots) slot.worker?.postMessage({ post, value });
     },
     /** Every waiting and running act answered busy, and the threads ended. */
     close() {

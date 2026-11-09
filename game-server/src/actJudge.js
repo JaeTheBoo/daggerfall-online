@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX } from '../../src/net/realm/actKinds.js';
 import { createActPool, BUSY } from './actPool.js';
+import { chapterPullFromEnv } from './chapterPull.js';
 
 /** The one address the judge listens on: its key is all that stands before it. */
 export const JUDGE_HOST = '127.0.0.1';
@@ -103,6 +104,8 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
     port: at.port,
     /** Settles once every thread has loaded the rules and the game's files. */
     ready: pool.ready,
+    /** Tells every thread, and every thread started after, `value` under `post` (actPool.js): the chapter sheet. */
+    post: pool.post,
     close: async () => {
       const closed = new Promise((resolve) => server.close(() => resolve(undefined)));
       server.closeAllConnections();
@@ -131,10 +134,20 @@ export function judgeWorkersFromEnv(raw) {
 /**
  * The judge the environment asks for, started, or null when GS_JUDGE_KEY is unset: on GS_JUDGE_PORT, with
  * GS_JUDGE_WORKERS threads reading the game's files at ARENA2_PATH. A key, port or count that is wrong stops the start.
- * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void }} [options]
+ * With the account service's `url`, its threads hold the chapter sheet read from there (chapterPull.js).
+ * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void, url?: string | null }} [options]
  */
-export async function judgeFromEnv(env, { log = console.log } = {}) {
+export async function judgeFromEnv(env, { log = console.log, url = null } = {}) {
   const key = env.GS_JUDGE_KEY ?? '';
   if (key === '') return null;
-  return createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log });
+  const judge = await createActJudge({ key, port: judgePortFromEnv(env.GS_JUDGE_PORT), workers: judgeWorkersFromEnv(env.GS_JUDGE_WORKERS), arena2: env.ARENA2_PATH || null, log });
+  const chapters = url ? await chapterPullFromEnv(env, { url, log, post: (wire) => judge.post('chapters', wire) }) : null;
+  if (!chapters) return judge;
+  return {
+    ...judge,
+    close: async () => {
+      chapters.close();
+      await judge.close();
+    },
+  };
 }

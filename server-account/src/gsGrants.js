@@ -51,7 +51,7 @@ export const gsGrantsOn = (/** @type {any} */ env) => String(env?.GS_GRANT_PUBLI
 
 let keyFor = { raw: '', key: /** @type {CryptoKey|null} */ (null) };
 /** The game server's public half, GS_GRANT_PUBLIC_KEY (base64url raw), imported once per value. */
-async function grantKeyOf(/** @type {any} */ env, /** @type {SubtleCrypto} */ subtle) {
+export async function grantKeyOf(/** @type {any} */ env, /** @type {SubtleCrypto} */ subtle) {
   const raw = String(env.GS_GRANT_PUBLIC_KEY ?? '');
   if (!raw) return null;
   if (keyFor.raw !== raw) keyFor = { raw, key: await importPublicKeyB64(raw, { subtle }) };
