@@ -393,7 +393,10 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
     book.swap(1);
     book.confirmSort(true);
     assert.deepEqual(names(me), ['Frost Kiss', 'Arc Bolt'], 'and so are the swap and the sort');
-    book._editAct({ x: 0, m: 'Held' });
+    // the sort closed that book: an open one holds the edit and says so at once
+    const editing = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
+    editing._editAct({ x: 0, m: 'Held' });
+    assert.deepEqual([editing.top, editing._noteRows], ['note', [bookWaitText()]], 'an edit is held at once, in the book\'s own words');
     assert.equal(asked.length, 1, 'and an edit is not asked');
     answer();
     assert.equal((await bought).ok, true);

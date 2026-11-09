@@ -44,6 +44,8 @@ test('book hold: while a book act waits online, the enhanced book holds a delete
     form.onsubmit({ preventDefault() {} });
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(asked.length, 1, 'nor is an edit asked');
+    // the book holds it in its own words: the realm's one-act refusal never reaches the notice
+    assert.ok(host.textContent.includes(bookWaitText()) && !host.textContent.includes('your last change'), 'and the book says why');
     assert.deepEqual(spells.map((s) => s.name), ['Spell 0', 'Spell 1', 'Spell 2'], 'and no entry renamed');
     answer();
     await edit;
