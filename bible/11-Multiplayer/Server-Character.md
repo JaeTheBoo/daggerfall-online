@@ -42,14 +42,13 @@ minute and tells the page. The character's clock has no ceiling yet, so journeys
 move it on the page's word. The page moves a told clock only forward, and a told world minute is the lowest its next
 saves stamp (`src/systems/serverFields.js`).
 
-**The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts the
+**The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts
 game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
-night, raise and training read it, and no act stamps the raise or training mark yet. A checkout that finds none
-starts one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none.
-The home keeps its own against any the page sends, and tells the page. It counts the time at the hello, at each
-checkpoint and when a socket closes. It counts no time from before a restart, nor from after the last checkpoint
-when it lets go.
+night, raise and training read it. No act stamps the raise or training mark yet. A checkout that finds none starts
+one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none. The home
+keeps its own against any the page sends, and tells the page. It counts time at the hello, at each checkpoint and
+when a socket closes, but none from before a restart, nor from after the last checkpoint when it lets go.
 
 **A night.** `night`: `restNightAt`, the end of the last night slept on the character's clock (`stampNight`). The
 home takes a later stamp, no later than the character's clock, once 600 live seconds have passed on the held clock
