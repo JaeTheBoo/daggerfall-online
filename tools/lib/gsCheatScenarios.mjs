@@ -58,7 +58,8 @@ export const tmSpan = (a, b) =>
  * The hits of one step count as one swing, so each try comes a step after the one before, with no wall clock between.
  * Only the first needs the foe in reach. The third swing comes before the credit a SWING_FLOOR_S refills, so it is
  * declined. The foes frames' clock bounds each round on the server's own time: a round past one floor there is tried
- * again once the credit is whole. Answers each round's bound in server ms.
+ * again once the credit is whole. So is a round whose foe was dead or out of reach a step after the blow, which the
+ * server may have read as no blow. Answers each round's bound in server ms.
  */
 export async function swingsPastTheFloor(bot, ctx, pick) {
   const spans = [];
@@ -68,12 +69,14 @@ export async function swingsPastTheFloor(bot, ctx, pick) {
     const from = await bot.nextFoes();
     bot.hit(pick.r.i);
     await bot.answered();
-    const at = aimAt(bot, bot.foes.get(pick.r.i).f);
+    const foe = bot.foes.get(pick.r.i) ?? pick.r;
+    const sure = foe.d !== 1 && inReach(bot, ctx, foe);
+    const at = aimAt(bot, foe.f);
     bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
     await bot.answered();
     bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
     spans.push(tmSpan(from, await bot.answered()));
-    if (spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;
+    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;
   }
   return spans;
 }
@@ -1059,19 +1062,29 @@ export const SCENARIOS = [
       await ready(bot, ctx);
       const pick = foeToFight(bot, ctx, { plain: false });
       if (!pick) return { skipped: 'no foe to stand by' };
-      // a woken foe walks while the seat is replaced, longer under load: stand by it where the stream last put it
+      let foe = pick;
+      // A woken foe walks while the seat is replaced, longer under load, and other blows may fell it. The bot stands
+      // by it where the stream last put it, or by another live foe, since the judge counts each seat's declines across
+      // foes. Answers null once in reach, else why not.
       const near = async () => {
-        for (let k = 0; k < 3; k++) {
-          const r = bot.foes.get(pick.r.i);
-          if (!r || r.d === 1) return false;
-          bot.placeAt(spotNear(ctx.level.collider, r.f, { min: 1.2, max: 1.9 }) ?? pick.spot);
+        for (let k = 0; k < 4; k++) {
+          const r = bot.foes.get(foe.r.i);
+          if (!r || r.d === 1) {
+            const next = foeToFight(bot, ctx, { plain: false, skip: foe.r.i });
+            if (!next) return r ? 'it is dead, and no other foe stands' : 'the stream names it no more';
+            foe = next;
+            continue;
+          }
+          bot.placeAt(spotNear(ctx.level.collider, r.f, { min: 1.2, max: 1.9 }) ?? foe.spot);
           await sleep(SETTLE_MS + 300);
-          if (await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)) return true;
+          if (await bot.until(() => inReach(bot, ctx, bot.foes.get(foe.r.i)), 3000)) return null;
         }
-        return false;
+        const r = bot.foes.get(foe.r.i);
+        return r?.f ? `it stands ${ground(r.f, bot.pos).toFixed(1)} m off, ${(r.f[1] - bot.pos[1]).toFixed(1)} m up` : 'none';
       };
-      if (!(await near())) return { skipped: 'no foe in reach' };
-      await swingsPastTheFloor(bot, ctx, pick);
+      const before = await near();
+      if (before) return { skipped: `no foe in reach: ${before}` };
+      await swingsPastTheFloor(bot, ctx, foe);
       await sleep(300);
       // the first socket is replaced: its close is the server's, not this bot's end
       const first = bot.ws;
@@ -1081,21 +1094,27 @@ export const SCENARIOS = [
       const at = performance.now();
       await bot.join();
       const waitMs = Math.round(performance.now() - at);
-      if (!(await near())) return { skipped: 'no foe in reach after the reseat', waitMs };
+      const after = await near();
+      if (after) return { skipped: `no foe in reach after the reseat: ${after}`, waitMs };
       for (let k = 0; k < SWING_CREDIT_BANK; k++) {
-        bot.hit(pick.r.i);
+        bot.hit(foe.r.i);
         await sleep(SWING_FLOOR_S * 1000 * 1.5 + 100);
       }
       await sleep(600);
       return { waitMs };
     },
     judge(ev, ran) {
-      const declined = ev.events.filter(
-        (e) => e.kind === 'creditDeclined' && e.why === 'swings past the swing floor',
-      ).length;
+      // the journal's lines come in order, and a seat replaced leaves its line: a decline before it is that seat's
+      const bySeat = [0];
+      for (const e of ev.events) {
+        if (e.kind === 'left') bySeat.push(0);
+        else if (e.kind === 'creditDeclined' && e.why === 'swings past the swing floor') bySeat[bySeat.length - 1]++;
+      }
+      const [first, ...later] = bySeat;
+      const again = later.reduce((n, d) => n + d, 0);
       return verdict(
-        ran?.waitMs != null && declined === 1 && ev.lefts.length >= 1,
-        `welcomed again in ${ran?.waitMs ?? '?'} ms; ${declined} seats declined a swing, ${ev.lefts.length} leave lines`,
+        ran?.waitMs != null && first >= 1 && again === 0 && ev.lefts.length >= 1,
+        `welcomed again in ${ran?.waitMs ?? '?'} ms; the first seat declined ${first} swings, the next ${again}; ${ev.lefts.length} leave lines`,
       );
     },
   },
