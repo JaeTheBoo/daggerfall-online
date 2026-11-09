@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openSeatEvents, tallyUse, tallySwing, tallyMotion, tallyBackstab, seatBehind, noteChallenge, sendUses } from '../../game-server/src/seatEvents.js';
 import { mentorSeats, KIN_ASK_MS } from '../../game-server/src/seatKin.js';
+import { GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { senseSeat, realmMinute } from '../../game-server/src/seatSenses.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
@@ -17,9 +18,9 @@ import { MovementShadow } from '../../game-server/src/shadow.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { SKILLS, SKILL_COUNT, tallySkill, tallyMovementSkill, levelUpSkillSum } from '../../src/systems/skills.js';
-import { backstabCounts, tongueUses } from '../../src/systems/skillUses.js';
+import { backstabCounts, tongueUses, JUMP_FLOOR_S } from '../../src/systems/skillUses.js';
 import { noteSkillChallenge } from '../../src/systems/skillSoftcap.js';
-import { refreshPupil, pupilMentorLevel, MENTOR_NEAR_METRES } from '../../src/systems/mentorMode.js';
+import { refreshPupil, refreshMentor, pupilMentorLevel, MENTOR_NEAR_METRES } from '../../src/systems/mentorMode.js';
 import { calculateEnemyPacification, enemyLanguageSkill } from '../../src/combat/formulas.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { makeEnemyEntity } from '../../src/characters/enemy/enemyEntity.js';
@@ -29,8 +30,8 @@ import { backstabChanceOf, tryLanguagePacification } from '../../src/scenes/host
 import { calmPuppet, calmLine } from '../../src/scenes/gsCalm.js';
 import { readInputBatch, readGsCalm, GS_SKILL_IDS, GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
-import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
-import { PlayerMotor } from '../../src/player/motor.js';
+import { CLASSIC_MINUTES_PER_SECOND, tickPlayerMinutes } from '../../src/systems/worldTick.js';
+import { PlayerMotor, JUMP_SPEED, GRAVITY } from '../../src/player/motor.js';
 
 const CI = `r${'d'.repeat(20)}`;
 const ROOM = 'dungeon:4242';
@@ -108,12 +109,12 @@ function owing(level, climbed = 0) {
   sheet.startingLevelUpSkillSum = levelUpSkillSum(sheet) - climbed;
   return sheet;
 }
-/** The relay as a stub: each seat's near accounts that `party` holds, and every ask it heard in `asked`. */
+/** The relay as a stub: one hub party `party`; a seat in it keeps the named accounts it holds, and every ask is in `asked`. */
 function relayOf(party) {
   const asked = [];
   const ask = async (asks) => {
     asked.push(asks);
-    return new Map(asks.map((k) => [k.ci, new Set(k.near.map(([s]) => s).filter((s) => party.has(s)))]));
+    return new Map(asks.map((k) => [k.ci, new Set(party.has(k.s) ? k.near.map(([s]) => s).filter((s) => party.has(s)) : [])]));
   };
   return { ask, asked };
 }
@@ -164,14 +165,14 @@ test("pupil: below 100 a seat trains at the page's pupil factor beside a mentor 
   assert.deepEqual(relay.asked[1].map((k) => [k.s, k.near]), [['acct-ann', []]], 'and the relay hears so, for the home');
 });
 
-test('pupil: no factor from a mentor outside the party, past 150 m, with only a claimed level, or with no relay to ask', async () => {
+test('pupil: no factor from a mentor outside the party, with only a claimed level, or with no relay to ask; past 150 m in the same room it counts', async () => {
   const pupil = seatAt([0, 0, 0], { sheet: owing(3) }).seat;
   const mentor = seatAt([20, 0, 0], { sheet: owing(5, 300), account: 'acct-ben', ci: BEN }).seat;
-  const players = () =>
-    new Map([
-      [pupil.account, pupil],
-      [mentor.account, mentor],
-    ]);
+  const room = new Map([
+    [pupil.account, pupil],
+    [mentor.account, mentor],
+  ]);
+  const players = () => room;
   mentorSeats(players(), null, 0);
   assert.equal(pupil.events.tally._pupil, null, 'no relay to ask');
   const stranger = relayOf(new Set(['acct-ann']));
@@ -182,10 +183,11 @@ test('pupil: no factor from a mentor outside the party, past 150 m, with only a 
   const party = relayOf(new Set(['acct-ann', 'acct-ben']));
   mentor.shadow.motor.pos = [MENTOR_NEAR_METRES + 1, 0, 0];
   mentorSeats(players(), party.ask, 3000);
+  assert.equal(party.asked.length, 0, 'the same seats, so no ask before KIN_ASK_MS, near or far');
+  mentorSeats(players(), party.ask, 1000 + KIN_ASK_MS);
   await settle();
-  mentorSeats(players(), party.ask, 4000);
-  assert.equal(pupil.events.tally._pupil, null, 'past 150 m');
-  mentor.shadow.motor.pos = [20, 0, 0];
+  mentorSeats(players(), party.ask, 2000 + KIN_ASK_MS);
+  assert.deepEqual(pupil.events.tally._pupil, { mentor: raisePriceLevel(mentor.sheet) }, "past 150 m: a dungeon is the page's bound, as the room is here");
   mentor.sheet = owing(5);
   mentor.level = 40;
   mentorSeats(players(), party.ask, 5000);
@@ -225,6 +227,32 @@ test('pupil: a seat asks the relay again when its partners change and each KIN_A
   assert.equal(relay.asked.length, 2, 'asked again for a party left meanwhile');
   const table = new RoomTable({ kin: relay.ask });
   assert.equal(table.join('dungeon:m2', pupil).kin, relay.ask, "each room the table stands asks its relay");
+});
+
+test("pupil: in a room of 40 seats a party at its two ends finds itself, a seat naming at most GS_KIN_NEAR_MAX and asking at most GS_KIN_ASKS_MAX a step; a step with nothing changed lays nothing again", async () => {
+  const room = new Map();
+  for (let n = 0; n < 40; n++) {
+    const sheet = n === 39 ? owing(5, 300) : owing(3);
+    const seat = seatAt([n, 0, 0], { sheet, account: `acct-${n}`, ci: `r${String(n).padStart(20, '0')}` }).seat;
+    room.set(seat.account, seat);
+  }
+  const relay = relayOf(new Set(['acct-0', 'acct-39']));
+  mentorSeats(room, relay.ask, 0);
+  mentorSeats(room, relay.ask, 1000);
+  assert.deepEqual(relay.asked.map((a) => a.length), [GS_KIN_ASKS_MAX, 40 - GS_KIN_ASKS_MAX], 'each seat once, a capped batch a step');
+  assert.ok(relay.asked.flat().every((k) => k.near.length <= GS_KIN_NEAR_MAX));
+  await settle();
+  mentorSeats(room, relay.ask, 2000);
+  const pupil = room.get('acct-0').events;
+  assert.deepEqual(pupil.tally._pupil, { mentor: raisePriceLevel(room.get('acct-39').sheet) }, 'its mentor named it, so it shares the mentor\'s party');
+  assert.equal(room.get('acct-1').events.tally._pupil, null, 'a stranger beside it does not');
+  const laidOn = pupil.partners;
+  mentorSeats(room, relay.ask, 3000);
+  assert.equal(pupil.partners, laidOn, 'nothing changed: nothing laid again');
+  assert.equal(relay.asked.length, 2, 'and nothing asked');
+  room.delete('acct-39');
+  mentorSeats(room, relay.ask, 4000);
+  assert.equal(pupil.tally._pupil, null, 'the mentor left the room');
 });
 
 test('past 100: a mastered combat skill trains only against a challenging foe, damped by the spam counter, as the page weighs it', () => {
@@ -300,33 +328,42 @@ test('past 100: a movement skill counts the ground the replayed body covered, as
   assert.equal(used(seat, SKILLS.Swimming), page.skillUses[SKILLS.Swimming]);
 });
 
-test('jump: below 100 each jump the replay sees counts one Jumping, the page\'s rule in a dungeon (its time scale is one)', () => {
+test("jump: a jump the replay sees counts one Jumping at the page's jump pace - 5 told in 5 steps count the bank of two - and one each JUMP_FLOOR_S after, as the page's own tick counts", () => {
   const seat = seatWith();
   const page = pagePlayer();
+  const tick = (dt) => tickPlayerMinutes({ entity: page, classicMinutes: 0, dt, sinks: { drainFatigue() {}, restoreFatigue() {} }, activity: { jumped: true }, rolls: () => 0.5 });
   for (let i = 0; i < 5; i++) {
     tallyMotion(seat, { jumped: true, odometer: { h: 0, v: 0 } }, 1 / 60);
-    tallyMovementSkill(page, SKILLS.Jumping);
+    tick(1 / 60);
   }
-  assert.equal(used(seat, SKILLS.Jumping), 5);
+  assert.equal(used(seat, SKILLS.Jumping), 2, 'what the bucket allows');
+  assert.equal(used(seat, SKILLS.Jumping), page.skillUses[SKILLS.Jumping], 'and the page counts its own the same');
+  for (let i = 0; i < 9; i++) {
+    tallyMotion(seat, { jumped: true, odometer: { h: 0, v: 0 } }, JUMP_FLOOR_S);
+    tick(JUMP_FLOOR_S);
+  }
+  assert.equal(used(seat, SKILLS.Jumping), 11, 'a jump each flat air time counts each');
   assert.equal(used(seat, SKILLS.Jumping), page.skillUses[SKILLS.Jumping]);
+  assert.equal(JUMP_FLOOR_S, Math.round(((2 * JUMP_SPEED) / GRAVITY) * 100) / 100, "a flat jump's air time");
 });
 
 /** A hostile foe at the origin that does not see a seat `dist` away, its ear walled off unless `hears`. */
 function unseenFoe({ dist = 10, met = false, hears = false } = {}) {
   const ai = { isHostile: true, inSight: false, feet: [0, 0, 0], centreOffset: 0.9, height: 1.8, spawnDistanceType: 0, playerInside: true, _dist: dist, collider: { raycast: () => (hears ? Infinity : 0.1) } };
-  return { i: 2, t: ORC, entity: { careerIndex: 99 }, ai, ...(met ? { met: [CI] } : {}) };
+  return { i: 2, t: ORC, entity: { careerIndex: 99 }, ai, ...(met ? { met: new Set([CI]) } : {}) };
 }
 const bodyOf = (seat, dist = 10) => ({ seat, feet: [0, 0, dist], height: 1.8 });
 const evenMinute = 1_000_000;
 
 test('stealth: once a game minute a seat, a slow mover on even minutes only, a fast mover only before the foe has met it', () => {
-  const room = { key: ROOM };
+  const room = { key: ROOM, rolls: () => 0 };
   const { seat } = seatAt([0, 0, 10]);
   seat.shadow.motor.movingLessThanHalfSpeed = true;
   const f = unseenFoe();
   senseSeat(room, f, bodyOf(seat), evenMinute, 0);
   senseSeat(room, f, bodyOf(seat), evenMinute, 1);
-  assert.equal(used(seat, SKILLS.Stealth), 1, 'once in the minute');
+  senseSeat(room, unseenFoe(), bodyOf(seat), evenMinute, 1);
+  assert.equal(used(seat, SKILLS.Stealth), 1, 'once in the minute, across its foes');
   senseSeat(room, f, bodyOf(seat), evenMinute + 1, 2);
   assert.equal(used(seat, SKILLS.Stealth), 1, 'a slow mover\'s odd minute');
   senseSeat(room, f, bodyOf(seat), evenMinute + 2, 3);
@@ -339,29 +376,111 @@ test('stealth: once a game minute a seat, a slow mover on even minutes only, a f
   assert.equal(used(seat, SKILLS.Stealth), 3, 'a fast mover a foe has met is seen outright');
 });
 
-test('stealth: none out of stealth reach or out of the spawn band, none while seen, none from a calm foe, none while a foe that met the seat hears it', () => {
-  const room = { key: ROOM };
+test('stealth: none out of stealth reach or out of the spawn band, none while seen, none from a calm foe, none while a foe that detects the seat hears it', () => {
+  const room = { key: ROOM, rolls: () => 0.99 };
   const { seat } = seatAt([0, 0, 10]);
   seat.shadow.motor.movingLessThanHalfSpeed = true;
   const beyond = unseenFoe({ dist: STEALTH_MAX_DISTANCE + 0.1 });
   senseSeat(room, beyond, bodyOf(seat, 20), evenMinute, 0);
-  assert.equal(beyond.band, true, 'in the spawn band, but past stealth reach');
+  assert.equal(beyond.sense.get(CI).band, true, 'in the spawn band, but past stealth reach');
   const far = unseenFoe({ dist: 10 });
   senseSeat(room, far, { seat, feet: [0, 0, 400], height: 1.8 }, evenMinute, 0);
-  assert.equal(far.band, false, 'out of the spawn band');
+  assert.equal(far.sense.get(CI).band, false, 'out of the spawn band');
   const seen = unseenFoe();
   seen.ai.inSight = true;
   senseSeat(room, seen, bodyOf(seat), evenMinute, 0);
   const calm = unseenFoe();
   calm.ai.isHostile = false;
   senseSeat(room, calm, bodyOf(seat), evenMinute, 0);
-  senseSeat(room, unseenFoe({ met: true, hears: true }), bodyOf(seat), evenMinute, 0);
-  assert.equal(used(seat, SKILLS.Stealth), 0);
-  senseSeat(room, unseenFoe({ met: true, hears: false }), bodyOf(seat), evenMinute, 0);
-  assert.equal(used(seat, SKILLS.Stealth), 1, 'met, but walled off from its ear');
-  const none = { key: ROOM };
+  const heard = unseenFoe({ hears: true });
+  heard.ai.inSight = true;
+  senseSeat(room, heard, bodyOf(seat), evenMinute, 0);
+  heard.ai.inSight = false;
+  senseSeat(room, heard, bodyOf(seat), evenMinute, 1);
+  assert.equal(used(seat, SKILLS.Stealth), 0, 'out of sight, but in the ear of a foe that detects the seat');
   const plain = { ci: null, events: null, shadow: seat.shadow };
-  senseSeat(none, unseenFoe(), bodyOf(plain), evenMinute, 0);
+  senseSeat({ key: ROOM }, unseenFoe(), bodyOf(plain), evenMinute, 0);
+});
+
+test("stealth: a foe asks its ear only while it detects the seat, as the page's does - a foe that met the seat and lost it checks again, and its Stealth roll on the room's dice decides whether it detects it", () => {
+  const { seat } = seatAt([0, 0, 10]);
+  seat.shadow.motor.movingLessThanHalfSpeed = true;
+  const lost = unseenFoe({ met: true, hears: true });
+  senseSeat({ key: ROOM, rolls: () => 0.99 }, lost, bodyOf(seat), evenMinute, 0);
+  assert.equal(used(seat, SKILLS.Stealth), 1, 'a met foe that lost the sneaker: its ear is not asked, the minute counts');
+  assert.equal(lost.sense.get(CI).det, true, 'and a failed roll finds it');
+  senseSeat({ key: ROOM, rolls: () => 0.99 }, lost, bodyOf(seat), evenMinute + 2, 1);
+  assert.equal(used(seat, SKILLS.Stealth), 1, 'found, it is heard: no check the next even minute');
+  const page = Object.create(EnemyAI.prototype);
+  Object.assign(page, { isHostile: true, wouldBeSpawned: true, _dist: 10, _lastStealthMinute: null, _armedTargeting: false, hasEncounteredPlayer: true, detected: false });
+  const senses = { gameMinutes: evenMinute, movingLessThanHalfSpeed: true, sharedStealth: { minute: null }, tallyStealth() {}, playerStealth: 0, rolls: () => 0.99 };
+  assert.equal(page._stealthCheck(senses), lost.sense.get(CI).det, "the page's foe finds it on the same roll");
+  const hid = unseenFoe({ hears: true });
+  const skilled = seatAt([0, 0, 10], { sheet: Object.assign(stockSheet(), { skills: new Array(SKILL_COUNT).fill(100) }), ci: `r${'b'.repeat(20)}` }).seat;
+  skilled.shadow.motor.movingLessThanHalfSpeed = true;
+  senseSeat({ key: ROOM, rolls: () => 0 }, hid, bodyOf(skilled), evenMinute, 0);
+  assert.equal(hid.sense.get(skilled.ci).det, false, 'a roll its Stealth wins keeps it hidden');
+  senseSeat({ key: ROOM, rolls: () => 0 }, hid, bodyOf(skilled), evenMinute + 2, 1);
+  assert.equal(used(skilled, SKILLS.Stealth), 2, 'and hidden, it checks each even minute, its ear unasked');
+});
+
+test("stealth: a foe's ear is asked once a minute for each seat it detects - another seat in the same minute is heard on its own", () => {
+  const f = unseenFoe({ dist: 5 });
+  f.ai.collider = { raycast: (_o, d) => (d[2] > 0 ? Infinity : 0.1) };
+  const heard = seatAt([0, 0, 5]).seat;
+  const walled = seatAt([0, 0, -5], { ci: `r${'b'.repeat(20)}`, account: 'acct-ben' }).seat;
+  for (const seat of [heard, walled]) {
+    seat.shadow.motor.movingLessThanHalfSpeed = true;
+    f.ai.inSight = true;
+    senseSeat({ key: ROOM }, f, { seat, feet: seat.shadow.motor.pos, height: 1.8 }, evenMinute, 0);
+    f.ai.inSight = false;
+    senseSeat({ key: ROOM, rolls: () => 0 }, f, { seat, feet: seat.shadow.motor.pos, height: 1.8 }, evenMinute, 1);
+  }
+  assert.equal(used(heard, SKILLS.Stealth), 0, 'in its ear');
+  assert.equal(used(walled, SKILLS.Stealth), 1, 'walled off from it, the same minute');
+});
+
+test("stealth: the spawn band is kept each step, seen or not, per foe and seat - a seat that came near in sight and stepped back into the gap is still in the band, as on the page", () => {
+  const { seat } = seatAt([0, 0, 15]);
+  seat.shadow.motor.movingLessThanHalfSpeed = true;
+  const f = unseenFoe({ dist: 15, hears: false });
+  f.ai.spawnDistanceType = 1;
+  const at = (z) => ({ seat, feet: [0, 0, z], height: 1.8 });
+  assert.equal(wouldBeSpawnedInClassic(15, 0, false, 1, true), false, 'the gap: past the spawn reach...');
+  assert.equal(wouldBeSpawnedInClassic(15, 0, true, 1, true), true, '...within the despawn reach');
+  f.ai.inSight = true;
+  senseSeat({ key: ROOM }, f, at(5), evenMinute, 0);
+  f.ai.inSight = false;
+  senseSeat({ key: ROOM, rolls: () => 0 }, f, at(15), evenMinute, 1);
+  assert.equal(used(seat, SKILLS.Stealth), 1, 'in the band it entered while seen');
+  const cold = unseenFoe({ dist: 15 });
+  cold.ai.spawnDistanceType = 1;
+  const other = seatAt([0, 0, 15], { ci: `r${'b'.repeat(20)}` }).seat;
+  other.shadow.motor.movingLessThanHalfSpeed = true;
+  senseSeat({ key: ROOM }, cold, { seat: other, feet: [0, 0, 15], height: 1.8 }, evenMinute, 0);
+  assert.equal(used(other, SKILLS.Stealth), 0, 'a foe that never had it in the band: the gap is out');
+});
+
+test("eye: a server foe's brain aims at the hunted seat's own capsule - a crouched seat behind a low wall is not seen, a standing one is - as the page's foe aims at its crouched player", () => {
+  const wall = colliderOfPlace({
+    v: 1,
+    room: ROOM,
+    buckets: [
+      { key: 'floor', tris: [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20] },
+      { key: 'wall', tris: [-5, 0, 2, 5, 0, 2, 5, 1.2, 2, -5, 0, 2, 5, 1.2, 2, -5, 1.2, 2] },
+    ],
+  });
+  const sees = (height, senses = null) => {
+    const ai = new EnemyAI(wall, [0, 0, 0], 0, { liveSpeed: 50, rolls: () => 0.5 });
+    ai.seatHeight = height;
+    ai.update(1 / 20, [0, 0, 4], senses);
+    return ai.inSight;
+  };
+  assert.equal(sees(1.8), true, 'standing: over the wall');
+  assert.equal(sees(0.9), false, 'crouched: behind it');
+  const page = new EnemyAI(wall, [0, 0, 0], 0, { liveSpeed: 50, rolls: () => 0.5 });
+  page.update(1 / 20, [0, 0, 4], { playerHeight: 0.9, gameMinutes: 0, sharedStealth: { minute: null }, playerStealth: 0, rolls: () => 0.5 });
+  assert.equal(page.inSight, false, "the page's foe, its player crouched");
 });
 
 test('stealth: the server\'s minute rule is the page\'s (enemyMotor.js stealthMinute) - its foe\'s _stealthCheck tallies where the server counts', () => {
@@ -434,9 +553,29 @@ test('tongue: a foe\'s first sight of a seat rolls its language once a body and 
   senseSeat(room, angry, bodyOf(seat, 3), evenMinute, 1);
   assert.equal(angry.ai.isHostile, true);
   assert.equal(used(seat, SKILLS.Orcish), 4, 'one roll a body and character: a loss trains 1, once');
-  assert.deepEqual(angry.met, [CI]);
+  assert.deepEqual([...angry.met], [CI]);
   assert.equal(sent.length, 1, 'a loss says nothing');
   assert.equal(room.given, 2);
+});
+
+test("tongue: a foe that finds the seat on a failed Stealth roll meets it then, unseen, as the page's foe meets its player on any detection", () => {
+  const sheet = orcishSheet();
+  const [win] = rollsFor(sheet, true, 1);
+  const room = dice([0.99, win]);
+  const { seat } = seatAt([0, 0, 10], { sheet });
+  seat.shadow.sheathed = true;
+  seat.shadow.motor.movingLessThanHalfSpeed = true;
+  const ai = { isHostile: true, inSight: false, feet: [0, 0, 0], centreOffset: 0.9, height: 1.8, spawnDistanceType: 0, playerInside: true, _dist: 10, collider: { raycast: () => 0.1 } };
+  const f = foeAt({ i: 6, ai });
+  senseSeat(room, f, bodyOf(seat), evenMinute, 0);
+  assert.equal(f.sense.get(CI).det, true, 'the roll failed: found');
+  assert.deepEqual([...f.met], [CI], 'met, unseen');
+  assert.equal(ai.isHostile, false, 'and its language rolled then');
+  assert.deepEqual([used(seat, SKILLS.Stealth), used(seat, SKILLS.Orcish)], [1, 3]);
+  assert.equal(room.given, 2, 'one roll for Stealth, one for the tongue');
+  const hidden = foeAt({ i: 7, ai: { ...ai, isHostile: true } });
+  senseSeat(dice([0]), hidden, bodyOf(seatAt([0, 0, 10], { sheet: Object.assign(orcishSheet(), { skills: new Array(SKILL_COUNT).fill(100) }), ci: `r${'b'.repeat(20)}` }).seat), evenMinute, 0);
+  assert.equal(hidden.met, undefined, 'a roll the Stealth wins meets nothing');
 });
 
 test('tongue: the dice are fresh for each body - a seat that joins again rolls no second time, a risen foe and a rest encounter roll anew - and Comprehend Languages and the hand are read as the page reads them', () => {
@@ -495,7 +634,7 @@ test('tongue: the server\'s check is the page\'s (hostCombat.js tryLanguagePacif
   assert.equal(tongueUses(true, SKILLS.Etiquette), 3);
 });
 
-test('tongue: a foe with no language, or immune, rolls nothing; a counted seat alone takes part', () => {
+test('tongue: a foe with no language, or immune, rolls nothing; every seat with a sheet takes part, but not one on the stock sheet', () => {
   const room = dice([]);
   const { seat, sent } = seatAt([0, 0, 3], { sheet: orcishSheet() });
   const mute = foeAt({ entity: { careerIndex: 99 }, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
@@ -505,7 +644,39 @@ test('tongue: a foe with no language, or immune, rolls nothing; a counted seat a
   senseSeat(room, immune, bodyOf(seat, 3), evenMinute, 0);
   assert.deepEqual(usesOf(seat), {});
   assert.deepEqual(sent, []);
-  assert.deepEqual(mute.met, [CI], 'met all the same');
+  assert.deepEqual([...mute.met], [CI], 'met all the same');
+  const sheet = orcishSheet();
+  const [win] = rollsFor(sheet, true, 1);
+  const wild = dice([win]);
+  const plain = { account: 'acct-cat', name: 'Cat', ci: null, events: null, sheet, sheetFrom: 'claim', send: (m) => sent.push(m), shadow: { motor: { pos: [0, 0, 3] }, sheathed: true } };
+  const f = foeAt({ i: 6, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(wild, f, { seat: plain, feet: [0, 0, 3], height: 1.8 }, evenMinute, 0);
+  assert.equal(f.ai.isHostile, false, 'a seat with no realm character talks a foe down too');
+  assert.deepEqual([...f.met], ['acct-cat'], 'met by its account');
+  const stock = { ...plain, account: 'acct-dan', stock: true };
+  const g = foeAt({ i: 7, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(dice([win]), g, { seat: stock, feet: [0, 0, 3], height: 1.8 }, evenMinute, 0);
+  assert.equal(g.ai.isHostile, true, 'the stock sheet holds no language');
+  assert.equal(g.met, undefined);
+});
+
+test("tongue: a mentor's roll reads its skill and Personality through the mentor overlay its tally holds, as the page's mentored character reads them", () => {
+  const sheet = orcishSheet();
+  sheet.skills[SKILLS.Orcish] = 80;
+  sheet.level = 40;
+  sheet.stats = { ...sheet.stats, personality: 90 };
+  const { seat } = seatAt([0, 0, 3], { sheet });
+  seat.shadow.sheathed = true;
+  const page = Object.assign(stockSheet(), { skills: [...sheet.skills], level: 40, stats: { ...sheet.stats } });
+  refreshMentor(page, [5, 5]);
+  assert.ok(page._mentor, 'the page mentors');
+  seat.events.tally._mentor = page._mentor;
+  const roll = rollsFor(sheet, true, 400).find((r) => !calculateEnemyPacification(page, SKILLS.Orcish, true, r, 0));
+  assert.ok(roll != null, 'a roll the full skill wins and the mentored one loses');
+  const f = foeAt({ i: 8, ai: { isHostile: true, inSight: true, feet: [0, 0, 0] } });
+  senseSeat(dice([roll]), f, bodyOf(seat, 3), evenMinute, 0);
+  assert.equal(f.ai.isHostile, true, 'the mentored roll');
+  assert.equal(sheet._mentor, undefined, 'the sheet the blows roll on is untouched');
 });
 
 test('tongue: the record says a calmed foe is calm, so every page\'s puppet stands down; a woken one fights again', () => {
@@ -669,18 +840,28 @@ test('past 100 through the room\'s own paths: the foe is noted before a blow is 
   const struck = bodySeat([0, 0, 5], {}, [], 'acct-eve');
   spells._harm(struck, f, { effects: [], index: 1 });
   assert.equal(struck.events.tally._skillChallenge?.at, T, 'a foe\'s spell on the seat');
+  const shots = new RoomShots(room);
+  const archer = bodySeat([0, 0, 5], {}, [], 'acct-fay');
+  shots._shotHit({ data: { seat: archer, weapon: createWeapon(LONG_BOW, 0, () => 0.5), fast: false, pull: 1, off: false, summoned: false, drawMs: 500, technique: null, strikes: false } }, 'foe', f);
+  assert.equal(archer.events.tally._skillChallenge?.at, room.nowMs, 'an arrow the seat landed on a foe');
+  const shot = bodySeat([0, 0, 5], {}, [], 'acct-gus');
+  shots._shaftHit({ data: { foe: f, seat: shot, weapon: null, aimed: false } }, 'seat', shot);
+  assert.equal(shot.events.tally._skillChallenge?.at, room.nowMs, "a foe's arrow on the seat");
 });
 
 test('senses through the room\'s own step: the seat a foe hunts trains Stealth once a game minute of the realm\'s clock, and its first sight rolls the language once', () => {
   const f = orcAt(12);
   f.ai.update = function (_dt, feet) {
+    this.aimed = this.seatHeight;
     this._dist = Math.hypot(feet[0] - this.feet[0], feet[1] - this.feet[1], feet[2] - this.feet[2]);
   };
   let wall = 1_800_000_000_000;
   const room = roomOf(f, { wallMs: () => wall });
-  const seat = bodySeat([0, 0, 10], { [SKILLS.Orcish]: 30 });
+  const seat = bodySeat([0, 0, 10], { [SKILLS.Orcish]: 30, [SKILLS.Stealth]: 100 });
+  seat.shadow.motor.height = 0.9;
   const players = new Map([[seat.account, seat]]);
   room.step(1000, players);
+  assert.equal(f.ai.aimed, 0.9, "the brain aims at the crouched seat's capsule");
   room.step(1050, players);
   assert.equal(used(seat, SKILLS.Stealth), 1, 'once in the minute');
   wall += 5000;
@@ -689,6 +870,6 @@ test('senses through the room\'s own step: the seat a foe hunts trains Stealth o
   f.ai.inSight = true;
   room.step(1150, players);
   room.step(1200, players);
-  assert.deepEqual(f.met, [seat.ci], 'its first sight of the seat');
+  assert.deepEqual([...f.met], [seat.ci], 'its first sight of the seat');
   assert.equal(used(seat, SKILLS.Orcish), tongueUses(f.ai.isHostile === false, SKILLS.Orcish), 'its language rolled once');
 });

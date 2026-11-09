@@ -2010,7 +2010,7 @@ export class EnemyAI {
     // with no senses argument, so the live player capsule is cached
     // HERE, with the rest of the per-step senses reads, and read by
     // _targetHeight/_targetCentreOffset and _classicSenses below.
-    this._playerHeight = senses?.playerHeight ?? CAPSULE_HEIGHT;
+    this._playerHeight = senses?.playerHeight ?? this.seatHeight ?? CAPSULE_HEIGHT;   // a game server hands its brain the hunted seat's capsule with no senses
     let classicTicks = 0;
     this._classicTimer += dt;
     while (this._classicTimer >= CLASSIC_UPDATE_INTERVAL) {

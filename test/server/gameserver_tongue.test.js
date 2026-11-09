@@ -3,8 +3,11 @@
 // what the record's own book casts. Each is read as the page's check reads the page's own entries (effects.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RoomSpells, ROUND_MS } from '../../game-server/src/spells.js';
-import { stockSheet } from '../../game-server/src/character.js';
+import { RoomSpells, ROUND_MS, SPELL_MEMORY_MS } from '../../game-server/src/spells.js';
+import { stockSheet, clipCurses, restoredSheet } from '../../game-server/src/character.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { applySpell, comprehendLanguagesChance, chanceValue } from '../../src/systems/effects.js';
 import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { equipItem } from '../../src/systems/equip.js';
@@ -58,6 +61,49 @@ test("tongue: an entry the record saved holds no more than the record's own book
   const worded = seatOf([selfSpell('Tongues', 40, 5)], { account: 'acct-cat' });
   worded.sheet.activeEffects = [{ kind: 'comprehendLanguages', chance: 40, roundsRemaining: 3, heldItem: { name: 'Ring' } }, { kind: 'comprehendLanguages', chance: 40, roundsRemaining: 3, ended: true }];
   assert.equal(spells.tongueChance(worded, 1000), 0, "a worn item's saved entry and an ended one count nothing: the worn item is read off the record");
+});
+
+test("tongue: a seat's own live cast and a mate's live gift keep its spell state while it is quiet, so the room's other seats' casts forget neither", () => {
+  const late = SPELL_MEMORY_MS + 1000;
+  const others = (spells) => {
+    for (let n = 0; n < 3; n++) spells._seat(seatOf([], { account: `acct-${n}`, ci: `r${String(n).padStart(20, '0')}` }), late);
+  };
+  const mine = new RoomSpells(roomOf());
+  const own = seatOf([selfSpell('Tongues', 40, 1000)]);
+  mine._self(own, mine._seat(own, 0), own.sheet.spells[0], 1, 0);
+  others(mine);
+  assert.equal(mine.tongueChance(own, late), 40, 'its own cast');
+  const theirs = new RoomSpells(roomOf());
+  const gifted = seatOf([], { account: 'acct-ben', ci: `r${'e'.repeat(20)}` });
+  theirs._seat(gifted, 0).mateTongue = { chance: 30, until: 1000 * ROUND_MS };
+  others(theirs);
+  assert.equal(theirs.tongueChance(gifted, late), 30, "a mate's gift");
+});
+
+test("tongue: a forged curse entry raises the tongue no more than the curse itself: the restore holds its maps to the curse's own table", () => {
+  const sheet = stockSheet();
+  sheet.skills = new Array(35).fill(20);
+  sheet.activeEffects = [{ kind: 'racialOverride', racial: 'vampirism', clan: 0, skillMods: { [SKILLS.Orcish]: 1000, [SKILLS.Stealth]: 1000 }, statMods: { personality: 500, intelligence: 9 } }];
+  clipCurses(sheet);
+  assert.deepEqual(sheet.activeEffects[0].skillMods, { [SKILLS.Stealth]: 30 }, "a vampire's own skills, at its own mod");
+  assert.deepEqual(sheet.activeEffects[0].statMods, { personality: 20 }, 'and its own attributes');
+  assert.equal(skillValue(sheet, SKILLS.Orcish), 20, 'no tongue from it');
+  const wolf = { activeEffects: [{ kind: 'racialOverride', racial: 'lycanthropy', isTransformed: false, skillMods: { [SKILLS.Stealth]: 30 }, statMods: { strength: 40 } }, { kind: 'racialOverride', racial: 'ghost', skillMods: { [SKILLS.Stealth]: 5 } }] };
+  clipCurses(wolf);
+  assert.deepEqual([wolf.activeEffects[0].skillMods, wolf.activeEffects[0].statMods, wolf.activeEffects[1].skillMods], [{}, {}, {}], "a werewolf's are the beast's alone, and no other curse has any");
+});
+
+test('tongue: a record restored for a seat holds its curse entries to their tables, so a forged one in the save raises no language', () => {
+  const saveOf = (/** @type {any[]} */ activeEffects) => {
+    const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
+    e.activeEffects = activeEffects;
+    return JSON.parse(JSON.stringify(snapshotPlayer(e)));
+  };
+  const plain = restoredSheet(saveOf([]));
+  const forged = restoredSheet(saveOf([{ kind: 'racialOverride', racial: 'vampirism', clan: 0, skillMods: { [SKILLS.Orcish]: 1000 }, statMods: { personality: 500 } }]));
+  assert.ok(plain && forged);
+  assert.equal(skillValue(forged, SKILLS.Orcish), skillValue(plain, SKILLS.Orcish), 'no tongue from a vampire');
+  assert.deepEqual(forged.activeEffects.find((a) => a.kind === 'racialOverride').statMods, { personality: 20 }, "and Personality at the curse's own mod");
 });
 
 test("tongue: a recast onto a live Comprehend Languages renews its rounds and keeps its chance, as the page's landing keeps it", () => {

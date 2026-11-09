@@ -22,8 +22,8 @@
   {
     "name": "GSJUDGE-own-chance-sure",
     "file": "game-server/src/spells.js",
-    "old": "  return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;\n}\n\n/** When a Spell Reflection",
-    "new": "  return 100;\n}\n\n/** When a Spell Reflection",
+    "old": "  return k !== 1 ? Math.min(100, Math.round(chance * k)) : chance;",
+    "new": "  return 100;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -31,8 +31,8 @@
   {
     "name": "GSJUDGE-saved-never-ends",
     "file": "game-server/src/spells.js",
-    "old": "'spellReflection' && !a.ended && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);",
-    "new": "'spellReflection' && !a.ended && !a.heldItem;",
+    "old": "    if (nowMs >= entry.until) continue;",
+    "new": "",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -49,8 +49,8 @@
   {
     "name": "GSJUDGE-characters-never-forgotten",
     "file": "game-server/src/spells.js",
-    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;\n      this.seats.delete(key);",
-    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;",
+    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;\n      this.seats.delete(key);",
+    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -58,8 +58,8 @@
   {
     "name": "GSJUDGE-recast-takes-the-new-chance",
     "file": "game-server/src/spells.js",
-    "old": "      if (nowMs >= s.mirror.until) {\n",
-    "new": "      if (true) {\n",
+    "old": "  if (nowMs >= t.until) Object.assign(t, start());",
+    "new": "  Object.assign(t, start());",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -67,8 +67,8 @@
   {
     "name": "GSJUDGE-saved-incumbent-passed-over",
     "file": "game-server/src/spells.js",
-    "old": "        const saved = (sheet.activeEffects ?? []).find((a) => savedWard(sheet, a, nowMs) && !a.bundleAlly && !a.bundleDuel);",
-    "new": "        const saved = null;",
+    "old": "() => savedEntry(seat.sheet, 'spellReflection', nowMs, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });",
+    "new": "() => ({ chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity }));",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

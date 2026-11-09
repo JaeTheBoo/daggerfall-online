@@ -37,8 +37,10 @@ import { rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned }
 import { addCorpseFood } from '../../src/systems/survival/loot.js';
 import { dropFoeCard } from '../../src/systems/card/cardSources.js';
 import { createEnchantCtx } from '../../src/scenes/hostEnchant.js';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS };
+const CALM_DOORS = { calmPuppet, handBackCalm };   // the calm doors applyFoeRecord and setAuthority call, free names of the mount
 const S = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(S, { ecmaVersion: 'latest', sourceType: 'module' });
 function find(pred) {
@@ -86,7 +88,7 @@ function context(self) {
   let batchN = 0;
   const pe = { level: 20, reflexes: 2, gender: 'male', items: [], stats: {}, skills: new Array(40).fill(50) };
   const state = {
-    ...ROOM_LOOT_OFF, foeSeed, applyWireLook, ...TRAIT_DOORS, appliedOwnerTm,
+    ...ROOM_LOOT_OFF, foeSeed, applyWireLook, ...TRAIT_DOORS, ...CALM_DOORS, appliedOwnerTm,
     console: { error: (...a) => assert.fail(a.join(' ')), warn: () => {}, info: () => {} },
     ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, layoutFoeYawDeg, eliteLootOptions, _lootPlace: lootPlace({ location: {} }), validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX, CELL_LOOSE_PUPPETS,
     validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX,

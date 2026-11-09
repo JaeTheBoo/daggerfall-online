@@ -1,33 +1,55 @@
 // What the page's foe senses count for the seat a server foe hunts, beside the server's own detection, which stays as it
-// is. The first time a foe sees a seat is its first contact (EnemySenses.cs:503-528): a foe with a language rolls the
-// page's check once for that body and character, on the room's dice, and a success calms the foe for the room. While
-// the foe does not see the seat, the minute's Stealth check counts as the page's does (enemyMotor.js _stealthCheck):
-// once a game minute a seat, in the classic spawn band and in stealth reach, a slow mover on even minutes alone and a
-// fast mover only before contact, never while the foe can hear a seat it has met.
-import { SKILLS } from '../../src/systems/skills.js';
+// is. Each foe keeps for each seat what the page's foe keeps of its player (enemyMotor.js _senses): the classic spawn
+// band each step, and whether it detects the seat, by sight, by ear while it detects it, or by the minute's Stealth
+// roll. While unseen and unheard, the Stealth check counts once a game minute a seat. A foe's first detection of a seat
+// is its first contact (EnemySenses.cs:503-528): a foe with a language rolls the page's check once for that body and
+// character, on the room's dice, and a success calms it for the room.
+import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { tongueUses } from '../../src/systems/skillUses.js';
-import { enemyLanguageSkill, calculateEnemyPacification } from '../../src/combat/formulas.js';
-import { STEALTH_MAX_DISTANCE, STEALTH_TALLY, stealthMinute, wouldBeSpawnedInClassic, canHearTarget } from '../../src/characters/enemy/enemyMotor.js';
+import { enemyLanguageSkill, calculateEnemyPacification, dice100 } from '../../src/combat/formulas.js';
+import { STEALTH_MAX_DISTANCE, STEALTH_SKIP, STEALTH_SEEN, stealthMinute, stealthChance, wouldBeSpawnedInClassic, canHearTarget } from '../../src/characters/enemy/enemyMotor.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
-import { stockSheet } from './character.js';
 import { tallyUse } from './seatEvents.js';
 
 /** The realm's game minute at wall time `ms`: the page's foes check Stealth on its clock. */
 export const realmMinute = (/** @type {number} */ ms) => Math.floor(sharedClassicMinutes(ms));
 
+/** The key a foe meets a seat by: its realm character, else its account. */
+const keyOf = (/** @type {any} */ seat) => seat.ci ?? seat.account;
+
+/** What foe `f` keeps of the seat: its spawn band, whether it detects it, and its last Stealth minute. */
+function senseOf(/** @type {any} */ f, /** @type {any} */ seat) {
+  const key = keyOf(seat);
+  let st = (f.sense ??= new Map()).get(key);
+  if (!st) f.sense.set(key, (st = { band: false, det: false, min: null }));
+  return st;
+}
+
+/** The sheet the seat's checks read: its own, with the mentor overlay its tally holds (mentorMode.js). */
+const reader = (/** @type {any} */ seat) => {
+  const m = seat.events?.tally?._mentor;
+  return m ? Object.create(seat.sheet, { _mentor: { value: m } }) : seat.sheet;
+};
+
 /**
  * One step of foe `f` hunting `body` (`{ seat, feet, height }`) in `room`, after its brain ran: contact or Stealth.
- * Only a counted seat and a hostile foe take part.
+ * A seat with a sheet and a hostile foe take part, but not a seat on the stock sheet, which holds no language.
  * @param {any} room @param {any} f @param {any} body @param {number} minute the realm's game minute @param {number} nowMs
  */
 export function senseSeat(room, f, body, minute, nowMs) {
   const seat = body.seat;
-  if (!seat?.events || f.ai.isHostile === false) return;
-  if (f.ai.inSight) {
-    if (!f.met?.includes(seat.ci)) meet(room, f, seat, nowMs);
-    return;
-  }
-  stealthCheck(f, body, minute, nowMs);
+  if (!seat?.sheet || seat.stock || f.ai.isHostile === false) return;
+  const st = senseOf(f, seat);
+  const ai = f.ai;
+  // The classic spawn band, from the transforms, each step as the page's foe keeps it (enemyMotor.js _classicSenses).
+  const yDiff = ai.feet[1] + ai.centreOffset - (body.feet[1] + body.height / 2);
+  const dist = Math.hypot(body.feet[0] - ai.feet[0], yDiff, body.feet[2] - ai.feet[2]);
+  st.band = wouldBeSpawnedInClassic(dist, yDiff, st.band === true, ai.spawnDistanceType, ai.playerInside ?? true);
+  if (ai.inSight) st.det = true;
+  // The page asks the ear only while its foe detects the seat: hearing would undo classic stealth.
+  else if (!(st.det && hears(f, body, minute))) st.det = stealthCheck(room, f, body, st, minute, nowMs);
+  // The page's foe meets its player on any detection, a failed Stealth roll too (enemyMotor.js _encounterEdge).
+  if (st.det && !f.met?.has(keyOf(seat))) meet(room, f, seat, nowMs);
 }
 
 /**
@@ -36,13 +58,12 @@ export function senseSeat(room, f, body, minute, nowMs) {
  * joins again rolls no second time; a risen foe is a new body and meets the seat anew.
  */
 function meet(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ seat, /** @type {number} */ nowMs) {
-  (f.met ??= []).push(seat.ci);
+  (f.met ??= new Set()).add(keyOf(seat));
   if (f.entity.pacifyImmune) return;
   const lang = enemyLanguageSkill(f.entity);
   if (lang === -1) return;
-  seat.sheet ??= stockSheet();
   const comprehend = room.spells?.tongueChance?.(seat, nowMs) ?? 0;
-  const calmed = calculateEnemyPacification(seat.sheet, lang, seat.shadow?.sheathed === true, room.rolls(), comprehend);
+  const calmed = calculateEnemyPacification(reader(seat), lang, seat.shadow?.sheathed === true, room.rolls(), comprehend);
   if (calmed) {
     f.ai.isHostile = false;
     seat.send?.({ t: 'calm', i: f.i, m: f.t, s: lang, ...(f.enc ? { xs: 1 } : {}) });
@@ -51,25 +72,29 @@ function meet(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ 
   if (n) tallyUse(seat, lang, n, false, nowMs);
 }
 
-/** The minute's Stealth check of a foe that does not see the seat. */
-function stealthCheck(/** @type {any} */ f, /** @type {any} */ body, /** @type {number} */ minute, /** @type {number} */ nowMs) {
-  const seat = body.seat;
-  const e = seat.events;
-  if (e.stealthMin === minute) return;
+/**
+ * The page's _stealthCheck for a foe that neither sees nor hears the seat: whether it detects it now. Once a game
+ * minute a foe rolls the seat's Stealth on the room's dice, and the seat's Stealth counts once that minute across
+ * its foes. A slow mover's odd minute keeps what the foe had, and a fast mover a foe has met is seen outright.
+ */
+function stealthCheck(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ body, /** @type {any} */ st, /** @type {number} */ minute, /** @type {number} */ nowMs) {
   const ai = f.ai;
-  // The classic spawn band, from the transforms, as the page's foe keeps it (enemyMotor.js _classicSenses).
-  const yDiff = ai.feet[1] + ai.centreOffset - (body.feet[1] + body.height / 2);
-  const dist = Math.hypot(body.feet[0] - ai.feet[0], yDiff, body.feet[2] - ai.feet[2]);
-  f.band = wouldBeSpawnedInClassic(dist, yDiff, f.band === true, ai.spawnDistanceType, ai.playerInside ?? true);
-  if (!f.band || !(ai._dist <= STEALTH_MAX_DISTANCE)) return;
-  const met = f.met?.includes(seat.ci) === true;
-  if (stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, met, minute) !== STEALTH_TALLY) return;
-  if (met && hears(f, body, minute)) return;
-  e.stealthMin = minute;
-  tallyUse(seat, SKILLS.Stealth, 1, false, nowMs);
+  if (!st.band || !(ai._dist <= STEALTH_MAX_DISTANCE)) return false;
+  if (st.min === minute) return st.det;
+  const seat = body.seat;
+  const step = stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, f.met?.has(keyOf(seat)) === true, minute);
+  if (step === STEALTH_SKIP) return st.det;
+  if (step === STEALTH_SEEN) return true;
+  const c = seat.events?.carry;
+  if (c && c.stealthMin !== minute) {
+    c.stealthMin = minute;
+    tallyUse(seat, SKILLS.Stealth, 1, false, nowMs);
+  }
+  st.min = minute;
+  return !dice100(stealthChance(ai._dist, skillValue(reader(seat), SKILLS.Stealth)), (room.rolls ?? Math.random)());
 }
 
-/** Whether the foe can hear the body, asked once a minute a foe and seat (the page asks while it detects the seat). */
+/** Whether the foe can hear the body, asked once a minute a foe and seat (the page asks each frame it detects it). */
 function hears(/** @type {any} */ f, /** @type {any} */ body, /** @type {number} */ minute) {
   if (f.earMin !== minute || f.earSeat !== body.seat) {
     const ai = f.ai;

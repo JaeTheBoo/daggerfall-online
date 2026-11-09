@@ -162,7 +162,8 @@ reads it.
 **A refused read.** A judged character (`rc` 1 with a `wa`) whose read the service refuses stands on the stock sheet:
 level 1, bare hands, every skill 30 and the stock attributes. Its claim is not read. The judge signs `wa` only beside
 a record, so the refusal keeps from the server a record the realm holds. The raised sheet stays for a seat whose read
-went unanswered, which a client cannot cause, and for a judged character whose save does not restore.
+went unanswered, which a client cannot cause, and for a judged character whose save does not restore. A seat on the
+stock sheet sends no uses, and no foe rolls its language (`Server-Character.md`, Before the record).
 
 **The claim.** The hello carries `sheet` (`src/net/gsSheet.js` `gsSheetOf`): the skills and attributes a blow reads,
 and the weapon in hand. The server reads it (`readGsSheet`) only for a seat with no record, and holds it to the
@@ -1026,31 +1027,50 @@ noise of a tick.
 ## Skill uses
 
 **What the server counts.** Each use the server sees goes to the seat's home (`game-server/src/seatEvents.js`).
-`Server-Character.md` has the event and how a use is weighed. Each count runs the page's own rule, from
-`src/systems` or the foe's motor, so that both run one rule. The page still counts its own, and the home's measure
-compares the two.
+`Server-Character.md` has the events, the credit a seat earns and how a use is weighed. Each count runs the page's own
+rule, from `src/systems` or the foe's motor, so that both run one rule. The page still counts what its player does,
+but its puppets run no senses. So in a served room only the server counts Stealth and the languages, and the home's
+measure leaves those skills out (`OWN_UNMEASURED_USES`).
 
 **Backstabbing.** A melee blow the server took and an arrow it landed count Backstabbing when the foe faces away from
 the seat's body, by the page's test (`isBackFacing`). A watchful revenant teaches none
 (`src/systems/skillUses.js` `backstabCounts`).
 
-**Stealth.** While a hostile foe hunts a seat and does not see it, the seat's Stealth counts once a game minute, on
-the realm's clock (`game-server/src/seatSenses.js`). The foe must stand in the classic spawn band and within stealth
-reach. A slow mover counts on even minutes only, as the page's foe checks (`stealthMinute`). A fast mover counts only
-from a foe that has not met it. A foe that has met the seat and can hear it counts nothing. The server's own detection
-stays as it was.
+**What a foe keeps of a seat.** Each foe keeps for each seat what the page's foe keeps of its player
+(`game-server/src/seatSenses.js`, after `enemyMotor.js` `_senses`). It works out the classic spawn band each step,
+and whether it detects the seat. A foe that sees the seat detects it. One that detects it and can hear it keeps it,
+and its ear is asked once a game minute. Otherwise it runs the page's Stealth check. The brain aims its sight at the
+hunted seat's eye, from the replayed body's height, as the page's foe aims at its player's. So a crouched seat behind
+low cover is unseen here too, which changed whom the server's foes see.
 
-**The tongue.** A foe's first sight of a seat is its first contact. A foe that speaks a language then rolls the
-page's check once for that character (`calculateEnemyPacification`). The roll comes from the room's dice
-(`seededRolls`), named for the room, the foe and the character (`tongueRollName`), so the page can work it out. It
-reads the hand the seat's last batch said (`h` 1 sheathed) and a live Comprehend Languages: a self cast the server
-judged, or one the record saved. A success calms the foe for the room and counts 3. A failure counts 1, and none for
-Etiquette or Streetwise. The seat hears it by a `calm` frame. A calm foe's record carries `pc` 1, so each page's
-puppet stands down (`src/scenes/gsCalm.js`).
+**Stealth.** A hostile foe that hunts a seat, but neither sees nor hears it, checks once a game minute on the realm's
+clock, in the band and within stealth reach (`_stealthCheck`). It rolls the seat's Stealth on the room's dice, and
+the seat's Stealth counts once that minute across its foes. A slow mover checks on even minutes only
+(`stealthMinute`). A fast mover that a foe has met is found outright and counts nothing. The roll decides only what
+these counts read: the server's own detection stays as it was (Open).
 
-**The cost.** A facing test a blow, a few sums a foe each tick while its seat's minute is open, a hearing ray a foe
-and minute at most, one roll a foe and character. Mentor mode is read once a second a room. A step allocates
-nothing, past a foe's first meeting with a character and its hearing ray.
+**The tongue.** A foe's first detection of the seat it hunts is its first contact, by sight or by a failed Stealth
+roll. Only the hunted seat meets a foe, as DFU's own target guard has it. A foe that speaks a language then rolls the
+page's check once for that body and character (`calculateEnemyPacification`), fresh on the room's dice as the page's
+roll is fresh. A risen foe is a new body and meets the seat anew. A success calms the foe for the room and counts 3.
+A failure counts 1, and none for Etiquette or Streetwise. A seat on the stock sheet rolls none.
+
+**What the check reads.** The hand the seat's last batch said (`h` 1 sheathed), the seat's mentor mode, and its best
+live Comprehend Languages (`game-server/src/spells.js` `tongueChance`). That is a self cast or a mate's gift the
+server judged, a worn item's, or one the record saved. A saved one counts only as far as the record's own book casts
+one, at the book's chance and rounds.
+
+**A calm foe.** The seat that talked a foe down hears it by a `calm` frame, and its HUD says the page's line
+(`calmLine`). A live foe that is not hostile carries `pc` 1 in its record. Each page stands its puppet down where an
+accepted record of the game server's lane lands: a layout foe's, a surplus foe's or a rest encounter's
+(`src/scenes/gsCalm.js` `calmPuppet`). A record without `pc` turns back only a puppet it stood down, and a refused
+frame changes nothing. A foe handed back to the page does not roll its language again (`handBackCalm`).
+
+**The cost.** Each tick a foe works out the band for the seat it hunts, a few sums. While it detects the seat, it
+casts a hearing ray once a game minute at most. It rolls Stealth once a game minute, and the tongue once a body and
+character. A blow costs a facing test and a note of its foe, kept in place. Mentor mode costs a few comparisons a seat
+each second, and is laid again only when something changed (`Server-Character.md`). A step allocates nothing past a
+foe's first meeting with a seat, and a mentor's checks allocate its overlay.
 
 ## The wire
 
@@ -1060,7 +1080,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 |---|---|---|
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A foe a language check or a spell calmed carries `pc` 1. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. The server refuses a `hit` of kind arrow or spell. |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. It carries no damage. The server reads it with `readGsAlly`, and a malformed one closes the socket with 4002. |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. |
@@ -1211,7 +1231,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A foe's marks | None: DFO's own champions and elites | **Departure.** The server picks the room's once (`mark`) and streams them. Its own foe wears them by the client's rule (`wearDungeonMarks`). A client built at another level takes them over its own picks. |
 | A boss trait | None: DFO's own elites' traits | Kept from the client's two doors, on the server's foe (`bossStrikeAt`, `bossTakeAt`). **Departure.** A blow's thorns are its striker's client's. |
 | A room left empty | None: a level unloads with its player | **Departure.** A dropped dungeon room keeps its dead and its loot for the respawn time (`roomKeep.js`), and its next build takes them back. |
-| The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. |
+| The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. **Departure** for detection: a foe finds its seat in sight or within 25 m, through walls, with no Stealth roll (Open). |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
 | Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
@@ -1302,10 +1322,16 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/scenes/combatFeelHost.js` - `startCombatFeel`, the page's half: off until `?perf=combat` or the console.
 - `game-server/src/foes.js` - `RoomFoes`: the roster and its marks, the tick, the judgement, the boss traits, a
   foe's blow and the stream.
-- `game-server/src/seatSenses.js` - `senseSeat`: a foe's first contact with a seat and its language check, and the
-  seat's Stealth each game minute. `src/systems/skillUses.js` holds the rules the page counts by as well.
-- `src/scenes/gsCalm.js` - the page's half of a calm foe: the puppet stands down, and the HUD line.
+- `game-server/src/seatSenses.js` - `senseSeat`: what a foe keeps of each seat, its first contact and language
+  check, and the seat's Stealth each game minute. `src/systems/skillUses.js` holds the rules the page counts by as
+  well.
+- `src/scenes/gsCalm.js` - the page's half of a calm foe: `calmPuppet` where a record lands, `handBackCalm`, and
+  the HUD line (`calmLine`), which the page's own check says too.
 - `test/server/gameserver_seatuses.test.js` - each count the server adds, pinned to the page's own rule.
+- `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
+  item, a saved entry held to the book, and a curse held to its own table.
+- `test/scenes/gscalm_host.test.js` - a calm foe through the page's hosts: `pc` on each kind of record, a refused
+  frame, a companion beside a calm foe, a hand-back, the HUD line and the hand on the wire.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `ally`, `rest`, `shot`,
   `cast`, `gift`, `reflect`, `claim` and `vit` to them, holds a seat out of the fight from them (`foesFor`), and
   renews the seat's relay id (`renewSeatId`). `seatFrame` reads each frame inside its guard. A seat's loot reads its
@@ -1594,10 +1620,13 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 
 - **A melee blow from behind** counts Backstabbing, but the server's melee roll leaves out the backstab chance. An
   arrow's roll has it. A technique's backstab is judged at the press, which the server does not see.
-- **What the server cannot see of a seat's uses.** An illusion that hides the seat blinds the page's foe, so the page
-  counts no Stealth, while the server still counts it. The parkour moves and the climb ride free batches. A seat's
-  hand is its own word: a page can say sheathed with a weapon drawn, and gain what sheathing first would give.
-- **A rest encounter's puppet** does not stand down when calmed, since its record rides apart from the layout's.
+- **Detection.** A server foe finds the seat it hunts when it sees it or stands within 25 m, through walls, with no
+  Stealth roll (`enemyMotor.js` `_senses` with no senses). The page's foe rolls its player's Stealth once a game
+  minute. The server rolls it only for the uses it counts, so a sneaking seat is found sooner on the server.
+- **What the server cannot see of a seat's uses.** An illusion that hides the seat blinds a foe by DFU's rule
+  (`blockedByIllusionEffect`), and a blinded foe checks no Stealth. The server sees no illusion, so it counts Stealth
+  on. The parkour moves and the climb ride free batches. A seat's hand is its own word: a page can say sheathed with a
+  weapon drawn, and gain what sheathing first would give.
 - **A drawn missile.** A server foe's missile is drawn from its puppet, which trails the server's foe, so the
   drawn one and the server's can part. The `harm` lands when the server's arrives, whatever the drawn one met.
 - **The off hand's strike spells.** A melee `hit` names no hand, and the server rolls each melee blow with the

@@ -346,6 +346,8 @@ export class RoomFoes {
       // The brain's player is the seat it hunts, so it winds up at that seat and reads its back. A wind-up it begins
       // is held for that seat's lag (windups.js).
       noteSeat(body, nowMs, f);
+      // Its eye aims at the seat's own capsule, crouched or standing, as a page's foe aims at its player's.
+      f.ai.seatHeight = body.height;
       withBlowRoom(this, () =>
         withTacticsScope(f.scope, () => {
           f.ai.update(dt, feet, null, held);
@@ -594,7 +596,8 @@ export class RoomFoes {
       // A foe that is not hostile (a pacify turned it) names no target, so no client turns its puppet on anyone.
       g: f.dead || f.ai.isHostile === false ? '' : (f.target?.rid ?? ''),
     };
-    // A foe a language check or a spell calmed, so every client's puppet stands down with it.
+    // A live foe that is not hostile, a passive one from its build or one a language check or a spell calmed: every
+    // client's puppet stands down with it.
     if (!f.dead && f.ai.isHostile === false) r.pc = 1;
     if (f.gender === 'female') r.x = 1;
     if (isClassEnemyId(f.t) && Number.isInteger(e.level)) r.l = Math.max(0, Math.min(FOE_LEVEL_MAX, e.level));

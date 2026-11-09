@@ -24,7 +24,7 @@ const NAMED = {
   'src/scenes/dungeonContext.js': 2,
   'src/scenes/exterior.js': 4,
   'src/scenes/exteriorAutomapToggle.js': 2,   // STAR0: the town map's door, moved out of bootWorld with its two (world.js 8 -> 6)
-  'src/scenes/hostCombat.js': 1,
+  'src/scenes/gsCalm.js': 1,   // the pacify line, which the page's own check and a served room's calm frame both say
   'src/scenes/instanceDoor.js': 1,   // INSTANCES (the audit): the door's popup names its dungeon in the player's language
   'src/scenes/quest/questBridge.js': 1,   // QL12: a guild's ladder named by its faction, in the player's language
   'src/scenes/townTalk.js': 4,   // IC-PROPS: a door's building named in its own town - its town's and region's shown names (buildingNameIn)

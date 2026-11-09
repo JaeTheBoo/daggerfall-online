@@ -20,6 +20,7 @@ import { createGsVitalsHost } from './gsVitalsHost.js';
 import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
+import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -155,6 +156,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     wsRoom = room;
     if (!room) return;
     if (!isWorldRoom(room)) return log(`[gs] ${room} is not a dungeon or a building: nothing to shadow`);
+    // A spell cast at the door is in no record until a checkpoint, and the server reads the record for this dungeon.
+    if (room.startsWith('dungeon:')) askCheckpoint();
     Promise.resolve(mint(room)).then((tok) => {
       if (wsRoom !== room) return;
       if (!tok) return log(`[gs] no identity token (${session()?.mintToken?.lastWhy ?? 'not signed in'}) - sign in to shadow movement`);

@@ -119,6 +119,8 @@ export class RoomTable {
     this.emptyKeepMs = emptyKeepMs;
     this.kept = kept;
     this.kin = kin;
+    /** Each realm character's carries on this table (seatEvents.js openSeatEvents), so a seat that joins again goes on. */
+    this.carries = new Map();
   }
 
   /** A keep from elsewhere (the main thread's, for a room this worker builds): held unless the room stands. */

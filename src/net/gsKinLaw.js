@@ -1,9 +1,9 @@
 // @ts-check
 // The game server's ask of the relay about the partners its seats stand beside (server/src/gsKin.js). For each seat it
 // names the account, the realm character, the level its skills owe (advancement.js raisePriceLevel) and the accounts
-// whose bodies stand within MENTOR_NEAR_METRES, each with its owed level. The relay answers which of them share the
-// seat's party on the hub, and tells the seat's home the pupil state it verified. The ask is sealed with an HMAC under
-// GS_PASS_KEY (src/net/gsPass.js), which only the relay and the game server hold. Pure: the relay holds it too.
+// that stand in its room, each with its owed level. The relay answers which of them share the seat's party on the
+// hub, and tells the seat's home the pupil state it verified. The ask is sealed with an HMAC under GS_PASS_KEY
+// (src/net/gsPass.js), which only the relay and the game server hold. Pure: the relay holds it too.
 import { REALM_CHARACTER_RE } from './identityToken.js';
 
 /** The relay's door for the ask. */
