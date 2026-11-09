@@ -123,7 +123,7 @@
     "file": "server/src/characterHome.js",
     "old": "if (h.dead || !save || typeof save",
     "new": "if (!save || typeof save",
-    "tests": ["test/server/charhome_fields.test.js", "test/server/charhome_page.test.js", "test/server/charhome_actor.test.js"]
+    "tests": ["test/server/charhome_actor.test.js"]
   },
   {
     "name": "CLOCKRULE-the-ask-spent-on-a-refusal",

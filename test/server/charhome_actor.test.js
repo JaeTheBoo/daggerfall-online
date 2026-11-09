@@ -15,6 +15,7 @@ import {
   HOME_RETRY_MS,
   HOME_PART_CHARS,
   HOME_FRAME_MAX,
+  HOME_STAMP_FIELD,
   framesOf,
   partsReader,
   urgentPrintOf,
@@ -544,6 +545,25 @@ test('home: a death runs on the lent lease - held for a Resurrect, the home keep
   await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 2, seq: lent.seq }));
   assert.equal(ws.last('lost').why, 'dead');
   assert.equal(home.held, null);
+});
+
+test('home: a page that leaves after a death held for a Resurrect is let go as any other, and nothing of the dead is written (mutants: a let-go writes for the dead)', async () => {
+  const { S, player, seat, ck, ring, row, sendLines } = await stood();
+  const a = await player('Aldric');
+  const { home, ws } = await seat(a);
+  // stamped as a page stamps its checkpoint: the save a let-go writes the held clock into, were the character alive
+  await ck(home, ws, 1, { ...freshSave({ name: 'Aldric', goldPieces: 1 }), [HOME_STAMP_FIELD]: `${'ab'.repeat(8)}.1` });
+  const lent = await lend(home, ws, 1, sendLines);
+  assert.equal((await S.call('/v1/realm/die', { id: a.character, lease: lent.lease, hold: true }, a.secret)).status, 200);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'acted', n: 1, seq: lent.seq }));
+  assert.equal(home.held.dead, true, 'the home holds the fall');
+  later(60_000);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
+  await ring(home);
+  assert.equal(home.held, null);
+  assert.ok(ws.last('bye'), 'the page hears its bye, and no loss');
+  assert.equal(ws.closed.code, 1000);
+  assert.equal(row(a.character).seq, lent.seq, 'the record stands as the fall left it');
 });
 
 test('home: a save full of quotes and backslashes rides in parts both ways, though each part is near twice its length as a frame (mutants: the frame bound on a part\'s own length)', async () => {
