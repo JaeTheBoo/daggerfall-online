@@ -5,6 +5,7 @@
 // read before it keeps the uses it made (`m`) before that read, so a room change loses none on the way. A copy no seat
 // has read takes the first seat it hears, and a seat's leave frees it. A use the relay's referees counted (`r`) has no
 // seat and folds as it comes. A seat's join and leave, and the relay's word on a pupil, are kept and move no value.
+// The pupil state is the playing seat's: a new seat's read ends it, and so does that seat gone quiet a while.
 import { SWING_SKILLS, REFEREE_CREDITS_MAX } from '../refereeUses.js';
 
 /** A seat's nonce: 16 hex digits, minted by the game server for each seat. */
@@ -13,6 +14,11 @@ export const SEAT_NONCE_RE = /^[a-f0-9]{16}$/;
 export const SEAT_EVENT_KINDS = Object.freeze(['join', 'leave', 'pupil']);
 /** The seats a home keeps as in; past it the one in longest is let go. */
 export const SEATS_IN_MAX = 4;
+/**
+ * How long the seat that plays the copy may go unheard before its pupil state goes: a seat that does anything sends
+ * its uses each second, so one this quiet stands still, or its game server stopped and its leave never comes.
+ */
+export const SEAT_QUIET_MS = 5 * 60_000;
 /** The highest skill value a use may be weighed at (src/systems/skillSoftcap.js SKILL_HARD_CAP, pinned by test). */
 export const SKILL_WEIGHED_MAX = 200;
 /** The highest level a pupil state or a credit may name. */
@@ -76,13 +82,27 @@ export const pupilHeld = (o, ev) => o.pupil?.pl === ev.pl && o.pupil?.ml === ev.
 
 /**
  * A seat read the record at `at` (the game server's clock): it is the seat whose uses fold now, and the one before it
- * folds only the uses it sent before `at`. A read the same seat makes again moves nothing. Answers whether it moved.
- * @param {any} o the owned record @param {string} n @param {number} at
+ * folds only the uses it sent before `at`. The pupil state was the seat before's, so it goes, and the relay tells the
+ * new seat's. A read the same seat makes again moves nothing. Each is heard at `nowMs`. Answers whether it moved.
+ * @param {any} o the owned record @param {string} n @param {number} at @param {number} [nowMs]
  */
-export function seatRead(o, n, at) {
+export function seatRead(o, n, at, nowMs = Date.now()) {
+  o.heard = nowMs;
   if (o.seat?.n === n) return false;
   o.prev = o.seat ?? null;
   o.seat = { n, at };
+  o.pupil = null;
+  return true;
+}
+
+/**
+ * The pupil state goes when the seat that plays the copy has gone unheard past SEAT_QUIET_MS at `nowMs`, as its leave
+ * would take it. The seat's marks stay, so its uses still fold if they come late. Answers whether it went.
+ * @param {any} o @param {number} [nowMs]
+ */
+export function seatQuiet(o, nowMs = Date.now()) {
+  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;
+  o.pupil = null;
   return true;
 }
 
@@ -91,7 +111,8 @@ export function seatRead(o, n, at) {
  * goes on from the seat that read last (`o.seat`), from the seat before it when sent before that read, and from the
  * relay. A copy no seat has read takes the first seat it hears, and a use with no nonce goes on only then. A join or a
  * leave moves `o.seats`, the seats in, and a leave frees the seat it names, and with it the pupil state. A pupil state
- * becomes `o.pupil`, stamped `nowMs`. None of these goes on.
+ * becomes `o.pupil`, stamped `nowMs`. None of these goes on. The seat that plays is heard at `nowMs` (`o.heard`) by its
+ * uses and its join, and by a pupil state, which the relay tells on that seat's ask.
  * @param {any} o @param {any} ev @param {number} [nowMs]
  */
 export function seatEventTakes(o, ev, nowMs = Date.now()) {
@@ -99,12 +120,16 @@ export function seatEventTakes(o, ev, nowMs = Date.now()) {
     if (ev.r === 1) return true;
     if (ev.n === undefined) return !o.seat;
     o.seat ??= { n: ev.n, at: 0 };
-    if (ev.n === o.seat.n) return true;
+    if (ev.n === o.seat.n) {
+      o.heard = nowMs;
+      return true;
+    }
     return ev.n === o.prev?.n && Number.isSafeInteger(ev.m) && ev.m < o.seat.at;
   }
   if (ev.k === 'join') {
     o.seats = [...(o.seats ?? []).filter((/** @type {string} */ n) => n !== ev.n), ev.n].slice(-SEATS_IN_MAX);
     o.seat ??= { n: ev.n, at: 0 };
+    if (ev.n === o.seat.n) o.heard = nowMs;
     return false;
   }
   if (ev.k === 'leave') {
@@ -118,6 +143,7 @@ export function seatEventTakes(o, ev, nowMs = Date.now()) {
   }
   if (ev.k === 'pupil') {
     o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };
+    o.heard = nowMs;
     return false;
   }
   return true;

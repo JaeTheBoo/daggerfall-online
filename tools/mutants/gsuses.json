@@ -3565,5 +3565,107 @@
     "tests": [
       "test/server/gscheatpace.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-quiet-never",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  return false;",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-bound-short",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) < SEAT_QUIET_MS) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-seatless",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  if (!o?.pupil || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-drops-marks",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "SEAT_QUIET_MS) return false;\n  o.pupil = null;",
+    "new": "SEAT_QUIET_MS) return false;\n  o.pupil = null;\n  o.seat = null;\n  o.prev = null;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-unread",
+    "file": "server/src/characterHome.js",
+    "old": "    seatQuiet(o);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-keeps-pupil",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  o.seat = { n, at };\n  o.pupil = null;",
+    "new": "  o.seat = { n, at };",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  o.heard = nowMs;\n  if (o.seat?.n === n) return false;",
+    "new": "  if (o.seat?.n === n) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-use-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "      o.heard = nowMs;\n      return true;",
+    "new": "      return true;",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-join-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    if (ev.n === o.seat.n) o.heard = nowMs;",
+    "new": "",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-any-join-heard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    if (ev.n === o.seat.n) o.heard = nowMs;",
+    "new": "    o.heard = nowMs;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };\n    o.heard = nowMs;",
+    "new": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
   }
 ]
