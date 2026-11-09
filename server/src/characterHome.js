@@ -516,6 +516,7 @@ export class Character {
       const out = await this._checkout(m.tok, at.id, claims.s);
       if (out.error) return this._close(ws, CHECKOUT_AGAIN.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
       const save = await this._booted(out.id, out.save ?? null);
+      const booted = parsed(save);
       this.held = {
         player: out.player,
         id: out.id,
@@ -523,7 +524,8 @@ export class Character {
         epoch: out.epoch,
         seq: out.seq,
         save,
-        summary: out.summary ?? null,
+        // the boot can lower the level, so the tile is the booted record's
+        summary: booted && typeof booted === 'object' && !Array.isArray(booted) ? summaryOwned(out.summary ?? null, booted) : (out.summary ?? null),
         sent: printOf(parsed(out.save ?? null), out.summary ?? null),
         print: null,
         dirty: false,
@@ -839,6 +841,8 @@ export class Character {
       const next = withServerSet(save, r.set);
       h.save = JSON.stringify(next);
       this.fields = { text: h.save, fields: serverFieldsOf(next) };
+      // an act can move the level, and a tile that claims another level than the save is a law finding at the vault
+      h.summary = summaryOwned(h.summary, next);
       h.print = printOf(next, h.summary);
       const due = Date.now() + HOME_FLUSH_SOON_MS;
       h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
