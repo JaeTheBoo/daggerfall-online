@@ -201,7 +201,7 @@ test("homes' door, refuse: a character with no save yet is joined, and its first
     assert.equal(made.status, 200, 'a new character is made by a tab');
     const j = await join(a, made.body.id);
     assert.equal(j.status, 200, 'and joined while it has no save: its first save is judged as one');
-    assert.equal((await put(a, j.body.lease, 1, freshSave({ name: 'Brenna' }), made.body.id)).status, 200, 'the first save lands');
+    assert.equal((await put(a, j.body.lease, 1, freshSave({ name: 'Brenna', characterId: made.body.id }), made.body.id)).status, 200, 'the first save lands');
     const next = await put(a, j.body.lease, 2, freshSave({ name: 'Brenna', goldPieces: 101 }), made.body.id);
     assert.deepEqual([next.status, next.body?.error], [409, 'home']);
     assert.deepEqual(ears.lines, [`homes: ${made.body.id} save by a tab refused at 2`]);

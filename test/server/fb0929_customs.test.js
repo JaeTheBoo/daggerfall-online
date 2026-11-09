@@ -87,7 +87,7 @@ async function stand() {
   const bringIn = async (who, origin, name = 'Carried') => {
     const came = await call('/v1/realm/customs', { origin, name, summary: { level: 5 } }, who.secret);
     assert.equal(came.status, 200, `${origin} comes in`);
-    assert.equal((await put(came.body.id, JSON.stringify(freshSave({ name, level: 5 })), who.secret, { lease: came.body.lease, seq: 1 })).status, 200);
+    assert.equal((await put(came.body.id, JSON.stringify(freshSave({ name, level: 5, characterId: came.body.id })), who.secret, { lease: came.body.lease, seq: 1 })).status, 200);
     return came.body.id;
   };
   /** The deploy: migration 0022 run against the tables as they stand. */

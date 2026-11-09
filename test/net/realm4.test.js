@@ -95,7 +95,7 @@ async function realm() {
  *  new character's (the service reads it), and `save` - the record the pins count from - laid over it at that sequence. */
 async function character(P, name, save) {
   const made = (await realmCreate(P.io, name)).data;
-  const put = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name })));
+  const put = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name, characterId: made.id })));
   assert.equal(put.ok, true);
   layRecord(P.env, made.id, save);
   return { id: made.id, lease: made.lease, seq: 1 };
