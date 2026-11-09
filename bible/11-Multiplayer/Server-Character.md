@@ -405,6 +405,12 @@ relay's answer named it. The relay writes the home only when the state it verifi
 answer once the home has taken it. A home also stores nothing for a state it holds already (`ownSeats.js`
 `pupilHeld`).
 
+A home's copy that holds no pupil state says so in its answer to the game server's events (`pupil: false`). That is
+a copy made afresh while the seat stays, or one whose playing seat left. The main thread hands the word to the seat,
+by the pool where a worker holds it. The seat forgets the state it said and asks at the next step, alone or not
+(`seatKin.js` `pupilLost`). The ask says no state, so the relay tells the home again. An answer to an ask still out
+keeps the state forgotten. A seat that said no state asks nothing more.
+
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
 credit from one bucket a striker across all its targets, refilled at a pair's floor when its look holds a weapon in
@@ -638,7 +644,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   uses land. `game-server/src/seatReread.js` - a seat's read again, its uses held meanwhile.
 - `test/net/ownread.test.js` - a save's read, a move kept until its seat reads it, and the uses that land.
 - `test/server/gameserver_reread.test.js` - a seat's read again, the uses before it and meanwhile, and the ask's road
-  from the feed through the main thread and the pool.
+  from the feed through the main thread and the pool, with a home's word that it holds no pupil state.
 - `src/net/gsRecLaw.js` - the seal on the game server's record read. `test/net/gsreclaw.test.js` - a seal under
   another key, over other fields, or past its time names nothing.
 - `server/src/refereeCredit.js` and `src/net/refereeUses.js` - the uses the relay's referees count, and the swing
@@ -660,7 +666,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   The `own` frame to a socket that asked alone. The copy's stores under `page` before and after the marks, and a
   home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
   alone, each character's in order. An `own` asked while a hello checks out. A raise and a pack moved by a
-  checkpoint, the read asked and answered, and a copy kept with no read.
+  checkpoint, the read asked and answered, and a copy kept with no read. A copy that holds no pupil state says so,
+  and the feed hands that to the seat.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
   forged names no seat, and a sealed one needs no token. A seat's read again, with no token.

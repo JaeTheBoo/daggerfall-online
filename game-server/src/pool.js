@@ -12,14 +12,15 @@ import { KeptRooms } from './roomKeep.js';
 import { carryKeyOf, CARRIES_MAX } from './seatEvents.js';
 
 /**
- * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, and its
- * home's ask to read its record again.
+ * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, its
+ * home's ask to read its record again, and its home's word that it holds no pupil state.
  */
 export const JOIN = 1;
 export const FRAME = 2;
 export const LEAVE = 3;
 export const LAG = 4;
 export const REREAD = 5;
+export const PUPIL_LOST = 6;
 /** A worker-to-main entry with this code is a frame to send; any other code closes the socket. */
 export const SENT = 0;
 /** What a seat is closed with when its worker dies: the standard "service restart", which the client retries. */
@@ -283,6 +284,9 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
         },
         reread: (/** @type {string} */ nonce) => {
           if (sockets.has(id)) post(REREAD, nonce);
+        },
+        pupilLost: () => {
+          if (sockets.has(id)) post(PUPIL_LOST, null);
         },
       };
     },

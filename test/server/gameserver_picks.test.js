@@ -13,7 +13,9 @@ import { ActionSystem, MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem
 import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 import { Collider } from '../../src/player/collider.js';
 import { lockpicks } from '../../src/systems/lockpick/lockpickItem.js';
-import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
+import { searchableKind, searchLockValue, SEARCH_KINDS } from '../../src/systems/searchables.js';
+import { roomKeyFor } from '../../src/net/online.js';
+import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { SKILLS } from '../../src/systems/skills.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -172,14 +174,31 @@ test('picks: the server reads a placement as a chest or crate locked as the page
   assert.equal(boxLockOf({ modelIdNum: 41315, position: 3 }, 0, 1), 0, 'a coffin has no lock');
 });
 
-test('picks: a dungeon level holds its locked chests and crates', { skip: !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false }, () => {
+test('picks: a dungeon level holds its locked chests and crates, each one the page locks', { skip: !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false }, () => {
+  // A cemetery or a castle may hold none, so the walk takes the Bay's dungeons in turn until two hold some.
   const files = loadGameFiles(ARENA2);
-  let seen = 0;
-  for (const key of ['dungeon:m131233', 'dungeon:m9570447']) {
-    const level = dungeonLevel(files, key);
-    if (!level?.boxes?.size) continue;
-    seen++;
-    for (const box of level.boxes.values()) assert.ok(box.lock >= 1 && box.lock <= 15 && box.aabb.min.length === 3);
+  const keyOf = (loc) => roomKeyFor({ mode: 'dungeon', mapId: loc.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(loc, { online: true })) });
+  let [walked, seen, boxes, lockable] = [0, 0, 0, 0];
+  for (let region = 0; region < files.maps.regionCount && seen < 2 && walked < 60; region++) {
+    for (const index of files.maps.getRegion(region)?.mapIdLookup?.values() ?? []) {
+      const loc = files.maps.getLocation(region, index);
+      const level = loc?.hasDungeon ? dungeonLevel(files, keyOf(loc)) : null;
+      if (!level) continue;
+      walked++;
+      const mapId = level.location.mapTableData.mapId;
+      for (const [bi, b] of level.dungeon.blocks.entries()) {
+        for (const p of b.layout.placements) {
+          if (p.action || !SEARCH_KINDS[searchableKind(p.modelIdNum)]?.lockable) continue;
+          lockable++;
+          const box = level.boxes.get(`${bi}:${p.position}`);
+          const lock = searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`);
+          if (box) assert.ok(box.lock === lock && box.aabb.min.length === 3, `${level.roomKey} ${bi}:${p.position}`);
+        }
+      }
+      boxes += level.boxes.size;
+      if (level.boxes.size) seen++;
+      if (seen >= 2 || walked >= 60) break;
+    }
   }
-  assert.ok(seen > 0);
+  assert.ok(seen > 0, `${boxes} locked of ${lockable} chests and crates in ${walked} dungeons`);
 });

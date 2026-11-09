@@ -131,6 +131,11 @@ test('gsDigest: the identity lines name their seat', () => {
     { kind: 'idTaken', name: 'Load Bot 4', room: 'dungeon:m131233', id: 'gsbotabc12' },
   );
   assert.equal(readGsLine('seat: a read failed').kind, 'server', 'any other seat line is still the server');
+  assert.deepEqual(
+    ['shot past the 5 rounds', 'shot past the 0 conjured rounds'].map((s) => readGsLine(`shots: GsBot3xlocal in dungeon:m131233 ${s} its record holds`).kind),
+    ['roundsPast', 'roundsPast'],
+    'a real round past the count, and a conjured one',
+  );
 });
 
 test("gsDigest: a credit a seat's use earned none for names its seat and why, and the kin ask's line is the server's", () => {

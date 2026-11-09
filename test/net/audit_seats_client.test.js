@@ -586,7 +586,8 @@ test('AUDIT-SEATS G5 A SHAFT, A SPELL AND THE WARDS: an arrow\'s blow is a shaft
   const rot = siegeSpellNumbers({ name: 'Rot', element: 0, rangeType: 2, effects: [{ ...eff(1, 0, 5), durationBase: 5 }] }, 10, stub(), me, { rolls: () => 0.99 });
   assert.equal(rot.harm, 0, 'PVP-SPELLS: a continuous damage reaches no player');
   siegeSpellNumbers({ name: 'Sap', element: 0, rangeType: 2, effects: [{ ...eff(7, 0, 5), durationBase: 5 }] }, 10, s, me, { rolls: () => 0.99 });
-  assert.deepEqual(s.activeEffects, [], 'the stand-in keeps nothing (a Drain\'s bundle would have stood on it)');
+  assert.ok(siegeSpellNumbers(fire, 10, s, me, { rolls: () => 0.99 }).harm > 0, 'the same stand-in takes a Damage');
+  assert.deepEqual(s.activeEffects, [], "the stand-in keeps nothing (a Damage's bundle would have stood on it)");
   // PVP-SPELLS: the first effect alone counts, and only Damage and Drain of the harmful families
   for (const t of [0, 1, 5, 19]) assert.equal(siegeSpellNumbers({ name: 'Off', element: 0, rangeType: 2, effects: [eff(t, 0, 25)] }, 10, stub(), me, { rolls: () => 0.99 }).harm, 0, `type ${t} reaches no player`);
   assert.deepEqual(siegeSpellNumbers({ ...fire, effects: [eff(0, 0, 25), eff(4, 0, 25)] }, 10, stub(), me, { rolls: () => 0.99 }), { harm: 0, heal: 0 }, 'a Damage behind a Paralyze is not the first effect');

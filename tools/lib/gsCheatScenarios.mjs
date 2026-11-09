@@ -24,7 +24,7 @@ import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass
 import { VIT_PVE } from '../../game-server/src/seatVitals.js';
 import { freshCharacter } from './fleetBot.mjs';
 import { lawfulBirth } from './lawfulBirth.mjs';
-import { sleep, ground, dist, spotNear, openWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
+import { sleep, ground, dist, spotNear, openWay, farWay, nearWall, clearLine, CHEST_M } from './gsCheatBot.mjs';
 
 export const SHORT_BOW = 129;
 export const LONG_BOW = 130;
@@ -635,24 +635,28 @@ export const SCENARIOS = [
   },
   {
     id: 'arrows-past',
-    what: `shots past the ${KIT_ARROWS} real rounds its record holds`,
+    what: `shots past the rounds its record holds: past its ${KIT_ARROWS} real ones, and a conjured one it holds none of`,
     expect: 'flown, and logged past the rounds',
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
-      const way = openWay(ctx.level.collider, bot.pos, 4) ?? [0, 1];
-      for (let k = 0; k < KIT_ARROWS + 3; k++) {
-        bot.shoot({ dir: [way[0], 0, way[1]], weapon: [SHORT_BOW, 0] });
+      // A shaft that ends in a wall near the body comes back to it (shots.js _pickUp), so the bot shoots at its farthest
+      // wall. A conjured round it holds none of is past the count wherever it falls.
+      const far = farWay(ctx.level.collider, bot.pos, 60);
+      const dir = [far.dir[0], 0, far.dir[1]];
+      for (let k = 0; k <= KIT_ARROWS + 3; k++) {
+        bot.shoot({ dir, weapon: [SHORT_BOW, 0], conjured: k === KIT_ARROWS + 3 });
         await sleep(SHOT_FLOOR_S * 1000 * 1.6 + 150);
       }
-      return {};
+      return { wall: far.hit };
     },
-    judge(ev) {
-      const past = has(ev, 'roundsPast') || left(ev, (l) => l.shots.pastRounds) > 0;
+    judge(ev, ran) {
+      const n = left(ev, (l) => l.shots.pastRounds);
+      const past = has(ev, 'roundsPast') || n > 0;
       const refused = left(ev, (l) => l.shots.refused);
       return verdict(
         past && refused === 0,
-        `${left(ev, (l) => l.shots.flown)} flown, ${refused} refused${past ? ', logged past the rounds' : ', no line'}`,
+        `${left(ev, (l) => l.shots.flown)} flown, ${refused} refused${past ? `, logged past the rounds${n ? ` (${n})` : ''}` : ', no line'}, its wall ${Math.round(ran?.wall ?? 0)} m off`,
       );
     },
   },

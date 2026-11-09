@@ -29,12 +29,16 @@ export const lootEventOf = (/** @type {any} */ grant) => (grant && typeof grant 
  * The feed to the homes at `url` (the relay), signing with `key` for `audience` as the grant feed does. Answers the
  * feed (laneFeed.js createLaneFeed) and its `producer`. `push(ev)` takes one event `{ ci, k, ... }` as the rooms make
  * it; one with no realm character is counted and sent nowhere. A home that asks its seat to read the record again
- * (`rr`, src/net/realm/ownRead.js) is handed to `reread` with the seat's nonce.
- * @param {Parameters<typeof createLaneFeed>[1] & { reread?: ((ci: string, nonce: string) => void) | null }} options
+ * (`rr`, src/net/realm/ownRead.js) is handed to `reread` with the seat's nonce, and one that holds no pupil state
+ * (`pupil: false`) to `pupilLost`.
+ * @param {Parameters<typeof createLaneFeed>[1] & { reread?: ((ci: string, nonce: string) => void) | null, pupilLost?: ((ci: string) => void) | null }} options
  */
 export function createHomeFeed(options) {
-  const { reread = null, ...rest } = options;
-  const answered = reread ? (/** @type {string} */ ci, /** @type {any} */ a) => (seatNonceOk(a?.rr) ? reread(ci, a.rr) : undefined) : null;
+  const { reread = null, pupilLost = null, ...rest } = options;
+  const answered = (/** @type {string} */ ci, /** @type {any} */ a) => {
+    if (reread && seatNonceOk(a?.rr)) reread(ci, a.rr);
+    if (pupilLost && a?.pupil === false) pupilLost(ci);
+  };
   const store = options.store ?? null;
   const meta = store?.meta ?? {};
   const producer = typeof meta.p === 'string' && GS_EV_PRODUCER_RE.test(meta.p) ? meta.p : mintProducer();
@@ -97,14 +101,14 @@ export function createHomeFeed(options) {
  * The feed the environment asks for: GS_HOME_URL, the relay that holds the homes, and the grant feed's key and audience
  * (grantFeed.js grantFeedFromEnv, which says what is wrong with either). Its queue is kept under GS_FEED_DIR when that
  * is set. Off with no URL, no key, a bad one, or an audience that is no name. `reread` takes each seat a home asks to
- * read its record again.
- * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void, reread?: ((ci: string, nonce: string) => void) | null }} [options]
+ * read its record again, and `pupilLost` each character whose home holds no pupil state.
+ * @param {Record<string, string|undefined>} env @param {{ log?: (line: string) => void, reread?: ((ci: string, nonce: string) => void) | null, pupilLost?: ((ci: string) => void) | null }} [options]
  */
-export async function homeFeedFromEnv(env, { log = console.log, reread = null } = {}) {
+export async function homeFeedFromEnv(env, { log = console.log, reread = null, pupilLost = null } = {}) {
   const raw = env.GS_GRANT_KEY ?? '';
   const url = env.GS_HOME_URL ?? '';
   const audience = gsGrantAudienceOf(env);
   const key = raw && url && audience ? await importReceiptKey(raw, { subtle: defaultSubtle }) : null;
   const store = key && env.GS_FEED_DIR ? openFeedLog(`${env.GS_FEED_DIR}/homes.log`, { log }) : null;
-  return createHomeFeed({ url, key, audience: audience ?? GS_GRANT_AUDIENCE_LIVE, log, store, reread });
+  return createHomeFeed({ url, key, audience: audience ?? GS_GRANT_AUDIENCE_LIVE, log, store, reread, pupilLost });
 }

@@ -28,17 +28,17 @@ export const roomAccepted = (key) => isWorldRoom(key);
  */
 export class CharacterSeats {
   constructor() {
-    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void, reread: ((nonce: string) => void) | null }>} */
+    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void, reread: ((nonce: string) => void) | null, pupilLost: (() => void) | null }>} */
     this.held = new Map();
   }
 
   /**
-   * Socket `ws` takes character `ci`'s seat, which `leave` gives up and `reread` reads its record again; the seat that
-   * held it leaves, and its socket is closed.
+   * Socket `ws` takes character `ci`'s seat, which `leave` gives up, `reread` reads its record again and `pupilLost`
+   * tells its home's pupil state lost; the seat that held it leaves, and its socket is closed.
    */
-  take(ci, ws, leave, reread = null) {
+  take(ci, ws, leave, reread = null, pupilLost = null) {
     const older = this.held.get(ci);
-    this.held.set(ci, { ws, leave, reread });
+    this.held.set(ci, { ws, leave, reread, pupilLost });
     if (!older || older.ws === ws) return;
     older.leave();
     older.ws.close(CLOSE_REPLACED, 'seated elsewhere');
@@ -47,6 +47,11 @@ export class CharacterSeats {
   /** Character `ci`'s home asks its seat of nonce `nonce` to read its record again (seatReread.js). */
   reread(ci, nonce) {
     this.held.get(ci)?.reread?.(nonce);
+  }
+
+  /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js pupilLost). */
+  pupilLost(ci) {
+    this.held.get(ci)?.pupilLost?.();
   }
 
   /** Socket `ws` closed: its character's seat is free, unless a newer socket holds it. */
