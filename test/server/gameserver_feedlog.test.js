@@ -79,7 +79,9 @@ test('feed log: a big log is written afresh a step at a time beside the old, and
   /** @type {(() => void)[]} */
   const turns = [];
   const STEP = 1024;
-  const log = openFeedLog(path, { ...quiet, fs, compactLines: 64, stepBytes: STEP, defer: (fn) => turns.push(fn) });
+  /** @type {string[]} */
+  const said = [];
+  const log = openFeedLog(path, { ...quiet, log: (line) => said.push(line), fs, compactLines: 64, stepBytes: STEP, defer: (fn) => turns.push(fn) });
   const recs = Array.from({ length: 400 }, (_, i) => rec(i + 1));
   for (const r of recs) log.add(r);
   log.flush();
@@ -113,6 +115,7 @@ test('feed log: a big log is written afresh a step at a time beside the old, and
   assert.deepEqual([log.stats().owed, log.stats().compacting], [0, false]);
   while (turns.length) /** @type {() => void} */ (turns.shift())();
   assert.deepEqual(lines(path), [], 'all taken: the log is empty');
+  assert.deepEqual(said, [], 'and no step left behind says the disk failed');
 });
 
 test('feed log: a record taken while one below it is owed is named in a line at the next write, so a restart sends it no more', (t) => {

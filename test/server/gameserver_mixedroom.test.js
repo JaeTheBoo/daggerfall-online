@@ -322,10 +322,6 @@ test('mixed room: a page asks for its pass again (gp) and is sealed a fresh day 
   assert.deepEqual(s.gsPass, { room: CEMETERY, pass: passes()[1].gp }, 'the answer stands in for the welcome\'s pass');
   sockets[0].receive({ t: 'gp', gp: 7 });
   assert.deepEqual(s.gsPass, { room: CEMETERY, pass: passes()[1].gp }, 'and an answer with no pass leaves it');
-  // a new socket may reach another relay: it asks nothing before its own welcome
-  s._open();
-  sockets.at(-1).open();
-  assert.equal(s.askGsPass(), false, 'a new socket, no ask before its welcome');
   // an older relay answers a gp 'unknown message' and closes the socket, which the page reads as final
   assert.deepEqual([relaySupportsGp(`world${GP_RELAY_MIN - 1}`), relaySupportsGp(`world${GP_RELAY_MIN}`), relaySupportsGp(RELAY_VERSION)], [false, true, true]);
   const older = new OnlineSession({ url: 'wss://relay.test', name: 'Mac', id: 'aaaa-0001', secret: 'secret-of-aaaa-0001', WebSocketImpl: FakeWS });

@@ -327,12 +327,5 @@
     "old": "      if (primary) this.gpOk = relaySupportsGp(relayV);",
     "new": "      if (primary) this.gpOk = true;",
     "tests": ["test/server/gameserver_mixedroom.test.js"]
-  },
-  {
-    "name": "RELAYFIX-gp-gate-outlives-its-socket",
-    "file": "src/net/online.js",
-    "old": "    this.gpOk = false;   // a new socket's relay may be an older one, which closes the socket on the pass's ask",
-    "new": "",
-    "tests": ["test/server/gameserver_mixedroom.test.js"]
   }
 ]

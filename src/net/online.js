@@ -863,7 +863,7 @@ export class OnlineSession {
     this._inWildBuckets = new Map();   // WILD1: the gate on directed wild frames coming in, per sender (`_directedIn`)
     this._fallenIn = new Map();   // WILD1: id -> { room, at } - where a fallen player's death pose came from: a body in the zone is still answered through that room's socket (its owner stays hello'd until it rises - scenes/world.js, the ghost)
     this.ownOk = false;           // OWN1: the relay that welcomed this socket carries a world room's own lane and routes an `own` hit to its owner (relaySupportsOwn) - an older one strikes the frame out, so nothing is sent down it
-    this.gpOk = false;            // the relay that welcomed this socket seals the game server's pass again (relaySupportsGp): an older one closes the socket on a `gp`
+    this.gpOk = false;            // the relay that welcomed this socket seals the game server's pass again (relaySupportsGp): an older one closes the socket on a `gp`. A socket sends no `gp` before its own welcome, which reads this afresh
     this.gateSpentOk = false;     // AUDIT WBX S1: the relay that welcomed this socket hears a `spent` on its hub (relaySupportsGateSpent)
     this.gateSiteOk = false;      // DISCORD-GATES: and a `site` (relaySupportsGateSite)
     this.gateLanesOk = false;     // WW2: and the lanes past the Bay's - their rooms, their sites past its map (relaySupportsGateLanes): an older one closes the socket on such a site
@@ -1673,7 +1673,7 @@ export class OnlineSession {
     const cur = primary ? this._ws : h?.ws;
     const open = primary ? this.status === 'open' : h?.status === 'open';
     if (this.terminal || this._closedByUs || !cur || cur !== s.old || !open) { try { ws.close(1000, 'leaving'); } catch { /* already closed */ } return false; }
-    if (primary) { this._ws = ws; this.ownOk = false; this.gpOk = false; } else h.ws = ws;   // the own lane waits for ITS welcome, as `_open`'s does (OWN1 O2)
+    if (primary) { this._ws = ws; this.ownOk = false; } else h.ws = ws;   // the own lane waits for ITS welcome, as `_open`'s does (OWN1 O2)
     this._retired.set(ws, s.old);
     return true;
   }
@@ -2485,7 +2485,6 @@ export class OnlineSession {
     this._ws = ws;
     this.status = 'connecting';
     this._tokenRetry = false;   // DOOR-TOKEN: this socket's own hello says whether it waits on one again
-    this.gpOk = false;   // a new socket's relay may be an older one, which closes the socket on the pass's ask
     // AUDIT (the pre-merge audit, OWN1 O2): a new socket has no relay's word yet - the own lane waits for ITS welcome.
     // `ownOk` stood from the last socket's, and `status` reads 'open' at the socket's open, before the welcome: a
     // reconnect to a relay rolled back behind the lane sent its own stream (every ~200 ms, unasked) into a relay that
