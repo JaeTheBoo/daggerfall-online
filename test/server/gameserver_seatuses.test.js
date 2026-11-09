@@ -260,7 +260,9 @@ test('stealth: none out of stealth reach or out of the spawn band, none while se
   const room = { key: ROOM };
   const { seat } = seatAt([0, 0, 10]);
   seat.shadow.motor.movingLessThanHalfSpeed = true;
-  senseSeat(room, unseenFoe({ dist: STEALTH_MAX_DISTANCE + 0.1 }), bodyOf(seat, STEALTH_MAX_DISTANCE + 0.1), evenMinute, 0);
+  const beyond = unseenFoe({ dist: STEALTH_MAX_DISTANCE + 0.1 });
+  senseSeat(room, beyond, bodyOf(seat, 20), evenMinute, 0);
+  assert.equal(beyond.band, true, 'in the spawn band, but past stealth reach');
   const far = unseenFoe({ dist: 10 });
   senseSeat(room, far, { seat, feet: [0, 0, 400], height: 1.8 }, evenMinute, 0);
   assert.equal(far.band, false, 'out of the spawn band');
