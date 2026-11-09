@@ -209,7 +209,7 @@ export function spendPortalStone(item, list) {
 }
 /** The pack's Use: the stone handed to the host's door (useItem.js's registered arm; the readers route 'openPortal'). */
 registerItemUseHandler(PORTAL_STONE_TEMPLATE, (item) => ({ kind: 'openPortal', item }));
-registerItemUseHandler(EVER_PORTAL_STONE_TEMPLATE, (item) => ({ kind: 'openPortal', item }));   // the Everlasting stone: the same door
+registerItemUseHandler(EVER_PORTAL_STONE_TEMPLATE, (item) => ({ kind: 'openPortal', item })); // the Everlasting stone: the same door
 
 // ---- the portal ----------------------------------------------------
 /**
