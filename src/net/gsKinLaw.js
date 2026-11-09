@@ -1,9 +1,10 @@
 // @ts-check
 // The game server's ask of the relay about the partners its seats stand beside (server/src/gsKin.js). For each seat it
 // names the account, the realm character, the level its skills owe (advancement.js raisePriceLevel) and the accounts
-// that stand in its room, each with its owed level. The relay answers which of them share the seat's party on the
-// hub, and tells the seat's home the pupil state it verified. The ask is sealed with an HMAC under GS_PASS_KEY
-// (src/net/gsPass.js), which only the relay and the game server hold. Pure: the relay holds it too.
+// that stand in its room, each with its owed level, and the pupil state the seat's home last took (`pu`). The relay
+// answers which of them share the seat's party on the hub, and tells the seat's home the pupil state it verified when
+// that differs. The ask is sealed with an HMAC under GS_PASS_KEY (src/net/gsPass.js), which only the relay and the game
+// server hold. Pure: the relay holds it too.
 import { REALM_CHARACTER_RE } from './identityToken.js';
 
 /** The relay's door for the ask. */
@@ -38,9 +39,14 @@ function covered(body) {
   return out;
 }
 
+/** Whether `pu` is a pupil state: `[the pupil's owed level, its mentor's]`, 0 for no mentor. @param {unknown} pu */
+export const gsKinPupilOk = (pu) =>
+  Array.isArray(pu) && pu.length === 2 && level(pu[0]) && Number.isSafeInteger(pu[1]) && pu[1] >= 0 && pu[1] <= LEVEL_MAX;
+
 /**
  * Whether a parsed ask is one: its version, its time, and 1 to GS_KIN_ASKS_MAX seats, each with its account (`s`), its
- * realm character (`ci`), its owed level (`pl`) and up to GS_KIN_NEAR_MAX partners `[account, owed level]`.
+ * realm character (`ci`), its owed level (`pl`), up to GS_KIN_NEAR_MAX partners `[account, owed level]`, and the pupil
+ * state its home last took, if any (`pu`).
  * @param {any} b
  */
 export function gsKinValid(b) {
@@ -55,7 +61,8 @@ export function gsKinValid(b) {
       level(k.pl) &&
       Array.isArray(k.near) &&
       k.near.length <= GS_KIN_NEAR_MAX &&
-      k.near.every((/** @type {any} */ n) => Array.isArray(n) && n.length === 2 && sub(n[0]) && level(n[1])),
+      k.near.every((/** @type {any} */ n) => Array.isArray(n) && n.length === 2 && sub(n[0]) && level(n[1])) &&
+      (k.pu === undefined || gsKinPupilOk(k.pu)),
   );
 }
 

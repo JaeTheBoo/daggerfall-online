@@ -439,6 +439,15 @@ test("home events: the relay's own uses and pupil state land as they come, for t
   assert.equal(o.own.gold.purse, 50, 'no loot from the relay');
   assert.deepEqual([o.pupil.pl, o.pupil.ml], [3, 9]);
   assert.deepEqual(state.store.get('home:own').pupil, o.pupil, 'kept with the copy');
+  let puts = 0;
+  const put = state.storage.put;
+  state.storage.put = async (k, v) => (puts++, put.call(state.storage, k, v));
+  const pupil = (pl, ml) => askHome(env, a.character, { t: 'rel', evs: [{ ci: a.character, k: 'pupil', pl, ml }] });
+  assert.deepEqual(await pupil(3, 9), { ok: true, applied: 0 }, 'the same state again');
+  assert.equal(puts, 0, 'stores nothing');
+  assert.deepEqual(await pupil(3, 0), { ok: true, applied: 1 }, 'a change');
+  assert.deepEqual([o.pupil.pl, o.pupil.ml, puts], [3, 0, 1]);
+  state.storage.put = put;
   const many = Array.from({ length: RELAY_EVS_MAX + 5 }, () => evs[0]);
   assert.equal((await askHome(env, a.character, { t: 'rel', evs: many })).applied, RELAY_EVS_MAX, 'at most RELAY_EVS_MAX an ask');
   const direct = await home.fetch(new Request(`https://home/char/${a.character}`, { method: 'POST', body: JSON.stringify({ t: 'rel', evs }) }));

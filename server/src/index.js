@@ -431,7 +431,7 @@ import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { gsKinDoor } from './gsKin.js';   // the game server's ask about its seats' partners
-import { GS_KIN_PATH } from '../../src/net/gsKinLaw.js';
+import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
@@ -7975,15 +7975,24 @@ export class Room {
     this._gateMates.set(sub, { m, at: now });
     return m;
   }
-  /** THE HUB'S HALF of the book's question: the account's party's members (PARTY_MAX at most), none for one in no party. */
+  /** THE HUB'S HALF of the book's question: the account's party's members (PARTY_MAX at most), none for one in no party.
+   *  The game server's ask (gsKin.js) names up to GS_KIN_ASKS_MAX accounts (`as`) and is answered each one's (`ms`). */
   async _gatePartyInternal(request) {
     let body = null;
     try { body = await request.json(); } catch { body = null; }
-    const a = typeof body?.a === 'string' && body.a && body.a.length <= 128 ? body.a : null;
-    if (!a) return json({ error: 'bad party' }, 400);
-    const rec = await this._acct(a);
-    const party = rec ? (await this._myParty(a, rec, Date.now()))[0] : null;
-    return json({ m: Array.isArray(party?.members) ? party.members.filter((x) => typeof x === 'string').slice(0, PARTY_MAX) : [] });
+    const ok = (a) => typeof a === 'string' && a && a.length <= 128;
+    const membersOf = async (a) => {
+      const rec = await this._acct(a);
+      const party = rec ? (await this._myParty(a, rec, Date.now()))[0] : null;
+      return Array.isArray(party?.members) ? party.members.filter((x) => typeof x === 'string').slice(0, PARTY_MAX) : [];
+    };
+    if (Array.isArray(body?.as) && body.as.length <= GS_KIN_ASKS_MAX && body.as.every(ok)) {
+      const ms = [];
+      for (const a of body.as) ms.push(await membersOf(a));
+      return json({ ms });
+    }
+    if (!ok(body?.a)) return json({ error: 'bad party' }, 400);
+    return json({ m: await membersOf(body.a) });
   }
   /** AUDIT WB A4: the hub hands an account's kept receipt to its hello while the receipt is good, and forgets an expired
    *  one. AUDIT WBX S1: and one its account has said is spent (`_gateSpent`) - a receipt said again was NOT harmless: a

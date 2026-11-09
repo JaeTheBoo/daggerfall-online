@@ -10,7 +10,7 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE 
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
-import { seatEventTakes, seatRead, seatNonceOk } from '../../src/net/realm/ownSeats.js';
+import { seatEventTakes, seatRead, seatNonceOk, pupilHeld } from '../../src/net/realm/ownSeats.js';
 import { ownReadOf, ownReadMoved, ownReadSeen } from '../../src/net/realm/ownRead.js';
 import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
@@ -844,7 +844,8 @@ export class Character {
 
   /**
    * The relay's own events for this character: the uses its referees counted (`r`) and the pupil state it verified. The
-   * relay sends each once, so they take no sequence. Answers `{ ok, applied }`.
+   * relay sends each once, so they take no sequence. A pupil state the copy holds already is not stored again. Answers
+   * `{ ok, applied }`.
    * @param {any[]} evs
    */
   _relayed(evs) {
@@ -856,6 +857,7 @@ export class Character {
       let applied = 0;
       for (const ev of evs.slice(0, RELAY_EVS_MAX)) {
         if (!ownEventValid(ev) || ev.ci !== h.id || !(ev.k === 'pupil' || (ev.k === 'use' && ev.r === 1))) continue;
+        if (ev.k === 'pupil' && pupilHeld(o, ev)) continue;
         if (seatEventTakes(o, ev)) applyOwn(o.own, ev);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
         applied++;

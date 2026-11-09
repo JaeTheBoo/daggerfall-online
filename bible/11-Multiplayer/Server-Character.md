@@ -325,7 +325,7 @@ uses its referees counted, and the pupil state it verified.
 | `use { u, r, m, c }` | from the relay, `REFEREE_SEND_MS` after a believed blow | the blows the relay's referees believed, marked `r` 1: `c` each blow's weapon skill and its target's level (The relay's referees) |
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
-| `pupil { pl, ml }` | from the relay, each time it answers the game server's ask for the seat | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
+| `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
 | `kill { t, l }` | at once | a foe the seat is credited with: its kind and its level |
 | `death` | at once | the seat's count calls its death, under `GS_VITALS=enforce` only |
 
@@ -396,9 +396,14 @@ threads on the wall clock. A seat that left holds none of them, so they keep no 
 sides read the level their skills owe (`raisePriceLevel`), held to the level the token signs (`sheet.js` `sheetLevel`),
 since the skills are the page's word. The mentor's profile and the pupil's factor go on the
 seat's tally, where the page's rule reads them, and the relay tells the pupil's home the state it verified. A seat asks
-the relay when the seats it names change, and every `KIN_ASK_MS` while others stand beside it. A room lays the
-profiles again only when its seats, their owed levels or the relay's word change. With no relay (`GS_HOME_URL`,
-`GS_PASS_KEY`), no seat has a partner.
+the relay when the seats it names change, and every `KIN_ASK_MS` while others stand beside it. An ask reads all its
+seats' parties in one hub request. A room lays the profiles again only when its seats, their owed levels or a
+party the relay names change. With no relay (`GS_HOME_URL`, `GS_PASS_KEY`), no seat has a partner.
+
+**The pupil state** goes to the home only when it changes. Each ask says the state the seat's home took last, as the
+relay's answer named it. The relay writes the home only when the state it verifies differs, and names it in its
+answer once the home has taken it. A home also stores nothing for a state it holds already (`ownSeats.js`
+`pupilHeld`).
 
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
@@ -423,9 +428,11 @@ only the server counts in a served room (`OWN_UNMEASURED_USES`). The counts stan
 (`infra/beta/betaConfigs.mjs` `servedRoomsWrong`).
 
 **The cost.** Each event costs O(1): a swing, a jump and a credit take one bucket, a held use one entry, and a note of
-the foe is kept in place. The mentor read costs a few comparisons a seat each second. Laying the profiles again costs
-each seat its party, and an ask names at most `GS_KIN_NEAR_MAX` seats. At 256 seats in one room the read's median is
-0.03 ms, and a re-lay with its asks at most about 1 ms.
+the foe is kept in place. The relay's referees write each fighter's home at most once a `REFEREE_SEND_MS`, 5 s. The
+mentor read costs a few comparisons a seat each second. Laying the profiles again costs each seat its party, and an
+ask names at most `GS_KIN_NEAR_MAX` seats. At 256 seats in one room, in parties of four, the read's median is 0.01
+ms, and 0.08 ms when it asks. A seat that comes or goes lays the room again: median 0.5 ms, at most about 1.1 ms. A
+room's first read lays and asks for every seat: about 1 to 2 ms.
 
 ## The door
 
@@ -668,7 +675,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -
   the window naming its snaps, the `pick` frame, and the shadow host sending it.
 - `test/net/ownseats.test.js` - a use's marks, a join, a leave and a pupil state, and two seats in two rooms.
-- `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, and the game server's asker.
+- `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, one hub request an ask, a
+  pupil state told only on a change, and the game server's asker.
 - `test/server/refereecredit.test.js` - one bucket a striker across its targets, a pair's floor, the targets' levels,
   a room's gathering, and a duel's strike.
 - `test/net/ownuses.test.js` - the home's bank across seats and the relay, and a credit weighed as the page weighs a

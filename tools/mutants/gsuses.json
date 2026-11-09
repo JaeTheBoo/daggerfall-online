@@ -869,8 +869,8 @@
   {
     "name": "GSUSES-pupil-state-untold",
     "file": "server/src/gsKin.js",
-    "old": "      if (env?.CHARACTERS) await askHome(env, k.ci, { t: 'rel', evs: [{ ci: k.ci, k: 'pupil', pl: k.pl, ml }] });",
-    "new": "",
+    "old": "      const told = env?.CHARACTERS ? await askHome(env, k.ci, { t: 'rel', evs: [ev] }) : null;",
+    "new": "      const told = null;",
     "tests": [
       "test/server/gskin.test.js"
     ]
@@ -3123,6 +3123,177 @@
     "new": "  return handOf(look, SIEGE_HAND_SLOTS[0]);",
     "tests": [
       "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-kin-laid-again-on-any-answer",
+    "file": "game-server/src/seatKin.js",
+    "old": "  if (state && moved) state.heard = true;",
+    "new": "  if (state) state.heard = true;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-kin-moved-blind-to-the-other-side",
+    "file": "game-server/src/seatKin.js",
+    "old": "      if (kin !== e.kin.has(a) || (other && kin !== !!other.kin?.has(seat.account))) moved = true;",
+    "new": "      if (kin !== e.kin.has(a)) moved = true;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-kin-moved-blind-to-its-own-side",
+    "file": "game-server/src/seatKin.js",
+    "old": "      if (kin !== e.kin.has(a) || (other && kin !== !!other.kin?.has(seat.account))) moved = true;",
+    "new": "      if (other && kin !== !!other.kin?.has(seat.account)) moved = true;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-state-unsaid",
+    "file": "game-server/src/seatKin.js",
+    "old": "near: e.asked, ...(e.pu ? { pu: e.pu } : {}) })",
+    "new": "near: e.asked })",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-state-unkept",
+    "file": "game-server/src/seatKin.js",
+    "old": "    e.pu = said.pu;",
+    "new": "    e.pu = null;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-state-unread",
+    "file": "game-server/src/seatKin.js",
+    "old": "        const pu = gsKinPupilOk(k[2]) ? [k[2][0], k[2][1]] : null;",
+    "new": "        const pu = null;",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-state-read-unchecked",
+    "file": "game-server/src/seatKin.js",
+    "old": "        const pu = gsKinPupilOk(k[2]) ? [k[2][0], k[2][1]] : null;",
+    "new": "        const pu = k[2] ? [k[2][0], k[2][1]] : null;",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-hub-answer-unread",
+    "file": "server/src/gsKin.js",
+    "old": "    if (Array.isArray(ms))",
+    "new": "    if (false)",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-told-again",
+    "file": "server/src/gsKin.js",
+    "old": "      if (k.pu?.[0] === pu[0] && k.pu[1] === pu[1]) return [k.ci, accounts, pu];",
+    "new": "",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-held-blind-to-the-owed-level",
+    "file": "server/src/gsKin.js",
+    "old": "      if (k.pu?.[0] === pu[0] && k.pu[1] === pu[1]) return [k.ci, accounts, pu];",
+    "new": "      if (k.pu && k.pu[1] === pu[1]) return [k.ci, accounts, pu];",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-named-though-untaken",
+    "file": "server/src/gsKin.js",
+    "old": "      return told?.ok && told.held !== false ? [k.ci, accounts, pu] : [k.ci, accounts];",
+    "new": "      return [k.ci, accounts, pu];",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-named-by-a-home-that-holds-no-copy",
+    "file": "server/src/gsKin.js",
+    "old": "      return told?.ok && told.held !== false ? [k.ci, accounts, pu] : [k.ci, accounts];",
+    "new": "      return told?.ok ? [k.ci, accounts, pu] : [k.ci, accounts];",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-kin-ask-pupil-unchecked",
+    "file": "src/net/gsKinLaw.js",
+    "old": "      (k.pu === undefined || gsKinPupilOk(k.pu)),",
+    "new": "      true,",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-kin-pupil-any-length",
+    "file": "src/net/gsKinLaw.js",
+    "old": "Array.isArray(pu) && pu.length === 2 && level(pu[0])",
+    "new": "Array.isArray(pu) && level(pu[0])",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-kin-pupil-mentor-below-zero",
+    "file": "src/net/gsKinLaw.js",
+    "old": "Number.isSafeInteger(pu[1]) && pu[1] >= 0 && pu[1] <= LEVEL_MAX",
+    "new": "Number.isSafeInteger(pu[1]) && pu[1] <= LEVEL_MAX",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-held-blind-to-the-level",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "export const pupilHeld = (o, ev) => o.pupil?.pl === ev.pl && o.pupil?.ml === ev.ml;",
+    "new": "export const pupilHeld = (o, ev) => o.pupil?.ml === ev.ml;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-stored-again",
+    "file": "server/src/characterHome.js",
+    "old": "        if (ev.k === 'pupil' && pupilHeld(o, ev)) continue;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-hub-batch-unbounded",
+    "file": "server/src/index.js",
+    "old": "    if (Array.isArray(body?.as) && body.as.length <= GS_KIN_ASKS_MAX && body.as.every(ok)) {",
+    "new": "    if (Array.isArray(body?.as) && body.as.every(ok)) {",
+    "tests": [
+      "test/server/gskin.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-hub-batch-unchecked",
+    "file": "server/src/index.js",
+    "old": "    if (Array.isArray(body?.as) && body.as.length <= GS_KIN_ASKS_MAX && body.as.every(ok)) {",
+    "new": "    if (Array.isArray(body?.as) && body.as.length <= GS_KIN_ASKS_MAX) {",
+    "tests": [
+      "test/server/gskin.test.js"
     ]
   }
 ]

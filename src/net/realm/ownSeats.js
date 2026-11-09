@@ -71,6 +71,9 @@ export function seatEventValid(ev) {
   return seatNonceOk(ev.n);
 }
 
+/** Whether pupil state `ev` is the one the owned record `o` holds: the relay's word again, which moves nothing. @param {any} o @param {any} ev */
+export const pupilHeld = (o, ev) => o.pupil?.pl === ev.pl && o.pupil?.ml === ev.ml;
+
 /**
  * A seat read the record at `at` (the game server's clock): it is the seat whose uses fold now, and the one before it
  * folds only the uses it sent before `at`. A read the same seat makes again moves nothing. Answers whether it moved.

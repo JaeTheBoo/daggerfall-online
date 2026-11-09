@@ -1,13 +1,14 @@
 // Mentor mode on the game server's seats, on the relay's word (src/systems/mentorMode.js, server/src/gsKin.js). A
 // seat's partners are the room's other counted seats the relay last said share its party on the hub: a dungeon or a
-// building is the bound, as on the page. A room lays the profiles again only when its seats, their owed levels or the
-// relay's word change, each seat at the cost of its party; the mentor's profile and the pupil's factor go on the seat's
-// tally, never on the sheet its blows roll on. A seat asks when the seats it names change and each KIN_ASK_MS while
-// others stand beside it. A server with no relay (no GS_HOME_URL or GS_PASS_KEY) gives no seat a partner.
+// building is the bound, as on the page. A room lays the profiles again only when its seats, their owed levels or a
+// party the relay names change, each seat at the cost of its party; the mentor's profile and the pupil's factor go on
+// the seat's tally, never on the sheet its blows roll on. A seat asks when the seats it names change and each
+// KIN_ASK_MS while others stand beside it, saying the pupil state its home took last, so the relay tells the home only a
+// change. A server with no relay (no GS_HOME_URL or GS_PASS_KEY) gives no seat a partner.
 import { raisePriceLevel } from '../../src/systems/advancement.js';
 import { mentorProfile, pupilMentorLevel } from '../../src/systems/mentorMode.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
-import { sealGsKin, GS_KIN_PATH, GS_KIN_SIG_HEADER, GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
+import { sealGsKin, gsKinPupilOk, GS_KIN_PATH, GS_KIN_SIG_HEADER, GS_KIN_ASKS_MAX, GS_KIN_NEAR_MAX } from '../../src/net/gsKinLaw.js';
 
 /** How often a seat with others beside it asks the relay again, for a party joined or left meanwhile. */
 export const KIN_ASK_MS = 30_000;
@@ -25,7 +26,7 @@ export function owedLevelOf(seat) {
   return Number.isSafeInteger(l) && l >= 1 ? l : null;
 }
 
-/** What each room's seats were last laid on: its counted seats in order, by account, and whether the relay spoke since. */
+/** What each room's seats were last laid on: its counted seats in order, by account, and whether the relay moved a party since. */
 const laid = new WeakMap();
 
 /**
@@ -67,19 +68,25 @@ function lay(/** @type {any} */ seat, /** @type {Map<string, any>} */ byAccount)
 
 /**
  * The relay's answer, laid on each seat asked: of the accounts it named, those the relay kept share its party, and so
- * it shares theirs. A seat the relay could not say keeps what it had.
+ * it shares theirs. A seat the relay could not say keeps what it had. The room lays again only when a party moved.
  */
 async function askKin(/** @type {any} */ ask, /** @type {any[]} */ seats, /** @type {Map<string, any>} */ players) {
-  const verdict = await ask(seats.map((seat) => ({ s: seat.account, ci: seat.ci, pl: seat.events.owed, near: seat.events.asked })));
+  const verdict = await ask(
+    seats.map(({ account, ci, events: e }) => ({ s: account, ci, pl: e.owed, near: e.asked, ...(e.pu ? { pu: e.pu } : {}) })),
+  );
+  let moved = false;
   for (const seat of seats) {
     const e = seat.events;
     e.asking = false;
-    const kin = verdict?.get(seat.ci);
-    if (!kin) continue;
+    const said = verdict?.get(seat.ci);
+    if (!said) continue;
+    e.pu = said.pu;
     e.kin ??= new Set();
     for (const [a] of e.asked) {
       const other = players.get(a)?.events;
-      if (kin.has(a)) {
+      const kin = said.kin.has(a);
+      if (kin !== e.kin.has(a) || (other && kin !== !!other.kin?.has(seat.account))) moved = true;
+      if (kin) {
         e.kin.add(a);
         if (other) (other.kin ??= new Set()).add(seat.account);
       } else {
@@ -89,7 +96,7 @@ async function askKin(/** @type {any} */ ask, /** @type {any[]} */ seats, /** @t
     }
   }
   const state = laid.get(players);
-  if (state) state.heard = true;
+  if (state && moved) state.heard = true;
 }
 
 /**
@@ -149,8 +156,9 @@ export function mentorSeats(players, ask = null, nowMs = performance.now()) {
 
 /**
  * The relay's asker at `url` (GS_HOME_URL) under GS_PASS_KEY `secret`: each ask answers a map of realm character to
- * the accounts the relay said share its party, null for one it could not say, or null when the relay did not answer.
- * Null without a URL or a key. A relay that does not answer is said once until it answers again.
+ * `{ kin, pu }`, the accounts the relay said share its party and the pupil state its home holds (null when the relay
+ * did not say one), or null for one it could not say; or null when the relay did not answer. Null without a URL or a
+ * key. A relay that does not answer is said once until it answers again.
  * @param {{ url?: string|null, secret?: string|null, fetch?: typeof globalThis.fetch, log?: (line: string) => void }} opts
  */
 export async function kinAskerOf({ url = null, secret = null, fetch = globalThis.fetch, log = () => {} }) {
@@ -171,10 +179,13 @@ export async function kinAskerOf({ url = null, secret = null, fetch = globalThis
       const a = await res.json();
       if (!Array.isArray(a?.kin)) throw new Error('it named no parties');
       said = false;
-      /** @type {Map<string, Set<string>|null>} */
+      /** @type {Map<string, { kin: Set<string>, pu: number[] | null } | null>} */
       const kin = new Map();
-      for (const k of a.kin)
-        if (Array.isArray(k) && typeof k[0] === 'string') kin.set(k[0], Array.isArray(k[1]) ? new Set(k[1].filter((s) => typeof s === 'string')) : null);
+      for (const k of a.kin) {
+        if (!Array.isArray(k) || typeof k[0] !== 'string') continue;
+        const pu = gsKinPupilOk(k[2]) ? [k[2][0], k[2][1]] : null;
+        kin.set(k[0], Array.isArray(k[1]) ? { kin: new Set(k[1].filter((s) => typeof s === 'string')), pu } : null);
+      }
       return kin;
     } catch (e) {
       if (!said) log(`kin: the relay did not say the seats' parties (${e?.message ?? e}), so no seat mentors or learns from one`);
