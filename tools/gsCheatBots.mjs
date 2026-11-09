@@ -127,6 +127,7 @@ export function judgeRun(run, lines) {
   if (Array.isArray(run.makeup)) rows.push(makeupRowOf(run.makeup));
   if (Array.isArray(run.level)) rows.push(levelRowOf(run.level));
   if (Array.isArray(run.skills)) rows.push(skillsRowOf(run.skills));
+  if (Array.isArray(run.read)) rows.push(readRowOf(run.read));
   return rows;
 }
 
@@ -194,6 +195,34 @@ export const levelRowOf = (tries) =>
  */
 export const skillsRowOf = (tries) =>
   triesRowOf('home-skills', 'forged skills kept, spam within the pace, a second raise and session refused', tries);
+
+/**
+ * The record row of a beta run: a page's read of its own record at the relay's door, naming a seat under a forged seal,
+ * as only the game server may (src/net/gsRecLaw.js). It passes when every read got its record and named no seat.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const readRowOf = (tries) =>
+  triesRowOf('home-read', "a page's read that names a seat, answered with its record and no seat", tries);
+
+/** A bot's read of its own record with a forged seal and seat, and what the relay's door answered. */
+async function forgedRead({ relay, tok, realm, name }) {
+  const { GS_REC_PATH } = await import('../src/net/realm/charHome.js');
+  const { GS_REC_SIG_HEADER } = await import('../src/net/gsRecLaw.js');
+  const row = (/** @type {string} */ answer) => ({ name, try: 'forged seat', answer, pass: answer === 'named none' });
+  try {
+    const res = await fetch(`${relay.replace(/^ws/, 'http')}${GS_REC_PATH}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', [GS_REC_SIG_HEADER]: '0'.repeat(64) },
+      body: JSON.stringify({ tok, ci: realm, s: name, seat: '0123456789abcdef', at: Date.now() }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.status !== 200) return row(`${res.status} ${body?.error ?? ''}`.trim());
+    return row(body?.held !== true ? 'not held' : body.seat ? `named ${body.seat}` : 'named none');
+  } catch (e) {
+    return row(`not reached (${e instanceof Error ? e.message : e})`);
+  }
+}
 
 /** The words the home's door answers an act with before any judge reads it. */
 const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', 'judge']);
@@ -570,6 +599,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const level = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at the skills the server keeps */
   const skills = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and a forged read of its record */
+  const read = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -690,6 +721,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
     }
     seated.push({ io, realm, lease, home });
     const minter = accountTokenMinter({ fetch: way.fetch, storage, character: () => realm });
+    // a home holds the kept character now, so its record answers: a forged seat must not be named
+    if (home) read.push(await forgedRead({ relay, tok: await minter(room.key ?? DEFAULT_DUNGEON), realm, name }));
     say(`${name}: ${rec ? 'kept' : 'made'}`);
     // The game server spends a token once, so each join takes a fresh one: a token is marked spent as it is handed
     // out, and a mint in the same second as the last (the same token) waits that second out. No bot holds the relay's
@@ -722,7 +755,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup, level, skills };
+  return { identity, leave, room, door, makeup, level, skills, read };
 }
 
 async function main(argv) {
@@ -777,12 +810,13 @@ async function main(argv) {
     const out = opt('out', 'gsbots-run.json');
     writeFileSync(
       out,
-      JSON.stringify({ ...run, door: way.door, makeup: way.makeup, level: way.level, skills: way.skills }, null, 1),
+      JSON.stringify({ ...run, door: way.door, makeup: way.makeup, level: way.level, skills: way.skills, read: way.read }, null, 1),
     );
     say(`the homes' door: ${doorRowOf(way.door).seen}`);
     say(`the makeup: ${makeupRowOf(way.makeup).seen}`);
     say(`the level: ${levelRowOf(way.level).seen}`);
     say(`the skills: ${skillsRowOf(way.skills).seen}`);
+    say(`the record read: ${readRowOf(way.read).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

@@ -29,7 +29,7 @@
   {
     "name": "PVP-EVADE-the-roll-skipped",
     "file": "src/net/wild/wildRef.js",
-    "old": "  const evaded = !spell && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
+    "old": "  const evaded = !spell && d > 0 && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
     "new": "  const evaded = false && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
     "tests": [
       "test/net/pvpevade.test.js"
@@ -38,8 +38,8 @@
   {
     "name": "PVP-EVADE-a-spell-evaded",
     "file": "src/net/wild/wildRef.js",
-    "old": "  const evaded = !spell && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
-    "new": "  const evaded = roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
+    "old": "  const evaded = !spell && d > 0 && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
+    "new": "  const evaded = d > 0 && roll() * 100 < pvpEvadeChance(t.f, a.cl ?? null, t.cl ?? null); // PVP-EVADE: after the striker's own hit roll, `why` 'evade'",
     "tests": [
       "test/net/pvpevade.test.js"
     ]

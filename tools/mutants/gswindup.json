@@ -272,8 +272,8 @@
   {
     "name": "GSWINDUP-local-lag-dropped",
     "file": "game-server/src/gameServer.js",
-    "old": "lag: (ms) => noteLag(seat, ms) };",
-    "new": "lag: () => {} };",
+    "old": "lag: (ms) => noteLag(seat, ms), reread: (nonce) =>",
+    "new": "lag: () => {}, reread: (nonce) =>",
     "tests": [
       "test/server/gameserver_windup.test.js"
     ]
@@ -281,8 +281,8 @@
   {
     "name": "GSWINDUP-no-trail",
     "file": "game-server/src/seats.js",
-    "old": "clock, trail: seat.trail, moved, picked });",
-    "new": "clock, moved, picked });",
+    "old": "clock, trail: seat.trail, moved, picked, lot });",
+    "new": "clock, moved, picked, lot });",
     "tests": [
       "test/server/gameserver_windup.test.js"
     ]

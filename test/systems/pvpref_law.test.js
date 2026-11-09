@@ -73,9 +73,10 @@ test('PVP-REF THE ROOM AND VITALITY: `siege:<seat>:<week>`; 300 + 2 x Renown, th
   assert.deepEqual(validSiegeIn({ k: 'cast', to: 'peer-0002', d: 30, h: 1 }), { k: 'cast', to: 'peer-0002', d: 30, h: 1 });
   assert.equal(validSiegeIn({ k: 'cast', to: 'peer-0002', d: 30, h: 2 }).h, 0, 'a heal is `h` 1 and nothing else');
   assert.equal(validSiegeIn({ k: 'blow', to: 'peer-0002', w: 123, m: 9, d: SIEGE_DMG_WIRE_MAX, r: 0 }).d, SIEGE_DMG_WIRE_MAX);
+  assert.equal(validSiegeIn({ k: 'blow', to: 'peer-0002', w: 123, m: 9, d: 0, r: 0 }).d, 0, 'a miss, for the referee to count');
   assert.deepEqual([SIEGE_DMG_WIRE_MAX, SIEGE_HZ_MAX], [10_000, 8]);
   assert.ok(SIEGE_HZ_MAX >= 2 * SIEGE_BLOWS_HZ, 'the frame gate holds the referee\'s blows and a cast\'s burst');
-  for (const bad of [{ k: 'blow', to: 'p', w: 123, m: 9, d: 4, r: 0 }, { k: 'blow', to: 'peer-0002', w: 123, m: 10, d: 4, r: 0 }, { k: 'blow', to: 'peer-0002', w: 123, m: 9, d: 0, r: 0 },
+  for (const bad of [{ k: 'blow', to: 'p', w: 123, m: 9, d: 4, r: 0 }, { k: 'blow', to: 'peer-0002', w: 123, m: 10, d: 4, r: 0 }, { k: 'blow', to: 'peer-0002', w: 123, m: 9, d: -1, r: 0 }, { k: 'cast', to: 'peer-0002', d: 0 },
     { k: 'blow', to: 'peer-0002', w: 123, m: 9, d: SIEGE_DMG_WIRE_MAX + 1, r: 0 }, { k: 'blow', to: 'peer-0002', w: 123, m: 9, d: 4, r: SIEGE_HIT.Spell }, { k: 'heal' }]) {
     assert.equal(validSiegeIn(bad), null, JSON.stringify(bad));
   }

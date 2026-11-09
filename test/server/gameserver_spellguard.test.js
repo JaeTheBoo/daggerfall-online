@@ -35,6 +35,8 @@ const BAD = { name: 'Bad', custom: true, rangeType: 1, element: 4, effects: 5 };
 const FORGED = { name: 'Forged', custom: true, rangeType: 1, element: 4, effects: [fx(4, 0, { durationBase: 1000, magnitudeBaseLow: 900, magnitudeBaseHigh: 900 })] };
 /** A made Levitate and Damage Health by touch: Levitate is the caster's alone, so the two share no range and any stands. */
 const LEAP = { name: 'Leap and Strike', index: -2, custom: true, rangeType: 1, element: 4, effects: [fx(14, 255), fx(4, 0)] };
+/** A made Spell Reflection on its caster, 50 in 100 for 10 rounds. */
+const WARD = { name: 'Ward', element: 4, rangeType: 0, custom: true, effects: [fx(21, 255, { chanceBase: 50, chanceMod: 0, durationBase: 10, durationMod: 0 })] };
 /** A made drain of Strength by touch, past any foe's Strength. */
 const SAP = { name: 'Sap', custom: true, rangeType: 1, element: 4, effects: [fx(7, 0, { magnitudeBaseLow: 100, magnitudeBaseHigh: 100, durationBase: 20 })] };
 
@@ -359,6 +361,9 @@ test('reflect: a foe\'s spell the server reflected goes back up once the chain r
   assert.match(foes.spells.summary(seat), /2 reflections refused$/);
   seat.sheet.activeEffects = [{ kind: 'spellReflection', chance: 50, ended: false, roundsRemaining: 10 }];
   foes.rolls = () => 0;
+  foes.spells._harm(seat, f, shock);
+  assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), false, "a saved reflection its record casts none of: the page's word alone");
+  seat.sheet.spells = [WARD];
   foes.spells._harm(seat, f, shock);
   foes.rolls = () => 0.99;
   assert.equal(foes.spells.reflect(seat, { i: f.i, sp: 8 }), true, 'a reflection in the record\'s saved effects, rolled by the server');

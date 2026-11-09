@@ -56,8 +56,8 @@
   {
     "name": "GSREC-revision-not-sent",
     "file": "game-server/src/character.js",
-    "old": "body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(nonce ? { seat: nonce, at: Date.now() } : {}) }),",
-    "new": "body: JSON.stringify({ tok, ...(nonce ? { seat: nonce, at: Date.now() } : {}) }),",
+    "old": "body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(sig ? read : {}) }),",
+    "new": "body: JSON.stringify({ tok, ...(sig ? read : {}) }),",
     "tests": [
       "test/server/charhome_record.test.js"
     ]

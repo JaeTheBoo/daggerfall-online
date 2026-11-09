@@ -29,8 +29,8 @@ export function roomChallenge(/** @type {any} */ location) {
 function standingOf(/** @type {any} */ e) {
   const t = e.tally;
   const s = e.standing;
-  if (s && s.sheet === t.seat.sheet && s.mentor === t._mentor) return s.value;
-  e.standing = { sheet: t.seat.sheet, mentor: t._mentor, value: combatStanding(t) };
+  if (s && s.sheet === t.seat?.sheet && s.mentor === t._mentor) return s.value;
+  e.standing = { sheet: t.seat?.sheet, mentor: t._mentor, value: combatStanding(t) };
   return e.standing.value;
 }
 

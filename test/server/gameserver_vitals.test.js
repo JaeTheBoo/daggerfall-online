@@ -25,6 +25,8 @@ import { SPAWNER_ARMS, RESTING_DISTANCE } from '../../src/systems/encounters.js'
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { createPlayerMagic } from '../../src/scenes/hostMagic.js';
 import { setServedCasts } from '../../src/systems/servedCasts.js';
+import { openSeatEvents, tallyUse } from '../../game-server/src/seatEvents.js';
+import { SKILLS } from '../../src/systems/skills.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -362,6 +364,29 @@ test('vitals: a count at 0 waits for its client; a report that saw the blow and 
   vitals.step(400 + VIT_ACK_MS);
   assert.equal(seat.vitals.dead, true, 'no word in time: dead');
   assert.deepEqual(vits(seat).at(-1), { t: 'vit', w: w + 2, d: 1 });
+});
+
+test('vitals: under enforce a seat the count calls dead earns no uses, said once; under measure it still earns, the gap enforce closes', () => {
+  const earn = (mode) => {
+    const { vitals } = roomOf({ mode, foes: [near()] });
+    const seat = seatOf();
+    openSeatEvents(seat, () => {});
+    // as seats.js wires it
+    seat.events.out = () => vitals.out(seat);
+    vitals.join(seat, { vt: true, signed: 5 }, 0);
+    vitals.report(seat, vit(1, 0, 10), 0);
+    vitals.harm(seat, foe(), 300, 100);
+    vitals.step(100 + VIT_ACK_MS);
+    tallyUse(seat, SKILLS.Dodging, 2, false, 200 + VIT_ACK_MS);
+    return seat;
+  };
+  const enforced = earn('enforce');
+  assert.equal(enforced.vitals.dead, true);
+  assert.equal(enforced.events.uses.size, 0, 'out of the fight');
+  assert.ok(enforced.events.declined.has('uses out of the fight'));
+  const measured = earn('measure');
+  assert.equal(measured.vitals.dead, false);
+  assert.equal(measured.events.uses.get(SKILLS.Dodging), 2, 'a seat at 0 still earns under measure');
 });
 
 test('vitals: measuring - nothing is cut or called, the counts and logs say how far, and the count takes the client\'s word', () => {

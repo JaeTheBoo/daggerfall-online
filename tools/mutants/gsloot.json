@@ -763,8 +763,8 @@
   {
     "name": "GSLOOT-the-keep-not-joined",
     "file": "game-server/src/pool.js",
-    "old": ", ...(keep ? { kept: keep } : {}) });",
-    "new": " });",
+    "old": ", ...(keep ? { kept: keep } : {}) };",
+    "new": " };",
     "tests": [
       "test/server/gameserver_lootkeep.test.js"
     ]

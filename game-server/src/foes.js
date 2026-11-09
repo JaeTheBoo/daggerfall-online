@@ -57,6 +57,7 @@ import { rollAtSeat } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
+import { swingFloorOf } from './seatHands.js';
 import { senseSeat, realmMinute } from './seatSenses.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
@@ -472,7 +473,8 @@ export class RoomFoes {
   }
 
   /**
-   * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, and its
+   * A blow a seat claims on foe `hit.i`. A melee blow must reach and come no quicker than a swing can, a pair's
+   * flurry quicker than one weapon (seatHands.js), and its
    * damage is rolled here from the seat's own sheet, with the record's right-hand weapon: a hit casts that weapon's
    * Cast When Strikes spells on the foe (itemSpells.js). Any other is refused: the server flies the seat's `shot` itself,
    * and a spell lands from the seat's `cast` frame alone (spells.js). Answers the damage that landed, or null.
@@ -490,7 +492,7 @@ export class RoomFoes {
       if (!this.reaches(seat, f)) return this._refuse(s);
       let bank = f.banks.get(seat);
       if (!bank) f.banks.set(seat, (bank = { n: SWING_BANK, at: nowMs }));
-      if (!take(bank, nowMs, 1 / SWING_FLOOR_S, SWING_BANK)) return this._refuse(s);
+      if (!take(bank, nowMs, 1 / swingFloorOf(seat.sheet), SWING_BANK)) return this._refuse(s);
       seat.sheet ??= stockSheet();
       weapon = weaponOf(seat.sheet);
       const enchantCtx = strikeCtx(this.spells, seat, f);

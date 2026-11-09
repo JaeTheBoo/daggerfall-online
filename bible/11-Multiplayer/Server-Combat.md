@@ -115,7 +115,8 @@ A client sends `{ t: 'hit', i, kind }` for each layout foe its swing connects wi
   its last `TRAIL_TICKS` ticks, since a client strikes the puppet it sees, which trails the server's foe.
 - **The line.** A ray at chest height from the body to that place must meet no wall.
 - **The swing.** A seat banks at most `SWING_BANK` swings against one foe, one for each hand, refilled one every
-  `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows.
+  `SWING_FLOOR_S`: the quickest swing the shared weapon machine allows. A sheet that holds a pair refills one every
+  `SWING_PAIR_FLOOR_S`, the pace of its flurry (`seatHands.js`).
 
 A blow that passes is rolled with `calculateAttackDamage` (`src/combat/formulas.js`) from the seat's own sheet
 and its right hand's weapon, with the seat's paths (`rollAsSeat`, A seat's paths, below). The sheet is
@@ -595,7 +596,8 @@ believed feet and in the eye's sight at the centre's own height, so none falls o
 It takes one shot from the bank. It then flies the shafts `volleyShafts` gives
 (`src/combat/technique/volleyFall.js`), the fall the client's runner looses, on the server's walls and the
 believed feet. The first leaves at once and each other at its time after it. Each spends a round (The rounds,
-below).
+below). The loose counts a use for each round paid, on one swing credit, as the page counts each shaft
+(`techniques.js` `loose`).
 
 **A Piercing Shot** flies at its technique's speed. Its handler answers false while `techniquePierces` says it
 flies on, so it strikes each foe on its lane once, up to its number. A technique's shaft is weighed by
@@ -626,13 +628,18 @@ it that is no object, is passed over (`wellFormed`), and logged once for the sea
 **The rounds.** The server counts a record seat's real rounds for its bow (`realRoundsOf`): the ammunition its
 record's pack held, never a conjured or a quest one, and one for each shaft a foe's `harm` gave it. A take the
 server grants off a body or a pile counts too, at once, when it is a real round by the same rule (`isRealRound`,
-`gained`). Each shaft spends one, and only a shaft that spent one lodges: the server sets `summoned` from its
+`gained`). Each real shaft spends one, and only a shaft that spent one lodges: the server sets `summoned` from its
 count, never from the client's word. A seat with no record spends and lodges none. A sheet a character joins again
 with counts afresh.
 
-**A round it cannot see.** A shot the client says was conjured (`s`) spends none and lodges none, since the server
-cannot see a round conjured since the save. A shot past the count is still flown, as one conjured, and logged
-once: the record does not hold a stack bought or picked up since its save, so a refusal would fail an honest seat.
+**Conjured rounds and stuck shafts.** A shaft the client says was conjured (`s`, or a Volley's bit) spends one of
+the record's own conjured rounds (`conjuredRoundsOf`), an allowance apart from the real ones, and lodges none. A
+real arrow that ends on a wall stays there, as the page's does (`arrowFlight.js` `stickable`); a gun's pellet does
+not. A character keeps its newest `STUCK_ARROWS_MAX`, through a sheet it joins again with. Once the seat's body is
+within `ACT_REACH_M` of one, that shaft is a real round again. A tick looks only at the characters with one stuck.
+
+**A round it cannot see.** A shot past either count is still flown, as one conjured, and logged once: the record
+does not hold a stack bought or conjured since its save, so a refusal would fail an honest seat. It earns no use.
 
 **A foe's shot.** A foe with a bow looses at its sprite's shaft frame. The shaft leaves from `enemyArrowOrigin`
 and takes the client's aim (`arrowAimDirection`) at the middle of the hunted seat's believed body, lower for a
@@ -722,7 +729,8 @@ no wall between the two. Else it is the believed body's. A touch, an area around
 leave from that eye.
 
 - **A gift** (`a`, or a `gift` frame for the mates a touch, an area or a missile reached): on a party mate, on the
-  client. The server lands nothing, and credits the heal or the Shield to the mate's count (A seat's vitals).
+  client. The server lands nothing, and credits the heal or the Shield to the mate's count (A seat's vitals). It
+  keeps a Spell Reflection or a Comprehend Languages on the mate at the caster's level, apart from the mate's own.
 - **Self**: on the player, on the client. The server lands nothing, and credits a heal or a Shield to the seat's
   count. A Spell Reflection in it is judged as the client's landing keeps one (`renewRounds`): onto a live one of
   the seat's own, judged or saved, it renews the rounds and the chance stands. Else it holds the chance the cast
@@ -793,9 +801,10 @@ client, not in the record. The effects over time a spell starts must run in the 
 riders land this way too, and the client lands its own health.
 
 **A reflection.** The server rolls a seat's Spell Reflection as it sends a foe's spell (`_harm`). The chance is
-the best one the server sees on the seat (`_wardChance`): a self cast it judged, in its rounds; one the record
-saved, for the rounds it had left from the welcome (`sheetOpened`); and each worn item that casts one while held,
-at the record's level and with no school. It rolls that chance for each effect in turn, as DFU's `TryReflection`
+the best one the server sees on the seat (`_wardChance`): a self cast or a mate's gift it judged, in their rounds;
+one the record saved, for the rounds it had left from the welcome (`sheetOpened`); and each worn item that casts
+one while held, at the record's level and with no school. A saved one counts only as far as the record casts one
+on itself: from its book, or from a piece it holds that casts one when used. It rolls that chance for each effect in turn, as DFU's `TryReflection`
 meets them, and the `harm` frame carries the verdict: `rf` 1 or 0. Where the server sees none, the frame carries
 no `rf`. The client's chain takes the verdict in place of its own roll (`reflectVerdict`).
 
@@ -1072,8 +1081,8 @@ A failure counts 1, and none for Etiquette or Streetwise. A seat on the stock sh
 
 **What the check reads.** The hand the seat's last batch said (`h` 1 sheathed), the seat's mentor mode, and its best
 live Comprehend Languages (`game-server/src/spells.js` `tongueChance`). That is a self cast or a mate's gift the
-server judged, a worn item's, or one the record saved. A saved one counts only as far as the record's own book casts
-one, at the book's chance and rounds.
+server judged, a worn item's, or one the record saved. A saved one counts only as far as the record casts one on
+itself, from its book or a piece it uses, at that chance and rounds.
 
 **A calm foe.** The seat that talked a foe down hears it by a `calm` frame, and its HUD says the page's line
 (`calmLine`). A live foe that is not hostile carries `pc` 1 in its record. Each page stands its puppet down where an
@@ -1249,7 +1258,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The foe's motor and swing | `EnemyMotor.cs`, `EnemyAttack.cs` `FixedUpdate`, `MeleeAnimation`, `ResetMeleeTimer` | Kept: the same modules, stepped at the server's 20 Hz, each step clamped by `foeFrameDt`. Its sight aims at the hunted seat's replayed height. **Departure** for detection: a foe finds its seat in sight or within 25 m, through walls, with no Stealth roll (Open). |
 | Whom a foe hunts | One player | **Departure.** Several seats: the last to strike it within `STRUCK_BY_MS`, else the nearest, held unless another is `TARGET_SWITCH_M` nearer. |
 | Melee reach | `WeaponManager.cs` reach 2.25 (:35) and sphere cast 0.25 (:51) | **Departure.** `WEAPON_REACH` plus `MELEE_SLACK_M` across the ground from the believed body, along the foe's trail, with a clear line. The slack and the trail pay for the time between the client's swing and the server's judgement. |
-| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`. |
+| Swing rate | The weapon animation's frames | **Departure.** A bank of `SWING_BANK` swings a foe, refilled every `SWING_FLOOR_S`, or `SWING_PAIR_FLOOR_S` for a pair. |
 | Damage | `FormulaHelper.CalculateAttackDamage` | Kept, rolled on the server from the seat's sheet: the record's, or the raised or the stock sheet (The seat's sheet). |
 | A sheet with no record | None: every DFU player has its own entity | **Departure.** A fresh character at the level the judge trusts, every skill at the rule `EnemyEntity.cs` `SetEnemyCareer` gives a class foe of that level, with Strength, Agility and Luck of 50, the other attributes 0 and no armour. The hello's claim may lower it, and its weapon stands at Iron within the signed arms. A judged character whose read is refused stands on the stock sheet at level 1. |
 | Waking | `EnemyMotor.MakeEnemyHostileToAttacker` (:186-214), `GameManager.MakeEnemiesHostile` | Kept. |
@@ -1287,8 +1296,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
 | A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. It meets a foe where the foe stands now. |
-| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
-| A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** The shot's `s` only waives a lodge: a shaft the client calls conjured spends no round and lodges none. |
+| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it and its shafts taken back from the walls, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
+| A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** A shaft the client calls conjured spends one of the record's conjured rounds and lodges none. |
 | A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
 | Cover | None in DFU: DFO's Enhanced AI, which online turns on, stands flats as cover on the client's collider (`collider.cover`) | **Departure.** The server's walls carry no cover, so a shaft the client's cover would stop flies on (Open). |
@@ -1344,7 +1353,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   the HUD line (`calmLine`), which the page's own check says too.
 - `test/server/gameserver_seatuses.test.js` - each count the server adds, pinned to the page's own rule.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
-  item, a saved entry held to the book, and a curse held to its own table.
+  item, a saved entry held to what the record casts on itself, and a curse held to its own table.
+- `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
+  book and the pieces it uses, a saved gift held to the same, and a mate's gift the server judged.
 - `test/scenes/gscalm_host.test.js` - a calm foe through the page's hosts: `pc` on each kind of record, a refused
   frame, a companion beside a calm foe, a hand-back, the HUD line and the hand on the wire.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `ally`, `rest`, `shot`,
@@ -1563,6 +1574,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   against the client's stamp, a technique and a gun left out; a Volley over a storey; a character's clocks across a
   rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path, served and on
   its client; a shot over a socket.
+- `test/server/gameserver_rounds.test.js` - with no game files: the real and conjured counts, a Volley's rounds and
+  its uses, a shaft stuck in a wall and taken back within reach, and the shafts that never stick.
 - `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once, and the off hand's word;
   the shot to the server and the shaft's blow dropped, and the relay's way with no server; the dungeon's loose, and
   a loose foe's shaft rolled here; a drawn shaft out of its shooter at 60, 144 and 240 Hz; a served shaft landed
@@ -1708,15 +1721,19 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   does not clear the server's, so a technique the client looses then is refused.
 - **A draw of 0.** The server cannot tell a drawn bow's claim of 0 from the instant shot, which claims 0 too.
   Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
-- **Rounds picked up.** The server never sees an arrow picked up or bought, so it logs a shot past the record's
-  count and flies it as conjured: it lodges nothing. The rounds a foe's shaft or a take gave a seat last while the
+- **Rounds picked up.** The server never sees an arrow bought or conjured since the save, so it logs a shot past the
+  record's count and flies it as conjured: it lodges nothing. A stuck shaft comes back when the seat's body is within
+  `ACT_REACH_M` of it, where the page takes it by a press on its pile. The rounds a foe's shaft or a take gave a seat last while the
   room keeps its shot clocks (`SHOT_MEMORY_MS` since it was last heard of), or until its sheet changes.
-- **A reflection the server cannot see.** An ally's cast or a power puts a Spell Reflection on the client alone.
+- **A reflection the server cannot see.** A power puts a Spell Reflection on the client alone.
   Where the server sees none, the client rolls its own and the server refuses its word: the spell turns from the
   player but never strikes the foe. Where the server sees a weaker one, its chance stands.
 - **A saved reflection's clock.** A saved Spell Reflection runs from when this worker first saw the record's
-  sheet. A seat that joins another worker's room before its record saves again starts its rounds anew there. Its
-  chance and rounds are the save's word.
+  sheet. A seat that joins another worker's room before its record saves again starts its rounds anew there.
+- **A saved ward from elsewhere.** A saved Spell Reflection or Comprehend Languages counts only as far as the record
+  casts one on itself. A mate's gift from before the door, a piece used up since, or a spell struck from the book
+  counts at that cap, or not at all. The player then takes the foe spells, and misses the calm foes, past it, for
+  the rounds the entry had left.
 - **Which effect reflects.** The server rolls a spell of several effects effect by effect, as DFU does, but the
   client's chain reflects at the first effect that reaches the gate, which can be one before DFU's.
 - **A reflected spell on a traited foe.** The server lands a spell a seat reflects as no seat's blow. The foe's ward

@@ -19,6 +19,7 @@ import { trs, multiply } from '../../src/world/mat4.js';
 import { Collider } from '../../src/player/collider.js';
 import { interiorLevel } from './interiors.js';
 import { loadPlace, PLACES_DIR } from './places.js';
+import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -61,10 +62,13 @@ export function bayLocationOf(maps, mapId) {
   return null;
 }
 
+/** A placement's lock when it is a chest or a crate the page locks (dungeonContext.js searchables), else 0. */
+export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searchableKind(p.modelIdNum), `d${mapId}`, `${bi}:${p.position}`));
+
 /**
  * A dungeon room's level: its walls in a collider, its doors and platforms in an ActionSystem
  * (added as the client's dungeon build adds them, so their keys are the client's), its laid-out
- * blocks, the water surface at a point, its location as the client builds it and the game's files
+ * blocks, the water surface at a point, its location as the client builds it, its locked chests and crates (`boxes`) and the game's files
  * (`bytes` and their folder `arena2`, for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
  */
 export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch)) {
@@ -77,6 +81,8 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
   const dungeon = layoutDungeon(built, files.blocks, getModel);
   const collider = new Collider(() => -Infinity);
   const actions = new ActionSystem(collider);
+  /** @type {Map<string, { lock: number, aabb: any }>} the locked chests and crates, by `block:position` */
+  const boxes = new Map();
   for (const [bi, b] of dungeon.blocks.entries()) {
     const origin = trs(b.originX, 0, b.originZ, 0, 0, 0);
     for (const p of b.layout.placements) {
@@ -93,6 +99,8 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
       const at = [matrix[12], matrix[13], matrix[14]];
       if (kind === 'effect') actions.addEffect(bi, p.position, p.action, at, p.modelIdNum).aabb = worldAabb(model.positions, matrix);
       else if (kind) actions.addRelay(bi, p.position, p.action, worldAabb(model.positions, matrix), at, p.modelIdNum);
+      const lock = boxLockOf(p, bi, built.mapTableData.mapId);
+      if (lock > 0) boxes.set(`${bi}:${p.position}`, { lock, aabb: worldAabb(model.positions, matrix) });
       collider.addMesh('dungeon', model.positions, model.indices, matrix);
     }
     for (const d of b.layout.actionDoors) {
@@ -111,7 +119,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch))
     const level = blockAt(x, z)?.layout.waterLevel;
     return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
   };
-  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, bytes: files.bytes, arena2: files.arena2 ?? null };
+  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, boxes, bytes: files.bytes, arena2: files.arena2 ?? null };
 }
 
 /**

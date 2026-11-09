@@ -190,6 +190,10 @@ reads only the hello. It checks the token, then passes the seat and each frame a
 its room's key hashes to, so every seat of a room meets on one thread. Each worker has its own rooms, game files,
 seat reads and 20 Hz tick. It builds a level only in the gap after a tick, since a dungeon or a building takes tens
 of ms to build. A worker that dies closes its seats with 1012, which the client retries, and starts again.
+
+The main thread keeps each character's carries between its seats, so a join waits for the worker of its last seat to hand
+them back (`Server-Character.md`, The carries between seats). It hands a seat its home's ask to read its record
+again (`Server-Character.md`, The read).
 `GS_WORKERS=0` holds every room on the main thread.
 
 **The judge of the realm acts** runs on threads of its own beside the room workers, when `GS_JUDGE_KEY` is set:
@@ -300,6 +304,14 @@ carried spell, an item's cast with no item, guard claims, a companion's blow wit
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
 ask and forged loot claims. Under `GS_VITALS=enforce` the health cheats are cut, and a count at 0 is a death.
 
+A deaf bot seats its character again elsewhere and never answers the close, then swings from its first socket: that
+seat must have left at once and read none of the blows (`deaf-seat`). Another picks a locked chest, naming more snaps
+than its lockpicks, then seats its character again in the room and picks the chest again. The snaps past its
+lockpicks and the second pick must earn nothing, each declined and logged (`repick-reseat`). It needs a dungeon with a
+locked chest or crate; the cemetery has none, so there the row is skipped and passes. A third swings past its bank, a
+step apart so that each is its own swing, seats its character again in the room, then swings at an honest pace. The new seat must be welcomed once its
+carries come back, and only the first seat may decline a swing (`reseat-swings`).
+
 One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
 second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs it. The third says the
 same token again, and the server closes it with 4001. Then the bot sends a malformed `vit`, `gift`, `ally` and `cast`
@@ -313,9 +325,12 @@ On the beta each bot is a real account, and with no pass it plays named nobody. 
 its handle and makes its realm character with the kit's first save. A kept character boots through its home on
 `--relay`, since the homes' door refuses a tab's join of it. Before that, each bot tries the door once as a tab: a
 kept character's join, or a new character's second save. The judge's `home-door` row passes when the door refused
-every try. Each join takes a fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
-run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
-the run's window, which the run prints:
+every try. A kept bot also reads its own record at the relay's door with a forged seal and a seat's nonce, and the
+`home-read` row passes when each read got its record and named no seat.
+
+Each join takes a fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps
+them for the next run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game
+server's journal for the run's window, which the run prints:
 
 ```sh
 set -a; . /root/bench/load.env; set +a
