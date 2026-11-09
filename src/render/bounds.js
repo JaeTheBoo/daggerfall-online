@@ -288,11 +288,11 @@ const grown = new Map();
 let grownCount = 0;
 /** @param {string} key a texture's plain key, `archive_record` or `archive_record#frame` @param {ArrayLike<number>|null|undefined} size its picture's, or none */
 export function setDrawnGrow(key, size) {
-  const m = /^(-?\d+)_(\d+)(?:#(\d+))?$/.exec(key);
-  if (!m) return;
-  const archive = +m[1],
-    record = +m[2],
-    frame = m[3] == null ? -1 : +m[3];
+  const parts = /^(-?\d+)_(\d+)(?:#(\d+))?$/.exec(key);
+  if (!parts) return;
+  const archive = +parts[1],
+    record = +parts[2],
+    frame = parts[3] == null ? -1 : +parts[3];
   const frames = grown.get(archive)?.get(record);
   if (frames?.delete(frame)) grownCount--;
   if (!size) return;
