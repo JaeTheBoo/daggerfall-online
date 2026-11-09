@@ -30,11 +30,37 @@ export const blowSkillOf = (/** @type {number} */ r, /** @type {number | null} *
 export const targetLevelOf = (att, lv) =>
   Number.isSafeInteger(att?.cl) && att.cl >= 1 ? att.cl : Math.max(0, Math.trunc(Number(lv) || 0));
 
+/** The weapon template a look holds in hand `slot`, -1 for none. @param {any} look @param {number} slot */
+const handOf = (look, slot) =>
+  (look?.items ?? []).find((/** @type {any} */ i) => i?.group === 'Weapons' && i.equipSlot === slot)?.templateIndex ?? -1;
+
 /** The swing floor of the hands a striker's look holds (siegeRef.js SIEGE_HAND_SLOTS): a pair's, or one weapon's. @param {any} look */
 function floorOfLook(look) {
-  const hand = (/** @type {number} */ slot) =>
-    (look?.items ?? []).find((/** @type {any} */ i) => i?.group === 'Weapons' && i.equipSlot === slot)?.templateIndex ?? -1;
-  return pairedHands(hand(SIEGE_HAND_SLOTS[0]), hand(SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;
+  return pairedHands(handOf(look, SIEGE_HAND_SLOTS[0]), handOf(look, SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;
+}
+
+/**
+ * The weapon in the lead hand of the look the relay holds for striker `a`: -1 for an empty hand, null with no look. A
+ * room that woke without the look reads it from its storage, where index.js keeps it at `look:<id>`.
+ * @param {any} room @param {any} a
+ */
+export async function leadWeaponOf(room, a) {
+  let look = room?._looks?.get?.(a?.id) ?? null;
+  if (!look && a?.id && room?.state?.storage) {
+    look = (await room.state.storage.get(`look:${a.id}`)) ?? null;
+    if (look) room._looks?.set?.(a.id, look);
+  }
+  return look ? handOf(look, SIEGE_HAND_SLOTS[0]) : null;
+}
+
+/**
+ * A blow on the dragon its referee believed. Its frame names no weapon, so a melee one counts the lead hand's in the
+ * striker's look (leadWeaponOf), and a shaft Archery. Answers whether it earned a credit.
+ * @param {any} room @param {any} a @param {number} r @param {number} now @param {number} lv
+ */
+export async function creditDragonBlow(room, a, r, now, lv) {
+  const w = r === BLOW_KINDS.Melee && a?.ci ? await leadWeaponOf(room, a) : null;
+  return creditBlow(room, a, r, w, now, lv);
 }
 
 /**

@@ -411,6 +411,10 @@ once a `REFEREE_SEND_MS`, marked `r` 1. The home weighs each credit as the page'
 the referee judges on the same rate, reach and bucket. A swing that met no one earns nothing, as on the page. In the
 arena such a whiff's frame names no weapon.
 
+**The dragon's blow** names no weapon, so a melee one counts the weapon in the lead hand of the striker's look, the
+paperdoll the relay keeps and draws for every other player (`leadWeaponOf`). A room that woke reads the look again
+from its storage. A shaft counts Archery.
+
 **What a use does.** The home adds it to the copy's uses, when it was weighed at what its skill held then (The read,
 below). Nothing on the server raises a skill yet: the page still
 raises its own, and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
@@ -720,6 +724,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   holds that casts one when used. A mate's gift from before the door, a piece used up since or a spell struck from
   the book counts at that cap, or not at all. The player misses the calm foes past it, for the rounds it had left.
 - **The relay's referees** test reach on the pages' poses with no wall between.
+- **The dragon's blow** counts the lead hand's weapon from the striker's look, not the hand that struck: a pair's
+  off-hand blow counts the lead weapon's skill. A miss on the dragon never reaches its referee and counts nothing.
 - **A relay credit** takes no pupil's factor below 100, and past 100 the home's spam counter stands apart from a
   seat's. Where the relay holds no character level for a struck player (a siege, the arena's player bouts), the
   Renown level its token signed stands in.

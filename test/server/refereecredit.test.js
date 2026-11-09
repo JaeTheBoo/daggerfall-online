@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { swingSkillOf, takeSwingCredit, drawSwingCredits, pairedHands, SWING_SKILLS, WEAPON_SKILLS, SWING_CREDIT_BANK, SWING_FLOOR_S, SWING_PAIR_FLOOR_S, HOME_SWING_BANK, REFEREE_CREDITS_MAX } from '../../src/net/refereeUses.js';
-import { creditBlow, flushCredits, blowSkillOf, creditUses, targetLevelOf, BLOW_KINDS, REFEREE_SEND_MS } from '../../server/src/refereeCredit.js';
+import { creditBlow, flushCredits, blowSkillOf, creditUses, targetLevelOf, leadWeaponOf, creditDragonBlow, BLOW_KINDS, REFEREE_SEND_MS } from '../../server/src/refereeCredit.js';
 import { DRAGON_CHALLENGE_LEVEL } from '../../server/src/dragonFights.js';
 import { DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
 import { MELEE_NUM_FRAMES } from '../../src/characters/weaponStates.js';
@@ -226,4 +226,26 @@ test("referee uses: an arena blow of nothing in reach that names its weapon earn
   } finally {
     Date.now = realNow;
   }
+});
+
+test("referee uses: a melee blow on the dragon counts the weapon in the lead hand of its striker's look, read from storage after a wake; a shaft counts Archery", async () => {
+  const { room } = roomOf();
+  const look = { items: [{ templateIndex: 123, group: 'Weapons', equipSlot: 19, material: 9 }, { templateIndex: 115, group: 'Weapons', equipSlot: 21, material: 0 }] };
+  const stored = new Map([['look:peer-0001', look]]);
+  room._looks = new Map();
+  room.state = { storage: { get: async (k) => stored.get(k) } };
+  const a = { id: 'peer-0001', ci: CI };
+  assert.equal(await leadWeaponOf(room, a), 123, 'the lead hand, read from storage');
+  assert.equal(room._looks.get('peer-0001'), look, 'and kept');
+  assert.equal(await leadWeaponOf(room, { id: 'peer-0002' }), null, 'no look');
+  room._looks.set('peer-0003', { items: [] });
+  assert.equal(await leadWeaponOf(room, { id: 'peer-0003' }), -1, 'an empty hand');
+  const now = 1_000_000;
+  assert.equal(await creditDragonBlow(room, a, BLOW_KINDS.Melee, now, DRAGON_CHALLENGE_LEVEL), true);
+  assert.equal(await creditDragonBlow(room, a, BLOW_KINDS.Shaft, now + 5000, DRAGON_CHALLENGE_LEVEL), true);
+  clearTimeout(room._refCredits.timer);
+  assert.deepEqual(room._refCredits.due.get(CI), [
+    [SKILLS.LongBlade, DRAGON_CHALLENGE_LEVEL],
+    [SWING_SKILLS.Archery, DRAGON_CHALLENGE_LEVEL],
+  ]);
 });

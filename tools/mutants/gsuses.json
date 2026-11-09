@@ -1429,7 +1429,7 @@
   {
     "name": "GSUSES-referee-single-floor-for-pair",
     "file": "server/src/refereeCredit.js",
-    "old": "  return pairedHands(hand(SIEGE_HAND_SLOTS[0]), hand(SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "old": "  return pairedHands(handOf(look, SIEGE_HAND_SLOTS[0]), handOf(look, SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
     "new": "  return SWING_FLOOR_S;",
     "tests": [
       "test/server/refereecredit.test.js"
@@ -1438,7 +1438,7 @@
   {
     "name": "GSUSES-referee-pair-floor-for-one",
     "file": "server/src/refereeCredit.js",
-    "old": "  return pairedHands(hand(SIEGE_HAND_SLOTS[0]), hand(SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
+    "old": "  return pairedHands(handOf(look, SIEGE_HAND_SLOTS[0]), handOf(look, SIEGE_HAND_SLOTS[1])) ? SWING_PAIR_FLOOR_S : SWING_FLOOR_S;",
     "new": "  return SWING_PAIR_FLOOR_S;",
     "tests": [
       "test/server/refereecredit.test.js"
@@ -3076,6 +3076,51 @@
     "file": "src/net/arena/arenaBrain.js",
     "old": "    return { words: takeWords(st), got: 0, reached: false };\n  }\n  if (r === ARENA_HIT.Shaft",
     "new": "    return { words: takeWords(st), got: 0, reached: true };\n  }\n  if (r === ARENA_HIT.Shaft",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-dragon-weapon-unread",
+    "file": "server/src/refereeCredit.js",
+    "old": "  const w = r === BLOW_KINDS.Melee && a?.ci ? await leadWeaponOf(room, a) : null;",
+    "new": "  const w = null;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-dragon-look-not-read-after-a-wake",
+    "file": "server/src/refereeCredit.js",
+    "old": "  if (!look && a?.id && room?.state?.storage) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-dragon-look-not-kept",
+    "file": "server/src/refereeCredit.js",
+    "old": "    if (look) room._looks?.set?.(a.id, look);",
+    "new": "",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-dragon-off-hand-weapon",
+    "file": "server/src/refereeCredit.js",
+    "old": "  return look ? handOf(look, SIEGE_HAND_SLOTS[0]) : null;",
+    "new": "  return look ? handOf(look, SIEGE_HAND_SLOTS[1]) : null;",
+    "tests": [
+      "test/server/refereecredit.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-dragon-no-look-is-bare-hands",
+    "file": "server/src/refereeCredit.js",
+    "old": "  return look ? handOf(look, SIEGE_HAND_SLOTS[0]) : null;",
+    "new": "  return handOf(look, SIEGE_HAND_SLOTS[0]);",
     "tests": [
       "test/server/refereecredit.test.js"
     ]
