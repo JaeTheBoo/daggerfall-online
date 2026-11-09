@@ -95,8 +95,8 @@ const accountRow = (a) => {
 };
 /** The decor rooms a character's deeds and ship hold, and the refund units one room holds at most: the largest
  *  room's pieces (decorLaw.js DECOR_CAP_MAX) at 200 units each. */
-const DECOR_PAID_ROWS_MOST = 64;
-const DECOR_PAID_MOST = 600 * 200;
+export const DECOR_PAID_ROWS_MOST = 64;
+export const DECOR_PAID_MOST = 600 * 200;
 /** What one slot of each slot field holds: a skill's value, a count of uses, a point's progress past 100. */
 export const SLOT_VALUES = /** @type {Readonly<Record<string, (v: unknown) => boolean>>} */ (
   Object.freeze({

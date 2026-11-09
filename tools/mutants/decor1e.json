@@ -292,8 +292,8 @@
   {
     "name": "DECOR1e-the-removal-refund-whole",
     "file": "src/scenes/decor/decorTool.js",
-    "old": "      back = r.hall ? 0 : decorRefund(paid);   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's\n      if (back > 0) deps.wallet?.().credit?.(back);\n    }",
-    "new": "      back = r.hall ? 0 : paid;   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's\n      if (back > 0) deps.wallet?.().credit?.(back);\n    }",
+    "old": "      back = r.hall ? 0 : decorRefund(paid);   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's",
+    "new": "      back = r.hall ? 0 : paid;   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's",
     "tests": [
       "test/systems/online/decor1e.test.js"
     ]

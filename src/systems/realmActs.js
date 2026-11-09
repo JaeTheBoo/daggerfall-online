@@ -59,6 +59,8 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     borrow: () => null,
     shipBuy: () => null,
     shipSell: () => null,
+    decorPay: () => null,
+    decorBack: () => null,
   })
 );
 

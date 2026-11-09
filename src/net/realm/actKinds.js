@@ -3,7 +3,7 @@
 // shape here before it asks the judge, and keeps from the judge's answer only the fields the act names. The rule
 // itself runs in src/systems/realmActRules.js, on the page and in the judge alike. The judge's `boot` is the home's
 // own ask at a checkout, never the page's: the record as this build writes it.
-import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField } from './saveOwners.js';
+import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
@@ -75,6 +75,28 @@ const money = (keys, ok, frame = BANK_FRAME_MAX) =>
     gold: true,
     frame,
   });
+/** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
+ *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
+export const DECOR_ROOM_RE =
+  /^(DaggerfallInterior \[MapID=-?\d{1,10}, BuildingKey=\d{1,10}\]|SailingCabin \[UID=\d{1,16}\]|Caravan \[WAGONS1\])$/;
+const decorRoom = (/** @type {unknown} */ v) => typeof v === 'string' && DECOR_ROOM_RE.test(v);
+/** A piece's price at most (decorLaw.js DECOR_PRICE_MAX, pinned by test), and the pieces one decor act pays for. */
+export const DECOR_PIECE_MOST = 400;
+export const DECOR_ROWS_MOST = 40;
+/** The pieces a decor act pays for, each `[now, was]`, its price now and before, or `[now, was, station]` with the
+ *  craft it is made. Each one grows or is made a station. @param {unknown} v */
+const decorRows = (v) =>
+  Array.isArray(v) &&
+  v.length >= 1 &&
+  v.length <= DECOR_ROWS_MOST &&
+  v.every(
+    (r) =>
+      Array.isArray(r) &&
+      (r.length === 2 || (r.length === 3 && pathWord(r[2]))) &&
+      whole(r[0], 0, DECOR_PIECE_MOST) &&
+      whole(r[1], 0, r[0]) &&
+      (r[0] > r[1] || r.length === 3),
+  );
 /** A building's quality: a byte, as a world-data pack may set it past DFU's 20. */
 const QUALITY_MAX = 255;
 /** A book's length past any a player keeps. */
@@ -171,6 +193,14 @@ export const ACT_KINDS = Object.freeze({
     (a) => regionOk(a) && (a.s === 0 || a.s === 1) && flag(a.p),
   ),
   shipSell: money(['bankAccounts', 'ownedShip', 'shipCrossed', 'sceneDecorPaid'], (a) => regionOk(a) && flag(a.p)),
+  // decor in a room no online home holds (systems/decor/decorActs.js): `w` the room, `p` the pieces paid for, `g` the
+  // gold asked back and `s` 1 for a sale's, which goes into the account
+  decorPay: money(['bankAccounts', 'sceneDecorPaid'], (a) => decorRoom(a?.w) && decorRows(a.p), ACT_FRAME_MAX),
+  decorBack: money(
+    ['bankAccounts', 'sceneDecorPaid'],
+    (a) => decorRoom(a?.w) && whole(a.g, 1, DECOR_PAID_MOST) && flag(a.s),
+    ACT_FRAME_MAX,
+  ),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));

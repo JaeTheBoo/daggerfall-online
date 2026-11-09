@@ -386,9 +386,9 @@ async function makeupTries({ io, id, relay, WS, name }) {
 
 /**
  * A kept bot's tries at the bank and the ship, after the skills'. A checkpoint that forges the Empire's balance, the
- * loan and a deed must come back with the home's own. A withdrawal past the account, a loan past the online cap and a
- * second loan must be refused by the rule, and a ship's sale by the rule or the seat. A loan the second ask found is
- * repaid at once, so a kept bot owes nothing between runs.
+ * loan and a deed must come back with the home's own. A withdrawal past the account, a loan past the online cap, a
+ * second loan and a decor refund with no units paid must be refused by the rule, and a ship's sale by the rule or the
+ * seat. A loan the second ask found is repaid at once, so a kept bot owes nothing between runs.
  * @param {{ h: any, name: string, was: any, answerTo: (n: number) => Promise<any> }} o
  */
 async function bankTries({ h, name, was, answerTo }) {
@@ -453,6 +453,8 @@ async function bankTries({ h, name, was, answerTo }) {
   if (first?.ok) await ask(35, 'repay', { r: E, g: calculateBankLoanRepayment(LOAN_MINIMUM) });
   const sale = await ask(36, 'shipSell', { r: E, p: 1 });
   tries.push({ name, try: 'shipSell, none or crossed', answer: said(sale), pass: sale?.ok === false });
+  const back = await ask(37, 'decorBack', { w: 'Caravan [WAGONS1]', g: 200 }); // a bot pays for no decor
+  tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });
   return tries;
 }
 

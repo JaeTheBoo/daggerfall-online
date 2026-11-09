@@ -338,12 +338,12 @@ late uses, and the next checkout places it once. An event writes no save.
 in the checkpoint's save, as the page will place it, so a change that crosses a queued checkpoint is never lost and
 never taken twice. The home tells a change again until a checkpoint's `ca` says the page holds it.
 
-**Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts and the two ship acts. The page
-mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act moved. The home places
-it as a numbered change, so the page's own run of the rule moves no gold that stands (`realmActs.js` `lined`). The home
-keeps the 32 newest answers by id (`held.ma`). An ask again with a kept id gets the kept answer, and the act runs
-once. A checkpoint that spent the coin while the judge ran leaves the save short: the home answers `again`, and the
-page asks again on the save as it stands.
+**Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts, the two ship acts and the two
+decor acts. The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
+moved. The home places it as a numbered change, so the page's own run of the rule moves no gold that stands
+(`realmActs.js` `lined`). The home keeps the 32 newest answers by id (`held.ma`). An ask again with a kept id gets the
+kept answer, and the act runs once. A checkpoint that spent the coin while the judge ran leaves the save short: the
+home answers `again`, and the page asks again on the save as it stands.
 
 **While the judge runs.** A checkpoint is answered, never refused `busy`. A `lend` waits for the act's write, so the
 record it lends holds the act.
@@ -356,6 +356,8 @@ record it lends holds the act.
 | `borrow` | `r`, `g`, `i`; the home adds `m`, the held minutes, and `c`, the sky's minutes | `bankAccounts`, `loanHeldDue` |
 | `shipBuy` | `r`, `s` the ship's type, `p` the port flag, `i` | `bankAccounts`, `ownedShip`, `shipCrossed` |
 | `shipSell` | `r`, `p`, `i` | `bankAccounts`, `ownedShip`, `shipCrossed`, `sceneDecorPaid` |
+| `decorPay` | `w` the room; `p` the pieces, each `[now, was]` or `[now, was, station]`; `i` | `bankAccounts`, `sceneDecorPaid` |
+| `decorBack` | `w`; `g`, the gold asked back; `s` 1 for a sale; `i` | `bankAccounts`, `sceneDecorPaid` |
 
 **The bank online** (`src/systems/bankActs.js`, `banking.js`). Every act takes any of Tamriel's 71 regions, and online
 the gold moves in the Empire's account (region 17). The Empire lends a tenth of the classic cap: the level times 5,000.
@@ -384,6 +386,14 @@ bought at its door, never at the bank (`purchaseHouse` refuses). At the first ch
 every deed and the ship crossed (`crossDeeds`) and the held clock takes the mark (`held.dx`), so it happens once. A
 crossed house and ship stay usable, and their sale pays nothing. Decor placed before the crossing refunds nothing:
 the boot sets `sceneDecorPaid` empty.
+
+**Decor in a room no home holds** (`src/systems/decor/decorActs.js`, `src/scenes/decor/decorRoomPay.js`). Through a
+home, decor in a deed's house, the ship's or a boat's cabin, or the caravan is paid with `decorPay` and given back
+with `decorBack`. The judge prices each piece by the decor law (`decorGoldMove`). It keeps half the price as the
+room's refund units in `sceneDecorPaid`, under the room's scene name. A refund pays only from those units: into the
+purse, or into the Empire's account for a sale. A room with no units refunds nothing, and the page asks nothing
+there. A caravan's draft gives back first, then pays a frame of pieces at a time. Each answer settles its pieces, so
+a draft kept in part asks only the rest.
 
 **Marks sold at the Bank** (`server-account/src/marks.js` `exchangeMarks`, `src/net/marksBook.js`). A realm
 character's sale is a lent act: the service burns the Marks and pays the record's Empire account in one batch. The
@@ -977,7 +987,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   a bank act is overwritten by the home's accounts, unless the service paid it into the record as well.
 - **A Marks sale kept unanswered from before this law** settles as a repeat: the record never took its gold, and the
   page's credit through a home is overwritten.
-- **A yard's purchase** has no act yet, and `sceneDecorPaid` has no writer: decor bought now refunds nothing.
+- **A yard's purchase** has no act yet.
+- **A piece's price is the page's word** within the decor law's bounds, since the judge cannot measure a model. A
+  piece paid low gives back as little, so no gold is made.
 - **The world's cells are not told as seats**, so a ship act on the open map answers `again`.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge

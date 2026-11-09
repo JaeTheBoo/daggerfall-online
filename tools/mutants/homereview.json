@@ -295,5 +295,293 @@
     "tests": [
       "test/server/pr7a_service_marks.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-units-unkept",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (units > 0) entity.sceneDecorPaid = { ...paid, [a.w]: held };",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-growth-units-whole",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    units += decorRefund(now) - decorRefund(was);",
+    "new": "    units += decorRefund(now);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-station-free",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "{ paid: now, station }, was).delta;",
+    "new": "{ paid: now }, was).delta;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-craft-unknown",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (a.p.some((/** @type {any[]} */ r) => r.length === 3 && !DECOR_STATIONS.includes(r[2]))) return refused();",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-purse-unweighed",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0) < gold)\n      return no(t('decor.tool.short', 'Not enough gold.'));",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-paid-for-nothing",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    payUndoable(entity, gold, account);",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-room-past-its-bound",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "held > DECOR_PAID_MOST || ",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-rows-past-their-bound",
+    "file": "src/systems/decor/decorActs.js",
+    "old": " || (units > 0 && rows > DECOR_PAID_ROWS_MOST)",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-refund-of-nothing",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (!(held > 0)) return no(t('decor.act.none', \"This room's decor holds no gold to give back.\"));",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-refund-unbounded",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    const gold = Math.min(a.g, held);",
+    "new": "    const gold = a.g;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-units-unspent",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (held > gold) rest[a.w] = held - gold;",
+    "new": "    if (held > gold) rest[a.w] = held;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-sale-into-purse",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (account) account.accountGold += gold;\n    else addGold(entity, gold);",
+    "new": "    addGold(entity, gold);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-room-unread",
+    "file": "src/net/realm/actKinds.js",
+    "old": "(a) => decorRoom(a?.w) && decorRows(a.p)",
+    "new": "(a) => typeof a?.w === 'string' && decorRows(a.p)",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-shrink-paid",
+    "file": "src/net/realm/actKinds.js",
+    "old": "      whole(r[1], 0, r[0]) &&",
+    "new": "      whole(r[1], 0, DECOR_PIECE_MOST) &&",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-price-unbounded",
+    "file": "src/net/realm/actKinds.js",
+    "old": "      whole(r[0], 0, DECOR_PIECE_MOST) &&",
+    "new": "      whole(r[0], 0, 1e9) &&",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-judge-without-rules",
+    "file": "src/systems/realmActRules.js",
+    "old": "  ...DECOR_RULES,",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-row-unnamed",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const roomRowed = (r, row) => (r && r.kind !== 'home' ? { ...r, row: row() } : r);",
+    "new": "export const roomRowed = (r, row) => r;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-acts-offline",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const roomActs = (r) => actThroughHome() && !!r && r.kind !== 'home' && typeof r.row === 'string';",
+    "new": "export const roomActs = (r) => !!r && r.kind !== 'home' && typeof r.row === 'string';",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-nothing-held-asked",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "  if (ask <= 0) return { ok: true, text: '', gold: 0 };",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-shrink-gives-nothing",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "  if (price.refund > 0) return roomBack(r.row, price.refund);",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-refund-unsettled",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "      if (kept) before.set(id, kept);\n      else before.delete(id);",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-station-unkept",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "      if (was.station) kept.station = was.station;\n      else delete kept.station;",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-frame-past-the-bound",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "    while (i < rows.length && part.length < DECOR_ROWS_MOST && text() <= DECOR_ROWS_TEXT_MOST) part.push(rows[i++]);",
+    "new": "    while (i < rows.length) part.push(rows[i++]);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-pay-unsettled",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "    for (const [p] of part) before.set(p.id, snap(p));",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "        const lent = roomActs(r) ? await roomDraft(r, d.before, roomPieces(), snapPiece) : null;",
+    "new": "        const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-place-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "      } else if (roomActs(r)) {",
+    "new": "      } else if (false) {",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-move-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "const lent = !act && roomActs(r) ? await roomMove(r, was.paid, price) : null;",
+    "new": "const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-remove-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "      const lent = roomActs(r) ? await roomBack(r.row, decorRefund(paid)) : null;",
+    "new": "      const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-remove-paid-twice",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "      if (lent) back = lent.gold;   // the record's own, given as it answered\n      else if (back > 0) deps.wallet?.().credit?.(back);",
+    "new": "      if (back > 0) deps.wallet?.().credit?.(back);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-licence-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "const lent = !act && fee > 0 && roomActs(r) ? await roomPay(r, [[cur.paid ?? 0, cur.paid ?? 0, want]]) : null;",
+    "new": "const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-host-row-unnamed",
+    "file": "src/scenes/worldModes.js",
+    "old": "room: () => roomRowed(decorRoomHere(), currentInteriorScene),",
+    "new": "room: () => decorRoomHere(),",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-bot-row-always-passes",
+    "file": "tools/gsCheatBots.mjs",
+    "old": "try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });",
+    "new": "try: 'a decor refund with no units paid', answer: said(back), pass: true });",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
   }
 ]
