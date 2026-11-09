@@ -634,7 +634,7 @@
   {
     "name": "GSUSES-unspent-round-earns",
     "file": "game-server/src/shots.js",
-    "old": "    if (!real) return decline(seat, 'shots past its rounds or conjured');",
+    "old": "    if (!paid) return decline(seat, 'shots past its rounds');",
     "new": "",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
@@ -2788,6 +2788,160 @@
     "new": "    homeUrl && passKey ? fromHome(null, ci, null, nonce, account) : Promise.resolve(null);",
     "tests": [
       "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-volley-one-use",
+    "file": "game-server/src/shots.js",
+    "old": "    this._credit(seat, s, bow, paid, nowMs);",
+    "new": "    this._credit(seat, s, bow, paid ? 1 : 0, nowMs);",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-swing-count-unread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  const got = tallyUse(seat, attackSkillOf(weapon), n, false, nowMs) + tallyUse(seat, SKILLS.CriticalStrike, n, false, nowMs);",
+    "new": "  const got = tallyUse(seat, attackSkillOf(weapon), 1, false, nowMs) + tallyUse(seat, SKILLS.CriticalStrike, 1, false, nowMs);",
+    "tests": [
+      "test/server/gameserver_seatevents.test.js",
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-conjured-round-unpaid",
+    "file": "game-server/src/shots.js",
+    "old": "      if (round) paid++;",
+    "new": "      if (round === 'real') paid++;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-conjured-from-the-real-count",
+    "file": "game-server/src/shots.js",
+    "old": "    if (conjured) s.conjured ??= conjuredRoundsOf(seat.sheet?.items, bow);",
+    "new": "    if (conjured) s.conjured ??= realRoundsOf(seat.sheet?.items, bow);",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-conjured-count-takes-real",
+    "file": "game-server/src/shots.js",
+    "old": "    if (it?.group !== 'Weapons' || it.templateIndex !== template || it.questItem || !isSummoned(it)) continue;",
+    "new": "    if (it?.group !== 'Weapons' || it.templateIndex !== template || it.questItem) continue;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-stuck-never",
+    "file": "game-server/src/shots.js",
+    "old": "    const onWall = data.summoned || orbArchiveFor(data.weapon) ? null : this._onWall;",
+    "new": "    const onWall = null;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-conjured-sticks",
+    "file": "game-server/src/shots.js",
+    "old": "    const onWall = data.summoned || orbArchiveFor(data.weapon) ? null : this._onWall;",
+    "new": "    const onWall = orbArchiveFor(data.weapon) ? null : this._onWall;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pellet-sticks",
+    "file": "game-server/src/shots.js",
+    "old": "    const onWall = data.summoned || orbArchiveFor(data.weapon) ? null : this._onWall;",
+    "new": "    const onWall = data.summoned ? null : this._onWall;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-stuck-unbounded",
+    "file": "game-server/src/shots.js",
+    "old": "    if (s.stuck.length > STUCK_ARROWS_MAX) s.stuck.shift();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-left-seat-sticks",
+    "file": "game-server/src/shots.js",
+    "old": "    const seat = flight.data.seat;\n    if (seat.left) return;",
+    "new": "    const seat = flight.data.seat;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pickup-unstepped",
+    "file": "game-server/src/shots.js",
+    "old": "    if (this.stuckKeys.size) this._pickUp(bodies);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pickup-from-anywhere",
+    "file": "game-server/src/shots.js",
+    "old": "      for (const at of s.stuck) if (Math.hypot(at[0] - b.feet[0], at[1] - b.feet[1], at[2] - b.feet[2]) > ACT_REACH_M) s.stuck[w++] = at;",
+    "new": "      for (const at of s.stuck) if (false) s.stuck[w++] = at;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pickup-by-any-body",
+    "file": "game-server/src/shots.js",
+    "old": "      if (!this.stuckKeys.has(key)) continue;\n      const s = this.seats.get(key);",
+    "new": "      const s = this.seats.get([...this.stuckKeys][0]);\n      if (!s) continue;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pickup-not-a-round",
+    "file": "game-server/src/shots.js",
+    "old": "      if (got) this._seat(b.seat, this.room.nowMs).kept += got;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pickup-on-a-stale-sheet",
+    "file": "game-server/src/shots.js",
+    "old": "      if (got) this._seat(b.seat, this.room.nowMs).kept += got;",
+    "new": "      if (got) s.kept += got;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-stuck-key-kept",
+    "file": "game-server/src/shots.js",
+    "old": "      if (!w) this.stuckKeys.delete(key);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-stuck-lost-at-rejoin",
+    "file": "game-server/src/shots.js",
+    "old": "      s.spent = s.kept = s.conjuredSpent = 0;\n      s.pieces = null;",
+    "new": "      s.spent = s.kept = s.conjuredSpent = 0;\n      s.stuck.length = 0;\n      s.pieces = null;",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
     ]
   }
 ]

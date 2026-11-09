@@ -6,7 +6,7 @@
 // A technique's loose comes once: a Piercing Shot flies through its foes, and a Volley's shafts fall where the client's
 // runner lets them, each judged by the client's own technique rule. A seat's clocks are its character's, not its socket's.
 import { ARROW_FLIGHT_SPEED, MISSILE_SPEED } from '../../src/systems/spellcast.js';
-import { playerArrowDamage, lodgeShaft, techniquePierces } from '../../src/combat/arrowFlight.js';
+import { playerArrowDamage, lodgeShaft, techniquePierces, STUCK_ARROWS_MAX } from '../../src/combat/arrowFlight.js';
 import { TECHNIQUES, techniqueById, techniqueFamily, techniqueMult } from '../../src/combat/technique/techniqueRoster.js';
 import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
 import { volleyShafts } from '../../src/combat/technique/volleyFall.js';
@@ -32,6 +32,7 @@ import { take } from './bucket.js';
 import { rollAsSeat, rollAtSeat } from './seatRolls.js';
 import { strikeCtx } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
+import { ACT_REACH_M } from './acts.js';
 
 /** The quickest a bow looses again: its release's frames at the classic tick, with no reload, as the weapon machine allows. */
 export const SHOT_FLOOR_S = BOW_NUM_FRAMES.StrikeDown * CLASSIC_UPDATE_INTERVAL;
@@ -83,6 +84,21 @@ export function realRoundsOf(items, bow) {
   let n = 0;
   for (const it of Array.isArray(items) ? items : []) {
     if (!isRealRound(it, template)) continue;
+    const count = it.stackCount ?? 1;
+    if (Number.isFinite(count) && count > 0) n += count;
+  }
+  return n;
+}
+
+/**
+ * The conjured rounds a record's pack holds for `bow`: an allowance of their own, apart from the real ones, which the
+ * page spends first (inventory.js spendAmmoFor). They never lodge. A stack that reads no whole count holds none.
+ */
+export function conjuredRoundsOf(items, bow) {
+  const template = ammoTemplateFor(bow) ?? ARROW_TEMPLATE;
+  let n = 0;
+  for (const it of Array.isArray(items) ? items : []) {
+    if (it?.group !== 'Weapons' || it.templateIndex !== template || it.questItem || !isSummoned(it)) continue;
     const count = it.stackCount ?? 1;
     if (Number.isFinite(count) && count > 0) n += count;
   }
@@ -152,7 +168,12 @@ export class RoomShots {
     this.falling = [];
     /** The layout's foes and the rest's encounters, one list a tick, kept so a tick builds none. */
     this._targets = [];
+    /** The characters (shotKeyOf) with a shaft stuck in a wall, so a tick looks only at those. */
+    this.stuckKeys = new Set();
+    /** Each body's character key, made once a seat. */
+    this._bodyKeys = new WeakMap();
     this._onShot = (flight, kind, body) => this._shotHit(flight, kind, body);
+    this._onWall = (flight, at) => this._stuck(flight, at);
     this._onShaft = (flight, kind, body) => this._shaftHit(flight, kind, body);
   }
 
@@ -166,15 +187,15 @@ export class RoomShots {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
+      s = { flown: 0, landed: 0, refused: 0, why: new Map(), bank: { n: SHOT_BANK, at: nowMs }, lastMs: -Infinity, drawnMs: -Infinity, stacks: 0, arrows: null, spent: 0, kept: 0, conjured: null, conjuredSpent: 0, stuck: [], past: 0, roundsOf: seat.sheet, bow: null, named: '', ready: new Map(), malformed: 0, strikes: false, unheld: 0, pieces: null, heardMs: nowMs };
     }
     // A sheet the character joined again with counts its rounds afresh: its record saved what the last one spent, and
     // holds the pieces granted before it. The check is here, not at a shot, so a foe's or a take's gift before the
-    // seat's first shot is kept.
+    // seat's first shot is kept. Its shafts in the walls stay: the page has not taken them back yet.
     if (s.roundsOf !== seat.sheet) {
       s.roundsOf = seat.sheet;
-      s.arrows = null;
-      s.spent = s.kept = 0;
+      s.arrows = s.conjured = null;
+      s.spent = s.kept = s.conjuredSpent = 0;
       s.pieces = null;
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
@@ -187,6 +208,7 @@ export class RoomShots {
     for (const [key, s] of this.seats) {
       if (nowMs - s.heardMs <= SHOT_MEMORY_MS && this.seats.size < SHOT_MEMORY_MOST) break;
       this.seats.delete(key);
+      this.stuckKeys.delete(key);
     }
   }
 
@@ -265,17 +287,56 @@ export class RoomShots {
     const data = { seat, weapon: bow, fast, pull, off, summoned: true, drawMs, strikes: s.strikes };
     const speed = gun ? MISSILE_SPEED : ARROW_FLIGHT_SPEED;
     if (fall) return this._rain(seat, s, bow, technique, fall, m.pos, { ...data, speed }, nowMs);
-    const summoned = !this._spend(seat, s, bow, shot.summoned);
-    this._credit(seat, s, bow, !summoned, nowMs);
+    const round = this._spend(seat, s, bow, shot.summoned);
+    const summoned = round !== 'real';
+    this._credit(seat, s, bow, round ? 1 : 0, nowMs);
     const pierce = technique ? { technique: { id: technique.id, mult: technique.mult, pierce: technique.rule.through ?? 1 } } : null;
     const flight = this._launchShot({ seat, from: shot.from, dir: shot.dir, data: { ...data, summoned, ...pierce, speed: speed * (technique?.rule.speed ?? 1) } });
     s.flown++;
     return flight;
   }
 
-  /** A seat's shaft in the air, rolled where it meets a foe; null when the room's shots are full of others'. */
+  /**
+   * A seat's shaft in the air, rolled where it meets a foe; null when the room's shots are full of others'. A real
+   * arrow's that ends on a wall stays there (`_stuck`), as the page keeps one; a conjured one or a gun's pellet does not.
+   */
   _launchShot({ seat, from, dir, data }) {
-    return this.flights.launch({ owner: seat, from, dir, speed: data.speed, vs: VS_FOES, swept: true, data, onHit: this._onShot });
+    const onWall = data.summoned || orbArchiveFor(data.weapon) ? null : this._onWall;
+    return this.flights.launch({ owner: seat, from, dir, speed: data.speed, vs: VS_FOES, swept: true, data, onHit: this._onShot, onWall });
+  }
+
+  /**
+   * A seat's real shaft that ended on a wall at `at`: it stays where it struck, as the page's stuck arrow does
+   * (arrowFlight.js STUCK_ARROW_OWNER), the oldest let go past STUCK_ARROWS_MAX. Its seat takes it back in `_pickUp`.
+   */
+  _stuck(flight, at) {
+    const seat = flight.data.seat;
+    if (seat.left) return;
+    const key = shotKeyOf(seat);
+    const s = this._seat(seat, this.room.nowMs);
+    s.stuck.push(at);
+    if (s.stuck.length > STUCK_ARROWS_MAX) s.stuck.shift();
+    this.stuckKeys.add(key);
+  }
+
+  /**
+   * Each seat's body within ACT_REACH_M of a shaft it left in a wall takes it back: a real round again (`kept`). The page
+   * takes one back by a press on its pile; the server reads the body's place alone.
+   * @param {{ seat: any, feet: number[] }[]} bodies
+   */
+  _pickUp(bodies) {
+    for (const b of bodies) {
+      let key = this._bodyKeys.get(b.seat);
+      if (key === undefined) this._bodyKeys.set(b.seat, (key = shotKeyOf(b.seat)));
+      if (!this.stuckKeys.has(key)) continue;
+      const s = this.seats.get(key);
+      let w = 0;
+      for (const at of s.stuck) if (Math.hypot(at[0] - b.feet[0], at[1] - b.feet[1], at[2] - b.feet[2]) > ACT_REACH_M) s.stuck[w++] = at;
+      const got = s.stuck.length - w;
+      s.stuck.length = w;
+      if (got) this._seat(b.seat, this.room.nowMs).kept += got;
+      if (!w) this.stuckKeys.delete(key);
+    }
   }
 
   /** A Volley's disc where the client's aim could set it: within its range of the believed feet, in the eye's sight. */
@@ -287,34 +348,36 @@ export class RoomShots {
 
   /**
    * A Volley's shafts on the fall the client's runner gives them (volleyFall.js), from the server's own walls and the
-   * believed feet: the first now, each other at its time after it. Each spends a round. Answers the first's flight.
+   * believed feet: the first now, each other at its time after it. Each spends a round, and each round paid counts as
+   * the page counts each shaft (techniques.js loose). Answers the first's flight.
    */
   _rain(seat, s, bow, technique, fall, feet, data, nowMs) {
     const { shafts } = volleyShafts(technique.rule, fall.centre, feet, fall.shafts, fall.turn, this.room.level.collider);
     let first = null;
-    let real = false;
+    let paid = 0;
     for (let i = 0; i < shafts.length; i++) {
-      const summoned = !this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1);
-      real ||= !summoned;
-      const shot = { seat, from: shafts[i].from, dir: shafts[i].dir, data: { ...data, summoned, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };
+      const round = this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1);
+      if (round) paid++;
+      const summoned = round !== 'real';
+      const shot = { seat, from: shafts[i].from, dir: shafts[i].dir, data: { ...data, summoned, round, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };
       if (i === 0) {
         first = this._launchShot(shot);
         if (first) s.flown++;
       } else this.falling.push({ dueMs: nowMs + (shafts[i].at - shafts[0].at) * 1000, ...shot });
     }
-    this._credit(seat, s, bow, real, nowMs);
+    this._credit(seat, s, bow, paid, nowMs);
     return first;
   }
 
   /**
-   * A loose trains as the page's does, hit or miss, once a loose: only from the record's own bow (`s.strikes`, _bow)
-   * and on a real round it spent (`real`, _spend). A conjured round, one past the count and another bow earn none.
+   * A loose trains as the page's does, hit or miss: one credit a loose, and a use for each of the `paid` rounds it
+   * spent (_spend), only from the record's own bow (`s.strikes`, _bow). A round past the count and another bow earn none.
    */
-  _credit(seat, s, bow, real, nowMs) {
+  _credit(seat, s, bow, paid, nowMs) {
     if (seat.sheetFrom !== 'record') return;
     if (!s.strikes) return decline(seat, 'a bow its record does not hold');
-    if (!real) return decline(seat, 'shots past its rounds or conjured');
-    tallySwing(seat, bow, nowMs);
+    if (!paid) return decline(seat, 'shots past its rounds');
+    tallySwing(seat, bow, nowMs, paid);
   }
 
   /**
@@ -329,7 +392,8 @@ export class RoomShots {
         const s = this._seat(shot.seat, nowMs);
         if (this._launchShot(shot)) s.flown++;
         else {
-          if (!shot.data.summoned && s.spent > 0) s.spent--;
+          if (shot.data.round === 'real' && s.spent > 0) s.spent--;
+          if (shot.data.round === 'conjured' && s.conjuredSpent > 0) s.conjuredSpent--;
           this._refuse(shot.seat, s, 'a room full of shots');
         }
       }
@@ -361,21 +425,23 @@ export class RoomShots {
   }
 
   /**
-   * A shaft's round, from the real rounds the seat's record began with, the arrows foes' shafts gave it since and the
-   * rounds the room granted it.
-   * Answers whether it spent one: only such a shaft may lodge. A seat with no record spends none. A round the client
-   * says was conjured spends none: the server cannot see one made since the save, and the word only waives a lodge.
-   * The server never sees an arrow picked up or bought, so a shot past the count is told once and flown as conjured.
+   * A shaft's round. A real one comes from the real rounds the seat's record began with, the arrows foes' shafts gave
+   * it since, the rounds the room granted it and its shafts taken back from the walls: only such a shaft may lodge. A
+   * conjured one, as the client says, comes from the record's own conjured rounds (conjuredRoundsOf). Answers `'real'`,
+   * `'conjured'`, or null for none: a seat with no record spends none. The server never sees an arrow bought or one
+   * conjured since the save, so a shot past either count is told once and flown as conjured.
    */
   _spend(seat, s, bow, conjured) {
-    if (seat.sheetFrom !== 'record' || conjured) return false;
-    s.arrows ??= realRoundsOf(seat.sheet?.items, bow);
-    if (s.spent < s.arrows + s.kept) {
-      s.spent++;
-      return true;
+    if (seat.sheetFrom !== 'record') return null;
+    if (conjured) s.conjured ??= conjuredRoundsOf(seat.sheet?.items, bow);
+    else s.arrows ??= realRoundsOf(seat.sheet?.items, bow);
+    if (conjured ? s.conjuredSpent < s.conjured : s.spent < s.arrows + s.kept) {
+      if (conjured) s.conjuredSpent++;
+      else s.spent++;
+      return conjured ? 'conjured' : 'real';
     }
-    if (s.past++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} shot past the ${s.arrows} rounds its record holds`);
-    return false;
+    if (s.past++ === 0) this.room.log(`shots: ${seat.name ?? '?'} in ${this.room.key} shot past the ${conjured ? s.conjured : s.arrows} ${conjured ? 'conjured ' : ''}rounds its record holds`);
+    return null;
   }
 
   /**
@@ -478,6 +544,7 @@ export class RoomShots {
    */
   step(dt, bodies) {
     if (this.falling.length) this._fall(this.room.nowMs);
+    if (this.stuckKeys.size) this._pickUp(bodies);
     if (!this.flights.size) return;
     const live = this.flights.live;
     for (let k = 0; k < live.length; k++) {

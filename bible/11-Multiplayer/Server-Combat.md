@@ -596,7 +596,8 @@ believed feet and in the eye's sight at the centre's own height, so none falls o
 It takes one shot from the bank. It then flies the shafts `volleyShafts` gives
 (`src/combat/technique/volleyFall.js`), the fall the client's runner looses, on the server's walls and the
 believed feet. The first leaves at once and each other at its time after it. Each spends a round (The rounds,
-below).
+below). The loose counts a use for each round paid, on one swing credit, as the page counts each shaft
+(`techniques.js` `loose`).
 
 **A Piercing Shot** flies at its technique's speed. Its handler answers false while `techniquePierces` says it
 flies on, so it strikes each foe on its lane once, up to its number. A technique's shaft is weighed by
@@ -627,13 +628,18 @@ it that is no object, is passed over (`wellFormed`), and logged once for the sea
 **The rounds.** The server counts a record seat's real rounds for its bow (`realRoundsOf`): the ammunition its
 record's pack held, never a conjured or a quest one, and one for each shaft a foe's `harm` gave it. A take the
 server grants off a body or a pile counts too, at once, when it is a real round by the same rule (`isRealRound`,
-`gained`). Each shaft spends one, and only a shaft that spent one lodges: the server sets `summoned` from its
+`gained`). Each real shaft spends one, and only a shaft that spent one lodges: the server sets `summoned` from its
 count, never from the client's word. A seat with no record spends and lodges none. A sheet a character joins again
 with counts afresh.
 
-**A round it cannot see.** A shot the client says was conjured (`s`) spends none and lodges none, since the server
-cannot see a round conjured since the save. A shot past the count is still flown, as one conjured, and logged
-once: the record does not hold a stack bought or picked up since its save, so a refusal would fail an honest seat.
+**Conjured rounds and stuck shafts.** A shaft the client says was conjured (`s`, or a Volley's bit) spends one of
+the record's own conjured rounds (`conjuredRoundsOf`), an allowance apart from the real ones, and lodges none. A
+real arrow that ends on a wall stays there, as the page's does (`arrowFlight.js` `stickable`); a gun's pellet does
+not. A character keeps its newest `STUCK_ARROWS_MAX`, through a sheet it joins again with. Once the seat's body is
+within `ACT_REACH_M` of one, that shaft is a real round again. A tick looks only at the characters with one stuck.
+
+**A round it cannot see.** A shot past either count is still flown, as one conjured, and logged once: the record
+does not hold a stack bought or conjured since its save, so a refusal would fail an honest seat. It earns no use.
 
 **A foe's shot.** A foe with a bow looses at its sprite's shaft frame. The shaft leaves from `enemyArrowOrigin`
 and takes the client's aim (`arrowAimDirection`) at the middle of the hunted seat's believed body, lower for a
@@ -1290,8 +1296,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | The shot's swing terms | None in DFU: DFO reads the bow's live swing terms when its shaft lands | **Departure.** The resting bow's terms, since the server never sees the live state. |
 | Where a shot meets a foe | The foe's collider where it stands | **Departure.** A player's shot: the foe's place or any of its last `TRAIL_TICKS` places, since a client shoots the puppet it sees. The nearest contact along a step is struck first. |
 | A foe's shaft | `EnemyAttack.cs` `BowDamage` on the player it was loosed at | Kept, rolled on the server on the seat's sheet and weighed by `partyFoeHits`. **Departure.** The shaft is tested as a swept step each tick, where a client tests its point each frame. It meets a foe where the foe stands now. |
-| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
-| A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** The shot's `s` only waives a lodge: a shaft the client calls conjured spends no round and lodges none. |
+| The rounds | The quiver empties, and the last arrow ends the shooting | **Departure.** The server counts a record seat's real rounds, with the ones foes' shafts and its takes gave it and its shafts taken back from the walls, and only a shaft that spent one lodges. A shot past them is logged and flown as conjured. It refuses none. |
+| A conjured arrow | `WeaponManager.cs` `isArrowSummoned`: a conjured arrow vanishes and lodges in no foe | Kept. **Departure.** A shaft the client calls conjured spends one of the record's conjured rounds and lodges none. |
 | A shot's hand | None in DFU: DFO's pair looses from either hand | **Departure.** The client's word (`oh`), honoured where the record holds a pair. A client that hides it lands its off hand at the lead hand's terms. |
 | BOW-BLOOM | None in DFU: DFO's bloom turns a quick shot's aim | **Departure.** The shot's aim is the client's word, and the server rolls no bloom. |
 | Cover | None in DFU: DFO's Enhanced AI, which online turns on, stands flats as cover on the client's collider (`collider.cover`) | **Departure.** The server's walls carry no cover, so a shaft the client's cover would stop flies on (Open). |
@@ -1568,6 +1574,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   against the client's stamp, a technique and a gun left out; a Volley over a storey; a character's clocks across a
   rejoin, and the memory's bounds; a seat that left; a malformed bow; the off hand; a ranger's path, served and on
   its client; a shot over a socket.
+- `test/server/gameserver_rounds.test.js` - with no game files: the real and conjured counts, a Volley's rounds and
+  its uses, a shaft stuck in a wall and taken back within reach, and the shafts that never stick.
 - `test/scenes/gsshots_client.test.js` - the frame the client sends, a technique's once, and the off hand's word;
   the shot to the server and the shaft's blow dropped, and the relay's way with no server; the dungeon's loose, and
   a loose foe's shaft rolled here; a drawn shaft out of its shooter at 60, 144 and 240 Hz; a served shaft landed
@@ -1713,8 +1721,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   does not clear the server's, so a technique the client looses then is refused.
 - **A draw of 0.** The server cannot tell a drawn bow's claim of 0 from the instant shot, which claims 0 too.
   Either lands as the instant shot lands, with no draw's bonus and no short draw's cut.
-- **Rounds picked up.** The server never sees an arrow picked up or bought, so it logs a shot past the record's
-  count and flies it as conjured: it lodges nothing. The rounds a foe's shaft or a take gave a seat last while the
+- **Rounds picked up.** The server never sees an arrow bought or conjured since the save, so it logs a shot past the
+  record's count and flies it as conjured: it lodges nothing. A stuck shaft comes back when the seat's body is within
+  `ACT_REACH_M` of it, where the page takes it by a press on its pile. The rounds a foe's shaft or a take gave a seat last while the
   room keeps its shot clocks (`SHOT_MEMORY_MS` since it was last heard of), or until its sheet changes.
 - **A reflection the server cannot see.** A power puts a Spell Reflection on the client alone.
   Where the server sees none, the client rolls its own and the server refuses its word: the spell turns from the

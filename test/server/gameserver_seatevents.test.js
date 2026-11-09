@@ -367,16 +367,19 @@ test('seat events: a seat out of the fight counts none and says so once', () => 
   assert.deepEqual(logs, ['uses: Ann in dungeon:m1 earned no credit for uses out of the fight']);
 });
 
-test("seat events: a loose earns only from the bow its record holds and on a real round, and an item's cast only within its condition", () => {
+test("seat events: a loose earns only from the bow its record holds and on a round it paid, a use a round, and an item's cast only within its condition", () => {
   const { seat, logs } = logged();
   const bow = { templateIndex: templateFor(SKILLS.Archery) };
-  const credit = (strikes, real, nowMs) => RoomShots.prototype._credit.call(null, seat, { strikes }, bow, real, nowMs);
-  credit(false, true, 1000);
-  credit(true, false, 2000);
-  credit(true, false, 3000);
+  const credit = (strikes, paid, nowMs) => RoomShots.prototype._credit.call(null, seat, { strikes }, bow, paid, nowMs);
+  credit(false, 1, 1000);
+  credit(true, 0, 2000);
+  credit(true, 0, 3000);
   assert.deepEqual(usesOf(seat), {});
-  credit(true, true, 4000);
+  credit(true, 1, 4000);
   assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 1, [SKILLS.CriticalStrike]: 1 });
+  credit(true, 6, 8000);
+  assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 7, [SKILLS.CriticalStrike]: 7 }, "a Volley's six rounds paid count six, on its one credit");
+  assert.equal(seat.events.sw, 2);
   const [type, subType] = Object.keys(EFFECT_COST_TABLE)[0].split(',').map(Number);
   const spell = { name: 'Test', effects: [{ type, subType }] };
   tallyCast(seat, spell, 5000, false);
@@ -385,7 +388,7 @@ test("seat events: a loose earns only from the bow its record holds and on a rea
   assert.equal(usesOf(seat)[castSchool(seat.sheet, spell, spell.effects[0])], 1);
   assert.deepEqual(logs, [
     'uses: Ann in dungeon:m1 earned no credit for a bow its record does not hold',
-    'uses: Ann in dungeon:m1 earned no credit for shots past its rounds or conjured',
+    'uses: Ann in dungeon:m1 earned no credit for shots past its rounds',
     "uses: Ann in dungeon:m1 earned no credit for item casts past the piece's condition",
   ]);
 });

@@ -362,7 +362,8 @@ the pace of the page's flurry (`game-server/src/seatHands.js`). The hits of one 
 count once. A jump earns one each `JUMP_FLOOR_S` of replay, two banked (`src/systems/skillUses.js` `paceJump`), and
 the page paces its own jumps the same way.
 
-**What else holds a credit.** A loose earns only from the record's own bow, on a round it spent. An item's cast earns
+**What else holds a credit.** A loose earns only from the record's own bow, on a round it spent, and a Volley a use
+for each round its shafts spent, on one credit. An item's cast earns
 only within its piece's condition. Under `GS_VITALS=enforce` a seat out of the fight earns none. Under `measure` a
 seat the server counts at 0 still earns: only enforce closes that gap. Each refusal is
 logged once a seat: `uses: <name> in <room> earned no credit for <why>`.
@@ -689,9 +690,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   swing, of its own hand's skill. The melee frame names the hand when weapon skills move to the server.
 - **A swing's hits across a step.** The hits of one swing that the server takes in two steps take two credits, which
   the swing bank bounds.
-- **A shot that earns nothing.** A conjured arrow, one picked up or bought since the save, and a shot from a seat not
-  yet on its record earn no Archery, where the page counts each loose. The server checks a loose against the record's
-  bow and rounds, and cannot tell a conjured round from a claim.
+- **A shot that earns nothing.** A shot past the rounds the server counts, and one from a seat not yet on its record,
+  earn no Archery, where the page counts each loose. The record holds no arrow bought or conjured since the save. A
+  shaft stuck in a wall counts again once the seat's body is within `ACT_REACH_M` of it, where the page needs a press.
 - **A lock** counts once a character in a room's life. A pick that snaps counts only with its lock's open, where
   the page counts it at once, so a lock left after a snap counts nothing here. The snaps count up to the most
   lockpicks a record held in the room, so picks bought since the record do not count. A zone hall's chest counts
