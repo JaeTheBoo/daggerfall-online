@@ -19,11 +19,12 @@
   },
   {
     "name": "LEGACY1-blood-unbounded",
-    "file": "src/systems/legacy/family.js",
-    "old": "    out[k] = clamp(Math.round((best - 50) / 10), 0, BLOOD_MAX);",
-    "new": "    out[k] = Math.round((best - 50) / 10);",
+    "file": "src/systems/legacy/legacyLaw.js",
+    "old": "Math.max(0, Math.min(BLOOD_MAX, Math.round(((Number(value) || 0) - 50) / 10)))",
+    "new": "Math.max(0, Math.round(((Number(value) || 0) - 50) / 10))",
     "tests": [
-      "test/systems/legacy1_family.test.js"
+      "test/systems/legacy1_family.test.js",
+      "test/net/birthclass.test.js"
     ]
   },
   {

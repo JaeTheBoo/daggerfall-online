@@ -27,7 +27,7 @@ export const ACT_KINDS = Object.freeze({
     ok: (a) => a?.family === 'arcane' || a?.family === 'martial',
   }),
   skillSwap: Object.freeze({
-    keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum']),
+    keys: Object.freeze(['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'swappedFrom']),
     ok: (a) => skillSlot(a?.out) && skillSlot(a?.inn) && a.out !== a.inn,
   }),
   levelUp: Object.freeze({

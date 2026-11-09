@@ -19,6 +19,9 @@ import { revivedOf } from './revived.js'; // AUDIT FB1029 E-S1: a union child's 
 
 /** THE BLOOD: a stat's gift is `round((parent - 50) / 10)`, held to 0..3 (family.js bloodOf). */
 export const BLOOD_MAX = 3;
+/** The blood a parent's stat of `value` hands each child: the family's own gift, and the most the realm's birth law
+ *  lets an heir carry on that stat (net/realm/birthClass.js). @param {unknown} value */
+export const bloodGift = (value) => Math.max(0, Math.min(BLOOD_MAX, Math.round(((Number(value) || 0) - 50) / 10)));
 /** THE HEARTH: a primary or major skill's gift is `floor(parent / 20)`, held to 0..3 (family.js hearthOf). */
 export const HEARTH_MAX = 3;
 /** THE ESTATE: a quarter of the purse the dead carried, at most what fits under the online birth's liquid ceiling

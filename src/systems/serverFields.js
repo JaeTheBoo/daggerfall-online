@@ -8,6 +8,7 @@ import { isPathId } from './arcanePaths.js';
 import { isMartialPathId } from './martialPaths.js';
 import { computeEntityMods } from './entityMods.js';
 import { refreshOnlineLayer } from './renownLayer.js';
+import { keptListsOf } from './skillSwapKept.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -87,6 +88,9 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     levelProgress: finite,
     levelRollUp: finite,
     oghmaRead: count,
+    swappedFrom: (entity, value) => {
+      entity.swappedFrom = keptListsOf(value);
+    },
   })
 );
 

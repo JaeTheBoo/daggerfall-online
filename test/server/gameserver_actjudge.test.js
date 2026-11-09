@@ -115,6 +115,7 @@ test('act judge: skillSwap - refused without the gold or for a mastered skill; p
   assert.deepEqual(Object.keys(paid.body.set), [...ACT_KINDS.skillSwap.keys]);
   assert.deepEqual(paid.body.set.career.primarySkills, [DES, ALT, Medical]);
   assert.equal(paid.body.set.career.swapped, true);
+  assert.deepEqual(paid.body.set.swappedFrom, [[[DES, ALT, LB], [SB, RES, AR], [ILL, THA, MYS, HH, AX, BL]]], 'the lists it gave up, kept');
   assert.deepEqual([paid.body.set.startingLevelUpSkillSum, paid.body.set.currentLevelUpSkillSum], [230, 240], 'the held sum, its skills\' 240, which the swap leaves');
 });
 

@@ -37,6 +37,7 @@ import { resetGold } from './specReset.js'; // SPEC-RESET's purse: coins, letter
 import { payUndoable } from './court.js';
 import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js';
 import { heldSum } from './levelClimb.js'; // the sum the level stands on
+import { keptAfterSwap } from './skillSwapKept.js'; // the lists a swap gives up, which an heir recorded before may carry
 import { onlineLevelFor, LEVEL_SUM_TOP } from './levelClimb.js'; // AUDIT SKILL-TRADE A2: the online level reads the start
 import { t } from './textManager.js';
 
@@ -147,6 +148,7 @@ export function swapSkill(entity, out, inn) {
   const group = careerGroupOf(entity, out),
     other = careerGroupOf(entity, inn);
   const held = heldSum(entity);
+  entity.swappedFrom = keptAfterSwap(entity.swappedFrom, entity.career);
   payUndoable(entity, SKILL_SWAP_GOLD, entity._online === true ? accountOfSave(entity, REALM_EMPIRE_ACCOUNT) : null);
   entity.career = swappedCareer(entity, out, inn);
   const rise = Math.max(0, levelUpSkillSum(entity) - held);

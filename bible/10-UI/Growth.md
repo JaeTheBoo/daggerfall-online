@@ -59,7 +59,8 @@ in one save; `career.arcaneMirror` keeps a reset path from coming back through a
 **Skill swap and trade** (`src/systems/skillSwap.js`, `SKILL_SWAP_GOLD` 100,000). A swap trades an unmastered class
 skill for a miscellaneous skill in the same group; a trade (`swapTradeChoices`) exchanges two unmastered class skills
 of different groups. Values stay, a mastered skill never leaves, and the career becomes the character's own copy, kept
-by an heir. A swap never moves the level: the level's skill sum must be made up by class skills before the next level
+by an heir. The swap keeps the lists it gives up (`swappedFrom`, `src/systems/skillSwapKept.js`, at most 32), so an
+heir recorded before it may still carry them. A swap never moves the level: the level's skill sum must be made up by class skills before the next level
 comes closer. The page (`drawSkillSwap`) sits under the paths and warns, not refuses, when a swap spends a group's last
 mastery slot.
 

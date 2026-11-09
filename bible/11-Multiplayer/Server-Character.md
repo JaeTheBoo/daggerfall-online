@@ -27,7 +27,8 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 
 **A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
 `masteredSkills`, `arcanePath` and `martialPath`, and the level's fields: `level`, `stats`, `maxHealth`, the two
-level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`. Only an act moves them. `once`:
+level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`, and `swappedFrom`, the lists a skill swap
+gave up. Only an act moves them. `once`:
 `characterId`, `legacyChoice`, `pathPrompted` and `martialPrompted`. The page may set one that is unset, and never
 clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
 and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
@@ -75,7 +76,7 @@ judge cannot disagree on what an act does.
 | `arcanePath` | `id`, a path's id | `arcanePath` | `choosePath` |
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
-| `skillSwap` | `out`, `inn`, two skill slots | `career` and both level-up sums | `swapSkill` |
+| `skillSwap` | `out`, `inn`, two skill slots | `career`, both level-up sums and `swappedFrom` | `swapSkill` |
 | `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
 
