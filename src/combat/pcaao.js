@@ -588,7 +588,7 @@ export function pcaaoWeaponAttackDamage(
         weapon,
         target,
         rolls,
-      ), // the gear on its skill, in its roll as the fists' (GEAR-WEAR: its share remembered)
+      ), // the gear on its skill, in its roll as the fists'
     ) + damageModifier;
   if (!isPlayer(target)) {
     if (target.careerIndex === SKELETAL_WARRIOR) {

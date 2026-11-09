@@ -228,11 +228,9 @@ export function registerWeaponRollAdd(fn) {
 }
 export const weaponRollAdd = (attacker, weapon, target, rolls) =>
   _rollAdd ? Number(_rollAdd(attacker, weapon, target, rolls)) || 0 : 0;
-/** GEAR-WEAR (2026-11-08, mob: "why do axes durabilty for dwarven burn so quickly" / "fix this"): THE GEAR'S PART OF A
- *  BLOW WEARS NOTHING. A blow wears its weapon by a tenth of its damage (formulas.js damageEquipment), and since the
- *  gear on a weapon skill rides in the weapon's roll (weaponRollAdd) a well-geared hit wore the blade many times DFU's
- *  rate. The weapon's roll with its gear, remembering the share of it that was the weapon's own; damageEquipment takes
- *  that share (takeWeaponWearShare) and wears the blade by that part of the blow alone. */
+/** The weapon's roll with its gear, remembering the share that was the weapon's own. A blow wears its weapon by a
+ *  tenth of its damage (formulas.js damageEquipment); without the share, a geared hit wore the blade many times the
+ *  base rate. damageEquipment takes the share (takeWeaponWearShare) and wears the blade by that part alone. */
 let _wearShare = 1;
 export function weaponRollWithGear(roll, attacker, weapon, target, rolls) {
   const add = weaponRollAdd(attacker, weapon, target, rolls);

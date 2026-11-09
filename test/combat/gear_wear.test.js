@@ -1,4 +1,4 @@
-// GEAR-WEAR (2026-11-08): the gear on a weapon skill rides in the weapon's roll (weaponRollAdd), and a blow wears its
+// The gear on a weapon skill rides in the weapon's roll (weaponRollAdd), and a blow wears its
 // blade by a tenth of its damage (damageEquipment). The gear's part of the blow wears nothing: a well-geared axe wears
 // as the same axe would without the gear.
 import { test } from 'node:test';

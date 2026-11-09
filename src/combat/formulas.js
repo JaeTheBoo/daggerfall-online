@@ -571,21 +571,21 @@ export function damageEquipment(attacker, target, damage, weapon, struckBodyPart
   // OF THE BURNING GATE WEARS NOTHING. His body is a stand-in the relay judges (world/gate/gateBoss.js bossStandIn carries
   // `spareGear`), a fight measured in hundreds of blows, and it broke weapons it was never meant to. A departure (Ledger
   // A, WB): every other foe wears the gear as DFU's does, and the override below is never asked for him either.
-  const ownShare = takeWeaponWearShare();   // GEAR-WEAR: read on every blow, so a miss never leaves it for the next
+  const ownShare = takeWeaponWearShare();   // read on every blow, so a miss never leaves it for the next
   if (target?.spareGear) return;
   // PCO1: the registered override first (the mod's DamageEquipment,
   // which wears gear on a fist's blow too, so no `!weapon` gate here).
   const o = _overrides.get('damageEquipment');
   if (o && o(attacker, target, damage, weapon, struckBodyPart, { rolls, say }) !== undefined) return;
   if (!weapon || damage <= 0) return;
-  const hit = (item, owner, damage) => {   // GEAR-WEAR: the blow's damage as this piece wears by it
+  const hit = (item, owner, damage) => {   // the damage this piece wears by
     // RR1: ApplyConditionDamageThroughPhysicalHit's own override slot (FormulaHelper.cs:1123-1128) - "Only return if override returns true"
     if (_overrides.get('applyConditionDamageThroughPhysicalHit')?.(item, owner, damage, { say, rolls }) === true) return;
     let amount = Math.trunc((10 * damage + 50) / 100);
     if (amount === 0 && dice100(20, rolls())) amount = 1;
     lowerCondition(item, dfuBlowWear(amount, rolls), owner, say);   // BALANCE1: DFU's amount, on the port's wear scale; WEAR-TWICE: twice it, WEAR-ONE: once again
   };
-  hit(weapon, attacker, Math.trunc(damage * ownShare));   // GEAR-WEAR: the blade wears by its own part of the blow
+  hit(weapon, attacker, Math.trunc(damage * ownShare));   // the gear's part of the blow wears nothing
   const slots = equipTableOf(target);
   const shield = slots[EQUIP_SLOTS.LeftHand];
   const covered = shield ? SHIELD_PARTS.get(shield.templateIndex) ?? [] : [];
