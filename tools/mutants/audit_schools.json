@@ -733,8 +733,8 @@
   {
     "name": "AUDIT-SCHOOLS-L4-M1-the-first-of-several-asked",
     "file": "src/scenes/shared.js",
-    "old": "if (open.length > 1) ask(pathsOpenRows(open, { growth: isEnhanced() })",
-    "new": "if (false) ask(pathsOpenRows(open, { growth: isEnhanced() })",
+    "old": "if (open.length > 1) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() })",
+    "new": "if (false) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() })",
     "tests": [
       "test/systems/audit_schools.test.js"
     ],
@@ -752,8 +752,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-ask-every-pass",
     "file": "src/scenes/shared.js",
-    "old": "      entity.pathPrompted = true;\n      const open = pathChoices(entity);",
-    "new": "      const open = pathChoices(entity);",
+    "old": "const marked = () => { entity.pathPrompted = true; };",
+    "new": "const marked = () => {};",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -798,7 +798,7 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-classic-yes-chooses-nothing",
     "file": "src/ui/charsheet.js",
-    "old": "onYes: () => { doAct(e, 'arcanePath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },",
+    "old": "onYes: () => this._act(e, 'arcanePath', { id: p.id }),",
     "new": "onYes: () => {},",
     "tests": [
       "test/systems/audit_schools.test.js"
@@ -827,7 +827,7 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-choose-chooses-nothing",
     "file": "src/ui/growth/specGuide.js",
-    "old": "askCard(p.ask(), () => { p.choose().then((r) => { _note = r.text; _noteFresh = true; _open = p.id; rerender(); }); })",
+    "old": "askCard(p.ask(), () => askAct(`choose:${p.id}`, rerender, (o) => p.choose(o), () => { _open = p.id; }))",
     "new": "askCard(p.ask(), () => { rerender(); })",
     "tests": [
       "test/systems/audit_schools.test.js"
