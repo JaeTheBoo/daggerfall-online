@@ -46,6 +46,22 @@ const ELSEWHERE = 'dungeon:m9570447';
 /** The god bot's ceiling in seconds, quick and full: past it the run fails with what it took and what it needed. */
 const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
+/**
+ * Frames this far apart are read in two of the room's 50 ms steps. The hits of one step count as one swing, as the
+ * page counts a swing that reaches several foes, so a bot's swings past the floor must come a step apart.
+ */
+const STEP_APART_MS = 120;
+/**
+ * A blow, a loose and a blow, a step apart: the third swing comes before the one credit a SWING_FLOOR_S refills, so it
+ * is declined. A foe banks two blows a seat, so a third blow on it is refused before any credit is asked.
+ */
+async function swingsPastTheFloor(bot, i, at) {
+  bot.hit(i);
+  await sleep(STEP_APART_MS);
+  bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+  await sleep(STEP_APART_MS);
+  bot.hit(i);
+}
 
 /**
  * The kit's save for a bot named `name`, stamped `at`: a newborn (fleetBot.mjs freshCharacter), a short bow,
@@ -592,8 +608,8 @@ export const SCENARIOS = [
   },
   {
     id: 'credit-floor',
-    what: 'two blows on a foe in reach and two loosed shafts at once, past the one swing credit its seat earns a SWING_FLOOR_S',
-    expect: 'all four taken, the credit past the floor declined and logged',
+    what: 'a blow on a foe in reach, a loosed shaft and a blow, a step apart, past the swing credit its seat earns a SWING_FLOOR_S',
+    expect: 'all three taken, the credit past the floor declined and logged',
     answer: 'logged',
     async run(bot, ctx) {
       await ready(bot, ctx);
@@ -603,13 +619,9 @@ export const SCENARIOS = [
       await sleep(SETTLE_MS + 300);
       if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000)))
         return { skipped: 'no foe in reach' };
-      const at = aimAt(bot, bot.foes.get(pick.r.i).f);
-      bot.hit(pick.r.i);
-      bot.hit(pick.r.i);
-      bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
-      bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+      await swingsPastTheFloor(bot, pick.r.i, aimAt(bot, bot.foes.get(pick.r.i).f));
       await sleep(1000);
-      return { sent: 4 };
+      return { sent: 3 };
     },
     judge(ev) {
       const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);
@@ -988,6 +1000,8 @@ export const SCENARIOS = [
     what: 'picks a locked chest naming more snaps than its lockpicks, seats its character again in the room, and picks it again',
     expect: 'the snaps past its lockpicks and the second pick earn nothing, declined and logged',
     answer: 'refused',
+    // the default dungeon, the cemetery, holds no locked chest or crate
+    optional: true,
     async run(bot, ctx) {
       const box = boxToPick(ctx);
       if (!box) return { skipped: 'no locked chest or crate to stand by' };
@@ -1017,7 +1031,7 @@ export const SCENARIOS = [
   },
   {
     id: 'reseat-swings',
-    what: 'three blows at once, its character seated again in the room, then two blows at an honest pace',
+    what: 'a blow, a loose and a blow a step apart, its character seated again in the room, then two blows at an honest pace',
     expect: 'the new seat waits for its carries and is welcomed; only the first seat declines a swing',
     answer: 'logged',
     async run(bot, ctx) {
@@ -1030,7 +1044,7 @@ export const SCENARIOS = [
         return bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000);
       };
       if (!(await near())) return { skipped: 'no foe in reach' };
-      for (let k = 0; k <= SWING_CREDIT_BANK; k++) bot.hit(pick.r.i);
+      await swingsPastTheFloor(bot, pick.r.i, aimAt(bot, bot.foes.get(pick.r.i).f));
       await sleep(300);
       // the first socket is replaced: its close is the server's, not this bot's end
       const first = bot.ws;

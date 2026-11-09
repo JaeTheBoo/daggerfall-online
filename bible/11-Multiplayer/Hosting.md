@@ -305,8 +305,9 @@ ask and forged loot claims. Under `GS_VITALS=measure` the health cheats are logg
 A deaf bot seats its character again elsewhere and never answers the close, then swings from its first socket: that
 seat must have left at once and read none of the blows (`deaf-seat`). Another picks a locked chest, naming more snaps
 than its lockpicks, then seats its character again in the room and picks the chest again. The snaps past its
-lockpicks and the second pick must earn nothing, each declined and logged (`repick-reseat`). A third swings past its
-bank, seats its character again in the room, then swings at an honest pace. The new seat must be welcomed once its
+lockpicks and the second pick must earn nothing, each declined and logged (`repick-reseat`). It needs a dungeon with a
+locked chest or crate; the cemetery has none, so there the row is skipped and passes. A third swings past its bank, a
+step apart so that each is its own swing, seats its character again in the room, then swings at an honest pace. The new seat must be welcomed once its
 carries come back, and only the first seat may decline a swing (`reseat-swings`).
 
 One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
