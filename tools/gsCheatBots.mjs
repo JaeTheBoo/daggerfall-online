@@ -248,7 +248,12 @@ export async function stationTries({ h, name, id, prof, answerTo, n0 = 40 }) {
   };
   const tries = [];
   const bare = await prof.smelt(id, 'ingot:iron', 1, rid()).catch(() => null);
-  tries.push({ name, try: 'station work with no voucher', answer: bare ? (bare.ok ? 'made' : String(bare.error)) : 'no answer', pass: bare?.ok === false && bare.error === 'reload' });
+  tries.push({
+    name,
+    try: 'station work with no voucher',
+    answer: bare ? (bare.ok ? 'made' : String(bare.error)) : 'no answer',
+    pass: bare?.ok === false && bare.error === 'reload',
+  });
   const w = hex();
   const fee = await ask(n0, 'stationFee', { w, f: 'forge' });
   let rs = '0'.repeat(64);
@@ -788,7 +793,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const { accountWay, signUp } = await import('./lib/fleetBot.mjs');
   const { botStorage } = await import('./loadHarness.mjs');
   const { openHomeBoot } = await import('../src/systems/realmHome.js');
-  const { accountTokenMinter, accountProf, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
+  const { accountTokenMinter, accountProf, SESSION_KEY, SERVICE_KEY, register } =
+    await import('../src/net/accountClient.js');
   const { realmIo, realmCreate, realmJoin, realmPut, realmLeave, realmCustoms, createRealmSession } =
     await import('../src/systems/realmSaves.js');
   const WS = globalThis.WebSocket ?? (await import('ws')).WebSocket;

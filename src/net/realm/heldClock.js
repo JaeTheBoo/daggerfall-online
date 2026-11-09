@@ -47,7 +47,8 @@ export const STATION_KEPT_MAX = 16;
 /** @param {unknown} v */
 const stationKept = (v) => {
   const e = /** @type {any} */ (v);
-  const paid = (/** @type {unknown} */ n) => n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) > 0);
+  const paid = (/** @type {unknown} */ n) =>
+    n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) > 0);
   return (
     !!e &&
     typeof e === 'object' &&
