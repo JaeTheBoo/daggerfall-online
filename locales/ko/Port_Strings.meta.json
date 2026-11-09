@@ -20954,6 +20954,11 @@
   "tr": "5840d1fbb9c0",
   "by": "claude-in-session"
  },
+ "market.goods.each": {
+  "en": "b390c8e65eb8",
+  "tr": "e3c40311ed2f",
+  "by": "claude-in-session"
+ },
  "market.goods.sell": {
   "en": "c136aded14cc",
   "tr": "63ae781b0b57",
@@ -20967,6 +20972,11 @@
  "market.list.craftedLabel": {
   "en": "28f64ab188cf",
   "tr": "69a0290f24b1",
+  "by": "claude-in-session"
+ },
+ "market.list.goldEach": {
+  "en": "0fdf585befc7",
+  "tr": "b592581a3027",
   "by": "claude-in-session"
  },
  "market.list.kindAuction": {
@@ -45417,6 +45427,11 @@
  "vendor.buy.onWay": {
   "en": "de19e280a092",
   "tr": "fea3c5f56530",
+  "by": "claude-in-session"
+ },
+ "vendor.buy.units": {
+  "en": "b57ba0798735",
+  "tr": "e3f3c95bc390",
   "by": "claude-in-session"
  },
  "vendor.collect.done": {

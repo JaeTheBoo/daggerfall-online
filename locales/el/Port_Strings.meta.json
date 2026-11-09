@@ -7414,6 +7414,16 @@
   "tr": "4baa9f07cc0b",
   "by": "claude-in-session"
  },
+ "market.goods.each": {
+  "en": "b390c8e65eb8",
+  "tr": "65165cc64576",
+  "by": "claude-in-session"
+ },
+ "market.list.goldEach": {
+  "en": "0fdf585befc7",
+  "tr": "f45799e5f3a8",
+  "by": "claude-in-session"
+ },
  "market.sift.affixLabel": {
   "en": "350f105edaf7",
   "tr": "c9b006fd94f6",
@@ -13987,6 +13997,11 @@
  "tutorials.wildZone.body2": {
   "en": "87989055cf87",
   "tr": "58ccea662f2e",
+  "by": "claude-in-session"
+ },
+ "vendor.buy.units": {
+  "en": "b57ba0798735",
+  "tr": "4b702ea54087",
   "by": "claude-in-session"
  },
  "wagon.upkeep.boons.failing": {
