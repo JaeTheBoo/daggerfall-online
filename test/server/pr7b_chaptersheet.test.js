@@ -162,6 +162,9 @@ test('chapter factor: a patron\'s member pays the Thriving price - checked when 
   assert.equal(why('interior:mg-dagg', 1), null);
   assert.notEqual(why('interior:mg-dagg', 1.25), null);
   assert.equal(why('interior:ak-anti', 1), null, 'no Season shuts a hall while the Chapters are shut');
+  setChapterSheet({ ...chapterSheetWire(ANSWER, 3), closed: true });
+  assert.equal(why('interior:mg-dagg', 1), null, 'a shut sheet that still carries rows prices as DFU');
+  assert.equal(why('interior:ak-anti', 1), null);
   setChapterSheet(chapterSheetWire({ ...ANSWER, dev: true }, 3));
   assert.equal(why('interior:mg-dagg', 1.25), null);
   assert.equal(why('interior:mg-dagg', 1), null, 'a page the switch keeps out reads no sheet');
