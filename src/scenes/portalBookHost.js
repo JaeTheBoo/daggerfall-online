@@ -5,7 +5,7 @@
 // book opens indoors, where a spot is kept, and a portal opens outdoors, where the stone's door stands.
 import { ChoiceWindow } from '../ui/talkWindow.js';
 import { doorWorldNormal, closestDoorTo, EXIT_DOOR_OFFSET } from '../player/enterExit.js';
-import { isPortalStone } from '../systems/gate/gateSpoils.js';
+import { isPortalStone, isEverPortalStone } from '../systems/gate/gateSpoils.js';
 import { PORTAL_BOOK_TEXT as TEXT, PORTAL_BOOK_MAX, keepPortalSpot, forgetPortalSpot, portalSpotLabel, portalSpotOf, readPortalBook } from '../systems/portalBook.js';
 
 /** A spot's key on the book's list: 1..9, then 0 for the tenth. */
@@ -74,7 +74,8 @@ export function createPortalBookHost(host) {
   /** THE BOOK OPENED - the pack's Use or a hotbar press. Answers true: the window always stands. */
   function open() {
     const spots = book(), here = spotHere();
-    const lines = [TEXT.title(), TEXT.stones(portalStonesIn(host.playerEntity.items)), ...(spots.length ? [] : [TEXT.empty()]),
+    const lines = [TEXT.title(), (host.playerEntity.items ?? []).some(isEverPortalStone) ? TEXT.ever() : TEXT.stones(portalStonesIn(host.playerEntity.items)),   // EVER-PORTAL: the Everlasting stone's line over the count
+      ...(spots.length ? [] : [TEXT.empty()]),
       ...(host.mode() === 'interior' && !here ? [TEXT.noHouse()] : [])];
     host.townTalk.showOverlay(new ChoiceWindow({
       lines,

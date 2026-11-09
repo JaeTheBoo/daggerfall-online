@@ -116,6 +116,27 @@ export const PORTAL_STONE_TEMPLATES = Object.freeze([{
 }]);
 registerCustomTemplates(PORTAL_STONE_TEMPLATES);
 export const isPortalStone = (item) => item?.templateIndex === PORTAL_STONE_TEMPLATE;
+/** EVER-PORTAL (2026-11-09, systems/portalStone.js): THE EVERLASTING PORTAL STONE - the Portal Stone's use, never spent.
+ *  Its own row beside the stone's: bound (realmTradeLaw.js BOUND_TEMPLATES names it), one a record (no stack - there is
+ *  nothing to count), miscellany, the Diamond's art. NOTHING GIVES ONE YET: no shop, drop, craft, reward or gift mints
+ *  it (everPortalStone is its only maker, and nothing in the game calls it) - the row is here so a piece made later
+ *  loads, trades by the law and is used. */
+export const EVER_PORTAL_STONE_TEMPLATE = 578;
+export const EVER_PORTAL_STONE_TEMPLATES = Object.freeze([{
+  index: EVER_PORTAL_STONE_TEMPLATE,
+  name: 'Everlasting Portal Stone',
+  baseWeight: 0.25,
+  hitPoints: 1000,
+  basePrice: PORTAL_STONE.value,
+  rarity: 20,
+  worldTextureArchive: 254,
+  worldTextureRecord: 3,
+  bound: true,
+}]);
+registerCustomTemplates(EVER_PORTAL_STONE_TEMPLATES);
+export const isEverPortalStone = (item) => item?.templateIndex === EVER_PORTAL_STONE_TEMPLATE;
+/** One Everlasting Portal Stone, minted on its own row. */
+export const everPortalStone = () => mintCondition(setItemFields({ group: 'UselessItems2', templateIndex: EVER_PORTAL_STONE_TEMPLATE }));
 /** PORTAL-GIFT (2026-10-04, the owner: "every current player should recieve x10 of these. They should stack"): EVERY
  *  CHARACTER THAT ALREADY EXISTS IS GIVEN PORTAL_GIFT_STONES STONES, ONCE - LOAN-AMNESTY's shape (banking.js
  *  forgiveLoans). A character's `portalGift` says which gift it has had: a save written before the gift carries no mark

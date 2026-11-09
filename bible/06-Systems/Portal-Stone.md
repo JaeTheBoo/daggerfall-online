@@ -66,6 +66,12 @@ hall, or another player's home they were let into - **K** keeps its front door's
 (`src/scenes/portalBookHost.js`). `PORTAL_BOOK_MAX` (10) spots, one a house, saved. **1** to **0** open a spot outdoors
 through the stone's own door, holds and pick, spending one stone; **F** forgets one. Whoever steps in lands at the door.
 
+**The Everlasting Portal Stone** (`src/systems/gate/gateSpoils.js`, template 578: bound, one a record, no stack,
+the Diamond's picture). The pack's Use and the hotbar hand it to the stone's own door, holds and pick; the pick finds it
+and leaves it in the pack, so it is never used up. No cooldown past the stone's own: one portal of the player's at a
+time. The Portal Book opens a spot with it before any Portal Stone, and its window says so. Nothing gives one yet: no
+shop, drop, craft, reward or gift (`everPortalStone` is its maker, and nothing calls it).
+
 **The gift.** A character made before the stone is given ten (`PORTAL_GIFT_STONES`) once, at a load, marked by the
 save's `portalGift`; a character made since is born past it.
 
@@ -80,6 +86,7 @@ save's `portalGift`; a character made since is born past it.
 - Bound: the shards that buy it are, so a stone never carries their worth to another player.
 - The row stands with Loot Rarity off too.
 - Price `PORTAL_STONE_SHARDS` (5); time `PORTAL_OPEN_MS` (30 s).
+- The Everlasting Portal Stone is never used up, has no extra cooldown, and has no source yet.
 
 ## Code and tests
 
@@ -93,9 +100,12 @@ save's `portalGift`; a character made since is born past it.
 - `test/systems/portal1_gift.test.js` - the gift
 - `test/systems/portalbay_stone.test.js` - capitals and land past the Bay, refusals, safe landing
 - `test/systems/portalbook.test.js` - the book
+- `test/systems/everportal_stone.test.js` - the Everlasting Portal Stone
 - `test/scenes/rpt1026_events_gateway.test.js` - event gates
 
 ## Open
+
+- The Everlasting Portal Stone has no way to be got, and wears the Portal Stone's picture.
 
 - Not seen in a browser: the portal, two players stepping through one, the classic row, the count's field on either
   skin.
