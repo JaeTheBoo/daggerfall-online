@@ -9,7 +9,7 @@ import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import {
   ECON_ROUTES, ECON_LIMITS, STREAM_PAGE, STREAM_SPAN_DAYS, ECON_DAYS_MAX, ECON_DAYS_DEFAULT, ECON_KEEP_S, HARVEST_KEEP_S, RICH_FLOOR, RICHEST,
-  HOME_WATCH, economy, harvestLevel, harvestRows, tradeSideOf, usualPrices, streamPage,
+  HOME_WATCH, economy, richestNow, harvestLevel, harvestRows, tradeSideOf, usualPrices, streamPage,
 } from '../../server-account/src/staffEconomy.js';
 import { MARK_WORTH_GOLD, utcDay } from '../../src/net/marksLaw.js';
 import { MARKET_MEDIAN_DAYS as MARKET_DAYS } from '../../src/net/marketLaw.js';
@@ -681,4 +681,23 @@ test('STAFF-PANEL3-ECON: every statement stands on an index - no big table walke
   const report = db._raw.prepare(`EXPLAIN QUERY PLAN SELECT COALESCE(SUM(CASE WHEN dst_kind = 'escrow' THEN amount ELSE 0 END), 0)
     - COALESCE(SUM(CASE WHEN src_kind = 'escrow' THEN amount ELSE 0 END), 0) AS s FROM marks_ledger WHERE dst_kind = 'escrow' OR src_kind = 'escrow'`).all().map((r) => r.detail).join(' | ');
   assert.match(report, /COVERING INDEX idx_marks_ledger_escrow/);
+});
+
+test('BAN-LIFTED: a ban or a trade hold laid after the economy was kept drops its character off the kept richest at the next read, never waiting for the next make (mutants: the recheck skipped; the ban ignored; the hold ignored)', async () => {
+  const db = d1();
+  const t = 1_800_000_000;
+  const fx = fixtures(db._raw, t);
+  const raw = db._raw;
+  const [a, b, c] = [fx.player('Alda'), fx.player('Brond'), fx.player('Cyra')];
+  fx.character(a, 'Top', RICH_FLOOR * 9);
+  fx.character(b, 'Second', RICH_FLOOR * 5);
+  fx.character(c, 'Third', RICH_FLOOR * 2);
+  const kept = await economy(db, t, 7);
+  assert.deepEqual(kept.richest.characters.map((x) => x.name), ['Top', 'Second', 'Third']);
+  assert.equal(await richestNow(db, t, kept), kept, 'nobody left out since: the kept answer itself');
+  raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(t + DAY, a);
+  raw.prepare("UPDATE realm_characters SET held = 'dupe', held_at = ? WHERE name = 'Third'").run(t - 1);
+  const now = await richestNow(db, t + 60, kept);
+  assert.deepEqual(now.richest.characters.map((x) => x.name), ['Second']);
+  assert.deepEqual(now.gold, kept.gold, 'the totals keep their make\'s figures');
 });

@@ -1004,6 +1004,25 @@ export function economy(db, nowS, days) {
   });
 }
 
+/** BAN-LIFTED (2026-11-09; the owner: "banned top player still showoing up", a minute after his ban): the economy is
+ *  kept ECON_KEEP_S (served stale up to ECON_STALE_S), so a ban or a trade hold laid since it was made left its
+ *  character in the richest until the next make. The kept list's few characters are asked again on every read - one
+ *  small read on their ids - and the ones leftOutSql leaves out now dropped. The totals keep their make's figures.
+ *  @param {any} db @param {number} nowS @param {any} answer */
+export async function richestNow(db, nowS, answer) {
+  const list = answer?.richest?.characters;
+  if (!Array.isArray(list) || !list.length) return answer;
+  const ids = list.map((/** @type {any} */ c) => c.id);
+  const out = await db
+    .prepare(`SELECT c.id FROM realm_characters c LEFT JOIN players p ON p.id = c.player
+      WHERE c.id IN (${ids.map((_, i) => `?${i + 1}`).join(', ')}) AND ${leftOutSql('c', 'p', nowS)}`)
+    .bind(...ids)
+    .all();
+  const gone = new Set((out?.results ?? []).map((/** @type {any} */ r) => r.id));
+  if (!gone.size) return answer;
+  return { ...answer, richest: { ...answer.richest, characters: list.filter((/** @type {any} */ c) => !gone.has(c.id)) } };
+}
+
 // ─── THE HOME WATCH ──────────────────────────────────────────────────
 
 /** THE MARKET'S WORST OF THE LAST DAY, kept ECON_KEEP_S: the one-sided trades worth a flag, and the pairs of accounts
@@ -1161,7 +1180,7 @@ export async function staffEconomy(ctx, env, path, body, who, audit) {
       staffKept(ctx, `econ:economy:${days}`, ECON_KEEP_S, ECON_STALE_S, () => economy(db, nowS, days)),
       audit('economy-read', null, { days }, { onceIn: READ_ROW_S }).run(),
     ]);
-    return answer;
+    return richestNow(db, nowS, answer);
   }
 
   if (path === '/v1/staff/econ/shop') {

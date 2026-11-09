@@ -249,3 +249,44 @@ test('STAFF-BANNED: THE BANNED TAB IS WRITTEN DOWN once in ten minutes a member 
   await s.staff('/v1/staff/banned', {}, s.asy.session);
   assert.deepEqual(s.audits('banned-read').map((a) => [a.role, JSON.parse(a.detail).sort]), [['admin', 'urgent'], ['admin', 'newest'], ['moderator', 'urgent']]);
 });
+
+test('BAN-LIFTED: THE LIFTED LIST - every Unban and every ban cut shorter while one stood, newest first, with who ended it, when, and the ban it ended; never a lengthened ban, a lapsed one re-laid, or a mute (mutants: each kind; the standing check; each field; the order; the cursor)', async () => {
+  const s = await stand();
+  const t = nowS();
+  const asyId = s.idOf('Asynian'), chiefId = s.idOf('SirMcMobdon');
+  const james = s.player('James'), kim = s.player('Kim'), lee = s.player('Lee'), mo = s.player('Mo');
+  const act = (target, kind, until, actor, actorName, at, reason = null) =>
+    s.raw.prepare('INSERT INTO mod_actions (target, kind, until, reason, actor, actor_name, at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(target, kind, until, reason, actor, actorName, at);
+  act(james.id, 'ban', BAN_FOREVER, chiefId, 'SirMcMobdon', t - 5000, 'gold dupe');
+  act(james.id, 'unban', null, asyId, 'Asynian (staff panel)', t - 4000);
+  act(kim.id, 'ban', BAN_FOREVER, chiefId, 'SirMcMobdon', t - 3000, 'bot');
+  act(kim.id, 'ban', t + 60, asyId, 'Asynian', t - 2000);                 // cut short while the ban for good stood
+  act(lee.id, 'ban', t + 600, asyId, 'Asynian', t - 1500, 'spam');
+  act(lee.id, 'ban', t + 9000, chiefId, 'SirMcMobdon', t - 1400);        // lengthened: not lifted
+  act(mo.id, 'ban', t - 900, asyId, 'Asynian', t - 1000);
+  act(mo.id, 'ban', t - 800, asyId, 'Asynian', t - 850);                  // the one before had run out: not lifted
+  act(mo.id, 'unmute', null, asyId, 'Asynian', t - 10);
+  const r = await s.staff('/v1/staff/banned', { lifted: true }, s.asy.session);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body, {
+    lifted: [
+      { id: kim.id, name: 'Kim', how: 'shortened', at: t - 2000, by: { id: asyId, name: 'Asynian' }, newUntil: t + 60,
+        ban: { at: t - 3000, until: BAN_FOREVER, banForever: true, reason: 'bot', by: 'SirMcMobdon' } },
+      { id: james.id, name: 'James', how: 'unban', at: t - 4000, by: { id: asyId, name: 'Asynian (staff panel)' }, newUntil: null,
+        ban: { at: t - 5000, until: BAN_FOREVER, banForever: true, reason: 'gold dupe', by: 'SirMcMobdon' } },
+    ],
+    next: null, sort: 'lifted',
+  });
+  // the panel's own Unban lands in it
+  await s.staff('/v1/staff/ban', { target: lee.id, days: 3, reason: 'again', click: 'press-l001' }, s.asy.session);
+  await s.staff('/v1/staff/unban', { target: lee.id }, s.chief.session);
+  const top = (await s.staff('/v1/staff/banned', { lifted: true }, s.chief.session)).body.lifted[0];
+  assert.deepEqual([top.id, top.how, top.by.id, top.ban.reason], [lee.id, 'unban', chiefId, 'again']);
+  // paged by its cursor, newest first, each once
+  for (let i = 0; i < CASES_PAGE + 3; i++) act(mo.id, 'unban', null, asyId, 'Asynian', t + i);
+  const got = await pages(s, '/v1/staff/banned', { lifted: true }, s.asy.session);
+  assert.deepEqual(got.map((p) => p.lifted.length), [CASES_PAGE, 6]);
+  const ats = got.flatMap((p) => p.lifted.map((x) => x.at));
+  assert.deepEqual(ats, [...ats].sort((a, b) => b - a));
+  assert.equal(new Set(got.flatMap((p) => p.lifted.map((x) => `${x.id}${x.at}`))).size, CASES_PAGE + 6);
+});
