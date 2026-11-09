@@ -98,9 +98,10 @@ wait then. It keeps the tokens it took, as digests, so none is taken twice.
 
 **The server's fields stay the home's.** Before it keeps a checkpoint, the home merges the server's fields of the save
 it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
-`ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`). At a checkout the
-judge boots the record once, so an older build's record is read as this build writes it. `Server-Character.md` has
-the owners, the rules, the acts and the judge.
+`ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`), but for the two
+clocks, the last night and the held clock, which the home runs by its own rules. Each `ckd` and `did` also tells the
+held waits. At a checkout the judge boots the record once, so an older build's record is read as this build writes
+it. `Server-Character.md` has the owners, the rules, the acts and the judge.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest

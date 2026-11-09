@@ -22,6 +22,14 @@ each sub-tick, and an ambush breaks the night at the hour it lands.
 minutes of play (`NIGHT_INTERVAL_MINUTES`). A rest inside it is a short rest: it heals and pays the sleep need, but no
 clock moves, nothing ages and no encounter rolls. A fire is a place to recover, never a fast-forward button.
 
+**The home's wait.** A realm character's home takes a night only once ten real minutes of live play have passed on
+its held clock since the last night it took (`11-Multiplayer/Server-Character.md`). With each answer the home tells
+the page how long that wait has left, and the page counts it down (`src/systems/heldWaits.js`). The page sleeps a
+night only when both waits are over (`nightOpen`); otherwise the rest is a short one. The Next night tile shows the
+longer wait. If the page sends a night inside the wait, the home keeps its own stamp, tells the page, and takes the
+night at a later checkpoint. A told stamp that would open a night again is not set. Offline, or with no home, there is
+no home's wait.
+
 **What a night gives.** A night at a bed or a fire ends with full health, fatigue and magicka where the difficulty tier
 prices it whole; a rough night on Hard keeps what its eight hours gave. A short rest heals in full where the tier
 prices whole, otherwise half of what is missing.
@@ -43,8 +51,8 @@ Stores and Alchemists, treasure piles and foes, online and offline.
 
 **The party's night** (`src/systems/party/partyRestLaw.js`). Members within 15 m of a rester who sleeps a night are
 carried into it and sleep the better of the rester's spot and their own. Nobody is carried in a tavern, temple or
-guild hall. Members who press Rest together share one ambush roll. A member inside their own night interval gets a
-short rest.
+guild hall. Members who press Rest together share one ambush roll. A member inside their own night interval, or
+their home's wait, gets a short rest.
 
 **Quest waits.** A rest never spends a quest's deadline online, and a quest's delay is cut short; the rule is on
 `06-Systems/Quest-Arc.md`.
@@ -67,14 +75,16 @@ per interval at a rest point. The night itself is DFU's session, so nothing it d
 
 ## Code and tests
 
-- `src/systems/rest/restAct.js` - the act, the night, the short rest, the party marks
+- `src/systems/rest/restAct.js` - the act, the night, the short rest, the party marks, the choice on both waits
+- `src/systems/heldWaits.js` - the home's held waits, counted down on the page
 - `src/systems/rest/restSession.js`, `rest.js` - DFU's rest session and its rules
 - `src/systems/rest/restItems.js`, `restItemRows.js` - the seven consumables
 - `src/systems/survival/camp.js`, `src/scenes/camps.js` - the Campfire and placed camps
 - `src/world/dungeon/dungeonFires.js` - the dungeon fire law; `tools/dungeonFireProbe.mjs` measures it on real data
 - `src/systems/party/partyRestLaw.js` - the party's night
 - `test/systems/rest/rest1_act.test.js`, `test/systems/rest/auditrestparty.test.js`,
-  `test/systems/rest/fb1005_dungeonbeds.test.js`, `test/world/auditrest2_fires.test.js`
+  `test/systems/rest/fb1005_dungeonbeds.test.js`, `test/world/auditrest2_fires.test.js`,
+  `test/systems/rest/restheld.test.js`
 
 ## Open
 

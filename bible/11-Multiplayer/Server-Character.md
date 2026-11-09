@@ -1,10 +1,10 @@
 # The server's character
 
 Where the server decides what a realm character holds. Each field of a realm save has an **owner**. The server's
-fields move only by an act the game server's judge ran, and a checkpoint keeps the home's values of them. Today they
-are the character's makeup (race, class, reflexes, biography, masteries and specialisations) and its level, attributes
-and maximum health. The fields of the systems not under the server yet still take the page's word, in a list that
-only shrinks.
+fields move only by an act the game server's judge ran or by the home's own rule, and a checkpoint keeps the home's
+values of them. Today they are the character's makeup (race, class, reflexes, biography, masteries and
+specialisations), its level, attributes and maximum health, its two clocks, its last night and its held clock. The
+fields of the systems not under the server yet still take the page's word, in a list that only shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
 a server saw moves the copy: the game server's events, and the acts the vault ran under the home's lease. Each value
@@ -22,7 +22,7 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 | Owner | Fields | At a checkpoint |
 | --- | --- | --- |
 | `client` | where the character stands and looks, what it has seen, its settings (`CLIENT_FIELDS`) | The page's value is kept. |
-| `server` | the makeup and its markers (`SERVER_FIELDS`), and any field in no list | The home's value stands, unless the field's rule lets the page's in. |
+| `server` | the makeup and its markers, the level, the clocks and the night (`SERVER_FIELDS`), and any field in no list | The home's value stands, unless the field's rule lets the page's in. |
 | `page` | the systems not under the server yet (`PAGE_FIELDS`) | The page's value is kept. The list only shrinks (`tools/serverFieldsBaseline.json`). |
 
 **A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
@@ -32,6 +32,34 @@ level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`. Only a
 clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
 and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
 list or record.
+
+**The clocks.** `clock`: `classicMinutes`, the character's clock, and `worldMinutes`, the world's minute the save left
+at. The home runs this rule alone, with no judge. A sane clock is a number from 0 to under 2^31, as an offline copy's
+(`saneSaveClock`). The home floors a sane clock to its whole minute and keeps it without a word, since a host that
+saves a fraction is no cheat. A clock below the home's keeps the home's minute, and the page is told. `worldMinutes`
+never passes the realm's minute at the checkpoint (`sharedClassicMinutes`): past it, the home writes the realm's
+minute and tells the page. The character's clock has no ceiling yet, so journeys, sentences, quests and cures still
+move it on the page's word. The page moves a told clock only forward, and a told world minute is the lowest its next
+saves stamp (`src/systems/serverFields.js`).
+
+**The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts the
+game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
+during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
+night, raise and training read it, and no act stamps the raise or training mark yet. A checkout that finds none
+starts one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none.
+The home keeps its own against any the page sends, and tells the page. It counts the time at the hello, at each
+checkpoint and when a socket closes. It counts no time from before a restart, nor from after the last checkpoint
+when it lets go.
+
+**A night.** `night`: `restNightAt`, the end of the last night slept on the character's clock (`stampNight`). The
+home takes a later stamp, no later than the character's clock, once 600 live seconds have passed on the held clock
+since the last night it took. Each night it takes adds 480 held minutes. Otherwise the home keeps its own stamp and
+tells the page, and takes the page's at a later checkpoint once the wait is over.
+
+**The held waits.** With each `ckd` and `did` the home tells `w`: the real seconds of live play before the held clock
+opens a night, a raise or training. A wait left out is open. The page counts them down between answers
+(`src/systems/heldWaits.js`). It sleeps a night only when one is due and the night's wait is over, and a told
+`restNightAt` that would open a night again is not set (`06-Systems/Rest-Arc.md`).
 
 **The level's latches are the page's.** `readyToLevelUp`, `pendingLevel` and `pendingBonusPool` grant nothing. The
 judge works the owed level out from the skill sums on every act, so a latch the page sets asks for nothing.
