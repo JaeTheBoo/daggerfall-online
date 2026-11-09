@@ -4,8 +4,8 @@
 // accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as the server
 // field `held`, so a checkout keeps it, and its marks are where the night, the raise and training last read it. It also
 // carries what the home must not forget across a checkout: each producer's last sequence (`at`), the last change it
-// numbered (`tn`) and the changes told that the page has not said it holds (`tl`, homeChange.js), and the pace of the
-// skills it holds (`pr`, practicePace.js).
+// numbered (`tn`) and the changes told that the page has not said it holds (`tl`, homeChange.js), the pace of the
+// skills it holds (`pr`, practicePace.js), and the sessions it judged (`ts`), which seed each new session's roll.
 // Pure: the home (server/src/characterHome.js) runs it, the merge (saveOwners.js) reads it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';
@@ -31,10 +31,10 @@ const PRODUCERS_MAX = 16;
 
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
- * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, and `pr` the pace,
- * when it wrote any.
+ * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace and `ts`
+ * the sessions, when it wrote any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
- *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice }} Held
+ *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -69,10 +69,11 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number }} */
   const out = {};
   const pr = practiceOf(o.pr);
   if (pr) out.pr = pr;
+  if (count(o.ts) && /** @type {number} */ (o.ts) > 0) out.ts = /** @type {number} */ (o.ts);
   const at = o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? Object.entries(o.at) : [];
   const kept = at.filter(([p, n]) => PRODUCER_RE.test(p) && count(n)).slice(0, PRODUCERS_MAX);
   if (kept.length) out.at = Object.fromEntries(kept);
@@ -100,13 +101,39 @@ export const nightHeldOpen = (held) => held.night == null || held.seconds - held
 export const heldNight = (held) => ({ ...held, night: held.seconds, minutes: held.minutes + HELD_NIGHT_MINUTES });
 
 /**
- * `held` after a training session, in DFU's order: the mark is stamped, then the session's three hours pass. So with a
- * night between them, two sessions are ten real minutes apart. @param {Held} held @returns {Held}
+ * `held` after a training session or a lesson, in DFU's order: the mark is stamped, then the session's three hours
+ * pass, and the session is counted. So with a night between them, two sessions are ten real minutes apart.
+ * @param {Held} held @returns {Held}
  */
-export const heldTrained = (held) => ({ ...held, train: held.minutes, minutes: held.minutes + HELD_SESSION_MINUTES });
+export const heldTrained = (held) => ({
+  ...held,
+  train: held.minutes,
+  minutes: held.minutes + HELD_SESSION_MINUTES,
+  ts: (held.ts ?? 0) + 1,
+});
 
 /** `held` after a raise: its mark. @param {Held} held @returns {Held} */
 export const heldRaised = (held) => ({ ...held, raise: held.minutes });
+
+/** The acts each held gate holds: a raise, and a guild's session or a quest's lesson, which share training's. */
+export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'train' });
+
+/**
+ * Whether act `k` may go on the held clock: an act with no gate always, a raise more than six held hours after the
+ * last, a session twelve after the last. @param {Held} held @param {string} k
+ */
+export function heldGateOpen(held, k) {
+  const gate = Object.hasOwn(HELD_GATES, k) ? HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (k)] : null;
+  if (gate === 'raise') return held.raise == null || held.minutes - held.raise > HELD_RAISE_MINUTES;
+  if (gate === 'train') return held.train == null || held.minutes - held.train >= HELD_TRAIN_MINUTES;
+  return true;
+}
+
+/** `held` after act `k` the home kept: a gated act stamps its mark. @param {Held} held @param {string} k @returns {Held} */
+export function heldActed(held, k) {
+  const gate = Object.hasOwn(HELD_GATES, k) ? HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (k)] : null;
+  return gate === 'raise' ? heldRaised(held) : gate === 'train' ? heldTrained(held) : held;
+}
 
 /**
  * The real seconds of live play before each gate opens on the held clock, 0 for one open: a night after ten live

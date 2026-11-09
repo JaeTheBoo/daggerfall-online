@@ -24,6 +24,7 @@ import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 import { placeChange } from '../net/realm/homeChange.js';
 import { setPracticeHome } from '../systems/practiceDoor.js';
+import { askLessons } from '../systems/trainAct.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -144,6 +145,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   tellHeldWaits(boot.waits);
   setActHome(s);
   setPracticeHome(true);
+  // a quest's lesson the last session could not take is asked of this one
+  askLessons(entity, true);
   openCurseBookDoor(entity);
   homeSessions.set(o.lease, s);
   return s;

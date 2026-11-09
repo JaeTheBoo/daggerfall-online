@@ -23,8 +23,8 @@ import {
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
 import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
-import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/heldClock.js';
-import { practiceSpent, practiceClaim } from '../../src/net/realm/practicePace.js';
+import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, HELD_GATES } from '../../src/net/realm/heldClock.js';
+import { practiceSpent, practiceClaim, practiceRaised } from '../../src/net/realm/practicePace.js';
 import { gsFoesAddress } from './gsDungeons.js';
 import {
   applyChange,
@@ -38,7 +38,7 @@ import {
   TOLD_MAX,
   CHANGE_MOST,
 } from '../../src/net/realm/homeChange.js';
-import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
+import { askJudge, actFrameOk, ActGate, judgeOn, seededArgs } from './homeActs.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
@@ -1360,14 +1360,19 @@ export class Character {
       if (this.acting != null || !this.acts.take()) return no('busy');
       // the judge reads every use the home heard
       await this._foldKept(h);
+      // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
+      this._heldFold(h);
+      const held = heldOf(h.heldClock) ?? newHeld();
+      if (!heldGateOpen(held, m.k)) return no('soon');
+      const a = await seededArgs(this.env, h.id, m.k, m.a, held.ts ?? 0);
       this.acting = { n, m: mark };
-      return { h, text: h.save };
+      return { h, text: h.save, a };
     });
     if (!job) return;
     /** @type {Awaited<ReturnType<typeof askJudge>>} */
     let r = { ok: false, why: 'judge' };
     try {
-      r = await askJudge(this.env, job.h.id, m.k, m.a ?? {}, job.text);
+      r = await askJudge(this.env, job.h.id, m.k, job.a, job.text);
     } catch (err) {
       console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);
     }
@@ -1385,7 +1390,9 @@ export class Character {
         const folded = slotted && this._fold(h);
         const save = parsed(h.save);
         if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
-        const { next, set, own } = this._actWrite(h, save, slotted ? parsed(job.text) : null, r.set);
+        const judged = slotted ? parsed(job.text) : null;
+        const { next, set, own } = this._actWrite(h, save, judged, r.set);
+        if (Object.hasOwn(HELD_GATES, m.k)) next.held = this._heldMarked(h, m.k, judged, r.set);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -1408,6 +1415,23 @@ export class Character {
         this.acting = null;
       }
     });
+  }
+
+  /**
+   * The held clock after act `k` the judge kept, run to now: its gate's mark stamped, and after a raise the pace of each
+   * skill whose uses it spent is spent up to now, so practice held back past the raise counts only the time after it.
+   * @param {any} h @param {string} k @param {any} judged the save the judge read @param {Record<string, unknown>} set
+   */
+  _heldMarked(h, k, judged, set) {
+    this._heldFold(h);
+    let held = heldActed(heldOf(h.heldClock) ?? newHeld(), k);
+    const was = Array.isArray(judged?.skillUses) ? judged.skillUses : [];
+    const now = Array.isArray(set.skillUses) ? set.skillUses : null;
+    const spent = now ? now.flatMap((v, i) => (Number(v) < Number(was[i] ?? 0) ? [i] : [])) : [];
+    const pr = k === 'raise' ? practiceRaised(held.pr ?? null, spent, held.seconds * 1000) : null;
+    if (pr) held = { ...held, pr };
+    h.heldClock = held;
+    return held;
   }
 
   /**

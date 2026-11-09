@@ -169,3 +169,27 @@ export function practiceClaim(p, counts, t, sheet, { seated = false } = {}) {
   }
   return { p: out, take };
 }
+
+/**
+ * `p` after a judged raise reset the uses of `slots` on held ms `t`: each such skill's lane is spent up to `t`, so a
+ * claim of it held back past the raise counts only the time after it. The run spends the body's time, a jump keeps its
+ * bank, and Stealth gives up the counter's weight carried. `p` itself when no slot is paced.
+ * @param {Practice | null} p @param {readonly (number | string)[]} slots @param {number} t @returns {Practice | null}
+ */
+export function practiceRaised(p, slots, t) {
+  const paced = PACED.filter((i) => slots.some((s) => Number(s) === i));
+  if (!paced.length) return p;
+  const out = p ? { ...p, seen: { ...p.seen } } : newPractice();
+  for (const i of paced) {
+    if (i === RUNNING) out.r = Math.max(out.r, t - out.b);
+    else if (i === JUMPING) out.j = Math.max(out.j, t - out.b);
+    else if (i === STEALTH) {
+      out.s = Math.max(out.s, t);
+      const n = Math.max(0, Math.floor((t - out.sa) / PACE_MS[STEALTH]));
+      out.sv *= DECAY ** n;
+      out.sa += n * PACE_MS[STEALTH];
+      out.sw = Math.min(out.sw, 0);
+    } else out.b = Math.max(out.b, t - Math.max(out.r, out.j));
+  }
+  return out;
+}

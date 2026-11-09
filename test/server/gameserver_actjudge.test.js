@@ -394,3 +394,56 @@ test('act judge on the game files: a thread loads the magic files once and judge
     await judge.close();
   }
 });
+
+// The skill acts (src/systems/skillActs.js): each reads the save's own clock, and a session rolls on the home's seed.
+const SEED = 'ab'.repeat(32);
+const NOW = 10_000;
+const skillSave = (o = {}, extra = {}) => ({ ...saveOf({ ...o, extra: { chargenDone: true, ...sums(240), ...extra } }), classicMinutes: NOW });
+
+test('act judge: raise - DFU\'s pass on the save\'s clock, refused inside six hours or on the virtue rules, and a level owed is never spent here (mutants: the clock the pass reads; the headless arm)', async () => {
+  const { SKILL_ADVANCEMENT_MULTIPLIER } = await import('../../src/systems/advancement.js');
+  const uses = new Array(35).fill(0);
+  uses[LB] = 20_000;
+  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: NOW - 360 })).body.ok, false, 'six hours are not past six hours');
+  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, levelingSystem: LEVELING_VIRTUE })).body.ok, false);
+  assert.equal(act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, chargenDone: false })).body.ok, false);
+  // a sum that owes a level: the pass asks the level-up's own act, and spends nothing
+  const { body } = act('raise', {}, skillSave({}, { skillUses: uses, lastSkillCheckTime: 0, ...sums(230) }));
+  assert.equal(body.ok, true);
+  assert.deepEqual(Object.keys(body.set).sort(), [...ACT_KINDS.raise.keys].filter((k) => k in body.set).sort());
+  for (const k of ['level', 'stats', 'maxHealth', 'levelProgress', 'levelRollUp']) assert.ok(!(k in body.set), `never ${k}`);
+  assert.equal(body.set.skills[LB], 41);
+  assert.equal(body.set.skillUses[LB], 0);
+  assert.equal(body.set.lastSkillCheckTime, NOW, 'the save\'s clock, never one the act carries');
+  assert.ok(SKILL_ADVANCEMENT_MULTIPLIER[LB] > 0);
+});
+
+test('act judge: train - a hall\'s skill on the home\'s seed: the temple trains anyone, a guild its members, never past 50 or inside twelve hours (mutants: the membership; the seed)', async () => {
+  const { seededRolls } = await import('../../src/systems/seededRolls.js');
+  const { SKILL_ADVANCEMENT_MULTIPLIER } = await import('../../src/systems/advancement.js');
+  const { GUILDS } = await import('../../src/systems/guild/guilds.js');
+  const roll = (r, prefix = 'train') => (10 + Math.floor(seededRolls(`${prefix}:${r}`)() * 11)) * SKILL_ADVANCEMENT_MULTIPLIER[AR];
+  const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
+  const { body } = act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh);
+  assert.equal(body.ok, true, 'a temple trains a stranger');
+  assert.deepEqual(Object.keys(body.set).sort(), ['skillUses', 'timeOfLastSkillTraining']);
+  assert.equal(body.set.skillUses[AR], fresh.skillUses[AR] + roll(SEED));
+  assert.equal(body.set.timeOfLastSkillTraining, NOW, 'stamped on the save\'s clock');
+  const other = 'cd'.repeat(32);
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: other }, fresh).body.set.skillUses[AR], fresh.skillUses[AR] + roll(other), 'another session, another roll');
+  assert.equal(act('train', { g: 'Akatosh', k: AR }, fresh).body.ok, false, 'no seed of the home\'s, no session');
+  assert.equal(act('train', { g: 'FightersGuild', k: AR, r: SEED }, fresh).body.ok, false, 'a guild trains no stranger');
+  const book = { mortal: { [GUILDS.FightersGuild.guildGroup]: { guild: 'FightersGuild', rank: 0, lastRankChange: 0 } }, vampire: {} };
+  assert.equal(act('train', { g: 'FightersGuild', k: AR, r: SEED }, skillSave({}, { guildMemberships: book })).body.ok, true, 'and trains its member');
+  assert.equal(act('train', { g: 'FightersGuild', k: SKILLS.Destruction, r: SEED }, skillSave({}, { guildMemberships: book })).body.ok, false, 'a skill the hall does not train');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({ skills: { [AR]: 51 } })).body.ok, false, 'past 50');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({ skills: { [AR]: 50 } })).body.ok, true, 'on 50 still');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({}, { timeOfLastSkillTraining: NOW - 719 })).body.ok, false, 'inside twelve hours');
+  assert.equal(act('train', { g: 'Nobody', k: AR, r: SEED }, fresh).body.ok, false);
+  // a quest's lesson: a session's tally on its own seed, past 50 too, and no training mark
+  const lesson = act('lesson', { k: AR, r: SEED }, skillSave({ skills: { [AR]: 80 } }, { timeOfLastSkillTraining: NOW - 10 }));
+  assert.equal(lesson.body.ok, true, 'no cap and no gate of the save\'s');
+  assert.deepEqual(Object.keys(lesson.body.set), ['skillUses']);
+  assert.equal(lesson.body.set.skillUses[AR], fresh.skillUses[AR] + roll(SEED, 'lesson'));
+  assert.equal(act('lesson', { k: AR }, fresh).body.ok, false, 'no seed of the home\'s, no lesson');
+});

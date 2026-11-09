@@ -146,6 +146,8 @@ export const CLIENT_FIELDS = Object.freeze([
   'pendingBonusPool',
   // a count that never falls: the home takes only what the pace allows of its rise (practicePace.js)
   'practice',
+  // a quest's lessons owed while quests are the page's: each is an act on training's held gate (trainAct.js)
+  'lessons',
 ]);
 
 /** Fields that still take the page's word, until their system's acts are judged. This list only shrinks. */

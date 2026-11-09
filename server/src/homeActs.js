@@ -49,6 +49,29 @@ export async function askJudge(env, id, k, a, text) {
 export const actFrameOk = (raw, m) =>
   raw.length <= ACT_FRAME_MAX && Number.isSafeInteger(m?.n) && (m.m === undefined || (typeof m.m === 'string' && ACT_MARK_RE.test(m.m))) && actValid(m);
 
+/** The acts whose roll the home seeds: the judge rolls a session on the seed, never on anything the page sends. */
+const SEEDED = Object.freeze(['train', 'lesson']);
+/** @type {{ raw: string, key: Promise<CryptoKey> } | null} the key last imported */
+let seedKey = null;
+
+/**
+ * Act `k`'s arguments `a` with the home's seed for a session: a keyed hash of the character and the sessions it was
+ * judged, so no page knows a roll ahead or rolls it again, and each session rolls anew, as DFU's do. The key is the
+ * vault's, kept apart by the hash's own words. Other acts keep their arguments.
+ * @param {any} env @param {string} id @param {string} k @param {any} a @param {number} ts
+ */
+export async function seededArgs(env, id, k, a, ts) {
+  if (!SEEDED.includes(k)) return a ?? {};
+  const raw = String(env?.VAULT_KEY ?? '');
+  if (seedKey?.raw !== raw) {
+    const usage = /** @type {KeyUsage[]} */ (['sign']);
+    seedKey = { raw, key: crypto.subtle.importKey('raw', new TextEncoder().encode(raw), { name: 'HMAC', hash: 'SHA-256' }, false, usage) };
+  }
+  const sig = await crypto.subtle.sign('HMAC', await seedKey.key, new TextEncoder().encode(`session:${k}:${id}:${ts}`));
+  const r = Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
+  return { ...(a ?? {}), r };
+}
+
 /** One home's acts in the last minute: whether one more may run now. */
 export class ActGate {
   constructor(max = ACTS_PER_MINUTE, windowMs = 60_000) {

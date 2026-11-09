@@ -157,8 +157,8 @@
   {
     "name": "HOMEDOOR-ready-no-door",
     "file": "server/src/characterHome.js",
-    "old": "summary: h.summary, door: h.door ?? null, ...this._told(h) }",
-    "new": "summary: h.summary, ...this._told(h) }",
+    "old": "summary: h.summary, door: h.door ?? null, tn:",
+    "new": "summary: h.summary, tn:",
     "tests": [
       "test/server/homedoor.test.js"
     ]

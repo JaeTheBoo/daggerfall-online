@@ -8,6 +8,10 @@ import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
+/** A hall's key: a short word, a divine's name or a guild's, which the rule looks up. @param {unknown} v */
+const hallWord = (v) => typeof v === 'string' && /^[A-Za-z]{1,24}$/.test(v);
+/** A session's seed as the home writes it: a hex HMAC (server/src/characterHome.js). @param {unknown} v */
+export const sessionSeed = (v) => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
 /** A path's id: a short lowercase word, which the rule looks up. @param {unknown} v */
 const pathWord = (v) => typeof v === 'string' && /^[a-z]{1,24}$/.test(v);
 /** Attribute points to spend: eight whole numbers from 0 to `most`, in STAT_KEYS_ORDER. @param {unknown} v @param {number} most */
@@ -92,7 +96,26 @@ export const ACT_KINDS = Object.freeze({
       (a.o === undefined || a.o === 0 || a.o === 1),
   }),
   curseSpells: Object.freeze({ keys: Object.freeze(['spells']), ok: () => true }),
+  // the raise and a session read the uses, so each waits for the save made for it. A session's seed `r` is the home's:
+  // the page's own is written over
+  raise: Object.freeze({
+    keys: Object.freeze(['skills', 'skillUses', 'skillProgress', 'lastSkillCheckTime', 'currentLevelUpSkillSum']),
+    ok: () => true,
+    landed: true,
+  }),
+  train: Object.freeze({
+    keys: Object.freeze(['skillUses', 'timeOfLastSkillTraining']),
+    ok: (a) => skillSlot(a?.k) && hallWord(a.g) && (a.r === undefined || sessionSeed(a.r)),
+    landed: true,
+  }),
+  lesson: Object.freeze({
+    keys: Object.freeze(['skillUses']),
+    ok: (a) => skillSlot(a?.k) && (a.r === undefined || sessionSeed(a.r)),
+    landed: true,
+  }),
 });
+/** The acts whose answer the page writes before it shows anything: their words are made from what the answer moved. */
+export const SET_FIRST = Object.freeze(['raise', 'train', 'lesson']);
 
 /** The home's ask at a checkout: every server field, as this build's restore and save write them. */
 export const BOOT_KIND = 'boot';

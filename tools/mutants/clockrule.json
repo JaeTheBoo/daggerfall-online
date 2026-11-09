@@ -114,8 +114,8 @@
   {
     "name": "CLOCKRULE-the-ready-tells-no-waits",
     "file": "server/src/characterHome.js",
-    "old": "door: h.door ?? null, ...this._told(h) }",
-    "new": "door: h.door ?? null }",
+    "old": "tn: o?.tn ?? 0, ...this._told(h) }",
+    "new": "tn: o?.tn ?? 0 }",
     "tests": [
       "test/server/charhome_fields.test.js"
     ]
@@ -132,8 +132,8 @@
   {
     "name": "CLOCKRULE-a-let-go-drops-the-held-time",
     "file": "server/src/characterHome.js",
-    "old": "    if (letGo) await this._serial(async () => { if (this.held === h && this._heldOut(h)) await this._keep(true); });",
-    "new": "",
+    "old": "        if (this.held !== h || !this._heldOut(h)) return;",
+    "new": "        if (this.held !== h || true) return;",
     "tests": [
       "test/server/charhome_fields.test.js"
     ]
@@ -141,8 +141,8 @@
   {
     "name": "CLOCKRULE-a-let-go-for-another-drops-the-held-time",
     "file": "server/src/characterHome.js",
-    "old": "      if (this._heldOut(h)) await this._keep(true);",
-    "new": "",
+    "old": "      if (this._heldOut(h)) {\n        await this._keep(true);",
+    "new": "      if (false) {\n        await this._keep(true);",
     "tests": [
       "test/server/charhome_fields.test.js"
     ]
@@ -150,7 +150,7 @@
   {
     "name": "CLOCKRULE-a-let-go-writes-into-a-save-no-page-stamped",
     "file": "server/src/characterHome.js",
-    "old": "typeof save[HOME_STAMP_FIELD] !== 'string' || ",
+    "old": "    if (typeof save[HOME_STAMP_FIELD] !== 'string') return false;",
     "new": "",
     "tests": [
       "test/server/charhome_fields.test.js",

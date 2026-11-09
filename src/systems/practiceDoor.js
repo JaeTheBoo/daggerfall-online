@@ -35,3 +35,10 @@ export function notePractice(entity, id, n) {
 
 /** A practice as a save keeps it: the whole counts of the paced skills. @param {unknown} v */
 export const practiceSaved = (v) => practiceCounts(v);
+
+/** The most lessons a save keeps owed. */
+export const LESSONS_MAX = 8;
+/** A quest's lessons the home has not taken yet, as a save keeps them: skill slots (trainAct.js). @param {unknown} v
+ *  @returns {number[]} */
+export const lessonsSaved = (v) =>
+  Array.isArray(v) ? v.filter((k) => Number.isSafeInteger(k) && k >= 0 && k < 35).slice(0, LESSONS_MAX) : [];

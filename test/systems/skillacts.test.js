@@ -1,0 +1,204 @@
+// The skill acts on the page (src/systems/raiseAct.js, trainAct.js, realmActs.js): through a home the raise, a hall's
+// session and a quest's lesson are asked of the judge, each once its checkpoint lands, and the page writes the answer
+// before it shows anything. The raise is shown from what the answer moved, in the pass's own order, and a refusal is
+// silent; an ask the realm did not keep is asked once more. A session waits on the realm's answer in its window, and
+// a lesson the shared gate holds back is kept and asked again.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ACT_KINDS, SET_FIRST } from '../../src/net/realm/actKinds.js';
+import { doAct, setActHome, ACT_REFUSALS } from '../../src/systems/realmActs.js';
+import { raiseThroughHome, toldPass, passBefore } from '../../src/systems/raiseAct.js';
+import { trainHeldShut, lessonThroughHome, askLessons } from '../../src/systems/trainAct.js';
+import { tellHeldWaits, forgetHeldWaits } from '../../src/systems/heldWaits.js';
+import { setOwnMinutes } from '../../src/systems/worldTick.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { GUILDS } from '../../src/systems/guild/guilds.js';
+import { buildTrainingFlow } from '../../src/ui/guildServiceWindows.js';
+import { TRAINING_TOO_SOON_ID, TRAIN_SKILL_ID, TRAINING_FATIGUE_LOSS } from '../../src/systems/guild/guildServiceActions.js';
+import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
+
+const { LongBlade: LB, Archery: AR, Running: RUN } = SKILLS;
+const flush = async (n = 12) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
+
+/** A home's session as realmHome.js's: each act answered in turn by `answers`, through the page's `settle`. */
+function fakeHome(...answers) {
+  /** @type {Array<{ k: string, a: any }>} */
+  const asked = [];
+  return {
+    lost: null,
+    asked,
+    act(/** @type {string} */ k, /** @type {any} */ a, settle = (/** @type {any} */ r) => r) {
+      asked.push({ k, a });
+      const r = typeof answers[0] === 'function' ? answers[0](k, a) : answers.length > 1 ? answers.shift() : answers[0];
+      return Promise.resolve(settle(r, false));
+    },
+  };
+}
+const sheet = () => ({
+  chargenDone: true, level: 1, startingLevelUpSkillSum: 100, currentLevelUpSkillSum: 100,
+  career: { primarySkills: [LB, AR, RUN], majorSkills: [], minorSkills: [] },
+  skills: new Array(35).fill(30), skillUses: new Array(35).fill(7), masteredSkills: [], lastSkillCheckTime: 0,
+  timeOfLastSkillTraining: 0, goldPieces: 5000, items: [], fatigue: 3200, activeEffects: [], stats: { personality: 50 },
+});
+
+test('skill acts: the raise, a session and a lesson wait for their checkpoint to land, the home seeds a session, and the page writes their answers first', () => {
+  for (const k of ['raise', 'train', 'lesson']) {
+    assert.equal(ACT_KINDS[k].landed, true, k);
+    assert.ok(SET_FIRST.includes(k), k);
+  }
+  assert.deepEqual([...ACT_KINDS.raise.keys], ['skills', 'skillUses', 'skillProgress', 'lastSkillCheckTime', 'currentLevelUpSkillSum']);
+  assert.deepEqual([...ACT_KINDS.train.keys], ['skillUses', 'timeOfLastSkillTraining']);
+  assert.deepEqual([...ACT_KINDS.lesson.keys], ['skillUses']);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR }), true);
+  assert.equal(ACT_KINDS.train.ok({ g: 'Akatosh', k: AR, r: 'x' }), false, 'a seed is the home\'s hash or none');
+  assert.equal(ACT_KINDS.train.ok({ g: 'a b', k: AR }), false);
+  assert.equal(ACT_KINDS.lesson.ok({ k: 35 }), false);
+});
+
+test('skill acts: through a home a raise writes the answer and runs no rule of the page\'s (mutants: the rule run over the answer)', async () => {
+  const e = sheet();
+  const skills = [...e.skills];
+  skills[LB] = 31;
+  setOwnMinutes(100_000);
+  setActHome(fakeHome({ ok: true, set: { skills, lastSkillCheckTime: 4321 } }));
+  try {
+    const out = await doAct(e, 'raise', {});
+    assert.equal(out.ok, true);
+    assert.equal(e.skills[LB], 31);
+    assert.equal(e.lastSkillCheckTime, 4321, 'the answer\'s stamp, not the page\'s clock');
+    assert.equal(e.skillUses[LB], 7, 'the page\'s pass never ran');
+  } finally {
+    setActHome(null);
+  }
+});
+
+test('skill acts: the told pass shows each raise in skill order, a milestone past 100, a primary\'s mastery on 100, then the level owed (mutants: the mastery; the milestone; the level-up)', () => {
+  const e = sheet();
+  e.skills[LB] = 99;
+  e.skills[AR] = 124;
+  e.skills[RUN] = 40;
+  const before = passBefore(e);
+  e.skills[LB] = 100;
+  e.skills[AR] = 125;
+  e.currentLevelUpSkillSum = 400;
+  /** @type {string[]} */
+  const said = [];
+  const raised = toldPass(before)(e, 0, () => 0, () => said.push('level'), (i) => said.push(`master ${i}`), (i) => said.push(`raise ${i}`), (i, ms) => said.push(`milestone ${i} ${ms.at}`));
+  assert.deepEqual(raised, [LB, AR].sort((a, b) => a - b));
+  assert.deepEqual(said, [`raise ${LB}`, `master ${LB}`, `raise ${AR}`, `milestone ${AR} 125`, 'level']);
+  assert.equal(e.readyToLevelUp, true);
+  assert.deepEqual(toldPass(passBefore(e))(e, 0, () => 0, null), [], 'nothing moved, nothing said, and no level spent with no door');
+});
+
+test('skill acts: a raise through a home is shown once kept, silent when refused, and asked once more when the realm did not keep it (mutants: no second ask; asked again on words)', async () => {
+  setOwnMinutes(100_000);
+  const e = sheet();
+  const skills = [...e.skills];
+  skills[RUN] = 31;
+  let shown = 0;
+  const present = (/** @type {any} */ pass) => { shown++; assert.deepEqual(pass(e), [RUN]); };
+  const busy = fakeHome({ ok: false, why: 'busy' }, { ok: true, set: { skills } });
+  setActHome(busy);
+  try {
+    assert.equal(raiseThroughHome(e, present), true);
+    await flush();
+    assert.deepEqual(busy.asked.map((x) => x.k), ['raise', 'raise']);
+    assert.equal(shown, 1);
+    const twice = fakeHome({ ok: false, why: 'busy' });
+    setActHome(twice);
+    raiseThroughHome(e, present);
+    await flush();
+    assert.equal(twice.asked.length, 2, 'once more, and no more');
+    const words = fakeHome({ ok: false, why: 'The realm refused this change. Try again later.' });
+    setActHome(words);
+    raiseThroughHome(e, present);
+    await flush();
+    assert.equal(words.asked.length, 1, 'the judge\'s own refusal is final');
+    assert.equal(shown, 1);
+  } finally {
+    setActHome(null);
+  }
+  assert.equal(raiseThroughHome(e, present), false, 'with no home the page runs its own pass');
+});
+
+test('skill acts: the page asks no raise or session the held clock holds shut, by the wait the home told (mutants: the told wait unread)', () => {
+  setOwnMinutes(100_000);
+  const e = sheet();
+  forgetHeldWaits();
+  assert.equal(ACT_REFUSALS.raise(e, {}), null);
+  assert.equal(ACT_REFUSALS.train(e, { g: 'Akatosh', k: AR }), null);
+  assert.equal(ACT_REFUSALS.lesson(e, { k: AR }), null);
+  tellHeldWaits({ raise: 100, train: 100 });
+  try {
+    assert.notEqual(ACT_REFUSALS.raise(e, {}), null);
+    assert.notEqual(ACT_REFUSALS.train(e, { g: 'Akatosh', k: AR }), null);
+    assert.notEqual(ACT_REFUSALS.lesson(e, { k: AR }), null);
+  } finally {
+    forgetHeldWaits();
+  }
+  assert.notEqual(ACT_REFUSALS.train(e, { g: 'FightersGuild', k: AR }), null, 'a guild trains no stranger');
+  assert.notEqual(ACT_REFUSALS.raise({ ...e, lastSkillCheckTime: 100_000 - 360 }, {}), null, 'DFU\'s own six hours');
+});
+
+const rows = (/** @type {number} */ id) => [{ text: `rsc:${id}`, center: true }];
+const idOf = (/** @type {any} */ box) => Number(/rsc:(\d+)/.exec(box?.rows?.[0]?.text ?? '')?.[1] ?? NaN);
+
+test('skill acts: online a hall\'s session waits on the realm, pays and spends its hours on the yes with the uses its answer brings, and a held wait answers "too soon" before the price (mutants: the page\'s own roll; the held wait unread)', async () => {
+  setOwnMinutes(100_000);
+  const e = { ...sheet(), guildMemberships: { mortal: { [GUILDS.FightersGuild.guildGroup]: { guild: 'FightersGuild', rank: 0, lastRankChange: 0 } }, vampire: {} } };
+  const member = e.guildMemberships.mortal[GUILDS.FightersGuild.guildGroup];
+  const uses = [...e.skillUses];
+  uses[AR] += 40;
+  const home = fakeHome({ ok: true, set: { skillUses: uses, timeOfLastSkillTraining: 100_000 } });
+  setActHome(home);
+  try {
+    /** @type {any[]} */
+    const applied = [];
+    const f = buildTrainingFlow(e, GUILDS.FightersGuild, member, {
+      rows, now: () => 100_000, rolls: () => 0.99, applyTraining: (r, price) => applied.push([r.skill, r.tally, r.advanceMinutes, r.fatigueLoss, price]),
+    });
+    f.input('KeyY');
+    f.input('Enter');
+    assert.equal(f.top.waiting, true, 'the window asks the realm');
+    await flush();
+    assert.deepEqual(home.asked, [{ k: 'train', a: { g: 'FightersGuild', k: AR } }], "the hall's first skill");
+    assert.equal(idOf(f.top), TRAIN_SKILL_ID);
+    assert.equal(applied.length, 1);
+    assert.deepEqual(applied[0].slice(1, 4), [0, 180, TRAINING_FATIGUE_LOSS], 'no tally of the page\'s: the uses came in the answer');
+    assert.equal(e.timeOfLastSkillTraining, 100_000);
+    tellHeldWaits({ train: 600 });
+    assert.equal(trainHeldShut(), true);
+    const shut = buildTrainingFlow(e, GUILDS.FightersGuild, member, { rows, now: () => 200_000 });
+    assert.equal(idOf(shut.top), TRAINING_TOO_SOON_ID, 'told before the price');
+  } finally {
+    forgetHeldWaits();
+    setActHome(null);
+  }
+});
+
+test('skill acts: online a quest\'s lesson is owed in the save and asked of the home; one the shared gate holds back waits (mutants: the lesson tallied on the page)', async () => {
+  const e = sheet();
+  setActHome(null);
+  assert.equal(lessonThroughHome(e, AR), false, 'with no home the quest tallies it itself');
+  const home = fakeHome({ ok: true, set: {} });
+  setActHome(home);
+  try {
+    tellHeldWaits({ train: 600 });
+    assert.equal(lessonThroughHome(e, AR), true);
+    await flush();
+    assert.deepEqual(e.lessons, [AR], 'owed while the gate is shut');
+    assert.equal(home.asked.length, 0);
+    const back = sheet();
+    restorePlayer(back, { ...snapshotPlayer(e), lessons: e.lessons });
+    assert.deepEqual(back.lessons, [AR], 'the save keeps it');
+    forgetHeldWaits();
+    askLessons(e, true);
+    await flush();
+    assert.deepEqual(home.asked, [{ k: 'lesson', a: { k: AR } }], 'asked once the gate opens');
+    assert.deepEqual(e.lessons, [], 'and owed no more');
+  } finally {
+    forgetHeldWaits();
+    setActHome(null);
+  }
+});
