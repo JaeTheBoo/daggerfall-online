@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world310: '19626f95c937ea82cc3c05324cc83e1e585e52b2592f4e1d1dbe6723d46c41da',   // world309's relay whose homes let a pupil state go at a new seat's read or with that seat quiet, and a quest foe's Stealth sent to the game server
   world309: '6db61e5243d4b31ebe72151b8942c19be67d5e16d2de061ab9d2794b32a9be7c',   // a relay whose homes run the held clock and the night, take the uses its referees count and one seat a character's joins and leaves, and answer the game server's ask about its seats' parties
   world308: 'bd19a813941751a2d68de52e582c8dbce3a0a5717ce9c81685f1f4c342f66154',   // a relay that seals a seat's game server pass again on `gp`, and whose homes keep the copy the game server's events move
   world305: '2fa9a4fa271f8e295548d2d4f87d1aee3bd635ee3d76c567affdc36566018fb3',   // a relay with GAME_SERVER_FOES also drops from a seat's memory the loot the game server keeps

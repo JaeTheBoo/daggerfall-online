@@ -115,8 +115,8 @@ mastery spend the lane of each skill they reset.
 **In a served room** the game server counts Running, Swimming, Jumping and Stealth, so there the page tallies none of
 them, save the motion of a batch it sends free. The game server never steps such a batch, as under a buff it does not
 model (`src/scenes/gsShadowHost.js` `unmodelled`). The page claims that run, swim and jump within each skill's pace,
-as outside served rooms. Stealth there is the server's alone. The climb is not served, so its claims go on. A seat
-puts no claim off.
+as outside served rooms. Stealth there is the server's alone: a foe the page runs, as a quest's, sends its check up
+as a `sneak` frame (`Server-Combat.md`). The climb is not served, so its claims go on. A seat puts no claim off.
 
 **The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
 on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
@@ -415,6 +415,12 @@ before that read (`src/net/realm/ownSeats.js` `seatEventTakes`). A copy no seat 
 hears. A join, a leave and a pupil state are kept beside the owned copy and move no value. The leave of the seat
 that plays the copy takes its pupil state away.
 
+**The pupil state is the playing seat's.** A new seat's read takes it away too, since it was the seat before's. So
+does the playing seat unheard for `SEAT_QUIET_MS` (five minutes), as when its game server stops and its leave never
+comes (`ownSeats.js` `seatQuiet`). The home hears that seat by its uses, its join, its read and a pupil state the
+relay tells. A seat that does anything sends its uses each second. A quiet seat's marks stay, so its uses still fold
+if they come late. The home checks the bound each time it reads the state.
+
 **The uses** are counted as the page counts them. An accepted melee blow and each arrow loosed count the weapon's
 skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. One that lands from behind counts
 Backstabbing. A foe's blow in reach of the seat, or its arrow on the seat, counts Dodging, hit or miss. A cast counts
@@ -485,10 +491,10 @@ factor, and a session and a lesson carry the mentor's level to the judge (`u`). 
 read.
 
 A home's copy that holds no pupil state says so in its answer to the game server's events (`pupil: false`). That is
-a copy made afresh while the seat stays, or one whose playing seat left. The main thread hands the word to the seat,
-by the pool where a worker holds it. The seat forgets the state it said and asks at the next step, alone or not
-(`seatKin.js` `pupilLost`). The ask says no state, so the relay tells the home again. An answer to an ask still out
-keeps the state forgotten. A seat that said no state asks nothing more.
+a copy made afresh while the seat stays, or one whose playing seat left, went quiet or gave way to a new seat's
+read. The main thread hands the word to the seat, by the pool where a worker holds it. The seat forgets the state it
+said and asks at the next step, alone or not (`seatKin.js` `pupilLost`). The ask says no state, so the relay tells
+the home again. An answer to an ask still out keeps the state forgotten. A seat that said no state asks nothing more.
 
 **The relay's referees.** A blow the relay already referees earns its striker the weapon's skill and Critical Strike:
 in a duel, a siege, the Wild Zone, the arena and the dragon's fight (`server/src/refereeCredit.js`). A blow takes a
@@ -747,7 +753,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
   alone, each character's in order. An `own` asked while a hello checks out. A raise and a pack moved by a
   checkpoint, the read asked and answered, and a copy kept with no read. A copy that holds no pupil state says so,
-  and the feed hands that to the seat.
+  and the feed hands that to the seat. A new seat's read and a quiet seat end the state at the home.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
   forged names no seat, and a sealed one needs no token. A seat's read again, with no token.
@@ -761,7 +767,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `test/server/gameserver_picks.test.js` - a lock once a character in a room's life, the room's own relock, the
   snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -
   the window naming its snaps, the `pick` frame, and the shadow host sending it.
-- `test/net/ownseats.test.js` - a use's marks, a join, a leave and a pupil state, and two seats in two rooms.
+- `test/net/ownseats.test.js` - a use's marks, a join, a leave and a pupil state, and two seats in two rooms. The
+  pupil state taken by a new seat's read, and by its seat unheard past the bound, and what is heard.
 - `test/server/gskin.test.js` - the ask's seal, the relay's door against the hub's party, one hub request an ask, a
   pupil state told only on a change, and the game server's asker.
 - `test/server/refereecredit.test.js` - one bucket a striker across its targets, a pair's floor, the targets' levels,
@@ -850,8 +857,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **The page's word on the foe, the water and the wall.** A Stealth claim needs no foe near, a swim no water and a
   climb no wall: the home reads only the pace.
 - **Guild membership for `train`** is the page's word until guilds move to the server.
-- **A quest's foes give no Stealth in a served room.** The game server counts Stealth only against the foes it stands,
-  and it stands none of a quest's, while the page tallies no Stealth there.
+- **A quest foe's Stealth in a served room is the page's word.** The game server stands no quest foe, so it counts
+  the page's `sneak` with no foe to see, once a game minute with its own foes' checks.
 - **A quest's lesson shares training's gate** and its three hours, where DFU's TrainPc has no wait. It is owed in the
   save while the gate is shut, so none is lost.
 - **Remote training is free until gold moves.** A lesson asks no hall, pays nothing and has no training cap, so a
@@ -873,8 +880,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   that much more.
 - **A restart** gives the pace back the time the home could not hold, at most `RESTART_ROOM_MS` (a checkpoint's
   period and the wait after a drop). The held clock gains none of it, so the held gates open that much later.
-- **A seat with no leave**, as when its game server dies, keeps its pupil state at the home until the relay sends
-  another.
+- **A pupil's seat quiet for five minutes** loses its pupil state until its next use, when the home says it holds
+  none and the relay tells it again. A climb or a lesson in that gap goes at the plain rate.
 - **Practice made while the socket is down** counts only as far as the held clock ran, which is 30 seconds past a
   drop.
 - **The skill screen** reads the save's six hours and the told held wait apart, so it can say a raise is open that the

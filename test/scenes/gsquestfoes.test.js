@@ -18,6 +18,10 @@ import { bossClockS } from '../../src/systems/bossTraits.js';
 import { partyOnlyQuestShare, mintQuestFoeWave, bindQuestFoeHost, questPrivateTag } from '../../src/scenes/quest/questFoeHost.js';
 import { isClassEnemyId, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { createGsFoesHost } from '../../src/scenes/gsFoesHost.js';
+import { EnemyAI } from '../../src/characters/enemy/enemyMotor.js';
+import { sensesContext } from '../../src/scenes/shared.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { setPracticeHome, setPracticeServed } from '../../src/systems/practiceDoor.js';
 import { GENDERS } from '../../src/characters/nameHelper.js';
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
@@ -246,6 +250,35 @@ test('gs quest foes: a member\'s blow on the owner\'s quest foe goes to the owne
   assert.deepEqual(relay, [owned, shaft], 'to its owner, a shaft\'s number too: the owner lands it');
   session.sendHit({ i: 3, dmg: 7, kind: 'melee' });
   assert.deepEqual(sent, [{ t: 'hit', i: 3, kind: 'melee' }], 'the layout\'s foe is the server\'s');
+});
+
+test("gs quest foes: the owner's quest foe that checks its Stealth sends a `sneak` up, once a game minute across its foes, and the page counts none; with no server the page counts its own", () => {
+  const modes = { mode: 'dungeon', dungeonCtx: { foes: [] }, setDungeonAuthority: () => {}, applyDungeonFoes: () => true };
+  const sent = [];
+  const host = createGsFoesHost(() => null, modes, { send: (frame) => sent.push(frame) > 0, log: () => {} });
+  host.welcome(true);
+  setPracticeHome(true);
+  try {
+    const player = { skills: new Array(35).fill(30), skillUses: new Array(35).fill(0), masteredSkills: [] };
+    const check = (minute) => {
+      const ai = Object.create(EnemyAI.prototype);
+      Object.assign(ai, { isHostile: true, wouldBeSpawned: true, _dist: 10, _lastStealthMinute: null, _armedTargeting: false, hasEncounteredPlayer: false, detected: false });
+      return ai._stealthCheck({ ...sensesContext(player, minute, { movingLessThanHalfSpeed: false }), rolls: () => 0.5 });
+    };
+    check(100);
+    check(100);
+    assert.deepEqual(sent, [{ t: 'sneak' }], 'two foes, one minute: one frame');
+    check(101);
+    assert.equal(sent.length, 2, 'the next minute');
+    assert.equal(player.skillUses[SKILLS.Stealth], 0, 'the server counts it');
+    host.welcome(false);
+    check(102);
+    assert.equal(sent.length, 2, 'no server, no frame');
+    assert.ok(player.skillUses[SKILLS.Stealth] > 0, 'and the page counts its own');
+  } finally {
+    setPracticeServed(null);
+    setPracticeHome(false);
+  }
 });
 
 test('gs quest foes by source: the quest\'s doors and the frame\'s credit read no authority, and the server\'s gate drops only a blow from a foe it streams', () => {

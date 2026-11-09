@@ -3,13 +3,16 @@
 // its home, each use the page tallies of one is counted in its `practice`, a count that never falls, and the home takes
 // the rise at a checkpoint as far as the skill's pace allows. In a room the game server runs, the server counts
 // Running, Swimming, Jumping and Stealth itself and its changes bring them, so there the page tallies none of them,
-// save the motion of a batch the page sends free, which the server never steps.
+// save the motion of a batch the page sends free, which the server never steps. A Stealth check by a foe the page
+// runs there, as a quest's, goes to the server, which counts it in the minute its own foes count.
 import { PACED, SERVED_COUNTS, FREE_COUNTS, practiceCounts } from '../net/realm/practicePace.js';
 
 /** Whether a realm character plays through its home (realmHomeHost.js). */
 let homed = false;
 /** @type {() => boolean} whether the game server runs the room the page stands in (gsFoesHost.js) */
 let served = () => false;
+/** @type {() => void} tells the game server of a Stealth check by a foe the page runs (gsFoesHost.js) */
+let sneak = () => {};
 /** @type {() => boolean} whether the page's motion now goes in a batch the game server does not step (gsShadowHost.js) */
 let free = () => false;
 
@@ -17,9 +20,13 @@ let free = () => false;
 export function setPracticeHome(on) {
   homed = on === true;
 }
-/** The game server's door: whether it runs the room the page stands in, or null for none. @param {(() => boolean) | null} fn */
-export function setPracticeServed(fn) {
+/**
+ * The game server's door: whether it runs the room the page stands in, or null for none, and what tells it of a
+ * Stealth check. @param {(() => boolean) | null} fn @param {(() => void) | null} [tell]
+ */
+export function setPracticeServed(fn, tell = null) {
   served = typeof fn === 'function' ? fn : () => false;
+  sneak = typeof tell === 'function' ? tell : () => {};
 }
 
 /** The shadow's door: whether the motion now goes free, or null for never. @param {(() => boolean) | null} fn */
@@ -30,6 +37,14 @@ export function setPracticeFree(fn) {
 /** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
 export const servedCounts = (id) =>
   homed && SERVED_COUNTS.includes(id) && served() === true && !(FREE_COUNTS.includes(id) && free() === true);
+
+/**
+ * A use of skill `id` the server counts where the page stands. The server replays the motion itself, so only a
+ * Stealth check goes to it. @param {number} id
+ */
+export function servedUse(id) {
+  if (!FREE_COUNTS.includes(id)) sneak();
+}
 
 /**
  * `n` uses the page tallied of skill `id`, counted in the character's practice while it plays through its home.

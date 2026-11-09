@@ -10,7 +10,7 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE 
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
-import { seatEventTakes, seatRead, seatNonceOk, pupilHeld } from '../../src/net/realm/ownSeats.js';
+import { seatEventTakes, seatRead, seatQuiet, seatNonceOk, pupilHeld } from '../../src/net/realm/ownSeats.js';
 import { ownReadOf, ownReadMoved, ownReadSeen } from '../../src/net/realm/ownRead.js';
 import {
   mergeServerFields,
@@ -1376,9 +1376,11 @@ export class Character {
 
   /**
    * The level of the mentor the relay says stands by this pupil (ownSeats.js `o.pupil`), else 0. The relay writes the
-   * state as it changes, and a seat's leave frees it. @param {any} o
+   * state as it changes, and a seat's leave frees it, as a new seat's read does and its seat gone quiet (seatQuiet).
+   * @param {any} o
    */
   _mentor(o) {
+    seatQuiet(o);
     const p = o?.pupil;
     return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;
   }

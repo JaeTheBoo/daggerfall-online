@@ -1004,7 +1004,7 @@
   {
     "name": "GSUSES-stealth-box-left-open",
     "file": "game-server/src/seatSenses.js",
-    "old": "    c.stealthMin = minute;",
+    "old": "  c.stealthMin = minute;",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
@@ -3429,6 +3429,243 @@
     "new": "    e.pu = said.pu;",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-uncounted",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  return countStealth(seat, minute, nowMs);",
+    "new": "  return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-odd-minute",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, false, minute) !== STEALTH_TALLY) return false;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-stock-counted",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!seat?.sheet || seat.stock) return false;",
+    "new": "  if (!seat?.sheet) return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-twice-a-minute",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!c || c.stealthMin === minute) return false;",
+    "new": "  if (!c) return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-unrouted",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'sneak')?.sneak(seat);",
+    "new": "    return undefined;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-out-of-the-fight",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'sneak')?.sneak(seat);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.sneak(seat);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-room-clock",
+    "file": "game-server/src/foes.js",
+    "old": "    return sneakSeat(seat, realmMinute(this.wallMs()), nowMs);",
+    "new": "    return sneakSeat(seat, realmMinute(nowMs), nowMs);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-rt-unheard",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    else if (frame.t === 'rt') this._rt(frame.n);",
+    "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-any-rt",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    for (const w of this.waits) if (w.rt === n) w.back = true;",
+    "new": "    for (const w of this.waits) w.back = true;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-rt-is-the-answer",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    for (const w of this.waits) if (w.rt === n) w.back = true;",
+    "new": "    for (const w of this.waits) if (w.rt === n) w.done(null);",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-one-round",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "const FLOOR_ROUNDS = 2;",
+    "new": "const FLOOR_ROUNDS = 1;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-always-again",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    if (spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;",
+    "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-again-unrested",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    if (round) await sleep(SWING_FLOOR_S * 1000 * SWING_CREDIT_BANK + 200);",
+    "new": "",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-span-unwrapped",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "  a == null || b == null ? Infinity : (((b - a) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD;",
+    "new": "  a == null || b == null ? Infinity : b - a;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pace-from-anywhere",
+    "file": "tools/lib/gsCheatScenarios.mjs",
+    "old": "    const from = await bot.nextFoes();",
+    "new": "    const from = 0;",
+    "tests": [
+      "test/server/gscheatpace.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-never",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  return false;",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-bound-short",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) < SEAT_QUIET_MS) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-seatless",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "new": "  if (!o?.pupil || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-drops-marks",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "SEAT_QUIET_MS) return false;\n  o.pupil = null;",
+    "new": "SEAT_QUIET_MS) return false;\n  o.pupil = null;\n  o.seat = null;\n  o.prev = null;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-quiet-unread",
+    "file": "server/src/characterHome.js",
+    "old": "    seatQuiet(o);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-keeps-pupil",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  o.seat = { n, at };\n  o.pupil = null;",
+    "new": "  o.seat = { n, at };",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-read-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  o.heard = nowMs;\n  if (o.seat?.n === n) return false;",
+    "new": "  if (o.seat?.n === n) return false;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-use-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "      o.heard = nowMs;\n      return true;",
+    "new": "      return true;",
+    "tests": [
+      "test/net/ownseats.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-join-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    if (ev.n === o.seat.n) o.heard = nowMs;",
+    "new": "",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-any-join-heard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    if (ev.n === o.seat.n) o.heard = nowMs;",
+    "new": "    o.heard = nowMs;",
+    "tests": [
+      "test/net/ownseats.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-pupil-unheard",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };\n    o.heard = nowMs;",
+    "new": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };",
+    "tests": [
+      "test/net/ownseats.test.js"
     ]
   }
 ]

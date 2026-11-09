@@ -58,7 +58,7 @@ import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
 import { swingFloorOf } from './seatHands.js';
-import { senseSeat, realmMinute } from './seatSenses.js';
+import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -551,6 +551,11 @@ export class RoomFoes {
   _traits(f, seat, dmg, { kind = 'melee', weapon = null, element = null, whole = false }) {
     const struck = seat ? bossStrikeAt(f.entity, dmg, kind, weapon, element, whole, null) : dmg;
     return bossTakeAt(f.entity, struck, whole, bossClockS(), null, () => '', { blow: !!seat || kind !== 'melee', mine: !!seat });
+  }
+
+  /** A Stealth check a foe the seat's page runs made at it, counted in the realm's minute (seatSenses.js). */
+  sneak(seat, nowMs = this.nowMs) {
+    return sneakSeat(seat, realmMinute(this.wallMs()), nowMs);
   }
 
   /** A seat's ask for its rest's encounter (restEncounters.js): `{ refused }` with the reason, or `{ stood }`. */
