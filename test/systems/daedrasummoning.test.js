@@ -179,11 +179,13 @@ test('G7: Sheogorath gatecrashes, and the chance rolled is HIS', () => {
 test('G7: the last null destination is gone, and the host goes through the law', () => {
   assert.equal(serviceDestination('DaedraSummoning'), 'guildServiceDaedraSummoning');
   const modes = code('scenes/worldModes.js');
-  assert.match(modes, /daedraForSummoner\(\{/, 'the host asks who answers');
-  assert.match(modes, /attemptSummoning\(\{/, 'and rolls through the law');
+  const yes = code('scenes/summonAsk.js');
+  assert.match(modes, /summonerPrince\(playerEntity, \{/, 'the host asks who answers');
+  assert.match(yes, /daedraForSummoner\(\{ \.\.\.o, state: entity \}\)/, 'offline through the law, the draw kept on the character');
+  assert.match(yes, /attemptSummoning\(/, 'and rolls through the law');
   assert.match(modes, /setFlag\(store, r\.daedra\.factionId, r\.flag\)/,
     'a first summoning is RECORDED, or the prince offers the same quest for ever');
-  assert.match(modes, /deductGold\(playerEntity, r\.cost\)/, 'and the gold goes before the outcome');
+  assert.match(yes, /deductGold\(entity, r\.cost\);\s*return s\.outcome\(r\);/, 'and the gold goes before the outcome');
   // FACTION_FLAGS.Summoned has existed since the faction slice with no
   // writer at all - this is the writer.
   assert.equal(FACTION_FLAGS.Summoned, 0x40);
@@ -363,8 +365,12 @@ test('DAEDRA2: every gate whose payment spends letters is asked the same questio
   const modes = code('scenes/worldModes.js');
   assert.doesNotMatch(modes, /goldAmount\(playerEntity\) < price/,
     'no price is gated on coins alone');
-  for (const site of [/gold: totalGoldAmount\(playerEntity\)/, /if \(totalGoldAmount\(playerEntity\) < price\) return null;/,
+  for (const site of [/if \(totalGoldAmount\(playerEntity\) < price\) return null;/,
     /if \(totalGoldAmount\(playerEntity\) < price\) \{/]) {
     assert.match(modes, site, `the gate takes GetGoldAmount: ${site}`);
   }
+  // the summoning's gate, offline and before the realm's ask online, out of the host (summonAsk.js)
+  const yes = code('scenes/summonAsk.js');
+  assert.match(yes, /gold: totalGoldAmount\(entity\)/, 'the gate takes GetGoldAmount: the summoning');
+  assert.match(yes, /if \(totalGoldAmount\(entity\) < summoningCost\(/, 'and online, before the ask');
 });

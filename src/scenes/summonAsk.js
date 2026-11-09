@@ -19,6 +19,7 @@ import { totalGoldAmount, deductGold } from '../systems/court.js';
 import { SUMMON_ANSWERS, summonPoorText, covenDraw, serviceEventDay } from '../systems/serviceActs.js';
 import { servicesThroughHome, askService, bookAnswer, paidOf, lineBox } from '../systems/serviceAsk.js';
 import { ServiceFlowWindow } from '../ui/guildServiceWindows.js';
+import { t } from '../systems/textManager.js';
 
 /**
  * @typedef {{ t: number, store: any, guildGroup: number | null, offerQuest: (quest: string) => any,
@@ -59,7 +60,7 @@ export function summonCalled(entity, s, called) {
       ...s.weather(),
     }),
   );
-  if (r.kind === 'poor') return { rows: [{ text: `The summoning would cost ${r.cost} gold.`, center: true }] };
+  if (r.kind === 'poor') return lineBox(t('summon.cost', 'The summoning would cost {cost} gold.', { cost: r.cost }));
   // a prince with no quest that can be made here: nothing spent, nothing recorded
   if (r.kind === 'noQuest') return { rows: [{ text: noQuestText(r.daedra), center: true }] };
   // the gold pays for the summoning, not for the prince turning up

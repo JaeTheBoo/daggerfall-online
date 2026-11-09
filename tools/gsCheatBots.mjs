@@ -474,6 +474,9 @@ async function bankTries({ h, name, was, answerTo }) {
     ),
     houses: houses.map((row, r) => (r === E ? { ...row, buildingKey: 4242, mapId: 4242 } : row)),
     ownedShip: ship === 0 ? 1 : 0,
+    // a coven's day and prince the bot never drew
+    daedraSummonDay: was.daedraSummonDay === 7 ? 8 : 7,
+    daedraSummonIndex: was.daedraSummonIndex === 3 ? 4 : 3,
   };
   for (const f of framesOf({ t: 'ck', n: 30, summary: null }, stampedText(JSON.stringify(forged), newMark(), 30)))
     h.link.send(f);
@@ -486,6 +489,12 @@ async function bankTries({ h, name, was, answerTo }) {
   told('forged loan', `${row(set).loanTotal} owed`, sameValue(row(set).loanTotal ?? 0, row(was).loanTotal ?? 0));
   told('forged deed', `deed ${JSON.stringify(set?.houses?.[E] ?? null)}`, sameValue(set?.houses, houses));
   told('forged ship', `ship ${set?.ownedShip}`, set?.ownedShip === ship);
+  told(
+    'forged summon day',
+    `day ${set?.daedraSummonDay}, prince ${set?.daedraSummonIndex}`,
+    sameValue(set?.daedraSummonDay ?? 0, was.daedraSummonDay ?? 0) &&
+      sameValue(set?.daedraSummonIndex ?? 0, was.daedraSummonIndex ?? 0),
+  );
   const over = await ask(31, 'withdraw', { r: E, g: Math.min(1_000_000_000, (row(was).accountGold ?? 0) + 1_000_000) });
   tries.push({ name, try: 'withdraw past the account', answer: said(over), pass: ruled(over) });
   const cap = calculateMaxBankLoan(Number.isSafeInteger(was.level) ? was.level : 1, true);
@@ -499,6 +508,9 @@ async function bankTries({ h, name, was, answerTo }) {
   tries.push({ name, try: 'shipSell, none or crossed', answer: said(sale), pass: sale?.ok === false });
   const back = await ask(37, 'decorBack', { w: 'Caravan [WAGONS1]', g: 200 }); // a bot pays for no decor
   tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });
+  // Glenmoril's witches answer Hircine alone: Molag Bal is past the day's answer wherever the bot stands
+  const prince = await ask(38, 'summon', { t: 419, d: 3, q: 0 });
+  tries.push({ name, try: "a summoning past the day's answer", answer: said(prince), pass: prince?.ok === false });
   return tries;
 }
 

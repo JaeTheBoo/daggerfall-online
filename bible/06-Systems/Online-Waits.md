@@ -23,7 +23,8 @@ a clock nobody moves: the sky, the event clock, real time, a UTC day, or time pl
 - **Summoning by name.** Online a temple's or the Mages Guild's summoner lists the sixteen princes by name
   (`src/systems/daedraSummoning.js` `summonsByName`, `PRINCES_BY_NAME`, `summonByNameBoxes`) and then asks DFU's own
   question for the one picked (`summonQuestionRows`). The summoning itself is DFU's: price, chance, Sheogorath and the
-  quest. Gold is taken only once the prince's quest is made. A witches' coven keeps its one prince a day.
+  quest. Gold is taken only once the prince's quest is made. A witches' coven keeps its one prince a day. Through a
+  character's home the summoning is the realm's act (`11-Multiplayer/Server-Character.md`, Paid services).
 - **Banishment.** A banishment lasts thirty days of the calendar the player sees (the sky), stamped on the event clock
   (`src/systems/standing.js` `banishmentEnd`, `banishmentDaysLeft`; `src/systems/skyCalendar.js`).
 

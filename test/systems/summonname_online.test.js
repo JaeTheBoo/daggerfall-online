@@ -130,10 +130,15 @@ test('SUMMON-NAME: the host - online, the temple\'s and the guild\'s popup takes
   assert.ok(wm.includes('const say = (id, d = daedra, part = (record) => record) => expandRowValues(part(rows?.(id) ?? []), summonMacroValues(d), null);'),
     'and `say` cuts before its one walk');
   assert.ok(wm.includes("rows: box(SUMMON_TEXT.areYouSure, daedra, 'Are you sure you wish to attempt this?'),\n        buttons: 'YesNo',\n        onYes: () => summon(daedra),"));
-  assert.ok(wm.includes('const r = attemptSummoning({\n          daedra: called,'), 'the Yes summons the prince it is handed - the picked one, or the day\'s');
-  // AUDIT WAITS S1: the sky is read at the Yes, inside it - once, after the Yes begins and before the roll
-  const yes = wm.indexOf('const summon = (called) => {'), sky = wm.indexOf('const weather = weatherFlags(currentWeather());'), roll = wm.indexOf('const r = attemptSummoning({');
-  assert.ok(yes > 0 && yes < sky && sky < roll, 'the weather read inside the Yes');
-  assert.equal(wm.split('const weather = weatherFlags(currentWeather());').length, 2, 'and once');
-  assert.equal(wm.slice(sky, roll).includes('\n      }'), false, 'no block closes between the read and the roll');
+  // the Yes summons the prince it is handed - the picked one, or the day's (summonAsk.js)
+  const sa = readFileSync(join(ROOT, 'src/scenes/summonAsk.js'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(wm.includes('const summon = (called) => summonCalled(playerEntity, {'));
+  assert.ok(wm.includes('}, called);'));
+  assert.ok(sa.includes('daedra: called,'));
+  // AUDIT WAITS S1: the sky is read at the Yes, inside it - once, by the host's door the summoner calls at the roll
+  assert.ok(wm.includes('weather: () => weatherFlags(currentWeather()),'), 'the weather read inside the Yes');
+  assert.equal(wm.split('weatherFlags(currentWeather())').length, 2, 'and once');
+  const roll = sa.indexOf('const r = attemptSummoning('), sky = sa.indexOf('...s.weather(),');
+  assert.ok(roll > 0 && roll < sky, 'the door is called at the roll');
+  assert.equal(sa.split('s.weather()').length, 2, 'once');
 });

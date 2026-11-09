@@ -72,6 +72,11 @@ and the night's wait is over, and a told `restNightAt` that would open a night a
 the rest: at a checkpoint each entry must be one of the home's, in any order (`bookWithin`). So a delete, a swap and a
 sort pass. A spell added, changed or written twice is an act's work, and the home keeps its own book and says so.
 
+**The rooms only end.** `rentedRooms` has the rule `falls`. At a checkpoint the page's list stands when each room is a
+different one of the home's: the same room in every part but its end and its nights, ending no later, with no more
+nights (`fallsWithin`). A sweep, a night slept and a room let go pass. A room added, moved or lengthened is the room
+act's work, and the home keeps its own list and says so. A room from before the night count may say up to 350 nights.
+
 **The level's latches are the page's.** `readyToLevelUp`, `pendingLevel` and `pendingBonusPool` grant nothing. The
 judge works the owed level out from the skill sums on every act, so a latch the page sets asks for nothing.
 
@@ -338,8 +343,8 @@ late uses, and the next checkout places it once. An event writes no save.
 in the checkpoint's save, as the page will place it, so a change that crosses a queued checkpoint is never lost and
 never taken twice. The home tells a change again until a checkpoint's `ca` says the page holds it.
 
-**Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts, the two ship acts and the two
-decor acts. The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
+**Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts, the two ship acts, the two
+decor acts and the three paid services (Paid services). The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
 moved. The home places it as a numbered change, so the page's own run of the rule moves no gold that stands
 (`realmActs.js` `lined`). The home keeps the 32 newest answers by id (`held.ma`). An ask again with a kept id gets the
 kept answer, and the act runs once. A checkpoint that spent the coin while the judge ran leaves the save short: the
@@ -435,6 +440,49 @@ for paper. A money act is one judge ask and one storage write of the save, as an
 commits it within seconds, one commit an act. A repeat by id reads the kept list, 32 entries. The boot's loan pass
 runs once a checkout on the judge's thread: a walk of 71 rows. A seat's tell is one internal ask a seat change, with
 one copy store. Nothing runs on the room tick.
+
+## Paid services
+
+**The acts** (`src/systems/serviceActs.js`). Online a summoning, a temple's donation and a tavern's room are money
+acts. A summoning needs a seat indoors, a donation and a room a seat in a building. The home adds its seed `r`, and a
+room's held minutes `h`.
+
+| Act | Arguments | Server fields it moves |
+| --- | --- | --- |
+| `summon` | `t`, the summoner's faction; `d`, the prince asked for; `q`, the quests the page can make: 1 the prince's, 2 Sheogorath's; `i` | `daedraSummonDay`, `daedraSummonIndex`, `rewardBook` |
+| `donate` | `g`, the gold; `i` | `rewardBook` |
+| `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `k`, 1 when the page says the order's region frees a knight's room; `i` | `rentedRooms`, `rewardBook` |
+
+**The reward book** (`src/net/realm/rewardBook.js`). `rewardBook` is an `act` field. `n` counts each service's paid
+asks: `s` summonings, `d` donations, `r` rooms. The home seeds a service's roll on its count (`server/src/homeActs.js`
+`bookCountOf`), so each paid ask rolls anew and a refused one rolls nothing new. `k` holds each prince met through a
+quest, with the event minute. `a` holds each service's last answer, which the page reads its words from. Each part
+has a bound (`rewardBookOk`).
+
+**A summoning** reads the summoner from the seat. A temple or a Mages Guild of the summoner's faction calls the prince
+the player names. A coven calls its prince of the event day, drawn from a public seed of the character and the day
+(`covenDraw`), and keeps the draw. Glenmoril's witches call Hircine alone. Another prince is refused unpaid: "{prince}
+will not answer today." The price, the chance and Sheogorath's gatecrash are DFU's, read on the save's regard and on
+the shared map's weather at the seat and the event minute. A prince whose quest the page cannot make takes nothing.
+Any other answer is paid, counted and kept in the book.
+
+**A donation** takes `g` gold from the purse at a temple, and counts it. Its favour's roll is the seed's, 0 to 99
+(`a.d`). The page raises its own regard by it, since reputation is still the page's field.
+
+**A room** is the seated tavern's, at its price for the days, never past 350 days. Heart's Day is the sky's day at the
+event minute. A new room's bed is drawn from the seed among the tavern's rest markers, or is its one bed where the
+place counts none. Its end is kept twice: `expiryMinutes` on the character's own clock, which the page counts down,
+and `heldEnd` on the held clock. A renewal runs on from the room's end, or from now when that has passed. A room past
+either end is gone when the act reads the rooms. A knight of the fourth rank or more rents free.
+
+**The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
+windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
+The gold it names is the home's change, and the prince who answered and the favour's roll come from the book. A
+summoning asks with Sheogorath's quest first and the named prince's last, and the one who answered is offered again
+with the answer. A coven names its prince from the same seed and writes no draw. Offline the windows pay as DFU's do.
+
+**A newborn's services** (`birthMakeup.js` `serviceBirthRefusal`). A first save holds no coven's draw, no rooms and an
+empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
 
 ## The judge
 
@@ -805,6 +853,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
   `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
   garnish and the call-in. Mutants: `tools/mutants/homechanges.json`, `tools/mutants/bankacts.json`.
+- `src/systems/serviceActs.js` - the summoning's, the donation's and the room's rules. `src/net/realm/rewardBook.js` -
+  the reward book. `src/systems/serviceAsk.js`, `src/scenes/summonAsk.js` - the windows' asks.
+  `test/systems/serviceacts.test.js` - each kind through the judge, the three ways a summoner calls, the count, the
+  falls rule and the windows. Mutants: `tools/mutants/pr7b_services.json`.
 - `src/net/realm/birthClass.js` - a newborn's class, attributes, maximum health and leveling, against
   `src/net/realm/stockClassTable.js` and the creator's own rebuild.
 - `test/net/birthmakeup.test.js` - creation's makeup passing, each refusal, and the first save's law.
@@ -1012,6 +1064,17 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A default's reputation drop** does not run through a home: the judge has no faction table.
 - **A newborn's uses** may hold what its first minutes gave before the first save, at their pace, where DFU starts at
   0.
+- **The services' reputations stay the page's.** The judge reads the save's regard and flags for a summoning's price
+  and chance. The page raises a donation's favour and records a prince met, until reputation moves to the server.
+- **A knight's free room in his order's region** is the page's word (`k`): the judge reads no faction's region. The
+  fourth rank's free room is the judge's own.
+- **A prince met before greets, and the gold is spent,** as in DFU. "Finish the task you were given first" is not
+  said: the judge does not read the quest log.
+- **A room's bed** is drawn among the beds the place counts. A place that counts no rest markers gives every new room
+  its first bed.
+- **A new room's end** on the character's clock starts from the save's minute, which may trail the page's by a
+  checkpoint.
+- **A room carries no town layout.** It is honoured at any inn of its town, as a page's room is (`findRentedRoom`).
 
 ## Open
 
