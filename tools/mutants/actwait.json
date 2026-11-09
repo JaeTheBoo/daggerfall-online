@@ -290,24 +290,114 @@
     "why": "a page could send any mark, of any size"
   },
   {
-    "name": "ACTWAIT-relay-homes-no-judge",
-    "file": "infra/relay/relayConfig.mjs",
-    "old": "  if (!charHomesOn(worker) || judgeOn(worker)) return null;",
+    "name": "ACTWAIT-preflight-homes-unchecked",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
     "new": "  return null;",
     "tests": [
-      "test/server/relaybox.test.js"
+      "test/tooling/relaypreflight.test.js"
     ],
-    "why": "a relay with homes on and no judge would start, and homes would take acts no one judges"
+    "why": "the deploy would start a relay whose homes take acts no one judges"
   },
   {
-    "name": "ACTWAIT-relay-cli-unchecked",
-    "file": "infra/relay/relayConfig.mjs",
-    "old": "  const stop = homesWithoutJudge({",
-    "new": "  const stop = null && homesWithoutJudge({",
+    "name": "ACTWAIT-preflight-url-unread",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
+    "new": "  if (!charHomesOn(settings) || (keyed && judge)) return null;",
     "tests": [
-      "test/server/relaybox.test.js"
+      "test/tooling/relaypreflight.test.js"
     ],
-    "why": "the relay's start would not stop on homes with no judge"
+    "why": "a relay that asks its judge at GS_JUDGE_URL would be refused"
+  },
+  {
+    "name": "ACTWAIT-preflight-address-unread",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
+    "new": "  if (!charHomesOn(settings) || judgeOn(settings)) return null;",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "a relay bound to its judge at relay.conf's address would be refused"
+  },
+  {
+    "name": "ACTWAIT-preflight-env-judge-ignored",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "  const judge = (env.RELAY_JUDGE ?? address) || null;",
+    "new": "  const judge = address || null;",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "the check would read relay.conf's address where the env file's stands over it"
+  },
+  {
+    "name": "ACTWAIT-preflight-vars-unread",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "({ ...wranglerConfig(toml).vars, ...env })",
+    "new": "({ ...env })",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "homes switched on in the toml would pass unchecked"
+  },
+  {
+    "name": "ACTWAIT-preflight-env-under-vars",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "({ ...wranglerConfig(toml).vars, ...env })",
+    "new": "({ ...env, ...wranglerConfig(toml).vars })",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "the toml would stand over the env file, which the relay reads last"
+  },
+  {
+    "name": "ACTWAIT-preflight-quotes-kept",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "    out[m[1]] = /^([\"']).*\\1$/.test(value) ? value.slice(1, -1) : value;",
+    "new": "    out[m[1]] = value;",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "a quoted switch would read as off"
+  },
+  {
+    "name": "ACTWAIT-preflight-cli-unchecked",
+    "file": "infra/beta/relayPreflight.mjs",
+    "old": "  if (refused) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "the check would pass a relay it refused, and the deploy would go on"
+  },
+  {
+    "name": "ACTWAIT-preflight-unrun",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "sudo -u dfo -H bash -c \"cd $APP && node infra/beta/relayPreflight.mjs",
+    "new": "true || sudo -u dfo -H bash -c \"cd $APP && node infra/beta/relayPreflight.mjs",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "the deploy would never check the relay"
+  },
+  {
+    "name": "ACTWAIT-preflight-after-a-stop",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "echo \"== the relay's judge\"",
+    "new": "systemctl stop dfo-beta-relay.target\necho \"== the relay's judge\"",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "the deploy would stop the relay before it checked it"
+  },
+  {
+    "name": "ACTWAIT-preflight-another-address",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "--judge 127.0.0.1:$GS_JUDGE_PORT\"",
+    "new": "--judge 127.0.0.1:8791\"",
+    "tests": [
+      "test/tooling/relaypreflight.test.js"
+    ],
+    "why": "the check would ask of an address the relay is not handed"
   },
   {
     "name": "ACTWAIT-choose-pressable",

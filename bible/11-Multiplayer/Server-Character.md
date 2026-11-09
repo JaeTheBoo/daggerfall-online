@@ -115,9 +115,11 @@ Tab on the enhanced skin. The answer still lands: the HUD's line says it, and th
 After a refusal the level stays owed, and the next opening offers it again. A refusal box never covers a window
 opened while the realm answered.
 
-**No judge, no homes.** A relay process with the homes on and no judge to ask does not start
-(`infra/relay/relayConfig.mjs` `homesWithoutJudge`). The judge is `GS_JUDGE_KEY` with a `JUDGE` binding or
-`GS_JUDGE_URL`. The homes' own switch never needs the judge.
+**No judge, no homes.** Homes that are on ask the judge for every act and every record they boot, and with no judge
+they refuse them all. The judge is `GS_JUDGE_KEY` with a `JUDGE` binding (`RELAY_JUDGE`) or `GS_JUDGE_URL`. The
+beta's deploy (`infra/beta/beta-stack.sh`) checks the relay it is about to start, before it stops or restarts any
+unit (`infra/beta/relayPreflight.mjs`). With the homes on and no judge to ask, it stops there and names what is
+missing, never a value. The homes' own switch never needs the judge.
 
 **The tile.** The home writes a checkpoint's summary with the level, the class's name and the race of the save it
 keeps (`summaryOwned` in `saveOwners.js`). The vault's row, the Online door's tiles and the token's level never take
