@@ -125,5 +125,6 @@ test('RF2: one seam, one home - each host calls it once per spawn branch and non
     assert.doesNotMatch(src, /generateItems\(basics/, `${f}: no table roll of its own`);
   }
   assert.doesNotMatch(read('src/scenes/dungeonContext.js'), /generateItems: generateLootItems,/, 'the dead deps-bag entry is gone with its one reader');
-  assert.match(read('src/scenes/exteriorFoes.js'), /if \(puppet\) entity\.items = \[\];/, 'a puppet still stands with an empty list and never reaches the seam');
+  assert.match(read('src/scenes/exteriorFoes.js'), /if \(puppet\) puppetEntity\(entity\);[^\n]*\n\s*else \{\n\s*spawnEnemyLoot\(/, 'a puppet stands through puppetEntity and never reaches the seam');
+  assert.match(read('src/characters/enemy/foeWeapon.js'), /export function puppetEntity\(entity\) \{\n  entity\.items = \[\];/, 'with an empty list');
 });
