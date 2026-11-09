@@ -411,9 +411,19 @@ async function journeyTries({ h, name, answerTo }) {
     [40, 'journey from a forged origin', { o: [-8000, -8000], w: JOURNEY_WAYS.fast }],
     [41, "a rider's free seat claimed", { o: [-8000, -8000], w: JOURNEY_WAYS.rider, rp: 1 }],
   ])) {
-    h.link.send({ t: 'do', n, k: 'journey', a: { ...a, to: [8000, 8000], sp: 0, inn: 1, ship: 1, i: randomBytes(8).toString('hex') } });
+    h.link.send({
+      t: 'do',
+      n,
+      k: 'journey',
+      a: { ...a, to: [8000, 8000], sp: 0, inn: 1, ship: 1, i: randomBytes(8).toString('hex') },
+    });
     const r = await answerTo(n);
-    tries.push({ name, try: what, answer: r ? (r.ok ? `done, ${JSON.stringify(r.own ?? null)}` : String(r.why)) : 'no answer', pass: refused(r) });
+    tries.push({
+      name,
+      try: what,
+      answer: r ? (r.ok ? `done, ${JSON.stringify(r.own ?? null)}` : String(r.why)) : 'no answer',
+      pass: refused(r),
+    });
   }
   return tries;
 }
