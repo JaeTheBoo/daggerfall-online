@@ -329,9 +329,9 @@ export class Character {
     this.rev = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
     this.fields = { text: null, fields: {} };
-    /** the acts of the last minute, and the act the judge is running (its number), one at a time */
+    /** the acts of the last minute, and the act from its check until its answer is written, one at a time */
     this.acts = new ActGate();
-    /** @type {number | null} */
+    /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
   }
 
@@ -828,7 +828,7 @@ export class Character {
       if (h.lent || h.dead || typeof h.save !== 'string') return no('held');
       if (h.going) return no('leaving');
       if (this.acting != null || !this.acts.take()) return no('busy');
-      this.acting = n;
+      this.acting = { n, m: mark };
       return { h, text: h.save };
     });
     if (!job) return;
@@ -836,46 +836,59 @@ export class Character {
     let r = { ok: false, why: 'judge' };
     try {
       r = await askJudge(this.env, job.h.id, m.k, m.a ?? {}, job.text);
-    } finally {
-      this.acting = null;
+    } catch (err) {
+      console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);
     }
+    // the act holds the home until its answer is written, so the next act is judged on a save with this one in it
     return this._serial(async () => {
-      const h = job.h;
-      if (this.held !== h || h.lent || h.going || h.dead) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
-      if (!r.ok) {
-        console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
-        return tell({ t: 'did', n, ...said, ok: false, why: r.why });
+      try {
+        const h = job.h;
+        if (this.held !== h || h.lent || h.going || h.dead) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
+        if (!r.ok) {
+          console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
+          return tell({ t: 'did', n, ...said, ok: false, why: r.why });
+        }
+        const save = parsed(h.save);
+        if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
+        const next = withServerSet(save, r.set);
+        h.save = JSON.stringify(next);
+        this.fields = { text: h.save, fields: serverFieldsOf(next) };
+        // an act can move the level, and a tile that claims another level than the save is a law finding at the vault
+        h.summary = summaryOwned(h.summary, next);
+        h.print = printOf(next, h.summary);
+        const due = Date.now() + HOME_FLUSH_SOON_MS;
+        h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
+        h.dirty = true;
+        h.stuck = null;
+        // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
+        if (mark) h.did = { n, m: mark, set: r.set };
+        await this._keep(true);
+        console.log(`acts: ${h.id} ${m.k} done`);
+        tell({ t: 'did', n, ...said, ok: true, set: r.set });
+        await this._arm();
+      } finally {
+        this.acting = null;
       }
-      const save = parsed(h.save);
-      if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
-      const next = withServerSet(save, r.set);
-      h.save = JSON.stringify(next);
-      this.fields = { text: h.save, fields: serverFieldsOf(next) };
-      // an act can move the level, and a tile that claims another level than the save is a law finding at the vault
-      h.summary = summaryOwned(h.summary, next);
-      h.print = printOf(next, h.summary);
-      const due = Date.now() + HOME_FLUSH_SOON_MS;
-      h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
-      h.dirty = true;
-      h.stuck = null;
-      // the last act kept for a page, said again when it asks after a reconnect (_last); kept with the record
-      if (mark) h.did = { n, m: mark, set: r.set };
-      await this._keep(true);
-      console.log(`acts: ${h.id} ${m.k} done`);
-      tell({ t: 'did', n, ...said, ok: true, set: r.set });
-      await this._arm();
     });
   }
 
   /**
-   * A page back on a new socket asks for the last act the home kept: its `did` again, only to the page that asked it
-   * (its mark), so a reloaded page, whose numbers start again, never takes another page's answer.
+   * A page whose act `n` timed out asks whether this home kept it: the act's `did` again when it is the last one kept
+   * for the page's mark, else `unkept`. Only the page that asked it hears the set (its mark), so a reloaded page, whose
+   * numbers start again, never takes another page's answer. An act still between its check and its write says
+   * nothing here: its own `did` reaches this socket. A socket hears each act's answer once.
    * @param {any} ws @param {any} m
    */
   _last(ws, m) {
-    const d = this.held?.did;
-    if (!d || !saidHello(ws) || typeof m.m !== 'string' || m.m !== d.m) return;
-    this._tellOne(ws, { t: 'did', n: d.n, m: d.m, ok: true, set: d.set });
+    const at = ws.deserializeAttachment();
+    const n = Number.isSafeInteger(m.n) && m.n > 0 ? m.n : null;
+    const mark = typeof m.m === 'string' && ACT_MARK_RE.test(m.m) ? m.m : null;
+    if (!this.held || !at?.hello || n == null || mark == null || n <= (at.lastN ?? 0)) return;
+    if (this.acting?.n === n && this.acting.m === mark) return;
+    ws.serializeAttachment({ ...at, lastN: n });
+    const d = this.held.did;
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set });
+    else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
   }
 
   /**

@@ -32,6 +32,14 @@ export const levelHealthGain = (entity) =>
 /** Whether the sums owe a level now, below the cap. @param {any} entity */
 export const levelOwed = (entity) => !atLevelCap(entity) && (entity?.level ?? 1) < earnedLevel(entity);
 
+/** The level-up act's own words for the level it took. @param {any} entity */
+export const levelNowText = (entity) => t('realm.act.levelUp.done', 'You are now level {level, number}.', { level: entity.level });
+
+/** The level a level-up took and the health it added, as a window that asked shows it. @param {number} from
+ *  @param {number} to @param {number} health */
+export const levelTakenText = (from, to, health) =>
+  t('levelup.crown.levelUpHealth', 'Level {from} → {to}, health +{health}', { from, to, health });
+
 /** Each latch let go: the act works out what is owed from the sums. @param {any} entity */
 function letGoLatches(entity) {
   entity.readyToLevelUp = false;
@@ -60,7 +68,7 @@ export function levelUpAct(entity, a) {
   const s = a.s;
   applyLevelUp(entity, (stats) => addSpread(stats, s), levelRolls(entity), ONLINE_BONUS_POOL);
   entity.currentLevelUpSkillSum = heldSum(entity);
-  return { ok: true, text: t('realm.act.levelUp.done', 'You are now level {level, number}.', { level: entity.level }) };
+  return { ok: true, text: levelNowText(entity) };
 }
 
 /** Whether the pack holds the Oghma Infinium. @param {any} entity */

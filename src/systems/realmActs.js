@@ -2,7 +2,8 @@
 // The page's one door to a realm act (net/realm/actKinds.js). With no home the act's rule runs here at once. Through
 // a home the server judges first, and the page asks only what its own rule allows. On the server's yes the rule runs
 // here too, for the page's own fields (the gold a reset costs), and then the server's fields are written as it
-// answered them. One act waits at a time. The host hands the home's session in (setActHome).
+// answered them. One act waits at a time, and an act whose answer timed out holds the next one until the home says
+// whether it kept it. The host hands the home's session in (setActHome).
 import { ACT_RULES, runActRule } from './realmActRules.js';
 import { applyServerFields } from './serverFields.js';
 import { computeEntityMods } from './entityMods.js';
@@ -46,15 +47,19 @@ export const actAskingText = () => t('realm.act.asking', 'Asking the realm...');
 let home = null;
 /** @type {Map<string, Promise<ActAnswer>>} acts asked of the home and not yet answered */
 const asked = new Map();
+/** @type {Set<object>} acts that timed out, until their late answer: the home may have kept them */
+const unanswered = new Set();
 
 /** The host's door: the home's session, or null with none. @param {any} session */
 export function setActHome(session) {
   home = session && typeof session.act === 'function' ? session : null;
   asked.clear();
+  unanswered.clear();
 }
 
-/** Whether an act waits on the home's answer: every act button stands down until it comes. */
-export const actWaiting = () => asked.size > 0;
+/** Whether an act waits on the home's answer, or on its late answer after a timeout: every act button stands down
+ *  until it comes. A session that ended answers nothing more. */
+export const actWaiting = () => asked.size > 0 || (unanswered.size > 0 && !home?.lost);
 
 /** @param {any} entity @param {string} k @param {any} a */
 const refusalOf = (entity, k, a) => (Object.hasOwn(ACT_REFUSALS, k) ? ACT_REFUSALS[k](entity, a) : null);
@@ -62,9 +67,12 @@ const refusalOf = (entity, k, a) => (Object.hasOwn(ACT_REFUSALS, k) ? ACT_REFUSA
 /** The server's why when it is words a player can read (a rule's refusal); a short code is not. @param {unknown} why */
 const wordsOf = (why) => (typeof why === 'string' && why.length <= 200 && /\S\s+\S/.test(why) ? why : null);
 
-/** The page's line for a short code: the act was not kept, has not been answered yet, or was refused. @param {unknown} why */
+/** The page's line for a short code: the act was not kept, has not been answered yet, waits behind one that has not,
+ *  or was refused. @param {unknown} why */
 const codeText = (why) =>
-  why === 'timeout' ? waitingText() : why === 'offline' || ACT_NOT_KEPT.includes(/** @type {string} */ (why)) ? awayText() : refusedText();
+  why === 'timeout' ? waitingText()
+    : why === 'unanswered' ? oneText()
+      : why === 'offline' || ACT_NOT_KEPT.includes(/** @type {string} */ (why)) ? awayText() : refusedText();
 
 /** The rule run here, and the mods folded at once when it went through. @param {any} entity @param {string} k @param {any} a */
 function runHere(entity, k, a) {
@@ -100,15 +108,18 @@ function answered(entity, k, a, r) {
 }
 
 /**
- * The page's half of an act, as the home's session runs it (realmHome.js act): the answer made the page's, said on the
- * HUD's line when it came late or the window that asked has closed (`shown` false).
+ * The page's half of an act, as the home's session runs it (realmHome.js act): the answer made the page's. One on time
+ * is said on the HUD's line when the window that asked has closed (`shown` false). A late one goes to `onLate`,
+ * which answers true when the window that asked still stands and shows it; else it is said on the HUD's line.
  * @param {any} entity @param {string} k @param {any} a @param {(() => boolean) | null} [shown]
+ * @param {((out: ActAnswer) => boolean) | null} [onLate]
  * @returns {(r: any, late: boolean) => ActAnswer}
  */
-export function actSettle(entity, k, a, shown = null) {
+export function actSettle(entity, k, a, shown = null, onLate = null) {
   return (r, late) => {
     const out = answered(entity, k, a, r);
-    if (late || (shown && !shown())) hudTextWhenShown(out.text);
+    const told = late && !!onLate && tried(`${k}'s window`, () => onLate(out)) === true;
+    if (late ? !told : !!shown && !shown()) hudTextWhenShown(out.text);
     return out;
   };
 }
@@ -116,11 +127,13 @@ export function actSettle(entity, k, a, shown = null) {
 /**
  * Act `k` with arguments `a` on `entity`: `{ ok, text }`, in the rule's words or the realm's. With no home it runs at
  * once. The same act asked again before the home answers gets the first ask's answer and is not sent twice; another
- * act is refused until it comes. `shown` says whether the window that asked still stands.
- * @param {any} entity @param {string} k @param {any} [a] @param {{ shown?: (() => boolean) | null }} [o]
+ * act is refused until it comes, and until the late answer of one that timed out. `shown` says whether the window
+ * that asked still stands, and `onLate` hands it a late answer (actSettle).
+ * @param {any} entity @param {string} k @param {any} [a]
+ * @param {{ shown?: (() => boolean) | null, onLate?: ((out: ActAnswer) => boolean) | null }} [o]
  * @returns {Promise<ActAnswer>}
  */
-export function doAct(entity, k, a = {}, { shown = null } = {}) {
+export function doAct(entity, k, a = {}, { shown = null, onLate = null } = {}) {
   const args = a ?? {};
   const session = home && !home.lost ? home : null;
   if (!session || !Object.hasOwn(ACT_RULES, k)) return Promise.resolve(runHere(entity, k, args));
@@ -129,11 +142,19 @@ export function doAct(entity, k, a = {}, { shown = null } = {}) {
   const key = `${k}:${JSON.stringify(args)}`;
   const was = asked.get(key);
   if (was) return was;
-  if (asked.size) return Promise.resolve({ ok: false, text: oneText() });
+  if (asked.size || unanswered.size) return Promise.resolve({ ok: false, text: oneText() });
+  const settle = actSettle(entity, k, args, shown, onLate);
+  const mine = {};
+  /** @type {(r: any, late: boolean) => ActAnswer} a timeout holds every act until the late answer */
+  const tracked = (r, late) => {
+    if (late) unanswered.delete(mine);
+    else if (r?.why === 'timeout') unanswered.add(mine);
+    return settle(r, late);
+  };
   /** @type {Promise<ActAnswer>} */
   let p;
   try {
-    p = Promise.resolve(session.act(k, args, actSettle(entity, k, args, shown))).catch(() => ({ ok: false, text: awayText() }));
+    p = Promise.resolve(session.act(k, args, tracked)).catch(() => ({ ok: false, text: awayText() }));
   } catch {
     p = Promise.resolve({ ok: false, text: awayText() });
   }

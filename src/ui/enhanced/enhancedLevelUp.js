@@ -510,11 +510,13 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
       a.line.textContent = liveNote(r);
       a.line.classList.toggle('lowered', liveTint(r) === 'lowered');
     }
-    // online, while the realm answers the Ascend nothing moves: the presses stand down and the button says it is asked
+    // online, while the realm answers the Ascend nothing moves: the presses stand down and the button says it is asked.
+    // The button waits too while any act's answer has not come (ui/charsheet.js LevelUpScreen waiting).
     const asking = !!screen?.asking;
+    const waiting = !!(screen?.waiting ?? asking);
     plus.disabled = !row.canRaise || asking;
     minus.disabled = !row.canLower || asking;
-    ok.setAttribute('aria-busy', asking ? 'true' : 'false');
+    ok.setAttribute('aria-busy', waiting ? 'true' : 'false');
 
     // NOT `disabled`, AND THE PROBE IS WHY. The first build disabled
     // this button while the pool was unspent, which made the refusal
@@ -535,7 +537,7 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
     // ...and the button CLOSES rather than ascends, so it says so. The
     // Oghma arm beside it is the same rule for the same reason: the
     // word on the button is what the press does.
-    ok.textContent = asking ? actAskingText() : m.crown.viewOnly ? t('levelup.ok.close', 'Close') : (m.lane === LANE_OGHMA ? t('levelup.ok.oghma', 'Continue') : t('levelup.ok.ascend', 'Ascend'));
+    ok.textContent = waiting ? actAskingText() : m.crown.viewOnly ? t('levelup.ok.close', 'Close') : (m.lane === LANE_OGHMA || m.answered ? t('levelup.ok.oghma', 'Continue') : t('levelup.ok.ascend', 'Ascend'));
 
     if (ribbonNodes.length) {
       ribbonAt = Math.max(0, Math.min(ribbonRows.length - 1, ribbonAt));
@@ -611,6 +613,8 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
   const onResize = () => { if (!dead) drawPixelGround(ground, vw(), vh(), 0); };
   if (still) globalThis.addEventListener?.('resize', onResize);
   const unlistenKeys = listenWindowKeys(d.owner, onKey);   // COVERED-KEYS: d.owner, the Ascension's window (ui/charSheetDoor.js; in the Growth tab the pause window's, through growthTab.js)
+  // online the realm's late answer is the screen's: it closes the window, or is painted on it (ui/charsheet.js _ask)
+  if (screen?.online) screen.changed = () => { if (dead) return; if (screen.done) onExit(); else paint(); };
   if (!embed) unregister = registerOverlay(closeArm);   // GROWTH3: in the tab the pause window is the overlay
   // GROWTH3: in the tab the stage moves under it - the sky redrawn to its size
   let watch = null;
@@ -625,9 +629,9 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
     /** Test and probe seam: what the window is showing right now. */
     model: () => levelUpModel(entity, screen, refused),
     destroy() {
-      // a window gone while the realm answers (Escape, Tab, or its host's close) leaves the screen too, so the answer
-      // that comes after is said on the HUD's line and the level stays owed until it says otherwise
-      if (!dead && screen?.asking) screen.input?.('back');
+      // a window gone while the realm answers, or before its late answer (Escape, Tab, or its host's close), leaves the
+      // screen too, so that answer is said on the HUD's line and the level stays owed until it says otherwise
+      if (!dead && leavesRefused(screen)) screen.input?.('back');
       dead = true;
       if (groundTimer) clearInterval(groundTimer);
       groundTimer = null;

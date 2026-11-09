@@ -8,7 +8,7 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX, ACT_NOT_KEPT } from '../net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN } from '../net/realm/actKinds.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -25,16 +25,14 @@ export const HOME_ANSWER_MS = 15_000;
 /** How long the page waits for the home's answer to a realm act once its frame is on the way with nothing ahead of it:
  *  the judge's own wait, and the way there and back. */
 export const ACT_ANSWER_MS = 8_000;
-/** The bound on an act's whole wait, from its ask: the checkpoint's parts ahead of it, then its own answer. */
+/** The bound on one ask's wait, from its ask: the checkpoint's parts ahead of it, then its own answer. The same bound
+ *  holds an act behind the one before it. */
 export const ACT_WAIT_MAX_MS = HOME_ANSWER_MS + ACT_ANSWER_MS;
-/** How long the next act waits for the late answer of one that timed out, so its checkpoint reads what that paid. */
-export const ACT_LATE_MS = HOME_ANSWER_MS;
 /** An act the home did not keep is asked again this many times at most, the first after about ACT_RETRY_MS, each
- *  wait twice the last: a few asks a minute, well under ACTS_PER_MINUTE. */
+ *  wait twice the last: a few asks a minute, well under ACTS_PER_MINUTE. An act that timed out asks the home whether
+ *  it kept it (`last`) on the same backoff, up to HOME_AGAIN_MAX_MS apart. */
 export const ACT_RETRIES = 3;
 export const ACT_RETRY_MS = 1_000;
-/** Acts that timed out whose late answer the page still takes: a page that never hears back keeps the newest. */
-const ACT_LATE_KEPT = 4;
 /** After its socket drops, the page says hello again after about this long, doubling to HOME_AGAIN_MAX_MS. The home
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
@@ -339,9 +337,9 @@ export function createHomeSession({
   const actsOut = new Set();
   /** @type {Promise<unknown>} the last act asked, its page's half and its late answer: the home judges one at a time */
   let actTail = Promise.resolve();
-  /** @type {Map<number, { run: (f: any) => void, end: () => void }>} acts that timed out, by number, whose late `did`
-   *  still runs the page's half */
-  const lateActs = new Map();
+  /** @type {{ n: number, run: (f: any) => void, end: () => void } | null} the act that timed out, until the home says
+   *  whether it kept it: its late `did` runs the page's half, and no act goes meanwhile */
+  let unresolved = null;
   /** the checkpoint the home last said it holds */
   let stamp = known;
   /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
@@ -418,8 +416,7 @@ export function createHomeSession({
     lost = error;
     for (const w of [...waits]) w.settle(null);
     // no late answer comes to a session that ended
-    for (const e of [...lateActs.values()]) e.end();
-    lateActs.clear();
+    unresolved?.end();
     // the home keeps the character its 30 s and commits what it holds; this page sends nothing more
     const l = link;
     link = null;
@@ -496,7 +493,7 @@ export function createHomeSession({
       stuck = f.why;
       markMissed();
       toldAnswered();
-    } else if (f.t === 'did' && ownDid(f)) lateActs.get(f.n)?.run(f);
+    } else if (f.t === 'did' && ownDid(f) && unresolved?.n === f.n) unresolved.run(f);
     for (const w of [...waits]) if (w.pred(f)) w.settle(f);
   };
   const attach = (/** @type {any} */ l) => {
@@ -551,8 +548,8 @@ export function createHomeSession({
     stamp = s;
     againMs = HOME_AGAIN_MS;
     attach(h.link);
-    // an act that timed out may have landed while the socket was away: the home says its last `did` again
-    if (lateActs.size) h.link.send({ t: 'last', m: mark });
+    // an act that timed out may have landed while the socket was away: the home says whether it kept it
+    askLast();
     // the home lets no hello in while its lease is lent, so this one finds the lease back and the record read again
     if (giving) { const g = giving; giving = null; onFrame({ t: 'back', n: g.n, seq: h.seq }); }
     // a home that holds less than this page last heard (its commit refused, then let go) is sent the newest save
@@ -711,33 +708,50 @@ export function createHomeSession({
     return { r: { ok: false, why: 'timeout' }, late: frame.n };
   }
 
-  /** An act asked until the home keeps or refuses it: an answer that says it was not kept (ACT_NOT_KEPT), or a frame
-   *  that never went, is asked again after a backoff, ACT_RETRIES times at most. A timeout is never asked again: the
-   *  act may have landed, and its late `did` says so. @param {string} k @param {any} a */
+  /** An act asked until the home keeps or refuses it: a frame that never went, or an answer that can change by the
+   *  next ask (ACT_ASK_AGAIN), is asked again after a backoff, ACT_RETRIES times at most. A timeout is never asked
+   *  again: the act may have landed, and its late `did` says so. @param {string} k @param {any} a */
   async function askKept(k, a) {
     for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
       const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark });
-      const again = got.r.why === 'offline' || ACT_NOT_KEPT.includes(got.r.why);
+      const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
       if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;
       await new Promise((res) => { later(() => res(null), ms * (0.75 + rand() / 2)); });
     }
   }
 
-  /** An act that timed out: its late `did`, on this socket or said again after a reconnect, still runs `settle`. The
-   *  answer waits ACT_LATE_MS for it, so the next act's checkpoint reads what it paid.
-   *  @param {number} n @param {(r: any, late: boolean) => unknown} settle */
+  /** Asks the home whether it kept the act that timed out: it says the act's `did` again, or `unkept`, once the act
+   *  is past its judge. */
+  const askLast = () => { if (unresolved && link && lost !== 'left') link.send({ t: 'last', m: mark, n: unresolved.n }); };
+
+  /** An act that timed out, until the home says whether it kept it: its late `did` on this socket, or the answer to
+   *  `last` (asked now, after each hello and on a backoff), runs `settle`. Settles then, or as the session ends.
+   *  @param {number} n @param {(r: any, late: boolean) => unknown} settle @returns {Promise<void>} */
   const keepLate = (n, settle) => new Promise((resolve) => {
-    const stop = later(() => resolve(null), ACT_LATE_MS);
-    const end = () => { stop(); resolve(null); };
-    lateActs.set(n, {
-      end,
-      run: (f) => {
-        lateActs.delete(n);
-        try { settle(didAnswer(f), true); } catch (e) { console.warn('[realm] a late act\'s answer failed', e); }
-        end();
+    let stopAsking = () => {};
+    const e = {
+      n,
+      end: () => { if (unresolved === e) unresolved = null; stopAsking(); resolve(); },
+      run: (/** @type {any} */ f) => {
+        if (unresolved !== e) return;
+        unresolved = null;
+        try { settle(didAnswer(f), true); } catch (err) { console.warn('[realm] a late act\'s answer failed', err); }
+        e.end();
       },
-    });
-    for (const [old, e] of lateActs) { if (lateActs.size <= ACT_LATE_KEPT) break; lateActs.delete(old); e.end(); }
+    };
+    unresolved = e;
+    const ask = (/** @type {number} */ ms) => {
+      askLast();
+      stopAsking = later(() => ask(Math.min(HOME_AGAIN_MAX_MS, ms * 2)), ms * (0.75 + rand() / 2));
+    };
+    ask(ACT_RETRY_MS);
+  });
+
+  /** Whether `p` settles within `ms`. @param {Promise<unknown>} p @param {number} ms @returns {Promise<boolean>} */
+  const settlesWithin = (p, ms) => new Promise((resolve) => {
+    const stop = later(() => resolve(false), ms);
+    const done = () => { stop(); resolve(true); };
+    p.then(done, done);
   });
 
   /** @type {Promise<any> | null} the act under a lent lease, until the home has the lease back: a leave waits for it */
@@ -867,20 +881,25 @@ export function createHomeSession({
      * the judge reads it. Answers `settle(answer, false)`: the home's `did` as `{ ok: true, set }` or `{ ok: false, why }`,
      * `timeout` when it went and none came, `offline` when it could not go. One the home did not keep is asked again
      * (askKept). A late `did` runs `settle(answer, true)`. An act asked while another waits goes once that one is
-     * settled, its page's half run, so its checkpoint reads what the one before it paid.
+     * settled, its page's half run, so its checkpoint reads what the one before it paid. One that timed out holds it
+     * until the home says whether it kept it: past ACT_WAIT_MAX_MS this one is `unanswered`, and never sent.
      * @param {string} k @param {any} [a] @param {(r: any, late: boolean) => any} [settle] @returns {Promise<any>}
      */
     act(k, a = {}, settle = (r) => r) {
       const args = a ?? {};
       if (lost) return Promise.resolve(settle({ ok: false, why: 'offline' }, false));
       if (JSON.stringify({ t: 'do', n: actN + 1, k, a: args, m: mark }).length > ACT_FRAME_MAX) return Promise.resolve(settle({ ok: false, why: 'too-large' }, false));
+      const ahead = actTail;
       /** @type {Promise<unknown>} */
       let late = Promise.resolve();
-      const p = actTail.then(() => askKept(k, args)).then((got) => {
-        if (got.late != null) late = keepLate(got.late, settle);
-        return settle(got.r, false);
-      });
-      actTail = p.then(() => late, () => late);
+      const p = settlesWithin(ahead, ACT_WAIT_MAX_MS)
+        .then((clear) => (clear ? askKept(k, args) : { r: { ok: false, why: 'unanswered' }, late: null }))
+        .then((got) => {
+          if (got.late != null) late = keepLate(got.late, settle);
+          return settle(got.r, false);
+        });
+      // an act refused behind one not yet answered leaves that one ahead of the next
+      actTail = Promise.all([ahead, p.then(() => late, () => late)]);
       return p;
     },
     abandon(/** @type {string} */ error = 'unknown') { lose(error); },

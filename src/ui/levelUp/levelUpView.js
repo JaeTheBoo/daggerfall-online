@@ -574,8 +574,9 @@ export function ascend(screen) {
 }
 
 /** Online an act the realm refused, or has not answered yet, lets the player go: the window closes on Escape or Tab,
- *  and the level stays owed until the answer says otherwise (ui/charsheet.js LevelUpScreen._ask). */
-export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking;
+ *  and the level stays owed until the answer says otherwise (ui/charsheet.js LevelUpScreen._ask). So does the realm's
+ *  late answer the window shows. */
+export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking || screen?.result != null;
 
 /**
  * THE CROWN - name, level and race, which is Skyrim's top rail and
@@ -597,16 +598,18 @@ export function levelUpCrown(entity, screen) {
   // an arrow to a level that is not coming is the one lie this window
   // must not tell.
   const viewOnly = !!screen?.viewOnly;
+  // online, the level the realm's late answer took, and its health, as the window shows that answer
+  const took = screen?.took ?? null;
   return {
     name: e.name ?? t('levelup.crown.adventurer', 'Adventurer'),
     race: e.race ?? '',
     career: e.career?.name ?? '',
     lane,
     viewOnly,
-    from,
-    to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),
+    from: took ? took.from : from,
+    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),
     // online, the maximum health the level's seeded roll adds (ui/charsheet.js LevelUpScreen)
-    health: viewOnly ? null : (screen?.healthGain ?? null),
+    health: took ? took.health : viewOnly ? null : (screen?.healthGain ?? null),
   };
 }
 
@@ -849,8 +852,11 @@ export function levelUpFrame(entity, screen, refused = false) {
     // enhanced skin's OK button would refuse a classic level-up in
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
-    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask), or its asking line
-    refusal: screen?.asking ? actAskingText() : screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
+    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask), its asking line, or
+    // its late answer
+    refusal: screen?.asking ? actAskingText() : screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
+    // that late answer shown: the window's button closes it
+    answered: screen?.result != null,
     cornered: corneredHint(screen),
   };
 }
