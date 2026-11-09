@@ -292,9 +292,11 @@ tool measures each frame so moved, at every body a look may wear.
 
 The picture carries how much bigger than its record it is (`quad`, through the texture door to the upload). The
 renderer draws the billboard that much bigger and casts its shadow that big (`renderer.js` `_quadArt`, `drawnQuad`). A
-peer's weapon glow and body points are laid on it at that size (`peerForge.js`). The capsule, the anchor and every
-bound keep the record's size. Run the tool again when new strips land: `forge_canvas.test.js` FC6 fails while the table
-is stale.
+peer's weapon glow and body points are laid on it at that size (`peerForge.js`). The upload also records that size
+by the texture's key (`bounds.js` `setDrawnGrow`), and a batch's cull sphere reaches the picture as drawn
+(`batchReach`). So the host's cull, the shadow and air replays and the billboard pass answer alike, and no batch carries
+a field for it. The capsule and the anchor keep the record's size. Run the tool again when new strips land:
+`forge_canvas.test.js` FC6 fails while the table is stale.
 
 A composed frame also marks the pixels its weapon in hand wins (`composeFrame`'s `held`; `heldLayerOf` names the
 layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). The weapon glow

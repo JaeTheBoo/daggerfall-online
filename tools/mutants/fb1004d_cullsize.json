@@ -88,5 +88,32 @@
       "test/scenes/fb1004d_cullsize.test.js"
     ],
     "note": "a forge picture drawn taller than its record culled at the record's height - its head and raised weapon vanish at the screen's edge"
+  },
+  {
+    "name": "CULLSIZE-grown-never-written",
+    "file": "src/render/renderer.js",
+    "old": "    setDrawnGrow(key, tex && color32?.quad);",
+    "new": "",
+    "tests": [
+      "test/scenes/fb1004d_cullsize.test.js"
+    ]
+  },
+  {
+    "name": "CULLSIZE-grown-never-read",
+    "file": "src/render/bounds.js",
+    "old": "export function batchReach(b, grow = drawnGrowOf(b)) {",
+    "new": "export function batchReach(b, grow = null) {",
+    "tests": [
+      "test/scenes/fb1004d_cullsize.test.js"
+    ]
+  },
+  {
+    "name": "CULLSIZE-grown-kept-past-its-picture",
+    "file": "src/render/bounds.js",
+    "old": "  if (frames?.delete(frame)) grownCount--;\n  if (!size) return;",
+    "new": "  if (!size) return;",
+    "tests": [
+      "test/scenes/fb1004d_cullsize.test.js"
+    ]
   }
 ]

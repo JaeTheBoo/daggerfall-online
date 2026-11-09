@@ -29,8 +29,17 @@
   {
     "name": "FPFORGE-any-size-worn",
     "file": "src/combat/forgeFrames.js",
-    "old": "if (pic && palette && pic.width === width && pic.height === height)",
-    "new": "if (pic && palette)",
+    "old": "(pic) => { if (pic && palette && fits(pic)) row[frame] = snapForgeFrame(pic, palette); },",
+    "new": "(pic) => { if (pic && palette) row[frame] = snapForgeFrame(pic, palette); },",
+    "tests": [
+      "test/combat/forge_firstperson.test.js"
+    ]
+  },
+  {
+    "name": "FPFORGE-grown-frame-dropped",
+    "file": "src/combat/forgeFrames.js",
+    "old": "(pic.width === width && pic.height === height) || (!!grown && pic.width === grown[0] && pic.height === grown[1]);",
+    "new": "(pic.width === width && pic.height === height);",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]

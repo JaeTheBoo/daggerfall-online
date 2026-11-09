@@ -543,8 +543,17 @@ test('FP12 (ARENA2): each forged weapon wears the forge\'s frames, dyed as the c
     const art = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage, forgeImage });
     assert.equal(art.records.length, WEAPONS[spec.weapon].records ?? 7);
     const want = frameToColor32(snapForgeFrame(read(spec, R, 2), pal), pal, weaponDyeColor(WEAPON_MATERIALS.Iron));
-    assert.equal(art.records[R].frames[2], `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`);
-    assert.deepEqual(uploads.get(art.records[R].frames[2]).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
+    const forged = `fpw:forge:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`;
+    if (spec.records[R].grow) {
+      // a record's frames are one size (forgedRecord): a mod's frame keeps a grown record classic, Daggerfall's beside it
+      assert.equal(art.records[R].frames[2], `fpw:${spec.archive}:${WEAPON_MATERIALS.Iron}:${R}:2`, `${spec.archive}: the classic frame beside a mod's`);
+      const own = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Iron, null, { customImage: async () => null, forgeImage });
+      assert.equal(own.records[R].frames[2], forged);
+      assert.deepEqual(uploads.get(forged).colors, want.colors, `${spec.archive}: the forge's grown frame, snapped and dyed iron`);
+    } else {
+      assert.equal(art.records[R].frames[2], forged);
+      assert.deepEqual(uploads.get(forged).colors, want.colors, `${spec.archive}: the forge's frame, snapped and dyed iron`);
+    }
     assert.equal(art.records[R].frames[1], `fpw:${spec.archive}_${R}-1_Iron`, 'the mod\'s frame');
     assert.equal(uploads.get(art.records[R].frames[1]).colors, modded.data, 'the mod\'s pixels, over the forge\'s');
     const steel = await loadFpsWeaponArt(arena2Bytes, pal, renderer, type, WEAPON_MATERIALS.Steel, null, { customImage: async () => null, forgeImage: async () => null });

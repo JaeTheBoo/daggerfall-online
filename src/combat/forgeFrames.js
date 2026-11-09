@@ -79,15 +79,13 @@ export function snapForgeFrame(pic, palette) {
 }
 
 /**
- * The forge's frames of a weapon file, asked at once (`forged[record][frame]`): each snapped to palette indices, or null
- * where it has none or its picture is neither the size of `shape`'s frame nor the record's grown canvas
- * (`FORGE_GROWN`). A record's frames are all one size: where only some come at the grown canvas, those are dropped.
- * `ask` gives `metal`'s own frame where the forge made one, else the shared one - or, `exact`, its own alone (a layer
- * over another). `metal` may be one a record.
+ * The forge's frames of a weapon file, asked at once (`forged[record][frame]`), each snapped to palette indices: null
+ * where it has none, or its picture is neither `shape`'s frame's size nor the record's grown one (`FORGE_GROWN`).
+ * `ask` gives `metal`'s own frame (`metal` may be one a record) where the forge made one, else the shared one -
+ * or, `exact`, its own alone (a layer over another).
  * @param {string} file @param {any} palette @param {string | null | ((record: number) => string | null)} [metal]
  * @param {{ recordCount: number, getFrameCount(r: number): number, getSize(r: number): { width: number, height: number } }} shape
- * @param {(file: string, record: number, frame: number, metal?: string | null, how?: { exact?: boolean }) => Promise<any>} [ask]
- * @param {boolean} [exact] */
+ * @param {(file: string, record: number, frame: number, metal?: string | null, how?: { exact?: boolean }) => Promise<any>} [ask] @param {boolean} [exact] */
 export async function forgeBitmaps(file, shape, palette, ask = forgeWeaponPicture, metal = null, exact = false) {
   /** @type {Array<Array<{ width: number, height: number, data: Uint8Array } | null>>} */
   const out = [];
