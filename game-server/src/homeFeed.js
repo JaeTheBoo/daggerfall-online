@@ -1,17 +1,19 @@
 // The game server's feed to the characters' homes on the relay (server/src/characterHome.js gsEvDoor, src/net/gsEvLaw.js):
 // the loot its rooms grant, and the skill uses, kills and deaths of its seats (seatEvents.js). Each event takes this
 // server's producer id and its next sequence as it is pushed, and a home applies each sequence of a producer once, so
-// an event sent twice costs nothing. The engine is the grant feed's (grantFeed.js createFeed), its queue kept on disk
-// under GS_FEED_DIR. The producer id and the sequences are kept with the log's mark, a block of sequences at a time,
-// so a restart goes on past every sequence the last run could have handed out.
+// an event sent twice costs nothing. The engine keeps a lane for each character (laneFeed.js), its records kept on
+// disk under GS_FEED_DIR until their home has stored them. The producer id and the sequences are kept with the log's
+// mark, a block of sequences at a time, so a restart goes on past every sequence the last run could have handed out.
 import { sealGsEvs, gsEvValid, GS_EV_PATH, GS_EV_SIG_HEADER, GS_EV_BATCH_MAX, GS_EV_ITEM_MAX_BYTES, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf, GS_GRANT_AUDIENCE_LIVE } from '../../src/net/gsGrantLaw.js';
 import { importReceiptKey } from '../../src/net/gate/gateReceipt.js';
-import { createFeed } from './grantFeed.js';
+import { createLaneFeed } from './laneFeed.js';
 import { openFeedLog } from './feedLog.js';
 
 /** How many sequences one write of the log's mark keeps: a restart starts past the block it was in. */
 export const HOME_SEQ_BLOCK = 10_000;
+/** The most events waiting to go past those owed (laneFeed.js trim): 1.5k seats' events for a minute, and more. */
+export const HOME_FEED_QUEUE_MAX = 100_000;
 
 const { subtle: defaultSubtle } = globalThis.crypto;
 
@@ -23,9 +25,9 @@ export const lootEventOf = (/** @type {any} */ grant) => (grant && typeof grant 
 
 /**
  * The feed to the homes at `url` (the relay), signing with `key` for `audience` as the grant feed does. Answers the
- * feed (grantFeed.js createFeed) and its `producer`. `push(ev)` takes one event `{ ci, k, ... }` as the rooms make it;
- * one with no realm character is counted and sent nowhere.
- * @param {Parameters<typeof createFeed>[1]} options
+ * feed (laneFeed.js createLaneFeed) and its `producer`. `push(ev)` takes one event `{ ci, k, ... }` as the rooms make
+ * it; one with no realm character is counted and sent nowhere.
+ * @param {Parameters<typeof createLaneFeed>[1]} options
  */
 export function createHomeFeed(options) {
   const store = options.store ?? null;
@@ -59,7 +61,7 @@ export function createHomeFeed(options) {
     }
     return rec;
   };
-  /** @type {import('./grantFeed.js').FeedSpec} */
+  /** @type {import('./laneFeed.js').LaneSpec} */
   const spec = {
     name: 'home feed',
     far: 'the homes',
@@ -73,16 +75,10 @@ export function createHomeFeed(options) {
     valid: gsEvValid,
     seal: (recs, key, o) => sealGsEvs(recs, key, { ...o, producer }),
     wire,
-    counts: { applied: 0, unheld: 0 },
-    took(answer, { counts }) {
-      counts.applied += Number(answer?.applied) || 0;
-      counts.unheld += Number(answer?.unheld) || 0;
-      counts.bad += Number(answer?.bad) || 0;
-    },
-    report: (c, waiting) =>
-      `home feed: taken ${c.taken} sent ${c.sent} applied ${c.applied} unheld ${c.unheld} waiting ${waiting} dropped ${c.dropped + c.stale} bad ${c.bad + c.rejected} no character ${c.unseated}`,
+    report: (c, now) =>
+      `home feed: taken ${c.taken} sent ${c.sent} applied ${c.applied} unheld ${c.unheld} waiting ${now.waiting} held ${now.holding} failing ${now.failing} dropped ${c.dropped + c.stale} bad ${c.bad + c.rejected} no character ${c.unseated}`,
   };
-  return { ...createFeed(spec, options), producer };
+  return { ...createLaneFeed(spec, { ...options, queueMax: options.queueMax ?? HOME_FEED_QUEUE_MAX }), producer };
 }
 
 /**

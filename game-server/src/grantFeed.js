@@ -5,7 +5,7 @@
 // service finds stale is signed again at the service's time. With a feed log (feedLog.js) the queue is kept on disk
 // too, and a restart sends what the last run left. It runs on the main thread: room workers post their grants with
 // their frames, so one key signs and one stream fills each batch. With no key the feed is off: it says so once and
-// counts what it is handed. The same engine (createFeed) carries the homes' events (homeFeed.js).
+// counts what it is handed. The homes' events go by a lane for each character (laneFeed.js), with its constants.
 import { Buffer } from 'node:buffer';
 import { setInterval, clearInterval } from 'node:timers';
 import {

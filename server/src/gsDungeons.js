@@ -7,7 +7,7 @@
 // The welcome names the address, so a page without `?gs=` joins the game server all the same.
 import { gsAddressOf } from '../../src/net/gsAddress.js';
 import { foesFrameFull, isWorldRoom } from '../../src/net/wire.js';
-import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
+import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_TTL_S, GS_PASS_ASK_MS } from '../../src/net/gsPass.js';
 import { onlineSizeOfId } from '../../src/world/dungeonSizeDraw.js';
 
 /** A public dungeon's room, at any size or block, never an instance: the map id is its first group, the size's tag
@@ -117,4 +117,19 @@ export function gsWelcomeField(env, pass = null) {
   const address = gsFoesAddress(env);
   if (!address) return '';
   return `,"gs":${JSON.stringify(address)}${pass ? `,"${GS_PASS_FIELD}":${JSON.stringify(pass)}` : ''}`;
+}
+
+/**
+ * The answer to a page's ask for its pass again (`gp`): the pass sealed afresh from its socket's attachment `a`, for
+ * the account, character, room and relay id its hello proved, as the welcome sealed it (`frame`, null with none to
+ * give). The page asks when the game server names its seat nobody, or before its pass runs out. A socket is answered
+ * once in GS_PASS_ASK_MS, and `asked` keeps when each was last: an ask inside the wait is `early`, which no page sends.
+ * @param {any} env @param {any} a @param {WeakMap<object, number>} asked @param {object} ws @param {number} [nowMs]
+ * @returns {Promise<{ early: boolean, frame: string | null }>}
+ */
+export async function gsPassAgain(env, a, asked, ws, nowMs = Date.now()) {
+  if (nowMs - (asked.get(ws) ?? -Infinity) < GS_PASS_ASK_MS) return { early: true, frame: null };
+  asked.set(ws, nowMs);
+  const pass = await gsPassFor(env, { subject: a?.sub, ci: a?.ci ?? null }, a?.key, a?.id, Math.floor(nowMs / 1000));
+  return { early: false, frame: pass ? JSON.stringify({ t: 'gp', [GS_PASS_FIELD]: pass }) : null };
 }
