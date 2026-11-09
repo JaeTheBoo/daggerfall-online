@@ -6,7 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
-import { readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_HELD_FIELD, realmSaveWithHeld, readStranded, realmStrandedText } from '../../src/systems/realmSaves.js';
+import {
+  readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_HELD_FIELD, realmSaveWithHeld, readStranded,
+  realmStrandedText, realmRefusalText, createRealmSession as tabSession, sweepUnsent, REALM_RESTORED_TEXT,
+} from '../../src/systems/realmSaves.js';
 import {
   openHomeBoot, homeToken, homeBootSave, stampedText, stampIn, homeWord, claimsOf, newMark, mintHomeTokenInLine,
   HOME_STAMP_FIELD, HOME_ANSWER_MS, HOME_AGAIN_MS, HOME_AGAIN_MAX_MS, HOME_LINE_WAIT_MAX_MS, ACT_ANSWER_MS,
@@ -18,8 +21,9 @@ import { MINT_LINE_WAIT_MIN_MS, MINT_LINE_WAIT_MAX_MS, _resetBusyForTests } from
 import { BOOT_HOLD_MAX_MS } from '../../src/ui/loadingScreen.js';
 import { rollDoorLent } from '../../src/net/npcRollTracker.js';
 import {
-  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, bootWords, CHAR_HOME_PARAM,
+  charHomeOn, openRealmBoot, createRealmSession, createRollTracker, homeLineText, bootWords, CHAR_HOME_PARAM, bootThroughHome, realmRestoredText,
 } from '../../src/scenes/realmHomeHost.js';
+import { armUnloadGuard, unloadGuardArmed, unloadGuardWouldAsk, resetUnloadGuard } from '../../src/systems/unloadGuard.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
@@ -74,9 +78,10 @@ function clock() {
 
 /** A home on a fake relay. Each socket the page opens answers as the home does, a turn later; `hold` names the frames
  *  it leaves unanswered, `refuse` the word it answers a checkpoint with. */
-function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {string | null} */ (null) } = {}) {
+function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {string | null} */ (null), svc = /** @type {number | null} */ (null) } = {}) {
   const home = {
     text, seq, lease, door,
+    /** the sequence of the service's last move on the record, as the home's ready names it */ svc,
     /** @type {any[]} */ sockets: [],
     /** @type {any[]} */ got: [],
     /** @type {Set<string>} */ hold: new Set(),
@@ -131,7 +136,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       if (home.lent != null) { ws.say({ t: 'no', why: 'lent' }); ws.close(1013, 'lent'); return; }
       const again = home.again.shift();
       if (again) { ws.say({ t: 'no', why: again }); ws.close(1013, again); return; }
-      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null, ...(home.door ? { door: home.door } : {}) }, home.text)) ws.say(p);
+      for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null, ...(home.svc != null ? { svc: home.svc } : {}), ...(home.door ? { door: home.door } : {}) }, home.text)) ws.say(p);
     }
     else if (f.t === 'ck') {
       const t = ws.reader.take(f);
@@ -156,12 +161,17 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
   return home;
 }
 
-/** The account service as the page reaches it: the token's mint, and the realm's acts it records. */
+/** The account service as the page reaches it: the token's mint, and the realm's acts it records. A tab's save
+ *  lands, or is refused with `put`; `puts` answers the next ones first, each once. A join names `bytes` when set. */
 function fakeAccount({ rc = 1, ri = true, join = /** @type {string | null} */ (null) } = {}) {
   const acct = {
     rc,
     ri,
     join,
+    /** @type {string | null} */ put: null,
+    /** @type {Array<{ status: number, body: any }>} */ puts: [],
+    /** @type {number | null} */ bytes: null,
+    joinSeq: 3,
     /** @type {Array<{ path: string, body: any }>} */ asked: [],
     /** @param {string} url @param {any} init */
     fetch: async (url, init) => {
@@ -173,8 +183,13 @@ function fakeAccount({ rc = 1, ri = true, join = /** @type {string | null} */ (n
         const c = acct.rc === 1 ? { rc: 1, ci: body?.character } : body?.home === true && acct.ri ? { rc: 0, ri: body?.character } : { rc: 0 };
         return json({ token: tokOf(c), name: 'Ada', kind: 'guest' });
       }
+      if (init?.method === 'PUT' && path === `/v1/realm/${ID}/data`) {
+        const once = acct.puts.shift();
+        if (once) return json(once.body, once.status);
+        return acct.put ? json({ error: acct.put }, 409) : json({ seq: Number(init.headers['x-realm-seq']) });
+      }
       if (path === '/v1/realm/join' && acct.join) return json({ error: acct.join }, 409);
-      if (path === '/v1/realm/join') { acct.rc = 1; return json({ id: body.id, lease: 'J1', seq: 3, gzip: true, origin: 'device' }); }
+      if (path === '/v1/realm/join') { acct.rc = 1; return json({ id: body.id, lease: 'J1', seq: acct.joinSeq, gzip: true, origin: 'device', ...(acct.bytes ? { bytes: acct.bytes } : {}) }); }
       if (path === '/v1/realm/die') return json({ ok: true });
       if (path === '/v1/realm/raise') return json({ held: false });
       if (path === '/v1/realm/wed') return json({ wed: false });
@@ -283,23 +298,23 @@ test('a boot the home refuses says why: a token, another tab, no answer', async 
 
 test("the boot plays the device's copy only when it is newer than what the home holds", async () => {
   const storage = memStore();
-  const home = stampedText(saveOf({ level: 2 }), MARK, 3);
-  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 4 }), MARK, 4), { lease: MARK });
+  const home = stampedText(saveOf({ goldPieces: 2 }), MARK, 3);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 4 }), MARK, 4), { lease: MARK });
   const ahead = await homeBootSave({ storage, id: ID, seq: 5, text: home });
   assert.equal(ahead.restored, true);
-  assert.equal(ahead.snap.level, 4);
-  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 3 }), MARK, 3), { lease: MARK });
+  assert.equal(ahead.snap.goldPieces, 4);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 3 }), MARK, 3), { lease: MARK });
   const held = await homeBootSave({ storage, id: ID, seq: 5, text: home });
-  assert.equal(held.snap.level, 2);
+  assert.equal(held.snap.goldPieces, 2);
   assert.equal(readUnsent(storage, ID), null, 'a copy the home holds already is forgotten');
-  keepUnsent(storage, ID, 5, saveOf({ level: 6 }), { lease: 'L0' });
-  const plain = await homeBootSave({ storage, id: ID, seq: 5, text: saveOf({ level: 2 }) });
+  keepUnsent(storage, ID, 5, saveOf({ goldPieces: 6 }), { lease: 'L0' });
+  const plain = await homeBootSave({ storage, id: ID, seq: 5, text: saveOf({ goldPieces: 2 }) });
   assert.equal(plain.restored, true, 'a home save never stamped: the copy plays while the record is where it left it');
-  assert.equal(plain.snap.level, 6);
-  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 9 }), MARK, 8), { lease: MARK });
-  const another = await homeBootSave({ storage, id: ID, seq: 5, text: stampedText(saveOf({ level: 2 }), OTHER, 1) });
+  assert.equal(plain.snap.goldPieces, 6);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 9 }), MARK, 8), { lease: MARK });
+  const another = await homeBootSave({ storage, id: ID, seq: 5, text: stampedText(saveOf({ goldPieces: 2 }), OTHER, 1) });
   assert.notEqual(another.restored, true, "another page's save on the home: this copy is behind it");
-  assert.equal(another.snap.level, 2);
+  assert.equal(another.snap.goldPieces, 2);
 });
 
 test('a checkpoint goes to the home in parts, stamped, and is answered once the home keeps it', async () => {
@@ -512,7 +527,8 @@ test('a lend the home refuses is that word; one never answered is given back whe
 test("an act whose socket drops finds the lease back on the first hello the home lets in", async () => {
   const { home, s, clk, lost } = await booted();
   home.hold.add('acted');
-  const p = s.transact(async (/** @type {any} */ at) => { home.seq = at.seq + 2; return { ok: true, seq: at.seq + 2 }; });
+  // the act is a service move: the home's next ready names it, and it is this page's own
+  const p = s.transact(async (/** @type {any} */ at) => { home.seq = home.svc = at.seq + 2; return { ok: true, seq: at.seq + 2 }; });
   await flush();
   home.last().drop(1006);
   await clk.run(HOME_AGAIN_MS);
@@ -666,46 +682,356 @@ test("the page's switch unset: the join first, and the home when the service ref
   assert.equal(home.sockets.length, 2, "any other refusal is the join's own word");
 });
 
-test("a device's copy newer than the home's save says what it changes; where the homes' door refuses, one that changes values is set aside", async () => {
+test("a copy that continues the home's save plays, with the home's server fields over it, and says what it changes", async () => {
   const storage = memStore();
-  const held = stampedText(saveOf(), MARK, 3);
-  const richer = () => keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 99 }), MARK, 4), { lease: MARK });
-  richer();
-  const measured = await homeBootSave({ storage, id: ID, seq: 5, text: held, door: 'measure' });
-  assert.equal(measured.restored, true);
-  assert.equal(measured.snap.goldPieces, 99, 'measure: the copy plays');
-  assert.deepEqual(measured.copy, { g: ['gold'], kept: true });
-  richer();
-  const refused = await homeBootSave({ storage, id: ID, seq: 5, text: held, door: 'refuse' });
-  assert.equal(refused.restored, undefined);
-  assert.equal(refused.snap.goldPieces, 10, "refuse: the home's save plays");
-  assert.equal(refused.stranded, 'home');
-  assert.deepEqual(refused.copy, { g: ['gold'], kept: false });
-  assert.equal(readUnsent(storage, ID), null, 'the copy is off the unsent keys');
-  assert.ok(readStranded(storage, ID), 'and set aside, for the Online door to recover');
-  keepUnsent(storage, ID, 5, stampedText(saveOf({ place: 'Daggerfall' }), MARK, 5), { lease: MARK });
-  const plain = await homeBootSave({ storage, id: ID, seq: 5, text: held, door: 'refuse' });
-  assert.equal(plain.restored, true, 'a copy that changes no value plays');
-  assert.deepEqual(plain.copy, { g: [], kept: true });
-  assert.match(realmStrandedText('home'), /does not accept it/);
-  assert.match(realmStrandedText(true), /played somewhere else/);
+  const held = stampedText(saveOf({ race: 'Breton' }), MARK, 3);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 99, race: 'Argonian' }), MARK, 4), { lease: MARK });
+  const later = await homeBootSave({ storage, id: ID, seq: 5, text: held });
+  assert.equal(later.restored, true, "a later save of the page that stamped the home's");
+  assert.equal(later.missed, false, 'an ordinary close: it plays without a word');
+  assert.equal(later.snap.goldPieces, 99);
+  assert.equal(later.snap.race, 'Breton', "a server field keeps the home's value");
+  assert.ok(!(HOME_STAMP_FIELD in later.snap), "the copy's stamp was its old page's");
+  assert.deepEqual(JSON.parse(later.text), later.snap, 'the text the session sends first');
+  assert.deepEqual(later.copy, { g: ['gold'] });
+  assert.ok(readUnsent(storage, ID), 'the copy stays until the home holds it');
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ goldPieces: 7 }), OTHER, 1), { lease: OTHER, base: `${MARK}.3` });
+  const first = await homeBootSave({ storage, id: ID, seq: 5, text: held });
+  assert.equal(first.restored, true, 'a page none of whose checkpoints reached the home: built on the very save it holds');
+  assert.equal(first.snap.goldPieces, 7);
+  keepUnsent(storage, ID, 5, saveOf({ goldPieces: 8 }), { lease: 'J1', base: `${MARK}.3` });
+  const tab = await homeBootSave({ storage, id: ID, seq: 5, text: held });
+  assert.equal(tab.restored, true, "a tab's copy, never stamped, built on the home's save at the record's own sequence");
+  assert.equal(tab.snap.goldPieces, 8);
+  keepUnsent(storage, ID, 5, saveOf({ goldPieces: 9 }), { lease: 'J1' });
+  const plain = await homeBootSave({ storage, id: ID, seq: 5, text: saveOf() });
+  assert.equal(plain.restored, true, 'a home save never stamped: the copy plays while the record is where it left it');
+  assert.equal(plain.snap.goldPieces, 9);
 });
 
-test("the boot tells the home what a newer copy changed, and a copy the door set aside is said as the door's", async () => {
+test("a copy the home holds is forgotten; one built on a save another page replaced never plays, and is set aside when missed", async () => {
   const storage = memStore();
-  keepUnsent(storage, ID, 3, saveOf({ goldPieces: 500 }), { lease: MARK });
+  const home = stampedText(saveOf({ level: 5 }), MARK, 6);
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 3 }), MARK, 4), { lease: MARK, missed: true });
+  const older = await homeBootSave({ storage, id: ID, seq: 5, text: home });
+  assert.equal(older.restored, undefined, 'an older save of the page the home holds a later one of');
+  assert.equal(older.snap.level, 5);
+  assert.equal(readUnsent(storage, ID), null, 'forgotten');
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 5 }), MARK, 6), { lease: MARK, missed: true });
+  const same = await homeBootSave({ storage, id: ID, seq: 5, text: home });
+  assert.equal(same.restored, undefined, 'the very save the home holds: a page-hide checkpoint that reached it');
+  assert.equal(readUnsent(storage, ID), null, 'forgotten too');
+  keepUnsent(storage, ID, 5, stampedText(saveOf({ level: 9 }), MARK, 8), { lease: MARK, missed: true, base: `${MARK}.7` });
+  const other = await homeBootSave({ storage, id: ID, seq: 5, text: stampedText(saveOf({ level: 2 }), OTHER, 1) });
+  assert.equal(other.restored, undefined, "another page's save on the home since");
+  assert.equal(other.snap.level, 2);
+  assert.equal(other.stranded, true);
+  assert.equal(readUnsent(storage, ID), null);
+  assert.equal(JSON.parse(/** @type {string} */ (readStranded(storage, ID)?.text)).level, 9, 'set aside, for the Online door to recover');
+  keepUnsent(storage, ID, 4, stampedText(saveOf({ level: 9 }), OTHER, 2), { lease: OTHER, base: `${MARK}.6` });
+  const moved = await homeBootSave({ storage, id: ID, seq: 5, text: home });
+  assert.equal(moved.restored, undefined, "built on the home's save, but the record moved since");
+  assert.equal(readUnsent(storage, ID), null, 'never missed: dropped');
+  keepUnsent(storage, ID, 5, saveOf({ level: 9 }), { lease: 'J1', missed: true });
+  const fork = await homeBootSave({ storage, id: ID, seq: 5, text: home });
+  assert.equal(fork.restored, undefined, "a tab's copy where the home holds a save the tab never built on");
+  assert.equal(fork.snap.level, 5);
+  assert.equal(fork.stranded, true);
+  assert.match(realmStrandedText(), /played somewhere else/);
+});
+
+test("the boot plays a copy that continues the home's save under the door's refuse too, and sends it as its first checkpoint", async () => {
+  const storage = memStore();
+  keepUnsent(storage, ID, 3, saveOf({ goldPieces: 500 }), { lease: 'J1', missed: true });
   const home = fakeHome({ door: 'refuse' });
+  const { boot, s } = await booted({ home, storage });
+  assert.equal(boot.restored, true);
+  assert.equal(boot.missed, true);
+  assert.equal(boot.stranded, undefined);
+  assert.equal(boot.snap.goldPieces, 500);
+  assert.deepEqual(home.got.find((f) => f.t === 'copy'), { t: 'copy', g: ['gold'], kept: true });
+  await flush();
+  const cks = home.got.filter((f) => f.t === 'ck');
+  assert.deepEqual(cks.map((f) => [f.n, f.summary?.level]), [[1, 2]], 'the copy goes first, before the world asks anything');
+  assert.equal(JSON.parse(home.text).goldPieces, 500, 'the home holds it');
+  assert.deepEqual(stampIn(home.text), { mark: MARK, n: 1 }, 'stamped by this page');
+  assert.equal(readUnsent(storage, ID), null, 'the home took it: the copy goes');
+  assert.equal(s.busy, false);
+  const none = await booted({ home: fakeHome() });
+  await flush();
+  assert.deepEqual(none.home.got.map((f) => f.t), ['hello'], 'no copy: nothing goes before the world');
+});
+
+test("a page going sends its page-hide checkpoint at once, ahead of the bye, and keeps it on the device", async () => {
+  const { home, s, storage } = await booted();
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 12 })); });
+  home.hold.add('ck');
+  const left = s.leave({ keepalive: true });
+  const ws = home.last();
+  assert.deepEqual(ws.sent.map((f) => f.t), ['hello', 'ck', 'bye'], 'sent in the leave\'s own turn, the bye last');
+  assert.equal(ws.sent[1].n, 1);
+  assert.deepEqual(await left, { ok: true, data: { released: false } });
+  const kept = readUnsent(storage, ID);
+  assert.equal(JSON.parse(/** @type {string} */ (kept?.text)).level, 12, 'the device keeps it, for a send the page did not live to finish');
+  assert.deepEqual(stampIn(kept?.text), { mark: MARK, n: 1 });
+  home.hold.delete('ck');
+  await flush();
+  assert.equal(ws.sent.filter((f) => f.t === 'ck').length, 1, 'once');
+  // the socket already down: nothing can go, and the copy is all there is
+  const down = await booted();
+  down.home.last().drop();
+  await flush();
+  down.s.saveAsItGoes(() => { down.s.checkpoint(saveOf({ level: 13 })); });
+  assert.deepEqual(await down.s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  assert.equal(JSON.parse(/** @type {string} */ (readUnsent(down.storage, ID)?.text)).level, 13);
+  assert.equal(readUnsent(down.storage, ID)?.missed, true, 'never sent: marked, so no later boot drops it unsaid');
+  assert.ok(!down.home.got.some((f) => f.t === 'bye'));
+});
+
+test("a page going while a checkpoint is out: the newer goes before the bye, and the older's answer leaves the device's copy", async () => {
+  /** @type {string[]} */
+  const packing = [];
+  const { home, s, storage } = await booted({ o: { pack: (/** @type {string} */ t) => { packing.push(t); return new Promise(() => {}); } } });
+  home.hold.add('ck');
+  home.hold.add('bye');
+  const out = s.checkpoint(saveOf({ level: 4 }));
+  await flush();
+  const big = saveOf({ level: 5, notes: 'z'.repeat(REALM_UNSENT_PACK_OVER) });
+  s.saveAsItGoes(() => { s.checkpoint(big); });
+  s.leave({ keepalive: true });
+  const ws = home.last();
+  assert.deepEqual(ws.sent.filter((f) => f.t !== 'hello').map((f) => f.t).slice(-1), ['bye']);
+  assert.deepEqual([...new Set(ws.sent.filter((f) => f.t === 'ck').map((f) => f.n))], [1, 2]);
+  assert.equal(JSON.parse(/** @type {string} */ (readUnsent(storage, ID)?.text)).level, 5, 'the page going wrote the newest as it stands');
+  ws.say({ t: 'ckd', n: 1 });
+  await flush();
+  assert.equal((await out).ok, true);
+  assert.equal(JSON.parse(/** @type {string} */ (readUnsent(storage, ID)?.text)).level, 5, "the older's answer leaves the newer copy on the device");
+  assert.deepEqual(packing, [], 'nothing left to a packing the page will not live to finish');
+});
+
+test("a page none of whose checkpoints reached the home: its copy names the save it builds on, and the next boot plays it", async () => {
+  const home = fakeHome({ text: stampedText(saveOf(), OTHER, 4) });
+  const { s, storage } = await booted({ home });
+  home.hold.add('ck');
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ goldPieces: 14 })); });
+  await s.leave({ keepalive: true });
+  const kept = readUnsent(storage, ID);
+  assert.deepEqual([kept?.seq, kept?.base], [home.seq, `${OTHER}.4`], "the stamp of the home's save, as the page heard it");
+  const next = await homeBootSave({ storage, id: ID, seq: home.seq, text: home.text });
+  assert.equal(next.restored, true, 'the home still holds the save the copy builds on');
+  assert.equal(next.snap.goldPieces, 14);
+});
+
+test("a join's save the homes' door refuses keeps its copy, ends quietly, and the boot through the home lands it", async () => {
+  const storage = memStore();
+  const acct = fakeAccount();
+  acct.put = 'home';
+  /** @type {string[]} */
+  const lost = [];
+  /** @type {string[]} */
+  const toHome = [];
+  const tab = createRealmSession({ io: ioOf(acct, storage), id: ID, lease: 'J1', seq: 3, gzip: false, onLost: (/** @type {string} */ w) => lost.push(w) }, { toHome: (/** @type {string} */ id) => toHome.push(id) });
+  assert.deepEqual(await tab.checkpoint(saveOf({ goldPieces: 6 })), { ok: false, error: 'home' });
+  assert.deepEqual(toHome, [ID], 'the page boots again through the home');
+  assert.deepEqual(lost, [], 'quietly: no refusal at the door');
+  const kept = readUnsent(storage, ID);
+  assert.deepEqual([kept?.seq, kept?.missed, JSON.parse(/** @type {string} */ (kept?.text)).goldPieces], [3, true, 6], "kept at the record's own sequence");
+  assert.match(realmRefusalText('home'), /saves this character on its server/);
+  const home = fakeHome({ seq: 3 });
   const { boot } = await booted({ home, storage });
-  assert.equal(boot.stranded, 'home');
-  assert.equal(boot.restored, undefined);
-  assert.equal(boot.snap.goldPieces, 10);
-  assert.deepEqual(home.got.find((f) => f.t === 'copy'), { t: 'copy', g: ['gold'], kept: false });
-  const plain = memStore();
-  keepUnsent(plain, ID, 3, saveOf({ goldPieces: 500 }), { lease: MARK });
-  const measured = fakeHome();
-  const b2 = await booted({ home: measured, storage: plain });
-  assert.equal(b2.boot.restored, true, 'no door said: the copy plays');
-  assert.deepEqual(measured.got.find((f) => f.t === 'copy'), { t: 'copy', g: ['gold'], kept: true });
+  assert.equal(boot.restored, true);
+  assert.equal(boot.snap.goldPieces, 6);
+  await flush();
+  assert.equal(JSON.parse(home.text).goldPieces, 6, 'the home holds it');
+  assert.equal(readUnsent(storage, ID), null);
+  const other = fakeAccount();
+  other.put = 'lease';
+  const elsewhere = createRealmSession({ io: ioOf(other), id: ID, lease: 'J2', seq: 3, gzip: false, onLost: (/** @type {string} */ w) => lost.push(w) }, { toHome: (/** @type {string} */ id) => toHome.push(id) });
+  await elsewhere.checkpoint(saveOf());
+  assert.deepEqual([lost, toHome], [['lease'], [ID]], "any other loss is the world's");
+});
+
+test("a tab's copy names the home's save it builds on until a put of its own lands, and a refusal sending it home writes it at once", async () => {
+  const tabOf = (/** @type {any} */ acct, /** @type {any} */ storage, o = {}) =>
+    tabSession({ io: ioOf(acct, storage), id: ID, lease: 'J1', seq: 3, base: `${MARK}.2`, later: clock().later, hidden: () => false, watchHidden: () => {}, ...o });
+  const refused = { acct: fakeAccount(), storage: memStore() };
+  refused.acct.put = 'home';
+  await tabOf(refused.acct, refused.storage).checkpoint(saveOf({ level: 6 }));
+  assert.deepEqual([readUnsent(refused.storage, ID)?.seq, readUnsent(refused.storage, ID)?.base], [3, `${MARK}.2`], "refused at once: the copy builds on the home's save");
+  const landed = { acct: fakeAccount(), storage: memStore() };
+  const tab = tabOf(landed.acct, landed.storage);
+  assert.equal((await tab.checkpoint(saveOf({ level: 6 }))).ok, true);
+  landed.acct.put = 'home';
+  await tab.checkpoint(saveOf({ level: 7 }));
+  assert.deepEqual([readUnsent(landed.storage, ID)?.seq, readUnsent(landed.storage, ID)?.base], [4, undefined], "its own put landed: the copy builds on the tab's save");
+  const big = { acct: fakeAccount(), storage: memStore() };
+  big.acct.put = 'home';
+  const text = saveOf({ level: 8, notes: 'z'.repeat(REALM_UNSENT_PACK_OVER) });
+  await tabOf(big.acct, big.storage, { pack: () => new Promise(() => {}) }).checkpoint(text);
+  assert.equal(readUnsent(big.storage, ID)?.text, text, 'the page reloads next: no packing it will not live to finish');
+});
+
+test('the page boots again through the home: the same character, the switch on, the relay kept, and no "Leave site?"', () => {
+  /** @type {string[]} */
+  const went = [];
+  const at = { pathname: '/play/', search: `?${CHAR_HOME_PARAM}=0&server=${RELAY}&online=1&load=1&realm=rold&loadkey=k1`, replace: (/** @type {string} */ u) => { went.push(u); } };
+  armUnloadGuard(() => true, { addEventListener: () => {} });
+  assert.equal(unloadGuardWouldAsk(), true);
+  bootThroughHome(ID, { location: /** @type {any} */ (at), tab: memStore() });
+  assert.equal(unloadGuardArmed(), false, 'the game itself navigates: the browser asks nothing, and the reload goes');
+  resetUnloadGuard();
+  assert.equal(went.length, 1);
+  assert.ok(went[0].startsWith('/play/?'));
+  const p = new URLSearchParams(went[0].slice('/play/'.length));
+  assert.deepEqual([p.get(CHAR_HOME_PARAM), p.get('realm'), p.get('server'), p.get('loadkey')], ['1', ID, RELAY, null]);
+});
+
+test("a copy older than the service's last move never plays: set aside when missed, else dropped; one kept after it plays", async () => {
+  const storage = memStore();
+  const home = stampedText(saveOf({ level: 2 }), MARK, 3);
+  const copy = () => stampedText(saveOf({ level: 4 }), MARK, 4);
+  keepUnsent(storage, ID, 5, copy(), { lease: MARK, missed: true });
+  const seized = await homeBootSave({ storage, id: ID, seq: 6, svc: 6, text: home });
+  assert.equal(seized.restored, undefined, "a seizure keeps the page's stamp: only the move's sequence tells");
+  assert.equal(seized.stranded, true);
+  assert.equal(JSON.parse(/** @type {string} */ (readStranded(storage, ID)?.text)).level, 4, 'set aside, for the Online door');
+  keepUnsent(storage, ID, 5, copy(), { lease: MARK });
+  const quiet = await homeBootSave({ storage, id: ID, seq: 6, svc: 6, text: home });
+  assert.deepEqual([quiet.restored, quiet.stranded, readUnsent(storage, ID)], [undefined, undefined, null], 'never refused: dropped');
+  keepUnsent(storage, ID, 5, copy(), { lease: MARK });
+  const after = await homeBootSave({ storage, id: ID, seq: 6, svc: 5, text: home });
+  assert.equal(after.restored, true, "a move the page heard of, as its own act's: the copy came after it");
+  keepUnsent(storage, ID, 5, copy(), { lease: MARK });
+  const none = await homeBootSave({ storage, id: ID, seq: 6, svc: null, text: home });
+  assert.equal(none.restored, true, 'no move named');
+  // through the boot: the home's ready names the move
+  const kept = memStore();
+  keepUnsent(kept, ID, 3, stampedText(saveOf({ level: 4 }), OTHER, 4), { lease: OTHER, missed: true });
+  const { boot } = await booted({ home: fakeHome({ text: stampedText(saveOf(), OTHER, 3), seq: 4, svc: 4 }), storage: kept });
+  assert.deepEqual([boot.restored, boot.stranded, boot.snap.level], [undefined, true, 2]);
+});
+
+test("a hello again ends the session when the service moved the record past all this page heard", async () => {
+  {
+    const { home, s, clk, lost } = await booted();
+    assert.equal((await s.checkpoint(saveOf({ level: 3 }))).ok, true);
+    home.last().drop(1006);
+    // a seizure while the page was away: the record one on, the page's own stamp kept
+    home.seq = 4;
+    home.svc = 4;
+    await clk.run(HOME_AGAIN_MS);
+    assert.deepEqual(lost, ['seq']);
+    assert.equal(home.last().closed?.reason, 'moved');
+  }
+  {
+    const { home, s, clk, lost } = await booted({ home: fakeHome({ svc: 3 }) });
+    home.last().drop(1006);
+    await clk.run(HOME_AGAIN_MS);
+    assert.deepEqual(lost, [], 'a move this page booted on');
+    assert.equal(s.lost, null);
+  }
+});
+
+test("a page going whose save the home holds already says bye alone; one with a checkpoint still out sends its own", async () => {
+  const { home, s, storage } = await booted();
+  assert.equal((await s.checkpoint(saveOf({ level: 3 }))).ok, true);
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 3 })); });
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  assert.deepEqual(home.last().sent.map((f) => f.t), ['hello', 'ck', 'bye'], 'no checkpoint for the home to commit again');
+  assert.equal(readUnsent(storage, ID), null, 'and nothing on the device: the home holds it');
+  const out = await booted();
+  assert.equal((await out.s.checkpoint(saveOf({ level: 3 }))).ok, true);
+  out.home.hold.add('ck');
+  void out.s.checkpoint(saveOf({ level: 4 }));
+  await flush();
+  out.s.saveAsItGoes(() => { out.s.checkpoint(saveOf({ level: 3 })); });
+  await out.s.leave({ keepalive: true });
+  assert.deepEqual(out.home.last().sent.filter((f) => f.t === 'ck').map((f) => f.n), [1, 2, 3]);
+});
+
+test("the Online door's sweep leaves a home page's copy for the boot, which reads whose save the record holds", () => {
+  const storage = memStore();
+  keepUnsent(storage, ID, 3, stampedText(saveOf({ level: 5 }), MARK, 2), { lease: MARK, base: `${MARK}.1` });
+  assert.equal(sweepUnsent(storage, [{ id: ID, seq: 4 }]), 0);
+  assert.ok(readUnsent(storage, ID), "kept: the record may hold this page's own earlier save");
+  keepUnsent(storage, ID, 3, saveOf({ level: 5 }), { lease: 'J1' });
+  assert.equal(sweepUnsent(storage, [{ id: ID, seq: 4 }]), 1, "a tab's copy behind the record goes, as before");
+  assert.equal(readUnsent(storage, ID), null);
+});
+
+test("a join that plays the device's copy hands its session the base the copy's record names", async () => {
+  const storage = memStore();
+  keepUnsent(storage, ID, 3, saveOf({ level: 6 }), { lease: 'J0', missed: true, base: `${MARK}.2` });
+  const acct = fakeAccount();
+  acct.bytes = 100;
+  const io = ioOf(acct, storage);
+  const joined = await openRealmBoot({ io, id: ID }, { params: new URLSearchParams(''), tab: memStore() });
+  assert.deepEqual([joined.ok, joined.restored], [true, true]);
+  acct.put = 'home';
+  /** @type {string[]} */
+  const toHome = [];
+  const tab = createRealmSession({ io, id: ID, lease: joined.lease, seq: joined.seq, gzip: false, onLost: () => {} }, { toHome: (/** @type {string} */ id) => toHome.push(id) });
+  await tab.checkpoint(saveOf({ level: 7 }));
+  assert.deepEqual(toHome, [ID]);
+  assert.equal(readUnsent(storage, ID)?.base, `${MARK}.2`, "the home's save the copy built on, which its own text does not name");
+});
+
+test("a tab's copy leaves the home's base once the record holds the tab's own put: one adopted, or a rejoin one on", async () => {
+  const tabOf = (/** @type {any} */ acct, /** @type {any} */ storage) =>
+    tabSession({ io: ioOf(acct, storage), id: ID, lease: 'J1', seq: 3, base: `${MARK}.2`, later: clock().later, hidden: () => false, watchHidden: () => {} });
+  const adopt = { acct: fakeAccount(), storage: memStore() };
+  adopt.acct.puts.push({ status: 503, body: { error: 'server' } }, { status: 409, body: { error: 'seq', seq: 4 } }, { status: 409, body: { error: 'home' } });
+  const a = tabOf(adopt.acct, adopt.storage);
+  await a.checkpoint(saveOf({ level: 6 }));
+  assert.equal(readUnsent(adopt.storage, ID)?.base, `${MARK}.2`, "its answer lost: still the home's save");
+  await a.checkpoint(saveOf({ level: 7 }));
+  assert.deepEqual([readUnsent(adopt.storage, ID)?.seq, readUnsent(adopt.storage, ID)?.base], [4, undefined], 'the put had landed: adopted');
+  const back = { acct: fakeAccount(), storage: memStore() };
+  back.acct.puts.push({ status: 503, body: { error: 'server' } });
+  const b = tabOf(back.acct, back.storage);
+  await b.checkpoint(saveOf({ level: 6 }));
+  await b.leave({ keepalive: true });
+  back.acct.joinSeq = 4;
+  assert.equal((await b.rejoin()).ok, true);
+  assert.deepEqual([readUnsent(back.storage, ID)?.seq, readUnsent(back.storage, ID)?.base], [4, undefined], "one on is the tab's own put");
+});
+
+test("the boot after the hand-off says the realm's own line, once; any other restore says the device kept the save", async () => {
+  const tab = memStore();
+  bootThroughHome(ID, { location: /** @type {any} */ ({ pathname: '/play/', search: '', replace: () => {} }), tab });
+  const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
+  const storage = memStore();
+  keepUnsent(storage, ID, 3, saveOf({ goldPieces: 500 }), { lease: 'J1', missed: true });
+  const first = fakeHome();
+  const handed = await openRealmBoot({ io: ioOf(fakeAccount(), storage), id: ID }, { params, WS: first.WS, tab });
+  assert.deepEqual([handed.restored, handed.missed, handed.handed], [true, true, true]);
+  assert.equal(realmRestoredText(handed), realmRefusalText('home'), 'the player never left: the game opened it again');
+  first.last().close();
+  keepUnsent(storage, ID, 3, saveOf({ goldPieces: 600 }), { lease: 'J1', missed: true });
+  const second = fakeHome();
+  const again = await openRealmBoot({ io: ioOf(fakeAccount(), storage), id: ID }, { params, WS: second.WS, tab });
+  assert.deepEqual([again.restored, again.handed], [true, undefined], 'the word is read once');
+  assert.equal(realmRestoredText(again), REALM_RESTORED_TEXT);
+  second.last().close();
+});
+
+test("a join's save refused 'home' as the page leaves: no boot again through the home, and the copy waits", async () => {
+  const storage = memStore();
+  const acct = fakeAccount();
+  acct.put = 'home';
+  /** @type {string[]} */
+  const lost = [];
+  /** @type {string[]} */
+  const toHome = [];
+  const tab = createRealmSession({ io: ioOf(acct, storage), id: ID, lease: 'J1', seq: 3, gzip: false, onLost: (/** @type {string} */ w) => lost.push(w) }, { toHome: (/** @type {string} */ id) => toHome.push(id) });
+  // the title's exit: the last checkpoint, then the leave, in one turn
+  const saved = tab.checkpoint(saveOf({ level: 6 }));
+  await tab.leave();
+  assert.deepEqual(await saved, { ok: false, error: 'home' });
+  assert.deepEqual([toHome, lost], [[], []], 'the page goes where it was going');
+  const kept = readUnsent(storage, ID);
+  assert.deepEqual([kept?.seq, kept?.missed, JSON.parse(/** @type {string} */ (kept?.text)).level], [3, true, 6], "kept for the character's next boot");
 });
 
 test("the world's session and Roll: the home's for a home's boot, the realm's for a join's", async () => {

@@ -307,7 +307,7 @@ group lists 64 differences at most.
 by character (`Hosting.md`, The homes' events). Under `measure`, every gain the server did not see is a difference: a
 quest's reward, outdoor loot, a skill the page tallied that the game server does not count. A digest is read group by
 group, against what the server can see today. Its last lines count the homes' door: the joins and saves made or
-refused around a home, and the device copies played or set aside (`Character-Home.md`, The homes' door).
+refused around a home, and the device copies played (`Character-Home.md`, The homes' door).
 
 ## The switches
 
@@ -318,7 +318,7 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   with `OWN_MODE` beneath it. `GS_JUDGE_KEY` and the `JUDGE` binding (`RELAY_JUDGE`) reach the judge. Without them a
   home refuses every act with `judge` and boots nothing.
 - The account service: `HOME_DOOR`, `refuse` unless it says `measure`, where homes run. It sets what may go around a home: a
-  tab's join and save, and a device's copy (`Character-Home.md`, The homes' door).
+  tab's join and save (`Character-Home.md`, The homes' door).
 - The judge: `GS_JUDGE_KEY` opens it on the game server, at `GS_JUDGE_PORT` with `GS_JUDGE_WORKERS` threads. The
   relay's `RELAY_JUDGE` (`relayConfig.mjs --judge`) binds `JUDGE` to it, and the relay's env file holds the same key.
   With no key there is no judge, and a relay with no address has no `JUDGE`.
@@ -359,7 +359,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   copy changes.
 - `server-account/src/vault.js` `homeDoorOf`, and `realm.js` `joinRealm` and `planCheckpoint` - the homes' door at the
   account service.
-- `src/systems/realmHome.js` `homeBootSave` - the door's rule for a device's copy at a home's boot.
+- `src/systems/realmHome.js` `homeBootSave` - which save a home's boot plays: the home's, or a device's copy that
+  continues it.
 - `src/net/gsEvLaw.js` - a batch of events and its signature: `sealGsEvs` on the game server, `openGsEvs` on the relay.
 - `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`; `gsRecDoor`
   and the home's `_record`.
@@ -396,7 +397,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `test/server/homedoor.test.js` - over the real service and vault: the door's modes, a tab's join and save logged
   and refused, a new character's first save, a home's commit under `refuse`, and the home's `ready` and `copy`.
 - `test/systems/realmHome.test.js` - among the page's home tests: the join refused `home` and the boot through the
-  home, and a device's copy played or set aside.
+  home, a tab's save refused `home` and the boot again, the page-hide checkpoint ahead of the `bye`, and a device's
+  copy played, forgotten or set aside, and one from before a service move never played.
 
 ## Departures
 

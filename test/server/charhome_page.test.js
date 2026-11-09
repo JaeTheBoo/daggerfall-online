@@ -6,10 +6,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
+import { seizeRealmRecord } from '../../server-account/src/realm.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_CLOSE, HOME_FLUSH_SOON_MS, HOME_LINGER_MS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { openHomeBoot, mintHomeToken, claimsOf, stampIn, HOME_AGAIN_MS } from '../../src/systems/realmHome.js';
-import { readUnsent } from '../../src/systems/realmSaves.js';
+import { readUnsent, readStranded, realmList, sweepUnsent, openRealmBoot as joinBoot, createRealmSession as tabSession } from '../../src/systems/realmSaves.js';
+import { openRealmBoot as hostBoot, createRealmSession as hostSession } from '../../src/scenes/realmHomeHost.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave, realmJoinAt, recordOf, seatRealm } from '../realmSeat.mjs';
 
@@ -95,12 +97,12 @@ function fakeState() {
   return st;
 }
 
-async function stood() {
+async function stood(/** @type {string | null} */ door = 'measure') {
   _resetVaultKey();
   _resetHomeKey();
   skew = 0;
   // these pins walk a tab's join, which the homes' door lets through only under measure
-  const S = await standService({ VAULT_KEY: KEY, HOME_DOOR: 'measure' });
+  const S = await standService({ VAULT_KEY: KEY, ...(door ? { HOME_DOOR: door } : {}) });
   const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   S.env.IDENTITY_PUBLIC_KEY = pub;
   const lines = new Map();
@@ -140,7 +142,7 @@ async function stood() {
     await p;
     await ticks();
   };
-  const row = (/** @type {string} */ id) => S.env.DB._raw.prepare('SELECT seq, lease, lease_epoch FROM realm_characters WHERE id = ?').get(id);
+  const row = (/** @type {string} */ id) => S.env.DB._raw.prepare('SELECT seq, lease, lease_epoch, svc_seq FROM realm_characters WHERE id = ?').get(id);
 
   /** The character's home, and the page's WebSocket to it: a frame each way a turn later, in order. */
   const homeFor = (/** @type {string} */ id) => {
@@ -211,14 +213,14 @@ async function stood() {
     const io = { fetch: (/** @type {string} */ u, /** @type {any} */ i) => worker.fetch(new Request(u, i), S.env), base: BASE, secret: who.secret, storage, player: who.id };
     return { ...who, io, storage };
   };
-  /** The page booted through the character's home, and its session. */
-  const boot = async (/** @type {any} */ p, at = homeFor(p.character), /** @type {any} */ minted = null) => {
+  /** The page booted through the character's home, and its session. `mark` names the page. */
+  const boot = async (/** @type {any} */ p, at = homeFor(p.character), /** @type {any} */ minted = null, mark = '0123456789abcdef') => {
     const clk = clock();
     /** @type {string[]} */
     const lost = [];
     // a token's claims differ only by their second, and the home takes each token once
     const mint = minted ?? ((/** @type {any} */ io, /** @type {string} */ id) => { skewBy(1000); return mintHomeToken(io, id); });
-    const b = await openHomeBoot({ io: p.io, id: p.character, relay: RELAY, WS: at.WS, later: clk.later, mint, mark: '0123456789abcdef' });
+    const b = await openHomeBoot({ io: p.io, id: p.character, relay: RELAY, WS: at.WS, later: clk.later, mint, mark });
     assert.equal(b.ok, true, JSON.stringify(b));
     const s = b.home({ onLost: (/** @type {string} */ w) => lost.push(w), hidden: () => false, watchHidden: () => {}, now: clk.now, rand: () => 0.5 });
     return { ...at, clk, b, s, lost };
@@ -440,4 +442,299 @@ test("the account takes another character: the home commits what waits, the page
   await clk.run(HOME_AGAIN_MS * 8);
   assert.equal(opened.length, 1, 'no hello again');
   assert.deepEqual((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric' })))), { ok: false, error: 'lease' });
+});
+
+const NEXT_PAGE = 'fedcba9876543210';
+
+test("a page closed sends its page-hide checkpoint ahead of the bye: the home commits it, and the next boot finds it there", async (t) => {
+  const { S, ring, player, boot, homeFor, signsHome } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  S.env.HOME_DOOR = 'refuse';
+  const at = homeFor(a.character);
+  const { home, s } = await boot(a, at);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true);
+  s.saveAsItGoes(() => { s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 75 }))); });
+  assert.deepEqual(await s.leave({ keepalive: true }), { ok: true, data: { released: false } });
+  await until(() => home.held?.linger != null);
+  await ring(home);
+  assert.equal(home.held, null, 'committed and let go');
+  assert.equal(recordOf(S.env, a.character).goldPieces, 75, "the page-hide checkpoint reached the home before the bye");
+  if (!(await signsHome(a))) return t.skip(NO_RI);
+  const again = await boot(a, at, null, NEXT_PAGE);
+  assert.equal(again.b.snap.goldPieces, 75);
+  assert.equal(again.b.restored, undefined, 'the home holds it, so the device forgets its copy');
+  assert.equal(readUnsent(a.storage, a.character), null);
+});
+
+test("a page whose last checkpoint never reached its home: the next boot plays the device's copy and lands it, the server's fields the home's", async (t) => {
+  const { S, ring, player, boot, homeFor, signsHome } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  S.env.HOME_DOOR = 'refuse';
+  const at = homeFor(a.character);
+  const { home, s, opened } = await boot(a, at);
+  assert.equal((await s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true);
+  opened.at(-1).drop();
+  await ticks();
+  s.saveAsItGoes(() => { s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 75, race: 'Khajiit' }))); });
+  await s.leave({ keepalive: true });
+  assert.equal(JSON.parse(/** @type {string} */ (readUnsent(a.storage, a.character)?.text)).goldPieces, 75, 'kept on the device');
+  skewBy(HOME_LINGER_MS);
+  await ring(home);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 60, 'the home committed what it had');
+  if (!(await signsHome(a))) return t.skip(NO_RI);
+  const again = await boot(a, at, null, NEXT_PAGE);
+  assert.equal(again.b.restored, true, 'it continues the home\'s save, so it plays');
+  assert.equal(again.b.missed, true);
+  assert.equal(again.b.snap.goldPieces, 75);
+  assert.equal(again.b.snap.race, undefined, "a server field the page wrote keeps the home's value");
+  await until(() => readUnsent(a.storage, a.character) == null);
+  assert.equal(readUnsent(a.storage, a.character), null, 'the home took it as the first checkpoint');
+  const held = JSON.parse(home.held.save);
+  assert.deepEqual([held.goldPieces, held.race, stampIn(home.held.save)?.mark], [75, undefined, NEXT_PAGE]);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 75);
+  assert.deepEqual(again.lost, []);
+});
+
+test("a tab's save the homes' door refuses keeps its copy, and the boot through the home lands it", async () => {
+  const { S, ring, row, player, boot, homeFor } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const joined = await joinBoot({ io: a.io, id: a.character });
+  assert.equal(joined.ok, true, JSON.stringify(joined));
+  const clk = clock();
+  /** @type {string[]} */
+  const lost = [];
+  const tab = tabSession({ io: a.io, id: a.character, lease: joined.lease, seq: joined.seq, onLost: (/** @type {string} */ w) => lost.push(w), later: clk.later, hidden: () => false, watchHidden: () => {}, now: clk.now });
+  assert.equal((await tab.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true, 'under measure a tab saves around the home');
+  S.env.HOME_DOOR = 'refuse';
+  assert.deepEqual(await tab.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 75 }))), { ok: false, error: 'home' });
+  assert.deepEqual(lost, ['home']);
+  const kept = readUnsent(a.storage, a.character);
+  assert.deepEqual([kept?.seq, kept?.missed], [row(a.character).seq, true], "kept at the record's own sequence");
+  const { home, b } = await boot(a, homeFor(a.character), null, NEXT_PAGE);
+  assert.equal(b.restored, true);
+  assert.equal(b.snap.goldPieces, 75);
+  await until(() => readUnsent(a.storage, a.character) == null);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 75, 'the home landed it');
+  assert.deepEqual(stampIn(JSON.stringify(recordOf(S.env, a.character)))?.mark, NEXT_PAGE);
+});
+
+test("a tab's copy built on the save a home stamped: the door refuses its put, and the boot through the home lands it", async () => {
+  const { S, ring, row, player, boot, homeFor } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const at = homeFor(a.character);
+  const first = await boot(a, at);
+  assert.equal((await first.s.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 60 })))).ok, true);
+  const left = first.s.leave();
+  await until(() => first.home.held?.linger != null);
+  await ring(first.home);
+  assert.equal((await left).ok, true);
+  const stamp = stampIn(JSON.stringify(recordOf(S.env, a.character)));
+  assert.equal(stamp?.mark, '0123456789abcdef', 'the record holds the save the home stamped');
+  const joined = await hostBoot({ io: a.io, id: a.character }, { params: new URLSearchParams('') });
+  assert.equal(joined.ok, true, JSON.stringify(joined));
+  const clk = clock();
+  /** @type {string[]} */
+  const lost = [];
+  /** @type {string[]} */
+  const toHome = [];
+  const tab = hostSession({ io: a.io, id: a.character, lease: joined.lease, seq: joined.seq, onLost: (/** @type {string} */ w) => lost.push(w), later: clk.later, hidden: () => false, watchHidden: () => {}, now: clk.now }, { toHome: (/** @type {string} */ id) => toHome.push(id) });
+  S.env.HOME_DOOR = 'refuse';
+  assert.deepEqual(await tab.checkpoint(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 75 }))), { ok: false, error: 'home' });
+  assert.deepEqual([lost, toHome], [[], [a.character]], 'the page boots again through the home');
+  const kept = readUnsent(a.storage, a.character);
+  assert.deepEqual([kept?.seq, kept?.base], [row(a.character).seq, `${stamp?.mark}.${stamp?.n}`], "the copy names the home's save it builds on");
+  const { home, b } = await boot(a, at, null, NEXT_PAGE);
+  assert.equal(b.restored, true, 'it continues the save the home holds');
+  assert.equal(b.snap.goldPieces, 75);
+  await until(() => readUnsent(a.storage, a.character) == null);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(home);
+  assert.equal(recordOf(S.env, a.character).goldPieces, 75, 'the home landed it');
+});
+
+/** A plain piece, with no ledger key, so a seizure's ledger has nothing to refuse. */
+const SWORD = { name: 'Longsword', group: 'Weapons', templateIndex: 120, material: 5, value: 100, weightInKg: 2, maxCondition: 1000, currentCondition: 1000 };
+const ARMED = (/** @type {any} */ o = {}) => JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD], ...o }));
+
+/** The service takes the pack and a tenth of the purse, as a killer's claim on a fall does: the record one sequence
+ *  on, its save's stamp as the page left it. */
+async function seize(/** @type {any} */ S, /** @type {any} */ a) {
+  const ctx = { db: S.env.DB, bucket: S.env.SAVES, rand: (/** @type {Uint8Array} */ b) => crypto.getRandomValues(b), nowS: Math.floor(Date.now() / 1000) };
+  const prep = await seizeRealmRecord(ctx, a.id, a.character, (/** @type {any} */ save) => { save.items = []; save.goldPieces -= 100; return null; }, { escrow: false });
+  assert.ok(!('error' in prep), JSON.stringify(prep));
+  await S.env.DB.batch(prep.steps);
+}
+
+for (const door of [null, 'refuse', 'measure']) {
+  test(`(door ${door ?? 'unset'}) a page's copy from before a seizure never plays over it: the next boot sets it aside`, async () => {
+    const { S, ring, row, homeFor, player, boot } = await stood(door);
+    const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD] }));
+    const at = homeFor(a.character);
+    const first = await boot(a, at);
+    assert.equal((await first.s.checkpoint(ARMED())).ok, true);
+    skewBy(HOME_FLUSH_SOON_MS);
+    await ring(at.home);
+    // the network goes: the next checkpoint waits on the device
+    at.last().drop();
+    await ticks();
+    assert.equal((await first.s.checkpoint(ARMED({ foragingWait: 1 }))).ok, false);
+    const kept = readUnsent(a.storage, a.character);
+    assert.equal(kept?.missed, true);
+    skewBy(HOME_LINGER_MS + 1000);
+    await ring(at.home);
+    assert.equal(row(a.character).lease, null, 'let go');
+    await seize(S, a);
+    assert.equal(stampIn(JSON.stringify(recordOf(S.env, a.character)))?.mark, '0123456789abcdef', "the seizure kept the page's stamp");
+    assert.ok(row(a.character).svc_seq > /** @type {number} */ (kept?.seq));
+    const next = await boot(a, at, null, NEXT_PAGE);
+    assert.equal(next.b.restored, undefined, "the copy is older than the service's move");
+    assert.equal(next.b.stranded, true, 'set aside, for the Online door to offer');
+    assert.ok(readStranded(a.storage, a.character));
+    assert.deepEqual([next.b.snap.items.length, next.b.snap.goldPieces], [0, 900]);
+    await ticks(60);
+    skewBy(HOME_FLUSH_SOON_MS + 1000);
+    await ring(at.home);
+    const after = recordOf(S.env, a.character);
+    assert.deepEqual([after.items.length, after.goldPieces], [0, 900], 'the record keeps what the service took');
+  });
+}
+
+test("a page that comes back after a seizure ends its session, and the record keeps what the service took", async () => {
+  const { S, ring, row, homeFor, player, boot } = await stood('refuse');
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD] }));
+  const at = homeFor(a.character);
+  const p = await boot(a, at);
+  assert.equal((await p.s.checkpoint(ARMED())).ok, true);
+  at.last().drop();
+  await ticks();
+  void p.s.checkpoint(ARMED({ foragingWait: 1 }));
+  await ticks();
+  skewBy(HOME_LINGER_MS + 1000);
+  await ring(at.home);
+  assert.equal(row(a.character).lease, null, 'let go');
+  await seize(S, a);
+  // the network comes back: the page says hello again on its own
+  skewBy(1000);
+  await p.clk.run(2_000);
+  await until(() => p.lost.length > 0);
+  assert.deepEqual(p.lost, ['seq'], 'the record moved on without this page');
+  skewBy(HOME_FLUSH_SOON_MS + 1000);
+  await ring(at.home);
+  const after = recordOf(S.env, a.character);
+  assert.deepEqual([after.items.length, after.goldPieces], [0, 900]);
+});
+
+test("a page's copy from before another browser's act never plays over it: the next boot sets it aside", async () => {
+  const { S, ring, row, homeFor, player, boot, sendLines } = await stood('refuse');
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD] }));
+  const at = homeFor(a.character);
+  const first = await boot(a, at);
+  assert.equal((await first.s.checkpoint(ARMED())).ok, true);
+  skewBy(HOME_FLUSH_SOON_MS);
+  await ring(at.home);
+  at.last().drop();
+  await ticks();
+  assert.equal((await first.s.checkpoint(ARMED({ foragingWait: 1 }))).ok, false);
+  const kept = readUnsent(a.storage, a.character);
+  assert.equal(kept?.missed, true);
+  skewBy(HOME_LINGER_MS + 1000);
+  await ring(at.home);
+  assert.equal(row(a.character).lease, null, 'let go');
+  // the player's other browser: its act moves the purse and the pack out, before any checkpoint of its own
+  const storage = memStore();
+  const b = await boot({ ...a, storage, io: { ...a.io, storage } }, at, null, NEXT_PAGE);
+  const act = b.s.transact(async (/** @type {any} */ lent) => {
+    const key = `act-${a.character}-${lent.seq + 1}`;
+    const bytes = new TextEncoder().encode(JSON.stringify({ ...recordOf(S.env, a.character), goldPieces: 0, items: [] }));
+    S.env.SAVES._map.set(key, bytes);
+    S.env.DB._raw.prepare('UPDATE realm_characters SET seq = ?, obj = ?, bytes = ?, svc_seq = ? WHERE id = ? AND lease = ?').run(lent.seq + 1, key, bytes.byteLength, lent.seq + 1, a.character, lent.lease);
+    return { ok: true, seq: lent.seq + 1 };
+  });
+  await sendLines();
+  assert.equal((await act).ok, true);
+  assert.equal(stampIn(JSON.stringify(recordOf(S.env, a.character)))?.mark, '0123456789abcdef', "the act kept the first page's stamp");
+  const left = b.s.leave();
+  await until(() => at.home.held?.linger != null);
+  await ring(at.home);
+  assert.equal((await left).ok, true);
+  const next = await boot(a, at, null, 'aaaaaaaaaaaaaaaa');
+  assert.equal(next.b.restored, undefined, "the copy is older than the other browser's act");
+  assert.equal(next.b.stranded, true, 'set aside, for the Online door to offer');
+  assert.deepEqual([next.b.snap.items.length, next.b.snap.goldPieces], [0, 0]);
+});
+
+/** A page closed as its network dies, after a checkpoint the home holds and has not committed: the page still sees
+ *  its socket open, so its copy is not marked, and letting go commits the home's earlier save. */
+async function closedAsTheNetworkDies(/** @type {any} */ stand, /** @type {any} */ a) {
+  const { ring, row, homeFor, boot } = stand;
+  const at = homeFor(a.character);
+  const { home, s } = await boot(a, at);
+  assert.equal((await s.checkpoint(ARMED({ foragingWait: 1 }))).ok, true, 'a checkpoint that moves only time');
+  const before = row(a.character).seq;
+  const sock = at.last();
+  sock.send = () => {};
+  s.saveAsItGoes(() => { s.checkpoint(ARMED({ goldPieces: 1075 })); });
+  await s.leave({ keepalive: true });
+  const kept = readUnsent(a.storage, a.character);
+  assert.deepEqual([kept?.seq, kept?.missed, typeof kept?.base], [before, false, 'string'], 'kept as the socket stood, unmarked');
+  sock.drop();
+  await ticks();
+  skewBy(HOME_LINGER_MS + 1000);
+  await ring(home);
+  assert.equal(row(a.character).seq, before + 1, 'letting go committed the save the home held');
+  return at;
+}
+
+test("a page closed as its network dies: the home commits its earlier save, the Online door's sweep keeps the copy, and the boot plays it", async () => {
+  const stand = await stood();
+  const a = await stand.player('Aldric', freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD] }));
+  const at = await closedAsTheNetworkDies(stand, a);
+  const listed = await realmList(a.io);
+  assert.equal(listed.characters.find((/** @type {any} */ c) => c.id === a.character)?.playing, false);
+  assert.equal(sweepUnsent(a.storage, listed.characters, a.io.player), 0, "the sweep leaves a home page's copy to the boot");
+  const next = await stand.boot(a, at, null, NEXT_PAGE);
+  assert.equal(next.b.restored, true, "the record holds this page's own earlier save");
+  assert.equal(next.b.missed, false, 'an ordinary close: said nothing of');
+  assert.equal(next.b.snap.goldPieces, 1075);
+});
+
+test("a copy the sweep keeps still never plays over a service move: the boot drops it, and the record keeps the move", async () => {
+  const stand = await stood();
+  const a = await stand.player('Aldric', freshSave({ name: 'Aldric', goldPieces: 1000, items: [SWORD] }));
+  const at = await closedAsTheNetworkDies(stand, a);
+  await seize(stand.S, a);
+  const listed = await realmList(a.io);
+  assert.equal(sweepUnsent(a.storage, listed.characters, a.io.player), 0);
+  const next = await stand.boot(a, at, null, NEXT_PAGE);
+  assert.deepEqual([next.b.restored, next.b.stranded], [undefined, undefined], 'never refused, so dropped, not set aside');
+  assert.equal(readUnsent(a.storage, a.character), null);
+  assert.deepEqual([next.b.snap.items.length, next.b.snap.goldPieces], [0, 900]);
+});
+
+test("the home's ready names the service's last move, read again when an act gives the lease back", async () => {
+  const { S, row, player, boot, sendLines } = await stood();
+  const a = await player('Aldric', freshSave({ name: 'Aldric', goldPieces: 50 }));
+  const { s, clk, opened, lost } = await boot(a);
+  const act = s.transact(async (/** @type {any} */ at) => {
+    const key = `act-${a.character}-${at.seq + 1}`;
+    const bytes = new TextEncoder().encode(JSON.stringify(freshSave({ name: 'Aldric', goldPieces: 30 })));
+    S.env.SAVES._map.set(key, bytes);
+    // a service move: the record one on, named as the service's
+    S.env.DB._raw.prepare('UPDATE realm_characters SET seq = ?, obj = ?, bytes = ?, svc_seq = ? WHERE id = ? AND lease = ?').run(at.seq + 1, key, bytes.byteLength, at.seq + 1, a.character, at.lease);
+    return { ok: true, seq: at.seq + 1 };
+  });
+  await sendLines();
+  assert.equal((await act).ok, true);
+  const moved = row(a.character).svc_seq;
+  assert.equal(s.seq, moved);
+  opened.at(-1).drop();
+  await ticks();
+  await clk.run(HOME_AGAIN_MS);
+  await until(() => opened.length === 2 && helloed(opened[1]));
+  assert.equal(opened[1].server.frames.find((/** @type {any} */ f) => f.t === 'ready')?.svc, moved);
+  assert.deepEqual(lost, [], "the page's own act: the session goes on");
 });
