@@ -16,5 +16,50 @@
     "tests": [
       "test/scenes/homeboot_pass.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-a-lend-through-a-home-owned",
+    "file": "src/systems/banking.js",
+    "old": "  if (!_loansServed) return assignShipToPlayer(player, shipType, o);",
+    "new": "  return assignShipToPlayer(player, shipType, o);",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-lent-ship-given-back-as-a-reset",
+    "file": "src/systems/banking.js",
+    "old": "  if (_loansServed) delete player.lentShip;\n  else resetShip(player);",
+    "new": "  resetShip(player);",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-lent-ship-not-sailed",
+    "file": "src/systems/banking.js",
+    "old": "(ownsShip(player) ? ownedShipType(player) : (player?.lentShip ?? SHIP_TYPES.None))",
+    "new": "(ownsShip(player) ? ownedShipType(player) : SHIP_TYPES.None)",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-host-resets-the-lent-ship",
+    "file": "src/scenes/world.js",
+    "old": "    resetShip: () => returnLentShip(playerEntity),",
+    "new": "    resetShip: () => resetShip(playerEntity),",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-fare-reads-the-owned-ship",
+    "file": "src/scenes/travelFareHost.js",
+    "old": "        if (sailsShip(playerEntity)) return true;",
+    "new": "        if (ownsShip(playerEntity)) return true;",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
   }
 ]

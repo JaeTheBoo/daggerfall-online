@@ -192,7 +192,7 @@ import { maxFatigue, FATIGUE_MULTIPLIER, liveStat, STAT_KEYS_ORDER, clampFatigue
 // finished since U7; what was missing was a host outside the dungeon
 // that opens one, and CanRest's whole town half.
 import { restDecision, getPreventedRestMessage, REST_TEXT } from '../systems/rest/restSession.js';   // U48: the DISPATCH (DaggerfallUI.cs:651-688) above the rest window   // ROAD-B B5: GetPreventedRestMessage   // PARTY-REST5: enemiesNearby's own textId, for a follower's own relayed break
-import { isHouseOwned, deedStands, regionDeedOf, allDeeds, regionHousesFull, shipCoords, ownsShip, assignShipToPlayer, resetShip, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, SHIP_TYPES, createBankAccounts, BANK_REGION_COUNT, createHouses, allocateHouseToPlayer, forgiveLoans, loanAmnestyLines, foldEmpireAccounts, empireAccountLines, goldRegion, loansServed } from '../systems/banking.js';   // H1: the quest residence filter; GetShipCoords for the map-pixel scene clear; OwnsShip for the travel popup   // AUDIT 58: AssignShipToPlayer's permanent half, which the classic import owed
+import { isHouseOwned, deedStands, regionDeedOf, allDeeds, regionHousesFull, shipCoords, assignShipToPlayer, lendShip, returnLentShip, sailsShip, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, SHIP_TYPES, createBankAccounts, BANK_REGION_COUNT, createHouses, allocateHouseToPlayer, forgiveLoans, loanAmnestyLines, foldEmpireAccounts, empireAccountLines, goldRegion, loansServed } from '../systems/banking.js';   // H1: the quest residence filter; GetShipCoords for the map-pixel scene clear; OwnsShip for the travel popup   // AUDIT 58: AssignShipToPlayer's permanent half, which the classic import owed
 import {
   clearSceneCache,           // P1: SaveLoadManager.ClearSceneCache, at PlayerGPS's map-pixel seam
   createSceneCache, cacheScene, restoreCachedScene, worldSceneName, LOOT_CONTAINER_TYPES,   // A10: the ship arm's Cache/RestoreCachedScene pair (TransportManager.cs:382-398)
@@ -7943,8 +7943,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       isOnShip: () => isOnShip(playerEntity, playerEntity.boardShipPosition ?? null, playerTravelPixel()),   // CSA-F: TransportManager.IsOnShip
     },
     ship: {
-      owns: () => ownsShip(playerEntity),
-      assign: (type) => assignShipToPlayer(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }),   // DaggerfallBankManager.AssignShipToPlayer
+      owns: () => sailsShip(playerEntity),
+      assign: (type) => lendShip(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }),   // DaggerfallBankManager.AssignShipToPlayer; through a home, the page's lent ship
       removePermanentScene: (name) => removePermanentScene(_sceneCache(), name),   // SaveLoadManager.StateManager.RemovePermanentScene (CSA-G: the lazy cache, as the add's)
     },
     entity: {
@@ -8026,7 +8026,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT REALM2 C3: off, the mod's record is carried whole from the load to every save (the switch is the player's
     // online, and a realm character's one record lost every boat at an off boot's first checkpoint); M3: and a lent ship
     // taken back as it loads, before a bank can buy it (comeSailAway.js comeSailAwayCarrier)
-    registerModSaveData(COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier({ ship: { assign: (type) => assignShipToPlayer(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }), removePermanentScene: (name) => removePermanentScene(_sceneCache(), name) } }));
+    registerModSaveData(COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier({ ship: { assign: (type) => lendShip(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }), removePermanentScene: (name) => removePermanentScene(_sceneCache(), name) } }));
   }
   /** CSA-C: the runtime's call, as a MonoBehaviour's: an exception in it is logged and the frame goes on. */
   const csaCall = (fn) => { try { fn(); } catch (e) { console.error('[come-sail-away]', e); } };
@@ -18052,9 +18052,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // WA1: the mod's reaches into GameManager and DaggerfallBankManager, answered by this host (systems/warmAshesShips.js)
   setWarmAshesHost({
     random: Math.random,   // UnityEngine.Random.Range - THE ENGINE-PRNG RULE
-    ownsShip: () => ownsShip(playerEntity),
-    assignShip: (shipType) => assignShipToPlayer(playerEntity, shipType, { addPermanentScene: shipPermanentScenes }),
-    resetShip: () => resetShip(playerEntity),
+    ownsShip: () => sailsShip(playerEntity),
+    assignShip: (shipType) => lendShip(playerEntity, shipType, { addPermanentScene: shipPermanentScenes }),
+    resetShip: () => returnLentShip(playerEntity),
     getQuest: (name, factionId) => waRaidQuest(name, factionId),   // AUDIT NAV1 (B2): the raid, parsed where its places stand
     startQuest: (quest) => questBridge.machine.startQuestImmediate(quest),
     setTransportModeShip: () => shipTransportMode(),

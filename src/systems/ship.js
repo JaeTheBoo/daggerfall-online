@@ -27,7 +27,7 @@
 // one sampler and no version, so the `RandomStartMarker` fallback it
 // guards can never fire. Recorded, not invented.
 
-import { ownsShip, shipCoords } from './banking.js';
+import { sailsShip, sailingShipCoords } from './banking.js';
 import { TRANSPORT_MODES } from './transport.js';
 
 /** StreamingWorld.RepositionMethods (StreamingWorld.cs:215-223). The
@@ -62,7 +62,7 @@ export function isShipAvailable({ canSail = false, ownsShip = false, onShip = fa
 }
 
 export function isOnShip(player, boardShipPosition, mapPixel) {
-  const coords = shipCoords(player);
+  const coords = sailingShipCoords(player);
   return !!boardShipPosition && !!coords && !!mapPixel
     && mapPixel.x === coords.x && mapPixel.y === coords.y;
 }
@@ -79,8 +79,8 @@ export function isOnShip(player, boardShipPosition, mapPixel) {
  *          is disabled without one, so the port answers "nothing".
  */
 export function shipTransition(player, { boardShipPosition = null, mapPixel = null, position = null } = {}) {
-  const coords = shipCoords(player);
-  if (!ownsShip(player) || !coords) return null;
+  const coords = sailingShipCoords(player);
+  if (!sailsShip(player) || !coords) return null;
   if (isOnShip(player, boardShipPosition, mapPixel)) {
     // Disembark: back to the remembered spot, exactly, and forget it.
     return {

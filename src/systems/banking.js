@@ -436,6 +436,30 @@ export function assignShipToPlayer(player, shipType, { addPermanentScene = null 
  *  Ships takes back the ship it lends with this. */
 export function resetShip(player) { player.ownedShip = SHIP_TYPES.None; delete player.boatCabinLink; delete player.shipCrossed; }
 
+/** The ship a quest lends (Come Sail Away's helm, Warm Ashes' raid). Through a realm character's home the server owns
+ *  `ownedShip`, so the lend is the page's own `lentShip`, never saved and never sold; elsewhere it is the owned ship,
+ *  as Daggerfall lends it. @param {any} player @param {number} shipType @param {{ addPermanentScene?: any }} [o] */
+export function lendShip(player, shipType, o = {}) {
+  if (!_loansServed) return assignShipToPlayer(player, shipType, o);
+  if (shipType === SHIP_TYPES.None) delete player.lentShip;
+  else {
+    player.lentShip = shipType;
+    o.addPermanentScene?.(shipType);
+  }
+  return shipType;
+}
+/** A quest's lent ship given back (ResetShip). @param {any} player */
+export function returnLentShip(player) {
+  if (_loansServed) delete player.lentShip;
+  else resetShip(player);
+}
+/** The ship the player sails: the owned one, else one a quest lent. @param {any} player */
+export const sailingShip = (player) => (ownsShip(player) ? ownedShipType(player) : (player?.lentShip ?? SHIP_TYPES.None));
+/** Whether the player has a ship to sail. @param {any} player */
+export const sailsShip = (player) => sailingShip(player) !== SHIP_TYPES.None;
+/** The map pixel of the ship the player sails, or null. @param {any} player */
+export const sailingShipCoords = (player) => (sailsShip(player) ? SHIP_COORDS[sailingShip(player)] : null);
+
 /**
  * PurchaseShip (:467-486). The ladder is PurchaseHouse's, with one
  * difference worth keeping in view: the ship price is a FLAT table

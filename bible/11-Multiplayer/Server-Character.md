@@ -375,6 +375,10 @@ runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no lin
 (`server/src/homeSeats.js`): `seat { room, on }` for each place room it sits in or leaves, the 8 newest kept. With no
 seat told the home answers `again`, and in a dungeon `seat`. The page says "You must be there to do that."
 
+**A lent ship.** Through a home a ship a quest lends (Come Sail Away's helm, Warm Ashes' raid) is the page's own
+`lentShip`, never `ownedShip`: it sails, boards and travels free as an owned ship does, no save holds it, and the bank
+never buys it (`banking.js` `lendShip`, `sailingShip`).
+
 **Deeds and decor.** `houses`, `ownedShip`, `shipCrossed` and `sceneDecorPaid` are the server's. Online a home is
 bought at its door, never at the bank (`purchaseHouse` refuses). At the first checkout of this law the boot marks
 every deed and the ship crossed (`crossDeeds`) and the held clock takes the mark (`held.dx`), so it happens once. A
