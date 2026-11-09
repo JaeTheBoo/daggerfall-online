@@ -16741,17 +16741,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  first: the service reads the person off it. A refusal the network made is asked again, twice. */
   async function realmCreateLegacy(io) {
     await legacyRealmLine?.flush();
-    const fam = legacyHost?.family ?? null;
-    const me = legacyHost?.current() ?? null;
-    const born = fam && me && legacyOn() ? { lineage: fam.id, person: me.id } : null;
+    const born = legacyHost?.realmMember() ?? null;
     // AUDIT LEGACY III O2/P1: THE LINE STANDS AT THE REALM FIRST - the service reads the person off it. One the network
     // kept is asked again, twice; one the realm refused is the reason the door says (its own word, never the birth's
     // "they cannot take up the line" for a person the realm was never shown)
-    for (let i = 0; born && legacyRealmLine?.unwrittenOf(fam.id) && !legacyRealmLine.refusalOf(fam.id) && i < 2; i++) {
+    for (let i = 0; born && legacyRealmLine?.unwrittenOf(born.lineage) && !legacyRealmLine.refusalOf(born.lineage) && i < 2; i++) {
       await new Promise((r) => { setTimeout(r, 2000 * (i + 1)); });
       await legacyRealmLine.flush();
     }
-    const unwritten = born ? legacyRealmLine?.unwrittenOf(fam.id) ?? null : null;
+    const unwritten = born ? legacyRealmLine?.unwrittenOf(born.lineage) ?? null : null;
     if (unwritten) return { ok: false, error: unwritten };
     let made = null;
     for (let i = 0; i < 3; i++) {

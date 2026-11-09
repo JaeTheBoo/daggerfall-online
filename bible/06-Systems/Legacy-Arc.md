@@ -78,7 +78,8 @@ older save cannot undo a death. The realm holds a fall for `REZ_HOLD_S` (90 s) s
 back (`/v1/realm/raise`); after that the body stays down. Enduring online is the offline law. A new character founds a
 house only by answering the model's question; one made before it plays with no house. An heir's first save is judged
 against its realm parent's kept save, so its blood, its Hearth and its inherited class come from a parent the service
-holds (`04-Characters/Stock-Classes.md`).
+holds (`04-Characters/Stock-Classes.md`). Carrying on is a birth into the line even with Project Legacy off: the realm
+character is made as the person borne (`src/scenes/legacyHost.js` `realmMember`).
 
 **The UI** (`src/ui/familyPages.js`). The Family tab's pages: the tree (generations, couples and their children, the
 dead and the played marked), the house (model, seat, members, homes), the Hall of Ancestors, and How it works. The
