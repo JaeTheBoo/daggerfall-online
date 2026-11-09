@@ -9,7 +9,10 @@ import { tmpdir } from 'node:os';
 import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { encodeFrame, placeFileName, GS_FOES_MS } from '../../src/net/gsWire.js';
-import { importGsPassKey, sealGsPass } from '../../src/net/gsPass.js';
+import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_ASK_MS, GS_PASS_RENEW_S, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
+import { gsPassAgain } from '../../server/src/gsDungeons.js';
+import { BETA_GS } from '../../infra/beta/betaConfigs.mjs';
+import { createGsPassAsk, PASS_ASK_MAX_MS } from '../../src/scenes/gsPassAsk.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { Collider } from '../../src/player/collider.js';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
@@ -19,7 +22,7 @@ import { seatFrame, renewRid } from '../../game-server/src/seats.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
 import { landBlow } from './landBlow.mjs';
 import { createGameServer, CLOSE_BAD_HELLO, CLOSE_BAD_FRAME } from '../../game-server/src/gameServer.js';
-import { createGsShadowHost, GS_TOKEN_ROOM } from '../../src/scenes/gsShadowHost.js';
+import { createGsShadowHost, GS_TOKEN_ROOM, RETRY_MS } from '../../src/scenes/gsShadowHost.js';
 
 const { subtle } = globalThis.crypto;
 const ARENA2 = process.env.ARENA2_PATH;
@@ -252,6 +255,35 @@ test('game server with the relay\'s key: an id frame stands only on a pass for t
   early.ws.close();
 });
 
+test('game server with the relay\'s key: a seat its run-out pass left unnamed is named by the pass the relay seals again, and a run-out or forged one is still refused', async (t) => {
+  const { gs, privateKey } = await keyed(t);
+  const nowS = Math.floor(Date.now() / 1000);
+  const sealed = async (e, secret = PASS_KEY) => sealGsPass(await importGsPassKey(secret), { s: 'acct-one', ci: null, room: DUNGEON, id: 'relay0001', e });
+  const ranOut = await sealed(nowS - 1);
+  const one = await hailed(gs.port, privateKey, 'acct-one', 'relay0001', ranOut);
+  assert.equal((await one.welcome).id, null, 'a pass run out names nobody');
+  const seat = gs.rooms.get(DUNGEON).players.get('acct-one');
+  const asked = async (frame, n) => {
+    one.ws.send(JSON.stringify(frame));
+    assert.ok(await until(() => answers(one).length === n), `answer ${n}`);
+    return answers(one)[n - 1];
+  };
+  const refused = { t: 'id', id: null, ok: 0 };
+  assert.deepEqual(await asked({ t: 'id', id: 'relay0001', pass: ranOut }, 1), refused, 'nor in an id frame');
+  assert.deepEqual(await asked({ t: 'id', id: 'relay0001', pass: await sealed(nowS + 600, 'd4'.repeat(32)) }, 2), refused, 'another key\'s');
+  const [body, sig] = (await sealed(nowS + 600)).split('.');
+  const stretched = `${Buffer.from(JSON.stringify(['acct-one', null, DUNGEON, 'relay0001', nowS + 86_400 * 30])).toString('base64url')}.${sig}`;
+  assert.notEqual(stretched.split('.')[0], body);
+  assert.deepEqual(await asked({ t: 'id', id: 'relay0001', pass: stretched }, 3), refused, 'a sealed pass given a later end');
+  // The relay's answer to the page's ask, sealed from the socket's attachment as its welcome was.
+  const env = { GAME_SERVER_FOES: BETA_GS, GS_PASS_KEY: PASS_KEY };
+  const again = JSON.parse(await gsPassAgain(env, { sub: 'acct-one', ci: null, key: DUNGEON, id: 'relay0001' }, new WeakMap(), {}));
+  assert.equal(again.t, 'gp');
+  assert.deepEqual(await asked({ t: 'id', id: 'relay0001', pass: again[GS_PASS_FIELD] }, 4), { t: 'id', id: 'relay0001', ok: 1 });
+  assert.equal(seat.rid, 'relay0001', 'the seat answers to its id, and its kills are its own');
+  one.ws.close();
+});
+
 test('game server: a token opens one seat with the relay\'s key, and any number without it', async (t) => {
   const { gs, privateKey, publicKey } = await keyed(t);
   const tok = await freshToken(privateKey, 'acct-one');
@@ -339,19 +371,148 @@ test('client host: a new relay id goes up once, as an id frame on the welcomed s
   assert.equal(sock.sent.filter((f) => f.t === 'hello').length, 1, 'no new hello');
 });
 
-/** A client host over `session` on a floor, its log lines in `logs`; `step` moves its clock and its motor. */
-function hosted(session, logs) {
+/**
+ * A client host over `session` on a floor, its log lines in `logs`, `more` laid over its options; `step` moves its
+ * clock and its motor, `step.wait(ms)` its clock alone, and `step.now()` reads it.
+ */
+function hosted(session, logs, more = {}) {
   const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
   const motor = new PlayerMotor(colliderOfPlace({ v: 1, room: CEMETERY, buckets: [{ key: 'floor', tris: floor }] }), { speed: 50, running: 30, swimming: 30 });
   motor.spawn(0, 0, 0);
   let clock = 0;
   const modes = { mode: 'dungeon', dungeonCtx: { actions: { collectSaveData: () => [] } } };
-  createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: (l) => logs.push(l) });
-  return () => {
+  createGsShadowHost(motor, () => session, modes, { url: 'ws://gs:8790', WebSocketImpl: FakeSocket, now: () => clock, log: (l) => logs.push(l), ...more });
+  const step = () => {
     clock += 100;
     motor.update(1 / 60, STILL, 0);
   };
+  return Object.assign(step, { wait: (ms) => { clock += ms; }, now: () => clock });
 }
+
+test('pass asks: an unnamed seat asks at once, then GS_PASS_ASK_MS on, doubling to PASS_ASK_MAX_MS; a named one only as its pass nears its end', async () => {
+  let t = 0;
+  const nowS = 1_000_000;
+  const asked = [];
+  let goes = true;
+  const asks = createGsPassAsk({ ask: () => goes && asked.push(t) > 0, now: () => t, nowS: () => nowS });
+  const run = (ms, pass = 'no.pass') => {
+    for (const end = t + ms; t < end; t += 1000) asks.pump(pass);
+  };
+  run(60_000);
+  assert.deepEqual(asked, [], 'a seat the server has not said is unnamed, with a pass that names no end, asks nothing');
+  asks.heard(false);
+  goes = false;
+  run(5000);
+  assert.deepEqual(asked, [], 'an ask that could not go is no ask');
+  goes = true;
+  const from = t;
+  run(30 * 60_000);
+  const gaps = asked.map((at, i) => at - (i ? asked[i - 1] : from));
+  assert.deepEqual(gaps, [0, GS_PASS_ASK_MS, 60_000, 120_000, 240_000, 480_000, PASS_ASK_MAX_MS], 'asked at once, then waiting twice as long each time');
+  asks.heard(true);
+  asked.length = 0;
+  run(60 * 60_000);
+  assert.deepEqual(asked, [], 'a named seat asks no more');
+  const key = await importGsPassKey(PASS_KEY);
+  const ending = await sealGsPass(key, { s: 'acct-one', ci: null, room: DUNGEON, id: 'relay0001', e: nowS + GS_PASS_RENEW_S });
+  const lasting = await sealGsPass(key, { s: 'acct-one', ci: null, room: DUNGEON, id: 'relay0001', e: nowS + GS_PASS_RENEW_S + 1 });
+  run(5000, lasting);
+  assert.deepEqual(asked, [], 'a pass with longer than GS_PASS_RENEW_S to run is not asked for again');
+  run(GS_PASS_ASK_MS, ending);
+  assert.equal(asked.length, 1, 'one ending within it is asked for, once in the wait, though the seat is named');
+});
+
+test('client host: a seat the server names nobody asks the relay for its pass again, sends the new one up as an id frame, and stops once named', async () => {
+  let asks = 0;
+  const session = { room: CEMETERY, id: 'relay0001', gsPass: { room: CEMETERY, pass: 'old.pass' }, mintToken: async () => 'tok', askGsPass: () => ++asks > 0 };
+  const step = hosted(session, []);
+  step();
+  await new Promise((r) => setImmediate(r));
+  const sock = FakeSocket.last;
+  sock.onopen();
+  step();
+  assert.equal(asks, 0, 'nothing asked before the server says');
+  sock.onmessage({ data: JSON.stringify({ t: 'welcome', id: null }) });
+  step();
+  assert.equal(asks, 1, 'the welcome named nobody: asked at once');
+  for (let i = 0; i < 20; i++) step();
+  assert.equal(asks, 1, 'and not again within the wait');
+  session.gsPass = { room: CEMETERY, pass: 'new.pass' };
+  step();
+  const ids = () => sock.sent.filter((f) => f.t === 'id');
+  assert.deepEqual(ids(), [{ t: 'id', id: 'relay0001', pass: 'new.pass' }], 'the relay\'s answer goes up as an id frame');
+  sock.onmessage({ data: JSON.stringify({ t: 'id', id: 'relay0001', ok: 1 }) });
+  step.wait(10 * GS_PASS_ASK_MS);
+  step();
+  assert.equal(asks, 1, 'the seat is named: no more asks');
+  sock.onmessage({ data: JSON.stringify({ t: 'id', id: null, ok: 0 }) });
+  step();
+  assert.equal(asks, 2, 'an id answer that names nobody asks again');
+  // A pass near its end is asked for again while the seat is named.
+  const nowS = Math.floor(Date.now() / 1000);
+  const key = await importGsPassKey(PASS_KEY);
+  const ending = await sealGsPass(key, { s: 'acct-one', ci: null, room: CEMETERY, id: 'relay0002', e: nowS + 600 });
+  const near = { ...session, id: 'relay0002', gsPass: { room: CEMETERY, pass: ending } };
+  let nearAsks = 0;
+  near.askGsPass = () => ++nearAsks > 0;
+  const nearStep = hosted(near, []);
+  nearStep();
+  await new Promise((r) => setImmediate(r));
+  const nearSock = FakeSocket.last;
+  nearSock.onopen();
+  nearSock.onmessage({ data: JSON.stringify({ t: 'welcome', id: 'relay0002' }) });
+  nearStep();
+  assert.equal(nearAsks, 1, 'named, with ten minutes left on its pass: asked');
+  near.gsPass = { room: CEMETERY, pass: await sealGsPass(key, { s: 'acct-one', ci: null, room: CEMETERY, id: 'relay0002', e: nowS + GS_PASS_TTL_S }) };
+  nearStep();
+  assert.equal(nearSock.sent.filter((f) => f.t === 'id').length, 1, 'the day\'s pass goes up');
+  nearStep.wait(10 * GS_PASS_ASK_MS);
+  nearStep();
+  assert.equal(nearAsks, 1, 'and is not asked for again');
+});
+
+test('client host: a mint that gives no token is tried again after RETRY_MS or the minter\'s hold, the longer, and up to half again', async () => {
+  const mints = [];
+  let hold = 0;
+  let answer = null;
+  const mintToken = Object.assign(async () => answer, { coolMs: () => hold, lastWhy: 'server' });
+  const logs = [];
+  const step = hosted({ room: CEMETERY, id: 'relay0001', mintToken }, logs, { mint: (room) => (mints.push(step.now()), mintToken(room)), rand: () => 1 });
+  const settle = () => new Promise((r) => setImmediate(r));
+  /** The motor's next update with the host's clock at `ms`. */
+  const at = async (ms) => {
+    step.wait(ms - step.now() - 100);
+    step();
+    await settle();
+  };
+  await at(100);
+  await at(100 + RETRY_MS * 1.5 - 100);
+  assert.deepEqual(mints, [100], 'not again before RETRY_MS and half again');
+  hold = 20_000;
+  await at(100 + RETRY_MS * 1.5);
+  assert.deepEqual(mints, [100, 4600], 'then again');
+  await at(4600 + 30_000 - 100);
+  assert.equal(mints.length, 2, 'a minter that holds its next mint off longer is waited out, and half again');
+  answer = 'tok';
+  const before = FakeSocket.last;
+  await at(4600 + 30_000);
+  assert.deepEqual(mints, [100, 4600, 34_600], 'then again');
+  assert.notEqual(FakeSocket.last, before, 'and its token opens a socket');
+  assert.equal(logs.filter((l) => l.includes('no identity token (server)')).length, 1, 'the failures are said once');
+  let throws = 0;
+  const thrown = [];
+  const failing = hosted({ room: CEMETERY, id: 'relay0001' }, thrown, { mint: async () => { throws++; throw new Error('offline'); }, rand: () => 0 });
+  failing();
+  await settle();
+  failing.wait(RETRY_MS - 200);
+  failing();
+  await settle();
+  assert.equal(throws, 1, 'a mint that threw waits RETRY_MS');
+  failing();
+  await settle();
+  assert.equal(throws, 2, 'and is tried again');
+  assert.deepEqual(thrown.filter((l) => l.includes('mint failed')), ['[gs] the token mint failed: offline'], 'said once');
+});
 
 test('client host: the hello carries the relay\'s pass for its own room, and a pass that comes later goes up once with the id', async () => {
   const opens = [];

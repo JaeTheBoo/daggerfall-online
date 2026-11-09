@@ -2458,6 +2458,12 @@ export class OnlineSession {
     return true;
   }
 
+  /** The relay asked to seal my game server pass again (gsPass.js), for a seat the game server named nobody or a pass
+   *  near its end: the relay's `gp` answer stands in for the welcome's. Whether the ask went. */
+  askGsPass() {
+    return isWorldRoom(this.room) && this._send({ t: 'gp' });
+  }
+
   _setHost(id) {
     const host = typeof id === 'string' ? id : null;
     if (host === this.host) return;
@@ -3884,6 +3890,8 @@ export class OnlineSession {
       // case left (a relay behind its client). The comparison is gone; `v` is SRV-N's to read.
     } else if (m.t === 'host') {
       if (primary) this._setHost(m.id);
+    } else if (m.t === 'gp') {
+      if (primary) this.gsPass = gsPassOf(m, room) ?? this.gsPass;   // my pass sealed again (askGsPass)
     } else if (m.t === 'world') {
       // AUDIT WORLD34 C1: the room's memory pushed after the welcome - the host's alone (the relay says whose), never my own back
       if (primary && typeof m.id === 'string' && m.id === this.host && m.id !== this.id && m.data && typeof m.data === 'object' && !Array.isArray(m.data)) this._deliver('world', () => this.onWorld?.(m.data));

@@ -2592,6 +2592,8 @@ export function parseClient(text, { hasHello = false } = {}) {
     return g;
   }
   if (m.t === 'ping') return { t: 'ping' };
+  // the game server's pass sealed again for the socket's own id (server/src/gsDungeons.js gsPassAgain): it says nothing
+  if (m.t === 'gp') return hasHello ? { t: 'gp' } : { error: 'gp before hello' };
   if (m.t === 'lease') {   // LEASE1 (net/roomLease.js): an ask to the hub (no `l`), or the hub's lease, handed to a room
     if (!hasHello) return { error: 'lease before hello' };
     if (m.l === undefined) return { t: 'lease' };

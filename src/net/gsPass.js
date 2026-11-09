@@ -9,11 +9,16 @@ import { whoIdOf } from './wire.js';
 
 /** The relay welcome's field that carries the pass, beside the game server's address (`gs`). */
 export const GS_PASS_FIELD = 'gp';
-/** How long a pass stands. The page shows it again on each new socket to the game server while the room lasts, so a
- *  long stay keeps its name. A pass names only its own account's character, so a day costs nothing. */
+/** How long a pass stands. The page shows it again on each new socket to the game server while the room lasts, and
+ *  asks the relay for the next before it runs out, so a long stay keeps its name. A pass names only its own account's
+ *  character, so a day costs nothing. */
 export const GS_PASS_TTL_S = 86_400;
 /** The longest pass a reader takes, so a stranger's text is refused before any crypto. */
 export const GS_PASS_MAX = 512;
+/** The page asks the relay to seal its pass again (`gp`) when the game server names its seat nobody, and this long
+ *  before the pass runs out. The relay answers one ask a socket in GS_PASS_ASK_MS, and the page waits as long. */
+export const GS_PASS_RENEW_S = 3600;
+export const GS_PASS_ASK_MS = 30_000;
 /** The secret's form: 32 bytes as hex, as `openssl rand -hex 32` writes it. */
 const KEY_RE = /^[0-9a-f]{64}$/i;
 const B64U_RE = /^[A-Za-z0-9_-]+$/;
@@ -50,6 +55,23 @@ function unb64u(text) {
 export function gsPassOf(welcome, room) {
   const pass = welcome?.[GS_PASS_FIELD];
   return typeof pass === 'string' && pass.length <= GS_PASS_MAX && typeof room === 'string' ? { room, pass } : null;
+}
+
+/**
+ * When a pass runs out, in seconds, as its body says, or null for text that is no pass. Unchecked: the page reads its
+ * own pass only to ask for the next one in time, and the game server checks the seal.
+ * @param {unknown} pass
+ * @returns {number|null}
+ */
+export function gsPassExpiry(pass) {
+  if (typeof pass !== 'string' || pass.length > GS_PASS_MAX) return null;
+  const bytes = unb64u(pass.slice(0, Math.max(0, pass.indexOf('.'))));
+  try {
+    const f = bytes ? JSON.parse(dec.decode(bytes)) : null;
+    return Array.isArray(f) && Number.isSafeInteger(f[4]) ? f[4] : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
