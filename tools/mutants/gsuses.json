@@ -1004,7 +1004,7 @@
   {
     "name": "GSUSES-stealth-box-left-open",
     "file": "game-server/src/seatSenses.js",
-    "old": "    c.stealthMin = minute;",
+    "old": "  c.stealthMin = minute;",
     "new": "",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
@@ -3427,6 +3427,69 @@
     "file": "game-server/src/seatKin.js",
     "old": "    if (!e.retell) e.pu = said.pu;",
     "new": "    e.pu = said.pu;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-uncounted",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  return countStealth(seat, minute, nowMs);",
+    "new": "  return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-odd-minute",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, false, minute) !== STEALTH_TALLY) return false;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-stock-counted",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!seat?.sheet || seat.stock) return false;",
+    "new": "  if (!seat?.sheet) return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-twice-a-minute",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (!c || c.stealthMin === minute) return false;",
+    "new": "  if (!c) return false;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-unrouted",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'sneak')?.sneak(seat);",
+    "new": "    return undefined;",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-out-of-the-fight",
+    "file": "game-server/src/seats.js",
+    "old": "    return foesFor(rooms, seat, 'sneak')?.sneak(seat);",
+    "new": "    return rooms.get(seat.roomKey)?.foes?.sneak(seat);",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-sneak-room-clock",
+    "file": "game-server/src/foes.js",
+    "old": "    return sneakSeat(seat, realmMinute(this.wallMs()), nowMs);",
+    "new": "    return sneakSeat(seat, realmMinute(nowMs), nowMs);",
     "tests": [
       "test/server/gameserver_seatuses.test.js"
     ]

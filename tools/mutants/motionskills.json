@@ -126,8 +126,8 @@
   {
     "name": "MOTION-tally-ignores-served",
     "file": "src/systems/skills.js",
-    "old": "  if (!entity.skillUses || servedCounts(skillId)) return;",
-    "new": "  if (!entity.skillUses) return;",
+    "old": "  if (servedCounts(skillId)) return void servedUse(skillId);",
+    "new": "",
     "tests": [
       "test/systems/practicedoor.test.js"
     ],
@@ -786,5 +786,52 @@
       "test/server/charhome_changes.test.js"
     ],
     "why": "a fold with nothing waiting would parse the whole save"
+  },
+  {
+    "name": "MOTION-sneak-dropped",
+    "file": "src/systems/skills.js",
+    "old": "  if (servedCounts(skillId)) return void servedUse(skillId);",
+    "new": "  if (servedCounts(skillId)) return;",
+    "tests": [
+      "test/systems/practicedoor.test.js",
+      "test/scenes/gsquestfoes.test.js"
+    ]
+  },
+  {
+    "name": "MOTION-sneak-unsent",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  if (!FREE_COUNTS.includes(id)) sneak();",
+    "new": "",
+    "tests": [
+      "test/systems/practicedoor.test.js",
+      "test/scenes/gsquestfoes.test.js"
+    ]
+  },
+  {
+    "name": "MOTION-sneak-motion-sent",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  if (!FREE_COUNTS.includes(id)) sneak();",
+    "new": "  sneak();",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "MOTION-sneak-door-kept",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  sneak = typeof tell === 'function' ? tell : () => {};",
+    "new": "  if (typeof tell === 'function') sneak = tell;",
+    "tests": [
+      "test/systems/practicedoor.test.js"
+    ]
+  },
+  {
+    "name": "MOTION-sneak-host-unwired",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "  setPracticeServed(() => live && inDungeon(), () => send({ t: 'sneak' }));",
+    "new": "  setPracticeServed(() => live && inDungeon());",
+    "tests": [
+      "test/scenes/gsquestfoes.test.js"
+    ]
   }
 ]

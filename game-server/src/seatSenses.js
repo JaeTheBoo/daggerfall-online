@@ -3,11 +3,12 @@
 // band each step, and whether it detects the seat, by sight, by ear while it detects it, or by the minute's Stealth
 // roll. While unseen and unheard, the Stealth check counts once a game minute a seat. A foe's first detection of a seat
 // is its first contact (EnemySenses.cs:503-528): a foe with a language rolls the page's check once for that body and
-// character, on the room's dice, and a success calms it for the room.
+// character, on the room's dice, and a success calms it for the room. A foe the seat's own page runs, as a quest's,
+// checks on the page, and its `sneak` frame counts here in the same minute.
 import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { tongueUses } from '../../src/systems/skillUses.js';
 import { enemyLanguageSkill, calculateEnemyPacification, dice100 } from '../../src/combat/formulas.js';
-import { STEALTH_MAX_DISTANCE, STEALTH_SKIP, STEALTH_SEEN, stealthMinute, stealthChance, wouldBeSpawnedInClassic, canHearTarget } from '../../src/characters/enemy/enemyMotor.js';
+import { STEALTH_MAX_DISTANCE, STEALTH_SKIP, STEALTH_SEEN, STEALTH_TALLY, stealthMinute, stealthChance, wouldBeSpawnedInClassic, canHearTarget } from '../../src/characters/enemy/enemyMotor.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { tallyUse } from './seatEvents.js';
 
@@ -85,13 +86,30 @@ function stealthCheck(/** @type {any} */ room, /** @type {any} */ f, /** @type {
   const step = stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, f.met?.has(keyOf(seat)) === true, minute);
   if (step === STEALTH_SKIP) return st.det;
   if (step === STEALTH_SEEN) return true;
-  const c = seat.events?.carry;
-  if (c && c.stealthMin !== minute) {
-    c.stealthMin = minute;
-    tallyUse(seat, SKILLS.Stealth, 1, false, nowMs);
-  }
+  countStealth(seat, minute, nowMs);
   st.min = minute;
   return !dice100(stealthChance(ai._dist, skillValue(reader(seat), SKILLS.Stealth)), (room.rolls ?? Math.random)());
+}
+
+/** The seat's Stealth for `minute`, once that minute across every foe, the page's own among them. */
+function countStealth(/** @type {any} */ seat, /** @type {number} */ minute, /** @type {number} */ nowMs) {
+  const c = seat.events?.carry;
+  if (!c || c.stealthMin === minute) return false;
+  c.stealthMin = minute;
+  tallyUse(seat, SKILLS.Stealth, 1, false, nowMs);
+  return true;
+}
+
+/**
+ * A Stealth check that a foe the seat's own page runs made at it (the `sneak` frame): a quest's foe, which the
+ * server stands none of. It counts as a server foe's check counts, once a game minute across all foes, and not on a
+ * slow mover's odd minute. The foe is the page's word. Answers whether it counted.
+ * @param {any} seat @param {number} minute the realm's game minute @param {number} nowMs
+ */
+export function sneakSeat(seat, minute, nowMs) {
+  if (!seat?.sheet || seat.stock) return false;
+  if (stealthMinute(seat.shadow?.motor?.movingLessThanHalfSpeed === true, false, minute) !== STEALTH_TALLY) return false;
+  return countStealth(seat, minute, nowMs);
 }
 
 /** Whether the foe can hear the body, asked once a minute a foe and seat (the page asks each frame it detects it). */

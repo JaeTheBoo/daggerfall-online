@@ -246,6 +246,10 @@ function readFrame(rooms, seat, text) {
     if (!seat.shadow) return undefined;
     return foesFor(rooms, seat, 'rest')?.ask(seat, ask);
   }
+  if (m.t === 'sneak') {
+    if (!seat.shadow) return undefined;
+    return foesFor(rooms, seat, 'sneak')?.sneak(seat);
+  }
   if (m.t === 'claim') {
     const claim = readGsClaim(m);
     if (!claim) return seat.close(CLOSE_BAD_FRAME, 'bad claim');

@@ -1054,7 +1054,8 @@ noise of a tick.
 `Server-Character.md` has the events, the credit a seat earns and how a use is weighed. Each count runs the page's own
 rule, from `src/systems` or the foe's motor, so that both run one rule. The page still counts what its player does,
 but its puppets run no senses. So in a served room only the server counts Stealth and the languages, and the home's
-measure leaves those skills out (`OWN_UNMEASURED_USES`).
+measure leaves those skills out (`OWN_UNMEASURED_USES`). A foe the page runs there, as a quest's, checks Stealth on
+the page, and the server counts that check (Stealth, below).
 
 **Backstabbing.** A melee blow the server took and an arrow it landed count Backstabbing when the foe faces away from
 the seat's body, by the page's test (`isBackFacing`). A watchful revenant teaches none
@@ -1072,6 +1073,11 @@ clock, in the band and within stealth reach (`_stealthCheck`). It rolls the seat
 the seat's Stealth counts once that minute across its foes. A slow mover checks on even minutes only
 (`stealthMinute`). A fast mover that a foe has met is found outright and counts nothing. The roll decides only what
 these counts read: the server's own detection stays as it was (Open).
+
+**A foe the page runs.** A quest's foe is its owner's to step, so it checks the owner's Stealth on the page. The page
+counts none in a served room. It sends a `sneak` frame instead, once a game minute (`practiceDoor.js` `servedUse`).
+The server counts it as one of its own foes' checks (`sneakSeat`): once that minute across all foes, and not on a
+slow mover's odd minute. The page's word names the foe (Open).
 
 **The tongue.** A foe's first detection of the seat it hunts is its first contact, by sight or by a failed Stealth
 roll. Only the hunted seat meets a foe, as DFU's own target guard has it. A foe that speaks a language then rolls the
@@ -1117,6 +1123,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
 | `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
+| `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
 | `calm` | down | to the seat whose language check calmed a foe: `i` the foe (`xs` 1 a rest encounter), `m` its kind and `s` the language skill. The page says it on the HUD. |
 | `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
@@ -1347,7 +1354,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/foes.js` - `RoomFoes`: the roster and its marks, the tick, the judgement, the boss traits, a
   foe's blow and the stream.
 - `game-server/src/seatSenses.js` - `senseSeat`: what a foe keeps of each seat, its first contact and language
-  check, and the seat's Stealth each game minute. `src/systems/skillUses.js` holds the rules the page counts by as
+  check, and the seat's Stealth each game minute. `sneakSeat`: a `sneak` frame's check, in the same minute. `src/systems/skillUses.js` holds the rules the page counts by as
   well.
 - `src/scenes/gsCalm.js` - the page's half of a calm foe: `calmPuppet` where a record lands, `handBackCalm`, and
   the HUD line (`calmLine`), which the page's own check says too.
@@ -1518,7 +1525,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   doors' reads; the dungeon's numbering at a first blow.
 - `test/scenes/gsquestfoes.test.js` - a quest's foes beside the server's: the owner's lane carries them, a private
   quest's tagged `pv`, a party member stands them and strikes through the owner, and the quest's doors and credit
-  read no authority.
+  read no authority. A quest foe's Stealth check goes up as a `sneak`, once a game minute.
 - `test/scenes/gsfoecast_client.test.js` - a server foe's streamed cast drawn and landing nothing here, at this
   player or at a peer, against a client host's cast at this player.
 - `test/server/gameserver_strikes.test.js` - the item cast's wire and `usedPart`; a weapon's strike spell on a
@@ -1661,6 +1668,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **Detection.** A server foe finds the seat it hunts when it sees it or stands within 25 m, through walls, with no
   Stealth roll (`enemyMotor.js` `_senses` with no senses). The page's foe rolls its player's Stealth once a game
   minute. The server rolls it only for the uses it counts, so a sneaking seat is found sooner on the server.
+- **A quest foe's Stealth is the page's word.** The server stands no quest foe, so a `sneak` names none. A page may
+  send one each game minute with no foe near and count what a sneak past one server foe counts.
 - **What the server cannot see of a seat's uses.** An illusion that hides the seat blinds a foe by DFU's rule
   (`blockedByIllusionEffect`), and a blinded foe checks no Stealth. The server sees no illusion, so it counts Stealth
   on. The parkour moves and the climb ride free batches. A seat's hand is its own word: a page can say sheathed with a

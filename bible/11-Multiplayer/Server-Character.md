@@ -115,8 +115,8 @@ mastery spend the lane of each skill they reset.
 **In a served room** the game server counts Running, Swimming, Jumping and Stealth, so there the page tallies none of
 them, save the motion of a batch it sends free. The game server never steps such a batch, as under a buff it does not
 model (`src/scenes/gsShadowHost.js` `unmodelled`). The page claims that run, swim and jump within each skill's pace,
-as outside served rooms. Stealth there is the server's alone. The climb is not served, so its claims go on. A seat
-puts no claim off.
+as outside served rooms. Stealth there is the server's alone: a foe the page runs, as a quest's, sends its check up
+as a `sneak` frame (`Server-Combat.md`). The climb is not served, so its claims go on. A seat puts no claim off.
 
 **The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
 on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
@@ -850,8 +850,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **The page's word on the foe, the water and the wall.** A Stealth claim needs no foe near, a swim no water and a
   climb no wall: the home reads only the pace.
 - **Guild membership for `train`** is the page's word until guilds move to the server.
-- **A quest's foes give no Stealth in a served room.** The game server counts Stealth only against the foes it stands,
-  and it stands none of a quest's, while the page tallies no Stealth there.
+- **A quest foe's Stealth in a served room is the page's word.** The game server stands no quest foe, so it counts
+  the page's `sneak` with no foe to see, once a game minute with its own foes' checks.
 - **A quest's lesson shares training's gate** and its three hours, where DFU's TrainPc has no wait. It is owed in the
   save while the gate is shut, so none is lost.
 - **Remote training is free until gold moves.** A lesson asks no hall, pays nothing and has no training cap, so a

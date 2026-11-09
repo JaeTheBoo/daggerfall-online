@@ -91,8 +91,9 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
   const routed = new WeakSet();
   const inDungeon = () => modes?.mode === 'dungeon';
   setShotDoor((shaft, drawMs, offHand) => live && inDungeon() && (carriedShaft(shaft) || send(gsShotOf(shaft, drawMs, ++shots, offHand))));
-  // the server counts the motion and Stealth of a room it runs, so the page counts none of them there
-  setPracticeServed(() => live && inDungeon());
+  // the server counts the motion and Stealth of a room it runs, so the page counts none of them there; a Stealth
+  // check by a foe the page runs, as a quest's, goes up for the server to count
+  setPracticeServed(() => live && inDungeon(), () => send({ t: 'sneak' }));
 
   if (typeof modes?.setDungeonAuthority === 'function') {
     const own = modes.setDungeonAuthority.bind(modes);
