@@ -1,12 +1,11 @@
 // @ts-check
-// The skill uses the relay's referees count. A blow a referee believed (src/net/siege/siegeRef.js refereeBlow for the
-// duels, the sieges, their foes and the Wild Zone; the arena's refBlow; the dragon's applyDragonHit) earns its striker's
-// realm character the weapon's skill and Critical Strike, as the game server counts a seat's (src/net/refereeUses.js),
-// through one bucket a striker across all its targets in the room. A room gathers each character's credits, each with
-// its weapon's skill and its target's level, and hands them to the home once a REFEREE_SEND_MS with their send time
-// (characterHome.js _relayed). The home paces them again with the character's seats, and weighs each past 100 by its
-// target's level (src/net/realm/ownUses.js). The referees test reach on the page's poses with no wall between, and a
-// spell earns nothing here.
+// The skill uses the relay's referees count. A blow a referee believed (siegeRef.js refereeBlow for the duels, the
+// sieges, their foes and the Wild Zone; the arena's refBlow; the dragon's applyDragonHit) earns its striker's realm
+// character the weapon's skill and Critical Strike (src/net/refereeUses.js), through one bucket a striker across all
+// its targets in the room. Each credit names its weapon's skill and its target's level, and a room hands them to the
+// home once a REFEREE_SEND_MS with their send time (characterHome.js _relayed). The home paces them again with the
+// seats and weighs each past 100 by its target's level (ownUses.js). The referees test reach on the page's poses,
+// with no wall between, and a spell earns nothing here.
 import { takeSwingCredit, swingSkillOf, pairedHands, SWING_SKILLS, SWING_CREDIT_BANK, SWING_FLOOR_S, SWING_PAIR_FLOOR_S, REFEREE_SEND_MS, REFEREE_CREDITS_MAX } from '../../src/net/refereeUses.js';
 import { SIEGE_HAND_SLOTS } from '../../src/net/siege/siegeRef.js';
 import { askHome } from './characterHome.js';

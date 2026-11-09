@@ -298,9 +298,12 @@ flagged, cut or logged past its record. The tool prints a table and exits non-ze
 The cheats are god mode, a blow too far or too fast, a take too far or just after a jump, a cast not in the book, a
 carried spell, an item's cast with no item, guard claims, a companion's blow with no companion, arrows past the
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
-ask and forged loot claims. Under `GS_VITALS=measure` the health cheats are logged, not cut. A deaf bot seats its
-character again elsewhere and never answers the close, then swings from its first socket: that seat must have left at
-once and read none of the blows (`deaf-seat`).
+ask and forged loot claims. Under `GS_VITALS=measure` the health cheats are logged, not cut.
+
+A deaf bot seats its character again elsewhere and never answers the close, then swings from its first socket: that
+seat must have left at once and read none of the blows (`deaf-seat`). Another picks a locked chest, naming more snaps
+than its lockpicks, then seats its character again in the room and picks the chest again. The snaps past its
+lockpicks and the second pick must earn nothing, each declined and logged (`repick-reseat`).
 
 One more bot tries three hellos. The first names the honest bot's id, and the server never names it by that id. The
 second shows a forged pass, and the server names it nobody, refuses its `id` frame and logs it. The third says the
@@ -316,9 +319,11 @@ its handle and makes its realm character with the kit's first save. A kept chara
 `--relay`, since the homes' door refuses a tab's join of it. Before that, each bot tries the door once as a tab: a
 kept character's join, or a new character's second save. The judge's `home-door` row passes when the door refused
 every try. A kept bot also reads its own record at the relay's door with a forged seal and a seat's nonce, and the
-`home-read` row passes when each read got its record and named no seat. Each join takes a fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps them for the next
-run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game server's journal for
-the run's window, which the run prints:
+`home-read` row passes when each read got its record and named no seat.
+
+Each join takes a fresh token, since the game server spends each one once. `~/.dfo-load/gsbots-<host>.jsonl` keeps
+them for the next run. The bots run on the VPS, and the run's file is judged on the dedicated box against the game
+server's journal for the run's window, which the run prints:
 
 ```sh
 set -a; . /root/bench/load.env; set +a

@@ -126,8 +126,8 @@ export function createLockpickHost({
           ear.cue(a);
           if (a === 'break') {
             spendLockpick(player);
-            snaps++;
             tallySkill(player, SKILLS.Lockpicking, 1); // TallySkill(Lockpicking, 1) - an attempt, ended by a snap
+            snaps++;
             changed();
             if (lockpickCount(player?.items) < 1) ov?.out?.();
           } else if (a === 'open') {
