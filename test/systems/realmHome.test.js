@@ -49,13 +49,15 @@ function memStore() {
   };
 }
 
-/** A clock the test turns: `later` as the module takes it, `run(ms)` firing what falls due. Before it stops, it lets a
- *  fetch under way set its next timer, so a chain of waits in line runs in one turn of the clock. */
+/** A clock the test turns: `later` as the module takes it, `run(ms)` firing what falls due, `set()` the waits set so
+ *  far. Before it stops, it lets a fetch under way set its next timer, so a chain of waits in line runs in one turn. */
 function clock() {
   let t = 0;
+  let set = 0;
   /** @type {Array<{ at: number, fn: () => void }>} */
   const due = [];
   const later = (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
+    set++;
     const e = { at: t + ms, fn };
     due.push(e);
     return () => { const i = due.indexOf(e); if (i >= 0) due.splice(i, 1); };
@@ -75,7 +77,7 @@ function clock() {
     t = end;
     await flush();
   };
-  return { later, run, now: () => t };
+  return { later, run, now: () => t, set: () => set };
 }
 
 /** A home on a fake relay. Each socket the page opens answers as the home does, a turn later; `hold` names the frames
@@ -2056,6 +2058,40 @@ test("an act's clock starts once nothing is ahead of its frame: a checkpoint's p
   assert.deepEqual(await settled(q), { ok: false, why: 'timeout' }, 'a checkpoint never answered: the bound');
 });
 
+test("a checkpoint ahead of the act that the home refuses starts the act's own clock, as its yes does (mutants: the clock started by a ckd alone)", async () => {
+  const { home, s, clk } = await booted();
+  s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });
+  home.hold.add('ck');
+  home.hold.add('do');
+  const p = s.act('master', { id: 3 });
+  await flush();
+  const ck = home.got.find((f) => f.t === 'ck');
+  await clk.run(ACT_ANSWER_MS + 2000);
+  assert.equal(await settled(p), 'pending');
+  home.last().say({ t: 'no', why: 'held', n: ck.n });
+  await clk.run(ACT_ANSWER_MS - 1000);
+  assert.equal(await settled(p), 'pending', 'its own clock runs from the refusal');
+  await clk.run(2000);
+  assert.deepEqual(await settled(p), { ok: false, why: 'timeout' }, 'well inside the whole bound');
+});
+
+test("a session that ends lets its unanswered act go: no more asks of the home, and no wait left set (mutants: the act kept past the session's end)", async () => {
+  const { home, s, clk } = await booted();
+  home.hold.add('do');
+  const p = s.act('master', { id: 3 });
+  await flush();
+  await clk.run(ACT_ANSWER_MS);
+  assert.deepEqual(await settled(p), { ok: false, why: 'timeout' });
+  await clk.run(ACT_RETRY_MS);
+  assert.equal(home.got.filter((f) => f.t === 'last').length, 2, 'asked on its backoff');
+  s.abandon('test');
+  const waits = clk.set();
+  await clk.run(HOME_AGAIN_MAX_MS * 4);
+  assert.equal(clk.set(), waits, 'no wait set after the end');
+  assert.equal(home.got.filter((f) => f.t === 'last').length, 2);
+  assert.deepEqual(await settled(s.act('master', { id: 4 })), { ok: false, why: 'offline' });
+});
+
 test("an act asked while a checkpoint's parts wait on their answer goes at once, and its clock waits for that answer (mutants: the clock from the ask)", async () => {
   const { home, s, clk } = await booted();
   home.hold.add('ck');
@@ -2208,6 +2244,27 @@ test("an act that landed while the socket was away: back on a new socket the pag
   home.last().say({ t: 'did', n, m: MARK, ok: true, set: { masteredSkills: [4] } });
   await flush();
   assert.deepEqual(late.at(-1), { ok: true, set: { masteredSkills: [4] } });
+});
+
+test("a page back on a new socket asks whether the home kept its act at once, not at the backoff's next turn (mutants: no ask after the hello)", async () => {
+  const { home, s, clk } = await booted();
+  home.hold.add('do');
+  /** @type {any[]} */
+  const late = [];
+  const p = s.act('master', { id: 3 }, (r, isLate) => { if (isLate) late.push(r); return r; });
+  await flush();
+  await clk.run(ACT_ANSWER_MS);
+  assert.deepEqual(await settled(p), { ok: false, why: 'timeout' });
+  // asked at once and after 1, 3, 7 and 15 seconds: the next ask is 15 seconds on
+  await clk.run(ACT_RETRY_MS * 15 + 100);
+  assert.equal(home.got.filter((f) => f.t === 'last').length, 5);
+  home.judging.delete(1);
+  home.lastDid = { t: 'did', n: 1, m: MARK, ok: true, set: { masteredSkills: [3] } };
+  home.last().drop();
+  await clk.run(HOME_AGAIN_MS + 100);
+  assert.equal(home.sockets.length, 2);
+  assert.deepEqual(home.last().sent.filter((f) => f.t === 'last'), [{ t: 'last', m: MARK, n: 1 }], 'asked on the new socket at once');
+  assert.deepEqual(late, [{ ok: true, set: { masteredSkills: [3] } }]);
 });
 
 test("an act the home did not keep is asked again after a backoff, a few times at most and well under the home's minute; a judge's own refusal is final (mutants: never asked again; asked again without end; words asked again)", async () => {

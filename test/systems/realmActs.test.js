@@ -1,7 +1,8 @@
 // The page's one door to a realm act (src/systems/realmActs.js). With no home the act's rule runs at once.
 // Through a home the server answers first: on its yes the rule runs for the page's own fields and the server's fields
 // land as it answered them; on its no the line is the rule's refusal, the server's words, or a short line of its own.
-// One act waits at a time; a late answer, or one whose window has closed, is said on the HUD's line.
+// One act waits at a time, and one whose answer timed out holds the next until its late answer. A late answer goes to
+// the window that asked, or is said on the HUD's line, as is one whose window has closed.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -150,13 +151,15 @@ test("a refusal says the rule's own words first, then the server's, then a short
   setActHome(fakeHome(() => ({ ok: false, why })));
   assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Master Skills is off.' });
   // the home's short answers say the act was not kept: the away words, never a refusal
-  for (why of ['hello', 'shape', 'held', 'leaving', 'busy', 'judge', 'error', 'offline']) {
+  for (why of ['hello', 'shape', 'held', 'leaving', 'busy', 'judge', 'error', 'save', 'size', 'unkept', 'offline']) {
     assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'The realm did not answer. Try again in a moment.' }, why);
   }
-  why = 'timeout';
-  assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'The realm has not answered yet.' }, 'it may still land');
+  why = 'unanswered';
+  assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Wait for the realm to answer your last change.' }, 'one ahead of it has no answer yet');
   why = null;
   assert.equal((await doAct(e, 'master', { id: LB })).text, 'The realm refused this change. Try again later.');
+  why = 'timeout';
+  assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'The realm has not answered yet.' }, 'it may still land');
   assert.deepEqual([e.masteredSkills, e.skillUses[LB]], [[], 5], 'nothing moved');
   setActHome(fakeHome(() => { e.masteredSkills = [LB]; return { ok: false, why: 'busy' }; }));
   assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Already mastered.' }, 'the rule as things stand now');
@@ -190,7 +193,7 @@ test('one act waits at a time: the same act asked again hears the first answer a
   setActHome(null);
 });
 
-test("a late answer runs the page's half, pays for it, and is said on the HUD's line (mutants: the late answer dropped; said only on the page)", async () => {
+test("a late answer runs the page's half, pays for it, and is said on the HUD's line; until it comes every act waits, as the home may have kept it (mutants: the late answer dropped; said only on the page; the next act asked meanwhile)", async () => {
   const said = hud();
   try {
     const e = hero({ mastered: [ALT, RES] });
@@ -201,11 +204,19 @@ test("a late answer runs the page's half, pays for it, and is said on the HUD's 
     setActHome(home);
     assert.deepEqual(await doAct(e, 'specReset', { family: 'arcane' }), { ok: false, text: 'The realm has not answered yet.' });
     assert.deepEqual([e.arcanePath, e.goldPieces, said], ['warden', 300000, []], 'nothing moved, nothing said yet');
-    assert.equal(actWaiting(), false, 'the buttons stand again');
+    assert.equal(actWaiting(), true, 'every act button waits for the late answer');
+    assert.deepEqual(await doAct(e, 'master', { id: LB }), { ok: false, text: 'Wait for the realm to answer your last change.' });
+    assert.equal(home.asked.length, 1, 'and nothing more is asked');
+    home.lost = 'left';
+    assert.equal(actWaiting(), false, 'a session that ended answers nothing more');
+    home.lost = null;
     const out = home.settles[0]({ ok: true, set: { arcanePath: null, pathPrompted: true } }, true);
     assert.deepEqual(out, { ok: true, text: 'Warden is reset.' });
     assert.deepEqual([e.arcanePath, e.goldPieces], [null, 100000], 'the late answer paid');
     assert.deepEqual(said, ['Warden is reset.']);
+    assert.equal(actWaiting(), false, 'answered: the buttons stand again');
+    assert.equal((await doAct(e, 'master', { id: LB })).ok, false, 'asked again');
+    assert.equal(home.asked.length, 2);
   } finally { _resetNotifyForTests(); setActHome(null); }
 });
 
@@ -227,8 +238,30 @@ test("an answer that comes once the window that asked has closed is said on the 
     assert.deepEqual(said, [], 'the window says it');
     const settle = actSettle(hero(), 'master', { id: LB }, () => true);
     assert.deepEqual(settle({ ok: false, why: 'busy' }, true), { ok: false, text: 'The realm did not answer. Try again in a moment.' });
-    assert.deepEqual(said, ['The realm did not answer. Try again in a moment.'], 'a late answer is always said there');
+    assert.deepEqual(said, ['The realm did not answer. Try again in a moment.'], 'a late answer with no window to take it is said there');
   } finally { _resetNotifyForTests(); setActHome(null); }
+});
+
+test("a late answer goes to the window that asked: one that shows it keeps it off the HUD's line, and one that cannot, or throws, leaves it there (mutants: the window's answer ignored; the window never told)", async () => {
+  const said = hud();
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    const away = 'The realm did not answer. Try again in a moment.';
+    /** @type {any[]} */
+    const shown = [];
+    const late = (/** @type {(out: any) => any} */ onLate) => actSettle(hero(), 'master', { id: LB }, () => true, onLate);
+    assert.deepEqual(late((out) => { shown.push(out); return true; })({ ok: false, why: 'busy' }, true), { ok: false, text: away });
+    assert.deepEqual([shown, said], [[{ ok: false, text: away }], []], 'the window shows it');
+    late((out) => { shown.push(out); return false; })({ ok: false, why: 'busy' }, true);
+    assert.deepEqual([shown.length, said], [2, [away]], 'a window gone since');
+    late(() => 'yes')({ ok: false, why: 'busy' }, true);
+    assert.deepEqual(said, [away, away], 'only a plain true keeps it');
+    late(() => { throw new Error('torn window'); })({ ok: false, why: 'busy' }, true);
+    assert.deepEqual(said, [away, away, away], 'a window that throws');
+    late((out) => { shown.push(out); return true; })({ ok: false, why: 'busy' }, false);
+    assert.equal(shown.length, 2, 'an answer on time is the ask\'s own');
+  } finally { console.warn = warn; _resetNotifyForTests(); setActHome(null); }
 });
 
 test('the level-up and Oghma acts: what their rules refuse is said on the page and never asked of the home', async () => {

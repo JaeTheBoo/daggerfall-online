@@ -1710,7 +1710,7 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
       const marked = () => { entity.pathPrompted = true; };
       const later = isEnhanced() ? pathDeclinedGrowthText() : pathDeclinedText();
       const open = pathChoices(entity);
-      if (open.length > 1) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true }); }   // GROWTH4: the enhanced skin's guide is the Growth tab's
+      if (open.length > 1) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true }); }   // the enhanced skin's guide is the Growth tab's
       else ask(pathChoiceRows(entity, path.id), () => chose(doAct(entity, 'arcanePath', { id: path.id }), marked, later), () => { marked(); say(later); });
     } else {
       // MARTIAL1 (bible/05-Combat/Martial-Specialisations.md section 3): THE MARTIAL SPECIALISATION - two weapon skills

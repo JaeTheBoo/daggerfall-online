@@ -2,8 +2,8 @@
   {
     "name": "ACTWAIT-settle-outside-the-chain",
     "file": "src/systems/realmHome.js",
-    "old": "      const p = actTail.then(() => askKept(k, args)).then((got) => {\n        if (got.late != null) late = keepLate(got.late, settle);\n        return settle(got.r, false);\n      });\n      actTail = p.then(() => late, () => late);",
-    "new": "      const asked = actTail.then(() => askKept(k, args));\n      actTail = asked.then(() => late, () => late);\n      const p = asked.then(async (got) => {\n        for (let i = 0; i < 5; i++) await null;\n        if (got.late != null) late = keepLate(got.late, settle);\n        return settle(got.r, false);\n      });",
+    "old": "        .then((got) => {\n          if (got.late != null) late = keepLate(got.late, settle);\n          return settle(got.r, false);\n        });\n      // an act refused behind one not yet answered leaves that one ahead of the next\n      actTail = Promise.all([ahead, p.then(() => late, () => late)]);",
+    "new": "        .then((got) => {\n          if (got.late != null) late = keepLate(got.late, settle);\n          return got;\n        });\n      actTail = Promise.all([ahead, p.then(() => late, () => late)]);\n      return p.then(async (got) => { for (let i = 0; i < 5; i++) await null; return settle(got.r, false); });",
     "tests": [
       "test/systems/realmHome.test.js"
     ],
@@ -18,6 +18,36 @@
       "test/systems/realmHome.test.js"
     ],
     "why": "a did after the timeout would be dropped, and the next act would not wait for it"
+  },
+  {
+    "name": "ACTWAIT-next-act-not-held",
+    "file": "src/systems/realmHome.js",
+    "old": "      actTail = Promise.all([ahead, p.then(() => late, () => late)]);",
+    "new": "      actTail = Promise.all([ahead, p]);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "the next act would go while the home may still have kept the last one: the paid race past the clock"
+  },
+  {
+    "name": "ACTWAIT-refused-act-frees-the-next",
+    "file": "src/systems/realmHome.js",
+    "old": "      actTail = Promise.all([ahead, p.then(() => late, () => late)]);",
+    "new": "      actTail = p.then(() => late, () => late);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "an act refused behind an unanswered one would let the act after it go"
+  },
+  {
+    "name": "ACTWAIT-unanswered-sent",
+    "file": "src/systems/realmHome.js",
+    "old": "        .then((clear) => (clear ? askKept(k, args) : { r: { ok: false, why: 'unanswered' }, late: null }))",
+    "new": "        .then(() => askKept(k, args))",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "an act held past its bound behind an unanswered one would be sent anyway"
   },
   {
     "name": "ACTWAIT-clock-before-the-parts",
@@ -40,6 +70,16 @@
     "why": "an act sent after a checkpoint's parts would start its clock before they are answered"
   },
   {
+    "name": "ACTWAIT-clock-ckd-only",
+    "file": "src/systems/realmHome.js",
+    "old": "if (ahead != null && (g.t === 'ckd' || g.t === 'no') && g.n === ahead) { ahead = null; clock(); }",
+    "new": "if (ahead != null && g.t === 'ckd' && g.n === ahead) { ahead = null; clock(); }",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a checkpoint ahead of the act that the home refused would leave the act to its whole bound"
+  },
+  {
     "name": "ACTWAIT-no-whole-bound",
     "file": "src/systems/realmHome.js",
     "old": "      const whole = later(() => w.settle(null), ACT_WAIT_MAX_MS);",
@@ -52,7 +92,7 @@
   {
     "name": "ACTWAIT-late-did-dropped",
     "file": "src/systems/realmHome.js",
-    "old": "    } else if (f.t === 'did' && ownDid(f)) lateActs.get(f.n)?.run(f);",
+    "old": "    } else if (f.t === 'did' && ownDid(f) && unresolved?.n === f.n) unresolved.run(f);",
     "new": "    }",
     "tests": [
       "test/systems/realmHome.test.js"
@@ -62,12 +102,52 @@
   {
     "name": "ACTWAIT-no-last-after-reconnect",
     "file": "src/systems/realmHome.js",
-    "old": "    if (lateActs.size) h.link.send({ t: 'last', m: mark });",
+    "old": "    // an act that timed out may have landed while the socket was away: the home says whether it kept it\n    askLast();",
+    "new": "    // an act that timed out may have landed while the socket was away: the home says whether it kept it",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a page back on a new socket would wait for the backoff to ask whether its act was kept"
+  },
+  {
+    "name": "ACTWAIT-last-not-asked-at-once",
+    "file": "src/systems/realmHome.js",
+    "old": "    ask(ACT_RETRY_MS);",
+    "new": "    stopAsking = later(() => ask(ACT_RETRY_MS * 2), ACT_RETRY_MS);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a page whose act timed out on a live socket would wait to ask whether it was kept"
+  },
+  {
+    "name": "ACTWAIT-last-backoff-flat",
+    "file": "src/systems/realmHome.js",
+    "old": "      stopAsking = later(() => ask(Math.min(HOME_AGAIN_MAX_MS, ms * 2)), ms * (0.75 + rand() / 2));",
+    "new": "      stopAsking = later(() => ask(ms), ms * (0.75 + rand() / 2));",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "the page would ask the home whether it kept the act every second while it does not say"
+  },
+  {
+    "name": "ACTWAIT-last-backoff-uncapped",
+    "file": "src/systems/realmHome.js",
+    "old": "      stopAsking = later(() => ask(Math.min(HOME_AGAIN_MAX_MS, ms * 2)), ms * (0.75 + rand() / 2));",
+    "new": "      stopAsking = later(() => ask(ms * 2), ms * (0.75 + rand() / 2));",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "the asks would draw ever further apart, and a kept act heard ever later"
+  },
+  {
+    "name": "ACTWAIT-lose-keeps-unresolved",
+    "file": "src/systems/realmHome.js",
+    "old": "    unresolved?.end();",
     "new": "",
     "tests": [
       "test/systems/realmHome.test.js"
     ],
-    "why": "an act that landed while the socket was away would never be heard"
+    "why": "a session that ended would go on waiting on its unanswered act"
   },
   {
     "name": "ACTWAIT-any-mark-taken",
@@ -82,8 +162,8 @@
   {
     "name": "ACTWAIT-timeout-retried",
     "file": "src/systems/realmHome.js",
-    "old": "      const again = got.r.why === 'offline' || ACT_NOT_KEPT.includes(got.r.why);",
-    "new": "      const again = got.r.why === 'offline' || got.r.why === 'timeout' || ACT_NOT_KEPT.includes(got.r.why);",
+    "old": "      const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);",
+    "new": "      const again = got.r.why === 'offline' || got.r.why === 'timeout' || ACT_ASK_AGAIN.includes(got.r.why);",
     "tests": [
       "test/systems/realmHome.test.js"
     ],
@@ -92,12 +172,22 @@
   {
     "name": "ACTWAIT-words-retried",
     "file": "src/systems/realmHome.js",
-    "old": "      const again = got.r.why === 'offline' || ACT_NOT_KEPT.includes(got.r.why);",
+    "old": "      const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);",
     "new": "      const again = !got.r.ok && got.r.why !== 'timeout';",
     "tests": [
       "test/systems/realmHome.test.js"
     ],
     "why": "a judge's own refusal would be asked again"
+  },
+  {
+    "name": "ACTWAIT-fixed-codes-retried",
+    "file": "src/net/realm/actKinds.js",
+    "old": "export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge']);",
+    "new": "export const ACT_ASK_AGAIN = ACT_NOT_KEPT;",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a frame, a save or a size the judge refused would be asked again, the whole save with each ask"
   },
   {
     "name": "ACTWAIT-not-kept-never-retried",
@@ -120,34 +210,118 @@
     "why": "an act the home never keeps would be asked past its bound"
   },
   {
+    "name": "ACTWAIT-retry-flat",
+    "file": "src/systems/realmHome.js",
+    "old": "    for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {",
+    "new": "    for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 1) {",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a busy home would be asked again every second"
+  },
+  {
     "name": "ACTWAIT-second-act-sent",
     "file": "src/systems/realmActs.js",
-    "old": "  if (asked.size) return Promise.resolve({ ok: false, text: oneText() });",
-    "new": "",
+    "old": "  if (asked.size || unanswered.size) return Promise.resolve({ ok: false, text: oneText() });",
+    "new": "  if (unanswered.size) return Promise.resolve({ ok: false, text: oneText() });",
     "tests": [
       "test/systems/realmActs.test.js"
     ],
     "why": "a second act pressed while one waits would be sent"
   },
   {
-    "name": "ACTWAIT-late-not-on-hud",
+    "name": "ACTWAIT-act-sent-while-unanswered",
     "file": "src/systems/realmActs.js",
-    "old": "    if (late || (shown && !shown())) hudTextWhenShown(out.text);",
-    "new": "    if (shown && !shown()) hudTextWhenShown(out.text);",
+    "old": "  if (asked.size || unanswered.size) return Promise.resolve({ ok: false, text: oneText() });",
+    "new": "  if (asked.size) return Promise.resolve({ ok: false, text: oneText() });",
+    "tests": [
+      "test/systems/realmActs.test.js",
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "an act pressed while the last one has no answer yet would be sent"
+  },
+  {
+    "name": "ACTWAIT-waiting-ignores-late",
+    "file": "src/systems/realmActs.js",
+    "old": "export const actWaiting = () => asked.size > 0 || (unanswered.size > 0 && !home?.lost);",
+    "new": "export const actWaiting = () => asked.size > 0;",
+    "tests": [
+      "test/systems/realmActs.test.js",
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "the act buttons would stand again while the last act may still have landed"
+  },
+  {
+    "name": "ACTWAIT-waiting-past-the-end",
+    "file": "src/systems/realmActs.js",
+    "old": "export const actWaiting = () => asked.size > 0 || (unanswered.size > 0 && !home?.lost);",
+    "new": "export const actWaiting = () => asked.size > 0 || unanswered.size > 0;",
     "tests": [
       "test/systems/realmActs.test.js"
     ],
-    "why": "a late answer would be said nowhere"
+    "why": "the act buttons would wait on a session that ended"
+  },
+  {
+    "name": "ACTWAIT-late-never-clears",
+    "file": "src/systems/realmActs.js",
+    "old": "    if (late) unanswered.delete(mine);",
+    "new": "    if (late) {}",
+    "tests": [
+      "test/systems/realmActs.test.js"
+    ],
+    "why": "the act buttons would wait for good after a late answer"
+  },
+  {
+    "name": "ACTWAIT-timeout-untracked",
+    "file": "src/systems/realmActs.js",
+    "old": "    else if (r?.why === 'timeout') unanswered.add(mine);",
+    "new": "",
+    "tests": [
+      "test/systems/realmActs.test.js"
+    ],
+    "why": "an act that timed out would not hold the next"
+  },
+  {
+    "name": "ACTWAIT-late-not-on-hud",
+    "file": "src/systems/realmActs.js",
+    "old": "    if (late ? !told : !!shown && !shown()) hudTextWhenShown(out.text);",
+    "new": "    if (!late && !!shown && !shown()) hudTextWhenShown(out.text);",
+    "tests": [
+      "test/systems/realmActs.test.js"
+    ],
+    "why": "a late answer with no window to show it would be said nowhere"
   },
   {
     "name": "ACTWAIT-closed-window-not-on-hud",
     "file": "src/systems/realmActs.js",
-    "old": "    if (late || (shown && !shown())) hudTextWhenShown(out.text);",
-    "new": "    if (late) hudTextWhenShown(out.text);",
+    "old": "    if (late ? !told : !!shown && !shown()) hudTextWhenShown(out.text);",
+    "new": "    if (late && !told) hudTextWhenShown(out.text);",
     "tests": [
       "test/systems/realmActs.test.js"
     ],
     "why": "an answer whose window has closed would be said nowhere"
+  },
+  {
+    "name": "ACTWAIT-late-window-untold",
+    "file": "src/systems/realmActs.js",
+    "old": "    const told = late && !!onLate && tried(`${k}'s window`, () => onLate(out)) === true;",
+    "new": "    const told = false;",
+    "tests": [
+      "test/systems/realmActs.test.js",
+      "test/ui/levelup_asking.test.js",
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a late answer would never reach the window that asked"
+  },
+  {
+    "name": "ACTWAIT-late-window-any-truthy",
+    "file": "src/systems/realmActs.js",
+    "old": "tried(`${k}'s window`, () => onLate(out)) === true;",
+    "new": "!!tried(`${k}'s window`, () => onLate(out));",
+    "tests": [
+      "test/systems/realmActs.test.js"
+    ],
+    "why": "a window that did not say it showed the answer would keep it off the HUD"
   },
   {
     "name": "ACTWAIT-partly-said-done",
@@ -162,12 +336,22 @@
   {
     "name": "ACTWAIT-timeout-read-as-away",
     "file": "src/systems/realmActs.js",
-    "old": "  why === 'timeout' ? waitingText() :",
-    "new": "  why === 'timeout' ? awayText() :",
+    "old": "  why === 'timeout' ? waitingText()",
+    "new": "  why === 'timeout' ? awayText()",
     "tests": [
       "test/systems/realmActs.test.js"
     ],
     "why": "an act that may have landed would ask to be tried again"
+  },
+  {
+    "name": "ACTWAIT-unanswered-read-as-away",
+    "file": "src/systems/realmActs.js",
+    "old": "    : why === 'unanswered' ? oneText()",
+    "new": "    : why === 'unanswered' ? awayText()",
+    "tests": [
+      "test/systems/realmActs.test.js"
+    ],
+    "why": "an act held behind an unanswered one would ask to be tried again at once"
   },
   {
     "name": "ACTWAIT-not-kept-read-as-refused",
@@ -208,6 +392,16 @@
       "test/scenes/levelupbox_acts.test.js"
     ],
     "why": "a refused choice's line would not say where to choose it again"
+  },
+  {
+    "name": "ACTWAIT-box-kept-line",
+    "file": "src/scenes/shared.js",
+    "old": "      if (r.ok) { mark(); say(r.text);",
+    "new": "      if (r.ok) { mark(); say(later);",
+    "tests": [
+      "test/scenes/levelupbox_acts.test.js"
+    ],
+    "why": "a kept choice would be said as if it were put off"
   },
   {
     "name": "ACTWAIT-mastery-marked-before-answer",
@@ -252,7 +446,7 @@
   {
     "name": "ACTWAIT-home-did-unkept",
     "file": "server/src/characterHome.js",
-    "old": "      if (mark) h.did = { n, m: mark, set: r.set };",
+    "old": "        if (mark) h.did = { n, m: mark, set: r.set };",
     "new": "",
     "tests": [
       "test/server/charhome_lastact.test.js"
@@ -262,12 +456,72 @@
   {
     "name": "ACTWAIT-last-any-mark",
     "file": "server/src/characterHome.js",
-    "old": "    if (!d || !saidHello(ws) || typeof m.m !== 'string' || m.m !== d.m) return;",
-    "new": "    if (!d || !saidHello(ws)) return;",
+    "old": "    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set });",
+    "new": "    if (d) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set });",
     "tests": [
       "test/server/charhome_lastact.test.js"
     ],
-    "why": "a page would be told another page's last act"
+    "why": "a page would be told another page's or another act's set"
+  },
+  {
+    "name": "ACTWAIT-last-unkept-unsaid",
+    "file": "server/src/characterHome.js",
+    "old": "    else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });",
+    "new": "",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "a page whose act the home did not keep would wait on it for good"
+  },
+  {
+    "name": "ACTWAIT-last-every-time",
+    "file": "server/src/characterHome.js",
+    "old": "    ws.serializeAttachment({ ...at, lastN: n });",
+    "new": "",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "a page could have the whole set sent again with every ask"
+  },
+  {
+    "name": "ACTWAIT-last-lower-after-higher",
+    "file": "server/src/characterHome.js",
+    "old": "n <= (at.lastN ?? 0)) return;",
+    "new": "n === (at.lastN ?? 0)) return;",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "a socket could ask an older act's answer again"
+  },
+  {
+    "name": "ACTWAIT-last-no-hello",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!this.held || !at?.hello || n == null || mark == null || n <= (at.lastN ?? 0)) return;",
+    "new": "    if (!this.held || n == null || mark == null || n <= (at.lastN ?? 0)) return;",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "a socket that never said hello would hear what the home kept"
+  },
+  {
+    "name": "ACTWAIT-last-while-judged",
+    "file": "server/src/characterHome.js",
+    "old": "    if (this.acting?.n === n && this.acting.m === mark) return;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "an act still at its judge would be called not kept, and the next act would go"
+  },
+  {
+    "name": "ACTWAIT-acting-let-go-at-judge",
+    "file": "server/src/characterHome.js",
+    "old": "      console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);\n    }",
+    "new": "      console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);\n    }\n    this.acting = null;",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "an act queued behind the first one's write would be judged on a save without it"
   },
   {
     "name": "ACTWAIT-answer-to-asker-alone",
@@ -278,6 +532,16 @@
       "test/server/charhome_lastact.test.js"
     ],
     "why": "a page back on a new socket while the judge ran would never hear its answer"
+  },
+  {
+    "name": "ACTWAIT-tell-no-hello",
+    "file": "server/src/characterHome.js",
+    "old": "this._sockets().filter(saidHello) : [])",
+    "new": "this._sockets() : [])",
+    "tests": [
+      "test/server/charhome_lastact.test.js"
+    ],
+    "why": "a socket that never said hello would hear the acts of the page that did"
   },
   {
     "name": "ACTWAIT-mark-unchecked",
@@ -410,6 +674,16 @@
     "why": "the guide's Choose would stay pressable while another act waits"
   },
   {
+    "name": "ACTWAIT-reset-pressable",
+    "file": "src/ui/growth/specGuide.js",
+    "old": "    b.disabled = !!r.refusal || actWaiting();",
+    "new": "    b.disabled = !!r.refusal;",
+    "tests": [
+      "test/ui/actbusy.test.js"
+    ],
+    "why": "the guide's Reset would stay pressable while another act waits"
+  },
+  {
     "name": "ACTWAIT-choose-unlabelled",
     "file": "src/ui/growth/specGuide.js",
     "old": "_asking === `choose:${p.id}` ? actAskingText() : ",
@@ -452,8 +726,8 @@
   {
     "name": "ACTWAIT-screen-answer-unsaid",
     "file": "src/ui/charsheet.js",
-    "old": "{ s: spreadOf(this.base, this.working) }, { shown: () => !this.done })",
-    "new": "{ s: spreadOf(this.base, this.working) })",
+    "old": "{ s: spreadOf(this.base, this.working) }, { shown: () => !this.done, onLate })",
+    "new": "{ s: spreadOf(this.base, this.working) }, { onLate })",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],
@@ -503,8 +777,8 @@
   {
     "name": "ACTWAIT-sheet-box-over-window",
     "file": "src/ui/charsheet.js",
-    "old": "        if (shown()) this.child = new ActionTextBox([r.text]);",
-    "new": "        this.child = new ActionTextBox([r.text]);",
+    "old": "        if (shown()) this.child = box = new ActionTextBox([r.text]);",
+    "new": "        this.child = box = new ActionTextBox([r.text]);",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],
@@ -513,8 +787,8 @@
   {
     "name": "ACTWAIT-sheet-answer-unsaid",
     "file": "src/ui/charsheet.js",
-    "old": "{ s: spreadOf(this.base, this.working) }, { shown })",
-    "new": "{ s: spreadOf(this.base, this.working) })",
+    "old": "{ s: spreadOf(this.base, this.working) }, { shown, onLate })",
+    "new": "{ s: spreadOf(this.base, this.working) }, { onLate })",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],
@@ -523,8 +797,8 @@
   {
     "name": "ACTWAIT-sheet-asking-never-cleared",
     "file": "src/ui/charsheet.js",
-    "old": "        if (shown()) this.child = new ActionTextBox([r.text]);\n      })\n      .catch((err) => console.warn('[realm] the level act could not be settled', err))\n      .finally(() => { this.asking = null; });",
-    "new": "        if (shown()) this.child = new ActionTextBox([r.text]);\n      })\n      .catch((err) => console.warn('[realm] the level act could not be settled', err));",
+    "old": "        if (shown()) this.child = box = new ActionTextBox([r.text]);\n      })\n      .catch((err) => console.warn('[realm] the level act could not be settled', err))\n      .finally(() => { this.asking = null; });",
+    "new": "        if (shown()) this.child = box = new ActionTextBox([r.text]);\n      })\n      .catch((err) => console.warn('[realm] the level act could not be settled', err));",
     "tests": [
       "test/ui/levelup_asking.test.js",
       "test/server/levelup_flows.test.js"
@@ -534,7 +808,7 @@
   {
     "name": "ACTWAIT-window-escape-held-while-asked",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking;",
+    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking || screen?.result != null;",
     "new": "export const leavesRefused = (screen) => !!screen?.actRefusal && !screen.asking;",
     "tests": [
       "test/ui/levelup_asking.test.js",
@@ -545,7 +819,7 @@
   {
     "name": "ACTWAIT-window-gone-screen-untold",
     "file": "src/ui/enhanced/enhancedLevelUp.js",
-    "old": "      if (!dead && screen?.asking) screen.input?.('back');",
+    "old": "      if (!dead && leavesRefused(screen)) screen.input?.('back');",
     "new": "",
     "tests": [
       "test/ui/levelup_asking.test.js"
@@ -555,7 +829,7 @@
   {
     "name": "ACTWAIT-ascend-unlabelled",
     "file": "src/ui/enhanced/enhancedLevelUp.js",
-    "old": "    ok.textContent = asking ? actAskingText() : m.crown.viewOnly",
+    "old": "    ok.textContent = waiting ? actAskingText() : m.crown.viewOnly",
     "new": "    ok.textContent = m.crown.viewOnly",
     "tests": [
       "test/ui/levelup_asking.test.js"
@@ -571,6 +845,137 @@
       "test/ui/levelup_asking.test.js"
     ],
     "why": "the presses would look live while the realm answers"
+  },
+  {
+    "name": "LEVELUP-late-yes-unshown",
+    "file": "src/ui/charsheet.js",
+    "old": "      if (out.ok) this._took(out.text);",
+    "new": "      if (out.ok) {}",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a late yes would leave the screen saying the realm has not answered"
+  },
+  {
+    "name": "LEVELUP-late-result-press-asks",
+    "file": "src/ui/charsheet.js",
+    "old": "    if (this.result != null) { if (action === 'confirm' || action === 'back') this.done = true; return; }   // the realm's late answer, until a press",
+    "new": "",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "the press after a late yes would not close the screen"
+  },
+  {
+    "name": "LEVELUP-stale-screen-asks",
+    "file": "src/ui/charsheet.js",
+    "old": "    if (!this.oghma && (e.level ?? 1) !== this.fromLevel) { this._took(levelNowText(e)); return; }",
+    "new": "",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a screen whose level was taken under it would spend the next level with the same points"
+  },
+  {
+    "name": "LEVELUP-waiting-ignores-late",
+    "file": "src/ui/charsheet.js",
+    "old": "  get waiting() { return !!this.asking || (this.online && this.result == null && actWaiting()); }",
+    "new": "  get waiting() { return !!this.asking; }",
+    "tests": [
+      "test/ui/levelup_asking.test.js",
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "Ascend would look open while the last act may still have landed"
+  },
+  {
+    "name": "LEVELUP-took-unset",
+    "file": "src/ui/charsheet.js",
+    "old": "    this.took = this.oghma ? null : { from: this.fromLevel, to: e.level ?? 1, health: (e.maxHealth ?? 0) - this.fromHealth };",
+    "new": "    this.took = null;",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a late yes would not show the level it took and its health"
+  },
+  {
+    "name": "LEVELUP-sheet-late-unshown",
+    "file": "src/ui/charsheet.js",
+    "old": "      this.child = new ActionTextBox(out.ok ? this._tookRows(out.text) : [out.text]);",
+    "new": "      return false;",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a late yes would leave the sheet's box saying the realm has not answered"
+  },
+  {
+    "name": "LEVELUP-sheet-late-covers",
+    "file": "src/ui/charsheet.js",
+    "old": "      if (this.done || (this.child != null && this.child !== box)) return false;",
+    "new": "      if (this.done) return false;",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a late answer would replace a window put up over the sheet since"
+  },
+  {
+    "name": "LEVELUP-sheet-stale-asks",
+    "file": "src/ui/charsheet.js",
+    "old": "    if (!this.oghma && (e.level ?? 1) !== this.fromLevel) {\n      this.leveling = false;",
+    "new": "    if (false) {\n      this.leveling = false;",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a sheet whose level was taken under it would spend the next level with the same points"
+  },
+  {
+    "name": "LEVELUP-crown-took-ignored",
+    "file": "src/ui/levelUp/levelUpView.js",
+    "old": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
+    "new": "    to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "the crown would promise the next level over a late yes"
+  },
+  {
+    "name": "LEVELUP-plate-result-unsaid",
+    "file": "src/ui/levelUp/levelUpView.js",
+    "old": "    refusal: screen?.asking ? actAskingText() : screen?.result ?? screen?.actRefusal ?? (",
+    "new": "    refusal: screen?.asking ? actAskingText() : screen?.actRefusal ?? (",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "the enhanced window's plate would not show a late yes"
+  },
+  {
+    "name": "LEVELUP-answered-unflagged",
+    "file": "src/ui/levelUp/levelUpView.js",
+    "old": "    answered: screen?.result != null,",
+    "new": "    answered: false,",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "the button over a late yes would still say Ascend"
+  },
+  {
+    "name": "LEVELUP-window-unpainted-on-late",
+    "file": "src/ui/enhanced/enhancedLevelUp.js",
+    "old": "  if (screen?.online) screen.changed = () => { if (dead) return; if (screen.done) onExit(); else paint(); };",
+    "new": "",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "the enhanced window would not show a late answer"
+  },
+  {
+    "name": "LEVELUP-ascend-busy-ignores-late",
+    "file": "src/ui/enhanced/enhancedLevelUp.js",
+    "old": "    const waiting = !!(screen?.waiting ?? asking);",
+    "new": "    const waiting = asking;",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "Ascend would look open while the last act may still have landed"
   },
   {
     "name": "LEVELUP-ascend-never-closes-on-yes",

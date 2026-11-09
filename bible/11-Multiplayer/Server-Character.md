@@ -78,42 +78,58 @@ numbers start again with it.
 | `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
 
-**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
-time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
+**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
+minute a character, in frames of 512 characters at most. It holds one act at a time, from its check until its answer
+is written, so the next act is judged on a save with this one in it. It asks the judge outside its queue, so a
 checkpoint or an event meanwhile waits for nothing. It writes the judge's answer into the save as it then stands,
 commits it within seconds, and answers `did { n, m, ok, set }`. A judge's answer that names a field the act may not
-move is not believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held`, `leaving`, `hello` or
-`judge`.
+move is not believed at all. A refusal says why: the rule's words, or a short code. The home's own codes are
+`hello`, `shape`, `held`, `leaving` and `busy`. Asking the judge can answer `judge`, `shape`, `save`, `size` or `error`.
 
-**A page back on a new socket.** An answer after the judge goes to the socket that asked and, for an act with a mark,
-to each socket that said hello since. The home keeps the last act it kept, with its mark, in its record. A page that
-says hello again asks `last { m }`, and the home sends that `did` again to the same mark only. A reloaded page has a
-new mark, so it never takes an answer meant for the page before it.
+**Did the home keep it?** An answer after the judge goes to the socket that asked and, for an act with a mark, to
+each socket that has said hello. The home keeps the last act it kept, with its mark, in its record. A page whose act
+timed out asks `last { m, n }`. The home says that act's `did` again when it is the last one kept for that mark, and
+`unkept` when it is not. While the act is between its check and its write, the home says nothing: the act's own
+`did` comes. A socket hears each act's answer once. A reloaded page has a new mark, so it never takes an answer meant
+for the page before it. A home that let the character go since, after the page was away more than 30 seconds, no
+longer knows the act and says `unkept`. The server's fields still reach the page with the next checkpoint's answer,
+but the page's own half, such as the gold a reset costs, does not run.
 
 **The page** (`src/systems/realmHome.js` `act`, `src/systems/realmActs.js` `doAct`). One act waits at a time: the
 pressed button says "Asking the realm...", and every act button stands down until the answer. The page sends its
 checkpoint, then the act, so the judge reads its newest save. The act's own clock, 8 seconds, starts once nothing is
-ahead of its frame: when the home has answered that checkpoint. The whole wait is bound at 23 seconds. On `did` the
-page runs the rule itself too, for the parts no server owns yet, and writes the server's fields in. This runs before
-the next act's checkpoint, so a second act pays from what the first one left. Offline the page runs the rule alone.
+ahead of its frame: when the home has answered that checkpoint. Each ask's whole wait is bound at 23 seconds. An act
+asked again has a bound of its own, so a press can wait longer. On `did` the page runs the rule itself too, for the
+parts no server owns yet, and writes the server's fields in. This runs before the next act's checkpoint, so a second
+act pays from what the first one left. Offline the page runs the rule alone.
 
-**An act the realm did not keep.** The home's short answers (`hello`, `shape`, `held`, `leaving`, `busy`, `judge`) and
-a socket that went away mean the act was not kept. The page asks again up to three times, after about 1, 2 and 4
-seconds, then says the realm did not answer. A refusal in words is final. A timeout is never asked again: the page
-says "The realm has not answered yet." and listens for that act for 15 seconds more. A late `did` runs the page's
-half then, and the HUD's line says it. A yes whose rule the page cannot run still writes the server's fields: the
-page logs it and says part of the change could not be applied.
+**An act the realm did not keep.** A short code says the act was not kept, and so does a socket that was away before
+the frame went (`offline`). The page asks again on `offline` and on the codes that can change by the next ask:
+`hello`, `held`, `leaving`, `busy` and `judge`. It asks up to three times, after about 1, 2 and 4 seconds, then says
+the realm did not answer. A frame, a save or a size the judge refused gets the same code again, so `shape`, `save`,
+`size` and `error` are asked once. A refusal in words is final. A yes whose rule the page cannot run still writes the
+server's fields: the page logs it and says part of the change could not be applied. A late `did` whose fields a
+checkpoint's answer brought first is such a case.
 
-**Where the answer is said.** The window that asked says it while it stands; once it has closed, the HUD's line says
-it. The level-up box (`src/scenes/shared.js` `raisePlayerSkills`) marks a choice as asked only once it is decided: a
-Yes the realm kept, or a No. A Yes the realm did not keep ends its line with where to choose it, and a later pass
-asks again.
+**An act with no answer.** An act whose frame went and whose answer did not come is a timeout, a drop after the frame
+went included. It is never asked again, since the home may have kept it. The page says "The realm has not answered
+yet." and sends no act until the home says whether it kept this one. It asks `last` at once and after each hello,
+and again after waits of about 1, 2, 4 and 8 seconds, then every 15 seconds. Meanwhile every act button waits, and a
+press is refused with "Wait for the realm to answer your last change." The session holds an act behind it 23 seconds
+at most, then refuses that act unsent. The late `did` runs the page's half, and `unkept` lets the next act go.
+
+**Where the answer is said.** The window that asked says it while it stands, a late answer too; once it has closed,
+the HUD's line says it. The level-up box (`src/scenes/shared.js` `raisePlayerSkills`) marks a choice as asked only
+once it is decided: a Yes the realm kept, or a No. A Yes the realm did not keep ends its line with where to choose
+it, and a later pass asks again.
 
 **The level-up screens** (`src/ui/charsheet.js`, `src/ui/enhanced/enhancedLevelUp.js`). While the realm answers a
 level-up, the screen says "Asking the realm..." and its presses and buttons wait. Escape leaves at once, and so does
 Tab on the enhanced skin. The answer still lands: the HUD's line says it, and the level owed is worked out from it.
-After a refusal the level stays owed, and the next opening offers it again. A refusal box never covers a window
-opened while the realm answered.
+After a refusal the level stays owed, and the next opening offers it again. A late yes is shown in the window that
+asked while it stands, with the level and the health it took, and the next press closes the window. Ascend asks
+nothing while an act's answer has not come. A window whose level was taken under it shows that level and asks
+nothing. A refusal box never covers a window opened while the realm answered.
 
 **No judge, no homes.** Homes that are on ask the judge for every act and every record they boot, and with no judge
 they refuse them all. The judge is `GS_JUDGE_KEY` with a `JUDGE` binding (`RELAY_JUDGE`) or `GS_JUDGE_URL`. The

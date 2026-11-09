@@ -4,7 +4,7 @@
 // level-up screen in both skins, the classic sheet's close, the font-less escapes, the Oghma Infinium, a class swap
 // and a record still on the Oblivion rules at the boot - goes through doAct, and the checkpoint after it keeps
 // nothing: the page asked for what the server gave. A realm that does not answer holds no one: each screen lets the
-// player go with the level still owed, and the next opening lands it.
+// player go with the level still owed, and once the realm says it kept nothing the next opening lands it.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +30,7 @@ const { ShortBlade: SB, LongBlade: LB, Archery: AR, HandToHand: HH, Axe: AX, Blu
 const STATS = { strength: 50, intelligence: 55, willpower: 45, agility: 60, endurance: 52, personality: 40, speed: 48, luck: 50 };
 const BOOK = () => ({ name: 'Oghma Infinium', currentCondition: 800, maxCondition: 800, enchantments: [{ type: ENCHANTMENT_TYPES.SpecialArtifactEffect, param: ARTIFACTS.OghmaInfinium }] });
 const AWAY = 'The realm has not answered yet.';
+const ONE = 'Wait for the realm to answer your last change.';
 
 /** A fresh sheet off the player's defaults, as a page's player and the judge's own both are. */
 function blank() {
@@ -56,7 +57,7 @@ const checkpointOf = (page) => JSON.parse(JSON.stringify(snapshotPlayer(page, {}
 
 /** A character's home: the record with the boot's server fields in it; a checkpoint merged; an act judged after the
  *  page's save goes first, its answer kept to the act's keys and handed to the page's half as realmHome.js's session
- *  does. `away` stands for a realm that does not answer. */
+ *  does. `away` stands for a realm that does not answer, and `late()` hands such an act its late answer. */
 function homeOf(save) {
   const boot = judged({ id: 'boot', k: BOOT_KIND, save });
   assert.equal(boot.status, 200);
@@ -66,6 +67,8 @@ function homeOf(save) {
     away: false,
     /** @type {any} */ page: null,
     /** @type {any[]} */ answers: [],
+    /** @type {Array<{ k: string, a: any, settle: (r: any, late: boolean) => any }>} acts it did not answer, oldest first */
+    unheard: [],
     get record() { return record; },
     /** The page's checkpoint merged: answers the fields the server kept against it. */
     checkpoint(page) {
@@ -90,7 +93,15 @@ function homeOf(save) {
     async act(k, a, settle = (/** @type {any} */ r) => r) {
       const r = home.judge(k, a);
       await null;
+      if (r.why === 'timeout') home.unheard.push({ k, a, settle });
       return settle(r, false);
+    },
+    /** The late answer to the oldest act the realm did not answer, as the session hands it on: `r`, or the judge's now. */
+    late(r = null) {
+      const { k, a, settle } = /** @type {any} */ (home.unheard.shift());
+      const away = home.away;
+      home.away = false;
+      try { return settle(r ?? home.judge(k, a), true); } finally { home.away = away; }
     },
   };
   return home;
@@ -151,7 +162,7 @@ test('the enhanced skin presses the same screen: its stars, its Ascend held whil
   setActHome(null);
 });
 
-test('a realm that does not answer holds no one at the screen: it says so, Escape leaves with the level still owed, and Ascend tries again and lands', async () => {
+test('a realm that does not answer holds no one at the screen: it says so, Escape leaves with the level still owed; Ascend asks nothing until the realm says it kept nothing, then asks again and lands', async () => {
   const { home, page } = boot(saveOf());
   home.away = true;
   const scr = new LevelUpScreen(page);
@@ -164,9 +175,16 @@ test('a realm that does not answer holds no one at the screen: it says so, Escap
   assert.deepEqual([page.level, page.stats.strength, page.readyToLevelUp, page.pendingLevel], [1, STATS.strength, true, 2], 'nothing taken, the level still owed');
   const retry = new LevelUpScreen(page);
   for (let i = 0; i < 5; i++) raiseAt(retry, 'strength');
+  assert.equal(retry.waiting, true, 'Ascend waits: the realm may have taken the level');
+  ascend(retry);
+  await retry.asking;
+  assert.deepEqual([retry.actRefusal, home.unheard.length], [ONE, 1], 'and asks nothing meanwhile');
+  home.late({ ok: false, why: 'unkept' });
+  assert.deepEqual([retry.waiting, page.level, page.readyToLevelUp], [false, 1, true], 'the realm kept nothing: the level still owed');
   ascend(retry);
   await retry.asking;
   assert.equal(retry.actRefusal, AWAY);
+  home.late({ ok: false, why: 'unkept' });
   home.away = false;
   assert.equal(ascend(retry), false, 'Ascend asks again');
   await retry.asking;
@@ -195,7 +213,7 @@ test('the classic sheet online: its opening shows the next level and health and 
   setActHome(null);
 });
 
-test('the classic sheet when the realm does not answer: the box says so, the rollout ends and the sheet closes; the next opening offers the level again and lands it', async () => {
+test('the classic sheet when the realm does not answer: the box says so, the rollout ends and the sheet closes; once the realm says it kept nothing, the next opening offers the level again and lands it', async () => {
   const { home, page } = boot(saveOf());
   home.away = true;
   const sheet = new CharSheet(page, {}, () => 0);
@@ -208,6 +226,8 @@ test('the classic sheet when the realm does not answer: the box says so, the rol
   sheet.input('back');
   assert.equal(sheet.done, true, 'the sheet closes as any sheet does');
   assert.deepEqual([page.level, page.stats.strength, page.readyToLevelUp], [1, STATS.strength, true], 'nothing taken, the level still owed');
+  home.late({ ok: false, why: 'unkept' });
+  assert.deepEqual([page.level, page.readyToLevelUp], [1, true], 'the realm kept nothing');
   home.away = false;
   const next = new CharSheet(page, {}, () => 0);
   assert.deepEqual([next.leveling, next.preview?.level], [true, 2], 'the next opening offers it again');

@@ -467,7 +467,7 @@ function drawSkillSwap(detail, rerender, { el, divider, askCard }, sw) {
           t('growth.swap.askGroup', '{inn} becomes one of your {group} skills. {out} becomes a miscellaneous skill: it keeps its value but can no longer be mastered.', words)]),
       ...warns,
     ], () => askAct('swap', rerender, (o) => sw.go(out, inn, o), (r) => {
-      if (r.ok) { _swapOut = null; _swapIn = null; }   // AUDIT SKILL-TRADE A3: a trade's two stayed picked - the reverse, one Yes away
+      if (r.ok) { _swapOut = null; _swapIn = null; }   // a trade's two picks would stay, and the reverse trade be one Yes away
     }));
   };
   acts.append(b);

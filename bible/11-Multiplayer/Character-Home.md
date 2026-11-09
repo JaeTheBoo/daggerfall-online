@@ -77,8 +77,9 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `copy { g, kept }` | page | The boot played the device's copy over the save: the value groups it changes, and `kept` true. The home logs it once a socket. |
 | `ck { n, summary }` | page | A checkpoint, in parts. |
 | `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
-| `do { n, k, a }` | page | An act the server judges: its kind and its arguments (`src/net/realm/actKinds.js`). |
-| `did { n, ok, set }` or `did { n, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. |
+| `do { n, k, a, m }` | page | An act the server judges: its kind, its arguments (`src/net/realm/actKinds.js`) and the page's mark. |
+| `did { n, m, ok, set }` or `did { n, m, ok, why }` | home | The act ran: the server's fields it changed. Or it was refused, and why. It carries the act's mark. |
+| `last { m, n }` | page | Did the home keep act `n` of mark `m`? The home says its `did` again, or `did { why: unkept }`, once a socket an act. It says nothing while the act is still judged or written (`Server-Character.md`, Acts). |
 | `saved { seq, held, why, locked }` | home | A commit landed: the judge's hold and the locked pieces. |
 | `no { why, n }` | home | A frame or a save refused. `parts`: send that checkpoint again from its first part. `too-large`: past the vault's bound in bytes. `leaving`: the home is letting the character go. |
 | `lend { n }` | page | The page asks for the lease to run an act. |

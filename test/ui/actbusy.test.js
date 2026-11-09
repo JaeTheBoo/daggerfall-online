@@ -8,7 +8,7 @@ import { playerEntity } from '../../src/characters/playerEntity.js';
 import { createCharacter } from '../../src/systems/chargen.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { masterSkill } from '../../src/systems/masterSkills.js';
-import { setActHome } from '../../src/systems/realmActs.js';
+import { setActHome, doAct } from '../../src/systems/realmActs.js';
 import { registerPresenter, _resetNotifyForTests } from '../../src/systems/notify.js';
 import { CharSheet } from '../../src/ui/charsheet.js';
 
@@ -152,4 +152,41 @@ test('the classic sheet\'s boxes: the sheet\'s line says the act is asked, then 
     assert.match(said[0], /Alteration/);
     assert.deepEqual(e.masteredSkills, [RES, ALT]);
   } finally { setActHome(null); _resetNotifyForTests(); }
+});
+
+test("the guide's Reset stands down while an act waits on the realm, a press asks nothing, and it stands again once the answer comes (mutants: Reset open while an act waits)", async () => {
+  await import('../chargenDom.mjs');
+  const { _resetForTests } = await import('../../src/systems/uiPrefs.js');
+  _resetForTests();
+  const { mountEnhancedMenu } = await import('../../src/ui/enhanced/enhancedMenu.js');
+  const kept = { ...playerEntity };
+  const restore = () => { for (const k of Object.keys(playerEntity)) if (!(k in kept)) delete playerEntity[k]; Object.assign(playerEntity, kept); };
+  const home = heldHome(() => playerEntity);
+  setActHome(home);
+  const host = globalThis.document.createElement('div');
+  globalThis.document.body.append(host);
+  let menu = null;
+  const reset = () => host.querySelectorAll('button').find((b) => b.textContent.startsWith('Reset'));
+  /** The guide on the held path's card, where its Reset stands. */
+  const open = () => {
+    menu?.unmount();
+    menu = mountEnhancedMenu(host, { mode: 'pause', hooks: {}, onAction: () => {}, at: 'specs:martial' });
+    if (!reset()) host.querySelectorAll('button').find((b) => String(b.className).includes('gr-pathbar') && b.textContent.includes('Ranger')).onclick();
+  };
+  const card = () => globalThis.document.body.querySelectorAll('div').find((d) => String(d.className).includes('px-master-ask')) ?? null;
+  try {
+    Object.assign(playerEntity, spellsword({ mastered: [LB, AR], raised: { [RES]: 100 } }), { martialPath: 'ranger', goldPieces: 300000 });
+    open();
+    assert.equal(reset()?.disabled, false, 'with the gold, the reset stands open');
+    const asked = doAct(playerEntity, 'master', { id: RES });
+    open();
+    assert.equal(reset().disabled, true, 'an act waits: the reset stands down');
+    reset().onclick();
+    assert.equal(card(), null, 'a press asks nothing');
+    home.release();
+    assert.equal((await asked).ok, true);
+    open();
+    assert.equal(reset().disabled, false, 'answered: it stands again');
+    assert.deepEqual([home.held.length, playerEntity.martialPath], [0, 'ranger']);
+  } finally { menu?.unmount(); host.remove(); setActHome(null); restore(); }
 });

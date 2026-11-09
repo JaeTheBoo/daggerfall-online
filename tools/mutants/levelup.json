@@ -153,7 +153,7 @@
   {
     "name": "LEVELUP-window-holds-after-refusal",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking;",
+    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking || screen?.result != null;",
     "new": "export const leavesRefused = (screen) => false && !!screen;",
     "tests": [
       "test/server/levelup_flows.test.js",
