@@ -1260,6 +1260,7 @@ import { createGroundFrame } from './groundFrameHost.js';   // HOST-SPLIT
 import { createHarbourHost } from './harbourHost.js';   // HOST-SPLIT
 import { createPoiEditorMount } from './poiEditorMount.js';   // HOST-SPLIT
 import { createTravelFareDeps } from './travelFareHost.js';   // HOST-SPLIT
+import { createJourneyFares } from './journeyFares.js';   // a journey's fare: the realm's act online, paid here offline
 import { createShipBoard } from './shipBoardHost.js';   // HOST-SPLIT
 import { createWorldShotHooks } from './worldShotHooks.js';   // HOST-SPLIT
 import { createWorldShotProbes } from './worldShotProbes.js';   // HOST-SPLIT
@@ -13964,6 +13965,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  the place's own arrival instead). True once the journey arrived;
    *  nothing (falsy) when it never left. */
   let _goLeadBusy = false;   // WAGONS2 (AUDIT): fastTravelTo is waiting out GO_LEAD_MS for my riders' clients to hear `go`
+  const journeyFares = createJourneyFares(playerTravelOrigin, townTalk, () => wagonRiders);   // scenes/journeyFares.js
   async function fastTravelTo(pick, opts, computed) {
     if (worldMoveBusy()) return;   // AUDIT 68 S22: before the gold goes
     if (_traveling) return;
@@ -13973,7 +13975,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // journey that follows the owner is the party's own (`besideAt`)
     if (typeof pick.besideAt !== 'function' && wagonRiders?.seated()) { tvSay(TRAVEL_VIEW_TEXT.rider); hudFade.clearFade(); return false; }
     const wildTrip = wildTravelGate(pick.pixel, computed?.piecesCost ?? 0);   // WILD3: never into or out of the open zone; inside it, the fee and the wait
-    if (!wildTrip.ok) { hudFade.clearFade(); return false; }
+    // online the realm takes the fare from where I stand, before I leave and before my riders hear of it
+    const fare = wildTrip.ok && (await journeyFares.ask(pick, opts));
+    if (!fare) { hudFade.clearFade(); return false; }
     // HCC (AUDIT HCC H2): DaggerfallTravelPopUp.OnPreFastTravel [IL_a1d8] - the mod's ONE subscription for a
     // journey: the following team's pose is cached to ride along, or it waits at the departure with
     // FollowFastTravel off. Before `_traveling` rises (the runtime's ready() reads it) and before the gold goes.
@@ -14004,11 +14008,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // DeductFastTravelGold (:469-473): the inn nights come out of
       // COIN, and only what is left may be paid with a letter of
       // credit - "Taverns only accept gold pieces".
-      const payFare = () => {
-        deductGoldPieces(playerEntity, computed.piecesCost ?? 0);
-        deductGold(playerEntity, computed.totalCost - (computed.piecesCost ?? 0));
-      };
-      if (!partyArrival) payFare();
+      if (!partyArrival) journeyFares.pay(fare, computed);
       wildTravelPaid(wildTrip);   // WILD3: the mountain road's fee, and its ten minutes begin
       // WA1: RaiseOnPreFastTravelEvent (DaggerfallTravelPopUp.cs:328) - after DeductFastTravelGold, before the teleport:
       // Warm Ashes' OnPreFastTravel reads the journey's ocean pixels and the ship toggle
@@ -14099,7 +14099,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         return false;
       }
       if (partyArrival) {
-        payFare();
+        journeyFares.pay(fare, computed);
         const boat = [...csa.peerBoats, ...csa.boats].find((b) => typeof beside?.groundKey === 'string'
           && beside.groundKey.startsWith(`csaBoat:${csaBoatId(b)}:`));
         if (boat) csaAboard.board(boat, CSA_ABOARD_GRACE);
