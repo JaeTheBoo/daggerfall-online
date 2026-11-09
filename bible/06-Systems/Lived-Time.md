@@ -58,8 +58,9 @@ pays no absence (`onlineCopyOf`). A tampered clock is refused (`saneSaveClock`).
 (`11-Multiplayer/Server-Character.md`). It floors each to its whole minute, keeps its own where the page's falls behind
 it, and never lets the world's minute pass the realm's. The page moves a clock the home tells only forward. Nothing
 yet bounds how far the character's clock runs ahead of the world's: a journey, a sentence, a quest or a cure moves it
-on the page's word. Beside them the home runs a held clock, game minutes it vouches for because only live play moves
-them, and a night needs ten real minutes of it since the last.
+on the page's word. Beside them the home runs a held clock of game minutes it vouches for. Only two things move it:
+live play, 12 minutes for each real minute, and each night the home takes, 480 minutes. A night needs ten live
+minutes since the last.
 
 ## Rules
 

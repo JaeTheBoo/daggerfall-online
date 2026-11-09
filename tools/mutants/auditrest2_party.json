@@ -102,8 +102,8 @@
   {
     "name": "AUDITREST2-P-P2-world-a-missing-pose-is-a-pose",
     "file": "src/scenes/world.js",
-    "old": "      if (!_nightWatch.moved(m.acct, !!m.p, at, now, isNightStamp, () => nightDue(playerEntity, ownMinutes()))) continue;",
-    "new": "      if (!_nightWatch.moved(m.acct, true, at, now, isNightStamp, () => nightDue(playerEntity, ownMinutes()))) continue;",
+    "old": "      if (!_nightWatch.moved(m.acct, !!m.p, at, now, isNightStamp, () => nightOpen(playerEntity, ownMinutes()))) continue;",
+    "new": "      if (!_nightWatch.moved(m.acct, true, at, now, isNightStamp, () => nightOpen(playerEntity, ownMinutes()))) continue;",
     "tests": [
       "test/systems/auditrest2_party.test.js",
       "test/systems/rest/auditrestparty.test.js",

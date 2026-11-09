@@ -27,8 +27,8 @@ its held clock since the last night it took (`11-Multiplayer/Server-Character.md
 the page how long that wait has left, and the page counts it down (`src/systems/heldWaits.js`). The page sleeps a
 night only when both waits are over (`nightOpen`); otherwise the rest is a short one. The Next night tile shows the
 longer wait. If the page sends a night inside the wait, the home keeps its own stamp, tells the page, and takes the
-night at a later checkpoint. A told stamp that would open a night again is not set. Offline, or with no home, there is
-no home's wait.
+night at a later checkpoint. A night asks for a checkpoint, sent on the first frame the gate allows. A told stamp
+that would open a night again is not set. Offline, or with no home, there is no home's wait.
 
 **What a night gives.** A night at a bed or a fire ends with full health, fatigue and magicka where the difficulty tier
 prices it whole; a rough night on Hard keeps what its eight hours gave. A short rest heals in full where the tier

@@ -47,18 +47,20 @@ game minutes the server vouches for: 12 for each real minute the home holds the 
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
 night, raise and training read it. No act stamps the raise or training mark yet. A checkout that finds none starts
 one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none. The home
-keeps its own against any the page sends, and tells the page. It counts time at the hello, at each checkpoint and
-when a socket closes, but none from before a restart, nor from after the last checkpoint when it lets go.
+keeps its own against any the page sends, and tells the page. It counts time at the hello, at each checkpoint, at a
+bye and when a socket closes, and a let-go commits it as counted then. It counts none from before a restart.
 
 **A night.** `night`: `restNightAt`, the end of the last night slept on the character's clock (`stampNight`). The
 home takes a later stamp, no later than the character's clock, once 600 live seconds have passed on the held clock
-since the last night it took. Each night it takes adds 480 held minutes. Otherwise the home keeps its own stamp and
-tells the page, and takes the page's at a later checkpoint once the wait is over.
+since the last night it took. Each night it takes adds 480 held minutes. A rest broken after its first hour stamps a
+night too, and the home cannot tell it from a whole one, so it adds 480 as well. Otherwise the home keeps its own
+stamp and tells the page, and takes the page's at a later checkpoint once the wait is over.
 
-**The held waits.** With each `ckd` and `did` the home tells `w`: the real seconds of live play before the held clock
-opens a night, a raise or training. A wait left out is open. The page counts them down between answers
-(`src/systems/heldWaits.js`). It sleeps a night only when one is due and the night's wait is over, and a told
-`restNightAt` that would open a night again is not set (`06-Systems/Rest-Arc.md`).
+**The held waits.** With `ready` and each `ckd` and `did` the home tells `w`: the real seconds of live play before the
+held clock opens a night, a raise or training. A wait left out is open, and a socket that has not said hello hears
+none. The page counts them down between answers (`src/systems/heldWaits.js`). It sleeps a night only when one is due
+and the night's wait is over, and a told `restNightAt` that would open a night again is not set
+(`06-Systems/Rest-Arc.md`).
 
 **The level's latches are the page's.** `readyToLevelUp`, `pendingLevel` and `pendingBonusPool` grant nothing. The
 judge works the owed level out from the skill sums on every act, so a latch the page sets asks for nothing.
