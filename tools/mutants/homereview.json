@@ -61,5 +61,86 @@
     "tests": [
       "test/systems/lentship.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-the-deed-written-twice",
+    "file": "src/net/homeLaw.js",
+    "old": "  if (homeDeedOf(save.houses, region, id, buildingKey)) return null;",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-deed-cap-unread",
+    "file": "src/net/homeLaw.js",
+    "old": "  if (regionDeedsOf(save.houses, region).length >= HOME_CAP) return 'home-full';",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-order-flag-before-the-hold",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "    if (!lent) claimHouse(membership);",
+    "new": "    claimHouse(membership);",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-lent-refusal-keeps-the-deed",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "(!lent && r?.error !== 'home-taken' && r?.error !== 'home-layout')",
+    "new": "(r?.error !== 'home-taken' && r?.error !== 'home-layout')",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-lent-deed-unwritten",
+    "file": "server-account/src/homes.js",
+    "old": "(save) => deedIntoSave(save, region, { mapId, buildingKey, location, layout: layout ?? null })",
+    "new": "() => null",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-hold-without-the-record",
+    "file": "server-account/src/homes.js",
+    "old": "  if (realm != null) return heldGrant(ctx, player, { mapId, buildingKey, region, character, layout, realm, location });",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-held-repeat-rewrites",
+    "file": "server-account/src/homes.js",
+    "old": "    if (homeDeedOf(save?.houses, region, mapId, buildingKey)) return { ok: true, repeat: true };",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-deed-route-unsaid",
+    "file": "server-account/src/index.js",
+    "old": "          const said = realmNo(r);   // through a home: where the lent record stands\n          if (said) return said;",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-host-holds-unlent",
+    "file": "src/scenes/world.js",
+    "old": "    if (onlineHomes && realmSession?.home) return realmGoldAct(",
+    "new": "    if (false) return realmGoldAct(",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
   }
 ]

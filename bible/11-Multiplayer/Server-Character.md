@@ -385,6 +385,11 @@ every deed and the ship crossed (`crossDeeds`) and the held clock takes the mark
 crossed house and ship stay usable, and their sale pays nothing. Decor placed before the crossing refunds nothing:
 the boot sets `sceneDecorPaid` empty.
 
+**An order's house** (`src/scenes/orderHouseHost.js`, `server-account/src/homes.js` `holdDeed`). Through a home
+the Seneschal's grant is a lent act. The service holds the building and writes the deed into the record in the same
+batch (`deedIntoSave` in `src/net/homeLaw.js`). The order's flag waits for that answer, so a refused grant leaves it
+clear and takes the deed back. A held deed never sells for gold.
+
 **A newborn's bank** (`birthMakeup.js` `bankBirthRefusal`). A first save holds blank accounts with no loan, no deed,
 no ship, no decor paid and no held due date. Its amnesty is 0 or the current one (`LOAN_AMNESTY`). The refusals are
 `accounts`, `deeds`, `ship` and `decor`, under `realm-birth`.
@@ -961,6 +966,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 
 - **The purse is still the page's word at a checkpoint.** A money act's gold and the game server's loot coin are the
   home's changes, but a checkpoint keeps the page's purse and letters. The comparison with the home's count comes later.
+- **An order's house is granted on the page's word.** The order's rank and flag are guild membership, the page's
+  until guilds move to the server. The service holds the building and writes the deed, but it does not check the rank.
 - **The page's other gold moves** (a shop, a fine, a quest's reward) are not acts yet. A credit to an account outside
   a bank act, such as a sale paid into the bank, is overwritten by the home's accounts.
 - **A yard's purchase** has no act yet, and `sceneDecorPaid` has no writer: decor bought now refunds nothing.

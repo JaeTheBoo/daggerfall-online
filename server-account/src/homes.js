@@ -57,6 +57,7 @@ import {
   homeMapIdOk, homeBuildingKeyOk, homeRegionOk, homePriceOk, homeEntryOk, homeSaleRefund, homeLookOf, homeLayoutOk, homeLayoutsMatch,
   homeInArenaCell, RENT_ANCHOR_MOVED,   // ARENA4b: the arena's cell, and a tenancy's point the move carries
   homeDeedOf,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the deed a record holds to a building, as the door reads it
+  deedIntoSave,   // a deed the server writes into a record, as the bank writes one
   homeGroundOk, homeGroundKept,   // DECOR-ROOMY: the ground a claim names, held to its price
 } from '../../src/net/homeLaw.js';
 import { homeListedOff, homeListedPrice, homeGroundPrice } from '../../src/net/homeListingLaw.js';   // FOUNDATION F3: the listings' rows
@@ -224,17 +225,18 @@ const deedStatement = (db, player, { mapId, buildingKey, region, character, layo
  * `{ error }`: `homes-need-account`, `bad-home`, `home-arena`, `realm-only`, `no-realm-character`, `home-taken`,
  * `no-deed` (the record holds no such deed: not saved yet, sold, carried in by customs, another layout), `home-layout`
  * (with the town's), `home-rate`.
- * @param {{db: any, nowS: number, bucket?: any}} ctx
+ * @param {{db: any, nowS: number, bucket?: any, rand?: any}} ctx
  * @param {any} player  the session's player row
- * @param {{mapId?: unknown, buildingKey?: unknown, region?: unknown, character?: unknown, layout?: unknown}} body
+ * @param {{mapId?: unknown, buildingKey?: unknown, region?: unknown, character?: unknown, layout?: unknown, realm?: unknown, location?: unknown}} body
  */
 export async function holdDeed(ctx, player, body = {}) {
-  const { mapId, buildingKey, region, character, layout = null } = body ?? {};
+  const { mapId, buildingKey, region, character, layout = null, realm = null, location = '' } = body ?? {};
   const { db, nowS, bucket } = ctx;
   if (accountKind(player) !== 'linked') return { error: 'homes-need-account' };
   if (!homeMapIdOk(mapId) || !homeBuildingKeyOk(buildingKey) || !homeRegionOk(region) || !homeLayoutOk(layout)) return { error: 'bad-home' };
   if (homeInArenaCell(mapId, buildingKey)) return { error: 'home-arena' };
   if (typeof character !== 'string' || !REALM_ID_RE.test(character)) return { error: 'realm-only' };
+  if (realm != null) return heldGrant(ctx, player, { mapId, buildingKey, region, character, layout, realm, location });
   const held = await db.prepare('SELECT player, char_id FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
   if (held) return held.player === player.id && held.char_id === character ? { ok: true, repeat: true } : { error: 'home-taken' };
   // a claim's order (AUDIT WD3 B8): another layout of the town refused before the hour counts it; the record read after it
@@ -252,6 +254,46 @@ export async function holdDeed(ctx, player, body = {}) {
   const row = await db.prepare('SELECT * FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
   if (row) return row.player === player.id && row.char_id === character ? { ok: true, home: homeOf(row), moved: homeMoved(mapId, [buildingKey]) } : { error: 'home-taken' };   // a claim landed first; QUEST-HOME: held, a home to every page
   return (await townLayoutRefusal(db, mapId, layout ?? null)) ?? { error: 'home-taken' };   // a first home of the town, in another layout, landed first
+}
+
+/**
+ * A DEED GIVEN THROUGH A HOME: the record asked first, as every realm act asks it, then the building held and the deed
+ * written into the lent record in one batch. A hold already this character's whose record lost the deed (a checkpoint
+ * took it back) writes it again; one whose record holds it answers `repeat` and moves nothing. The grant itself (the
+ * order's rank) is the page's word: a held deed is never sold for gold (`deed`, `paid` 0).
+ * @param {any} ctx @param {any} player @param {any} o
+ */
+async function heldGrant(ctx, player, { mapId, buildingKey, region, character, layout, realm, location }) {
+  const { db, nowS, bucket } = ctx;
+  const side = await realmActFirst(db, player.id, character, realm);
+  if (side.error) return side;
+  if (!side.at) return { error: 'realm-only' };
+  const held = await db.prepare('SELECT player, char_id FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
+  if (held && !(held.player === player.id && held.char_id === character)) return { error: 'home-taken' };
+  if (held) {
+    const rec = await getRealmBlob({ db, bucket }, player.id, character);
+    let save = null;
+    try { save = rec.ok ? JSON.parse((await realmSaveTextOf(rec.object)) ?? 'null') : null; } catch { save = null; }
+    if (homeDeedOf(save?.houses, region, mapId, buildingKey)) return { ok: true, repeat: true };
+  } else {
+    const refused = await townLayoutRefusal(db, mapId, layout ?? null);
+    if (refused) return refused;
+    if (await overRate({ db, nowS }, `home:${player.id}`, HOME_CLAIMS_MAX, HOME_CLAIMS_WINDOW_S)) return { error: 'home-rate' };
+  }
+  const prep = await prepareRealmRecord(ctx, player.id, side.at, (save) => deedIntoSave(save, region, { mapId, buildingKey, location, layout: layout ?? null }));
+  if (prep.error) return prep;
+  const hold = held ? [] : [accessOrphansCleared(db, mapId, buildingKey), deedStatement(db, player, { mapId, buildingKey, region, character, layout: layout ?? null }, nowS), mustChange(db)];
+  try {
+    await db.batch([...prep.steps, ...hold]);
+  } catch {
+    await dropIfUnnamed(db, bucket, player.id, side.at.id, prep.key);
+    const moved = await recordMovedOf(db, player.id, side.at);
+    if (moved) return moved;
+    return (await townLayoutRefusal(db, mapId, layout ?? null)) ?? { error: 'home-taken' };
+  }
+  await dropObjects(bucket, [prep.prev]);
+  const row = await db.prepare('SELECT * FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
+  return { ok: true, ...(held ? { repeat: true } : {}), ...(row ? { home: homeOf(row), moved: homeMoved(mapId, [buildingKey]) } : {}), realm: { seq: prep.seq } };
 }
 
 /**

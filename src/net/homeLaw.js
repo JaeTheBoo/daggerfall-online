@@ -152,6 +152,32 @@ export function regionDeedsOf(houses, region) {
     (d) => !!d && typeof d === 'object' && (Number(d.buildingKey) || 0) > 0,
   );
 }
+/** The longest town name a deed keeps. */
+export const DEED_LOCATION_MAX = 64;
+/**
+ * A deed written into a save's `houses`, as the bank's allocateHouseToPlayer writes it: the region's slot while it holds
+ * none, else a record beside it, its map id signed as MAPS.BSA reads it. Online the server writes it, since `houses` is
+ * the server's. Answers null once the save holds it (homeDeedOf), `home-full` at HOME_CAP deeds, `bad-home` else.
+ * @param {any} save @param {number} region
+ * @param {{ mapId: number, buildingKey: number, location?: unknown, layout?: string | null }} deed
+ */
+export function deedIntoSave(save, region, { mapId, buildingKey, location = '', layout = null }) {
+  if (!save || typeof save !== 'object' || !homeRegionOk(region) || !homeLayoutOk(layout)) return 'bad-home';
+  if (!homeMapIdOk(Number(mapId) >>> 0) || !homeBuildingKeyOk(buildingKey)) return 'bad-home';
+  const id = Number(mapId) >>> 0;
+  if (homeDeedOf(save.houses, region, id, buildingKey)) return null;
+  if (regionDeedsOf(save.houses, region).length >= HOME_CAP) return 'home-full';
+  const houses = Array.isArray(save.houses) ? save.houses : (save.houses = []);
+  for (let i = 0; i <= region; i++)
+    if (!houses[i] || typeof houses[i] !== 'object')
+      houses[i] = { regionIndex: i, location: '', mapId: 0, buildingKey: 0 };
+  const first = houses[region];
+  const name = typeof location === 'string' ? location.slice(0, DEED_LOCATION_MAX) : '';
+  const deed = { regionIndex: region, location: name, mapId: id | 0, buildingKey, ...(layout ? { layout } : {}) };
+  if ((Number(first.buildingKey) || 0) > 0) (first.more = Array.isArray(first.more) ? first.more : []).push(deed);
+  else houses[region] = { ...deed, ...(Array.isArray(first.more) ? { more: first.more } : {}) };
+  return null;
+}
 /** HOUSES-3: every deed of a save's `houses`, region by region (regionDeedsOf). @param {unknown} houses @returns {any[]} */
 export const deedsOfHouses = (houses) =>
   Array.isArray(houses) ? houses.flatMap((_, region) => regionDeedsOf(houses, region)) : [];

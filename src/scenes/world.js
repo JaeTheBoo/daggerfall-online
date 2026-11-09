@@ -14434,9 +14434,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       return null;
     }
   }
-  /** FIELD BUGS 2026-10-04d KNIGHT-HOUSE: THE HOUSE AN ORDER HAS JUST GIVEN, HELD (scenes/worldModes.js holdGrantedHouse) -
-   *  once the checkpoint carrying its deed has landed, since the service reads the deed off the record. */
-  async function holdGrantedDeed({ region, mapId, buildingKey }) {
+  /** An order's house held (scenes/orderHouseHost.js): through a home the lent record takes the deed with the hold, else once the checkpoint carrying it landed. */
+  async function holdGrantedDeed({ region, mapId, buildingKey, location = '' }) {
+    if (onlineHomes && realmSession?.home) return realmGoldAct({ session: realmSession, checkpoint: () => onlineCheckpoint(), call: (realm) => onlineHomes.holdDeed({ region, mapId, buildingKey, layout: homeClaimLayout(mapId), location, realm }) });
     if (!onlineHomes || !checkpointLanded(await onlineCheckpointLanded())) return { ok: false, error: 'offline' };   // no record holds it yet: the next boot holds it
     return onlineHomes.holdDeed({ region, mapId, buildingKey, layout: homeClaimLayout(mapId) });
   }
@@ -27734,7 +27734,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's
     homeTownsMissing: () => homeLayoutsOnline && worldDataPacksMissing().length > 0,
     hearHomeLayouts,
-    holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
+    holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null, deedLent: () => !!(onlineHomes && realmSession?.home),   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service; through a home, the deed with it
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
     saveSoon: () => saveSoon.changed(),   // PROF-SAVE: a Marks sale's gold in the Bank's account saved soon
     homeDecor,   // DECOR1c: an online home's placed pieces (null offline - the house's and the ship's are the save's)

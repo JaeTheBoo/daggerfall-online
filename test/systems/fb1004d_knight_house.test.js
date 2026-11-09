@@ -278,11 +278,11 @@ test('KNIGHT-HOUSE the hosts, by source: the door never prices the knight\'s own
   assert.match(arm, /if \(host\.homeLayoutsHeard\?\.\(\) === false\) \{ host\.hearHomeLayouts\?\.\(\); return \{ rows: \[\{ text: accountRefusalText\('home-layout'\), center: true \}\] \}; \}/);
   assert.ok(arm.indexOf('homeLayoutsHeard') < arm.indexOf('allocateHouseToPlayer('), 'the gates before the gift');
   // PIN MOVED (HOUSES-3): the deed given held, one of the region's three - and given back alone
-  assert.match(arm, /claimHouse\(kept\);\n\s*surfacePlayer\(\);\n\s*if \(host\.holdRealmDeed && given\) holdGrantedHouse\(region, kept, given\);/);   // PIN MOVED (AUDIT CHAP4 E2): the book's membership, never a seat's
-  const give = m.slice(m.indexOf('function holdGrantedHouse(region, membership, slot) {'), m.indexOf('function currentInteriorScene()'));
-  assert.match(give, /if \(r\?\.ok \|\| \(r\?\.error !== 'home-taken' && r\?\.error !== 'home-layout'\)\) return;/, 'given back for a taken building or another layout alone');
-  assert.match(give, /const now = regionDeeds\(playerEntity\.houses, region\)\.find\(\(d\) => d\.buildingKey === key && \(Number\(d\.mapId\) >>> 0\) === mapId\);\n\s*if \(!now\) return;/, 'never a deed that moved on');
-  assert.match(give, /dropDeed\(playerEntity\.houses, region, now\);/);
+  assert.match(arm, /if \(host\.holdRealmDeed && given\) holdGrantedHouse\(region, kept, given, dir\?\.locationName \?\? ''\);[^\n]*\n\s*else claimHouse\(kept\);\n\s*surfacePlayer\(\);/, 'online the hold gives the flag; offline the grant does');
+  const give = src('src/scenes/orderHouseHost.js');
+  assert.match(give, /if \(r\?\.ok \|\| r\?\.unknown \|\| \(!lent && r\?\.error !== 'home-taken' && r\?\.error !== 'home-layout'\)\) return;/, 'with no home, given back for a taken building or another layout alone');
+  assert.match(give, /const now = regionDeeds\(player\(\)\.houses, region\)\.find\(\(d\) => d\.buildingKey === key && \(Number\(d\.mapId\) >>> 0\) === mapId\);\n\s*if \(!now\) return;/, 'never a deed that moved on');
+  assert.match(give, /dropDeed\(player\(\)\.houses, region, now\);/);
   assert.match(give, /membership\.flags = \(membership\.flags \?\? 0\) & ~HOUSE_FLAG_MASK;/, 'the order gives again');
   assert.match(give, /removePermanentScene\(sceneCache\(\), interiorSceneName\(now\.mapId, key\)\);/);
   assert.match(give, /if \(locId\) undiscoverBuilding\(locId, key\);/);
@@ -303,7 +303,7 @@ test('KNIGHT-HOUSE the hosts, by source: the door never prices the knight\'s own
   // PIN MOVED (AUDIT BAY-LEFT, its packages merged): the readiness one function of world.js's, the start's and START2's too
   assert.match(w, /const _worldReady = \(\) => playerSpawned && _bootLoaded && !_loading;\n\s*const homesBoot = createHomesBoot\(\{\n[^\n]*\n\s*loaded: _worldReady, stands: \(\) => !!modes,/);
   assert.match(boot, /const held = await holdRealmDeeds\(onlineHomes, \{ houses: player\(\)\.houses \}\);/);
-  assert.match(w, /async function holdGrantedDeed\(\{ region, mapId, buildingKey \}\) \{\n\s*if \(!onlineHomes \|\| !checkpointLanded\(await onlineCheckpointLanded\(\)\)\) return \{ ok: false, error: 'offline' \};[^\n]*\n\s*return onlineHomes\.holdDeed\(\{ region, mapId, buildingKey, layout: homeClaimLayout\(mapId\) \}\);/);
+  assert.match(w, /async function holdGrantedDeed\(\{ region, mapId, buildingKey, location = '' \}\) \{\n\s*if \(onlineHomes && realmSession\?\.home\) return realmGoldAct\([^\n]*\n\s*if \(!onlineHomes \|\| !checkpointLanded\(await onlineCheckpointLanded\(\)\)\) return \{ ok: false, error: 'offline' \};[^\n]*\n\s*return onlineHomes\.holdDeed\(\{ region, mapId, buildingKey, layout: homeClaimLayout\(mapId\) \}\);/);
   assert.match(w, /holdRealmDeed: onlineHomes \? \(d\) => holdGrantedDeed\(d\) : null,/);
   assert.ok(w.indexOf('const homesBoot = createHomesBoot({') < w.indexOf('void homesBoot.holdDeeds();'), 'built above the boot\'s first landing (HOTFIX 1003\'s TDZ)');
   // THE FOUR HOSTS: the fixed city's bench builds the same modes offline - no registry, so every arm above is Daggerfall's

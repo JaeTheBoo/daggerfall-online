@@ -2302,7 +2302,7 @@ export function accountHomes({ fetch, storage }) {
     arenaSeen: (mapId, from) => post('/v1/homes/arena-seen', { mapId, from }),
     // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the building a deed the realm gave names (a Knightly Order's house), held off the
     // character's record from anyone else's claim; and that hold given up as the deed sells at the bank
-    deed: ({ mapId, buildingKey, region, character, layout = null }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null }),
+    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, ...(realm ? { realm, location } : {}) }),
     releaseDeed: (mapId, buildingKey) => post('/v1/homes/release', { mapId, buildingKey, deed: true }),
     // PERMADEATH-HOUSES: a fallen member's home (`from`, their tombstoned realm character) taken up by the living realm
     // character of their line who carries it on (`character`) - server-account/src/homes.js inheritHome

@@ -233,7 +233,6 @@ import { canAccessService , getCustomMerchantService, getCustomMerchantServiceLa
 import {
   receiveArmorDecision, claimArmor, SPYMASTER_GREETING_TEXT_ID,
   receiveHouseDecision, claimHouse, alreadyGivenHouseText,   // H1
-  HOUSE_FLAG_MASK,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the order's gift given back when the service will not hold it
 } from '../systems/knightlyGifts.js';   // G6
 import { mintCondition, setItemFields, itemValueOf } from '../systems/item/itemTemplates.js';   // G6: the gift's pieces mint like any other item; MAC-N1: with SetItem's name and value
 import { npcServiceKind, freeHealing, freeMagickaRecharge, avoidDeath, avoidDeathText, DEITY_DESCRIPTIONS } from '../systems/guild/guildServices.js';   // MACRO-4: %gdd
@@ -359,7 +358,7 @@ import { freeTavernRooms } from '../systems/guild/guildServices.js';
 import { BankWindow, preloadBankArt, bankArtLoaded, BANK_RECTS, BANK_PANEL_X, BANK_PANEL_Y } from '../ui/bankWindow.js';
 import { BankPurchaseWindow, preloadPurchaseArt, purchaseArtLoaded } from '../ui/bankPurchaseWindow.js';   // H2
 import { titleDeed, shipLabel, BOAT_DEED_TEMPLATE as FLEET_DEED_TEMPLATE } from '../systems/fleet.js';   // HOLDINGS: a bought deed into the Fleet's book
-import { createBankAccounts, createHouses, BANK_REGION_COUNT, TRANSACTION_RESULT, ownsHouse, isHouseOwned, deedStands, deedHeldIn, regionDeeds, regionHousesFull, dropDeed, townDeeds, houseSellPrice, housesForSale, allocateHouseToPlayer, purchaseHouse, ownsShip, ownedShipType, purchaseShip, sellShip, sellHouse, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, creditMarksSale, marksSaleCredit, crossedDeedLines, goldRegion } from '../systems/banking.js';   // H1/H2   // H3: the two leaves - the sell price and the ship
+import { createBankAccounts, createHouses, BANK_REGION_COUNT, TRANSACTION_RESULT, ownsHouse, isHouseOwned, deedStands, deedHeldIn, regionHousesFull, townDeeds, houseSellPrice, housesForSale, allocateHouseToPlayer, purchaseHouse, ownsShip, ownedShipType, purchaseShip, sellShip, sellHouse, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, creditMarksSale, marksSaleCredit, crossedDeedLines, goldRegion } from '../systems/banking.js';   // H1/H2   // H3: the two leaves - the sell price and the ship
 import { isEtherPlaceId } from '../world/etherPlaces.js';   // AUDIT CAPTAIN'S SEA P9: an isle town's buildings are no deed's
 // HOME1: the online homes - the door's one answer, the offer, the owner's menu, and an owned home's own scene
 import {
@@ -419,6 +418,7 @@ import { decorBuiltInPlaque, decorPlaque, decorVerbKey } from '../systems/decor/
 import { bookHouseOf } from './portalBookHost.js';   // PORTAL-BOOK: the house a Portal Book keeps
 import { BULLETIN_BOARD_MODEL_ID } from '../world/rmbLayout.js';   // GUILD1e: Daggerfall's own board, placed in a guild's hall
 import { accountRefusalText } from '../net/accountClient.js';
+import { createOrderHouseHold } from './orderHouseHost.js';   // the order's house held online
 // P1: the scene cache - what an interior remembers across a visit.
 import {
   createSceneCache, cacheScene, restoreCachedScene,
@@ -4714,34 +4714,8 @@ export function createWorldModes(host) {
       addNote: (text) => questBridge?.notebook?.addNote?.(text),
     };
   }
-  /**
-   * FIELD BUGS 2026-10-04d KNIGHT-HOUSE (the Discord: "Houses earned through Knightly Orders still possibly purchaseable?
-   * ... I don't want to risk my Knight House being bought out from under me"): ONLINE, THE ORDER'S HOUSE IS HELD BY THE
-   * ACCOUNT SERVICE. ReceiveHouse wrote Daggerfall's deed into the save and nothing else, so every other door read the
-   * building as nobody's and sold it from under its knight. The host holds it once the checkpoint carrying the deed has
-   * landed (scenes/world.js - the service reads the deed off the record). A hold refused because the building is another
-   * player's now, or its town keeps another layout, GIVES THE GIFT BACK to the order - the deed, its name, its scene and
-   * the order's flag undone, so the Seneschal gives another - as a claim no longer paid for is given back (onlineHomes.js
-   * buyOnlineHome); the deed's note stays, as Daggerfall's SellHouse leaves it. Any other refusal keeps the deed, held at
-   * the next boot.
-   */
-  function holdGrantedHouse(region, membership, slot) {
-    const mapId = Number(slot.mapId) >>> 0, key = slot.buildingKey;
-    Promise.resolve(host.holdRealmDeed({ region, mapId, buildingKey: key })).then((r) => {
-      if (r?.ok || (r?.error !== 'home-taken' && r?.error !== 'home-layout')) return;
-      // HOUSES-3: the deed given, among the region's three - none when it moved on meanwhile
-      const now = regionDeeds(playerEntity.houses, region).find((d) => d.buildingKey === key && (Number(d.mapId) >>> 0) === mapId);
-      if (!now) return;
-      dropDeed(playerEntity.houses, region, now);
-      membership.flags = (membership.flags ?? 0) & ~HOUSE_FLAG_MASK;
-      removePermanentScene(sceneCache(), interiorSceneName(now.mapId, key));
-      const locId = discoveryLocationId?.();
-      if (locId) undiscoverBuilding(locId, key);
-      townTalk?.say?.(accountRefusalText(r.error));
-      if (r.error === 'home-layout') host.hearHomeLayouts?.();
-      host.saveSoon?.();
-    }).catch((e) => console.error(e));
-  }
+  // an order's house, held by the account service
+  const holdGrantedHouse = createOrderHouseHold({ host, player: () => playerEntity, sceneCache, locationId: () => discoveryLocationId?.(), say: (t) => townTalk?.say?.(t) });
 
   /** DaggerfallInterior.GetSceneName for the interior the player is
    *  standing in. Null when the building has no key - an unkeyed
@@ -6589,9 +6563,9 @@ export function createWorldModes(host) {
         playerName: playerEntity.name ?? '',
         regionName: dir?.regionName ?? '',
       });
-      claimHouse(kept);
+      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given, dir?.locationName ?? '');   // HOUSES-3: the deed given, one of the region's three
+      else claimHouse(kept);
       surfacePlayer();
-      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given);   // HOUSES-3: the deed given, one of the region's three
       return { rows: rows?.(decision.textId) ?? [{ text: 'I have a house for you.', center: true }] };
     }
     if (destination === 'guildServiceTeleport') {

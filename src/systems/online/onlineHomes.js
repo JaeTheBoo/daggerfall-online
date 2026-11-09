@@ -979,10 +979,17 @@ export function createOnlineHomes({
    * this character it stays Daggerfall's house, so no door here moves; a building somebody else holds is read again, and
    * the door says whose. `{ ok, repeat? }` or a refusal.
    */
-  async function holdDeed({ mapId, buildingKey, region, layout = null }) {
+  async function holdDeed({ mapId, buildingKey, region, layout = null, realm = null, location = '' }) {
     const id = idOf(mapId);
-    const r = await api.deed({ mapId: id, buildingKey, region, character: character(), layout: layout || null });
-    if (r?.ok) return { ok: true, repeat: r.data?.repeat === true };
+    const r = await api.deed({
+      mapId: id,
+      buildingKey,
+      region,
+      character: character(),
+      layout: layout || null,
+      ...(realm ? { realm, location } : {}),
+    });
+    if (r?.ok) return { ok: true, repeat: r.data?.repeat === true, ...realmOf(r) };
     if (r?.error === 'home-taken') ensure(id, { force: true });
     return refused(r);
   }
