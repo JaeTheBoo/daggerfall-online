@@ -2,8 +2,9 @@
 
 Where the server decides what a realm character holds. Each field of a realm save has an **owner**. The server's
 fields move only by an act the game server's judge ran, and a checkpoint keeps the home's values of them. Today they
-are the character's makeup: race, class, reflexes, biography, masteries and specialisations. The fields of the
-systems not under the server yet still take the page's word, in a list that only shrinks.
+are the character's makeup (race, class, reflexes, biography, masteries and specialisations) and its level, attributes
+and maximum health. The fields of the systems not under the server yet still take the page's word, in a list that
+only shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
 a server saw moves the copy: the game server's events, and the acts the vault ran under the home's lease. Each value
@@ -41,6 +42,24 @@ Two tests walk the fields a checkpoint carries: those `src/systems/save/save.js`
 (`realmHeld`) and the page's stamp. They fail on one in no list (`test/net/saveowners.test.js`). The career carries two
 mirrors of the paths, for an older build that drops a path key it never knew. The save writes them from its own fields
 (`careerWithMirrors`), and so does the home after a merge, so a mirror is never the page's word.
+
+## A newborn
+
+A character's first save passes the first save's law (`server-account/src/realm.js` `firstSaveRefusal`) before the
+vault keeps it. Its makeup must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its
+attributes, its maximum health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
+- A stock class equals its row in `src/net/realm/stockClassTable.js`. `tools/stockClassTable.mjs` writes that table
+  from the game's class files, and only the numbers enter the repo.
+- A custom class is built again from its picks with the creator's own functions, and must come out the same.
+- Each attribute is one that creation's rolls and points can reach. Maximum health is 25 plus the class's hit points
+  a level. Leveling is classic, with nothing banked.
+- A Legacy heir may carry its blood, its swapped skills and its inherited class.
+
+Every character the creator makes passes, and a refused newborn gets `realm-birth`.
+
+**Customs is closed.** No offline character crosses into the realm (Mac). The customs door answers `customs-closed`,
+and a first save under a customs row is refused. Players come over from the live server at the cutover, and a
+character whose numbers creation and levels could not give starts over.
 
 ## Acts
 
@@ -262,7 +281,11 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `src/systems/realmActRules.js` - each act's rule, which the page and the judge both run.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup at its first save, which the first save's law asks.
+- `src/net/realm/birthClass.js` - a newborn's class, attributes, maximum health and leveling, against
+  `src/net/realm/stockClassTable.js` and the creator's own rebuild.
 - `test/net/birthmakeup.test.js` - creation's makeup passing, each refusal, and the first save's law.
+- `test/net/birthclass.test.js` and `test/net/birthclass_creator.test.js` - each stock class and the creator's honest
+  paths passing, and each forged number refused. `test/server/customsclosed.test.js` - customs closed on every door.
 - `test/net/saveowners.test.js` - every field placed, the page's list only shrinking, each rule, the mirrors, and a
   judge's answer past its act.
 - `test/server/charhome_fields.test.js` - over the real vault: a checkpoint's makeup kept and told, the rules at a
@@ -330,10 +353,6 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   until their group moves. A cheater who raises skills is owed levels, one an act, never past an honest level 45's
   level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays until
   skills move (Mac).
-- **A newborn's class is not judged whole.** The first save's law (`realm.js` `firstSaveRefusal`) holds a newborn's
-  makeup to what creation makes (`src/net/realm/birthMakeup.js`): no mastery, path or prompt, reflexes 0 to 4, a
-  playable race, and each biography modifier from -10 to 0, the range the game's biography files give. The class's
-  own numbers (hit points a level, advantages and disadvantages) are still the page's word, until creation is judged.
 - **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
   refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
   server's journal.
