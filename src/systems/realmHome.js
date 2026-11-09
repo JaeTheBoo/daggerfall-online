@@ -234,9 +234,8 @@ export async function homeBootSave({ storage, id, seq, text, door = null }) {
 /**
  * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
- * the open socket (`o`: createHomeSession's own, `onLost` among them) and the held `waits` the home told, or
- * `{ ok: false, error }`. Its tokens wait in the sign-in line (mintHomeTokenInLine), and `onLine` hears the boot's
- * places in it.
+ * the open socket (`o`: createHomeSession's own, `onLost` among them) and the `waits` its ready told, or `{ ok: false,
+ * error }`. Its tokens wait in the sign-in line (mintHomeTokenInLine), and `onLine` hears the boot's places in it.
  * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
  *   mint?: (io: any, id: string) => Promise<any>, mark?: string, onLine?: (r: any) => void }} at
  */

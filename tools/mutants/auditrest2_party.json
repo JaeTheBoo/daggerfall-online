@@ -267,8 +267,8 @@
   {
     "name": "AUDITREST2-P-P5-world-asks-eagerly",
     "file": "src/scenes/world.js",
-    "old": "at, now, isNightStamp, () => nightDue(",
-    "new": "at, now, isNightStamp(at), () => nightDue(",
+    "old": "at, now, isNightStamp, () => nightOpen(",
+    "new": "at, now, isNightStamp(at), () => nightOpen(",
     "tests": [
       "test/systems/auditrest2_party.test.js",
       "test/systems/rest/auditrestparty.test.js",
