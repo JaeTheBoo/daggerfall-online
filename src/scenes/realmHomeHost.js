@@ -3,9 +3,11 @@
 // writes its own save, unless the service refuses the join ('home': the homes' door refuses a tab where homes run).
 // Then, or at once under the page's switch, the boot says hello to the character's home on the relay, and the
 // session sends its checkpoints there. A page in its home never joins a character a home holds, since a join takes a
-// new lease and fences the home.
-import { openRealmBoot as joinBoot, createRealmSession as joinSession } from '../systems/realmSaves.js';
-import { openHomeBoot } from '../systems/realmHome.js';
+// new lease and fences the home. A tab's save the door refuses boots the page again through the home.
+import { openRealmBoot as joinBoot, createRealmSession as joinSession, readUnsent, realmBootSearch } from '../systems/realmSaves.js';
+import { openHomeBoot, stampIn, stampWord } from '../systems/realmHome.js';
+import { BOOT_DOOR_KEYS } from '../systems/online/onlineLane.js';
+import { releaseUnloadGuard } from '../systems/unloadGuard.js';
 import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTracker.js';
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
@@ -31,6 +33,9 @@ const bootParams = () => new URLSearchParams(globalThis.location?.search ?? '');
  *  by the same name, for the Roll. A home's boot names its lease after the page, so no join's lease is ever one. */
 const homeBoots = new Map();
 const homeSessions = new Map();
+/** The join boots this page made, by lease: a home's stamp on the record's save each builds on, or null. The tab's
+ *  device copy carries it, so a boot through the home can tell the copy continues the save the home holds. */
+const joinBases = new Map();
 
 /** The loading screen's line while the boot's token waits in the sign-in line, with its place when the line told it. */
 export const homeLineText = (/** @type {any} */ position) => (Number.isSafeInteger(position) && position > 0
@@ -59,6 +64,8 @@ export const bootWords = {
 export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords } = {}) {
   if (!charHomeOn(params)) {
     const joined = await joinBoot({ io, id });
+    // a played copy builds on what its own record says; the record's save, on its own stamp
+    if (joined.ok) joinBases.set(joined.lease, joined.restored ? readUnsent(io?.storage, id)?.base ?? null : stampWord(stampIn(null, joined.snap)));
     if (joined.ok || joined.error !== 'home') return joined;
   }
   /** @type {any} */
@@ -71,18 +78,30 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
   return boot;
 }
 
+/** The page boots again through the character's home: the same character, with the page's switch on. */
+export function bootThroughHome(/** @type {string} */ id, { location: at = globalThis.location } = {}) {
+  const p = new URLSearchParams(realmBootSearch(at.search, id, BOOT_DOOR_KEYS));
+  p.set(CHAR_HOME_PARAM, '1');
+  releaseUnloadGuard();
+  at.replace(`${at.pathname}?${p}`);
+}
+
 /**
  * The world's session over the booted character: the home's, over the socket its boot opened, for a home's boot; else
  * the realm session (realmSaves.js createRealmSession) under the join's lease. A home's session judges the realm acts
- * (systems/realmActs.js) and writes the server's fields into the player as the home tells them.
+ * (systems/realmActs.js) and writes the server's fields into the player as the home tells them. A join's session the
+ * homes' door refuses (`home`) ends quietly, and the page boots again through the home, which plays its device copy.
  * @param {any} o
- * @param {{ entity?: any }} [at]
+ * @param {{ entity?: any, toHome?: (id: string) => void }} [at]
  */
-export function createRealmSession(o, { entity = playerEntity } = {}) {
+export function createRealmSession(o, { entity = playerEntity, toHome = bootThroughHome } = {}) {
   const boot = homeBoots.get(o?.lease);
   if (!boot) {
     setActHome(null);
-    return joinSession(o);
+    const base = joinBases.get(o?.lease) ?? null;
+    joinBases.delete(o?.lease);
+    const onLost = (/** @type {string} */ why) => (why === 'home' ? toHome(o.id) : o.onLost?.(why));
+    return joinSession({ ...o, base, onLost });
   }
   homeBoots.delete(o.lease);
   const s = boot.home({ onLost: o.onLost });

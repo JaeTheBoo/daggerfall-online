@@ -69,7 +69,7 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | --- | --- | --- |
 | `hello { tok }` | page | The player's identity token. The home takes each token once. |
 | `ready { seq, summary, door }` | home | The save, in parts, and the homes' door. |
-| `copy { g, kept }` | page | The device's copy was newer than the save: the value groups it changes, and whether it played. The home logs it once a socket. |
+| `copy { g, kept }` | page | The boot played the device's copy over the save: the value groups it changes, and `kept` true. The home logs it once a socket. |
 | `ck { n, summary }` | page | A checkpoint, in parts. |
 | `ckd { n, set }` | home | That checkpoint is kept in the home's storage. `set`, when there is one: the server's fields the home kept against the page, with the home's values (`Server-Character.md`, The save's owners). |
 | `do { n, k, a }` | page | An act the server judges: its kind and its arguments (`src/net/realm/actKinds.js`). |
@@ -153,7 +153,9 @@ relay. A page in its home never joins a character a home holds, since a join tak
 says `hello` on `/char/<realm id>`. While the character's lease stands, the token names it in play (`rc` 1, `ci` its
 id). While none stands, after a `bye` or a home's wait ran out, it names the character at rest (`rc` 0, `ri` its
 id). The world refuses that token at its door, so an account still plays one character. The page never joins. The
-save in `ready` is read as a join's boot reads its save, the device's copy with it, under the homes' door's rule.
+save in `ready` is read with the device's copy (The device's copy at the boot, below). A copy that plays goes to the
+home as the session's first checkpoint. The home's merge judges it as it judges any, so the server's fields stay the
+home's.
 
 **The sign-in line.** The home's token is minted through the sign-in line (`mintHomeTokenInLine`), as a sign-in is.
 Told `queue`, the page waits the told wait and asks again, which keeps its place. While a boot waits, the loading
@@ -179,17 +181,29 @@ written from, so the text is not parsed (`realmSaves.js` `checkpointKeyOf`). Whe
 key, such as a toJSON where the key strips a record, the key is read off the text.
 
 **The session's end.** `lost`, close 4410 and close 4409 end the session. Any other close is a drop, 1013 among
-them: the page says hello again after about a second, doubling to 15. The leave waits for an act under way, sends
-what waits, then `bye`, and nothing after it. A page back from the back-forward cache says hello again on a new
-socket, with a fresh token. If the home closes that hello 1013, the page tries again as after a drop, from about a
-second. A page that went into the cache during an act meets this: the home lets it in once the lend is back. Only
-once the home lets a hello in does the page claim the device's copy back.
+them: the page says hello again after about a second, doubling to 15. A page back from the back-forward cache says
+hello again on a new socket, with a fresh token. If the home closes that hello 1013, the page tries again as after a
+drop, from about a second. A page that went into the cache during an act meets this: the home lets it in once the
+lend is back. Only once the home lets a hello in does the page claim the device's copy back.
+
+**The leave** waits for an act under way, sends what waits, then `bye`, and nothing after it. A page that is going,
+closed or reloaded, waits for nothing. Its page-hide checkpoint goes at once, ahead of the `bye`, so the home merges
+it before the `bye` commits. The device keeps that save too, since the browser may cut the send off. The next boot
+forgets the copy when the home holds it, and plays it when not. With the socket down, nothing goes, and the copy is
+marked as missed.
 
 **The stamp.** A home's checkpoint does not move the record's sequence, so the sequence cannot say whose save the home
 holds. Each checkpoint's save carries `realmCk: "<page mark>.<count>"` as its last field. A hello again must find this
 page's stamp, or the stamp it last heard. If not, another page played the character, and the session ends `seq`. A
-save with no stamp must stand at the sequence the page last heard, or the one its own act left. At the boot, the
-device's copy plays only when its stamp names the page that stamped the home's save, at a higher count.
+save with no stamp must stand at the sequence the page last heard, or the one its own act left.
+
+**The device's copy at the boot** (`realmHome.js` `homeBootSave`) plays when it continues the home's save. Its stamp
+names the page that stamped that save, at a higher count. Or it builds on that very save, with the record at the
+copy's sequence. A copy's `base` names the save it builds on: the stamp its page last heard, or none for a save no
+home stamped. A tab's copy carries the stamp on the save its join read, until a put of the tab lands. A copy at or
+under the home's count is one the home holds, and is forgotten. Any other copy builds on a save another page
+replaced, and is set aside or dropped as at a join (`realmSaves.js` `settleMovedCopy`). A copy that plays keeps the
+home's server fields.
 
 **The page's acts.** `transact`, `die`, `raise` and `wed` send `lend`, run under the lent lease, and give it back with
 `acted`. The home's `back` sets the session's sequence. A lend with no answer in a minute, or one refused `busy` or
@@ -222,11 +236,13 @@ page in `ready`.
   long a home had held the lease when one did.
 - **A tab's save past the first.** A plain checkpoint past sequence 1 is refused with `home`, logged
   `homes: <id> save by a tab refused at <seq>`. Under `measure` it lands, logged `homes: <id> saved by a tab at <seq>`.
-- **A device's newer copy that changes values.** At a home's boot, the page reads which value groups the copy changes
-  over the home's save (`ownedFields.js` `ownGroupsApart`). Under `refuse`, a copy that changes any is set aside on
-  the device, as a save that did not reach the realm, and the home's save plays. The world says so, and the Online
-  door can recover the copy as an offline character. The page tells the home in a `copy` frame, and the home logs
-  `own: <id> device copy played` or `set aside`, with the groups.
+  The tab keeps the refused save on the device, and the page boots again through the home at once, which plays it
+  (`realmHomeHost.js` `bootThroughHome`). A save the player pressed says why in one line (`realmSaves.js`
+  `realmRefusalText`).
+
+A device's copy goes through the home, not around it. Under either mode, a copy that continues the home's save
+plays, as the session's first checkpoint. The page names the value groups it changes (`ownedFields.js`
+`ownGroupsApart`) in a `copy` frame, and the home logs `own: <id> device copy played`, with the groups.
 
 A new character's first join and first save still pass, and so does every commit of a home. The digest
 (`tools/ownDigest.mjs`) reads the door's lines from the relay's journal and the account service's.
@@ -282,10 +298,6 @@ rows.
 
 - Under the door's `measure`, a page opened without `?charhome=1` joins its character, and the join fences any home
   that holds it.
-- A tab's session that began before the door turned to `refuse` keeps trying its checkpoints, and each is refused
-  `home`. It does not end. Its next boot goes through the home, where a copy that changes values is set aside.
-- Most play moves a skill, so most device copies newer than the home's save may change values. Under `refuse`, each
-  of those is set aside. The digest's line for the door counts them.
 - A home's `ready` carries no `origin`, so a boot through a home does not give a customs character's kept pieces
   back (`realmCustoms.js` `reclaimFromDevice`).
 - A commit carries no session. Signing out everywhere or a new password stops a tab's saves, but a home keeps

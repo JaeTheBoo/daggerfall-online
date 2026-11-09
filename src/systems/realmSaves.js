@@ -242,9 +242,10 @@ const unsentKey = (/** @type {string} */ id) => `${REALM_UNSENT_PREFIX}${id}`;
 const unsentAtKey = (/** @type {string} */ id) => `${REALM_UNSENT_PREFIX}${id}.at`;
 const unsentOwnerKey = (/** @type {string} */ id) => `${REALM_UNSENT_PREFIX}${id}.lease`;
 /** The losses that keep the device's copy: the record may still stand where the save follows (another tab took the
- *  lease, the account signed out) - the next join's sequence decides. Every other loss drops it: the record moved past
- *  it ('seq'), the character is gone, or the service will never take it ('too-large'). */
-const UNSENT_KEPT_ON = Object.freeze(['lease', 'auth', 'signed-out']);
+ *  lease, the account signed out, the homes' door sent the save to the character's home) - the next boot decides.
+ *  Every other loss drops it: the record moved past it ('seq'), the character is gone, or the service will never take
+ *  it ('too-large'). */
+const UNSENT_KEPT_ON = Object.freeze(['lease', 'auth', 'signed-out', 'home']);
 /** AUDIT RESCUE-SAVE A6: how long a put may go unanswered before its save is written to the device. A put that lands
  *  sooner costs the device nothing; a page hidden, a put refused or unanswered, or the session's leave writes at once. */
 export const REALM_UNSENT_GRACE_MS = 1_500;
@@ -398,9 +399,10 @@ const heldList = (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter((x) 
 
 /** The device's copy of the newest save this session was handed, following sequence `seq`. `lease`: the writing tab's
  *  - a tab the character was since taken from (the device's last join is another's) writes nothing (A4). `missed`: a put
- *  of it was refused or unanswered - the join says so to the player (A8), an ordinary close's restore says nothing. Never
+ *  of it was refused or unanswered - the join says so to the player (A8), an ordinary close's restore says nothing.
+ *  `base`: the home's stamp on the save the copy builds on, none for a save no home stamped. Never
  *  throws: a device with no room keeps what it kept (A5), or nothing, as before RESCUE-SAVE. */
-export function keepUnsent(/** @type {any} */ storage, /** @type {string} */ id, /** @type {number} */ seq, /** @type {string} */ text, { lease = /** @type {string | null} */ (null), missed = false, player = /** @type {string | null} */ (null) } = {}) {
+export function keepUnsent(/** @type {any} */ storage, /** @type {string} */ id, /** @type {number} */ seq, /** @type {string} */ text, { lease = /** @type {string | null} */ (null), missed = false, player = /** @type {string | null} */ (null), base = /** @type {string | null} */ (null) } = {}) {
   if (!storage || !Number.isSafeInteger(seq) || seq < 1 || typeof text !== 'string' || !text) return false;
   let prev = null;
   try {
@@ -416,14 +418,14 @@ export function keepUnsent(/** @type {any} */ storage, /** @type {string} */ id,
     return false;
   }
   try {
-    storage.setItem(unsentAtKey(id), JSON.stringify({ seq, at: Date.now(), ...(lease ? { lease } : {}), ...(missed ? { missed: true } : {}), ...(player ? { player } : {}) }));
+    storage.setItem(unsentAtKey(id), JSON.stringify({ seq, at: Date.now(), ...(lease ? { lease } : {}), ...(missed ? { missed: true } : {}), ...(player ? { player } : {}), ...(typeof base === 'string' && base ? { base } : {}) }));
     return true;
   } catch {
     forgetUnsent(storage, id);   // the text went in and its record would not: nothing half-kept
     return false;
   }
 }
-/** The device's copy - `{ seq, text, at, missed }` - or null. RESCUE-PACK: a packed copy's `text` is null and its
+/** The device's copy - `{ seq, text, at, missed, base? }` - or null. RESCUE-PACK: a packed copy's `text` is null and its
  *  stored form is `packed` (unpackUnsent opens it); a copy kept as it stands has no `packed`. */
 export function readUnsent(/** @type {any} */ storage, /** @type {string} */ id) {
   try {
@@ -431,7 +433,8 @@ export function readUnsent(/** @type {any} */ storage, /** @type {string} */ id)
     const text = storage?.getItem?.(unsentKey(id)) ?? null;
     if (!Number.isSafeInteger(at?.seq) || typeof text !== 'string' || !text) return null;
     const packed = text.startsWith(REALM_UNSENT_PACKED);
-    return { seq: at.seq, text: packed ? null : text, at: Number.isFinite(at.at) ? at.at : null, missed: at.missed === true, ...(packed ? { packed: text } : {}) };
+    const base = typeof at.base === 'string' && at.base ? { base: at.base } : {};
+    return { seq: at.seq, text: packed ? null : text, at: Number.isFinite(at.at) ? at.at : null, missed: at.missed === true, ...base, ...(packed ? { packed: text } : {}) };
   } catch { return null; }
 }
 /** The copy's record revised in place - its sequence re-based as this session's own put lands with a newer save
@@ -655,12 +658,13 @@ const putMayClear = (/** @type {any} */ r) => REALM_ACT_TRANSIENT.includes(r.err
  * RESCUE-SAVE: the newest save handed is written to the device (keepUnsent) once its put has gone unanswered past
  * REALM_UNSENT_GRACE_MS (`later`), at once while the page is hidden (`hidden`) and as it hides (`watchHidden`), or when
  * a put is refused or unanswered or the session leaves; a put that lands with nothing newer behind it drops the copy.
- * @param {{ io: any, id: string, lease: string, seq: number, gzip?: boolean, onLost?: (error: string) => void,
+ * `base`: a home's stamp on the record's save the boot read, which the copy carries until a put of this tab lands.
+ * @param {{ io: any, id: string, lease: string, seq: number, gzip?: boolean, onLost?: (error: string) => void, base?: string | null,
  *   later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean, watchHidden?: (fn: () => void) => void,
  *   pack?: (text: string) => Promise<string | null>, now?: () => number }} at
  */
 export function createRealmSession({
-  io, id, lease, seq, gzip = false, onLost = () => {},
+  io, id, lease, seq, gzip = false, onLost = () => {}, base = null,
   later = (fn, ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); },
   hidden = () => globalThis.document?.visibilityState === 'hidden',
   watchHidden = (fn) => whenPageHides(globalThis.document, fn),
@@ -706,7 +710,7 @@ export function createRealmSession({
   const keepNow = (going = false) => {   // CLOSE-SAVE: `going` - the page goes now, visible or not (leave's keepalive)
     if (unkeptTimer) { unkeptTimer(); unkeptTimer = null; }
     if (unkept == null) return;
-    const text = unkept, at = current, gen = ++copyGen, how = { lease, missed, player };
+    const text = unkept, at = current, gen = ++copyGen, how = { lease, missed, player, base };
     unkept = null;
     const packLater = () => {
       pack(text).then((packed) => { if (packed && gen === copyGen) keepUnsent(storage, id, at, packed, how); }).catch(() => {});
@@ -814,11 +818,13 @@ export function createRealmSession({
           // our own last checkpoint landed and its answer was lost: the service is one ahead - adopt it, and send this one
           current = r.seq;
           unsure = false;
+          base = null;
           rebaseCopy();
           r = await realmPut(io, id, { lease, seq: current + 1, summary: job.summary }, job.text, { gzip });
         }
         if (r.ok) {
           unsure = false; current = r.data?.seq ?? current + 1; last = { ok: true, seq: current }; answer(job, last);
+          base = null;   // the record holds this tab's save now, which no home stamped
           heard(r.data?.tradeHeld, r.data?.tradeHeldWhy);
           heardLocked(r.data?.locked);
           landedText = job.text;
@@ -841,7 +847,7 @@ export function createRealmSession({
           // checkpoint's worth, and stays marked: the next join sets it aside unless the realm already holds it.
           if (UNSENT_KEPT_ON.includes(r.error)) {
             if (r.error !== 'lease' || idleKeyOf(job.text, job.summary) !== landedKey) { markMissed(); revise({ missed: true }); }
-            keepNow();
+            keepNow(r.error === 'home');   // the page boots again through the home at once: written as it stands
           } else dropCopy();
           lose(r.error); last = { ok: false, error: r.error }; answer(job, last); break;
         }
@@ -1034,7 +1040,7 @@ export function createRealmSession({
       current = at;
       unsure = false;
       claimUnsent(storage, id, lease);   // AUDIT RESCUE-SAVE A4: this tab's join is the device's last again
-      if (moved) rebaseCopy();   // RESCUE-SAVE, AUDIT 2 B3: one on is this tab's own put, landed - the newest written anew
+      if (moved) { base = null; rebaseCopy(); }   // RESCUE-SAVE, AUDIT 2 B3: one on is this tab's own put, landed - the newest written anew
       return { ok: true, seq: current };
     },
   };
@@ -1205,18 +1211,17 @@ export function realmRefusalText(/** @type {string} */ error) {
   if (error === 'private') return t('realm.private', 'You are on a private server. To bring an online character, use Copy to offline on it first, then load the copy. Your online character stays as it is.');   // net/privateServer.js
   if (error === 'no-room') return 'This device has no room for another save. Delete one, then copy again.';
   if (error === 'unknown') return 'The realm did not answer about a trade in progress. Join again to see how it ended.';   // REALM P2.1
+  // the homes' door refused a tab's save: the page boots again through the character's home, which plays this save
+  if (error === 'home') return t('realm.home.tabSave', 'The realm now saves this character on its server. The game opens it again there, with your last save.');
   return accountRefusalText(error);
 }
 /** RESCUE-SAVE: said once the world stands, when the join played the device's copy of a save the realm never took. */
 export const REALM_RESTORED_TEXT = 'Your last save had not reached the realm when you left. This device kept it, and you continue from it.';
 /** STRANDED: said once the world stands, when the join set aside this device's copy of a save the realm never took
  *  because the character was played on elsewhere since - in the player's language. "May": a put whose answer was lost
- *  may have landed after all. `why` 'home': the homes' door set it aside, since it changes values the realm keeps
- *  (systems/realmHome.js homeBootSave). And where it can be had again: the Online door copies it as an offline
- *  character (systems/online/strandedCopy.js). @param {unknown} [why] */
-export const realmStrandedText = (why = null) => `${why === 'home'
-  ? t('realm.strandedHome', 'This device kept a newer save of this character. The realm does not accept it, because it changes your gold, items, skills, level, spells or reputation. It is set aside on this device, not played.')
-  : t('realm.stranded', 'This device kept a save of this character that did not reach the realm, and the character was played somewhere else since. That save may hold progress you do not have now. It is set aside on this device, not played.')} ${t('realm.strandedWayBack', 'To keep it, recover it from this character\u2019s tile at the Online door.')}`;
+ *  may have landed after all. And where it can be had again: the Online door copies it as an offline character
+ *  (systems/online/strandedCopy.js). */
+export const realmStrandedText = () => `${t('realm.stranded', 'This device kept a save of this character that did not reach the realm, and the character was played somewhere else since. That save may hold progress you do not have now. It is set aside on this device, not played.')} ${t('realm.strandedWayBack', 'To keep it, recover it from this character\u2019s tile at the Online door.')}`;
 /** Said once the world stands, when an online boot carried no realm character (a stale address, a local save). */
 export const REALM_OFFLINE_TEXT = 'Online characters live in the realm now, so this one plays offline. Use the Online door to bring it in. You can do this once.';
 
