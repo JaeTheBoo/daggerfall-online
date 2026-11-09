@@ -5,9 +5,8 @@
 //   node infra/relay/relayConfig.mjs --proc 3 --procs 16 --out /srv/dfo/beta/relay \
 //     --state /srv/dfo/beta/state/relay --toml server/wrangler.beta.toml --env-file /srv/dfo/beta/secrets/relay.env
 //
-// It writes <out>/p<proc>/relay.js and <out>/p<proc>/relay.capnp. The config holds no secret: each
-// name in --env-file becomes a binding read from the process's environment, and only names are written.
-// A process whose homes are on with no judge to ask writes nothing and exits 1 (startRefusal).
+// It writes <out>/p<proc>/relay.js and <out>/p<proc>/relay.capnp. The config holds no secret: each name in --env-file
+// becomes a binding read from the process's environment. With the homes on and no judge to ask, it exits 1 (startRefusal).
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';

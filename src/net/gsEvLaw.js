@@ -3,10 +3,9 @@
 // uses its rooms counted, a kill it credited, a death it called), signed for the relay's door, which hands each event
 // to its character's home (server/src/characterHome.js). The game server's feed (game-server/src/homeFeed.js) and the
 // relay both import it. A batch is signed with the game server's grant key over "gs-ev1\n", the environment and "\n",
-// then the body; a grant batch over "gs-grant1", so neither passes for the other. Each event carries its producer's
-// sequence, and a home applies only those past the last it applied from that producer: a batch sent twice applies once.
-// A batch with marks (`hs`) comes from a feed that holds each event until its home has stored it, so the home may keep
-// its copy in memory meanwhile, and the door answers it home by home.
+// then the body; a grant batch over "gs-grant1", so neither passes for the other. A home applies each event past the
+// last sequence it applied from its producer, so a batch sent twice applies once. Marks (`hs`) come from a feed that
+// holds each event until its home stored it: the home may keep its copy in memory, and the door answers home by home.
 import { _b64url, SIG_BYTES, REALM_CHARACTER_RE } from './identityToken.js';
 import { GS_GRANT_AUDIENCE_LIVE } from './gsGrantLaw.js';
 import { ownEventValid } from './realm/ownedFields.js';

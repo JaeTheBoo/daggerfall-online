@@ -22,8 +22,6 @@ const MARK_BYTES = 80;
 /** A dropped record, or a home that failed, is said at most this often. */
 const SAID_MS = 60_000;
 
-const { subtle: defaultSubtle } = globalThis.crypto;
-
 /**
  * One feed's carrier, as grantFeed.js FeedSpec has it, for records that carry their character (`ci`) and a sequence
  * (`s`) that rises as they are pushed. `seal` signs the records with each lane's mark, `[life, at, keep]` by character.
@@ -32,23 +30,15 @@ const { subtle: defaultSubtle } = globalThis.crypto;
  *   seal: (recs: any[], key: CryptoKey, o: { subtle: SubtleCrypto, nowMs: number, audience: string, hs: Record<string, [string, number, number]> }) => Promise<{ body: Uint8Array, sig: string } | null>,
  *   report: (counts: Record<string, number>, now: { waiting: number, holding: number, failing: number }) => string }} LaneSpec
  */
-/**
- * A character's lane: what waits to go (since when), whether a post holds it, what its home applied and has not stored
- * (since when), its failed tries and when it may go again, and its home's copy as last heard: its name, the last
- * sequence applied and the last stored.
- * @typedef {{ ci: string, q: any[], since: number, out: boolean, held: any[], heldAt: number, fails: number, until: number,
- *   life: string, at: number, kept: number }} Lane
- */
-/** @typedef {{ lane: Lane, recs: any[], again: boolean, keep: boolean }} Part */
+const { subtle: defaultSubtle } = globalThis.crypto;
 
 /**
  * A feed to `url` for `spec`, signing with `key` (Ed25519 private, or null: off) for `audience`, its records on disk in
  * `store` when there is one. Answers `{ on, push, flush, close, stats }`: `push(rec)` takes a record, `flush()` sends
  * what waits and the stores due, `close()` asks every home to store and sends what it can within FEED_DRAIN_MS.
- * @param {LaneSpec} spec
- * @param {{ url: string, key: CryptoKey|null, audience?: string, fetch?: typeof globalThis.fetch, log?: (line: string) => void, nowMs?: () => number, subtle?: SubtleCrypto,
- *   waitMs?: number, queueMax?: number, retryMs?: number, retryMaxMs?: number, postMs?: number, reportMs?: number, random?: () => number,
- *   store?: import('./feedLog.js').FeedLog | null, holdMax?: number, holdMs?: number, postsMax?: number }} options
+ * @param {LaneSpec} spec @param {{ url: string, key: CryptoKey|null, audience?: string, fetch?: typeof globalThis.fetch, log?: (line: string) => void,
+ *   nowMs?: () => number, subtle?: SubtleCrypto, waitMs?: number, queueMax?: number, retryMs?: number, retryMaxMs?: number, postMs?: number, reportMs?: number,
+ *   random?: () => number, store?: import('./feedLog.js').FeedLog | null, holdMax?: number, holdMs?: number, postsMax?: number }} options
  */
 export function createLaneFeed(
   spec,
@@ -75,6 +65,13 @@ export function createLaneFeed(
 ) {
   /** @type {Record<string, number>} */
   const counts = { taken: 0, unseated: 0, sent: 0, applied: 0, unheld: 0, resent: 0, bad: 0, rejected: 0, stale: 0, dropped: 0 };
+  /**
+   * A character's lane: what waits to go (since when), whether a post holds it, what its home applied and has not stored
+   * (since when), its failed tries and when it may go again, and its home's copy as last heard: its name, the last
+   * sequence applied and the last stored.
+   * @typedef {{ ci: string, q: any[], since: number, out: boolean, held: any[], heldAt: number, fails: number, until: number,
+   *   life: string, at: number, kept: number }} Lane
+   */
   /** @type {Map<string, Lane>} */
   const lanes = new Map();
   const stats = () => {
@@ -90,6 +87,7 @@ export function createLaneFeed(
   let unsent = 0;
   let flying = 0;
   let stuck = 0;
+  /** @typedef {{ lane: Lane, recs: any[], again: boolean, keep: boolean }} Part */
   /** @type {WeakMap<object, number>} each record's bytes */
   const sizes = new WeakMap();
   /** @type {Set<Promise<void>>} */

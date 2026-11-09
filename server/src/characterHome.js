@@ -646,12 +646,10 @@ export class Character {
 
   /**
    * The game server's events for this character, from the relay's door: each past the last sequence applied from its
-   * producer is applied to the owned copy, so an event sent twice applies once, and told to the sockets that asked for
-   * them (`own`). A feed that sends its mark (gsEvLaw.js gsEvMarkValid) holds each event until the home has stored it,
-   * so the copy waits in memory until the mark asks for a store; one with no mark, or a group measured, stores each
-   * time. A home that came back from storage behind the mark applies nothing and answers `gap`: the feed sends again
-   * from where it stands. With no character held the events are spent: the next checkout reads the vault's record
-   * afresh. Answers `{ ok, applied }`, and with a mark the copy's `life`, the last sequence applied and the last stored.
+   * producer goes into the owned copy once, and to the sockets that asked (`own`). A feed that sends its mark holds each
+   * event until the home stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each
+   * time. A home back from storage behind the mark applies nothing and answers `gap`, and the feed sends again. With no
+   * character held the events are spent. Answers `{ ok, applied }`, and with a mark the copy's `life`, `at` and `kept`.
    * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark]
    */
   _events(producer, evs, mark = null) {

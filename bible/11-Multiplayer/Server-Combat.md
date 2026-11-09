@@ -240,12 +240,11 @@ the foe holds the seat, not its id. A malformed id closes the socket with 4002.
 
 A seat named nobody runs no kill of this player's as its own. So the page asks the relay for its pass again, a `gp`
 frame (`src/scenes/gsPassAsk.js`), when the welcome or an `id` answer names the seat nobody, and when its pass has
-`GS_PASS_RENEW_S` (an hour) or less to run. The relay seals a fresh pass from the socket's attachment, for the
-account, character, room and id its hello proved (`gsPassAgain`). It answers `{ t: 'gp', gp }` on that socket alone,
-at most once in `GS_PASS_ASK_MS` (30 s). The session keeps it as it keeps the welcome's (`askGsPass`), and the
-shadow host sends it up in an `id` frame. The page waits `GS_PASS_ASK_MS` after an ask, twice as long after each
-next one, up to `PASS_ASK_MAX_MS` (10 minutes), until the server names the seat. The server reads the new pass as it
-reads any: a run-out or forged one still names nobody.
+`GS_PASS_RENEW_S` (an hour) or less to run. The relay seals a fresh pass for the account, character, room and id the
+socket's hello proved (`gsPassAgain`). It answers `{ t: 'gp', gp }` on that socket alone, at most once in
+`GS_PASS_ASK_MS` (30 s). The session keeps it (`askGsPass`), and the shadow host sends it up in an `id` frame. The page
+waits `GS_PASS_ASK_MS` after an ask, twice as long after each next one, up to `PASS_ASK_MAX_MS` (10 minutes), until the
+server names the seat. The server reads the new pass as it reads any: a run-out or forged one still names nobody.
 
 The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
 token marks it spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
