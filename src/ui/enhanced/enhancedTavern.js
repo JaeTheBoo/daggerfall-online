@@ -33,6 +33,7 @@ import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
 import { macroRows } from '../guildServiceWindows.js';
 import { totalGoldAmount, deductGold } from '../../systems/court.js';
+import { servicesThroughHome, rentThroughHome } from '../../systems/serviceAsk.js'; // online a room is the realm's act
 import { dayOfYearFromMinutes } from '../../systems/gameDate.js';
 import { OWN_TIME_ROOM, OWN_TIME_ROOM_NOTE } from '../tavernWindow.js'; // LIVED1: the offer's own-time row, one home for its words
 import {
@@ -187,6 +188,7 @@ function submitRoom() {
     return;
   }
   if (d.kind === 'free') {
+    if (servicesThroughHome()) return rentOnline(d.days, true);
     rent(room, d.days);
     say(line(roomFreeForKnightText()));
     return;
@@ -215,10 +217,36 @@ function confirmRoom(room, d) {
     say(rows(NOT_ENOUGH_GOLD_ID, { amount: d.price }));
     return;
   }
+  if (servicesThroughHome()) return rentOnline(d.days, false);
   deductGold(deps.entity, d.price);
   rent(room, d.days);
   screen = 'main';
   render();
+}
+
+/** Online the room is the realm's (systems/serviceAsk.js): the panel says it asks, then the realm's answer; the
+ *  purse and the rooms move as the record keeps them. */
+function rentOnline(days, free) {
+  const asked = deps;
+  const [asking] = rentThroughHome(deps.entity, {
+    m: deps.mapId(),
+    b: deps.buildingKey(),
+    d: days,
+    free,
+    sceneCache: deps.sceneCache?.() ?? null,
+    done: () => (free ? [{ rows: line(roomFreeForKnightText()) }] : []),
+    answer: (boxes) => {
+      if (!host || deps !== asked) return false;
+      screen = 'main';
+      if (boxes[0]) say(boxes[0].rows);
+      else {
+        box = null;
+        render();
+      }
+      return true;
+    },
+  });
+  say(asking.rows);
 }
 
 function rent(room, days) {

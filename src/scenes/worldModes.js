@@ -330,10 +330,11 @@ import { goldAmount, totalGoldAmount, deductGold, addGold, payUndoable, setCrime
 // is created by the outer host (world.js) and rides in; this machine owns
 // the interior half - the click stamp, the Quests service arm, the scene
 // mount adapter and the modal tick.
-import { getReputation, getFlag, setFlag, FACTION_FLAGS } from '../systems/faction/factionRep.js';
+import { getReputation, setFlag } from '../systems/faction/factionRep.js';
 // G7: the last unbuilt guild service - the summoning calendar, the
 // cost, Sheogorath's hijack and the roll.
-import { daedraForSummoner, attemptSummoning, SUMMON_TEXT, DAEDRIC_FOES, summonMacroValues, summonsByName, summonByNameBoxes, summonQuestionRows, noQuestText } from '../systems/daedraSummoning.js';   // IF: the punishment table; DAEDRA1: %dae's one source; SUMMON-OFFER: the word when no quest can be made
+import { SUMMON_TEXT, DAEDRIC_FOES, summonMacroValues, summonsByName, summonByNameBoxes, summonQuestionRows } from '../systems/daedraSummoning.js';   // IF: the punishment table; DAEDRA1: %dae's one source
+import { summonerPrince, summonCalled } from './summonAsk.js';
 import { expandRowValues } from '../systems/quest/questMacros.js';   // DAEDRA1: MH1's one walk, with the shared context riding it
 import { currentWeather } from '../systems/weather/weatherSim.js';   // AUDIT AT F3: the WORD; its flags come from weather.js's one derivation
 import { weatherFlags } from '../world/weather.js';   // AUDIT AT F3: WeatherManager's four public flags, derived once from SetWeather's switch
@@ -6378,14 +6379,13 @@ export function createWorldModes(host) {
       const summonerId = summonerFactionId ?? b?.factionId ?? 0;
       const summoner = dict?.get(summonerId) ?? null;
       const store = ensureFactionRep(playerEntity, dict);
-      const daedra = daedraForSummoner({
+      // the coven's remembered roll lives on the player, as DFU's PlayerEntity.DaedraSummonIndex/Day do; online it is
+      // the realm's, drawn from its public seed (summonAsk.js)
+      const daedra = summonerPrince(playerEntity, {
         factionId: summonerId,
         factionType: summoner?.type ?? null,
         dayOfYear: dayOfYearFromMinutes(Math.floor(skyMinutes())),   // TIME1: a prince's day is the sky's calendar
         rerollDay: dayOfYearFromMinutes(Math.floor(worldMinutes())),   // TIME1: the coven's re-roll is a stamp - the event clock's day
-        // The coven's remembered roll lives on the player, as DFU's
-        // PlayerEntity.DaedraSummonIndex/Day do.
-        state: playerEntity,
       });
       // DAEDRA1: every box in this flow, through MH1's one walk. %dae
       // is the flow's own (which prince answers is decided here and
@@ -6407,53 +6407,8 @@ export function createWorldModes(host) {
       const byName = listPickerArtLoaded()
         && summonsByName({ factionId: summonerId, factionType: (summoner?.type ?? null), online: sharedClockOn() });
       if (!daedra && !byName) return { rows: box(SUMMON_TEXT.notToday, null, 'This is not a summoning day.') };
-      /** The Yes: the summoning of `called` - the popup's answer (a box, or null once a window is dispatched). */
-      const summon = (called) => {
-        // WeatherManager.IsRaining / IsStorming - thunder is a STORM
-        // and not rain, which is what makes Sheogorath's day distinct
-        // from Sanguine's four.
-        //
-        // AUDIT AT F3: through `world/weather.js` weatherFlags, which is
-        // the ONE derivation of WeatherManager's four public flags from
-        // SetWeather's own switch. This arm used to spell two of them
-        // inline off the weather enum - correct, and a second reading of
-        // a DFU member (ONE DFU MEMBER, ONE EXPORT). AT1 wrote the shared
-        // one for Ambient Text's WeatherKey and its record said this copy
-        // had been folded into it; it had not. It is now.
-        //
-        // AUDIT WAITS S1: read at the Yes, the sky the summoning is made
-        // under - SUMMON-NAME's list can stand open while it turns.
-        const weather = weatherFlags(currentWeather());
-        const r = attemptSummoning({
-          daedra: called,
-          summonerRep: getReputation(store, summonerId),
-          summonerGuildGroup: summoner?.ggroup ?? null,
-          // DAEDRA2 (2026-09-22): GetGoldAmount, which is coins PLUS
-          // letters of credit (PlayerEntity.cs:1313-1316) - because
-          // the PAYMENT four lines below is `deductGold`, which is
-          // DeductGoldAmount and DOES spend letters. Gating on coins
-          // alone turned a character with a 200,000-gold letter away
-          // as too poor from a bill the very next line could settle.
-          // AUDIT 26 F103-F105/F178 named this fault class and fixed
-          // it in banking; this is another of its seams.
-          gold: totalGoldAmount(playerEntity),
-          daedraRep: (fid) => getReputation(store, fid),
-          hasSummoned: (fid) => getFlag(store, fid, FACTION_FLAGS.Summoned),
-          // SUMMON-OFFER (bible/01-Overview/bugs/Field-Bugs-2026-10-14.md): the prince's quest, asked for where DFU asks
-          // (GetQuest, after the roll) and BEFORE the gold is spent or the prince recorded - null where it cannot
-          // be made (a remote site the region does not have: W0C00Y00's palace)
-          offerQuest: (questName) => questBridge?.offerDaedricQuest?.(questName, summonerId) ?? null,
-          ...weather,
-        });
-        if (r.kind === 'poor') {
-          return { rows: [{ text: `The summoning would cost ${r.cost} gold.`, center: true }] };
-        }
-        // SUMMON-OFFER: he answered and has no quest that can be made here - nothing spent, nothing recorded, and
-        // said (DFU took the gold, set the flag and showed nothing)
-        if (r.kind === 'noQuest') return { rows: [{ text: noQuestText(r.daedra), center: true }] };
-        // The gold is not refunded on a failure: you paid for the
-        // summoning, not for the prince turning up.
-        deductGold(playerEntity, r.cost);
+      /** A paid answer `r`, the page's or the realm's: its words and windows (a box, or null once a window is up). */
+      const outcome = (r) => {
         surfacePlayer();
         if (r.kind === 'failed') {
           // IF: a coven's failure spawns daedric foes ON YOU -
@@ -6516,6 +6471,18 @@ export function createWorldModes(host) {
         mountBoxes();
         return null;
       };
+      /** The Yes: the summoning of `called` - the popup's answer (a box, or null once a window is dispatched). */
+      const summon = (called) => summonCalled(playerEntity, {
+        t: summonerId,
+        store,
+        guildGroup: summoner?.ggroup ?? null,
+        // the prince's quest, asked for before the gold is spent: null where it cannot be made here
+        offerQuest: (questName) => questBridge?.offerDaedricQuest?.(questName, summonerId) ?? null,
+        weather: () => weatherFlags(currentWeather()),   // read at the Yes: the by-name list can stand open while the sky turns
+        outcome,
+        mount: mountServiceWindow,
+        close: closeSpellWindow,
+      }, called);
       if (byName) {
         // SUMMON-NAME: the sixteen by name, then DFU's question about the one named - a flow, whose boxes take a list.
         // AUDIT WAITS S4: the question is record 481's own words from its second sentence - cut from the raw record and

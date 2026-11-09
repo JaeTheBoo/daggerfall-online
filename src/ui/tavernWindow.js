@@ -58,6 +58,7 @@ import { loadImg, nativeMetrics, drawImg } from './native/nativePanel.js';
 import { drawMenuBackdrop } from './chargenArt.js';
 import { ServiceFlowWindow, macroRows } from './guildServiceWindows.js';
 import { goldAmount, totalGoldAmount, deductGold } from '../systems/court.js';
+import { servicesThroughHome, rentThroughHome } from '../systems/serviceAsk.js'; // online a room is the realm's act
 import { dayOfYearFromMinutes } from '../systems/gameDate.js';
 import { raceDisplayName, honorificOf } from '../systems/talk/talkSession.js';
 import { audio } from '../systems/audio.js'; // F145: the ButtonClick roster
@@ -264,6 +265,7 @@ export class TavernWindow {
     if (d.kind === 'ignore') return null; // int.TryParse: nothing at all
     if (d.kind === 'tooMany') return [{ rows: this._rows(TOO_MANY_DAYS_ID, { room, now }) }];
     if (d.kind === 'free') {
+      if (servicesThroughHome()) return this._rentOnline(d.days, true);
       this._rent(room, d.days);
       return [{ rows: line(roomFreeForKnightText()) }];
     }
@@ -307,9 +309,26 @@ export class TavernWindow {
     // letters (DaggerfallTavernWindow.cs:218, :324); the payment
     // spends letters through deductGold either way.
     if (totalGoldAmount(h.entity) < d.price) return [{ rows: this._rows(NOT_ENOUGH_GOLD_ID, { amount: d.price }) }];
+    if (servicesThroughHome()) return this._rentOnline(d.days, false);
     deductGold(h.entity, d.price);
     this._rent(room, d.days);
     return null;
+  }
+
+  /** Online the room is the realm's (systems/serviceAsk.js): the chain asks, then shows the realm's answer, and the
+   *  purse and the rooms move as the record keeps them. A knight's free room says so once it is kept. */
+  _rentOnline(days, free) {
+    const h = this.hooks;
+    const flow = this.flow;
+    return rentThroughHome(h.entity, {
+      m: h.mapId(),
+      b: h.buildingKey(),
+      d: days,
+      free,
+      sceneCache: h.sceneCache?.() ?? null,
+      done: () => (free ? [{ rows: line(roomFreeForKnightText()) }] : []),
+      answer: (boxes) => !!flow && flow.answer(boxes),
+    });
   }
 
   _rent(room, days) {

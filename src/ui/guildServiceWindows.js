@@ -24,11 +24,12 @@ import { wrapText } from './talkWindow.js';
 import { InputMessageBoxWindow } from './inputMessageBox.js';   // CM11: a field box IS a pushed DaggerfallInputMessageBox
 import {
   trainingOffer, canAffordTraining, tooSkilledToTrain, trainSkill, trainableSkills,
-  donate, DONATION_DEFAULT, DONATION_MAX_CHARACTERS,
+  donate, DONATION_DEFAULT, DONATION_MAX_CHARACTERS, TOO_GENEROUS_ID, DONATION_THANKS_ID,
   cureDiseaseOffer, payForCure, cureForFree,
   expandGuildMacros, NOT_ENOUGH_GOLD_ID, TRAINING_TOO_SKILLED_ID, TRAINING_TOO_SOON_ID,
 } from '../systems/guild/guildServiceActions.js';
 import { actThroughHome } from '../systems/realmActs.js';
+import { donateThroughHome } from '../systems/serviceAsk.js';   // online a donation is the realm's act
 import { trainThroughHome, trainHeldShut } from '../systems/trainAct.js';
 import { hallKeyOf } from '../systems/skillActs.js';
 import { SKILL_NAMES, permanentSkillValue } from '../systems/skills.js';
@@ -428,6 +429,11 @@ export function spliceSkillName(text, skillName) {
  *  is numeric-only. */
 export function buildDonationFlow(entity, store, divineFactionId, deps) {
   const { rows, onClose, rolls = Math.random, godName = '', shopName = null, cityName = null } = deps;
+  const said = (id, amount) => {
+    const ctx = { amount, gold: goldAmount(entity), god: getDivineLocalized(godName), playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
+    return [{ rows: macroRows(rows, id, ctx) }];
+  };
+  let win = null;
   const donation = {
     rows: [],                // no tokens: the prompt is the field's LABEL (:46)
     field: DONATION_FIELD,   // TextBox.Text = "1000" (:51)
@@ -436,13 +442,21 @@ export function buildDonationFlow(entity, store, divineFactionId, deps) {
       // even a message - so an empty or unparsable field simply closes.
       const amount = /^[0-9]+$/.test(text) ? Number(text) : null;
       if (amount === null) return null;
+      // online the gift is the realm's act, of one gold or more: its gold and its roll are the record's, and the thanks
+      // says what it kept
+      if (actThroughHome()) {
+        return amount < 1 ? null : donateThroughHome(entity, {
+          g: amount, store, divine: divineFactionId, answer: (b) => !!win && win.answer(b),
+          poor: () => said(TOO_GENEROUS_ID, amount), thanks: (paid) => said(DONATION_THANKS_ID, paid),
+        });
+      }
       const r = donate(entity, store, divineFactionId, amount, rolls);
       if (r.kind === 'invalid') return null;
-      const ctx = { amount, gold: goldAmount(entity), god: getDivineLocalized(godName), playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
-      return [{ rows: macroRows(rows, r.textId, ctx) }];
+      return said(r.textId, amount);
     },
   };
-  return new ServiceFlowWindow(standingOffers(entity, deps, [donation]), { onClose });
+  win = new ServiceFlowWindow(standingOffers(entity, deps, [donation]), { onClose });
+  return win;
 }
 
 /** REP3 + REP4 (Mac: "Timed or pardoned"; "Earn it + faster drift" - temple penance, paid reparations whose price rises

@@ -238,11 +238,18 @@ export function donate(entity, store, divineFactionId, amount, rolls = Math.rand
   if (!Number.isInteger(amount)) return { kind: 'invalid' };
   if (totalGoldAmount(entity) < amount) return { kind: 'tooGenerous', textId: TOO_GENEROUS_ID };
   deductGold(entity, amount);
+  const { chance, raised } = donationFavour(store, divineFactionId, amount, Math.floor(rolls() * 100));
+  return { kind: 'thanks', textId: DONATION_THANKS_ID, amount, chance, raised };
+}
+
+/** The favour a donation of `amount` wins on a roll of 0 to 99, applied to the store: the chance off the absolute
+ *  regard, the one point of it not passed on. Online the roll is the realm's (serviceActs.js donate). */
+export function donationFavour(store, divineFactionId, amount, roll) {
   const rep = Math.abs(getReputation(store, divineFactionId));
   const chance = Math.trunc((2 * amount) / Math.max(rep, 1)) + 1;
-  const raised = Math.floor(rolls() * 100) < chance;
+  const raised = roll < chance;
   if (raised) changeReputation(store, divineFactionId, 1, false);
-  return { kind: 'thanks', textId: DONATION_THANKS_ID, amount, chance, raised };
+  return { chance, raised };
 }
 
 // ── CURE DISEASE (DaggerfallGuildServiceCureDisease.cs) ───────────
