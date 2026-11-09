@@ -1,9 +1,9 @@
 // The game server's feed to the characters' homes on the relay (server/src/characterHome.js gsEvDoor, src/net/gsEvLaw.js):
-// the loot its rooms grant, and the skill uses, kills and deaths of its seats (seatEvents.js). Each event takes this
-// server's producer id and its next sequence as it is pushed, and a home applies each sequence of a producer once, so
-// an event sent twice costs nothing. The engine is the grant feed's (grantFeed.js createFeed), its queue kept on disk
-// under GS_FEED_DIR. The producer id and the sequences are kept with the log's mark, a block of sequences at a time,
-// so a restart goes on past every sequence the last run could have handed out.
+// the loot its rooms grant, and the skill uses, kills, deaths, joins and leaves of its seats (seatEvents.js). Each
+// event takes this server's producer id and its next sequence as it is pushed, and a home applies each sequence of a
+// producer once, so an event sent twice costs nothing. The engine is the grant feed's (grantFeed.js createFeed), its
+// queue kept on disk under GS_FEED_DIR. The producer id and the sequences are kept with the log's mark, a block of
+// sequences at a time, so a restart goes on past every sequence the last run could have handed out.
 import { sealGsEvs, gsEvValid, GS_EV_PATH, GS_EV_SIG_HEADER, GS_EV_BATCH_MAX, GS_EV_ITEM_MAX_BYTES, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf, GS_GRANT_AUDIENCE_LIVE } from '../../src/net/gsGrantLaw.js';
 import { importReceiptKey } from '../../src/net/gate/gateReceipt.js';
@@ -52,7 +52,14 @@ export function createHomeFeed(options) {
     if (ev.k === 'loot') {
       rec.gold = ev.gold;
       if (ev.item != null) rec.item = globalThis.structuredClone(ev.item);
-    } else if (ev.k === 'use') rec.u = { ...ev.u };
+    } else if (ev.k === 'use') {
+      rec.u = { ...ev.u };
+      if (ev.w) rec.w = Object.fromEntries(Object.entries(ev.w).map(([s, at]) => [s, [...at]]));
+      if (ev.n !== undefined) {
+        rec.n = ev.n;
+        rec.m = ev.m;
+      }
+    } else if (ev.k === 'join' || ev.k === 'leave') rec.n = ev.n;
     else if (ev.k === 'kill') {
       rec.t = ev.t;
       rec.l = ev.l;

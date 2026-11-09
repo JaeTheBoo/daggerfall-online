@@ -4,17 +4,21 @@
 // and one from behind counts Backstabbing. A foe's attack that reaches the seat counts Dodging, and a cast counts the
 // school of each of its effects. The replayed body counts its jumps, a use each quarter second it runs, and one each
 // game minute it swims (src/systems/worldTick.js). Each use is weighed by the page's own rule (skills.js
-// skillUseGain). Uses gather on the seat and go at most once a USES_SEND_MS; a kill or a death goes at once. A seat
-// with no realm character, or a server with no home feed, counts nothing.
+// skillUseGain), and each goes with the value and mastery it was weighed at. Uses gather on the seat and go at most once
+// a USES_SEND_MS; a kill or a death goes at once. A seat counts only on its record and in the fight, and its swings and
+// loosed shafts earn one credit a SWING_FLOOR_S across all its foes. A seat with no realm character, or a server with
+// no home feed, counts nothing. These counts stand on served rooms: the relay's GAME_SERVER_FOES must send this server's
+// dungeons to it (server/src/gsDungeons.js), or the page fights a client's foes that no count here sees.
 import { SKILLS, skillUseGain } from '../../src/systems/skills.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { EFFECT_COST_TABLE, castSchool } from '../../src/systems/spellcost.js';
 import { attackSkillOf } from '../../src/scenes/hostCombat.js';
 import { OWN_USES_MAX } from '../../src/net/realm/ownedFields.js';
 import { noteSkillChallenge } from '../../src/systems/skillSoftcap.js';
-import { refreshMentor, refreshPupil } from '../../src/systems/mentorMode.js';
 import { backstabCounts } from '../../src/systems/skillUses.js';
 import { isBackFacing } from '../../src/characters/enemy/enemyMotor.js';
+import { isMasteredSkill } from '../../src/systems/masterSkills.js';
+import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -70,9 +74,28 @@ export class SeatTally {
 export function openSeatEvents(seat, onEvent) {
   seat.events =
     onEvent && seat.ci
-      ? { onEvent, uses: new Map(), sentMs: -Infinity, runS: 0, swimMin: 0, tally: new SeatTally(seat), partners: [], stealthMin: null }
+      ? { onEvent, uses: new Map(), at: new Map(), sentMs: -Infinity, runS: 0, swimMin: 0, tally: new SeatTally(seat), partners: [], stealthMin: null, swing: { n: SWING_CREDIT_BANK, at: 0 }, joined: false, out: null, declined: new Set() }
       : null;
 }
+
+/** The seat earns no credit for `why`: said once a seat, and never refused. */
+export function decline(/** @type {any} */ seat, /** @type {string} */ why) {
+  const e = seat?.events;
+  if (!e || e.declined.has(why)) return;
+  e.declined.add(why);
+  seat.log?.(`uses: ${seat.name ?? '?'} in ${seat.roomKey ?? '?'} earned no credit for ${why}`);
+}
+
+/** Whether the seat's uses count now: it stands on its record, and the fight holds it (seatVitals.js out). */
+function counting(/** @type {any} */ seat, /** @type {any} */ e) {
+  if (seat.sheetFrom !== 'record') return false;
+  if (!e.out?.()) return true;
+  decline(seat, 'uses out of the fight');
+  return false;
+}
+
+/** The value and mastery the seat's skill `skill` is weighed at. */
+const weighedAt = (/** @type {any} */ e, /** @type {number} */ skill) => [Math.max(0, Math.trunc(Number(e.tally.skills?.[skill]) || 0)), isMasteredSkill(e.tally, skill) ? 1 : 0];
 
 /**
  * `n` uses of skill `skill` by the seat, weighed as the page weighs them: a pupil's factor below 100, and past 100
@@ -80,9 +103,15 @@ export function openSeatEvents(seat, onEvent) {
  */
 export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n = 1, movement = false, nowMs = performance.now()) {
   const e = seat?.events;
-  if (!e || !(n > 0)) return;
+  if (!e || !(n > 0) || !counting(seat, e)) return;
+  // A use gathered at another value or mastery goes first, so each event says what its uses were weighed at.
+  const at = weighedAt(e, skill);
+  const was = e.at.get(skill);
+  if (was && (was[0] !== at[0] || was[1] !== at[1])) sendUses(seat, nowMs, true);
   const whole = skillUseGain(e.tally, skill, n, movement, nowMs);
-  if (whole > 0) e.uses.set(skill, (e.uses.get(skill) ?? 0) + whole);
+  if (!(whole > 0)) return;
+  e.uses.set(skill, (e.uses.get(skill) ?? 0) + whole);
+  e.at.set(skill, at);
 }
 
 /** The seat traded a blow or a spell with foe entity `foe`: its uses past 100 are weighed by that foe for a while. */
@@ -91,9 +120,14 @@ export function noteChallenge(/** @type {any} */ seat, /** @type {any} */ foe, n
   if (e && foe) noteSkillChallenge(e.tally, foe, nowMs);
 }
 
-/** A blow or a loose the server took: the weapon's skill, Hand-to-Hand with none, and Critical Strike. */
+/**
+ * A blow or a loose the server took: the weapon's skill, Hand-to-Hand with none, and Critical Strike. The seat earns one
+ * credit a SWING_FLOOR_S across all its foes, melee and bow alike, two banked; past it the blow lands and earns none.
+ */
 export function tallySwing(/** @type {any} */ seat, /** @type {any} */ weapon, nowMs = performance.now()) {
-  if (!seat?.events) return;
+  const e = seat?.events;
+  if (!e) return;
+  if (!takeSwingCredit(e.swing, nowMs)) return decline(seat, 'swings past the swing floor');
   tallyUse(seat, attackSkillOf(weapon), 1, false, nowMs);
   tallyUse(seat, SKILLS.CriticalStrike, 1, false, nowMs);
 }
@@ -112,29 +146,16 @@ export function tallyBackstab(/** @type {any} */ seat, /** @type {boolean} */ be
 /** A foe's blow in reach of the seat, or its shaft on the seat, hit or miss (dungeonContext.js, foeShaft.js). */
 export const tallyDodge = (/** @type {any} */ seat, nowMs = performance.now()) => tallyUse(seat, SKILLS.Dodging, 1, false, nowMs);
 
-/** A cast the server took: each effect the cost table knows counts its school (hostMagic.js tallyCastSkills). */
-export function tallyCast(/** @type {any} */ seat, /** @type {any} */ spell, nowMs = performance.now()) {
+/**
+ * A cast the server took: each effect the cost table knows counts its school (hostMagic.js tallyCastSkills). An item's
+ * cast past its piece's condition (`within` false, spells.js _use) lands and earns none.
+ */
+export function tallyCast(/** @type {any} */ seat, /** @type {any} */ spell, nowMs = performance.now(), within = true) {
   if (!seat?.events) return;
+  if (!within) return decline(seat, "item casts past the piece's condition");
   for (const e of spell?.effects ?? []) {
     if (!(e?.type >= 0) || !EFFECT_COST_TABLE[`${e.type},${e.subType & 0xff}`]) continue;
     tallyUse(seat, castSchool(seat.sheet, spell, e), 1, false, nowMs);
-  }
-}
-
-/**
- * Mentor mode for each counted seat, from the levels of the room's other seats, as the page's refreshMentor and
- * refreshPupil take its partners' (mentorMode.js). The server keeps no party, so every seat in the room is a partner.
- * @param {Map<string, any>} players
- */
-export function mentorSeats(players) {
-  for (const seat of players.values()) {
-    const e = seat?.events;
-    if (!e) continue;
-    const levels = e.partners;
-    levels.length = 0;
-    for (const other of players.values()) if (other !== seat && Number.isFinite(other?.level)) levels.push(other.level);
-    refreshMentor(e.tally, levels);
-    refreshPupil(e.tally, levels);
   }
 }
 
@@ -172,10 +193,34 @@ export function sendUses(/** @type {any} */ seat, /** @type {number} */ nowMs, n
   if (!e?.uses.size || (!now && nowMs - e.sentMs < USES_SEND_MS)) return;
   /** @type {Record<string, number>} */
   const u = {};
-  for (const [skill, n] of e.uses) u[skill] = Math.min(n, OWN_USES_MAX);
+  /** @type {Record<string, number[]>} */
+  const w = {};
+  for (const [skill, n] of e.uses) {
+    u[skill] = Math.min(n, OWN_USES_MAX);
+    const at = e.at.get(skill);
+    if (at) w[skill] = at;
+  }
   e.uses.clear();
+  e.at.clear();
   e.sentMs = nowMs;
-  e.onEvent({ ci: seat.ci, k: 'use', u });
+  // The wall clock, shared by every thread: the home folds a seat's last uses by it once a newer seat read the record.
+  e.onEvent({ ci: seat.ci, k: 'use', u, w, n: seat.nonce, m: Date.now() });
+}
+
+/** The seat stands on its record, so its home hears it plays the character, once (src/net/realm/ownSeats.js). */
+export function seatJoined(/** @type {any} */ seat) {
+  const e = seat?.events;
+  if (!e || e.joined || seat.left || seat.sheetFrom !== 'record') return;
+  e.joined = true;
+  e.onEvent({ ci: seat.ci, k: 'join', n: seat.nonce });
+}
+
+/** The seat left: its home hears it no longer plays the character, after its last uses. */
+export function seatLeft(/** @type {any} */ seat) {
+  const e = seat?.events;
+  if (!e?.joined) return;
+  e.joined = false;
+  e.onEvent({ ci: seat.ci, k: 'leave', n: seat.nonce });
 }
 
 /** The seat's blow killed foe `f`: its kind and its level. */

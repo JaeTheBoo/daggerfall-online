@@ -6,6 +6,7 @@
 // worth, and this file only adds and lists.
 import { possessedItemLists } from '../../systems/item/possessedItems.js';
 import { ledgerKeyOf } from '../../systems/item/itemIds.js';
+import { SEAT_EVENT_KINDS, useMarksValid, seatEventValid } from './ownSeats.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 1;
@@ -13,8 +14,9 @@ export const OWN_V = 1;
 export const OWN_GROUPS = Object.freeze(['gold', 'items', 'skills', 'level', 'spells', 'standing']);
 /** A group's modes: `page` commits the page's values, `measure` commits them too and logs each difference. */
 export const OWN_MODES = Object.freeze(['page', 'measure']);
-/** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called. */
-export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death']);
+/** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
+ *  plays the character (ownSeats.js). */
+export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS]);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /** A save's skill slots (systems/skills.js SKILL_COUNT, pinned equal by the test). */
@@ -132,8 +134,9 @@ export const ownValid = (own) =>
   record(own.seen);
 
 /**
- * Whether one event is one: a loot take (gold past 0, or a piece), skill uses (slot -> count), a kill (the foe's type
- * and level) or a death. The relay's door and the game server's feed both ask it.
+ * Whether one event is one: a loot take (gold past 0, or a piece), skill uses (slot -> count, with their marks), a kill
+ * (the foe's type and level), a death, or a seat's word (ownSeats.js). The relay's door and the game server's feed both
+ * ask it.
  * @param {any} ev
  */
 export function ownEventValid(ev) {
@@ -143,10 +146,12 @@ export function ownEventValid(ev) {
     const u = Object.entries(record(ev.u) ? ev.u : {});
     return (
       u.length > 0 &&
-      u.every(([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX)
+      u.every(([s, n]) => /^\d{1,2}$/.test(s) && Number(s) < OWN_SKILL_SLOTS && whole(n) && n > 0 && n <= OWN_USES_MAX) &&
+      useMarksValid(ev)
     );
   }
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l);
+  if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   return true;
 }
 
@@ -175,7 +180,7 @@ export function applyOwn(own, ev) {
     return ['skills'];
   }
   if (ev.k === 'kill') own.seen.kills++;
-  else own.seen.deaths++;
+  else if (ev.k === 'death') own.seen.deaths++;
   return [];
 }
 

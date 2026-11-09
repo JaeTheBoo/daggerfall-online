@@ -181,9 +181,10 @@ export class RoomSpells {
     if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');
     if (!take(s.bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return this._refuse(s, 'too soon');
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
+    const worn = s.worn;
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
     s.cast++;
-    tallyCast(seat, spell, nowMs);
+    tallyCast(seat, spell, nowMs, s.worn === worn);
     const level = castingLevel(seat.sheet);
     if (cast.a) return { landed: this.room.vitals.allyCast(seat, spell, level, cast.a, nowMs) ? 1 : 0 };
     if (spell.rangeType !== 0 && allyCastable(spell)) this._gives(seat, s, cast.n, spell, level, m.pos, nowMs);

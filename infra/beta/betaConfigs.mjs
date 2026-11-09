@@ -2,7 +2,9 @@
 // list blank, so no live name is staff on the beta. Run from the repository's root. It always writes the account
 // service's, which takes only grants signed for the beta; `--relay <identity public key>` writes the relay's too,
 // which believes tokens signed by that key.
-// The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then.
+// The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then. The
+// game server counts a seat's skill uses only in the rooms it serves, so a run whose relay and game server disagree on
+// that stops before it deploys (servedRoomsWrong).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from '../../tools/lib/isMain.mjs';
 import { HOME_DOOR_MODES } from '../../src/net/realm/vaultWire.js';
@@ -48,6 +50,22 @@ export function betaRelayToml(toml, pub, { gsFoes = true } = {}) {
   return r;
 }
 
+/**
+ * What is wrong with the served rooms in the relay's config `relayToml`, read beside the live one's: the game server's
+ * counts of a seat's uses (game-server/src/seatEvents.js) stand on the relay sending it the dungeons, so
+ * GAME_SERVER_FOES names the beta's game server exactly when it runs the foes (`gsFoes`), and the live relay names
+ * none. Empty when nothing is.
+ * @param {string} relayToml @param {string} liveToml @param {{ gsFoes: boolean }} opts
+ */
+export function servedRoomsWrong(relayToml, liveToml, { gsFoes }) {
+  const wrong = [];
+  const named = /^GAME_SERVER_FOES = "([^"]*)"/m.exec(relayToml)?.[1] ?? null;
+  if (gsFoes && named !== BETA_GS) wrong.push(`GS_FOES=1, but the relay sends the dungeons to ${named ?? 'no game server'}`);
+  if (!gsFoes && named) wrong.push(`GS_FOES is not 1, but the relay sends the dungeons to ${named}`);
+  if (/^GAME_SERVER_FOES\s*=/m.test(liveToml)) wrong.push('the live relay sends the dungeons to a game server');
+  return wrong;
+}
+
 if (isMain(import.meta.url)) {
   const door = process.env.HOME_DOOR || 'refuse';
   const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door });
@@ -60,8 +78,13 @@ if (isMain(import.meta.url)) {
   if (at > 0) {
     const pub = process.argv[at + 1];
     if (!pub) throw new Error('--relay takes the identity public key');
-    const r = betaRelayToml(readFileSync('server/wrangler.toml', 'utf8'), pub, { gsFoes: process.env.GS_FOES === '1' });
+    const gsFoes = process.env.GS_FOES === '1';
+    const liveToml = readFileSync('server/wrangler.toml', 'utf8');
+    const r = betaRelayToml(liveToml, pub, { gsFoes });
+    const wrong = servedRoomsWrong(r, liveToml, { gsFoes });
+    if (wrong.length) throw new Error(`the served rooms: ${wrong.join('; ')}`);
     writeFileSync('server/wrangler.beta.toml', r);
+    console.log(`-- the dungeons' foes: ${gsFoes ? 'the game server runs them and counts its seats' : 'the clients run them'}`);
     left += live(r);
   }
   console.log(`-- live addresses left in beta configs: ${left}`);

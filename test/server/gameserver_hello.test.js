@@ -88,6 +88,30 @@ test('game server: one seat an account in a room - joining again closes the olde
   second.ws.close();
 });
 
+test('game server: one seat a realm character on the whole server - a seat in a second room closes the first, and another character stands', async (t) => {
+  const { privateKey, publicKey } = await keys();
+  const nowS = Math.floor(Date.now() / 1000);
+  const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
+  t.after(() => gs.close());
+  const mint = (s, ci) => mintToken({ s, n: 'Tester', k: 'linked', rc: 1, ci }, privateKey, { subtle, nowS });
+  const CI_ONE = 'r0123456789abcdef0001';
+  const first = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', CI_ONE), room: DUNGEON });
+  assert.equal(first.frame.t, 'welcome');
+  const firstClosed = new Promise((resolve) => first.ws.on('close', (code, why) => resolve([code, String(why)])));
+  const other = await hello(gs.port, { t: 'hello', tok: await mint('acct-two', 'r0123456789abcdef0002'), room: 'dungeon:m124' });
+  assert.equal(other.frame.t, 'welcome', 'another character');
+  const second = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', CI_ONE), room: 'dungeon:m124' });
+  assert.equal(second.frame.t, 'welcome');
+  assert.deepEqual(await firstClosed, [CLOSE_REPLACED, 'seated elsewhere']);
+  assert.equal(other.ws.readyState, WebSocket.OPEN, 'the other character keeps its seat');
+  assert.equal(gs.rooms.get('dungeon:m124').players.size, 2);
+  const secondClosed = closed(second.ws);
+  const third = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', CI_ONE), room: DUNGEON });
+  assert.equal(third.frame.t, 'welcome', 'the character back in the first room');
+  assert.equal(await secondClosed, CLOSE_REPLACED);
+  for (const s of [other, third]) s.ws.close();
+});
+
 test('rooms: a room steps while held and is dropped once empty past EMPTY_KEEP_MS', () => {
   const rooms = new RoomTable();
   const player = { account: 'acct-one', name: 'Tester', send() {}, close() {} };

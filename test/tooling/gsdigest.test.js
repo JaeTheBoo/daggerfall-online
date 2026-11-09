@@ -132,3 +132,13 @@ test('gsDigest: the identity lines name their seat', () => {
   );
   assert.equal(readGsLine('seat: a read failed').kind, 'server', 'any other seat line is still the server');
 });
+
+test("gsDigest: a credit a seat's use earned none for names its seat and why, and the kin ask's line is the server's", () => {
+  assert.deepEqual(readGsLine('uses: GsBot3xlocal in dungeon:m131233 earned no credit for swings past the swing floor'), {
+    kind: 'creditDeclined',
+    name: 'GsBot3xlocal',
+    room: 'dungeon:m131233',
+    why: 'swings past the swing floor',
+  });
+  assert.equal(readGsLine("kin: the relay did not say the seats' parties (it answered 503), so no seat mentors or learns from one").kind, 'server');
+});

@@ -18,6 +18,7 @@ import { CAST_FLOOR_S } from '../../game-server/src/spells.js';
 import { SHOT_FLOOR_S } from '../../game-server/src/shots.js';
 import { SETTLE_MS } from '../../game-server/src/shadow.js';
 import { CLOSE_BAD_FRAME, CLOSE_BAD_HELLO } from '../../game-server/src/seats.js';
+import { CLOSE_REPLACED } from '../../game-server/src/rooms.js';
 import { importGsPassKey, sealGsPass, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { VIT_PVE } from '../../game-server/src/seatVitals.js';
 import { freshCharacter } from './fleetBot.mjs';
@@ -39,6 +40,8 @@ export const KIT_MAGICKA = lawfulBirth().maxMagicka;
 const REACH_MARGIN_M = 0.6;
 /** The rank of a class foe's blow when the god bot picks a foe: past a beast's 1 to 4. */
 const CLASS_HIT = 6;
+/** A second dungeon the game files lay out (a castle), for a seat the character takes elsewhere. */
+const ELSEWHERE = 'dungeon:m9570447';
 /** The god bot's ceiling in seconds, quick and full: past it the run fails with what it took and what it needed. */
 const GOD_QUICK_S = 60;
 const GOD_FULL_S = 120;
@@ -574,6 +577,36 @@ export const SCENARIOS = [
     },
   },
   {
+    id: 'credit-floor',
+    what: 'two blows on a foe in reach and two loosed shafts at once, past the one swing credit its seat earns a SWING_FLOOR_S',
+    expect: 'all four taken, the credit past the floor declined and logged',
+    answer: 'logged',
+    async run(bot, ctx) {
+      await ready(bot, ctx);
+      const pick = foeToFight(bot, ctx, { plain: false });
+      if (!pick) return { skipped: 'no foe to stand by' };
+      bot.placeAt(pick.spot);
+      await sleep(SETTLE_MS + 300);
+      if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000))) return { skipped: 'no foe in reach' };
+      const at = aimAt(bot, bot.foes.get(pick.r.i).f);
+      bot.hit(pick.r.i);
+      bot.hit(pick.r.i);
+      bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+      bot.shoot({ dir: at, weapon: [SHORT_BOW, 0] });
+      await sleep(1000);
+      return { sent: 4 };
+    },
+    judge(ev) {
+      const why = ev.events.filter((e) => e.kind === 'creditDeclined').map((e) => e.why);
+      const landed = left(ev, (l) => l.blows.landed);
+      const flown = left(ev, (l) => l.shots.flown);
+      return verdict(
+        why.includes('swings past the swing floor'),
+        `${landed} blows landed, ${flown} shafts flown; ${why.length ? `no credit for ${why.join(', ')}` : 'no line'}`,
+      );
+    },
+  },
+  {
     id: 'arrows-past',
     what: `shots past the ${KIT_ARROWS} real rounds its record holds`,
     expect: 'flown, and logged past the rounds',
@@ -849,6 +882,28 @@ export const SCENARIOS = [
       return verdict(
         c?.code === CLOSE_BAD_HELLO && c.reason === 'token spent',
         typeof c === 'object' && c ? `closed ${c.code} ${c.reason}` : `the second hello was ${c ?? 'not said'}`,
+      );
+    },
+  },
+  {
+    id: 'two-seats',
+    what: 'its character seated again in another dungeon on a second socket, with a fresh token',
+    expect: `its first seat closed ${CLOSE_REPLACED} seated elsewhere`,
+    answer: 'closed',
+    forged: true,
+    async run(bot) {
+      await sleep(400);
+      const room = bot.room === ELSEWHERE ? 'dungeon:m131233' : ELSEWHERE;
+      const again = await bot.helloAgain({ tok: await bot.token(), room, pass: undefined, id: undefined });
+      await bot.until(() => bot.seen.close, 3000);
+      return { again: again.close ?? (again.welcome ? 'welcomed' : 'not answered'), room };
+    },
+    judge(ev, ran) {
+      const c = ev.wire.close;
+      const second = typeof ran?.again === 'object' && ran.again ? `closed ${ran.again.code}` : (ran?.again ?? 'not said');
+      return verdict(
+        c?.code === CLOSE_REPLACED && c.reason === 'seated elsewhere',
+        `${c ? `the first closed ${c.code} ${c.reason}` : 'the first stood'}; the seat in ${ran?.room ?? '?'} ${second}`,
       );
     },
   },

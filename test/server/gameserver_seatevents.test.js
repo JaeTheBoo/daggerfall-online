@@ -8,7 +8,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { openSeatEvents, tallyUse, tallySwing, tallyDodge, tallyCast, tallyMotion, sendUses, tellKill, tellDeath, USES_SEND_MS } from '../../game-server/src/seatEvents.js';
+import { openSeatEvents, tallyUse, tallySwing, tallyDodge, tallyCast, tallyMotion, sendUses, tellKill, tellDeath, seatJoined, seatLeft, USES_SEND_MS } from '../../game-server/src/seatEvents.js';
+import { RoomShots } from '../../game-server/src/shots.js';
+import { SWING_BANK } from '../../game-server/src/foes.js';
+import { SWING_FLOOR_S, SWING_CREDIT_BANK } from '../../src/net/refereeUses.js';
+import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
 import { Room, RoomTable } from '../../game-server/src/rooms.js';
 import { MovementShadow } from '../../game-server/src/shadow.js';
 import { colliderOfPlace } from '../../game-server/src/places.js';
@@ -24,10 +28,11 @@ import { encodeFrame, readInputBatch } from '../../src/net/gsWire.js';
 import { importPublicKeyB64 } from '../../src/net/identityToken.js';
 
 const CI = `r${'c'.repeat(20)}`;
+const NONCE = '0123456789abcdef';
 
-/** A seat of a realm character whose events land in `got`. */
+/** A seat of a realm character on its record, whose events land in `got`. */
 function seated(got = []) {
-  const seat = { account: 'acct-ann', name: 'Ann', ci: CI, sheet: stockSheet() };
+  const seat = { account: 'acct-ann', name: 'Ann', ci: CI, sheet: stockSheet(), sheetFrom: 'record', nonce: NONCE };
   openSeatEvents(seat, (ev) => got.push(ev));
   return { seat, got };
 }
@@ -61,10 +66,11 @@ test('seat events: a blow or a loose trains its weapon\'s skill and Critical Str
   const bow = { templateIndex: templateFor(SKILLS.Archery) };
   const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
   assert.ok(bow.templateIndex >= 0 && sword.templateIndex >= 0);
-  tallySwing(seat, null);
-  tallySwing(seat, sword);
-  tallySwing(seat, sword);
-  tallySwing(seat, bow);
+  // a swing each second, under the swing floor's credit
+  tallySwing(seat, null, 1000);
+  tallySwing(seat, sword, 2000);
+  tallySwing(seat, sword, 3000);
+  tallySwing(seat, bow, 4000);
   tallyDodge(seat);
   assert.deepEqual(usesOf(seat), { [SKILLS.HandToHand]: 1, [SKILLS.CriticalStrike]: 4, [SKILLS.LongBlade]: 2, [SKILLS.Archery]: 1, [SKILLS.Dodging]: 1 });
 });
@@ -105,10 +111,13 @@ test('seat events: uses go at most once a second, gathered, and at once when the
   tellKill(seat, { t: 7, entity: { level: 4.6 } });
   tellKill(seat, { t: -2, entity: {} });
   tellDeath(seat);
-  assert.deepEqual(got, [
-    { ci: CI, k: 'use', u: { [SKILLS.Running]: 3 } },
-    { ci: CI, k: 'use', u: { [SKILLS.Running]: 2, [SKILLS.Dodging]: 1 } },
-    { ci: CI, k: 'use', u: { [SKILLS.Jumping]: 1 } },
+  // the stock sheet names no skill, so each is weighed at 0
+  const at = (skill) => [seat.sheet.skills?.[skill] ?? 0, 0];
+  assert.ok(got.filter((ev) => ev.k === 'use').every((ev) => Number.isSafeInteger(ev.m)), 'each use says when it was sent');
+  assert.deepEqual(got.map(({ m: _m, ...ev }) => ev), [
+    { ci: CI, k: 'use', u: { [SKILLS.Running]: 3 }, w: { [SKILLS.Running]: at(SKILLS.Running) }, n: NONCE },
+    { ci: CI, k: 'use', u: { [SKILLS.Running]: 2, [SKILLS.Dodging]: 1 }, w: { [SKILLS.Running]: at(SKILLS.Running), [SKILLS.Dodging]: at(SKILLS.Dodging) }, n: NONCE },
+    { ci: CI, k: 'use', u: { [SKILLS.Jumping]: 1 }, w: { [SKILLS.Jumping]: at(SKILLS.Jumping) }, n: NONCE },
     { ci: CI, k: 'kill', t: 7, l: 4 },
     { ci: CI, k: 'kill', t: 0, l: 0 },
     { ci: CI, k: 'death' },
@@ -172,4 +181,106 @@ test('seat events: the rooms hand each event to onEvent - on this thread, and fr
   pooled.pool.workers[0].emit('message', { q: [], logs: [], evs: two });
   pooled.pool.workers[0].emit('message', { q: [], logs: [] });
   assert.deepEqual(got, two, 'from a worker, in its order');
+});
+
+/** A seat of `seated()` whose log lines land in `logs`. */
+function logged() {
+  const s = seated();
+  s.logs = [];
+  Object.assign(s.seat, { roomKey: 'dungeon:m1', log: (l) => s.logs.push(l) });
+  return s;
+}
+
+test('seat events: a seat earns one swing credit a SWING_FLOOR_S across all its foes, melee and bow alike, two banked; past it the blow earns none, said once', () => {
+  const { seat, logs } = logged();
+  const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
+  const bow = { templateIndex: templateFor(SKILLS.Archery) };
+  const t0 = 60_000;
+  tallySwing(seat, sword, t0);
+  tallySwing(seat, bow, t0);
+  tallySwing(seat, sword, t0);
+  tallySwing(seat, bow, t0 + 1);
+  assert.deepEqual(usesOf(seat), { [SKILLS.LongBlade]: 1, [SKILLS.Archery]: 1, [SKILLS.CriticalStrike]: 2 }, 'the bank of two, then none');
+  tallySwing(seat, sword, t0 + SWING_FLOOR_S * 1000 + 2);
+  assert.equal(usesOf(seat)[SKILLS.LongBlade], 2, 'a credit back each SWING_FLOOR_S');
+  assert.deepEqual(logs, ['uses: Ann in dungeon:m1 earned no credit for swings past the swing floor']);
+});
+
+test("seat events: at the page's quickest swing every blow earns, as the page counts each; the floor and the bank are the page's and the foes'", () => {
+  const { seat } = seated();
+  const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
+  for (let i = 0; i < 40; i++) tallySwing(seat, sword, 60_000 + i * SWING_FLOOR_S * 1000);
+  assert.equal(usesOf(seat)[SKILLS.LongBlade], 40);
+  assert.equal(SWING_FLOOR_S, MELEE_NUM_FRAMES.StrikeDown * SWING_FRAME_MIN, 'no page swing is quicker');
+  assert.equal(SWING_CREDIT_BANK, SWING_BANK, 'the bank a foe takes blows at');
+});
+
+test('seat events: a seat off its record, or out of the fight, counts none and says so once', () => {
+  const { seat, logs } = logged();
+  seat.sheetFrom = 'claim';
+  tallyUse(seat, SKILLS.Running, 3);
+  tallySwing(seat, null, 1000);
+  assert.deepEqual(usesOf(seat), {}, 'a claimed sheet counts none');
+  seat.sheetFrom = 'record';
+  let out = true;
+  seat.events.out = () => out;
+  tallyUse(seat, SKILLS.Running, 3);
+  tallyUse(seat, SKILLS.Running, 3);
+  assert.deepEqual(usesOf(seat), {});
+  out = false;
+  tallyUse(seat, SKILLS.Running, 3);
+  assert.deepEqual(usesOf(seat), { [SKILLS.Running]: 3 });
+  assert.deepEqual(logs, ['uses: Ann in dungeon:m1 earned no credit for uses out of the fight']);
+});
+
+test("seat events: a loose earns only from the bow its record holds and on a real round, and an item's cast only within its condition", () => {
+  const { seat, logs } = logged();
+  const bow = { templateIndex: templateFor(SKILLS.Archery) };
+  const credit = (strikes, real, nowMs) => RoomShots.prototype._credit.call(null, seat, { strikes }, bow, real, nowMs);
+  credit(false, true, 1000);
+  credit(true, false, 2000);
+  credit(true, false, 3000);
+  assert.deepEqual(usesOf(seat), {});
+  credit(true, true, 4000);
+  assert.deepEqual(usesOf(seat), { [SKILLS.Archery]: 1, [SKILLS.CriticalStrike]: 1 });
+  const [type, subType] = Object.keys(EFFECT_COST_TABLE)[0].split(',').map(Number);
+  const spell = { name: 'Test', effects: [{ type, subType }] };
+  tallyCast(seat, spell, 5000, false);
+  assert.equal(usesOf(seat)[castSchool(seat.sheet, spell, spell.effects[0])], undefined);
+  tallyCast(seat, spell, 5000, true);
+  assert.equal(usesOf(seat)[castSchool(seat.sheet, spell, spell.effects[0])], 1);
+  assert.deepEqual(logs, [
+    'uses: Ann in dungeon:m1 earned no credit for a bow its record does not hold',
+    'uses: Ann in dungeon:m1 earned no credit for shots past its rounds or conjured',
+    "uses: Ann in dungeon:m1 earned no credit for item casts past the piece's condition",
+  ]);
+});
+
+test('seat events: each use goes with the value and mastery it was weighed at, and a change sends what was gathered first', () => {
+  const { seat, got } = seated();
+  seat.sheet = { ...seat.sheet, skills: new Array(35).fill(40), masteredSkills: [] };
+  tallyUse(seat, SKILLS.Running, 2, false, 0);
+  seat.sheet.skills[SKILLS.Running] = 41;
+  tallyUse(seat, SKILLS.Running, 1, false, 10);
+  seat.sheet.masteredSkills = [SKILLS.Running];
+  tallyUse(seat, SKILLS.Running, 1, false, 20);
+  sendUses(seat, 30, true);
+  assert.deepEqual(got.map((ev) => [ev.u[SKILLS.Running], ev.w[SKILLS.Running]]), [[2, [40, 0]], [1, [41, 0]], [1, [41, 1]]]);
+  assert.ok(got.every(ownEventValid));
+});
+
+test('seat events: a seat on its record tells its home it joined, once, and that it left, after its last uses', () => {
+  const { seat, got } = seated();
+  seat.sheetFrom = 'claim';
+  seatJoined(seat);
+  assert.deepEqual(got, [], 'a seat off its record plays no character');
+  seat.sheetFrom = 'record';
+  seatJoined(seat);
+  seatJoined(seat);
+  tallyUse(seat, SKILLS.Running, 2);
+  sendUses(seat, 0, true);
+  seatLeft(seat);
+  seatLeft(seat);
+  assert.deepEqual(got.map((ev) => [ev.k, ev.n]), [['join', NONCE], ['use', NONCE], ['leave', NONCE]]);
+  assert.ok(got.every(ownEventValid));
 });

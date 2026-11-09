@@ -3,8 +3,9 @@
 // of it, or down the chain of something it opened; one that shuts something may come from anywhere,
 // since a far platform returns by itself. Before its first position a seat's records are the
 // state it joined with: those stand only in a room it has alone. A lock's pick is still the
-// client's roll, so a locked door within reach opens on its word.
-import { validActionRecord, sharedRecord } from '../../src/world/actionSystem.js';
+// client's roll, so a locked door within reach opens on its word. A lock a positioned body within
+// reach takes off is a pick, for the seat's Lockpicking: the snaps before it are the client's alone.
+import { validActionRecord, sharedRecord, MAGIC_LOCK_THRESHOLD } from '../../src/world/actionSystem.js';
 
 /** Metres from a body to what it opens: past the game's activation reach, for a spell's and a step's. */
 export const ACT_REACH_M = 8;
@@ -12,6 +13,9 @@ export const ACT_REACH_M = 8;
 export const ACT_CHAIN_MS = 60_000;
 
 const OPENED = new Set(['forward', 'end']);
+
+/** Whether a record takes off a lock a pick can open (actionSystem.js attemptLockpicking: a magic lock has no pick). */
+const picks = (rec, o) => rec.lock != null && rec.lock < (o.currentLockValue ?? 0) && o.currentLockValue < MAGIC_LOCK_THRESHOLD;
 
 /** The room's own records of the objects `keys` names, as a peer's `applyRemote` takes them. */
 export function stateOf(actions, keys) {
@@ -32,13 +36,16 @@ export class ActGate {
     this.actions = actions;
     /** @type {Map<string, number>} what this seat's openings armed, and until when */
     this.armed = new Map();
+    /** @type {Set<string>} the locks this seat picked, each counted once: a lock put back on is no new pick */
+    this.picks = new Set();
   }
 
-  /** @returns {{ admitted: any[], refused: { key: string, metres: number }[] }} */
+  /** @returns {{ admitted: any[], refused: { key: string, metres: number }[], picked: number }} */
   admit(records, { at, sole, nowMs }) {
-    if (!at) return { admitted: sole ? records : [], refused: [] };
+    if (!at) return { admitted: sole ? records : [], refused: [], picked: 0 };
     const admitted = [];
     const refused = [];
+    let picked = 0;
     for (const raw of records) {
       const rec = validActionRecord(raw);
       const o = rec && this.actions.objects.get(rec.key);
@@ -49,11 +56,15 @@ export class ActGate {
           refused.push({ key: rec.key, metres });
           continue;
         }
+        if (metres <= ACT_REACH_M && picks(rec, o) && !this.picks.has(rec.key)) {
+          this.picks.add(rec.key);
+          picked++;
+        }
         this._arm(o, nowMs);
       }
       admitted.push(raw);
     }
-    return { admitted, refused };
+    return { admitted, refused, picked };
   }
 
   /** Whether a record moves an object toward open, or takes a lock off. */

@@ -18,7 +18,7 @@ import { TextureFile, texName } from '../../src/formats/textureFile.js';
 import { floorLanding } from '../../src/player/enterExit.js';
 import { calculateAttackDamage, chooseEnemyWeapon } from '../../src/combat/formulas.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
-import { MELEE_NUM_FRAMES, SWING_FRAME_MIN } from '../../src/characters/weaponStates.js';
+import { SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
 import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
@@ -70,7 +70,7 @@ export const MELEE_UP_M = 3;
 /** The ticks of each foe's feet a blow is judged against: the half second a client's puppet trails the server's foe. */
 export const TRAIL_TICKS = 10;
 /** The quickest melee swing the shared weapon machine allows, in seconds. */
-export const SWING_FLOOR_S = MELEE_NUM_FRAMES.StrikeDown * SWING_FRAME_MIN;
+export { SWING_FLOOR_S };
 /** Swings a seat may bank against one foe: one in each hand. */
 export const SWING_BANK = 2;
 /** A dead foe's record names the seat that killed it this long, as the client host's record does. */

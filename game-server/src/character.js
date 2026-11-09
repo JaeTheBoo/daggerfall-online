@@ -132,7 +132,9 @@ export function boundStats(claim, record) {
  * a save and kept, so a player who moves room is not restored again. A seat in a player's house asks the service too,
  * for the pieces taken out of it. When the service is not reached, the record kept stands. A refusal stands none and
  * says `refused`: a client can make the service refuse its read, and the record kept may be older than the realm's. A
- * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record.
+ * read past `waitMs` answers what it has and hands the answer in later as `late`. Null when nothing has a record. The
+ * seat's nonce and the wall clock go with the home's read, so the home folds the uses of the seat that read it last
+ * (src/net/realm/ownSeats.js).
  */
 export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = globalThis.fetch, log = () => {}, waitMs = SEAT_WAIT_MS }) {
   /** @type {Map<string, { seq: number, rev?: string, stats: object }>} */
@@ -161,13 +163,13 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
    * answered in time, or its save does not read. Its number is the vault's the save stands on, so a later answer of
    * the service replaces it only once a newer save landed there.
    */
-  const fromHome = async (tok, ci, kept) => {
+  const fromHome = async (tok, ci, kept, nonce) => {
     let answer = null;
     try {
       const res = await fetch(`${homeUrl}${GS_REC_PATH}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}) }),
+        body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(nonce ? { seat: nonce, at: Date.now() } : {}) }),
         signal: globalThis.AbortSignal.timeout(SEAT_HOME_WAIT_MS),
       });
       // a relay without homes answers 404, and the service's record is then the only one
@@ -226,12 +228,12 @@ export function createSeatSource({ url, homeUrl = null, arena2 = null, fetch = g
     if (first !== LATE) return first;
     return { record: held?.record ?? null, hidden: null, late: asked.then((answer) => (answer === UNREACHED ? null : answer), () => null) };
   };
-  return async (tok, ci, home = null) => {
+  return async (tok, ci, home = null, nonce = null) => {
     const kept = ci ? records.get(ci) : null;
     if (!homeUrl || !ci) return fromService(tok, ci, home, kept);
     // the pieces taken out of a player's house are the service's alone, so a seat in one asks it beside the home
     const beside = home ? fromService(tok, ci, home, kept) : null;
-    const record = await fromHome(tok, ci, kept);
+    const record = await fromHome(tok, ci, kept, nonce);
     if (!record) return beside ?? fromService(tok, ci, home, kept);
     return { record, hidden: beside ? ((await beside)?.hidden ?? null) : null };
   };
