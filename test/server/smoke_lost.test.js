@@ -43,7 +43,7 @@ const ANSWERS = {
   '/v1/account/played': ['200 {"playedS":0}'],
   '/v1/mod/mute': ['403 {"error":"not-moderator"}'],
   '/v1/realm/create': ['200 {"character":{"id":"r0d21b5963","lease":"9f3a"}}'],
-  '/v1/realm/r0d21b5963/data': ['200 {"ok":true,"seq":1}'],
+  '/v1/realm/r0d21b5963/data': ['403 {"error":"realm-birth"}', '200 {"ok":true,"seq":1}'],   // the forgery, then the newborn
   '/v1/renown/xp': ['200 {"character":"r0d21b5963","xp":1,"level":1,"credited":1,"rose":false,"order":null}',
     '200 {"character":"r0d21b5963","xp":1,"level":1,"credited":0,"rose":false,"repeat":true,"order":null}'],
 };
@@ -85,7 +85,11 @@ test('SMOKE-LOST the smoke, run: a service that answers every call passes it, ea
   const clean = smoke();
   assert.ok(clean.ok, clean.out);
   assert.deepEqual(clean.asked.filter((p) => p === '/v1/renown/xp').length, 2, 'the report, and the same report again');
-  assert.equal(clean.asked.length, 7, 'the guest, the beat, the mute, the character, its save, the report twice');
+  assert.equal(clean.asked.length, 8, 'the guest, the beat, the mute, the character, the forgery, its save, the report twice');
+  const took = smoke({ '/v1/realm/r0d21b5963/data': ['200 {"ok":true,"seq":1}'] });
+  assert.equal(took.ok, false, 'a Worker that takes a forged first save');
+  assert.match(took.out, /did not refuse a forged first save/);
+  assert.equal(smoke({ '/v1/realm/r0d21b5963/data': ['403 {"error":"auth"}', '200 {"ok":true,"seq":1}'] }).ok, false, 'nor one refused for another reason');
   assert.equal(smoke({ '/v1/renown/xp': ['200 {"xp":0,"credited":0,"order":null}'] }).ok, false, 'a first report credited nothing');
   assert.equal(smoke({ '/v1/renown/xp': [ANSWERS['/v1/renown/xp'][0]] }).ok, false, 'the same report credited again');
   assert.equal(smoke({ '/v1/account/played': ['200 {"playedS":7}'] }).ok, false, 'a fresh guest\'s first beat that found time already played');

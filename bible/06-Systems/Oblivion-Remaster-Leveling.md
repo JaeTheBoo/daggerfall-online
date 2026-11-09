@@ -68,9 +68,14 @@ skins. Neither has a DFU source. The question reads the live settings.
   `newCharacterLevelingSystem` at every door a character is born through. Online the question is still put, with
   Oblivion's option shown shut ("Offline characters only").
 - Online characters on the Oblivion bar are switched to Daggerfall's leveling (Mac). `src/systems/realmCustoms.js`
-  `crossLeveling` drops the bar and re-anchors the skill sum at the start of the current level
-  (`levelUpSkillSumAnchor`), so no levels pay out at once; a level-up already earned stays owed. The realm boot runs
-  it and says so once.
+  `crossLeveling` drops the bar and re-anchors the skill sums at the start of the current level on the online law
+  (`src/systems/levelClimb.js` `onlineLevelAnchor`). The switch keeps the level and the maximum health and pays no
+  level out; a level-up already earned stays owed. Where no creation's start gives that level on the skills, the start
+  stands and the stored sum rises to the level's start, so the next level waits until the skills make that up.
+- A character's home has the game server's judge cross it at the home's boot (`game-server/src/actVerdict.js`
+  `bootLeveling`), which reads the level owed from a full bar below the cap, never from the saved latch. A record with
+  no home is crossed on the page as it loads (`src/systems/levelUpAct.js` `realmLevelAtLoad`), and the world says so
+  once.
 - Offline, the save decides the system; no load path re-decides it.
 - The Oghma Infinium stays on Daggerfall's own rollout in both systems: it is Daggerfall's artefact.
 
@@ -99,8 +104,12 @@ health on every commit, and the handler reading the skill's outgoing value.
 - `src/systems/oblivionLeveling.js` - the bar, tiers, purse, predicates, commit, headless spend
 - `src/ui/virtueLevelUp.js`, `src/ui/levelingChoice.js` - the two screens
 - `src/systems/realmCustoms.js` `crossLeveling` - the online switch
+- `game-server/src/actVerdict.js` `bootLeveling`, `src/systems/levelUpAct.js` `realmLevelAtLoad` - where it runs: a
+  home's boot, or the page's load without a home
 - `test/systems/orl1_leveling.test.js` - the law against the Lua, the purse's maximum against an exhaustive search,
   the screens, the seams and the online rule
+- `test/systems/level_online_plus.test.js`, `test/server/levelup_flows.test.js` - the switch at a home's boot and at a
+  join's
 
 ## Open
 

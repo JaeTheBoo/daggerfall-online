@@ -159,7 +159,7 @@ async function stood() {
 
 test('home record: the door answers the save a home holds for the token, by its revision, and spends no token', async () => {
   const { player, seat, ck, read } = await stood();
-  const a = await player('Aldric', realSave({ speed: 62 }));
+  const a = await player('Aldric', realSave({ running: 41 }));
   const { home, ws, state } = await seat(a);
   const tok = await a.tok();
   const first = await read({ tok });
@@ -170,11 +170,11 @@ test('home record: the door answers the save a home holds for the token, by its 
   assert.equal(first.body.save, home.held.save, 'the save checked out, as the home holds it');
   const same = await read({ tok, rev: first.body.rev });
   assert.deepEqual(same.body, { held: true, seq: first.body.seq, rev: first.body.rev }, 'a revision the game server holds is not sent again');
-  await ck(home, ws, 1, realSave({ speed: 70 }));
+  await ck(home, ws, 1, realSave({ running: 45 }));
   const after = await read({ tok, rev: first.body.rev });
   assert.notEqual(after.body.rev, first.body.rev, 'a checkpoint is a new revision');
   assert.equal(after.body.save, home.held.save);
-  assert.equal(JSON.parse(after.body.save).stats.speed, 70);
+  assert.equal(JSON.parse(after.body.save).skills[SKILLS.Running], 45);
   const next = fakeSocket(state, a.character);
   await home.webSocketMessage(next, JSON.stringify({ t: 'hello', tok }));
   assert.equal(next.closed, null, 'the reads spent no token: a hello still takes it');
@@ -208,17 +208,17 @@ test("seat record: the game server reads the home's newer save first, and the ac
   const b = await player('Brenna', realSave({ speed: 55, running: 30 }));
   house(a);
   const { home, ws } = await seat(a);
-  await ck(home, ws, 1, realSave({ speed: 70, running: 45 }));
+  await ck(home, ws, 1, realSave({ speed: 62, running: 45 }));
   const { seatOf, asked, logs } = source();
   const tok = await a.tok();
   const first = await seatOf(tok, a.character, null);
-  assert.deepEqual([first.record.speed, first.record.running, first.hidden], [70, 45, null], "the home's save, newer than the vault's");
+  assert.deepEqual([first.record.speed, first.record.running, first.hidden], [62, 45, null], "the home's save, newer than the vault's");
   assert.deepEqual(asked, { home: 1, saves: 1, service: 0 });
   const again = await seatOf(tok, a.character, null);
   assert.equal(again.record, first.record, 'the same revision: restored once');
   assert.deepEqual(asked, { home: 2, saves: 1, service: 0 }, 'and not sent again');
   const inHouse = await seatOf(tok, a.character, HOUSE);
-  assert.deepEqual([inHouse.record.speed, inHouse.hidden], [70, ['m0:41000']], 'in its house: the record from its home, the pieces from the service');
+  assert.deepEqual([inHouse.record.running, inHouse.hidden], [45, ['m0:41000']], 'in its house: the record from its home, the pieces from the service');
   assert.equal(asked.service, 1);
   const other = await seatOf(await b.tok(), b.character, null);
   assert.deepEqual([other.record.speed, other.record.running], [55, 30], "no home holds it: the vault's");
@@ -228,20 +228,20 @@ test("seat record: the game server reads the home's newer save first, and the ac
 
 test("seat record: a relay down or without homes reads the vault's, and the vault's answer at the same number keeps the home's newer save", async () => {
   const { player, seat, ck, source, env } = await stood();
-  const a = await player('Aldric', realSave({ speed: 62 }));
+  const a = await player('Aldric', realSave({ running: 41 }));
   const { home, ws } = await seat(a);
-  await ck(home, ws, 1, realSave({ speed: 70 }));
+  await ck(home, ws, 1, realSave({ running: 45 }));
   const tok = await a.tok();
   const down = source({ relayDown: true });
-  assert.equal((await down.seatOf(tok, a.character, null)).record.speed, 62, "the relay down: the vault's");
+  assert.equal((await down.seatOf(tok, a.character, null)).record.running, 41, "the relay down: the vault's");
   assert.ok(down.logs.some((l) => l.startsWith('seat: the home is not reached')), down.logs.join('\n'));
   const off = source({ env_: { ...env, CHAR_HOME: 'off' } });
-  assert.equal((await off.seatOf(tok, a.character, null)).record.speed, 62, "a relay without homes: the vault's");
+  assert.equal((await off.seatOf(tok, a.character, null)).record.running, 41, "a relay without homes: the vault's");
   assert.deepEqual(off.logs, [], 'a relay without homes is no fault');
   const { seatOf, asked } = source();
-  assert.equal((await seatOf(tok, a.character, null)).record.speed, 70);
+  assert.equal((await seatOf(tok, a.character, null)).record.running, 45);
   home.held.lent = { until: Date.now() + 60_000 };
   const lent = await seatOf(tok, a.character, null);
   assert.equal(asked.service, 1, 'an act lent: the service is asked');
-  assert.equal(lent.record.speed, 70, "its record stands at the number the home's save stands on, so the home's newer save stays");
+  assert.equal(lent.record.running, 45, "its record stands at the number the home's save stands on, so the home's newer save stays");
 });

@@ -1,0 +1,563 @@
+[
+  {
+    "name": "LEVELUP-owed-unchecked",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (!levelOwed(entity)) return t('realm.act.levelUp.none', 'No level is owed yet.');",
+    "new": "  if (false) return t('realm.act.levelUp.none', 'No level is owed yet.');",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "a level-up act asked with a latch and no sums behind it would take a level the skills never earned"
+  },
+  {
+    "name": "LEVELUP-pool-plus-one",
+    "file": "src/systems/statSpread.js",
+    "old": "  if (sum > pool) return t('levelup.refuse.pool', 'You have {pool, number} points to spend.', { pool });",
+    "new": "  if (sum > pool + 1) return t('levelup.refuse.pool', 'You have {pool, number} points to spend.', { pool });",
+    "tests": [
+      "test/systems/statSpread.test.js"
+    ],
+    "why": "a sixth point on a level of five"
+  },
+  {
+    "name": "LEVELUP-100-dropped",
+    "file": "src/systems/statSpread.js",
+    "old": "    if (s[i] > 0 && now + s[i] > MAX_STAT_VALUE) return t('levelup.refuse.max', 'No attribute can go past 100.');",
+    "new": "    if (false) return t('levelup.refuse.max', 'No attribute can go past 100.');",
+    "tests": [
+      "test/systems/statSpread.test.js"
+    ],
+    "why": "an attribute spread past the 100 every screen stops at"
+  },
+  {
+    "name": "LEVELUP-roll-from-Math-random",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  applyLevelUp(entity, (stats) => addSpread(stats, s), levelRolls(entity), ONLINE_BONUS_POOL);",
+    "new": "  applyLevelUp(entity, (stats) => addSpread(stats, s), Math.random, ONLINE_BONUS_POOL);",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "the page and the judge would roll different health, and the screen would show a number the server does not give"
+  },
+  {
+    "name": "LEVELUP-pool-on-the-page-alone",
+    "file": "src/systems/advancement.js",
+    "old": "export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {",
+    "new": "export function bonusPoolFor(entity, rolls = Math.random, { online = isOnlinePage() } = {}) {",
+    "tests": [
+      "test/systems/levelUpAct.test.js",
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a level-up screen on an online sheet where no online page is open would draw the offline pool of 4 to 6, and ask a spread the act refuses"
+  },
+  {
+    "name": "LEVELUP-stats-outside-the-act",
+    "file": "src/net/realm/actKinds.js",
+    "old": "    keys: Object.freeze(['level', 'maxHealth', 'stats', 'currentLevelUpSkillSum']),",
+    "new": "    keys: Object.freeze(['level', 'maxHealth', 'currentLevelUpSkillSum']),",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "the level-up act's points dropped from the answer the home keeps"
+  },
+  {
+    "name": "OGHMA-without-the-book",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (!holdsOghma(entity)) return t('realm.act.oghma.none', 'You do not carry the Oghma Infinium.');",
+    "new": "  if (false) return t('realm.act.oghma.none', 'You do not carry the Oghma Infinium.');",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "thirty points asked with no book in the pack"
+  },
+  {
+    "name": "OGHMA-read-not-counted",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  entity.oghmaRead = (Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0) + 1;",
+    "new": "  void 0;",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "the count a second read is refused by, never written"
+  },
+  {
+    "name": "OGHMA-taken-at-its-use-online",
+    "file": "src/systems/artifactEffects.js",
+    "old": "        return entity._online === true ? null : { removeItem: true };",
+    "new": "        return { removeItem: true };",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "online the book goes at the server's yes, so a read the realm refuses keeps it"
+  },
+  {
+    "name": "LEVELUP-sum-not-stored",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  entity.currentLevelUpSkillSum = heldSum(entity);",
+    "new": "  void heldSum(entity);",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "the sum each raise stored offline is stored online by the level-up act"
+  },
+  {
+    "name": "LEVELUP-raise-stores-online",
+    "file": "src/systems/advancement.js",
+    "old": "  if (raised.length && entity._online !== true) {",
+    "new": "  if (raised.length) {",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "online the sum is the server's, and a page's store is undone at the next checkpoint"
+  },
+  {
+    "name": "LEVELUP-saved-latch-trusted",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  letGoLatches(view);",
+    "new": "  void view;",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "a latch saved with no level owed would open a screen whose act the server refuses"
+  },
+  {
+    "name": "LEVELUP-box-reads-the-stored-sum",
+    "file": "src/ui/charsheet.js",
+    "old": "  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0) * 100);",
+    "new": "  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, entity.currentLevelUpSkillSum ?? 0) * 100);",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the classic Level box would stand still between level-ups online"
+  },
+  {
+    "name": "LEVELUP-bar-reads-the-stored-sum",
+    "file": "src/systems/levelClimb.js",
+    "old": "  const { now, max } = onlineLevelPoints(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0);",
+    "new": "  const { now, max } = onlineLevelPoints(entity.startingLevelUpSkillSum ?? 0, entity.currentLevelUpSkillSum ?? 0);",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the enhanced window's bar would stand still between level-ups online"
+  },
+  {
+    "name": "LEVELUP-screen-holds-after-refusal",
+    "file": "src/ui/charsheet.js",
+    "old": "    if (action === 'back' && (this.asking || this.actRefusal)) { this.done = true; return; }",
+    "new": "    if (false) { this.done = true; return; }",
+    "tests": [
+      "test/server/levelup_flows.test.js",
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a realm that does not answer would hold the player at the level-up screen"
+  },
+  {
+    "name": "LEVELUP-window-holds-after-refusal",
+    "file": "src/ui/levelUp/levelUpView.js",
+    "old": "export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking || screen?.result != null;",
+    "new": "export const leavesRefused = (screen) => false && !!screen;",
+    "tests": [
+      "test/server/levelup_flows.test.js",
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "a realm that does not answer would hold the player in the enhanced window"
+  },
+  {
+    "name": "LEVELUP-tab-holds-after-refusal",
+    "file": "src/ui/enhanced/enhancedLevelUp.js",
+    "old": "    if (leavesRefused(screen)) { onExit(); return; }",
+    "new": "    if (false) { onExit(); return; }",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "Tab's arm would ask again, and a realm away would never let it close"
+  },
+  {
+    "name": "LEVELUP-escape-holds-after-refusal",
+    "file": "src/ui/enhanced/enhancedLevelUp.js",
+    "old": "      if (leavesRefused(screen)) onExit();",
+    "new": "      if (false) onExit();",
+    "tests": [
+      "test/ui/levelup_asking.test.js"
+    ],
+    "why": "Escape would ask again, and a realm away would never let it close"
+  },
+  {
+    "name": "LEVELUP-sheet-holds-after-refusal",
+    "file": "src/ui/charsheet.js",
+    "old": "        if (r.ok) { if (!this.done) next?.(); return; }",
+    "new": "        if (r.ok) { if (!this.done) next?.(); return; } this.leveling = true;",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the sheet's close would ask again, and a realm away would never let it close"
+  },
+  {
+    "name": "LEVELUP-headless-past-100",
+    "file": "src/ui/charsheet.js",
+    "old": "  addSpread(rollout.working, lowestSpread(rollout.working, rollout.pool));",
+    "new": "  for (let p = rollout.pool; p > 0; p--) { const k = STAT_KEYS_ORDER.reduce((a, b) => (rollout.working[b] < rollout.working[a] ? b : a)); rollout.working[k] += 1; }",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the font-less escape's old policy, past 100, which the server refuses"
+  },
+  {
+    "name": "LEVELUP-door-headless-unspent",
+    "file": "src/ui/charSheetDoor.js",
+    "old": "      if (screen?.working) screen.spendRemainingHeadless();",
+    "new": "      if (screen?.working) screen.input('confirm');",
+    "tests": [
+      "test/ui/enhancedLevelUp.test.js"
+    ],
+    "why": "the enhanced window's font-less escape would confirm an unspent pool"
+  },
+  {
+    "name": "LEVELUP-dungeon-headless-unspent",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "          activeOverlay.spendRemainingHeadless();   // lowest first, never past 100, then its close: online the server's level-up act",
+    "new": "          activeOverlay.input('confirm');   // lowest first, never past 100, then its close: online the server's level-up act",
+    "tests": [
+      "test/ui/enhancedLevelUp.test.js"
+    ],
+    "why": "the sheet's font-less escape would close on an unspent pool"
+  },
+  {
+    "name": "LEVELUP-join-not-crossed",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  const crossed = typeof boot?.home !== 'function' && crossLeveling(snap);",
+    "new": "  const crossed = false;",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "with no home no server crosses the record, so an Oblivion character would play on its bar online"
+  },
+  {
+    "name": "LEVELUP-home-crossed-on-the-page",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  const crossed = typeof boot?.home !== 'function' && crossLeveling(snap);",
+    "new": "  const crossed = crossLeveling(snap);",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "a home's record is the server's: a cross on the page is undone at the first checkpoint"
+  },
+  {
+    "name": "LEVELUP-switch-unsaid",
+    "file": "src/scenes/world.js",
+    "old": "  if (releveled) townTalk.say(LEVELING_CROSS_LINE.switched);",
+    "new": "  if (releveled) void LEVELING_CROSS_LINE.switched;",
+    "tests": [
+      "test/systems/level_online_plus.test.js"
+    ],
+    "why": "a character moved onto the classic leveling at its join, and not told"
+  },
+  {
+    "name": "LEVELUP-judge-boot-uncrossed",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    if (boot) bootLeveling(m.save);",
+    "new": "    if (false) bootLeveling(m.save);",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a home's record on the Oblivion rules would reach the page uncrossed"
+  },
+  {
+    "name": "LEVELUP-to-unchecked",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (a?.to !== next) return t('realm.act.levelUp.to', 'Your next level is {next, number}.', { next });",
+    "new": "  if (false) return t('realm.act.levelUp.to', 'Your next level is {next, number}.', { next });",
+    "tests": [
+      "test/systems/levelUpAct.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a screen left open over a level another answer took would take the level after it"
+  },
+  {
+    "name": "LEVELUP-sums-unchecked",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (!sumsFinite(entity)) return t('levelup.refuse.sums', 'Your skills cannot be read. Load your character again first.');",
+    "new": "  if (false) return t('levelup.refuse.sums', 'Your skills cannot be read. Load your character again first.');",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "a level-up would store a sum that is not a number"
+  },
+  {
+    "name": "SWAP-sums-unchecked",
+    "file": "src/systems/skillSwap.js",
+    "old": "  if (!sumsFinite(entity))\n    return t('levelup.refuse.sums', 'Your skills cannot be read. Load your character again first.');",
+    "new": "  if (false) return t('levelup.refuse.sums', 'Your skills cannot be read. Load your character again first.');",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a swap over skills that are not the list would store both sums as nothing, and a null start pays out levels"
+  },
+  {
+    "name": "LEVELUP-class-unchecked",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (!classLawful(entity))",
+    "new": "  if (false)",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "a class with more health a level than the class rules allow would level up with it"
+  },
+  {
+    "name": "OGHMA-second-read",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (oghmaReadBefore(entity)) return oghmaReadText();",
+    "new": "  if (false) return oghmaReadText();",
+    "tests": [
+      "test/systems/levelUpAct.test.js",
+      "test/server/gameserver_actjudge.test.js",
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a page that kept or copied the book would read it again, thirty points a time"
+  },
+  {
+    "name": "OGHMA-read-again-at-its-use",
+    "file": "src/systems/artifactEffects.js",
+    "old": "        if (why) {",
+    "new": "        if (false) {",
+    "tests": [
+      "test/systems/levelUpAct.test.js",
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a second book, or one out of the pack, would open the sheet for points the realm refuses"
+  },
+  {
+    "name": "LEVELUP-owed-under-the-book-dropped",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  if (entity._online === true) checkForLevelUp(entity);",
+    "new": "  if (false) checkForLevelUp(entity);",
+    "tests": [
+      "test/systems/levelUpAct.test.js"
+    ],
+    "why": "a level owed under the book would wait for the next raise to be offered"
+  },
+  {
+    "name": "LEVELUP-book-floor-unread",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  refreshOnlineLayer(entity, { keepHealth: true });",
+    "new": "  void entity;",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the book's Endurance would reach the online health floor only at the next level or load"
+  },
+  {
+    "name": "LEVELUP-preview-endurance-unread",
+    "file": "src/systems/levelUpAct.js",
+    "old": "  const points = Array.isArray(spread) && Number.isFinite(spread[ENDURANCE]) ? spread[ENDURANCE] : 0;",
+    "new": "  const points = 0;",
+    "tests": [
+      "test/systems/levelUpAct.test.js",
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the screens would show the health before the Endurance placed reaches the floor"
+  },
+  {
+    "name": "LEVELUP-told-layer-unread",
+    "file": "src/systems/serverFields.js",
+    "old": "  if (moved.some((key) => LAYERED.includes(key))) refreshOnlineLayer(entity, { keepHealth: true });",
+    "new": "  if (false) refreshOnlineLayer(entity, { keepHealth: true });",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a told set's level or Endurance would leave the online health floor where it stood"
+  },
+  {
+    "name": "LEVELUP-told-latch-stale",
+    "file": "src/systems/serverFields.js",
+    "old": "  if (moved.some((key) => LEVELED.includes(key))) settleTold(entity, readBefore);",
+    "new": "  if (false) settleTold(entity, readBefore);",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "after a lost answer the screens would offer a level or a read the server already gave"
+  },
+  {
+    "name": "LEVELUP-told-book-kept",
+    "file": "src/systems/levelUpAct.js",
+    "old": "    entity.items.splice(at, 1);",
+    "new": "    break;",
+    "tests": [
+      "test/systems/levelUpAct.test.js",
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a read the page did not hear would leave the book in the pack to be used again"
+  },
+  {
+    "name": "LEVELUP-crown-reads-the-latch",
+    "file": "src/ui/levelUp/levelUpView.js",
+    "old": "    to: took\n      ? took.to\n      : viewOnly || lane === LANE_OGHMA\n        ? from\n        : e._online === true\n          ? from + 1\n          : (e.pendingLevel ?? from + 1),",
+    "new": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "a stale latch would name a level the act does not take"
+  },
+  {
+    "name": "LEVELUP-sheet-level-as-it-stands",
+    "file": "src/ui/charsheet.js",
+    "old": "    label(this.preview?.level ?? e.level ?? 1, 45, 34);",
+    "new": "    label(e.level ?? 1, 45, 34);",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the sheet would show the level it has, not the one its close lands"
+  },
+  {
+    "name": "LEVELUP-sheet-health-as-it-stands",
+    "file": "src/ui/charsheet.js",
+    "old": "    label(`${e.health}/${this.preview?.maxHealth ?? e.maxHealth}`, 52, 64);",
+    "new": "    label(`${e.health}/${e.maxHealth}`, 52, 64);",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the sheet would show the health it has, not the health its close lands at"
+  },
+  {
+    "name": "LEVELUP-screen-refusal-undrawn",
+    "file": "src/ui/charsheet.js",
+    "old": "    const said = this.asking ? actAskingText() : this.result ?? this.actRefusal;",
+    "new": "    const said = this.asking ? actAskingText() : this.result;",
+    "tests": [
+      "test/server/levelup_flows.test.js"
+    ],
+    "why": "the level-up screen would not say why the realm refused"
+  },
+  {
+    "name": "LEVELUP-roll-seeded-by-the-page",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    if (typeof m.id === 'string' && m.id) entity.characterId = m.id;",
+    "new": "    if (false) entity.characterId = m.id;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a modified page would pick the dice of the server's health roll"
+  },
+  {
+    "name": "LEVELUP-answer-values-unchecked",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  return kept && lawfulSet(kept) ? kept : null;",
+    "new": "  return kept;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a judge answer with a sum that is no number or a level past the cap would be written into the record"
+  },
+  {
+    "name": "LEVELUP-boot-skips-junk-skills",
+    "file": "src/systems/levelClimb.js",
+    "old": "  if (!snap || typeof snap !== 'object' || !snap.career) return false;",
+    "new": "  if (!snap || typeof snap !== 'object' || !snap.career || !skillsWhole(snap.skills)) return false;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a checkpoint with skills that are not the list would stop the boot lowering a level past the sums"
+  },
+  {
+    "name": "LEVELUP-boot-skilluses-unguarded",
+    "file": "src/systems/save/save.js",
+    "old": "  entity.skillUses = Array.isArray(snap.skillUses) ? [...snap.skillUses] : new Array(SKILL_COUNT).fill(0);",
+    "new": "  entity.skillUses = [...snap.skillUses];",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js",
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a checkpoint with skillUses null would leave the judge unable to read the save at the boot"
+  },
+  {
+    "name": "LEVELUP-boot-passed-on-refusal",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!r.ok && !judgeAway(r.why)) {\n      console.log(`fields: ${id} boot: ${r.why}, asked again",
+    "new": "    if (false) {\n      console.log(`fields: ${id} boot: ${r.why}, asked again",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a page field the judge cannot read would leave a level past its sums standing at every checkout"
+  },
+  {
+    "name": "LEVELUP-switch-anchored-on-daggerfall",
+    "file": "src/systems/realmCustoms.js",
+    "old": "  onlineLevelAnchor(snap, target);",
+    "new": "  if (Number.isFinite(snap.currentLevelUpSkillSum)) snap.startingLevelUpSkillSum = snap.currentLevelUpSkillSum + 28 - target * 15;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ],
+    "why": "a record switched off the Oblivion rules would lose levels and health where Daggerfall's anchor sets no creation's start"
+  },
+  {
+    "name": "LEVELUP-vault-skills-unread",
+    "file": "server-account/src/judge.js",
+    "old": "  if (save?.skills !== undefined && !skillsWhole(save.skills)) out.push({ code: 'skills' });",
+    "new": "  if (false) out.push({ code: 'skills' });",
+    "tests": [
+      "test/server/int2_judge.test.js"
+    ],
+    "why": "the vault would pass a save whose skills are not the list"
+  },
+  {
+    "name": "LEVELUP-vault-sum-unread",
+    "file": "server-account/src/judge.js",
+    "old": "  if (current !== undefined && !(Number.isFinite(current) && /** @type {number} */ (current) >= 0)) out.push({ code: 'skill-sum' });",
+    "new": "  if (false) out.push({ code: 'skill-sum' });",
+    "tests": [
+      "test/server/int2_judge.test.js"
+    ],
+    "why": "the vault would pass a current sum that is not a number"
+  },
+  {
+    "name": "LEVELUP-boot-refused-record-played",
+    "file": "server/src/characterHome.js",
+    "old": "        return UNBOOTED;",
+    "new": "        return text;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a record the judge refused twice would be played as the vault holds it"
+  },
+  {
+    "name": "LEVELUP-boot-refused-lease-kept",
+    "file": "server/src/characterHome.js",
+    "old": "    await vaultAsk(this.env, VAULT_RELEASE_PATH, { player: out.player, id: out.id, lease: out.lease, epoch: out.epoch });",
+    "new": "    void out;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a refused checkout would keep the lease of a character the home does not hold"
+  },
+  {
+    "name": "LEVELUP-boot-full-judge-refused",
+    "file": "server/src/characterHome.js",
+    "old": "const judgeAway = (/** @type {unknown} */ why) => why === 'judge' || why === 'busy';",
+    "new": "const judgeAway = (/** @type {unknown} */ why) => why === 'judge';",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "a judge too full to answer would refuse an honest checkout"
+  },
+  {
+    "name": "LEVELUP-boot-second-away-refused",
+    "file": "server/src/characterHome.js",
+    "old": "      if (!r.ok && !judgeAway(r.why)) {",
+    "new": "      if (!r.ok) {",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the judge away at the second ask would refuse an honest checkout"
+  },
+  {
+    "name": "LEVELUP-boot-refusal-not-fatal",
+    "file": "src/systems/realmHome.js",
+    "old": "'token', 'unbooted']);",
+    "new": "'token']);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a page refused for a record its home cannot boot would ask again forever"
+  }
+]

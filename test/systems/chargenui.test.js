@@ -2,7 +2,8 @@
 // the pool-0 confirm gates, reroll).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statUp, statDown, skillUp, skillDown, ChargenFlow, MAX_STAT_VALUE } from '../../src/ui/chargen.js';
+import { skillUp, skillDown, ChargenFlow, MAX_STAT_VALUE } from '../../src/ui/chargen.js';
+import { statUp, statDown } from '../../src/systems/statSpread.js';
 import { SKILLS } from '../../src/systems/skills.js';
 
 const seq = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };

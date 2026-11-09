@@ -2,8 +2,9 @@
 
 Where the server decides what a realm character holds. Each field of a realm save has an **owner**. The server's
 fields move only by an act the game server's judge ran, and a checkpoint keeps the home's values of them. Today they
-are the character's makeup: race, class, reflexes, biography, masteries and specialisations. The fields of the
-systems not under the server yet still take the page's word, in a list that only shrinks.
+are the character's makeup (race, class, reflexes, biography, masteries and specialisations), its level, attributes
+and maximum health, and its spellbook. The fields of the systems not under the server yet still take the page's word,
+in a list that only shrinks.
 
 A character's home (`Character-Home.md`) also keeps an **owned copy** of its save's values beside the save. Only what
 a server saw moves the copy: the game server's events, and the acts the vault ran under the home's lease. Each value
@@ -25,10 +26,20 @@ count. That is a departure the multiplayer game needs, and every rule it counts 
 | `page` | the systems not under the server yet (`PAGE_FIELDS`) | The page's value is kept. The list only shrinks (`tools/serverFieldsBaseline.json`). |
 
 **A server field's rule.** `act`: race, race id, class index, career, reflexes, the six biography modifiers,
-`masteredSkills`, `arcanePath` and `martialPath`. Only an act moves them. `once`: `characterId`, `legacyChoice`,
-`pathPrompted` and `martialPrompted`. The page may set one that is unset, and never clear it. `rises`: `loanAmnesty`
-and the five gift markers. The page may raise one, as a whole number, and never lower it. A field the server holds
-no value for takes an empty value from the page: null, false, an empty list or record.
+`masteredSkills`, `arcanePath` and `martialPath`, the level's fields (`level`, `stats`, `maxHealth`, the two
+level-up skill sums, `levelingSystem`, `levelProgress` and `levelRollUp`), `lastMadeIndex`, the index the spell
+maker gave last, and `swappedFrom`, the lists a skill swap gave up. Only an act moves them. `once`:
+`characterId`, `legacyChoice`, `pathPrompted` and `martialPrompted`. The page may set one that is unset, and never
+clear it. `rises`: `loanAmnesty`, the five gift markers and `oghmaRead`. The page may raise one, as a whole number,
+and never lower it. A field the server holds no value for takes an empty value from the page: null, false, an empty
+list or record.
+
+**The book is the page's to trim.** `spells` has the rule `book`. The page may take spells out of the book and move
+the rest: at a checkpoint each entry must be one of the home's, in any order (`bookWithin`). So a delete, a swap and a
+sort pass. A spell added, changed or written twice is an act's work, and the home keeps its own book and says so.
+
+**The level's latches are the page's.** `readyToLevelUp`, `pendingLevel` and `pendingBonusPool` grant nothing. The
+judge works the owed level out from the skill sums on every act, so a latch the page sets asks for nothing.
 
 **A field in no list is the server's.** The merge drops a field the page adds that no list names, and keeps one the home
 holds that the page left out. A field the page leaves out is one its build never writes, so it is not said as a cheat.
@@ -37,11 +48,32 @@ Two tests walk the fields a checkpoint carries: those `src/systems/save/save.js`
 mirrors of the paths, for an older build that drops a path key it never knew. The save writes them from its own fields
 (`careerWithMirrors`), and so does the home after a merge, so a mirror is never the page's word.
 
+## A newborn
+
+A character's first save passes the first save's law (`server-account/src/realm.js` `firstSaveRefusal`) before the
+vault keeps it. It names its own character: its `characterId` is its row's id, which seeds the level roll. Its makeup
+must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its attributes, its maximum
+health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
+- A stock class equals its row in `src/net/realm/stockClassTable.js`. `tools/stockClassTable.mjs` writes that table
+  from the game's class files, and only the numbers enter the repo.
+- A custom class is built again from its picks with the creator's own functions, and must come out the same.
+- Each attribute is one that creation's rolls and points can reach. Maximum health is 25 plus the class's hit points
+  a level. Leveling is classic, with nothing banked.
+- A Legacy heir may carry its blood and the class its realm parent kept. A founder, and a member no realm parent
+  bore, get the plain law.
+
+Every character the creator makes passes, and a refused newborn gets `realm-birth`.
+
+**Customs is closed.** No offline character crosses into the realm (Mac). The customs door answers `customs-closed`,
+and a first save under a customs row is refused. Players come over from the live server at the cutover, and a
+character whose numbers creation and levels could not give starts over.
+
 ## Acts
 
-The page asks the home `do { n, k, a }`, and the game server's judge runs the act's rule on the save the home holds
-(`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and the
-judge cannot disagree on what an act does.
+The page asks the home `do { n, k, a, m }`, and the game server's judge runs the act's rule on the save the home
+holds (`src/net/realm/actKinds.js`). The rules are the page's own (`src/systems/realmActRules.js`), so the page and
+the judge cannot disagree on what an act does. `m` is the page's mark, 16 hex digits made at each boot: a page's act
+numbers start again with it.
 
 | Act | Arguments | Server fields it moves | Rule |
 | --- | --- | --- | --- |
@@ -49,21 +81,139 @@ judge cannot disagree on what an act does.
 | `arcanePath` | `id`, a path's id | `arcanePath` | `choosePath` |
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
-| `skillSwap` | `out`, `inn`, two skill slots | `career` | `swapSkill` |
+| `skillSwap` | `out`, `inn`, two skill slots | `career`, both level-up sums and `swappedFrom` | `swapSkill` |
+| `levelUp` | `s`, eight attribute points from 0 to 5, and `to`, the level asked for | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
+| `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
+| `spellBuy` | `i`, a spell's index; `q`, the shop's quality; `f`, the hall's band | `spells` | `buySpell` |
+| `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells`, `lastMadeIndex` | `makeSpell` |
+| `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
+| `curseSpells` | none | `spells` | `curseSpells` |
 
-**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes one act at a
-time a character, 30 a minute, in a frame of 512 characters at most. It asks the judge outside its queue, so a
+**The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
+minute a character, in frames of 512 characters at most. It holds one act at a time, from its check until its answer
+is written, so the next act is judged on a save with this one in it. It asks the judge outside its queue, so a
 checkpoint or an event meanwhile waits for nothing. It writes the judge's answer into the save as it then stands,
-commits it within seconds, and answers `did`. A judge's answer that names a field the act may not move is not
-believed at all. A refusal says why: the rule's words, or `shape`, `busy`, `held`, `leaving`, `hello` or `judge`.
+commits it within seconds, and answers `did { n, m, ok, set }`. A judge's answer that names a field the act may not
+move is not believed at all. A refusal says why: the rule's words, or a short code. The home's own codes are
+`hello`, `shape`, `held`, `leaving` and `busy`. Asking the judge can answer `judge`, `shape`, `save`, `size` or `error`.
 
-**The page.** It sends its checkpoint, then the act, so the judge reads its newest save. On `did` it runs the rule
-itself too, for the parts no server owns yet, and writes the server's fields in. Offline it runs the rule alone.
+**Did the home keep it?** An answer after the judge goes to the socket that asked and, for an act with a mark, to
+each socket that has said hello. The home keeps the last act it kept, with its mark, in its record. A page whose act
+timed out asks `last { m, n }`. The home says that act's `did` again when it is the last one kept for that mark, and
+`unkept` when it is not. While the act is between its check and its write, the home says nothing: the act's own
+`did` comes. A socket hears each act's answer once. A reloaded page has a new mark, so it never takes an answer meant
+for the page before it.
+
+**A home that let the character go.** After the page was away more than 30 seconds, the home may have let the
+character go. It no longer knows the act and says `unkept`. The server's fields still reach the page with the next
+checkpoint's answer, but the page's own half, such as the gold a reset costs, does not run.
+
+**The page** (`src/systems/realmHome.js` `act`, `src/systems/realmActs.js` `doAct`). One act waits at a time: the
+pressed button says "Asking the realm...", and every act button stands down until the answer. The page sends its
+checkpoint, then the act, so the judge reads its newest save. The act's own clock, 8 seconds, starts once nothing is
+ahead of its frame: when the home has answered that checkpoint. Each ask's whole wait is bound at 23 seconds. An act
+asked again has a bound of its own, so a press can wait longer. On `did` the page runs the rule itself too, for the
+parts no server owns yet, and writes the server's fields in. This runs before the next act's checkpoint, so a second
+act pays from what the first one left. Offline the page runs the rule alone.
+
+**An act the realm did not keep.** A short code says the act was not kept, and so does a socket that was away before
+the frame went (`offline`). The page asks again on `offline` and on the codes that can change by the next ask:
+`hello`, `held`, `leaving`, `busy` and `judge`. It asks up to three times, after about 1, 2 and 4 seconds, then says
+the realm did not answer. A frame, a save or a size the judge refused gets the same code again, so `shape`, `save`,
+`size` and `error` are asked once. A refusal in words is final. A yes whose rule the page cannot run still writes the
+server's fields: the page logs it and says part of the change could not be applied. A late `did` whose fields a
+checkpoint's answer brought first is such a case.
+
+**An act with no answer.** An act whose frame went and whose answer did not come is a timeout, a drop after the frame
+went included. It is never asked again, since the home may have kept it. The page says "The realm has not answered
+yet." and sends no act until the home says whether it kept this one. It asks `last` at once and after each hello,
+and again after waits of about 1, 2, 4 and 8 seconds, then every 15 seconds. Meanwhile every act button waits, and a
+press is refused with "Wait for the realm to answer your last change." The session holds an act behind it 23 seconds
+at most, then refuses that act unsent. The late `did` runs the page's half, and `unkept` lets the next act go.
+
+**Where the answer is said.** The window that asked says it while it stands, a late answer too; once it has closed,
+the HUD's line says it. The level-up box (`src/scenes/shared.js` `raisePlayerSkills`) marks a choice as asked only
+once it is decided: a Yes the realm kept, or a No. A Yes the realm did not keep ends its line with where to choose
+it, and a later pass asks again.
+
+**The level-up screens** (`src/ui/charsheet.js`, `src/ui/enhanced/enhancedLevelUp.js`). While the realm answers a
+level-up, the screen says "Asking the realm..." and its presses and buttons wait. Escape leaves at once, and so does
+Tab on the enhanced skin. The answer still lands: the HUD's line says it, and the level owed is worked out from it.
+After a refusal the level stays owed, and the next opening offers it again. A late yes is shown in the window that
+asked while it stands, with the level and the health it took, and the next press closes the window. Ascend asks
+nothing while an act's answer has not come. A window whose level was taken under it shows that level and asks
+nothing, and the judge refuses an act for a level already taken. A refusal box never covers a window opened while the
+realm answered.
+
+**No judge, no homes.** Homes that are on ask the judge for every act and every record they boot, and with no judge
+they refuse them all. The judge is `GS_JUDGE_KEY` with a `JUDGE` binding (`RELAY_JUDGE`) or `GS_JUDGE_URL`. The
+beta's deploy (`infra/beta/beta-stack.sh`) checks the relay it is about to start, before it stops or restarts any
+unit (`infra/beta/relayPreflight.mjs`). With the homes on and no judge to ask, it stops there and names what is
+missing, never a value. The homes' own switch never needs the judge.
+
+**The tile.** The home writes a checkpoint's summary with the level, the class's name and the race of the save it
+keeps (`summaryOwned` in `saveOwners.js`). The vault's row, the Online door's tiles and the token's level never take
+the page's word for them. The face and gender stay the page's.
+
+## The spellbook
+
+The four spell acts' rules are in `src/systems/spell/spellActs.js`, and the prices in `spellPrices.js`. The save keeps
+a stock spell as its SPELLS.STD index and any other spell whole: a made one, a renamed copy, a mod's or a curse's. A
+book holds 1,024 spells at most (`GS_BOOK_MAX`), as many as a cast can name. A full book takes no sale and no made
+spell until the player deletes one.
+
+**A sale** (`spellBuy`). The shop must offer the spell (`offeredSpell`): a SPELLS.STD or mod record the shops sell,
+online the ready-made Resurrection and Shared Cartography, or the character's own path's signature spell. The price is
+the shop's: the cast cost times four, halved in the Witches Festival, haggled, then banded by the hall's chapter. The
+band is a chapter's own price or 1. The character needs a spellbook in the pack and the price in gold.
+
+**A made spell** (`spellMake`). The act carries the maker's numbers as the page set them. Each is a whole number from
+1, where every spinner starts, to its spinner's most. One outside is refused, never moved (`withinSpinners`,
+`madeSpell.js` `madeByMaker`). The effects are ones the maker offers, with a range and an element they allow. Where
+they share no range, any range stands, since the maker keeps the one it had. The name is 1 to 31 characters. The
+spell takes the next made index (`nextMadeIndex`): one below the lowest the book holds and the last the maker gave
+(`lastMadeIndex`), so a deleted spell's index is never given again.
+
+**An edit** (`spellEdit`). An entry of the book takes a new name of 1 to 64 characters, an icon from 0 to 68, or its
+icon hidden or shown. A delete, a swap and a sort are no acts: the book rule takes them at the checkpoint.
+
+**While a book act waits.** An act's yes writes the server's whole book, read before the act, so a delete, a swap or
+a sort made meanwhile would come back. Both spellbook windows hold each one while a book act waits for the realm, or
+any act's late answer, and say so (`bookActs.js`). A sale's or a made spell's yes, on time or late, asks for a
+checkpoint at once, so the realm's save holds the gold it cost beside the spell.
+
+**A curse's spells** (`curseSpells`). When a vampire's or a werebeast's curse starts or ends, the page asks this act
+(`curseBookAsk.js`). The book takes the live curse's grant (`curseBookOf`): each of its spells the book lacks is added,
+another curse's spells go, and the rest stay as they stand. A realm that does not answer is asked again. A cure's
+shorter book is written at once, since the book rule takes it. New spells wait for the realm, or for the next boot.
+
+**The boot's book.** A checkout's boot answers the book the server keeps (`game-server/src/spellBook.js`
+`storedBook`), with the live curse's spells. It writes each entry back clean, as an honest book holds it: the live
+curse's copy of its record, a record's copy, a known spell's copy, or a made spell held to the maker's limits in the
+maker's own shape. Only a name of 1 to 64 characters, an icon and the copy's marks come from the entry, so no entry
+keeps a price or a mark of its own. A spell no shop sells stands only as the live curse's. A spell that is none is
+dropped, and so are a made one no maker could make and an index no record answers. A made number may be 0 here, as
+in the mod's Knock. The boot keeps 1,024 spells at most.
+
+**The judge's records.** Each judge thread reads SPELLS.STD and the mods' spells off the game's files once
+(`judgeSetup`), where the rules read them, as a page's loader does. A thread without them answers a spell act 503
+`files`, and its boot leaves the book out. A shop reads the calendar at the sky's law for the server's clock
+(`setShopSky`), as a page reads its sky.
+
+**A newborn's book.** Online, creation hands each character the starting spellbook of Roleplay & Realism: Items for
+its career's primary and major skills, for a stock class or a custom one (`rriSpells.js` `assignSkillSpellbook`). The
+first save's law (`server-account/src/realm.js` `firstSaveRefusal`) holds a founder's or an heir's book to that list
+(`src/net/realm/birthBook.js` `birthBookRefusal`). Fewer of its spells pass, in any order. A copy holds the mod's
+record's fields and no other, in its effects too. Its name may be 1 to 64 characters, its icon 0 to 68, and its
+`custom` and `noIcon` marks true or false. Any other spell, a second copy, a changed number, a curse's tag or a field
+of its own is refused `book`, and the first save with it `realm-birth`. The law reads no game file. The fixtures'
+newborn (`tools/lib/lawfulBirth.mjs`) has Thaumaturgy as a major skill, so creation hands it Buoyancy, the cheat bots'
+spell.
 
 ## The judge
 
-The game server judges the acts a realm page asks of its home: a skill mastered, a path chosen, a path reset and a class
-skill swapped (`src/net/realm/actKinds.js`). The home asks over HTTP and sends its copy of the save. The judge runs the
+The game server judges the acts a realm page asks of its home (`src/net/realm/actKinds.js`, the table above). The home
+asks over HTTP and sends its copy of the save. The judge runs the
 act's rule on that save (`src/systems/realmActRules.js`, the page's own rule) and answers the server fields the act
 changed (`game-server/src/actJudge.js`). It listens on `127.0.0.1` alone, at `GS_JUDGE_PORT` (8791), and only when
 `GS_JUDGE_KEY` is set. It hears only a `POST /v1/judge` that carries the key in `x-dfo-judge-key`, checked in constant
@@ -82,6 +232,7 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 | 400 `save` | The save does not restore. |
 | 413 `size` | Past `JUDGE_BODY_MAX`, by its length or by the bytes read. |
 | 500 `error` | The rule threw, or its thread ran past 3 seconds or was lost. |
+| 503 `files` | A spell act, on a thread that read no spell records. |
 | 503 `busy` | 64 acts wait already, the act waited 4 seconds unrun, or the judge is closing. |
 
 **How it judges** (`actVerdict.js`). The save is restored onto a fresh sheet, as a seat's record is
@@ -89,10 +240,12 @@ object. The kind may also be `boot`, the home's own ask at a checkout.
 the sheet, and the sheet is saved again. An act answers its own fields alone, and a boot every server field. The
 judge never answers a page field, so the gold an act costs is paid by the page's own run of the rule.
 
-**The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields into the record before the
-page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the record
-holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and their
-rules take the page's word. A judge away leaves the record as the vault holds it, and the home says so.
+**The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields and book into the record
+before the page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the
+record holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and
+their rules take the page's word. A boot the judge refuses is asked again with the server's fields alone. Refused
+twice, the record never plays: the home closes the hello `unbooted` and gives the lease back. A judge away or busy
+leaves the record as the vault holds it, and the home says so in its log.
 
 **Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
 main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a
@@ -117,9 +270,14 @@ copy off a save:
 Beside the groups, `seen` counts the kills and deaths the server credited, which the save keeps nowhere.
 
 **When it moves.** The home reads a fresh copy off the record each time it checks the character out. It keeps the
-copy under its own storage key, so an event writes the copy alone. An event moves it (`applyOwn`). An act moves it
+copy under its own storage key, so a store writes the copy alone. An event moves it (`applyOwn`). An act moves it
 by what the act changed: when the home lends its lease it reads the record, and when the act is over it reads the
 record again, and the difference goes on the copy (`ownShift`). A checkpoint never moves it.
+
+**When it is stored.** The copy is stored with the last sequence applied from each producer. An event moves it in
+memory, and the home stores it when the feed's mark asks (The feed on disk), when any group is measured, and at a
+checkout, a lend and an act's end. So a seat that fights costs its home about one store a minute, not one an event.
+An event from a feed that sends no mark is stored as it comes.
 
 ## The game server's events
 
@@ -145,25 +303,30 @@ raises its own, and the measure compares its uses with the server's.
 ## The door
 
 The relay takes the events at `POST /v1/gs/ev` (`server/src/characterHome.js` `gsEvDoor`, the law in
-`src/net/gsEvLaw.js`). A batch is `{ v, at, p, evs }`: `p` is the producer, 16 hex digits, and each event carries its
-sequence `s` and its realm character `ci`. The game server signs it with `GS_GRANT_KEY` over `gs-ev1`, the
-environment, and the body. A grant batch is signed over `gs-grant1`, so neither passes for the other.
+`src/net/gsEvLaw.js`). A batch is `{ v, at, p, evs, hs }`: `p` is the producer, 16 hex digits, and each event
+carries its sequence `s` and its realm character `ci`. `hs`, the marks, holds `[life, at, keep]` for each character:
+the name of the home's copy the feed last heard, the last sequence that home applied, and 1 when the home is to store
+its copy. The game server signs it with `GS_GRANT_KEY` over `gs-ev1`, the environment, and the body. A grant batch is
+signed over `gs-grant1`, so neither passes for the other.
 
 | Answer | Why |
 | --- | --- |
-| 200 `{ ok, homes, applied, unheld, bad }` | Every home named took its events. `unheld`: homes that hold no character. `bad`: events that are none. |
+| 200 `{ ok, homes, bad, r }` | A batch with marks. `r` answers each home by its character: `{ ok, applied, life, at, kept }`, `kept` the last sequence its copy held when the door last stored it or the home read it, `held: false` with no character held, `gap` for a copy behind the mark, or `{ ok: false }` when the home did not answer within 5 seconds. |
+| 200 `{ ok, homes, applied, unheld, bad }` | A batch with no marks: every home named took its events. `unheld`: homes that hold no character. `bad`: events that are none. |
 | 400 `gs-shape` | Not a batch, or its sequences do not rise. |
 | 403 `gs-signature`, `gs-stale` | A signature that fails, or a batch signed more than 10 minutes away. `gs-stale` gives the relay's `now`. |
 | 404 | Homes are off (`CHAR_HOME`). |
 | 405 | Not a POST. |
 | 413 `gs-shape` | Past 256 KiB. |
 | 503 `gs-closed` | No public key or no audience on the relay. |
-| 503 `homes` | A home did not take its events within 5 seconds. The game server sends the batch again. |
+| 503 `homes` | A batch with no marks: a home did not take its events within 5 seconds. The game server sends the batch again. |
 
 **A home applies an event once.** It keeps the last sequence it applied from each producer. It applies an event
-only past that sequence, and only for the character it holds, then keeps the copy and tells the page
-`{ t: 'own', evs }`. The page reads nothing in that frame yet. A home that holds no character answers
-`held: false` and spends the events: the next checkout reads the vault's record afresh.
+only past that sequence, and only for the character it holds, then tells each socket that asked (`own { on }`)
+`{ t: 'own', evs }`. The page asks for none yet. A home that holds no character answers `held: false` and spends the
+events: the next checkout reads the vault's record afresh. A copy gets its `life`, 16 hex digits, at its first
+marked event, and is stored with it at once. A home that came back from storage with its copy behind the mark of the
+same life applies nothing and answers `gap`, and the feed sends again from what the stored copy holds.
 
 ## The record the game server reads
 
@@ -191,12 +354,30 @@ out of the house. An answer of the service at the same sequence keeps the home's
 
 ## The feed on disk
 
-The game server's two feeds, the grants for the account service and the events for the homes, share one engine
-(`game-server/src/grantFeed.js` `createFeed`). Each keeps its queue in an append-only file under `GS_FEED_DIR`:
-`grants.log` and `homes.log` (`game-server/src/feedLog.js`). A record is written before its first send. A mark in
-`<file>.at` moves past it once the far end answered it, or the feed dropped it. At a start, what the file holds past
-the mark goes first. The file is written again when nothing is owed, or when it reaches 4,096 lines and four times
-what is owed. A disk that fails is said once, and the feed goes on in memory.
+The game server has two feeds: the grants for the account service (`game-server/src/grantFeed.js` `createFeed`), and
+the events for the homes (`game-server/src/laneFeed.js` `createLaneFeed`). Each keeps its queue in an append-only file
+under `GS_FEED_DIR`: `grants.log` and `homes.log` (`game-server/src/feedLog.js`). A record is written before its first
+send. A mark in `<file>.at` moves past every record up to the oldest still owed. A record done ahead of an older one
+is written as a line `{ x }`, so a start sends it no more. At a start, what the file still owes goes first. The file
+is emptied when nothing is owed. At 4,096 lines and four times what is owed, it is written afresh beside the old,
+`FEED_LOG_STEP_BYTES` (32 KiB) a step, each step after what waits on the thread, and renamed into place. A disk that
+fails is said once, and the feed goes on in memory.
+
+**A lane for each character.** The home feed keeps each character's events apart. A lane has one post out at a time, so
+its home gets its events in order, and up to `LANE_POSTS_MAX` (4) posts are out at once. A home that fails waits out its
+own backoff and goes again in a post with the other failing ones, while every other lane goes on, during a drain as
+well. A home that answers slowly, within the door's 5 seconds, holds its post until it does. A lane holds what its
+home applied and has not stored. It asks the home to store, `keep` 1 in its mark, once it holds `LANE_HOLD_MAX` (60)
+events or has held one for `LANE_HOLD_MS` (a minute), at the drain, and with what a gap sent again. A store ask
+answered with no store waits out the lane's backoff.
+
+**What leaves the file.** A record leaves it once its home stored it or did not apply it, read a new copy off the save
+or held no character, and once the relay refused it or the queue's bound dropped it. `kept` can lag behind the copy as
+stored, since a checkpoint or a measure stores it too: the lane then holds those events until its next store ask. The
+bound, `HOME_FEED_QUEUE_MAX` (100,000), drops the oldest events not yet sent, down to 95% of it, and never one owed: one
+the last run left, or one a home lost. After a post failed whole, a lane that holds events first sends the oldest alone:
+the relay back may be an older one. An older relay's home stores each event it applies, so what the lane held goes again
+first, and that home applies what is past its sequence.
 
 **Sequences survive a restart.** The home feed keeps its producer and its sequence block in the mark file. It takes
 sequences 10,000 at a time (`HOME_SEQ_BLOCK`), so a restart starts past every sequence the last run could have used.
@@ -226,7 +407,7 @@ group lists 64 differences at most.
 by character (`Hosting.md`, The homes' events). Under `measure`, every gain the server did not see is a difference: a
 quest's reward, outdoor loot, a skill the page tallied that the game server does not count. A digest is read group by
 group, against what the server can see today. Its last lines count the homes' door: the joins and saves made or
-refused around a home, and the device copies played or set aside (`Character-Home.md`, The homes' door).
+refused around a home, and the device copies played (`Character-Home.md`, The homes' door).
 
 ## The switches
 
@@ -237,7 +418,7 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   with `OWN_MODE` beneath it. `GS_JUDGE_KEY` and the `JUDGE` binding (`RELAY_JUDGE`) reach the judge. Without them a
   home refuses every act with `judge` and boots nothing.
 - The account service: `HOME_DOOR`, `refuse` unless it says `measure`, where homes run. It sets what may go around a home: a
-  tab's join and save, and a device's copy (`Character-Home.md`, The homes' door).
+  tab's join and save (`Character-Home.md`, The homes' door).
 - The judge: `GS_JUDGE_KEY` opens it on the game server, at `GS_JUDGE_PORT` with `GS_JUDGE_WORKERS` threads. The
   relay's `RELAY_JUDGE` (`relayConfig.mjs --judge`) binds `JUDGE` to it, and the relay's env file holds the same key.
   With no key there is no judge, and a relay with no address has no `JUDGE`.
@@ -251,7 +432,28 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `src/systems/realmActRules.js` - each act's rule, which the page and the judge both run.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
 - `src/net/realm/birthMakeup.js` - a newborn's makeup at its first save, which the first save's law asks.
+- `src/net/realm/birthClass.js` - a newborn's class, attributes, maximum health and leveling, against
+  `src/net/realm/stockClassTable.js` and the creator's own rebuild.
 - `test/net/birthmakeup.test.js` - creation's makeup passing, each refusal, and the first save's law.
+- `test/net/birthclass.test.js` and `test/net/birthclass_creator.test.js` - each stock class and the creator's honest
+  paths passing, and each forged number refused. `test/server/customsclosed.test.js` - customs closed on every door.
+- `src/net/realm/birthBook.js` - a newborn's book at its first save. `src/systems/roleplayRealismItems/rriSpells.js`
+  holds the mod's nine spells and its starting spellbook by skill, a leaf the account service reads.
+- `test/net/birthbook.test.js` - creation's books passing, each refusal, the first save's law over every stock class's
+  newborn, a founder's, an heir's and the headless start's, and the leaf the account service reads.
+- `src/systems/spell/spellActs.js` - the spell acts' rules: `offeredSpell`, `nextMadeIndex` and `curseBookOf`.
+  `spellPrices.js` holds the shop's and the maker's prices, `madeSpell.js` `madeByMaker`, `bookActs.js` the book's
+  acts and their wait, and `curseBookAsk.js` a curse's spells asked of the realm until it answers.
+- `game-server/src/spellBook.js` - `storedBook`, the book a boot answers, each entry written back clean, and the book
+  a seat casts from.
+- `test/systems/spell/spellacts.test.js` - every spell move an honest player makes, through the page's door to the
+  judge, each refusal on both sides, a made spell's index and floor, the full book, the clean entries, a vampire's
+  bought copy, a clan's name, the edits held while an act waits, and the prices.
+- `test/ui/enhanced/spellbookhold.test.js` - the enhanced book's delete and rename held while an online act waits, and
+  an offline act at once.
+- `test/server/gameserver_spellacts.test.js` - the judge's spell records off the files, the shop's calendar, the
+  boot's book, a newborn's mod spells, and a boot, the acts and the seat's book over hostile books and effect lists.
+- `tools/mutants/spells.json` - the book rule, each spell act's checks, the judge's records and the newborn's book.
 - `test/net/saveowners.test.js` - every field placed, the page's list only shrinking, each rule, the mirrors, and a
   judge's answer past its act.
 - `test/server/charhome_fields.test.js` - over the real vault: a checkpoint's makeup kept and told, the rules at a
@@ -261,10 +463,12 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   copy changes.
 - `server-account/src/vault.js` `homeDoorOf`, and `realm.js` `joinRealm` and `planCheckpoint` - the homes' door at the
   account service.
-- `src/systems/realmHome.js` `homeBootSave` - the door's rule for a device's copy at a home's boot.
-- `src/net/gsEvLaw.js` - a batch of events and its signature: `sealGsEvs` on the game server, `openGsEvs` on the relay.
-- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`; `gsRecDoor`
-  and the home's `_record`.
+- `src/systems/realmHome.js` `homeBootSave` - which save a home's boot plays: the home's, or a device's copy that
+  continues it.
+- `src/net/gsEvLaw.js` - a batch of events, its marks (`gsEvMarkValid`) and its signature: `sealGsEvs` on the game
+  server, `openGsEvs` on the relay.
+- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events`, `_tellOwn` and `_measure`, and `ownModesNow`;
+  `gsRecDoor` and the home's `_record`.
 - `game-server/src/character.js` - `createSeatSource`, which reads a seat's record from its home, then the service,
   and `restoredSheet`, the sheet a record and a judged save are restored onto.
 - `src/net/realm/actKinds.js` - the acts, the fields each may change and the shape of its arguments, and the judge's
@@ -273,9 +477,11 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - `game-server/src/actPool.js` and `actWorker.js` - the judge's threads: the queue, a stale act, a stuck thread.
 - `game-server/src/actVerdict.js` - one act judged: the save restored, the rule run, and the fields answered.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent.
-- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, and `lootEventOf`.
-- `game-server/src/grantFeed.js` - `createFeed`, the engine both feeds run on.
-- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in.
+- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, its bound and `lootEventOf`.
+- `game-server/src/laneFeed.js` - `createLaneFeed`, the homes' feed's engine: a lane for each character, its mark,
+  the stores it asks for, what it sends again, and the bound that drops none owed.
+- `game-server/src/grantFeed.js` - `createFeed`, the grants' feed's engine, and the waits both feeds share.
+- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in, written afresh a step at a time.
 - `tools/ownDigest.mjs` - the measure's digest.
 - `test/net/ownedfields.test.js` - a save read group by group, each event, each difference and its cap, an act's
   change, the modes read from the setting, and the hub's refusal.
@@ -284,21 +490,29 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   a batch's shape.
 - `test/server/charhome_events.test.js` - over the real vault: the door, an event applied once, a forged batch, the
   measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
+  The `own` frame to a socket that asked alone. The copy's stores under `page` before and after the marks, and a
+  home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
+  alone, each character's in order. An `own` asked while a hello checks out.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, and the events from a room worker.
 - `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
   the door's answer, and the feed off.
-- `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a cut line, the rewrite, a
-  disk that fails, and the grant feed over it.
+- `test/server/gameserver_lanefeed.test.js` - the lane feed against a relay the test plays: a store ask answered with
+  no store, a restart that owes 45,000 events, the bound's batches, a gap's resend stored, a slow trickle, a home's
+  name past the law, and a relay rolled back.
+- `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a record done ahead of an
+  older one named so no restart sends it, a cut line, the rewrite a step at a time with records added and taken
+  meanwhile, a disk that fails, and the grant feed over it.
 - `test/server/gameserver_actjudge.test.js` - each act allowed and refused on a built save, a boot, a shape refused,
   and the door: its key, its bound, a full queue, a stale act and a stuck thread.
 - `test/tooling/owndigest.test.js` - the digest's states, its caps, the door's lines and its command line.
 - `test/server/homedoor.test.js` - over the real service and vault: the door's modes, a tab's join and save logged
   and refused, a new character's first save, a home's commit under `refuse`, and the home's `ready` and `copy`.
 - `test/systems/realmHome.test.js` - among the page's home tests: the join refused `home` and the boot through the
-  home, and a device's copy played or set aside.
+  home, a tab's save refused `home` and the boot again, the page-hide checkpoint ahead of the `bye`, and a device's
+  copy played, forgotten or set aside, and one from before a service move never played.
 
 ## Departures
 
@@ -307,21 +521,39 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 - **A kill** is counted only. Renown for it stays with the account service.
 - **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands.
 - **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.
+- **The Oghma Infinium** is read once by a character while items are the page's word (`oghmaRead`), so a forged book
+  gives its points once (Mac). DFU has no such limit.
+- **A shop's price online** is the cast cost without the port's cast-cost powers (sets, Legendary powers, free casts).
+  DFU has none of them, and the server cannot read them, so the page and the judge price alike.
+- **A book entry's new name** may run to 64 characters, past the maker's 31: the box opens on the name in the player's
+  language, which can be longer.
+- **A book holds 1,024 spells.** DFU's book has no bound. Past 1,024 a sale and a made spell wait for a delete, and a
+  boot keeps the first 1,024.
 
 ## Open
 
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.
-- **A newborn's class is not judged whole.** The first save's law (`realm.js` `firstSaveRefusal`) holds a newborn's
-  makeup to what creation makes (`src/net/realm/birthMakeup.js`): no mastery, path or prompt, reflexes 0 to 4, a
-  playable race, and each biography modifier from -10 to 0, the range the game's biography files give. The class's
-  own numbers (hit points a level, advantages and disadvantages) are still the page's word, until creation is judged.
+- **Skills still earn levels on the page's word.** A level is owed from the skill sums, and skills are the page's
+  until their group moves. A cheater who raises skills is owed levels, one an act, never past an honest level 45's
+  level, attributes and health. The account service's `trustedLevel` (one level each 300 seconds of play) stays until
+  skills move (Mac).
+- **A spell's price and the spellbook it needs are the page's word.** A sale and a made spell pay gold, and a sale
+  needs a spellbook in the pack. The price's other inputs are the page's too: the shop's quality `q`, the hall's band
+  `f`, and the guild, for `spellMake` asks no membership. Gold, items and guilds are the page's until their groups
+  move.
+- **A curse is the page's word.** The curse whose spells the book holds is read from `activeEffects`, the page's until
+  the effects' group moves, and a boot's repair makes a curse from a curse spell's tag. So a page that writes a curse
+  gets its spells at the curse's price until then.
+- **The Witches Festival's edge.** The page prices by its own sky, and the judge by the sky's law at its own clock. In
+  the festival's first or last minute the two can price a sale on either side of it.
 - **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
   refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
   server's journal.
-- One home that does not answer makes the door answer 503, and the game server sends the whole batch again. The other
-  homes apply nothing twice, but the batch waits on the slow home.
+- A home that answers slowly, within the door's 5 seconds, holds the other lanes in its post until it does. A batch
+  with no marks waits on it too, and one home that does not answer makes the door answer 503, so the game server
+  sends the whole batch again. The other homes apply nothing twice.
 - A checkout reads a fresh copy and forgets the producers' sequences. An event sent again after the character came
   back applies a second time. Only an event no answer reached is sent again, so this is rare.
 - A difference carries no reason. The page's change log, with a reason for each change, comes with the record's
@@ -339,7 +571,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 | 2 | One writer: the event door, the owned copy, the modes and the feed on disk | built |
 | 2 | One writer: the game server reads the seat's record from the home, and the homes' door measures or refuses the bypasses | built |
 | 3 | The save's owners, the act door and the judge; the makeup under the server | built |
-| 3 | Level, attributes and maximum health, the clocks and the spells | next |
-| 3 | Skills, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
+| 3 | Level, attributes and maximum health; the newborn's class; customs closed | built |
+| 3 | The spells: the book's rule, the four spell acts, the boot's book and the newborn's book | built |
+| 3 | Skills and the clocks, then gold, then items, then standing, crime, ranks and quests, each under the server | later |
 | 4 | Health and fights between players from the server's numbers | later |
 | 5 | The places: the rest of the dungeons, buildings, and the world's cells | later |

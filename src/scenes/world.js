@@ -903,12 +903,13 @@ import { GROUP_ROLL_RADIUS } from '../systems/campEncounters.js';   // PSCALE1: 
 import {
   realmIo, realmSummaryOf, setRealmNotice, realmCreate, realmPut, realmBootSearch, realmRefusalText,
   REALM_OFFLINE_TEXT, REALM_EXIT_WAIT_MS, whenPageHides, whenPageGoes, realmTradeEscrow, realmGoldAct, realmDoorShut,
-  REALM_RESTORED_TEXT, realmStrandedText, realmSaveWithHeld, realmList, realmUnions,
+  realmStrandedText, realmSaveWithHeld, realmList, realmUnions,
   realmFetch,   // PERMADEATH-HOUSES: a fallen member's record read, for their home's cupboards
 } from '../systems/realmSaves.js';   // REALM P1.3: an online character is the realm's - joined, loaded and checkpointed through the service
-import { openRealmBoot, createRealmSession, createRollTracker } from './realmHomeHost.js';   // the realm character's boot, session and Roll: a join's, or through its home behind the page's switch
+import { openRealmBoot, createRealmSession, createRollTracker, realmRestoredText } from './realmHomeHost.js';   // the realm character's boot, session and Roll: a join's, or through its home behind the page's switch
 import { createRealmLine } from '../systems/legacy/realmLine.js';   // LEGACY7: online, Project Legacy's lines are the realm's
-import { reclaimFromDevice, reclaimLines, crossLeveling, LEVELING_CROSS_LINE } from '../systems/realmCustoms.js';   // RESTORE: what customs once kept back, given back at the boot; LEVEL-ONLINE-3: the realm's one leveling
+import { reclaimFromDevice, reclaimLines, LEVELING_CROSS_LINE } from '../systems/realmCustoms.js';   // RESTORE: what customs once kept back, given back at the boot, and the leveling switch's words
+import { realmLevelAtLoad } from '../systems/levelUpAct.js';   // the level owed at a realm load, from the sums
 import { appStorage } from '../systems/appStorage.js';   // ACC1d: where that session lives - the app's store, not the tab's (a second tab is the same player)
 import { createStaffMessages } from '../net/staffMessages.js';   // STAFF-PANEL5-MESSAGE: Message on screen, the game's half
 import { createStaffFreezeHost } from './staffFreezeHost.js';   // STAFF-PANEL5-FREEZE: the staff freeze's screen and the Staff tab
@@ -1422,7 +1423,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   if (testRoomOffline) { params.delete('online'); publishBootParams(params); }
   if (testRoomOffline && realmSession) { setRealmNotice(globalThis.sessionStorage, realmRefusalText('test-room')); exitToTitleMenu(); return; }   // REALM P1.3: never the realm's
   const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;   // LOAN-AMNESTY: the Empire's amnesty, into the one parse before it is restored and before the join settles a loan (systems/banking.js)
-  const releveled = realmBoot && bootSnapRead ? crossLeveling(bootSnapRead) : false;   // LEVEL-ONLINE-3: an Oblivion-levelling realm character onto Daggerfall's leveling, into the one parse before it is restored (systems/realmCustoms.js)
+  const releveled = realmBoot && bootSnapRead ? realmLevelAtLoad(bootSnapRead, playerEntity, realmBoot) : false;   // the level owed, from the sums, into the one parse before it is restored; a join's record crosses onto the classic leveling here, a home's at the server's boot (systems/levelUpAct.js)
   const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;   // EMPIRE-ACCOUNT: every branch's gold into the Empire's one account, before it is restored and before the join settles a loan (systems/banking.js)
   if (refuseOnlinePowerFlags(params).length) publishBootParams(params);   // REALM P0.1: ?shot, ?fly, ?nofoes and the rest - dropped online before anything below reads them
   const regionName = params.get('region') || 'Daggerfall';
@@ -16740,17 +16741,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  first: the service reads the person off it. A refusal the network made is asked again, twice. */
   async function realmCreateLegacy(io) {
     await legacyRealmLine?.flush();
-    const fam = legacyHost?.family ?? null;
-    const me = legacyHost?.current() ?? null;
-    const born = fam && me && legacyOn() ? { lineage: fam.id, person: me.id } : null;
+    const born = legacyHost?.realmMember() ?? null;
     // AUDIT LEGACY III O2/P1: THE LINE STANDS AT THE REALM FIRST - the service reads the person off it. One the network
     // kept is asked again, twice; one the realm refused is the reason the door says (its own word, never the birth's
     // "they cannot take up the line" for a person the realm was never shown)
-    for (let i = 0; born && legacyRealmLine?.unwrittenOf(fam.id) && !legacyRealmLine.refusalOf(fam.id) && i < 2; i++) {
+    for (let i = 0; born && legacyRealmLine?.unwrittenOf(born.lineage) && !legacyRealmLine.refusalOf(born.lineage) && i < 2; i++) {
       await new Promise((r) => { setTimeout(r, 2000 * (i + 1)); });
       await legacyRealmLine.flush();
     }
-    const unwritten = born ? legacyRealmLine?.unwrittenOf(fam.id) ?? null : null;
+    const unwritten = born ? legacyRealmLine?.unwrittenOf(born.lineage) ?? null : null;
     if (unwritten) return { ok: false, error: unwritten };
     let made = null;
     for (let i = 0; i < 3; i++) {
@@ -28138,9 +28137,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
   _bootLoaded = true; if (testRoomOffline) townTalk.say(TEST_ROOM_OFFLINE_TEXT);   // HOTFIX 1003d: the boot's character loaded (moveArenaHomesOnline waits for it)   // AUDIT SET D4: said once the world stands, the character loaded
   if (realmRefused) townTalk.say(REALM_OFFLINE_TEXT);   // REALM P1.3: an online boot with no realm character plays offline, and says so
-  if (realmBoot?.restored && realmBoot.missed) townTalk.say(REALM_RESTORED_TEXT);   // RESCUE-SAVE: the device's copy of a save the realm refused or never answered, played on (AUDIT A8: an ordinary close's, silently)
-  if (realmBoot?.stranded) townTalk.say(realmStrandedText(realmBoot.stranded));   // STRANDED: a copy behind the record, set aside rather than deleted (realmSaves.js)
-  if (releveled) townTalk.say(LEVELING_CROSS_LINE.switched);   // LEVEL-ONLINE-3: the switch, said once the world stands
+  if (realmBoot?.restored && realmBoot.missed) townTalk.say(realmRestoredText(realmBoot));   // the device's copy of a save the realm refused or never answered, played on (an ordinary close's, silently)
+  if (realmBoot?.stranded) townTalk.say(realmStrandedText());   // a copy behind the record, set aside rather than deleted (realmSaves.js)
+  if (releveled) townTalk.say(LEVELING_CROSS_LINE.switched);   // the switch, said once the world stands
   for (const line of reclaimLines(realmGiven)) townTalk.say(line);   // RESTORE: what came back, said once the world stands
   for (const line of loanAmnestyLines(loansForgiven)) townTalk.say(line);   // LOAN-AMNESTY: said once the world stands
   for (const line of empireAccountLines(empireFolded)) townTalk.say(line);   // EMPIRE-ACCOUNT: said once the world stands

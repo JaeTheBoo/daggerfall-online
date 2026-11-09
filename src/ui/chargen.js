@@ -42,6 +42,7 @@ import { chargenArtLoaded, drawChargenNative, loadFaceSet, chargenHit, raceDescr
 
 // AUDIT 24 (wave 24): FormulaHelper.MaxStatValue, one home.
 import { MAX_STAT_VALUE } from '../systems/statMods.js';
+import { statUp, statDown } from '../systems/statSpread.js';
 import { hotkeyHit } from '../systems/dialogShortcuts.js';   // ROAD-E2: the DaggerfallShortcut table - the builder's ResetBonusPool
 import { VerticalScrollBar } from './verticalScrollBar.js';   // ROAD-E2: DFU's VerticalScrollBar, the picker's bar
 import { localizedStrings, localizedText, processGrammar, GrammarManager } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3g: the grammar and the hero's gender
@@ -51,34 +52,7 @@ import { isOnlinePage } from '../systems/online/onlineLane.js';   // LEVEL-45: o
 export { MAX_STAT_VALUE };
 
 // ---- the verbatim pool rules (pure, tested) ----
-export function statUp(working, pool) {
-  if (working === MAX_STAT_VALUE || pool === 0) return { working, pool };
-  return { working: working + 1, pool: pool - 1 };
-}
-export function statDown(working, rolled, pool) {
-  if (working === rolled || working === 0) return { working, pool };   // minWorkingValue 0 is the freeEdit floor
-  return { working: working - 1, pool: pool + 1 };
-}
-
-/**
- * DaggerfallStats.IsAllMax (:85-97) - are all eight at the ceiling?
- *
- * THE LAW THIS SERVES IS AN ESCAPE, not a display.
- * CheckIfDoneLeveling (DaggerfallCharacterSheetWindow.cs:437-443)
- * refuses to close a levelling sheet while the pool is unspent - `if
- * (statsRollout.BonusPool > 0 && !PlayerEntity.Stats.IsAllMax())` -
- * and that second term is the whole of what keeps a maxed character
- * from being sealed inside the window forever: at 100 across the
- * board `statUp` refuses every press, so the pool can never reach
- * zero and the refusal would never stop.
- *
- * ONE HOME (LV1's audit). `ui/charsheet.js` had it as a private
- * method on CharSheet and NOWHERE else, so `LevelUpScreen` - the
- * screen the enhanced skin mounted for four months - shipped the wall
- * the sheet was protected from, and the enhanced level-up window
- * inherited it. Both read this now.
- */
-export const allStatsMax = (stats) => STAT_KEYS_ORDER.every((k) => (stats?.[k] ?? 0) >= MAX_STAT_VALUE);
+// The attribute spinners live with the level-up spread (systems/statSpread.js), where the server reads them too.
 export function skillUp(working, pool) {
   if (pool === 0) return { working, pool };
   return { working: working + 1, pool: pool - 1 };

@@ -1619,6 +1619,11 @@
   "tr": "496f69678165",
   "by": "claude-in-session"
  },
+ "account.refusal.customsClosed": {
+  "en": "371953f523ec",
+  "tr": "f0f65e883d6e",
+  "by": "claude-in-session"
+ },
  "account.refusal.customsNeverOnline": {
   "en": "3b52be195adb",
   "tr": "c0d277cde818",
@@ -4167,6 +4172,11 @@
  "account.refusal.tradeSpent": {
   "en": "428d20be4591",
   "tr": "070800cc3118",
+  "by": "claude-in-session"
+ },
+ "account.refusal.unbooted": {
+  "en": "f3d2893c6187",
+  "tr": "7ab1dbc275bf",
   "by": "claude-in-session"
  },
  "account.refusal.unknown": {
@@ -19669,6 +19679,11 @@
   "tr": "e85add83213e",
   "by": "claude-in-session"
  },
+ "levelup.crown.levelUpHealth": {
+  "en": "7f73604a8a51",
+  "tr": "6b846831e50d",
+  "by": "claude-in-session"
+ },
  "levelup.crown.name": {
   "en": "709a23220f2c",
   "tr": "7ff20370c8e0",
@@ -19787,6 +19802,31 @@
  "levelup.progress.virtue": {
   "en": "7853fff86b97",
   "tr": "3d003efe827c",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.max": {
+  "en": "79922737aa2f",
+  "tr": "8c079959ea19",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.pool": {
+  "en": "137f328fbe40",
+  "tr": "7a2da56b8a6b",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.spread": {
+  "en": "cacb48ea57ad",
+  "tr": "51051d34a941",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.sums": {
+  "en": "167165cffaf9",
+  "tr": "b91a3a53d28e",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.unspent": {
+  "en": "285f783b64c7",
+  "tr": "24d176822589",
   "by": "claude-in-session"
  },
  "levelup.role.best": {
@@ -22654,6 +22694,11 @@
   "tr": "43b38f866cb3",
   "by": "claude-in-session"
  },
+ "menu.online.closed": {
+  "en": "371953f523ec",
+  "tr": "f0f65e883d6e",
+  "by": "claude-in-session"
+ },
  "menu.online.groundNote": {
   "en": "3e3556cb0512",
   "tr": "9c06a3d6e3c8",
@@ -22692,6 +22737,11 @@
  "menu.online.noSaves": {
   "en": "49ccf5086e2f",
   "tr": "62d174534ed6",
+  "by": "claude-in-session"
+ },
+ "menu.online.offlineOnly": {
+  "en": "c6330d0dddb8",
+  "tr": "5d33d4d1f31d",
   "by": "claude-in-session"
  },
  "menu.online.realmCopyOffline": {
@@ -23419,6 +23469,11 @@
   "tr": "b52d4133ece3",
   "by": "claude-in-session"
  },
+ "menu.realm.noneClosed": {
+  "en": "70b7b3f1e530",
+  "tr": "4b0f31241dfc",
+  "by": "claude-in-session"
+ },
  "menu.realm.play": {
   "en": "5d12bd53552c",
   "tr": "9639d4d6c54e",
@@ -23484,6 +23539,11 @@
   "tr": "add672c917fa",
   "by": "claude-in-session"
  },
+ "menu.realm.undoBodyClosed": {
+  "en": "77ba7fb5e336",
+  "tr": "c1765f6410c9",
+  "by": "claude-in-session"
+ },
  "menu.realm.undoYes": {
   "en": "39fc72124884",
   "tr": "49ba3292420c",
@@ -23492,6 +23552,11 @@
  "menu.realm.undone": {
   "en": "59330dde370d",
   "tr": "4885b7e371e1",
+  "by": "claude-in-session"
+ },
+ "menu.realm.undoneClosed": {
+  "en": "1c296a36832d",
+  "tr": "0b8302bb594e",
   "by": "claude-in-session"
  },
  "menu.save.agoDays": {
@@ -37304,19 +37369,114 @@
   "tr": "49f7007585cc",
   "by": "claude-in-session"
  },
+ "realm.act.asking": {
+  "en": "e2f9c946efcd",
+  "tr": "fe4de35729be",
+  "by": "claude-in-session"
+ },
  "realm.act.away": {
   "en": "035049fe75d6",
   "tr": "709947623ec4",
   "by": "claude-in-session"
  },
- "realm.act.done": {
-  "en": "e2bcda84facb",
-  "tr": "2bdfb1ada431",
+ "realm.act.levelUp.class": {
+  "en": "f25a8bdb628f",
+  "tr": "92bf7a473116",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.done": {
+  "en": "bbabf3ccf3df",
+  "tr": "91ef9a334005",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.none": {
+  "en": "19d902230492",
+  "tr": "71f6223b1e88",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.to": {
+  "en": "328772f6f256",
+  "tr": "2dd9c6c1e091",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.virtue": {
+  "en": "8eca280c9377",
+  "tr": "1969b96bcfa4",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.done": {
+  "en": "63e3b4e557a4",
+  "tr": "bb9629ca6105",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.none": {
+  "en": "a1959848ab87",
+  "tr": "ffddf7954395",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.pack": {
+  "en": "cb8f8bbf2683",
+  "tr": "6fbb24ec8193",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.read": {
+  "en": "b226aa7c26d3",
+  "tr": "9494e9f28253",
+  "by": "claude-in-session"
+ },
+ "realm.act.one": {
+  "en": "a2a6e46d22fe",
+  "tr": "4b63785be059",
+  "by": "claude-in-session"
+ },
+ "realm.act.partly": {
+  "en": "9cc308ea0671",
+  "tr": "8d3a054ba5c8",
   "by": "claude-in-session"
  },
  "realm.act.refused": {
   "en": "f508e48d0bce",
   "tr": "b6a4bb263430",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellBookFull": {
+  "en": "d76d437b2cda",
+  "tr": "7791d6c80b83",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellGold": {
+  "en": "653aa31b6f48",
+  "tr": "3b5ac3d1bd63",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellIcon": {
+  "en": "4c7ebdc4a421",
+  "tr": "3697ccdbbd02",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellMissing": {
+  "en": "21bda9535b63",
+  "tr": "42523c59a927",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellName": {
+  "en": "74b59e1465cf",
+  "tr": "4c6e7a74d8bc",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellNotSold": {
+  "en": "31e7d46d3ec6",
+  "tr": "569f7f6c699c",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellUnmade": {
+  "en": "3323253c34e1",
+  "tr": "18b4c2dd732d",
+  "by": "claude-in-session"
+ },
+ "realm.act.waiting": {
+  "en": "29e29dbcdca8",
+  "tr": "d93ed864e55d",
   "by": "claude-in-session"
  },
  "realm.held.budget": {
@@ -37362,6 +37522,11 @@
  "realm.home.inLinePlace": {
   "en": "3cea37ebc079",
   "tr": "4ae806c81c99",
+  "by": "claude-in-session"
+ },
+ "realm.home.tabSave": {
+  "en": "09a49c8fee5e",
+  "tr": "a37f5af19aa7",
   "by": "claude-in-session"
  },
  "realm.locked.line": {
@@ -37417,11 +37582,6 @@
  "realm.stranded": {
   "en": "0c41402dad0b",
   "tr": "14882efdebfe",
-  "by": "claude-in-session"
- },
- "realm.strandedHome": {
-  "en": "3e71d13f0e73",
-  "tr": "a71f0aaf43ec",
   "by": "claude-in-session"
  },
  "realm.strandedWayBack": {

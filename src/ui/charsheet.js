@@ -25,7 +25,7 @@
 // The level-up screen stays on the text idiom (its retrofit rides
 // a later U8 slice).
 
-import { statUp, statDown, allStatsMax } from './chargen.js';   // LV1's audit: DaggerfallStats.IsAllMax has ONE home now (and MAX_STAT_VALUE left with the copy that used it - this file's last reader was that copy)
+import { statUp, statDown, allStatsMax, spreadOf, addSpread, lowestSpread } from '../systems/statSpread.js';   // the spinners and IsAllMax, one home with the level-up act's spread
 import { codeMeans } from '../systems/inputActions.js';   // MAC-C: the sheet's toggle key is the registry's; UXB1-S: shared or not
 import { bindings } from './input.js';
 import { carriedWeight } from '../systems/inventory.js';   // AUDIT 17e F30; E4: PlayerEntity.CarriedWeight, one home
@@ -35,7 +35,7 @@ import { STAT_KEYS_ORDER } from '../systems/chargen.js';
 import { statDescriptionRows } from '../systems/talk/talkMacros.js';   // ATTRMACRO1: SetTextTokens' macro pass over TEXT.RSC records 0..7
 import { SKILLS, SKILL_NAMES, skillValue, skillValueText, getSkillRecentlyIncreased, resetSkillsRecentlyRaised } from '../systems/skills.js';
 import { applyLevelUp, bonusPoolFor, LEVELUP_SKILL_SUM_PER_LEVEL } from '../systems/advancement.js';
-import { onlineLevelFraction } from '../systems/levelClimb.js';   // LEVEL-45
+import { onlineLevelFraction, heldSum } from '../systems/levelClimb.js';   // the online level's bar
 import { refreshOnlineLayer } from '../systems/renownLayer.js';   // AUDIT LEVEL-EVEN L2-2: the rollout's points reach the online floor
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../systems/oblivionLeveling.js';   // ORL1: whose law levels this character
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from '../systems/levelCap.js';   // LEVEL-45: the Level box at the cap
@@ -62,7 +62,8 @@ import { YesNoBoxWindow } from './yesNoBox.js';   // SOFTCAP3: the Master Skills
 import { masterSkillsActive, masterSkillsSwitchable, masterSkillsBlockReason, masterSkillsStatusText, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTERY_GROUP_NAMES, masterySlots, masteryCandidates, masteryChoiceRows, isMasteredSkill, careerGroupOf } from '../systems/masterSkills.js';   // SOFTCAP3/4
 import { pathOf, pathChoices, pathChoiceRows, pathAboutRows, pathPossible } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation row
 import { martialPathOf, martialChoices, martialChoiceRows, martialAboutRows, martialPossible } from '../systems/martialPaths.js';   // MARTIAL1: and the martial one
-import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
+import { doAct, actAskingText, actWaiting } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
+import { levelHealthPreview, settleRefusal, levelNowText, levelTakenText } from '../systems/levelUpAct.js';   // online the server takes the level: the health it lands at shown first
 import { liveRaceTemplate, liveRaceName } from '../systems/vampirism.js';   // DISC10-D V5: the live race the sheet names
 /** AUDIT LIVED1 Q: the sheet's due column online - "in 359 days" / "due now"; null offline, where DFU's date stands. */
 const loanDueShort = (due) => { const s = ownTimeLeftShort(due); return s == null ? null : s === 'now' ? 'due now' : `in ${s}`; };
@@ -103,6 +104,13 @@ export const charSheetArtLoaded = () => !!_art;
 // would be this comment's own warning happening again one file over.
 export { carriedWeight };
 
+/** The font-less escape's spend on a rollout: the pool left goes lowest first and never past 100 (systems/statSpread.js
+ *  lowestSpread), and what no attribute can take is dropped, as the screens drop it. @param {any} rollout */
+function spendLowest(rollout) {
+  addSpread(rollout.working, lowestSpread(rollout.working, rollout.pool));
+  rollout.pool = 0;
+}
+
 export class LevelUpScreen {
   /**
    * LV2: `fanfare` is the third argument and it is a QUESTION ABOUT
@@ -142,6 +150,75 @@ export class LevelUpScreen {
     this.cursor = 0;
     this.done = false;
     this._rolls = rolls;
+    // Online the server takes the level: the screen shows the health it adds (healthGain), and the confirm asks
+    this.online = entity._online === true;
+    this.asking = null;
+    this.actRefusal = null;
+    // the level the screen is for and the health it starts from: a level taken under it is shown, never asked again
+    this.fromLevel = entity.level ?? 1;
+    this.fromHealth = entity.maxHealth ?? 0;
+    /** @type {string | null} the realm's late answer, shown until the next press closes the screen */
+    this.result = null;
+    /** @type {{ from: number, to: number, health: number } | null} the level that answer took, and its health */
+    this.took = null;
+    /** @type {(() => void) | null} a window drawn over the screen, told when the realm answers late */
+    this.changed = null;
+  }
+
+  /** Online, an act waits on the realm: this screen's, or one whose answer has not come since it timed out. Ascend
+   *  stands down meanwhile. */
+  get waiting() { return !!this.asking || (this.online && this.result == null && actWaiting()); }
+
+  /** The realm took this screen's level: the screen shows `text`, the level and the health it added, and the next
+   *  press closes it. @param {string} text */
+  _took(text) {
+    const e = this.entity;
+    this.actRefusal = null;
+    this.result = text;
+    this.took = this.oghma ? null : { from: this.fromLevel, to: e.level ?? 1, health: (e.maxHealth ?? 0) - this.fromHealth };
+  }
+
+  /** Online: what the level adds to the maximum health as it lands, with the Endurance the points place now
+   *  (levelUpAct.js levelHealthPreview); null for the book, which adds none. */
+  get healthGain() {
+    const e = this.entity;
+    return this.online && !this.oghma && !this.done && e.career ? levelHealthPreview(e, spreadOf(this.base, this.working)).gain : null;
+  }
+
+  /** Online: the spread asked of the server as the act, the screen held until it answers. On the yes it closes; a
+   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). Escape
+   *  leaves while the realm answers or after a refusal, so a realm that does not answer never holds the player here.
+   *  An answer that comes late is shown here while the screen stands, else said on the HUD's line, and the latch is
+   *  worked out from it either way. */
+  _ask() {
+    if (this.asking) return;
+    const e = this.entity;
+    if (!this.oghma && (e.level ?? 1) !== this.fromLevel) { this._took(levelNowText(e)); return; }
+    this.actRefusal = null;
+    const onLate = (/** @type {{ ok: boolean, text: string }} */ out) => {
+      // a yes's rule let the latches go; a refusal's are worked out here
+      const owed = out.ok || settleRefusal(e, this.oghma);
+      if (this.done) return false;
+      if (out.ok) this._took(out.text);
+      else if (owed) this.actRefusal = out.text;
+      else this.done = true;
+      this.changed?.();
+      return !this.done;
+    };
+    const s = spreadOf(this.base, this.working);
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }, { shown: () => !this.done, onLate })
+      .then((r) => {
+        if (r.ok || !settleRefusal(e, this.oghma)) this.done = true;
+        else if (!this.done) this.actRefusal = r.text;
+      })
+      .catch((err) => console.warn('[realm] the level act could not be settled', err))
+      .finally(() => { this.asking = null; });
+  }
+
+  /** The font-less escape (scenes/dungeonContext.js): the pool spent lowest first, then the screen's own confirm. */
+  spendRemainingHeadless() {
+    spendLowest(this);
+    this.input('confirm');
   }
 
   /** DaggerfallStats.IsAllMax over the working stats - the same law
@@ -149,6 +226,9 @@ export class LevelUpScreen {
   allMax() { return allStatsMax(this.working); }
 
   input(action) {
+    if (this.result != null) { if (action === 'confirm' || action === 'back') this.done = true; return; }   // the realm's late answer, until a press
+    if (action === 'back' && (this.asking || this.actRefusal)) { this.done = true; return; }   // the level stays owed until the answer says otherwise
+    if (this.asking || (this.online && this.done)) return;   // online: the act is asked, or answered
     const key = STAT_KEYS_ORDER[this.cursor];
     if (action === 'up') this.cursor = (this.cursor + 7) % 8;
     else if (action === 'down') this.cursor = (this.cursor + 1) % 8;
@@ -176,6 +256,7 @@ export class LevelUpScreen {
     // same branch: it writes the working stats home and drops the
     // pool, because there is nowhere left to put it.
     else if (action === 'confirm' && (this.pool === 0 || this.allMax())) {
+      if (this.online) { this._ask(); return; }
       // applyLevelUp rolls HP; our pre-rolled pool distributes here -
       // the distribute hook writes the hand-built stats.
       applyLevelUp(this.entity, (stats) => Object.assign(stats, this.working), this._rolls, this._rolledPool);
@@ -189,7 +270,8 @@ export class LevelUpScreen {
     const gold = [0.85, 0.72, 0.35, 1], white = [0.9, 0.9, 0.85, 1], hot = [1, 0.95, 0.6, 1], dim = [0.5, 0.5, 0.45, 1];
     // The oghma arm raises no level, so it has no pendingLevel to show
     // (DFU's sheet prints the level it already has).
-    const t = `LEVEL ${this.entity.pendingLevel ?? this.entity.level}!  POOL: ${this.pool}`;
+    const t = this.took ? `LEVEL ${this.took.to}!  POOL: ${this.pool}  HEALTH +${this.took.health}`
+      : `LEVEL ${this.entity.pendingLevel ?? this.entity.level}!  POOL: ${this.pool}${this.healthGain != null ? `  HEALTH +${this.healthGain}` : ''}`;
     drawText(renderer, font, t, (W - measureText(font.fnt, t) * s) / 2, 24 * s, s, gold);
     STAT_KEYS_ORDER.forEach((k, i) => drawText(renderer, font,
       `${i === this.cursor ? '> ' : '  '}${k.slice(0, 3).toUpperCase()}  ${this.working[k]}`,
@@ -199,6 +281,8 @@ export class LevelUpScreen {
     // instruction this screen will never honour (LV1's audit).
     drawText(renderer, font, this.allMax() ? 'every attribute is at its maximum   ENTER to continue'
       : '+/- assign   ENTER when pool 0', 40 * s, (56 + 10 * 12) * s, s, dim);
+    const said = this.asking ? actAskingText() : this.result ?? this.actRefusal;
+    if (said) drawText(renderer, font, said, 40 * s, (56 + 11 * 12) * s, s, hot);
   }
 }
 
@@ -305,7 +389,7 @@ export const NO_AFFILIATIONS_TEXT_ID = 19;
 export function levelProgressPercent(entity) {
   if (atLevelCap(entity)) return 100;   // LEVEL-45 (systems/levelCap.js): no next level - the box reads it whole
   if (usesVirtueLeveling(entity)) return Math.trunc((levelBarProgress(entity) * 100) / LEVELUP_TOTAL);
-  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, entity.currentLevelUpSkillSum ?? 0) * 100);   // LEVEL-45: the online law's bar (systems/levelClimb.js)
+  if (entity?._online === true) return Math.trunc(onlineLevelFraction(entity.startingLevelUpSkillSum ?? 0, heldSum(entity) ?? 0) * 100);   // online the bar is the shared climb's (systems/levelClimb.js)
   const current = Math.fround(((entity?.currentLevelUpSkillSum ?? 0)
     - (entity?.startingLevelUpSkillSum ?? 0) + 28) / LEVELUP_SKILL_SUM_PER_LEVEL);
   return Math.trunc((current % 1) * 100);
@@ -392,6 +476,10 @@ export class CharSheet {
     this.base = null;       // StatsRollout.StartingStats
     this.working = null;    // StatsRollout.WorkingStats
     this.cursor = 0;        // StatsRollout.selectedStat
+    this.asking = null;     // online: the close's level act while the server answers
+    this.previewing = false;    // online: the rollout shows the level and health that act asks for (preview)
+    this.fromLevel = entity?.level ?? 1;   // online: the level the rollout is for, and the health it starts from
+    this.fromHealth = entity?.maxHealth ?? 0;
     this._rolls = rolls;
     this._mountStatsRollout(rolls);
     refreshPaperDoll(entity);     // compose fresh on open, as the inventory does
@@ -439,11 +527,26 @@ export class CharSheet {
     this.base = { ...e.stats };
     this.working = { ...e.stats };
     this.cursor = 0;
+    // Online the server takes the level, its health and the points together, at the close: the sheet shows the level
+    // and health the close asks for, and commits nothing now (DFU and the offline sheet take them here)
+    if (e._online === true) {
+      this.previewing = !this.oghma && !!e.career;
+      // a level taken under the rollout is shown at the close, never asked again with these points
+      this.fromLevel = e.level ?? 1;
+      this.fromHealth = e.maxHealth ?? 0;
+      return;
+    }
     applyLevelUp(e, () => {}, rolls, this.pool);
   }
 
+  /** Online, while the rollout is up: the level its close asks for and the maximum health that lands at, with the
+   *  Endurance the points place now (levelUpAct.js levelHealthPreview). */
+  get preview() {
+    return this.previewing && this.leveling ? levelHealthPreview(this.entity, spreadOf(this.base, this.working)) : null;
+  }
+
   /** DaggerfallStats.IsAllMax (:85-97) over the working stats - the
-   *  shared law (ui/chargen.js), not a second copy of it. */
+   *  shared law (systems/statSpread.js), not a second copy of it. */
   _workingAllMax() {
     return allStatsMax(this.working);
   }
@@ -454,12 +557,13 @@ export class CharSheet {
    *  the sheet is what CLEARS the recently-raised highlights - which
    *  is why a level-up close leaves them standing for the next visit.
    *  Answers whether the window may close. */
-  _checkIfDoneLeveling() {
+  _checkIfDoneLeveling(next = null) {
     if (this.leveling) {
       if (this.pool > 0 && !this._workingAllMax()) {
         this.child = new ActionTextBox([mustDistributeBonusPointsText()]);
         return false;
       }
+      if (this.entity?._online === true) { this._askLevel(next); return false; }
       this.leveling = false;
       Object.assign(this.entity.stats, this.working);   // PlayerEntity.Stats = statsRollout.WorkingStats (:448)
       refreshOnlineLayer(this.entity, { keepHealth: true });   // AUDIT LEVEL-EVEN L2-2: the rollout's Endurance reaches the online floor now
@@ -467,6 +571,58 @@ export class CharSheet {
     }
     if (this.entity) resetSkillsRecentlyRaised(this.entity);
     return true;
+  }
+
+  /** Online, the close's act: the rollout's spread asked of the server, and `next` (the close, or the crossing to the
+   *  pack) on its yes. A refusal is said in a box and ends the rollout, so the sheet closes as any sheet does; a level
+   *  still owed keeps its latch, and the next opening offers it again. A sheet left while the realm answers (Escape)
+   *  hears the answer on the HUD's line, and no box covers a window opened since. An answer that comes late takes
+   *  the place of the box that said the realm had not answered. */
+  _askLevel(next) {
+    if (this.asking) return;
+    const e = this.entity;
+    if (!this.oghma && (e.level ?? 1) !== this.fromLevel) {
+      this.leveling = false;
+      this.previewing = false;
+      this.child = new ActionTextBox(this._tookRows(levelNowText(e)));
+      return;
+    }
+    this.notice = actAskingText(); this.noticeOk = true;
+    const shown = () => !this.done && !this.child;
+    /** @type {any} the box this ask put up */
+    let box = null;
+    const onLate = (/** @type {{ ok: boolean, text: string }} */ out) => {
+      if (!out.ok) settleRefusal(e, this.oghma);
+      if (this.done || (this.child != null && this.child !== box)) return false;
+      this.child = new ActionTextBox(out.ok ? this._tookRows(out.text) : [out.text]);
+      return true;
+    };
+    const s = spreadOf(this.base, this.working);
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }, { shown, onLate })
+      .then((r) => {
+        this.notice = null;
+        this.leveling = false;
+        this.previewing = false;
+        if (r.ok) { if (!this.done) next?.(); return; }
+        settleRefusal(e, this.oghma);
+        if (shown()) this.child = box = new ActionTextBox([r.text]);
+      })
+      .catch((err) => console.warn('[realm] the level act could not be settled', err))
+      .finally(() => { this.asking = null; });
+  }
+
+  /** A box's rows for a level the realm took: `text`, then the level and the health it added. @param {string} text */
+  _tookRows(text) {
+    const e = this.entity;
+    return this.oghma ? [text] : [text, levelTakenText(this.fromLevel, e.level ?? 1, (e.maxHealth ?? 0) - this.fromHealth)];
+  }
+
+  /** The font-less escape (scenes/dungeonContext.js): the rollout's pool spent lowest first, then the sheet's own
+   *  close. */
+  spendRemainingHeadless() {
+    if (!this.leveling) return;
+    spendLowest(this);
+    this.input('confirm');
   }
 
   /** The pushed window's lifetime: a finished child pops, revealing
@@ -546,6 +702,7 @@ export class CharSheet {
   input(action, e = null) {
     // A pushed window owns the keyboard until it closes.
     if (this.child) { this.child.input?.(action, e); this._stepChild(); return; }
+    if (this.asking) { if (action === 'back' || action === 'Escape') this.done = true; return; }   // online, the close's act is asked: Escape leaves, and the answer lands all the same
     this.notice = null; this.noticeOk = false;
     // CM4: the four residual buttons' DaggerfallShortcut bindings
     // (CharacterSheetName N, CharacterSheetLevel V, CharacterSheetHealth,
@@ -590,9 +747,8 @@ export class CharSheet {
     // is the same law the enhanced sheet takes (ui/charSheetDoor.js).
     // The hook is the sheet's own Items button; no hook, no key.
     if (bound('Inventory') && this.hooks?.inventory) {
-      if (!this._checkIfDoneLeveling()) return;   // the same gate the exit takes: no leaving with points owed
-      this.done = true;
-      this.hooks.inventory();
+      const cross = () => { this.done = true; this.hooks.inventory(); };
+      if (this._checkIfDoneLeveling(cross)) cross();   // the same gate the exit takes: no leaving with points owed
       return;
     }
     if (action === 'confirm' || action === 'back' || action === 'sheet'
@@ -600,7 +756,7 @@ export class CharSheet {
       // CancelWindow / the toggle key / the exit button all run the
       // same gate (:241, :259, :944) - the sheet does not close while
       // bonus points are owed.
-      if (this._checkIfDoneLeveling()) this.done = true;
+      if (this._checkIfDoneLeveling(() => { this.done = true; })) this.done = true;
     }
   }
 
@@ -614,6 +770,7 @@ export class CharSheet {
       this._stepChild();
       return true;
     }
+    if (this.asking) return true;   // online, the close's act is asked: the sheet's buttons wait for its answer
     // AUDIT 63 F35 (review): THE SKILLS DIALOG EATS THE CLICK.
     // ShowSkillsDialog's box is `messageBox.ClickAnywhereToClose = true`
     // (DaggerfallCharacterSheetWindow.cs:323), and DaggerfallMessageBox's
@@ -697,7 +854,7 @@ export class CharSheet {
     }
     if (inRect(R.exit, vx, vy)) {
       audio.playOneShot(SOUND.ButtonClick, 1);   // ExitButton_OnMouseClick :943
-      if (this._checkIfDoneLeveling()) this.done = true;
+      if (this._checkIfDoneLeveling(() => { this.done = true; })) this.done = true;
       return true;
     }
     const skills = [R.primarySkills, R.majorSkills, R.minorSkills, R.miscSkills];
@@ -757,7 +914,7 @@ export class CharSheet {
     label(e.name ?? '', 41, 4);
     label(processGrammar(liveRaceName(e) || 'Breton'), 41, 14);   // DISC10-D V5: PlayerEntity.RaceTemplate.Name (DaggerfallCharacterSheetWindow.cs:398) - the compound race; L10N3g: through the grammar there, so a translation's {male/female} race word takes the hero's gender
     label(e.career?.name ?? '', 46, 24);
-    label(e.level ?? 1, 45, 34);
+    label(this.preview?.level ?? e.level ?? 1, 45, 34);
     // DaggerfallCharacterSheetWindow.cs:401 is
     // `goldLabel.Text = PlayerEntity.GetGoldAmount().ToString()`, and
     // GetGoldAmount (PlayerEntity.cs:1313-1316) is goldPieces PLUS
@@ -765,7 +922,7 @@ export class CharSheet {
     // under-reports a banked player by the whole letter.
     label(totalGoldAmount(e), 39, 44);
     label(`${Math.trunc((e.fatigue ?? maxFatigue(e)) / FATIGUE_MULTIPLIER)}/${Math.trunc(maxFatigue(e) / FATIGUE_MULTIPLIER)}`, 57, 54);
-    label(`${e.health}/${e.maxHealth}`, 52, 64);
+    label(`${e.health}/${this.preview?.maxHealth ?? e.maxHealth}`, 52, 64);
     label(`${Math.trunc(carriedWeight(e))}/${entityMaxEncumbrance(e)}`, 90, 74);   // DaggerfallCharacterSheetWindow.cs:404 reads PlayerEntity.MaxEncumbrance
     // AUDIT 26 F164: UpdatePlayerValues colours each stat label by the
     // live value against the PERMANENT one (:414-419) - drained below,
@@ -926,6 +1083,13 @@ export class CharSheet {
     return true;
   }
 
+  /** A realm act from one of the sheet's boxes: its line says it is asked, then its answer. Once the sheet has closed
+   *  the answer is said on the HUD's line instead. @param {any} e @param {string} k @param {any} a */
+  _act(e, k, a) {
+    this.notice = actAskingText(); this.noticeOk = true;
+    doAct(e, k, a, { shown: () => !this.done }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; });
+  }
+
   /** MARTIAL1 (bible/05-Combat/Martial-Specialisations.md section 3): the Martial row, classic face - the Specialisation
    *  row's own law. A path chosen: DFU's OK box says what it does. None yet: each open path is asked about in DFU's Yes/No
    *  box - chosen on Yes (given up only by SPEC-RESET); No, then W, offers the next (the plate stays behind the box, AUDIT
@@ -941,7 +1105,7 @@ export class CharSheet {
     const more = pool.length > 1 ? ['', t('martial.sheet.next', '{n, plural, one {# martial specialization is open. Choose No, then press W to see the next.} other {# martial specializations are open. Choose No, then press W to see the next.}}', { n: pool.length })] : [];
     this.child = new YesNoBoxWindow({
       rows: [...martialChoiceRows(e, p.id, { others: false }), ...more],
-      onYes: () => { doAct(e, 'martialPath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+      onYes: () => this._act(e, 'martialPath', { id: p.id }),
     });
   }
 
@@ -960,7 +1124,7 @@ export class CharSheet {
     const more = pool.length > 1 ? ['', t('schools.sheet.next', '{n, plural, one {# specialization is open. Choose No, then press S to see the next.} other {# specializations are open. Choose No, then press S to see the next.}}', { n: pool.length })] : [];
     this.child = new YesNoBoxWindow({
       rows: [...pathChoiceRows(e, p.id, { others: false }), ...more],
-      onYes: () => { doAct(e, 'arcanePath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+      onYes: () => this._act(e, 'arcanePath', { id: p.id }),
     });
   }
 
@@ -989,7 +1153,7 @@ export class CharSheet {
       const more = pool.length > 1 ? ['', `${pool.length} skills are ready. Choose No, then press M to see the next.`] : [];   // SOFTCAP6
       this.child = new YesNoBoxWindow({
         rows: [...masteryChoiceRows(e, id, SKILL_NAMES), ...more],
-        onYes: () => { doAct(e, 'master', { id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+        onYes: () => this._act(e, 'master', { id }),
       });
       return;
     }
@@ -1017,8 +1181,8 @@ export class CharSheet {
     const e = this.entity, W = canvas.width, H = canvas.height;
     renderer.drawScreenQuad(null, { x: 0, y: 0, w: W, h: H }, undefined, [0.04, 0.03, 0.02, 0.92]);
     const gold = [0.85, 0.72, 0.35, 1], white = [0.9, 0.9, 0.85, 1], dim = [0.6, 0.6, 0.55, 1];
-    drawText(renderer, font, `${e.name ?? '?'}  ${e.career?.name ?? ''}  LVL ${e.level}`, 20 * s, 16 * s, s, gold);
-    drawText(renderer, font, `HP ${e.health}/${e.maxHealth}   MP ${e.magicka}/${e.maxMagicka}`, 20 * s, 30 * s, s, white);
+    drawText(renderer, font, `${e.name ?? '?'}  ${e.career?.name ?? ''}  LVL ${this.preview?.level ?? e.level}`, 20 * s, 16 * s, s, gold);
+    drawText(renderer, font, `HP ${e.health}/${this.preview?.maxHealth ?? e.maxHealth}   MP ${e.magicka}/${e.maxMagicka}`, 20 * s, 30 * s, s, white);
     // The art-less sheet still LEVELS - it has to, because the close
     // gate refuses while points are owed and a player who cannot see
     // the pool cannot spend it.

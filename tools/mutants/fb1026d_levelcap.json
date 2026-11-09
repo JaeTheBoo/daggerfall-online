@@ -102,8 +102,8 @@
   {
     "name": "LEVEL-45-sum-check-holds-the-latch",
     "file": "src/systems/advancement.js",
-    "old": "  releaseCapLatch(entity);\n  const calculated =",
-    "new": "  const calculated =",
+    "old": "  releaseCapLatch(entity);\n  const calculated = earnedLevel(entity);",
+    "new": "  const calculated = earnedLevel(entity);",
     "tests": [
       "test/systems/fb1026d_levelcap.test.js"
     ],

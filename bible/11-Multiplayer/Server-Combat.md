@@ -238,8 +238,23 @@ thread and answers `{ t: 'id', id, ok }`: the id the seat answers to now, and `o
 on hunting the same seat, and the next frame names the new id in `g`. A kill names its killer's current id in `v`, as
 the foe holds the seat, not its id. A malformed id closes the socket with 4002.
 
+A seat named nobody runs no kill of this player's as its own. So the page asks the relay for its pass again, a `gp`
+frame (`src/scenes/gsPassAsk.js`), when the server names the seat nobody after a hello or an `id` frame that carried a
+pass, and when its pass has `GS_PASS_RENEW_S` (an hour) or less to run. The session asks only a relay at
+`GP_RELAY_MIN` or later (`askGsPass`), as an older one closes the socket on a `gp`. The relay seals a fresh pass for
+the account, character, room and id the socket's hello proved (`gsPassAgain`). It answers `{ t: 'gp', gp }` on that
+socket alone, at most once in `GS_PASS_ASK_MS` (30 s), and counts an ask inside that wait as junk, as a page never
+sends one.
+
+The session's `gp` handler keeps the new pass, and the shadow host sends it up in an `id` frame. The page waits
+`GS_PASS_ASK_MS` and `PASS_ASK_SLACK_MS` (2 s) after an ask, twice as long after each next one, up to
+`PASS_ASK_MAX_MS` (10 minutes), until the server names the seat. The server reads the new pass as it reads any: a
+run-out or forged one still names nobody.
+
 The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
-token marks it spent there, so a reconnect gets a fresh token and is never refused its own.
+token marks it spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
+token lets the room go, and the host mints again after `RETRY_MS` or the minter's own hold (`coolMs`), the longer,
+and up to half as long again, so pages that failed together do not ask together. It says the failure once a streak.
 
 ## A respawn
 
@@ -654,33 +669,33 @@ spells come from it. A seat with no record has no spells, so it casts nothing on
 **The book.** `recordStats` restores a record with it (`restorePlayer`), then holds the book the server casts from
 (`game-server/src/spellBook.js` `heldBook`):
 
-- A spell that does what a known spell does stands as the record keeps it. A known spell is one of SPELLS.STD's or
-  a mod's, or a ready-made one: Resurrection, Shared Cartography, a path's signature spell or Balyna's Healing
-  Touch.
+- A spell that does what its record or a known spell does is that spell's copy: its fields, with the record's name,
+  icon and marks where a book may hold them, and no price or mark of its own. A known spell is one of SPELLS.STD's
+  or a mod's, a ready-made one (Resurrection, Shared Cartography, a path's signature spell or Balyna's Healing
+  Touch), or one of the nine a newborn's book starts with. A spell no shop sells stands only as the live curse's.
 - A record's spell that names a path's signature (its `path` and `index`) is the save's word. It is the known
   spell it does for the record: its own path's signature first, else one that is no path's, else the record's
   with no path's mark. So a mark on a stock spell calls no path's rider.
-- Any other is a made spell, held to the spell maker's limits. It may hold one to three effects the maker offers.
-  Each number goes to at most its spinner's most (`spinnerRange`), and to no less than 0. Its range and element
-  must be ones its effects allow. It keeps its name, its icon and its record's key (`bookKey`).
+- Any other is a made spell, held to the spell maker's limits in the maker's own shape. It may hold one to three
+  effects the maker offers. Each number goes to at most its spinner's most (`spinnerRange`), and to no less than 0.
+  Its range and element must be ones its effects allow, and any stands where they share none. It keeps its name,
+  its icon and its record's key (`bookKey`).
 - A spell that is no spell is dropped: it has no range or element, or its effects are not a list of whole effects
   with at least one real one. So is a made one the maker could not make. The record reader logs how many it dropped
-  and held.
+  and held. The book holds 1,024 spells at most. No entry's shape makes the read throw.
 
 **A player's cast.** At each release the client sends a `cast` frame: the cast's number, the spell's place in the
 book, its key, the eye and the aim. The key (`spellKey`) is a hash of what the spell does: its range, its element
 and its effects. `RoomSpells.cast` finds it in the record's book at its place, or else by its key (`bookSpell`), so
 a book that changed since its save still finds it.
 
-**A spell past the record.** A spell bought or made since the record was saved is not in its book. So the frame
-carries its spell too (`carriedPart`): `s`, a stock spell's index, or `m`, a made spell's numbers. The server takes
-it only for a seat with a record, and only when the book holds no spell with the key. A stock one must be the
-spell at that index with that key, and one the shops sell (`soldInShops`), never one of the game's own `!` spells.
-
-**A made spell carried.** A made one must make that key. It is the spell the shops sell that does what it does, else
-it is held as the book holds a made spell (`carriedSpell`). So one that does what a `!` spell does is held to the
-maker's limits, and refused where the maker could not make it, as for Lycanthropy and Blood Leech. The server logs
-the first cast past the record and counts each one in the seat's leave line. The server refuses a cast:
+**A spell past the record.** The seat casts only its record's book. The realm keeps the book (`Server-Character.md`),
+and the seat reads it at each hello, so a spell bought or made in a town is there at the next room. A curse caught in
+a room is the one way a spell joins the book there. So the frame carries its spell too (`carriedPart`): `s`, a stock
+spell's index, or `m`, a made spell's numbers. The seat takes only `m` that makes the key and does what a stock spell
+some curse grants does, one the shops sell (`carriedSpell`), for a seat with a record whose book holds no spell with
+the key. It casts that stock spell. The server logs the first cast past the record and counts each one in the seat's
+leave line. The server refuses a cast:
 
 - **not in the book**: the book holds no spell with that key and the frame carries none the server takes, or there
   is no record.
@@ -689,9 +704,9 @@ the first cast past the record and counts each one in the seat's leave line. The
 - **past reach**: a touch that meets no foe.
 
 **A path's own spell.** Two paths' signature spells can do the same: Aegis Bolt and Chain Lightning, and Rift Lance,
-Shadow Bolt, Dawnbolt and Siphon Life. A carried one is the caster's own path's, else a known spell that is no
-path's, else it is held as made, and so is a record's (The book, above). So a signature spell keeps its path,
-and only its caster's path's rider answers it.
+Shadow Bolt, Dawnbolt and Siphon Life. A record's one is the caster's own path's, else a known spell that is no
+path's, else the record's with no path's mark (The book, above). So a signature spell keeps its path, and only its
+caster's path's rider answers it.
 
 **The cost.** A cast's cost is `calculateCastCost` at the online prices, from the seat's sheet. It comes off the
 seat's magicka count (A seat's vitals), which refuses nothing: the client fills its pool in ways the server cannot
@@ -1231,8 +1246,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A seat's shot clocks | None: one player | Kept by account and character for `SHOT_MEMORY_MS`, at most `SHOT_MEMORY_MOST` a room. |
 | A player's spell on a foe | `EntityEffectManager.cs` `CastReadySpell` and `AssignBundle`, `FormulaHelper.SavingThrow` | Kept, rolled on the server on its own foe through the client's `applySpell`, from the record's book. |
 | A seat with no record | None: every DFU player has its own spellbook | **Departure.** It casts nothing on the server. |
-| The record's book | `PlayerEntity.SpellbookSpells`, written only by the game itself | **Departure.** A known spell stands; any other is held to the spell maker's limits or dropped, and a spell that is no spell is dropped. |
-| A spell past the record | None: DFU's book is live | **Departure.** The `cast` frame carries a spell the record's book lacks, held as the book would hold it, logged and counted. A stock one stands only if the shops sell it, and a path's signature keeps its caster's path. |
+| The record's book | `PlayerEntity.SpellbookSpells`, written only by the game itself | **Departure.** A known spell stands as its copy; any other is held to the spell maker's limits or dropped, and a spell that is no spell is dropped. |
+| A spell past the record | None: DFU's book is live | **Departure.** The seat casts its record's book, read at each hello. Of a spell a `cast` frame carries, it takes only a curse's stock spell the shops sell, logged and counted. |
 | The caster's own power | `FormulaHelper` on the player's own entity | Kept: the record's sheet is its player's own on the online lane (`ownPowers`). Its spells, blows and arrows take the gear, the paths and the skills past 100 its client gives. **Departure.** A power that keeps memory in its module, or reads the account's state, is the client's alone. |
 | A Transfer's caster half and a path's rider | `TransferEffect` heals its caster at once | Kept, on the server's foe. **Departure.** What either gives its caster reaches the player in a `gain` frame, which the client lands. |
 | The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
@@ -1279,7 +1294,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/seatPass.js` - `seatPassOf`, the reader of the relay's pass under `GS_PASS_KEY`, and the set of
   spent tokens.
 - `src/net/gsPass.js` - the relay's pass: `sealGsPass` on the relay, `openGsPass` on the game server, `gsPassOf` on
-  the page.
+  the page, and `gsPassExpiry`, when the page's own pass runs out.
+- `src/scenes/gsPassAsk.js` - `createGsPassAsk`: when the page asks the relay for its pass again, and how long it
+  waits between asks: none before a pass went up.
 - `game-server/src/allyBlows.js` - `AllyBlows`: a companion's blow judged, its stand-in built and its blow rolled
   and landed as the seat's; `recordCompanions`, the companions a record holds; `allySwingS`, a species' swing.
 - `game-server/src/itemSpells.js` - `strikeCtx`, the door a weapon's strike spell lands through; `usedItem`, the
@@ -1304,8 +1321,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   foe's aimed at its seat, and an area's burst.
 - `game-server/src/magicFiles.js` - `magicFiles`: SPELLS.STD and MAGIC.DEF once a thread, through the client's
   `loadMagicRegistries`, from the folder it is handed.
-- `game-server/src/spellBook.js` - `heldBook`, the book the server casts from, a signature spell held to its path;
-  `carriedSpell`, a spell a cast carries, never one the shops never sell; `bookKey`, the key a held spell keeps.
+- `game-server/src/spellBook.js` - `heldBook`, the book the server casts from, each entry clean and a signature spell
+  held to its path; `storedBook`, the book a boot answers; `carriedSpell`, a curse's stock spell a cast carries;
+  `bookKey`, the key a held spell keeps.
 - `game-server/src/bucket.js` - `take`, the token bucket a seat's blows, shots and casts are paced by.
 - `game-server/src/loot.js` - `RoomLoot`: the room's marks, the terms, the base, each seat's bonus, the claims, the
   ledger, the rate and the four checks, the words, a fault in them, the grant feed, a pile's new terms and what a
@@ -1400,7 +1418,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   client host, and a gift told to the server.
 - `tools/mutants/gsvitals.json` - the mutants the vitals and guards tests kill.
 - `server/src/gsDungeons.js` - the relay's half: the rooms the server builds, a layout blow, a frame and a memory
-  without the layout or the server's loot, and the welcome's `gs` and its pass, `gp` (`gsPassFor`).
+  without the layout or the server's loot, and the welcome's `gs` and its pass, `gp` (`gsPassFor`), sealed again on
+  a page's ask (`gsPassAgain`).
 - `src/world/dungeonSizeDraw.js` - `onlineSizeOfId`, the online size's draw, which the client and the relay share.
 - `src/net/gsAddress.js` - `gsAddressOf`, the address check the relay, the session and the page share.
 - `src/scenes/dungeonContext.js` - `servedFoeBlow`, the door a `harm` frame lands through, a spell's with its own
@@ -1442,7 +1461,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   copy's scale, a frame while dead, and a lethal served blow through the player's door.
 - `test/server/gameserver_relayid.test.js` - a renewed relay id in the seat, in `g` and in `v`, over a socket and on a
   room worker; each refused change; the client's `id` frame. With the relay's key: a hello's id only on its pass, and
-  each pass refused; an id another seat holds; a renewal's pass and its answer; a token spent once.
+  each pass refused; an id another seat holds; a renewal's pass and its answer; a token spent once. A seat a run-out
+  pass left unnamed, named by the relay's fresh one, and a run-out, forged or stretched one refused. The page's asks
+  and their waits, none before a pass went up, the new pass sent up, a realm character's pass, and a failed mint
+  tried again.
 - `test/net/gspass.test.js` - a pass sealed and opened, each field that refuses it, a forged one, the key's form,
   and the spent tokens' bound.
 - `test/server/gameserver_hello.test.js` - a hello welcomed, refused or replacing an older seat; a token for a
@@ -1462,7 +1484,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   the memory and the rooms that keep their seat; the rooms' keys; a walk of MAPS.BSA, where each room the relay
   leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
   word and the page's, and an address it refuses; a page without `?gs=` end to end; the beta's and live's
-  configs, and `GS_FOES=1` alone setting the switch.
+  configs, and `GS_FOES=1` alone setting the switch. A page's ask for its pass again: answered once in the wait
+  with a fresh day for its own id, an ask inside the wait counted as junk, none with no key, the session keeping it,
+  and no ask to a relay older than `GP_RELAY_MIN`.
 - `test/server/gameserver_rest.test.js` - an ask that stands an encounter in the stream; the server's own spot,
   never the asker's; the expansion's table and species; the species the server rolls at the asker's level; the fires
   it wards; the hunt and its `harm`; each refusal and the wire's bounds; no ask before the layout; an account's cap;
@@ -1494,13 +1518,14 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   miss and its area; the room's cap of missiles, measured; a served foe's missile drawn, and a released missile
   with the server live and off.
 - `test/server/gameserver_spellguard.test.js` - the book held and a spell that is no spell dropped; a forged spell's
-  cast; a frame that throws; a room worker with such a record; a spell past the record; the frames' bounds; the
+  cast; a copy's own price and the unsold records; a made spell whose effects share no range, cast; a frame that
+  throws; a room worker with such a record; the seat's book and a curse's carried spell; the frames' bounds; the
   caster's own power against its client's; the eye past a wall; a Transfer's `gain`; a reflection sent and landed
   once, from a source the server sees; each round's caster and a drain's kill; a touch on another's body; a
   pacified foe's target, and the game files' folder.
 - `test/server/gameserver_ownpowers.test.js` - a record's spells, blows and arrows against its client's, with its
   gear, two paths and skills past 100; the sky the client's alone; First Blood not served; the riders on the server
-  and the client's `gain`; a reflection's sources; a carried signature spell's path; and a served foe's puppet.
+  and the client's `gain`; a reflection's sources; a record's signature spell's path; and a served foe's puppet.
 - `test/server/spellRoom.mjs` - the walled room, the seat and the client's cast engine those two files share.
 - `test/server/gameserver_judge.test.js` - the Spell Reflection rolled at its chance, its verdict on the wire and
   in the client's chain, a saved one's end, a recast's chance, a worn item's chance and a rejoin; a flight that
@@ -1596,14 +1621,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   foe. So a power at an unaware foe, such as Silent Death or Cheap Shot, never rides a served melee blow.
 - **A missile on two bodies.** The `o` flag covers only a touch. A player's missile that meets a body the server
   does not run lands there on the client, and the server's copy flies on and can land on a server foe as well.
-- **Roleplay & Realism Items' spells.** Its spells 990 to 998 are not in the server's registry, so a carried one is
-  refused and a record's is held as a made spell, or dropped.
 - **A Transfer of an attribute.** A player's Transfer of an attribute heals the record's sheet on the server, not
   the player: no `gain` carries it.
 - **Mentoring.** A cast's level reads mentor mode (`castingLevel`), which no save keeps, so the server casts a
   mentoring player's spells at the record's own level.
-- **Made spells past the record.** A `cast` may carry any spell the maker could make, so a player can cast one it
-  has not bought. The server holds it to the maker's limits and logs it.
+- **A curse's spell caught in a room** is cast at its stock price there, not the curse's, until the seat's next
+  hello reads the book.
 - **What a served cast shows.** A spell the server lands on a foe shows no hit effect or damage number on the
   caster's screen. The foe's health comes in the stream.
 - **A touch past a party mate.** The server's touch pick reads only foes, so a player's touch at a party mate can

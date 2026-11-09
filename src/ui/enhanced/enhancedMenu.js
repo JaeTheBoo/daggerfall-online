@@ -126,10 +126,11 @@ import {
   sweepUnsent, realmLineageRemove,
 } from '../../systems/realmSaves.js';   // REALM P1.3: the Online door lists the realm's characters, the service's
 import { applyCustoms, customsLines, crossLeveling, LEVELING_CROSS_LINE } from '../../systems/realmCustoms.js';   // REALM P1.5: an offline character comes in once, through customs
+import { actWaiting, actAskingText } from '../../systems/realmActs.js';   // a mastery waiting on the realm's answer
 import { REALM_COPY_SAVE_NAME, realmCopyIds } from '../../systems/realmCopyMark.js';   // a copy of a realm character never comes in
 import { copyStrandedToOffline, hasStranded } from '../../systems/online/strandedCopy.js';   // STRANDED: a save set aside, back as an offline character
 import { strandedNotice } from './strandedNotice.js';   // STRANDED: and said on its tile
-import { bringOnlineButton } from './bringOnlineButton.js';
+import { bringOnlineButton, CUSTOMS_OPEN } from './bringOnlineButton.js';
 import { createRealmLine } from '../../systems/legacy/realmLine.js';   // HOUSE-WAITS (FIELD BUGS 2026-10-09f): the account's lines, read at the door
 import { loadFamily } from '../../systems/legacy/store.js';
 import { waitingHouses, spareFamilies, withoutLine, takeUpLine, houseWaitsTitle, houseWaitsLine, heirButtonLabel, newbornButtonLabel } from '../../systems/legacy/waitingHouses.js';
@@ -1372,7 +1373,7 @@ function paneOnline(body) {
   // asked once a visit - and a character is played from here and nowhere else.
   body.append(realmCard(who));
   if (!saves.length) {
-    body.append(empty(t('menu.saves.none', 'No saved games'), t('menu.online.noSaves', 'Each offline character can be brought online from here, once.')));
+    body.append(empty(t('menu.saves.none', 'No saved games'), CUSTOMS_OPEN ? t('menu.online.noSaves', 'Each offline character can be brought online from here, once.') : t('menu.online.closed', 'Offline characters cannot come online. Make a new online character instead.')));
     body.append(onlineSyncCard());   // UXB1-E: the rules can come home before a character goes out
     return;
   }
@@ -1380,7 +1381,8 @@ function paneOnline(body) {
   // character's own face on them - and the press is customs, not a boot: the realm settles its loans and caps what it
   // carries (systems/realmCustoms.js) on a copy, the service makes the realm character, and it appears above to play.
   // The offline character stays exactly what it was.
-  body.append(el('h4', null, t('menu.online.bringHeading', 'Bring an offline character in (once)')));
+  // while customs is closed the tiles stay, each button dead, and the line above them says so
+  body.append(CUSTOMS_OPEN ? el('h4', null, t('menu.online.bringHeading', 'Bring an offline character in (once)')) : el('p', 'meta', t('menu.online.closed', 'Offline characters cannot come online. Make a new online character instead.')));
   const realmCopies = realmCopyIds(saves);
   body.append(tileGrid(saves, (save) => {
     const button = bringOnlineButton(save, { realmCopy: realmCopies.has(save.characterId) });
@@ -1453,13 +1455,13 @@ function realmCard(who) {
           // HOUSE-LOSS (2026-09-29, Mac: "GarySoup lost his house and furniture"): a character brought in whose first save
           // never landed is UNDONE, never deleted - its delete took the home customs had carried, and it could never come
           // in again. The undo gives back its home, its guild place and its customs (realm.js undoRealm).
-          row.customs && save.unfinished ? { label: t('menu.realm.undo', 'Undo bringing in'), disabled: realmBusy, onClick: () => ask(t('menu.realm.undoAsk', 'Undo bringing {name} in?', { name: row.name }), t('menu.realm.undoBody', '{name} didn\u2019t finish coming online because its first save never arrived. Undo removes it and gives back its home and guild place, so you can bring the offline character online again. To finish instead, click Bring online on it below.', { name: row.name }), t('menu.realm.undoYes', 'Undo'), () => realmAct(() => realmUndo(realmIoNow(), row.id), () => [t('menu.realm.undone', '{name} is no longer online. Its home and guild place are back with the offline character. Bring it online again when you are ready.', { name: row.name })])) }
+          row.customs && save.unfinished ? { label: t('menu.realm.undo', 'Undo bringing in'), disabled: realmBusy, onClick: () => ask(t('menu.realm.undoAsk', 'Undo bringing {name} in?', { name: row.name }), (CUSTOMS_OPEN ? t('menu.realm.undoBody', '{name} didn\u2019t finish coming online because its first save never arrived. Undo removes it and gives back its home and guild place, so you can bring the offline character online again. To finish instead, click Bring online on it below.', { name: row.name }) : t('menu.realm.undoBodyClosed', '{name} didn\u2019t finish coming online because its first save never arrived. Undo removes it and gives its home and guild place back to the offline character.', { name: row.name })), t('menu.realm.undoYes', 'Undo'), () => realmAct(() => realmUndo(realmIoNow(), row.id), () => [CUSTOMS_OPEN ? t('menu.realm.undone', '{name} is no longer online. Its home and guild place are back with the offline character. Bring it online again when you are ready.', { name: row.name }) : t('menu.realm.undoneClosed', '{name} is no longer online. Its home and guild place are back with the offline character.', { name: row.name })])) }
             : { label: t('menu.realm.delete', 'Delete character'), disabled: realmBusy, onClick: () => ask(t('menu.realm.deleteAsk', 'Delete {name}?', { name: row.name }), t('menu.realm.deleteBody', 'Deleting an online character is permanent. Its Renown, professions, Stores, the homes it bought and its guild place are lost. Homes belong to your account, so your other characters lose them too. Any offline copy you made stays.'), t('menu.realm.deleteYes', 'Delete'), () => realmAct(() => realmDelete(realmIoNow(), row.id), () => [t('menu.realm.deleted', '{name} is gone from the realm.', { name: row.name })])) },
         ],
       }));
     }
     box.append(grid);
-  } else box.append(el('p', 'meta', t('menu.realm.none', 'No online characters yet. Make one, or bring one of yours in below.')));
+  } else box.append(el('p', 'meta', CUSTOMS_OPEN ? t('menu.realm.none', 'No online characters yet. Make one, or bring one of yours in below.') : t('menu.realm.noneClosed', 'No online characters yet. Make one.')));
   for (const card of waitingHouseCards()) box.append(card);
   const spare = spareFamiliesCard();
   if (spare) box.append(spare);
@@ -5343,6 +5345,10 @@ function statsAttributes(detail, m) {
 /** SKILLS: the three career groups open - the character's chosen
  *  shape - and Miscellaneous behind the sheet's own disclosure. */
 let _masterNote = null;   // SOFTCAP3: the switch's last answer, said under it until the page is left
+/** The skill whose Master the realm has not answered yet, and the page's lead as last drawn: while it stands, the
+ *  answer is the page's note, else the HUD's line. */
+let _masterAsking = null;
+let _masterPane = null;
 
 /** SOFTCAP3: THE MASTER SKILLS PANE - the state and the rules in words, always. ONLINE it is always on, so the pane
  *  only explains. OFFLINE it carries the switch: a refusal (inside a dungeon) is said, never a greyed button (the kit's
@@ -5361,7 +5367,8 @@ function statsMaster(detail, m) {
   const lead = !ms.on
     ? (ms.switchable ? t('pause.master.offClassic', 'Off \u2013 your skills stop at 100, as in the original game.') : t('pause.master.off', 'Off.'))
     : t('pause.master.on', 'Choose the skills that may climb past 100, up to 200. A choice is permanent.');
-  detail.append(el('div', 'px-master-lead', lead));
+  _masterPane = el('div', 'px-master-lead', lead);
+  detail.append(_masterPane);
   if (_masterNote) detail.append(el('div', 'px-master-note', _masterNote));
   // GROWTH2 (bible/10-UI/Growth.md section 5): the two specialisation cards (SCHOOLS1's, MARTIAL1's) moved to the Growth
   // tab's guide - every path, what opens it and what it does; one line and its door stand here
@@ -5388,8 +5395,17 @@ function statsMaster(detail, m) {
       const side = el('div', 'px-mside');
       if (sk.mastered) side.append(el('span', 'px-mtag gold', sk.value >= 200 ? t('pause.master.masteredFull', 'Mastered \u00b7 200') : t('pause.master.mastered', 'Mastered')));
       else if (sk.candidate) {
-        const b = el('button', 'act primary px-mbtn', t('pause.master.master', 'Master'));
-        b.onclick = () => askCard(sk.rows, () => { ms.master(sk.id).then((r) => { _masterNote = r.text; render(); }); });
+        const b = el('button', 'act primary px-mbtn', _masterAsking === sk.id ? actAskingText() : t('pause.master.master', 'Master'));
+        b.disabled = actWaiting();
+        b.onclick = () => {
+          if (actWaiting()) return;
+          askCard(sk.rows, () => {
+            const asked = ms.master(sk.id, { shown: () => _masterPane?.isConnected === true });
+            _masterAsking = sk.id;
+            render();
+            asked.then((r) => { if (_masterAsking === sk.id) _masterAsking = null; _masterNote = r.text; render(); });
+          });
+        };
         side.append(b);
       } else side.append(el('span', 'px-mtag', sk.why));
       const body = el('div', 'px-mbody');

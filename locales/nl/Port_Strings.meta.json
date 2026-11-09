@@ -1119,6 +1119,11 @@
   "tr": "651acf56c979",
   "by": "claude-in-session"
  },
+ "account.refusal.customsClosed": {
+  "en": "371953f523ec",
+  "tr": "a2e481d59ec5",
+  "by": "claude-in-session"
+ },
  "account.refusal.customsNeverOnline": {
   "en": "3b52be195adb",
   "tr": "7255042fcc8a",
@@ -2887,6 +2892,11 @@
  "account.refusal.tradeSpent": {
   "en": "428d20be4591",
   "tr": "48f0bc1cda9e",
+  "by": "claude-in-session"
+ },
+ "account.refusal.unbooted": {
+  "en": "f3d2893c6187",
+  "tr": "7db4abc60726",
   "by": "claude-in-session"
  },
  "account.refusal.unknown": {
@@ -7264,9 +7274,39 @@
   "tr": "0513cfa23871",
   "by": "claude-in-session"
  },
+ "levelup.crown.levelUpHealth": {
+  "en": "7f73604a8a51",
+  "tr": "4f3acf0c2c94",
+  "by": "claude-in-session"
+ },
  "levelup.progress.cap": {
   "en": "653a5c7ec4c8",
   "tr": "67a12cd6ddef",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.max": {
+  "en": "79922737aa2f",
+  "tr": "d31ec77ba0e1",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.pool": {
+  "en": "137f328fbe40",
+  "tr": "8c63d254a97c",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.spread": {
+  "en": "cacb48ea57ad",
+  "tr": "0b22505d2463",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.sums": {
+  "en": "167165cffaf9",
+  "tr": "b316fb723116",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.unspent": {
+  "en": "285f783b64c7",
+  "tr": "1fb21373c748",
   "by": "claude-in-session"
  },
  "lootBanner.honour.aura": {
@@ -8344,6 +8384,11 @@
   "tr": "54f854761474",
   "by": "claude-in-session"
  },
+ "menu.online.closed": {
+  "en": "371953f523ec",
+  "tr": "a2e481d59ec5",
+  "by": "claude-in-session"
+ },
  "menu.online.groundNote": {
   "en": "3e3556cb0512",
   "tr": "77de10a1ff76",
@@ -8382,6 +8427,11 @@
  "menu.online.noSaves": {
   "en": "49ccf5086e2f",
   "tr": "278ec0bb4b7c",
+  "by": "claude-in-session"
+ },
+ "menu.online.offlineOnly": {
+  "en": "c6330d0dddb8",
+  "tr": "fd4f7ffa21ef",
   "by": "claude-in-session"
  },
  "menu.online.realmCopyOffline": {
@@ -9109,6 +9159,11 @@
   "tr": "31dc29323342",
   "by": "claude-in-session"
  },
+ "menu.realm.noneClosed": {
+  "en": "70b7b3f1e530",
+  "tr": "770748b231aa",
+  "by": "claude-in-session"
+ },
  "menu.realm.play": {
   "en": "5d12bd53552c",
   "tr": "7d53e64ea5fc",
@@ -9174,6 +9229,11 @@
   "tr": "942fdb1b20e9",
   "by": "claude-in-session"
  },
+ "menu.realm.undoBodyClosed": {
+  "en": "77ba7fb5e336",
+  "tr": "395fd5d0cb72",
+  "by": "claude-in-session"
+ },
  "menu.realm.undoYes": {
   "en": "39fc72124884",
   "tr": "7066cd24d2ac",
@@ -9182,6 +9242,11 @@
  "menu.realm.undone": {
   "en": "59330dde370d",
   "tr": "74cf55a1550f",
+  "by": "claude-in-session"
+ },
+ "menu.realm.undoneClosed": {
+  "en": "1c296a36832d",
+  "tr": "ca1b7629c5d7",
   "by": "claude-in-session"
  },
  "menu.save.agoDays": {
@@ -12009,19 +12074,114 @@
   "tr": "a47d8efbcf4d",
   "by": "claude-in-session"
  },
+ "realm.act.asking": {
+  "en": "e2f9c946efcd",
+  "tr": "0cb54356c91d",
+  "by": "claude-in-session"
+ },
  "realm.act.away": {
   "en": "035049fe75d6",
   "tr": "a0b4e3483b96",
   "by": "claude-in-session"
  },
- "realm.act.done": {
-  "en": "e2bcda84facb",
-  "tr": "a4a527c2f651",
+ "realm.act.levelUp.class": {
+  "en": "f25a8bdb628f",
+  "tr": "f13a05c15e63",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.done": {
+  "en": "bbabf3ccf3df",
+  "tr": "e1fb4229423f",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.none": {
+  "en": "19d902230492",
+  "tr": "a6498bfaebbd",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.to": {
+  "en": "328772f6f256",
+  "tr": "38b8be5dbcf4",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.virtue": {
+  "en": "8eca280c9377",
+  "tr": "346b40edd6ec",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.done": {
+  "en": "63e3b4e557a4",
+  "tr": "e8be08f42069",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.none": {
+  "en": "a1959848ab87",
+  "tr": "b08f30d221d9",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.pack": {
+  "en": "cb8f8bbf2683",
+  "tr": "7475d636591f",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.read": {
+  "en": "b226aa7c26d3",
+  "tr": "ef8914ee6cc0",
+  "by": "claude-in-session"
+ },
+ "realm.act.one": {
+  "en": "a2a6e46d22fe",
+  "tr": "6e4d645a3421",
+  "by": "claude-in-session"
+ },
+ "realm.act.partly": {
+  "en": "9cc308ea0671",
+  "tr": "94c8788cc62d",
   "by": "claude-in-session"
  },
  "realm.act.refused": {
   "en": "f508e48d0bce",
   "tr": "67aa47eaa751",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellBookFull": {
+  "en": "d76d437b2cda",
+  "tr": "830b8ed95612",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellGold": {
+  "en": "653aa31b6f48",
+  "tr": "8444b153006f",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellIcon": {
+  "en": "4c7ebdc4a421",
+  "tr": "f4af0baaee28",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellMissing": {
+  "en": "21bda9535b63",
+  "tr": "58109a0c9f4e",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellName": {
+  "en": "74b59e1465cf",
+  "tr": "95a45b2bd888",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellNotSold": {
+  "en": "31e7d46d3ec6",
+  "tr": "1a22a2a2a400",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellUnmade": {
+  "en": "3323253c34e1",
+  "tr": "13533ee3261c",
+  "by": "claude-in-session"
+ },
+ "realm.act.waiting": {
+  "en": "29e29dbcdca8",
+  "tr": "3eb0fb5b8178",
   "by": "claude-in-session"
  },
  "realm.home.inLine": {
@@ -12032,6 +12192,11 @@
  "realm.home.inLinePlace": {
   "en": "3cea37ebc079",
   "tr": "3a7f66c80d17",
+  "by": "claude-in-session"
+ },
+ "realm.home.tabSave": {
+  "en": "09a49c8fee5e",
+  "tr": "ba74808e7dfc",
   "by": "claude-in-session"
  },
  "realm.private": {

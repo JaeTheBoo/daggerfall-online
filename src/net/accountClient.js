@@ -822,6 +822,8 @@ const REFUSAL_WORDS = {
   'no-realm-character': () => t('account.refusal.noRealmCharacter', 'That online character is not on this account.'),
   lease: () => t('account.refusal.lease', 'This character is now being played in another tab or on another device.'),
   seq: () => t('account.refusal.seq', 'This character was saved from somewhere else in the meantime. Rejoin to carry on.'),
+  // the character's home: a record its judge could not read, even with the page's own fields left out
+  unbooted: () => t('account.refusal.unbooted', 'The realm cannot read this character\'s record, so you cannot play it. Ask the developers on Discord.'),
   // CUSTOMS-CARRY (2026-09-29): the census is every trace the realm has from before it began (migration 0022) - said as
   // what counts, since "played online" read false to a player who had and never killed there
   // CUSTOMS-PASS (2026-09-29): and the one way past it, a developer's pass - named for the case it exists for, a character
@@ -830,6 +832,7 @@ const REFUSAL_WORDS = {
   'customs-other-account': () => t('account.refusal.customsOtherAccount', 'This character belongs to another account, the one you played it online with. Sign in with that account to bring it in.'),
   'customs-never-online': () => t('account.refusal.customsNeverOnline', 'The realm has no record of this character from before it opened (no Renown, online home, guild place, raid or cloud backup), so it cannot come in. Make a new online character instead. If you played it online on an older version of the game after the realm opened, ask the developers on Discord.'),
   'customs-already': () => t('account.refusal.customsAlready', 'That character has already been brought into the realm.'),
+  'customs-closed': () => t('account.refusal.customsClosed', 'Offline characters cannot come online. Make a new online character instead.'),
   // AUDIT REALM2 S1: a first save the realm reads - a new character's, or customs' own
   'realm-birth': () => t('account.refusal.realmBirth', 'The realm only accepts characters made in character creation. Delete this one and create it again.'),
   'customs-allowance': () => t('account.refusal.customsAllowance', 'That character carries more gold than customs lets in. Bring it online again.'),

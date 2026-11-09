@@ -36,6 +36,8 @@ import { careerGroupOf, isMasteredSkill } from './masterSkills.js';
 import { resetGold } from './specReset.js'; // SPEC-RESET's purse: coins, letters and online the Empire's account
 import { payUndoable } from './court.js';
 import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js';
+import { heldSum, sumsFinite } from './levelClimb.js'; // the sum the level stands on, and whether the sums are numbers
+import { keptAfterSwap } from './skillSwapKept.js'; // the lists a swap gives up, which an heir recorded before may carry
 import { onlineLevelFor, LEVEL_SUM_TOP } from './levelClimb.js'; // AUDIT SKILL-TRADE A2: the online level reads the start
 import { t } from './textManager.js';
 
@@ -76,15 +78,20 @@ export function skillSwapRefusal(entity, out, inn) {
       : t('skillswap.refuse.in', 'Choose a skill outside your class, or one from another group, to take its place.');
   }
   const have = resetGold(entity);
-  if (have >= SKILL_SWAP_GOLD) return null;
-  const words = { gold: SKILL_SWAP_GOLD, have };
-  return entity._online === true
-    ? t('skillswap.refuse.gold', 'Changing a class skill costs {gold, number} gold. You have {have, number}.', words)
-    : t(
-        'skillswap.refuse.goldOffline',
-        'Changing a class skill costs {gold, number} gold, paid in coins or letters of credit. You have {have, number}.',
-        words,
-      );
+  if (have < SKILL_SWAP_GOLD) {
+    const words = { gold: SKILL_SWAP_GOLD, have };
+    return entity._online === true
+      ? t('skillswap.refuse.gold', 'Changing a class skill costs {gold, number} gold. You have {have, number}.', words)
+      : t(
+          'skillswap.refuse.goldOffline',
+          'Changing a class skill costs {gold, number} gold, paid in coins or letters of credit. You have {have, number}.',
+          words,
+        );
+  }
+  // a swap stores both sums, so it never runs where the skills or the sums are not numbers
+  if (!sumsFinite(entity))
+    return t('levelup.refuse.sums', 'Your skills cannot be read. Load your character again first.');
+  return null;
 }
 
 /** The group a swap puts `inn` in: `out`'s. */
@@ -115,13 +122,6 @@ export function swappedCareer(entity, out, inn) {
 export const swapOpens = (entity, out, inn, possible) =>
   !!entity?.career && possible({ ...entity, career: swappedCareer(entity, out, inn) });
 
-/** SWAP-CYCLE: the sum the level stands on - the stored current sum, caught up with the class's own where a raise has not
- *  stored it yet (a point trained by other means is the level's; the next raise's SetCurrentLevelUpSkillSum stores it). */
-function heldSum(entity) {
-  const sum = levelUpSkillSum(entity),
-    held = entity.currentLevelUpSkillSum;
-  return held >= sum ? held : sum;
-}
 /** SWAP-CYCLE: the points the class's sum would sit under the sum the level stands on once `out` is given up for `inn` -
  *  what its skills make up before the next level comes any closer; 0 when it would sit under none. */
 export const swapShortfall = (entity, out, inn) =>
@@ -153,6 +153,7 @@ export function swapSkill(entity, out, inn) {
   const group = careerGroupOf(entity, out),
     other = careerGroupOf(entity, inn);
   const held = heldSum(entity);
+  entity.swappedFrom = keptAfterSwap(entity.swappedFrom, entity.career);
   payUndoable(entity, SKILL_SWAP_GOLD, entity._online === true ? accountOfSave(entity, REALM_EMPIRE_ACCOUNT) : null);
   entity.career = swappedCareer(entity, out, inn);
   const rise = Math.max(0, levelUpSkillSum(entity) - held);

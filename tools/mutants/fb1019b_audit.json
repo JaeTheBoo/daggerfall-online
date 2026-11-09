@@ -312,8 +312,8 @@
   {
     "name": "AUDIT-1019-L6-2-offline-words",
     "file": "src/systems/skillSwap.js",
-    "old": "  return entity._online === true",
-    "new": "  return true",
+    "old": "    return entity._online === true",
+    "new": "    return true",
     "tests": [
       "test/systems/fb1019b_audit.test.js"
     ],
@@ -342,8 +342,8 @@
   {
     "name": "AUDIT-1019-L6-1-press-enabled",
     "file": "src/ui/growth/specGuide.js",
-    "old": "  b.disabled = !!refusal;\n  b.onclick = () => {\n    if (refusal) return;",
-    "new": "  b.disabled = false;\n  b.onclick = () => {\n    if (refusal) return;",
+    "old": "b.disabled = !!refusal || actWaiting();",
+    "new": "b.disabled = actWaiting();",
     "tests": [
       "test/ui/growth/fb1019b_swappage.test.js"
     ],
@@ -352,8 +352,8 @@
   {
     "name": "AUDIT-1019-L6-1-past-refusal",
     "file": "src/ui/growth/specGuide.js",
-    "old": "    if (refusal) return;\n    askCard([",
-    "new": "    askCard([",
+    "old": "if (refusal || actWaiting()) return;",
+    "new": "if (actWaiting()) return;",
     "tests": [
       "test/ui/growth/fb1019b_swappage.test.js"
     ],
@@ -362,8 +362,8 @@
   {
     "name": "AUDIT-1019-L6-1-yes-nothing",
     "file": "src/ui/growth/specGuide.js",
-    "old": "sw.go(out, inn).then((r) => {",
-    "new": "Promise.resolve({ ok: false, text: '' }).then((r) => {",
+    "old": "(o) => sw.go(out, inn, o)",
+    "new": "() => Promise.resolve({ ok: false, text: '' })",
     "tests": [
       "test/ui/growth/fb1019b_swappage.test.js"
     ],

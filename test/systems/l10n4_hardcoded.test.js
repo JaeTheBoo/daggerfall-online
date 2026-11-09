@@ -146,6 +146,7 @@ const HARDCODED = {
   'src/net/postLaw.js': 1,
   'src/net/professionLaw.js': 112,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are
   'src/net/raid/raidClaims.js': 5,
+  'src/net/realm/ownedFields.js': 1,   // the hub's ownMode refusal - a developer's words at the hub, never a player's
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
   'src/net/recipeLaw.js': 110,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
@@ -526,7 +527,7 @@ const HARDCODED = {
   'src/systems/roleplayRealism/rrQuestLine.js': 9,
   'src/systems/roleplayRealism/rrRealism.js': 18,
   'src/systems/roleplayRealismItems/rriItems.js': 5,
-  'src/systems/roleplayRealismItems/rriKits.js': 5,
+  'src/systems/roleplayRealismItems/rriSpells.js': 5,
   'src/systems/sailingCabin.js': 3,
   'src/systems/superDungeon/sdOmen.js': 21,
   'src/systems/superDungeon/sdSpoils.js': 5,

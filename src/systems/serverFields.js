@@ -1,11 +1,18 @@
 // @ts-check
 // The server's fields (net/realm/saveOwners.js SERVER_FIELDS) written into the live character. Each is read as the
 // save's restore reads it (save/save.js restorePlayer), so a value the home or the judge answers lands as a load would
-// land it. A change to the class, a path or a mastery folds the character's mods at once, as the rules' doors do.
+// land it. A change to the class, a path, a mastery or the stats folds the character's mods at once, as the rules' doors
+// do, and a change to the level, the stats or the maximum health reads the online health layer again. A change to the
+// level, a sum or the reads works the level owed out again (levelUpAct.js settleTold).
 import { SERVER_FIELDS, bareCareer, sameValue } from '../net/realm/saveOwners.js';
 import { isPathId } from './arcanePaths.js';
 import { isMartialPathId } from './martialPaths.js';
 import { computeEntityMods } from './entityMods.js';
+import { refreshOnlineLayer } from './renownLayer.js';
+import { spellRecordOfIndex } from './loot/loot.js';
+import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
+import { settleTold } from './levelUpAct.js';
+import { keptListsOf } from './skillSwapKept.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -20,6 +27,11 @@ const yes = (entity, v, key) => {
 /** @type {FieldSetter} */
 const count = (entity, v, key) => {
   entity[key] = Number.isSafeInteger(v) ? v : 0;
+};
+/** A sum or a bar: a finite number (a swap can leave a fraction); anything else leaves the value standing.
+ * @type {FieldSetter} */
+const finite = (entity, v, key) => {
+  if (Number.isFinite(v)) entity[key] = v;
 };
 
 /** How each server field is written into the character. */
@@ -61,11 +73,56 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     lockpickGift: count,
     portalGift: count,
     portalBookGift: count,
+    level: (entity, v) => {
+      if (Number.isSafeInteger(v) && v >= 1) entity.level = v;
+    },
+    // a fresh copy, as the restore takes it
+    stats: (entity, v) => {
+      if (v && typeof v === 'object' && !Array.isArray(v)) entity.stats = { .../** @type {any} */ (v) };
+    },
+    // the live property's setter writes the raw maximum (chargen.js defineLiveMaxHealth), and health stays under it
+    maxHealth: (entity, v) => {
+      if (!Number.isFinite(v)) return;
+      entity.maxHealth = v;
+      if (Number.isFinite(entity.health) && entity.health > entity.maxHealth) entity.health = entity.maxHealth;
+    },
+    startingLevelUpSkillSum: finite,
+    currentLevelUpSkillSum: finite,
+    levelingSystem: copy,
+    levelProgress: finite,
+    levelRollUp: finite,
+    lastMadeIndex: (entity, v) => {
+      entity.lastMadeIndex = lastMadeIndexOf(v);
+    },
+    oghmaRead: count,
+    // a stock spell is its SPELLS.STD index: the record it names, or held as a number while the table loads
+    spells: (entity, v) => {
+      if (!Array.isArray(v)) return;
+      /** @type {unknown[]} */
+      const pending = [];
+      entity.spells = v
+        .map((s) => {
+          if (typeof s === 'object' && s !== null) return s;
+          const found = spellRecordOfIndex(s);
+          if (!found) pending.push(s);
+          return found;
+        })
+        .filter(Boolean);
+      entity.spellsPending = pending;
+      seedCustomSpellIndex(entity.spells);
+    },
+    swappedFrom: (entity, value) => {
+      entity.swappedFrom = keptListsOf(value);
+    },
   })
 );
 
 /** The fields the mods' folds read: a change to one folds them again. */
-const FOLDED = Object.freeze(['career', 'masteredSkills', 'arcanePath', 'martialPath']);
+const FOLDED = Object.freeze(['career', 'masteredSkills', 'arcanePath', 'martialPath', 'stats']);
+/** The fields the online health layer reads (renownLayer.js): a change to one reads it again, health kept. */
+const LAYERED = Object.freeze(['level', 'stats', 'maxHealth']);
+/** The fields the level owed is read from, with the reads: a change to one settles the latches again. */
+const LEVELED = Object.freeze(['level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'oghmaRead']);
 
 /**
  * Writes each server field of `set` into `entity`, as the restore reads it. A key the table does not name is skipped.
@@ -76,6 +133,7 @@ export function applyServerFields(entity, set) {
   /** @type {string[]} */
   const moved = [];
   if (!entity || !set || typeof set !== 'object' || Array.isArray(set)) return moved;
+  const readBefore = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;
   for (const [key, v] of Object.entries(/** @type {Record<string, unknown>} */ (set))) {
     if (!Object.hasOwn(SERVER_FIELDS, key) || !Object.hasOwn(FIELD_SETTERS, key)) continue;
     const was = entity[key];
@@ -83,5 +141,7 @@ export function applyServerFields(entity, set) {
     if (!sameValue(was, entity[key])) moved.push(key);
   }
   if (moved.some((key) => FOLDED.includes(key))) computeEntityMods(entity);
+  if (moved.some((key) => LAYERED.includes(key))) refreshOnlineLayer(entity, { keepHealth: true });
+  if (moved.some((key) => LEVELED.includes(key))) settleTold(entity, readBefore);
   return moved;
 }

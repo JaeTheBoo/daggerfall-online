@@ -3,9 +3,14 @@
 // writes its own save, unless the service refuses the join ('home': the homes' door refuses a tab where homes run).
 // Then, or at once under the page's switch, the boot says hello to the character's home on the relay, and the
 // session sends its checkpoints there. A page in its home never joins a character a home holds, since a join takes a
-// new lease and fences the home.
-import { openRealmBoot as joinBoot, createRealmSession as joinSession } from '../systems/realmSaves.js';
-import { openHomeBoot } from '../systems/realmHome.js';
+// new lease and fences the home. A tab's save the door refuses boots the page again through the home.
+import {
+  openRealmBoot as joinBoot, createRealmSession as joinSession, readUnsent, realmBootSearch, realmRefusalText, REALM_RESTORED_TEXT,
+} from '../systems/realmSaves.js';
+import { openHomeBoot, stampIn, stampWord } from '../systems/realmHome.js';
+import { BOOT_DOOR_KEYS } from '../systems/online/onlineLane.js';
+import { releaseUnloadGuard } from '../systems/unloadGuard.js';
+import { tabStorage } from '../systems/appStorage.js';
 import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTracker.js';
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
@@ -15,6 +20,7 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
+import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -31,6 +37,23 @@ const bootParams = () => new URLSearchParams(globalThis.location?.search ?? '');
  *  by the same name, for the Roll. A home's boot names its lease after the page, so no join's lease is ever one. */
 const homeBoots = new Map();
 const homeSessions = new Map();
+/** The join boots this page made, by lease: a home's stamp on the record's save each builds on, or null. The tab's
+ *  device copy carries it, so a boot through the home can tell the copy continues the save the home holds. */
+const joinBases = new Map();
+
+/** The tab's word, across the reload, that its next boot is the hand-off: a tab's save the homes' door sent home. */
+const HANDED_KEY = 'dagger.realm.handed';
+/** Whether the tab's word names `id`. It is read once. */
+function takeHanded(/** @type {any} */ tab, /** @type {string} */ id) {
+  try {
+    const was = tab?.getItem?.(HANDED_KEY) ?? null;
+    if (was != null) tab.removeItem(HANDED_KEY);
+    return was === id;
+  } catch { return false; }
+}
+/** The line once the world stands, for a boot that played the device's copy of a save the realm never took. After the
+ *  hand-off it is the realm's own word, since the player never left. */
+export const realmRestoredText = (/** @type {any} */ boot) => (boot?.handed ? realmRefusalText('home') : REALM_RESTORED_TEXT);
 
 /** The loading screen's line while the boot's token waits in the sign-in line, with its place when the line told it. */
 export const homeLineText = (/** @type {any} */ position) => (Number.isSafeInteger(position) && position > 0
@@ -52,13 +75,16 @@ export const bootWords = {
  * The realm character's boot: through its home when the switch is on, else the join, and the home after all when the
  * service refuses the join for one ('home'). Both answer the one shape (realmSaves.js openRealmBoot); the home's adds
  * `home(o)`, the session over its open socket. While its token waits in the sign-in line, the boot says so (`words`),
- * then gives the screen back.
+ * then gives the screen back. A boot the hand-off made says so (`handed`).
  * @param {{ io: any, id: string }} at
- * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void } }} [o]
+ * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void }, tab?: any }} [o]
  */
-export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords } = {}) {
+export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords, tab = tabStorage() } = {}) {
+  const handed = takeHanded(tab, id);
   if (!charHomeOn(params)) {
     const joined = await joinBoot({ io, id });
+    // a played copy builds on what its own record says; the record's save, on its own stamp
+    if (joined.ok) joinBases.set(joined.lease, joined.restored ? readUnsent(io?.storage, id)?.base ?? null : stampWord(stampIn(null, joined.snap)));
     if (joined.ok || joined.error !== 'home') return joined;
   }
   /** @type {any} */
@@ -68,26 +94,45 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
   };
   const boot = await openHomeBoot({ io, id, relay: realmRelayOf(params), WS, onLine });
   if (boot.ok) homeBoots.set(/** @type {any} */ (boot).lease, boot);
+  if (boot.ok && handed) /** @type {any} */ (boot).handed = true;
   return boot;
+}
+
+/** The page boots again through the character's home: the same character, with the page's switch on. The tab keeps
+ *  word of it for that boot. */
+export function reloadThroughHome(/** @type {string} */ id, { location: at = globalThis.location, tab = tabStorage() } = {}) {
+  releaseUnloadGuard();
+  try { tab?.setItem?.(HANDED_KEY, id); } catch { /* the boot says the restore's own line */ }
+  at.replace(`${at.pathname}${realmBootSearch(at.search, id, [...BOOT_DOOR_KEYS, CHAR_HOME_PARAM])}&${CHAR_HOME_PARAM}=1`);
 }
 
 /**
  * The world's session over the booted character: the home's, over the socket its boot opened, for a home's boot; else
  * the realm session (realmSaves.js createRealmSession) under the join's lease. A home's session judges the realm acts
- * (systems/realmActs.js) and writes the server's fields into the player as the home tells them.
+ * (systems/realmActs.js) and writes the server's fields into the player as the home tells them. A join's session the
+ * homes' door refuses (`home`) ends quietly and boots again through the home to play its copy, unless the page leaves.
  * @param {any} o
- * @param {{ entity?: any }} [at]
+ * @param {{ entity?: any, toHome?: (id: string) => void }} [at]
  */
-export function createRealmSession(o, { entity = playerEntity } = {}) {
+export function createRealmSession(o, { entity = playerEntity, toHome = reloadThroughHome } = {}) {
   const boot = homeBoots.get(o?.lease);
   if (!boot) {
     setActHome(null);
-    return joinSession(o);
+    openCurseBookDoor(null);
+    const base = joinBases.get(o?.lease) ?? null;
+    joinBases.delete(o?.lease);
+    let leaving = false;
+    const onLost = (/** @type {string} */ why) => (why !== 'home' ? o.onLost?.(why) : leaving ? undefined : toHome(o.id));
+    const s = joinSession({ ...o, base, onLost });
+    const leave = s.leave;
+    s.leave = (/** @type {any} */ a) => { leaving = true; return leave(a); };
+    return s;
   }
   homeBoots.delete(o.lease);
   const s = boot.home({ onLost: o.onLost });
   s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
   setActHome(s);
+  openCurseBookDoor(entity);
   homeSessions.set(o.lease, s);
   return s;
 }

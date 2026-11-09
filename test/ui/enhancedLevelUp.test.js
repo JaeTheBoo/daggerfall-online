@@ -312,7 +312,7 @@ test('LV1: ALL-MAX IS THE OTHER TERM OF CheckIfDoneLeveling, and the first cut h
 
 test('LV1: DaggerfallStats.IsAllMax has ONE home, and both faces read it', () => {
   const cs = src('src/ui/charsheet.js');
-  assert.match(cs, /import \{ statUp, statDown, allStatsMax \} from '\.\/chargen\.js'/,
+  assert.match(cs, /import \{ statUp, statDown, allStatsMax, spreadOf, addSpread, lowestSpread \} from '\.\.\/systems\/statSpread\.js'/,
     'and MAX_STAT_VALUE left with the copy that used it - this file\'s last reader WAS that copy');
   assert.match(cs, /_workingAllMax\(\) \{\n\s*return allStatsMax\(this\.working\);/,
     'the sheet\'s private copy delegates rather than restating the law');
@@ -320,7 +320,7 @@ test('LV1: DaggerfallStats.IsAllMax has ONE home, and both faces read it', () =>
     'and the canvas screen carries both of CheckIfDoneLeveling\'s terms');
   assert.doesNotMatch(cs, /STAT_KEYS_ORDER\.every\(\(k\) => this\.working\[k\] === MAX_STAT_VALUE\)/,
     'no second copy of IsAllMax');
-  assert.match(src('src/ui/chargen.js'), /export const allStatsMax =/, 'the one home is beside statUp/statDown');
+  assert.match(src('src/systems/statSpread.js'), /export const allStatsMax =/, 'the one home is beside statUp/statDown');
   // The VIEW asks the screen rather than re-deriving it from the rows.
   assert.match(src('src/ui/levelUp/levelUpView.js'), /typeof screen\?\.allMax === 'function' && screen\.allMax\(\)/);
 });
@@ -574,7 +574,12 @@ test('LV1: the font-less escape knows the DOM window, and knows it FIRST', () =>
   assert.match(door, /spendRemainingHeadless\(\) \{/);
   assert.match(door, /screen\?\.isVirtueLevelUp.*screen\.spendRemainingHeadless\(\)/s,
     'the mod plans its own purse - spendPoolLowest would ignore its caps and Luck\'s price');
-  assert.match(door, /spendPoolLowest\(screen\.working/, 'and the classic pool takes the headless policy');
+  assert.match(door, /if \(screen\?\.working\) screen\.spendRemainingHeadless\(\);/, 'and the classic pool takes the screen\'s own headless spend, never past 100');
+  // Online a realm that refused the act lets the player go: Tab's arm and Escape both ask levelUpView.js leavesRefused
+  const win = src('src/ui/enhanced/enhancedLevelUp.js');
+  assert.match(win, /function closeArm\(\) \{\s+if \(dead\) return;\s+if \(leavesRefused\(screen\)\) \{ onExit\(\); return; \}/, 'Tab leaves after a refusal');
+  assert.match(win, /if \(embed \|\| overlayAction\(e\) !== 'back'\) return;\s+if \(leavesRefused\(screen\)\) onExit\(\);\s+else confirm\(\);/, 'and so does Escape');
+  assert.match(dc, /else if \(activeOverlay\?\.leveling\) \{\s+console\.warn\([^)]*\);\s+activeOverlay\.spendRemainingHeadless\(\);/, 'as the sheet\'s rollout takes its own');
 });
 
 test('LV1: the RETIRED sentence is gone from where it stood', () => {

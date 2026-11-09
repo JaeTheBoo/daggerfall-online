@@ -34,7 +34,7 @@ import { snapshotDiscovery, restoreDiscovery } from '../discovery.js';   // T4
 import { getWorldVariationSaveData, restoreWorldVariationData, clearWorldDataVariants } from '../worldDataVariants.js';   // RR3b: the world-data variants ride the save
 import { snapshotAutomap, restoreAutomap } from '../automap/automap.js';   // A1: dictAutomapDungeonsDiscoveryState rides SaveData_v1
 import { createSceneCache, snapshotSceneCache, restoreSceneCache } from '../sceneCache.js';   // P1
-import { seedCustomSpellIndex } from '../spell/spellMaker.js';   // S1: made spells carry their own record
+import { seedCustomSpellIndex, lastMadeIndexOf } from '../spell/spellMaker.js';   // S1: made spells carry their own record
 import { isPathId, pathWitnessed, pathFindings } from '../arcanePaths.js';   // SCHOOLS1: the specialisation's id, read through its own table
 import { isMartialPathId } from '../martialPaths.js';   // MARTIAL1: the martial specialisation's id, read through its own table
 import { seedBundleSeq, effectKindLoaded } from '../effects.js';   // X10: the live-bundle counter's restore half; AUDIT PRE-MERGE 0928 S3: a mod's effect restores only while its mod is loaded
@@ -66,6 +66,7 @@ import { restoreKnightlyOrderFlags } from '../knightlyGifts.js';   // D9: Knight
 import { GUILD_GROUPS } from '../../formats/factionFile.js';   // the membership book's key IS the guild group
 import { appStorage } from '../appStorage.js';   // DA1: localStorage in a browser, real save files in the desktop shell
 import { normalTribute } from '../../world/lefayMonument.js';   // LEFAY1: the flowers a character laid at Julian LeFay's monument
+import { SKILL_COUNT } from '../skills.js';
 import { normalPracticeHeld } from '../masterSkills.js';   // AUDIT RPT1026 F1: the practice Master Skills switched off holds aside
 import { characterIdOf, adoptLegacyCards, mintCharacterId } from '../characterId.js';   // CHARID1: a character is an id, not a name
 import { isOnlinePage } from '../online/onlineLane.js';   // ONLINE-DEATH-FIX: the page is online
@@ -73,6 +74,7 @@ import { STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW } from '../../world/terrain/t
 import { reviveForPlay } from '../deathRespawn.js';   // ONLINE-DEATH-FIX: the SAME half-health an online respawn leaves
 import { setLightSource } from '../lightSource.js';   // DISC7: the light in hand's one door
 import { renownHpOf, onlineMpOf, offlineVitals } from '../renownLayer.js';   // RENOWN1: the online layer never reaches a save (EG15: nor the folds' magicka)
+import { keptListsOf } from '../skillSwapKept.js';   // the lists the character's swaps gave up
 import { careerWithMirrors } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
 import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
@@ -436,6 +438,9 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   snap.portalGift = Number.isSafeInteger(entity.portalGift) ? entity.portalGift : PORTAL_GIFT;   // PORTAL-GIFT: which gift this character has had - one never restored from an older save is born after it   // LOAN-AMNESTY: which amnesty this character has had - a character never restored from an older save is born after the last
   snap.portalBookGift = Number.isSafeInteger(entity.portalBookGift) ? entity.portalBookGift : PORTAL_BOOK_GIFT;   // PORTAL-BOOK: the Wallet's law - a new character's kit holds its book
   snap.portalBook = readPortalBook(entity.portalBook);   // PORTAL-BOOK: the kept house doors
+  if (lastMadeIndexOf(entity.lastMadeIndex)) snap.lastMadeIndex = entity.lastMadeIndex;   // a book that never had a made spell writes none
+  snap.swappedFrom = keptListsOf(entity.swappedFrom);   // the skill lists its swaps gave up, which the server keeps
+  snap.oghmaRead = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;   // the Oghma Infinium's reads online, which the server counts (systems/levelUpAct.js)
   // TR4: SerializablePlayer.cs:180 - the BOARDING MEMORY is saved
   // beside the deed. Without it a save taken at sea loads with no way
   // back: IsOnShip needs the memory to answer true, so disembarking
@@ -696,6 +701,9 @@ const REVENANT_VENDOR = 'Revenant';
 const LEGACY_VENDOR = 'ProjectLegacy';
 const listsOf = (/** @type {any[]} */ ...ls) => ls.filter(Array.isArray);
 const arrayOf = (/** @type {any} */ x) => (Array.isArray(x) ? x : []);
+/** The records a saved list holds: a list that is not one holds none, and an entry that is no record is dropped. A realm
+ *  record's lists are the page's word, so a load (the server's judge's too) reads any shape without throwing. */
+const recordsOf = (/** @type {any} */ x) => arrayOf(x).filter((r) => !!r && typeof r === 'object' && !Array.isArray(r));
 /**
  * ITEM-WALK A (2026-10-07, Mac: "Do them now within this PR"): EVERY OTHER LIST OF ITEMS A SAVE HOLDS - the lists
  * customs never reads, because no one's wealth lies in them (net/realm/realmGoldLaw.js stashedItemLists reads the rest):
@@ -807,7 +815,8 @@ export function repairItemLists(repairLists) {
  *  rather than each branch of each load. */
 let _restores = 0;
 export const restoresSoFar = () => _restores;
-export function restorePlayer(entity, snap, spellsByIndex = null) {
+/** `repairCurses` false leaves a curse its cure ended out of the book's word: the realm's judge reads a cure that way. */
+export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses = true } = {}) {
   if (!snap || snap.v !== SAVE_VERSION) {
     console.warn(`[save] version mismatch (got ${snap?.v}, want ${SAVE_VERSION}); refusing`);
     return null;
@@ -864,7 +873,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   // gives missing members, so the envelope version holds at 1.
   if (entity.fatigue == null) entity.fatigue = ((snap.stats?.strength ?? 0) + (snap.stats?.endurance ?? 0)) * 64;
   entity.skills = Array.isArray(snap.skills) ? [...snap.skills] : snap.skills;   // AUDIT 17e: pre-chargen skills is a flat number
-  entity.skillUses = [...snap.skillUses];
+  entity.skillUses = Array.isArray(snap.skillUses) ? [...snap.skillUses] : new Array(SKILL_COUNT).fill(0);
   entity.skillUseFrac = Array.isArray(snap.skillUseFrac) ? [...snap.skillUseFrac] : null;   // SOFTCAP1
   entity.skillProgress = Array.isArray(snap.skillProgress) ? [...snap.skillProgress] : null;   // SOFTCAP1
   entity.masterSkills = snap.masterSkills === true;   // SOFTCAP3
@@ -895,13 +904,13 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   entity._pupilFrac = null;
   entity.career = snap.career ? { ...snap.career } : entity.career;
   if (snap.career) { delete entity.career.martialMirror; delete entity.career.arcaneMirror; }   // AUDIT MARTIAL L3 F1: a mirror is the save's, never the live career's
-  entity.items = snap.items.map((it) => setItemFields(it));   // JAN1: SetItem's two writes on every item in (a copy, as before)
-  entity.wagonItems = (snap.wagonItems ?? []).map((it) => setItemFields(it));   // W-slice (pre-W saves restore empty); JAN1: set on the way in
-  entity.bagItems = (snap.bagItems ?? []).map((it) => setItemFields(it));   // BAG1: a save written before holds none
+  entity.items = recordsOf(snap.items).map((it) => setItemFields(it));   // JAN1: SetItem's two writes on every item in (a copy, as before)
+  entity.wagonItems = recordsOf(snap.wagonItems).map((it) => setItemFields(it));   // W-slice (pre-W saves restore empty); JAN1: set on the way in
+  entity.bagItems = recordsOf(snap.bagItems).map((it) => setItemFields(it));   // BAG1: a save written before holds none
   entity.bagTakes = bagTakesSaved(snap.bagTakes);   // AUDIT2 BAG1: the deposits' stamps - a save written before holds none
-  entity.furnishings = (snap.furnishings ?? []).map((it) => setItemFields(it));   // DECOR2b: a save written before holds none
+  entity.furnishings = recordsOf(snap.furnishings).map((it) => setItemFields(it));   // DECOR2b: a save written before holds none
   entity.dragonKeep = snap.dragonKeep ? dragonKeepRestored(snap.dragonKeep, (it) => setItemFields(it)) : null;   // DRAGON5b: a save written before holds none
-  entity.otherItems = (snap.otherItems ?? []).map((it) => setItemFields(it));   // R1: the in-repair collection (pre-R1 saves restore empty); JAN1: set on the way in
+  entity.otherItems = recordsOf(snap.otherItems).map((it) => setItemFields(it));   // R1: the in-repair collection (pre-R1 saves restore empty); JAN1: set on the way in
   // AUDIT PRE-MERGE 0929 D3: THE LOAD'S ITEM REPAIRS REACH EVERY LIST THE SAVE CARRIES - the pack, the wagon and the
   // repairer's, and every list of the character's own things outside them (net/realm/realmGoldLaw.js stashedItemLists, the
   // one walk customs takes: a cached scene's chests, piles and storage pieces, the world's piles and dead foes' packs,
@@ -921,13 +930,13 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   if (strayKeys) console.info(`[save] KEY-FACE: ${strayKeys} Weir Key face(s) outside the pack folded away - the account holds the keys`);
   const strayFaces = foldStrayFaces(strayLists, strayRooms);   // WITCH1: and the festival's Soul Cakes and Hearth Offerings, the same law
   if (strayFaces) console.info(`[save] KEY-FACE: ${strayFaces} festival face(s) outside the pack folded away - the account holds them`);
-  entity.rentedRooms = (snap.rentedRooms ?? []).map((r) => ({ ...r }));   // U39: the rented rooms (pre-U39 saves restore empty)
+  entity.rentedRooms = recordsOf(snap.rentedRooms).map((r) => ({ ...r }));   // U39: the rented rooms (pre-U39 saves restore empty)
   // JAN1 (2026-09-18, Janome: CRASH `region 17 is outside the 0 bank accounts`, a softlock at the bank): a pre-B1 save
   // restored an EMPTY table, which is truthy, so worldModes' `??= createBankAccounts` never minted one and every bank
   // reader threw by DFU's own ValidateRegion law. No accounts saved is no accounts opened: the full table, as a new game.
-  entity.bankAccounts = snap.bankAccounts?.length ? padRegionTable(snap.bankAccounts.map((a) => ({ ...a })), blankAccount) : createBankAccounts();   // B1; WW-R: a save's 62 padded to the provinces' regions
+  entity.bankAccounts = Array.isArray(snap.bankAccounts) && snap.bankAccounts.length ? padRegionTable(snap.bankAccounts.map((a) => ({ ...a })), blankAccount) : createBankAccounts();   // B1; WW-R: a save's 62 padded to the provinces' regions
   entity.sceneCache = restoreSceneCache(createSceneCache(), snap.sceneCache);   // P1
-  entity.houses = snap.houses?.length ? padRegionTable(snap.houses.map(copyHouseSlot), blankHouse) : createHouses(entity.bankAccounts.length);   // JAN1: the same law for the house registry (H1 mints it beside the accounts)
+  entity.houses = Array.isArray(snap.houses) && snap.houses.length ? padRegionTable(snap.houses.map(copyHouseSlot), blankHouse) : createHouses(entity.bankAccounts.length);   // JAN1: the same law for the house registry (H1 mints it beside the accounts)
   entity.ownedShip = snap.ownedShip ?? -1;
   entity.boatCabinLink = readBankCabinLink(snap.boatCabinLink);
   if (snap.shipCrossed === true) entity.shipCrossed = true; else delete entity.shipCrossed;   // RESTORE: its customs mark, or none
@@ -935,6 +944,9 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   entity.portalGift = Number.isSafeInteger(snap.portalGift) ? snap.portalGift : 0;   // PORTAL-GIFT: a save from before the gift has had none
   entity.portalBookGift = Number.isSafeInteger(snap.portalBookGift) ? snap.portalBookGift : 0;   // PORTAL-BOOK: a save from before the book has had none
   entity.portalBook = readPortalBook(snap.portalBook);   // PORTAL-BOOK: a spot outside its law is dropped
+  entity.lastMadeIndex = lastMadeIndexOf(snap.lastMadeIndex);
+  entity.swappedFrom = keptListsOf(snap.swappedFrom);   // a save from before the swaps kept them gave up none
+  entity.oghmaRead = Number.isSafeInteger(snap.oghmaRead) ? snap.oghmaRead : 0;   // a save from before the count has read none
   entity.walletGift = Number.isSafeInteger(snap.walletGift) ? snap.walletGift : 0;   // WALLET1: a save from before the wallet has had none
   entity.lockpickGift = Number.isSafeInteger(snap.lockpickGift) ? snap.lockpickGift : 0;   // LOCKPICK: a save from before the lockpick has had none
   entity.binderGift = Number.isSafeInteger(snap.binderGift) ? snap.binderGift : 0;   // CARDS8
@@ -946,7 +958,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   // guard is needed because the value is an ARRAY the raise pass
   // indexes into; the two scalars restore straight (:315, :331) onto
   // C#'s own type defaults, 0 and VampireClans.None (which IS 0).
-  entity.skillsRecentlyRaised = snap.skillsRecentlyRaised != null
+  entity.skillsRecentlyRaised = Array.isArray(snap.skillsRecentlyRaised)
     ? [...snap.skillsRecentlyRaised] : newSkillsRecentlyRaised();
   entity.previousVampireClan = snap.previousVampireClan ?? 0;
   entity.timeToBecomeVampireOrWerebeast = snap.timeToBecomeVampireOrWerebeast ?? 0;
@@ -1012,7 +1024,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   giveBinderGift(entity);   // CARDS8: and the Card Binder and its starter deck, once - at the pack's end too
   giveLockpickGift(entity);   // LOCKPICK: and a picking class from before the lockpick, its picks - at the pack's end too
   givePortalBookGift(entity);   // PORTAL-BOOK: and the Portal Book, once - at the pack's end too
-  entity.activeEffects = (snap.activeEffects ?? []).filter((a) => !a.heldItem && !a.bundleDuel).filter((a) => effectKindLoaded(a.kind)).map(copyEffectEntry);   // E2: a stale pin in an old snapshot cannot re-link - drop it (DFU :2312); AUDIT DUEL1 B4: nor a duel's spell a save from before the filter kept; AUDIT PRE-MERGE 0928 S3: nor an effect of a mod not loaded (Come Sail Away's water walk)
+  entity.activeEffects = recordsOf(snap.activeEffects).filter((a) => !a.heldItem && !a.bundleDuel).filter((a) => effectKindLoaded(a.kind)).map(copyEffectEntry);   // E2: a stale pin in an old snapshot cannot re-link - drop it (DFU :2312); AUDIT DUEL1 B4: nor a duel's spell a save from before the filter kept; AUDIT PRE-MERGE 0928 S3: nor an effect of a mod not loaded (Come Sail Away's water walk)
   // DISC10-D/E V11: THE DREAM'S PUSH IS NOT SAVED. CustomSaveData_v1 keeps
   // the two PLAYED flags and the day (VampirismInfection.cs:221-251,
   // LycanthropyInfection.cs:143-149); warningDreamVideoScheduled restores
@@ -1057,7 +1069,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   // merges the two casts into one icon row and Dispel Magic on it
   // strips both. Lift the counter past the save's high water mark
   // before anything can cast - restartHeldEnchantments below does.
-  seedBundleSeq((snap.activeEffects ?? []).reduce((m, a) => Math.max(m, a.bundleId ?? 0), 0));
+  seedBundleSeq(recordsOf(snap.activeEffects).reduce((m, a) => Math.max(m, Number.isFinite(a.bundleId) ? a.bundleId : 0), 0));
   // AUDIT LIVED1b S5: online the character's clock is restored BEFORE the recast below - the enchantments' clock is
   // theirs (world.js's ctx reads ownMinutes), and at the boot it still read the world's: a Cast-When-Held item with no
   // reroll stamp took the world's minute, months ahead of theirs, and rerolled nothing for 3,606 hours.
@@ -1084,7 +1096,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   // a reload in DFU. A bug of DFU's, reproduced rather than fixed.
   const SUPERNATURAL_BEINGS = SOCIAL_GROUPS.SupernaturalBeings;
   for (const k of REP_ARRAYS) {
-    if (!snap[k]) continue;
+    if (!Array.isArray(snap[k])) continue;
     const kept = entity[k]?.[SUPERNATURAL_BEINGS];
     entity[k] = [...snap[k]];
     if (k === 'sGroupReputations') entity[k][SUPERNATURAL_BEINGS] = kept ?? 0;
@@ -1122,8 +1134,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   // pins the RESTORED values. Standing above the assignment it clamped
   // the pre-load map and then had it overwritten, unclamped.
   clampLegalReputations(entity);
-  if (snap.pendingFactionRep) entity.pendingFactionRep = snap.pendingFactionRep.map((r) => ({ ...r }));
-  if (snap.backStory) entity.backStory = [...snap.backStory];
+  if (Array.isArray(snap.pendingFactionRep)) entity.pendingFactionRep = snap.pendingFactionRep.map((r) => ({ ...r }));
+  if (Array.isArray(snap.backStory)) entity.backStory = [...snap.backStory];
   // AUDIT 20: the faction store is rebuilt from FACTION.TXT at
   // creation, so a load writes the saved columns back INTO it rather
   // than replacing it. A save from before this field simply leaves the
@@ -1185,7 +1197,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   // by the time the filter runs - and the cost of confusing them here
   // is a player's spellbook.
   const _pending = [];
-  entity.spells = (snap.spells ?? []).map((s) => {
+  entity.spells = arrayOf(snap.spells).map((s) => {
     if (typeof s === 'object' && s !== null) return s;
     const found = spellsByIndex ? spellsByIndex.get(s) : null;
     if (!found) { _pending.push(s); return null; }
@@ -1205,7 +1217,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   }
   // CURSE-REPAIR1: after the spellbook AND the effect list (and the racial marker) are back - a tagged curse spell with no
   // curse behind it is a curse the round clock pruned before CURSE-PERSIST1, given back at the save's own clock.
-  repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });
+  if (repairCurses) repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });
   // T4: a load replaces the discovery store; a pre-T4 save carries no
   // field and restores an empty one (nothing was discoverable then).
   // BAY-LEFT-MAPS (C7 = E2): with the deeds restored above - a house past the Bay keeps its residence in its own town's book

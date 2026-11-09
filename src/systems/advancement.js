@@ -28,7 +28,7 @@ import { SKILL_SOFT_CAP, SKILL_HARD_CAP, softcapCostMultiplier, milestoneAt } fr
 import { masterSkillsActive, skillCanPassCap, masteryRefusal } from './masterSkills.js'; // SOFTCAP3: the climb past 100 and the lifted 95 lock are Master Skills'
 import { hitPointsPerLevelUp, spendPoolLowest } from './chargen.js';
 import { ONLINE_BONUS_POOL } from './levelEven.js'; // LEVEL-EVEN: online, every level's pool is 5
-import { onlineLevelFor } from './levelClimb.js'; // LEVEL-45: the online level, shared out to 45
+import { onlineLevelFor, heldSum } from './levelClimb.js'; // the online level: the climb shared out to 45
 import { refreshOnlineLayer } from './renownLayer.js'; // LEVEL-EVEN: the online health floor read again over the level's new maximum
 import { isOnlinePage } from './online/onlineLane.js';
 import { LEVEL_CAP, atLevelCap, releaseCapLatch } from './levelCap.js'; // LEVEL-45: the level stops at 45
@@ -93,9 +93,8 @@ export const LEVELUP_BONUS_POOL_MAX = 6;
 export function raisePriceLevel(entity) {
   const level = entity?.level ?? 1;
   if (entity?._online !== true || !entity.career || !Array.isArray(entity.skills)) return level;
-  const live = levelUpSkillSum(entity),
-    held = entity.currentLevelUpSkillSum;
-  return Math.max(level, onlineLevelFor(entity.startingLevelUpSkillSum ?? live, held >= live ? held : live));
+  const held = heldSum(entity);
+  return Math.max(level, onlineLevelFor(entity.startingLevelUpSkillSum ?? levelUpSkillSum(entity), held));
 }
 
 export function skillUsesForAdvancement(skillValue, skillMult, careerAdvMult, level) {
@@ -270,7 +269,8 @@ export function raiseSkills(
   // fall (a permanent skill only rises), so for a class as made nothing changes; a class skill given up for a less
   // trained one (skillSwap.js) lowers the class's sum, and its ground is made up before the level moves again - stored
   // where it fell, the swap undone would lose that ground for good, and the bar would read a lower level's fraction.
-  if (raised.length) {
+  // Online the sum is the server's: a store here would be undone at the next checkpoint, so its readers read heldSum.
+  if (raised.length && entity._online !== true) {
     const sum = levelUpSkillSum(entity);
     if (!(entity.currentLevelUpSkillSum >= sum)) entity.currentLevelUpSkillSum = sum;
   }
@@ -388,16 +388,22 @@ export const skillsReadyToImprove = (entity) => {
 export function checkForLevelUp(entity) {
   // LEVEL-45 (systems/levelCap.js): no level is owed past the cap, however far the sum climbs - and one latched before it is let go
   releaseCapLatch(entity);
-  const calculated =
-    entity._online === true // LEVEL-45: online, the climb shared out to exactly 45 (systems/levelClimb.js)
-      ? onlineLevelFor(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum)
-      : Math.min(LEVEL_CAP, calculatePlayerLevel(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum));
+  const calculated = earnedLevel(entity);
   const levelUp = entity.level < calculated;
   if (levelUp) {
     entity.readyToLevelUp = true;
     entity.pendingLevel = entity.level + 1;
   }
   return levelUp;
+}
+
+/** The level the sums earn, changing nothing: checkForLevelUp's question, and the level-up act's (levelUpAct.js). */
+export function earnedLevel(entity) {
+  const calculated =
+    entity._online === true // online the climb is shared out to exactly 45 (systems/levelClimb.js)
+      ? onlineLevelFor(entity.startingLevelUpSkillSum, heldSum(entity))
+      : Math.min(LEVEL_CAP, calculatePlayerLevel(entity.startingLevelUpSkillSum, entity.currentLevelUpSkillSum));
+  return calculated;
 }
 
 /**
@@ -427,7 +433,8 @@ export function checkForLevelUp(entity) {
  * about never drawing MORE (a shown pool must be the spent pool, so a
  * second discarded draw never burns a number). One level, one pool.
  */
-export function bonusPoolFor(entity, rolls = Math.random, { online = isOnlinePage() } = {}) {
+export function bonusPoolFor(entity, rolls = Math.random, { online = entity._online === true || isOnlinePage() } = {}) {
+  // the sheet's flag as well as the page's: a screen where no online page is open still reads the online pool
   if (entity.pendingBonusPool == null) {
     // LEVEL-EVEN (systems/levelEven.js): online the pool is BonusPool's mean, drawn from no stream
     entity.pendingBonusPool = online

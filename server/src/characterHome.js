@@ -10,10 +10,10 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE 
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf } from '../../src/net/realm/ownedFields.js';
-import { mergeServerFields, serverFieldsOf, withServerSet, sameValue } from '../../src/net/realm/saveOwners.js';
-import { BOOT_KIND } from '../../src/net/realm/actKinds.js';
+import { mergeServerFields, serverFieldsOf, withServerSet, sameValue, summaryOwned } from '../../src/net/realm/saveOwners.js';
+import { BOOT_KIND, ACT_MARK_RE } from '../../src/net/realm/actKinds.js';
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
-import { openGsEvs, gsEvValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
+import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 import {
   VAULT_KEY_HEADER,
@@ -68,6 +68,10 @@ const STORE_KEYS_MAX = 128;
 const CLOSE_TRY_AGAIN = 1013;
 /** A checkout's refusals a later hello may clear: the vault away, or a join that came between its write and its read. */
 const CHECKOUT_AGAIN = [...VAULT_TRANSIENT, 'stale'];
+/** A boot the judge could not take - away, timed out, full or closing - plays the record as the vault holds it. */
+const judgeAway = (/** @type {unknown} */ why) => why === 'judge' || why === 'busy';
+/** What a boot answers for a record the judge refused twice: no record to play. */
+const UNBOOTED = Symbol('unbooted');
 /** A group's body around its entries, as the line sends it. */
 const GROUP_WRAP = '{"entries":[]}'.length;
 
@@ -237,8 +241,9 @@ async function askHome(env, ci, ask) {
 /**
  * The relay's door for the game server's events: a batch signed with its grant key for this environment
  * (src/net/gsEvLaw.js), each event handed to its character's home in the order it came. A stranger's post costs one
- * verify and wakes no home. Answers `{ ok }` once every home named has answered, and 503 when one has not, so the
- * game server sends the batch again: a home applies each event once by its sequence.
+ * verify and wakes no home. A batch with marks is answered home by home (`r`, by character), so the game server sends
+ * again only to the homes that failed. One without is answered `{ ok }` once every home named has answered, and 503
+ * when one has not, so the game server sends the batch again: a home applies each event once by its sequence.
  * @param {Request} request @param {any} env
  */
 export async function gsEvDoor(request, env) {
@@ -264,7 +269,14 @@ export async function gsEvDoor(request, env) {
     list.push(ev);
     byHome.set(ev.ci, list);
   }
-  const answers = await Promise.all([...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs })));
+  const marks = r.batch.hs ?? null;
+  const answers = await Promise.all(
+    [...byHome].map(([ci, evs]) => askHome(env, ci, { t: 'ev', p: r.batch.p, evs, ...(marks ? { h: marks[ci] ?? null } : {}) })),
+  );
+  if (marks) {
+    const each = Object.fromEntries([...byHome.keys()].map((character, i) => [character, answers[i]?.ok === true ? answers[i] : { ok: false }]));
+    return json({ ok: true, homes: byHome.size, bad, r: each });
+  }
   const failed = answers.filter((a) => a?.ok !== true).length;
   if (failed) return json({ error: 'homes', failed }, 503);
   const applied = answers.reduce((n, a) => n + (Number(a.applied) || 0), 0);
@@ -294,6 +306,8 @@ export async function gsRecDoor(request, env) {
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
 
+/** A name for an owned copy (gsEvLaw.js GS_EV_LIFE_RE): 16 hex digits. */
+const lifeOf = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 /** A stored owned copy, when it is one. @param {any} o */
 const ownedValid = (o) =>
   !!o && typeof o === 'object' && ownValid(o.own) && !!o.at && typeof o.at === 'object' && !!o.said && typeof o.said === 'object';
@@ -329,9 +343,9 @@ export class Character {
     this.rev = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
     this.fields = { text: null, fields: {} };
-    /** the acts of the last minute, and the act the judge is running (its number), one at a time */
+    /** the acts of the last minute, and the act from its check until its answer is written, one at a time */
     this.acts = new ActGate();
-    /** @type {number | null} */
+    /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
   }
 
@@ -466,12 +480,15 @@ export class Character {
     if (m.t === 'lend') return this._lend(ws, m);
     if (m.t === 'acted') return this._acted(ws, m);
     if (m.t === 'do') return this._do(ws, m, raw);
+    // behind a hello, which writes back the attachment it read before its checkout
+    if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {
       await this._ready();
       if (m.t === 'hello') return this._hello(ws, m);
       if (m.t === 'ck') return this._checkpoint(ws, m);
       if (m.t === 'bye') return this._bye(ws);
       if (m.t === 'copy') return this._copy(ws, m);
+      if (m.t === 'last') return this._last(ws, m);
     });
   }
 
@@ -516,14 +533,19 @@ export class Character {
       const out = await this._checkout(m.tok, at.id, claims.s);
       if (out.error) return this._close(ws, CHECKOUT_AGAIN.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
       const save = await this._booted(out.id, out.save ?? null);
+      if (save === UNBOOTED) return this._bootRefused(ws, out);
+      const booted = parsed(save);
       this.held = {
         player: out.player,
         id: out.id,
         lease: out.lease,
         epoch: out.epoch,
         seq: out.seq,
+        // the sequence of the service's last move: a page's copy from before it never plays over what it took
+        svc: Number.isSafeInteger(out.svc) ? out.svc : null,
         save,
-        summary: out.summary ?? null,
+        // the boot can lower the level, so the tile is the booted record's
+        summary: booted && typeof booted === 'object' && !Array.isArray(booted) ? summaryOwned(out.summary ?? null, booted) : (out.summary ?? null),
         sent: printOf(parsed(out.save ?? null), out.summary ?? null),
         print: null,
         dirty: false,
@@ -551,8 +573,8 @@ export class Character {
     this.held.linger = null;
     await this._keep();
     const h = this.held;
-    for (const f of framesOf({ t: 'ready', seq: h.seq, summary: h.summary, door: h.door ?? null }, h.save ?? ''))
-      ws.send(JSON.stringify(f));
+    const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null };
+    for (const f of framesOf(ready, h.save ?? '')) ws.send(JSON.stringify(f));
     await this._arm();
   }
 
@@ -572,12 +594,24 @@ export class Character {
   /**
    * A record checked out, as this build writes it: the judge restores it and saves it again, and the server fields it
    * answers stand in for the record's, so an older build's record is read on the server, never on the page. With the
-   * judge away the record stays as the vault holds it. @param {string} id @param {string | null} text
+   * judge away the record stays as the vault holds it. A record the judge refuses twice answers UNBOOTED.
+   * @param {string} id @param {string | null} text
    */
   async _booted(id, text) {
     const save = parsed(text);
     if (!save || typeof save !== 'object' || Array.isArray(save) || !judgeOn(this.env)) return text;
-    const r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));
+    let r = await askJudge(this.env, id, BOOT_KIND, {}, /** @type {string} */ (text));
+    // a field of the page's that the judge could not read is no veto, so the boot is asked again of the server's
+    // fields alone, the page's left out as empty
+    if (!r.ok && !judgeAway(r.why)) {
+      console.log(`fields: ${id} boot: ${r.why}, asked again without the page's fields`);
+      r = await askJudge(this.env, id, BOOT_KIND, {}, JSON.stringify(serverFieldsOf(save)));
+      // refused again, the record itself is unreadable, so it is never played as the vault holds it
+      if (!r.ok && !judgeAway(r.why)) {
+        console.log(`fields: ${id} boot refused: ${r.why}`);
+        return UNBOOTED;
+      }
+    }
     if (!r.ok) {
       console.log(`fields: ${id} boot: ${r.why}`);
       return text;
@@ -586,6 +620,13 @@ export class Character {
     if (!moved.length) return text;
     console.log(`fields: ${id} boot set ${moved.join(', ')}`);
     return JSON.stringify(withServerSet(save, r.set));
+  }
+
+  /** A checkout whose record the judge could not boot: the page refused with a word of its own, the lease given back.
+   *  @param {any} ws @param {any} out */
+  async _bootRefused(ws, out) {
+    this._close(ws, HOME_CLOSE.refused, 'unbooted');
+    await vaultAsk(this.env, VAULT_RELEASE_PATH, { player: out.player, id: out.id, lease: out.lease, epoch: out.epoch });
   }
 
   /** Each other home of the player asked to let go, for at most HOME_LETGO_MS. @param {string} player @param {string[]} ids */
@@ -622,7 +663,8 @@ export class Character {
     const m = await request.json().catch(() => null);
     if (m?.t === 'ev') {
       if (typeof m.p !== 'string' || !GS_EV_PRODUCER_RE.test(m.p) || !Array.isArray(m.evs)) return json({ error: 'body' }, 400);
-      return json(await this._events(m.p, m.evs));
+      if (m.h != null && !gsEvMarkValid(m.h)) return json({ error: 'body' }, 400);
+      return json(await this._events(m.p, m.evs, m.h ?? null));
     }
     if (m?.t === 'rec') {
       if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
@@ -634,28 +676,50 @@ export class Character {
 
   /**
    * The game server's events for this character, from the relay's door: each past the last sequence applied from its
-   * producer is applied to the owned copy, kept, and told to the page, so an event sent twice applies once. With no
-   * character held the events are spent: the next checkout reads the vault's record afresh. Answers `{ ok, applied }`.
-   * @param {string} producer @param {any[]} evs
+   * producer goes into the owned copy once, and to the sockets that asked (`own`). A feed that sends its mark holds each
+   * event until the home stored it, so the copy is stored when the mark asks; with no mark, or a group measured, each
+   * time. A home back from storage behind the mark applies nothing and answers `gap`, and the feed sends again. With no
+   * character held the events are spent. Answers `{ ok, applied }`, and with a mark the copy's `life`, `at` and `kept`.
+   * @param {string} producer @param {any[]} evs @param {[string, number, number] | null} [mark]
    */
-  _events(producer, evs) {
+  _events(producer, evs, mark = null) {
     return this._serial(async () => {
       await this._ready();
       const h = this.held;
       if (!h?.owned) return { ok: true, held: false, applied: 0 };
       const o = h.owned;
+      // the sequences as the copy was last stored or read: only this method moves them between
+      if (this.ownKept?.o !== o) this.ownKept = { o, at: { ...o.at } };
+      const where = () => (mark ? { life: o.life, at: o.at[producer] ?? 0, kept: this.ownKept.at[producer] ?? 0 } : {});
       const last = o.at[producer] ?? 0;
+      if (mark && mark[0] === o.life && mark[1] > last) return { ok: true, gap: true, applied: 0, ...where() };
+      // a copy is named once, and stored with its name, so a feed never reads one copy's sequences as another's
+      const named = !!mark && !o.life;
+      if (named) o.life = lifeOf();
       const fresh = evs.filter((ev) => gsEvValid(ev) && ev.ci === h.id && ev.s > last).sort((a, b) => a.s - b.s);
-      if (!fresh.length) return { ok: true, applied: 0 };
       for (const ev of fresh) {
         applyOwn(o.own, ev);
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
-      o.at[producer] = fresh[fresh.length - 1].s;
-      await this._keepOwn();
-      this._tell({ t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) });
-      return { ok: true, applied: fresh.length };
+      if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
+      const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
+      const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
+      if (named || (asked && behind)) {
+        await this._keepOwn();
+        this.ownKept = { o, at: { ...o.at } };
+      }
+      if (fresh.length) this._tellOwn(fresh);
+      return { ok: true, applied: fresh.length, ...where() };
     });
+  }
+  /** The events applied, to each socket that asked for them: the page reads none yet. @param {any[]} fresh */
+  _tellOwn(fresh) {
+    const msg = { t: 'own', evs: fresh.map(({ ci: _ci, s: _s, ...ev }) => ev) };
+    for (const socket of this._sockets()) if (hears(socket) && socket.deserializeAttachment()?.own === true) this._tellOne(socket, msg);
+  }
+  /** A socket asks for the game server's events (`own { on }`), or stops them. @param {any} ws @param {any} ask */
+  _ownAsked(ws, ask) {
+    ws.serializeAttachment({ ...(ws.deserializeAttachment() ?? {}), own: ask.on === true });
   }
 
   /**
@@ -782,7 +846,8 @@ export class Character {
     h.save = save === paged ? text : JSON.stringify(save);
     this.fields = { text: h.save, fields: merged.fields };
     this._keptSaid(h, merged.kept);
-    if (m.summary && typeof m.summary === 'object') h.summary = m.summary;
+    // the tile's level, class and race are the kept save's, so the vault's row never takes the page's word for them
+    if (m.summary && typeof m.summary === 'object') h.summary = summaryOwned(m.summary, save);
     h.print = printOf(save, h.summary);
     if (this._measure(h, save)) await this._keepOwn();
     const due = Date.now() + (h.print !== h.sent ? HOME_FLUSH_SOON_MS : HOME_FLUSH_LATER_MS);
@@ -803,8 +868,17 @@ export class Character {
    */
   async _do(ws, m, raw) {
     const n = Number.isSafeInteger(m.n) ? m.n : null;
+    // the page's mark, echoed on its answers: a page reloaded starts its numbers again under a new one
+    const mark = typeof m.m === 'string' && ACT_MARK_RE.test(m.m) ? m.m : null;
+    const said = mark ? { m: mark } : {};
     const no = (/** @type {string} */ why) => {
-      this._tellOne(ws, { t: 'did', n, ok: false, why });
+      this._tellOne(ws, { t: 'did', n, ...said, ok: false, why });
+      return null;
+    };
+    // after the judge, the answer goes to the socket that asked and, with the page's mark, to the one that holds the
+    // character now: a page back on a new socket while the judge ran hears it there
+    const tell = (/** @type {any} */ msg) => {
+      for (const o of new Set([ws, ...(mark ? this._sockets().filter(saidHello) : [])])) this._tellOne(o, msg);
       return null;
     };
     const job = await this._serial(async () => {
@@ -815,7 +889,7 @@ export class Character {
       if (h.lent || h.dead || typeof h.save !== 'string') return no('held');
       if (h.going) return no('leaving');
       if (this.acting != null || !this.acts.take()) return no('busy');
-      this.acting = n;
+      this.acting = { n, m: mark };
       return { h, text: h.save };
     });
     if (!job) return;
@@ -823,31 +897,59 @@ export class Character {
     let r = { ok: false, why: 'judge' };
     try {
       r = await askJudge(this.env, job.h.id, m.k, m.a ?? {}, job.text);
-    } finally {
-      this.acting = null;
+    } catch (err) {
+      console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);
     }
+    // the act holds the home until its answer is written, so the next act is judged on a save with this one in it
     return this._serial(async () => {
-      const h = job.h;
-      if (this.held !== h || h.lent || h.going || h.dead) return no('held');
-      if (!r.ok) {
-        console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
-        return no(r.why);
+      try {
+        const h = job.h;
+        if (this.held !== h || h.lent || h.going || h.dead) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
+        if (!r.ok) {
+          console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
+          return tell({ t: 'did', n, ...said, ok: false, why: r.why });
+        }
+        const save = parsed(h.save);
+        if (!save || typeof save !== 'object' || Array.isArray(save)) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
+        const next = withServerSet(save, r.set);
+        h.save = JSON.stringify(next);
+        this.fields = { text: h.save, fields: serverFieldsOf(next) };
+        // an act can move the level, and a tile that claims another level than the save is a law finding at the vault
+        h.summary = summaryOwned(h.summary, next);
+        h.print = printOf(next, h.summary);
+        const due = Date.now() + HOME_FLUSH_SOON_MS;
+        h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
+        h.dirty = true;
+        h.stuck = null;
+        // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
+        if (mark) h.did = { n, m: mark, set: r.set };
+        await this._keep(true);
+        console.log(`acts: ${h.id} ${m.k} done`);
+        tell({ t: 'did', n, ...said, ok: true, set: r.set });
+        await this._arm();
+      } finally {
+        this.acting = null;
       }
-      const save = parsed(h.save);
-      if (!save || typeof save !== 'object' || Array.isArray(save)) return no('held');
-      const next = withServerSet(save, r.set);
-      h.save = JSON.stringify(next);
-      this.fields = { text: h.save, fields: serverFieldsOf(next) };
-      h.print = printOf(next, h.summary);
-      const due = Date.now() + HOME_FLUSH_SOON_MS;
-      h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
-      h.dirty = true;
-      h.stuck = null;
-      await this._keep(true);
-      console.log(`acts: ${h.id} ${m.k} done`);
-      this._tellOne(ws, { t: 'did', n, ok: true, set: r.set });
-      await this._arm();
     });
+  }
+
+  /**
+   * A page whose act `n` timed out asks whether this home kept it: the act's `did` again when it is the last one kept
+   * for the page's mark, else `unkept`. Only the page that asked it hears the set (its mark), so a reloaded page, whose
+   * numbers start again, never takes another page's answer. An act still between its check and its write says
+   * nothing here: its own `did` reaches this socket. A socket hears each act's answer once.
+   * @param {any} ws @param {any} m
+   */
+  _last(ws, m) {
+    const at = ws.deserializeAttachment();
+    const n = Number.isSafeInteger(m.n) && m.n > 0 ? m.n : null;
+    const mark = typeof m.m === 'string' && ACT_MARK_RE.test(m.m) ? m.m : null;
+    if (!this.held || !at?.hello || n == null || mark == null || n <= (at.lastN ?? 0)) return;
+    if (this.acting?.n === n && this.acting.m === mark) return;
+    ws.serializeAttachment({ ...at, lastN: n });
+    const d = this.held.did;
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ok: true, set: d.set });
+    else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
   }
 
   /**
@@ -980,6 +1082,7 @@ export class Character {
       if (r.error) return this._lose(r.error === 'stale' ? 'moved' : r.error);
       const n = h.lent.n;
       Object.assign(h, { lent: null, seq: r.seq, dead: r.dead === true, dirty: false, due: null, stuck: null, unsure: false });
+      if (Number.isSafeInteger(r.svc)) h.svc = r.svc;
       if (!h.dead) {
         h.save = r.save ?? null;
         h.summary = r.summary ?? h.summary;

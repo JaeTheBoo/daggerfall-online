@@ -347,7 +347,7 @@ test('U39: the host consumes the tavern route the G8 law has answered all along'
   const save = readFileSync(join(root, 'src/systems/save/save.js'), 'utf8');   // TIDY2: one path, so a move rewrites it
   assert.match(save, /'lastTimePlayerAteOrDrankAtTavern'/);
   assert.match(save, /snap\.rentedRooms =/);
-  assert.match(save, /entity\.rentedRooms = \(snap\.rentedRooms \?\? \[\]\)/);
+  assert.match(save, /entity\.rentedRooms = recordsOf\(snap\.rentedRooms\)/);
 });
 
 test('D1: the four hotkeys are DialogShortcuts.txt\'s, so EXIT is G and E does nothing', () => {

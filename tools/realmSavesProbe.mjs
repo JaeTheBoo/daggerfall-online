@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { probeTransforms, editsPlugin, waitFrames } from './frameProbe.mjs';
 import { ONLINE_PROBE_EDITS } from './onlineFrameProbe.mjs';
 import { isMain } from './lib/isMain.mjs';
+import { firstSaveFor } from './lib/lawfulBirth.mjs';
 import { standServices, stopAll, localFetch, botStorage, LOAD_SERVICE } from './loadHarness.mjs';
 import { SESSION_KEY, SERVICE_KEY } from '../src/net/accountClient.js';
 import {
@@ -84,8 +85,8 @@ export const REALM_SAVES_PROBE_EDITS = Object.freeze([
       ],
       ['  function realmLost(why) {', '  function realmLost(why) {\n    console.info(`[realm] lost: ${why}`);'],
       [
-        '  if (realmBoot?.stranded) townTalk.say(realmStrandedText(realmBoot.stranded));',
-        '  if (realmBoot?.stranded) { townTalk.say(realmStrandedText(realmBoot.stranded)); window.__strandedSaid = realmStrandedText(realmBoot.stranded); }',
+        '  if (realmBoot?.stranded) townTalk.say(realmStrandedText());',
+        '  if (realmBoot?.stranded) { townTalk.say(realmStrandedText()); window.__strandedSaid = realmStrandedText(); }',
       ],
     ],
   },
@@ -220,7 +221,7 @@ async function main() {
         hidden: () => false,
         watchHidden: () => {},
       });
-      const first = await rs.checkpoint(text);
+      const first = await rs.checkpoint(firstSaveFor(text, c.data.id));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
       await rs.leave();
       return c.data.id;

@@ -60,10 +60,14 @@ test('birth makeup: reflexes, a race or a biography modifier past creation\'s ra
 });
 
 test('birth makeup: the first save\'s law refuses a newborn past it, and leaves a customs character to customs', () => {
-  const law = (save, row = { origin_id: null }) => firstSaveRefusal(JSON.stringify(save), row);
+  // each names its own row, as every honest first save does
+  const law = (save, row = { origin_id: null }, open = true) => firstSaveRefusal(JSON.stringify({ ...save, characterId: 'r1' }), { id: 'r1', ...row }, { customsOpen: open });
   assert.equal(law(born()), null);
   assert.deepEqual(law(born({ masteredSkills: [3, 4] })), { error: 'realm-birth' });
   assert.deepEqual(law(born({ biographyAvoidHitMod: 40 })), { error: 'realm-birth' });
   const customs = law(born({ masteredSkills: [3, 4], level: 12 }), { origin_id: 'o1', summary: JSON.stringify({ level: 12 }) });
   assert.equal(customs, null, 'a customs character brings what it earned offline');
+  const shut = law(born({ level: 12 }), { origin_id: 'o1', summary: JSON.stringify({ level: 12 }) }, false);
+  assert.deepEqual(shut, { error: 'customs-closed' }, 'while customs is closed, none comes in');
+  assert.equal(law(born(), { origin_id: null }, false), null, 'a newborn is no customs');
 });

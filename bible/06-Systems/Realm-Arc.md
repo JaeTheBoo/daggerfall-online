@@ -2,9 +2,9 @@
 
 Online characters are realm characters: born online, their truth held by the account service, their saves checkpointed
 under a lease, their gold and goods moved by service transactions. Offline characters stay exactly as they are, the
-local save their truth. An offline character crosses into the realm once, through customs; a realm character can be
+local save their truth. Customs is closed, so an offline character does not come online; a realm character can be
 copied to offline but never comes back. The realm also carries the online economy's faucets and sinks. The player meets
-it at the Online door (realm characters only, **Bring online** on an offline tile, **Copy to offline** on a realm tile),
+it at the Online door (realm characters only, **Offline only** on an offline tile, **Copy to offline** on a realm tile),
 and in the prices and rules that differ online.
 
 ## How it works
@@ -38,22 +38,32 @@ gate and broker grants move gold on the character's record in the act's own batc
 
 **Validation.** Every checkpoint is judged by the Integrity arc (`06-Systems/Integrity-Arc.md`): what breaks the law or
 the budget holds the character's trade for review, never a refused checkpoint. A first save is checked
-(`firstSaveRefusal`): a newborn must be level 1, within `REALM_BIRTH_WEALTH_MAX` (10,000), carrying a creation's 35
-skills and one unique career; a customs character within its level's allowance. The online level cap is `LEVEL_CAP`
-(45, `src/systems/levelCap.js`).
+(`firstSaveRefusal`). It names its own character: its `characterId` is its row's id, since the level roll is seeded
+from that id. A newborn must be level 1, within `REALM_BIRTH_WEALTH_MAX` (10,000), carrying a creation's 35
+skills and one unique career, with the class, stats, maximum health and leveling creation gives
+(`src/net/realm/birthClass.js`, `04-Characters/Stock-Classes.md`); a customs character within its level's allowance.
+The online level cap is `LEVEL_CAP` (45, `src/systems/levelCap.js`).
 
 **The door at the servers.** The token mint signs whether the named character is one of the account's realm
 characters (`rc`), and the relay refuses a non-realm character in every room, so an old build cannot bring an offline
 character online.
 
-**Customs** (`src/systems/realmCustoms.js`). **Bring online** runs on a copy and shows the result first. Every loan is
-called in; liquid wealth is capped at the level's allowance (`src/net/realm/realmGoldLaw.js`, one law at both ends);
-skills, items and the custom class are brought within online rules. Every deed (house, ship, the pieces bought for its
-room) crosses marked, and the realm's bank never buys a crossed deed back (`CUSTOMS_HOUSE_PRICE` sets its weight).
-Online homes, the guild place and the Renown track cross with the character. Only a character the service saw before
-the realm (the census, frozen at the realm's start) may cross, once; a developer may grant an account one
-**customs pass** (`/v1/mod/customs-pass`, `tools/customsPass.mjs`). An Oblivion-leveling character crosses onto
-Daggerfall's leveling (`crossLeveling`).
+**Customs is closed.** The account service refuses the customs door (`customs-closed`) before it reads the census,
+and refuses a first save under a customs row, from a tab or a character home (`customsOpenOf`). A deployment opens
+customs only with `REALM_CUSTOMS` set to `open`, as the customs pins run it. The page offers no crossing: an offline
+tile's button reads **Offline only** (`src/ui/enhanced/bringOnlineButton.js` `CUSTOMS_OPEN`). A customs pass works
+only while customs is open, so the service refuses a grant while it is closed (`customs-closed`); a revoke still lands.
+A crossing whose first save never landed can still be undone, which gives its home and guild place back to the offline
+character.
+
+**Customs** (`src/systems/realmCustoms.js`), where a deployment opens it. **Bring online** runs on a copy and shows the
+result first. Every loan is called in; liquid wealth is capped at the level's allowance (`src/net/realm/realmGoldLaw.js`,
+one law at both ends); skills, items and the custom class are brought within online rules. Every deed (house, ship, the
+pieces bought for its room) crosses marked, and the realm's bank never buys a crossed deed back (`CUSTOMS_HOUSE_PRICE`
+sets its weight). Online homes, the guild place and the Renown track cross with the character. Only a character the
+service saw before the realm (the census, frozen at the realm's start) may cross, once; while customs is open, a
+developer may grant an account one **customs pass** (`/v1/mod/customs-pass`, `tools/customsPass.mjs`). An
+Oblivion-leveling character crosses onto Daggerfall's leveling (`crossLeveling`).
 
 **Copy to offline** writes the realm save as a new offline character with a new id, marked as a copy, so its tile says
 why it cannot be brought online.
@@ -78,11 +88,11 @@ why it cannot be brought online.
   play, with a balanced economy, no duping and no overpowered online builds (Mac).
 - An online character's truth is the account service (Mac).
 - A realm character plays only online; Copy to offline forks it (Mac).
-- Existing characters migrate once through customs; new realm characters start fresh (Mac).
+- Customs is closed: offline characters do not come online, and realm characters start fresh (Mac).
 - Custom classes stay online with rebalanced points (Mac).
 - Customs admits any pre-realm trace; homes and guild places cross; all loans are called in, with a confirm screen
   first (Mac).
-- Characters stranded outside the census enter by a staff customs pass (Mac).
+- Characters stranded outside the census enter by a staff customs pass, which works only while customs is open (Mac).
 - Deeds at customs: keep all, cannot sell; homes a deleted customs character took go back to the offline character
   (Mac).
 - An edited device copy as a way in is accepted for now; the server-side checks answer it (Mac).
@@ -95,6 +105,8 @@ why it cannot be brought online.
   save, trades and gold acts
 - `src/systems/realmSaves.js` - the client session, rescue copy, recovery
 - `src/systems/realmCustoms.js`, `src/net/realm/realmGoldLaw.js` - customs and the wealth law
+- `src/net/realm/birthClass.js` - a newborn's class, stats, maximum health and leveling
+- `src/ui/enhanced/bringOnlineButton.js` - an offline tile's button
 - `src/net/realm/realmSaveCodec.js` - packed saves
 - `src/systems/online/onlineLane.js`, `src/systems/online/onlineCheckpoint.js` - online refusals and checkpoints
 - `test/systems/realm0.test.js` - refused flags, locked mods, the lender, the faucets
@@ -102,7 +114,11 @@ why it cannot be brought online.
   `test/net/realm5.test.js`, `test/server/realm6.test.js` - records, sessions, the door, customs, trades, gold acts
 - `test/systems/auditrealm2_service.test.js`, `test/systems/auditrealm2_customs.test.js`,
   `test/systems/auditrealm2_client.test.js`, `test/systems/auditrealm.test.js` - the audits
-- `test/server/fb0929_customs.test.js`, `test/server/customspass.test.js` - who customs admits
+- `test/server/fb0929_customs.test.js`, `test/server/customspass.test.js` - who customs admits, run open
+- `test/server/customsclosed.test.js` - customs closed at the door, the pass, the first save, the vault and the page
+- `test/net/birthclass.test.js`, `test/net/birthclass_creator.test.js` - the birth law, and every character the
+  creator makes passing it
+- `test/server/firstsaveid.test.js` - a first save naming its own character
 - `test/net/realmdoor.test.js` - the door at the servers
 - `test/net/realm_gzip.test.js`, `test/server/rescuesave.test.js`, `test/net/realm_restore.test.js` - packed saves,
   the rescue copy, restoring lost homes

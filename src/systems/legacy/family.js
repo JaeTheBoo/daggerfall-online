@@ -18,7 +18,7 @@ import { firstName, surname as bankSurname, getNameBank, GENDERS } from '../../c
 import { getSeed, setSeed } from '../../formats/dfRandom.js';
 import { startAgeOf } from './age.js';
 import { readStanding, readNews, readHeard } from './influence.js'; // LEGACY6; AUDIT LEGACY III A8: a reader's heard news
-import { BLOOD_MAX, HEARTH_MAX, ESTATE_SHARE, ESTATE_MAX } from './legacyLaw.js'; // INT18: the family law's bounds, the realm's to ask too
+import { BLOOD_MAX, HEARTH_MAX, ESTATE_SHARE, ESTATE_MAX, bloodGift } from './legacyLaw.js'; // INT18: the family law's bounds, the realm's to ask too
 import { readHouse } from '../../net/houseLaw.js'; // LEGACY7 part three: a player spouse's house
 import { validLook } from '../../net/wire.js'; // LEGACY7 part four: a member's look, the hello's own recipe
 import { NO_LINEAGE } from './casual.js'; // CASUAL-LIFE: the answer's home is the leaf the death laws read
@@ -417,12 +417,12 @@ export function inheritRace(parent, other, rng = Math.random) {
   return pick(rng, RACE_KEYS);
 }
 
-/** THE BLOOD: what each stat gains from the better parent - `round((parent - 50) / 10)` held to 0..BLOOD_MAX. */
+/** THE BLOOD: what each stat gains from the better parent (legacyLaw.js bloodGift). */
 export function bloodOf(...parents) {
   const out = {};
   for (const k of STAT_KEYS_ORDER) {
     const best = Math.max(0, ...parents.map((p) => Number(p?.stats?.[k]) || 0));
-    out[k] = clamp(Math.round((best - 50) / 10), 0, BLOOD_MAX);
+    out[k] = bloodGift(best);
   }
   return out;
 }

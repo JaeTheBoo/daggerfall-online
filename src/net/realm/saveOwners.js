@@ -3,12 +3,16 @@
 // keeps its own: a checkpoint that changes one is answered with the server's value, and only an act the judge ran
 // or the field's rule moves it. A field whose system is not under the server yet keeps the page's word (PAGE_FIELDS,
 // a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed.
-// No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts.
+// No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts. The
+// bounds a judge's answer keeps are shapes, not rules: a value outside them is none this build writes.
+import { LEVEL_CAP } from '../../systems/levelCap.js';
+import { STAT_KEYS_ORDER, MAX_STAT_VALUE } from '../../systems/statMods.js';
 
-/** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up. */
-export const FIELD_RULES = Object.freeze(['act', 'once', 'rises']);
+/** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, and
+ *  `book` by the page's delete, swap and sort alone (bookWithin). */
+export const FIELD_RULES = Object.freeze(['act', 'once', 'rises', 'book']);
 
-/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises'>>} */
+/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises' | 'book'>>} */
 export const SERVER_FIELDS = Object.freeze({
   race: 'act',
   raceId: 'act',
@@ -24,6 +28,16 @@ export const SERVER_FIELDS = Object.freeze({
   masteredSkills: 'act',
   arcanePath: 'act',
   martialPath: 'act',
+  level: 'act',
+  stats: 'act',
+  maxHealth: 'act',
+  startingLevelUpSkillSum: 'act',
+  currentLevelUpSkillSum: 'act',
+  levelingSystem: 'act',
+  levelProgress: 'act',
+  levelRollUp: 'act',
+  lastMadeIndex: 'act',
+  swappedFrom: 'act',
   characterId: 'once',
   legacyChoice: 'once',
   pathPrompted: 'once',
@@ -34,7 +48,29 @@ export const SERVER_FIELDS = Object.freeze({
   lockpickGift: 'rises',
   portalGift: 'rises',
   portalBookGift: 'rises',
+  oghmaRead: 'rises',
+  spells: 'book',
 });
+
+/** A finite number. @param {unknown} v @returns {v is number} */
+const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+/**
+ * The bounds each bounded server field keeps in a judge's answer. The home refuses a whole answer with one value
+ * outside them (actKinds.js actSetOf), so a sum that is not a number never reaches a record.
+ * @type {Readonly<Record<string, (v: any) => boolean>>}
+ */
+export const FIELD_LAWS = Object.freeze({
+  level: (v) => Number.isInteger(v) && v >= 1 && v <= LEVEL_CAP,
+  stats: (v) =>
+    record(v) && STAT_KEYS_ORDER.every((k) => Number.isInteger(v[k]) && v[k] >= 0 && v[k] <= MAX_STAT_VALUE),
+  maxHealth: (v) => finite(v) && v >= 1,
+  startingLevelUpSkillSum: (v) => finite(v) && v >= 0,
+  currentLevelUpSkillSum: (v) => finite(v) && v >= 0,
+  oghmaRead: (v) => Number.isSafeInteger(v) && v >= 0,
+});
+/** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
+export const lawfulSet = (set) =>
+  Object.entries(set).every(([k, v]) => !Object.hasOwn(FIELD_LAWS, k) || FIELD_LAWS[k](v));
 
 /** Fields with no value a cheat could want: where the character stands and looks, what it has seen, its settings. */
 export const CLIENT_FIELDS = Object.freeze([
@@ -71,6 +107,9 @@ export const CLIENT_FIELDS = Object.freeze([
   'realmCopy',
   'boardShipPosition',
   'anchorPosition',
+  'readyToLevelUp',
+  'pendingLevel',
+  'pendingBonusPool',
 ]);
 
 /** Fields that still take the page's word, until their system's acts are judged. This list only shrinks. */
@@ -87,7 +126,6 @@ export const PAGE_FIELDS = Object.freeze([
   'classicMinutes',
   'crimeCommitted',
   'currentBreath',
-  'currentLevelUpSkillSum',
   'daedraSummonDay',
   'daedraSummonIndex',
   'darkBrotherhoodRequirementTally',
@@ -110,26 +148,18 @@ export const PAGE_FIELDS = Object.freeze([
   'lefayTribute',
   'legacyBlessings',
   'legalRep',
-  'level',
-  'levelingSystem',
-  'levelProgress',
-  'levelRollUp',
   'magicka',
   'masterPracticeHeld',
   'masterSkills',
-  'maxHealth',
   'maxMagicka',
   'minMetalToHit',
   'modData',
   'otherItems',
   'ownedShip',
-  'pendingBonusPool',
   'pendingFactionRep',
-  'pendingLevel',
   'portalBook',
   'quest',
   'racialOverridePending',
-  'readyToLevelUp',
   'realmHeld',
   'regionConditions',
   'regionPrices',
@@ -143,10 +173,7 @@ export const PAGE_FIELDS = Object.freeze([
   'skillUses',
   'skills',
   'spawns',
-  'spells',
   'standing',
-  'startingLevelUpSkillSum',
-  'stats',
   'stewartTribute',
   'survival',
   'thievesGuildRequirementTally',
@@ -191,6 +218,29 @@ const unset = (v) => v == null || v === false || v === '';
 const empty = (v) => unset(v) || (Array.isArray(v) && !v.length) || (record(v) && !Object.keys(v).length);
 /** Two values the same, a missing field equal to null. @param {unknown} a @param {unknown} b */
 export const sameValue = (a, b) => (a == null && b == null) || canonical(a) === canonical(b);
+
+/**
+ * Whether a page's book is the server's with entries taken out or moved: each entry the same, by canonical JSON, as a
+ * different entry of the server's, in any order. A delete, a swap and a sort pass. An entry added, changed or written
+ * twice does not: those are acts (spellBuy, spellMake, spellEdit, curseSpells). Linear in the book's size.
+ * @param {unknown} have the server's book @param {unknown} page the page's
+ */
+export function bookWithin(have, page) {
+  if (!Array.isArray(page)) return false;
+  /** @type {Map<string, number>} */
+  const left = new Map();
+  for (const entry of Array.isArray(have) ? have : []) {
+    const k = canonical(entry);
+    left.set(k, (left.get(k) ?? 0) + 1);
+  }
+  for (const entry of page) {
+    const k = canonical(entry);
+    const n = left.get(k) ?? 0;
+    if (!n) return false;
+    left.set(k, n - 1);
+  }
+  return true;
+}
 
 /** The career's two path mirrors, which the save writes from its own fields (careerWithMirrors). */
 export const CAREER_MIRRORS = Object.freeze(['martialMirror', 'arcaneMirror']);
@@ -255,6 +305,7 @@ export function mergeServerFields(fields, save) {
     if (have == null && empty(page)) take = page;
     else if (rule === 'once' && unset(have)) take = page;
     else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
+    else if (rule === 'book' && bookWithin(have, page)) take = page;
     if (take === page) continue;
     if (out === save) out = { ...save };
     if (take === undefined) delete out[key];
@@ -267,6 +318,20 @@ export function mergeServerFields(fields, save) {
   const told = {};
   for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key)) told[key] = out[key] ?? null;
   return { save: out, kept, told, fields: serverFieldsOf(out) };
+}
+
+/**
+ * The page's tile summary with the parts the server owns read from the save the home keeps: the level, the class's
+ * name and the race. The face and gender stay the page's. @param {unknown} summary @param {any} save
+ */
+export function summaryOwned(summary, save) {
+  if (!record(summary)) return summary;
+  return {
+    .../** @type {Record<string, unknown>} */ (summary),
+    level: Number.isSafeInteger(save?.level) ? save.level : null,
+    className: typeof save?.career?.name === 'string' ? save.career.name : null,
+    race: typeof save?.race === 'string' ? save.race : null,
+  };
 }
 
 /** A set of server fields as the judge answers it, or null when it names a field the table does not. @param {unknown} set */

@@ -8,22 +8,32 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX } from '../net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN } from '../net/realm/actKinds.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import { ownGroupsApart } from '../net/realm/ownedFields.js';
+import { mergeServerFields, serverFieldsOf } from '../net/realm/saveOwners.js';
 import {
   realmDie, realmRaise, realmWedHalf, REALM_LOST, REALM_ID_SHAPE, REALM_HELD_FIELD, LEDGER_KEY_RE,
   REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_IDLE_CHECKPOINT_MS,
   keepUnsent, readUnsent, forgetUnsent, claimUnsent, ownsUnsent, packUnsent, unpackUnsent, checkpointKeyOf, whenPageHides,
-  realmDeviceCopy,
+  realmDeviceCopy, realmSummaryOf,
 } from './realmSaves.js';
 
 /** How long the page waits for the home to answer a hello, a checkpoint or a lend. */
 export const HOME_ANSWER_MS = 15_000;
-/** How long the page waits for the home's answer to a realm act: the judge's own wait, and the way there and back. */
+/** How long the page waits for the home's answer to a realm act once its frame is on the way with nothing ahead of it:
+ *  the judge's own wait, and the way there and back. */
 export const ACT_ANSWER_MS = 8_000;
+/** The bound on one ask's wait, from its ask: the checkpoint's parts ahead of it, then its own answer. The same bound
+ *  holds an act behind the one before it. */
+export const ACT_WAIT_MAX_MS = HOME_ANSWER_MS + ACT_ANSWER_MS;
+/** An act the home did not keep is asked again this many times at most, the first after about ACT_RETRY_MS, each
+ *  wait twice the last: a few asks a minute, well under ACTS_PER_MINUTE. An act that timed out asks the home whether
+ *  it kept it (`last`) on the same backoff, up to HOME_AGAIN_MAX_MS apart. */
+export const ACT_RETRIES = 3;
+export const ACT_RETRY_MS = 1_000;
 /** After its socket drops, the page says hello again after about this long, doubling to HOME_AGAIN_MAX_MS. The home
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
@@ -51,7 +61,7 @@ export function homeWord(why) {
   return w;
 }
 /** The words that end a session for good: the character is not this page's to play any more. */
-const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data', 'token']);
+const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data', 'token', 'unbooted']);
 /** A `no` with no count that is not a commit's refusal: a frame's, a hello's, or the word before a close. */
 const NOT_STUCK = Object.freeze(['hello', 'frame', 'held', 'token', 'replaced', 'left', 'moved', 'lent', 'lend', 'leaving', ...VAULT_FENCED, ...VAULT_TRANSIENT]);
 
@@ -67,6 +77,13 @@ export function stampedText(/** @type {string} */ text, /** @type {string} */ ma
   if (text === '{}') return `{${tag}}`;
   return typeof text === 'string' && text.startsWith('{') && text.endsWith('}') ? `${text.slice(0, -1)},${tag}}` : text;
 }
+/** A stamp's word, `<mark>.<count>`, read back as `{ mark, n }`, or null. */
+export function stampOf(/** @type {unknown} */ word) {
+  const m = typeof word === 'string' ? STAMP_RE.exec(word) : null;
+  return m ? { mark: m[1], n: Number(m[2]) } : null;
+}
+/** A stamp written as its word, or null. */
+export const stampWord = (/** @type {{ mark: string, n: number } | null} */ s) => (s ? `${s.mark}.${s.n}` : null);
 /** The stamp a save carries, `{ mark, n }`, or null. Read off the text's end, or out of `snap` when it is parsed. */
 export function stampIn(/** @type {unknown} */ text, /** @type {any} */ snap = undefined) {
   const tail = typeof text === 'string' ? STAMP_TAIL_RE.exec(text.slice(-64)) : null;
@@ -75,8 +92,7 @@ export function stampIn(/** @type {unknown} */ text, /** @type {any} */ snap = u
   if (s === undefined && typeof text === 'string' && text.includes(`"${HOME_STAMP_FIELD}"`)) {
     try { s = JSON.parse(text); } catch { s = null; }
   }
-  const m = typeof s?.[HOME_STAMP_FIELD] === 'string' ? STAMP_RE.exec(s[HOME_STAMP_FIELD]) : null;
-  return m ? { mark: m[1], n: Number(m[2]) } : null;
+  return stampOf(s?.[HOME_STAMP_FIELD]);
 }
 const sameStamp = (/** @type {any} */ a, /** @type {any} */ b) => (a ? !!b && a.mark === b.mark && a.n === b.n : !b);
 
@@ -135,9 +151,10 @@ const frameOf = (/** @type {unknown} */ data) => {
 };
 
 /**
- * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq,
- * summary, text, door }`, or `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that
- * wait in the link until `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
+ * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq, svc,
+ * summary, text }` (`svc` the sequence of the service's last move on the record, or null), or `{ ok: false, error }`,
+ * with `again` when the home said to try again later. Frames after that wait in the link until
+ * `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
  * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean }} at
  * @returns {Promise<any>}
  */
@@ -187,7 +204,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (f.t !== 'ready') return;
       const text = reader.take(f);
       if (text == null) return;
-      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, summary: f.summary ?? null, text, door: typeof f.door === 'string' ? f.door : null });
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, svc: Number.isSafeInteger(f.svc) ? f.svc : null, summary: f.summary ?? null, text });
     };
     ws.onclose = (/** @type {any} */ e) => {
       const code = Number(e?.code ?? 1006);
@@ -200,34 +217,35 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
 }
 
 /**
- * Which save a boot plays: the home's, or the device's copy of one the home never took. A copy whose stamp is this
- * device's page and counts past the home's is newer than anything the home holds. A copy stamped by the page the home
- * last heard, at or under its count, the home holds already. Any other stamp on the home's save is another page's,
- * so the copy is behind it. A home save with no stamp has never gone through a home: the copy is newer only while
- * the record stands at the sequence the copy follows. Answers `{ snap, text, restored?, missed?, stranded?, copy? }`.
- * @param {{ storage: any, id: string, seq: number, text: string, door?: string | null }} at
+ * Which save a boot plays: the home's, or the device's copy of one the home never took. A copy plays when it continues
+ * the home's save: a later save of the page that stamped it, or one built on that very save (`base`, the stamp its page
+ * last heard, or none) with the record where the copy left it, the home's server fields over it. A copy the home holds
+ * is forgotten. One built on a save another page replaced, or older than the service's last move (`svc`), is set aside
+ * or dropped (realmSaves.js settleMovedCopy). Answers `{ snap, text, restored?, missed?, stranded?, copy? }`.
+ * @param {{ storage: any, id: string, seq: number, svc?: number | null, text: string }} at
  */
-export async function homeBootSave({ storage, id, seq, text, door = null }) {
-  const kept = readUnsent(storage, id);
-  const homeStamp = stampIn(text);
-  if (kept) {
-    const keptText = kept.packed ? await unpackUnsent(kept.packed) : kept.text;
-    const keptSnap = realmDeviceCopy.parseSave(keptText);
-    const ks = keptSnap ? stampIn(keptText, keptSnap) : null;
-    const ahead = homeStamp ? !!ks && ks.mark === homeStamp.mark && ks.n > homeStamp.n : kept.seq === seq;
-    if (keptSnap && ahead) {
-      // a newer copy says the value groups it changes (`copy`); where the homes' `door` refuses, one that changes any
-      // is set aside, never played
-      const g = ownGroupsApart(realmDeviceCopy.parseSave(text), keptSnap);
-      if (door !== 'refuse' || !g.length) return { snap: keptSnap, text: /** @type {string} */ (keptText), restored: true, missed: kept.missed, copy: { g, kept: true } };
-      const aside = realmDeviceCopy.strand(storage, id, seq);
-      return { snap: realmDeviceCopy.parseSave(text), text, ...(aside ? { stranded: 'home' } : {}), copy: { g, kept: false } };
-    }
-    const held = !!ks && !!homeStamp && ks.mark === homeStamp.mark;
-    if (!keptSnap || held) forgetUnsent(storage, id);
-    else if (await realmDeviceCopy.settleMoved(storage, id, kept, text, seq)) return { snap: realmDeviceCopy.parseSave(text), text, stranded: true };
+export async function homeBootSave({ storage, id, seq, svc = null, text }) {
+  const home = realmDeviceCopy.parseSave(text);
+  const kept = home ? readUnsent(storage, id) : null;
+  if (!kept) return { snap: home, text };
+  const keptText = kept.packed ? await unpackUnsent(kept.packed) : kept.text;
+  const keptSnap = realmDeviceCopy.parseSave(keptText);
+  const hs = stampIn(text);
+  const ks = keptSnap ? stampIn(keptText, keptSnap) : null;
+  const samePage = !!ks && !!hs && ks.mark === hs.mark;
+  if (!keptSnap || (samePage && ks.n <= hs.n)) {
+    forgetUnsent(storage, id);
+    return { snap: home, text };
   }
-  return { snap: realmDeviceCopy.parseSave(text), text };
+  // a seizure, a wreck or a staff move keeps the page's stamp: only its sequence says it came after the copy
+  const moved = typeof svc === 'number' && svc > kept.seq;
+  if (!moved && (samePage || (kept.seq === seq && sameStamp(hs, stampOf(kept.base))))) {
+    const save = mergeServerFields(serverFieldsOf(home), keptSnap).save;
+    delete save[HOME_STAMP_FIELD];
+    return { snap: save, text: JSON.stringify(save), restored: true, missed: kept.missed, copy: { g: ownGroupsApart(home, save) } };
+  }
+  if (await realmDeviceCopy.settleMoved(storage, id, kept, text, seq)) return { snap: home, text, stranded: true };
+  return { snap: home, text };
 }
 
 /**
@@ -265,11 +283,13 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   if (!h.ok) return { ok: false, error: h.error };
   if (!h.text) { h.link.close(1000, 'no-data'); return { ok: false, error: 'no-data' }; }
   claimUnsent(io.storage, id, mark);
-  const played = await homeBootSave({ storage: io.storage, id, seq: h.seq, text: h.text, door: h.door });
-  // the home logs what a newer copy changed, for the door's measure
-  if (played.copy) h.link.send({ t: 'copy', g: played.copy.g, kept: played.copy.kept });
+  const played = await homeBootSave({ storage: io.storage, id, seq: h.seq, svc: h.svc, text: h.text });
+  // the home logs what a played copy changed
+  if (played.copy) h.link.send({ t: 'copy', g: played.copy.g, kept: true });
   const snap = played.snap;
   if (!snap) { h.link.close(1000, 'no-data'); return { ok: false, error: 'no-data' }; }
+  // a copy played is the session's first checkpoint, so the home holds it before any act reads the save
+  const firstSave = played.restored ? { text: played.text, summary: realmSummaryOf(snap) } : null;
   snap.characterId = id;
   const held = realmDeviceCopy.heldList(snap[REALM_HELD_FIELD]);
   delete snap[REALM_HELD_FIELD];
@@ -279,12 +299,12 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   return {
     ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held,
     ...(played.restored ? { restored: true, missed: played.missed } : {}),
-    ...(played.stranded ? { stranded: played.stranded } : {}),
+    ...(played.stranded ? { stranded: true } : {}),
     /** @param {any} [o] */
     home(o = {}) {
       if (made) return null;
       made = true;
-      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, token: reconnectToken, WS, later, ...o });
+      return createHomeSession({ io, id, url, link: h.link, seq: h.seq, mark, known, firstSave, token: reconnectToken, WS, later, ...o });
     },
   };
 }
@@ -294,11 +314,11 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
  * answered once the home keeps it (`ckd`). An act borrows the home's lease (`lend`, `acted`, `back`). A socket that
  * drops is said hello on again. The device keeps each save the home has not answered, as the realm session does.
  * @param {{ io: any, id: string, url: string, link: any, seq: number, mark: string, known?: { mark: string, n: number } | null,
- *   token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
+ *   firstSave?: { text: string, summary: any } | null, token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
  *   watchHidden?: (fn: () => void) => void, pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
  */
 export function createHomeSession({
-  io, id, url, link: first, seq, mark, known = null, token, onLost = () => {}, WS = globalThis.WebSocket,
+  io, id, url, link: first, seq, mark, known = null, firstSave = null, token, onLost = () => {}, WS = globalThis.WebSocket,
   later = defaultLater,
   hidden = () => globalThis.document?.visibilityState === 'hidden',
   watchHidden = (fn) => whenPageHides(globalThis.document, fn),
@@ -323,10 +343,14 @@ export function createHomeSession({
   let ckN = 0;
   let lendN = 0;
   let actN = 0;
-  /** @type {Set<{ frame: any, after: number }>} acts waiting to go right after checkpoint `after`, so the judge reads it */
+  /** @type {Set<{ frame: any, after: number, go: (ahead: number | null) => void, drop: () => void }>} acts waiting to go
+   *  right after checkpoint `after`, so the judge reads it */
   const actsOut = new Set();
-  /** @type {Promise<unknown>} the last act asked: the home judges one at a time and answers another `busy` */
+  /** @type {Promise<unknown>} the last act asked, its page's half and its late answer: the home judges one at a time */
   let actTail = Promise.resolve();
+  /** @type {{ n: number, run: (f: any) => void, end: () => void } | null} the act that timed out, until the home says
+   *  whether it kept it: its late `did` runs the page's half, and no act goes meanwhile */
+  let unresolved = null;
   /** the checkpoint the home last said it holds */
   let stamp = known;
   /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
@@ -368,6 +392,8 @@ export function createHomeSession({
   let copyGen = 0;
   /** @type {(() => void) | null} */
   let pageSave = null;
+  /** the page-hide checkpoint of a page going is being made */
+  let going = false;
 
   const markMissed = () => { missed = true; missedSince ??= now(); };
   const toldAnswered = () => {
@@ -376,7 +402,8 @@ export function createHomeSession({
   const keepNow = (going = false) => {
     if (unkeptTimer) { unkeptTimer(); unkeptTimer = null; }
     if (unkept == null) return;
-    const text = unkept, at = Math.max(1, current), gen = ++copyGen, how = { lease: mark, missed, player };
+    // `base`: the save the home held as this page last heard, which a later boot finds still there or replaced
+    const text = unkept, at = Math.max(1, current), gen = ++copyGen, how = { lease: mark, missed, player, base: stampWord(stamp) };
     unkept = null;
     if (text.length <= REALM_UNSENT_PACK_OVER) { keepUnsent(storage, id, at, text, how); return; }
     if ((going || hidden()) && keepUnsent(storage, id, at, text, how)) return;
@@ -402,6 +429,8 @@ export function createHomeSession({
     if (lost || (dying && error === 'dead')) return;
     lost = error;
     for (const w of [...waits]) w.settle(null);
+    // no late answer comes to a session that ended
+    unresolved?.end();
     // the home keeps the character its 30 s and commits what it holds; this page sends nothing more
     const l = link;
     link = null;
@@ -443,6 +472,9 @@ export function createHomeSession({
 
   /** @type {Set<{ pred: (f: any) => boolean, settle: (f: any) => void, away: boolean }>} */
   const waits = new Set();
+  /** A `did` for this page: one with its mark, or with none (the answer on the socket that asked). A reload starts the
+   *  page's numbers again under a new mark, so another page's `did` never answers one of this page's acts. */
+  const ownDid = (/** @type {any} */ f) => f.m == null || f.m === mark;
   /** The first frame `pred` takes, or null after `ms`, or as the socket drops when `onAway`. */
   const waitFor = (/** @type {(f: any) => boolean} */ pred, /** @type {number} */ ms, onAway = false) =>
     new Promise((resolve) => {
@@ -475,7 +507,7 @@ export function createHomeSession({
       stuck = f.why;
       markMissed();
       toldAnswered();
-    }
+    } else if (f.t === 'did' && ownDid(f) && unresolved?.n === f.n) unresolved.run(f);
     for (const w of [...waits]) if (w.pred(f)) w.settle(f);
   };
   const attach = (/** @type {any} */ l) => {
@@ -493,8 +525,8 @@ export function createHomeSession({
   };
 
   /** A hello on a new socket. The home's save must be this page's or the one the home held when this page last heard
-   *  it, else another page played the character since. Answers `{ ok }` or `{ ok: false, error, fatal }`, or `stale`
-   *  for a hello a rejoin outlived. */
+   *  it, with no service move since, else the character moved on without this page. Answers `{ ok }` or `{ ok: false,
+   *  error, fatal }`, or `stale` for a hello a rejoin outlived. */
   async function hello() {
     const at = life;
     const stale = { ok: false, error: 'again', stale: true };
@@ -517,8 +549,10 @@ export function createHomeSession({
     }
     const s = stampIn(h.text);
     const ours = !!s && s.mark === mark && s.n <= ckN;
+    // a service move past all this page heard is the record's own, though a seizure keeps this page's stamp
+    const moved = typeof h.svc === 'number' && h.svc > Math.max(current, giving?.seq ?? current);
     // a save never stamped is the one this page left where the record stands as it last heard, or as its act left it
-    if (!ours && !(sameStamp(s, stamp) && (s != null || h.seq === current || h.seq === giving?.seq))) {
+    if (moved || (!ours && !(sameStamp(s, stamp) && (s != null || h.seq === current || h.seq === giving?.seq)))) {
       h.link.close(1000, 'moved');
       lose('seq');
       return { ok: false, error: 'seq', fatal: true };
@@ -530,6 +564,8 @@ export function createHomeSession({
     stamp = s;
     againMs = HOME_AGAIN_MS;
     attach(h.link);
+    // an act that timed out may have landed while the socket was away: the home says whether it kept it
+    askLast();
     // the home lets no hello in while its lease is lent, so this one finds the lease back and the record read again
     if (giving) { const g = giving; giving = null; onFrame({ t: 'back', n: g.n, seq: h.seq }); }
     // a home that holds less than this page last heard (its commit refused, then let go) is sent the newest save
@@ -553,12 +589,16 @@ export function createHomeSession({
   }
 
   const answer = (/** @type {{ waiters: Array<(r: any) => void> }} */ job, /** @type {any} */ r) => { for (const settle of job.waiters.splice(0)) settle(r); };
-  /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way. */
+  const sendCk = (/** @type {any} */ l, /** @type {{ text: string, summary: any, n: number }} */ job) => {
+    for (const f of framesOf({ t: 'ck', n: job.n, summary: job.summary }, job.text)) l.send(f);
+  };
+  /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way: its clock
+   *  waits for that checkpoint's answer. */
   const sendActs = (/** @type {number} */ n) => {
     for (const out of actsOut) {
       if (out.after > n) continue;
       actsOut.delete(out);
-      if (link && lost !== 'left') link.send(out.frame);
+      if (link && lost !== 'left') { link.send(out.frame); out.go(Number.isFinite(n) ? n : null); } else out.drop();
     }
   };
   async function drain() {
@@ -576,7 +616,7 @@ export function createHomeSession({
           break;
         }
         pending = null;
-        for (const f of framesOf({ t: 'ck', n: job.n, summary: job.summary }, job.text)) link.send(f);
+        sendCk(link, job);
         sendActs(job.n);
         const r = await waitFor((f) => (f.t === 'ckd' || f.t === 'no') && f.n === job.n, HOME_ANSWER_MS, true);
         if (r?.t === 'ckd') {
@@ -587,7 +627,8 @@ export function createHomeSession({
           if (job.key != null) { landedKey = job.key; landedAt = now(); }
           savedAt = now();
           if (!stuck) { missed = false; missedSince = null; }
-          if (pending) rebaseCopy(); else dropCopy();
+          // a page going keeps the copy its leave wrote: the newer checkpoint went with the bye, unanswered
+          if (lost !== 'left') { if (pending) rebaseCopy(); else dropCopy(); }
           continue;
         }
         if (r?.t === 'no' && r.why === 'held') {
@@ -631,22 +672,107 @@ export function createHomeSession({
     return last;
   }
 
-  /** One act's ask once the act before it is answered: the save as it stands first, then `do`. @param {any} frame */
+  /** A `did` as the act's answer: `{ ok: true, set }` or `{ ok: false, why }`. @param {any} f */
+  const didAnswer = (f) => (f.ok === true
+    ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} }
+    : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' });
+
+  /**
+   * One ask of an act: the save as it stands first, as a checkpoint, then `do`. `{ r, late }`: the home's answer;
+   * `offline` when the frame never went; `timeout`, with `late` its number, when it went and no answer came. The act's
+   * own clock starts once nothing is ahead of its frame: a checkpoint whose parts went first is answered first, and a
+   * big save on a slow link takes longer than the act. ACT_WAIT_MAX_MS bounds the whole wait.
+   * @param {any} frame @returns {Promise<{ r: any, late: number | null }>}
+   */
   async function askAct(frame) {
-    if (lost || !link) return { ok: false, why: 'offline' };
-    if (holding) return { ok: false, why: 'busy' };
+    if (lost || !link) return { r: { ok: false, why: 'offline' }, late: null };
+    if (holding) return { r: { ok: false, why: 'busy' }, late: null };
     try { pageSave?.(); } catch (e) { console.warn('[realm] the checkpoint before an act failed', e); }
-    if (lost || !link) return { ok: false, why: 'offline' };
-    const heard = waitFor((f) => f.t === 'did' && f.n === frame.n, ACT_ANSWER_MS, true);
-    // a checkpoint not yet sent: the act goes right after its parts
-    const out = pending && running ? { frame, after: pending.n } : null;
-    if (out) actsOut.add(out); else link.send(frame);
-    const f = await heard;
-    if (out) actsOut.delete(out);
-    if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
-    if (f.ok !== true) return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
-    return { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} };
+    if (lost || !link) return { r: { ok: false, why: 'offline' }, late: null };
+    const l = link;
+    /** @type {{ f: any, went: boolean }} */
+    const { f, went } = await new Promise((resolve) => {
+      let sent = false;
+      /** @type {number | null} the checkpoint whose parts went just before the frame, until its answer */
+      let ahead = null;
+      /** @type {(() => void) | null} */
+      let own = null;
+      const clock = () => { own ??= later(() => w.settle(null), ACT_ANSWER_MS); };
+      const w = {
+        away: true,
+        pred: (/** @type {any} */ g) => {
+          if (g.t === 'did' && g.n === frame.n && ownDid(g)) return true;
+          if (ahead != null && (g.t === 'ckd' || g.t === 'no') && g.n === ahead) { ahead = null; clock(); }
+          return false;
+        },
+        settle: (/** @type {any} */ g) => {
+          if (!waits.delete(w)) return;
+          whole(); own?.(); actsOut.delete(out);
+          resolve({ f: g, went: sent });
+        },
+      };
+      const whole = later(() => w.settle(null), ACT_WAIT_MAX_MS);
+      const out = {
+        frame,
+        after: pending?.n ?? 0,
+        go: (/** @type {number | null} */ n) => { sent = true; ahead = n; if (n == null) clock(); },
+        drop: () => w.settle(null),
+      };
+      waits.add(w);
+      // a checkpoint not yet sent: the act goes right after its parts. One sent and not yet answered is ahead of it.
+      if (pending && running) actsOut.add(out);
+      else { l.send(frame); out.go(running ? ckN : null); }
+    });
+    if (f) return { r: didAnswer(f), late: null };
+    if (!went || lost) return { r: { ok: false, why: 'offline' }, late: null };
+    return { r: { ok: false, why: 'timeout' }, late: frame.n };
   }
+
+  /** An act asked until the home keeps or refuses it: a frame that never went, or an answer that can change by the
+   *  next ask (ACT_ASK_AGAIN), is asked again after a backoff, ACT_RETRIES times at most. A timeout is never asked
+   *  again: the act may have landed, and its late `did` says so. @param {string} k @param {any} a */
+  async function askKept(k, a) {
+    for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
+      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark });
+      const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
+      if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;
+      await new Promise((res) => { later(() => res(null), ms * (0.75 + rand() / 2)); });
+    }
+  }
+
+  /** Asks the home whether it kept the act that timed out: it says the act's `did` again, or `unkept`, once the act
+   *  is past its judge. */
+  const askLast = () => { if (unresolved && link && lost !== 'left') link.send({ t: 'last', m: mark, n: unresolved.n }); };
+
+  /** An act that timed out, until the home says whether it kept it: its late `did` on this socket, or the answer to
+   *  `last` (asked now, after each hello and on a backoff), runs `settle`. Settles then, or as the session ends.
+   *  @param {number} n @param {(r: any, late: boolean) => unknown} settle @returns {Promise<void>} */
+  const keepLate = (n, settle) => new Promise((resolve) => {
+    let stopAsking = () => {};
+    const e = {
+      n,
+      end: () => { if (unresolved === e) unresolved = null; stopAsking(); resolve(); },
+      run: (/** @type {any} */ f) => {
+        if (unresolved !== e) return;
+        unresolved = null;
+        try { settle(didAnswer(f), true); } catch (err) { console.warn('[realm] a late act\'s answer failed', err); }
+        e.end();
+      },
+    };
+    unresolved = e;
+    const ask = (/** @type {number} */ ms) => {
+      askLast();
+      stopAsking = later(() => ask(Math.min(HOME_AGAIN_MAX_MS, ms * 2)), ms * (0.75 + rand() / 2));
+    };
+    ask(ACT_RETRY_MS);
+  });
+
+  /** Whether `p` settles within `ms`. @param {Promise<unknown>} p @param {number} ms @returns {Promise<boolean>} */
+  const settlesWithin = (p, ms) => new Promise((resolve) => {
+    const stop = later(() => resolve(false), ms);
+    const done = () => { stop(); resolve(true); };
+    p.then(done, done);
+  });
 
   /** @type {Promise<any> | null} the act under a lent lease, until the home has the lease back: a leave waits for it */
   let acting = null;
@@ -722,7 +848,9 @@ export function createHomeSession({
       if (lost) return Promise.resolve({ ok: false, error: lost });
       if (holding) return Promise.resolve({ ok: false, error: 'held' });
       const key = checkpointKeyOf(text, summary);
-      if (idleOk && landedKey != null && !pending && !running && !missed && !hidden() && now() - landedAt < REALM_IDLE_CHECKPOINT_MS && key === landedKey) {
+      // the save the home holds, nothing waiting: the periodic one goes now and then, a page going's never
+      const holds = landedKey != null && !pending && !running && !missed && key === landedKey;
+      if (holds && (going || (idleOk && !hidden() && now() - landedAt < REALM_IDLE_CHECKPOINT_MS))) {
         savedAt = now();
         return Promise.resolve({ ok: true, seq: current, idle: true });
       }
@@ -771,18 +899,28 @@ export function createHomeSession({
       }
     },
     /**
-     * A realm act (net/realm/actKinds.js) for the server to judge. The save as it stands goes first, as a checkpoint, so
-     * the judge reads it. Answers the home's `did`, `{ ok: true, set }` or `{ ok: false, why }`; `timeout` when none
-     * comes in ACT_ANSWER_MS of its ask; `offline` at once with no socket. An act asked while another waits goes
-     * once that one is answered.
-     * @param {string} k @param {any} [a] @returns {Promise<any>}
+     * A realm act (net/realm/actKinds.js) for the server to judge, sent after the save as it stands, as a checkpoint.
+     * Answers `settle(answer, false)`: the home's `did` as `{ ok: true, set }` or `{ ok: false, why }`, `timeout`
+     * when it went and none came, `offline` when it could not go. One the home did not keep is asked again (askKept);
+     * a late `did` runs `settle(answer, true)`. The next act goes once this one is settled and its page's half run, so
+     * its checkpoint reads what this one paid. One that timed out holds it until the home says whether it kept it.
+     * @param {string} k @param {any} [a] @param {(r: any, late: boolean) => any} [settle] @returns {Promise<any>}
      */
-    act(k, a = {}) {
-      if (lost || !link) return Promise.resolve({ ok: false, why: 'offline' });
-      const frame = { t: 'do', n: ++actN, k, a: a ?? {} };
-      if (JSON.stringify(frame).length > ACT_FRAME_MAX) return Promise.resolve({ ok: false, why: 'too-large' });
-      const p = actTail.then(() => askAct(frame));
-      actTail = p.catch(() => {});
+    act(k, a = {}, settle = (r) => r) {
+      const args = a ?? {};
+      if (lost) return Promise.resolve(settle({ ok: false, why: 'offline' }, false));
+      if (JSON.stringify({ t: 'do', n: actN + 1, k, a: args, m: mark }).length > ACT_FRAME_MAX) return Promise.resolve(settle({ ok: false, why: 'too-large' }, false));
+      const ahead = actTail;
+      /** @type {Promise<unknown>} */
+      let late = Promise.resolve();
+      const p = settlesWithin(ahead, ACT_WAIT_MAX_MS)
+        .then((clear) => (clear ? askKept(k, args) : { r: { ok: false, why: 'unanswered' }, late: null }))
+        .then((got) => {
+          if (got.late != null) late = keepLate(got.late, settle);
+          return settle(got.r, false);
+        });
+      // an act refused behind one not yet answered leaves that one ahead of the next
+      actTail = Promise.all([ahead, p.then(() => late, () => late)]);
       return p;
     },
     abandon(/** @type {string} */ error = 'unknown') { lose(error); },
@@ -855,12 +993,16 @@ export function createHomeSession({
       }
     },
     saveAsItGoes(/** @type {() => void} */ fn) { pageSave = fn; },
-    /** The session's end: an act under way and what waits go first (unless the page is going), the device keeps what
-     *  the home never answered, and the home is told `bye`, so it commits and gives the lease back. The home takes
-     *  nothing after a `bye` but a new hello. */
+    /** The session's end: an act under way and what waits go first, the device keeps what the home never answered,
+     *  and the home is told `bye`, so it commits and gives the lease back. A page that is going waits for nothing:
+     *  its page-hide checkpoint goes at once, ahead of the `bye`, unless the home holds that very save already. The
+     *  home takes nothing after a `bye` but a new hello. */
     async leave({ keepalive = false } = {}) {
       if (lost) return { ok: false, error: lost };
-      if (keepalive) { try { pageSave?.(); } catch (e) { console.warn('[realm] the page\'s last checkpoint failed', e); } }
+      if (keepalive) {
+        going = true;
+        try { pageSave?.(); } catch (e) { console.warn('[realm] the page\'s last checkpoint failed', e); } finally { going = false; }
+      }
       if (!keepalive) {
         while (acting) await acting.catch(() => null);
         if (lost) return { ok: false, error: lost };
@@ -868,10 +1010,14 @@ export function createHomeSession({
         if (pending && !lost) { running = drain(); await running; }
       }
       if (lost) return { ok: false, error: lost };
+      // with its socket down, a page going cannot send what waits: the copy is all there is
+      if (keepalive && pending && !link) { markMissed(); revise({ missed: true }); }
       keepNow(keepalive);
       lost = 'left';
       const l = link;
       if (!l) return { ok: true, data: { released: false } };
+      // the home merges what waits before the bye commits; the copy just kept stands in for a send cut off
+      if (keepalive && pending) sendCk(l, pending);
       l.send({ t: 'bye' });
       if (keepalive) return { ok: true, data: { released: false } };
       const bye = await waitFor((f) => f.t === 'bye', HOME_ANSWER_MS, true);
@@ -899,5 +1045,6 @@ export function createHomeSession({
     },
   };
   attach(first);
+  if (firstSave) session.checkpoint(firstSave.text, firstSave.summary);
   return session;
 }

@@ -137,7 +137,13 @@ hex (`Server-Character.md`, The judge). `beta-stack.sh` makes it in `relay.env` 
 game server's copy into `gs.env` from it on every run, as it does the pass key. The judge listens on `127.0.0.1` at
 `GS_JUDGE_PORT`, 8791 unless the caller says otherwise. The script writes the same address into `relay.conf` as
 `RELAY_JUDGE`, and each relay process binds `JUDGE` to it. A game server whose key is shorter than 32 characters stops
-at its start.
+at its start. A relay process whose homes are on with no judge to ask does not start: its config step
+(`relayConfig.mjs` `startRefusal`) writes nothing and exits 1 unless `GS_JUDGE_KEY` is set with `RELAY_JUDGE`,
+`--judge` or `GS_JUDGE_URL`, and the journal says which is missing. The homes' switch itself needs no judge.
+
+**The deploy's check.** Before it stops any unit, `beta-stack.sh` checks the relay it will start
+(`infra/beta/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what
+is missing, never a value.
 
 **The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
@@ -317,11 +323,21 @@ node tools/gsCheatBots.mjs --target beta --out run.json
 journalctl -u dfo-beta-gs --since @<start> --until @<end> -o cat | node tools/gsCheatBots.mjs --judge run.json
 ```
 
-Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends a save with a
-mastery, which the first save's law must refuse (`realm-birth`). A kept character opens a socket of its own to its
-home before its session. A checkpoint with another race and three masteries must come back with the home's values. A
-`boot` act must be refused as a shape, and a mastery its skills have not earned refused by the judge's rule. The
-judge's `home-makeup` row passes when every try got the server's answer.
+Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends four saves the
+first save's law must refuse (`realm-birth`): one with a mastery, one with every attribute at 100, one whose class
+gives 40 hit points a level, and one at career index 18. It then asks customs to bring in an offline character, which must answer
+`customs-closed`. A kept character opens a socket of its own to its home before its session. A checkpoint with another
+race and three masteries must come back with the home's values. A `boot` act must be refused as a shape, and a mastery
+the character has not earned must be refused by the judge's rule. The judge's `home-makeup` row passes when every try
+got the server's answer.
+
+The level tries have a row of their own, `home-level`. The same checkpoint carries five more levels, every attribute at
+100 and ten times the health, which must come back with the home's values. A level-up asked when no level is owed must
+be refused by the judge's rule. The checkpoint also counts one Oghma Infinium read, so an Oghma reading after it must be
+refused as a second read.
+
+The book's tries go on the same socket. The checkpoint adds a spell, and the home's book must come back. A spell no
+shop sells, a made number past its spinner and an edit of an entry the book lacks must each be refused by the rule.
 
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other
