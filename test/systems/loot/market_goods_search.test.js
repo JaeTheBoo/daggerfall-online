@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService, T0 } from '../../accountDb.mjs';
 import { goodsWordsOf } from '../../../server-account/src/market.js';
+import { potionRecipeKeys, potionRecipeByKey } from '../../../src/systems/potions.js';
 import { marketAffixLines, marketAffixesOf, MARKET_AFFIX_MAX } from '../../../src/net/marketAffixLaw.js';
 
 // the Goods view searched by the pieces' own names - every word, read without spaces, hyphens
@@ -22,11 +23,12 @@ test('MARKET-SEARCH Goods by name: every word in the piece\'s name, "shortbow" f
       .run('fixture-seller', 'Seller', 'seller', 'Fixture Seller', T0 - 10000, T0);
     const insert = db.prepare(`INSERT INTO market_listings (id, seller, char_id, region, kind, units, price, fee, at, expires_at, rid, n, currency, item)
       VALUES (?, 'fixture-seller', 'char-seller', 17, 'item', 1, ?, 1, ?, ?, ?, '', 'gold', ?)`);
-    const piece = (name, group = 'Weapons') => JSON.stringify({ group, name, templateIndex: 120, material: 1, flags: 0, value: 60, maxCondition: 2400, currentCondition: 2400 });
-    const withAffixes = (name, affixes) => JSON.stringify({ ...JSON.parse(piece(name)), rarity: 'rare', affixes });
-    insert.run('bow', 10, T0, T0 + 86400, 'r1', piece('Iron Short Bow'));
-    insert.run('sword', 20, T0, T0 + 86400, 'r2', withAffixes('Steel Longsword', [{ id: 'stat', param: 'strength', value: 8 }, { id: 'leech', value: 5 }]));
-    insert.run('dai', 30, T0, T0 + 86400, 'r3', withAffixes('Ebony Dai-katana', [{ id: 'stat', param: 'strength', value: 3 }, { id: 'skill', param: 29, value: 12 }]));
+    // each as a loot roll saves it: its template and metal, a rare's own name
+    const piece = (name, templateIndex, material, group = 'Weapons') => JSON.stringify({ group, ...(name ? { name } : {}), templateIndex, material, flags: 0, value: 60, maxCondition: 2400, currentCondition: 2400 });
+    const withAffixes = (name, templateIndex, material, affixes) => JSON.stringify({ ...JSON.parse(piece(name, templateIndex, material)), rarity: 'rare', affixes });
+    insert.run('bow', 10, T0, T0 + 86400, 'r1', piece('Short Bow', 129, 0));
+    insert.run('sword', 20, T0, T0 + 86400, 'r2', withAffixes("Soldier's Longsword", 120, 1, [{ id: 'stat', param: 'strength', value: 8 }, { id: 'leech', value: 5 }]));
+    insert.run('dai', 30, T0, T0 + 86400, 'r3', withAffixes('Dai-katana', 123, 7, [{ id: 'stat', param: 'strength', value: 3 }, { id: 'skill', param: 29, value: 12 }]));
     insert.run('broken', 5, T0, T0 + 86400, 'r4', '{bad');
     const read = (find, extra = {}) => service.call('/v1/market/read', { character: buyer.character, region: 17, view: 'goods', hubs: { 17: [207, 212] }, ...(find === undefined ? {} : { find }), ...extra }, buyer.secret);
     const ids = async (find, extra) => { const r = await read(find, extra); assert.equal(r.status, 200, JSON.stringify(r.body)); return [r.body.rows.map((x) => x.id).sort(), r.body.total]; };
@@ -37,6 +39,8 @@ test('MARKET-SEARCH Goods by name: every word in the piece\'s name, "shortbow" f
     assert.deepEqual(await ids('iron bow'), [['bow'], 1]);
     assert.deepEqual(await ids('iron sword'), [[], 0], 'every word');
     assert.deepEqual(await ids("' OR 1=1 --"), [[], 0], 'the words are data');
+    assert.deepEqual(await ids('ebony'), [['dai'], 1], 'its metal, which its saved name leaves out');
+    assert.deepEqual(await ids('steel longsword'), [['sword'], 1], 'a rare by its metal and its template');
     assert.deepEqual(await ids(42), [['bow', 'dai', 'sword'], 3], 'no string: no search');
     // by affix - its kind and param, at least its value, every line asked; a skill's param a number
     const by = (affixes, find) => ids(find, { affixes });
@@ -48,6 +52,15 @@ test('MARKET-SEARCH Goods by name: every word in the piece\'s name, "shortbow" f
     assert.deepEqual(await by([{ id: 'stat', param: 'strength' }, { id: 'leech' }]), [['sword'], 1], 'every line');
     assert.deepEqual(await by([{ id: 'stat', param: 'strength' }], 'ebony'), [['dai'], 1], 'with the words');
     assert.deepEqual(await by([{ id: 'constructor' }, { id: "x' OR 1=1 --" }, 'stat', null]), [['bow', 'dai', 'sword'], 3], 'an unknown line is no filter');
+    // a plain piece saves no name - its template and metal find it, as the pack names it ("Daedric Mace"); a potion its kind
+    insert.run('mace', 40, T0, T0 + 86400, 'r5', piece(null, 124, 9));
+    insert.run('cuirass', 50, T0, T0 + 86400, 'r6', piece(null, 102, 0x0209, 'Armor'));
+    const kind = potionRecipeKeys()[0];
+    insert.run('potion', 60, T0, T0 + 86400, 'r7', JSON.stringify({ group: 'UselessItems1', templateIndex: 83, potionRecipeKey: kind, flags: 0, value: 25 }));
+    assert.deepEqual(await ids('daedric'), [['cuirass', 'mace'], 2], 'a Daedric weapon and armour (mutant: the metal unread)');
+    assert.deepEqual(await ids('daedric mace'), [['mace'], 1], 'and its template\'s name (mutant: the template unread)');
+    assert.deepEqual(await ids('cuirass'), [['cuirass'], 1]);
+    assert.deepEqual((await ids(`potion ${potionRecipeByKey(kind).displayName}`))[0], ['potion'], 'a potion by its kind (mutant: the potion unread)');
   } finally { Date.now = realNow; }
 });
 

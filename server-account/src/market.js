@@ -93,7 +93,11 @@ import {
 } from '../../src/net/marketLaw.js';
 import { MASTERWORK, PROVENANCE_RE } from '../../src/net/recipeLaw.js';
 import { marketAffixesOf, affixesCarried } from '../../src/net/marketAffixLaw.js';   // the Goods searched by affix
-import { masterLinesOfRecord } from '../../src/net/masterLaw.js';   // a Master's work's lines, as its record signs them
+import { masterLinesOfRecord } from '../../src/net/masterLaw.js';
+import { MATERIAL_NAMES } from '../../src/systems/item/itemInfo.js';   // a piece's metal, as its name says it
+import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
+import { ITEM_TEMPLATES } from '../../src/systems/item/itemTemplates.js';
+import { potionRecipeKeys, potionRecipeByKey } from '../../src/systems/potions.js';   // a Master's work's lines, as its record signs them
 import { mintVersionOf, masterLinesOf } from '../../src/net/productRecord.js';   // CRAFT-PROCS: a piece's mint version, its record's; MASTER-ART: a Master's lines
 import { takeTradeGoods, giveTradeGoods } from '../../src/net/realm/realmTradeLaw.js';   // MARKET-ANY: a piece out of one record and into another, as a trade moves it
 import { prepareCraftedPiece, pieceComingBack } from './craftedPiece.js';   // INT19: a crafted piece out of its seller's record, and back as it
@@ -237,7 +241,17 @@ const CRAFTED_LISTED = Object.freeze(CRAFTED_FAMILIES.map(([f]) => f));
  *  GOODS_NAME_SQL reads the name - at most six; none for no search. */
 export const goodsWordsOf = (query) => [...new Set(searchWords(typeof query === 'string' ? query : '').map((w) => w.replace(/[\s\-'’]+/g, '')).filter(Boolean))].slice(0, 6);
 /** A listed piece's name as a search reads it - lower case, its spaces, hyphens and apostrophes dropped. */
-const GOODS_NAME_SQL = `replace(replace(replace(replace(lower(COALESCE(json_extract(l.item, '$.name'), '')), ' ', ''), '-', ''), '''', ''), '’', '')`;
+// The words a piece is found by: its own name, its metal and its template's name (a plain piece saves neither, so a
+// search for "daedric" or "cuirass" missed it) and a potion's kind (a potion saves no name)
+const GOODS_FIELD = (/** @type {string} */ f) => `json_extract(l.item, '$.${f}')`;
+const GOODS_METAL_SQL = `CASE ${GOODS_FIELD('group')}
+  WHEN 'Weapons' THEN CASE ${GOODS_FIELD('material')} ${MATERIAL_NAMES.map((n, i) => `WHEN ${i} THEN ${goodSqlText(n)}`).join(' ')} ELSE '' END
+  WHEN 'Armor' THEN CASE ${GOODS_FIELD('material')} WHEN ${ARMOR_MATERIAL.Leather} THEN 'Leather' WHEN ${ARMOR_MATERIAL.Chain} THEN 'Chain' WHEN ${ARMOR_MATERIAL.Chain2} THEN 'Chain'
+    ${MATERIAL_NAMES.map((n, i) => `WHEN ${ARMOR_MATERIAL.Iron + i} THEN ${goodSqlText(n)}`).join(' ')} ELSE '' END
+  ELSE '' END`;
+const GOODS_TEMPLATE_SQL = `CASE ${GOODS_FIELD('templateIndex')} ${ITEM_TEMPLATES.filter((t) => t?.name).map((t) => `WHEN ${t.index} THEN ${goodSqlText(t.name)}`).join(' ')} ELSE '' END`;
+const GOODS_POTION_SQL = `CASE ${GOODS_FIELD('potionRecipeKey')} ${potionRecipeKeys().map((k) => `WHEN ${k} THEN ${goodSqlText(`potion of ${potionRecipeByKey(k)?.displayName ?? ''}`)}`).join(' ')} ELSE '' END`;
+const GOODS_NAME_SQL = `replace(replace(replace(replace(lower(COALESCE(${GOODS_FIELD('name')}, '') || ' ' || ${GOODS_METAL_SQL} || ' ' || ${GOODS_TEMPLATE_SQL} || ' ' || ${GOODS_POTION_SQL}), ' ', ''), '-', ''), '''', ''), '’', '')`;
 function pieceKeys(family, recipes, listed = null) {
   if (family && (typeof family !== 'string' || (listed && !listed.includes(family)))) return '[]';
   if (!recipes) return family ? recipeFamilyKeys(family) : listed ? JSON.stringify(recipesNamed('', listed)) : null;
