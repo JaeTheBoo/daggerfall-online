@@ -111,7 +111,7 @@ test('HOME2 the deploy: a smoke call that 404s is asked again, seven times five 
   assert.match(wf, /shed\(\) \{ \[ "\$1" = "503" \] && echo "::warning::/);
   assert.match(wf, /"\$base\/v1\/homes\/yards" "\{\\"secret\\":\\"\$secret\\",\\"mapId\\":\$map\}"/);
   assert.match(wf, /\n\s*kept\(\) \{ timeout 60 \$WRANGLER d1 execute "\$DB_NAME" --remote --command "\$1" --json/, 'asked of D1 itself');
-  assert.equal((wf.match(/code=\$\(put /g) ?? []).length, 1, 'and the realm character\'s first save, asked again as a post is');
+  assert.equal((wf.match(/code=\$\(put /g) ?? []).length, 2, 'and the realm character\'s first save and the forgery before it, asked again as a post is');
   assert.match(wf, /\n\s*post\(\) \{ ask "\$1" "\$2" -X POST -H 'content-type: application\/json' -d "\$3"; \}\n/, 'a post is the retry\'s');
   assert.match(wf, /\n\s*put\(\) \{ ask "\$1" "\$2" -X PUT -H "authorization: Bearer \$secret" -H "x-realm-lease: \$4" -H 'x-realm-seq: 1' -d "\$3"; \}\n/, 'and so is the first save');
   assert.equal((wf.match(/code=\$\(curl -sS --max-time 15 -o/g) ?? []).length, 0, 'no smoke call around the retry');
