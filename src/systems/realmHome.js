@@ -8,7 +8,7 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX } from '../net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN } from '../net/realm/actKinds.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -23,8 +23,17 @@ import {
 
 /** How long the page waits for the home to answer a hello, a checkpoint or a lend. */
 export const HOME_ANSWER_MS = 15_000;
-/** How long the page waits for the home's answer to a realm act: the judge's own wait, and the way there and back. */
+/** How long the page waits for the home's answer to a realm act once its frame is on the way with nothing ahead of it:
+ *  the judge's own wait, and the way there and back. */
 export const ACT_ANSWER_MS = 8_000;
+/** The bound on one ask's wait, from its ask: the checkpoint's parts ahead of it, then its own answer. The same bound
+ *  holds an act behind the one before it. */
+export const ACT_WAIT_MAX_MS = HOME_ANSWER_MS + ACT_ANSWER_MS;
+/** An act the home did not keep is asked again this many times at most, the first after about ACT_RETRY_MS, each
+ *  wait twice the last: a few asks a minute, well under ACTS_PER_MINUTE. An act that timed out asks the home whether
+ *  it kept it (`last`) on the same backoff, up to HOME_AGAIN_MAX_MS apart. */
+export const ACT_RETRIES = 3;
+export const ACT_RETRY_MS = 1_000;
 /** After its socket drops, the page says hello again after about this long, doubling to HOME_AGAIN_MAX_MS. The home
  *  keeps the character 30 s for a reconnect, so the first tries fall inside that wait. */
 export const HOME_AGAIN_MS = 1_000;
@@ -332,10 +341,14 @@ export function createHomeSession({
   let ckN = 0;
   let lendN = 0;
   let actN = 0;
-  /** @type {Set<{ frame: any, after: number }>} acts waiting to go right after checkpoint `after`, so the judge reads it */
+  /** @type {Set<{ frame: any, after: number, go: (ahead: number | null) => void, drop: () => void }>} acts waiting to go
+   *  right after checkpoint `after`, so the judge reads it */
   const actsOut = new Set();
-  /** @type {Promise<unknown>} the last act asked: the home judges one at a time and answers another `busy` */
+  /** @type {Promise<unknown>} the last act asked, its page's half and its late answer: the home judges one at a time */
   let actTail = Promise.resolve();
+  /** @type {{ n: number, run: (f: any) => void, end: () => void } | null} the act that timed out, until the home says
+   *  whether it kept it: its late `did` runs the page's half, and no act goes meanwhile */
+  let unresolved = null;
   /** the checkpoint the home last said it holds */
   let stamp = known;
   /** @type {{ text: string, summary: any, n: number, key: string | null, waiters: Array<(r: any) => void>, again?: boolean } | null} */
@@ -414,6 +427,8 @@ export function createHomeSession({
     if (lost || (dying && error === 'dead')) return;
     lost = error;
     for (const w of [...waits]) w.settle(null);
+    // no late answer comes to a session that ended
+    unresolved?.end();
     // the home keeps the character its 30 s and commits what it holds; this page sends nothing more
     const l = link;
     link = null;
@@ -455,6 +470,9 @@ export function createHomeSession({
 
   /** @type {Set<{ pred: (f: any) => boolean, settle: (f: any) => void, away: boolean }>} */
   const waits = new Set();
+  /** A `did` for this page: one with its mark, or with none (the answer on the socket that asked). A reload starts the
+   *  page's numbers again under a new mark, so another page's `did` never answers one of this page's acts. */
+  const ownDid = (/** @type {any} */ f) => f.m == null || f.m === mark;
   /** The first frame `pred` takes, or null after `ms`, or as the socket drops when `onAway`. */
   const waitFor = (/** @type {(f: any) => boolean} */ pred, /** @type {number} */ ms, onAway = false) =>
     new Promise((resolve) => {
@@ -492,7 +510,7 @@ export function createHomeSession({
       stuck = f.why;
       markMissed();
       toldAnswered();
-    }
+    } else if (f.t === 'did' && ownDid(f) && unresolved?.n === f.n) unresolved.run(f);
     for (const w of [...waits]) if (w.pred(f)) w.settle(f);
   };
   const attach = (/** @type {any} */ l) => {
@@ -551,6 +569,8 @@ export function createHomeSession({
     attach(h.link);
     // the waits ran on in the home only while a socket held the character: the ready tells them as they stand
     toldWaits(h.w);
+    // an act that timed out may have landed while the socket was away: the home says whether it kept it
+    askLast();
     // the home lets no hello in while its lease is lent, so this one finds the lease back and the record read again
     if (giving) { const g = giving; giving = null; onFrame({ t: 'back', n: g.n, seq: h.seq }); }
     // a home that holds less than this page last heard (its commit refused, then let go) is sent the newest save
@@ -577,12 +597,13 @@ export function createHomeSession({
   const sendCk = (/** @type {any} */ l, /** @type {{ text: string, summary: any, n: number }} */ job) => {
     for (const f of framesOf({ t: 'ck', n: job.n, summary: job.summary }, job.text)) l.send(f);
   };
-  /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way. */
+  /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way: its clock
+   *  waits for that checkpoint's answer. */
   const sendActs = (/** @type {number} */ n) => {
     for (const out of actsOut) {
       if (out.after > n) continue;
       actsOut.delete(out);
-      if (link && lost !== 'left') link.send(out.frame);
+      if (link && lost !== 'left') { link.send(out.frame); out.go(Number.isFinite(n) ? n : null); } else out.drop();
     }
   };
   async function drain() {
@@ -656,22 +677,107 @@ export function createHomeSession({
     return last;
   }
 
-  /** One act's ask once the act before it is answered: the save as it stands first, then `do`. @param {any} frame */
+  /** A `did` as the act's answer: `{ ok: true, set }` or `{ ok: false, why }`. @param {any} f */
+  const didAnswer = (f) => (f.ok === true
+    ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} }
+    : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' });
+
+  /**
+   * One ask of an act: the save as it stands first, as a checkpoint, then `do`. `{ r, late }`: the home's answer;
+   * `offline` when the frame never went; `timeout`, with `late` its number, when it went and no answer came. The act's
+   * own clock starts once nothing is ahead of its frame: a checkpoint whose parts went first is answered first, and a
+   * big save on a slow link takes longer than the act. ACT_WAIT_MAX_MS bounds the whole wait.
+   * @param {any} frame @returns {Promise<{ r: any, late: number | null }>}
+   */
   async function askAct(frame) {
-    if (lost || !link) return { ok: false, why: 'offline' };
-    if (holding) return { ok: false, why: 'busy' };
+    if (lost || !link) return { r: { ok: false, why: 'offline' }, late: null };
+    if (holding) return { r: { ok: false, why: 'busy' }, late: null };
     try { pageSave?.(); } catch (e) { console.warn('[realm] the checkpoint before an act failed', e); }
-    if (lost || !link) return { ok: false, why: 'offline' };
-    const heard = waitFor((f) => f.t === 'did' && f.n === frame.n, ACT_ANSWER_MS, true);
-    // a checkpoint not yet sent: the act goes right after its parts
-    const out = pending && running ? { frame, after: pending.n } : null;
-    if (out) actsOut.add(out); else link.send(frame);
-    const f = await heard;
-    if (out) actsOut.delete(out);
-    if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
-    if (f.ok !== true) return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
-    return { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {} };
+    if (lost || !link) return { r: { ok: false, why: 'offline' }, late: null };
+    const l = link;
+    /** @type {{ f: any, went: boolean }} */
+    const { f, went } = await new Promise((resolve) => {
+      let sent = false;
+      /** @type {number | null} the checkpoint whose parts went just before the frame, until its answer */
+      let ahead = null;
+      /** @type {(() => void) | null} */
+      let own = null;
+      const clock = () => { own ??= later(() => w.settle(null), ACT_ANSWER_MS); };
+      const w = {
+        away: true,
+        pred: (/** @type {any} */ g) => {
+          if (g.t === 'did' && g.n === frame.n && ownDid(g)) return true;
+          if (ahead != null && (g.t === 'ckd' || g.t === 'no') && g.n === ahead) { ahead = null; clock(); }
+          return false;
+        },
+        settle: (/** @type {any} */ g) => {
+          if (!waits.delete(w)) return;
+          whole(); own?.(); actsOut.delete(out);
+          resolve({ f: g, went: sent });
+        },
+      };
+      const whole = later(() => w.settle(null), ACT_WAIT_MAX_MS);
+      const out = {
+        frame,
+        after: pending?.n ?? 0,
+        go: (/** @type {number | null} */ n) => { sent = true; ahead = n; if (n == null) clock(); },
+        drop: () => w.settle(null),
+      };
+      waits.add(w);
+      // a checkpoint not yet sent: the act goes right after its parts. One sent and not yet answered is ahead of it.
+      if (pending && running) actsOut.add(out);
+      else { l.send(frame); out.go(running ? ckN : null); }
+    });
+    if (f) return { r: didAnswer(f), late: null };
+    if (!went || lost) return { r: { ok: false, why: 'offline' }, late: null };
+    return { r: { ok: false, why: 'timeout' }, late: frame.n };
   }
+
+  /** An act asked until the home keeps or refuses it: a frame that never went, or an answer that can change by the
+   *  next ask (ACT_ASK_AGAIN), is asked again after a backoff, ACT_RETRIES times at most. A timeout is never asked
+   *  again: the act may have landed, and its late `did` says so. @param {string} k @param {any} a */
+  async function askKept(k, a) {
+    for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
+      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark });
+      const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
+      if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;
+      await new Promise((res) => { later(() => res(null), ms * (0.75 + rand() / 2)); });
+    }
+  }
+
+  /** Asks the home whether it kept the act that timed out: it says the act's `did` again, or `unkept`, once the act
+   *  is past its judge. */
+  const askLast = () => { if (unresolved && link && lost !== 'left') link.send({ t: 'last', m: mark, n: unresolved.n }); };
+
+  /** An act that timed out, until the home says whether it kept it: its late `did` on this socket, or the answer to
+   *  `last` (asked now, after each hello and on a backoff), runs `settle`. Settles then, or as the session ends.
+   *  @param {number} n @param {(r: any, late: boolean) => unknown} settle @returns {Promise<void>} */
+  const keepLate = (n, settle) => new Promise((resolve) => {
+    let stopAsking = () => {};
+    const e = {
+      n,
+      end: () => { if (unresolved === e) unresolved = null; stopAsking(); resolve(); },
+      run: (/** @type {any} */ f) => {
+        if (unresolved !== e) return;
+        unresolved = null;
+        try { settle(didAnswer(f), true); } catch (err) { console.warn('[realm] a late act\'s answer failed', err); }
+        e.end();
+      },
+    };
+    unresolved = e;
+    const ask = (/** @type {number} */ ms) => {
+      askLast();
+      stopAsking = later(() => ask(Math.min(HOME_AGAIN_MAX_MS, ms * 2)), ms * (0.75 + rand() / 2));
+    };
+    ask(ACT_RETRY_MS);
+  });
+
+  /** Whether `p` settles within `ms`. @param {Promise<unknown>} p @param {number} ms @returns {Promise<boolean>} */
+  const settlesWithin = (p, ms) => new Promise((resolve) => {
+    const stop = later(() => resolve(false), ms);
+    const done = () => { stop(); resolve(true); };
+    p.then(done, done);
+  });
 
   /** @type {Promise<any> | null} the act under a lent lease, until the home has the lease back: a leave waits for it */
   let acting = null;
@@ -800,18 +906,28 @@ export function createHomeSession({
       }
     },
     /**
-     * A realm act (net/realm/actKinds.js) for the server to judge. The save as it stands goes first, as a checkpoint, so
-     * the judge reads it. Answers the home's `did`, `{ ok: true, set }` or `{ ok: false, why }`; `timeout` when none
-     * comes in ACT_ANSWER_MS of its ask; `offline` at once with no socket. An act asked while another waits goes
-     * once that one is answered.
-     * @param {string} k @param {any} [a] @returns {Promise<any>}
+     * A realm act (net/realm/actKinds.js) for the server to judge, sent after the save as it stands, as a checkpoint.
+     * Answers `settle(answer, false)`: the home's `did` as `{ ok: true, set }` or `{ ok: false, why }`, `timeout`
+     * when it went and none came, `offline` when it could not go. One the home did not keep is asked again (askKept);
+     * a late `did` runs `settle(answer, true)`. The next act goes once this one is settled and its page's half run, so
+     * its checkpoint reads what this one paid. One that timed out holds it until the home says whether it kept it.
+     * @param {string} k @param {any} [a] @param {(r: any, late: boolean) => any} [settle] @returns {Promise<any>}
      */
-    act(k, a = {}) {
-      if (lost || !link) return Promise.resolve({ ok: false, why: 'offline' });
-      const frame = { t: 'do', n: ++actN, k, a: a ?? {} };
-      if (JSON.stringify(frame).length > ACT_FRAME_MAX) return Promise.resolve({ ok: false, why: 'too-large' });
-      const p = actTail.then(() => askAct(frame));
-      actTail = p.catch(() => {});
+    act(k, a = {}, settle = (r) => r) {
+      const args = a ?? {};
+      if (lost) return Promise.resolve(settle({ ok: false, why: 'offline' }, false));
+      if (JSON.stringify({ t: 'do', n: actN + 1, k, a: args, m: mark }).length > ACT_FRAME_MAX) return Promise.resolve(settle({ ok: false, why: 'too-large' }, false));
+      const ahead = actTail;
+      /** @type {Promise<unknown>} */
+      let late = Promise.resolve();
+      const p = settlesWithin(ahead, ACT_WAIT_MAX_MS)
+        .then((clear) => (clear ? askKept(k, args) : { r: { ok: false, why: 'unanswered' }, late: null }))
+        .then((got) => {
+          if (got.late != null) late = keepLate(got.late, settle);
+          return settle(got.r, false);
+        });
+      // an act refused behind one not yet answered leaves that one ahead of the next
+      actTail = Promise.all([ahead, p.then(() => late, () => late)]);
       return p;
     },
     abandon(/** @type {string} */ error = 'unknown') { lose(error); },

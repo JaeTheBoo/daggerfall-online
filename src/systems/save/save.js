@@ -34,7 +34,7 @@ import { snapshotDiscovery, restoreDiscovery } from '../discovery.js';   // T4
 import { getWorldVariationSaveData, restoreWorldVariationData, clearWorldDataVariants } from '../worldDataVariants.js';   // RR3b: the world-data variants ride the save
 import { snapshotAutomap, restoreAutomap } from '../automap/automap.js';   // A1: dictAutomapDungeonsDiscoveryState rides SaveData_v1
 import { createSceneCache, snapshotSceneCache, restoreSceneCache } from '../sceneCache.js';   // P1
-import { seedCustomSpellIndex } from '../spell/spellMaker.js';   // S1: made spells carry their own record
+import { seedCustomSpellIndex, lastMadeIndexOf } from '../spell/spellMaker.js';   // S1: made spells carry their own record
 import { isPathId, pathWitnessed, pathFindings } from '../arcanePaths.js';   // SCHOOLS1: the specialisation's id, read through its own table
 import { isMartialPathId } from '../martialPaths.js';   // MARTIAL1: the martial specialisation's id, read through its own table
 import { seedBundleSeq, effectKindLoaded } from '../effects.js';   // X10: the live-bundle counter's restore half; AUDIT PRE-MERGE 0928 S3: a mod's effect restores only while its mod is loaded
@@ -74,6 +74,7 @@ import { STREAMING_TERRAIN_SCALE, GROUND_FRAME_LAW } from '../../world/terrain/t
 import { reviveForPlay } from '../deathRespawn.js';   // ONLINE-DEATH-FIX: the SAME half-health an online respawn leaves
 import { setLightSource } from '../lightSource.js';   // DISC7: the light in hand's one door
 import { renownHpOf, onlineMpOf, offlineVitals } from '../renownLayer.js';   // RENOWN1: the online layer never reaches a save (EG15: nor the folds' magicka)
+import { keptListsOf } from '../skillSwapKept.js';   // the lists the character's swaps gave up
 import { careerWithMirrors } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
 import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
@@ -437,6 +438,8 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   snap.portalGift = Number.isSafeInteger(entity.portalGift) ? entity.portalGift : PORTAL_GIFT;   // PORTAL-GIFT: which gift this character has had - one never restored from an older save is born after it   // LOAN-AMNESTY: which amnesty this character has had - a character never restored from an older save is born after the last
   snap.portalBookGift = Number.isSafeInteger(entity.portalBookGift) ? entity.portalBookGift : PORTAL_BOOK_GIFT;   // PORTAL-BOOK: the Wallet's law - a new character's kit holds its book
   snap.portalBook = readPortalBook(entity.portalBook);   // PORTAL-BOOK: the kept house doors
+  if (lastMadeIndexOf(entity.lastMadeIndex)) snap.lastMadeIndex = entity.lastMadeIndex;   // a book that never had a made spell writes none
+  snap.swappedFrom = keptListsOf(entity.swappedFrom);   // the skill lists its swaps gave up, which the server keeps
   snap.oghmaRead = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;   // the Oghma Infinium's reads online, which the server counts (systems/levelUpAct.js)
   // TR4: SerializablePlayer.cs:180 - the BOARDING MEMORY is saved
   // beside the deed. Without it a save taken at sea loads with no way
@@ -812,7 +815,8 @@ export function repairItemLists(repairLists) {
  *  rather than each branch of each load. */
 let _restores = 0;
 export const restoresSoFar = () => _restores;
-export function restorePlayer(entity, snap, spellsByIndex = null) {
+/** `repairCurses` false leaves a curse its cure ended out of the book's word: the realm's judge reads a cure that way. */
+export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses = true } = {}) {
   if (!snap || snap.v !== SAVE_VERSION) {
     console.warn(`[save] version mismatch (got ${snap?.v}, want ${SAVE_VERSION}); refusing`);
     return null;
@@ -940,6 +944,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   entity.portalGift = Number.isSafeInteger(snap.portalGift) ? snap.portalGift : 0;   // PORTAL-GIFT: a save from before the gift has had none
   entity.portalBookGift = Number.isSafeInteger(snap.portalBookGift) ? snap.portalBookGift : 0;   // PORTAL-BOOK: a save from before the book has had none
   entity.portalBook = readPortalBook(snap.portalBook);   // PORTAL-BOOK: a spot outside its law is dropped
+  entity.lastMadeIndex = lastMadeIndexOf(snap.lastMadeIndex);
+  entity.swappedFrom = keptListsOf(snap.swappedFrom);   // a save from before the swaps kept them gave up none
   entity.oghmaRead = Number.isSafeInteger(snap.oghmaRead) ? snap.oghmaRead : 0;   // a save from before the count has read none
   entity.walletGift = Number.isSafeInteger(snap.walletGift) ? snap.walletGift : 0;   // WALLET1: a save from before the wallet has had none
   entity.lockpickGift = Number.isSafeInteger(snap.lockpickGift) ? snap.lockpickGift : 0;   // LOCKPICK: a save from before the lockpick has had none
@@ -1211,7 +1217,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null) {
   }
   // CURSE-REPAIR1: after the spellbook AND the effect list (and the racial marker) are back - a tagged curse spell with no
   // curse behind it is a curse the round clock pruned before CURSE-PERSIST1, given back at the save's own clock.
-  repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });
+  if (repairCurses) repairLostCurses(entity, { now: Math.floor(snap.classicMinutes ?? 0) });
   // T4: a load replaces the discovery store; a pre-T4 save carries no
   // field and restores an empty one (nothing was discoverable then).
   // BAY-LEFT-MAPS (C7 = E2): with the deeds restored above - a house past the Bay keeps its residence in its own town's book

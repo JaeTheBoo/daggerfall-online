@@ -30,6 +30,7 @@ import {
   SPELL_ICON_COUNT,
 } from '../../../src/systems/spell/spellMaker.js';
 import { LETTER_OF_CREDIT_TEMPLATE } from '../../../src/systems/inventory.js';
+import { settled } from '../../spellShop.mjs';   // a made spell is the realm's spellMake act, answered through a promise
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const src = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -358,7 +359,7 @@ test('E8 window: the tip label locks when the cursor slides between adjacent but
   assert.equal(SPELL_MAKER_TIPS.areaAroundCaster, 'Area around caster');
 });
 
-test('E8 window: the icon arrows wrap, and buying resets the sheet without closing', () => {
+test('E8 window: the icon arrows wrap, and buying resets the sheet without closing', async () => {
   _resetCustomIndexForTests();
   const w = win(100000);
   const e = w.entity;
@@ -386,6 +387,7 @@ test('E8 window: the icon arrows wrap, and buying resets the sheet without closi
   assert.equal(e.spells[0].rangeType, 2);
   assert.equal(e.spells[0].custom, true);
   assert.equal(e.goldPieces, before - price, 'the gold really left');
+  await settled();
   assert.deepEqual(w.box.rows, SPELL_MAKER_TEXT[1705].map((text) => ({ text, center: true })),
     'record 1705, verbatim from Internal_RSC.csv');
   // the box is click-anywhere, and its dismissal is SetDefaults
@@ -448,7 +450,7 @@ test('E8 window: a fourth effect is refused with record 1707, and a filled row a
   assert.equal(w.box, null);
 });
 
-test('E8 ladder: a letter of credit buys a spell, as GetGoldAmount says it must', () => {
+test('E8 ladder: a letter of credit buys a spell, as GetGoldAmount says it must', async () => {
   // BuyButton reads PlayerEntity.GetGoldAmount() (:748-751) - coins
   // PLUS letters - and pays through DeductGoldAmount, which the port
   // has always matched. The gate read the purse alone, so a mage with
@@ -459,6 +461,7 @@ test('E8 ladder: a letter of credit buys a spell, as GetGoldAmount says it must'
   w.name = 'Zap';
   press(w, 'buySpell');
   assert.equal(w.entity.spells.length, 1, 'the letter paid for it');
+  await settled();
   assert.deepEqual(w.box.rows, SPELL_MAKER_TEXT[1705].map((text) => ({ text, center: true })));
   // ...while the money LABEL still shows GoldPieces alone, which is
   // DFU's own asymmetry (SetStatusLabels, :356)

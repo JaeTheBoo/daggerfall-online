@@ -10,6 +10,7 @@ import { PATHS } from '../../src/systems/arcanePaths.js';
 import { MARTIAL_PATHS } from '../../src/systems/martialPaths.js';
 import { setSharedClock, setOwnMinutes, ownMinutes, worldMinutesToSave } from '../../src/systems/worldTick.js';
 import { heldWaitMs, forgetHeldWaits } from '../../src/systems/heldWaits.js';
+import { resurrectionSpell } from '../../src/systems/resurrect.js';
 
 const ARCANE = PATHS[0].id;
 const MARTIAL = MARTIAL_PATHS[0].id;
@@ -34,6 +35,15 @@ test("the class lands without the save's path mirrors, a fresh copy; a set with 
     applyServerFields(e, { career: none });
     assert.deepEqual(e.career, { name: 'Spellsword', primarySkills: [1, 2] }, String(none));
   }
+});
+
+test('the lists a swap gave up keep their shape: three lists of 3, 3 and 6 skill ids, else none', () => {
+  const e = {};
+  const lists = [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9, 10, 11]];
+  assert.deepEqual(applyServerFields(e, { swappedFrom: [lists, [[1], [2], [3]], 'x'] }), ['swappedFrom']);
+  assert.deepEqual(e.swappedFrom, [lists]);
+  applyServerFields(e, { swappedFrom: null });
+  assert.deepEqual(e.swappedFrom, []);
 });
 
 test('masteries keep their whole numbers; a path is a known id or none; the two asks are true or false', () => {
@@ -93,6 +103,17 @@ test('a change to the class, a path or a mastery folds the mods; another field, 
     delete e._mods;
     applyServerFields(e, set);
     assert.ok(e._mods, Object.keys(set)[0]);
+  }
+});
+
+test('the last made spell\'s index is a whole number below 0 and outside the ready-made bands, else 0', () => {
+  const e = {};
+  assert.deepEqual(applyServerFields(e, { lastMadeIndex: -7 }), ['lastMadeIndex']);
+  assert.equal(e.lastMadeIndex, -7);
+  for (const bad of [0, 3, -2.5, '-4', null, NaN, resurrectionSpell().index]) {
+    e.lastMadeIndex = -7;
+    applyServerFields(e, { lastMadeIndex: bad });
+    assert.equal(e.lastMadeIndex, 0, String(bad));
   }
 });
 

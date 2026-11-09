@@ -90,11 +90,12 @@ export function clipCurses(/** @type {any} */ entity) {
  * A saved realm character restored onto a fresh sheet, or null when the save does not restore. A realm record is an
  * online character: its mastered skills pass 100 here as on its client, and its own powers count, in its folds as in
  * its blows and casts. The folds must be loaded first (foldsLoaded). A seat's record and a judged act both stand on it.
- * @param {any} snap the save @param {Map<number, any>|null} [spellsByIndex]
+ * `repairCurses` is the restore's own (save.js restorePlayer).
+ * @param {any} snap the save @param {Map<number, any>|null} [spellsByIndex] @param {{ repairCurses?: boolean }} [opts]
  */
-export function restoredSheet(snap, spellsByIndex = null) {
+export function restoredSheet(snap, spellsByIndex = null, opts = {}) {
   const entity = blankSheet();
-  if (!restorePlayer(entity, snap, spellsByIndex)) return null;
+  if (!restorePlayer(entity, snap, spellsByIndex, opts)) return null;
   clipCurses(entity);
   entity._online = true;
   entity.servedPlayer = true;

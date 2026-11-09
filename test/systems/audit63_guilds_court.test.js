@@ -113,8 +113,12 @@ test('AUDIT 63 F11: every host site that builds the formula\'s skills object rea
   const wm = read('../../src/scenes/worldModes.js');
   assert.equal(/personality:\s*playerEntity\.stats\?\.personality\s*\?\?\s*50/.test(wm), false,
     'no host site may pass the PERMANENT stat into CalculateTradePrice');
-  assert.equal((wm.match(/liveStat\(playerEntity, 'personality'\)/g) ?? []).length, 7,
-    'all seven worldModes sites read LivePersonality');   // PIN MOVED (CARDS9): the card table's pack, priced at the counter's own law
+  assert.equal((wm.match(/liveStat\(playerEntity, 'personality'\)/g) ?? []).length, 6,
+    'six worldModes sites read LivePersonality');   // PIN MOVED (CARDS9): the card table's pack, priced at the counter's own law
+  // the seventh, the spell shop, reads it through spellPrices.js, which the realm's spellBuy act prices with too
+  assert.match(wm, /skills: \(\) => shopSkills\(playerEntity\),/);
+  const sp = read('../../src/systems/spell/spellPrices.js');
+  assert.match(sp, /personality: entity\?\.stats\?\.personality == null \? 50 : liveStat\(entity, 'personality'\)/);
   const ga = read('../../src/systems/guild/guildServiceActions.js');
   assert.ok(/liveStat\(entity, 'personality'\)/.test(ga), 'and the temple cure with them');
 });

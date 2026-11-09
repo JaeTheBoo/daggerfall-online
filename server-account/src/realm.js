@@ -56,6 +56,7 @@ import {
 } from '../../src/net/realm/realmGoldLaw.js';
 import { birthMakeupRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
+import { birthBookRefusal } from '../../src/net/realm/birthBook.js'; // and its spellbook, the one creation hands its class
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
 import { cardWorthOf, cardPacksOf, customsCardAllowance, STARTER_DECK_WORTH } from '../../src/net/card/cardWorthLaw.js'; // CARDS9: the cards' customs - the client's law   // AUDIT REALM2 S1: the first save, measured as customs measures it
 import { ID_RE, armsIssuable } from '../../src/net/identityToken.js'; // CUSTOMS-PASS: an account named by its id; INT7: the arms' claim
@@ -686,6 +687,7 @@ export function firstSaveRefusal(text, row, { customsOpen = false, heir = null }
       birthSkillOk(save, { legacy: heir != null }) &&
       birthMakeupRefusal(save) == null &&
       birthClassRefusal(save, { heir }) == null &&
+      birthBookRefusal(save) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
       cardWorthOf(save) <= STARTER_DECK_WORTH &&
       cardPacksOf(save) === 0
@@ -864,13 +866,17 @@ export const checkpointReads = (db, playerId, id, session, grantsOn = false) => 
 ];
 export const checkpointReadCount = (grantsOn = false) => (grantsOn ? 4 : 3);
 
+/** The parents of an heir its line's record names that are read, at most: a birth records the parent and their
+ *  spouse (src/systems/legacy/family.js addChild). */
+const HEIR_PARENTS_READ = 2;
+
 /**
- * The realm parent a newborn of a line is born of. For each parent its line's record names, the account's realm
- * character that played them: the one bound to the line and that person, else (come through customs) the one the
- * person's characterId names. Answers the first one's kept save's `{ career, careerIndex, stats }` (a tombstone keeps
- * its save), or null: a founder, a founder's sibling and a member with no realm parent are born under the plain law.
+ * An heir's realm parent: of the first HEIR_PARENTS_READ parents its line's record names, the account's realm character
+ * bound to this line and that person, never one the record says played them. Answers that character's kept save's
+ * `{ career, careerIndex, stats, swappedFrom }` (a tombstone keeps its save), null when none is bound, or
+ * `{ error: 'lineage-parents' }` when the record's parents are not whole numbers.
  * @param {any} db @param {any} bucket @param {string} playerId @param {{ lineage_id?: unknown, person_id?: unknown }} row
- * @returns {Promise<import('../../src/net/realm/birthClass.js').Heir | null>}
+ * @returns {Promise<import('../../src/net/realm/birthClass.js').Heir | { error: string } | null>}
  */
 export async function realmParentOf(db, bucket, playerId, row) {
   if (row.lineage_id == null || row.person_id == null) return null;
@@ -886,27 +892,24 @@ export async function realmParentOf(db, bucket, playerId, row) {
     people = [];
   }
   if (!Array.isArray(people)) return null;
-  const person = people.find((member) => member?.id === row.person_id);
-  for (const parentId of Array.isArray(person?.parents) ? person.parents : []) {
-    const named = people.find((member) => member?.id === parentId)?.characterId;
+  const parents = people.find((member) => member?.id === row.person_id)?.parents ?? [];
+  if (!Array.isArray(parents) || !parents.every((id) => Number.isSafeInteger(id) && id >= 0)) {
+    return { error: 'lineage-parents' };
+  }
+  for (const parentId of parents.slice(0, HEIR_PARENTS_READ)) {
     const bound = await db
       .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')
       .bind(playerId, row.lineage_id, parentId)
       .first();
-    const kept =
-      bound ??
-      (typeof named === 'string'
-        ? await db.prepare('SELECT obj FROM realm_characters WHERE player = ? AND id = ?').bind(playerId, named).first()
-        : null);
-    if (!kept?.obj) continue;
+    if (!bound?.obj) continue;
     let save = null;
     try {
-      save = JSON.parse(/** @type {string} */ (await realmSaveTextOf(await bucket.get(kept.obj))));
+      save = JSON.parse(/** @type {string} */ (await realmSaveTextOf(await bucket.get(bound.obj))));
     } catch {
       save = null;
     }
     if (save && typeof save === 'object') {
-      return { career: save.career, careerIndex: save.careerIndex, stats: save.stats };
+      return { career: save.career, careerIndex: save.careerIndex, stats: save.stats, swappedFrom: save.swappedFrom };
     }
   }
   return null;
@@ -957,10 +960,14 @@ export async function planCheckpoint(
   // REALM-GZIP: opened first, packed or not - INT2: EVERY checkpoint, never the first alone
   const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);
   if (at.seq === 1) {
-    // AUDIT REALM2 S1: a new character's, or customs' own - before a byte lands. An heir's allowances are its realm
-    // parent's, never a line's alone: a founder and a forged line get the plain law
-    const heir = row.origin_id ? null : await realmParentOf(db, bucket, playerId, row);
-    const refused = firstSaveRefusal(text, row, { customsOpen, heir });
+    // AUDIT REALM2 S1: a new character's, or customs' own - before a byte lands. The plain law is the stricter, so an
+    // heir's realm parent is read only for a newborn it refuses, and its allowances are that parent's alone
+    let refused = firstSaveRefusal(text, row, { customsOpen });
+    if (refused && !row.origin_id) {
+      const parent = await realmParentOf(db, bucket, playerId, row);
+      if (parent && 'error' in parent) return parent;
+      if (parent) refused = firstSaveRefusal(text, row, { customsOpen, heir: parent });
+    }
     if (refused) return refused;
   }
   let save = null;

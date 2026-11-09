@@ -71,6 +71,7 @@
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { statUp, statDown, MAX_STAT_VALUE } from '../../systems/statSpread.js';
 import { mustDistributeBonusPointsText } from '../charsheet.js';
+import { actAskingText } from '../../systems/realmActs.js';
 import { REMAINING_POINTS_ERROR, remainingPointsLabel, TAKE_ONE_BACK_HINT } from '../virtueLevelUp.js';
 import {
   attributeOffset,
@@ -572,9 +573,10 @@ export function ascend(screen) {
   return !!screen.done;
 }
 
-/** Online a refused act lets the player go: the window closes on Escape or Tab, and the level stays owed, offered
- *  again at the next opening (ui/charsheet.js LevelUpScreen._ask). Never while the realm is still answering. */
-export const leavesRefused = (screen) => !!screen?.actRefusal && !screen.asking;
+/** Online an act the realm refused, or has not answered yet, lets the player go: the window closes on Escape or Tab,
+ *  and the level stays owed until the answer says otherwise (ui/charsheet.js LevelUpScreen._ask). So does the realm's
+ *  late answer the window shows. */
+export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking || screen?.result != null;
 
 /**
  * THE CROWN - name, level and race, which is Skyrim's top rail and
@@ -596,17 +598,19 @@ export function levelUpCrown(entity, screen) {
   // an arrow to a level that is not coming is the one lie this window
   // must not tell.
   const viewOnly = !!screen?.viewOnly;
+  // online, the level the realm's late answer took, and its health, as the window shows that answer
+  const took = screen?.took ?? null;
   return {
     name: e.name ?? t('levelup.crown.adventurer', 'Adventurer'),
     race: e.race ?? '',
     career: e.career?.name ?? '',
     lane,
     viewOnly,
-    from,
+    from: took ? took.from : from,
     // online the act takes one level, the next, whatever a saved latch says
-    to: viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),
+    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),
     // online, what the level adds to the maximum health as it lands (ui/charsheet.js LevelUpScreen healthGain)
-    health: viewOnly ? null : (screen?.healthGain ?? null),
+    health: took ? took.health : viewOnly ? null : (screen?.healthGain ?? null),
   };
 }
 
@@ -849,8 +853,10 @@ export function levelUpFrame(entity, screen, refused = false) {
     // enhanced skin's OK button would refuse a classic level-up in
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
-    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask)
-    refusal: screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
+    // ...and online the realm's asking line, its late answer or its refusal (ui/charsheet.js LevelUpScreen._ask)
+    refusal: screen?.asking ? actAskingText() : screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
+    // that late answer shown: the window's button closes it
+    answered: screen?.result != null,
     cornered: corneredHint(screen),
   };
 }

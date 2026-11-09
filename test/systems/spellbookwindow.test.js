@@ -35,6 +35,7 @@ import { audio } from '../../src/systems/audio.js';
 import { SOUND } from '../../src/systems/soundClips.js';
 import { FNT_ASCII_START } from '../../src/formats/fntFile.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
+import { shopPriceDeps, stockSpell, stockOf, settled } from '../spellShop.mjs';   // a sale is the realm's spellBuy act
 
 const PX = SPELLBOOK_LAYOUT.x, PY = SPELLBOOK_LAYOUT.y;
 
@@ -382,7 +383,7 @@ test('U42: every mutation lands on the player\'s OWN array - the save envelope s
 
 // ── rename ────────────────────────────────────────────────────────
 
-test('U42 rename: a COPY takes the new name, marked custom so the save carries it', () => {
+test('U42 rename: a COPY takes the new name, marked custom so the save carries it', async () => {
   // RenameSpellPromptHandler (:937-950). DFU's EffectBundleSettings
   // is a struct, so GetSpell/SetSpell is a copy-then-write; the
   // port's records are shared objects, so the copy is explicit. The
@@ -402,6 +403,7 @@ test('U42 rename: a COPY takes the new name, marked custom so the save carries i
   assert.equal(entity.spells[0].custom, true, 'so the envelope stores the record, not the index');
   assert.equal(shared.name, 'Fireball', 'the SHARED SPELLS.STD record is untouched');
   assert.notEqual(entity.spells[0], shared);
+  await settled();   // the rename is the realm's spellEdit act: the list refreshes on its answer
   assert.equal(w._rows[0].text, '20 - Nyra\'s Kindling', 'and the list refreshed');
 });
 
@@ -948,7 +950,7 @@ function shop(offered, over = {}) {
     skills: () => ({ mercantile: 30, personality: 50 }),
     classicMinutes: () => 0,
     rows: (id) => [{ text: `[${id}] %a gold, %pct.`, center: true }],
-    ...over,
+    ...(typeof over === 'function' ? over(entity) : over),
   }, { buyMode: true });
   return { entity, w };
 }
@@ -1086,16 +1088,22 @@ test('U42 buy: the haggle offset is DRIVEN by the price the shop asks', () => {
 
 test('U42 buy: Yes deducts through DeductGoldAmount, adds the spell, and closes', () => {
   // ConfirmTrade_OnButtonClick (:1015-1029) - the close is outside
-  // the Yes arm here as well.
-  const { entity, w } = shop([spell('Arc Bolt', 20)]);
-  const price = w.tradePrice();
-  w.buyButton();
-  w.confirmTrade(true);
-  assert.equal(entity.spells.length, 1);
-  assert.equal(entity.spells[0].name, 'Arc Bolt');
-  assert.notEqual(entity.spells[0], w._rows[0].spell, 'the book gets a COPY, not the shelf record');
-  assert.equal(entity.goldPieces, 5000 - price);
-  assert.equal(w.done, true);
+  // the Yes arm here as well. The sale is the realm's spellBuy act, whose rule runs here: the shop's own stock record,
+  // at the price the window shows with the host's price deps.
+  const arc = stockSpell('Arc Bolt', 1);
+  const unload = stockOf([arc]);
+  try {
+    const { entity, w } = shop([arc], shopPriceDeps);
+    const price = w.tradePrice();
+    assert.ok(price > 0 && price < 5000, `a price to pay: ${price}`);
+    w.buyButton();
+    w.confirmTrade(true);
+    assert.equal(entity.spells.length, 1);
+    assert.equal(entity.spells[0].name, 'Arc Bolt');
+    assert.notEqual(entity.spells[0], w._rows[0].spell, 'the book gets a COPY, not the shelf record');
+    assert.equal(entity.goldPieces, 5000 - price);
+    assert.equal(w.done, true);
+  } finally { unload(); }
 
   const no = shop([spell('Arc Bolt', 20)]);
   no.w.buyButton();
@@ -1109,11 +1117,14 @@ test('U42 buy: a letter of credit is legal tender at the counter', () => {
   // GetGoldAmount (:1313-1316) is coins PLUS paper, which is what
   // the gate reads (:982) - so a character with one coin and a fat
   // letter can buy a spell.
-  const { entity, w } = shop([spell('Arc Bolt', 20)]);
+  const arc = stockSpell('Arc Bolt', 1);
+  const unload = stockOf([arc]);
+  const { entity, w } = shop([arc], shopPriceDeps);
   entity.items = [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX },
     { group: 'UselessItems2', templateIndex: LETTER_OF_CREDIT_TEMPLATE, value: 5000 }];
   entity.goldPieces = 1;
   const price = w.tradePrice();
+  assert.ok(price > 1, `more than the purse holds: ${price}`);
   w.buyButton();
   assert.equal(w.top, 'trade', 'the letter covers the price');
   // ...and it is really SPENT - DeductGoldAmount takes the purse
@@ -1123,6 +1134,7 @@ test('U42 buy: a letter of credit is legal tender at the counter', () => {
   // are spent first, whole ones then part of the last, with the
   // remainder written back onto it (PlayerEntity.cs:1331-1341).
   w.confirmTrade(true);
+  unload();
   assert.equal(entity.items.find((i) => i.templateIndex === LETTER_OF_CREDIT_TEMPLATE).value, 5000 - price,
     'the letter carries the whole price');
   assert.equal(entity.goldPieces, 1, 'and the coin is untouched');

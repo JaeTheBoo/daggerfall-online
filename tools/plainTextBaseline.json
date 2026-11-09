@@ -1827,7 +1827,7 @@
   "src/systems/roleplayRealism/rrVariants.js": 11,
   "src/systems/roleplayRealismItems/rriInstall.js": 4,
   "src/systems/roleplayRealismItems/rriItems.js": 16,
-  "src/systems/roleplayRealismItems/rriKits.js": 7,
+  "src/systems/roleplayRealismItems/rriKits.js": 4,
   "src/systems/roleplayRealismItems/rriRealism.js": 12,
   "src/systems/roomLoot.js": 49,
   "src/systems/rumorMill.js": 63,
