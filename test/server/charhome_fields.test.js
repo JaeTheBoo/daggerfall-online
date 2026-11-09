@@ -10,7 +10,8 @@ import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { ActGate } from '../../server/src/homeActs.js';
-import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, framesOf } from '../../src/net/realm/charHome.js';
+import { HOME_FLUSH_SOON_MS, HOME_LINGER_MS, CHAR_HOME_PREFIX, framesOf } from '../../src/net/realm/charHome.js';
+import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { newHeld, heldTicked, heldTrained, HELD_TRAIN_MINUTES, HELD_SESSION_MINUTES } from '../../src/net/realm/heldClock.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { setSharedClock, setOwnMinutes, ownMinutes } from '../../src/systems/worldTick.js';
@@ -463,4 +464,73 @@ test("home clocks: an honest day in the world, a house and a dungeon is never ke
   } finally {
     setSharedClock(null);
   }
+});
+
+test('home held clock: a bye counts the play since the last checkpoint, and a quick hello after it none of the gap', async () => {
+  const { S, judge, player, seat, ck, ring } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup());
+  const { home, ws, state } = await seat(a);
+  later(60_000);
+  await ck(home, ws, 1, makeup());
+  later(240_000);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'bye' }));
+  later(2_000);
+  const back = fakeSocket(state, a.character);
+  await home.webSocketMessage(back, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  await ck(home, back, 2, makeup());
+  assert.equal(JSON.parse(home.held.save).held.seconds, 300, 'four live minutes on the minute the checkpoint held');
+  // a bye that no hello follows: the let-go commits the play since the checkpoint
+  later(120_000);
+  await home.webSocketMessage(back, JSON.stringify({ t: 'bye' }));
+  await ring(home);
+  assert.equal(home.held, null);
+  assert.equal(recordOf(S.env, a.character).held.seconds, 420);
+});
+
+test('home held clock: a drop and its let-go commit the play since the last checkpoint and the wait for a reconnect', async () => {
+  const { S, judge, player, seat, ck, ring } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup());
+  const { home, ws } = await seat(a);
+  later(60_000);
+  await ck(home, ws, 1, makeup());
+  later(240_000);
+  await home.webSocketClose(ws);
+  ws.closed = { code: 1006 };
+  later(HOME_LINGER_MS);
+  await ring(home);
+  assert.equal(home.held, null);
+  assert.equal(recordOf(S.env, a.character).held.seconds, 300 + HOME_LINGER_MS / 1000);
+});
+
+test("home held clock: a let-go for another of the player's characters commits the play since the last checkpoint", async () => {
+  const { S, judge, player, seat, ck } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup());
+  const { home, ws } = await seat(a);
+  later(60_000);
+  await ck(home, ws, 1, makeup());
+  later(120_000);
+  const init = { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'letgo', player: a.id }) };
+  const res = await home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${a.character}`, init));
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.equal(home.held, null);
+  assert.equal(recordOf(S.env, a.character).held.seconds, 180);
+});
+
+test('home waits: the ready tells them, and a socket that never said hello hears none', async () => {
+  const { judge, player, seat, ck, act } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup({ classicMinutes: OWN }));
+  const { home, ws, state } = await seat(a);
+  assert.equal(ws.last('ready').w, undefined, 'none running, none told');
+  await ck(home, ws, 1, makeup({ classicMinutes: OWN + 480, restNightAt: OWN + 480 }));
+  later(60_000);
+  const stranger = fakeSocket(state, a.character);
+  await act(home, stranger, 1, 'master', { id: 3 });
+  assert.deepEqual(stranger.last('did'), { t: 'did', n: 1, ok: false, why: 'hello' });
+  const tab = fakeSocket(state, a.character);
+  await home.webSocketMessage(tab, JSON.stringify({ t: 'hello', tok: await a.tok() }));
+  assert.deepEqual(tab.last('ready').w, { night: 539 }, 'the night wait as the home holds it');
 });

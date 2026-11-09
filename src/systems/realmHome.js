@@ -136,8 +136,9 @@ const frameOf = (/** @type {unknown} */ data) => {
 
 /**
  * One socket to the home, said hello on with `tok`. Answers once the home hands its save over: `{ ok, link, seq,
- * summary, text, door }`, or `{ ok: false, error }`, with `again` when the home said to try again later. Frames after that
- * wait in the link until `link.listen(onFrame, onClose)`. A socket that opens once `stop` says so says nothing.
+ * summary, text, door, w }`, `w` the held waits, or `{ ok: false, error }`, with `again` when the home said to try
+ * again later. Frames after that wait in the link until `link.listen(onFrame, onClose)`. A socket that opens once
+ * `stop` says so says nothing.
  * @param {{ url: string, tok: string, WS: any, later?: (fn: () => void, ms: number) => (() => void), waitMs?: number, stop?: () => boolean }} at
  * @returns {Promise<any>}
  */
@@ -187,7 +188,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (f.t !== 'ready') return;
       const text = reader.take(f);
       if (text == null) return;
-      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, summary: f.summary ?? null, text, door: typeof f.door === 'string' ? f.door : null });
+      finish({ ok: true, link, seq: Number.isSafeInteger(f.seq) ? f.seq : 0, summary: f.summary ?? null, text, door: typeof f.door === 'string' ? f.door : null, w: f.w ?? null });
     };
     ws.onclose = (/** @type {any} */ e) => {
       const code = Number(e?.code ?? 1006);
@@ -233,8 +234,9 @@ export async function homeBootSave({ storage, id, seq, text, door = null }) {
 /**
  * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
- * the open socket (`o`: createHomeSession's own, `onLost` among them), or `{ ok: false, error }`. Its tokens wait in
- * the sign-in line (mintHomeTokenInLine), and `onLine` hears the boot's places in it.
+ * the open socket (`o`: createHomeSession's own, `onLost` among them) and the held `waits` the home told, or
+ * `{ ok: false, error }`. Its tokens wait in the sign-in line (mintHomeTokenInLine), and `onLine` hears the boot's
+ * places in it.
  * @param {{ io: any, id: string, relay: string | null, WS?: any, later?: (fn: () => void, ms: number) => (() => void),
  *   mint?: (io: any, id: string) => Promise<any>, mark?: string, onLine?: (r: any) => void }} at
  */
@@ -277,7 +279,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   const known = stampIn(h.text);
   let made = false;
   return {
-    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held,
+    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held, waits: h.w,
     ...(played.restored ? { restored: true, missed: played.missed } : {}),
     ...(played.stranded ? { stranded: played.stranded } : {}),
     /** @param {any} [o] */
@@ -452,14 +454,15 @@ export function createHomeSession({
       waits.add(w);
     });
 
+  const toldWaits = (/** @type {unknown} */ w) => {
+    try { session.onHeldWaits?.(w ?? null); } catch (e) { console.warn('[realm] the held waits handler failed', e); }
+  };
   const onFrame = (/** @type {any} */ f) => {
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
       try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
     }
     // each answer tells the held waits anew, and one that tells none says every wait is open
-    if (f.t === 'ckd' || f.t === 'did') {
-      try { session.onHeldWaits?.(f.w ?? null); } catch (e) { console.warn('[realm] the held waits handler failed', e); }
-    }
+    if (f.t === 'ckd' || f.t === 'did') toldWaits(f.w);
     if (f.t === 'saved') {
       if (Number.isSafeInteger(f.seq) && f.seq > current) current = f.seq;
       heard(f.held, f.why);
@@ -534,6 +537,8 @@ export function createHomeSession({
     stamp = s;
     againMs = HOME_AGAIN_MS;
     attach(h.link);
+    // the waits ran on in the home only while a socket held the character: the ready tells them as they stand
+    toldWaits(h.w);
     // the home lets no hello in while its lease is lent, so this one finds the lease back and the record read again
     if (giving) { const g = giving; giving = null; onFrame({ t: 'back', n: g.n, seq: h.seq }); }
     // a home that holds less than this page last heard (its commit refused, then let go) is sent the newest save

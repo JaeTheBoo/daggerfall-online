@@ -91,6 +91,8 @@ export function createRealmSession(o, { entity = playerEntity } = {}) {
   const s = boot.home({ onLost: o.onLost });
   s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
   s.onHeldWaits = (/** @type {unknown} */ w) => { tellHeldWaits(w); };
+  // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home
+  tellHeldWaits(boot.waits);
   setActHome(s);
   homeSessions.set(o.lease, s);
   return s;

@@ -268,3 +268,20 @@ test('saveOwners: the held clock is never taken from the page', () => {
   assert.deepEqual(left.save.held, running, 'the clock the home runs, written in');
   assert.deepEqual([left.kept, left.told], [[], {}], 'a page leaves it out, and is told nothing');
 });
+
+test("saveOwners: a clock is never an empty value, and a night needs a clock a save may carry", () => {
+  const { classicMinutes: _c, worldMinutes: _w, ...bare } = clocked();
+  for (const empty of ['', [], {}, false]) {
+    const r = mergeServerFields(bare, { ...bare, classicMinutes: empty, worldMinutes: empty }, { now: NOW });
+    assert.deepEqual(['classicMinutes' in r.save, 'worldMinutes' in r.save], [false, false], JSON.stringify(empty));
+    assert.deepEqual(r.told, { classicMinutes: null, worldMinutes: null });
+  }
+  const none = mergeServerFields(bare, { ...bare, restNightAt: REALM + 6000 }, { now: NOW, held: newHeld() });
+  assert.deepEqual([none.told, none.held], [{ restNightAt: REALM + 4000 }, newHeld()], 'no clock: no night');
+  const wild = { ...bare, classicMinutes: 2 ** 31 };
+  const past = mergeServerFields(wild, { ...wild, restNightAt: REALM + 6000 }, { now: NOW, held: newHeld() });
+  assert.deepEqual(past.told, { restNightAt: REALM + 4000 }, 'nor with a clock no save may carry');
+  const sane = { ...bare, classicMinutes: REALM + 7000 };
+  const taken = mergeServerFields(sane, { ...sane, restNightAt: REALM + 6000 }, { now: NOW, held: newHeld() });
+  assert.deepEqual([taken.save.restNightAt, taken.kept], [REALM + 6000, []], 'a sane clock: the night is taken');
+});

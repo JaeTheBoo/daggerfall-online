@@ -288,10 +288,11 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
     if (sameValue(compared(key, have), compared(key, page))) continue;
     let said = true;
     let take = have;
-    if (have == null && empty(page)) take = page;
+    // a clock takes a count of minutes only: an empty value never stands in for one
+    if (rule === 'clock') [take, said] = clockTaken(key, have, page, now);
+    else if (have == null && empty(page)) take = page;
     else if (rule === 'once' && unset(have)) take = page;
     else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
-    else if (rule === 'clock') [take, said] = clockTaken(key, have, page, now);
     if (take === page) continue;
     put(key, take);
     // a clock floored is the page's own minute
@@ -305,7 +306,7 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
   if (!sameValue(fields.restNightAt, save.restNightAt)) {
     const was = Number.isSafeInteger(fields.restNightAt) ? Number(fields.restNightAt) : -1;
     const stamp = Number.isSafeInteger(save.restNightAt) ? Number(save.restNightAt) : -1;
-    const rises = stamp > was && (!saneClock(out.classicMinutes) || stamp <= Number(out.classicMinutes));
+    const rises = stamp > was && saneClock(out.classicMinutes) && stamp <= Number(out.classicMinutes);
     if (rises && nightHeldOpen(clock)) clock = heldNight(clock);
     else {
       put('restNightAt', fields.restNightAt);

@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tellHeldWaits, heldWaitMs, forgetHeldWaits } from '../../../src/systems/heldWaits.js';
 import { nightOpen, nightDue, nightRealMinutesLeft, REST_ACT_TEXT } from '../../../src/systems/rest/restAct.js';
-import { setSharedClock, setOwnMinutes, advanceOwnMinutes, ownMinutes } from '../../../src/systems/worldTick.js';
+import { setSharedClock, setOwnMinutes, advanceOwnMinutes, ownMinutes, ownWalkWaiting } from '../../../src/systems/worldTick.js';
 import { createOnlineCheckpointClock } from '../../../src/systems/online/onlineCheckpointClock.js';
+import { checkpointAllowed } from '../../../src/systems/online/onlineCheckpoint.js';
 
 const rd = (/** @type {string} */ p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 afterEach(() => {
@@ -47,7 +48,7 @@ test('the rest bag picks the night on both waits, carried nights too, and a nigh
   const { createRestDeps } = await import('../../../src/scenes/shared.js');
   setSharedClock(() => 5_000_000);
   setOwnMinutes(400_000);
-  const e = { health: 5, maxHealth: 60, fatigue: 0, magicka: 0, maxMagicka: 30, stats: { endurance: 50, strength: 50, willpower: 50, agility: 50 }, skills: [], career: {}, activeEffects: [] };
+  const e = { health: 5, maxHealth: 60, fatigue: 0, magicka: 0, maxMagicka: 30, stats: { endurance: 50, strength: 50, willpower: 50, agility: 50 }, skills: [], career: {}, activeEffects: [], lastGameMinutes: 400_000 };
   const point = { kind: 'camp', where: 'fire' };
   const deps = createRestDeps(e, { restPoint: () => point, restKind: () => 'camp', advanceMinutes: (n) => advanceOwnMinutes(n), endLines: () => null });
   tellHeldWaits({ night: 200 });
@@ -59,15 +60,34 @@ test('the rest bag picks the night on both waits, carried nights too, and a nigh
   assert.equal(carried.extra, REST_ACT_TEXT.nextNight(4), 'and says the longer wait');
   forgetHeldWaits();
   assert.equal(deps.restAct().night, true);
-  let asked = 0;
-  const clock = createOnlineCheckpointClock({ session: /** @type {any} */ ({ lost: null }), checkpoint: () => asked++, lastAt: () => Date.now(), say: () => {} });
-  clock.frame(Date.now());
-  assert.equal(asked, 0, 'nothing asked before the night');
+  // the host's checkpoint (world.js onlineCheckpoint): its gate shuts while a raise of the clock waits for its walk,
+  // and only a checkpoint past the gate is stamped
+  let sent = 0;
+  let at = 1_000;
+  let lastAt = at;
+  const checkpoint = () => {
+    if (!checkpointAllowed({ online: true, spawned: true, walkWaiting: ownWalkWaiting(e), realm: true })) return false;
+    lastAt = at;
+    sent++;
+    return true;
+  };
+  const clock = createOnlineCheckpointClock({ session: /** @type {any} */ ({ lost: null }), checkpoint, lastAt: () => lastAt, say: () => {} });
+  at += 16;
+  clock.frame(at);
+  assert.equal(sent, 0, 'nothing asked before the night');
   deps.setResting(true);
   deps.restNight();
   deps.setResting(false);
-  clock.frame(Date.now());
-  assert.equal(asked, 1, 'the home takes the night at the checkpoint that carries it');
+  // a dungeon's night raises the clock bare, and its frame walks it after the checkpoint clock has run
+  at += 16;
+  clock.frame(at);
+  assert.equal(sent, 0, 'the gate is shut until the walk');
+  e.lastGameMinutes = Math.floor(ownMinutes());
+  for (let i = 0; i < 2; i++) {
+    at += 16;
+    clock.frame(at);
+  }
+  assert.equal(sent, 1, 'the home takes the night at the checkpoint that carries it, once the gate lets it through');
 });
 
 test('every place the page picks a night reads both waits', () => {
@@ -76,5 +96,8 @@ test('every place the page picks a night reads both waits', () => {
   assert.match(shared, /return \{ point, night: nightOpen\(entity, ownMinutes\(\)\), channelSeconds:/);
   assert.match(shared, /out\.restCampNight = \(theirs, night = nightOpen\(entity, ownMinutes\(\)\)\) => \{/);
   assert.doesNotMatch(shared, /nightDue\(/, 'no night picked on the character\'s clock alone');
-  assert.match(rd('src/scenes/world.js'), /const night = nightOpen\(playerEntity, ownMinutes\(\)\);\s+let r = null;/);
+  const world = rd('src/scenes/world.js');
+  assert.match(world, /const night = nightOpen\(playerEntity, ownMinutes\(\)\);\s+let r = null;/);
+  assert.match(world, /isNightStamp, \(\) => nightOpen\(playerEntity, ownMinutes\(\)\)\)\) continue;/, "the party's watch too");
+  assert.doesNotMatch(world, /nightDue\(/);
 });
