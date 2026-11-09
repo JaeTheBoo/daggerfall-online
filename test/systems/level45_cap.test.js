@@ -94,7 +94,9 @@ test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, c
   maxed.skills[0] += 1; maxed.startingLevelUpSkillSum += 1; maxed.currentLevelUpSkillSum += 1;
   assert.equal(birthSkillOk(maxed), false, 'normal birth above its ceiling');
   assert.equal(birthSkillOk(maxed, { legacy: true }), true, 'Legacy Hearth ceiling');
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), { origin_id: null, lineage_id: 'line' }), null);
+  const heir = { career, careerIndex: birth.careerIndex, stats: birth.stats };   // a realm parent's kept save (realm.js realmParentOf)
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), { origin_id: null }, { heir }), null);
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), { origin_id: null, lineage_id: 'line' }), { error: 'realm-birth' }, 'a line alone is no Hearth');
   assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, startingLevelUpSkillSum: 0, currentLevelUpSkillSum: 0 }), { origin_id: null }), { error: 'realm-birth' });
   assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, skills: new Array(35).fill(0) }), { origin_id: null }), { error: 'realm-birth' });
   assert.deepEqual(characterFindings({ level: 1, startingLevelUpSkillSum: 0 }, null).filter((f) => f.code === 'skill-start'), [{ code: 'skill-start' }]);

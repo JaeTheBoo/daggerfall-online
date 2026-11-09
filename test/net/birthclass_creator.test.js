@@ -377,7 +377,8 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
     spendPoolLowest(stats, STAT_KEYS_ORDER, bonusPool);
     const values = bornValues({ blood, hearth: {} }, { stats, skills: new Array(SKILL_COUNT).fill(3) });
     const save = savedAs(f, { stats: values.stats });
-    assert.equal(birthClassRefusal(save, { legacy: true }), null, CAREERS[i].name);
+    const parent = { career: structuredClone(save.career), careerIndex: i, stats: save.stats };
+    assert.equal(birthClassRefusal(save, { heir: parent }), null, CAREERS[i].name);
   }
   // the heir of a custom class, its skills swapped
   const f = builder();
@@ -388,6 +389,7 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
   const g = { ...f, career, classIndex: 9, stats: f.stats };
   f._enterStats();
   const save = savedAs({ ...g, stats: f.stats });
-  assert.equal(birthClassRefusal(save, { legacy: true }), null, 'an inherited custom class');
+  const parent = { career: structuredClone(save.career), careerIndex: 9, stats: save.stats };
+  assert.equal(birthClassRefusal(save, { heir: parent }), null, 'an inherited custom class');
   assert.equal(birthClassRefusal(save), 'class', 'and no one else carries a swapped class');
 });

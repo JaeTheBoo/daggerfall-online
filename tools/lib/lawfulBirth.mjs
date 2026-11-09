@@ -26,6 +26,15 @@ const PICKS = Object.freeze([{ primary: 'increasedMagery', secondary: 'intInSpel
 /** The skills creation gives the class: the least each group's roll and pool can give (ROLLED_START_MIN). */
 const GROUP_SKILL = Object.freeze({ primary: 30, major: 20, minor: 14, other: 3 });
 
+/** The skills creation gives a career: each group's least, by the career's own lists. @param {any} career */
+export function birthSkillsOf(career) {
+  const skills = new Array(SKILL_COUNT).fill(GROUP_SKILL.other);
+  for (const id of career.primarySkills) skills[id] = GROUP_SKILL.primary;
+  for (const id of career.majorSkills) skills[id] = GROUP_SKILL.major;
+  for (const id of career.minorSkills) skills[id] = GROUP_SKILL.minor;
+  return skills;
+}
+
 /** A fresh newborn's fields, a new object each call: its class, stats, vitals, skills and leveling. */
 export function lawfulBirth() {
   const stats = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));
@@ -37,10 +46,7 @@ export function lawfulBirth() {
     buildCustomCareer({ name: CLASS_NAME, hp: HIT_POINTS, skills: [...BIRTH_SKILLS], stats, points }),
     PICKS,
   );
-  const skills = new Array(SKILL_COUNT).fill(GROUP_SKILL.other);
-  for (const id of career.primarySkills) skills[id] = GROUP_SKILL.primary;
-  for (const id of career.majorSkills) skills[id] = GROUP_SKILL.major;
-  for (const id of career.minorSkills) skills[id] = GROUP_SKILL.minor;
+  const skills = birthSkillsOf(career);
   const maxHealth = rollMaxHealthLevel1(career);
   const maxMagicka = spellPoints(stats.intelligence, spellPointMultiplier(career.abilityFlagsAndSpellPointsBitfield));
   return {

@@ -43,6 +43,12 @@ export const CLASS_NAME_MAX = 32;
  *  The earlier pick leaves no flag, only its cost in the multiplier. */
 const OVERWRITTEN = Object.freeze(['rapidHealing', 'spellAbsorption', 'regenerateHealth']);
 
+/**
+ * What the server holds of an heir's realm parent: the parent's kept save's career, career index and stats
+ * (server-account/src/realm.js realmParentOf).
+ * @typedef {{ career?: unknown, careerIndex?: unknown, stats?: unknown }} Heir
+ */
+
 const record = (/** @type {unknown} */ value) => !!value && typeof value === 'object' && !Array.isArray(value);
 const absentOr = (/** @type {unknown} */ value, /** @type {unknown} */ want) => value == null || value === want;
 
@@ -84,12 +90,12 @@ function multiplierOk(saved, hitPoints, picks) {
 
 /**
  * Whether a career is one the class builder makes: a name, 4 to 30 hit points a level, twelve skills, eight
- * attributes of 10 to 75, and flags and a multiplier the picks it reads back give. The attributes need not sum to
- * 400: the builder's hidden pool reset (Ctrl-U) lets a class out with points kept back or overspent. A Project Legacy
- * birth may inherit a parent's class with skills swapped, so its skills need not pick its index.
- * @param {Record<string, any>} career @param {number} index @param {boolean} legacy
+ * attributes of 10 to 75, flags and a multiplier the picks it reads back give, and the index its skills pick. The
+ * attributes need not sum to 400: the builder's hidden pool reset (Ctrl-U) lets a class out with points kept back or
+ * overspent.
+ * @param {Record<string, any>} career @param {number} index
  */
-function customOk(career, index, legacy) {
+function customOk(career, index) {
   const { name, hitPointsPerLevel: hitPoints } = career;
   if (typeof name !== 'string' || name.length < 1 || name.length > CLASS_NAME_MAX) return false;
   if (!Number.isInteger(hitPoints) || hitPoints < HP_MIN || hitPoints > HP_MAX) return false;
@@ -107,21 +113,50 @@ function customOk(career, index, legacy) {
   built.advancementMultiplier = career.advancementMultiplier;
   if (canonical(built) !== canonical(career) || !multiplierOk(career.advancementMultiplier, hitPoints, picks))
     return false;
-  return legacy || index === classAffinityIndex(skills, STOCK_CAREERS);
+  return index === classAffinityIndex(skills, STOCK_CAREERS);
+}
+
+/** The index Project Legacy records for a parent's career (family.js careerFields): its own when it is one of the
+ *  eighteen, else the first. @param {unknown} index */
+const recordedIndex = (index) =>
+  Number.isInteger(index) && /** @type {number} */ (index) >= 0 && /** @type {number} */ (index) < STOCK_CAREERS.length
+    ? /** @type {number} */ (index)
+    : 0;
+/** A career's fields but its three skill lists, as one text. @param {Record<string, any>} career */
+const withoutLists = (career) =>
+  canonical({ ...career, primarySkills: undefined, majorSkills: undefined, minorSkills: undefined });
+/** A career's three skill lists, as one text. @param {Record<string, any>} career */
+const listsOf = (career) => canonical([career.primarySkills, career.majorSkills, career.minorSkills]);
+
+/**
+ * Whether a newborn's class is the one its realm parent hands down (family.js careerFields and inheritCareer): the
+ * index the line records for the parent, and the parent's kept career whole but for its skill lists. A swap stays only
+ * when the parent's career is swapped, since nothing clears the flag. The lists are held to the parent's only when the
+ * parent never swapped: a parent who swapped after the heir was recorded changed their own lists, not the heir's. So
+ * a class an older build or a DOS import made passes as its parent kept it.
+ * @param {Record<string, any>} career @param {unknown} swapped @param {number} index @param {Heir} heir
+ */
+function inheritedOk(career, swapped, index, heir) {
+  const parent = bareCareer(heir.career);
+  if (index !== recordedIndex(heir.careerIndex) || !record(parent)) return false;
+  const { swapped: parentSwapped, ...kept } = /** @type {Record<string, any>} */ (parent);
+  if (swapped !== undefined && !(swapped === true && parentSwapped === true)) return false;
+  if (withoutLists(career) !== withoutLists(kept) || !skillListsOk(career)) return false;
+  return parentSwapped === true || listsOf(career) === listsOf(kept);
 }
 
 /**
  * Whether stats are ones some creation roll gives: each stat a class's attribute and 0 to 10, and a pool of up to 14
  * points on any of them, none past 100. The stats screen's Load Roll brings back a roll saved under another class,
- * and a custom class's attributes run 10 to 75, so the roll is held to every class's reach, not this one's. A Project
- * Legacy birth adds its blood, up to BLOOD_MAX a stat. An honest pool can come out short, so only its top is held.
- * @param {unknown} stats @param {boolean} legacy
+ * and a custom class's attributes run 10 to 75, so the roll is held to every class's reach, not this one's. An heir
+ * of a realm parent adds its blood, up to BLOOD_MAX a stat. An honest pool can come out short, so only its top is held.
+ * @param {unknown} stats @param {boolean} blood
  */
-function statsOk(stats, legacy) {
+function statsOk(stats, blood) {
   if (!record(stats)) return false;
   const byKey = /** @type {Record<string, unknown>} */ (stats);
   if (Object.keys(byKey).length !== STAT_KEYS_ORDER.length) return false;
-  const free = FREE_EDIT_MAX + STAT_MAX_BONUS_ROLL + (legacy ? BLOOD_MAX : 0);
+  const free = FREE_EDIT_MAX + STAT_MAX_BONUS_ROLL + (blood ? BLOOD_MAX : 0);
   let pool = 0;
   for (const k of STAT_KEYS_ORDER) {
     const value = /** @type {number} */ (byKey[k]);
@@ -134,24 +169,20 @@ function statsOk(stats, legacy) {
 /**
  * Why a newborn's class is none creation makes, or null: its career and index ('class'), stats no creation roll gives
  * ('stats'), a maximum health other than the class's first ('health'), or leveling other than an online
- * character's ('leveling'). A Project Legacy birth (`legacy`) carries its blood on its stats and may inherit a class
- * with skills swapped.
- * @param {any} save @param {{ legacy?: boolean }} [o]
+ * character's ('leveling'). An heir of a realm parent (`heir`) carries its blood on its stats and may carry the class
+ * its parent hands down.
+ * @param {any} save @param {{ heir?: Heir | null }} [o]
  */
-export function birthClassRefusal(save, { legacy = false } = {}) {
+export function birthClassRefusal(save, { heir = null } = {}) {
   const index = save?.careerIndex;
   if (!Number.isInteger(index) || index < 0 || index >= STOCK_CAREERS.length) return 'class';
   const bare = bareCareer(save.career);
   if (!record(bare)) return 'class';
   const { swapped, ...career } = /** @type {Record<string, any>} */ (bare);
-  if (swapped !== undefined && !(legacy && swapped === true)) return 'class';
-  const stock = STOCK_CAREERS[index];
-  const asStock = swapped
-    ? { ...career, primarySkills: stock.primarySkills, majorSkills: stock.majorSkills, minorSkills: stock.minorSkills }
-    : career;
-  const isStock = canonical(asStock) === canonical(stock) && skillListsOk(career);
-  if (!isStock && !customOk(career, index, legacy)) return 'class';
-  if (!statsOk(save.stats, legacy)) return 'stats';
+  const isStock = canonical(career) === canonical(STOCK_CAREERS[index]) && skillListsOk(career);
+  const plain = swapped === undefined && (isStock || customOk(career, index));
+  if (!plain && !(heir && inheritedOk(career, swapped, index, heir))) return 'class';
+  if (!statsOk(save.stats, heir != null)) return 'stats';
   if (save.maxHealth !== rollMaxHealthLevel1(career)) return 'health';
   if (!absentOr(save.levelingSystem, ONLINE_LEVELING_SYSTEM)) return 'leveling';
   if (!absentOr(save.levelProgress, 0) || !absentOr(save.levelRollUp, 0)) return 'leveling';

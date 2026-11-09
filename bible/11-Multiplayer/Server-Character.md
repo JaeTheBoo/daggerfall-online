@@ -53,7 +53,8 @@ attributes, its maximum health and its leveling (`src/net/realm/birthClass.js` `
 - A custom class is built again from its picks with the creator's own functions, and must come out the same.
 - Each attribute is one that creation's rolls and points can reach. Maximum health is 25 plus the class's hit points
   a level. Leveling is classic, with nothing banked.
-- A Legacy heir may carry its blood, its swapped skills and its inherited class.
+- A Legacy heir may carry its blood and the class its realm parent kept. A founder, and a member no realm parent
+  bore, get the plain law.
 
 Every character the creator makes passes, and a refused newborn gets `realm-birth`.
 
