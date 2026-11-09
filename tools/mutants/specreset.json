@@ -164,8 +164,8 @@
   {
     "name": "SPEC-RESET-press-never-disabled",
     "file": "src/ui/growth/specGuide.js",
-    "old": "    b.disabled = !!r.refusal;",
-    "new": "    b.disabled = false;",
+    "old": "b.disabled = !!r.refusal || actWaiting();",
+    "new": "b.disabled = actWaiting();",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "SPEC-RESET-refused-press-asks",
     "file": "src/ui/growth/specGuide.js",
-    "old": "    b.onclick = () => { if (!r.refusal) askCard(",
-    "new": "    b.onclick = () => { if (true) askCard(",
+    "old": "b.onclick = () => { if (!r.refusal && !actWaiting()) askCard(",
+    "new": "b.onclick = () => { if (!actWaiting()) askCard(",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]
@@ -191,8 +191,8 @@
   {
     "name": "SPEC-RESET-press-unasked",
     "file": "src/ui/growth/specGuide.js",
-    "old": "askCard(r.rows(), () => { r.go().then((a) => { _note = a.text; _noteFresh = true; _open = null; rerender(); }); });",
-    "new": "(() => { r.go().then((a) => { _note = a.text; _noteFresh = true; _open = null; rerender(); }); })();",
+    "old": "askCard(r.rows(), () => askAct(`reset:${fam.id}`, rerender, (o) => r.go(o), () => { _open = null; }));",
+    "new": "(() => askAct(`reset:${fam.id}`, rerender, (o) => r.go(o), () => { _open = null; }))();",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "SPEC-RESET-note-unsaid",
     "file": "src/ui/growth/specGuide.js",
-    "old": "r.go().then((a) => { _note = a.text; _noteFresh = true; _open = null; rerender(); })",
-    "new": "r.go().then(() => { _noteFresh = true; _open = null; rerender(); })",
+    "old": "_note = r.text; _noteFresh = true;",
+    "new": "_noteFresh = true;",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]
@@ -299,7 +299,7 @@
   {
     "name": "AUDIT-SPEC-RESET-L1-3-classic-choose-unfolded",
     "file": "src/ui/charsheet.js",
-    "old": "doAct(e, 'arcanePath', { id: p.id })",
+    "old": "this._act(e, 'arcanePath', { id: p.id })",
     "new": "Promise.resolve((e.arcanePath = p.id, { ok: true, text: '' }))",
     "tests": [
       "test/ui/growth/specreset.test.js"
@@ -308,7 +308,7 @@
   {
     "name": "AUDIT-SPEC-RESET-L1-3-classic-martial-unfolded",
     "file": "src/ui/charsheet.js",
-    "old": "doAct(e, 'martialPath', { id: p.id })",
+    "old": "this._act(e, 'martialPath', { id: p.id })",
     "new": "Promise.resolve((e.martialPath = p.id, { ok: true, text: '' }))",
     "tests": [
       "test/ui/growth/specreset.test.js"
@@ -558,8 +558,8 @@
   {
     "name": "AUDIT-SPEC-RESET-L3-2-reset-note-stale",
     "file": "src/ui/growth/specGuide.js",
-    "old": "_note = a.text; _noteFresh = true; _open = null;",
-    "new": "_note = a.text; _open = null;",
+    "old": "_note = r.text; _noteFresh = true;",
+    "new": "_note = r.text;",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]

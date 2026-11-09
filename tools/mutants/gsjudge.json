@@ -177,8 +177,8 @@
   {
     "name": "GSJUDGE-never-sold-carried",
     "file": "game-server/src/spellBook.js",
-    "old": "get(whatItDoes(spell)), sheet, true) ?? heldMadeSpell(spell);",
-    "new": "get(whatItDoes(spell)), sheet) ?? heldMadeSpell(spell);",
+    "old": "spellsByIndex?.get(sp.index) === sp && soldInShops(sp)) ?? null;",
+    "new": "spellsByIndex?.get(sp.index) === sp) ?? null;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -186,8 +186,8 @@
   {
     "name": "GSJUDGE-book-mark-kept",
     "file": "game-server/src/spellBook.js",
-    "old": "  if (alike.includes(spell) || !isSignatureSpell(spell)) return spell;\n",
-    "new": "  return spell;\n",
+    "old": "  return knownFor(known.get(whatItDoes(kept)), sheet) ?? { ...kept, path: null };",
+    "new": "  return knownFor(known.get(whatItDoes(kept)), sheet) ?? kept;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

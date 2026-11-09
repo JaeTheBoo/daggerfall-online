@@ -4859,14 +4859,14 @@
   "tr": "a6c433da4fb5",
   "by": "claude-in-session"
  },
+ "realm.act.asking": {
+  "en": "e2f9c946efcd",
+  "tr": "275266ae33e3",
+  "by": "claude-in-session"
+ },
  "realm.act.away": {
   "en": "035049fe75d6",
   "tr": "1038032e664e",
-  "by": "claude-in-session"
- },
- "realm.act.done": {
-  "en": "e2bcda84facb",
-  "tr": "f47aba7126b0",
   "by": "claude-in-session"
  },
  "realm.act.levelUp.class": {
@@ -4914,9 +4914,59 @@
   "tr": "50abf38263be",
   "by": "claude-in-session"
  },
+ "realm.act.one": {
+  "en": "a2a6e46d22fe",
+  "tr": "f253f4bcb213",
+  "by": "claude-in-session"
+ },
+ "realm.act.partly": {
+  "en": "9cc308ea0671",
+  "tr": "c53b877f0c31",
+  "by": "claude-in-session"
+ },
  "realm.act.refused": {
   "en": "f508e48d0bce",
   "tr": "753ca3837973",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellBookFull": {
+  "en": "d76d437b2cda",
+  "tr": "3e99c69c4f38",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellGold": {
+  "en": "653aa31b6f48",
+  "tr": "5bb7f51abc9f",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellIcon": {
+  "en": "4c7ebdc4a421",
+  "tr": "b0fe1c064a62",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellMissing": {
+  "en": "21bda9535b63",
+  "tr": "a5a9adf8e97a",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellName": {
+  "en": "74b59e1465cf",
+  "tr": "840397363524",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellNotSold": {
+  "en": "31e7d46d3ec6",
+  "tr": "b8bd3b8ea9de",
+  "by": "claude-in-session"
+ },
+ "realm.act.spellUnmade": {
+  "en": "3323253c34e1",
+  "tr": "e6e9cc950b46",
+  "by": "claude-in-session"
+ },
+ "realm.act.waiting": {
+  "en": "29e29dbcdca8",
+  "tr": "4b43480fb341",
   "by": "claude-in-session"
  },
  "realm.home.inLine": {

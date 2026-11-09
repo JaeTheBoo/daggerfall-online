@@ -10,6 +10,7 @@ import { swapSkill } from './skillSwap.js';
 import { levelUpAct, oghmaAct } from './levelUpAct.js';
 import { SKILL_NAMES } from './skills.js';
 import { t } from './textManager.js';
+import { buySpell, makeSpell, editSpell, curseSpells } from './spell/spellActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const ACT_RULES = Object.freeze({
@@ -20,6 +21,10 @@ export const ACT_RULES = Object.freeze({
   skillSwap: (entity, a) => swapSkill(entity, a.out, a.inn),
   levelUp: (entity, a) => levelUpAct(entity, a),
   oghma: (entity, a) => oghmaAct(entity, a),
+  spellBuy: (entity, a) => buySpell(entity, a),
+  spellMake: (entity, a) => makeSpell(entity, a),
+  spellEdit: (entity, a) => editSpell(entity, a),
+  curseSpells: (entity) => curseSpells(entity),
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */

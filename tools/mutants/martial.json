@@ -1068,8 +1068,8 @@
   {
     "name": "MARTIAL1-the-ask-forgets-it-asked",
     "file": "src/scenes/shared.js",
-    "old": "        entity.martialPrompted = true;\n",
-    "new": "",
+    "old": "const marked = () => { entity.martialPrompted = true; };",
+    "new": "const marked = () => {};",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

@@ -62,8 +62,8 @@ import { YesNoBoxWindow } from './yesNoBox.js';   // SOFTCAP3: the Master Skills
 import { masterSkillsActive, masterSkillsSwitchable, masterSkillsBlockReason, masterSkillsStatusText, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTERY_GROUP_NAMES, masterySlots, masteryCandidates, masteryChoiceRows, isMasteredSkill, careerGroupOf } from '../systems/masterSkills.js';   // SOFTCAP3/4
 import { pathOf, pathChoices, pathChoiceRows, pathAboutRows, pathPossible } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation row
 import { martialPathOf, martialChoices, martialChoiceRows, martialAboutRows, martialPossible } from '../systems/martialPaths.js';   // MARTIAL1: and the martial one
-import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
-import { levelHealthPreview, settleRefusal } from '../systems/levelUpAct.js';   // online the server takes the level: the health it lands at shown first
+import { doAct, actAskingText, actWaiting } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
+import { levelHealthPreview, settleRefusal, levelNowText, levelTakenText } from '../systems/levelUpAct.js';   // online the server takes the level: the health it lands at shown first
 import { liveRaceTemplate, liveRaceName } from '../systems/vampirism.js';   // DISC10-D V5: the live race the sheet names
 /** AUDIT LIVED1 Q: the sheet's due column online - "in 359 days" / "due now"; null offline, where DFU's date stands. */
 const loanDueShort = (due) => { const s = ownTimeLeftShort(due); return s == null ? null : s === 'now' ? 'due now' : `in ${s}`; };
@@ -154,6 +154,28 @@ export class LevelUpScreen {
     this.online = entity._online === true;
     this.asking = null;
     this.actRefusal = null;
+    // the level the screen is for and the health it starts from: a level taken under it is shown, never asked again
+    this.fromLevel = entity.level ?? 1;
+    this.fromHealth = entity.maxHealth ?? 0;
+    /** @type {string | null} the realm's late answer, shown until the next press closes the screen */
+    this.result = null;
+    /** @type {{ from: number, to: number, health: number } | null} the level that answer took, and its health */
+    this.took = null;
+    /** @type {(() => void) | null} a window drawn over the screen, told when the realm answers late */
+    this.changed = null;
+  }
+
+  /** Online, an act waits on the realm: this screen's, or one whose answer has not come since it timed out. Ascend
+   *  stands down meanwhile. */
+  get waiting() { return !!this.asking || (this.online && this.result == null && actWaiting()); }
+
+  /** The realm took this screen's level: the screen shows `text`, the level and the health it added, and the next
+   *  press closes it. @param {string} text */
+  _took(text) {
+    const e = this.entity;
+    this.actRefusal = null;
+    this.result = text;
+    this.took = this.oghma ? null : { from: this.fromLevel, to: e.level ?? 1, health: (e.maxHealth ?? 0) - this.fromHealth };
   }
 
   /** Online: what the level adds to the maximum health as it lands, with the Endurance the points place now
@@ -164,19 +186,33 @@ export class LevelUpScreen {
   }
 
   /** Online: the spread asked of the server as the act, the screen held until it answers. On the yes it closes; a
-   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). After a
-   *  refusal Escape leaves with the level still owed, so a realm that does not answer never holds the player here. */
+   *  refusal stays on the screen, or closes it when nothing is owed any more (levelUpAct.js settleRefusal). Escape
+   *  leaves while the realm answers or after a refusal, so a realm that does not answer never holds the player here.
+   *  An answer that comes late is shown here while the screen stands, else said on the HUD's line, and the latch is
+   *  worked out from it either way. */
   _ask() {
     if (this.asking) return;
-    this.actRefusal = null;
     const e = this.entity;
+    if (!this.oghma && (e.level ?? 1) !== this.fromLevel) { this._took(levelNowText(e)); return; }
+    this.actRefusal = null;
+    const onLate = (/** @type {{ ok: boolean, text: string }} */ out) => {
+      // a yes's rule let the latches go; a refusal's are worked out here
+      const owed = out.ok || settleRefusal(e, this.oghma);
+      if (this.done) return false;
+      if (out.ok) this._took(out.text);
+      else if (owed) this.actRefusal = out.text;
+      else this.done = true;
+      this.changed?.();
+      return !this.done;
+    };
     const s = spreadOf(this.base, this.working);
-    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }).then((r) => {
-      this.asking = null;
-      if (r.ok || !settleRefusal(e, this.oghma)) this.done = true;
-      else this.actRefusal = r.text;
-      return r;
-    });
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }, { shown: () => !this.done, onLate })
+      .then((r) => {
+        if (r.ok || !settleRefusal(e, this.oghma)) this.done = true;
+        else if (!this.done) this.actRefusal = r.text;
+      })
+      .catch((err) => console.warn('[realm] the level act could not be settled', err))
+      .finally(() => { this.asking = null; });
   }
 
   /** The font-less escape (scenes/dungeonContext.js): the pool spent lowest first, then the screen's own confirm. */
@@ -190,8 +226,9 @@ export class LevelUpScreen {
   allMax() { return allStatsMax(this.working); }
 
   input(action) {
+    if (this.result != null) { if (action === 'confirm' || action === 'back') this.done = true; return; }   // the realm's late answer, until a press
+    if (action === 'back' && (this.asking || this.actRefusal)) { this.done = true; return; }   // the level stays owed until the answer says otherwise
     if (this.asking || (this.online && this.done)) return;   // online: the act is asked, or answered
-    if (action === 'back' && this.actRefusal) { this.done = true; return; }   // the level stays owed and is offered again
     const key = STAT_KEYS_ORDER[this.cursor];
     if (action === 'up') this.cursor = (this.cursor + 7) % 8;
     else if (action === 'down') this.cursor = (this.cursor + 1) % 8;
@@ -233,7 +270,8 @@ export class LevelUpScreen {
     const gold = [0.85, 0.72, 0.35, 1], white = [0.9, 0.9, 0.85, 1], hot = [1, 0.95, 0.6, 1], dim = [0.5, 0.5, 0.45, 1];
     // The oghma arm raises no level, so it has no pendingLevel to show
     // (DFU's sheet prints the level it already has).
-    const t = `LEVEL ${this.entity.pendingLevel ?? this.entity.level}!  POOL: ${this.pool}${this.healthGain != null ? `  HEALTH +${this.healthGain}` : ''}`;
+    const t = this.took ? `LEVEL ${this.took.to}!  POOL: ${this.pool}  HEALTH +${this.took.health}`
+      : `LEVEL ${this.entity.pendingLevel ?? this.entity.level}!  POOL: ${this.pool}${this.healthGain != null ? `  HEALTH +${this.healthGain}` : ''}`;
     drawText(renderer, font, t, (W - measureText(font.fnt, t) * s) / 2, 24 * s, s, gold);
     STAT_KEYS_ORDER.forEach((k, i) => drawText(renderer, font,
       `${i === this.cursor ? '> ' : '  '}${k.slice(0, 3).toUpperCase()}  ${this.working[k]}`,
@@ -243,7 +281,8 @@ export class LevelUpScreen {
     // instruction this screen will never honour (LV1's audit).
     drawText(renderer, font, this.allMax() ? 'every attribute is at its maximum   ENTER to continue'
       : '+/- assign   ENTER when pool 0', 40 * s, (56 + 10 * 12) * s, s, dim);
-    if (this.actRefusal) drawText(renderer, font, this.actRefusal, 40 * s, (56 + 11 * 12) * s, s, hot);
+    const said = this.asking ? actAskingText() : this.result ?? this.actRefusal;
+    if (said) drawText(renderer, font, said, 40 * s, (56 + 11 * 12) * s, s, hot);
   }
 }
 
@@ -439,6 +478,8 @@ export class CharSheet {
     this.cursor = 0;        // StatsRollout.selectedStat
     this.asking = null;     // online: the close's level act while the server answers
     this.previewing = false;    // online: the rollout shows the level and health that act asks for (preview)
+    this.fromLevel = entity?.level ?? 1;   // online: the level the rollout is for, and the health it starts from
+    this.fromHealth = entity?.maxHealth ?? 0;
     this._rolls = rolls;
     this._mountStatsRollout(rolls);
     refreshPaperDoll(entity);     // compose fresh on open, as the inventory does
@@ -490,6 +531,9 @@ export class CharSheet {
     // and health the close asks for, and commits nothing now (DFU and the offline sheet take them here)
     if (e._online === true) {
       this.previewing = !this.oghma && !!e.career;
+      // a level taken under the rollout is shown at the close, never asked again with these points
+      this.fromLevel = e.level ?? 1;
+      this.fromHealth = e.maxHealth ?? 0;
       return;
     }
     applyLevelUp(e, () => {}, rolls, this.pool);
@@ -531,20 +575,46 @@ export class CharSheet {
 
   /** Online, the close's act: the rollout's spread asked of the server, and `next` (the close, or the crossing to the
    *  pack) on its yes. A refusal is said in a box and ends the rollout, so the sheet closes as any sheet does; a level
-   *  still owed keeps its latch, and the next opening offers it again. */
+   *  still owed keeps its latch, and the next opening offers it again. A sheet left while the realm answers (Escape)
+   *  hears the answer on the HUD's line, and no box covers a window opened since. An answer that comes late takes
+   *  the place of the box that said the realm had not answered. */
   _askLevel(next) {
     if (this.asking) return;
     const e = this.entity;
-    const s = spreadOf(this.base, this.working);
-    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }).then((r) => {
-      this.asking = null;
+    if (!this.oghma && (e.level ?? 1) !== this.fromLevel) {
       this.leveling = false;
       this.previewing = false;
-      if (r.ok) { next?.(); return r; }
-      settleRefusal(e, this.oghma);
-      this.child = new ActionTextBox([r.text]);
-      return r;
-    });
+      this.child = new ActionTextBox(this._tookRows(levelNowText(e)));
+      return;
+    }
+    this.notice = actAskingText(); this.noticeOk = true;
+    const shown = () => !this.done && !this.child;
+    /** @type {any} the box this ask put up */
+    let box = null;
+    const onLate = (/** @type {{ ok: boolean, text: string }} */ out) => {
+      if (!out.ok) settleRefusal(e, this.oghma);
+      if (this.done || (this.child != null && this.child !== box)) return false;
+      this.child = new ActionTextBox(out.ok ? this._tookRows(out.text) : [out.text]);
+      return true;
+    };
+    const s = spreadOf(this.base, this.working);
+    this.asking = doAct(e, this.oghma ? 'oghma' : 'levelUp', this.oghma ? { s } : { s, to: (e.level ?? 1) + 1 }, { shown, onLate })
+      .then((r) => {
+        this.notice = null;
+        this.leveling = false;
+        this.previewing = false;
+        if (r.ok) { if (!this.done) next?.(); return; }
+        settleRefusal(e, this.oghma);
+        if (shown()) this.child = box = new ActionTextBox([r.text]);
+      })
+      .catch((err) => console.warn('[realm] the level act could not be settled', err))
+      .finally(() => { this.asking = null; });
+  }
+
+  /** A box's rows for a level the realm took: `text`, then the level and the health it added. @param {string} text */
+  _tookRows(text) {
+    const e = this.entity;
+    return this.oghma ? [text] : [text, levelTakenText(this.fromLevel, e.level ?? 1, (e.maxHealth ?? 0) - this.fromHealth)];
   }
 
   /** The font-less escape (scenes/dungeonContext.js): the rollout's pool spent lowest first, then the sheet's own
@@ -632,7 +702,7 @@ export class CharSheet {
   input(action, e = null) {
     // A pushed window owns the keyboard until it closes.
     if (this.child) { this.child.input?.(action, e); this._stepChild(); return; }
-    if (this.asking) return;   // online, the close's act is asked
+    if (this.asking) { if (action === 'back' || action === 'Escape') this.done = true; return; }   // online, the close's act is asked: Escape leaves, and the answer lands all the same
     this.notice = null; this.noticeOk = false;
     // CM4: the four residual buttons' DaggerfallShortcut bindings
     // (CharacterSheetName N, CharacterSheetLevel V, CharacterSheetHealth,
@@ -700,6 +770,7 @@ export class CharSheet {
       this._stepChild();
       return true;
     }
+    if (this.asking) return true;   // online, the close's act is asked: the sheet's buttons wait for its answer
     // AUDIT 63 F35 (review): THE SKILLS DIALOG EATS THE CLICK.
     // ShowSkillsDialog's box is `messageBox.ClickAnywhereToClose = true`
     // (DaggerfallCharacterSheetWindow.cs:323), and DaggerfallMessageBox's
@@ -1012,6 +1083,13 @@ export class CharSheet {
     return true;
   }
 
+  /** A realm act from one of the sheet's boxes: its line says it is asked, then its answer. Once the sheet has closed
+   *  the answer is said on the HUD's line instead. @param {any} e @param {string} k @param {any} a */
+  _act(e, k, a) {
+    this.notice = actAskingText(); this.noticeOk = true;
+    doAct(e, k, a, { shown: () => !this.done }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; });
+  }
+
   /** MARTIAL1 (bible/05-Combat/Martial-Specialisations.md section 3): the Martial row, classic face - the Specialisation
    *  row's own law. A path chosen: DFU's OK box says what it does. None yet: each open path is asked about in DFU's Yes/No
    *  box - chosen on Yes (given up only by SPEC-RESET); No, then W, offers the next (the plate stays behind the box, AUDIT
@@ -1027,7 +1105,7 @@ export class CharSheet {
     const more = pool.length > 1 ? ['', t('martial.sheet.next', '{n, plural, one {# martial specialization is open. Choose No, then press W to see the next.} other {# martial specializations are open. Choose No, then press W to see the next.}}', { n: pool.length })] : [];
     this.child = new YesNoBoxWindow({
       rows: [...martialChoiceRows(e, p.id, { others: false }), ...more],
-      onYes: () => { doAct(e, 'martialPath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+      onYes: () => this._act(e, 'martialPath', { id: p.id }),
     });
   }
 
@@ -1046,7 +1124,7 @@ export class CharSheet {
     const more = pool.length > 1 ? ['', t('schools.sheet.next', '{n, plural, one {# specialization is open. Choose No, then press S to see the next.} other {# specializations are open. Choose No, then press S to see the next.}}', { n: pool.length })] : [];
     this.child = new YesNoBoxWindow({
       rows: [...pathChoiceRows(e, p.id, { others: false }), ...more],
-      onYes: () => { doAct(e, 'arcanePath', { id: p.id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+      onYes: () => this._act(e, 'arcanePath', { id: p.id }),
     });
   }
 
@@ -1075,7 +1153,7 @@ export class CharSheet {
       const more = pool.length > 1 ? ['', `${pool.length} skills are ready. Choose No, then press M to see the next.`] : [];   // SOFTCAP6
       this.child = new YesNoBoxWindow({
         rows: [...masteryChoiceRows(e, id, SKILL_NAMES), ...more],
-        onYes: () => { doAct(e, 'master', { id }).then((r) => { this.notice = r.text; this.noticeOk = r.ok; }); },
+        onYes: () => this._act(e, 'master', { id }),
       });
       return;
     }

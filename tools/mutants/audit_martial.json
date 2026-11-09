@@ -914,8 +914,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-ask-one-open-gets-ok-box",
     "file": "src/scenes/shared.js",
-    "old": "if (open.length > 1) ask(martialOpenRows(open, { growth: isEnhanced() })",
-    "new": "if (open.length > 0) ask(martialOpenRows(open, { growth: isEnhanced() })",
+    "old": "if (open.length > 1) { marked(); ask(martialOpenRows(open, { growth: isEnhanced() })",
+    "new": "if (open.length > 0) { marked(); ask(martialOpenRows(open, { growth: isEnhanced() })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -945,8 +945,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-sheet-yes-chooses-arcane",
     "file": "src/ui/charsheet.js",
-    "old": "doAct(e, 'martialPath', { id: p.id })",
-    "new": "doAct(e, 'arcanePath', { id: p.id })",
+    "old": "this._act(e, 'martialPath', { id: p.id })",
+    "new": "this._act(e, 'arcanePath', { id: p.id })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -1089,8 +1089,8 @@
   {
     "name": "AUDIT-MARTIAL-MARTIAL1-the-ask-forgets-it-asked",
     "file": "src/scenes/shared.js",
-    "old": "        entity.martialPrompted = true;\n",
-    "new": "",
+    "old": "const marked = () => { entity.martialPrompted = true; };",
+    "new": "const marked = () => {};",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"

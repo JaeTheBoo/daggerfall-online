@@ -173,6 +173,7 @@ import { inventoryDoorReady } from '../ui/inventoryDoor.js';   // DISC10-E: the 
 import { SpellbookWindow, preloadSpellbookArt, spellbookArtLoaded } from '../ui/spellbookWindow.js';   // U42: the classic art window (retires M2's keyed stand-in), and the guilds' BUY mode
 import { createSpellbookWindow } from '../ui/spellbookDoor.js';   // PX23: the book's one door
 import { calculateCastCost } from '../systems/spellcost.js';   // M2
+import { offerCastCost, shopSkills, shopMinutes } from '../systems/spell/spellPrices.js';   // the spell shop's price, the one the realm's spellBuy act charges
 import { SOUND, swingSoundFor } from '../systems/soundClips.js';   // AUDIT 23: the bow loose + no-enemy swing sounds
 import { fetchBytes, applyMotorEffectFlags, applyFallLanding } from './shared.js';
 import { setDeathPresenter, setAvoidDeathHook, hurtPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
@@ -6669,15 +6670,13 @@ export function createWorldModes(host) {
         spells: () => (playerEntity.spells ??= []),
         entity: playerEntity,
         castCost: (sp) => calculateCastCost(sp, playerEntity).sp,
+        offerCost: (sp) => offerCastCost(sp, playerEntity),
         offered: () => [...sbi.values(), ...(isOnlinePage() ? [resurrectionSpell(), sharedCartographySpell()] : []), ...signatureOffers(playerEntity)],   // RESURRECT1: online, the ready-made Resurrection is on the shelf; PARTY-MAP: and Shared Cartography beside it; SCHOOLS3: and my awake path's signature spell, to me alone
         buildingQuality: () => b?.quality ?? 0,
         priceFactor: () => bookFactor,   // CHAP3c: the hall's chapter's band on a spell's price
         shopName: () => b?.name ?? '',
-        skills: () => ({
-          mercantile: skillValue(playerEntity, SKILLS.Mercantile),
-          personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality'),
-        }),
-        classicMinutes: () => Math.floor(skyMinutes()),   // TIME1: the spellbook reads the calendar (the Witches Festival) - the sky's
+        skills: () => shopSkills(playerEntity),
+        classicMinutes: shopMinutes,   // the calendar (the Witches Festival): the sky's, as the spellBuy act reads it
         rows,
         onClose: () => closeSpellWindow(bookWin),
       }, { buyMode: true });

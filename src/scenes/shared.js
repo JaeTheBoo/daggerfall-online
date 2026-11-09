@@ -1675,13 +1675,21 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
   // Master Skills explanation above it, so a new master reads the rules and the choice in one box.
   const due = ask && !windowed ? masterSkillsBoxDue(entity) : null;
   const pick = ask && !windowed && due !== 'offer' ? nextMasteryChoice(entity) : null;
+  // a choice is marked asked once it is decided: a Yes the realm kept, or a No. A Yes the realm did not keep is offered
+  // again on a later pass, and its line ends where the No's does, with where to choose it meanwhile.
+  const chose = (/** @type {Promise<any>} */ asked, /** @type {() => void} */ mark, /** @type {string} */ later) => {
+    asked.then((r) => {
+      if (r.ok) { mark(); say(r.text); audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); } else say(`${r.text} ${later}`);
+    });
+  };
   if (pick != null) {
-    (entity.masteryPrompted ??= []).push(pick);
+    const marked = () => { if (!(entity.masteryPrompted ??= []).includes(pick)) entity.masteryPrompted.push(pick); };
+    const later = `You can still master ${SKILL_NAMES[pick]} later in your skill screen.`;
     const intro = due === 'info' ? [...MASTER_SKILLS_INTRO_ROWS] : [];
     if (due === 'info') entity.masterSkillsInfoSeen = true;
     ask([...intro, ...masteryChoiceRows(entity, pick, SKILL_NAMES)],
-      () => { doAct(entity, 'master', { id: pick }).then((r) => { say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); }); },
-      () => say(`You can still master ${SKILL_NAMES[pick]} later in your skill screen.`));
+      () => chose(doAct(entity, 'master', { id: pick }), marked, later),
+      () => { marked(); say(later); });
   } else if (due === 'info') {
     entity.masterSkillsInfoSeen = true;
     ask([...MASTER_SKILLS_INFO_ROWS], null, null, { okOnly: true });
@@ -1700,28 +1708,22 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
     // choice at all
     const path = ask && !windowed ? nextPathChoice(entity) : null;
     if (path) {
-      entity.pathPrompted = true;
+      const marked = () => { entity.pathPrompted = true; };
+      const later = isEnhanced() ? pathDeclinedGrowthText() : pathDeclinedText();
       const open = pathChoices(entity);
-      if (open.length > 1) ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true });   // GROWTH4: the enhanced skin's guide is the Growth tab's
-      else {
-        ask(pathChoiceRows(entity, path.id),
-          () => { doAct(entity, 'arcanePath', { id: path.id }).then((r) => { say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); }); },
-          () => say(isEnhanced() ? pathDeclinedGrowthText() : pathDeclinedText()));
-      }
+      if (open.length > 1) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true }); }   // the enhanced skin's guide is the Growth tab's
+      else ask(pathChoiceRows(entity, path.id), () => chose(doAct(entity, 'arcanePath', { id: path.id }), marked, later), () => { marked(); say(later); });
     } else {
       // MARTIAL1 (bible/05-Combat/Martial-Specialisations.md section 3): THE MARTIAL SPECIALISATION - two weapon skills
       // mastered and none chosen, the arcane path's own law on a pass that put no other box up: ONE open asked about,
       // SEVERAL named and sent to the skill screen
       const martial = ask && !windowed ? nextMartialChoice(entity) : null;
       if (martial) {
-        entity.martialPrompted = true;
+        const marked = () => { entity.martialPrompted = true; };
+        const later = isEnhanced() ? martialDeclinedGrowthText() : martialDeclinedText();
         const open = martialChoices(entity);
-        if (open.length > 1) ask(martialOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true });
-        else {
-          ask(martialChoiceRows(entity, martial.id),
-            () => { doAct(entity, 'martialPath', { id: martial.id }).then((r) => { say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); }); },
-            () => say(isEnhanced() ? martialDeclinedGrowthText() : martialDeclinedText()));
-        }
+        if (open.length > 1) { marked(); ask(martialOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true }); }
+        else ask(martialChoiceRows(entity, martial.id), () => chose(doAct(entity, 'martialPath', { id: martial.id }), marked, later), () => { marked(); say(later); });
       }
     }
   }

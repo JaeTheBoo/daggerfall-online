@@ -9,11 +9,14 @@ import { isPathId } from './arcanePaths.js';
 import { isMartialPathId } from './martialPaths.js';
 import { computeEntityMods } from './entityMods.js';
 import { refreshOnlineLayer } from './renownLayer.js';
+import { spellRecordOfIndex } from './loot/loot.js';
+import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
 import { settleTold } from './levelUpAct.js';
 import { sharedClockOn, ownMinutes, setOwnMinutes, floorWorldMinutesToSave } from './worldTick.js';
 import { nightDue } from './rest/restAct.js';
 import { heldOf, heldWaits } from '../net/realm/heldClock.js';
 import { tellHeldWaits } from './heldWaits.js';
+import { keptListsOf } from './skillSwapKept.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -92,6 +95,9 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     levelingSystem: copy,
     levelProgress: finite,
     levelRollUp: finite,
+    lastMadeIndex: (entity, v) => {
+      entity.lastMadeIndex = lastMadeIndexOf(v);
+    },
     oghmaRead: count,
     // the home tells a clock only where it kept its own, and the page's clock moves only forward on it, so a clock told
     // never pulls an honest page back
@@ -111,6 +117,25 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     held: (_entity, v) => {
       const held = heldOf(v);
       if (held) tellHeldWaits(heldWaits(held));
+    },
+    // a stock spell is its SPELLS.STD index: the record it names, or held as a number while the table loads
+    spells: (entity, v) => {
+      if (!Array.isArray(v)) return;
+      /** @type {unknown[]} */
+      const pending = [];
+      entity.spells = v
+        .map((s) => {
+          if (typeof s === 'object' && s !== null) return s;
+          const found = spellRecordOfIndex(s);
+          if (!found) pending.push(s);
+          return found;
+        })
+        .filter(Boolean);
+      entity.spellsPending = pending;
+      seedCustomSpellIndex(entity.spells);
+    },
+    swappedFrom: (entity, value) => {
+      entity.swappedFrom = keptListsOf(value);
     },
   })
 );

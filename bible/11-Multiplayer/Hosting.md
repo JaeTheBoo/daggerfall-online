@@ -141,6 +141,10 @@ at its start. A relay process whose homes are on with no judge to ask does not s
 (`relayConfig.mjs` `startRefusal`) writes nothing and exits 1 unless `GS_JUDGE_KEY` is set with `RELAY_JUDGE`,
 `--judge` or `GS_JUDGE_URL`, and the journal says which is missing. The homes' switch itself needs no judge.
 
+**The deploy's check.** Before it stops any unit, `beta-stack.sh` checks the relay it will start
+(`infra/beta/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what
+is missing, never a value.
+
 **The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
 public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
 into `relay.env`, so the relay never holds an older half. It runs the game server with
@@ -331,6 +335,9 @@ The level tries have a row of their own, `home-level`. The same checkpoint carri
 100 and ten times the health, which must come back with the home's values. A level-up asked when no level is owed must
 be refused by the judge's rule. The checkpoint also counts one Oghma Infinium read, so an Oghma reading after it must be
 refused as a second read.
+
+The book's tries go on the same socket. The checkpoint adds a spell, and the home's book must come back. A spell no
+shop sells, a made number past its spinner and an edit of an entry the book lacks must each be refused by the rule.
 
 `tools/gsDigest.mjs` reads the same journal into a page for each character. It gives refusals by kind and reason, claims
 past the record, health past the count, cuts, deaths and would-be deaths, flags and fixes, and the leave line's other

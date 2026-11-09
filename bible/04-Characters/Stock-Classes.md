@@ -35,11 +35,23 @@ The account service takes a realm character's first save only with a class creat
 - The stats are held to every class's reach, since Load Roll brings back a roll saved under another class: each 10 to
   85 (a 75 and a roll of 10), with at most 14 points past 85 in all and none past 100.
 - The maximum health is 25 plus the class's hit points a level, and the leveling is classic with nothing banked.
-- A Project Legacy heir is judged against its realm parent: the account's realm character that played a parent its
-  line names, and that character's kept save (`realmParentOf`, `server-account/src/realm.js`). The heir adds its
-  blood, up to 3 a stat, and may carry the class the parent kept: at the index the line records for the parent (one
-  past the eighteen reads as 0), every field the same, the parent's lists unless the parent swapped since, and a swap
-  only from a swapped parent. A founder, a founder's sibling and a member no realm parent bore get the plain law.
+- A Project Legacy heir is judged against its realm parent: of the first two parents its line's record names, the
+  account's realm character bound to that line and person, and that character's kept save (`realmParentOf`,
+  `server-account/src/realm.js`). A birth binds its character. Founders founded at a load and characters that came
+  through customs are bound by migration 0216, to the one stored person that names them. The record's word on who
+  played a parent is never read.
+- The heir adds on each stat the blood its parent's kept stat hands down (`bloodGift`,
+  `src/systems/legacy/legacyLaw.js`). It may carry the class the parent kept: at the index the line records for the
+  parent (one past the eighteen reads as 0), every field the same, the parent's lists or lists its swaps gave up
+  (`swappedFrom`), and a swap only from a swapped parent. A founder, a founder's sibling and a member no bound parent
+  bore get the plain law.
+- The plain law runs first, and the parent is read only for a newborn it refuses. A record whose parents are not
+  whole numbers is a bad request (`lineage-parents`, 400).
+- What stays open: a page can add a member to its own line whose parent is a bound member. That member gets no more
+  than a real child of that parent, so the server counts no births. Honest play gives a parent any number of children:
+  up to six with each spouse, and at each fall a newborn heir and up to ten siblings, offered again until one is born.
+  The Hearth stays a flat allowance while skills are the page's word. A parent that swapped before swaps kept their
+  lists holds only its current ones, so an heir recorded before such a swap is refused.
 
 ## Rules
 
@@ -99,6 +111,6 @@ against the files. DFU has no server; the birth law is DFO Online's own, and ref
 - `test/net/birthclass.test.js` - the law's bounds, each refused one past them, and the table against the game files
 - `test/net/birthclass_creator.test.js` - the real creator driven through every stock class and race, every pick,
   hit point and attribute bound, random sessions, the import door, Save and Load Roll, and legacy heirs
-- `test/server/birthheir.test.js` - an heir judged against its realm parent, and a founder or a forged line under the
-  plain law
+- `test/server/birthheir.test.js` - an heir judged against its bound realm parent, a founder or a forged line under
+  the plain law, the reads a birth costs, and migration 0216
 - `tools/lib/lawfulBirth.mjs`, `test/tooling/lawfulbirth.test.js` - the lawful newborn the fixtures share

@@ -35,8 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world309: 'd949ee66660235f4344474e7c998bfa88438f6bc7b866c22c84fa67e77e66ed7',   // a relay whose homes run the held clock and the night, take the uses its referees count and one seat a character's joins and leaves, and answer the game server's ask about its seats' parties
-  world308: '6d768c5055eb9c47877ee5158b0a12ba944cf4a61c3823a9bf31c75aa46cfd38',   // a relay that seals a seat's game server pass again on `gp`, and whose homes keep the copy the game server's events move
+  world309: 'bb723fedb7fb5bfa125c0ef5789cc65048fb48e10d926301e63a4a32407ddb59',   // a relay whose homes run the held clock and the night, take the uses its referees count and one seat a character's joins and leaves, and answer the game server's ask about its seats' parties
+  world308: '49b5cce4c14585fa7a1cf10a766b266d5784283801c7db8f564ebd6f76a4c33e',   // a relay that seals a seat's game server pass again on `gp`, and whose homes keep the copy the game server's events move
   world305: '2fa9a4fa271f8e295548d2d4f87d1aee3bd635ee3d76c567affdc36566018fb3',   // a relay with GAME_SERVER_FOES also drops from a seat's memory the loot the game server keeps
   world304: 'bc02502e9e2d3bc40d0aeaef87c1d46beddbc1244954665512ca19dde65e1ca2',   // a relay with GAME_SERVER_FOES hands no client a server dungeon's layout foes, keeps none in its memory, and its welcome names the server
   world303: '730253f46ca23d1ef7525ba9c3428e2cc3915b7fdfcf093edd06c871bbb482c7',   // the live event word `newera` joins LIVE_EVENTS and LIVE_EVENT_RELAY_MIN

@@ -193,7 +193,7 @@ export class RoomSpells {
 
   /**
    * A seat's cast, as its `cast` frame names it (gsWire.js readGsCast): the spell at `k` in its record's book with the
-   * key `h`, aimed down `d` from the eye `e`. A spell bought or made since the record was saved is the one the frame
+   * key `h`, aimed down `d` from the eye `e`. A curse's spell granted since the record was read is the one the frame
    * carries (spellBook.js carriedSpell), counted and logged as past the record. A seat with no record casts nothing.
    * A missile in a room full of others' flights is refused first, before the bank or the count is touched. The cast
    * must come no quicker than the cast floor allows, and its cost comes off the seat's magicka count (seatVitals.js),
@@ -214,7 +214,7 @@ export class RoomSpells {
     let spell = item ? this.book.get(cast.it.s) : bookSpell(book, cast.k, cast.h);
     const place = item ? -1 : spell ? book.indexOf(spell) : cast.k;
     const carried = !spell && servedRecord(seat.sheet);
-    if (carried) spell = carriedSpell(cast, cast.h, this.book, seat.sheet);
+    if (carried) spell = carriedSpell(cast, cast.h, this.book);
     if (!spell) return this._refuse(s, 'not in the book');
     const ranged = !cast.a && (spell.rangeType === 2 || spell.rangeType === 4);
     if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');

@@ -591,8 +591,9 @@ test('GROWTH4 THE ONE ASK\'S WORDS: on the enhanced skin the No and the several-
   assert.equal(MP.martialOpenRows([MP.MARTIAL_BY_ID.ranger]).at(-2), 'Choose one in your skill screen.');
   assert.equal(MP.martialOpenRows([MP.MARTIAL_BY_ID.ranger]).at(-1), 'Resetting it later costs 200,000 gold.');
   const shared = rd('src/scenes/shared.js');
-  assert.match(shared, /\(\) => say\(isEnhanced\(\) \? pathDeclinedGrowthText\(\) : pathDeclinedText\(\)\)\);/);
-  assert.match(shared, /\(\) => say\(isEnhanced\(\) \? martialDeclinedGrowthText\(\) : martialDeclinedText\(\)\)\);/);
+  // the No says where to choose it, and so does a Yes the realm did not keep
+  assert.match(shared, /const later = isEnhanced\(\) \? pathDeclinedGrowthText\(\) : pathDeclinedText\(\);/);
+  assert.match(shared, /const later = isEnhanced\(\) \? martialDeclinedGrowthText\(\) : martialDeclinedText\(\);/);
   assert.match(shared, /ask\(pathsOpenRows\(open, \{ growth: isEnhanced\(\) \}\), null, null, \{ okOnly: true \}\);/);
   assert.match(shared, /ask\(martialOpenRows\(open, \{ growth: isEnhanced\(\) \}\), null, null, \{ okOnly: true \}\);/);
 });

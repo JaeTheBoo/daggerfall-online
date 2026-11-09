@@ -781,10 +781,10 @@
    "why": "the coven's once-a-day re-roll, a stamp saved on the player"
   },
   {
-   "file": "src/scenes/worldModes.js",
-   "has": "classicMinutes: () => Math.floor(skyMinutes()),",
+   "file": "src/systems/spell/spellPrices.js",
+   "has": "Math.floor(serverSky ? serverSky() : skyMinutes())",
    "clock": "sky",
-   "why": "the spellbook's calendar (the Witches Festival)"
+   "why": "the spell shop's calendar (the Witches Festival), the page's and the spellBuy act's"
   },
   {
    "file": "src/scenes/worldModes.js",

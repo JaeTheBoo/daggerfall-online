@@ -45,8 +45,10 @@ rest are read at their port site each time, so a toggle takes effect at the next
 - `rriRealism.js`: the loot matrix and mob loot keys, bandage arithmetic, condition price and repair factors, store
   quality, potion counts, the damage tables, swing time.
 - `src/combat/rriEnemyEquipment.js`: enemy starting equipment and Orcish conversion.
-- `rriKits.js`: the starting kit and spellbook by skill (the nine spells), shop shelf hooks, the bandage's use, the
-  swing-time adapter.
+- `rriKits.js`: the starting kit, shop shelf hooks, the bandage's use, the swing-time adapter.
+- `rriSpells.js`: the nine spells and the starting spellbook by skill. Online the room owns the mod whole
+  (`ONLINE_WHOLE_MODS`), so every newborn's book is this one, and the account service holds a newborn's first save to
+  it (`11-Multiplayer/Server-Character.md`, The spellbook).
 
 Condition is randomised on enemy and loot items, a shop's stock follows its quality, and a price reads the item's
 condition when sold.

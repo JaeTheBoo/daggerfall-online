@@ -21,6 +21,7 @@ import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
+import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 import { placeChange } from '../net/realm/homeChange.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
@@ -101,7 +102,7 @@ export async function openRealmBoot({ io, id }, { params = bootParams(), WS = gl
 
 /** The page boots again through the character's home: the same character, with the page's switch on. The tab keeps
  *  word of it for that boot. */
-export function bootThroughHome(/** @type {string} */ id, { location: at = globalThis.location, tab = tabStorage() } = {}) {
+export function reloadThroughHome(/** @type {string} */ id, { location: at = globalThis.location, tab = tabStorage() } = {}) {
   releaseUnloadGuard();
   try { tab?.setItem?.(HANDED_KEY, id); } catch { /* the boot says the restore's own line */ }
   at.replace(`${at.pathname}${realmBootSearch(at.search, id, [...BOOT_DOOR_KEYS, CHAR_HOME_PARAM])}&${CHAR_HOME_PARAM}=1`);
@@ -115,12 +116,13 @@ export function bootThroughHome(/** @type {string} */ id, { location: at = globa
  * @param {any} o
  * @param {{ entity?: any, toHome?: (id: string) => void }} [at]
  */
-export function createRealmSession(o, { entity = playerEntity, toHome = bootThroughHome } = {}) {
+export function createRealmSession(o, { entity = playerEntity, toHome = reloadThroughHome } = {}) {
   const boot = homeBoots.get(o?.lease);
   // a session starts with every held wait open, and only a home tells one
   forgetHeldWaits();
   if (!boot) {
     setActHome(null);
+    openCurseBookDoor(null);
     const base = joinBases.get(o?.lease) ?? null;
     joinBases.delete(o?.lease);
     let leaving = false;
@@ -139,6 +141,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = bootThro
   // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home
   tellHeldWaits(boot.waits);
   setActHome(s);
+  openCurseBookDoor(entity);
   homeSessions.set(o.lease, s);
   return s;
 }
