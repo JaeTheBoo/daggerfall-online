@@ -689,8 +689,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   of a seat whose worker died, or did not hand them back in `CARRY_WAIT_MS`, are lost. The character's next seat goes
   on from the carries that seat's join took.
 - **Held uses** are weighed on the record when it stands, at its values then. A seat that leaves first loses them.
-- **A saved Comprehend Languages** counts only as far as the record's own book casts one. One from a scroll, a potion
-  or a mate since the save counts at the book's chance and rounds, or not at all when the book has none.
+- **A saved Comprehend Languages** counts only as far as the record casts one on itself, from its book or a piece it
+  holds that casts one when used. A mate's gift from before the door, a piece used up since or a spell struck from
+  the book counts at that cap, or not at all. The player misses the calm foes past it, for the rounds it had left.
 - **The relay's referees** test reach on the pages' poses with no wall between. A miss never reaches them and counts
   nothing, where the page counts a swing hit or miss.
 - **A relay credit** takes no pupil's factor below 100, and past 100 the home's spam counter stands apart from a

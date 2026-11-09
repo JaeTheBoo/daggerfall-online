@@ -1130,7 +1130,7 @@
   {
     "name": "GSUSES-saved-tongue-unread",
     "file": "game-server/src/spells.js",
-    "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));",
+    "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs, this.book)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));",
     "new": "    return Math.max(best, this._heldChance(sheet, isComprehendLanguages));",
     "tests": [
       "test/server/gameserver_tongue.test.js"
@@ -1139,8 +1139,8 @@
   {
     "name": "GSUSES-worn-tongue-unread",
     "file": "game-server/src/spells.js",
-    "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));",
-    "new": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs)?.chance ?? 0);",
+    "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs, this.book)?.chance ?? 0, this._heldChance(sheet, isComprehendLanguages));",
+    "new": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs, this.book)?.chance ?? 0);",
     "tests": [
       "test/server/gameserver_tongue.test.js"
     ]
@@ -1175,8 +1175,8 @@
   {
     "name": "GSUSES-mate-tongue-untracked",
     "file": "game-server/src/spells.js",
-    "old": "      if (rounds > 0) renew(this._seat(to, nowMs).mateTongue, rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));",
-    "new": "",
+    "old": "      const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : isSpellReflectionEffect(e) ? 'mateMirror' : null;",
+    "new": "      const kept = !e ? null : isSpellReflectionEffect(e) ? 'mateMirror' : null;",
     "tests": [
       "test/server/gameserver_tongue.test.js"
     ]
@@ -1184,8 +1184,8 @@
   {
     "name": "GSUSES-own-tongue-forgotten",
     "file": "game-server/src/spells.js",
-    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;",
-    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.mateTongue.until)) break;",
+    "old": "      const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until;",
+    "new": "      const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.mateTongue.until;",
     "tests": [
       "test/server/gameserver_tongue.test.js"
     ]
@@ -1193,8 +1193,8 @@
   {
     "name": "GSUSES-mate-tongue-forgotten",
     "file": "game-server/src/spells.js",
-    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until)) break;",
-    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;",
+    "old": "      const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until;",
+    "new": "      const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.tongue.until;",
     "tests": [
       "test/server/gameserver_tongue.test.js"
     ]
@@ -2424,6 +2424,88 @@
     "new": "    return seat.unserved === true || seat.vitals?.dead === true;",
     "tests": [
       "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-used-pieces-unread",
+    "file": "game-server/src/spells.js",
+    "old": "  for (const spell of [...(Array.isArray(sheet.spells) ? sheet.spells : []), ...usedSpells(sheet, std)]) {",
+    "new": "  for (const spell of [...(Array.isArray(sheet.spells) ? sheet.spells : [])]) {",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-used-any-enchantment",
+    "file": "game-server/src/spells.js",
+    "old": "      const spell = e?.type === ENCHANTMENT_TYPES.CastWhenUsed ? std?.get(e.param) : null;",
+    "new": "      const spell = e ? std?.get(e.param) : null;",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-ward-std-unpassed",
+    "file": "game-server/src/spells.js",
+    "old": "savedEntry(sheet, 'spellReflection', nowMs, this.book)?.chance ?? 0,",
+    "new": "savedEntry(sheet, 'spellReflection', nowMs, null)?.chance ?? 0,",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-tongue-std-unpassed",
+    "file": "game-server/src/spells.js",
+    "old": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs, this.book)?.chance ?? 0,",
+    "new": "    return Math.max(best, savedEntry(sheet, 'comprehendLanguages', nowMs, null)?.chance ?? 0,",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-mate-mirror-untracked",
+    "file": "game-server/src/spells.js",
+    "old": "      const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : isSpellReflectionEffect(e) ? 'mateMirror' : null;",
+    "new": "      const kept = !e ? null : isComprehendLanguages(e) ? 'mateTongue' : null;",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-mate-mirror-unread",
+    "file": "game-server/src/spells.js",
+    "old": "    for (const t of [s.mirror, s.mateMirror]) if (nowMs < t.until) best = Math.max(best, t.chance);",
+    "new": "    for (const t of [s.mirror]) if (nowMs < t.until) best = Math.max(best, t.chance);",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-mate-mirror-forgotten",
+    "file": "game-server/src/spells.js",
+    "old": "      const live = nowMs < s.mirror.until || nowMs < s.mateMirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until;",
+    "new": "      const live = nowMs < s.mirror.until || nowMs < s.tongue.until || nowMs < s.mateTongue.until;",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-mate-mirror-school",
+    "file": "game-server/src/spells.js",
+    "old": "      if (rounds > 0) renew(this._seat(to, nowMs)[kept], rounds, nowMs, () => ({ chance: chanceValue(e, level), until: -Infinity }));",
+    "new": "      if (rounds > 0) renew(this._seat(to, nowMs)[kept], rounds, nowMs, () => ({ chance: chanceValue(e, level + 20), until: -Infinity }));",
+    "tests": [
+      "test/server/gameserver_savedward.test.js",
+      "test/server/gameserver_tongue.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-saved-gift-uncapped",
+    "file": "game-server/src/spells.js",
+    "old": "    const entry = { chance: Math.min(cap.chance, Number.isFinite(a.chance) ? a.chance : 0),",
+    "new": "    const entry = { chance: a.bundleAlly ? a.chance : Math.min(cap.chance, Number.isFinite(a.chance) ? a.chance : 0),",
+    "tests": [
+      "test/server/gameserver_savedward.test.js"
     ]
   }
 ]

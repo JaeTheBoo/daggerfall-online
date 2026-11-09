@@ -723,7 +723,8 @@ no wall between the two. Else it is the believed body's. A touch, an area around
 leave from that eye.
 
 - **A gift** (`a`, or a `gift` frame for the mates a touch, an area or a missile reached): on a party mate, on the
-  client. The server lands nothing, and credits the heal or the Shield to the mate's count (A seat's vitals).
+  client. The server lands nothing, and credits the heal or the Shield to the mate's count (A seat's vitals). It
+  keeps a Spell Reflection or a Comprehend Languages on the mate at the caster's level, apart from the mate's own.
 - **Self**: on the player, on the client. The server lands nothing, and credits a heal or a Shield to the seat's
   count. A Spell Reflection in it is judged as the client's landing keeps one (`renewRounds`): onto a live one of
   the seat's own, judged or saved, it renews the rounds and the chance stands. Else it holds the chance the cast
@@ -794,9 +795,10 @@ client, not in the record. The effects over time a spell starts must run in the 
 riders land this way too, and the client lands its own health.
 
 **A reflection.** The server rolls a seat's Spell Reflection as it sends a foe's spell (`_harm`). The chance is
-the best one the server sees on the seat (`_wardChance`): a self cast it judged, in its rounds; one the record
-saved, for the rounds it had left from the welcome (`sheetOpened`); and each worn item that casts one while held,
-at the record's level and with no school. It rolls that chance for each effect in turn, as DFU's `TryReflection`
+the best one the server sees on the seat (`_wardChance`): a self cast or a mate's gift it judged, in their rounds;
+one the record saved, for the rounds it had left from the welcome (`sheetOpened`); and each worn item that casts
+one while held, at the record's level and with no school. A saved one counts only as far as the record casts one
+on itself: from its book, or from a piece it holds that casts one when used. It rolls that chance for each effect in turn, as DFU's `TryReflection`
 meets them, and the `harm` frame carries the verdict: `rf` 1 or 0. Where the server sees none, the frame carries
 no `rf`. The client's chain takes the verdict in place of its own roll (`reflectVerdict`).
 
@@ -1073,8 +1075,8 @@ A failure counts 1, and none for Etiquette or Streetwise. A seat on the stock sh
 
 **What the check reads.** The hand the seat's last batch said (`h` 1 sheathed), the seat's mentor mode, and its best
 live Comprehend Languages (`game-server/src/spells.js` `tongueChance`). That is a self cast or a mate's gift the
-server judged, a worn item's, or one the record saved. A saved one counts only as far as the record's own book casts
-one, at the book's chance and rounds.
+server judged, a worn item's, or one the record saved. A saved one counts only as far as the record casts one on
+itself, from its book or a piece it uses, at that chance and rounds.
 
 **A calm foe.** The seat that talked a foe down hears it by a `calm` frame, and its HUD says the page's line
 (`calmLine`). A live foe that is not hostile carries `pc` 1 in its record. Each page stands its puppet down where an
@@ -1345,7 +1347,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   the HUD line (`calmLine`), which the page's own check says too.
 - `test/server/gameserver_seatuses.test.js` - each count the server adds, pinned to the page's own rule.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
-  item, a saved entry held to the book, and a curse held to its own table.
+  item, a saved entry held to what the record casts on itself, and a curse held to its own table.
+- `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
+  book and the pieces it uses, a saved gift held to the same, and a mate's gift the server judged.
 - `test/scenes/gscalm_host.test.js` - a calm foe through the page's hosts: `pc` on each kind of record, a refused
   frame, a companion beside a calm foe, a hand-back, the HUD line and the hand on the wire.
 - `game-server/src/seats.js` - stands the room's foes on a welcome, hands each `hit`, `ally`, `rest`, `shot`,
@@ -1712,12 +1716,15 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - **Rounds picked up.** The server never sees an arrow picked up or bought, so it logs a shot past the record's
   count and flies it as conjured: it lodges nothing. The rounds a foe's shaft or a take gave a seat last while the
   room keeps its shot clocks (`SHOT_MEMORY_MS` since it was last heard of), or until its sheet changes.
-- **A reflection the server cannot see.** An ally's cast or a power puts a Spell Reflection on the client alone.
+- **A reflection the server cannot see.** A power puts a Spell Reflection on the client alone.
   Where the server sees none, the client rolls its own and the server refuses its word: the spell turns from the
   player but never strikes the foe. Where the server sees a weaker one, its chance stands.
 - **A saved reflection's clock.** A saved Spell Reflection runs from when this worker first saw the record's
-  sheet. A seat that joins another worker's room before its record saves again starts its rounds anew there. Its
-  chance and rounds are the save's word.
+  sheet. A seat that joins another worker's room before its record saves again starts its rounds anew there.
+- **A saved ward from elsewhere.** A saved Spell Reflection or Comprehend Languages counts only as far as the record
+  casts one on itself. A mate's gift from before the door, a piece used up since, or a spell struck from the book
+  counts at that cap, or not at all. The player then takes the foe spells, and misses the calm foes, past it, for
+  the rounds the entry had left.
 - **Which effect reflects.** The server rolls a spell of several effects effect by effect, as DFU does, but the
   client's chain reflects at the first effect that reaches the gate, which can be one before DFU's.
 - **A reflected spell on a traited foe.** The server lands a spell a seat reflects as no seat's blow. The foe's ward
