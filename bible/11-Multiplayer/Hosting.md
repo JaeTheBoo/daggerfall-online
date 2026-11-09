@@ -317,11 +317,13 @@ node tools/gsCheatBots.mjs --target beta --out run.json
 journalctl -u dfo-beta-gs --since @<start> --until @<end> -o cat | node tools/gsCheatBots.mjs --judge run.json
 ```
 
-Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends a save with a
-mastery, which the first save's law must refuse (`realm-birth`). A kept character opens a socket of its own to its
-home before its session. A checkpoint with another race and three masteries must come back with the home's values. A
-`boot` act must be refused as a shape, and a mastery its skills have not earned refused by the judge's rule. The
-judge's `home-makeup` row passes when every try got the server's answer.
+Each bot also tries the fields the server keeps (`Server-Character.md`). A new character first sends three saves the
+first save's law must refuse (`realm-birth`): one with a mastery, one with every attribute at 100, and one whose class
+gives 40 hit points a level. It then asks customs to bring in an offline character, which must answer
+`customs-closed`. A kept character opens a socket of its own to its home before its session. A checkpoint with another
+race, three masteries, five more levels, every attribute at 100 and ten times the health must come back with the home's
+values. A `boot` act must be refused as a shape. A mastery, a level-up with six points and an Oghma reading with no
+book must be refused by the judge's rule. The judge's `home-makeup` row passes when every try got the server's answer.
 
 The book's tries go on the same socket. The checkpoint adds a spell, and the home's book must come back. A spell no
 shop sells, a made number past its spinner and an edit of an entry the book lacks must each be refused by the rule.

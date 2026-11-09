@@ -63,8 +63,8 @@ test('ITEM-WALK C: customs and the account service\'s first save count a sworn r
   assert.deepEqual([out.wealth, out.taken, liquidWealthOf(snap)], [1_050_000, 1_050_000 - customsAllowance(1), customsAllowance(1)], 'capped at the allowance');
   // the service's first save: a customs character's - and what customs let through passes
   const row = { origin_id: 'offline-1', summary: JSON.stringify({ level: 1 }) };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(feudSave()), row), { error: 'customs-allowance' });
-  assert.equal(firstSaveRefusal(JSON.stringify(snap), row), null);
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(feudSave()), row, { customsOpen: true }), { error: 'customs-allowance' });
+  assert.equal(firstSaveRefusal(JSON.stringify(snap), row, { customsOpen: true }), null);
   // a record the load keeps no pack for (revenant.js sanitize: sworn and not defeated) counts nothing, whatever it holds
   const rec = JSON.parse(JSON.stringify(modSaveRecords()[N.REVENANT_SAVE])).list[0];
   for (const off of [{ sworn: false }, { defeated: true }]) {

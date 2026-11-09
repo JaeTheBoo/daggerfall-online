@@ -66,7 +66,7 @@ async function stand() {
   const hooks = {};
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pkcs8 = Buffer.from(new Uint8Array(await webcrypto.subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
-  const env = { DB: d1(hooks), SAVES: r2(), IDENTITY_PRIVATE_KEY: pkcs8, ACCOUNT_VERSION: 'test1', ALLOWED_ORIGIN: '*' };
+  const env = { DB: d1(hooks), SAVES: r2(), IDENTITY_PRIVATE_KEY: pkcs8, ACCOUNT_VERSION: 'test1', ALLOWED_ORIGIN: '*', REALM_CUSTOMS: 'open' };   // customs runs open here, as a deployment that opens it
   const call = async (path, body, secret) => {
     const res = await worker.fetch(new Request(`https://accounts.invalid${path}`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` }, body: JSON.stringify(body),

@@ -436,6 +436,7 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   snap.portalGift = Number.isSafeInteger(entity.portalGift) ? entity.portalGift : PORTAL_GIFT;   // PORTAL-GIFT: which gift this character has had - one never restored from an older save is born after it   // LOAN-AMNESTY: which amnesty this character has had - a character never restored from an older save is born after the last
   snap.portalBookGift = Number.isSafeInteger(entity.portalBookGift) ? entity.portalBookGift : PORTAL_BOOK_GIFT;   // PORTAL-BOOK: the Wallet's law - a new character's kit holds its book
   snap.portalBook = readPortalBook(entity.portalBook);   // PORTAL-BOOK: the kept house doors
+  snap.oghmaRead = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;   // the Oghma Infinium's reads online, which the server counts (systems/levelUpAct.js)
   // TR4: SerializablePlayer.cs:180 - the BOARDING MEMORY is saved
   // beside the deed. Without it a save taken at sea loads with no way
   // back: IsOnShip needs the memory to answer true, so disembarking
@@ -936,6 +937,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   entity.portalGift = Number.isSafeInteger(snap.portalGift) ? snap.portalGift : 0;   // PORTAL-GIFT: a save from before the gift has had none
   entity.portalBookGift = Number.isSafeInteger(snap.portalBookGift) ? snap.portalBookGift : 0;   // PORTAL-BOOK: a save from before the book has had none
   entity.portalBook = readPortalBook(snap.portalBook);   // PORTAL-BOOK: a spot outside its law is dropped
+  entity.oghmaRead = Number.isSafeInteger(snap.oghmaRead) ? snap.oghmaRead : 0;   // a save from before the count has read none
   entity.walletGift = Number.isSafeInteger(snap.walletGift) ? snap.walletGift : 0;   // WALLET1: a save from before the wallet has had none
   entity.lockpickGift = Number.isSafeInteger(snap.lockpickGift) ? snap.lockpickGift : 0;   // LOCKPICK: a save from before the lockpick has had none
   entity.binderGift = Number.isSafeInteger(snap.binderGift) ? snap.binderGift : 0;   // CARDS8

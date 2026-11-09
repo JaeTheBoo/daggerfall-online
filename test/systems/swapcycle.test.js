@@ -17,7 +17,7 @@ import { raiseSkills, calculatePlayerLevel, SKILL_RAISE_CHECK_INTERVAL } from '.
 import { SKILL_SWAP_GOLD, swapSkill, swapInChoices, swapShortfall } from '../../src/systems/skillSwap.js';
 import { specGuideModel } from '../../src/ui/growth/specGuide.js';
 import { LEVELING_VIRTUE } from '../../src/systems/oblivionLeveling.js';
-import { onlineLevelFor, LEVEL_SUM_TOP } from '../../src/systems/levelClimb.js';   // LEVEL-45: the online level
+import { onlineLevelFor, LEVEL_SUM_TOP, heldSum } from '../../src/systems/levelClimb.js';   // LEVEL-45: the online level
 
 const S = SKILLS;
 const PRIMARY = [S.LongBlade, S.Dodging, S.CriticalStrike];
@@ -44,7 +44,8 @@ function train(p, id, to) {
   }
 }
 const swap = (p, out, inn) => { p.goldPieces = SKILL_SWAP_GOLD; const r = swapSkill(p, out, inn); assert.equal(r.ok, true, r.text); };
-const sums = (p) => ({ starting: p.startingLevelUpSkillSum, current: p.currentLevelUpSkillSum, level: p.level });
+// Online a raise stores no sum (the server's acts store it), so the sum the level stands on is the held one.
+const sums = (p) => ({ starting: p.startingLevelUpSkillSum, current: heldSum(p), level: p.level });
 
 test('SWAP-CYCLE THE REPORT: every skill outside the class cycled through a primary place and trained to 100 takes the level no further than the class\'s own lists hold - 31, not 223 (mutants: a drop moving the starting sum; a raise lowering the stored sum)', () => {
   const p = made();
@@ -83,7 +84,7 @@ test('SWAP-CYCLE THE GROUND: a trained class skill given up for an untrained one
   train(p, inn, 100);
   assert.deepEqual(sums(p), before, 'the ground made up: nothing earned');
   train(p, dodge, p.skills[dodge] + 1);
-  assert.equal(p.currentLevelUpSkillSum, before.current + 1, 'past it, a point is the level\'s again');
+  assert.equal(heldSum(p), before.current + 1, 'past it, a point is the level\'s again');
 });
 
 test('SWAP-CYCLE UNDONE: a trained skill given up and taken back - a point trained between - leaves both sums exactly as they were (mutant: a raise lowering the stored sum)', () => {
@@ -94,7 +95,7 @@ test('SWAP-CYCLE UNDONE: a trained skill given up and taken back - a point train
   const inn = S.Mercantile;
   swap(p, ls, inn);
   train(p, inn, p.skills[inn] + 1);
-  assert.equal(p.currentLevelUpSkillSum, before.current, 'the point made up ground');
+  assert.equal(heldSum(p), before.current, 'the point made up ground');
   swap(p, inn, ls);
   assert.deepEqual(sums(p), before, 'no ground lost for good, none gained');
 });

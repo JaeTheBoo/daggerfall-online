@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playerEntity } from '../../../src/characters/playerEntity.js';
 import { snapshotPlayer, restorePlayer } from '../../../src/systems/save/save.js';
-import { SKILLS } from '../../../src/systems/skills.js';
+import { SKILLS, levelUpSkillSum } from '../../../src/systems/skills.js';
 import { SPELLBOOK_TEMPLATE_INDEX, blankEffectSettings, MAX_SPELL_NAME } from '../../../src/systems/spell/spellMaker.js';
 import { doAct, setActHome, ACT_REFUSALS } from '../../../src/systems/realmActs.js';
 import { runActRule } from '../../../src/systems/realmActRules.js';
@@ -46,13 +46,15 @@ const RECORDS = [
 ];
 const STOCK = new Map(RECORDS.map((s) => [s.index, s]));
 
-/** A realm character as its page holds it: a spellsword with a spellbook in the pack, the Warden's schools mastered. */
+/** A realm character as its page holds it: a spellsword with a spellbook in the pack, the Warden's schools mastered,
+ *  and its level's sums as creation sets them, which a boot reads (actVerdict.js bootLeveling). */
 function character(gold = 500_000) {
   const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }));
   e._online = true;
   e.skills = new Array(35).fill(40);
   e.career = { name: 'Spellsword', primarySkills: [DES, ALT, LB], majorSkills: [SB, RES, AR], minorSkills: [ILL, THA, MYS, HH, AX, BL] };
   Object.assign(e, { masteredSkills: [ALT, RES], arcanePath: WARDEN.id, goldPieces: gold, characterId: 'r0123456789abcdef0123' });
+  e.startingLevelUpSkillSum = e.currentLevelUpSkillSum = levelUpSkillSum(e);
   e.items = [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX }];
   e.spells = [];
   e.activeEffects = [];

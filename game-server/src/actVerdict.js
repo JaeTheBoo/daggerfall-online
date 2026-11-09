@@ -1,13 +1,17 @@
 // What the judge of the realm acts (actJudge.js) answers one request. The save is restored onto a fresh online sheet,
 // as a seat's record is (character.js restoredSheet), the act's rule runs on it (src/systems/realmActRules.js, the
 // page's own) and the sheet is saved again. An act answers only the server fields it may change (ACT_KINDS). A boot
-// runs no act and answers every server field, as this build's restore and save write them, with the book made the
-// one the server keeps: the live curse's spells, and a spell no honest player holds held or dropped (spellBook.js).
+// runs no rule and answers every server field, as this build's restore and save write them, once it has converted the
+// leveling (bootLeveling). Its book is the one the server keeps: the live curse's spells, and a spell no honest player
+// holds held or dropped (spellBook.js).
 import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid } from '../../src/net/realm/actKinds.js';
 import { runActRule } from '../../src/systems/realmActRules.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { crossLeveling } from '../../src/systems/realmCustoms.js';
+import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/systems/oblivionLeveling.js';
+import { atLevelCap } from '../../src/systems/levelCap.js';
 import { restoredSheet, foldsLoaded } from './character.js';
 import { magicFiles } from './magicFiles.js';
 import { storedBook } from './spellBook.js';
@@ -33,6 +37,18 @@ function setOf(snap, keys) {
   const set = {};
   for (const key of keys) if (snap[key] !== undefined) set[key] = snap[key];
   return set;
+}
+
+/**
+ * The boot's conversion, on the save before it is restored: every realm character onto the classic leveling, its level
+ * read again from its sums (realmCustoms.js crossLeveling). The saved latch is the page's word, so the crossing reads
+ * the level owed from the sums alone: on the Oblivion rules, a full bar below the cap. @param {any} save
+ */
+export function bootLeveling(save) {
+  save.readyToLevelUp = usesVirtueLeveling(save) && !atLevelCap(save) && levelBarProgress(save) >= LEVELUP_TOTAL;
+  save.pendingLevel = null;
+  save.pendingBonusPool = null;
+  return crossLeveling(save);
 }
 
 /**
@@ -79,6 +95,7 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };
   let entity = null;
   try {
+    if (boot) bootLeveling(m.save);
     // an act reads the curse as the save holds it, so a cure's book is the cure's (a boot repairs, as a page's load)
     entity = restoredSheet(m.save, spellsByIndex, { repairCurses: boot });
   } catch {

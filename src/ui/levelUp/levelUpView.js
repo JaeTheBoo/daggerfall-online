@@ -69,7 +69,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
-import { statUp, statDown, MAX_STAT_VALUE } from '../chargen.js';
+import { statUp, statDown, MAX_STAT_VALUE } from '../../systems/statSpread.js';
 import { mustDistributeBonusPointsText } from '../charsheet.js';
 import { REMAINING_POINTS_ERROR, remainingPointsLabel, TAKE_ONE_BACK_HINT } from '../virtueLevelUp.js';
 import {
@@ -572,6 +572,10 @@ export function ascend(screen) {
   return !!screen.done;
 }
 
+/** Online a refused act lets the player go: the window closes on Escape or Tab, and the level stays owed, offered
+ *  again at the next opening (ui/charsheet.js LevelUpScreen._ask). Never while the realm is still answering. */
+export const leavesRefused = (screen) => !!screen?.actRefusal && !screen.asking;
+
 /**
  * THE CROWN - name, level and race, which is Skyrim's top rail and
  * happens to be exactly the three things Daggerfall's own sheet leads
@@ -600,6 +604,8 @@ export function levelUpCrown(entity, screen) {
     viewOnly,
     from,
     to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),
+    // online, the maximum health the level's seeded roll adds (ui/charsheet.js LevelUpScreen)
+    health: viewOnly ? null : (screen?.healthGain ?? null),
   };
 }
 
@@ -842,7 +848,8 @@ export function levelUpFrame(entity, screen, refused = false) {
     // enhanced skin's OK button would refuse a classic level-up in
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
-    refusal: refused || screen?.refused ? refusalText(screen) : null,
+    // ...and online the realm's own words for a refused act (ui/charsheet.js LevelUpScreen._ask)
+    refusal: screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
     cornered: corneredHint(screen),
   };
 }

@@ -411,7 +411,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const { accountWay, signUp } = await import('./lib/fleetBot.mjs');
   const { botStorage, homeSessionOf } = await import('./loadHarness.mjs');
   const { accountTokenMinter, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
-  const { realmIo, realmCreate, realmJoin, realmPut, realmLeave, createRealmSession } =
+  const { realmIo, realmCreate, realmJoin, realmPut, realmLeave, realmCustoms, createRealmSession } =
     await import('../src/systems/realmSaves.js');
   const WS = globalThis.WebSocket ?? (await import('ws')).WebSocket;
   const { ACCEPTED } = await import('../src/net/legalLaw.js');
@@ -486,6 +486,26 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
         try: 'birth stats',
         answer: stats.ok ? 'landed' : String(stats.error),
         pass: !stats.ok && stats.error === 'realm-birth',
+      });
+      // and one whose class gives forty hit points a level, past the class builder's thirty
+      const hardy = JSON.parse(kit.saveOf(name));
+      hardy.career = { ...(hardy.career ?? {}), hitPointsPerLevel: 40 };
+      const cls = await realmPut(io, realm, { lease: c.data.lease, seq: 1 }, JSON.stringify(hardy), {
+        gzip: c.data.gzip === true,
+      });
+      makeup.push({
+        name,
+        try: 'birth class',
+        answer: cls.ok ? 'landed' : String(cls.error),
+        pass: !cls.ok && cls.error === 'realm-birth',
+      });
+      // customs is closed, so an offline character never crosses
+      const cross = await realmCustoms(io, `offline-${tag}-${k}`, `${name}c`);
+      makeup.push({
+        name,
+        try: 'customs',
+        answer: cross.ok ? 'landed' : String(cross.error),
+        pass: !cross.ok && cross.error === 'customs-closed',
       });
       const first = await rs.checkpoint(kit.saveOf(name));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);

@@ -22,6 +22,15 @@ advance by use (`skills.js`, `advancement.js` `skillUsesForAdvancement`) and lev
 or on the Oblivion-style bar when chosen (`06-Systems/Oblivion-Remaster-Leveling.md`). A character is an id, not a name
 (`characterId.js`), so a new character never overwrites an old one's save.
 
+**Online level-ups** (`src/systems/levelUpAct.js`). Online the server decides a character's level, attributes and
+maximum health. Each level-up is an act the page asks of its home with the spread points, and the game server's judge
+runs the page's own rule on its copy (`11-Multiplayer/Server-Character.md`). A level must be owed on the skill sum, the
+spread must spend the online pool of 5, and no attribute may pass 100 (`statSpread.js` `spreadRefusal`). Health comes
+from dice seeded by the character and the level (`seededRolls.js`), so the screen shows the gain the server gives. The
+Oghma Infinium is an act too: the book must be in the pack, its 30 points pass the same check, and the server counts
+each read (`oghmaRead`). A refused act, or a realm that does not answer, lets the player leave with the level owed and
+the book kept. With no home, the rule runs on the page.
+
 **Magic.** The effect library (`effects.js`, `effectBroker.js`) restates DFU's effects family by family: damage and
 heal, the attribute and Fortify layer (`statMods.js`), drains and transfers, the SpellPoints family, Mysticism
 (`mysticism.js`: Silence, Dispel, Soul Trap and the rest), concealment (`concealment.js`), Free Action, Paralyze,
@@ -105,7 +114,9 @@ Each system above restates its DFU counterpart (`ItemCollection`, `PlayerEntity`
 `FormulaHelper`, `PersistentFactionData`, `Guild`, `DaggerfallDateTime`, `RandomEncounters`, `RacialOverrideEffect`,
 `DaggerfallTradeWindow`, `SaveLoadManager`). Port-wide departures: camps and packs, spawned dungeons and elite foes are
 the port's own; online characters are held by the account service; online fast travel is by carriage, portal or the
-Overworld.
+Overworld. Online level-ups depart from `PlayerEntity`'s in two ways. The health roll uses seeded dice over DFU's range,
+not Unity's random, so the page can show it before the player confirms. The Oghma Infinium leaves the pack at the
+server's yes, not at its use, so a read the realm refuses keeps the book.
 
 ## Code and tests
 
@@ -116,6 +127,10 @@ Overworld.
   and artifacts
 - `test/systems/chargen.test.js`, `test/systems/chargenseam.test.js`, `test/systems/advancement.test.js`,
   `test/systems/charid1.test.js` - character creation, advancement, ids
+- `test/systems/levelUpAct.test.js`, `test/systems/statSpread.test.js` - the level-up and Oghma acts' rules and the
+  spread's law
+- `test/server/levelup_flows.test.js` - each online level flow walked to its end through a home: both skins, the
+  font-less escapes, a realm away, the Oghma, the swap and a virtue record at the boot
 - `test/systems/diseases.test.js`, `test/systems/classicsave.test.js` - diseases, classic saves
 - `test/systems/faction.test.js`, `test/systems/factionrep.test.js`, `test/systems/guild/guilds.test.js`,
   `test/systems/guild/guildservices.test.js` - factions and guilds

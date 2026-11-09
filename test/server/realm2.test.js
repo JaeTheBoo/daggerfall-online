@@ -97,7 +97,7 @@ test('REALM P1.2: made, joined, checkpointed and read back - the save is the tex
   assert.deepEqual([back.ok, back.text, back.seq], [true, first('v1'), 1]);
   const listed = await realmList(io);
   assert.deepEqual([listed.characters.length, listed.characters[0].summary.level, listed.max], [1, 2, 6]);
-  assert.equal((await realmCustoms(io, 'c0ffee00-1111', 'X')).error, 'customs-never-online');
+  assert.equal((await realmCustoms(io, 'c0ffee00-1111', 'X')).error, 'customs-closed', 'no offline character comes in');
   assert.equal((await realmDelete(io, id)).ok, true);
   assert.deepEqual((await realmList(io)).characters, []);
 });

@@ -145,7 +145,7 @@
   },
   {
     "name": "IsAllMax-answers-no-to-a-maxed-character",
-    "file": "src/ui/chargen.js",
+    "file": "src/systems/statSpread.js",
     "old": "export const allStatsMax = (stats) => STAT_KEYS_ORDER.every((k) => (stats?.[k] ?? 0) >= MAX_STAT_VALUE);",
     "new": "export const allStatsMax = (stats) => STAT_KEYS_ORDER.every((k) => (stats?.[k] ?? 0) > MAX_STAT_VALUE);",
     "tests": [

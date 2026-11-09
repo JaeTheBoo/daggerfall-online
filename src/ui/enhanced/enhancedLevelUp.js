@@ -39,9 +39,9 @@
 // the mod's window refuses the same way (player.lua:532-552). So does
 // this one, and it refuses in every vocabulary a player has: the OK
 // button, Escape, and PX28's Tab. A refusal SAYS SO - the plate is a
-// live region and the refusal is written into it - because a control
-// that declines in silence is indistinguishable from an input that
-// was not received (ui/enhanced/enhancedChunk.js's whole header).
+// live region and the refusal is written into it - because a silent
+// refusal reads as a lost input. Online, a realm that refused or did
+// not answer lets Escape and Tab close it, and the level stays owed.
 // ═══════════════════════════════════════════════════════════════════
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
@@ -52,7 +52,7 @@ import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { t } from '../../systems/textManager.js';   // AUDIT GROWTH LANE5-1: the window's own words, read in the player's language when drawn
 import {
   STAR_FIGURE, ATTRIBUTE_BLURB, attributeLabel, levelUpModel, levelUpFrame, levelUpVitals,
-  focusAt, raiseAt, lowerAt, ascend, focusedKey, starBrightness, refusalText,
+  focusAt, raiseAt, lowerAt, ascend, leavesRefused, focusedKey, starBrightness, refusalText,
   LANE_OGHMA, liveNote, liveTint, starLabel,
 } from '../levelUp/levelUpView.js';
 
@@ -81,6 +81,10 @@ export function crownTitle(crown) {
   // is the same sentence about a different cause, and a view asked for
   // by a player who owes nothing is the second.
   if (crown.to === crown.from) return t('levelup.crown.level', 'Level {level}', { level: crown.from });
+  // online the health the level adds is known before the player confirms (systems/levelUpAct.js levelHealthGain)
+  if (crown.health != null) {
+    return t('levelup.crown.levelUpHealth', 'Level {from} → {to}, health +{health}', { from: crown.from, to: crown.to, health: crown.health });
+  }
   return t('levelup.crown.levelUp', 'Level {from} → {to}', { from: crown.from, to: crown.to });
 }
 
@@ -403,10 +407,17 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
 
   /** THE COMMIT, through the screen's own door. A refusal latches the
    *  line rather than doing nothing, and the window stays up: there is
-   *  no other way out of a level-up, in either lane. */
+   *  no other way out of a level-up, in either lane - save online,
+   *  where a realm that refused the act lets Escape and Tab close it. */
   function confirm() {
     if (dead || (embed && screen?.viewOnly)) return false;   // LANE3-7: nothing to close in the tab
     if (ascend(screen)) { onExit(); return true; }
+    // Online the confirm asked the server (ui/charsheet.js LevelUpScreen._ask): the window waits for its answer
+    if (screen?.asking) {
+      paint();
+      screen.asking.then(() => { if (dead) return; if (screen.done) onExit(); else paint(); });
+      return false;
+    }
     refused = true;
     paint();
     return false;
@@ -418,6 +429,7 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
    *  rest of its life. */
   function closeArm() {
     if (dead) return;
+    if (leavesRefused(screen)) { onExit(); return; }   // the level stays owed and is offered again
     if (confirm()) return;
     unregister = registerOverlay(closeArm);
   }
@@ -572,9 +584,11 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
       // Escape is the only other key this screen answers, and it
       // answers it the way the OK button does: a level-up has one
       // exit, and it is spent. GROWTH3: in the tab the window's back
-      // stack owns it - the level stays owed, nothing is lost.
+      // stack owns it - the level stays owed, nothing is lost. Online a
+      // refused act lets the player go the same way.
       if (embed || overlayAction(e) !== 'back') return;
-      confirm();
+      if (leavesRefused(screen)) onExit();
+      else confirm();
     }
     // A MODAL OVERLAY OWNS ITS INPUT (U50's law): on CAPTURE and
     // stopped, so the host's own keydown never sees a key this screen

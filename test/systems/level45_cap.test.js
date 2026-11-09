@@ -15,6 +15,7 @@ import { JUDGE_LEVEL_MAX, characterFindings } from '../../server-account/src/jud
 import { REALM_LEVEL_CLAIM_MAX, firstSaveRefusal } from '../../server-account/src/realm.js';
 import { rollSkills, spendPoolLowest } from '../../src/systems/chargen.js';
 import { levelUpSkillSum } from '../../src/systems/skills.js';
+import { lawfulBirth } from '../../tools/lib/lawfulBirth.mjs';
 
 test('LEVEL-45: the top is five masteries at 140 and the sixth at 100 - MASTER-THREE\'s sixth slot not counted (LEVEL-TOP) - and the judge, the claim and the cap at the same 45', () => {
   assert.equal(LEVEL_SUM_TOP, 800);
@@ -72,14 +73,15 @@ test('LEVEL-45: the creation\'s starts - 144 the least any roll gives, 154 the a
 
 test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, current and live sums agree; Legacy alone gets Hearth\'s ceiling; the judge holds a start below the floor', () => {
   assert.deepEqual([ROLLED_START_MAX, LEGACY_START_MAX], [169, 184]);
-  const career = { primarySkills: [0, 1, 2], majorSkills: [3, 4, 5], minorSkills: [6, 7, 8, 9, 10, 11] };
+  const birth = lawfulBirth();   // a class creation makes, its 3/3/6 the skills 0..11
+  const { career } = birth;
   const skills = new Array(35).fill(5);
   for (const id of [0, 1, 2]) skills[id] = 30;
   for (const id of [3, 4, 5]) skills[id] = 20;
   for (const id of [6, 7, 8, 9, 10, 11]) skills[id] = 15;
   const live = levelUpSkillSum({ career, skills });
   assert.ok(live >= ROLLED_START_MIN);
-  const born = { level: 1, goldPieces: 100, items: [], career, skills, startingLevelUpSkillSum: live, currentLevelUpSkillSum: live };
+  const born = { ...birth, level: 1, goldPieces: 100, items: [], career, skills, startingLevelUpSkillSum: live, currentLevelUpSkillSum: live };
   assert.equal(birthSkillOk(born), true);
   assert.equal(firstSaveRefusal(JSON.stringify(born), { origin_id: null }), null);
   assert.equal(birthSkillOk({ ...born, startingLevelUpSkillSum: 0, currentLevelUpSkillSum: 0 }), false, 'start zeroed');

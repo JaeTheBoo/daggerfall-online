@@ -300,7 +300,9 @@ const HANDLERS = new Map([
 
   /** OghmaInfiniumEffect.cs - Used: ReadyToLevelUp + OghmaLevelUp
    *  (advancement's oghma arm: a 30-point pool with NO Level++ and no
-   *  health raise), the char sheet opens, and the book is consumed. */
+   *  health raise), the char sheet opens, and the book is consumed.
+   *  Online the server spends the points and takes the book (levelUpAct.js
+   *  oghmaAct), so the book stays until it says yes. */
   [
     ARTIFACTS.OghmaInfinium,
     {
@@ -309,7 +311,7 @@ const HANDLERS = new Map([
         entity.readyToLevelUp = true;
         entity.oghmaLevelUp = true;
         ctx?.openCharacterSheet?.();
-        return { removeItem: true };
+        return entity._online === true ? null : { removeItem: true };
       },
     },
   ],
