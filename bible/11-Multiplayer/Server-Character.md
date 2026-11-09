@@ -147,15 +147,14 @@ in the mod's Knock. The boot keeps 1,024 spells at most.
 (`setShopSky`), as a page reads its sky.
 
 **A newborn's book.** Online, creation hands each character the starting spellbook of Roleplay & Realism: Items for
-its career's primary and major skills, for a stock class and a custom one alike (`rriSpells.js`
-`assignSkillSpellbook`). The first save's law (`server-account/src/realm.js` `firstSaveRefusal`) holds a newborn's
-book to that list (`src/net/realm/birthBook.js` `birthBookRefusal`), a founder's and an heir's alike. Fewer of its
-spells pass, in any order. A copy of the mod's spell holds the record's own fields and no other, in its effects too.
-Its name may be 1 to 64 characters, its icon any from 0 to 68, and its `custom` and `noIcon` marks true or false. Any
-other spell, a second copy, a changed number, a curse's tag or a field of its own is refused `book`, and the first
-save with it `realm-birth`. The law reads no game file, since a stock spell is
-its index. The fixtures' newborn (`tools/lib/lawfulBirth.mjs`) has Thaumaturgy as a major skill, so creation hands it
-Buoyancy, the spell the cheat bots' kit holds.
+its career's primary and major skills, for a stock class or a custom one (`rriSpells.js` `assignSkillSpellbook`). The
+first save's law (`server-account/src/realm.js` `firstSaveRefusal`) holds a founder's or an heir's book to that list
+(`src/net/realm/birthBook.js` `birthBookRefusal`). Fewer of its spells pass, in any order. A copy holds the mod's
+record's fields and no other, in its effects too. Its name may be 1 to 64 characters, its icon 0 to 68, and its
+`custom` and `noIcon` marks true or false. Any other spell, a second copy, a changed number, a curse's tag or a field
+of its own is refused `book`, and the first save with it `realm-birth`. The law reads no game file. The fixtures'
+newborn (`tools/lib/lawfulBirth.mjs`) has Thaumaturgy as a major skill, so creation hands it Buoyancy, the cheat bots'
+spell.
 
 ## The judge
 
@@ -368,8 +367,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `test/systems/spell/spellacts.test.js` - every spell move an honest player makes, through the page's door to the
   judge, each refusal on both sides, a made spell's index and floor, the full book, the clean entries, a vampire's
   bought copy, a clan's name, the edits held while an act waits, and the prices.
+- `test/ui/enhanced/spellbookhold.test.js` - the enhanced book's delete and rename held while an online act waits, and
+  an offline act at once.
 - `test/server/gameserver_spellacts.test.js` - the judge's spell records off the files, the shop's calendar, the
-  boot's book, a newborn's mod spells, and a boot and the acts over hostile books and effect lists.
+  boot's book, a newborn's mod spells, and a boot, the acts and the seat's book over hostile books and effect lists.
 - `tools/mutants/spells.json` - the book rule, each spell act's checks, the judge's records and the newborn's book.
 - `test/net/saveowners.test.js` - every field placed, the page's list only shrinking, each rule, the mirrors, and a
   judge's answer past its act.

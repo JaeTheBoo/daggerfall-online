@@ -118,7 +118,7 @@ function rollsOf(seed) {
 /** `v` as `o`'s own key `k`, "__proto__" too, as an object of a JSON text holds it. */
 const own = (o, k, v) => Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true });
 
-test('judge boot: no book or effect list a save holds throws a boot - a save the judge restores boots, any other is unread - and none throws an act', () => {
+test('judge boot: no book or effect list a save holds throws a boot - a save the judge restores boots, any other is unread - and none throws an act or the seat\'s book', () => {
   const r = rollsOf(5);
   const pick = (list) => structuredClone(list[Math.floor(r() * list.length)]);
   const made = { name: 'Made', index: -1, icon: 2, rangeType: 2, element: 0, custom: true, effects: [{ type: 4, subType: 0, ...blankEffectSettings() }] };
@@ -181,6 +181,7 @@ test('judge boot: no book or effect list a save holds throws a boot - a save the
     }
     const boot = judged({ id: 'b', k: BOOT_KIND, save: JSON.parse(text) });
     assert.equal(boot.status, sheet ? 200 : 400, `${text.slice(0, 600)}: ${boot.note ?? ''}`);
+    if (sheet) assert.doesNotThrow(() => heldBook(sheet.spells, ctx.spellsByIndex, sheet), `the seat: ${text.slice(0, 600)}`);
     if (boot.status === 200) booted++;
     for (const [k, a] of acts) {
       const act = judged({ id: 'c', k, a, save: JSON.parse(text) });

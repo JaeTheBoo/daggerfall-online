@@ -150,7 +150,7 @@ export function heldBook(spells, spellsByIndex, sheet = null) {
     const kept = book.length < GS_BOOK_MAX ? bookSpellOf(spell, known, spellsByIndex, sheet, grant) : null;
     if (!kept) dropped++;
     else {
-      if (kept !== spell && whatItDoes(kept) !== whatItDoes(spell)) held++;
+      if (kept !== spell && wellFormed(spell) && whatItDoes(kept) !== whatItDoes(spell)) held++;
       book.push(kept);
     }
   }

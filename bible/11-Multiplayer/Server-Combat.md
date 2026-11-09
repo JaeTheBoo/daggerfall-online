@@ -667,7 +667,7 @@ spells come from it. A seat with no record has no spells, so it casts nothing on
   its icon and its record's key (`bookKey`).
 - A spell that is no spell is dropped: it has no range or element, or its effects are not a list of whole effects
   with at least one real one. So is a made one the maker could not make. The record reader logs how many it dropped
-  and held. The book holds 1,024 spells at most.
+  and held. The book holds 1,024 spells at most. No entry's shape makes the read throw.
 
 **A player's cast.** At each release the client sends a `cast` frame: the cast's number, the spell's place in the
 book, its key, the eye and the aim. The key (`spellKey`) is a hash of what the spell does: its range, its element

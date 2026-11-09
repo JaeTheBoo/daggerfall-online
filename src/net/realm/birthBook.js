@@ -17,7 +17,9 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
 
 /** Whether `got` holds exactly the keys of `want`, each with the same value. @param {any} got @param {any} want */
 const sameRecord = (got, want) =>
-  record(got) && Object.keys(got).length === Object.keys(want).length && Object.keys(want).every((k) => got[k] === want[k]);
+  record(got) &&
+  Object.keys(got).length === Object.keys(want).length &&
+  Object.keys(want).every((k) => got[k] === want[k]);
 
 /**
  * Whether `entry` is the mod's spell `spell` as a book holds it: the record's own fields and no other, each the same,

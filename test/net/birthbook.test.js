@@ -25,6 +25,7 @@ import { SKILLS, SKILL_COUNT } from '../../src/systems/skills.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { graph } from '../importGraph.mjs';
+import { firstSaveFor } from '../../tools/lib/lawfulBirth.mjs';
 
 const { RRI_SPELLS } = leaf;
 const S = SKILLS;
@@ -78,8 +79,15 @@ const whole = (spell) => JSON.parse(JSON.stringify(spell));
 const PRISTINE = structuredClone({ ...playerEntity });
 const fresh = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(PRISTINE));
 const BLOOD = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, BLOOD_MAX]));
-const FOUNDER = { origin_id: null, lineage_id: null };
-const HEIR = { origin_id: null, lineage_id: 'line' };
+const ID = 'r0123456789abcdef0123';
+const FOUNDER = { id: ID, origin_id: null, lineage_id: null };
+const HEIR = { id: ID, origin_id: null, lineage_id: 'line' };
+/** The first save's law over a newborn's text, named as its row (firstSaveFor), an heir's with its realm parent. */
+const firstOf = (text, row = FOUNDER) => {
+  const save = JSON.parse(text);
+  const heir = row === HEIR ? { career: save.career, careerIndex: save.careerIndex, stats: save.stats } : null;
+  return firstSaveRefusal(firstSaveFor(text, ID), row, { heir });
+};
 
 /**
  * Stock class `i`'s newborn as creation makes one online, its first save's text: the roll with each pool spent
@@ -194,9 +202,9 @@ test('birth book: the first save\'s law takes each stock class\'s newborn whole 
   for (let i = 0; i < STOCK_CAREERS.length; i++) {
     const name = STOCK_CAREERS[i].name;
     const text = stockBorn(i, rng);
-    assert.equal(firstSaveRefusal(text, FOUNDER), null, name);
+    assert.equal(firstOf(text), null, name);
     if (JSON.parse(text).spells.length) books++;
-    assert.equal(firstSaveRefusal(stockBorn(i, rng, { heir: true }), HEIR), null, `${name}, an heir`);
+    assert.equal(firstOf(stockBorn(i, rng, { heir: true }), HEIR), null, `${name}, an heir`);
     // the ?class= start hands a stock class its book through the same assigner (chargenSession.js applyHeadlessChargen)
     const headless = Object.assign(fresh(), { career: STOCK_CAREERS[i] });
     headless.spells = online(() => assignStartingSpells(i, STOCK, STOCK_CAREERS[i]));
@@ -209,11 +217,12 @@ test('birth book: the first save\'s law asks it - a newborn holding a spell past
   const rng = familyRng(22);
   const mage = JSON.parse(stockBorn(0, rng));
   assert.ok(!mage.spells.includes(97), 'the mage\'s Restoration is a major skill, so no Balyna\'s Balm');
-  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...mage, spells: [...mage.spells, 97] }), FOUNDER), { error: 'realm-birth' });
-  assert.equal(firstSaveRefusal(JSON.stringify({ ...mage, spells: mage.spells.slice(2) }), FOUNDER), null, 'fewer pass');
+  assert.deepEqual(firstOf(JSON.stringify({ ...mage, spells: [...mage.spells, 97] })), { error: 'realm-birth' });
+  assert.equal(firstOf(JSON.stringify({ ...mage, spells: mage.spells.slice(2) })), null, 'fewer pass');
   const heir = JSON.parse(stockBorn(0, rng, { heir: true }));
-  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...heir, spells: [...heir.spells, 97] }), HEIR), { error: 'realm-birth' });
-  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...mage, spells: [...mage.spells, mage.spells[0]] }), FOUNDER), { error: 'realm-birth' }, 'a second copy');
+  assert.equal(firstOf(JSON.stringify(heir), HEIR), null, 'the heir as born');
+  assert.deepEqual(firstOf(JSON.stringify({ ...heir, spells: [...heir.spells, 97] }), HEIR), { error: 'realm-birth' });
+  assert.deepEqual(firstOf(JSON.stringify({ ...mage, spells: [...mage.spells, mage.spells[0]] })), { error: 'realm-birth' }, 'a second copy');
 });
 
 test('birth book: a leaf the account service bundles - the mod\'s spells and its spellbook by skill, the kits\' own exports', () => {

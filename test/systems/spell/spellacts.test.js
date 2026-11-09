@@ -293,6 +293,7 @@ test('spell acts: a made spell\'s index is never used again, each number starts 
     assert.deepEqual([ACT_REFUSALS[k](full, a), r.body.ok, r.body.why], [FULL, false, FULL], k);
   }
   assert.equal(storedBook([...full.spells, STOCK.get(31)], STOCK).length, GS_BOOK_MAX);
+  assert.equal(heldBook([...full.spells, STOCK.get(31)], STOCK).book.length, GS_BOOK_MAX, 'and a seat casts no more');
   full.spells.pop();
   assert.equal(ACT_REFUSALS.spellBuy(full, { i: 30, q: 12, f: 1 }), null, 'one fewer, and the shop sells');
 });
@@ -317,6 +318,12 @@ test('spell acts: a vampire who bought a curse\'s spell in a shop keeps it besid
     assert.ok(restorePlayer(page, structuredClone({ ...save, spells: book }), sold));
     const seat = heldBook(page.spells, sold, page).book.filter((s) => s.index === 4);
     assert.deepEqual(seat.map((s) => [s.tag ?? null, s.minimumCastingCost ?? false]), [[null, false], [VAMPIRE_SPELL_TAG, true]], 'the seat casts each at its own price');
+    const planted = { ...STOCK.get(31), tag: VAMPIRE_SPELL_TAG, minimumCastingCost: true };
+    assert.deepEqual(heldBook([planted], sold, page).book, [STOCK.get(31)], 'a curse\'s tag on a spell no curse grants is no mark');
+    for (const effects of ['x', undefined, [null]]) {
+      const hole = { index: 4, tag: VAMPIRE_SPELL_TAG, effects };
+      assert.deepEqual(heldBook([hole], sold, page).book.map((s) => [s.index, s.tag]), [[4, VAMPIRE_SPELL_TAG]], `the curse's own, its effects ${effects}`);
+    }
     cureVampirism(me);
     const cured = judgedSold({ id: 'c', k: 'curseSpells', a: {}, save: { ...saveOf(me), spells: book } });
     assert.deepEqual(cured.body.set.spells, [4], 'the cure takes the curse\'s copy alone');
@@ -337,8 +344,8 @@ test('spell acts: the boot and the seat write each entry back clean - no price, 
   assert.deepEqual(boot(priced), [{ ...STOCK.get(31), custom: true }, { ...STOCK.get(30), custom: true }]);
   const cost = (s) => calculateCastCost(s, me, { online: true }).sp;
   assert.deepEqual(heldBook(priced, STOCK, me).book.map(cost), [STOCK.get(31), STOCK.get(30)].map(cost), 'the seat casts each at its record\'s price');
-  // an entry whose effects hold a hole, and one no shop sells, by its index: the boot answers without them
-  assert.deepEqual(boot([{ index: 31, name: 'x', custom: true, rangeType: 1, element: 1, effects: [null] }, 32, 30]), [30]);
+  // an entry whose effects hold a hole, one no shop sells and an index no record answers: the boot answers without them
+  assert.deepEqual(boot([{ index: 31, name: 'x', custom: true, rangeType: 1, element: 1, effects: [null] }, 32, 30, 9999]), [30]);
   assert.deepEqual(heldBook([STOCK.get(32)], STOCK, me).book, []);
   // the mod's spell a newborn holds, with a price, a name past a book's bound and a field of its own: the mod's record
   const shock = RRI_SPELLS.minorShock;
@@ -364,23 +371,30 @@ test('spell acts: while a book act waits the book takes no delete, swap or sort,
   const me = character();
   me.spells = [STOCK.get(31), STOCK.get(30)];
   const home = judgeHome(me);
-  /** @type {() => void} */
-  let answer = () => {};
-  setActHome({ act: (k, a) => new Promise((resolve) => { answer = () => resolve(home.act(k, a)); }) });
+  /** @type {(() => void)[]} */
+  const asked = [];
+  const answer = () => { for (const f of asked.splice(0)) f(); };
+  setActHome({ act: (k, a) => new Promise((resolve) => { asked.push(() => resolve(home.act(k, a))); }) });
   let checkpoints = 0;
   const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: 1000 }, checkpoint: () => { checkpoints++; }, lastAt: () => 1000, say: () => {}, now: () => 1000 });
   clock.frame(1000);   // an ask an earlier test left
   checkpoints = 0;
   try {
     const book = new SpellbookWindow({ spells: () => me.spells, entity: me, castCost: () => 5 });
+    book.deleteButton();   // the question asked before the act
     const bought = bookAct(me, 'spellBuy', { i: 30, q: 12, f: 1 });
     assert.equal(bookActWaits(me), true);
+    book.confirmDelete(true);
+    assert.deepEqual([book.top, book._noteRows, me.spells.length], ['note', [bookWaitText()], 2], 'its Yes is held, and the book says why');
+    book.top = null;
     book.deleteButton();
-    assert.deepEqual([book.top, book._noteRows], ['note', [bookWaitText()]], 'the delete is held, and the book says why');
+    assert.deepEqual([book.top, book._noteRows], ['note', [bookWaitText()]], 'and a new delete asks nothing');
     book.top = null;
     book.swap(1);
     book.confirmSort(true);
     assert.deepEqual(names(me), ['Frost Kiss', 'Arc Bolt'], 'and so are the swap and the sort');
+    book._editAct({ x: 0, m: 'Held' });
+    assert.equal(asked.length, 1, 'and an edit is not asked');
     answer();
     assert.equal((await bought).ok, true);
     assert.equal(bookActWaits(me), false);
