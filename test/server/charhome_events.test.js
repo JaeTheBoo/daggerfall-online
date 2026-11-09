@@ -12,6 +12,8 @@ import { Character, gsEvDoor, gsRecDoor, askHome, _resetHomeKey, RELAY_EVS_MAX }
 import { framesOf, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
 import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
+import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
+import { importGsPassKey } from '../../src/net/gsPass.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { standService } from '../accountDb.mjs';
 import { createHomeFeed } from '../../game-server/src/homeFeed.js';
@@ -26,6 +28,8 @@ import { ownDigestOf } from '../../tools/ownDigest.mjs';
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-event-pins';
 const P = '0011223344556677';
+/** GS_PASS_KEY, which seals the game server's record reads. */
+const PASS_KEY = 'ab'.repeat(32);
 const realNow = Date.now;
 let skew = 0;
 Date.now = () => realNow() + skew;
@@ -89,6 +93,7 @@ async function stood() {
     CHAR_HOME: 'on',
     VAULT_KEY: KEY,
     IDENTITY_PUBLIC_KEY: pub,
+    GS_PASS_KEY: PASS_KEY,
     GS_GRANT_PUBLIC_KEY: Buffer.from(new Uint8Array(await subtle.exportKey('raw', gs.publicKey))).toString('base64url'),
     GS_GRANT_AUDIENCE: 'beta',
     ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) },
@@ -386,11 +391,16 @@ test('home events: two seats in two rooms - only the seat that read the record l
   const { home, state } = await seat(a);
   const SEAT_A = '00000000000000aa';
   const SEAT_B = '00000000000000bb';
+  const key = await importGsPassKey(PASS_KEY);
+  // the game server's clock, half a minute back, so each sealed read stands within GS_REC_STALE_MS
+  const T = Date.now() - 30_000;
   const read = async (n, at) => {
-    const res = await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', body: JSON.stringify({ tok: await a.tok(), seat: n, at }) }), env);
+    const f = { ci: a.character, s: home.held.player, seat: n, at: T + at };
+    const headers = { [GS_REC_SIG_HEADER]: await sealGsRec(key, f) };
+    const res = await gsRecDoor(new Request(`https://relay${GS_REC_PATH}`, { method: 'POST', headers, body: JSON.stringify(f) }), env);
     return res.json();
   };
-  const run = (s, n, m) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.Running]: 1 }, n, m });
+  const run = (s, n, m) => ({ s, ci: a.character, k: 'use', u: { [SKILLS.Running]: 1 }, n, m: T + m });
   const uses = () => home.held.owned.own.skills.uses[SKILLS.Running] ?? 0;
   const base = uses();
   const first = await read(SEAT_A, 1000);
@@ -398,7 +408,7 @@ test('home events: two seats in two rooms - only the seat that read the record l
   await post([run(1, SEAT_A, 1500), run(2, SEAT_B, 1600)]);
   assert.equal(uses(), base + 1, 'a seat that did not read earns nothing');
   await read(SEAT_B, 2000);
-  assert.deepEqual(state.store.get('home:own').seat, { n: SEAT_B, at: 2000 }, 'kept with the copy');
+  assert.deepEqual(state.store.get('home:own').seat, { n: SEAT_B, at: T + 2000 }, 'kept with the copy');
   const r = await post([run(3, SEAT_A, 1900), run(4, SEAT_A, 2100), run(5, SEAT_B, 2200)]);
   assert.equal(r.body.applied, 3, 'each is spent once');
   assert.equal(uses(), base + 3, "the first seat's last uses before the read, and the newer seat's");

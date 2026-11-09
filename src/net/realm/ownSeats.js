@@ -53,13 +53,14 @@ export function seatEventValid(ev) {
 
 /**
  * A seat read the record at `at` (the game server's clock): it is the seat whose uses fold now, and the one before it
- * folds only the uses it sent before `at`. A read the same seat makes again moves nothing.
+ * folds only the uses it sent before `at`. A read the same seat makes again moves nothing. Answers whether it moved.
  * @param {any} o the owned record @param {string} n @param {number} at
  */
 export function seatRead(o, n, at) {
-  if (o.seat?.n === n) return;
+  if (o.seat?.n === n) return false;
   o.prev = o.seat ?? null;
   o.seat = { n, at };
+  return true;
 }
 
 /**

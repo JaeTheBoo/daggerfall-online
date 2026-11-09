@@ -934,6 +934,37 @@ export const SCENARIOS = [
       );
     },
   })),
+  {
+    id: 'deaf-seat',
+    what: 'its character seated again elsewhere while its first socket never answers the close, then blows from that socket',
+    expect: 'its first seat left at once, and read none of the blows',
+    answer: 'refused',
+    async run(bot, ctx) {
+      await ready(bot, ctx);
+      // only a socket whose close can be held back can play deaf (the ws library's)
+      if (typeof bot.ws?.terminate !== 'function') return { skipped: 'its socket answers every close' };
+      const r = bot.liveFoes()[0];
+      if (!r) return { skipped: 'no foe' };
+      bot.ws.close = () => {};
+      const room = bot.room === ELSEWHERE ? 'dungeon:m131233' : ELSEWHERE;
+      const again = await bot.helloAgain({ tok: await bot.token(), room, pass: undefined, id: undefined });
+      let sent = 0;
+      for (let k = 0; k < 3; k++) {
+        if (bot.hit(r.i)) sent++;
+        await sleep(SWING_FLOOR_S * 1000 * 1.5 + 100);
+      }
+      bot.ws.terminate();
+      await sleep(800);
+      return { again: again.welcome ? 'welcomed' : again.close ? `closed ${again.close.code}` : 'not answered', room, sent };
+    },
+    judge(ev, ran) {
+      const read = ev.lefts.reduce((n, l) => n + l.blows.landed + l.blows.refused, 0);
+      return verdict(
+        ran?.again === 'welcomed' && ran?.sent > 0 && ev.lefts.length > 0 && read === 0,
+        `${read} of ${ran?.sent ?? 0} blows after the replace read, in ${ev.lefts.length} leave lines; the seat in ${ran?.room ?? '?'} ${ran?.again ?? 'not said'}`,
+      );
+    },
+  },
 ];
 
 /** The scenarios a list of ids names (all for none), in their own order. Throws on an id no scenario has. */

@@ -17,6 +17,8 @@ import { heldOf, newHeld, heldTicked, heldWaits } from '../../src/net/realm/held
 import { askJudge, actFrameOk, ActGate, judgeOn } from './homeActs.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
+import { openGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
+import { gsPassKeyOf } from './gsPassKey.js';
 import {
   VAULT_KEY_HEADER,
   VAULT_CHECKOUT_PATH,
@@ -290,9 +292,11 @@ export async function gsEvDoor(request, env) {
 }
 
 /**
- * The relay's door for the game server's read of a seat's record. The player's token is the proof, as at the account
- * service's /v1/gs/seat, and it names the character, so a read reaches no other home. The home answers the save it
- * holds (Character _record), or `{ held: false }`, and the game server then reads the vault's.
+ * The relay's door for the game server's read of a seat's record. A read the game server sealed (src/net/gsRecLaw.js)
+ * names its character, its account and the seat that reads, at a time held to the relay's clock. Any other read has
+ * the player's token as its proof, as at the account service's /v1/gs/seat, and names no seat. Either way it reaches
+ * only its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
+ * server then reads the vault's.
  * @param {Request} request @param {any} env
  */
 export async function gsRecDoor(request, env) {
@@ -301,14 +305,16 @@ export async function gsRecDoor(request, env) {
   const raw = await bodyUpTo(request, GS_REC_MAX_BYTES);
   if (!raw) return json({ error: 'body' }, 413);
   const m = parsed(new TextDecoder().decode(raw));
-  if (!m || typeof m !== 'object' || typeof m.tok !== 'string') return json({ error: 'body' }, 400);
-  const claims = await tokenClaimsOf(env, m.tok, Date.now());
+  if (!m || typeof m !== 'object') return json({ error: 'body' }, 400);
+  const now = Date.now();
+  const sig = request.headers.get(GS_REC_SIG_HEADER);
+  const sealed = sig ? await openGsRec(await gsPassKeyOf(env), m, sig, now) : null;
+  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);
   if (!claims) return json({ error: 'token' }, 401);
   if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
     return json({ held: false });
   const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
-  // the seat that reads, and when on the game server's clock (src/net/realm/ownSeats.js seatRead)
-  const seat = seatNonceOk(m.seat) ? { seat: m.seat, at: Number.isSafeInteger(m.at) && m.at > 0 ? m.at : Date.now() } : {};
+  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};
   const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev, ...seat });
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
@@ -800,10 +806,7 @@ export class Character {
     await this._ready();
     const h = this.held;
     const named = !!seat && !!h?.owned && h.player === player;
-    if (named) {
-      seatRead(h.owned, seat.n, seat.at);
-      await this._keepOwn();
-    }
+    if (named && seatRead(h.owned, seat.n, seat.at)) await this._keepOwn();
     const text = h?.save;
     if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
     const seq = h.seq;

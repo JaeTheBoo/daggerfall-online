@@ -91,7 +91,7 @@ const onEvent = (ev) => {
 // The seats' parties are the relay's to say (seatKin.js), asked under the pass's key, only where the seats count.
 const kin = events ? await kinAskerOf({ url: homeUrl, secret: passKey, log }) : null;
 const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}) });
-const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log }) : null;
+const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log, passKey }) : null;
 /** @type {Map<number, any>} */
 const seats = new Map();
 const feel = new ThreadFeel();

@@ -210,11 +210,12 @@ uses its referees counted, and the pupil state it verified.
 | `death` | at once | the seat's count calls its death, under `GS_VITALS=enforce` only |
 
 **One seat a character.** The main thread keeps one seat for each realm character, whatever room or worker holds it
-(`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat closes that seat with
-`CLOSE_REPLACED`. Each seat mints a nonce, and its record read carries the nonce to the home. The home folds only the
-uses of the seat that read the record last, and those the seat before it sent before that read
-(`src/net/realm/ownSeats.js` `seatEventTakes`). A copy no seat has read takes the first seat it hears. A join, a
-leave and a pupil state are kept beside the owned copy and move no value.
+(`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat makes that seat leave at
+once and closes its socket with `CLOSE_REPLACED`. A socket being closed is read no more, though its client never
+answers. Each seat mints a nonce, and its record read carries the nonce to the home, sealed (The record the game
+server reads). The home folds only the uses of the seat that read the record last, and those the seat before it sent
+before that read (`src/net/realm/ownSeats.js` `seatEventTakes`). A copy no seat has read takes the first seat it
+hears. A join, a leave and a pupil state are kept beside the owned copy and move no value.
 
 **The uses** are counted as the page counts them. An accepted melee blow and each arrow loosed count the weapon's
 skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. One that lands from behind counts
@@ -307,17 +308,20 @@ When a seat joins a room, the game server reads the character's record to stand 
 | --- | --- |
 | 200 `{ held: true, seq, rev, save }` | The home holds the character for the token's player. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
 | 200 `{ held: false }` | No home holds it, an act is lent, or the character goes. The game server reads the account service's. |
-| 400, 413 `body` | No token, or past 16 KiB. |
-| 401 `token` | A token that does not verify. |
+| 400, 413 `body` | Not a read, or past 16 KiB. |
+| 401 `token` | A read with no good seal, and a token that does not verify. |
 | 404 | Homes are off (`CHAR_HOME`). |
 | 503 `homes` | The home did not answer within 5 seconds. |
 
-**The token is the proof**, as at the account service's `/v1/gs/seat`, and it names the character, so a read reaches
-no other home. The read does not take the token, since the game server's seat joined with it. A home names its save
-by the first 16 bytes of its SHA-256, and hashes each save once.
+**The proof.** The game server seals its read with an HMAC under `GS_PASS_KEY` (`src/net/gsRecLaw.js`): the
+character, its account, the seat's nonce and the time. A sealed read names its seat, at its time held to the relay's
+clock, and needs no token. One more than `GS_REC_STALE_MS` (a minute) from the relay's clock is no seal. Any other
+read has the player's token as its proof, as at the account service's `/v1/gs/seat`, and names no seat, so a page
+that knows a seat's nonce cannot name it. Either way the read reaches only its character's home. The read does not
+take the token. A home names its save by the first 16 bytes of its SHA-256, and hashes each save once.
 
-**The game server's side** (`game-server/src/character.js` `createSeatSource`) waits `SEAT_HOME_WAIT_MS`, 1.5
-seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
+**The game server's side** (`game-server/src/character.js` `createSeatSource`) seals its read when it holds
+`GS_PASS_KEY`. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
 it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
 
@@ -435,6 +439,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `server/src/gsKin.js` and `src/net/gsKinLaw.js` - the relay's door for the game server's ask about its seats'
   parties, and the ask's seal.
 - `src/net/realm/ownSeats.js` - what a home keeps of the seats that play its character: `seatEventTakes`.
+- `src/net/gsRecLaw.js` - the seal on the game server's record read. `test/net/gsreclaw.test.js` - a seal under
+  another key, over other fields, or past its time names nothing.
 - `server/src/refereeCredit.js` and `src/net/refereeUses.js` - the uses the relay's referees count, and the swing
   credit both servers take.
 - `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, its bound and `lootEventOf`.
@@ -454,7 +460,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
   alone, each character's in order. An `own` asked while a hello checks out.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
-  sent twice, and the game server's read from the home, from the service, and in a player's house.
+  sent twice, and the game server's read from the home, from the service, and in a player's house. A read the page
+  forged names no seat, and a sealed one needs no token.
+- `test/server/gameserver_hello.test.js` - one seat a character: a replaced seat leaves at once, though its client
+  never answers the close, and reads no frame after.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, the events from a room worker, the credit, the carries and the held uses.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.

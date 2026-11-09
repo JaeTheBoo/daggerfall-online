@@ -4,26 +4,17 @@
 // (characterHome.js _relayed): the seat's owed level and the highest partner's that mentors it, 0 for none. The game
 // server lays the same partners on the seat (game-server/src/seatKin.js). A seat whose party the hub does not say is
 // answered null, and its home hears nothing.
-import { importGsPassKey } from '../../src/net/gsPass.js';
 import { openGsKin, GS_KIN_SIG_HEADER, GS_KIN_MAX_BYTES } from '../../src/net/gsKinLaw.js';
 import { pupilMentorLevel } from '../../src/systems/mentorMode.js';
 import { GATE_INTERNAL_PARTY, SOCIAL_ROOM } from '../../src/net/wire.js';
 import { askHome } from './characterHome.js';
+import { gsPassKeyOf } from './gsPassKey.js';
 
 /** How long the door waits on the hub for one party. */
 export const KIN_HUB_MS = 2000;
 
 const json = (/** @type {unknown} */ body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-
-/** GS_PASS_KEY imported once an isolate, as the secret it was read from. */
-let held = { raw: /** @type {unknown} */ (undefined), key: /** @type {Promise<CryptoKey|null>} */ (Promise.resolve(null)) };
-/** @param {any} env */
-function keyOf(env) {
-  const raw = env?.GS_PASS_KEY;
-  if (raw !== held.raw) held = { raw, key: importGsPassKey(raw).catch(() => null) };
-  return held.key;
-}
 
 /** The accounts in account `s`'s party on the hub, or null when the hub does not say. @param {any} env @param {string} s */
 async function partyOf(env, s) {
@@ -51,7 +42,7 @@ async function partyOf(env, s) {
  */
 export async function gsKinDoor(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
-  const key = await keyOf(env);
+  const key = await gsPassKeyOf(env);
   if (!key) return json({ error: 'no such room' }, 404);
   const said = Number(request.headers.get('content-length'));
   if (Number.isFinite(said) && said > GS_KIN_MAX_BYTES) return json({ error: 'body' }, 413);

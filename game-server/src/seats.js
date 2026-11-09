@@ -39,7 +39,7 @@ const foesCanStand = (level) => !!(level?.dungeon?.blocks && level.location && l
  * seat of the room answers to it. With the relay's key it is the id the relay's pass vouched for.
  * @param {{ rooms: import('./rooms.js').RoomTable, conn: { send: (f: object) => void, close: (code: number, why: string) => void, open: () => boolean },
  *   roomKey: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any, vt?: number },
- *   seatOf?: ((tok: string, ci: string|null, home: object|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
+ *   seatOf?: ((tok: string, ci: string|null, home: object|null, nonce?: string|null, account?: string|null) => Promise<any>)|null, log: (line: string) => void, clock: () => number,
  *   enforce?: boolean, foes?: boolean, vitals?: string, feel?: import('./seatFeel.js').ThreadFeel|null,
  *   passOpen?: ((pass: unknown, who: object, room: string) => Promise<string|null>)|null }} deps `enforce` makes the seat's shadow correct what it flags, and the welcome says so.
  *   `foes` makes the server run a dungeon's foes, and the welcome says so. A hello that reports its health (`vt`) has it
@@ -65,7 +65,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     seat.rid = null;
   }
   const home = homeOf(roomKey);
-  seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home, seat.nonce) : null]).then(([, read]) => {
+  seat.welcomed = Promise.all([room.ready, seatOf ? seatOf(hello.tok, who.rc === 1 ? who.ci : null, home, seat.nonce, who.s) : null]).then(([, read]) => {
     if (!conn.open()) return;
     // A room with no walls checks nothing, so it is no room to stand in.
     if (!room.level) {

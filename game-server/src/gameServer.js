@@ -95,6 +95,13 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     let ci = null;
     let stopLag = null;
     let helloHeard = false;
+    let left = false;
+    /** The seat leaves once: at its close, or at once when a newer socket takes its character. */
+    const leave = () => {
+      if (left) return;
+      left = true;
+      seat?.leave();
+    };
     const roundTrips = { n: ROUND_TRIPS_HZ, at: clock() };
     const close = (code, why) => ws.close(code, why);
     const deadline = setTimeout(() => close(CLOSE_BAD_HELLO, 'no hello'), HELLO_DEADLINE_MS);
@@ -110,7 +117,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
       if (pass && m.pass !== undefined && !id) log(`pass: ${r.claims.n} in ${m.room} showed a pass the relay did not seal for it`);
       if (ws.readyState !== ws.OPEN) return undefined;
       ci = r.claims.rc === 1 && typeof r.claims.ci === 'string' ? r.claims.ci : null;
-      if (ci) characters.take(ci, ws);
+      if (ci) characters.take(ci, ws, leave);
       seat = holder.join({ ws, room: m.room, who: r.claims, hello: { ...m, id: id ?? undefined } });
       // The seat's round trip, which holds a foe's landing at it (windups.js).
       if (seat) stopLag = pingSeat(ws, seat.lag, clock);
@@ -118,6 +125,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     };
 
     ws.on('message', (data, isBinary) => {
+      // a socket being closed is read no more, though its client never answers the close
+      if (ws.readyState !== ws.OPEN) return undefined;
       if (isBinary) return close(CLOSE_BAD_HELLO, 'not a frame');
       // After the hello this thread reads nothing, and makes no promise a frame: the seat's own thread reads it. A round
       // trip's ask is answered here, so it measures the road and not a busy room.
@@ -143,7 +152,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     ws.on('close', () => {
       clearTimeout(deadline);
       stopLag?.();
-      seat?.leave();
+      leave();
       if (ci) characters.drop(ci, ws);
     });
   });
@@ -192,7 +201,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const workers = workersFromEnv(process.env.GS_WORKERS);
   const arena2 = process.env.ARENA2_PATH || null;
   const setup = { arena2, places: process.env.GS_PLACES || null, accountUrl: process.env.GS_ACCOUNT_URL || DEFAULT_ACCOUNT_SERVICE, homeUrl: process.env.GS_HOME_URL || null };
-  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log }) };
+  const local = workers > 0 ? {} : { placeOf: levelSourceFor(setup), seatOf: createSeatSource({ url: setup.accountUrl, homeUrl: setup.homeUrl, arena2, log: console.log, passKey: process.env.GS_PASS_KEY || null }) };
   const enforce = process.env.GS_ENFORCE === '1';
   const foes = process.env.GS_FOES === '1';
   const vitals = vitalsFromEnv(process.env.GS_VITALS);
