@@ -292,34 +292,31 @@ export async function staffCases(ctx, env, path, body, who, audit) {
 }
 
 /**
- * BAN-LIFTED (2026-11-09; the owner: "i need to see who lifted bans as well") - THE BANNED TAB'S LIFTED LIST:
- * `/v1/staff/banned` with `lifted: true`. Every ban that was ended early, newest first: each Unban (`unban`), and each
- * ban laid again with an earlier end while the one before still stood (`shortened` - a ban of 1 day over a ban for
- * good lifts it as surely). Each row says whose ban, who ended it and when, and the ban it ended: when it was laid, by
- * whom, its end and its reason. Read off `mod_actions`, which keeps every act (an account deleted takes its own along).
- * Paged by a cursor (`from`, answered `next`: the last row's time and id), as the standing list is.
- * shortcut: the window walks every ban and unban act to pair each with the one before - they number in the thousands at
- * most; give mod_actions an index on (kind, target, at) if they ever grow past that.
+ * THE BANNED TAB'S LIFTED LIST: `/v1/staff/banned` with `lifted: true`. Every ban ended early, newest first: each Unban,
+ * and each ban laid again with an earlier end while the one before still stood (a day's ban over one for good lifts it as
+ * surely). Each row says whose ban, who ended it and when, and the ban it ended. Paged by an `at:id` cursor.
+ * shortcut: the window walks every ban and unban act to pair each with the one before; they number in the thousands at
+ * most. Give mod_actions an index on (kind, target, at) if they grow past that.
  * @param {any} db @param {any} body @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
  */
 async function liftedBans(db, body, audit) {
-  const at = typeof body.from === 'string' ? /^(\d{1,16}):(\d{1,16})$/.exec(body.from) : null;
+  const cursor = typeof body.from === 'string' ? /^(\d{1,16}):(\d{1,16})$/.exec(body.from) : null;
   const [found] = await db.batch([db.prepare(`SELECT x.*, t.handle, t.guest_name FROM (SELECT a.id, a.target, a.kind, a.until, a.actor, a.actor_name, a.at,
       LAG(a.kind) OVER w AS was_kind, LAG(a.until) OVER w AS was_until, LAG(a.reason) OVER w AS was_reason,
       LAG(a.actor_name) OVER w AS was_by, LAG(a.at) OVER w AS was_at
     FROM mod_actions a WHERE a.kind IN ('ban', 'unban') WINDOW w AS (PARTITION BY a.target ORDER BY a.at, a.id)) x
     LEFT JOIN players t ON t.id = x.target
     WHERE (x.kind = 'unban' OR (x.kind = 'ban' AND x.was_kind = 'ban' AND x.was_until > x.at AND x.until < x.was_until))
-    ${at ? 'AND (x.at, x.id) < (?2, ?3)' : ''} ORDER BY x.at DESC, x.id DESC LIMIT ?1`)
-    .bind(CASES_PAGE + 1, ...(at ? [Number(at[1]), Number(at[2])] : [])), audit('banned-read', null, { sort: 'lifted' }, { onceIn: 10 * 60 })]);
+    ${cursor ? 'AND (x.at, x.id) < (?2, ?3)' : ''} ORDER BY x.at DESC, x.id DESC LIMIT ?1`)
+    .bind(CASES_PAGE + 1, ...(cursor ? [Number(cursor[1]), Number(cursor[2])] : [])), audit('banned-read', null, { sort: 'lifted' }, { onceIn: 10 * 60 })]);
   const rows = found?.results ?? [];
   const page = rows.slice(0, CASES_PAGE);
   const last = page[page.length - 1];
   return {
-    lifted: page.map((/** @type {any} */ r) => ({
-      id: r.target, name: displayName(r) || null, how: r.kind === 'unban' ? 'unban' : 'shortened', at: r.at,
-      by: { id: r.actor, name: r.actor_name ?? null }, newUntil: r.kind === 'ban' ? r.until : null,
-      ban: r.was_kind === 'ban' ? { at: r.was_at, until: r.was_until ?? 0, banForever: (r.was_until ?? 0) >= BAN_FOREVER, reason: r.was_reason ?? null, by: r.was_by ?? null } : null,
+    lifted: page.map((/** @type {any} */ act) => ({
+      id: act.target, name: displayName(act) || null, how: act.kind === 'unban' ? 'unban' : 'shortened', at: act.at,
+      by: { id: act.actor, name: act.actor_name ?? null }, newUntil: act.kind === 'ban' ? act.until : null,
+      ban: act.was_kind === 'ban' ? { at: act.was_at, until: act.was_until ?? 0, banForever: (act.was_until ?? 0) >= BAN_FOREVER, reason: act.was_reason ?? null, by: act.was_by ?? null } : null,
     })),
     next: rows.length > CASES_PAGE ? `${last.at}:${last.id}` : null, sort: 'lifted',
   };
