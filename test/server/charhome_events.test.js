@@ -16,6 +16,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { standService } from '../accountDb.mjs';
 import { createHomeFeed } from '../../game-server/src/homeFeed.js';
 import { openFeedLog } from '../../game-server/src/feedLog.js';
+import { LANE_HOLD_MAX } from '../../game-server/src/laneFeed.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -378,6 +379,8 @@ test('home events: under page a fighting seat\'s copy is stored about once a min
     skew += 1000;
     feed.push({ ci: a.character, k: 'use', u: { [skill]: 1 } });
     await feed.flush();
+    // the first names the copy and stores it; a full hold is the next store
+    if (i === LANE_HOLD_MAX) assert.equal(stores, 2, `${stores} stores in ${i + 1} events: the feed asks a store once it holds ${LANE_HOLD_MAX}`);
   }
   const after = stores;
   t.diagnostic(`owned copy stores a minute for a seat with a use a second: ${before / MINUTES} before, ${after / MINUTES} after`);
