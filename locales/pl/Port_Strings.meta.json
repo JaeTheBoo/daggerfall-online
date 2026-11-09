@@ -13589,6 +13589,11 @@
   "tr": "9fb5f806ef4d",
   "by": "claude-in-session"
  },
+ "portal.book.ever": {
+  "en": "3e9b448e294a",
+  "tr": "f4dfd1642b17",
+  "by": "claude-in-session"
+ },
  "portal.book.forget": {
   "en": "4a0da9b0a114",
   "tr": "70f711ec6554",
@@ -13697,6 +13702,11 @@
  "portal.buy.full": {
   "en": "1e5fd5bbf70a",
   "tr": "e42e7a5af10a",
+  "by": "claude-in-session"
+ },
+ "portal.ever.line": {
+  "en": "d8d3f5329f58",
+  "tr": "c65a0ba8109e",
   "by": "claude-in-session"
  },
  "portal.refused.event": {
