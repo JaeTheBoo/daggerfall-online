@@ -209,51 +209,6 @@
     ]
   },
   {
-    "name": "HOMEDOOR-page-hears-no-door",
-    "file": "src/systems/realmHome.js",
-    "old": "door: typeof f.door === 'string' ? f.door : null",
-    "new": "door: null",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
-    "name": "HOMEDOOR-page-boot-no-door",
-    "file": "src/systems/realmHome.js",
-    "old": "text: h.text, door: h.door });",
-    "new": "text: h.text });",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
-    "name": "HOMEDOOR-page-refuse-plays-all",
-    "file": "src/systems/realmHome.js",
-    "old": "if (door !== 'refuse' || !g.length)",
-    "new": "if (true)",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
-    "name": "HOMEDOOR-page-refuse-sets-aside-all",
-    "file": "src/systems/realmHome.js",
-    "old": "if (door !== 'refuse' || !g.length)",
-    "new": "if (door !== 'refuse')",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
-    "name": "HOMEDOOR-page-aside-unsaid",
-    "file": "src/systems/realmHome.js",
-    "old": "...(aside ? { stranded: 'home' } : {})",
-    "new": "...(aside ? { stranded: true } : {})",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
     "name": "HOMEDOOR-page-copy-unsent",
     "file": "src/systems/realmHome.js",
     "old": "if (played.copy) h.link.send(",
@@ -263,28 +218,10 @@
     ]
   },
   {
-    "name": "HOMEDOOR-page-stranded-why-lost",
-    "file": "src/systems/realmHome.js",
-    "old": "...(played.stranded ? { stranded: played.stranded } : {}),",
-    "new": "...(played.stranded ? { stranded: true } : {}),",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
     "name": "HOMEDOOR-page-joins-past-the-door",
     "file": "src/scenes/realmHomeHost.js",
     "old": "if (joined.ok || joined.error !== 'home') return joined;",
     "new": "return joined;",
-    "tests": [
-      "test/systems/realmHome.test.js"
-    ]
-  },
-  {
-    "name": "HOMEDOOR-stranded-words-old",
-    "file": "src/systems/realmSaves.js",
-    "old": "${why === 'home'",
-    "new": "${why === 'never'",
     "tests": [
       "test/systems/realmHome.test.js"
     ]

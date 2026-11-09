@@ -903,10 +903,10 @@ import { GROUP_ROLL_RADIUS } from '../systems/campEncounters.js';   // PSCALE1: 
 import {
   realmIo, realmSummaryOf, setRealmNotice, realmCreate, realmPut, realmBootSearch, realmRefusalText,
   REALM_OFFLINE_TEXT, REALM_EXIT_WAIT_MS, whenPageHides, whenPageGoes, realmTradeEscrow, realmGoldAct, realmDoorShut,
-  REALM_RESTORED_TEXT, realmStrandedText, realmSaveWithHeld, realmList, realmUnions,
+  realmStrandedText, realmSaveWithHeld, realmList, realmUnions,
   realmFetch,   // PERMADEATH-HOUSES: a fallen member's record read, for their home's cupboards
 } from '../systems/realmSaves.js';   // REALM P1.3: an online character is the realm's - joined, loaded and checkpointed through the service
-import { openRealmBoot, createRealmSession, createRollTracker } from './realmHomeHost.js';   // the realm character's boot, session and Roll: a join's, or through its home behind the page's switch
+import { openRealmBoot, createRealmSession, createRollTracker, realmRestoredText } from './realmHomeHost.js';   // the realm character's boot, session and Roll: a join's, or through its home behind the page's switch
 import { createRealmLine } from '../systems/legacy/realmLine.js';   // LEGACY7: online, Project Legacy's lines are the realm's
 import { reclaimFromDevice, reclaimLines, LEVELING_CROSS_LINE } from '../systems/realmCustoms.js';   // RESTORE: what customs once kept back, given back at the boot, and the leveling switch's words
 import { realmLevelAtLoad } from '../systems/levelUpAct.js';   // the level owed at a realm load, from the sums
@@ -28139,8 +28139,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
   _bootLoaded = true; if (testRoomOffline) townTalk.say(TEST_ROOM_OFFLINE_TEXT);   // HOTFIX 1003d: the boot's character loaded (moveArenaHomesOnline waits for it)   // AUDIT SET D4: said once the world stands, the character loaded
   if (realmRefused) townTalk.say(REALM_OFFLINE_TEXT);   // REALM P1.3: an online boot with no realm character plays offline, and says so
-  if (realmBoot?.restored && realmBoot.missed) townTalk.say(REALM_RESTORED_TEXT);   // RESCUE-SAVE: the device's copy of a save the realm refused or never answered, played on (AUDIT A8: an ordinary close's, silently)
-  if (realmBoot?.stranded) townTalk.say(realmStrandedText(realmBoot.stranded));   // STRANDED: a copy behind the record, set aside rather than deleted (realmSaves.js)
+  if (realmBoot?.restored && realmBoot.missed) townTalk.say(realmRestoredText(realmBoot));   // the device's copy of a save the realm refused or never answered, played on (an ordinary close's, silently)
+  if (realmBoot?.stranded) townTalk.say(realmStrandedText());   // a copy behind the record, set aside rather than deleted (realmSaves.js)
   if (releveled) townTalk.say(LEVELING_CROSS_LINE.switched);   // the switch, said once the world stands
   for (const line of reclaimLines(realmGiven)) townTalk.say(line);   // RESTORE: what came back, said once the world stands
   for (const line of loanAmnestyLines(loansForgiven)) townTalk.say(line);   // LOAN-AMNESTY: said once the world stands

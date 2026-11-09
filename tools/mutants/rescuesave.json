@@ -74,8 +74,8 @@
   {
     "name": "RESCUE-SAVE-a-refused-copy-kept",
     "file": "src/systems/realmSaves.js",
-    "old": "            keepNow();\n          } else dropCopy();",
-    "new": "            keepNow();\n          }",
+    "old": "          } else dropCopy();\n          lose(r.error);",
+    "new": "          }\n          lose(r.error);",
     "tests": [
       "test/server/rescuesave.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "RESCUE-SAVE-lease-drops-the-copy",
     "file": "src/systems/realmSaves.js",
-    "old": "const UNSENT_KEPT_ON = Object.freeze(['lease', 'auth', 'signed-out']);",
-    "new": "const UNSENT_KEPT_ON = Object.freeze(['auth', 'signed-out']);",
+    "old": "const UNSENT_KEPT_ON = Object.freeze(['lease', 'auth', 'signed-out', 'home']);",
+    "new": "const UNSENT_KEPT_ON = Object.freeze(['auth', 'signed-out', 'home']);",
     "tests": [
       "test/server/rescuesave.test.js"
     ]
@@ -110,7 +110,7 @@
   {
     "name": "RESCUE-SAVE-the-host-never-says",
     "file": "src/scenes/world.js",
-    "old": "  if (realmBoot?.restored && realmBoot.missed) townTalk.say(REALM_RESTORED_TEXT);",
+    "old": "  if (realmBoot?.restored && realmBoot.missed) townTalk.say(realmRestoredText(realmBoot));",
     "new": "",
     "tests": [
       "test/server/rescuesave.test.js"
@@ -263,8 +263,8 @@
   {
     "name": "AUDIT-RESCUE-SAVE-A7-a-standing-copy-swept",
     "file": "src/systems/realmSaves.js",
-    "old": "    if (kept && kept.seq !== row.seq && !kept.missed) { forgetUnsent(storage, row.id); n++; }",
-    "new": "    if (kept && !kept.missed) { forgetUnsent(storage, row.id); n++; }",
+    "old": "    if (kept && kept.seq !== row.seq && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }",
+    "new": "    if (kept && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }",
     "tests": [
       "test/server/rescuesave.test.js"
     ]
@@ -353,8 +353,8 @@
   {
     "name": "AUDIT-RESCUE-SAVE-2-B3-the-rejoin-relabels",
     "file": "src/systems/realmSaves.js",
-    "old": "      if (moved) rebaseCopy();",
-    "new": "      if (moved) reviseUnsent(storage, id, { seq: current });",
+    "old": "      if (moved) { base = null; rebaseCopy(); }",
+    "new": "      if (moved) { base = null; reviseUnsent(storage, id, { seq: current }); }",
     "tests": [
       "test/server/rescuesave.test.js"
     ]
@@ -398,8 +398,8 @@
   {
     "name": "AUDIT-RESCUE-SAVE-2-B5-the-copy-names-no-account",
     "file": "src/systems/realmSaves.js",
-    "old": ", ...(player ? { player } : {}) }));",
-    "new": " }));",
+    "old": "...(player ? { player } : {}), ...(typeof base === 'string' && base ? { base } : {}) }));",
+    "new": "...(typeof base === 'string' && base ? { base } : {}) }));",
     "tests": [
       "test/server/rescuesave.test.js"
     ]

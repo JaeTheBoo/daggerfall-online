@@ -120,9 +120,9 @@ export async function vaultDoor(ctx, env, path, request, read) {
 /**
  * A CHECKOUT: the character the player's identity token names, taken as a join takes it (realm.js joinRealm: a new lease,
  * the next epoch, the account's other characters let go) and handed over with its save. Answers `{ id, player, lease,
- * epoch, seq, door, save, summary }` - `door` homeDoorOf's, `save` null before a first save - or `{ error }`.
- * While another of the account's characters is in a home, it answers `{ error: 'others', others }` and joins nothing:
- * that home holds saves it confirmed, so it commits and lets go first. `force` true takes the character all the same.
+ * epoch, svc, seq, door, save, summary }` - `svc` the service's last move, `door` homeDoorOf's, `save` null before a
+ * first save - or `{ error }`. While another of the account's characters is in a home, it answers `{ error: 'others',
+ * others }` and joins nothing: that home holds saves it confirmed, so it commits and lets go first. `force` overrides.
  * @param {any} ctx @param {any} env @param {any} body `{ tok, id, force? }`, `id` the home's own character
  */
 export async function vaultCheckout(ctx, env, body) {
@@ -151,13 +151,13 @@ export async function vaultCheckout(ctx, env, body) {
   if ('error' in joined) return joined;
   // read under the lease just minted: a join that came between answers nothing, and the home tries again
   const row = await ctx.db
-    .prepare('SELECT lease_epoch, seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease = ?3')
+    .prepare('SELECT lease_epoch, seq, svc_seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease = ?3')
     .bind(ci, s, joined.lease)
     .first();
   if (!row) return { error: 'stale' };
   const record = await recordOf(ctx, row);
   if ('error' in record) return record;
-  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, seq: row.seq, door: homeDoorOf(env), ...record };
+  return { id: ci, player: s, lease: joined.lease, epoch: row.lease_epoch, svc: row.svc_seq ?? null, seq: row.seq, door: homeDoorOf(env), ...record };
 }
 
 /** A row's save text and summary: `save` null for a character whose first save never landed. */
@@ -375,8 +375,9 @@ export async function vaultRelease({ db }, body) {
 
 /**
  * A PEEK: the record as it stands under the home's checkout, read again after an act the home lent its lease to.
- * Answers `{ id, seq, save, summary }`, or `{ id, seq, dead: true }` for a death held for a Resurrect under that
- * lease (legacy.js keeps it as `rez_lease`), or `{ error }`: 'stale' once the checkout no longer stands.
+ * Answers `{ id, seq, svc, save, summary }` (`svc` as the checkout's), or `{ id, seq, dead: true }` for a death held
+ * for a Resurrect under that lease (legacy.js keeps it as `rez_lease`), or `{ error }`: 'stale' once the checkout no
+ * longer stands.
  * @param {any} ctx @param {any} body `{ player, id, lease, epoch }`
  */
 export async function vaultPeek(ctx, body) {
@@ -385,7 +386,7 @@ export async function vaultPeek(ctx, body) {
   // no join since the checkout, or the epoch would have moved
   const row = await ctx.db
     .prepare(
-      'SELECT lease, rez_lease, dead_at, seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease_epoch = ?3',
+      'SELECT lease, rez_lease, dead_at, seq, svc_seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease_epoch = ?3',
     )
     .bind(at.id, at.player, at.epoch)
     .first();
@@ -393,7 +394,7 @@ export async function vaultPeek(ctx, body) {
   if (row.dead_at != null) return row.rez_lease === at.lease ? { id: at.id, seq: row.seq, dead: true } : { error: 'dead' };
   if (row.lease !== at.lease) return { error: 'stale' };
   const record = await recordOf(ctx, row);
-  return 'error' in record ? record : { id: at.id, seq: row.seq, ...record };
+  return 'error' in record ? record : { id: at.id, seq: row.seq, svc: row.svc_seq ?? null, ...record };
 }
 
 export const _resetVaultKey = () => {
