@@ -512,7 +512,8 @@ export function createLaneFeed(
     }
     admit(rec, false);
     trim();
-    if (flushing) return;
+    // a flush waits on its slowest post: what comes meanwhile goes beside it
+    if (flushing) return pump();
     arm(unsent - stuck >= spec.batchMax ? nowMs() : nowMs() + waitMs);
   };
   return { on: true, push, flush, close, stats };

@@ -1,0 +1,177 @@
+[
+  {
+    "name": "RELAYFIX-unnamed-welcome-asks-nothing",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "if (frame.id !== undefined) passAsk.heard(frame.id !== null && frame.id === named);",
+    "new": "",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-id-answer-unheard",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "passAsk.heard(frame.ok === 1);",
+    "new": "",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-pass-asked-every-frame",
+    "file": "src/scenes/gsPassAsk.js",
+    "old": "if (t - at < wait || !ask()) return;",
+    "new": "if (!ask()) return;",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-pass-ask-wait-never-grows",
+    "file": "src/scenes/gsPassAsk.js",
+    "old": "if (at > -Infinity) wait = Math.min(wait * 2, PASS_ASK_MAX_MS);",
+    "new": "",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-pass-near-its-end-not-asked",
+    "file": "src/scenes/gsPassAsk.js",
+    "old": "if (!unnamed && (ends == null || ends - nowS() > GS_PASS_RENEW_S)) return;",
+    "new": "if (!unnamed) return;",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-relay-reseals-every-ask",
+    "file": "server/src/gsDungeons.js",
+    "old": "if (nowMs - (asked.get(ws) ?? -Infinity) < GS_PASS_ASK_MS) return null;",
+    "new": "",
+    "tests": ["test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "RELAYFIX-session-drops-the-new-pass",
+    "file": "src/net/online.js",
+    "old": "if (primary) this.gsPass = gsPassOf(m, room) ?? this.gsPass;",
+    "new": "",
+    "tests": ["test/server/gameserver_mixedroom.test.js"]
+  },
+  {
+    "name": "RELAYFIX-run-out-pass-names-a-seat",
+    "file": "src/net/gsPass.js",
+    "old": "if (!Number.isSafeInteger(pe) || pe <= nowS) return null;",
+    "new": "if (!Number.isSafeInteger(pe)) return null;",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-failed-mint-keeps-its-room",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "if (!tok) return mintFailed(room, ",
+    "new": "if (!tok) return log(",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-thrown-mint-keeps-its-room",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "}, (err) => mintFailed(room, ",
+    "new": "}, (err) => log(",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-mint-retry-ignores-the-minter-hold",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "Math.max(RETRY_MS, session()?.mintToken?.coolMs?.() ?? 0) * (1 + rand() / 2)",
+    "new": "RETRY_MS * (1 + rand() / 2)",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-mint-retry-unjittered",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "Math.max(RETRY_MS, session()?.mintToken?.coolMs?.() ?? 0) * (1 + rand() / 2)",
+    "new": "Math.max(RETRY_MS, session()?.mintToken?.coolMs?.() ?? 0)",
+    "tests": ["test/server/gameserver_relayid.test.js"]
+  },
+  {
+    "name": "RELAYFIX-copy-stored-every-event",
+    "file": "server/src/characterHome.js",
+    "old": "const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');",
+    "new": "const asked = true;",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-copy-unstored-under-measure",
+    "file": "server/src/characterHome.js",
+    "old": "const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');",
+    "new": "const asked = !mark || mark[2] === 1;",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-restarted-home-answers-no-gap",
+    "file": "server/src/characterHome.js",
+    "old": "if (mark && mark[0] === o.life && mark[1] > last) return { ok: true, gap: true, applied: 0, ...where() };",
+    "new": "",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-feed-lets-go-of-unstored-events",
+    "file": "game-server/src/laneFeed.js",
+    "old": "const still = all.filter((r) => r.s > kept && r.s <= at);",
+    "new": "const still = [];",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-feed-never-asks-a-store",
+    "file": "game-server/src/laneFeed.js",
+    "old": "for (const { lane, keep } of parts) hs[lane.ci] = [lane.life, lane.at, keep ? 1 : 0];",
+    "new": "for (const { lane } of parts) hs[lane.ci] = [lane.life, lane.at, 0];",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-own-told-to-every-socket",
+    "file": "server/src/characterHome.js",
+    "old": "if (hears(o) && o.deserializeAttachment()?.own === true) this._tellOne(o, msg);",
+    "new": "if (hears(o)) this._tellOne(o, msg);",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-door-answers-the-batch-whole",
+    "file": "server/src/characterHome.js",
+    "old": "  if (marks) {",
+    "new": "  if (false) {",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-failed-lane-rides-with-the-others",
+    "file": "game-server/src/laneFeed.js",
+    "old": "if (go) (lane.fails ? failed : well).push(lane);",
+    "new": "if (go) well.push(lane);",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-lane-posts-twice-at-once",
+    "file": "game-server/src/laneFeed.js",
+    "old": "if (lane.out) continue;",
+    "new": "",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-flush-holds-what-comes-meanwhile",
+    "file": "game-server/src/laneFeed.js",
+    "old": "if (flushing) return pump();",
+    "new": "if (flushing) return;",
+    "tests": ["test/server/charhome_events.test.js"]
+  },
+  {
+    "name": "RELAYFIX-taken-past-the-mark-sent-again",
+    "file": "game-server/src/feedLog.js",
+    "old": "if (n <= written) gone.push(n);",
+    "new": "",
+    "tests": ["test/server/gameserver_feedlog.test.js"]
+  },
+  {
+    "name": "RELAYFIX-judge-key-alone-starts-the-homes",
+    "file": "infra/relay/relayConfig.mjs",
+    "old": "if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
+    "new": "if (!charHomesOn(settings) || judgeOn(settings) || keyed) return null;",
+    "tests": ["test/server/relaybox.test.js"]
+  },
+  {
+    "name": "RELAYFIX-refusal-not-acted-on",
+    "file": "infra/relay/relayConfig.mjs",
+    "old": "  if (refused) {",
+    "new": "  if (false) {",
+    "tests": ["test/server/relaybox.test.js"]
+  }
+]

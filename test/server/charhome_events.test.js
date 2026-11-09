@@ -382,7 +382,7 @@ test('home events: under page a fighting seat\'s copy is stored about once a min
   const after = stores;
   t.diagnostic(`owned copy stores a minute for a seat with a use a second: ${before / MINUTES} before, ${after / MINUTES} after`);
   assert.equal(before, MINUTES * 60);
-  assert.ok(after <= MINUTES + 1, `${after} stores in ${MINUTES} minutes`);
+  assert.ok(after >= MINUTES && after <= MINUTES + 1, `${after} stores in ${MINUTES} minutes: about one a minute`);
   assert.equal(uses() - from, 2 * MINUTES * 60);
   assert.ok(feed.stats().holding > 0, 'the feed holds what the home applied and has not stored');
   // The home restarts with its copy as last stored: the feed sends again what it lost, ahead of the new.
@@ -452,4 +452,26 @@ test('home events: a home that does not answer is sent its events again alone, t
   assert.deepEqual(asked[a.character], [[1], [4]], 'his events reach his home in order, each once');
   assert.deepEqual(asked[b.character], [[2], [3]], 'hers went once each: nothing was sent her again');
   assert.equal(feed.stats().failing, 0);
+
+  // A flush while his home fails sends his lane in a post of its own, so hers go on and come back meanwhile.
+  through = false;
+  const slow = feedOf({ retryMs: 60_000, random: () => 0.5 });
+  t.after(() => slow.close(10));
+  slow.push({ ci: a.character, k: 'loot', gold: 4, item: null });
+  await until(() => waiting.length === 1);
+  waiting.shift().fail();
+  await until(() => slow.stats().failing === 1);
+  slow.push({ ci: b.character, k: 'loot', gold: 1000, item: null });
+  slow.push({ ci: a.character, k: 'loot', gold: 8, item: null });
+  const flushed = slow.flush();
+  await until(() => waiting.length === 1 && gold(hb) === 1160);
+  slow.push({ ci: b.character, k: 'loot', gold: 2000, item: null });
+  slow.push({ ci: a.character, k: 'loot', gold: 16, item: null });
+  await until(() => gold(hb) === 3160);
+  assert.equal(waiting.length, 1, 'his post still waits on his home, and his next waits behind it');
+  through = true;
+  waiting.shift().pass();
+  await flushed;
+  assert.equal(gold(ha), 81);
+  assert.deepEqual(asked[a.character].slice(2), [[1, 3], [5]], 'his in order, one post at a time');
 });
