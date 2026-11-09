@@ -157,7 +157,7 @@ import { seededRng } from './wind/wind.js';   // WORLD6b: the shared day's own g
 import { removeExpiredRooms } from './tavern.js';                 // PlayerEntity.RemoveExpiredRentedRooms (:257)
 import { removeExpiredItems } from './createItem.js';             // X11b: ItemCollection.RemoveExpiredItems (:125), the per-minute sweep
 import { tickPlayerTorch } from './playerTorch.js';               // T1: EnablePlayerTorch.Update, on the REAL clock
-import { checkOverdueLoans, settleOverdueLoan, callInEmpireDebt, empireCallInLines, calculateMaxBankLoan, bankedGold, empireDrawLines } from './banking.js';   // LoanChecker.CheckOverdueLoans (:17); REALM P0.3: the Empire's call at the join; EMPIRE-ACCOUNT: what it draws, said
+import { loansServed, checkOverdueLoans, settleOverdueLoan, callInEmpireDebt, empireCallInLines, calculateMaxBankLoan, bankedGold, empireDrawLines } from './banking.js';   // LoanChecker.CheckOverdueLoans (:17); REALM P0.3: the Empire's call at the join; EMPIRE-ACCOUNT: what it draws, said
 import { isOnlinePage } from './online/onlineLane.js';   // EMPIRE-ACCOUNT: the Empire's draw is said online
 import { lowerRepForCrime, deductGold } from './court.js';                    // OverdueLoan's LowerRepForCrime (:70); REALM P0.3: the call's purse
 import { REGION_NAMES } from '../formats/mapsFile.js';            // loanReminder2's %s
@@ -564,7 +564,8 @@ export function runDayChange({ entity, lastMinutes, nowMinutes, rolls = Math.ran
         getLocalizedRegionName(r.regionIndex, (i) => REGION_NAMES[i] ?? '')), LOAN_REMINDER_HUD_DELAY);
       loanReminders.push(r);
     }
-    for (const regionIndex of overdue) {
+    // through a home the server settles an overdue loan at the next checkout, on the held clock
+    for (const regionIndex of loansServed() ? [] : overdue) {
       // OverdueLoan (:53-72): the account is raided first, and only a
       // loan still standing after that is a default.
       const outcome = settleSaid(entity, regionIndex, say);
@@ -592,7 +593,7 @@ function settleSaid(entity, regionIndex, say) {
  *  arrival. Answers the call; its lines go to the HUD. */
 export function empireJoin({ entity, nowMinutes, say = () => {} } = {}) {
   const accounts = entity?.bankAccounts;
-  if (!accounts?.length) return null;
+  if (!accounts?.length || loansServed()) return null;
   // AUDIT REALM L3-F8: A LOAN DUE AT THE JOIN STANDS IN NO GOOD STANDING. Customs' unpaid call falls due at the save's own
   // minute (realmCustoms.js), and the character's clock is restored at that minute (LIVED1) - due now, so the Empire kept it
   // as its one loan in good standing when it fit the cap: no default, no reputation, "none for a newcomer" undone. A

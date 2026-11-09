@@ -145,7 +145,11 @@ test('EMPIRE-ACCOUNT: a ship, a house and the Marks pay from and into the Empire
   const price = housePrice(10);
   const houses = createHouses(62);
   const homeBank = bank({ [E]: { accountGold: price } });
-  assert.equal(purchaseHouse(homeBank, houses, 40, { buildingKey: 9 }, purseOf(rich), { meshRadius: 10, online: true }).result, R.PURCHASED_HOUSE);
+  // online the bank sells no house: a home is bought at its door
+  assert.equal(purchaseHouse(homeBank, houses, 40, { buildingKey: 9 }, purseOf(rich), { meshRadius: 10, online: true }).result, R.NO_HOUSES_FOR_SALE);
+  assert.deepEqual([homeBank[E].accountGold, houses[40].buildingKey], [price, 0]);
+  homeBank[E].accountGold = 0;
+  houses[40].buildingKey = 9;
   assert.deepEqual([homeBank[E].accountGold, houses[40].buildingKey], [0, 9], 'the house is the region\'s, the gold the Empire\'s');
   assert.equal(sellHouse(homeBank, houses, 40, { meshRadius: 10, online: true }).kind, 'sold');
   assert.ok(homeBank[E].accountGold > 0 && homeBank[40].accountGold === 0);

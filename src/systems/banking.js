@@ -47,6 +47,7 @@ import {
   dateString, dateFromClassicMinutes,   // AUDIT 64 F28: GetLoanDueDateString's two halves
 } from './gameDate.js';
 import { localizedText, getLocalizedRegionName, t } from './textManager.js';   // L10N3d: the status box's words; L10N3e: the region names shown; HOUSES-3: a full region's words
+import { LOAN_AMNESTY } from '../net/realm/realmGoldLaw.js';   // the amnesty's number, which a newborn's save is checked against too
 import { HOME_CAP, regionDeedsOf, deedsOfHouses } from '../net/homeLaw.js';   // HOUSES-3: three houses a region, the online homes' own number, and a region's deeds
 import { REGION_NAMES } from '../formats/mapsTables.js';   // WW-R: the Bay's regions and the provinces'
 import { isMadePlaceId } from '../world/placeIds.js';   // AUDIT RELEASE R2-9: a capital's slices' deeds; BAY-LEFT-B: every place the port made
@@ -327,6 +328,8 @@ export function purchaseHouse(accounts, houses, regionIndex, house, player, {
   meshRadius = 0, mapId = 0, location = '', sideEffects = {}, online = isOnlinePage(),
 } = {}) {
   if (!(house?.buildingKey > 0)) return { result: TRANSACTION_RESULT.NONE };
+  // online a home is bought at its door, and the server keeps the deeds: the bank sells none
+  if (online) return { result: TRANSACTION_RESULT.NO_HOUSES_FOR_SALE };
   if (regionHousesFull(houses, regionIndex)) return { result: TRANSACTION_RESULT.NONE };   // HOUSES-3: never paid for a deed with no room (the bank refused before the list)
   const amount = housePrice(meshRadius);
   // AUDIT 26 F104: the GATE is GetGoldAmount - coins PLUS letters
@@ -768,7 +771,7 @@ export function callInEmpireDebt(accounts, player, { cap = 0, nowMinutes = 0, on
  * Answers `{ forgiven, defaulted }` (the gold owed that was struck off, and the regions that had defaulted), or null
  * when the save had nothing to forgive or had its amnesty already.
  */
-export const LOAN_AMNESTY = 1;
+export { LOAN_AMNESTY };
 export function forgiveLoans(snap) {
   if (!snap || typeof snap !== 'object') return null;
   if ((Number.isSafeInteger(snap.loanAmnesty) ? snap.loanAmnesty : 0) >= LOAN_AMNESTY) return null;
@@ -785,6 +788,11 @@ export function forgiveLoans(snap) {
   }
   return forgiven > 0 || defaulted > 0 ? { forgiven, defaulted } : null;
 }
+/** Whether the server settles this character's loans: through a home, its boot runs the amnesty, the fold, the call-in
+ *  and the overdue sweep on the held clock, so the page's own sweep stands down. */
+let _loansServed = false;
+export const setLoansServed = (on) => { _loansServed = !!on; };
+export const loansServed = () => _loansServed;
 /** What the character is told when its loans are forgiven, once the world stands. */
 export function loanAmnestyLines(r) {
   if (!r) return [];
@@ -915,7 +923,7 @@ export function borrowLoan(accounts, regionIndex, amount, { level = 1, nowMinute
   const empire = online ? empireRefusal(accounts) : null;   // REALM P0.3: one loan a character online, whatever asked
   if (empire) return empire.result;
   if (amount < LOAN_MINIMUM) return TRANSACTION_RESULT.LOAN_REQUEST_TOO_LOW;
-  if (amount > calculateMaxBankLoan(level)) return TRANSACTION_RESULT.LOAN_REQUEST_TOO_HIGH;
+  if (amount > calculateMaxBankLoan(level, online)) return TRANSACTION_RESULT.LOAN_REQUEST_TOO_HIGH;   // the judge's online cap too
   const account = accounts[regionIndex];
   account.loanTotal += calculateBankLoanRepayment(amount);
   accounts[goldRegion(accounts, regionIndex, online)].accountGold += amount;   // EMPIRE-ACCOUNT: online, lent into the Empire's account

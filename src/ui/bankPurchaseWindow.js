@@ -48,6 +48,7 @@ import {
   SHIP_TYPES, shipPrice, shipModelId, shipCameraDist,
 } from '../systems/banking.js';
 import { localizedText } from '../systems/textManager.js';   // L10N3d: the price row
+import { bankThroughHome, shipBuyAsk } from './bankActAsk.js';
 
 /** mainPanel.Size (:125) - and the size BANK01I0.IMG ships. */
 export const PURCHASE_PANEL_W = 225, PURCHASE_PANEL_H = 129;
@@ -288,6 +289,8 @@ export class BankPurchaseWindow {
     const item = this.items()[this.selected];
     if (item == null) return;
     this._close();
+    // the ship list through the realm's home: the server judges the purchase, and this list's own buy runs on its yes
+    if (this.houses == null && bankThroughHome()) return void shipBuyAsk(item, () => this.hooks.buy?.(item));
     const r = this.hooks.buy?.(item) ?? { result: TRANSACTION_RESULT.NONE };
     // AUDIT 64 F25: the amount is ZERO, not the price.
     // GeneratePurchaseHousePopup / GeneratePurchaseShipPopup
