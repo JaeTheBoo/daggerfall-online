@@ -4,11 +4,16 @@
 // or the field's rule moves it. A field whose system is not under the server yet keeps the page's word (PAGE_FIELDS,
 // a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed.
 // No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts.
+import { sharedClassicMinutes } from '../wire.js';
+import { heldOf, newHeld, nightHeldOpen, heldNight } from './heldClock.js';
 
-/** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up. */
-export const FIELD_RULES = Object.freeze(['act', 'once', 'rises']);
+/**
+ * How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, `clock`
+ * as a clock runs (whole minutes, never back), `night` up once the held clock allows a night.
+ */
+export const FIELD_RULES = Object.freeze(['act', 'once', 'rises', 'clock', 'night']);
 
-/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises'>>} */
+/** The server's fields and each one's rule. @type {Readonly<Record<string, 'act' | 'once' | 'rises' | 'clock' | 'night'>>} */
 export const SERVER_FIELDS = Object.freeze({
   race: 'act',
   raceId: 'act',
@@ -43,6 +48,11 @@ export const SERVER_FIELDS = Object.freeze({
   portalGift: 'rises',
   portalBookGift: 'rises',
   oghmaRead: 'rises',
+  classicMinutes: 'clock',
+  worldMinutes: 'clock',
+  restNightAt: 'night',
+  // only the home writes it (heldClock.js), and the page never sends it
+  held: 'act',
 });
 
 /** Fields with no value a cheat could want: where the character stands and looks, what it has seen, its settings. */
@@ -96,7 +106,6 @@ export const PAGE_FIELDS = Object.freeze([
   'bankAccounts',
   'boatCabinLink',
   'cardRegulars',
-  'classicMinutes',
   'crimeCommitted',
   'currentBreath',
   'daedraSummonDay',
@@ -137,7 +146,6 @@ export const PAGE_FIELDS = Object.freeze([
   'regionConditions',
   'regionPrices',
   'rentedRooms',
-  'restNightAt',
   'sceneCache',
   'sGroupReputations',
   'shipCrossed',
@@ -157,7 +165,6 @@ export const PAGE_FIELDS = Object.freeze([
   'timeToBecomeVampireOrWerebeast',
   'wagonItems',
   'world',
-  'worldMinutes',
   'worldVariation',
 ]);
 
@@ -233,41 +240,88 @@ function withMirrors(save) {
   return canonical(career) === canonical(save.career) ? save : { ...save, career };
 }
 
+/** The longest clock a save carries, in classic minutes (offlineCopy.js SAVE_CLOCK_MAX). */
+const CLOCK_MAX = 2 ** 31;
+/** A clock a save may carry: a finite count of minutes (offlineCopy.js saneSaveClock). @param {unknown} v */
+const saneClock = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < CLOCK_MAX;
+
+/**
+ * A clock as a checkpoint keeps it, and whether the page's word was refused. A sane clock is floored, never refused,
+ * since a host that saves a fraction is no cheat. A fall keeps the home's minute, as a clock runs one way. The world's
+ * clock never passes the realm's minute at arrival: past it, the home writes the realm's.
+ * @param {string} key @param {unknown} have @param {unknown} page @param {number} now @returns {[unknown, boolean]}
+ */
+function clockTaken(key, have, page, now) {
+  if (!saneClock(page)) return [have, true];
+  const floored = Math.floor(/** @type {number} */ (page));
+  const v = key === 'worldMinutes' ? Math.min(floored, Math.floor(sharedClassicMinutes(now))) : floored;
+  if (saneClock(have) && v < Math.floor(/** @type {number} */ (have))) return [have, true];
+  return [v, v !== floored];
+}
+
 /**
  * A page's save merged with the server's fields: each server field takes the value its rule allows, and a field the
  * server has no value for takes an empty one. Answers the save to keep (the page's own object when nothing moved), the
  * fields kept against the page, what to tell the page (the named fields only: a field the table does not name has
- * nothing on the page to set), and the server's fields after.
+ * nothing on the page to set), the server's fields after, and the held clock after (heldClock.js).
  * @param {Record<string, unknown>} fields the server's fields now @param {Record<string, unknown>} save the page's save
+ * @param {{ now?: number, held?: unknown }} [at] the wall clock's ms, and the home's held clock run to it
  */
-export function mergeServerFields(fields, save) {
+export function mergeServerFields(fields, save, { now = Date.now(), held = null } = {}) {
   /** @type {Record<string, unknown>} */
   let out = save;
   /** @type {string[]} */
   const kept = [];
+  const put = (/** @type {string} */ key, /** @type {unknown} */ take) => {
+    if (out === save) out = { ...save };
+    if (take === undefined) delete out[key];
+    else out[key] = take;
+  };
   const keys = new Set([...Object.keys(fields), ...Object.keys(save)]);
   for (const key of keys) {
     if (ownerOf(key) !== 'server') continue;
+    const rule = ruleOf(key);
+    // the night reads the clock this merge keeps, and the held clock is the home's alone: both come after
+    if (rule === 'night' || key === 'held') continue;
     const have = fields[key];
     const page = save[key];
     if (sameValue(compared(key, have), compared(key, page))) continue;
-    const rule = ruleOf(key);
+    let said = true;
     let take = have;
     if (have == null && empty(page)) take = page;
     else if (rule === 'once' && unset(have)) take = page;
     else if (rule === 'rises' && Number.isSafeInteger(page) && !(Number(have) >= Number(page))) take = page;
+    else if (rule === 'clock') [take, said] = clockTaken(key, have, page, now);
     if (take === page) continue;
-    if (out === save) out = { ...save };
-    if (take === undefined) delete out[key];
-    else out[key] = take;
+    put(key, take);
+    // a clock floored is the page's own minute
+    if (!said) continue;
     // a field in no list that the page leaves out is one its build never writes: it stays, and is no cheat
     if (page !== undefined || Object.hasOwn(SERVER_FIELDS, key)) kept.push(key);
+  }
+  // a night rises past the home's, within the character's clock, once ten live minutes have passed since the last
+  // night the home took; each night taken adds its sleep to the held clock
+  let clock = heldOf(held) ?? heldOf(fields.held) ?? newHeld();
+  if (!sameValue(fields.restNightAt, save.restNightAt)) {
+    const was = Number.isSafeInteger(fields.restNightAt) ? Number(fields.restNightAt) : -1;
+    const stamp = Number.isSafeInteger(save.restNightAt) ? Number(save.restNightAt) : -1;
+    const rises = stamp > was && (!saneClock(out.classicMinutes) || stamp <= Number(out.classicMinutes));
+    if (rises && nightHeldOpen(clock)) clock = heldNight(clock);
+    else {
+      put('restNightAt', fields.restNightAt);
+      kept.push('restNightAt');
+    }
+  }
+  // one the page sends is never taken
+  if (!sameValue(save.held, clock)) {
+    put('held', clock);
+    if (save.held !== undefined) kept.push('held');
   }
   out = withMirrors(out);
   /** @type {Record<string, unknown>} */
   const told = {};
   for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key)) told[key] = out[key] ?? null;
-  return { save: out, kept, told, fields: serverFieldsOf(out) };
+  return { save: out, kept, told, fields: serverFieldsOf(out), held: clock };
 }
 
 /**

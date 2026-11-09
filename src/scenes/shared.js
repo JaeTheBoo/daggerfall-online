@@ -32,6 +32,7 @@ import { cloudsStateUnderMod, dynamicMoonState, dynamicMoonlight } from '../rend
 import { isEnhanced } from '../systems/uiSkin.js';
 import { getPref } from '../systems/uiPrefs.js';   // RA1: the Enhanced pane's sky switch
 import { pageParam } from '../systems/pageQuery.js';   // CLIMB1: `?parkour=off`, the enhanced climb's kill door
+import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { isOnlinePage, onlineForcedPref } from '../systems/online/onlineLane.js';   // CLIMB1: online the skin is not asked, and the row is the lane's
 import { madeRuleHere } from '../systems/madeLevel.js';   // EG-PERFECT: the made level's law refuses the running leap on its proven ways
 import { carriedWeight } from '../systems/inventory.js';   // CLIMB2: a heavy pack cuts the enhanced climb's reach
@@ -70,7 +71,7 @@ import { hasSpecialAbility, SPECIAL_ABILITY, healthRecoveryRate, fatigueRecovery
 import { entityImprovedAthleticism } from '../systems/enchantments.js';   // AUDIT 26 F044: the ImprovesTalents fatigue arm   // the rested hour's three rates, one home for every host (V5 + S40, same line from two lanes)
 import { getPreventedRestMessage } from '../systems/rest/restSession.js';
 import { pvpFallSpared, takePvpFallSpare } from '../systems/wild/pvpRules.js';   // PVP-RULES
-import { nightDue, nightRealMinutesLeft, stampNight, runRestNight, topUpRest, sleepShortRest, spendRoomNight, roomNightsLeft, heardNight, REST_CHANNEL_SECONDS, REST_ACT_TEXT, NIGHT_HOURS, openChannelHeal, stepChannelHeal } from '../systems/rest/restAct.js';   // REST1: the rest act online
+import { nightOpen, nightRealMinutesLeft, stampNight, runRestNight, topUpRest, sleepShortRest, spendRoomNight, roomNightsLeft, heardNight, REST_CHANNEL_SECONDS, REST_ACT_TEXT, NIGHT_HOURS, openChannelHeal, stepChannelHeal } from '../systems/rest/restAct.js';   // REST1: the rest act online
 import { registerPreventRestCondition } from '../systems/rest/restSession.js';   // SURV7: the survival rest gate's seam
 import { quietNights } from '../systems/encounters.js';   // CAMP-ROLL: a camp mate's night rolls nothing of mine
 import { carriedRestKind } from '../systems/party/partyRestLaw.js';   // CAMP-ROLL: and is slept at the better of their spot and mine
@@ -2629,7 +2630,7 @@ export function createRestDeps(entity, opts = {}) {
         _spot = _place;   // AUDIT REST-PARTY: where the rest was opened - a pressed bed's flag lasts only the press, and a fire spends its fuel through the night
         // REST6: a Sleeping Draught makes a rough night a bed's - its yield, its sleep rate, no stiff morning - and is spent
         // by any rest of DRAUGHT_SPENT_MINUTES under it (AUDIT REST F3: a fire or a tent prices as a bed already)
-        if (_rules && _place === REST_KIND.Rough && draughtTaken(entity) && (!sharedClockOn() || nightDue(entity, ownMinutes()))) { _place = REST_KIND.Bed; _kind = REST_KIND.Bed; _draughtFrom = ownMinutes(); }
+        if (_rules && _place === REST_KIND.Rough && draughtTaken(entity) && (!sharedClockOn() || nightOpen(entity, ownMinutes()))) { _place = REST_KIND.Bed; _kind = REST_KIND.Bed; _draughtFrom = ownMinutes(); }
         _roughCarry = { health: 0, fatigue: 0, magicka: 0 };   // PARTY-REST10: a fresh sleep owes nothing to whatever the last one banked
       }
       // SURV4: rough hours rested are a stiff morning (STIFF_HOURS of speed and agility) on the way out - an interrupted
@@ -2713,7 +2714,7 @@ export function createRestDeps(entity, opts = {}) {
     if (litCandle(entity)) return { point: { kind: 'candle', where: 'candle' }, night: false, meditate: true, channelSeconds: REST_CHANNEL_SECONDS };
     if (!sharedClockOn()) return null;
     const point = out.bedPressed ? { kind: REST_KIND.Bed, where: null } : (restPoint?.() ?? null);   // AUDIT RPT1026 L3: and its point is that bed
-    return { point, night: nightDue(entity, ownMinutes()), channelSeconds: point?.channelSeconds ?? REST_CHANNEL_SECONDS };
+    return { point, night: nightOpen(entity, ownMinutes()), channelSeconds: point?.channelSeconds ?? REST_CHANNEL_SECONDS };
   };
   out.restMeditate = () => {
     const text = meditate(entity);
@@ -2727,7 +2728,8 @@ export function createRestDeps(entity, opts = {}) {
     roomNightsLeft(room, ownMinutes());   // AUDIT REST II P6: an old save's room counts its nights off the hours it has as the night begins
     const spot = carried ? null : _spot;   // AUDIT REST-PARTY: where the night is slept, as the open read it - before the night spends a fire's fuel, and a pressed bed's flag gone with its press
     const { result, hours } = runRestNight(out, { rentedHours });
-    if (hours > 0) stampNight(entity, ownMinutes());
+    // the home takes a night at the checkpoint that carries it, and its held wait runs from there
+    if (hours > 0) { stampNight(entity, ownMinutes()); askCheckpoint(); }
     // AUDIT REST-PARTY A4: a room that runs out mid-night ends a night short of its hours - they keep what they gave, as a
     // broken night does: no top-up, no fuel, no party carried into a whole night for the hour the landlord allowed
     const cut = !!result?.rentExpired && hours < NIGHT_HOURS;
@@ -2745,7 +2747,7 @@ export function createRestDeps(entity, opts = {}) {
   // with its rolls quiet (encounters.js quietNights: only the roller rolls). world.js sleepCarriedNight (a member
   // standing by) and the rest windows' camp wait (restAct.js campNightStep) both run it; the caller closes the rest.
   out.camp = camp;
-  out.restCampNight = (theirs, night = nightDue(entity, ownMinutes())) => {
+  out.restCampNight = (theirs, night = nightOpen(entity, ownMinutes())) => {
     const kind = carriedRestKind(restKind(), theirs);
     let r = null;
     quietNights(() => {

@@ -79,8 +79,8 @@
   {
     "name": "FIELDOWNERS-checkpoint-unmerged",
     "file": "server/src/characterHome.js",
-    "old": "const merged = mergeServerFields(this._fieldsOf(h), paged);",
-    "new": "const merged = { save: paged, kept: [], told: {}, fields: serverFieldsOf(paged) };",
+    "old": "const merged = mergeServerFields(this._fieldsOf(h), paged, { now, held: h.heldClock });",
+    "new": "const merged = { save: paged, kept: [], told: {}, fields: serverFieldsOf(paged), held: h.heldClock };",
     "tests": ["test/server/charhome_fields.test.js"]
   },
   {

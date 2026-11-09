@@ -1242,9 +1242,16 @@ export function hearSharedClock(perf = monotonicMs()) {
   settleAbsence();
   return true;
 }
+/** The lowest world minute an online save stamps this session: the one the character's home last kept. A machine whose
+ *  reading of the realm's clock runs a little behind would stamp a minute the home already passed. */
+let _worldSaveFloor = -Infinity;
+/** Raises the floor of the save's world minute to `v`, the home's. Never lowers it. @param {unknown} v */
+export function floorWorldMinutesToSave(v) {
+  if (_sharedClock && typeof v === 'number' && Number.isFinite(v)) _worldSaveFloor = Math.max(_worldSaveFloor, Math.floor(v));
+}
 /** AUDIT LIVED1b P4: the world's minute an online save stamps - the one the character left at while their absence
- *  waits for the relay's clock, the world's now once it is paid. */
-export const worldMinutesToSave = () => (_absenceWaiting ? _absenceWaiting.left : Math.floor(worldMinutes()));
+ *  waits for the relay's clock, the world's now once it is paid; never below the home's. */
+export const worldMinutesToSave = () => Math.max(_worldSaveFloor, _absenceWaiting ? _absenceWaiting.left : Math.floor(worldMinutes()));
 // AUDIT LIVED1 J (K6): a tick in flight - the exhaustion collapse's RaiseTime can fire from INSIDE one (a poison
 // draining fatigue within a round), and online the ticker's advance then ran a nested tick whose hour of rounds landed
 // before the outer window's own: a disease day rolled in the nested hour was given back by the outer round
@@ -1265,6 +1272,7 @@ export function setSharedClock(source, wallOf = null, { sky = null, skyWall = nu
   _sharedClockHeard = false;   // AUDIT LIVED1b P4: and it has not heard the relay's clock yet
   _heardMark = null;   // AUDIT FB1021 L3-1: nor marked it
   _absenceWaiting = null;
+  _worldSaveFloor = -Infinity;
   _ownMinutes = null;   // LIVED1: a clock installed or removed is a new session - the character's own time comes from its load
   _raisedMinutes = 0;   // TIME3: ...and its raises are counted from nought
   // ECON1: the world's prices stand with the world's clock - every consumer of regionPriceAdjustment reads today's

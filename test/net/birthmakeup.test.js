@@ -1,6 +1,7 @@
 // A newborn realm character's makeup at its first save (src/net/realm/birthMakeup.js, server-account/src/realm.js
 // firstSaveRefusal): what character creation makes passes, and a mastery, a path or its mirror, a prompt, reflexes, a
-// race or a biography modifier past creation's range is refused before a byte lands. Customs keeps its own measure.
+// race or a biography modifier past creation's range, a held clock or a night slept is refused before a byte lands.
+// Customs keeps its own measure.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthMakeupRefusal, BIOGRAPHY_MODS } from '../../src/net/realm/birthMakeup.js';
@@ -69,4 +70,14 @@ test('birth makeup: the first save\'s law refuses a newborn past it, and leaves 
   const shut = law(born({ level: 12 }), { origin_id: 'o1', summary: JSON.stringify({ level: 12 }) }, false);
   assert.deepEqual(shut, { error: 'customs-closed' }, 'while customs is closed, none comes in');
   assert.equal(law(born(), { origin_id: null }, false), null, 'a newborn is no customs');
+});
+
+test('birth makeup: a newborn carries no held clock and has slept no night', () => {
+  assert.equal(birthMakeupRefusal(born({ held: { minutes: 9_999, seconds: 0 } })), 'held');
+  assert.equal(birthMakeupRefusal(born({ held: {} })), 'held', 'the home starts it at the first checkout');
+  assert.equal(birthMakeupRefusal(born({ restNightAt: 600_000 })), 'night');
+  assert.equal(birthMakeupRefusal(born({ held: null, restNightAt: null })), null, 'none is what creation writes');
+  const law = (save) => firstSaveRefusal(JSON.stringify(save), { origin_id: null });
+  assert.deepEqual(law(born({ held: { minutes: 0, seconds: 0 } })), { error: 'realm-birth' });
+  assert.deepEqual(law(born({ restNightAt: 600_000 })), { error: 'realm-birth' });
 });

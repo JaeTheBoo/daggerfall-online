@@ -1,0 +1,44 @@
+[
+  {
+    "name": "CLOCKRULE-a-fall-taken",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (saneClock(have) && v < Math.floor(/** @type {number} */ (have))) return [have, true];",
+    "new": "",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "CLOCKRULE-world-past-the-realm",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "Math.min(floored, Math.floor(sharedClassicMinutes(now)))",
+    "new": "floored",
+    "tests": ["test/net/saveowners.test.js"]
+  },
+  {
+    "name": "CLOCKRULE-a-fraction-refused",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (!saneClock(page)) return [have, true];",
+    "new": "  if (!saneClock(page) || !Number.isInteger(page)) return [have, true];",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "CLOCKRULE-night-inside-the-held-wait",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "if (rises && nightHeldOpen(clock)) clock = heldNight(clock);",
+    "new": "if (rises) clock = heldNight(clock);",
+    "tests": ["test/net/saveowners.test.js", "test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "CLOCKRULE-held-ticks-with-no-socket",
+    "file": "server/src/characterHome.js",
+    "old": "const to = live ? now : Math.max(from, Math.min(now, h.linger ?? from, from + HOME_LINGER_MS));",
+    "new": "const to = now;",
+    "tests": ["test/server/charhome_fields.test.js"]
+  },
+  {
+    "name": "CLOCKRULE-newborn-carries-held",
+    "file": "src/net/realm/birthMakeup.js",
+    "old": "  if (!absent(save.held)) return 'held';",
+    "new": "",
+    "tests": ["test/net/birthmakeup.test.js"]
+  }
+]

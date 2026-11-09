@@ -456,6 +456,10 @@ export function createHomeSession({
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {
       try { session.onServerFields?.(f.set); } catch (e) { console.warn('[realm] the server fields handler failed', e); }
     }
+    // each answer tells the held waits anew, and one that tells none says every wait is open
+    if (f.t === 'ckd' || f.t === 'did') {
+      try { session.onHeldWaits?.(f.w ?? null); } catch (e) { console.warn('[realm] the held waits handler failed', e); }
+    }
     if (f.t === 'saved') {
       if (Number.isSafeInteger(f.seq) && f.seq > current) current = f.seq;
       heard(f.held, f.why);
@@ -712,6 +716,8 @@ export function createHomeSession({
     onLockedKeys: null,
     /** @type {((set: Record<string, unknown>) => void) | null} the server's fields, where the home kept its own against a checkpoint */
     onServerFields: null,
+    /** @type {((w: unknown) => void) | null} the held waits the home tells with each answer (heldWaits.js) */
+    onHeldWaits: null,
     get lost() { return lost; },
     get waiting() { return !!pending; },
     /** No lease rides this page: the home holds it. This names the session, so a caller that keys by lease still can;

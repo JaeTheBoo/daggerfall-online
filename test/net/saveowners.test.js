@@ -1,6 +1,7 @@
 // Who owns each field of a realm save (src/net/realm/saveOwners.js), and how the home's merge keeps the server's: an
-// act field never moves at a checkpoint, a `once` flag may be set and never cleared, a `rises` marker only climbs, an
-// unknown field is the server's, and the career's path mirrors are written from the save's own fields.
+// act field never moves at a checkpoint, a `once` flag may be set and never cleared, a `rises` marker only climbs, a
+// clock is floored and never falls, a night waits for the held clock, an unknown field is the server's, and the
+// career's path mirrors are written from the save's own fields.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,6 +26,8 @@ import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { realmSaveWithHeld } from '../../src/systems/realmSaves.js';
 import { stampedText } from '../../src/systems/realmHome.js';
+import { sharedClassicMinutes } from '../../src/net/wire.js';
+import { newHeld, heldTicked, heldNight, HELD_NIGHT_MINUTES, HELD_NIGHT_SECONDS } from '../../src/net/realm/heldClock.js';
 
 const BASELINE = JSON.parse(readFileSync(new URL('../../tools/serverFieldsBaseline.json', import.meta.url), 'utf8'));
 
@@ -96,11 +99,13 @@ test('saveOwners: a checkpoint keeps the server\'s act fields and says them; the
   assert.equal(page.race, 'nord', 'the page\'s object is not written');
 });
 
-test('saveOwners: an honest checkpoint moves nothing and is the same object', () => {
+test('saveOwners: an honest checkpoint keeps nothing against the page, and the held clock is written in', () => {
   const save = { ...held(), goldPieces: 5 };
   const r = mergeServerFields(held(), save);
-  assert.equal(r.save, save);
+  assert.deepEqual(r.save, { ...save, held: newHeld() });
   assert.deepEqual([r.kept, r.told], [[], {}]);
+  const again = { ...save, held: r.held };
+  assert.equal(mergeServerFields(r.fields, again).save, again, 'a save that moves nothing is the same object');
 });
 
 test('saveOwners: a once flag is set and never cleared; a rising marker climbs and never falls', () => {
@@ -181,4 +186,85 @@ test('actKinds: each act names only server fields; a judge\'s answer past its ac
   assert.deepEqual(boot, { race: 'nord' }, 'a boot keeps the act fields alone');
   assert.equal(actSetOf(BOOT_KIND, { goldPieces: 9 }), null, 'a boot moves only server fields');
   assert.equal(serverSetOf([1]), null);
+});
+
+const NOW = Date.UTC(2026, 10, 8, 12, 0, 0);
+const REALM = Math.floor(sharedClassicMinutes(NOW));
+/** The server's fields of a character with its clocks: its own clock ahead of the realm's, a night slept. */
+const clocked = () => ({ ...held(), classicMinutes: REALM + 5000, worldMinutes: REALM - 600, restNightAt: REALM + 4000 });
+
+test('saveOwners: a clock is floored, never refused, and a fraction says nothing', () => {
+  const fields = clocked();
+  const r = mergeServerFields(fields, { ...fields, classicMinutes: REALM + 5000.75, worldMinutes: REALM - 599.5 }, { now: NOW });
+  assert.deepEqual([r.save.classicMinutes, r.save.worldMinutes], [REALM + 5000, REALM - 600]);
+  assert.deepEqual([r.kept, r.told], [[], {}], 'a host that saves a fraction is no cheat');
+  const on = mergeServerFields(fields, { ...fields, classicMinutes: REALM + 5100.9, worldMinutes: REALM - 1.2 }, { now: NOW });
+  assert.deepEqual([on.save.classicMinutes, on.save.worldMinutes], [REALM + 5100, REALM - 2]);
+  assert.deepEqual(on.kept, []);
+});
+
+test("saveOwners: a clock that falls keeps the home's minute and tells it, as does one that is no clock", () => {
+  const fields = clocked();
+  const fell = mergeServerFields(fields, { ...fields, classicMinutes: REALM + 4999, worldMinutes: REALM - 700 }, { now: NOW });
+  assert.deepEqual([fell.save.classicMinutes, fell.save.worldMinutes], [REALM + 5000, REALM - 600]);
+  assert.deepEqual(fell.kept.sort(), ['classicMinutes', 'worldMinutes']);
+  assert.deepEqual(fell.told, { classicMinutes: REALM + 5000, worldMinutes: REALM - 600 });
+  for (const bad of [-1, 2 ** 31, Infinity, NaN, '600000', null, undefined]) {
+    const r = mergeServerFields(fields, { ...fields, classicMinutes: bad }, { now: NOW });
+    assert.deepEqual([r.save.classicMinutes, r.told], [REALM + 5000, { classicMinutes: REALM + 5000 }], String(bad));
+  }
+  const boot = actSetOf(BOOT_KIND, { race: 'nord', classicMinutes: 1, worldMinutes: 2, restNightAt: 3 });
+  assert.deepEqual(boot, { race: 'nord' }, 'a boot moves no clock');
+});
+
+test("saveOwners: the world's clock never passes the realm's minute at arrival; the character's own has no ceiling yet", () => {
+  const fields = clocked();
+  const past = mergeServerFields(fields, { ...fields, worldMinutes: REALM + 90 }, { now: NOW });
+  assert.equal(past.save.worldMinutes, REALM, "past it, the home writes the realm's minute");
+  assert.deepEqual(past.told, { worldMinutes: REALM });
+  const later = mergeServerFields(fields, { ...fields, worldMinutes: REALM + 90 }, { now: NOW + 10 * 60_000 });
+  assert.deepEqual([later.save.worldMinutes, later.kept], [REALM + 90, []], 'ten real minutes on, the realm has passed it');
+  // a journey, jail, a quest or a cure still moves the character's clock on the page's word
+  const own = mergeServerFields(fields, { ...fields, classicMinutes: REALM + 99_999 }, { now: NOW });
+  assert.deepEqual([own.save.classicMinutes, own.kept], [REALM + 99_999, []]);
+});
+
+test("saveOwners: a night is taken at once, then ten live minutes after the last; each adds a night's sleep", () => {
+  const fields = clocked();
+  const stamp = REALM + 5480;
+  const page = { ...fields, classicMinutes: stamp, restNightAt: stamp };
+  const first = mergeServerFields(fields, page, { now: NOW, held: newHeld() });
+  assert.deepEqual([first.save.restNightAt, first.kept], [stamp, []]);
+  assert.deepEqual(first.held, { ...newHeld(), night: 0, minutes: HELD_NIGHT_MINUTES });
+  assert.deepEqual(first.save.held, first.held, 'the held clock rides the save');
+  const next = { ...page, classicMinutes: stamp + 600, restNightAt: stamp + 600 };
+  const soon = heldTicked(first.held, HELD_NIGHT_SECONDS - 30);
+  const refused = mergeServerFields(first.fields, next, { now: NOW, held: soon });
+  assert.equal(refused.save.restNightAt, stamp, 'nine and a half minutes on, the home keeps its own');
+  assert.deepEqual(refused.told, { restNightAt: stamp });
+  assert.deepEqual(refused.held, soon, 'and adds no sleep');
+  const due = heldTicked(first.held, HELD_NIGHT_SECONDS);
+  const taken = mergeServerFields(first.fields, next, { now: NOW, held: due });
+  assert.deepEqual([taken.save.restNightAt, taken.kept], [stamp + 600, []]);
+  assert.deepEqual([taken.held.minutes, taken.held.night], [due.minutes + HELD_NIGHT_MINUTES, due.seconds]);
+});
+
+test("saveOwners: a night stamp that falls, passes the character's clock or is no stamp is kept", () => {
+  const fields = clocked();
+  const r = (/** @type {unknown} */ restNightAt) => mergeServerFields(fields, { ...fields, restNightAt }, { now: NOW, held: newHeld() });
+  for (const bad of [REALM + 3000, REALM + 5001, REALM + 4500.5, -1, '9', null])
+    assert.deepEqual(r(bad).told, { restNightAt: REALM + 4000 }, String(bad));
+  assert.equal(r(REALM + 4500).save.restNightAt, REALM + 4500);
+  assert.deepEqual(r(REALM + 3000).held, newHeld(), 'a night refused adds nothing');
+});
+
+test('saveOwners: the held clock is never taken from the page', () => {
+  const home = heldNight(newHeld());
+  const forged = { minutes: 99_999, seconds: 99_999, raise: null, train: null, night: null };
+  const r = mergeServerFields({ ...clocked(), held: home }, { ...clocked(), held: forged }, { now: NOW });
+  assert.deepEqual([r.save.held, r.told], [home, { held: home }], "the home's, from its fields when no clock is handed");
+  const running = heldTicked(home, 60);
+  const left = mergeServerFields({ ...clocked(), held: home }, clocked(), { now: NOW, held: running });
+  assert.deepEqual(left.save.held, running, 'the clock the home runs, written in');
+  assert.deepEqual([left.kept, left.told], [[], {}], 'a page leaves it out, and is told nothing');
 });
