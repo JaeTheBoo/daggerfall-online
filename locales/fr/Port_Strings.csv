@@ -3303,6 +3303,8 @@ growth.swap.noSlots,"Vos emplacements de maîtrise des {group} sont pris : {inn}
 growth.swap.noSlotsOut,"Vos emplacements de maîtrise des {other} sont pris : {out} ne pourrait jamais être maîtrisée."
 growth.swap.out,"Abandonner"
 growth.swap.title,"Échanger une compétence de classe"
+gs.calm.foe,"L’ennemi"
+gs.calm.line,"{foe} est apaisé par votre compétence {skill}."
 guild.banker.shut,"Le banquier ne sert que les membres de cette guilde."
 guild.logo.about,"Votre guilde peut afficher sa propre image à la place du meuble de son écu. Un modérateur vérifie d’abord chaque image sur Discord."
 guild.logo.approved,"Approuvé. Il apparaît sur les écus, bannières, brassards, voiles et objets de la maison de la guilde."
