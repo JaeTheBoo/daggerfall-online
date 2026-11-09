@@ -419,7 +419,7 @@ import { decorBuiltInPlaque, decorPlaque, decorVerbKey } from '../systems/decor/
 import { bookHouseOf } from './portalBookHost.js';   // PORTAL-BOOK: the house a Portal Book keeps
 import { BULLETIN_BOARD_MODEL_ID } from '../world/rmbLayout.js';   // GUILD1e: Daggerfall's own board, placed in a guild's hall
 import { accountRefusalText } from '../net/accountClient.js';
-import { createOrderHouseHold } from './orderHouseHost.js';   // the order's house held online
+import { createOrderHouseHold, heldDeedOffer } from './orderHouseHost.js';   // the order's house held online, and never sold for gold
 // P1: the scene cache - what an interior remembers across a visit.
 import {
   createSceneCache, cacheScene, restoreCachedScene,
@@ -5567,7 +5567,7 @@ export function createWorldModes(host) {
       // owned-but-unresolved house gets no box at all - not a box priced at zero. HOUSES-3: each house of the region
       // this town resolves is an offer, in turn, priced as H3 prices one (AUDIT HOME-PRICE C1: online, the online
       // price's share) - and RESTORE's crossed words beside it: what came through customs is never bought back online.
-      houseOffers: () => townHouses().map(({ deed, summary }) => ({
+      houseOffers: () => townHouses().map(({ deed, summary }) => heldDeedOffer(playerEntity.houses, bankRegion(), deed) ?? ({
         price: deedSellPrice(summary),
         crossed: crossedDeedLines('house', { houses: playerEntity.houses, regionIndex: bankRegion(), player: playerEntity, deed }),
       })),

@@ -12,7 +12,8 @@ import { deedIntoSave, homeDeedOf, regionDeedsOf, HOME_CAP, DEED_LOCATION_MAX } 
 import { createHouses, allocateHouseToPlayer, regionDeeds } from '../../src/systems/banking.js';
 import { HOUSE_FLAG_MASK } from '../../src/systems/knightlyGifts.js';
 import { createSceneCache, addPermanentScene, containsPermanentScene, interiorSceneName } from '../../src/systems/sceneCache.js';
-import { createOrderHouseHold } from '../../src/scenes/orderHouseHost.js';
+import { createOrderHouseHold, heldDeedOffer } from '../../src/scenes/orderHouseHost.js';
+import { setActHome } from '../../src/systems/realmActs.js';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 /** A town whose map id MAPS.BSA reads signed, in a region past the Iliac Bay. */
@@ -165,4 +166,22 @@ test('the hosts: through a home the hold is a lent act, the route answers where 
   const route = idx.slice(idx.indexOf("if (path === '/v1/homes/deed') {"), idx.indexOf("if (path === '/v1/homes/inherit') {"));
   assert.match(route, /const said = realmNo\(r\);[^\n]*\n\s*if \(said\) return said;/);
   assert.match(src('src/systems/online/onlineHomes.js'), /if \(r\?\.ok\) return \{ ok: true, repeat: r\.data\?\.repeat === true, \.\.\.realmOf\(r\) \};\n\s*if \(r\?\.error === 'home-taken'\) ensure\(id, \{ force: true \}\);/);
+});
+
+test('through a home the bank never offers a deed the realm holds for gold: it passes it by with its words, and no sale is asked; with no home, and for any other deed, the offer stands (mutants: the deed offered at no price; offered with no home; the offer unwired)', () => {
+  const houses = createHouses(FAR + 1);
+  assert.equal(deedIntoSave({ houses }, FAR, { mapId: TOWN, buildingKey: KEY }), null);
+  const deed = regionDeeds(houses, FAR)[0];
+  assert.equal(heldDeedOffer(houses, FAR, deed), null, 'no home: the bank buys it as Daggerfall does');
+  try {
+    setActHome({ lost: null, act: () => Promise.resolve({ ok: false }) }, { houses });
+    assert.deepEqual(heldDeedOffer(houses, FAR, deed), { price: 0, crossed: ['The realm holds this deed. It sells for nothing.'] });
+    assert.equal(heldDeedOffer(houses, FAR, { ...deed, buildingKey: KEY + 1 }), null, 'a deed the realm did not give');
+    assert.equal(heldDeedOffer(houses, FAR, null), null);
+  } finally {
+    setActHome(null);
+  }
+  const m = src('src/scenes/worldModes.js');
+  assert.ok(m.includes('houseOffers: () => townHouses().map(({ deed, summary }) => heldDeedOffer(playerEntity.houses, bankRegion(), deed) ?? ({'));
+  assert.ok(src('src/ui/bankWindow.js').includes('      if (offers[i].crossed) continue;'), 'an offer with words is passed by');
 });

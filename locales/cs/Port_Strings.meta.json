@@ -4784,6 +4784,11 @@
   "tr": "40d20dc550b7",
   "by": "claude-in-session"
  },
+ "bank.deed.held": {
+  "en": "341b80050b27",
+  "tr": "2c7a84910c8a",
+  "by": "claude-in-session"
+ },
  "bank.houseOffer": {
   "en": "48b0ed1810bc",
   "tr": "069f77187883",

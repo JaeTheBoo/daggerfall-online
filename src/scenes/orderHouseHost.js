@@ -9,6 +9,19 @@ import { claimHouse, HOUSE_FLAG_MASK } from '../systems/knightlyGifts.js';
 import { interiorSceneName, removePermanentScene } from '../systems/sceneCache.js';
 import { undiscoverBuilding } from '../systems/discovery.js';
 import { accountRefusalText } from '../net/accountClient.js';
+import { realmDeedAt } from '../systems/online/onlineHomes.js';
+import { actThroughHome } from '../systems/realmActs.js';
+import { t } from '../systems/textManager.js';
+
+/**
+ * The bank's offer for `deed` of region `region`, when it is a deed the realm holds and a home keeps the record: none,
+ * with the words the bank says instead (bankWindow.js passes an offer with `crossed` words by). The deed was a gift, so
+ * it never sells for gold. Null for any other deed. @param {any} houses @param {number} region @param {any} deed
+ */
+export function heldDeedOffer(houses, region, deed) {
+  if (!actThroughHome() || !deed || !realmDeedAt(houses, region, deed.mapId, deed.buildingKey)) return null;
+  return { price: 0, crossed: [t('bank.deed.held', 'The realm holds this deed. It sells for nothing.')] };
+}
 
 /**
  * The grant's hold. A refusal because the building is another player's now, or its town keeps another layout, gives the

@@ -700,5 +700,32 @@
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-HELD-DEED-offered-at-no-price",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "  return { price: 0, crossed: [t('bank.deed.held', 'The realm holds this deed. It sells for nothing.')] };",
+    "new": "  return { price: 0, crossed: null };",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-HELD-DEED-offered-with-no-home",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "  if (!actThroughHome() || !deed || !realmDeedAt(houses, region, deed.mapId, deed.buildingKey)) return null;",
+    "new": "  if (!deed || !realmDeedAt(houses, region, deed.mapId, deed.buildingKey)) return null;",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-HELD-DEED-the-offer-unwired",
+    "file": "src/scenes/worldModes.js",
+    "old": "townHouses().map(({ deed, summary }) => heldDeedOffer(playerEntity.houses, bankRegion(), deed) ?? ({",
+    "new": "townHouses().map(({ deed, summary }) => null ?? ({",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
   }
 ]
