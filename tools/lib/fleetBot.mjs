@@ -102,7 +102,7 @@ export async function signUp(fetch, base, { wait = sleep, now = Date.now, rand =
 
 // ═══ A CHARACTER ════════════════════════════════════════════════════════════════════════════════════════════════════
 
-/** A fresh character as the realm takes one: the client's own entity, born with a creation's skills. */
+/** A fresh character as the realm takes one: the client's own entity, born as creation makes one (lawfulBirth.mjs). */
 export function freshCharacter(name) {
   const entity = Object.assign(
     Object.create(Object.getPrototypeOf(playerEntity)),

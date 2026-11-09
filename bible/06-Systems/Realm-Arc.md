@@ -39,8 +39,9 @@ gate and broker grants move gold on the character's record in the act's own batc
 **Validation.** Every checkpoint is judged by the Integrity arc (`06-Systems/Integrity-Arc.md`): what breaks the law or
 the budget holds the character's trade for review, never a refused checkpoint. A first save is checked
 (`firstSaveRefusal`): a newborn must be level 1, within `REALM_BIRTH_WEALTH_MAX` (10,000), carrying a creation's 35
-skills and one unique career; a customs character within its level's allowance. The online level cap is `LEVEL_CAP`
-(45, `src/systems/levelCap.js`).
+skills and one unique career, with the class, stats, maximum health and leveling creation gives
+(`src/net/realm/birthClass.js`, `04-Characters/Stock-Classes.md`); a customs character within its level's allowance.
+The online level cap is `LEVEL_CAP` (45, `src/systems/levelCap.js`).
 
 **The door at the servers.** The token mint signs whether the named character is one of the account's realm
 characters (`rc`), and the relay refuses a non-realm character in every room, so an old build cannot bring an offline
@@ -95,6 +96,7 @@ why it cannot be brought online.
   save, trades and gold acts
 - `src/systems/realmSaves.js` - the client session, rescue copy, recovery
 - `src/systems/realmCustoms.js`, `src/net/realm/realmGoldLaw.js` - customs and the wealth law
+- `src/net/realm/birthClass.js` - a newborn's class, stats, maximum health and leveling
 - `src/net/realm/realmSaveCodec.js` - packed saves
 - `src/systems/online/onlineLane.js`, `src/systems/online/onlineCheckpoint.js` - online refusals and checkpoints
 - `test/systems/realm0.test.js` - refused flags, locked mods, the lender, the faucets
@@ -103,6 +105,8 @@ why it cannot be brought online.
 - `test/systems/auditrealm2_service.test.js`, `test/systems/auditrealm2_customs.test.js`,
   `test/systems/auditrealm2_client.test.js`, `test/systems/auditrealm.test.js` - the audits
 - `test/server/fb0929_customs.test.js`, `test/server/customspass.test.js` - who customs admits
+- `test/net/birthclass.test.js`, `test/net/birthclass_creator.test.js` - the birth law, and every character the
+  creator makes passing it
 - `test/net/realmdoor.test.js` - the door at the servers
 - `test/net/realm_gzip.test.js`, `test/server/rescuesave.test.js`, `test/net/realm_restore.test.js` - packed saves,
   the rescue copy, restoring lost homes

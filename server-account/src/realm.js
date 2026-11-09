@@ -55,6 +55,7 @@ import {
   REALM_BIRTH_WEALTH_MAX,
 } from '../../src/net/realm/realmGoldLaw.js';
 import { birthMakeupRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
+import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
 import { cardWorthOf, cardPacksOf, customsCardAllowance, STARTER_DECK_WORTH } from '../../src/net/card/cardWorthLaw.js'; // CARDS9: the cards' customs - the client's law   // AUDIT REALM2 S1: the first save, measured as customs measures it
 import { ID_RE, armsIssuable } from '../../src/net/identityToken.js'; // CUSTOMS-PASS: an account named by its id; INT7: the arms' claim
@@ -655,8 +656,8 @@ export async function realmSaveTextOf(/** @type {any} */ object) {
  * Wealth is customs' own measure (net/realm/realmGoldLaw.js liquidWealthOf): the purse, the banks, and every gold-piece item
  * and letter of credit wherever it lies. A save that is no JSON object is neither. Answers null, or `{ error }`.
  * REALM-GZIP: it reads the save's TEXT, opened by the checkpoint - a packed first save is measured as a plain one, and
- * one that will not open (null) is no JSON object.
- * @param {string | null} text @param {{ origin_id?: string | null, summary?: string | null }} row
+ * one that will not open (null) is no JSON object. A newborn's class is creation's too (net/realm/birthClass.js).
+ * @param {string | null} text @param {{ origin_id?: string | null, summary?: string | null, lineage_id?: unknown }} row
  */
 export function firstSaveRefusal(text, row) {
   let save = null;
@@ -676,6 +677,7 @@ export function firstSaveRefusal(text, row) {
       save.level === REALM_BIRTH_LEVEL &&
       birthSkillOk(save, { legacy: row.lineage_id != null }) &&
       birthMakeupRefusal(save) == null &&
+      birthClassRefusal(save, { legacy: row.lineage_id != null }) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
       cardWorthOf(save) <= STARTER_DECK_WORTH &&
       cardPacksOf(save) === 0

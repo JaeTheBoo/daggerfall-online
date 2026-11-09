@@ -17,6 +17,25 @@ The player meets it in both chargen skins' class list and in each class's descri
 - A custom class's biography quiz is matched (`classAffinityIndex`, `src/systems/customClass.js`) against the revised
   lists, the ones the player was shown.
 
+## The birth law online
+
+The account service takes a realm character's first save only with a class creation gives (`birthClassRefusal`,
+`src/net/realm/birthClass.js`); any other newborn is refused (`realm-birth`). Every character the creator makes passes.
+
+- A stock class is its table career number for number, at its index. The table (`src/net/realm/stockClassTable.js`)
+  is written from CLASS00..17.CFG and the revisions by `node tools/stockClassTable.mjs <folder>`, since the service has
+  no game files. CLASS18.CFG is the City Watch's career, never a player's.
+- A custom class is rebuilt from its picks with the builder's own functions and must come out the same: a name the
+  builder's box holds, 4 to 30 hit points a level, twelve different skills, each attribute 10 to 75, and the flags and
+  multiplier its picks give, the tally -12 to 40. The attributes may sum to anything, since the builder's hidden pool
+  reset lets a class out short or over. A pick a later one of its kind wrote over leaves only its cost, so any set of
+  that kind's other choices counts. The career index is the class its skills are closest to.
+- The stats are held to every class's reach, since Load Roll brings back a roll saved under another class: each 10 to
+  85 (a 75 and a roll of 10), with at most 14 points past 85 in all and none past 100.
+- The maximum health is 25 plus the class's hit points a level, and the leveling is classic with nothing banked.
+- A Project Legacy heir adds its blood, up to 3 a stat, and may inherit a parent's class with its skills swapped; a
+  custom class it inherits may stand at any index.
+
 ## Rules
 
 The owner asked for the premade classes to be more useful. Four rules choose the lists:
@@ -63,10 +82,16 @@ Primary; major; minor. **Bold** marks a skill that differs from the file.
 
 DFU's `CreateCharClassSelect` hands each career as the file has it. The revision is a departure in chargen only; the
 custom class's biography match scores against the revised lists where DFU's `BiogFile.GetClassAffinityIndex` scores
-against the files.
+against the files. DFU has no server; the birth law is DFO Online's own, and refuses nothing its creator makes.
 
 ## Code and tests
 
 - `src/systems/stockClasses.js` - revisions, `reviseStockCareer`, `reviseClassDescription`
 - `test/systems/stockclasses.test.js` - the lists by the four rules, the Burglar's armour, both description seams, the
   reader untouched
+- `src/net/realm/birthClass.js`, `src/net/realm/stockClassTable.js`, `tools/stockClassTable.mjs` - the birth law and
+  its table
+- `test/net/birthclass.test.js` - the law's bounds, each refused one past them, and the table against the game files
+- `test/net/birthclass_creator.test.js` - the real creator driven through every stock class and race, every pick,
+  hit point and attribute bound, random sessions, the import door, Save and Load Roll, and legacy heirs
+- `tools/lib/lawfulBirth.mjs`, `test/tooling/lawfulbirth.test.js` - the lawful newborn the fixtures share
