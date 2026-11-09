@@ -9,7 +9,7 @@
 // alpha blended, drawn after all other passes. Deliberately unfogged
 // (the volume hugs the camera inside any fog's near field).
 //
-// AUDIT 58 (f3/render): TWO PROFILES ARE TWO PROGRAMS, not one shader
+// TWO PROFILES ARE TWO PROGRAMS, not one shader
 // with a switch. EE8 mixed an enhanced arm into the stages below under
 // `uEnh`; WX1 then gave the enhanced lane the lab's own program and
 // returned from draw() into it before any of that arm could be reached
@@ -94,7 +94,7 @@ const SNOW = {
   size: [0.07, 0.07],
   color: [1, 1, 1, 0.85],
 };
-// AUDIT 58 (f3/render): EE8's RAIN_ENH/STORM_ENH/SNOW_ENH profiles and
+// EE8's RAIN_ENH/STORM_ENH/SNOW_ENH profiles and
 // their PRECIP_ENHANCED_MAX = 26000 stood here. Their only reader was
 // the ternary in draw() below, downstream of WX1's early return into
 // drawLab - unreachable from the day WX1 landed. The lab's volume is
@@ -122,6 +122,47 @@ const SNOW = {
 const LAB_HEAD = `#version 300 es
 precision highp float;
 `;
+/** Nearby building AABBs the lab rain hides under (WET1c shelter). */
+export const SHELTER_MAX = 24;
+export const SHELTER_REACH_M = 48;
+
+/**
+ * Pack nearby building AABBs into `xzOut` (minx,minz,maxx,maxz × N) and `yOut` (minY,maxY × N) for the lab shelter cull.
+ * Answers how many were written. Pure aside from writing the arrays.
+ * @param {Float32Array} xzOut @param {Float32Array} yOut
+ * @param {Array<{ aabb?: { min: number[], max: number[] } }>} buildings
+ * @param {number[]|Float32Array} eye
+ */
+export function packShelters(xzOut, yOut, buildings, eye) {
+  if (!xzOut?.length || !yOut?.length || !eye) return 0;
+  const reach2 = SHELTER_REACH_M * SHELTER_REACH_M;
+  /** @type {{ aabb: { min: number[], max: number[] }, dist2: number }[]} */
+  const near = [];
+  for (const b of buildings ?? []) {
+    const box = b?.aabb;
+    if (!box?.min || !box?.max) continue;
+    const midX = (box.min[0] + box.max[0]) * 0.5,
+      midZ = (box.min[2] + box.max[2]) * 0.5;
+    const dist2 = (midX - eye[0]) ** 2 + (midZ - eye[2]) ** 2;
+    if (dist2 > reach2) continue;
+    near.push({ aabb: box, dist2 });
+  }
+  near.sort((a, b) => a.dist2 - b.dist2);
+  const cap = Math.min(SHELTER_MAX, (xzOut.length / 4) | 0, (yOut.length / 2) | 0);
+  let n = 0;
+  for (; n < near.length && n < cap; n++) {
+    const { min, max } = near[n].aabb;
+    const base = n * 4;
+    xzOut[base] = min[0];
+    xzOut[base + 1] = min[2];
+    xzOut[base + 2] = max[0];
+    xzOut[base + 3] = max[2];
+    yOut[n * 2] = min[1];
+    yOut[n * 2 + 1] = max[1];
+  }
+  return n;
+}
+
 export const LAB_WX_VS =
   LAB_HEAD +
   `layout(location=0) in vec2 aCorner;
@@ -129,6 +170,9 @@ layout(location=1) in vec4 aSeed;      // x,y,z in the box + phase
 uniform mat4 uVP; uniform vec3 uEye, uRight, uUp;
 uniform float uTime, uKind, uBox, uFall;
 uniform vec2 uWindV, uWindOff;
+uniform int uShelterN;
+uniform vec4 uShelterXZ[${SHELTER_MAX}];
+uniform vec2 uShelterY[${SHELTER_MAX}];   // x floor, y roof - without the floor an oversized AABB dried open air under it
 out float vT; out float vSeed;
 void main(){
   vSeed = aSeed.w;
@@ -158,6 +202,15 @@ void main(){
   p += vec3(uWindOff.x, 0.0, uWindOff.y) * gust;
   p.y -= uTime * fall;
   p = mod(p - uEye + uBox*0.5, uBox) + uEye - uBox*0.5;
+  // WET1c: inside a building's volume (porch, room) the drop is gone - depth alone cannot hide rain in open sky under a roof
+  for (int i = 0; i < ${SHELTER_MAX}; i++) {
+    if (i >= uShelterN) break;
+    vec4 b = uShelterXZ[i];
+    vec2 yy = uShelterY[i];
+    if (p.x >= b.x && p.x <= b.z && p.z >= b.y && p.z <= b.w && p.y > yy.x - 0.2 && p.y < yy.y + 0.4) {
+      vT = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;
+    }
+  }
   // PROTO-14 (7, Mac: the particles show upright at the start instead
   // of coming down). The streak was oriented from a velocity whose
   // horizontal part is the wind - and the billboard's side vector came
@@ -201,8 +254,8 @@ out vec4 o;
 void main(){
   if (uKind < 0.5) {
     // a drop is bright at its head and fades along the streak
-    float a = smoothstep(0.0,0.35,vT) * 0.42;
-    o = vec4(vec3(0.72,0.78,0.86), a);
+    float a = smoothstep(0.0,0.35,vT) * 0.22;   // WET1b: less needle, more veil
+    o = vec4(vec3(0.68,0.74,0.82), a);
   } else {
     o = vec4(vec3(0.94,0.96,1.0), 0.72);
   }
@@ -315,8 +368,21 @@ layout(location=1) in vec4 aSeed;      // x,y,z in the box + the drop's own numb
 uniform mat4 uVP; uniform vec3 uEye, uRight;
 uniform float uTime, uKind, uBox, uFall, uStorm;
 uniform vec2 uWindV, uWindOff;
+uniform int uShelterN;
+uniform vec4 uShelterXZ[${SHELTER_MAX}];
+uniform vec2 uShelterY[${SHELTER_MAX}];
 out vec2 vUv; out float vShade;
 vec3 wrapped(vec3 p) { return mod(p - uEye + uBox * 0.5, uBox) + uEye - uBox * 0.5; }
+// inside a building's volume the drop is gone, as the lab's are: depth alone cannot hide a fall under a roof
+bool sheltered(vec3 p) {
+  for (int i = 0; i < ${SHELTER_MAX}; i++) {
+    if (i >= uShelterN) break;
+    vec4 b = uShelterXZ[i];
+    vec2 yy = uShelterY[i];
+    if (p.x >= b.x && p.x <= b.z && p.z >= b.y && p.z <= b.w && p.y > yy.x - 0.2 && p.y < yy.y + 0.4) return true;
+  }
+  return false;
+}
 void main(){
   float s = aSeed.w, size = fract(s * 13.1), gust = 0.7 + fract(s * 3.7) * 0.6;
   vec3 p = aSeed.xyz;
@@ -325,6 +391,7 @@ void main(){
     float fall = uFall * (0.8 + 0.4 * size) * (1.0 + 0.15 * uStorm);
     vec2 wind = uWindV * gust;
     p = wrapped(p + vec3(uWindOff.x, 0.0, uWindOff.y) * gust - vec3(0.0, uTime * fall, 0.0));
+    if (sheltered(p)) { vUv = vec2(0.0); vShade = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     vec3 vel = vec3(wind.x, -fall, wind.y);
     float speed = length(vel);
     vec3 dir = vel / speed;
@@ -338,6 +405,7 @@ void main(){
     // a flake: slow, the wind's to carry, fluttering on two beats of its own
     float fall = uFall * (0.55 + 0.3 * fract(s * 7.3));
     p = wrapped(p + vec3(uWindOff.x, 0.0, uWindOff.y) * (0.9 + 0.4 * gust) - vec3(0.0, uTime * fall, 0.0));
+    if (sheltered(p)) { vUv = vec2(0.0); vShade = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     float a1 = uTime * (0.9 + 0.6 * fract(s * 5.1)) + s * 31.0, a2 = uTime * (0.5 + 0.4 * fract(s * 9.7)) + s * 17.0;
     p += vec3(sin(a1) + 0.5 * sin(a2 * 2.3), 0.15 * sin(a2), cos(a2) + 0.5 * cos(a1 * 1.7)) * (0.35 + 0.25 * length(uWindV));
     // most flakes small, a few clumps
@@ -431,7 +499,7 @@ export class PrecipitationRenderer {
   /** @type {WebGLUniformLocation|null} */ uSnow = null;
   /** @type {WebGLUniformLocation|null} */ uColor = null;
 
-  /** AUDIT 58 (f3/render): `opts.enhanced` is the LANE, not the frame -
+  /** `opts.enhanced` is the LANE, not the frame -
    *  the host passes `sky.enhanced` (scenes/shared.js's createSkyController
    *  return), which is fixed for a scene, while the per-frame
    *  `precip.enhanced` field below rides the deck. The lane builds WX1's
@@ -547,7 +615,7 @@ export class PrecipitationRenderer {
      *  walk it on the front under the enhanced environments; the classic
      *  draw never reads it and never sets it. */
     this.intensity = 1;
-    /** PRECIP1 (systems/weather/airTemperature.js): the fall's snow share, 0..1 - the hosts hand the front's (`snow`);
+    /** The fall's snow share, 0..1 - the hosts hand the front's (`snow`);
      *  null draws the mode as it is (the classic lane, a test). A wet mode draws its drops at (1 - share) of the
      *  intensity and its flakes at the share, one beside the other (MIX_SHIFT): sleet, wet snow, the snow line. */
     this.snowShare = null;
@@ -586,8 +654,28 @@ export class PrecipitationRenderer {
     const lp = buildProgram(gl, LAB_WX_VS, LAB_WX_FS);
     this.labProgram = lp;
     this.lab = {};
-    for (const u of ['uVP', 'uEye', 'uRight', 'uUp', 'uTime', 'uKind', 'uBox', 'uFall', 'uWindV', 'uWindOff'])
+    for (const u of [
+      'uVP',
+      'uEye',
+      'uRight',
+      'uUp',
+      'uTime',
+      'uKind',
+      'uBox',
+      'uFall',
+      'uWindV',
+      'uWindOff',
+      'uShelterN',
+      'uShelterXZ',
+      'uShelterY',
+    ])
       this.lab[u] = gl.getUniformLocation(lp, u);
+    // shelter buffers may already hold this frame's pack (setShelters before the first drawLab)
+    if (!this._shelterXZ) {
+      this._shelterXZ = new Float32Array(SHELTER_MAX * 4);
+      this._shelterY = new Float32Array(SHELTER_MAX * 2); // minY, maxY pairs
+      this._shelterN = 0;
+    }
     // the lab's instances: x,y,z in [0, BOX) + a phase, from the lab's
     // own xorshift so the scatter is the lab's scatter
     const n = LAB_COUNTS.rain;
@@ -630,7 +718,21 @@ export class PrecipitationRenderer {
     const program = buildProgram(gl, BETTER_FALL_VS, BETTER_FALL_FS);
     this.betterProgram = program;
     this.better = {};
-    for (const uniform of ['uVP', 'uEye', 'uRight', 'uTime', 'uKind', 'uBox', 'uFall', 'uStorm', 'uWindV', 'uWindOff'])
+    for (const uniform of [
+      'uVP',
+      'uEye',
+      'uRight',
+      'uTime',
+      'uKind',
+      'uBox',
+      'uFall',
+      'uStorm',
+      'uWindV',
+      'uWindOff',
+      'uShelterN',
+      'uShelterXZ',
+      'uShelterY',
+    ])
       this.better[uniform] = gl.getUniformLocation(program, uniform);
   }
 
@@ -667,6 +769,11 @@ export class PrecipitationRenderer {
     gl.uniform1f(uniforms.uFall, BETTER_FALL.fall[mode] ?? BETTER_FALL.fall.rain);
     gl.uniform2fv(uniforms.uWindV, this.windV);
     gl.uniform2fv(uniforms.uWindOff, this.windUpload()); // the flakes aside while drawFall draws them
+    gl.uniform1i(uniforms.uShelterN, this._shelterN | 0); // Under a roof, as the lab's fall is
+    if (this._shelterN > 0) {
+      gl.uniform4fv(uniforms.uShelterXZ, this._shelterXZ);
+      gl.uniform2fv(uniforms.uShelterY, this._shelterY);
+    }
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
@@ -677,6 +784,19 @@ export class PrecipitationRenderer {
     gl.enable(gl.CULL_FACE);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+  }
+
+  /**
+   * Buildings whose AABB hides rain under a roof or wall. Call before drawFall while it rains.
+   * @param {Array<{ aabb?: { min: number[], max: number[] } }>} buildings
+   * @param {number[]|Float32Array} eye
+   */
+  setShelters(buildings, eye) {
+    if (!this._shelterXZ) {
+      this._shelterXZ = new Float32Array(SHELTER_MAX * 4);
+      this._shelterY = new Float32Array(SHELTER_MAX * 2);
+    }
+    this._shelterN = packShelters(this._shelterXZ, this._shelterY, buildings, eye);
   }
 
   /** The seconds the drawing frame hands its program - the
@@ -863,8 +983,14 @@ export class PrecipitationRenderer {
     gl.uniform1f(L.uFall, LAB_FALL[mode] ?? LAB_FALL.rain);
     gl.uniform2fv(L.uWindV, this.windV);
     gl.uniform2fv(L.uWindOff, this.windUpload()); // AUDIT PRECIP FALL-6/7: the flakes aside while drawFall draws them
+    gl.uniform1i(L.uShelterN, this._shelterN | 0); // Rain under a roof
+    if (this._shelterN > 0) {
+      gl.uniform4fv(L.uShelterXZ, this._shelterXZ);
+      gl.uniform2fv(L.uShelterY, this._shelterY);
+    }
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST); // walls and roofs occlude; an open 2D run left this off and rain drew through
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.labVao);
@@ -873,11 +999,12 @@ export class PrecipitationRenderer {
     gl.enable(gl.CULL_FACE);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+    // leave DEPTH_TEST on: the street's next opaque pass wants it (classic lab never touched it)
   }
 
   draw(mode, proj, view, camPos, camRight, timeSeconds) {
     if (this.enhanced) return this.drawLab(mode, proj, view, camPos, camRight, timeSeconds);
-    // AUDIT 58 (f3/render): below this line `this.enhanced` is FALSE, and
+    // Below this line `this.enhanced` is FALSE, and
     // every arm that asked it again was dead - the enhanced profiles it
     // chose, and the countCap it read (?rain=<n> caps the LAB's volume,
     // drawLab above, which is the only volume big enough to need it).

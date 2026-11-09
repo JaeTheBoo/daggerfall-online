@@ -100,6 +100,8 @@ import { billboardKey } from './billboardKey.js'; // AUDIT 68 S16-bbkey-stale-sh
 import { windfallLawOn, swayShare } from './windfallSway.js'; // A flat's lean under Windfall's law, as the main pass drew it
 import { pageParam } from '../systems/pageQuery.js'; // The page's query, parsed once a search
 import { GLASS_INTERIOR, GLASS_EXTERIOR, RW_SEED_GLSL } from './realWindows.js'; // An interior's declared glass, which the emission replay never blooms - FINAL AUDIT: nor a dark room's
+import { PUDDLE_PASS_FS, PUDDLE_BLEND_FS, WET_PROXY_GATE } from './puddleProxyGlsl.js'; // puddle colour proxy - own pass, not terrain FS
+import { puddleProxyOn } from '../systems/weather/wetness.js'; // Full tier only
 
 /** The kill door: `?air=off` keeps EL1 and EL2 and drops the three effects. */
 export function airOn(search = globalThis.location?.search ?? '') {
@@ -455,6 +457,39 @@ export function holdPrevRect(out, rect, canvas) {
   out[2] = rect[2] / W;
   out[3] = rect[3] / H;
   return out;
+}
+
+/** A uniform's value as its program holds it: `v` the floats the GL keeps, `sent` whether any went up yet. */
+const heldValue = (n) => ({ v: new Float32Array(n), sent: false });
+/** Whether `src` moves a held uniform, keeping it when so. Compared as the GL keeps it, a float each, by Object.is,
+ *  so -0 and NaN are values of their own. The first ask always moves it. */
+export function heldMoved(held, src) {
+  let moved = !held.sent;
+  held.sent = true;
+  for (let i = 0; i < held.v.length; i++) {
+    const x = Math.fround(src[i]);
+    if (!Object.is(held.v[i], x)) {
+      held.v[i] = x;
+      moved = true;
+    }
+  }
+  return moved;
+}
+/** What an emitter program holds of the uniforms its bind sends. A uniform stays with its program between binds, so
+ *  the replay sends each again only when it moves: the fixed ones (the identity view, the three samplers' units)
+ *  once for the program's life. */
+function emitHeld(prog) {
+  return (prog.held ??= {
+    fixed: false,
+    proj: heldValue(16),
+    projInfo: heldValue(4),
+    rect: heldValue(4),
+    canvas: heldValue(2),
+    bloom: heldValue(2),
+    wind: heldValue(4),
+    sway: heldValue(4),
+    axis: heldValue(4),
+  });
 }
 
 /** THE CONTACT BLOCK, for the lit lane shaders (a solid's, the terrain's,
@@ -1315,6 +1350,8 @@ export function airPassPrograms(opts, volLinear) {
     quad(resolveFs(1, 0)),
     quad(resolveFs(1, 1)),
     quad(VOLBLUR_FS),
+    quad(PUDDLE_PASS_FS),
+    quad(PUDDLE_BLEND_FS),
     ...(opts.glsl ? [quad(volFs(opts.glsl, opts.maxLights ?? 48, volLinear))] : []),
     ...(opts.glsl && volLinear ? [quad(volToneFs(opts.glsl))] : []),
   ];
@@ -1421,6 +1458,21 @@ export class AirPass {
         ),
       ),
       volBlur: P(QUAD_VS, VOLBLUR_FS, ['uSrc', 'uTexel', 'uDepth', 'uProjInfo', 'uRect', 'uCanvas']), // The tile's average, by depth
+      puddle: P(QUAD_VS, PUDDLE_PASS_FS, [
+        'uDepth',
+        'uFrame',
+        'uProjInfo',
+        'uRect',
+        'uCanvas',
+        'uVP',
+        'uViewRot',
+        'uCamPos',
+        'uWet',
+        'uTilemap',
+        'uRoadMap',
+        'uEcoOrigin',
+      ]), // march + road gate + terrain lattice
+      puddleBlend: P(QUAD_VS, PUDDLE_BLEND_FS, ['uPuddle']),
       vol: null,
       volTone: null, // Built below, only with the lane's GLSL in hand
     };
@@ -1505,6 +1557,19 @@ export class AirPass {
     this._glareHold = new Map();
     this._glareFrame = 0; // Each light's held range by its place (glareKey), and the glare pass's count
     this.contactParams = new Float32Array([AIR_CONTACT_LENGTH, AIR_CONTACT_THICKNESS, AIR_CONTACT_FLOOR, 0]);
+    this._wet = new Float32Array(4); // puddle fill gates the proxy pass
+    this._wetRoadTex = null; // eye-chunk tilemap for roadGate
+    this._wetRoadMap = new Float32Array(4); // origin.xz, tileSize, enabled
+    this._wetRoadEco = new Int32Array(2); // chunk's first world tile - pudNoise lattice
+    // usampler2D refuses a null / float unit - keep a 1x1 R8UI for the off path
+    this._wetRoadDummy = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, this._wetRoadDummy);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, 1, 1, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+    gl.bindTexture(gl.TEXTURE_2D, null);
     this.pending = false; // a resolve is owed to the frame
     this.width = 0;
     this.height = 0;
@@ -1534,6 +1599,7 @@ export class AirPass {
     this._planes = new Float32Array(24); // The emission replay's frustum
     this._white = new Float32Array([1, 1, 1]);
     this._vp = new Float32Array(16);
+    this._bloomSize = new Float32Array(2); // the bloom image's size, as an emitter program takes it
   }
 
   /** (Re)allocate the images for a world viewport of w x h pixels. */
@@ -1599,7 +1665,7 @@ export class AirPass {
   /** The frame image for a canvas of W x H - RGBA8 with a 24-bit depth
    *  TEXTURE (EL6: the AO, the glares, the emitters and the shafts read it
    *  at the resolve - the frame's own depth, no replay), (re)allocated when
-   *  the canvas changes size. */
+   *  the canvas changes size. PuddleOut is never a draw attachment. */
   _ensureFrame(W, H, slot = 'canvas') {
     const gl = this.gl;
     const kept = this._frames[slot];
@@ -1643,6 +1709,21 @@ export class AirPass {
       depths.push(depth);
       fbos.push(fb);
     }
+    // full-res puddle out (half-res tore reflections into bands); no prevColour - the proxy reads this frame
+    const mkColor = (texW, texH) => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, texW, texH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      return { tex, fbo, w: texW, h: texH };
+    };
+    const puddle = mkColor(W, H);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, null);
     this.frame = this._frames[slot] = {
@@ -1652,6 +1733,10 @@ export class AirPass {
       depthIndex: 0,
       depth: depths[0],
       prevDepth: depths[1],
+      puddle: puddle.tex,
+      puddleFbo: puddle.fbo,
+      puddleW: W,
+      puddleH: H,
       fbo: fbos[0],
       w: W,
       h: H,
@@ -1667,6 +1752,10 @@ export class AirPass {
     gl.deleteTexture(k.tex);
     for (const d of k.depths) gl.deleteTexture(d);
     for (const f of k.fbos) gl.deleteFramebuffer(f);
+    if (k.puddle) {
+      gl.deleteTexture(k.puddle);
+      gl.deleteFramebuffer(k.puddleFbo);
+    }
     if (k.aoDepth) {
       gl.deleteTexture(k.aoDepth);
       gl.deleteFramebuffer(k.aoFbo);
@@ -1712,14 +1801,14 @@ export class AirPass {
     return true;
   }
   /**
-   * WHAT LIES UNDER THE WATER. The water refracts the scene behind its surface and measures
-   * the water's depth off it - and the frame's colour and depth are the very images it draws into, which no program
-   * may sample while they are bound. So, once a world frame, before its first water draw: one blit of both into a
-   * copy of the frame's own formats (the colour LINEAR, the depth NEAREST - a blit of depth must be). The water reads
-   * the copy; the frame goes on as it stood. A no-op with no frame bound.
-   * @returns {{color: WebGLTexture, depth: WebGLTexture, w: number, h: number}|null}
+   * WHAT LIES UNDER THE WATER. The water refracts the scene behind it and measures its depth off it, and no program
+   * may sample the frame's images while they are bound: before a world frame's first water draw, a blit of both into
+   * a copy of their formats (the colour LINEAR, the depth NEAREST, as a blit of depth must be). `part` the texels the
+   * water can read, [x0, y0, x1, y1] (waterRowsReach), null for all: only they are copied. A no-op with no frame bound.
+   * @param {ArrayLike<number>|null} [part]
+   * @returns {{color: WebGLTexture, depth: WebGLTexture, w: number, h: number, part: Int32Array|null}|null}
    */
-  snapshotUnderWater() {
+  snapshotUnderWater(part = null) {
     const F = this.frame;
     if (!F || !this.f || !this.fresh) return null;
     const gl = this.gl;
@@ -1744,9 +1833,48 @@ export class AirPass {
     }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.fbo);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.uwFbo);
-    gl.blitFramebuffer(0, 0, F.w, F.h, 0, 0, F.w, F.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    const image = (F.uwImage ??= {
+      color: F.uwColor,
+      depth: F.uwDepth,
+      w: F.w,
+      h: F.h,
+      part: null,
+      kept: new Int32Array(4),
+    });
+    if (part) {
+      image.part = image.kept;
+      image.part.set(part);
+      this._copyUnderWater(part[0], part[1], part[2], part[3]);
+    } else {
+      image.part = null;
+      gl.blitFramebuffer(0, 0, F.w, F.h, 0, 0, F.w, F.h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.fbo); // the frame's own, read and draw, as the world left it
-    return { color: F.uwColor, depth: F.uwDepth, w: F.w, h: F.h };
+    return image;
+  }
+  /** The rest of the frame into a copy taken of part of it, as the frame stands now: a later water draw of the same
+   *  frame reads past that part. The part keeps what it copied, and the water drawn since lies inside it. */
+  fillUnderWater() {
+    const frame = this.frame,
+      part = frame?.uwImage?.part;
+    if (!frame || !part) return;
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame.fbo);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame.uwFbo);
+    if (part[0] < part[2] && part[1] < part[3]) {
+      this._copyUnderWater(0, 0, frame.w, part[1]);
+      this._copyUnderWater(0, part[3], frame.w, frame.h);
+      this._copyUnderWater(0, part[1], part[0], part[3]);
+      this._copyUnderWater(part[2], part[1], frame.w, part[3]);
+    } else this._copyUnderWater(0, 0, frame.w, frame.h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame.fbo); // the frame's own, read and draw, as the world left it
+    frame.uwImage.part = null;
+  }
+  /** One rectangle of the frame's colour and depth into the copy under the water, the far edges exclusive. */
+  _copyUnderWater(x0, y0, x1, y1) {
+    const gl = this.gl;
+    if (x0 < x1 && y0 < y1)
+      gl.blitFramebuffer(x0, y0, x1, y1, x0, y0, x1, y1, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
   }
   /** PERF-SCALE (the review): free a slot's frame image - the world stopped drawing into an image of its own (retro
    *  off, the render scale back at 100%; Renderer._dropWorldImage), so the image-sized frame is not held for the rest
@@ -1822,6 +1950,28 @@ export class AirPass {
     this.canvas[1] = H;
     this.pending = true; // A bound frame is a resolve owed, whether or not the passes ran for it
     return f.fbo;
+  }
+  /** The frame's wet uniform - puddle fill gates the proxy pass. */
+  setWet(w) {
+    if (w) this._wet.set(w);
+    else this._wet.fill(0);
+  }
+  /** Stone puddles only - the tilemap under the eye (renderer.drawTerrain), plus its eco lattice. */
+  setWetRoad(tex, originX, originZ, tileSize, ecoX = 0, ecoZ = 0) {
+    this._wetRoadTex = tex || null;
+    const roadMap = this._wetRoadMap;
+    if (tex && tileSize > 0) {
+      roadMap[0] = originX;
+      roadMap[1] = originZ;
+      roadMap[2] = tileSize;
+      roadMap[3] = 1;
+      this._wetRoadEco[0] = ecoX | 0;
+      this._wetRoadEco[1] = ecoZ | 0;
+    } else {
+      roadMap.fill(0);
+      this._wetRoadEco[0] = 0;
+      this._wetRoadEco[1] = 0;
+    }
   }
 
   /**
@@ -1995,7 +2145,7 @@ export class AirPass {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); // the emitters and the glares add; the target has no depth - both hide by the frame's depth themselves
     gl.blendFunc(gl.ONE, gl.ONE);
-    if (sp && sp.count > 0) this._replayEmission(f, sp, vp, depthOn);
+    if (sp && sp.count > 0) this._replayEmission(f, sp, vp);
     this._glares(f, depthOn);
     gl.disable(gl.BLEND);
     // The bright pass joins them, and the blur runs, once the frame is whole
@@ -2152,7 +2302,7 @@ export class AirPass {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  _replayEmission(f, sp, vp, depthOn) {
+  _replayEmission(f, sp, vp) {
     const gl = this.gl,
       P = this.programs,
       T = this.targets;
@@ -2175,10 +2325,7 @@ export class AirPass {
           if (bound !== P.emitMesh) {
             bound = P.emitMesh;
             gl.useProgram(bound.p);
-            gl.uniformMatrix4fv(bound.uProj, false, vp);
-            gl.uniformMatrix4fv(bound.uView, false, this._identityView);
-            gl.uniform1i(bound.uEmissionTex, 1);
-            this._emitDepth(bound, depthOn, T);
+            this._emitDepth(bound, vp, T);
           }
           if (!vaoBound) {
             gl.uniformMatrix4fv(P.emitMesh.uModel, false, r.matrix);
@@ -2206,16 +2353,13 @@ export class AirPass {
           if (bound !== P.emitBb) {
             bound = P.emitBb;
             gl.useProgram(bound.p);
-            gl.uniformMatrix4fv(bound.uProj, false, vp);
-            gl.uniformMatrix4fv(bound.uView, false, this._identityView);
-            gl.uniform1i(bound.uTex, 0);
-            gl.uniform1i(bound.uEmissionTex, 1);
-            gl.uniform4fv(bound.uFlatWind, r.flatWind);
+            const held = emitHeld(bound);
+            if (heldMoved(held.wind, r.flatWind)) gl.uniform4fv(bound.uFlatWind, r.flatWind);
             if (r.wfAxis) {
-              gl.uniform4fv(bound.uWindfallSway, r.wfSway);
-              gl.uniform4fv(bound.uWindfallAxis, r.wfAxis);
+              if (heldMoved(held.sway, r.wfSway)) gl.uniform4fv(bound.uWindfallSway, r.wfSway);
+              if (heldMoved(held.axis, r.wfAxis)) gl.uniform4fv(bound.uWindfallAxis, r.wfAxis);
             } // The mod's law, as the flats were drawn
-            this._emitDepth(bound, depthOn, T);
+            this._emitDepth(bound, vp, T);
           }
           gl.uniform3fv(P.emitBb.uRight, r.right);
           gl.uniform3fv(P.emitBb.uUp, r.up); // the camera basis the batch was drawn with
@@ -2252,14 +2396,32 @@ export class AirPass {
     gl.uniform4fv(loc.contactParams, this.contactParams);
   }
 
-  /** The frame's depth for an emitter program - on unit 2 (0 and 1 are its own textures). */
-  _emitDepth(prog, depthOn, T) {
-    const gl = this.gl;
-    depthOn(prog);
+  /** An emitter program's frame block at its bind: the frame's depth on unit 2 (0 and 1 are its own textures; unit 0
+   *  takes the depth too, as the depth block binds it), the view-projection and the depth's terms. Each uniform goes
+   *  up only when it differs from what the program holds (emitHeld). */
+  _emitDepth(prog, viewProj, T) {
+    const gl = this.gl,
+      depth = this.frame.depth,
+      held = emitHeld(prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, depth);
     gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, this.frame.depth);
-    gl.uniform1i(prog.uDepth, 2);
-    gl.uniform2f(prog.uBloomSize, T.bloom.w, T.bloom.h);
+    gl.bindTexture(gl.TEXTURE_2D, depth);
+    if (!held.fixed) {
+      gl.uniform1i(prog.uDepth, 2);
+      gl.uniformMatrix4fv(prog.uView, false, this._identityView); // the identity for the program's whole life
+      if (prog.uTex !== undefined) gl.uniform1i(prog.uTex, 0); // the flat program's own picture
+      gl.uniform1i(prog.uEmissionTex, 1);
+      held.fixed = true;
+    }
+    if (heldMoved(held.proj, viewProj)) gl.uniformMatrix4fv(prog.uProj, false, viewProj);
+    if (heldMoved(held.projInfo, this.projInfo)) gl.uniform4fv(prog.uProjInfo, this.projInfo);
+    if (heldMoved(held.rect, this.rect)) gl.uniform4fv(prog.uRect, this.rect);
+    if (heldMoved(held.canvas, this.canvas)) gl.uniform2fv(prog.uCanvas, this.canvas);
+    const size = this._bloomSize;
+    size[0] = T.bloom.w;
+    size[1] = T.bloom.h;
+    if (heldMoved(held.bloom, size)) gl.uniform2fv(prog.uBloomSize, size);
     gl.activeTexture(gl.TEXTURE0);
   }
 
@@ -2457,10 +2619,84 @@ export class AirPass {
     gl.uniform2fv(PR.uCanvas, this.canvas);
     gl.uniform4fv(PR.uGrade, this.grade);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // Puddle colour proxy AFTER resolve - own half-res pass, never in terrain FS (that TDRd)
+    if (prepared) this._puddleProxy(rect);
     gl.bindVertexArray(null);
     gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
     gl.enable(gl.DEPTH_TEST);
+  }
+
+  /**
+   * Half-res screen-space march of THIS frame's colour into puddles, then src-alpha blend onto the resolve.
+   * Gated on puddle fill; uses current depth/colour (fixed prev stamps stretched into double facades).
+   */
+  _puddleProxy(rect) {
+    const gl = this.gl,
+      frameImg = this.frame,
+      progs = this.programs,
+      inputs = this.f;
+    if (!frameImg?.tex || !frameImg.puddleFbo || !inputs?.eye || !puddleProxyOn() || !(this._wet[1] > WET_PROXY_GATE))
+      return;
+    const puddleProg = progs.puddle;
+    gl.disable(gl.BLEND); // Resolve left blend off; keep the half-res out opaque writes
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frameImg.puddleFbo);
+    gl.viewport(0, 0, frameImg.puddleW, frameImg.puddleH);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT); // Never blend uncleared garbage if the draw is refused
+    const clearCol = inputs.clearColor;
+    if (clearCol) gl.clearColor(clearCol[0], clearCol[1], clearCol[2], clearCol[3]);
+    gl.useProgram(puddleProg.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, frameImg.depth);
+    gl.uniform1i(puddleProg.uDepth, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, frameImg.tex);
+    gl.uniform1i(puddleProg.uFrame, 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform4fv(puddleProg.uProjInfo, this.projInfo);
+    gl.uniform4fv(puddleProg.uRect, rect);
+    gl.uniform2fv(puddleProg.uCanvas, this.canvas);
+    gl.uniformMatrix4fv(puddleProg.uVP, false, this._vp);
+    const viewM = inputs.view,
+      viewRot = this._viewRot;
+    viewRot[0] = viewM[0];
+    viewRot[1] = viewM[4];
+    viewRot[2] = viewM[8];
+    viewRot[3] = viewM[1];
+    viewRot[4] = viewM[5];
+    viewRot[5] = viewM[9];
+    viewRot[6] = viewM[2];
+    viewRot[7] = viewM[6];
+    viewRot[8] = viewM[10];
+    gl.uniformMatrix3fv(puddleProg.uViewRot, false, viewRot);
+    gl.uniform3fv(puddleProg.uCamPos, inputs.eye);
+    gl.uniform4fv(puddleProg.uWet, this._wet);
+    // usampler2D needs a real R8UI (null → draw fails; uncleared puddle then wiped the resolve red via depth.r)
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this._wetRoadTex || this._wetRoadDummy);
+    gl.uniform1i(puddleProg.uTilemap, 2);
+    gl.uniform4fv(puddleProg.uRoadMap, this._wetRoadMap);
+    gl.uniform2i(puddleProg.uEcoOrigin, this._wetRoadEco[0], this._wetRoadEco[1]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // blend onto the resolved image (canvas or retro target)
+    const dest = this.resolveTo?.fbo ?? null;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dest);
+    gl.viewport(0, 0, frameImg.w, frameImg.h);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(progs.puddleBlend.p);
+    gl.activeTexture(gl.TEXTURE0); // Was left on unit 2 → sampled depth as (d,0,0,1) = solid red
+    gl.bindTexture(gl.TEXTURE_2D, frameImg.puddle);
+    gl.uniform1i(progs.puddleBlend.uPuddle, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disable(gl.BLEND);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
   }
 
   /** Drop the frame target without resolving (the door closed, the lane left mid-frame). */

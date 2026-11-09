@@ -86,6 +86,7 @@ export const EMPTY_MODS = Object.freeze({
   standing: Object.freeze(new Array(STANDING_CHANNELS).fill(0)),
   ...Object.fromEntries(WARDROBE_CHANNELS.map((k) => [k, 0])),
   magicka: 0, // EG15: the maximum magicka's points
+  healthPct: 0, // per cent on Daggerfall's own maximum health (chargen.js defineLiveMaxHealth reads it)
 });
 /** A fresh, writable record for a fold to fill. */
 export const newMods = () => ({
@@ -98,6 +99,7 @@ export const newMods = () => ({
   standing: new Array(STANDING_CHANNELS).fill(0),
   ...Object.fromEntries(WARDROBE_CHANNELS.map((k) => [k, 0])),
   magicka: 0,
+  healthPct: 0,
 });
 
 const _folds = new Map();
@@ -179,6 +181,7 @@ export function computeEntityMods(entity) {
     if (Array.isArray(m.standing))
       for (let g = 0; g < STANDING_CHANNELS; g++) out.standing[g] += Number(m.standing[g]) || 0; // LOOT14
     for (const k of WARDROBE_CHANNELS) out[k] += Number(m[k]) || 0;
+    out.healthPct += m.healthPct | 0;
     out.magicka += m.magicka | 0; // EG15: whole points
   }
   entity._mods = out;
@@ -216,6 +219,29 @@ export function entityResistMod(entity, elements) {
   let out = 0;
   for (const el of elements ?? []) if (r?.[el]) out += r[el];
   return out;
+}
+/** What the striker's gear adds to a weapon's own roll before its modifiers (systems/weaponMastery.js
+ *  weaponGearAdd registers it; both cores read it here, off the import cycle a direct read would make). */
+let _rollAdd = null;
+export function registerWeaponRollAdd(fn) {
+  _rollAdd = typeof fn === 'function' ? fn : null;
+}
+export const weaponRollAdd = (attacker, weapon, target, rolls) =>
+  _rollAdd ? Number(_rollAdd(attacker, weapon, target, rolls)) || 0 : 0;
+/** The weapon's roll with its gear, remembering the share that was the weapon's own. A blow wears its weapon by a
+ *  tenth of its damage (formulas.js damageEquipment); without the share, a geared hit wore the blade many times the
+ *  base rate. damageEquipment takes the share (takeWeaponWearShare) and wears the blade by that part alone. */
+let _wearShare = 1;
+export function weaponRollWithGear(roll, attacker, weapon, target, rolls) {
+  const add = weaponRollAdd(attacker, weapon, target, rolls);
+  _wearShare = add > 0 ? Math.max(0, roll) / Math.max(1, roll + add) : 1;
+  return roll + add;
+}
+/** The share of the last rolled blow that was the weapon's own (1 with no gear), and back to 1 - read once per blow. */
+export function takeWeaponWearShare() {
+  const share = _wearShare;
+  _wearShare = 1;
+  return share;
 }
 /** The weapon's rolled damage through every registered modifier, in
  *  registration order. */

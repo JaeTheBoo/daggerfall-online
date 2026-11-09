@@ -489,6 +489,8 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   // one range a request, a refused answer never read whole
   const range = sliceOf('async function fetchPackRange(', '/** The channel\'s download in flight');
   assert.match(range, /Range: `bytes=\$\{start\}-\$\{end - 1\}`/);
+  // never through Chromium's HTTP cache: Windows' disk cache refuses parallel pieces of one file (ERR_CACHE_OPERATION_NOT_SUPPORTED)
+  assert.match(range, /cache: 'no-store'/);
   assert.match(range, /if \(res\.status !== 206 \|\| !res\.body\) \{ stop\.abort\(\); return \{ status: res\.status, contentRange, bytes: Buffer\.alloc\(0\) \}; \}/);
 });
 
@@ -574,4 +576,9 @@ test('DA13: the release script\'s own commands, run - seed and pack from the env
     assert.equal(good.status, 0);
     assert.match(good.stdout, /^v0\.1\.10 -> v0\.1\.12: 1 files, /);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('HOSTING-PIN: the pin is null or a release tag the channel reads, so Host and Join can fetch it', () => {
+  const { HOSTING_PIN } = require('../../app/lib/hostingPin.cjs');
+  assert.ok(HOSTING_PIN === null || G.versionOfTag(HOSTING_PIN), `not a release tag: ${HOSTING_PIN}`);
 });

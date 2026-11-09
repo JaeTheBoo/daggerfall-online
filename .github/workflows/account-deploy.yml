@@ -124,6 +124,7 @@ on:
       - "src/net/kitMight.js"
       - "src/net/mightLaw.js"
       - "src/net/marketLaw.js"
+      - "src/net/marketAffixLaw.js"
       - "src/net/vendorLaw.js"
       - "src/net/patronLaw.js"
       - "src/net/writLaw.js"
@@ -478,6 +479,13 @@ on:
       - "src/poi/poiImage.js"
       - "server/src/staffFeedLaw.js"
       - "src/ui/touch/touchDevice.js"
+      - "src/systems/toybox/toyboxLaw.js"
+      - "src/systems/toybox/toyboxItem.js"
+      - "src/player/noClip.js"
+      - "src/net/staffEvent/toyboxEvent.js"
+      - "src/net/invasion/invasionWire.js"
+      - "src/net/invasion/invasionBlows.js"
+      - "src/systems/toybox/toyboxSpecial.js"
   workflow_dispatch:
 
 permissions:

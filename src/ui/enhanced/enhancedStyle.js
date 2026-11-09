@@ -2500,12 +2500,12 @@ ${badgeCss()}
 .px-home.px-title .px-menu .doorbtn .px-c { font-size: 14px; }
 .px-home.px-title .px-menu[data-level="top"] { width: min(780px, 100%); gap: 10px 18px; }
 .px-home.px-title .px-menu[data-level="top"] .doorbtn { flex: 1 1 300px; min-height: 76px; padding-top: 8px; padding-bottom: 8px; font-size: 28px; }
-.px-home.px-title .px-menu[data-level="offline"] .px-pagehead,
-.px-home.px-title .px-menu[data-level="offline"] .px-pagenote { flex: 0 0 100%; margin: 0; }
+.px-home.px-title .px-menu:not([data-level="top"]) .px-pagehead,
+.px-home.px-title .px-menu:not([data-level="top"]) .px-pagenote { flex: 0 0 100%; margin: 0; }
 /* the offline level's word and line stand bare on the map, among its own names - a glow of the night under them (Plus's
    alone: DFO Grimoire writes them on its page) */
-:root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu[data-level="offline"] .px-pagehead,
-:root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu[data-level="offline"] .px-pagenote { text-shadow: 1px 1px 0 #000, 0 0 6px #000, 0 0 14px #000; }
+:root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu:not([data-level="top"]) .px-pagehead,
+:root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu:not([data-level="top"]) .px-pagenote { text-shadow: 1px 1px 0 #000, 0 0 6px #000, 0 0 14px #000; }
 .px-home.px-title .px-menu .doorbtn.door-back { margin-top: 0; min-height: 50px; font-size: 15px; }
 /* a phone: the two questions one over the other, the games two to a row and the way back under them */
 @media (max-width: 600px) {
@@ -2848,7 +2848,7 @@ ${SUPPORT_MARKS_CSS}
 .px-timerswin .tm-name::before { content: '\\25c6'; position: absolute; left: -14px; top: 50%; transform: translateY(-50%); font-size: 9px;
   line-height: 1; color: var(--tm-kind, #9c937d); }
 .px-timerswin .tm-gate { --tm-kind: ${heraldCss('gate')}; } .px-timerswin .tm-serpent { --tm-kind: ${SERPENT_RING_MAP_CSS}; } .px-timerswin .tm-super { --tm-kind: ${SD_RING_MAP_CSS}; } .px-timerswin .tm-star { --tm-kind: ${STAR_VIOLET_CSS}; } .px-timerswin .tm-ketch { --tm-kind: ${heraldCss('ketch')}; } .px-timerswin .tm-raid { --tm-kind: #f2c46b; } .px-timerswin .tm-battle { --tm-kind: #d98074; }
-.px-timerswin .tm-front { --tm-kind: #8fd17a; } .px-timerswin .tm-seat { --tm-kind: #c08a3e; } .px-timerswin .tm-reset { --tm-kind: #85a8a1; } .px-timerswin .tm-elite { --tm-kind: ${EG_ARCH_RING_CSS}; }
+.px-timerswin .tm-front { --tm-kind: #8fd17a; } .px-timerswin .tm-invasion { --tm-kind: #c25be0; } .px-timerswin .tm-seat { --tm-kind: #c08a3e; } .px-timerswin .tm-reset { --tm-kind: #85a8a1; } .px-timerswin .tm-elite { --tm-kind: ${EG_ARCH_RING_CSS}; }
 .px-timerswin .tm-row.live { background: rgba(192,138,62,0.08); }
 .px-timerswin .tm-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .px-timerswin .tm-name { font-size: 15px; color: #efe8d6; }

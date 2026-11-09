@@ -259,6 +259,7 @@ const patron = (/** @type {string} */ tier) => () =>
 const apostle = () =>
   t('coll.how.apostle', 'A Patreon reward with no tier to pledge yet - for now it is granted by name.');
 const developer = () => t('coll.how.developer', 'The game’s developers.');
+const moderator = () => t('coll.how.moderator', 'The game’s moderators.');
 const dungeonMaster = () =>
   t('coll.how.dungeonmaster', 'The game’s Dungeon Master, who may speak to chat in orange with /dm.');
 const broker = (/** @type {string} */ id) => () =>
@@ -362,6 +363,7 @@ export const WARDROBE = Object.freeze({
       ),
     ), // AUDIT COLLECTIONS-II (lane 1): server-account/src/titles.js FOUNDER_UNTIL, firstPlayed, FOUNDER_HANDLES; founderLink.js
     developer: E('staff', 'staff', developer, { with: ['aura:seraphwings', 'glyph:dev'] }),
+    moderator: E('staff', 'staff', moderator, { with: ['glyph:mod'] }),
     dungeonmaster: E('staff', 'staff', dungeonMaster, { with: ['glyph:dm'] }),
     disciple: E('patrons', 'patron', patron('disciple'), { with: ['glyph:disciple'] }),
     apostle: E('patrons', 'dormant', apostle, { with: ['glyph:apostle'] }),
@@ -523,6 +525,7 @@ export const WARDROBE = Object.freeze({
     ), // AUDIT COLLECTIONS-II (lane 1): `fest_given` counts the cakes others take (festival.js takeFromOffering)
     nirnrootsage: E('bestowed', 'bestowed', bestowed, { with: ['aura:sagesmoke', 'glyph:nirnrootsage'] }), // NIRNROOT-SAGE: Blob-Marley's own
     coldharbour: E('bestowed', 'bestowed', bestowed, { with: ['aura:vampirichaze', 'glyph:coldharbour'] }), // BLOOD-OF-COLDHARBOUR: Trakel's own
+    worldturtle: E('bestowed', 'bestowed', bestowed, { with: ['aura:worldshell', 'glyph:worldturtle'] }), // Eterna's own
     genesis: E('shop', 'shop', shop('title:genesis')), // SHOP: the pre-alpha title, on its plate of fire
     bloodhound: E('hunt', 'open', hunt('bloodhound')), // HUNTERS-MARK
     beastbane: E('hunt', 'open', hunt('beastbane')),
@@ -628,6 +631,14 @@ export const WARDROBE = Object.freeze({
           'A dark violet haze smouldering about you, drops of blood rising from the ground like embers and turning into Daedric runes.',
         ),
     }), // BLOOD-OF-COLDHARBOUR
+    worldshell: E('bestowed', 'bestowed', bestowed, {
+      with: ['title:worldturtle', 'glyph:worldturtle'],
+      look: () =>
+        t(
+          'coll.look.worldshell',
+          'Seven hexagons of green and purple turtle shell turning at your feet, the Flower of Life traced in their light.',
+        ),
+    }),
     eternal: E('shop', 'shop', shop('aura:eternal'), {
       look: () =>
         t(
@@ -687,7 +698,7 @@ export const WARDROBE = Object.freeze({
   glyph: Object.freeze({
     sprout: E('account', 'auto', () => t('coll.how.sprout', 'Every new account shows it for its first two weeks.')),
     dev: E('staff', 'staff', developer, { with: ['title:developer', 'aura:seraphwings'] }),
-    mod: E('staff', 'staff', () => t('coll.how.moderator', 'The game’s moderators.')),
+    mod: E('staff', 'staff', moderator, { with: ['title:moderator'] }),
     dm: E('staff', 'staff', dungeonMaster, { with: ['title:dungeonmaster'] }),
     disciple: E('patrons', 'patron', patron('disciple'), { with: ['title:disciple'] }),
     apostle: E('patrons', 'dormant', apostle, { with: ['title:apostle'] }),
@@ -718,6 +729,7 @@ export const WARDROBE = Object.freeze({
     wikimaid: E('bestowed', 'bestowed', bestowed, { with: ['title:wikimaid', 'aura:lilacwarren'] }),
     nirnrootsage: E('bestowed', 'bestowed', bestowed, { with: ['title:nirnrootsage', 'aura:sagesmoke'] }),
     coldharbour: E('bestowed', 'bestowed', bestowed, { with: ['title:coldharbour', 'aura:vampirichaze'] }),
+    worldturtle: E('bestowed', 'bestowed', bestowed, { with: ['title:worldturtle', 'aura:worldshell'] }),
     origin: E('shop', 'shop', shop('glyph:origin')), // SHOP: the pre-alpha glyph, the ouroboros dragon
     oblivion: E('shop', 'store', bundled), // STOREFRONT: the bundles' two, and the Folios' three
     gatesigil: E('shop', 'store', bundled),

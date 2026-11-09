@@ -113,6 +113,8 @@ export const EVENT_KINDS = Object.freeze({
   super: Object.freeze({ row: true, single: true, get label() { return t('events.kind.super', 'Abyss Dungeon'); } }),
   star: Object.freeze({ row: true, single: false, get label() { return t('events.kind.star', 'Starfall'); } }),
   raid: Object.freeze({ row: true, single: false, get label() { return t('events.kind.raid', 'Town Raid'); } }),
+  // A developer's invasion or dragon attack (systems/toybox/toyboxNews.js): news and a row on every screen
+  invasion: Object.freeze({ row: true, single: false, get label() { return t('events.kind.invasion', 'Invasion'); } }),
   festival: Object.freeze({ row: false, single: true, get label() { return t('events.kind.festival', 'Witches\' Festival'); } }),
   // STOREFRONT: the season's tremors and its Colossus - news alone, as the festival's
   season: Object.freeze({ row: false, single: true, get label() { return t('events.kind.season', 'Season'); } }),
@@ -591,6 +593,17 @@ export const FEATURES = Object.freeze([
     get effect() { return t('features.effect.worldLoads', 'Takes effect when the world next loads.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'waterQuality', initial: 'full', online: 'player', tiers: Object.freeze([tier('full', () => t('features.waterQuality.full', 'Full')), tier('simple', () => t('features.waterQuality.simple', 'Simple'))]) }),   // render/renderer.js waterSimple
+  }),
+  // Wet ground after rain - darkens, sheens, ripples; Full also mirrors
+  // buildings in puddles (air pass). High and Ultra ship Full (mirrors on); Wet is the cheaper middle. `?wet=off` kills it.
+  Object.freeze({
+    id: 'wet-world',
+    group: 'sight',
+    get title() { return t('features.wetWorld.title', 'Wet world'); },
+    get note() { return t('features.wetWorld.note', 'After rain the ground darkens and puddles shine. Wet is sheen and ripples; Full also mirrors buildings in them. Off stays dry.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'wetWorld', initial: 'full', online: 'player', tiers: Object.freeze([tier('full', () => t('features.wetWorld.full', 'Full')), tier('wet', () => t('features.wetWorld.wet', 'Wet')), tier('off', () => t('features.wetWorld.off', 'Off'))]) }),
   }),
   // EL1 (2026-09-17, the Enhanced Lighting arc, tier one): the renderer's
   // lit world on a linear pipeline - render/enhancedLighting.js carries

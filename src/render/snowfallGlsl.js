@@ -261,6 +261,8 @@ const snowFragment = (
   vec3 albedo = mix(${decode('textureGrad(uSnowAlbedo, albedoUV, albedoDx, albedoDy).rgb')}, second, ${f(SNOW_ALBEDO_SECOND.share)}) * (1.0 - clamp(pathW, 0.0, 1.0) * 0.05);
   float packed = (1.0 - remain) * smoothstep(0.0, 0.75, depth) * uSnowDarkening;
   vec3 tex = albedo * (1.0 - packed) * mix(vec3(1.0), vec3(0.94, 0.97, 1.03), clamp(packed * 4.0, 0.0, 1.0));
+  vec2 wetAt = vec2(1.0, 0.0);   // Snow is never wet ground (EL_TERRAIN_FS reads it past the decode)
+  float road = 0.0;   // The snow variant has no tile record left to call a road
 `;
 
 /** The fragment's own declarations: the law (the blanket's path test with it), the far mask and the albedo. */

@@ -31,7 +31,11 @@ import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE:
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct243'; // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
+export const ACCOUNT_VERSION = 'acct247'; // acct247: Eterna holds the World Turtle title, its glyph and the Worldshell aura by name (titles.js WORLD_TURTLE_HANDLES). No migration. Deploy the relay first, then this.
+// acct246: a checkpoint whose batch the database fails, and whose record did not move, is answered `server` (503), not `lease` (realm.js checkpointRealm). No migration. Deploy in either order with the site.
+// acct245: a secret not in mintSecret's shape, or one the primary did not know, costs no lookup (accounts.js SECRET_RE, SESSION_MISS_KEPT_S); one address is counted across isolates (overAddressLimit, wrangler.toml ADDRESS_LIMIT); a pass find may carry several deeds (battlePass.js, `sources`, and `batch` in the pass); seven more hot routes believe the session pass (sessionPass.js PASS_PATHS). No migration. Deploy in either order with the site.
+// acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
+// acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
 // acct241: AUDIT FB1031 W1 W3 W4 (acct236 then acct238 on its branch, renumbered past MUSIC-BOX acct231, PORTAL-BOOK acct232, DRAGON-EACH acct233, EG-MIGHT acct234 and CACHE-SPREAD acct235 at the merges of main; 2026-10-31, WITNESS-MAP's audit; bible/06-Systems/Professions-Arc.md section 61, bible/11-Multiplayer/Scale-Arc.md WITNESS-TILES) - the held map's witnessed ground laid once a UTC day as 64-pixel tiles keyed by the world pixel (witnessTiles.js; migration 0207, witness_tiles and witness_tile_days), by the Motherlodes pick's own scan, or by the minute's job on a day picked before them; POST /v1/prof/ground { character, tiles } answers up to 64 tiles by their keys - two primary-key reads, a replica route and a busy read, never a scan of world_witness - or `laid: false` before the day is laid. The writ board's kept ground is as it was before acct240. Deploy the account service before the site: an older one answers the site's ask 404 or `bad-region`, and the map waits and asks again.
 // acct240: WITNESS-MAP (acct235 then acct237 on its branch, renumbered past MUSIC-BOX acct231, PORTAL-BOOK acct232, DRAGON-EACH acct233, EG-MIGHT acct234 and CACHE-SPREAD acct235 at the merges of main; 2026-10-31, Discord #feature-feedback, Sammy: "Display on the world map 'witnessed areas' for stuff like ores and pearls."; bible/06-Systems/Professions-Arc.md section 61) - POST /v1/prof/ground: a region's confirmed pixels as [x, y] (any region 0..70, the provinces' too), by row then column, 8,192 at most (`more` past it), read off the writ board's kept ground (professions.js regionGround, which now keeps each pixel's x and y); a busy read (busyLaw.js BUSY_READS) on the binding, since an isolate keeps its ground. No migration. Deploy the account service before the site, whose held map asks it. AUDIT FB1031 W3: the keep is ten minutes and a region with none is never kept, so a map's ask past it, and every ask of an empty region, scanned the region's witness rows on the primary; never deployed, acct241 replaced it.   // acct239: AUDIT FB1031 Y6 (acct234 then acct236 on its branch, renumbered past MUSIC-BOX acct231, PORTAL-BOOK acct232, DRAGON-EACH acct233, EG-MIGHT acct234 and CACHE-SPREAD acct235 at the merges of main; 2026-10-31, YARD-WALLS' audit; bible/06-Systems/Online-Arc.md YARD-WALLS) - a yard's piece of a nature archive (a tree or a plant) sent `hung` is no piece (net/decorLaw.js decorPieceOf), refused at a placement, a move or a Confirm, as the placer hangs none; every client drew one on the decal pass. No migration. Deploy in either order with the site: no site sends one.
@@ -512,6 +516,10 @@ export const ROUTES = new Set([
   // CUSTOMS-PASS: a developer grants one account one character through
   // customs - the same wall, the developers' list alone.
   '/v1/mod/customs-pass',
+  // The toybox's grant: a developer's game session sends a piece it made through the server's post (devToybox.js)
+  '/v1/dev/item/grant',
+  // The toybox's events: a developer's game session stages an invasion or a dragon attack (devEvents.js)
+  '/v1/dev/event',
   // INT6: the review of the judge's verdicts - the same wall, the developers' list alone (review.js)
   '/v1/mod/realm-holds',
   '/v1/mod/realm-findings',
@@ -983,6 +991,7 @@ export const ROUTES = new Set([
   // account's alone, and the board's, the professions' and the Marks' switches together. PROF5b: an auction posted, a bid.
   // GOLD-MARKET: a realm character's gold its sales hold, collected into its record.
   '/v1/market/read',
+  '/v1/market/stamp',
   '/v1/market/list',
   '/v1/market/buy',
   '/v1/market/cancel',
