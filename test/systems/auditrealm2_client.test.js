@@ -38,7 +38,7 @@ import { raidSpoilsList, raidSpoilsDay, RAID_SPOILS_KEYS, RAID_SPOILS_TEXT, RAID
 import { registerModSaveData, modSaveRecords, restoreModSaveRecords, newGameModSaveRecords, _resetModSaveData } from '../../src/systems/modSaveData.js';
 import { COME_SAIL_AWAY_VENDOR, TEMPORARY_SHIP_SCENES } from '../../src/systems/comeSailAway/comeSailAway.js';
 import * as comeSailAway from '../../src/systems/comeSailAway/comeSailAway.js';
-import { assignShipToPlayer, sellShip, ownsShip, SHIP_TYPES } from '../../src/systems/banking.js';
+import { assignShipToPlayer, lendShip, sellShip, ownsShip, SHIP_TYPES } from '../../src/systems/banking.js';
 import { createSceneCache, addPermanentScene, removePermanentScene, containsPermanentScene, takeSceneOwn } from '../../src/systems/sceneCache.js';
 import { sellOnlineHome, HOME_SALE_OUT } from '../../src/systems/online/onlineHomes.js';
 import { armUnloadGuard, releaseUnloadGuard } from '../../src/systems/unloadGuard.js';
@@ -379,7 +379,7 @@ function csaBoot(runtime, playerEntity) {
   playerEntity.sceneCache = cache;
   mount(W.top(WORLD, 'registerModSaveData(COME_SAIL_AWAY_VENDOR'), {
     csaRuntime: runtime, registerModSaveData, COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier: comeSailAway.comeSailAwayCarrier,
-    playerEntity, assignShipToPlayer, SHIP_TYPES, removePermanentScene, _sceneCache: () => cache,
+    playerEntity, assignShipToPlayer, lendShip, SHIP_TYPES, removePermanentScene, _sceneCache: () => cache,
     shipPermanentScenes: (s) => { for (const n of TEMPORARY_SHIP_SCENES) if (s === SHIP_TYPES.Small) addPermanentScene(cache, n); },
     // the mod-on arm's own calls, answered and ignored
     csa: { preload() {}, models: null }, registerCommand() {}, CSA_CONSOLE: comeSailAway.CONSOLE, registerItemUseHandler() {}, csaOn: () => true,
