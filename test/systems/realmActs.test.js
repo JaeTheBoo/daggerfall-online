@@ -16,6 +16,8 @@ const WARDEN = PATHS.find((p) => p.id === 'warden');
 const [ALT, RES] = WARDEN.schools;
 const LB = SKILLS.LongBlade;
 const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r)); };
+/** A promise's answer, or 'pending' while it has not settled a few turns on: a test then fails where it would hang. */
+const settled = (/** @type {Promise<any>} */ p) => Promise.race([p, flush(48).then(() => 'pending')]);
 
 /** An online character with the Warden's two schools in its class: `mastered` mastered, Long Blade at 100. */
 function hero({ mastered = [] } = {}) {
@@ -175,7 +177,7 @@ test('one act waits at a time: the same act asked again hears the first answer a
   const again = doAct(e, 'master', { id: LB });
   const other = doAct(e, 'master', { id: ALT });
   assert.equal(again, first);
-  assert.deepEqual(await other, { ok: false, text: 'Wait for the realm to answer your last change.' });
+  assert.deepEqual(await settled(other), { ok: false, text: 'Wait for the realm to answer your last change.' });
   await flush();
   assert.deepEqual(home.asked.map((x) => x.a.id), [LB], 'the other never asked');
   home.release();
