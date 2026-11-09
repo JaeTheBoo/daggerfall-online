@@ -280,13 +280,14 @@ test("seat events: a seat whose record has not stood holds its uses and sends no
   seat.sheet = stockSheet();
   const sword = { templateIndex: templateFor(SKILLS.LongBlade) };
   tallyUse(seat, SKILLS.Running, 3, true);
+  tallyUse(seat, SKILLS.Running, 2, true);
   tallySwing(seat, sword, 1000);
   sendUses(seat, 10_000, true);
   assert.deepEqual(got, [], 'nothing on the stock sheet');
   seat.sheet = Object.assign(stockSheet(), { skills: new Array(35).fill(40) });
   seat.sheetFrom = 'record';
   seatJoined(seat, 20_000);
-  assert.deepEqual(usesOf(seat), { [SKILLS.Running]: 3, [SKILLS.LongBlade]: 1, [SKILLS.CriticalStrike]: 1 }, 'weighed on the record');
+  assert.deepEqual(usesOf(seat), { [SKILLS.Running]: 5, [SKILLS.LongBlade]: 1, [SKILLS.CriticalStrike]: 1 }, 'weighed on the record, each skill summed');
   assert.deepEqual(seat.events.at.get(SKILLS.LongBlade), [40, 0], "at the record's value");
   const gone = seated().seat;
   const logs = [];

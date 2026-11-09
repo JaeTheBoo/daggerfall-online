@@ -387,6 +387,15 @@
     ]
   },
   {
+    "name": "GSUSES-turn-never-moves",
+    "file": "game-server/src/seatKin.js",
+    "old": "    if (due && e.said != null) e.turn += GS_KIN_NEAR_MAX;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_seatuses.test.js"
+    ]
+  },
+  {
     "name": "GSUSES-asks-uncapped",
     "file": "game-server/src/seatKin.js",
     "old": "    if (e.asking || asking.length >= GS_KIN_ASKS_MAX || !(e.stale || due)) return;",
@@ -671,7 +680,7 @@
     "name": "GSUSES-carries-not-refreshed",
     "file": "game-server/src/seatEvents.js",
     "old": "  if (c) store?.delete(key);",
-    "new": "",
+    "new": "  if (c) store?.has(key);",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
     ]

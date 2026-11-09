@@ -31,6 +31,8 @@ function hello(port, frame) {
 }
 
 const closed = (ws) => new Promise((resolve) => ws.on('close', (code) => resolve(code)));
+/** `p`, or a failure once `ms` pass: a close that never comes fails the test rather than holding it. */
+const within = (p, ms = 5000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('nothing came in time')), ms).unref())]);
 
 test('game server: a signed hello joins a dungeon room and is welcomed with the tick rate', async (t) => {
   const { privateKey, publicKey } = await keys();
@@ -102,13 +104,13 @@ test('game server: one seat a realm character on the whole server - a seat in a 
   assert.equal(other.frame.t, 'welcome', 'another character');
   const second = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', CI_ONE), room: 'dungeon:m124' });
   assert.equal(second.frame.t, 'welcome');
-  assert.deepEqual(await firstClosed, [CLOSE_REPLACED, 'seated elsewhere']);
+  assert.deepEqual(await within(firstClosed), [CLOSE_REPLACED, 'seated elsewhere']);
   assert.equal(other.ws.readyState, WebSocket.OPEN, 'the other character keeps its seat');
   assert.equal(gs.rooms.get('dungeon:m124').players.size, 2);
   const secondClosed = closed(second.ws);
   const third = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', CI_ONE), room: DUNGEON });
   assert.equal(third.frame.t, 'welcome', 'the character back in the first room');
-  assert.equal(await secondClosed, CLOSE_REPLACED);
+  assert.equal(await within(secondClosed), CLOSE_REPLACED);
   for (const s of [other, third]) s.ws.close();
 });
 

@@ -255,6 +255,26 @@ test("pupil: in a room of 40 seats a party at its two ends finds itself, a seat 
   assert.equal(pupil.tally._pupil, null, 'the mentor left the room');
 });
 
+test('pupil: in a room of more than GS_KIN_NEAR_MAX others a seat names them in turns, so a party no first ask names finds itself at a later one', async () => {
+  const room = new Map();
+  for (let n = 0; n < 40; n++) {
+    const sheet = n === 39 ? owing(5, 300) : owing(3);
+    const seat = seatAt([n, 0, 0], { sheet, account: `acct-${n}`, ci: `r${String(n).padStart(20, '0')}` }).seat;
+    room.set(seat.account, seat);
+  }
+  const relay = relayOf(new Set(['acct-20', 'acct-39']));
+  mentorSeats(room, relay.ask, 0);
+  mentorSeats(room, relay.ask, 1000);
+  await settle();
+  mentorSeats(room, relay.ask, 2000);
+  const pupil = room.get('acct-20').events;
+  assert.equal(pupil.tally._pupil, null, 'neither first ask names the other');
+  mentorSeats(room, relay.ask, KIN_ASK_MS);
+  await settle();
+  mentorSeats(room, relay.ask, KIN_ASK_MS + 1000);
+  assert.deepEqual(pupil.tally._pupil, { mentor: raisePriceLevel(room.get('acct-39').sheet) }, "the next ask names the room's next others");
+});
+
 test('past 100: a mastered combat skill trains only against a challenging foe, damped by the spam counter, as the page weighs it', () => {
   const skills = { [SKILLS.LongBlade]: 120 };
   const mastered = [SKILLS.LongBlade];
