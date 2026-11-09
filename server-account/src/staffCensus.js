@@ -39,7 +39,7 @@ import { displayName } from './accounts.js';
 import { possessedItemLists, goldOf } from './judge.js';
 import { realmSaveTextOf, REALM_ID_RE } from './realm.js';
 import { lawTemplate, itemWorth, ITEM_UID_RE } from '../../src/systems/item/itemLaw.js';
-import { TEMPLATES } from '../../src/systems/item/itemKinds.js';   // the potion's bottle
+import { TEMPLATES } from '../../src/systems/item/itemKinds.js'; // the potion's bottle
 import { MINED_KEYS, minedMaterial, PLANT_GROUP_TEMPLATES } from '../../src/net/professionLaw.js';
 import { utcDay } from '../../src/net/marksLaw.js';
 import { kept as keptAnswer } from './staffEconomy.js'; // Home's watch kept as the economy's own is
@@ -208,7 +208,8 @@ export function findKinds(/** @type {unknown} */ q) {
   const out = [];
   if ('gold'.includes(s)) out.push({ kind: 'gold', name: kindName('gold') });
   if (['marks', 'silver', 'drakes'].some((w) => w.includes(s))) out.push({ kind: 'marks', name: kindName('marks') });
-  if (POTION_WORDS.some((word) => word.includes(s) || s.startsWith(word.slice(0, -1)))) out.push({ kind: POTION_KIND, name: kindName(POTION_KIND) });
+  if (POTION_WORDS.some((word) => word.includes(s) || s.startsWith(word.slice(0, -1))))
+    out.push({ kind: POTION_KIND, name: kindName(POTION_KIND) });
   const exact = kindOf(s);
   if (exact && !out.some((found) => found.kind === exact)) out.push({ kind: exact, name: kindName(exact) });
   named ??= Array.from({ length: TEMPLATE_SCAN }, (_, t) => ({ t, name: String(lawTemplate(t)?.name ?? '') })).filter(
