@@ -5,7 +5,8 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, and the deeds' crossing done once (`dx`). Pure: characterHome.js runs it, saveOwners.js reads it.
+// run once, the deeds' crossing done once (`dx`) and the station fees paid (`sv`), each refunded once at most. Pure:
+// characterHome.js runs it, saveOwners.js reads it.
 import { toldOf } from './homeChange.js';
 import { practiceOf } from './practicePace.js';
 
@@ -39,6 +40,26 @@ const keptAct = (v) => {
     !!e && typeof e === 'object' && ACT_ID_RE.test(e.i) && (e.c === undefined || (!!e.c && typeof e.c === 'object'))
   );
 };
+/** The station fees the clock keeps, the newest: each refunds once on the service's refusal of its work. */
+export const STATION_KEPT_MAX = 16;
+/** A station's fee kept: the act's id `i`, the work `w`, the station `f`, the coin `c` and paper `p` paid, and `r` 1 once
+ *  refunded. @typedef {{ i: string, w: string, f: string, c?: number, p?: number, r?: 1 }} StationKept */
+/** @param {unknown} v */
+const stationKept = (v) => {
+  const e = /** @type {any} */ (v);
+  const paid = (/** @type {unknown} */ n) => n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) > 0);
+  return (
+    !!e &&
+    typeof e === 'object' &&
+    ACT_ID_RE.test(e.i) &&
+    ACT_ID_RE.test(e.w) &&
+    typeof e.f === 'string' &&
+    /^[a-z]{1,12}$/.test(e.f) &&
+    paid(e.c) &&
+    paid(e.p) &&
+    (e.r === undefined || e.r === 1)
+  );
+};
 
 /**
  * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
@@ -46,7 +67,7 @@ const keptAct = (v) => {
  * the sessions, `ro` the uses a refused raise owes, `ma` the money acts kept and `dx` the crossing, when it wrote any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1 }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[] }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -81,10 +102,20 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1 }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[] }} */
   const out = {};
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
+  const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];
+  if (sv.length)
+    out.sv = sv.map((/** @type {any} */ e) => ({
+      i: e.i,
+      w: e.w,
+      f: e.f,
+      ...(e.c ? { c: e.c } : {}),
+      ...(e.p ? { p: e.p } : {}),
+      ...(e.r === 1 ? { r: /** @type {1} */ (1) } : {}),
+    }));
   if (o.dx === 1) out.dx = 1;
   const pr = practiceOf(o.pr);
   if (pr) out.pr = pr;

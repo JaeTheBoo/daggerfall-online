@@ -342,6 +342,7 @@ import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-W
 import { profState, profPixels, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
 import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
+import { stationWork } from './stationVouchers.js';
 import {
   writBoard, postGuildWrit, supplyGuildWrit, withdrawGuildWrit, setWritBudget, postCommission, fulfilCommission, cancelCommission, declineCommission,
   guildStores, depositGuildStores, withdrawGuildStores,
@@ -690,6 +691,8 @@ const PROF_STATUS = Object.freeze({
   'marks-need-account': 403, 'no-contract': 404, 'contract-gone': 409, 'guild-contracts-max': 409,
   // PROF2b: a Motherlode's strike
   'motherlode-closed': 409, 'motherlode-watch': 409, 'motherlode-found': 409, 'motherlode-full': 409, 'no-gate-key': 503,
+  // a station's voucher the home did not sign, one spent on another work, and a held character's page from before them
+  voucher: 403, 'voucher-used': 409, reload: 409,
 });
 /** PROF5: each market refusal's status - not this account's (a guest, the switches, a moderator's act) 403, no such
  *  listing, order or delivery 404, a conflict with what stands (the Marks, the Stores, the units, the road, the price
@@ -2251,14 +2254,15 @@ const service = {
           '/v1/prof/harvest': () => (isMotherlodeNode(body?.node) ? strikeMotherlode(ctx, who.player, env, body) : harvestNode(ctx, who.player, env, body)),
           '/v1/prof/motherlodes': () => motherlodesRead(ctx, who.player, env, body),   // PROF2b: today's three
           '/v1/prof/spec': () => chooseSpec(ctx, who.player, env, body),
-          '/v1/prof/smelt': () => smeltAtForge(ctx, who.player, env, body),   // PROF2
-          '/v1/prof/craft': () => craftAtAnvil(ctx, who.player, env, body),   // PROF3: the anvil; PROF4: the workbench
-          '/v1/prof/brew': () => brewAtStation(ctx, who.player, env, body),   // PROF12: the alchemy station's brew
-          '/v1/prof/disenchant': () => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
+          // a station's work carries its fee's voucher where a home holds the character (stationVouchers.js)
+          '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
+          '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
+          '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
+          '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
-          '/v1/prof/temper': () => temperPiece(ctx, who.player, env, body),   // CRAFT4: a piece a quality step better
-          '/v1/prof/reforge': () => reforgeWithEssence(ctx, who.player, env, body),   // CRAFT4: a line rolled again for Arcane Essence
-          '/v1/prof/master': () => masterWork(ctx, who.player, env, body),   // MASTER-ART: a Master's work, its lines chosen
+          '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better
+          '/v1/prof/reforge': () => stationWork(ctx, who.player, env, 'reforge', body, (c) => reforgeWithEssence(ctx, who.player, env, body, c)),   // CRAFT4: a line rolled again for Arcane Essence
+          '/v1/prof/master': () => stationWork(ctx, who.player, env, 'master', body, (c) => masterWork(ctx, who.player, env, body, c)),   // MASTER-ART: a Master's work, its lines chosen
           '/v1/stores/withdraw': () => withdrawStores(ctx, who.player, env, body),
           '/v1/stores/deposit': () => depositStores(ctx, who.player, env, body),   // BAG1: what is carried, into the Stores
           // PROF6: the Court's writs, and beside them this board's guild writs and commissions (writs.js writBoard)
@@ -2286,7 +2290,7 @@ const service = {
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a profession's XP, a harvest's silver, a writ's Renown
         // AUDIT PROF-541 B2: a realm record's sequence (a checkpoint's own word) and a refusal's `why` ride with it
-        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
+        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
         if (r.renown?.rose) {
           const key = await signingKey(env, subtle);
           return json({ ...r, order: key ? await mintRenownOrder({ s: who.player.id, lv: r.renown.level }, key, { subtle, nowS }) : null }, 200, origin);

@@ -6,6 +6,7 @@
 import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
+import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
@@ -86,6 +87,9 @@ const money = (keys, ok, frame = BANK_FRAME_MAX) =>
     gold: true,
     frame,
   });
+/** A money act the home works out itself: it changes no server field, and only its gold moves.
+ *  @param {(a: any) => boolean} ok @param {number} [frame] */
+const homeWorked = (ok, frame = BANK_FRAME_MAX) => Object.freeze({ ...money([], ok, frame), home: true });
 /** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
  *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
 export const DECOR_ROOM_RE =
@@ -128,8 +132,9 @@ const seedOk = (v) => v === undefined || sessionSeed(v);
 /**
  * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape, and
  * `landed` when its rule reads the uses: the page asks it only once the home holds the save made for it. A money act
- * (`gold`) carries an id, and `frame` bounds its frame (ACT_FRAME_MAX where none is named).
- * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean, landed?: boolean, gold?: boolean, frame?: number }>>}
+ * (`gold`) carries an id, and `frame` bounds its frame (ACT_FRAME_MAX where none is named). The home works a `home`
+ * act out itself.
+ * @type {Readonly<Record<string, { keys: readonly string[], ok: (a: any) => boolean, landed?: boolean, gold?: boolean, frame?: number, home?: boolean }>>}
  */
 export const ACT_KINDS = Object.freeze({
   master: Object.freeze({ keys: Object.freeze(['masteredSkills', 'skillUses']), ok: (a) => skillSlot(a?.id) }),
@@ -257,11 +262,20 @@ export const ACT_KINDS = Object.freeze({
       (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&
       seedOk(a.r),
   ),
+  // a station's fee (net/stationLaw.js): `w` the work it is paid for, `f` the station; a refund names the work and
+  // carries the service's signed refusal of it (`sig`). The home works both out itself, with no judge
+  stationFee: homeWorked((a) => WORK_ID_RE.test(a?.w) && stationOk(a.f)),
+  stationRefund: homeWorked(
+    (a) => WORK_ID_RE.test(a?.w) && typeof a.sig === 'string' && STATION_SIG_RE.test(a.sig),
+    ACT_FRAME_MAX,
+  ),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
 /** Whether act `k` moves gold. @param {string} k */
 export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold === true;
+/** Whether the home works act `k` out itself (server/src/stationActs.js), with no judge. @param {string} k */
+export const homeKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].home === true;
 /**
  * Where each act with a place is asked, by the seats the relay told the home (server/src/homeSeats.js seatFor): `town`
  * a town or a building in one, `building` a building, `indoors` a building or a dungeon, `any` a place or the road's
@@ -275,6 +289,8 @@ export const SEAT_OF = Object.freeze({
   summon: 'indoors',
   donate: 'building',
   rentRoom: 'building',
+  // every station that asks a fee stands in a town: a shop's, a Mages Guild hall's, or a joinery's yard in the street
+  stationFee: 'town',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

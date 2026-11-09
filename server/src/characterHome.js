@@ -23,7 +23,8 @@ import {
   slotField,
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
+import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import {
@@ -1486,7 +1487,7 @@ export class Character {
       if (h.going) return no('leaving');
       // a money act asked again by its id is answered from what the home kept, and never runs twice
       const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
-      if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept });
+      if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });
       if (this.acting != null || !this.acts.take()) return no('busy');
       // an act with a place needs a seat there; until the relay told one, the page asks again
       const seated = SEATED_KINDS.includes(m.k);
@@ -1526,10 +1527,10 @@ export class Character {
       return { h, text: h.save, a, at };
     });
     if (!job) return;
-    /** @type {Awaited<ReturnType<typeof askJudge>>} */
+    /** @type {Awaited<ReturnType<typeof askJudge>> | Awaited<ReturnType<typeof stationAnswer>>} */
     let r = { ok: false, why: 'judge' };
     try {
-      r = await askJudge(this.env, job.h.id, m.k, job.a, job.text);
+      if (!homeKind(m.k)) r = await askJudge(this.env, job.h.id, m.k, job.a, job.text);
     } catch (err) {
       console.warn(`acts: ${job.h.id} ${m.k} judge failed`, err);
     }
@@ -1540,6 +1541,11 @@ export class Character {
         if (this.held !== h || h.lent || h.going || h.dead) return tell({ t: 'did', n, ...said, ok: false, why: 'held' });
         // a seat left while the judge ran: the act's place is not the one its page stands in now, and it asks again
         if (job.at && !h.owned?.rooms?.includes(job.at)) return tell({ t: 'did', n, ...said, ...(goldKind(m.k) ? { i: m.a.i } : {}), ok: false, why: 'again' });
+        // the home's own act, worked out on the save as it stands now, the coin heard folded in first
+        if (homeKind(m.k)) {
+          this._fold(h);
+          r = await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
+        }
         if (!r.ok) {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });
@@ -1558,10 +1564,13 @@ export class Character {
         }
         const judged = slotted ? parsed(job.text) : null;
         const { next, set, own } = this._actWrite(h, save, judged, r.set, gold);
+        // a fee with no change numbered is not taken, so no voucher goes out for it
+        if (homeKind(m.k) && !own) return tell({ t: 'did', n, ...said, ...id, ok: false, why: 'again' });
         if (Object.hasOwn(HELD_GATES, m.k) || slotted) next.held = this._heldMarked(h, m.k, judged, r.set);
         if (goldKind(m.k)) next.held = this._keptMark(h, m.a.i, own);
         // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own
         if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));
+        if (homeKind(m.k) && gold) next.held = h.heldClock = stationKeptMark(h.heldClock, m.k, m.a, m.a.i, gold);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -1572,7 +1581,7 @@ export class Character {
         h.due = h.dirty && h.due != null ? Math.min(h.due, due) : due;
         h.dirty = true;
         h.stuck = null;
-        const told = { set, ...(own ? { own } : {}) };
+        const told = { set, ...(own ? { own } : {}), ...('v' in r && r.v ? { v: r.v } : {}) };
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
         if (mark) h.did = { n, m: mark, ...id, ...told };
         await this._keep(true);
@@ -1621,7 +1630,7 @@ export class Character {
     if (this.acting?.n === n && this.acting.m === mark) return;
     ws.serializeAttachment({ ...at, lastN: n });
     const d = this.held.did;
-    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}) });
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}), ...(d.v ? { v: d.v } : {}) });
     else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
   }
 

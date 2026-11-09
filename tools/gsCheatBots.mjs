@@ -130,6 +130,7 @@ export function judgeRun(run, lines) {
   if (Array.isArray(run.read)) rows.push(readRowOf(run.read));
   if (Array.isArray(run.bank)) rows.push(bankRowOf(run.bank));
   if (Array.isArray(run.journey)) rows.push(journeyRowOf(run.journey));
+  if (Array.isArray(run.station)) rows.push(stationRowOf(run.station));
   return rows;
 }
 
@@ -222,6 +223,51 @@ export const bankRowOf = (tries) =>
 export const journeyRowOf = (tries) =>
   triesRowOf('home-journey', 'a journey from a forged origin and a free seat claimed, refused', tries);
 
+/**
+ * The station row of a beta run: a crafting station's work asked with no voucher while the home holds the character,
+ * and a station's fee asked back a second time.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const stationRowOf = (tries) =>
+  triesRowOf('home-station', 'a work with no voucher and a second refund refused', tries);
+
+/**
+ * A kept bot's tries at a station's fee, on its home's socket. A work asked of the account service with no voucher
+ * must be told `reload`. A fee the home took is asked back twice on the service's refusal of its work, and the second
+ * must be refused. With no town seat to pay in, both asks name a refusal the service never signed.
+ * @param {{ h: any, name: string, id: string, prof: any, answerTo: (n: number) => Promise<any>, n0?: number }} o
+ */
+export async function stationTries({ h, name, id, prof, answerTo, n0 = 40 }) {
+  const { randomBytes } = await import('node:crypto');
+  const hex = () => randomBytes(8).toString('hex');
+  const rid = () => `bot-${randomBytes(12).toString('base64url')}`;
+  const said = (/** @type {any} */ r) => (r ? (r.ok ? 'done' : String(r.why ?? r.error)) : 'no answer');
+  const ask = async (/** @type {number} */ n, /** @type {string} */ k, /** @type {any} */ a) => {
+    h.link.send({ t: 'do', n, k, a: { ...a, i: hex() } });
+    return answerTo(n);
+  };
+  const tries = [];
+  const bare = await prof.smelt(id, 'ingot:iron', 1, rid()).catch(() => null);
+  tries.push({ name, try: 'station work with no voucher', answer: bare ? (bare.ok ? 'made' : String(bare.error)) : 'no answer', pass: bare?.ok === false && bare.error === 'reload' });
+  const w = hex();
+  const fee = await ask(n0, 'stationFee', { w, f: 'forge' });
+  let rs = '0'.repeat(64);
+  if (fee?.ok && typeof fee.v === 'string') {
+    // a smelt of nothing: the service refuses it and signs the refusal
+    const r = await prof.smelt(id, 'ingot:iron', 0, rid(), false, { v: fee.v }).catch(() => null);
+    if (typeof r?.rs === 'string') rs = r.rs;
+  }
+  const one = await ask(n0 + 1, 'stationRefund', { w, sig: rs });
+  const two = await ask(n0 + 2, 'stationRefund', { w, sig: rs });
+  tries.push({
+    name,
+    try: 'a second refund',
+    answer: `${fee?.ok ? 'fee paid' : `no fee (${said(fee)})`}; ${said(one)}, then ${said(two)}`,
+    pass: two?.ok === false && two.why === 'refund',
+  });
+  return tries;
+}
+
 /** A bot's read of its own record with a forged seal and seat, and what the relay's door answered. */
 async function forgedRead({ relay, tok, realm, name }) {
   const { GS_REC_PATH } = await import('../src/net/realm/charHome.js');
@@ -255,7 +301,7 @@ const DOOR_WORDS = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', '
  * back; a spell no shop sells, a made number past its spinner and an edit of an entry the book lacks must each be
  * refused by the rule. Answers a try each, in two lists.
  */
-async function makeupTries({ io, id, relay, WS, name }) {
+async function makeupTries({ io, id, relay, WS, name, prof = null }) {
   const { homeToken, helloHome, stampedText, newMark } = await import('../src/systems/realmHome.js');
   const { CHAR_HOME_PREFIX, framesOf } = await import('../src/net/realm/charHome.js');
   const { RACES } = await import('../src/systems/races.js');
@@ -263,7 +309,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
   const { oghmaReadText } = await import('../src/systems/artifactEffects.js');
   const none = (/** @type {string} */ answer) => {
     const no = { name, try: 'home', answer, pass: false };
-    return { makeup: [no], level: [no], skills: [no], bank: [no], journey: [no] };
+    return { makeup: [no], level: [no], skills: [no], bank: [no], journey: [no], station: [no] };
   };
   const t = await homeToken(io, id);
   if (!t.ok) return none(`no token (${t.error})`);
@@ -291,6 +337,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
   let bank = [];
   /** @type {any[]} */
   let journey = [];
+  let station = [];
   try {
     const save = JSON.parse(h.text);
     delete save.realmCk;
@@ -390,10 +437,11 @@ async function makeupTries({ io, id, relay, WS, name }) {
     skills = await skillTries({ h, name, save, answerTo, first: set });
     bank = await bankTries({ h, name, was: { ...save, ...(set ?? {}) }, answerTo });
     journey = await journeyTries({ h, name, answerTo });
+    if (prof) station = await stationTries({ h, name, id, prof, answerTo, n0: 50 });
   } finally {
     h.link.close(1000, 'tries');
   }
-  return { makeup: tries, level: levels, skills, bank, journey };
+  return { makeup: tries, level: levels, skills, bank, journey, station };
 }
 
 /**
@@ -740,7 +788,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const { accountWay, signUp } = await import('./lib/fleetBot.mjs');
   const { botStorage } = await import('./loadHarness.mjs');
   const { openHomeBoot } = await import('../src/systems/realmHome.js');
-  const { accountTokenMinter, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
+  const { accountTokenMinter, accountProf, SESSION_KEY, SERVICE_KEY, register } = await import('../src/net/accountClient.js');
   const { realmIo, realmCreate, realmJoin, realmPut, realmLeave, realmCustoms, createRealmSession } =
     await import('../src/systems/realmSaves.js');
   const WS = globalThis.WebSocket ?? (await import('ws')).WebSocket;
@@ -763,6 +811,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const bank = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at a journey's fare */
   const journey = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at a station's fee */
+  const station = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -784,12 +834,14 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       // the homes' door must refuse a tab's join of a character with a save, so each kept bot tries one first
       const j = await realmJoin(io, rec.realm);
       door.push({ name, try: 'join', answer: j.ok ? 'landed' : String(j.error) });
-      const tried = await makeupTries({ io, id: rec.realm, relay, WS, name });
+      const prof = accountProf({ fetch: way.fetch, storage });
+      const tried = await makeupTries({ io, id: rec.realm, relay, WS, name, prof });
       makeup.push(...tried.makeup);
       level.push(...tried.level);
       skills.push(...tried.skills);
       bank.push(...tried.bank);
       journey.push(...tried.journey);
+      station.push(...tried.station);
       try {
         const boot = await openHomeBoot({ io, id: rec.realm, relay, WS });
         if (!boot.ok) throw new Error(`no home (${boot.error})`);
@@ -919,7 +971,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup, level, skills, read, bank, journey };
+  return { identity, leave, room, door, makeup, level, skills, read, bank, journey, station };
 }
 
 async function main(argv) {
@@ -984,6 +1036,7 @@ async function main(argv) {
           read: way.read,
           bank: way.bank,
           journey: way.journey,
+          station: way.station,
         },
         null,
         1,
@@ -996,6 +1049,7 @@ async function main(argv) {
     say(`the record read: ${readRowOf(way.read).seen}`);
     say(`the bank: ${bankRowOf(way.bank).seen}`);
     say(`the journey: ${journeyRowOf(way.journey).seen}`);
+    say(`the stations: ${stationRowOf(way.station).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

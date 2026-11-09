@@ -1,0 +1,96 @@
+[
+  {
+    "name": "PR7B-STATIONS-voucher-used-twice",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "held: ` AND EXISTS (SELECT 1 FROM station_vouchers WHERE char_id = '${claim.ci}' AND w = '${claim.w}' AND n = '${n}')`,",
+    "new": "held: '',",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "the work's decision no longer asks that this ask claimed the voucher: one voucher pays for two works"
+  },
+  {
+    "name": "PR7B-STATIONS-voucher-fits-any-station",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "fits: workStation(kind, b) === p.f",
+    "new": "fits: true",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a cheap station's voucher pays for a dear station's work"
+  },
+  {
+    "name": "PR7B-STATIONS-no-voucher-no-reload",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "return Number(row?.held) === 1 ? { error: 'reload' } : { claim: null };",
+    "new": "return { claim: null };",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a held character's work with no voucher is made, and no fee is paid"
+  },
+  {
+    "name": "PR7B-STATIONS-refund-paid-twice",
+    "file": "server/src/stationActs.js",
+    "old": "if (!e || e.r === 1 || !(await refusalTrue(env?.VAULT_KEY, id, a.w, a.sig))) return { ok: false, why: 'refund' };",
+    "new": "if (!e || !(await refusalTrue(env?.VAULT_KEY, id, a.w, a.sig))) return { ok: false, why: 'refund' };",
+    "tests": [
+      "test/server/charhome_stations.test.js",
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "one refusal gives the fee back each time it is asked under a new id"
+  },
+  {
+    "name": "PR7B-STATIONS-refund-unmarked",
+    "file": "server/src/stationActs.js",
+    "old": "if (k === 'stationRefund') return { ...held, sv: sv.map((e) => (e.w === a.w ? { ...e, r: /** @type {1} */ (1) } : e)) };",
+    "new": "if (k === 'stationRefund') return held;",
+    "tests": [
+      "test/server/charhome_stations.test.js",
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a refund is not kept, so the next one pays again"
+  },
+  {
+    "name": "PR7B-STATIONS-fee-paid-twice",
+    "file": "server/src/stationActs.js",
+    "old": "if (kept.some((e) => e.w === a.w)) return { ok: false, why: 'paid' };",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "a second fee for the same work under a new id is taken"
+  },
+  {
+    "name": "PR7B-STATIONS-coin-before-paper",
+    "file": "src/net/stationLaw.js",
+    "old": "const c = Math.min(countGold(who).c, g);",
+    "new": "const c = Math.max(0, g - packPaper(who));",
+    "tests": [
+      "test/net/stationlaw.test.js",
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "the fee draws the letters before the coin"
+  },
+  {
+    "name": "PR7B-STATIONS-the-vault-key-itself",
+    "file": "src/net/stationLaw.js",
+    "old": "return globalThis.crypto.subtle.importKey('raw', bytes, hmac, false, ['sign']);",
+    "new": "return globalThis.crypto.subtle.importKey('raw', enc.encode(raw), hmac, false, ['sign']);",
+    "tests": [
+      "test/net/stationlaw.test.js"
+    ],
+    "why": "the vouchers are signed with the vault's own key, not one derived and kept apart"
+  },
+  {
+    "name": "PR7B-STATIONS-voucher-of-no-character",
+    "file": "src/net/stationLaw.js",
+    "old": "signed(vault, `voucher:${ci}:${w}:${f}:${g}`)",
+    "new": "signed(vault, `voucher:${w}:${f}:${g}`)",
+    "tests": [
+      "test/net/stationlaw.test.js",
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "one character's voucher pays for another's work"
+  }
+]

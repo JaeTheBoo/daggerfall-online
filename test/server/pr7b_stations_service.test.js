@@ -1,0 +1,135 @@
+// A crafting station's voucher at the account service (server-account/src/stationVouchers.js): a work claims its voucher
+// in its own batch, so one voucher makes one work. A refused work answers the service's signed refusal, and its voucher
+// pays for nothing later. A held character's fee-bearing work with no voucher comes from a page older than the home's
+// law, and is told `reload`. Driven through the real Worker over the real migrations, with a temper at the forge.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../../server-account/src/index.js';
+import { _resetVaultKey } from '../../server-account/src/vault.js';
+import { standService } from '../accountDb.mjs';
+import { freshSave } from '../realmSeat.mjs';
+import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH } from '../../src/net/realm/vaultWire.js';
+import { xpForRank, FORGE_FEE, LOOM_FEE } from '../../src/net/professionLaw.js';
+import { refusalTrue, voucherSig, voucherText } from '../../src/net/stationLaw.js';
+
+const { subtle } = globalThis.crypto;
+const KEY = 'vault-key-for-the-station-pins';
+const STEEL = 'ingot:steel';
+const SWORD = 'longsword:steel';
+const W1 = '00000000000000a1';
+const W2 = '00000000000000b2';
+const W3 = '00000000000000c3';
+let _rid = 0;
+const rid = () => `stations-${String(++_rid).padStart(6, '0')}`;
+
+/** Mac at the forge, Smithing at rank 10 and `steel` Steel Ingots in his Stores; `hold` checks him out to his home. */
+async function stood({ steel = 8, hold = false } = {}) {
+  _resetVaultKey();
+  const S = await standService({ VAULT_KEY: KEY, HOME_DOOR: 'measure', PROFESSIONS_OPEN: 'on', MARKS_OPEN: 'on' });
+  S.env.IDENTITY_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
+  const raw = S.env.DB._raw;
+  const mac = await S.seated('Mac', { save: freshSave({ name: 'Mac', level: 9 }) });
+  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1)').run(mac.id, mac.character, 'smithing', xpForRank(10));
+  const give = (n) =>
+    raw.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, 'own', ?)
+      ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty`).run(mac.id, mac.character, STEEL, n);
+  if (steel) give(steel);
+  if (hold) {
+    const tok = (await S.call('/v1/auth/token', { character: mac.character }, mac.secret)).body.token;
+    const res = await worker.fetch(
+      new Request(`https://accounts.invalid${VAULT_CHECKOUT_PATH}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: KEY },
+        body: JSON.stringify({ tok, id: mac.character }),
+      }),
+      S.env,
+    );
+    assert.equal(res.status, 200, 'the home checked him out');
+  }
+  const held = () => Number(raw.prepare('SELECT COALESCE(SUM(qty), 0) AS n FROM prof_stores WHERE player = ? AND material = ?').get(mac.id, STEEL).n);
+  const tempers = () => Number(raw.prepare('SELECT COUNT(*) AS n FROM prof_tempers WHERE player = ?').get(mac.id).n);
+  const voucher = async (w, f = 'forge', g = FORGE_FEE, ci = mac.character) => voucherText(w, f, g, await voucherSig(KEY, ci, w, f, g));
+  const temper = (body) => S.call('/v1/prof/temper', { character: mac.character, recipe: SWORD, quality: 1, ...body }, mac.secret);
+  const row = (w) => {
+    const r = raw.prepare('SELECT rid, made FROM station_vouchers WHERE char_id = ? AND w = ?').get(mac.character, w);
+    return r ? { rid: r.rid, made: Number(r.made) } : undefined;
+  };
+  return { S, raw, mac, give, held, tempers, voucher, temper, row };
+}
+
+test('service stations: the state says the service checks vouchers', async () => {
+  const { S, mac } = await stood();
+  const st = await S.call('/v1/prof/state', { character: mac.character }, mac.secret);
+  assert.equal(st.body.stations, 1);
+});
+
+test('service stations: a voucher makes one work; asked again it is the same work, and on another it is refused (mutants: voucher used twice)', async () => {
+  const t = await stood();
+  const v = await t.voucher(W1);
+  const a = rid();
+  const first = await t.temper({ rid: a, v });
+  assert.equal(first.status, 200, JSON.stringify(first.body));
+  assert.equal(t.held(), 8 - 2);
+  assert.deepEqual(t.row(W1), { rid: a, made: 1 });
+  // the answer was lost: the same ask again is answered from its row, and nothing moves twice
+  const again = await t.temper({ rid: a, v });
+  assert.deepEqual([again.status, again.body.repeat, again.body.rs], [200, true, undefined]);
+  assert.equal(t.held(), 8 - 2);
+  // the same voucher on another work pays for nothing
+  const other = await t.temper({ rid: rid(), v });
+  assert.deepEqual([other.status, other.body.error, other.body.rs], [409, 'voucher-used', undefined]);
+  assert.equal(t.held(), 8 - 2);
+  assert.equal(t.tempers(), 1);
+});
+
+test('service stations: a work refused answers a signed refusal of its own work, and its voucher pays for nothing later', async () => {
+  const t = await stood({ steel: 1 });
+  const v = await t.voucher(W2);
+  const short = await t.temper({ rid: rid(), v });
+  assert.equal(short.body.error, 'stores-short');
+  assert.equal(await refusalTrue(KEY, t.mac.character, W2, short.body.rs), true, 'the refusal the home gives the fee back on');
+  assert.equal(await refusalTrue(KEY, t.mac.character, W1, short.body.rs), false);
+  assert.equal(t.row(W2).made, 0);
+  t.give(8);
+  const later = await t.temper({ rid: rid(), v });
+  assert.equal(later.body.error, 'voucher-used', 'burnt: no later work spends it');
+  assert.equal(typeof later.body.rs, 'string', 'and its fee may still come back, once, at the home');
+  assert.equal(t.held(), 8);
+  assert.equal(t.tempers(), 0);
+});
+
+test('service stations: a forged voucher, another character\'s, a wrong fee and another station\'s are refused', async () => {
+  const t = await stood();
+  const forged = voucherText(W1, 'forge', FORGE_FEE, '0'.repeat(64));
+  assert.deepEqual([(await t.temper({ rid: rid(), v: forged })).body.error], ['voucher']);
+  const theirs = await t.voucher(W1, 'forge', FORGE_FEE, 'r' + 'f'.repeat(20));
+  assert.equal((await t.temper({ rid: rid(), v: theirs })).body.error, 'voucher');
+  const cheap = await t.voucher(W1, 'forge', 1);
+  assert.equal((await t.temper({ rid: rid(), v: cheap })).body.error, 'voucher', 'a fee that is not the station\'s');
+  assert.equal(t.row(W1), undefined, 'none of them claimed anything');
+  // a loom's voucher at the forge: refused, burnt and answered its refusal, so the home gives its fee back
+  const loom = await t.voucher(W3, 'loom', LOOM_FEE);
+  const at = await t.temper({ rid: rid(), v: loom });
+  assert.deepEqual([at.status, at.body.error], [403, 'voucher']);
+  assert.equal(await refusalTrue(KEY, t.mac.character, W3, at.body.rs), true);
+  assert.equal(t.held(), 8);
+});
+
+test('service stations: a held character\'s work with no voucher is told reload; a free station\'s passes (old page, new service)', async () => {
+  const t = await stood({ hold: true });
+  const bare = await t.temper({ rid: rid() });
+  assert.deepEqual([bare.status, bare.body.error], [409, 'reload']);
+  assert.equal(t.held(), 8, 'no work and no fee: the old page pays only on an answer');
+  const free = await t.temper({ rid: rid(), free: 1 });
+  assert.equal(free.status, 200, JSON.stringify(free.body));
+  const paid = await t.temper({ rid: rid(), v: await t.voucher(W1) });
+  assert.equal(paid.status, 200, JSON.stringify(paid.body));
+  assert.equal(t.held(), 8 - 4);
+});
+
+test('service stations: a character no home holds works with no voucher, as before', async () => {
+  const t = await stood();
+  const r = await t.temper({ rid: rid() });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(t.row(W1), undefined);
+});
