@@ -129,6 +129,21 @@ export function refreshOnlineLayer(entity, { keepHealth = false } = {}) {
 }
 
 /**
+ * The maximum health `entity` would hold with a stored maximum of `raw` at `level` and `endurance`, the layer as it
+ * stands and its floor read again for them: a level-up's landing, before it lands (levelUpAct.js levelHealthPreview).
+ * @param {any} entity @param {{ raw: number, level: number, endurance: number }} at
+ */
+export function maxHealthWith(entity, { raw, level, endurance }) {
+  const on = _levels.get(entity) != null;
+  const even = on
+    ? evenHpOf({ career: entity.career, level, rawMaxHealth: raw }, endurance + (_extras.get(entity)?.end ?? 0))
+    : 0;
+  const lim = entity.maxHealthLimiter;
+  const own = lim >= 1 && lim < raw ? lim : raw;
+  return own + renownHpOf(entity) - (on ? (entity.evenHp ?? 0) : 0) + even + spireHpOf(entity);
+}
+
+/**
  * EG-ZR: put the Spire's Stoneskin of `hp` whole points on the entity (0 takes it off), keeping current health at the same
  * fraction of its maximum as the layer does. Only an entity whose maximum is the live accessor (systems/chargen.js
  * defineLiveMaxHealth - every player's, chargen's and the load arm's) carries it. Answers the points put on.

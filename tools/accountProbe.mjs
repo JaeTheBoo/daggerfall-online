@@ -568,7 +568,11 @@ try {
   const born = await raw(
     'PUT',
     RS,
-    Buffer.from(await gzipText(JSON.stringify({ level: 1, goldPieces: 100, items: [], ...lawfulBirth() }))),
+    Buffer.from(
+      await gzipText(
+        JSON.stringify({ level: 1, goldPieces: 100, items: [], ...lawfulBirth(), characterId: made.body?.id }),
+      ),
+    ),
     realmer.secret,
     at(1),
   );
@@ -612,9 +616,17 @@ try {
     refused.status === 413 && refused.body?.error === 'too-large',
     `${refused.status} ${JSON.stringify(refused.body)}`,
   );
-  // a trailer that lies: two members, the second's trailer saying two bytes - opened within the bound, or not at all
+  // a trailer that lies: two members, the second's trailer saying two bytes - opened within the bound, or not at all.
+  // Opened whole it is a lawful newborn naming its own character, so the bound alone can refuse it
   const liar = await call('POST', '/v1/realm/create', { name: 'Liar' }, { bearer: realmer.secret });
-  const text = JSON.stringify({ level: 1, goldPieces: 100, items: [], pad: 'x'.repeat(REALM_TEXT_MAX_BYTES) });
+  const text = JSON.stringify({
+    level: 1,
+    goldPieces: 100,
+    items: [],
+    ...lawfulBirth(),
+    characterId: liar.body?.id,
+    pad: 'x'.repeat(REALM_TEXT_MAX_BYTES),
+  });
   const lying = Buffer.concat([
     Buffer.from(await gzipText(text.slice(0, -2))),
     Buffer.from(await gzipText(text.slice(-2))),

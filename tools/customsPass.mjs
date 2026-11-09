@@ -13,8 +13,9 @@
 //
 // A pass is one character: the account's next Bring online of a character its census never counted comes in through
 // customs as any does (its loans called in, its gold capped at the level's allowance), and the pass is spent on it. It
-// never lets in a character already brought in from any account. So: grant it, then tell the player to press Bring
-// online on that character.
+// never lets in a character already brought in from any account. A pass works only while customs is open: while it is
+// closed the service refuses a grant (customs-closed), though a revoke still lands. So: with customs open, grant it,
+// then tell the player to press Bring online on that character.
 import { DEFAULT_ACCOUNT_SERVICE, accountRefusalText } from '../src/net/accountClient.js';
 import { isMain } from './lib/isMain.mjs';
 

@@ -74,7 +74,8 @@ function homeOf(save) {
     judge(k, a) {
       if (home.away) return { ok: false, why: 'timeout' };
       assert.deepEqual(home.checkpoint(home.page), [], `the save before ${k} agrees with its home`);
-      const r = judged({ id: 'c1', k, a, save: record });
+      // the home's own id for the character, which seeds the level's health roll as the page's record does
+      const r = judged({ id: ID, k, a, save: record });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       if (!r.body.ok) return { ok: false, why: r.body.why };
       const set = actSetOf(k, r.body.set);

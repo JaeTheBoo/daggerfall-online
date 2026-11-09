@@ -726,8 +726,8 @@
   {
     "name": "ACTWAIT-screen-answer-unsaid",
     "file": "src/ui/charsheet.js",
-    "old": "{ s: spreadOf(this.base, this.working) }, { shown: () => !this.done, onLate })",
-    "new": "{ s: spreadOf(this.base, this.working) }, { onLate })",
+    "old": "{ s, to: (e.level ?? 1) + 1 }, { shown: () => !this.done, onLate })",
+    "new": "{ s, to: (e.level ?? 1) + 1 }, { onLate })",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],
@@ -787,8 +787,8 @@
   {
     "name": "ACTWAIT-sheet-answer-unsaid",
     "file": "src/ui/charsheet.js",
-    "old": "{ s: spreadOf(this.base, this.working) }, { shown, onLate })",
-    "new": "{ s: spreadOf(this.base, this.working) }, { onLate })",
+    "old": "{ s, to: (e.level ?? 1) + 1 }, { shown, onLate })",
+    "new": "{ s, to: (e.level ?? 1) + 1 }, { onLate })",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],
@@ -930,8 +930,8 @@
   {
     "name": "LEVELUP-crown-took-ignored",
     "file": "src/ui/levelUp/levelUpView.js",
-    "old": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
-    "new": "    to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),",
+    "old": "    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
+    "new": "    to: viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),",
     "tests": [
       "test/ui/levelup_asking.test.js"
     ],

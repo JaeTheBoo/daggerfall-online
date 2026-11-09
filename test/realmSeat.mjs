@@ -14,7 +14,8 @@ import worker from '../server-account/src/index.js';
 import { lawfulBirth } from '../tools/lib/lawfulBirth.mjs';
 
 /** A first save the realm takes: the starting purse and a newborn as creation makes one (lawfulBirth: level 1, a class
- *  the builder makes, its stats, vitals, skills and classic leveling). */
+ *  the builder makes, its stats, vitals, skills and classic leveling). A realm first save also names its character:
+ *  pass the realm's id as `characterId`. */
 export const freshSave = (extra = {}) => ({ goldPieces: 100, items: [], ...lawfulBirth(), ...extra });
 
 /** R2's calls, over a Map (the realm pins' own face): `get` answers the body and a text reader. */
@@ -72,7 +73,7 @@ export async function seatRealm(env, secret, name, save = null) {
   assert.equal(made.status, 200, `${name} is made`);
   const { id, lease } = await made.json();
   const put = await worker.fetch(new Request(`https://accounts.invalid/v1/realm/${id}/data`, {
-    method: 'PUT', headers: { ...auth, 'x-realm-lease': lease, 'x-realm-seq': '1' }, body: JSON.stringify(freshSave({ name })),
+    method: 'PUT', headers: { ...auth, 'x-realm-lease': lease, 'x-realm-seq': '1' }, body: JSON.stringify(freshSave({ name, characterId: id })),
   }), env);
   assert.equal(put.status, 200, `${name}'s first save lands`);
   if (save) layRecord(env, id, save);

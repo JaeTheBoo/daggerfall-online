@@ -86,7 +86,8 @@ keyed by the realm id. The page opens a socket to `/char/<realm id>` on the rela
 | `lent { n, lease, seq }` | home | What waited is committed. The act runs under this lease and sequence. |
 | `acted { n, seq }` | page | The act is over, at the sequence it answered. |
 | `back { n, seq }` | home | The home read the record again and holds it at `seq`. |
-| `own { evs }` | home | The game server's events the home just applied to its owned copy (`Server-Character.md`). The page reads nothing in it yet. |
+| `own { on }` | page | The socket asks for the game server's events (`on` true), or stops them. The page asks for none yet. |
+| `own { evs }` | home | The game server's events the home just applied to its owned copy (`Server-Character.md`), to each socket that asked. |
 | `lost { why }` | home | A newer checkout, a death or a ban took the character, or `elsewhere`: the player took another character. Close 4410. |
 | `bye` | both | The page leaves. The home commits, gives the lease back, says `bye` and closes 1000. |
 
@@ -105,8 +106,10 @@ wait then. It keeps the tokens it took, as digests, so none is taken twice.
 **The server's fields stay the home's.** Before it keeps a checkpoint, the home merges the server's fields of the save
 it holds into the page's (`mergeServerFields`). A field the page changed against its rule keeps the home's value, and
 `ckd` tells the page. Only an act the game server's judge ran moves those fields (`do`, `did`). At a checkout the
-judge boots the record once, so an older build's record is read as this build writes it. `Server-Character.md` has
-the owners, the rules, the acts and the judge.
+judge boots the record once, so an older build's record is read as this build writes it. A record the judge refuses
+twice, the second time from the server's fields alone, is never played. The home closes the hello 4400 `unbooted` and
+gives the lease back. Only a judge that is away, too slow or full leaves the record as the vault holds it.
+`Server-Character.md` has the owners, the rules, the acts and the judge.
 
 **When it commits.** A checkpoint that changes the level, the gold or any piece's count (`urgentPrintOf`) is due in 2
 seconds. So is one where the save's judge (`judge.js` `judgeSave`) finds something new, such as a piece no honest
@@ -139,8 +142,9 @@ run under it. A tab's join takes a new lease, and the mark goes with the old one
 
 **The owned copy.** Beside the save, the home keeps a copy of the save's values that only a server's word moves: the
 game server's events, at the relay's door, and what a lent act changed on the record. In each group the relay's
-`ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save.
-`Server-Character.md` has the copy, the events, the door and the modes.
+`ownMode` measures, the home logs where a checkpoint differs from the copy. It still commits the page's save. An
+event moves the copy in memory, and the home stores it when the game server's feed asks or a group is measured, so a
+fight costs about one store a minute. `Server-Character.md` has the copy, the events, the door and the modes.
 
 **The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
 record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the
@@ -186,11 +190,11 @@ feeds the trade hold and the locked pieces.
 written from, so the text is not parsed (`realmSaves.js` `checkpointKeyOf`). Where the object cannot give the text's
 key, such as a toJSON where the key strips a record, the key is read off the text.
 
-**The session's end.** `lost`, close 4410 and close 4409 end the session. Any other close is a drop, 1013 among
-them: the page says hello again after about a second, doubling to 15. A page back from the back-forward cache says
-hello again on a new socket, with a fresh token. If the home closes that hello 1013, the page tries again as after a
-drop, from about a second. A page that went into the cache during an act meets this: the home lets it in once the
-lend is back. Only once the home lets a hello in does the page claim the device's copy back.
+**The session's end.** `lost`, close 4410, close 4409 and a hello refused `unbooted` end the session. Any other close is
+a drop, 1013 among them: the page says hello again after about a second, doubling to 15. A page back from the
+back-forward cache says hello again on a new socket, with a fresh token. If the home closes that hello 1013, the page
+tries again as after a drop, from about a second. A page that went into the cache during an act meets this: the home
+lets it in once the lend is back. Only once the home lets a hello in does the page claim the device's copy back.
 
 **The leave** waits for an act under way, sends what waits, then `bye`, and nothing after it. A page that is going,
 closed or reloaded, waits for nothing. Its page-hide checkpoint goes at once, ahead of the `bye`, so the home merges

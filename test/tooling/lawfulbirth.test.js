@@ -6,14 +6,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js';
 import { firstSaveRefusal } from '../../server-account/src/realm.js';
-import { lawfulBirth, BIRTH_SKILLS } from '../../tools/lib/lawfulBirth.mjs';
+import { lawfulBirth, BIRTH_SKILLS, firstSaveFor } from '../../tools/lib/lawfulBirth.mjs';
 import { BIRTH } from '../../tools/loadHarness.mjs';
 import { freshCharacter, saveOf } from '../../tools/lib/fleetBot.mjs';
 import { kitSave, KIT_MAGICKA } from '../../tools/lib/gsCheatScenarios.mjs';
 import { freshSave } from '../realmSeat.mjs';
+import { STAT_KEYS_ORDER, STAT_MAX_BONUS_ROLL, STAT_MAX_BONUS_POOL } from '../../src/systems/chargen.js';
+import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 
-/** Both laws over a first save's text: the class law's reason and the service's answer for a newborn's row. */
-const judged = (text) => ({ cls: birthClassRefusal(JSON.parse(text)), first: firstSaveRefusal(text, {}) });
+const ID = 'r0123456789abcdef0123';
+/** Both laws over a first save's text: the class law's reason and the service's answer for a newborn's row, the text
+ *  naming that row as a tool's checkpoint names it (firstSaveFor). */
+const judged = (text) => ({ cls: birthClassRefusal(JSON.parse(text)), first: firstSaveRefusal(firstSaveFor(text, ID), { id: ID }) });
 const LAWFUL = { cls: null, first: null };
 const bot = { n: 1, name: 'Load Bot 1', town: { px: 200, py: 200 }, phase: 0, mover: true, speed: 0.5, radius: 0.2 };
 
@@ -22,9 +26,24 @@ test('the helper: a class the builder makes, with the numbers the fixtures had, 
   assert.deepEqual([...b.career.primarySkills, ...b.career.majorSkills, ...b.career.minorSkills], [...BIRTH_SKILLS]);
   assert.deepEqual([b.maxHealth, b.health, b.maxMagicka, b.magicka, b.level], [50, 50, 50, 50, 1]);
   assert.equal(birthClassRefusal(b), null);
+  // a typical roll: each stat its class's own plus 0 to 10, then a pool of 6 to 14 spent whole
+  const over = STAT_KEYS_ORDER.map((k) => b.stats[k] - b.career[k]);
+  assert.ok(over.every((d) => d >= 0 && d <= STAT_MAX_BONUS_ROLL + STAT_MAX_BONUS_POOL), over.join());
+  const total = over.reduce((n, d) => n + d, 0);
+  assert.ok(total >= 6 && total <= STAT_KEYS_ORDER.length * STAT_MAX_BONUS_ROLL + STAT_MAX_BONUS_POOL, String(total));
+  assert.equal(b.stats.intelligence, 50, 'magicka stays 50');
+  assert.equal(b.fatigue, (b.stats.strength + b.stats.endurance) * FATIGUE_MULTIPLIER);
   b.career.hitPointsPerLevel = 31;
   b.stats.strength = 99;
   assert.equal(birthClassRefusal(lawfulBirth()), null, 'a caller that changes its copy changes no other');
+});
+
+test('a short pool is lawful too: every stat at its class\'s own, nothing rolled or spent', () => {
+  const b = lawfulBirth();
+  const short = { ...b, stats: Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, b.career[k]])) };
+  short.fatigue = (short.stats.strength + short.stats.endurance) * FATIGUE_MULTIPLIER;
+  assert.equal(birthClassRefusal(short), null);
+  assert.deepEqual(judged(JSON.stringify(short)), LAWFUL);
 });
 
 test("the realm pins' first save (freshSave) is lawful, and a pin's extra fields still ride it", () => {
@@ -50,5 +69,16 @@ test('a fixture that lost its class fails here: no class, or a forged one, is re
   const save = JSON.parse(kitSave({ name: 'Stand-in', effects: [] }, 'Kit', 1000));
   assert.equal(birthClassRefusal({ ...save, careerIndex: undefined }), 'class');
   assert.equal(birthClassRefusal({ ...save, maxHealth: 51 }), 'health');
-  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...save, career: null }), {}), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(firstSaveFor(JSON.stringify({ ...save, career: null }), ID), { id: ID }), { error: 'realm-birth' });
+});
+
+test("a tool's first save names its realm character: firstSaveFor stamps it, the fleet bot carries its seat's, and none is refused", () => {
+  const text = JSON.stringify(freshSave({ name: 'Pin' }));
+  assert.deepEqual(firstSaveRefusal(text, { id: ID }), { error: 'realm-birth' }, 'naming none');
+  assert.deepEqual(firstSaveRefusal(firstSaveFor(text, 'r-another'), { id: ID }), { error: 'realm-birth' }, "naming another's");
+  assert.equal(firstSaveRefusal(firstSaveFor(text, ID), { id: ID }), null);
+  assert.equal(JSON.parse(firstSaveFor(text, ID)).name, 'Pin', 'the rest of the save as it was');
+  const entity = freshCharacter(bot.name);
+  entity.characterId = ID; // tools/loadFleet.mjs, as the page's boot sets it
+  assert.equal(firstSaveRefusal(saveOf(entity, bot, 1, 1000), { id: ID }), null, 'the snapshot keeps the id');
 });

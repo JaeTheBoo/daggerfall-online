@@ -1077,6 +1077,14 @@ export function createLegacyHost(deps) {
     return born;
   }
 
+  /** The line and the person a new realm character is made as: the member played while Project Legacy is on, and the
+   *  person this game bears (takeBorn) whatever the switch says. A carry-on is a birth into the line, so the realm
+   *  judges the heir against its realm parent. Null for none. */
+  function realmMember() {
+    const member = current();
+    return family && member && (deps.on() || born) ? { lineage: family.id, person: member.id } : null;
+  }
+
   /**
    * THE BORN MEMBER'S CHARGEN RESULT - what the wizard hands finishChargen, built from the person (the arc's section
    * 4): their career (a custom one whole, else the CLASS*.CFG the flow loaded), DFU's own roll for it with its pools
@@ -1636,6 +1644,7 @@ export function createLegacyHost(deps) {
     remainsWhere,
     layToRest,
     takeBorn,
+    realmMember,
     bornResult,
     onBorn,
     tick,

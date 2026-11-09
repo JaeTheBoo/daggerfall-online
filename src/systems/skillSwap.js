@@ -36,7 +36,7 @@ import { careerGroupOf, isMasteredSkill } from './masterSkills.js';
 import { resetGold } from './specReset.js'; // SPEC-RESET's purse: coins, letters and online the Empire's account
 import { payUndoable } from './court.js';
 import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js';
-import { heldSum } from './levelClimb.js'; // the sum the level stands on
+import { heldSum, sumsFinite } from './levelClimb.js'; // the sum the level stands on, and whether the sums are numbers
 import { onlineLevelFor, LEVEL_SUM_TOP } from './levelClimb.js'; // AUDIT SKILL-TRADE A2: the online level reads the start
 import { t } from './textManager.js';
 
@@ -77,15 +77,20 @@ export function skillSwapRefusal(entity, out, inn) {
       : t('skillswap.refuse.in', 'Choose a skill outside your class, or one from another group, to take its place.');
   }
   const have = resetGold(entity);
-  if (have >= SKILL_SWAP_GOLD) return null;
-  const words = { gold: SKILL_SWAP_GOLD, have };
-  return entity._online === true
-    ? t('skillswap.refuse.gold', 'Changing a class skill costs {gold, number} gold. You have {have, number}.', words)
-    : t(
-        'skillswap.refuse.goldOffline',
-        'Changing a class skill costs {gold, number} gold, paid in coins or letters of credit. You have {have, number}.',
-        words,
-      );
+  if (have < SKILL_SWAP_GOLD) {
+    const words = { gold: SKILL_SWAP_GOLD, have };
+    return entity._online === true
+      ? t('skillswap.refuse.gold', 'Changing a class skill costs {gold, number} gold. You have {have, number}.', words)
+      : t(
+          'skillswap.refuse.goldOffline',
+          'Changing a class skill costs {gold, number} gold, paid in coins or letters of credit. You have {have, number}.',
+          words,
+        );
+  }
+  // a swap stores both sums, so it never runs where the skills or the sums are not numbers
+  if (!sumsFinite(entity))
+    return t('levelup.refuse.sums', 'Your skills cannot be read. Load your character again first.');
+  return null;
 }
 
 /** The group a swap puts `inn` in: `out`'s. */

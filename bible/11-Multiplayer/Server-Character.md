@@ -46,14 +46,16 @@ mirrors of the paths, for an older build that drops a path key it never knew. Th
 ## A newborn
 
 A character's first save passes the first save's law (`server-account/src/realm.js` `firstSaveRefusal`) before the
-vault keeps it. Its makeup must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its
-attributes, its maximum health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
+vault keeps it. It names its own character: its `characterId` is its row's id, which seeds the level roll. Its makeup
+must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its attributes, its maximum
+health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
 - A stock class equals its row in `src/net/realm/stockClassTable.js`. `tools/stockClassTable.mjs` writes that table
   from the game's class files, and only the numbers enter the repo.
 - A custom class is built again from its picks with the creator's own functions, and must come out the same.
 - Each attribute is one that creation's rolls and points can reach. Maximum health is 25 plus the class's hit points
   a level. Leveling is classic, with nothing banked.
-- A Legacy heir may carry its blood, its swapped skills and its inherited class.
+- A Legacy heir may carry its blood and the class its realm parent kept. A founder, and a member no realm parent
+  bore, get the plain law.
 
 Every character the creator makes passes, and a refused newborn gets `realm-birth`.
 
@@ -75,7 +77,7 @@ numbers start again with it.
 | `martialPath` | `id`, a path's id | `martialPath` | `chooseMartialPath` |
 | `specReset` | `family`, `arcane` or `martial` | both paths and both prompts | `resetSpec` |
 | `skillSwap` | `out`, `inn`, two skill slots | `career` and both level-up sums | `swapSkill` |
-| `levelUp` | `s`, eight attribute points from 0 to 5 | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
+| `levelUp` | `s`, eight attribute points from 0 to 5, and `to`, the level asked for | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
 
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
@@ -131,7 +133,8 @@ Tab on the enhanced skin. The answer still lands: the HUD's line says it, and th
 After a refusal the level stays owed, and the next opening offers it again. A late yes is shown in the window that
 asked while it stands, with the level and the health it took, and the next press closes the window. Ascend asks
 nothing while an act's answer has not come. A window whose level was taken under it shows that level and asks
-nothing. A refusal box never covers a window opened while the realm answered.
+nothing, and the judge refuses an act for a level already taken. A refusal box never covers a window opened while the
+realm answered.
 
 **No judge, no homes.** Homes that are on ask the judge for every act and every record they boot, and with no judge
 they refuse them all. The judge is `GS_JUDGE_KEY` with a `JUDGE` binding (`RELAY_JUDGE`) or `GS_JUDGE_URL`. The
@@ -173,9 +176,11 @@ the sheet, and the sheet is saved again. An act answers its own fields alone, an
 judge never answers a page field, so the gold an act costs is paid by the page's own run of the rule.
 
 **The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields into the record before the
-page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the record
-holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and their
-rules take the page's word. A judge away leaves the record as the vault holds it, and the home says so.
+page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the record holds
+them. The page's restore moves them together with page fields, such as a gift's item and its marker, and their rules
+take the page's word. A boot the judge refuses is asked again with the server's fields alone. Refused twice, the record
+never plays: the home closes the hello `unbooted` and gives the lease back. A judge away or busy leaves the record as
+the vault holds it, and the home says so in its log.
 
 **Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
 main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a
@@ -200,9 +205,14 @@ copy off a save:
 Beside the groups, `seen` counts the kills and deaths the server credited, which the save keeps nowhere.
 
 **When it moves.** The home reads a fresh copy off the record each time it checks the character out. It keeps the
-copy under its own storage key, so an event writes the copy alone. An event moves it (`applyOwn`). An act moves it
+copy under its own storage key, so a store writes the copy alone. An event moves it (`applyOwn`). An act moves it
 by what the act changed: when the home lends its lease it reads the record, and when the act is over it reads the
 record again, and the difference goes on the copy (`ownShift`). A checkpoint never moves it.
+
+**When it is stored.** The copy is stored with the last sequence applied from each producer. An event moves it in
+memory, and the home stores it when the feed's mark asks (The feed on disk), when any group is measured, and at a
+checkout, a lend and an act's end. So a seat that fights costs its home about one store a minute, not one an event.
+An event from a feed that sends no mark is stored as it comes.
 
 ## The game server's events
 
@@ -228,25 +238,30 @@ raises its own, and the measure compares its uses with the server's.
 ## The door
 
 The relay takes the events at `POST /v1/gs/ev` (`server/src/characterHome.js` `gsEvDoor`, the law in
-`src/net/gsEvLaw.js`). A batch is `{ v, at, p, evs }`: `p` is the producer, 16 hex digits, and each event carries its
-sequence `s` and its realm character `ci`. The game server signs it with `GS_GRANT_KEY` over `gs-ev1`, the
-environment, and the body. A grant batch is signed over `gs-grant1`, so neither passes for the other.
+`src/net/gsEvLaw.js`). A batch is `{ v, at, p, evs, hs }`: `p` is the producer, 16 hex digits, and each event
+carries its sequence `s` and its realm character `ci`. `hs`, the marks, holds `[life, at, keep]` for each character:
+the name of the home's copy the feed last heard, the last sequence that home applied, and 1 when the home is to store
+its copy. The game server signs it with `GS_GRANT_KEY` over `gs-ev1`, the environment, and the body. A grant batch is
+signed over `gs-grant1`, so neither passes for the other.
 
 | Answer | Why |
 | --- | --- |
-| 200 `{ ok, homes, applied, unheld, bad }` | Every home named took its events. `unheld`: homes that hold no character. `bad`: events that are none. |
+| 200 `{ ok, homes, bad, r }` | A batch with marks. `r` answers each home by its character: `{ ok, applied, life, at, kept }`, `kept` the last sequence its copy held when the door last stored it or the home read it, `held: false` with no character held, `gap` for a copy behind the mark, or `{ ok: false }` when the home did not answer within 5 seconds. |
+| 200 `{ ok, homes, applied, unheld, bad }` | A batch with no marks: every home named took its events. `unheld`: homes that hold no character. `bad`: events that are none. |
 | 400 `gs-shape` | Not a batch, or its sequences do not rise. |
 | 403 `gs-signature`, `gs-stale` | A signature that fails, or a batch signed more than 10 minutes away. `gs-stale` gives the relay's `now`. |
 | 404 | Homes are off (`CHAR_HOME`). |
 | 405 | Not a POST. |
 | 413 `gs-shape` | Past 256 KiB. |
 | 503 `gs-closed` | No public key or no audience on the relay. |
-| 503 `homes` | A home did not take its events within 5 seconds. The game server sends the batch again. |
+| 503 `homes` | A batch with no marks: a home did not take its events within 5 seconds. The game server sends the batch again. |
 
 **A home applies an event once.** It keeps the last sequence it applied from each producer. It applies an event
-only past that sequence, and only for the character it holds, then keeps the copy and tells the page
-`{ t: 'own', evs }`. The page reads nothing in that frame yet. A home that holds no character answers
-`held: false` and spends the events: the next checkout reads the vault's record afresh.
+only past that sequence, and only for the character it holds, then tells each socket that asked (`own { on }`)
+`{ t: 'own', evs }`. The page asks for none yet. A home that holds no character answers `held: false` and spends the
+events: the next checkout reads the vault's record afresh. A copy gets its `life`, 16 hex digits, at its first
+marked event, and is stored with it at once. A home that came back from storage with its copy behind the mark of the
+same life applies nothing and answers `gap`, and the feed sends again from what the stored copy holds.
 
 ## The record the game server reads
 
@@ -274,12 +289,30 @@ out of the house. An answer of the service at the same sequence keeps the home's
 
 ## The feed on disk
 
-The game server's two feeds, the grants for the account service and the events for the homes, share one engine
-(`game-server/src/grantFeed.js` `createFeed`). Each keeps its queue in an append-only file under `GS_FEED_DIR`:
-`grants.log` and `homes.log` (`game-server/src/feedLog.js`). A record is written before its first send. A mark in
-`<file>.at` moves past it once the far end answered it, or the feed dropped it. At a start, what the file holds past
-the mark goes first. The file is written again when nothing is owed, or when it reaches 4,096 lines and four times
-what is owed. A disk that fails is said once, and the feed goes on in memory.
+The game server has two feeds: the grants for the account service (`game-server/src/grantFeed.js` `createFeed`), and
+the events for the homes (`game-server/src/laneFeed.js` `createLaneFeed`). Each keeps its queue in an append-only file
+under `GS_FEED_DIR`: `grants.log` and `homes.log` (`game-server/src/feedLog.js`). A record is written before its first
+send. A mark in `<file>.at` moves past every record up to the oldest still owed. A record done ahead of an older one
+is written as a line `{ x }`, so a start sends it no more. At a start, what the file still owes goes first. The file
+is emptied when nothing is owed. At 4,096 lines and four times what is owed, it is written afresh beside the old,
+`FEED_LOG_STEP_BYTES` (32 KiB) a step, each step after what waits on the thread, and renamed into place. A disk that
+fails is said once, and the feed goes on in memory.
+
+**A lane for each character.** The home feed keeps each character's events apart. A lane has one post out at a time, so
+its home gets its events in order, and up to `LANE_POSTS_MAX` (4) posts are out at once. A home that fails waits out its
+own backoff and goes again in a post with the other failing ones, while every other lane goes on, during a drain as
+well. A home that answers slowly, within the door's 5 seconds, holds its post until it does. A lane holds what its
+home applied and has not stored. It asks the home to store, `keep` 1 in its mark, once it holds `LANE_HOLD_MAX` (60)
+events or has held one for `LANE_HOLD_MS` (a minute), at the drain, and with what a gap sent again. A store ask
+answered with no store waits out the lane's backoff.
+
+**What leaves the file.** A record leaves it once its home stored it or did not apply it, read a new copy off the save
+or held no character, and once the relay refused it or the queue's bound dropped it. `kept` can lag behind the copy as
+stored, since a checkpoint or a measure stores it too: the lane then holds those events until its next store ask. The
+bound, `HOME_FEED_QUEUE_MAX` (100,000), drops the oldest events not yet sent, down to 95% of it, and never one owed: one
+the last run left, or one a home lost. After a post failed whole, a lane that holds events first sends the oldest alone:
+the relay back may be an older one. An older relay's home stores each event it applies, so what the lane held goes again
+first, and that home applies what is past its sequence.
 
 **Sequences survive a restart.** The home feed keeps its producer and its sequence block in the mark file. It takes
 sequences 10,000 at a time (`HOME_SEQ_BLOCK`), so a restart starts past every sequence the last run could have used.
@@ -350,9 +383,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   account service.
 - `src/systems/realmHome.js` `homeBootSave` - which save a home's boot plays: the home's, or a device's copy that
   continues it.
-- `src/net/gsEvLaw.js` - a batch of events and its signature: `sealGsEvs` on the game server, `openGsEvs` on the relay.
-- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events` and `_measure`, and `ownModesNow`; `gsRecDoor`
-  and the home's `_record`.
+- `src/net/gsEvLaw.js` - a batch of events, its marks (`gsEvMarkValid`) and its signature: `sealGsEvs` on the game
+  server, `openGsEvs` on the relay.
+- `server/src/characterHome.js` - `gsEvDoor`, the home's `_events`, `_tellOwn` and `_measure`, and `ownModesNow`;
+  `gsRecDoor` and the home's `_record`.
 - `game-server/src/character.js` - `createSeatSource`, which reads a seat's record from its home, then the service,
   and `restoredSheet`, the sheet a record and a judged save are restored onto.
 - `src/net/realm/actKinds.js` - the acts, the fields each may change and the shape of its arguments, and the judge's
@@ -361,9 +395,11 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - `game-server/src/actPool.js` and `actWorker.js` - the judge's threads: the queue, a stale act, a stuck thread.
 - `game-server/src/actVerdict.js` - one act judged: the save restored, the rule run, and the fields answered.
 - `game-server/src/seatEvents.js` - what a seat's character does, counted on the seat and sent.
-- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, and `lootEventOf`.
-- `game-server/src/grantFeed.js` - `createFeed`, the engine both feeds run on.
-- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in.
+- `game-server/src/homeFeed.js` - the homes' feed: its producer, its sequences, its bound and `lootEventOf`.
+- `game-server/src/laneFeed.js` - `createLaneFeed`, the homes' feed's engine: a lane for each character, its mark,
+  the stores it asks for, what it sends again, and the bound that drops none owed.
+- `game-server/src/grantFeed.js` - `createFeed`, the grants' feed's engine, and the waits both feeds share.
+- `game-server/src/feedLog.js` - `openFeedLog`, the file a feed keeps its queue in, written afresh a step at a time.
 - `tools/ownDigest.mjs` - the measure's digest.
 - `test/net/ownedfields.test.js` - a save read group by group, each event, each difference and its cap, an act's
   change, the modes read from the setting, and the hub's refusal.
@@ -372,14 +408,21 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   a batch's shape.
 - `test/server/charhome_events.test.js` - over the real vault: the door, an event applied once, a forged batch, the
   measure's lines and the digest that reads them, an act's change, a restart, and the home feed against the door.
+  The `own` frame to a socket that asked alone. The copy's stores under `page` before and after the marks, and a
+  home that restarted losing no event, and what went again stored. A home that does not answer sent its events again
+  alone, each character's in order. An `own` asked while a hello checks out.
 - `test/server/charhome_record.test.js` - over the real vault: the record door's answers and refusals, a revision not
   sent twice, and the game server's read from the home, from the service, and in a player's house.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, and the events from a room worker.
 - `test/server/gameserver_homefeed.test.js` - the producer and its sequences across a restart, a grant's loot event,
   the door's answer, and the feed off.
-- `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a cut line, the rewrite, a
-  disk that fails, and the grant feed over it.
+- `test/server/gameserver_lanefeed.test.js` - the lane feed against a relay the test plays: a store ask answered with
+  no store, a restart that owes 45,000 events, the bound's batches, a gap's resend stored, a slow trickle, a home's
+  name past the law, and a relay rolled back.
+- `test/server/gameserver_feedlog.test.js` - the file's order and mark across a restart, a record done ahead of an
+  older one named so no restart sends it, a cut line, the rewrite a step at a time with records added and taken
+  meanwhile, a disk that fails, and the grant feed over it.
 - `test/server/gameserver_actjudge.test.js` - each act allowed and refused on a built save, a boot, a shape refused,
   and the door: its key, its bound, a full queue, a stale act and a stuck thread.
 - `test/tooling/owndigest.test.js` - the digest's states, its caps, the door's lines and its command line.
@@ -411,8 +454,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **The home's word has no digest yet.** A checkpoint kept against the page logs `fields: <id> kept <fields>`, and a
   refused act logs `acts: <id> <act> refused: <why>`, in the relay's journal. `tools/gsDigest.mjs` reads only the game
   server's journal.
-- One home that does not answer makes the door answer 503, and the game server sends the whole batch again. The other
-  homes apply nothing twice, but the batch waits on the slow home.
+- A home that answers slowly, within the door's 5 seconds, holds the other lanes in its post until it does. A batch
+  with no marks waits on it too, and one home that does not answer makes the door answer 503, so the game server
+  sends the whole batch again. The other homes apply nothing twice.
 - A checkout reads a fresh copy and forgets the producers' sequences. An event sent again after the character came
   back applies a second time. Only an event no answer reached is sent again, so this is rare.
 - A difference carries no reason. The page's change log, with a reason for each change, comes with the record's

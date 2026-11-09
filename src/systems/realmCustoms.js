@@ -38,8 +38,7 @@ import { BUILDING_KEY_0 } from './talk/talkTopics.js'; // RESTORE: the no-key ke
 import { firstRestorable } from './save/saveSlots.js'; // RESTORE: the offline character a realm one came from, on this device
 import { deductGold } from './court.js';
 import { LEVELING_CLASSIC, newCharacterLevelingSystem } from './oblivionLeveling.js'; // LEVEL-ONLINE-2: a character crossing levels the classic way
-import { levelUpSkillSumAnchor } from './advancement.js'; // LEVEL-ONLINE-2: ...from the start of the level it has
-import { onlineLevelConvert } from './levelClimb.js'; // LEVEL-45: the conversion rides the switch's two doors
+import { onlineLevelConvert, onlineLevelAnchor } from './levelClimb.js'; // LEVEL-45: the conversion rides the switch's two doors
 import { releaseCapLatch } from './levelCap.js'; // AUDIT FB1026d C2: a level owed past the cap crosses as none
 import { isGoldPieces } from './inventory.js';
 import { crossFleetData } from './fleet.js'; // AUDIT SHIPYARDS L1-2: Come Sail Away's ships cross as a DFU deed does - kept, never sold
@@ -322,7 +321,7 @@ const REST_ITEM_IDS = new Set(Object.values(REST_ITEM));
  * newCharacterLevelingSystem). It is run at the Bring online door beside applyCustoms, not inside it - customs is the
  * gold and the deeds, and its report keeps saying only that (ui/enhanced/enhancedMenu.js bringOnline/customsNow say this line
  * first). An Oblivion character's bar is dropped and its skill sum re-anchored at the START of the level it has
- * (advancement.js levelUpSkillSumAnchor) - Daggerfall's sum was never its measure, so read raw it could pay out
+ * on the online law (levelClimb.js onlineLevelAnchor) - Daggerfall's sum was never its measure, so read raw it could pay out
  * several levels at once or owe them; a level-up already earned is kept (the anchor is the pending level's, and the
  * Daggerfall window takes the same readyToLevelUp and pendingLevel). Customs runs on the realm's COPY, so the offline
  * character keeps Oblivion's leveling offline. A Daggerfall character (or a save from before ORL1, which reads as
@@ -348,9 +347,7 @@ function switchLeveling(snap) {
   const level = Number.isFinite(snap.level) ? snap.level : 1;
   releaseCapLatch(snap); // LEVEL-45: an Oblivion character's latch at 45 or past it owes no level online either
   const target = snap.readyToLevelUp === true ? level + 1 : level;
-  if (Number.isFinite(snap.currentLevelUpSkillSum)) {
-    snap.startingLevelUpSkillSum = levelUpSkillSumAnchor(snap.currentLevelUpSkillSum, target);
-  }
+  onlineLevelAnchor(snap, target); // at the start of that level on the online law, so the conversion keeps it
   return true;
 }
 

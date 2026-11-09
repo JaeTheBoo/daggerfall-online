@@ -1,21 +1,28 @@
 // The server's fields of a realm save at the character's home (server/src/characterHome.js, src/net/realm/saveOwners.js):
 // a checkpoint keeps the home's values of them and tells the page, an act runs only through the game server's judge
 // (server/src/homeActs.js), and a checkout's record is booted by the judge as this build writes it. Over the real vault
-// and account service, the home's object state and sockets faked, and the judge a stub that answers as told.
+// and account service, the home's object state and sockets faked, and the judge a stub that answers as told, or the
+// game server's own judge where a case needs its rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { Character, VaultLine, _resetHomeKey } from '../../server/src/characterHome.js';
 import { ActGate } from '../../server/src/homeActs.js';
-import { HOME_FLUSH_SOON_MS, framesOf } from '../../src/net/realm/charHome.js';
+import { HOME_FLUSH_SOON_MS, HOME_CLOSE, framesOf } from '../../src/net/realm/charHome.js';
 import { JUDGE_KEY_HEADER, JUDGE_PATH, ACTS_PER_MINUTE } from '../../src/net/realm/actKinds.js';
+import { ownerOf } from '../../src/net/realm/saveOwners.js';
+import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
+import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { standService } from '../accountDb.mjs';
-import { freshSave, recordOf } from '../realmSeat.mjs';
+import { freshSave, recordOf, layRecord, realmAt } from '../realmSeat.mjs';
 
 const { subtle } = globalThis.crypto;
 const KEY = 'vault-key-for-the-field-pins';
 const JUDGE_KEY = 'judge-key-for-the-field-pins';
+const judgeCtx = await judgeSetup();
+/** The game server's own judge, answering a body as the stub hears it. */
+const realJudge = (/** @type {any} */ body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), judgeCtx).body;
 const realNow = Date.now;
 let skew = 0;
 Date.now = () => realNow() + skew;
@@ -82,8 +89,9 @@ const ticks = async (n = 20) => {
 };
 
 /**
- * The service, a relay env with a stub judge, and helpers. `judge(body)` answers each ask (`{ ok, set }` or
- * `{ ok: false, why }`), or the stub answers 404 when the key it hears is not the judge's.
+ * The service, a relay env with a stub judge, and helpers. `judge(body)` answers each ask (`{ ok, set }`,
+ * `{ ok: false, why }` or a Response of its own; a boot moves nothing until a test says otherwise), or the stub answers
+ * 404 when the key it hears is not the judge's.
  */
 async function stood({ judged = true } = {}) {
   _resetVaultKey();
@@ -95,7 +103,10 @@ async function stood({ judged = true } = {}) {
   const lines = new Map();
   /** @type {any[]} */
   const asks = [];
-  const judge = { answer: (/** @type {any} */ _body) => ({ ok: false, why: 'no answer set' }), hold: null };
+  const judge = {
+    answer: (/** @type {any} */ body) => (body?.k === 'boot' ? { ok: true, set: {} } : { ok: false, why: 'no answer set' }),
+    hold: null,
+  };
   const env = {
     CHAR_HOME: 'on',
     VAULT_KEY: KEY,
@@ -109,7 +120,8 @@ async function stood({ judged = true } = {}) {
               asks.push({ url: new URL(req.url).pathname, key: req.headers.get(JUDGE_KEY_HEADER), body });
               if (req.headers.get(JUDGE_KEY_HEADER) !== JUDGE_KEY) return new Response('{}', { status: 404 });
               if (judge.hold) await judge.hold;
-              return Response.json(judge.answer(body));
+              const said = judge.answer(body);
+              return said instanceof Response ? said : Response.json(said);
             },
           },
         }
@@ -182,6 +194,25 @@ test('home fields: a checkpoint that edits the makeup keeps the home\'s, says so
   assert.equal(home.held.keptSaid, '');
 });
 
+test("home fields: a checkpoint that forges the level, the attributes or the maximum health keeps the home's and says so", async () => {
+  const { judge, player, seat, ck } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup());
+  const { home, ws } = await seat(a);
+  const was = JSON.parse(home.held.save);
+  const strong = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, 100]));
+  for (const [n, forged] of /** @type {const} */ ([
+    [1, { level: was.level + 5 }],
+    [2, { stats: strong }],
+    [3, { maxHealth: was.maxHealth * 10 }],
+  ])) {
+    await ck(home, ws, n, makeup(forged));
+    const key = Object.keys(forged)[0];
+    assert.deepEqual(ws.last('ckd').set, { [key]: was[key] }, `${key}: the home's, told`);
+    assert.deepEqual(JSON.parse(home.held.save)[key], was[key], `${key}: the home's, kept`);
+  }
+});
+
 test("home fields: the summary's level, class and race are the kept save's, its face and gender the page's", async () => {
   const { S, judge, player, seat, ring } = await stood();
   judge.answer = () => ({ ok: true, set: {} });
@@ -208,7 +239,7 @@ test("home acts: an act that moves the level moves the tile's with it, so the va
   const { home, ws } = await seat(a);
   const summary = { level: 3, className: null, race: 'breton', gender: 'female', face: 7 };
   await Promise.all(framesOf({ t: 'ck', n: 1, summary }, JSON.stringify(makeup({ level: 3 }))).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
-  await act(home, ws, 2, 'levelUp', { s: [1, 1, 1, 1, 1, 0, 0, 0] });
+  await act(home, ws, 2, 'levelUp', { s: [1, 1, 1, 1, 1, 0, 0, 0], to: 4 });
   assert.deepEqual(ws.last('did'), { t: 'did', n: 2, ok: true, set: { level: 4 } });
   assert.equal(home.held.summary.level, 4);
   later(HOME_FLUSH_SOON_MS);
@@ -285,6 +316,29 @@ test('home acts: refused for a bad shape, a boot asked by the page, a refusal of
   assert.equal(home.held.save, saved, 'nothing refused moved the save');
 });
 
+test('home acts: a judge answer with a value no field of its kind holds is refused whole: a sum that is no number, a level past the cap, an attribute past 100, no health (mutants: an answer\'s values unchecked)', async () => {
+  const { judge, player, seat, act } = await stood();
+  judge.answer = () => ({ ok: true, set: {} });
+  const a = await player('Aldric', makeup());
+  const { home, ws } = await seat(a);
+  const saved = home.held.save;
+  const stats = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, 50]));
+  for (const [n, set] of /** @type {const} */ ([
+    [1, { level: 2, currentLevelUpSkillSum: null }],
+    [2, { level: 46 }],
+    [3, { level: 2, stats: { ...stats, strength: 101 } }],
+    [4, { level: 2, maxHealth: 0 }],
+  ])) {
+    judge.answer = () => ({ ok: true, set });
+    await act(home, ws, n, 'levelUp', { s: [5, 0, 0, 0, 0, 0, 0, 0], to: 2 });
+    assert.deepEqual(ws.last('did'), { t: 'did', n, ok: false, why: 'judge' }, JSON.stringify(set));
+  }
+  judge.answer = () => ({ ok: true, set: { startingLevelUpSkillSum: null, currentLevelUpSkillSum: null } });
+  await act(home, ws, 5, 'skillSwap', { out: 0, inn: 20 });
+  assert.deepEqual(ws.last('did'), { t: 'did', n: 5, ok: false, why: 'judge' }, 'a swap that would store no sums');
+  assert.equal(home.held.save, saved, 'nothing refused moved the save');
+});
+
 test('home acts: with no judge every act is refused, and the checkout\'s record is the vault\'s', async () => {
   const { player, seat, act } = await stood({ judged: false });
   const a = await player('Aldric', makeup());
@@ -340,4 +394,68 @@ test('home boot: at a checkout the judge writes the record\'s server fields as t
   const rec = JSON.parse(other.ws.last('ready').d);
   assert.equal(rec.goldPieces, 100, 'a boot that names a page field is not believed');
   assert.equal('masteredSkills' in rec, false);
+});
+
+test('home boot: a page field the judge cannot read stops no boot: a record a checkpoint left with skills 5 or skillUses null still has a level past its sums lowered (mutants: the boot passed through on any refusal)', async () => {
+  for (const junk of [{ skills: 5 }, { skillUses: null }]) {
+    const { S, judge, asks, player, seat } = await stood();
+    judge.answer = realJudge;
+    const a = await player('Aldric', makeup());
+    layRecord(S.env, a.character, makeup({ level: 9, ...junk }));
+    const { home } = await seat(a);
+    const what = JSON.stringify(junk);
+    assert.equal(JSON.parse(home.held.save).level, 1, `${what}: the level the sums earn`);
+    assert.deepEqual(asks.map((x) => x.body.k), ['boot'], `${what}: read the first time`);
+  }
+});
+
+test('home boot: a boot refused for anything but the judge away or full is asked again of the server\'s fields alone, and the page\'s stay as they were; the judge away leaves the record (mutants: no second ask)', async () => {
+  const { S, judge, asks, player, seat } = await stood();
+  judge.answer = (b) => (Object.hasOwn(b.save, 'items') ? { ok: false, why: 'save' } : realJudge(b));
+  const a = await player('Aldric', makeup());
+  layRecord(S.env, a.character, makeup({ level: 9, goldPieces: 77 }));
+  const { home } = await seat(a);
+  assert.deepEqual(asks.map((x) => x.body.k), ['boot', 'boot']);
+  assert.deepEqual(Object.keys(asks[1].body.save).filter((k) => ownerOf(k) !== 'server'), [], 'the page\'s fields left out');
+  const held = JSON.parse(home.held.save);
+  assert.deepEqual([held.level, held.goldPieces], [1, 77], 'the level the sums earn, the purse as it was');
+  const b = await player('Brenna', makeup({ name: 'Brenna' }));
+  layRecord(S.env, b.character, makeup({ name: 'Brenna', level: 9 }));
+  judge.answer = () => ({ ok: false, why: 'judge' });
+  const other = await seat(b);
+  assert.equal(asks.length, 3, 'the judge away is asked once');
+  assert.equal(JSON.parse(other.home.held.save).level, 9, 'and the record stays as the vault holds it');
+});
+
+test("home boot: a record the judge refuses twice is never played: the checkout is refused with its own word and the lease given back, and the log names the character and the judge's word, never the save; the judge away or full still plays (mutants: the record passed through on a second refusal, the lease kept, a full judge refused, the judge away at the second ask refused)", async () => {
+  const log = console.log;
+  for (const why of ['save', 'shape', 'error']) {
+    const { S, judge, asks, player, seat } = await stood();
+    judge.answer = () => (why === 'error' ? Response.json({ ok: false, why }, { status: 500 }) : { ok: false, why });
+    const a = await player('Aldric', makeup({ name: 'Quillon' }));
+    /** @type {string[]} */
+    const said = [];
+    console.log = (...x) => said.push(x.join(' '));
+    const { home, ws } = await seat(a).finally(() => {
+      console.log = log;
+    });
+    assert.equal(asks.length, 2, `${why}: asked twice`);
+    assert.equal(home.held, null, `${why}: nothing held`);
+    assert.equal(ws.last('ready'), undefined, `${why}: no record sent`);
+    assert.deepEqual([ws.last('no')?.why, ws.closed], ['unbooted', { code: HOME_CLOSE.refused, why: 'unbooted' }], why);
+    assert.equal(realmAt(S.env, a.character).lease, null, `${why}: the lease given back`);
+    assert.ok(said.includes(`fields: ${a.character} boot refused: ${why}`), `${why}: ${said.join(' | ')}`);
+    assert.equal(said.some((l) => l.includes('Quillon')), false, `${why}: no save text`);
+  }
+  for (const answers of [['save', 'judge'], ['busy', 'busy']]) {
+    const { S, judge, asks, player, seat } = await stood();
+    const queue = [...answers];
+    judge.answer = () => ({ ok: false, why: queue.shift() });
+    const a = await player('Aldric', makeup());
+    layRecord(S.env, a.character, makeup({ level: 9 }));
+    const { home, ws } = await seat(a);
+    assert.equal(asks.length, answers[0] === 'busy' ? 1 : 2, `${answers}: asked`);
+    assert.equal(JSON.parse(home.held.save).level, 9, `${answers}: the record as the vault holds it`);
+    assert.equal(ws.last('ready')?.t, 'ready', `${answers}: played`);
+  }
 });

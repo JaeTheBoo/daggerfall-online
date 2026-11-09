@@ -312,8 +312,8 @@
   {
     "name": "AUDIT-1019-L6-2-offline-words",
     "file": "src/systems/skillSwap.js",
-    "old": "  return entity._online === true",
-    "new": "  return true",
+    "old": "    return entity._online === true",
+    "new": "    return true",
     "tests": [
       "test/systems/fb1019b_audit.test.js"
     ],

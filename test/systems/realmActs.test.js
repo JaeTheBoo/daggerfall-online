@@ -267,12 +267,14 @@ test("a late answer goes to the window that asked: one that shows it keeps it of
 test('the level-up and Oghma acts: what their rules refuse is said on the page and never asked of the home', async () => {
   const home = fakeHome();
   setActHome(home);
-  const e = { ...hero(), career: { primarySkills: [LB, ALT, RES], majorSkills: [SKILLS.Axe, SKILLS.Dodging], minorSkills: [SKILLS.Medical] }, level: 1, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 } };
+  const e = { ...hero(), career: { primarySkills: [LB, ALT, RES], majorSkills: [SKILLS.Axe, SKILLS.Dodging], minorSkills: [SKILLS.Medical], hitPointsPerLevel: 12 }, level: 1, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 } };
   e.startingLevelUpSkillSum = e.currentLevelUpSkillSum = levelUpSkillSum(e);
   assert.deepEqual(await doAct(e, 'levelUp', { s: [5, 0, 0, 0, 0, 0, 0, 0] }), { ok: false, text: 'No level is owed yet.' });
   assert.deepEqual(await doAct(e, 'oghma', { s: [5, 5, 5, 5, 5, 5, 0, 0] }), { ok: false, text: 'You do not carry the Oghma Infinium.' });
   e.startingLevelUpSkillSum -= 20;
-  assert.deepEqual(await doAct(e, 'levelUp', { s: [4, 0, 0, 0, 0, 0, 0, 0] }), { ok: false, text: 'Spend all your points first.' });
+  assert.deepEqual(await doAct(e, 'levelUp', { s: [4, 0, 0, 0, 0, 0, 0, 0], to: 2 }), { ok: false, text: 'Spend all your points first.' });
+  e.career.hitPointsPerLevel = 40;
+  assert.deepEqual(await doAct(e, 'levelUp', { s: [5, 0, 0, 0, 0, 0, 0, 0], to: 2 }), { ok: false, text: 'Your class does not follow the class rules, so it cannot level up.' });
   assert.deepEqual(home.asked, []);
   setActHome(null);
 });

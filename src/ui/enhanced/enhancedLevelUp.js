@@ -82,7 +82,8 @@ export function crownTitle(crown) {
   // is the same sentence about a different cause, and a view asked for
   // by a player who owes nothing is the second.
   if (crown.to === crown.from) return t('levelup.crown.level', 'Level {level}', { level: crown.from });
-  // online the health the level adds is known before the player confirms (systems/levelUpAct.js levelHealthGain)
+  // online the health the level adds is known before the player confirms, with the Endurance placed so far
+  // (systems/levelUpAct.js levelHealthPreview)
   if (crown.health != null) {
     return t('levelup.crown.levelUpHealth', 'Level {from} → {to}, health +{health}', { from: crown.from, to: crown.to, health: crown.health });
   }

@@ -381,6 +381,7 @@ export function restoreDiscovery(snap, { houses = null } = {}) {
   const buildings = legacy ? snap : (snap.buildings ?? {});
   const deeds = (Array.isArray(houses) ? houses : []).filter((h) => h && (h.buildingKey | 0) > 0 && discoveryKeyOf(Number(h.mapId) || 0) >= BAY_PIXEL_IDS);
   for (const [locId, b] of Object.entries(buildings)) {
+    if (!b || typeof b !== 'object') continue;   // a place's record that is none, as a realm page could write it
     // c2/S10: the missing-field discipline the rest of this store
     // already keeps - a record written before the rename shipped
     // restores with an EMPTY custom name, never `undefined`, so the
