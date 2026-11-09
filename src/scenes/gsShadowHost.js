@@ -54,6 +54,9 @@ export function unmodelled(motor, held = null) {
     || (held?.jump != null && jumpBase(motor) > held.jump));
 }
 
+/** Whether the player's weapon is sheathed in the dungeon's hands, which a served room's language check reads. */
+export const sheathedHand = (/** @type {any} */ modes) => modes?.dungeonCtx?.weaponRig?.()?.playerWeapon?.sheathed === true;
+
 /**
  * Where the room's frame stands: a building is judged in its own frame, turned as it stands but at
  * no place, so the server needs no town layout. Zero for a dungeon; null while a building is still
@@ -192,6 +195,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing));
         else if (frame.t === 'vit') vitals.apply(frame);
         else if (frame.t === 'gain') magic.gain(frame);
+        else if (frame.t === 'calm') foes.calm(frame);
         else if (frame.t === 'flag') log(`[gs] flagged: ${frame.why} ${frame.metres} m at ${frame.at.join(', ')}`);
         else if (frame.t === 'id' && frame.ok === 0) log(`[gs] the server refused relay id ${named}: the seat answers to ${frame.id ?? 'no id'}`);
         else if (frame.t === 'fix' && enforce) fix = readFix(frame) ?? fix;
@@ -254,7 +258,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     const w = motor.waterSurfaceY == null ? null : motor.waterSurfaceY - at[1];
     // A batch the server does not replay leaves its step clock behind, so it is told where this one stands.
     const a = free || anchor ? { a: motor._acc ?? 0 } : {};
-    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
+    ws.send(JSON.stringify({ t: 'in', f: frames, j: jumps, p, w, free, anchor, ...a, ...(sheathedHand(modes) ? { h: 1 } : {}), ...(fixN ? { n: fixN } : {}), ...(anchor && frame.turn ? { o: frame.turn } : {}) }));
     frames = [];
     jumps = [];
     free = false;

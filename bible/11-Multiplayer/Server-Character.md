@@ -164,10 +164,18 @@ The game server tells each realm character's home what it saw (`game-server/src/
 | `death` | at once | the seat's count calls its death, under `GS_VITALS=enforce` only |
 
 **The uses** are counted as the page counts them. An accepted melee blow and each arrow loosed count the weapon's
-skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. A foe's blow in reach of the seat,
-or its arrow on the seat, counts Dodging, hit or miss. A cast counts the school of each effect the cost table knows
-(`hostMagic.js` `tallyCastSkills`). The movement replay (`shadow.js`) counts each jump, a Running use each quarter
-second of a run, and a Swimming use each game minute of a swim. One event holds at most 10,000 uses of a skill.
+skill and Critical Strike (`hostCombat.js` `tallySwingSkills`), Archery for a bow. One that lands from behind counts
+Backstabbing. A foe's blow in reach of the seat, or its arrow on the seat, counts Dodging, hit or miss. A cast counts
+the school of each effect the cost table knows (`hostMagic.js` `tallyCastSkills`). The movement replay (`shadow.js`)
+counts each jump, a Running use each quarter second of a run, and a Swimming use each game minute of a swim. A foe
+that does not see the seat counts its Stealth once a game minute, and a foe's first sight rolls its language
+(`Server-Combat.md`, Skill uses). One event holds at most 10,000 uses of a skill.
+
+**How a use is weighed.** Each use goes through the page's own rule (`skills.js` `skillUseGain`). Below 100 a pupil
+trains at the pupil's factor. The server reads mentor mode from the levels of the room's other seats. Past 100 a
+mastered skill counts a challenging foe, the spam counter, or the ground the replayed body covered. A blow or a spell
+notes its foe where the page's roll does: a blow's swing counts after the note, and a dodge before it. The carries live
+on the seat's tally (`SeatTally`), never on its sheet, and run on the server's clock.
 
 **What a use does.** The home adds it to the copy's uses. Nothing on the server raises a skill yet: the page still
 raises its own, and the measure compares its uses with the server's.
@@ -337,7 +345,12 @@ refused around a home, and the device copies played or set aside (`Character-Hom
 ## Departures
 
 - **An off-hand blow** counts whole on the server. The page weighs it as a fraction of a swing.
-- **Backstabbing and the parkour moves** (the vault, the leap, the mantle) are not counted.
+- **The parkour moves and the climb** (the vault, the leap, the mantle, a climb's check) are not counted. The replay
+  takes them as free movement, which it places but does not step.
+- **A mentor's partners** are every other seat in the room, at once. The page reads its party alone, with a short
+  wait to join and a longer one to leave. The server keeps no party.
+- **A foe's first contact** is its first sight of the seat. The page also meets a seat on a failed stealth roll, which
+  the server does not roll. A met foe's ear is asked once a game minute, where the page asks it each frame.
 - **A kill** is counted only. Renown for it stays with the account service.
 - **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands.
 - **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.

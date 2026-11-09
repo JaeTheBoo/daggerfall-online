@@ -3,7 +3,7 @@
 // client's own module run on the server's bodies: the cost, the touch and the area, the save chain and the effects.
 // A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
 import { calculateCastCost, castSchool } from '../../src/systems/spellcost.js';
-import { applySpell, isSpellReflectionEffect, rollDuration, chanceValue } from '../../src/systems/effects.js';
+import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuration, chanceValue } from '../../src/systems/effects.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
@@ -29,7 +29,7 @@ import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
-import { tallyCast } from './seatEvents.js';
+import { tallyCast, noteChallenge } from './seatEvents.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -83,6 +83,8 @@ function ownWardChance(sheet, spell, e, level) {
 const savedUntil = (sheet, a, nowMs) => sheetOpened(sheet, nowMs) + (Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0) * ROUND_MS;
 /** Whether an entry the record saved is a Spell Reflection still running at `nowMs`. */
 const savedWard = (sheet, a, nowMs) => a?.kind === 'spellReflection' && !a.ended && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);
+/** Whether an entry the record saved is a Comprehend Languages still running at `nowMs`. */
+const savedTongue = (sheet, a, nowMs) => a?.kind === 'comprehendLanguages' && !a.ended && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);
 
 /** The spell a cast names in a book: the one at its place when the key agrees, else the first with its key, else null. */
 export function bookSpell(book, k, h) {
@@ -130,7 +132,7 @@ export class RoomSpells {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
+      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -140,7 +142,7 @@ export class RoomSpells {
   /** The characters not heard of for SPELL_MEMORY_MS whose judged reflection ended let go, and the least lately heard past SPELL_MEMORY_MOST. */
   _forget(nowMs) {
     for (const [key, s] of this.seats) {
-      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;
+      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;
       this.seats.delete(key);
     }
   }
@@ -181,7 +183,7 @@ export class RoomSpells {
     if (carried && s.past++ === 0) this.room.log(`spells: ${seat.name ?? '?'} in ${this.room.key} cast ${spell.name || spell.index}, past its record's book`);
     const token = { cost: item ? this._use(seat, s, item) : this._spend(seat, spell, nowMs) };
     s.cast++;
-    tallyCast(seat, spell);
+    tallyCast(seat, spell, nowMs);
     const level = castingLevel(seat.sheet);
     if (cast.a) return { landed: this.room.vitals.allyCast(seat, spell, level, cast.a, nowMs) ? 1 : 0 };
     if (spell.rangeType !== 0 && allyCastable(spell)) this._gives(seat, s, cast.n, spell, level, m.pos, nowMs);
@@ -217,6 +219,7 @@ export class RoomSpells {
    */
   _self(seat, s, spell, level, nowMs) {
     for (const e of spell.effects ?? []) {
+      if (e && isComprehendLanguages(e)) this._tongue(s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
       const rounds = rollDuration(e, level);
       if (rounds <= 0) continue;
@@ -229,6 +232,30 @@ export class RoomSpells {
       s.mirror.until = Math.max(s.mirror.until, nowMs + rounds * ROUND_MS);
     }
     return { landed: 0 };
+  }
+
+  /**
+   * A self cast's Comprehend Languages, which the seat's language checks read (seatSenses.js): its chance at the
+   * caster's level, as the client's landing keeps it, for its rounds. A live one keeps the better chance and the later end.
+   */
+  _tongue(s, e, level, nowMs) {
+    const rounds = rollDuration(e, level);
+    if (rounds <= 0) return;
+    const live = nowMs < s.tongue.until;
+    s.tongue.chance = Math.max(live ? s.tongue.chance : 0, chanceValue(e, level));
+    s.tongue.until = Math.max(live ? s.tongue.until : -Infinity, nowMs + rounds * ROUND_MS);
+  }
+
+  /**
+   * The Comprehend Languages chance the server sees on a seat, the best of its sources as the page's check reads its
+   * best live one: a self cast it judged, in its rounds, and one the record saved, for the rounds it had left.
+   */
+  tongueChance(seat, nowMs = this.room.nowMs) {
+    const s = this.seats.get(casterKeyOf(seat));
+    let best = s && nowMs < s.tongue.until ? s.tongue.chance : 0;
+    const sheet = seat.sheet;
+    for (const a of sheet?.activeEffects ?? []) if (savedTongue(sheet, a, nowMs) && Number.isFinite(a.chance) && a.chance > best) best = a.chance;
+    return best;
   }
 
   /**
@@ -336,6 +363,7 @@ export class RoomSpells {
       if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
       return landed;
     });
+    noteChallenge(seat, f.entity, this.room.nowMs);
     if (r?.pacify && !f.entity.pacifyImmune) f.ai.isHostile = false;
     if (r?.drained) f.drainBy = seat;
     const trap = r?.trapAlert === 'trapActive' ? liveTrap(f.entity) : null;
@@ -561,6 +589,7 @@ export class RoomSpells {
    */
   _harm(seat, f, spell) {
     const nowMs = this.room.nowMs;
+    noteChallenge(seat, f.entity, nowMs);
     const s = this._seat(seat, nowMs);
     const chance = this._wardChance(seat, s, nowMs);
     let rf = -1;

@@ -3304,6 +3304,8 @@ growth.swap.noSlots,"Slot penguasaan keahlian {group}-mu sudah habis, jadi {inn}
 growth.swap.noSlotsOut,"Slot penguasaan keahlian {other}-mu sudah habis, jadi {out} tidak akan pernah bisa dikuasai."
 growth.swap.out,"Lepaskan"
 growth.swap.title,"Tukar keahlian kelas"
+gs.calm.foe,"Musuh"
+gs.calm.line,"{foe} menjadi tenang berkat keahlian {skill} milikmu."
 guild.banker.shut,"Bankir hanya melayani anggota serikat ini."
 guild.logo.about,"Serikatmu bisa menampilkan gambarnya sendiri sebagai ganti gambar lambang pada perisainya. Moderator memeriksa setiap gambar di Discord terlebih dulu."
 guild.logo.approved,"Disetujui. Logo tampil di perisai, panji, gelang lengan, layar, dan perabot aula serikat."

@@ -3304,6 +3304,8 @@ growth.swap.noSlots,"Deine Meisterschaftsplätze für {group} sind vergeben, dah
 growth.swap.noSlotsOut,"Deine Meisterschaftsplätze für {other} sind vergeben, daher könnte {out} nie gemeistert werden."
 growth.swap.out,"Aufgeben"
 growth.swap.title,"Eine Klassenfertigkeit tauschen"
+gs.calm.foe,"Der Feind"
+gs.calm.line,"{foe} wird durch deine Fertigkeit {skill} besänftigt."
 guild.banker.shut,"Der Bankier dient nur den Mitgliedern dieser Gilde."
 guild.logo.about,"Deine Gilde kann statt des Wappenbilds auf ihrem Schild ein eigenes Bild zeigen. Ein Moderator prüft jedes Bild zuerst auf Discord."
 guild.logo.approved,"Genehmigt. Es erscheint auf Schilden, Bannern, Armreifen, Segeln und Gildenhaus-Stücken der Gilde."

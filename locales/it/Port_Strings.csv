@@ -3304,6 +3304,8 @@ growth.swap.noSlots,"I tuoi slot di maestria per l’abilità {group} sono esaur
 growth.swap.noSlotsOut,"I tuoi slot di maestria per l’abilità {other} sono esauriti, quindi {out} non potrebbe mai essere padroneggiata."
 growth.swap.out,"Rinuncia a"
 growth.swap.title,"Scambia un’abilità di classe"
+gs.calm.foe,"Il nemico"
+gs.calm.line,"{foe} viene placato dalla tua abilità {skill}."
 guild.banker.shut,"Il banchiere serve solo i membri di questa gilda."
 guild.logo.about,"La tua gilda può mostrare una propria immagine al posto della figura sul suo scudo. Prima un moderatore controlla ogni immagine su Discord."
 guild.logo.approved,"Approvato. Compare su scudi, stendardi, armille, vele e arredi della sede della gilda."

@@ -31,8 +31,8 @@
   {
     "name": "GSJUDGE-saved-never-ends",
     "file": "game-server/src/spells.js",
-    "old": " && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);",
-    "new": " && !a.heldItem;",
+    "old": "'spellReflection' && !a.ended && !a.heldItem && nowMs < savedUntil(sheet, a, nowMs);",
+    "new": "'spellReflection' && !a.ended && !a.heldItem;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]
@@ -49,8 +49,8 @@
   {
     "name": "GSJUDGE-characters-never-forgotten",
     "file": "game-server/src/spells.js",
-    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;\n      this.seats.delete(key);\n",
-    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until)) break;\n",
+    "old": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;\n      this.seats.delete(key);",
+    "new": "      if (this.seats.size < SPELL_MEMORY_MOST && (nowMs - s.heardMs <= SPELL_MEMORY_MS || nowMs < s.mirror.until || nowMs < s.tongue.until)) break;",
     "tests": [
       "test/server/gameserver_judge.test.js"
     ]

@@ -52,6 +52,7 @@ import { blowEffectOf, queueBlowEffect, drainBlowEffects, tickBleed } from '../s
 import { BLOW_VERDICT_LIFE, blowConnects } from '../ai/foeBlows.js';   // TELL6e: a landing's effect, only within its verdict's life
 import { markFoeThreat, setFoePoiseReader } from '../ui/hud/hudFoeTarget.js';   // TELL9: the bar's foe on a threat, its poise track
 import { HIT_TAGS, tagHit, showWord } from '../ui/hitNumbers.js';   // TELL9: the words on the hit
+import { backstabCounts, tongueUses } from '../systems/skillUses.js';   // the rules the game server counts by as well
 import { comprehendLanguagesChance } from '../systems/effects.js';   // X11: the pacification bonus DFU reads inside its own formula
 
 // ---- DaggerfallUnityItem.GetWeaponSkillUsed / GetWeaponSkillIDAsShort ----
@@ -327,8 +328,7 @@ const _swingTallyCarry = new WeakMap();
  *  back-facing swing counts a Backstabbing use whether or not the x3
  *  roll lands. No host tallied it, so Backstabbing could never rise. */
 export function backstabChanceOf(player, isEnemyFacingAwayFromPlayer, foe = null) {
-  if (!isEnemyFacingAwayFromPlayer) return 0;
-  if (foe?.entity?.revenant?.edge?.watchful === true) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
+  if (!backstabCounts(isEnemyFacingAwayFromPlayer, foe)) return 0;   // RVN2: a Watchful revenant - never unaware, no backstab (nor its tally)
   tallySkill(player, SKILLS.Backstabbing, 1);
   return skillValue(player, SKILLS.Backstabbing);
 }
@@ -1005,12 +1005,13 @@ export function tryLanguagePacification(ai, entity, mobileType, playerEntity, {
     // languagePacified %e/%s. L10N3e: %e is GetLocalizedEnemyName's (EnemySenses.cs:519) - the name in the player's
     // language; the sentence around it is still the port's own (L10N3d's recorded difference from DFU's row).
     say(`${getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? 'The enemy')} is pacified by your ${SKILL_NAMES[lang]} skill.`);
-    tallySkill(playerEntity, lang, 3);
+    tallySkill(playerEntity, lang, tongueUses(true, lang));
     return { pacified: true, lang };
   }
   // :525-526 - a failed roll still counts as USING a monster tongue,
   // but Etiquette and Streetwise get nothing for being ignored.
-  if (lang !== SKILLS.Etiquette && lang !== SKILLS.Streetwise) tallySkill(playerEntity, lang, 1);
+  const failed = tongueUses(false, lang);
+  if (failed) tallySkill(playerEntity, lang, failed);
   return { pacified: false, lang };
 }
 

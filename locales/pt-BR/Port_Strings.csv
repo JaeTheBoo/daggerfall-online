@@ -3304,6 +3304,8 @@ growth.swap.noSlots,"Seus espaços de maestria de habilidade {group} estão gast
 growth.swap.noSlotsOut,"Seus espaços de maestria de habilidade {other} estão gastos, então {out} nunca poderia ser dominada."
 growth.swap.out,"Abrir mão de"
 growth.swap.title,"Trocar uma habilidade de classe"
+gs.calm.foe,"O inimigo"
+gs.calm.line,"{foe} foi apaziguado pela sua habilidade de {skill}."
 guild.banker.shut,"O banqueiro atende só os membros desta guilda."
 guild.logo.about,"Sua guilda pode mostrar uma imagem própria no lugar da figura do escudo. Antes, um moderador verifica cada imagem no Discord."
 guild.logo.approved,"Aprovado. Ele aparece nos escudos, estandartes, braceletes, velas e peças do salão da guilda."

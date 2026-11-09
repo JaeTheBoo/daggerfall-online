@@ -12,6 +12,9 @@ import { foeDamageScaled, tellPlayerStruck } from '../combat/formulas.js';
 import { setShotDoor, gsShotOf, carriedShaft } from './gsShots.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { adoptGsMarks } from './gsFoeMarks.js';
+import { calmPuppets, calmLine } from './gsCalm.js';
+import { readGsCalm } from '../net/gsWire.js';
+import { hudText } from '../systems/notify.js';
 
 /** A blow by this player's own hand on a foe the room shares: not an owned foe's, a ship's or a companion's. */
 const ownBlow = (blow) =>
@@ -140,7 +143,15 @@ export function createGsFoesHost(session, modes, { send, log = console.info }) {
       if (!live || !inDungeon() || !data || typeof data !== 'object') return false;
       const land = (record) => modes.applyDungeonFoes(GS_FOE_OWNER, { k: data.k, f: [record] });
       for (const i of adoptGsMarks(modes.dungeonCtx, data, land)) gsLootLane(data.k)?.fresh.add(`corpse:${i}`);
-      return applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+      const applied = applyingOwnerTm(data, () => !!modes.applyDungeonFoes(GS_FOE_OWNER, data));
+      calmPuppets(modes.dungeonCtx, data);
+      return applied;
+    },
+    /** One `calm` frame: this player's language check talked a server foe down, so the HUD says so. */
+    calm(frame) {
+      const calm = readGsCalm(frame);
+      if (!live || !inDungeon() || !calm) return false;
+      return hudText(calmLine(calm.m, calm.s)) === true;
     },
     /**
      * One `harm` frame: a foe's blow or shaft at this player, rolled on the server, landed once in the dungeon. A

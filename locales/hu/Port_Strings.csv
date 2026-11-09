@@ -1212,6 +1212,8 @@ gfx.fix.win.close,"Zárd be az összes Chrome-ablakot. Ha az ikonja az óra mell
 gfx.fix.win.run,"Nyomd meg a Win+R billentyűket, illeszd be ezt az utat, majd nyomj Entert:"
 gfx.fix.win.start,"Indítsd újra a Chrome-ot."
 growth.spec.why.chosenMentor,"A specializációd. Az ereje {pct}%-ban hat, amíg egy alacsonyabb szintű csapat mentora vagy."
+gs.calm.foe,"Az ellenség"
+gs.calm.line,"{foe} megnyugszik a(z) {skill} képzettséged hatására."
 helm.heavy,"Túl nehéz. Könnyíts a hátizsákodon, a szekereden vagy a raktéren"
 holdings.horse.boons.hungry,"Éhes, de még nincs büntetés."
 holdings.horse.boons.starving,"Éhezik - nem vágtázik, amíg nem eszik. Etesd meg."
