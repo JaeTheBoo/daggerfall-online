@@ -208,11 +208,10 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
 
 /**
  * Which save a boot plays: the home's, or the device's copy of one the home never took. A copy plays when it continues
- * the home's save: a later save of the page that stamped it, or one built on the very save the home holds (`base`, the
- * stamp its page last heard, or none) with the record where the copy left it. A tab's copy is built on the record's
- * save, so it plays the same way. The copy goes with the home's server fields, as the home's merge would leave it.
- * A copy the home holds already is forgotten. Any other was built on a save another page has since replaced, and is
- * set aside or dropped (realmSaves.js settleMovedCopy). Answers `{ snap, text, restored?, missed?, stranded?, copy? }`.
+ * the home's save: a later save of the page that stamped it, or one built on that very save (`base`, the stamp its page
+ * last heard, or none) with the record where the copy left it, the home's server fields over it. A copy the home holds
+ * is forgotten. Any other was built on a save another page replaced: set aside or dropped (realmSaves.js
+ * settleMovedCopy). Answers `{ snap, text, restored?, missed?, stranded?, copy? }`.
  * @param {{ storage: any, id: string, seq: number, text: string }} at
  */
 export async function homeBootSave({ storage, id, seq, text }) {
@@ -302,10 +301,8 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
  * THE SESSION OVER A CHARACTER'S HOME, with the realm session's members and promises. A checkpoint goes in parts and is
  * answered once the home keeps it (`ckd`). An act borrows the home's lease (`lend`, `acted`, `back`). A socket that
  * drops is said hello on again. The device keeps each save the home has not answered, as the realm session does.
- * `firstSave`, the device's copy the boot played, goes as the first checkpoint.
  * @param {{ io: any, id: string, url: string, link: any, seq: number, mark: string, known?: { mark: string, n: number } | null,
- *   firstSave?: { text: string, summary: any } | null,
- *   token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
+ *   firstSave?: { text: string, summary: any } | null, token: (stop?: () => boolean) => Promise<any>, onLost?: (error: string) => void, WS?: any, later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean,
  *   watchHidden?: (fn: () => void) => void, pack?: (text: string) => Promise<string | null>, now?: () => number, rand?: () => number }} at
  */
 export function createHomeSession({

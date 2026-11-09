@@ -658,13 +658,12 @@ const putMayClear = (/** @type {any} */ r) => REALM_ACT_TRANSIENT.includes(r.err
  * RESCUE-SAVE: the newest save handed is written to the device (keepUnsent) once its put has gone unanswered past
  * REALM_UNSENT_GRACE_MS (`later`), at once while the page is hidden (`hidden`) and as it hides (`watchHidden`), or when
  * a put is refused or unanswered or the session leaves; a put that lands with nothing newer behind it drops the copy.
- * `base`: a home's stamp on the record's save the boot read, which the copy carries until a put of this tab lands.
  * @param {{ io: any, id: string, lease: string, seq: number, gzip?: boolean, onLost?: (error: string) => void, base?: string | null,
  *   later?: (fn: () => void, ms: number) => (() => void), hidden?: () => boolean, watchHidden?: (fn: () => void) => void,
  *   pack?: (text: string) => Promise<string | null>, now?: () => number }} at
  */
 export function createRealmSession({
-  io, id, lease, seq, gzip = false, onLost = () => {}, base = null,
+  io, id, lease, seq, gzip = false, onLost = () => {}, base = null,   // a home's stamp on the save the boot read: the copy's, until this tab's own put lands
   later = (fn, ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); },
   hidden = () => globalThis.document?.visibilityState === 'hidden',
   watchHidden = (fn) => whenPageHides(globalThis.document, fn),
