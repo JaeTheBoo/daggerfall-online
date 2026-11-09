@@ -2035,12 +2035,15 @@ test("THE PAID RACE: a second paid act asked before the first is answered goes o
   s.saveAsItGoes(() => { s.checkpoint(saveOf({ goldPieces: e.goldPieces, arcanePath: e.arcanePath, martialPath: e.martialPath })); });
   /** @type {number[]} the purse each act's checkpoint carried to the judge */
   const seen = [];
+  /** @type {unknown[]} the arcane path each act's checkpoint carried: the page's half writes it, not the change */
+  const paths = [];
   // the reset's gold is the home's numbered change, which the session places on the character as it comes
   setActHome(s, e);
   s.onChange = (/** @type {any} */ ch) => { placeChange(e, ch); };
   home.judge = (/** @type {any} */ f) => {
     const purse = JSON.parse(home.text).goldPieces;
     seen.push(purse);
+    paths.push(JSON.parse(home.text).arcanePath);
     if (purse < SPEC_RESET_GOLD) return { ok: false, why: `Resetting costs 200,000 gold. You have ${purse.toLocaleString('en-US')}.` };
     return { ok: true, set: f.a.family === 'arcane' ? { arcanePath: null, pathPrompted: true } : { martialPath: null, martialPrompted: true }, own: { c: -SPEC_RESET_GOLD } };
   };
@@ -2050,6 +2053,7 @@ test("THE PAID RACE: a second paid act asked before the first is answered goes o
     assert.deepEqual(await settled(arcane), { ok: true, text: 'Warden is reset.' });
     assert.deepEqual(await settled(martial), { ok: false, text: 'Resetting costs 200,000 gold. You have 100,000.' });
     assert.deepEqual(seen, [300000, 100000], "the second act's checkpoint carried what the first one paid");
+    assert.deepEqual(paths, ['warden', null], "the second act's checkpoint went after the first one's page half ran");
     assert.deepEqual([e.goldPieces, e.arcanePath, e.martialPath], [100000, null, 'ranger'], 'one reset, paid once');
   } finally { setActHome(null); }
 });
