@@ -19669,6 +19669,11 @@
   "tr": "3a6679f72183",
   "by": "claude-in-session"
  },
+ "levelup.crown.levelUpHealth": {
+  "en": "7f73604a8a51",
+  "tr": "436c504da96e",
+  "by": "claude-in-session"
+ },
  "levelup.crown.name": {
   "en": "709a23220f2c",
   "tr": "aee78fe86022",
@@ -19787,6 +19792,26 @@
  "levelup.progress.virtue": {
   "en": "7853fff86b97",
   "tr": "77550d5a9652",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.max": {
+  "en": "79922737aa2f",
+  "tr": "ebb7f534adaa",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.pool": {
+  "en": "137f328fbe40",
+  "tr": "6697910019e2",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.spread": {
+  "en": "cacb48ea57ad",
+  "tr": "6efe7ce225ad",
+  "by": "claude-in-session"
+ },
+ "levelup.refuse.unspent": {
+  "en": "285f783b64c7",
+  "tr": "0d11f48d4373",
   "by": "claude-in-session"
  },
  "levelup.role.best": {
@@ -37312,6 +37337,31 @@
  "realm.act.done": {
   "en": "e2bcda84facb",
   "tr": "cbdfd0ab89ed",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.done": {
+  "en": "bbabf3ccf3df",
+  "tr": "8fe233e93e94",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.none": {
+  "en": "19d902230492",
+  "tr": "373e0a332888",
+  "by": "claude-in-session"
+ },
+ "realm.act.levelUp.virtue": {
+  "en": "8eca280c9377",
+  "tr": "7f1d719e849f",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.done": {
+  "en": "63e3b4e557a4",
+  "tr": "df3d03701f01",
+  "by": "claude-in-session"
+ },
+ "realm.act.oghma.none": {
+  "en": "a1959848ab87",
+  "tr": "bf2d2f6debbb",
   "by": "claude-in-session"
  },
  "realm.act.refused": {
