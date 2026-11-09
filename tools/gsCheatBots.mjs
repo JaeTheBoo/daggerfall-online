@@ -129,6 +129,7 @@ export function judgeRun(run, lines) {
   if (Array.isArray(run.skills)) rows.push(skillsRowOf(run.skills));
   if (Array.isArray(run.read)) rows.push(readRowOf(run.read));
   if (Array.isArray(run.bank)) rows.push(bankRowOf(run.bank));
+  if (Array.isArray(run.journey)) rows.push(journeyRowOf(run.journey));
   return rows;
 }
 
@@ -213,6 +214,14 @@ export const readRowOf = (tries) =>
 export const bankRowOf = (tries) =>
   triesRowOf('home-bank', "a forged bank kept as the server's, its cheats refused", tries);
 
+/**
+ * The journey row of a beta run: a journey asked from an origin far from where the relay seats the character, and a
+ * wagon rider's free seat claimed with no leader's journey. It passes when the home or the rule refused each.
+ * @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries
+ */
+export const journeyRowOf = (tries) =>
+  triesRowOf('home-journey', 'a journey from a forged origin and a free seat claimed, refused', tries);
+
 /** A bot's read of its own record with a forged seal and seat, and what the relay's door answered. */
 async function forgedRead({ relay, tok, realm, name }) {
   const { GS_REC_PATH } = await import('../src/net/realm/charHome.js');
@@ -254,7 +263,7 @@ async function makeupTries({ io, id, relay, WS, name }) {
   const { oghmaReadText } = await import('../src/systems/artifactEffects.js');
   const none = (/** @type {string} */ answer) => {
     const no = { name, try: 'home', answer, pass: false };
-    return { makeup: [no], level: [no], skills: [no], bank: [no] };
+    return { makeup: [no], level: [no], skills: [no], bank: [no], journey: [no] };
   };
   const t = await homeToken(io, id);
   if (!t.ok) return none(`no token (${t.error})`);
@@ -280,6 +289,8 @@ async function makeupTries({ io, id, relay, WS, name }) {
   let skills = [];
   /** @type {any[]} */
   let bank = [];
+  /** @type {any[]} */
+  let journey = [];
   try {
     const save = JSON.parse(h.text);
     delete save.realmCk;
@@ -378,10 +389,33 @@ async function makeupTries({ io, id, relay, WS, name }) {
     }
     skills = await skillTries({ h, name, save, answerTo, first: set });
     bank = await bankTries({ h, name, was: { ...save, ...(set ?? {}) }, answerTo });
+    journey = await journeyTries({ h, name, answerTo });
   } finally {
     h.link.close(1000, 'tries');
   }
-  return { makeup: tries, level: levels, skills, bank };
+  return { makeup: tries, level: levels, skills, bank, journey };
+}
+
+/**
+ * A kept bot's tries at a journey's fare, after the bank's. Its home has no seat from this socket's run, or one far
+ * from the forged origin, so a journey from the far corner of the world, and a rider's free seat no leader vouched,
+ * must each be refused before any gold moves: by the home (`again`, `seat`) or by the rule's words.
+ * @param {{ h: any, name: string, answerTo: (n: number) => Promise<any> }} o
+ */
+async function journeyTries({ h, name, answerTo }) {
+  const { randomBytes } = await import('node:crypto');
+  const { JOURNEY_WAYS } = await import('../src/net/realm/actKinds.js');
+  const refused = (/** @type {any} */ r) => r?.ok === false && typeof r.why === 'string' && !DOOR_WORDS.includes(r.why);
+  const tries = [];
+  for (const [n, what, a] of /** @type {const} */ ([
+    [40, 'journey from a forged origin', { o: [-8000, -8000], w: JOURNEY_WAYS.fast }],
+    [41, "a rider's free seat claimed", { o: [-8000, -8000], w: JOURNEY_WAYS.rider, rp: 1 }],
+  ])) {
+    h.link.send({ t: 'do', n, k: 'journey', a: { ...a, to: [8000, 8000], sp: 0, inn: 1, ship: 1, i: randomBytes(8).toString('hex') } });
+    const r = await answerTo(n);
+    tries.push({ name, try: what, answer: r ? (r.ok ? `done, ${JSON.stringify(r.own ?? null)}` : String(r.why)) : 'no answer', pass: refused(r) });
+  }
+  return tries;
 }
 
 /**
@@ -705,6 +739,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const read = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at the bank and the ship */
   const bank = [];
+  /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at a journey's fare */
+  const journey = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -731,6 +767,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       level.push(...tried.level);
       skills.push(...tried.skills);
       bank.push(...tried.bank);
+      journey.push(...tried.journey);
       try {
         const boot = await openHomeBoot({ io, id: rec.realm, relay, WS });
         if (!boot.ok) throw new Error(`no home (${boot.error})`);
@@ -860,7 +897,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup, level, skills, read, bank };
+  return { identity, leave, room, door, makeup, level, skills, read, bank, journey };
 }
 
 async function main(argv) {
@@ -924,6 +961,7 @@ async function main(argv) {
           skills: way.skills,
           read: way.read,
           bank: way.bank,
+          journey: way.journey,
         },
         null,
         1,
@@ -935,6 +973,7 @@ async function main(argv) {
     say(`the skills: ${skillsRowOf(way.skills).seen}`);
     say(`the record read: ${readRowOf(way.read).seen}`);
     say(`the bank: ${bankRowOf(way.bank).seen}`);
+    say(`the journey: ${journeyRowOf(way.journey).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

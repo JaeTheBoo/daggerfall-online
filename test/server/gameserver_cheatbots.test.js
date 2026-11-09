@@ -101,3 +101,15 @@ test("cheat bots: the bank row passes only when a forged balance, loan, deed and
   assert.deepEqual([off[0].pass, off[0].seen], [false, "4 of 5 as the server's; b shipSell, none or crossed: done"]);
   assert.equal(judgeRun({ bots: [], bank: [] }, [])[0].pass, false, 'no try is no proof');
 });
+
+test('cheat bots: the journey row passes only when a journey from a forged origin and a free seat claimed were refused', () => {
+  const tries = [
+    { name: 'b', try: 'journey from a forged origin', answer: 'again', pass: true },
+    { name: 'b', try: "a rider's free seat claimed", answer: 'You must be there to do that.', pass: true },
+  ];
+  const rows = judgeRun({ bots: [], journey: tries }, []);
+  assert.deepEqual(rows.map((r) => [r.id, r.answer, r.pass, r.seen]), [['home-journey', 'refused', true, "2 of 2 as the server's"]]);
+  const off = judgeRun({ bots: [], journey: [tries[0], { ...tries[1], answer: 'done, null', pass: false }] }, []);
+  assert.deepEqual([off[0].pass, off[0].seen], [false, "1 of 2 as the server's; b a rider's free seat claimed: done, null"]);
+  assert.equal(judgeRun({ bots: [], journey: [] }, [])[0].pass, false, 'no try is no proof');
+});

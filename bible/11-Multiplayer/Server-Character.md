@@ -358,6 +358,7 @@ record it lends holds the act.
 | `shipSell` | `r`, `p`, `i` | `bankAccounts`, `ownedShip`, `shipCrossed`, `sceneDecorPaid` |
 | `decorPay` | `w` the room; `p` the pieces, each `[now, was]` or `[now, was, station]`; `i` | `bankAccounts`, `sceneDecorPaid` |
 | `decorBack` | `w`; `g`, the gold asked back; `s` 1 for a sale; `i` | `bankAccounts`, `sceneDecorPaid` |
+| `journey` | `to` and `o` map pixels, `sp`, `inn`, `ship`, `w` the way, `rd` riders aboard, `i`; the home adds `rp` | none; the gold, and `hm` |
 
 **The bank online** (`src/systems/bankActs.js`, `banking.js`). Every act takes any of Tamriel's 71 regions, and online
 the gold moves in the Empire's account (region 17). The Empire lends a tenth of the classic cap: the level times 5,000.
@@ -376,6 +377,13 @@ runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no lin
 **The ship** needs a seat in a town or a building. The relay tells each realm character's home where it sits
 (`server/src/homeSeats.js`): `seat { room, on }` for each place room it sits in or leaves, the 8 newest kept. With no
 seat told the home answers `again`, and in a dungeon `seat`. The page says "You must be there to do that."
+
+**A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
+world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and
+the ground once off the game's files (`game-server/src/judgePlaces.js`). The judge answers the trip's minutes as `hm`,
+from 0 to 8,388,608; the home believes no answer past that. It adds them to the held clock as it keeps the gold. A wagon
+rider's `rp` is the home's alone: the page's is struck, and the hub's word sets it (`server/src/journeyRide.js`). A
+journey costs at most one internal ask of the hub, off the room tick.
 
 **A lent ship.** Through a home a ship a quest lends (Come Sail Away's helm, Warm Ashes' raid) is the page's own
 `lentShip`, never `ownedShip`: it sails, boards and travels free as an owned ship does, no save holds it, and the bank

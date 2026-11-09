@@ -1,0 +1,79 @@
+[
+  {
+    "name": "JOURNEY-from-the-page's-position",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  const from = place === false ? null : journeyFrom(entity, a, place);",
+    "new": "  const from = pixelOf(a.o);",
+    "tests": [
+      "test/systems/travel/journeyact.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-cell-bound",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  if (worldRoom(o.x, o.y) === place.room) return o;",
+    "new": "  return o;",
+    "tests": [
+      "test/systems/travel/journeyact.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-follower's-fare-unscaled",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  return { minutes, ...scaleTripCost(c, roomScale(), entity, { online: true }) };",
+    "new": "  return { minutes, ...c };",
+    "tests": [
+      "test/systems/travel/journeyact.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-rider-free-on-the-page's-word",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  if (a.w === JOURNEY_WAY.rider && a.rp === 1) return { minutes, piecesCost: 0, totalCost: 0 };",
+    "new": "  if (a.w === JOURNEY_WAY.rider) return { minutes, piecesCost: 0, totalCost: 0 };",
+    "tests": [
+      "test/systems/travel/journeyact.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-wagon-rider's-party-check",
+    "file": "server/src/journeyRide.js",
+    "old": "  const rode = members.some((/** @type {unknown} */ m) => typeof m === 'string' && m !== body.a && led.get(m)?.to === to);",
+    "new": "  const rode = [...led.values()].some((j) => j.to === to);",
+    "tests": [
+      "test/server/journey_ride.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-page's-rp-kept",
+    "file": "server/src/homeActs.js",
+    "old": "    delete own.rp;",
+    "new": "    void own;",
+    "tests": [
+      "test/server/journey_ride.test.js",
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-minutes-onto-the-held-clock",
+    "file": "server/src/characterHome.js",
+    "old": "        if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));",
+    "new": "        if (false) next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-judge's-minutes-unsaid",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};",
+    "new": "    const hm = {};",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ]
+  }
+]

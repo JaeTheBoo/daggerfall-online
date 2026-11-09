@@ -48,6 +48,24 @@ there, a resume prompt, and the Mages Guild teleport charge of `(8 - rank) * 200
 resolution, with time left, distance, whether the journey follows a road, and the junction map on a real canvas. It
 is drawn from the HUD, not an overlay, because an overlay holds the clock.
 
+**A journey's fare online.** Through a character's home the page pays no fare for a skipped journey: a ship's passage,
+a driver's or a captain's trip, a party follower's journey or a wagon rider's. Before the journey leaves, the page asks
+the realm's `journey` act (`src/scenes/journeyFares.js`). The judge runs its rule (`src/systems/travel/journeyAct.js`)
+on the server's copy of the character. It sets out from the seat the relay told the home: a town's, a building's or a
+dungeon's own pixel, or the page's origin checked inside the world cell the character stands in. An origin outside that
+cell is refused. The page's line says the gold the record kept. Offline the window pays as Daggerfall pays.
+
+**What the judge reads.** The fare is the travel window's: the trip's time and cost, the Temple of Akatosh's blessing,
+a knight's free rooms and ship, the room's fare scales and then the online half. A driver's or a captain's trip takes
+Immersive Travel's fare instead. The climate, the regions and the sea's Tide come from the game's files, read as the
+page reads them (`game-server/src/judgePlaces.js`), past the Bay too. The inn nights come out of coin first. The judge
+answers the trip's minutes, and the home moves the held clock by them.
+
+**Wagon riders.** A rider in another's wagon rides free only on the hub's word (`server/src/journeyRide.js`). The
+leader's home tells the hub once it keeps a journey with riders aboard, before the riders hear of it. A rider's home
+asks the hub once whether a member of the rider's relay party led a journey to the same pixel in the last 30 seconds.
+Without that word the rider pays the map's fare. A party follower pays the map's fare as well.
+
 ## Rules
 
 - **The mod, ported 1:1** (Mac), with an enhanced panel and Basic Roads compatibility as his additions.
@@ -72,6 +90,12 @@ The mod's files map one to one: `TravelOptionsMod.cs` (`src/systems/travel/trave
 - The mod's speed spinner and limit are replaced by the two dials above.
 - Steering round obstacles and the ring arm's guards are this game's own.
 - Past the Bay the path data reads the roads past the Bay; the mod's data is the Bay's alone.
+- Online the fare's two scales are the room's, at 1, not each player's. The judge prices every journey at them.
+- Online the horse, the cart and a tamed dragon count when the server's record holds them, not the page.
+- A knight's free rooms read the region of the place at the journey's origin, 0 in the wild. DFU reads the player's
+  current region. Past the Bay the judge reads 0, so only the rank grants them there.
+- The Temple of Akatosh's blessing shortens the minutes the held clock moves, as it shortens the fare.
+- A wagon rider's free seat needs its leader in the same relay party. DFU has no riders.
 
 ## Code and tests
 
@@ -84,8 +108,19 @@ The mod's files map one to one: `TravelOptionsMod.cs` (`src/systems/travel/trave
 - `test/systems/travel/to1_travelOptions.test.js` - the port against the mod
 - `test/systems/travel/pacedials.test.js`, `travel_speed_preference.test.js`, `ratelawfix.test.js` - speed
 - `test/systems/travel/bayleft_paths.test.js` - roads past the Bay
+- `src/systems/travel/journeyAct.js`, `src/scenes/journeyFares.js` - a journey's fare as a realm act, and the page's ask
+- `game-server/src/judgePlaces.js`, `server/src/journeyRide.js` - the judge's places and ground, the riders' word
+- `test/systems/travel/journeyact.test.js`, `test/server/journey_ride.test.js`, `test/server/gameserver_judgeplaces.test.js`,
+  `test/server/charhome_changes.test.js` (home journeys) - the fare, the seat, the riders and the held clock
 
 ## Open
+
+- Online gaps in the fare: the mountain road's fee in the open zone is still the page's. The ports rule and a
+  driver's list of places are not judged. A journey from an owned ship's deck takes the boarding pixel the record holds.
+- The judge's Tide reads `SEASON_ZERO_WEEK` and `SEATS_OPEN` from the game server's environment. The page reads the
+  account service's. Both must name the same Season.
+- A follower who paid and then missed the leader's landing is not paid back. The hub keeps a leader's word in memory, so
+  a hub that restarts makes its riders pay.
 
 - The three textures re-encoded from the mod's bundle still wait for their permission line
   (`01-Overview/Mod-Registry.md`).

@@ -46,9 +46,12 @@ docks, and the classic skin's map is the Bay's alone.
 ### Online
 
 The mod is the room's (`src/systems/online/onlineLane.js`): on, with Disable Normal Travel held off and every fare and
-rule at the mod's value. A driver's trip calls `fastTravelTo`: the fare paid, the arrival in the world's present, the
-trip's days on the character's own clock. A sun-averse traveller is refused a carriage by day online, as the travel map
-refuses them.
+rule at the mod's value. A driver's trip calls `fastTravelTo`: the arrival in the world's present, the trip's days on
+the character's own clock. A sun-averse traveller is refused a carriage by day online, as the travel map refuses them.
+
+Through a character's home the realm takes the fare: the `journey` act, judged from the seat the relay told the home
+(`06-Systems/Travel-Options.md`, a journey's fare online). The judge prices a driver's and a captain's trip with the
+mod's calculator at the room's settings, as the popup does. The driver's list of places is the page's, not judged.
 
 ### Surfaces
 
@@ -72,7 +75,8 @@ The mod's classes (`CarriageMap`, `SeafarersMap`, `ImmersiveTravelPopUp`) extend
 Disable Normal Travel off by default; the gate layer over Beautiful Cities; settings read when a map opens; Disable
 Normal Travel refuses the popup for a place only; the enhanced card names the ride; refusal boxes wrap; a street
 merchant's popup in the street; online refusal by day for the sun-averse; the WALLAA09 driver given a face
-(`IT_DRIVER_FACE`); towns and capitals past the Bay.
+(`IT_DRIVER_FACE`); towns and capitals past the Bay; online the fare judged on the server's record from the seated
+place, with the horse, the cart and a knight's free rooms read there.
 
 ## Code and tests
 
