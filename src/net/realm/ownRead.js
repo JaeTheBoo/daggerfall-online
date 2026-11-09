@@ -1,24 +1,9 @@
 // @ts-check
-// What a seat reads off its character's record that its counts stand on: each skill's value and mastery, which weigh
-// its uses, and the pack, whose rounds it spends. The character's home (server/src/characterHome.js) keeps the read of
-// the save it holds beside the owned copy. When the save moves a skill, a mastery or the pack, the home asks the game
-// server to read the record again for the seat that plays the copy, and a moved skill keeps its value before until
-// that seat has read. A seat's use goes into the copy only when it was weighed at what its skill held when it was sent
-// (ownedFields.js applyOwn), so a seat that stays on a sheet the record left behind earns at the record's values.
-
-/** A skill's value, and 1 when it is mastered or 0: what a use says it was weighed at (`w`). @typedef {[number, number]} Weighed */
-/**
- * The read: each skill's value (`val`) and the mastered ones (`ma`), the pack's digest, each moved skill's value before
- * (`was`) and when the seat read the move (`at`, null until it does), and whether a read is asked (`rr`). A loose read
- * weighs nothing until that read: it was made for a copy that had none.
- * @typedef {{ val: number[], ma: number[], pack: string, ch: Record<string, { was: Weighed, at: number | null }>, rr: boolean, loose?: boolean }} OwnRead
- */
-
-/**
- * How far a use's send time may stand from the read that moved its skill and still be weighed at either value: the
- * game server stamps both, but the relay holds a read's time to its own clock, which may differ by a little.
- */
-export const OWN_READ_SLACK_MS = 1000;
+// What a seat's counts stand on, read off its character's record: each skill's value and mastery, which weigh its
+// uses, and the pack, whose rounds it spends. The home (server/src/characterHome.js) keeps the read of the save it
+// holds. When the save moves one, the home asks the seat that plays the copy to read the record again, and a moved
+// skill keeps its value before until that seat has read. A use goes into the copy only at what its skill held when it
+// was sent (ownedFields.js applyOwn), so a seat on a sheet the record left behind earns at the record's values.
 
 /** FNV-1a over a string, as 8 hex digits. @param {string} s */
 const fnv = (s) => {
@@ -26,6 +11,12 @@ const fnv = (s) => {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
   return (h >>> 0).toString(16).padStart(8, '0');
 };
+
+/**
+ * How far a use's send time may stand from the read that moved its skill and still be weighed at either value: the
+ * game server stamps both, but the relay holds a read's time to its own clock, which may differ by a little.
+ */
+export const OWN_READ_SLACK_MS = 1000;
 
 /**
  * The read of an owned copy made off a save (ownedFields.js ownOf): its skills' values and masteries, and its pack's
@@ -44,6 +35,14 @@ export const ownReadOf = (own) => ({
   ch: {},
   rr: false,
 });
+
+/** A skill's value, and 1 when it is mastered or 0: what a use says it was weighed at (`w`). @typedef {[number, number]} Weighed */
+/**
+ * The read: each skill's value (`val`) and the mastered ones (`ma`), the pack's digest, each moved skill's value before
+ * (`was`) and when the seat read the move (`at`, null until it does), and whether a read is asked (`rr`). A loose read
+ * weighs nothing until that read: it was made for a copy that had none.
+ * @typedef {{ val: number[], ma: number[], pack: string, ch: Record<string, { was: Weighed, at: number | null }>, rr: boolean, loose?: boolean }} OwnRead
+ */
 
 /** What `read` holds for skill `s`. @param {OwnRead} read @param {number} s @returns {Weighed} */
 const heldAt = (read, s) => [read.val[s] ?? 0, read.ma.includes(s) ? 1 : 0];

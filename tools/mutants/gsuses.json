@@ -596,7 +596,7 @@
   {
     "name": "GSUSES-swing-floor-unread",
     "file": "game-server/src/seatEvents.js",
-    "old": "  if (!takeSwingCredit(c.swing, nowMs)) return decline(seat, 'swings past the swing floor');",
+    "old": "  if (!takeSwingCredit(c.swing, nowMs, swingFloorOf(seat.sheet))) return decline(seat, 'swings past the swing floor');",
     "new": "  if (false) return decline(seat, 'swings past the swing floor');",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
@@ -725,7 +725,7 @@
   {
     "name": "GSUSES-uses-before-the-record-unheld",
     "file": "game-server/src/seatEvents.js",
-    "old": "  if (seat.sheetFrom !== 'record' && !seat.left) {",
+    "old": "  if ((seat.sheetFrom !== 'record' || e.reading) && !seat.left) {",
     "new": "  if (false) {",
     "tests": [
       "test/server/gameserver_seatevents.test.js"
@@ -1627,7 +1627,7 @@
   {
     "name": "GSUSES-own-uses-undrawn",
     "file": "src/net/realm/ownedFields.js",
-    "old": "    for (const [s, n] of Object.entries(ownUsesOf(own, ev, nowMs))) {",
+    "old": "    for (const [s, n] of Object.entries(ownUsesOf(own, read ? weighedRight(read, ev) : ev, nowMs))) {",
     "new": "    for (const [s, n] of Object.entries(ev.u)) {",
     "tests": [
       "test/net/ownuses.test.js"
