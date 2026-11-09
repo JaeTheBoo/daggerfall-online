@@ -232,4 +232,5 @@ export const FIRM_STATUS = Object.freeze({
   'firm-character': 400, 'firm-rid': 400, 'firm-key': 400, 'firm-start': 400, 'firm-path': 400, 'firm-points': 409,
   'firm-closed': 403, 'firm-rate': 429, 'firm-stale': 409, 'marks-closed': 403, 'marks-short': 409,
   'firm-respec-empty': 409, 'realm-needed': 400, 'realm-gold': 409, lease: 409, seq: 409, 'no-realm-character': 404, 'no-data': 404, 'no-storage': 503, body: 400,
+  reload: 409,   // a respec that went around the character's home (realm.js leaseRefusal)
 });

@@ -29,7 +29,7 @@
 // dishonest one a refusal or a copy the ledger sees.
 // ═══════════════════════════════════════════════════════════════════
 
-import { REALM_ID_RE, LEASE_RE, mintObjectKey, dropObjects, dropIfUnnamed, realmSaveTextOf, holdRefusal } from './realm.js';
+import { REALM_ID_RE, LEASE_RE, mintObjectKey, dropObjects, dropIfUnnamed, realmSaveTextOf, holdRefusal, leaseRefusal } from './realm.js';
 import { wealthOf, ledgerPieces, classicCount } from './judge.js';   // INT5: the trade's wealth, witnessed; INT4: the pieces it moves
 import { piecesRefusal, ledgerMoves, leavingKeys } from './ledger.js';   // INT4: a piece a side may give, and the ledger moved with it
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';   // REALM-GZIP: the text's bound
@@ -95,9 +95,9 @@ export async function tradeRealm({ db, bucket, rand, nowS }, playerId, body) {
   // lands both records and the trade's row in one batch, so a row read after the record sees any settle that moved it.
   // The row read first let a settle land between the two reads, and the half was told 'seq' - the tab gave its goods
   // back while the realm had moved them, and its next checkpoint wrote them over the settle.
-  const row = await db.prepare('SELECT seq, lease, bytes, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId).first();
+  const row = await db.prepare('SELECT seq, lease, lease_home, bytes, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId).first();
   if (!row) return { error: 'no-realm-character' };
-  if (row.lease !== lease) return { error: 'lease' };
+  if (row.lease !== lease) return leaseRefusal(row);
   // AN OUTCOME IS ANSWERED to the half that made it, whatever the record's sequence now - a settled trade moved it
   let t = await db.prepare('SELECT * FROM realm_trades WHERE sid = ?').bind(sid).first();
   if (t && t.state !== 'waiting') return outcomeFor(t, playerId, asker);

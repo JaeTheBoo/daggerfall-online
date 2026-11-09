@@ -393,6 +393,7 @@ import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
 import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX } from '../../src/net/realm/vaultWire.js';
+import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
@@ -462,7 +463,8 @@ const overloaded = (origin) => {
 /** INT3/INT4 (the INTEGRITY arc - bible/06-Systems/Integrity-Arc.md): THE JUDGE'S REFUSALS, the same at every route that
  *  hands a realm character's value to another player - its trade held, its record unread since the judge shipped, a
  *  piece the id ledger marked a duplicate - each a conflict with what stands (realm.js holdRefusal, prepareRealmRecord). */
-const JUDGE_STATUS = Object.freeze({ 'trade-held': 409, 'record-unjudged': 409, 'piece-dupe': 409, 'piece-claimed': 409, 'piece-legacy': 409 });
+const JUDGE_STATUS = Object.freeze({ 'trade-held': 409, 'record-unjudged': 409, 'piece-dupe': 409, 'piece-claimed': 409, 'piece-legacy': 409,
+  reload: 409 });   // an act around the character's home (realm.js leaseRefusal): the page reloads
 /** INT9: a death's drop's refusals - no key to verify or sign with 503, a receipt not the caller's 403, the fallen's own
  *  grace or the room's falls 409; the record's own (REALM_STATUS) after them, a bad shape 400 (the default). */
 const WILD_STATUS = Object.freeze({ 'no-gate-key': 503, 'no-signing-key': 503, 'not-yours': 403, grace: 409, 'fallen-frozen': 409, nonce: 400, 'no-escrow': 404, 'escrow-wait': 409, 'escrow-late': 409, 'escrow-moved': 409, 'escrow-collected': 409, 'escrow-returned': 409, 'sea-prize-moved': 409, 'sea-prize-realm': 403, 'insure-held': 409, 'insure-full': 409, 'insure-piece': 409, 'realm-gold': 409 });   // MAC (2026-10-14): the escrow's; SHIP-PVP: a prize's; WILD-INSURE: a policy's
@@ -487,6 +489,7 @@ const REALM_STATUS = Object.freeze({
   'customs-closed': 403,   // no offline character comes in
   'trade-spent': 409,   // REALM P2.1: a trade's sid another pair settled
   home: 409,   // a character home's lease: the page's checkpoint goes to its home
+  loan: 409,   // a character with an open loan repays it before it is deleted
   'guild-master-leaves': 409,   // AUDIT REALM L1-F7: a guildmaster deleted hands the guild over first
   'guild-treasury': 409,   // AUDIT REALM2 S8: and a lone one empties the treasury first
   'guild-hall': 409,   // AUDIT GUILD1d S1: and sells its guild's hall first
@@ -1079,7 +1082,7 @@ const service = {
 
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
       // is asked before a byte of the body is read.
-      if (VAULT_PATHS.includes(path)) {
+      if (VAULT_PATHS.includes(path) || path === VAULT_FALL_PATH) {
         const r = await vaultDoor({ ...ctx, bucket: env.SAVES, customsOpen: customsOpenOf(env) }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
         return json(r.body, r.status, origin);
       }
@@ -1937,7 +1940,7 @@ const service = {
         if (accountKind(who.player) !== 'linked') return no('homes-need-account', 403, origin);
         // REALM P2.2b: a realm character's record is in R2, and moves with the act; a sequence refused says the service's own
         const hctx = { ...ctx, bucket: env.SAVES };
-        const realmNo = (r) => (r.error === 'seq' ? json({ error: 'seq', seq: r.seq }, 409, origin) : r.error === 'lease' || r.error === 'realm-gold' ? no(r.error, 409, origin) : null);
+        const realmNo = (r) => (r.error === 'seq' ? json({ error: 'seq', seq: r.seq }, 409, origin) : r.error === 'lease' || r.error === 'reload' || r.error === 'realm-gold' ? no(r.error, 409, origin) : null);
         if (path.startsWith('/v1/homes/decor/')) {
           // DECOR1: a piece placed, moved or removed - the owner's character's alone (decor.js)
           const r = path === '/v1/homes/decor/place' ? await placeDecor(hctx, who.player, body)

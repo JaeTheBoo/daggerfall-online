@@ -74,6 +74,7 @@ import { budgetKept, budgetRead, budgetFrom } from './budget.js'; // SAVE-BATCH:
 import { villainClamp } from '../../src/systems/wild/villainLaw.js'; // PVP-VILLAIN-KEEP: the meter the mint signs, held to its bounds
 import { mightOk } from '../../src/net/mightLaw.js'; // EG-MIGHT: the kit's might the mint signs, held to its bounds
 import { verdictOn } from './verdict.js'; // INT2-INT5: the verdict on every checkpoint, in the checkpoint's own batch
+import { loanOwedOf } from './estateLoan.js'; // a character with an open loan repays it before it is deleted
 
 /** Realm characters an ACCOUNT may hold. A new one past it is refused; nothing is ever deleted to make room. */
 export const REALM_CHARACTERS_MAX = 6;
@@ -1057,7 +1058,7 @@ export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, 
     // AUDIT REALM2 S7: WHY IT DID NOT MOVE, read again - two checkpoints under one lease (a retry beside a slow one, the
     // page's beside the timer's) race to one sequence, and the loser was told 'lease': "another tab has the character",
     // and its tab ended the session. Its own write won; 'seq', with the service's, is the truth, and the tab resyncs.
-    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 })) ?? { error: unmoved };
+    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 }, { act: false })) ?? { error: unmoved };
   }
   // a verdict not written (staff acted between the read and the write, or the answer was lost): the row says what stands
   stood ??= (await db.prepare('SELECT held, clean_obj FROM realm_characters WHERE id = ?').bind(id).first()) ?? {
@@ -1181,12 +1182,12 @@ export async function prepareRealmRecord(
   if (!bucket) return { error: 'no-storage' };
   const row = await db
     .prepare(
-      'SELECT seq, lease, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?',
+      'SELECT seq, lease, lease_home, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?',
     )
     .bind(at.id, playerId)
     .first();
   if (!row) return { error: 'no-realm-character' };
-  if (!seize && row.lease !== at.lease) return { error: 'lease' }; // INT9: a seizure names no tab's lease (seizeRealmRecord)
+  if (!seize && row.lease !== at.lease) return leaseRefusal(row); // INT9: a seizure names no tab's lease (seizeRealmRecord)
   if (row.seq !== at.seq || !row.obj) return { error: 'seq', seq: row.seq };
   if (outbound) {
     const held = holdRefusal(row);
@@ -1291,22 +1292,31 @@ export async function dropIfUnnamed(
   return false;
 }
 
-/** After a batch that carried a record's move failed: the record's own reason - 'lease' (another tab holds it) or
- *  'seq' with the service's sequence (it moved) - or null when it still stands where the tab said, and the act's own
- *  write was what failed. */
+/** After a batch that carried a record's move failed: the record's own reason - 'lease' (another tab holds it), 'reload'
+ *  for an act around the character's home (leaseRefusal), or 'seq' with the service's sequence (it moved) - or null
+ *  when it still stands where the tab said, and the act's own write was what failed. A checkpoint asks with `act`
+ *  false, since a home's commit reads 'lease' as its fence. */
 export async function recordMovedOf(
   /** @type {any} */ db,
   /** @type {string} */ playerId,
   /** @type {{ id: string, lease: string, seq: number }} */ at,
+  { act = true } = {},
 ) {
   const row = await db
-    .prepare('SELECT seq, lease FROM realm_characters WHERE id = ? AND player = ?')
+    .prepare('SELECT seq, lease, lease_home FROM realm_characters WHERE id = ? AND player = ?')
     .bind(at.id, playerId)
     .first();
   if (!row) return { error: 'no-realm-character' };
-  if (row.lease !== at.lease) return { error: 'lease' };
+  if (row.lease !== at.lease) return act ? leaseRefusal(row) : { error: 'lease' };
   return row.seq !== at.seq ? { error: 'seq', seq: row.seq } : null;
 }
+
+/** The word for an act whose lease is not the record's. While a character home holds the record, an act that does not
+ *  carry the home's lent lease comes from a page that went around its home: its game plays a record the home has moved
+ *  on from, so it is told to reload. Otherwise another tab or device holds the character. @param {any} row */
+export const leaseRefusal = (row) => ({
+  error: row?.lease != null && Number(row.lease_home) === 1 ? 'reload' : 'lease',
+});
 
 /**
  * THE REALM SIDE OF AN ACT, asked before the act: a realm character (its id the service's own shape - REALM_ID_RE,
@@ -1403,6 +1413,7 @@ export async function deleteRealm(
   )
     return { error: 'trade-held', held: row.held };
   if (row.origin_id && !(row.bytes > 0)) return undoCustoms({ db, bucket }, playerId, id, row.origin_id);
+  if (await openLoanOf(bucket, row.obj)) return { error: 'loan' };
   const master = await db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM guild_members o WHERE o.guild_id = m.guild_id) AS n,
@@ -1512,6 +1523,18 @@ export async function deleteRealm(
     ok: true,
     ...(towns.size ? { moved: [...towns].flatMap(([mapId, keys]) => homeMoved(mapId, [], keys)) } : {}),
   };
+}
+
+/** Whether the record a row names owes the bank: any account with a loan in it. The delete would take the debt away
+ *  with the character, so the player repays first. No storage, or a record that cannot be read, owes nothing here.
+ *  @param {any} bucket @param {string | null} obj */
+async function openLoanOf(bucket, obj) {
+  if (!bucket || !obj) return false;
+  try {
+    return loanOwedOf(JSON.parse(/** @type {string} */ (await realmSaveTextOf(await bucket.get(obj))))) > 0;
+  } catch {
+    return false;
+  }
 }
 
 /** HOME-RENT (2026-09-30): THE TENANCIES STILL RUNNING in a character's homes - a sale (homes.js) or the character's
