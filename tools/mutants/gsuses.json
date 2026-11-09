@@ -1341,5 +1341,97 @@
     "tests": [
       "test/net/ownedfields.test.js"
     ]
+  },
+  {
+    "name": "GSUSES-rec-stale-taken",
+    "file": "src/net/gsRecLaw.js",
+    "old": "  if (Math.abs(nowMs - read.at) > GS_REC_STALE_MS) return null;",
+    "new": "  if (Math.abs(nowMs - read.at) > GS_REC_STALE_MS * 1000) return null;",
+    "tests": [
+      "test/net/gsreclaw.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-time-not-held",
+    "file": "src/net/gsRecLaw.js",
+    "old": "  return { ci: read.ci, s: read.s, n: read.seat, at: Math.min(read.at, nowMs) };",
+    "new": "  return { ci: read.ci, s: read.s, n: read.seat, at: read.at };",
+    "tests": [
+      "test/net/gsreclaw.test.js",
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-seal-unchecked",
+    "file": "src/net/gsRecLaw.js",
+    "old": "    if (!(await subtle.verify('HMAC', key, bytes, covered(read)))) return null;",
+    "new": "    await subtle.verify('HMAC', key, bytes, covered(read));",
+    "tests": [
+      "test/net/gsreclaw.test.js",
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-fields-unchecked",
+    "file": "src/net/gsRecLaw.js",
+    "old": "  if (!key || typeof sig !== 'string' || !/^[0-9a-f]{64}$/.test(sig) || !gsRecFieldsOk(read)) return null;",
+    "new": "  if (!key || typeof sig !== 'string' || !/^[0-9a-f]{64}$/.test(sig)) return null;",
+    "tests": [
+      "test/net/gsreclaw.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-unsealed-names",
+    "file": "server/src/characterHome.js",
+    "old": "  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};",
+    "new": "  const seat = sealed ? { seat: sealed.n, at: sealed.at } : seatNonceOk(m.seat) ? { seat: m.seat, at: m.at } : {};",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-sealed-wants-token",
+    "file": "server/src/characterHome.js",
+    "old": "  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);",
+    "new": "  const claims = await tokenClaimsOf(env, m.tok, now);",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-seat-unkept",
+    "file": "server/src/characterHome.js",
+    "old": "    if (named && seatRead(h.owned, seat.n, seat.at)) await this._keepOwn();",
+    "new": "    if (named) seatRead(h.owned, seat.n, seat.at);",
+    "tests": [
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-rec-unsealed-sent",
+    "file": "game-server/src/character.js",
+    "old": "        headers: { 'content-type': 'application/json', ...(sig ? { [GS_REC_SIG_HEADER]: sig } : {}) },",
+    "new": "        headers: { 'content-type': 'application/json' },",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-replaced-seat-stays",
+    "file": "game-server/src/rooms.js",
+    "old": "    older.leave();",
+    "new": "    void older;",
+    "tests": [
+      "test/server/gameserver_hello.test.js"
+    ]
+  },
+  {
+    "name": "GSUSES-closing-socket-read",
+    "file": "game-server/src/gameServer.js",
+    "old": "      // a socket being closed is read no more, though its client never answers the close\n      if (ws.readyState !== ws.OPEN) return undefined;",
+    "new": "      // a socket being closed is read no more, though its client never answers the close\n      if (ws.readyState > ws.CLOSING) return undefined;",
+    "tests": [
+      "test/server/gameserver_hello.test.js"
+    ]
   }
 ]
