@@ -122,7 +122,8 @@ const ROOMS_MOST = 256;
  *  when the server rented it, its nights and its end on the held clock. @param {unknown} v */
 const roomRow = (v) => {
   const r = /** @type {any} */ (v);
-  const count = (/** @type {unknown} */ n) => n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0);
+  const count = (/** @type {unknown} */ n) =>
+    n === undefined || (Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0);
   return (
     record(r) &&
     Number.isSafeInteger(r.mapId) &&
@@ -363,7 +364,9 @@ const roomIdentity = (r) => canonical(Object.fromEntries(Object.entries(r).filte
 function roomFell(h, p) {
   if (!finite(p.expiryMinutes) || !finite(h.expiryMinutes) || p.expiryMinutes > h.expiryMinutes) return false;
   const most = Number.isSafeInteger(h.nights) ? h.nights : ROOM_NIGHTS_MOST;
-  return p.nights === undefined ? !Number.isSafeInteger(h.nights) : Number.isSafeInteger(p.nights) && p.nights >= 0 && p.nights <= most;
+  return p.nights === undefined
+    ? !Number.isSafeInteger(h.nights)
+    : Number.isSafeInteger(p.nights) && p.nights >= 0 && p.nights <= most;
 }
 /** The most nights a room from before the count may say it has: a rental's longest (tavern.js MAX_RENTAL_DAYS). */
 const ROOM_NIGHTS_MOST = 350;

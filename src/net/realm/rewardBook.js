@@ -41,7 +41,8 @@ export function rewardBookOk(v) {
 
 /** Whether a book holds nothing: none, or no part with an entry. @param {unknown} v */
 export const rewardBookEmpty = (v) =>
-  v == null || (record(v) && Object.values(/** @type {object} */ (v)).every((p) => !record(p) || !Object.keys(p).length));
+  v == null ||
+  (record(v) && Object.values(/** @type {object} */ (v)).every((p) => !record(p) || !Object.keys(p).length));
 
 /** `v` as a fresh book the acts can write, or an empty one when it is none. @param {unknown} v */
 export function rewardBookOf(v) {
@@ -57,6 +58,7 @@ export function storedRewardBook(v) {
   const b = rewardBookOf(v);
   /** @type {Record<string, unknown>} */
   const out = {};
-  for (const k of PARTS) if (Object.keys(b[/** @type {'n' | 'k' | 'a'} */ (k)]).length) out[k] = b[/** @type {'n' | 'k' | 'a'} */ (k)];
+  for (const k of PARTS)
+    if (Object.keys(b[/** @type {'n' | 'k' | 'a'} */ (k)]).length) out[k] = b[/** @type {'n' | 'k' | 'a'} */ (k)];
   return out;
 }
