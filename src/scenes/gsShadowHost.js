@@ -23,7 +23,7 @@ import { startCombatFeel } from './combatFeelHost.js';
 import { gsSheetOf } from '../net/gsSheet.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
-import { setPracticeFree } from '../systems/practiceDoor.js';
+import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -375,6 +375,8 @@ export function startGsShadowHost(motor, session, modes = null, opts = {}) {
   const page = usable(asked, 'the page');
   // The combat feel stands whether or not a game server is joined: a room a client hosts is measured too.
   const felt = { feel: startCombatFeel({ motor, session, modes }), ...opts };
+  // and the page names its room to its home, which asks it about a mentor where no game server runs the room
+  setPracticeRoom(session);
   let host = page ? createGsShadowHost(motor, session, modes, { ...felt, url: page }) : null;
   if (!asked && typeof motor?.update === 'function') {
     const update = motor.update.bind(motor);

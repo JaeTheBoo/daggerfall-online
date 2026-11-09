@@ -8,7 +8,8 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS } from '../net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS } from '../net/realm/actKinds.js';
+import { practiceRoom } from './practiceDoor.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -621,8 +622,10 @@ export function createHomeSession({
 
   const answer = (/** @type {{ waiters: Array<(r: any) => void> }} */ job, /** @type {any} */ r) => { for (const settle of job.waiters.splice(0)) settle(r); };
   const sendCk = (/** @type {any} */ l, /** @type {{ text: string, summary: any, n: number, ca: number }} */ job) => {
-    for (const f of framesOf({ t: 'ck', n: job.n, ca: job.ca, summary: job.summary }, job.text)) l.send(f);
+    for (const f of framesOf({ t: 'ck', n: job.n, ca: job.ca, summary: job.summary, ...practiceRoom() }, job.text)) l.send(f);
   };
+  /** The room an act names: the one the page stands in, for an act the mentor's level goes with. @param {string} k */
+  const roomFor = (k) => (PUPIL_ACTS.includes(k) ? practiceRoom() : {});
   /** Sends each act that waits on a checkpoint up to `n`, once that checkpoint's parts are on their way: its clock
    *  waits for that checkpoint's answer. */
   const sendActs = (/** @type {number} */ n) => {
@@ -776,7 +779,7 @@ export function createHomeSession({
    *  again: the act may have landed, and its late `did` says so. @param {string} k @param {any} a */
   async function askKept(k, a) {
     for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
-      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark }, ACT_KINDS[k]?.landed === true);
+      const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark, ...roomFor(k) }, ACT_KINDS[k]?.landed === true);
       const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
       if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;
       await new Promise((res) => { later(() => res(null), ms * (0.75 + rand() / 2)); });
@@ -961,7 +964,7 @@ export function createHomeSession({
     act(k, a = {}, settle = (r) => r) {
       const args = a ?? {};
       if (lost) return Promise.resolve(settle({ ok: false, why: 'offline' }, false));
-      if (JSON.stringify({ t: 'do', n: actN + 1, k, a: args, m: mark }).length > ACT_FRAME_MAX) return Promise.resolve(settle({ ok: false, why: 'too-large' }, false));
+      if (JSON.stringify({ t: 'do', n: actN + 1, k, a: args, m: mark, ...roomFor(k) }).length > ACT_FRAME_MAX) return Promise.resolve(settle({ ok: false, why: 'too-large' }, false));
       const ahead = actTail;
       /** @type {Promise<unknown>} */
       let late = Promise.resolve();

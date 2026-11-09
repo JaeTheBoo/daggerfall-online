@@ -729,8 +729,8 @@
   {
     "name": "MOTION-pupil-unread",
     "file": "server/src/characterHome.js",
-    "old": "    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : 0;",
-    "new": "    return 0;",
+    "old": "    return p && Number.isSafeInteger(p.ml) && p.ml > 0 ? p.ml : nearMentor(o);",
+    "new": "    return nearMentor(o);",
     "tests": [
       "test/server/charhome_changes.test.js",
       "test/server/charhome_fields.test.js"
