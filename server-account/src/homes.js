@@ -271,10 +271,7 @@ async function heldGrant(ctx, player, { mapId, buildingKey, region, character, l
   const held = await db.prepare('SELECT player, char_id FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
   if (held && !(held.player === player.id && held.char_id === character)) return { error: 'home-taken' };
   if (held) {
-    const rec = await getRealmBlob({ db, bucket }, player.id, character);
-    let save = null;
-    try { save = rec.ok ? JSON.parse((await realmSaveTextOf(rec.object)) ?? 'null') : null; } catch { save = null; }
-    if (homeDeedOf(save?.houses, region, mapId, buildingKey)) return { ok: true, repeat: true };
+    if (await recordDeedOf(ctx, player.id, character, region, mapId, buildingKey)) return { ok: true, repeat: true };
   } else {
     const refused = await townLayoutRefusal(db, mapId, layout ?? null);
     if (refused) return refused;
@@ -295,6 +292,13 @@ async function heldGrant(ctx, player, { mapId, buildingKey, region, character, l
   const row = await db.prepare('SELECT * FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
   return { ok: true, ...(held ? { repeat: true } : {}), ...(row ? { home: homeOf(row), moved: homeMoved(mapId, [buildingKey]) } : {}), realm: { seq: prep.seq } };
 }
+/** The deed a realm character's record holds to a building (homeDeedOf), or null. A read: nothing moves. */
+async function recordDeedOf({ db, bucket }, playerId, character, region, mapId, buildingKey) {
+  const rec = await getRealmBlob({ db, bucket }, playerId, character);
+  let save = null;
+  try { save = rec.ok ? JSON.parse((await realmSaveTextOf(rec.object)) ?? 'null') : null; } catch { save = null; }
+  return homeDeedOf(save?.houses, region, mapId, buildingKey);
+}
 
 /**
  * PERMADEATH-HOUSES (2026-10-09, the owner: "what happens to houses owned by dead permadeath characters" - the heir
@@ -306,11 +310,12 @@ async function heldGrant(ctx, player, { mapId, buildingKey, region, character, l
  * Never a retired elder's (they keep their house), never another account's, never a guild's hall. One statement decides:
  * the UPDATE names the fallen as the holder, so two takers race to one answer. Answers `{ ok, home }` (`repeat` when it
  * is the taker's already), or `not-heir`, `no-home` (the fallen holds it no more), `bad-home`, `realm-only`.
- * @param {{db: any}} ctx @param {any} player
- * @param {{mapId?: unknown, buildingKey?: unknown, character?: unknown, from?: unknown}} body
+ * @param {{db: any, bucket?: any, rand?: any, nowS?: number}} ctx @param {any} player
+ * @param {{mapId?: unknown, buildingKey?: unknown, character?: unknown, from?: unknown, realm?: unknown, location?: unknown}} body
  */
-export async function inheritHome({ db }, player, body = {}) {
-  const { mapId, buildingKey, character, from } = body ?? {};
+export async function inheritHome(ctx, player, body = {}) {
+  const { db } = ctx;
+  const { mapId, buildingKey, character, from, realm = null, location = '' } = body ?? {};
   if (accountKind(player) !== 'linked') return { error: 'homes-need-account' };
   if (!homeMapIdOk(mapId) || !homeBuildingKeyOk(buildingKey)) return { error: 'bad-home' };
   if (typeof character !== 'string' || !REALM_ID_RE.test(character) || typeof from !== 'string' || !REALM_ID_RE.test(from) || from === character) return { error: 'realm-only' };
@@ -318,11 +323,44 @@ export async function inheritHome({ db }, player, body = {}) {
       WHERE h.id = ? AND d.id = ? AND h.player = ? AND h.lineage_id IS NOT NULL AND h.dead_at IS NULL AND d.dead_at IS NOT NULL AND d.dead_why = 'fell'`)
     .bind(character, from, player.id).first();
   if (!kin) return { error: 'not-heir' };
+  if (realm != null) return inheritDeed(ctx, player, { mapId, buildingKey, character, from, realm, location });
   const took = await db.prepare('UPDATE homes SET char_id = ? WHERE map_id = ? AND building_key = ? AND player = ? AND char_id = ? AND guild_id IS NULL')
     .bind(character, mapId, buildingKey, player.id, from).run();
   const row = await db.prepare('SELECT * FROM homes WHERE map_id = ? AND building_key = ? AND player = ? AND char_id = ? AND guild_id IS NULL').bind(mapId, buildingKey, player.id, character).first();
   if (!row) return { error: 'no-home' };
   return { ok: true, home: homeOf(row), ...(took?.meta?.changes ? {} : { repeat: true }) };
+}
+
+/**
+ * A fallen's house taken up through the heir's home: the record asked first, then the row moved and, for a deed, the
+ * deed written into the heir's lent record in the same batch, since a home keeps `houses` as the server's. A deed the
+ * heir holds already whose record lost it is written again; one the record holds answers `repeat`. A bought home has
+ * no deed: the row moves alone. `home-full` while the region holds HOME_CAP deeds.
+ * @param {any} ctx @param {any} player @param {any} o
+ */
+async function inheritDeed(ctx, player, { mapId, buildingKey, character, from, realm, location }) {
+  const { db, bucket } = ctx;
+  const side = await realmActFirst(db, player.id, character, realm);
+  if (side.error) return side;
+  if (!side.at) return { error: 'realm-only' };
+  const row = await db.prepare('SELECT * FROM homes WHERE map_id = ? AND building_key = ? AND player = ? AND char_id IN (?, ?) AND guild_id IS NULL')
+    .bind(mapId, buildingKey, player.id, from, character).first();
+  if (!row) return { error: 'no-home' };
+  if (row.deed !== 1) return inheritHome(ctx, player, { mapId, buildingKey, character, from });
+  const mine = row.char_id === character;
+  if (mine && (await recordDeedOf(ctx, player.id, character, row.region, mapId, buildingKey))) return { ok: true, home: homeOf(row), repeat: true };
+  const prep = await prepareRealmRecord(ctx, player.id, side.at, (save) => deedIntoSave(save, row.region, { mapId, buildingKey, location, layout: row.layout ?? null }));
+  if (prep.error) return prep;
+  const take = mine ? [] : [db.prepare('UPDATE homes SET char_id = ? WHERE map_id = ? AND building_key = ? AND player = ? AND char_id = ? AND deed = 1 AND guild_id IS NULL')
+    .bind(character, mapId, buildingKey, player.id, from), mustChange(db)];
+  try {
+    await db.batch([...prep.steps, ...take]);
+  } catch {
+    await dropIfUnnamed(db, bucket, player.id, side.at.id, prep.key);
+    return (await recordMovedOf(db, player.id, side.at)) ?? { error: 'no-home' };
+  }
+  await dropObjects(bucket, [prep.prev]);
+  return { ok: true, home: homeOf({ ...row, char_id: character }), ...(mine ? { repeat: true } : {}), realm: { seq: prep.seq } };
 }
 
 /** DECOR1e: a home's placed pieces and half of what they cost - what its sale gives back for them. */

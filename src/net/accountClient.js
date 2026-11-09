@@ -2306,7 +2306,7 @@ export function accountHomes({ fetch, storage }) {
     releaseDeed: (mapId, buildingKey) => post('/v1/homes/release', { mapId, buildingKey, deed: true }),
     // PERMADEATH-HOUSES: a fallen member's home (`from`, their tombstoned realm character) taken up by the living realm
     // character of their line who carries it on (`character`) - server-account/src/homes.js inheritHome
-    inherit: ({ mapId, buildingKey, character, from }) => post('/v1/homes/inherit', { mapId, buildingKey, character, from }),
+    inherit: ({ mapId, buildingKey, character, from, realm = null, location = '' }) => post('/v1/homes/inherit', { mapId, buildingKey, character, from, ...(realm ? { realm, location } : {}) }),   // a deed through the heir's home: its lent record
   };
 }
 

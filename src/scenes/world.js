@@ -25277,9 +25277,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // (HOUSES-3): it waits while the region holds three others
       const deed = (mine ?? theirs).deed === true;
       if (deed && !regionDeedOf(playerEntity.houses, row.regionIndex | 0, row.mapId, row.buildingKey) && regionHousesFull(playerEntity.houses, row.regionIndex | 0)) return 'waits';
-      if (!mine) {
-        const r = await homesApi.inherit({ mapId: row.mapId >>> 0, buildingKey: row.buildingKey | 0, character: me, from });
-        if (!r?.ok) { if (r?.error === 'no-home') return 'gone'; throw new Error(r?.error ?? 'offline'); }
+      // through a home the deed is the server's: the heir's lent record takes it with the row, and asks again if it lost it
+      const lent = deed && realmSession.home;
+      if (!mine || lent) {
+        const ask = (realm) => homesApi.inherit({ mapId: row.mapId >>> 0, buildingKey: row.buildingKey | 0, character: me, from, realm, location: row.location ?? '' });
+        const r = lent ? await realmGoldAct({ session: realmSession, checkpoint: () => onlineCheckpoint(), call: ask }) : await ask(null);
+        if (!r?.ok) { if (r?.error === 'no-home' || r?.error === 'home-full') return r.error === 'no-home' ? 'gone' : 'waits'; throw new Error(r?.error ?? 'offline'); }
       }
       // what they kept in it is their record's (the owner's storage is the owner's save - HOME1)
       const rec = await realmFetch(realmIoNow(), from);

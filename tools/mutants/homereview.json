@@ -142,5 +142,68 @@
     "tests": [
       "test/systems/pr7a_knight_lent.test.js"
     ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherited-deed-unwritten",
+    "file": "server-account/src/homes.js",
+    "old": "(save) => deedIntoSave(save, row.region, { mapId, buildingKey, location, layout: row.layout ?? null })",
+    "new": "() => null",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherit-without-the-record",
+    "file": "server-account/src/homes.js",
+    "old": "  if (realm != null) return inheritDeed(ctx, player, { mapId, buildingKey, character, from, realm, location });",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-an-inherited-repeat-rewrites",
+    "file": "server-account/src/homes.js",
+    "old": "  if (mine && (await recordDeedOf(ctx, player.id, character, row.region, mapId, buildingKey))) return { ok: true, home: homeOf(row), repeat: true };",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-bought-home-writes-a-deed",
+    "file": "server-account/src/homes.js",
+    "old": "  if (row.deed !== 1) return inheritHome(ctx, player, { mapId, buildingKey, character, from });",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherited-row-unmoved",
+    "file": "server-account/src/homes.js",
+    "old": "  const take = mine ? [] : [db.prepare('UPDATE homes SET char_id = ?",
+    "new": "  const take = true ? [] : [db.prepare('UPDATE homes SET char_id = ?",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherit-route-unsaid",
+    "file": "server-account/src/index.js",
+    "old": "          const said = realmNo(r);   // a deed through the heir's home: where the lent record stands\n          if (said) return said;",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-heir-inherits-unlent",
+    "file": "src/scenes/world.js",
+    "old": "      const lent = deed && realmSession.home;",
+    "new": "      const lent = false;",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
   }
 ]

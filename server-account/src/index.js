@@ -2020,6 +2020,8 @@ const service = {
           // inheritHome) - the tombstone gate above has already refused a `character` that is dead
           const r = await inheritHome(hctx, who.player, body);
           if (!('error' in r)) return json(r, 200, origin);
+          const said = realmNo(r);   // a deed through the heir's home: where the lent record stands
+          if (said) return said;
           return no(r.error, r.error === 'not-heir' ? 403 : r.error === 'no-home' ? 404 : r.error === 'homes-need-account' ? 403 : 400, origin);
         }
         if (path === '/v1/homes/claim') {

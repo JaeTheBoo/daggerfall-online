@@ -70,7 +70,8 @@ World" (on by default) turns this off. The towns talk of the family's deaths, re
 
 **The house of the dead.** A house whose holder dies passes to whoever carries the line (`deedsDue`), one a region as
 the bank deeds them; offline as Daggerfall's own deed with the house as left, online by the account service
-(`server-account/src/homes.js` `inheritHome`).
+(`server-account/src/homes.js` `inheritHome`). Through the heir's home an order's deed goes into the heir's record in
+the same batch as the house, since a home keeps the deeds as the server's.
 
 **Online.** The account service holds each line (`lineages`, written only on the stored revision it was made from). A
 Bloodline death is a tombstone (`/v1/realm/die`): the service refuses the character's join, checkpoint and trade, so an

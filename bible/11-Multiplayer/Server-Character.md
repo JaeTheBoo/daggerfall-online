@@ -388,7 +388,8 @@ the boot sets `sceneDecorPaid` empty.
 **An order's house** (`src/scenes/orderHouseHost.js`, `server-account/src/homes.js` `holdDeed`). Through a home
 the Seneschal's grant is a lent act. The service holds the building and writes the deed into the record in the same
 batch (`deedIntoSave` in `src/net/homeLaw.js`). The order's flag waits for that answer, so a refused grant leaves it
-clear and takes the deed back. A held deed never sells for gold.
+clear and takes the deed back. A held deed never sells for gold. An heir who takes up a fallen's deed through a home
+gets it the same way (`inheritHome`): the row moves and the deed goes into the heir's record in one batch.
 
 **A newborn's bank** (`birthMakeup.js` `bankBirthRefusal`). A first save holds blank accounts with no loan, no deed,
 no ship, no decor paid and no held due date. Its amnesty is 0 or the current one (`LOAN_AMNESTY`). The refusals are
