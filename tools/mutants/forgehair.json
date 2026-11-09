@@ -1,0 +1,106 @@
+[
+  {
+    "name": "FORGE-HAIR-no-wrap",
+    "file": "src/systems/studioArt/forgeHair.js",
+    "old": "const at = ((Math.trunc(Number(face) || 0) % FACES) + FACES) % FACES;",
+    "new": "const at = Math.trunc(Number(face) || 0);",
+    "why": "a face past the ten has no hair, one under none either",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-bald-styled",
+    "file": "src/systems/studioArt/forgeHair.js",
+    "old": "return style && colour ? { layer: hairLayerOf(style), colour } : null;",
+    "new": "return { layer: hairLayerOf(style), colour };",
+    "why": "a bald face wears a layer named `hair_`",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-helm-uncovered",
+    "file": "src/systems/studioArt/forgeHair.js",
+    "old": "/^(face|helm|hood)(_|$)/.test(layer)",
+    "new": "/^(hood)(_|$)/.test(layer)",
+    "why": "hair drawn through a helm",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-hood-uncovered",
+    "file": "src/systems/studioArt/forgeHair.js",
+    "old": " || /_hooded(_|$)/.test(layer)",
+    "new": "",
+    "why": "hair drawn through a hood that is up",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-no-fallback",
+    "file": "src/systems/studioArt/forgeHair.js",
+    "old": "return (race && own?.[race]?.[colour]) || own?.['*']?.[colour] || null;",
+    "new": "return (race && own?.[race]?.[colour]) || null;",
+    "why": "a race whose faces never show a colour draws that hair undyed grey",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-any-layer",
+    "file": "src/systems/studioArt/forgeHair.js",
+    "old": "return hair && hair.layer === layer ? hairRamp(",
+    "new": "return hair ? hairRamp(",
+    "why": "the body and every grey of the gear take the hair's colour",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-not-stacked",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "const hair = look.hair?.layer ? [look.hair.layer] : [];",
+    "new": "const hair = [];",
+    "why": "a look's hair is never drawn",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-undyed",
+    "file": "src/systems/studioArt/forgeLayers.js",
+    "old": "const ramp = hairRampOf(look, layer) ??",
+    "new": "const ramp = null ??",
+    "why": "the hair is drawn in its grey",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-under-helm",
+    "file": "src/systems/studioArt/forgeDressed.js",
+    "old": "const hair = hairCovered(worn.gear) ? null : forgeHairOf(look.body, race, face);",
+    "new": "const hair = forgeHairOf(look.body, race, face);",
+    "why": "a helmed or hooded person keeps hair",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-undrawn-worn",
+    "file": "src/systems/studioArt/forgeDressed.js",
+    "old": "if (hair && drawn[hair.layer]) out.hair = hair;",
+    "new": "if (hair) out.hair = hair;",
+    "why": "a look wears hair the body has no strips of, and is never whole, so no foe is dressed",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-whole-without",
+    "file": "src/systems/studioArt/forgeDressed.js",
+    "old": "(!look.hair || has(look.hair.layer, anim)) &&",
+    "new": "",
+    "why": "a look is used before its hair is drawn, and plays bald",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-key-blind",
+    "file": "src/systems/studioArt/forgeDressed.js",
+    "old": "look.hair ? `${look.hair.layer} ${look.hair.colour}` : ''",
+    "new": "''",
+    "why": "two people with other hair share one archive",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  },
+  {
+    "name": "FORGE-HAIR-foe-faceless",
+    "file": "src/characters/foeBodies.js",
+    "old": "return { slots, race: person.race, faceIndex: person.faceIndex };",
+    "new": "return { slots, race: person.race, faceIndex: 0 };",
+    "why": "every foe wears its race's first face's hair",
+    "tests": ["test/systems/studioArt/forge_hair.test.js"]
+  }
+]

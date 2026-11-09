@@ -294,8 +294,8 @@ export function foeLook(f) {
  * the clothes under the armour it has none over, by slot, and its race. The sprite is dressed before the foe stands
  * anywhere, so its seed is its kind and its rolled pieces (foeSeed's place is not known yet). Null for no class foe.
  * `worn` the pieces where they are not its own table's: a peer's copy wears its owner's kit (decodeWorn of the record's
- * `lw`), the very pieces its owner's sprite was seeded by, so it is drawn the same person.
- * @param {any} entity @param {string} gender @param {any[]} [worn] @returns {{ slots: any[], race: string } | null}
+ * `lw`), the very pieces its owner's sprite was seeded by, so it is drawn the same person, its face (its hair) too.
+ * @param {any} entity @param {string} gender @param {any[]} [worn] @returns {{ slots: any[], race: string, faceIndex: number } | null}
  */
 export function foeSpriteDress(entity, gender, worn = undefined) {
   if (!entity?.isClass) return null;
@@ -307,7 +307,8 @@ export function foeSpriteDress(entity, gender, worn = undefined) {
   /** @type {any[]} */
   const slots = [];
   for (const item of items) if (Number.isInteger(item.equipSlot)) slots[item.equipSlot] = item;
-  return { slots, race: bayPerson(seed).race };
+  const person = bayPerson(seed);
+  return { slots, race: person.race, faceIndex: person.faceIndex };
 }
 
 /** AUDIT MW-NPC II K2: a worn piece on the wire - [equipSlot, group (LOOK_GROUPS' index), templateIndex, material, dye,
