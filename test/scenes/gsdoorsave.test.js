@@ -14,10 +14,17 @@ class FakeSocket {
   close() {}
 }
 
-/** The page's checkpoint clock, counting the checkpoints it runs, with any ask an earlier test left spent. */
+/**
+ * The page's checkpoint clock, counting the checkpoints it runs, with any ask an earlier test left spent. Each run moves
+ * the time of the last, as the page's gate does when it lets one through, even within the same millisecond.
+ */
 function clockOf() {
-  const run = { n: 0 };
-  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: Date.now() }, checkpoint: () => run.n++, lastAt: () => Date.now(), say() {} });
+  const run = { n: 0, at: Date.now() };
+  const checkpoint = () => {
+    run.n++;
+    run.at = Math.max(Date.now(), run.at + 1);
+  };
+  const clock = createOnlineCheckpointClock({ session: { lost: false, savedAt: Date.now() }, checkpoint, lastAt: () => run.at, say() {} });
   clock.frame(Date.now());
   run.n = 0;
   return { clock, run };

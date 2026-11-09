@@ -577,7 +577,7 @@ if (!skip) {
   test('vitals: a welcome says the server counts the seat\'s health; under enforce a hello that sends none is seated without the foes, under measure with them', async () => {
     const welcomed = async ({ enforce, vt }) => {
       const level = dungeonLevel(files, CEMETERY);
-      const room = { ready: Promise.resolve(), level, tick: 0, foes: null, kept: null, players: new Map() };
+      const room = { ready: Promise.resolve(), level, tick: 0, foes: null, kept: null, players: new Map(), picks: new Map() };
       const rooms = { join: (_key, seat) => (room.players.set(seat.account, seat), room), leave() {}, get: () => room, onGrant: null };
       const sent = [];
       const conn = { send: (f) => sent.push(f), close() {}, open: () => true };
