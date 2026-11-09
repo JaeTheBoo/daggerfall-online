@@ -588,7 +588,8 @@ export function cureLycanthropy(entity, { nowMinutes = 0, advanceMinutes = null,
   // RaiseTime(60) is SIXTY SECONDS - one classic minute, not an hour;
   // a port that read the 60 as minutes would jump the clock 60x
   advanceMinutes?.(1);
-  if (!curseBookAsked(entity) && entity.spells) entity.spells = entity.spells.filter((s) => s.tag !== LYCANTHROPY_SPELL_TAG);
+  if (!curseBookAsked(entity) && entity.spells)
+    entity.spells = entity.spells.filter((s) => s.tag !== LYCANTHROPY_SPELL_TAG);
   endLycanthropyQuests();
   return true;
 }

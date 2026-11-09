@@ -1,6 +1,8 @@
 // A newborn's spellbook at its first save (src/net/realm/birthBook.js): online, creation hands each career the book
 // Roleplay & Realism: Items gives its skills, a stock class and a custom one alike. That book passes, fewer of its
-// spells pass, and any spell past it is refused, judged from the save alone with no game files.
+// spells pass, and any spell past it is refused, judged from the save alone with no game files. The first save's law
+// (server-account/src/realm.js firstSaveRefusal) asks it, and takes every stock class's newborn whole: a founder, an
+// heir, and the headless start's book.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { birthBookRefusal } from '../../src/net/realm/birthBook.js';
@@ -10,7 +12,14 @@ import { installRoleplayRealismModules } from '../../src/systems/roleplayRealism
 import { rriModule } from '../../src/systems/roleplayRealismItems/rriItems.js';
 import { setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { finishChargen } from '../../src/systems/chargenSession.js';
-import { HEALER_CAREER_INDEX, healOtherSpell } from '../../src/systems/chargen.js';
+import {
+  HEALER_CAREER_INDEX, healOtherSpell, assignStartingSpells, rollStats, rollSkills, spendPoolLowest, STAT_KEYS_ORDER,
+} from '../../src/systems/chargen.js';
+import { firstSaveRefusal } from '../../server-account/src/realm.js';
+import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
+import { RACE_TEMPLATES } from '../../src/systems/races.js';
+import { bornValues, familyRng } from '../../src/systems/legacy/family.js';
+import { BLOOD_MAX } from '../../src/systems/legacy/legacyLaw.js';
 import { SKILLS, SKILL_COUNT } from '../../src/systems/skills.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
@@ -63,6 +72,36 @@ function bornSave(key) {
 
 /** A spell the save writes whole, as JSON. */
 const whole = (spell) => JSON.parse(JSON.stringify(spell));
+
+/** A fresh sheet of the page's own, cloned before any creation here writes the shared one. */
+const PRISTINE = structuredClone({ ...playerEntity });
+const fresh = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(PRISTINE));
+const BLOOD = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, BLOOD_MAX]));
+const FOUNDER = { origin_id: null, lineage_id: null };
+const HEIR = { origin_id: null, lineage_id: 'line' };
+
+/**
+ * Stock class `i`'s newborn as creation makes one online, its first save's text: the roll with each pool spent
+ * lowest-first (an heir's and the headless start's way), the blood on top for an heir, then finishChargen.
+ */
+function stockBorn(i, rng, { heir = false } = {}) {
+  const career = JSON.parse(JSON.stringify(STOCK_CAREERS[i]));
+  const { stats, bonusPool } = rollStats(career, rng);
+  spendPoolLowest(stats, STAT_KEYS_ORDER, bonusPool);
+  const { skills, groupPools } = rollSkills(career, rng);
+  spendPoolLowest(skills, career.primarySkills, groupPools.primary);
+  spendPoolLowest(skills, career.majorSkills, groupPools.major);
+  spendPoolLowest(skills, career.minorSkills, groupPools.minor);
+  const values = heir ? bornValues({ blood: BLOOD, hearth: {} }, { stats, skills }) : { stats, skills };
+  const race = RACE_TEMPLATES[i % RACE_TEMPLATES.length];
+  const result = {
+    name: 'Newborn', gender: 'female', race: race.key, raceId: race.id, faceIndex: 0, careerIndex: i, career,
+    stats: values.stats, skills: values.skills, isCustom: false, biographyEffects: [], reflexes: 2, backStory: [],
+  };
+  const entity = fresh();
+  online(() => finishChargen(entity, result, STOCK, { rolls: rng }));
+  return JSON.stringify(snapshotPlayer(entity, {}));
+}
 
 test('birth book: each book creation hands out online passes - the mod\'s by the skills, for a stock class and a custom one', () => {
   const mage = bornSave('mage');
@@ -131,12 +170,41 @@ test('birth book: online the starting book is the mod\'s whatever the player\'s 
   }
 });
 
-test('birth book: a leaf the account service can bundle - the mod\'s spells and its spellbook by skill, the kits\' own exports', () => {
+test('birth book: the first save\'s law takes each stock class\'s newborn whole as creation makes it online - a founder, an heir, and the headless start\'s book', () => {
+  const rng = familyRng(21);
+  let books = 0;
+  for (let i = 0; i < STOCK_CAREERS.length; i++) {
+    const name = STOCK_CAREERS[i].name;
+    const text = stockBorn(i, rng);
+    assert.equal(firstSaveRefusal(text, FOUNDER), null, name);
+    if (JSON.parse(text).spells.length) books++;
+    assert.equal(firstSaveRefusal(stockBorn(i, rng, { heir: true }), HEIR), null, `${name}, an heir`);
+    // the ?class= start hands a stock class its book through the same assigner (chargenSession.js applyHeadlessChargen)
+    const headless = Object.assign(fresh(), { career: STOCK_CAREERS[i] });
+    headless.spells = online(() => assignStartingSpells(i, STOCK, STOCK_CAREERS[i]));
+    assert.equal(birthBookRefusal(JSON.parse(JSON.stringify(snapshotPlayer(headless, {})))), null, `${name}, headless`);
+  }
+  assert.equal(books, 7, 'the seven classes with a school among their six start with a book');
+});
+
+test('birth book: the first save\'s law asks it - a newborn holding a spell past creation\'s is refused, a founder and an heir alike', () => {
+  const rng = familyRng(22);
+  const mage = JSON.parse(stockBorn(0, rng));
+  assert.ok(!mage.spells.includes(97), 'the mage\'s Restoration is a major skill, so no Balyna\'s Balm');
+  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...mage, spells: [...mage.spells, 97] }), FOUNDER), { error: 'realm-birth' });
+  assert.equal(firstSaveRefusal(JSON.stringify({ ...mage, spells: mage.spells.slice(2) }), FOUNDER), null, 'fewer pass');
+  const heir = JSON.parse(stockBorn(0, rng, { heir: true }));
+  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...heir, spells: [...heir.spells, 97] }), HEIR), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...mage, spells: [...mage.spells, mage.spells[0]] }), FOUNDER), { error: 'realm-birth' }, 'a second copy');
+});
+
+test('birth book: a leaf the account service bundles - the mod\'s spells and its spellbook by skill, the kits\' own exports', () => {
   assert.equal(kits.RRI_SPELLS, leaf.RRI_SPELLS);
   assert.equal(kits.RRI_SPELL_INDEX_BASE, leaf.RRI_SPELL_INDEX_BASE);
   assert.equal(kits.assignSkillSpells, leaf.assignSkillSpells);
   assert.equal(kits.assignSkillSpellbook, leaf.assignSkillSpellbook);
   const account = graph('server-account/src/index.js');
-  const added = graph('src/net/realm/birthBook.js').filter((f) => !account.includes(f));
-  assert.ok(added.every((f) => ['src/net/realm/birthBook.js', 'src/systems/roleplayRealismItems/rriSpells.js'].includes(f)), added.join(', '));
+  const law = graph('src/net/realm/birthBook.js');
+  assert.deepEqual(law.slice(0, 2), ['src/net/realm/birthBook.js', 'src/systems/roleplayRealismItems/rriSpells.js']);
+  assert.deepEqual(law.filter((f) => !account.includes(f)), [], 'the account service bundles the law and all it reads');
 });

@@ -808,7 +808,14 @@ export class SpellMakerWindow {
     // the realm's spellMake act makes it, by the same rule offline; one ask at a time, so a second press makes no second
     if (this._making) return;
     const spell = this._spell();
-    const a = { e: madeRows(spell), r: spell.rangeType, l: spell.element, m: this.name.trim(), i: spell.icon, f: this.priceFactor?.() ?? 1 };
+    const a = {
+      e: madeRows(spell),
+      r: spell.rangeType,
+      l: spell.element,
+      m: this.name.trim(),
+      i: spell.icon,
+      f: this.priceFactor?.() ?? 1,
+    };
     this._making = true;
     doAct(this.entity, 'spellMake', a).then((r) => {
       this._making = false;

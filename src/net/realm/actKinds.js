@@ -14,7 +14,8 @@ const pathWord = (v) => typeof v === 'string' && /^[a-z]{1,24}$/.test(v);
 const spread = (v, most) =>
   Array.isArray(v) && v.length === 8 && v.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= most);
 /** A whole number from `least` to `most`. @param {unknown} v @param {number} least @param {number} most */
-const whole = (v, least, most) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= least && /** @type {number} */ (v) <= most;
+const whole = (v, least, most) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) >= least && /** @type {number} */ (v) <= most;
 /** The spell maker's limits the shape knows (spellMaker.js MAX_SPELL_NAME, SPELL_ICON_COUNT, MAX_EFFECTS_PER_SPELL). */
 export const SPELL_NAME_MAX = 31;
 export const SPELL_ICONS = 69;
@@ -27,7 +28,11 @@ const spellName = (v, most = SPELL_NAME_MAX) =>
   typeof v === 'string' && v.length >= 1 && v.length <= most && !/[\u0000-\u001f\u007f]/.test(v);
 /** A made effect as the wire carries it: its type, its subtype and its 11 settings (gsWire.js SPELL_EFFECT_KEYS). */
 const madeRow = (/** @type {unknown} */ v) =>
-  Array.isArray(v) && v.length === 13 && whole(v[0], 0, 255) && whole(v[1], -1, 255) && v.slice(2).every((n) => whole(n, 0, 255));
+  Array.isArray(v) &&
+  v.length === 13 &&
+  whole(v[0], 0, 255) &&
+  whole(v[1], -1, 255) &&
+  v.slice(2).every((n) => whole(n, 0, 255));
 /** A hall's chapter band on a price (npcChapterLaw.js CHAPTER_BANDS); the rule takes only a band's own. @param {unknown} v */
 const band = (v) => typeof v === 'number' && v > 0 && v <= 2;
 /** A building's quality: a byte, as a world-data pack may set it past DFU's 20. */
@@ -63,14 +68,23 @@ export const ACT_KINDS = Object.freeze({
   spellMake: Object.freeze({
     keys: Object.freeze(['spells']),
     ok: (a) =>
-      Array.isArray(a?.e) && a.e.length >= 1 && a.e.length <= MADE_EFFECTS_MAX && a.e.every(madeRow) &&
-      whole(a.r, 0, 4) && whole(a.l, 0, 4) && spellName(a.m) && whole(a.i, 0, SPELL_ICONS - 1) && band(a.f),
+      Array.isArray(a?.e) &&
+      a.e.length >= 1 &&
+      a.e.length <= MADE_EFFECTS_MAX &&
+      a.e.every(madeRow) &&
+      whole(a.r, 0, 4) &&
+      whole(a.l, 0, 4) &&
+      spellName(a.m) &&
+      whole(a.i, 0, SPELL_ICONS - 1) &&
+      band(a.f),
   }),
   spellEdit: Object.freeze({
     keys: Object.freeze(['spells']),
     ok: (a) =>
-      whole(a?.x, 0, BOOK_MAX) && (a.m !== undefined || a.i !== undefined || a.o !== undefined) &&
-      (a.m === undefined || spellName(a.m, SPELL_RENAME_MAX)) && (a.i === undefined || whole(a.i, 0, SPELL_ICONS - 1)) &&
+      whole(a?.x, 0, BOOK_MAX) &&
+      (a.m !== undefined || a.i !== undefined || a.o !== undefined) &&
+      (a.m === undefined || spellName(a.m, SPELL_RENAME_MAX)) &&
+      (a.i === undefined || whole(a.i, 0, SPELL_ICONS - 1)) &&
       (a.o === undefined || a.o === 0 || a.o === 1),
   }),
   curseSpells: Object.freeze({ keys: Object.freeze(['spells']), ok: () => true }),
@@ -103,7 +117,8 @@ export const actValid = (m) =>
 export function actSetOf(k, set) {
   const s = serverSetOf(set);
   if (!s) return null;
-  if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
+  if (k === BOOT_KIND)
+    return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
   return Object.keys(s).every((key) => keys.includes(key) && Object.hasOwn(SERVER_FIELDS, key)) ? s : null;

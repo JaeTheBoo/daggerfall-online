@@ -133,10 +133,12 @@ maker's limits, or dropped when no maker could make it.
 
 **A newborn's book.** Online, creation hands each character the starting spellbook of Roleplay & Realism: Items for
 its career's primary and major skills, for a stock class and a custom one alike (`rriSpells.js`
-`assignSkillSpellbook`). The first save's law holds a newborn's book to that list (`src/net/realm/birthBook.js`
-`birthBookRefusal`). Fewer of its spells pass, in any order, and so does a renamed copy of the mod's spell. Any other
-spell, a second copy or a changed number is refused `book`. The law reads no game file, since a stock spell is its
-index.
+`assignSkillSpellbook`). The first save's law (`server-account/src/realm.js` `firstSaveRefusal`) holds a newborn's
+book to that list (`src/net/realm/birthBook.js` `birthBookRefusal`), a founder's and an heir's alike. Fewer of its
+spells pass, in any order, and so does a renamed copy of the mod's spell. Any other spell, a second copy or a changed
+number is refused `book`, and the first save with it `realm-birth`. The law reads no game file, since a stock spell is
+its index. The fixtures' newborn (`tools/lib/lawfulBirth.mjs`) has Thaumaturgy as a major skill, so creation hands it
+Buoyancy, the spell the cheat bots' kit holds.
 
 ## The judge
 
@@ -337,7 +339,8 @@ refused around a home, and the device copies played or set aside (`Character-Hom
   paths passing, and each forged number refused. `test/server/customsclosed.test.js` - customs closed on every door.
 - `src/net/realm/birthBook.js` - a newborn's book at its first save. `src/systems/roleplayRealismItems/rriSpells.js`
   holds the mod's nine spells and its starting spellbook by skill, a leaf the account service reads.
-- `test/net/birthbook.test.js` - creation's books passing, each refusal, and the leaf the account service reads.
+- `test/net/birthbook.test.js` - creation's books passing, each refusal, the first save's law over every stock class's
+  newborn, a founder's, an heir's and the headless start's, and the leaf the account service reads.
 - `src/systems/spell/spellActs.js` - the spell acts' rules: `offeredSpell`, `nextMadeIndex` and `curseBookOf`.
   `spellPrices.js` holds the shop's and the maker's prices, `madeSpell.js` `madeByMaker`, and `curseBookAsk.js` a
   curse's spells asked of the realm until it answers.

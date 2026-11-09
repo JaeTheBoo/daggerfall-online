@@ -20,7 +20,7 @@
   {
     "name": "SPELLS-boot-drops-book",
     "file": "src/net/realm/actKinds.js",
-    "old": "  if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));",
+    "old": "  if (k === BOOT_KIND)\n    return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));",
     "new": "  if (k === BOOT_KIND) return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act'));",
     "tests": [
       "test/net/saveowners.test.js"
@@ -29,8 +29,8 @@
   {
     "name": "SPELLS-make-shape-rows-unchecked",
     "file": "src/net/realm/actKinds.js",
-    "old": "      Array.isArray(a?.e) && a.e.length >= 1 && a.e.length <= MADE_EFFECTS_MAX && a.e.every(madeRow) &&",
-    "new": "      Array.isArray(a?.e) && a.e.length >= 1 &&",
+    "old": "      a.e.length <= MADE_EFFECTS_MAX &&\n      a.e.every(madeRow) &&\n      whole(a.r, 0, 4) &&",
+    "new": "      whole(a.r, 0, 4) &&",
     "tests": [
       "test/net/saveowners.test.js"
     ]
@@ -223,6 +223,16 @@
     "new": "  if (!Array.isArray(book)) return null;",
     "tests": [
       "test/net/birthbook.test.js"
+    ]
+  },
+  {
+    "name": "SPELLS-birth-first-save-unasked",
+    "file": "server-account/src/realm.js",
+    "old": "      birthBookRefusal(save) == null &&",
+    "new": "",
+    "tests": [
+      "test/net/birthbook.test.js",
+      "test/tooling/lawfulbirth.test.js"
     ]
   }
 ]

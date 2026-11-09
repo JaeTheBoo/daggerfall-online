@@ -56,6 +56,7 @@ import {
 } from '../../src/net/realm/realmGoldLaw.js';
 import { birthMakeupRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
 import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
+import { birthBookRefusal } from '../../src/net/realm/birthBook.js'; // and its spellbook, the one creation hands its class
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
 import { cardWorthOf, cardPacksOf, customsCardAllowance, STARTER_DECK_WORTH } from '../../src/net/card/cardWorthLaw.js'; // CARDS9: the cards' customs - the client's law   // AUDIT REALM2 S1: the first save, measured as customs measures it
 import { ID_RE, armsIssuable } from '../../src/net/identityToken.js'; // CUSTOMS-PASS: an account named by its id; INT7: the arms' claim
@@ -683,6 +684,7 @@ export function firstSaveRefusal(text, row, { customsOpen = false } = {}) {
       birthSkillOk(save, { legacy: row.lineage_id != null }) &&
       birthMakeupRefusal(save) == null &&
       birthClassRefusal(save, { legacy: row.lineage_id != null }) == null &&
+      birthBookRefusal(save) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
       cardWorthOf(save) <= STARTER_DECK_WORTH &&
       cardPacksOf(save) === 0
