@@ -820,7 +820,9 @@ export async function setUp(bot, o, ctx = null) {
     hidden: () => false,
     watchHidden: () => {},
   });
-  const first = await rs.checkpoint(JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH })); // BIRTH-SKILL (#1484)
+  const first = await rs.checkpoint(
+    JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH, characterId: c.data.id }),
+  ); // BIRTH-SKILL (#1484); a first save names its own character
   if (!first?.ok) throw new Error(`bot ${bot.n}: the first save did not land (${first?.error})`);
   const session = o.home === 1 && ctx ? await homeSessionOf({ io, id: c.data.id, relayUrl: ctx.relayUrl, WS: ctx.WS }) : rs;
   bot.realm = { id: c.data.id, session };

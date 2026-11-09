@@ -362,6 +362,7 @@ export class BotThread {
       hidden: () => false,
       watchHidden: () => {},
     });
+    bot.entity.characterId = seat.id; // the realm's id, as the page's boot sets it: a first save names its own character
     if (seat.fresh) {
       const first = await rs.checkpoint(bot.saveText(Date.now()));
       if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);

@@ -94,7 +94,7 @@ async function stand() {
   /** A realm character of `who`: made, its first save a fresh one, `save` laid over it; `at()` where its record stands. */
   const character = async (who, name, save = null) => {
     const made = (await call('/v1/realm/create', { name }, who.secret)).body;
-    assert.equal((await put(made.id, JSON.stringify(freshSave({ name })), who.secret, { lease: made.lease, seq: 1 })).status, 200);
+    assert.equal((await put(made.id, JSON.stringify(freshSave({ name, characterId: made.id })), who.secret, { lease: made.lease, seq: 1 })).status, 200);
     if (save) layRecord(env, made.id, save);
     return { id: made.id, lease: made.lease, at: () => realmAt(env, made.id) };
   };
@@ -119,7 +119,9 @@ test('AUDIT REALM2 S1: a character born online starts where chargen starts one -
   const s = await stand();
   const P = await s.account(false);
   const made = (await s.call('/v1/realm/create', { name: 'Rich' }, P.secret)).body;
-  const first = (save) => s.put(made.id, typeof save === 'string' ? save : JSON.stringify(save), P.secret, { lease: made.lease, seq: 1 });
+  // each names its own character, as an honest first save does, so the refusal below is the reason named
+  const named = (save) => (save && typeof save === 'object' && !Array.isArray(save) ? { characterId: made.id, ...save } : save);
+  const first = (save) => s.put(made.id, typeof save === 'string' ? save : JSON.stringify(named(save)), P.secret, { lease: made.lease, seq: 1 });
   const offline = { name: 'Rich', level: 60, goldPieces: 10_000_000, items: [], bankAccounts: [{ accountGold: 50_000_000 }] };
   assert.deepEqual(Object.values(await first(offline)), [403, { error: 'realm-birth' }], 'ten million gold at level sixty is no birth');
   assert.equal(s.env.SAVES._map.size, 0, 'refused before a byte lands');
@@ -154,7 +156,7 @@ test('AUDIT REALM2 S1: a customs character\'s first save carries no more than th
   const c = (await s.call('/v1/realm/customs', { origin, name: 'Legacy', summary: { level: 3 } }, P.secret)).body;
   const allowance = customsAllowance(3);
   assert.equal(allowance, 50_000);
-  const first = (save) => s.put(c.id, JSON.stringify(save), P.secret, { lease: c.lease, seq: 1 });
+  const first = (save) => s.put(c.id, JSON.stringify({ characterId: c.id, ...save }), P.secret, { lease: c.lease, seq: 1 });   // named as an honest one is
   for (const [why, save] of [
     ['one past the allowance', { name: 'Legacy', level: 3, goldPieces: allowance + 1 }],
     ['fifty million', { name: 'Legacy', level: 3, goldPieces: 50_000_000 }],
@@ -168,7 +170,7 @@ test('AUDIT REALM2 S1: a customs character\'s first save carries no more than th
   const origin2 = 'offline-legacy-04';
   s.exec('INSERT INTO realm_census (player, char_id) VALUES (?, ?)', P.id, origin2);
   const d = (await s.call('/v1/realm/customs', { origin: origin2, name: 'Quiet' }, P.secret)).body;
-  assert.equal((await s.put(d.id, JSON.stringify({ level: 9, goldPieces: customsAllowance(1) + 1 }), P.secret, { lease: d.lease, seq: 1 })).body.error, 'customs-allowance');
+  assert.equal((await s.put(d.id, JSON.stringify({ level: 9, goldPieces: customsAllowance(1) + 1, characterId: d.id }), P.secret, { lease: d.lease, seq: 1 })).body.error, 'customs-allowance');
 });
 
 test('AUDIT REALM2 S1: the service measures a save as customs does - ONE law (net/realm/realmGoldLaw.js, re-exported by systems/realmCustoms.js): the purse, the banks, gold and letters in the pack, the wagon and every container (AUDIT REALM2 T5), and each deed at what the realm\'s bank pays (T3); its constants are the game\'s', () => {

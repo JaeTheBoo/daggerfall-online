@@ -3,7 +3,10 @@
 // keeps its own: a checkpoint that changes one is answered with the server's value, and only an act the judge ran
 // or the field's rule moves it. A field whose system is not under the server yet keeps the page's word (PAGE_FIELDS,
 // a list that only shrinks). A field in no list is the server's, so a new field is refused until it is placed.
-// No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts.
+// No game rule lives here: the home (server/src/characterHome.js) merges with it, and the judge answers acts. The
+// bounds a judge's answer keeps are shapes, not rules: a value outside them is none this build writes.
+import { LEVEL_CAP } from '../../systems/levelCap.js';
+import { STAT_KEYS_ORDER, MAX_STAT_VALUE } from '../../systems/statMods.js';
 
 /** How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, and
  *  `book` by the page's delete, swap and sort alone (bookWithin). */
@@ -47,6 +50,26 @@ export const SERVER_FIELDS = Object.freeze({
   oghmaRead: 'rises',
   spells: 'book',
 });
+
+/** A finite number. @param {unknown} v @returns {v is number} */
+const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+/**
+ * The bounds each bounded server field keeps in a judge's answer. The home refuses a whole answer with one value
+ * outside them (actKinds.js actSetOf), so a sum that is not a number never reaches a record.
+ * @type {Readonly<Record<string, (v: any) => boolean>>}
+ */
+export const FIELD_LAWS = Object.freeze({
+  level: (v) => Number.isInteger(v) && v >= 1 && v <= LEVEL_CAP,
+  stats: (v) =>
+    record(v) && STAT_KEYS_ORDER.every((k) => Number.isInteger(v[k]) && v[k] >= 0 && v[k] <= MAX_STAT_VALUE),
+  maxHealth: (v) => finite(v) && v >= 1,
+  startingLevelUpSkillSum: (v) => finite(v) && v >= 0,
+  currentLevelUpSkillSum: (v) => finite(v) && v >= 0,
+  oghmaRead: (v) => Number.isSafeInteger(v) && v >= 0,
+});
+/** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
+export const lawfulSet = (set) =>
+  Object.entries(set).every(([k, v]) => !Object.hasOwn(FIELD_LAWS, k) || FIELD_LAWS[k](v));
 
 /** Fields with no value a cheat could want: where the character stands and looks, what it has seen, its settings. */
 export const CLIENT_FIELDS = Object.freeze([

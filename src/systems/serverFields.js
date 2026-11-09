@@ -2,7 +2,8 @@
 // The server's fields (net/realm/saveOwners.js SERVER_FIELDS) written into the live character. Each is read as the
 // save's restore reads it (save/save.js restorePlayer), so a value the home or the judge answers lands as a load would
 // land it. A change to the class, a path, a mastery or the stats folds the character's mods at once, as the rules' doors
-// do, and a change to the level, the stats or the maximum health reads the online health layer again.
+// do, and a change to the level, the stats or the maximum health reads the online health layer again. A change to the
+// level, a sum or the reads works the level owed out again (levelUpAct.js settleTold).
 import { SERVER_FIELDS, bareCareer, sameValue } from '../net/realm/saveOwners.js';
 import { isPathId } from './arcanePaths.js';
 import { isMartialPathId } from './martialPaths.js';
@@ -10,6 +11,7 @@ import { computeEntityMods } from './entityMods.js';
 import { refreshOnlineLayer } from './renownLayer.js';
 import { spellRecordOfIndex } from './loot/loot.js';
 import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
+import { settleTold } from './levelUpAct.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -115,6 +117,8 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
 const FOLDED = Object.freeze(['career', 'masteredSkills', 'arcanePath', 'martialPath', 'stats']);
 /** The fields the online health layer reads (renownLayer.js): a change to one reads it again, health kept. */
 const LAYERED = Object.freeze(['level', 'stats', 'maxHealth']);
+/** The fields the level owed is read from, with the reads: a change to one settles the latches again. */
+const LEVELED = Object.freeze(['level', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'oghmaRead']);
 
 /**
  * Writes each server field of `set` into `entity`, as the restore reads it. A key the table does not name is skipped.
@@ -125,6 +129,7 @@ export function applyServerFields(entity, set) {
   /** @type {string[]} */
   const moved = [];
   if (!entity || !set || typeof set !== 'object' || Array.isArray(set)) return moved;
+  const readBefore = Number.isSafeInteger(entity.oghmaRead) ? entity.oghmaRead : 0;
   for (const [key, v] of Object.entries(/** @type {Record<string, unknown>} */ (set))) {
     if (!Object.hasOwn(SERVER_FIELDS, key) || !Object.hasOwn(FIELD_SETTERS, key)) continue;
     const was = entity[key];
@@ -133,5 +138,6 @@ export function applyServerFields(entity, set) {
   }
   if (moved.some((key) => FOLDED.includes(key))) computeEntityMods(entity);
   if (moved.some((key) => LAYERED.includes(key))) refreshOnlineLayer(entity, { keepHealth: true });
+  if (moved.some((key) => LEVELED.includes(key))) settleTold(entity, readBefore);
   return moved;
 }

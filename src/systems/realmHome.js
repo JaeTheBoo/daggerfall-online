@@ -52,7 +52,7 @@ export function homeWord(why) {
   return w;
 }
 /** The words that end a session for good: the character is not this page's to play any more. */
-const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data', 'token']);
+const FATAL = Object.freeze([...REALM_LOST, 'dead', 'banned', 'frozen', 'seq', 'no-data', 'token', 'unbooted']);
 /** A `no` with no count that is not a commit's refusal: a frame's, a hello's, or the word before a close. */
 const NOT_STUCK = Object.freeze(['hello', 'frame', 'held', 'token', 'replaced', 'left', 'moved', 'lent', 'lend', 'leaving', ...VAULT_FENCED, ...VAULT_TRANSIENT]);
 

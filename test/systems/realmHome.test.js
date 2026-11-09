@@ -89,6 +89,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
     /** @type {string[]} words a checkpoint is answered with, each once */ refuseOnce: [],
     /** @type {string | null} */ refuseLend: null,
     /** @type {string[]} words a hello is closed 1013 with, each once: try again later */ again: [],
+    /** @type {string | null} the word every hello is refused with (4400) */ refuseHello: null,
     /** sockets opened while this is set stay opening until the test calls their `onopen` */ holdOpen: false,
     /** @type {number | null} the lend the home has out */ lent: null,
     /** @type {string[]} */ kept: [],
@@ -136,6 +137,7 @@ function fakeHome({ text = saveOf(), seq = 3, lease = 'L1', door = /** @type {st
       if (home.lent != null) { ws.say({ t: 'no', why: 'lent' }); ws.close(1013, 'lent'); return; }
       const again = home.again.shift();
       if (again) { ws.say({ t: 'no', why: again }); ws.close(1013, again); return; }
+      if (home.refuseHello) { ws.say({ t: 'no', why: home.refuseHello }); ws.close(HOME_CLOSE.refused, home.refuseHello); return; }
       for (const p of framesOf({ t: 'ready', seq: home.seq, summary: null, ...(home.svc != null ? { svc: home.svc } : {}), ...(home.door ? { door: home.door } : {}) }, home.text)) ws.say(p);
     }
     else if (f.t === 'ck') {
@@ -457,6 +459,22 @@ test("a hello again that finds another page's save, or a record moved under an u
     assert.deepEqual(lost, [], 'the same unstamped save at the same sequence is the one this page left');
     assert.equal(s.lost, null);
   }
+});
+
+test("a record the home's judge could not boot ends the session, at the boot or at a hello again, in words of its own (mutants: the word not fatal)", async () => {
+  const io = ioOf(fakeAccount());
+  const refused = fakeHome();
+  refused.refuseHello = 'unbooted';
+  assert.deepEqual(await openHomeBoot({ io, id: ID, relay: RELAY, mint: mintOk, WS: refused.WS }), { ok: false, error: 'unbooted' });
+  assert.notEqual(realmRefusalText('unbooted'), realmRefusalText('server'), 'the door says it in words of its own');
+  const { home, clk, lost } = await booted();
+  home.refuseHello = 'unbooted';
+  home.last().drop(1006);
+  await clk.run(HOME_AGAIN_MS);
+  assert.deepEqual(lost, ['unbooted']);
+  await clk.run(HOME_AGAIN_MAX_MS);
+  await clk.run(HOME_AGAIN_MAX_MS);
+  assert.equal(home.sockets.length, 2, 'never asked again');
 });
 
 test("a hello again keeps backing off while the home cannot be reached", async () => {

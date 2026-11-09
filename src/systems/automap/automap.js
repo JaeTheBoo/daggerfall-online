@@ -315,6 +315,7 @@ export function restoreAutomap(snap) {
   _liveKey = null;
   _live = null;
   for (const [key, rec] of Object.entries(snap)) {
+    if (!rec || typeof rec !== 'object') continue;   // a dungeon's record that is none, as a realm page could write it
     _dungeons.set(key, {
       revealed: new Set(rec.revealed ?? []),
       visitedThisRun: new Set(rec.visitedThisRun ?? []),

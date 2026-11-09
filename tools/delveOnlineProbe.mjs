@@ -19,6 +19,7 @@ import { isMain } from './lib/isMain.mjs';
 import { standServices, stopAll, localFetch, botStorage, LOAD_SERVICE } from './loadHarness.mjs';
 import { SESSION_KEY, SERVICE_KEY } from '../src/net/accountClient.js';
 import { realmIo, realmCreate, createRealmSession } from '../src/systems/realmSaves.js';
+import { firstSaveFor } from './lib/lawfulBirth.mjs';
 import { ACCEPTED } from '../src/net/legalLaw.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -199,7 +200,7 @@ async function main() {
         hidden: () => false,
         watchHidden: () => {},
       });
-      if (!(await rs.checkpoint(text))?.ok) throw new Error(`${label}'s save did not land`);
+      if (!(await rs.checkpoint(firstSaveFor(text, c.data.id)))?.ok) throw new Error(`${label}'s save did not land`);
       const ctx = await browser.newContext({ viewport: { width: W, height: H } });
       await ctx.addInitScript(
         ({ sk, sv, sess, base }) => {

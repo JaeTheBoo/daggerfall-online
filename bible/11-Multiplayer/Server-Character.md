@@ -51,14 +51,16 @@ mirrors of the paths, for an older build that drops a path key it never knew. Th
 ## A newborn
 
 A character's first save passes the first save's law (`server-account/src/realm.js` `firstSaveRefusal`) before the
-vault keeps it. Its makeup must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its
-attributes, its maximum health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
+vault keeps it. It names its own character: its `characterId` is its row's id, which seeds the level roll. Its makeup
+must be what creation makes (`src/net/realm/birthMakeup.js`), and so must its class, its attributes, its maximum
+health and its leveling (`src/net/realm/birthClass.js` `birthClassRefusal`):
 - A stock class equals its row in `src/net/realm/stockClassTable.js`. `tools/stockClassTable.mjs` writes that table
   from the game's class files, and only the numbers enter the repo.
 - A custom class is built again from its picks with the creator's own functions, and must come out the same.
 - Each attribute is one that creation's rolls and points can reach. Maximum health is 25 plus the class's hit points
   a level. Leveling is classic, with nothing banked.
-- A Legacy heir may carry its blood, its swapped skills and its inherited class.
+- A Legacy heir may carry its blood and the class its realm parent kept. A founder, and a member no realm parent
+  bore, get the plain law.
 
 Every character the creator makes passes, and a refused newborn gets `realm-birth`.
 
@@ -188,7 +190,9 @@ judge never answers a page field, so the gold an act costs is paid by the page's
 **The boot.** At a checkout the home asks `k: 'boot'`. It writes the answer's `act` fields and book into the record
 before the page reads it, so an older build's makeup is read on the server. The `once` and `rises` fields stay as the
 record holds them. The page's restore moves them together with page fields, such as a gift's item and its marker, and
-their rules take the page's word. A judge away leaves the record as the vault holds it, and the home says so.
+their rules take the page's word. A boot the judge refuses is asked again with the server's fields alone. Refused
+twice, the record never plays: the home closes the hello `unbooted` and gives the lease back. A judge away or busy
+leaves the record as the vault holds it, and the home says so in its log.
 
 **Its threads** (`actPool.js`). The acts run on `GS_JUDGE_WORKERS` threads of their own, 2 unless set, never on the
 main thread or a room worker. Each thread loads the rules and the game's magic files once. An act takes about a

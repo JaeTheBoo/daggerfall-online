@@ -178,8 +178,13 @@ async function stood() {
     await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', tok: tok ?? (await p.tok()) }));
     return { home, ws, state };
   };
+  /** A checkpoint as the page sends it: its save names the character, as every save the page writes does. */
   const ck = (home, ws, n, save, summary = null) =>
-    Promise.all(framesOf({ t: 'ck', n, summary }, JSON.stringify(save)).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
+    Promise.all(
+      framesOf({ t: 'ck', n, summary }, JSON.stringify({ characterId: ws.deserializeAttachment().id, ...save })).map((f) =>
+        home.webSocketMessage(ws, JSON.stringify(f)),
+      ),
+    );
   /** Whether any line holds a commit waiting for its tick. */
   const lineWaits = () => [...lines.values()].some((l) => l.waiting.length > 0);
   return { S, env, asked, lines, sendLines, ring, player, row, seat, ck, lineWaits };

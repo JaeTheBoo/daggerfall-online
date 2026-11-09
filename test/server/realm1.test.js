@@ -92,7 +92,7 @@ async function stand() {
 }
 const save = (text) => new TextEncoder().encode(text);
 /** AUDIT REALM2 S1: a first save the realm takes - a new character's, as chargen makes one - as text. */
-const FIRST = JSON.stringify(freshSave({ name: 'Nystul' }));
+const firstOf = (/** @type {string} */ id) => JSON.stringify(freshSave({ name: 'Nystul', characterId: id }));
 
 test('REALM P1: the routes are the service\'s, behind a session and never open - a guest holds realm characters too; acct17 and the toml in step', async () => {
   for (const r of ['/v1/realm', '/v1/realm/create', '/v1/realm/customs', '/v1/realm/join', '/v1/realm/leave', '/v1/realm/delete']) assert.ok(ROUTES.has(r), r);
@@ -135,6 +135,7 @@ test('REALM P1: a checkpoint lands only under the current lease at the next sequ
   const { env, call, put, get, guest } = await stand();
   const g = await guest();
   const { id, lease } = (await call('POST', '/v1/realm/create', { name: 'Nystul' }, g.secret)).body;
+  const FIRST = firstOf(id);
   assert.deepEqual((await get(id, g.secret)).json, { error: 'no-data' }, 'no save before the first checkpoint');
   // INT2 (PIN MOVED): every checkpoint is judged now, and its answer says the hold (null: none) - and the tile's level is
   // the save's own, as the honest client's always is (the judge holds a summary claiming another - judge.js 'level-claim')
@@ -179,6 +180,7 @@ test('REALM P1: a join takes the character from any other tab, and one account p
   const { call, put, guest } = await stand();
   const g = await guest();
   const a = (await call('POST', '/v1/realm/create', { name: 'Nystul' }, g.secret)).body;
+  const FIRST = firstOf(a.id);
   assert.equal((await put(a.id, save(FIRST), g.secret, { lease: a.lease, seq: 1 })).status, 200);
   const second = await call('POST', '/v1/realm/join', { id: a.id }, g.secret);
   assert.deepEqual([second.status, second.body.seq, second.body.bytes], [200, 1, FIRST.length]);
@@ -205,6 +207,7 @@ test('REALM P1: a leave gives the lease up - only the tab that holds it; another
   const g = await guest();
   const other = await guest();
   const a = (await call('POST', '/v1/realm/create', { name: 'Nystul' }, g.secret)).body;
+  const FIRST = firstOf(a.id);
   assert.equal((await put(a.id, save(FIRST), g.secret, { lease: a.lease, seq: 1 })).status, 200);
   assert.deepEqual((await call('POST', '/v1/realm/leave', { id: a.id, lease: 'e'.repeat(32) }, g.secret)).body, { ok: true, released: false });
   assert.deepEqual((await call('POST', '/v1/realm/leave', { id: a.id, lease: a.lease }, g.secret)).body, { ok: true, released: true });
@@ -220,7 +223,7 @@ test('REALM P1: the player\'s own delete takes its objects and the row', async (
   const { env, call, put, guest } = await stand();
   const g = await guest();
   const a = (await call('POST', '/v1/realm/create', { name: 'Nystul' }, g.secret)).body;
-  await put(a.id, save(FIRST), g.secret, { lease: a.lease, seq: 1 });
+  await put(a.id, save(firstOf(a.id)), g.secret, { lease: a.lease, seq: 1 });
   await put(a.id, save('2'), g.secret, { lease: a.lease, seq: 2 });
   assert.equal(env.SAVES._map.size, 2);
   env.SAVES._map.set(`${realmPrefix(g.id)}${a.id}/9-deadbeef`, new Uint8Array(1));   // REALM P2.1: a lost write's object whose drop failed
@@ -258,7 +261,7 @@ test('REALM P1: customs brings an offline character in ONCE, and only one that p
   const again = await call('POST', '/v1/realm/customs', { origin, name: 'Nystul' }, g.secret);
   assert.deepEqual([again.status, again.body.id, again.body.resumed, again.body.seq], [200, came.body.id, true, 0], 'resumed, never a second character');
   assert.notEqual(again.body.lease, came.body.lease, 'under a new lease');
-  const first = await put(came.body.id, '{"v":1}', g.secret, { lease: again.body.lease, seq: 1 });
+  const first = await put(came.body.id, JSON.stringify({ v: 1, characterId: came.body.id }), g.secret, { lease: again.body.lease, seq: 1 });
   assert.equal(first.status, 200, 'its first save lands');
   const spent = await call('POST', '/v1/realm/customs', { origin, name: 'Nystul' }, g.secret);
   assert.deepEqual([spent.status, spent.body], [409, { error: 'customs-already' }]);

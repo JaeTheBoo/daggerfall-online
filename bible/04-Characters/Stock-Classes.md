@@ -24,7 +24,9 @@ The account service takes a realm character's first save only with a class creat
 
 - A stock class is its table career number for number, at its index. The table (`src/net/realm/stockClassTable.js`)
   is written from CLASS00..17.CFG and the revisions by `node tools/stockClassTable.mjs <folder>`, since the service has
-  no game files. CLASS18.CFG is the City Watch's career, never a player's.
+  no game files. A change to a revision or to the Burglar's armour reruns the tool: a stale row would refuse every
+  newborn of its class, and CI holds each row to `reviseStockCareer` of itself. CLASS18.CFG is the City Watch's
+  career, never a player's.
 - A custom class is rebuilt from its picks with the builder's own functions and must come out the same: a name the
   builder's box holds, 4 to 30 hit points a level, twelve different skills, each attribute 10 to 75, and the flags and
   multiplier its picks give, the tally -12 to 40. The attributes may sum to anything, since the builder's hidden pool
@@ -33,8 +35,11 @@ The account service takes a realm character's first save only with a class creat
 - The stats are held to every class's reach, since Load Roll brings back a roll saved under another class: each 10 to
   85 (a 75 and a roll of 10), with at most 14 points past 85 in all and none past 100.
 - The maximum health is 25 plus the class's hit points a level, and the leveling is classic with nothing banked.
-- A Project Legacy heir adds its blood, up to 3 a stat, and may inherit a parent's class with its skills swapped; a
-  custom class it inherits may stand at any index.
+- A Project Legacy heir is judged against its realm parent: the account's realm character that played a parent its
+  line names, and that character's kept save (`realmParentOf`, `server-account/src/realm.js`). The heir adds its
+  blood, up to 3 a stat, and may carry the class the parent kept: at the index the line records for the parent (one
+  past the eighteen reads as 0), every field the same, the parent's lists unless the parent swapped since, and a swap
+  only from a swapped parent. A founder, a founder's sibling and a member no realm parent bore get the plain law.
 
 ## Rules
 
@@ -94,4 +99,6 @@ against the files. DFU has no server; the birth law is DFO Online's own, and ref
 - `test/net/birthclass.test.js` - the law's bounds, each refused one past them, and the table against the game files
 - `test/net/birthclass_creator.test.js` - the real creator driven through every stock class and race, every pick,
   hit point and attribute bound, random sessions, the import door, Save and Load Roll, and legacy heirs
+- `test/server/birthheir.test.js` - an heir judged against its realm parent, and a founder or a forged line under the
+  plain law
 - `tools/lib/lawfulBirth.mjs`, `test/tooling/lawfulbirth.test.js` - the lawful newborn the fixtures share

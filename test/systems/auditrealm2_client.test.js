@@ -108,7 +108,7 @@ async function device() {
 async function joined(dev, save = { v: 1, name: 'Nystul', goldPieces: 100 }, onLost = () => {}) {
   const made = (await realmCreate(dev.io, 'Nystul')).data;
   // AUDIT REALM2 S1: the first save a new character's (the service reads it); the record the pin counts from laid over it
-  assert.equal((await realmPut(dev.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'Nystul' })))).ok, true);
+  assert.equal((await realmPut(dev.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: 'Nystul', characterId: made.id })))).ok, true);
   layRecord(dev.env, made.id, save);
   const boot = await openRealmBoot({ io: dev.io, id: made.id });
   const session = createRealmSession({ io: dev.io, id: made.id, lease: boot.lease, seq: boot.seq, onLost });
@@ -495,7 +495,7 @@ test('AUDIT REALM2 C5: a tile\'s class name past Latin-1 rides the checkpoint\'s
     // INT2 (PIN MOVED): the tile's level the save's own (a birth's, 1 - the judge holds a summary claiming another), and the
     // answer saying the hold
     const summary = realmSummaryOf({ level: 1, career: { name: className }, race: 'Breton', gender: 'female', faceIndex: 1 });
-    const put = await realmPut(dev.io, made.id, { lease: made.lease, seq: 1, summary }, JSON.stringify(freshSave({ v: 1 })));   // world.js realmBirth's (AUDIT REALM2 S1: a new character's)
+    const put = await realmPut(dev.io, made.id, { lease: made.lease, seq: 1, summary }, JSON.stringify(freshSave({ v: 1, characterId: made.id })));   // world.js realmBirth's (AUDIT REALM2 S1: a new character's)
     assert.deepEqual(put, { ok: true, data: { ok: true, seq: 1, tradeHeld: null, locked: [] } }, `${className}: the birth's put lands`);   // PIN MOVED: AUDIT AUTO-HOLD - every answer names the locked pieces, [] for none
     const row = (await realmList(dev.io)).characters.find((ch) => ch.id === made.id);
     assert.equal(row.summary.className, className, `${className}: the service reads the name back`);

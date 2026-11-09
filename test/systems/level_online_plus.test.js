@@ -15,7 +15,8 @@ import { readFileSync } from 'node:fs';
 import {
   newCharacterLevelingSystem, LEVELING_CLASSIC, LEVELING_VIRTUE, usesVirtueLeveling, ONLINE_LEVELING_SYSTEM,
 } from '../../src/systems/oblivionLeveling.js';
-import { calculatePlayerLevel, checkForLevelUp } from '../../src/systems/advancement.js';
+import { checkForLevelUp } from '../../src/systems/advancement.js';
+import { onlineLevelFor } from '../../src/systems/levelClimb.js';
 import {
   LevelingChoiceScreen, levelingOptions, LEVELING_OFFLINE_ONLY_NOTE, choiceTop,
 } from '../../src/ui/levelingChoice.js';
@@ -195,7 +196,7 @@ test('LEVEL-PLUS: the Plus sheet dresses the face, and a phone stacks the tiles'
 });
 
 test('LEVEL-ONLINE-2: a character brought online is a NEW online character - it crosses onto Daggerfall\'s leveling at the start of its level, and is told first', () => {
-  // an Oblivion character switches: the bar dropped, the sum re-anchored so Daggerfall's law reads the level it has
+  // an Oblivion character switches: the bar dropped, the sum re-anchored so the online law reads the level it has
   const virtue = { levelingSystem: LEVELING_VIRTUE, levelProgress: 40, levelRollUp: 3, level: 9, startingLevelUpSkillSum: 180, currentLevelUpSkillSum: 400 };
   assert.equal(crossLeveling(virtue), true);
   assert.equal(virtue.levelingSystem, LEVELING_CLASSIC);
@@ -203,14 +204,14 @@ test('LEVEL-ONLINE-2: a character brought online is a NEW online character - it 
   assert.equal(virtue.levelRollUp, 0);
   assert.equal(virtue.level, 9, 'the level earned is kept');
   assert.equal(virtue.currentLevelUpSkillSum, 400, 'the skills are kept');
-  assert.equal(calculatePlayerLevel(virtue.startingLevelUpSkillSum, virtue.currentLevelUpSkillSum), 9, 'Daggerfall\'s law reads the level it has');
-  assert.equal(checkForLevelUp(virtue), false, 'no level paid out for a sum Oblivion\'s bar already spent');
-  assert.equal(calculatePlayerLevel(virtue.startingLevelUpSkillSum, virtue.currentLevelUpSkillSum + 14), 9, 'from the START of the level');
-  assert.equal(calculatePlayerLevel(virtue.startingLevelUpSkillSum, virtue.currentLevelUpSkillSum + 15), 10, 'a whole level of skills is the next one');
+  assert.equal(onlineLevelFor(virtue.startingLevelUpSkillSum, virtue.currentLevelUpSkillSum), 9, 'the online law reads the level it has');
+  assert.equal(checkForLevelUp({ ...virtue, _online: true, isPlayer: true }), false, 'no level paid out for a sum Oblivion\'s bar already spent');
+  assert.equal(onlineLevelFor(virtue.startingLevelUpSkillSum, virtue.currentLevelUpSkillSum + 10), 9, 'from the START of the level');
+  assert.equal(onlineLevelFor(virtue.startingLevelUpSkillSum, virtue.currentLevelUpSkillSum + 11), 10, 'a whole level of skills is the next one');
   // a level-up already earned on Oblivion's bar is still owed on Daggerfall's
   const ready = { levelingSystem: LEVELING_VIRTUE, level: 4, readyToLevelUp: true, pendingLevel: 5, startingLevelUpSkillSum: 100, currentLevelUpSkillSum: 120 };
   assert.equal(crossLeveling(ready), true);
-  assert.equal(calculatePlayerLevel(ready.startingLevelUpSkillSum, ready.currentLevelUpSkillSum), 5);
+  assert.equal(onlineLevelFor(ready.startingLevelUpSkillSum, ready.currentLevelUpSkillSum), 5);
   assert.equal(checkForLevelUp(ready), true, 'the pending level stands');
   assert.equal(ready.pendingLevel, 5);
   // a Daggerfall character, and a save from before ORL1 (no field reads as Daggerfall's), cross untouched
@@ -235,7 +236,7 @@ test('LEVEL-ONLINE-3: an Oblivion character already online is switched at its re
   assert.ok(at > world.indexOf('if (realmBoot) { bootSnapRead = realmBoot.snap; realmBoot.snap = null; }'), 'on the one parse');
   assert.ok(at < world.indexOf('const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;'), 'beside the boot\'s other realm laws, before the restore');
   assert.match(world, /if \(releveled\) townTalk\.say\(LEVELING_CROSS_LINE\.switched\);/, 'and says it once the world stands');
-  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) bootLeveling\(m\.save\);\s+(?:\/\/[^\n]*\n\s+)?entity = restoredSheet\(m\.save, spellsByIndex, \{ repairCurses: boot \}\);/, 'the judge crosses a home\'s record before it restores it');
+  assert.match(read('game-server/src/actVerdict.js'), /if \(boot\) bootLeveling\(m\.save\);\s+(?:\/\/[^\n]*\n\s+)?entity = restoredSheet\(\{ \.\.\.m\.save, v: SAVE_VERSION \}, spellsByIndex, \{ repairCurses: boot \}\);/, 'the judge crosses a home\'s record before it restores it');
   assert.ok(LEVELING_CROSS_LINE.switched.includes('the classic way'));   // PIN MOVED: BR5, the classic, not the game's name
   const virtue = () => ({ levelingSystem: LEVELING_VIRTUE, level: 6, startingLevelUpSkillSum: 50, currentLevelUpSkillSum: 300, levelProgress: 70 });
   const joined = virtue();

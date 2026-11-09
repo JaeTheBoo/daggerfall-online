@@ -502,9 +502,9 @@ const REALM_STATUS = Object.freeze({
   'lineage-too-large': 413,   // AUDIT LEGACY III O2/P1: a line's record past its bound - its own word, never a malformed body's
   'not-dead': 409, 'raise-late': 409, 'raise-no-line': 409,   // REZ-BLOODLINE AUDIT R1: a Resurrect the realm will not take
 });
-/** CUSTOMS-PASS: a pass's refusals - a bad shape 400 (the default), a caller who is no developer 403, no such account
- *  404, a guest's name two accounts wear 409. */
-const PASS_STATUS = Object.freeze({ 'not-developer': 403, 'no-player': 404, ambiguous: 409 });
+/** CUSTOMS-PASS: a pass's refusals - a bad shape 400 (the default), a caller who is no developer or a grant while
+ *  customs is closed 403, no such account 404, a guest's name two accounts wear 409. */
+const PASS_STATUS = Object.freeze({ 'not-developer': 403, 'no-player': 404, ambiguous: 409, 'customs-closed': 403 });
 /** CHAP1: the Roll's refusals - a bad shape 400 (the default), the switch shut 403, no such character or none of its
  *  saves landed 404, a lease another tab took 409 (the tab stops), a Roll not yet read or a race lost 409 (the tab asks
  *  again - AUDIT CHAP R12: this said the lease was asked again too), a tombstone 410. */

@@ -121,7 +121,7 @@ async function realm() {
  *  new character's (the service reads it), and `save` - the record the pins count from - laid over it at that sequence. */
 async function character(P, name, save) {
   const made = (await realmCreate(P.io, name)).data;
-  const put = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name })));
+  const put = await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name, characterId: made.id })));
   assert.equal(put.ok, true);
   layRecord(P.env, made.id, save);
   return { id: made.id, lease: made.lease, seq: 1 };
@@ -367,7 +367,7 @@ async function registered() {
     };
     const io = realmIo({ fetch, storage });
     const made = (await realmCreate(io, handle)).data;
-    assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: handle })))).ok, true);
+    assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: handle, characterId: made.id })))).ok, true);
     layRecord(env, made.id, save);   // AUDIT REALM2 S1: the record the pins count from, over a new character's first save
     env.DB._raw.prepare('INSERT OR REPLACE INTO renown_tracks (player, char_id, name, xp, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').run(g.id, made.id, handle, renownXpFor(renown), 1, 1);   // RENOWN-CHAR: the character's own track
     const session = createRealmSession({ io, id: made.id, lease: made.lease, seq: 1 });
@@ -540,7 +540,7 @@ test('AUDIT REALM L1-F2 / L2-F1: the checkpoint drain takes the service one ahea
   const r = await realm();
   const P = await r.player();
   const made = (await realmCreate(P.io, 'Nystul')).data;
-  assert.equal((await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave()))).ok, true);   // AUDIT REALM2 S1
+  assert.equal((await realmPut(P.io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ characterId: made.id })))).ok, true);   // AUDIT REALM2 S1
   // its own put lands and its answer is lost: the next checkpoint adopts it and goes on
   const storage = P.storage;
   let loseNext = false;

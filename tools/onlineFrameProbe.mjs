@@ -76,6 +76,7 @@ import {
 import { OnlineSession } from '../src/net/online.js';
 import { SESSION_KEY, SERVICE_KEY } from '../src/net/accountClient.js';
 import { realmIo, realmCreate, createRealmSession } from '../src/systems/realmSaves.js';
+import { firstSaveFor } from './lib/lawfulBirth.mjs';
 import { worldRoom, CHAT_WORLD_ROOM, PIXEL_UNITS } from '../src/net/wire.js';
 import { PIXEL_M } from '../src/net/gate/gateLaw.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';
@@ -244,7 +245,7 @@ async function main() {
       hidden: () => false,
       watchHidden: () => {},
     });
-    const first = await rs.checkpoint(saveText);
+    const first = await rs.checkpoint(firstSaveFor(saveText, c.data.id));
     if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
     console.log(`   realm ${c.data.id}, ${(saveText.length / 1024).toFixed(0)} KB of save`);
 

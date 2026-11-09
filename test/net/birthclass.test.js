@@ -9,7 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { birthClassRefusal, CLASS_NAME_MAX } from '../../src/net/realm/birthClass.js';
 import { STOCK_CAREERS } from '../../src/net/realm/stockClassTable.js';
-import { STOCK_CLASS_REVISIONS } from '../../src/systems/stockClasses.js';
+import { STOCK_CLASS_REVISIONS, reviseStockCareer } from '../../src/systems/stockClasses.js';
+import { canonical } from '../../src/net/realm/saveOwners.js';
 import { CLASS_CAREERS, STAT_KEYS_ORDER, STAT_MAX_BONUS_ROLL, STAT_MAX_BONUS_POOL } from '../../src/systems/chargen.js';
 import {
   HP_MIN, HP_MAX, FREE_EDIT_MIN, FREE_EDIT_MAX, DIFFICULTY_MIN, DIFFICULTY_MAX,
@@ -30,6 +31,12 @@ const plain = (career) => JSON.parse(JSON.stringify(career));
 const every = (fn) => Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, fn(k)]));
 /** The most a stat reaches from its class's attribute and its roll: a custom class's 75 plus 10. */
 const REACH = FREE_EDIT_MAX + STAT_MAX_BONUS_ROLL;
+/** What the server holds of a realm parent who played the Mage (server-account/src/realm.js realmParentOf). */
+const MAGE_PARENT = { career: plain(STOCK_CAREERS[0]), careerIndex: 0, stats: statsAt(STOCK_CAREERS[0]) };
+/** Twelve skills other than a class's own: a swap's lists. */
+const SWAPPED_LISTS = { primarySkills: [0, 1, 2], majorSkills: [3, 4, 5], minorSkills: [6, 7, 8, 9, 10, 11] };
+/** The Burglar's career as builds before the class revision kept it: CLASS07's armour bits, 0x1ec0. */
+const RAW_BURGLAR = { ...plain(STOCK_CAREERS[7]), weaponArmorShieldsBitfield: 0x1ec0 };
 
 /** A stock newborn of career `index`: its career, stats at its base, its first maximum health. */
 const stock = (index, extra = {}) => {
@@ -64,6 +71,17 @@ test('the table is the revised careers: each name and skill list is the revision
   assert.ok(Object.isFrozen(STOCK_CAREERS[0]) && Object.isFrozen(STOCK_CAREERS[0].primarySkills), 'no reader can change it');
 });
 
+test("the table is what the page hands out: each row revised again is itself, and every row has the same 27 career keys", () => {
+  // without the game's files, CI cannot rebuild the table; a revision changed without a rerun of the tool leaves rows
+  // the page no longer hands out, and the service would refuse every honest newborn of that class
+  const keys = Object.keys(STOCK_CAREERS[0]).sort();
+  assert.equal(keys.length, 27);
+  STOCK_CAREERS.forEach((row, i) => {
+    assert.deepEqual(Object.keys(row).sort(), keys, `${CLASS_CAREERS[i]}'s keys`);
+    assert.equal(canonical(reviseStockCareer(i, structuredClone(row))), canonical(row), CLASS_CAREERS[i]);
+  });
+});
+
 test('a stock class that differs from the table by one number is refused', () => {
   const forged = [
     (c) => { c.hitPointsPerLevel += 1; },
@@ -90,11 +108,34 @@ test('the career index is one of the eighteen, and a career is a record', () => 
   assert.equal(birthClassRefusal(null), 'class');
 });
 
+test("an heir's index is one of the eighteen too: 18, -1, 999, '7' and 7.5 answer 'class', a swapped heir's without a throw", () => {
+  const burglar = { career: plain(STOCK_CAREERS[7]), careerIndex: 7 };
+  const swapped = { ...plain(STOCK_CAREERS[7]), ...SWAPPED_LISTS, swapped: true };
+  const swappedParent = { career: plain(swapped), careerIndex: 7 };
+  for (const careerIndex of [18, -1, 999, '7', 7.5]) {
+    assert.equal(birthClassRefusal(stock(7, { careerIndex }), { heir: burglar }), 'class', `the Burglar at ${careerIndex}`);
+    const heir = stock(7, { careerIndex, career: plain(swapped) });
+    assert.doesNotThrow(() => birthClassRefusal(heir, { heir: swappedParent }));
+    assert.equal(birthClassRefusal(heir, { heir: swappedParent }), 'class', `swapped at ${careerIndex}`);
+  }
+  assert.equal(birthClassRefusal(stock(7, { career: plain(swapped) }), { heir: swappedParent }), null, 'at 7');
+});
+
+test("an heir's twelve skills are whole skill ids: 10.5 is none", () => {
+  const lists = { ...SWAPPED_LISTS, minorSkills: [6, 7, 8, 9, 10.5, 11] };
+  const career = { ...plain(STOCK_CAREERS[0]), ...lists, swapped: true };
+  assert.equal(birthClassRefusal(stock(0, { career }), { heir: { career: plain(career), careerIndex: 0 } }), 'class');
+  const whole = { ...career, minorSkills: [6, 7, 8, 9, 10, 11] };
+  assert.equal(birthClassRefusal(stock(0, { career: whole }), { heir: { career: plain(whole), careerIndex: 0 } }), null);
+});
+
 test('a custom class the builder makes passes, and its index is the class it is closest to', () => {
   const save = custom();
   assert.equal(birthClassRefusal(save), null);
-  assert.equal(birthClassRefusal({ ...save, careerIndex: (save.careerIndex + 1) % 18 }), 'class', 'another index');
-  assert.equal(birthClassRefusal({ ...save, careerIndex: (save.careerIndex + 1) % 18 }, { legacy: true }), null, 'an heir may carry any');
+  const off = { ...save, careerIndex: (save.careerIndex + 1) % 18 };
+  assert.equal(birthClassRefusal(off), 'class', 'another index');
+  assert.equal(birthClassRefusal(off, { heir: MAGE_PARENT }), 'class', 'an heir of another class too');
+  assert.equal(birthClassRefusal(off, { heir: { career: off.career, careerIndex: off.careerIndex } }), null, "an heir carries its parent's at its parent's index");
 });
 
 test('custom hit points: 4 and 30 pass, 3 and 31 are refused', () => {
@@ -204,24 +245,53 @@ test("a roll saved under one class may be loaded under another, so no class's ow
 
 test("an heir's blood rides its stats, up to BLOOD_MAX a stat and never past 100", () => {
   const blood = REACH + BLOOD_MAX;
-  assert.equal(birthClassRefusal(stock(0, { stats: every(() => blood) }), { legacy: true }), null);
-  assert.equal(birthClassRefusal(stock(0, { stats: every(() => blood) })), 'stats', 'no blood without a lineage');
+  assert.equal(birthClassRefusal(stock(0, { stats: every(() => blood) }), { heir: MAGE_PARENT }), null);
+  assert.equal(birthClassRefusal(stock(0, { stats: every(() => blood) })), 'stats', 'no blood without a realm parent');
   const top = every((k) => (k === 'strength' ? MAX_STAT_VALUE : blood));
   assert.ok(MAX_STAT_VALUE - blood <= STAT_MAX_BONUS_POOL);
-  assert.equal(birthClassRefusal(stock(0, { stats: top }), { legacy: true }), null);
+  assert.equal(birthClassRefusal(stock(0, { stats: top }), { heir: MAGE_PARENT }), null);
   const over = every((k) => (k === 'strength' ? MAX_STAT_VALUE + 1 : blood));
-  assert.equal(birthClassRefusal(stock(0, { stats: over }), { legacy: true }), 'stats');
-  assert.equal(birthClassRefusal(stock(0, { stats: every(() => blood + 2) }), { legacy: true }), 'stats', 'a pool of 16');
+  assert.equal(birthClassRefusal(stock(0, { stats: over }), { heir: MAGE_PARENT }), 'stats');
+  assert.equal(birthClassRefusal(stock(0, { stats: every(() => blood + 2) }), { heir: MAGE_PARENT }), 'stats', 'a pool of 16');
 });
 
-test("an heir's inherited class may have its skills swapped; nobody else's", () => {
+test("an heir carries its realm parent's swapped class; nobody else carries a swap", () => {
   const save = stock(0);
-  save.career = { ...save.career, primarySkills: [0, 1, 2], majorSkills: [3, 4, 5], minorSkills: [6, 7, 8, 9, 10, 11], swapped: true };
-  assert.equal(birthClassRefusal(save, { legacy: true }), null);
-  assert.equal(birthClassRefusal(save), 'class');
-  assert.equal(birthClassRefusal({ ...save, career: { ...save.career, swapped: 'yes' } }, { legacy: true }), 'class');
+  save.career = { ...save.career, ...SWAPPED_LISTS, swapped: true };
+  const parent = { career: plain(save.career), careerIndex: 0 };
+  assert.equal(birthClassRefusal(save, { heir: parent }), null);
+  assert.equal(birthClassRefusal(save), 'class', 'a newborn with no realm parent');
+  assert.equal(birthClassRefusal(save, { heir: MAGE_PARENT }), 'class', 'a parent who never swapped hands down no swap');
+  const flagged = stock(0, { career: { ...plain(STOCK_CAREERS[0]), swapped: true } });
+  assert.equal(birthClassRefusal(flagged), 'class', 'a swap flag on the stock lists');
+  assert.equal(birthClassRefusal(flagged, { heir: MAGE_PARENT }), 'class', 'nor that flag');
+  const wayfarer = custom();
+  assert.equal(birthClassRefusal({ ...wayfarer, career: { ...wayfarer.career, swapped: true } }), 'class', 'nor on a class the builder made');
+  assert.equal(birthClassRefusal({ ...save, career: { ...save.career, swapped: 'yes' } }, { heir: parent }), 'class');
   const doubled = { ...save, career: { ...save.career, minorSkills: [6, 7, 8, 9, 10, 0] } };
-  assert.equal(birthClassRefusal(doubled, { legacy: true }), 'class', 'still twelve different skills');
+  assert.equal(birthClassRefusal(doubled, { heir: { career: plain(doubled.career), careerIndex: 0 } }), 'class', 'still twelve different skills');
+  const other = { ...save, career: { ...save.career, hitPointsPerLevel: save.career.hitPointsPerLevel + 1 } };
+  other.maxHealth += 1;
+  assert.equal(birthClassRefusal(other, { heir: parent }), 'class', "one number off the parent's");
+});
+
+test("an heir's class is its realm parent's whole: the index the line records for it, every field, the lists unless the parent swapped since", () => {
+  const swapped = { ...RAW_BURGLAR, ...SWAPPED_LISTS, swapped: true };
+  const heir = stock(7, { career: plain(swapped) });
+  assert.equal(birthClassRefusal(heir), 'class', 'the raw Burglar is no class creation makes now');
+  assert.equal(birthClassRefusal(heir, { heir: { career: plain(swapped), careerIndex: 7 } }), null, 'swapped, its parent kept it whole');
+  // a DOS import's career is at -1; the line records the first index for it (family.js careerFields)
+  const dos = { career: plain(RAW_BURGLAR), careerIndex: -1 };
+  assert.equal(birthClassRefusal(stock(7, { careerIndex: 0, career: plain(RAW_BURGLAR) }), { heir: dos }), null, 'a ClassFile career at -1, inherited at 0');
+  assert.equal(birthClassRefusal(stock(7, { career: plain(RAW_BURGLAR) }), { heir: dos }), 'class', 'at the index the line records alone');
+  // a parent who swapped after the heir was recorded: the heir keeps the lists it was handed
+  const wayfarer = custom();
+  const later = { career: { ...plain(wayfarer.career), primarySkills: [12, 13, 14], swapped: true }, careerIndex: 9 };
+  const kept = { ...wayfarer, careerIndex: 9 };
+  assert.equal(birthClassRefusal(kept), 'class', 'off its affinity, as an older build made it');
+  assert.equal(birthClassRefusal(kept, { heir: later }), null);
+  const unswapped = { career: { ...plain(wayfarer.career), primarySkills: [12, 13, 14] }, careerIndex: 9 };
+  assert.equal(birthClassRefusal(kept, { heir: unswapped }), 'class', 'a parent who never swapped holds the heir to its lists');
 });
 
 test("the maximum health is the class's first: 25 plus its hit points a level", () => {
@@ -234,16 +304,22 @@ test("the leveling is an online character's: classic, nothing banked", () => {
   assert.equal(birthClassRefusal(stock(0, { levelingSystem: LEVELING_VIRTUE })), 'leveling');
   assert.equal(birthClassRefusal(stock(0, { levelProgress: 3 })), 'leveling');
   assert.equal(birthClassRefusal(stock(0, { levelRollUp: 1 })), 'leveling');
+  for (const banked of [{ levelProgress: 3 }, { levelRollUp: 1 }]) {
+    assert.equal(birthClassRefusal(stock(0, banked), { heir: MAGE_PARENT }), 'leveling', `an heir banks nothing: ${Object.keys(banked)}`);
+  }
 });
 
-test("the service's first save: a newborn with a forged class is 'realm-birth', an heir's blood is not", () => {
-  const born = { name: 'Newborn', goldPieces: 100, items: [], ...lawfulBirth() };
-  assert.equal(firstSaveRefusal(JSON.stringify(born), {}), null);
+test("the service's first save: a newborn with a forged class is 'realm-birth', an heir's blood is not, a line's alone is", () => {
+  const born = { name: 'Newborn', goldPieces: 100, items: [], ...lawfulBirth(), characterId: 'r1' };
+  const row = { id: 'r1' };
+  assert.equal(firstSaveRefusal(JSON.stringify(born), row), null);
   const forged = { ...born, maxHealth: born.maxHealth + 1 };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(forged), {}), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(forged), row), { error: 'realm-birth' });
   const blooded = { ...born, stats: every(() => REACH + BLOOD_MAX) };
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), {}), { error: 'realm-birth' });
-  assert.equal(firstSaveRefusal(JSON.stringify(blooded), { lineage_id: 'line-1' }), null);
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), row), { error: 'realm-birth' });
+  const parent = { career: born.career, careerIndex: born.careerIndex, stats: born.stats };
+  assert.equal(firstSaveRefusal(JSON.stringify(blooded), row, { heir: parent }), null);
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(blooded), { ...row, lineage_id: 'line-1' }), { error: 'realm-birth' }, 'a line with no realm parent');
 });
 
 const ARENA2 = process.env.ARENA2_PATH;

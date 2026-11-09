@@ -81,9 +81,10 @@ test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, c
   for (const id of career.minorSkills) skills[id] = 15;
   const live = levelUpSkillSum({ career, skills });
   assert.ok(live >= ROLLED_START_MIN);
-  const born = { ...birth, level: 1, goldPieces: 100, items: [], career, skills, startingLevelUpSkillSum: live, currentLevelUpSkillSum: live };
+  const born = { ...birth, level: 1, goldPieces: 100, items: [], career, skills, startingLevelUpSkillSum: live, currentLevelUpSkillSum: live, characterId: 'r1' };
+  const row = { id: 'r1', origin_id: null };
   assert.equal(birthSkillOk(born), true);
-  assert.equal(firstSaveRefusal(JSON.stringify(born), { origin_id: null }), null);
+  assert.equal(firstSaveRefusal(JSON.stringify(born), row), null);
   assert.equal(birthSkillOk({ ...born, startingLevelUpSkillSum: 0, currentLevelUpSkillSum: 0 }), false, 'start zeroed');
   assert.equal(birthSkillOk({ ...born, skills: new Array(35).fill(0), startingLevelUpSkillSum: live, currentLevelUpSkillSum: live }), false, 'skills zeroed, start forged');
   assert.equal(birthSkillOk({ level: 1, startingLevelUpSkillSum: live, currentLevelUpSkillSum: live }), false, 'career and skills cannot be omitted');
@@ -94,9 +95,11 @@ test('LEVEL-45 BIRTH-SKILL: a birth is one bounded 3/3/6 creation whose start, c
   maxed.skills[0] += 1; maxed.startingLevelUpSkillSum += 1; maxed.currentLevelUpSkillSum += 1;
   assert.equal(birthSkillOk(maxed), false, 'normal birth above its ceiling');
   assert.equal(birthSkillOk(maxed, { legacy: true }), true, 'Legacy Hearth ceiling');
-  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), { origin_id: null, lineage_id: 'line' }), null);
-  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, startingLevelUpSkillSum: 0, currentLevelUpSkillSum: 0 }), { origin_id: null }), { error: 'realm-birth' });
-  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, skills: new Array(35).fill(0) }), { origin_id: null }), { error: 'realm-birth' });
+  const heir = { career, careerIndex: birth.careerIndex, stats: birth.stats };   // a realm parent's kept save (realm.js realmParentOf)
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), row, { heir }), null);
+  assert.deepEqual(firstSaveRefusal(JSON.stringify(maxed), { ...row, lineage_id: 'line' }), { error: 'realm-birth' }, 'a line alone is no Hearth');
+  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, startingLevelUpSkillSum: 0, currentLevelUpSkillSum: 0 }), row), { error: 'realm-birth' });
+  assert.deepEqual(firstSaveRefusal(JSON.stringify({ ...born, skills: new Array(35).fill(0) }), row), { error: 'realm-birth' });
   assert.deepEqual(characterFindings({ level: 1, startingLevelUpSkillSum: 0 }, null).filter((f) => f.code === 'skill-start'), [{ code: 'skill-start' }]);
   assert.deepEqual(characterFindings({ level: 1, startingLevelUpSkillSum: '0' }, null).filter((f) => f.code === 'skill-start'), [{ code: 'skill-start' }]);
   assert.deepEqual(characterFindings({ level: 1, startingLevelUpSkillSum: ROLLED_START_MIN }, null).filter((f) => f.code === 'skill-start'), []);
@@ -192,7 +195,7 @@ test('LEVEL-45: the conversion keeps the sum the level stands on (SWAP-CYCLE) an
   assert.equal(held.currentLevelUpSkillSum, 640, 'never below the held sum');
   const crossing = { ...save({ level: 60, start: 200, current: 700 }), levelingSystem: 'virtue', levelProgress: 40, readyToLevelUp: false };
   crossLeveling(crossing);
-  assert.equal(crossing.level, 38, 'switched, then converted');
+  assert.equal(crossing.level, 45, 'switched at the level it has, the cap, and the conversion keeps it');
   const classic = save({ level: 113, start: 150, current: LEVEL_SUM_TOP });
   assert.equal(crossLeveling(classic), false, 'no switch said for a Daggerfall character');
   assert.equal(classic.level, 45, 'but converted all the same');

@@ -216,7 +216,7 @@ test('STAFF-PANEL5-FREEZE: ONE GATE - A MODDED CLIENT that ignores the freeze sc
     }
     assert.deepEqual(leaks, [], 'every game door shut to a frozen account');
     // the checkpoint: refused without a pass too
-    const put = await s.ask('PUT', `/v1/realm/${R.id}/data`, s.troll.secret, freshSave({ name: 'Troll' }), { headers: { 'x-realm-lease': R.lease, 'x-realm-seq': '2' } });
+    const put = await s.ask('PUT', `/v1/realm/${R.id}/data`, s.troll.secret, freshSave({ name: 'Troll', characterId: R.id }), { headers: { 'x-realm-lease': R.lease, 'x-realm-seq': '2' } });
     assert.deepEqual([put.status, put.body], [403, want], 'the checkpoint');
     // the doors left open
     assert.equal((await s.ask('GET', `/v1/realm/${R.id}/data`, s.troll.secret)).status, 200, 'its record read - the look-around loads it');
@@ -241,7 +241,7 @@ test('STAFF-PANEL5-FREEZE: UNDER A PASS MINTED BEFORE THE FREEZE the checkpoint 
   const s = await stand();
   try {
     const R = await seatRealm(s.env, s.troll.secret, 'Troll');
-    const put = (seq, pass) => s.ask('PUT', `/v1/realm/${R.id}/data`, s.troll.secret, freshSave({ name: 'Troll', goldPieces: 100 + seq }), { pass, headers: { 'x-realm-lease': R.lease, 'x-realm-seq': String(seq) } });
+    const put = (seq, pass) => s.ask('PUT', `/v1/realm/${R.id}/data`, s.troll.secret, freshSave({ name: 'Troll', goldPieces: 100 + seq, characterId: R.id }), { pass, headers: { 'x-realm-lease': R.lease, 'x-realm-seq': String(seq) } });
     const first = await put(2, null);
     assert.equal(first.status, 200, JSON.stringify(first.body));
     assert.ok(first.pass, 'a pass handed');
