@@ -69,8 +69,10 @@ skins. Neither has a DFU source. The question reads the live settings.
   Oblivion's option shown shut ("Offline characters only").
 - Online characters on the Oblivion bar are switched to Daggerfall's leveling (Mac). `src/systems/realmCustoms.js`
   `crossLeveling` drops the bar and re-anchors the skill sum at the start of the current level
-  (`levelUpSkillSumAnchor`), so no levels pay out at once; a level-up already earned stays owed. The realm boot runs
-  it and says so once.
+  (`levelUpSkillSumAnchor`), so no levels pay out at once; a level-up already earned stays owed. A character's home
+  has the game server's judge cross it at the home's boot (`game-server/src/actVerdict.js` `bootLeveling`), which reads
+  the level owed from a full bar below the cap, never from the saved latch. A record with no home is crossed on the
+  page as it loads (`src/systems/levelUpAct.js` `realmLevelAtLoad`), and the world says so once.
 - Offline, the save decides the system; no load path re-decides it.
 - The Oghma Infinium stays on Daggerfall's own rollout in both systems: it is Daggerfall's artefact.
 
@@ -99,8 +101,12 @@ health on every commit, and the handler reading the skill's outgoing value.
 - `src/systems/oblivionLeveling.js` - the bar, tiers, purse, predicates, commit, headless spend
 - `src/ui/virtueLevelUp.js`, `src/ui/levelingChoice.js` - the two screens
 - `src/systems/realmCustoms.js` `crossLeveling` - the online switch
+- `game-server/src/actVerdict.js` `bootLeveling`, `src/systems/levelUpAct.js` `realmLevelAtLoad` - where it runs: a
+  home's boot, or the page's load without a home
 - `test/systems/orl1_leveling.test.js` - the law against the Lua, the purse's maximum against an exhaustive search,
   the screens, the seams and the online rule
+- `test/systems/level_online_plus.test.js`, `test/server/levelup_flows.test.js` - the switch at a home's boot and at a
+  join's
 
 ## Open
 
