@@ -191,7 +191,9 @@ test("home fields: the summary's level, class and race are the kept save's, its 
   const save = makeup({ level: 40 });
   await Promise.all(framesOf({ t: 'ck', n: 1, summary }, JSON.stringify(save)).map((f) => home.webSocketMessage(ws, JSON.stringify(f))));
   assert.deepEqual(ws.last('ckd').set, { level: 3 });
-  assert.deepEqual(home.held.summary, { level: 3, className: null, race: 'breton', gender: 'female', face: 7 });
+  const className = makeup().career?.name ?? null;
+  assert.notEqual(className, 'Archmage');
+  assert.deepEqual(home.held.summary, { level: 3, className, race: 'breton', gender: 'female', face: 7 });
   later(HOME_FLUSH_SOON_MS);
   await ring(home);
   assert.equal(recordOf(S.env, a.character).level, 3, "the vault keeps the home's level");
