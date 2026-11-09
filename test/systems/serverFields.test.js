@@ -30,6 +30,15 @@ test("the class lands without the save's path mirrors, a fresh copy; a set with 
   }
 });
 
+test('the lists a swap gave up keep their shape: three lists of 3, 3 and 6 skill ids, else none', () => {
+  const e = {};
+  const lists = [[0, 1, 2], [3, 4, 5], [6, 7, 8, 9, 10, 11]];
+  assert.deepEqual(applyServerFields(e, { swappedFrom: [lists, [[1], [2], [3]], 'x'] }), ['swappedFrom']);
+  assert.deepEqual(e.swappedFrom, [lists]);
+  applyServerFields(e, { swappedFrom: null });
+  assert.deepEqual(e.swappedFrom, []);
+});
+
 test('masteries keep their whole numbers; a path is a known id or none; the two asks are true or false', () => {
   const e = {};
   applyServerFields(e, { masteredSkills: [3, 'x', 4.5, 7, null], arcanePath: ARCANE, martialPath: MARTIAL });

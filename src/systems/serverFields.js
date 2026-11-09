@@ -12,6 +12,7 @@ import { refreshOnlineLayer } from './renownLayer.js';
 import { spellRecordOfIndex } from './loot/loot.js';
 import { seedCustomSpellIndex, lastMadeIndexOf } from './spell/spellMaker.js';
 import { settleTold } from './levelUpAct.js';
+import { keptListsOf } from './skillSwapKept.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
 
@@ -109,6 +110,9 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
         .filter(Boolean);
       entity.spellsPending = pending;
       seedCustomSpellIndex(entity.spells);
+    },
+    swappedFrom: (entity, value) => {
+      entity.swappedFrom = keptListsOf(value);
     },
   })
 );

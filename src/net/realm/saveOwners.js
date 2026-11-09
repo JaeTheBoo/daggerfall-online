@@ -37,6 +37,7 @@ export const SERVER_FIELDS = Object.freeze({
   levelProgress: 'act',
   levelRollUp: 'act',
   lastMadeIndex: 'act',
+  swappedFrom: 'act',
   characterId: 'once',
   legacyChoice: 'once',
   pathPrompted: 'once',

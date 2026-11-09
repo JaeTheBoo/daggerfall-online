@@ -401,6 +401,7 @@ test('a roll saved under one class and loaded under another (the stats screen\'s
 test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood are lawful for a born heir alone", () => {
   const rand = familyRng(12);
   const blood = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, BLOOD_MAX]));
+  const highBorn = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, 80]));   // a parent whose stats hand down that blood
   for (let i = 0; i < CAREERS.length; i++) {
     const f = new ChargenFlow(CAREERS, rand);
     f.state = 'class';
@@ -410,7 +411,7 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
     spendPoolLowest(stats, STAT_KEYS_ORDER, bonusPool);
     const values = bornValues({ blood, hearth: {} }, { stats, skills: new Array(SKILL_COUNT).fill(3) });
     const save = savedAs(f, { stats: values.stats });
-    const parent = { career: structuredClone(save.career), careerIndex: i, stats: save.stats };
+    const parent = { career: structuredClone(save.career), careerIndex: i, stats: highBorn };
     assert.equal(birthClassRefusal(save, { heir: parent }), null, CAREERS[i].name);
     assert.equal(birthBookRefusal(save), null, CAREERS[i].name);
   }
@@ -423,7 +424,7 @@ test("a Project Legacy heir's roll, its pool spent lowest-first, and its blood a
   const g = { ...f, career, classIndex: 9, stats: f.stats };
   f._enterStats();
   const save = savedAs({ ...g, stats: f.stats });
-  const parent = { career: structuredClone(save.career), careerIndex: 9, stats: save.stats };
+  const parent = { career: structuredClone(save.career), careerIndex: 9, stats: highBorn };
   assert.equal(birthClassRefusal(save, { heir: parent }), null, 'an inherited custom class');
   assert.equal(birthBookRefusal(save), null, 'and its book');
   // an heir whose swapped six hold a school starts with the school's book, which the law takes
