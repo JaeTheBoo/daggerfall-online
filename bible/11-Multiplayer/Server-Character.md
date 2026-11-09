@@ -368,7 +368,8 @@ in the bank's window, and the page refuses nothing before it asks.
 amnesty once, folds every branch's gold into the Empire's account, and crosses the deeds once (below). A loan from
 before the held clock falls due as many held minutes on as it had sky minutes left. The Empire calls in what it would
 not lend now: from the accounts, then the purse, then its letters. A loan past its held due date is settled from every
-account, else defaulted. The boot's gold goes into the save the page is handed.
+account, else defaulted. The boot's gold goes into the save the page is handed. Through a home the page's own boot
+runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no line a checkpoint would take back.
 
 **The ship** needs a seat in a town or a building. The relay tells each realm character's home where it sits
 (`server/src/homeSeats.js`): `seat { room, on }` for each place room it sits in or leaves, the 8 newest kept. With no
@@ -960,8 +961,6 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   a bank act, such as a sale paid into the bank, is overwritten by the home's accounts.
 - **A yard's purchase** has no act yet, and `sceneDecorPaid` has no writer: decor bought now refunds nothing.
 - **The world's cells are not told as seats**, so a ship act on the open map answers `again`.
-- **The page's own boot calls** to the amnesty and the fold (`src/scenes/world.js`) still run online, on a save the
-  judge already passed. They find nothing to do.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.

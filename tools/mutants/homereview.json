@@ -1,0 +1,20 @@
+[
+  {
+    "name": "HOMEREVIEW-the-page-forgives-through-a-home",
+    "file": "src/scenes/world.js",
+    "old": "const loansForgiven = realmBoot && !loansServed() ? forgiveLoans(bootSnapRead) : null;",
+    "new": "const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;",
+    "tests": [
+      "test/scenes/homeboot_pass.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-page-folds-through-a-home",
+    "file": "src/scenes/world.js",
+    "old": "const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;",
+    "new": "const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;",
+    "tests": [
+      "test/scenes/homeboot_pass.test.js"
+    ]
+  }
+]
