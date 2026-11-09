@@ -102,8 +102,7 @@ export async function seededArgs(env, id, k, a, ts) {
  * the mentor the relay vouched for (`u`) and its seed (seededArgs). A borrow carries the held minutes (`m`) and the
  * sky's (`c`) its due date is counted from, and a room the held minutes its end is counted from (`h`). An act with a place
  * carries the seat the home read it from (`at`, homeSeats.js seatFor). A service's seed counts its kept asks in the
- * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new. A wagon
- * rider's journey carries `rp` when the hub vouched the leader's journey (journeyRide.js).
+ * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new.
  * @param {any} env @param {string} id @param {string} k @param {any} a
  * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean }} home
  */
@@ -116,6 +115,7 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
     own.c = sky;
   }
   if (k === 'rentRoom') own.h = minutes;
+  // a wagon rider rides free on the hub's word alone (journeyRide.js), never the page's
   if (k === 'journey') {
     delete own.rp;
     if (rode) own.rp = 1;
