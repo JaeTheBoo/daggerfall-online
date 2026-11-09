@@ -38,8 +38,8 @@
   {
     "name": "SPELLS-edit-shape-icon-unbounded",
     "file": "src/net/realm/actKinds.js",
-    "old": "(a.i === undefined || iconOk(a.i))",
-    "new": "(a.i === undefined || Number.isSafeInteger(a.i))",
+    "old": "      (a.i === undefined || iconOk(a.i)) &&",
+    "new": "      (a.i === undefined || Number.isSafeInteger(a.i)) &&",
     "tests": [
       "test/systems/spell/spellacts.test.js"
     ]

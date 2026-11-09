@@ -608,7 +608,13 @@ export function levelUpCrown(entity, screen) {
     viewOnly,
     from: took ? took.from : from,
     // online the act takes one level, the next, whatever a saved latch says
-    to: took ? took.to : viewOnly || lane === LANE_OGHMA ? from : e._online === true ? from + 1 : (e.pendingLevel ?? from + 1),
+    to: took
+      ? took.to
+      : viewOnly || lane === LANE_OGHMA
+        ? from
+        : e._online === true
+          ? from + 1
+          : (e.pendingLevel ?? from + 1),
     // online, what the level adds to the maximum health as it lands (ui/charsheet.js LevelUpScreen healthGain)
     health: took ? took.health : viewOnly ? null : (screen?.healthGain ?? null),
   };
@@ -854,7 +860,9 @@ export function levelUpFrame(entity, screen, refused = false) {
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
     // ...and online the realm's asking line, its late answer or its refusal (ui/charsheet.js LevelUpScreen._ask)
-    refusal: screen?.asking ? actAskingText() : screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null),
+    refusal: screen?.asking
+      ? actAskingText()
+      : (screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null)),
     // that late answer shown: the window's button closes it
     answered: screen?.result != null,
     cornered: corneredHint(screen),

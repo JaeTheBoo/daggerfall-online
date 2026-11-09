@@ -101,7 +101,18 @@ export const ACT_FRAME_MAX = 512;
 export const ACTS_PER_MINUTE = 30;
 /** The home's short answers that say an act was not kept: nothing changed, and the page may ask again. A judge's own
  *  refusal is words, and final. `unkept` answers a page that lost an act's answer and asks whether the home kept it. */
-export const ACT_NOT_KEPT = Object.freeze(['hello', 'shape', 'held', 'leaving', 'busy', 'judge', 'error', 'save', 'size', 'unkept']);
+export const ACT_NOT_KEPT = Object.freeze([
+  'hello',
+  'shape',
+  'held',
+  'leaving',
+  'busy',
+  'judge',
+  'error',
+  'save',
+  'size',
+  'unkept',
+]);
 /** Of those, the ones the page asks again on its own, after a backoff: they can change by the next ask. A frame, a save
  *  or a size the home refused is refused again, and the save goes whole with each ask. */
 export const ACT_ASK_AGAIN = Object.freeze(['hello', 'held', 'leaving', 'busy', 'judge']);
