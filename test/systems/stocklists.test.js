@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
-import { stacks } from '../../src/net/realm/pieceBook.js';
+import { stacks, printOf } from '../../src/net/realm/pieceBook.js';
 import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
@@ -80,7 +80,7 @@ test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer
   const shelf = ctx.shelves[1];
   assert.equal(openShelf(shelf, 1, entity), true);
   assert.equal(isServerStock(shelf.items) && !stockPending(shelf.items), true);
-  await B.send({ t: 'roll', q: 1, s: [{ k: 'shelf', i: 1, bt: ARMORER.buildingType, ql: 12 }] });
+  await B.send({ t: 'roll', q: 1, s: [{ k: 'shelf', i: 1, bt: ARMORER.buildingType }] });
   assert.deepEqual(JSON.parse(JSON.stringify(shelf.items)), B.ws.last('rolled').ls[0], 'the list the other character is shown');
   const singles = shelf.items.filter((/** @type {any} */ it) => !stacks(it));
   // he buys one: off the shelf, marked by the counter, into his pack, and his home gives it an id
@@ -92,8 +92,11 @@ test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer
   assert.equal(await packRead(), 1);
   assert.match(bought.uid, /^[0-9a-f]{16}$/);
   // she takes another: at his next open but one the shelf holds it no more (the open between asks the server)
-  const hers = singles[1];
-  await B.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: JSON.parse(JSON.stringify(hers)) }] });
+  // one no other piece of the shop is like: two shelves of one shop hold pieces alike
+  await B.send({ t: 'roll', q: 3, s: [{ k: 'shelf', i: 0, bt: ARMORER.buildingType }] });
+  const others = [...B.ws.last('rolled').ls[0], ...singles].map(printOf);
+  const hers = singles.find((/** @type {any} */ it) => it !== bought && others.filter((p) => p === printOf(it)).length === 1);
+  await B.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: JSON.parse(JSON.stringify(hers)), at: 'shelf:1' }] });
   assert.match(B.ws.last('packed').rs[0].uid, /^[0-9a-f]{16}$/);
   skew.ms += 5000;
   const before = shelf.items.length;

@@ -8,10 +8,11 @@ import { STOCK_PATH, stockAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks } from '../../src/net/realm/pieceBook.js';
 import { createActJudge } from '../../game-server/src/actJudge.js';
 import { createStock } from '../../game-server/src/stock.js';
+import { shopQuality, STOCK_QUALITY_MID, STOCK_QUALITY_SPREAD } from '../../game-server/src/stockRolls.js';
 
 const KEY = '7c'.repeat(32);
 const SEAT = 'interior:m99.3';
-const SHELF = { k: 'shelf', i: 2, bt: BUILDING_TYPES.Armorer, ql: 9 };
+const SHELF = { k: 'shelf', i: 2, bt: BUILDING_TYPES.Armorer };
 
 test('stock door: a list is rolled on a judge\'s thread, shown the same to each asker, and gives a piece up once; the key alone opens it', async () => {
   const judge = await createActJudge({ key: KEY, port: 0, workers: 1, log: () => {} });
@@ -31,7 +32,7 @@ test('stock door: a list is rolled on a judge\'s thread, shown the same to each 
     assert.deepEqual((await ask({ seat: SEAT, take: [stockAskOf(piece), stockAskOf(piece)] })).body.got, [true, false]);
     assert.equal((await ask({ seat: SEAT, lv: 5, g: 'male', asks: [SHELF] })).body.lists[0].length, first.body.lists[0].length - 1);
     // a shape the stock does not read, and a seat that is no building
-    assert.equal((await ask({ seat: SEAT, asks: [{ ...SHELF, ql: 99 }] })).status, 400);
+    assert.equal((await ask({ seat: SEAT, asks: [{ ...SHELF, ql: 20 }] })).status, 400, 'a page names no quality');
     assert.equal((await ask({ seat: 'dungeon:m99', asks: [SHELF] })).status, 400);
   } finally {
     await judge.close();
@@ -61,4 +62,18 @@ test('stock: a list is rolled once though two ask at once, a new day stocks anew
   now += 2 * 86_400_000;
   assert.deepEqual([(await stock.ask(asks)).body.lists, runs], [[[item]], 3]);
   assert.deepEqual(stock.size(), { seats: 1, lists: 1 });
+});
+
+test('stock: a shop\'s quality is the stock\'s own - the middle on most days, now and then a better or a poorer day, the same for every shelf', () => {
+  const seen = new Map();
+  for (let shop = 0; shop < 200; shop++)
+    for (let day = 0; day < 20; day++) {
+      const q = shopQuality(`interior:m${shop}.1`, day);
+      assert.equal(q, shopQuality(`interior:m${shop}.1`, day), 'one day, one quality');
+      assert.ok(q >= STOCK_QUALITY_MID - STOCK_QUALITY_SPREAD && q <= STOCK_QUALITY_MID + STOCK_QUALITY_SPREAD);
+      seen.set(q, (seen.get(q) ?? 0) + 1);
+    }
+  const middle = seen.get(STOCK_QUALITY_MID) / 4000;
+  assert.ok(middle > 0.7 && middle < 0.85, `most days are middle days: ${middle}`);
+  assert.equal(seen.size, 2 * STOCK_QUALITY_SPREAD + 1, 'and every step either side is met');
 });

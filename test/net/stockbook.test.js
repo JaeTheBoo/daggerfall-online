@@ -10,13 +10,13 @@ const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longswo
 const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, stackCount: n });
 
 test('stock book: a source and a frame are held to their shape', () => {
-  const shelf = { k: 'shelf', i: 0, bt: 9, ql: 12 };
+  const shelf = { k: 'shelf', i: 0, bt: 9 };
   const house = { k: 'house', i: 3, bt: 17, r: 12 };
   const cases = /** @type {[any, boolean][]} */ ([
     [shelf, true],
     [house, true],
-    [{ ...shelf, ql: 21 }, false],
-    [{ ...shelf, ql: undefined }, false],
+    [{ ...shelf, ql: 12 }, false],
+    [{ ...shelf, i: 24 }, false],
     [{ ...shelf, r: 2 }, false],
     [{ ...house, ql: 5 }, false],
     [{ ...house, i: 96 }, false],

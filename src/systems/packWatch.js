@@ -17,6 +17,7 @@ import {
 import { pileFromOf, pileStacks } from './pileFrom.js';
 import { goldRead, goldPlaced } from './gainGate.js';
 import { isGoldPieces } from './inventory.js';
+import { stockOriginOf } from './stockLists.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -199,7 +200,9 @@ export async function packRead() {
         const from = pileFromOf(it);
         w.asked.add(it);
         asks.set(i, { obj: it });
-        as.push({ i, k: from ? 'pile' : 'find', it, ...(from ? { from } : {}) });
+        // a piece off a shelf the server stocked names the shelf (stockLists.js)
+        const at = stockOriginOf(it);
+        as.push({ i, k: from ? 'pile' : 'find', it, ...(from ? { from } : {}), ...(at ? { at } : {}) });
       } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
         const i = idOf(w.rand);
         asks.set(i, { obj: it });

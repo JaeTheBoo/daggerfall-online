@@ -18,9 +18,8 @@ export const STOCK_ASKS_MAX = 24;
 export const STOCK_LIST_MAX = 128;
 /** The asks and the takes a home sends the stock in a minute for one character. */
 export const STOCKS_PER_MINUTE = 240;
-/** A building type as the game numbers them, and a shop's quality. */
+/** A building type as the game numbers them. */
 const TYPE_MOST = 255;
-const QUALITY_MOST = 20;
 
 /** Each kind of stock, and how many of it one building may hold. */
 export const STOCK_KINDS = Object.freeze({
@@ -34,14 +33,14 @@ const whole = (/** @type {unknown} */ v, /** @type {number} */ lo, /** @type {nu
 
 /**
  * A source as a page names it: its kind `k`, its place among the building's own (`i`), the building's type (`bt`),
- * and a shelf's shop quality (`ql`) or a container's model record (`r`).
+ * and a container's model record (`r`). A shop's quality is never the page's to name: the stock picks it.
  * @param {any} s
  */
 export function stockSourceOk(s) {
   if (!record(s) || typeof s.k !== 'string' || !Object.hasOwn(STOCK_KINDS, s.k)) return false;
   const kind = STOCK_KINDS[/** @type {keyof typeof STOCK_KINDS} */ (s.k)];
   if (!whole(s.i, 0, kind.most - 1) || !whole(s.bt, 0, TYPE_MOST)) return false;
-  return s.k === 'shelf' ? whole(s.ql, 1, QUALITY_MOST) && s.r === undefined : whole(s.r, 0, 99) && s.ql === undefined;
+  return s.ql === undefined && (s.k === 'shelf' ? s.r === undefined : whole(s.r, 0, 99));
 }
 
 /** A page's frame that asks for stock: `{ t: 'roll', q, s: [source, ...], g? }`, `g` the character's gender. @param {any} m */
@@ -90,9 +89,12 @@ export function stockShown(e) {
  */
 export const stockAskOf = (it, n) => (stacks(it) ? { s: stackKeyOf(it), n: n ?? countOf(it) } : { p: printOf(it) });
 
-/** Whether `a` is an ask a list can be searched for. @param {any} a */
+/** The list a page says a piece came off, as it names its sources: `shelf:1`, `house:4`. */
+export const STOCK_AT_RE = /^(shelf|house):(0|[1-9][0-9]?)$/;
+/** Whether `a` is an ask a list can be searched for; `at` is the list to look in first. @param {any} a */
 export const stockAskOk = (a) =>
   record(a) &&
+  (a.at === undefined || (typeof a.at === 'string' && STOCK_AT_RE.test(a.at))) &&
   (typeof a.p === 'string'
     ? a.s === undefined && a.n === undefined
     : typeof a.s === 'string' && whole(a.n, 1, 1_000_000));

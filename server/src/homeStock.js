@@ -3,7 +3,7 @@
 // lists of the building its character stands in, and the pieces of them that arrived in its pack. It goes by the
 // judge's door and key (homeActs.js), and carries no save.
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
-import { STOCK_PATH, STOCK_WAIT_MS, stockAskOf } from '../../src/net/realm/stockBook.js';
+import { STOCK_PATH, STOCK_WAIT_MS, STOCK_AT_RE, stockAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks, stackKeyOf, countOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
 import { judgeOn } from './homeActs.js';
 
@@ -37,7 +37,7 @@ export async function askStock(env, body) {
  * held, and the part of a stack past the home's count. Answers each with its arrival's id.
  * @param {any[]} arrivals @param {{ by: Map<string, any>, counts: Map<string, number> }} held @param {any} book
  * @param {ReadonlyMap<string, any>} arrived
- * @returns {{ i: string, ask: { p?: string, s?: string, n?: number } }[]}
+ * @returns {{ i: string, ask: { p?: string, s?: string, n?: number, at?: string } }[]}
  */
 export function stockAsksOf(arrivals, held, book, arrived) {
   const out = [];
@@ -59,7 +59,9 @@ export function stockAsksOf(arrivals, held, book, arrived) {
     // a piece given away since the last save is no longer the home's, though the save still holds it
     const given = !!uid && (book?.gv ?? []).includes(uid);
     if (uid && !given && (held.by.has(uid) || arrived.has(uid) || known(book?.ar) || known(book?.aw) || known(book?.of))) continue;
-    out.push({ i: a.i, ask: stockAskOf(a.it) });
+    // the shelf the page says it came off, for the stock to look in first
+    const at = typeof a.at === 'string' && STOCK_AT_RE.test(a.at) ? { at: a.at } : {};
+    out.push({ i: a.i, ask: { ...stockAskOf(a.it), ...at } });
   }
   return out;
 }

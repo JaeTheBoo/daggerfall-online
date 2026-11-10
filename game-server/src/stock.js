@@ -40,7 +40,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
     const key = stockKey(m.seat, day, s);
     const had = lists.get(key);
     if (had) return had.entry ?? had.rolling;
-    const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, s, lv: m.lv, g: m.g }))).then(
+    const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, day, s, lv: m.lv, g: m.g }))).then(
       (a) => {
         const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true) : null;
         if (entry) lists.set(key, { day, entry });
@@ -65,8 +65,14 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
       if (Array.isArray(m.take)) {
         if (!m.take.length || m.take.length > STOCK_ASKS_MAX || !m.take.every(stockAskOk)) return SHAPE;
         // the newest lists first: a piece bought as the day turned is still yesterday's
-        const rolled = [...lists.values()].filter((l) => l.entry).sort((a, b) => b.day - a.day);
-        const got = m.take.map((/** @type {any} */ t) => rolled.some((l) => stockTake(l.entry, t)));
+        const rolled = [...lists.entries()].filter(([, l]) => l.entry).sort((a, b) => b[1].day - a[1].day);
+        // the list the page says the piece came off is looked in first: two shelves of one shop hold pieces alike
+        const named = (/** @type {any} */ t) => (typeof t.at === 'string' ? `${t.at.replace(':', `|${m.seat}|`)}|` : null);
+        const got = m.take.map((/** @type {any} */ t) => {
+          const first = named(t);
+          const order = first ? [...rolled.filter(([k]) => k.startsWith(first)), ...rolled.filter(([k]) => !k.startsWith(first))] : rolled;
+          return order.some(([, l]) => stockTake(l.entry, t));
+        });
         return { status: 200, body: { ok: true, got } };
       }
       if (!Array.isArray(m.asks) || !m.asks.length || m.asks.length > STOCK_ASKS_MAX || !m.asks.every(stockSourceOk)) return SHAPE;

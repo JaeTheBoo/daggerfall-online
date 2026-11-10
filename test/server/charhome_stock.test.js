@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
+import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { isEndlessStock } from '../../src/systems/shopStock.js';
 import { stacks, stackKeyOf } from '../../src/net/realm/pieceBook.js';
 import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
@@ -13,8 +15,8 @@ import { standHome } from '../homeHarness.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const SHOP = 'interior:m4242.7';
-const SHELF = { k: 'shelf', i: 1, bt: BUILDING_TYPES.Armorer, ql: 12 };
-const COUNTER = { k: 'shelf', i: 0, bt: BUILDING_TYPES.GeneralStore, ql: 12 };
+const SHELF = { k: 'shelf', i: 1, bt: BUILDING_TYPES.Armorer };
+const COUNTER = { k: 'shelf', i: 0, bt: BUILDING_TYPES.GeneralStore };
 
 /** Two characters seated in one shop, their homes asking one stock. `down` makes the stock unreachable. */
 async function shop(claims = 'on') {
@@ -67,7 +69,7 @@ test('home stock: a stack is taken by its count, what never sells out is always 
   const { A, B, rolled } = await shop();
   const list = (await rolled(A, [COUNTER])).ls[0];
   const rations = list.find((/** @type {any} */ it) => (it.stackCount ?? 1) > 50);
-  const bread = list.find((/** @type {any} */ it) => stacks(it) && stackKeyOf(it) !== stackKeyOf(rations));
+  const bread = list.find((/** @type {any} */ it) => stacks(it) && !isEndlessStock(it) && !(it.group === 'Weapons' && it.templateIndex === ARROW_TEMPLATE));
   const total = list.filter((/** @type {any} */ it) => stackKeyOf(it) === stackKeyOf(bread)).reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
   // every piece of one kind on the shelf, and not one more
   await A.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: { ...bread, stackCount: 1 }, n: total }] });

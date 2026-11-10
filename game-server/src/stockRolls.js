@@ -12,6 +12,17 @@ import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/re
 import { asOnlinePage } from './lootRolls.js';
 
 const STOCK_LUCK = 50;
+/** A shop's quality is the stock's own word: the middle on most days, and one day in STOCK_QUALITY_ODD_DAYS a
+ *  better or a poorer day, within STOCK_QUALITY_SPREAD of it. Every shelf of a shop reads the same day. */
+export const STOCK_QUALITY_MID = 10;
+export const STOCK_QUALITY_SPREAD = 5;
+export const STOCK_QUALITY_ODD_DAYS = 4;
+/** The quality of the shop at `seat` on the stock's day `day`. @param {string} seat @param {number} day */
+export function shopQuality(seat, day) {
+  const rolls = seededRolls(`stock|quality|${seat}|${day}`);
+  if (Math.floor(rolls() * STOCK_QUALITY_ODD_DAYS) !== 0) return STOCK_QUALITY_MID;
+  return STOCK_QUALITY_MID - STOCK_QUALITY_SPREAD + Math.floor(rolls() * (2 * STOCK_QUALITY_SPREAD + 1));
+}
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
 
@@ -30,7 +41,7 @@ function withDice(rolls, fn) {
 const neverOut = (type, s) => (it) => isEndlessStock(it) || (s.k === 'shelf' && s.i === 0 && endlessArrowsAt(type) && it?.group === 'Weapons' && it.templateIndex === ARROW_TEMPLATE);
 
 /**
- * The list `m` names: `{ key, seat, s, lv, g }`, the source `s` as the page named it, the character's level and
+ * The list `m` names: `{ key, seat, day, s, lv, g }`, the source `s` as the page named it, the character's level and
  * gender as its home holds them. Answers the pieces and which of them never sell out.
  * @param {any} m
  */
@@ -40,15 +51,16 @@ export function rollStock(m) {
   const dice = () => rolls();
   const place = actPlaceOf({ at: m.seat });
   const type = (place ? place.building?.type : null) ?? m.s.bt;
+  const quality = shopQuality(m.seat, m.day);
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
   const items = asOnlinePage(() =>
     withDice(rolls, () => {
       const shelf = m.s.k === 'shelf';
       const made = shelf
-        ? stockShopShelf({ buildingType: type, quality: m.s.ql }, sheet, { rolls: dice, shelfIndex: m.s.i })
+        ? stockShopShelf({ buildingType: type, quality }, sheet, { rolls: dice, shelfIndex: m.s.i })
         : stockHouseContainer({ buildingType: type, record: m.s.r }, sheet, { rolls: dice, contRand: () => Math.floor(rolls() * 0x7fff) });
       const containerType = shelf ? LOOT_CONTAINER_TYPES.ShopShelves : LOOT_CONTAINER_TYPES.HouseContainers;
-      return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality: m.s.ql, luck: STOCK_LUCK, rolls });
+      return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality, luck: STOCK_LUCK, rolls });
     }),
   );
   const list = items.slice(0, STOCK_LIST_MAX);
@@ -58,7 +70,7 @@ export function rollStock(m) {
 /** The answer to a roll's body, as a judge's thread answers an act's. @param {any} m */
 export function stockRolledBody(m) {
   const said = { k: STOCK_ROLL_KIND, id: '-' };
-  if (typeof m?.key !== 'string' || typeof m.seat !== 'string' || !stockSourceOk(m.s)) return { status: 400, body: SHAPE, ...said };
+  if (typeof m?.key !== 'string' || typeof m.seat !== 'string' || !Number.isSafeInteger(m.day) || !stockSourceOk(m.s)) return { status: 400, body: SHAPE, ...said };
   try {
     return { status: 200, body: { ok: true, ...rollStock(m) }, ...said };
   } catch (e) {

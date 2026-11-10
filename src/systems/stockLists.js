@@ -17,9 +17,9 @@ export const STOCK_FRESH_MS = 3000;
 /** @type {{ session: any, entity: any, off: boolean, later: (fn: () => void, ms: number) => unknown } | null} */
 let home = null;
 /**
- * The building the page stands in: its room's key, its type and quality, and by a source's name the source, the
+ * The building the page stands in: its room's key and its type, and by a source's name the source, the
  * server's list as it last came, the list handed to the game, and whether a newer one came since.
- * @type {{ place: string, type: number, quality: number, sources: Map<string, any>, lists: Map<string, any[]>,
+ * @type {{ place: string, type: number, sources: Map<string, any>, lists: Map<string, any[]>,
  *   handed: Map<string, any[]>, newer: Set<string>, asking: Set<string>, askedAt: Map<string, number>,
  *   of: WeakMap<object, string> } | null}
  */
@@ -35,11 +35,16 @@ const waitFor = (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
   return t;
 };
 const nameOf = (/** @type {any} */ s) => `${s.k}:${s.i}`;
-const copyOf = (/** @type {any} */ it) => {
+/** The list each of the server's pieces was handed in, by its source's name. @type {WeakMap<object, string>} */
+const origins = new WeakMap();
+const copyOf = (/** @type {any} */ it, /** @type {string} */ name) => {
   const own = structuredClone(it);
   pieces.add(own);
+  origins.set(own, name);
   return own;
 };
+/** The list a piece of the server's came off (`shelf:1`), or null: the home tells the stock to look there first. @param {unknown} it */
+export const stockOriginOf = (it) => (it && typeof it === 'object' ? (origins.get(it) ?? null) : null);
 
 /** The home's session the lists are asked through, for `entity`, or null for none. @param {any} session @param {any} [entity] @param {{ later?: (fn: () => void, ms: number) => unknown }} [o] */
 export function setStockHome(session, entity = null, { later = waitFor } = {}) {
@@ -62,7 +67,7 @@ export const stockPending = (items) => !!items && typeof items === 'object' && w
 
 /**
  * The page entered the building whose room is `place` (null: a place with no room, the player's own house or ship),
- * of this type and quality. @param {string | null} place @param {{ buildingType?: number, quality?: number } | null} [building]
+ * of this type. @param {string | null} place @param {{ buildingType?: number } | null} [building]
  */
 export function stockEnter(place, building = null) {
   const type = building?.buildingType;
@@ -71,7 +76,6 @@ export function stockEnter(place, building = null) {
       ? {
           place,
           type: /** @type {number} */ (type),
-          quality: Math.max(1, Math.min(20, Math.trunc(building?.quality ?? 1) || 1)),
           sources: new Map(),
           lists: new Map(),
           handed: new Map(),
@@ -121,7 +125,7 @@ function came(/** @type {NonNullable<typeof at>} */ a, /** @type {string} */ nam
   if (handed && waiting.has(handed)) {
     waiting.delete(handed);
     served.add(handed);
-    for (const it of list) handed.push(copyOf(it));
+    for (const it of list) handed.push(copyOf(it, name));
   } else if (handed) a.newer.add(name);
 }
 
@@ -143,8 +147,7 @@ export function stockMount(ctx, { shop = false, cupboards = false, record = () =
     a.sources.set(name, s);
     fresh.push(name);
   };
-  if (shop)
-    for (const [i, shelf] of (ctx.shelves ?? []).entries()) note(shelf, { k: 'shelf', i, bt: a.type, ql: a.quality });
+  if (shop) for (const [i, shelf] of (ctx.shelves ?? []).entries()) note(shelf, { k: 'shelf', i, bt: a.type });
   if (cupboards)
     for (const [i, c] of (ctx.containers ?? []).entries())
       note(c, { k: 'house', i, bt: a.type, r: Math.max(0, Math.min(99, Math.trunc(record(c)) || 0)) });
@@ -162,10 +165,10 @@ export function stockFor(s) {
   const name = nameOf(s);
   // a cupboard the mount did not name is not a stranger's: the owner's own, or one no list is rolled for
   if (!a.sources.has(name) && s.k !== 'shelf') return null;
-  if (!a.sources.has(name)) a.sources.set(name, { k: 'shelf', i: s.i, bt: a.type, ql: a.quality });
+  if (!a.sources.has(name)) a.sources.set(name, { k: 'shelf', i: s.i, bt: a.type });
   const list = a.lists.get(name);
   /** @type {any[]} */
-  const out = list ? list.map(copyOf) : [];
+  const out = list ? list.map((it) => copyOf(it, name)) : [];
   (list ? served : waiting).add(out);
   a.handed.set(name, out);
   a.newer.delete(name);
