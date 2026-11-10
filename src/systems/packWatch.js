@@ -30,6 +30,7 @@ export const PACK_WAIT_TRIES = 72;
 /**
  * @type {{ session: any, entity: any, known: Set<string>, prints: Map<string, string>, counts: Map<string, number>,
  *   asked: WeakSet<object>, waits: WeakMap<object, { tries: number, next: number }>, released: Set<string>,
+ *   paying: WeakSet<object>, stackPaying: Map<string, number>,
  *   stackWaits: Map<string, { tries: number, next: number }>, busy: boolean, off: boolean, reads: number,
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number, onTaken: ((n: number) => void) | null } | null}
  */
@@ -82,6 +83,22 @@ export function packSold(item, n) {
   void packRead();
 }
 
+/** What a counter was paid for one of `it`, as the counter marked it (tradeModes.js markCounterBought), or 0. @param {any} it */
+const paidFor = (it) =>
+  it?.counterBought === true && Number.isSafeInteger(it.counterPaid) && it.counterPaid > 0 ? it.counterPaid : 0;
+
+/**
+ * An arrival's answer settled against what the page paid a counter for it (`pay`). Refused, the gold comes back to
+ * the purse: the home never took it. Accepted at a cost past it, the purse falls by the rest: the home took that.
+ * @param {NonNullable<typeof watch>} w @param {number} pay @param {any} a
+ */
+function settled(w, pay, a) {
+  const d = a?.no ? pay : Number.isSafeInteger(a?.cost) && a.cost > pay ? pay - a.cost : 0;
+  if (!d) return;
+  w.entity.goldPieces = Math.max(0, (w.entity.goldPieces ?? 0) + d);
+  goldPlaced(d);
+}
+
 const idOf = (/** @type {() => number} */ rand) =>
   Array.from({ length: 16 }, () => Math.floor(rand() * 16).toString(16)).join('');
 const uidOf = (/** @type {any} */ it) => (typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid) ? it.uid : null);
@@ -127,6 +144,8 @@ export function setPackHome(session, entity = null, { later = waitFor, rand = Ma
           counts: new Map(),
           asked: new WeakSet(),
           released: new Set(),
+          paying: new WeakSet(),
+          stackPaying: new Map(),
           waits: new WeakMap(),
           stackWaits: new Map(),
           busy: false,
@@ -194,14 +213,13 @@ function stackGiver(key) {
 export async function packRead() {
   const w = watch;
   if (!w || w.busy || w.off) return 0;
-  goldRead();
   w.reads += 1;
   const power = w.reads % PACK_POWER_EVERY === 0;
   /** @type {{ i: string, k: string, it: any, n?: number, from?: string }[]} */
   const as = [];
   /** @type {{ i: string, it: any }[]} */
   const us = [];
-  /** @type {Map<string, { obj?: any, key?: string, n?: number }>} */
+  /** @type {Map<string, { obj?: any, key?: string, n?: number, pay?: number }>} */
   const asks = new Map();
   /** @type {Map<string, { n: number, it: any }>} */
   const now = new Map();
@@ -219,14 +237,27 @@ export async function packRead() {
       const uid = uidOf(it);
       if (uid) here.add(uid);
       if (!uid || !w.known.has(uid)) {
+        // what a counter was paid for it is the home's to take, so it is no payment of the page's (goldRead below)
+        const pay = paidFor(it);
+        if (pay > 0 && !w.paying.has(it)) {
+          w.paying.add(it);
+          goldPlaced(-pay);
+        }
         if (w.asked.has(it) || as.length >= ARRIVALS_MAX || (w.waits.get(it)?.next ?? 0) > w.reads) continue;
         const i = idOf(w.rand);
         const from = pileFromOf(it);
         w.asked.add(it);
-        asks.set(i, { obj: it });
+        asks.set(i, { obj: it, pay });
         // a piece off a shelf the server stocked names the shelf (stockLists.js)
         const at = stockOriginOf(it);
-        as.push({ i, k: from ? 'pile' : 'find', it, ...(from ? { from } : {}), ...(at ? { at } : {}) });
+        as.push({
+          i,
+          k: from ? 'pile' : 'find',
+          it,
+          ...(from ? { from } : {}),
+          ...(at ? { at } : {}),
+          ...(pay > 0 ? { pay } : {}),
+        });
       } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
         const i = idOf(w.rand);
         asks.set(i, { obj: it });
@@ -239,8 +270,21 @@ export async function packRead() {
     else if (as.length < ARRIVALS_MAX && (w.stackWaits.get(k)?.next ?? 0) <= w.reads) {
       const i = idOf(w.rand);
       const from = stackGiver(k);
-      asks.set(i, { key: k, n });
-      as.push({ i, k: from ? 'pile' : 'find', it: { ...it, stackCount: 1 }, n, ...(from ? { from } : {}) });
+      // what a counter was paid for the pieces that came, taken once for each count the stack reached
+      const pay = paidFor(it) * (n - had);
+      if (pay > 0 && w.stackPaying.get(k) !== n) {
+        w.stackPaying.set(k, n);
+        goldPlaced(-pay);
+      }
+      asks.set(i, { key: k, n, pay });
+      as.push({
+        i,
+        k: from ? 'pile' : 'find',
+        it: { ...it, stackCount: 1 },
+        n,
+        ...(from ? { from } : {}),
+        ...(pay > 0 ? { pay } : {}),
+      });
     }
   }
   for (const k of w.counts.keys()) if (!now.has(k)) w.counts.delete(k);
@@ -251,6 +295,8 @@ export async function packRead() {
     w.known.delete(uid);
     w.prints.delete(uid);
   }
+  // the purse is read after the lists, so what the home takes for a bought piece is left out of what was paid
+  goldRead();
   const of = offers.splice(0, ARRIVALS_MAX);
   if (!as.length && !us.length && !of.length) return 0;
   w.busy = true;
@@ -286,6 +332,8 @@ export async function packRead() {
         continue;
       }
       w.stackWaits.delete(ask.key);
+      w.stackPaying.delete(ask.key);
+      settled(w, ask.pay ?? 0, a);
       if (a.no && Number.isSafeInteger(a.most)) taken += heldTo(w.entity, ask.key, a.most);
       w.counts.set(ask.key, a.no ? Math.max(0, a.most ?? 0) : /** @type {number} */ (ask.n));
       continue;
@@ -295,6 +343,7 @@ export async function packRead() {
       if (Object.isExtensible(obj) || obj.uid !== undefined) obj.uid = a.uid;
       w.known.add(a.uid);
       w.prints.set(a.uid, printOf(obj));
+      settled(w, ask.pay ?? 0, a);
     } else if (a.has) {
       const uid = uidOf(obj);
       if (uid) {
@@ -316,12 +365,7 @@ export async function packRead() {
         }
       }
       taken += gone;
-      // a piece bought at a counter that another took first: what the counter was paid for it comes back with it
-      const paid = obj.counterBought === true && Number.isSafeInteger(obj.counterPaid) ? obj.counterPaid : 0;
-      if (gone > 0 && paid > 0) {
-        w.entity.goldPieces = (w.entity.goldPieces ?? 0) + paid;
-        goldPlaced(paid);
-      }
+      if (gone > 0) settled(w, ask.pay ?? 0, a);
     }
   }
   for (const u of Array.isArray(r.us) ? r.us : []) {

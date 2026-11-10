@@ -12,6 +12,8 @@ export const AWAY_MAX = 512;
 /** The most stacking kinds a home keeps room for, and the most pieces it holds offered or given. */
 export const STACK_ROOMS_MAX = 256;
 export const OFFERED_MAX = 256;
+/** The most pieces a home remembers the price of, bought at a counter. */
+export const BOUGHT_MAX = 512;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -21,7 +23,8 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * has to rise. For what a character puts down for others: `of` the pieces offered (id and print), `gv` the ids given
  * since the last save, `os` the count of each stacking kind offered, `on` the count offered since the last save.
  * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
- *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> }} PieceBook
+ *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number>,
+ *   bt?: [string, number][], bk?: Record<string, [number, number]> }} PieceBook
  */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
@@ -70,5 +73,26 @@ export function pieceBookOf(v) {
     const t = tally(o[k]);
     if (t.length) out[k] = Object.fromEntries(t);
   }
+  // what was bought at a counter: `bt` a piece's id and what it cost, `bk` a stacking kind's count and cost
+  const whole = (/** @type {unknown} */ n) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= 0;
+  const bt = Array.isArray(o.bt)
+    ? o.bt
+        .filter(
+          (e) =>
+            Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && PIECE_UID_RE.test(e[0]) && whole(e[1]),
+        )
+        .slice(-BOUGHT_MAX)
+    : [];
+  if (bt.length) out.bt = bt.map((e) => [e[0], e[1]]);
+  const bk = record(o.bk)
+    ? Object.entries(/** @type {Record<string, unknown>} */ (o.bk))
+        .filter(
+          ([k, e]) =>
+            /^[0-9a-z]{1,11}$/.test(k) && Array.isArray(e) && e.length === 2 && whole(e[0]) && e[0] > 0 && whole(e[1]),
+        )
+        .slice(-STACK_ROOMS_MAX)
+    : [];
+  if (bk.length)
+    out.bk = Object.fromEntries(bk.map(([k, e]) => [k, [/** @type {any} */ (e)[0], /** @type {any} */ (e)[1]]]));
   return Object.keys(out).length ? out : null;
 }

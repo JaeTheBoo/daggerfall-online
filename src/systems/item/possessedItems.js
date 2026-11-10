@@ -62,8 +62,10 @@ export function possessedItemLists(save, { crossed = false } = {}) {
     for (const piece of Object.values(objectOf(sc?.decorOwn)))
       if (piece && typeof piece === 'object') out.push([piece]);
     for (const held of Object.values(objectOf(sc?.decorItems))) out.push(...lists(held));
-    const own = typeof sc?.sceneName === 'string' && OWN_ROOM_RE.test(sc.sceneName);
-    if (own || rooms.has(sc) || rented.has(sc?.sceneName) || deedRooms?.has(sc?.sceneName))
+    if (rooms.has(sc) || rented.has(sc?.sceneName) || deedRooms?.has(sc?.sceneName))
+      for (const c of arrayOf(sc?.lootContainers)) out.push(...lists(/** @type {any} */ (c)?.items));
+    // and the chests of the rooms that are its own by name
+    else if (typeof sc?.sceneName === 'string' && OWN_ROOM_RE.test(sc.sceneName))
       for (const c of arrayOf(sc?.lootContainers)) out.push(...lists(/** @type {any} */ (c)?.items));
   }
   const csa = save?.modData?.[CSA_VENDOR];

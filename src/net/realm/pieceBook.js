@@ -149,7 +149,8 @@ export const arrivalValid = (a) =>
   record(a.it) &&
   !isPurse(a.it) &&
   (a.from === undefined || (typeof a.from === 'string' && /^[0-9a-zA-Z_-]{1,64}$/.test(a.from))) &&
-  (a.n === undefined || (Number.isSafeInteger(a.n) && a.n > 0 && a.n <= 65_535));
+  (a.n === undefined || (Number.isSafeInteger(a.n) && a.n > 0 && a.n <= 65_535)) &&
+  (a.pay === undefined || (Number.isSafeInteger(a.pay) && a.pay > 0 && a.pay <= 1_000_000_000));
 /** Whether `o` is an offer as a page says it: a piece by its id, a stack by its key and count, or gold. @param {any} o */
 export const offerValid = (o) =>
   record(o) &&
@@ -236,6 +237,47 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
   const id = uid ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);
   return { book: done(), uid: id, ...(proved ? {} : { why: kind ? a.k : 'kind' }) };
+}
+
+/**
+ * `book` with a piece bought at a counter noted at what the home took for it: a single piece by its id, `n` of a
+ * stacking kind by its key. @param {PieceBook | null} book @param {{ uid?: string, key?: string, n?: number }} what @param {number} cost
+ */
+export function boughtNoted(book, what, cost) {
+  const b = pieceBookOf(book) ?? {};
+  if (typeof what.uid === 'string')
+    b.bt = [...(b.bt ?? []).filter(([u]) => u !== what.uid), /** @type {[string, number]} */ ([what.uid, cost])];
+  else if (typeof what.key === 'string' && Number.isSafeInteger(what.n) && /** @type {number} */ (what.n) > 0) {
+    const [n, paid] = b.bk?.[what.key] ?? [0, 0];
+    b.bk = { ...(b.bk ?? {}), [what.key]: [n + /** @type {number} */ (what.n), paid + cost] };
+  }
+  return pieceBookOf(b);
+}
+/**
+ * The room a sale's gold has for what was sold, worth `worth` by the item law: a piece bought at a counter never
+ * fetches more than it cost, as the counter's own rule has it. The note of what it cost goes with the piece.
+ * @param {PieceBook | null} book @param {{ uid?: string, key?: string, n?: number }} what @param {number} worth
+ */
+export function soldRoomOf(book, what, worth) {
+  const b = pieceBookOf(book) ?? {};
+  if (typeof what.uid === 'string') {
+    const note = (b.bt ?? []).find(([u]) => u === what.uid);
+    if (!note) return { book: pieceBookOf(b), room: worth };
+    b.bt = (b.bt ?? []).filter(([u]) => u !== what.uid);
+    return { book: pieceBookOf(b), room: Math.min(worth, note[1]) };
+  }
+  const sold = /** @type {number} */ (what.n);
+  const note = typeof what.key === 'string' ? b.bk?.[what.key] : null;
+  if (!note || !(sold > 0)) return { book: pieceBookOf(b), room: worth };
+  const [n, paid] = note;
+  const m = Math.min(sold, n);
+  const cost = Math.floor((paid * m) / n);
+  const each = worth / sold;
+  const rest = { ...b.bk };
+  if (n - m > 0) rest[/** @type {string} */ (what.key)] = [n - m, paid - cost];
+  else delete rest[/** @type {string} */ (what.key)];
+  b.bk = rest;
+  return { book: pieceBookOf(b), room: Math.floor(Math.min(each * m, cost) + each * (sold - m)) };
 }
 
 /**

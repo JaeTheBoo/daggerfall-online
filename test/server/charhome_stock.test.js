@@ -22,8 +22,8 @@ const COUNTER = { k: 'shelf', i: 0, bt: BUILDING_TYPES.GeneralStore };
 
 /** Two characters seated in one shop, their homes asking one stock. `down` makes the stock unreachable. */
 async function shop(claims = 'on', items = /** @type {any[]} */ ([])) {
-  const A = await standHome(claims, { items });
-  const B = await standHome(claims, { items: [] }, { beside: A, name: 'Brenna' });
+  const A = await standHome(claims, { items, goldPieces: 100_000 });
+  const B = await standHome(claims, { items: [], goldPieces: 100_000 }, { beside: A, name: 'Brenna' });
   const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
   const at = { down: false, asks: 0 };
   A.env.GS_JUDGE_KEY = 'k'.repeat(32);
@@ -75,13 +75,13 @@ test('home stock: a stack is taken by its count, what never sells out is always 
   const total = list.filter((/** @type {any} */ it) => stackKeyOf(it) === stackKeyOf(bread)).reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
   // every piece of one kind on the shelf, and not one more
   await A.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: { ...bread, stackCount: 1 }, n: total }] });
-  assert.deepEqual(A.ws.last('packed').rs, [{ i: U(1), most: total }]);
+  assert.deepEqual([A.ws.last('packed').rs[0].most, A.ws.last('packed').rs[0].cost > 0], [total, true]);
   await B.send({ t: 'pack', q: 2, as: [{ i: U(2), k: 'find', it: { ...bread, stackCount: 1 }, n: 1 }] });
   assert.deepEqual(B.ws.last('packed').rs, [{ i: U(2), most: 0, no: 'source' }]);
   // rations never sell out: both take a full stack
   for (const X of [A, B]) {
     await X.send({ t: 'pack', q: 3, as: [{ i: U(3), k: 'find', it: { ...rations, stackCount: 1 }, n: rations.stackCount }] });
-    assert.deepEqual(X.ws.last('packed').rs, [{ i: U(3), most: rations.stackCount }]);
+    assert.equal(X.ws.last('packed').rs[0].most, rations.stackCount);
   }
   // out of the shop there is no list to ask for, and nothing a list explains
   await A.home._seat(SHOP, false);
@@ -142,4 +142,37 @@ test('home stock: a sale goes through the home - the sold piece is the seller\'s
   await A.send({ t: 'pack', q: 4, of: [{ uid: U(99), sold: 1 }, { key: K, n: 500, sold: 1, it: arrows(1) }] });
   assert.equal(heldOf(A.home.held.heldClock).cb.sr[0], room - 50);
   assert.deepEqual(Object.keys(A.home.held.flags ?? {}).sort(), ['item-piece', 'item-stack'], 'the forged save alone was counted');
+});
+
+test('home stock: a shelf\'s piece is paid for with gold the home takes from its own count - the most of the stock\'s floor and what the page paid - and it never sells for more than that', async () => {
+  const { A, B, rolled } = await shop();
+  const held = (/** @type {any} */ X) => X.home._goldHeld(X.home.held);
+  const singles = (await rolled(A, [SHELF])).ls[0].filter((/** @type {any} */ it) => !stacks(it));
+  const dear = singles.reduce((/** @type {any} */ a, /** @type {any} */ b) => (b.value > a.value ? b : a));
+  // the page names no price: the home takes the stock's floor, which is some of the piece's worth and never none
+  await A.send({ t: 'pack', q: 2, as: [{ i: U(1), k: 'find', it: dear, at: 'shelf:1' }] });
+  const floor = A.ws.last('packed').rs[0].cost;
+  assert.ok(floor > 0 && floor < dear.value, String(floor));
+  assert.equal(held(A), 100_000 - floor);
+  // the page paid more than the floor: the home takes what the page paid
+  const other = singles.find((/** @type {any} */ it) => it !== dear);
+  await A.send({ t: 'pack', q: 3, as: [{ i: U(2), k: 'find', it: other, at: 'shelf:1', pay: 5000 }] });
+  const got = A.ws.last('packed').rs[0];
+  assert.deepEqual([got.cost, held(A)], [5000, 100_000 - floor - 5000]);
+  // sold again, the dear piece's sale has no more room than the home took for it, whatever it is worth
+  await A.send({ t: 'pack', q: 4, of: [{ uid: A.ws.all('packed').at(-2).rs[0].uid, sold: 1 }] });
+  assert.equal(heldOf(A.home.held.heldClock).cb.sr[0], Math.min(floor, itemWorth(dear)));
+  // a character who does not hold the gold gets no piece: it stays on the shelf, and nothing is taken
+  const C = await standHome('on', { items: [], goldPieces: 0 }, { beside: A, name: 'Corvin' });
+  await C.home._seat(SHOP, true);
+  const left = (await rolled(C, [SHELF])).ls[0].filter((/** @type {any} */ it) => !stacks(it));
+  await C.send({ t: 'pack', q: 2, as: [{ i: U(3), k: 'find', it: left[0], at: 'shelf:1' }] });
+  assert.deepEqual([C.ws.last('packed').rs, Object.keys(C.home.held.flags ?? {})], [[{ i: U(3), no: 'gold' }], ['item-gold']]);
+  assert.equal((await rolled(B, [SHELF], 9)).ls[0].length, singles.length - 2 + (await rolled(B, [SHELF], 10)).ls[0].filter(stacks).length);
+  // a stranger's cupboard costs nothing
+  const cupboard = (await rolled(B, [{ k: 'house', i: 0, bt: BUILDING_TYPES.House1 }], 11)).ls[0];
+  if (cupboard.length) {
+    await B.send({ t: 'pack', q: 12, as: [{ i: U(4), k: 'find', it: cupboard[0], ...(stacks(cupboard[0]) ? { n: cupboard[0].stackCount ?? 1 } : {}), at: 'house:0' }] });
+    assert.deepEqual([B.ws.last('packed').rs[0].cost, held(B)], [undefined, 100_000]);
+  }
 });

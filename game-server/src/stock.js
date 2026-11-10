@@ -4,7 +4,7 @@
 // server that starts again stocks every place anew, as a new day does.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
-import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, STOCK_ASKS_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
+import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, STOCK_ASKS_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
 export const STOCK_SEATS_MAX = 4000;
@@ -16,8 +16,8 @@ const encoder = new TextEncoder();
 
 /**
  * The stock over `run`, which answers a roll's body on a judge's thread (actPool.js run). `ask(m)` answers one
- * request of a home: `{ seat, lv, g, asks }` the lists it asks to see, or `{ seat, take }` the pieces it asks the
- * building's lists to give up.
+ * request of a home: `{ seat, lv, g, asks }` the lists it asks to see, or `{ seat, take, gold }` the pieces it asks
+ * the building's lists to give up and the gold its character holds to pay for them.
  * @param {{ run: (bytes: Uint8Array) => Promise<any>, clock?: () => number, seatsMax?: number }} deps
  */
 export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX }) {
@@ -42,7 +42,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
     if (had) return had.entry ?? had.rolling;
     const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, day, s, lv: m.lv, g: m.g }))).then(
       (a) => {
-        const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true) : null;
+        const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true, (_, i) => a.body.floors?.[i] ?? 0) : null;
         if (entry) lists.set(key, { day, entry });
         else lists.delete(key);
         return entry;
@@ -68,12 +68,27 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX 
         const rolled = [...lists.entries()].filter(([, l]) => l.entry).sort((a, b) => b[1].day - a[1].day);
         // the list the page says the piece came off is looked in first: two shelves of one shop hold pieces alike
         const named = (/** @type {any} */ t) => (typeof t.at === 'string' ? `${t.at.replace(':', `|${m.seat}|`)}|` : null);
+        // a shelf's piece is paid for: the most of its floor and what the page paid, out of the gold the home holds
+        let gold = Number.isSafeInteger(m.gold) && m.gold >= 0 ? m.gold : Infinity;
+        /** @type {number[]} */
+        const cost = [];
         const got = m.take.map((/** @type {any} */ t) => {
           const first = named(t);
           const order = first ? [...rolled.filter(([k]) => k.startsWith(first)), ...rolled.filter(([k]) => !k.startsWith(first))] : rolled;
-          return order.some(([, l]) => stockTake(l.entry, t));
+          for (const [, l] of order) {
+            const floor = stockFloorOf(l.entry, t);
+            if (floor < 0) continue;
+            const due = floor > 0 ? Math.max(floor, t.pay ?? 0) : 0;
+            cost.push(due);
+            // short of gold: nothing is taken, and the cost says why
+            if (due > gold || !stockTake(l.entry, t)) return false;
+            gold -= due;
+            return true;
+          }
+          cost.push(0);
+          return false;
         });
-        return { status: 200, body: { ok: true, got } };
+        return { status: 200, body: { ok: true, got, cost } };
       }
       if (!Array.isArray(m.asks) || !m.asks.length || m.asks.length > STOCK_ASKS_MAX || !m.asks.every(stockSourceOk)) return SHAPE;
       const found = await Promise.all(m.asks.map((/** @type {any} */ s) => listOf(m, s, day, lists)));

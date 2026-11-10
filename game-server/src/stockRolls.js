@@ -2,7 +2,7 @@
 // house's container, as an online page stocks it, on dice seeded by the list's name. The building's type is the
 // files' own where the judge can read it (judgePlaces.js), else the one the page named. Luck is the room's 50, as a
 // dungeon's shared roll reads it.
-import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt } from '../../src/systems/shopStock.js';
+import { stockShopShelf, stockHouseContainer, isEndlessStock, endlessArrowsAt, calculateCost, calculateTradePrice, ONLINE_HAGGLE_MAX } from '../../src/systems/shopStock.js';
 import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
 import { LOOT_CONTAINER_TYPES } from '../../src/systems/sceneCache.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
@@ -12,6 +12,15 @@ import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/re
 import { asOnlinePage } from './lootRolls.js';
 
 const STOCK_LUCK = 50;
+/** The least a shelf's piece costs: this share of what the best haggler pays for it at the shop's quality, with no
+ *  other price read. The page's own price is never under it, whatever the region, the day or the piece. */
+export const STOCK_FLOOR_SHARE = 0.15;
+/** The least one of `it` costs at a shop of `quality`. @param {any} it @param {number} quality */
+export function shelfFloor(it, quality) {
+  const value = Number.isFinite(it?.value) && it.value > 0 ? it.value : 0;
+  const best = { mercantile: ONLINE_HAGGLE_MAX, personality: ONLINE_HAGGLE_MAX };
+  return Math.floor(calculateTradePrice(calculateCost(value, quality), quality, best, false, { online: true }) * STOCK_FLOOR_SHARE);
+}
 /** A shop's quality is the stock's own word: the middle on most days, and one day in STOCK_QUALITY_ODD_DAYS a
  *  better or a poorer day, within STOCK_QUALITY_SPREAD of it. Every shelf of a shop reads the same day. */
 export const STOCK_QUALITY_MID = 10;
@@ -48,7 +57,7 @@ const neverOut = (type, s) => (it) => isEndlessStock(it) || (s.k === 'shelf' && 
 
 /**
  * The list `m` names: `{ key, seat, day, s, lv, g }`, the source `s` as the page named it, the character's level and
- * gender as its home holds them. Answers the pieces and which of them never sell out.
+ * gender as its home holds them. Answers the pieces, which of them never sell out, and the least each costs.
  * @param {any} m
  */
 export function rollStock(m) {
@@ -70,7 +79,7 @@ export function rollStock(m) {
     }),
   );
   const list = items.slice(0, STOCK_LIST_MAX);
-  return { items: list, endless: list.map(neverOut(type, m.s)) };
+  return { items: list, endless: list.map(neverOut(type, m.s)), floors: list.map((it) => (m.s.k === 'shelf' ? shelfFloor(it, quality) : 0)) };
 }
 
 /** The answer to a roll's body, as a judge's thread answers an act's. @param {any} m */

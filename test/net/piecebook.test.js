@@ -15,8 +15,7 @@ import {
   onlyFell,
   stacks,
   packFrameOk,
-  pieceBookOf,
-} from '../../src/net/realm/pieceBook.js';
+  pieceBookOf, boughtNoted, soldRoomOf } from '../../src/net/realm/pieceBook.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -153,4 +152,23 @@ test('piece book: a page gives up what the home tells it to, the purse is no pie
   assert.deepEqual(pieceBookOf({ ar: [[U(1), 'abc'], ['bad', 'x']], sk: { abc: 3, BAD: 1, zero: 0 }, aw: 'junk' }), { ar: [[U(1), 'abc']], sk: { abc: 3 } });
   // the held clock carries the book
   assert.deepEqual(heldOf({ ...newHeld(), pb: { aw: [[U(1), 'abc']] } }).pb, { aw: [[U(1), 'abc']] });
+});
+
+test('piece book: what a piece cost at a counter is kept beside it, and its sale has no more room than that', () => {
+  const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
+  let book = boughtNoted(null, { uid: U(1) }, 300);
+  book = boughtNoted(book, { key: 'abc', n: 10 }, 50);
+  book = boughtNoted(book, { key: 'abc', n: 10 }, 150);
+  assert.deepEqual([book.bt, book.bk], [[[U(1), 300]], { abc: [20, 200] }]);
+  // a piece never bought has its whole worth as room; a bought one what it cost, once
+  assert.equal(soldRoomOf(book, { uid: U(2) }, 900).room, 900);
+  const sold = soldRoomOf(book, { uid: U(1) }, 900);
+  assert.deepEqual([sold.room, sold.book.bt, soldRoomOf(sold.book, { uid: U(1) }, 900).room], [300, undefined, 900]);
+  assert.equal(soldRoomOf(book, { uid: U(1) }, 120).room, 120, 'never more than it is worth');
+  // a stack: the bought ones at what they cost, the rest at their worth
+  const five = soldRoomOf(book, { key: 'abc', n: 5 }, 500);
+  assert.deepEqual([five.room, five.book.bk], [50, { abc: [15, 150] }]);
+  const all = soldRoomOf(book, { key: 'abc', n: 30 }, 3000);
+  assert.deepEqual([all.room, all.book.bk], [200 + 1000, undefined]);
+  assert.equal(soldRoomOf(book, { key: 'zzz', n: 3 }, 30).room, 30);
 });

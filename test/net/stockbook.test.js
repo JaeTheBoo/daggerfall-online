@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
-import { stockSourceOk, stockFrameOk, stockKey, stockEntry, stockShown, stockTake, stockAskOf, stockAskOk, STOCK_ASKS_MAX } from '../../src/net/realm/stockBook.js';
+import { stockSourceOk, stockFrameOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, stockAskOf, stockAskOk, STOCK_ASKS_MAX } from '../../src/net/realm/stockBook.js';
 
 const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1, ...more });
 const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, stackCount: n });
@@ -53,4 +53,15 @@ test('stock book: a list gives a piece up once, a stack by its count, and a piec
   const f = stockEntry([arrows(20)]);
   stockTake(f, stockAskOf(arrows(1), 8));
   assert.deepEqual(stockShown(f), [arrows(12)]);
+});
+
+test('stock book: the least a piece costs is its floor, a stack\'s by its count, and a list that cannot give it up names none', () => {
+  const e = stockEntry([sword(), arrows(20), arrows(5)], () => false, (_, i) => [40, 2, 3][i]);
+  assert.deepEqual(
+    [stockFloorOf(e, stockAskOf(sword())), stockFloorOf(e, stockAskOf(arrows(1), 10)), stockFloorOf(e, stockAskOf(arrows(1), 26)), stockFloorOf(e, stockAskOf(sword({ material: 9 })))],
+    [40, 30, -1, -1],
+  );
+  assert.deepEqual([stockAskOk({ ...stockAskOf(sword()), pay: 12 }), stockAskOk({ ...stockAskOf(sword()), pay: 0 }), stockAskOk({ ...stockAskOf(sword()), pay: 1.5 })], [true, false, false]);
+  // a list with no floors costs nothing
+  assert.equal(stockFloorOf(stockEntry([sword()]), stockAskOf(sword())), 0);
 });

@@ -110,7 +110,8 @@ test('stock lists: a shelf holds the server\'s list; a piece bought is the buyer
   entity.goldPieces -= 55;
   entity.items.push(stale);
   await packRead();
-  assert.deepEqual([entity.items.includes(stale), entity.goldPieces], [false, 460]);
+  assert.deepEqual([entity.items.includes(stale), entity.goldPieces], [false, A.home._goldHeld(A.home.held)], 'his purse is the home\'s count: what the first piece cost, and nothing for the one refused');
+  assert.ok(entity.goldPieces <= 460 && entity.goldPieces > 0);
   assert.deepEqual(Object.keys(A.home.held.flags ?? {}), ['item-source']);
 });
 

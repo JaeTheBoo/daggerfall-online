@@ -59,14 +59,16 @@ export const stockKey = (seat, day, s) => `${s.k}|${seat}|${s.i}|${day}`;
 /**
  * A list as the stock keeps it: its pieces as rolled, how many of each are left, which never sell out, and each
  * piece's print or stack kind, by which a take finds it.
- * @param {any[]} items @param {(it: any, i: number) => boolean} [endless]
+ * `floor` is the least one of a piece costs at a counter, 0 where nothing is paid.
+ * @param {any[]} items @param {(it: any, i: number) => boolean} [endless] @param {(it: any, i: number) => number} [floor]
  */
-export function stockEntry(items, endless = () => false) {
+export function stockEntry(items, endless = () => false, floor = () => 0) {
   const list = items.slice(0, STOCK_LIST_MAX);
   return {
     items: list,
     left: list.map(countOf),
     endless: list.map((it, i) => !!endless(it, i)),
+    floors: list.map((it, i) => Math.max(0, Math.floor(Number(floor(it, i)) || 0))),
     prints: list.map((it) => (stacks(it) ? null : printOf(it))),
     kinds: list.map((it) => (stacks(it) ? stackKeyOf(it) : null)),
   };
@@ -95,9 +97,26 @@ export const STOCK_AT_RE = /^(shelf|house):(0|[1-9][0-9]?)$/;
 export const stockAskOk = (a) =>
   record(a) &&
   (a.at === undefined || (typeof a.at === 'string' && STOCK_AT_RE.test(a.at))) &&
+  (a.pay === undefined || whole(a.pay, 1, 1_000_000_000)) &&
   (typeof a.p === 'string'
     ? a.s === undefined && a.n === undefined
     : typeof a.s === 'string' && whole(a.n, 1, 1_000_000));
+
+/**
+ * The least `ask` costs off this list, by its pieces' floors: -1 when the list cannot give it up.
+ * @param {StockEntry} e @param {{ p?: string, s?: string, n?: number }} ask
+ */
+export function stockFloorOf(e, ask) {
+  if (typeof ask.p === 'string') {
+    const i = e.prints.findIndex((p, at) => p === ask.p && e.left[at] > 0);
+    return i < 0 ? -1 : e.floors[i];
+  }
+  const at = e.kinds.flatMap((k, i) => (k === ask.s && e.left[i] > 0 ? [i] : []));
+  const need = ask.n ?? 0;
+  if (!(need > 0) || !at.length) return -1;
+  if (!at.some((i) => e.endless[i]) && at.reduce((n, i) => n + e.left[i], 0) < need) return -1;
+  return Math.max(...at.map((i) => e.floors[i])) * need;
+}
 
 /**
  * Takes `ask` out of the list, or answers false and takes nothing: a single piece that is left, or the whole count

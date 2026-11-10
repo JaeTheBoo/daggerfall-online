@@ -29,7 +29,7 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
-import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, giveVerdict, offerVerdict, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -924,7 +924,10 @@ export class Character {
           const sold = offered.ok && o.sold === 1 ? soldPiece(o, hands, lawfulItem) : null;
           if (!sold || !giveVerdict(book, sold.give).ok) continue;
           book = giveVerdict(book, sold.give).book;
-          soldWorth += itemWorth(sold.worthOf);
+          // a piece bought at a counter fetches no more than the home took for it
+          const room = soldRoomOf(book, sold.give, itemWorth(sold.worthOf));
+          book = room.book;
+          soldWorth += room.room;
         } else {
           const n = Math.min(o.g, Math.max(0, this._goldHeld(h)));
           h.owned.pd = this._paidOut(h) + n;
@@ -948,20 +951,38 @@ export class Character {
       // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js)
       const seat = seatFor(h.owned.rooms ?? [], 'building');
       const wants = seat ? stockAsksOf(m.as ?? [], held, book, this.arrived) : [];
-      const got = wants.length ? ((await askStock(this.env, { id: h.id, seat, take: wants.map((w) => w.ask) }))?.got ?? null) : null;
+      // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
+      const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };
+      const answer = wants.length ? await askStock(this.env, { id: h.id, seat, take: wants.map((w) => w.ask), ...funds }) : null;
+      const got = answer?.got ?? null;
       /** @type {Set<string>} */
       const stocked = new Set();
+      /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
+      const costs = new Map();
+      /** @type {Set<string>} */
+      const short = new Set();
       for (const [n, w] of wants.entries()) {
-        if (!Array.isArray(got) || got[n] !== true) continue;
+        if (!Array.isArray(got)) continue;
+        const cost = Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0;
+        if (got[n] !== true && cost > 0) short.add(w.i);
+        if (got[n] !== true) continue;
+        if (cost > 0) costs.set(w.i, { cost, ...(w.ask.s ? { key: w.ask.s, n: w.ask.n } : {}) });
         const k = w.ask.s;
         if (k) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + (w.ask.n ?? 0) } });
         else stocked.add(w.i);
       }
       // the stock did not answer: where the rules are held its arrivals stand as they are, and are asked again
       const waits = new Set(wants.length && !Array.isArray(got) && !log ? wants.map((w) => w.i) : []);
+      let bought = 0;
       for (const a of m.as ?? []) {
         if (waits.has(a.i)) {
           rs.push({ i: a.i, no: 'wait' });
+          continue;
+        }
+        // the character does not hold the gold the shelf's piece costs: the piece stays on the shelf
+        if (short.has(a.i)) {
+          rs.push({ i: a.i, no: 'gold' });
+          flags = flagsWith(flags, 'item-gold');
           continue;
         }
         const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log });
@@ -972,7 +993,13 @@ export class Character {
           spoke.push(`${a.k} ${said}`);
         }
         if (v.uid) this.arrived.set(v.uid, { ...a.it, uid: v.uid });
-        rs.push({ i: a.i, ...(v.uid ? { uid: v.uid } : {}), ...(v.most !== undefined ? { most: v.most } : {}), ...(v.has ? { has: true } : {}), ...(v.no ? { no: v.no } : {}) });
+        // what the home takes for a shelf's piece, and keeps beside the piece for its resale
+        const due = v.no ? null : (costs.get(a.i) ?? null);
+        if (due) {
+          bought += due.cost;
+          book = boughtNoted(book, due.key ? { key: due.key, n: due.n } : { uid: v.uid }, due.cost);
+        }
+        rs.push({ i: a.i, ...(v.uid ? { uid: v.uid } : {}), ...(v.most !== undefined ? { most: v.most } : {}), ...(v.has ? { has: true } : {}), ...(v.no ? { no: v.no } : {}), ...(due ? { cost: due.cost } : {}) });
       }
       const us = [];
       for (const u of m.us ?? []) {
@@ -988,7 +1015,9 @@ export class Character {
         us.push({ i: u.i, ok: v.ok, ...(v.ok || !mine ? {} : { it: mine }) });
       }
       if (spoke.length) console.log(`gains: ${h.id} ${mode} pieces: ${spoke.join(', ')}`);
-      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0;
+      // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
+      if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
+      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0 || bought > 0;
       this._pieceBookSet(h, book);
       if (offeredGold > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });

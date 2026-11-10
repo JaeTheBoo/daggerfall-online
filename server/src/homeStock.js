@@ -37,10 +37,12 @@ export async function askStock(env, body) {
  * held, and the part of a stack past the home's count. Answers each with its arrival's id.
  * @param {any[]} arrivals @param {{ by: Map<string, any>, counts: Map<string, number> }} held @param {any} book
  * @param {ReadonlyMap<string, any>} arrived
- * @returns {{ i: string, ask: { p?: string, s?: string, n?: number, at?: string } }[]}
+ * @returns {{ i: string, ask: { p?: string, s?: string, n?: number, at?: string, pay?: number } }[]}
  */
 export function stockAsksOf(arrivals, held, book, arrived) {
   const out = [];
+  // what the page says it paid a counter for the arrival
+  const paid = (/** @type {any} */ a) => (Number.isSafeInteger(a.pay) && a.pay > 0 ? { pay: a.pay } : {});
   /** @type {Map<string, number>} what earlier arrivals of this frame already ask of each stack kind */
   const asked = new Map();
   for (const a of arrivals) {
@@ -51,7 +53,7 @@ export function stockAsksOf(arrivals, held, book, arrived) {
       const need = (a.n ?? countOf(a.it)) - most - (asked.get(k) ?? 0);
       if (need <= 0) continue;
       asked.set(k, (asked.get(k) ?? 0) + need);
-      out.push({ i: a.i, ask: stockAskOf(a.it, need) });
+      out.push({ i: a.i, ask: { ...stockAskOf(a.it, need), ...paid(a) } });
       continue;
     }
     const uid = typeof a.it?.uid === 'string' && PIECE_UID_RE.test(a.it.uid) ? a.it.uid : null;
@@ -61,7 +63,7 @@ export function stockAsksOf(arrivals, held, book, arrived) {
     if (uid && !given && (held.by.has(uid) || arrived.has(uid) || known(book?.ar) || known(book?.aw) || known(book?.of))) continue;
     // the shelf the page says it came off, for the stock to look in first
     const at = typeof a.at === 'string' && STOCK_AT_RE.test(a.at) ? { at: a.at } : {};
-    out.push({ i: a.i, ask: { ...stockAskOf(a.it), ...at } });
+    out.push({ i: a.i, ask: { ...stockAskOf(a.it), ...at, ...paid(a) } });
   }
   return out;
 }
