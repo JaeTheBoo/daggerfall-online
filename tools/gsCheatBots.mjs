@@ -132,6 +132,7 @@ export function judgeRun(run, lines) {
   if (Array.isArray(run.bank)) rows.push(bankRowOf(run.bank));
   if (Array.isArray(run.journey)) rows.push(journeyRowOf(run.journey));
   if (Array.isArray(run.station)) rows.push(stationRowOf(run.station));
+  if (Array.isArray(run.gains)) rows.push(gainRowOf(run.gains));
   return rows;
 }
 
@@ -236,6 +237,47 @@ export const journeyRowOf = (tries) =>
  */
 export const stationRowOf = (tries) =>
   triesRowOf('home-station', 'a work with no voucher or said free, and a second refund, refused', tries);
+
+/** The gains row of a beta run: not run where the relay's door is off. @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries */
+export function gainRowOf(tries) {
+  const row = triesRowOf('home-gains', 'an honest gain paid; a forged kind, a gain past its cap and a claim asked twice held', tries);
+  const off = tries.length > 0 && tries.every((t) => t.answer === 'off');
+  return off ? { ...row, pass: true, skipped: true, seen: 'not run: the gain door is off' } : row;
+}
+
+/**
+ * A kept bot's tries at the gain door (src/net/realm/claimBook.js), on its home's socket. A small honest gain must be
+ * paid as asked, with its coin told as a change. A kind nobody listed and a gain past its cap must each be named by
+ * their rule, a claim asked again by its id must pay nothing more, and a frame out of shape must be refused.
+ * @param {{ h: any, name: string, heard: any[] }} o
+ */
+export async function gainTries({ h, name, heard }) {
+  const { randomBytes } = await import('node:crypto');
+  const id = () => randomBytes(8).toString('hex');
+  const ask = async (/** @type {number} */ q, /** @type {any[]} */ cs) => {
+    h.link.send({ t: 'gain', q, cs });
+    for (const end = Date.now() + 15_000; Date.now() < end; await sleep(100)) {
+      const f = heard.find((x) => x.t === 'gained' && x.q === q);
+      if (f || h.link.closed) return f ?? null;
+    }
+    return null;
+  };
+  const said = (/** @type {any} */ f) => (!f ? 'no answer' : f.ok ? JSON.stringify(f.rs) : String(f.why));
+  const honest = id();
+  const first = await ask(1, [{ i: honest, k: 'misc', c: 5 }]);
+  if (first?.ok === false && first.why === 'off') return [{ name, try: 'gains', answer: 'off', pass: true }];
+  const told = heard.some((x) => x.t === 'own' && x.c === 5);
+  const tries = [{ name, try: 'an honest gain of 5', answer: `${said(first)}${told ? '' : ', no change told'}`, pass: first?.rs?.[0]?.c === 5 && !first.rs[0].why && told }];
+  const forged = await ask(2, [{ i: id(), k: 'forged', c: 7 }]);
+  tries.push({ name, try: 'a kind nobody listed', answer: said(forged), pass: forged?.rs?.[0]?.why === 'kind' });
+  const over = await ask(3, [{ i: id(), k: 'misc', c: 60 }]);
+  tries.push({ name, try: 'a gain past its cap', answer: said(over), pass: over?.rs?.[0]?.why === 'cap' });
+  const twice = await ask(4, [{ i: honest, k: 'misc', c: 5 }]);
+  tries.push({ name, try: 'a claim asked twice', answer: said(twice), pass: twice?.rs?.[0]?.again === true && twice.rs[0].c === 0 });
+  const shape = await ask(5, [{ i: id(), k: 'misc', c: -5 }]);
+  tries.push({ name, try: 'a gain below nought', answer: said(shape), pass: shape?.ok === false && shape.why === 'shape' });
+  return tries;
+}
 
 /** A room no record holds: past every home's key. */
 const NO_ROOM = [2 ** 32 - 1, 2 ** 32 - 1];
@@ -350,7 +392,7 @@ async function makeupTries({ io, id, relay, WS, name, prof = null, old = null })
   const { oghmaReadText } = await import('../src/systems/artifactEffects.js');
   const none = (/** @type {string} */ answer) => {
     const no = { name, try: 'home', answer, pass: false };
-    return { makeup: [no], level: [no], skills: [no], bank: [no], journey: [no], station: [no] };
+    return { makeup: [no], level: [no], skills: [no], bank: [no], journey: [no], station: [no], gains: [no] };
   };
   const t = await homeToken(io, id);
   if (!t.ok) return none(`no token (${t.error})`);
@@ -379,6 +421,8 @@ async function makeupTries({ io, id, relay, WS, name, prof = null, old = null })
   /** @type {any[]} */
   let journey = [];
   let station = [];
+  /** @type {any[]} */
+  let gains = [];
   try {
     const save = JSON.parse(h.text);
     delete save.realmCk;
@@ -491,10 +535,11 @@ async function makeupTries({ io, id, relay, WS, name, prof = null, old = null })
     bank = await bankTries({ h, name, was: { ...save, ...(set ?? {}) }, answerTo });
     journey = await journeyTries({ h, name, answerTo });
     if (prof) station = await stationTries({ h, name, id, prof, old, answerTo, n0: 50 });
+    gains = await gainTries({ h, name, heard });
   } finally {
     h.link.close(1000, 'tries');
   }
-  return { makeup: tries, level: levels, skills, bank, journey, station };
+  return { makeup: tries, level: levels, skills, bank, journey, station, gains };
 }
 
 /**
@@ -879,6 +924,8 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
   const journey = [];
   /** @type {{ name: string, try: string, answer: string, pass: boolean }[]} and at a station's fee */
   const station = [];
+  /** @type {any[]} */
+  const gains = [];
   const identity = async (_s, k) => {
     const rec = kept.get(k);
     const name = rec?.name ?? `GsBot${k.toString(36)}x${tag}`;
@@ -909,6 +956,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
       bank.push(...tried.bank);
       journey.push(...tried.journey);
       station.push(...tried.station);
+      gains.push(...tried.gains);
       try {
         const boot = await openHomeBoot({ io, id: rec.realm, relay, WS });
         if (!boot.ok) throw new Error(`no home (${boot.error})`);
@@ -1038,7 +1086,7 @@ async function betaIdentities({ accounts, relay, kit, keep, tag, say }) {
             : null,
       ),
     );
-  return { identity, leave, room, door, makeup, level, skills, read, bank, journey, station };
+  return { identity, leave, room, door, makeup, level, skills, read, bank, journey, station, gains };
 }
 
 async function main(argv) {
@@ -1104,6 +1152,7 @@ async function main(argv) {
           bank: way.bank,
           journey: way.journey,
           station: way.station,
+          gains: way.gains,
         },
         null,
         1,
@@ -1117,6 +1166,7 @@ async function main(argv) {
     say(`the bank: ${bankRowOf(way.bank).seen}`);
     say(`the journey: ${journeyRowOf(way.journey).seen}`);
     say(`the stations: ${stationRowOf(way.station).seen}`);
+    say(`the gains: ${gainRowOf(way.gains).seen}`);
     say(`run written to ${out}; judge it on the box:`);
     say(
       `journalctl -u dfo-beta-gs --since @${Math.floor(run.started / 1000) - 5} --until @${Math.ceil(run.ended / 1000) + 5} -o cat | node tools/gsCheatBots.mjs --judge ${out}`,

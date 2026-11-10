@@ -9,6 +9,7 @@ import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { heldOf } from '../../src/net/realm/heldClock.js';
 import { hourCeiling } from '../../src/net/realm/claimBook.js';
+import { gainTries, gainRowOf } from '../../tools/gsCheatBots.mjs';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 
@@ -176,6 +177,17 @@ test('home gains: the book and the coin come back after a restart, and the page\
   assert.equal(ckd.t, 'ckd', JSON.stringify(ckd));
   assert.equal(JSON.parse(back.held.save).goldPieces, 140);
   assert.equal(back.held.owned.pc, 0);
+});
+
+test('home gains: the bots\' tries pass at a home with the door on or logging, and are not run with it off', async () => {
+  for (const [claims, want] of /** @type {const} */ ([['on', 'pass'], ['log', 'pass'], [null, 'skip']])) {
+    const { ws, home } = await stood(claims);
+    const h = { link: { closed: false, send: (/** @type {any} */ f) => void home.webSocketMessage(ws, JSON.stringify(f)) } };
+    const tries = await gainTries({ h, name: 'bot', heard: ws.frames });
+    const row = gainRowOf(tries);
+    assert.deepEqual([row.pass, row.skipped], [true, want === 'skip'], `${claims}: ${row.seen}`);
+    if (want === 'pass') assert.equal(tries.length, 5);
+  }
 });
 
 test('home gains: the hour holds every gain together, and a frame out of shape or too many a minute is refused', async () => {
