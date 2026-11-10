@@ -2581,6 +2581,10 @@
 !/src/world/rocketEvent.js
 !/src/world/seasonReskin.js
 !/src/world/segment.js
+!/src/world/settle2/
+/src/world/settle2/*
+!/src/world/settle2/settle2DressModels.js
+!/src/world/settle2/settle2Dressing.js
 !/src/world/shipKit.js
 !/src/world/shipRefit.js
 !/src/world/ships/

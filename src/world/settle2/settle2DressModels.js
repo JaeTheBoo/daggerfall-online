@@ -28,9 +28,25 @@ const STONE = [117, 0],
   GLOW = [101, 9],
   FIRE = [101, 5];
 /** Woods by tone (TEXTURE.067, a ship's planking), darkest last. */
-const WOOD = Object.freeze([[67, 0], [67, 1], [67, 2], [67, 3], [67, 4], [67, 5], [67, 6], [67, 7]]);
+const WOOD = Object.freeze([
+  [67, 0],
+  [67, 1],
+  [67, 2],
+  [67, 3],
+  [67, 4],
+  [67, 5],
+  [67, 6],
+  [67, 7],
+]);
 /** Cloth: brown, tan, green, blue, gold and red (TEXTURE.049's hangings). */
-const CLOTH = Object.freeze({ brown: [49, 0], tan: [49, 1], green: [49, 2], blue: [49, 4], gold: [49, 5], red: [49, 6] });
+const CLOTH = Object.freeze({
+  brown: [49, 0],
+  tan: [49, 1],
+  green: [49, 2],
+  blue: [49, 4],
+  gold: [49, 5],
+  red: [49, 6],
+});
 /** Daggerfall's banners (TEXTURE.057): the house shield, the lion, the raven, and the moon and sun. */
 const BANNER = Object.freeze({ shield: [57, 2], lion: [57, 4], raven: [57, 5], moons: [57, 1] });
 /** Paint: TEXTURE.000 and .001 are one palette colour a record (.001's from index 128). */
@@ -76,7 +92,12 @@ const PAINT = Object.freeze({
 });
 /** The parts of a picture a face shows: [left, top, right, bottom], shares of its width and height. The lantern's glass
  *  and the fire pit's flames alone, so no black round them shows. */
-const CROP = Object.freeze({ glass: [0.28, 0.32, 0.72, 0.8], flame: [0.36, 0.5, 0.64, 0.78], whole: [0, 0, 1, 1], round: [0.06, 0.06, 0.94, 0.94] });
+const CROP = Object.freeze({
+  glass: [0.28, 0.32, 0.72, 0.8],
+  flame: [0.36, 0.5, 0.64, 0.78],
+  whole: [0, 0, 1, 1],
+  round: [0.06, 0.06, 0.94, 0.94],
+});
 
 /** A culture's look on its town's own well and stalls: the well's roof (TEXTURE.169's record: thatch, moss, tile,
  *  shingle) and its stalls' cloth (STALL_CLOTH's). */
@@ -120,7 +141,8 @@ const RING12 = quarterTurns([
 /** A unit circle of `sides` (4, 6, 8, 12 or 16) from +x round toward +z; `turned` (4, 6 or 8 sides), half a side on (a
  *  square's sides square to the axes). */
 export function ringOf(sides, turned = false) {
-  if (![4, 6, 8, 12, 16].includes(sides) || (turned && sides > 8)) throw new Error(`settle2: no ring of ${sides} sides`);
+  if (![4, 6, 8, 12, 16].includes(sides) || (turned && sides > 8))
+    throw new Error(`settle2: no ring of ${sides} sides`);
   if (sides === 12 || sides === 6) return RING12.filter((_, k) => k % (12 / sides) === (turned ? 6 / sides : 0));
   const every = 16 / sides;
   return RING16.filter((_, k) => k % every === (turned ? every / 2 : 0));
@@ -145,11 +167,51 @@ function box(builder, tex, x0, y0, z0, x1, y1, z1, topTex = tex) {
       [w / 1.6, 0],
       [0, 0],
     ];
-  builder.quad(tex, point(x1, y0, z0), point(x0, y0, z0), point(x0, y1, z0), point(x1, y1, z0), [0, 0, -1], span(x1 - x0, y1 - y0));
-  builder.quad(tex, point(x0, y0, z1), point(x1, y0, z1), point(x1, y1, z1), point(x0, y1, z1), [0, 0, 1], span(x1 - x0, y1 - y0));
-  builder.quad(tex, point(x1, y0, z1), point(x1, y0, z0), point(x1, y1, z0), point(x1, y1, z1), [1, 0, 0], span(z1 - z0, y1 - y0));
-  builder.quad(tex, point(x0, y0, z0), point(x0, y0, z1), point(x0, y1, z1), point(x0, y1, z0), [-1, 0, 0], span(z1 - z0, y1 - y0));
-  builder.quad(topTex, point(x0, y1, z0), point(x0, y1, z1), point(x1, y1, z1), point(x1, y1, z0), [0, 1, 0], span(x1 - x0, z1 - z0));
+  builder.quad(
+    tex,
+    point(x1, y0, z0),
+    point(x0, y0, z0),
+    point(x0, y1, z0),
+    point(x1, y1, z0),
+    [0, 0, -1],
+    span(x1 - x0, y1 - y0),
+  );
+  builder.quad(
+    tex,
+    point(x0, y0, z1),
+    point(x1, y0, z1),
+    point(x1, y1, z1),
+    point(x0, y1, z1),
+    [0, 0, 1],
+    span(x1 - x0, y1 - y0),
+  );
+  builder.quad(
+    tex,
+    point(x1, y0, z1),
+    point(x1, y0, z0),
+    point(x1, y1, z0),
+    point(x1, y1, z1),
+    [1, 0, 0],
+    span(z1 - z0, y1 - y0),
+  );
+  builder.quad(
+    tex,
+    point(x0, y0, z0),
+    point(x0, y0, z1),
+    point(x0, y1, z1),
+    point(x0, y1, z0),
+    [-1, 0, 0],
+    span(z1 - z0, y1 - y0),
+  );
+  builder.quad(
+    topTex,
+    point(x0, y1, z0),
+    point(x0, y1, z1),
+    point(x1, y1, z1),
+    point(x1, y1, z0),
+    [0, 1, 0],
+    span(x1 - x0, z1 - z0),
+  );
 }
 /** A box about the y axis, `half` either way across and along, from y0 to y1. */
 const block = (builder, tex, half, y0, y1, topTex = tex) => box(builder, tex, -half, y0, -half, half, y1, half, topTex);
@@ -172,18 +234,28 @@ function frustum(builder, tex, [x, y, z], height, bottomRadius, topRadius, sides
       b = ring[(k + 1) % ring.length],
       mid = unit([a[0] + b[0], 0, a[1] + b[1]]);
     const normal = unit([mid[0] * flip, slope * flip, mid[2] * flip]),
-      chord = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])) * Math.max(bottomRadius, topRadius);
+      chord =
+        Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])) * Math.max(bottomRadius, topRadius);
     const crop = options.crop ?? (tex === GLOW ? CROP.glass : null),
       uv = crop
-      ? cropUv(crop)
-      : [
-          [(k * chord) / 1.6, -height / 1.6],
-          [((k + 1) * chord) / 1.6, -height / 1.6],
-          [((k + 1) * chord) / 1.6, 0],
-          [(k * chord) / 1.6, 0],
-        ];
-    builder.quad(tex, at(a, bottomRadius, 0), at(b, bottomRadius, 0), at(b, topRadius, height), at(a, topRadius, height), normal, uv);
-    if (cap && topRadius > 0) builder.tri(cap, [x, y + height, z], at(a, topRadius, height), at(b, topRadius, height), [0, flip, 0]);
+        ? cropUv(crop)
+        : [
+            [(k * chord) / 1.6, -height / 1.6],
+            [((k + 1) * chord) / 1.6, -height / 1.6],
+            [((k + 1) * chord) / 1.6, 0],
+            [(k * chord) / 1.6, 0],
+          ];
+    builder.quad(
+      tex,
+      at(a, bottomRadius, 0),
+      at(b, bottomRadius, 0),
+      at(b, topRadius, height),
+      at(a, topRadius, height),
+      normal,
+      uv,
+    );
+    if (cap && topRadius > 0)
+      builder.tri(cap, [x, y + height, z], at(a, topRadius, height), at(b, topRadius, height), [0, flip, 0]);
   }
 }
 /** A vessel turned on its profile: [up, radius] from its foot, each band its own picture (`bands`, one fewer than the
@@ -192,7 +264,16 @@ function vessel(builder, [x, y, z], profile, bands, mouth, sides = 12) {
   for (let i = 0; i + 1 < profile.length; i++) {
     const [y0, from] = profile[i],
       [y1, to] = profile[i + 1];
-    frustum(builder, bands[Math.min(i, bands.length - 1)], [x, y + y0, z], y1 - y0, from, to, sides, i + 2 === profile.length ? mouth : null);
+    frustum(
+      builder,
+      bands[Math.min(i, bands.length - 1)],
+      [x, y + y0, z],
+      y1 - y0,
+      from,
+      to,
+      sides,
+      i + 2 === profile.length ? mouth : null,
+    );
   }
 }
 /** A flat ring at y between two radii, facing up (or down). */
@@ -201,7 +282,14 @@ function annulus(builder, tex, [x, y, z], outer, inner, sides = 8, up = 1) {
   for (let k = 0; k < ring.length; k++) {
     const a = ring[k],
       b = ring[(k + 1) % ring.length];
-    builder.quad(tex, [x + a[0] * inner, y, z + a[1] * inner], [x + b[0] * inner, y, z + b[1] * inner], [x + b[0] * outer, y, z + b[1] * outer], [x + a[0] * outer, y, z + a[1] * outer], [0, up, 0]);
+    builder.quad(
+      tex,
+      [x + a[0] * inner, y, z + a[1] * inner],
+      [x + b[0] * inner, y, z + b[1] * inner],
+      [x + b[0] * outer, y, z + b[1] * outer],
+      [x + a[0] * outer, y, z + a[1] * outer],
+      [0, up, 0],
+    );
   }
 }
 /** A round of `sides` about `centre` in the plane of `across` and `up` (unit), facing `normal` (and back, `twoSided`), a
@@ -259,12 +347,20 @@ function tube(builder, tex, from, to, fromRadius, toRadius = fromRadius, sides =
       b = ring[(k + 1) % ring.length],
       mid = unit(plus(times(side, a[0] + b[0]), times(over, a[1] + b[1])));
     const normal = unit(plus(mid, times(axis, slope)));
-    builder.quad(tex, at(from, a, fromRadius), at(from, b, fromRadius), at(to, b, toRadius), at(to, a, toRadius), normal, [
-      [0, -length / 1.6],
-      [0.25, -length / 1.6],
-      [0.25, 0],
-      [0, 0],
-    ]);
+    builder.quad(
+      tex,
+      at(from, a, fromRadius),
+      at(from, b, fromRadius),
+      at(to, b, toRadius),
+      at(to, a, toRadius),
+      normal,
+      [
+        [0, -length / 1.6],
+        [0.25, -length / 1.6],
+        [0.25, 0],
+        [0, 0],
+      ],
+    );
     if (cap && toRadius > 0) builder.tri(cap, to, at(to, a, toRadius), at(to, b, toRadius), axis);
   }
 }
@@ -282,12 +378,20 @@ function beam(builder, tex, from, to, halfWide, halfDeep = halfWide, hint = null
     [-1, -1, 1, -1, times(over, -1)],
   ];
   for (const [sideFrom, overFrom, sideTo, overTo, normal] of faces)
-    builder.quad(tex, corner(from, sideFrom, overFrom), corner(from, sideTo, overTo), corner(to, sideTo, overTo), corner(to, sideFrom, overFrom), normal, [
-      [0, -length / 1.6],
-      [0.3, -length / 1.6],
-      [0.3, 0],
-      [0, 0],
-    ]);
+    builder.quad(
+      tex,
+      corner(from, sideFrom, overFrom),
+      corner(from, sideTo, overTo),
+      corner(to, sideTo, overTo),
+      corner(to, sideFrom, overFrom),
+      normal,
+      [
+        [0, -length / 1.6],
+        [0.3, -length / 1.6],
+        [0.3, 0],
+        [0, 0],
+      ],
+    );
   for (const [end, normal] of [
     [to, axis],
     [from, times(axis, -1)],
@@ -310,25 +414,40 @@ function flame(builder, [x, y, z], wide, tall) {
   }
 }
 /** Glowing coals: the fire's crop laid flat in a round at y. */
-const coals = (builder, centre, radius, sides = 8) => disc(builder, FIRE, centre, radius, [1, 0, 0], [0, 0, -1], [0, 1, 0], CROP.flame, sides);
+const coals = (builder, centre, radius, sides = 8) =>
+  disc(builder, FIRE, centre, radius, [1, 0, 0], [0, 0, -1], [0, 1, 0], CROP.flame, sides);
 /** A lantern of iron and lit glass about (x, y, z): its glass `half` across and `tall` high over y, its cap a pyramid. */
 function lantern(builder, [x, y, z], half, tall, frame = PAINT.iron) {
   box(builder, frame, x - half - 0.02, y - 0.06, z - half - 0.02, x + half + 0.02, y, z + half + 0.02);
-  frustum(builder, GLOW, [x, y, z], tall, half * Math.SQRT2, half * Math.SQRT2, 4, null, { turned: true, crop: CROP.glass });
+  frustum(builder, GLOW, [x, y, z], tall, half * Math.SQRT2, half * Math.SQRT2, 4, null, {
+    turned: true,
+    crop: CROP.glass,
+  });
   frustum(builder, frame, [x, y + tall, z], tall * 0.55, (half + 0.04) * Math.SQRT2, 0, 4, null, { turned: true });
 }
 /** A wheel of `radius` about `centre`, its face across `across`: Daggerfall's wheel both ways, its rim a ring. */
 function wheel(builder, centre, radius, across) {
   const normal = unit(cross(across, [0, 1, 0]));
   disc(builder, WHEEL, plus(centre, times(normal, 0.04)), radius, across, [0, 1, 0], normal, CROP.round, 12);
-  disc(builder, WHEEL, plus(centre, times(normal, -0.04)), radius, times(across, -1), [0, 1, 0], times(normal, -1), CROP.round, 12);
+  disc(
+    builder,
+    WHEEL,
+    plus(centre, times(normal, -0.04)),
+    radius,
+    times(across, -1),
+    [0, 1, 0],
+    times(normal, -1),
+    CROP.round,
+    12,
+  );
 }
 /** A barrel on its side or upright: from `from` to `to`, its belly wider than its ends, iron hoops, its heads its lid. */
 function barrel(builder, from, to, radius) {
   const quarter = (k) => plus(from, times(sub(to, from), k));
   tube(builder, WOOD[3], from, quarter(0.5), radius * 0.86, radius, 12, null);
   tube(builder, WOOD[3], to, quarter(0.5), radius * 0.86, radius, 12, null);
-  for (const k of [0.16, 0.84]) tube(builder, PAINT.iron, quarter(k - 0.04), quarter(k + 0.04), radius * 0.95, radius * 0.95, 12, null);
+  for (const k of [0.16, 0.84])
+    tube(builder, PAINT.iron, quarter(k - 0.04), quarter(k + 0.04), radius * 0.95, radius * 0.95, 12, null);
   const axis = unit(sub(to, from)),
     across = unit(cross(axis, Math.abs(axis[1]) > 0.95 ? [0, 0, -1] : [0, 1, 0])),
     up = cross(across, axis);
@@ -344,7 +463,8 @@ function gable(builder, tex, gableTex, x0, x1, z0, z1, eave, ridge) {
   const mid = (x0 + x1) / 2;
   sheet(builder, tex, [x0, eave, z0], [x0, eave, z1], [mid, ridge, z1], [mid, ridge, z0]);
   sheet(builder, tex, [x1, eave, z1], [x1, eave, z0], [mid, ridge, z0], [mid, ridge, z1]);
-  for (const z of [z0, z1]) builder.tri(gableTex, [x0, eave, z], [x1, eave, z], [mid, ridge, z], [0, 0, Math.sign(z - (z0 + z1) / 2) || -1]);
+  for (const z of [z0, z1])
+    builder.tri(gableTex, [x0, eave, z], [x1, eave, z], [mid, ridge, z], [0, 0, Math.sign(z - (z0 + z1) / 2) || -1]);
 }
 /** An eight-rayed star (the Divines', Auri-El's sun) of `radius` about `centre`, facing -z and +z. */
 function star(builder, tex, centre, radius) {
@@ -390,27 +510,105 @@ function tiledFountain(builder, low) {
   annulus(builder, PAINT.teal, [0, 0.6, 0], 2.2, 1.9);
   frustum(builder, PAINT.navy, [0, 0.35, 0], 0.25, 1.9, 1.9, 8, null, { inward: true });
   disc(builder, WATER, [0, 0.35, 0], 1.9, [1, 0, 0], [0, 0, -1], [0, 1, 0], CROP.whole, 8);
-  vessel(builder, [0, 0.35, 0], [[0, 0.26], [1.05, 0.22], [1.3, 0.7]], [STONE, PAINT.teal], WATER);
-  vessel(builder, [0, 1.55, 0], [[0, 0.1], [0.45, 0.07], [0.55, 0.13], [0.65, 0]], [PAINT.gold], null);
+  vessel(
+    builder,
+    [0, 0.35, 0],
+    [
+      [0, 0.26],
+      [1.05, 0.22],
+      [1.3, 0.7],
+    ],
+    [STONE, PAINT.teal],
+    WATER,
+  );
+  vessel(
+    builder,
+    [0, 1.55, 0],
+    [
+      [0, 0.1],
+      [0.45, 0.07],
+      [0.55, 0.13],
+      [0.65, 0],
+    ],
+    [PAINT.gold],
+    null,
+  );
 }
 /** Redguard: a striped market awning on palm-timber poles over a counter of wares. */
 function awning(builder, low) {
-  for (const [x, z, tall] of [[-1.2, -0.8, 2.1], [1.2, -0.8, 2.1], [-1.2, 0.8, 2.6], [1.2, 0.8, 2.6]]) box(builder, WOOD[2], x - 0.05, low, z - 0.05, x + 0.05, tall, z + 0.05);
+  for (const [x, z, tall] of [
+    [-1.2, -0.8, 2.1],
+    [1.2, -0.8, 2.1],
+    [-1.2, 0.8, 2.6],
+    [1.2, 0.8, 2.6],
+  ])
+    box(builder, WOOD[2], x - 0.05, low, z - 0.05, x + 0.05, tall, z + 0.05);
   for (let k = 0; k < 6; k++) {
     const x0 = -1.35 + (k * 2.7) / 6,
       x1 = -1.35 + ((k + 1) * 2.7) / 6;
-    sheet(builder, k % 2 ? PAINT.ochre : CLOTH.red, [x1, 2.1, -0.95], [x0, 2.1, -0.95], [x0, 2.62, 0.9], [x1, 2.62, 0.9]);
-    sheet(builder, k % 2 ? PAINT.ochre : CLOTH.red, [x1, 1.85, -0.95], [x0, 1.85, -0.95], [x0, 2.1, -0.95], [x1, 2.1, -0.95]);
+    sheet(
+      builder,
+      k % 2 ? PAINT.ochre : CLOTH.red,
+      [x1, 2.1, -0.95],
+      [x0, 2.1, -0.95],
+      [x0, 2.62, 0.9],
+      [x1, 2.62, 0.9],
+    );
+    sheet(
+      builder,
+      k % 2 ? PAINT.ochre : CLOTH.red,
+      [x1, 1.85, -0.95],
+      [x0, 1.85, -0.95],
+      [x0, 2.1, -0.95],
+      [x1, 2.1, -0.95],
+    );
   }
   box(builder, PLANK, -1.0, low, -0.35, 1.0, 0.85, 0.3, WOOD[1]);
-  for (const x of [-0.6, 0, 0.55]) vessel(builder, [x, 0.85, -0.05], [[0, 0.08], [0.16, 0.14], [0.32, 0.06], [0.36, 0.08]], [PAINT.terracotta], PAINT.iron, 8);
+  for (const x of [-0.6, 0, 0.55])
+    vessel(
+      builder,
+      [x, 0.85, -0.05],
+      [
+        [0, 0.08],
+        [0.16, 0.14],
+        [0.32, 0.06],
+        [0.36, 0.08],
+      ],
+      [PAINT.terracotta],
+      PAINT.iron,
+      8,
+    );
 }
 /** Redguard: tall water jars, banded blue, on a stone sill. */
 function waterJars(builder, low, variant) {
   box(builder, STONE, -0.7, low, -0.45, 0.7, 0.12, 0.45);
-  const spots = variant % 2 ? [[-0.38, 0.05], [0.38, 0.05]] : [[-0.42, 0.12], [0.4, 0.12], [0, -0.15]];
+  const spots =
+    variant % 2
+      ? [
+          [-0.38, 0.05],
+          [0.38, 0.05],
+        ]
+      : [
+          [-0.42, 0.12],
+          [0.4, 0.12],
+          [0, -0.15],
+        ];
   for (const [x, z] of spots)
-    vessel(builder, [x, 0.12, z], [[0, 0.14], [0.33, 0.27], [0.63, 0.29], [0.73, 0.28], [0.93, 0.18], [1.03, 0.1], [1.1, 0.13]], [PAINT.terracotta, PAINT.terracotta, PAINT.navy, PAINT.terracotta, PAINT.clay, PAINT.terracotta], PAINT.iron);
+    vessel(
+      builder,
+      [x, 0.12, z],
+      [
+        [0, 0.14],
+        [0.33, 0.27],
+        [0.63, 0.29],
+        [0.73, 0.28],
+        [0.93, 0.18],
+        [1.03, 0.1],
+        [1.1, 0.13],
+      ],
+      [PAINT.terracotta, PAINT.terracotta, PAINT.navy, PAINT.terracotta, PAINT.clay, PAINT.terracotta],
+      PAINT.iron,
+    );
 }
 /** Redguard: a date palm in a raised planter, its fronds drooping round its crown. */
 function palm(builder, low) {
@@ -425,9 +623,26 @@ function palm(builder, low) {
       tip = plus(plus(top, times(out, 1.8)), [0, -0.6, 0]);
     const tex = k % 2 ? PAINT.greenDark : PAINT.green;
     sheet(builder, tex, sub(top, side), plus(top, side), plus(mid, times(side, 2)), sub(mid, times(side, 2)));
-    sheet(builder, tex, sub(mid, times(side, 2)), plus(mid, times(side, 2)), plus(tip, times(side, 0.3)), sub(tip, times(side, 0.3)));
+    sheet(
+      builder,
+      tex,
+      sub(mid, times(side, 2)),
+      plus(mid, times(side, 2)),
+      plus(tip, times(side, 0.3)),
+      sub(tip, times(side, 0.3)),
+    );
   });
-  for (const [cos, sin] of ringOf(4, true)) box(builder, PAINT.saffron, top[0] + cos * 0.18 - 0.06, top[1] - 0.45, top[2] + sin * 0.18 - 0.06, top[0] + cos * 0.18 + 0.06, top[1] - 0.15, top[2] + sin * 0.18 + 0.06);
+  for (const [cos, sin] of ringOf(4, true))
+    box(
+      builder,
+      PAINT.saffron,
+      top[0] + cos * 0.18 - 0.06,
+      top[1] - 0.45,
+      top[2] + sin * 0.18 - 0.06,
+      top[0] + cos * 0.18 + 0.06,
+      top[1] - 0.15,
+      top[2] + sin * 0.18 + 0.06,
+    );
 }
 /** Redguard: a brazier's bronze bowl of fire on a sandstone pillar. */
 function brazier(builder, low) {
@@ -449,13 +664,28 @@ function runestone(builder, low) {
 }
 /** Nord: a fire pit ringed with stones, a cauldron hung over it from an iron tripod. */
 function fireCauldron(builder, low) {
-  for (const [cos, sin] of ringOf(8)) box(builder, DARK, cos * 0.75 - 0.17, low, sin * 0.75 - 0.15, cos * 0.75 + 0.17, 0.25, sin * 0.75 + 0.15);
+  for (const [cos, sin] of ringOf(8))
+    box(builder, DARK, cos * 0.75 - 0.17, low, sin * 0.75 - 0.15, cos * 0.75 + 0.17, 0.25, sin * 0.75 + 0.15);
   coals(builder, [0, 0.06, 0], 0.58);
-  for (const [cos, sin] of ringOf(6)) tube(builder, PAINT.barkDark, [cos * 0.5, 0.08, sin * 0.5], [-cos * 0.1, 0.22, -sin * 0.1], 0.06, 0.05, 6);
+  for (const [cos, sin] of ringOf(6))
+    tube(builder, PAINT.barkDark, [cos * 0.5, 0.08, sin * 0.5], [-cos * 0.1, 0.22, -sin * 0.1], 0.06, 0.05, 6);
   flame(builder, [0, 0.1, 0], 0.5, 0.55);
-  for (const [cos, sin] of ringOf(6).filter((_, k) => k % 2 === 0)) tube(builder, PAINT.iron, [cos * 0.85, low, sin * 0.85], [0, 1.75, 0], 0.035, 0.03, 4);
+  for (const [cos, sin] of ringOf(6).filter((_, k) => k % 2 === 0))
+    tube(builder, PAINT.iron, [cos * 0.85, low, sin * 0.85], [0, 1.75, 0], 0.035, 0.03, 4);
   tube(builder, PAINT.iron, [0, 1.75, 0], [0, 1.15, 0], 0.015, 0.015, 4);
-  vessel(builder, [0, 0.72, 0], [[0, 0.16], [0.18, 0.3], [0.4, 0.31], [0.44, 0.27]], [PAINT.iron], PAINT.brown, 12);
+  vessel(
+    builder,
+    [0, 0.72, 0],
+    [
+      [0, 0.16],
+      [0.18, 0.3],
+      [0.4, 0.31],
+      [0.44, 0.27],
+    ],
+    [PAINT.iron],
+    PAINT.brown,
+    12,
+  );
 }
 /** Nord: mead barrels, two on a cradle and one on them. */
 function meadBarrels(builder, low) {
@@ -473,7 +703,13 @@ function woodpile(builder, low) {
       tube(builder, PAINT.bark, [x, y, 0.42], [x, y, -0.42], 0.11, 0.11, 6, null);
       disc(builder, LOG_END, [x, y, -0.42], 0.11, [-1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.round, 6);
     }
-  for (const [x, z, tall] of [[-1.0, -0.45, 1.3], [1.0, -0.45, 1.3], [-1.0, 0.45, 1.6], [1.0, 0.45, 1.6]]) box(builder, WOOD[6], x - 0.06, low, z - 0.06, x + 0.06, tall, z + 0.06);
+  for (const [x, z, tall] of [
+    [-1.0, -0.45, 1.3],
+    [1.0, -0.45, 1.3],
+    [-1.0, 0.45, 1.6],
+    [1.0, 0.45, 1.6],
+  ])
+    box(builder, WOOD[6], x - 0.06, low, z - 0.06, x + 0.06, tall, z + 0.06);
   sheet(builder, SHINGLE, [1.1, 1.3, -0.6], [-1.1, 1.3, -0.6], [-1.1, 1.62, 0.5], [1.1, 1.62, 0.5]);
 }
 /** The colours a Nord shield is painted in, by its variant. */
@@ -495,7 +731,13 @@ function shield(builder, low, variant) {
     const a = ring[k],
       b = ring[(k + 1) % 12],
       tex = k < 6 ? first : second;
-    builder.tri(tex, centre, [a[0] * radius, centre[1] + a[1] * radius, 0], [b[0] * radius, centre[1] + b[1] * radius, 0], [0, 0, -1]);
+    builder.tri(
+      tex,
+      centre,
+      [a[0] * radius, centre[1] + a[1] * radius, 0],
+      [b[0] * radius, centre[1] + b[1] * radius, 0],
+      [0, 0, -1],
+    );
   }
   tube(builder, PAINT.iron, [0, 1.85, 0.04], [0, 1.85, -0.03], radius + 0.03, radius + 0.03, 12, null);
   tube(builder, PAINT.iron, [0, 1.85, 0], [0, 1.85, -0.1], 0.09, 0.03, 8);
@@ -506,9 +748,41 @@ function antlers(builder) {
   box(builder, WOOD[6], -0.25, 1.75, 0.09, 0.25, 2.35, 0.15);
   box(builder, PAINT.bone, -0.1, 1.95, -0.05, 0.1, 2.2, 0.09);
   for (const side of [-1, 1]) {
-    limb(builder, PAINT.bone, [[side * 0.08, 2.2, 0.02], [side * 0.25, 2.45, -0.01], [side * 0.4, 2.75, 0.02], [side * 0.45, 3.0, 0.04]], 0.04, 0.02, 4);
-    limb(builder, PAINT.bone, [[side * 0.25, 2.45, -0.01], [side * 0.15, 2.7, -0.08]], 0.03, 0.015, 4);
-    limb(builder, PAINT.bone, [[side * 0.4, 2.75, 0.02], [side * 0.3, 2.95, -0.08]], 0.025, 0.012, 4);
+    limb(
+      builder,
+      PAINT.bone,
+      [
+        [side * 0.08, 2.2, 0.02],
+        [side * 0.25, 2.45, -0.01],
+        [side * 0.4, 2.75, 0.02],
+        [side * 0.45, 3.0, 0.04],
+      ],
+      0.04,
+      0.02,
+      4,
+    );
+    limb(
+      builder,
+      PAINT.bone,
+      [
+        [side * 0.25, 2.45, -0.01],
+        [side * 0.15, 2.7, -0.08],
+      ],
+      0.03,
+      0.015,
+      4,
+    );
+    limb(
+      builder,
+      PAINT.bone,
+      [
+        [side * 0.4, 2.75, 0.02],
+        [side * 0.3, 2.95, -0.08],
+      ],
+      0.025,
+      0.012,
+      4,
+    );
   }
 }
 /** Nord: a heavy timber post with an iron lantern hung from its arm toward the street. */
@@ -525,20 +799,53 @@ function tribunalShrine(builder, low) {
   frustum(builder, DARK, [0, low, 0], 0.3 - low, 1.2, 1.15, 6, DARK);
   frustum(builder, DARK, [0, 0.3, 0], 0.25, 0.9, 0.88, 6, STONE);
   const marks = [PAINT.gold, PAINT.teal, PAINT.blue];
-  ringOf(6).filter((_, k) => k % 2 === 1).forEach(([cos, sin], k) => {
-    beam(builder, STONE, [cos * 0.62, 0.55, sin * 0.62], [cos * 0.42, 2.45, sin * 0.42], 0.24, 0.06, [cos, 0, sin]);
-    frustum(builder, PAINT.gold, [cos * 0.42, 2.45, sin * 0.42], 0.3, 0.12, 0, 4, null);
-    const face = [-cos, 0, -sin];
-    panel(builder, marks[k], [cos * 0.45, 1.5, sin * 0.45], [-sin * 0.12, 0, cos * 0.12], [cos * -0.02, 0.4, sin * -0.02], face);
-  });
-  vessel(builder, [0, 0.55, 0], [[0, 0.06], [0.45, 0.05], [0.55, 0.25], [0.7, 0.28]], [PAINT.iron, PAINT.gold, PAINT.gold], null, 8);
+  ringOf(6)
+    .filter((_, k) => k % 2 === 1)
+    .forEach(([cos, sin], k) => {
+      beam(builder, STONE, [cos * 0.62, 0.55, sin * 0.62], [cos * 0.42, 2.45, sin * 0.42], 0.24, 0.06, [cos, 0, sin]);
+      frustum(builder, PAINT.gold, [cos * 0.42, 2.45, sin * 0.42], 0.3, 0.12, 0, 4, null);
+      const face = [-cos, 0, -sin];
+      panel(
+        builder,
+        marks[k],
+        [cos * 0.45, 1.5, sin * 0.45],
+        [-sin * 0.12, 0, cos * 0.12],
+        [cos * -0.02, 0.4, sin * -0.02],
+        face,
+      );
+    });
+  vessel(
+    builder,
+    [0, 0.55, 0],
+    [
+      [0, 0.06],
+      [0.45, 0.05],
+      [0.55, 0.25],
+      [0.7, 0.28],
+    ],
+    [PAINT.iron, PAINT.gold, PAINT.gold],
+    null,
+    8,
+  );
   coals(builder, [0, 1.22, 0], 0.26);
   flame(builder, [0, 1.22, 0], 0.3, 0.4);
 }
 /** Dunmer: a Velothi paper lantern hung from a curved post. */
 function paperLantern(builder, low) {
   box(builder, DARK, -0.18, low, 0.12, 0.18, 0.25, 0.48);
-  limb(builder, PAINT.barkDark, [[0, 0.25, 0.3], [0, 2.4, 0.3], [0, 2.8, 0.1], [0, 2.85, -0.27]], 0.08, 0.05, 6);
+  limb(
+    builder,
+    PAINT.barkDark,
+    [
+      [0, 0.25, 0.3],
+      [0, 2.4, 0.3],
+      [0, 2.8, 0.1],
+      [0, 2.85, -0.27],
+    ],
+    0.08,
+    0.05,
+    6,
+  );
   tube(builder, PAINT.black, [0, 2.85, -0.27], [0, 2.5, -0.27], 0.012, 0.012, 4);
   frustum(builder, PAINT.black, [0, 2.44, -0.27], 0.06, 0.12, 0.08, 8, PAINT.black);
   frustum(builder, GLOW, [0, 2.08, -0.27], 0.18, 0.13, 0.21, 8, null, { crop: CROP.glass });
@@ -560,11 +867,27 @@ function ancestorWard(builder, low) {
   panel(builder, PAINT.black, [0, 1.25, -0.152], [-0.17, 0, 0], [0, 0.25, 0], [0, 0, -1]);
   flame(builder, [0, 1.02, -0.18], 0.1, 0.22);
   box(builder, PAINT.gold, -0.32, 1.78, -0.17, 0.32, 1.86, 0.17);
-  vessel(builder, [0, 1.9, 0], [[0, 0.09], [0.15, 0.17], [0.3, 0.12], [0.36, 0.14]], [PAINT.ash], PAINT.black, 8);
+  vessel(
+    builder,
+    [0, 1.9, 0],
+    [
+      [0, 0.09],
+      [0.15, 0.17],
+      [0.3, 0.12],
+      [0.36, 0.14],
+    ],
+    [PAINT.ash],
+    PAINT.black,
+    8,
+  );
 }
 /** Dunmer: woven baskets heaped with saltrice. */
 function saltriceBaskets(builder, low) {
-  for (const [x, z, tall] of [[-0.38, 0.12, 0.5], [0.38, 0.12, 0.42], [0, -0.14, 0.36]]) {
+  for (const [x, z, tall] of [
+    [-0.38, 0.12, 0.5],
+    [0.38, 0.12, 0.42],
+    [0, -0.14, 0.36],
+  ]) {
     frustum(builder, WICKER, [x, low, z], tall - low, 0.22, 0.3, 12, null);
     frustum(builder, PAINT.pale, [x, tall - 0.02, z], 0.12, 0.29, 0.06, 12, PAINT.pale);
   }
@@ -581,33 +904,105 @@ function netchRack(builder, low) {
 function yffreShrine(builder, low) {
   box(builder, DARK, -0.5, low, -0.5, 0.5, 0.6, 0.5, MOSS);
   for (const [cos, sin] of ringOf(4, true))
-    limb(builder, PAINT.bark, [[cos * 1.15, low, sin * 1.15], [cos * 1.05, 0.4, sin * 1.05], [cos * 0.95, 1.3, sin * 0.95], [cos * 0.55, 2.25, sin * 0.55], [0, 2.65, 0]], 0.17, 0.08, 6);
-  vessel(builder, [0, 2.45, 0], [[0, 0.3], [0.25, 0.85], [0.5, 0.75], [0.7, 0.3], [0.78, 0]], [PAINT.leaf, PAINT.greenDark, PAINT.leaf], null, 8);
+    limb(
+      builder,
+      PAINT.bark,
+      [
+        [cos * 1.15, low, sin * 1.15],
+        [cos * 1.05, 0.4, sin * 1.05],
+        [cos * 0.95, 1.3, sin * 0.95],
+        [cos * 0.55, 2.25, sin * 0.55],
+        [0, 2.65, 0],
+      ],
+      0.17,
+      0.08,
+      6,
+    );
+  vessel(
+    builder,
+    [0, 2.45, 0],
+    [
+      [0, 0.3],
+      [0.25, 0.85],
+      [0.5, 0.75],
+      [0.7, 0.3],
+      [0.78, 0],
+    ],
+    [PAINT.leaf, PAINT.greenDark, PAINT.leaf],
+    null,
+    8,
+  );
   frustum(builder, PAINT.sprout, [0, 0.6, 0], 0.18, 0, 0.12, 4, null);
   frustum(builder, PAINT.sprout, [0, 0.78, 0], 0.18, 0.12, 0, 4, null);
 }
 /** Bosmer: a totem of bone and hide, a skull on its top. */
 function boneTotem(builder, low) {
   frustum(builder, DARK, [0, low, 0], 0.35 - low, 0.45, 0.3, 8, DARK);
-  for (let k = 0; k < 7; k++) frustum(builder, PAINT.bone, [0, 0.35 + k * 0.38, 0], 0.38, k % 2 ? 0.09 : 0.12, k % 2 ? 0.12 : 0.09, 6, null);
+  for (let k = 0; k < 7; k++)
+    frustum(builder, PAINT.bone, [0, 0.35 + k * 0.38, 0], 0.38, k % 2 ? 0.09 : 0.12, k % 2 ? 0.12 : 0.09, 6, null);
   beam(builder, PAINT.bone, [-0.45, 2.2, 0], [0.45, 2.2, 0], 0.04);
   beam(builder, PAINT.bone, [0, 1.65, -0.38], [0, 1.65, 0.38], 0.035);
-  for (const x of [-0.42, 0.42]) sheet(builder, PAINT.hide, [x - 0.07, 1.55, 0], [x + 0.07, 1.55, 0], [x + 0.06, 2.18, 0], [x - 0.06, 2.18, 0]);
+  for (const x of [-0.42, 0.42])
+    sheet(builder, PAINT.hide, [x - 0.07, 1.55, 0], [x + 0.07, 1.55, 0], [x + 0.06, 2.18, 0], [x - 0.06, 2.18, 0]);
   box(builder, PAINT.bone, -0.12, 3.01, -0.14, 0.12, 3.24, 0.12);
-  for (const x of [-0.06, 0.06]) panel(builder, PAINT.black, [x, 3.15, -0.142], [-0.03, 0, 0], [0, 0.03, 0], [0, 0, -1]);
-  for (const side of [-1, 1]) limb(builder, PAINT.bone, [[side * 0.1, 3.18, 0], [side * 0.3, 3.3, 0.04], [side * 0.35, 3.5, 0.02]], 0.035, 0.015, 4);
+  for (const x of [-0.06, 0.06])
+    panel(builder, PAINT.black, [x, 3.15, -0.142], [-0.03, 0, 0], [0, 0.03, 0], [0, 0, -1]);
+  for (const side of [-1, 1])
+    limb(
+      builder,
+      PAINT.bone,
+      [
+        [side * 0.1, 3.18, 0],
+        [side * 0.3, 3.3, 0.04],
+        [side * 0.35, 3.5, 0.02],
+      ],
+      0.035,
+      0.015,
+      4,
+    );
 }
 /** Bosmer: a lantern of amber resin hung from a bone crook. */
 function resinLantern(builder, low) {
   frustum(builder, DARK, [0, low, 0.3], 0.2 - low, 0.2, 0.16, 6, DARK);
-  limb(builder, PAINT.bone, [[0, 0.2, 0.3], [0, 1.4, 0.3], [0, 2.5, 0.27], [0, 2.8, 0.05], [0, 2.75, -0.3]], 0.07, 0.04, 6);
+  limb(
+    builder,
+    PAINT.bone,
+    [
+      [0, 0.2, 0.3],
+      [0, 1.4, 0.3],
+      [0, 2.5, 0.27],
+      [0, 2.8, 0.05],
+      [0, 2.75, -0.3],
+    ],
+    0.07,
+    0.04,
+    6,
+  );
   tube(builder, PAINT.hide, [0, 2.75, -0.3], [0, 2.42, -0.3], 0.01, 0.01, 4);
-  vessel(builder, [0, 2.02, -0.3], [[0, 0.05], [0.12, 0.17], [0.28, 0.17], [0.4, 0.05]], [GLOW], PAINT.bone, 8);
+  vessel(
+    builder,
+    [0, 2.02, -0.3],
+    [
+      [0, 0.05],
+      [0.12, 0.17],
+      [0.28, 0.17],
+      [0.4, 0.05],
+    ],
+    [GLOW],
+    PAINT.bone,
+    8,
+  );
   frustum(builder, PAINT.bone, [0, 2.34, -0.3], 0.1, 0.09, 0.03, 8, PAINT.bone);
 }
 /** Bosmer: a hunter's stall of meat, hide and bone ware under a hide awning on bone poles - the Meat Mandate. */
 function huntStall(builder, low) {
-  for (const [x, z, tall] of [[-1.1, -0.7, 2.0], [1.1, -0.7, 2.0], [-1.1, 0.7, 2.4], [1.1, 0.7, 2.4]]) frustum(builder, PAINT.bone, [x, low, z], tall - low, 0.06, 0.045, 6);
+  for (const [x, z, tall] of [
+    [-1.1, -0.7, 2.0],
+    [1.1, -0.7, 2.0],
+    [-1.1, 0.7, 2.4],
+    [1.1, 0.7, 2.4],
+  ])
+    frustum(builder, PAINT.bone, [x, low, z], tall - low, 0.06, 0.045, 6);
   sheet(builder, PAINT.hide, [1.25, 2.0, -0.85], [-1.25, 2.0, -0.85], [-1.25, 2.42, 0.82], [1.25, 2.42, 0.82]);
   box(builder, DARK, -0.95, low, -0.3, 0.95, 0.75, 0.3, PAINT.leather);
   beam(builder, PAINT.bone, [-1.1, 1.85, -0.7], [1.1, 1.85, -0.7], 0.03);
@@ -626,24 +1021,92 @@ function hideRack(builder, low) {
   for (let k = 0; k < 12; k++) {
     const a = ring[k],
       b = ring[(k + 1) % 12];
-    tube(builder, PAINT.bone, plus(centre, [a[0] * radius, a[1] * radius, 0]), plus(centre, [b[0] * radius, b[1] * radius, 0]), 0.03, 0.03, 4, null);
+    tube(
+      builder,
+      PAINT.bone,
+      plus(centre, [a[0] * radius, a[1] * radius, 0]),
+      plus(centre, [b[0] * radius, b[1] * radius, 0]),
+      0.03,
+      0.03,
+      4,
+      null,
+    );
   }
   disc(builder, PAINT.hide, centre, radius * 0.9, [1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.whole, 12, true);
 }
 /** Bosmer: squat clay jars of rotmeth, their mouths tied with hide. */
 function rotmethJars(builder, low) {
   box(builder, DARK, -0.6, low, -0.4, 0.6, 0.08, 0.4);
-  for (const [x, z] of [[-0.3, 0.1], [0.32, 0.12], [0, -0.2]])
-    vessel(builder, [x, 0.08, z], [[0, 0.16], [0.2, 0.3], [0.42, 0.27], [0.52, 0.14], [0.6, 0.17]], [PAINT.clay, PAINT.clay, PAINT.clay, PAINT.hide], PAINT.hide);
+  for (const [x, z] of [
+    [-0.3, 0.1],
+    [0.32, 0.12],
+    [0, -0.2],
+  ])
+    vessel(
+      builder,
+      [x, 0.08, z],
+      [
+        [0, 0.16],
+        [0.2, 0.3],
+        [0.42, 0.27],
+        [0.52, 0.14],
+        [0.6, 0.17],
+      ],
+      [PAINT.clay, PAINT.clay, PAINT.clay, PAINT.hide],
+      PAINT.hide,
+    );
 }
 /** Argonian: a Hist sapling in a ring of standing stones, amber sap on its bark. */
 function histShrine(builder, low) {
-  for (const [cos, sin] of ringOf(6)) box(builder, DARK, cos * 1.35 - 0.18, low, sin * 1.35 - 0.14, cos * 1.35 + 0.18, 0.75, sin * 1.35 + 0.14, MOSS);
+  for (const [cos, sin] of ringOf(6))
+    box(builder, DARK, cos * 1.35 - 0.18, low, sin * 1.35 - 0.14, cos * 1.35 + 0.18, 0.75, sin * 1.35 + 0.14, MOSS);
   frustum(builder, SOIL, [0, low, 0], 0.3 - low, 1.0, 0.65, 8, SOIL);
-  limb(builder, PAINT.barkDark, [[0, 0.2, 0], [0.18, 1.3, 0.05], [-0.12, 2.3, -0.05], [0.05, 2.75, 0]], 0.28, 0.16, 8);
-  for (const [cos, sin] of ringOf(4)) limb(builder, PAINT.barkDark, [[cos * 0.1, 0.6, sin * 0.1], [cos * 0.5, 0.3, sin * 0.5], [cos * 0.75, 0.25, sin * 0.75]], 0.1, 0.05, 6);
-  vessel(builder, [0, 2.45, 0], [[0, 0.35], [0.18, 1.35], [0.38, 1.25], [0.6, 0.45], [0.66, 0]], [PAINT.sprout, PAINT.leaf, PAINT.sprout, PAINT.leaf], null, 8);
-  for (const [x, y, z] of [[0.24, 1.0, -0.12], [-0.18, 1.7, -0.1], [0.1, 1.4, 0.24]]) box(builder, PAINT.amber, x - 0.05, y - 0.07, z - 0.05, x + 0.05, y + 0.07, z + 0.05);
+  limb(
+    builder,
+    PAINT.barkDark,
+    [
+      [0, 0.2, 0],
+      [0.18, 1.3, 0.05],
+      [-0.12, 2.3, -0.05],
+      [0.05, 2.75, 0],
+    ],
+    0.28,
+    0.16,
+    8,
+  );
+  for (const [cos, sin] of ringOf(4))
+    limb(
+      builder,
+      PAINT.barkDark,
+      [
+        [cos * 0.1, 0.6, sin * 0.1],
+        [cos * 0.5, 0.3, sin * 0.5],
+        [cos * 0.75, 0.25, sin * 0.75],
+      ],
+      0.1,
+      0.05,
+      6,
+    );
+  vessel(
+    builder,
+    [0, 2.45, 0],
+    [
+      [0, 0.35],
+      [0.18, 1.35],
+      [0.38, 1.25],
+      [0.6, 0.45],
+      [0.66, 0],
+    ],
+    [PAINT.sprout, PAINT.leaf, PAINT.sprout, PAINT.leaf],
+    null,
+    8,
+  );
+  for (const [x, y, z] of [
+    [0.24, 1.0, -0.12],
+    [-0.18, 1.7, -0.1],
+    [0.1, 1.4, 0.24],
+  ])
+    box(builder, PAINT.amber, x - 0.05, y - 0.07, z - 0.05, x + 0.05, y + 0.07, z + 0.05);
 }
 /** Argonian: fish hung to dry from an A-framed rack. */
 function fishRack(builder, low) {
@@ -660,7 +1123,10 @@ function fishRack(builder, low) {
 }
 /** Argonian: reed creels with lids, and a flat tray with the day's catch. */
 function reedBaskets(builder, low) {
-  for (const [x, z] of [[-0.38, 0.12], [0.12, 0.18]]) {
+  for (const [x, z] of [
+    [-0.38, 0.12],
+    [0.12, 0.18],
+  ]) {
     frustum(builder, WICKER, [x, low, z], 0.72 - low, 0.2, 0.24, 12, null);
     frustum(builder, STRAW, [x, 0.72, z], 0.16, 0.26, 0.02, 12, null);
   }
@@ -671,9 +1137,23 @@ function reedBaskets(builder, low) {
 function eelTraps(builder, low) {
   for (const x of [-0.7, 0.7])
     for (const z of [-1, 1]) tube(builder, WOOD[7], [x, low, z * 0.4], [x, 0.55, -z * 0.05], 0.035, 0.03, 4);
-  for (const [z, y] of [[-0.22, 0.75], [0.22, 0.75], [0, 1.12]]) {
+  for (const [z, y] of [
+    [-0.22, 0.75],
+    [0.22, 0.75],
+    [0, 1.12],
+  ]) {
     tube(builder, WICKER, [-1.0, y, z], [0.95, y, z], 0.2, 0.06, 8, null);
-    for (const x of [-0.6, 0, 0.55]) tube(builder, PAINT.barkDark, [x - 0.03, y, z], [x + 0.03, y, z], 0.2 - ((x + 1.0) / 1.95) * 0.14 + 0.01, 0.2 - ((x + 1.0) / 1.95) * 0.14 + 0.01, 8, null);
+    for (const x of [-0.6, 0, 0.55])
+      tube(
+        builder,
+        PAINT.barkDark,
+        [x - 0.03, y, z],
+        [x + 0.03, y, z],
+        0.2 - ((x + 1.0) / 1.95) * 0.14 + 0.01,
+        0.2 - ((x + 1.0) / 1.95) * 0.14 + 0.01,
+        8,
+        null,
+      );
   }
 }
 /** Argonian: a carved post of painted glyph blocks, a fire bowl on its head. */
@@ -684,7 +1164,15 @@ function carvedPost(builder, low) {
     const y = 0.2 + k * 0.48,
       half = k % 2 ? 0.17 : 0.2;
     block(builder, paint[k], half, y, y + 0.46);
-    for (const [cos, sin] of ringOf(4)) panel(builder, PAINT.black, [cos * (half + 0.003), y + 0.23, sin * (half + 0.003)], [-sin * half * 0.45, 0, cos * half * 0.45], [0, 0.1, 0], [cos, 0, sin]);
+    for (const [cos, sin] of ringOf(4))
+      panel(
+        builder,
+        PAINT.black,
+        [cos * (half + 0.003), y + 0.23, sin * (half + 0.003)],
+        [-sin * half * 0.45, 0, cos * half * 0.45],
+        [0, 0.1, 0],
+        [cos, 0, sin],
+      );
   }
   frustum(builder, DARK, [0, 2.6, 0], 0.22, 0.12, 0.3, 8, null);
   coals(builder, [0, 2.8, 0], 0.28);
@@ -737,7 +1225,13 @@ function heraldicBanner(builder, low, variant) {
 }
 /** Breton: a flower box on legs before a cottage, its blooms of every colour. */
 function flowerBox(builder, low) {
-  for (const [x, z] of [[-0.55, -0.2], [0.55, -0.2], [-0.55, 0.2], [0.55, 0.2]]) box(builder, PLANK, x - 0.04, low, z - 0.04, x + 0.04, 0.45, z + 0.04);
+  for (const [x, z] of [
+    [-0.55, -0.2],
+    [0.55, -0.2],
+    [-0.55, 0.2],
+    [0.55, 0.2],
+  ])
+    box(builder, PLANK, x - 0.04, low, z - 0.04, x + 0.04, 0.45, z + 0.04);
   box(builder, WOOD[1], -0.6, 0.45, -0.25, 0.6, 0.75, 0.25, SOIL);
   box(builder, PAINT.green, -0.55, 0.75, -0.2, 0.55, 0.9, 0.2, PAINT.leaf);
   const blooms = [PAINT.scarlet, PAINT.ochre, PAINT.rose, PAINT.white, PAINT.purple];
@@ -783,7 +1277,12 @@ function reflectingPool(builder, low) {
   box(builder, MARBLE, -2.6, low, -1.0, -2.3, 0.35, 1.0);
   box(builder, MARBLE, 2.3, low, -1.0, 2.6, 0.35, 1.0);
   box(builder, PAINT.navy, -2.3, low, -1.0, 2.3, 0.22, 1.0, WATER);
-  for (const [x, z] of [[-2.45, -1.15], [2.45, -1.15], [-2.45, 1.15], [2.45, 1.15]]) {
+  for (const [x, z] of [
+    [-2.45, -1.15],
+    [2.45, -1.15],
+    [-2.45, 1.15],
+    [2.45, 1.15],
+  ]) {
     box(builder, MARBLE, x - 0.15, 0.35, z - 0.15, x + 0.15, 0.8, z + 0.15);
     frustum(builder, PAINT.crystal, [x, 0.8, z], 0.2, 0, 0.12, 4, null);
     frustum(builder, PAINT.frost, [x, 1.0, z], 0.25, 0.12, 0, 4, null);
@@ -794,7 +1293,8 @@ function crystalPylon(builder, low) {
   block(builder, MARBLE, 0.3, low, 0.3);
   shaft(builder, MARBLE, 0.3, 3.2, 0.17, 0.09, null);
   for (const y of [0.9, 2.6]) shaft(builder, PAINT.gold, y, y + 0.08, 0.16, 0.15, null);
-  for (const [cos, sin] of ringOf(4)) beam(builder, PAINT.gold, [cos * 0.08, 3.2, sin * 0.08], [cos * 0.16, 3.42, sin * 0.16], 0.015);
+  for (const [cos, sin] of ringOf(4))
+    beam(builder, PAINT.gold, [cos * 0.08, 3.2, sin * 0.08], [cos * 0.16, 3.42, sin * 0.16], 0.015);
   frustum(builder, PAINT.crystal, [0, 3.2, 0], 0.3, 0, 0.14, 4, null);
   frustum(builder, PAINT.frost, [0, 3.5, 0], 0.32, 0.14, 0, 4, null);
 }
@@ -806,7 +1306,19 @@ function marbleStatue(builder, low) {
   frustum(builder, PAINT.white, [0, 1.15, 0], 1.25, 0.34, 0.19, 8, null);
   frustum(builder, PAINT.white, [0, 2.4, 0], 0.35, 0.19, 0.22, 8, null);
   box(builder, PAINT.white, -0.28, 2.62, -0.13, 0.28, 2.82, 0.13);
-  vessel(builder, [0, 2.82, 0], [[0, 0.07], [0.05, 0.1], [0.18, 0.11], [0.3, 0.06]], [PAINT.white], PAINT.white, 8);
+  vessel(
+    builder,
+    [0, 2.82, 0],
+    [
+      [0, 0.07],
+      [0.05, 0.1],
+      [0.18, 0.11],
+      [0.3, 0.06],
+    ],
+    [PAINT.white],
+    PAINT.white,
+    8,
+  );
   beam(builder, PAINT.white, [-0.27, 2.74, 0], [-0.33, 2.15, -0.05], 0.06);
   beam(builder, PAINT.white, [0.27, 2.74, 0], [0.38, 2.3, -0.14], 0.06);
   tube(builder, PAINT.gold, [0.4, 1.15, -0.18], [0.4, 3.35, -0.18], 0.025, 0.025, 6);
@@ -819,7 +1331,8 @@ function goldBanner(builder, low) {
   frustum(builder, PAINT.gold, [0, 4.3, 0.05], 0.3, 0.07, 0, 4, null);
   beam(builder, PAINT.gold, [-0.46, 4.0, 0], [0.46, 4.0, 0], 0.03);
   panel(builder, PAINT.white, [0, 3.0, -0.04], [-0.4, 0, 0], [0, 0.95, 0], [0, 0, -1], CROP.whole, true);
-  for (const x of [-0.37, 0.37]) panel(builder, PAINT.gold, [x, 3.0, -0.05], [-0.03, 0, 0], [0, 0.95, 0], [0, 0, -1], CROP.whole, true);
+  for (const x of [-0.37, 0.37])
+    panel(builder, PAINT.gold, [x, 3.0, -0.05], [-0.03, 0, 0], [0, 0.95, 0], [0, 0, -1], CROP.whole, true);
   pennant(builder, PAINT.gold, [-0.4, 2.05, -0.04], [0.4, 2.05, -0.04], [0, 1.75, -0.04]);
   star(builder, PAINT.gold, [0, 3.2, -0.06], 0.26);
 }
@@ -827,8 +1340,25 @@ function goldBanner(builder, low) {
 function topiary(builder, low) {
   frustum(builder, MARBLE, [0, low, 0], 0.6 - low, 0.38, 0.48, 8, SOIL);
   tube(builder, PAINT.bark, [0, 0.6, 0], [0, 1.9, 0], 0.04, 0.04, 6);
-  for (const [y, radius, tex] of [[0.62, 0.42, PAINT.leaf], [1.32, 0.3, PAINT.greenDark], [1.82, 0.2, PAINT.leaf]])
-    vessel(builder, [0, y, 0], [[0, radius * 0.4], [radius * 0.5, radius], [radius * 1.2, radius], [radius * 1.6, radius * 0.4], [radius * 1.7, 0.01]], [tex], tex, 8);
+  for (const [y, radius, tex] of [
+    [0.62, 0.42, PAINT.leaf],
+    [1.32, 0.3, PAINT.greenDark],
+    [1.82, 0.2, PAINT.leaf],
+  ])
+    vessel(
+      builder,
+      [0, y, 0],
+      [
+        [0, radius * 0.4],
+        [radius * 0.5, radius],
+        [radius * 1.2, radius],
+        [radius * 1.6, radius * 0.4],
+        [radius * 1.7, 0.01],
+      ],
+      [tex],
+      tex,
+      8,
+    );
 }
 /** Altmer: a marble bench, its ends gilt. */
 function marbleBench(builder, low) {
@@ -843,7 +1373,17 @@ function moonShrine(builder, low) {
   gable(builder, STONE, STONE, -0.55, 0.55, -0.12, 0.12, 2.2, 2.6);
   disc(builder, PAINT.rose, [-0.12, 1.65, -0.14], 0.32, [-1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.whole, 12);
   disc(builder, PAINT.moon, [0.25, 2.0, -0.15], 0.18, [-1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.whole, 12);
-  vessel(builder, [0, 0.3, -0.27], [[0, 0.08], [0.08, 0.13]], [PAINT.gold], PAINT.white, 8);
+  vessel(
+    builder,
+    [0, 0.3, -0.27],
+    [
+      [0, 0.08],
+      [0.08, 0.13],
+    ],
+    [PAINT.gold],
+    PAINT.white,
+    8,
+  );
   frustum(builder, PAINT.white, [0, 0.38, -0.27], 0.08, 0.11, 0.02, 8, null);
   for (const x of [-0.42, 0.42]) {
     box(builder, PAINT.white, x - 0.03, 0.3, -0.31, x + 0.03, 0.42, -0.25);
@@ -865,7 +1405,13 @@ function carpetLine(builder, low, variant) {
 }
 /** Khajiit: a spice table, heaps of saffron, pepper and white moon sugar in clay bowls under a striped shade. */
 function spiceStall(builder, low) {
-  for (const [x, z] of [[-0.8, -0.45], [0.8, -0.45], [-0.8, 0.45], [0.8, 0.45]]) box(builder, PLANK, x - 0.04, low, z - 0.04, x + 0.04, 0.6, z + 0.04);
+  for (const [x, z] of [
+    [-0.8, -0.45],
+    [0.8, -0.45],
+    [-0.8, 0.45],
+    [0.8, 0.45],
+  ])
+    box(builder, PLANK, x - 0.04, low, z - 0.04, x + 0.04, 0.6, z + 0.04);
   box(builder, CLOTH.red, -0.88, 0.55, -0.55, 0.88, 0.62, 0.55);
   const heaps = [PAINT.saffron, PAINT.scarlet, PAINT.white, PAINT.ochre, PAINT.sprout, PAINT.white];
   heaps.forEach((tex, k) => {
@@ -875,7 +1421,15 @@ function spiceStall(builder, low) {
     frustum(builder, tex, [x, 0.7, z], 0.16, 0.16, 0.02, 8, null);
   });
   tube(builder, WOOD[5], [0, low, 0.5], [0, 2.3, 0.5], 0.04, 0.035, 6);
-  for (let k = 0; k < 4; k++) sheet(builder, k % 2 ? CLOTH.gold : CLOTH.red, [-0.9 + k * 0.45, 2.1, -0.6], [-0.45 + k * 0.45, 2.1, -0.6], [-0.45 + k * 0.45, 2.3, 0.6], [-0.9 + k * 0.45, 2.3, 0.6]);
+  for (let k = 0; k < 4; k++)
+    sheet(
+      builder,
+      k % 2 ? CLOTH.gold : CLOTH.red,
+      [-0.9 + k * 0.45, 2.1, -0.6],
+      [-0.45 + k * 0.45, 2.1, -0.6],
+      [-0.45 + k * 0.45, 2.3, 0.6],
+      [-0.9 + k * 0.45, 2.3, 0.6],
+    );
 }
 /** Khajiit: a caravan's covered wagon, its hood of striped canvas. */
 function caravanWagon(builder, low) {
@@ -912,7 +1466,8 @@ function lanternString(builder, low) {
     [0.75, 2.66],
     [1.5, 2.88],
   ];
-  for (let k = 0; k + 1 < sag.length; k++) tube(builder, PAINT.hide, [sag[k][0], sag[k][1], 0], [sag[k + 1][0], sag[k + 1][1], 0], 0.01, 0.01, 4, null);
+  for (let k = 0; k + 1 < sag.length; k++)
+    tube(builder, PAINT.hide, [sag[k][0], sag[k][1], 0], [sag[k + 1][0], sag[k + 1][1], 0], 0.01, 0.01, 4, null);
   const dyes = [GLOW, PAINT.scarlet, GLOW, PAINT.teal, GLOW];
   for (let k = 0; k < 5; k++) {
     const x = -1.0 + k * 0.5,
@@ -945,14 +1500,78 @@ function dragonStatue(builder, low) {
   beam(builder, bronze, [0, 3.25, -0.35], [0, 3.3, -0.85], 0.12, 0.1);
   beam(builder, dark, [0, 3.14, -0.4], [0, 3.12, -0.8], 0.09, 0.03);
   for (const side of [-1, 1]) {
-    limb(builder, dark, [[side * 0.06, 3.38, -0.38], [side * 0.14, 3.55, -0.18], [side * 0.18, 3.62, 0.0]], 0.035, 0.012, 4);
+    limb(
+      builder,
+      dark,
+      [
+        [side * 0.06, 3.38, -0.38],
+        [side * 0.14, 3.55, -0.18],
+        [side * 0.18, 3.62, 0.0],
+      ],
+      0.035,
+      0.012,
+      4,
+    );
     box(builder, PAINT.gold, side * 0.1 - 0.025, 3.3, -0.66, side * 0.1 + 0.025, 3.35, -0.61);
-    limb(builder, bronze, [[side * 0.18, 2.45, -0.05], [side * 0.55, 2.95, 0.2], [side * 1.0, 3.3, 0.45]], 0.05, 0.025, 6);
-    sheet(builder, dark, [side * 0.18, 2.45, -0.05], [side * 1.0, 3.3, 0.45], [side * 0.95, 2.35, 0.65], [side * 0.25, 2.05, 0.3]);
-    limb(builder, bronze, [[side * 0.22, 1.8, 0.45], [side * 0.3, 1.55, 0.2], [side * 0.3, 1.5, 0.05]], 0.08, 0.05, 6);
-    limb(builder, bronze, [[side * 0.2, 2.35, -0.12], [side * 0.26, 2.2, -0.42], [side * 0.24, 2.3, -0.55]], 0.06, 0.035, 6);
+    limb(
+      builder,
+      bronze,
+      [
+        [side * 0.18, 2.45, -0.05],
+        [side * 0.55, 2.95, 0.2],
+        [side * 1.0, 3.3, 0.45],
+      ],
+      0.05,
+      0.025,
+      6,
+    );
+    sheet(
+      builder,
+      dark,
+      [side * 0.18, 2.45, -0.05],
+      [side * 1.0, 3.3, 0.45],
+      [side * 0.95, 2.35, 0.65],
+      [side * 0.25, 2.05, 0.3],
+    );
+    limb(
+      builder,
+      bronze,
+      [
+        [side * 0.22, 1.8, 0.45],
+        [side * 0.3, 1.55, 0.2],
+        [side * 0.3, 1.5, 0.05],
+      ],
+      0.08,
+      0.05,
+      6,
+    );
+    limb(
+      builder,
+      bronze,
+      [
+        [side * 0.2, 2.35, -0.12],
+        [side * 0.26, 2.2, -0.42],
+        [side * 0.24, 2.3, -0.55],
+      ],
+      0.06,
+      0.035,
+      6,
+    );
   }
-  limb(builder, bronze, [[0, 1.6, 0.6], [0.5, 1.56, 0.85], [0.85, 1.56, 0.45], [0.75, 1.56, -0.2], [0.45, 1.56, -0.55]], 0.14, 0.03, 6);
+  limb(
+    builder,
+    bronze,
+    [
+      [0, 1.6, 0.6],
+      [0.5, 1.56, 0.85],
+      [0.85, 1.56, 0.45],
+      [0.75, 1.56, -0.2],
+      [0.45, 1.56, -0.55],
+    ],
+    0.14,
+    0.03,
+    6,
+  );
 }
 /** Imperial: the Empire's banner, crimson and gold, its dragon device gilt. */
 function imperialBanner(builder, low) {
@@ -961,10 +1580,12 @@ function imperialBanner(builder, low) {
   frustum(builder, PAINT.gold, [0, 4.2, 0.05], 0.22, 0.08, 0, 6, null);
   beam(builder, PAINT.gold, [-0.47, 3.95, 0], [0.47, 3.95, 0], 0.03);
   panel(builder, PAINT.crimson, [0, 3.1, -0.04], [-0.42, 0, 0], [0, 0.82, 0], [0, 0, -1], CROP.whole, true);
-  for (const x of [-0.39, 0.39]) panel(builder, PAINT.gold, [x, 3.1, -0.05], [-0.03, 0, 0], [0, 0.82, 0], [0, 0, -1], CROP.whole, true);
+  for (const x of [-0.39, 0.39])
+    panel(builder, PAINT.gold, [x, 3.1, -0.05], [-0.03, 0, 0], [0, 0.82, 0], [0, 0, -1], CROP.whole, true);
   pennant(builder, PAINT.crimson, [-0.42, 2.28, -0.04], [0, 2.28, -0.04], [-0.21, 1.95, -0.04]);
   pennant(builder, PAINT.crimson, [0, 2.28, -0.04], [0.42, 2.28, -0.04], [0.21, 1.95, -0.04]);
-  for (const side of [-1, 1]) pennant(builder, PAINT.gold, [0, 3.0, -0.06], [side * 0.28, 3.45, -0.06], [side * 0.12, 2.9, -0.06]);
+  for (const side of [-1, 1])
+    pennant(builder, PAINT.gold, [0, 3.0, -0.06], [side * 0.28, 3.45, -0.06], [side * 0.12, 2.9, -0.06]);
   frustum(builder, PAINT.gold, [0, 2.65, -0.06], 0.3, 0.08, 0.08, 4, null);
 }
 /** Imperial: a two-tiered marble fountain in a round basin. */
@@ -973,8 +1594,30 @@ function imperialFountain(builder, low) {
   annulus(builder, MARBLE, [0, 0.55, 0], 2.1, 1.85, 16);
   frustum(builder, MARBLE, [0, 0.4, 0], 0.15, 1.85, 1.85, 16, null, { inward: true });
   disc(builder, WATER, [0, 0.4, 0], 1.85, [1, 0, 0], [0, 0, -1], [0, 1, 0], CROP.whole, 16);
-  vessel(builder, [0, 0.4, 0], [[0, 0.3], [0.8, 0.25], [1.05, 0.85]], [MARBLE], WATER, 16);
-  vessel(builder, [0, 1.45, 0], [[0, 0.15], [0.55, 0.13], [0.7, 0.45]], [MARBLE], WATER, 12);
+  vessel(
+    builder,
+    [0, 0.4, 0],
+    [
+      [0, 0.3],
+      [0.8, 0.25],
+      [1.05, 0.85],
+    ],
+    [MARBLE],
+    WATER,
+    16,
+  );
+  vessel(
+    builder,
+    [0, 1.45, 0],
+    [
+      [0, 0.15],
+      [0.55, 0.13],
+      [0.7, 0.45],
+    ],
+    [MARBLE],
+    WATER,
+    12,
+  );
   frustum(builder, PAINT.gold, [0, 2.15, 0], 0.35, 0.08, 0, 8, null);
 }
 /** Imperial: a milestone, its band cut with the miles to the Imperial City. */
@@ -991,17 +1634,40 @@ function legionStandard(builder, low) {
   beam(builder, PAINT.gold, [-0.42, 3.0, 0.02], [0.42, 3.0, 0.02], 0.025);
   panel(builder, PAINT.crimson, [0, 2.6, -0.02], [-0.37, 0, 0], [0, 0.38, 0], [0, 0, -1], CROP.whole, true);
   panel(builder, PAINT.gold, [0, 2.18, -0.02], [-0.37, 0, 0], [0, 0.05, 0], [0, 0, -1], CROP.whole, true);
-  for (const y of [1.6, 1.9]) disc(builder, PAINT.gold, [0, y, -0.0], 0.1, [-1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.whole, 8, true);
+  for (const y of [1.6, 1.9])
+    disc(builder, PAINT.gold, [0, y, -0.0], 0.1, [-1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.whole, 8, true);
   disc(builder, PAINT.gold, [0, 3.55, 0.05], 0.12, [-1, 0, 0], [0, 1, 0], [0, 0, -1], CROP.whole, 8, true);
-  for (const side of [-1, 1]) pennant(builder, PAINT.gold, [0, 3.55, 0.04], [side * 0.36, 3.85, 0.04], [side * 0.16, 3.42, 0.04]);
+  for (const side of [-1, 1])
+    pennant(builder, PAINT.gold, [0, 3.55, 0.04], [side * 0.36, 3.85, 0.04], [side * 0.16, 3.42, 0.04]);
 }
 /** Imperial: amphorae of Colovian wine stood in a wooden rack. */
 function amphorae(builder, low) {
   for (const z of [-0.3, 0.3]) beam(builder, PLANK, [-0.68, 0.38, z], [0.68, 0.38, z], 0.04);
-  for (const [x, z] of [[-0.66, -0.3], [0.66, -0.3], [-0.66, 0.3], [0.66, 0.3]]) box(builder, PLANK, x - 0.04, low, z - 0.04, x + 0.04, 0.42, z + 0.04);
+  for (const [x, z] of [
+    [-0.66, -0.3],
+    [0.66, -0.3],
+    [-0.66, 0.3],
+    [0.66, 0.3],
+  ])
+    box(builder, PLANK, x - 0.04, low, z - 0.04, x + 0.04, 0.42, z + 0.04);
   for (const x of [-0.42, 0, 0.42]) {
-    vessel(builder, [x, 0.05, 0], [[0, 0.02], [0.3, 0.17], [0.6, 0.21], [0.9, 0.15], [1.1, 0.07], [1.16, 0.09]], [PAINT.terracotta, PAINT.terracotta, PAINT.clay, PAINT.terracotta, PAINT.terracotta], PAINT.iron, 8);
-    for (const side of [-1, 1]) beam(builder, PAINT.terracotta, [x + side * 0.07, 1.08, 0], [x + side * 0.15, 0.92, 0], 0.015);
+    vessel(
+      builder,
+      [x, 0.05, 0],
+      [
+        [0, 0.02],
+        [0.3, 0.17],
+        [0.6, 0.21],
+        [0.9, 0.15],
+        [1.1, 0.07],
+        [1.16, 0.09],
+      ],
+      [PAINT.terracotta, PAINT.terracotta, PAINT.clay, PAINT.terracotta, PAINT.terracotta],
+      PAINT.iron,
+      8,
+    );
+    for (const side of [-1, 1])
+      beam(builder, PAINT.terracotta, [x + side * 0.07, 1.08, 0], [x + side * 0.15, 0.92, 0], 0.015);
   }
 }
 /** Imperial: a fluted column of a street lamp, its iron lantern on top. */
@@ -1092,7 +1758,16 @@ export function dressShapeOf(code) {
   const index = code & 127,
     kind = DRESS_KINDS[index];
   if (!kind) return null;
-  return { kind: 'dress', dress: kind.key, index, size: kind.size, tall: kind.tall, hung: kind.hung, foot: ((code >> 7) & 31) * DRESS_STEP_M, variant: (code >> 12) & (DRESS_VARIANTS - 1) };
+  return {
+    kind: 'dress',
+    dress: kind.key,
+    index,
+    size: kind.size,
+    tall: kind.tall,
+    hung: kind.hung,
+    foot: ((code >> 7) & 31) * DRESS_STEP_M,
+    variant: (code >> 12) & (DRESS_VARIANTS - 1),
+  };
 }
 /** A prop's model (dfMeshToModel's shape, metres) from its shape. @param {{ index: number, foot: number, variant: number }} shape */
 export function dressModel(shape) {
