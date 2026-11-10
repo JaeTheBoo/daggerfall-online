@@ -11,17 +11,17 @@
   {
     "name": "WODPEAKS-massifs-when-off",
     "file": "src/world/worldOfDaggerfall/worldOfDaggerfall.js",
-    "old": "      if (!this.mountains) break; // WOD-PEAKS: no spires stood, none for the route to go round\n      if (!WOD_MOUNTAIN_PREFAB.test(s.prefab[i] ?? '')) continue;",
+    "old": "      if (!this.mountains) break; // WOD-PEAKS: no massifs stood, none for the route to go round\n      if (!WOD_MOUNTAIN_PREFAB.test(s.prefab[i] ?? '')) continue;",
     "new": "      if (!WOD_MOUNTAIN_PREFAB.test(s.prefab[i] ?? '')) continue;",
     "tests": [
       "test/world/worldOfDaggerfall/ow_wod.test.js"
     ]
   },
   {
-    "name": "WODPEAKS-switch-on",
+    "name": "WODPEAKS-switch-off",
     "file": "src/systems/modSettings.js",
-    "old": "      Mountains: Object.freeze({\n        default: false,",
-    "new": "      Mountains: Object.freeze({\n        default: true,",
+    "old": "      Mountains: Object.freeze({\n        default: true,",
+    "new": "      Mountains: Object.freeze({\n        default: false,",
     "tests": [
       "test/systems/wod1_vendor.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "WODPEAKS-room-leaves-it",
     "file": "src/systems/online/onlineLane.js",
-    "old": "  'world-of-daggerfall': Object.freeze({ Enabled: true, Mountains: false }), // WOD-PEAKS: and its spires the room's too - they level the ground and stand rock",
-    "new": "  'world-of-daggerfall': Object.freeze({ Enabled: true }), // WOD-PEAKS: and its spires the room's too - they level the ground and stand rock",
+    "old": "  'world-of-daggerfall': Object.freeze({ Enabled: true, Mountains: true }), // WOD-PEAKS: and its massifs the room's too, on as everywhere - they level the ground and stand rock",
+    "new": "  'world-of-daggerfall': Object.freeze({ Enabled: true }), // WOD-PEAKS: and its massifs the room's too, on as everywhere - they level the ground and stand rock",
     "tests": [
       "test/systems/wod1_vendor.test.js",
       "test/systems/modsonline.test.js",

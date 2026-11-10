@@ -157,7 +157,7 @@ test('STAR-CLEAR THE SWEEP: a star come builds again the pixel whose rock reache
   assert.deepEqual(sweep.step(gate, built), [near], 'the star gone: the rock it cost comes back');
 });
 
-/** World of Daggerfall's shipped lists in the room's order (17 first, then ascending) and its prefabs - online's Mountains off. */
+/** World of Daggerfall's shipped lists in the room's order (17 first, then ascending) and its prefabs - the room's, Mountains on. */
 function wodLists() {
   const V = join(ROOT, 'vendor/world-of-daggerfall');
   const rb = (n) => new Uint8Array(readFileSync(join(ROOT, 'vendor/roads-hazelnut', n)));
@@ -167,7 +167,7 @@ function wodLists() {
   const session = new LocationSession();
   const regions = readdirSync(join(V, 'Locations')).map((f) => [parseInt(f, 10), f]).sort((a, b) => (a[0] === 17 ? -1 : b[0] === 17 ? 1 : a[0] - b[0]));
   for (const [r, f] of regions) session.appendRegion(r, decodeRegionPack(new Uint8Array(readFileSync(join(V, 'Locations', f)))));
-  const getPrefab = (n) => (/^WOD_Mountain_/.test(n ?? '') ? null : prefabs.get(n) ?? null);
+  const getPrefab = (n) => prefabs.get(n) ?? null;
   return { net, session, getPrefab, paths: (a, b) => pathsDataPoint(net, a, b) };
 }
 

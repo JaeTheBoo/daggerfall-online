@@ -32,6 +32,8 @@ import { setTamrielFit, tamrielFit } from '../tamriel/tamrielFrame.js';
 import { dropGroundCache } from '../tamriel/tamrielGround.js';
 import { gen2Install, gen2Shipped } from '../gen2/gen2Ground.js';   // The published regions, on both threads
 import { generatePixelTerrain, restrideGrid } from './terrainGen.js';   // PERF-EXT26: and the promotion's grid, on either thread
+import { createLandforms } from '../landforms.js';   // a pixel's ground on this thread (groundKernel)
+import { HEIGHTMAP_DIMENSION, sampleKernel } from './terrainSampler.js';
 import { buildRoadsFromSettlements } from '../roadsProducer.js';   // AUDIT ROADS F2
 import { packArenaRoads, mergeArenaRoads, arenaRoadsLayer, setArenaRoads as installArenaRoads } from '../arenaRoads.js';   // TESA4/TESA14: the roads past the Bay
 import { midRingSide, farFieldSide } from './midRingGrid.js';   // MID-RING / FAR-FIELD: a ground's bands
@@ -234,6 +236,15 @@ export class TerrainGenClient {
 
   /** ROADS 7: the network for whoever draws it - null until built. */
   roads() { return this._roads; }
+
+  /** A pixel's ground as its build stands it before a place moves it -
+   *  generatePixelTerrain's kernel on this thread, shaped (`landform`) by the network, the sites and the climates its
+   *  builds read. A massif's foot reads its neighbours' through it.
+   *  @param {number} px @param {number} py @param {boolean} [landform] */
+  groundKernel(px, py, landform = false) {
+    const shaped = landform ? createLandforms({ woods: this._woods, roads: this._roads ?? null, sites: this._sites, beyond: this._beyond, climates: this._climates }) : null;
+    return sampleKernel(this._woods, px, py, HEIGHTMAP_DIMENSION, true, shaped);
+  }
 
   /** ROADS 22: a ready-made network (his) - kept here for the map and
    *  the fallback, a copy posted to the worker. No build anywhere. */

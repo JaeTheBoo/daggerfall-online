@@ -53,7 +53,7 @@ export const WOD_VENDOR = 'world-of-daggerfall';
 /** The mod's switch, read where the world mounts (the loader is built
  *  once per world, as DFU builds it once per run). */
 export const wodOn = () => !!modSetting(WOD_VENDOR, 'Enabled');
-/** WOD-PEAKS: the mod's Mountains layouts - the faceted spires - stood at all (modSettings.js `Mountains`, off). Read with
+/** WOD-PEAKS: the mod's Mountains layouts - each one massif (wodMassif.js) - stood at all (modSettings.js `Mountains`, on). Read with
  *  the switch, once a world. */
 export const wodMountainsOn = () => !!modSetting(WOD_VENDOR, 'Mountains');
 
@@ -196,7 +196,7 @@ export class WodWorld {
   ) {
     this.sources = sources;
     this.online = online;
-    this.mountains = !!mountains; // WOD-PEAKS: the Mountains layouts stood (off by default - the landforms' rounded peaks stand instead)
+    this.mountains = !!mountains; // WOD-PEAKS: the Mountains layouts stood, each one massif (openWodWorld reads the switch, on by default)
     this.warn = warn;
     this.session = new LocationSession();
     /** name -> LocationPrefab, or null for a file that failed to read */
@@ -397,7 +397,7 @@ export class WodWorld {
       return this._mountains.table;
     const table = new Uint8Array(WOD_MAP_W * WOD_MAP_H);
     for (let i = 0; i < s.count; i++) {
-      if (!this.mountains) break; // WOD-PEAKS: no spires stood, none for the route to go round
+      if (!this.mountains) break; // WOD-PEAKS: no massifs stood, none for the route to go round
       if (!WOD_MOUNTAIN_PREFAB.test(s.prefab[i] ?? '')) continue;
       const x = s.worldX[i],
         y = s.worldY[i];
@@ -424,6 +424,9 @@ export class WodWorld {
             normalMatrix: objectNormalMatrix(obj.rot, obj.scale),
             objectID: obj.objectID,
             pick: i, // PROF2: the pick it came from
+            pos,
+            rot: obj.rot,
+            scale: obj.scale, // a Mountains piece is read as it was laid, for its massif's outline (wodMassif.js)
           });
           continue;
         }

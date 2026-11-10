@@ -294,7 +294,7 @@ test('OW-TOWN-RING: the host rings every location on the way (the build\'s own t
   assert.match(t, /: leg\.at \? spotRect\(leg\.at\) :/, 'each leg with its own point is aimed at that point');
 });
 
-test('WOD-PEAKS: with the Mountains switch off (the default) a Mountains instance is no prefab - its pick stands nothing and levels nothing; on, it stands as the mod has it; a flip is a new world', async () => {
+test('WOD-PEAKS: with the Mountains switch off a Mountains instance is no prefab - its pick stands nothing and levels nothing; on (the default), it stands as the mod has it; a flip is a new world', async () => {
   const prefabs = new Map([['WOD_Mountain_01r1', { width: 4, height: 4, obj: [] }], ['WOD_Rocks_Large_00', { width: 4, height: 4, obj: [] }]]);
   const asked = [];
   const mk = (mountains) => {
@@ -314,7 +314,7 @@ test('WOD-PEAKS: with the Mountains switch off (the default) a Mountains instanc
   assert.deepEqual(asked, [[false, false, true], [true, true, true]], 'off: the spires are no prefab, the rock fields stand; on: both');
   assert.match(src, /export function openWodWorld\(\{ online = false, sources = browserWodSources, mountains = wodMountainsOn\(\) \} = \{\}\) \{\n\s*if \(!_world \|\| _world\.online !== online \|\| _world\.mountains !== !!mountains\)/, 'the world is built for the switch it was opened with');
   const lane = readFileSync(new URL('../../../src/systems/online/onlineLane.js', import.meta.url), 'utf8');
-  assert.match(lane, /'world-of-daggerfall': Object\.freeze\(\{ Enabled: true, Mountains: false \}\)/, 'online the room\'s - off');
+  assert.match(lane, /'world-of-daggerfall': Object\.freeze\(\{ Enabled: true, Mountains: true \}\)/, 'online the room\'s - on, as everywhere');
 });
 
 test('ROCK-SEAT: a rock field\'s piece set into the ground but hanging over ground that falls away under it is lowered until its foot is WOD_ROCK_SEAT_M under the lowest ground beneath it - one already in the ground, or resting on another\'s crown, keeps the mod\'s height, and none is raised', async () => {

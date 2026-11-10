@@ -103,7 +103,7 @@ import { makeCityGate } from '../world/city/cityGate.js';
 import { markRemapLaw, remapAsked, remapLawOf, remapSubMeshes, reskinRemap } from '../world/texRemap.js';
 import { MobilePerson, PERSON_MOVE_SPEED, walkerRace } from '../characters/mobile/mobilePerson.js';
 import { folkOfLocation, folkKeyOf } from '../characters/provinceFolk.js';   // PROVINCE-FOLK; REGION-NAMES: whose people
-import { multiply, trs } from '../world/mat4.js';
+import { identity, multiply, trs } from '../world/mat4.js';
 import { naturePicture, junglePicture } from '../world/naturePicture.js';
 import { onFloatingFrame } from '../player/collider.js';
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
@@ -126,6 +126,7 @@ import { windfallResponse } from '../systems/windfall.js';
 import { colliderBlocked, dryGround, witchesDressingBreathing } from '../world/witchesDecor.js';   // WITCH1: the Witches' Festival's dressing and its Wyrd Sisters
 import { wodRockUvs } from '../world/worldOfDaggerfall/wodRockUv.js';
 import { WodSpawner } from '../world/worldOfDaggerfall/wodSpawner.js';
+import { gatherMassifPiece, isWodMassifPrefab, standWodMassifs } from './wodMassifHost.js';   // a Mountains layout stands as one massif
 import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: a pixel's statics built round a body already standing are withheld until it is clear
 import { standBridges } from '../world/road/bridgeModels.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
 import { meetsTown } from './townMeetsHost.js';   // ACROSS-EDGE: the towns a pixel's ground meets
@@ -1029,6 +1030,7 @@ export function createPixelBuild(host) {
       // GATE-AGREE: the picks whose objects stand - a pick a clearing withholds levelled the ground above and stands nothing
       const stood = wodPicks.filter((_, i) => !wodHeld[i]);
       const place = wod.placements(stood, wodAverages.filter((_, i) => !wodHeld[i]));
+      const massifs = new Map();   // each Mountains pick's pieces, its massif's outline (scenes/wodMassifHost.js)
       const rockPick = (i) => WOD_ROCK_SITES.includes(stood[i]?.name);   // PROF2's rock sites; ROCK-SUNK: and the sites whose 60610 is a boulder
       const _roadsNow = terrainGen.roads();   // ROADS-CLEAR: null until the network lands - the roads sweep rebuilds this pixel then
       let _wodOffRoad = 0, _wodOffGate = wodPicks.length - stood.length;
@@ -1038,6 +1040,12 @@ export function createPixelBuild(host) {
         const gpu = await getGpuMesh(m.modelId);
         if (!gpu) continue;   // a model ARCH3D does not carry stands empty in DFU (no mesh, no collider)
         const cpu = wodRockUvs(cpuModels.get(m.modelId), m.matrix, m.modelId);   // FB1001-WODROCK (Mac: "Retexture them to be as detailed as possible"): a piece stretched 4x or more draws its planes unfolded at its pebble's own texel density (world/worldOfDaggerfall/wodRockUv.js) - new UVs only, its positions and indices the model's own arrays; a camp or a house is the same object
+        if (isWodMassifPrefab(stood[m.pick]?.prefabName)) {   // a Mountains pick's pieces drawn as one massif, below - the roads and a breach's clearing ask each piece as before
+          const why = gatherMassifPiece(massifs, m, cpuModels.get(m.modelId), archAabb, (pieceBox) => boxNearPath(_roadsNow, px, py, pieceBox[0] * UNITS_PER_METRE, pieceBox[2] * UNITS_PER_METRE, pieceBox[3] * UNITS_PER_METRE, pieceBox[5] * UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR), (pieceBox) => boxNearGate(gateClear, px, py, pieceBox[0], pieceBox[2], pieceBox[3], pieceBox[5]));
+          if (why === 'road') _wodOffRoad++;
+          else if (why === 'gate') { gateLedger.refused = true; _wodOffGate++; }
+          continue;
+        }
         const box = transformedAabb(archAabb(m.modelId, cpu.positions), m.matrix);
         // WOD-BUSH (2026-10-01, Mac: "World of daggerfall bush props float above the ground in bandit camps"): the
         // layouts' shrub stands on the DRAWN ground. The mod stands every object on the site's average plus the
@@ -1070,6 +1078,16 @@ export function createPixelBuild(host) {
         late.add(key, cpu.positions, cpu.indices, m.matrix, { translation: wodBucket });   // CreateDaggerfallMeshGameObject's MeshCollider - ROCK-CLEAR: through the gate
         await breather.breathe();
       }
+      await standWodMassifs(massifs, {
+        px, py, stood, averages: wodAverages.filter((_, i) => !wodHeld[i]), samples, climate, climateAt: (x, y) => maps.getClimateIndex(x, y), snowLane: !!snowCover?.on,
+        epoch: `${terrainGen.groundEpoch}:${terrainGen.roads() ? 1 : 0}:${landform ? 1 : 0}`, kernelAt: (x, y) => terrainGen.groundKernel(x, y, !!landform),
+        getGpuMesh, breathe: () => breather.breathe(),
+      }, {
+        remap: (massifMesh) => remapSubMeshes(massifMesh.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase),   // its rock the climate's ground set, in its season (DFU's ApplyClimate)
+        draw: (massifMesh, box, id) => models.push({ gpu: massifMesh, local: identity(), _box: box, _order: id }),
+        solid: (solidForm) => late.add(key, solidForm.positions, solidForm.indices, identity(), { translation: wodBucket }),
+        grow: unionBox, reach: (box) => gateLedger.reach.push(box[0], box[2], box[3], box[5], 0), rocks: (boxes) => pixelRocks.push(...boxes),
+      });
       for (const f of place.flats) {
         if (pointNearPath(_roadsNow, px, py, f.base[0] * UNITS_PER_METRE, f.base[2] * UNITS_PER_METRE, WOD_PIECE_ROAD_CLEAR)) { _wodOffRoad++; continue; }   // ROADS-CLEAR: and a flat on one
         // VERGE1: and under clear roadsides, nor one whose picture reaches the road - its half width (its own scale on

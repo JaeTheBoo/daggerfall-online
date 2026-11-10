@@ -1,0 +1,182 @@
+[
+  {
+    "name": "WODMASSIF-no-width-cap",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "  const capM = Math.min(dials.top, widthM * dials.widthShare);",
+    "new": "  const capM = dials.top;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-no-soft-cap",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "  if (!(share > 0.9)) return height;",
+    "new": "  if (!(share > 9)) return height;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-lost-object-kept",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "    if (hugePiece(matrix)) continue;",
+    "new": "    void hugePiece;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-buried-piece-kept",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      if (w[i * 3 + 1] < base) continue;",
+    "new": "      if (w[i * 3 + 1] < base - 1e9) continue;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-foot-not-sunk",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "    if (field >= 0) return -dials.sink * smooth(0, dials.sinkRun, field); // past the outline the foot eases under the ground",
+    "new": "    if (field >= 0) return 0;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-no-skirt",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "    faces.push(into + SK1, from + SK1, from + SK2, into + SK1, from + SK2, into + SK2);",
+    "new": "    (void into, from);",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-unstitched-edge",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "    if (two(i, j - 1, i + half, j - 1)) loop.push(id(i + half, j));",
+    "new": "    void two;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-not-the-same-twice",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "  const seed = job.seed | 0;",
+    "new": "  const seed = (job.seed | 0) + Math.floor(Math.random() * 1e6);",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-collision-past-its-tolerance",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "    if (acc > budget.tol) break;",
+    "new": "    if (acc > 1e9) break;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-steep-faces-from-above",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "    if (faceY < WOD_MASSIF_TOP_FACE) {",
+    "new": "    if (faceY < 0.2) {",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-snow-everywhere",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      ) >= 0.5;",
+    "new": "      ) >= 0;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-ground-south-for-north",
+    "file": "src/world/worldOfDaggerfall/wodMassifStand.js",
+    "old": "    if (!kernel) kernels.set(k, (kernel = kernelAt(px + dx, py - dz)));",
+    "new": "    if (!kernel) kernels.set(k, (kernel = kernelAt(px + dx, py + dz)));",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-kept-on-moved-ground",
+    "file": "src/world/worldOfDaggerfall/wodMassifStand.js",
+    "old": "  if (kept && kept.groundKey !== groundKey) {",
+    "new": "  if (kept && false) {",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-piece-on-the-road",
+    "file": "src/scenes/wodMassifHost.js",
+    "old": "  if (nearRoad(box)) return 'road';",
+    "new": "  if (nearRoad(box) && false) return 'road';",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-far-form-near",
+    "file": "src/render/renderer.js",
+    "old": "    return x * x + y * y + z * z > twin.d2 && twin.mesh?.vao ? twin.mesh : mesh;",
+    "new": "    return x * x + y * y + z * z < twin.d2 && twin.mesh?.vao ? twin.mesh : mesh;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-stacked-on-the-hill",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      value = groundAt(x, z) + height;",
+    "new": "      value = underAt(x, z) + height;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-base-the-land",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      baseGrid[j * gnx + i] = sum / weights;",
+    "new": "      void weights;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-kept-whole",
+    "file": "src/world/worldOfDaggerfall/wodMassifStand.js",
+    "old": "      kept = { groundKey, massif: slim(step.value), near, far: near + 1 };",
+    "new": "      kept = { groundKey, massif: step.value, near, far: near + 1 };",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-shell-under-the-hill",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      value = groundAt(x, z) + height;",
+    "new": "      value = Math.max(groundAt(x, z) + height, underAt(x, z) - dials.sink);",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-buried-rock-boxed",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      if (top <= floor) {",
+    "new": "      if (top <= floor - 1e9) {",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  }
+]
