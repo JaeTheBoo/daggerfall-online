@@ -125,7 +125,7 @@ test('FW5b: a skirt to the ankles keeps its own fitted drape over armour, not th
   assert.ok(trousered.gear.includes('greaves_chain'), 'trousers: the greaves over them');
 });
 
-test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a look wears either, a mage the wardrobe\'s own robes', () => {
+test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips overwrite the other\'s; a class look wears garments and sets\' pieces, never Daggerfall\'s outfit', () => {
   const wardrobe = new Set([...WARDROBE].flatMap((g) => [g, `${g}_drape`, `${g}_plated`, `${g}_skirted`]));
   const layersPy = readFileSync(join(root, 'tools/sprite-forge/layers.py'), 'utf8');
   const bodies = layersPy.slice(layersPy.indexOf('BODIES = {'), layersPy.indexOf('\n}\n', layersPy.indexOf('BODIES = {')));
@@ -133,8 +133,12 @@ test('FW6: no class gear is named as a wardrobe layer, so neither set\'s strips 
   assert.ok(classGear.has('cuirass') && classGear.has('top'), 'the outfits\' gear groups read');
   for (const g of classGear) assert.ok(!wardrobe.has(g), `${g} is a class layer, not a garment's`);
   const shells = new Set(['face', 'hood', 'face_hooded', 'spark']);   // the bare body's own, and the spell's light
+  const armour = /^(face|helm|cuirass|pauldrons|gauntlets|greaves|boots|under)_[a-z]+$/;   // a set's piece (armour.py)
   for (const [num, look] of Object.entries(LOOKS.looks)) {
-    for (const g of look.gear) assert.ok(classGear.has(g) || shells.has(g) || wardrobe.has(g), `${num}: ${g} is neither`);
+    for (const g of look.gear) {
+      assert.ok(shells.has(g) || wardrobe.has(g) || armour.test(g), `${num}: ${g} is a garment or a set's piece`);
+      assert.ok(!classGear.has(g), `${num}: ${g} is Daggerfall's outfit, which no class look wears`);
+    }
   }
   assert.ok(LOOKS.looks['486'].gear.includes('plain_robes_hooded'), 'the mage wears the wardrobe\'s hooded robe');
 });

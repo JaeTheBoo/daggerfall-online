@@ -105,20 +105,20 @@ test('FP3: a look that plays an instrument whole is composed in its playing arch
   assert.ok(missing.some((e) => e.archive === 482), 'the class archive as before');
 });
 
-test('FP4: the forge\'s fully drawn looks play all four instruments, their strips in the studio; the mages\' robes are not drawn playing yet', () => {
+test('FP4: a look plays every instrument where every layer it wears is drawn playing, their strips in the studio', () => {
   const plays = (num) => INSTRUMENT_KINDS.every((k) => lookPlays(LOOKS.looks[num], playingAnim(k), LOOKS));
-  const players = Object.keys(LOOKS.looks).filter(plays).sort();
-  assert.deepEqual(players, ['399', '481', '482', '487', '488']);
-  for (const num of players) {
-    const look = LOOKS.looks[num];
+  for (const [num, look] of Object.entries(LOOKS.looks)) {
+    const drawn = LOOKS.bodies[look.body].layers;
+    const all = INSTRUMENT_KINDS.every((k) => ['body', ...look.gear.filter((g) => g !== 'spark')]   // the spell's light, not played
+      .every((layer) => drawn[layer]?.includes(playingAnim(k))));
+    assert.equal(plays(num), all, `${num}: plays only drawn whole`);
+    if (!all) continue;
     for (const kind of INSTRUMENT_KINDS) {
       for (const layer of layersOf(look, playingAnim(kind), LOOKS)) {
         for (const depth of [false, true]) assert.ok(existsSync(join(root, 'public/art/studio', layerPath(look.body, layer, playingAnim(kind), depth))), `${num} ${layer} ${kind}`);
       }
     }
   }
-  assert.equal(plays('486'), false, 'the man\'s robes');
-  assert.equal(plays('485'), false, 'the woman\'s cloak and loincloth');
 });
 
 test('FP5: a peer\'s frame - a song strummed round, a free note one stroke through the frames, at rest the first', () => {

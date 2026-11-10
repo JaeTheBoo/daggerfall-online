@@ -1,0 +1,311 @@
+{
+ "399": {
+  "body": "male",
+  "type": 146,
+  "gear": [
+   "face_steel",
+   "helm_steel",
+   "cuirass_steel",
+   "greaves_steel",
+   "boots_steel",
+   "gauntlets_steel",
+   "dwynnen_surcoat",
+   "dwynnen_surcoat_plated",
+   "breeches"
+  ],
+  "dyes": {
+   "helm_steel": 16,
+   "cuirass_steel": 16,
+   "greaves_steel": 16,
+   "boots_steel": 16,
+   "gauntlets_steel": 16,
+   "dwynnen_surcoat": 2,
+   "dwynnen_surcoat_plated": 2,
+   "breeches": 3
+  }
+ },
+ "475": {
+  "body": "female",
+  "type": 129,
+  "gear": [
+   "cuirass_chain",
+   "casual_cloak_short_plated",
+   "open_tunic",
+   "casual_pants",
+   "tall_boots"
+  ],
+  "dyes": {
+   "cuirass_chain": 16,
+   "casual_cloak_short_plated": 2,
+   "open_tunic": 2,
+   "casual_pants": 3,
+   "tall_boots": 3
+  }
+ },
+ "476": {
+  "body": "male",
+  "type": 129,
+  "gear": [
+   "cuirass_chain",
+   "casual_cloak_short_plated",
+   "reversible_tunic",
+   "reversible_tunic_plated",
+   "breeches",
+   "tall_boots"
+  ],
+  "dyes": {
+   "cuirass_chain": 16,
+   "casual_cloak_short_plated": 2,
+   "reversible_tunic": 2,
+   "reversible_tunic_plated": 2,
+   "breeches": 3,
+   "tall_boots": 3
+  }
+ },
+ "477": {
+  "body": "female",
+  "type": 131,
+  "gear": [
+   "priestess_robes",
+   "priestess_robes_drape",
+   "shoes"
+  ],
+  "dyes": {
+   "priestess_robes": 4,
+   "priestess_robes_drape": 4,
+   "shoes": 1
+  }
+ },
+ "478": {
+  "body": "male",
+  "type": 131,
+  "gear": [
+   "priest_robes",
+   "priest_robes_drape",
+   "shoes"
+  ],
+  "dyes": {
+   "priest_robes": 4,
+   "priest_robes_drape": 4,
+   "shoes": 1
+  }
+ },
+ "479": {
+  "body": "female",
+  "type": 136,
+  "gear": [
+   "cuirass_leather",
+   "casual_cloak_plated",
+   "open_tunic",
+   "casual_pants",
+   "tall_boots"
+  ],
+  "dyes": {
+   "cuirass_leather": 16,
+   "casual_cloak_plated": 3,
+   "open_tunic": 9,
+   "casual_pants": 5,
+   "tall_boots": 3
+  }
+ },
+ "480": {
+  "body": "male",
+  "type": 136,
+  "gear": [
+   "cuirass_leather",
+   "casual_cloak_plated",
+   "short_tunic",
+   "short_tunic_plated",
+   "casual_pants",
+   "tall_boots"
+  ],
+  "dyes": {
+   "cuirass_leather": 16,
+   "casual_cloak_plated": 3,
+   "short_tunic": 9,
+   "short_tunic_plated": 9,
+   "casual_pants": 5,
+   "tall_boots": 3
+  }
+ },
+ "481": {
+  "body": "female",
+  "type": 141,
+  "gear": [
+   "cuirass_leather",
+   "casual_cloak_hooded_plated",
+   "open_tunic",
+   "casual_pants",
+   "tall_boots"
+  ],
+  "dyes": {
+   "cuirass_leather": 16,
+   "casual_cloak_hooded_plated": 9,
+   "open_tunic": 5,
+   "casual_pants": 3,
+   "tall_boots": 3
+  }
+ },
+ "482": {
+  "body": "male",
+  "type": 141,
+  "gear": [
+   "cuirass_leather",
+   "casual_cloak_hooded_plated",
+   "short_tunic",
+   "short_tunic_plated",
+   "breeches",
+   "tall_boots"
+  ],
+  "dyes": {
+   "cuirass_leather": 16,
+   "casual_cloak_hooded_plated": 9,
+   "short_tunic": 5,
+   "short_tunic_plated": 5,
+   "breeches": 3,
+   "tall_boots": 3
+  }
+ },
+ "483": {
+  "body": "female",
+  "type": 138,
+  "gear": [
+   "casual_cloak_hooded_drape",
+   "shirt_long_round",
+   "belt",
+   "casual_pants",
+   "boots"
+  ],
+  "dyes": {
+   "casual_cloak_hooded_drape": 3,
+   "shirt_long_round": 3,
+   "belt": 3,
+   "casual_pants": 3,
+   "boots": 3
+  }
+ },
+ "484": {
+  "body": "male",
+  "type": 138,
+  "gear": [
+   "casual_cloak_hooded_drape",
+   "shirt_long_round",
+   "belt",
+   "casual_pants",
+   "boots"
+  ],
+  "dyes": {
+   "casual_cloak_hooded_drape": 3,
+   "shirt_long_round": 3,
+   "belt": 3,
+   "casual_pants": 3,
+   "boots": 3
+  }
+ },
+ "485": {
+  "body": "female",
+  "type": 128,
+  "gear": [
+   "plain_robes_hooded",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ],
+  "dyes": {
+   "plain_robes_hooded": 0,
+   "plain_robes_hooded_drape": 0,
+   "shoes": 3
+  }
+ },
+ "486": {
+  "body": "male",
+  "type": 128,
+  "gear": [
+   "plain_robes_hooded",
+   "plain_robes_hooded_drape",
+   "shoes"
+  ],
+  "dyes": {
+   "plain_robes_hooded": 0,
+   "plain_robes_hooded_drape": 0,
+   "shoes": 3
+  }
+ },
+ "487": {
+  "body": "female",
+  "type": 144,
+  "gear": [
+   "face_chain",
+   "helm_chain",
+   "cuirass_chain",
+   "shirt_short_v",
+   "belt",
+   "casual_pants",
+   "boots"
+  ],
+  "dyes": {
+   "helm_chain": 16,
+   "cuirass_chain": 16,
+   "shirt_short_v": 2,
+   "belt": 2,
+   "casual_pants": 3,
+   "boots": 3
+  }
+ },
+ "488": {
+  "body": "male",
+  "type": 144,
+  "gear": [
+   "face_chain",
+   "helm_chain",
+   "cuirass_chain",
+   "shirt_short_v",
+   "belt",
+   "breeches",
+   "boots"
+  ],
+  "dyes": {
+   "helm_chain": 16,
+   "cuirass_chain": 16,
+   "shirt_short_v": 2,
+   "belt": 2,
+   "breeches": 3,
+   "boots": 3
+  }
+ },
+ "489": {
+  "body": "female",
+  "type": 130,
+  "gear": [
+   "cuirass_steel",
+   "dwynnen_surcoat",
+   "dwynnen_surcoat_plated",
+   "casual_pants",
+   "boots"
+  ],
+  "dyes": {
+   "cuirass_steel": 16,
+   "dwynnen_surcoat": 7,
+   "dwynnen_surcoat_plated": 7,
+   "casual_pants": 1,
+   "boots": 3
+  }
+ },
+ "490": {
+  "body": "male",
+  "type": 130,
+  "gear": [
+   "cuirass_steel",
+   "dwynnen_surcoat",
+   "dwynnen_surcoat_plated",
+   "breeches",
+   "boots"
+  ],
+  "dyes": {
+   "cuirass_steel": 16,
+   "dwynnen_surcoat": 7,
+   "dwynnen_surcoat_plated": 7,
+   "breeches": 1,
+   "boots": 3
+  }
+ }
+}

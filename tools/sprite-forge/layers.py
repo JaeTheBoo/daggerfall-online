@@ -86,27 +86,35 @@ BODIES = {
                      'loin_panels': ['loin_front', 'loin_back']},
     }},
 }
-# What each class archive wears: its body, its gear, its weapon (and, where it has the bow's records, its bow), and
-# the dye each of its wardrobe's layers takes (DYE_COLORS)
-MAGE_DYES = {'plain_robes_hooded': 7, 'plain_robes_hooded_drape': 7}   # Daggerfall's mage's teal robe: Aquamarine
-MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'loincloth_long': 9, 'loincloth_long_drape': 9}   # Aquamarine, Green
-# steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
-# lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
-# lighter
-SHADES_OF = {486: {'plain_robes_hooded': 1, 'plain_robes_hooded_drape': 1}, 485: {'casual_cloak_hooded_drape': -2}}
-LOOKS_OF = {
-    488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
-                   'pauldrons', 'war_belt', 'loin_panels'], 'axe'),
-    399: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'arm_plate', 'boots_leather', 'coif', 'helm', 'collar',
-                   'pauldrons'], 'axe'),
-    482: ('male', ['face', 'bracers', 'cuffed_boots', 'helm_dark', 'war_belt', 'loin_panels'], 'sword'),
-    487: ('female', ['bodice', 'coif_neck', 'leggings', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm_horned',
-                     'pauldrons', 'back_plate'], 'axe'),
-    481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm', 'loin_panels'], 'sword'),
-    486: ('male', ['face_hooded', 'plain_robes_hooded', 'plain_robes_hooded_drape', 'shoes'], 'staff', MAGE_DYES),
-    485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'top', 'loincloth_long', 'loincloth_long_drape'],
-          'staff', MAGE_F_DYES),
-}
+# What each class archive wears (specs/class-looks.json: the class's kit over its armour, written from
+# src/characters/enemy/classKits.js by classLooks.mjs), with the dye each layer takes, and the weapon its records swing
+CLASS_LOOKS = json.load(open(os.path.join(SPECS, 'class-looks.json')))
+WEAPON_OF = {399: 'axe', 488: 'axe', 487: 'axe', 486: 'staff', 485: 'staff'}   # every other class swings a sword
+LOOKS_OF = {int(a): (v['body'], v['gear'], WEAPON_OF.get(int(a), 'sword'), v['dyes']) for a, v in CLASS_LOOKS.items()}
+# The class archives the forge has fitted no spec to, each playing a fitted archive's records, which lie as its own do
+# frame for frame (TEXTURE.476's are 482's): that archive, the mage whose spell its records 20-24 play where the class
+# casts (enemyBasics.js `hasSpellAnimation`), and the archive whose bow its records 25-29 play
+STAND_IN = {476: (482, 486, None), 478: (482, None, None), 480: (482, None, None), 484: (482, None, None),
+            490: (482, 486, 482), 475: (481, 485, 481), 477: (481, None, None), 479: (481, None, None),
+            483: (481, None, None), 489: (481, 485, 481)}
+# a stand-in's record whose own frame count differs from the record it plays: by record, its own count
+OWN_FRAMES = {477: {8: 7}, 475: dict.fromkeys(range(20, 25), 4), 489: dict.fromkeys(range(20, 25), 4)}
+
+
+def class_records(archive):
+    """A class archive's records: its own spec's, or those it stands in for (`STAND_IN`), each at its own length."""
+    def spec(a):
+        return json.load(open(os.path.join(SPECS, f'{a}.json')))['records']
+    if archive not in STAND_IN:
+        return spec(archive)
+    base, spell, bow = STAND_IN[archive]
+    recs = [dict(r) for r in spec(base)[:20] + spec(spell or base)[20:25] + (spec(bow)[20:25] if bow else [])]
+    for k, n in OWN_FRAMES.get(archive, {}).items():
+        recs[k]['frames'] = n
+        recs[k].pop('keys', None)
+    return recs
+
+
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
 # own with the staff: its walk, idle, hurt, attack and spell) and the forge's own
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
@@ -858,7 +866,15 @@ def main():
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
     ap.add_argument('--ungraded', action='store_true',
                     help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
+    ap.add_argument('--index', action='store_true',
+                    help="the body's class looks written to the index (class-looks.json changed), nothing rendered")
     args = ap.parse_args()
+    if args.index:
+        index = json.load(open(LOOKS)) if os.path.exists(LOOKS) else {}
+        index.setdefault('looks', {}).update(class_looks(args.body, index['bodies'][args.body]['layers']))
+        write_index(index, args.body)
+        print(f'{args.body}: the class looks -> {LOOKS}')
+        return
     spec, per = load_body(args.body)
     PER.update(per)
     poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)
@@ -959,26 +975,38 @@ def main():
         print(f'{args.body} {anim}: {len(works)} layers, cell {cell}, root {root}', flush=True)
     index['depth'] = {'base': DEPTH_BASE, 'scale': DEPTH_SCALE}
     looks = index.setdefault('looks', {})
-    for archive, (body, gear, weapon, *dyes) in LOOKS_OF.items():
-        if body != args.body:
-            continue
-        s = json.load(open(os.path.join(SPECS, f'{archive}.json')))
-        looks[str(archive)] = {
-            'body': body, 'gear': gear + (['spark'] if weapon == 'staff' else []), 'weapon': weapon,
-            **({'dyes': dyes[0]} if dyes else {}), **({'shade': SHADES_OF[archive]} if archive in SHADES_OF else {}),
-            # a record shorter or longer than its animation (the guard's attack, the woman mage's spell) plays the keyed
-            # frames its keys name
-            'records': [{'anim': anim_of(r['anim'], weapon), 'view': r['view'], 'frames': r['frames'],
-                         'canvas': r['canvas'], 'place': r['place'],
-                         **({'keys': r['keys']} if r.get('keys') and r['frames'] != ANIMS[anim_of(r['anim'], weapon)]
-                            else {})}
-                        for r in s['records']],
-            'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
+    looks.update(class_looks(args.body, drawn))
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
     write_index(index, args.body)
     print(f'{args.body}: the index -> {LOOKS}')
+
+
+def class_looks(body, drawn):
+    """Each class archive's look on `body`: its outfit, its weapon, and its records, each playing its animation (a
+    record shorter or longer than its animation, the guard's attack or a woman mage's spell, plays the frames its keys
+    name; one with none plays the animation's, its last again where the record runs past it). A layer of its outfit
+    not yet drawn in every move the look plays (`drawn`, the body's layers by animation) is left off until it is, so
+    the game never falls back to Daggerfall's own sprite for want of a strip."""
+    out = {}
+    for archive, (b, gear, weapon, dyes) in LOOKS_OF.items():
+        if b != body:
+            continue
+        records = []
+        for r in class_records(archive):
+            anim = anim_of(r['anim'], weapon)
+            keys = r.get('keys') or [min(i, ANIMS[anim] - 1) for i in range(r['frames'])]
+            records.append({'anim': anim, 'view': r['view'], 'frames': r['frames'], 'canvas': r['canvas'],
+                            'place': r['place'], **({'keys': keys} if r['frames'] != ANIMS[anim] else {})})
+        anims = {r['anim'] for r in records} | set(poses.OWN)
+        worn = [g for g in gear if anims <= set(drawn.get(g, ()))]
+        dyes = {k: v for k, v in dyes.items() if k in worn}
+        out[str(archive)] = {
+            'body': b, 'gear': worn + (['spark'] if weapon == 'staff' else []), 'weapon': weapon,
+            **({'dyes': dyes} if dyes else {}), 'records': records,
+            'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
+    return out
 
 
 def write_index(index, body):

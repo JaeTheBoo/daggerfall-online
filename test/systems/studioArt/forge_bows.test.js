@@ -60,7 +60,8 @@ test('FB3: both bodies draw every bow in the bow\'s frames, its metal grey for t
   }
   for (const layer of FORGE_BOW_LAYERS) assert.ok(LOOKS.dye.includes(layer) && LOOKS.metal.includes(layer), `${layer} dyed as metal`);
   const archers = Object.entries(LOOKS.looks).filter(([, l]) => l.records.some((r) => r.anim === 'bow')).map(([n]) => n);
-  assert.deepEqual(archers.sort(), ['481', '482', '487', '488']);
+  // a bow where the archive's own records 20-24 are the bow (its classes cast none), or its 25-29 are
+  assert.deepEqual(archers.sort(), ['475', '477', '478', '479', '480', '481', '482', '483', '484', '487', '488', '489', '490']);
   assert.match(LAYER_DIR, /^forge\/layers$/);
 });
 

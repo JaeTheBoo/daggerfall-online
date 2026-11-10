@@ -334,7 +334,14 @@ head in the carry is one. No look carries one of these weapons yet.
 
 ## A person drawn in what they wear
 
-A class look draws Daggerfall's class outfit. A dressed look (`src/systems/studioArt/forgeDressed.js`) draws the same
+A class look draws its class's own kit over its armour, never Daggerfall's outfit (`classKits.js` `CLASS_ARCHIVES`,
+written to `tools/sprite-forge/specs/class-looks.json` by `classLooks.mjs` and read by `layers.py` `LOOKS_OF`). It is
+worn as a dressed look is (`wornLook`). Every archive a class foe is drawn from has one. An archive with no fitted spec
+plays the records of one whose own lie as its do, frame for frame (`layers.py` `STAND_IN`): 476, 478, 480 and 484 play
+482's, and the women's play 481's. A caster's records 20 to 24 play the spell, as the mage's do, and a thirty-record
+archive's 25 to 29 the bow. `layers.py --index` writes the looks without rendering.
+
+A dressed look (`src/systems/studioArt/forgeDressed.js`) draws the same
 body in the same records in what a character has: each armour piece in its own metal, the clothes under it dyed, its
 race's skin, and its own weapon (`heldWeaponLayer`: its metal's sword, axe or dagger, else the class one of its kind).
 A blade held where the class swings an axe is swung as the sword swings, in the axe's records: their canvases cut
@@ -1109,8 +1116,9 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.
 
-- The medium fighters (487, 488), the archers (481, 482) and the guard (399) are forged. The other class archives
-  (475-480, 483-486, 489, 490) need their own gear and specs.
+- Every class archive is forged. The fighters (487, 488), the archers (481, 482), the mages (485, 486) and the
+  guard (399) have specs of their own; the other ten play theirs (`STAND_IN`). Each class's kit has strips only in
+  some moves, so a look whose layers are not all drawn is drawn without them until they are rendered.
 - The man's overlap with Daggerfall's outlines averages 0.815 a record, pixels cut past the canvas counted: walk
   0.83-0.85, idle 0.82-0.86, attack 0.79-0.83, hurt 0.78-0.82, the bow 0.76-0.81. The bow is furthest.
 - The woman's averages 0.797: walk 0.81-0.83, idle 0.79-0.83, attack 0.79-0.80, hurt 0.76-0.82, the bow 0.75-0.79.
