@@ -49,9 +49,17 @@ test('FW1: every clothing template of Daggerfall\'s has its garments, each one t
 });
 
 test('FW2: a variant picks its template\'s garments, a variant past the list taking the list\'s own in turn', () => {
-  assert.deepEqual(garmentsOf(piece(163, { variant: 1 })), ['plain_robes_hooded']);
-  assert.deepEqual(garmentsOf(piece(163, { variant: 2 })), ['plain_robes']);
+  assert.deepEqual(garmentsOf(piece(200, { variant: 1 })), ['plain_robes_hooded']);
+  assert.deepEqual(garmentsOf(piece(200, { variant: 2 })), ['plain_robes']);
+  // his robe is hooded at its first record and hers at its second, as Daggerfall's hair masks have them (47, 48)
+  assert.deepEqual(garmentsOf(piece(163, { variant: 0 })), ['plain_robes_hooded']);
   assert.deepEqual(garmentsOf(piece(166, { variant: 6 })), ['shirt_short_v', 'vest', 'waist_sash']);
+  // a cloak's variants start past its inside's record: hooded where Daggerfall's record masks the hair (23, 24, 27)
+  for (const t of [154, 191]) {
+    const hooded = [0, 1, 2, 3, 4, 5].filter((v) => garmentsOf(piece(t, { variant: v }))[0].includes('hooded'));
+    assert.deepEqual(hooded, [1, 2, 5], `${t}: the hooded variants`);
+  }
+  assert.deepEqual(garmentsOf(piece(155, { variant: 1 })), ['formal_cloak_hooded'], 'the formal cloak hooded at 32');
   assert.deepEqual(garmentsOf(piece(999)), []);
   assert.deepEqual(garmentsOf(null), []);
 });
