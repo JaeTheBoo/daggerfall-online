@@ -1,10 +1,12 @@
 // The road's cell as a seat (server/src/homeSeats.js): a realm character's pose in a world cell's room tells its home
-// the cell it stands in, from the socket whose cover holds it, once a change and at most once each SEAT_CELL_MS; its
-// leave unseats the cell it told. The home keeps one cell, the last told, beside its place rooms. In the Bay and past it.
+// the cell it stands in, from the socket whose cover holds it, once a change and at most once each SEAT_CELL_MS. A
+// tell names the cell the socket told before, which the home lets go, and the socket's leave unseats the cell it
+// told. The home keeps the cell of each socket the page holds, and a journey sets out from the one that holds its
+// origin. In the Bay and past it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { tellCell, tellCellDue, tellSeat, seatFor, seatRoomOk, cellSeatOk, SEAT_CELL_MS } from '../../server/src/homeSeats.js';
+import { tellCell, tellSeat, seatFor, journeySeat, seatRoomOk, cellSeatOk, SEAT_CELL_MS, SEAT_CELLS_MAX } from '../../server/src/homeSeats.js';
 import { cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
 import { nodeAt } from '../../src/net/cellTree.js';
 import { inCover } from '../../server/src/cellNodes.js';
@@ -38,7 +40,7 @@ for (const [where, px, py, cell] of /** @type {const} */ ([
   ['past the Bay, west', -40, 70, 'world:-3,4'],
   ['past the Bay, north', 50, -20, 'world:3,-2'],
 ])) {
-  test(`cell seats ${where}: the pose's cell is told once, a change waits SEAT_CELL_MS, the leave unseats it (mutants: cell seat)`, async () => {
+  test(`cell seats ${where}: the pose's cell is told once, a change waits SEAT_CELL_MS and names the cell before it, the leave unseats it (mutants: cell seat)`, async () => {
     const { room, asks } = relay();
     const ws = {};
     const [cx, cy] = cell.slice(6).split(',').map(Number);
@@ -56,7 +58,7 @@ for (const [where, px, py, cell] of /** @type {const} */ ([
     assert.equal(asks.length, 1, 'a change within the wait is not told');
     tellCell(room, ws, a, poseAt(px - 16, py), 1000 + SEAT_CELL_MS);
     await settle();
-    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: west, on: true }, 'past the wait, the cell it stands in now is told');
+    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: west, on: true, was: cell }, 'past the wait, the cell it stands in now is told, with the cell it leaves');
     tellCell(room, ws, a, poseAt(px - 16, py), 1000 + 3 * SEAT_CELL_MS);
     await settle();
     assert.equal(asks.length, 2, 'a page standing in its cell tells it no more, however long it stands');
@@ -73,7 +75,7 @@ for (const [where, px, py, cell] of /** @type {const} */ ([
 }
 
 for (const [where, py] of /** @type {const} */ ([['in the Bay', 70], ['past the Bay, north', -20]])) {
-  test(`cell seats ${where}: a socket whose poses left its cover tells its cell again when the player walks back into it (mutants: the stale mark)`, async () => {
+  test(`cell seats ${where}: two sockets side by side each keep the cell they told, so a player who walks back needs no tell (mutants: the other socket's cell let go)`, async () => {
     const { room, asks } = relay();
     const [s1, s2] = [{}, {}];
     const A = cellRoomOfWire(poseAt(50, py).x, poseAt(50, py).z);
@@ -88,24 +90,18 @@ for (const [where, py] of /** @type {const} */ ([['in the Bay', 70], ['past the 
     tellCell(room, s1, a1, poseAt(66, py), 1100);
     tellCell(room, s2, a2, poseAt(66, py), 1100);
     await settle();
-    assert.deepEqual(asks.map((x) => x.room), [A, B], 'the node the player crossed into tells its cell');
-    // back into A within the first socket's wait, then standing there
-    tellCell(room, s1, a1, poseAt(50, py), 1200);
-    tellCell(room, s2, a2, poseAt(50, py), 1200);
-    await settle();
-    assert.equal(asks.length, 2, 'the wait holds');
-    tellCell(room, s1, a1, poseAt(50, py), 1000 + SEAT_CELL_MS);
-    await settle();
-    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: A, on: true }, 'the cell it told before is told again');
+    assert.deepEqual(asks.map((x) => [x.room, x.on, x.was]), [[A, true, undefined], [B, true, undefined]], 'each node tells its own cell, and names no cell of the other');
+    // back into A, alone: the first socket hears a pose at last, and the home holds its cell already
     tellCell(room, s1, a1, poseAt(50, py), 1000 + 3 * SEAT_CELL_MS);
+    tellCell(room, s2, a2, poseAt(50, py), 1000 + 3 * SEAT_CELL_MS);
     await settle();
-    assert.equal(asks.length, 3, 'and then no more while the player stands');
+    assert.equal(asks.length, 2, 'nothing more is told');
     tellSeat(room, a2, false, s2);
     await settle();
     assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: B, on: false }, 'the other socket unseats only the cell it told');
   });
 
-  test(`cell seats ${where}: a cell crossed within the wait is told on the socket's next frame past it, a ping too (mutants: the due cell)`, async () => {
+  test(`cell seats ${where}: a cell crossed within the wait is told by the next pose past it, and a crossing undone tells nothing (mutants: the wait)`, async () => {
     const { room, asks } = relay();
     const ws = {};
     const A = cellRoomOfWire(poseAt(50, py).x, poseAt(50, py).z);
@@ -115,37 +111,26 @@ for (const [where, py] of /** @type {const} */ ([['in the Bay', 70], ['past the 
     assert.ok(W !== A && inCover(a, W), 'the next cell west, in the same node');
     tellCell(room, ws, a, poseAt(50, py), 1000);
     tellCell(room, ws, a, poseAt(34, py), 1500);
-    tellCellDue(room, ws, a, 1000 + SEAT_CELL_MS - 1);
     await settle();
     assert.deepEqual(asks.map((x) => x.room), [A], 'nothing within the wait');
-    tellCellDue(room, ws, a, 1000 + SEAT_CELL_MS);
+    // the page says its place before an act that reads it: that pose, past the wait, tells the cell
+    tellCell(room, ws, a, poseAt(34, py), 1000 + SEAT_CELL_MS);
     await settle();
-    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: W, on: true }, 'the page stood still: its next frame tells the cell');
-    tellCellDue(room, ws, a, 1000 + 5 * SEAT_CELL_MS);
-    await settle();
-    assert.equal(asks.length, 2, 'once');
-    // a crossing undone within the wait leaves nothing due
+    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: W, on: true, was: A });
     const t0 = 1000 + 6 * SEAT_CELL_MS;
     tellCell(room, ws, a, poseAt(50, py), t0);
     tellCell(room, ws, a, poseAt(34, py), t0 + 100);
     tellCell(room, ws, a, poseAt(50, py), t0 + 200);
-    tellCellDue(room, ws, a, t0 + 2 * SEAT_CELL_MS);
+    tellCell(room, ws, a, poseAt(50, py), t0 + 2 * SEAT_CELL_MS);
     await settle();
     assert.deepEqual(asks.map((x) => x.room), [A, W, A], 'a crossing undone within the wait');
-    // nor does one whose poses then left the socket's cover: another node's socket tells where the player went
-    const t1 = t0 + 3 * SEAT_CELL_MS;
-    tellCell(room, ws, a, poseAt(34, py), t1);
-    tellCell(room, ws, a, poseAt(50, py), t1 + 100);
-    tellCell(room, ws, a, poseAt(50 + 160, py), t1 + 200);
-    tellCellDue(room, ws, a, t1 + 2 * SEAT_CELL_MS);
-    await settle();
-    assert.deepEqual(asks.map((x) => x.room), [A, W, A, W], 'the cover left');
   });
 }
 
-test("cell seats: the room's pose handler hands a ping that reaches it the cell its socket holds due", () => {
+test("cell seats: a ping that reaches the room is answered and tells nothing: the runtime answers the page's ping in the room's sleep", () => {
   const relaySrc = readFileSync(new URL('../../server/src/index.js', import.meta.url), 'utf8');
-  assert.match(relaySrc, /if \(m\.t === 'ping'\) \{ tellCellDue\(this, ws, a, now\); this\._send\(ws, '\{"t":"pong"\}'\); return; \}/);
+  assert.match(relaySrc, /if \(m\.t === 'ping'\) \{ this\._send\(ws, '\{"t":"pong"\}'\); return; \}/);
+  assert.match(relaySrc, /if \(posed\) tellCell\(this, ws, a, m\.p, now\);/, 'a pose is what tells the cell');
 });
 
 test('cell seats: a cell socket tells nothing as it sits down, a halo socket never tells, a page with no realm character tells nothing', async () => {
@@ -168,4 +153,18 @@ test("cell seats: a seat's kind reads the newest room of its kind, a cell one of
   assert.equal(seatFor(['world:3,4'], 'town'), null);
   assert.equal(seatFor(rooms, 'nowhere'), null);
   assert.ok(cellSeatOk('world:-3,-4') && seatRoomOk('world:-3,-4') && !cellSeatOk('town:Daggerfall') && !seatRoomOk('chat:x'));
+});
+
+test("cell seats: a journey sets out from the seated cell that holds its origin, on the road alone; else from the newest seat (mutants: the origin's cell unread; a place overridden)", () => {
+  // the page holds two sockets on the road: the home keeps each one's cell, the newest last
+  const road = ['town:Daggerfall', 'world:3,4', 'world:4,4'];
+  assert.equal(journeySeat(road, [50, 70]), 'world:3,4', 'the older cell holds the origin');
+  assert.equal(journeySeat(road, [66, 70]), 'world:4,4');
+  assert.equal(journeySeat(road, [-40, 70]), 'world:4,4', 'an origin in no seated cell: the newest, which the judge asks again on');
+  assert.equal(journeySeat(['world:-3,4', 'world:3,-2'], [-40, 70]), 'world:-3,4', 'past the Bay');
+  for (const o of [null, undefined, [50], [50.5, 70], ['50', 70], 'x']) assert.equal(journeySeat(road, o), 'world:4,4', JSON.stringify(o));
+  // in a town the newest seat is the place: a cell the page left its socket open in never stands over it
+  assert.equal(journeySeat(['world:3,4', 'town:Daggerfall'], [50, 70]), 'town:Daggerfall');
+  assert.equal(journeySeat([], [50, 70]), null);
+  assert.ok(SEAT_CELLS_MAX >= 2, 'room for the page\'s own cell and a neighbour\'s');
 });

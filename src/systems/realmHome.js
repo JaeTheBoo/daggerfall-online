@@ -8,8 +8,8 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, HOME_LAW_V, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS } from '../net/realm/actKinds.js';
-import { practiceRoom } from './practiceDoor.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS, SEAT_OF } from '../net/realm/actKinds.js';
+import { practiceRoom, sayWhere } from './practiceDoor.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
@@ -779,9 +779,11 @@ export function createHomeSession({
 
   /** An act asked until the home keeps or refuses it: a frame that never went, or an answer that can change by the
    *  next ask (ACT_ASK_AGAIN), is asked again after a backoff, ACT_RETRIES times at most. A timeout is never asked
-   *  again: the act may have landed, and its late `did` says so. @param {string} k @param {any} a */
+   *  again: the act may have landed, and its late `did` says so. An act the road's cell may seat says the page's place
+   *  to the relay before each ask, so the home hears that cell. @param {string} k @param {any} a */
   async function askKept(k, a) {
     for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
+      if (SEAT_OF[k] === 'any') sayWhere();
       const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark, ...roomFor(k) }, ACT_KINDS[k]?.landed === true);
       const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
       if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;

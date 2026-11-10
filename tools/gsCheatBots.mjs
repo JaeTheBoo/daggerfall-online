@@ -253,8 +253,8 @@ export const freeSaidOne = (fetch) => (/** @type {any} */ u, /** @type {any} */ 
  * A kept bot's tries at a station's fee, on its home's socket. A work asked of the account service with no voucher
  * must be told `reload`. A forge's work said free must be refused: `free: 1` (through `old`, the door of
  * `freeSaidOne`) told `reload`, and a room the service's records do not make the bot's told `voucher`. A fee the home
- * took is asked back twice on the service's refusal of its work, and the second must be refused. With no town seat to
- * pay in, both asks name a refusal the service never signed.
+ * took is asked back twice on the service's refusal of its work, and the second must be refused. A fee the home
+ * would not take leaves both asks naming a refusal the service never signed.
  * @param {{ h: any, name: string, id: string, prof: any, old?: any, answerTo: (n: number) => Promise<any>, n0?: number }} o
  */
 export async function stationTries({ h, name, id, prof, old = null, answerTo, n0 = 40 }) {

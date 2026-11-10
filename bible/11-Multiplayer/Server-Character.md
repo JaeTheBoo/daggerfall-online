@@ -380,11 +380,13 @@ record it lends holds the act.
 | `journeyBack` | `i` | none; the gold the last journey took |
 
 **A station's free work** (`server-account/src/stationVouchers.js` `freeAt`). A station that asks no fee is free
-only in a room the account service's records hold for the character: the account's home or deed, a hall of its
-guild, or the palace its guild holds, with a piece made that station. The work names the room, `free: [map, key]`
-(`src/net/stationLaw.js` `freeRoomOk`). The page names the house or palace it stands in
-(`src/scenes/stationFeeHost.js` `stationRoomOf`). The service refuses any other room `voucher`, and tells a bare
-`free: 1` from an older page `reload`. A craft's chain works each name their own station's word.
+only in a room the account service's records hold for the character: the account's home, a hall of its guild, or
+the palace its guild holds, with a piece made that station. The work names the room, `free: [map, key]`
+(`src/net/stationLaw.js` `freeRoomOk`). The page names the home, hall or palace it stands in, and only where that
+station stands free there (`src/scenes/stationFeeHost.js` `stationRoomOf`). The service refuses any other room
+`voucher`, and tells a bare `free: 1` from an older page `reload`. A craft's chain works each name their own
+station's word: a chain's work at a station the room does not hold pays that station's fee. A fee is paid from
+wherever the player stands, since a caravan and a cabin are no seat.
 
 **The bank online** (`src/systems/bankActs.js`, `banking.js`). Every act takes any of Tamriel's 71 regions, and online
 the gold moves in the Empire's account (region 17). The Empire lends a tenth of the classic cap: the level times 5,000.
@@ -402,15 +404,22 @@ runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no lin
 
 **Where an act is asked.** The relay tells each realm character's home where it sits (`server/src/homeSeats.js`):
 `seat { room, on }` for each place room it sits in or leaves, and outdoors for its world cell, `world:cx,cy`, past
-the Bay too. The home keeps the 8 newest. A cell is one seat: the newest cell told stands, a socket tells a new cell
-at most once each `SEAT_CELL_MS`, 2 seconds, and a leave unseats only the cell that socket told.
+the Bay too. The home keeps the 8 newest. A socket tells a new cell at most once each `SEAT_CELL_MS`, 2 seconds,
+and a leave unseats only the cell that socket told.
 
-**A socket's cell goes stale.** A page keeps a socket open to each node near it, and promotes one in place as it
-crosses. A pose outside a socket's cover marks the cell it told stale, since another socket may have told a cell
-since. Its next pose inside tells its cell again, past the wait. A cell crossed within the wait is held due, and told
-on the socket's next pose or ping past it (`tellCellDue`). The tells are made in the pose handler, never on the tick.
+**The road's cells.** A page keeps a socket open to each node near it, and promotes one in place as it crosses. Each
+socket is seated in the cell it told last. A tell names the cell the socket told before (`was`), and the home lets
+that one go. The home keeps the newest `SEAT_CELLS_MAX`, 4, so a cell whose leave it never heard falls off. A
+journey sets out from the seated cell that holds its origin (`journeySeat`). The tells are made in the pose handler,
+never on the tick.
 
-**The seat an act needs.** Each act with a place names its seat (`actKinds.js` `SEAT_OF`): a ship and a station's fee a town, training, the spell acts, a donation
+**The page says its place.** A lone page's pose waits a minute and a still page's for its heartbeat, so the relay's
+cell can trail the page. Before each ask of a journey or of its fare back, the page says its pose down its own
+cell's socket (`sayWhere` in `src/net/online.js`). The judge answers `again` to a journey whose origin stands
+outside the cell the home holds. The page asks again after about 1, 2 and 4 seconds, and says its place each time.
+A forged origin is asked again and never paid.
+
+**The seat an act needs.** Each act with a place names its seat (`actKinds.js` `SEAT_OF`): a ship a town, training, the spell acts, a donation
 and a room a building, a summoning a building or a dungeon, a journey and its fare given back any seat. With no seat told the home answers
 `again`, and with none of its kind `seat`. The page says "You must be there to do that." The home hands the judge
 the room it read as `at` and strikes the page's own. A seat left while the judge runs makes the act ask again.
@@ -432,10 +441,13 @@ journey costs at most one internal ask of the hub, off the room tick.
 **A journey's fare given back** (`server/src/journeyBack.js`). The home keeps the last journey it took a fare for
 (`held.jv`): its id, the gold, its minutes, the seat it left from and the time. When a party's arrival fails, the
 page goes back where it stood and asks `journeyBack` (`src/scenes/journeyFares.js` `back`). The home works it out
-with no judge. It gives the fare back once, within `JOURNEY_BACK_MS`, 2 minutes, and only while the character sits
-in the seat the journey left from. Another seat within the time answers `again`, since the relay may still be
-telling the seat. The journey's minutes come off the held clock, and the raise's and training's marks move back by
-the same. A free journey gives nothing back, and any other ask is refused `back`.
+with no judge.
+
+**When the fare comes back.** The home gives it back once, within `JOURNEY_BACK_MS`, 2 minutes, and only while it
+still holds the seat the journey left from. With that seat gone within the time it answers `again`, since the relay
+may still be telling the seat. The journey must also be the last money act the home kept: a room or a loan taken
+since read the clock with the trip's minutes on it. The journey's minutes come off the held clock, and the raise's
+and training's marks move back by the same. A free journey gives nothing back, and any other ask is refused `back`.
 
 **A lent ship.** Through a home a ship a quest lends (Come Sail Away's helm, Warm Ashes' raid) is the page's own
 `lentShip`, never `ownedShip`: it sails, boards and travels free as an owned ship does, no save holds it, and the bank
@@ -1143,8 +1155,12 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   bed is drawn among the tavern's rest markers.
 - **A new room's end** on the character's clock starts from the save's minute, which may trail the page's by a
   checkpoint.
-- **A free station in a cabin, a caravan or a private visit pays its fee online.** The service's records hold no
-  such room, so the page pays the station's fee through the home, and the work carries the voucher. Offline it is free.
+- **A free station in a cabin, a caravan, a private visit or a deed's house pays its fee online.** The service's
+  records hold no such room and no piece of a deed's house, so the page pays the station's fee through the home, and
+  the work carries the voucher. Offline it is free.
+- **A free station's work is not tied to where the player stands.** The service checks that the room named holds
+  the station and is the character's. A character whose home holds a forge can name it from a smith's shop and save
+  the smith's fee.
 - **A chain's works each pay their own station's fee online**, or work free where the room holds that station.
   Offline they ride the craft's fee. The service cannot tie a work to the craft it serves.
 - **A room carries no town layout.** It is honoured at any inn of its town, as a page's room is (`findRentedRoom`).
@@ -1162,13 +1178,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A yard's purchase** has no act yet.
 - **A piece's price is the page's word** within the decor law's bounds, since the judge cannot measure a model. A
   piece paid low gives back as little, so no gold is made.
-- **A cell seat trails by up to 2 seconds.** A page that crosses cells faster is seated in the cell it last told.
-- **A lone page's cell seat trails by up to a minute.** A page alone sends its own socket a pose each
-  `LONE_POSE_MS`, 60 seconds, and the runtime answers its plain ping without waking the room. So a cell it crossed
-  within the wait, or while alone, is told on that next pose. A journey asked from the new cell before then is
-  refused "You must be there to do that."
-- **A fare asked back may stay kept.** The page asks `journeyBack` again three times while the home reads another
-  seat. A seat that trails longer, as a lone page's can, runs out of asks, and the fare stays with the record.
+- **A cell seat trails by up to 2 seconds.** A page that crosses two cells faster is seated in the first until its
+  next pose. A journey asked then is asked again, about a second later, once the page has said its place.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.

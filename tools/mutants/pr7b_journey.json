@@ -107,9 +107,17 @@
   {
     "name": "PR7B-JOURNEY-BACK-the-seat-unread",
     "file": "server/src/journeyBack.js",
-    "old": "if (j.s !== at) return { ok: false, why: 'again' };",
+    "old": "if (!rooms.includes(j.s)) return { ok: false, why: 'again' };",
     "new": "if (false) return { ok: false, why: 'again' };",
     "tests": ["test/server/charhome_journeyback.test.js"]
+  },
+  {
+    "name": "PR7B-JOURNEY-BACK-past-a-later-act",
+    "file": "server/src/journeyBack.js",
+    "old": "  if (held?.ma?.at(-1)?.i !== j.i) return { ok: false, why: 'back' };",
+    "new": "",
+    "tests": ["test/server/charhome_journeyback.test.js"],
+    "why": "a room or a loan taken on the trip's minutes would keep them after the fare came back"
   },
   {
     "name": "PR7B-JOURNEY-BACK-no-time-limit",

@@ -163,7 +163,7 @@ export function createProfessionsHost(host) {
       const myHall = (profession) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), host.guildBook?.guild?.id ?? null, profession);
       const alchemyHall = () => myHall('alchemy');
       // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
-      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: () => stationRoomOf(host.modes) });
+      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f) });
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture

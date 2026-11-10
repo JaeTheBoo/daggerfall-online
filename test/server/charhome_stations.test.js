@@ -121,7 +121,7 @@ test('home stations: both acts are the home\'s own, money acts by id, and the fe
   assert.equal(homeKind('deposit'), false);
   assert.equal(ACT_KINDS.stationFee.gold, true);
   assert.deepEqual(ACT_KINDS.stationFee.keys, [], 'no server field moves but the gold');
-  assert.equal(SEAT_OF.stationFee, 'town');
+  assert.equal(Object.hasOwn(SEAT_OF, 'stationFee'), false, 'a fee is paid from wherever the station stands: a caravan and a cabin are no seat');
   assert.equal(Object.hasOwn(SEAT_OF, 'stationRefund'), false, 'a refund is given wherever the page stands');
   // each frame as a page sends it, with the longest number and its mark, fits its bound
   const cases = [
@@ -175,18 +175,23 @@ test('home stations: the fee takes coin first and then the pack\'s letters, and 
   assert.deepEqual(letters(kept()).sort((x, y) => x - y), [FORGE_FEE - 30, 100 - (FORGE_FEE - 30)], 'the paper back as a letter');
 });
 
-test('home stations: a fee outside a town asks again, and one the coin and letters cannot meet is refused short', async () => {
+test('home stations: a fee is paid with no seat told and from any seat, a caravan and a cabin being none; one the coin and letters cannot meet is refused short (mutants: the fee held to a seat)', async () => {
   const { ws, act, seat, kept } = await stood({ goldPieces: 10, items: [realmLetterOfCredit(10)] });
   await act(2, 'stationFee', { w: W1, f: 'alchemy', i: I1 });
-  assert.equal(ws.did().why, 'again', 'no seat told yet');
-  await seat('dungeon:Privateers~Hold');
-  await act(3, 'stationFee', { w: W1, f: 'alchemy', i: I2 });
-  assert.equal(ws.did().why, 'seat');
-  await seat('town:Daggerfall');
-  await act(4, 'stationFee', { w: W1, f: 'alchemy', i: I3 });
   assert.deepEqual([ws.did().ok, ws.did().why], [false, 'short'], `${ALCHEMY_FEE} over 20`);
+  await seat('town:Daggerfall');
+  await act(3, 'stationFee', { w: W1, f: 'alchemy', i: I2 });
+  assert.deepEqual([ws.did().ok, ws.did().why], [false, 'short']);
   assert.equal(kept().goldPieces, 10);
   assert.equal(heldOf(kept().held)?.sv, undefined, 'nothing kept');
+  // a station in a caravan or a ship's cabin stands in no room the relay seats: its fee is paid all the same
+  const road = await stood({ goldPieces: 500 });
+  await road.act(2, 'stationFee', { w: W1, f: 'forge', i: I1 });
+  assert.deepEqual([road.ws.did().ok, typeof road.ws.did().v], [true, 'string'], 'no seat told yet');
+  await road.seat('dungeon:Privateers~Hold');
+  await road.act(3, 'stationFee', { w: W2, f: 'forge', i: I2 });
+  assert.deepEqual([road.ws.did().ok, typeof road.ws.did().v], [true, 'string'], 'seated where no station stands');
+  assert.equal(road.kept().goldPieces, 500 - 2 * FORGE_FEE);
 });
 
 test('home stations: a refusal gives the fee back once; a second, a forged one and one for a work never paid are refused (mutants: refund paid twice)', async () => {
@@ -249,11 +254,12 @@ test("home stations: the cheat bots' tries: a work with no voucher or said `free
   assert.deepEqual(row.map((r) => [r.id, r.pass, r.seen]), [['home-station', true, "4 of 4 as the server's"]]);
   assert.equal(judgeRun({ bots: [], station: [{ ...tries[3], answer: 'done, then done', pass: false }] }, [])[0].pass, false);
   assert.equal(judgeRun({ bots: [], station: [{ ...tries[2], answer: 'made', pass: false }] }, [])[0].pass, false, 'a free work made');
-  // out of a town no fee is paid, and a refusal the service never signed is refused both times
+  // with no seat told the fee is paid as in a town, and given back once
   const u = await stood({ goldPieces: 100 });
   const out = await stationTries({ ...botOf(u), name: 'b', id: u.a.character });
   assert.deepEqual(out.map((x) => x.pass), [true, true, true, true], JSON.stringify(out));
-  assert.match(out[3].answer, /^no fee \(again\); refund, then refund$/);
+  assert.match(out[3].answer, /^fee paid; done, then refund$/);
+  assert.equal(u.kept().goldPieces, 100);
 });
 
 test('home stations: the clock keeps the newest fees, each read back as it was kept', async () => {

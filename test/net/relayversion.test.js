@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world314: '4f330d8d603039c15e35e6432ffe59eb2d03d0b7d5804e028f87484dec5fbf3a',   // world313's relay whose homes keep the cell of each socket a page holds on the road, start a journey from the cell that holds its origin, and take a station's fee from any seat
   world313: '1ecbadc39b5c72221a6153b28e1bfe12e13a04492970c7e6228ed65b0532fad7',   // world312's relay whose homes judge training, spells, services, journeys, a journey's fare given back and station fees as paid acts, tell a world cell as a seat, and close a page from before that law
   world312: '7c0af63b7e76e29697e1a6c9b65cb477c6b34ca51d787526a028b3368e33b321',   // world311's relay whose homes keep a realm character's gold as numbered changes, judge the bank and the ship, hear its seats and falls, and close a page from before that law
   world311: 'd9c0702d95001d245f8f504775460ea0af7c63d981eba1207ae70f97d9df7f6a',   // world310's relay whose rooms tell a home whether a mentor of its party stands by a pupil outside the game server's rooms

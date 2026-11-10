@@ -43,7 +43,7 @@ import {
   countGold,
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
-import { seatRoomOk, cellSeatOk, seatFor, SEAT_ROOMS_MAX } from './homeSeats.js';
+import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
@@ -1114,8 +1114,8 @@ export class Character {
       return json(await this._relayed(m.evs));
     }
     if (m?.t === 'seat') {
-      if (!seatRoomOk(m.room) || typeof m.on !== 'boolean') return json({ error: 'body' }, 400);
-      return json(await this._seat(m.room, m.on));
+      if (!seatRoomOk(m.room) || typeof m.on !== 'boolean' || (m.was !== undefined && !cellSeatOk(m.was))) return json({ error: 'body' }, 400);
+      return json(await this._seat(m.room, m.on, m.was ?? null));
     }
     if (m?.t === 'fall') {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
@@ -1493,7 +1493,7 @@ export class Character {
       // an act with a place needs a seat there; until the relay told one, the page asks again
       const seated = SEATED_KINDS.includes(m.k);
       if (seated && !h.owned?.rooms?.length) return no('again');
-      const at = seated ? seatFor(h.owned.rooms, SEAT_OF[m.k]) : null;
+      const at = !seated ? null : m.k === 'journey' ? journeySeat(h.owned.rooms, m.a?.o) : seatFor(h.owned.rooms, SEAT_OF[m.k]);
       if (seated && !at) return no('seat');
       // the judge reads every use the home heard
       await this._foldKept(h);
@@ -1545,7 +1545,7 @@ export class Character {
         // the home's own act, worked out on the save as it stands now, the coin heard folded in first
         if (homeKind(m.k)) {
           this._fold(h);
-          r = m.k === 'journeyBack' ? journeyBackAnswer(h.heldClock, job.at, Date.now()) : await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
+          r = m.k === 'journeyBack' ? journeyBackAnswer(h.heldClock, h.owned?.rooms ?? [], Date.now()) : await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
         }
         if (!r.ok) {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
@@ -1685,18 +1685,19 @@ export class Character {
 
   /**
    * The relay's word that the character sat down in place room `room`, or left it: kept in the owned copy, the newest
-   * SEAT_ROOMS_MAX, for the acts with a place. A character stands in one world cell: the cell told last wins.
-   * @param {string} room @param {boolean} on
+   * SEAT_ROOMS_MAX, for the acts with a place. A socket that tells a new cell names the one it told before (`was`),
+   * which goes. The newest SEAT_CELLS_MAX cells stay: one for each socket the page holds on the road.
+   * @param {string} room @param {boolean} on @param {string | null} [was]
    */
-  _seat(room, on) {
+  _seat(room, on, was = null) {
     return this._serial(async () => {
       await this._ready();
       const o = this.held?.owned;
       if (!o) return { ok: true, held: false };
-      const cell = on && cellSeatOk(room);
-      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room && !(cell && cellSeatOk(r)));
+      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room && r !== was);
       if (on) rooms.push(room);
-      o.rooms = rooms.slice(-SEAT_ROOMS_MAX);
+      const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);
+      o.rooms = rooms.filter((/** @type {string} */ r) => !cellSeatOk(r) || cells.includes(r)).slice(-SEAT_ROOMS_MAX);
       await this._keepOwn();
       return { ok: true };
     });

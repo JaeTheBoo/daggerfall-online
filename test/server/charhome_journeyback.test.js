@@ -177,6 +177,8 @@ test('journey back: a seat that moved is refused while it stays away, and the fa
   const t = await stood({ goldPieces: 100 });
   await t.seat('world:3,4');
   await t.journey(2, I1);
+  // arrived: the socket of the cell it left is gone, and another cell's tells where it stands
+  await t.seat('world:3,4', false);
   await t.seat('world:26,10');
   await t.act(3, 'journeyBack', { i: I2 });
   assert.deepEqual([t.ws.did().ok, t.ws.did().why], [false, 'again'], 'arrived elsewhere: no refund');
@@ -198,6 +200,7 @@ test("journey back: the cheat bots' try, a fare asked back from a seat the journ
   const t = await stood({ goldPieces: 100 });
   await t.seat('world:3,4');
   await t.journey(2, I1);
+  await t.seat('world:3,4', false);
   await t.seat('world:26,10');
   const pending = [];
   const h = { link: { send: (f) => pending.push(t.home.webSocketMessage(t.ws, JSON.stringify(f))) } };
@@ -213,16 +216,21 @@ test("journey back: the cheat bots' try, a fare asked back from a seat the journ
 
 test('journey back: the law on the held clock: kept, given back once within the time and seat, its minutes off every mark', () => {
   const now = 5_000_000;
-  const clock = heldJourneyKept(heldJourneyed({ ...newHeld(), minutes: 1000, raise: 900, train: 800 }, 60), I1, { c: -5, p: -7 }, 60, 'world:-3,4', now);
+  const clock = heldJourneyKept(heldJourneyed({ ...newHeld(), minutes: 1000, raise: 900, train: 800, ma: [{ i: I3 }, { i: I1 }] }, 60), I1, { c: -5, p: -7 }, 60, 'world:-3,4', now);
   assert.deepEqual(clock.jv, { i: I1, c: 5, p: 7, m: 60, s: 'world:-3,4', t: now });
   assert.deepEqual(heldOf(clock)?.jv, clock.jv, 'it rides the save');
-  assert.deepEqual(journeyBackAnswer(clock, 'world:-3,4', now + JOURNEY_BACK_MS), { ok: true, set: {}, own: { c: 5, p: 7 } });
-  assert.deepEqual(journeyBackAnswer(clock, 'world:-3,4', now + JOURNEY_BACK_MS + 1), { ok: false, why: 'back' });
-  assert.deepEqual(journeyBackAnswer(clock, 'world:-2,4', now), { ok: false, why: 'again' });
+  const here = ['town:Daggerfall', 'world:-3,4', 'world:-2,4'];
+  assert.deepEqual(journeyBackAnswer(clock, here, now + JOURNEY_BACK_MS), { ok: true, set: {}, own: { c: 5, p: 7 } }, 'its seat is one the home still holds');
+  assert.deepEqual(journeyBackAnswer(clock, here, now + JOURNEY_BACK_MS + 1), { ok: false, why: 'back' });
+  assert.deepEqual(journeyBackAnswer(clock, ['world:-2,4'], now), { ok: false, why: 'again' });
+  assert.deepEqual(journeyBackAnswer(clock, [], now), { ok: false, why: 'again' });
+  // a money act kept since read the clock with the trip's minutes on it: no fare comes back past it
+  assert.deepEqual(journeyBackAnswer({ ...clock, ma: [{ i: I1 }, { i: I2 }] }, here, now), { ok: false, why: 'back' });
+  assert.deepEqual(journeyBackAnswer({ ...clock, ma: [] }, here, now), { ok: false, why: 'back' });
   const back = heldJourneyBack(clock);
   assert.deepEqual([back.minutes, back.raise, back.train, back.jv?.r], [1000, 900, 800, 1]);
-  assert.deepEqual(journeyBackAnswer(back, 'world:-3,4', now), { ok: false, why: 'back' });
-  const free = heldJourneyKept(newHeld(), I2, null, 60, 'world:3,4', now);
-  assert.deepEqual(journeyBackAnswer(free, 'world:3,4', now), { ok: false, why: 'back' }, 'a free journey gives nothing back');
+  assert.deepEqual(journeyBackAnswer(back, here, now), { ok: false, why: 'back' });
+  const free = heldJourneyKept({ ...newHeld(), ma: [{ i: I2 }] }, I2, null, 60, 'world:3,4', now);
+  assert.deepEqual(journeyBackAnswer(free, ['world:3,4'], now), { ok: false, why: 'back' }, 'a free journey gives nothing back');
   assert.equal(heldOf({ ...clock, jv: { ...clock.jv, s: '' } })?.jv, undefined, 'a kept journey the home cannot read is dropped');
 });

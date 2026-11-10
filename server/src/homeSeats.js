@@ -7,7 +7,7 @@
 import { askHome, charHomesOn } from './characterHome.js';
 import { inCover } from './cellNodes.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
-import { cellRoomOfWire, isCellRoom } from '../../src/net/wire.js';
+import { cellRoomOfWire, isCellRoom, worldRoom } from '../../src/net/wire.js';
 
 /** The rooms a home keeps for its character, the newest: a page sits in one, and a moment in two. */
 export const SEAT_ROOMS_MAX = 8;
@@ -38,13 +38,24 @@ export const seatedInTown = (rooms) => seatFor(rooms, 'town') !== null;
 /** The fewest milliseconds between two cells told for one socket. A page that crosses cells fast tells its home at
  *  most this often, and the cell it stands in at the next pose after the wait is the one told: the last cell wins. */
 export const SEAT_CELL_MS = 2_000;
+/** The most cells a home keeps. A page holds its own cell's socket and its neighbours', and each is seated in the cell
+ *  it told last, so the home holds a few. A cell whose leave the home never heard falls off behind the newest. */
+export const SEAT_CELLS_MAX = 4;
+
+/** The cell each socket last told, and when. @type {WeakMap<object, { cell: string, at: number }>} */
+const cellsTold = new WeakMap();
 
 /**
- * The cell each socket last told, and when. `stale` once a pose fell outside its cover: the home may hold another
- * socket's cell since, so the next pose inside tells again. `due` a cell the wait held back.
- * @type {WeakMap<object, { cell: string, at: number, stale: boolean, due: string | null }>}
+ * The seat a journey sets out from. On the road it is the seated cell that holds the journey's origin `o` (a map
+ * pixel), since the home keeps the cell of each socket the page holds; else the newest seat, as for any place.
+ * @param {string[]} rooms @param {unknown} o
  */
-const cellsTold = new WeakMap();
+export function journeySeat(rooms, o) {
+  const at = seatFor(rooms, 'any');
+  if (!at || !isCellRoom(at) || !Array.isArray(o) || !Number.isSafeInteger(o[0]) || !Number.isSafeInteger(o[1])) return at;
+  const cell = worldRoom(o[0], o[1]);
+  return rooms.includes(cell) ? cell : at;
+}
 
 /** Whether the socket's attachment `a` names a realm character a home keeps. @param {any} env @param {any} a */
 const homed = (env, a) => charHomesOn(env) && !!env.CHARACTERS && typeof a?.ci === 'string' && REALM_CHARACTER_RE.test(a.ci);
@@ -70,45 +81,20 @@ export function tellSeat(room, a, on, ws = null) {
 
 /**
  * A pose in a world cell's room: the cell it stands in, told to the character's home when it changed, from the
- * socket whose cover holds it (a halo's socket never tells), at most once each SEAT_CELL_MS. A pose outside the cover
- * marks the told cell stale, and a change inside the wait waits for the socket's next frame. One internal ask a
- * change, off the room's tick. @param {any} room @param {any} ws @param {any} a @param {{ x: number, z: number }} pose @param {number} now
+ * socket whose cover holds it (a halo's socket never tells), at most once each SEAT_CELL_MS. The tell names the cell
+ * the socket told before (`was`), which the home lets go. A change inside the wait is told by a later pose: a page
+ * says its place before an act that reads it. One internal ask a change, off the room's tick.
+ * @param {any} room @param {any} ws @param {any} a @param {{ x: number, z: number }} pose @param {number} now
  */
 export function tellCell(room, ws, a, pose, now) {
   if (!isCellRoom(a?.key) || !Number.isFinite(pose?.x) || !Number.isFinite(pose?.z)) return;
   const cell = cellRoomOfWire(pose.x, pose.z);
   const was = cellsTold.get(ws);
-  if (!inCover(a, cell)) {
-    if (was) Object.assign(was, { stale: true, due: null });
-    return;
-  }
-  if (was?.cell === cell && !was.stale) {
-    was.due = null;
-    return;
-  }
-  if (was && now - was.at < SEAT_CELL_MS) {
-    was.due = cell;
-    return;
-  }
-  told(room, ws, a, cell, now);
-}
-
-/**
- * A cell the wait held back, told on the socket's next frame past the wait: a page standing still may send no pose.
- * @param {any} room @param {any} ws @param {any} a @param {number} now
- */
-export function tellCellDue(room, ws, a, now) {
-  const was = cellsTold.get(ws);
-  if (!was?.due || now - was.at < SEAT_CELL_MS || !isCellRoom(a?.key)) return;
-  told(room, ws, a, was.due, now);
-}
-
-/** Cell `cell` told to the home as the socket's seat. @param {any} room @param {any} ws @param {any} a @param {string} cell @param {number} now */
-function told(room, ws, a, cell, now) {
+  if (was?.cell === cell || !inCover(a, cell) || (was && now - was.at < SEAT_CELL_MS)) return;
   const env = room?.env;
   if (!homed(env, a)) return;
-  cellsTold.set(ws, { cell, at: now, stale: false, due: null });
-  void askHome(env, a.ci, { t: 'seat', room: cell, on: true }).catch(() => null);
+  cellsTold.set(ws, { cell, at: now });
+  void askHome(env, a.ci, { t: 'seat', room: cell, on: true, ...(was ? { was: was.cell } : {}) }).catch(() => null);
 }
 
 /**

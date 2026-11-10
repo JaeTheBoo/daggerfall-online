@@ -2191,6 +2191,15 @@ export class OnlineSession {
     if (!pose || !this.presence || !this.welcomed || (this._lastSent && !poseChanged(this._lastSent, pose))) return;
     if (this._send({ t: 'pose', p: this._poseOut(pose) })) { this._earOf(this._ws).posed = now; this._lastSent = { ...pose }; this._lastSentAt = now; this.stats.poses++; }
   }
+  /** My place said down my own cell's socket now, moved or not: a realm act asked on the road is judged by the cell
+   *  the relay last heard me in, and a still or a lone page's pose waits. True when the pose left the socket. */
+  sayWhere() {
+    const pose = this._pose, now = this._now();
+    if (!pose || !this.presence || !this.welcomed || !isCellRoom(this.room)) return false;
+    if (!this._send({ t: 'pose', p: this._poseOut(pose) })) return false;
+    this._earOf(this._ws).posed = now; this._lastSent = { ...pose }; this._lastSentAt = now; this.stats.poses++;
+    return true;
+  }
   /** DLV3: whether a `dv` word would leave now - my socket welcomed (SD-HELLO: `delveOk` is the last welcome's, and a
    *  reconnect's socket opens before its own), in a dungeon's room, at a relay that keeps its encounters. */
   delveReady() { return this.delveOk && this.welcomed && isWorldRoom(this.room); }

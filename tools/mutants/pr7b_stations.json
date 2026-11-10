@@ -176,12 +176,32 @@
   {
     "name": "PR7B-STATIONS-room-of-any-house",
     "file": "src/scenes/stationFeeHost.js",
-    "old": "if (h && (h.home || h.deed)) return [h.mapId, h.buildingKey];",
+    "old": "if (h && h.home) return [h.mapId, h.buildingKey];",
     "new": "if (h) return [h.mapId, h.buildingKey];",
     "tests": [
       "test/scenes/stationfees.test.js"
     ],
-    "why": "a house the player neither holds online nor by deed is named as a free room"
+    "why": "a deed's house is named as a free room, where the service finds no piece and refuses the work"
+  },
+  {
+    "name": "PR7B-STATIONS-the-station-unread",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "  if (modes[STATION_HERE[/** @type {keyof typeof STATION_HERE} */ (f)]]?.()?.fee !== 0) return null;",
+    "new": "",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a chain's work at a station the home does not hold names the home, and the service refuses the craft"
+  },
+  {
+    "name": "PR7B-STATIONS-fee-held-to-a-seat",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  rentRoom: 'building',\n});",
+    "new": "  rentRoom: 'building',\n  stationFee: 'town',\n});",
+    "tests": [
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "a station in a caravan or a cabin, which is no seat, could take no fee and its work would be refused"
   },
   {
     "name": "PR7B-STATIONS-room-of-any-building",

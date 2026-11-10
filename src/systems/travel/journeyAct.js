@@ -40,6 +40,10 @@ export function setJourneyGround(g) {
  *  the page's own run. @param {number} factionId */
 export const orderHomeRegion = (factionId) => (ground?.orderRegion ? ground.orderRegion(factionId) : undefined);
 
+/** The answer to a journey whose origin stands outside the road cell the home holds: a code the page asks again on
+ *  (actKinds.js ACT_ASK_AGAIN), after it has said its place. */
+export const SEAT_TRAILS = 'again';
+
 const yes = (/** @type {string} */ text, /** @type {number} */ minutes) => ({ ok: true, text, minutes });
 const no = (/** @type {string} */ text) => ({ ok: false, text });
 const pixelOf = (/** @type {unknown} */ v) =>
@@ -138,6 +142,8 @@ export const journeyPaidText = (g) =>
 export function journeyRule(entity, a) {
   const place = actPlaceOf(a);
   const from = place === false ? null : journeyFrom(entity, a, place);
+  // the road's cell can trail the page: the relay hears a still or a lone page's pose late, so the page asks again
+  if (!from && place && place.kind === 'world' && pixelOf(a?.o)) return no(SEAT_TRAILS);
   if (!from || !ground) return no(t('realm.act.seat', 'You must be there to do that.'));
   const trip = journeyTrip(entity, a, from, ground);
   if (!(totalGoldAmount(entity) >= trip.totalCost && goldAmount(entity) >= trip.piecesCost))

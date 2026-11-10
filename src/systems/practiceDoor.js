@@ -54,6 +54,15 @@ export function practiceRoom() {
   return { wr, ...(Number.isSafeInteger(s.layer) && s.layer > 0 ? { ly: s.layer } : {}) };
 }
 
+/**
+ * The page's place said to the relay now, ahead of an act the home judges by the road's cell (a journey, its fare
+ * back): the relay tells the home the cell of the pose it hears. Nothing while no home plays the character.
+ */
+export function sayWhere() {
+  const session = homed === true ? online() : null;
+  if (typeof session?.sayWhere === 'function') session.sayWhere();
+}
+
 /** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
 export const servedCounts = (id) =>
   homed && SERVED_COUNTS.includes(id) && served() === true && !(FREE_COUNTS.includes(id) && free() === true);

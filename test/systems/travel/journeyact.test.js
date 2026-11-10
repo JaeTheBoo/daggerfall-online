@@ -3,7 +3,7 @@
 // asks it (src/scenes/journeyFares.js).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { journeyRule, journeyTrip, journeyFrom, setJourneyGround, JOURNEY_WAY } from '../../../src/systems/travel/journeyAct.js';
+import { journeyRule, journeyTrip, journeyFrom, setJourneyGround, JOURNEY_WAY, SEAT_TRAILS } from '../../../src/systems/travel/journeyAct.js';
 import { setActPlaces } from '../../../src/systems/actPlace.js';
 import { asOnlinePage } from '../../../game-server/src/lootRolls.js';
 import { TravelPopUpWindow } from '../../../src/ui/travel/travelPopUp.js';
@@ -11,7 +11,7 @@ import { guildFastTravel } from '../../../src/systems/guild/guildVariants.js';
 import { CLIMATES } from '../../../src/formats/mapsTables.js';
 import { IT_POPUP, itTrip, readImmersiveTravelSettings } from '../../../src/systems/immersiveTravel.js';
 import { calculateTravelTime, setSeaTide } from '../../../src/systems/travel/travel.js';
-import { ACT_KINDS, JOURNEY_RIDE_MS, JOURNEY_WAYS, actValid, SEAT_OF } from '../../../src/net/realm/actKinds.js';
+import { ACT_KINDS, ACT_ASK_AGAIN, JOURNEY_RIDE_MS, JOURNEY_WAYS, actValid, SEAT_OF } from '../../../src/net/realm/actKinds.js';
 import { GO_HOLD_MS } from '../../../src/scenes/wagon/wagonRiders.js';
 import { journeyArgs, journeyWayOf, createJourneyFares } from '../../../src/scenes/journeyFares.js';
 import { totalGoldAmount } from '../../../src/systems/court.js';
@@ -105,7 +105,18 @@ test('JOURNEY the origin is the seat: inside the told world cell, in the Bay and
   // the page says it stands a cell away from the seat the relay told: a forged origin
   const e = purse(5000);
   const forged = asOnlinePage(() => journeyRule(e, ask([410, 160], [420, 160], { at: CELL(200, 150) })));
-  assert.deepEqual([forged.ok, forged.text, totalGoldAmount(e)], [false, 'You must be there to do that.', 5000]);
+  assert.deepEqual([forged.ok, forged.text, totalGoldAmount(e)], [false, SEAT_TRAILS, 5000], 'a code the page asks again on, never a fare');
+  assert.ok(ACT_ASK_AGAIN.includes(SEAT_TRAILS));
+  // a place that is no road cell, and an origin that is no pixel, are refused in words
+  const unplaced = asOnlinePage(() => journeyRule(purse(5000), ask([410, 160], [420, 160], { at: 'dungeon:m999999999' })));
+  assert.deepEqual([unplaced.ok, unplaced.text], [false, 'You must be there to do that.']);
+  // a town keyed by its region and name has no pixel to set out from: a place is never the trailing cell's case
+  setActPlaces((room) => (room === 'town:17.keep' ? { room, kind: 'town', regionIndex: 17, mapPixel: null, mapId: null } : placed(room)));
+  const keyed = asOnlinePage(() => journeyRule(purse(5000), ask([410, 160], [420, 160], { at: 'town:17.keep' })));
+  assert.deepEqual([keyed.ok, keyed.text], [false, 'You must be there to do that.']);
+  setActPlaces(placed);
+  const nowhere = asOnlinePage(() => journeyRule(purse(5000), { ...ask([410, 160], [420, 160], { at: CELL(200, 150) }), o: 'x' }));
+  assert.deepEqual([nowhere.ok, nowhere.text], [false, 'You must be there to do that.']);
   // a pixel on the cell's edge is the cell's, one past it is not
   assert.deepEqual(journeyFrom({}, { o: [207, 159] }, placed('world:12,9')), { x: 207, y: 159 });
   assert.equal(journeyFrom({}, { o: [208, 160] }, placed('world:12,9')), null);

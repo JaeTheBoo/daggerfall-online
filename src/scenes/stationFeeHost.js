@@ -2,8 +2,8 @@
 // A crafting station's fee while a home holds the character and the account service checks vouchers (its state says
 // `stations`). The home takes the fee (actKinds.js stationFee) and answers a voucher, and the work carries it. A work
 // the service did not make comes back with its signed refusal, and the home gives the fee back once. A free station's
-// work names its room, where the service's records hold it; any other pays the station's fee. Elsewhere, and offline,
-// the page pays the fee itself on the work's answer, as before.
+// work names its room, where the service's records hold it; any other pays the station's fee, from wherever the
+// player stands. Elsewhere, and offline, the page pays the fee itself on the work's answer, as before.
 import { accountRefusalText } from '../net/accountClient.js';
 import { actEntity, actThroughHome, doAct } from '../systems/realmActs.js';
 import { t } from '../systems/textManager.js';
@@ -14,17 +14,30 @@ import { BUILDING_TYPES } from '../world/buildingNames.js';
 export const workRefusalText = (r) =>
   r?.error === 'station-fee' && typeof r.text === 'string' && r.text ? r.text : accountRefusalText(r?.error);
 
+/** The page's reader of each station where the player stands (worldModes.js): its fee there, 0 at a free one. */
+const STATION_HERE = Object.freeze({
+  alchemy: 'alchemyHere',
+  enchant: 'enchantHere',
+  forge: 'forgeHere',
+  jewel: 'jewellerHere',
+  loom: 'loomHere',
+  mason: 'masonHere',
+  workbench: 'workbenchHere',
+});
+
 /**
- * The room a free station stands in, as the account service finds it in its records: the house the player stands in
- * when it is an online home, a hall or a deed (worldModes portalBookHere), or the palace the player stands in. A cabin,
- * a caravan and a private visit name none. Asked only where the page found the station free.
- * @param {any} modes @returns {[number, number] | null}
+ * The room station `f` stands free in, as the account service finds it in its records: the house the player stands in
+ * when it is an online home or a hall (worldModes portalBookHere), or the palace the player stands in. A cabin, a
+ * caravan, a private visit and a house held by deed name none: their pieces stand in no record of the service. Nor
+ * does a room that holds no station `f`, which a chain's work at another station asks of.
+ * @param {any} modes @param {string} f @returns {[number, number] | null}
  */
-export function stationRoomOf(modes) {
+export function stationRoomOf(modes, f) {
   const b = modes?.interiorBuilding;
-  if (!b) return null;
+  if (!b || !Object.hasOwn(STATION_HERE, f)) return null;
+  if (modes[STATION_HERE[/** @type {keyof typeof STATION_HERE} */ (f)]]?.()?.fee !== 0) return null;
   const h = modes.portalBookHere?.() ?? null;
-  if (h && (h.home || h.deed)) return [h.mapId, h.buildingKey];
+  if (h && h.home) return [h.mapId, h.buildingKey];
   return b.buildingType === BUILDING_TYPES.Palace && b.townMapId > 0 ? [b.townMapId, b.buildingKey] : null;
 }
 

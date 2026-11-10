@@ -15,6 +15,7 @@ import { SKILL_SOFT_CAP, SKILL_HARD_CAP } from '../../src/systems/skillSoftcap.j
 import { SKILL_WEIGHED_MAX } from '../../src/net/realm/ownSeats.js';
 import { SERVER_SKILL_SLOTS } from '../../src/net/realm/saveOwners.js';
 import { heldOf } from '../../src/net/realm/heldClock.js';
+import { SEAT_CELLS_MAX } from '../../server/src/homeSeats.js';
 import {
   applyChange, placeChange, usesAfter, changeValid, weighedAlike, movedBy, changesAfter, toldOf, USES_CLAMP, SKILL_PASS, SKILL_TOP, TOLD_MAX,
 } from '../../src/net/realm/homeChange.js';
@@ -179,9 +180,9 @@ async function stood({ judged = false } = {}) {
   };
   /** An act as the page asks it. */
   const act = (home, ws, n, k, a) => home.webSocketMessage(ws, JSON.stringify({ t: 'do', n, k, a }));
-  /** The relay's word that the character sat down in `room`. */
-  const seat = (home, p, room, on = true) =>
-    home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${p.character}`, { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'seat', room, on }) }));
+  /** The relay's word that the character sat down in `room`; `was` the cell the same socket told before. */
+  const seat = (home, p, room, on = true, was = undefined) =>
+    home.fetch(new Request(`https://home${CHAR_HOME_PREFIX}${p.character}`, { method: 'POST', headers: { [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ t: 'seat', room, on, was }) }));
   return { S, env, homes, player, hello, ck, post, leave, judge, act, seat };
 }
 
@@ -941,18 +942,25 @@ test('home gold: a ship is bought only where the relay told a seat in a town; un
   assert.deepEqual(judge.asks, ['boot', 'shipBuy']);
 });
 
-test("home seats: one world cell is kept, the last told, beside the place rooms; a cell's unseat leaves the others (mutants: cell seat)", async () => {
+test("home seats: each socket's cell is kept beside the place rooms, a tell lets go the cell its socket told before, and the newest few stay; a cell's unseat leaves the others (mutants: cell seat)", async () => {
   const { player, hello, seat } = await stood({ judged: true });
   const a = await player('Aldric');
   const { home } = await hello(a);
   await seat(home, a, 'town:Daggerfall');
   await seat(home, a, 'world:3,4');
   await seat(home, a, 'world:-3,4');
-  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:-3,4'], 'the cell past the Bay took the one in the Bay');
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:3,4', 'world:-3,4'], 'two sockets on the road, each in its cell');
+  await seat(home, a, 'world:-4,4', true, 'world:-3,4');
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:3,4', 'world:-4,4'], 'a socket that crossed lets go the cell it told before');
   await seat(home, a, 'world:3,4', false);
-  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:-3,4'], 'an unseat of a cell no longer kept moves nothing');
-  await seat(home, a, 'world:-3,4', false);
-  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall']);
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:-4,4'], 'a leave unseats its own cell alone');
+  await seat(home, a, 'world:3,4', false);
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', 'world:-4,4'], 'an unseat of a cell no longer kept moves nothing');
+  // cells whose leave the home never heard fall off behind the newest
+  for (let i = 0; i < SEAT_CELLS_MAX; i++) await seat(home, a, `world:${20 + i},1`);
+  assert.deepEqual(home.held.owned.rooms, ['town:Daggerfall', ...Array.from({ length: SEAT_CELLS_MAX }, (_, i) => `world:${20 + i},1`)]);
+  const bad = await seat(home, a, 'world:1,1', true, 'town:Daggerfall');
+  assert.equal(bad.status, 400, 'the cell before is a cell');
 });
 
 test('home seats: a seat left while the judge runs makes the act ask again, and nothing moves (mutants: seat changed mid-ask)', async () => {
@@ -1036,7 +1044,7 @@ test('home journeys: a journey from the cell the relay told is paid by the judge
   assert.deepEqual(judge.asks, ['boot', 'journey']);
 });
 
-test("home journeys: an origin outside the told cell is refused, past the Bay too, and nothing moves (mutants: journey from the page's position)", async (t) => {
+test("home journeys: an origin outside the told cell is asked again, past the Bay too, and nothing moves (mutants: journey from the page's position)", async (t) => {
   journeyWorld();
   t.after(journeyWorldGone);
   const { player, hello, act, seat } = await stood({ judged: true });
@@ -1046,11 +1054,29 @@ test("home journeys: an origin outside the told cell is refused, past the Bay to
   const minutes = heldMinutes(home);
   await seat(home, a, 'world:-3,4');
   await act(home, ws, 2, 'journey', trip(I1, { o: [200, 150] }));
-  assert.deepEqual([ws.all('did').at(-1).ok, ws.all('did').at(-1).why], [false, 'You must be there to do that.']);
+  assert.deepEqual([ws.all('did').at(-1).ok, ws.all('did').at(-1).why], [false, 'again'], 'the cell may trail the page: a code the page asks again on');
   assert.equal(home.held.save, before, 'nothing kept');
   assert.equal(heldMinutes(home), minutes, 'no minutes passed');
   await act(home, ws, 3, 'journey', trip(I2, { o: [-40, 70] }));
   assert.equal(ws.all('did').at(-1).ok, true, 'from inside the cell past the Bay');
+});
+
+test("home journeys: with two sockets on the road, a journey sets out from the seated cell that holds its origin, the older one too (mutants: the journey's seat unread by the home)", async (t) => {
+  journeyWorld();
+  t.after(journeyWorldGone);
+  const { player, hello, act, seat } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const { home, ws } = await hello(a);
+  // the player crossed into the next node and walked back: its first socket still holds the cell it stands in
+  await seat(home, a, 'world:12,9');
+  await seat(home, a, 'world:13,9');
+  assert.deepEqual(home.held.owned.rooms, ['world:12,9', 'world:13,9']);
+  await act(home, ws, 2, 'journey', trip(I1));
+  assert.equal(ws.all('did').at(-1).ok, true, 'from the older socket\'s cell, which holds the origin');
+  await act(home, ws, 3, 'journey', trip(I2, { o: [210, 150] }));
+  assert.equal(ws.all('did').at(-1).ok, true, 'and from the newer one\'s');
+  await act(home, ws, 4, 'journey', trip('00000000000000c3', { o: [400, 150] }));
+  assert.deepEqual([ws.all('did').at(-1).ok, ws.all('did').at(-1).why], [false, 'again'], 'an origin in no seated cell is asked again');
 });
 
 test('home journeys: a seat left while the judge runs makes the journey ask again, and nothing moves (mutants: seat changed mid-ask)', async (t) => {
@@ -1068,7 +1094,7 @@ test('home journeys: a seat left while the judge runs makes the journey ask agai
   });
   const acting = act(home, ws, 2, 'journey', trip(I1));
   await ticks();
-  await seat(home, a, 'world:13,9');
+  await seat(home, a, 'world:13,9', true, 'world:12,9');
   judge.hold = null;
   release();
   await acting;

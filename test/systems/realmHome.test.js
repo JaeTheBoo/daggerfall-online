@@ -1921,6 +1921,36 @@ test("through a home a checkpoint, a training and a lesson name the room the pag
   }
 });
 
+test("an act the road's cell may seat says the page's place to the relay before each ask, and no other act does (mutants: the place unsaid; said once alone; said for every act)", async () => {
+  let said = 0;
+  setPracticeHome(true);
+  setPracticeRoom(() => ({ status: 'open', room: 'world:10,20', sayWhere: () => { said++; } }));
+  try {
+    const { home, s, clk } = await booted();
+    home.judge = () => ({ ok: true, set: {} });
+    assert.equal((await s.act('master', { id: 3 })).ok, true);
+    assert.equal(said, 0, 'an act with no seat on the road says nothing');
+    // the home's cell trails the page: the judge asks again until the relay has told the cell the page said
+    const answers = [{ ok: false, why: 'again' }, { ok: false, why: 'again' }, { ok: true, set: {} }];
+    home.judge = () => answers.shift();
+    const dos = () => home.got.filter((f) => f.t === 'do' && f.k === 'journey');
+    const p = s.act('journey', { to: [420, 160], o: [200, 150], sp: 0, inn: 0, ship: 0, w: 0, i: '00000000000000a1' });
+    await flush();
+    assert.deepEqual([said, dos().length], [1, 1], 'said before the first ask');
+    await clk.run(ACT_RETRY_MS);
+    assert.deepEqual([said, dos().length], [2, 2], 'and before the next: a cell the relay held back is told by this pose');
+    await clk.run(ACT_RETRY_MS * 2);
+    assert.equal((await settled(p)).ok, true);
+    assert.deepEqual([said, dos().length], [3, 3]);
+    home.judge = () => ({ ok: true, set: {} });
+    assert.equal((await s.act('journeyBack', { i: '00000000000000b2' })).ok, true);
+    assert.equal(said, 4, 'a fare asked back is read by the cell too');
+  } finally {
+    setPracticeRoom(null);
+    setPracticeHome(false);
+  }
+});
+
 test("a realm act goes right after a checkpoint of the save as it stands, and the home's did answers it", async () => {
   const { home, s } = await booted();
   s.saveAsItGoes(() => { s.checkpoint(saveOf({ level: 9 })); });

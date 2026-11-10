@@ -315,8 +315,6 @@ export const SEAT_OF = Object.freeze({
   summon: 'indoors',
   donate: 'building',
   rentRoom: 'building',
-  // every station that asks a fee stands in a town: a shop's, a Mages Guild hall's, or a joinery's yard in the street
-  stationFee: 'town',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

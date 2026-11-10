@@ -15,7 +15,7 @@ import { createStationFees, stationRoomOf, workRefusalText } from '../../src/sce
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from '../../server/src/stationActs.js';
 import { FORGE_FEE, LOOM_FEE, xpForRank } from '../../src/net/professionLaw.js';
-import { voucherTrue } from '../../src/net/stationLaw.js';
+import { voucherTrue, STATION_FEES } from '../../src/net/stationLaw.js';
 import { accountProf, SESSION_KEY, accountRefusalText } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
 import { standService, sessionStorageOf } from '../accountDb.mjs';
@@ -132,21 +132,36 @@ test("station fees: a free station in a room the service cannot find pays the st
   setActHome(null);
 });
 
-test("station fees: a free station's room is the online home, hall or deed the player stands in, or the palace; a cabin, a caravan or a private visit names none, in the Bay and past it (mutants: a free station on the page's word)", () => {
-  const modes = (/** @type {any} */ b, /** @type {any} */ house) => ({ interiorBuilding: b, portalBookHere: () => house });
+test("station fees: a free station's room is the online home or hall the player stands in, or the palace, where that station stands free; a deed's house, a cabin, a caravan, a private visit and a room without the station name none, in the Bay and past it (mutants: a free station on the page's word; a deed's room named; the station unread)", () => {
+  const free = () => ({ kind: 'home', fee: 0 });
+  const modes = (/** @type {any} */ b, /** @type {any} */ house, /** @type {any} */ here = { forgeHere: free }) => ({ interiorBuilding: b, portalBookHere: () => house, ...here });
   for (const map of [1050578, 3_400_123]) {
     const b = { townMapId: map, buildingKey: 12, buildingType: BUILDING_TYPES.House1 };
-    assert.deepEqual(stationRoomOf(modes(b, { home: { own: true }, deed: false, mapId: map, buildingKey: 12 })), [map, 12], 'an online home or a hall');
-    assert.deepEqual(stationRoomOf(modes(b, { home: null, deed: true, mapId: map, buildingKey: 12 })), [map, 12], 'a deed');
-    assert.equal(stationRoomOf(modes(b, { home: null, deed: false, mapId: map, buildingKey: 12 })), null);
-    assert.equal(stationRoomOf(modes(b, null)), null, 'a cabin, a caravan or a private visit');
+    const home = { home: { own: true }, deed: false, mapId: map, buildingKey: 12 };
+    assert.deepEqual(stationRoomOf(modes(b, home), 'forge'), [map, 12], 'an online home or a hall');
+    assert.equal(stationRoomOf(modes(b, home), 'loom'), null, "no loom stands in the room: a chain's work at one pays its fee");
+    assert.equal(stationRoomOf(modes(b, home, { forgeHere: () => ({ kind: 'shop', fee: FORGE_FEE }) }), 'forge'), null, 'a station that asks a fee');
+    assert.equal(stationRoomOf(modes(b, home, { forgeHere: () => null }), 'forge'), null, 'no station here');
+    assert.equal(stationRoomOf(modes(b, { home: null, deed: true, mapId: map, buildingKey: 12 }), 'forge'), null, "a deed's house: its pieces stand in no record of the service");
+    assert.equal(stationRoomOf(modes(b, { home: null, deed: false, mapId: map, buildingKey: 12 }), 'forge'), null);
+    assert.equal(stationRoomOf(modes(b, null), 'forge'), null, 'a cabin, a caravan or a private visit');
     const palace = { townMapId: map, buildingKey: 3, buildingType: BUILDING_TYPES.Palace };
-    assert.deepEqual(stationRoomOf(modes(palace, null)), [map, 3], "the palace's Charter Room");
+    assert.deepEqual(stationRoomOf(modes(palace, null), 'forge'), [map, 3], "the palace's Charter Room");
+    assert.equal(stationRoomOf(modes(b, home), 'anvil'), null, 'no such station');
   }
-  assert.equal(stationRoomOf(modes(null, null)), null, 'outdoors');
-  assert.equal(stationRoomOf(null), null);
-  const host = readFileSync(new URL('../../src/scenes/professionsHost.js', import.meta.url), 'utf8');
-  assert.match(host, /createStationFees\(\{ book: profBook, say: \(text\) => townTalk\.say\(text\), freeRoom: \(\) => stationRoomOf\(host\.modes\) \}\)/);
+  assert.equal(stationRoomOf(modes(null, null), 'forge'), null, 'outdoors');
+  assert.equal(stationRoomOf(null, 'forge'), null);
+  // every station that asks a fee has its reader on the world's modes, by the name the host reads it
+  const world = src('src/scenes/worldModes.js');
+  const names = { alchemy: 'alchemyHere', enchant: 'enchantHere', forge: 'forgeHere', jewel: 'jewellerHere', loom: 'loomHere', mason: 'masonHere', workbench: 'workbenchHere' };
+  assert.deepEqual(Object.keys(names).sort(), Object.keys(STATION_FEES).sort());
+  const b = { townMapId: 1050578, buildingKey: 12, buildingType: BUILDING_TYPES.House1 };
+  for (const [f, name] of Object.entries(names)) {
+    assert.ok(world.includes(`\n    ${name}() {\n`), `${name} is a reader of the world's modes`);
+    assert.deepEqual(stationRoomOf(modes(b, { home: { own: true }, mapId: 1050578, buildingKey: 12 }, { [name]: free }), f), [1050578, 12], f);
+  }
+  const host = src('src/scenes/professionsHost.js');
+  assert.match(host, /createStationFees\(\{ book: profBook, say: \(text\) => townTalk\.say\(text\), freeRoom: \(f\) => stationRoomOf\(host\.modes, f\) \}\)/);
 });
 
 test('station fees: a fee the purse and letters cannot meet is refused in the page\'s words, and nothing moves', async () => {
