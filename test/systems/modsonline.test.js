@@ -307,7 +307,7 @@ test('MODS-ONLINE-3 by execution: the survival system writes only its own entity
   assert.notEqual(JSON.stringify(mine), JSON.stringify(body()), 'and they really did land on mine');
 });
 
-test('MODS-ONLINE-5: one ruleset per room - the reason PCAAO is forced whole forces RR\'s six combat overrides the same way, and intensive training is forced OFF because the shared clock would hand its +4 out for free', () => {
+test('MODS-ONLINE-5: one ruleset per room - the reason PCAAO is forced whole forces RR\'s six combat overrides the same way, and intensive training is forced on, since the realm prices the session and raises the skill itself', () => {
   const rr = ONLINE_ROOM_MOD_KEYS['roleplay-realism'];
   for (const k of ['advancedArchery', 'weaponSpeed', 'weaponMaterials', 'encumbranceEffects']) assert.equal(onlineForcedModSetting('roleplay-realism', k, '?online=1'), true, `${k} is the room's, at the mod's own default`);
   assert.equal(onlineForcedModSetting('roleplay-realism', 'equipDamage', '?online=1'), false, 'WEAR-VANILLA: the armour x5 is the room\'s, forced off (the port\'s default)');
