@@ -810,6 +810,22 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   held out before the muzzle, seeing the head from the side. The head reaches down until its lower lip rests on the
   palm (`FEED_TURN`, `FEED_LOWER`, solved by `--reach` and checked each run). The turns are touchPose.js's, bone for
   bone, so the 3D horse and the close-up react alike.
+- **The touch's head.** `tools/sprite-forge/fphead.py` gives the close-up the face the game's bake has no room for.
+  The bake paints its eyes on the coat and blends its head and jaw across the whole face. `install` subdivides the
+  body once and cuts a mouth along the lip line (`LIP_LINE`). Each crossing is two vertices, the upper lip the head's
+  and the lower the jaw's, and one shared at each corner, so the corner stretches as skin. Each lip's edge folds in
+  toward the mouth (`LIP_FOLD`), so the smoothing rounds it as a lip.
+- **The touch's face.** `Head` dresses the Courser with the mouth's inside (dark, its gums along the lips), the
+  incisors and the tongue; each eye (a glossy eyeball, its pupil a bar, in dark lids and lashes); the nostrils and the
+  muzzle's dark skin. Each rides its bones as the tack does. Each shot sets its upper lids (soft while stroked, a
+  blink), its nostrils (a sniff), its upper lip reaching for the food, and at the bite its lips: the upper curled off
+  the teeth and the lower drooped (fptouch.py `LIDS`, `SNIFFS`, `LIPS`, `GAPE`). The jaw moves whole, so a degree parts
+  the incisors about 9 mm, and the bite opens 13. The mouth lies in the head's own shadow, where it would draw as a
+  black hole, so its inside, teeth and tongue glow a little of their own colour (`MOUTH_GLOW`).
+- **The touch's texel.** Blender takes no pixel narrower than it is tall, so the forge's ask of 0.8 wide is kept
+  square and the picture comes out 1.25 times too tall. The touch asks the same shape as 1 wide and 1.25 tall
+  (`fphead.true_texels`), for its horse and its hand alike. The hand's grade reads the fitter's raster, which lies
+  on the render, so the palm held out is graded as the glove it is.
 - **The touch's shots.** Twelve for a pet and fourteen for a feed, on the screen's whole canvas, graded as the ride is,
   with coat maps. Each kind's `SEQUENCES` is the order the game plays them: a stroke down the nose and back twice, or a
   bite and two chews. A bluish grey on the coat is warmed (`warm_greys`): the sky's light lies on the muzzle's grey
@@ -1492,6 +1508,9 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   other horse stands down with mine while it plays.
 - To reach the horse with its elbow off the screen, the touch's arm takes the shoulder forward with it (`UPPER_ARM`),
   further than a shoulder goes. The upper arm is never seen.
+- The ride's, the cart's and the bench's renders still ask 0.8-wide pixels, which Blender keeps square, so they come
+  out 1.25 times too tall against the forge's own projection; the touch alone asks the true shape (`true_texels`).
+- The 3D horse on the Morrowind lane has the bake's painted eyes and blended jaw: the close-up's head is the forge's.
 - On the Morrowind lane the 3D horse is drawn in first person, and the Morrowind arms hold no reins there.
 - The ride's neck shows no muscle of its own: Daggerfall paints the neck's muscles, and the Courser's neck is smooth, so
   only the coat's painted shading gives it form. Its view also shows the head from behind, where Daggerfall's shows the

@@ -28,6 +28,7 @@ import fpride  # noqa: E402  (bpy, and mathutils with it)
 import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
+import fphead  # noqa: E402
 import horse  # noqa: E402
 import riding  # noqa: E402
 import stage  # noqa: E402
@@ -41,15 +42,15 @@ PET_TARGET = (0.25, 1.1, 1.48)
 # from it on this bearing (degrees right of the horse's ahead), and the look pitched so the palm stands on this row
 # of the screen. At the bite the lower lip rests LIPS_OVER on the palm, the food in the open mouth, solved from
 # FEED_START (the turn, then each lowering) to within REACH_GAP metres
-FEED_PALM = (0.28, 1.45, 1.22)
+FEED_PALM = (0.26, 1.42, 1.25)
 FEED_BEARING, FEED_ARM, PALM_ROW = 100.0, 0.75, 160.0
 LIPS_OVER, LIP_DEEP = 0.015, 0.025
 FEED_START = (25.0, -14.0, -6.0, 0.0)
 REACH_GAP = 0.03
 # the feed's reach as `--reach` solves it: the turn and each lowering, degrees, checked each run. touchPose.js's 3D
 # horse lowers its head for a feed by the same
-FEED_TURN = 25.2
-FEED_LOWER = {'NeckBase': -9.3, 'NeckUpper': 4.3, 'Head': 0.0}
+FEED_TURN = 23.8
+FEED_LOWER = {'NeckBase': -5.3, 'NeckUpper': 2.3, 'Head': 0.0}
 # the touch's own light, in the camera's space: the sun high over my right shoulder, a little ahead, and the sky round
 LIGHT = {'lamp': [0.0, 0.0, 0.0, 0.0], 'sun': [-0.35, 0.45, -1.0, 40.0], 'world': 5.0}
 # the head's turn toward the eye, shared down the neck, at most MOST degrees (touchPose.js TOUCH_TURN)
@@ -58,19 +59,31 @@ SHARE = {'NeckBase': 0.3, 'NeckUpper': 0.35, 'Head': 0.35}
 # a pet: the head lowered into the hand (degrees, down negative), the ears a little forward, soft
 PET_LOWER = {'NeckBase': -8.0, 'Head': -6.0}
 PET_EARS = -5.0
-# a feed: the ears pricked forward, the jaw open for the bite and its chewing between two openings
+# a feed: the ears pricked forward, the jaw open for the bite and its chewing between two openings (degrees: the
+# close-up's jaw moves whole, fphead.py, so a degree parts the lips about 9 mm at the front)
 FEED_EARS = -15.0
-BITE, CHEW = 14.0, (3.0, 9.0)
+BITE, CHEW = 13.0, (0.3, 3.2)
 BITES = ('feed-4', 'feed-5')   # the shots that open the jaw wide for the bite, not a chew
+GAPE = (1.0, 0.3)   # the lips' share of the jaw's opening (fphead.py `gape`): the bite's, and a chew's or a pet's
+# a pet: the mouth working, licking and chewing as a calm horse does, open between these
+PET_MOUTH = (0.0, 1.8)
+# each shot's upper lids (0 open, 1 shut; fphead.py LID_OPEN where none is given): soft while the hand strokes, a
+# blink as it goes, and a blink as a feed's head lifts away; its nostrils sniffing the hand or the food as it comes;
+# and its upper lip reaching for the food or the hand
+LIDS = {'pet-4': 0.4, 'pet-5': 0.5, 'pet-6': 0.55, 'pet-7': 0.5, 'pet-8': 0.45, 'pet-9': 0.4, 'pet-10': 0.95,
+        'feed-9': 0.3, 'feed-10': 0.3, 'feed-12': 0.95}
+SNIFFS = {'pet-2': 0.6, 'pet-3': 0.4, 'feed-1': 0.6, 'feed-2': 1.0, 'feed-3': 0.7}   # the nostrils flared, sniffing
+LIPS = {'pet-5': 0.4, 'pet-6': 0.6, 'pet-7': 0.3, 'feed-2': 0.5, 'feed-3': 1.0, 'feed-4': 0.8, 'feed-5': 0.3,
+        'feed-9': 0.3, 'feed-11': 0.2}
 SMOOTH = 2   # the body's subdivision levels
 # each kind's shots: (key, the turn's ease, a nod, the jaw's opening, where the hand is). A pet's hand is a point of
 # its stroke (0 under the eye, 1 down at the nostrils; under 0 rising to it; None: off the screen); a feed's is the
 # palm's rise to the lips (1 under them; -1 or less off the screen) and whether the food is still on it
 PET_SHOTS = (
     ('pet-0', 0.2, 0.0, 0.0, None), ('pet-1', 0.5, 0.0, 0.0, -0.4), ('pet-2', 0.8, 0.0, 0.0, -0.15),
-    ('pet-3', 1.0, -1.0, 0.0, 0.0), ('pet-4', 1.0, -2.0, 0.0, 0.2), ('pet-5', 1.0, -2.5, 0.0, 0.4),
-    ('pet-6', 1.0, -2.0, 0.0, 0.6), ('pet-7', 1.0, -1.0, 0.0, 0.8), ('pet-8', 1.0, 0.0, 0.0, 0.5),
-    ('pet-9', 1.0, 0.5, 0.0, 0.25), ('pet-10', 0.8, 0.0, 0.0, -0.2), ('pet-11', 0.45, 0.0, 0.0, None),
+    ('pet-3', 1.0, -1.0, 0.0, 0.0), ('pet-4', 1.0, -2.0, 0.3, 0.2), ('pet-5', 1.0, -2.5, 0.8, 0.4),
+    ('pet-6', 1.0, -2.0, 1.0, 0.6), ('pet-7', 1.0, -1.0, 0.4, 0.8), ('pet-8', 1.0, 0.0, 0.0, 0.5),
+    ('pet-9', 1.0, 0.5, 0.6, 0.25), ('pet-10', 0.8, 0.0, 0.0, -0.2), ('pet-11', 0.45, 0.0, 0.0, None),
 )
 FEED_SHOTS = (
     ('feed-0', 0.2, 0.0, 0.0, (-1.0, True)), ('feed-1', 0.45, 0.0, 0.0, (0.5, True)),
@@ -92,7 +105,7 @@ SEQUENCES = {
 # nostrils, where my arm reaches with its elbow off the screen and my fingers stay under the eye. The palm is laid
 # PALM_GAP off the hide there (over the bridle's straps), fingers up the face
 PALM_GAP = 0.012
-STROKE = ((264.0, 120.0), (290.0, 166.0))
+STROKE = ((268.0, 128.0), (292.0, 170.0))
 # a hand short of its place (a rise under 1) is this many metres lower (each kind's) and drawn back toward me for each
 # unit: a pet's rises from the screen's foot to the stroke, a feed's from just under it to the palm's place
 DROP, DRAW_BACK = {'pet': 0.22, 'feed': 0.12}, 0.08
@@ -129,6 +142,8 @@ def look(eye, target):
 
 
 def _body():
+    """The bake with the close-up's mouth (fphead.py), and its body."""
+    fphead.install()
     b = horse.bake()
     return b, next(m for m in b['meshes'] if m['part'] == 'body')
 
@@ -288,18 +303,22 @@ def hand_targets(shot):
 
 @functools.lru_cache(maxsize=1)
 def shots():
-    """Every shot: {key, kind, extra, view (bake -> camera), hand}: a pet's hand its stroke's point and rise (or
-    None); a feed's its rise to the lips, whether the food is on it and the palm's point (the bake's frame)."""
+    """Every shot: {key, kind, extra, view (bake -> camera), hand, lid, lip}: a pet's hand its stroke's point and
+    rise (or None); a feed's its rise to the lips, whether the food is on it and the palm's point (the bake's frame);
+    its upper lids and its upper lip (fphead.py `Head.pose`)."""
     out = []
     pet_view = look(PET_EYE, PET_TARGET)
     pet_turn = min(MOST, math.degrees(math.atan2(PET_EYE[0], PET_EYE[1])))
-    for key, ease, nod, _, hand in PET_SHOTS:
-        out.append({'key': key, 'kind': 'pet', 'view': pet_view, 'hand': hand,
-                    'extra': turns(pet_turn, PET_LOWER, ease, nod, PET_EARS)})
+    for key, ease, nod, jaw, hand in PET_SHOTS:
+        out.append({'key': key, 'kind': 'pet', 'view': pet_view, 'hand': hand, 'lid': LIDS.get(key, fphead.LID_OPEN),
+                    'lip': LIPS.get(key, 0.0), 'sniff': SNIFFS.get(key, 0.0), 'gape': jaw * GAPE[1],
+                    'extra': turns(pet_turn, PET_LOWER, ease, nod, PET_EARS, jaw, PET_MOUTH)})
     view = feed_view()
     for key, ease, nod, jaw, (rise, food) in FEED_SHOTS:
         opens = (CHEW[0], BITE) if key in BITES else CHEW
         out.append({'key': key, 'kind': 'feed', 'view': view, 'hand': (rise, food, FEED_PALM),
+                    'lid': LIDS.get(key, fphead.LID_OPEN), 'lip': LIPS.get(key, 0.0), 'sniff': SNIFFS.get(key, 0.0),
+                    'gape': jaw * (GAPE[0] if key in BITES else GAPE[1]),
                     'extra': turns(FEED_TURN, FEED_LOWER, ease, nod, FEED_EARS, jaw, opens)})
     return tuple(out)
 
@@ -315,15 +334,18 @@ def smoothed(courser):
 def frames(samples, only=None):
     """Every shot over the whole screen, its parts and its coat texels: {key: (rgba, parts, texels)}."""
     fpride.setup(samples)
+    fphead.true_texels()
     fpride.fpstage.set_lights(LIGHT)
+    fphead.install()
     courser = smoothed(horse.Courser(tack_height=riding.HEIGHT, reins=False, groomed=True, coat=fpride.COAT))
+    head = fphead.Head(courser)
     tmp = os.path.join(tempfile.mkdtemp(), 'r.png')
     render = lambda: stage.render_rgba(tmp)   # noqa: E731
     out = {}
     for sh in shots():
         if only and sh['key'] not in only:
             continue
-        courser.pose('idle', IDLE_TIME, 180.0, sh['extra'], None)   # back to the bake's frame
+        head.pose(sh, sh['extra'])   # back to the bake's frame, its eyes and its mouth as the shot holds them
         for ob in courser.objects:
             ob.matrix_world = sh['view']
         shot = render()

@@ -192,7 +192,7 @@ test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on 
   const most = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, (TOUCH_TURN.most * Math.PI) / 180));
   assert.ok(far.every((v, k) => Math.abs(v - most[k]) < 1e-9), 'held to the most');
   const fed = at(touchTurns({ kind: 'apple', t: 1.6, length: 3.6 }, 0));
-  assert.ok(fed[2] < rest[2] - 0.05, `a feed lowers the head: ${rest[2]} -> ${fed[2]}`);
+  assert.ok(fed[2] < rest[2] - 0.025, `a feed lowers the head: ${rest[2]} -> ${fed[2]}`);
   const jaw = (t) => {   // the jaw turns about its own joint: its axes move, not its joint
     const sc = horsePoseScratch(bake);
     const turns = touchTurns({ kind: 'apple', t, length: 3.6 }, 0);
@@ -238,7 +238,9 @@ test('TOUCH THE CLOSE-UP\'S NUMBERS ARE THE GAME\'S: the forge\'s shots, sequenc
   assert.equal(TOUCH_LOWER.oats, TOUCH_LOWER.apple);
   assert.deepEqual([pyNumber(touch, 'PET_EARS'), pyNumber(touch, 'FEED_EARS')], [TOUCH_EARS.pet, TOUCH_EARS.apple]);
   assert.equal(TOUCH_EARS.oats, TOUCH_EARS.apple);
-  assert.deepEqual(touch.match(/^BITE, CHEW = [\d.]+, \(([^)]*)\)$/m)[1].split(',').map(Number), [...CHEW.open]);
+  const forgeChew = touch.match(/^BITE, CHEW = [\d.]+, \(([^)]*)\)$/m)[1].split(',').map(Number);
+  // the close-up's jaw moves whole (fphead.py), the 3D horse's shares the face, so its chew turns wider for a like opening
+  assert.ok(forgeChew[0] < forgeChew[1] && forgeChew[1] <= 4 && CHEW.open[1] > 2 * forgeChew[1], `the chews: ${forgeChew} ${CHEW.open}`);
   const frame = touchFrameSeconds('apple');
   const loop = ['feed-8', 'feed-9', 'feed-10', 'feed-11'];
   assert.ok(TOUCH_SEQUENCES.feed.join(' ').includes([...loop, ...loop].join(' ')), 'two chews of four shots');
@@ -283,7 +285,7 @@ test('TOUCH THE CLOSE-UP\'S FRAMES: hard-edged; my horse in every frame, its coa
   }
   for (const kind of TOUCH_FOODS) for (const shot of TOUCH_FOOD_SHOTS) {
     const food = texels(touchFoodFile(kind, shot)), hand = texels(touchHandFile(shot));
-    const on = [...food].filter((i) => near(hand, i, 8)).length;
+    const on = [...food].filter((i) => near(hand, i, 12)).length;   // an apple stands 7 cm tall in the open mouth
     assert.ok(food.size > 30 && on / food.size > 0.9, `${kind} ${shot}: on the palm (${on}/${food.size})`);
   }
   for (const kind of TOUCH_FOODS) {
@@ -293,6 +295,58 @@ test('TOUCH THE CLOSE-UP\'S FRAMES: hard-edged; my horse in every frame, its coa
     assert.ok(reach('feed-5') > 0.15, `${kind}: the lips about it as it bites (${reach('feed-5')})`);
     assert.ok(seen('feed-5') < 0.75 * seen('feed-2'), `${kind}: the lips over it (${seen('feed-5')} of ${seen('feed-2')} seen)`);
   }
+});
+
+/** The coat texels a frame shows within `r` of a texel of the coat's picture (its column and row). */
+const coatNear = (key, [cx, cy], r) => {
+  const map = png(touchCoatFile(key));
+  let n = 0;
+  for (let i = 0; i < map.data.length; i += 4) if (map.data[i + 3] && Math.hypot(map.data[i] - cx, map.data[i + 1] - cy) < r) n++;
+  return n;
+};
+/** A frame's opaque texels the coat map leaves out (the tack, the mane, the eyes, the mouth), from row `from` down. */
+const notCoat = (key, from = 0) => {
+  const pic = png(touchFrameFile(key)), map = png(touchCoatFile(key));
+  let n = 0;
+  for (let i = from * pic.width * 4; i < pic.data.length; i += 4) if (pic.data[i + 3] && !map.data[i + 3]) n++;
+  return n;
+};
+const PAINTED_EYE = [172.5, 206.5];   // the right eye the coat's picture paints, where fphead.py's eye sits
+
+test('TOUCH THE CLOSE-UP\'S FACE: the eye is modelled over the coat\'s painted one wherever it is in view; the bite opens the mouth and the chew works it; the hand is drawn as its own picture is, the palm held out the glove\'s, not the sleeve\'s; the forge renders in the game\'s texel and dresses both its pictures\' horse alike (mutants: the eye unmodelled, the mouth shut, the texel square, the holdout undressed)', () => {
+  for (const key of ['pet-3', 'pet-4', 'pet-5', 'pet-6', 'pet-7', 'pet-8', 'pet-9', 'feed-4', 'feed-5']) {
+    assert.ok(coatNear(key, PAINTED_EYE, 2.5) > 25, `${key}: the eye in view`);
+    assert.ok(coatNear(key, PAINTED_EYE, 1.5) <= 20, `${key}: the painted eye's middle under the modelled eye (${coatNear(key, PAINTED_EYE, 1.5)})`);
+  }
+  const low = (key) => notCoat(key, 110);
+  assert.ok(low('feed-5') > low('feed-3') + 150, `the bite opens the mouth: ${low('feed-3')} -> ${low('feed-5')}`);
+  const moved = (a, b, from) => {   // texels from row `from` down that differ between two frames
+    const p = png(touchFrameFile(a)), q = png(touchFrameFile(b));
+    let n = 0;
+    for (let i = from * p.width * 4; i < p.data.length; i += 4)
+      if (Math.abs(p.data[i] - q.data[i]) + Math.abs(p.data[i + 1] - q.data[i + 1]) + Math.abs(p.data[i + 2] - q.data[i + 2]) > 60) n++;
+    return n;
+  };
+  assert.ok(moved('feed-9', 'feed-11', 110) > 100, `the chew works the mouth: ${moved('feed-9', 'feed-11', 110)} texels`);   // the head held, the jaw open and nearly shut
+  for (const shot of ['feed-2', 'feed-3', 'feed-5']) {
+    const p = png(touchHandFile(shot));
+    let top = p.height;
+    for (let i = 3; i < p.data.length; i += 4) if (p.data[i]) top = Math.min(top, Math.floor(i / 4 / p.width));
+    let warm = 0, n = 0;
+    for (let y = top; y < top + 10; y++) for (let x = 0; x < p.width; x++) {
+      const i = (y * p.width + x) * 4;
+      if (!p.data[i + 3]) continue;
+      n++;
+      if (p.data[i] > p.data[i + 2] + 20) warm++;
+    }
+    assert.ok(n > 20 && warm / n > 0.85, `${shot}: the palm and fingers the glove's leather (${warm}/${n})`);
+  }
+  const touch = rd('tools/sprite-forge/fptouch.py'), reins = rd('tools/sprite-forge/fpreins.py'), head = rd('tools/sprite-forge/fphead.py');
+  assert.match(head, /sc\.render\.pixel_aspect_x, sc\.render\.pixel_aspect_y = 1\.0, 1\.0 \/ fpride\.TEXEL_X/);
+  assert.match(touch, /fpride\.setup\(samples\)\n\s*fphead\.true_texels\(\)/);
+  assert.equal(reins.match(/eye_for\(samples, TOUCH_HAND\)\n\s*fphead\.true_texels\(\)/g).length, 2, 'the hand and the food');
+  assert.match(touch, /head = fphead\.Head\(courser\)/);
+  assert.match(reins, /head = fphead\.Head\(courser\)\n\s*held = horse\._holdout\(\)/, 'the holdout wears the head too');
 });
 
 test('TOUCH THE CLOSE-UP\'S TIMELINE: each kind plays its sequence, a shot an equal share of the moment - a pet strokes down the nose and back twice, a feed chews twice; my hand where its shot has one, the food on my palm until the bite; the cues on the bite and the jaw\'s close (mutants: the food past the bite, the sequence\'s order, the hand in a shot without one)', () => {

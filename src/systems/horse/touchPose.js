@@ -11,7 +11,7 @@ export const TOUCH_TURN = Object.freeze({
 });
 /** Each moment's lowering, degrees about the side (down negative): a pet a nod into the hand, a feed the lower lip to
  *  the palm held out (the close-up's, tools/sprite-forge/fptouch.py PET_LOWER and FEED_LOWER). */
-const FEED_LOWER = Object.freeze({ NeckBase: -9.3, NeckUpper: 4.3, Head: 0 });
+const FEED_LOWER = Object.freeze({ NeckBase: -5.3, NeckUpper: 2.3, Head: 0 });
 export const TOUCH_LOWER = Object.freeze({
   pet: Object.freeze({ NeckBase: -8, Head: -6 }),
   apple: FEED_LOWER,

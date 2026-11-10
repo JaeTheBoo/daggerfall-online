@@ -46,6 +46,7 @@ import fparmour  # noqa: E402
 import lifetools  # noqa: E402
 import fpbench  # noqa: E402
 import fpforge  # noqa: E402
+import fphead  # noqa: E402
 import fphand  # noqa: E402
 import fpmodel  # noqa: E402
 import fpride  # noqa: E402
@@ -437,18 +438,22 @@ def oats(seed=5):
 
 
 def touch_scene():
-    """The touch's horse, held out (fptouch.py's, smoothed as it renders), and the foods: (courser, {kind: objects})."""
+    """The touch's horse, held out (fptouch.py's, smoothed as it renders, its head fphead.py's), and the foods:
+    (head, {kind: objects})."""
+    fphead.install()
     courser = fptouch.smoothed(horse.Courser(tack_height=riding.HEIGHT, reins=False, groomed=True, coat=fpride.COAT))
+    head = fphead.Head(courser)
     held = horse._holdout()
     for ob in courser.objects:
         for i in range(len(ob.data.materials)):
             ob.data.materials[i] = held
-    return courser, {'apple': apple(), 'oats': oats()}
+    return head, {'apple': apple(), 'oats': oats()}
 
 
-def stage_touch(courser, foods, sh, frame, food=None):
+def stage_touch(head, foods, sh, frame, food=None):
     """A shot's horse posed and placed, and `food` (a kind, or None) laid on the palm's `frame` (at, out, along)."""
-    courser.pose('idle', fptouch.IDLE_TIME, 180.0, sh['extra'], None)
+    head.pose(sh, sh['extra'])
+    courser = head.courser
     for ob in courser.objects:
         ob.matrix_world = Matrix(np.array(sh['view']).tolist())
     at, out, along = frame
@@ -466,7 +471,8 @@ def render_touch(material, samples, poses):
     saved = fparmour.wear(material) if material else None
     try:
         eye = eye_for(samples, TOUCH_HAND)
-        courser, foods = touch_scene()
+        fphead.true_texels()
+        head, foods = touch_scene()
         cols = np.minimum((np.arange(bpy.context.scene.render.resolution_x) * fpride.TEXEL_X).astype(int),
                           fpstage.W - 1)
         out = {}
@@ -474,7 +480,7 @@ def render_touch(material, samples, poses):
             if sh['key'] not in poses:
                 continue
             p = poses[sh['key']]
-            stage_touch(courser, foods, sh, (np.zeros(3), np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0])))
+            stage_touch(head, foods, sh, (np.zeros(3), np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0])))
             out[sh['key']] = fpforge.finish(eye.screen(p, 'fist', raw=True), eye.id_map(p, 'fist')[:, cols], eye.names,
                                             fpforge.GRADE)
             print(sh['key'], flush=True)
@@ -488,8 +494,9 @@ def render_touch_food(samples, poses):
     """The food on each feed shot's palm while it is there, raw, the hand and the horse held out:
     {f'{kind}_{shot}': rgba}."""
     eye = eye_for(samples, TOUCH_HAND)
+    fphead.true_texels()
     parts = palm_parts(eye)
-    courser, foods = touch_scene()
+    head, foods = touch_scene()
     out = {}
     for sh in fptouch.shots():
         if sh['kind'] != 'feed' or not sh['hand'][1] or sh['key'] not in poses:
@@ -497,7 +504,7 @@ def render_touch_food(samples, poses):
         p = poses[sh['key']]
         frame = palm_frame(eye, p, parts)
         for kind in foods:
-            stage_touch(courser, foods, sh, frame, kind)
+            stage_touch(head, foods, sh, frame, kind)
             out[f'{kind}_{sh["key"]}'] = eye.screen(p, 'fist', raw=True, only=(), under=tuple(eye.names))
     return out
 

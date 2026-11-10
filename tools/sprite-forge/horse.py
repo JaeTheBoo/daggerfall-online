@@ -98,6 +98,11 @@ def bake():
     return _bake[0]
 
 
+def use_bake(b):
+    """Build and pose from `b` in place of the game's bake from here on, in this process (fphead.py's mouth)."""
+    _bake[:] = [b]
+
+
 def _col(m):
     """A bake's column-major 4x4 as rows."""
     return np.array(m, dtype=np.float64).reshape(4, 4).T
