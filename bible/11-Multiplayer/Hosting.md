@@ -102,8 +102,8 @@ up, and skips a cron that is still running. It fires through the worker's contro
 port and needs a key made at each start. `run.mjs fire "<cron>"` fires one by hand. `METRICS` points stay in each
 worker; `run.mjs metrics` sums them by route.
 
-**Plain Node on one database.** With `ACCOUNT_HOST=node`, `vault-stack.sh` runs `infra/accounts/node/serve.mjs`
-instead: `ACCOUNT_PROCS` Node processes of the same service code, each with the one SQLite file
+**Plain Node on one database.** `vault-stack.sh` runs `infra/accounts/node/serve.mjs` unless it is told
+`ACCOUNT_HOST=workerd`, and the sections above describe that older way. It is `ACCOUNT_PROCS` Node processes of the same service code, each with the one SQLite file
 `$BETA/data/game.sqlite` open, and the saved objects as files under their keys in `$BETA/data/objects`. There is no
 store process: the write-ahead log lets every process read while one writes, and a batch is one transaction. The
 supervisor applies the migrations from their ledger, keeps the one sign-in line, fires the crons, and checkpoints the
@@ -117,7 +117,7 @@ only the dedicated box can reach that Caddy. Only the load bots' box, `LOAD_FROM
 others: its requests that carry the key in `secrets/load.env` give their own address in `X-DFO-Load-Ip`. Caddy reads
 the key from its environment, so it is never in the Caddyfile.
 
-**On the VPS.** The account service's data is in `/srv/dfo/beta/state` and its keys in `secrets/account.env`. The keys
+**On the VPS.** The account service's data is in `/srv/dfo/beta/data` and its keys in `secrets/account.env`. The keys
 are made on the dedicated box, where the relay and the game server keep their public halves. `vault-stack.sh` never
 makes them. The app is a `git archive` copy with `npm ci` run in `server/`; the root's install holds nothing it needs.
 

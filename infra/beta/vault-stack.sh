@@ -11,10 +11,10 @@ LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 # The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
 HOME_DOOR=${HOME_DOOR:-refuse}
-# How the service runs. workerd: Cloudflare's runtime over its own state. node: plain Node over one database file in
-# $BETA/data (infra/accounts/node), taken over from that state the first time. The state is left as it was, so
-# workerd runs again on what it held at the switch.
-ACCOUNT_HOST=${ACCOUNT_HOST:-workerd}
+# How the service runs. node: plain Node over one database file in $BETA/data (infra/accounts/node), taken over from
+# the old runtime's state the first time. workerd: Cloudflare's runtime over that state, which is left as it was at
+# the take-over, so it is only the way back.
+ACCOUNT_HOST=${ACCOUNT_HOST:-node}
 case "$ACCOUNT_HOST" in
   workerd) RUNNER=infra/accounts/run.mjs; RUNS="a store and $ACCOUNT_PROCS workers" ;;
   node) RUNNER=infra/accounts/node/serve.mjs; RUNS="$ACCOUNT_PROCS processes of Node on one database" ;;
