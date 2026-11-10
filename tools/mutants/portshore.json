@@ -47,8 +47,8 @@
   {
     "name": "PORT-SHORE-at-sea-unread",
     "file": "src/world/portShore.js",
-    "old": "      if (!standsAtSea(site, wetAt)) {",
-    "new": "      if (true) {",
+    "old": "    const atSea = standsAtSea(site, wetAt),",
+    "new": "    const atSea = false,",
     "tests": [
       "test/world/portshore.test.js"
     ]

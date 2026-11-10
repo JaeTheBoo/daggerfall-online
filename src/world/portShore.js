@@ -5,7 +5,8 @@
 // the SHIPYARD on the shore, its back to the sea and its slipway's foot in the water; the LIGHTHOUSE on the coast's most
 // open point, its back to the open water, apart from the yard. Each stands down to the water's edge on a stone PLATFORM
 // at the highest ground under it (world/portPlatform.js), never PORT_SHORE.rise over the lowest. A place the shore cannot
-// take stays where it was. Exact readings (sums, Math.sqrt): one spot on every client. Pure.
+// take is marked dry: no yard or light stands on dry ground. Exact readings (sums, Math.sqrt): one spot on every client.
+// Pure.
 import { PORT_FOOT, siteToLocation } from './portSites.js';
 import { NAV_CELL } from './city/cityNavigation.js';
 import { YARD_TURNS } from './merchantYards/merchantYardSites.js';
@@ -244,8 +245,9 @@ function lighthouseOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /**
 /**
  * The port's places at the water: each of `sites` (portSitesOn's, the town's ground, location frame) that already stands
  * at the water (standsAtSea) kept as it is; each other one looked for on the shore round the town and, found, moved there
- * with its platform (`shore`: its floor's y, the lowest ground under it, its footprint's rect). A town's own place
- * (`pinned`: WESTHEAD-NORTH's rows) never moves. Answers fresh records, the sites' own fields kept.
+ * with its platform (`shore`: its floor's y, the lowest ground under it, its footprint's rect); one the shore cannot take
+ * marked `dry`, for the stand to keep off dry ground. A town's own place (`pinned`: WESTHEAD-NORTH's rows) never moves.
+ * Answers fresh records, the sites' own fields kept.
  * @param {ReadonlyArray<any>} sites @param {ShoreLand} land @param {boolean} [pinned]
  * @param {?ReturnType<typeof shoreGrid>} [grid] the land's grid, where the caller made it already
  */
@@ -256,22 +258,24 @@ export function shorePortSites(sites, land, pinned = false, grid = null) {
   const out = [];
   let yardRect = null;
   for (const site of sites) {
-    if (site.kind === 'shipyard' || site.kind === 'lighthouse') {
-      if (!standsAtSea(site, wetAt)) {
-        const found = site.kind === 'shipyard' ? shipyardOnShore(grid, land, site) : lighthouseOnShore(grid, land, yardRect);
-        if (found) {
-          const { rect, level, low, ...at } = found;
-          out.push({ ...site, ...at, shore: { level, low, rect } });
-          if (site.kind === 'shipyard') yardRect = rect;
-          continue;
-        }
-      }
-      if (site.kind === 'shipyard') {
-        const [halfX, halfZ] = extents('shipyard', site.turn ?? 0);
-        yardRect = [site.x - halfX, site.z - halfZ, site.x + halfX, site.z + halfZ];
-      }
+    if (site.kind !== 'shipyard' && site.kind !== 'lighthouse') {
+      out.push({ ...site });
+      continue;
     }
-    out.push({ ...site });
+    const atSea = standsAtSea(site, wetAt),
+      found = atSea ? null : site.kind === 'shipyard' ? shipyardOnShore(grid, land, site) : lighthouseOnShore(grid, land, yardRect);
+    if (found) {
+      const { rect, level, low, ...at } = found;
+      out.push({ ...site, ...at, shore: { level, low, rect } });
+      if (site.kind === 'shipyard') yardRect = rect;
+      continue;
+    }
+    if (site.kind === 'shipyard') {
+      const [halfX, halfZ] = extents('shipyard', site.turn ?? 0);
+      yardRect = [site.x - halfX, site.z - halfZ, site.x + halfX, site.z + halfZ];
+    }
+    // neither at the water nor taken by the shore: dry ground, where no yard or light may stand
+    out.push(atSea ? { ...site } : { ...site, dry: true });
   }
   return out;
 }

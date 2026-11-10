@@ -211,9 +211,11 @@ function townKeep(wall, loc, rect) {
 export function harbourKeep(loc, rect) {
   if (!loc || !rect) return null;
   const own = loc.capital ? capitalKeep(loc, rect) : townKeepOf(loc, rect);
-  const ports = _portKeeps.get((loc.mapTableData?.mapId ?? -1) >>> 0);
-  if (!ports) return own;
-  // a port's places on its shore (scenes/portShoreStand.js): their platforms in the location frame, off the footprint's corner
+  const parts = _portKeeps.get((loc.mapTableData?.mapId ?? -1) >>> 0);
+  if (!parts) return own;
+  const ports = [...parts.values()].flat();
+  // a port's places on its shore and its hamlet's (scenes/portShoreStand.js): their platforms in the location frame, off
+  // the footprint's corner - a hamlet's past its pixel's edge
   const onPort = (/** @type {number} */ x, /** @type {number} */ z) => {
     const localX = x - rect.minX,
       localZ = z - rect.minZ;
@@ -236,15 +238,21 @@ function townKeepOf(loc, rect) {
   const wall = loc.outline?.walled ? townWallOf(loc) : null;
   return wall?.line?.length >= 3 && loc.exterior?.exteriorData ? townKeep(wall, loc, rect) : null;
 }
-/** Each port town's places on its shore, by its map id: their platforms' rects [x0, z0, x1, z1] in the location frame. */
+/** Each port town's places on its shore, by its map id, each part's (its own shore's, its hamlet's): their platforms'
+ *  rects [x0, z0, x1, z1] in the location frame. */
 const _portKeeps = new Map();
-/** A port town's shore places filed for its harbour's keep (the latest few towns). @param {number} mapId @param {number[][]} rects */
-export function registerPortKeep(mapId, rects) {
+/** A port town's shore places filed for its harbour's keep (the latest few towns), under `part` - its own shore's
+ *  (`town`) or its hamlet's (`hamlet`), each filed again by its own stand. @param {number} mapId @param {number[][]} rects
+ *  @param {string} [part] */
+export function registerPortKeep(mapId, rects, part = 'town') {
+  const parts = new Map(_portKeeps.get(mapId) ?? []);
   _portKeeps.delete(mapId);
+  parts.delete(part);
   if (rects?.length)
-    _portKeeps.set(
-      mapId,
+    parts.set(
+      part,
       rects.map((rect) => [...rect]),
     );
+  if (parts.size) _portKeeps.set(mapId, parts);
   while (_portKeeps.size > 64) _portKeeps.delete(_portKeeps.keys().next().value);
 }
