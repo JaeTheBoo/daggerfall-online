@@ -7,7 +7,8 @@
 //   node infra/accounts/bench.mjs --target http://127.0.0.1:8787 --users 200  a service already running
 //
 // `dev` is `wrangler dev` as the beta ran it, `solo` is production workerd in one process, `storeN` is the store and N
-// worker processes. Each phase reports its rate and the caller's latency, the service's own wall and D1 wait per
+// worker processes, `nodeN` is N processes of plain Node over one database file (infra/accounts/node; --sync says how
+// its commits reach the disk). Each phase reports its rate and the caller's latency, the service's own wall and D1 wait per
 // route (the metrics sink), and each process's CPU: worker CPU is the Worker's JavaScript, store CPU is SQLite and
 // miniflare's D1 and R2 objects. The sign-in line is opened wide for the bench, so it measures capacity, not the line.
 import { execFileSync, spawn } from 'node:child_process';
@@ -16,6 +17,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { ctl, mergeMetrics, quantileMs, serve, settingsOf, toolsOf } from './run.mjs';
+import { serve as serveNode } from './node/serve.mjs';
+import { settingsOf as nodeSettingsOf } from './node/settings.mjs';
 
 /** A save's blob as the bench writes it: a mid-sized save, bytes. */
 export const SAVE_BYTES = 192 * 1024;
@@ -125,6 +128,16 @@ function template(/** @type {string} */ dir, /** @type {string} */ config, /** @
 async function bring(/** @type {string} */ layout, /** @type {any} */ o) {
   const state = join(o.work, `s-${layout}`);
   rmSync(state, { recursive: true, force: true });
+  if (layout.startsWith('node')) {
+    const s = nodeSettingsOf({ ...process.env, ACCOUNT_PROCS: layout.slice('node'.length), ACCOUNT_DATA: state, ACCOUNT_CONFIG: o.config, ACCOUNT_ENV_FILE: o.envFile, ACCOUNT_PORT_BASE: String(o.portBase), ACCOUNT_CTL_PORT: String(o.ctlBase), ACCOUNT_CRONS: 'off', ACCOUNT_DB_SYNC: o.sync });
+    const run = await serveNode(s);
+    return {
+      bases: run.hosts.map((h) => `http://127.0.0.1:${h.port}`),
+      pids: () => ({ worker: run.hosts.map((h) => h.child?.pid).filter(Boolean), store: [] }),
+      metrics: async (reset = true) => mergeMetrics((await Promise.all(run.hosts.map((h) => h.ask({ t: 'metrics', reset }, 10_000)))).map((/** @type {any} */ r) => r?.take)),
+      stop: run.stop,
+    };
+  }
   cpSync(o.template, state, { recursive: true });
   if (layout === 'dev') {
     const tools = toolsOf(o.server);
@@ -283,7 +296,7 @@ function report(/** @type {string} */ layout, /** @type {any[]} */ phases) {
 }
 
 function argsOf(/** @type {string[]} */ argv) {
-  const o = { layouts: 'solo,store1,store2', users: 200, conc: 32, beats: 3, registered: 0.25, target: '', json: '', work: '', portBase: 8600, ctlBase: 8700, storePort: 8570, envFile: '' };
+  const o = { layouts: 'solo,store1,store2', users: 200, conc: 32, beats: 3, registered: 0.25, target: '', json: '', work: '', portBase: 8600, ctlBase: 8700, storePort: 8570, envFile: '', sync: 'full' };
   for (let i = 0; i < argv.length; i += 2) {
     const k = argv[i].replace(/^--/, '');
     if (!(k in o)) throw new Error(`unknown option --${k}`);
@@ -306,7 +319,7 @@ async function main() {
   o.envFile = resolve(o.envFile);
   mkdirSync(o.work, { recursive: true });
   o.config = benchConfig(s.config, o.work);
-  o.template = template(join(o.work, 't'), o.config, o.server);
+  if (o.layouts.split(',').some((l) => !l.startsWith('node'))) o.template = template(join(o.work, 't'), o.config, o.server);
   const all = {};
   for (const layout of o.layouts.split(',')) {
     const up = await bring(layout, o);
