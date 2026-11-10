@@ -30,12 +30,12 @@ Release PR #1614 (branch `ccr-6ba9dd61-62ihj7`) ships when:
     - The player and other players are dressed in their worn gear.
     - The chain set's padding is grey.
 
-## Branches (all pushed under `wip/` except the two noted)
+## Branches (pushed under `wip/`, except the release branch)
 
 | Branch | Head | State |
 | --- | --- | --- |
 | `release-fixes` → `ccr-6ba9dd61-62ihj7` | e6e21487d9 | PR #1614 plus the forge-art switch and players dressed. Tests passed (426 forge and player tests, lint, types, gates). |
-| `forge-integrate` → `ccr-acfebfb4-fen6rl` | this commit | release-fixes + colour + weapons r1 + hair r1 + looks r1, plus the colour refit, bulk.py, clipcheck.py and the raw renders. |
+| `wip/forge-integrate` | this commit | release-fixes + colour + weapons r1 + hair r1 + looks r1, plus the colour refit, bulk.py, clipcheck.py and the raw renders. |
 | `wip/forge-weapons` | a041c2cda8 | r2 done; r3 (second and guard carries, residual clips) in progress. WIP commit. |
 | `wip/forge-hair` | 3ccbb1a8d6 | r2 in progress (cloak surface, all pauldrons, Khajiit cap, measured face table). WIP commit. |
 | `wip/forge-looks` | 3c3fc23653 | r2 in progress (pauldron classes for cloaks, hurt/death robes, 399 arms, pouches, bracelet, cowl, cloak billow). WIP commit. |
