@@ -259,16 +259,16 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
   return pal;
 }
 
-/** A bone's world affine turned by `R` (rows of three, the bake's frame) about its own joint: its axes turned, the joint
- *  where it stands. */
-function turnAt(W, R) {
-  for (let c = 0; c < 3; c++) {
-    const a = W[c],
-      b = W[4 + c],
-      d = W[8 + c];
-    W[c] = R[0] * a + R[1] * b + R[2] * d;
-    W[4 + c] = R[3] * a + R[4] * b + R[5] * d;
-    W[8 + c] = R[6] * a + R[7] * b + R[8] * d;
+/** A bone's world affine turned by `turn` (rows of three, the bake's frame) about its own joint: its axes turned, the
+ *  joint where it stands. */
+function turnAt(world, turn) {
+  for (let col = 0; col < 3; col++) {
+    const across = world[col],
+      ahead = world[4 + col],
+      up = world[8 + col];
+    world[col] = turn[0] * across + turn[1] * ahead + turn[2] * up;
+    world[4 + col] = turn[3] * across + turn[4] * ahead + turn[5] * up;
+    world[8 + col] = turn[6] * across + turn[7] * ahead + turn[8] * up;
   }
 }
 

@@ -27,26 +27,28 @@ const DEG = Math.PI / 180;
 /** A rotation of `deg` about unit `axis`, rows of three (right-handed). */
 function rotation(axis, deg) {
   const [x, y, z] = axis;
-  const c = Math.cos(deg * DEG),
-    s = Math.sin(deg * DEG),
-    k = 1 - c;
+  const cos = Math.cos(deg * DEG),
+    sin = Math.sin(deg * DEG),
+    k = 1 - cos;
   return [
-    c + x * x * k,
-    x * y * k - z * s,
-    x * z * k + y * s,
-    y * x * k + z * s,
-    c + y * y * k,
-    y * z * k - x * s,
-    z * x * k - y * s,
-    z * y * k + x * s,
-    c + z * z * k,
+    cos + x * x * k,
+    x * y * k - z * sin,
+    x * z * k + y * sin,
+    y * x * k + z * sin,
+    cos + y * y * k,
+    y * z * k - x * sin,
+    z * x * k - y * sin,
+    z * y * k + x * sin,
+    cos + z * z * k,
   ];
 }
-/** A o B, rows of three. */
-function times(A, B) {
+/** `first` o `then`, rows of three. */
+function times(first, then) {
   const out = new Array(9);
-  for (let r = 0; r < 3; r++)
-    for (let c = 0; c < 3; c++) out[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+  for (let row = 0; row < 3; row++)
+    for (let col = 0; col < 3; col++)
+      out[row * 3 + col] =
+        first[row * 3] * then[col] + first[row * 3 + 1] * then[3 + col] + first[row * 3 + 2] * then[6 + col];
   return out;
 }
 
@@ -66,8 +68,8 @@ export function bearingTo(feet, forward, eye) {
  */
 export function touchTurns(moment, bearing = 0) {
   if (!moment || !TOUCH_LOWER[moment.kind]) return null;
-  const { t, length } = moment;
-  const e = Math.max(0, Math.min(1, t / EASE, (length - t) / EASE));
+  const { t: seconds, length } = moment;
+  const e = Math.max(0, Math.min(1, seconds / EASE, (length - seconds) / EASE));
   const ease = e * e * (3 - 2 * e);
   const toward = Math.max(-TOUCH_TURN.most, Math.min(TOUCH_TURN.most, bearing / DEG));
   const lower = TOUCH_LOWER[moment.kind];
@@ -82,8 +84,8 @@ export function touchTurns(moment, bearing = 0) {
   const across = [side[0], side[3], side[6]]; // the head's own side, turned with it
   turns.set('Ear.L', rotation(across, EARS_FORWARD * ease));
   turns.set('Ear.R', rotation(across, EARS_FORWARD * ease));
-  if (moment.kind !== 'pet' && t >= CHEW.from) {
-    const beat = 0.5 - 0.5 * Math.cos(2 * Math.PI * CHEW.hz * (t - CHEW.from));
+  if (moment.kind !== 'pet' && seconds >= CHEW.from) {
+    const beat = 0.5 - 0.5 * Math.cos(2 * Math.PI * CHEW.hz * (seconds - CHEW.from));
     turns.set('Jaw', rotation(across, -(CHEW.open[0] + (CHEW.open[1] - CHEW.open[0]) * beat) * ease));
   }
   return turns;
