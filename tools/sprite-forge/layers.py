@@ -304,6 +304,10 @@ class Bare(forge.Fighter):
         self.extra = []
         self.shaped()
 
+    def place(self, pose, gear):
+        super().place(pose, gear)
+        clothkit.keep_out(self.skins[0], self.skins[1:])   # what lies on the skin never inside it, however it bends
+
     def arm_staffs(self, obs):
         """Hold `obs` (each metal's staff, gear.py `build_staff`) in place of the weapon, all at once: a layer shows
         its own."""
@@ -336,8 +340,7 @@ class Dressed(Bare):
         if self.active is not None:
             self.skins = [sk for sk in every if sk.ob.name in self.active]
         try:
-            super().place(pose, gear)
-            clothkit.keep_out(every[0], self.skins[1:])   # the cloth never inside the skin, however the body bends
+            super().place(pose, gear)   # the cloth never inside the skin, however the body bends (`Bare.place`)
         finally:
             self.skins = every
         for name, cover in self.covers:
@@ -345,6 +348,20 @@ class Dressed(Bare):
             cover.matrix_world = ob.matrix_world
             cover.hide_render = ob.hide_render
         self.W = {j: np.array(m) for j, m in pose.world().items()}
+
+
+class Kept(forge.Fighter):
+    """A class outfit kept clear of the whole bare body under it (clothkit.py `keep_out`), each frame posed as it is:
+    the class render cuts the skin under its gear, but a look lays its gear over the whole body."""
+
+    def __init__(self, outfit, body, weapon, under):
+        super().__init__(outfit, body, weapon)
+        self.under = under   # the bare body's skin
+
+    def place(self, pose, gear):
+        super().place(pose, gear)
+        self.under.pose(pose.world())
+        clothkit.keep_out(self.under, self.skins[1:])
 
 
 def envelope(body):
@@ -637,7 +654,7 @@ def build_layers(body, classify, want=None):
         archer.arm_bows([ob for obs in made.values() for ob in obs], kind)
         out += [Layer(f'bow_{kind}_{metal.lower()}', archer, obs, classify, dye='metal') for metal, obs in made.items()]
     for outfit, groups in BODIES[body]['gear'].items():   # each over the bare body as armour lies, its skin uncut here
-        f = forge.Fighter(outfit, body, 'axe')
+        f = Kept(outfit, body, 'axe', naked['axe'].skins[0])
         by_name = {}
         for ob in [sk.ob for sk in f.skins] + [ob for ob, _ in f.parts]:
             by_name.setdefault(ob.name.split('.')[0], []).append(ob)

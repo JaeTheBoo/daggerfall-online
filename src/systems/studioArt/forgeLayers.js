@@ -193,6 +193,26 @@ export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, legL: 4
 const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
 /** One of the body's own parts, the torso to the feet: what a shell worn on the skin names. @param {number} part */
 const ownPart = (part) => part >= PART.torso && part <= PART.footR;
+/** The body's parts that meet at a seam, by part and part: the torso and each arm, leg and the head, a leg and its foot. */
+const SEAM = (() => {
+  const out = new Uint8Array(16 * 16);
+  const join = (a, b) => { out[a * 16 + b] = 1; out[b * 16 + a] = 1; };
+  for (const p of [PART.armL, PART.armR, PART.legL, PART.legR, PART.head]) join(PART.torso, p);
+  join(PART.legL, PART.footL);
+  join(PART.legR, PART.footR);
+  return out;
+})();
+/** How far behind a texel of the bare body one beside it must lie for it to be a form's edge (metres), as an arm's in
+ *  front of the torso; a layer's order never weighs across a seam within two texels of one. */
+export const FORM_EDGE = 0.035;
+
+/**
+ * Whether two texels' orders weigh across a seam (`SEAM`): one the bare body's, one a layer's worn on the body, on
+ * parts that meet there. A shell names the part it lies on, the skin under it the part it is: the shoulder under a
+ * top's armhole is the arm's. Never within two texels of a form's edge (`edge`), where an arm in front stays in front.
+ * @param {number} a @param {number} b @param {boolean} bare @param {boolean} edge
+ */
+export const seamMeets = (a, b, bare, edge) => bare && !edge && a < 16 && b < 16 && SEAM[a * 16 + b] === 1;
 
 /**
  * Whether an armour piece's texel (`armour`, its depth) is drawn by its cover over a lower layer's: on the torso
@@ -238,7 +258,7 @@ export const forgeLookAnims = (look) => [...new Set([...look.records, ...look.ow
 /**
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
  * root on the record's place, the nearest surface at each pixel, each drawn nearer by its order where it meets another
- * on one part (`ordersMeet`; armour by its cover, `coverWeighs`; a beast's tail under what is worn, `TAIL_UNDER`). A
+ * on one part or across a seam (`ordersMeet`, `seamMeets`; armour by its cover, `coverWeighs`; a beast's tail, `TAIL_UNDER`). A
  * dyeable layer's grey is laid on its dye's ramp by brightness (`dyes`; `metal`, an armour's), `shade` steps down
  * (up, negative), hair's on its colour's (forgeHair.js); the skin takes the `race` (forgeRaces.js); palette snapped.
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
@@ -254,6 +274,8 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
   const bareAt = new Int32Array(width * height).fill(0x7fffffff);   // the bare body's own parts alone
   const bareLayer = beastOf(look, anim, looks)?.body ?? 'body';
+  let edge = null;   // the bare body's form edges, once it is laid (`formEdges`)
+  const bestBare = new Uint8Array(width * height);
   const outside = view >= 2;   // from the side round to the back a drape shows only its outside
   const onBody = (at, texelDepth) => worn[at] !== 0x7fffffff && texelDepth < worn[at];   // in front of the body there
   const over = (at, texelDepth) => outside || onBody(at, texelDepth);   // a drape there lies over the body
@@ -262,6 +284,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   for (const layer of layersOf(look, anim, looks)) {
     const inHand = layer === hand ? 1 : 0, isBare = layer === bareLayer;
+    if (!isBare && !edge) edge = formEdges(bareAt, width, height, Math.round(FORM_EDGE * (looks.depth?.scale ?? 10000)));
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
     const { cell: [cellW, cellH], root } = layerCellOf(looks, look.body, layer, anim);
@@ -286,7 +309,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (part !== PART.drape && part !== PART.horse && !under && lies < worn[at]) worn[at] = lies;
         if (isBare && ownPart(part) && lies < bareAt[at]) bareAt[at] = lies;
         if (best[at] !== 0x7fffffff) {
-          const meet = ordersMeet(part, bestPart[at]);
+          const meet = ordersMeet(part, bestPart[at]) || seamMeets(part, bestPart[at], isBare !== (bestBare[at] === 1), edge?.[at] === 1);
           let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
           // armour over the clothes under it (`coverWeighs`)
           if (cover && bestBias[at] < bias && coverWeighs(part, bestPart[at], lies, bareAt[at])) {
@@ -323,6 +346,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         bestUnder[at] = under;
         bestPart[at] = part;
         bestTail[at] = isBare && part === PART.drape ? 1 : 0;
+        bestBare[at] = isBare ? 1 : 0;
         held[at] = inHand;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);
@@ -338,6 +362,37 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const pic = /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
   pic.held = held;   // 1 where the weapon in hand shows (forgeHeld.js), top row first
   return pic;
+}
+
+/**
+ * The bare body's form edges on a canvas: each texel of it within two texels of one lying more than `jump` behind it,
+ * where one part of the body passes in front of another. @param {Int32Array} bareAt its depth, 0x7fffffff where none
+ * @returns {Uint8Array}
+ */
+export function formEdges(bareAt, width, height, jump) {
+  const out = new Uint8Array(width * height);
+  const step = new Uint8Array(width * height);   // a texel with one beside it lying `jump` behind
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const d = bareAt[y * width + x];
+      if (d === 0x7fffffff) continue;
+      for (let v = Math.max(0, y - 1); v <= Math.min(height - 1, y + 1) && !step[y * width + x]; v++) {
+        for (let u = Math.max(0, x - 1); u <= Math.min(width - 1, x + 1); u++) {
+          const n = bareAt[v * width + u];
+          if (n !== 0x7fffffff && n - d > jump) { step[y * width + x] = 1; break; }
+        }
+      }
+    }
+  }
+  for (let y = 0; y < height; y++) {   // and the texel beside each such one
+    for (let x = 0; x < width; x++) {
+      if (!step[y * width + x]) continue;
+      for (let v = Math.max(0, y - 1); v <= Math.min(height - 1, y + 1); v++) {
+        for (let u = Math.max(0, x - 1); u <= Math.min(width - 1, x + 1); u++) out[v * width + u] = 1;
+      }
+    }
+  }
+  return out;
 }
 
 /** A frame built for the texture door, its weapon kept (forgeHeld.js) under its archive's record's frame. */

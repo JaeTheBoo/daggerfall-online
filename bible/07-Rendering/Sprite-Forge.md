@@ -854,6 +854,12 @@ breastplate, breeches under a mail skirt cut from the hips, and a shirt's long h
 body lies nearer than the armour, as a forearm crossing a breastplate or an upper arm in front of a vambrace, the
 order alone weighs, so the sleeve on it stays in front.
 
+What is worn on the body lies over the bare body across a seam as on one part (`seamMeets`): the torso meets each
+arm, each leg and the head, and each leg meets its foot. A shell names the part it lies on and the skin the part it
+is, so the shoulder under a top's armhole is the arm's, and a raised arm's shoulder stays under the top. Within two
+texels of a form's edge, where the bare body beside it lies 3.5 cm behind (`FORM_EDGE`, `formEdges`), it does not:
+an arm passing in front of the torso stays in front.
+
 A garment's cloth is drawn in a dye's grey, and every other colour of it never quite grey (`layers.py` `dyeable`).
 A look's `dyes` lays a dyeable layer's grey on that dye's clothing ramp: the palette's run for the dye, by
 brightness (`forgeLayers.js` `dyeRamp`). The layers the index names `metal` (each armour piece and padding) are laid

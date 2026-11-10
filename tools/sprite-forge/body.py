@@ -211,6 +211,7 @@ class Skinned:
         sub.vertices.foreach_set('co', p.ravel())
         sub.update()
         out = Skinned(name, sub, mat, self.joints, self.w[mask], axis=axis)
+        out.base = self.rest[mask].copy()   # the body's point each vertex stands off (clothkit.py `keep_out`)
         if self.alpha is not None:
             out.alpha, out.axes = self.alpha[mask], self.axes
         return out

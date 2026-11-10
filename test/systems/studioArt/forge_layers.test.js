@@ -11,7 +11,8 @@
 //   - the order: a layer drawn nearer by its order where layers meet (armour over the clothes it lies on, a cloak
 //     over the armour), never over what lies farther than that in front of it; armour by its cover over what is
 //     worn under it, on the torso and wherever it lies over the bare body; a beast's tail under what is worn within
-//     its reach and under a drape from the side round to the back; a
+//     its reach and under a drape from the side round to the back; what is worn over the bare body across a seam,
+//     never at a form's edge; a
 //     worn weapon over a cloak or a skirt wherever it lies over the body, never through it
 //   - the dye: a dyeable layer's grey laid on its dye's clothing ramp by brightness, its other colours kept; an
 //     armour's grey laid on its metal's ramp
@@ -26,7 +27,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { forgeLayerFile, layerPath, layersOf, layerCellOf, lookCell, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet, coverWeighs, TAIL_UNDER } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLayerFile, layerPath, layersOf, layerCellOf, lookCell, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet, coverWeighs, TAIL_UNDER, seamMeets, formEdges } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
@@ -293,6 +294,40 @@ test('FL15: a beast\'s tail lies under what is worn on the body within TAIL_UNDE
   const cloak = strips([tail(28000), ['cloak', 30000, [0, 150, 0], PART.drape]]);
   assert.deepEqual(await top(cloak, ['cloak'], 4), [0, 150, 0, 255], 'from behind, the tail under the cloak');
   assert.deepEqual(await top(cloak, ['cloak'], 0), [10, 10, 10, 255], 'from ahead, the tail inside the cloak');
+});
+
+test('FL16: a layer worn on the body lies over the bare body across a seam as on its own part, never within two texels of a form\'s edge', async () => {
+  const at = (part) => (d) => [d >> 8, d & 255, part, 255];
+  const strips = (layers) => {
+    const S = {};
+    for (const [name, d, rgb, part] of layers) {
+      S[layerPath('male', name, 'idle')] = tinyStrip(1, typeof d === 'number' ? () => [...rgb, 255] : (v, f, x, y) => (d(x, y) ? [...rgb, 255] : [0, 0, 0, 0]));
+      S[layerPath('male', name, 'idle', true)] = tinyStrip(1, typeof d === 'number' ? () => at(part)(d) : (v, f, x, y) => (d(x, y) ? at(part)(d(x, y)) : [0, 0, 0, 0]));
+    }
+    return async (p) => S[p] ?? null;
+  };
+  const top = async (S, gear, x = 0, y = 0) => { const pic = await composeFrame({ body: 'male', gear, weapon: 'none' }, 'idle', 0, 0, [3, 3], [1, 2], S, LAYERED); return [...pic.data.subarray((y * 3 + x) * 4, (y * 3 + x) * 4 + 4)]; };
+  // the shoulder (the arm's skin) 3 mm through a shirt's torso at the seam: the shirt over it by its order, as on one part
+  const seam = strips([['body', 29970, [10, 10, 10], PART.armR], ['shirt', 30000, [120, 0, 0], PART.torso]]);
+  assert.deepEqual(await top(seam, ['shirt']), [120, 0, 0, 255]);
+  // a calf 1 mm through a boot's foot (a leg and its foot): the boot; a hand through the thigh's cloth (no seam): the hand
+  const ankle = strips([['body', 29990, [10, 10, 10], PART.legL], ['shirt', 30000, [120, 0, 0], PART.footL]]);
+  assert.deepEqual(await top(ankle, ['shirt']), [120, 0, 0, 255]);
+  const hand = strips([['body', 29990, [10, 10, 10], PART.armL], ['shirt', 30000, [120, 0, 0], PART.legL]]);
+  assert.deepEqual(await top(hand, ['shirt']), [10, 10, 10, 255], 'no seam between an arm and a leg');
+  // an arm's edge in front of the torso: the body behind it 5 cm beside it, so the shirt there stays behind
+  const edge = strips([['body', (x) => (x === 1 ? 29990 : 30500), [10, 10, 10], PART.armR], ['shirt', 30000, [120, 0, 0], PART.torso]]);
+  assert.deepEqual(await top(edge, ['shirt']), [10, 10, 10, 255], 'a form\'s edge');
+  // a row: the body 8 cm behind at the second texel, so the first and third are edges, and the texels beside them
+  const edges = formEdges(Int32Array.from([100, 900, 100, 100, 100, 100, 0x7fffffff]), 7, 1, 350);
+  assert.deepEqual([...edges], [1, 1, 1, 1, 0, 0, 0], 'within two texels of one with the body 3.5 cm behind beside it');
+  assert.equal(seamMeets(PART.torso, PART.armL, true, false), true);
+  assert.equal(seamMeets(PART.torso, PART.armL, false, false), false, 'only against the bare body');
+  assert.equal(seamMeets(PART.torso, PART.armL, true, true), false, 'never at a form\'s edge');
+  assert.equal(seamMeets(PART.armL, PART.legL, true, false), false);
+  assert.equal(seamMeets(PART.legR, PART.footR, true, false), true);
+  assert.equal(seamMeets(PART.legR, PART.footL, true, false), false);
+  assert.equal(seamMeets(PART.torso, PART.drape, true, false), false);
 });
 
 test('FL13: a worn weapon and a drape, the outer by order over the other: a weapon over a cloak or a skirt wherever it lies over the body, past its outline within its reach, never through the body; a cloak over a weapon however far out it rides, never from its far side', async () => {

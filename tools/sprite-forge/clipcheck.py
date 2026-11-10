@@ -41,7 +41,8 @@ NO_HANG = {PART['armL'], PART['armR'], PART['footL'], PART['footR'], PART['weapo
 GAP = 0.03     # metres: an outer surface this near behind an inner one is the inner poking through it
 TOUCH = 0.015  # metres: a weapon's surface this near the body's, inside its outline, passes through it
 EDGE = 1       # texels: an outer layer's own edge is left out, where the render softens it
-JUMP = 0.035   # metres: an inner texel with a texel of its own layer this far behind it beside it is that form's edge
+JUMP = 0.035   # metres: within two texels of one of its own layer this far behind it, a texel is its form's edge
+# (forgeLayers.js `FORM_EDGE`)
 EDGED = ('body', 'armour', 'class')   # the kinds where a form's edge passes in front of what the outer lies on
 NO_BODY = 1 << 30   # the bare body's depth where it draws nothing
 TAIL_UNDER = 0.05   # metres: a beast's tail stands this far out of what is worn and lies under it (forgeLayers.js)
@@ -67,6 +68,9 @@ MEET = meets(_A, _B)   # by (part, part)
 SEAMS = {(PART['torso'], p) for p in ('armL', 'armR', 'legL', 'legR', 'head')} | {('legL', 'footL'), ('legR', 'footR')}
 SEAMS = {(PART[a] if isinstance(a, str) else a, PART[b]) for a, b in SEAMS}
 _OWN = lambda p: (p >= PART['torso']) & (p <= PART['footR'])   # noqa: E731
+SEAM = np.zeros((256, 256), bool)   # forgeLayers.js `SEAM`: the parts that meet at a seam
+for _a, _b in SEAMS:
+    SEAM[_a, _b] = SEAM[_b, _a] = True
 # by (inner's part, outer's part): whether the inner may lie under the outer there - one part, two met at a seam, or
 # either not one of the body's own
 UNDER = ~(_OWN(_A) & _OWN(_B)) | (_A == _B)
@@ -86,13 +90,16 @@ def cover_weighs(pa, po, armour, bare):
     return torso | (own_part(pa) & own_part(po) & (armour < bare))
 
 
-def outer_wins(s, inner, outer, fi, fo, bare, view):
+def outer_wins(s, inner, outer, fi, fo, bare, view, edge):
     """Where the outer layer's texel stands over the inner's as the composer weighs them (the outer drawn after), over
-    the bare body's depth `bare`, in `view`. A beast's tail (its body's texels hanging free) lies under what is worn on
-    the body within TAIL_UNDER, and under a drape from the side round to the back."""
+    the bare body's depth `bare` and its form edges `edge`, in `view`. Where the inner is the bare body, the orders
+    weigh across a seam away from a form's edge (`seamMeets`). A beast's tail (its body's texels hanging free) lies
+    under what is worn on the body within TAIL_UNDER, and under a drape from the side round to the back."""
     ai, li, pi = fi[:3]
     ao, lo, po = fo[:3]
     meet = MEET[po, pi]
+    if inner.startswith('body'):
+        meet = meet | (SEAM[po, pi] & ~edge)
     bo, bi = s.order.get(outer, 0), s.order.get(inner, 0)
     mine = np.where(meet, bo, 0)
     theirs = np.where(meet, bi, 0)
@@ -271,11 +278,13 @@ class Frame:
         return self._eroded[n]
 
     def front_edge(self, jump):
-        """Its texels with one of its own beside them lying more than `jump` (depth's units) behind: a form's edge
-        in front of more of the layer, as an arm's in front of the torso."""
+        """Its texels within two of one with a texel of its own beside it lying more than `jump` (depth's units)
+        behind: a form's edge in front of more of the layer, as an arm's in front of the torso (forgeLayers.js
+        `formEdges`)."""
         if self._front is None:
             behind = ndimage.maximum_filter(np.where(self.alpha, self.lies, -1), size=3)
-            self._front = self.alpha & (behind - self.lies > jump)
+            step = self.alpha & (behind - self.lies > jump)
+            self._front = ndimage.binary_dilation(step, structure=np.ones((3, 3), bool))
         return self._front
 
     def bare(self):
@@ -285,7 +294,7 @@ class Frame:
         return self._bare
 
 
-def poking(s, inner, outer, kind, fi, fo, bare, view):
+def poking(s, inner, outer, kind, fi, fo, fb, view):
     """The texels of `inner` poking through `outer` (or a weapon through the body) in one frame, on the canvas, or
     None where their boxes miss."""
     if fi.box is None or fo.box is None:
@@ -307,7 +316,8 @@ def poking(s, inner, outer, kind, fi, fo, bare, view):
         if bad.any():
             ci = (None, li, fi.part[box])
             co = (None, lo, fo.part[box])
-            bad &= ~outer_wins(s, inner, outer, ci, co, bare[box], view)
+            edge = fb.front_edge(JUMP * s.scale)[box]
+            bad &= ~outer_wins(s, inner, outer, ci, co, fb.bare()[box], view, edge)
     return box, bad
 
 
@@ -331,7 +341,7 @@ def check(s, body, anims, worst_n, only=None):
                         got[n] = Frame(s.frame(n, anim, view, key, canvas, place))
                     return got[n]
                 for inner, outer, kind in pairs:
-                    hit = poking(s, inner, outer, kind, lay(inner), lay(outer), lay(bare_layer(inner)).bare(), view)
+                    hit = poking(s, inner, outer, kind, lay(inner), lay(outer), lay(bare_layer(inner)), view)
                     if hit is None:
                         continue
                     n = int(hit[1].sum())
@@ -357,13 +367,14 @@ def sheet(s_of, worst, path, scale=3):
         canvas, place = s.canvas([inner, outer, bare_layer(inner)], anim)
         fi = Frame(s.frame(inner, anim, view, key, canvas, place))
         fo = Frame(s.frame(outer, anim, view, key, canvas, place))
-        bare = Frame(s.frame(bare_layer(inner), anim, view, key, canvas, place)).bare()
+        fb = Frame(s.frame(bare_layer(inner), anim, view, key, canvas, place))
         img = np.zeros((canvas[1], canvas[0], 3), np.uint8) + 58
         img[fi.alpha] = fi.rgb[fi.alpha]
-        wins = outer_wins(s, inner, outer, (fi.alpha, fi.lies, fi.part), (fo.alpha, fo.lies, fo.part), bare, view)
+        wins = outer_wins(s, inner, outer, (fi.alpha, fi.lies, fi.part), (fo.alpha, fo.lies, fo.part), fb.bare(), view,
+                          fb.front_edge(JUMP * s.scale))
         show = fo.alpha & (wins | ~fi.alpha)
         img[show] = fo.rgb[show]
-        hit = poking(s, inner, outer, kind, fi, fo, bare, view)
+        hit = poking(s, inner, outer, kind, fi, fo, fb, view)
         if hit is not None:
             img[hit[0]][hit[1]] = (255, 0, 255)
         tile = Image.fromarray(img).resize((canvas[0] * scale, canvas[1] * scale), Image.NEAREST)

@@ -64,6 +64,8 @@ class Fighter:
         self.bow_rest = [coords(ob.data) for ob in self.bow]
         for sk in self.skins:
             sk.rest = shape.transform(sk.ob.name, sk.rest, alpha=sk.alpha)
+            if getattr(sk, 'base', None) is not None:   # a shell's points on the body, shaped as the body is
+                sk.base = shape.transform(sk.ob.name, sk.base, alpha=sk.alpha)
             sk.me.vertices.foreach_set('co', sk.rest.ravel())
             sk.me.update()
         rigid = [ob for ob, _ in self.parts] + self.axe
