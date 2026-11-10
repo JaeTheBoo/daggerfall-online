@@ -126,6 +126,12 @@ def cloak_hung(hang):
     return got and (got[1], got[3].startswith('plated'))
 
 
+def body_under(hair, names):
+    """The body a hair layer is worn on, where it is drawn: a Khajiit's its own, a man's the bare body."""
+    own = 'body_khajiit' if hair.endswith('_khajiit') else 'body'
+    return own if own in names else None
+
+
 def pairs_of(names, looks):
     """The pairs a look can wear together that should never cross: (inner, outer, kind). A class look's own gear
     (forgeLooks.json `looks`) is worn only in its class look, on the bare body, each piece over those of lower order;
@@ -191,6 +197,10 @@ def check(s, body, anims, worst_n):
                     else:
                         lost = ~outer_wins(s, inner, outer, ci, co)
                         bad = ci[0] & co[0] & ndimage.binary_erosion(co[0], iterations=EDGE) & lost & (gap >= 0) & (gap < GAP)
+                        own = body_under(outer, names) if kind == 'hair' and not inner.startswith('body') else None
+                        if own:   # the body the hair is worn on, nearer than both, hides them both in every look
+                            cb = tuple(a[box] for a in lay(own))
+                            bad &= ~(cb[0] & (cb[1] < np.minimum(ci[1], co[1])))
                     n = int(bad.sum())
                     if not n:
                         continue
