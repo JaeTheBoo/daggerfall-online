@@ -128,8 +128,8 @@
   {
     "name": "BACK-HOLSTER-on-the-back-while-drawn",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "!last.transformed && last.sheathed ? handItemNow()",
-    "new": "!last.transformed ? handItemNow()",
+    "old": "!last.transformed && last.sheathed && !inDress() ? handItemNow()",
+    "new": "!last.transformed && !inDress() ? handItemNow()",
     "tests": [
       "test/player/eyeOfTheBeholder/backholster.test.js"
     ]
