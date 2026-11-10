@@ -55,6 +55,7 @@ import {
   mergeRoomWord,
   pieceCount,
   roomClaimId,
+  putStamp,
   roomClaimOrder,
   roomState,
   roomWord,
@@ -559,7 +560,7 @@ export function createInteriorRoomLoot(net, bag) {
     const st = cup.st;
     const piece = n === pieceCount(obj) ? obj : { ...obj, stackCount: n };
     const put = {
-      id: roomClaimId(net.selfId() ?? 'self', bag.stamp, ++claimN),
+      id: roomClaimId(net.selfId() ?? 'self', putStamp(bag.stamp, net.entity()?.characterId), ++claimN),
       it: clearStolen(clone(piece)),
       tm: wall(),
     };

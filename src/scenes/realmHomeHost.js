@@ -20,7 +20,7 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
-import { setGainHome } from '../systems/gainGate.js';
+import { setGainHome, goldPlaced } from '../systems/gainGate.js';
 import { setPackHome, packTold } from '../systems/packWatch.js';
 import { placePieces } from '../net/realm/pieceBook.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
@@ -152,6 +152,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   const placed = s.onChange;
   s.onChange = (/** @type {any} */ ch) => {
     placed(ch);
+    // gold the home's change moved is no payment of the page's (gainGate.js goldRead)
+    goldPlaced((Number.isSafeInteger(ch?.c) ? ch.c : 0) + (Number.isSafeInteger(ch?.p) ? ch.p : 0));
     if ((ch?.x || ch?.b) && placePieces(entity, ch)) packTold();
   };
   setActHome(s, entity);

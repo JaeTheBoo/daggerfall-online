@@ -14,15 +14,22 @@ import {
   isPurse,
   placePieces,
 } from '../net/realm/pieceBook.js';
+import { pileFromOf, pileStacks } from './pileFrom.js';
+import { goldRead } from './gainGate.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
 export const PACK_POWER_EVERY = 5;
+/** A piece another character put down and has not let go yet is asked again this many reads later, and given up
+ *  after this many asks: about six minutes, past the giver's next save. */
+export const PACK_WAIT_READS = 5;
+export const PACK_WAIT_TRIES = 72;
 
 /**
  * @type {{ session: any, entity: any, known: Set<string>, prints: Map<string, string>, counts: Map<string, number>,
- *   asked: WeakSet<object>, busy: boolean, off: boolean, reads: number, later: (fn: () => void, ms: number) => unknown,
- *   rand: () => number, onTaken: ((n: number) => void) | null } | null}
+ *   asked: WeakSet<object>, waits: WeakMap<object, { tries: number, next: number }>,
+ *   stackWaits: Map<string, { tries: number, next: number }>, busy: boolean, off: boolean, reads: number,
+ *   later: (fn: () => void, ms: number) => unknown, rand: () => number, onTaken: ((n: number) => void) | null } | null}
  */
 let watch = null;
 
@@ -74,6 +81,8 @@ export function setPackHome(
           prints: new Map(),
           counts: new Map(),
           asked: new WeakSet(),
+          waits: new WeakMap(),
+          stackWaits: new Map(),
           busy: false,
           off: false,
           reads: 0,
@@ -99,16 +108,16 @@ export function packTold() {
 
 /** A stack kind held to `most` across the lists, from the last record back. @param {any} e @param {string} key @param {number} most */
 function heldTo(e, key, most) {
-  let over = -most;
-  for (const list of listsOf(e))
-    for (const it of list)
-      if (it && typeof it === 'object' && !isPurse(it) && stacks(it) && stackKeyOf(it) === key) over += countOf(it);
-  let n = 0;
   const lists = listsOf(e);
+  const mine = (/** @type {any} */ it) =>
+    it && typeof it === 'object' && !isPurse(it) && stacks(it) && stackKeyOf(it) === key;
+  let over = -most;
+  for (const list of lists) for (const it of list) if (mine(it)) over += countOf(it);
+  let n = 0;
   for (let l = lists.length - 1; l >= 0 && over > 0; l--)
     for (let i = lists[l].length - 1; i >= 0 && over > 0; i--) {
       const it = lists[l][i];
-      if (!it || typeof it !== 'object' || isPurse(it) || !stacks(it) || stackKeyOf(it) !== key) continue;
+      if (!mine(it)) continue;
       const have = countOf(it);
       const take = Math.min(have, over);
       over -= take;
@@ -119,16 +128,24 @@ function heldTo(e, key, most) {
   return n;
 }
 
+/** Who put down the stack kind `key` this player took last, or null (pileFrom.js). @param {string} key */
+function stackGiver(key) {
+  const all = pileStacks();
+  for (let i = all.length - 1; i >= 0; i--)
+    if (stacks(all[i].item) && stackKeyOf(all[i].item) === key) return all[i].from;
+  return null;
+}
+
 /**
- * One read of the lists, and what it found asked of the home. Answers how many things were asked. A host may call it
- * before a save goes, so the save holds nothing the home has not answered for.
+ * One read of the purse and the lists, and what it found asked of the home. Answers how many pieces were asked.
  */
 export async function packRead() {
   const w = watch;
   if (!w || w.busy || w.off) return 0;
+  goldRead();
   w.reads += 1;
   const power = w.reads % PACK_POWER_EVERY === 0;
-  /** @type {{ i: string, k: string, it: any, n?: number }[]} */
+  /** @type {{ i: string, k: string, it: any, n?: number, from?: string }[]} */
   const as = [];
   /** @type {{ i: string, it: any }[]} */
   const us = [];
@@ -147,11 +164,12 @@ export async function packRead() {
       }
       const uid = uidOf(it);
       if (!uid || !w.known.has(uid)) {
-        if (w.asked.has(it) || as.length >= ARRIVALS_MAX) continue;
+        if (w.asked.has(it) || as.length >= ARRIVALS_MAX || (w.waits.get(it)?.next ?? 0) > w.reads) continue;
         const i = idOf(w.rand);
+        const from = pileFromOf(it);
         w.asked.add(it);
         asks.set(i, { obj: it });
-        as.push({ i, k: 'find', it });
+        as.push({ i, k: from ? 'pile' : 'find', it, ...(from ? { from } : {}) });
       } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
         const i = idOf(w.rand);
         asks.set(i, { obj: it });
@@ -161,10 +179,11 @@ export async function packRead() {
   for (const [k, { n, it }] of now) {
     const had = w.counts.get(k) ?? 0;
     if (n <= had) w.counts.set(k, n);
-    else if (as.length < ARRIVALS_MAX) {
+    else if (as.length < ARRIVALS_MAX && (w.stackWaits.get(k)?.next ?? 0) <= w.reads) {
       const i = idOf(w.rand);
+      const from = stackGiver(k);
       asks.set(i, { key: k, n });
-      as.push({ i, k: 'find', it: { ...it, stackCount: 1 }, n });
+      as.push({ i, k: from ? 'pile' : 'find', it: { ...it, stackCount: 1 }, n, ...(from ? { from } : {}) });
     }
   }
   for (const k of w.counts.keys()) if (!now.has(k)) w.counts.delete(k);
@@ -190,7 +209,13 @@ export async function packRead() {
     const ask = asks.get(a?.i);
     if (!ask) continue;
     if (ask.key) {
-      // a stack: the home's count is the most it may be
+      // a stack: the home's count is the most it may be; one its giver has not let go yet waits as it stands
+      const waited = w.stackWaits.get(ask.key)?.tries ?? 0;
+      if (a.no === 'wait' && waited < PACK_WAIT_TRIES) {
+        w.stackWaits.set(ask.key, { tries: waited + 1, next: w.reads + PACK_WAIT_READS });
+        continue;
+      }
+      w.stackWaits.delete(ask.key);
       if (a.no && Number.isSafeInteger(a.most)) taken += heldTo(w.entity, ask.key, a.most);
       w.counts.set(ask.key, a.no ? Math.max(0, a.most ?? 0) : /** @type {number} */ (ask.n));
       continue;
@@ -206,6 +231,10 @@ export async function packRead() {
         w.known.add(uid);
         w.prints.set(uid, printOf(obj));
       }
+    } else if (a.no === 'wait' && (w.waits.get(obj)?.tries ?? 0) < PACK_WAIT_TRIES) {
+      // its giver's home has not let it go yet: it stands in the pack, and is asked again a few reads on
+      w.waits.set(obj, { tries: (w.waits.get(obj)?.tries ?? 0) + 1, next: w.reads + PACK_WAIT_READS });
+      w.asked.delete(obj);
     } else if (a.no) {
       // refused: the piece comes back out of the list it stands in
       for (const list of listsOf(w.entity)) {

@@ -921,13 +921,13 @@ export function createHomeSession({
     /**
      * Gains asked of the home (claimBook.js), each claim with its id. Answers `{ ok: true, rs }`, the home's answer a
      * claim, or `{ ok: false, why }`: `offline` when the frame never went, `timeout` when no answer came. The coin
-     * comes as a numbered change, and a claim asked again by its id is paid once.
-     * @param {{ i: string, k: string, key?: string, c: number }[]} cs
+     * comes as a numbered change, and a claim asked again by its id is paid once. `sp` is gold the page paid out.
+     * @param {{ i: string, k: string, key?: string, c: number }[]} cs @param {number} [sp]
      */
-    async gain(cs) {
+    async gain(cs, sp = 0) {
       if (lost || !link) return { ok: false, why: 'offline' };
       const q = ++gainN;
-      link.send({ t: 'gain', q, cs });
+      link.send({ t: 'gain', q, cs, ...(sp > 0 ? { sp } : {}) });
       const f = await waitFor((/** @type {any} */ g) => g.t === 'gained' && g.q === q, HOME_ANSWER_MS, true);
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
       if (f.ok === true && Array.isArray(f.rs)) return { ok: true, rs: f.rs };

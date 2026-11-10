@@ -45,6 +45,7 @@ import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from './loot/loot.js';
 import { addGoldPieces, addItem, isGoldPieces, stacksWith } from './inventory.js'; // OUTDOOR-LOOT: the player's hands (liftPiece, givePiece) - none of the three imports this file
 import { isEquipped, unequipItem } from './equip.js';
 import { notCarried } from './peerWord.js';
+import { pileFrom } from './pileFrom.js';
 import { registerModSaveData } from './modSaveData.js';
 import { healingSupplyChances, mintHealingPotion, mintMagickaPotion } from './healingSupply.js';
 import {
@@ -204,6 +205,12 @@ const ROOM_ID_RE = /^[A-Za-z0-9_.:-]{3,80}$/;
 export const validRoomId = (/** @type {any} */ id) => typeof id === 'string' && ROOM_ID_RE.test(id);
 export const roomClaimId = (/** @type {string} */ who, /** @type {string} */ stamp, /** @type {number} */ n) =>
   `${who}:${stamp}:${n}`;
+/** A put's stamp that names the character who made it, so the one who takes the piece can name its giver to the
+ *  server (pileFrom.js). A stamp with no realm character is left as it is. @param {string} stamp @param {unknown} character */
+export const putStamp = (stamp, character) =>
+  typeof character === 'string' && /^r[0-9a-f]{20}$/.test(character) ? `${stamp}.${character}` : stamp;
+/** The character who stored the piece a stored id names, or null. @param {unknown} id */
+export const putterOf = (id) => /\.(r[0-9a-f]{20}):\d+$/.exec(String(id ?? ''))?.[1] ?? null;
 /** Whether peer `from` made claim `id` - an id names its claimer first, so no peer claims or puts in another's name. */
 export const claimOf = (/** @type {any} */ id, /** @type {any} */ from) =>
   typeof id === 'string' && typeof from === 'string' && id.startsWith(`${from}:`);
@@ -639,14 +646,23 @@ export function liftPiece(/** @type {any} */ entity, /** @type {any} */ item, /*
 }
 /** `n` of a piece into `entity`'s hands: coin to the purse, the rest to the pack (it stacks). Never a piece the entity
  *  carries already (AUDIT AUTO-HOLD: a second of it is a copy, its own locked with it - systems/peerWord.js). */
-export function givePiece(/** @type {any} */ entity, /** @type {any} */ item, /** @type {number} */ n) {
+export function givePiece(
+  /** @type {any} */ entity,
+  /** @type {any} */ item,
+  /** @type {number} */ n,
+  /** @type {string | null} */ from = null,
+) {
   if (n <= 0) return;
   if (!notCarried([item])?.length) return;
+  // a piece another character stored: its giver is named, for the home to ask that character's home (pileFrom.js)
+  const giver = from && from !== entity?.characterId ? from : null;
   if (isGoldPieces(item)) {
-    addGoldPieces(entity, n, 'told');
+    addGoldPieces(entity, n, giver ? { kind: 'pile', key: giver } : 'told');
     return;
   }
-  addItem((entity.items ??= []), Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item);
+  const piece = Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item;
+  if (giver) pileFrom(piece, giver);
+  addItem((entity.items ??= []), piece);
 }
 
 /**

@@ -2,14 +2,20 @@
 // The page's side of the gain door (net/realm/claimBook.js). Gold a player earns is written to the purse at once, so
 // it shows at once, and is claimed of the character's home. The home's answer carries the coin it paid as a numbered
 // change, and the page then takes its own count off: the purse ends at what the home paid. A save leaves out the
-// gold whose answer has not come (gainPending). With no home, or its door off, the gold stands as it was written.
+// gold whose answer has not come (gainPending). Gold paid out is told to the home too, as it goes (goldRead). With
+// no home, or its door off, the gold stands as it was written.
 import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS } from '../net/realm/claimBook.js';
+import { countGold } from '../net/realm/homeChange.js';
 
 /** How long before claims that did not go are sent again, doubling to the most. */
 export const GAIN_RETRY_MS = 2_000;
 export const GAIN_RETRY_MAX_MS = 30_000;
+/** How long between asks for gold another character put down and has not let go yet, and how many asks at most. */
+export const PILE_WAIT_MS = 5_000;
+export const PILE_WAIT_TRIES = 72;
 /** A source the server already paid or moved: written to the purse, never claimed. */
 export const TOLD = Object.freeze({ kind: 'told' });
+
 /**
  * A quest's gold as its source: the formula's kind, or, for a purse past that kind's cap, the kind that pays once
  * for each script. @param {number} amount @param {any} quest
@@ -23,8 +29,9 @@ export const questGold = (amount, quest) =>
 const FINAL = ['off', 'shape', 'hello'];
 
 /**
- * @typedef {{ i: string, k: string, key?: string, c: number }} Claim
+ * @typedef {{ i: string, k: string, key?: string, c: number, tries?: number }} Claim
  * @type {{ session: any, entity: any, pending: Map<string, Claim>, queue: Claim[], busy: boolean, wait: number,
+ *   spent: number, flow: { last: number | null, added: number, placed: number },
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number } | null}
  */
 let gate = null;
@@ -61,7 +68,18 @@ export function setGainHome(
 ) {
   gate =
     session && entity
-      ? { session, entity, pending: new Map(), queue: [], busy: false, wait: GAIN_RETRY_MS, later, rand }
+      ? {
+          session,
+          entity,
+          pending: new Map(),
+          queue: [],
+          busy: false,
+          wait: GAIN_RETRY_MS,
+          spent: 0,
+          flow: { last: null, added: 0, placed: 0 },
+          later,
+          rand,
+        }
       : null;
 }
 
@@ -82,15 +100,10 @@ export function gainPending(entity) {
 export function gainTold(entity, amount, from = null) {
   const source = typeof from === 'string' ? { kind: from, key: null } : from;
   const g = gate;
-  if (
-    !g ||
-    told > 0 ||
-    g.entity !== entity ||
-    !Number.isSafeInteger(amount) ||
-    amount <= 0 ||
-    source?.kind === TOLD.kind
-  )
-    return;
+  if (!g || told > 0 || g.entity !== entity || !Number.isSafeInteger(amount) || amount <= 0) return;
+  // what the page itself put in the purse since the last read, so gold paid out beside it is still seen (goldRead)
+  g.flow.added += amount;
+  if (source?.kind === TOLD.kind) return;
   const kind = typeof source?.kind === 'string' && CLAIM_KIND_RE.test(source.kind) ? source.kind : 'misc';
   const key = source?.key == null ? '' : String(source.key).slice(0, CLAIM_KEY_MAX);
   /** @type {Claim} */
@@ -100,23 +113,53 @@ export function gainTold(entity, amount, from = null) {
   if (!g.busy) void flush(g);
 }
 
+/** Gold a change the home told put in the purse, or took out of it: it is no payment of the page's. @param {number} delta */
+export function goldPlaced(delta) {
+  if (gate && Number.isSafeInteger(delta)) gate.flow.placed += delta;
+}
+
+/**
+ * The purse read against what it held at the last read: gold that went out with no word from the home is gold the
+ * page paid out, and is told to the home at once, so the home's count is the purse. A host calls it about once a
+ * second (packWatch.js). Answers the gold found paid out.
+ */
+export function goldRead() {
+  const g = gate;
+  if (!g) return 0;
+  const now = countGold(g.entity);
+  const total = now.c + now.p;
+  const f = g.flow;
+  const out = f.last == null ? 0 : f.last + f.added + f.placed - total;
+  g.flow = { last: total, added: 0, placed: 0 };
+  if (!(out > 0)) return 0;
+  g.spent += out;
+  if (!g.busy) void flush(g);
+  return out;
+}
+
 /** The queue sent, a frame at a time, each answered before the next goes. @param {NonNullable<typeof gate>} g */
 async function flush(g) {
   g.busy = true;
   // the claims of one tick go in one frame
   await null;
-  while (gate === g && g.queue.length) {
+  while (gate === g && (g.queue.length || g.spent > 0)) {
     const cs = g.queue.slice(0, CLAIMS_MAX);
+    const sp = g.spent;
+    g.spent = 0;
     /** @type {any} */
     let r;
     try {
-      r = await g.session.gain(cs);
+      r = await g.session.gain(
+        cs.map(({ tries: _tries, ...c }) => c),
+        sp,
+      );
     } catch {
       r = { ok: false, why: 'offline' };
     }
     if (gate !== g) return;
     if (!r?.ok && !FINAL.includes(r?.why)) {
       // the frame did not go, or its answer did not come: the same claims, by their ids, are asked again later
+      g.spent += sp;
       g.later(() => {
         if (gate === g) void flush(g);
       }, g.wait);
@@ -132,14 +175,30 @@ async function flush(g) {
     // the home's change has put its coin in the purse (realmHome.js takeChange): the page's own count comes off. A
     // soft kind's gold stands as written: the home told no change for it, and the next checkpoint settles it
     let off = 0;
+    /** @type {Claim[]} */
+    const again = [];
     for (const a of Array.isArray(r.rs) ? r.rs : []) {
       const c = g.pending.get(a?.i);
       if (!c) continue;
+      // gold another character put down and has not let go yet: asked again, the page's count standing meanwhile
+      if (a.why === 'wait' && !(a.c > 0) && (c.tries ?? 0) < PILE_WAIT_TRIES) {
+        again.push({ ...c, tries: (c.tries ?? 0) + 1 });
+        continue;
+      }
       g.pending.delete(c.i);
       if (!(Object.hasOwn(CLAIM_KINDS, c.k) && CLAIM_KINDS[c.k].soft === true)) off += c.c;
     }
-    for (const c of cs) g.pending.delete(c.i);
-    if (off) g.entity.goldPieces = Math.max(0, (g.entity.goldPieces ?? 0) - off);
+    for (const c of cs) if (!again.some((x) => x.i === c.i)) g.pending.delete(c.i);
+    if (off) {
+      g.entity.goldPieces = Math.max(0, (g.entity.goldPieces ?? 0) - off);
+      g.flow.added -= off;
+    }
+    if (again.length)
+      g.later(() => {
+        if (gate !== g) return;
+        g.queue.push(...again);
+        if (!g.busy) void flush(g);
+      }, PILE_WAIT_MS);
   }
   g.busy = false;
 }

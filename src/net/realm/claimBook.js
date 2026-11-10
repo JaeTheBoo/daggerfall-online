@@ -129,7 +129,8 @@ export const gainFrameOk = (m) =>
   m.cs.every(claimValid) &&
   new Set(m.cs.map((/** @type {any} */ c) => c.i)).size === m.cs.length;
 /** Gold a page says it paid out since its last word (`sp`): a whole number past 0. @param {unknown} v */
-export const spendValid = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 && /** @type {number} */ (v) <= CLAIM_COIN_MOST;
+export const spendValid = (v) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 && /** @type {number} */ (v) <= CLAIM_COIN_MOST;
 
 /**
  * Gold another character's home asks this one to give up: paid out of the room the purse has to rise, which is the

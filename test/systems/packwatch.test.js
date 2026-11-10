@@ -8,14 +8,16 @@ import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { stacks, placePieces } from '../../src/net/realm/pieceBook.js';
 import { setPackHome, packRead, packTold } from '../../src/systems/packWatch.js';
 import { standHome } from '../homeHarness.mjs';
+import { pileFrom } from '../../src/systems/pileFrom.js';
+import { putStamp, putterOf, roomClaimId } from '../../src/systems/roomLoot.js';
 
 const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, currentCondition: 100, maxCondition: 100, stackCount: 1, ...more });
 const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: ARROW_TEMPLATE, stackCount: n });
 const UID = /^[0-9a-f]{16}$/;
 
 /** A home and a page over it: the entity holds the save the home handed, and the watch asks through the socket. */
-async function stood(claims, items = [sword(), arrows(20)]) {
-  const H = await standHome(claims, { items });
+async function stood(claims, items = [sword(), arrows(20)], o = {}) {
+  const H = await standHome(claims, { items }, o);
   const save = JSON.parse(H.home.held.save);
   const entity = { items: structuredClone(save.items), wagonItems: [], bagItems: [], goldPieces: save.goldPieces };
   const page = { down: false, sent: 0, q: 0 };
@@ -106,6 +108,29 @@ test('pack watch: an ask that did not go is asked again; with the door off the w
   assert.equal(await packRead(), 0);
   assert.equal(off.page.sent, 1, 'asked once, told the door is off, and no more');
   assert.equal(off.entity.items.length, 3, 'the piece stands, as before');
+});
+
+test('pack watch: a piece another character put down is asked of its giver, waits while he still holds it, and is his no more once taken', async () => {
+  const A = await standHome('on', { items: [sword(), arrows(40)] });
+  const his = JSON.parse(A.home.held.save).items.find((it) => !stacks(it));
+  const B = await stood('on', [], { beside: A, name: 'Brenna' });
+  // the stored id names its giver, and only a realm character
+  const id = roomClaimId('peer9', putStamp('st4', A.a.character), 3);
+  assert.deepEqual([putterOf(id), putterOf(roomClaimId('peer9', putStamp('st4', 'guest'), 3)), putterOf('peer9:st4:3')], [A.a.character, null, null]);
+  // the room hands the piece over before the giver's save shows it gone: it stands in the pack and waits
+  const got = structuredClone(his);
+  pileFrom(got, putterOf(id));
+  B.entity.items.push(got);
+  assert.equal(await packRead(), 1);
+  assert.equal(B.entity.items.length, 1, 'not taken out');
+  for (let n = 0; n < 3; n++) assert.equal(await packRead(), 0, 'and not asked every read');
+  // the giver's save without it; the watch asks again and it is accepted under the same id
+  await A.checkpoint({ ...A.kept(), items: [arrows(40)] });
+  for (let n = 0; n < 5; n++) await packRead();
+  assert.equal((await B.checkpoint()).items[0].uid, his.uid, 'his now, by the home\'s word');
+  assert.equal(B.home.held.flags?.['item-piece'], undefined);
+  // the giver, whose page still shows it, is held to what he has left
+  assert.equal((await A.checkpoint({ ...A.kept(), items: [his, arrows(40)] })).items.length, 1);
 });
 
 test('pack watch: a forged piece the watch never saw is still kept out of the save, and the page is told to give it up', async () => {

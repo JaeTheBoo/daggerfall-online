@@ -3,7 +3,8 @@
 // settled names by value at construction, every live one (a `let` someone writes, a `const` made below) read at its
 // use as `host.<name>` - as the code read them where it was.
 import { addGoldPieces, addItem, isGoldPieces, stacksWith, addCarryClaims, pieceKg } from '../systems/inventory.js';   // CARRY-CLAIMS: a claim's lifted piece weighs on the carry gate
-import { baseSignature, bonusSpent, carriedBase, claimOf, claimWord, composeRoomView, isPersonalLoot, isRoomBaseKind, isRoomWord, judgeRoomClaim, legacyCounts, legacyDelta, legacySig, markPersonal, mergeRoomWord, pieceCount, recentAnswers, roomEmptied, ROOM_ANSWERS_KEPT, ROOM_CLAIM_TIMEOUT_MS, ROOM_CLAIMS_MAX, ROOM_PUT_RESAY_MS, ROOM_TAKEN_TEXT, LOOT_SKEW_TEXT, ROOM_LAPSED_TEXT, roomBaseLevel, roomClaimId, roomClaimOrder, roomContainerName, roomState, roomTermsBeat, roomWord, sameRoomTerms, seededRolls, settleBonusSpent, validRoomWord } from '../systems/roomLoot.js';
+import { pileFrom } from '../systems/pileFrom.js';
+import { putStamp, putterOf, baseSignature, bonusSpent, carriedBase, claimOf, claimWord, composeRoomView, isPersonalLoot, isRoomBaseKind, isRoomWord, judgeRoomClaim, legacyCounts, legacyDelta, legacySig, markPersonal, mergeRoomWord, pieceCount, recentAnswers, roomEmptied, ROOM_ANSWERS_KEPT, ROOM_CLAIM_TIMEOUT_MS, ROOM_CLAIMS_MAX, ROOM_PUT_RESAY_MS, ROOM_TAKEN_TEXT, LOOT_SKEW_TEXT, ROOM_LAPSED_TEXT, roomBaseLevel, roomClaimId, roomClaimOrder, roomContainerName, roomState, roomTermsBeat, roomWord, sameRoomTerms, seededRolls, settleBonusSpent, validRoomWord } from '../systems/roomLoot.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { isDeepPileKey } from '../systems/rest/restItems.js';
 import { isEquipped, unequipItem } from '../systems/equip.js';
@@ -543,11 +544,14 @@ export function createRoomLoot(host) {
     return n - left;
   }
   /** `n` of a piece into this player's hands: coin to the purse, the rest to the pack (it stacks). */
-  function roomGive(item, n) {
+  function roomGive(item, n, from = null) {
     if (n <= 0) return;
     if (!notCarried([item])?.length) return;   // AUDIT AUTO-HOLD: never a piece I carry - a second of it is a copy, my own locked with it (systems/peerWord.js)
-    if (isGoldPieces(item)) { addGoldPieces(playerEntity, n, 'told'); return; }
-    addItem((playerEntity.items ??= []), Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item);
+    const giver = from && from !== playerEntity?.characterId ? from : null;   // a piece another character stored: its giver is named for the home (pileFrom.js)
+    if (isGoldPieces(item)) { addGoldPieces(playerEntity, n, giver ? { kind: 'pile', key: giver } : 'told'); return; }
+    const piece = Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item;
+    if (giver) pileFrom(piece, giver);
+    addItem((playerEntity.items ??= []), piece);
   }
   /** THE TAKES AND THE PUTS a room container's list shows since its last compose, read against what it held then. A
    *  list some load replaced is no list composed here, and says nothing. Answers whether anything was taken or put. */
@@ -621,7 +625,7 @@ export function createRoomLoot(host) {
   /** A piece laid in a room container: the host lands it at once (a refusal comes back once nothing stands open on it);
    *  anyone else's stands in their list as theirs and is said to the host, again until it is answered. */
   function roomPut(canon, st, base, obj, seen) {
-    const put = { id: roomClaimId(opts.selfId?.() ?? 'self', host._sharedStamp, ++host._roomClaimN), it: { ...obj }, tm: host._wallNow() ?? 0 };
+    const put = { id: roomClaimId(opts.selfId?.() ?? 'self', putStamp(host._sharedStamp, playerEntity?.characterId), ++host._roomClaimN), it: { ...obj }, tm: host._wallNow() ?? 0 };
     if (hostJudges(canon)) {
       const g = judgeRoomClaim(st, base.items.length, base.full, put, roomAdmit);   // AUDIT OUTDOOR-LOOT D4: the put's own copy is stored, never the window's record - a split of it under the same window took from the judge's record and lost the pieces
       if (g) seen?.at.set(obj, { sp: put.id, n: pieceCount(obj) });
@@ -647,7 +651,7 @@ export function createRoomLoot(host) {
     if (g > 0 && gsJudges(canon)) servedGrant(canon, m);
     // a realm character's coin the game server granted comes as its home's numbered change, never twice
     const told = isGoldPieces(m.item) && gsJudges(canon) && actThroughHome();
-    if (g > 0 && !told) roomGive(m.item, Math.min(g, m.give));
+    if (g > 0 && !told) roomGive(m.item, Math.min(g, m.give), putterOf(m.claim.sp));
     if (g > 0) { _roomWon.add(key); if (_roomWon.size > ROOM_CLAIMS_MAX * 4) _roomWon.delete(_roomWon.values().next().value); }
     else if (!_roomWon.has(key)) setMidScreenText(ROOM_TAKEN_TEXT);
   }

@@ -9,7 +9,7 @@ import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
 import { addGoldPieces } from '../../src/systems/inventory.js';
-import { setGainHome, gainPending, toldWhile, questGold, TOLD } from '../../src/systems/gainGate.js';
+import { setGainHome, gainPending, toldWhile, questGold, goldRead, goldPlaced, TOLD } from '../../src/systems/gainGate.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
@@ -78,6 +78,7 @@ async function stood(claims) {
       const own = f.t === 'own' ? f : f.own;
       if (own && Number.isSafeInteger(own.n) && own.n > page.ca) {
         placeChange(entity, own);
+        goldPlaced((own.c ?? 0) + (own.p ?? 0));
         page.ca = own.n;
       }
       if (f.t === 'gained') waits.get(f.q)?.(f);
@@ -93,13 +94,13 @@ async function stood(claims) {
   assert.ok(home.held, 'the home holds him');
   page.ca = ws.frames.find((f) => f.t === 'ready')?.tn ?? 0;
   const session = {
-    gain: (cs) => {
+    gain: (cs, sp = 0) => {
       if (page.down) return Promise.resolve({ ok: false, why: 'offline' });
       const q = ++page.q;
       page.sent += 1;
       return new Promise((resolve) => {
         waits.set(q, (f) => resolve(f.ok ? { ok: true, rs: f.rs } : { ok: false, why: f.why }));
-        void home.webSocketMessage(ws, JSON.stringify({ t: 'gain', q, cs }));
+        void home.webSocketMessage(ws, JSON.stringify({ t: 'gain', q, cs, ...(sp > 0 ? { sp } : {}) }));
       });
     },
   };
@@ -209,6 +210,25 @@ test('gain gate: a named source is paid to its own cap, and a soft kind\'s gold 
   assert.equal((await checkpoint()).goldPieces, 28_500 + 3000, 'the cap at level 1 is 3000');
   assert.equal(entity.goldPieces, 31_500);
   assert.deepEqual(home.held.flags, { paid: 1, cap: 1, purse: 1 });
+});
+
+test('gain gate: gold paid out is told to the home as it goes, beside a gain of the same moment, and a change the home told is no payment', async () => {
+  const { home, entity, checkpoint, settled } = await stood('on');
+  assert.equal(goldRead(), 0, 'the first read only takes the purse as it stands');
+  entity.goldPieces -= 30;
+  assert.equal(goldRead(), 30);
+  await settled();
+  assert.equal(home._goldHeld(home.held), 70, 'the home\'s count is the purse');
+  // a gain and a payment in the same moment: the payment is still seen
+  addGoldPieces(entity, 20, 'quest');
+  entity.goldPieces -= 15;
+  assert.equal(goldRead(), 15);
+  await settled();
+  assert.deepEqual([entity.goldPieces, home._goldHeld(home.held)], [75, 75]);
+  // the home's own change (the quest's coin told, the page's count taken off) was no payment
+  assert.equal(goldRead(), 0);
+  assert.equal((await checkpoint()).goldPieces, 75);
+  assert.equal(home.held.flags ?? null, null, 'and the save agrees, with nothing said');
 });
 
 test('gain gate: with the door off the gold stands as written; under log every claim is paid whole', async () => {
