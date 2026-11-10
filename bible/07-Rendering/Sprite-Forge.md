@@ -1239,8 +1239,8 @@ record is measured on its strips as they stand, and while a pair pokes through m
 pokes through less lowers the baseline (`--lower`). The baseline only goes down; `--seed` admits a new pair, by the
 owner's word.
 
-After a bulk render, run `python -I tools/sprite-forge/clipcheck.py --write`, then `--lower`: CLIPTIME.
-`--anims walk,idle` measures those again. `--sheet worst.png` draws the worst frames, the texels poking through in
+After a bulk render, run `python -I tools/sprite-forge/clipcheck.py --write`, then `--lower`: about five minutes a
+body for every animation. `--anims walk,idle` measures those again. `--sheet worst.png` draws the worst frames, the texels poking through in
 magenta. `--strips` and `--looks` measure test renders elsewhere, and `--layers` the pairs that name those layers.
 
 ## Rules
