@@ -99,13 +99,13 @@ def clean_ids(pic, ids):
     return unsliver(ids, on)
 
 
-def finish(pic, ids, material, target):
+def finish(pic, ids, material, target, visor=False):
     """A piece's render graded as Daggerfall shades the piece (`targets`): plate share for share onto its plate records'
     band, mail onto its chain records', a leather set's leather onto its leather records' light, keeping its hue. A set
     graded in its own colours (armour.py `SET_GRADE`'s ramps: elven gold, dwarven bronze, daedric black) lays that light
-    across its ramp. A plate or mail set's straps and under-suit take the forge's own leather grade. The metal is then
-    laid grey on the band's nearest step for the game to dye (layers.py `dyeable`); own colours are never grey, so no
-    dye touches them."""
+    across its ramp. A plate or mail set's straps and under-suit take the forge's own leather grade; a helm's (`visor`)
+    is its padding, seen through its slits, and takes the metal's darkest. The metal is then laid grey on the band's
+    nearest step for the game to dye (layers.py `dyeable`); own colours are never grey, so no dye touches them."""
     import armour
     import layers
     out = pic.copy()
@@ -157,6 +157,12 @@ def finish(pic, ids, material, target):
             out[m, :3] = _relit(rgb[m], lum[m], want)
         else:
             out[m, :3] = np.clip(np.round(want), 0, 255).astype(np.uint8)[:, None]
+    if visor and armour.STYLE[material].get('kind') != 'leather' and 'metal' in target:
+        # in the helm's shadow, as Daggerfall draws a visor's slits: lit, the padding reads as pale patches on the metal
+        pad = on & (ids == CLASSES.index('leather') + 1)
+        ramp = (own.get('metal') or {}).get('ramp')
+        out[pad, :3] = np.asarray(ramp[1][0]) if ramp else np.uint8(np.min(target['metal']))
+        ids = np.where(pad, CLASSES.index('metal') + 1, ids)
     if 'ramp' in (own.get('metal') or {}):   # its metal in its own colours, never the dye's
         out = layers.dyeable(out, ids, list(CLASSES), ())
         return unglint(layers.despeck(out, ids, list(CLASSES), ('metal', 'armourmail')))
@@ -644,6 +650,24 @@ def unhair(pic, passes=2):
     return out
 
 
+STRAY = 8   # texels: a group of a piece's texels smaller than this, joined to none of the rest, is a stray
+
+
+def unstray(pic, least=STRAY):
+    """`pic` with its strays taken off: a horn's tip or a wing's end the render breaks from its piece (a line finer
+    than a texel drawn in dashes) floats beside the piece as a speck. The piece's largest part always stays."""
+    from scipy import ndimage as ndi
+    parts, n = ndi.label(pic[..., 3] > 0, np.ones((3, 3), dtype=bool))
+    if n < 2:
+        return pic
+    size = np.bincount(parts.ravel())
+    size[0] = 0
+    stray = (size < least) & (np.arange(n + 1) != size.argmax())
+    out = pic.copy()
+    out[stray[parts]] = 0
+    return out
+
+
 def records_for(piece, material):
     """The doll records `material`'s `piece` is drawn in, and the name its picture carries after them
     (dollarmour.py `token`)."""
@@ -684,8 +708,8 @@ def render_all(out, ref, spec, keys, sets, samples, shields=True):
                 pics['helm'] = fit_helm(A, by, *pics['helm'], field, classic_helm_width(ref, archive, rows), rows)
             for piece, (pic, ids) in pics.items():
                 # each piece as Daggerfall shades its own records: a helm under the top light stays the helms' grey
-                pic = finish(pic, ids, material, targets(ref, archive, D.RECORDS[piece]))
-                pic = unhair(pic)
+                pic = finish(pic, ids, material, targets(ref, archive, D.RECORDS[piece]), visor=piece == 'helm')
+                pic = unstray(unhair(pic))
                 hidden = hair_mask(head, pic[..., 3] > 0, face) if piece == 'helm' else None
                 todo, dye = records_for(piece, material)
                 if not pic[..., 3].any():

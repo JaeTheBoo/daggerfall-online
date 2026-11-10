@@ -55,7 +55,9 @@ picture, it dyes that grey as ChangeDye dyes the classic band: step `k` takes th
 light across its own ramp, never grey, so no dye touches it.
 
 **Armour: the cut.** A sliver of one material a texel wide inside another is drawn as the one round it, and a lit line
-a texel thin takes its neighbour's colour (`unglint`), so no rim reads as stitching. Where Daggerfall's record covers
+a texel thin takes its neighbour's colour (`unglint`), so no rim reads as stitching. A plate or mail helm's padding,
+seen through its slits, takes the metal's darkest, as Daggerfall draws a visor's slits. A few texels the render breaks
+off a piece, such as a horn's tip, are taken off (`unstray`). Where Daggerfall's record covers
 the doll's body and the forge's piece misses it by a few texels, the nearest texel carries over it (`cover`). Each
 record's picture is then written whole and placed (`write_placed`). The cuirass's arm plates go to
 the pauldrons and its hip plates and mail skirt to the greaves, as Daggerfall draws them. The shields are fitted to
