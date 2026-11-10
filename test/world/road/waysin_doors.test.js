@@ -198,11 +198,10 @@ test('WAYS-IN DOORS the wiring (by source): the build and the online ground hand
   assert.match(read('src/scenes/dataPipeline.js'), /function classicMeshOf\(id\) \{\n\s+const i = arch\.getRecordIndex\(id\);\n\s+return i === -1 \? null : arch\.getMesh\(i\);/);
 });
 
-test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game builds them, and past the Bay, a road that comes to a place with no street reaches the tile in front of its main door, never under it, round its houses', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
+test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game builds them, a road that comes to a place with no street reaches the tile in front of its main door, never under it, round its houses; past the Bay, where the countryside\'s temples stand a yard of dirt, a road that comes to one meets it, never under its door', { skip: !process.env.ARENA2_PATH ? 'ARENA2_PATH not set - real-data validation skipped' : false, timeout: 900_000 }, async () => {
   const { loadOnlineGround } = await import('../../../tools/lib/onlineGround.mjs');
   const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
   const { townWayBlocks } = await import('../../../src/world/townGates.js');
-  const { inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const g = await loadOnlineGround(process.env.ARENA2_PATH);
   const front = (door, blocked) => {
     const { under, front: j } = doorTiles(door, blocked);
@@ -215,18 +214,19 @@ test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game bui
     if (!b.paths || !b.townGround || !doors) return { eligible: false };
     for (let i = 0; i < D * D; i++) assert.ok(!(blocked[i] === GATE_BLOCK.hard && b.paths[i]), `${loc.name}: a road on a house`);
     const town = (i) => !!b.townGround[i] && !b.paths[i], streetTile = (i) => town(i) && [46, 47, 55, 1].includes(b.tilemap[i] & 0x3f);
-    const seen = new Uint8Array(D * D);
+    const seen = new Uint8Array(D * D), big = new Uint8Array(D * D);
     let street = false;
-    for (let s = 0; s < D * D && !street; s++) {
+    for (let s = 0; s < D * D; s++) {
       if (seen[s] || !streetTile(s)) continue;
       const q = [s];
       seen[s] = 1;
       for (let k = 0; k < q.length; k++) for (const [dx, dy] of STEPS) { const x = (q[k] % D) + dx, y = Math.floor(q[k] / D) + dy, j = x + y * D; if (x >= 0 && y >= 0 && x < D && y < D && !seen[j] && streetTile(j)) { seen[j] = 1; q.push(j); } }
-      street = q.length >= WAY_IN.street;
+      if (q.length >= WAY_IN.street) { street = true; for (const i of q) big[i] = 1; }
     }
     const roadIn = b.paths.some((v, i) => v && STEPS.some(([dx, dy]) => b.townGround[i + dx + dy * D]));
+    const meets = b.paths.some((v, i) => v && STEPS.some(([dx, dy]) => big[i + dx + dy * D]));
     const fronts = doors.map((door) => front(door, blocked)).filter(Boolean);
-    return { eligible: roadIn && !street, reached: fronts.some(({ j }) => !!b.paths[j]), under: fronts.some(({ under }) => !!b.paths[under]) };
+    return { eligible: roadIn && !street, roadIn, street, meets, reached: fronts.some(({ j }) => !!b.paths[j]), under: fronts.some(({ under }) => !!b.paths[under]) };
   };
   const named = [[LOCATION_TYPES.HomeFarms, 2], [LOCATION_TYPES.ReligionTemple, 2]];
   for (const [type, want] of named) {
@@ -247,17 +247,20 @@ test('WAYS-IN DOORS with ARENA2: on the Bay\'s farms and temples as the game bui
     }
     assert.equal(found, want, `type ${type}: ${found} of its places' doors reached in ${tried} tried`);
   }
-  // past the Bay (TAMRIEL-WIDE): a countryside farm or temple its province's places stand
+  // past the Bay (TAMRIEL-WIDE): three temples the countryside's roll stands by Lake Rumare, their roads landed. The roll
+  // gives each a yard of dirt, a street, so a road that comes to one meets it; none runs under a door
+  const { growthRoadsKnown } = await import('../../../src/world/settlement/townGrowthJob.js');
   const qp = g.world.tamriel?.provinceQuestPlaces;
-  let past = 0;
-  for (const p of g.world.places.all()) {
-    if (past >= 1 || inBay(p.px, p.py)) continue;
-    const loc = qp?.standAt(p.px, p.py);
-    if (!loc?.exterior?.exteriorData || ![LOCATION_TYPES.HomeFarms, LOCATION_TYPES.ReligionTemple].includes(loc.mapTableData?.locationType)) continue;
-    const { eligible, reached, under } = await check(loc, p.px, p.py);
-    if (!eligible) continue;
-    assert.ok(reached && !under, `${loc.name} (${p.px}, ${p.py}): its door reached past the Bay`);
-    past++;
+  for (const [px, py] of [[2078, 639], [2082, 651], [2085, 646]]) {
+    for (const t0 = Date.now(); !growthRoadsKnown(px, py) && Date.now() - t0 < 300_000; ) {
+      g.roadsHost.frame({ x: px, y: py });
+      await new Promise((go) => setTimeout(go, 20));
+    }
+    const loc = qp?.standAt(px, py);
+    assert.equal(loc?.mapTableData?.locationType, LOCATION_TYPES.ReligionTemple, `a temple at (${px}, ${py})`);
+    const { roadIn, street, meets, reached, under } = await check(loc, px, py);
+    assert.ok(roadIn, `${loc.name} (${px}, ${py}): a road comes to it`);
+    assert.ok(!under, `${loc.name}: never under its door`);
+    assert.ok(street ? meets : reached, `${loc.name}: ${street ? 'its road meets its street' : 'its door reached'}`);
   }
-  assert.equal(past, 1, 'a place past the Bay read');
 });
