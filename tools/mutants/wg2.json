@@ -1512,7 +1512,7 @@
   {
     "name": "WG2-fields-the-pixel-unread-by-the-validator",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "    if (!rect.corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push(\"a field leaves the town's pixel\");\n",
+    "old": "    if (!rect.corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push(leavesPixel('a field'));\n",
     "new": "",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
@@ -1521,8 +1521,8 @@
   {
     "name": "WG2-fields-a-building-in-a-field",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "    if (rects.some((standing) => overlaps(standing, rect))) out.push('a building stands in a field');\n",
-    "new": "",
+    "old": "?? (fields.some((field) => overlaps(field, rect)) ? 'field' : null);",
+    "new": "?? null;",
     "tests": [
       "test/world/gen2/wg2_settlements.test.js"
     ]

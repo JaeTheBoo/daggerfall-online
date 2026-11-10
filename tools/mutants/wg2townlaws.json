@@ -29,7 +29,7 @@
   {
     "name": "TOWNLAWS-validator-word-gone",
     "file": "src/world/gen2/settle/settlementValidate.js",
-    "old": "    if (across) out.push(`${name}: a ${across.kind} runs through it`);\n",
+    "old": "    if (across) out.push(runsThrough(name, across));\n",
     "new": "",
     "tests": [
       "test/world/gen2/wg2_townlaws.test.js"

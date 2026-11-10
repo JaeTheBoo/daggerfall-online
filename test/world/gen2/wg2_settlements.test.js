@@ -85,9 +85,9 @@ test('WG2 SETTLEMENT: a field stands whole on its town\'s pixel and clear of eve
   const edge = swap({ ...field, at: [px + 1 - 2 / P, field.at[1]] });
   assert.ok(settlementProblems(S['hammerfell-test'], edge).includes("a field leaves the town's pixel"), 'a field over the edge refused');
   const b = tava.buildings[0], under = swap({ ...field, at: [b.at.x, b.at.y] });
-  assert.ok(settlementProblems(S['hammerfell-test'], under).includes('a building stands in a field'), 'a field under a building refused');
+  assert.ok(settlementProblems(S['hammerfell-test'], under).includes(`${b.id ?? b.genKey} (${b.role}): a field runs through it`), 'a field under a building refused');
   const well = tava.features.find((f) => f.kind === 'well'), round = swap({ ...field, at: [...well.at] });
-  assert.ok(settlementProblems(S['hammerfell-test'], round).includes('a well stands in a field'), 'a field round the well refused');
+  assert.ok(settlementProblems(S['hammerfell-test'], round).includes('the well: a field runs through it'), 'a field round the well refused');
   assert.ok(!settlementProblems(S['hammerfell-test'], tava).some((p) => /field/.test(p)), 'Tava Wells\'s fields are sound');
   // a spec near its pixel's edge: its tracks and fields kept on its own pixel, the town sound
   const near = generateBakedTown(S['hammerfell-test'], { ...TEST_SETTLEMENTS[0], x: px + 0.82 });

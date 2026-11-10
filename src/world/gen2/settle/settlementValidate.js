@@ -16,6 +16,10 @@ const FIELD_CLEAR = new Set(['well', 'stall', 'gate', 'dock']);
 const inRect = (/** @type {any} */ rect, /** @type {number[]} */ [x, y]) =>
   rect.axes.every((/** @type {number[]} */ axis, /** @type {number} */ k) => Math.abs((x - rect.c[0]) * axis[0] + (y - rect.c[1]) * axis[1]) <= rect.half[k]);
 
+/** A problem's words: a way or a field through `what`, and `what` past the town's pixel. */
+const runsThrough = (/** @type {string} */ what, /** @type {string} */ way) => `${what}: a ${way} runs through it`;
+const leavesPixel = (/** @type {string} */ what) => `${what} leaves the town's pixel`;
+
 /** How far a door may stand from a street's edge (m). */
 export const DOOR_REACH = 6;
 
@@ -40,15 +44,15 @@ export function settlementProblems(sampler, town, options = {}) {
     if (touch) parent[find(i)] = find(j);
   }));
   roads.forEach((road, i) => { if (hub >= 0 && find(i) !== find(hub)) out.push(`road ${i} (${road.kind}) is cut off from the plaza`); });
-  const rects = [];
+  const rects = [], fields = town.features.filter((feature) => feature.kind === 'field').map((field) => townRectOf(toLocal(field.at[0], field.at[1]), field.dir ?? [1, 0], [field.size[1], field.size[0]], 0));
   for (const b of town.buildings) {
     const name = `${b.id ?? b.genKey} (${b.role})`;
     if (options.minted) for (const problem of buildingProblems(b)) out.push(`${name}: ${problem}`);
     const localCentre = toLocal(b.at.x, b.at.y), rect = townRectOf(localCentre, b.at.dir, b.footprint, -0.05), ground = townRectOf(localCentre, b.at.dir, b.footprint, 0);
     if (rects.some((standing) => overlaps(standing, rect))) out.push(`${name}: stands on another building`);
     rects.push(rect);
-    const across = roads.find((way) => wayGap(way.pts, rect) < way.width / 2);
-    if (across) out.push(`${name}: a ${across.kind} runs through it`);
+    const across = roads.find((way) => wayGap(way.pts, rect) < way.width / 2)?.kind ?? (fields.some((field) => overlaps(field, rect)) ? 'field' : null);
+    if (across) out.push(runsThrough(name, across));
     // its ground: nowhere under the floor by more than its plinth may hide, nowhere over it (buried) past a step
     const heights = spanPoints(ground).map(([x, y]) => heightAt(centreX + x / PIXEL_M, centreY + y / PIXEL_M));
     const level = b.at.z, lo = Math.min(...heights), hi = Math.max(...heights), stilts = b.ground?.kind === 'stilts', terrace = b.ground?.kind === 'terrace';
@@ -69,13 +73,12 @@ export function settlementProblems(sampler, town, options = {}) {
   // the streamed world stands a town as one map pixel's location: every building and road inside the centre's pixel
   const px = Math.floor(centreX), py = Math.floor(centreY), inPixel = (x, y) => x >= px && y >= py && x < px + 1 && y < py + 1;
   for (const b of town.buildings) if (!townRectOf(toLocal(b.at.x, b.at.y), b.at.dir, b.footprint, 0).corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push(`${b.id ?? b.genKey}: outside the town's pixel`);
-  for (const road of town.roads) if (!road.pts.every(([x, y]) => inPixel(x, y))) { out.push(`a ${road.kind} leaves the town's pixel`); break; }
-  // its fields too (a plant past the pixel is never drawn), each clear of every building, well, stall, gate and dock
-  for (const field of town.features.filter((feature) => feature.kind === 'field')) {
-    const rect = townRectOf(toLocal(field.at[0], field.at[1]), field.dir ?? [1, 0], [field.size[1], field.size[0]], 0);
-    if (!rect.corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push("a field leaves the town's pixel");
-    if (rects.some((standing) => overlaps(standing, rect))) out.push('a building stands in a field');
-    for (const feature of town.features) if (FIELD_CLEAR.has(feature.kind) && inRect(rect, toLocal(feature.at[0], feature.at[1]))) out.push(`a ${feature.kind} stands in a field`);
+  for (const road of town.roads) if (!road.pts.every(([x, y]) => inPixel(x, y))) { out.push(leavesPixel(`a ${road.kind}`)); break; }
+  // its fields too (a plant past the pixel is never drawn), each clear of every well, stall, gate and dock (a building's
+  // checked with the ways above)
+  for (const rect of fields) {
+    if (!rect.corners.every(([x, y]) => inPixel(centreX + x / PIXEL_M, centreY + y / PIXEL_M))) out.push(leavesPixel('a field'));
+    for (const feature of town.features) if (FIELD_CLEAR.has(feature.kind) && inRect(rect, toLocal(feature.at[0], feature.at[1]))) out.push(runsThrough(`the ${feature.kind}`, 'field'));
   }
   // its models stand on the region's ground alone, so the region holds the whole of its pixel: in the edge band the
   // streamed ground is eased into the world's and would stand off them
