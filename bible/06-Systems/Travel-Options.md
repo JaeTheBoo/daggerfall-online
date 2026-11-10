@@ -62,6 +62,10 @@ Immersive Travel's fare instead. The climate, the regions and the sea's Tide com
 page reads them (`game-server/src/judgePlaces.js`), past the Bay too. The inn nights come out of coin first. The judge
 answers the trip's minutes, and the home moves the held clock by them.
 
+**The Tide's settings.** The Tide turns on the Season's first week and the seats' switch (`SEASON_ZERO_WEEK`,
+`SEATS_OPEN`), which the account service's config holds. The beta's stack writes both into the game server's file on
+every run (`tideEnv` in `infra/beta/betaConfigs.mjs`), so the judge's sea costs what the page's window quotes.
+
 **Wagon riders.** A rider in another's wagon rides free only on the hub's word (`server/src/journeyRide.js`). The
 leader's home tells the hub once it keeps a journey with riders aboard, before the riders hear of it. A rider's home
 asks the hub once whether a member of the rider's relay party led a journey to the same pixel in the last 30 seconds.

@@ -68,6 +68,10 @@ grep '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
 grep -q '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" || { sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/relay.env"; printf 'GS_JUDGE_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }
 sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/gs.env"
 grep '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
+# The judge prices a voyage by the sea's Tide, which turns on the Season and the seats. Both are settings in the
+# account service's config, and the game server's copy is written again from it on every run.
+sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$BETA/secrets/gs.env"
+node infra/beta/betaConfigs.mjs --tide >> "$BETA/secrets/gs.env"
 # The game server signs what its rooms grant with this key, and the account service checks it with the public half.
 # Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
 # again only where no private half stands, and a mint that fails stops the run with nothing written.

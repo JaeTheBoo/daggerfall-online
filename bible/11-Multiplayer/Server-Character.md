@@ -520,8 +520,8 @@ it. Its favour's roll is the seed's, 0 to 99
 **A room** is the seated tavern's, at its price for the days, never past 350 days. The price is at the page's quality
 `q`, since the judge reads no named building's quality. A building the files do not name takes the page's word that
 it is a tavern. Heart's Day is the sky's day at the
-event minute. A new room's bed is drawn from the seed among the tavern's rest markers, or is its one bed where the
-place counts none. Its end is kept twice: `expiryMinutes` on the character's own clock, which the page counts down,
+event minute. A new room's bed is drawn from the seed among the beds the place counts. The judge's reader counts
+none, so a room rented through a home takes the tavern's first bed (Departures). Its end is kept twice: `expiryMinutes` on the character's own clock, which the page counts down,
 and `heldEnd` on the held clock. A renewal runs on from the room's end, or from now when that has passed. A room past
 either end is gone when the act reads the rooms.
 
@@ -1138,8 +1138,9 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   and chance. The page raises a donation's favour and records a prince met, until reputation moves to the server.
 - **A prince met before greets, and the gold is spent,** as in DFU. "Finish the task you were given first" is not
   said: the judge does not read the quest log.
-- **A room's bed** is drawn among the beds the place counts. A place that counts no rest markers gives every new room
-  its first bed.
+- **A room's bed is the tavern's first.** The rule draws a bed among the beds the place counts, and the judge's
+  reader counts none: it reads no interior's rest markers. Every room rented through a home takes bed 0. Offline the
+  bed is drawn among the tavern's rest markers.
 - **A new room's end** on the character's clock starts from the save's minute, which may trail the page's by a
   checkpoint.
 - **A free station in a cabin, a caravan or a private visit pays its fee online.** The service's records hold no

@@ -4,7 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { betaAccountToml, betaRelayToml, servedRoomsWrong, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { betaAccountToml, betaRelayToml, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
 const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -80,4 +82,27 @@ test("beta stack: a seat's counted uses stand on served rooms, so the relay name
   assert.deepEqual(servedRoomsWrong(served, liveServed, { gsFoes: true }), ['the live relay sends the dungeons to a game server']);
   assert.match(script, /^GS_FOES=\$\{GS_FOES:-1\}$/m, 'the stack serves the rooms unless the caller says otherwise');
   assert.match(script, /^set -e/m, 'and stops where the config step throws');
+});
+
+test("beta stack: the judge's Tide reads the Season and the seats as the account service's config holds them, written again into the game server's file on every run (mutants: the game server unheard; the old lines kept; the seats unread; a commented line read; the lines run together)", () => {
+  assert.deepEqual(tideEnv('[vars]\nSEATS_OPEN = "on"\nX = "1"\nSEASON_ZERO_WEEK = "2"\n'), ['SEASON_ZERO_WEEK=2', 'SEATS_OPEN=on']);
+  assert.deepEqual(tideEnv('[vars]\n# SEATS_OPEN = "on"\nSEASON_ZERO_WEEK = ""\n'), ['SEASON_ZERO_WEEK='], 'a name the config does not set is left out, and an empty one stays empty');
+  const account = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
+  assert.equal(tideEnv(account).length, TIDE_VARS.length, 'the live config sets both');
+  assert.deepEqual(tideEnv(betaAccountToml(account)), tideEnv(account), "the beta's account service hears the same");
+  const judge = readFileSync(new URL('../../game-server/src/judgePlaces.js', import.meta.url), 'utf8');
+  for (const v of TIDE_VARS) assert.ok(judge.includes(`env?.${v}`), `the judge reads ${v}`);
+
+  // the tool's own run prints those lines and nothing else, from the repository's root
+  const ran = spawnSync(process.execPath, ['infra/beta/betaConfigs.mjs', '--tide'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' });
+  assert.equal(ran.status, 0, ran.stderr);
+  assert.equal(ran.stdout, tideEnv(account).map((l) => `${l}\n`).join(''));
+
+  const lines = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n')).split('\n');
+  const write = lines.indexOf('node infra/beta/betaConfigs.mjs --tide >> "$BETA/secrets/gs.env"');
+  assert.ok(write > 0, "the config step writes them into the game server's file");
+  assert.equal(lines[write - 1], `sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$BETA/secrets/gs.env"`, 'in place of the last run\'s');
+  assert.ok(write > lines.findIndex((l) => l.includes("> \"$BETA/secrets/gs.env\"")), 'after the file is made');
+  const unit = script.slice(script.indexOf('cat > /etc/systemd/system/dfo-beta-gs.service <<EOF'));
+  assert.ok(unit.slice(0, unit.indexOf('\nEOF\n')).split('\n').includes('EnvironmentFile=$BETA/secrets/gs.env'), 'which the game server starts with');
 });

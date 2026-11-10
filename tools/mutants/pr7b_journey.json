@@ -173,5 +173,45 @@
     "old": "journeyFares.back(fare, PARTY_ARRIVAL_TEXT.returned);",
     "new": "townTalk.say(PARTY_ARRIVAL_TEXT.returned);",
     "tests": ["test/systems/partyArrivalTransaction.test.js"]
+  },
+  {
+    "name": "PR7B-TIDE-the-game-server-unheard",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "node infra/beta/betaConfigs.mjs --tide >> \"$BETA/secrets/gs.env\"",
+    "new": ":",
+    "tests": ["test/tooling/betastack_env.test.js"],
+    "why": "the judge counts no Season, so a Storm Season's voyage costs less than the window quotes"
+  },
+  {
+    "name": "PR7B-TIDE-the-old-lines-kept",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' \"$BETA/secrets/gs.env\"",
+    "new": ":",
+    "tests": ["test/tooling/betastack_env.test.js"],
+    "why": "each run adds the settings again, and a setting the config dropped stays in the file"
+  },
+  {
+    "name": "PR7B-TIDE-the-seats-unread",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "Object.freeze(['SEASON_ZERO_WEEK', 'SEATS_OPEN'])",
+    "new": "Object.freeze(['SEASON_ZERO_WEEK'])",
+    "tests": ["test/tooling/betastack_env.test.js"],
+    "why": "the judge's seats read shut: no Tide"
+  },
+  {
+    "name": "PR7B-TIDE-a-commented-line-read",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "new RegExp(`^${name} = ",
+    "new": "new RegExp(`${name} = ",
+    "tests": ["test/tooling/betastack_env.test.js"],
+    "why": "a setting the config comments out is handed to the judge"
+  },
+  {
+    "name": "PR7B-TIDE-the-lines-run-together",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "process.stdout.write(lines.map((l) => `${l}\\n`).join(''));",
+    "new": "process.stdout.write(lines.join(''));",
+    "tests": ["test/tooling/betastack_env.test.js"],
+    "why": "the file holds one line with both settings in it"
   }
 ]

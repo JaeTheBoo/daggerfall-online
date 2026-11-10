@@ -1,7 +1,8 @@
 // The beta's own wrangler configs, made from the live ones: the beta's addresses, and every staff, Discord and Patreon
 // list blank, so no live name is staff on the beta. Run from the repository's root. It always writes the account
 // service's, which takes only grants signed for the beta; `--relay <identity public key>` writes the relay's too,
-// which believes tokens signed by that key.
+// which believes tokens signed by that key. `--tide` writes no config: it prints the realm's Season and seats settings
+// for the game server's file.
 // The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then. The
 // game server counts a seat's skill uses only in the rooms it serves, so a run whose relay and game server disagree on
 // that stops before it deploys (servedRoomsWrong).
@@ -19,6 +20,19 @@ const live = (s) => s.split('\n').filter((l) => !/^\s*#/.test(l) && l.includes('
 const BETA_BOSS_BODY = '{"enforce":true,"body":{"depth":1,"perS":0.05},"hull":{"depth":0.15,"perS":0.012}}';
 /** The beta's game server, as a page joins it. */
 export const BETA_GS = 'wss://beta-gs.daggerfalljs.dev';
+/** The realm settings the judge's Tide reads (game-server/src/judgePlaces.js), which the account service's config holds. */
+export const TIDE_VARS = Object.freeze(['SEASON_ZERO_WEEK', 'SEATS_OPEN']);
+
+/**
+ * Those settings out of the account service's config, as `NAME=value` lines for the game server's file. A name the
+ * config does not set is left out, so the judge reads it as the service does. @param {string} toml
+ */
+export function tideEnv(toml) {
+  return TIDE_VARS.flatMap((name) => {
+    const m = new RegExp(`^${name} = "([^"\\n]*)"\\r?$`, 'm').exec(toml);
+    return m ? [`${name}=${m[1]}`] : [];
+  });
+}
 
 /**
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
@@ -66,7 +80,10 @@ export function servedRoomsWrong(relayToml, liveToml, { gsFoes }) {
   return wrong;
 }
 
-if (isMain(import.meta.url)) {
+if (isMain(import.meta.url) && process.argv.includes('--tide')) {
+  const lines = tideEnv(readFileSync('server-account/wrangler.toml', 'utf8'));
+  process.stdout.write(lines.map((l) => `${l}\n`).join(''));
+} else if (isMain(import.meta.url)) {
   const door = process.env.HOME_DOOR || 'refuse';
   const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door });
   writeFileSync('server-account/wrangler.beta.toml', a);
