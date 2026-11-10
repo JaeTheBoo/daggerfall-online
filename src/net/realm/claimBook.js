@@ -1,0 +1,207 @@
+// @ts-check
+// The claim book: what a character's home keeps to answer the gains its page asks for (server/src/characterHome.js
+// `_gain`). A source names itself by a kind and a key, and a key pays once while it lives. Each kind caps one gain,
+// and every gain shares a ceiling for an hour of held play. The book rides the held clock (heldClock.js `cb`), so it
+// goes where the save goes. Pure: the home, the page and the tests run it.
+
+/** The most claims one frame carries. */
+export const CLAIMS_MAX = 16;
+/** A claim's id as the page mints it, its kind, and the longest key. */
+export const CLAIM_ID_RE = /^[0-9a-f]{16}$/;
+export const CLAIM_KIND_RE = /^[a-z]{1,16}$/;
+export const CLAIM_KEY_MAX = 64;
+/** The most coin one claim asks for (homeChange.js GOLD_CHANGE_MOST). */
+export const CLAIM_COIN_MOST = 1_000_000_000;
+/** The most keys the book holds paid for a time, and for good, and the claim ids it keeps to answer one asked again. */
+export const PAID_MAX = 1024;
+export const FOREVER_MAX = 256;
+export const RECENT_MAX = 64;
+/** The most kinds of flag a home holds until its next commit, and a flag's name. */
+export const FLAG_KINDS_MAX = 16;
+export const FLAG_RE = /^[a-z-]{1,24}$/;
+/** The gains the home answers in one minute. */
+export const GAINS_PER_MINUTE = 120;
+
+/**
+ * The kinds of gain. `cap(level)` is the most coin one claim is paid. `life` says how its key is spent: null takes no
+ * key, 0 keeps the key for good, and a number keeps it that many held seconds.
+ * @type {Readonly<Record<string, { cap: (level: number) => number, life: number | null }>>}
+ */
+export const CLAIM_KINDS = Object.freeze({
+  // a source nobody named: small, and bounded by the hour alone
+  misc: { cap: () => 50, life: null },
+});
+
+/** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
+export const hourCeiling = (level) => 20_000 + 10_000 * Math.max(1, Math.floor(Number(level) || 1));
+
+const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
+const HASH_RE = /^[0-9a-z]{1,11}$/;
+
+/** A kind's key as the book keeps it: 53 bits of the two, in base 36. @param {string} kind @param {string} key */
+export function keyOf(kind, key) {
+  const text = `${kind}\n${key}`;
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    a = Math.imul(a ^ ch, 2654435761);
+    b = Math.imul(b ^ ch, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+
+/**
+ * The book: `pk` the keys paid until a held second, `fv` the keys paid for good, `ri` the newest claim ids, and `g` the
+ * coin gained (`[spent, at]`), which drains at the hour's pace from held second `at`.
+ * @typedef {{ pk?: [string, number][], fv?: string[], ri?: string[], g?: [number, number] }} ClaimBook
+ */
+
+/** `v` as a claim book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {ClaimBook | null} */
+export function claimBookOf(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = /** @type {Record<string, unknown>} */ (v);
+  /** @type {ClaimBook} */
+  const out = {};
+  const pk = Array.isArray(o.pk)
+    ? o.pk.filter((e) => Array.isArray(e) && e.length === 2 && HASH_RE.test(e[0]) && count(e[1])).slice(-PAID_MAX)
+    : [];
+  if (pk.length) out.pk = pk.map((e) => [e[0], e[1]]);
+  const fv = Array.isArray(o.fv) ? o.fv.filter((h) => typeof h === 'string' && HASH_RE.test(h)).slice(-FOREVER_MAX) : [];
+  if (fv.length) out.fv = [...fv];
+  const ri = Array.isArray(o.ri) ? o.ri.filter((i) => typeof i === 'string' && CLAIM_ID_RE.test(i)).slice(-RECENT_MAX) : [];
+  if (ri.length) out.ri = [...ri];
+  const g = o.g;
+  if (Array.isArray(g) && g.length === 2 && count(g[0]) && count(g[1]) && g[0] > 0) out.g = [g[0], g[1]];
+  return Object.keys(out).length ? out : null;
+}
+
+/** Whether `c` is a claim: its id, its kind, its coin, and a key when it names one. @param {any} c */
+export const claimValid = (c) =>
+  !!c &&
+  typeof c === 'object' &&
+  !Array.isArray(c) &&
+  typeof c.i === 'string' &&
+  CLAIM_ID_RE.test(c.i) &&
+  typeof c.k === 'string' &&
+  CLAIM_KIND_RE.test(c.k) &&
+  Number.isSafeInteger(c.c) &&
+  c.c > 0 &&
+  c.c <= CLAIM_COIN_MOST &&
+  (c.key === undefined || (typeof c.key === 'string' && c.key.length > 0 && c.key.length <= CLAIM_KEY_MAX));
+
+/** Whether `m` is a gain frame: its number and one to CLAIMS_MAX claims, no id twice. @param {any} m */
+export const gainFrameOk = (m) =>
+  !!m &&
+  count(m.q) &&
+  Array.isArray(m.cs) &&
+  m.cs.length > 0 &&
+  m.cs.length <= CLAIMS_MAX &&
+  m.cs.every(claimValid) &&
+  new Set(m.cs.map((/** @type {any} */ c) => c.i)).size === m.cs.length;
+
+/**
+ * One claim answered on `book` at held second `seconds` for a character of `level`. Answers the book after, the coin
+ * paid `c`, and `why` when the claim was refused or paid short: `kind`, `key`, `paid`, `full`, `cap`, `hour`. A claim
+ * the book answered before says `again` and pays nothing more. With `log` the claim is paid whole whatever the rules
+ * say, and `why` is what they would have said.
+ * @param {ClaimBook | null} book @param {{ i: string, k: string, key?: string, c: number }} claim
+ * @param {{ level: number, seconds: number, log?: boolean }} at @param {typeof CLAIM_KINDS} [kinds]
+ * @returns {{ book: ClaimBook | null, c: number, why?: string, again?: true }}
+ */
+export function claimVerdict(book, claim, { level, seconds, log = false }, kinds = CLAIM_KINDS) {
+  const was = claimBookOf(book) ?? {};
+  const b = {
+    pk: (was.pk ?? []).filter(([, until]) => until > seconds),
+    fv: was.fv ?? [],
+    ri: was.ri ?? [],
+    g: was.g ?? null,
+  };
+  const done = () => claimBookOf({ ...b, ...(b.g ? { g: b.g } : {}) });
+  if (b.ri.includes(claim.i)) return { book: done(), c: 0, again: true };
+  const rule = Object.hasOwn(kinds, claim.k) ? kinds[claim.k] : null;
+  /** @type {string | null} */
+  let why = null;
+  let c = claim.c;
+  const most = (/** @type {string} */ w, /** @type {number} */ n) => {
+    if (c <= n) return;
+    why ??= w;
+    if (!log) c = n;
+  };
+  /** @type {string | null} */
+  let h = null;
+  let held = false;
+  if (!rule) most('kind', 0);
+  else {
+    if (rule.life != null) {
+      if (typeof claim.key !== 'string') most('key', 0);
+      else {
+        h = keyOf(claim.k, claim.key);
+        held = b.fv.includes(h) || b.pk.some(([k]) => k === h);
+        if (held) most('paid', 0);
+        else if (rule.life === 0 ? b.fv.length >= FOREVER_MAX : b.pk.length >= PAID_MAX) most('full', 0);
+      }
+    }
+    most('cap', Math.max(0, Math.floor(rule.cap(level))));
+  }
+  const ceiling = hourCeiling(level);
+  const [spent0, at0] = b.g ?? [0, seconds];
+  const spent = Math.max(0, spent0 - Math.floor((Math.max(0, seconds - at0) * ceiling) / 3600));
+  most('hour', Math.max(0, ceiling - spent));
+  if (c > 0) {
+    if (h && !held && rule) {
+      if (rule.life === 0) b.fv = [...b.fv, h].slice(-FOREVER_MAX);
+      else b.pk = [...b.pk, /** @type {[string, number]} */ ([h, seconds + /** @type {number} */ (rule.life)])].slice(-PAID_MAX);
+    }
+    b.g = [spent + c, seconds];
+    b.ri = [...b.ri, claim.i].slice(-RECENT_MAX);
+  } else if (spent > 0) b.g = [spent, seconds];
+  else b.g = null;
+  return { book: done(), c, ...(why ? { why } : {}) };
+}
+
+/** `v` as flags, a fresh copy: a count past 0 by name, or null when there is none. @param {unknown} v @returns {Record<string, number> | null} */
+export function flagsOf(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const kept = Object.entries(v)
+    .filter(([k, n]) => FLAG_RE.test(k) && count(n) && /** @type {number} */ (n) > 0)
+    .slice(0, FLAG_KINDS_MAX);
+  return kept.length ? Object.fromEntries(kept) : null;
+}
+/** `flags` with one more of `name`. Past FLAG_KINDS_MAX names a new one is not kept. @param {unknown} flags @param {string} name */
+export function flagsWith(flags, name) {
+  const f = flagsOf(flags) ?? {};
+  if (!FLAG_RE.test(name) || (!(name in f) && Object.keys(f).length >= FLAG_KINDS_MAX)) return flagsOf(f);
+  return { ...f, [name]: (f[name] ?? 0) + 1 };
+}
+/** `flags` less the counts `sent` told, or null when none is left. @param {unknown} flags @param {unknown} sent */
+export function flagsLess(flags, sent) {
+  const f = flagsOf(flags) ?? {};
+  const s = flagsOf(sent) ?? {};
+  return flagsOf(Object.fromEntries(Object.entries(f).map(([k, n]) => [k, n - (s[k] ?? 0)])));
+}
+
+/**
+ * A frame's claims answered in order on held clock `held`: the clock after with its book, the coin they pay together,
+ * each claim's answer (`{ i, c }`, with `why` or `again`), and `flags` with a count for each rule that spoke. A rule
+ * that would have spoken under `log` is counted as `log-` and its name.
+ * @param {any} held @param {unknown} flags @param {{ i: string, k: string, key?: string, c: number }[]} claims
+ * @param {{ level: number, log?: boolean }} at @param {typeof CLAIM_KINDS} [kinds]
+ */
+export function claimsWorked(held, flags, claims, { level, log = false }, kinds = CLAIM_KINDS) {
+  let book = claimBookOf(held?.cb);
+  let out = flagsOf(flags);
+  let c = 0;
+  const rs = [];
+  for (const claim of claims) {
+    const v = claimVerdict(book, claim, { level, seconds: held?.seconds ?? 0, log }, kinds);
+    book = v.book;
+    c += v.c;
+    if (v.why) out = flagsWith(out, log ? `log-${v.why}` : v.why);
+    rs.push({ i: claim.i, c: v.c, ...(v.why ? { why: v.why } : {}), ...(v.again ? { again: /** @type {true} */ (true) } : {}) });
+  }
+  const { cb: _was, ...rest } = held ?? {};
+  return { held: book ? { ...rest, cb: book } : rest, flags: out, c, rs };
+}

@@ -345,6 +345,7 @@ export function createHomeSession({
   let ckN = 0;
   let lendN = 0;
   let actN = 0;
+  let gainN = 0;
   /** @type {Set<{ frame: any, after: number, go: (ahead: number | null) => void, drop: () => void }>} acts waiting to go
    *  right after checkpoint `after`, so the judge reads it */
   const actsOut = new Set();
@@ -903,6 +904,21 @@ export function createHomeSession({
     onChange: null,
     /** The last change applied. */
     get ca() { return ca; },
+    /**
+     * Gains asked of the home (claimBook.js), each claim with its id. Answers `{ ok: true, rs }`, the home's answer a
+     * claim, or `{ ok: false, why }`: `offline` when the frame never went, `timeout` when no answer came. The coin
+     * comes as a numbered change, and a claim asked again by its id is paid once.
+     * @param {{ i: string, k: string, key?: string, c: number }[]} cs
+     */
+    async gain(cs) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'gain', q, cs });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'gained' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      if (f.ok === true && Array.isArray(f.rs)) return { ok: true, rs: f.rs };
+      return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
     get lost() { return lost; },
     get waiting() { return !!pending; },
     /** No lease rides this page: the home holds it. This names the session, so a caller that keys by lease still can;

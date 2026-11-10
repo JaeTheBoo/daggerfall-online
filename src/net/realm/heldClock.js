@@ -5,8 +5,10 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the deeds' crossing (`dx`), station fees (`sv`), the last journey (`jv`). Pure: characterHome.js runs it.
+// run once, the deeds' crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim book (`cb`). Pure:
+// characterHome.js runs it.
 import { toldOf } from './homeChange.js';
+import { claimBookOf } from './claimBook.js';
 import { practiceOf } from './practicePace.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
@@ -98,7 +100,8 @@ const journeyKeptOf = (v) => {
  * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `jv` the last journey, if any.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept,
+ *   cb?: import('./claimBook.js').ClaimBook }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -133,8 +136,10 @@ export function heldOf(v) {
  * again, and never makes the clock unreadable. @param {Record<string, unknown>} o
  */
 function sequencesOf(o) {
-  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept }} */
+  /** @type {{ at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number, ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} */
   const out = {};
+  const cb = claimBookOf(o.cb);
+  if (cb) out.cb = cb;
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
   const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];

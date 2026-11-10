@@ -28,6 +28,7 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import {
   applyChange,
   placeChange,
@@ -255,6 +256,13 @@ export function ownModesNow(env) {
   return ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode'));
 }
 
+/** How the homes answer gains (claimBook.js): `log`, `on`, or `off`, read as the modes are. @param {any} env */
+export function claimModeNow(env) {
+  ownModesNow(env);
+  const v = relayCfgValue(cfgHeld.cfg, env, 'claims');
+  return v === 'on' || v === 'log' ? v : 'off';
+}
+
 /** The game server's public half (GS_GRANT_PUBLIC_KEY, base64url raw), imported once a value. */
 let evKeyHeld = { raw: '', key: /** @type {CryptoKey|null} */ (null) };
 /** @param {any} env */
@@ -465,6 +473,8 @@ export class Character {
     this.fields = { text: null, fields: {} };
     /** the acts of the last minute, and the act from its check until its answer is written, one at a time */
     this.acts = new ActGate();
+    /** the gains of the last minute */
+    this.gains = new ActGate(GAINS_PER_MINUTE);
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
     /** @type {Promise<void>} settles as the act that holds the home is written or refused: a lend waits for it */
@@ -741,6 +751,57 @@ export class Character {
     const o = this.held?.owned;
     if (o) await this.state.storage.put(OWN_KEY, o);
   }
+  /** The record and the owned copy in one write, the save left as it is stored: all a gain writes. */
+  async _keepLight() {
+    const h = this.held;
+    if (!h) return;
+    const { save: _save, owned, ...rest } = h;
+    await this.state.storage.put({ [META]: { ...rest, spent: [...this.spent] }, ...(owned ? { [OWN_KEY]: owned } : {}) });
+  }
+
+  /**
+   * Gains the page asks for (claimBook.js): each claim is answered on the claim book in memory, with no judge and no
+   * save written. The coin they pay is one numbered change. It waits in the copy, as the game server's coin does,
+   * until a fold writes it into the save. A rule that spoke is counted, and the counts go out with the next commit.
+   * Answers `gained`, with one answer a claim.
+   * @param {any} ws @param {any} m
+   */
+  _gain(ws, m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const q = Number.isSafeInteger(m.q) ? m.q : null;
+      const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'gained', q, ok: false, why });
+      if (!h?.owned || !saidHello(ws)) return no('hello');
+      const mode = claimModeNow(this.env);
+      if (mode === 'off') return no('off');
+      if (!gainFrameOk(m)) return no('shape');
+      if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
+      if (!this.gains.take()) return no('busy');
+      this._heldFold(h);
+      const o = h.owned;
+      const lv = this._fieldsOf(h).level;
+      const level = Number.isSafeInteger(lv) && /** @type {number} */ (lv) >= 1 ? /** @type {number} */ (lv) : 1;
+      const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs, { level, log: mode === 'log' });
+      // coin past what one change carries pays nothing, and the book stands as it was
+      if (w.c > 0 && !coinIn(o.pc + w.c)) return no('busy');
+      const spoke = w.rs.flatMap((r) => (r.why ? [r.why] : []));
+      if (spoke.length) console.log(`gains: ${h.id} ${mode} paid ${w.c}: ${spoke.join(' ')}`);
+      const flagged = !sameValue(flagsOf(h.flags), w.flags);
+      h.heldClock = w.held;
+      h.flags = w.flags;
+      const told = w.c > 0 ? this._change(o, { c: w.c }) : null;
+      o.pc += w.c;
+      if (told || flagged) {
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      }
+      await this._keepLight();
+      if (told) this._tell({ t: 'own', ...told });
+      this._tellOne(ws, { t: 'gained', q, ok: true, rs: w.rs });
+      if (told || flagged) await this._arm();
+    });
+  }
 
   /** The alarm at the next thing to do: a commit due, a lent lease's time out, or the end of the wait for a reconnect. A
    *  character is let go only once its commit has landed and its lease is back. */
@@ -787,6 +848,7 @@ export class Character {
     if (m.t === 'lend') return this._lend(ws, m);
     if (m.t === 'acted') return this._acted(ws, m);
     if (m.t === 'do') return this._do(ws, m, raw);
+    if (m.t === 'gain') return this._gain(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {
@@ -1763,7 +1825,9 @@ export class Character {
       // kept before it goes: a home that stops while it is out cannot know whether it landed
       h.out = true;
       await this._keep();
-      const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary };
+      // the rules that spoke since the last commit landed go with it (claimBook.js)
+      const flags = flagsOf(h.flags);
+      const entry = { player: h.player, id: h.id, lease: h.lease, epoch: h.epoch, seq: h.seq + 1, save: h.save, summary: h.summary, ...(flags ? { flags } : {}) };
       return { h, entry, print: h.print };
     });
     if (!go) return;
@@ -1908,6 +1972,7 @@ export class Character {
       h.unsure = false;
       h.seq = r.seq;
       h.sent = print ?? printOf(parsed(entry.save), entry.summary);
+      if (entry.flags) h.flags = flagsLess(h.flags, entry.flags);
       if (h.save === entry.save) {
         h.dirty = false;
         h.due = null;

@@ -16,6 +16,7 @@ import {
   VAULT_GROUP_BYTES_MAX,
 } from '../../src/net/realm/vaultWire.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { flagsOf } from '../../src/net/realm/claimBook.js';
 import { overRate } from './accounts.js';
 import { timingSafeEqual } from './password.js';
 import { firmSwitchOf, firmamentOpenFor } from './firmament.js';
@@ -195,7 +196,7 @@ export function commitEntryOf(/** @type {any} */ e) {
   if (typeof player !== 'string' || !ID_RE.test(player)) return null;
   if (!checkpointAtOk({ id, lease, seq }) || !Number.isSafeInteger(epoch) || epoch < 0) return null;
   if (typeof save !== 'string' || !save) return null;
-  return { player, id, lease, epoch, seq, save, summary, bytes: enc.encode(save).byteLength };
+  return { player, id, lease, epoch, seq, save, summary, flags: flagsOf(e.flags), bytes: enc.encode(save).byteLength };
 }
 
 /**

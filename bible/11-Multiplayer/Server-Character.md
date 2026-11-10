@@ -866,6 +866,32 @@ sequences 10,000 at a time (`HOME_SEQ_BLOCK`), so a restart starts past every se
 What a restart sends again then applies once. Without `GS_FEED_DIR` the queues are in memory only, and a restart
 loses what waits.
 
+## Gains
+
+A page asks its home for coin with a `gain` frame of one to sixteen claims (`src/net/realm/claimBook.js`). A claim
+names a kind, an amount, an id the page mints, and a key where its kind takes one. The home answers each claim on the
+claim book in memory, with no judge and no save sent. It answers `gained`, one answer a claim.
+
+**The rules.** A kind caps one claim, by the character's level (`CLAIM_KINDS`). A key pays once while it lives: for
+a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
+(`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
+by its id pays nothing more.
+
+**What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
+until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's
+parts alone. The book rides the held clock as `cb`, so the vault's save holds it.
+
+**The flags.** Each rule that spoke is counted on the home's record. The counts go out with the next commit, and
+the vault files them in `claim_flags` in the same batch that moves the row, by account and character.
+
+**The setting.** The relay setting `claims` (`CLAIMS` beneath it) is `on`, `log` or unset. Unset, the home answers
+`off`. Under `log` it pays every claim whole and counts what each rule would have said, as `log-` and the rule's
+name.
+
+| Line | When |
+| --- | --- |
+| `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
+
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets
