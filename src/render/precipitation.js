@@ -776,6 +776,7 @@ export class PrecipitationRenderer {
     }
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST); // walls and roofs occlude, as the lab's fall; and left on for the next opaque pass
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.labVao);

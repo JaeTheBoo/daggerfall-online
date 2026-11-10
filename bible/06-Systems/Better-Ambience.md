@@ -38,8 +38,9 @@ and its loops a low-pass, the mesh program takes a trilight ambient, and the dam
   (`src/render/precipitation.js` `BETTER_FALL`). A drop falls faster as it is bigger, and its streak is a frame and a
   half of its travel along its own velocity, so the wind slants and lengthens it. A storm's drops fall 15% faster, and
   the storm draws 26,000 to the rain's 20,800. A flake falls at 0.55 to 0.85 of the lab's pace, is carried by the
-  wind, flutters on two beats of its own, and is a soft disc, most small and a few clumps. Off, the lab's program draws
-  as before.
+  wind, flutters on two beats of its own, and is a soft disc, most small and a few clumps. As the lab's fall, it is
+  drawn with the depth test on, and a drop or flake inside a building's box is culled (`sheltered`, the shelters
+  `setShelters` packs). Off, the lab's program draws as before.
 
 ## Rules
 

@@ -197,3 +197,35 @@ test('OWN-WORK4 AUDIT Better Ambience\'s fall, as drawn: a drop\'s streak along 
   const carried = at(BETTER_FALL_VS, { uKind: 1, uWindOff: [5, 0] }, [0.5, 0.5], seed)[0] - at(BETTER_FALL_VS, { uKind: 1 }, [0.5, 0.5], seed)[0];
   assert.ok(carried > 4.5, `the wind's travel carries a flake at least as far as it went (${carried.toFixed(2)})`);
 });
+
+test('Better Ambience\'s fall under a roof, as main\'s lab rain: a drop or flake inside a building\'s box is culled (its corner thrown off the screen), one outside it falls; the draw turns the depth test on, so walls and roofs hide the rest, and hands the shelters over (mutants: the shelter test dropped from the fall; the depth test left off; the shelters never uploaded)', () => {
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const roof = { uShelterN: 1, uShelterXZ: [[15, 15, 25, 25], ...Array(23).fill([0, 0, 0, 0])], uShelterY: [[0, 30], ...Array(23).fill([0, 0])] };
+  const at = (u, seed) => {
+    const f = glslFunctions(BETTER_FALL_VS, { uVP: I, uEye: [21, 21, 21], uRight: [1, 0, 0], uTime: 0, uKind: 0, uBox: 42, uFall: 22, uStorm: 0, uWindV: [0, 0], uWindOff: [0, 0], aCorner: [0.5, 0], aSeed: seed, ...u });
+    f.main();
+    return f.globals.gl_Position.slice(0, 4);
+  };
+  for (const kind of [0, 1]) {
+    assert.deepEqual(at({ ...roof, uKind: kind }, [20, 20, 20, 0.37]), [2, 2, 2, 1], `${kind ? 'a flake' : 'a drop'} under the roof: culled`);
+    assert.notDeepEqual(at({ ...roof, uKind: kind }, [5, 20, 5, 0.37]), [2, 2, 2, 1], 'one in the open falls');
+    assert.notDeepEqual(at({ uKind: kind, uShelterN: 0 }, [20, 20, 20, 0.37]), [2, 2, 2, 1], 'no shelter: it falls');
+  }
+  // the draw: Better Ambience's switches are on by default, so its fall is the enhanced lane's
+  const enabled = [], ups = [];
+  const gl = new Proxy({}, { get: (o, k) => {
+    if (k === 'getProgramParameter' || k === 'getShaderParameter') return () => true;
+    if (k === 'getUniformLocation') return (p, name) => ({ name });
+    if (k === 'createProgram' || k === 'createShader' || k === 'createBuffer' || k === 'createVertexArray' || k === 'createTexture') return () => ({});
+    if (k === 'enable') return (cap) => enabled.push(cap);
+    if (k === 'DEPTH_TEST') return 'DEPTH_TEST';
+    if (typeof k === 'string' && k.startsWith('uniform')) return (loc, ...v) => { ups.push(loc?.name); };
+    if (typeof k === 'string' && k.toUpperCase() === k) return 1;
+    return () => {};
+  } });
+  const r = new PrecipitationRenderer(gl, { enhanced: true });
+  r.setShelters([{ aabb: { min: [15, 0, 15], max: [25, 30, 25] } }], [21, 21, 21]);
+  r.draw('rain', M, M, E, E, 1);
+  assert.ok(enabled.includes('DEPTH_TEST'), 'the depth test on');
+  for (const name of ['uShelterN', 'uShelterXZ', 'uShelterY']) assert.ok(ups.includes(name), `${name} uploaded`);
+});
