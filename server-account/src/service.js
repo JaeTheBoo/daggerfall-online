@@ -467,6 +467,10 @@ export const ROUTES = new Set([
   '/v1/auth/register',
   '/v1/auth/login',
   '/v1/auth/recover',
+  // sign-in through Discord (discordLogin.js): a link asked for, Discord's way back, the session collected
+  '/v1/auth/discord/start',
+  '/v1/auth/discord/callback',
+  '/v1/auth/discord/finish',
   '/v1/account/password',
   '/v1/account/email',
   // RECOVERY-SET: a new set of recovery codes, behind the password (accounts.js newRecoveryCodes)

@@ -1020,6 +1020,15 @@ const REFUSAL_WORDS = {
   'hunt-early': () => t('account.refusal.huntEarly', 'That bounty has not been posted yet.'),
   'hunt-tier': () => t('account.refusal.huntTier', 'That bounty is not for your level.'),
   'hunt-rung': () => t('account.refusal.huntRung', 'Named beasts are posted to Stalkers and above.'),
+  // sign-in through Discord (server-account/src/discordLogin.js)
+  'discord-only': () => t('account.refusal.discordOnly', 'Sign in with Discord to play here.'),
+  'discord-again': () => t('account.refusal.discordAgain', 'Sign in with Discord again to keep playing.'),
+  'discord-declined': () => t('account.refusal.discordDeclined', 'Discord was not given leave, so nobody was signed in.'),
+  'discord-member': () => t('account.refusal.discordMember', 'That Discord account is not on the DFO Online server.'),
+  'discord-role': () => t('account.refusal.discordRole', 'That Discord account has no role that opens this realm.'),
+  'discord-down': () => t('account.refusal.discordDown', 'Discord did not answer. Try again in a moment.'),
+  'discord-state': () => t('account.refusal.discordState', 'That sign-in ran out. Start again.'),
+  'discord-unset': () => t('account.refusal.discordUnset', 'Discord sign-in is not switched on yet.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`
  *  refusal any door answered (`call`), or null. The service refuses a banned account on every door but signing out
@@ -1158,7 +1167,7 @@ export function forgetSessionPass() { _pass = { secret: null, pass: null }; }
 /** AUDIT PLAN-1000 E2: the calls whose answer moves what a pass says - a guest registered under the same secret is a pass's
  *  handle changed (a guest's pass answered `mail-needs-account` for four minutes), and a sign-in, a recovery, a new guest,
  *  a sign-out or a password changed move the session itself. */
-const PASS_MOVES = new Set(['/v1/auth/register', '/v1/auth/login', '/v1/auth/recover', '/v1/auth/guest', '/v1/auth/logout', '/v1/account/password']);
+const PASS_MOVES = new Set(['/v1/auth/register', '/v1/auth/login', '/v1/auth/recover', '/v1/auth/guest', '/v1/auth/logout', '/v1/account/password', '/v1/auth/discord/finish']);
 /** AUDIT PLAN-1000 E7: a call that timed out or was aborted reached a service that let its header through - the pass stays
  *  (the heartbeat's own timeout, under the very overload the pass is for, would otherwise cost the next call its lookup). */
 export const passKeptThrough = (/** @type {any} */ e) => e?.name === 'TimeoutError' || e?.name === 'AbortError';
@@ -1329,6 +1338,13 @@ const legalFields = (accepted) => (accepted ? { terms: accepted.terms, privacy: 
  *  sessionId, secret }`. TERMS1: the service opens no row for a player
  *  who has not ticked the documents, so `accepted` rides the request. */
 export const openGuest = (io, label = null, accepted = null) => call(io, '/v1/auth/guest', { label, ...legalFields(accepted) });
+
+/** Whether the service signs in through Discord, and whether that is its only way in: `{ on, only }`. */
+export const discordWays = (io) => call({ ...io, secret: null }, '/v1/auth/discord/start');
+/** A Discord sign-in begun: `{ state, url }`. `challenge` is the hash of a word this device alone holds. */
+export const discordStart = (io, challenge, accepted = null) => call({ ...io, secret: null }, '/v1/auth/discord/start', { challenge, ...legalFields(accepted) });
+/** The sign-in collected with that word: `{ pending }` until Discord has answered, then a session as a sign-in answers one. */
+export const discordFinish = (io, state, verifier, label = null) => call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label });
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers

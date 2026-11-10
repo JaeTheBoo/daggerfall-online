@@ -35,18 +35,31 @@ export function tideEnv(toml) {
 }
 
 /**
+ * The beta's sign-in through Discord (server-account/src/discordLogin.js): the Discord application, the server, and
+ * the roles that get in. None of these is a secret: the application's secret is in the VPS's secrets file. While no
+ * application is named here, the beta signs in as it did.
+ */
+export const BETA_DISCORD = Object.freeze({ clientId: '', guild: '', roles: Object.freeze(/** @type {string[]} */ ([])) });
+/** Where Discord sends a player back: the beta account service's own door. */
+export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/auth/discord/callback';
+
+/**
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
  * list blank, the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
  * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
- * @param {string} toml @param {{ door?: string }} [opts]
+ * With a Discord application named, Discord is the beta's only way in.
+ * @param {string} toml @param {{ door?: string, discord?: { clientId: string, guild: string, roles: readonly string[] } }} [opts]
  */
-export function betaAccountToml(toml, { door = 'refuse' } = {}) {
+export function betaAccountToml(toml, { door = 'refuse', discord = BETA_DISCORD } = {}) {
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
-  return a.replace(/^\[vars\]$/m, `[vars]\nGS_GRANT_AUDIENCE = "beta"\nHOME_DOOR = "${door}"`);
+  const signIn = discord.clientId
+    ? ['DISCORD_LOGIN = "only"', `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`]
+    : [];
+  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, ...signIn].join('\n'));
 }
 
 /**
@@ -88,6 +101,7 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
   const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door });
   writeFileSync('server-account/wrangler.beta.toml', a);
   console.log(`-- the homes' door: ${door}`);
+  console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `Discord only, ${BETA_DISCORD.roles.length} roles get in` : 'as before, no Discord application named'}`);
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = (?!""$).*$/gm);
   let left = live(a);
 

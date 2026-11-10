@@ -166,6 +166,13 @@ export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, rea
     // AUDIT RECOVERY-SET A1: a code the new set replaces is asked for too, and the card says so before the box does
     get blurb() { return t('account.card.blurb.codes', 'Type your password and one of your current recovery codes. Those codes will stop working.'); },
   },
+  // sign-in through Discord: its link up and its answer waited for, and the boxes a new account ticks
+  discord: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.card.title.discord', 'Sign in with Discord'); },
+    get blurb() { return t('account.card.blurb.discord', 'Open Discord and say yes there. Then come back: this card signs you in by itself.'); },
+  },
+  discordNew: { get tag() { return accountTag(); }, get title() { return t('account.card.title.discordNew', 'A new account'); }, blurb: '' },
 });
 
 /** The button each stage submits with, and what the card offers beside
@@ -177,6 +184,7 @@ export const STAGE_ACTS = Object.freeze({   // L10N4: the button's word a getter
   recover: { get submit() { return t('account.card.act.setPassword', 'Set a new password'); }, back: 'login' },
   password: { get submit() { return t('account.card.act.changePassword', 'Change password'); }, back: 'in' },
   codes: { get submit() { return t('account.card.act.makeCodes', 'Make new codes'); }, back: 'in' },   // RECOVERY-SET
+  discordNew: { get submit() { return t('account.card.act.discordContinue', 'Continue with Discord'); }, back: 'out' },
 });
 
 /**
@@ -679,12 +687,27 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     // ── THE ACTIONS ─────────────────────────────────────────────────
     const acts = el('div', 'acts');
     const busy = flow.busy;
-    if (stage === 'out') {
+    if (stage === 'out' && flow.discord?.only) {
+      // a realm Discord alone opens offers nothing else
+      acts.append(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: true, disabled: busy, key: 'discord' }));
+    } else if (stage === 'out') {
       acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: busy, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
       acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
+      if (flow.discord?.on) acts.append(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { disabled: busy, key: 'discord' }));
+    } else if (stage === 'discord') {
+      // a link the press itself opens: a window opened after an answer is one a phone's browser blocks
+      if (typeof flow.discordLink === 'string' && flow.discordLink.startsWith('https://discord.com/')) {
+        const a = keyedAs(el('a', 'act primary', t('account.card.act.discordOpen', 'Open Discord')), 'discord:open');
+        a.href = flow.discordLink;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        acts.append(a);
+      }
+      acts.append(act(t('account.card.act.back', 'Back'), () => flow.go('out'), { key: 'back' }));
     } else if (stage === 'in') {
       if (flow.account?.handle) {
-        acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));
+        // an account made through Discord has no password to change: it holds no recovery code either
+        if (Number.isSafeInteger(flow.account.recoveryLeft)) acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));
       } else {
         acts.append(act(t('account.card.act.giveUsername', 'Give it a username'), () => flow.go('register'), { primary: true, disabled: busy, key: 'username' }));
       }

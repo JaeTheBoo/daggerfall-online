@@ -44,6 +44,9 @@
 
 import {
   openGuest,
+  discordWays,
+  discordStart,
+  discordFinish,
   register,
   login,
   recover,
@@ -110,7 +113,13 @@ export const STAGES = Object.freeze([
   'in', // signed in
   'password', // changing the password from inside a session
   'codes', // RECOVERY-SET: a new set of recovery codes, behind the password
+  'discord', // Discord has been asked: its link is up, and its answer is waited for
+  'discordNew', // a Discord account new here: the documents to tick before its game account is made
 ]);
+
+/** How often the card asks whether Discord has answered, and how long it keeps asking, ms. */
+export const DISCORD_POLL_MS = 2_000;
+export const DISCORD_WAIT_MS = 600_000;
 
 /** The fields each stage asks for, in the order they are asked. The
  *  renderer walks THIS rather than carrying its own list, so a stage
@@ -189,6 +198,7 @@ export const FIELD_SPEC = Object.freeze({
  *  skipped the boxes would still make nothing. */
 export const AGREEMENTS = Object.freeze({
   register: ['terms', 'privacy'],
+  discordNew: ['terms', 'privacy'],
 });
 
 /** What each box agrees to, and where that document is read. */
@@ -273,7 +283,14 @@ export const NAME_AS_NOTE = Object.freeze({
  *                                      renderer repaints without polling
  * @param {() => number} [deps.now]  the epoch clock, ms - NAME-AS's stamp
  */
-export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date.now() }) {
+export function AccountFlow({
+  io,
+  storage,
+  onChange = () => {},
+  now = () => Date.now(),
+  wait = (/** @type {number} */ ms) => new Promise((done) => globalThis.setTimeout(done, ms)),
+  random = (/** @type {Uint8Array} */ b) => globalThis.crypto.getRandomValues(b),
+}) {
   const self = {
     stage: /** @type {string} */ ('loading'),
     /** the account view from /v1/account, when signed in */
@@ -318,6 +335,10 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
      *  `values` is, so a box is only ever ticked by the player, on the
      *  stage in front of them - never carried in from one they left. */
     agreed: /** @type {Record<string,boolean>} */ ({}),
+    /** sign-in through Discord: whether the service offers it, and whether it is the only way in */
+    discord: { on: false, only: false },
+    /** Discord's link, up while its answer is waited for */
+    discordLink: /** @type {string|null} */ (null),
   };
 
   const changed = () => {
@@ -342,6 +363,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
       self.recoveryCodes = null;
       self.codesFor = '';
     }
+    if (stage !== 'discord') self.discordLink = null;
     changed();
   }
 
@@ -382,8 +404,105 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
       signedOut(accountRefusalText('auth'));
       return null;
     }
+    // a realm Discord alone opens has refused this session: the card offers Discord, and says why
+    if (!r.ok && (r.error === 'discord-only' || r.error === 'discord-again')) {
+      self.discord = { on: true, only: true };
+      signedOut(accountRefusalText(r.error));
+      return null;
+    }
     return r;
   }
+
+  /** Asks the service which ways in it offers. Never waited on: the card is drawn first, and redrawn if it differs. */
+  function learnWays() {
+    discordWays(io).then(
+      (r) => {
+        const on = r.ok && r.data?.on === true;
+        const only = on && r.data?.only === true;
+        if (on === self.discord.on && only === self.discord.only) return;
+        self.discord = { on, only };
+        changed();
+      },
+      () => {},
+    );
+  }
+
+  const b64url = (/** @type {Uint8Array} */ bytes) =>
+    globalThis
+      .btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+
+  /**
+   * A Discord sign-in begun: the link the card shows, and its answer asked for until it comes. The word that collects
+   * the session is made here and never leaves this device: the service holds only its hash.
+   * @param {{ terms: string, privacy: string } | null} accepted
+   */
+  async function beginDiscord(accepted) {
+    const verifier = b64url(random(new Uint8Array(32)));
+    const hashed = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    const r = await discordStart(io, b64url(new Uint8Array(hashed)), accepted);
+    if (!r.ok) return refuse(accountRefusalText(r.error));
+    const link = String(r.data?.url ?? '');
+    go('discord');
+    self.discordLink = link;
+    changed();
+    collectDiscord(String(r.data?.state ?? ''), verifier, link).catch(() => {});
+    return true;
+  }
+
+  /** Asks for the sign-in's answer until Discord has given one, the player has left the stage, or it has run out. */
+  async function collectDiscord(
+    /** @type {string} */ state,
+    /** @type {string} */ verifier,
+    /** @type {string} */ link,
+  ) {
+    const until = now() + DISCORD_WAIT_MS;
+    const waiting = () => self.stage === 'discord' && self.discordLink === link;
+    while (waiting() && now() < until) {
+      await wait(DISCORD_POLL_MS);
+      if (!waiting()) return;
+      const r = await discordFinish(io, state, verifier).catch(() => null);
+      if (!waiting()) return;
+      if (!r || (r.ok && r.data?.pending) || (!r.ok && ['offline', 'server', 'rate'].includes(r.error))) continue;
+      if (r.ok && typeof r.data?.secret === 'string') {
+        keepSession(storage, r.data);
+        self.discordLink = null;
+        await self.start();
+        return;
+      }
+      if (r.error === 'discord-terms') {
+        go('discordNew', {
+          note: t(
+            'account.flow.discordNew',
+            'This Discord account is new here. Tick the boxes to make its game account.',
+          ),
+        });
+        return;
+      }
+      go('out', { error: accountRefusalText(r.ok ? 'server' : r.error) });
+      return;
+    }
+    if (waiting()) go('out', { error: accountRefusalText('discord-state') });
+  }
+
+  /** The card's Discord button: one press is one sign-in begun. */
+  self.discordSignIn = async () => {
+    if (self.busy) return false;
+    self.busy = true;
+    self.error = '';
+    self.note = '';
+    changed();
+    try {
+      return await beginDiscord(null);
+    } catch {
+      return refuse(accountRefusalText('offline'));
+    } finally {
+      self.busy = false;
+      changed();
+    }
+  };
 
   self.set = (field, value) => {
     self.values[field] = value;
@@ -420,6 +539,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     const asked = secret(); // AUDIT B4: the session this read describes
     if (!asked) {
       go('out');
+      learnWays();
       return;
     }
     self.stage = 'loading';
@@ -1083,6 +1203,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
       if (self.stage === 'recover') return await doRecover();
       if (self.stage === 'password') return await doPassword();
       if (self.stage === 'codes') return await doNewCodes();
+      if (self.stage === 'discordNew') return await doDiscordNew();
       return refuse('');
     } finally {
       // Whatever happened, the card is pressable again. A `busy` left
@@ -1159,6 +1280,13 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     self.error = '';
     changed();
     return true;
+  }
+
+  /** A Discord account new here: its boxes ticked, Discord is asked again, and this time the account is made. */
+  async function doDiscordNew() {
+    const bad = localRefusal([], AGREEMENTS.discordNew);
+    if (bad) return refuse(bad);
+    return beginDiscord(ACCEPTED);
   }
 
   async function doLogin() {

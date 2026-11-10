@@ -1,0 +1,281 @@
+// Sign-in through Discord (server-account/src/discordLogin.js), on the real service over a stand-in Discord: off, the
+// service is as it was; on, Discord is the only way in, a role decides who gets in, and Discord's word goes stale.
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { standService, T0 } from '../accountDb.mjs';
+import { ACCEPTED } from '../../src/net/legalLaw.js';
+import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
+import { AccountFlow } from '../../src/ui/accountFlow.js';
+import { betaAccountToml, BETA_DISCORD_REDIRECT } from '../../infra/beta/betaConfigs.mjs';
+import { varsOf } from '../../infra/accounts/node/settings.mjs';
+import { storedSession } from '../../src/net/accountClient.js';
+
+const GUILD = '900000000000000001';
+const QA = '900000000000000011';
+const STAFF = '900000000000000012';
+const OTHER = '900000000000000099';
+const ON = Object.freeze({
+  DISCORD_LOGIN: 'only',
+  DISCORD_CLIENT_ID: '900000000000000002',
+  DISCORD_CLIENT_SECRET: 'a-client-secret-of-the-test',
+  DISCORD_LOGIN_GUILD: GUILD,
+  DISCORD_LOGIN_ROLES: `${QA}, ${STAFF}`,
+  DISCORD_LOGIN_REDIRECT: 'https://accounts.invalid/v1/auth/discord/callback',
+});
+
+/** The stand-in Discord: a code is a person; `down` makes it refuse. Every call it was asked is kept. */
+const discord = { people: /** @type {Record<string, any>} */ ({}), down: false, asked: /** @type {string[]} */ ([]) };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, init) => {
+  const url = String(u);
+  discord.asked.push(url);
+  if (discord.down) return new Response('no', { status: 500 });
+  if (url === DISCORD_TOKEN) {
+    const form = new URLSearchParams(String(init?.body ?? ''));
+    assert.equal(form.get('client_secret'), ON.DISCORD_CLIENT_SECRET);
+    assert.equal(form.get('redirect_uri'), ON.DISCORD_LOGIN_REDIRECT);
+    return discord.people[form.get('code') ?? ''] ? Response.json({ access_token: `token-of-${form.get('code')}` }) : new Response('{}', { status: 400 });
+  }
+  const who = discord.people[String(init?.headers?.authorization ?? '').replace('Bearer token-of-', '')];
+  if (!who) return new Response('{}', { status: 401 });
+  if (url === `${DISCORD_API}/users/@me`) return Response.json({ id: who.id, username: who.username, global_name: who.name });
+  if (url === `${DISCORD_API}/users/@me/guilds/${GUILD}/member`) {
+    return who.roles ? Response.json({ user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles }) : new Response('{}', { status: 404 });
+  }
+  throw new Error(`the stand-in Discord was asked ${url}`);
+};
+after(() => {
+  globalThis.fetch = realFetch;
+});
+
+const b64url = (/** @type {Uint8Array} */ b) => Buffer.from(b).toString('base64url');
+const page = async (/** @type {Response} */ res) => ({ status: res.status, text: await res.text() });
+
+/** One sign-in as a page makes it: started, Discord's way back followed as `code`, collected. Answers each step. */
+async function signIn(/** @type {any} */ S, /** @type {string} */ code, { ticked = false, query = '' } = {}) {
+  const verifier = b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  const started = await S.call('/v1/auth/discord/start', { challenge, ...(ticked ? ACCEPTED : {}) });
+  assert.equal(started.status, 200);
+  const { state, url } = started.body;
+  const back = await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&${query || `code=${code}`}`));
+  const finished = await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test' });
+  return { state, verifier, url, back, finished };
+}
+const account = (/** @type {any} */ S, /** @type {string} */ secret) => S.fetch('https://accounts.invalid/v1/account', { headers: { authorization: `Bearer ${secret}` } });
+
+test('off, the service is as it was, and says so to a page that asks', async () => {
+  const S = await standService();
+  assert.equal(discordLoginOf(S.env), null);
+  assert.deepEqual(await (await S.fetch('https://accounts.invalid/v1/auth/discord/start')).json(), { on: false, only: false });
+  assert.equal((await S.call('/v1/auth/discord/start', { challenge: 'x'.repeat(43) })).status, 404);
+  assert.equal((await S.call('/v1/auth/guest', { ...ACCEPTED })).status, 200);
+});
+
+test('on, with a setting missing, the realm is closed, not open', async () => {
+  const S = await standService({ ...ON, DISCORD_CLIENT_SECRET: '' });
+  assert.equal(discordLoginOf(S.env)?.ready, false);
+  assert.deepEqual([(await S.call('/v1/auth/guest', { ...ACCEPTED })).status, (await S.call('/v1/auth/guest', { ...ACCEPTED })).body.error], [403, 'discord-only']);
+  assert.deepEqual((await S.call('/v1/auth/discord/start', { challenge: 'x'.repeat(43) })).body, { error: 'discord-unset' });
+});
+
+test('on, no guest, password or recovery code gets in, and an account from before acts in nothing but signing out', async () => {
+  const S = await standService();
+  const old = await S.registered('Oldhand');
+  Object.assign(S.env, ON);
+  assert.deepEqual(await (await S.fetch('https://accounts.invalid/v1/auth/discord/start')).json(), { on: true, only: true });
+  for (const [path, body] of [['/v1/auth/guest', { ...ACCEPTED }], ['/v1/auth/login', { handle: 'Oldhand', password: 'a good long one' }], ['/v1/auth/recover', { handle: 'Oldhand', code: 'x', password: 'another long one' }]]) {
+    const r = await S.call(path, body);
+    assert.deepEqual([r.status, r.body.error], [403, 'discord-only'], path);
+  }
+  const mint = await S.call('/v1/auth/token', {}, old.secret);
+  assert.deepEqual([mint.status, mint.body.error], [403, 'discord-only']);
+  assert.equal((await account(S, old.secret)).status, 403);
+  assert.equal((await S.call('/v1/auth/logout', {}, old.secret)).status, 200);
+});
+
+test('a member with a role signs in: a new account once the documents are ticked, the same account after', async () => {
+  const S = await standService(ON);
+  discord.people.mack = { id: '800000000000000001', username: 'mack', name: 'Mack', roles: [OTHER, QA] };
+  const first = await signIn(S, 'mack');
+  const link = new URL(first.url);
+  assert.equal(`${link.origin}${link.pathname}`, DISCORD_AUTHORIZE);
+  assert.deepEqual([link.searchParams.get('client_id'), link.searchParams.get('redirect_uri'), link.searchParams.get('scope'), link.searchParams.get('state')], [ON.DISCORD_CLIENT_ID, ON.DISCORD_LOGIN_REDIRECT, 'identify guilds.members.read', first.state]);
+  assert.equal(first.back.status, 200);
+  assert.match(first.back.text, /Signed in/);
+  assert.deepEqual([first.finished.status, first.finished.body.error], [403, 'discord-terms'], 'no account is made for a player who ticked nothing');
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 0);
+
+  const made = await signIn(S, 'mack', { ticked: true });
+  assert.equal(made.finished.status, 200);
+  const { id, secret, name, kind } = made.finished.body;
+  assert.deepEqual([name, kind], ['Mack', 'linked'], 'named after its Discord name');
+  assert.equal((await account(S, secret)).status, 200);
+  assert.equal((await S.call('/v1/auth/token', {}, secret)).status, 200, 'and it is minted a token');
+  assert.equal((await S.call('/v1/auth/discord/finish', { state: made.state, verifier: made.verifier })).status, 404, 'a sign-in is collected once');
+
+  const again = await signIn(S, 'mack');
+  assert.deepEqual([again.finished.status, again.finished.body.id], [200, id], 'the same Discord account is the same game account, ticks or none');
+  assert.notEqual(again.finished.body.secret, secret);
+
+  discord.people.mack2 = { id: '800000000000000002', username: 'mack', name: 'Mack', roles: [STAFF] };
+  const other = await signIn(S, 'mack2', { ticked: true });
+  assert.match(other.finished.body.name, /^Mack\d\d$/, 'a name taken is tried with digits');
+  const kept = JSON.stringify([S.env.DB._raw.prepare('SELECT * FROM discord_links').all(), S.env.DB._raw.prepare('SELECT * FROM discord_logins').all()]);
+  assert.ok(!kept.includes('token-of-') && !kept.includes(ON.DISCORD_CLIENT_SECRET), "Discord's token is never kept");
+});
+
+test('beside the other ways in, Discord signs anyone in to an ordinary account, and no role is asked', async () => {
+  const S = await standService({ ...ON, DISCORD_LOGIN: 'on', DISCORD_LOGIN_GUILD: '', DISCORD_LOGIN_ROLES: '' });
+  assert.deepEqual(await (await S.fetch('https://accounts.invalid/v1/auth/discord/start')).json(), { on: true, only: false });
+  const guest = await S.call('/v1/auth/guest', { ...ACCEPTED });
+  assert.equal(guest.status, 200, 'the other ways in stay open');
+  assert.equal((await account(S, guest.body.secret)).status, 200, 'and an account with no Discord behind it acts');
+  discord.people.liv = { id: '800000000000000008', username: 'liv', name: 'Liv', roles: null };
+  discord.asked.length = 0;
+  const r = await signIn(S, 'liv', { ticked: true });
+  assert.equal(new URL(r.url).searchParams.get('scope'), 'identify');
+  assert.deepEqual([r.finished.status, r.finished.body.name, r.finished.body.kind], [200, 'Liv', 'linked']);
+  assert.ok(!discord.asked.some((u) => u.includes('/guilds/')), 'no server is asked about');
+  S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = 0').run();
+  assert.equal((await account(S, r.finished.body.secret)).status, 200, 'and nothing goes stale');
+});
+
+test('the page that began a sign-in is the only one that collects it', async () => {
+  const S = await standService(ON);
+  discord.people.ann = { id: '800000000000000003', username: 'ann', name: 'Ann', roles: [QA] };
+  const verifier = b64url(new Uint8Array(32).fill(7));
+  const challenge = b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  const { state } = (await S.call('/v1/auth/discord/start', { challenge, ...ACCEPTED })).body;
+  assert.deepEqual((await S.call('/v1/auth/discord/finish', { state, verifier })).body, { pending: true });
+  await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=ann`);
+  const thief = await S.call('/v1/auth/discord/finish', { state, verifier: b64url(new Uint8Array(32).fill(8)) });
+  assert.deepEqual([thief.status, thief.body.error], [404, 'discord-state'], 'the state alone opens nothing');
+  assert.equal((await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=ann`))).status, 400, 'Discord is followed back once');
+  assert.equal((await S.call('/v1/auth/discord/finish', { state, verifier })).status, 200);
+});
+
+test('no role, not a member, a refusal on Discord, and Discord down: each is told, and none gets in', async () => {
+  const S = await standService(ON);
+  discord.people.norole = { id: '800000000000000004', username: 'n', name: 'Norole', roles: [OTHER] };
+  discord.people.stranger = { id: '800000000000000005', username: 's', name: 'Stranger', roles: null };
+  const cases = [
+    ['norole', {}, 403, /No tester role/, 'discord-role'],
+    ['stranger', {}, 403, /Not on the server/, 'discord-member'],
+    ['norole', { query: 'error=access_denied' }, 200, /Not signed in/, 'discord-declined'],
+    ['nobody', {}, 502, /did not answer/, 'discord-down'],
+  ];
+  for (const [code, o, status, said, error] of cases) {
+    const r = await signIn(S, /** @type {string} */ (code), { ticked: true, .../** @type {any} */ (o) });
+    assert.equal(r.back.status, status, String(error));
+    assert.match(r.back.text, /** @type {RegExp} */ (said));
+    assert.deepEqual([r.finished.status, r.finished.body.error], [403, error]);
+  }
+  discord.down = true;
+  const down = await signIn(S, 'norole', { ticked: true });
+  discord.down = false;
+  assert.deepEqual([down.back.status, down.finished.body.error], [502, 'discord-down']);
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 0, 'no account was made');
+});
+
+test("Discord's word goes stale: the account is sent to ask again, and a role taken away keeps it out", async () => {
+  const S = await standService(ON);
+  discord.people.joe = { id: '800000000000000006', username: 'joe', name: 'Joe', roles: [QA] };
+  const { finished } = await signIn(S, 'joe', { ticked: true });
+  const { id, secret } = finished.body;
+  S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, id);
+  const stale = await account(S, secret);
+  assert.deepEqual([stale.status, (await stale.json()).error], [403, 'discord-again']);
+  assert.equal((await S.call('/v1/auth/logout', {}, secret)).status, 200, 'it may still sign out');
+  discord.people.joe.roles = [OTHER];
+  assert.equal((await signIn(S, 'joe')).finished.body.error, 'discord-role');
+  discord.people.joe.roles = [QA];
+  const back = await signIn(S, 'joe');
+  assert.deepEqual([back.finished.status, back.finished.body.id], [200, id]);
+  assert.equal((await account(S, back.finished.body.secret)).status, 200);
+});
+
+test('a banned account is told its ban, and opened no session', async () => {
+  const S = await standService(ON);
+  discord.people.bad = { id: '800000000000000007', username: 'bad', name: 'Badone', roles: [QA] };
+  const { finished } = await signIn(S, 'bad', { ticked: true });
+  S.env.DB._raw.prepare('UPDATE players SET banned_until = ?, ban_reason = ? WHERE id = ?').run(T0 * 2, 'cheating', finished.body.id);
+  const r = await signIn(S, 'bad');
+  assert.deepEqual([r.finished.status, r.finished.body.error], [403, 'banned']);
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(finished.body.id).n, 1);
+});
+
+/** The game's card on the service: its storage, its flow, and `ask()`, which lets the card ask once whether Discord has answered. */
+function cardOn(/** @type {any} */ S) {
+  const kept = new Map();
+  const storage = { getItem: (/** @type {string} */ k) => kept.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => kept.set(k, v), removeItem: (/** @type {string} */ k) => kept.delete(k) };
+  /** @type {(() => void)[]} */
+  const waits = [];
+  const flow = AccountFlow({ io: { fetch: (/** @type {any} */ u, /** @type {any} */ i) => S.fetch(u, i), base: 'https://accounts.invalid' }, storage, wait: () => new Promise((done) => waits.push(() => done(undefined))) });
+  const until = async (/** @type {() => boolean} */ so) => {
+    for (let i = 0; i < 500 && !so(); i++) await new Promise((r) => setImmediate(r));
+    assert.ok(so(), 'the card got there');
+  };
+  const followed = (/** @type {string} */ code) => S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=${code}`);
+  return { flow, storage, until, followed, ask: () => waits.shift()?.(), waits };
+}
+
+test("the game's card: one press, Discord's link, and the card signs itself in once the documents are ticked", async () => {
+  const S = await standService(ON);
+  discord.people.eve = { id: '800000000000000009', username: 'eve', name: 'Eve', roles: [QA] };
+  const { flow, storage, until, followed, ask, waits } = cardOn(S);
+  await flow.start();
+  assert.equal(flow.stage, 'out', 'the card is up before the service is asked anything');
+  await until(() => flow.discord.only);
+  assert.equal(await flow.discordSignIn(), true);
+  assert.equal(flow.stage, 'discord');
+  assert.ok(flow.discordLink.startsWith(`${DISCORD_AUTHORIZE}?`));
+  await followed('eve');
+  ask();
+  await until(() => flow.stage !== 'discord');
+  assert.equal(flow.stage, 'discordNew', 'a Discord account new here is asked for its ticks');
+  assert.equal(await flow.submit(), false, 'and makes nothing without them');
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  assert.equal(await flow.submit(), true);
+  await followed('eve');
+  ask();
+  await until(() => flow.stage === 'in');
+  assert.deepEqual([flow.account.handle, flow.account.kind, flow.account.recoveryLeft], ['Eve', 'linked', null]);
+  assert.equal(typeof storedSession(storage)?.secret, 'string');
+
+  // Discord's word gone stale: the card's next read signs it out and offers Discord again
+  S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = 0').run();
+  await flow.start();
+  assert.equal(flow.stage, 'out');
+  assert.match(flow.error, /Discord again/);
+  assert.equal(storedSession(storage), null);
+
+  // a player who backs out is not asked after
+  assert.equal(await flow.discordSignIn(), true);
+  flow.go('out');
+  const before = S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_logins').get().n;
+  ask();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual([flow.stage, waits.length, S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_logins').get().n], ['out', 0, before]);
+});
+
+test("the beta's config names Discord as its only way in once an application is named, and not before", () => {
+  const live = '[vars]\nX = "1"\n';
+  assert.equal(discordLoginOf(varsOf(betaAccountToml(live, { discord: { clientId: '', guild: '', roles: [] } }))), null);
+  const vars = varsOf(betaAccountToml(live, { discord: { clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA, STAFF] } }));
+  assert.equal(vars.DISCORD_LOGIN_REDIRECT, BETA_DISCORD_REDIRECT);
+  assert.equal(discordLoginOf(vars)?.ready, false, 'closed until the secret is in the secrets file');
+  const cfg = discordLoginOf({ ...vars, DISCORD_CLIENT_SECRET: ON.DISCORD_CLIENT_SECRET });
+  assert.deepEqual([cfg?.only, cfg?.ready, cfg?.roles], [true, true, [QA, STAFF]]);
+});
+
+test('a Discord name becomes a username the game takes, or Tester', () => {
+  const rand = (/** @type {Uint8Array} */ b) => b.fill(5);
+  assert.deepEqual(handlesFrom('Mack', rand), ['Mack', 'Mack05', 'Mack05', 'Mack05', 'Mack05']);
+  assert.equal(handlesFrom('★ Sir Mc-Mobdon ★', rand)[0], 'SirMcMobdon');
+  assert.equal(handlesFrom('42', rand)[0], 'Tester');
+  assert.equal(handlesFrom('日本語', rand)[0], 'Tester');
+  assert.ok(handlesFrom('a'.repeat(60), rand)[0].length <= 24);
+});

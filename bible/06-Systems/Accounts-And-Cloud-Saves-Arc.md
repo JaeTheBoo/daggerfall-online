@@ -114,3 +114,20 @@ customs is open: while it is closed, the service refuses the grant (`customs-clo
 - `test/net/renown1.test.js`, `test/server/renown_char.test.js` - Renown
 - `test/server/serverpost_service.test.js`, `test/server/lostspoils_service.test.js` - the post
 - `test/server/audit0929_terms.test.js` - the Terms gate
+
+
+## Sign-in through Discord
+
+`server-account/src/discordLogin.js`. `DISCORD_LOGIN = "on"` adds Discord beside the other ways in. `"only"` makes
+it the one way in, for a Discord account that holds one of `DISCORD_LOGIN_ROLES` on the server `DISCORD_LOGIN_GUILD`:
+guest, password and recovery sign-ins are refused, and an account acts only while Discord's word on its role is under
+a day old (`discord-again` sends it to ask again). Unset, the service is as it was.
+
+The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
+sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where
+a role decides, their roles. The page then collects its session at `/v1/auth/discord/finish` with the word. A state
+seen in a link opens nothing without it. Discord's token is used once and never kept.
+
+The account is an ordinary one, named after its Discord name, with no password. A new one is made only after the
+documents are ticked. `discord_links` holds each account's Discord account. The beta's values are in
+`infra/beta/betaConfigs.mjs`; the application's secret is `DISCORD_CLIENT_SECRET` in the secrets file.

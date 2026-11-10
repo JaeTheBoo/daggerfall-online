@@ -381,6 +381,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
+import { discordLoginOf, discordLoginDoor, discordGate, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
 export { AdmitGate } from './admit.js';   // ADMIT-LINE: the line's Durable Object (wrangler.toml binds it from this module)
@@ -1100,8 +1101,15 @@ const service = {
         return json(r.body, r.status, origin);
       }
 
+      // Sign-in through Discord (discordLogin.js): its doors carry no session, and one of them is a page a player reads.
+      if (DISCORD_LOGIN_ROUTES.has(path)) {
+        const r = await discordLoginDoor(ctx, env, { path, method: request.method, url, ip: request.headers.get('cf-connecting-ip') || 'unknown', readBody: () => readBody(request), outbound: (u, init) => globalThis.fetch(u, init) });
+        return 'html' in r ? patreonHtml(r.html, r.status) : json(r.body, r.status, origin);
+      }
+
       if (OPEN_ROUTES.has(path)) {
         if (request.method !== 'POST') return no('method', 405, origin);
+        if (discordLoginOf(env)?.only) return no('discord-only', 403, origin);   // no guest, password or recovery code opens a realm Discord alone opens
         const body = await readBody(request);
         if (!body) return no('body', 400, origin);
 
@@ -1228,6 +1236,10 @@ const service = {
       const frozen = !isBanned(who.player, nowS) && freezeRefusal(path, request.method === 'GET' && !!realmSlot, who.player, nowS);
       if (frozen) return json(frozen, 403, origin);
       if (isBanned(who.player, nowS) && path !== '/v1/auth/logout') return json(bannedAnswer(who.player), 403, origin);
+      // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign out
+      const discordOnly = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
+      const discordNo = discordOnly?.only ? await discordGate(ctx, discordOnly, who.player.id) : null;
+      if (discordNo) return json(discordNo, 403, origin);
       // SESSION-SIGN: the next pass, after the ban (a banned account pays its lookup - AUDIT PLAN-1000 E6) and off the
       // primary's own answer alone (a replica's may stand before a sign-out - E5)
       if (hot && !('pass' in who) && passMintable(db, env.DB)) held.pass = await mintPass(hot, who, secret, nowS, subtle);
