@@ -33,16 +33,17 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
   400 m (the landforms' tallest peak) and a third of the footprint's narrowest width over its base.
 - **Beside the landforms' peaks.** The massif's relief stands on its base: the ground on its outline carried inward
   (each point the inverse-distance mean of the outline's ground), never on a hill inside it. Where the land itself stands
-  higher, as a landform's peak under a massif does, the rock eases to 3 m under it and the peak stands through: the two
-  never stack (a 380 m hill under the middle stands at most half the cap under rock). The site's levelling is the
-  mod's, kept: it lies under the massif.
+  higher, as a landform's peak under a massif does, the rock stays buried at its own height and the peak stands
+  through as grass: the two never stack (a 380 m hill under the middle stands at most half the cap under rock). No rock
+  shell lies just under the land, so no rock shows through its hollows, and buried rock stands no rock box. The site's
+  levelling is the mod's, kept: it lies under the massif.
 - **The massif's detail.** Spurs run down the fall line from each summit; crags roughen the heights; strata ledges terrace
   the steep flanks on gently dipping beds; talus lies at the foot. All of it is hash noise in sums, products, quotients and
   square roots, so every client stands the same rock.
-- **The massif's mesh.** A restricted quadtree refines the drawn form to about 9,000 faces (8,660 to 9,050 on the nine
+- **The massif's mesh.** A restricted quadtree refines the drawn form to about 9,000 faces (8,680 to 9,090 on the nine
   layouts). The collision form and the far form are it coarsened, the merge that departs least first. The collision form
-  stays within 1.5 m of the drawn one, so it is barely coarser (8,190 to 8,650 faces). The far form stays within 10 m
-  (2,540 to 4,110 faces) and is drawn past its distance (`render/renderer.js` `lodFar`): 515 m for each metre of its
+  stays within 1.5 m of the drawn one, so it is barely coarser (8,230 to 8,670 faces). The far form stays within 10 m
+  (2,610 to 3,990 faces) and is drawn past its distance (`render/renderer.js` `lodFar`): 515 m for each metre of its
   error, 0.9 to 2.6 km past the massif's reach (2.6 km on the nine). A massif builds in 0.1 to 0.4 s, a breath at a
   time, the first up to 0.7 s. A kept massif holds its three forms, about 0.5 MB; the twelve most recent are kept.
 - **The massif's foot.** It stands on the pixel's own samples over its tile, and past the tile on the neighbours' ground

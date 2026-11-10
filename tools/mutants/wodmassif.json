@@ -137,7 +137,7 @@
   {
     "name": "WODMASSIF-stacked-on-the-hill",
     "file": "src/world/worldOfDaggerfall/wodMassif.js",
-    "old": "      value = inner > 0 ? over + inner * (smoothMax(over, underAt(x, z) - dials.sink, dials.sink * 4) - over) : over;",
+    "old": "      value = groundAt(x, z) + height;",
     "new": "      value = underAt(x, z) + height;",
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
@@ -157,6 +157,24 @@
     "file": "src/world/worldOfDaggerfall/wodMassifStand.js",
     "old": "      kept = { groundKey, massif: slim(step.value), near, far: near + 1 };",
     "new": "      kept = { groundKey, massif: step.value, near, far: near + 1 };",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-shell-under-the-hill",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      value = groundAt(x, z) + height;",
+    "new": "      value = Math.max(groundAt(x, z) + height, underAt(x, z) - dials.sink);",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-buried-rock-boxed",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      if (top <= floor) {",
+    "new": "      if (top <= floor - 1e9) {",
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
     ]

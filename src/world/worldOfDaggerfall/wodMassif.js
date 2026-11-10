@@ -120,11 +120,6 @@ export function massifNoise3(seed, x, y, z) {
 
 const clamp01 = (value) => clampExact(value, 0, 1);
 const smooth = smoothExact;
-/** The larger of two heights, rounded over `round` metres where they meet (a polynomial smooth maximum): no crease. */
-const smoothMax = (a, b, round) => {
-  const near = Math.max(round - Math.abs(a - b), 0) / round;
-  return Math.max(a, b) + near * near * round * 0.25;
-};
 /** A crest: 1 where the noise crosses zero, rounded over `round` of it - a ridge the mesh can follow, never a crease. */
 const crest = (n, round) => 1 - Math.sqrt(n * n + round * round) + round;
 
@@ -673,11 +668,9 @@ export function* massifSteps(job) {
         z = z0 + j * step,
         height = relief(x, z);
       if (height > summitM) summitM = height;
-      // over its base, but never more than a sink under the land: where the land stands higher, the massif lies in it
-      // (at the foot the base is the land itself, so the foot keeps its sink)
-      const over = groundAt(x, z) + height,
-        inner = 1 - footShare(x, z);
-      value = inner > 0 ? over + inner * (smoothMax(over, underAt(x, z) - dials.sink, dials.sink * 4) - over) : over;
+      // over its base. Where the land stands higher (a landform's peak inside it) the rock stays buried at its own
+      // height: a shell held just under the land would show through the land's hollows between its vertices
+      value = groundAt(x, z) + height;
       memo[key] = value;
     }
     return value;
@@ -1323,7 +1316,8 @@ function solidOf(form, vtx, { N: cells, h: step, x0, z0 }) {
 }
 
 /**
- * The massif as boxes, row by row of the skyline's grid (pixel-local [x0, y0, z0, x1, y1, z1]): the woods and the flora
+ * The massif as boxes, row by row of the skyline's grid (pixel-local [x0, y0, z0, x1, y1, z1]) where its rock stands
+ * over the land: the woods and the flora
  * keep out of them and Mining's veins stand at their feet (terrainNature.js insideRocks, scenes/mineHost.js).
  */
 function rockBoxes(Fat, vtx, groundAt, { h: step, x0, z0, N: cells }, k) {
@@ -1343,6 +1337,11 @@ function rockBoxes(Fat, vtx, groundAt, { h: step, x0, z0, N: cells }, k) {
       }
       const top = Math.max(vtx(i, j), vtx(i + k, j), vtx(i, j + k), vtx(i + k, j + k));
       const floor = groundAt(midX, midZ);
+      // rock buried under a hill of the land's stands nothing: the land there is grass
+      if (top <= floor) {
+        flush();
+        continue;
+      }
       if (!run) run = { x0: x0 + i * step, x1: x0 + (i + k) * step, y0: floor, y1: top };
       else {
         run.x1 = x0 + (i + k) * step;

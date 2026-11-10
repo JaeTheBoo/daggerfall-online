@@ -261,16 +261,25 @@ test("WOD-MASSIF: a hill of the land's own under it is not stacked on - the mass
     highest < hill(300, 300) + 0.5 * m.stats.capM,
     `its highest rock ${highest.toFixed(0)} m, the hill's top ${hill(300, 300).toFixed(0)} m`,
   );
-  // where the land stands higher than the massif, the rock lies a sink under it - in it, never over it
-  let under = 0;
+  // where the land stands higher than the massif, the rock stays buried at its own height: no shell held just under
+  // the land, whose faces would show through the land's hollows
+  let under = 0,
+    deep = 0;
   const p = m.near.positions;
   for (let k = 0; k < p.length; k += 3) {
     const land = m.underAt(p[k], p[k + 2]);
     if (p[k + 1] >= land || (p[k] - 300) * (p[k] - 300) + (p[k + 2] - 300) * (p[k + 2] - 300) > 300 * 300) continue;
     under++;
-    assert.ok(p[k + 1] >= land - WOD_MASSIF.sink - 0.5, `a vertex ${(land - p[k + 1]).toFixed(1)} m under the hill`);
+    if (p[k + 1] < land - 4 * WOD_MASSIF.sink) deep++;
   }
   assert.ok(under > 0, 'the hill stands through the massif');
+  assert.ok(deep > under / 2, `${deep} of the ${under} buried vertices lie deep, not a shell under the hill`);
+  // and the buried rock stands no rock box: the land over it is grass, for the woods and the flora
+  for (const b of m.rocks) assert.ok(b[4] > b[1], 'a rock box stands where rock stands over the land');
+  assert.ok(
+    !m.rocks.some((b) => b[0] <= 300 && b[3] >= 300 && b[2] <= 300 && b[5] >= 300 && b[4] < hill(300, 300)),
+    "no rock box over the hill's top, where the land stands through",
+  );
 });
 
 test("WOD-MASSIF: the footprint is the pieces' union over the level - the plinth under it and the lost object left out", () => {
