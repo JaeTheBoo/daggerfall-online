@@ -1,0 +1,109 @@
+// A character's home stood up for a test: the real vault and account service behind it, its object state and its
+// socket faked. `standHome` answers the home, its socket, and helpers to send frames and read the vault.
+import assert from 'node:assert/strict';
+import worker from '../server-account/src/index.js';
+import { _resetVaultKey } from '../server-account/src/vault.js';
+import { Character, _resetHomeKey } from '../server/src/characterHome.js';
+import { HOME_LAW_V } from '../src/net/realm/charHome.js';
+import { standService } from './accountDb.mjs';
+import { freshSave } from './realmSeat.mjs';
+
+const { subtle } = globalThis.crypto;
+const KEY = 'vault-key-for-the-home-harness';
+const realNow = Date.now;
+/** The clock the homes read, moved by `skew.ms`. */
+export const skew = { ms: 0 };
+Date.now = () => realNow() + skew.ms;
+
+export function fakeState(store = new Map()) {
+  const sockets = [];
+  const st = {
+    store,
+    sockets,
+    writes: { put: 0, delete: 0, keys: /** @type {string[]} */ ([]) },
+    storage: {
+      get: async (k) =>
+        Array.isArray(k) ? new Map(k.filter((x) => store.has(x)).map((x) => [x, structuredClone(store.get(x))])) : structuredClone(store.get(k)),
+      put: async (k, v) => {
+        st.writes.put += 1;
+        if (typeof k === 'object') for (const [a, b] of Object.entries(k)) (store.set(a, structuredClone(b)), st.writes.keys.push(a));
+        else (store.set(k, structuredClone(v)), st.writes.keys.push(k));
+      },
+      delete: async (k) => {
+        st.writes.delete += 1;
+        for (const x of [k].flat()) store.delete(x);
+      },
+      deleteAll: async () => store.clear(),
+      setAlarm: async () => {},
+      deleteAlarm: async () => {},
+    },
+    acceptWebSocket: (ws) => sockets.push(ws),
+    getWebSockets: () => sockets.filter((s) => !s.closed),
+  };
+  return st;
+}
+
+export function fakeSocket(state, character) {
+  let att = { id: character, hello: false };
+  const ws = {
+    frames: [],
+    closed: null,
+    send: (s) => ws.frames.push(JSON.parse(s)),
+    close: (code, why) => {
+      ws.closed = { code, why };
+    },
+    serializeAttachment: (a) => {
+      att = structuredClone(a);
+    },
+    deserializeAttachment: () => att,
+    all: (t) => ws.frames.filter((f) => f.t === t),
+    last: (t) => ws.frames.filter((f) => f.t === t).at(-1),
+  };
+  state.sockets.push(ws);
+  return ws;
+}
+
+/**
+ * One home with one character. `claims` is the relay's setting (`on`, `log` or null), `save` what the character's
+ * first save holds beside a fresh one.
+ * @param {string | null} claims @param {Record<string, unknown>} [save]
+ */
+export async function standHome(claims, save = {}) {
+  _resetVaultKey();
+  _resetHomeKey();
+  skew.ms = 0;
+  const S = await standService({ VAULT_KEY: KEY });
+  const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
+  S.env.IDENTITY_PUBLIC_KEY = pub;
+  const env = { CHAR_HOME: 'on', VAULT_KEY: KEY, IDENTITY_PUBLIC_KEY: pub, ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) }, ...(claims ? { CLAIMS: claims } : {}) };
+  const a = await S.seated('Aldric', { save: freshSave({ name: 'Aldric', goldPieces: 100, ...save }) });
+  skew.ms += 1000;
+  const mint = async () => (await S.call('/v1/auth/token', { character: a.character, home: true }, a.secret)).body.token;
+  const state = fakeState();
+  const home = new Character(state, env);
+  const ws = fakeSocket(state, a.character);
+  await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await mint() }));
+  assert.ok(home.held, 'the home holds him');
+  const tn = ws.all('ready')[0]?.tn ?? 0;
+  const send = (frame, on = ws, h = home) => h.webSocketMessage(on, JSON.stringify(frame));
+  /** A checkpoint of `page` (a save object), told the changes up to `ca`; answers the home's save after. */
+  let n = 0;
+  const checkpoint = async (page, ca = home.held.owned.tn, on = ws, h = home) => {
+    await send({ t: 'ck', n: ++n, ca, i: 0, of: 1, d: JSON.stringify(page) }, on, h);
+    const last = on.frames.filter((f) => f.t === 'ckd' || f.t === 'no').at(-1);
+    assert.equal(last.t, 'ckd', JSON.stringify(last));
+    return JSON.parse(h.held.save);
+  };
+  const kept = () => JSON.parse(home.held.save);
+  /** A second home over the same storage, as after the relay stops, and the page's hello to it. */
+  const restart = async () => {
+    const again = fakeState(state.store);
+    const back = new Character(again, env);
+    const ws2 = fakeSocket(again, a.character);
+    skew.ms += 1000;
+    await back.webSocketMessage(ws2, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await mint(), ca: home.held.owned.tn }));
+    assert.ok(back.held, JSON.stringify(ws2.frames));
+    return { home: back, ws: ws2 };
+  };
+  return { S, a, env, home, ws, state, tn, send, checkpoint, kept, restart, mint };
+}

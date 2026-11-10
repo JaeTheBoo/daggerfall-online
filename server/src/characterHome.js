@@ -29,6 +29,9 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { lawfulItem } from '../../src/systems/item/itemLaw.js';
+import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
   applyChange,
   placeChange,
@@ -477,6 +480,10 @@ export class Character {
     this.gains = new ActGate(GAINS_PER_MINUTE);
     /** @type {string | null} the save text as storage last took it: a gain writes no save while this is the save held */
     this.keptText = null;
+    /** @type {{ text: string | null, held: ReturnType<typeof piecesOf> | null }} the pieces of the save held, read once a save */
+    this.pieces = { text: null, held: null };
+    /** @type {Map<string, any>} the pieces accepted since the last save, as they arrived: a change of power is read against them */
+    this.arrived = new Map();
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
     /** @type {Promise<void>} settles as the act that holds the home is written or refused: a lend waits for it */
@@ -771,6 +778,138 @@ export class Character {
   }
 
   /**
+   * Where the home keeps pieces, every single piece of the save it hands a page carries an id: one that has none is
+   * given one here, so what a character held before is taken as it stands. The save is stored when any was stamped.
+   * @param {any} h
+   */
+  async _stamped(h) {
+    if (claimModeNow(this.env) === 'off' || typeof h?.save !== 'string' || h.dead) return;
+    const save = parsed(h.save);
+    if (!save || typeof save !== 'object' || Array.isArray(save) || !stampedPieces(save, mintItemId)) return;
+    h.save = JSON.stringify(save);
+    h.dirty = true;
+    h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+    await this._keep(true);
+  }
+  /** The pieces of the save held (pieceBook.js piecesOf), read once a save. @param {any} h */
+  _piecesOf(h) {
+    if (this.pieces.text !== h.save || !this.pieces.held) this.pieces = { text: h.save, held: piecesOf(parsed(h.save)) };
+    return /** @type {ReturnType<typeof piecesOf>} */ (this.pieces.held);
+  }
+  /** The home's piece book, as the held clock carries it. @param {any} h */
+  _pieceBook(h) {
+    return /** @type {any} */ (heldOf(h.heldClock) ?? newHeld()).pb ?? null;
+  }
+  /** The piece book kept on the held clock. @param {any} h @param {unknown} book */
+  _pieceBookSet(h, book) {
+    const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
+    delete clock.pb;
+    const pb = pieceBookOf(book);
+    h.heldClock = pb ? { ...clock, pb } : clock;
+  }
+  /** A piece the game server granted, taken into the piece book: a single piece by its id, a stack as room to rise.
+   *  @param {any} h @param {any} it */
+  _granted(h, it) {
+    const b = { ...(this._pieceBook(h) ?? {}) };
+    if (stacks(it)) {
+      const k = stackKeyOf(it);
+      b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + countOf(it) };
+    } else if (typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid)) {
+      b.ar = [...(b.ar ?? []), [it.uid, powerPrint(it)]].slice(-ACCEPTED_MAX);
+      this.arrived.set(it.uid, it);
+    } else return false;
+    this._pieceBookSet(h, b);
+    return true;
+  }
+
+  /**
+   * Pieces the page asks for (pieceBook.js): arrivals, and changes of a held piece's power. Each is answered on what
+   * the home holds, in memory, with no save written: accepted under an id, held already, or refused. A piece accepted
+   * stays in the piece book until a save holds it. A rule that spoke is counted, as a gain's is. Answers `packed`.
+   * @param {any} ws @param {any} m
+   */
+  _pack(ws, m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      const q = Number.isSafeInteger(m.q) ? m.q : null;
+      const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'packed', q, ok: false, why });
+      if (!h?.owned || !saidHello(ws)) return no('hello');
+      const mode = claimModeNow(this.env);
+      if (mode === 'off') return no('off');
+      if (!packFrameOk(m)) return no('shape');
+      if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
+      if (!this.gains.take()) return no('busy');
+      const log = mode === 'log';
+      const held = this._piecesOf(h);
+      const was = this._pieceBook(h);
+      let book = was;
+      let flags = flagsOf(h.flags);
+      /** @type {string[]} */
+      const spoke = [];
+      const rs = [];
+      for (const a of m.as ?? []) {
+        const v = arrivalVerdict(book, a, { held, lawful: lawfulItem, mint: mintItemId, log });
+        book = v.book;
+        const said = v.no ?? v.why;
+        if (said) {
+          flags = flagsWith(flags, v.no ? `item-${v.no}` : `log-item-${said}`);
+          spoke.push(`${a.k} ${said}`);
+        }
+        if (v.uid) this.arrived.set(v.uid, { ...a.it, uid: v.uid });
+        rs.push({ i: a.i, ...(v.uid ? { uid: v.uid } : {}), ...(v.most !== undefined ? { most: v.most } : {}), ...(v.has ? { has: true } : {}), ...(v.no ? { no: v.no } : {}) });
+      }
+      const us = [];
+      for (const u of m.us ?? []) {
+        const mine = held.by.get(u.it.uid) ?? this.arrived.get(u.it.uid) ?? null;
+        const v = powerVerdict(book, mine, u.it, { lawful: lawfulItem, log });
+        book = v.book;
+        if (v.why) {
+          flags = flagsWith(flags, v.ok ? 'log-item-power' : `item-${v.why}`);
+          spoke.push(`power ${v.why}`);
+        }
+        if (v.ok) this.arrived.set(u.it.uid, u.it);
+        // a change refused comes back with the piece as the home holds it, for the page to put back
+        us.push({ i: u.i, ok: v.ok, ...(v.ok || !mine ? {} : { it: mine }) });
+      }
+      if (spoke.length) console.log(`gains: ${h.id} ${mode} pieces: ${spoke.join(', ')}`);
+      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book);
+      this._pieceBookSet(h, book);
+      h.flags = flags;
+      if (moved) {
+        h.dirty = true;
+        h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      }
+      await this._keepLight();
+      this._tellOne(ws, { t: 'packed', q, ok: true, rs, us });
+      if (moved) await this._arm();
+    });
+  }
+
+  /**
+   * A checkpoint's save kept to the pieces the home holds (pieceBook.js packSettled), in place. Each rule that spoke
+   * is counted. Where the rules are held, the ids dropped and the pieces put back go to the page as a numbered
+   * change, which is answered. Answers null when the save stood as it came.
+   * @param {any} h @param {any} paged @param {any} heldSave @param {string} mode
+   */
+  _packed(h, paged, heldSave, mode) {
+    const s = packSettled(paged, heldSave, this._pieceBook(h), { on: mode === 'on', mint: mintItemId });
+    this._pieceBookSet(h, s.book);
+    this.arrived.clear();
+    const names = Object.keys(s.said);
+    if (!names.length) return null;
+    for (const k of names) h.flags = flagsWith(h.flags, mode === 'log' ? `log-item-${k}` : `item-${k}`);
+    console.log(`gains: ${h.id} ${mode} save: ${names.map((k) => `${k} ${s.said[k]}`).join(', ')}`);
+    if (mode !== 'on' || !h.owned || (!s.dropped.length && !s.back.length)) return { cut: null };
+    const cut = this._change(h.owned, {
+      ...(s.dropped.length ? { x: s.dropped.slice(0, 32) } : {}),
+      ...(s.back.length ? { b: s.back.slice(0, 32) } : {}),
+    });
+    h.heldClock = clockOf(h.heldClock, h.owned);
+    return { cut };
+  }
+
+  /**
    * Gains the page asks for (claimBook.js): each claim is answered on the claim book in memory, with no judge and no
    * save written. The coin they pay is one numbered change. It waits in the copy, as the game server's coin does,
    * until a fold writes it into the save. A rule that spoke is counted, and the counts go out with the next commit.
@@ -862,6 +1001,7 @@ export class Character {
     if (m.t === 'acted') return this._acted(ws, m);
     if (m.t === 'do') return this._do(ws, m, raw);
     if (m.t === 'gain') return this._gain(ws, m);
+    if (m.t === 'pack') return this._pack(ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {
@@ -971,6 +1111,7 @@ export class Character {
       this._heard(this.held, m.ca);
       await this._foldKept(this.held);
     }
+    await this._stamped(this.held);
     this._heldFold(this.held);
     // a pace starts where the clock stands, so held time before it is no practice's
     const clock = heldOf(this.held.heldClock) ?? newHeld();
@@ -1232,6 +1373,7 @@ export class Character {
       /** @type {Record<string, number>} */
       const u = {};
       let c = 0;
+      let pieces = 0;
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -1240,6 +1382,8 @@ export class Character {
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
           // loot's coin waits in the copy, as the uses do, until a fold writes it into the save
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
+          // a piece the game server granted is one the home knows, before the page asks for it
+          if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -1253,6 +1397,8 @@ export class Character {
         await this._keepOwn();
         this.ownKept = { o, at: { ...o.at } };
       }
+      // the piece book is on the record: a grant taken in is stored with it, so a stop does not lose it
+      if (pieces) await this._keepLight();
       if (fresh.length) this._tellOwn(fresh);
       if (told) this._tell({ t: 'own', ...told });
       // the seat that plays the copy reads the record again once its read moved (src/net/realm/ownRead.js)
@@ -1447,11 +1593,14 @@ export class Character {
     this._heldFold(h, now, true);
     // the gold the home holds, the coin that waits with it, before the page's save takes its place
     const mode = claimModeNow(this.env);
-    const kept = mode === 'off' ? null : countGold(parsed(h.save));
+    const heldSave = mode === 'off' ? null : parsed(h.save);
+    const kept = heldSave ? countGold(heldSave) : null;
     const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) : 0;
     const caught = this._caught(h, paged, m.ca);
     const cut = kept ? this._purse(h, paged, had, mode) : null;
     if (cut) caught.moved = true;
+    const packed = heldSave ? this._packed(h, paged, heldSave, mode) : null;
+    if (packed) caught.moved = true;
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
     const merged = mergeServerFields(fields, paged, { now, held: h.heldClock });
     h.heldClock = merged.held;
@@ -1470,10 +1619,11 @@ export class Character {
     h.stuck = null;
     await this._keep(true);
     // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
-    if (measured || cut) await this._keepOwn();
+    if (measured || cut || packed?.cut) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     if (cut) this._tell({ t: 'own', ...cut });
+    if (packed?.cut) this._tell({ t: 'own', ...packed.cut });
     await this._arm();
   }
 

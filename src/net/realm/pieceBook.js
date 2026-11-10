@@ -295,6 +295,27 @@ export function packSettled(paged, held, book, { on, mint }) {
 }
 
 /**
+ * Every single piece of `save` that carries no id, or an id another piece of it carries, given one, in place: what a
+ * character held before the home kept pieces is taken as it stands, once. Answers how many were stamped.
+ * @param {any} save @param {() => string} mint
+ */
+export function stampedPieces(save, mint) {
+  const seen = new Set();
+  let n = 0;
+  for (const list of possessedItemLists(save, { crossed: true }))
+    for (const it of list) {
+      if (!record(it) || isPurse(it) || stacks(it) || !Object.isExtensible(it)) continue;
+      const uid = uidOf(it);
+      if (!uid || seen.has(uid)) {
+        it.uid = mint();
+        n++;
+      }
+      seen.add(it.uid);
+    }
+  return n;
+}
+
+/**
  * The pieces a home told a page to give up, taken out of `target` (a save or a live character) in place: `x` the ids
  * dropped, `b` the pieces put back as the home holds them. Answers how many it found.
  * @param {any} target @param {{ x?: unknown, b?: unknown }} ch
