@@ -105,9 +105,9 @@ import { validWagonKind, wagonHitchOf, WAGON_KINDS, wagonHorsesOf } from '../sys
 import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // COATS1: the horses' looks, dyed as they upload
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
-import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';
+import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';   // the bench's forged view: my team told, and stood down under it
 import { horseTouchRows, isTouchRow, touchHorse, touchMoment, touchShown } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse
-import { touchTurns, bearingFromHorse } from '../systems/horse/touchPose.js';   // and the 3D horse's head to the hand   // the bench's forged view: my team told, and stood down under it
+import { touchTurns, bearingFromHorse } from '../systems/horse/touchPose.js';   // and the 3D horse's head to the hand
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-TEAMS: the host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 

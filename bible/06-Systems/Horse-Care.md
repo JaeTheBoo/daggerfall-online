@@ -61,8 +61,8 @@ horse's name and says its line. A feed is the Stable page's: the pack's food fir
 - **The horse reacts.** Its head turns toward me and lowers, a nod into my hand for a pet and its lower lip to my palm
   for a feed. Its ears come forward, soft for a pet and pricked for a feed, and it chews what it eats on a slow beat
   (`touchPose.js`). Up close it softens its eyes and licks and chews under my hand, sniffs the food, takes it with its
-  lips and blinks (`07-Rendering/First-Person-Forge.md`, "The touch's head"). On the Morrowind lane the 3D horse does this in the
-  world. On the classic lanes in first person a forged close-up plays instead
+  lips and blinks (`07-Rendering/First-Person-Forge.md`, "The touch's head"). On the Morrowind lane the 3D horse does
+  this in the world. On the classic lanes in first person a forged close-up plays instead
   (`07-Rendering/First-Person-Forge.md`, "The touch"), and my horse in the world stands down for it.
 - **It is heard**: a soft nicker for a pet, an apple's bite and the chewing for a feed (`touchView.js`).
 
@@ -113,3 +113,4 @@ in the saddle (`CanRunUnlessRiding`). Off is that horse. Every rule above is a d
 - `test/systems/horse/fb1016b_horsecareoff.test.js` - every horse listed with care off
 - `src/systems/horse/horseTouch.js`, `touchPose.js`, `touchView.js` - Pet and the feeds at the horse, its reaction and
   the close-up; `test/systems/horse/horsetouch.test.js`
+- `tools/horseTouchProbe.mjs` - the close-up's shipped files drawn through the real renderer in a browser, and read back
