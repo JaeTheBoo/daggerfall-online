@@ -1,16 +1,10 @@
 // @ts-check
-// ═══════════════════════════════════════════════════════════════════
-// WOD-MASSIF - A MOUNTAINS LAYOUT STOOD AS ITS MASSIF (world/worldOfDaggerfall/wodMassif.js builds it).
-//
-// THE HOST (scenes/pixelBuild.js): a Mountains pick's pieces are read as the mod laid them, the ones a road or a breach's
-// clearing refuses left out, and handed here. The massif is built on the ground its pixel stands - the pixel's own
-// samples over its tile, and past it its neighbours' as their builds will stand them (the terrain kernel on this
-// thread) - and its two models go on the model door: the near form drawn, the far form its twin past its distance.
-//
-// KEPT (EVERY ALLOCATION HAS AN OWNER): the WOD_MASSIF_KEEP most recently stood, by the instance and the ground it was
-// built on. One past them is taken off the model door; its GPU meshes are the pixels' holds, freed with them
-// (scenes/dataPipeline.js PLACE-LRU). A model id is never reused in a session.
-// ═══════════════════════════════════════════════════════════════════
+// A MOUNTAINS LAYOUT STOOD AS ITS MASSIF (wodMassif.js builds it). The host (scenes/pixelBuild.js) hands its pieces
+// here; the massif stands on the pixel's own samples over its tile and, past it, on its neighbours' ground as their
+// builds will stand it (the terrain kernel on this thread). Its near and far models go on the model door, the far one
+// the near one's twin past its distance. The WOD_MASSIF_KEEP most recently stood are kept, by the instance and the
+// ground it was built on; one past them leaves the door, its GPU meshes the pixels' holds (scenes/dataPipeline.js
+// place holds). A model id is never reused in a session.
 import { registerCustomModelFamily, hasCustomModel } from '../customModels.js';
 import { massifSteps } from './wodMassif.js';
 import { walkGroundAt } from '../terrain/terrainSurface.js';
@@ -42,24 +36,24 @@ function family() {
  * @param {(px: number, py: number) => (x: number, y: number) => number} kernelAt
  */
 export function massifGround(samples, px, py, kernelAt) {
-  const T = TERRAIN_SIZE, cell = T / (HEIGHTMAP_DIMENSION - 1), H = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
+  const tileM = TERRAIN_SIZE, cell = tileM / (HEIGHTMAP_DIMENSION - 1), heightM = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
   const kernels = new Map();
   return (x, z) => {
-    if (x >= 0 && x <= T && z >= 0 && z <= T) return walkGroundAt(samples, x, z);
+    if (x >= 0 && x <= tileM && z >= 0 && z <= tileM) return walkGroundAt(samples, x, z);
     // the kernel's frame (terrainSampler.js ghostSampler): x east into px + 1, z past the tile north into py - 1
-    const dx = Math.floor(x / T), dz = Math.floor(z / T), k = dx * 4096 + dz;
-    let f = kernels.get(k);
-    if (!f) kernels.set(k, (f = kernelAt(px + dx, py - dz)));
-    return f((x - dx * T) / cell, (z - dz * T) / cell) * H;
+    const dx = Math.floor(x / tileM), dz = Math.floor(z / tileM), k = dx * 4096 + dz;
+    let kernel = kernels.get(k);
+    if (!kernel) kernels.set(k, (kernel = kernelAt(px + dx, py - dz)));
+    return kernel((x - dx * tileM) / cell, (z - dz * tileM) / cell) * heightM;
   };
 }
 
 /** A 32-bit FNV-1a over a float array's bits - what a massif's own ground is known by. @param {ArrayLike<number>} a */
 export function floatPrint(a) {
-  const f = new Float32Array(a), u = new Uint32Array(f.buffer);
-  let h = 0x811c9dc5;
-  for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 0x01000193);
-  return h >>> 0;
+  const floats = new Float32Array(a), bits = new Uint32Array(floats.buffer);
+  let mix = 0x811c9dc5;
+  for (let i = 0; i < bits.length; i++) mix = Math.imul(mix ^ bits[i], 0x01000193);
+  return mix >>> 0;
 }
 
 /**
@@ -77,21 +71,21 @@ export async function standWodMassif({ key, groundKey, job, getGpuMesh, breathe 
   }
   if (!kept) {
     const steps = massifSteps(job);
-    let r = steps.next();
-    while (!r.done) {
+    let step = steps.next();
+    while (!step.done) {
       await breathe();
-      r = steps.next();
+      step = steps.next();
     }
-    if (!r.value) return null;
+    if (!step.value) return null;
     const meanwhile = _kept.get(key); // stood by another build of it while this one breathed
     if (meanwhile && meanwhile.groundKey === groundKey) kept = meanwhile;
     else {
       if (meanwhile) forget(key);
       const near = WOD_MASSIF_MODEL_BASE + ((2 * _next) % WOD_MASSIF_MODEL_SPAN);
       _next++;
-      _models.set(near, r.value.near);
-      _models.set(near + 1, r.value.far);
-      kept = { groundKey, massif: r.value, near, far: near + 1 };
+      _models.set(near, step.value.near);
+      _models.set(near + 1, step.value.far);
+      kept = { groundKey, massif: step.value, near, far: near + 1 };
     }
   }
   _kept.delete(key);
@@ -100,12 +94,12 @@ export async function standWodMassif({ key, groundKey, job, getGpuMesh, breathe 
     if (_kept.size <= WOD_MASSIF_KEEP) break;
     forget(k);
   }
-  const m = kept.massif;
+  const built = kept.massif;
   const gpu = await getGpuMesh(kept.near), far = await getGpuMesh(kept.far);
   if (!gpu) return null;
-  const d = m.reach + m.lodM;
-  if (far) gpu.lodFar = { mesh: far, at: m.centre, d2: d * d };
-  return { gpu, far, id: kept.near, massif: m };
+  const reach = built.reach + built.lodM;
+  if (far) gpu.lodFar = { mesh: far, at: built.centre, d2: reach * reach };
+  return { gpu, far, id: kept.near, massif: built };
 }
 
 function forget(key) {

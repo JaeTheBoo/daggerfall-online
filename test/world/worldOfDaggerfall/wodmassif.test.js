@@ -1,4 +1,4 @@
-// WOD-MASSIF: World of Daggerfall's Mountains layouts stand as one rock massif an instance (world/worldOfDaggerfall/wodMassif.js),
+// World of Daggerfall's Mountains layouts stand as one rock massif an instance (world/worldOfDaggerfall/wodMassif.js),
 // not as their stretched pebbles. Pinned on a made layout (no game data): the mesh closed but for the skirt's lowest ring,
 // the summit's cap, the footprint against the pieces' outlines, the build the same twice, the collision form against
 // the drawn one, the texture's density on every face, the snow over the line, the forms' triangles and the build's time,
@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
-  buildMassif, massifOutlines, massifPieceMatrix, hugePiece, convexHull, WOD_MASSIF, WOD_MASSIF_TOP_M, WOD_MASSIF_ROCK, WOD_MASSIF_TOP_FACE,
+  buildMassif, massifOutlines, massifPieceMatrix, hugePiece, convexHull, underCap, WOD_MASSIF, WOD_MASSIF_TOP_M, WOD_MASSIF_ROCK, WOD_MASSIF_TOP_FACE,
 } from '../../../src/world/worldOfDaggerfall/wodMassif.js';
 import {
   standWodMassif, massifGround, floatPrint, wodMassifsKept, _resetWodMassifs, WOD_MASSIF_KEEP, isWodMassifId, isWodMassifPrefab,
@@ -112,6 +112,16 @@ test('WOD-MASSIF: the cap is the landforms\' own - their tallest peak, 400 m - a
       assert.ok(over < m.stats.capM + 0.01, `a vertex ${over.toFixed(1)} m over its ground`);
     }
   }
+  // the cap's law: a height to 90 % of it is itself, past that eased toward it, never reaching it however high
+  assert.equal(underCap(200, 400), 200);
+  assert.equal(underCap(360, 400), 360);
+  let last = 360;
+  for (const h of [361, 380, 400, 500, 2000, 1e6]) {
+    const held = underCap(h, 400);
+    assert.ok(held > last && held < 400, `${h} m held to ${held}`);
+    last = held;
+  }
+  assert.ok(Math.abs(underCap(360.001, 400) - 360.001) < 1e-5, 'no step at 90 %');
   // a narrow layout: its cap is its width's third, not the landforms'
   const thin = buildMassif({ ...JOB, pieces: [piece([300, 0, 300], [180, 2400, 700])] });
   assert.ok(thin.stats.widthM < 400, `the thin layout ${thin.stats.widthM.toFixed(0)} m wide`);
@@ -358,10 +368,10 @@ test('WOD-MASSIF: the pixel build gathers a Mountains pick\'s pieces and stands 
   assert.match(src, /if \(isWodMassifPrefab\(stood\[m\.pick\]\?\.prefabName\)\) \{/);
   assert.match(src, /const why = gatherMassifPiece\(massifs, m, cpuModels\.get\(m\.modelId\), archAabb,/);
   assert.match(src, /await standWodMassifs\(massifs, \{/);
-  assert.match(src, /remap: \(g\) => remapSubMeshes\(g\.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase\)/);
-  assert.match(src, /solid: \(c\) => late\.add\(key, c\.positions, c\.indices, identity\(\), \{ translation: wodBucket \}\)/);
+  assert.match(src, /remap: \(massifMesh\) => remapSubMeshes\(massifMesh\.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase\)/);
+  assert.match(src, /solid: \(solidForm\) => late\.add\(key, solidForm\.positions, solidForm\.indices, identity\(\), \{ translation: wodBucket \}\)/);
   const host = readFileSync(new URL('../../../src/scenes/wodMassifHost.js', import.meta.url), 'utf8');
-  assert.match(host, /const snowLine = o\.snowLane \? capLineOfPixel\(o\.px, o\.py, o\.climateAt\) : CAP_NONE;/);
+  assert.match(host, /const snowLine = opts\.snowLane \? capLineOfPixel\(opts\.px, opts\.py, opts\.climateAt\) : CAP_NONE;/);
 });
 
 test('WOD-MASSIF: the convex hull counter-clockwise from above, its inner points gone', () => {

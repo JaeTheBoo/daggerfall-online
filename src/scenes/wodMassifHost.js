@@ -1,5 +1,5 @@
 // @ts-check
-// WOD-MASSIF: THE PIXEL BUILD'S MASSIFS. A World of Daggerfall Mountains pick's pieces are gathered as its objects are
+// THE PIXEL BUILD'S MASSIFS. A World of Daggerfall Mountains pick's pieces are gathered as its objects are
 // read - each as the mod laid it, its box asked of the roads and of a breach's clearing as a rock field's piece is - and
 // each pick then stands as one massif (world/worldOfDaggerfall/wodMassifStand.js) through the build's own doors: its near
 // model drawn with its far twin, its collision form solid, its box the pixel's, its rows the woods' and Mining's rock.
@@ -22,45 +22,40 @@ export { isWodMassifPrefab };
  * @param {(id: number, positions: ArrayLike<number>) => number[]} aabbOf
  * @param {(box: number[]) => boolean} nearRoad @param {(box: number[]) => boolean} nearGate
  */
-export function gatherMassifPiece(massifs, m, cpu, aabbOf, nearRoad, nearGate) {
-  const matrix = massifPieceMatrix(m.pos, m.rot, m.scale);
+export function gatherMassifPiece(massifs, placed, cpu, aabbOf, nearRoad, nearGate) {
+  const matrix = massifPieceMatrix(placed.pos, placed.rot, placed.scale);
   if (hugePiece(matrix)) return 'huge';
-  const box = transformedAabb(aabbOf(m.modelId, cpu.positions), matrix);
+  const box = transformedAabb(aabbOf(placed.modelId, cpu.positions), matrix);
   if (nearRoad(box)) return 'road';
   if (nearGate(box)) return 'gate';
-  let list = massifs.get(m.pick);
-  if (!list) massifs.set(m.pick, (list = []));
-  list.push({ positions: cpu.positions, indices: cpu.indices, matrix, key: `${m.modelId}.${m.objectID}` });
+  let list = massifs.get(placed.pick);
+  if (!list) massifs.set(placed.pick, (list = []));
+  list.push({ positions: cpu.positions, indices: cpu.indices, matrix, key: `${placed.modelId}.${placed.objectID}` });
   return 'kept';
 }
 
 /**
- * Stand each gathered pick's massif.
- * @param {Map<number, any[]>} massifs
- * @param {{ px: number, py: number, stood: any[], averages: number[], samples: Float32Array, climate: any,
- *   climateAt: (x: number, y: number) => number, snowLane: boolean, epoch: string,
- *   kernelAt: (px: number, py: number) => (x: number, y: number) => number,
- *   getGpuMesh: (id: number) => Promise<any>, breathe: () => Promise<any> }} o
- * @param {{ remap: (gpu: any) => Promise<any>, draw: (gpu: any, box: number[], id: number) => void,
- *   solid: (s: { positions: Float32Array, indices: Uint32Array }) => void, grow: (box: number[]) => void,
- *   reach: (box: number[]) => void, rocks: (boxes: number[][]) => void }} doors
+ * Stand each gathered pick's massif: `opts` the pixel's build (its place, its picks and their levels, its samples and
+ * climate, the snow lane, the ground's epoch, the kernel and the build's doors to the models); `doors` where it stands.
+ * @param {Map<number, any[]>} massifs @param {any} opts
+ * @param {{ remap: Function, draw: Function, solid: Function, grow: Function, reach: Function, rocks: Function }} doors
  */
-export async function standWodMassifs(massifs, o, doors) {
-  const snowArchive = groundIsSnowy(o.climate, SEASON.Winter) && !winterSetSnowless(o.climate.groundArchive + 1) ? o.climate.groundArchive + 1 : null;
-  const snowLine = o.snowLane ? capLineOfPixel(o.px, o.py, o.climateAt) : CAP_NONE; // PEAKS1: the caps ride the snow lane
-  const print = floatPrint(o.samples);
+export async function standWodMassifs(massifs, opts, doors) {
+  const snowArchive = groundIsSnowy(opts.climate, SEASON.Winter) && !winterSetSnowless(opts.climate.groundArchive + 1) ? opts.climate.groundArchive + 1 : null;
+  const snowLine = opts.snowLane ? capLineOfPixel(opts.px, opts.py, opts.climateAt) : CAP_NONE; // the summits' caps ride the snow lane, as the ground's do
+  const print = floatPrint(opts.samples);
   for (const [pick, pieces] of massifs) {
-    const site = o.stood[pick];
-    const base = Math.fround(o.averages[pick] * WOD_TERRAIN_HEIGHT_MAX);
-    const job = { pieces, ground: massifGround(o.samples, o.px, o.py, o.kernelAt), base, seed: worldPixelKey(o.px, o.py) * 31 + pick, snowLine, seaY: SEA_LEVEL_M, snowArchive };
-    const groundKey = [print, o.epoch, base, snowArchive, snowLine, pieces.map((p) => p.key).join(',')].join('|');
-    const wm = await standWodMassif({ key: `${o.px},${o.py}:${site?.locationID}:${site?.prefabName}`, groundKey, job, getGpuMesh: o.getGpuMesh, breathe: o.breathe });
-    if (!wm) continue;
-    await doors.remap(wm.gpu);
-    doors.draw(wm.gpu, wm.massif.box, wm.id);
-    doors.solid(wm.massif.collide);
-    doors.grow(wm.massif.box);
-    doors.reach(wm.massif.box);
-    doors.rocks(wm.massif.rocks);
+    const site = opts.stood[pick];
+    const base = Math.fround(opts.averages[pick] * WOD_TERRAIN_HEIGHT_MAX);
+    const job = { pieces, ground: massifGround(opts.samples, opts.px, opts.py, opts.kernelAt), base, seed: worldPixelKey(opts.px, opts.py) * 31 + pick, snowLine, seaY: SEA_LEVEL_M, snowArchive };
+    const groundKey = [print, opts.epoch, base, snowArchive, snowLine, pieces.map((piece) => piece.key).join(',')].join('|');
+    const stood = await standWodMassif({ key: `${opts.px},${opts.py}:${site?.locationID}:${site?.prefabName}`, groundKey, job, getGpuMesh: opts.getGpuMesh, breathe: opts.breathe });
+    if (!stood) continue;
+    await doors.remap(stood.gpu);
+    doors.draw(stood.gpu, stood.massif.box, stood.id);
+    doors.solid(stood.massif.collide);
+    doors.grow(stood.massif.box);
+    doors.reach(stood.massif.box);
+    doors.rocks(stood.massif.rocks);
   }
 }

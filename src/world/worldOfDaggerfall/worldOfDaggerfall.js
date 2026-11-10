@@ -426,7 +426,7 @@ export class WodWorld {
             pick: i, // PROF2: the pick it came from
             pos,
             rot: obj.rot,
-            scale: obj.scale, // WOD-MASSIF: a Mountains piece is read as it was laid, for its massif's outline
+            scale: obj.scale, // a Mountains piece is read as it was laid, for its massif's outline (wodMassif.js)
           });
           continue;
         }

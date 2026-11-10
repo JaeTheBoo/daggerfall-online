@@ -22,6 +22,8 @@ themselves come from the relief (`Tamriel.md`, RELIEF-PEAKS) and Red Mountain's 
   The rock is the tile's own ground set's stone record.
 - **Seasonal.** Near the player the season is the weather pack's own. The far views have no pack, so their line comes
   down by `SNOWCAP.winter` (450 m) toward the coldest day (`seasonalLine`).
+- **World of Daggerfall's massifs.** A Mountains massif (`World-Of-Daggerfall.md`) takes the same law at its build:
+  a face whose cap share (`capShare`, with its steepness) is half or more is drawn in the winter set's snow.
 - **On the horizon.** The far ring, the middle ring and the far field whiten each vertex toward `SNOWCAP.rgb` by
   `capShare` (`src/render/farRing.js` `ringSnowAt`), so a range is white from far off.
 

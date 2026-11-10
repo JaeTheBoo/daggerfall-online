@@ -400,7 +400,11 @@ test('WOD2: the streaming host wires the loader where DFU does - decision before
   assert.ok(block.length > 100, 'the object block');
   assert.match(block, /late\.add\(key, cpu\.positions, cpu\.indices, m\.matrix, \{ translation: wodBucket \}\);/);   // PIN MOVED (ROCK-CLEAR): the pixel's solids through the world collider's gate (player/lateSolid.js; test/scenes/fb1019f_rockclear.test.js)
   assert.match(block, /addStatic\(cpu, m\.matrix, false, m\.normalMatrix\);/);
-  assert.doesNotMatch(block, /remapSubMeshes|getStaticDoors|buildingDoors/, 'no climate swap and no doors off the terrain');
+  // the mod's pieces wear no climate swap and no doors off the terrain; a Mountains massif's rock is the climate's ground set
+  // (scenes/wodMassifHost.js), swapped through the pixel's table by its one door
+  const door = 'remap: (massifMesh) => remapSubMeshes(massifMesh.subMeshes, texRemap, townClimateArchive, pipeline, townClimateBase),';
+  assert.ok(block.includes(door), 'the massif\'s rock swapped by the climate');
+  assert.doesNotMatch(block.replace(door, ''), /remapSubMeshes|getStaticDoors|buildingDoors/, 'no climate swap and no doors off the terrain');
   assert.match(block, /pixelAnimals\.push/);
   assert.match(w, /wodLights: pixelWodLights,/);
   // Lit at every hour: the day branch takes them too.

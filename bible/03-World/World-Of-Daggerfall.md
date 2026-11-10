@@ -26,6 +26,25 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
 - **Off the roads** (`src/world/road/roadClearance.js`). A site's whole footprint is tested against the painted road
   network in every pixel it reaches. A camp, fort, shrine, ruin, cave or nature spot that reaches a road is refused
   whole at its pick; a rock field or mountain drops only the pieces whose mesh reaches a road.
+- **Mountains as massifs** (`src/world/worldOfDaggerfall/wodMassif.js`, stood by `wodMassifStand.js` and
+  `src/scenes/wodMassifHost.js`). With the `Mountains` switch on, each Mountains instance stands one rock massif, not its
+  pieces. The footprint is the union of the pieces' parts over the site's level, seen from above; the object scaled by a
+  million and any piece wholly under the level are left out. The summit stands where the spires stood tallest, at most
+  400 m (the landforms' tallest peak) and a third of the footprint's narrowest width over its ground.
+- **The massif's detail.** Spurs run down the fall line from each summit; crags roughen the heights; strata ledges terrace
+  the steep flanks on gently dipping beds; talus lies at the foot. All of it is hash noise in sums, products, quotients and
+  square roots, so every client stands the same rock.
+- **The massif's mesh.** A restricted quadtree refines the drawn form to about 9,000 faces. The collision form and the far
+  form are it coarsened: the collision form stays within 1.5 m of it, the far form within 10 m and about 2,600 faces. The
+  far form is drawn past its distance (`render/renderer.js` `lodFar`): 515 m for each metre of its error, 0.9 to 2.6 km
+  past the massif's reach.
+- **The massif's foot.** It stands on the pixel's own samples over its tile, and past the tile on the neighbours' ground
+  as their builds stand it (`TerrainGenClient.groundKernel`). It eases 3 m under the ground over 24 m past the outline,
+  and a 40 m skirt hangs under it, so its edge never floats. Every edge is shared by two faces but the skirt's lowest ring.
+- **The massif's rock.** TEXTURE.302's stone (record 3), swapped by the pixel's climate table to its own ground set and
+  season, so winter's set stands in winter. Faces over the summits' snowline take the winter set's snow (record 2) by
+  the snow-cap law (`Peaks.md`), on the snow lane. The texture is laid by world position, a ground tile a repeat: from
+  above on a gentle face, on the nearest of four upright planes on a steep one, so no face is stretched past 1.52 times.
 - **Off the Oblivion Gate** (`src/world/gate/gateClearance.js`). A site whose objects reach the gate's 24 m clearing
   stands none of them (its pick and levelled ground stay); a rock piece whose mesh box reaches it is not stood. When the
   gate's clearing moves, the pixels it touched are built again.
@@ -36,7 +55,8 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
 - One switch, `Enabled`, on by default (`src/systems/modSettings.js` `world-of-daggerfall`), read once at the world's
   mount.
 - The mod's Mountains layouts are off by default and online (the owner preferred them removed; the landforms' rounded
-  peaks stand instead). They are the port's own `Mountains` switch (`src/systems/features.js`).
+  peaks stand instead). They are the port's own `Mountains` switch (`src/systems/features.js`). On, each stands as one
+  rock massif no taller than the landforms' own peaks: rounded, not huge (the owner).
 - Camps and mountains are never placed on roads (Mac).
 - Online the mod is forced on with Mountains off (`src/systems/online/onlineLane.js`), since it levels the ground the
   room must agree on.
@@ -53,6 +73,11 @@ Departures:
 - A region with no folder loads nothing and throws nothing, where DFU's handler throws every frame.
 - The room's list is every folder in one order online.
 - Off the roads and off the Gate are the port's own clearances.
+- DFU stands a Mountains layout's prefab as its pebbles, each an ARCH3D model stretched by its scale
+  (`LocationHelper.LoadObject`, `GameObjectHelper.CreateDaggerfallMeshGameObject`): faceted spires up to 1.4 km tall. The
+  port stands one procedural massif in their place, on the ground under it, its rock the climate's ground set.
+- The Mountains layouts' ground levelling is the mod's, kept: it lies under the massif, and the massif follows the
+  levelled ground.
 
 ## Code and tests
 
@@ -63,3 +88,6 @@ Departures:
 - `test/world/worldOfDaggerfall/roadsclear.test.js` - off the roads
 - `test/world/worldOfDaggerfall/audit_wod_branch.test.js` - the branch audit's pins
 - `test/world/worldOfDaggerfall/fb1018f_wodsea.test.js` - the sea test
+- `test/world/worldOfDaggerfall/wodmassif.test.js` - the massif: its closure, its cap, its footprint, its sameness,
+  its collision form, its faces, its texture, its snow, its ground, its keep and its far form
+- `tools/mutants/wodmassif.json` - the massif's mutants
