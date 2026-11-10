@@ -242,8 +242,8 @@ function townKeepOf(loc, rect) {
  *  rects [x0, z0, x1, z1] in the location frame. */
 const _portKeeps = new Map();
 /** A port town's shore places filed for its harbour's keep (the latest few towns), under `part` - its own shore's
- *  (`town`) or its hamlet's (`hamlet`), each filed again by its own stand. @param {number} mapId @param {number[][]} rects
- *  @param {string} [part] */
+ *  (`town`, scenes/portShoreStand.js) or its hamlet's (`hamlet`, scenes/portHamletStand.js), each filed again by its own
+ *  stand. @param {number} mapId @param {number[][]} rects @param {string} [part] */
 export function registerPortKeep(mapId, rects, part = 'town') {
   const parts = new Map(_portKeeps.get(mapId) ?? []);
   _portKeeps.delete(mapId);

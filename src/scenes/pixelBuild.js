@@ -1007,7 +1007,7 @@ export function createPixelBuild(host) {
     }
     // HARBOUR HAMLETS on this pixel (scenes/portHamletStand.js): a neighbour town's places where its own shore took no yard,
     // each planned and filed; the one that stands here in this ground's lines, its trees kept off with this pixel's port's
-    const hamlets = farView ? null : standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY: deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE, rects: [...portRects, ...(locationRect ? [[locationRect.xMin, locationRect.yMin, locationRect.xMax + 1, locationRect.yMax + 1]] : [])] });
+    const hamlets = farView ? null : standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY: deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE, rects: [...portRects, ...(locationRect ? [[locationRect.xMin, locationRect.yMin, locationRect.xMax + 1, locationRect.yMax + 1]] : [])], held: portShore?.clear ?? null });
     if (hamlets?.lanes) renderer.writeTilemapTexture?.(tilemapTex, tilemapBytes, TERRAIN_TILE_DIM);
     if (hamlets?.clear) { const own = portShore?.clear; portShore = { ...portShore, clear: (x, z) => !!own?.(x, z) || hamlets.clear(x, z) }; }
 

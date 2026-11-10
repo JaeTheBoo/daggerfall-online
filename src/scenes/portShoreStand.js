@@ -136,7 +136,7 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
     ...moved.filter((site) => site.kind === 'shipyard').map(waysRect),
     ...(plaza ? [[plaza.at[0] - plaza.r, plaza.at[1] - plaza.r, plaza.at[0] + plaza.r, plaza.at[1] + plaza.r]] : []),
   ];
-  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects, keepPart(toward));
+  if (file) registerPortKeep((dfLocation.mapTableData?.mapId ?? 0) >>> 0, keepRects);
   // each place's ground, its trees kept off, stamped into the lines; a lane from each port place's gate to the town's roads
   const margin = PORT_LANE.margin,
     feet = [
@@ -191,8 +191,6 @@ export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin,
   return { sites: placed, clear, lanes, starts, ends, harbour: harbour?.sites ?? null, townward: harbour?.townward ?? null, dry, keep: file ? null : keepRects };
 }
 
-/** The harbour keep's part a stand files its places under: a hamlet's apart from its town's own shore's. */
-export const keepPart = (/** @type {?number[]} */ toward) => (toward ? 'hamlet' : 'town');
 /** The tile holding a pixel-local point, held to the pixel: a seam's point lies on its edge. */
 const clampedTile = (/** @type {number} */ localX, /** @type {number} */ localZ) =>
   Math.max(0, Math.min(DIM - 1, Math.floor(localZ / PORT_LANE.tile))) * DIM + Math.max(0, Math.min(DIM - 1, Math.floor(localX / PORT_LANE.tile)));

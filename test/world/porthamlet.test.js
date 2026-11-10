@@ -186,12 +186,25 @@ test('THE HAMLET ON THE EAST NEIGHBOUR: the city\'s yard stands on the neighbour
   registerPortKeep(9010, [], 'hamlet');
 });
 
-test('THE NEAREST SHORE STANDS: two neighbours whose shores each take the yard - the one whose yard stands nearer the town\'s blocks has the hamlet, whichever built first (mutants: the nearest unread)', () => {
-  const a = hamletAt(205, 125, 9016, { E: 90, N: 40 }, ['E', 'N', 'W', 'S']).standing,
-    b = hamletAt(205, 125, 9016, { E: 90, N: 40 }, ['S', 'W', 'N', 'E']).standing;
-  assert.equal(a.winner, 1, 'the north\'s');
+test('THE NEAREST SHORE STANDS: two neighbours whose shores each take the yard - the one whose yard stands nearer the town\'s blocks has the hamlet, whichever built first; its quarter\'s way to the town heads for its seam, square out from the north gate (mutants: the nearest unread; the seam\'s way unread)', () => {
+  const a = hamletAt(205, 125, 9016, { E: 140, N: 80 }, ['E', 'N', 'W', 'S']),
+    b = hamletAt(205, 125, 9016, { E: 140, N: 80 }, ['S', 'W', 'N', 'E']).standing;
+  assert.equal(a.standing.winner, 1, 'the north\'s');
   assert.equal(b.winner, 1);
-  assert.deepEqual(a.plan.sites.map((s) => [s.kind, s.x, s.z]), b.plan.sites.map((s) => [s.kind, s.x, s.z]), 'the same hamlet');
+  assert.deepEqual(a.standing.plan.sites.map((s) => [s.kind, s.x, s.z]), b.plan.sites.map((s) => [s.kind, s.x, s.z]), 'the same hamlet');
+  const seam = a.want.sides[1].seam,
+    plaza = a.standing.plan.harbour.find((s) => s.kind === 'well'),
+    way = a.standing.plan.townward;
+  assert.deepEqual(seam, [40 * TILE, TERRAIN_SIZE], 'the north gate\'s seam');
+  const [ux, uz] = [way[0] - plaza.x, way[1] - plaza.z],
+    [vx, vz] = [seam[0] - plaza.x, seam[1] - plaza.z];
+  assert.ok((ux * vx + uz * vz) / Math.sqrt((ux * ux + uz * uz) * (vx * vx + vz * vz)) > 0.9, `its way to the town heads for the seam: ${way} from ${[plaza.x, plaza.z]}`);
+});
+
+test('AS FAR AS THE HARBOUR REACHES: a shore farther into the neighbour than the town\'s own shore search reads, within the harbour\'s reach of its blocks, takes the yard (mutants: the hamlet read at the shore\'s reach)', () => {
+  const { standing } = hamletAt(206, 126, 9017, { E: 300 });
+  assert.equal(standing.winner, 0);
+  assert.ok(standing.plan.far > PORT_SHORE.reach && standing.plan.far < PORT_HAMLET.reach, `${standing.plan.far} m off the blocks`);
 });
 
 test('THE PLAN JOINS ITS TOWN, AND EVERY PIXEL BUILT BEFORE WHAT IT READS IS BUILT AGAIN: the town\'s entry takes the hamlet\'s places among its port\'s and the town\'s half of the road, once; a neighbour built before the want, the hamlet\'s pixel built before the others\' plans, and a hamlet let go, each built again (mutants: the plan unjoined; the lanes stamped twice; the stale unasked; the draw unchecked; the drop undrawn)', () => {
@@ -263,4 +276,17 @@ test('ONE HAMLET ON EVERY CLIENT: the same ground stands the same places, and no
     const src = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.doesNotMatch(src, /Math\.(sin|cos|tan|atan2|pow|hypot)\(|[\w)\]]\s*\*\*\s*[\w(]/, file);
   }
+});
+
+test('THE BUILD WIRES THE HAMLET: a port town\'s build files its want from its stand\'s dry places, every pixel\'s build lays the hamlets named on it with its own camps\', grown town\'s and location\'s ground closed and keeps its trees off with its own port\'s, its entry records what it read and drew, and every publish settles them (mutants: each wire cut)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const pb = readFileSync(new URL('../../src/scenes/pixelBuild.js', import.meta.url), 'utf8');
+  assert.match(pb, /if \(portShore\) hamletWantOf\(\{ dfLocation, px, py, dry: portShore\.dry, locOrigin, tilemap, paths, samples, ground: portGround, gates: locationRect\?\.gateRoads\?\.gates \?\? null, rects: portRects \}\);/);
+  assert.match(pb, /const hamlets = farView \? null : standHamletsOn\(\{ px, py, samples, tilemap, paths, roadLine, seaY: [^,]+, rects: \[\.\.\.portRects, \.\.\.\(locationRect \? \[\[locationRect\.xMin, locationRect\.yMin, locationRect\.xMax \+ 1, locationRect\.yMax \+ 1\]\] : \[\]\)\], held: portShore\?\.clear \?\? null \}\);/);
+  assert.match(pb, /if \(hamlets\?\.lanes\) renderer\.writeTilemapTexture\?\.\(tilemapTex, tilemapBytes, TERRAIN_TILE_DIM\);/);
+  assert.match(pb, /if \(hamlets\?\.clear\) \{ const own = portShore\?\.clear; portShore = \{ \.\.\.portShore, clear: \(x, z\) => !!own\?\.\(x, z\) \|\| hamlets\.clear\(x, z\) \}; \}/);
+  assert.match(pb, /hamletTown: portShore\?\.sites \? \(dfLocation\?\.mapTableData\?\.mapId \?\? 0\) >>> 0 : null, hamletRead: hamlets\?\.read \?\? null, hamletDrawn: hamlets\?\.drawn \?\? null,/);
+  assert.match(pb, /hamletPublished\(\{ entry: built\.get\(pkey\), built, stale: \(k\) => _arenaRoadsStale\.add\(k\), write: writeLines\(renderer\) \}\);/);
+  // the hamlet's ground laid before the pixel's trees stand, which ask its clear
+  assert.ok(pb.indexOf('const hamlets = farView') < pb.indexOf('for (const f of nature) {'), 'laid before the trees');
 });

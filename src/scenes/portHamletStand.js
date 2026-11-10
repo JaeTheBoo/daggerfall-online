@@ -17,9 +17,9 @@ import { registerPortKeep } from '../systems/naval/harbourKeep.js';
 export const HAMLETS_KEPT = 64;
 /** Each want, by its town's map id. @type {Map<number, any>} */
 const _wants = new Map();
-/** Each neighbour's plan, by `mapId|side`: `{ sig, sites, harbour, ends, keep, far }` - the want's sig it was made for,
- *  the places its shore took, its quarter, its lanes' ends, its keep's rects and its yard's distance from the town's
- *  blocks (Infinity where it took none). @type {Map<string, any>} */
+/** Each neighbour's plan, by `mapId|side`: `{ sig, sites, harbour, ends, townward, keep, far }` - the want's sig it was
+ *  made for, the places its shore took, its quarter, its lanes' ends, where its plaza's lane begins, its keep's rects and
+ *  its yard's distance from the town's blocks (Infinity where it took none). @type {Map<string, any>} */
 const _plans = new Map();
 /** A want let go (its town's own shore took its yard again), by its town's map id: each neighbour and what it read. */
 const _dropped = new Map();
@@ -114,11 +114,11 @@ export function hamletOf(/** @type {number} */ mapId) {
 /**
  * THE HAMLET'S HALF, at the build of pixel (px, py): each want with a neighbour here laid on this pixel's ground by
  * standPortsOnShore in the town's frame, its lanes to the seam (`rects` its camps', grown town's and own location's, in
- * tiles) - each plan filed, and drawn only where it stands. Answers `{ clear(x, z), lanes, read, drawn }` (a point a
- * standing hamlet keeps clear of trees, its stretches stamped, the wants read and drawn), or null for none here.
- * @param {{ px: number, py: number, samples: any, tilemap: Uint8Array, paths: ?Uint8Array, roadLine: ?Uint32Array, seaY: number, rects?: number[][] }} o
+ * tiles; `held(x, z)` its own port's ground) - each plan filed, drawn only where it stands. Answers `{ clear(x, z), lanes,
+ * read, drawn }` (a point a standing hamlet keeps clear of trees, its stretches stamped, the wants read and drawn).
+ * @param {{ px: number, py: number, samples: any, tilemap: Uint8Array, paths: ?Uint8Array, roadLine: ?Uint32Array, seaY: number, rects?: number[][], held?: ?((x: number, z: number) => boolean) }} o
  */
-export function standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY, rects = [] }) {
+export function standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY, rects = [], held = null }) {
   const named = hamletWantsOn(px, py);
   if (!named.length) return null;
   const clears = [],
@@ -127,14 +127,17 @@ export function standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY
   let lanes = 0;
   for (const [want, k] of named) {
     const side = want.sides[k],
-      before = roadLine ? roadLine.slice() : null;
-    const out = standPortsOnShore({ sites: want.sites, ground: null, dfLocation: want.town, locOrigin: hamletOrigin(want.origin, side.side), samples, tilemap, paths, roadLine, seaY, rects, keep: null, pinned: false, toward: side.seam, file: false });
+      before = roadLine ? roadLine.slice() : null,
+      origin = hamletOrigin(want.origin, side.side);
+    // this pixel's own port's ground kept, read in the town's frame carried here
+    const keep = held ? (/** @type {number} */ x, /** @type {number} */ z) => held(origin[0] + x, origin[2] + z) : null;
+    const out = standPortsOnShore({ sites: want.sites, ground: null, dfLocation: want.town, locOrigin: origin, samples, tilemap, paths, roadLine, seaY, rects, keep, pinned: false, toward: side.seam, file: false });
     const sites = out.sites.filter((/** @type {any} */ site) => site.shore),
       yard = sites.find((/** @type {any} */ site) => site.kind === 'shipyard'),
       grid = want.town.exterior.exteriorData,
       block = NAV_CELL * NAV_CELLS_PER_BLOCK;
     _plans.delete(`${want.mapId}|${k}`);
-    _plans.set(`${want.mapId}|${k}`, { sig: want.sig, sites, harbour: out.harbour ?? null, ends: out.ends ?? [], keep: out.keep ?? [], far: yard ? rectGap(yard.shore.rect, [0, 0, grid.width * block, grid.height * block]) : Infinity });
+    _plans.set(`${want.mapId}|${k}`, { sig: want.sig, sites, harbour: out.harbour ?? null, ends: out.ends ?? [], townward: out.townward ?? null, keep: out.keep ?? [], far: yard ? rectGap(yard.shore.rect, [0, 0, grid.width * block, grid.height * block]) : Infinity });
     keepFew(_plans);
     read.push(readKey(want, k));
     if (hamletWinner(hamletPlansOf(want)) === k) {
