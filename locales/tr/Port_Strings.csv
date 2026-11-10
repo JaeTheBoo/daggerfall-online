@@ -23,6 +23,7 @@ account.card.blurb.discord,"Discord'u aç ve orada onayla. Sonra geri dön: bu k
 account.card.blurb.password,"Diğer tüm cihazlarda oturum kapatılacak."
 account.card.blurb.recover,"Bu işlem, bu cihaz da dahil tüm cihazlarda oturumu kapatır."
 account.card.characters,"Karakterler"
+account.card.discordTick,"İlk kez mi buradasın? İki kutuyu da işaretle, sonra Discord ile giriş yap."
 account.card.duels,"Düellolar"
 account.card.duelsWon,"Kazanılan düellolar: {percent}%"
 account.card.gates,"Kapatılan gedikler"

@@ -2,6 +2,7 @@ Key,Value
 account.card.act.discord,"Увійти через Discord"
 account.card.act.discordOpen,"Відкрити Discord"
 account.card.blurb.discord,"Відкрийте Discord і підтвердьте там. Потім поверніться: ця картка виконає вхід сама."
+account.card.discordTick,"Уперше тут? Позначте обидва прапорці, потім увійдіть через Discord."
 account.card.voyages,"Здійснено рейсів"
 account.refusal.badText,"Напишіть щось, щоб надіслати."
 account.refusal.badTown,"Це місто не вдалося прочитати."

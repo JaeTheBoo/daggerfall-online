@@ -33,6 +33,7 @@ account.card.blurb.password,"На всех остальных устройств
 account.card.blurb.recover,"Это выполнит выход на всех устройствах, включая это."
 account.card.characters,"Персонажи"
 account.card.codesLeft,"{n, plural, one {Остался #} few {Осталось #} many {Осталось #} other {Осталось #}}"
+account.card.discordTick,"Впервые здесь? Отметьте оба флажка, затем войдите через Discord."
 account.card.dragons,"Убито драконов"
 account.card.duels,"Дуэли"
 account.card.duelsWon,"{percent}% дуэлей выиграно"

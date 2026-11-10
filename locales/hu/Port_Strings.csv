@@ -23,6 +23,7 @@ account.card.blurb.discord,"Nyisd meg a Discordot, és ott hagyd jóvá. Aztán 
 account.card.blurb.password,"Minden más eszközön ki leszel jelentkeztetve."
 account.card.blurb.recover,"Ez minden eszközön kijelentkeztet, ezen is."
 account.card.characters,"Karakterek"
+account.card.discordTick,"Először jársz itt? Jelöld be mindkét négyzetet, aztán jelentkezz be Discorddal."
 account.card.duels,"Párbajok"
 account.card.duelsWon,"Megnyert párbajok: {percent}%"
 account.card.gates,"Bezárt hasadékok"

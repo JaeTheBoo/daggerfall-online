@@ -117,6 +117,8 @@ export const STAGES = Object.freeze([
   'codes', // RECOVERY-SET: a new set of recovery codes, behind the password
 ]);
 
+/** Kept on a device once it has signed in through Discord: its player has an account, and ticks nothing again. */
+export const DISCORD_KNOWN_KEY = 'dagger.account.discord';
 /** How often the card asks whether Discord has answered, and how long it keeps asking, ms. */
 export const DISCORD_POLL_MS = 2_000;
 export const DISCORD_WAIT_MS = 600_000;
@@ -339,7 +341,14 @@ export function AccountFlow({
     discord: { on: false, only: false },
     /** Discord's link, up while its answer is waited for */
     discordLink: /** @type {string|null} */ (null),
+    /** this device has not signed in through Discord before: where Discord is the only way in, its boxes come first */
+    discordFirst: true,
   };
+  try {
+    self.discordFirst = /** @type {any} */ (storage)?.getItem?.(DISCORD_KNOWN_KEY) !== '1';
+  } catch {
+    self.discordFirst = true;
+  }
 
   const changed = () => {
     onChange();
@@ -471,12 +480,18 @@ export function AccountFlow({
       if (!r || (r.ok && r.data?.pending) || (!r.ok && ['offline', 'server', 'rate'].includes(r.error))) continue;
       if (r.ok && typeof r.data?.secret === 'string') {
         keepSession(storage, r.data);
+        try {
+          /** @type {any} */ (storage)?.setItem?.(DISCORD_KNOWN_KEY, '1');
+        } catch {
+          /* a device that keeps nothing is asked for its ticks again */
+        }
+        self.discordFirst = false;
         self.discordLink = null;
         await self.start();
         return;
       }
       if (r.error === 'discord-terms') {
-        go('discordNew', { note: accountRefusalText('discord-terms') });
+        go('discordNew', { error: accountRefusalText('discord-terms') });
         return;
       }
       go('out', { error: accountRefusalText(r.ok ? 'server' : r.error) });
@@ -485,15 +500,21 @@ export function AccountFlow({
     if (waiting()) go('out', { error: accountRefusalText('discord-state') });
   }
 
-  /** The card's Discord button: one press is one sign-in begun. */
+  /**
+   * The card's Discord button: one press is one sign-in begun. Where Discord is the only way in, a device that has
+   * not signed in before ticks its boxes first, so a new account is made in one visit to Discord.
+   */
   self.discordSignIn = async () => {
     if (self.busy) return false;
+    const first = self.discord.only && self.discordFirst;
+    const bad = first ? localRefusal([], AGREEMENTS.discordNew) : null;
+    if (bad) return refuse(bad);
     self.busy = true;
     self.error = '';
     self.note = '';
     changed();
     try {
-      return await beginDiscord(null);
+      return await beginDiscord(first ? ACCEPTED : null);
     } catch {
       return refuse(accountRefusalText('offline'));
     } finally {

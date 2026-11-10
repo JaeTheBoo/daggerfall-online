@@ -2,6 +2,7 @@ Key,Value
 account.card.act.discord,"Đăng nhập bằng Discord"
 account.card.act.discordOpen,"Mở Discord"
 account.card.blurb.discord,"Mở Discord và đồng ý ở đó. Sau đó quay lại: thẻ này sẽ tự đăng nhập cho bạn."
+account.card.discordTick,"Lần đầu đến đây? Đánh dấu cả hai ô, rồi đăng nhập bằng Discord."
 account.card.voyages,"Chuyến hành trình đã đi"
 account.refusal.badText,"Hãy viết gì đó để gửi."
 account.refusal.badTown,"Không thể đọc thị trấn đó."

@@ -263,20 +263,19 @@ test("the game's card: one press, Discord's link, and the card signs itself in o
   assert.equal(flow.stage, 'out', 'the card is up before the service is asked anything');
   flow.learnWays();
   await until(() => flow.discord.only);
+  assert.equal(flow.discordFirst, true);
+  assert.equal(await flow.discordSignIn(), false, 'a device new to Discord sign-in ticks its boxes before anything is asked');
+  assert.match(flow.error, /Terms of Service/);
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_logins').get().n, 0);
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
   assert.equal(await flow.discordSignIn(), true);
   assert.equal(flow.stage, 'discord');
   assert.ok(flow.discordLink.startsWith(`${DISCORD_AUTHORIZE}?`));
   await followed('eve');
   ask();
-  await until(() => flow.stage !== 'discord');
-  assert.equal(flow.stage, 'discordNew', 'a Discord account new here is asked for its ticks');
-  assert.equal(await flow.submit(), false, 'and makes nothing without them');
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
-  assert.equal(await flow.submit(), true);
-  await followed('eve');
-  ask();
   await until(() => flow.stage === 'in');
+  assert.equal(flow.discordFirst, false, 'and is in after one visit to Discord, known from then on');
   assert.deepEqual([flow.account.handle, flow.account.kind, flow.account.recoveryLeft], ['Eve', 'linked', null]);
   assert.equal(typeof storedSession(storage)?.secret, 'string');
 
@@ -307,6 +306,32 @@ test("the beta's config names Discord as its only way in once an application is 
   assert.equal(vars.DISCORD_LOGIN_REDIRECT, BETA_DISCORD_REDIRECT);
   const cfg = discordLoginOf(vars);
   assert.deepEqual([cfg?.only, cfg?.ready, cfg?.roles], [true, true, [QA, STAFF]]);
+});
+
+test("a device Discord sign-in knows, for a Discord account the realm does not: the card asks for the ticks, then makes it", async () => {
+  const S = await standService(ON);
+  discord.people.ned = { id: '800000000000000011', username: 'ned', name: 'Ned', roles: [QA] };
+  const { flow, storage, until, followed, ask } = cardOn(S);
+  storage.setItem('dagger.account.discord', '1');
+  const again = AccountFlow({ io: { fetch: (/** @type {any} */ u, /** @type {any} */ i) => S.fetch(u, i), base: 'https://accounts.invalid' }, storage });
+  assert.equal(again.discordFirst, false);
+  flow.discordFirst = false;
+  flow.learnWays();
+  await until(() => flow.discord.only);
+  assert.equal(await flow.discordSignIn(), true, 'no ticks are asked of a device that has signed in before');
+  await followed('ned');
+  ask();
+  await until(() => flow.stage !== 'discord');
+  assert.equal(flow.stage, 'discordNew');
+  assert.match(flow.error, /new here/);
+  assert.equal(await flow.submit(), false, 'and nothing is made without them');
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  assert.equal(await flow.submit(), true);
+  await followed('ned');
+  ask();
+  await until(() => flow.stage === 'in');
+  assert.equal(flow.account.handle, 'Ned');
 });
 
 test('a Discord name becomes a username the game takes, or Tester', () => {

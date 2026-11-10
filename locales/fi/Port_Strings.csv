@@ -23,6 +23,7 @@ account.card.blurb.discord,"Avaa Discord ja hyväksy siellä. Palaa sitten takai
 account.card.blurb.password,"Kaikki muut laitteet kirjataan ulos."
 account.card.blurb.recover,"Tämä kirjaa ulos kaikki laitteet, myös tämän."
 account.card.characters,"Hahmot"
+account.card.discordTick,"Ensimmäistä kertaa täällä? Rastita molemmat ruudut ja kirjaudu sitten Discordilla."
 account.card.duels,"Kaksintaistelut"
 account.card.duelsWon,"{percent} % kaksintaisteluista voitettu"
 account.card.gates,"Suljetut repeämät"

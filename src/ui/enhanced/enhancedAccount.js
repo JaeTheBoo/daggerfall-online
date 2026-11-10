@@ -352,6 +352,12 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     return b;
   }
 
+  /** A button that leads to Discord wears Discord's mark, in the button's own colour (the style sheet draws it). */
+  const discordAct = (/** @type {any} */ b) => {
+    b.className += ' discord';
+    return b;
+  };
+
   /**
    * PROFILE-SLOTS (2026-10-28, the owner: "Overhaul the profile page and selection options to have a detailed character
    * slot section") - THE CHARACTER: its stage between its slots, every slot's picker under it (ui/characterSlots.js).
@@ -680,7 +686,11 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     for (const key of FIELDS[stage] ?? []) root.append(field(key));
 
     // ── TERMS1: THE BOXES, under the fields and over the button ──────
-    for (const key of AGREEMENTS[stage] ?? []) root.append(agreement(key));
+    // where Discord is the only way in, a device new to it ticks its boxes on the first card, beside the button
+    const discordFirst = stage === 'out' && !!flow.discord?.only && !!flow.discordFirst;
+    const boxes = discordFirst ? AGREEMENTS.discordNew : (AGREEMENTS[stage] ?? []);
+    if (discordFirst || stage === 'discordNew') root.append(el('p', 'meta accthint', t('account.card.discordTick', 'First time here? Tick both boxes, then sign in with Discord.')));
+    for (const key of boxes) root.append(agreement(key));
 
     // ── WHAT WENT WRONG, OR WHAT WENT RIGHT ─────────────────────────
     // Two lines rather than one with a colour swap: a refusal and a
@@ -695,15 +705,15 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     const busy = flow.busy;
     if (stage === 'out' && flow.discord?.only) {
       // a realm Discord alone opens offers nothing else
-      acts.append(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: true, disabled: busy, key: 'discord' }));
+      acts.append(discordAct(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: true, disabled: busy, key: 'discord' })));
     } else if (stage === 'out') {
       acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: busy, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
       acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
-      if (flow.discord?.on) acts.append(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { disabled: busy, key: 'discord' }));
+      if (flow.discord?.on) acts.append(discordAct(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { disabled: busy, key: 'discord' })));
     } else if (stage === 'discord') {
       // the link is in hand, so the press itself opens it: a new tab on the web, the system browser from the desktop app
       const link = typeof flow.discordLink === 'string' && flow.discordLink.startsWith('https://discord.com/') ? flow.discordLink : null;
-      acts.append(act(t('account.card.act.discordOpen', 'Open Discord'), () => globalThis.open?.(link, '_blank', 'noopener'), { primary: true, disabled: !link, key: 'discord-open' }));
+      acts.append(discordAct(act(t('account.card.act.discordOpen', 'Open Discord'), () => globalThis.open?.(link, '_blank', 'noopener'), { primary: true, disabled: !link, key: 'discord-open' })));
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go('out'), { key: 'back' }));
     } else if (stage === 'in') {
       if (flow.account?.handle) {
@@ -728,7 +738,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       // nothing to press yet
     } else {
       const spec = STAGE_ACTS[stage];
-      acts.append(act(busy ? t('account.card.act.working', 'Working…') : spec.submit, () => flow.submit(), { primary: true, disabled: busy, key: 'submit' }));
+      const submit = act(busy ? t('account.card.act.working', 'Working…') : spec.submit, () => flow.submit(), { primary: true, disabled: busy, key: 'submit' });
+      acts.append(stage === 'discordNew' ? discordAct(submit) : submit);
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(spec.back), { disabled: busy, key: 'back' }));
       if (stage === 'login') {
         acts.append(act(t('account.card.act.lostPassword', 'Lost your password?'), () => flow.go('recover'), { disabled: busy, key: 'recover' }));

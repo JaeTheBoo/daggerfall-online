@@ -33,6 +33,7 @@ account.card.blurb.password,"Всички други устройства ще �
 account.card.blurb.recover,"Това отписва всички устройства, включително това."
 account.card.characters,"Персонажи"
 account.card.codesLeft,"{n, plural, one {Остава #} other {Остават #}}"
+account.card.discordTick,"За първи път ли сте тук? Отметнете двете полета, после влезте с Discord."
 account.card.dragons,"Убити дракони"
 account.card.duels,"Дуели"
 account.card.duelsWon,"{percent}% спечелени дуели"

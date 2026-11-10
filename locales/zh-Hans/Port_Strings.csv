@@ -2,6 +2,7 @@ Key,Value
 account.card.act.discord,"使用 Discord 登录"
 account.card.act.discordOpen,"打开 Discord"
 account.card.blurb.discord,"打开 Discord 并在那里同意。然后回到这里：这张卡片会自动为你登录。"
+account.card.discordTick,"第一次来？请勾选两个方框，然后使用 Discord 登录。"
 account.card.voyages,"已完成的航程"
 account.refusal.badText,"请写点内容再发送。"
 account.refusal.badTown,"无法读取该城镇。"

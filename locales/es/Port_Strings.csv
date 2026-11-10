@@ -33,6 +33,7 @@ account.card.blurb.password,"Se cerrará la sesión en todos los demás disposit
 account.card.blurb.recover,"Esto cierra la sesión en todos los dispositivos, incluido este."
 account.card.characters,"Personajes"
 account.card.codesLeft,"{n, plural, one {Queda #} other {Quedan #}}"
+account.card.discordTick,"¿Primera vez aquí? Marca las dos casillas y luego inicia sesión con Discord."
 account.card.dragons,"Dragones abatidos"
 account.card.duels,"Duelos"
 account.card.duelsWon,"{percent}% de duelos ganados"
