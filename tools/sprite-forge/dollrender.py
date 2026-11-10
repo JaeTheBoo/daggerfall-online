@@ -162,7 +162,7 @@ def render_one(fit, kind, metal, samples, flip=None):
     s, pixel = place(obs, fit, fit.get('flip', False) if flip is None else flip)
     w, h = fit['size']
     _stage(w, h, s, samples)
-    tmp = os.path.join(os.environ.get('TMPDIR', '/tmp'), '.dollweapon.png')
+    tmp = os.path.join(os.environ.get('TMPDIR', '/tmp'), f'.dollweapon-{os.getpid()}.png')   # each process its own
     bpy.context.scene.render.filepath = tmp
     bpy.ops.render.render(write_still=True)
     pic = np.array(Image.open(tmp).convert('RGBA'))
