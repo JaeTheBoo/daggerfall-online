@@ -1189,7 +1189,7 @@ animation's cell is set by its first run, so that run holds the widest layers: t
 which set its cells; `--set armour --anims play_lute --layers gauntlets_iron` draws a set's gauntlets in it.
 `--set wardrobe` renders the garments' layers and `--set armour --materials Iron,Daedric` the armour sets', each in the
 cells the classic layers set. `--set beast` renders the Khajiit's and the Argonian's bodies, bare-headed and helmed,
-each also shod, and their faces under a helm and a hood, about an hour and a quarter a body. The layers
+each also shod, and their faces under a helm and a hood, about an hour a body. The layers
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length, and
 the death and the fall with room under the ground (`BELOW`). Every run lists what it drew in `fitted/<body>.json`.
 
