@@ -90,7 +90,9 @@ BODIES = {
 # src/characters/enemy/classKits.js by classLooks.mjs), with the dye each layer takes, and the weapon its records swing
 CLASS_LOOKS = json.load(open(os.path.join(SPECS, 'class-looks.json')))
 WEAPON_OF = {399: 'axe', 488: 'axe', 487: 'axe', 486: 'staff', 485: 'staff'}   # every other class swings a sword
-LOOKS_OF = {int(a): (v['body'], v['gear'], WEAPON_OF.get(int(a), 'sword'), v['dyes']) for a, v in CLASS_LOOKS.items()}
+# by archive: (its body, its gear, the weapon its records swing, none for a person of the town, its dyes, its race)
+LOOKS_OF = {int(a): (v['body'], v['gear'], None if 'race' in v else WEAPON_OF.get(int(a), 'sword'), v['dyes'],
+                     v.get('race')) for a, v in CLASS_LOOKS.items()}
 # The class archives the forge has fitted no spec to, each playing a fitted archive's records, which lie as its own do
 # frame for frame (TEXTURE.476's are 482's): that archive, the mage whose spell its records 20-24 play where the class
 # casts (enemyBasics.js `hasSpellAnimation`), and the archive whose bow its records 25-29 play
@@ -103,8 +105,9 @@ OWN_FRAMES = {477: {8: 7}, 475: dict.fromkeys(range(20, 25), 4), 489: dict.fromk
 
 def class_records(archive):
     """A class archive's records: its own spec's, or those it stands in for (`STAND_IN`), each at its own length."""
-    def spec(a):
-        return json.load(open(os.path.join(SPECS, f'{a}.json')))['records']
+    def spec(a):   # a person of the town's from its own archive (peopleSpecs.mjs), a class's fitted
+        own = os.path.join(SPECS, 'people', f'{a}.json')
+        return json.load(open(own if os.path.exists(own) else os.path.join(SPECS, f'{a}.json')))['records']
     if archive not in STAND_IN:
         return spec(archive)
     base, spell, bow = STAND_IN[archive]
@@ -990,7 +993,7 @@ def class_looks(body, drawn):
     not yet drawn in every move the look plays (`drawn`, the body's layers by animation) is left off until it is, so
     the game never falls back to Daggerfall's own sprite for want of a strip."""
     out = {}
-    for archive, (b, gear, weapon, dyes) in LOOKS_OF.items():
+    for archive, (b, gear, weapon, dyes, race) in LOOKS_OF.items():
         if b != body:
             continue
         records = []
@@ -1004,7 +1007,7 @@ def class_looks(body, drawn):
         dyes = {k: v for k, v in dyes.items() if k in worn}
         out[str(archive)] = {
             'body': b, 'gear': worn + (['spark'] if weapon == 'staff' else []), 'weapon': weapon,
-            **({'dyes': dyes} if dyes else {}), 'records': records,
+            **({'race': race} if race else {}), **({'dyes': dyes} if dyes else {}), 'records': records,
             'own': [{'anim': a, 'view': v, 'frames': n} for a, n in poses.OWN.items() for v in range(5)]}
     return out
 

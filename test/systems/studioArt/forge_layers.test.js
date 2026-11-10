@@ -27,6 +27,7 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import { forgeLayerFile, layerPath, layersOf, layerCellOf, composeFrame, forgeLookEntries, dyeRamp, LAYER_DIR, PART, ordersMeet } from '../../../src/systems/studioArt/forgeLayers.js';
 import { DYE_COLORS, DYE_TARGETS, getDyeColorTable } from '../../../src/characters/dyes.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
+import { TOWNSFOLK_ARCHIVES } from '../../../src/characters/mobile/townsfolkKits.js';
 import { FORGE_MOVES_ARCHIVE, FORGE_MOVES_SCALE, hasForgeMove } from '../../../src/systems/studioArt/forgeMoves.js';
 import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
 import { setValue } from '../../../src/systems/settings/settings.js';
@@ -64,7 +65,7 @@ const STRIPS = {
 test('FL1: every look stacks layers its body draws in each animation it plays, and its records are its class archive\'s own', () => {
   // every class foe's archive, either sex (enemyBasics.js); one with no spec of its own plays a fitted one's records,
   // checked against its archive in class_looks.test.js
-  const archives = new Set();
+  const archives = new Set(TOWNSFOLK_ARCHIVES.map(String));   // and every person of the town's (mobilePerson.js)
   for (let id = 128; id <= 146; id++) for (const k of ['maleTexture', 'femaleTexture']) archives.add(String(ENEMY_BASICS[id][k]));
   assert.deepEqual(Object.keys(LOOKS.looks).sort(), [...archives].sort());
   const STAFF = { walk: 'walk_staff', idle: 'idle_staff', hurt: 'hurt_staff', attack: 'attack_staff' };   // the mage's
@@ -92,7 +93,8 @@ test('FL1: every look stacks layers its body draws in each animation it plays, a
       assert.ok(body.anims[anim], `${num}: ${anim} drawn`);
       const layers = layersOf(look, anim);
       const gear = look.gear.filter((g) => g !== 'spark' || anim === 'spell');   // the spell's light, in the spell alone
-      assert.deepEqual(layers, ['body', ...gear, anim === 'bow' ? 'bow' : look.weapon], `${num} ${anim}: every layer drawn`);
+      const held = anim === 'bow' ? ['bow'] : look.weapon ? [look.weapon] : [];   // a person of the town holds nothing
+      assert.deepEqual(layers, [look.race && LOOKS.bodies[look.body].layers[`body_${look.race}`] ? `body_${look.race}` : 'body', ...gear, ...held], `${num} ${anim}: every layer drawn`);
     }
   }
 });

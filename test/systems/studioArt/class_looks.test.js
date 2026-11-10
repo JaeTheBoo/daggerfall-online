@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { CLASS_ARCHIVES } from '../../../src/characters/enemy/classKits.js';
+import { TOWNSFOLK, TOWNSFOLK_ARCHIVES } from '../../../src/characters/mobile/townsfolkKits.js';
 import { TextureFile, texName } from '../../../src/formats/textureFile.js';
 import { classLooks } from '../../../tools/sprite-forge/classLooks.mjs';
 
@@ -11,15 +12,15 @@ const ROOT = new URL('../../../', import.meta.url);
 const LOOKS = JSON.parse(readFileSync(new URL('src/systems/studioArt/forgeLooks.json', ROOT), 'utf8'));
 const ARENA2 = process.env.ARENA2_PATH;
 const archives = () => {
-  const out = new Set();
+  const out = new Set(TOWNSFOLK_ARCHIVES);
   for (let id = 128; id <= 146; id++) for (const k of ['maleTexture', 'femaleTexture']) out.add(ENEMY_BASICS[id][k]);
   return [...out].sort();
 };
 
-test('class looks: every class foe\'s archive, either sex, has a forged look and an outfit of its own', () => {
+test('class looks: every class foe\'s archive, either sex, and every townsfolk archive has a forged look and an outfit of its own', () => {
   for (const archive of archives()) {
     assert.ok(LOOKS.looks[archive], `${archive} has a look: no class foe draws Daggerfall's sprite`);
-    assert.ok(CLASS_ARCHIVES[archive], `${archive} names the class it is drawn as`);
+    assert.ok(CLASS_ARCHIVES[archive] || TOWNSFOLK[archive], `${archive} names the class or the person it is drawn as`);
   }
 });
 

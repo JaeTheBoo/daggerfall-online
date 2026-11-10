@@ -1,16 +1,18 @@
 // Each class archive's own look, as the forge's layers (layers.py `LOOKS_OF` reads it): the class's kit over its armour
-// (src/characters/enemy/classKits.js `CLASS_ARCHIVES`), worn as a dressed character's is (forgeWardrobe.js `wornLook`),
-// so a class look and a dressed one are made one way.
+// (src/characters/enemy/classKits.js `CLASS_ARCHIVES`), and each townsfolk archive's clothes and race
+// (src/characters/mobile/townsfolkKits.js `TOWNSFOLK`), worn as a dressed character's is (forgeWardrobe.js `wornLook`),
+// so every look is made one way.
 //   node tools/sprite-forge/classLooks.mjs            writes tools/sprite-forge/specs/class-looks.json
 //   node tools/sprite-forge/classLooks.mjs --check    fails where the file is not what the table makes
 import { readFileSync, writeFileSync } from 'node:fs';
 import { CLASS_ARCHIVES, classArchiveSlots } from '../../src/characters/enemy/classKits.js';
 import { wornLook } from '../../src/systems/studioArt/forgeWardrobe.js';
+import { TOWNSFOLK, townsfolkSlots } from '../../src/characters/mobile/townsfolkKits.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const OUT = new URL('tools/sprite-forge/specs/class-looks.json', ROOT);
 
-/** Every class archive's look: its body, gear and dyes. */
+/** Every class and townsfolk archive's look: its body, gear and dyes (and a person's race). */
 export function classLooks() {
   const looks = JSON.parse(readFileSync(new URL('src/systems/studioArt/forgeLooks.json', ROOT), 'utf8'));
   /** @type {Record<string, any>} */
@@ -18,6 +20,10 @@ export function classLooks() {
   for (const [archive, own] of Object.entries(CLASS_ARCHIVES)) {
     const { gear, dyes } = wornLook(classArchiveSlots(Number(archive)), looks.bodies[own.body].layers);
     out[archive] = { body: own.body, type: own.type, gear, dyes };
+  }
+  for (const [archive, own] of Object.entries(TOWNSFOLK)) {   // a person of the town, unarmed
+    const { gear, dyes } = wornLook(townsfolkSlots(Number(archive)), looks.bodies[own.body].layers);
+    out[archive] = { body: own.body, race: own.race, gear, dyes };
   }
   return out;
 }

@@ -341,6 +341,11 @@ plays the records of one whose own lie as its do, frame for frame (`layers.py` `
 482's, and the women's play 481's. A caster's records 20 to 24 play the spell, as the mage's do, and a thirty-record
 archive's 25 to 29 the bow. `layers.py --index` writes the looks without rendering.
 
+Each townsfolk archive (`mobilePerson.js` `PERSON_TEXTURES`: a race, a sex and four outfits) has a forged look too: its
+race's skin and the wardrobe's own clothes (`characters/mobile/townsfolkKits.js` `TOWNSFOLK`). Redguards dress light,
+Nords warm and dark, Bretons in the Bay's colours. Its records are read off its own archive (`peopleSpecs.mjs`,
+`specs/people/`): the walk in five views, and the idle, its two frames the forge's one. A person holds nothing.
+
 A dressed look (`src/systems/studioArt/forgeDressed.js`) draws the same
 body in the same records in what a character has: each armour piece in its own metal, the clothes under it dyed, its
 race's skin, and its own weapon (`heldWeaponLayer`: its metal's sword, axe or dagger, else the class one of its kind).
@@ -890,10 +895,12 @@ as the idle and the walk are, the same in every view.
   onto the bent left knee as it cuts down across the body to the left hip; through; back to the guard. The chest turns
   through 60 degrees, and the shield swings out to the left so the blade passes clear of it.
 - **Block** (1): braced on both knees, the shield thrown up before the face, the sword drawn back.
-- **Twin guard, twin march, twin slash** (1, 4, 6): a pair held as the Morrowind body holds one
-  (`src/characters/bodyMotion/carry.js` `dual`): the left hand the right's mirror, each blade down and away from its
-  side, pointing forward and down. In the slash the right cuts as the slash does while the left holds low, then the
-  left cuts: the right's cut in the mirror, the whole body with it, its weight thrown onto the other knee.
+- **Twin guard, twin march, twin slash** (1, 4, 6): a pair held high and low, the right blade forward and up, the left
+  lower with its point forward and out to the left, so neither is end on from ahead (`TWIN_GUARD`). The march carries them so, each swaying a little
+  against its own foot. The slash is a combination (`TWIN_SLASH`): the right wound back over its shoulder and thrown
+  down across to the left hip while the left winds up over its own, then the left thrown down across to the right hip
+  while the right comes back to the guard. The chest turns through each cut, the weight is thrown onto the bent left
+  knee, and the feet never change.
 
 A shield is set by where it stands: its middle, the way its face looks and its up. The left fist is solved onto a
 handle behind its middle, the forearm coming in behind it, and the shield is laid where the fist holds it, so it never
