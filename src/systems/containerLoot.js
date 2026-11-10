@@ -22,6 +22,7 @@
 
 import { onShopShelfStocked } from './roleplayRealismItems/rriKits.js';
 import { RRI_VENDOR } from './roleplayRealismItems/rriItems.js';
+import { isServerStock } from './stockLists.js';
 
 /**
  * @typedef {object} ContainerLootArgs
@@ -53,6 +54,8 @@ export function registerContainerLootHandler(name, fn) {
 /** Every subscriber over one container; one that throws is logged and the rest still run (UL1's rule). Answers the
  *  items, so a host can write `shelf.items = raiseContainerLootSpawned({ ... })`. */
 export function raiseContainerLootSpawned(/** @type {ContainerLootArgs} */ args) {
+  // a list the server stocked is whole as it came: the server ran the subscribers over it (stockLists.js)
+  if (isServerStock(args.items)) return args.items;
   for (const fn of _handlers.values()) {
     try {
       fn(args);

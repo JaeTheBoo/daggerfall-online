@@ -299,7 +299,7 @@ export async function openHomeBoot({ io, id, relay, WS = globalThis.WebSocket, l
   const known = stampIn(h.text);
   let made = false;
   return {
-    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held, waits: h.w,
+    ok: true, snap, seq: h.seq, lease: `home.${mark}`, gzip: false, origin: null, held, waits: h.w, claims: h.claims,
     ...(played.restored ? { restored: true, missed: played.missed } : {}),
     ...(played.stranded ? { stranded: true } : {}),
     /** @param {any} [o] */
@@ -931,6 +931,21 @@ export function createHomeSession({
       const f = await waitFor((/** @type {any} */ g) => g.t === 'gained' && g.q === q, HOME_ANSWER_MS, true);
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
       if (f.ok === true && Array.isArray(f.rs)) return { ok: true, rs: f.rs };
+      return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
+     * The stock of the building the page stands in, asked of the home (stockBook.js): the sources `s` and the
+     * character's gender. Answers `{ ok: true, seat, ls }`, the building the home named and a list a source, or
+     * `{ ok: false, why }` as `gain` does.
+     * @param {any[]} s @param {string} [g]
+     */
+    async roll(s, g) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'roll', q, s, ...(g ? { g } : {}) });
+      const f = await waitFor((/** @type {any} */ r) => r.t === 'rolled' && r.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      if (f.ok === true && Array.isArray(f.ls)) return { ok: true, seat: f.seat, ls: f.ls };
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     get lost() { return lost; },

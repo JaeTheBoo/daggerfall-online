@@ -335,6 +335,7 @@ import {
   ENDLESS_RATIONS_STACK,
 } from './survival/items.js'; // SURV2: the general store's provisions shelf   // REST2: and online the Campfire alone, the arc Off
 import { sharedClockOn } from './worldTick.js';
+import { stockFor, stockStale } from './stockLists.js';
 import { healingShelfCount, mintHealingPotion } from './healingSupply.js'; // POTION-COMMON: the shelf's Potions of Healing
 import { survivalOn } from './survival/switch.js'; // SURV2: the one switch
 import { conditionBasedPricesOn, conditionCostBase } from './roleplayRealismItems/rriRealism.js'; // RRI2: the CalculateCost override's condition arm
@@ -393,7 +394,7 @@ export const createStockedDate = (date) => (date?.year ?? 0) * 1000 + dayOfYear(
 
 /** PlayerActivate's own comparison (:882, :911), spelled once so the
  *  three activation arms in the host cannot drift apart. */
-export const needsRestock = (container, today) => (container?.stockedDate ?? 0) < today;
+export const needsRestock = (container, today) => (container?.stockedDate ?? 0) < today || stockStale(container);
 /** UXB1-O (2026-09-25, the UX backlog: "flag objects with generated loot ... 'your character' would know which ones
  *  have open lids"): this character has looked at THIS stock - opened (`openedOn`, stamped with the stock's own day
  *  when the window opens) and neither rolled again since nor due to be. The day's restock closes the lid again, as it
@@ -469,6 +470,9 @@ export function stockShopShelf(
   playerEntity = {},
   { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0 } = {},
 ) {
+  // on a realm page a building's shelf is the server's (stockLists.js): the page rolls only on dice a caller hands it
+  const stocked = rolls === Math.random ? stockFor({ k: 'shelf', i: shelfIndex }) : null;
+  if (stocked) return stocked;
   const items = [];
   // DaggerfallUnityItem.ItemName is the TEMPLATE's name for every
   // plain item; AUDIT 18: the shelf minted rows with none, so the

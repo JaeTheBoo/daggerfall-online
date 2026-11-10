@@ -273,12 +273,20 @@ export async function packRead() {
       w.asked.delete(obj);
     } else if (a.no) {
       // refused: the piece comes back out of the list it stands in
+      let gone = 0;
       for (const list of listsOf(w.entity)) {
         const at = list.indexOf(obj);
         if (at >= 0) {
           list.splice(at, 1);
-          taken++;
+          gone++;
         }
+      }
+      taken += gone;
+      // a piece bought at a counter that another took first: what the counter was paid for it comes back with it
+      const paid = obj.counterBought === true && Number.isSafeInteger(obj.counterPaid) ? obj.counterPaid : 0;
+      if (gone > 0 && paid > 0) {
+        w.entity.goldPieces = (w.entity.goldPieces ?? 0) + paid;
+        goldPlaced(paid);
       }
     }
   }

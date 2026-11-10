@@ -52,6 +52,10 @@ import { validLootList, LOOT_LIST_MAX, LOOT_NEWER_TEXT } from '../../systems/loo
 import { peerHanded } from '../../systems/peerWord.js'; // SS3: a bound piece in a room's container never lands; HACKED-GOLD: nor a letter of credit (systems/peerWord.js)
 import { clearStolen } from '../../systems/stolenGoods.js'; // STOLEN-GOODS AUDIT S3: a shelf's or a cupboard's piece is its owner's, never stolen
 import { mintSharedStamp } from '../../net/wire.js'; // AUDIT WORLD6a B7: one stamp mint at the wire, twelve digits always
+import { stockServed, stockEnter, stockMount, stockFor, stockPending, stockType } from '../../systems/stockLists.js';
+import { isShop } from '../../systems/shopStock.js';
+import { containerTextureRecord } from '../../systems/containers.js';
+import { BUILDING_TYPES } from '../buildingNames.js';
 import { createInteriorRoomLoot } from './interiorRoomLoot.js'; // OUTDOOR-LOOT: the cupboards' room law
 
 /** The room's own key for a building - the SAME spelling roomKeyFor mints for the relay room (the map id unsigned,
@@ -86,7 +90,9 @@ export function layoutRoomKey(buildingKey, layout = null) {
  *  the composition through it. `owned`: an owned house (or any ship interior - DFU does not distinguish ships, so
  *  owning one owns them all, and two players in one hull would disagree about whether the room exists) keeps NO
  *  room at all: no key, no memory, no presence room either (the host reports a 0 building key). */
-export function mintInteriorShared(locationKey, { owned = false, home = false, net = null } = {}) {
+export function mintInteriorShared(locationKey, { owned = false, home = false, net = null } = {}, building = null) {
+  // the building's stock is the server's on a realm page (stockLists.js): none for a place with no room
+  stockEnter(owned ? null : (locationKey ?? null), building);
   const bag = {
     locationKey: owned ? null : (locationKey ?? null),
     owned: !!owned,
@@ -208,6 +214,8 @@ export function applyInteriorLoot(
     // not a peer from the future); otherwise the RECORD is refused whole - a list without its day would land and
     // then restock and republish over the room (A2's secondary). And the day only ever moves FORWARD (A3): a stale
     // close from a window opened yesterday must not un-restock a shelf the new day already rolled.
+    // a shelf the server stocks is the server's word alone, never a peer's (stockLists.js)
+    if (canon.startsWith('shelf:') && stockServed()) continue;
     if (!Number.isFinite(rec.d) || rec.d < 0 || (today != null && rec.d > today + 1)) continue;
     const items = peerHanded(validLootList(rec.r)); // SS3: a shelf or a container is the room's - a bound piece in one never lands; HACKED-GOLD: nor a letter of credit, a peer's gold
     // AUDIT SETS M2: a list this build cannot read (a newer game's item) - the room HAS spoken: seen, and never claimed
@@ -317,6 +325,8 @@ function publishWhole(ctx, canon, bag, { claim = false } = {}) {
   if (!bag?.locationKey || !canon || !ctx || bag.home) return false; // HOME1: a home's cupboards are never the room's
   if (bag.unreadable?.has(canon)) return false; // AUDIT SETS M2: never over a word this build cannot read
   if (claim && bag.seen.has(canon)) return false;
+  // a shelf the server stocks is told by the server to each page that asks, never by this one
+  if (canon.startsWith('shelf:') && stockServed()) return false;
   const l = interiorLootRecords(ctx, [canon], bag.tooBig);
   if (!l.length) return false; // never opened, or too large to say - it stays this player's own
   const first = !bag.seen.has(canon);
@@ -381,6 +391,17 @@ export function interiorLootUnborn(ctx, key, bag) {
  *  where no room is (offline, a bare context): the arm writes it as it always did. */
 export function interiorLootRoll(ctx, key, items, bag, today) {
   const canon = interiorLootKeyOf(key);
+  // on a realm page a stranger's cupboard holds the server's list, never the page's roll; one not come yet holds
+  // nothing this press, and is no one's word
+  const stocked =
+    canon?.startsWith('container:') && Array.isArray(items)
+      ? stockFor({ k: 'house', i: Number(canon.split(':')[1]) })
+      : null;
+  if (stocked) {
+    items.length = 0;
+    if (stockPending(stocked)) return true;
+    for (const it of stocked) items.push(it);
+  }
   return !!(canon && canon.startsWith('container:') && bag?.room?.roll(ctx, canon, items, today));
 }
 
@@ -394,6 +415,14 @@ export function interiorLootBirth(ctx, key, bag) {
 /** The building's mount: whatever list a stranger's cupboard holds that no word of the room made - the scene cache's - is set
  *  aside (called at the mint and again after the cache has laid its lists); one the room has spoken for is composed back over it. */
 export function interiorLootAside(ctx, bag) {
+  const type = stockType();
+  // the building's lists are asked for as it is mounted, ahead of the first open
+  if (bag?.locationKey && type !== null)
+    stockMount(ctx, {
+      shop: isShop(type),
+      cupboards: !bag.home && type <= BUILDING_TYPES.Town23,
+      record: (c) => containerTextureRecord(c?.modelIdNum ?? 0),
+    });
   bag?.room?.aside(ctx);
 }
 

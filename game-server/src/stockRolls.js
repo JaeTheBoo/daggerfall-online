@@ -36,6 +36,8 @@ const neverOut = (type, s) => (it) => isEndlessStock(it) || (s.k === 'shelf' && 
  */
 export function rollStock(m) {
   const rolls = seededRolls(`stock|${m.key}`);
+  // dice of the roll's own, handed in: a shelf rolled on the page's default dice is one the page asks the server for
+  const dice = () => rolls();
   const place = actPlaceOf({ at: m.seat });
   const type = (place ? place.building?.type : null) ?? m.s.bt;
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
@@ -43,8 +45,8 @@ export function rollStock(m) {
     withDice(rolls, () => {
       const shelf = m.s.k === 'shelf';
       const made = shelf
-        ? stockShopShelf({ buildingType: type, quality: m.s.ql }, sheet, { rolls, shelfIndex: m.s.i })
-        : stockHouseContainer({ buildingType: type, record: m.s.r }, sheet, { rolls, contRand: () => Math.floor(rolls() * 0x7fff) });
+        ? stockShopShelf({ buildingType: type, quality: m.s.ql }, sheet, { rolls: dice, shelfIndex: m.s.i })
+        : stockHouseContainer({ buildingType: type, record: m.s.r }, sheet, { rolls: dice, contRand: () => Math.floor(rolls() * 0x7fff) });
       const containerType = shelf ? LOOT_CONTAINER_TYPES.ShopShelves : LOOT_CONTAINER_TYPES.HouseContainers;
       return raiseContainerLootSpawned({ containerType, items: made, buildingType: type, quality: m.s.ql, luck: STOCK_LUCK, rolls });
     }),
