@@ -377,5 +377,5 @@ test('AUDIT CHAP3 T6: a kept record missing a faction adopts the Roll\'s number 
 });
 
 test('AUDIT CHAP3 T8: the no-ground pin\'s spy sees the ground read when there is one to see', () => {
-  assert.match(src('test/net/audit_chap2.test.js'), /assert\.ok\(ground >= 1, 'the spy sees a read of the ground when one comes'\);/);
+  assert.match(src('test/net/audit_chap2.test.js'), /assert\.ok\(ground >= 1 && active >= 1, 'the spy sees a read of the ground and a count of the active accounts when one comes'\);/);
 });

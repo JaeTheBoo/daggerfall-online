@@ -65,7 +65,8 @@ test('RELAY-H1: the ping the client sends is the one the relay tells the runtime
   const halo = /h\.ws\.send\('([^']*)'\)/.exec(online);
   assert.ok(halo, 'the halo sockets are pinged');
   assert.equal(halo[1], m[1], 'the halo sockets too, as the same bytes');
-  const fallback = /if \(m\.t === 'ping'\) \{ this\._send\(ws, '([^']*)'\); return; \}/.exec(relay);
+  // the ping that reaches the object also tells a road cell the wait held back, then answers
+  const fallback = /if \(m\.t === 'ping'\) \{ tellCellDue\(this, ws, a, now\); this\._send\(ws, '([^']*)'\); return; \}/.exec(relay);
   assert.ok(fallback, 'an older runtime that delivers the ping still gets a pong from the object');
   assert.equal(fallback[1], m[2], 'and it is the same pong the runtime would have sent');
 });
