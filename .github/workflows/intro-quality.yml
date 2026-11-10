@@ -41,8 +41,8 @@ jobs:
     # refuses to install Chromium there ("does not support chromium on ubuntu26.04-x64"); the probes need its browser
     runs-on: ubuntu-24.04
     # the live probe plays the film through in real time (about 12 minutes), and the review render draws the game's
-    # city frame by frame on a software GPU, about 6 seconds a frame: 456 frames take about 47 minutes
-    timeout-minutes: 90
+    # city frame by frame on a software GPU, 6 to 10 seconds a frame by the runner: 456 frames take 47 to 77 minutes
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
