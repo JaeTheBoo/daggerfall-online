@@ -38,7 +38,8 @@ function turnOf(units) {
 }
 
 /** A building door's centre and outward normal in its model's metres, x and z (DFU's GetStaticDoors and the mesh
- *  reader's door law: each plane of a door's submesh one door, its normal cross(v0 - v2, v0 - v1)). */
+ *  reader's door law: each plane of a door's submesh one door, its first three points v0, v1, v2, its centre their first
+ *  and third's middle and its normal cross(v0 - v2, v0 - v1)). */
 function modelDoors(mesh) {
   const out = [];
   for (const sub of mesh?.subMeshes ?? []) {
@@ -47,16 +48,21 @@ function modelDoors(mesh) {
       const [first, second, third] = plane.points;
       if (!third) continue;
       // the mesh reader's frame: y down in the file, so negated; x and z as stored
-      const v0 = [first.x * GLOBAL_SCALE, -first.y * GLOBAL_SCALE, first.z * GLOBAL_SCALE],
-        v1 = [second.x * GLOBAL_SCALE, -second.y * GLOBAL_SCALE, second.z * GLOBAL_SCALE],
-        v2 = [third.x * GLOBAL_SCALE, -third.y * GLOBAL_SCALE, third.z * GLOBAL_SCALE];
-      const across = [v0[0] - v2[0], v0[1] - v2[1], v0[2] - v2[2]],
-        up = [v0[0] - v1[0], v0[1] - v1[1], v0[2] - v1[2]];
+      const corner = [first.x * GLOBAL_SCALE, -first.y * GLOBAL_SCALE, first.z * GLOBAL_SCALE],
+        side = [second.x * GLOBAL_SCALE, -second.y * GLOBAL_SCALE, second.z * GLOBAL_SCALE],
+        opposite = [third.x * GLOBAL_SCALE, -third.y * GLOBAL_SCALE, third.z * GLOBAL_SCALE];
+      const across = [corner[0] - opposite[0], corner[1] - opposite[1], corner[2] - opposite[2]],
+        up = [corner[0] - side[0], corner[1] - side[1], corner[2] - side[2]];
       const normalX = across[1] * up[2] - across[2] * up[1],
         normalZ = across[0] * up[1] - across[1] * up[0],
         length = dhypot(normalX, normalZ);
       if (!(length > 0)) continue;
-      out.push({ x: (v0[0] + v2[0]) / 2, z: (v0[2] + v2[2]) / 2, normalX: normalX / length, normalZ: normalZ / length });
+      out.push({
+        x: (corner[0] + opposite[0]) / 2,
+        z: (corner[2] + opposite[2]) / 2,
+        normalX: normalX / length,
+        normalZ: normalZ / length,
+      });
     }
   }
   return out;

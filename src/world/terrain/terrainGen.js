@@ -36,6 +36,7 @@ import { townGroundMaskBefore } from './townBlendBefore.js';   // FB1028 YARDS Y
 import { layoutNature, layoutLandProps } from './terrainNature.js';
 import { jungleLayout, jungleWhole } from './jungleNature.js';   // BANTHA1: the jungle over the pixel's own layout
 import { paintJungleTrails } from '../jungle/jungleTrails.js';   // JUNGLE-TRAILS: the jungle's own trails
+import { layTrailsIn } from '../jungle/trailsIn.js';   // and each trail on into the town its clearing stopped it at
 import { paintTownWays } from '../road/townWays.js';   // a World 2.0 town's ways worn into its ground
 import { paintRoads, smoothRoadHeights, pathCorners } from '../road/roadPainter.js';
 import { dryRoadHeights, roadCrossings } from '../road/roadDry.js';   // ROAD-DRY: the Bay's paving over the sea stands dry
@@ -264,7 +265,13 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   if (wayCells) paintTownWays(tileData, flattenAt.ways, (paths ??= new Uint8Array(tilemap.length)), 129, wayCells);   // a World 2.0 town's streets, lanes, square and fields, the squares' own blends
   // JUNGLE-TRAILS: the jungle's own trails worn into its corners before the squares run - dirt they blend, every tile
   // they touch kept as a track's is (world/jungle/jungleTrails.js); the heights never moved
+  const untrailed = jungle && hasLocation && locationRect?.wayBlocks ? (paths ? Uint8Array.from(paths) : new Uint8Array(tilemap.length)) : null;   // the paths before the trails: a trail's tiles are the rest
   if (jungle) paths = paintJungleTrails(tileData, tilemap, paths, { px, py, nine: jungle.nine, whole: jungleWhole(jungle.nine), rect: hasLocation ? locationRect : null });
+  // each trail its town's clearing stopped runs on into the town (world/jungle/trailsIn.js); the yards keep the paths without them, as without the ways in
+  if (untrailed && paths) {
+    const trailed = yardPaths ? null : Uint8Array.from(paths);
+    if (layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)) yardPaths ??= trailed;
+  }
   assignTiles(tileData, tilemap, true);
   // WOD2: World of Daggerfall's "Smooth the terrain" arms
   // (LocationLoader.cs:174-230). The mod runs on
