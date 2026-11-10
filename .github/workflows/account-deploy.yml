@@ -297,6 +297,7 @@ on:
       - "src/formats/magicDef.js"
       - "src/formats/mapsFile.js"
       - "src/formats/pakFile.js"
+      - "src/formats/pngOffset.js"
       - "src/formats/save/saveTreeFile.js"
       - "src/formats/spellsStd.js"
       - "src/formats/umRandom.js"
