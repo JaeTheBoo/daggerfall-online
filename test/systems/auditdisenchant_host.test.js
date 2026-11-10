@@ -20,7 +20,8 @@ test('a realm disenchant rollback restores only the initiating inventory after a
  const env={playerEntity,modes:{enchantHere:()=>({kind:'shop',fee:50})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,
   characterIdOf:p=>p.characterId,storedSession:()=>({id:'account-A'}),appStorage:()=>null,
   realmSession:{transact:fn=>fn({id:'record-A',lease:'lease-A',seq:1})},realmGoldAct,onlineCheckpoint:()=>checkpoints++,
-  profBook:{disenchant:()=>pending.promise,refresh:async()=>({ok:true})},deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>{}},accountRefusalText:x=>x};
+  profBook:{disenchant:()=>pending.promise,refresh:async()=>({ok:true})},deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>{}},accountRefusalText:x=>x,
+  fees:{press:()=>({home:false})},workRefusalText:r=>r?.error};   // no home: the page pays the station (stationFeeHost.js)
  const host=Function(...Object.keys(env),'host',`return (${fn})`)(...Object.values(env),env);const action=host(piece.provenance);
  await new Promise(r=>setImmediate(r));assert.equal(itemsA.length,0,'original piece reserved before request');
  playerEntity.characterId='B';playerEntity.items=itemsB;
@@ -35,7 +36,8 @@ for (const switchIdentity of [false,true]) test(`confirmed realm success ${switc
  const env={playerEntity,modes:{enchantHere:()=>({kind:'shop',fee:50})},totalGoldAmount:p=>p.gold,itemLongName:p=>p.name,
   characterIdOf:p=>p.characterId,storedSession:()=>({id:'account-A'}),appStorage:()=>null,
   realmSession:{transact:fn=>fn({id:'record-A',lease:'lease-A',seq:1})},realmGoldAct,onlineCheckpoint:()=>checkpoints++,
-  profBook:{disenchant:()=>pending.promise,refresh:async()=>({ok:true})},deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>saves++},accountRefusalText:x=>x};
+  profBook:{disenchant:()=>pending.promise,refresh:async()=>({ok:true})},deductGold:(p,n)=>p.gold-=n,saveSoon:{changed:()=>saves++},accountRefusalText:x=>x,
+  fees:{press:()=>({home:false})},workRefusalText:r=>r?.error};   // no home: the page pays the station (stationFeeHost.js)
  const host=Function(...Object.keys(env),'host',`return (${fn})`)(...Object.values(env),env);const action=host(piece.provenance);
  await new Promise(r=>setImmediate(r));if(switchIdentity){playerEntity.characterId='B';playerEntity.items=itemsB;}
  pending.resolve({ok:true,data:{essence:21,xp:315,realm:{seq:2}},...(switchIdentity?{elsewhere:true}:{})});const r=await action;

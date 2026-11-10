@@ -32,6 +32,8 @@ function host({ safe = true, target = true, failBuild = false, boat = false, own
     hccRuntimeOn: () => ({ handlePreFastTravel: () => { if (preThrows) throw new Error('pre'); events.push('pre'); }, handlePostFastTravel: () => { events.push('post'); if (postThrows) throw new Error('post'); } }),
     navalStow: no, csaRuntime: { isSailing: () => helmHeld, OnPreFastTravel: () => { helmHeld = false; events.push('pack'); }, StopSailing: () => { helmHeld = false; events.push('stop-sailing'); }, OnPostFastTravel: no },
     csaCall: (f) => f(), deductGoldPieces, deductGold, playerEntity: entity,
+    // the fare with no home (scenes/journeyFares.js): the realm takes none, so the page pays it, the inns from coin
+    journeyFares: { ask: async () => ({ paid: false }), pay: (fare, computed) => { if (fare.paid) return; deductGoldPieces(entity, computed.piecesCost ?? 0); deductGold(entity, computed.totalCost - (computed.piecesCost ?? 0)); } },
     warmAshesOn: () => false, warmAshesPreTravel: no, isOnShip: () => false, cacheExteriorScene: no,
     _teleportToPixel: async (x, y, local, opts) => {
       events.push(`build:${x}`); state.init(x, y);

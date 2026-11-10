@@ -1346,6 +1346,18 @@
    "has": "const cofferWeekNow = () => aurumWeekOf(Math.floor((sharedClockOn() ? wallMsForClassicMinutes(worldMinutes()) : Date.now()) / 1000));",
    "clock": "event",
    "why": "the coffer's UTC week, on the relay's instant, so every device fills an emptied coffer again at the Monday the service pays it again"
+  },
+  {
+   "file": "src/systems/serviceActs.js",
+   "has": "let eventClock = () => sharedClassicMinutes(Date.now());",
+   "clock": "event",
+   "why": "a service's day and minute (a coven's summoning day, a temple's holiday): the realm's, the same on the page and in the judge"
+  },
+  {
+   "file": "src/systems/serviceActs.js",
+   "has": "eventClock = typeof fn === 'function' ? fn : () => sharedClassicMinutes(Date.now());",
+   "clock": "event",
+   "why": "the same clock put back when a test's minute is cleared"
   }
  ]
 }

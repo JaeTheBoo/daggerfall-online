@@ -27,6 +27,8 @@ test('pcaao on the server: every switch of the mods a roll reads is the one the 
     for (const key of Object.keys(MOD_SETTINGS[vendor].keys)) {
       const room = onlineModSetting(vendor, key, ONLINE);
       if (room === undefined) continue;   // a key each page keeps (Roleplay Realism's residents): looks, not rolls
+      // the judge's alone: it judges every act as the online page (actVerdict.js asOnlinePage), and no blow reads it
+      if (vendor === RR_VENDOR && key === 'RefinedTraining.intensiveTraining') continue;
       assert.deepEqual(modSetting(vendor, key), room, `${vendor}.${key}`);
     }
   }
