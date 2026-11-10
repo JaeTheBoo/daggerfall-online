@@ -12,7 +12,7 @@ import { WEAPONS } from '../../src/characters/weapons.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { possessedItemLists } from '../../src/systems/item/possessedItems.js';
 import { rowsOf, saveOf, placesOf, PURSE_KIND } from '../../game-server/src/store/characterRows.js';
-import { characterTables, writeCharacter, readCharacter } from '../../game-server/src/store/characterStore.js';
+import { characterTables, writeCharacter, readCharacter, packedRest, openedRest } from '../../game-server/src/store/characterStore.js';
 import { importCharacters, sameShape } from '../../tools/importCharacters.mjs';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
@@ -105,9 +105,9 @@ test('character store: an item id is one character\'s alone, a save written agai
   assert.equal(db.prepare('SELECT place FROM character_items WHERE uid = ?').get(U(2)).place, 'pack');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM character_items WHERE char_id = ?').get('a').n, 12);
   // the caravan's room gone from the rest: what was in it is not lost
-  const rest = JSON.parse(db.prepare('SELECT rest FROM characters WHERE char_id = ?').get('a').rest);
+  const rest = openedRest(db.prepare('SELECT rest FROM characters WHERE char_id = ?').get('a').rest);
   rest.sceneCache.scenes = rest.sceneCache.scenes.filter((/** @type {any} */ s) => !s.sceneName.startsWith('Caravan'));
-  db.prepare('UPDATE characters SET rest = ? WHERE char_id = ?').run(JSON.stringify(rest), 'a');
+  db.prepare('UPDATE characters SET rest = ? WHERE char_id = ?').run(packedRest(rest), 'a');
   const stray = readCharacter(db, 'a');
   assert.deepEqual([stray.strays, stray.save.items.some((/** @type {any} */ it) => it?.uid === U(4))], [2, true]);
   assert.equal(readCharacter(db, 'nobody'), null);
