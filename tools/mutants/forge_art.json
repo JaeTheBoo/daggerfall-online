@@ -9,7 +9,7 @@
   {
     "name": "FORGE-ART-the-forge-behind-the-shipped-set",
     "file": "src/combat/fpsWeapon.js",
-    "old": "    for (let r = 0; r < cif.recordCount; r++)\n      if (forged[r].some(Boolean) || layered?.[r]?.some(Boolean)) customs[r] = attached[r];\n",
+    "old": "    for (let record = 0; record < cif.recordCount; record++)\n      if (forged[record].some(Boolean) || layered?.[record]?.some(Boolean)) customs[record] = attached[record];\n",
     "new": "",
     "tests": ["test/combat/forge_firstperson.test.js", "test/combat/forge_sway.test.js"]
   },
