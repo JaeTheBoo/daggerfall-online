@@ -74,14 +74,11 @@ const townHeld = (/** @type {{ width: number, height: number, blocked: Uint8Arra
 };
 
 /**
- * The port's places moved to the water, and what that asks of the pixel: `sites` the town ground's, `ground` what is
- * left of it, `samples`, `tilemap`, `paths` its ground, tiles and roads, `rects` a camp's or grown town's, `keep(x, z)`
- * its wall's, `pinned` a row's town; `toward` a hamlet's seam (location frame), where its lanes and its quarter's way to
- * the town run in place of the town's roads (scenes/portHamletStand.js); `file` false answers the keep's rects in place of
- * filing them. Answers `{ sites, clear, lanes, starts, ends, harbour, townward, dry, keep }`: `clear(x, z)` a point kept
- * clear, `lanes` the stretches stamped, `starts` and `ends` each lane's start, tiles and what its last is on (`road`,
- * `street`, `seam`, else `town`), `harbour` the quarter's places, `townward` where the plaza's lane begins, `dry` the
- * port's places where no shore here takes its yard (none of them stands here), `keep` the rects unfiled.
+ * The port's places moved to the water: `sites` the town ground's, `ground` what is left of it, `samples`, `tilemap`,
+ * `paths` the pixel's ground, tiles and roads, `rects` a camp's or grown town's, `keep(x, z)` its wall's, `pinned` a row's
+ * town; `toward` a hamlet's seam, its lanes' end; `file` false answers the keep's rects (`keep`) unfiled. Answers too
+ * `clear(x, z)`, `lanes` stamped, each lane's `starts` and `ends` (on a `road`, `street`, `seam`, else `town`), `harbour`
+ * the quarter's places, `townward` where the plaza's lane begins and `dry` the places where no shore takes the yard.
  * @param {ShoreStand} o
  */
 export function standPortsOnShore({ sites, ground = null, dfLocation, locOrigin, samples, tilemap, paths, roadLine, seaY, rects = [], keep = null, pinned = false, toward = null, file = true }) {

@@ -18,8 +18,22 @@ fittings.
   `src/scenes/portShoreStand.js`). A place with no water within 10 m behind it is looked for again within 180 m of the
   town's blocks: the shipyard on the shore with its back to the sea and the water within 6 m of its slipway's head, the
   lighthouse on the coast's most open point, 30 m at least from the yard. Neither stands on a road, a camp, a grown
-  town, a town wall or the town's held ground (its buildings, fields, yards and roads). A place the shore cannot take
-  stays where it was; a town with a pinned row never moves.
+  town, a town wall or the town's held ground (its buildings, fields, yards and roads). A town with a pinned row never
+  moves.
+- **Never on dry ground.** A shipyard or a lighthouse neither at the water nor taken by the shore does not stand. A
+  lighthouse goes with it; a shipyard is looked for again in a harbour hamlet, and where none takes it, the port stands
+  no yard. Its light then stands only where its own shore took it.
+- **A harbour hamlet** (`src/world/portHamlet.js`, `src/scenes/portHamletStand.js`). A town whose blocks stand within
+  180 m of an edge of its pixel lost that ground to the edge (an 8 x 8 city fills its pixel). Its dry places are looked
+  for on each neighbour sharing such an edge, within 420 m of its blocks: the harbour's own reach, where its berths may
+  lie (`HARBOUR_REACH`). Each neighbour lays them on its own ground in the town's frame by the same laws: platforms,
+  stairs, lanes, lamps, plaza, quarter and keep. Once every neighbour has filed its plan, the one whose yard stands
+  nearest the town's blocks stands. Only its pixel draws it, so every client stands the same hamlet whichever pixel
+  builds first; a pixel built before what it should have read is built again.
+- **The hamlet's road.** It leaves the town from its gate nearest that edge (a town with no wall: its street nearest the
+  edge), crosses the seam square out from there, and runs on the town's side to its road or street. On the hamlet's
+  side it runs from the plaza's rim to the seam. Its places join the town's: its directory, its Overworld marks and the
+  harbour's keep, which holds a town's own shore and its hamlet apart.
 - **The platform** (`src/world/portPlatform.js`). A moved place stands on a stone floor at the highest ground under it,
   never more than 3.6 m over the lowest, walled in sea stone down into the land on its low sides, with a coping where a
   wall stands high. The shipyard's ways run on from its back down into the sea on sleepers and piles. A lane runs from
@@ -103,18 +117,22 @@ fittings.
 - A port by its data alone is no coast: a town must bear on the open sea. A seat's members' harbour stands no shipyard,
   so every client stands the same one.
 - Tamriel: every port town on the open sea, on the Bay, past it and in the Eltheric Ocean.
+- A shipyard or a lighthouse never stands on dry ground (the owner). A port whose own shore and whose hamlet's take no
+  yard stands neither, and keeps the rest of the town.
 
 ## Daggerfall Unity
 
 Daggerfall has no ships for sale and no lighthouses; Come Sail Away sells a hull off a shop's shelf. The places, their
-move to the shore, their platforms and a harbour quarter are the port's own departure (SHIPYARDS, SHIPYARDS-FOUND, THE PIER'S DRESS).
+move to the shore, their platforms, a harbour quarter and a harbour hamlet are the port's own departure (SHIPYARDS,
+SHIPYARDS-FOUND, THE PIER'S DRESS).
 Their winter follows Daggerfall's own swap to a climate's winter set (`ClimateSwaps.ApplyClimate`).
 
 ## Code and tests
 
 - `src/systems/portPlaces.js`, `src/world/portSites.js` - which towns and where
 - `src/world/portShore.js`, `src/world/portPlatform.js`, `src/scenes/portShoreStand.js` - at the water, the platforms
-  and the lanes; `src/world/harbourQuarter.js`, `src/world/harbourModels.js` - the harbour quarter
+  and the lanes; `src/world/harbourQuarter.js`, `src/world/harbourModels.js` - the harbour quarter;
+  `src/world/portHamlet.js`, `src/scenes/portHamletStand.js` - the harbour hamlet
 - `src/systems/shipyards.js`, `src/ui/shipyardWindow.js`, `src/scenes/shipyardHost.js` - the shipmaster
 - `src/systems/crewHall.js` - the roster and signing on
 - `src/scenes/portHost.js` - the places' pool, lamp and beams
@@ -127,3 +145,4 @@ Their winter follows Daggerfall's own swap to a climate's winter set (`ClimateSw
 - `test/world/beacontower.test.js` - the beacon tower
 - `test/world/portshore.test.js` - at the water, the platforms, the lanes, the keep and the winter
 - `test/world/harbourquarter.test.js`, `test/world/harbourmodels.test.js` - the harbour quarter's plan and models
+- `test/world/porthamlet.test.js` - never on dry ground, and the harbour hamlet

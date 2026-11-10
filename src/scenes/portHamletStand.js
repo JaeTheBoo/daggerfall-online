@@ -1,17 +1,10 @@
 // @ts-check
-// A HARBOUR HAMLET AT THE PIXELS' BUILDS (world/portHamlet.js holds its map laws). A port town whose own pixel's shore
-// takes no shipyard (scenes/portShoreStand.js answers it `dry`) stands no yard there. Its pixel's build files a want
-// (`hamletWantOf`): each neighbour sharing an edge that the shore's reach of its blocks crosses into, where its road
-// crosses that seam, and the town's half of that road. Each such neighbour's build looks for the port's dry places on
-// its own ground, in the town's location frame carried across the seam (`standHamletsOn`): the same shore search,
-// platforms and harbour quarter as a town's own shore, its lanes run to the seam. Each plan is filed. Once every
-// neighbour has filed its plan, the one whose yard stands nearest the town's blocks stands (world/portHamlet.js
-// hamletWinner): only its pixel draws the hamlet's lanes and keeps its trees off, and its places, its road's half and
-// the harbour's keep of them join the town's pixel (`joinHamlet`).
-//
-// Each plan reads one pixel's own ground and the town's layout alone, so every client stands the same hamlet whichever
-// pixel builds first: a pixel built before what it should have read is built again (`hamletPublished`'s `stale`). Not a
-// DFU member: Daggerfall has no ports of its own.
+// HARBOUR HAMLETS AT THE PIXELS' BUILDS (world/portHamlet.js its laws). A town whose own shore took no yard files a want
+// on its neighbours (`hamletWantOf`). Each neighbour lays the dry places on its own ground in the town's frame by the
+// shore's own laws and files its plan (`standHamletsOn`). Once every plan is in, the yard nearest the town stands: only
+// its pixel draws it, and it joins the town (`joinHamlet`). A plan reads one pixel's ground and the town's layout, so
+// every client stands the same hamlet; a pixel built before what it should have read is built again (`hamletPublished`).
+// Not a DFU member: Daggerfall has no ports of its own.
 import { standPortsOnShore, townLaneFrom, townStreetTiles } from './portShoreStand.js';
 import { hamletSides, seawardAnchor, hamletSeam, hamletOrigin, hamletWinner } from '../world/portHamlet.js';
 import { rectGap } from '../world/portShore.js';
@@ -38,21 +31,19 @@ const readKey = (/** @type {any} */ want, /** @type {number} */ k) => `${want.ma
 const pixelKey = (/** @type {number[]} */ at) => `${at[0]},${at[1]}`;
 
 /**
- * THE TOWN'S HALF: a port town whose shore gave its yard none (`dry`, standPortsOnShore's - the places as its ground
- * placed them) files a want on its neighbours, each with the seam its road crosses and the town's half of that road.
- * Answers the want, or null (no neighbour lies within the shore's reach of its blocks: the dry places stand nowhere).
- * `locOrigin` its location's origin in its pixel, `gates` its walled gates (townGates.js townGateRoads' `gates`),
- * `ground` what is left of its ground, `rects` a camp's or a grown town's (tiles).
+ * THE TOWN'S HALF: a town whose shore took no yard (`dry`, standPortsOnShore's) files a want on its neighbours, each
+ * with the seam its road crosses and the town's half of that road; null where no neighbour is in reach. `locOrigin` its
+ * origin in its pixel, `gates` its gates (townGates.js townGateRoads'), `ground` its ground left, `rects` its camps'.
  * @param {{ dfLocation: any, px: number, py: number, dry: ?any[], locOrigin: number[], tilemap: Uint8Array, paths: ?Uint8Array,
  *   samples: any, ground?: any, gates?: ?ReadonlyArray<{ x: number, y: number }>, rects?: number[][] }} o
  */
 export function hamletWantOf({ dfLocation, px, py, dry, locOrigin, tilemap, paths, samples, ground = null, gates = null, rects = [] }) {
-  const ed = dfLocation?.exterior?.exteriorData,
+  const blocks = dfLocation?.exterior?.exteriorData,
     mapId = (dfLocation?.mapTableData?.mapId ?? 0) >>> 0;
-  if (!ed) return null;
+  if (!blocks) return null;
   const block = NAV_CELL * NAV_CELLS_PER_BLOCK,
     [originX, originY, originZ] = locOrigin,
-    town = [0, 0, ed.width * block, ed.height * block],
+    town = [0, 0, blocks.width * block, blocks.height * block],
     inPixel = [originX, originZ, originX + town[2], originZ + town[3]];
   const sides = dry?.length ? hamletSides(inPixel) : [];
   if (!sides.length) {
@@ -73,7 +64,7 @@ export function hamletWantOf({ dfLocation, px, py, dry, locOrigin, tilemap, path
     origin: [originX, originY, originZ],
     sites,
     sides: each,
-    town: { mapTableData: { mapId }, exterior: { exteriorData: { width: ed.width, height: ed.height } }, name: dfLocation.name },
+    town: { mapTableData: { mapId }, exterior: { exteriorData: { width: blocks.width, height: blocks.height } }, name: dfLocation.name },
     sig: JSON.stringify([mapId, each.map((one) => [one.side, one.seam]), sites.map((site) => [site.key, site.kind, site.x, site.z, site.turn])]),
   };
   if (_wants.get(mapId)?.sig !== want.sig) dropWant(mapId);
@@ -121,12 +112,10 @@ export function hamletOf(/** @type {number} */ mapId) {
 }
 
 /**
- * THE HAMLET'S HALF, at the build of pixel (px, py): each want with a neighbour here, its places looked for on this
- * pixel's ground (`samples`, `tilemap`, `paths`, `roadLine`, `seaY`; `rects` its camps', its grown town's and its own
- * location's, tiles) by standPortsOnShore in the town's frame carried here, its lanes to the seam - each plan filed, and
- * drawn into the ground's lines only where it is the one that stands. Answers `{ clear(x, z), lanes, read, drawn }` - a
- * pixel-local point a standing hamlet keeps clear of trees, its stretches stamped, and each want read and drawn here - or
- * null where no want names this pixel.
+ * THE HAMLET'S HALF, at the build of pixel (px, py): each want with a neighbour here laid on this pixel's ground by
+ * standPortsOnShore in the town's frame, its lanes to the seam (`rects` its camps', grown town's and own location's, in
+ * tiles) - each plan filed, and drawn only where it stands. Answers `{ clear(x, z), lanes, read, drawn }` (a point a
+ * standing hamlet keeps clear of trees, its stretches stamped, the wants read and drawn), or null for none here.
  * @param {{ px: number, py: number, samples: any, tilemap: Uint8Array, paths: ?Uint8Array, roadLine: ?Uint32Array, seaY: number, rects?: number[][] }} o
  */
 export function standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY, rects = [] }) {
@@ -142,10 +131,10 @@ export function standHamletsOn({ px, py, samples, tilemap, paths, roadLine, seaY
     const out = standPortsOnShore({ sites: want.sites, ground: null, dfLocation: want.town, locOrigin: hamletOrigin(want.origin, side.side), samples, tilemap, paths, roadLine, seaY, rects, keep: null, pinned: false, toward: side.seam, file: false });
     const sites = out.sites.filter((/** @type {any} */ site) => site.shore),
       yard = sites.find((/** @type {any} */ site) => site.kind === 'shipyard'),
-      ed = want.town.exterior.exteriorData,
+      grid = want.town.exterior.exteriorData,
       block = NAV_CELL * NAV_CELLS_PER_BLOCK;
     _plans.delete(`${want.mapId}|${k}`);
-    _plans.set(`${want.mapId}|${k}`, { sig: want.sig, sites, harbour: out.harbour ?? null, ends: out.ends ?? [], keep: out.keep ?? [], far: yard ? rectGap(yard.shore.rect, [0, 0, ed.width * block, ed.height * block]) : Infinity });
+    _plans.set(`${want.mapId}|${k}`, { sig: want.sig, sites, harbour: out.harbour ?? null, ends: out.ends ?? [], keep: out.keep ?? [], far: yard ? rectGap(yard.shore.rect, [0, 0, grid.width * block, grid.height * block]) : Infinity });
     keepFew(_plans);
     read.push(readKey(want, k));
     if (hamletWinner(hamletPlansOf(want)) === k) {

@@ -4,9 +4,8 @@
 // looked for again within PORT_SHORE.reach of the blocks, on ground no building, field, yard, road, wall or camp holds:
 // the SHIPYARD on the shore, its back to the sea and its slipway's foot in the water; the LIGHTHOUSE on the coast's most
 // open point, its back to the open water, apart from the yard. Each stands down to the water's edge on a stone PLATFORM
-// at the highest ground under it (world/portPlatform.js), never PORT_SHORE.rise over the lowest. A place the shore cannot
-// take is marked dry: no yard or light stands on dry ground. Exact readings (sums, Math.sqrt): one spot on every client.
-// Pure.
+// at the highest ground under it (world/portPlatform.js), never PORT_SHORE.rise over the lowest; one it cannot take is
+// dry, and stands nowhere. Exact readings (sums, Math.sqrt): one spot on every client. Pure.
 import { PORT_FOOT, siteToLocation } from './portSites.js';
 import { NAV_CELL } from './city/cityNavigation.js';
 import { YARD_TURNS } from './merchantYards/merchantYardSites.js';
@@ -245,9 +244,8 @@ function lighthouseOnShore(/** @type {ReturnType<typeof shoreGrid>} */ grid, /**
 /**
  * The port's places at the water: each of `sites` (portSitesOn's, the town's ground, location frame) that already stands
  * at the water (standsAtSea) kept as it is; each other one looked for on the shore round the town and, found, moved there
- * with its platform (`shore`: its floor's y, the lowest ground under it, its footprint's rect); one the shore cannot take
- * marked `dry`, for the stand to keep off dry ground. A town's own place (`pinned`: WESTHEAD-NORTH's rows) never moves.
- * Answers fresh records, the sites' own fields kept.
+ * with its platform (`shore`: its floor's y, the lowest ground under it, its footprint's rect), else marked `dry`. A
+ * town's own place (`pinned`: WESTHEAD-NORTH's rows) never moves. Answers fresh records, the sites' own fields kept.
  * @param {ReadonlyArray<any>} sites @param {ShoreLand} land @param {boolean} [pinned]
  * @param {?ReturnType<typeof shoreGrid>} [grid] the land's grid, where the caller made it already
  */

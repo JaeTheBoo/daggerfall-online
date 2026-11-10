@@ -1,14 +1,9 @@
 // @ts-check
-// A HARBOUR HAMLET: a port town whose own map pixel's shore takes no shipyard (an 8 x 8 city fills its pixel, and its
-// coast may lie past it) stands its shipyard, and its lighthouse where its own shore took none, on the neighbouring pixel
-// that holds its nearest shore, a harbour quarter round them, and a road from its nearest seaward gate across the seam.
-//
-// This module holds the hamlet's laws that read the town's layout alone, so the town's pixel and each neighbour work
-// them out the same: which neighbours it may stand on (`hamletSides`: those sharing an edge with the town's pixel that
-// its blocks stand within the shore's reach of), where its road leaves the town (`seawardAnchor`) and crosses each seam
-// (`hamletSeam`), the frame it is laid in (the town's location frame, carried across by `hamletOrigin`), and which
-// neighbour's plan stands (`hamletWinner`: the yard nearest the town's blocks). Exact readings (sums, products,
-// Math.sqrt): one hamlet on every client. Pure.
+// A HARBOUR HAMLET: a port town whose own pixel's shore takes no shipyard stands it on a neighbouring pixel, a quarter
+// round it and a road from its seaward gate across the seam. These laws read the town's layout alone, so its pixel and
+// each neighbour work them out the same: which neighbours (`hamletSides`), where the road leaves the town
+// (`seawardAnchor`) and crosses each seam (`hamletSeam`), the frame carried across (`hamletOrigin`), and whose plan
+// stands (`hamletWinner`). Exact readings (sums, products, Math.sqrt): one hamlet on every client. Pure.
 import { PORT_SHORE } from './portShore.js';
 import { TERRAIN_SIZE } from './terrain/terrainSampler.js';
 
@@ -72,7 +67,7 @@ export function seawardAnchor({ side, town, gates = null, streets = null }) {
 /** WHERE THE ROAD CROSSES THE SEAM, in the town pixel's metres: the anchor carried square out to the hamlet's edge, kept
  *  PORT_HAMLET.corner off either corner. @param {readonly number[]} side @param {number[]} anchor */
 export function hamletSeam(side, anchor) {
-  const along = (/** @type {number} */ v) => Math.max(PORT_HAMLET.corner, Math.min(TERRAIN_SIZE - PORT_HAMLET.corner, v));
+  const along = (/** @type {number} */ at) => Math.max(PORT_HAMLET.corner, Math.min(TERRAIN_SIZE - PORT_HAMLET.corner, at));
   if (side[0]) return [side[0] > 0 ? TERRAIN_SIZE : 0, along(anchor[1])];
   return [along(anchor[0]), side[1] < 0 ? TERRAIN_SIZE : 0];
 }
