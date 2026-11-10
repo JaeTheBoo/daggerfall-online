@@ -36,9 +36,9 @@ through those lands.
 - **A trail runs on into its town** (`src/world/jungle/trailsIn.js` `layTrailsIn`). Each trail whose end comes within
   `TRAIL_IN.tip` (2) tiles of a town's clearing is laid on from there by a way in's law (`Roads.md`) to the town's
   nearest street, road or way in, within `TRAIL_IN.reach` (60). It crosses the bare ground within `TRAIL_IN.cross` (6)
-  of its end, worn into the land's corners as the trail is, then the town's ground as one dirt tile. It never crosses a
-  house, a model, a flat or a field's crops (`townWayBlocks`), never runs round the town's outside and never crosses
-  water. Its tiles join the paths, so trees, grass and the home yards keep off it. The town's yards and a grown town's
+  of its end, worn into the land's corners as the trail is, then the town's ground as one dirt tile.
+- **Its way's law.** It never crosses a house, a model, a flat or a field's crops (`townWayBlocks`), never runs round the
+  town's outside and never crosses water. Its tiles join the paths, so trees, grass and the home yards keep off it. The town's yards and a grown town's
   outskirts read the paths without it, so no yard and no house (its home's key) moves for a trail. A trail with nothing
   in reach stays as it is. A capital and a World 2.0 town take none.
 - **The haze** (`src/render/hazeGlsl.js`, `src/world/jungle/jungleHaze.js`, `src/scenes/jungleHost.js`). A layer of
