@@ -710,6 +710,12 @@ their plates, and so do ten of the sets:
 Steel, dwarven, mithril, adamantium, ebony, daedric, the fighters' and the knights' are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
 
+Every cuirass has a yoke and collar in its set's own plate, mail or leather (`yoke`). It lies over the shoulders' tops
+and up the neck to the jaw, a little out past the padding, and moves with the shoulders and the head. The padding
+stops at the neck's foot (`NECK_FOOT`). So with no pauldrons worn, no padding or skin shows between the helm and the
+armour, and the yoke draws as part of the cuirass. A set's mail or leather leggings stand off the padding by the
+set's own gap, as its plate does, so the padded thighs never push through them.
+
 ### Order and dye
 
 A layer can be drawn nearer than it lies (`forgeLooks.json` `order`, metres), so what Daggerfall draws over lies over

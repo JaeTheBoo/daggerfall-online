@@ -496,7 +496,7 @@ def armour_layers(body, classify, materials_=None):
             if ob.name.startswith('armour_'):
                 piece = ob.name.split('.')[0][len('armour_'):]
                 by.setdefault(piece, []).append(ob)
-        by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
+        by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its yoke and mail skirt, worn with it
         for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on; none where the set has
             if not by.get(piece):     # no such piece (chain's pauldrons are its hauberk's)
                 continue
