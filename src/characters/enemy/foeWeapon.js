@@ -28,14 +28,21 @@ export function forgedWeaponArchive(archive, item) {
 }
 
 /** Class foe `entity`'s dressed archive on class archive `base` (forgeDressed.js), or null where its look is not whole
- *  or the studio has not installed the forge's strips. @param {number} base @param {any} entity */
+ *  or the studio has not installed the forge's strips. Its class's own clothes where every strip of them is drawn,
+ *  else the plain clothes every foe wears, so a kit not yet drawn in every move never sends it back to the class
+ *  outfit. @param {number} base @param {any} entity */
 export function dressedFoeArchive(base, entity) {
   const body = LOOKS.looks[/** @type {keyof typeof LOOKS.looks} */ (String(base))]?.body;
-  const dress = body ? foeSpriteDress(entity, body) : null;
-  if (!dress) return null;
-  const raceId = RACES[/** @type {keyof typeof RACES} */ (dress.race)];
-  const look = dressedLook(base, dress.slots, { race: forgeRaceOf(raceId) });
-  return look ? dressedArchive(look, { strips: studioForgeStrips(), register: addVendorTextures }) : null;
+  if (!body) return null;
+  for (const kit of [true, false]) {
+    const dress = foeSpriteDress(entity, body, { kit });
+    if (!dress) return null;
+    const raceId = RACES[/** @type {keyof typeof RACES} */ (dress.race)];
+    const look = dressedLook(base, dress.slots, { race: forgeRaceOf(raceId) });
+    const at = look ? dressedArchive(look, { strips: studioForgeStrips(), register: addVendorTextures }) : null;
+    if (at != null) return at;
+  }
+  return null;
 }
 
 /**

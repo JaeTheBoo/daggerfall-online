@@ -347,9 +347,12 @@ drawn, as the class looks' are. A look is used only when every layer it draws is
 (`dressedWhole`); until then the character keeps its class look.
 
 A class foe is dressed at its spawn (`characters/enemy/foeWeapon.js` `wieldForgedWeapon`, which every foe host
-already calls): its rolled pieces as rolled, and under the armour it lacks, the shirt, legs and shoes the Morrowind
-lane gives it (`foeBodies.js` `foeSpriteDress`). Its race is a Bay person's, seeded by its kind and its pieces. A
-dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
+already calls): its rolled pieces as rolled, and its class's own clothes in every slot they leave empty
+(`characters/enemy/classKits.js` `CLASS_KITS`, worn by `foeBodies.js` `foeSpriteDress`). So each class reads apart at a
+glance: a mage's hooded robe, a knight's surcoat and cloak, a ranger's hooded cloak, a bard's tunic. The roll and the
+loot stay Daggerfall Unity's, which dresses every class alike (`enemyEquipment.js`). A foe of no class takes the
+shirt, legs and shoes the Morrowind lane gives it (`FOE_WARDROBE`). Its race is a Bay person's, seeded by its kind and
+its pieces. A dressed foe falls in its own dress (`corpseMarker.js` `corpseFlatOf`).
 
 ## The wardrobe and the armour sets in layers
 
