@@ -406,6 +406,13 @@ take no painted folds (`worn` `painted`), so they are as smooth as Daggerfall's 
 (`fabric.py` `occluded`): between a skirt's folds, under a belt, inside a hem. It has no weave, mottle, sheen or seam,
 since each would only speckle once graded.
 
+A few garments are patterned in an accent colour, which takes no dye (`clothes.py` `LOOK`): the formal and reversible
+tunics in diamonds, the Dwynnen surcoat in chevrons, the formal eodoric in a grid. The tunics' diamonds are a few
+texels across at a sprite's size (`PATTERN_SCALE`); finer, each breaks into a lone gold speck. A pattern is read from
+a mesh's rest position. A drape's rest spans about a metre down it (`drape.py` `REST_SIZE`), so on a skirt a quarter
+that long a weave's rows close up into stripes. A woven tunic's skirt therefore spans its own length and the hips'
+round (`tunic` `woven`), and its diamonds match the body's.
+
 Its light is mapped share for share onto Daggerfall's mages' robe and cloak (TEXTURE.486, 485; `CLOTH_GRADE`). A
 tenth falls in the black of their deepest folds and most of the rest low on the band, with the lit tops near its head.
 Each texel then lands on the nearest step of their clothing band (`CLOTH_BAND`), grey at that step for the dye.

@@ -22,6 +22,7 @@ from rig import arm_z
 FRONT = -math.pi / 2
 # landmarks at rest (the shaped body's heights, metres)
 NECK_Z, CHEST_Z, WAIST_Z, HIP_Z, CROTCH_Z = 1.495, 1.33, 1.12, 0.97, 0.84
+HIP_ROUND = 1.0   # metres round the hips, about: what a woven skirt's pattern is read round
 KNEE_Z, CALF_Z, ANKLE_Z = 0.55, 0.36, 0.095
 SHOULDER_Z, ELBOW_Z = 1.45, 1.165
 WRIST_Z = arm_z(0.985)
@@ -60,7 +61,8 @@ def _op(nt, op, a, b=None, v=None):
     return n.outputs[0]
 
 
-PATTERN_SCALE = {'diamonds': 130.0, 'chevrons': 90.0, 'grid': 110.0, 'stripes': 70.0}   # radians a metre
+PATTERN_SCALE = {'diamonds': 30.0, 'chevrons': 90.0, 'grid': 110.0, 'stripes': 70.0}   # radians a metre
+# the diamonds a few texels across at a sprite's size: finer, each one breaks into a lone gold speck
 
 
 def _pattern(name, base, accent, kind, scale=None, rough=0.8):
@@ -542,14 +544,17 @@ def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, s
     return out + (hood(body, mats, f'{name}_hood', neck=out[0]) if hooded else [])
 
 
-def tunic(body, mats, name, sleeve='short', neck='square', hem=0.66, belted=True, split=True, band='over'):
+def tunic(body, mats, name, sleeve='short', neck='square', hem=0.66, belted=True, split=True, band='over',
+          woven=False):
     """A tunic: its body to the hips, its skirt hung on from there to `hem` (split up the sides, a tabard's), belted at
-    the waist."""
+    the waist. `woven`: its skirt's pattern read over its own length and the hips' round, so it matches the body's."""
     import drape
     out = shirt(body, mats, f'{name}_top', sleeve, neck, hem=HIP_Z - 0.02, lace=False, band=band)
     panels = [(-1.35, 1.35), (math.pi - 1.35, math.pi + 1.35)] if split else None
+    # a drape's rest spans a metre down: over a skirt a quarter that long, a weave's rows close up into stripes
+    size = (HIP_ROUND, HIP_Z + 0.01 - hem) if woven else drape.REST_SIZE
     out += [drape.Skirt(f'{name}_skirt', mats, HIP_Z + 0.01, hem, ease=0.02, flare=0.05, folds=9, fold_depth=0.1,
-                        panels=panels)]
+                        panels=panels, size=size)]
     return out + (belt(body, mats, f'{name}_belt') if belted else [])
 
 
@@ -684,8 +689,10 @@ def _wardrobe():
     add('khajiit_suit', suit)
     add('dwynnen_surcoat', lambda b, m: tunic(b, m, 'dwynnen_surcoat', 'none', 'v', hem=0.58))
     add('short_tunic', lambda b, m: tunic(b, m, 'short_tunic', 'short', 'square', hem=0.72, split=False))
-    add('formal_tunic', lambda b, m: tunic(b, m, 'formal_tunic', 'long', 'round', hem=0.7, split=False, belted=False))
-    add('reversible_tunic', lambda b, m: tunic(b, m, 'reversible_tunic', 'long', 'round', hem=0.72, split=False))
+    add('formal_tunic', lambda b, m: tunic(b, m, 'formal_tunic', 'long', 'round', hem=0.7, split=False, belted=False,
+                                           woven=True))
+    add('reversible_tunic', lambda b, m: tunic(b, m, 'reversible_tunic', 'long', 'round', hem=0.72, split=False,
+                                               woven=True))
     add('anticlere_surcoat', lambda b, m: tunic(b, m, 'anticlere_surcoat', 'long', 'round', hem=0.6))
     add('toga', toga)
     add('loincloth', lambda b, m: loincloth(b, m, 'loincloth'))

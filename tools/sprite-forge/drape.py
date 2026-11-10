@@ -95,13 +95,17 @@ class Frame:
         return np.stack([q @ self.x, q @ self.y], axis=1), q @ self.up
 
 
+REST_SIZE = (1.2, 1.0)   # metres round a drape and down it its rest position is laid over: about a skirt's or a cloak's
+
+
 class Drape:
     """A drape's grid, its object and its materials. `rows` stations from its top to its hem, `cols` directions round
     it, `span` the directions it covers (radians round from the body's right through its back; a full turn closes it),
     `make(W, fighter)` its outer surface this frame (rows, cols, 3) and the way out at each point."""
 
-    def __init__(self, name, mats, rows, cols, closed, thick=0.003, slots=(0, 5), border=(0, 0, 0)):
-        """`border` (top rows, foot rows, edge columns) drawn in the hem's cloth (slot 1): a cloak's turned edges."""
+    def __init__(self, name, mats, rows, cols, closed, thick=0.003, slots=(0, 5), border=(0, 0, 0), size=REST_SIZE):
+        """`border` (top rows, foot rows, edge columns) drawn in the hem's cloth (slot 1): a cloak's turned edges.
+        `size` (metres round it, metres down it) is the span its rest position, which patterns read, is laid over."""
         import bpy
         self.name, self.rows, self.cols, self.closed, self.thick = name, rows, cols, closed, thick
         top_b, foot_b, edge_b = border
@@ -138,7 +142,7 @@ class Drape:
         rest = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')   # the patterns read it: here, the grid's own
         uv = np.zeros((2 * n, 3), np.float32)
         rr, kk = np.divmod(np.arange(n), cols)
-        uv[:n, 0], uv[:n, 2] = kk / cols * 1.2, -rr / rows * 1.0   # about metres round it and down it, as a shell's
+        uv[:n, 0], uv[:n, 2] = kk / cols * size[0], -rr / rows * size[1]   # metres round it and down it, as a shell's
         uv[n:] = uv[:n]
         rest.data.foreach_set('vector', uv.ravel())
         self.verts = np.zeros((2 * n, 3))
@@ -236,9 +240,10 @@ class Skirt(Drape):
     all round) leaves it open: a tabard's panels, a split skirt."""
 
     def __init__(self, name, mats, top, hem, ease=0.012, flare=0.12, folds=12, fold_depth=0.18, rows=18, cols=72,
-                 over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None, fall=0.95):
+                 over=None, rigid=('armour_',), panels=None, thick=0.003, cinch=None, fall=0.95, size=REST_SIZE):
         """`cinch`: its ease at the top, drawn in by a belt or a cord, opening to `ease` a little below. `fall`: how
-        far each row may draw in under the row above, below whatever pushed it out (a heavy cloth falls in sooner)."""
+        far each row may draw in under the row above, below whatever pushed it out (a heavy cloth falls in sooner).
+        `size`: the metres round it and down it its pattern is read over (Drape)."""
         self.top, self.hem, self.ease, self.flare, self.cinch, self.fall = top, hem, ease, flare, cinch, fall
         self.fold_n, self.fold_depth, self.over, self.rigid = folds, fold_depth, over, rigid
         self.panels = panels   # [(from, to)] radians round from the front, the parts of the round the cloth covers
@@ -248,7 +253,7 @@ class Skirt(Drape):
             self.th = np.linspace(lo, hi, cols)
         else:
             self.th = np.linspace(0, TAU, cols, endpoint=False)
-        super().__init__(name, mats, rows, cols, panels is None, thick)
+        super().__init__(name, mats, rows, cols, panels is None, thick, size=size)
 
     def update(self, W, fighter):
         F = Frame(W)
