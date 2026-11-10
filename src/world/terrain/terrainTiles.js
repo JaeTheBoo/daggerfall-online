@@ -279,18 +279,10 @@ export function setLocationTiles(dfLocation, mapsFile, blocksFile, tilemapData) 
   let xmin = Infinity, ymin = Infinity, xmax = 0, ymax = 0;
   const width = dfLocation.exterior.exteriorData.width;
   const height = dfLocation.exterior.exteriorData.height;
-  // each block read once, for the outline and the stamp alike
-  const blockAt = [];
-  for (let blockY = 0; blockY < height; blockY++) {
-    for (let blockX = 0; blockX < width; blockX++) {
-      const name = blocksFile.checkName(mapsFile.getRmbBlockName(dfLocation, blockX, blockY));
-      const blockIndex = isWallCarrier(name) ? -1 : blocksFile.getBlockIndex(name);   // TS7: a wall's carrier never read here - open ground that shapes none, its wall made when it is laid out
-      blockAt.push(blockIndex === -1 ? null : blocksFile.getBlock(blockIndex));
-    }
-  }
+  const { blockAt, rmbOf } = locationBlocks(dfLocation, mapsFile, blocksFile);
   // TOWN-SHAPES (departure from TerrainHelper.SetLocationTiles; bible/03-World/Town-Shapes.md): only the tiles of the
   // town's own outline are stamped - the rest of its blocks' ground is the land's
-  const shape = locationShapeField(dfLocation, (bx, by) => (isWallCarrier(blockAt[by * width + bx]?.name) ? null : blockAt[by * width + bx]?.rmbBlock ?? null), tilePos);   // TS4: a wall's carrier shapes none
+  const shape = locationShapeField(dfLocation, rmbOf, tilePos);
   for (let blockY = 0; blockY < height; blockY++) {
     for (let blockX = 0; blockX < width; blockX++) {
       const block = blockAt[blockY * width + blockX];
@@ -336,6 +328,27 @@ export function setLocationTiles(dfLocation, mapsFile, blocksFile, tilemapData) 
     yMax: ymax + extraClearance,
     ...(shape ? { shape } : {}),   // TOWN-SHAPES: the outline the ground follows (blendLocationTerrain), the rect its bounds
   };
+}
+
+/** A location's blocks, each read once for the outline and the stamp alike, and `rmbOf`: a block's RMB half for the
+ *  outline (a wall's carrier shapes none). */
+function locationBlocks(dfLocation, mapsFile, blocksFile) {
+  const { width, height } = dfLocation.exterior.exteriorData;
+  const blockAt = [];
+  for (let blockY = 0; blockY < height; blockY++) {
+    for (let blockX = 0; blockX < width; blockX++) {
+      const name = blocksFile.checkName(mapsFile.getRmbBlockName(dfLocation, blockX, blockY));
+      const blockIndex = isWallCarrier(name) ? -1 : blocksFile.getBlockIndex(name);   // TS7: a wall's carrier never read here - open ground that shapes none, its wall made when it is laid out
+      blockAt.push(blockIndex === -1 ? null : blocksFile.getBlock(blockIndex));
+    }
+  }
+  return { blockAt, rmbOf: (bx, by) => (isWallCarrier(blockAt[by * width + bx]?.name) ? null : blockAt[by * width + bx]?.rmbBlock ?? null) };
+}
+
+/** The basis setLocationTiles would draw a location's outline from, with no outline drawn: the same blocks, read the
+ *  same way. A reader that draws its own outline off the basis asks this and saves the location's own. */
+export function locationBasisOf(dfLocation, mapsFile, blocksFile) {
+  return locationOutlineBasis(dfLocation, locationBlocks(dfLocation, mapsFile, blocksFile).rmbOf);
 }
 
 /** TOWN-SHAPES: the tiles about a town's grid its outline may reach into - its whole margin and wander, and one more. */
@@ -617,13 +630,18 @@ export function locationRectReader(mapsFile, blocksFile, as = null) {
     },
   };
   const scratch = new Uint8Array(WORLD_MAP_TILE_DIM * WORLD_MAP_TILE_DIM);
-  return (dfLocation) => {
+  const read = (dfLocation, part = null) => {
     const loc = as ? { ...dfLocation, ...as } : dfLocation;
     const door = worldDataDoor();
     const own = door !== null && (!Number.isInteger(loc.regionIndex) || !Number.isInteger(loc.locationIndex) || (door.locationPinned?.(loc.regionIndex, loc.locationIndex) ?? true));
+    if (part === BASIS_ONLY) return locationBasisOf(loc, mapsFile, own ? blocksFile : shared);
     return setLocationTiles(loc, mapsFile, own ? blocksFile : shared, scratch.fill(0));
   };
+  read.basisOf = (dfLocation) => read(dfLocation, BASIS_ONLY);
+  return read;
 }
+/** locationRectReader's second argument for the outline's basis alone. */
+const BASIS_ONLY = Symbol('basis');
 
 /** Verbatim TerrainHelper.BilinearInterpolator. */
 export function bilinearInterpolator(valx0y0, valx0y1, valx1y0, valx1y1, u, v) {

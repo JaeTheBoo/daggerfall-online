@@ -55,7 +55,9 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   computation's pin and its inputs (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
-  (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`).
+  (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
+  read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
+  block's name is found by its index in a table.
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
 
 ### Online and crowds

@@ -287,6 +287,7 @@ export function _resetWorldDataReplacement({ assets = true } = {}) {
   if (assets) {
     _assets.clear();
     _portBlocks.clear();
+    _portNames = null;
     _portBuildings.clear();
     _blockFamilies.length = 0;
     _locationEdits.length = 0;
@@ -306,6 +307,7 @@ const _portBlocks = new Map(); // name -> { index, json, block }
 export function registerPortBlock(name, json, index) {
   if (!name || json == null || !Number.isSafeInteger(index)) return false;
   _portBlocks.set(name, { index, json, block: null });
+  _portNames = null;
   return true;
 }
 // AUDIT SHIP-REFIT (2026-10-29): A BUILDING FILE OF THE PORT'S OWN - the ships' furnishing (world/shipRefit.js) - is the
@@ -325,6 +327,7 @@ export function registerPortBuilding(fileName, json) {
 export function registerPortBlockOf(name, make, index) {
   if (!name || typeof make !== 'function' || !Number.isSafeInteger(index)) return false;
   _portBlocks.set(name, { index, make, block: null });
+  _portNames = null;
   return true;
 }
 /** IC-GRAND (bible/03-World/Arena-Provinces.md IC-GRAND): BLOCK FAMILIES - a run of the port's own blocks answered by one
@@ -375,9 +378,14 @@ function familyBlock(name) {
   }
   return null;
 }
+/** index -> the first name registered under it; made again after a registration. */
+let _portNames = null;
 const portBlockByIndex = (index) => {
-  for (const [name, b] of _portBlocks) if (b.index === index) return name;
-  return familyName(index);
+  if (!_portNames) {
+    _portNames = new Map();
+    for (const [name, b] of _portBlocks) if (!_portNames.has(b.index)) _portNames.set(b.index, name);
+  }
+  return _portNames.get(index) ?? familyName(index);
 };
 function portBlock(name) {
   const b = _portBlocks.get(name);
