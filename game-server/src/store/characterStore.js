@@ -133,3 +133,84 @@ export function readCharacter(db, charId) {
   });
   return { player: c.player, seq: c.seq, savedAt: c.saved_at, deadAt: c.dead_at, ...made };
 }
+
+/**
+ * A character's rows as they are kept, for the game server to hold in memory (live/liveCharacter.js): nothing is put
+ * back together, and the player's own parts stay packed. Null when there is none. @param {any} db @param {string} charId
+ * @returns {import('../live/liveCharacter.js').LoadedCharacter | null}
+ */
+export function loadCharacter(db, charId) {
+  const c = db.prepare('SELECT player, seq, name, level, gold, sheet FROM characters WHERE char_id = ?').get(charId);
+  if (!c) return null;
+  const items = db.prepare('SELECT uid, place, pos, item FROM character_items WHERE char_id = ?').all(charId);
+  const stacks = db.prepare('SELECT place, pos, kind, n, item FROM character_stacks WHERE char_id = ?').all(charId);
+  const parts = db.prepare('SELECT part, sum, bytes, data FROM character_parts WHERE char_id = ?').all(charId);
+  return {
+    player: c.player,
+    seq: c.seq,
+    name: c.name,
+    level: c.level,
+    gold: c.gold,
+    sheet: JSON.parse(c.sheet),
+    items: items.map((/** @type {any} */ r) => ({ uid: r.uid, place: r.place, pos: r.pos, item: JSON.parse(r.item) })),
+    stacks: stacks.map((/** @type {any} */ r) => ({ place: r.place, pos: r.pos, kind: r.kind, n: r.n, item: JSON.parse(r.item) })),
+    parts: parts.map((/** @type {any} */ r) => ({ part: r.part, sum: r.sum, bytes: r.bytes, data: r.data })),
+  };
+}
+
+/** The statements a save runs, compiled once for each database. @type {WeakMap<object, Record<string, any>>} */
+const compiled = new WeakMap();
+const SAVE_SQL = Object.freeze({
+  rev: 'UPDATE characters SET seq = ?, saved_at = ? WHERE char_id = ? AND seq = ?',
+  cols: 'UPDATE characters SET name = ?, level = ?, gold = ? WHERE char_id = ?',
+  field: "UPDATE characters SET sheet = json_set(sheet, '$.' || json_quote(?), json(?)) WHERE char_id = ?",
+  fieldGone: "UPDATE characters SET sheet = json_remove(sheet, '$.' || json_quote(?)) WHERE char_id = ?",
+  item:
+    'INSERT INTO character_items (uid, char_id, place, pos, item) VALUES (?, ?, ?, ?, ?) ' +
+    'ON CONFLICT (uid) DO UPDATE SET char_id = excluded.char_id, place = excluded.place, pos = excluded.pos, item = excluded.item',
+  itemGone: 'DELETE FROM character_items WHERE uid = ? AND char_id = ?',
+  pile:
+    'INSERT INTO character_stacks (char_id, place, pos, kind, n, item) VALUES (?, ?, ?, ?, ?, ?) ' +
+    'ON CONFLICT (char_id, place, pos) DO UPDATE SET kind = excluded.kind, n = excluded.n, item = excluded.item',
+  pileGone: 'DELETE FROM character_stacks WHERE char_id = ? AND place = ? AND pos = ?',
+  part:
+    'INSERT INTO character_parts (char_id, part, sum, bytes, data) VALUES (?, ?, ?, ?, ?) ' +
+    'ON CONFLICT (char_id, part) DO UPDATE SET sum = excluded.sum, bytes = excluded.bytes, data = excluded.data',
+  partGone: 'DELETE FROM character_parts WHERE char_id = ? AND part = ?',
+});
+
+/**
+ * The changes the game server made to a character (live/liveCharacter.js Changes) written in one transaction: only
+ * the rows they name. `base` is the change the store must hold now. Another holds it, and nothing is written and the
+ * answer is false. A piece that left for another character is deleted only while it is still this one's row, and one
+ * that arrived takes its row over, so an id is one row whichever of the two saves first.
+ * @param {any} db @param {string} charId @param {number} base @param {import('../live/liveCharacter.js').Changes} changes
+ * @param {{ savedAt?: number }} [o]
+ */
+export function applyChanges(db, charId, base, changes, { savedAt = Math.floor(Date.now() / 1000) } = {}) {
+  let st = compiled.get(db);
+  if (!st) compiled.set(db, (st = Object.fromEntries(Object.entries(SAVE_SQL).map(([k, sql]) => [k, db.prepare(sql)]))));
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (Number(st.rev.run(changes.n, savedAt, charId, base).changes) !== 1) {
+      db.exec('ROLLBACK');
+      return false;
+    }
+    if (changes.cols) st.cols.run(changes.cols[0], changes.cols[1], changes.cols[2], charId);
+    for (const [field, json] of Object.entries(changes.sheet ?? {})) {
+      if (json === null) st.fieldGone.run(field, charId);
+      else st.field.run(field, json, charId);
+    }
+    for (const uid of changes.gone ?? []) st.itemGone.run(uid, charId);
+    for (const [uid, place, pos, item] of changes.items ?? []) st.item.run(uid, charId, place, pos, item);
+    for (const [place, pos] of changes.pilesGone ?? []) st.pileGone.run(charId, place, pos);
+    for (const [place, pos, kind, n, item] of changes.piles ?? []) st.pile.run(charId, place, pos, kind, n, item);
+    for (const name of changes.partsGone ?? []) st.partGone.run(charId, name);
+    for (const [name, sum, bytes, data] of changes.parts ?? []) st.part.run(charId, name, sum, bytes, Buffer.from(data, 'base64'));
+    db.exec('COMMIT');
+    return true;
+  } catch (e) {
+    if (db.isTransaction) db.exec('ROLLBACK');
+    throw e;
+  }
+}
