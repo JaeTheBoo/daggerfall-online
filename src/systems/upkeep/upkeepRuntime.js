@@ -35,6 +35,7 @@ import {
   teamDraftScale,
   tendHorses,
   feedHorse,
+  petHorse,
   chooseRiddenHorse,
   horsesIn,
   steedFoodOf,
@@ -71,6 +72,7 @@ import {
 } from '../wagon/wagonUpkeep.js';
 import { isWagonKitItem, isDwarvenOilItem, UPKEEP_ITEM } from './upkeepItemRows.js';
 import { registerItemUseHandler } from '../item/itemTemplates.js';
+import { setHorseTouch } from '../horse/horseTouch.js'; // the plaque's Pet and feeds over my horse, through this act
 import { HORSE_MODE, WAGON_MODE, TRANSPORT } from '../horse/horseCartLaw.js';
 
 /** A breath under this share shows short on the HUD. */
@@ -103,6 +105,9 @@ export function createUpkeep({
 }) {
   /** @type {Map<number, { spent: number, winded: boolean }>} */
   const breaths = new Map();
+  /** The minute a pet last grew each horse's bond, by its seed (kept as breath is: a pet is not a thing to save). */
+  const petted = new Map();
+  let pets = 0;
   let lastNow = /** @type {number|null} */ (null);
   let tendedAt = /** @type {number|null} */ (null); // the clock's minute the keep last ran (once a game minute - five seconds)
   let wasRiding = false,
@@ -523,8 +528,8 @@ export function createUpkeep({
 
   /**
    * The Stable card's acts: 'feed' / 'treat' horse `arg` (its index among the horses) - oats or an apple, the horse
-   * here (`near`); 'ride' horse `arg` - made the one ridden; 'kit' - a Wagon Repair Kit spent on the wagon, here (an
-   * hour passed: `pass(minutes)`). `{ ok, text }`.
+   * here (`near`); 'pet' horse `arg`, here (horse/horseTouch.js); 'ride' horse `arg` - made the one ridden; 'kit' - a
+   * Wagon Repair Kit spent on the wagon, here (an hour passed: `pass(minutes)`). `{ ok, text }`.
    * `from`/`piece` an inventory's Use: the list the oats or the kit is taken out of (the pack, or the wagon's load) and
    * the very piece.
    * @param {string} verb @param {any} arg @param {{ near?: boolean, stabled?: boolean, wagonNear?: boolean, pass?: (m: number) => void, who?: string, from?: any[]|null, piece?: any }} [o]
@@ -545,6 +550,15 @@ export function createUpkeep({
     const its = pack(),
       t = now();
     if (verb === 'ride') return chooseRiddenHorse(its, Number(arg) | 0);
+    if (verb === 'pet') {
+      const horse = horsesIn(its)[Number(arg) | 0];
+      if (!horse) return { ok: false, text: STEED_TEXT.noHorse };
+      if (stabled || !near) return { ok: false, text: STEED_TEXT.notHereToPet };
+      const seed = horse.horseSeed | 0;
+      const answer = petHorse(horse, t, petted.get(seed) ?? null, horseCare(), who, pets++);
+      if (answer.counted) petted.set(seed, t);
+      return answer;
+    }
     if (verb === 'feed' || verb === 'treat' || verb === 'feedDragon') {
       const care = horseCare();
       if (!care) return { ok: false, text: 'Not here.' };
@@ -623,9 +637,10 @@ export function createUpkeep({
     },
     /** Tests: the dragon's breath. */
     dragonBreathOf: () => ({ ...dragonBreath }),
-    /** A load, a new character: every breath fresh, no span to catch up. */
+    /** A load, a new character: every breath fresh, no span to catch up, no pet remembered. */
     reset() {
       breaths.clear();
+      petted.clear();
       lastNow = null;
       tendedAt = null;
       wasRiding = false;
@@ -685,6 +700,7 @@ export function upkeepReach(runtime, on) {
  * `wagonUpkeep` wagon upkeep's, the same way.
  */
 export function registerUpkeepUses(upkeep, { reach, pass, horseCare, wagonUpkeep }) {
+  setHorseTouch({ act: upkeep.act, reach, care: horseCare });
   registerItemUseHandler(
     UPKEEP_ITEM.Oats,
     Object.assign(

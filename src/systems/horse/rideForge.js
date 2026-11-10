@@ -1,11 +1,10 @@
 // @ts-check
 // The ride's forged frames: the Courser, the Morrowind lane's horse, as its rider sees it from the saddle
-// (tools/sprite-forge/fpride.py), in place of Daggerfall's riding picture (MRED00I0.CFA). A frame stands, walks or
-// gallops; each gait's frames are its stride, and the riding animator's clock steps them as it steps the classic four.
-// The frames are drawn by the classic picture's own law (riding.js ridingRect): on the screen's foot, in its middle, its
-// texels 0.8 as wide as tall. The cart's picture (MRED01I0.CFA) is forged the same way, the horse in its driving harness.
-// A coat is dyed on the 3D horse's own texels (world/horseModel.js horseTexelMap): each frame's coat map names the
-// texel every coat pixel shows, so a marking sits on the hide where the 3D horse wears it and moves with the head.
+// (tools/sprite-forge/fpride.py), in place of Daggerfall's riding picture (MRED00I0.CFA). A gait's frames are its
+// stride, stepped by the riding animator's clock, and drawn by the classic picture's law (riding.js ridingRect). The
+// cart's picture (MRED01I0.CFA) is forged the same way, and a bench wagon's pair from its bench (fpbench.py, drawn by
+// benchView.js). A coat is dyed on the 3D horse's own texels (world/horseModel.js horseTexelMap): each frame's coat map
+// names the texel every coat pixel shows, so a marking sits on the hide where the 3D horse wears it.
 
 import { snapForgeFrame } from '../../combat/forgeFrames.js';
 import { frameToColor32 } from '../../combat/fpsWeapon.js';
@@ -82,8 +81,72 @@ export const rideHandsFiles = () => [...reinFiles(), ...[null, ...RUN_SETS].flat
 /** The hands' one canvas: centred on the screen's middle, from the highest row a fist or a rein reaches to the screen's
  *  foot (fpreins.py), so a right hand's frame turned back over the same box is the left's. */
 export const RIDE_HANDS_CANVAS = Object.freeze({ width: 390, height: 65 });
+/** The bench wagons' kinds the bench is forged for (fpbench.py `KINDS`; systems/wagon/wagonKinds.js). */
+export const BENCH_KINDS = Object.freeze(['openWagon', 'caravan']);
+/** The one canvas every frame of both bench pairs is cut on (fpbench.py `CANVAS`): the screen's width, from the highest
+ *  row either pair reaches to the screen's foot. */
+export const BENCH_CANVAS = Object.freeze({ width: 400, height: 144 });
+/** The bench's lines' canvas (fpreins.py `BENCH_CANVAS`): the screen's width, from the highest row a line reaches. */
+export const BENCH_LINES_CANVAS = Object.freeze({ width: 400, height: 96 });
+/** On the bench the right fist is drawn this far in toward the middle and down from its ride's place, in texels of the
+ *  400-texel screen, the left the mirror (fpreins.py `BENCH_HANDS`): the hands sit between the horses. */
+export const BENCH_HANDS = Object.freeze({ x: -70, y: 8 });
+/** A bench shot's frame and its coat map (both horses on the 3D horse's texels), as served. */
+export const benchFrameFile = (kind, key) => `${RIDE_FORGE_DIR}BENCH_${kind}_${key}.png`;
+export const benchCoatFile = (kind, key) => `${RIDE_FORGE_DIR}BENCH_${kind}_${key}_uv.png`;
+/** A bench shot's lines of `side`'s hand, as served: its line forked to both horses, the pair held out. */
+export const benchLineFile = (kind, key, side) => `${RIDE_FORGE_DIR}BENCHREIN_${kind}_${key}_${side}.png`;
+export const benchFrameFiles = (kind) => rideShotKeys().map((key) => benchFrameFile(kind, key));
+export const benchCoatFiles = (kind) => rideShotKeys().map((key) => benchCoatFile(kind, key));
+export const benchLineFiles = (kind) =>
+  rideShotKeys().flatMap((key) => RIDE_SIDES.map((side) => benchLineFile(kind, key, side)));
+/** Every bench file of both kinds. */
+export const benchFiles = () =>
+  BENCH_KINDS.flatMap((kind) => [...benchFrameFiles(kind), ...benchCoatFiles(kind), ...benchLineFiles(kind)]);
+/** My horse up close as I pet it or feed it (fptouch.py `PET_SHOTS`, `FEED_SHOTS`): a pet's twelve, and a feed's
+ *  fourteen for an apple and oats alike. */
+export const TOUCH_SHOTS = Object.freeze([
+  ...Array.from({ length: 12 }, (_, k) => `pet-${k}`),
+  ...Array.from({ length: 14 }, (_, k) => `feed-${k}`),
+]);
+/** The order each kind's shots play in (fptouch.py `SEQUENCES`): a pet strokes down the nose and back twice, a feed
+ *  chews twice. */
+export const TOUCH_SEQUENCES = Object.freeze({
+  pet: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => `pet-${k}`)),
+  feed: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 8, 9, 10, 11, 12, 13].map((k) => `feed-${k}`)),
+});
+/** The shots my hand is seen in (fptouch.py `hand_targets`), and those with the food still on my palm. */
+export const TOUCH_HAND_SHOTS = Object.freeze([
+  ...Array.from({ length: 10 }, (_, k) => `pet-${k + 1}`),
+  ...Array.from({ length: 7 }, (_, k) => `feed-${k + 1}`),
+]);
+export const TOUCH_FOOD_SHOTS = Object.freeze(Array.from({ length: 5 }, (_, k) => `feed-${k + 1}`));
+/** The touch's canvases (fptouch.py `CANVAS`: the screen whole; fpreins.py `TOUCH_HANDS_CANVAS`: its width, from the
+ *  highest row a hand reaches to its foot). */
+export const TOUCH_CANVAS = Object.freeze({ width: 400, height: 200 });
+export const TOUCH_HANDS_CANVAS = Object.freeze({ width: 400, height: 150 });
+/** The food on the palm held out. */
+export const TOUCH_FOODS = Object.freeze(['apple', 'oats']);
+export const touchFrameFile = (key) => `${RIDE_FORGE_DIR}TOUCH_${key}.png`;
+export const touchCoatFile = (key) => `${RIDE_FORGE_DIR}TOUCH_${key}_uv.png`;
+export const touchHandFile = (shot, set = null) => `${RIDE_FORGE_DIR}TOUCHHAND_${shot}${set ? `_${set}` : ''}.png`;
+export const touchFoodFile = (kind, shot) => `${RIDE_FORGE_DIR}TOUCHFOOD_${kind}_${shot}.png`;
+/** Every touch file: the horse's frames and coat maps, the hand in the glove and each set, the food. */
+export const touchFiles = () => [
+  ...TOUCH_SHOTS.map(touchFrameFile),
+  ...TOUCH_SHOTS.map(touchCoatFile),
+  ...[null, ...RUN_SETS].flatMap((set) => TOUCH_HAND_SHOTS.map((shot) => touchHandFile(shot, set))),
+  ...TOUCH_FOODS.flatMap((kind) => TOUCH_FOOD_SHOTS.map((shot) => touchFoodFile(kind, shot))),
+];
 /** Every file the forged ride is served as. */
-export const rideForgeFiles = () => [...rideFrameFiles(), ...rideCoatFiles(), ...rideHandsFiles(), ...cartFrameFiles()];
+export const rideForgeFiles = () => [
+  ...rideFrameFiles(),
+  ...rideCoatFiles(),
+  ...rideHandsFiles(),
+  ...cartFrameFiles(),
+  ...benchFiles(),
+  ...touchFiles(),
+];
 
 /** Where a dyed channel starts to bend toward white rather than stop at it, and the most a texel's light is carried by. */
 export const DYE_KNEE = 190;
@@ -171,35 +234,39 @@ export async function fetchRideFrame(file) {
 }
 
 /**
- * The forged ride in the horse's look `look` (a look code, horseCoats.js): every frame dyed on the coat's texels
- * (`dyeRideFrame`), snapped to the player's palette and uploaded under its own record. All or nothing: null when a frame
- * or its coat map will not load or is not the canvas's size, so the classic picture stands in. Where the 3D horse's coat
- * will not load, a look is dyed as the classic picture is. `cart` loads the cart's frames instead, never dyed (riding.js
- * `ridingLook`), so they have no coat maps. `fetchArt`, `decode` and `coat` are the doors a test comes through.
+ * The forged ride in look `look` (horseCoats.js): every frame dyed on the coat's texels (`dyeRideFrame`), snapped
+ * to the palette and uploaded under its own record. All or nothing: null when a frame or coat map will not load or is
+ * not the canvas's size. Where the 3D horse's coat will not load, a look is dyed as the classic picture is. `cart` the
+ * cart's undyed frames; `bench` (a `BENCH_KINDS` kind) that bench's pair; `touch` the touch's close-up. `fetchArt`,
+ * `decode` and `coat` are a test's doors.
  * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], shots: Record<string, any>, gaits: Record<string, any[]>, look: number, records: string[] } | null>}
  */
 export async function loadRideForgeArt(
   palette,
   renderer,
   look = 0,
-  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined, cart = false } = {},
+  { fetchArt = fetchRideFrame, decode = decodePng, coat = undefined, cart = false, bench = '', touch = false } = {},
 ) {
   if (!renderer || !palette) return null;
   let pics, maps;
   if (cart) look = 0;
+  const canvas = touch ? TOUCH_CANVAS : bench ? BENCH_CANVAS : RIDE_CANVAS;
+  const keys = touch ? [...TOUCH_SHOTS] : rideShotKeys();
   const load = (files) =>
     Promise.all(
       files.map(async (file) => {
         const pic = await decode(await fetchArt(file));
-        if (pic?.width !== RIDE_CANVAS.width || pic?.height !== RIDE_CANVAS.height)
+        if (pic?.width !== canvas.width || pic?.height !== canvas.height)
           throw new Error(`${file}: not the canvas's size`);
         return { file, pic };
       }),
     );
   try {
     [pics, maps] = await Promise.all([
-      load(cart ? cartFrameFiles() : rideFrameFiles()),
-      cart ? [] : load(rideCoatFiles()),
+      load(
+        touch ? keys.map(touchFrameFile) : bench ? benchFrameFiles(bench) : cart ? cartFrameFiles() : rideFrameFiles(),
+      ),
+      touch ? load(keys.map(touchCoatFile)) : bench ? load(benchCoatFiles(bench)) : cart ? [] : load(rideCoatFiles()),
     ]);
   } catch (e) {
     console.warn('[riding] the forged ride would not load; the classic picture stands in', e?.message ?? e);
@@ -220,7 +287,6 @@ export async function loadRideForgeArt(
     if (!dye) c32 = recolorHorse(c32, look, { bottomFirst: false, legs: false, tack: false });
     return renderer.uploadTexture('img', records[i], c32, { clamp: true });
   });
-  const keys = rideShotKeys();
   const shots = Object.fromEntries(keys.map((key, i) => [key, frames[i]]));
   const gaits = Object.fromEntries(
     Object.entries(RIDE_GAITS).map(([gait, n]) => [
@@ -231,8 +297,8 @@ export async function loadRideForgeArt(
   return {
     forged: true,
     fileName: RIDE_FORGE_DIR,
-    width: RIDE_CANVAS.width,
-    height: RIDE_CANVAS.height,
+    width: canvas.width,
+    height: canvas.height,
     frames,
     shots,
     gaits,
