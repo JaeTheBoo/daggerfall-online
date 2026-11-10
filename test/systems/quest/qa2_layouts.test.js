@@ -187,8 +187,13 @@ test('QUEST-AUDIT II PIN-SLEEP: a session whose pin cannot be honoured leaves th
 test('AUDIT QA2 PIN-SLEEP: the host\'s pin loop, run (layoutPins.js admitPinnedPacks, lifted out of world.js applyLayoutPins): a pin into a pack that will not load loses it and holds its town back, a pin whose pack loads keeps it and holds nothing; a held-back town holds back its own records only; and a record whose OWN stamp names a pack switched on that did not load this session sleeps in any town - online the room\'s pins name only its homes\' towns (mutants: the town unheld, the key unkept, one town holding every town back, the missing packs unread)', async () => {
   try {
     const pinsOf = () => new Map([[17, { in: new Set(['beautiful-villages']), out: new Set(), stamp: 'beautiful-villages@1.4.2', why: 'quest' }], [217, { in: new Set(['beautiful-cities']), out: new Set(), stamp: 'beautiful-cities@0.5.0', why: 'house' }]]);
+    const retiredOut = pinsOf();
+    const retired = await admitPinnedPacks(retiredOut, async () => false);
+    assert.equal(retired.dropped, 0, 'a retired pack is let go, never counted as one that did not load');
+    assert.deepEqual([...retired.heldBack], [], 'and its town is not held back: its records are seated again as the town stands');
+    assert.deepEqual([...retiredOut.get(17).in, ...retiredOut.get(217).in], [], 'no pin lets a retired pack in');
     const p = pinsOf();
-    const { dropped, heldBack } = await admitPinnedPacks(p, async (v) => v === 'beautiful-cities');
+    const { dropped, heldBack } = await admitPinnedPacks(p, async (v) => v === 'beautiful-cities', { retired: new Set() });
     assert.equal(dropped, 1);
     assert.deepEqual([...heldBack], [17], 'the town whose pack would not load, by its key');
     assert.deepEqual([...p.get(17).in], [], 'its pin lets nothing in');
@@ -435,4 +440,23 @@ test('QUEST-AUDIT II SITE-LINKS: a resync makes each Place\'s site link again, n
     assert.equal(A.m.getSiteLinks(SITE_TYPES.Building, PARTY_MAP, innOf(quest).buildingKey).length, 1, 'the building\'s mount finds it once');
     assert.equal(linksOf(A.m, solo).length, 1, 'another quest\'s link untouched');
   } finally { _resetLayoutPins(); _resetWorldDataReplacement(); }
+});
+
+test('PACK-HOMES with the quests: a contract taken while the town stood in a retired pack\'s layout is seated again in Daggerfall\'s once the pack is gone - the pins the records ask for let the pack go without holding the town back - and is handed in there (mutant: the retired pack held back, the contact asleep for good)', async () => {
+  const t = townWithLayouts();
+  try {
+    pins(BC); t.block = MODDED;
+    const c = t.takeContract(2);
+    assert.equal(c.hall.siteDetails.buildingKey, makeBuildingKey(0, 0, 2), 'met in the pack\'s hall');
+    // the pack retired: no mod serves the town, and the real pin loop runs under its default
+    pins(() => false); t.block = CLASSIC;
+    const asked = pinsFrom(layoutRecordsOf({ sites: t.machine.getAllActiveQuestSites(), questors: t.machine.getAllActiveQuestors() }));
+    const { heldBack } = await admitPinnedPacks(asked, async () => false);
+    assert.deepEqual([...heldBack], []);
+    setLayoutPins(asked, { heldBack });
+    assert.equal(t.machine.reseatMovedSites(t.world), 1, 'the contact moved');
+    assert.equal(c.qgiver.questorData.buildingKey, makeBuildingKey(0, 0, 1), 'on the guild\'s contact in the hall as Daggerfall lays it');
+    assert.equal(c.hall.siteDetails.buildingKey, makeBuildingKey(0, 0, 1));
+    assert.equal(c.handsIn(1), true, 'the return click hands in');
+  } finally { _resetLayoutPins(); }
 });

@@ -1,4 +1,3 @@
-// SNOWFALL1 (2026-10-08, Mac: "These should be on by default and integrate into our enhanced environments seamlessly") -
 // THE CONTROLLER AND ITS HOSTS. systems/snowfallRuntime.js is DynamicSnowController's frame over the port's world (the
 // local window, the middle ring, the streamed blanket, the far track mask, the stamps, the refill, the snowpack's
 // clock); scenes/snowfallHost.js stands it on a host's ground (the tiles, a rebuilt tile replacing its old one, the
@@ -11,15 +10,17 @@ import { readFileSync } from 'node:fs';
 import { SnowCoverage, SNOWFALL_BUILT_IN, roadCorners } from '../../src/systems/snowfall.js';
 import { SnowfallRuntime, MID, BLANKET, FAR, SNOW_GUARD_BAND, SNOW_FRAME_BUDGET_MS } from '../../src/systems/snowfallRuntime.js';
 import { createSnowfallHost, snowfallNetwork, settlementsIn, snowPixelBox, authoredTiles, newSnowfallSaveData, SNOWFALL_COMMAND, snowfallOn } from '../../src/scenes/snowfallHost.js';
-import { SNOW_VS, snowTerrainFs, SNOW_ATTR, SNOW_UNITS } from '../../src/render/snowfallGlsl.js';
+import { SNOW_VS, snowTerrainFs, SNOW_ATTR, SNOW_UNITS, SNOW_ALBEDO_SECOND } from '../../src/render/snowfallGlsl.js';
+import { snowAlbedo } from '../../src/systems/ownTextures/ownTextureRules.js';
+import { glslFunctions } from '../glsl.mjs';   // The vertex law run as written
 import { EL_LANE } from '../../src/render/enhancedLighting.js';
 import { classicShadowLane } from '../../src/render/classicShadowLane.js';
 import { setModSetting, modSetting } from '../../src/systems/modSettings.js';
 import { buildTerrainGrid, surfaceNormalAt, surfaceNormalFromSamples, gridValueAt } from '../../src/world/terrain/terrainSurface.js';
 import { HEIGHTMAP_DIMENSION } from '../../src/world/terrain/terrainSampler.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2: the world host whole
+import { MASKS } from '../snowMasks.mjs';   // Our snow law's masks over a made-up winter set - Snowfall's own are retired
 
-const MASKS = [103, 303, 403].map((a) => new Uint8Array(readFileSync(new URL(`../../public/art/snowfall/snow_surface_masks_${a}.bytes`, import.meta.url))));
 const SIZE = 819.2;
 
 /** A synthetic world: map pixels round (500, 250), each a plane tilted 5 cm and 2 cm a metre, record 1 tiles (with a
@@ -269,7 +270,7 @@ test('SNOWFALL1 the ground\'s helpers: BasicRoadsBridge\'s network round a pixel
   assert.throws(() => authoredTiles({ ...loc(0), missing: true }, maps, blocks), /Authored block unavailable/);
 });
 
-test('SNOWFALL1 the shader: the snow program is the ground\'s own fragment program on all three lanes - its tile decode alone replaced by the mod\'s snow, its light, shadows and fog kept; the vertex law feeds what the ground\'s fragment reads; the pictures sit above every unit the world programs use (mutants: the decode span; the light dropped; a unit inside 0-15)', async () => {
+test('SNOWFALL1 the shader: the snow program is the ground\'s own fragment program on all three lanes - its tile decode alone replaced by our snow (OWN-WORK4: our look, the packed track), its light, shadows and fog kept; the vertex law feeds what the ground\'s fragment reads; the pictures sit above every unit the world programs use (mutants: the decode span; the light dropped; a unit inside 0-15)', async () => {
   const { Renderer } = await import('../../src/render/renderer.js');
   const sources = [];
   const gl = new Proxy({}, { get(_, k) {
@@ -289,11 +290,13 @@ test('SNOWFALL1 the shader: the snow program is the ground\'s own fragment progr
     const tail = fs.slice(fs.indexOf('  vec3 n = normalize(vNormal);\n'));
     assert.ok(snow.endsWith(tail), `${name}: the light after the decode is the ground's own, unchanged`);
     assert.ok(!snow.slice(snow.indexOf('void main() {')).includes('unwrapped'), `${name}: the tile decode is gone`);
-    assert.match(snow, /SNOWFALL1: THE MOD'S SNOW IN PLACE OF THE TILE/);
+    assert.match(snow, /SNOWFALL1 \/ OWN-WORK4: OUR SNOW IN PLACE OF THE TILE/);
+    // Our look - a path's snow trodden 5% grey, a track packed darker as the snow it pressed was deep
+    assert.match(snow, /\* \(1\.0 - clamp\(pathW, 0\.0, 1\.0\) \* 0\.05\);\n\s*float packed = \(1\.0 - remain\) \* smoothstep\(0\.0, 0\.75, depth\) \* uSnowDarkening;\n\s*vec3 tex = albedo \* \(1\.0 - packed\) \* mix\(vec3\(1\.0\), vec3\(0\.94, 0\.97, 1\.03\), clamp\(packed \* 4\.0, 0\.0, 1\.0\)\);/, `${name}: our packed snow`);
     assert.match(snow, /in vec4 vSnow;/);
     if (fs.includes('elDecode(')) assert.match(snow, /elDecode\(textureGrad\(uSnowAlbedo, albedoUV, albedoDx, albedoDy\)/, `${name}: the albedo decoded as the lane decodes its pictures`);
     // AUDIT ENVIRONS: the albedo's footprint taken before the first discard (CLIP_AFTER's law), and the mask reads where they count
-    const span = snow.slice(snow.indexOf('SNOWFALL1: THE MOD\'S SNOW IN PLACE OF THE TILE'));
+    const span = snow.slice(snow.indexOf('OUR SNOW IN PLACE OF THE TILE'));
     assert.ok(span.indexOf('dFdx(albedoUV)') > 0 && span.indexOf('dFdx(albedoUV)') < span.indexOf('discard;'), `${name}: the gradient before any discard`);
     assert.ok(span.indexOf('if (coverage - 0.005 < 0.0) discard;') < span.indexOf('textureLod(uSnowContext'), `${name}: the coverage's discard before the context's read`);
     assert.match(span, /if \(m > 0\.0\) \{[^}]*textureLod\(uSnowFar,/, `${name}: the far mask read only inside the ring's hand-off band`);
@@ -301,7 +304,7 @@ test('SNOWFALL1 the shader: the snow program is the ground\'s own fragment progr
   }
   for (const v of ['out vec3 vNormal;', 'out vec3 vWorldPos;', 'out vec2 vLocalXZ;', 'out vec4 vSnow;']) assert.ok(SNOW_VS.includes(v), v);
   // AUDIT ENVIRONS: the vertex law's surface offset stands on the blanket's painted track edge as the fragment's coverage
-  // does (DynamicSnow.glsl: max(onPath, st.g) before _SurfaceOffset); the blanket reads no window mask (it rises by its own)
+  // does (Snowfall 1.0.5's shader took max(onPath, st.g) before its surface offset); the blanket reads no window mask (it rises by its own)
   // AUDIT PRECIP GROUND-9 (PIN MOVED): and the coverage laid where the ground wears snow (precip4_snowground pins snowLaid)
   assert.match(SNOW_VS, /float cover = st\.g;[^\n]*\n\s*if \(blanket && st\.b != 0\.0\) cover = max\(cover, snowOnPath\(st\.b, statUV\)\);\n\s*cover \*= laid;\n\s*float offset = cover \* uSnowRadius\.z \* st\.a \* fade;/);
   assert.match(SNOW_VS, /if \(!blanket\) \{[^\n]*\n\s*float depth = snowResolve\(textureLod\(uSnowContext/);
@@ -317,8 +320,6 @@ test('SNOWFALL1 the hosts: world.js and exterior.js build the one runtime on the
     assert.match(s, /const snowfall = createSnowfallHost\(\{ gl: renderer\.gl, renderer, enhanced: !!sky\.enhanced, ground: /, `${host}: built on the lane, over its ground`);
     // AUDIT PRECIP GROUND-9 (PIN MOVED): the world host's winter is whether snow lies about the player on the snow lane
     assert.match(s, /snowfall\.frame\(\{ now: now \/ 1000, inside: true, player: null, weather, seconds: worldMinutes\(\) \* 60, winter: (?:snowCover\.winterNear\()?season === SEASON\.Winter\)?, /, `${host}: ticked indoors`);
-    // PIN MOVED (PRECIP4, 2026-10-19): the streamed world's winter is the snow under the player on the snow lane
-    // (scenes/snowCoverHost.js winterAt - the season off it)
     assert.match(s, /snowfall\.frame\(\{ now: now \/ 1000, inside: false, player: snowPlayer\(\), weather, seconds: worldMinutes\(\) \* 60, winter: (?:season === SEASON\.Winter|snowCover\.winterNear\(season === SEASON\.Winter\)), [^\n]*npcs: snowNpcs, corpses: snowBodies \}\);/, `${host}: ticked outdoors, the walkers and the bodies handed`);
     const draw = s.search(/^ {4}(if \(!tvf\) )?snowfall\.draw\(/m), ground = s.indexOf('renderer.drawTerrain(', draw), deck = s.lastIndexOf('renderer.setCloudShadow(sky?.cloudShadow ?? null);', draw);
     assert.ok(draw > 0 && deck > 0 && deck < draw && ground > draw, `${host}: the snow under the frame's cloud deck, before the ground under it`);
@@ -331,16 +332,12 @@ test('SNOWFALL1 the hosts: world.js and exterior.js build the one runtime on the
   }
   const w = hostText('src/scenes/world.js');
   assert.match(w, /snowfall\.offsetOrigin\(r\.offset\);/);
-  assert.match(w, /^ {4}snowfall\.promoted\(built\.get\(pkey\)\);/m, 'OnPromoteTerrainData');   // PIN MOVED (IC-SWAP-BEHIND): the entry under the pixel's own key (`key` the build's, behind a standing view)
+  assert.match(w, /^ {4}snowfall\.promoted\(built\.get\(pkey\)\);/m, 'OnPromoteTerrainData');
   assert.match(w, /if \(!tvf\) snowfall\.draw\(cullOn \? snowOutside : null\);/, 'never under the travel view, its blanket culled to the frustum');
   assert.match(w, /const snowOutside = \(box, x, y, z\) => aabbOutside\(_planes, box, x, y, z\);/, 'by the frame\'s own planes');
   assert.match(w, /return surfaceHeightAt\(p\.samples, lx, lz, p\._stride \?\? 1\) \+ t\[1\];/, 'the drawn ground the snow reads is the one surfaceAt answers');
-  // PIN MOVED (SNOW-THREAD, 2026-10-26): the drawn ground's laws are systems/snowfall/snowGroundLaw.js's, which the snow's
-  // build worker reads too - scenes/snowGround.js hands its entries to them; the laws are pinned by behaviour in test/systems/snowthread.test.js
   assert.match(w, /bare: \(p, lx, lz\) => snowGroundBare\(p, lx, lz\),/, 'the carved sea is bare');
   assert.match(w, /height: \(p, lx, lz\) => snowGroundHeight\(p, !!host\.deepWaters, lx, lz\),/, 'the floor drawn there, the bed carved under a shore');
-  // PIN MOVED (BAY-LEFT-GROUND, D3): on the Bay Basic Roads' own network, or none; past the Bay TESA's own roads, by the
-  // painter's word (test/render/bayleftground_snow.test.js)
   assert.match(w, /const net = !inBay\(p\.px, p\.py\)\n\s*\? snowfallNetworkBeyond\(p\.px, p\.py, p\.paths\)\n\s*: raw\?\.source === 'basic-roads'\n\s*\? snowfallNetwork\(raw, p\.px, p\.py\)\n\s*: null;/, 'Basic Roads\' own network, or none');
   for (const host of ['src/scenes/worldModes.js', 'src/scenes/dungeonContext.js']) assert.doesNotMatch(read(host), /createSnowfallHost/, `${host}: none`);
 });
@@ -380,9 +377,9 @@ test('SNOWFALL1 the renderer\'s snow draw: the installed set\'s snow program, th
   const binds = log.slice(log.findIndex((c) => c[0] === 'activeTexture' && c[1] === glEnum('TEXTURE0') + 16)).filter((c) => c[0] === 'bindTexture').slice(0, 5).map((c) => c[2].id);
   assert.deepEqual(binds, ['d', 's', 'c', 'f', 'a'], 'dynamic, static, context, far, albedo');
   const order = log.map((c) => c[0] === 'enable' || c[0] === 'disable' ? `${c[0]}:${[...ids].find(([, v]) => v === c[1])?.[0]}` : c[0] === 'polygonOffset' ? `offset:${c[1]},${c[2]}` : c[0] === 'drawElements' ? 'draw' : null).filter(Boolean);
-  // AUDIT ENVIRONS: the pass's own Offset -0.25, -0.25 (SNOW_LAYER) round the draw and nothing else switched - its back
-  // faces culled as the ground's are (no Cull statement: Unity's Back; the grids wind as the ground's)
-  assert.deepEqual(order.slice(0, 4), ['enable:POLYGON_OFFSET_FILL', 'offset:-0.25,-0.25', 'draw', 'disable:POLYGON_OFFSET_FILL'], 'a quarter step over the ground, the offset handed back');
+  // AUDIT ENVIRONS: the snow's own offset (SNOW_LAYER) round the draw and nothing else switched - its back faces culled
+  // as the ground's are; PIN MOVED: our -0.5, -1 in place of the retired shader's -0.25, -0.25
+  assert.deepEqual(order.slice(0, 4), ['enable:POLYGON_OFFSET_FILL', 'offset:-0.5,-1', 'draw', 'disable:POLYGON_OFFSET_FILL'], 'a step over the ground, the offset handed back');
   assert.ok(!order.includes('disable:CULL_FACE'), 'the cull left on');
   const generic = calls('vertexAttrib4f');
   assert.deepEqual(generic.map((c) => c.slice(1)), [[SNOW_ATTR.ctxA, -1, 0, 0, 0], [SNOW_ATTR.ctxA, 0, 0, 0, 1]], 'the local window\'s Excluded context, and 0,0,0,1 again after it');
@@ -412,4 +409,49 @@ test('SNOWFALL1 the ground the snow reads: a pixel\'s normal from its samples al
   const bump = new Float32Array(4); bump[3] = 1;   // one quad, its (1,1) corner raised
   assert.equal(gridValueAt(bump, 2, 2, 1, 0.75, 0.25), 0.25, 'below the diagonal: the (1,0) half');
   assert.equal(gridValueAt(bump, 2, 2, 1, 0.25, 0.75), 0.25, 'above it: the (0,1) half');
+});
+
+test('OWN-WORK4 AUDIT the vertex law, ours (bible/03-World/Snowfall.md): a track narrower than the grid\'s step kept by the deepest press across the vertex\'s cell; a sharper track deeper at its centre and higher at its shoulders; a body leaves the setting\'s depth; the tiers\' edges eased flat at both ends; the ring on the blanket three quarters into its band (mutants: the cell\'s press one tap; the track unsharpened; the body\'s depth unread; the landing at the band\'s end)', () => {
+  // a track mask 8 texels across, pressed (red 0) along one column only - x = 3
+  const mask = (uv) => (Math.floor(uv[0] * 8) === 3 ? [0, 1, 0, 1] : [1, 1, 0, 1]);
+  const fns = glslFunctions(SNOW_VS, {
+    uSnowDynTexel: [1 / 8, 1 / 8, 8, 8], uSnowDynMap: [0, 0, 1, 0], uSnowLimits: [0, 0.8, 0.4, 0.1], uSnowFlags: [1, 0, 0, 0],
+    textureLod: (_s, uv) => mask(uv),
+  });
+  assert.equal(fns.snowPressed([4.5 / 8, 0.5])[0], 0, 'a vertex a texel off the track still stands in it');
+  assert.equal(fns.snowPressed([5.5 / 8, 0.5])[0], 1, 'two texels off, the snow whole');
+  assert.equal(fns.snowDynAt([4.5 / 8, 0.5])[0], 1, 'one tap alone would lose it');
+  assert.match(SNOW_VS, /vec2 dyn = uSnowFlags\.x >= 0\.5 \? snowPressed\(dynUV\) : snowDynAt\(dynUV\);/, 'the window and the ring read the cell\'s press');
+  // the profile: stored as is at 0, eased at 1 - the centre deeper, the shoulders higher
+  const remain = (r, sharp, depth = 0.4, body = 1) => { fns.globals.uSnowFlags = [1, 0, 0, sharp]; return fns.snowRemain([r, body], depth); };
+  assert.ok(Math.abs(remain(0.3, 0) - 0.3) < 1e-9 && Math.abs(remain(0.8, 0) - 0.8) < 1e-9, 'the stored profile');
+  assert.ok(remain(0.3, 1) < 0.3 && remain(0.8, 1) > 0.8, 'sharper: deeper in, higher out');
+  assert.ok(Math.abs(remain(1, 1, 0.4, 0) - 0.25) < 1e-9, 'a body leaves 0.1 m of 0.4 m');
+  // our ease: flat at both ends, a half at the middle
+  assert.deepEqual([fns.snowEase(0), fns.snowEase(0.5), fns.snowEase(1), fns.snowEase(2)], [0, 0.5, 1, 1]);
+  assert.ok(fns.snowEase(0.02) < 0.001 && fns.snowEase(0.98) > 0.999, 'no crease at either end');
+  // the ring's landing: done three quarters into a 24 m band, half way at 9 m
+  assert.equal(fns.snowLanding(18, 24), 1);
+  assert.ok(Math.abs(fns.snowLanding(9, 24) - 0.5) < 1e-9);
+});
+
+test('OWN-WORK4 AUDIT the snow\'s albedo never shows its tile\'s repeat: read again turned, at 1 / phi^2 of its scale, 40% of the colour - a field of snow a whole number of tiles along is no longer the same snow (mutants: the second read dropped; its scale a whole tile)', () => {
+  const A = snowAlbedo(64);
+  const at = (u, v) => { const x = ((Math.floor(u * 64) % 64) + 64) % 64, y = ((Math.floor(v * 64) % 64) + 64) % 64; return A.data[(y * 64 + x) * 4 + 1]; };
+  const S = SNOW_ALBEDO_SECOND, [a, b, c, d] = S.turn;
+  const snowAt = (u, v) => {
+    const tu = (a * u + c * v) * S.scale + S.shift[0], tv = (b * u + d * v) * S.scale + S.shift[1];
+    return at(u, v) * (1 - S.share) + at(tu, tv) * S.share;
+  };
+  // how like itself the snow is a few tiles on: 1 for the tile alone
+  const likeness = (k) => {
+    let same = 0, n = 0;
+    for (let i = 0; i < 400; i++) { const u = (i % 20) / 20 + 0.013, v = Math.floor(i / 20) / 20 + 0.029; same += Math.abs(snowAt(u, v) - snowAt(u + k, v)); n++; }
+    return same / n;
+  };
+  for (const k of [1, 2, 3, 5, 8]) assert.ok(likeness(k) > 1.5, `${k} tiles on, the snow differs (${likeness(k).toFixed(2)})`);
+  const snow = snowTerrainFs(EL_LANE.terrainFs);
+  assert.match(snow, /mat2 turn = mat2\(0\.8, 0\.6, -0\.6, 0\.8\) \* 0\.381966;/);
+  assert.match(snow, /vec3 albedo = mix\(elDecode\(textureGrad\(uSnowAlbedo, albedoUV, albedoDx, albedoDy\)\.rgb\), second, 0\.4\)/);
+  assert.match(snow, /vec3 second = elDecode\(textureGrad\(uSnowAlbedo, turnUV, turn \* albedoDx, turn \* albedoDy\)\.rgb\);/, 'its footprint the first\'s, turned');
 });

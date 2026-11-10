@@ -391,8 +391,8 @@
   {
     "name": "CLIMB5-walker-faces-the-camera",
     "file": "src/net/peer/peerRiders.js",
-    "old": "const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // CLIMB5: facing the wall it climbs",
-    "new": "const yaw = pose.yaw, view = viewOf(yaw, feet, eye);   // CLIMB5: facing the wall it climbs",
+    "old": "      const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // Facing the wall it climbs",
+    "new": "      const yaw = pose.yaw, view = viewOf(yaw, feet, eye);   // Facing the wall it climbs",
     "tests": [
       "test/net/climb5.test.js"
     ],

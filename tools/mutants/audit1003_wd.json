@@ -6,7 +6,9 @@
     "new": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (CASE WHEN ? = ? THEN NULL ELSE ? END)\n",
     "tests": [
       "test/systems/quest/audit1003_wd.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "Every layout a claim may name is Daggerfall's own now: the town packs' stamps are refused 426 before the write, and a null claim in a town of stamped rows is refused 409. So a hall is written only in a town of null rows or none, where the town's oldest stamp and the hall's own are both null. The SQL is kept for a layout the game stands again; a pin returns with it."
   },
   {
     "name": "AUDIT1003-WD1-the-towns-stamp-unread",
@@ -15,7 +17,9 @@
     "new": "        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, (CASE WHEN ? = ? THEN ? END)\n",
     "tests": [
       "test/systems/quest/audit1003_wd.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "Every layout a claim may name is Daggerfall's own now: the town packs' stamps are refused 426 before the write, and a null claim in a town of stamped rows is refused 409. So a hall is written only in a town of null rows or none, where the town's oldest stamp and the hall's own are both null. The SQL is kept for a layout the game stands again; a pin returns with it."
   },
   {
     "name": "AUDIT1003-WD1-the-writes-guard",

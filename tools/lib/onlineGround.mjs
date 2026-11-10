@@ -1,7 +1,7 @@
 // @ts-check
 // THE ONLINE GROUND IN NODE: a pixel's terrain job as the world host posts it online (scenes/pixelBuild.js), on the
-// player's own ARENA2. The room's switches stand (systems/online/onlineLane.js): Basic Roads with its rivers and its
-// smoothing, both town packs, the jungle. The boot's repairs stand (scenes/world.js): the coastal climates and the steep
+// player's own ARENA2. The room's switches stand (systems/online/onlineLane.js): the Bay's own road network with its
+// rivers and its smoothing, and the jungle. The boot's repairs stand (scenes/world.js): the coastal climates and the steep
 // towns' ground. The kernel runs on this thread, as the game's own fallback does (world/terrain/terrainGenClient.js),
 // holding the network, the landforms' tables and the sites past the Bay. The places host lays the roads past the Bay
 // through its own roads host, and a town past the Bay is laid once its regions have landed.
@@ -20,7 +20,7 @@ import { townGateRoads, townWayBlocks } from '../../src/world/townGates.js';
 import { placeMainDoors } from '../../src/world/placeDoors.js';
 import { Arch3dFile } from '../../src/formats/arch3dFile.js';
 import { setTownWallPaths, townWallPathsReader } from '../../src/world/townWalls.js';
-import { loadModRoads, MOD_ROADS, WATER_BYTE } from '../../src/world/roadsProducer.js';
+import { settlementsOf, WATER_BYTE } from '../../src/world/roadsProducer.js';
 import { landformSites, landformClimates, landformSitesBeyond } from '../../src/world/landforms.js';
 import { pastBaySites } from '../../src/world/pastBayRows.js';
 import { arenaPixels } from '../../src/world/arenaPlaces.js';
@@ -63,35 +63,22 @@ export const ONLINE_JOB_FIELDS = Object.freeze({
   ecotone: "the border's nature, laid after the plan",
 });
 
-/** Basic Roads' arrays from the tree's own vendored copy, as the page fetches them, with the room's switches. */
-async function basicRoads() {
-  const read = async (/** @type {string} */ url) => {
-    const bytes = readFileSync(fileURLToPath(url));
-    return {
-      ok: true,
-      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-    };
-  };
-  const net = await loadModRoads(/** @type {any} */ (read), MOD_ROADS);
-  const room = ONLINE_ROOM_MOD_KEYS['roads-hazelnut'];
-  return net && { ...net, water: !!room.RiversAndStreams, smooth: room.SmoothRoads !== false };
-}
-
 /**
- * The online ground over an ARENA2 folder. Answers the world (tools/atlasMeasure.mjs, the packs on), the terrain client,
+ * The online ground over an ARENA2 folder. Answers the world (tools/atlasMeasure.mjs, served), the terrain client,
  * `locationAt(px, py)` a Bay pixel's town, and `ground(loc, px, py)` a pixel's build (a town's, or none's), each after
- * its roads have landed. Throws where the vendored roads are missing: no other network is the room's.
+ * its roads have landed. The Bay's network is built on this thread from its settlements, as the world host asks it.
  * @param {string} arena2 @param {{ waitMs?: number }} [o]
  */
 export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
-  const roads = await basicRoads();
-  if (!roads) throw new Error("onlineGround: Basic Roads' arrays did not load (vendor/roads-hazelnut)");
+  const room = ONLINE_ROOM_MOD_KEYS['roads-hazelnut'];
   /** @type {any} */ let terrainGen = null;
   /** @type {any} */ let woodsReader = null;
   const hook = {
     woodsBytes: /** @type {?Uint8Array} */ (null),
     /** the boot's repairs, as scenes/world.js makes them before anything streams */
+    maps: /** @type {any} */ (null),
     woodsFile(/** @type {(n: string) => Uint8Array} */ bytes, /** @type {any} */ maps) {
+      hook.maps = maps;
       const raw = bytes('WOODS.WLD'),
         file = new WoodsFile();
       if (!file.load(raw)) throw new Error('onlineGround: WOODS.WLD failed to load');
@@ -104,7 +91,9 @@ export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
     terrainGen(/** @type {any} */ woods) {
       woodsReader = woods;
       terrainGen = new TerrainGenClient({ woods });
-      terrainGen.setRoadsData(roads);
+      // the room's network, as scenes/world.js asks it: the Bay's settlements, its two switches, Basic Roads' name
+      const switches = { smooth: room.SmoothRoads !== false, water: !!room.Enabled && !!room.RiversAndStreams };
+      terrainGen.setRoads(settlementsOf(hook.maps), null, switches, room.Enabled ? 'basic-roads' : 'generated');
       return terrainGen;
     },
     /** a crossing's land, as scenes/tamrielSweepsHost.js arenaJoinLand reads it */
@@ -118,7 +107,7 @@ export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
   console.log = () => {};
   /** @type {any} */ let world;
   try {
-    world = await loadWorldAtlas(arena2, { packs: true, ground: hook });
+    world = await loadWorldAtlas(arena2, { served: true, ground: hook });
   } finally {
     console.log = log;
   }

@@ -273,8 +273,8 @@
   {
     "name": "FB1028-yards-the-walkers-shut",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      const places = yardTown || portTown ? await townPlacesFor(dfLocation, lefaySpot, climate?.people, loc, yardShut, () => breather.breathe()) : null;   // TS7: on the town's own ground; IC-STUTTER: a step at a time through the build's breather",
-    "new": "      const places = yardTown || portTown ? await townPlacesFor(dfLocation, lefaySpot, climate?.people, loc, walkShut, () => breather.breathe()) : null;   // TS7: on the town's own ground; IC-STUTTER: a step at a time through the build's breather",
+    "old": "loc, yardShut, () => breather.breathe())",
+    "new": "loc, walkShut, () => breather.breathe())",
     "tests": [
       "test/world/fb1028_walls.test.js"
     ]

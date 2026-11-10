@@ -336,8 +336,8 @@
   },
   {
     "name": "ARENAFIX-TORCH-LEFT",
-    "file": "src/systems/arena/arenaMove.js",
-    "old": "    for (const t of d?.droppedTorches ?? []) {\n      const it = droppedLightItem(t);\n      if (it) {\n        out.crate.push(it);\n        out.lights++;\n      }\n    } // ARENA-FIX 11\n  }",
+    "file": "src/systems/houseScene.js",
+    "old": "    for (const torch of entry?.droppedTorches ?? []) {\n      const light = droppedLightItem(torch);\n      if (light) {\n        out.goods.push(light);\n        out.lights++;\n      }\n    }\n  }",
     "new": "  }",
     "tests": [
       "test/systems/arena/arena_fix.test.js",
@@ -346,9 +346,9 @@
   },
   {
     "name": "ARENAFIX-TORCH-CONDITION",
-    "file": "src/systems/arena/arenaMove.js",
-    "old": "    currentCondition: Math.max(1, Math.ceil((Number(t.time) || 0) / LIGHT_SECONDS_PER_CONDITION)),",
-    "new": "    currentCondition: Math.max(1, Math.floor((Number(t.time) || 0) / LIGHT_SECONDS_PER_CONDITION)),",
+    "file": "src/systems/houseScene.js",
+    "old": "    currentCondition: Math.max(1, Math.ceil((Number(torch.time) || 0) / LIGHT_SECONDS_PER_CONDITION)),",
+    "new": "    currentCondition: Math.max(1, Math.floor((Number(torch.time) || 0) / LIGHT_SECONDS_PER_CONDITION)),",
     "tests": [
       "test/systems/arena/arena_fix.test.js"
     ]

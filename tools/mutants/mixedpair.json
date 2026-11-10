@@ -209,8 +209,8 @@
   {
     "name": "MIXEDPAIR-sheathed-for-pellets",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "    if (playerWeapon.mixedPair) {   // MIXED-PAIR: a pair's blade still fights",
-    "new": "    if (false) {   // MIXED-PAIR: a pair's blade still fights",
+    "old": "    if (playerWeapon.mixedPair) {   // A pair's blade still fights - its gun's pull falls to it (gunReady)",
+    "new": "    if (false) {   // A pair's blade still fights - its gun's pull falls to it (gunReady)",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]

@@ -733,8 +733,8 @@
   {
     "name": "JUNGLE-ROADSIDE-a-pair-tree-never-giving-way-to-its-half",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      batch.lptProto = g.spans ? [far, ...g.spans] : far;   // JUNGLE-ROADSIDE: and to its pair trees' halves",
-    "new": "      batch.lptProto = far;   // JUNGLE-ROADSIDE: and to its pair trees' halves",
+    "old": "batch.lptProto = g.spans ? [far, ...g.spans] : far;",
+    "new": "batch.lptProto = far;",
     "tests": [
       "test/world/jungleroadside.test.js"
     ]

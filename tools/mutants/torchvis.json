@@ -29,8 +29,8 @@
   {
     "name": "TORCHVIS-the-weapon-comes-back-with-the-torch",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      if (torchOnly && !gunSliding) return;   // TORCH-VIS: the lit hand ALONE - a sheathed stance still draws no weapon, clone or sprite (FIELD-GUN13: unless the gun is still on its way out, which the hand is drawn behind)\n",
-    "new": "",
+    "old": "      if (torchOnly && !gunSliding) return;   // The lit hand ALONE - a sheathed stance still draws no weapon, clone or sprite (FIELD-GUN13: unless the gun is still on its way out, which the hand is drawn behind)\n      // And the shield ALONE is no more a weapon than the torch",
+    "new": "      // And the shield ALONE is no more a weapon than the torch",
     "tests": [
       "test/systems/ht1_handheldtorches.test.js"
     ]

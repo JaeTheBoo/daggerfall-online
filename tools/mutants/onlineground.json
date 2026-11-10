@@ -20,8 +20,8 @@
   {
     "name": "OG-rivers-off",
     "file": "tools/lib/onlineGround.mjs",
-    "old": "  return net && { ...net, water: !!room.RiversAndStreams, smooth: room.SmoothRoads !== false };",
-    "new": "  return net && { ...net, water: false, smooth: room.SmoothRoads !== false };",
+    "old": "      const switches = { smooth: room.SmoothRoads !== false, water: !!room.Enabled && !!room.RiversAndStreams };",
+    "new": "      const switches = { smooth: room.SmoothRoads !== false, water: false };",
     "tests": [
       "test/tooling/onlineground.test.js"
     ]

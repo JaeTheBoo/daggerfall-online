@@ -255,8 +255,7 @@
     "old": "export const worldDataServesBlock = (blockName) =>\n  _portBlocks.has(blockName) ||\n  familyIndex(blockName) >= 0 ||\n  (worldDataOn() && (_assets.get(blockReplacementFilename(blockName)) ?? []).some((a) => a.isOn?.() ?? true));",
     "new": "export const worldDataServesBlock = (blockName) => _portBlocks.has(blockName) || familyIndex(blockName) >= 0 || false;",
     "tests": [
-      "test/world/atlas/f1_atlas_layer.test.js",
-      "test/world/atlas/f1_atlas_packs.test.js"
+      "test/world/atlas/f1_atlas_layer.test.js"
     ]
   },
   {

@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite';
-import { createReadStream, readdirSync, statSync } from 'node:fs';
+import { createReadStream, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { landingHtml, readBuildSha } from './scripts/landingHtml.mjs';
 import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // STUDIO1: the studio's listing, served and built from the folder
 import { firstVisitPinsPlugin } from './scripts/firstVisitPins.mjs';   // FIRST-VISIT: the kept answers' pins, computed by the build and the dev server
 import { noImportedTopLevelAwait } from './scripts/noTopLevelAwait.mjs';   // WEBKIT-TLA (AUDIT FB1029g TLA-1): no imported chunk awaits at its top level
 import { limitOpenFiles } from './scripts/openFileLimit.mjs';   // FOUNDATION F5: the assets' reads held under Windows' open-file limit (EMFILE)
+import { leanBundlePlugin } from './scripts/leanBundle.mjs';
 
 limitOpenFiles();
 
@@ -127,6 +128,19 @@ function buildTagMeta() {
         attrs: { name: 'build-tag', content: sha },
         injectTo: 'head',
       }];
+    },
+  };
+}
+
+// The notices the MIT and OFL licences require travel with every copy of the build as plain files - LICENSE (ours, the
+// MIT works we ship or ported) and Silkscreen's OFL. Nothing in the game shows or links them.
+function licenceFiles() {
+  return {
+    name: 'licence-files',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'LICENSE.txt', source: readFileSync('LICENSE', 'utf8') });
+      this.emitFile({ type: 'asset', fileName: 'OFL-Silkscreen.txt', source: readFileSync('vendor/silkscreen-five/OFL.txt', 'utf8') });
     },
   };
 }
@@ -311,5 +325,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],
+  plugins: [arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait(), licenceFiles(), leanBundlePlugin()],
+  // the workers' bundles are built apart and carry the same lean text
+  worker: { plugins: () => [leanBundlePlugin()] },
 });

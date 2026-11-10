@@ -257,7 +257,7 @@ test('ACCOUNT-HOMES the hosts, by source: the client\'s `own` is the account\'s;
   assert.match(w, /void homesBoot\.holdDeeds\(\);[^\n]*\n\s*void homesBoot\.sweepGone\(\);/);
   assert.match(w, /homesApi, onlineHomes, realm: realmSession, giveOwn: arenaGiveOwn, player: \(\) => playerEntity,/);
   assert.match(w, /say: \(line\) => townTalk\.say\(line\),/);
-  assert.match(boot, /const swept = homesGoneFrom\(\(p\.sceneCache \?\?= createSceneCache\(\)\), r\.data\.homes, \{\n\s*ownNow: \(m, k\) => !!onlineHomes\?\.homeAt\(m, k\)\?\.own,\n\s*\}\);/);
+  assert.match(boot, /const swept = homesGoneFrom\(\(p\.sceneCache \?\?= createSceneCache\(\)\), r\.data\.homes, \{\n\s*ownNow: \(m, k\) => !!onlineHomes\?\.homeAt\(m, k\)\?\.own,\n\s*packSold: Array\.isArray\(r\.data\.packSold\) \? r\.data\.packSold : \[\],\n\s*\}\);/);
   assert.match(boot, /if \(swept\.own\.length\) \{\n\s*giveOwn\(swept\.own\);\n\s*say\(homesGoneLine\(swept\.own\)\);\n\s*\}/);
   assert.match(boot, /if \(!r\?\.ok \|\| !Array\.isArray\(r\.data\?\.homes\)\) \{\n\s*goneAsked = false;\n\s*return null;\n\s*\}/, 'a list not read sweeps nothing');
   assert.match(src('src/ui/enhanced/enhancedMenu.js'), /the homes it bought and its guild place are lost\. Homes belong to your account, so your other characters lose them too\./);

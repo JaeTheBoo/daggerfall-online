@@ -1,8 +1,7 @@
-// BA1 - BETTER AMBIENCE 0.1.4 (Joshua Steinhauer), THE MOD, 1:1 (2026-09-16,
-// Mac: "Next mod to integrate 1:1 ensuring compatibility").
+// BETTER AMBIENCE 0.1.4 (Joshua Steinhauer), THE MOD, 1:1.
 //
-// Six modules whose sixteen sources ride INSIDE the shipped bundle (vendored
-// under vendor/better-ambience/Scripts/), restated in systems/betterAmbience.js
+// Six modules whose sixteen sources ride INSIDE the shipped bundle (OWN-WORK4:
+// the vendored copy is retired, its clips our own), restated in systems/betterAmbience.js
 // with two engine seams (audio.js's reverb bus and low-pass loops, renderer.js's
 // trilight ambient) and the RemoveHealth amount on ui/damageFlash.js. The pins
 // hold the restatement to the sources: the SoundList's roll and pitch, the
@@ -13,8 +12,8 @@
 // seeded fog and trilight off System.Random and the dungeon's GameObject name,
 // the reverb preset per level, the indoor rain source and its weather edge,
 // the four-frame wait; then the seams: the Mods pane against the shipped
-// modsettings (the one recorded departure), the manifest, the clips against
-// TryImportAudioClips' names, the row, the credit, the README, the registry,
+// modsettings as a literal table (the one recorded departure), the manifest,
+// TryImportAudioClips' names, each a clip our synth makes, the row, the credit,
 // and the hosts. And the COMPATIBILITY brief: Immersive Footsteps' warning
 // box fires exactly when its author says, and the classic stride's one gate
 // answers for both mods' DisableBuiltInFootsteps.
@@ -29,15 +28,14 @@ import {
   CameraShakeInstance, CameraShaker, damageShake, rigidInverse, shakeView, DEFAULT_POS_INFLUENCE, DEFAULT_ROT_INFLUENCE,
   SystemRandom, dungeonGameObjectName, dungeonFogFor, REVERB_PRESETS, reverbPresetFor,
   CLIP_LISTS, CLASSIC_LISTS, LIST_VOLUME, CLASSIC_CLIPS_KEPT, MISSING_CLIPS, AMBIENT_RAIN_CLIP, AMBIENT_RAIN_LOWPASS_HZ,
-  baClipNames, baClipName, baClipPath, baSoundKey, BA_SETTING_KEYS, BA_WALK_STEP_INTERVAL, BA_RUN_STEP_INTERVAL, BA_FOOTSTEP_VOLUME_SCALE, SHALLOW_ENTER, SHALLOW_LEAVE,
+  baClipNames, baClipName, baSoundKey, makeAmbienceClip, BA_SETTING_KEYS, BA_WALK_STEP_INTERVAL, BA_RUN_STEP_INTERVAL, BA_FOOTSTEP_VOLUME_SCALE, SHALLOW_ENTER, SHALLOW_LEAVE,
   TRANSITION_WAIT_FRAMES, BETTER_AMBIENCE_VENDOR, BETTER_AMBIENCE_MOD, classicFootstepAllowed, betterAmbience,
 } from '../../src/systems/betterAmbience.js';
-import { stringHash } from '../../src/formats/netRuntime.js';   // AUDIT 68: the fog seed's string.GetHashCode, one home
+import { stringHash } from '../../src/formats/netRuntime.js';   // The fog seed's string.GetHashCode, one home
 import { REVERB_PRESET, reverbImpulseSamples, mbToGain } from '../../src/systems/reverbPresets.js';
 import { modCompatibilityChecking, reportModCompatibilityIssues, COMPAT_WARNING_LINES, COMPAT_WARNING_LOG, BETTER_AMBIENCE_GUID, immersiveFootsteps } from '../../src/systems/immersiveFootsteps.js';
 import { MOD_SETTINGS, isFloatKey, isChoiceKey, isIntKey, isTextKey, isTupleKey, setModSetting, _resetModSettings } from '../../src/systems/modSettings.js';
 import { FEATURES, MOD_CURATED } from '../../src/systems/features.js';
-import { CREDITS } from '../../src/ui/credits.js';
 import { EQUIP_SLOTS } from '../../src/characters/paperdoll/paperdoll.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { FOOTSTEP } from '../../src/systems/footsteps.js';
@@ -45,6 +43,8 @@ import { equipTableOf } from '../../src/systems/equip.js';
 import { lookAt, multiply, trs } from '../../src/world/mat4.js';
 import { flashPlayerDamage, setRemoveHealthListener } from '../../src/ui/damageFlash.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
+import { BA_CLIPS, BA_RAIN_CLIP } from '../../src/audio/synth/clips.js';
+import { RAIN_LOOP } from '../../src/audio/synth/rain.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (p) => readFileSync(join(root, p), 'utf8');
@@ -53,12 +53,12 @@ const V = BETTER_AMBIENCE_VENDOR;
 const defaults = () => Object.fromEntries(Object.entries(MOD_SETTINGS[V].keys).map(([k, d]) => [k, d.default]));
 const seq = (rolls, tail = 0) => { let i = 0; return () => (i < rolls.length ? rolls[i++] : tail); };
 
-/** A component with recording audio, clips of one byte, scripted dice and a settable weather. */
+/** A component with recording audio, clips of one sample, scripted dice and a settable weather. */
 function rig(over = {}, { rolls = [], weather = 'sunny', fetchOk = () => true } = {}) {
   const store = { ...defaults(), ...over };
   const shots = [], loops = [], loops3d = [], reverbs = [];
   const audio = {
-    registerSound: async (k, b) => b.length > 0,
+    registerSamples: (k, x) => x.length > 0,
     playOneShot: (k, v, p) => shots.push([k, v, p]),
     loop: (k, v, o) => { const l = { k, v, o, stopped: false, stop() { this.stopped = true; } }; loops.push(l); return l; },
     loop3d: (k, pos, v, o) => { const l = { k, pos, v, o, stopped: false, stop() { this.stopped = true; } }; loops3d.push(l); return l; },
@@ -67,7 +67,7 @@ function rig(over = {}, { rolls = [], weather = 'sunny', fetchOk = () => true } 
   const w = { word: weather };
   const c = createBetterAmbience({
     audio, settings: () => readBetterAmbienceSettings(() => store), random: seq(rolls, 0), weather: () => w.word,
-    fetchClip: async (name) => (fetchOk(name) ? new Uint8Array([1]) : null), snowFree: (ci) => ci === 224,
+    makeClip: async (name) => (fetchOk(name) ? { samples: new Float32Array(1), rate: 22050 } : null), snowFree: (ci) => ci === 224,
   });
   const entity = { items: [], activeEffects: [], maxHealth: 100 };
   const slots = equipTableOf(entity);
@@ -86,20 +86,48 @@ const armor = (material) => ({ group: 'Armor', templateIndex: 102, material });
 
 // ═══ the settings, the assets, the seams ═════════════════════════════════
 
-test('BA1: the Mods pane entry is the shipped modsettings.json - six sections, twenty keys, the kinds and ranges, the mod\'s own words - with ONE recorded departure: Better Footsteps ships off beside Immersive Footsteps; the manifest, the row, the curated keys, the credit, the README, the registry', () => {
+// vendor/better-ambience is retired. Its manifest and modsettings.json, as they read at
+// cc44705af, are written here so a changed default, range or word still fails the pins below.
+const SHIPPED_MANIFEST = Object.freeze({
+  ModTitle: 'Better Ambience', ModVersion: '0.1.4', ModAuthor: 'Joshua Steinhauer', GUID: 'd5655077-ba38-4dbc-a41f-2b358cb1d680',
+  scripts: 16, clips: 51,
+});
+/** modsettings.json, key by key: [section.name, $type, Value, [Min, Max] or Options, Description]. */
+const SHIPPED_SETTINGS = Object.freeze([
+  ['Better Footsteps.enable', 'ToggleKey', true, null, 'Enables better footsteps module'],
+  ['Better Footsteps.armorVolume', 'SliderFloatKey', 1, [0, 2], 'Volume for armor clanking'],
+  ['Better Footsteps.footstepVolume', 'SliderFloatKey', 1, [0, 2], 'Volume for footsteps'],
+  ['Dungeon Reverb.level', 'MultipleChoiceKey', 1, ['Low', 'Medium', 'High']],
+  ['Camera Shake.shakeAmountAdd', 'SliderFloatKey', 0, [0, 20]],
+  ['Camera Shake.shakeAmountMultiplier', 'SliderFloatKey', 10, [0, 20]],
+  ['Camera Shake.maxShake', 'SliderFloatKey', 10, [0.1, 30]],
+  ['Camera Shake.roughness', 'SliderFloatKey', 10, [0.1, 30]],
+  ['Camera Shake.fadeInTime', 'SliderFloatKey', 0.3, [0.05, 3]],
+  ['Camera Shake.fadeOutTime', 'SliderFloatKey', 0.5, [0.05, 3]],
+  ['Dungeon Fog.enableFog', 'ToggleKey', true, null, 'Enables random dungeon Fog Effect'],
+  ['Dungeon Fog.maxFogDistance', 'SliderFloatKey', 100, [20, 200], 'Max fog distance from fog start'],
+  ['Dungeon Fog.minFogDistance', 'SliderFloatKey', 80, [20, 200], 'Min fog distance from fog start'],
+  ['Dungeon Fog.maxFogStart', 'SliderFloatKey', 10, [0, 100], 'Max fog start from camera'],
+  ['Dungeon Fog.minFogStart', 'SliderFloatKey', 0, [0, 100], 'Min fog start from camera'],
+  ['Dungeon Lighting.enableFogAmbientEffect', 'ToggleKey', true, null, 'Enables custom dungeon ambient lighting'],
+  ['Dungeon Lighting.dungeonDarkness', 'SliderFloatKey', 1, [0, 3], 'The darkness of dungeons'],
+  ['Dungeon Lighting.fogAmbientEffect', 'SliderFloatKey', 0.2, [0, 1], 'How much the random dungeon color affects dungeon lighting'],
+  ['Better Rain.enableBetterRain', 'ToggleKey', true, null, 'Makes rain particles look a bit better'],
+  ['Better Rain.enableBetterSnow', 'ToggleKey', true, null, 'Makes snow particles look a bit better'],
+]);
+const shippedValue = (name) => SHIPPED_SETTINGS.find(([k]) => k === name)[2];
+
+test('BA1: the Mods pane entry is the shipped modsettings.json - six sections, twenty keys, the kinds and ranges, the mod\'s own words - with ONE recorded departure: Better Footsteps ships off beside Immersive Footsteps; the manifest, the row, the curated keys, the credit', () => {
   const m = MOD_SETTINGS[V];
   assert.ok(m, 'the vendor entry');
-  const manifest = JSON.parse(rd('vendor/better-ambience/better-ambience.dfmod.json'));
+  const manifest = SHIPPED_MANIFEST;
   assert.equal(manifest.GUID, BETTER_AMBIENCE_MOD.guid); assert.equal(manifest.GUID, BETTER_AMBIENCE_GUID, 'the GUID Immersive Footsteps asks ModManager for');
   assert.equal(manifest.ModTitle, BETTER_AMBIENCE_MOD.title); assert.equal(manifest.ModVersion, BETTER_AMBIENCE_MOD.version); assert.equal(manifest.ModAuthor, BETTER_AMBIENCE_MOD.author);
-  assert.equal(m.title, manifest.ModTitle); assert.equal(m.author, manifest.ModAuthor);
-  assert.equal(manifest.Files.filter((f) => /\.cs$/.test(f)).length, 16, 'the sixteen sources the manifest names');
-  for (const f of manifest.Files.filter((f) => /\.cs$/.test(f))) assert.ok(rd(`vendor/better-ambience/Scripts/${f.split('/').pop()}`).length > 200, `${f} is vendored`);
-  assert.equal(manifest.Files.filter((f) => /\.wav$/i.test(f)).length, 51, 'the 51 clips the manifest names');
-  assert.match(rd('vendor/better-ambience/LICENSE'), /^MIT License/);
-  const shipped = JSON.parse(rd('vendor/better-ambience/modsettings.json'));
+  assert.equal(m.title, manifest.ModTitle); assert.ok(!('author' in m), 'no author named: the game carries no credits');
+  assert.equal(manifest.scripts, 16, 'the sixteen sources the manifest names');
+  assert.equal(manifest.clips, 51, 'the 51 clips the manifest names, 29 of them asked for - each now a clip of ours');
   const PORT_DEFAULT = Object.freeze({ 'Better Footsteps.enable': false, 'Dungeon Lighting.enableFogAmbientEffect': false });   // the two departures (modSettings.js says why; BA2 the second)
-  // PLAIN-TEXT (2026-10-19): the mod's lines that read as notes to a developer, said plainly for a player - their words, exactly
+  // PLAIN-TEXT and OWN-WORK4: every line the mod wrote, in our own words - ours, exactly
   const PLAIN = {
     'Better Footsteps.enable': 'Plays Better Ambience’s own footstep sounds',
     'Dungeon Fog.enableFog': 'Gives each dungeon its own random fog',
@@ -108,22 +136,27 @@ test('BA1: the Mods pane entry is the shipped modsettings.json - six sections, t
     'Dungeon Fog.maxFogStart': 'Furthest from you the fog can start',
     'Dungeon Fog.minFogStart': 'Nearest to you the fog can start',
     'Dungeon Lighting.enableFogAmbientEffect': 'Lights each dungeon in the color of its fog',
+    'Better Footsteps.armorVolume': 'How loud your armor clanks as you walk.',
+    'Better Footsteps.footstepVolume': 'How loud your footsteps are.',
+    'Dungeon Lighting.dungeonDarkness': 'How bright each dungeon’s fog and light are. Lower makes dungeons darker.',
+    'Dungeon Lighting.fogAmbientEffect': 'How much a dungeon’s light takes on the color of its fog.',
+    'Better Rain.enableBetterRain': 'Draws our rain: streaks set by the wind, denser in a storm.',
+    'Better Rain.enableBetterSnow': 'Draws our snow: slower, wind-carried flakes in many sizes.',
   };
   let n = 0; const kinds = new Set();
-  for (const section of shipped.Sections) {
-    for (const k of section.Keys) {
+  for (const [name, kind, Value, range, Description] of SHIPPED_SETTINGS) {
+    {
+      const k = { Value, Min: range?.[0], Max: range?.[1], Options: range, Description };
       n += 1;
-      const name = `${section.Name}.${k.Name}`;
       const def = m.keys[name];
       assert.ok(def, `${name} is on the pane`);
       assert.ok(BA_SETTING_KEYS.includes(name), `${name} is one the component reads`);
-      const kind = k.$type.slice(k.$type.lastIndexOf('.') + 1);
       kinds.add(kind);
       if (kind === 'ToggleKey') { assert.equal(typeof def.default, 'boolean', name); assert.equal(def.default, PORT_DEFAULT[name] ?? k.Value, `${name} defaults as shipped`); assert.ok(!isIntKey(def) && !isFloatKey(def) && !isChoiceKey(def) && !isTextKey(def) && !isTupleKey(def), name); }
       else if (kind === 'SliderFloatKey') { assert.ok(isFloatKey(def), `${name} is a float slider`); assert.deepEqual([def.default, def.min, def.max], [k.Value, k.Min, k.Max], name); assert.ok(def.step > 0 && def.step <= (k.Max - k.Min), `${name} has a stepper`); }
       else if (kind === 'MultipleChoiceKey') { assert.ok(isChoiceKey(def), `${name} is a choice`); assert.deepEqual([...def.options], k.Options, name); assert.equal(def.default, k.Value, name); }
       else assert.fail(`${name}: a key kind the mod does not ship (${kind})`);
-      if (k.Description) assert.equal(def.description, PLAIN[name] ?? k.Description, `${name}'s description is the mod's own, or its plain rewording`);
+      if (k.Description) assert.equal(def.description, PLAIN[name], `${name}: our own words in place of the mod's`);
       else assert.ok(def.description?.length > 8, `${name}: the mod wrote no description, the port did`);
       if (PLAIN[name]) assert.ok(k.Description && PLAIN[name] !== k.Description, `${name}: a plain rewording replaces words the mod wrote`);
     }
@@ -134,10 +167,10 @@ test('BA1: the Mods pane entry is the shipped modsettings.json - six sections, t
   assert.deepEqual([...kinds].sort(), ['MultipleChoiceKey', 'SliderFloatKey', 'ToggleKey']);
   assert.equal(m.keys.Enabled.default, true, 'MO1');
   assert.equal(m.keys['Better Footsteps.enable'].default, false, 'the departure: Immersive Footsteps\' author says so');
-  assert.equal(JSON.parse(rd('vendor/better-ambience/modsettings.json')).Sections[0].Keys[0].Value, true, 'and the mod ships it on');
+  assert.equal(shippedValue('Better Footsteps.enable'), true, 'and the mod ships it on');
   // BA2 (2026-09-17, Mac: the dungeons were "properly dark" before the mod): the mod's Trilight ambient ships OFF - the classic flat 0.12 stays the dungeon's dark; the fog and the reverb ship on
   assert.equal(m.keys['Dungeon Lighting.enableFogAmbientEffect'].default, false, 'BA2: the mod\'s dungeon ambient ships off');
-  assert.equal(JSON.parse(rd('vendor/better-ambience/modsettings.json')).Sections[4].Keys[0].Value, true, 'and the mod ships it on');
+  assert.equal(shippedValue('Dungeon Lighting.enableFogAmbientEffect'), true, 'and the mod ships it on');
   assert.equal(m.keys['Dungeon Fog.enableFog'].default, true); assert.equal(m.keys['Dungeon Lighting.dungeonDarkness'].default, 1.0);
   assert.equal(readBetterAmbienceSettings(() => defaults()).enableAmbientLighting, false, 'the component reads the shipped default');
   assert.equal(readBetterAmbienceSettings(() => defaults()).enableFog, true);
@@ -145,34 +178,35 @@ test('BA1: the Mods pane entry is the shipped modsettings.json - six sections, t
   const row = FEATURES.find((f) => f.id === 'mod-better-ambience');
   assert.ok(row); assert.equal(row.control.store, 'mods'); assert.equal(row.control.key, 'Enabled'); assert.match(row.effect, /^Takes effect at once/); assert.equal(row.group, 'world');
   for (const k of MOD_CURATED[V]) assert.ok(m.keys[k], `curated ${k}`);
-  const credit = CREDITS.mods.find((c) => c.vendor.includes(V));
-  assert.ok(credit); assert.equal(credit.version, '0.1.4'); assert.equal(credit.author, 'Joshua Steinhauer'); assert.match(credit.terms, /MIT/); assert.match(credit.terms, /Its rain and snow particle changes are not included\./);
-  const readme = rd('vendor/better-ambience/README.md');
-  assert.match(readme, /Better Ambience 0\.1\.4/); assert.match(readme, /MIT/); assert.match(readme, /Permission/); assert.match(readme, /0\.1\.5/, 'the Nexus label');
+  // No credit on a screen; the MIT notice our code owes travels in LICENSE
+  assert.match(rd('LICENSE'), /Better Ambience 0\.1\.4's by Joshua Steinhauer[\s\S]*MIT License\n\nCopyright \(c\) 2020 Josh Steinhauer\n/);
+  assert.equal(BETTER_AMBIENCE_MOD.nexusFile, '0.1.5', 'the Nexus label');
+  // The vendor README's text pins and the registry row left with it.
 });
 
-test('BA1: TryImportAudioClips\' names - wood 4, stone 4, armour 11, crunchy-grass 4, water 6 asked and FIVE present (water_001 never existed), the rain loop - every present name a vendored WAV the manifest names; the two classic lists; the per-list volumes and pitch ranges', () => {
-  const manifest = JSON.parse(rd('vendor/better-ambience/better-ambience.dfmod.json'));
-  const named = new Set(manifest.Files.filter((f) => /\.wav$/i.test(f)).map((f) => f.split('/').pop().replace(/\.wav$/i, '')));
+test('BA1: TryImportAudioClips\' names - wood 4, stone 4, armour 11, crunchy-grass 4, water 6 asked and FIVE present (water_001 never existed), the rain loop - every present name a clip our synth makes (OWN-WORK4); the two classic lists; the per-list volumes and pitch ranges', () => {
   const names = baClipNames();
   assert.equal(names.length, 4 + 4 + 11 + 4 + 6 + 1);
   assert.equal(baClipName('sfx_footstep_wood', 0), 'sfx_footstep_wood_000', 'PadLeft(3, \'0\')');
   let present = 0;
   for (const name of names) {
-    const there = existsSync(join(root, baClipPath(name)));
-    if (MISSING_CLIPS.includes(name)) { assert.equal(there, false, `${name} is the known miss`); assert.equal(named.has(name), false, 'and the manifest never had it'); }
-    else { assert.ok(there, `${name} vendored`); assert.ok(named.has(name), `${name} is the bundle's`); present++; }
+    if (name === AMBIENT_RAIN_CLIP) { assert.equal(name, BA_RAIN_CLIP); present++; continue; }
+    const m = /^(.+)_(\d{3})$/.exec(name);
+    const ms = BA_CLIPS[m[1]]?.ms[Number(m[2])];
+    if (MISSING_CLIPS.includes(name)) assert.equal(ms, null, `${name} is the known miss: no clip is made for it`);
+    else { assert.ok(ms > 100 && ms < 1300, `${name}: a clip of ours, at the mod's own length`); present++; }
   }
   assert.equal(present, 29);
-  assert.equal(readdirSync(join(root, 'vendor/better-ambience/Sound')).filter((f) => f.endsWith('.wav')).length, 29, 'and nothing else');
+  assert.equal(Object.values(BA_CLIPS).reduce((t, l) => t + l.ms.filter(Boolean).length, 0), 28, 'and nothing else');
+  assert.equal(BA_CLIPS.sfx_footstep_water.rate, 22050, 'the wade at the rate the mod\'s water ran');
+  assert.equal(makeAmbienceClip('sfx_footstep_wood_000'), null, 'node holds no AudioContext: the default maker makes nothing');
   assert.deepEqual(CLASSIC_LISTS.FootstepSoundSubmerged.clips, [FOOTSTEP.Submerged], 'SoundClips.SplashSmall');
   assert.deepEqual(CLASSIC_LISTS.FootstepSoundSnow.clips, [FOOTSTEP.Snow1, FOOTSTEP.Snow2]);
   assert.deepEqual(CLIP_LISTS.FootstepsArmor.pitch, [1, 1.2]); assert.deepEqual(CLIP_LISTS.FootstepSoundWood?.pitch ?? CLIP_LISTS.FootstepSoundBuilding.pitch, [0.8, 1.2]);
   assert.deepEqual(LIST_VOLUME.FootstepSoundOutside, ['footstepVolume', 0.15]); assert.deepEqual(LIST_VOLUME.FootstepsArmor, ['armorVolume', 0.4]); assert.deepEqual(LIST_VOLUME.FootstepSoundDungeon, ['footstepVolume', 0.3]);
   assert.equal(baSoundKey('x'), 'ba:x'); assert.equal(AMBIENT_RAIN_LOWPASS_HZ, 4236);
-  // the WAV header of the rain loop: the author's own 44.1 kHz stereo 16-bit file
-  const wav = readFileSync(join(root, baClipPath(AMBIENT_RAIN_CLIP)));
-  assert.equal(wav.subarray(0, 4).toString(), 'RIFF'); assert.equal(wav.readUInt32LE(24), 44100); assert.equal(wav.readUInt16LE(22), 2);
+  // The rain loop is ours - the mod's length, mono at 22.05 kHz (both of its plays pass the 4,236 Hz low-pass)
+  assert.deepEqual({ ...RAIN_LOOP }, { seconds: 29.546, rate: 22050, rmsDb: -22.2 });
 });
 
 // ═══ the laws ═══════════════════════════════════════════════════════════════
@@ -280,8 +314,7 @@ test('BA1: the stride\'s gates - levitating or mounted off water zeroes the dist
 
 test('BA1: DisableBuiltInFootsteps [verbatim] nulls Dungeon1 twice and Outside1 twice - Stone2 and Outside2 stay, so the classic component plays every second step under the mod\'s; the one gate answers for both mods', () => {
   assert.deepEqual([...CLASSIC_CLIPS_KEPT].sort(), [FOOTSTEP.Stone2, FOOTSTEP.Outside2].sort());
-  assert.match(rd('vendor/better-ambience/Scripts/BetterFootstepsMod.cs'), /FootstepSoundDungeon1 = SoundClips\.None;\s*oldFootsteps\.FootstepSoundDungeon1 = SoundClips\.None;/, 'the slip, in the source');
-  assert.match(rd('vendor/better-ambience/Scripts/BetterFootstepsMod.cs'), /FootstepSoundOutside1 = SoundClips\.None;\s*oldFootsteps\.FootstepSoundOutside1 = SoundClips\.None;/);
+  // The source's own two lines left with the vendored copy; the kept pair above is the slip, as a literal
   // neither mod owns: every clip; Immersive Footsteps owns: none; Better Ambience owns: the two
   _resetModSettings();
   setModSetting('immersive-footsteps', 'Enabled', false);
@@ -380,7 +413,7 @@ test('BA1: System.Random is the .NET reference (seed 42 opens 0.6681064659115423
 });
 
 test('BA1: the component - a dungeon transition owes the four-frame wait, then the fog and trilight stand for the frames the host draws (and a castle clears them), the reverb bus takes the level\'s preset on the inside-dungeon edge and comes off outside, the rain source is 2D and low-passed in a building and 3D at the dungeon exit, follows the weather word, and stops on the transition; Enabled off takes everything down', async () => {
-  const r = rig({ 'Dungeon Lighting.enableFogAmbientEffect': true }, { weather: 'sunny' });   // BA2: the ambient module on, as the mod ships it - this pin is the mod's behaviour
+  const r = rig({ 'Dungeon Lighting.enableFogAmbientEffect': true }, { weather: 'sunny' });   // The ambient module on, as the mod ships it - this pin is the mod's behaviour
   await r.boot();
   const d = { regionName: 'Daggerfall', name: 'Privateer\'s Hold', inCastle: () => false, exitPos: [1, 2, 3] };
   r.c.onTransition({ dungeon: d });
@@ -393,24 +426,27 @@ test('BA1: the component - a dungeon transition owes the four-frame wait, then t
   { const r0 = rig({}, { weather: 'sunny' }); r0.c.onTransition({ dungeon: d }); r0.c.settleTransition(); assert.ok(r0.c.dungeonFog(), 'BA2: the port\'s defaults - the fog'); assert.equal(r0.c.dungeonAmbient(), null, 'and no ambient: the host keeps the classic flat 0.12'); }
   assert.deepEqual(r.reverbs, ['Stoneroom'], 'level 1 Medium, on the edge into the dungeon');
   assert.equal(r.c.status().rain, null, 'sunny: the source is there, silent');
+  // OWN-WORK4 audit: the source is two loops, the mod's clip and our eaves (audio/layeredLoop.js) - counted by the clip
+  const rain3d = () => r.loops3d.filter((l) => l.k === 'ba:AmbientRaining'), rain2d = () => r.loops.filter((l) => l.k === 'ba:AmbientRaining');
   r.w.word = 'rain'; r.c.frame(0.016, r.dungeon());
-  assert.equal(r.loops3d.length, 1); assert.deepEqual(r.loops3d[0].pos, [1, 2, 3]); assert.equal(r.loops3d[0].k, 'ba:AmbientRaining'); assert.equal(r.loops3d[0].o.lowpass, 4236); assert.equal(r.loops3d[0].o.maxDistance, 500);
-  r.w.word = 'thunder'; r.c.frame(0.016, r.dungeon()); assert.equal(r.loops3d.length, 1, 'thunder is rain too: no restart'); assert.equal(r.loops3d[0].stopped, false, 'and no stop (campaign survivor `thunder-not-rain`)');
-  r.w.word = 'overcast'; r.c.frame(0.016, r.dungeon()); assert.equal(r.loops3d[0].stopped, true, 'dry: Stop');
+  assert.deepEqual(r.loops3d.map((l) => [l.k, l.pos, l.v, l.o.lowpass]), [['ba:AmbientRaining', [1, 2, 3], r.loops3d[0].v, 4236], ['ba:AmbientRaining/eaves', [1, 2, 3], r.loops3d[0].v, 4236]], 'the eaves beside it, at its place, level and low-pass');
+  assert.equal(rain3d().length, 1); assert.deepEqual(rain3d()[0].pos, [1, 2, 3]); assert.equal(rain3d()[0].k, 'ba:AmbientRaining'); assert.equal(rain3d()[0].o.lowpass, 4236); assert.equal(rain3d()[0].o.maxDistance, 500);
+  r.w.word = 'thunder'; r.c.frame(0.016, r.dungeon()); assert.equal(rain3d().length, 1, 'thunder is rain too: no restart'); assert.equal(rain3d()[0].stopped, false, 'and no stop (campaign survivor `thunder-not-rain`)');
+  r.w.word = 'overcast'; r.c.frame(0.016, r.dungeon()); assert.equal(rain3d()[0].stopped, true, 'dry: Stop');
   // a castle: DisableDungeonFog
   r.c.onTransition({ dungeon: { ...d, inCastle: () => true } }); r.c.settleTransition();
   assert.equal(r.c.dungeonFog(), null); assert.equal(r.c.dungeonAmbient(), null);
   // a building: the 2D source
   r.w.word = 'rain';
   r.c.onTransition({ building: true }); r.c.settleTransition(); r.c.frame(0.016, r.building());
-  assert.equal(r.loops.length, 1); assert.equal(r.loops[0].o.lowpass, 4236); assert.equal(r.loops[0].v, 0.35, 'DISC11: the street\'s level (1, classic) through the walls - never the AudioSource\'s flat 1');
+  assert.equal(rain2d().length, 1); assert.equal(rain2d()[0].o.lowpass, 4236); assert.equal(rain2d()[0].v, 0.35, 'DISC11: the street\'s level (1, classic) through the walls - never the AudioSource\'s flat 1');
   assert.deepEqual(r.reverbs, ['Stoneroom', null], 'off the dungeon: the zone off');
   // outside: no source at all, whatever the weather
   r.c.onTransition(null); r.c.settleTransition(); r.c.frame(0.016, r.outdoors());
-  assert.equal(r.loops[0].stopped, true); assert.equal(r.c.status().rain, null);
+  assert.equal(rain2d()[0].stopped, true); assert.equal(r.c.status().rain, null);
   // a dungeon with no exit marker: no source
   r.c.onTransition({ dungeon: { ...d, exitPos: null } }); r.c.settleTransition(); r.c.frame(0.016, r.dungeon());
-  assert.equal(r.loops3d.length, 1, 'GameObject.Find("DungeonExit") found nothing');
+  assert.equal(rain3d().length, 1, 'GameObject.Find("DungeonExit") found nothing');
   // the level
   r.store['Dungeon Reverb.level'] = 2; r.c.onTransition(null); r.c.frame(0.016, r.outdoors()); r.c.onTransition({ dungeon: d }); r.c.frame(0.016, r.dungeon());
   assert.equal(r.reverbs[r.reverbs.length - 1], 'Quarry');
@@ -441,7 +477,7 @@ test('BA1: the reverb presets are the I3DL2 numbers Unity\'s AudioReverbPreset c
     void at;
     let peak = 0; for (const v of l) peak = Math.max(peak, Math.abs(v));
     assert.ok(peak < 1, `${name}: under full scale`);
-    // AUDIT-BA F1: the whole impulse carries the LEVEL's energy and no more - a wet signal never louder than the dry
+    // The whole impulse carries the LEVEL's energy and no more - a wet signal never louder than the dry
     let energy = 0; for (const v of l) energy += v * v;
     const tailGain = mbToGain(p.reverb) * mbToGain(p.room), reflGain = mbToGain(p.reflections) * mbToGain(p.room);
     near(energy, tailGain * tailGain + reflGain * reflGain * (1 + 0.75 ** 2 + 0.75 ** 4 + 0.75 ** 6 + 0.75 ** 8), 1e-2, `${name}: energy ${energy.toFixed(4)} is the tail's gain squared plus the five taps' (the first draft carried ${name === 'Cave' ? '134' : 'hundreds'})`);
@@ -464,7 +500,6 @@ test('AUDIT-BA F2 + F3: the floating origin\'s rebase is IsRepositioningPlayer -
   assert.equal(r.shots.length, 0, 'F2: the landing after a reposition is swallowed (StreamingWorld.IsRepositioningPlayer -> ignoreLostGrounding)');
   r.walk(3, r.outdoors({ pos: m.pos, grounded: false })); r.c.frame(0.016, r.outdoors({ pos: m.pos }));
   assert.equal(r.shots.length, 1, 'and the one after plays');
-  // F3
   r.c.removeHealth(50, 100);
   r.c.frame(0.1, r.outdoors({ pos: m.pos, paused: true }));
   r.c.frame(0.1, r.outdoors({ pos: m.pos, paused: true }));
@@ -484,8 +519,8 @@ test('BA1 + IF1: ModCompatibilityChecking reads Better Ambience\'s switch throug
   setModSetting('better-ambience', 'Better Footsteps.enable', true);
   assert.equal(modCompatibilityChecking().betterAmbienceFootstepsModuleCheck, true);
   assert.equal(reportModCompatibilityIssues({ showText: (l) => boxes.push(l), log: (l) => logs.push(l) }), true, 'both strides on: the warning');
-  assert.deepEqual(boxes[0], [...COMPAT_WARNING_LINES]); assert.equal(logs.length, 4); assert.deepEqual(logs, [...COMPAT_WARNING_LOG]);
-  assert.equal(COMPAT_WARNING_LINES[0], '! WARNING !'); assert.match(COMPAT_WARNING_LINES[4], /Disable the 'Better Footsteps' setting/);
+  assert.deepEqual(boxes[0], [...COMPAT_WARNING_LINES]); assert.equal(logs.length, 3); assert.deepEqual(logs, [...COMPAT_WARNING_LOG]);
+  assert.equal(COMPAT_WARNING_LINES[0], 'Footsteps play twice'); assert.match(COMPAT_WARNING_LINES[5], /Turn off Better Footsteps in Better Ambience's settings/);   // Our own words
   setModSetting('immersive-footsteps', 'ErrorLoggingAndCompatibilitySettings.AllowModCompatWarnings', false);
   assert.equal(reportModCompatibilityIssues({ showText: (l) => boxes.push(l), log: () => {} }), false, 'AllowModCompatWarnings off');
   setModSetting('immersive-footsteps', 'ErrorLoggingAndCompatibilitySettings.AllowModCompatWarnings', true);
@@ -506,14 +541,14 @@ test('BA1: the four hosts gate the classic stride through the one gate, drive th
   for (const [name, src] of [['world', world], ['exterior', ext], ['worldModes', wm], ['dungeon', dj]]) {
     assert.match(src, /if \(_step && classicFootstepAllowed\(_step\.clip\)\) audio\.playOneShot\(_step\.clip, _step\.volume\);/, `${name}: the one gate`);
     assert.equal((src.match(/betterAmbience\.frame\(dt, \{/g) ?? []).length, 1, `${name}: one frame`);
-    assert.equal((src.match(/betterAmbience\.view\(lookAt\(/g) ?? []).length, name === 'worldModes' ? 2 : 1, `${name}: the view fold`);   // PIN MOVED (EG-ZN, Elite-Gates.md section 11.8): the mode machine folds the shake into a second view too - over a shaft's ledge the camera's own leaned view replaces the drawn one AFTER the aim view is taken, so each of the two views is shaken once
+    assert.equal((src.match(/betterAmbience\.view\(lookAt\(/g) ?? []).length, name === 'worldModes' ? 2 : 1, `${name}: the view fold`);
     assert.match(src, /import \{ betterAmbience, classicFootstepAllowed \} from '\.\.\/systems\/betterAmbience\.js'/, name);
     assert.match(src, /swimming: !!player\.isPlayerSwimming, motorSwimming: !!player\.swimming,/, `${name}: PlayerEnterExit.IsPlayerSwimming AND playerMotor.IsSwimming, the two the source reads`);
   }
   for (const src of [world, ext]) assert.match(src, /onExteriorWater: _onWater, onExteriorWaterAny: _onWater, onExteriorPath: !!_surf\.path, onStaticGeometry: !!_surf\.staticGeometry, onFoot: isOnFoot\(player\.transportMode\),/);
   assert.match(world, /loadInProgress: false, paused: _overlayHeld \|\| _seasonHeld,/, 'AUDIT-BA F2/F3: no debug key is a load; a held frame is paused');
   assert.match(ext, /paused: _overlayHeld,/); assert.match(wm, /paused: overlayHeld,/); assert.match(dj, /paused: overlayHeld,/);
-  // OH-E: the world's dungeon hands the same two, through the abyss's arm (its darkened ambient, the Trilight's sky)
+  // The world's dungeon hands the same two, through the abyss's arm (its darkened ambient, the Trilight's sky)
   assert.match(wm, /const _dgAmbient = _abyss \? _abyss\.renderAmbient\.slice\(0, 3\) : dungeonCtx\.ambient;\n\s*const _dgTrilight = abyssTrilight\(betterAmbience\.dungeonAmbient\(\), _abyss\);/, 'worldModes: the trilight and the ambient it hands are Better Ambience\'s and the selector\'s outside the abyss');
   for (const [name, src] of [['worldModes', wm], ['dungeon', dj]]) {
     assert.match(src, /const _fog = dungeonFog\((?:lightingOn|!!renderer\.lightingLane), betterAmbience\.dungeonFog\(\) \?\? DUNGEON_FOG\); applyFog\(renderer, [a-zA-Z]+\.underwaterFogSettings\?\.\(cam\.pos\[1\], player\.pos, _fog\) \?\? _fog\);/, `${name}: the fog base (AUDIT-EL F6: through the lane's dark)`);
@@ -524,12 +559,12 @@ test('BA1: the four hosts gate the classic stride through the one gate, drive th
   // teleport, a load) - the Respawner raises the same exterior transition.
   assert.equal((wm.match(/betterAmbience\.onTransition\(null\);/g) ?? []).length, 3, 'the two exits and the forced exit');
   assert.equal((wm.match(/betterAmbience\.onTransition\(\{ building: true \}\);/g) ?? []).length, 1);
-  // ENH-NOTICE3: the compatibility box names its KIND and the seam
+  // The compatibility box names its KIND and the seam
   // finds the live host's slot (systems/notify.js). Still a push -
   // that is the seam's default and B5's law for every
   // DaggerfallUI.MessageBox - and still on BOTH of DFU's own raises.
-  assert.match(world, /betterAmbience\.onStartGame\(\);\s*reportModCompatibilityIssues\(\{ showText: \(lines\) => messageBox\(lines\) \}\);/, 'OnStartGame - a push, B5\'s law');
-  assert.match(world, /betterAmbience\.onLoad\(\);\s*reportModCompatibilityIssues\(\{ showText: \(lines\) => messageBox\(lines\) \}\);/, 'OnLoad');
+  assert.match(world, /betterAmbience\.onStartGame\(\);\s*reportModCompatibilityIssues\(\{ showText: \(lines\) => messageBox\(lines\) \}, 6\);/, 'OnStartGame - a push, B5\'s law; LogModException\'s 6');
+  assert.match(world, /betterAmbience\.onLoad\(\);\s*reportModCompatibilityIssues\(\{ showText: \(lines\) => messageBox\(lines\) \}, 5\);/, 'OnLoad; LogModException\'s 5');
   assert.equal(/reportModCompatibilityIssues\(\{ showText: \(lines\) => townTalk\./.test(world), false, 'and no host-built window');
   assert.match(world, /footsteps\.rebase\(\);\s*betterAmbience\.rebase\(\);/, 'the floating origin');
   // every RemoveHealth sender hands its amount
@@ -541,7 +576,7 @@ test('BA1: the four hosts gate the classic stride through the one gate, drive th
   // the engine seams
   const audio = rd('src/systems/audio.js');
   assert.match(audio, /setReverb\(preset\) \{/); assert.match(audio, /loop\(index, volume = 1, \{ lowpass = 0 \} = \{\}\)/); assert.match(audio, /send\.connect\(conv\)\.connect\(wet\)\.connect\(this\._listenerIn\);/, 'wet beside dry, off the send (DW-D: through the listener, as the dry master is)');
-  // AUDIT-BA F4: the zone takes the music too - the send every bus feeds, both song players
+  // The zone takes the music too - the send every bus feeds, both song players
   assert.match(audio, /this\._master\.connect\(this\._reverbIn\);/, 'the sound master feeds the send'); assert.match(audio, /reverbSend\(\) \{ return this\._out\(\) \? this\._reverbIn : null; \}/);
   const music = rd('src/systems/music.js');
   assert.match(music, /new SongPlayer\(audio\.ctx, audio\.listenerBus\?\.\(\) \?\? null, audio\.reverbSend\?\.\(\) \?\? null\)/, 'the MIDI player hands its master to the send (DW-D: and its dry path to the listener, as every bus)');

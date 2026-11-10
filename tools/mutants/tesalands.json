@@ -264,8 +264,8 @@
   {
     "name": "TL-flats-on-feet",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      if (offLand?.(f.x, f.z)) continue;   // TESA-LANDS: a stalk's, a column's, a trunk's foot and a vineyard's rows clear\n      if (fire?.(f.x, f.z)) continue;   // LAVA-CLEAR, FENCE-CLEAR: no flat in the lava or the fence",
-    "new": "      if (fire?.(f.x, f.z)) continue;   // LAVA-CLEAR, FENCE-CLEAR: no flat in the lava or the fence",
+    "old": "      if (offLand?.(f.x, f.z)) continue;   // A stalk's, a column's, a trunk's foot and a vineyard's rows clear\n      if (fire?.(f.x, f.z)) continue;   // No flat in the lava or the fence",
+    "new": "      if (fire?.(f.x, f.z)) continue;   // No flat in the lava or the fence",
     "tests": [
       "test/world/tesalands_props.test.js"
     ]

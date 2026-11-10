@@ -73,8 +73,8 @@
   {
     "name": "AUDIT-RPT1026-J2-the-build-hands-no-models",
     "file": "src/scenes/pixelBuild.js",
-    "old": "            if (!f && at) pixelHomeFrames.set(homeKey, { at, box: [...box], rects, grounds: [ground], type: bd?.buildingType ?? null, faction: bd?.factionId ?? 0, parts: [[cpu, local]], terraced: isFabricDoorId(placed.modelIdNum), block: b.blockName, record: placed.recordIndex });   // AUDIT RPT1026 J2: its models (hallBanners.js wallBehind); IC-BACKYARD: its block and record, its yard's",
-    "new": "            if (!f && at) pixelHomeFrames.set(homeKey, { at, box: [...box], rects, grounds: [ground], type: bd?.buildingType ?? null, faction: bd?.factionId ?? 0, terraced: isFabricDoorId(placed.modelIdNum), block: b.blockName, record: placed.recordIndex });   // AUDIT RPT1026 J2: its models (hallBanners.js wallBehind); IC-BACKYARD: its block and record, its yard's",
+    "old": "faction: bd?.factionId ?? 0, parts: [[cpu, local]], terraced:",
+    "new": "faction: bd?.factionId ?? 0, terraced:",
     "tests": [
       "test/scenes/audit_rpt1026_world.test.js"
     ],

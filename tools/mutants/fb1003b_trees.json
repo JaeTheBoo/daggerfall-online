@@ -29,8 +29,8 @@
   {
     "name": "TREES-world-seat-not-built",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        const hillSeat = blockHillSeat(b.layout.models);   // TREES-SEATED: the block's hills as the port draws them, null for none of ours. No RMB ground plane on terrain (addGroundPlane = false).",
-    "new": "        const hillSeat = null;   // TREES-SEATED: the block's hills as the port draws them, null for none of ours. No RMB ground plane on terrain (addGroundPlane = false).",
+    "old": "const hillSeat = blockHillSeat(b.layout.models);",
+    "new": "const hillSeat = null;",
     "tests": [
       "test/world/fb1003b_trees.test.js"
     ]

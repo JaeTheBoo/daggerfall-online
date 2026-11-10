@@ -20,8 +20,8 @@
   {
     "name": "AUDIT-IT1-C1-the-drivers-map-marks",
     "file": "src/ui/travel/travelMapWindow.js",
-    "old": "    if (this._it) return;   // AUDIT IT1 C1: CarriageMap has no MarkLocationHandler - its markedLocationId stays -1\n",
-    "new": "",
+    "old": "    if (this._it) return;   // CarriageMap has no MarkLocationHandler - its markedLocationId stays -1\n    if (!(this.regionSelected && this.locationSelected && !this.mouseOverOtherRegion)) return;",
+    "new": "    if (!(this.regionSelected && this.locationSelected && !this.mouseOverOtherRegion)) return;",
     "tests": [
       "test/systems/auditit1.test.js"
     ]
@@ -135,58 +135,23 @@
     ]
   },
   {
-    "name": "AUDIT-IT1-G1-one-slot-kept",
-    "file": "tools/immersiveTravelPatches.mjs",
-    "old": "    for (let i = CLASSIC_BUILDING_SLOTS - 1; i >= slots.length; i--)",
-    "new": "    for (let i = CLASSIC_BUILDING_SLOTS - 1; i > slots.length; i--)",
-    "tests": [
-      "test/systems/auditit1.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-IT1-G1-the-scales-not-set",
-    "file": "tools/immersiveTravelPatches.mjs",
-    "old": "    for (const k of MODEL_SCALES)",
-    "new": "    for (const k of MODEL_SCALES.slice(1))",
-    "tests": [
-      "test/systems/auditit1.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-IT1-G1-a-classic-insert-laid",
-    "file": "src/world/immersiveTravelGates.js",
-    "old": "    if (counts && !(path[2] >= (counts[path[1]] ?? 0))) continue;\n    out[path[1]].push(value);",
-    "new": "    out[path[1]].push(value);",
-    "tests": [
-      "test/systems/auditit1.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-IT1-G2-an-op-refused",
-    "file": "src/world/immersiveTravelGates.js",
-    "old": "    if (kind !== 'i' || path?.length !== 3 || path[0] !== 'RmbBlock' || !ARRAYS.includes(path[1])) continue;",
-    "new": "    if (kind !== 'i' || path?.length !== 3 || path[0] !== 'RmbBlock' || !ARRAYS.includes(path[1]))\n      throw new Error('cannot lay');",
-    "tests": [
-      "test/systems/auditit1.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-IT1-G2-the-install-unguarded",
     "file": "src/scenes/modWorldData.js",
-    "old": "    try {\n      installImmersiveTravelGates(itPatches, itOwn, immersiveTravelLoaded);\n    } catch (e) {\n      console.error(`[worlddata] immersive travel's gate layer: ${e?.message ?? e}`);\n    }",
-    "new": "    installImmersiveTravelGates(itPatches, itOwn, immersiveTravelLoaded);",
+    "old": "    try {\n      installImmersiveTravelGates(immersiveTravelLoaded);\n    } catch (e) {\n      console.error(`[worlddata] immersive travel's gate stand: ${e?.message ?? e}`);\n    }",
+    "new": "    installImmersiveTravelGates(immersiveTravelLoaded);",
     "tests": [
       "test/systems/auditit1.test.js"
     ]
   },
   {
-    "name": "AUDIT-IT1-G3-the-patch-reads-the-switch",
+    "name": "AUDIT-IT1-G3-the-gates-read-the-switch",
     "file": "src/scenes/modWorldData.js",
-    "old": "        const isOn =\n          vendor === IMMERSIVE_TRAVEL_VENDOR ? immersiveTravelLoaded : () => modSetting(vendor, 'Enabled') === true;",
-    "new": "        const isOn = () => modSetting(vendor, 'Enabled') === true;",
+    "old": "      installImmersiveTravelGates(immersiveTravelLoaded);",
+    "new": "      installImmersiveTravelGates(() => modSetting('immersive-travel', 'Enabled') === true);",
     "tests": [
       "test/systems/auditit1.test.js"
-    ]
+    ],
+    "note": "OWN-WORK2: re-aimed from the retired patch loop - the stand asks the mod loaded for the game."
   },
   {
     "name": "AUDIT-IT1-W4-no-latch",

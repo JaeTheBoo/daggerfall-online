@@ -290,8 +290,8 @@
   {
     "name": "LEFAY-WORLD-UNCARVED",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        if (lefaySpot) carveLefay(nav, lefaySpot);   // LEFAY1: the people walk round the monument, never through it",
-    "new": "        if (lefaySpot) void nav;   // LEFAY1: the people walk round the monument, never through it",
+    "old": "        if (lefaySpot) carveLefay(nav, lefaySpot);",
+    "new": "        if (lefaySpot) void nav;",
     "tests": [
       "test/world/lefay1_monument.test.js"
     ]

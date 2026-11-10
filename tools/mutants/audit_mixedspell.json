@@ -166,8 +166,8 @@
   {
     "name": "AUDITMS-L2-4-h-mid-cast",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      if (castPlaying()) return false;   // AUDIT SPELL-HAND L2-4",
-    "new": "      if (false) return false;   // AUDIT SPELL-HAND L2-4",
+    "old": "      if (castPlaying()) return false;   // DFU's Update returns before ToggleHand while IsPlayingAnim (a readied spell's leg is the port's departure - Two-Hands.md)",
+    "new": "      if (false) return false;   // DFU's Update returns before ToggleHand while IsPlayingAnim (a readied spell's leg is the port's departure - Two-Hands.md)",
     "tests": [
       "test/combat/spellhand.test.js"
     ]
@@ -675,8 +675,8 @@
   {
     "name": "AUDITMS-L5-pistoletHeld-blade-turn",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": " || !!playerWeapon.pistols;   // MIXED-PAIR: a blade-and-gun pair's Pistolet whichever hand strikes",
-    "new": ";",
+    "old": "  const pistoletHeld = () => isPistoletType(weaponTypeForItem(playerWeapon.weapon)) || !!playerWeapon.pistols;   // A blade-and-gun pair's Pistolet whichever hand strikes",
+    "new": "  const pistoletHeld = () => isPistoletType(weaponTypeForItem(playerWeapon.weapon));",
     "tests": [
       "test/combat/mixedpair.test.js"
     ]

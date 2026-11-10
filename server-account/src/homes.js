@@ -54,7 +54,7 @@ import {
   HOME_CAP, HOME_ENTRY_DEFAULT, HOME_CLAIMS_MAX, HOME_CLAIMS_WINDOW_S, HOME_TOWN_MAX, HOME_LAYOUTS_MAX,
   HOME_KEYS_MAX,   // FIELD BUGS 2026-10-14 QUEST-HOME: the homes the layouts read names by building
   homeMoved,   // QUEST-HOME (Mac, 2026-10-15: "Close both"): what an act moved, signed for every page online
-  homeMapIdOk, homeBuildingKeyOk, homeRegionOk, homePriceOk, homeEntryOk, homeSaleRefund, homeLookOf, homeLayoutOk, homeLayoutsMatch,
+  homeMapIdOk, homeBuildingKeyOk, homeRegionOk, homePriceOk, homeEntryOk, homeSaleRefund, homeLookOf, homeLayoutOk, homeLayoutsMatch, homeLayoutRetired,
   homeInArenaCell, RENT_ANCHOR_MOVED,   // ARENA4b: the arena's cell, and a tenancy's point the move carries
   homeDeedOf,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the deed a record holds to a building, as the door reads it
   homeGroundOk, homeGroundKept,   // DECOR-ROOMY: the ground a claim names, held to its price
@@ -159,6 +159,7 @@ export async function claimHome(ctx, player, body = {}) {
   // radius x 1280) - asked to update, never seated at it
   if (!homePriceOk(price)) return { error: 'home-update' };
   if (!homeLayoutOk(layout)) return { error: 'bad-home' };   // WD3: the layout the claimant's town stands in (null: Daggerfall's)
+  if (homeLayoutRetired(layout)) return { error: 'home-update' };   // a build that still stands a retired town layout
   // FOUNDATION F3 (net/homeListingLaw.js): a building its row takes off the market, or a price not its row's
   if (homeListedOff(mapId, buildingKey, undefined, layout)) return { error: 'home-unlisted' };
   if (homeListedPrice(mapId, buildingKey, price, undefined, layout) !== price) return { error: 'home-update' };
@@ -233,6 +234,7 @@ export async function holdDeed(ctx, player, body = {}) {
   const { db, nowS, bucket } = ctx;
   if (accountKind(player) !== 'linked') return { error: 'homes-need-account' };
   if (!homeMapIdOk(mapId) || !homeBuildingKeyOk(buildingKey) || !homeRegionOk(region) || !homeLayoutOk(layout)) return { error: 'bad-home' };
+  if (homeLayoutRetired(layout)) return { error: 'home-update' };   // a build that still stands a retired town layout
   if (homeInArenaCell(mapId, buildingKey)) return { error: 'home-arena' };
   if (typeof character !== 'string' || !REALM_ID_RE.test(character)) return { error: 'realm-only' };
   const held = await db.prepare('SELECT player, char_id FROM homes WHERE map_id = ? AND building_key = ?').bind(mapId, buildingKey).first();
@@ -561,10 +563,20 @@ export async function homesInTown({ db, nowS = Math.floor(Date.now() / 1000) }, 
  * THE CALLER'S OWN, every character's, oldest first - and the cap each character is held to in a region (HOUSES-3).
  * @param {{db: any}} ctx
  */
-export async function homesOf({ db }, player) {
-  const { results = [] } = await db.prepare('SELECT * FROM homes WHERE player = ? AND guild_id IS NULL ORDER BY bought_at, map_id, building_key')
-    .bind(player.id).all();   // GUILD1d: a hall is its guild's, never the account's that bought it
-  return { homes: results.map(homeOf), cap: HOME_CAP };
+export async function homesOf({ db }, player, body = null) {
+  const [{ results = [] }, { results: sold = [] }] = await Promise.all([
+    db.prepare('SELECT * FROM homes WHERE player = ? AND guild_id IS NULL ORDER BY bought_at, map_id, building_key')
+      .bind(player.id).all(),   // GUILD1d: a hall is its guild's, never the account's that bought it
+    db.prepare('SELECT map_id, building_key, at FROM home_pack_sold WHERE player = ? ORDER BY at, map_id, building_key')
+      .bind(player.id).all(),
+  ]);
+  // homes in a retired town layout, sold back (migration 0215): a build that asks is told them, so its boot gives back
+  // all a character kept in each; a build from before is shown them as held, so its boot never lets their scenes go
+  if (body?.packSold === true) return { homes: results.map(homeOf), cap: HOME_CAP, packSold: sold.map((row) => [row.map_id, row.building_key]) };
+  const held = new Set(results.map((row) => `${row.map_id}:${row.building_key}`));
+  const kept = sold.filter((row) => !held.has(`${row.map_id}:${row.building_key}`))
+    .map((row) => ({ mapId: row.map_id, buildingKey: row.building_key, region: 0, character: null, entry: 'private', price: 0, boughtAt: row.at }));
+  return { homes: [...results.map(homeOf), ...kept], cap: HOME_CAP };
 }
 
 /**

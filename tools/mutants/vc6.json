@@ -74,8 +74,8 @@
   {
     "name": "VC6a-the-zones-variation-is-never-uploaded",
     "file": "src/render/volumetricClouds.js",
-    "old": "    gl.uniform1f(u.uDark, p.dark); gl.uniform1f(u.uVary, p.vary ?? 0);   // VC6a",
-    "new": "    gl.uniform1f(u.uDark, p.dark);   // VC6a",
+    "old": "    gl.uniform1f(u.uDark, p.dark); gl.uniform1f(u.uVary, p.vary ?? 0);",
+    "new": "    gl.uniform1f(u.uDark, p.dark);",
     "tests": [
       "test/render/weather2c_cloudcells.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "VC6b-the-controller-hands-the-light-no-slab",
     "file": "src/render/volumetricClouds.js",
-    "old": "    const light = cloudLight(s, p);   // VC6b:",
-    "new": "    const light = cloudLight(s);   // VC6b:",
+    "old": "    const light = cloudLight(s, p);   // The slab it falls on decides how far past the horizon it reaches",
+    "new": "    const light = cloudLight(s);   // The slab it falls on decides how far past the horizon it reaches",
     "tests": [
       "test/render/vc6_clouds.test.js"
     ]
@@ -165,8 +165,8 @@
   {
     "name": "VC6b-the-zenith-never-reaches-the-march",
     "file": "src/render/volumetricClouds.js",
-    "old": "      gl.uniform3fv(u.uSkyTint, s.zenith);   // VC6b:",
-    "new": "      gl.uniform3fv(u.uSkyTint, s.horizon);   // VC6b:",
+    "old": "      gl.uniform3fv(u.uSkyTint, s.zenith);   // The sky that lights the side the sun does not",
+    "new": "      gl.uniform3fv(u.uSkyTint, s.horizon);   // The sky that lights the side the sun does not",
     "tests": [
       "test/render/vc6_clouds.test.js"
     ]
@@ -237,8 +237,8 @@
   {
     "name": "VC6c-a-missing-deck-uploads-an-amount-that-shadows",
     "file": "src/render/airPass.js",
-    "old": "    this._noDeck = new Float32Array([0, 0, 0, 0]); // VC6c: no cloud field - amount 0, full sun",
-    "new": "    this._noDeck = new Float32Array([0, 0, 0, 1]); // VC6c: no cloud field - amount 0, full sun",
+    "old": "    this._noDeck = new Float32Array([0, 0, 0, 0]); // No cloud field - amount 0, full sun",
+    "new": "    this._noDeck = new Float32Array([0, 0, 0, 1]); // No cloud field - amount 0, full sun",
     "tests": [
       "test/render/vc6_clouds.test.js"
     ]
@@ -381,8 +381,8 @@
   {
     "name": "VC6b-the-dusk-weight-is-taken-off-the-LIGHTs-direction-not-the-suns",
     "file": "src/render/volumetricClouds.js",
-    "old": "      gl.uniform1f(u.uDusk, duskWeight(s.sunDir[1], light.day));   // VC6b:",
-    "new": "      gl.uniform1f(u.uDusk, duskWeight(light.dir[1], light.day));   // VC6b:",
+    "old": "      gl.uniform1f(u.uDusk, duskWeight(s.sunDir[1], light.day));   // The SUN's own angle and weight - zero at night, so the whole slice is off",
+    "new": "      gl.uniform1f(u.uDusk, duskWeight(light.dir[1], light.day));   // The SUN's own angle and weight - zero at night, so the whole slice is off",
     "tests": [
       "test/render/vc6_clouds.test.js"
     ]
@@ -399,8 +399,8 @@
   {
     "name": "VC6b-the-dusk-weight-never-reaches-the-march",
     "file": "src/render/volumetricClouds.js",
-    "old": "      gl.uniform1f(u.uDusk, duskWeight(s.sunDir[1], light.day));   // VC6b: the SUN's own angle and weight - zero at night, so the whole slice is off\n",
-    "new": "",
+    "old": "      gl.uniform1f(u.uDusk, duskWeight(s.sunDir[1], light.day));   // The SUN's own angle and weight - zero at night, so the whole slice is off\n      gl.uniform1i(u.uSteps, q.steps); gl.uniform1i(u.uLightSteps, q.light);",
+    "new": "      gl.uniform1i(u.uSteps, q.steps); gl.uniform1i(u.uLightSteps, q.light);",
     "tests": [
       "test/render/vc6_clouds.test.js"
     ]

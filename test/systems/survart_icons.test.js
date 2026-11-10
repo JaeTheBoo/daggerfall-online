@@ -1,4 +1,3 @@
-// SURV-ART (2026-09-19, Mac: "the sprites aren't showing at all") -
 // CLIMATES & CALORIES' ART REACHED THE SCREEN AT NEITHER DOOR.
 //
 // The mod's sixteen PNGs were vendored, registered at boot
@@ -31,7 +30,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 import {
   addVendorTextures, clearVendorTextures, preloadTextureArchive, decodedTexture,
@@ -61,7 +60,7 @@ function installFakeIcons() {
   clearVendorTextures();
   addVendorTextures(VENDOR_ICON_FILES.map((f) => {
     const m = /^(\d+)_(\d+)-(\d+)$/.exec(f);
-    return { archive: Number(m[1]), record: Number(m[2]), frame: Number(m[3]), fileName: f, standIn: true, load: async () => new Uint8Array(8) };   // SURV-TENT: the icons are the stand-in kind
+    return { archive: Number(m[1]), record: Number(m[2]), frame: Number(m[3]), fileName: f, standIn: true, load: async () => new Uint8Array(8) };   // The icons are the stand-in kind
   }));
 }
 const ARCHIVES = [...new Set(VENDOR_ICON_FILES.map((f) => Number(f.split('_')[0])))];
@@ -173,7 +172,7 @@ test('SURV-ART: both doors keep the arm that reaches the vendored art', () => {
   // that cannot succeed caches the miss first
   const dom = read('src/ui/textureCanvas.js');
   const vendorAt = dom.indexOf('if (isVendorArchive(archive)) {'), classicAt = dom.indexOf('getArchive(archive).then(');
-  assert.ok(vendorAt >= 0 && classicAt >= 0 && vendorAt < classicAt, 'the vendor arm comes first');   // PIN MOVED (AUDIT C&C R21): both lines found - it passed at -1 with the arm gone
+  assert.ok(vendorAt >= 0 && classicAt >= 0 && vendorAt < classicAt, 'the vendor arm comes first');
   assert.match(dom, /const canvas = color32Canvas\(img, \{ scale \}\);/, 'and draws the decoded PNG without a palette');
 });
 
@@ -195,23 +194,17 @@ test('SURV-ART: both doors keep the arm that reaches the vendored art', () => {
 // wall and floor drawn from archive 50, gone. Nothing about the archive
 // NUMBER says which it is, so the registration says, and this holds it.
 
-import { installSurvivalIcons, VENDOR_TENT_FILES } from '../../src/systems/survival/items.js';
+import { installSurvivalIcons, VENDOR_TENT_FILES, derivedIconSpec } from '../../src/systems/survival/itemIcons.js';
 import { hasTextureReplacement } from '../../src/systems/textureReplacement.js';
 import { TENT_MODEL } from '../../src/systems/survival/camp.js';
 
-test('SURV-TENT: the tent’s art is carried, and does NOT stand in for its archive', async () => {
+test('SURV-TENT: the tent’s art is registered, and does NOT stand in for its archive', async () => {
   assert.deepEqual([...VENDOR_TENT_FILES], ['50_7-0', '67_10-0']);
-  for (const f of VENDOR_TENT_FILES) {
-    const b = readFileSync(`vendor/climates-calories/Textures/${f}.png`);
-    assert.equal(b[25], 6, `${f} is RGBA, as the other sixteen are`);
-  }
-  // the sizes the shipped bundle's Texture2Ds carry
-  const sizeOf = (f) => { const b = readFileSync(`vendor/climates-calories/Textures/${f}.png`); return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) }; };
-  assert.deepEqual(sizeOf('50_7-0'), { width: 32, height: 32 }, 'the canvas');
-  assert.deepEqual(sizeOf('67_10-0'), { width: 64, height: 8 }, 'the pole');
+  assert.deepEqual(VENDOR_TENT_FILES.map(derivedIconSpec), [{ from: [50, 7, 0], pal: 'PAL.PAL' }, { from: [67, 10, 0], pal: 'PAL.PAL' }]);
+  assert.equal(existsSync('vendor/climates-calories'), false, 'OWN-WORK4: no copy of any of them in the tree');
 
   clearVendorTextures();
-  const n = installSurvivalIcons({ fetchBytes: async () => new Uint8Array(readFileSync('vendor/climates-calories/Textures/50_7-0.png')) });
+  const n = installSurvivalIcons();
   assert.equal(n, 18, 'sixteen icons and the tent’s two');
 
   // the swap arm finds them, ungated - they are the port's own art

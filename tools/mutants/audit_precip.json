@@ -581,8 +581,8 @@
   {
     "name": "AUDIT-PRECIP-SKY-CAP-the-strips-white",
     "file": "src/render/volumetricClouds.js",
-    "old": "        if (!this.shadowFull && this.shadowStrips) for (const [x, y, w, h] of this.shadowStrips) { gl.viewport(x, y, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }   // SKY-CAP: a crossing's new strips, now\n",
-    "new": "",
+    "old": "        if (!this.shadowFull && this.shadowStrips) for (const [x, y, w, h] of this.shadowStrips) { gl.viewport(x, y, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); }   // A crossing's new strips, now\n        gl.viewport(0, y0, q.shadow, Math.min(rows, q.shadow - y0));",
+    "new": "        gl.viewport(0, y0, q.shadow, Math.min(rows, q.shadow - y0));",
     "tests": [
       "test/render/audit_precip_sky.test.js"
     ]
@@ -627,8 +627,8 @@
   {
     "name": "AUDIT-PRECIP-HOST-7-the-felled-tree-stood-again",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        sinkFelled({ groups: made.forestGroups }, sunk, renderer);   // PROF4: a felled tree lies felled in its new picture",
-    "new": "   // PROF4: a felled tree lies felled in its new picture",
+    "old": "        sinkFelled({ groups: made.forestGroups }, sunk, renderer);",
+    "new": "",
     "tests": [
       "test/scenes/audit_precip_host7.test.js"
     ]
@@ -817,7 +817,7 @@
   {
     "name": "AUDIT-PRECIP-SKY-3-the-fall-ungrown",
     "file": "src/render/volumetricClouds.js",
-    "old": "  const cell = grownCell(own, c.env);   // VC7a: as grown as its system",
+    "old": "  const cell = grownCell(own, c.env);   // As grown as its system",
     "new": "  const cell = grownCell(own, c.env); if (cell && c.snow != null) cell.fall = own.fall;",
     "tests": [
       "test/render/audit_precip_sky.test.js"

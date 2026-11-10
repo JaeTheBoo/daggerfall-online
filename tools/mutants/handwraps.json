@@ -544,8 +544,8 @@
   {
     "name": "HANDWRAPS-run-glow",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": ", glowFor: handGlowOf });   // HAND-WRAPS: the running fists in their wraps' glow",
-    "new": " });   // HAND-WRAPS: the running fists in their wraps' glow",
+    "old": "        if (runDrawn) twoHands.drawRun(renderer, c, artFor(null), { ...(pairUp() && shown() ? o : { ...o, shown: false }), glowFor: handGlowOf });   // The running fists in their wraps' glow",
+    "new": "        if (runDrawn) twoHands.drawRun(renderer, c, artFor(null), { ...(pairUp() && shown() ? o : { ...o, shown: false }) });   // The running fists in their wraps' glow",
     "tests": [
       "test/combat/handwraps_audit.test.js"
     ],

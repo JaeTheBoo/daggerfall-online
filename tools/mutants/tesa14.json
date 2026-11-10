@@ -2,8 +2,8 @@
   {
     "name": "TESA14-the-obstacles-unread",
     "file": "src/world/road/roadNetwork.js",
-    "old": "  for (const o of obstacles ?? []) if (inMap(o)) occupied[o.y * MAP_WIDTH + o.x] = 1;   // TESA14\n",
-    "new": "  void obstacles;   // TESA14\n",
+    "old": "  for (const o of obstacles ?? []) if (inMap(o)) occupied[o.y * MAP_WIDTH + o.x] = 1;",
+    "new": "  void obstacles;",
     "tests": [
       "test/tesa14_roads.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "TESA14-a-spur-anyones",
     "file": "src/world/road/roadNetwork.js",
-    "old": "    if (!owned(t)) continue;   // TESA14: another region's\n",
-    "new": "",
+    "old": "    if (!owned(t)) continue;   // Another region's\n    // ROADS 15: A TRACK JOINS THE ROAD WHERE THE ROAD PASSES, not at the",
+    "new": "    // ROADS 15: A TRACK JOINS THE ROAD WHERE THE ROAD PASSES, not at the",
     "tests": [
       "test/tesa14_roads.test.js"
     ]
@@ -110,7 +110,7 @@
   {
     "name": "TESA14-the-bay-prim",
     "file": "src/world/road/roadNetwork.js",
-    "old": "(owns ? primEdges(roadNodes) : kruskal(roadNodes))",
+    "old": "(owns ? primEdges(roadNodes) : kruskal(roadNodes, sameLand))",
     "new": "(primEdges(roadNodes))",
     "tests": [
       "test/tesa14_roads.test.js"

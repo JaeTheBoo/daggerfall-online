@@ -120,8 +120,8 @@
   {
     "name": "MERCHANT-YARDS-the-people-walk-through",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        if (yardSites?.length) carveYards(nav, yardSites);   // MERCHANT-YARDS: and round the yards",
-    "new": "        void carveYards;   // MERCHANT-YARDS: and round the yards",
+    "old": "        if (yardSites?.length) carveYards(nav, yardSites);",
+    "new": "        void carveYards;",
     "tests": [
       "test/world/merchantyards1.test.js"
     ]

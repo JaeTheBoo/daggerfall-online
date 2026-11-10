@@ -1,0 +1,20 @@
+[
+  {
+    "name": "OWNAUDIT-waves-front-moved",
+    "file": "src/systems/comeSailAway/csaPictures.js",
+    "old": "(_, n) => ({ ...front, y0: (n + 0.5) * WAVE_FRONT_SPACING }));",
+    "new": "(_, n) => ({ ...front, y0: (n + 0.5 + paintIndex * 0.5) * WAVE_FRONT_SPACING }));",
+    "tests": [
+      "test/systems/comeSailAway/csa_waves.test.js"
+    ]
+  },
+  {
+    "name": "OWNAUDIT-waves-teeth-alike",
+    "file": "src/systems/comeSailAway/csaPictures.js",
+    "old": "front.churn + paintIndex * Math.PI",
+    "new": "front.churn",
+    "tests": [
+      "test/systems/comeSailAway/csa_waves.test.js"
+    ]
+  }
+]

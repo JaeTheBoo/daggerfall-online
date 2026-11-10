@@ -24,6 +24,7 @@
 // the lane that draws them, and for no other.
 
 import { buildProgram, startPrograms } from './glProgram.js'; // AUDIT 68 S17-gl-program-dup: the one compile and link
+import { modSetting, modSettingsGeneration } from '../systems/modSettings.js'; // Better Ambience's fall
 
 const PRECIP_VS = `#version 300 es
 layout(location=0) in vec3 aSeed;   // 0..1 per particle
@@ -288,7 +289,7 @@ export const PRECIP_REST_S = 10;
 export const PRECIP_CLOCK_MAX_S = 3600;
 
 // ═══════════════════════════════════════════════════════════════════
-// DS1: DYNAMIC SKIES' PIXEL SNOW (BLBSkybox.InitSnow, :1183-1228). The
+// DYNAMIC SKIES' PIXEL SNOW (BLBSkybox.InitSnow, :1183-1228). The
 // mod hands DFU's Snow_Particles renderer a new material - Legacy
 // Shaders/Particles/Alpha Blended Premultiply over PixelSnow.png (64x64,
 // white with a dot of alpha) - sets startRotation 0, switches rotation
@@ -349,6 +350,102 @@ void main(){
   o = t * color * color.a;
 }`;
 
+// ═══════════════════════════════════════════════════════════════════
+// BETTER AMBIENCE'S RAIN AND SNOW, OURS. The mod tuned Unity's particles; its two
+// switches (`Better Rain.enableBetterRain`, `enableBetterSnow`) now pick this fall on the enhanced lane, over the lab's
+// instances. Rain: a drop's speed by its size, its streak as long as a frame and a half of its travel along its own
+// velocity (so the wind slants and lengthens it), a storm faster and denser. Snow: slower, carried by the
+// wind further than rain, fluttering on two beats of its own, most flakes small and a few clumps, each a soft disc.
+// Off, the lab's program draws as it always has.
+export const BETTER_FALL = Object.freeze({
+  count: Object.freeze({ rain: 20800, storm: 26000, snow: 20000 }),
+  fall: Object.freeze({ rain: 22, storm: 22, snow: 1.6 }),
+});
+export const BETTER_FALL_VS =
+  LAB_HEAD +
+  `layout(location=0) in vec2 aCorner;
+layout(location=1) in vec4 aSeed;      // x,y,z in the box + the drop's own number
+uniform mat4 uVP; uniform vec3 uEye, uRight;
+uniform float uTime, uKind, uBox, uFall, uStorm;
+uniform vec2 uWindV, uWindOff;
+uniform int uShelterN;
+uniform vec4 uShelterXZ[${SHELTER_MAX}];
+uniform vec2 uShelterY[${SHELTER_MAX}];
+out vec2 vUv; out float vShade;
+vec3 wrapped(vec3 p) { return mod(p - uEye + uBox * 0.5, uBox) + uEye - uBox * 0.5; }
+// inside a building's volume the drop is gone, as the lab's are: depth alone cannot hide a fall under a roof
+bool sheltered(vec3 p) {
+  for (int i = 0; i < ${SHELTER_MAX}; i++) {
+    if (i >= uShelterN) break;
+    vec4 b = uShelterXZ[i];
+    vec2 yy = uShelterY[i];
+    if (p.x >= b.x && p.x <= b.z && p.z >= b.y && p.z <= b.w && p.y > yy.x - 0.2 && p.y < yy.y + 0.4) return true;
+  }
+  return false;
+}
+void main(){
+  float s = aSeed.w, size = fract(s * 13.1), gust = 0.7 + fract(s * 3.7) * 0.6;
+  vec3 p = aSeed.xyz;
+  if (uKind < 0.5) {
+    // a drop: a big one falls faster; a storm's drops faster still
+    float fall = uFall * (0.8 + 0.4 * size) * (1.0 + 0.15 * uStorm);
+    vec2 wind = uWindV * gust;
+    p = wrapped(p + vec3(uWindOff.x, 0.0, uWindOff.y) * gust - vec3(0.0, uTime * fall, 0.0));
+    if (sheltered(p)) { vUv = vec2(0.0); vShade = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    vec3 vel = vec3(wind.x, -fall, wind.y);
+    float speed = length(vel);
+    vec3 dir = vel / speed;
+    // its streak: a frame and a half of its travel, along its own velocity, as wide as the drop
+    p += dir * (aCorner.y - 0.5) * speed * 0.025;
+    vec3 c0 = cross(dir, uEye - p);
+    vec3 side = length(c0) > 1e-4 ? normalize(c0) : vec3(1.0, 0.0, 0.0);
+    p += side * (aCorner.x - 0.5) * (0.011 + 0.008 * size);
+    vShade = 0.36 + 0.12 * size + 0.06 * uStorm;
+  } else {
+    // a flake: slow, the wind's to carry, fluttering on two beats of its own
+    float fall = uFall * (0.55 + 0.3 * fract(s * 7.3));
+    p = wrapped(p + vec3(uWindOff.x, 0.0, uWindOff.y) * (0.9 + 0.4 * gust) - vec3(0.0, uTime * fall, 0.0));
+    if (sheltered(p)) { vUv = vec2(0.0); vShade = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    float a1 = uTime * (0.9 + 0.6 * fract(s * 5.1)) + s * 31.0, a2 = uTime * (0.5 + 0.4 * fract(s * 9.7)) + s * 17.0;
+    p += vec3(sin(a1) + 0.5 * sin(a2 * 2.3), 0.15 * sin(a2), cos(a2) + 0.5 * cos(a1 * 1.7)) * (0.35 + 0.25 * length(uWindV));
+    // most flakes small, a few clumps
+    float sz = 0.035 + 0.075 * size * size;
+    p += (uRight * (aCorner.x - 0.5) + vec3(0.0, 1.0, 0.0) * (aCorner.y - 0.5)) * sz;
+    vShade = 0.8 + 0.2 * fract(s * 2.9);
+  }
+  vUv = aCorner;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+export const BETTER_FALL_FS =
+  LAB_HEAD +
+  `in vec2 vUv; in float vShade;
+uniform float uKind;
+out vec4 o;
+void main(){
+  if (uKind < 0.5) {
+    // a streak: whole from a third of the way down it, gone at its tail
+    float along = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.94, 1.0, vUv.y));
+    o = vec4(vec3(0.74, 0.8, 0.88), vShade * along);
+  } else {
+    // a flake: a soft round disc
+    float a = 1.0 - smoothstep(0.8, 1.0, length(vUv - 0.5) * 2.0);
+    if (a <= 0.0) discard;
+    o = vec4(vec3(0.95, 0.97, 1.0) * vShade, 0.8 * a);
+  }
+}`;
+/** Better Ambience's two switches over the fall: { rain, snow }, under the mod's own; false where they cannot be read. */
+export function betterFallSwitches(read = modSetting) {
+  try {
+    const on = read('better-ambience', 'Enabled') !== false;
+    return {
+      rain: on && read('better-ambience', 'Better Rain.enableBetterRain') === true,
+      snow: on && read('better-ambience', 'Better Rain.enableBetterSnow') === true,
+    };
+  } catch {
+    return { rain: false, snow: false };
+  }
+}
+
 /** out = a * b, column-major 4x4 - the lab's uVP is proj * view */
 function mat4Multiply(out, a, b) {
   for (let c = 0; c < 4; c++) {
@@ -364,7 +461,7 @@ function mat4Multiply(out, a, b) {
 export function precipPrograms(opts = {}) {
   /** @type {Array<readonly [string, string]>} */
   const pairs = [[PRECIP_VS, PRECIP_FS]];
-  if (opts.enhanced) pairs.push([LAB_WX_VS, LAB_WX_FS]);
+  if (opts.enhanced) pairs.push([LAB_WX_VS, LAB_WX_FS], [BETTER_FALL_VS, BETTER_FALL_FS]);
   if (opts.enhanced && opts.pixelSnow) pairs.push([PIXEL_SNOW_VS, PIXEL_SNOW_FS]);
   return pairs;
 }
@@ -434,7 +531,12 @@ export class PrecipitationRenderer {
      *  flake's throw - the lab's uWindV */
     this.windV = new Float32Array(2);
     this.labProgram = null;
-    if (opts.enhanced) this._buildLab();
+    if (opts.enhanced) {
+      this._buildLab();
+      this._buildBetter(); // Better Ambience's fall, on the lab's instances
+    }
+    this._betterGen = -1;
+    this._betterFall = { rain: false, snow: false };
     /** Dynamic Skies' pixel snow, when the mod's switch is on -
      *  {minParticleSize, maxParticleSize, textureUrl}; null is DFU's
      *  own snow (the lab's flakes). */
@@ -610,6 +712,81 @@ export class PrecipitationRenderer {
     this.labVao = vao;
   }
 
+  _buildBetter() {
+    const gl = this.gl;
+    if (!this.labProgram) this._buildLab(); // the lab's instances and VAO
+    const program = buildProgram(gl, BETTER_FALL_VS, BETTER_FALL_FS);
+    this.betterProgram = program;
+    this.better = {};
+    for (const uniform of [
+      'uVP',
+      'uEye',
+      'uRight',
+      'uTime',
+      'uKind',
+      'uBox',
+      'uFall',
+      'uStorm',
+      'uWindV',
+      'uWindOff',
+      'uShelterN',
+      'uShelterXZ',
+      'uShelterY',
+    ])
+      this.better[uniform] = gl.getUniformLocation(program, uniform);
+  }
+
+  /** Better Ambience's switches, read again only when a setting was written. */
+  betterSwitches() {
+    const generation = modSettingsGeneration();
+    if (generation !== this._betterGen) {
+      this._betterGen = generation;
+      this._betterFall = betterFallSwitches();
+    }
+    return this._betterFall;
+  }
+
+  /** The fall under Better Ambience's switches - the lab's instances, wrap, clock and wind, our look. */
+  drawBetter(mode, proj, view, camPos, camRight, timeSeconds) {
+    const gl = this.gl;
+    if (!this.betterProgram) this._buildBetter();
+    const full = Math.round(
+      (BETTER_FALL.count[mode] ?? BETTER_FALL.count.rain) * Math.min(1, Math.max(0, this.intensity)),
+    );
+    const count = this.countCap != null ? Math.min(full, this.countCap) : full;
+    if (count <= 0) return;
+    if (!this._vp) this._vp = new Float32Array(16);
+    mat4Multiply(this._vp, proj, view);
+    gl.useProgram(this.betterProgram);
+    const uniforms = this.better;
+    gl.uniformMatrix4fv(uniforms.uVP, false, this._vp);
+    gl.uniform3fv(uniforms.uEye, camPos);
+    gl.uniform3fv(uniforms.uRight, camRight);
+    gl.uniform1f(uniforms.uTime, this.clock(timeSeconds));
+    gl.uniform1f(uniforms.uKind, mode === 'snow' ? 1 : 0);
+    gl.uniform1f(uniforms.uStorm, mode === 'storm' ? 1 : 0);
+    gl.uniform1f(uniforms.uBox, LAB_BOX);
+    gl.uniform1f(uniforms.uFall, BETTER_FALL.fall[mode] ?? BETTER_FALL.fall.rain);
+    gl.uniform2fv(uniforms.uWindV, this.windV);
+    gl.uniform2fv(uniforms.uWindOff, this.windUpload()); // the flakes aside while drawFall draws them
+    gl.uniform1i(uniforms.uShelterN, this._shelterN | 0); // Under a roof, as the lab's fall is
+    if (this._shelterN > 0) {
+      gl.uniform4fv(uniforms.uShelterXZ, this._shelterXZ);
+      gl.uniform2fv(uniforms.uShelterY, this._shelterY);
+    }
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST); // walls and roofs occlude, as the lab's fall; and left on for the next opaque pass
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    gl.bindVertexArray(this.labVao);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+    gl.bindVertexArray(null);
+    gl.enable(gl.CULL_FACE);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
   /**
    * Buildings whose AABB hides rain under a roof or wall. Call before drawFall while it rains.
    * @param {Array<{ aabb?: { min: number[], max: number[] } }>} buildings
@@ -689,11 +866,13 @@ export class PrecipitationRenderer {
   }
 
   /** The lab's snow, drawn as the mod's pixel snow: the same count,
-   *  fall, wind and travel; the mod's blend and texture; the size clamp. */
+   *  fall, wind and travel; the mod's blend and texture; the size clamp; at most MaxParticles. */
   drawPixelSnow(proj, view, camPos, timeSeconds) {
     const gl = this.gl;
     if (!this.pixelProgram) this._buildPixelSnow();
-    const full = Math.round(LAB_COUNTS.snow * Math.min(1, Math.max(0, this.intensity)));
+    // The MaxParticles slider caps the flakes (the retired mod logged it and never applied it)
+    const most = Math.min(LAB_COUNTS.snow, this.pixelSnow.maxParticles ?? LAB_COUNTS.snow);
+    const full = Math.round(most * Math.min(1, Math.max(0, this.intensity)));
     const count = this.countCap != null ? Math.min(full, this.countCap) : full;
     if (count <= 0) return;
     if (!this._vp) this._vp = new Float32Array(16);
@@ -702,7 +881,7 @@ export class PrecipitationRenderer {
     const P = this.pixel;
     gl.uniformMatrix4fv(P.uVP, false, this._vp);
     gl.uniform3fv(P.uEye, camPos);
-    gl.uniform1f(P.uTime, this.clock(timeSeconds)); // RAIN-CLOCK
+    gl.uniform1f(P.uTime, this.clock(timeSeconds));
     gl.uniform1f(P.uBox, LAB_BOX);
     gl.uniform1f(P.uFall, LAB_FALL.snow);
     gl.uniform2fv(P.uWindV, this.windV);
@@ -763,7 +942,7 @@ export class PrecipitationRenderer {
   }
 
   /** The wind's travel as a draw hands it over: its own (the clock re-origins it), with the flakes' MIX_SHIFT added while
-   *  drawFall draws them - into one owned array, never a new one a frame (RAIN-LEAK). */
+   *  drawFall draws them - into one owned array, never a new one a frame. */
   windUpload() {
     const sh = this._shift;
     if (!sh) return this.windOff;
@@ -779,6 +958,8 @@ export class PrecipitationRenderer {
    *  integrated travel. */
   drawLab(mode, proj, view, camPos, camRight, timeSeconds) {
     if (mode === 'snow' && this.pixelSnow && this.pixelTex) return this.drawPixelSnow(proj, view, camPos, timeSeconds);
+    if (this.betterSwitches()[mode === 'snow' ? 'snow' : 'rain'])
+      return this.drawBetter(mode, proj, view, camPos, camRight, timeSeconds); // Better Ambience's
     const gl = this.gl;
     if (!this.labProgram) this._buildLab();
     const kind = mode === 'snow' ? 1 : 0;
@@ -797,7 +978,7 @@ export class PrecipitationRenderer {
     gl.uniform3fv(L.uEye, camPos);
     gl.uniform3fv(L.uRight, camRight);
     gl.uniform3f(L.uUp, 0, 1, 0);
-    gl.uniform1f(L.uTime, this.clock(timeSeconds)); // RAIN-CLOCK
+    gl.uniform1f(L.uTime, this.clock(timeSeconds));
     gl.uniform1f(L.uKind, kind);
     gl.uniform1f(L.uBox, LAB_BOX);
     gl.uniform1f(L.uFall, LAB_FALL[mode] ?? LAB_FALL.rain);
@@ -837,7 +1018,7 @@ export class PrecipitationRenderer {
     gl.uniformMatrix4fv(this.uView, false, view);
     gl.uniform3fv(this.uCamPos, camPos);
     gl.uniform3fv(this.uCamRight, camRight);
-    gl.uniform1f(this.uTime, this.clock(timeSeconds)); // RAIN-CLOCK
+    gl.uniform1f(this.uTime, this.clock(timeSeconds));
     // The config vectors upload from arrays built ONCE - four
     // fresh Float32Arrays per frame sat in a pass whose header claims
     // zero per-frame CPU, and now it is true again.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FIELD BUGS 2026-10-09e - HILL-HOUSE: THE CURATED PLACEMENTS, MEASURED - the rows src/world/curatedPlacements.js
-// carries, made from the player's own data, as tools/templeSummoners.mjs made the summoners'.
+// carries, made from the player's own data.
 //
 //   ARENA2_PATH=<the player's arena2> node tools/curatedPlacements.mjs           print each row's measurement
 //   ARENA2_PATH=<...> node tools/curatedPlacements.mjs --check                   compare with the committed rows (exit 1)

@@ -42,43 +42,43 @@ async function stood() {
   return { svc, gm, raw, buy, treasury, layoutOf, towns };
 }
 
-test('AUDIT PRE-MERGE 1003 WD1: a guild\'s hall is bought in its town\'s layout - bought first in a Villages town it keeps the town Villages for every client (`/v1/homes/layouts`), and a home claimed there after it in Daggerfall\'s own layout is refused for the hall\'s town; the unfixed service stored the hall as Daggerfall\'s own (NULL) and told every client to stand the town classic (mutants: the layout unwritten; the COALESCE dropped)', async (t) => {
+/** A home a service from before migration 0215 seated in a town pack's layout, left in the town. */
+const seedPackHome = (raw, mapId, key, player, layout, at = T0 - 86400) => raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, layout)
+  VALUES (?, ?, ?, 'char-old', 'Old', 17, 'private', 1000, ?, 0, ?)`).run(mapId, key, player, at, layout);
+
+test('AUDIT PRE-MERGE 1003 WD1: a guild\'s hall in a retired town layout is a build from before (426 `home-update`), and pays and seats nothing; a hall in Daggerfall\'s own town is stored as its own (NULL), every client stands the town so, and a home claimed there after it is Daggerfall\'s own too (mutants: the retired stamp seated)', async (t) => {
   t.mock.method(Date, 'now', () => T0 * 1000);
-  const { svc, buy, layoutOf, towns } = await stood();
-  const r = await buy({ layout: BV });
+  const { svc, raw, buy, treasury, layoutOf, towns } = await stood();
+  const before = treasury();
+  for (const layout of [BV, BOTH, 'beautiful-villages@1.4.3']) {
+    const r = await buy({ layout });
+    assert.deepEqual([r.status, r.body?.error], [426, 'home-update'], layout);
+  }
+  assert.equal(treasury(), before, 'nothing paid');
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM homes').get().n, 0, 'nothing seated');
+  const r = await buy({ layout: null });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(layoutOf(0x10203), BV, 'the hall keeps the layout its town stood in');
-  assert.deepEqual(await towns(), [[TOWN, BV]], 'and every client stands the town so - never Daggerfall\'s own');
-  // the hall decides the town for the homes after it, as a town's first home does
+  assert.equal(layoutOf(0x10203), null, 'the hall is Daggerfall\'s own');
+  assert.deepEqual(await towns(), [[TOWN, null]], 'and every client stands the town so');
   const aldric = await svc.registered('Aldric');
-  const classic = await svc.seatHome(aldric, { mapId: TOWN, buildingKey: 0x10305, region: 17, price: 42_000, layout: null });
-  assert.deepEqual([classic.status, classic.body?.error, classic.body?.layout], [409, 'home-layout', BV]);
-  const villages = await svc.seatHome(aldric, { mapId: TOWN, buildingKey: 0x10305, region: 17, price: 42_000, layout: 'beautiful-villages@1.4.3' });
-  assert.equal(villages.status, 200, JSON.stringify(villages.body));
-  assert.equal(layoutOf(0x10305), BV, 'a later home takes the town\'s own stamp');
-  // a hall in Daggerfall's own town stays Daggerfall's own
-  const raw = svc.env.DB._raw;
-  raw.prepare('DELETE FROM homes WHERE guild_id IS NOT NULL').run();
-  assert.equal((await buy({ mapId: TOWN + 1, buildingKey: 5, layout: null })).status, 200);
-  assert.equal(layoutOf(5, TOWN + 1), null);
-  assert.deepEqual(await towns(), [[TOWN, BV], [TOWN + 1, null]]);
+  const home = await svc.seatHome(aldric, { mapId: TOWN, buildingKey: 0x10305, region: 17, price: 42_000, layout: null });
+  assert.equal(home.status, 200, JSON.stringify(home.body));
+  assert.equal(layoutOf(0x10305), null);
 });
 
-test('AUDIT PRE-MERGE 1003 WD1: a hall in ANOTHER layout of a town that holds homes is refused 409 `home-layout` naming the town\'s (as `/v1/homes/claim` answers), before the hour\'s claims count it; a hall that names no layout at all is a build from before the town mods (426 `home-update`), a stamp the law does not take is `bad-home` - none of them pays or seats anything; the unfixed service seated each (mutants: the town unasked before the hour; the 426 unasked; the stamp unchecked; the route\'s layout unsaid; home-update\'s status)', async (t) => {
+test('AUDIT PRE-MERGE 1003 WD1: a hall in a town that still keeps a pack layout (its homes from before migration 0215) is refused 409 `home-layout` naming it, before the hour\'s claims count it; a hall that names no layout at all is a build from before the town mods (426 `home-update`), a stamp the law does not take is `bad-home` - none of them pays or seats anything; the unfixed service seated each (mutants: the town unasked before the hour; the 426 unasked; the stamp unchecked; the route\'s layout unsaid; home-update\'s status)', async (t) => {
   let now = T0;
   t.mock.method(Date, 'now', () => now * 1000);
   const { svc, buy, treasury, layoutOf, raw } = await stood();
   const mara = await svc.registered('Mara');
-  assert.equal((await svc.seatHome(mara, { mapId: TOWN, buildingKey: 0x10305, region: 17, price: 42_000, layout: BV })).status, 200);
+  seedPackHome(raw, TOWN, 0x10305, mara.id, BV);
   now += 60;
   const before = treasury();
-  const crossed = await buy({ layout: BOTH });
-  assert.deepEqual([crossed.status, crossed.body?.error, crossed.body?.layout], [409, 'home-layout', BV], 'refused, and told the town\'s layout');
   const classic = await buy({ layout: null });
-  assert.deepEqual([classic.status, classic.body?.error, classic.body?.layout], [409, 'home-layout', BV], 'Daggerfall\'s own town is another layout too');
+  assert.deepEqual([classic.status, classic.body?.error, classic.body?.layout], [409, 'home-layout', BV], 'refused, and told the town\'s layout');
   // AUDIT WD3 B8's law: refused for the town's layout BEFORE the hour's claims count it - the client hears the town and
   // buys once more, which a counted refusal would leave rate-limited
-  for (let i = 0; i < HOME_CLAIMS_MAX + 2; i++) assert.equal((await buy({ layout: BOTH })).body?.error, 'home-layout');
+  for (let i = 0; i < HOME_CLAIMS_MAX + 2; i++) assert.equal((await buy({ layout: null })).body?.error, 'home-layout');
   const old = await buy();
   assert.deepEqual([old.status, old.body?.error], [426, 'home-update'], 'a build from before the town mods: its key may name a stranger\'s building');
   const bad = await buy({ layout: 'classic' });
@@ -86,28 +86,28 @@ test('AUDIT PRE-MERGE 1003 WD1: a hall in ANOTHER layout of a town that holds ho
   assert.equal((await buy({ layout: 'warm-ashes-ships@1.1' })).body?.error, 'bad-home', 'a mod that moves no building');
   assert.equal(treasury(), before, 'nothing paid');
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM homes WHERE guild_id IS NOT NULL').get().n, 0, 'nothing seated');
-  // the same town in its own layout: bought, the town's stamp kept
-  const ok = await buy({ layout: 'beautiful-villages@1.4.3' });
+  // a hall in Daggerfall's own town: bought
+  const ok = await buy({ mapId: TOWN + 2, layout: null });
   assert.equal(ok.status, 200, `never home-rate after the refusals: ${JSON.stringify(ok.body)}`);
-  assert.equal(layoutOf(0x10203), BV);
+  assert.equal(layoutOf(0x10203, TOWN + 2), null);
   assert.equal(treasury(), before - guildHallPrice(20_000));
 });
 
-test('AUDIT PRE-MERGE 1003 WD1: a Villages home and then a hall in its town - the home sold, the town is still Villages: the unfixed hall was stored NULL, became the town\'s oldest row, and flipped it to Daggerfall\'s own for every client (mutants: the layout unwritten)', async (t) => {
+test('AUDIT PRE-MERGE 1003 WD1: a home and then a hall in Daggerfall\'s own town - the home sold, the hall holds the town for every client, in Daggerfall\'s own layout', async (t) => {
   let now = T0;
   t.mock.method(Date, 'now', () => now * 1000);
   const { svc, buy, towns } = await stood();
   const aldric = await svc.registered('Aldric');
-  const a = await svc.seatHome(aldric, { mapId: TOWN, buildingKey: 0x10305, region: 17, price: 42_000, layout: BV });
+  const a = await svc.seatHome(aldric, { mapId: TOWN, buildingKey: 0x10305, region: 17, price: 42_000, layout: null });
   assert.equal(a.status, 200);
   now += 60;
-  assert.equal((await buy({ layout: BV })).status, 200);
-  assert.deepEqual(await towns(), [[TOWN, BV]]);
+  assert.equal((await buy({ layout: null })).status, 200);
+  assert.deepEqual(await towns(), [[TOWN, null]]);
   assert.equal((await svc.call('/v1/homes/release', { mapId: TOWN, buildingKey: 0x10305, realm: await realmJoinAt(svc.env, aldric.secret, a.character) }, aldric.secret)).status, 200);
-  assert.deepEqual(await towns(), [[TOWN, BV]], 'the hall holds the town in the layout it was bought in');
+  assert.deepEqual(await towns(), [[TOWN, null]], 'the hall holds the town');
 });
 
-test('AUDIT PRE-MERGE 1003 WD1: the hall\'s ONE write keeps its town in one layout (AUDIT WD3 R5\'s law) - a first home in another layout landed between the hall\'s check and its batch: the hall seats nothing, pays nothing, and is answered `home-layout` naming the town\'s (mutants: the write\'s guard; the raced answer)', async (t) => {
+test('AUDIT PRE-MERGE 1003 WD1: the hall\'s ONE write keeps its town in one layout (AUDIT WD3 R5\'s law) - a home in a pack layout landed between the hall\'s check and its batch: the hall seats nothing, pays nothing, and is answered `home-layout` naming the town\'s (mutants: the write\'s guard; the raced answer)', async (t) => {
   t.mock.method(Date, 'now', () => T0 * 1000);
   const { svc, gm, raw, buy, treasury } = await stood();
   const RACE = TOWN + 7;
@@ -116,12 +116,12 @@ test('AUDIT PRE-MERGE 1003 WD1: the hall\'s ONE write keeps its town in one layo
   svc.env.DB.batch = async (list) => {
     if (!fired) {
       fired = true;
-      raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, layout) VALUES (?, 5, ?, 'char-x', 'X', 17, 'private', 1, ?, 0, ?)`).run(RACE, gm.id, T0, BOTH);
+      seedPackHome(raw, RACE, 5, gm.id, BOTH, T0);
     }
     return orig(list);
   };
   const before = treasury();
-  const lost = await buy({ mapId: RACE, buildingKey: 6, layout: BV });
+  const lost = await buy({ mapId: RACE, buildingKey: 6, layout: null });
   assert.ok(fired, 'the race ran');
   assert.deepEqual([lost.status, lost.body?.error, lost.body?.layout], [409, 'home-layout', BOTH]);
   assert.equal(treasury(), before, 'the treasury moved with the hall: neither');

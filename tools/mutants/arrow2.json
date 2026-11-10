@@ -29,8 +29,8 @@
   {
     "name": "ARROW2-hide-never-lifts",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "    _bowReleaseHidden = false;   // ARROW2: the first Update past the cooldown writes ShowWeapons again\n",
-    "new": "",
+    "old": "    _bowReleaseHidden = false;   // The first Update past the cooldown writes ShowWeapons again\n    let v = true;",
+    "new": "    let v = true;",
     "tests": [
       "test/systems/arrow2_bowhide.test.js"
     ]

@@ -304,8 +304,8 @@
   {
     "name": "HOME-LOOK-the-home-merged",
     "file": "src/scenes/pixelBuild.js",
-    "old": "          if (!entry._home && !isCityGate(placed.modelIdNum) && cpu.normals && cpu.uvs) { addStatic(cpu, local, climateFree); entry._batched = true; }   // PERF4: the remap for this model's textures is in the map by now (awaited above); HOME-LOOK: a home stays out",
-    "new": "          if (!isCityGate(placed.modelIdNum) && cpu.normals && cpu.uvs) { addStatic(cpu, local, climateFree); entry._batched = true; }   // PERF4: the remap for this model's textures is in the map by now (awaited above); HOME-LOOK: a home stays out",
+    "old": "          if (!entry._home && !isCityGate(placed.modelIdNum) && cpu.normals && cpu.uvs) {",
+    "new": "          if (!isCityGate(placed.modelIdNum) && cpu.normals && cpu.uvs) {",
     "tests": [
       "test/net/homelook.test.js"
     ]
@@ -671,7 +671,7 @@
   {
     "name": "HOME-LOOK-the-builds-version-spent",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
+    "old": "    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // A town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
     "new": "    if (homeTown || settlementHomeTown(settlement)) void 0;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
     "tests": [
       "test/net/homelook.test.js"
@@ -689,7 +689,7 @@
   {
     "name": "HOME-LOOK-settlement-unrepainted",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
+    "old": "    if (homeTown || settlementHomeTown(settlement)) host._homeLookV = -1;   // A town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
     "new": "    if (homeTown) host._homeLookV = -1;   // HOME-LOOK (AUDIT): a town's or a settlement's pixel stood after the registry moved is painted by the next refresh",
     "tests": [
       "test/net/homelook.test.js"

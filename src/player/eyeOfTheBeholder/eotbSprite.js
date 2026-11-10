@@ -1,65 +1,97 @@
-// EOTB5: THE SPRITE ON SCREEN - the loading and the sizing that turn
+// THE SPRITE ON SCREEN - the loading and the sizing that turn
 // EOTB3's table into a body the world can draw.
 //
 // The logic lives in `eotbBillboard.js` (which table, which record,
 // which way round, how long a frame lasts). This file is the part that
-// touches the art: the mod's own sprites, uploaded once each and drawn
+// touches the art: the sets' sprites, built once each and drawn
 // as one billboard at the player's feet, plus `UpdateBillboard`'s
-// sizing and offset arithmetic (EOTB-IL, off the IL).
+// sizing and offset arithmetic (EOTB-IL, off the IL of Eye Of The
+// Beholder 2.1's assembly).
 //
-// ═══ WHY THE URLs ARE EAGER AND THE PIXELS ARE NOT ════════════════
+// No sprite is carried. 2869 of the mod's 3035
+// are Daggerfall's own records, built from the player's ARENA2
+// (eotbDerived.json, NO-BETHESDA2); the death the author drew is ours
+// (eotbDeath.js), and the class skins are built too (classSkinArt.js).
+// A sprite's "URL" is a marker its build answers.
 //
-// The bundle ships 3035 sprites. A non-eager glob would make each one
-// its own module, which is 3035 chunks in the build; an eager glob of
-// the IMAGES would decode all of them at boot. Neither is a thing to
-// do to a browser.
-//
-// `{ eager: true, query: '?url' }` is the middle: Vite resolves every
-// path to a URL STRING at build time - one object, no chunks - and
-// emits the PNGs as plain assets that are fetched only when the body
-// asks for one. The mod loads every texture of its 21 tables up front
-// (`InitializeTextures`), and the body does the same in the background
-// the moment it attaches - see `eotbBody.preload`.
-//
-// IN NODE the glob is not taken at all (the same door `dynamicSkies
-// Assets.js` uses): `import.meta.glob` is a Vite macro, and the pins
-// drive this module through its seams rather than through the bundle.
+// IN NODE no marker is handed out (`eotbSpriteUrl`), and the pins drive
+// this module through its seams rather than through the bundle.
 
-import { ORIENTATIONS, stateFor, tableArchive, spriteKey, STATE_TABLES, frameCount } from './eotbBillboard.js';
-import { layeredSprite, isLayeredKey, decodeLayered } from './layeredArmor.js';   // WORN-ARMOUR: the on-foot body in the armour it wears
-import { classSkinOf, classRecord, classFrame, classRecordScale } from '../classSkins.js';   // SKIN2: Daggerfall's classes, past the mod's sixteen
-import { toColor32, toColor32OrderInPlace } from '../../formats/color32Order.js';   // EOTB-FLIP: the ONE row-order door a PNG crosses on its way to a world billboard
-import { horseLookCode, horseLookOfCode, lookSuffix, recolorHorse } from '../../systems/horse/horseCoats.js';   // COATS1: the mount's look
-import { decodePng } from '../../systems/textureReplacement.js';   // EOTB-FLIP: the one PNG decoder the world's other PNG billboards take
-import { decodeServedPng } from '../../systems/vanillaEnhanced/vanillaEnhancedPack.js';   // FIRST-VISIT: and its decode workers
-import spriteInfo from '../../../vendor/eye-of-the-beholder/spriteInfo.json' with { type: 'json' };
+import { ORIENTATIONS, stateFor, tableArchive, spriteKey, STATE_TABLES, frameCount, ARCHIVE_LYCAN } from './eotbBillboard.js';
+import { layeredSprite, isLayeredKey, decodeLayered } from './layeredArmor.js';   // The on-foot body in the armour it wears
+import { classSkinOf, classRecord, classFrame, classRecordScale, classSkinKeyOf, CLASS_SPRITE_COUNT } from '../classSkins.js';   // Daggerfall's classes, past the mod's sixteen
+import { toColor32, toColor32OrderInPlace } from '../../formats/color32Order.js';   // The ONE row-order door a PNG crosses on its way to a world billboard
+import { horseLookCode, horseLookOfCode, lookSuffix, recolorHorse } from '../../systems/horse/horseCoats.js';   // The mount's look
+import { decodePng } from '../../systems/textureReplacement.js';   // The one PNG decoder the world's other PNG billboards take
+import { decodeServedPng } from '../../systems/vanillaEnhanced/vanillaEnhancedPack.js';   // And its decode workers
+import EOTB_ANCHORS from './eotbAnchors.json' with { type: 'json' };   // Where each sprite stands, measured by our law
+import { anchorShift, anchorScale } from './eotbAnchor.js';   // And the law's reader
+import EOTB_DERIVED from './eotbDerived.json' with { type: 'json' };   // The pictures that are Daggerfall's own
+import { classicArt } from '../../systems/classicArt.js';   // And the one reader that builds them from the player's files
+import { deathSpec, ownDeathKeys, layDown } from './eotbDeath.js';   // The death, ours
 
 const IN_BROWSER = typeof window !== 'undefined';
-const URLS = IN_BROWSER
-  ? {
-    ...import.meta.glob('../../../vendor/eye-of-the-beholder/Textures/*/*.png', { eager: true, query: '?url', import: 'default' }),
-    // SKIN2: the class skins, keyed the same way (`<archive>_<record>-<frame>`) - their archives (1504-1541) are not the mod's (112364-112386)
-    ...import.meta.glob('../../../vendor/class-skins/Textures/*/*.png', { eager: true, query: '?url', import: 'default' }),
-  }
-  : {};
+/** The death sprites that are ours (eotbDeath.js), by key. */
+const OWN_DEATH = Object.freeze(ownDeathKeys(EOTB_DERIVED));
 
-/** `<archive>_<record>-<frame>` -> the built asset's URL. */
-const BY_KEY = Object.fromEntries(
-  Object.entries(URLS).map(([p, u]) => [p.split('/').pop().replace(/\.png$/, ''), u]),
-);
 // NAMED `eotbSpriteUrl`, not `spriteUrl`: `systems/handheldTorches.js`
 // already exports a `spriteUrl` and it answers a different question
 // (which torch sprite, out of the mod's own sheet). audit24's
 // duplicate-declaration ratchet caught the collision - ONE DFU
 // MEMBER, ONE EXPORT - and these two are genuinely different things,
 // so the answer is a distinct name rather than a shared home.
-export const eotbSpriteUrl = (key) => (isLayeredKey(key) ? key : BY_KEY[key] ?? null);   // WORN-ARMOUR: a worn-armour key is its own "URL" - the decoders compose it (layeredArmor.js decodeLayered)
-/** How many sprites the build actually carries - for the probes, and
+export const eotbSpriteUrl = (key) => (isLayeredKey(key) ? key : IN_BROWSER ? derivedSpriteUrl(key) ?? classSpriteUrl(key) : null);   // A worn-armour key is its own "URL" - the decoders compose it (layeredArmor.js decodeLayered)
+/** How many sprites the build can draw - for the probes, and
  *  so "the art is wired" is a number rather than a hope. AUDIT 68
  *  S15-eotb-spritecount-hot: counted once - the table never changes, and
- *  `eotbBody.ready()` asks about eleven times a frame. */
-const SPRITE_COUNT = Object.keys(BY_KEY).length;
+ *  `eotbBody.ready()` asks about eleven times a frame. NO-BETHESDA2: the specs; OWN-WORK4: our death and class frames. */
+const SPRITE_COUNT = IN_BROWSER ? Object.keys(EOTB_DERIVED).length + OWN_DEATH.length + CLASS_SPRITE_COUNT : 0;
 export const spriteCount = () => SPRITE_COUNT;
+
+// ── NO-BETHESDA2: A SPRITE THAT IS DAGGERFALL'S OWN ────────────────────────────────────────
+// 2869 of the bundle's 3035 are TEXTURE records exactly. They are not carried: eotbDerived.json names each one's record
+// and palette, and the picture is built from the player's own ARENA2 (systems/classicArt.js). OWN-WORK4: the other 166,
+// the author's death, are ours - the class's struck record and that record laid down (eotbDeath.js deathSpec).
+// A derived sprite's "URL" is a marker the decoders build, as a worn-armour key is composed. In node, as the glob, none.
+const DERIVED_MARK = 'DF:';
+export const isDerivedSprite = (url) => typeof url === 'string' && url.startsWith(DERIVED_MARK);
+/** The spec for a bare key: eotbDerived.json's, or our death's. */
+const specOf = (key) => EOTB_DERIVED[key] ?? deathSpec(key, EOTB_DERIVED);
+/** The marker for `key`, or null where no spec is named for it. Pure, browser or not. */
+export const derivedSpriteUrl = (key) => (specOf(key) ? `${DERIVED_MARK}${key}` : null);
+/** The spec a marker (or a bare key) names - `{ from, pal }` (formats/derivedTexture.js), with `laid` for a body laid
+ *  down - or null. */
+export const derivedSpriteSpec = (url) => specOf(isDerivedSprite(url) ? url.slice(DERIVED_MARK.length) : url) ?? null;
+/** A class skin's frame is ours, painted on the player's own class sheet (player/classSkinArt.js,
+ *  loaded on the first one) - the same marker, the same paced builds. Pure, browser or not. */
+export const classSpriteUrl = (key) => (classSkinKeyOf(key) ? `${DERIVED_MARK}${key}` : null);
+const buildClassFrame = (own) => import('../classSkinArt.js').then((art) => art.classSkinPicture(own));
+/** The builds, a few milliseconds of them a task: once a TEXTURE file lands, a set's 145 built in one task took ~85 ms. */
+const BUILD_BUDGET_MS = 6;
+const _builds = [];
+let _building = false;
+async function drainBuilds() {
+  _building = true;
+  while (_builds.length) {
+    const start = performance.now();
+    while (_builds.length && performance.now() - start < BUILD_BUDGET_MS) await _builds.shift()();
+    if (_builds.length) await new Promise((res) => setTimeout(res, 0));
+  }
+  _building = false;
+}
+/** A spec built - a body laid down is its struck record built, then turned onto the ground by our code. */
+const buildSpec = async (spec, build) => (spec.laid == null ? build(spec) : layDown(await build({ from: spec.from, pal: spec.pal }), spec.laid));
+/** A derived sprite's picture, top row first, built from the player's own record (`build` the pins' door). Rejects
+ *  where the player's file is missing, as a PNG's failed fetch does. */
+export function buildDerivedSprite(url, build = (spec) => classicArt().build(spec)) {
+  const own = classSkinKeyOf(isDerivedSprite(url) ? url.slice(DERIVED_MARK.length) : url);   // A class frame, ours
+  const spec = own ? null : derivedSpriteSpec(url);
+  if (!own && !spec) return Promise.reject(new Error(`${url}: no spec in eotbDerived.json`));
+  return new Promise((resolve, reject) => {
+    _builds.push(() => Promise.resolve().then(() => (own ? buildClassFrame(own) : buildSpec(spec, build))).then(resolve, reject));
+    if (!_building) drainBuilds();
+  });
+}
 
 /**
  * `get_sizeMod`: METRES PER TEXTURE PIXEL. The mod keeps two, and the
@@ -73,48 +105,38 @@ export const sizeMod = ({ riding = false, transformed = false, scale = 1 } = {})
   (riding || transformed ? SIZE_RIDING_OR_TRANSFORMED : SIZE_ON_FOOT) * scale;
 
 /**
- * [IL] `PlayerBillboardState.InitializeTextures`'s XML (IL_5ae7-IL_5b81):
- * the per-sprite `scale`, `X` and `Y` beside a record's FIRST frame,
- * folded to `spriteInfo.json` at EOTB0 (1035 files, six distinct
- * triples). The rect is `(X / scale, Y / scale, width / scale, height
- * / scale)`; a record with no XML is `(0, 0, width, height)`. So the
- * offset is in METRES, in the billboard's parent frame - X along the
- * view's right, Y up - and `UpdateBillboard` NEGATES X for a mirrored
- * state (IL_4ba7-IL_4bd1). `GlobalOffsetScale` never touches it:
- * `get_scaleOffset` has no caller in the assembly.
+ * A SPRITE'S PLACE, `{ scale, x, y }`, in the shape `UpdateBillboard` read the mod's XML (IL_4a1a-IL_4bd1): metres in
+ * the billboard's frame, X along the view's right (negated for a mirrored state), Y up, each divided by `scale`.
+ * OWN-AUDIT: the author's per-record table is gone. The shift is our law's (eotbAnchor.js, eotbAnchors.json):
+ * the body's centre line on the player's spot and the lowest foot on the ground, per canvas, so `frame` matters only
+ * where a record's frames are drawn on two. The scale is the record's art scale. A sprite the law has not measured (a
+ * class sheet, a worn look) stands as drawn.
  */
-export function spriteOffset(archive, record) {
-  const o = spriteInfo.offsets[`${archive}_${record}-0`];
-  const d = spriteInfo.default;
-  const xml = o ? { scale: o.scale ?? 1, x: o.x ?? 0, y: o.y ?? 0 } : { scale: d.scale ?? 1, x: d.x ?? 0, y: d.y ?? 0 };
-  const s = spriteArtScale(archive, record);
-  return s === 1 ? xml : { ...xml, scale: xml.scale * s };
+export function spriteOffset(/** @type {number} */ archive, /** @type {number} */ record, frame = 0) {
+  const scale = spriteArtScale(archive, record);
+  const own = anchorShift(EOTB_ANCHORS, archive, record, frame);
+  if (!own) return { scale, x: 0, y: 0 };
+  const perPixel = archive >= ARCHIVE_LYCAN ? SIZE_RIDING_OR_TRANSFORMED : SIZE_ON_FOOT;   // the beasts and the horses are drawn at the larger size
+  return { scale, x: own.right * perPixel, y: own.up * perPixel };
 }
 
 /** A RECORD'S ART SCALE: its pixels a set's pixel - 1 for the sets. What spriteOffset scales a record by, and the rows a
  *  picture's marks are read at (render/armoryPose.js spriteMarks' `art`). Pure. */
 export function spriteArtScale(/** @type {number} */ archive, /** @type {number} */ record) {
-  // ACRO-SHORT: a class sheet's record drawn at another scale carries its own (player/classSkins.js classRecordScale)
+  // A class sheet's record drawn at another scale carries its own (player/classSkins.js classRecordScale)
   const k = classRecordScale(archive, record);
-  const s = k * eotbRecordScale(archive, record);   // RPT1026-MISC SPELL-SHORT: and a set of the mod's own drawn so
+  const s = k * eotbRecordScale(archive, record);   // And a set's sheet drawn small (our law measures it)
   return s;
 }
 
 /**
- * RPT1026-MISC SPELL-SHORT (a private report: the Fighter Mage (female) skin shrank in third person while casting, and no
- * other skin tried did). THE MOD'S OWN ART, DRAWN SMALL. Set 10's spell sheets
- * (archive 112374, records 45-59: the readied spell, its walk and its cast) draw the woman 80 pixels from hood to boot,
- * where every other sheet of hers draws her 107-112 (the idle 110) - and the mod's XML gives those records scale 1.0, so
- * she shrank by a quarter as the spell came up, in Daggerfall Unity with the mod as here. Every other set's spell sheets
- * stand as tall as its idle or taller (the raised arm). The records are given the scale they were drawn at (80/110, the
- * spell sheets' figure over the idle's), ACRO-SHORT's door for a class sheet: the XML scale `spriteOffset` hands every
- * caller that sizes a sprite - the body, its placement, the peers. A DEPARTURE from the mod's XML (Ledger A).
+ * RPT1026-MISC SPELL-SHORT (a private report: the Fighter Mage (female) skin shrank in third person while casting).
+ * Set 10's spell sheets (archive 112374, records 45-59) draw the woman 80 pixels from hood to boot against her idle's
+ * 110. OWN-AUDIT: the scale is measured, not typed: our law scales a sheet drawn short of its view's
+ * standing figure (eotbAnchor.js SHORT_SHEET), and over every set it finds these fifteen records alone, at 80/110.
  */
-export const EOTB_RECORD_SCALE = Object.freeze({ 112374: Object.freeze({ from: 45, to: 59, scale: 80 / 110 }) });
-/** The scale a record of the mod's own sets was drawn at against its set (SPELL-SHORT); 1 for every other. */
-export function eotbRecordScale(archive, record) {
-  const r = EOTB_RECORD_SCALE[archive];
-  return r && record >= r.from && record <= r.to ? r.scale : 1;
+export function eotbRecordScale(/** @type {number} */ archive, /** @type {number} */ record) {
+  return anchorScale(EOTB_ANCHORS, archive, record);
 }
 
 /** [IL] The billboard's world size (IL_49dd-IL_4a15): the XML rect's
@@ -141,7 +163,7 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   const st = stateFor(table, orientation);
   if (!st) return null;
   const mirror = st.mirror !== !!flip;
-  // SKIN2: an on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the
+  // An on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the
   // mounted and the beast tables are the mod's whatever is worn on foot
   // WORN-ARMOUR (player/eyeOfTheBeholder/layeredArmor.js): with the option on, an on-foot table draws the armour the
   // body wears - its helmet, chest and legs pieces in their families and metals - over whatever skin is chosen; an
@@ -157,7 +179,7 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
     return { archive: skin.archive, record, frame: f, mirror, key: spriteKey(skin.archive, record, f), rec: `${record}-${f}${mirror ? 'm' : ''}`, view: st.record - STATE_TABLES[table].base };
   }
   const archive = tableArchive(table, look);
-  // COATS1: a mounted table's horse wears the rider's horse's look (`look.horse`, its code - systems/horse/horseCoats.js) -
+  // A mounted table's horse wears the rider's horse's look (`look.horse`, its code - systems/horse/horseCoats.js) -
   // the same picture dyed (lookedPixels), under its own record; the bay as drawn keeps the record it always had
   const horse = table.endsWith('Horse') ? horseLookCode(horseLookOfCode(look.horse ?? 0)) : 0;
   return {
@@ -175,12 +197,12 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   };
 }
 
-/** COATS1: a sprite's pixels as its state draws them - its horse's look dyed in (systems/horse/horseCoats.js recolorHorse;
+/** A sprite's pixels as its state draws them - its horse's look dyed in (systems/horse/horseCoats.js recolorHorse;
  *  none but a mounted table's ever has one), on the world's rows (bottom first, worldOrderColors) - before the mirror,
  *  so a mirrored view is the other flank. AUDIT-STOREFRONT: its rider spared (`riders`, ridersReady's answer), its view said. */
 export const lookedPixels = (s, image, riders = null) => (s?.horse ? recolorHorse(image, s.horse, { spare: riderSpareOf(riders, s.key, image.width, image.height), view: s.view }) : image);
 
-/** AUDIT-STOREFRONT: THE MOUNTED PICTURES' RIDERS (eotbRiderMasks.js, baked by tools/bakeEotbRiders.mjs from the five
+/** THE MOUNTED PICTURES' RIDERS (eotbRiderMasks.js, baked by tools/bakeEotbRiders.mjs from the five
  *  sets), loaded once, on the first dye of a mounted picture - never at boot. `load` the import (a test hands its own). */
 let _riders = /** @type {Promise<Readonly<Record<string, string>>|null>|null} */ (null);
 const loadRiders = () => import('./eotbRiderMasks.js');
@@ -237,13 +259,13 @@ export function tableKeys(table, frame, look = {}) {
  * @returns {{width:number,height:number,colors:Uint32Array}} the world billboard's order, bottom row first
  */
 export function worldOrderColors(image, { owned = false } = {}) {
-  // PERF-PEERS5: a raster the caller owns (a PNG it has just decoded) is turned in its own bytes - the same answer
+  // A raster the caller owns (a PNG it has just decoded) is turned in its own bytes - the same answer
   if (owned) { const { width, height, data } = toColor32OrderInPlace(image); return { width, height, colors: new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4) }; }
   const { width, height, colors } = toColor32(image);
   return { width, height, colors: new Uint32Array(colors.buffer, colors.byteOffset, colors.byteLength / 4) };
 }
 
-/** LAYERED-GLOW: a composed worn-armour picture in the world's row order, with its weapon's own px (`held`, top row
+/** A composed worn-armour picture in the world's row order, with its weapon's own px (`held`, top row
  *  first - eotbGlow.js heldGlowPx). */
 export function worldOrderLayered(image) {
   const held = image.held ?? null;
@@ -254,12 +276,15 @@ export function worldOrderLayered(image) {
  * THE BROWSER DECODE, lifted out so it can be replaced (eotbBody.js takes it as its `decode`; PROFILE-SLOTS: the
  * profile's stage too, without the body's own module). EOTB-FLIP: the dropped torch's door - `decodePng`, then the one
  * row-order converter - never a canvas of its own. A decode that fails answers a rejection. FIRST-VISIT: decodeServedPng
- * fetches and decodes.
+ * fetches and decodes. NO-BETHESDA2: a derived sprite is built (`build` the pins' door) and takes the same turn.
  */
-export async function decodeSprite(url) {
-  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { picture: decodeServedPng }));   // WORN-ARMOUR: composed from its strip
-  return worldOrderColors(await decodeServedPng(url), { owned: true });   // PERF-PEERS5: the decode is this door's alone - turned in its own bytes
+export async function decodeSprite(url, { build = undefined } = {}) {
+  if (isLayeredKey(url)) return worldOrderLayered(await decodeLayered(url, decodePng, { picture: decodeServedPng }));   // Composed from its strip
+  if (isDerivedSprite(url)) return decodeDerivedSprite(url, build);
+  return worldOrderColors(await decodeServedPng(url), { owned: true });   // The decode is this door's alone - turned in its own bytes
 }
+/** A derived sprite on the world's rows - its build is a fresh raster, so it is turned in its own bytes. */
+export const decodeDerivedSprite = async (url, build = undefined) => worldOrderColors(await buildDerivedSprite(url, build), { owned: true });
 
 /**
  * Mirror one sprite's pixels row by row, for a state that draws

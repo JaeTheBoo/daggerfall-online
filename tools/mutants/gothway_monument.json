@@ -92,8 +92,8 @@
   {
     "name": "GOTHWAY-MONUMENT-found-after-the-yards",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      const places = yardTown || portTown ? await townPlacesFor(dfLocation, lefaySpot, climate?.people, loc, yardShut, () => breather.breathe()) : null;   // TS7: on the town's own ground; IC-STUTTER: a step at a time through the build's breather",
-    "new": "      const places = yardTown || portTown ? await townPlacesFor(dfLocation, null, climate?.people, loc, yardShut, () => breather.breathe()) : null;   // TS7: on the town's own ground; IC-STUTTER: a step at a time through the build's breather",
+    "old": "townPlacesFor(dfLocation, lefaySpot, climate?.people",
+    "new": "townPlacesFor(dfLocation, null, climate?.people",
     "tests": [
       "test/world/lefay1_monument.test.js"
     ]

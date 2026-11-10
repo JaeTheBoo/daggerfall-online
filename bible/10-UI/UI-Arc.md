@@ -66,11 +66,40 @@ module decides whether the device is touch (`src/ui/touch/touchDevice.js` `isTou
 `?touch=` to force). Gamepads (`src/ui/gamepadInput.js`) press real registry keys; Enhanced Plus has its own pad
 layout and cursor (`src/ui/plus/plusPad.js`). Keys are in `10-UI/Controls.md`.
 
-**The brand** (`src/ui/brandMark.js`). The product is **DFO Online**, DFO where a label is short. The logo is the
-dragon mark, `src/assets/branding/dfo-online.png`, drawn by the front door, the masthead, the intro film, the landing
-page and the desktop launcher from that one file. Every box that draws it keeps its height; the letters sit right of
-the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`. The intro film lives in
-`src/ui/intro/`.
+**The brand** (`src/ui/brandMark.js`). The product is **DFO Online**, DFO where a label is short. The logo is the DFO
+Online wordmark - red D, F and O in gold edges over a parchment scroll reading Online -
+`src/assets/branding/dfo-online.png`, 1232 x 699, drawn by the front door, the masthead, the intro film, the landing
+page and the desktop launcher from that one file. Every box that draws it keeps its height: the door
+`min(347px, 53.9vw)`, a short landscape screen `min(253px, 35.9vw)`, the masthead `64.2%`, the film `min(61vw, 880px)`
+and `min(52.5vw, 709px)`, the landing page `min(347px, 69.1vw)`; a phone's film box is held to `90vw`. A centred mark is
+drawn back by `BRAND_LOGO_OPTICAL_SHIFT` (LOGO-CENTRE, Mac), how far its paint's centre stands from the file's: the
+wordmark weighs on the file's own centre, so the shift is 0, which `test/ui/brand.test.js` measures.
+
+**The intro film** (`src/ui/intro/`). The front door opens on a film of the game's own Imperial City at its own scale,
+cut to the main theme (`src/assets/intro/theme.ogg`, with an MP3 of it for a browser that cannot play Vorbis -
+`src/systems/introTheme.js`). Every cut is a downbeat measured off the decoded recording (`introCue.js`,
+`tools/introAudioCheck.mjs`): the mist breaks as the theme enters on bar 7, the camera crests the White-Gold Tower on bar
+12, dives over the Arena District on bar 16, climbs to all of Tamriel from bar 20, the map's words come up on bar 23 and
+the wordmark lands on bar 25. The landmarks are the game's own meshes and Daggerfall's arena its vendored model. The
+streets, ground and trees are the game's laws baked into `src/assets/intro/imperialSet.bin` by `tools/introSet.mjs`:
+masses where the camera flies high, each building where it flies low.
+
+**The film's map** (`src/ui/intro/introTamriel.js`). The continent the film pulls back to is the game's own map where the
+player has one: the trace of Daggerfall's map a game kept on this machine (`src/world/tamriel/tamrielBootCache.js`
+`latestTrace`), its land and nine provinces smoothed between the picture's pixels. On a first visit, before any game files
+are picked, the land is the owner's heightmap above its waterline and the provinces the authored rings, spread over that
+land. The heights are the heightmap's either way, and the map's words stand where that land puts them.
+
+Without a trace, an island takes only an island ring's province (Summerset's isles stay Summerset's), and land no ring
+names takes its nearest named land's. Near a border the terrain decides: each province spreads from its ring's core, and
+a step costs more the higher it climbs, so a border settles on the ridge between two provinces. A sea's name starts
+where the game names that water (`src/world/tamriel/tamrielWaters.js`), then moves over its own water to a spot where it
+covers no land and no province's name.
+
+**No credits** (CREDITS-OUT, the owner; `01-Overview/Port-Doctrine.md`). No screen credits a work or names its author:
+there is no About pane card, no logo card in the intro and no "by" on a Features row, which carries the mod's name
+alone. The site's last section is Legal: the trademark notice and the licence. The notices the MIT and OFL licences
+require ship in the build as plain files, shown and linked nowhere (`vite.config.js` `licenceFiles`).
 
 ## Rules
 
@@ -80,13 +109,16 @@ the file's centre, so a centred mark is drawn back by `BRAND_LOGO_OPTICAL_SHIFT`
 - The one construction seam (`bible/Home.md`): a thing two hosts build gets one constructor; hosts call it.
 - Notices on the enhanced skin slide in from the right and work for every mod that raises one (Mac).
 - The product is DFO Online, DFO where short (Mac). The original game is named only where it must be: the copy a
-  player brings, credits and license, the trademark notice, Daggerfall Unity and mods by their own names, DFU's own
-  settings text, and the Iliac Bay's places. Elsewhere a player reads "the original game" or "classic". `test/ui/brand.test.js`
+  player brings, the trademark notice, mods by their own names and the Iliac Bay's places. No player string names
+  Daggerfall Unity, DFU, Interkarma or Nexus (CREDITS-OUT, the owner; `test/systems/credits.test.js`). Elsewhere a
+  player reads "the original game" or "classic". `test/ui/brand.test.js`
   reads the producers (Features rows, Overhaul cards, mod settings and others) so a new line naming the old game fails.
 - Keys other systems hold keep their old spelling: the relay's and account service's worker addresses, the D1
   database name, the Patreon key-derivation salt, the repository, the domain, the appId, the userData folder and the
   storage keys.
-- The dragon logo replaces the placeholder on the website, the intro and the main menu (Mac).
+- The DFO Online wordmark is the logo on the website, the intro and the main menu (Mac).
+- The intro is the game's own Imperial City at its own scale and render, to the main theme, every cut on its downbeats
+  (Mac).
 - The player's choice of words face covers every enhanced surface; the default must be readable without it.
 
 ## Daggerfall Unity
@@ -110,5 +142,6 @@ collection in the order `ItemCollection` holds it and offers no sort; the Sort p
 - `test/ui/enhancedNotice.test.js` - the notice panel
 - `test/ui/packsort.test.js`, `test/ui/fb1031iii_items.test.js` - the Sort press, the quickslots' records
 - `test/ui/hud/audit39_uicore.test.js`, `test/ui/hud/audit64_hud.test.js` - HUD and native core
-- `test/ui/brand.test.js`, `test/ui/intro.test.js` - the brand and the intro's logo
+- `test/ui/brand.test.js`, `test/ui/intro.test.js` - the brand, the intro's logo and its theme
+- `test/ui/intro4_film.test.js`, `test/ui/intro5_set.test.js` - the intro film and its baked set
 - `test/ui/pad1.test.js`, `test/ui/font3_readable.test.js` - the pad pass and readable type

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,16 +10,17 @@ import {
 } from '../../../src/player/eyeOfTheBeholder/eotbSprite.js';
 import { createEotbBody, bodyState } from '../../../src/player/eyeOfTheBeholder/eotbBody.js';
 import { createEotbCamera, eotbCamera } from '../../../src/player/eyeOfTheBeholder/eotbCamera.js';
-import { ARCHIVE_FOOT, ARCHIVE_HORSE, frameTime, TABLE_FRAMES } from '../../../src/player/eyeOfTheBeholder/eotbBillboard.js';
+import { ARCHIVE_FOOT, ARCHIVE_HORSE, ARCHIVE_LYCAN, frameTime, TABLE_FRAMES } from '../../../src/player/eyeOfTheBeholder/eotbBillboard.js';
+import { anchorShift } from '../../../src/player/eyeOfTheBeholder/eotbAnchor.js';
+import EOTB_ANCHORS from '../../../src/player/eyeOfTheBeholder/eotbAnchors.json' with { type: 'json' };
+import EOTB_DERIVED from '../../../src/player/eyeOfTheBeholder/eotbDerived.json' with { type: 'json' };
+import { ownDeathKeys } from '../../../src/player/eyeOfTheBeholder/eotbDeath.js';
 import { setModSetting, _resetModSettings, MOD_SETTINGS } from '../../../src/systems/modSettings.js';
 import { createWeapon } from '../../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../../src/characters/weapons.js';
 import { warmFramesOf, warmSigOf, LAYERED_WARM_A_FRAME } from '../../../src/player/eyeOfTheBeholder/layeredWarm.js';
 
 const MOD = 'eye-of-the-beholder';
-// PIN MOVED (LAYERED-GEAR-ON: Layered Gearing is on by default, the owner 2026-10-19): these pins are Eye of the
-// Beholder's own body, 1:1 with PlayerBillboard, so they wear its sets - Skins, Graphics.LayeredGear 0. The layered
-// body has its own pins (worn_armour.test.js, skinmode_toggle.test.js).
 const resetSettings = () => { _resetModSettings(); setModSetting(MOD, 'Graphics.LayeredGear', 0); };
 resetSettings();
 
@@ -70,16 +71,25 @@ test('EOTB5: the sprite is sized in METRES PER PIXEL, and the saddle shares its 
   assert.equal(spriteSize(53, 110, {}, 2).h, 110 / 2 * 0.019);
 });
 
-test('EOTB-IL: the per-sprite offsets are the XML’s, in metres, six triples over 288 records, and GlobalOffsetScale never touches them', () => {
-  const info = JSON.parse(readFileSync(join(root, 'vendor/eye-of-the-beholder/spriteInfo.json'), 'utf8'));
-  assert.deepEqual(spriteOffset(ARCHIVE_FOOT, 0), { scale: 1, x: 0, y: 0 }, 'a record with no XML is the default');
-  assert.deepEqual(spriteOffset(ARCHIVE_FOOT, 18), { scale: 1, x: -0.2, y: 0 }, 'ReadyMeleeBackwardLeft (record 18) sits a fifth of a metre to the left');
-  assert.deepEqual(spriteOffset(ARCHIVE_FOOT, 48), { scale: 1, x: -0.76, y: 0 }, 'the largest');
-  assert.equal(Object.keys(info.offsets).length, 288);
-  const triples = new Set(Object.values(info.offsets).map((o) => `${o.scale},${o.x},${o.y}`));
-  assert.equal(triples.size, 6);
-  // the dial the pane still shows is inert in the assembly: get_scaleOffset has no caller
-  assert.ok(!/(function|const|let)\s+scaleOffset\b/.test(readFileSync(join(root, 'src/player/eyeOfTheBeholder/eotbSprite.js'), 'utf8')), 'no scaleOffset in the port either');
+test('OWN-AUDIT: the per-sprite offsets are our law\'s, in metres in the XML\'s shape - every record of every set measured, the beasts at their size, a frame on another canvas its own (mutants: ownaudit-eotb-anchor-*)', () => {
+  const own = (archive, record, frame = 0) => anchorShift(EOTB_ANCHORS, archive, record, frame);
+  const at = (archive, record, frame, m) => { const s = own(archive, record, frame); return { scale: 1, x: s.right * m, y: s.up * m }; };
+  assert.deepEqual(spriteOffset(ARCHIVE_FOOT, 0), at(ARCHIVE_FOOT, 0, 0, SIZE_ON_FOOT), 'the idle, in metres at the on-foot size');
+  assert.notEqual(spriteOffset(ARCHIVE_FOOT, 18).x, 0, 'the drawn record 18 stands off its picture\'s middle, and is moved');
+  assert.deepEqual(spriteOffset(ARCHIVE_HORSE, 7, 3), at(ARCHIVE_HORSE, 7, 3, SIZE_RIDING_OR_TRANSFORMED), 'a horse at the riding size');
+  assert.deepEqual(spriteOffset(ARCHIVE_LYCAN, 16), at(ARCHIVE_LYCAN, 16, 0, SIZE_RIDING_OR_TRANSFORMED), 'a beast at the transformed size');
+  // the werewolf's armed walk draws its frames on the idle's canvas and the ready's: each frame takes its own
+  assert.notDeepEqual(spriteOffset(ARCHIVE_LYCAN, 21, 0), spriteOffset(ARCHIVE_LYCAN, 21, 1));
+  assert.deepEqual(spriteOffset(ARCHIVE_FOOT, 26, 0), spriteOffset(ARCHIVE_FOOT, 26, 5), 'one canvas, one shift: the art\'s own registration kept');
+  // every record of every set has a shift, and none lifts a picture off the ground
+  const keys = new Set([...Object.keys(EOTB_DERIVED), ...ownDeathKeys(EOTB_DERIVED)].map((k) => k.slice(0, k.indexOf('-'))));
+  assert.deepEqual([...keys].sort(), Object.keys(EOTB_ANCHORS.shift).sort());
+  for (const s of Object.values(EOTB_ANCHORS.shift)) for (const [, up] of Array.isArray(s[0]) ? s : [s]) assert.ok(up <= 0);
+  assert.deepEqual(spriteOffset(1524, 15), { scale: 1, x: 0, y: 0 }, 'a sprite the law has not measured (a class sheet) stands as drawn');
+  // the author's table is not in the tree, nor read
+  assert.ok(!existsSync(join(root, 'src/player/eyeOfTheBeholder/eotbSpriteInfo.json')));
+  // get_scaleOffset has no caller in the assembly; OWN-AUDIT made the dial ours, in the body's place, not here
+  assert.ok(!/(function|const|let)\s+scaleOffset\b/.test(readFileSync(join(root, 'src/player/eyeOfTheBeholder/eotbSprite.js'), 'utf8')), 'the record\'s offset is the law\'s, unscaled');
 });
 
 test('EOTB-IL: bodyState reads the motion bag the way LoopIdleBillboard reads PlayerMotor', () => {
@@ -365,7 +375,6 @@ test('AUDIT-EOTB F7b: the MIRROR reaches the UPLOAD, and the draw keeps the LAST
 });
 
 test('EOTB-IL: the placement is UpdateBillboard’s - the feet on the ground, sunk by a crouch, the top at the swim line, the XML X along the right', async (t) => {
-  // PIN MOVED (TURN-FREE): the IL's ladder at the bundle's default, When Weapon Readied - the port ships Only When Animating
   setModSetting(MOD, 'Graphics.TurnToView', 2);
   t.after(() => setModSetting(MOD, 'Graphics.TurnToView', 1));
   const { b } = await liveBody();
@@ -374,7 +383,7 @@ test('EOTB-IL: the placement is UpdateBillboard’s - the feet on the ground, su
   await new Promise((res) => setTimeout(res, 2));
   b.draw(null, { eye: [0, 1.5, -2], feet: [0, 0, 0], yaw: 0 });
   const h = 6 * SIZE_ON_FOOT;
-  // EOTB-FEET: `placed` is what the RENDERER is handed, and the
+  // `placed` is what the RENDERER is handed, and the
   // renderer's billboard is bottom-anchored (BB_VS: the base, the
   // centre half a height above it) - so the mod's centre arms land
   // here less size/2. The old pin asserted the CENTRE at h/2 and called
@@ -394,10 +403,11 @@ test('EOTB-IL: the placement is UpdateBillboard’s - the feet on the ground, su
   const vs = readFileSync(join(root, 'src/render/renderer.js'), 'utf8');
   assert.match(vs, /\+ uUp \* \(\((?:aCorner|cn)\.y \+ 0\.5\) \* uSize\.y\);/, 'the billboard shader is bottom-anchored');   // ELITE FOES: `cn` is aCorner, widened only for an elite
   assert.match(readFileSync(join(root, 'src/player/eyeOfTheBeholder/eotbBody.js'), 'utf8'), /const base = y - size\.h \* 0\.5;\n\s+return \[origin\[0\] \+ right\[0\] \* x \+ fwd\[0\] \* z, origin\[1\] \+ base,/, 'and the body hands it the base');
-  // the XML X: record 18 (x -0.2) is index 5 straight and index 3
-  // mirrored, and UpdateBillboard negates X for the mirrored state
-  // (IL_4ba7-IL_4bd1). A drawn weapon faces the camera's forward (+z);
-  // the camera at the back-left is index 5, at the back-right 3.
+  // the X: record 18 is index 5 straight and index 3 mirrored, and UpdateBillboard negates X for the mirrored state
+  // (IL_4ba7-IL_4bd1). A drawn weapon faces the camera's forward (+z); the camera at the back-left is index 5, at the
+  // back-right 3. PIN MOVED: the shift is our law's (eotbAnchors.json), not the author's -0.2.
+  const ownX = Number(spriteOffset(ARCHIVE_FOOT, 18).x.toFixed(6)), ownY = spriteOffset(ARCHIVE_FOOT, 18).y;
+  assert.notEqual(ownX, 0);
   const { b: armed } = await liveBody();
   ticks(armed, 12, still({ sheathed: false, cameraPos: [-1.4, 1.5, -1.4] }));
   assert.equal(armed.state().shown.table, 'IdleMelee');
@@ -406,13 +416,44 @@ test('EOTB-IL: the placement is UpdateBillboard’s - the feet on the ground, su
   await new Promise((res) => setTimeout(res, 2));
   armed.draw(null, { eye: [-1.4, 1.5, -1.4], feet: [0, 0, 0], yaw: 0 });
   p = armed.state().placed;
-  assert.equal(Number(p[0].toFixed(6)), -0.2, 'the -0.2 XML offset along the right');
+  assert.equal(Number(p[0].toFixed(6)), ownX, 'the record\'s shift along the right');
   ticks(armed, 12, still({ sheathed: false, cameraPos: [1.4, 1.5, -1.4] }));
   assert.equal(armed.state().shown.orientation, 3, 'the back-right: index 3, the same record mirrored');
   armed.draw(null, { eye: [1.4, 1.5, -1.4], feet: [0, 0, 0], yaw: 0 });
   await new Promise((res) => setTimeout(res, 2));
   armed.draw(null, { eye: [1.4, 1.5, -1.4], feet: [0, 0, 0], yaw: 0 });
-  assert.equal(Number(armed.state().placed[0].toFixed(6)), 0.2, 'and the offset negated for the mirrored state');
+  assert.equal(Number(armed.state().placed[0].toFixed(6)), -ownX, 'and the offset negated for the mirrored state');
+  // Animation.GlobalOffsetScale, FineGlobalOffsetScale added, scales the shift - 2.5 times
+  setModSetting(MOD, 'Animation.GlobalOffsetScale', 2);
+  setModSetting(MOD, 'Animation.FineGlobalOffsetScale', 0.5);
+  t.after(() => { setModSetting(MOD, 'Animation.GlobalOffsetScale', 1); setModSetting(MOD, 'Animation.FineGlobalOffsetScale', 0); });
+  armed.reload();
+  armed.draw(null, { eye: [1.4, 1.5, -1.4], feet: [0, 0, 0], yaw: 0 });
+  assert.equal(Number(armed.state().placed[0].toFixed(6)), Number((-ownX * 2.5).toFixed(6)), 'the mirrored shift, two and a half times the art\'s');
+  assert.equal(Number(armed.state().placed[1].toFixed(6)), Number((ownY * 2.5).toFixed(6)), 'the upward shift scaled with it (the law\'s: the lowest foot on the ground)');
+});
+
+test('the measured shift lands at any billboard scale: Animation.BillboardScale (and its Fine) scales the shift with the picture, so the centre line stands on the spot and the feet on the ground drawn twice the size as at the art\'s own', async (t) => {
+  setModSetting(MOD, 'Graphics.TurnToView', 2);
+  t.after(() => setModSetting(MOD, 'Graphics.TurnToView', 1));
+  const ownX = spriteOffset(ARCHIVE_FOOT, 18).x, ownY = spriteOffset(ARCHIVE_FOOT, 18).y;
+  assert.ok(ownX !== 0 && ownY !== 0);
+  const placedAt = async () => {
+    const { b } = await liveBody();
+    ticks(b, 12, still({ sheathed: false, cameraPos: [-1.4, 1.5, -1.4] }));
+    b.draw(null, { eye: [-1.4, 1.5, -1.4], feet: [0, 0, 0], yaw: 0 });
+    await new Promise((res) => setTimeout(res, 2));
+    b.draw(null, { eye: [-1.4, 1.5, -1.4], feet: [0, 0, 0], yaw: 0 });
+    assert.equal(b.state().shown.orientation, 5, 'record 18 straight');
+    return b.state().placed.map((v) => Number(v.toFixed(6)));
+  };
+  const one = await placedAt();
+  assert.deepEqual([one[0], one[1]], [Number(ownX.toFixed(6)), Number(ownY.toFixed(6))], 'at scale 1: the art\'s own');
+  setModSetting(MOD, 'Animation.BillboardScale', 2);
+  setModSetting(MOD, 'Animation.FineBillboardScale', 0.5);
+  t.after(() => { setModSetting(MOD, 'Animation.BillboardScale', 1); setModSetting(MOD, 'Animation.FineBillboardScale', 0); });
+  const big = await placedAt();
+  assert.deepEqual([big[0], big[1]], [Number((ownX * 2.5).toFixed(6)), Number((ownY * 2.5).toFixed(6))], 'two and a half times the picture: two and a half times its shift');
 });
 
 test('EOTB-IL: the first-person billboard - active while FirstPersonBillboard is not None, a quarter metre behind, the front record, mirrored when Visible', async () => {
@@ -503,7 +544,7 @@ test('EOTB5: the mod\u2019s art is EXCLUDED from Vite\u2019s inlining - and sinc
   const m = /assetsInlineLimit: \(filePath\) => \((.*?)\),/.exec(viteConfig);
   assert.ok(m, 'and it is a callback, not a number');
   assert.match(m[1], /\?\s*false\s*:\s*undefined/, 'false for a mod\u2019s file, UNDEFINED for everything else');
-  // INLINE1 (2026-09-20): this pin used to hold "every other vendor asset keeps
+  // This pin used to hold "every other vendor asset keeps
   // the default" and named dynamic-skies as the example. That was the premise
   // that failed - the allow-list of three folders was an enumeration, twenty
   // vendor folders landed after it and none joined, and Shield Widget's 275
@@ -512,10 +553,9 @@ test('EOTB5: the mod\u2019s art is EXCLUDED from Vite\u2019s inlining - and sinc
   // this pin was written for is still held, and so is the one it once held OUT.
   // eslint-disable-next-line no-new-func
   const rule = new Function('filePath', `return (${m[1]});`);
-  assert.equal(rule('/x/vendor/eye-of-the-beholder/Textures/112364/112364_0-0.png'), false, 'never inline a sprite');
+  assert.equal(rule('/x/vendor/layered-armor/male/112364_0-0.png'), false, 'never inline a sprite');
   assert.equal(rule('/x/vendor/dynamic-skies/Textures/CdMSunny.png'), false, 'INLINE1: every vendor asset is a file - this one was the pinned exception');
-  assert.equal(rule('/x/vendor/immersive-footsteps/Audio/Low_Quality/Climate/LQ_Grass_Footstep_1.mp3'), false, 'AUDIT-IF F1: Immersive Footsteps\' clips are the same class (test/systems/if1_immersivefootsteps.test.js holds the measurement)');
-  assert.equal(rule('C:\\x\\vendor\\eye-of-the-beholder\\Textures\\a.png'), false, 'and on a Windows path too');
+  assert.equal(rule('C:\\x\\vendor\\layered-armor\\a.png'), false, 'and on a Windows path too');
   assert.equal(rule('/x/src/ui/icons/diamond.png'), undefined, 'and everything OUTSIDE vendor/ keeps Vite\u2019s default - the rule is the class, not the tree');
   assert.equal(rule('/x/src/assets/mw/textures/thunderlock.dds'), undefined, 'the port\u2019s own assets included');
 });
@@ -560,10 +600,9 @@ test('OW-BIG (Mac: "The player sprite needs to appear larger"): under the travel
   assert.notEqual(big, plain, 'a batch of its own at the step');
   assert.deepEqual([big.size.w, big.size.h].map((v) => Number(v.toFixed(6))), [plain.size.w * 6, plain.size.h * 6].map((v) => Number(v.toFixed(6))), 'six times the sprite');
   assert.equal(big.selfCard, false, 'not the player\'s own card at the lamps');
-  // PIN MOVED (AUDIT OW5 R2): the giant casts nothing - noShadow, which every shadow replay skips; selfCard off was never that
   assert.equal(big.noShadow, true, 'no giant\'s shadow');
   assert.ok(!plain.noShadow, 'the sprite at its own size casts as ever');
-  assert.match(readFileSync(new URL('../../../src/render/shadowPass.js', import.meta.url), 'utf8'), /if \(b\.noShadow \|\| b\.castOnly \|\| SHADOW_NO_CAST_ARCHIVES\.has\(b\.archive\)/, 'the replay skips a noShadow batch in every pass');   // PIN MOVED (MWNPC16): and a cast-only one - its Morrowind body casts
+  assert.match(readFileSync(new URL('../../../src/render/shadowPass.js', import.meta.url), 'utf8'), /if \(b\.noShadow \|\| b\.castOnly \|\| SHADOW_NO_CAST_ARCHIVES\.has\(b\.archive\)/, 'the replay skips a noShadow batch in every pass');
   const n = r.batches.length;
   draw({ yaw: 0.3, up: [0, 1, 0], grow: 6 });
   assert.equal(r.batches.length, n, 'the same step: the same batch');
@@ -670,10 +709,9 @@ test('ATTACK-WARM: the frames a look queues - its swing (each hand\'s for a pair
 });
 
 test('TURN-FREE (the owner, 2026-10-31: "Allow players to view all rotations of their character when idle or moving in a direction with the camera facing another direction"): a readied body keeps its own facing - stood still, the eye goes round it and sees all eight views; walking aside it faces its walk; a blow turns it to the eye', async () => {
-  const vendored = JSON.parse(readFileSync(join(root, 'vendor/eye-of-the-beholder/modsettings.json'), 'utf8'));
-  const shipped = vendored.Sections.find((s) => s.Name === 'Graphics').Keys.find((k) => k.Name === 'TurnToView').Value;
-  assert.equal(shipped, 2, 'the bundle ships When Weapon Readied');
+  const shipped = 2;   // The shipped modsettings.json's Graphics.TurnToView (When Weapon Readied), written out
   assert.equal(MOD_SETTINGS[MOD].keys['Graphics.TurnToView'].default, 1, 'the port ships Only When Animating - a departure');
+  assert.notEqual(MOD_SETTINGS[MOD].keys['Graphics.TurnToView'].default, shipped, 'from the bundle\'s When Weapon Readied');
   const { b } = await liveBody();
   const eye = (th, extra = {}) => ({ ...extra, yaw: th, cameraPos: [-2 * Math.sin(th), 1.5, -2 * Math.cos(th)] });
   ticks(b, 30, walk({ sheathed: false, ...eye(0) }));   // walked ahead, the weapon out

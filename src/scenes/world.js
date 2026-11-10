@@ -61,13 +61,14 @@ import { closeArenaDoor, arenaDoorOpen } from '../ui/arena/arenaDoor.js'; import
 import { cityFloorCentre, standsRail, SAND_R } from '../world/arena/arenaFloor.js';   // ARENA2: the city floor's sand, in its block's frame
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // ARENA1: the Daggerfall Bank's letter
 import { moveArenaRecords, arenaHomeFor, emptyArenaScene } from '../systems/arena/arenaMove.js';   // ARENA1: a deed whose house the arena took, moved once; ARENA4b: and an online home, by its owner's client
+import { packHomesHost } from './packHomesHost.js';   // a save's houses in a retired town layout, sold back
 import { loadModWorldData, ensureWorldDataPack, worldDataPacksMissing } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
 import { configureLayoutPins, layoutRecordsOf, pinsFrom, setLayoutPins, admitPinnedPacks, stampLayout, layoutStampOfMapId, layoutsMatch, HOME_LAYOUTS_WAIT_MS, HOME_LAYOUTS_RETRIES, PINS_DROPPED_LINE } from '../systems/layoutPins.js';   // WD3: a town keeps the layout a save's things were made in; FIELD BUGS 2026-10-07 CRATE-LAYOUT: a moved home's town, as it stands
 import { DFPalette } from '../formats/dfPalette.js';
 import { MapsFile, getWorldClimateSettings, longitudeLatitudeToMapPixel, getPixelFromPixelID, REGION_RACES, LOCATION_TYPES, CLIMATES, REGION_NAMES } from '../formats/mapsFile.js';   // SPAWNED-DUNGEONS1: the ocean gate and the synthesized location's region name
 import { questTracker } from '../ui/quest/questTracker.js';   // GUIDE5: the quest the player follows - its places, marked
 import { marksOn, questMapMarks } from '../ui/quest/questMarks.js'; import { boatCompassPoints } from '../ui/boatMarks.js';   // GUIDE5: where the quests point, on the held map and the compass; BOAT-MARK: where my boats lie, on the compass
-import { settlementsOf, loadModRoads, retryModRoads, basicRoadsPathsPoint, WATER_BYTE } from '../world/roadsProducer.js';   // ROADS 3 / AUDIT ROADS F2 / ROADS 22; WOD2: Basic Roads' getPathsPoint, the question World of Daggerfall's loader asks
+import { settlementsOf, basicRoadsPathsPoint, WATER_BYTE } from '../world/roadsProducer.js';   // ROADS 3 / AUDIT ROADS F2; WOD2: Basic Roads' getPathsPoint, the question World of Daggerfall's loader asks
 import { modSetting, modSettingsOf, modSettingsGeneration, MOD_SETTINGS, latchModLoaded } from '../systems/modSettings.js';   // ROADS 24; HCC: the mod's eight switches; CSA-D: a mod's title for the load's failure line; AUDIT PRE-MERGE 0928 S4: the next-load mods latched at mount
 import { hasPortFor, hasPort, setSeatHarbours, PORT_LOCATION_IDS } from '../systems/travel/travelPorts.js';   // AUDIT-RR2 G22: Travel Options' port list for RR's ship gate; SEAT2b part two: a members' Harbour among them (hasPortFor)
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../formats/woodsFile.js';
@@ -93,7 +94,7 @@ import { FarRingRenderer, ringDisabled, ringGroundAt, RING_HAZE_HOLD, BuiltPixel
 import { syncLightingLane, lanternColor } from '../render/enhancedLighting.js';   // EL1: the Enhanced Lighting lane, installed at mount
 import { collectBlockFlats, billboardSize, mobileBillboardSize, centredBase, classicBillboardSize } from '../world/rmbFlats.js'; // TREES-SEATED: a block's trees on the hills drawn under them; FIELD BUGS 2026-10-13e HILL-SEAT: and the pads under what its author stood on them
 import { flatFieldFor } from '../world/flatFields.js';   // FIELD BUGS 2026-10-04d CROPS: a crop field keeps a metre off the block's solids; AUDIT MERCHANT-YARDS G1: and a yard off the field
-import { textureReplacementEnabled, hasTextureReplacement, preloadTextureRecord, decodePng, decodedTextureTopDown } from '../systems/textureReplacement.js';   // DW-E2: a decoration's replacement (UnderwaterDecorationReplacementCache)
+import { textureReplacementEnabled, hasTextureReplacement, preloadTextureRecord, decodedTextureTopDown } from '../systems/textureReplacement.js';   // DW-E2: a decoration's replacement (UnderwaterDecorationReplacementCache)
 import { SeasonHelper } from '../systems/seasonsIliacBay.js';   // SIB1: Seasons of the Iliac Bay's SeasonHelper; WINDFALL1: and its atlases' prefixes, which Windfall's own tables key on
 import { loadSeasonsTextures, seasonsInstalled } from '../systems/seasonsIliacBayAssets.js';   // SIB1: its textures, from the player's own copy of the mod
 import { createSeasonReskin } from '../world/seasonReskin.js';
@@ -246,10 +247,10 @@ import { LabGrassRenderer, createGrassField, discSlotCount, LAB_GRASS, LAB_DIM }
 import { windDrive, floraSwayOn, gustPhaseAfterShift, gustClock } from '../systems/wind/windDrive.js';   // WIND3: the one wind in every consumer's units; the flats' sway
 import { WindWispsRenderer, wispsOn } from '../render/windWisps.js'; import { DryFallRenderer } from '../render/dryFall.js';   // WIND3: the wind, seen; WEATHER2d: the sandstorm's sand in the same program - ASHFALL1: the dry falls, the sand and the ash, one renderer
 import { HeatHazeRenderer } from '../render/heatHaze.js';   // HAZE1: Heat Haze's ring, drawn
-import { createHeatHaze, hazeFrameSettings } from '../systems/heatHaze.js';   // HAZE1: Heat Haze's law (demifiend000, vendor/heat-haze/)
-import { createWindfallHost } from './windfallHost.js';   // WINDFALL1: Windfall (demifiend000, vendor/windfall/) - its wind, its sounds, its leaves
+import { createHeatHaze, hazeFrameSettings } from '../systems/heatHaze.js';   // HAZE1: Heat Haze's law (demifiend000's Heat Haze 1.0.1)
+import { createWindfallHost } from './windfallHost.js';   // WINDFALL1: Windfall 1.0.0 (demifiend000) - its wind, its sounds, its leaves (OWN-WORK4: the sounds and pictures ours)
 import { createAmbientLifeHost, streamedWorld } from './ambientLifeHost.js';   // AMBIENT-LIFE: the birds, bats and small animals outdoors
-import { createSnowfallHost } from './snowfallHost.js';   // SNOWFALL1: Snowfall (demifiend000, vendor/snowfall/) - the snow on the ground, its tracks
+import { createSnowfallHost } from './snowfallHost.js';   // SNOWFALL1: Snowfall 1.0.5 (demifiend000) - the snow on the ground, its tracks (OWN-WORK4: its ground, masks and look ours)
 import { createWindAudio, windSoundOn } from '../systems/wind/windAudio.js';   // WIND3: the wind, heard
 import { placeFoeFreely } from '../systems/quest/sceneMount.js';   // B1: CreateFoe's raycast ring
 import { PLAYED_STEP_MAX_SECONDS } from '../systems/quest/clock.js';   // WORLD7: the quest clocks' played step online
@@ -693,8 +694,9 @@ import { createSailingCabinLink } from '../net/sailingCabinLink.js';
 import { capsuleFits } from '../player/parkour.js';
 import { TRIGGER_MODEL as CSA_TRIGGER_MODEL, HULL_NAMES as CSA_HULL_NAMES, AUDIO_CLIPS as CSA_AUDIO_CLIPS, colliderBoundsInChildren as csaColliderBoundsInChildren, animatorOf as csaAnimatorOf, meshLocalBounds as csaMeshLocalBounds } from '../systems/comeSailAway/comeSailAwayBoat.js';   // CSA-B: the probe's lanterns; CSA-D: the plaque's word for a boat; CSA-G: the loops' objects and the five clips; CSA-J: Eye of the Beholder's Collider.bounds
 import { createComeSailAwayRuntime, cargoModWords, comeSailAwayCarrier, WATER_WALKING_SILENT, COME_SAIL_AWAY_VENDOR, CONSOLE as CSA_CONSOLE, NO_WATER_LEVEL, NICE_BOAT_TEXT as CSA_NICE_BOAT_TEXT, activationModelOf as csaActivationModelOf, customModelOf as csaCustomModelOf, ACTIVATION_DISTANCE as CSA_ACTIVATION_DISTANCE, windWidgetFrameCount as csaWindWidgetFrameCount, BOAT_ACTIONS as CSA_BOAT_ACTIONS, hullFromMessage as csaHullFromMessage, tileMapIndexAtPosition as csaTileMapIndexAtPosition, tileMapIndexAtXZ as csaTileMapIndexAtXZ } from '../systems/comeSailAway/comeSailAway.js';   // NAV-H: the tile a sea ship floats on
-import { windWidgetFrameUrl as csaWindWidgetFrameUrl, waveDerivedUrl as csaWaveDerivedUrl, wavePaintUrl as csaWavePaintUrl, soundUrl as csaSoundUrl } from '../systems/comeSailAway/comeSailAwayModels.js';   // CSA-E: the wind widget's pictures; CSA-F: the waves' recipes and paints
-import { WAVE_FRAME_COUNT as CSA_WAVE_FRAME_COUNT, waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
+import { windWidgetFrame as csaWindWidgetFrame, waveFrames as csaOwnWaveFrames, splashPicture as csaSplashPicture } from '../systems/comeSailAway/csaPictures.js';   // The wind widget's arrow, the breakers and the splash, painted
+import { registerCsaClips } from '../systems/comeSailAway/csaSynth/csaClips.js';   // The boats' five clips, made
+import { waveDitherOf as csaWaveDitherOf } from '../systems/comeSailAway/comeSailAwayWaves.js';   // CSA-F
 import { ComeSailAwayRenderer, softParticleTexture as csaSoftParticleTexture } from '../render/comeSailAwayRender.js';   // CSA-F: the waves' and the particles' passes
 import { createNavalHost, hullBoxOf as navalHullBoxOf, NAVAL_SAVE_VENDOR, NAVAL_TAG_RANGE } from './naval/navalHost.js';   // NAV-H: the sea fight - the Iliac Bay's ships, the guns, boarding, the law and the word
 import { peaceWayOf, heldPeaceWay } from '../systems/comeSailAway/peaceWay.js';   // PEACE-WAY: her way out of a fight (held a moment)
@@ -740,7 +742,6 @@ import { navalRecordKey } from '../systems/naval/navalWire.js';   // NAV-G: my s
 import { CROWNS as NAVAL_CROWNS, crownOf as navalCrownOf } from '../systems/naval/navalShips.js';   // NAV-C: the three crowns, whose capitals name the waters; AUDIT NAV1 (B2): a raid at sea parsed in theirs
 import { particleMeshRotation as csaParticleMeshRotation, RENDER_MODE as CSA_RENDER_MODE } from '../world/unityParticles.js';   // CSA-F
 import { quatRotate as csaQuatRotate, quatMultiply as csaQuatMultiply, quatAngleAxis as csaQuatAngleAxis } from '../world/quat.js';   // CSA-F: the effects probe's flag forward; CSA-K: the helm's turn a frame ahead
-import { classicRecordRgba } from '../formats/derivedTexture.js';   // CSA-F: the snow the waves' paints key
 import { toScreenOrder as csaToScreenOrder } from '../formats/color32Order.js';   // CSA-E: a screen quad's PNG keeps its rows
 import { parseHexColor as csaParseHexColor } from '../ui/toolTip.js';   // CSA-E: the widget's colour setting, RRGGBBAA
 import { horseOffsetHeight as csaHorseOffsetHeight } from '../ui/hud/hudLarge.js';   // CSA-E: OnGUI's LargeHUD lift   // CSA-C: the boats placed, kept and saved; CSA-D: sailed
@@ -1195,7 +1196,8 @@ import { createMusicBoxScore } from '../systems/musicBox.js';   // MUSIC-BOX: a 
 import { mustSpawnOnFloor, alignFloorEnemyY, spawnRevealDistance, enemyRoster } from '../world/underwater/underwaterEnemies.js';   // DW-E4: where the mod sets a foe's transform; DW-E5: SpawnRevealDistance
 import { puddleWetAt, PUDDLE_RECORDS } from '../world/puddleMask.js';   // WATER-PUDDLE: the puddle is the art's
 import { rayUprightCapsule } from '../world/passiveFish.js';   // DW-E3: a fish's probe meets the player's capsule
-import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishPictureUrl, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
+import { installDeepWatersFishIcons, createFishItem, normalizeFishItems, fishIconArchive } from '../systems/deepWater/deepWatersFishItems.js';   // DW-E3: the fish as items
+import { fishPicture } from '../systems/deepWater/fishArt.js';   // The fish's own pictures, ours
 import { clearEdgeBlackPixels } from '../world/underwater/underwaterDecorations.js';   // DW-E3: a fish's picture, edge-cleaned   // DW-E2: the seafloor's decorations   // DW-D: DeepWaterRuntime's load grace
 import { carvedFloorLocalY } from './deepWater/deepWatersHost.js';   // DW-D: the shore probes see no terrain over a carved cell
 import { etherPlaceRects } from '../world/etherWatersBake.js';   // ETHER-DEEP: the Eltheric Ocean's places' rects, for its own bake
@@ -1616,10 +1618,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const terrainGen = new TerrainGenClient({ woods, woodsBytes });
   // ROADS 3: OUR network, from the player's own map. Built once here,
   // handed to both terrain kernels; a failure draws a world without
-  // roads and says so, never no world.
-  // ROADS 22: HIS NETWORK FIRST, 1:1 - Basic Roads' arrays, vendored
-  // with Hazelnut's permission. Ours is the fallback for a map where
-  // they cannot load. The log line says which it was.
+  // roads and says so, never no world. OWN-WORK2: it is the Bay's only
+  // network - roads, tracks, rivers and streams (world/roadsProducer.js).
   const logRoads = (st) => {
     console.log(`[roads] ${st.roadNodes} towns, ${st.roadEdges} roads, ${st.trackEdges} tracks, ${st.unrouted} unrouted, ${st.ms}ms`);
     // AUDIT 45 F7: an unrouted pair is a finding, and it is named.
@@ -1633,9 +1633,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // as the world loads - SmoothRoads on, RiversAndStreams off, as the
   // mod ships them - and carried on the network object into the kernel.
   const roadSwitches = { smooth: modSetting('roads-hazelnut', 'SmoothRoads'), water: modSetting('roads-hazelnut', 'RiversAndStreams') };
-  // BR3: and the mod's OWN switch, which it did not have. Off is not a
-  // roadless world - it is the port's own network (ROADS 3), the same
-  // fallback a map his arrays cannot load already takes.
+  // BR3: and the mod's OWN switch. Off is not a roadless world: the same
+  // network is painted, but its rivers are not, and the maps and the
+  // journeys do not read it (`source`, TO1).
   const basicRoadsOn = modSetting('roads-hazelnut', 'Enabled');
   // ROADS 25 (Mac: "some roads are missing even though they show on
   // the map"): the network arrives AFTER the world has started
@@ -1643,7 +1643,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // painted with no network and then kept. The map rebuilt itself on
   // arrival; the terrain never did. Every pixel painted without a
   // network is torn down here, and the stream rebuilds it with one.
-  // Called on BOTH arrival paths - the mod's data and our own network.
+  // Called as the network is asked for (OWN-WORK2: one arrival path).
   //
   // FIX-C (2026-09-08, Mac: "players on first start either spawn in the
   // ground or the sky"): THIS SWEEP WAS THE FIRST START'S BUG. It tore
@@ -1676,32 +1676,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     swap.rebuild(again);   // IC-SWAP-BEHIND: each built again behind its standing view (scenes/swapBehind.js)
     console.log(`[roads] ${again.length} pixel(s) built before the network landed - rebuilt with roads`);
   }
-  (basicRoadsOn ? loadModRoads() : Promise.resolve(null)).then((his) => {
-    if (!basicRoadsOn) {
-      console.log('[roads] Basic Roads off in the Mods pane - generating the port\'s own network');
-      terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
-      rebuildRoadless();
-      return;
-    }
-    if (his) { terrainGen.setRoadsData({ ...his, ...roadSwitches }, (st) => console.log(`[roads] Basic Roads, 1:1: ${st.roadPixels ?? '?'} road pixels (Hazelnut)${roadSwitches.water ? ', rivers and streams on' : ''}${roadSwitches.smooth ? '' : ', smoothing off'}`)); rebuildRoadless(); return; }
-    // AUDIT LANDFORMS C3: ONLINE, HIS NETWORK OR NONE YET. The room's ground is cut along his arrays (the lane forces the
-    // mod, onlineLane.js), and one failed fetch stood this client on the port's own network - other roads, no rivers: with
-    // the Landforms row a river pixel's ground a median 4.8 m off its peers'. Asked again (retryModRoads, WOD6's backoff);
-    // the pixels stand roadless meanwhile and ROADS 25 rebuilds them when the arrays land - the port's own network only
-    // once every try has failed.
-    if (params.has('online')) {
-      retryModRoads({ onTry: (n, ms) => console.warn(`[roads] Basic Roads data did not load - asking again in ${ms / 1000} s (online: the room's network)`) }).then((late) => {
-        if (late) { terrainGen.setRoadsData({ ...late, ...roadSwitches }, (st) => console.log(`[roads] Basic Roads, 1:1, landed late: ${st.roadPixels ?? '?'} road pixels (Hazelnut)`)); rebuildRoadless(); return; }
-        console.warn('[roads] Basic Roads data did not load on any try - generating our own network');
-        terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
-        rebuildRoadless();
-      });
-      return;
-    }
-    console.warn('[roads] Basic Roads data did not load - generating our own network');
-    terrainGen.setRoads(settlementsOf(maps), logRoads, roadSwitches);
-    rebuildRoadless();
-  });
+  // AUDIT 58 F5: one bare statement, no lane's gate - every path ends at a network
+  terrainGen.setRoads(settlementsOf(maps), logRoads, { ...roadSwitches, water: basicRoadsOn && roadSwitches.water }, basicRoadsOn ? 'basic-roads' : 'generated');
+  rebuildRoadless();
   // WOD2: WORLD OF DAGGERFALL (Kamer, vendor/world-of-daggerfall/) - the
   // page's one LocationLoader, opened as the world mounts:
   // LocationModLoader.Init stands it at the Start state, and its Awake
@@ -1807,8 +1784,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get woods() { return woods; },
   });
   // LocationLoader.cs:146-151 asks the Basic Roads MOD for the pixel's
-  // road|track mask - so only Hazelnut's own arrays answer; the port's
-  // generated fallback is not his mod, and with it the static stays 0.
+  // road|track mask - so only the network the Basic Roads switch turns on
+  // answers (`source`, TO1); with the switch off the static stays 0.
   const wodPathsPoint = (x, y) => {
     const net = terrainGen.roads();
     return net?.source === 'basic-roads' ? basicRoadsPathsPoint(net, x, y) : 0;
@@ -4398,7 +4375,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   };
   const collider = new Collider(heightAt, surfaceAt);
   collider.cover = createCoverIndex();   // TACT1: the streamed world's trees, rocks and props are cover, with the switch on
-  // DW-B: ILIAC PUDDLE NO MORE 1.2.2 (jet082, vendor/iliac-puddle-no-more/)
+  // DW-B: ILIAC PUDDLE NO MORE 1.2.2 (jet082)
   // - the sea carved out of the streamed ground (deepWatersHost.js says
   // how). Opened as the world mounts, its switch read once: the bake
   // starts building at once on its own worker, and every pixel promoted
@@ -4430,7 +4407,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // whose blocks come next, and no variant names a clone)
     ether: etherSea ? etherPlaceRects(_etherTemplates, locationRectReader(maps, blocks, { regionIndex: ETHER_REGION, locationIndex: -1000 })) : null,   // AUDIT ETHER-OW C1-4: one tilemap for the walk; BOOT-RECTS: and each block parsed once (terrainTiles.js locationRectReader)
   }) : null;
-  /** OH-B: THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0 (jet082, vendor/ocean-holes/) - made below, after the decorations its
+  /** OH-B: THERE'S A HOLE IN THE BOTTOM OF THE OCEAN 1.1.0 (jet082, the shipped release) - made below, after the decorations its
    *  pits keep out; the sea's floor builds are late-bound to it (a promote lands only after the world is up). */
   let oceanHoles = null;
   let ohAbyss = null;   // OH-D: the abyss (scenes/oceanHolesAbyss.js) - the pit's way down, built with the pits below
@@ -4620,11 +4597,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (_ohParts.length) ohRender.drawMiasma(_ohParts);
     renderer.markForeignPass();
   }
-  // DW-E3: THE FISH - the pulse that stands and clears them, their laws, their loot; their pictures the mod's own
-  // (vendored), their items' icons on the texture door
+  // DW-E3: THE FISH - the pulse that stands and clears them, their laws, their loot; their pictures our own
+  // (OWN-WORK4, systems/deepWater/fishArt.js), their items' icons on the texture door
   const dwFishPictures = deepWaters ? createFishPictures({
-    fetchBytes: async (name) => { const res = await fetch(fishPictureUrl(name)); if (!res.ok) throw new Error(`${name}: ${res.status}`); return new Uint8Array(await res.arrayBuffer()); },
-    decode: decodePng, clean: clearEdgeBlackPixels, createTexture: (frames) => dwRender.createDecorationTexture(frames),
+    picture: fishPicture, clean: clearEdgeBlackPixels, createTexture: (frames) => dwRender.createDecorationTexture(frames),
   }) : null;
   let _dwFishInventoryAt = 0;   // PassiveFishResources' FishItemGroupMigrationInterval clock
   // DW-E4: THE DEEP'S FOES - the pulse's other lane (UnderwaterEnemySpawner), each foe the exterior pool's own
@@ -6629,7 +6605,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // BA1: StartGameBehaviour.OnStartGame's two listeners in Better Ambience (the fog, the rain source), and
     // Immersive Footsteps' ModCompatibilityWarning_OnStartGame - the box a DFU player sees with both strides on.
     betterAmbience.onStartGame();
-    reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) });   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
+    reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) }, 6);   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
   };
   // TR3: THE TEST ROOM's boot - the same headless seam as ?class=
   // below, with the preset's identity seeded first (applyCharacter
@@ -8247,39 +8223,17 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const csaRender = csaRuntime ? new ComeSailAwayRenderer(renderer) : null;
   if (csaRender) void warmPrograms(csaRender.warmSteps());   // PERF-COMPILE1 (stutter): the sea's four programs at idle, not on the first frame at sea; SHADER-STALL: each built once its compile is done
   let _csaWaveLoad = null;
-  function csaWaveFrames() {
-    _csaWaveLoad ??= (async () => {
-      const r = await fetch(csaWaveDerivedUrl);
-      if (!r.ok) throw new Error(`derived.json: ${r.status}`);
-      const derived = await r.json();
-      const names = [];
-      const specs = Array.from({ length: CSA_WAVE_FRAME_COUNT }, (_, i) => {
-        const d = derived[`112395_2-${i}`];
-        if (!d || d.key !== 'ff00ffff' || d.from?.[0] !== 303 || d.from?.[1] !== 1) throw new Error(`112395_2-${i}: not a frame over TEXTURE.303 record 1 keyed ff00ffff`);
-        if (!names.includes(d.paint)) names.push(d.paint);
-        return { paint: names.indexOf(d.paint), scroll: d.scroll, tile: d.tile, size: d.size };
-      });
-      const paints = await Promise.all(names.map(async (n) => {
-        const pr = await fetch(csaWavePaintUrl(n));
-        if (!pr.ok) throw new Error(`${n}: ${pr.status}`);
-        return decodePng(new Uint8Array(await pr.arrayBuffer()));
-      }));
-      const t = await getTexture(303);
-      const bm = t?.getDFBitmap(1, 0);
-      if (!bm?.width) throw new Error('TEXTURE.303 record 1 is not in this ARENA2');
-      csaRender.setWaveFrames({ paints, snow: classicRecordRgba(bm, palette), specs });
-    })().catch((e) => console.warn('[come-sail-away] the waves\' pictures did not load', e));
+  function csaWaveFrames() {   // Our breakers, painted (systems/comeSailAway/csaPictures.js)
+    _csaWaveLoad ??= Promise.resolve().then(() => csaRender.setWaveFrames(csaOwnWaveFrames())).catch((e) => console.warn('[come-sail-away] the waves\' pictures did not paint', e));
   }
   /** CSA-F: the particles' pictures - the mod's splash (112395_0-0, point-sampled) and the port's own soft dot for Unity's
    *  Default-Particle - loaded at boot, as the bundle's materials are there at Start (CSA-J). */
   let _csaParticleLoad = null;
   function csaParticleTextures() {
-    _csaParticleLoad ??= (async () => {
-      const r = await fetch(new URL('../../vendor/come-sail-away/Textures/112395_0-0.png', import.meta.url).href);
-      if (!r.ok) throw new Error(`112395_0-0.png: ${r.status}`);
-      csaRender.setParticleTexture('112395_0-0', await decodePng(new Uint8Array(await r.arrayBuffer())));
+    _csaParticleLoad ??= Promise.resolve().then(() => {   // Our splash, painted
+      csaRender.setParticleTexture('112395_0-0', csaSplashPicture());
       csaRender.setParticleTexture('Default-Particle', csaSoftParticleTexture(), { linear: true });
-    })().catch((e) => console.warn('[come-sail-away] the particles\' pictures did not load', e));
+    }).catch((e) => console.warn('[come-sail-away] the particles\' pictures did not paint', e));
   }
   /** CSA-F: every boat's living particles, by the material their renderer wears. */
   function csaParticleLists() {
@@ -8367,13 +8321,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const csaUnityGain = (v) => plainSourceGain(v, getFloat('Controls', 'SoundVolume', 0, 1));
   const csaClipKey = (name) => `come-sail-away/${name}`;
   let _csaSoundLoad = null;
-  /** Start's five clips (1022-1029), decoded once onto the bus's register - at the first boat heard. */
+  /** Start's five clips (1022-1029) - OWN-WORK4: ours, made once (csaSynth/csaClips.js) - onto the bus's register; refused
+   *  (no audio context yet), the next ask tries again. */
   function csaSounds() {
-    _csaSoundLoad ??= Promise.all(CSA_AUDIO_CLIPS.map(async (name) => {
-      const r = await fetch(csaSoundUrl(name));
-      if (!r.ok) throw new Error(`${name}.ogg: ${r.status}`);
-      await audio.registerSound(csaClipKey(name), new Uint8Array(await r.arrayBuffer()));
-    })).catch((e) => console.warn('[come-sail-away] the boats\' sounds did not load', e));
+    _csaSoundLoad ??= registerCsaClips((name, c) => audio.registerSamples(csaClipKey(name), c.samples, c.rate), CSA_AUDIO_CLIPS).catch(() => { _csaSoundLoad = null; });
     return _csaSoundLoad;
   }
   if (csaRuntime) csaSounds();   // decoded before the first boat is heard (here, below the names it reads)
@@ -8397,13 +8348,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const _csaWidgetFrames = [];
   let _csaWidgetLoad = null;
   function csaWindWidgetFrames() {
-    _csaWidgetLoad ??= Promise.all(Array.from({ length: csaWindWidgetFrameCount() }, async (_, i) => {
-      const r = await fetch(csaWindWidgetFrameUrl(i));
-      if (!r.ok) throw new Error(`112395_1-${i}.png: ${r.status}`);
-      return decodePng(new Uint8Array(await r.arrayBuffer()));
-    })).then((imgs) => {
+    _csaWidgetLoad ??= Promise.resolve().then(() => {   // Our arrow, painted a frame a step (systems/comeSailAway/csaPictures.js)
+      const imgs = Array.from({ length: csaWindWidgetFrameCount() }, (_, i) => csaWindWidgetFrame(i));
       _csaWidgetFrames.push(...imgs.map((img, i) => ({ tex: renderer.uploadTexture('img', `csa-wind:${i}`, csaToScreenOrder(img)), w: img.width, h: img.height })));
-    }).catch((e) => console.warn('[come-sail-away] the wind widget\'s pictures did not load', e));
+    }).catch((e) => console.warn('[come-sail-away] the wind widget\'s pictures did not paint', e));
     return _csaWidgetFrames;
   }
   /** CSA-E: OnGUI's wind widget - after the HUD, as GUI.depth -1 draws it over DFU's - in every mode the helm is taken. */
@@ -13563,7 +13511,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT RELEASE R2-6 (scenes/vampireCrypt.js): the Bay's region's cemetery (DFU's draw); past the Bay the province's own,
     // never skipped - the region's MAPS.BSA rows were the whole search, and a province holds none
     const pos = vampireCryptPixel(playerTravelPixel(), _questRegionIndex(), maps, worldPlaces);
-    if (!pos) { console.warn('[infection] no cemetery in this region - the transfer is skipped (DFU throws here)'); return; }
+    if (!pos) { console.warn('[infection] no cemetery in this region - the transfer is skipped'); return; }
     modes?.forceExitToExterior();
     Promise.resolve().then(async () => {
       _wodInside = true;   // WOD6: the crypt is inside
@@ -14367,6 +14315,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, ARENA_REGION)] ?? null;
     if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold);
   }
+  function sellPackHomes() { return packHomesHost({ player: () => playerEntity, maps, blocks, arch, giveOwn: arenaGiveOwn, note: (line) => questBridge.notebook.addNote(line), say: (line) => townTalk.say(line), online: !!realmSession }).sellBack(); }
   function moveArenaDeed() {
     try {
       const now = arenaCityNow();
@@ -14455,7 +14404,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    * discoveries were made forgets them (systems/discovery.js). `extras` is the restore's - the inside save's building.
    */
   async function applyLayoutPins(extras = null) {
-    if (!homeLayoutsOnline) moveArenaDeed();   // ARENA1: before the pins are read - a deed the arena displaced names its new house
+    if (!homeLayoutsOnline) moveArenaDeed();   // before the pins are read - a deed the arena displaced names its new house
+    sellPackHomes();   // and one in a retired town layout is sold back
     const gen = ++_pinsGen;
     // ONLINE THE TOWNS ARE THE ROOM'S: only the service's homes hold one (every client the same pins - a save's own
     // records would stand one player's town apart from the room's); offline, the save's
@@ -14814,7 +14764,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // BA1: SaveLoadManager.OnLoad's listeners - Better Ambience's fog and rain source (four frames on), and
       // Immersive Footsteps' ModCompatibilityWarning_OnLoadSave.
       betterAmbience.onLoad();
-      reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) });   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
+      reportModCompatibilityIssues({ showText: (lines) => messageBox(lines) }, 5);   // ENH-NOTICE3: through the one door - still a PUSH over what is open, which is the seam's default and B5's law for every DaggerfallUI.MessageBox
       dwLoadFinished(performance.now() / 1000);   // DW-D: DeepWaterRuntime.OnLoad - 1.5 s more (a load that throws raises none, as DFU's does not)
       if (dwPlayer) { dwPlayer.saveLoad(player); dwFlushStateChange(); }   // AUDIT DW-F: ...and OutdoorSwimDriver.OnSaveLoad on OnLoad - the save's crouch is back, so it stands
       oceanHoles?.saveLoaded();   // OH-B: OceanHoles.OnSaveLoaded - the queue dropped, every loaded terrain promoted again
@@ -15289,13 +15239,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     settings: travelOptionsSettings,
     ui: travelControlUI,
     junctionMap: travelJunctionMap,
-    // THE PATH DATA IS HIS, OR IT IS NOTHING. The port draws roads
-    // either way - his vendored arrays, or its own generated network
-    // when Basic Roads is off - and FOLLOWING them is his mod's
-    // feature. A follower walking the port's generated tracks would be
-    // offering something the player never switched on, so the network
-    // is handed over only when it is actually his (`source`, TO1's own
-    // field on the network object, terrainGenClient.js).
+    // THE PATH DATA IS BASIC ROADS', OR IT IS NOTHING. The port paints
+    // its network either way, and FOLLOWING it is a Basic Roads feature:
+    // with the switch off the network is not handed over (`source`, TO1's
+    // own field on the network object, terrainGenClient.js).
     roads: () => { const net = terrainGen.roads(); return net?.source === 'basic-roads' ? net : null; },
     onRoad: () => travellerOnRoad(),   // RATE-LAW: a straight walk's ground - the road's rate while it runs along one
     isWater: (x, y) => tvWater(x, y),   // AUDIT DEEP T2-1: a road journey's resume never aims across the sea - AUDIT TAMRIEL-WIDE C5: the ground's own sea, past the Bay too
@@ -15405,7 +15352,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
     setWeatherEnabled: (on) => { _travelWeatherOff = !on; },
     setTravelSoundsEnabled: (on) => { _travelSoundsOff = !on; },
-    setRealGrassEnabled: () => { /* Real Grass is not a mod the port has - recorded in bible/06-Systems/Travel-Options.md */ },
   }) : null;
   /** TO1: what the autopilot asked for THIS frame - the yaw and the
    *  forward force, or null when no journey is running. Written by the
@@ -22758,7 +22704,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  crater; its coven's waves and master on the camp law (`px,py:star.<night>.<k>`), its cell's ledger and receipts; the
    *  tracker, the bar, the map, the compass and the timers. It reads what it needs of this scope by name. */
   const _eventHostDeps = {   // STOREFRONT: the world's bindings, one object the Starfall and the season share
-    renderer, state, exteriorFoes, gateScanOf, warmGateScan, surfaceAt, gateGroundAt, player, gamePaused, townTalk,
+    renderer, state, exteriorFoes, gateScanOf, warmGateScan, surfaceAt, gateGroundAt, player, gamePaused, townTalk, terrainRoads: () => terrainGen.roads(),   // The season's fissures keep off the Bay's network
     _wodPeerSprung, wodPeerHeldAgo, wodForgetPeer, wodSprang, wodUnsprang, _questRegionIndex,
     get chatNotice() { return chatNotice; },   // made below
     get collider() { return collider; }, get online() { return online; }, get walkMode() { return walkMode; }, get playerSpawned() { return playerSpawned; },
@@ -28315,7 +28261,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   // location"; his calls: "Both, by target" and "Cap it to what loads cleanly"): THE CLICK, THE TRIP AND THE CAP.
   // A click is a ray from the view's own eye through this frame's matrices (player/tapRay.js), met with the built
   // ground (player/travelPick.js); what it lands on decides the journey - a known place is reached by the roads
-  // (systems/travel/travelRoute.js over Hazelnut's bytes), open ground is walked to - and Travel Options walks it
+  // (systems/travel/travelRoute.js over the Bay's network), open ground is walked to - and Travel Options walks it
   // (beginTravelAlongRoute / beginTravelToPoint, the port's own two journeys built from the mod's parts). The places
   // around the traveller wear plates a click also takes; the trip's way is the line under them.
   const TV_PLACE_GROW = 6144;   // native units (1.5 RMB blocks): a click this near a town's walls is a click on the town (OW-TOWN-ROUND: its journey asked at its middle alone)
@@ -28378,8 +28324,8 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   function travelViewRouteTo(summary, { roads = false, voyage = false, noWay = null } = {}) {
     return planJourney(() => {   // PLAN-SLICES: its plans a slice of cells at a time - it goes on when they land
     const from = playerTravelPixel();
-    // AUDIT DEEP T2-7: Hazelnut's bytes or none - the port's own generated network (Basic Roads off) is not his mod's, as
-    // the follow key and the static's paths already hold (`source`): with none, the journey goes across country
+    // AUDIT DEEP T2-7: the Basic Roads switch's network or none (Basic Roads off: `source` 'generated'), as the follow key
+    // and the static's paths already hold: with none, the journey goes across country
     let means = dragonMounted() ? null : tvSeaMeans();   // OWS2: a boat to cross the water in (at its helm, moored in reach, packed in the pack), or none - DRAGON6: never on the dragon, which flies it
     const raw = terrainGen.roads();
     const roadNet = raw?.source === 'basic-roads' ? raw : null;
@@ -28512,7 +28458,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (!door && !water && !dragonMounted() && tvRouteGround().peakAt(pix.x, pix.y)) { tvSay(TRAVEL_VIEW_TEXT.mountains); return false; }   // OW-MOUNTAINS; OW-WOD-PATH: a World of Daggerfall massif's pixel too
     // OW-MOUNTAINS: to the spot's pixel round the peaks (the roads where they help), then to the spot itself
     const from = playerTravelPixel();
-    const roadsRaw = terrainGen.roads(), roadNet = roadsRaw?.source === 'basic-roads' ? roadsRaw : null;   // AUDIT DEEP T2-7's law: Hazelnut's bytes or none
+    const roadsRaw = terrainGen.roads(), roadNet = roadsRaw?.source === 'basic-roads' ? roadsRaw : null;   // AUDIT DEEP T2-7's law: the Basic Roads switch's network or none
     let wnet = (roads || travelPathUsesRoads()) ? roadNet : null;   // OW-PATH: FREE never asks the roads
     // OWS2: a spot across the water, one on it, or any from a helm is a route that may put to sea (the planner's sea
     // layers); THE MERGE: every other spot is still routed on land, round the peaks (OW-MOUNTAINS) - never the straight walk
@@ -32540,7 +32486,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     // the game's sun, ambient and colour in the lab's uniforms, the same
     // integrated wind the rain reads, and the lab's weather dim.
     const frameGrass = () => {   // PERF-V8
-    if (labGrass && !tvf) {   // TV1: from 150 m up a blade is under a pixel - the field waits for the traveller's eye
+    if (labGrass && !tvf && !travelOptions?.grassHidden) {   // TV1: from 150 m up a blade is under a pixel - the field waits for the traveller's eye, and a sped-up journey's, AllowRealGrass off
       const ex = cam.pos[0]; const ez = cam.pos[2];
       // GR5: THE FIELD IS ANCHORED TO THE WORLD. GR2's walk placed every
       // blade relative to the eye and swapped the whole field when the

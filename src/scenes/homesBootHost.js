@@ -34,7 +34,14 @@
 //     holds the change is the next checkpoint's - until it lands the
 //     record still holds the scene, and the next boot sweeps it again.
 // ═══════════════════════════════════════════════════════════════════
-import { holdRealmDeeds, homesGoneFrom, homesGoneLine } from '../systems/online/onlineHomes.js';
+import {
+  holdRealmDeeds,
+  homesGoneFrom,
+  homesGoneLine,
+  packHomeGoneLine,
+  homeSceneOf,
+} from '../systems/online/onlineHomes.js';
+import { bookWithoutSold } from '../systems/packHomes.js';
 import { createSceneCache } from '../systems/sceneCache.js';
 import { keepStrandedHomes } from '../systems/decor/homeStranded.js'; // HOME-STRANDED
 
@@ -104,7 +111,17 @@ export function createHomesBoot({
       const p = player();
       const swept = homesGoneFrom((p.sceneCache ??= createSceneCache()), r.data.homes, {
         ownNow: (m, k) => !!onlineHomes?.homeAt(m, k)?.own,
+        packSold: Array.isArray(r.data.packSold) ? r.data.packSold : [],
       }); // never one bought while the list was read
+      if (swept.packGone.length) {
+        giveOwn(swept.packItems);
+        say(packHomeGoneLine());
+        if (Array.isArray(p.portalBook))
+          p.portalBook = bookWithoutSold(
+            p.portalBook,
+            swept.packGone.map((name) => homeSceneOf(name)),
+          );
+      }
       if (swept.own.length) {
         giveOwn(swept.own);
         say(homesGoneLine(swept.own));

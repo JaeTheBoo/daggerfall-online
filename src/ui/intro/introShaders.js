@@ -1,9 +1,8 @@
-// INTRO4 (bible/10-UI/UI-Arc.md INTRO4) - THE FILM'S SHADERS. One morning over the Imperial City and the continent: an
-// analytic sky (the dawn, the stars, Masser and Secunda), height fog and the lake's mist, a sun with its shadow, and a
-// grade - all of it the port's own, no picture of anyone's. Positions reach the vertex stage in metres in the city's
-// frame (x east, y up, z south) and leave it camera-relative, so the continent's millions of metres keep their precision.
-// Colours are written display-ready (tonemapped, gamma'd); the alpha of the scene's buffer is the open sky, which the
-// post pass reads for the sun's rays.
+// THE FILM'S SHADERS. One morning over the Imperial City and the continent: an analytic sky (the dawn, the stars, Masser
+// and Secunda), height fog and the lake's mist, a sun with its shadow, and a grade - all of it the port's own, no picture
+// of anyone's. Positions reach the vertex stage in metres in the city's frame (x east, y up, z south) and leave it
+// camera-relative, so the continent's millions of metres keep their precision. Colours are written display-ready
+// (tonemapped, gamma'd); the alpha of the scene's buffer is the open sky, which the post pass reads for the sun's rays.
 
 export const COMMON = `
 precision highp float;
@@ -28,7 +27,8 @@ float fbm3(vec2 p){ float a = 0.5, v = 0.0; for (int i = 0; i < 3; i++){ v += a 
 vec3 toLinear(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 display(vec3 c){ c = max(c, 0.0); c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
 
-vec3 skyColour(vec3 ray){
+// the sky without the sun's disc and halo: the haze's colour (a long view toward a low sun must not take the sun in)
+vec3 skyBase(vec3 ray){
   float s = uSun.y;
   float day = smoothstep(-0.14, 0.32, s);
   float up = max(ray.y, 0.0);
@@ -39,12 +39,14 @@ vec3 skyColour(vec3 ray){
   float dawn = smoothstep(-0.2, 0.0, s) * (1.0 - smoothstep(0.12, 0.5, s));
   float hz = exp(-up * 5.5);
   vec3 c = mix(zenith, horizon, hz);
-  c += (vec3(1.0, 0.34, 0.09) * pow(toward, 8.0) * 1.3 + vec3(0.5, 0.26, 0.2) * pow(toward, 2.5) * 0.18) * dawn * hz * hz;
+  c += (vec3(1.0, 0.34, 0.09) * pow(toward, 8.0) * 1.05 + vec3(0.5, 0.26, 0.2) * pow(toward, 2.5) * 0.18) * dawn * hz * hz;
   c += vec3(0.16, 0.07, 0.12) * dawn * exp(-up * 3.0) * 0.18;
   if (ray.y < 0.0) c = mix(c, horizon * 0.55, (1.0 - smoothstep(-0.25, 0.0, ray.y)));
-  float cosS = dot(ray, uSun);
-  c += uSunCol * (smoothstep(0.99972, 0.99992, cosS) * 7.0 + pow(max(cosS, 0.0), 380.0) * 1.1 + pow(max(cosS, 0.0), 22.0) * 0.16);
   return c;
+}
+vec3 skyColour(vec3 ray){
+  float cosS = dot(ray, uSun);
+  return skyBase(ray) + uSunCol * (smoothstep(0.99972, 0.99992, cosS) * 7.0 + pow(max(cosS, 0.0), 380.0) * 1.1 + pow(max(cosS, 0.0), 22.0) * 0.1);
 }
 
 // exponential height fog along a segment, in the form that never overflows: the two ends' densities, not a ratio of
@@ -57,7 +59,7 @@ vec3 aerial(vec3 col, vec3 p){
   vec3 d = p - uEye; float len = length(d); vec3 rd = d / max(len, 1e-3);
   float fog = heightFog(uFogA, 1.0 / uFogH, uEye.y, p.y, len);
   float mist = heightFog(0.0011 * uMist, 1.0 / 26.0, max(uEye.y, 0.0), max(p.y, 0.0), len) * (0.55 + 0.9 * vnoise(p.xz * 0.0035 + vec2(uTime * 0.03, uTime * 0.01)));
-  vec3 sky = skyColour(rd);
+  vec3 sky = skyBase(rd) + uSunCol * pow(max(dot(rd, uSun), 0.0), 12.0) * 0.07;
   vec3 mistCol = uSkyAmb * 1.5 + uSunCol * 0.12 + sky * 0.25;
   col = mix(col, sky * 0.95, 1.0 - exp(-fog));
   return mix(col, mistCol, 1.0 - exp(-mist));
@@ -75,17 +77,18 @@ export const SHADOW = `
 uniform highp sampler2DShadow uShadow;
 uniform mat4 uShadowVP;
 uniform float uShadowOn;
+uniform float uShadowTexel;
 float sunlit(vec3 w, vec3 n){
   if (uShadowOn < 0.5 || uSun.y <= 0.0) return uSun.y > 0.0 ? 1.0 : 0.0;
-  vec4 s = uShadowVP * vec4(w + n * 2.5, 1.0);
+  vec4 s = uShadowVP * vec4(w + n * 1.5, 1.0);
   vec3 q = s.xyz / s.w * 0.5 + 0.5;
   if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || q.z > 1.0) return 1.0;
-  vec2 tx = vec2(1.0 / 2048.0);
+  vec2 tx = vec2(uShadowTexel);
   float v = 0.0;
-  v += texture(uShadow, vec3(q.xy + vec2(-0.5, -0.5) * tx, q.z - 0.0008));
-  v += texture(uShadow, vec3(q.xy + vec2(0.5, -0.5) * tx, q.z - 0.0008));
-  v += texture(uShadow, vec3(q.xy + vec2(-0.5, 0.5) * tx, q.z - 0.0008));
-  v += texture(uShadow, vec3(q.xy + vec2(0.5, 0.5) * tx, q.z - 0.0008));
+  v += texture(uShadow, vec3(q.xy + vec2(-0.5, -0.5) * tx, q.z - 0.00012));
+  v += texture(uShadow, vec3(q.xy + vec2(0.5, -0.5) * tx, q.z - 0.00012));
+  v += texture(uShadow, vec3(q.xy + vec2(-0.5, 0.5) * tx, q.z - 0.00012));
+  v += texture(uShadow, vec3(q.xy + vec2(0.5, 0.5) * tx, q.z - 0.00012));
   return v * 0.25;
 }
 `;
@@ -155,7 +158,7 @@ const CLOUD_PAINT = `
 uniform float uClouds;
 float cloudCover(vec2 p){
   vec2 q = p / 210000.0 + vec2(uTime * 0.004, -uTime * 0.002);
-  return smoothstep(0.58, 0.8, fbm(q) * 0.82 + vnoise(q * 9.0) * 0.18) * uClouds;
+  return smoothstep(0.58, 0.8, fbm(q) * 0.82 + fbm3(q * 9.0) * 0.18) * uClouds;
 }
 // the land below the field's texel (3.84 km): its fields and woods, its folds
 float landDetail(vec2 p){ return fbm(p / 9000.0) * 0.5 + fbm(p / 1800.0) * 0.32 + vnoise(p / 520.0) * 0.18; }
@@ -173,9 +176,8 @@ ${COMMON}
 ${CLOUD_PAINT}
 uniform sampler2D uField; uniform sampler2D uBorder;
 uniform vec2 uUnits; uniform float uUnitM; uniform float uByteM; uniform float uExag; uniform float uBorders;
-uniform vec2 uIC; uniform float uMarker; uniform vec4 uRivers[32]; uniform int uRiverCount; uniform vec2 uCities[80]; uniform int uCityCount;
+uniform vec2 uIC; uniform float uMarker; uniform vec2 uCities[80]; uniform int uCityCount;
 in vec2 vUv; in vec3 vW; out vec4 o;
-float segDist(vec2 p, vec2 a, vec2 b){ vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0); return length(p - a - ab * t); }
 void main(){
   vec4 f = texture(uField, vUv);
   if (f.a * 255.0 < 2.5) discard;
@@ -191,20 +193,9 @@ void main(){
   n = normalize(n + vec3(vnoise(vW.xz / 7000.0) - 0.5, 0.0, vnoise(vW.zx / 7000.0 + 5.0) - 0.5) * 0.35 * (1.0 - smoothstep(4e5, 2e6, uEye.y)));
   vec3 c = shade(alb, n, 1.0, 1.0);
   c = paintClouds(c, vW.xz);
-  // the rivers: a meandering stroke a kilometre and more wide, the sea's own water
+  // the map's own water - its lakes, the Niben, the Inner Sea - is the field's sea; no stroke of a river is drawn over it
   vec2 pic = vUv * uUnits;
-  vec2 wob = (vec2(fbm3(pic * 0.9), fbm3(pic * 0.9 + 7.0)) - 0.5) * 0.7;
-  float rd = 1e9;
-  vec2 q = pic + wob;
-  for (int i = 0; i < 32; i++) {
-    if (i >= uRiverCount) break;
-    vec4 sg = uRivers[i];
-    if (q.x < min(sg.x, sg.z) - 0.5 || q.x > max(sg.x, sg.z) + 0.5 || q.y < min(sg.y, sg.w) - 0.5 || q.y > max(sg.y, sg.w) + 0.5) continue;   // the segment's box first
-    rd = min(rd, segDist(q, sg.xy, sg.zw));
-  }
   float px = length(fwidth(pic));
-  float river = 1.0 - smoothstep(0.07, 0.07 + max(px, 0.02), rd);
-  c = mix(c, (uSkyAmb * 0.9 + uSunCol * max(uSun.y, 0.0) * 0.25) * toLinear(vec3(0.16, 0.3, 0.38)) * 2.0, river * 0.92);
   // the cities of the geography: a speck of stone and roofs each, a few kilometres across
   float town = 0.0;
   float speck = max(0.1, px * 1.6);   // never under a couple of pixels: on the last frame they are the map's dots
@@ -254,14 +245,14 @@ void main(){
 }`;
 
 /** The city's ground and its lake: a grid dense at the middle and wide at the rim (introLandscape.js groundGrid), its
- *  land the city's own tiles (introCity.js buildIntroGround), past them the shore's meadows and woods, the lake a
- *  mirror of the sky that catches the Tower. */
+ *  land the set's tiles (introCity.js buildIntroGround) with the streets' paving, past Lake Rumare the shore's meadows,
+ *  woods and hills, the lake a mirror of the sky that catches the Tower and the city wall. */
 export const GROUND_VERTEX = `#version 300 es
 ${COMMON}
 layout(location = 0) in vec2 aXZ;
-uniform mat4 uVP;
+uniform mat4 uVP; uniform float uShore;
 out vec3 vW;
-float hills(vec2 p){ float r = length(p); float k = smoothstep(3100.0, 9000.0, r); return k * (fbm3(p * 0.00022) * 300.0 + fbm3(p * 0.0012) * 45.0 - 60.0); }
+float hills(vec2 p){ float r = length(p); float k = smoothstep(uShore + 600.0, uShore + 9000.0, r); return k * (fbm3(p * 0.00016) * 420.0 + fbm3(p * 0.0011) * 50.0 - 70.0); }
 void main(){
   vW = vec3(aXZ.x, hills(aXZ), aXZ.y);
   gl_Position = uVP * vec4(vW - uEye, 1.0);
@@ -271,16 +262,15 @@ export const GROUND_FRAGMENT = `#version 300 es
 ${COMMON}
 ${SHADOW}
 ${CLOUD_PAINT}
-uniform sampler2D uGround; uniform sampler2D uPlan; uniform float uSpan; uniform float uCellM; uniform float uCells;
-uniform vec3 uFar; uniform float uRim; uniform float uLake; uniform float uIsle;
+uniform sampler2D uGround; uniform sampler2D uStreet; uniform float uSpan;
+uniform vec3 uFar; uniform float uRim; uniform float uShore;
+uniform vec4 uTower[6]; uniform vec2 uWall;
 uniform sampler2D uField; uniform float uHasField; uniform vec2 uUnits; uniform vec2 uIC; uniform float uUnitM;
 in vec3 vW; out vec4 o;
+// the Tower's girth at a height: its profile's runs, each [from, to, radius at from, radius at to]
 float towerR(float y){
-  if (y < 44.0) return 172.0;
-  if (y < 940.0) return mix(112.0, 76.0, (y - 44.0) / 896.0);
-  if (y < 988.0) return 124.0;
-  if (y < 1096.0) return mix(72.0, 54.0, (y - 988.0) / 108.0);
-  return mix(54.0, 0.0, clamp((y - 1096.0) / 264.0, 0.0, 1.0));
+  for (int i = 0; i < 6; i++) { vec4 t = uTower[i]; if (y >= t.x && y < t.y) return mix(t.z, t.w, (y - t.x) / max(t.y - t.x, 1e-3)); }
+  return 0.0;
 }
 // what the lake mirrors: the sky, and the Tower and the city wall where a reflected ray meets them
 vec3 reflection(vec3 p, vec3 r){
@@ -289,18 +279,18 @@ vec3 reflection(vec3 p, vec3 r){
   vec2 o = p.xz, dxz = r.xz;
   float dd = dot(dxz, dxz);
   // the city wall first: where the ray crosses its ring, if it is below the wall's walk there
-  float b = dot(o, dxz), c0 = dot(o, o) - 1950.0 * 1950.0, disc = b * b - dd * c0;
+  float b = dot(o, dxz), c0 = dot(o, o) - uWall.x * uWall.x, disc = b * b - dd * c0;
   if (disc > 0.0) {
     float t = (-b - sqrt(disc)) / dd;
-    if (t > 0.0 && p.y + r.y * t < 30.0) return mix(shade(toLinear(vec3(0.6, 0.56, 0.48)), normalize(vec3(-o - dxz * t, 0.0).xzy), 0.8, 1.0), sky, 0.15);
+    if (t > 0.0 && p.y + r.y * t < uWall.y) return mix(shade(toLinear(vec3(0.6, 0.56, 0.48)), normalize(vec3(-o - dxz * t, 0.0).xzy), 0.8, 1.0), sky, 0.15);
   }
   // the Tower: at the ray's nearest pass of its axis, is it inside the Tower's girth at that height
   float t = -b / max(dd, 1e-6);
   if (t > 0.0) {
     vec2 q = o + dxz * t; float y = p.y + r.y * t;
-    if (y < 1360.0 && length(q) < towerR(y)) {
+    if (length(q) < towerR(y)) {
       vec3 n = normalize(vec3(-dxz.x, 0.0, -dxz.y));
-      vec3 marble = toLinear(y > 1096.0 ? vec3(0.86, 0.66, 0.28) : vec3(0.86, 0.84, 0.78));
+      vec3 marble = toLinear(y > uTower[5].x ? vec3(0.86, 0.66, 0.28) : vec3(0.86, 0.84, 0.78));
       return mix(shade(marble, n, 1.0, 1.0), sky, 0.18);
     }
   }
@@ -312,19 +302,23 @@ void main(){
   vec3 fx = dFdx(vW), fy = dFdy(vW);
   vec3 n = normalize(cross(fy, fx)); if (n.y < 0.0) n = -n;
   vec4 wgt = vec4(0, 0, 0, 0);
-  float open = 1.0;
+  float open = 1.0, street = 0.0;
   vec2 guv = (p + uSpan * 0.5) / uSpan;
   if (all(greaterThan(guv, vec2(0))) && all(lessThan(guv, vec2(1)))) {
     vec2 jit = (vec2(vnoise(p * 0.08), vnoise(p * 0.08 + 9.0)) - 0.5) * 0.9 / vec2(textureSize(uGround, 0));
     wgt = texture(uGround, guv + jit);
+    street = texture(uStreet, guv).r;
     open = clamp(1.0 - wgt.r - wgt.g - wgt.b - wgt.a, 0.0, 1.0);
   }
   float water = smoothstep(0.42, 0.58, wgt.r);
-  // the land: stone paved in slabs, grass, sand, and past the lake the shore's meadows, woods and fields
+  // the land: stone paved in slabs, the streets' worn setts, grass, sand, and past the lake the shore's meadows and woods
   float g = fbm3(p * 0.05);
+  float near = 1.0 - smoothstep(60.0, 400.0, length(vW - uEye));
   vec2 slab = fract(p / vec2(2.4, 1.6) + vec2(floor(p.y / 1.6) * 0.37, 0.0));
-  float joint = (1.0 - smoothstep(0.0, 0.05, min(min(slab.x, 1.0 - slab.x), min(slab.y, 1.0 - slab.y)))) * (1.0 - smoothstep(60.0, 400.0, length(vW - uEye)));
+  float joint = (1.0 - smoothstep(0.0, 0.05, min(min(slab.x, 1.0 - slab.x), min(slab.y, 1.0 - slab.y)))) * near;
   vec3 stone = vec3(0.6, 0.57, 0.5) * (0.88 + 0.2 * g) * (1.0 - joint * 0.3);
+  vec3 setts = vec3(0.47, 0.44, 0.4) * (0.84 + 0.22 * vnoise(p * 0.7)) ;
+  stone = mix(stone, setts, street);
   vec3 grass = mix(vec3(0.27, 0.36, 0.16), vec3(0.36, 0.42, 0.2), g);
   vec3 sand = vec3(0.68, 0.62, 0.47) * (0.9 + 0.15 * g);
   float wood = smoothstep(0.48, 0.62, fbm3(p * 0.0011 + 4.0));
@@ -332,11 +326,7 @@ void main(){
   vec3 farLin = toLinear(uHasField > 0.5 ? texture(uField, (p / uUnitM + uIC) / uUnits).rgb : uFar) * (0.78 + 0.44 * landDetail(p));
   float wsum = wgt.g + wgt.b + wgt.a + open + 1e-4;
   vec3 land = (sand * wgt.g + grass * wgt.b + stone * wgt.a + meadow * open) / wsum;
-  // a plan cell of Daggerfall's blocks: its streets worn darker
-  vec2 cell = (p / uCellM) + uCells * 0.5;
-  float code = texture(uPlan, (floor(cell) + 0.5) / uCells).r * 255.0;
-  if (abs(code - 3.0) < 0.5) land *= 0.86 + 0.08 * vnoise(p * 0.3);
-  vec3 alb = mix(toLinear(land), farLin, smoothstep(3200.0, 9000.0, r) * open);
+  vec3 alb = mix(toLinear(land), farLin, smoothstep(uShore + 800.0, uShore + 14000.0, r) * open);
   float lit = sunlit(vW, n);
   vec3 c = shade(alb, n, 1.0, lit);
   if (water > 0.0) {
@@ -352,7 +342,7 @@ void main(){
     c = mix(c, wc, water);
   }
   // the rim fades into the continent drawn under it (premultiplied; the sky's mask is kept where it shows through)
-  if (r > 8000.0) c = mix(c, paintClouds(c, p), smoothstep(8000.0, 20000.0, r));
+  if (r > uShore + 4000.0) c = mix(c, paintClouds(c, p), smoothstep(uShore + 4000.0, uShore + 20000.0, r));
   float rim = 1.0 - smoothstep(uRim * 0.6, uRim * 0.95, r);
   o = vec4(display(aerial(c, vW)) * rim, rim);
 }`;
@@ -360,15 +350,15 @@ void main(){
 /** The landmarks: one mesh, each vertex its material (CAPITAL_ART's record), painted here by hand. */
 export const LANDMARK_VERTEX = `#version 300 es
 precision highp float;
-layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNormal; layout(location = 2) in vec2 aUv; layout(location = 3) in float aMat;
+layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNormal; layout(location = 3) in float aMat;
 uniform mat4 uVP; uniform vec3 uEye;
-out vec3 vW; out vec3 vN; out vec2 vUv; flat out int vMat;
-void main(){ vW = aPos; vN = aNormal; vUv = aUv; vMat = int(aMat + 0.5); gl_Position = uVP * vec4(aPos - uEye, 1.0); }`;
+out vec3 vW; out vec3 vN; flat out int vMat;
+void main(){ vW = aPos; vN = aNormal; vMat = int(aMat + 0.5); gl_Position = uVP * vec4(aPos - uEye, 1.0); }`;
 
 export const LANDMARK_FRAGMENT = `#version 300 es
 ${COMMON}
 ${SHADOW}
-in vec3 vW; in vec3 vN; in vec2 vUv; flat in int vMat; out vec4 o;
+in vec3 vW; in vec3 vN; flat in int vMat; out vec4 o;
 float courses(vec3 w, vec3 n, float h, float l){
   float along = abs(n.x) > abs(n.z) ? w.z : w.x;
   float row = floor(w.y / h);
@@ -394,6 +384,8 @@ void main(){
   } else if (vMat == 10) { alb = vec3(0.8, 0.64, 0.42);
   } else if (vMat == 11) { float pt = smoothstep(0.45, 0.7, fbm3(vW.xz * 0.3 + vW.y * 0.2)); alb = mix(vec3(0.52, 0.38, 0.2), vec3(0.32, 0.52, 0.44), pt); spec = 0.8 * (1.0 - pt);
   } else if (vMat == 16) { alb = vec3(0.84, 0.72, 0.52) * (1.0 - courses(vW, n, 1.1, 2.2) * near * 0.7);
+  } else if (vMat == 17) { alb = vec3(0.6, 0.29, 0.18) * (0.85 + 0.25 * step(0.5, fract(vW.y / 0.42)) * near);
+  } else if (vMat == 28) { alb = vec3(0.1, 0.2, 0.24); spec = 1.0; rough = 90.0;
   } else { alb = vec3(0.62, 0.6, 0.56); }
   vec3 a = toLinear(alb);
   float ao = 0.55 + 0.45 * smoothstep(0.0, 14.0, vW.y);
@@ -401,8 +393,8 @@ void main(){
   vec3 c = shade(a, n, ao, lit);
   // the palace's windows up the Tower, lit before dawn: slits in rows round the shaft
   float axis = length(vW.xz);
-  if (vMat == 0 && axis < 180.0 && vW.y > 60.0 && vW.y < 1090.0 && abs(n.y) < 0.4) {
-    float col = atan(vW.z, vW.x) * 56.0 / 6.2831853, row = vW.y / 11.0;
+  if (vMat == 0 && axis < 90.0 && vW.y > 110.0 && vW.y < 1090.0 && abs(n.y) < 0.4) {
+    float col = atan(vW.z, vW.x) * 48.0 / 6.2831853, row = vW.y / 9.0;
     vec2 f = fract(vec2(col, row));
     float slit = step(0.42, f.x) * step(f.x, 0.58) * step(0.25, f.y) * step(f.y, 0.75);
     float on = step(0.5, hash12(floor(vec2(col, row))));
@@ -412,74 +404,72 @@ void main(){
   if (vMat == 1) a *= 0.82 + 0.3 * smoothstep(0.3, 0.5, abs(fract(atan(vW.z, vW.x) * 16.0 / 6.2831853) - 0.5)) * near;
   vec3 v = normalize(uEye - vW);
   c += uSunCol * spec * pow(max(dot(reflect(-uSun, n), v), 0.0), rough) * lit * (vMat == 1 ? toLinear(alb) * 2.0 : vec3(0.6));
-  if (vMat == 1 || vMat == 11) { vec3 env = skyColour(reflect(-v, n)); c = mix(c, env * toLinear(alb) * 1.4, vMat == 1 ? 0.55 : 0.2); }
+  if (vMat == 1 || vMat == 11 || vMat == 28) { vec3 env = skyColour(reflect(-v, n)); c = mix(c, env * toLinear(alb) * 1.4, vMat == 1 ? 0.55 : vMat == 28 ? 0.6 : 0.2); }
   o = vec4(display(aerial(c, vW)), 0.0);
 }`;
 
-/** The houses: a box and a roof per instance (introCity.js BUILDING_FLOATS), stood on their cells; windows lit before dawn. */
-export const HOUSE_VERTEX = `#version 300 es
+/** The streets' buildings, one instance each (introCity.js BUILDING_FLOATS): four walls up from the quad's corners to the
+ *  eave, and a roof ridged between the middles of its two short ends (flat where its rise is none). A template vertex
+ *  names its point (a corner, or a ridge end) and its height (the ground, the eave, the ridge). */
+export const BUILDING_VERTEX = `#version 300 es
 precision highp float;
 precision highp int;
-layout(location = 0) in vec3 aPos;
-layout(location = 1) in vec4 iA; layout(location = 2) in vec4 iB; layout(location = 3) in vec4 iC; layout(location = 4) in vec2 iD;
-uniform mat4 uVP; uniform vec3 uEye; uniform int uPart;
-out vec3 vW; out vec3 vWall; flat out float vSeed; flat out float vRoof; flat out float vKind; out float vH; out float vLocalY;
+layout(location = 0) in vec2 aV;
+layout(location = 1) in vec4 iQ0; layout(location = 2) in vec4 iQ1; layout(location = 3) in vec4 iB;
+uniform mat4 uVP; uniform vec3 uEye;
+out vec3 vW; flat out float vLook; flat out float vEave; flat out float vSeed; out float vY;
 void main(){
-  float w = iA.z, d = iA.w, h = iB.x, roofH = iB.y, kind = iD.x;
-  vec3 p;
-  if (uPart == 0) { p = vec3(aPos.x * w, aPos.y * h, aPos.z * d); }
-  else {
-    float k = kind < 0.5 ? 1.0 : kind < 1.5 ? 0.0 : 1.0;
-    float rh = kind > 1.5 ? 1.2 : roofH;
-    float ox = w + 1.2, oz = d + 1.2;
-    float x = aPos.y > 0.5 ? aPos.x * k : aPos.x;
-    p = vec3(x * ox, h + aPos.y * rh, aPos.z * (aPos.y > 0.5 ? 0.0 : oz));
-    if (kind > 1.5) p = vec3(aPos.x * w, h + aPos.y * rh, aPos.z * d);
-  }
-  float a = iB.z * 1.5707963;
-  p = vec3(p.x * cos(a) - p.z * sin(a), p.y, p.x * sin(a) + p.z * cos(a));
-  vW = p + vec3(iA.x, 0.0, iA.y);
-  vWall = iC.rgb; vSeed = iB.w; vRoof = iC.a; vKind = iD.y; vH = h; vLocalY = p.y;
+  vec2 q[4] = vec2[4](iQ0.xy, iQ0.zw, iQ1.xy, iQ1.zw);
+  int side = int(iB.z + 0.5);
+  vec2 a = q[side], b = q[side + 1], c = q[(side + 2) & 3], d = q[(side + 3) & 3];
+  int k = int(aV.x + 0.5);
+  vec2 p = k == 0 ? a : k == 1 ? b : k == 2 ? c : k == 3 ? d : k == 4 ? (d + a) * 0.5 : (b + c) * 0.5;
+  float y = aV.y < 0.5 ? 0.0 : aV.y < 1.5 ? iB.x : iB.x + iB.y;
+  // a building too small to cover half a pixel from here is folded to nothing
+  vec2 mid = (a + c) * 0.5;
+  float size = max(iB.x + iB.y, length(a - c) * 0.5);
+  if (length(vec3(mid.x, size * 0.5, mid.y) - uEye) > size * 3200.0) { p = mid; y = 0.0; }
+  vW = vec3(p.x, y, p.y);
+  vLook = iB.w; vEave = iB.x; vY = y;
+  vSeed = fract(sin(dot(mid, vec2(12.9898, 78.233))) * 43758.5453);
   gl_Position = uVP * vec4(vW - uEye, 1.0);
 }`;
 
-export const HOUSE_FRAGMENT = `#version 300 es
+export const BUILDING_FRAGMENT = `#version 300 es
 ${COMMON}
 ${SHADOW}
-uniform int uPart; uniform vec3 uRoofs[6];
-in vec3 vW; in vec3 vWall; flat in float vSeed; flat in float vRoof; flat in float vKind; in float vH; in float vLocalY; out vec4 o;
+uniform vec3 uWalls[5]; uniform vec3 uRoofs[3];
+in vec3 vW; flat in float vLook; flat in float vEave; flat in float vSeed; in float vY; out vec4 o;
 void main(){
   vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
   if (dot(n, uEye - vW) < 0.0) n = -n;
   float dist = length(uEye - vW);
+  int look = int(vLook + 0.5);
   vec3 alb; vec3 glow = vec3(0);
-  if (uPart == 1) {
-    alb = uRoofs[int(vRoof + 0.5)] * (0.8 + 0.3 * vSeed);
+  bool roof = n.y > 0.25 && vY > vEave - 0.05;
+  if (roof) {
+    alb = uRoofs[look & 7] * (0.8 + 0.3 * vSeed);
     float rows = step(0.5, fract(vW.y / 0.42));
     alb *= 1.0 - 0.12 * rows * (1.0 - smoothstep(60.0, 300.0, dist));
   } else {
-    alb = vWall * (0.86 + 0.22 * vSeed);
-    float along = abs(n.x) > abs(n.z) ? vW.z : vW.x;
-    float y = vLocalY;
+    alb = uWalls[look >> 3] * (0.86 + 0.22 * vSeed);
+    vec2 tangent = normalize(vec2(-n.z, n.x) + 1e-5);
+    float along = dot(vW.xz, tangent);
+    float y = vY;
     if (y < 1.2) alb *= 0.72;
-    // half-timber on the upper floors of a third of the houses
-    if (vKind < 0.5 && vSeed > 0.66 && y > 3.4) {
-      float beam = step(fract(along / 1.5), 0.12) + step(fract((y - 3.4) / 2.9), 0.1);
-      alb = mix(vec3(0.9, 0.86, 0.76), vec3(0.24, 0.16, 0.1), clamp(beam, 0.0, 1.0));
-    }
-    // the windows, a floor every 3.2 m; before dawn a share of them lit
-    vec2 cell = vec2(along / 2.8, (y - 2.0) / 3.2);
+    // the windows, a storey every 3.2 m and a bay every 3.2 along; before dawn a share of them lit
+    vec2 cell = vec2(along / 3.2, (y - 1.6) / 3.2);
     vec2 f = fract(cell);
-    float win = step(0.36, f.x) * step(f.x, 0.64) * step(0.3, f.y) * step(f.y, 0.74) * step(1.0, cell.y) * step(y, vH - 1.0) * (1.0 - smoothstep(200.0, 700.0, dist));
-    float on = step(0.6, hash13(vec3(floor(cell), vSeed * 97.0)));
+    float win = step(0.34, f.x) * step(f.x, 0.66) * step(0.28, f.y) * step(f.y, 0.74) * step(1.0, cell.y) * step(y, vEave - 0.8) * (1.0 - smoothstep(300.0, 1100.0, dist));
+    float on = step(0.62, hash13(vec3(floor(cell), vSeed * 97.0)));
     alb = mix(alb, vec3(0.1, 0.11, 0.13), win);
     glow = vec3(1.0, 0.62, 0.28) * win * on * uNight * 2.4;
     // at a distance a lit window is a point of light, not a pane
-    float far = smoothstep(500.0, 2200.0, dist) * step(0.7, hash13(vec3(floor(vW.xz / 6.0), floor(y / 3.2)))) * step(2.0, y) * step(y, vH - 1.0);
-    glow += vec3(1.0, 0.6, 0.25) * far * uNight * 1.2;
+    float far = smoothstep(700.0, 2600.0, dist) * step(0.72, hash13(vec3(floor(vW.xz / 7.0), floor(y / 3.2)))) * step(2.0, y) * step(y, vEave - 1.0);
+    glow += vec3(1.0, 0.6, 0.25) * far * uNight * 1.3;
   }
   vec3 a = toLinear(alb);
-  float ao = 0.6 + 0.4 * smoothstep(0.0, 6.0, vLocalY);
+  float ao = 0.6 + 0.4 * smoothstep(0.0, 6.0, vY);
   vec3 c = shade(a, n, ao, sunlit(vW, n)) + glow;
   o = vec4(display(aerial(c, vW)), 0.0);
 }`;
@@ -523,9 +513,9 @@ float h(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 void main(){
   int bird = gl_VertexID / 6, k = gl_VertexID % 6;
   float b = float(bird), s1 = h(b), s2 = h(b + 17.0), s3 = h(b + 41.0);
-  float radius = 260.0 + s1 * 520.0, speed = (0.08 + s2 * 0.06) * (s3 > 0.5 ? 1.0 : 0.85);
+  float radius = 160.0 + s1 * 520.0, speed = (0.08 + s2 * 0.06) * (s3 > 0.5 ? 1.0 : 0.85);
   float a = uTime * speed + s1 * 6.2831;
-  vec3 c = vec3(cos(a) * radius, 880.0 + s2 * 380.0 + sin(uTime * 0.5 + b) * 18.0, sin(a) * radius);
+  vec3 c = vec3(cos(a) * radius, 1000.0 + s2 * 340.0 + sin(uTime * 0.5 + b) * 18.0, sin(a) * radius);
   vec3 fwd = normalize(vec3(-sin(a), 0.0, cos(a)));
   vec3 side = normalize(cross(fwd, vec3(0, 1, 0)));
   float flap = sin(uTime * (7.0 + s3 * 3.0) + b) * 0.55;
@@ -550,7 +540,7 @@ void main(){
   vec2 p = vW.xz / 2600.0 + vec2(uTime * 0.02, uTime * 0.008) + vW.y * 0.001;
   float d = smoothstep(0.5, 0.8, fbm(p) * 0.85 + vnoise(p * 7.0) * 0.15) * uCover;
   float r = length(vW.xz);
-  d *= 1.0 - smoothstep(26000.0, 34000.0, r);
+  d *= 1.0 - smoothstep(46000.0, 60000.0, r);
   if (d < 0.01) discard;
   float above = step(vW.y, uEye.y);
   vec3 c = mix(uSkyAmb * 0.9 + uSunCol * 0.15, uSunCol * max(uSun.y, 0.05) * 1.6 + uSkyAmb * 1.3, above * 0.7 + 0.3 * fbm3(p * 3.0));

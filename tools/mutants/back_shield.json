@@ -183,8 +183,8 @@
   {
     "name": "BACK-SHIELD-walker-left-behind",
     "file": "src/net/peer/peerRiders.js",
-    "old": "    if (r?.backShield) dropSpriteHolster(r.backShield, renderer);   // BACK-SHIELD: and the shield on its back\n",
-    "new": "",
+    "old": "    if (r?.backShield) dropSpriteHolster(r.backShield, renderer);   // And the shield on its back\n    figs.delete(id);",
+    "new": "    figs.delete(id);",
     "tests": [
       "test/player/eyeOfTheBeholder/backshield.test.js"
     ],

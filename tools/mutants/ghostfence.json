@@ -390,8 +390,8 @@
   {
     "name": "LAVA-CLEAR-the-flats-uncleared",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      if (fire?.(f.x, f.z)) continue;   // LAVA-CLEAR, FENCE-CLEAR: no flat in the lava or the fence\n      // GATE-CLEAR (AUDIT FOREST1 F5): the day's Oblivion Gate keeps its clearing of nature as it keeps it of World of",
-    "new": "      // GATE-CLEAR (AUDIT FOREST1 F5): the day's Oblivion Gate keeps its clearing of nature as it keeps it of World of",
+    "old": "      if (fire?.(f.x, f.z)) continue;   // No flat in the lava or the fence\n      // The day's Oblivion Gate keeps its clearing of nature as it keeps it of World of",
+    "new": "      // The day's Oblivion Gate keeps its clearing of nature as it keeps it of World of",
     "tests": [
       "test/world/ghostfence.test.js"
     ]

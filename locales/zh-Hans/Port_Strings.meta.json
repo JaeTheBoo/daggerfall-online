@@ -949,16 +949,6 @@
   "tr": "a011af50fdea",
   "by": "claude-in-session"
  },
- "credits.mudex.terms": {
-  "en": "e2ad3a44cdad",
-  "tr": "aa691e617a1e",
-  "by": "claude-in-session"
- },
- "credits.mudex.what": {
-  "en": "dab7ae5a1402",
-  "tr": "7c78d13f17f5",
-  "by": "claude-in-session"
- },
  "decor.bar.keys.nudge": {
   "en": "7846d6e7802c",
   "tr": "0c778d47f612",
@@ -1932,6 +1922,36 @@
  "home.mute.undone": {
   "en": "5b03bedff4c8",
   "tr": "7fd1318b6ffa",
+  "by": "claude-in-session"
+ },
+ "home.packGone": {
+  "en": "d40445873930",
+  "tr": "01d7b777ffc4",
+  "by": "claude-in-session"
+ },
+ "home.packGone.line": {
+  "en": "17041f26b24f",
+  "tr": "62b89f292fbd",
+  "by": "claude-in-session"
+ },
+ "home.packGone.note": {
+  "en": "6db99f5ec317",
+  "tr": "2aaad9a718cd",
+  "by": "claude-in-session"
+ },
+ "home.packSold.line": {
+  "en": "14feeb7a5c6b",
+  "tr": "dff69b6452a2",
+  "by": "claude-in-session"
+ },
+ "home.packSold.note": {
+  "en": "89b22b02a788",
+  "tr": "2e1964fd5f5d",
+  "by": "claude-in-session"
+ },
+ "home.packSold.town": {
+  "en": "6fcfff19a4f6",
+  "tr": "b6b9b4853172",
   "by": "claude-in-session"
  },
  "input.action.pvpFlag": {
@@ -3570,8 +3590,8 @@
   "by": "claude-in-session"
  },
  "mods.meanerMonsters.Enabled.description": {
-  "en": "0d3ed4997fe8",
-  "tr": "a44af6a05c4c",
+  "en": "35bdbe812fb9",
+  "tr": "5319aaa7a2ac",
   "by": "claude-in-session"
  },
  "naval.fleet.openSeaAway": {
@@ -5235,8 +5255,8 @@
   "by": "claude-in-session"
  },
  "settings.pack.none": {
-  "en": "3b1af7494957",
-  "tr": "87e594e4bc4b",
+  "en": "8ecf698e22bf",
+  "tr": "c8b07f55f3bd",
   "by": "claude-in-session"
  },
  "settings.pack.remove": {
@@ -6150,8 +6170,8 @@
   "by": "claude-in-session"
  },
  "travel.nav.gatesShut": {
-  "en": "fd358facc6db",
-  "tr": "f92606747ca7",
+  "en": "17f9bab0aa7c",
+  "tr": "ffbc19abd410",
   "by": "claude-in-session"
  },
  "travelView.planning": {

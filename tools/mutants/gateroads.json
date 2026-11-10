@@ -236,7 +236,7 @@
   {
     "name": "GATE-ROADS-the-gates-never-handed",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    if (locationRect) locationRect.gateRoads = townGateRoads(groundLocation, maps, blocks);   // GATE-ROADS: its gates for the kernel to lay their roads (world/townGates.js)\n",
+    "old": "    if (locationRect) locationRect.gateRoads = townGateRoads(groundLocation, maps, blocks);   // Its gates for the kernel to lay their roads (world/townGates.js)\n",
     "new": "",
     "tests": [
       "test/world/gateroads.test.js"

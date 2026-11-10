@@ -1,22 +1,25 @@
-// RR2 - Roleplay & Realism 1.8 (Hazelnut): the NPC sprite variants
+// Roleplay & Realism 1.8 (Hazelnut): the NPC sprite variants
 // (RoleplayRealism.cs:775-1077), EnhancedRiding.cs and
 // GuildServiceTrainingRR.cs - each law against the C#, each behind the
 // mod's own switch, and the seam it hangs on in the port.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setModSetting, _resetModSettings, MOD_SETTINGS } from '../../src/systems/modSettings.js';
 import {
   RR_RIDING, rrRidingOn, rrRidingSetting, rrCanRunRiding, rrRidingInputLimits, rrTerrainAngle, rrTerrainFollow, rrRidingYAdj,
   rrRidingNeckBand, rrChargeDamage, rrTrampleOutcome, RR_WEEK_BUTTON, RR_INTENSIVE_DAYS, RR_INTENSIVE_SKILL_POINTS, rrRefinedTrainingOn,
-  rrTrainingCost, rrIntensiveCost, rrIntensiveOffered, RR_TRAINING_LINES,
+  rrTrainingCost, rrIntensiveCost, rrIntensiveOffered, RR_TRAINING_LINES, RR_MOD,
 } from '../../src/systems/roleplayRealism/rrRealism.js';
 import {
-  RR_NPC_XML_SCALE, RR_NPC_ARCHIVE, RR_NPC_RECORDS, RR_BUTTON_RECORDS, rrArtUrl, rrRecord182_0, rrShopTavernRecord, rrResidentGender,
-  rrClimateRace, rrResidentVariant, rrVariantPerson, installRoleplayRealismArt, _resetRoleplayRealismArt,
+  RR_NPC_XML_SCALE, RR_KEEPER_OF, RR_NPC_ARCHIVE, RR_NPC_RECORDS, RR_BUTTON_RECORDS, rrRecord182_0, rrShopTavernRecord, rrResidentGender,
+  rrClimateRace, rrResidentVariant, rrVariantPerson, installRoleplayRealismArt, _resetRoleplayRealismArt, RR_DERIVED,
 } from '../../src/systems/roleplayRealism/rrVariants.js';
+import { rrWeekButtonPicture } from '../../src/systems/roleplayRealism/rrKeeperArt.js';   // Our own week button
+import { rrKeeperPicture, RR_KEEPER_SIZE, RR_KEEPERS, composeKeeper } from '../../src/systems/roleplayRealism/rrKeepers.js';   // Our keepers, the player's own people
+import { createClassicPictures } from '../../src/formats/classicPictures.js';
 import { installRoleplayRealism, setRrHostSeams, rrHostSeams } from '../../src/systems/roleplayRealism/rrInstall.js';
 import { PERSON_TEXTURES, PERSON_FACE_RECORDS, PERSON_IDLE_RECORD, NUM_PERSON_FACE_VARIANTS, MobilePerson } from '../../src/characters/mobile/mobilePerson.js';
 import { CLIMATES } from '../../src/formats/mapsFile.js';
@@ -39,44 +42,100 @@ import { SKILLS, SKILL_NAMES, permanentSkillValue } from '../../src/systems/skil
 import { TRAINING_SKILLS, trainingPrice, trainingMax } from '../../src/systems/guild/guildServices.js';
 import { NOT_ENOUGH_GOLD_ID } from '../../src/systems/guild/guildServiceActions.js';
 import { handToHandMinDamage, handToHandMaxDamage } from '../../src/combat/formulas.js';
+import { TextureFile } from '../../src/formats/textureFile.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
+const ARENA2 = process.env.ARENA2_PATH && existsSync(join(process.env.ARENA2_PATH, 'TEXTURE.197')) ? process.env.ARENA2_PATH : null;
 const V = 'roleplay-realism';
 const on = (key, v = true) => setModSetting(V, key, v);
-// MO1: every vendored mod's Enabled defaults TRUE, so "off" is said, not assumed
+// Every vendored mod's Enabled defaults TRUE, so "off" is said, not assumed
 const reset = () => { _resetModSettings(); _resetFlatFaceOverrides(); };
 const off = () => { reset(); on('Enabled', false); };
 
 installRoleplayRealism();
 
 // ---- the record --------------------------------------------------------------
-test('RR2 the record: the seven XML scales verbatim, the 24 sprites the manifest names under public/art, the eleven switches', () => {
-  for (const r of RR_NPC_RECORDS) {
-    const xml = rd(`vendor/roleplay-realism/Textures/${RR_NPC_ARCHIVE}_${r}-0.xml`);
-    const sx = Number(/<scaleX>([\d.]+)<\/scaleX>/.exec(xml)[1]), sy = Number(/<scaleY>([\d.]+)<\/scaleY>/.exec(xml)[1]);
-    assert.deepEqual(RR_NPC_XML_SCALE[r], [sx, sy], `197_${r}-0.xml`);
+test('RR2 the record: our seven keeper scales (OWN-WORK3: a variant keeper stands as big as the classic keeper it replaces), the 24 pictures the release drew - each our own (OWN-WORK4), a spec rebuilt from ARENA2 (NO-BETHESDA2) or not carried, never two - the eleven switches', () => {
+  assert.deepEqual({ ...RR_NPC_XML_SCALE }, { 0: [1.205, 0.987], 1: [1.516, 0.95], 2: [1.205, 0.938], 3: [1.237, 1.333], 4: [0.762, 1.036], 5: [1.471, 1.106], 6: [3.09, 0.729] });
+  assert.deepEqual({ ...RR_KEEPER_OF }, { 0: 0, 1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 2 }, '182_0 for the shop keeper\'s four, 182_1 the tavern keeper\'s two, 182_2 for one');
+  if (ARENA2) {
+    // the rule, read off the player's own TEXTURE.182 and TEXTURE.197: the keeper's size with its record scale over the 197 record's
+    const tf = (a) => { const t = new TextureFile(); t.load(new Uint8Array(readFileSync(join(ARENA2, `TEXTURE.${a}`))), `TEXTURE.${a}`); return t; };
+    const t182 = tf(182), t197 = tf(197), r3 = (x) => Math.round(x * 1000) / 1000;
+    for (const r of RR_NPC_RECORDS) {
+      const k = t182.getSize(RR_KEEPER_OF[r]), f = (256 + t182.getScale(RR_KEEPER_OF[r]).width) / 256, v = t197.getSize(r);
+      assert.deepEqual(RR_NPC_XML_SCALE[r], [r3((k.width * f) / v.width), r3((k.height * f) / v.height)], `197_${r}-0`);
+    }
   }
-  const manifest = JSON.parse(rd('vendor/roleplay-realism/roleplay-realism.dfmod.json'));
-  const named = new Set(manifest.Files.filter((f) => f.endsWith('.png')).map((f) => f.split('/').pop()));
-  const shipped = readdirSync(join(ROOT, 'public/art/roleplay-realism')).filter((f) => f.endsWith('.png')).sort();
-  assert.equal(shipped.length, 24, '7 sprites + 17 buttons');
-  for (const f of shipped) assert.ok(named.has(f), `${f} is the mod's own`);
-  assert.deepEqual(RR_BUTTON_RECORDS, Array.from({ length: 17 }, (_, i) => 21 + i));
-  assert.ok(!existsSync(join(ROOT, 'vendor/roleplay-realism/Textures/197_0-0.png')), 'one copy: the served one');
-  assert.equal(rrArtUrl('197_3-0', 'http://h/x/'), 'http://h/x/art/roleplay-realism/197_3-0.png');
+  // The release's listing left with its folder - its GUID and version, and its 24 pictures, as literals
+  assert.deepEqual([RR_MOD.guid, RR_MOD.version], ['d828b782-46e9-40e7-8ae6-19cde308032e', '1.8']);
+  const ours = Object.keys(RR_KEEPER_SIZE).map((r) => `197_${r}-0.png`);
+  const rebuilt = Object.keys(RR_DERIVED).map((n) => `${n}.png`);
+  // the release's 24: 7 keepers and 17 relabelled buttons. A spec WITH edits carried the authors' paint (the coordinator,
+  // OWN-WORK4), so 197_5-0 is ours too; of the buttons the week button alone is asked for, and it is ours
+  assert.deepEqual(ours, ['197_0-0.png', '197_1-0.png', '197_2-0.png', '197_3-0.png', '197_5-0.png', '197_6-0.png'], 'our own six keepers');
+  assert.deepEqual(rebuilt, ['197_4-0.png'], 'Daggerfall\'s own record alone, no edits');
+  assert.ok(Object.values(RR_DERIVED).every((spec) => !spec.edits), 'no spec carries another hand\'s pixels');
+  assert.deepEqual([...ours, ...rebuilt].sort(), RR_NPC_RECORDS.map((r) => `197_${r}-0.png`).sort(), '7 keepers, every one somewhere');
+  assert.deepEqual(RR_BUTTON_RECORDS, [21], 'the week button (RR_WEEK_BUTTON); 22-37 are asked for by nothing and are not carried');
+  assert.deepEqual([rrWeekButtonPicture().width, rrWeekButtonPicture().height], [32, 16], 'a classic button\'s size');
+  assert.deepEqual([existsSync(join(ROOT, 'vendor/roleplay-realism')), existsSync(join(ROOT, 'public/art/roleplay-realism'))], [false, false], 'OWN-WORK4: the release\'s folders are retired');
   const keys = MOD_SETTINGS[V].keys;
   for (const k of ['variantNpcs', 'variantResidents', 'EnhancedRiding.enhancedRiding', 'EnhancedRiding.RealisticMovement', 'EnhancedRiding.followTerrainEnabled',
     'EnhancedRiding.followTerrainSoftenFactor', 'EnhancedRiding.GallopingInTowns', 'EnhancedRiding.TrampleCivilians', 'RefinedTraining.refinedTraining',
     'RefinedTraining.variableTrainingPrice', 'RefinedTraining.intensiveTraining']) assert.ok(keys[k], k);
   assert.equal(RR_RIDING.lookPitchRatio, 2.6); assert.equal(RR_RIDING.samples, 16); assert.equal(RR_RIDING.pitchMaxOffset, 18);
   assert.equal(RR_RIDING.chargeKnockback, 100); assert.equal(RR_RIDING.chargeFatigueMultiplier, 15);
-  // the csv's training lines
-  const csv = rd('vendor/roleplay-realism/RoleplayRealismModData.csv');
-  for (const [k, v] of Object.entries(RR_TRAINING_LINES)) assert.ok(csv.includes(`${k},"${v}"`), k);
+  // The training lines are ours
+  assert.deepEqual({ ...RR_TRAINING_LINES }, {
+    trainingSkill1: 'One session of {0} costs %a gold.', trainingSkill2: 'Or train hard for five days, a session each day,',
+    trainingSkill3: 'for {0} gold in all.', trainingSkill4: 'Shall we work on your {0}?',
+    trainingSkillIntense1: 'Four hard days of drills have sharpened your', trainingSkillIntense2: '{0} skill a great deal.',
+    trainingSkillIntense3: 'Now for the fifth and last session.',
+  });
 });
 
 // ---- the shop and tavern keeper (:775-849) -----------------------------------------
+test('OWN-WORK4 AUDIT the keepers\' rule: a body on the floor and centred, its own head cleared, a piece laid by its corner, a cloth moved to another ramp (darker by its steps) inside its rect alone - in the palette\'s indices (mutants: the feet off the floor; the head kept; the piece misplaced; the swap past its rect; the ramp\'s shade lost)', () => {
+  // made-up records: a 4 x 6 body of ramp 7 (shade 2) with a head of ramp 2 on its top two rows, and a 2 x 2 head of ramp 3
+  const body = { width: 4, height: 6, data: Uint8Array.from({ length: 24 }, (_, p) => (p < 8 ? 0x22 : 0x72)) };
+  const head = { width: 3, height: 3, data: Uint8Array.from([0, 0, 0, 0, 0x35, 0x36, 0, 0x37, 0x38]) };
+  const read = (a, r) => (a === 1 ? body : head);
+  const spec = { size: [8, 8], body: [1, 0], clear: [[0, 0, 4, 2]], pieces: [{ from: [2, 0], rect: [1, 1, 3, 3], at: [1, 0] }], swaps: [{ from: 0x7, to: 0xb, darker: 3, rect: [0, 3, 4, 6] }] };
+  const { width, height, data } = composeKeeper(spec, read);
+  assert.deepEqual([width, height], [8, 8]);
+  const at = (x, y) => data[y * 8 + x];
+  // the body: centred ((8 - 4) / 2 = 2) and standing on the bottom row (8 - 6 = 2)
+  assert.equal(at(2, 7), 0xb5, 'the cloth under the rect moved to ramp b, three shades darker');
+  assert.equal(at(2, 4), 0x72, 'above the rect the cloth is its own');
+  assert.equal(at(1, 7), 0, 'nothing past the body');
+  assert.deepEqual([at(3, 2), at(4, 2), at(3, 3), at(4, 3)], [0x35, 0x36, 0x37, 0x38], 'the new head laid by its corner');
+  assert.deepEqual([at(2, 2), at(5, 2), at(2, 3), at(5, 3)], [0, 0, 0, 0], 'the body\'s own head cleared');
+  // the darker steps stop at the ramp's darkest shade
+  assert.equal(composeKeeper({ ...spec, swaps: [{ from: 0x7, to: 0xb, darker: 99, rect: [0, 3, 4, 6] }] }, read).data[7 * 8 + 2], 0xbf);
+});
+
+test('OWN-WORK4 AUDIT the keepers (ARENA2): six people of Daggerfall\'s own tavern and shop folk, no two of one body or one head, each at the aspect of the classic keeper it stands in for and Daggerfall\'s own height, drawn opaque or clear', { skip: !ARENA2 && 'ARENA2_PATH not set' }, async () => {
+  const art = createClassicPictures(async (n) => readFileSync(join(ARENA2, n)));
+  const t182 = (() => { const t = new TextureFile(); t.load(new Uint8Array(readFileSync(join(ARENA2, 'TEXTURE.182'))), 'TEXTURE.182'); return t; })();
+  const bodies = Object.values(RR_KEEPERS).map((k) => k.body.join('_')), heads = Object.values(RR_KEEPERS).map((k) => k.pieces[0].from.join('_'));
+  assert.equal(new Set(bodies).size, 6, 'six bodies');
+  assert.equal(new Set(heads).size, 6, 'six heads');
+  assert.ok(heads.every((h) => !bodies.includes(h)), 'no head on its own body, and no keeper\'s head another\'s body');
+  for (const [r, [w, h]] of Object.entries(RR_KEEPER_SIZE)) {
+    const pic = await rrKeeperPicture(Number(r), art);
+    assert.deepEqual([pic.width, pic.height], [w, h], `197_${r}-0`);
+    const k = t182.getSize(RR_KEEPER_OF[r]);
+    assert.ok(Math.abs(w / h - k.width / k.height) < 0.01, `197_${r}-0 at the aspect of 182_${RR_KEEPER_OF[r]} (${w}x${h} for ${k.width}x${k.height})`);
+    assert.ok(h >= t182.getSize(RR_KEEPERS[r].body[1]).height, 'the body at its own height');
+    let solid = 0;
+    for (let i = 3; i < pic.data.length; i += 4) if (pic.data[i] === 255) solid++; else assert.equal(pic.data[i], 0, 'opaque or clear');
+    assert.ok(solid > w * h * 0.15, `197_${r}-0: a whole person drawn`);
+  }
+  assert.equal(await rrKeeperPicture(4, art), null, 'record 4 is Daggerfall\'s own, rebuilt');
+});
+
 test('RR2 the keeper: GetRecord_182_0 by quality, the tavern keeper and the 182_2 arms, only in a shop or a tavern', () => {
   assert.deepEqual([5, 6, 9, 10, 13, 14, 17, 18, 20, 21].map(rrRecord182_0), [-1, 0, 0, 1, 1, 2, 2, 3, 3, -1]);
   const T = BUILDING_TYPES.Tavern, S = BUILDING_TYPES.GeneralStore, H = BUILDING_TYPES.House1;
@@ -140,7 +199,7 @@ test('RR2 the decision per person: the two switches, the face override for the b
   // the interior context asks per person and draws the answer; identity keeps the born flat
   const ic = rd('src/scenes/interiorContext.js');
   assert.match(ic, /const v = opts\.variantPerson\?\.\(pn\) \?\? null;/);
-  // NUDE-FLATS: the answer reaches the draw through drawnFlat (a dressed variant is itself), and a variant always draws
+  // The answer reaches the draw through drawnFlat (a dressed variant is itself), and a variant always draws
   assert.match(ic, /const \[da, dr\] = drawnFlat\(v\?\.textureArchive \?\? pn\.textureArchive, v\?\.textureRecord \?\? pn\.textureRecord\);/);
   assert.match(ic, /const redrawn = v \|\| da !== pn\.textureArchive \|\| dr !== pn\.textureRecord;[^\n]*\n[^\n]*\.\.\.\(redrawn \? \{ drawArchive: da, drawRecord: dr \} : \{\}\)/);
   // AUDIT 68 S21-person-hide-noop: the build's stand and the late one are one stand now - four reads, every one a draw
@@ -156,7 +215,10 @@ test('RR2 the decision per person: the two switches, the face override for the b
 test('RR2 the art on its doors: the XML scale and the 197 sprites under variantNpcs, the seventeen buttons under refinedTraining, once', async () => {
   off(); clearVendorTextures(); _resetRoleplayRealismArt();
   const asked = [];
-  const n = installRoleplayRealismArt({ fetchBytes: async (name) => { asked.push(name); return new Uint8Array(); } });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => { asked.push(String(u)); throw new Error('no fetch'); };
+  const n = installRoleplayRealismArt();
+  globalThis.fetch = realFetch;
   assert.equal(n, 7);
   assert.equal(installRoleplayRealismArt(), 0, 'once');
   assert.equal(hasTextureReplacement(197, 2), false, 'gated: off');
@@ -167,9 +229,10 @@ test('RR2 the art on its doors: the XML scale and the 197 sprites under variantN
   assert.equal(hasTextureReplacement(197, 2), false, 'the module alone gates it');
   on('variantNpcs');
   assert.deepEqual(billboardXmlScale(197, 1), { x: 1.516, y: 0.950 });
-  assert.deepEqual(billboardXmlScale(197, 6), { x: 3, y: 0.8 });
+  assert.deepEqual(billboardXmlScale(197, 6), { x: 3.09, y: 0.729 }, 'OWN-WORK3: our scale, the 182_2 keeper\'s size');
   for (const r of RR_BUTTON_RECORDS) assert.equal(buttonArtRegistered(r), true, `button ${r}`);
   assert.equal(buttonArtRegistered(20), false, 'the classic file ends at 20 and is not touched');
+  assert.equal(buttonArtRegistered(22), false, 'OWN-WORK4: no relabelled classic button is carried');
   assert.equal(asked.length, 0, 'lazy: nothing fetched at install');
   reset(); clearVendorTextures();
   for (const r of RR_BUTTON_RECORDS) registerButtonArt(r, null);
@@ -288,7 +351,7 @@ test('RR2 riding seams: CanRun through the host reads, the axes clamped, the loo
 test('RR2 the trample and the charge on the hosts: the contacts each frame, the walker retired, the watchman minted where they stood, the installs', () => {
   const w = rd('src/scenes/world.js');
   assert.match(w, /if \(rrRidingOn\(\) && player\.riding && player\.isRunning && !rideOnTheRoad\(\)\) rrRidingContacts\(\);/, 'TrampleCivilians && IsRiding && IsRunning, after the rig\'s frame - PIN MOVED (RPT1026-MISC JOURNEY-TRAMPLE): never under a journey');
-  // AUDIT-RR F15: the contacts live in systems/roleplayRealism/rrRidingHost.js now and BOTH outdoor hosts stand one on their own reads
+  // The contacts live in systems/roleplayRealism/rrRidingHost.js now and BOTH outdoor hosts stand one on their own reads
   const rh = rd('src/systems/roleplayRealism/rrRidingHost.js');
   assert.match(rh, /latch\.pickpocketAttempted = true;/, 'PickpocketByPlayerAttempted, the latch (AUDIT-RR2 G24: the pickpocket\'s own)');
   assert.match(rh, /f\.ai\.knockbackSpeed = RR_RIDING\.chargeKnockback; f\.ai\.knockbackDir = \[\.\.\.direction\];/);
@@ -297,7 +360,7 @@ test('RR2 the trample and the charge on the hosts: the contacts each frame, the 
   assert.match(rh, /if \(isGuardRecord\(f\)\) hurtGuard\(f, damage, at\);\s*else damageFoe\(f, damage, at\);/, 'AUDIT-RR F17: DamageHealthFromSource - no knock direction handed to the weapon path');
   assert.match(rh, /const out = rrTrampleOutcome\(\{ isGuard: !!person\.guard, female: person\.gender === GENDERS\.Female \}\);/);
   assert.match(rh, /if \(out\.clip\) playClip\(SOUND\[out\.clip\], ridingVolumeScale\(\)\);/, 'AUDIT-RR F16: RidingVolumeScale');
-  assert.match(rh, /spawnCityGuard\(\[\.\.\.seat\.pos\], person\.facingYaw \?\? yaw\(\), \[\.\.\.at\]\)\)\.then\(\(g\) => \{ if \(g\) \{ g\.livingFrom = from; chargeFoe\(g, fwd\); \} \}\)/, 'SpawnCityGuard + HandleCharge');   // LW-FIX2: the guard marks whom it stands for (the living world's turned watch - LW-FIX5: the struck body's identity, read before the spawn)
+  assert.match(rh, /spawnCityGuard\(\[\.\.\.seat\.pos\], person\.facingYaw \?\? yaw\(\), \[\.\.\.at\]\)\)\.then\(\(g\) => \{ if \(g\) \{ g\.livingFrom = from; chargeFoe\(g, fwd\); \} \}\)/, 'SpawnCityGuard + HandleCharge');   // The guard marks whom it stands for (the living world's turned watch - LW-FIX5: the struck body's identity, read before the spawn)
   assert.match(rh, /if \(out\.remove\) \{ person\.trampled = true; retire\(person\); \}/);
   for (const h of ['world', 'exterior']) {
     const s = rd(`src/scenes/${h}.js`);
@@ -318,7 +381,7 @@ test('RR2 the trample and the charge on the hosts: the contacts each frame, the 
   assert.match(inst, /setCanRunOverride\(\(mode\) => \(rrRidingOn\(\)\s*\? rrCanRunRiding\(\{ mode, riding: !!_host\.riding\?\.\(\), inTown: !!_host\.inTown\?\.\(\), gallopingInTowns: rrRidingSetting\('GallopingInTowns'\) === true \}\)\s*: null\)\);/);
   assert.match(inst, /setAxisLimitsProvider\(\(\) => \(rrRidingOn\(\) && rrRidingSetting\('RealisticMovement'\) === true\s*\? rrRidingInputLimits\(\{ riding: !!_host\.riding\?\.\(\), mode: _host\.transportMode\?\.\(\) \?\? 'Foot' \}\)\s*: null\)\);/);
   assert.match(inst, /installRoleplayRealismArt\(\);/);
-  assert.match(rd('src/systems/transport.js'), /export const canRunUnlessRiding = \(mode\) => \{\n\s*const mods = _canRun\?\.\(mode\) \?\? null;\n\s*return _gallop\?\.\(mode, mods\) \?\? mods \?\? !isRiding\(mode\);/);   // PIN MOVED (STEED1): horse care's word after the mod's
+  assert.match(rd('src/systems/transport.js'), /export const canRunUnlessRiding = \(mode\) => \{\n\s*const mods = _canRun\?\.\(mode\) \?\? null;\n\s*return _gallop\?\.\(mode, mods\) \?\? mods \?\? !isRiding\(mode\);/);
   assert.match(rd('src/player/lookFilter.js'), /Math\.max\(-pitchFloor\(\), Math\.min\(PITCH_LIMIT, cam\.pitch \+ this\.residualPitch\)\)/);
   assert.ok(typeof rrHostSeams().spawnFoe !== 'undefined');
   // the walker leaves the street at once and its slot is free
@@ -394,9 +457,9 @@ test('RR2 refined training flow: the intensive offer, the week button - four day
   const cost = rrTrainingCost(trainingPrice(member, 3), 20, 50, true);
   const iCost = rrIntensiveCost(cost, 3);
   assert.deepEqual(f.top.buttonsMulti, [MB_BUTTONS.Yes, RR_WEEK_BUTTON, MB_BUTTONS.No], 'Yes, "5 Days", No');
-  assert.equal(f.top.rows[0].text, `Training your ${SKILL_NAMES[skill]} skill will cost ${cost} gold for a single session.`);
-  assert.equal(f.top.rows[3].text, `with a training session each day, this will cost ${iCost} gold in total.`);
-  assert.equal(f.top.rows[5].text, `So, would you like to train your ${SKILL_NAMES[skill]} skill with me?`);
+  assert.equal(f.top.rows[0].text, `One session of ${SKILL_NAMES[skill]} costs ${cost} gold.`);
+  assert.equal(f.top.rows[3].text, `for ${iCost} gold in all.`);
+  assert.equal(f.top.rows[5].text, `Shall we work on your ${SKILL_NAMES[skill]}?`);
   assert.equal(f.top.onButton(MB_BUTTONS.No), null, 'No: nothing');
   const next = f.top.onButton(RR_WEEK_BUTTON);
   assert.deepEqual(intensive, [[skill, 4, 4]], 'RaiseTime(SecondsPerDay * 4) and SetPermanentSkillValue(+4) before the fifth session');

@@ -83,8 +83,8 @@
   {
     "name": "FIELD-GUN13-10-the-clone-draws-on-a-sliding-frame",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "      if (gunSliding && !shown()) return;\n",
-    "new": "",
+    "old": "      if (gunSliding && !shown()) return;\n      // Under the free hand's cast the weapon lowers by its guard (a share of its own drawn height)",
+    "new": "      // SPELL-HAND: under the free hand's cast the weapon lowers by its guard (a share of its own drawn height)",
     "tests": [
       "test/systems/thunderlock.test.js",
       "test/systems/ht1_handheldtorches.test.js",

@@ -855,7 +855,8 @@ export class Person extends QuestResource {
     this.isQuestor = dataIn.isQuestor;
     this.isIndividualNPC = dataIn.isIndividualNPC;
     this.isIndividualAtHome = dataIn.isIndividualAtHome;
-    this.displayName = dataIn.displayName;
+    // one named by its faction record takes the record's name now: talk knows the person by it
+    this.displayName = namedByFaction(record) && typeof record.name === 'string' ? record.name : dataIn.displayName;
     this.homePlaceSymbol = symbolFromSaveData(dataIn.homePlaceSymbol);
     this.assignedPlaceSymbol = symbolFromSaveData(dataIn.lastAssignedPlaceSymbol);
     this.assignedToHome = dataIn.assignedToHome;

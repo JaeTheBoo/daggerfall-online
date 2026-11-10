@@ -642,8 +642,8 @@
   {
     "name": "LAYERED-GLOW-mine-kept",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "      evictHeld(renderer, k.replace(':', '_'));   // LAYERED-GLOW: and its weapon's picture\n",
-    "new": "",
+    "old": "      evictHeld(renderer, k.replace(':', '_'));   // And its weapon's picture\n    }",
+    "new": "    }",
     "tests": [
       "test/player/eyeOfTheBeholder/spriteglow.test.js"
     ],
@@ -812,8 +812,8 @@
   {
     "name": "LAYERED-DUAL-rig-pair-lost",
     "file": "src/combat/weapon/weaponRig.js",
-    "old": "    ...layeredPair(),   // LAYERED-DUAL: a pair's two weapons and the hand striking\n",
-    "new": "",
+    "old": "    ...layeredPair(),   // A pair's two weapons and the hand striking\n    ...layeredCast(),   // The cast's element and the spell hand",
+    "new": "    ...layeredCast(),   // The cast's element and the spell hand",
     "tests": [
       "test/player/eyeOfTheBeholder/layered_weapons.test.js"
     ],

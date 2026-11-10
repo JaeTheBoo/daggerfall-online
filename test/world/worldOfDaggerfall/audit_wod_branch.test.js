@@ -678,7 +678,7 @@ test('AUDIT BRANCH (WoD) m2: a rebuild of a pixel that had a site re-reads its g
   h.publish(100, 100, [[10, 5, 10]], { wodSite: { xMin: 1, xMax: 2, yMin: 1, yMax: 2 } });
   h.destroyPixel(100, 100, { collectLoose: false });   // a rebuild's teardown runs clean with nothing to remember
   assert.doesNotMatch(WORLD, /_wodSiteWas/, 'no teardown remembers the site');
-  assert.match(WORLD, /\n    if \(host\.labGrassField\) \{   \/\/ WOD2[^\n]*m2[^\n]*\n      const t = host\.state\.pixelTranslation\(px, py\);\n      host\.labGrassField\.invalidate\(t\[0\], t\[2\], t\[0\] \+ TERRAIN_SIZE, t\[2\] \+ TERRAIN_SIZE\);/, 'and the publish re-reads the grass for it, whatever stood there');
+  assert.match(WORLD, /\n    if \(host\.labGrassField\) \{[^\n]*\n      const t = host\.state\.pixelTranslation\(px, py\);\n      host\.labGrassField\.invalidate\(t\[0\], t\[2\], t\[0\] \+ TERRAIN_SIZE, t\[2\] \+ TERRAIN_SIZE\);/, 'and the publish re-reads the grass for it, whatever stood there');
 });
 
 test('AUDIT BRANCH (WoD) L1-3: the host steps DFU\'s array on every crossing and at every world\'s start, and the Hold does not ride the pool', () => {
@@ -697,7 +697,10 @@ test('AUDIT BRANCH (WoD) n: the numbers the docs state are the numbers the tree 
   assert.equal(xml, 61000862, 'the XML the packs replace');
   assert.match(rd('vendor/world-of-daggerfall/README.md'), /They are 61\.0 MB of XML/);
   assert.match(rd('src/world/worldOfDaggerfall/wodLocationPack.js'), /61\.0 MB/);
-  assert.doesNotMatch(rd('src/ui/credits.js'), /stood at 227,938 places/, 'the lists NAME 227,938 places; one site stands to a pixel');
+  const dirs = readdirSync(join(ROOT, 'vendor'), { withFileTypes: true }).filter((d) => d.isDirectory()).length;
+  const reg = rd('bible/01-Overview/Mod-Registry.md');
+  const open = reg.split('\n').filter((l) => /^\| `[^`]+` \|/.test(l) && /RECORD OPEN/.test(l)).length;
+  assert.match(reg, new RegExp(`\`vendor/\` holds ${dirs} directories and ${open} of their READMEs`), `the registry counts ${dirs} and ${open}`);
   assert.match(rd('src/world/worldOfDaggerfall/wodLocationLoader.js'), /Four pieces, each pure:/);
 });
 

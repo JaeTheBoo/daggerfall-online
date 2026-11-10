@@ -1,9 +1,8 @@
 // SURV2 - THE SURVIVAL ITEMS: the templates, the minting, the shops'
 // provisions, the starting kit, the use handlers and the mod's own
-// icons. After Climates & Calories' ItemTemplates.json (vendored at
-// vendor/climates-calories/, indices 530-540 verbatim in name and
-// texture, the prices retuned where the mod's were typos) plus the
-// port's own campfire at 541 (Mac: "a new campfire item players can
+// icons. The rows began as Climates & Calories 1.7.1's (indices 530-540)
+// and are our own since OWN-WORK3, by the rules over SURVIVAL_TEMPLATES;
+// 541 is the port's own campfire (Mac: "a new campfire item players can
 // buy and place").
 //
 // WHAT AN ITEM CARRIES. A food carries `foodStage` (food.js) and, once
@@ -21,7 +20,6 @@ import {
   setItemFields,
   ITEM_TEMPLATES,
 } from '../item/itemTemplates.js';
-import { addVendorTextures, vendorTextureCount } from '../textureReplacement.js';
 import { DYE_COLORS } from '../../characters/dyes.js'; // AUDIT C&C I7: the start's clothes, in CreateMensClothing's default dye
 const dice100 = (chance, roll01) => Math.floor(roll01 * 100) < chance; // Dice100's line; no combat import (the formulas -> equip cycle)
 import {
@@ -58,15 +56,29 @@ export const CAMPING_USES = 50;
 /** ENDLESS PROVISIONS: a full meal's worth of satiety - the Off meal gives back satiety / this of the stamina pool. */
 export const OFF_MEAL_FULL_MINUTES = 960;
 
-/** The rows, registered at import (so any mint that names an index
- *  finds it). Columns are DFU's ItemTemplates.txt's. */
+/** OWN-WORK3 (2026-10-31): THE FOOD PRICE RULE. Two gold an hour of the meal's worth (FOOD satiety), four for meat (it
+ *  is hunted), half again for food that never spoils (the drying); rounded, at least one. */
+const MEAT = new Set([TEMPLATE.RawMeat, TEMPLATE.Meat]);
+export const foodPrice = (t) =>
+  Math.max(1, Math.round((FOOD[t].satiety / 60) * (MEAT.has(t) ? 4 : 2) * (FOOD[t].keeps == null ? 1.5 : 1)));
+/** The Campfire's price (REST2), and the gold a night of it is worth, which prices the tent. */
+const CAMPFIRE_PRICE = 40;
+/** The classic Decanter, the old table's dearest vessel for drink: the Waterskin's price. */
+const DECANTER = ITEM_TEMPLATES[84];
+
+/** The rows, registered at import (so any mint that names an index finds it). Columns are DFU's ItemTemplates.txt's.
+ *  OWN-WORK3: our own rules. A NAME is the plain word for the thing. A WEIGHT is one in life, to the nearest of 0.1,
+ *  0.25, 0.5, then half kilos. A PRICE is foodPrice's, or the gear's own reason beside it. CONDITION is a food's keeping
+ *  (FOOD keeps), a tent's or a Campfire's nights; the rations, the skin and the skillet keep the count saves hold.
+ *  RARITY 1: nothing rolls these by rarity. The indices and the pictures are facts saves and the art hold. */
 export const SURVIVAL_TEMPLATES = Object.freeze([
+  // a canvas tent, its poles and a bedroll: five kilos; a fifth of a Campfire's night a night, for its fifty
   {
     index: TEMPLATE.CampingEquipment,
     name: 'Camping Equipment',
     baseWeight: 5.0,
     hitPoints: CAMPING_USES,
-    basePrice: 150,
+    basePrice: Math.round((CAMPING_USES * CAMPFIRE_PRICE) / CAMPFIRE_USES / 5),
     rarity: 1,
     worldTextureArchive: 204,
     worldTextureRecord: 8,
@@ -74,57 +86,55 @@ export const SURVIVAL_TEMPLATES = Object.freeze([
   {
     index: TEMPLATE.Rations,
     name: 'Rations',
-    baseWeight: 1.0,
+    baseWeight: 0.5,
     hitPoints: 10,
-    basePrice: 20,
+    basePrice: foodPrice(TEMPLATE.Rations),
     rarity: 1,
     worldTextureArchive: 205,
     worldTextureRecord: 17,
     stackable: true,
-  },
+  }, // a meal of hard bread, cheese and dried meat
   {
     index: TEMPLATE.Apple,
     name: 'Apple',
-    baseWeight: 0.1,
-    hitPoints: 90,
-    basePrice: 1,
-    rarity: 3,
+    baseWeight: 0.25,
+    hitPoints: FOOD[TEMPLATE.Apple].keeps,
+    basePrice: foodPrice(TEMPLATE.Apple),
+    rarity: 1,
     worldTextureArchive: 213,
     worldTextureRecord: 1,
-  },
+  }, // a fruit is a fifth of a kilo
   {
     index: TEMPLATE.Orange,
     name: 'Orange',
-    baseWeight: 0.1,
-    hitPoints: 90,
-    basePrice: 2,
-    rarity: 3,
+    baseWeight: 0.25,
+    hitPoints: FOOD[TEMPLATE.Orange].keeps,
+    basePrice: foodPrice(TEMPLATE.Orange),
+    rarity: 1,
     worldTextureArchive: 213,
     worldTextureRecord: 0,
   },
   {
     index: TEMPLATE.Bread,
     name: 'Bread',
-    baseWeight: 1.5,
-    hitPoints: 95,
-    basePrice: 5,
-    rarity: 3,
+    baseWeight: 0.5,
+    hitPoints: FOOD[TEMPLATE.Bread].keeps,
+    basePrice: foodPrice(TEMPLATE.Bread),
+    rarity: 1,
     worldTextureArchive: 211,
     worldTextureRecord: 31,
-  },
+  }, // a loaf
   // CRAFT-PAYS (2026-10-21, the Discord's #feature-feedback: "Food is too heavy. Especially meat... meat should reduce in
-  // weight once cooked becasue most of that weight will be water"; bible/06-Systems/Professions-Arc.md section 48): the
-  // mod's raw meat and raw fish weighed two kilos a piece and kept it all through the fire. A cut is a kilo, and cooked it
-  // is half that - the water gone - so a cooked Meat weighs a quarter of what it did and a Cooked Fish a third (AUDIT
-  // CRAFT-WRITS T7: "a quarter" was the Meat's alone). The dishes stand on these rows
-  // (professions/profTemplates.js DISH_TEMPLATE_ROWS) and lighten with them; Bread and Rations are the mod's.
+  // weight once cooked becasue most of that weight will be water"; bible/06-Systems/Professions-Arc.md section 48): a cut
+  // is a kilo, and cooked it is half that, the water gone. The dishes stand on these rows
+  // (professions/profTemplates.js DISH_TEMPLATE_ROWS) and move with them.
   {
     index: TEMPLATE.RawFish,
     name: 'Raw Fish',
     baseWeight: 1.0,
-    hitPoints: 50,
-    basePrice: 4,
-    rarity: 20,
+    hitPoints: FOOD[TEMPLATE.RawFish].keeps,
+    basePrice: foodPrice(TEMPLATE.RawFish),
+    rarity: 1,
     worldTextureArchive: 211,
     worldTextureRecord: 9,
   },
@@ -132,9 +142,9 @@ export const SURVIVAL_TEMPLATES = Object.freeze([
     index: TEMPLATE.CookedFish,
     name: 'Cooked Fish',
     baseWeight: 0.5,
-    hitPoints: 80,
-    basePrice: 6,
-    rarity: 10,
+    hitPoints: FOOD[TEMPLATE.CookedFish].keeps,
+    basePrice: foodPrice(TEMPLATE.CookedFish),
+    rarity: 1,
     worldTextureArchive: 211,
     worldTextureRecord: 10,
   },
@@ -142,9 +152,9 @@ export const SURVIVAL_TEMPLATES = Object.freeze([
     index: TEMPLATE.Meat,
     name: 'Meat',
     baseWeight: 0.5,
-    hitPoints: 90,
-    basePrice: 15,
-    rarity: 20,
+    hitPoints: FOOD[TEMPLATE.Meat].keeps,
+    basePrice: foodPrice(TEMPLATE.Meat),
+    rarity: 1,
     worldTextureArchive: 211,
     worldTextureRecord: 40,
   },
@@ -152,29 +162,31 @@ export const SURVIVAL_TEMPLATES = Object.freeze([
     index: TEMPLATE.RawMeat,
     name: 'Raw Meat',
     baseWeight: 1.0,
-    hitPoints: 60,
-    basePrice: 8,
-    rarity: 40,
+    hitPoints: FOOD[TEMPLATE.RawMeat].keeps,
+    basePrice: foodPrice(TEMPLATE.RawMeat),
+    rarity: 1,
     worldTextureArchive: 538,
     worldTextureRecord: 2,
   },
+  // the skin alone (its water is weighed apart), at the Decanter's price
   {
     index: TEMPLATE.Waterskin,
     name: 'Waterskin',
     baseWeight: 0.5,
     hitPoints: 10,
-    basePrice: 10,
+    basePrice: DECANTER?.basePrice ?? 7,
     rarity: 1,
     worldTextureArchive: 539,
     worldTextureRecord: 0,
   },
+  // an iron pan, two kilos; AUDIT C&C's 60 gold
   {
     index: TEMPLATE.Skillet,
     name: 'Skillet',
-    baseWeight: 5.0,
+    baseWeight: 2.0,
     hitPoints: 100,
     basePrice: 60,
-    rarity: 5,
+    rarity: 1,
     worldTextureArchive: 218,
     worldTextureRecord: 4,
   },
@@ -185,7 +197,7 @@ export const SURVIVAL_TEMPLATES = Object.freeze([
     name: 'Campfire',
     baseWeight: 3.0,
     hitPoints: CAMPFIRE_USES,
-    basePrice: 40,
+    basePrice: CAMPFIRE_PRICE,
     rarity: 1,
     worldTextureArchive: TORCH?.worldTextureArchive ?? 205,
     worldTextureRecord: TORCH?.worldTextureRecord ?? 17,
@@ -193,51 +205,6 @@ export const SURVIVAL_TEMPLATES = Object.freeze([
   },
 ]);
 registerCustomTemplates(SURVIVAL_TEMPLATES);
-
-/** SURV-TENT: the mod's TENT RESKINS, which are a different KIND of
- *  vendored file from the icons (food.js VENDOR_ICON_FILES, the picture
- *  law's own list). The camp stands the mod's own
- *  model (41606, `camp.js` TENT_MODEL) and the mod dresses it by
- *  overriding two records of REAL ARENA2 archives - a 32x32 tan canvas
- *  at 50_7-0 and a 64x8 dark pole at 67_10-0 - the way a texture pack
- *  overrides one. TEXTURE.050 and TEXTURE.067 are real files carrying
- *  dozens of other records, so these register WITHOUT `standIn`: the
- *  pipeline must still load the archive and swap only these two
- *  records. Without them the tent wore whatever the base game put on
- *  that model. */
-export const VENDOR_TENT_FILES = Object.freeze(['50_7-0', '67_10-0']);
-export const vendorIconUrl = (name) =>
-  new URL(`../../../vendor/climates-calories/Textures/${name}.png`, import.meta.url).href;
-let _iconsInstalled = false;
-const vendorEntry = (f, load, standIn) => {
-  const m = /^(\d+)_(\d+)-(\d+)$/.exec(f);
-  return {
-    archive: Number(m[1]),
-    record: Number(m[2]),
-    frame: Number(m[3]),
-    fileName: f,
-    standIn,
-    load: () => load(f),
-  };
-};
-/** Register the mod's own art with the texture pipeline (once; a test
- *  may pass its own fetch). The icons are archives that exist ONLY as
- *  this art (`standIn`); the tent's two are records of real archives. */
-export function installSurvivalIcons({ fetchBytes = null } = {}) {
-  if (_iconsInstalled && vendorTextureCount() > 0) return 0; // once - unless the registry was cleared under it (a test's reset)
-  _iconsInstalled = true;
-  const load =
-    fetchBytes ??
-    (async (name) => {
-      const r = await fetch(vendorIconUrl(name));
-      if (!r.ok) throw new Error(`${name}: ${r.status}`);
-      return new Uint8Array(await r.arrayBuffer());
-    });
-  return addVendorTextures([
-    ...VENDOR_ICON_FILES.map((f) => vendorEntry(f, load, true)),
-    ...VENDOR_TENT_FILES.map((f) => vendorEntry(f, load, false)),
-  ]);
-}
 
 export const isSurvivalItem = (item) =>
   !!item &&

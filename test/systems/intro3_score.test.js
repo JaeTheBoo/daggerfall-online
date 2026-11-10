@@ -11,21 +11,21 @@ import { join } from 'node:path';
 import {
   introThemeSong, introTick, introSeconds, INTRO_SONG, INTRO_SCORE_TPQ, INTRO_SECONDS_PER_TICK, INTRO_LEAD_TICKS,
   INTRO_PROGRAMS, INTRO_CHANNELS, INTRO_LEVEL, INTRO_PRESS, INTRO_TONE, INTRO_SCORE_TABLES, FIRST_BAR, LAST_BAR, CLOUD_BAR, IMPACT_BAR,
-  INTRO_VOICES, INTRO_KIT,
+  INTRO_VOICES, INTRO_KIT, SCORE_CLOUD_TIME, SCORE_IMPACT_TIME,
 } from '../../src/systems/introScore.js';
 import { midiNote } from '../../src/systems/gate/gateScore.js';
 import { songLevel, songPress, songVoices, songKit, songTone } from '../../src/systems/song/songPlayer.js';
-import { CLOUD_REVEAL_TIME, CREST_TIME } from '../../src/ui/intro/introCue.js';   // INTRO4: the 19 s beat is the crest's now
 
 const song = introThemeSong();
 const notes = song.events.filter((e) => e.type === 'noteOn');
 const at = (tick, channel) => notes.filter((e) => e.tick === tick && e.channel === channel);
 const CRASH = 49;
 
-test('INTRO3: the film’s two landmarks are the score’s bar lines, to the millisecond, and the song strikes them', () => {
+test('INTRO3: the transcribed recording’s two landmarks are the score’s bar lines, to the millisecond, and the song strikes them', () => {
   assert.equal(IMPACT_BAR - CLOUD_BAR, 4, 'the cloud break and the logo’s landing are four bars apart, as in the recording');
-  assert.ok(Math.abs(introSeconds(CLOUD_BAR) - CLOUD_REVEAL_TIME) < 0.001, `cloud break at ${introSeconds(CLOUD_BAR)}`);
-  assert.ok(Math.abs(introSeconds(IMPACT_BAR) - CREST_TIME) < 0.001, `impact at ${introSeconds(IMPACT_BAR)}`);
+  assert.equal(SCORE_CLOUD_TIME, 11.712); assert.equal(SCORE_IMPACT_TIME, 230016 / 12000);
+  assert.ok(Math.abs(introSeconds(CLOUD_BAR) - SCORE_CLOUD_TIME) < 0.001, `cloud break at ${introSeconds(CLOUD_BAR)}`);
+  assert.ok(Math.abs(introSeconds(IMPACT_BAR) - SCORE_IMPACT_TIME) < 0.001, `impact at ${introSeconds(IMPACT_BAR)}`);
   assert.equal(INTRO_LEAD_TICKS, 68);
   assert.ok(Math.abs(song.beatsPerMinute - 128.755) < 0.001, `${song.beatsPerMinute} BPM`);
   for (const [bar, root] of [[CLOUD_BAR, 'C3'], [IMPACT_BAR, 'G2']]) {

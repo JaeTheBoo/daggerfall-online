@@ -442,35 +442,5 @@
       "test/systems/quest/qa2_layouts.test.js"
     ],
     "note": "two members seated in one house name it each by their own DFRandom"
-  },
-  {
-    "name": "QA2A-tool-clicks",
-    "file": "tools/templeSummoners.mjs",
-    "old": "        keepOff.every((k) => Math.hypot(c.x - k.x, c.z - k.z) >= SUMMONER_CLEAR_M || Math.abs(c.y - k.y) > 2) &&\n        takesNone(c);",
-    "new": "        keepOff.every((k) => Math.hypot(c.x - k.x, c.z - k.z) >= SUMMONER_CLEAR_M || Math.abs(c.y - k.y) > 2);",
-    "tests": [
-      "test/systems/qa2_summoners.test.js"
-    ],
-    "note": "the summoner at the 1.5 m bound beside the priest again (gated on ARENA2_PATH with ARCH3D)"
-  },
-  {
-    "name": "QA2A-tool-floor",
-    "file": "tools/templeSummoners.mjs",
-    "old": "        Math.abs(c.y - floor) < 0.1 &&\n        rayVerdict(tris, c) === 'ok' &&",
-    "new": "        rayVerdict(tris, c) === 'ok' &&",
-    "tests": [
-      "test/systems/qa2_summoners.test.js"
-    ],
-    "note": "off the priest's floor (gated on ARENA2_PATH with ARCH3D)"
-  },
-  {
-    "name": "QA2A-tool-classic-temples",
-    "file": "tools/templeSummoners.mjs",
-    "old": "    if (/^TEMPAA[A-H]0\\.RMB$/.test(n)) names.push([n, i]);",
-    "new": "    if (/^TEMPAA.0\\.RMB$/.test(n)) names.push([n, i]);",
-    "tests": [
-      "test/systems/qa2_summoners.test.js"
-    ],
-    "note": "TEMPAA00, laid by no town, seeds the Stendarr rows (gated on ARENA2_PATH)"
   }
 ]

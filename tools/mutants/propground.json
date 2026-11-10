@@ -363,8 +363,8 @@
   {
     "name": "PG-a-staticnpc-unlifted",
     "file": "src/scenes/pixelBuild.js",
-    "old": "            y: blockY + npc.y + fabricLift(fabric, b.originX + npc.x, b.originZ + npc.z),   // AUDIT PROP-GROUND: on the street its fabric lays",
-    "new": "            y: blockY + npc.y,   // AUDIT PROP-GROUND: on the street its fabric lays",
+    "old": "            y: blockY + npc.y + fabricLift(fabric, b.originX + npc.x, b.originZ + npc.z),",
+    "new": "            y: blockY + npc.y,",
     "tests": [
       "test/world/urban/propground.test.js"
     ]

@@ -230,7 +230,7 @@
   {
     "name": "AOWR-L1-5-flag-kept-on-interrupt",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    st.shutStop = false;   // AUDIT OW-REVISITED L1-5: a stop in the same frame (a foe, the steering) takes the gates' word with it",
+    "old": "    st.shutStop = false;   // A stop in the same frame (a foe, the steering) takes the gates' word with it",
     "new": "",
     "tests": [
       "test/systems/travel/audit_owrevisited_walk.test.js"
@@ -239,8 +239,8 @@
   {
     "name": "AOWR-L1-5-flag-kept-on-begin",
     "file": "src/systems/travel/travelOptions.js",
-    "old": "    st.shutStop = false;   // AUDIT OW-REVISITED L1-5: a shut gate's word is its own journey's, never the next's\n    startRouteLeg();\n    st.beginTime",
-    "new": "    startRouteLeg();\n    st.beginTime",
+    "old": "    st.shutStop = false;   // A shut gate's word is its own journey's, never the next's\n    startRouteLeg();",
+    "new": "    startRouteLeg();",
     "tests": [
       "test/systems/travel/audit_owrevisited_walk.test.js"
     ]

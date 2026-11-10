@@ -484,8 +484,8 @@
   {
     "name": "WITCH1-AUDIT-sister-commoner",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      pixelNpcs.push({ ...pn, drawArchive, drawRecord, width: size.w, height: size.h, active: true, questBehaviour: null, host: null, witch: flat.witch ?? null, ...(flat.witch ? { _mwLook: null } : {}) });   // WITCH1: a Wyrd Sister marked - and her own picture, never a Morrowind commoner's look (scenes/world.js streetLook)",
-    "new": "      pixelNpcs.push({ ...pn, drawArchive, drawRecord, width: size.w, height: size.h, active: true, questBehaviour: null, host: null, witch: flat.witch ?? null });   // WITCH1: a Wyrd Sister marked - and her own picture, never a Morrowind commoner's look (scenes/world.js streetLook)",
+    "old": "witch: flat.witch ?? null, ...(flat.witch ? { _mwLook: null } : {}) });",
+    "new": "witch: flat.witch ?? null });",
     "tests": [
       "test/world/witch1_decor.test.js"
     ],

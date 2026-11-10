@@ -15,10 +15,10 @@
 //       readback canvases asking for willReadFrequently
 //
 // N6 is the ARENA2 bake's own loader (test/ai/nav/enhancedAI.test.js); N10 is the triage's mutation records
-// (tools/mutants/arena2triage.json). Mutants: tools/mutants/navbake.json (N1, N3) and audit0928_nav.json.
+// (tools/mutants/arena2triage.json). Mutants: tools/mutants/navbake.json and audit0928_nav.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const IDENTITY = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const read = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -220,24 +220,18 @@ test('AUDIT PRE-MERGE 0928 N5: a cache hit with a dead worker does not re-cut a 
 });
 
 // ─── N8 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-test('AUDIT PRE-MERGE 0928 N8: the vendored set answers in import.meta.glob’s own key form - every frame the mod ships, and nothing past its last', async () => {
-  const { inVendoredSet, SPRITE_ARCHIVE, DROPPED_ARCHIVE } = await import('../../../src/systems/handheldTorches.js');
-  // the table as Vite builds it: its keys are the glob's own pattern, spelled from the importing file
-  const glob = /import\.meta\.glob\('([^']*)\/\*\.png'/.exec(read('src/systems/handheldTorches.js'));
-  assert.ok(glob, 'the table is a glob of the vendored folder');
-  const files = readdirSync(new URL('../../../vendor/handheld-torches/Textures/', import.meta.url)).filter((f) => f.endsWith('.png'));
-  const table = Object.fromEntries(files.map((f) => [`${glob[1]}/${f}`, `/assets/${f}`]));
+test('AUDIT PRE-MERGE 0928 N8: the set answers every frame the release drew, and nothing past its last', async () => {
+  // No folder to glob - the set is our recipes and the candles rebuilt from the player's files
+  const { inTorchSet, SPRITE_ARCHIVE, DROPPED_ARCHIVE } = await import('../../../src/systems/handheldTorches.js');
   const admitted = (archive) => {
     const out = [];
-    for (let record = 0; record < 16; record++) for (let frame = 0; frame < 8; frame++) if (inVendoredSet(table, `${archive}_${record}-${frame}.png`)) out.push(`${record}-${frame}`);
+    for (let record = 0; record < 16; record++) for (let frame = 0; frame < 8; frame++) if (inTorchSet(`${archive}_${record}-${frame}.png`)) out.push(`${record}-${frame}`);
     return out;
   };
-  const shipped = (archive) => files.map((f) => new RegExp(`^${archive}_(\\d+-\\d+)\\.png$`).exec(f)?.[1]).filter(Boolean)
-    .sort((p, q) => { const [a, b] = p.split('-').map(Number), [c, d] = q.split('-').map(Number); return a - c || b - d; });
-  assert.deepEqual(admitted(SPRITE_ARCHIVE), shipped(SPRITE_ARCHIVE), 'the hand’s sprite: exactly the frames on disk');
-  assert.deepEqual(admitted(SPRITE_ARCHIVE), ['0-0', '0-1', '0-2', '0-3', '1-0', '1-1', '1-2', '1-3']);
-  assert.deepEqual(admitted(DROPPED_ARCHIVE), shipped(DROPPED_ARCHIVE), 'the dropped flats: exactly the frames on disk');
-  assert.equal(inVendoredSet(null, `${SPRITE_ARCHIVE}_0-9.png`), true, 'no table (node): the loaders fetch as before');
+  assert.deepEqual(admitted(SPRITE_ARCHIVE), ['0-0', '0-1', '0-2', '0-3', '1-0', '1-1', '1-2', '1-3'], 'the hand\u2019s sprite: our four torch frames and four lantern frames');
+  const rebuilt = Object.keys(JSON.parse(read('src/systems/handheldTorchesDerived.json'))).map((n) => new RegExp(`^${DROPPED_ARCHIVE}_(\\d+-\\d+)$`).exec(n)?.[1]).filter(Boolean);
+  assert.deepEqual(rebuilt, ['1-0', '1-1', '1-2', '1-3', '1-4', '2-0', '2-1', '2-2', '2-3', '2-4'], 'the lit candles; the doused two are ours (TORCH_OVER)');
+  assert.deepEqual(admitted(DROPPED_ARCHIVE), ['0-0', '0-1', '0-2', '0-3', '1-0', '1-1', '1-2', '1-3', '1-4', '2-0', '2-1', '2-2', '2-3', '2-4', '10-0', '11-0', '12-0'], 'the dropped flats: ours, ours over the candle and the specs, nothing past the last');
 });
 
 /** A GL-logging renderer (glstate.test.js's rig). */

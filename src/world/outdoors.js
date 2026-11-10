@@ -6,7 +6,7 @@
 // (the mod's skybox in place of the port's dome while the outdoors are
 // enhanced) - and a player reading either could not see the other's
 // hand in what they were looking at. One row now, wearing Enhanced and
-// Mod Authored, a THREE-WAY CHOICE: Daggerfall's outdoors, the enhanced
+// Expanded, a THREE-WAY CHOICE: Daggerfall's outdoors, the enhanced
 // outdoors under the port's own sky, or under Dynamic Skies' sky.
 //
 // The host's composition is unchanged and stays where it is

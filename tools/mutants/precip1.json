@@ -555,8 +555,8 @@
   {
     "name": "PRECIP4-the-twin-unloaded",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    const ownSet = loadGroundSet(groundArchive, pipeline, snowCover?.winterOf(climate) ?? null);   // PRECIP4: on the snow lane its twin, its winter in it",
-    "new": "    const ownSet = loadGroundSet(groundArchive, pipeline, null);   // PRECIP4: on the snow lane its twin, its winter in it",
+    "old": "const ownSet = loadGroundSet(groundArchive, pipeline, snowCover?.winterOf(climate) ?? null);",
+    "new": "const ownSet = loadGroundSet(groundArchive, pipeline, null);",
     "tests": [
       "test/render/precip4_snowground.test.js"
     ]

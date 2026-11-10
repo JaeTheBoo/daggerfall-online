@@ -1,12 +1,11 @@
-// WINDFALL1 (2026-10-08, Mac: "These should be on by default and integrate into our enhanced environments
-// seamlessly") - WINDFALL IN A HOST: the one runtime both exterior hosts (scenes/world.js, scenes/exterior.js) build -
+// WINDFALL IN A HOST: the one runtime both exterior hosts (scenes/world.js, scenes/exterior.js) build -
 // WindMod's model (systems/windfall.js), its presentation (systems/windfallEffects.js) on three sources of the port's
 // bus, its particles (render/windfallParticles.js), the floating origin's anchor for its sway (render/windfallSway.js),
 // its save record and its console command. A host calls `frame` once a frame, outdoors and in (WindMod.Update runs
 // wherever the player is: indoors its gust eases out and its sources fade), hands `law` to the renderer's
 // setFlatWind beside WIND3's wind, and draws the particles once the opaque world stands.
 //
-// THE FOUR HOSTS RULE (bible/Home.md): world.js and exterior.js build it; worldModes.js (the interiors) and
+// THE FOUR HOSTS RULE: world.js and exterior.js build it; worldModes.js (the interiors) and
 // dungeonContext.js (the dungeons) do not - indoors and underground the host's own frame calls `frame` with
 // `outside: false`, which is all the mod does there (WindEnvironmentEffects: the sources fade, the particles stop).
 
@@ -38,18 +37,10 @@ const MODE_OF = Object.freeze({
   storm: DEBUG_MODE.storm,
 });
 
-// The mod's three pictures (vendor/windfall/Textures/), served - Vite's compile-time glob, none in node.
-const IN_BROWSER = typeof window !== 'undefined';
-const PICTURE_URLS = IN_BROWSER
-  ? import.meta.glob('../../vendor/windfall/Textures/*.png', { eager: true, query: '?url', import: 'default' })
-  : {};
+// The three pictures are our own, painted on the first outdoor frame (systems/windfall/windfallPictures.js).
 async function defaultPicture(name) {
-  const url = PICTURE_URLS[`../../vendor/windfall/Textures/${name}.png`];
-  if (!url) return null;
-  const r = await fetch(url);
-  if (!r.ok) return null;
-  const { decodePng } = await import('../systems/textureReplacement.js');
-  return decodePng(new Uint8Array(await r.arrayBuffer()));
+  const { paintWindfallPicture } = await import('../systems/windfall/windfallPictures.js');
+  return paintWindfallPicture(name);
 }
 
 /**
@@ -119,24 +110,24 @@ export function createWindfallHost({
 
   /** ExecuteDebugCommand. */
   function command(args) {
-    if (!enhanced) return 'Windfall runtime is unavailable.';
+    if (!enhanced) return 'Windfall is not running.';
     if (!args || args.length !== 1) return `Usage: ${WINDFALL_COMMAND.usage}`;
     const a = String(args[0]).toLowerCase();
     if (a in MODE_OF) {
       model.setDebugMode(MODE_OF[a]);
-      return `Wind test mode set to ${a}. DFU weather itself was not changed.`;
+      return `Wind test mode: ${a}. The weather is unchanged.`;
     }
     if (a === 'gust') {
-      if (!last?.outside) return 'Go outside before triggering a wind gust.';
+      if (!last?.outside) return 'A gust needs you outdoors.';
       const g = model.triggerGust();
       for (const e of model.takeEvents()) effects.playWindEvent(e.peak, e.windy, e.storm);
-      return `Triggered a ${g.peak.toFixed(2)}-peak ${g.normal ? 'normal-day breeze' : 'gust'} for ${g.duration.toFixed(1)} seconds.`;
+      return `A ${g.normal ? 'breeze' : 'gust'} of peak ${g.peak.toFixed(2)} blows for ${g.duration.toFixed(1)} s.`;
     }
     if (a === 'bright') return effects.triggerBrightWindTest();
     if (a === 'ruffle') return effects.triggerRuffleTest();
     if (a === 'leaves') {
-      if (!last?.outside) return 'Go outside before testing wind leaves.';
-      if (!particles) return 'Leaf renderer is unavailable; check Player.log for missing particle assets.';
+      if (!last?.outside) return 'Leaves need you outdoors.';
+      if (!particles) return 'Leaves cannot be drawn here.';
       return effects.triggerLeafTest(last.center, last.wf.direction);
     }
     if (a === 'status') return windfallStatusText(model.status());

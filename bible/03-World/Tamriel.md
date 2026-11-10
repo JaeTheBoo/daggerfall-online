@@ -15,7 +15,8 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   own TMAP00I0.IMG (the race screen's painting) and TAMRIEL2.IMG (its picker): the picker's masks are the eight
   homelands, and the Imperial Province is what the masks and the painting's coast line enclose. The Bay's place on the
   picture is found, not authored. Nothing of either file ships. `?tamrieltrace=off` keeps the authored shape
-  (`src/world/tamriel/tamrielGeography.js`), offline only; online the land is the room's.
+  (`src/world/tamriel/tamrielGeography.js`), offline only; online the land is the room's. Each boot names the trace it
+  kept or took the latest (`src/world/tamriel/tamrielBootCache.js` `markLatest`), the one the intro film's map draws.
 - **The land law** (`src/world/tamriel/tamrielLand.js` `landLaw`). One smooth law answers land, sea and province for
   every point past the Bay: marching-squares outlines over the picture's pixel centres, cut by Chaikin's rule, signed
   distances read by Catmull-Rom, so coasts and borders are smooth lines, and every map line is its edge

@@ -11,7 +11,7 @@
   {
     "name": "GATE-CLEAR-a-flat-in-the-clearing-still-stands",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        if (pointNearGate(gateClear, px, py, f.base[0], f.base[2], WOD_FLAT_GATE_CLEAR_M)) { gateLedger.refused = true; _wodOffGate++; continue; }   // GATE-CLEAR: and one in the gate's clearing",
+    "old": "        if (pointNearGate(gateClear, px, py, f.base[0], f.base[2], WOD_FLAT_GATE_CLEAR_M)) { gateLedger.refused = true; _wodOffGate++; continue; }   // And one in the gate's clearing",
     "new": "        // gone   // GATE-CLEAR: and one in the gate's clearing",
     "tests": [
       "test/world/gate/gateclear.test.js"
@@ -20,8 +20,8 @@
   {
     "name": "GATE-CLEAR-the-pick-never-asks-the-gate",
     "file": "src/scenes/pixelBuild.js",
-    "old": "        if (picks.length && onTheBay(px, py)) { wodPicks = picks; wodHeld = picks.map((p) => !gateSite(p.prefabName, p.prefab, p.rect)); }   // TAMRIEL2: the mod's sites are the Bay's",
-    "new": "        if (picks.length && onTheBay(px, py)) { wodPicks = picks; wodHeld = picks.map(() => false); }   // TAMRIEL2: the mod's sites are the Bay's",
+    "old": "wodHeld = picks.map((p) => !gateSite(p.prefabName, p.prefab, p.rect));",
+    "new": "wodHeld = picks.map(() => false);",
     "tests": [
       "test/world/gate/gateclear.test.js",
       "test/world/worldOfDaggerfall/roadsclear.test.js"
@@ -39,7 +39,7 @@
   {
     "name": "GATE-CLEAR-a-build-across-the-turn-never-asked",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    gateClearSweep.published(pkey, gateClear?.key);   // GATE-CLEAR: built against a clearing the sweep has moved on from - asked again",
+    "old": "    gateClearSweep.published(pkey, gateClear?.key);   // Built against a clearing the sweep has moved on from - asked again",
     "new": "    // gone   // GATE-CLEAR: built against a clearing the sweep has moved on from - asked again",
     "tests": [
       "test/world/gate/gateclear.test.js"
@@ -75,8 +75,8 @@
   {
     "name": "GATE-CLEAR-the-cost-forgotten",
     "file": "src/scenes/pixelBuild.js",
-    "old": "      gateRefused: gateLedger.refused,   // GATE-CLEAR: whether that clearing cost it a site or a piece",
-    "new": "      gateRefused: false,   // GATE-CLEAR: whether that clearing cost it a site or a piece",
+    "old": "      gateRefused: gateLedger.refused,",
+    "new": "      gateRefused: false,",
     "tests": [
       "test/world/gate/gateclear.test.js"
     ]

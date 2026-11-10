@@ -1527,9 +1527,9 @@ export function withLine(bytes, line) {
 }
 /** AUDIT 65 RS-3: the texture unit the cloud-shadow map is RESERVED on
  *  (_uploadCloudShadow). It used to be 7, which is also where the
- *  Dynamic Skies pass lands `_MoonTex`: that mod binds its nine
+ *  Dynamic Skies pass landed `_MoonTex`: the sky binds its
  *  TEXTURE_SLOTS as `TEXTURE0 + i` (dynamicSkiesRenderer.js:"for (let i = 0; i < TEXTURE_SLOTS.length; i++)",
- *  over systems/dynamicSkies/dynamicSkies.js:"export const TEXTURE_SLOTS"'s nine names),
+ *  over systems/dynamicSkies/dynamicSkies.js:"export const TEXTURE_SLOTS"'s names - one since OWN-WORK4),
  *  so unit 7 was written by a foreign pass while the renderer's
  *  per-program stamp still said the shadow map was there. 15 sits
  *  above the mod's nine and above every other pass in the tree (none
@@ -7043,10 +7043,10 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._frameStamp++;      // LA-COST1: and every frame block carries the lights
   }
 
-  /** DS1: THE LIGHTNING FLASH - Dynamic Skies' LightningFlash point light
-   *  (a Unity point light over the player, colour x intensity, range
-   *  500..1000, on for a fifth of a second). Takes {x, y, z, range,
-   *  color} or null (off, which is every frame the storm is quiet).
+  /** DS1: THE LIGHTNING FLASH - Dynamic Skies' storm flash as a point
+   *  light (our strokes at a strike off to one side of the
+   *  player, systems/dynamicSkies/dynamicSkies.js FLASH_LOOK). Takes {x, y, z,
+   *  range, color} or null (off, which is every frame the storm is quiet).
    *  Called AFTER setPointLights on the frame - it composes the flash
    *  into the arrays that call just stored, as their FIRST entry, so
    *  the host's own lanterns, candle and torch keep their order behind

@@ -56,8 +56,8 @@
   {
     "name": "CASTLE-GATE-every-tier",
     "file": "src/scenes/pixelBuild.js",
-    "old": "    const castleGate = seatTier === 'crown' ? castleEntranceOf(pixelDungeonDoors) : null;   // CASTLE-GATE: a crown city's castle entrance",
-    "new": "    const castleGate = castleEntranceOf(pixelDungeonDoors);   // CASTLE-GATE: a crown city's castle entrance",
+    "old": "    const castleGate = seatTier === 'crown' ? castleEntranceOf(pixelDungeonDoors) : null;",
+    "new": "    const castleGate = castleEntranceOf(pixelDungeonDoors);",
     "tests": [
       "test/scenes/castle_gate.test.js"
     ]

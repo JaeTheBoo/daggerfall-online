@@ -31,7 +31,8 @@ import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE:
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct247'; // acct247: Eterna holds the World Turtle title, its glyph and the Worldshell aura by name (titles.js WORLD_TURTLE_HANDLES). No migration. Deploy the relay first, then this.
+export const ACCOUNT_VERSION = 'acct248'; // acct248: every home in a retired town layout sold back, its owners and tenants posted what it cost (migration 0215). Deploy the site first, then this: the site's boot gives back what a character kept in such a home.
+// acct247: Eterna holds the World Turtle title, its glyph and the Worldshell aura by name (titles.js WORLD_TURTLE_HANDLES). No migration. Deploy the relay first, then this.
 // acct246: a checkpoint whose batch the database fails, and whose record did not move, is answered `server` (503), not `lease` (realm.js checkpointRealm). No migration. Deploy in either order with the site.
 // acct245: a secret not in mintSecret's shape, or one the primary did not know, costs no lookup (accounts.js SECRET_RE, SESSION_MISS_KEPT_S); one address is counted across isolates (overAddressLimit, wrangler.toml ADDRESS_LIMIT); a pass find may carry several deeds (battlePass.js, `sources`, and `batch` in the pass); seven more hot routes believe the session pass (sessionPass.js PASS_PATHS). No migration. Deploy in either order with the site.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.

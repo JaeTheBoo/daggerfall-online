@@ -12,8 +12,8 @@ import { TITLE_IMPACT_TIME, TITLE_READY_TIME } from '../src/ui/intro/introCue.js
 
 const out = process.argv[2] ?? 'test-harness/intro';
 const frames = `${out}/frames`;
-// INTRO4: the film runs to bar 16 and its landing (~53 s), twice INTRO2's, and a software renderer draws each of its
-// frames in seconds - at 8 frames a second and 960 x 540, so the whole film is drawn inside the job
+// The film runs to bar 25 and its landing (~53 s). A software renderer takes 6 to 10 seconds over a frame of the game's
+// city, so the film is drawn at 8 frames a second and 960 x 540: 47 to 77 minutes, inside the workflow's limit
 const fps = 8,
   duration = Math.ceil(TITLE_READY_TIME + 2);
 mkdirSync(frames, { recursive: true });
@@ -67,7 +67,7 @@ try {
     '-i',
     `${frames}/%05d.png`,
     '-i',
-    'src/assets/intro/theme.mp3',
+    'src/assets/intro/theme.ogg',
     '-t',
     String(duration),
     '-c:v',
@@ -86,7 +86,7 @@ try {
     'volume=0.82',
     '-movflags',
     '+faststart',
-    `${out}/daggerfall-intro-preview.mp4`,
+    `${out}/dfo-intro-preview.mp4`,
   ]);
   const media = JSON.parse(
     execFileSync(
@@ -98,7 +98,7 @@ try {
         'format=duration:stream=codec_type,start_time,duration',
         '-of',
         'json',
-        `${out}/daggerfall-intro-preview.mp4`,
+        `${out}/dfo-intro-preview.mp4`,
       ],
       { encoding: 'utf8' },
     ),
