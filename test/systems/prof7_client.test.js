@@ -8,6 +8,7 @@
 // AND A SHIRT IN THE DYE ITS SEWER CHOSE. Then the hosts' wiring. bible/06-Systems/Professions-Arc.md 29.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -342,9 +343,9 @@ test('PROF7 HUD: the trace\'s meter - the carcass\'s face, its dotted line, the 
 
 // ─── THE KNIFE AND THE ITEMS ─────────────────────────────────────────
 
-test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s Dagger\'s picture), shelved by a General Store or Pawn Shop online only; the hides, leathers and cloth are registered and withdraw as their templates, a part as DFU\'s own ingredient, the butchery as C&C\'s Raw Meat (a Butcher\'s spoiling half as fast) and a Slaughterfish\'s Raw Fish as a fish of the Basket\'s law', () => {
+test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, a picture of its own), shelved by a General Store or Pawn Shop online only; the hides, leathers and cloth are registered and withdraw as their templates, a part as DFU\'s own ingredient, the butchery as C&C\'s Raw Meat (a Butcher\'s spoiling half as fast) and a Slaughterfish\'s Raw Fish as a fish of the Basket\'s law', () => {
   const knife = templateByIndex(603);
-  assert.deepEqual([knife.name, knife.baseWeight, knife.hitPoints, knife.basePrice, knife.rarity, knife.worldTextureArchive, knife.worldTextureRecord, SKINNING_KNIFE_ROW.stackable], ['Skinning Knife', 0.5, 50, 100, 10, 207, 5, false]);
+  assert.deepEqual([knife.name, knife.baseWeight, knife.hitPoints, knife.basePrice, knife.rarity, knife.worldTextureArchive, knife.worldTextureRecord, SKINNING_KNIFE_ROW.stackable], ['Skinning Knife', 0.5, 50, 100, 10, ...Object.values(itemArtAddress(603)), false]);
   const where = globalThis.location;
   try {
     globalThis.location = { search: '' };
@@ -358,7 +359,7 @@ test('PROF7 items: the Skinning Knife is 603 (0.5 kg, 50 uses, 100 gold, DFU\'s 
   assert.deepEqual([657, 659, 662, 665, 666, 670].map((t) => [templateByIndex(t).name, templateByIndex(t).baseWeight, templateByIndex(t).basePrice]),
     [['Bear Hide', 1, 16], ['Spider Silk', 0.25, 32], ['Harpy Feathers', 0.25, 72], ['Cured Leather', 1, 24], ['Hardened Leather', 1, 108], ['Silk Bolt', 0.5, 72]]);
   const pic = inventoryItemImage(mintMaterialItem('hide:bear', false));
-  assert.deepEqual([pic.archive, pic.record], [254, 55], 'Nymph Hair\'s lock');
+  assert.deepEqual([pic.archive, pic.record], [...Object.values(itemArtAddress(657))], 'the Bear Hide\'s own picture');
   assert.deepEqual(['hide:bear', 'leather:hardened', 'cloth:wool'].map((k) => { const it = mintMaterialItem(k, false); return [it.group, it.templateIndex]; }), [['UselessItems2', 657], ['UselessItems2', 666], ['UselessItems2', 669]]);
   const tooth = mintMaterialItem('part:tooth', false);
   assert.deepEqual([tooth.group, tooth.templateIndex, materialLabel('part:tooth')], ['MiscellaneousIngredients1', 56, 'Big Tooth']);

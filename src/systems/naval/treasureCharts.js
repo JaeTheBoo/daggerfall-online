@@ -8,7 +8,7 @@
 //
 // A chart is found among a pirate's papers when the captain ends her - sunk or taken: CHART_CHANCE of a pirate's, more
 // in the deep waters, a flagship's oftener - by her seed on CHART_SALT's stream, so a ship holds one or does not.
-// The item is the port's own (DECLARED - itemLaw.js imports this module): Daggerfall's parchment picture, its `message`
+// The item is the port's own (DECLARED - itemLaw.js imports this module): a picture of its own, its `message`
 // the chart's seed.
 
 import { mulberry32 } from '../../combat/blood/bloodArt.js';

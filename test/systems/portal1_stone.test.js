@@ -16,6 +16,7 @@
 
 import '../modsOff.js';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as PS from '../../src/systems/portalStone.js';
@@ -89,13 +90,13 @@ function mount(scope, code, name) {
   return new Function('__scope', `with (__scope) { ${code}\n return ${name}; }`)(proxy);
 }
 
-test('PORTAL1 the stone: its own row beside the shard (572, the Diamond\'s art, miscellany - never a crystal worn), stacking with its own kind alone, BOUND - the realm\'s service names it - priced at its shards\' worth and lighter than them; its card on both skins', () => {
+test('PORTAL1 the stone: its own row beside the shard (572, a picture of its own, miscellany - never a crystal worn), stacking with its own kind alone, BOUND - the realm\'s service names it - priced at its shards\' worth and lighter than them; its card on both skins', () => {
   assert.equal(PORTAL_STONE_TEMPLATE, 572);
   assert.equal(WELKYND_SHARD_TEMPLATE + 1, PORTAL_STONE_TEMPLATE, 'beside the shard');
   const row = templateByIndex(PORTAL_STONE_TEMPLATE);
   assert.equal(row?.name, 'Portal Stone');
   assert.equal(row.bound, true); assert.equal(row.stackable, true);
-  assert.deepEqual([row.worldTextureArchive, row.worldTextureRecord, row.baseWeight, row.basePrice], [254, 3, 0.25, 1250]);
+  assert.deepEqual([row.worldTextureArchive, row.worldTextureRecord, row.baseWeight, row.basePrice], [...Object.values(itemArtAddress(572)), 0.25, 1250]);
   assert.equal(PORTAL_STONE_SHARDS, 5); assert.equal(PS.PORTAL_STONE_SHARDS, 5, 'one law, re-exported');
   assert.equal(PORTAL_STONE.value, PORTAL_STONE_SHARDS * WELKYND_SHARD.value);
   assert.ok(row.baseWeight < PORTAL_STONE_SHARDS * templateByIndex(WELKYND_SHARD_TEMPLATE).baseWeight, 'THE TRADE LIGHTENS THE PACK - the counter has no carry gate because of it');

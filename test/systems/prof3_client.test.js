@@ -5,6 +5,7 @@
 // Longsword is DFU's, with its quality. bible/06-Systems/Professions-Arc.md 24.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -130,7 +131,8 @@ test('PROF3 kit: the Repair Kit - its metal\'s name and dye, no quality; used, i
   const kit = mintPiece({ recipe: 'kit:mithril', quality: -1, seed: 1, maker: 'Ann' }, PROV);
   assert.deepEqual([kit.templateIndex, kit.name, kit.kitMetal, kit.quality], [REPAIR_KIT_TEMPLATE, 'Mithril Repair Kit', 5, undefined]);
   assert.equal(templateByIndex(REPAIR_KIT_TEMPLATE).name, 'Repair Kit');
-  assert.equal(inventoryItemImage(kit).dye, DYE_COLORS.Mithril, 'dyed by its metal');
+  assert.deepEqual([inventoryItemImage(kit).archive, inventoryItemImage(kit).record], [...Object.values(itemArtAddress(692))], 'its own picture');
+  assert.notEqual(inventoryItemImage(kit).dye, DYE_COLORS.Mithril, 'its metal is in its name, not a dye');
   const sword = weaponOfMaterial(120, 5); sword.currentCondition = Math.floor(sword.maxCondition * 0.5);
   const worn = weaponOfMaterial(113, 5); worn.currentCondition = Math.floor(worn.maxCondition * 0.1);
   const iron = weaponOfMaterial(120, 0); iron.currentCondition = 1;

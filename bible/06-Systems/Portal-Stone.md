@@ -8,7 +8,7 @@ in the pack and hotbar, and as a violet vortex in the open world. It is the port
 ## How it works
 
 **The item** (`src/systems/gate/gateSpoils.js`). Template 572: bound, stacking with its own kind, miscellany
-(`UselessItems2`, never a gem), the Diamond's picture. The realm's trade service refuses it
+(`UselessItems2`, never a gem), a picture of its own (`06-Systems/Item-Art.md`). The realm's trade service refuses it
 (`src/net/realm/realmTradeLaw.js` `BOUND_TEMPLATES`).
 
 **The counter.** Every shop keeper (`shopStock.js` `isShop`'s nine kinds) carries **Portal Stone (5 shards)** on both

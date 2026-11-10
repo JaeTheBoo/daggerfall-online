@@ -246,6 +246,14 @@ export const PSEUDO_ARCHIVES = Object.freeze([
     "Skyrim's plant flats - ferns, flowers, juniper, snowberry and the rest under src/assets/skyrim/flora/ (SKYRIM-FLORA)",
   ),
   N(
+    38371,
+    'systems/itemArt/itemArtTable.js',
+    'ITEM_ART_ARCHIVE',
+    'port',
+    "each new item's own picture: a template's at 38371 plus its index's 512s, the rest its record",
+    38390,
+  ),
+  N(
     38400,
     'world/capitalShapes.js',
     'CAPITAL_ARCHIVE',

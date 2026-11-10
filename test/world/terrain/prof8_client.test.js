@@ -6,6 +6,7 @@
 import { actBand } from '../../../src/net/professionLaw.js';   // AUDIT GATHER F6: the net's band on its tug
 import '../../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -283,7 +284,7 @@ test('PROF8 schools: the day\'s two stood on water (none on dry ground), their f
     k.frame(0, { feet: eye.pos, translation: (e) => (e === entry ? [0, 0, 0] : null) });
     assert.ok(nodes.every((n) => k.gone(n)), 'never a target');
     const [flat] = k.goneFlatsOf(nodes[0], entry);
-    assert.deepEqual([flat.archive, flat.record, flat.centers.length], [...SCHOOL_PICTURE, 3], 'the Fish item\'s own picture, three on the water');
+    assert.deepEqual([flat.archive, flat.record, flat.centers.length], [...Object.values(itemArtAddress(1605)), 3], 'the Fish item\'s own picture, three on the water');
     const fish = JSON.parse(src('vendor/foraging/ItemTemplates.json')).find((t) => t.index === 1605);
     assert.deepEqual([fish.worldTextureArchive, fish.worldTextureRecord], [...SCHOOL_PICTURE], 'Foraging\'s Fish, DFU\'s own picture');
     const [cast] = k.looseNodesOf({ entity: { items: [NET] }, dungeon: false });

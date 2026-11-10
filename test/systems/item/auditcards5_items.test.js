@@ -5,6 +5,7 @@
 // deck the pack cannot back, the decks replaced whole, the gift merged into the pack's stacks, the field check, the pack's
 // sheet driven whole.
 import { test } from 'node:test';
+import { itemArtAddress } from '../../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -189,10 +190,10 @@ test('AUDIT CARDS-5 lane C\'s survivors (second pass): the binder is the binder 
   // a holding's line: its tier and kind, no cost
   const loc = ILIAC_LOCATIONS[0];
   assert.equal(iliacCardLines(mintIliacCard(loc.id))[0], `${loc.tier[0].toUpperCase()}${loc.tier.slice(1)} Location`);
-  // the pictures: the binder the Spellbook's (209/4), the card the Parchment's (209/8)
+  // the pictures: the binder's own and the card's own
   const bi = inventoryItemImage(mintBinder()), ci = inventoryItemImage(mintIliacCard(A));
-  assert.deepEqual([bi.archive, bi.record], [209, 4]);
-  assert.deepEqual([ci.archive, ci.record], [209, ILIAC_CARD_ROW.worldTextureRecord]);
+  assert.deepEqual([bi.archive, bi.record], [...Object.values(itemArtAddress(582))]);
+  assert.deepEqual([ci.archive, ci.record], [...Object.values(itemArtAddress(581))]);
   // twelve decks at most: the readers' list, and no thirteenth added
   assert.equal(BINDER_DECKS_MAX, 12);
   const full = mintBinder(Array.from({ length: 13 }, (_, i) => ({ name: `D${i}`, cards: [] })));

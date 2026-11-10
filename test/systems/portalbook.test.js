@@ -4,6 +4,7 @@
 // the stone opened on a kept door (scenes/portalStoneHost.js openToSpot).
 import '../modsOff.js';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -27,12 +28,12 @@ const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const onPixel = (x, y, dx = 5000, dz = 5000, h = 3) => { const c = mapPixelToWorldCoords(x, y); return [c.x + dx, h, c.z + dz]; };
 const spot = (over = {}) => ({ k: 'friend', n: 'ExamplePlayer', t: 'Daggerfall', m: 1234, b: 99, d: [207, 213], a: onPixel(207, 213), w: 1.5, ...over });
 
-test('PORTAL-BOOK the book: template 577, bound and pack-only, no weight, the Holy Tome\'s art; the item law knows it and the realm trade refuses it; its Use is the portal door\'s', () => {
+test('PORTAL-BOOK the book: template 577, bound and pack-only, no weight, a picture of its own; the item law knows it and the realm trade refuses it; its Use is the portal door\'s', () => {
   assert.equal(PORTAL_BOOK_TEMPLATE, 577);
   const t = templateByIndex(PORTAL_BOOK_TEMPLATE);
   assert.equal(t.name, 'Portal Book');
   assert.equal(t.bound, true); assert.equal(t.packOnly, true); assert.equal(t.hasNoEncumbrance, true);
-  assert.deepEqual([t.worldTextureArchive, t.worldTextureRecord], [209, 0]);
+  assert.deepEqual([t.worldTextureArchive, t.worldTextureRecord], [...Object.values(itemArtAddress(577))]);
   assert.equal(lawTemplate(PORTAL_BOOK_TEMPLATE)?.index, 577, 'the account service\'s law knows it');
   assert.ok(BOUND_TEMPLATES.includes(577));
   const book = mintPortalBook();

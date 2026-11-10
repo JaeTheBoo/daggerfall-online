@@ -2,6 +2,7 @@
 // and the Fishing Rod that is fishing's tool online in the Fishing-Net's place.
 import '../chargenDom.mjs';
 import { test } from 'node:test';
+import { itemArtAddress } from '../../src/systems/itemArt/itemArtTable.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { readPng } from '../../tools/pngIO.mjs';
@@ -167,10 +168,10 @@ test('TOOLS5: the tool hands draw nothing until a tool\'s frames are in, then it
   assert.equal(hands.draw(canvas, null), false);
 });
 
-test('TOOLS6: the Fishing Rod - 604, on DFU\'s Staff\'s picture; online on the shelves and in the loot in the net\'s place, woven at the loom of a bolt and a plank; a net already owned still casts', () => {
+test('TOOLS6: the Fishing Rod - 604, on a picture of its own; online on the shelves and in the loot in the net\'s place, woven at the loom of a bolt and a plank; a net already owned still casts', () => {
   assert.deepEqual([FISHING_ROD.templateIndex, FISHING_ROD.name, FISHING_ROD.hitPoints, [...FISHING_ROD.icon]], [604, 'Fishing Rod', 50, [207, 7]]);
   const row = templateByIndex(604);
-  assert.deepEqual([row?.name, row?.worldTextureArchive, row?.worldTextureRecord, row?.stackable], ['Fishing Rod', 207, 7, false]);
+  assert.deepEqual([row?.name, row?.worldTextureArchive, row?.worldTextureRecord, row?.stackable], ['Fishing Rod', ...Object.values(itemArtAddress(604)), false]);
   assert.deepEqual(rodCustomItemsForGroup('UselessItems2'), [], 'offline: none');
   _resetModSettings();
   setModSetting('foraging', 'Enabled', false);
