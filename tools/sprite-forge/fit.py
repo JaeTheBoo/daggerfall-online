@@ -28,7 +28,7 @@ import stage  # noqa: E402
 # a material's colour class in the reference (reference.mjs): skin (and the guard's brown boots, which read as skin),
 # teal (a man's boots, a woman's leggings), green (his loincloth, her boots), the weapons; else 1
 CLASS = {'skin': 2, 'leatherboot': 2, 'boot': 3, 'tights': 3, 'cloth': 4, 'greenboot': 4, 'haft': 5, 'blade': 5,
-         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5, 'staffwood': 5, 'staffknob': 5}
+         'steel': 5, 'edge': 5, 'wood': 5, 'string': 5, 'staffwood': 5, 'bowmetal': 5}
 WEIGHTS = {'sil': 0.6, 2: 0.2, 3: 0.2, 4: 0.1, 'axe': 0.25}
 # a spec's own (`fit`): its `weights`, and `above`, the metres over the ground below which only the weapon is scored.
 # A robe's skirt hides the legs the fitter poses bare, so the mage is fitted by its upper body and its staff

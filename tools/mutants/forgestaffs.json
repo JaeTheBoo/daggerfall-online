@@ -26,8 +26,8 @@
   {
     "name": "FORGESTAFFS-look-staff-unchecked",
     "file": "src/systems/studioArt/forgeLayers.js",
-    "old": "  const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;",
-    "new": "  const held = look.staff ?? look.weapon;",
+    "old": "  return look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;",
+    "new": "  return look.staff ?? look.weapon;",
     "tests": ["test/systems/studioArt/forge_staffs.test.js"],
     "why": "a staff the body has no strips of stacks nothing: the mage drawn empty-handed"
   },
