@@ -10,7 +10,6 @@ import { EOTB_FIGURE, auraSpriteAcross } from '../../render/auraRing.js';
 import { RECORD_OFFSETS, ORIENTATIONS, portrayedYaw } from './eotbBillboard.js';
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS } from '../../systems/skills.js';
-import { PISTOLET_TEMPLATE } from '../../characters/thunderlockIds.js';
 import { drawnPiece } from '../../net/appearanceLaw.js';   // APPEARANCES: a weapon wearing a look is drawn as the look
 import { inventoryItemImage } from '../../systems/item/itemTemplates.js';
 import { itemIconColor32, itemIconKey } from '../../ui/item/itemIconColor32.js';
@@ -40,10 +39,10 @@ const COS = Float64Array.from({ length: 180 }, (_, a) => Math.cos(a * Math.PI / 
 const SIN = Float64Array.from({ length: 180 }, (_, a) => Math.sin(a * Math.PI / 180));
 const BACK_SKILLS = new Set(/** @type {number[]} */ ([SKILLS.LongBlade, SKILLS.Axe, SKILLS.BluntWeapon, SKILLS.Archery]));
 /** Does this weapon ride the back while sheathed? The long blades, axes, blunt weapons, staffs and bows - and the
- *  Thunderlock, fired on Archery. A short blade belongs at the hip, which this does not draw; the Pistolet too. */
+ *  crossbow, loosed on Archery. A short blade belongs at the hip, which this does not draw. */
 export function holstersOnBack(item) {
   const t = item?.templateIndex;
-  if (!Number.isInteger(t) || t === PISTOLET_TEMPLATE) return false;
+  if (!Number.isInteger(t)) return false;
   return BACK_SKILLS.has(/** @type {number} */ (weaponSkillUsed(t)));
 }
 

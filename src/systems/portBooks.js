@@ -13,9 +13,8 @@ import { getSeed, setSeed } from '../formats/dfRandom.js';
 
 /** WB12c: On the Burning Doors - id 417 (the year), a Mages Guild conjurer's account of the breaches. */
 export const BURNING_DOORS_ID = 417;
-/** GUN-LORE (2026-10-24; bible/05-Combat/Dwarven-Thunderlock.md "GUN-LORE"): Rourken Thunder - id 418, a Sentinel
- *  antiquarian's account of the Dwemer guns and the shot they throw. */
-export const ROURKEN_THUNDER_ID = 418;
+/** Rourken Strings - id 418, a Sentinel antiquarian's account of the Rourken crossbows and the bolts they loose. */
+export const ROURKEN_STRINGS_ID = 418;
 /** KETCH (2026-10-24; bible/11-Multiplayer/Sky-Ketch.md): The Ketch That Never Lands - id 419, the same antiquarian's
  *  account of the Rourken sky-ketch Mzunthar, which comes over Daggerfall every ten real hours (net/ketch/ketchLaw.js) -
  *  never by the online calendar (it runs twelve days a real day), so the book names no day (AUDIT KETCH L5-3). */
@@ -86,49 +85,49 @@ export const PORT_BOOKS = new Map([
     }),
   ],
   [
-    ROURKEN_THUNDER_ID,
+    ROURKEN_STRINGS_ID,
     book({
-      title: 'Rourken Thunder',
+      title: 'Rourken Strings',
       author: 'Imrah Bel-Tavir',
       pages: Object.freeze([
         Object.freeze([
-          { text: 'Rourken Thunder', center: true, font: BOOK_TITLE_FONT },
+          { text: 'Rourken Strings', center: true, font: BOOK_TITLE_FONT },
           '',
-          { text: 'On the Guns of the Dwemer, and the Shot They Throw', center: true },
+          { text: 'On the Crossbows of the Dwemer, and the Bolts They Loose', center: true },
           '',
           { text: 'by Imrah Bel-Tavir', center: true },
           { text: 'Antiquarian of Sentinel', center: true },
           '',
-          'Every curio dealer between Sentinel and Wayrest claims to have held a Dwemer gun, and most of them think it was a kind of crossbow. It was not. I have held three, taken one apart, and lost the use of two fingers for a season to a fourth. This is what I have learned about them, and about the brass beads they fire.',
+          'Every curio dealer between Sentinel and Wayrest claims to have held a Dwemer crossbow. Most of them held an Imperial one with brass fittings. I have held three, taken one apart, and lost the use of two fingers for a season to a fourth. This is what I have learned about them, and about the bolts they loose.',
           '',
         ]),
         section(
           'The Rourken',
-          "These guns were made by the Rourken, not the Dwemer of Morrowind. When the eastern Dwemer allied with the Chimer, the Rourken clan refused. Their lord threw his hammer, Volendrung, out of Morrowind and swore to build wherever it landed. It landed in the Alik'r, and there they built Volenfell, the City of the Hammer. They were soldiers and sailors, and they disappeared with every other Dwemer at Red Mountain.",
+          "These crossbows were made by the Rourken, not the Dwemer of Morrowind. When the eastern Dwemer allied with the Chimer, the Rourken clan refused. Their lord threw his hammer, Volendrung, out of Morrowind and swore to build wherever it landed. It landed in the Alik'r, and there they built Volenfell, the City of the Hammer. They were soldiers and sailors, and they disappeared with every other Dwemer at Red Mountain.",
         ),
         section(
           'The tonal art',
-          "The Dwemer could move, mend or break things with sound. Their scholars called it tonal architecture. A note tuned to an object acts on it, the way a singer can crack a glass. Kagrenac's great works were the largest use of it. The Rourken guns are among the smallest.",
+          "The Dwemer could move, mend or break things with sound. Their scholars called it tonal architecture. A note tuned to an object acts on it, the way a singer can crack a glass. Kagrenac's great works were the largest use of it. The Rourken crossbows are among the smallest.",
         ),
         section(
-          'The coil',
-          'There is no flint, pan or powder inside a Dwemer gun. There is a coil of tuned brass and crystal, wound by a small key, and a striker held off it by the trigger. Pull the trigger and the coil sounds one note. Then it has to be wound again. A gunner turning the key between shots is not loading the gun. He is tuning it.',
+          'The string',
+          'There is no windlass and no lever on a Rourken crossbow. Its string is a cord of tuned brass wire, drawn back by a coil that a small key winds. Pull the trigger and the string sounds one note as it looses. Then the coil has to be wound again. A crossbowman turning the key between shots is not only loading it. He is tuning it.',
         ),
         section(
-          'The bead',
-          "The shot is a bead the Dwemer called a pellet: a pea of brass sealed around a speck of aetherium, the blue crystal they mined and fought over. The coil's note is pitched to that crystal and sets its charge loose, so the bead leaves the barrel as a ball of lightning. That is why the flash is the colour of the shot, and why the gun is so loud. The thunder you hear is the note.",
+          'The bolt',
+          'A Rourken bolt is short and heavy, and its brass head is cast to the same note as the string. The note runs down the shaft and wakes the head as it strikes, so the bolt bites deeper than its weight. That is why the string sings when it looses. The sound you hear is the note.',
         ),
         section(
-          'The long gun and the short',
-          'I know of two Rourken guns. The long one, which dealers call a thunderlock, belonged to the Tonal Guard: a heavy two-handed gun with a long coil and a deep note. The short one, the pistolet, was made for the decks of their airships. Its coil fires once before it must be wound, so their marines carried them in pairs and fired one while winding the other. Both use the same beads, and neither is any use without them.',
+          'One hand or two',
+          'I know of two Rourken patterns. The heavy one belonged to the Tonal Guard, who carried it beside a shield. The light one was made for the decks of their airships. It looses once before it must be wound, so their marines carried two. They loosed one while they wound the other. Both take the same bolts.',
         ),
         section(
           'Why they are rare',
-          "No forge in the Bay has made a pellet since the Dwemer disappeared, and no mage I know can charge a dead one. Live ones turn up in the old stores under the Alik'r, in the packs of the treasure-hunters who died robbing them, and in the hold of the Rourken airship that still comes over Daggerfall.",
+          "No smith in the Bay can tune a string the Rourken way, and our own crossbows use a plain cord. Rourken pieces turn up in the old stores under the Alik'r, in the packs of the treasure-hunters who died robbing them, and in the hold of the Rourken airship that still comes over Daggerfall.",
         ),
         section(
           'Counsel',
-          'Do not open the lock. Do not hold a bead to your ear. Do not fire one indoors. Do not buy a gun without beads, or beads that do not hum. A dead bead is only a pea.',
+          'Do not open the lock. Do not wind the key past its stop. Do not loose one with no bolt in it. Do not buy a Rourken crossbow whose string does not hum. A dead string is only wire.',
         ),
       ]),
     }),
@@ -176,7 +175,7 @@ export const PORT_BOOKS = new Map([
         ),
         section(
           'What is aboard',
-          "The boatmen say the master's cabin behind the helm opens for whoever defeats the Warden. They say it holds Rourken guns and beads, that the Warden's own long gun is gilded, and that the master's gold pistolet is there too. I believe about half of what boatmen say. This time I believe all of it.",
+          "The boatmen say the master's cabin behind the helm opens for whoever defeats the Warden. They say it holds Rourken crossbows and bolts, that the Warden's own crossbow is gilded, and that the master's gilded crossbow is there too. I believe about half of what boatmen say. This time I believe all of it.",
         ),
       ]),
     }),

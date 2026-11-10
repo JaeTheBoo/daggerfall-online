@@ -187,8 +187,7 @@ export function founderHandles(env) {
 export const isNamedFounder = (player, env) =>
   typeof player?.handle === 'string' && !!player.handle && founderHandles(env).has(player.handle.toLowerCase());
 
-/** HOURS-FIRST (2026-10-08, Mac: "for all the accounts here I want to grant them a unique different version of the aura,
- *  a title named Hour's First, and each the gilded gun"): THE FIRST GROUP TO BREAK AN ABYSS DUNGEON, by name - the
+/** HOURS-FIRST (2026-10-08): THE FIRST GROUP TO BREAK AN ABYSS DUNGEON, by name - the
  *  accounts the first clear's claims name (sd_kills, slot 1; .github/workflows/sd-clears.yml read them). A list in config,
  *  the developers' law (FOUNDER5's): held while listed, and a guest - no handle - never is. It grants the title Hour's
  *  First and its aura, The First Hour, and no glyph (TIER_LISTS would owe one). */

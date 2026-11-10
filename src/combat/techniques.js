@@ -51,7 +51,7 @@ import { playerDoor } from '../systems/playerDoor.js';
 import { GRAVITY } from '../player/motor.js';
 import { rayHit } from '../player/groundRay.js'; // AUDIT TECH1's march - the mesh ray and the terrain (AUDIT GROUND-BOLT moved it to a leaf)
 import { restoresSoFar } from '../systems/save/save.js'; // AUDIT TECH1: every load passes the one door (PORTAL1's count)
-import { blowSchedule, machineGunBusy } from '../characters/weaponStates.js';
+import { blowSchedule, machineShotBusy } from '../characters/weaponStates.js';
 import { ARROW_FLIGHT_SPEED } from '../systems/spellcast.js'; // BAL-ARCHERY: a volley's shafts fly at the arrow's speed, the one constant (spellcast.js)
 import { WEAPON_REACH, friendlyProtected } from './playerWeapon.js';
 import { playerBody, bodyRadius, tellTechniqueUsed, registerTechniqueBackstab } from './technique/techniqueBlow.js';
@@ -663,7 +663,7 @@ export function refusal(hand, ctx, key = 1) {
   if (_s.act) return true; // one at a time
   // TECH-CANCEL: a swing in flight and the attack's cooldown (a bow's recovery with it) no longer hold the key - the rig's
   // startSwing cuts them; the hands' own gate (a spell, a climb, an equip pause, a shot still loosing) still does
-  if (!ctx.ready || machineGunBusy(pw.machine)) return true; // AUDIT TECH-FEEDBACK II F2: a gun's shot and reload still hold it
+  if (!ctx.ready || machineShotBusy(pw.machine)) return true; // AUDIT TECH-FEEDBACK II F2: a crossbow's shot and reload still hold it
   const left = techniqueWait(hand.id);
   if (left > 0) return notReadyText(hand.tech?.en ?? techniqueName(hand), Math.ceil(left)); // AUDIT MARTIAL L4 N1: an English line names a signature in English
   // AUDIT TECH1: the price AND the blow's own drain after it - a technique never spends the last of a body (exhaustion

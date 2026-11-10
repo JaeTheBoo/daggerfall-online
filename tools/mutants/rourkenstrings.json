@@ -1,0 +1,65 @@
+[
+  {
+    "name": "RS-the-bolts-unregistered",
+    "file": "src/systems/crossbow.js",
+    "old": "registerTemplateLore(BOLT_TEMPLATE, CROSSBOW_LORE.bolt);",
+    "new": "void CROSSBOW_LORE;",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  },
+  {
+    "name": "RS-the-bolts-the-crossbows-words",
+    "file": "src/systems/crossbow.js",
+    "old": "registerTemplateLore(BOLT_TEMPLATE, CROSSBOW_LORE.bolt);",
+    "new": "registerTemplateLore(BOLT_TEMPLATE, CROSSBOW_LORE.crossbow);",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  },
+  {
+    "name": "RS-the-box-never-pushed",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "if (lore) boxes.push([{ text: lore, center: true }]);",
+    "new": "if (lore) void boxes;",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  },
+  {
+    "name": "RS-the-note-unsaid",
+    "file": "src/systems/portBooks.js",
+    "old": " That is why the string sings when it looses. The sound you hear is the note.",
+    "new": " That is why the string sings when it looses.",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  },
+  {
+    "name": "RS-a-classic-books-id",
+    "file": "src/systems/portBooks.js",
+    "old": "export const ROURKEN_STRINGS_ID = 418;",
+    "new": "export const ROURKEN_STRINGS_ID = 100;",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  },
+  {
+    "name": "RS-a-page-left-open",
+    "file": "src/systems/portBooks.js",
+    "old": "    out.push(RSC.EndOfPage);\n    return out;",
+    "new": "    return out;",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  },
+  {
+    "name": "RS-every-template-the-crossbows",
+    "file": "src/systems/item/itemTemplates.js",
+    "old": "export const templateLore = (item) => _templateLore.get(item?.templateIndex) ?? null;",
+    "new": "export const templateLore = (item) => (item ? _templateLore.get(564) : null) ?? null;",
+    "tests": [
+      "test/systems/rourkenstrings.test.js"
+    ]
+  }
+]

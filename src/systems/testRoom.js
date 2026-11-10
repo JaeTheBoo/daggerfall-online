@@ -48,11 +48,10 @@ import { privateRunOn } from '../net/privateServer.js';   // a private server ta
 import { applyRarity, LEGENDARIES, ROLLED_TIERS, exaltLegendary, WARDROBE_LEGENDARIES, ARCANE_LEGENDARIES, cursePiece, SOCKET_EMPTY, GEM_IDS, socketMax, addTechniqueLine } from './loot/lootRarity.js';   // LR3: one of everything the ladder can mint; LOOT2: and an Exalted; LOOT15: the wardrobe's; LOOT16: a curse; TECH1: a technique; BAL9c: the arcane three
 import { TECHNIQUE_IDS, TECHNIQUES, GAUNTLETS_TEMPLATE } from '../combat/technique/techniqueRoster.js';   // TECH1: one piece a technique, to try them all
 import { AETHERIC_RECORDS, mintAetheric } from './aetheric.js';   // SET6: the Aetheric rung - Ruhn's Regalia, whole (RAID4b: and the raiding parties' three sets)
-import { mintHourlock, mintGilded, GILDED_RECORDS } from './gilded.js';   // GILDED1: the top rung's first record, to be seen and fired (its shot: arrows since GUNS-UNFOUND, below); GILDED2: and the world's two
+import { mintHourlock, mintGilded, GILDED_RECORDS } from './gilded.js';   // GILDED1: the top rung's first record, to be seen and fired; GILDED2: and the world's
 import { welkyndStone, varlaStone } from './ayleidStones.js';   // LOOT21: the Ayleid stones
 import { mintGem } from './gems.js';   // GEM2: the graded gems
-import { createThunderlock, createPellets, THUNDERLOCK_TEMPLATE, PELLET_TEMPLATE } from './thunderlock.js';   // TSR-GUN: the port's own weapon, and the import IS its registration
-import { createPistolet, PISTOLET_TEMPLATE } from './pistolet.js';   // PISTOLET: the second gun, the same way
+import { createCrossbow, createBolts, CROSSBOW_TEMPLATE, BOLT_TEMPLATE, CROSSBOW_METALS } from './crossbow.js';   // the port's own ranged weapon, and the import IS its registration
 
 /** The prebuilt characters. `race` is the DF race key (races.js RACES
  *  spelling - mwRaceId derives the Morrowind id from it), `classIndex`
@@ -276,20 +275,12 @@ export function testGearRows(gender) {
   rows.push({ kind: 'weapon', label: 'Ebony Longsword', templateIndex: W.Longsword, material: 7 });
   rows.push({ kind: 'weapon', label: 'Daedric Dai-Katana', templateIndex: W['Dai-Katana'], material: 9 });
   rows.push({ kind: 'arrows', label: 'Arrows (60)', templateIndex: ARROW_TEMPLATE, stackCount: 60 });
-  // TSR-GUN (Mac, 2026-09-19: "Put this weapon and ammo inside the
-  // test characters"). The Dwarven Thunderlock is the ONE weapon the
-  // armory could not reach any other way: it is not in WEAPONS_ENUM
-  // (that enum is DFU's table and this weapon is the port's own), it
-  // is off the shops entirely and its find is the rarest roll in the
-  // game - so without a row here the only way to hold one is to be
-  // lucky. It rides with a stack of pellets for the same reason the
-  // bow rides with a quiver: a ranged weapon with no ammunition
+  // The crossbow is the port's own, so it is not in WEAPONS_ENUM (DFU's table): two Dwarven ones - one-handed, so the pair
+  // is what wants testing - and a stack of bolts, as the bow rides with a quiver: a ranged weapon with no ammunition
   // tests the refusal, not the weapon.
-  rows.push({ kind: 'thunderlock', label: 'Dwarven Thunderlock', templateIndex: THUNDERLOCK_TEMPLATE });
-  rows.push({ kind: 'pellets', label: 'Dwemer Pellets (30)', templateIndex: PELLET_TEMPLATE, stackCount: 30 });
-  // PISTOLET: two of them - one-handed, so the pair (one in each hand) is what wants testing, and the Pellets above feed both
-  rows.push({ kind: 'pistolet', label: 'Dwarven Pistolet', templateIndex: PISTOLET_TEMPLATE });
-  rows.push({ kind: 'pistolet', label: 'Dwarven Pistolet (a pair\'s second)', templateIndex: PISTOLET_TEMPLATE });
+  rows.push({ kind: 'crossbow', label: 'Dwarven Crossbow', templateIndex: CROSSBOW_TEMPLATE, material: CROSSBOW_METALS.Dwarven });
+  rows.push({ kind: 'crossbow', label: 'Dwarven Crossbow (a pair\'s second)', templateIndex: CROSSBOW_TEMPLATE, material: CROSSBOW_METALS.Dwarven });
+  rows.push({ kind: 'bolts', label: 'Crossbow Bolts (30)', templateIndex: BOLT_TEMPLATE, stackCount: 30 });
   // The full steel suit - every armor slot.
   for (const [name, t] of Object.entries(A)) rows.push({ kind: 'armor', label: `Steel ${name.replace(/_/g, ' ')}`, templateIndex: t, material: M.Steel });
   // Material rows that change the Morrowind mapping.
@@ -327,12 +318,10 @@ export function testItemOf(row) {
   if (row.kind === 'weapon') return createWeapon(row.templateIndex, row.material);
   if (row.kind === 'book') return createBook(row.message);   // EB3: ItemBuilder.CreateBook, the named path
   if (row.kind === 'arrows') return { ...createWeapon(ARROW_TEMPLATE, 0), stackCount: row.stackCount };
-  // TSR-GUN: through the weapon's OWN constructors, the same two the
-  // find and the legendary mint with - a second literal here is how
-  // the test character's gun and the found one drift apart.
-  if (row.kind === 'thunderlock') return createThunderlock();
-  if (row.kind === 'pistolet') return createPistolet();
-  if (row.kind === 'pellets') return createPellets(row.stackCount);
+  // through the crossbow's OWN constructors, the ones its shelf, its finds and its records mint with - a second literal
+  // here is how the test character's crossbow and a found one drift apart
+  if (row.kind === 'crossbow') return createCrossbow({ material: row.material });
+  if (row.kind === 'bolts') return createBolts(row.stackCount);
   if (row.kind === 'armor') {
     // MAC-N1: through SetItem's value write - this armor was minted
     // with a name and NO value, the corpse's shape exactly.
@@ -463,8 +452,8 @@ export function seedTestLoot(entity, rolls = Math.random) {
   put(welkyndStone());
   put(varlaStone());
   // GILDED1 (bible/06-Systems/Gilded.md): THE HOURLOCK, the Gilded rung's first record - minted whole, as the Brass Remnant
-  // drops it - and a stack of its shot, so the toll can be heard; after every draw the room made before. GUNS-UNFOUND: a
-  // Dwarven Long Bow now, so its shot is arrows
+  // drops it - and a stack of its shot, arrows for its Long Bow, so the toll can be heard; after every draw the room
+  // made before
   put(mintHourlock());
   put({ ...createWeapon(ARROW_TEMPLATE, 0), stackCount: 30 });
   // GILDED2 (Gilded.md section 7): the gate's Dragonfire Oath and the serpent's Sunken Sovereign, minted whole as their

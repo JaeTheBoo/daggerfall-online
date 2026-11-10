@@ -8,7 +8,7 @@
 import { isMain } from './lib/isMain.mjs';
 import { SET_TIER_BLOW, POWER_BLOW } from '../src/systems/powerBlows.js';
 import { AFFIX_RANGES, allLegendaries, powerOf } from '../src/systems/loot/lootRarity.js';
-import '../src/systems/thunderlock.js'; // registers The Last Lock, a Legendary record of its own
+import '../src/systems/crossbow.js'; // registers The Last Lock, a Legendary record of its own
 import { GILDED_RECORDS } from '../src/systems/gilded.js';
 import { SIGIL_POWER_MAX, SIGIL_STAGES } from '../src/systems/sigil/sigil.js';
 import { SIGIL_SETS, tierValues, SET_STAGE_MAX, UNBROKEN_LESS } from '../src/systems/sigil/sigilSets.js';

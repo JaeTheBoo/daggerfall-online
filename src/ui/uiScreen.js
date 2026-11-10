@@ -54,7 +54,7 @@ export function toUiPoint(px, py) {
   return _rect ? [px - _rect.x, py - _rect.y] : [px, py];
 }
 
-/** A point of the 2D layer's own space back onto the canvas (the gun's muzzle, measured where it is drawn). */
+/** A point of the 2D layer's own space back onto the canvas (a crossbow's tip, measured where it is drawn). */
 export function fromUiPoint(ui, px, py) {
   const r = ui?.uiRect;
   return r ? [px + r.x, py + r.y] : [px, py];

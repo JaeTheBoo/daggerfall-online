@@ -196,10 +196,10 @@ export const DESIGN_LENS = Object.freeze({
 
 /**
  * The frame's world lens on the design surface, where the hands are laid out: the strip the world was drawn into (a
- * docked large HUD's shorter one, read where the arrow's muzzle reads it - FIELD-GUN19) brought back through the draw's
+ * docked large HUD's shorter one, read where a crossbow's tip reads it) brought back through the draw's
  * own scale and lift (`offsetHeight`, the bar the hands stand on) and, under retro mode's pillarbox, the layer's place
  * (`uiRect`); and its tangents - `fov` vertical (radians), the strip's own aspect unless the projection says another
- * (RETRO1's lens, muzzleRay's law). Null for a canvas or a strip with no size. Pure.
+ * (RETRO1's lens, tipRay's law). Null for a canvas or a strip with no size. Pure.
  * @param {any} canvas
  * @param {{ fov?: number, viewport?: any, aspect?: number | null, offsetHeight?: number }} [opts]
  */
@@ -680,7 +680,7 @@ export class ClimbHands {
   }
 }
 
-/** The paintings' address beside the page (APP_ROOT: the site root, not /play/ - AUDIT-THUNDERLOCK F7). */
+/** The paintings' address beside the page (APP_ROOT: the site root, not /play/). */
 export const climbArtUrl = (file) =>
   new URL(file, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 

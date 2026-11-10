@@ -17,7 +17,7 @@
   },
   {
     "name": "CROSSBOWPAIR-no-pair-strip",
-    "file": "src/combat/crossbowArt.js",
+    "file": "src/combat/crossbow/crossbowArt.js",
     "old": "  return { ...one, pair };",
     "new": "  return { ...one, pair: null };",
     "tests": ["test/systems/crossbow.test.js"],
@@ -25,7 +25,7 @@
   },
   {
     "name": "CROSSBOWPAIR-pair-file-is-the-one",
-    "file": "src/combat/crossbowFeel.js",
+    "file": "src/combat/crossbow/crossbowFeel.js",
     "old": "${pair ? '-pair' : ''}.png`;",
     "new": ".png`;",
     "tests": ["test/systems/crossbow.test.js"],
@@ -33,7 +33,7 @@
   },
   {
     "name": "CROSSBOWPAIR-pair-muzzle-the-one",
-    "file": "src/combat/crossbowArt.js",
+    "file": "src/combat/crossbow/crossbowArt.js",
     "old": "tip: CROSSBOW_FEEL.pairBoltTip,",
     "new": "tip: CROSSBOW_FEEL.boltTip,",
     "tests": ["test/systems/crossbow.test.js"],

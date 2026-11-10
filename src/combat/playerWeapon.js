@@ -31,24 +31,15 @@ import {
   MAX_GESTURE_SECONDS,
   BOW_DRAWN_HOLD_FRAME,
   machineCancelBowDraw,
-  THUNDERLOCK_NUM_FRAMES,
   CLASSIC_UPDATE_INTERVAL,
   blowSchedule, // MW-PACE1: the strike just begun, timed - what the Morrowind arm fits its blow into
   shotSchedule, // MW-SHOT-PACE: and a bow's shot, timed the same way
 } from '../characters/weaponStates.js';
-import { GUN_FEEL, GUN_TICK_SECONDS, thunderlockReloadSeconds, PISTOLET_FEEL } from './gun/gunFeel.js'; // FIELD-GUN7: the lab's cadence, from the one home
 import { DIRECTION_TO_STRIKE, ATTACKS_FP, sampleClip } from '../characters/anims.js';
 import { combinePose } from '../characters/animate.js';
-import {
-  weaponTypeForItem,
-  WEAPON_TYPES,
-  isGunType,
-  isCrossbowType,
-  isHandShooterType,
-  isShooterType,
-} from './fpsWeapon.js';
-import { CROSSBOW_FEEL } from './crossbowFeel.js'; // the crossbow's row on the pistol lane
-import { createPair, PAIR_TRIGGER } from './gun/pistolPair.js'; // PISTOL-PORT: a Pistolet fires on the pistol lab's own machines
+import { weaponTypeForItem, WEAPON_TYPES, isCrossbowType } from './fpsWeapon.js';
+import { CROSSBOW_FEEL } from './crossbow/crossbowFeel.js'; // the crossbow's row on its lane
+import { createCrossbowPair, PAIR_TRIGGER } from './crossbow/crossbowPair.js'; // a crossbow fires on its own machines
 import { WEAPONS } from '../characters/weapons.js';
 import { POSES } from '../characters/poses.js';
 import { calculateAttackDamage } from './formulas.js';
@@ -73,11 +64,11 @@ import {
   offHandBurden,
   offHandHold,
   DUAL,
-  gunHandOf,
+  crossbowHandOf,
   mixedStrike,
   otherHand,
   MIXED,
-} from './twoHands/handsLaw.js'; // TWO-HANDS: which hand strikes, and what the off hand costs; MIXED-PAIR: a blade and a gun
+} from './twoHands/handsLaw.js'; // TWO-HANDS: which hand strikes, and what the off hand costs; MIXED-PAIR: a blade and a crossbow
 import { isHandWraps, fistWrapsOf } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the wraps are no weapon; both fists wear them
 import { getItemHands } from '../systems/equip.js'; // TWO-HANDS: a hand's item as the law reads it (one-handed or not)
 import { readSwing } from './swingLaw.js'; // TWO-HANDS: the striking weapon's weight and the Strength, for the off hand's burden
@@ -306,10 +297,10 @@ export function handDesc(item) {
 /** TWO-HANDS: the left hand holding a shield (UpdateHands blanks its cache, so the law is told so outright). */
 const SHIELD_HAND = Object.freeze({ item: true, shield: true });
 
-/** AUDIT MIXED-PAIR L1-3: A RELOAD A FLOAT'S WIDTH FROM ITS END IS ENDED. The gun machine sums `dt * 1000` (gunMachine.js,
- *  the prototype's own, untouched), which lands a hair either side of `cooldownMs` by the frame rate - 126 frames of 16.67 ms
- *  are 2100.000000000003, 63 of 33.33 ms 2099.999999999998 - and a mixed pair's gun is asked only as the blade's blow ends:
- *  a hair short cost the gun a whole swing at 30 fps that 60 did not. Asked as the pair's turn is decided, the reload's
+/** AUDIT MIXED-PAIR L1-3: A RELOAD A FLOAT'S WIDTH FROM ITS END IS ENDED. A crossbow's machine sums `dt * 1000`
+ *  (crossbow/crossbowMachine.js), which lands a hair either side of `cooldownMs` by the frame rate - 126 frames of 16.67 ms
+ *  are 2100.000000000003, 63 of 33.33 ms 2099.999999999998 - and a mixed pair's crossbow is asked only as the blade's blow
+ *  ends: a hair short cost it a whole swing at 30 fps that 60 did not. Asked as the pair's turn is decided, the reload's
  *  own step ends it (the machine's `ready`); nothing else reads it. */
 const RELOAD_EPS_MS = 1e-6;
 function settleReload(g) {
@@ -368,23 +359,23 @@ export class PlayerWeapon {
     this._lastHand = null;
     this._lastEnd = -Infinity;
     this._burdenCarry = 0; // AUDIT 2: the fraction of a tick the off hand's last blow owed its burden, paid on its next (handsLaw.js offHandHold)
-    /** PISTOL-PORT: the pistol lab's pair a Pistolet fires on (one pistol or two - `_pistolsFor`), each hand's strike as it
-     *  was pulled and its direction - null for every other weapon. */
-    this.pistols = null;
-    this._pistolsAway = null; // the pistols while another weapon is in use - their reloads run on (AUDIT PISTOLET A3)
-    this._bladeTurn = false; // MIXED-PAIR: the classic machine stepped as the pair's blade's last update, not as the pistols' mirror
-    this._shotMirror = false; // AUDIT MIXED-PAIR L1-4: the classic machine mirrors a shot - from its pull to its frames' end (`_pistolsStep`'s 'done')
-    this._shotHand = null; // AUDIT MIXED-PAIR L1-1: the hand whose shot's hit was last handed to the host - a gun pair's, while the arm holds it
-    this._pistolHeld = null; // AUDIT PISTOL-PORT A3: the items in each hand last frame, so a pistol moved takes its machine
-    this._pistolHits = []; // AUDIT PISTOL-PORT A2: the hands whose hit is due, handed to the host one an update
-    this._classicCooldown = 0; // AUDIT PISTOL-PORT C1: what the classic machine was owed when the pistols took it over
-    this._pistolStrikes = { R: null, L: null };
-    this._pistolDir = { R: 'StrikeDown', L: 'StrikeDown' };
-    /** MIXED-PAIR: may a mixed pair's gun fire a pull - the rig's word (a Pellet for the shot, combat/weapon/weaponRig.js
-     *  pelletsOwed); a pull it refuses falls to the blade (handsLaw.js mixedStrike). */
-    this.gunReady = () => true;
-    /** MIXED-PAIR: is a shot's hit still held for the Morrowind arm's release (MW-D42) - the rig's word; the gun's strike
-     *  is not over, and the classic machine not the blade's, until it lands. */
+    /** The pair a crossbow fires on (one crossbow or two - `_crossbowsFor`), each hand's strike as it was pulled and its
+     *  direction - null for every other weapon. */
+    this.crossbows = null;
+    this._crossbowsAway = null; // the crossbows while another weapon is in use - their reloads run on
+    this._bladeTurn = false; // MIXED-PAIR: the classic machine stepped as the pair's blade's last update, not as the crossbows' mirror
+    this._shotMirror = false; // AUDIT MIXED-PAIR L1-4: the classic machine mirrors a shot - from its pull to its frames' end (`_crossbowsStep`'s 'done')
+    this._shotHand = null; // AUDIT MIXED-PAIR L1-1: the hand whose shot's hit was last handed to the host - a pair's, while the arm holds it
+    this._crossbowHeld = null; // the items in each hand last frame, so a crossbow moved takes its machine
+    this._crossbowHits = []; // the hands whose hit is due, handed to the host one an update
+    this._classicCooldown = 0; // what the classic machine was owed when the crossbows took it over
+    this._crossbowStrikes = { R: null, L: null };
+    this._crossbowDir = { R: 'StrikeDown', L: 'StrikeDown' };
+    /** MIXED-PAIR: may a mixed pair's crossbow loose a pull - the rig's word (a bolt for the shot, combat/weapon/weaponRig.js
+     *  boltsOwed); a pull it refuses falls to the blade (handsLaw.js mixedStrike). */
+    this.crossbowReady = () => true;
+    /** MIXED-PAIR: is a shot's hit still held for the Morrowind arm's release (MW-D42) - the rig's word; the crossbow's
+     *  strike is not over, and the classic machine not the blade's, until it lands. */
     this.shotHeld = () => false;
     this.sheathed = true; // classic starts sheathed; Z readies (WeaponManager.Sheathed)
     this.lastDrawMs = 0; // PCO1: the last bow shot's weaponAnimTime (_bowAnimTimeMs)
@@ -500,12 +491,12 @@ export class PlayerWeapon {
     return this.usingRightHand ? 'R' : 'L';
   }
   /** TWO-HANDS: the hand in use this frame - the striking hand while a strike is in flight, else the lead. AUDIT MIXED-PAIR
-   *  L1-1: A SHOT IS ITS GUN'S UNTIL IT LANDS - its frames, and a hit the Morrowind arm holds for its release after them
-   *  (`shotHeld`, MW-D42): a mixed pair's gun hand wherever its strike was named, a gun pair's held shot's own hand - so
-   *  the host that reads `weapon` at the hit reads the gun that fired it, never the lead blade or the lead pistol. */
+   *  L1-1: A SHOT IS ITS CROSSBOW'S UNTIL IT LANDS - its frames, and a hit the Morrowind arm holds for its release after
+   *  them (`shotHeld`, MW-D42): a mixed pair's crossbow hand wherever its strike was named, a crossbow pair's held shot's
+   *  own hand - so the host that reads `weapon` at the hit reads the crossbow that loosed it, never the lead's. */
   get activeHand() {
-    if (this.mixedPair && this._gunStriking()) return /** @type {'R'|'L'} */ (this.gunHand);
-    if (this.gunPair && this._shotHand && this.shotHeld() === true) return this._shotHand;
+    if (this.mixedPair && this._crossbowStriking()) return /** @type {'R'|'L'} */ (this.crossbowHand);
+    if (this.crossbowPair && this._shotHand && this.shotHeld() === true) return this._shotHand;
     return twoHanded(this.handsMode) && this.strike && this.machine.state !== 'Idle' ? this.strike.hand : this.leadHand;
   }
   /** TWO-HANDS: a hand's item, as UpdateHands cached it (null for an empty hand or a shield). HAND-WRAPS (AUDIT B): null
@@ -540,9 +531,9 @@ export class PlayerWeapon {
   get blowWeight() {
     return this.offStrike ? OFF_HAND_BLOW.blowWeight : 1;
   }
-  /** AUDIT PISTOLET A1: is this item the OFF hand's in a pair - a shot's own weapon read at its impact (combat/arrowFlight.js
-   *  playerArrowHitFoe). A shot lands after its strike is done, when `offStrike` has gone back to the lead, so the gun it
-   *  left is what says whose shot it was: two Pistolets are two items. */
+  /** Is this item the OFF hand's in a pair - a shot's own weapon read at its impact (combat/arrowFlight.js
+   *  playerArrowHitFoe). A shot lands after its strike is done, when `offStrike` has gone back to the lead, so the crossbow
+   *  it left is what says whose shot it was: two crossbows are two items. */
   isOffHandItem(item) {
     return !!item && this.handsMode === HANDS_MODE.Dual && item === this.handItem(this.leadHand === 'L' ? 'R' : 'L');
   }
@@ -562,173 +553,156 @@ export class PlayerWeapon {
   }
 
   /**
-   * PISTOLET: A PAIR OF GUNS - two Dwarven Pistolets, one in each hand (handsLaw.js DUAL_GUN_TYPES). They fire on the
-   * pistol lab's own pair (PISTOL-PORT, `_pistolsFor` below): each pistol its own machine, its own six frames and its own
-   * reload, the hands taking turns by the law's flurry - and a pull the law gives to a hand still reloading falls to the
-   * loaded one (a sword can always swing; a pistol mid-reload cannot fire).
+   * A PAIR OF CROSSBOWS, one in each hand (handsLaw.js DUAL_CROSSBOW_TYPES), on its own pair (`_crossbowsFor` below): each
+   * crossbow its own machine, its own frames and its own reload, the hands taking turns by the law's flurry - and a pull
+   * the law gives to a hand still reloading falls to the loaded one (a sword can always swing; a crossbow mid-reload
+   * cannot loose).
    */
-  get gunPair() {
+  get crossbowPair() {
     return (
       this.handsMode === HANDS_MODE.Dual &&
-      isShooterType(weaponTypeForItem(this.handItem('R'))) &&
-      isShooterType(weaponTypeForItem(this.handItem('L')))
+      isCrossbowType(weaponTypeForItem(this.handItem('R'))) &&
+      isCrossbowType(weaponTypeForItem(this.handItem('L')))
     );
   }
-  /** MIXED-PAIR (handsLaw.js gunHandOf): the hand of a blade-and-Pistolet pair that holds the gun, or null. */
-  get gunHand() {
+  /** MIXED-PAIR (handsLaw.js crossbowHandOf): the hand of a blade-and-crossbow pair that holds the crossbow, or null. */
+  get crossbowHand() {
     return this.handsMode === HANDS_MODE.Dual
-      ? gunHandOf(handDesc(this.handItem('R')), handDesc(this.handItem('L')))
+      ? crossbowHandOf(handDesc(this.handItem('R')), handDesc(this.handItem('L')))
       : null;
   }
-  /** MIXED-PAIR: a blade in one hand and a Pistolet in the other. */
+  /** MIXED-PAIR: a blade in one hand and a crossbow in the other. */
   get mixedPair() {
-    return this.gunHand !== null;
+    return this.crossbowHand !== null;
   }
-  /** MIXED-PAIR: the strike in flight is the mixed pair's gun's - its shot on the pistol's machine, mirrored on the classic
-   *  one until its frames end (`_pistolsStep`'s 'done') - or its hit still held for the arm's release (`shotHeld`). AUDIT
-   *  MIXED-PAIR L1-4: read off the mirror itself, not the strike's hand - a gun moved to the other hand (or a gun pair's
-   *  pistol swapped for a blade) mid-shot is still a shot to its frames' end, never continued as the blade's swing. */
-  _gunStriking() {
-    return !!this.gunHand && (this._shotMirror || this.shotHeld() === true);
+  /** MIXED-PAIR: the strike in flight is the mixed pair's crossbow's - its shot on its own machine, mirrored on the
+   *  classic one until its frames end (`_crossbowsStep`'s 'done') - or its hit still held for the arm's release
+   *  (`shotHeld`). AUDIT MIXED-PAIR L1-4: read off the mirror itself, not the strike's hand - a crossbow moved to the other
+   *  hand mid-shot is still a shot to its frames' end, never continued as the blade's swing. */
+  _crossbowStriking() {
+    return !!this.crossbowHand && (this._shotMirror || this.shotHeld() === true);
   }
-  /** PISTOLET: is a hand's pistol loaded - its own machine Idle (a hand with no pistol is never waiting). */
+  /** Is a hand's crossbow loaded - its own machine Idle (a hand with no crossbow is never waiting). */
   handLoaded(hand) {
-    return this.pistols ? this.pistols[hand].state === 'Idle' : true;
+    return this.crossbows ? this.crossbows[hand].state === 'Idle' : true;
   }
-  /** PISTOLET: the machine time a hand's pistol is loaded again (0 when it is). */
+  /** The machine time a hand's crossbow is loaded again (0 when it is). */
   handReloadUntil(hand) {
-    const left = this.pistols ? this._pistolLeft(hand) : 0;
+    const left = this.crossbows ? this._crossbowLeft(hand) : 0;
     return left > 0 ? this.machine.now + left : 0;
   }
 
   /**
-   * PISTOL-PORT (bible/05-Combat/Dwarven-Pistolet.md "PISTOL-PORT"; the owner: "I want the prototype itself implemented
-   * just like we did with thunderlock"): A PISTOLET FIRES ON THE PISTOL LAB'S OWN MACHINES - one pistol, or a pair -
-   * combat/gun/pistolPair.js createPair: two of the gun lab's machines and the page's trigger law, each pistol its own six
-   * frames and its own reload, so a pair's second shot leaves while the first is still mid-shot, as it does on the page.
-   * The classic machine keeps every reader it has as the pistols' MIRROR (`_pistolsMirror`): a strike while any pistol
-   * fires, the latest one's frame, and the soonest a pistol is loaded; and its 'hit' is the pistol whose hit frame it is,
-   * that hand's weapon and strike made current for the hosts that fire the shot. The pair, or null: a weapon that is no
-   * Pistolet puts it by (`_pistolsAway`, stepped while it is, so a reload runs on the clock as AUDIT PISTOLET A3 kept it -
-   * never skipped by drawing a sword and the pistol back); sheathed, the pistols in the hands keep theirs.
+   * A CROSSBOW FIRES ON ITS OWN MACHINES - one crossbow, or a pair (crossbow/crossbowPair.js createCrossbowPair), each its
+   * own frames and its own reload, so a pair's second shot leaves while the first is still mid-shot. The classic machine
+   * keeps every reader it has as the crossbows' MIRROR (`_crossbowsMirror`): a strike while any crossbow fires, the
+   * latest one's frame, and the soonest one is loaded; and its 'hit' is the crossbow whose hit frame it is, that hand's
+   * weapon and strike made current for the hosts that fire the shot. The pair, or null: a weapon that is no crossbow puts
+   * it by (`_crossbowsAway`, stepped while it is, so a reload runs on the clock - never skipped by drawing a sword and the
+   * crossbow back); sheathed, the crossbows in the hands keep theirs.
    */
-  _pistolsFor() {
-    const pair = this.gunPair,
-      gh = this.gunHand; // MIXED-PAIR: a blade-and-gun pair's one pistol is the gun hand's, whichever hand strikes
+  _crossbowsFor() {
+    const pair = this.crossbowPair,
+      ch = this.crossbowHand; // MIXED-PAIR: a blade-and-crossbow pair's one crossbow is its own hand's, whichever hand strikes
     const held = pair
       ? this.handItem('R')
-      : gh
-        ? this.handItem(gh)
+      : ch
+        ? this.handItem(ch)
         : (this.weapon ?? (this.sheathed ? this.handItem(this.leadHand) : null));
-    const type = weaponTypeForItem(held);
-    if (!isHandShooterType(type)) {
-      if (this.pistols) this._pistolsPutBy();
+    if (!isCrossbowType(weaponTypeForItem(held))) {
+      if (this.crossbows) this._crossbowsPutBy();
       return null;
     }
-    // a crossbow fires on the same lane with its own frames and clock: machines of the other kind are not its
-    const kind = isCrossbowType(type) ? 'crossbow' : 'pistolet';
-    const feel = kind === 'crossbow' ? CROSSBOW_FEEL : PISTOLET_FEEL;
-    if (this.pistols && this.pistols.kind !== kind) this._pistolsPutBy();
-    if (this._pistolsAway && this._pistolsAway.kind !== kind) this._pistolsAway = null;
+    const feel = CROSSBOW_FEEL;
     const trigger = pair ? PAIR_TRIGGER.Alternate : PAIR_TRIGGER.Single;
-    if (!this.pistols) this._classicCooldown = this.machine.cooldownUntil; // AUDIT PISTOL-PORT C1: kept for the weapon put by
-    this.pistols ??=
-      this._pistolsAway ??
-      Object.assign(
-        createPair({
-          trigger,
-          fps: feel.fps,
-          cooldownMs: feel.reloadMs,
-          hitFrame: feel.hitFrame,
-          frames: feel.frames, // the crossbow's seven; the Pistolet's row names none, so its strip's
-        }),
-        { kind },
-      );
-    this._pistolsAway = null;
-    this.pistols.trigger = trigger;
-    // AUDIT PISTOL-PORT A3: A RELOAD IS THE PISTOL'S, NOT THE HAND'S - a pistol moved to the other hand (unequipped and
-    // worn in the other, its equip delay nought) takes its own machine with it; on the hand's, one Pistolet juggled
-    // between the hands fired a pair's rate at full damage
+    if (!this.crossbows) this._classicCooldown = this.machine.cooldownUntil; // kept for the weapon put by
+    this.crossbows ??=
+      this._crossbowsAway ??
+      createCrossbowPair({ trigger, fps: feel.fps, cooldownMs: feel.reloadMs, hitFrame: feel.hitFrame, frames: feel.frames });
+    this._crossbowsAway = null;
+    this.crossbows.trigger = trigger;
+    // A RELOAD IS THE CROSSBOW'S, NOT THE HAND'S - a crossbow moved to the other hand (unequipped and worn in the other,
+    // its equip delay nought) takes its own machine with it; on the hand's, one crossbow juggled between the hands loosed
+    // a pair's rate at full damage
     const R = this.handItem('R'),
       L = this.handItem('L'),
-      was = this._pistolHeld;
+      was = this._crossbowHeld;
     if (was && ((R && R === was.L && R !== was.R) || (L && L === was.R && L !== was.L)))
-      [this.pistols.R, this.pistols.L] = [this.pistols.L, this.pistols.R];
-    this._pistolHeld = { R, L };
-    // one pistol is the page's single, on the machine of the hand that HOLDS it - a pair broken mid-reload keeps the
-    // pistol left its own reload (AUDIT PISTOLET A3); where it is drawn is the rig's (pistolLane.js flipOf)
-    this.pistols.lead = pair
+      [this.crossbows.R, this.crossbows.L] = [this.crossbows.L, this.crossbows.R];
+    this._crossbowHeld = { R, L };
+    // one crossbow is the pair's single, on the machine of the hand that HOLDS it - a pair broken mid-reload keeps the
+    // crossbow left its own reload; where it is drawn is the rig's (crossbow/crossbowLane.js flipOf)
+    this.crossbows.lead = pair
       ? this.leadHand
-      : (gh ?? (held === this.handItem('L') && held !== this.handItem('R') ? 'L' : 'R'));
-    this.pistols.inPair = !!gh; // MIXED-PAIR: one pistol, a hand of a pair - drawn on its own hand's side (combat/gun/pistolLane.js)
-    // MIXED-PAIR (handsLaw.js MIXED.RELOAD): the gun beside a blade reloads one-handed - each machine's own reload, so a
-    // pair that stops being mixed (the blade put away mid-reload) loads at a free hand's pace from there
+      : (ch ?? (held === this.handItem('L') && held !== this.handItem('R') ? 'L' : 'R'));
+    this.crossbows.inPair = !!ch; // MIXED-PAIR: one crossbow, a hand of a pair - drawn on its own hand's side (crossbow/crossbowLane.js)
+    // MIXED-PAIR (handsLaw.js MIXED.RELOAD): the crossbow beside a blade reloads one-handed - each machine's own reload, so
+    // a pair that stops being mixed (the blade put away mid-reload) loads at a free hand's pace from there
     // AUDIT MIXED-PAIR L1-6: a reload under way keeps the share it has loaded - the rest loads at the new pace
     for (const h of /** @type {const} */ (['R', 'L'])) {
-      const g = this.pistols[h],
-        ms = feel.reloadMs * (h === gh ? MIXED.RELOAD : 1);
+      const g = this.crossbows[h],
+        ms = feel.reloadMs * (h === ch ? MIXED.RELOAD : 1);
       if (g.cooldownMs === ms) continue;
       if (g.state === 'Cooling' && g.cooldownMs > 0) g._cool *= ms / g.cooldownMs;
       g.cooldownMs = ms;
     }
-    return this.pistols;
+    return this.crossbows;
   }
-  /** PISTOL-PORT: the seconds until a pistol is loaded again - its frames still to play and its reload, nought when Idle. */
-  _pistolLeft(hand) {
-    const g = this.pistols[hand];
+  /** The seconds until a crossbow is loaded again - its frames still to play and its reload, nought when Idle. */
+  _crossbowLeft(hand) {
+    const g = this.crossbows[hand];
     if (g.state === 'Idle') return 0;
     if (g.state === 'Cooling') return Math.max(0, g.cooldownMs - g.cooledMs) / 1000;
-    return Math.max(0, g.frames / g.fps - g._t) + g.cooldownMs / 1000; // THUNDERLOCK-ART2's audit: the machine's own cycle length, never the lab sheet's
+    return Math.max(0, g.frames / g.fps - g._t) + g.cooldownMs / 1000; // the machine's own cycle length
   }
-  /** PISTOL-PORT: the classic machine as the pistols' mirror - in the latest firing pistol's strike while any fires. */
-  _pistolsMirror() {
+  /** The classic machine as the crossbows' mirror - in the latest firing crossbow's strike while any fires. */
+  _crossbowsMirror() {
     const m = this.machine,
-      p = this.pistols,
+      p = this.crossbows,
       hands = p.hands();
     const firing = hands.filter((h) => p[h].state === 'Firing');
     const h = firing.includes(p.last) ? p.last : firing[0];
-    m.state = h ? this._pistolDir[h] : 'Idle';
+    m.state = h ? this._crossbowDir[h] : 'Idle';
     m.frame = h ? p[h].frame : 0;
     m.tick = 1 / p.R.fps;
-    m.hitFrame = p.R.hitFrame; // AUDIT PISTOL-PORT C4: the pistols' own frame clock - the arm's flash runs on it
-    // MIXED-PAIR: the gun's reload is the gun's alone - the blade beside it swings as soon as the shot's frames end
+    m.hitFrame = p.R.hitFrame; // the crossbows' own frame clock
+    // MIXED-PAIR: the crossbow's reload is its own alone - the blade beside it swings as soon as the shot's frames end
     m.cooldownUntil = this.mixedPair
       ? Math.max(m.now, this._classicCooldown)
-      : m.now + Math.min(...hands.map((x) => this._pistolLeft(x))); // AUDIT MIXED-PAIR L1-5: and what the machine was owed when the pistols took it (AUDIT PISTOL-PORT C1)
+      : m.now + Math.min(...hands.map((x) => this._crossbowLeft(x))); // AUDIT MIXED-PAIR L1-5: and what the machine was owed when the crossbows took it
   }
-  /** PISTOL-PORT: a pull - the page's (`pull`), or a technique's the lead hand's (`fireHand`). True when a pistol fired. */
-  _pistolShot(state, lead, s = null) {
-    const p = this.pistols,
-      pair = this.gunPair;
+  /** A pull - the pair's (`pull`), or a technique's the lead hand's (`fireHand`). True when a crossbow loosed. */
+  _crossbowShot(state, lead, s = null) {
+    const p = this.crossbows,
+      pair = this.crossbowPair;
     const fired = lead ? p.fireHand(p.lead) : p.pull(0);
     if (!fired.length) return false;
     const h = fired[0];
-    // MIXED-PAIR: `s` is the law's strike for the gun hand (its flurry and its off), the pair's exchange the classic clock's
-    this._pistolStrikes[h] = s ?? {
+    // MIXED-PAIR: `s` is the law's strike for the crossbow hand (its flurry and its off), the pair's exchange the classic clock's
+    this._crossbowStrikes[h] = s ?? {
       hand: pair ? h : this.leadHand,
       flurry: !!p.lastShot?.flurry,
       off: pair && h !== this.leadHand,
     };
-    this._pistolDir[h] = state;
-    this.strike = this._pistolStrikes[h];
+    this._crossbowDir[h] = state;
+    this.strike = this._crossbowStrikes[h];
     this._shotMirror = true;
     if (pair || s) this.weapon = this.handItem(h);
-    this._pistolsMirror();
+    this._crossbowsMirror();
     return true;
   }
-  /** AUDIT PISTOL-PORT A9: the pistols put by for another weapon - their reloads run on (`_pistolsAway`), and the classic
-   *  machine stops mirroring them: no shot of theirs is still to land, nor finished as the new weapon's blow, and the new
-   *  weapon never waits out a pistol's reload. AUDIT PISTOL-PORT C1: but it does wait out its OWN - the classic machine is
-   *  given back what it was owed when the pistols took it (a Thunderlock swapped through a Pistolet for one frame by the
-   *  quickslot key, its equip delay nought, fired again at once: three times its rate). */
-  _pistolsPutBy() {
+  /** The crossbows put by for another weapon - their reloads run on (`_crossbowsAway`), and the classic machine stops
+   *  mirroring them: no shot of theirs is still to land, nor finished as the new weapon's blow, and the new weapon never
+   *  waits out a crossbow's reload. But it does wait out its OWN - the classic machine is given back what it was owed when
+   *  the crossbows took it (a bow swapped through a crossbow for one frame by the quickslot key would loose again at once). */
+  _crossbowsPutBy() {
     const m = this.machine;
-    this._pistolsAway = this.pistols;
-    this.pistols = null;
-    this._pistolHits.length = 0;
+    this._crossbowsAway = this.crossbows;
+    this.crossbows = null;
+    this._crossbowHits.length = 0;
     this._shotMirror = false;
-    // MIXED-PAIR: a blade-and-gun pair's gun put by mid-blow - the machine is the blade's, its blow lands as a swap never cut
-    // one; AUDIT MIXED-PAIR L1-5: owing what it was owed when the pistols took it (AUDIT PISTOL-PORT C1)
+    // MIXED-PAIR: a blade-and-crossbow pair's crossbow put by mid-blow - the machine is the blade's, its blow lands as a swap
+    // never cut one; AUDIT MIXED-PAIR L1-5: owing what it was owed when the crossbows took it
     if (this._bladeTurn) {
       m.cooldownUntil = Math.max(this._classicCooldown, m.cooldownUntil);
       return;
@@ -738,51 +712,50 @@ export class PlayerWeapon {
     m.cooldownUntil = Math.max(this._classicCooldown, m.now);
     this.strike = null;
   }
-  /** AUDIT PISTOL-PORT A5: the pistol shots pulled whose hit is not yet handed to the host - each owes its Pellet. */
-  pistolShotsDue() {
-    const p = this.pistols;
+  /** The shots pulled whose hit is not yet handed to the host - each owes its bolt. */
+  crossbowShotsDue() {
+    const p = this.crossbows;
     return p
-      ? this._pistolHits.length + p.hands().filter((h) => p[h].state === 'Firing' && p[h].frame < p[h].hitFrame).length
+      ? this._crossbowHits.length + p.hands().filter((h) => p[h].state === 'Firing' && p[h].frame < p[h].hitFrame).length
       : 0;
   }
   /**
-   * PISTOL-PORT: one step of the pistols, on the machine's clock - each pistol's hit, the mirror, and the strike's end.
-   * AUDIT PISTOL-PORT A2: ONE HIT AN UPDATE. Every host fires a 'hit' with the weapon, strike and blow the player weapon
-   * holds as it reads the event, and two machines can hit in one step (a flurry pulled a frame apart, a 50 ms frame): both
-   * were the second pistol's - its weapon, its off-hand blow, its barrel. So a hit due is queued, in the order the pistols
-   * fired, and handed out one an update with its own hand current; the second lands a frame later, never as the first.
-   * AUDIT PISTOL-PORT A6: a pistol no longer drawn (a pair broken between a pull and its hit) fires nothing.
+   * One step of the crossbows, on the machine's clock - each crossbow's hit, the mirror, and the strike's end. ONE HIT AN
+   * UPDATE: every host fires a 'hit' with the weapon, strike and blow the player weapon holds as it reads the event, and
+   * two machines can hit in one step (a flurry pulled a frame apart, a 50 ms frame). So a hit due is queued, in the order
+   * the crossbows fired, and handed out one an update with its own hand current; the second lands a frame later, never as
+   * the first. A crossbow no longer drawn (a pair broken between a pull and its hit) looses nothing.
    */
-  _pistolsStep(dt) {
+  _crossbowsStep(dt) {
     const m = this.machine,
-      p = this.pistols;
+      p = this.crossbows;
     m.now += dt;
     m.ranged = true;
     const ev = p.step(dt);
     const due = ['R', 'L'].filter((h) => ev[h] === 'hit');
     if (due.length === 2 && due[0] === p.last) due.reverse(); // the earlier shot first - `last` fired most recently
-    this._pistolHits.push(...due);
+    this._crossbowHits.push(...due);
     const evs = [];
-    while (this._pistolHits.length) {
-      const h = this._pistolHits.shift();
+    while (this._crossbowHits.length) {
+      const h = this._crossbowHits.shift();
       if (!p.hands().includes(h)) continue;
-      this.strike = this._pistolStrikes[h] ?? this.strike;
-      if (this.gunPair) this.weapon = this.handItem(h);
+      this.strike = this._crossbowStrikes[h] ?? this.strike;
+      if (this.crossbowPair) this.weapon = this.handItem(h);
       this._shotHand = h;
       evs.push('hit');
       break;
     }
-    this._pistolsMirror();
-    if (this.strike && m.state === 'Idle' && !this._pistolHits.length) {
+    this._crossbowsMirror();
+    if (this.strike && m.state === 'Idle' && !this._crossbowHits.length) {
       evs.push('done');
-      // MIXED-PAIR: a blade-and-gun pair's exchange is the classic clock's, the blade's and the shot's alike - the shot's end
+      // MIXED-PAIR: a blade-and-crossbow pair's exchange is the classic clock's, the blade's and the shot's alike - the shot's end
       // is the one the blade answers from
       if (this.mixedPair) {
         this._lastHand = this.strike.hand;
         this._lastEnd = m.now;
       }
       this._shotMirror = false;
-      this.strike = null; // the pistols keep their own flurry clock (pistolPair.js `last`, `lastEnd`) - the classic one is a sword's
+      this.strike = null; // the crossbows keep their own flurry clock (crossbowPair.js `last`, `lastEnd`) - the classic one is a sword's
     }
     return evs;
   }
@@ -792,29 +765,29 @@ export class PlayerWeapon {
    *  hand's whatever the exchange (a technique: the weapon it was chosen for). */
   _attack(state, { lead = false } = {}) {
     if (this.mixedPair) return this._mixedAttack(state, lead); // MIXED-PAIR: the hands take turns, each by its own kind
-    if (this._pistolsFor()) return this._pistolShot(state, lead); // PISTOL-PORT: a Pistolet's pull is the page's
+    if (this._crossbowsFor()) return this._crossbowShot(state, lead); // a crossbow's pull is its pair's
     return this._swing(state, lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike());
   }
 
   /**
-   * MIXED-PAIR (handsLaw.js gunHandOf, mixedStrike): A BLADE AND A PISTOLET. The law names the hand (the lead opens, the
-   * other answers inside FLURRY_WINDOW), and each hand strikes by its kind - the gun's pull on its own pistol machine (its
-   * six frames and its reload, PISTOL-PORT), the blade's swing on the classic machine with every term a pair's blow has.
-   * ONE STRIKE AT A TIME: a pull while either is in flight starts nothing (the classic machine is busy - mirroring the
-   * shot while its frames play), so the blade fills the gun's reload and never rides over its shot. A pull the law gives a
-   * gun that cannot fire (reloading, or no Pellet for it - `gunReady`) falls to the blade; a technique is the lead's
-   * alone, and waits for a lead gun's reload.
+   * MIXED-PAIR (handsLaw.js crossbowHandOf, mixedStrike): A BLADE AND A CROSSBOW. The law names the hand (the lead opens,
+   * the other answers inside FLURRY_WINDOW), and each hand strikes by its kind - the crossbow's pull on its own machine
+   * (its frames and its reload), the blade's swing on the classic machine with every term a pair's blow has. ONE STRIKE
+   * AT A TIME: a pull while either is in flight starts nothing (the classic machine is busy - mirroring the shot while its
+   * frames play), so the blade fills the crossbow's reload and never rides over its shot. A pull the law gives a crossbow
+   * that cannot loose (reloading, or no bolt for it - `crossbowReady`) falls to the blade; a technique is the lead's
+   * alone, and waits for a lead crossbow's reload.
    */
   _mixedAttack(state, lead) {
-    const gh = this.gunHand;
-    if (this.machine.state !== 'Idle' || this._gunStriking()) return false;
-    const p = this._pistolsFor();
-    settleReload(p?.[gh]);
-    const gunReady = !!p && p[gh].state === 'Idle' && this.gunReady() !== false;
+    const ch = this.crossbowHand;
+    if (this.machine.state !== 'Idle' || this._crossbowStriking()) return false;
+    const p = this._crossbowsFor();
+    settleReload(p?.[ch]);
+    const crossbowReady = !!p && p[ch].state === 'Idle' && this.crossbowReady() !== false;
     const named = lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike();
-    const s = lead ? named : mixedStrike(named, { gunHand: gh, gunReady, lead: this.leadHand });
-    if (s.hand === gh) return gunReady && this._pistolShot(state, true, s);
-    this._tuneClassic(weaponTypeForItem(this.handItem(s.hand))); // the blade's law - the gun's last shot left the machine on its own clock
+    const s = lead ? named : mixedStrike(named, { crossbowHand: ch, crossbowReady, lead: this.leadHand });
+    if (s.hand === ch) return crossbowReady && this._crossbowShot(state, true, s);
+    this._tuneClassic(weaponTypeForItem(this.handItem(s.hand))); // the blade's law - the crossbow's last shot left the machine on its own clock
     return this._swing(state, s);
   }
 
@@ -825,7 +798,7 @@ export class PlayerWeapon {
     if (twoHanded(this.handsMode) && !this.weapon?.werecreatureClaws) this.weapon = this.handItem(s.hand);
     // TWO-HANDS (AUDIT): a flurry's blow is thrown from the raised hand - it starts FLURRY_FROM_FRAME frames into its
     // swing (handsLaw.js DUAL: quickness in frames, never in a tick's time, so it is the same at every frame rate)
-    // (a Pistolet never comes here - its pull is the page's, above, its six frames a mechanism's)
+    // (a crossbow never comes here - its pull is its pair's, above, its frames a mechanism's)
     if (s.flurry) this.machine.frame = DUAL.FLURRY_FROM_FRAME;
     // TWO-HANDS (AUDIT 2): the off hand's burden, in whole ticks held at its swing's end (handsLaw.js offHandHold) - read
     // off the striking weapon and the Strength as SWING-LAW reads them, on the tick this swing runs at
@@ -1106,7 +1079,7 @@ export class PlayerWeapon {
    *  weapon's technique (combat/techniques.js), by the same machineAttack a click takes; a bow's loose writes its draw
    *  time as the click's does (PCO1). True when it began. TECH-CANCEL: a swing in flight and the attack's cooldown are
    *  cut first (weaponStates.js machineCut) - and put back as they were if the strike still cannot begin (AUDIT
-   *  TECH-FEEDBACK F2: a gun's reload, a pair's other hand), so a refused technique costs the swing nothing. */
+   *  TECH-FEEDBACK F2: a crossbow's reload, a pair's other hand), so a refused technique costs the swing nothing. */
   techniqueStrike(strike) {
     const was = machineCut(this.machine);
     if (!this._attack(strike, { lead: true })) {
@@ -1139,9 +1112,9 @@ export class PlayerWeapon {
 
   /** @returns machine events; the caller resolves 'hit' via resolveHit. */
   update(dt) {
-    // MIXED-PAIR: between the gun's shots the classic machine is the BLADE's - its type, its tick - whatever the hand at
-    // rest; the gun's own machine reloads beside it (and its shot, while it plays, is mirrored as any Pistolet's)
-    const blade = this.mixedPair && !this._gunStriking() ? this.handItem(otherHand(this.gunHand)) : null;
+    // MIXED-PAIR: between the crossbow's shots the classic machine is the BLADE's - its type, its tick - whatever the hand
+    // at rest; the crossbow's own machine reloads beside it (and its shot, while it plays, is mirrored as any crossbow's)
+    const blade = this.mixedPair && !this._crossbowStriking() ? this.handItem(otherHand(this.crossbowHand)) : null;
     // FPSWeapon.AnimateWeapon reads WeaponType every tick, and
     // weaponRig.syncWorn swaps this.weapon between the worn item and
     // null whenever the player sheathes - so the unarmed gate is READ
@@ -1155,10 +1128,10 @@ export class PlayerWeapon {
     this.machine.isBow = t === WEAPON_TYPES.Bow;
     // ARROW2: the bow's idle frame is the setting's (FPSWeapon.cs:533-534) - read per step, as DFU reads Settings there
     this.machine.bowIdleDrawn = this.machine.isBow && !getBool('Controls', 'BowDrawback');
-    const pistols = this._pistolsFor();
+    const crossbows = this._crossbowsFor();
     this._bladeTurn = !!blade;
-    if (pistols && !blade) return this._pistolsStep(dt); // PISTOL-PORT: a Pistolet steps on the pistol lab's machines
-    (pistols ?? this._pistolsAway)?.step(dt); // and pistols put by for another weapon reload on (MIXED-PAIR: the pair's gun beside its blade)
+    if (crossbows && !blade) return this._crossbowsStep(dt); // a crossbow steps on its own machines
+    (crossbows ?? this._crossbowsAway)?.step(dt); // and crossbows put by for another weapon reload on (MIXED-PAIR: the pair's crossbow beside its blade)
     this._tuneClassic(t);
     const evs = machineStep(this.machine, dt, this.liveSpeed, this.animCtx?.() ?? null);
     // TWO-HANDS: a strike that ends is the one the next alternates from - its hand, and the machine time it ended
@@ -1170,32 +1143,15 @@ export class PlayerWeapon {
     return evs;
   }
 
-  /** The classic machine's per-weapon law for WeaponTypes `t` - the ranged half, the frame count, the gun's own cadence
-   *  (update(), each step; MIXED-PAIR: and a blade's swing begun beside the gun, whose shot left the machine on its clock). */
+  /** The classic machine's per-weapon law for WeaponTypes `t` - the ranged half and the bow's reload (update(), each
+   *  step; MIXED-PAIR: and a blade's swing begun beside the crossbow, whose shot left the machine on its clock). A
+   *  crossbow never steps this machine (`_crossbowsStep`, above): it is its mirror. */
   _tuneClassic(t) {
-    // THE PORT'S OWN WEAPON is RANGED but not a BOW, and the
-    // difference is the whole of why it is worth saying: a bow DRAWS -
-    // StrikeUp winds up, the string holds at frame 3, StrikeDown
-    // looses - and a gun has a trigger. So it keeps the melee
-    // one-shot (`isBow` false, its strip's seven frames instead of five through
-    // `machine.frames`) and takes the RANGED half of the bow's laws -
-    // the cooldown, and a shot that spends ammunition - through
-    // `machine.ranged`. The skill it is scored on is Archery either
-    // way; that is weaponSkillUsed's answer, not the machine's.
-    const thunderlock = isGunType(t); // PISTOL-PORT: the Thunderlock - a Pistolet never steps this machine (`_pistolsStep`, above)
-    this.machine.ranged = t === WEAPON_TYPES.Bow || thunderlock;
-    this.machine.frames = thunderlock ? THUNDERLOCK_NUM_FRAMES : null;
-    // FIELD-GUN7: the frame clock (14fps) and the hit frame (the muzzle flash) stay the lab's.
-    // BAL-ARCHERY: the reload is thunderlockReloadSeconds of live Speed, committed onto cooldownUntil
-    // when the shot ends, so a Speed change mid-pump does not move the pump already running.
-    this.machine.tick = thunderlock ? GUN_TICK_SECONDS : null;
-    // BOW-LAW: and the bow's reload is the swing's (characters/weaponStates.js bowReloadSeconds), read as the shot steps
-    this.machine.cooldown = thunderlock
-      ? thunderlockReloadSeconds(this.liveSpeed)
-      : t === WEAPON_TYPES.Bow
-        ? bowReloadSeconds(this.liveSpeed, this.animCtx?.() ?? null)
-        : null;
-    this.machine.hitFrame = thunderlock ? GUN_FEEL.hitFrame : null;
+    this.machine.ranged = t === WEAPON_TYPES.Bow;
+    this.machine.tick = null;
+    // BOW-LAW: the bow's reload is the swing's (characters/weaponStates.js bowReloadSeconds), read as the shot steps
+    this.machine.cooldown = t === WEAPON_TYPES.Bow ? bowReloadSeconds(this.liveSpeed, this.animCtx?.() ?? null) : null;
+    this.machine.hitFrame = null;
   }
 
   /** MW-PACE1: THE STRIKE JUST BEGUN, TIMED - when its hit lands and when it is done, at this frame's `dt`

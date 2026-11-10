@@ -677,10 +677,9 @@ export function itemLongName(item, opts) {
     ? localizedText('longArmorNameFormatString', '{0} {1}')
     : localizedText('longWeaponNameFormatString', '{0} {1}'), material, name);
 }
-/** AUDIT PISTOLET C9: an item whose OWN name already says its metal takes no second one - the Dwarven Pistolet and the
- *  Dwarven Thunderlock are minted Dwarven, and the pack read "Dwarven Dwarven Pistolet". PISTOLET-NAMES (2026-10-22): it
- *  is the template's name asked (as shown, templateText), never the whole one - a Magic's or a Rare's carries it inside
- *  its prefix and suffix ("Soldier's Dwarven Pistolet"), and asked whole it took the metal again in front. */
+/** An item whose OWN template name already says its metal takes no second one ("Dwarven Dwarven ..."). It is the
+ *  template's name asked (as shown, templateText), never the whole one - a Magic's or a Rare's carries it inside its
+ *  prefix and suffix, and asked whole it would take the metal again in front. */
 const namesItsMetal = (item, material) => String(templateText(templateByIndex(item?.templateIndex)) ?? '').toLowerCase().startsWith(`${String(material).toLowerCase()} `);
 /** A name that does not take the material as a prefix (ItemHelper.cs:302's early return, plus the ladder's
  *  own names). The metal, when the pack should say it, rides `itemNameParts().material` instead. AUDIT QUESTLINES

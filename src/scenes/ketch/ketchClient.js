@@ -90,11 +90,11 @@ import {
   KT_SPOILS_KEYS,
   KT_SPOILS_RECORDS_MAX,
   KT_SPOILS_GATHERED,
-  ketchConstructPellets,
-  ketchPelletsDue,
-  KT_PELLETS_KEY,
+  ketchConstructBolts,
+  ketchBoltsDue,
+  KT_BOLTS_KEY,
 } from '../../systems/ketch/ketchSpoils.js';
-import { createPellets } from '../../systems/thunderlock.js'; // KETCH-PELLETS: what her constructs drop
+import { createBolts } from '../../systems/crossbow.js'; // what her constructs drop
 import { createSpoilsPool, recoverSpoils } from '../spoilsPool.js';
 import { createKetchShares, ketchChestMouth } from './ketchShares.js';
 import { addItem, addGoldPieces } from '../../systems/inventory.js';
@@ -405,46 +405,45 @@ export function createKetchClient(deps) {
     onStruck: () => struck(),
     fell: (kind, id, at) => constructFell(kind, id, at),
   });
-  // KETCH-PELLETS (2026-10-25, the owner: "We need more aquireable sources of deeamer pellets"): A CONSTRUCT DOWNED LAYS
-  // ITS PELLETS ON HER DECK where it fell - on this screen, for me (each hand aboard its own pile, as the share is): once a
-  // body (its id, the ship's), a voyage's capped (KT_CONSTRUCT_PELLETS_MAX), on the dungeon's own dropped loot
-  // (dungeonContext.js layRemains); with no deck to lay them on, into the pack. AUDIT KETCH II L3-1: the cap her voyage's
-  // (`ship().n`), kept on the device (KT_PELLETS_KEY) - a reload or a second crew's ship that voyage tallied on, never afresh -
-  // and a body once a ship (its room's key in its own); L3-2: the bosses pay their own (ketchPelletsDue)
-  const pelletDrops = { n: -1, ids: new Set(), given: 0 };
+  // A CONSTRUCT DOWNED LAYS ITS BOLTS ON HER DECK where it fell - on this screen, for me (each hand aboard its own pile,
+  // as the share is): once a body (its id, the ship's), a voyage's capped (KT_CONSTRUCT_BOLTS_MAX), on the dungeon's own
+  // dropped loot (dungeonContext.js layRemains); with no deck to lay them on, into the pack. AUDIT KETCH II L3-1: the cap
+  // her voyage's (`ship().n`), kept on the device (KT_BOLTS_KEY) - a reload or a second crew's ship that voyage tallied
+  // on, never afresh - and a body once a ship (its room's key in its own); L3-2: the bosses pay their own (ketchBoltsDue)
+  const boltDrops = { n: -1, ids: new Set(), given: 0 };
   function constructFell(kind, id, at) {
     const sh = ship();
     if (!sh) return;
-    if (pelletDrops.n !== sh.n) {
+    if (boltDrops.n !== sh.n) {
       let kept = null;
       try {
-        kept = deps.store?.get?.(KT_PELLETS_KEY) ?? null;
+        kept = deps.store?.get?.(KT_BOLTS_KEY) ?? null;
       } catch {
         /* none kept */
       }
-      pelletDrops.n = sh.n;
-      pelletDrops.ids.clear();
-      pelletDrops.given = kept?.n === sh.n && Number.isFinite(kept.given) ? kept.given : 0;
+      boltDrops.n = sh.n;
+      boltDrops.ids.clear();
+      boltDrops.given = kept?.n === sh.n && Number.isFinite(kept.given) ? kept.given : 0;
     }
     const key = `${sh.key}:${kind}:${id}`;
-    if (pelletDrops.ids.has(key)) return;
-    pelletDrops.ids.add(key);
-    const due = ketchPelletsDue(kind, ketchConstructPellets(kind), pelletDrops.given),
+    if (boltDrops.ids.has(key)) return;
+    boltDrops.ids.add(key);
+    const due = ketchBoltsDue(kind, ketchConstructBolts(kind), boltDrops.given),
       n = due.n;
-    if (due.given !== pelletDrops.given) {
-      pelletDrops.given = due.given;
+    if (due.given !== boltDrops.given) {
+      boltDrops.given = due.given;
       try {
-        deps.store?.set?.(KT_PELLETS_KEY, { n: sh.n, given: due.given });
+        deps.store?.set?.(KT_BOLTS_KEY, { n: sh.n, given: due.given });
       } catch {
         /* memory holds it */
       }
     }
     if (!(n > 0)) return;
-    const shot = createPellets(n);
+    const shot = createBolts(n);
     try {
       if (modes()?.dungeonCtx?.layRemains?.([shot], [at[0], at[1], at[2]])) return;
     } catch (e) {
-      console.warn('[kt] pellets', e?.message ?? e);
+      console.warn('[kt] bolts', e?.message ?? e);
     }
     entity.items?.push?.(shot);
   }

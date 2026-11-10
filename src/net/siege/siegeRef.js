@@ -50,6 +50,7 @@ import {
   wardedCast,
   shieldedBlow,
 } from './refereeHealthShare.js';
+import { retiredGunTemplate, retiredGunMaterial } from '../../characters/retiredGuns.js';   // a pack's retired gun arms it as the crossbow it is mended into - a leaf
 
 /** A siege's room: `siege:<seat key>:<seat week>` - one a battle (Seats-Arc 6.2). */
 export const SIEGE_ROOM = /^siege:(0|[1-9]\d{0,9}):(0|[1-9]\d{0,5})$/;
@@ -109,7 +110,7 @@ export const SIEGE_FIGHTERS_MAX = 48;
 
 // ─── THE BUCKET (6.1: "DFU's own damage range for that weapon at that material, doubled for a critical") ───
 
-/** DFU's weapon templates (characters/weapons.js WEAPONS), and the port's own Thunderlock (its 7-26 span). */
+/** DFU's weapon templates (characters/weapons.js WEAPONS), and the port's own crossbow (SIEGE_CROSSBOW). */
 export const SIEGE_WEAPONS = Object.freeze({
   Dagger: 113,
   Tanto: 114,
@@ -156,11 +157,9 @@ export const SIEGE_WEAPON_MAX = Object.freeze({
   129: 17,
   130: 19, // BAL-ARCHERY: the bows' tops one past FormulaHelper's
 });
-/** The Thunderlock's template and span (characters/thunderlockIds.js, weapons.js THUNDERLOCK_SPAN - pinned equal). */
-export const SIEGE_THUNDERLOCK = Object.freeze({ template: 560, max: 26 });
-/** PISTOLET: the Dwarven Pistolet's template and span (characters/thunderlockIds.js PISTOLET_SPAN - pinned equal). A gun's
- *  blow is a shot, as the Thunderlock's is (siegeIsBow). */
-export const SIEGE_PISTOLET = Object.freeze({ template: 562, max: 15 });
+/** The crossbow's template and top (characters/crossbowIds.js CROSSBOW_TEMPLATE and CROSSBOW_SPAN - pinned equal; this
+ *  leaf imports no item table). Its blow is a shaft's, as a bow's is (siegeIsBow). */
+export const SIEGE_CROSSBOW = Object.freeze({ template: 564, max: 16 });
 /** DaggerfallUnityItem.GetWeaponMaterialModifier by material, Iron to Daedric (characters/weapons.js, pinned equal). */
 export const SIEGE_MATERIAL_MOD = Object.freeze([-1, 0, 0, 1, 2, 3, 3, 4, 5, 6]);
 /** Hand-to-hand's most at the skill's top (combat/formulas.js handToHandMaxDamage(100), pinned equal). */
@@ -191,21 +190,18 @@ export function siegeBlowMax(w, m, wa = null) {
 
 // ─── INT7: THE ARMS SIGNED (bible/06-Systems/Integrity-Arc.md, lane 2) ───
 
-/** A weapon's REACH: its top (SIEGE_WEAPON_MAX, the Thunderlock's span) plus its material's modifier (Iron's -1 to
- *  Daedric's 6) - the one number both referees' caps grow with (arenaLaw.js arenaBlowCap's table is this one, pinned
+/** A weapon's REACH: its top (SIEGE_WEAPON_MAX, the crossbow's SIEGE_CROSSBOW) plus its material's modifier (Iron's -1
+ *  to Daedric's 6) - the one number both referees' caps grow with (arenaLaw.js arenaBlowCap's table is this one, pinned
  *  equal). Null for a template neither names. */
 export function armsTop(w, m) {
-  const top =
-    w === SIEGE_THUNDERLOCK.template
-      ? SIEGE_THUNDERLOCK.max
-      : w === SIEGE_PISTOLET.template
-        ? SIEGE_PISTOLET.max
-        : SIEGE_WEAPON_MAX[/** @type {any} */ (w)];
+  const top = w === SIEGE_CROSSBOW.template ? SIEGE_CROSSBOW.max : SIEGE_WEAPON_MAX[/** @type {any} */ (w)];
   if (!top) return null;
   return top + (Number.isInteger(m) && m >= 0 && m < SIEGE_MATERIAL_MOD.length ? SIEGE_MATERIAL_MOD[m] : 0);
 }
-/** The most reach a weapon has: a Daedric Thunderlock's (26 + 6) - net/identityToken.js TOKEN_ARMS_TOP_MAX, pinned equal. */
-export const ARMS_TOP_MAX = SIEGE_THUNDERLOCK.max + SIEGE_MATERIAL_MOD[SIEGE_MATERIAL_MOD.length - 1];
+/** The most reach a weapon has: the table's highest top at Daedric's modifier (a Daedric Dai-Katana's 21 + 6) -
+ *  net/identityToken.js TOKEN_ARMS_TOP_MAX, pinned equal. */
+export const ARMS_TOP_MAX =
+  Math.max(SIEGE_CROSSBOW.max, ...Object.values(SIEGE_WEAPON_MAX)) + SIEGE_MATERIAL_MOD[SIEGE_MATERIAL_MOD.length - 1];
 /** A signed arms claim's shape (identityToken.js `wa`): `[reach, bow]` - the reach a whole number 0..ARMS_TOP_MAX (0: no
  *  weapon), the bow 0 or 1. */
 export const armsOk = (wa) =>
@@ -230,19 +226,16 @@ export function armsOf(items, lawful) {
     bow = /** @type {0|1} */ (0);
   for (const it of Array.isArray(items) ? items : []) {
     if (!it || typeof it !== 'object' || it.group !== 'Weapons') continue;
-    const r = armsTop(it.templateIndex, it.material ?? 0);
+    const w = retiredGunTemplate(it.templateIndex) ?? it.templateIndex;
+    const r = armsTop(w, w === it.templateIndex ? (it.material ?? 0) : retiredGunMaterial(it.templateIndex, it.material));
     if (r == null || !lawful(it)) continue;
     reach = Math.max(reach, Math.max(0, r));
-    if (siegeIsBow(it.templateIndex)) bow = 1;
+    if (siegeIsBow(w)) bow = 1;
   }
   return [reach, bow];
 }
 /** Whether a template is a bow (its blow a shaft's). */
-export const siegeIsBow = (w) =>
-  w === SIEGE_WEAPONS.Short_Bow ||
-  w === SIEGE_WEAPONS.Long_Bow ||
-  w === SIEGE_THUNDERLOCK.template ||
-  w === SIEGE_PISTOLET.template;
+export const siegeIsBow = (w) => w === SIEGE_WEAPONS.Short_Bow || w === SIEGE_WEAPONS.Long_Bow || w === SIEGE_CROSSBOW.template;
 /** AUDIT-SEATS R8: THE HANDS - the look's two slots a weapon is wielded from (DFU's EquipSlots RightHand 19 and LeftHand
  *  21: characters/paperdoll/paperdoll.js EQUIP_SLOTS, pinned equal - this leaf imports nothing; net/remotePlayers.js composeLook
  *  writes each item's `equipSlot` off the equip table's own index). */

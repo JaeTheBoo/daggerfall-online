@@ -144,7 +144,7 @@ export const TECH_FX_RECIPES = Object.freeze([
 /**
  * ART-COLOUR (the player: "magic spells are also greenish ... i dont know if the violet effects fit"): A LOOK OUT OF THE
  * ELEMENT'S OWN ART. `rgb` the colour sampled off the element's missile archive (375-379, the player's own ARENA2 -
- * characters/thunderlockIds.js orbColourFrom: chroma-weighted, peak-normalised, so the halo votes and the white core
+ * render/missileColour.js missileColourFrom: chroma-weighted, peak-normalised, so the halo votes and the white core
  * does not), `base` the guess it replaces (its range and timing kept). The art's colour, a shade more saturated so it
  * still reads as light, is the burst's colour; white-hot at birth is that colour lifted most of the way to white; what
  * it cools to is that colour deepened; the light it throws is that colour. Pure. Null for no usable colour.

@@ -10,7 +10,7 @@
 // The first find is said and heard (the HUD's line and the level-up's
 // fanfare): "Wyrmbane - a Legendary! It joins your codex." The Codex
 // page (ui/reforgeWindow.js's fourth) lists every Legendary record (the
-// thirty and the Thunderlock's own, AUDIT LOOT F8) and the Aetheric
+// thirty and the registered ones, AUDIT LOOT F8) and the Aetheric
 // sets - a found record whole, an unfound one by where it is found.
 //
 // HOW A FIND IS SEEN. A piece taken from a body or a pile is told at the
@@ -177,7 +177,7 @@ export const FAMILY_HINT = Object.freeze({
 });
 /** The codex's Legendary rows, the table's order: `{ id, name, group, found, day, hint, power }` - a found record's
  *  name and power, an unfound one's name withheld ("A Legendary of the weapons") and its hint. AUDIT LOOT F8: EVERY
- *  record the tables hold - the thirty and a registered one (the Thunderlock's Last Lock), whose find the codex already
+ *  record the tables hold - the thirty and a registered one (the crossbow's Last Lock), whose find the codex already
  *  took and said - a record of no family saying its own `hint`. */
 export function codexRows() {
   return allLegendaries().map((r) => {

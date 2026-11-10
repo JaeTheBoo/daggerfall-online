@@ -43,7 +43,7 @@ import {
   padFrame,
   shieldCutOf,
   SHIELD_CAST,
-  SHIELD_GUN,
+  SHIELD_SHOT,
 } from './layeredShield.js'; // LAYERED-SHIELD: the shield on the free arm
 import {
   artBowPx,
@@ -66,8 +66,8 @@ import {
   loadHeldPicture,
   BARE_TWINS,
   ARMED_TWINS,
-  GUN_FIRE_FRAME,
-  isGunCode,
+  SHOT_FRAME,
+  isShotCode,
   isBowCode,
   SWING_CUTS,
   swingCutOf,
@@ -229,11 +229,11 @@ export function layeredSprite(tableAsked, offset, frame, tableFrames, look, mirr
   const t = Math.max(1, tableFrames | 0);
   const fc = Math.min(Math.max(frame | 0, 0), t - 1);
   // SWING-CUTS: a blow plays its weapon's cut of the swing; a pair's left hand's from the front or behind is the right's
-  // turned over (the picture flipped), from aside its cut run backwards. AUDIT: a shot is the striking hand's gun's
+  // turned over (the picture flipped), from aside its cut run backwards. AUDIT: a shot is the striking hand's crossbow's
   const left = table === 'AttackMelee' && look?.strike === 'L' && !!look?.offhand,
     square = offset === 0 || offset === 4;
   const striking = left ? look.offhand : look?.weapon,
-    gun = table === 'AttackMelee' && isGunCode(striking);
+    shot = table === 'AttackMelee' && isShotCode(striking);
   // LAYERED-SHIELD: on the free arm in every frame but the loose's, never beside a pair nor a bow; its swing is one-handed.
   // BACK-SHIELD: sheathed, it is on the back (eotbBackShield.js), not the arm
   const shield =
@@ -241,12 +241,12 @@ export function layeredSprite(tableAsked, offset, frame, tableFrames, look, mirr
       ? pieces.shield
       : null;
   const cut =
-    table === 'AttackMelee' && !gun && n === SWING_CUTS.chop.length
+    table === 'AttackMelee' && !shot && n === SWING_CUTS.chop.length
       ? (shield && shieldCutOf(striking, offset)) || swingCutOf(striking, left && !square)
       : null;
   const stage = table === 'AttackSpell' ? Math.min(fc, 3) : null; // SPELL-BURST: the cast's, frame for frame - a shield's from behind holds the throw
-  const f = gun
-    ? Math.min(shield ? SHIELD_GUN[offset] : GUN_FIRE_FRAME, n - 1) // LAYERED-WEAPONS: a shot, from the hip
+  const f = shot
+    ? Math.min(shield ? SHIELD_SHOT[offset] : SHOT_FRAME, n - 1) // LAYERED-WEAPONS: a shot, from the hip
     : cut
       ? cut[Math.min(cut.length - 1, Math.floor((fc * cut.length) / t))]
       : stage != null

@@ -208,9 +208,9 @@ import { TV_WHO_GROUPS, TV_WHO_TEXT, TV_KIN_COLORS, TV_KIN_LEGEND, travelViewWho
 import { seatInfoLine, seatTipOf } from '../net/townSeatLaw.js';   // SEAT1a: a seat's Charter in the box
 
 // ── THE SPRITE (Mac's, public/art/held-map.png) ──────────────────
-// THE SITE ROOT lives in systems/appRoot.js now (AUDIT-THUNDERLOCK
-// F7: the port's own weapon needed the same law and could not import
-// this module to get it). Re-exported here, where MAP-FIELD put it.
+// THE SITE ROOT lives in systems/appRoot.js (a weapon of the port's own
+// needs the same law and cannot import this module to get it).
+// Re-exported here, where MAP-FIELD put it.
 export { appRootFrom, APP_ROOT } from '../systems/appRoot.js';
 import { APP_ROOT } from '../systems/appRoot.js';
 import { IT_POPUP, IT_TEXT, itMapRefusal, itMapPaths, itPopUpDefaults, itTogglePress, itTrip, playerPopUpRefusal, seafarerDiscovered } from '../systems/immersiveTravel.js';   // IT1: Immersive Travel's maps and popups, on this sheet

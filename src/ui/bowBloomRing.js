@@ -53,9 +53,8 @@ export function bowShotAim(dir, weapon = null) {
   startRing();
   return bowBloomShot(dir, undefined, undefined, bowKindOf(weapon));
 }
-/** The dungeon lane's `extra` for a player's shot: BOW-FAST's stacks and BOW-KINDS' pull for a bow's (a gun's none), and a
- *  conjured round's word. */
-export const bowShotExtra = (gun, summoned, weapon = null) => ({
-  ...(gun ? {} : bowShotStamp(weapon)),
+/** The dungeon lane's `extra` for a player's shot: BOW-FAST's stacks and BOW-KINDS' pull, and a conjured round's word. */
+export const bowShotExtra = (summoned, weapon = null) => ({
+  ...bowShotStamp(weapon),
   ...(summoned ? { summoned: true } : {}),
 });

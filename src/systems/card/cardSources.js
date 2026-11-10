@@ -296,7 +296,7 @@ export function openCardPack(/** @type {any} */ item, /** @type {any[]} */ colle
   return { kind: 'cardpack', ids, text: packOpenedText(ids) };
 }
 // AT THIS MODULE'S END, ITS IMPORTS ALL EVALUATED: the pack's Use, and a foe's card at every body door. The app carries
-// the import from systems/worldTick.js (the shared clock every host mounts - AUDIT-THUNDERLOCK F1's wire); a module-level
+// the import from systems/worldTick.js (the shared clock every host mounts); a module-level
 // call from worldTick would run inside an import cycle (court.js and shopStock.js reach worldTick) before this body did.
 registerItemUseHandler(CARD_PACK_TEMPLATE, (item, collection, opts = {}) =>
   openCardPack(item, collection, { rolls: opts.rolls ?? Math.random }),

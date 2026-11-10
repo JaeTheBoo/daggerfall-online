@@ -153,8 +153,8 @@ export function weaponGlow(item, { arcane = false, on, ladder } = {}) {
  * THE LOOKS' COLOURS, the one table both drawers read: four stops each, dark to hot, linear 0..1 RGB. The sprite's
  * outline steps through them in Daggerfall's own way (a ramp of a few palette shades, never a smooth blend); the
  * Morrowind shell mixes them. Fire is an ember's red to a flame's white heart; frost a deep glacier blue to rime;
- * shock an indigo to a spark's violet-white; arcane the Thunderlock's enchanted blue-violet (thunderlockArt.js
- * MAGIC_TINT) - the one enchanted look the port already drew.
+ * shock an indigo to a spark's violet-white; arcane the crossbow's enchanted blue-violet (crossbowImage.js MAGIC_TINT)
+ * - the one enchanted look the port already drew.
  */
 export const GLOW_RAMPS = Object.freeze({
   fire: Object.freeze([

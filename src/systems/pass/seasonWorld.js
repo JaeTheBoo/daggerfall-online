@@ -20,7 +20,7 @@ const W = 1000;
 /** The season's own salt on the gate's hash. */
 export const SEASON_SALT = 0x5ea50;
 /** The tremor: once an hour on the shared clock, the ground shaking this long, its force by the stage (the camera's kick,
- *  systems/betterAmbience.js weaponKick - a gun's shot is 3, a star landing beside you 4). */
+ *  systems/betterAmbience.js weaponKick - a star landing beside you is 4). */
 export const TREMOR_EVERY_MS = 3_600_000;
 export const TREMOR_MS = 6000;
 export const TREMOR_KICK = Object.freeze([1.5, 2.5, 4]);

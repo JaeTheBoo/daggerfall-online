@@ -265,8 +265,8 @@ export function holsterHidden(slot, weaponShown, { arrowShown = false, tag = nul
   return null;
 }
 
-/** WS1's archive door. MOVED to `systems/urlArchive.js` at FIELD-GUN-MW2,
- *  when the port's own Morrowind assets became its second caller, and
+/** WS1's archive door. Its home is `systems/urlArchive.js`, since the port's own Morrowind assets became its second
+ *  caller, and
  *  RE-EXPORTED here so every existing import still resolves - one home,
  *  both names, which is the same shape `server/src/relay.js` uses for
  *  the wire. */

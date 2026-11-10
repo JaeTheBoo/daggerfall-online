@@ -11,8 +11,8 @@
   {
     "name": "KTQ-the-other-book-given-as-pay",
     "file": "src/systems/questlines/quests/QLSK02.txt",
-    "old": "\tget item _thunder_\n",
-    "new": "\tgive pc _thunder_\n",
+    "old": "\tget item _strings_\n",
+    "new": "\tgive pc _strings_\n",
     "tests": [
       "test/systems/questlines/ketch_lines.test.js"
     ]

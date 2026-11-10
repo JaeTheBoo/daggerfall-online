@@ -27,19 +27,12 @@ export const HANDS_MODE = Object.freeze({ Single: 'single', Fists: 'fists', Dual
 /** DFU's WeaponTypes (combat/fpsWeapon.js WEAPON_TYPES - pinned equal; this module is a leaf) a dual pair may hold: the
  *  one-handed melee kinds. Blades, daggers, maces, flails, hammers and axes, plain and magic - whatever of them takes one
  *  hand (`hands`, below, decides that: a flail or a warhammer is two-handed in DFU's table, a custom class may not be).
- *  Never a staff's (two-handed always), a bow's, the bare hand's, a beast's claws or the port's own gun. */
+ *  Never a staff's (two-handed always), a bow's, the bare hand's or a beast's claws. */
 export const DUAL_TYPES = Object.freeze([0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
-/** PISTOLET (2026-10-21, the owner: "a dwarven flintlock style pistol" that "can also be duel wielded"): the one gun a
- *  pair may hold - the Dwarven Pistolet, plain and enchanted (WEAPON_TYPES Pistolet 19, Pistolet_Magic 20 - pinned equal).
- *  Two Pistolets are a pair, and since MIXED-PAIR (2026-10-23, the owner: "Being able to hold a melee and pistolet as a
- *  duel wield option") so are a one-handed melee weapon and a Pistolet - a blade and a gun (`gunHandOf`, MIXED below).
- *  The Thunderlock is two-handed and never here. The crossbow (Crossbow 21, Crossbow_Magic 22) pairs as the Pistolet does,
- *  two of them or one beside a blade. */
-export const DUAL_GUN_TYPES = Object.freeze([19, 20, 21, 22]);
-/** Which kind of one-handed shooter a type is: two of different kinds never pair, since the hands fire on one lane with
- *  one weapon's frames and feel (combat/gun/pistolLane.js). */
-const shooterKind = (/** @type {number} */ type) =>
-  type === 21 || type === 22 ? 'crossbow' : type === 19 || type === 20 ? 'pistolet' : null;
+/** The crossbow (WEAPON_TYPES Crossbow 21, Crossbow_Magic 22 - pinned equal), plain and enchanted: one-handed, so two
+ *  of them are a pair, and so are a one-handed melee weapon and a crossbow - a blade and a crossbow (`crossbowHandOf`,
+ *  MIXED below). */
+export const DUAL_CROSSBOW_TYPES = Object.freeze([21, 22]);
 /** ItemHands.Both (characters/equipTable.js ITEM_HANDS - pinned equal). */
 const HANDS_BOTH = 4;
 
@@ -48,13 +41,13 @@ const HANDS_BOTH = 4;
  *   One hand's item as the law reads it: the item (null for an empty hand), its WeaponTypes, its ItemHands, a shield.
  */
 
-/** Can this hand's item be one of a dual pair: a weapon, not a shield, one-handed, of a dual kind (melee, or the gun). */
+/** Can this hand's item be one of a dual pair: a weapon, not a shield, one-handed, of a dual kind (melee, or the crossbow). */
 export function dualEligible(/** @type {HandDesc} */ h) {
   const t = /** @type {number} */ (h?.type);
-  return !!h?.item && !h.shield && h.hands !== HANDS_BOTH && (DUAL_TYPES.includes(t) || DUAL_GUN_TYPES.includes(t));
+  return !!h?.item && !h.shield && h.hands !== HANDS_BOTH && (DUAL_TYPES.includes(t) || DUAL_CROSSBOW_TYPES.includes(t));
 }
-/** PISTOLET: is this hand a gun of a pair. */
-const dualGun = (/** @type {HandDesc} */ h) => DUAL_GUN_TYPES.includes(/** @type {number} */ (h?.type));
+/** Is this hand a crossbow of a pair. */
+const dualCrossbow = (/** @type {HandDesc} */ h) => DUAL_CROSSBOW_TYPES.includes(/** @type {number} */ (h?.type));
 
 /**
  * The way the hands are held. A transformed lycanthrope (`claws`) is the beast's - DFU's racial override, one claw
@@ -62,66 +55,58 @@ const dualGun = (/** @type {HandDesc} */ h) => DUAL_GUN_TYPES.includes(/** @type
  * not hung at the waist - Handheld Torches' hand, the Morrowind arm's Shield Bone) takes that hand: one fist beside it,
  * DFU's and the mod's (and a pair never meets one - the mod stows a light when no hand is free). Both hands empty is the
  * fists; a shield is not an empty hand (a fist and a shield, DFU's). Two one-handed weapons are the pair - two blades, two
- * Pistolets, or (MIXED-PAIR) one of each; anything else is DFU's one used hand.
+ * crossbows, or (MIXED-PAIR) one of each; anything else is DFU's one used hand.
  * @param {{ right?: HandDesc, left?: HandDesc, claws?: boolean, leftBusy?: boolean }} hands
  */
 export function handsModeOf({ right = null, left = null, claws = false, leftBusy = false } = {}) {
   if (claws || leftBusy) return HANDS_MODE.Single;
   // HAND-WRAPS: a hand in Hand Wraps is a fist - both fists up, the wraps on both (combat/playerWeapon.js handItem)
   if ((!right?.item || isHandWraps(right.item)) && (!left?.item || isHandWraps(left.item))) return HANDS_MODE.Fists;
-  if (dualEligible(right) && dualEligible(left)) {
-    const rightKind = shooterKind(/** @type {number} */ (right?.type)),
-      leftKind = shooterKind(/** @type {number} */ (left?.type));
-    return rightKind && leftKind && rightKind !== leftKind ? HANDS_MODE.Single : HANDS_MODE.Dual; // a Pistolet and a crossbow: one hand, the lead's
-  }
-  return HANDS_MODE.Single;
+  return dualEligible(right) && dualEligible(left) ? HANDS_MODE.Dual : HANDS_MODE.Single;
 }
 
-// ---- THE MIXED PAIR (a blade and a Pistolet) ------------------------------------------------------------------------
+// ---- THE MIXED PAIR (a blade and a crossbow) ------------------------------------------------------------------------
 
 /** MIXED-PAIR's own terms on the pair's (DUAL's are untouched). */
 export const MIXED = Object.freeze({
-  /** THE ONE-HANDED RELOAD: a mixed pair's Pistolet reloads this much longer than with a hand free - the hand that would
-   *  ram the next ball holds a blade. AUDIT MIXED-PAIR L1-2: measured in the game's own swing (the rig's `swingCtx`, the
-   *  blade's heft) over Speed and frame rate (bible/05-Combat/Two-Hands.md "A blade and a gun"): a longsword and a Pistolet
-   *  land a fifth over a longsword pair at Speed 10-50, a tenth at 75, level at 100, on a fifth of a gun pair's Pellets.
-   *  The gun is asked only as the blade's blow ends, so a reload counts in whole blows: the 1.5 first chosen was the free
-   *  hand's two blows at most Speeds - it changed nothing - where 2 is a blow more at every Speed. */
+  /** THE ONE-HANDED RELOAD: a mixed pair's crossbow reloads this much longer than with a hand free - the hand that would
+   *  span the prod holds a blade (bible/05-Combat/Two-Hands.md "A blade and a crossbow"). The crossbow is asked only as
+   *  the blade's blow ends, so a reload counts in whole blows: 2 is a blow more at every Speed. */
   RELOAD: 2,
 });
 
 /**
- * MIXED-PAIR (2026-10-23, the owner: "Being able to hold a melee and pistolet as a duel wield option"; bible/05-Combat/
- * Two-Hands.md "A blade and a gun"). Which hand of a pair holds the gun when the other holds a blade - 'R', 'L', or null
- * for any other hands (two blades, two Pistolets, one hand, none). The pair keeps this page's law whole: the lead opens,
- * the other hand answers inside FLURRY_WINDOW, the off hand pays DUAL's terms. A gun pair's two machines may overlap (a
- * second pistol leaves while the first is mid-shot - PISTOL-PORT); a mixed pair's two hands TAKE TURNS - a blow or a
- * shot, one at a time, each waiting for the other to end - so the blade fills the gun's reload rather than doubling its
- * shots. The gun reloads on its own clock beside the blade's swings - one-handed, MIXED.RELOAD times a free hand's.
+ * MIXED-PAIR (bible/05-Combat/Two-Hands.md "A blade and a crossbow"). Which hand of a pair holds the crossbow when the
+ * other holds a blade - 'R', 'L', or null for any other hands (two blades, two crossbows, one hand, none). The pair keeps
+ * this page's law whole: the lead opens, the other hand answers inside FLURRY_WINDOW, the off hand pays DUAL's terms. A
+ * crossbow pair's two machines may overlap (a second bolt leaves while the first is mid-shot); a mixed pair's two hands
+ * TAKE TURNS - a blow or a shot, one at a time, each waiting for the other to end - so the blade fills the crossbow's
+ * reload rather than doubling its shots. The crossbow reloads on its own clock beside the blade's swings - one-handed,
+ * MIXED.RELOAD times a free hand's.
  * @param {HandDesc} right
  * @param {HandDesc} left
  * @returns {'R' | 'L' | null}
  */
-export function gunHandOf(right, left) {
+export function crossbowHandOf(right, left) {
   if (!dualEligible(right) || !dualEligible(left)) return null;
-  const r = dualGun(right),
-    l = dualGun(left);
+  const r = dualCrossbow(right),
+    l = dualCrossbow(left);
   return r === l ? null : r ? 'R' : 'L';
 }
 
 /**
- * MIXED-PAIR: THE PULL FALLS TO THE BLADE. The law names a strike's hand (strikeHandOf); when it names a mixed pair's gun
- * and the gun cannot fire - still reloading, or no Pellet owed to it - the pull is the blade's instead, as a gun pair's
- * pull falls to the loaded pistol (combat/gun/pistolPair.js, PISTOL-PORT's departure: a sword can always swing, a pistol
- * mid-reload cannot fire). The blade's blow so given is never a flurry's (the blade hand did not just wait raised while
+ * MIXED-PAIR: THE PULL FALLS TO THE BLADE. The law names a strike's hand (strikeHandOf); when it names a mixed pair's
+ * crossbow and it cannot loose - still reloading, or no bolt owed to it - the pull is the blade's instead, as a crossbow
+ * pair's pull falls to the loaded one (combat/crossbow/crossbowPair.js's departure: a sword can always swing, a crossbow
+ * mid-reload cannot loose). The blade's blow so given is never a flurry's (the blade hand did not just wait raised while
  * the other struck - it struck itself or opens) and is the off hand's exactly when the blade is not the lead.
  * @param {{ hand: 'R'|'L', flurry: boolean, off: boolean }} strike the law's answer
- * @param {{ gunHand?: 'R'|'L'|null, gunReady?: boolean, lead?: 'R'|'L' }} pair
+ * @param {{ crossbowHand?: 'R'|'L'|null, crossbowReady?: boolean, lead?: 'R'|'L' }} pair
  * @returns {{ hand: 'R'|'L', flurry: boolean, off: boolean }}
  */
-export function mixedStrike(strike, { gunHand = null, gunReady = true, lead = 'R' } = {}) {
-  if (!gunHand || strike.hand !== gunHand || gunReady) return strike;
-  const hand = otherHand(gunHand);
+export function mixedStrike(strike, { crossbowHand = null, crossbowReady = true, lead = 'R' } = {}) {
+  if (!crossbowHand || strike.hand !== crossbowHand || crossbowReady) return strike;
+  const hand = otherHand(crossbowHand);
   return { hand, flurry: false, off: hand !== (lead === 'L' ? 'L' : 'R') };
 }
 

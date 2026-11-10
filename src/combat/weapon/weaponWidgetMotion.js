@@ -10,14 +10,14 @@
 // TWO reasons they are their own file rather than four more exports on
 // a 900-line component:
 //
-//   - THE GUN LAB RUNS THEM. src/tools/gunLab.js prototypes a weapon
-//     this game does not have, and "the idle and bob our weapon mods
-//     give us" is a thing a prototype has to SHOW. A second copy of a
-//     bob pinned to an IL offset would be a second copy to drift.
+//   - THE CROSSBOW RUNS THEM. Its own frame (combat/crossbow/
+//     crossbowRig.js) is no clone, and still takes the idle and bob
+//     the mod gives our weapons: a second copy of a bob pinned to an IL
+//     offset would be a second copy to drift.
 //   - THE COMPONENT IS EXPENSIVE TO IMPORT. weaponWidget.js reaches
 //     the inventory, the equip tables and the texture bundles, and
 //     through them a vendored mod's mesh folder - four megabytes of
-//     .nif the lab has no use for. These four functions need one
+//     .nif a frame has no use for. These four functions need one
 //     import between them.
 //
 // Nothing here knows about the lab; the arrow points one way.
@@ -47,8 +47,8 @@ export const MISS_VFX_AT = Object.freeze({ Target: 0, Crosshair: 1 });
  *  derives them (Offset.Speed x10, Bob.Length /100, SizeX/Y x2,
  *  SpeedMove x4, SpeedState x500, Shape x0.5, Inertia.Scale/Speed x500,
  *  ForwardDepth/ForwardSpeed x0.2, Recoil.Chance /100). `preset` false reads the values as handed, with Diverse
- *  Weapons' preset NOT laid over them (PISTOLET: a weapon's own tuning, parsed with the mod's multipliers -
- *  combat/gun/gunViewmodel.js gunWidgetSettings). */
+ *  Weapons' preset NOT laid over them (a weapon's own tuning, parsed with the mod's multipliers -
+ *  combat/crossbow/crossbowRig.js crossbowWidgetSettings). */
 export function readWidgetSettings(read = () => modSettingsOf(WEAPON_WIDGET_VENDOR), { preset = true } = {}) {
   const s = preset ? withDiverseWeaponsPreset(read()) : read(); // DW1: the mod's preset over the player's values while its switch is on
   return {
@@ -126,13 +126,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // inline, in the order it was in - and the component calls these where
 // it used to do the work itself.
 //
-// The reason they are exported rather than merely tidier: the gun lab
-// (src/tools/gunLab.js) prototypes a weapon this game does not have,
-// and "the idle and bob the mod gives our weapons" is a thing a
-// prototype has to SHOW, not approximate. A second copy of a bob
-// pinned to an IL offset would be a second copy to drift; the lab runs
-// THESE. Nothing about the component's behaviour changes, and the lab
-// is still a one-way reader - no module the game runs imports it.
+// The reason they are exported rather than merely tidier: the
+// crossbow's own frame (combat/crossbow/crossbowRig.js) runs THESE
+// rather than a second copy of a bob pinned to an IL offset, which
+// would be a second copy to drift.
 
 /** Offset (IL 0x1cd9-0x1dc5): off screen while hidden or equipping,
  *  back when shown, eased by the live speed. `offsetSpeedLive` is
@@ -150,8 +147,8 @@ export function offsetStep(
     equipCountdown = 0,
     // The mod's own hidden target is [2, 2] and the component never passes
     // anything else. It is a parameter so a CALLER can slide the sprite
-    // somewhere else through this same easing - the gun lab lowers the
-    // weapon straight down for a reload it has no animation for.
+    // somewhere else through this same easing - the crossbow is put away
+    // straight down, off the bottom of the screen.
     hiddenTarget = [2, 2],
   },
   dt,

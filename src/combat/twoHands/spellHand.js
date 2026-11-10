@@ -47,7 +47,7 @@ export function spellHandOf({ lead = 'R', right = null, left = null, leftBusy = 
     spellHand = otherHand(weaponHand);
   const weapon = weaponHand === 'R' ? right : left,
     free = spellHand === 'R' ? right : left;
-  if (!dualEligible(weapon)) return null; // a one-handed weapon fights: a blade or a Pistolet (never a bow's, a staff's)
+  if (!dualEligible(weapon)) return null; // a one-handed weapon fights: a blade or a crossbow (never a bow's, a staff's)
   if (free?.item) return null; // a weapon or a shield in the free hand
   return { weaponHand, spellHand };
 }

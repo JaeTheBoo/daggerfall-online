@@ -17,9 +17,9 @@ everything else is rendered from the owner's `Crossbows.blend`.
   `getItemHands` answers Either, and two crossbows are a pair (`DUAL_GUN_TYPES`). A crossbow beside a Pistolet is not:
   `handsModeOf` answers Single for two shooters of two kinds.
 - **The machine.** It fires on the Pistolet's lane (`_pistolsFor`, `src/combat/playerWeapon.js`), one crossbow or a
-  pair, with its own row (`CROSSBOW_FEEL`, `src/combat/crossbowFeel.js`): seven frames at 7 fps, the bolt leaving on
+  pair, with its own row (`CROSSBOW_FEEL`, `src/combat/crossbow/crossbowFeel.js`): seven frames at 7 fps, the bolt leaving on
   the second, then 0.6 s held before the next. One crossbow looses every 1.6 s; a pair takes turns, one bolt a second.
-- **The first-person art** (`src/combat/crossbowArt.js`). One strip a metal, `public/art/crossbow/crossbow-<metal>.png`:
+- **The first-person art** (`src/combat/crossbow/crossbowArt.js`). One strip a metal, `public/art/crossbow/crossbow-<metal>.png`:
   the rest frame, then the loose, the string forward, two frames lowered to span, the spanned frame and the bolt laid.
   Each cell is the owner's 218x156 frame with its pixels unchanged, and the stock past its right and bottom edges
   rendered from the .blend through the same camera. The anchor is the rest frame's own box, so a bob or a slide never
@@ -65,7 +65,7 @@ draw it.
 ## Code and tests
 
 - `src/systems/crossbow.js`, `src/characters/crossbowIds.js` - the items, the pictures
-- `src/combat/crossbowFeel.js`, `src/combat/crossbowArt.js` - the first-person row and art
+- `src/combat/crossbow/crossbowFeel.js`, `src/combat/crossbow/crossbowArt.js` - the first-person row and art
 - `src/combat/playerWeapon.js`, `src/combat/weapon/weaponRig.js`, `src/combat/gun/pistolLane.js` - the lane
 - `test/systems/crossbow.test.js` - the item, the pair, the machine, the art, the bolts, the shelf and the law
 - `src/systems/studioArt/forgeCrossbows.js`, `tools/sprite-forge/models/crossbows.blend`,

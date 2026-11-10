@@ -1,6 +1,5 @@
 // @ts-check
-// BOW-BLOOM (2026-10-30: "could we do a accruacy circle", "so if u shoot to fast it way less accuyrat", "like bloom",
-// "in a gun"): a player's bow shot flies anywhere inside a circle that each quick shot widens and a rest shrinks. The
+// BOW-BLOOM: a player's bow shot flies anywhere inside a circle that each quick shot widens and a rest shrinks. The
 // first shot after a rest flies true; a slow archer never blooms. The crosshair draws it (ui/bowBloomRing.js). Pure but
 // for its own clock. A departure: DFU's arrows fly true.
 

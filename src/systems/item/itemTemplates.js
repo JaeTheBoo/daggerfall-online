@@ -120,13 +120,11 @@ export function groupTemplates(group) {
 /** AMMUNITION SKIPS THE MATERIAL LADDER. CreateWeapon's arrow arm never
  *  runs ApplyWeaponMaterial - no material weight or value, no material
  *  name, the ammunition info record - and the port's own ammunition (the
- *  Dwemer Pellet) is the same kind of thing, so every reader asks this
- *  rather than "is it the Arrow". A mod that adds ammunition registers it
- *  (thunderlock.js), since this file has no business knowing what a
- *  Dwemer Pellet is. AUDIT 68 S27-ammo-arrow-only: the registry lived in
- *  lootRarity.js, which no weight, value or name reader imports, and six
- *  of them spelled it "is the Arrow" - the pellet weighed nothing, cost
- *  three times its price and read "Iron Dwemer Pellet". */
+ *  Crossbow Bolt) is the same kind of thing, so every reader asks this
+ *  rather than "is it the Arrow". A module that adds ammunition registers
+ *  it (crossbow.js), since this file has no business knowing what a bolt
+ *  is. AUDIT 68 S27-ammo-arrow-only: the registry lives here, where every
+ *  weight, value and name reader imports it. */
 const _ammunition = new Set([WEAPONS.Arrow]);
 export function registerAmmunition(templateIndex) {
   if (Number.isFinite(templateIndex)) _ammunition.add(templateIndex);
@@ -364,14 +362,12 @@ export function inventoryItemModel(item) {
   return null;
 }
 
-// ---- THUNDERLOCK-ART: a port-owned item's own pictures, by job ----------
-/** THUNDERLOCK-ART (2026-10-07, AUDIT SD III's companion; Mac: "The thunderlock/ammo also doesnt recieve proper artwork
- *  in slots like the hotbar or inventory"): A CLASSIC WEAPON'S ICON IS ITS DOLL LAYER - GetInventoryTextureArchive hands
- *  back the PlayerTextureArchive the doll draws from, which is why a classic icon carries the fist's notch - and the
- *  port's own weapon was made the same way (tools/gunPaperdoll.mjs), so its pack tile and hotbar slot showed a doll layer
- *  with a hole in it. A weapon of the port's OWN has pictures of its own to give, and registers them here: a provider
- *  answers `{ archive, record }` for an item - `forPaperDoll` true on the doll, false in a list - or null, and DFU's
- *  ladder answers as before. Registered by the item's home (systems/thunderlock.js), which imports this file. */
+// ---- a port-owned item's own pictures, by job ----------
+/** A CLASSIC WEAPON'S ICON IS ITS DOLL LAYER - GetInventoryTextureArchive hands back the PlayerTextureArchive the doll
+ *  draws from, which is why a classic icon carries the fist's notch. A weapon of the port's OWN has pictures of its own
+ *  to give, and registers them here: a provider answers `{ archive, record }` for an item - `forPaperDoll` true on the
+ *  doll, false in a list - or null, and DFU's ladder answers as before. Registered by the item's home
+ *  (systems/crossbow.js), which imports this file. */
 const _ownImages = new Map();
 export function registerOwnItemImage(templateIndex, fn) {
   if (typeof fn === 'function') _ownImages.set(templateIndex, fn);
@@ -384,11 +380,10 @@ export function ownItemImage(item, { forPaperDoll = false } = {}) {
   return r && Number.isInteger(r.archive) && Number.isInteger(r.record) ? r : null;
 }
 
-/** GUN-LORE (2026-10-24, the owner: "A proper lore pass on both weapons and how their projectiles work according to the
- *  dweamer"; bible/05-Combat/Dwarven-Thunderlock.md "GUN-LORE"): A TEMPLATE'S OWN WORDS - what a thing of the port's own
- *  IS, said under its name in the Info box (ui/enhanced/enhancedInventory.js itemInfoBoxes) for every item of the
- *  template, whatever its tier. DFU's templates have none to say (its weapons carry no description; a book's are its
- *  pages), so only a home of the port's own registers one (systems/thunderlock.js, systems/pistolet.js). */
+/** A TEMPLATE'S OWN WORDS - what a thing of the port's own IS, said under its name in the Info box
+ *  (ui/enhanced/enhancedInventory.js itemInfoBoxes) for every item of the template, whatever its tier. DFU's templates
+ *  have none to say (its weapons carry no description; a book's are its pages), so only a home of the port's own
+ *  registers one (systems/crossbow.js). */
 const _templateLore = new Map();
 export function registerTemplateLore(templateIndex, text) {
   if (typeof text === 'string' && text) _templateLore.set(templateIndex, text);
@@ -400,7 +395,7 @@ export const templateLore = (item) => _templateLore.get(item?.templateIndex) ?? 
 export function inventoryItemImage(item, identity = undefined) {
   const t = templateByIndex(item.templateIndex);
   if (!t) return null;
-  // THUNDERLOCK-ART: a weapon of the port's own draws its own picture in a list, never its doll layer
+  // a weapon of the port's own draws its own picture in a list, never its doll layer
   {
     const own = ownItemImage(item);
     if (own)

@@ -285,7 +285,7 @@ export const AIR_ADAPT_MAX_DT = 0.1;
  *  SIXTEEN BITS. The adapted multiplier lived in ONE byte of log2 over AIR_ADAPT_LOG_RANGE - 4/255 of a stop a step -
  *  and a frame's step under half of one rounded back to where it stood. Opening (0.6/s) at 60 Hz moves 1% of the gap a
  *  frame, so the eye stopped dead unless the target stood 55% away; at 144 Hz (0.4% a frame) it never opened at all, and
- *  a spike (a muzzle flash, the storm's flash) closed it by whole bytes with nothing small enough to bring it back. The
+ *  a spike (a spell's flash, the storm's flash) closed it by whole bytes with nothing small enough to bring it back. The
  *  state is sixteen bits now - the high byte in R, the low in G of the same RGBA8 1x1 image (renderable on every GL, no
  *  extension) - a step of 6e-5 of a stop; `airAdaptLog2` decodes it wherever the eye is read. */
 export const AIR_ADAPT_STEPS = 65535;

@@ -50,9 +50,10 @@
 // release IS carried: it is the mod's moment, and the hosts' whiff on a
 // miss is DFU's other one, as in DFU with the mod.
 
-// WW-LAB: the settings and the three movement modules live in
-// weaponWidgetMotion.js now - the arithmetic with no component around
-// it, which the gun lab imports without dragging this file's world in.
+// The settings and the three movement modules live in
+// weaponWidgetMotion.js - the arithmetic with no component around it,
+// which the crossbow's frame imports without dragging this file's world
+// in.
 // Re-exported here because this is still the mod's front door.
 import {
   readWidgetSettings,

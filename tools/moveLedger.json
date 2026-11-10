@@ -4537,5 +4537,7 @@
   ["bible/01-Overview/Audit-Town-Econ.md","bible/01-Overview/audits/Audit-Town-Econ.md"],
   ["src/world/season/fissureArt.js","src/world/fissureArt.js"],
   ["src/world/season/fissureModel.js","src/world/fissureModel.js"],
-  ["src/ui/season/fissureMapMark.js","src/ui/fissureMapMark.js"]
+  ["src/ui/season/fissureMapMark.js","src/ui/fissureMapMark.js"],
+  ["src/combat/crossbowArt.js","src/combat/crossbow/crossbowArt.js"],
+  ["src/combat/crossbowFeel.js","src/combat/crossbow/crossbowFeel.js"]
 ]

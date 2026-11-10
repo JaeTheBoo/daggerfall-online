@@ -3,8 +3,8 @@
 -- she waits at her tavern. The step waits on an aether cell of the player's own set in the Starved Engine or a
 -- resonator (`ql act ketch-cell-banked 1`, said by scenes/ketch/ketchClient.js when the ship's room says the cell was
 -- mine) - one, so every hand of a crew of eight can: a voyage banks the engine's seven at most and a resonator's each
--- discord, never three cells a hand (AUDIT KETCH L5-4). Then her table, where she gives her other book - Rourken Thunder
--- (systems/portBooks.js, id 418), on the guns the Ketch's hold is said to keep - by `get item` (a give is a quest's pay,
+-- discord, never three cells a hand (AUDIT KETCH L5-4). Then her table, where she gives her other book - Rourken Strings
+-- (systems/portBooks.js, id 418), on the crossbows the Ketch's hold is said to keep - by `get item` (a give is a quest's pay,
 -- qlLayer.js reward: AUDIT KETCH L5-2, its give showed the QuestComplete box twice) and pays. A visit before is answered and cleared (M0B30Y04's `_clearclick_`). Lore:
 -- canon - aetherium, the Dwemer's blue crystal, mined and fought over (the Aetherium Wars); the tonal architecture. The
 -- port's own - the cells, the Starved Engine, the arc-coils (Sky-Ketch.md section 6).
@@ -19,7 +19,7 @@ QuestFail:  [1003]
 QuestComplete:  [1004]
 <ce>          Imrah pays you _gold_ gold and hands you
 <ce>       another of her books. "Read the part about the
-<ce>                          beads."
+<ce>                          bolts."
 
 QuestLogEntry:  [1010]
 %qdt:
@@ -53,17 +53,16 @@ Message:  1013
 <ce>           Rourken never expected anyone to fight
 <ce>                          aboard."
 <ce>
-<ce>         "Their guns fire beads made the same way,
-<ce>       aetherium sealed in brass. If the ship carries
-<ce>        guns, it carries beads. My other book covers
-<ce>                           both."
+<ce>       "Their crossbows are tuned the same way, brass
+<ce>        sung to a note. If the ship carries crossbows,
+<ce>         it carries bolts. My other book covers both."
 
 Message:  1014
 The antiquarian? She asked me if I had ever lifted anything blue. Odd woman.
 <--->
 Imrah Bel-Tavir says the brass ship is starving. How does a ship starve?
 <--->
-They say the woman from Sentinel keeps a Dwemer gun in her room and has never fired it.
+They say the woman from Sentinel keeps a Dwemer crossbow in her room and has never loosed it.
 
 Message:  1015
 <ce>        "The engine," Imrah says without looking up.
@@ -88,7 +87,7 @@ Message:  1020
 
 QBN:
 Item _letter_ letter used 1011
-Item _thunder_ book key 418
+Item _strings_ book key 418
 Item _gold_ gold range 500 to 900
 
 Person _imrah_ faction The_Mages_Guild female anyInfo 1014
@@ -127,7 +126,7 @@ _notyet_ task:
 _paid_ task:
 	when _clicked_ and _fed_
 	say 1013
-	get item _thunder_
+	get item _strings_
 	give pc _gold_
 	end quest
 

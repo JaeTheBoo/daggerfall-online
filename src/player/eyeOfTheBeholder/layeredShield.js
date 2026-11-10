@@ -268,6 +268,6 @@ export const SHIELD_CUTS = Object.freeze([SQUARE_CUTS, FRONT_CUTS, null, SQUARE_
 /** The cast's four frames with a shield, per view: from the front and from behind, its last is the throw held. */
 export const SHIELD_CAST = Object.freeze([[0, 1, 2, 2], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 2], [0, 1, 2, 2]]);
 /** A shot with a shield, per view: from the front and from behind, the strike's frame (the art's 3 crosses over). */
-export const SHIELD_GUN = Object.freeze([2, 3, 3, 2, 2]);
+export const SHIELD_SHOT = Object.freeze([2, 3, 3, 2, 2]);
 /** The swing a shield-bearer plays with `code` in this view, or null where it is the weapon's own (SWING_CUTS). */
 export const shieldCutOf = (code, view) => SHIELD_CUTS[view]?.[swingKindOf(code)] ?? null;

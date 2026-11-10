@@ -38,7 +38,7 @@
 // and dungeonContext.js:"found four instances"). When friendly fire lands, its splash is
 // `showBloodSplash(targetBloodIndex, bloodCentre(...))`.
 
-import { FlatAnim, isAnimatedFlat, IMPACT_FPS, MISSILE_FPS } from '../render/flatAnimation.js';   // AUDIT 26 F033: ImpactBillboardFramesPerSecond   // FIELD-GUN14: a flying flat's own rate, which is the missile's
+import { FlatAnim, isAnimatedFlat, IMPACT_FPS, MISSILE_FPS } from '../render/flatAnimation.js';   // AUDIT 26 F033: ImpactBillboardFramesPerSecond   // a flying flat's own rate, which is the missile's
 import { billboardSize, centredBase } from '../world/rmbFlats.js';
 import { BLOODLESS_INDEX } from '../combat/blood/bloodDecals.js';   // BLOOD1a: which foes bleed, for the art hand-off below
 
@@ -133,7 +133,7 @@ export function createHitEffects({
     // AUDIT 26 F033: `archive` and `fps` ride on the ENTRY for the same
     // reason record/size/pos do - a recenter REBUILDS the batch and
     // cannot read them back out of the one it destroys.
-    // FIELD-GUN14: `tracked` is a FLYING flat - one the caller moves
+    // `tracked` is a FLYING flat - one the caller moves
     // and retires itself, rather than a one-shot that ends on its own
     // animation. `at` is its live world position; `pos` stays the
     // position the batch was BUILT at, because a billboard batch bakes
@@ -150,11 +150,10 @@ export function createHitEffects({
       if (t.recordCount != null && record >= t.recordCount) { retire(entry); return; }
       const frameCount = t.getFrameCount?.(record) ?? 1;
       for (let f = 0; f < frameCount; f++) uploadRecordFrame(archive, record, f);
-      // FIELD-GUN17: the archive, once it is warm, to whoever asked for
-      // the flat. The pool does not care what a caller does with it -
-      // the Thunderlock reduces its orb to one colour and paints its
-      // muzzle flash in it - and this is the only moment the texture is
-      // in hand, so it is the only place the offer can be made. Never
+      // The archive, once it is warm, to whoever asked for the flat. The
+      // pool does not care what a caller does with it, and this is the
+      // only moment the texture is in hand, so it is the only place the
+      // offer can be made. Never
       // throws into the pool's own warm: a caller's arithmetic is not
       // the reason a splash fails to appear.
       if (onTexture) { try { onTexture(t, archive, record); } catch { /* the flat still flies */ } }
@@ -167,8 +166,7 @@ export function createHitEffects({
       // every other pixel here comes from.
       if (archive === BLOOD_ARCHIVE && record !== BLOODLESS_INDEX) marks?.useArt?.(archive, record, frameCount);
       entry.size = billboardSize(t, record);
-      // WW1: DoClang/DoThud's localScale x2 - and FIELD-GUN18's orb,
-      // which is the same knob asked the other way.
+      // WW1: DoClang/DoThud's localScale x2.
       //
       // THIS BRANCH NEVER RAN CORRECTLY. `billboardSize` answers a
       // {w, h} RECORD (rmbFlats.js:"Misc block flats", and billboardXml's override
@@ -181,9 +179,9 @@ export function createHitEffects({
       // DEFAULT - drew nothing at all, at every host, since WW1. A
       // shape the value never had, in a branch nothing measured.
       if (scale !== 1 && entry.size) entry.size = { w: entry.size.w * scale, h: entry.size.h * scale };
-      // FIELD-GUN20: the pool's flats are CENTRED on their position - a
-      // splash on the wound, an impact on the wall, an orb on the muzzle
-      // - where every block flat sits on its base. The renderer anchors
+      // The pool's flats are CENTRED on their position - a splash on
+      // the wound, an impact on the wall, a spark off a spell - where
+      // every block flat sits on its base. The renderer anchors
       // at the base for all of them, so the base handed over is half a
       // height under the position (rmbFlats.centredBase, the law's one
       // home). The origin deltas below are centre-to-centre and do not
@@ -197,16 +195,15 @@ export function createHitEffects({
       // when the coroutine falls out, and a one-frame coroutine falls
       // out immediately - so a still splash is retired on the next
       // tick rather than kept.
-      // FIELD-GUN14: ONE WORD, NOT TWO. A tracked flat LOOPS by the
-      // same fact that makes it caller-retired: it is a projectile, so
-      // there is no "end" for an animation to reach - the flight ends
-      // it. Carrying `loop` beside `tracked` would have been two
+      // ONE WORD, NOT TWO. A tracked flat LOOPS by the same fact that
+      // makes it caller-retired: the caller ends it, so there is no
+      // "end" for an animation to reach. Carrying `loop` beside `tracked` would have been two
       // switches that are only ever thrown together, and the second
       // one a guard no test could fail on its own.
       entry.anim = isAnimatedFlat(frameCount)
         ? new FlatAnim(archive, frameCount, !tracked, fps)
         : null;
-      // FIELD-GUN14: a flat that arrived mid-flight takes the position
+      // a flat that arrived mid-flight takes the position
       // it is at NOW, not the one it was asked for a frame ago.
       if (tracked) entry.batch.origin = [entry.at[0] - entry.pos[0], entry.at[1] - entry.pos[1], entry.at[2] - entry.pos[2]];
     }).catch(() => { if (!entry.batch) retire(entry); });   // AUDIT 68 S20-hiteffects-warm-leak: a failed warm (the archive's rejection is cached) left a batchless entry tick() skips for ever
@@ -304,13 +301,11 @@ export function createHitEffects({
      *  flat batches and is not carried. */
     showMissEffect: (kind, pos, { archive = BLOOD_ARCHIVE, record = 2, fps = 20, scale = 2 } = {}) => spawn(record, pos, null, { archive, fps, scale }),
     /**
-     * FIELD-GUN14 (Mac: "The projectile that shoots out should be an
-     * orb, not an arrow") - A FLAT THAT FLIES.
+     * A FLAT THAT FLIES (a spell's thrown spark, scenes/hostMagic.js).
      *
      * Every other entry in this pool is a one-shot that plays where it
-     * was born and ends on its own animation. A projectile does
-     * neither: it MOVES, it LOOPS, and what ends it is the flight
-     * meeting something. So it is the same pool - the same warm, the
+     * was born and ends on its own animation. A flying flat does
+     * neither: it MOVES, it LOOPS, and what ends it is its caller. So it is the same pool - the same warm, the
      * same batch, the same recenter, the same teardown, which is the
      * whole reason it is here rather than in a fifth body of billboard
      * bookkeeping - with the caller holding the handle.
@@ -342,10 +337,10 @@ export function createHitEffects({
       for (let i = live.length - 1; i >= 0; i--) {
         const e = live[i];
         if (!e.batch) continue;             // still warming
-        // FIELD-GUN14: a TRACKED flat outlives its animation - it is a
-        // projectile, and the thing that ends it is the flight, not the
-        // clock. A single-frame one is not "one tick and gone" either.
-        if (!e.anim) { if (!e.tracked) retire(e); continue; }   // single-frame: one tick and gone - but a PROJECTILE drawn from a one-frame record is still in the air (FIELD-GUN14)
+        // a TRACKED flat outlives its animation - the thing that ends it
+        // is its caller, not the clock. A single-frame one is not "one
+        // tick and gone" either.
+        if (!e.anim) { if (!e.tracked) retire(e); continue; }   // single-frame: one tick and gone - but a FLYING flat drawn from a one-frame record is still in the air
         e.batch.frame = e.anim.tick(dt);
         if (e.anim.done) retire(e);   // never true for a tracked flat: it is not a one-shot
       }
@@ -365,17 +360,17 @@ export function createHitEffects({
       for (let i = live.length - 1; i >= 0; i--) {
         const e = live[i];
         e.pos[0] += dx; e.pos[1] += dy; e.pos[2] += dz;
-        e.at[0] += dx; e.at[1] += dy; e.at[2] += dz;   // FIELD-GUN14: the live position moves with the built one, so the origin delta below is unchanged
+        e.at[0] += dx; e.at[1] += dy; e.at[2] += dz;   // the live position moves with the built one, so the origin delta below is unchanged
         // Still warming: the batch would be built from the moved pos
         // anyway, so nothing to rebuild. (The pos array is the one the
         // continuation closes over, so the move carries.)
         if (!e.batch) continue;
         onRetire?.(e.batch);
         renderer.destroyBillboardBatch(e.batch);
-        e.batch = renderer.createBillboardBatch(e.archive, e.record, e.size, [centredBase(e.pos, e.size)]);   // FIELD-GUN20: rebuilt where it was built - centred
+        e.batch = renderer.createBillboardBatch(e.archive, e.record, e.size, [centredBase(e.pos, e.size)]);   // rebuilt where it was built - centred
         if (e.conceal) e.batch.conceal = e.conceal;   // EG-ZG: and as translucent as it was
         e.batch.frame = e.anim?.frame ?? 0;
-        if (e.tracked) e.batch.origin = [e.at[0] - e.pos[0], e.at[1] - e.pos[1], e.at[2] - e.pos[2]];   // FIELD-GUN14: a rebuilt batch starts at its centres again - the flight's delta has to be put back
+        if (e.tracked) e.batch.origin = [e.at[0] - e.pos[0], e.at[1] - e.pos[1], e.at[2] - e.pos[2]];   // a rebuilt batch starts at its centres again - the flight's delta has to be put back
         onSpawn?.(e.batch);
       }
     },

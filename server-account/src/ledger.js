@@ -54,7 +54,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { JUDGE_VERSION } from './judge.js';
-import { rehomedPrint } from '../../src/systems/loot/lootRarity.js'; // AUDIT FB1018f L1-1: the one move a load's repair makes to a print
+import { rehomedPrint } from '../../src/systems/loot/lootRarity.js'; // AUDIT FB1018f L1-1: a move a load's repair makes to a print
+import { retiredGunPrint } from '../../src/characters/retiredGuns.js'; // and the other: a retired gun made its crossbow
 import { LOCKED_SAID_MAX } from '../../src/net/realm/realmTradeLaw.js'; // AUTO-HOLD: the locked pieces an answer names - one number with the session's
 
 /** How long a claim waits for its holder's checkpoint before the holder's still having the piece proves it a copy - two
@@ -185,11 +186,11 @@ export async function ledgerStep(db, at, pieces, known = null) {
     if (copiesKnown.has(key)) continue; // a copy already written down: it moves by no route, and is charged once
     const r = rows.get(key);
     if (r && r.fp !== fp) {
-      if (!rehomedPrint(r.fp, fp)) {
+      if (!rehomedPrint(r.fp, fp) && !retiredGunPrint(r.fp, fp)) {
         forged.push(key);
         continue;
       } // another piece's key: no claim to that piece
-      reprint.push([key, fp, r.fp]); // AUDIT FB1018f L1-1: the piece itself, its base moved home by the load (lootRarity.js)
+      reprint.push([key, fp, r.fp]); // AUDIT FB1018f L1-1: the piece itself, its base moved by the load (lootRarity.js, retireGuns.js)
     }
     // STAFF-PANEL3-REALM: a piece staff took, shown again - a copy of it, charged to this record (and locked, as every copy)
     if (r && r.state === 'escrow' && r.char_id === SEIZED) {

@@ -6,9 +6,8 @@
 //                            [--keep-rotation] [--no-normalise]
 //                            [--placement=object|scene] [--material=N]
 //
-// FIELD-GUN-MW1 (2026-09-20, Mac: "texturing and rigging this for the
-// morrowind model"). The reader's header says why an FBX is a source
-// asset and not a runtime format; this file is the bake.
+// The reader's header says why an FBX is a source asset and not a
+// runtime format; this file is the bake.
 //
 // ═══ WHAT IT BAKES INTO ═══════════════════════════════════════════
 //
@@ -24,43 +23,35 @@
 // ═══ THE FOUR THINGS THE BAKE ACTUALLY DOES ═══════════════════════
 //
 // 1. TRIANGULATES. FBX stores n-gons, flagged by a NEGATIVE last index
-//    (the ones' complement) per polygon; Pellet_Shot is 5 triangles,
-//    106 quads and 13 octagons. A batch is a triangle list by contract,
-//    so the polygons are fanned. Fanning is correct for the convex
+//    (the ones' complement) per polygon. A batch is a triangle list by
+//    contract, so the polygons are fanned. Fanning is correct for the convex
 //    polygons a modelling package emits and WRONG for a concave one -
 //    which is why a concave n-gon is never fanned.
 //
-//    MW-BRIG1 (2026-09-29, Mac's steel brigandine): IT IS EAR-CLIPPED
-//    INSTEAD. The first cut REFUSED a concave n-gon ("triangulate it in
-//    Blender"), and the brigandine carries six - three mirrored pairs
-//    round its front clasps, a quad and a pentagon each, real notches
-//    and not rounding noise. Blender draws those faces by ear-clipping
-//    them, so an ear clip is the triangulation the modeller SAW, and
-//    asking him to re-export is asking him to do by hand what the file
-//    already says. A convex polygon still FANS, corner for corner as it
-//    always did - so every mesh that baked before bakes to the same
-//    bytes (test/formats/morrowind/fieldgunmw.test.js holds the Thunderlock to that) -
-//    and only a polygon no ear clip can resolve, one that crosses
-//    itself, is refused.
+//    A concave n-gon is EAR-CLIPPED instead: the brigandine carries six
+//    - three mirrored pairs round its front clasps, real notches and not
+//    rounding noise. Blender draws those faces by ear-clipping them, so
+//    an ear clip is the triangulation the modeller SAW. A convex polygon
+//    still FANS, corner for corner, and only a polygon no ear clip can
+//    resolve, one that crosses itself, is refused.
 //
-// 2. WELDS THE CORNERS. Normals and UVs are ByPolygonVertex here: the
-//    mesh has 199 positions and 543 corners, and a corner is a
-//    (position, normal, uv) triple that a vertex buffer cannot share
+// 2. WELDS THE CORNERS. Normals and UVs are ByPolygonVertex here: a
+//    corner is a (position, normal, uv) triple that a vertex buffer cannot share
 //    across a hard edge or a UV seam. The weld is on the triple, so a
 //    smooth run collapses and a seam does not - which is the whole
 //    reason the corner count is not the vertex count.
 //
-// 3. BAKES THE SCALE, AND DROPS THE PLACEMENT. Blender exported this
-//    object with its transform unapplied: Lcl Scaling 43.75/35.45/84.59
-//    - NON-UNIFORM, so it is geometry and not a number a caller can
+// 3. BAKES THE SCALE, AND DROPS THE PLACEMENT. Blender exports an
+//    object with its transform unapplied, its Lcl Scaling often
+//    NON-UNIFORM, so it is geometry and not a number a caller can
 //    carry (flattenNif's own transform chain is uniform-scale by
 //    construction), and a bolt scaled 8:1 along one axis is only that
 //    shape once the scale is in the vertices. Lcl Rotation and Lcl
-//    Translation are where the object SAT IN MAC'S SCENE, which the
+//    Translation are where the object SAT IN THE MODELLER'S SCENE, which the
 //    game has no use for, so they are dropped - see the frame below.
 //    Non-uniform scale does not survive into normals: those take the
 //    INVERSE TRANSPOSE (1/sx, 1/sy, 1/sz) and are re-normalised, or an
-//    8:1 stretch would tilt every lighting normal on the barrel.
+//    8:1 stretch would tilt every lighting normal on the mesh.
 //
 // 4. PUTS IT IN A FRAME THE PORT CAN NAME. Morrowind's basis is +Y
 //    forward, +Z up - the one the arm's attach math is written in
@@ -71,29 +62,21 @@
 //    the cross product, which is also what makes a mirrored pair of
 //    choices impossible to write by accident.
 //
-//    THE DEFAULT IS MEASURED, NOT GUESSED. Pellet_Shot's local Z is
-//    its LENGTH (17.5 units against 9.2 and 5.2, and x84.6 of scale on
-//    top) and its local X its HEIGHT. The two SIGNS are the half that
-//    an eye settles and arithmetic does not, so both were settled
-//    against the model: sliced along its long axis, one half is a
-//    uniform 0.12 x 0.14 tube for its whole length and the other
-//    carries everything 0.21 and 0.26 deep - a barrel and a receiver,
-//    so FORWARD is -Z, away from the bulk. Then -X up, because it is
-//    the one of the two that renders as a firearm the right way up
-//    (tools/meshSheets.mjs --preview): grip down and back, sight on
-//    top. A model authored along different axes says so on the command
-//    line rather than shipping upside down.
+//    THE DEFAULT is -Z forward and -X up: a held model authored with
+//    its length along local Z and its height along local X. The SIGNS
+//    are the half an eye settles and arithmetic does not, so check them
+//    with tools/meshSheets.mjs --preview. A model authored along other
+//    axes says so on the command line rather than shipping upside down.
 //
 //    Then the mesh is scaled so its longest axis is exactly `--units`
-//    long - so the day Mac re-exports at a different Blender scale
+//    long - so the day a modeller re-exports at a different Blender scale
 //    nothing downstream moves - and moved so `--origin` sits at zero.
 //
-//    BOTH OF THOSE ARE RIGGING, not bookkeeping, and the first bake got
-//    both wrong. Morrowind is 69.99 units to the metre
-//    (MW_UNITS_PER_METER), so a mesh normalised to a longest axis of 1
-//    is a gun ONE AND A HALF CENTIMETRES long - invisible in the hand.
-//    And `centre` puts the MIDDLE of the weapon on the bone, so the
-//    hand closes around the receiver rather than the grip. `grip` is
+//    BOTH OF THOSE ARE RIGGING, not bookkeeping. Morrowind is 69.99
+//    units to the metre (MW_UNITS_PER_METER), so a mesh normalised to a
+//    longest axis of 1 is ONE AND A HALF CENTIMETRES long - invisible in
+//    the hand. And `centre` puts the MIDDLE of the weapon on the bone,
+//    so the hand closes around its middle rather than the grip. `grip` is
 //    derived, not typed: the centroid of the rearmost band of the long
 //    axis, which is the part a hand actually holds.
 //
@@ -101,11 +84,11 @@
 //
 // `--placement=object` is everything above: the object's own shape,
 // its scene placement dropped, framed and normalised by the bake. It
-// is right for a thing that is HELD - a gun is placed by the hand that
-// grips it, not by where it sat in Blender.
+// is right for a thing that is HELD - a weapon is placed by the hand
+// that grips it, not by where it sat in Blender.
 //
-// `--placement=scene` (MW-BRIG1) is the other kind of asset: a thing
-// that is WORN, fitted onto the Morrowind body in Mac's scene, where
+// `--placement=scene` is the other kind of asset: a thing that is
+// WORN, fitted onto the Morrowind body in the modeller's scene, where
 // WHERE IT SITS IS THE AUTHORING. The whole object transform is kept
 // (translation, rotation, scale - FBX's T*R*S), the file's own axis
 // system is read out of GlobalSettings rather than assumed, and the
@@ -114,9 +97,8 @@
 // Morrowind unit. Nothing is normalised and nothing is re-centred - a
 // cuirass that moved to its bounds centre would sit at the feet.
 //
-// THE SOURCE IS NOT COMMITTED, exactly as tools/gunPaperdoll.mjs's
-// PNGs are not: scratch/ is ignored, Mac keeps his .blend, and what
-// ships is the bake. `--keep-rotation` exists for the day an asset IS
+// THE SOURCE IS NOT COMMITTED: scratch/ is ignored, the modeller keeps
+// the .blend, and what ships is the bake. `--keep-rotation` exists for the day an asset IS
 // authored in place and its scene rotation is the answer.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -186,7 +168,7 @@ export function basisMap(forward = '-z', up = '-x') {
   ];
 }
 
-/** The default: Pellet_Shot's own axes, measured (see the header). */
+/** The default: a held model's axes, -Z forward and -X up (see the header). */
 export const toMwBasis = basisMap('-z', '-x');
 
 /**
@@ -1292,10 +1274,10 @@ export function bakeMesh(
  * THE GRIP, derived rather than typed: the centroid of the vertices in
  * the rearmost `band` of the long axis.
  *
- * After the basis map +Y is forward (the muzzle), so the grip is the
+ * After the basis map +Y is forward (the weapon's point), so the grip is the
  * MINIMUM end - the same direction `tools/meshTexture.mjs` measures its
  * bands from, said in both places because getting it backwards puts the
- * hand on the barrel.
+ * hand on the point.
  *
  * A CENTROID and not a bounds centre, so a grip that is a wedge rather
  * than a box anchors where the material is, and the cross-axes come

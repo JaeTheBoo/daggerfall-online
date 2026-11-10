@@ -1190,7 +1190,7 @@ export function createPixelBuild(host) {
         for (const hf of HOLD_FLATS) {
           const t = await getTexture(hf.archive);
           if (hf.record >= t.recordCount) continue;
-          addFlat(hf.archive, hf.record, ...centredBase([origin[12] + hf.pos[0], origin[13] + hf.pos[1], origin[14] + hf.pos[2]], billboardSize(t, hf.record)));   // FIELD-GUN20's conversion: the batch is base-anchored
+          addFlat(hf.archive, hf.record, ...centredBase([origin[12] + hf.pos[0], origin[13] + hf.pos[1], origin[14] + hf.pos[2]], billboardSize(t, hf.record)));   // the centred base's conversion: the batch is base-anchored
         }
         for (const l of holdFireLights()) pixelWodLights.push({ x: origin[12] + l.pos[0], y: origin[13] + l.pos[1], z: origin[14] + l.pos[2], range: l.range, color: l.color });
       }

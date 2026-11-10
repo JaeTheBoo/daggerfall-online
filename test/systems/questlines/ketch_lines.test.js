@@ -58,7 +58,7 @@ test('KETCH QLSK02 ASKS ONE CELL AND PAYS ONCE: one cell of mine set settles the
   S.bridge.questlines.act('ketch-cell-banked', 1); S.tick(4); S.click(); S.tick(6);
   assert.ok(S.shown.includes(1020), 'one cell set the step');
   assert.deepEqual(S.shown.filter((id) => id === 1004), [1004], 'the pay box once');
-  assert.ok(S.st.pack.includes(S.item('thunder')), 'her other book in the pack');
+  assert.ok(S.st.pack.includes(S.item('strings')), 'her other book in the pack');
   assert.ok(S.quest.questComplete);
 });
 
@@ -76,25 +76,25 @@ test('KETCH A CELL EACH HAND OF EIGHT CAN BANK: QLSK02\'s count, every hand of a
 
 test('KETCH NO LINE NAMES LOREDAS: the Ketch keeps the real week - the four steps, both books and every line of the screens name no day of Tamriel\'s week; the screens\' lines name the real Saturday, in UTC (AUDIT KETCH L5-3; mutants: "She comes again on Loredas")', async () => {
   const { KT_WORDS, KT_REFUSE_WORDS } = await import('../../../src/systems/ketch/ketchWords.js');
-  const { PORT_BOOKS, KETCH_BOOK_ID, ROURKEN_THUNDER_ID } = await import('../../../src/systems/portBooks.js');
+  const { PORT_BOOKS, KETCH_BOOK_ID, ROURKEN_STRINGS_ID } = await import('../../../src/systems/portBooks.js');
   const { lineById } = await import('../../../src/systems/questlines/qlLines.js');
   const days = /Morndas|Tirdas|Middas|Turdas|Fredas|Loredas|Sundas/;
   for (const q of ['QLSK01', 'QLSK02', 'QLSK03', 'QLSK04']) assert.doesNotMatch(readFileSync(new URL(`../../../src/systems/questlines/quests/${q}.txt`, import.meta.url), 'utf8').replace(/^--.*$/gm, ''), days, q);
-  for (const id of [KETCH_BOOK_ID, ROURKEN_THUNDER_ID]) assert.doesNotMatch(PORT_BOOKS.get(id).pages.flat().map((r) => (typeof r === 'string' ? r : r.text)).join(' '), days, `book ${id}`);
+  for (const id of [KETCH_BOOK_ID, ROURKEN_STRINGS_ID]) assert.doesNotMatch(PORT_BOOKS.get(id).pages.flat().map((r) => (typeof r === 'string' ? r : r.text)).join(' '), days, `book ${id}`);
   for (const w of [KT_WORDS.departed, KT_REFUSE_WORDS.away]) assert.match(w, /every ten hours/);   // PIN MOVED (KETCH-EVERY): she comes every ten hours, no longer on the real Saturday
   assert.match(lineById('skyKetch').lead(), /Every ten hours/);
   const tut = readFileSync(new URL('../../../src/systems/tutorialCatalogue.js', import.meta.url), 'utf8');
   for (const m of tut.matchAll(/t\('tutorials\.skyKetch\.[a-z0-9]+', '((?:[^'\\]|\\.)*)'\)/g)) assert.doesNotMatch(m[1], days, 'the tutorial');
 });
 
-test('KETCH THE LORE KEEPS ITS WORD: no gun\'s story promises constructs that lower their arms, the Sovereign\'s pistolet keeps no powder, the Echo is the Warden\'s, the charm\'s hum and the hammer\'s metal are no promise, Ysolde wrote the book on the Doors, and the Brass God pulled her once before (AUDIT KETCH L5-7, L5-8; mutants: the Word\'s constructs lowering their arms)', async () => {
-  const { KETCHMASTERS_WORD, VOLENDRUNGS_ECHO, SOVEREIGN_PISTOLET_ERA } = await import('../../../src/systems/gilded.js');
+test('KETCH THE LORE KEEPS ITS WORD: no crossbow\'s story promises constructs that lower their arms, the Sovereign\'s crossbow keeps no powder, the Echo is the Warden\'s, the charm\'s hum and the hammer\'s metal are no promise, Ysolde wrote the book on the Doors, and the Brass God pulled her once before (AUDIT KETCH L5-7, L5-8; mutants: the Word\'s constructs lowering their arms)', async () => {
+  const { KETCHMASTERS_WORD, VOLENDRUNGS_ECHO, SOVEREIGN_CROSSBOW_ERA } = await import('../../../src/systems/gilded.js');
   const { PORT_BOOKS, KETCH_BOOK_ID } = await import('../../../src/systems/portBooks.js');
   const book = PORT_BOOKS.get(KETCH_BOOK_ID).pages.flat().map((r) => (typeof r === 'string' ? r : r.text)).join(' ');
   for (const s of [KETCHMASTERS_WORD.lore, book]) assert.doesNotMatch(s, /lower their arms/);
-  assert.doesNotMatch(SOVEREIGN_PISTOLET_ERA.lore, /powder/, 'a Dwemer gun holds no powder (GUN-LORE)');
+  assert.doesNotMatch(SOVEREIGN_CROSSBOW_ERA.lore, /powder/, 'a crossbow holds no powder');
   assert.match(VOLENDRUNGS_ECHO.lore, /steersman/, 'the Warden\'s, as the book and its drop say');
-  assert.match(book, /Warden\\?'s own long gun is gilded/);
+  assert.match(book, /Warden\\?'s own crossbow is gilded/);
   const q4 = readFileSync(new URL('../../../src/systems/questlines/quests/QLSK04.txt', import.meta.url), 'utf8').replace(/^--.*$/gm, '');
   assert.doesNotMatch(q4, /hums when/, 'the charm is a plain amulet');
   assert.doesNotMatch(q4, /hammer of Dwemer brass/, 'its metal is the roll\'s');

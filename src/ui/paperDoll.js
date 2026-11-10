@@ -53,7 +53,7 @@ import { dfmodImgImage, dfmodCifRciImage, dfmodCifRciRect, dfmodGeneration, resa
 import { itemDyeColor, itemDyeTarget } from '../systems/item/itemDye.js';   // DW3: DaggerfallUnityItem.dyeColor, as the port's items carry it
 import { ARTIFACT_MALE_TEXTURE_ARCHIVE, ARTIFACT_FEMALE_TEXTURE_ARCHIVE } from '../systems/loot/loot.js';   // ART-DOLL: an artifact's own doll archive
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js';   // RRI1: a custom class's own archive and record on the doll
-import { ownItemImage } from '../systems/item/itemTemplates.js';   // THUNDERLOCK-ART: a weapon of the port's own wears its own doll layer
+import { ownItemImage } from '../systems/item/itemTemplates.js';   // a weapon of the port's own wears its own doll layer
 import { clampArmorVariant, armorArchive, HUMAN_MORPHOLOGY, ARMOR_MATERIAL } from '../systems/armorMaterials.js';
 import { raceArt, FACES_PER_RACE, raceByKey } from '../systems/races.js';   // S3c/U9: all eight races
 import { drawnPiece } from '../net/appearanceLaw.js';   // APPEARANCES: a worn piece's look
@@ -186,7 +186,7 @@ export function paperdollItemImage(worn, { gender = 'male', race = 'Breton' } = 
     return { archive, record, dye, target: DYE_TARGETS.WeaponsAndArmor };
   }
   if (item.group === 'Weapons') {
-    // THUNDERLOCK-ART (systems/item/itemTemplates.js ownItemImage): a weapon of the port's own wears its own doll layer - a Gilded piece's gold one
+    // a weapon of the port's own wears its own doll layer (systems/item/itemTemplates.js ownItemImage)
     const own = ownItemImage(item, { forPaperDoll: true });
     if (own) return { archive: own.archive, record: own.record, dye: MATERIAL_DYES[item.material ?? 0] ?? DYE_COLORS.Unchanged, target: DYE_TARGETS.WeaponsAndArmor };
     let record = t.playerTextureRecord;
@@ -442,9 +442,9 @@ function blit(out, img, palette, { rows = null, remap = null, atOffset = null, u
   }
 }
 
-/** FIELD-GUN4: THE OTHER KIND OF LAYER. `blit` above is DFU's own -
+/** THE OTHER KIND OF LAYER. `blit` above is DFU's own -
  *  palette INDICES through the doll's palette, with 0 transparent and
- *  0xff the cloak's cut-out. The port's own art (systems/thunderlock.js)
+ *  0xff the cloak's cut-out. The port's own art (systems/crossbow.js)
  *  is truecolor and has no index to give, so it composites straight
  *  in on its alpha. No dye and no remap: a dye is a palette-range
  *  rotation and there is no palette here to rotate.
@@ -623,7 +623,7 @@ async function composeDoll(art, deps, entity, { background = true, scale: S = 1 
     if (!res) continue;
     const img = await loadRecord(res.archive, res.record, deps.getTexture, itemDyeColor(drawnPiece(it)), S);   // DW3: the import ask is by item.dyeColor (an artifact's is Unchanged); the remap below stays res.dye. APPEARANCES-II: the drawn piece's - a look's record asked in the piece's metal drew Diverse Weapons' picture of it in the wrong one
     if (!img) continue;
-    // FIELD-GUN4: a vendor-only archive has no indexed bitmap to blit
+    // a vendor-only archive has no indexed bitmap to blit
     // through the palette - it hands back RGBA instead, and it is the
     // port's own art rather than DFU's, so it takes neither the dye
     // nor the helm mask.
@@ -698,7 +698,7 @@ async function loadRecord(archive, record, getTexture, dye = null, S = 1) {
     // replacement by the item's dye is assigned as the texture, drawn
     // as it is: no ChangeDye (:466-476 is the else branch), and the
     // classic record's offset. It comes back in the RGBA shape the
-    // vendor arm already blits (FIELD-GUN4), because it has no index.
+    // vendor arm already blits, because it has no index.
     await preloadTextureRecord(archive, record, 0, 'Albedo', dye);   // AUDIT-DW F1: this record's, on demand
     const swap = decodedTextureTopDown(archive, record, 0, 'Albedo', dye);
     if (swap) {
@@ -750,7 +750,7 @@ export function slotAtPaperDoll(px, py) {
     const [ox, oy] = dollXY(img.off);
     const x = px - ox, y = py - oy;
     if (x < 0 || y < 0 || x >= img.bmp.width || y >= img.bmp.height) continue;
-    // FIELD-GUN4: an RGBA layer's "is there a pixel here" is its
+    // an RGBA layer's "is there a pixel here" is its
     // ALPHA. Reading `data` for one answers undefined, which is
     // neither 0 nor 0xff and so returned the slot for every point
     // inside the sprite's BOX - the transparent corners included, and

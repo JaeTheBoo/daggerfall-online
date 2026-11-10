@@ -85,9 +85,7 @@ import { DEX_ENEMY_IDS } from '../enemyExpansion/dexIds.js';   // SOUL-LAW: the 
 // (systems/lockpick/lockpickItem.js) pulls its picture, the loot law and the foes' table in.
 import '../professions/profTemplates.js';
 import '../survival/items.js';
-import '../thunderlock.js';
 import '../pass/resonantMaul.js';   // STOREFRONT: the Brass Colossus's Legendary, unrolled - lawful where it is held
-import '../pistolet.js';   // PISTOLET: the second gun's row, the Thunderlock's way
 import '../handWraps.js';   // HAND-WRAPS: the fists' weapon's row
 import '../crossbow.js';   // the crossbow's and its bolts' rows
 import '../gate/gateSpoils.js';
@@ -103,38 +101,12 @@ import '../naval/navalStores.js';
 import '../naval/tradeGoods.js';   // CAPT-TRADE: the exchange's goods
 import '../naval/treasureCharts.js';   // CAPT-CHARTS: the treasure chart
 import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../dragon/dragonMount.js';   // DRAGON5: the tamed dragon
+import { isRetiredGun, retiredCopy } from './retireGuns.js';   // a retired gun is judged as the crossbow its mend makes of it
 
-/** The law's version - a finding names the law that found it, so a law loosened later can be asked again. TECH1 moved it
- *  to 2: a weapon's technique line (systems/loot/lootRarity.js AFFIX_KINDS.technique) is lawful from it on, so a finding a law
- *  of 1 made against one is a finding to ask again. BAL9c moved it to 3: the caster's potency and wellspring lines and
- *  the arcane three (lootRarity.js ARCANE_LEGENDARIES) are lawful from it on. HACKED-GOLD moved it to 4: a letter of
- *  credit's worth and a coin pile's count past one count (GOLD_INT_MAX, below) are findings from it on. GILDED2 moved it to
- *  5: the Gilded rung's two new records (systems/gilded.js - the Dragonfire Oath, the Sunken Sovereign) are lawful from it
- *  on, so a finding a law of 4 made against one is a finding to ask again. MAKER-KEPT moved it to 6: an Aetheric piece of a
- *  record the item maker took before AETHERIC-MAKER keeps the maker's rows laid on it then (MAKER_ERA_AETHERIC). KEY-LAW
- *  moved it to 7: the Weir Key (575) is a template the law knows headless - law 6 found every one 'template' on the
- *  account service, which loads none of its home (FIELD BUGS 2026-10-17). WITCH1 moved it to 8: the Witches' Festival's
- *  Soul Cake (2000) and Hearth Offering (2001) are templates the law knows headless, and the Wyrd's Raiment's nine
- *  records (systems/aetheric.js WYRD_SET_PIECES) are lawful from it on. SOUL-LAW moved it to 9: a Soul Gem or Azura's
- *  Star holding the soul of one of Daggerfall Enemy Expansion's fifty (an Ogre's, 282) is lawful from it on - law 8 found
- *  each one 'soul' and froze its trapper's trading (FIELD BUGS 2026-10-20h). PISTOLET moved it to 10: the Dwarven Pistolet
- *  (562) is a template the law knows, and the Sunken Sovereign is lawful in both its shapes - the gilded Pistolet it is
- *  minted as from law 10 on, and the Ebony Saber minted before (systems/gilded.js SOVEREIGN_SABER_ERA; AUDIT PISTOLET A7,
- *  C1, D8) - so a finding a law of 9 made against either is a finding to ask again.
- *  SEA-SET moved it to 11 (10 on its branch, renumbered past PISTOLET's at the merge): the Eltheric Tidemail's nine
- *  records (systems/aetheric.js ELTHERIC_SET_PIECES) are lawful from it on - a law of 10 or less found every one 'aetheric'.
- *  GUNS-UNFOUND moved it to 12: the Hourlock is lawful as the gilded Dwarven Long Bow it is minted as from law 12 on, and
- *  as the Thunderlock minted before (systems/gilded.js HOURLOCK_GUN_ERA); the Sunken Sovereign as the Ebony Saber it is
- *  minted as again, and as the Pistolet minted between (SOVEREIGN_PISTOLET_ERA) - so a finding a law of 11 made against
- *  a bow Hourlock is a finding to ask again. KETCH moved it to 13: the Gilded rung's Ketch pair (systems/gilded.js -
- *  Volendrung's Echo, a gilded Dwarven Thunderlock, and the Ketchmaster's Word, a gilded Dwarven Pistolet) are lawful from
- *  it on, so a finding a law of 12 made against either is a finding to ask again. AFFIX-LINES and REFORGE-REPLACE moved it
- *  to 14 (2026-10-25): the Reforge's count (`reforges`, systems/loot/lootRarity.js reforgeCount) is a mark of the tiers
- *  the Reforge takes alone - on a Legendary no Exalted, or a piece of no tier, a finding from it on (a law of 13 knew no
- *  such field). Nothing a law of 13 found is lawful now. MASTER-ART left it at 14: a Master's work (net/masterLaw.js) is a
- *  shape no earlier law met honestly - none was made before the service that makes it, whose judge is this law - so no
- *  finding of 14 is one to ask again. GILDED-MAKER moved it to 16 (15 on its branch): a maker's row on a Gilded piece is lawful. */
-export const ITEM_LAW_VERSION = 17;   // 17: the Crossbow (564) and its bolts (565) templates the law knows, law 16 found each 'template'; 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
+/** The law's version: a finding names the law that found it, so a finding a stricter law made can be asked again under
+ *  a looser one. 18: a retired gun or its shot (characters/retiredGuns.js) is judged as the crossbow or bolts its mend
+ *  makes of it, and the Last Lock and the Gilded records it carries are crossbow records. */
+export const ITEM_LAW_VERSION = 18;
 
 const T = ENCHANTMENT_TYPES;
 const TYPE_KEY = Object.freeze(Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k])));
@@ -156,7 +128,7 @@ const CLASSIC_GROUPS = (() => {
  *  writes it. Every index not named here is UselessItems2's - the custom items' own group. Pinned by the producer sweep
  *  (test/systems/item/int1_itemlaw.test.js): every custom index a producer mints, in the group it mints it in. */
 export const CUSTOM_TEMPLATE_GROUPS = Object.freeze({
-  Weapons: Object.freeze([513, 514, 560, 561, 562, 563, 564, 565]),   // HAND-WRAPS: 563; the crossbow 564 and its bolts 565
+  Weapons: Object.freeze([513, 514, 563, 564, 565]),   // HAND-WRAPS: 563; the crossbow 564 and its bolts 565
   Armor: Object.freeze([515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526]),
   Gems: Object.freeze([570, 571, ...GEM_GRADE_TEMPLATES]),   // GEM2: the graded gems (systems/gems.js)
   Jewellery: Object.freeze([]),
@@ -242,6 +214,7 @@ export function itemFindings(v, opts = {}) {
   /** @type {Set<string>} */
   const out = new Set();
   if (!v || typeof v !== 'object' || Array.isArray(v)) return ['shape'];
+  if (isRetiredGun(v)) return itemFindings(retiredCopy(v), opts);
   const item = /** @type {any} */ (v);
   // ── the shape: every declared field its declared kind ───────────────
   for (const k of Object.keys(item)) {
@@ -341,7 +314,7 @@ function tierFindings(/** @type {any} */ item) {
   }
   if (!ROLLED_TIERS.includes(tier)) return ['rarity'];   // 'common' and 'artifact' are the ladder's words for a reading, never written
   if (!TIER_GROUPS.includes(item.group) || item.artifact === true || item.magic === true || item.questItem === true) return ['rarity'];
-  if (item.group === 'Weapons' && isAmmunition(item) && tier !== 'magic') return ['rarity'];   // AUDIT-THUNDERLOCK F4: a Pellet stack rolled Magic before it - kept, never more
+  if (item.group === 'Weapons' && isAmmunition(item) && tier !== 'magic') return ['rarity'];   // an ammunition stack rolled Magic before ammunition was kept off the ladder - kept, never more
   // every line: a kind the group may carry, a param the kind names on this piece, a value inside the widest band
   const own = lines.filter((a) => !isGemLine(a));
   const gems = lines.filter(isGemLine);
@@ -655,6 +628,7 @@ export const WORTH_MARGIN = 10_000;
 /** A marked wagon's own price (its kind's), or 0. */
 const wagonPriceOf = (/** @type {any} */ item) => (item.templateIndex === TRANSPORT_SMALL_CART && validWagonKind(item.wagonKind) ? WAGON_KINDS[item.wagonKind].value : 0);
 export function worthCeiling(/** @type {any} */ item) {
+  if (isRetiredGun(item)) return worthCeiling(retiredCopy(item));
   if (!item || typeof item !== 'object' || !lawTemplate(item.templateIndex)) return 0;
   const base = Math.max(itemBaseValue(item, lawTemplate), wagonPriceOf(item)) * 4;
   const lines = affixesWorth(Array.isArray(item.affixes) ? item.affixes.filter(validAffix) : [], item);
@@ -665,6 +639,7 @@ export function worthCeiling(/** @type {any} */ item) {
  *  base and its lines' worth (AUDIT INT: a forged piece priced at nothing was worth nothing to the budget) - times its
  *  stack. A letter of credit is gold (realmGoldLaw.js liquidWorthOf counts it) and is not an item's worth here. */
 export function itemWorth(/** @type {any} */ item) {
+  if (isRetiredGun(item)) return itemWorth(retiredCopy(item));
   if (!item || typeof item !== 'object' || !lawTemplate(item.templateIndex)) return 0;
   const value = typeof item.value === 'number' && Number.isFinite(item.value) && item.value > 0 ? item.value : 0;
   const stack = isInt(item.stackCount) && item.stackCount > 1 ? item.stackCount : 1;

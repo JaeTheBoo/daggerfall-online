@@ -89,9 +89,9 @@ import { registerAbsorptionChance } from '../absorption.js';
 import { registerMagicRoundHook, skyMinutes } from '../worldTick.js'; // TIME1: a moon power answers to the sky's night
 import { setsDueling } from '../sigil/sigilSets.js';
 import { addGoldPieces, addItem } from '../inventory.js';
-import { createPellets } from '../thunderlock.js'; // GILDED1: the Hour Tolls gives a felling shot's pellet back
-import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFOUND: a gun's shot is a pellet, a bow's an arrow
-import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND: the Hourlock's bow gives its arrow back - the one arrow minter
+import { createBolts } from '../crossbow.js'; // GILDED1: the Hour Tolls gives a felling shot back - a crossbow's its bolt
+import { isCrossbowTemplate } from '../../characters/crossbowIds.js';
+import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // and a bow's its arrow - the one arrow minter
 import { isNight } from '../../world/worldClock.js';
 import { hudText } from '../notify.js';
 import { healMine, manaMine, _resetPlayerHealForTests } from '../playerHeal.js'; // SERPENT-SET: the one heal a power gives, below this file and the sets'
@@ -202,7 +202,7 @@ let _hexed = new WeakMap(); // a foe's entity -> until when its blows are hexed
 /** @type {WeakMap<object, number>} */
 let _tolls = new WeakMap(); // GILDED1: a tolling weapon -> its landed shots since its last toll
 /** @type {{ foe: object, at: number, weapon?: any } | null} */
-let _lastToll = null; // GILDED1: the last foe a tolling weapon's shot landed on, and when (GUNS-UNFOUND: and by what)
+let _lastToll = null; // GILDED1: the last foe a tolling weapon's shot landed on, when, and by what
 /** @type {WeakSet<object>} */
 let _struck = new WeakSet(); // the foes my blows have landed on (First Blood)
 /** @type {WeakMap<object, { n: number, until: number, at: number }>} */
@@ -295,7 +295,7 @@ export function lootBlow(weapon, damage, attacker, target, info) {
   // LOOT5: the powers that ride this blow
   const now = _now();
   // KETCH: BROADSIDE'S ANSWER - a foe the Ketchmaster's Word marked takes the other hand's next blow harder, whatever that
-  // hand holds (the mark is the gilded pistol's; the answering weapon carries no power of it), and the mark is spent by a
+  // hand holds (the mark is the gilded crossbow's; the answering weapon carries no power of it), and the mark is spent by a
   // blow that lands (an estimate spends nothing)
   const mark = _broadside.get(target);
   if (mark && now < mark.until && held !== mark.by) {
@@ -696,10 +696,10 @@ export function lootKill(foe) {
       }
       case 'toll':
         if (p.refund && _lastToll?.foe === foe && now - _lastToll.at <= TOLL_REFUND_S && Array.isArray(me?.items)) {
-          addItem(me.items, isGunTemplate(_lastToll.weapon?.templateIndex) ? createPellets(1) : bowDamageArrow());
+          addItem(me.items, isCrossbowTemplate(_lastToll.weapon?.templateIndex) ? createBolts(1) : bowDamageArrow());
           _lastToll = null;
         }
-        break; // GILDED1: the felling shot back - GUNS-UNFOUND: the bow's arrow, a gun era's pellet
+        break; // GILDED1: the felling shot back - the bow's arrow, the crossbow's bolt
       case 'undertow': {
         const u = _undertow.get(foe);
         if (u && now - u.at <= TOLL_REFUND_S) {

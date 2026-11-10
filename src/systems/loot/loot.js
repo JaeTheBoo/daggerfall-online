@@ -1102,6 +1102,12 @@ export function setItemLaw(fn, ceiling = null) {
   _itemLaw = typeof fn === 'function' ? fn : null;
   _priceCeiling = typeof ceiling === 'function' ? ceiling : null;
 }
+/** THE MEND a record off the wire takes before it is read (systems/item/retireGuns.js registers it as it loads, so this
+ *  file owes it no import): a retired gun arrives as the crossbow it is now. */
+let _mend = null;
+export function setWireMend(fn) {
+  _mend = typeof fn === 'function' ? fn : null;
+}
 
 /** One item record off the wire, clamped to a copy - or null when it is not one this port could have minted: its shape
  *  (wireLootItem) and the item law. */
@@ -1139,8 +1145,9 @@ const lawPriced = (/** @type {any} */ it) => {
 
 /** One item record off the wire, clamped to a copy - or null when its SHAPE is not one this port could have minted (a
  *  template it has not, a field not its kind, a mark that disagrees with its item). The law is validLootItem's. */
-function wireLootItem(v) {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+function wireLootItem(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const v = _mend ? _mend(raw) : raw;
   if (v.templateIndex == null || validItemField('templateIndex', v.templateIndex) === undefined) return null;
   if (!templateByIndex(v.templateIndex)) return null; // AUDIT WORLD6a B1: an item the port has no template for is not an item
   const out = clampLootValue(v, 0);

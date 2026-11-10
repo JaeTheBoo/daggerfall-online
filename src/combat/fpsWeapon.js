@@ -32,12 +32,9 @@ import { customWeaponImage, attachedWeaponImage } from './diverseWeapons/diverse
 import { forgeArtOn } from '../systems/studioArt/studioArt.js'; // the forge's frames over the mod set the port ships
 import { MATERIAL_NAMES } from '../systems/item/itemInfo.js'; // MetalTypes' names, for GetNameCifRci's suffix
 import { customItemClass } from '../systems/roleplayRealismItems/rriItems.js'; // RRI1: GetWeaponType is a virtual a custom class answers
-import { THUNDERLOCK_TEMPLATE, PISTOLET_TEMPLATE } from '../characters/thunderlockIds.js'; // the port's own weapon (a leaf - see the file)
 import { CROSSBOW_TEMPLATE } from '../characters/crossbowIds.js'; // the crossbow's numbers (a leaf)
-import { CROSSBOW_FEEL } from './crossbowFeel.js'; // its frame count
+import { CROSSBOW_FEEL } from './crossbow/crossbowFeel.js'; // its frame count
 import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the fists' weapon (a leaf)
-import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
-import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
 import { forgeBitmaps, forgedRecord, LEFT_HAND } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
@@ -64,38 +61,16 @@ export const WEAPON_TYPES = Object.freeze({
   Bow: 14,
   Melee: 15,
   Werecreature: 16,
-  // THE PORT'S OWN, past the end of DFU's enum so nothing classic
-  // shifts: the Dwarven Thunderlock (systems/thunderlock.js). It has
-  // no WEAPON*.CIF - its frames come off one sheet, which is why
-  // WEAPON_FILE below has no row for it and combat/thunderlockArt.js
-  // loads it instead.
-  Thunderlock: 17,
-  Thunderlock_Magic: 18,
-  // PISTOLET (2026-10-21): the Dwarven Pistolet, the second gun, on the same terms - its frames off one strip
-  // (combat/gun/pistoletArt.js), no WEAPON*.CIF.
-  Pistolet: 19,
-  Pistolet_Magic: 20,
-  // the crossbow: one-handed and paired as the Pistolet is, its frames its own (combat/crossbowArt.js), no WEAPON*.CIF
+  // THE PORT'S OWN, past the end of DFU's enum so nothing classic shifts: the crossbow, one-handed and paired, its frames
+  // its own strip (combat/crossbow/crossbowArt.js) - no WEAPON*.CIF, so WEAPON_FILE below has no row for it. 17-20 are
+  // spent: no type takes them.
   Crossbow: 21,
   Crossbow_Magic: 22,
 });
 
-/** PISTOLET: is this weapon type one of the port's own guns - the Thunderlock or the Pistolet, plain or enchanted? The one
- *  question the machine, the rig and the arm ask of a gun that is not about which gun. */
-export const isGunType = (t) =>
-  t === WEAPON_TYPES.Thunderlock ||
-  t === WEAPON_TYPES.Thunderlock_Magic ||
-  t === WEAPON_TYPES.Pistolet ||
-  t === WEAPON_TYPES.Pistolet_Magic;
-/** PISTOLET: the Pistolet's types, plain or enchanted. */
-export const isPistoletType = (t) => t === WEAPON_TYPES.Pistolet || t === WEAPON_TYPES.Pistolet_Magic;
-/** The crossbow's types, plain or enchanted. */
+/** The crossbow's types, plain or enchanted: the port's own ranged weapon with frames of its own, which the rig loads,
+ *  draws and holds out of ammunition as its own, never through a WEAPON*.CIF, and fires on its own lane's machines. */
 export const isCrossbowType = (type) => type === WEAPON_TYPES.Crossbow || type === WEAPON_TYPES.Crossbow_Magic;
-/** Any of the port's own ranged weapons with frames of their own - a gun or a crossbow: what the rig loads, draws and
- *  holds out of ammunition as its own, never through a WEAPON*.CIF. */
-export const isShooterType = (type) => isGunType(type) || isCrossbowType(type);
-/** The one-handed ones a pair may hold, fired on the pistol lane's machines: the Pistolet and the crossbow. */
-export const isHandShooterType = (type) => isPistoletType(type) || isCrossbowType(type);
 
 // GetWeaponFilename, verbatim.
 export const WEAPON_FILE = Object.freeze({
@@ -221,31 +196,19 @@ export const WERECREATURE_ANIMS = Object.freeze([
   A(6, 5, WERE_FPS, ALIGN.Left, 0.2),
 ]);
 
-/** A gun's table, `n` fire frames. Not a WeaponBasics row - there is no
- *  such row - but the same five columns, so everything that reads an anim
- *  reads this one too. Record 0 is the idle pose, record 1 the fire
- *  frames, and every strike direction plays the same: a gun does not care
- *  which way you dragged. AlignRight, because that is where the lab
- *  settled it and where the classic weapons sit. */
-const gunAnims = (n) =>
-  Object.freeze([
-    A(0, 1, IDLE_FPS, ALIGN.Right, 0),
-    ...Array.from({ length: 6 }, () => A(1, n, STRIKE_FPS, ALIGN.Right, 0)),
-  ]);
-/** The Thunderlock's: THUNDERLOCK-ART2 - the owner's seven frames (combat/thunderlockArt.js THUNDERLOCK_STRIP), the rest
- *  frame first and the flash on the second, as the six-frame sheet had them. */
-export const THUNDERLOCK_ANIMS = gunAnims(THUNDERLOCK_STRIP.frames);
-/** The Pistolet's: its six (combat/gun/pistolStrip.js PISTOL_STRIP) - the table the Thunderlock's was. */
-export const PISTOLET_ANIMS = gunAnims(PISTOL_STRIP.frames);
-/** The crossbow's: its rest frame, and its cycle from the raise through the reload (combat/crossbowFeel.js). */
-export const CROSSBOW_ANIMS = gunAnims(CROSSBOW_FEEL.frames);
+/** The crossbow's table: its rest frame, and its cycle from the raise through the reload (combat/crossbow/crossbowFeel.js).
+ *  Not a WeaponBasics row - there is no such row - but the same five columns, so everything that reads an anim reads
+ *  this one too. Record 0 is the idle pose, record 1 the cycle, and every strike direction plays the same: a crossbow
+ *  does not care which way you dragged. AlignRight, where the classic weapons sit. */
+export const CROSSBOW_ANIMS = Object.freeze([
+  A(0, 1, IDLE_FPS, ALIGN.Right, 0),
+  ...Array.from({ length: 6 }, () => A(1, CROSSBOW_FEEL.frames, STRIKE_FPS, ALIGN.Right, 0)),
+]);
 
 /** GetWeaponAnims, verbatim routing. */
 export function getWeaponAnims(weaponType) {
   const T = WEAPON_TYPES;
-  if (weaponType === T.Thunderlock || weaponType === T.Thunderlock_Magic) return THUNDERLOCK_ANIMS; // the port's own, ahead of the verbatim routing
-  if (weaponType === T.Crossbow || weaponType === T.Crossbow_Magic) return CROSSBOW_ANIMS; // its own frames' table
-  if (weaponType === T.Pistolet || weaponType === T.Pistolet_Magic) return PISTOLET_ANIMS; // PISTOLET: an idle and six fire frames, AlignRight, every direction alike (THUNDERLOCK-ART2: its own table now - the Thunderlock plays seven)
+  if (weaponType === T.Crossbow || weaponType === T.Crossbow_Magic) return CROSSBOW_ANIMS; // the port's own, ahead of the verbatim routing
   if (weaponType === T.Melee) return MELEE_ANIMS;
   if (weaponType === T.Dagger || weaponType === T.Dagger_Magic) return DAGGER_ANIMS;
   if (weaponType === T.Staff || weaponType === T.Staff_Magic) return STAFF_ANIMS;
@@ -276,10 +239,6 @@ export function plainWeaponType(type) {
       return T.Warhammer;
     case T.Battleaxe_Magic:
       return T.Battleaxe;
-    case T.Thunderlock_Magic:
-      return T.Thunderlock;
-    case T.Pistolet_Magic:
-      return T.Pistolet;
     case T.Crossbow_Magic:
       return T.Crossbow;
     default:
@@ -298,15 +257,9 @@ export function weaponTypeForItem(item) {
   // template at all
   if (item.werecreatureClaws) return T.Werecreature;
   if (isHandWraps(item)) return T.Melee; // HAND-WRAPS: the bare hands' art and swing, never a magic sheet (Melee has none)
-  // THE PORT'S OWN WEAPON, ahead of the verbatim switch so the switch
-  // stays exactly ConvertItemToAPIWeaponType. It takes the enchanted
-  // promotion the classic weapons take - there is no WEAPO1xx sheet
-  // for it, so the magic art is the same sheet through a shimmer
-  // (combat/thunderlockArt.js) rather than a second set of frames.
-  if (item.templateIndex === THUNDERLOCK_TEMPLATE) {
-    return isEnchanted(item) ? T.Thunderlock_Magic : T.Thunderlock;
-  }
-  if (item.templateIndex === PISTOLET_TEMPLATE) return isEnchanted(item) ? T.Pistolet_Magic : T.Pistolet; // PISTOLET: the same arm
+  // THE PORT'S OWN WEAPON, ahead of the verbatim switch so the switch stays exactly ConvertItemToAPIWeaponType. It takes
+  // the enchanted promotion the classic weapons take - there is no WEAPO1xx sheet for it, so the magic art is the same
+  // strip through a shimmer (combat/crossbow/crossbowImage.js) rather than a second set of frames.
   if (item.templateIndex === CROSSBOW_TEMPLATE) return isEnchanted(item) ? T.Crossbow_Magic : T.Crossbow;
   const cls = customItemClass(item.templateIndex); // RRI1: an Archer's Axe swings the battleaxe sheet, a Light Flail the flail's
   if (cls?.weaponType) return T[cls.weaponType(isEnchanted(item))];

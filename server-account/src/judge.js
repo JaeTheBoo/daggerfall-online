@@ -48,6 +48,7 @@ import { kitMightOf } from '../../src/net/kitMight.js';   // EG-MIGHT: the kit's
 import { MIGHT_NONE } from '../../src/net/mightLaw.js';
 import { liquidWorthOf, deedsOf } from '../../src/net/realm/realmGoldLaw.js';
 import { possessedItemLists } from '../../src/systems/item/possessedItems.js';   // AUDIT AUTO-HOLD: one home, the client's shelf reads it too
+import { retiredGunTemplate, retiredGunMaterial } from '../../src/characters/retiredGuns.js';   // a retired gun's craft record judged as its crossbow's
 import { MAX_STAT_VALUE } from '../../src/systems/statMods.js';
 import { SKILL_HARD_CAP } from '../../src/systems/skillSoftcap.js';
 import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
@@ -320,8 +321,10 @@ export async function judgeProducts(db, provenances, player = null) {
   }
   for (const [p, piece] of want) {
     const row = have.get(p);
-    const lawful = !!row && row.template === piece.t
-      && (piece.m == null || row.material == null || Number(row.material) === piece.m)
+    // a retired gun's record is the crossbow's its mend makes of it (characters/retiredGuns.js)
+    const was = row ? Number(row.template) : null, retired = row ? retiredGunTemplate(was) : null;
+    const lawful = !!row && (row.template === piece.t || retired === piece.t)
+      && (piece.m == null || row.material == null || (retired === piece.t ? retiredGunMaterial(was, Number(row.material)) : Number(row.material)) === piece.m)
       && (piece.q == null || (Number.isInteger(piece.q) && /** @type {number} */ (piece.q) <= Number(row.quality)))
       && (piece.l === undefined || piece.l === recordLines(row.record));   // MASTER-ART: a Master's lines are its record's
     if (!lawful) out.push({ code: 'provenance', at: p, t: piece.t });

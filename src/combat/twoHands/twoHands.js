@@ -234,8 +234,8 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
    * draw (its art still loading) falls through to the classic sprite for that hand, as the one hand's seam does (WW4).
    * `artFor(hand)` answers a hand's classic art, `glowFor(hand)` its weapon's element (WEAPON-GLOW1 - a widget clone is
    * handed its own in its frame). `running` the seam's word that the running hands are drawn this frame (it yields them
-   * to any picture that takes the hands). `only` draws that one hand alone (MIXED-PAIR: a blade-and-gun pair's blade - its
-   * gun is drawn on the gun's own frame, in this order: combat/weapon/weaponRig.js). True when it owned the seam.
+   * to any picture that takes the hands). `only` draws that one hand alone (MIXED-PAIR: a blade-and-crossbow pair's blade -
+   * its crossbow is drawn on its own lane, in this order: combat/weapon/weaponRig.js). True when it owned the seam.
    */
   function drawPair(
     renderer,

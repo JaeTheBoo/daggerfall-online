@@ -61,14 +61,9 @@ import { comprehendLanguagesChance } from '../systems/effects.js';   // X11: the
  *  Longsword trained - and rolled to hit with - Hand-to-Hand for the
  *  rest of the game. DaggerfallUnityItem.cs:910-941 + :943-962,
  *  keyed on Weapons (ItemEnums.cs:113..130). */
-// AUDIT-THUNDERLOCK: this was a SECOND COPY of the table - the very
-// duplicate test/systems/talk/audit24_onehome.test.js's ratchet has been naming
-// (`weaponSkillUsed  src/characters/weapons.js src/scenes/hostCombat.js`)
-// - and the port's own weapon is what made it cost something: adding
-// the Dwarven Thunderlock to characters/weapons.js left THIS copy
-// answering null, so `isBowWeapon` said false and the gun fell through
-// to the melee arc in every host. One table now, re-exported here so
-// the callers that speak this file's name keep working.
+// ONE TABLE (test/systems/talk/audit24_onehome.test.js's ratchet): a second copy here would answer null for a weapon of
+// the port's own, so `isBowWeapon` would say false and its shot fall through to the melee arc in every host. It is
+// re-exported here so the callers that speak this file's name keep working.
 export { weaponSkillUsed } from '../characters/weapons.js';
 import { weaponSkillUsed } from '../characters/weapons.js';
 import { monsterVolume, companionVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: the Audio tab's Monster Volume; COMPANION-VOL: and a companion's idle calls

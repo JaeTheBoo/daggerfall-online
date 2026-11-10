@@ -9,13 +9,9 @@
 // nowhere to be seen at all"). The build's `base` is './', so there is
 // no absolute path to hardcode either.
 //
-// AUDIT-THUNDERLOCK F7: the port's own weapon walked into the same
-// hole four weeks later - its sheet and its icons were fetched against
-// `document.baseURI`, which is right on the lab's page and wrong in
-// the game, so the weapon would have drawn nothing and shown no icon
-// under `/play/`. Twice is a law, so the law moved here, out of a
-// 700-line window module that nothing in combat/ can afford to import.
-// ui/heldMap.js re-exports it and reads the same as it always did.
+// A weapon of the port's own fetches its strips and icons against it too: `document.baseURI` is wrong in the game under
+// `/play/`. So the law lives here, out of a 700-line window module that nothing in combat/ can afford to import;
+// ui/heldMap.js re-exports it.
 
 /** MAP-FIELD (2026-09-18, Mac: "The sprite I gave to be used is nowhere
  *  to be seen at all"): THE SITE ROOT, READ OFF THIS MODULE.

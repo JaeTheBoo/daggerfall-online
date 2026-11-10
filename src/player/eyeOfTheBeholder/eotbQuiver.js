@@ -13,7 +13,7 @@ import { itemIconColor32 } from '../../ui/item/itemIconColor32.js';
 export const QUIVER_BOWS = Object.freeze([129, 130]);
 /** The Arrow (net/recipeLaw.js ARROWS_TEMPLATE): the picture the quiver's arrows are. */
 export const QUIVER_ARROW_TEMPLATE = 131;
-/** Does this weapon carry a quiver? A bow - the Thunderlock's shot is no arrow. */
+/** Does this weapon carry a quiver? A bow - a crossbow's bolts ride in none. */
 export const quiverRidesWith = (item) => QUIVER_BOWS.includes(item?.templateIndex);
 
 /** The quiver's hang (hangSpriteHolster's spec): steeper than the bow, its mouth higher over the shoulder, nearer the

@@ -48,8 +48,8 @@
 // corners alone, for the caller to upload into its range of the buffer (renderer.updateSkinStream) - a bow's few
 // hundred corners while it draws, never the body.
 //
-// WHAT THE CPU SKIN STILL DOES. The first-person arm keeps it (one body, drawn lens-local, its held sheet and
-// its muzzle read posed vertices every frame), and so does any body this layout refuses: a vertex blended by more
+// WHAT THE CPU SKIN STILL DOES. The first-person arm keeps it (one body, drawn lens-local, its held sheet read
+// off posed vertices every frame), and so does any body this layout refuses: a vertex blended by more
 // influences than the shader carries (SKIN_MAX_INFLUENCES), which rule 39 forbids trimming. The refusal is a
 // sentence, kept on the rig's notes.
 //
@@ -614,7 +614,7 @@ const _cmp = new Float32Array(12);
 /**
  * ONE vertex by the vertex shader's law (renderer.js CHAR_SKIN_VS skinRows): the influences' rows accumulated in
  * slot order, the post composed onto the sum, the result applied to the stream position. For the readers that ask
- * for ONE posed point of a GPU-skinned body - the third-person muzzle (fpArm.js weaponMuzzle) - and for the pins,
+ * for ONE posed point of a GPU-skinned body, and for the pins,
  * which hold this law against skinBatch and placeAtBone. Null when the piece is not in the layout.
  */
 export function skinnedVertex(layout, piece, v, pal = layout.palette, out = [0, 0, 0]) {

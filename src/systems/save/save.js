@@ -39,6 +39,7 @@ import { isPathId, pathWitnessed, pathFindings } from '../arcanePaths.js';   // 
 import { isMartialPathId } from '../martialPaths.js';   // MARTIAL1: the martial specialisation's id, read through its own table
 import { seedBundleSeq, effectKindLoaded } from '../effects.js';   // X10: the live-bundle counter's restore half; AUDIT PRE-MERGE 0928 S3: a mod's effect restores only while its mod is loaded
 import { repairLostCurses } from '../curseRepair.js';   // CURSE-REPAIR1: a curse the round clock pruned, given back
+import { retireGuns } from '../item/retireGuns.js';   // a retired gun made the crossbow that replaced it, its shot bolts
 import { repairUnmintedConditions, repoolWeaponConditions } from '../conditionRepair.js';   // DISC21-A: a wearable minted with no condition, minted; WEAPON-POOL: a weapon on its row's pool, moved to the one pool
 import { restackStones, nameEmbers, PORTAL_GIFT, givePortalGift, PORTAL_BOOK_GIFT, givePortalBookGift } from '../gate/gateSpoils.js';   // SS1: Sigil Stones saved before they stacked, folded into one stack; WB12a: and named Deadlands Embers
 import { readPortalBook } from '../portalBook.js';   // PORTAL-BOOK: the house doors this character keeps
@@ -751,6 +752,12 @@ export const savedItemLists = (snap, own = snap) => [...listsOf(own?.items, own?
  * @param {any[][]} repairLists
  */
 export function repairItemLists(repairLists) {
+  // A RETIRED GUN is the crossbow that replaced it, and its shot the bolts, count for count (systems/item/retireGuns.js) -
+  // first, so every repair below reads the crossbow
+  for (const list of repairLists) {
+    const n = retireGuns(list);
+    if (n) console.info(`[save] ${n} retired gun(s) or their shot made crossbows and bolts`);
+  }
   // DISC21-A: a biography item was minted with no condition until DISC21, and Roleplay & Realism wore the questions'
   // ebony dagger to 20% of nothing - broken, and undamaged to the repairer. Minted now, by the law it missed.
   for (const list of repairLists) {

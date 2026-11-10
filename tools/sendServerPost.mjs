@@ -18,7 +18,7 @@
 // game's own code (the Hourlock as its drop mints it, src/systems/gilded.js), never typed into a workflow; `message`
 // takes `\n` for a line break. Every word reaches the statement through sqlText, quotes doubled.
 //
-// HOURS-FIRST (2026-10-08, Mac: "for all the accounts here I want to grant them ... each the gilded gun"): the post's
+// HOURS-FIRST (2026-10-08): the post's
 // first use - HOURS_FIRST, the thirteen of the first clear, each sent the Hourlock. That send is migration 0094
 // (`--migration hours-first` prints it), so it lands with the deploy that ships the mailbox. AUDIT SERVER-POST: ITS NAMES
 // AND ITS RECORD ARE FROZEN HERE, never read off the config's list or the game's mint: an applied migration never runs
@@ -58,10 +58,10 @@ export const HOURS_FIRST = Object.freeze({
   ].join('\n'),
 });
 
-/** HOURS-FIRST: the Hourlock's record as 0094 sent it - `mintHourlock()` that day, frozen (a Gilded piece is a static roll:
- *  test/tooling/serverpost_send.test.js holds the two equal, and a change to the mint would make every unclaimed gift a forgery
- *  the client refuses - systems/gilded.js validGildedMarks). GUNS-UNFOUND: the Hourlock is a bow now, so this gun is its
- *  gun era's mint (`mintGilded(HOURLOCK_GUN_ERA)`), lawful still. */
+/** HOURS-FIRST: the Hourlock's record as 0094 sent it - `mintHourlock()` that day, frozen (a Gilded piece is a static roll).
+ *  It names a retired template (characters/retiredGuns.js), so an unclaimed gift arrives as the Hourlock's crossbow era,
+ *  mended on the wire (systems/item/retireGuns.js) - test/tooling/serverpost_send.test.js holds the mend equal to
+ *  `mintGilded(HOURLOCK_CROSSBOW_ERA)`, and the item law judges the record as its mend. */
 export const HOURS_FIRST_RECORD =
   '{"group":"Weapons","templateIndex":560,"material":4,"flags":0,"variant":0,"message":0,"stackCount":1,"name":"The Hourlock","value":39740,"maxCondition":4800,"currentCondition":4800,"rarity":"gilded","gilded":"the-hourlock","affixes":[{"id":"damage","value":40},{"id":"stat","param":"agility","value":15},{"id":"skill","param":33,"value":30},{"id":"elemental","param":"shock","value":10}],"isIdentified":true}';
 

@@ -18,7 +18,6 @@
 // Physical Combat overhaul's model when it is on) - never a flat damage. A miss is still a miss.
 
 import { weaponSkillUsed } from '../../characters/weapons.js';
-import { isGunTemplate } from '../../characters/thunderlockIds.js';
 import { SKILLS } from '../../systems/skills.js';
 import { RRI_CLASSES } from '../../systems/roleplayRealismItems/rriItems.js'; // AUDIT TECH1: an RRI class answers its family whatever its switch says
 
@@ -26,11 +25,9 @@ import { RRI_CLASSES } from '../../systems/roleplayRealismItems/rriItems.js'; //
 export const GAUNTLETS_TEMPLATE = 103;
 
 /** The families a piece belongs to, by the skill it swings with - DaggerfallUnityItem.GetWeaponSkillUsed's answer
- *  (characters/weapons.js weaponSkillUsed, an RRI custom class's own included). The Thunderlock is scored on Archery
- *  (its departure) but is a gun: it has a family of its own, so a volley of pellets never rains. */
+ *  (characters/weapons.js weaponSkillUsed, an RRI custom class's own included). */
 export const TECHNIQUE_FAMILIES = Object.freeze([
   'archery',
-  'thunderlock',
   'longBlade',
   'shortBlade',
   'axe',
@@ -46,13 +43,12 @@ const FAMILY_OF_SKILL = new Map([
   [SKILLS.HandToHand, 'handToHand'],
 ]);
 
-/** A piece's technique family, or null: a weapon by its skill (an arrow or a pellet swings with none), the Gauntlets for
+/** A piece's technique family, or null: a weapon by its skill (an arrow or a bolt swings with none), the Gauntlets for
  *  the bare hand. */
 export function techniqueFamily(item) {
   if (!item || typeof item !== 'object') return null;
   if (item.group === 'Armor') return item.templateIndex === GAUNTLETS_TEMPLATE ? 'handToHand' : null;
   if (item.group !== 'Weapons' || !Number.isInteger(item.templateIndex)) return null;
-  if (isGunTemplate(item.templateIndex)) return 'thunderlock'; // PISTOLET: the guns' family - the Pistolet takes the Thunderlock's Piercing Shot, never a volley
   // AUDIT TECH1: a Roleplay & Realism class is its class with its switch off too - the piece in the pack is still that
   // weapon, and a family that came and went with a mod's switch made its line read as a forgery and its Reforge refuse
   const rri = RRI_CLASSES[item.templateIndex];
@@ -132,7 +128,7 @@ export const TECHNIQUES = Object.freeze({
   }), // AUDIT TECH1: 0.27 s a shaft - never five in a second (an arena's referee lands four: net/arena/arenaLaw.js ARENA_HIT_HZ_MAX)
   pierce: Object.freeze({
     name: 'Piercing Shot',
-    families: Object.freeze(['archery', 'thunderlock']),
+    families: Object.freeze(['archery']),
     mech: 'pierce',
     aim: 'lane',
     base: 1.2,

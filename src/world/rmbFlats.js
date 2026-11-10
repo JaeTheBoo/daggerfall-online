@@ -250,9 +250,7 @@ export function classicBillboardSize(t, record) {
 }
 
 /**
- * FIELD-GUN20 (2026-09-21, Mac: "The orb projectile that fires is still
- * not aligned with coming out of the barrel"): THE BASE OF A CENTRED
- * BILLBOARD. The renderer bottom-anchors EVERY batch - its centre sits
+ * THE BASE OF A CENTRED BILLBOARD. The renderer bottom-anchors EVERY batch - its centre sits
  * half a height above the placement base - because that is
  * DaggerfallBillboard.AlignToBase (:410-416, `offset.y = Size.y / 2`)
  * baked in, and every flat a block places calls it. A MISSILE does not:

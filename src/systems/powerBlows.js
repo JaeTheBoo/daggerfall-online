@@ -35,7 +35,7 @@ export const POWER_BLOW = Object.freeze({
   firstblood: { pct: (/** @type {any} */ p) => p.pct, moment: 'fresh' },
   toll: { pct: (/** @type {any} */ p) => p.pct, moment: 'any' },   // the third shot of the weapon, at any foe
   undertow: { pct: (/** @type {any} */ p) => p.pct * p.max, moment: 'struck' },
-  broadside: { pct: (/** @type {any} */ p) => p.pct, moment: 'struck' },   // the other hand's mark: the pistol's shot landed on this foe
+  broadside: { pct: (/** @type {any} */ p) => p.pct, moment: 'struck' },   // the other hand's mark: the crossbow's shot landed on this foe
 });
 /** Each effective point of a weapon's climb past 100 is this much more of what it does (BAL9b's per point). */
 export const WEAPON_POTENCY_PER_POINT = SCHOOL_POTENCY_PER_POINT;

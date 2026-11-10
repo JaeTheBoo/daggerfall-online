@@ -101,32 +101,22 @@ installPcaao();
 installUnleveledLoot();   // UL1: after everything it would override (its manifest orders it after Roleplay Realism)
 installSurvivalIcons();   // SURV2: the mod's spoiled-food and waterskin icons ride the texture pipeline as the port's own art
 installSurvivalLoot({ enabled: corpseFoodOn });   // SURV2: an animal's corpse carries meat, a humanoid's sometimes a meal (after UL1, which walks the gold); off with the one switch - offline (CORPSE-FOOD: online the body's food is the room's)
-// AUDIT-THUNDERLOCK F1: the port's own weapon was DEAD. Its module
-// registers everything it is at import - the two custom templates, the
-// pellet as ammunition, the unique find, its legendary - and NOTHING
-// IN THE APP IMPORTED IT. The tests did, which is exactly why they all
-// passed: a suite that imports the module under test brings the side
-// effects with it. In the running game the weapon had no template row,
-// could never drop, and had no icons. This call is what carries the
-// import, the same wire SURV2's icons come in by - AFTER the survival
-// pair, whose adjacency that mod's own pin holds.
-installThunderlockIcons();   // THUNDERLOCK: the templates, the find and the legendary register at its import; the icons here
-installPistoletIcons();   // PISTOLET: the second gun, the same wire - its row and its find register at its import
-installCrossbowIcons();   // the crossbow and its bolts: their rows register at its import, their pictures here
+// A module of the port's own registers its rows, finds and records at import, and only the app's import of it makes
+// them real in the game (a suite that imports it brings the side effects with it either way). These calls carry the
+// imports, the way SURV2's icons come in - after the survival pair, whose adjacency that mod's own pin holds.
+installCrossbowIcons();   // the crossbow and its bolts: their rows, the bolts' find and the Last Lock register at its import, their pictures here
 installInstrumentIcons();   // INSTRUMENTS: the Lute, Flute, Recorder and Tambourine - rows and Use at its import, pictures here
 import { normalizeReputations, NORMALIZE_INTERVAL_MINUTES, RECOVERY_INTERVAL_MINUTES } from './court.js';   // AUDIT 23 (C4); REP4: the week's recovery
 // S43: the entity update's 7-day and 38-day arms (PlayerEntity.cs:460-472).
 import { regionPowerUpdate } from './region/regionPower.js';
 import { runSurvivalMinutes, clearSurvivalMods, pauseSurvival } from './survival/needs.js';   // SURV1: the needs, a world minute at a time; AUDIT SURV A: and the drains dropped when the feed stops; AUDIT SURV-TIERS: and paused while Off
 import { installSurvivalIcons } from './survival/items.js';   // SURV2: the templates register at its import; the icons here
-import { installThunderlockIcons } from './thunderlock.js';   // THUNDERLOCK: same wire - the import IS the registration (AUDIT-THUNDERLOCK F1)
-import { installCrossbowIcons } from './crossbow.js';   // the crossbow: the same wire
+import { installCrossbowIcons } from './crossbow.js';   // the crossbow: the import IS the registration
 import { installInstrumentIcons } from './instruments/instrumentItems.js';   // INSTRUMENTS: the same wire
-import { installPistoletIcons } from './pistolet.js';   // PISTOLET: the same wire
 import './ayleidStones.js';   // LOOT21: the Ayleid stones - their rows, their late finds and their uses register at its import
 import './gems.js';   // GEM2: the graded gems - their rows and the world's gem find register at its import
 import { installSurvivalLoot } from './survival/loot.js';
-import './card/cardSources.js';   // CARDS9: where cards come from - a foe's card at its death, the pack's Use and template, registered at its import (the Ayleid stones' wire: AUDIT-THUNDERLOCK F1)   // SURV2: the corpse's food
+import './card/cardSources.js';   // CARDS9: where cards come from - a foe's card at its death, the pack's Use and template, registered at its import (the Ayleid stones' wire)   // SURV2: the corpse's food
 import { survivalOn, corpseFoodOn } from './survival/switch.js';   // SURV2: the one switch; CORPSE-FOOD: and the body's food, the room's online
 /** :462 - `% 10080`, seven days of game minutes. */
 export const FACTION_POWER_INTERVAL_MINUTES = 10080;

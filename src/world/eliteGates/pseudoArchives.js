@@ -62,9 +62,6 @@ const K = (key, owner, name, what) => Object.freeze({ key, owner, name, what });
  *  names its first number there (the Spire's and the reserved blocks name the registry's own), its kind and what it
  *  holds. @type {ReadonlyArray<PseudoArchiveRange>} */
 export const PSEUDO_ARCHIVES = Object.freeze([
-  N(560, 'characters/thunderlockIds.js', 'THUNDERLOCK_ARCHIVE', 'mod', "the Thunderlock's weapon art"),
-  N(561, 'characters/thunderlockIds.js', 'PELLET_ARCHIVE', 'mod', "the Thunderlock's pellets"),
-  N(562, 'characters/thunderlockIds.js', 'PISTOLET_ARCHIVE', 'mod', "the Dwarven Pistolet's art"),
   N(564, 'characters/crossbowIds.js', 'CROSSBOW_ARCHIVE', 'mod', "the crossbow's icons and paper-doll pictures"),
   N(565, 'characters/crossbowIds.js', 'BOLT_ARCHIVE', 'mod', "the crossbow bolt's icon"),
   N(566, 'systems/instruments/instrumentIds.js', 'INSTRUMENT_ARCHIVE', 'port', "the bard's instruments' icons"),

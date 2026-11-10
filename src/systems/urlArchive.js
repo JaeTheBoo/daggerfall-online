@@ -2,21 +2,16 @@
 // layer speaks, over files that ship WITH THE BUILD instead of coming
 // out of a player's .bsa.
 //
-// FIELD-GUN-MW2 (2026-09-20): MOVED HERE FROM `weaponSheathing.js`,
-// body unchanged, and re-exported from there so that not one caller
-// had to move. It was written for WS1's seventy-one vendored scabbards
-// and now also carries the port's OWN Morrowind assets
-// (`systems/ownMwAssets.js`) - and the second caller is the whole
-// reason: "twice is a law" is this project's own rule, and a generic
-// archive living inside one vendored mod's module is a home that only
-// looks like one until something else needs it.
+// Written for WS1's seventy-one vendored scabbards (re-exported from `weaponSheathing.js`, so no caller had to move) and
+// carrying the port's OWN Morrowind assets too (`systems/ownMwAssets.js`): a generic archive living inside one vendored
+// mod's module is a home only until something else needs it.
 //
 // Pure: URLs in, bytes out through the `fetchBytes` it is handed, so
 // node drives it with no network and no window.
 
 /** A `{ has, get, load, loaded, names }` archive over a table of URLs:
  *  `urls` maps each canonical data-files path (`meshes/w/x_sh.nif`,
- *  `textures/thunderlock.dds`) to its URL, or to a function answering
+ *  `textures/brigandine_steel.dds`) to its URL, or to a function answering
  *  one; `fetchBytes(url)` brings the bytes. Pure and node-testable. */
 export function makeVendoredArchive(urls, fetchBytes) {
   const norm = (p) => String(p).replace(/\\/g, '/').toLowerCase();

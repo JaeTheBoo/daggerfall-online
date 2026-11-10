@@ -23,7 +23,7 @@ import { weightForMaterial, WEAPONS } from '../characters/weapons.js';   // AUDI
 // is a leaf of this module's import graph - it reads the same JSON).
 import { mintCondition, rollPaintingMessage, templateByIndex, isAmmunition } from './item/itemTemplates.js';
 import { isPlate, plateMetal } from './armorMaterials.js';   // AUDIT CLAWS B2: a plate piece's metal, one decode (a leaf)
-import { ammoTemplateFor } from '../characters/thunderlockIds.js';   // what a ranged weapon spends - a leaf, so no cycle (see the file)
+import { ammoTemplateFor } from '../characters/crossbowIds.js';   // what a ranged weapon spends - a leaf, so no cycle (see the file)
 import { isRriStackable } from './roleplayRealismItems/rriRealism.js';   // RRI2: the IsItemStackable override - an added yes (FormulaHelper.cs:2100-2102)
 import { noteShot } from './shotTally.js';   // ARENA-ARROWS: the shots a bout loosed - a leaf, so no cycle
 import { cardWorth } from '../net/card/cardWorthLaw.js';   // AUDIT CARDS-6 A6: a card split off is worth its card (the law imports nothing of systems/)
@@ -501,11 +501,9 @@ export const spendArrow = (list) => removeOne(list, ARROW_TEMPLATE,
 /**
  * THE SHOT'S AMMUNITION, by the weapon that fires it.
  *
- * DFU has one ranged weapon family and therefore one ammunition, so
- * `spendArrow` was the whole law and every host said it by name. The
- * port has two now - the Dwarven Thunderlock spends a Dwemer Pellet -
- * and a host that asks "spend an arrow" while holding a gun is asking
- * the wrong question. This asks the weapon.
+ * DFU has one ranged weapon family and therefore one ammunition. The
+ * port has two - the crossbow spends a Crossbow Bolt - so a host asks
+ * the weapon rather than spending an arrow by name.
  *
  * A bow, or anything else that reaches here, still spends an Arrow:
  * the answer for every classic weapon is unchanged.
@@ -615,7 +613,7 @@ export function unitWeightInKg(item) {
   if (Number.isFinite(item.weightInKg)) return item.weightInKg + (Number.isFinite(item.water) && item.water > 0 ? item.water : 0);
   let base = t ? t.baseWeight : 0;
   if (Number.isFinite(item.water) && item.water > 0) base += item.water;   // SURV2: a waterskin weighs its water
-  if (item.group === 'Weapons' && !isAmmunition(item) && item.material != null) {   // AUDIT 68 S27-ammo-arrow-only: ammunition skips the ladder - the Arrow by index, not by name, and the Dwemer Pellet
+  if (item.group === 'Weapons' && !isAmmunition(item) && item.material != null) {   // AUDIT 68 S27-ammo-arrow-only: ammunition skips the ladder - the Arrow by index, not by name, and the bolt
     base = weightForMaterial(base, item.material);
   }
   if (item.group === 'Armor' && item.material != null) {

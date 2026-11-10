@@ -42,7 +42,7 @@ import {
   lostBatchOf,
   lostPiecesOf,
 } from '../../src/net/lostLaw.js';
-import { isGunTemplate } from '../../src/characters/thunderlockIds.js';
+import { isRetiredGunTemplate } from '../../src/characters/retiredGuns.js';
 import { GILDED, HOURLOCK, DRAGONFIRE_OATH } from '../../src/systems/gilded.js';
 
 /** Who the Lost and Found's pieces are from, as the box shows them (src/net/postLaw.js postHead's 40). */
@@ -66,10 +66,10 @@ export const LOST_WORDS = Object.freeze({
 });
 
 /** AUDIT SHIP C1: WHAT A DOOR CAN HAVE LEFT - the one Gilded its spoils roll (gateSpoils.js the Oath, sdSpoils.js the
- *  Hourlock, a Redoubt none) and never a gun, the Sky-Ketch's alone (Gilded.md section 10: "a gun is minted nowhere else"). */
+ *  Hourlock, a Redoubt none), and never a retired gun's template (characters/retiredGuns.js): no door mints one. */
 export const LOST_GILDED = Object.freeze({ gate: DRAGONFIRE_OATH.id, sd: HOURLOCK.id, eg: null });
 export const lostLeftBy = (/** @type {{ kind: string }} */ kill, /** @type {any} */ item) =>
-  !isGunTemplate(item?.templateIndex) &&
+  !isRetiredGunTemplate(item?.templateIndex) &&
   ((item?.gilded == null && item?.rarity !== GILDED) || item?.gilded === LOST_GILDED[kill.kind]);
 
 /** The kill's row for this account, as the service recorded it: its `at`, or null. A Redoubt's only where it paid. */

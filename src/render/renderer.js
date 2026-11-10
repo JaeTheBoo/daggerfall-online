@@ -2159,7 +2159,7 @@ export class Renderer {
     // DFU's own `standardViewportRect = new Rect(0, 0, 1, 1)`.
     this._worldViewportPending = null;
     this._worldViewportPx = null;
-    // FIELD-GUN19: what the frame's world pass ACTUALLY used, kept
+    // what the frame's world pass ACTUALLY used, kept
     // past `endWorldPass`. `_worldViewportPx` is GL STATE and is
     // cleared there on purpose (EV6: state the renderer owns must not
     // leak between passes); this is a RECORD, and the 2D pass needs it
@@ -2207,7 +2207,7 @@ export class Renderer {
   get worldViewportPx() { return this._worldViewportPx ? [...this._worldViewportPx] : null; }
 
   /**
-   * FIELD-GUN19: the NORMALIZED rect this frame's world pass used, and
+   * The NORMALIZED rect this frame's world pass used, and
    * it OUTLIVES `endWorldPass` because it is a record rather than GL
    * state. Null is the full canvas.
    *
@@ -6015,7 +6015,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       const r = this._worldViewportPending, kept = this._wvFrame;
       this._worldViewportPending = null;
       if (r) { kept.x = r.x; kept.y = r.y; kept.w = r.w; kept.h = r.h; }
-      this._worldViewportFrame = r ? kept : null;   // FIELD-GUN19: the record, for the 2D pass
+      this._worldViewportFrame = r ? kept : null;   // the record, for the 2D pass
       this._worldViewportPx = this._viewportPx(r);
       if (this._worldViewportPx) this._restoreWorldViewport();
     }

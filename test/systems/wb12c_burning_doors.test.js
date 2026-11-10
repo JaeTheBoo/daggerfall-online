@@ -27,7 +27,7 @@ const LAST = () => 0.999999;   // a draw's last id
 test('WB12c the book: id 417 - above every classic id, its low byte no classic book\'s, under 0xffff - template 277, its title its name, priced by the classic law for its title (463) without moving the generator (mutants: the generator left moved; the title unknown; the price the template\'s)', () => {
   const classic = [...BOOK_ID_TITLES.keys()];
   assert.equal(BURNING_DOORS_ID, 417);
-  assert.deepEqual([...PORT_BOOK_IDS], [417, 418, 419]);   // PIN MOVED (GUN-LORE, KETCH, 2026-10-24): Rourken Thunder (418) and The Ketch That Never Lands (419) after it (test/systems/gunlore.test.js holds them)
+  assert.deepEqual([...PORT_BOOK_IDS], [417, 418, 419]);   // Rourken Strings (418) and The Ketch That Never Lands (419) after it (test/systems/rourkenstrings.test.js holds them)
   assert.ok(classic.every((id) => id < 417 && (id & 0xff) !== (417 & 0xff)), 'its filename (the low byte\'s) no classic book\'s');
   assert.ok(417 <= 0xffff);
   srand(12345);

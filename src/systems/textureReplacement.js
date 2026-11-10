@@ -239,7 +239,7 @@ export function addVendorTextures(entries) {
       under: null,
       readOnly: e.readOnly === true,
       cutout: e.cutout === true,
-    }; // WD2: `build(ctx)` - a picture DERIVED from the player's own classic records (formats/derivedTexture.js), never a file   // FIELD-GUN4: a WORN stand-in needs a place on the doll, which only its registration knows; AUDIT-DW F1: `lazy` - decoded per record when asked, never by the archive's preload
+    }; // WD2: `build(ctx)` - a picture DERIVED from the player's own classic records (formats/derivedTexture.js), never a file   // a WORN stand-in needs a place on the doll, which only its registration knows; AUDIT-DW F1: `lazy` - decoded per record when asked, never by the archive's preload
     if (!touched.has(entry.archive)) touched.set(entry.archive, []);
     touched.get(entry.archive).push(key);
     if (prev?.studio && !entry.studio) {
@@ -376,7 +376,7 @@ export function vendorFrameCount(archive, record) {
  *  drawn. The mod's art was registered, fetched and decoded, and then
  *  fell off the last step. A stand-in for a file must answer like the
  *  file. */
-/** FIELD-GUN4: a decoded vendor record's pixels with the rows put
+/** A decoded vendor record's pixels with the rows put
  *  back the way the PNG had them. `_decoded` holds `toColor32` of the
  *  file - row 0 the picture's BOTTOM - and a caller compositing into a
  *  top-down buffer needs the reverse. Null in, null out. */
@@ -401,12 +401,11 @@ const vendorEntryOf = (archive, record, map = 'Albedo') => {
     if (e.archive === Number(archive) && e.record === Number(record) && e.frame === 0 && e.map === map) return e;
   return null;
 };
-/** THUNDERLOCK-ART (AUDIT SD III; Mac: "The thunderlock/ammo also doesnt recieve proper artwork in slots like the
- *  hotbar or inventory"): A STAND-IN TAKES NO DYE. DISC22-D taught every icon door to ask a record by the item's dye
- *  (GetItemImage's TryImportTexture by item.dyeColor, ItemHelper.cs:458) - right for a dyed set (Roleplay Realism Items'
- *  520_10-0_Iron .. _Daedric), and a miss for the port's own art, which is ONE truecolor picture with no dyed forms: the
- *  Thunderlock is Dwarven and its pellets Iron, so the doors asked 560_0-0_Dwarven and 561_0-0_Iron, nothing answered,
- *  and every pack tile and hotbar slot drew the initials. An imported texture is drawn as it is - DFU's ChangeDye is
+/** A STAND-IN TAKES NO DYE. DISC22-D taught every icon door to ask a record by the item's dye (GetItemImage's
+ *  TryImportTexture by item.dyeColor, ItemHelper.cs:458) - right for a dyed set (Roleplay Realism Items'
+ *  520_10-0_Iron .. _Daedric), and a miss for the port's own art, which is ONE truecolor picture with no dyed forms: a
+ *  crossbow's doors would ask 564_0-0_Steel, nothing would answer, and every pack tile and hotbar slot would draw the
+ *  initials. An imported texture is drawn as it is - DFU's ChangeDye is
  *  the classic arm's alone (:466-476) - so a stand-in registered undyed, whose record has no dyed entry at all, answers
  *  every dye with itself. A record with any dyed entry (a dyed set) still answers by its dyes alone, as before. */
 const standInDye = (archive, record, frame, map, dye) => {
@@ -509,7 +508,7 @@ export function vendorTextureStandIn(archive) {
     // `{ x, y }` this answered made every stand-in flat NaN-sized. A mod texture carries no classic record scale: zero
     // (MeshReader.GetBillboardMesh then leaves the size at the picture's own, and the xml scale is laid on after).
     getScale: (record) => measuredOf(archive, record)?.recordScale ?? { width: 0, height: 0 }, // DS1: a built stand-in may carry its classic record's scale
-    // FIELD-GUN4: a classic record carries its own paper-doll offset
+    // a classic record carries its own paper-doll offset
     // and this one has nowhere else to get one, so the registration
     // supplies it. Zero stays the answer for art that is never worn -
     // every icon door measures from its own rect and never asks.
@@ -517,11 +516,8 @@ export function vendorTextureStandIn(archive) {
     getFrameCount: (record) => vendorFrameCount(archive, record), // DEX2: a record's own frames (a mobile's walk), never one for all
     getWidth: (record) => size(record).width,
     getHeight: (record) => size(record).height,
-    // FIELD-GUN4 (Mac, from play: "The paperdoll doesn't equip the
-    // texture"). This used to answer `data: null` under the comment
-    // "a bitmap the swap arm never reads" - true of every door that
-    // existed when SURV-ART wrote it, because the mod's art is never
-    // WORN. The paper doll is the one door that reads the bitmap
+    // A stand-in's bitmap is read: a mod's art is never WORN, but a
+    // weapon of the port's own is. The paper doll is the one door that reads the bitmap
     // itself: composeDoll blits palette INDICES through the doll's
     // own palette, and it got null and drew nothing.
     //
@@ -644,7 +640,7 @@ export function setBundleTextures(entries) {
 export const bundleTextureCount = () => _bundle.size;
 /** A bundle texture's paperdoll `<rect>` ({ x, y, width, height } in the doll's own pixels), or null. */
 export function textureReplacementRect(archive, record, frame = 0, map = 'Albedo', dye = null) {
-  dye = standInDye(archive, record, frame, map, dye); // THUNDERLOCK-ART: the port's own art takes no dye
+  dye = standInDye(archive, record, frame, map, dye); // the port's own art takes no dye
   const key = textureKey(archive, record, frame, map, dye);
   if (_index.has(key) || vendorOf(key)) return null;
   return _bundle.get(key)?.rect ?? null;
@@ -773,7 +769,7 @@ export const textureTierEpoch = (archive) =>
 /** Synchronous, and for the same reason music's is: the upload path
  *  has to know which branch it is on before it can proceed. */
 export function hasTextureReplacement(archive, record, frame = 0, map = 'Albedo', dye = null) {
-  dye = standInDye(archive, record, frame, map, dye); // THUNDERLOCK-ART: the port's own art takes no dye
+  dye = standInDye(archive, record, frame, map, dye); // the port's own art takes no dye
   const key = textureKey(archive, record, frame, map, dye);
   const v = vendorOf(key);
   if (v) return !v.gate || v.gate() === true; // DW3: a gated entry answers only while its switch is on
@@ -786,7 +782,7 @@ export function hasTextureReplacement(archive, record, frame = 0, map = 'Albedo'
  * not load is a cosmetic failure with the classic art right behind it.
  */
 export async function textureReplacementBytes(archive, record, frame = 0, map = 'Albedo', dye = null) {
-  dye = standInDye(archive, record, frame, map, dye); // THUNDERLOCK-ART: the port's own art takes no dye
+  dye = standInDye(archive, record, frame, map, dye); // the port's own art takes no dye
   if (!hasTextureReplacement(archive, record, frame, map, dye)) return null;
   const entry = entryFor(textureKey(archive, record, frame, map, dye));
   if (entry?.build || entry?.image) return null; // WD2: a derived picture has no file to hand over - it is built, never loaded; DFMOD1: nor has a bundle's
@@ -997,7 +993,7 @@ export function preloadTextureRecord(
   dye = null,
   { decode = decodePng } = {},
 ) {
-  dye = standInDye(archive, record, frame, map, dye); // THUNDERLOCK-ART: the port's own art takes no dye
+  dye = standInDye(archive, record, frame, map, dye); // the port's own art takes no dye
   const key = textureKey(archive, record, frame, map, dye);
   const entry = liveEntry(key); // AUDIT VE R1: the entry that answers now - decodedTexture's
   if (decodedFrom(key, entry)) return Promise.resolve(decodedNow(key)); // AUDIT DEX B5: answered, not taken - the upload's read is decodedTexture's
@@ -1031,7 +1027,7 @@ export function preloadTextureRecord(
  *  and upload either without knowing which it got. Null means "draw the
  *  classic". */
 export function decodedTexture(archive, record, frame = 0, map = 'Albedo', dye = null) {
-  dye = standInDye(archive, record, frame, map, dye); // THUNDERLOCK-ART: the port's own art takes no dye
+  dye = standInDye(archive, record, frame, map, dye); // the port's own art takes no dye
   const key = textureKey(archive, record, frame, map, dye);
   const pic = decodedNow(key);
   // AUDIT DEX B5: a readOnly picture is the GPU's once the upload path has it (DFU's readOnly import) - the CPU copy goes

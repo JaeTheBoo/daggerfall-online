@@ -19,8 +19,8 @@ import { weaponTypeForItem, WEAPON_TYPES, isGunType, isCrossbowType, isShooterTy
 import { HANDS_MODE, DUAL_GUN_TYPES, handsModeOf } from '../../src/combat/twoHands/handsLaw.js';
 import { PlayerWeapon, handDesc } from '../../src/combat/playerWeapon.js';
 import { createPistolet } from '../../src/systems/pistolet.js';
-import { CROSSBOW_FEEL, CROSSBOW_STRIP, CROSSBOW_SFX, crossbowStripFile } from '../../src/combat/crossbowFeel.js';
-import { crossbowFrames, loadCrossbowArt } from '../../src/combat/crossbowArt.js';
+import { CROSSBOW_FEEL, CROSSBOW_STRIP, CROSSBOW_SFX, crossbowStripFile } from '../../src/combat/crossbow/crossbowFeel.js';
+import { crossbowFrames, loadCrossbowArt } from '../../src/combat/crossbow/crossbowArt.js';
 import { createPistolLane } from '../../src/combat/gun/pistolLane.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { customItemsForGroup, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
