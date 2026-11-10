@@ -275,12 +275,10 @@ export const NAME_AS_NOTE = Object.freeze({
 
 /**
  * The flow.
- *
  * @param {object} deps
  * @param {object} deps.io          `{ fetch, base }` - the account client's door
  * @param {object} deps.storage     appStorage, or anything with get/set/removeItem
- * @param {() => void} [deps.onChange]  called after every state change, so the
- *                                      renderer repaints without polling
+ * @param {() => void} [deps.onChange]  called after every state change, so the renderer repaints without polling
  * @param {() => number} [deps.now]  the epoch clock, ms - NAME-AS's stamp
  * @param {(ms: number) => Promise<unknown>} [deps.wait]  a pause between two asks of a Discord sign-in's answer
  * @param {(b: Uint8Array) => Uint8Array} [deps.random]  random bytes, for the word a Discord sign-in is collected with

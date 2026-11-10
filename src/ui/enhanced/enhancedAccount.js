@@ -202,8 +202,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   };
 
   const root = el('div', 'card acct');
-  // which ways in the service offers: asked once, here, and never waited on
-  flow.learnWays?.();
+  /** whether the service has been asked which ways in it offers: once, when the signed-out stage is first drawn */
+  let waysAsked = false;
 
   /**
    * AUDIT TERMS1 T3 — THE KEYBOARD SURVIVES A REDRAW. paint() builds the
@@ -365,6 +365,10 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
 
   function paint() {
     const stage = STAGES.includes(flow.stage) ? flow.stage : 'out';
+    if (stage === 'out' && !waysAsked) {
+      waysAsked = true;
+      flow.learnWays?.(); // never waited on: the card is drawn now, and again if the answer differs
+    }
     // AUDIT TERMS1 T3: what the keyboard is on, before the card it is on is taken down
     const on = /** @type {any} */ (doc.activeElement);
     if (on && typeof on.acctKey === 'string' && keyed.get(on.acctKey) === on) {
