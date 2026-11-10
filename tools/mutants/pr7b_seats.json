@@ -2,8 +2,8 @@
   {
     "name": "CELL-SEAT-no-wait",
     "file": "server/src/homeSeats.js",
-    "old": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
-    "new": "  if (was?.cell === cell || !inCover(a, cell)) return;",
+    "old": "  if (was && now - was.at < SEAT_CELL_MS) {",
+    "new": "  if (false) {",
     "tests": [
       "test/server/homeseats_cells.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "CELL-SEAT-cover-unread",
     "file": "server/src/homeSeats.js",
-    "old": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
-    "new": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS)) return;",
+    "old": "  if (!inCover(a, cell)) {",
+    "new": "  if (false) {",
     "tests": [
       "test/server/homeseats_cells.test.js"
     ],
@@ -22,8 +22,8 @@
   {
     "name": "CELL-SEAT-told-again",
     "file": "server/src/homeSeats.js",
-    "old": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
-    "new": "  if ((was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
+    "old": "  if (was?.cell === cell && !was.stale) {",
+    "new": "  if (false) {",
     "tests": [
       "test/server/homeseats_cells.test.js"
     ],
@@ -68,5 +68,75 @@
       "test/server/charhome_fields.test.js"
     ],
     "why": "the judge would read no place, so every place check would pass"
+  },
+  {
+    "name": "CELL-SEAT-stale-unmarked",
+    "file": "server/src/homeSeats.js",
+    "old": "    if (was) Object.assign(was, { stale: true, due: null });",
+    "new": "    if (was) Object.assign(was, { due: null });",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a socket promoted back into the cell it told before would tell nothing, and the home would hold the other node's cell"
+  },
+  {
+    "name": "CELL-SEAT-stale-unread",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (was?.cell === cell && !was.stale) {",
+    "new": "  if (was?.cell === cell) {",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a stale cell would never be told again"
+  },
+  {
+    "name": "CELL-SEAT-due-kept-past-the-cover",
+    "file": "server/src/homeSeats.js",
+    "old": "    if (was) Object.assign(was, { stale: true, due: null });",
+    "new": "    if (was) Object.assign(was, { stale: true });",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a ping would seat the character in a cell its poses have left"
+  },
+  {
+    "name": "CELL-SEAT-due-kept-on-return",
+    "file": "server/src/homeSeats.js",
+    "old": "    was.due = null;\n    return;",
+    "new": "    return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a crossing undone within the wait would be told after it"
+  },
+  {
+    "name": "CELL-SEAT-due-dropped",
+    "file": "server/src/homeSeats.js",
+    "old": "    was.due = cell;",
+    "new": "",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a page that stands still after a crossing within the wait would never tell its cell"
+  },
+  {
+    "name": "CELL-SEAT-due-within-the-wait",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (!was?.due || now - was.at < SEAT_CELL_MS || !isCellRoom(a?.key)) return;",
+    "new": "  if (!was?.due || !isCellRoom(a?.key)) return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a ping would tell a cell within the wait"
+  },
+  {
+    "name": "CELL-SEAT-due-unasked",
+    "file": "server/src/index.js",
+    "old": "    if (m.t === 'ping') { tellCellDue(this, ws, a, now); this._send(ws, '{\"t\":\"pong\"}'); return; }",
+    "new": "    if (m.t === 'ping') { this._send(ws, '{\"t\":\"pong\"}'); return; }",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "the room would never tell a due cell on a ping"
   }
 ]

@@ -3,9 +3,11 @@
 // leave unseats the cell it told. The home keeps one cell, the last told, beside its place rooms. In the Bay and past it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tellCell, tellSeat, seatFor, seatRoomOk, cellSeatOk, SEAT_CELL_MS } from '../../server/src/homeSeats.js';
+import { readFileSync } from 'node:fs';
+import { tellCell, tellCellDue, tellSeat, seatFor, seatRoomOk, cellSeatOk, SEAT_CELL_MS } from '../../server/src/homeSeats.js';
 import { cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
 import { nodeAt } from '../../src/net/cellTree.js';
+import { inCover } from '../../server/src/cellNodes.js';
 
 const CI = 'r0123456789abcdef0123';
 
@@ -69,6 +71,82 @@ for (const [where, px, py, cell] of /** @type {const} */ ([
     assert.equal(asks.length, 3, 'once');
   });
 }
+
+for (const [where, py] of /** @type {const} */ ([['in the Bay', 70], ['past the Bay, north', -20]])) {
+  test(`cell seats ${where}: a socket whose poses left its cover tells its cell again when the player walks back into it (mutants: the stale mark)`, async () => {
+    const { room, asks } = relay();
+    const [s1, s2] = [{}, {}];
+    const A = cellRoomOfWire(poseAt(50, py).x, poseAt(50, py).z);
+    const B = cellRoomOfWire(poseAt(66, py).x, poseAt(66, py).z);
+    const [ax, ay] = A.slice(6).split(',').map(Number);
+    const [bx, by] = B.slice(6).split(',').map(Number);
+    // two coarse nodes side by side: the page's primary socket in each, the other kept open as its halo
+    const a1 = { key: A, nd: nodeAt(2, ax, ay), ci: CI };
+    const a2 = { key: B, nd: nodeAt(2, bx, by), ci: CI };
+    assert.ok(inCover(a1, A) && !inCover(a1, B) && inCover(a2, B) && !inCover(a2, A), 'each node covers its own cell alone');
+    tellCell(room, s1, a1, poseAt(50, py), 1000);
+    tellCell(room, s1, a1, poseAt(66, py), 1100);
+    tellCell(room, s2, a2, poseAt(66, py), 1100);
+    await settle();
+    assert.deepEqual(asks.map((x) => x.room), [A, B], 'the node the player crossed into tells its cell');
+    // back into A within the first socket's wait, then standing there
+    tellCell(room, s1, a1, poseAt(50, py), 1200);
+    tellCell(room, s2, a2, poseAt(50, py), 1200);
+    await settle();
+    assert.equal(asks.length, 2, 'the wait holds');
+    tellCell(room, s1, a1, poseAt(50, py), 1000 + SEAT_CELL_MS);
+    await settle();
+    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: A, on: true }, 'the cell it told before is told again');
+    tellCell(room, s1, a1, poseAt(50, py), 1000 + 3 * SEAT_CELL_MS);
+    await settle();
+    assert.equal(asks.length, 3, 'and then no more while the player stands');
+    tellSeat(room, a2, false, s2);
+    await settle();
+    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: B, on: false }, 'the other socket unseats only the cell it told');
+  });
+
+  test(`cell seats ${where}: a cell crossed within the wait is told on the socket's next frame past it, a ping too (mutants: the due cell)`, async () => {
+    const { room, asks } = relay();
+    const ws = {};
+    const A = cellRoomOfWire(poseAt(50, py).x, poseAt(50, py).z);
+    const W = cellRoomOfWire(poseAt(34, py).x, poseAt(34, py).z);
+    const [ax, ay] = A.slice(6).split(',').map(Number);
+    const a = { key: A, nd: nodeAt(2, ax, ay), ci: CI };
+    assert.ok(W !== A && inCover(a, W), 'the next cell west, in the same node');
+    tellCell(room, ws, a, poseAt(50, py), 1000);
+    tellCell(room, ws, a, poseAt(34, py), 1500);
+    tellCellDue(room, ws, a, 1000 + SEAT_CELL_MS - 1);
+    await settle();
+    assert.deepEqual(asks.map((x) => x.room), [A], 'nothing within the wait');
+    tellCellDue(room, ws, a, 1000 + SEAT_CELL_MS);
+    await settle();
+    assert.deepEqual(asks.at(-1), { ci: CI, t: 'seat', room: W, on: true }, 'the page stood still: its next frame tells the cell');
+    tellCellDue(room, ws, a, 1000 + 5 * SEAT_CELL_MS);
+    await settle();
+    assert.equal(asks.length, 2, 'once');
+    // a crossing undone within the wait leaves nothing due
+    const t0 = 1000 + 6 * SEAT_CELL_MS;
+    tellCell(room, ws, a, poseAt(50, py), t0);
+    tellCell(room, ws, a, poseAt(34, py), t0 + 100);
+    tellCell(room, ws, a, poseAt(50, py), t0 + 200);
+    tellCellDue(room, ws, a, t0 + 2 * SEAT_CELL_MS);
+    await settle();
+    assert.deepEqual(asks.map((x) => x.room), [A, W, A], 'a crossing undone within the wait');
+    // nor does one whose poses then left the socket's cover: another node's socket tells where the player went
+    const t1 = t0 + 3 * SEAT_CELL_MS;
+    tellCell(room, ws, a, poseAt(34, py), t1);
+    tellCell(room, ws, a, poseAt(50, py), t1 + 100);
+    tellCell(room, ws, a, poseAt(50 + 160, py), t1 + 200);
+    tellCellDue(room, ws, a, t1 + 2 * SEAT_CELL_MS);
+    await settle();
+    assert.deepEqual(asks.map((x) => x.room), [A, W, A, W], 'the cover left');
+  });
+}
+
+test("cell seats: the room's pose handler hands a ping that reaches it the cell its socket holds due", () => {
+  const relaySrc = readFileSync(new URL('../../server/src/index.js', import.meta.url), 'utf8');
+  assert.match(relaySrc, /if \(m\.t === 'ping'\) \{ tellCellDue\(this, ws, a, now\); this\._send\(ws, '\{"t":"pong"\}'\); return; \}/);
+});
 
 test('cell seats: a cell socket tells nothing as it sits down, a halo socket never tells, a page with no realm character tells nothing', async () => {
   const { room, asks } = relay();

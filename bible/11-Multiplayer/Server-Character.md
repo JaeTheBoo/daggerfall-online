@@ -397,6 +397,11 @@ runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no lin
 the Bay too. The home keeps the 8 newest. A cell is one seat: the newest cell told stands, a socket tells a new cell
 at most once each `SEAT_CELL_MS`, 2 seconds, and a leave unseats only the cell that socket told.
 
+**A socket's cell goes stale.** A page keeps a socket open to each node near it, and promotes one in place as it
+crosses. A pose outside a socket's cover marks the cell it told stale, since another socket may have told a cell
+since. Its next pose inside tells its cell again, past the wait. A cell crossed within the wait is held due, and told
+on the socket's next pose or ping past it (`tellCellDue`). The tells are made in the pose handler, never on the tick.
+
 **The seat an act needs.** Each act with a place names its seat (`actKinds.js` `SEAT_OF`): a ship and a station's fee a town, training, the spell acts, a donation
 and a room a building, a summoning a building or a dungeon, a journey any seat. With no seat told the home answers
 `again`, and with none of its kind `seat`. The page says "You must be there to do that." The home hands the judge
@@ -1132,6 +1137,10 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A piece's price is the page's word** within the decor law's bounds, since the judge cannot measure a model. A
   piece paid low gives back as little, so no gold is made.
 - **A cell seat trails by up to 2 seconds.** A page that crosses cells faster is seated in the cell it last told.
+- **A lone page's cell seat trails by up to a minute.** A page alone sends its own socket a pose each
+  `LONE_POSE_MS`, 60 seconds, and the runtime answers its plain ping without waking the room. So a cell it crossed
+  within the wait, or while alone, is told on that next pose. A journey asked from the new cell before then is
+  refused "You must be there to do that."
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.
