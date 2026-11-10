@@ -503,8 +503,8 @@ export async function loadFpsWeaponArt(
   // attached the mod; the Diverse Weapons set the port ships yields to it
   if (forgeFirst) {
     const attached = await customFrames(askName, metal, cif, attachedImage);
-    for (let r = 0; r < cif.recordCount; r++)
-      if (forged[r].some(Boolean) || layered?.[r]?.some(Boolean)) customs[r] = attached[r];
+    for (let record = 0; record < cif.recordCount; record++)
+      if (forged[record].some(Boolean) || layered?.[record]?.some(Boolean)) customs[record] = attached[record];
   }
   // the left hand's (tools/sprite-forge/fpleft.py): the forge's frame rendered again under the light mirrored across the
   // eye, so a frame drawn mirrored is lit from the same side as the main hand's; a set's own, else the shared one. A
