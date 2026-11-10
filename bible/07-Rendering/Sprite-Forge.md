@@ -856,7 +856,8 @@ order alone weighs, so the sleeve on it stays in front.
 
 What is worn on the body lies over the bare body across a seam as on one part (`seamMeets`): the torso meets each
 arm, each leg and the head, and each leg meets its foot. A shell names the part it lies on and the skin the part it
-is, so the shoulder under a top's armhole is the arm's, and a raised arm's shoulder stays under the top. Within two
+is, so the shoulder under a top's armhole is the arm's. Across a seam a garment lies at least 2 cm over the skin
+(`SEAM_REACH`), past a shirt's order, so a raised arm's shoulder stays under a vest's armhole. Within two
 texels of a form's edge, where the bare body beside it lies 3.5 cm behind (`FORM_EDGE`, `formEdges`), it does not:
 an arm passing in front of the torso stays in front.
 

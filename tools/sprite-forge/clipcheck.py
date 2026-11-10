@@ -46,6 +46,7 @@ JUMP = 0.035   # metres: within two texels of one of its own layer this far behi
 EDGED = ('body', 'armour', 'class')   # the kinds where a form's edge passes in front of what the outer lies on
 NO_BODY = 1 << 30   # the bare body's depth where it draws nothing
 TAIL_UNDER = 0.05   # metres: a beast's tail stands this far out of what is worn and lies under it (forgeLayers.js)
+SEAM_REACH = 0.02   # metres: what is worn lies at least this far over the bare body across a seam (forgeLayers.js)
 ARMOUR = re.compile(r'^(cuirass|greaves|gauntlets|boots|pauldrons|helm|under)_')
 WEAPON = re.compile(r'^(sword|axe|mace|flail|warhammer|dagger|bow|crossbow|staff|sheath|scabbard|quiver)(_|$)')
 SKIP = re.compile(r'^(horse|spark|lute|flute|recorder|tambourine|shield)(_|$)')
@@ -93,16 +94,17 @@ def cover_weighs(pa, po, armour, bare):
 def outer_wins(s, inner, outer, fi, fo, bare, view, edge):
     """Where the outer layer's texel stands over the inner's as the composer weighs them (the outer drawn after), over
     the bare body's depth `bare` and its form edges `edge`, in `view`. Where the inner is the bare body, the orders
-    weigh across a seam away from a form's edge (`seamMeets`). A beast's tail (its body's texels hanging free) lies
+    weigh across a seam away from a form's edge, the outer's by SEAM_REACH at the least (`seamMeets`). A beast's tail (its body's texels hanging free) lies
     under what is worn on the body within TAIL_UNDER, and under a drape from the side round to the back."""
     ai, li, pi = fi[:3]
     ao, lo, po = fo[:3]
     meet = MEET[po, pi]
-    if inner.startswith('body'):
-        meet = meet | (SEAM[po, pi] & ~edge)
+    seam = (SEAM[po, pi] & ~edge & ~meet) if inner.startswith('body') else np.zeros_like(meet)
+    meet = meet | seam
     bo, bi = s.order.get(outer, 0), s.order.get(inner, 0)
     mine = np.where(meet, bo, 0)
     theirs = np.where(meet, bi, 0)
+    mine = np.where(seam, np.maximum(mine, round(SEAM_REACH * s.scale)), mine)
     if s.cover.get(outer) and bi < bo:
         on = cover_weighs(po, pi, lo, bare)
         mine, theirs = np.where(on, s.cover[outer], mine), np.where(on, bi, theirs)

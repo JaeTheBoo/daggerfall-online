@@ -205,6 +205,9 @@ const SEAM = (() => {
 /** How far behind a texel of the bare body one beside it must lie for it to be a form's edge (metres), as an arm's in
  *  front of the torso; a layer's order never weighs across a seam within two texels of one. */
 export const FORM_EDGE = 0.035;
+/** How far a layer worn on the body lies over the bare body across a seam at the least (metres): the shoulder swells
+ *  round a sleeveless garment's armhole past a shirt's order. */
+export const SEAM_REACH = 0.02;
 
 /**
  * Whether two texels' orders weigh across a seam (`SEAM`): one the bare body's, one a layer's worn on the body, on
@@ -271,6 +274,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const bestUnder = new Int32Array(width * height);
   const bestTail = new Uint8Array(width * height);   // the bare body's own texel hanging free there: a beast's tail
   const tailUnder = Math.round(TAIL_UNDER * (looks.depth?.scale ?? 10000));
+  const seamReach = Math.round(SEAM_REACH * (looks.depth?.scale ?? 10000));
   const worn = new Int32Array(width * height).fill(0x7fffffff);   // the nearest of the body and what is worn on it
   const bareAt = new Int32Array(width * height).fill(0x7fffffff);   // the bare body's own parts alone
   const bareLayer = beastOf(look, anim, looks)?.body ?? 'body';
@@ -309,8 +313,12 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         if (part !== PART.drape && part !== PART.horse && !under && lies < worn[at]) worn[at] = lies;
         if (isBare && ownPart(part) && lies < bareAt[at]) bareAt[at] = lies;
         if (best[at] !== 0x7fffffff) {
-          const meet = ordersMeet(part, bestPart[at]) || seamMeets(part, bestPart[at], isBare !== (bestBare[at] === 1), edge?.[at] === 1);
+          const one = ordersMeet(part, bestPart[at]);
+          const seam = !one && seamMeets(part, bestPart[at], isBare !== (bestBare[at] === 1), edge?.[at] === 1);
+          const meet = one || seam;
           let mine = meet ? bias : 0, theirs = meet ? bestBias[at] : 0;
+          if (seam && isBare) theirs = Math.max(theirs, seamReach);   // what is worn, over the bare body at a seam
+          else if (seam) mine = Math.max(mine, seamReach);
           // armour over the clothes under it (`coverWeighs`)
           if (cover && bestBias[at] < bias && coverWeighs(part, bestPart[at], lies, bareAt[at])) {
             mine = cover;
