@@ -2,8 +2,8 @@
   {
     "name": "REALM1-checkpoint-any-lease",
     "file": "server-account/src/realm.js",
-    "old": "  if (row.lease !== lease || (epoch != null && row.lease_epoch !== epoch)) return { error: 'lease' };\n  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault\n",
-    "new": "  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault\n",
+    "old": "  if (row.lease !== lease || (epoch != null && row.lease_epoch !== epoch)) return { error: 'lease' };\n  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault",
+    "new": "  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault",
     "tests": [
       "test/server/realm1.test.js"
     ]

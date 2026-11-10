@@ -398,7 +398,7 @@
   {
     "name": "AD-F-gold-not-restored",
     "file": "src/systems/tradePack.js",
-    "old": "      if (handle.gold) addGoldPieces(entity, handle.gold, { kind: 'told' });\n    },",
+    "old": "      if (handle.gold) addGoldPieces(entity, handle.gold, 'told');\n    },",
     "new": "    },",
     "tests": [
       "test/systems/quest/auditdrops.test.js"

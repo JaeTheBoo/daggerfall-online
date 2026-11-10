@@ -179,7 +179,7 @@ export function createTradePack(entity, { stampIds = null } = {}) {
         if (origin && items.includes(origin)) origin.stackCount = (origin.stackCount ?? 1) + (item.stackCount ?? 1);
         else addItem(items, item);
       }
-      if (handle.gold) addGoldPieces(entity, handle.gold, { kind: 'told' });
+      if (handle.gold) addGoldPieces(entity, handle.gold, 'told');
     },
 
     /** Receive a lot: items merge into the pack as any pickup does, gold goes to the purse. */
@@ -187,10 +187,10 @@ export function createTradePack(entity, { stampIds = null } = {}) {
       const items = list();
       for (const it of received) {
         if (isGoldPieces(it))
-          addGoldPieces(entity, it.stackCount ?? 1, { kind: 'told' }); // a gold pile is a counter, never an item in the pack
+          addGoldPieces(entity, it.stackCount ?? 1, 'told'); // a gold pile is a counter, never an item in the pack
         else addItem(items, it);
       }
-      if (gold) addGoldPieces(entity, gold, { kind: 'told' });
+      if (gold) addGoldPieces(entity, gold, 'told');
     },
 
     /** Could this pack carry the peer's lot once my own offer has left it? (The lock's check; a receive never refuses.) */

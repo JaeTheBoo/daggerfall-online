@@ -1392,7 +1392,7 @@
   {
     "name": "AC4-C-bank-into-purse",
     "file": "src/scenes/world.js",
-    "old": "bank: (n) => { if (account) account.accountGold = (Number.isFinite(account.accountGold) ? account.accountGold : 0) + n; else addGold(playerEntity, n, { kind: 'told' }); },",
+    "old": "bank: (n) => { if (account) account.accountGold = (Number.isFinite(account.accountGold) ? account.accountGold : 0) + n; else addGold(playerEntity, n, 'told'); },",
     "new": "bank: (n) => { addGold(playerEntity, n); },",
     "tests": [
       "test/net/card/auditcards4_client.test.js",

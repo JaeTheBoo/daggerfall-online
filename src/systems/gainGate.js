@@ -45,8 +45,15 @@ const idOf = (/** @type {() => number} */ rand) =>
  * @param {any} session @param {any} [entity]
  * @param {{ later?: (fn: () => void, ms: number) => unknown, rand?: () => number }} [o]
  */
-export function setGainHome(session, entity = null, { later = (fn, ms) => setTimeout(fn, ms), rand = Math.random } = {}) {
-  gate = session && entity ? { session, entity, pending: new Map(), queue: [], busy: false, wait: GAIN_RETRY_MS, later, rand } : null;
+export function setGainHome(
+  session,
+  entity = null,
+  { later = (fn, ms) => setTimeout(fn, ms), rand = Math.random } = {},
+) {
+  gate =
+    session && entity
+      ? { session, entity, pending: new Map(), queue: [], busy: false, wait: GAIN_RETRY_MS, later, rand }
+      : null;
 }
 
 /** The gold in `entity`'s purse that waits for the home's answer: a save leaves it out. @param {any} entity */
@@ -58,13 +65,23 @@ export function gainPending(entity) {
 }
 
 /**
- * Gold `amount` just written to `entity`'s purse, from `source` (`{ kind, key? }`): claimed of the home. A source
- * nobody named is the small kind `misc`. Gold the server told (TOLD), gold out, and gold of any other entity are left.
- * @param {any} entity @param {number} amount @param {{ kind?: string, key?: unknown } | null} [source]
+ * Gold `amount` just written to `entity`'s purse, from `from`, a kind's name or `{ kind, key? }`: claimed of the
+ * home. A source nobody named is the small kind `misc`. Gold the server told (`told`), gold out, and gold of any
+ * other entity are left.
+ * @param {any} entity @param {number} amount @param {string | { kind?: string, key?: unknown } | null} [from]
  */
-export function gainTold(entity, amount, source = null) {
+export function gainTold(entity, amount, from = null) {
+  const source = typeof from === 'string' ? { kind: from, key: null } : from;
   const g = gate;
-  if (!g || told > 0 || g.entity !== entity || !Number.isSafeInteger(amount) || amount <= 0 || source?.kind === TOLD.kind) return;
+  if (
+    !g ||
+    told > 0 ||
+    g.entity !== entity ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    source?.kind === TOLD.kind
+  )
+    return;
   const kind = typeof source?.kind === 'string' && CLAIM_KIND_RE.test(source.kind) ? source.kind : 'misc';
   const key = source?.key == null ? '' : String(source.key).slice(0, CLAIM_KEY_MAX);
   /** @type {Claim} */
@@ -91,7 +108,9 @@ async function flush(g) {
     if (gate !== g) return;
     if (!r?.ok && !FINAL.includes(r?.why)) {
       // the frame did not go, or its answer did not come: the same claims, by their ids, are asked again later
-      g.later(() => { if (gate === g) void flush(g); }, g.wait);
+      g.later(() => {
+        if (gate === g) void flush(g);
+      }, g.wait);
       g.wait = Math.min(GAIN_RETRY_MAX_MS, g.wait * 2);
       return;
     }

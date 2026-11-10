@@ -228,8 +228,8 @@
   {
     "name": "SPELLS-birth-first-save-unasked",
     "file": "server-account/src/realm.js",
-    "old": "      birthBookRefusal(save) == null &&",
-    "new": "",
+    "old": "      birthBookRefusal(save) == null &&\n      liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&",
+    "new": "      liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&",
     "tests": [
       "test/net/birthbook.test.js",
       "test/tooling/lawfulbirth.test.js"

@@ -146,8 +146,8 @@
   {
     "name": "REALM4-prev-never-kept",
     "file": "server-account/src/realm.js",
-    "old": "        `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?,",
-    "new": "        `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, lease_at = ?,",
+    "old": "        `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?${fenced}`,",
+    "new": "        `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?${fenced}`,",
     "tests": [
       "test/server/realm1.test.js"
     ]

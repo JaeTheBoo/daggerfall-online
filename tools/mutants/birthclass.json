@@ -164,8 +164,8 @@
   {
     "name": "BIRTHCLASS-first-save-unasked",
     "file": "server-account/src/realm.js",
-    "old": "      birthClassRefusal(save, { heir }) == null &&",
-    "new": "",
+    "old": "      birthClassRefusal(save, { heir }) == null &&\n      birthBookRefusal(save) == null &&",
+    "new": "      birthBookRefusal(save) == null &&",
     "tests": [
       "test/net/birthclass.test.js",
       "test/tooling/lawfulbirth.test.js"
@@ -185,7 +185,7 @@
     "name": "BIRTHCLASS-heir-from-a-line",
     "file": "server-account/src/realm.js",
     "old": "      const parent = await realmParentOf(db, bucket, playerId, row);",
-    "new": "      const parent = row.lineage_id != null ? { ...JSON.parse(text), stats: Object.fromEntries(Object.keys(JSON.parse(text).stats ?? {}).map((k) => [k, 80])) } : null;",
+    "new": "      const parent =\n        row.lineage_id != null\n          ? {\n              ...JSON.parse(text),\n              stats: Object.fromEntries(Object.keys(JSON.parse(text).stats ?? {}).map((k) => [k, 80])),\n            }\n          : null;",
     "tests": [
       "test/server/birthheir.test.js"
     ]
@@ -203,7 +203,7 @@
     "name": "BIRTHCLASS-heir-tombstone-dropped",
     "file": "server-account/src/realm.js",
     "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
-    "new": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ? AND dead_at IS NULL')",
+    "new": "      .prepare(\n        'SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ? AND dead_at IS NULL',\n      )",
     "tests": [
       "test/server/birthheir.test.js"
     ]
@@ -211,8 +211,8 @@
   {
     "name": "BIRTHCLASS-heir-any-account",
     "file": "server-account/src/realm.js",
-    "old": "'SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?'",
-    "new": "'SELECT obj FROM realm_characters WHERE (player = ? OR 1) AND lineage_id = ? AND person_id = ?'",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare('SELECT obj FROM realm_characters WHERE (player = ? OR 1) AND lineage_id = ? AND person_id = ?')",
     "tests": [
       "test/server/birthheir.test.js"
     ]
@@ -220,8 +220,8 @@
   {
     "name": "BIRTHCLASS-heir-named-read",
     "file": "server-account/src/realm.js",
-    "old": "      .first();\n    if (!bound?.obj) continue;",
-    "new": "      .first() ?? await db.prepare('SELECT obj FROM realm_characters WHERE player = ? AND id = ?').bind(playerId, String(people.find((member) => member?.id === parentId)?.characterId)).first();\n    if (!bound?.obj) continue;",
+    "old": "    const bound = await db\n      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')\n      .bind(playerId, row.lineage_id, parentId)\n      .first();",
+    "new": "    const bound =\n      (await db\n        .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')\n        .bind(playerId, row.lineage_id, parentId)\n        .first()) ??\n      (await db\n        .prepare('SELECT obj FROM realm_characters WHERE player = ? AND id = ?')\n        .bind(playerId, String(people.find((member) => member?.id === parentId)?.characterId))\n        .first());",
     "tests": [
       "test/server/birthheir.test.js"
     ]
@@ -229,8 +229,8 @@
   {
     "name": "BIRTHCLASS-heir-line-ignored",
     "file": "server-account/src/realm.js",
-    "old": "'SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?'",
-    "new": "'SELECT obj FROM realm_characters WHERE player = ? AND (lineage_id = ? OR 1) AND person_id = ?'",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND (lineage_id = ? OR 1) AND person_id = ?')",
     "tests": [
       "test/server/birthheir.test.js"
     ]
@@ -238,8 +238,8 @@
   {
     "name": "BIRTHCLASS-heir-person-ignored",
     "file": "server-account/src/realm.js",
-    "old": "'SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?'",
-    "new": "'SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND (person_id = ? OR 1)'",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND (person_id = ? OR 1)')",
     "tests": [
       "test/server/birthheir.test.js"
     ]
@@ -578,8 +578,8 @@
   {
     "name": "BIRTHID-row-id-unread",
     "file": "server-account/src/realm.js",
-    "old": "`SELECT id, seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
-    "new": "`SELECT seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
+    "old": "      `SELECT id, seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
+    "new": "      `SELECT seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
     "tests": [
       "test/server/firstsaveid.test.js"
     ]
@@ -605,8 +605,8 @@
   {
     "name": "CUSTOMS-CLOSED-door-unshut",
     "file": "server-account/src/realm.js",
-    "old": "  const { db, rand, nowS, customsOpen = false } = ctx;\n  if (!customsOpen) return { error: 'customs-closed' };",
-    "new": "  const { db, rand, nowS, customsOpen = false } = ctx;",
+    "old": "  if (!customsOpen) return { error: 'customs-closed' };\n  if (typeof origin !== 'string' || !ORIGIN_ID_RE.test(origin) || REALM_ID_RE.test(origin)) return { error: 'body' };",
+    "new": "  if (typeof origin !== 'string' || !ORIGIN_ID_RE.test(origin) || REALM_ID_RE.test(origin)) return { error: 'body' };",
     "tests": [
       "test/server/customsclosed.test.js"
     ]

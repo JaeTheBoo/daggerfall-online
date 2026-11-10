@@ -22,8 +22,8 @@
   {
     "name": "VAULT-HOME-refusal-gone",
     "file": "server-account/src/realm.js",
-    "old": "  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault\n",
-    "new": "",
+    "old": "  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault\n  if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs",
+    "new": "  if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs",
     "tests": [
       "test/server/vault_lease.test.js"
     ]

@@ -232,7 +232,7 @@ export function assignSkillItems(entity, skill, rolls = Math.random) {
       return;
     }
     case SKILLS.Mercantile:
-      addGoldPieces(entity, range(rolls, luck, luck * 4), { kind: 'start' });
+      addGoldPieces(entity, range(rolls, luck, luck * 4), 'start');
       return;
     case SKILLS.Pickpocket:
       addItem(items, randomOf('Gems', rolls));
@@ -315,7 +315,7 @@ export function assignSkillEquipment(
   addOrEquipWornItem(entity, casualPants, true, rolls);
   // "Add spellbook, all players start with one - also a little gold and a crappy iron dagger for those with no weapon skills."
   addItem(entity.items, mint({ group: 'MiscItems', templateIndex: KIT.Spellbook }));
-  addGoldPieces(entity, range(rolls, 5, career.luck ?? 50), { kind: 'start' });
+  addGoldPieces(entity, range(rolls, 5, career.luck ?? 50), 'start');
   addItem(entity.items, createWeapon(WEAPONS.Dagger, WEAPON_MATERIALS.Iron, rolls));
   if (torchesFromItems) {
     for (let i = 0; i < 6; i++) addItem(entity.items, mint({ group: 'UselessItems2', templateIndex: KIT.Torch }));

@@ -643,7 +643,7 @@ export function givePiece(/** @type {any} */ entity, /** @type {any} */ item, /*
   if (n <= 0) return;
   if (!notCarried([item])?.length) return;
   if (isGoldPieces(item)) {
-    addGoldPieces(entity, n, { kind: 'told' });
+    addGoldPieces(entity, n, 'told');
     return;
   }
   addItem((entity.items ??= []), Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item);

@@ -549,7 +549,7 @@ export function openGambitTableGame(d) {
     if (s.over.winner === 0 && !watching()) noteAct('gambit-won'); // QL11: a game won - side 0 is mine, a regular's game or the relay's (a watcher's board is the host's)
     const r = g.game;
     const gold = s.settlement() ?? { pay: 0, net: 0 };
-    if (gold.pay > 0) addGold(d.entity, gold.pay, { kind: 'wager' });
+    if (gold.pay > 0) addGold(d.entity, gold.pay, 'wager');
     if (!d.friendly && r.stake > 0 && gold.net !== 0) {
       d.entity.gambitPurses = gambitPursesAfter(d.entity.gambitPurses, d.key, today(), r.name, gold.net);
       r.nightSpent =

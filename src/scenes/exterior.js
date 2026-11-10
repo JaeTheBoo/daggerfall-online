@@ -2136,7 +2136,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     notice: (lines) => { for (const l of lines) townTalk.say(l); },
     sound: arenaSound, drawHud: (m, o) => drawArenaHud(m, { ...o, hidden: !!o?.hidden || !hudRenderEnabled() }),   // AUDIT PRE-MERGE 1003 U8: the HUD's toggle (F10) takes the versus bar, the crowd's meter and the stands' presses with every other HUD surface (ui/hud/hud.js)
     renderer, getTexture, uploadRecordFrame,
-    pay: (g) => addGold(playerEntity, g, { kind: 'contract' }),
+    pay: (g) => addGold(playerEntity, g, 'contract'),
     heal: arenaHeal,
     crime: () => { setCrimeCommitted(playerEntity, CRIMES.Assault); _crimeResponse(); },
     gameMinutes: () => worldMinutes(),   // ARENA3: the season a ladder bout's points go to, the laurel, the Records page
@@ -4279,7 +4279,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     deductGoldPieces: (n) => deductGoldPieces(playerEntity, n),
     getTotalGold: () => totalGoldAmount(playerEntity),   // PayMoney's `money` arm - coins PLUS letters
     deductGold: (n) => deductGold(playerEntity, n),
-    addGold: (n) => addGold(playerEntity, n, { kind: 'quest' }),
+    addGold: (n) => addGold(playerEntity, n, 'quest'),
     raiseTime: (seconds) => playerTicker.advance(seconds / 60),
     spawnCityGuards: (immediate) => (immediate ? _crimeResponse() : _witnessResponse()),
     // ROAD-B: GameManager.cs:790-806 through the ONE law

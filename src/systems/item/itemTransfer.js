@@ -586,7 +586,7 @@ export function applyTransfer(item, plan, from, to, { entity = null, fromLocal =
     const at = from.indexOf(coin);
     if (at >= 0) from.splice(at, 1);
     takenFromKeeping(stolenFrom, item, coin);   // STOLEN-GOODS AUDIT S1: the owner's coin out of their keeping - the theft's basket counts a handful too; the purse it lands in is a number, and carries no mark
-    addGoldPieces(entity, coin.stackCount ?? 1, { kind: fromLocal ? 'told' : 'take' });
+    addGoldPieces(entity, coin.stackCount ?? 1, fromLocal ? 'told' : 'take');
     return null;
   }
   // STOLEN-GOODS AUDIT S1: each asked of the SOURCE (`item`), the record the owner's keeping knows - a split's half is new

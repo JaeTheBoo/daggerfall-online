@@ -423,7 +423,7 @@ export function createBodyLoot(h) {
       if (at < 0) continue;
       rb.view.splice(at, 1);
       if (ledger.open().some((c) => c.item === piece)) continue;   // a piece of a claim of mine, not a put: it is the claim's to give
-      if (isGoldPieces(piece)) addGoldPieces(playerEntity, pieceCount(piece), { kind: 'told' });
+      if (isGoldPieces(piece)) addGoldPieces(playerEntity, pieceCount(piece), 'told');
       else addItem((playerEntity.items ??= []), piece);
     }
     rb.laid.clear();

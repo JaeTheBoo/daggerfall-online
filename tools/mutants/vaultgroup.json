@@ -22,8 +22,8 @@
   {
     "name": "VAULT-GROUP-tab-told-server",
     "file": "server-account/src/realm.js",
-    "old": "out, unmoved = 'lease') {",
-    "new": "out, unmoved = 'server') {",
+    "old": "export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'lease') {",
+    "new": "export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'server') {",
     "tests": [
       "test/server/vault_group.test.js",
       "test/systems/auditrealm2_service.test.js"
@@ -43,8 +43,8 @@
   {
     "name": "VAULT-GROUP-key-unheard",
     "file": "server-account/src/realm.js",
-    "old": "  onKey?.(key); // a caller that hears the key can drop the object if the plan throws after the put\n",
-    "new": "",
+    "old": "  onKey?.(key); // a caller that hears the key can drop the object if the plan throws after the put\n  await bucket.put(key, body);",
+    "new": "  await bucket.put(key, body);",
     "tests": [
       "test/server/vault_group.test.js"
     ],

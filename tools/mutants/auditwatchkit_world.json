@@ -182,7 +182,7 @@
   {
     "name": "WK-P5-gold-a-pile",
     "file": "src/systems/naval/navalTransfer.js",
-    "old": "    if (isGoldPieces(item)) {\n      addGoldPieces(entity, item.stackCount ?? 1, { kind: 'take' });\n      continue;\n    }\n    const plan = planTake(item, { bag: entity.items, entity, dryRun: true });",
+    "old": "    if (isGoldPieces(item)) {\n      addGoldPieces(entity, item.stackCount ?? 1, 'take');\n      continue;\n    }\n    const plan = planTake(item, { bag: entity.items, entity, dryRun: true });",
     "new": "    const plan = planTake(item, { bag: entity.items, entity, dryRun: true });",
     "tests": [
       "test/scenes/auditwatchkit_world.test.js"

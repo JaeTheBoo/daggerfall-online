@@ -398,7 +398,7 @@
   {
     "name": "HOMEREVIEW-DECOR-sale-into-purse",
     "file": "src/systems/decor/decorActs.js",
-    "old": "    if (account) account.accountGold += gold;\n    else addGold(entity, gold, { kind: 'told' });",
+    "old": "    if (account) account.accountGold += gold;\n    else addGold(entity, gold, 'told');",
     "new": "    addGold(entity, gold);",
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"
@@ -578,8 +578,8 @@
   {
     "name": "HOMEREVIEW-DECOR-bot-row-always-passes",
     "file": "tools/gsCheatBots.mjs",
-    "old": "try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });",
-    "new": "try: 'a decor refund with no units paid', answer: said(back), pass: true });",
+    "old": "  tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });",
+    "new": "  tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: true });",
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"
     ]

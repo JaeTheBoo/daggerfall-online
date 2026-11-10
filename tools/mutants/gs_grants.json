@@ -245,8 +245,8 @@
   {
     "name": "GSG-the-charges-unread",
     "file": "server-account/src/realm.js",
-    "old": " law_v, wealth_v, held_until, law_holds, law_at, charges';",
-    "new": " law_v, wealth_v, held_until, law_holds, law_at';",
+    "old": "  ' dupes, judge_rev, svc_seq, level_seen, level_at, law_sig, law_excused, law_v, wealth_v, held_until, law_holds, law_at, charges';",
+    "new": "  ' dupes, judge_rev, svc_seq, level_seen, level_at, law_sig, law_excused, law_v, wealth_v, held_until, law_holds, law_at';",
     "tests": [
       "test/server/gsgrants_service.test.js"
     ]

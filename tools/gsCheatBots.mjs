@@ -240,7 +240,11 @@ export const stationRowOf = (tries) =>
 
 /** The gains row of a beta run: not run where the relay's door is off. @param {{ name: string, try: string, answer: string, pass: boolean }[]} tries */
 export function gainRowOf(tries) {
-  const row = triesRowOf('home-gains', 'an honest gain paid; a forged kind, a gain past its cap and a claim asked twice held', tries);
+  const row = triesRowOf(
+    'home-gains',
+    'an honest gain paid; a forged kind, a gain past its cap and a claim asked twice held',
+    tries,
+  );
   const off = tries.length > 0 && tries.every((t) => t.answer === 'off');
   return off ? { ...row, pass: true, skipped: true, seen: 'not run: the gain door is off' } : row;
 }
@@ -269,16 +273,43 @@ export async function gainTries({ h, name, heard }) {
   const first = await ask(1, [{ i: honest, k: 'misc', c: 5 }]);
   if (first?.ok === false && first.why === 'off') return [{ name, try: 'gains', answer: 'off', pass: true }];
   const told = heard.some((x) => x.t === 'own' && x.c === 5);
-  const tries = [{ name, try: 'an honest gain of 5', answer: `${said(first)}${told ? '' : ', no change told'}`, pass: first?.rs?.[0]?.c === 5 && !first.rs[0].why && told }];
+  const tries = [
+    {
+      name,
+      try: 'an honest gain of 5',
+      answer: `${said(first)}${told ? '' : ', no change told'}`,
+      pass: first?.rs?.[0]?.c === 5 && !first.rs[0].why && told,
+    },
+  ];
   const held = h.claims !== 'log';
   const forged = await ask(2, [{ i: id(), k: 'forged', c: 7 }]);
-  tries.push({ name, try: 'a kind nobody listed', answer: said(forged), pass: forged?.rs?.[0]?.why === 'kind' && forged.rs[0].c === (held ? 0 : 7) });
+  tries.push({
+    name,
+    try: 'a kind nobody listed',
+    answer: said(forged),
+    pass: forged?.rs?.[0]?.why === 'kind' && forged.rs[0].c === (held ? 0 : 7),
+  });
   const over = await ask(3, [{ i: id(), k: 'misc', c: 60 }]);
-  tries.push({ name, try: 'a gain past its cap', answer: said(over), pass: over?.rs?.[0]?.why === 'cap' && over.rs[0].c === (held ? 50 : 60) });
+  tries.push({
+    name,
+    try: 'a gain past its cap',
+    answer: said(over),
+    pass: over?.rs?.[0]?.why === 'cap' && over.rs[0].c === (held ? 50 : 60),
+  });
   const twice = await ask(4, [{ i: honest, k: 'misc', c: 5 }]);
-  tries.push({ name, try: 'a claim asked twice', answer: said(twice), pass: twice?.rs?.[0]?.again === true && twice.rs[0].c === 0 });
+  tries.push({
+    name,
+    try: 'a claim asked twice',
+    answer: said(twice),
+    pass: twice?.rs?.[0]?.again === true && twice.rs[0].c === 0,
+  });
   const shape = await ask(5, [{ i: id(), k: 'misc', c: -5 }]);
-  tries.push({ name, try: 'a gain below nought', answer: said(shape), pass: shape?.ok === false && shape.why === 'shape' });
+  tries.push({
+    name,
+    try: 'a gain below nought',
+    answer: said(shape),
+    pass: shape?.ok === false && shape.why === 'shape',
+  });
   return tries;
 }
 

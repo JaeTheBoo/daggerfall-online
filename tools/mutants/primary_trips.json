@@ -52,8 +52,8 @@
   {
     "name": "SAVE-BATCH-ledger-apart",
     "file": "server-account/src/realm.js",
-    "old": "  ...ledgerReads(db, id),\n  ...(grantsOn ? [grantReads(db, id)] : []),\n];",
-    "new": "  ...(grantsOn ? [grantReads(db, id)] : []),\n];",
+    "old": "  ...ledgerReads(db, id),\n  ...(grantsOn ? [grantReads(db, id)] : []),",
+    "new": "  ...(grantsOn ? [grantReads(db, id)] : []),",
     "tests": [
       "test/server/primary_trips.test.js"
     ],

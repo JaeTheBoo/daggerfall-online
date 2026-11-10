@@ -32,8 +32,12 @@ import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a st
 import { sameFoundMark, carryFoundMark } from './item/foundMark.js';
 import { gainTold } from './gainGate.js';   // gold in is claimed of the character's home
 
-/** Gold a player earned that is not coin in the purse, a sale paid as a letter of credit: claimed as coin is. */
-export const goldEarned = gainTold;   // AUDIT MEND-THIRD: a found stack keeps its mark
+/** A letter of credit for `value` put at the front of `entity`'s pack, and claimed of the home as coin is, by its
+ *  source (gainGate.js). @param {any} entity @param {number} value @param {string | null} [source] */
+export function goldEarned(entity, value, source = null) {
+  (entity.items ??= []).unshift(letterOfCredit(value));
+  gainTold(entity, value, source);
+}   // AUDIT MEND-THIRD: a found stack keeps its mark
 
 /** DaggerfallUnityItem.IsEnchanted verbatim
  *  (DaggerfallUnityItem.cs:266-269): DERIVED from the enchantment
@@ -573,7 +577,7 @@ export function takeOneInto(entity, fromList, item) {
   const at = fromList.indexOf(item);
   if (at < 0) return null;
   fromList.splice(at, 1);
-  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, { kind: 'take' });
+  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, 'take');
   else {
     entity.items = entity.items || [];
     addItem(entity.items, item); tellTaken(item);   // LOOT8: a piece taken into the pack - a body's bulk take, a peer's grant

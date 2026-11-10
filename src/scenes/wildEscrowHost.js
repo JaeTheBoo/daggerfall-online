@@ -48,7 +48,7 @@ export function createWildEscrowHost({ townTalk, session, modes, wildAccount, ch
     const item = validLootList([d.item])?.[0] ?? null;
     if (!item) return;
     // PVP-REWARD: a policy's gold comes as coin, or as a letter of credit where the coin would overweight me
-    if (isGoldPieces(item)) addGoldPieces(playerEntity, item.stackCount ?? 1, { kind: 'told' });
+    if (isGoldPieces(item)) addGoldPieces(playerEntity, item.stackCount ?? 1, 'told');
     else addItem((playerEntity.items ??= []), item);
     // PVP-NO-TENTH: the last roll's gold (`last`) said as its own
     const words = d.last ? [WILD_TEXT.lastGold, WILD_TEXT.lastLetter] : [WILD_TEXT.policyGold, WILD_TEXT.policyLetter];

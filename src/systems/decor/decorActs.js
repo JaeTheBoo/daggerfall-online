@@ -60,7 +60,7 @@ export const DECOR_RULES = Object.freeze({
     const account = a.s === 1 ? accountOfSave(entity, REALM_EMPIRE_ACCOUNT) : null;
     if (a.s === 1 && !account) return refused();
     if (account) account.accountGold += gold;
-    else addGold(entity, gold, { kind: 'told' });
+    else addGold(entity, gold, 'told');
     const rest = { ...paid };
     if (held > gold) rest[a.w] = held - gold;
     else delete rest[a.w];

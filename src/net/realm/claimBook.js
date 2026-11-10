@@ -83,10 +83,17 @@ export function claimBookOf(v) {
     ? o.pk.filter((e) => Array.isArray(e) && e.length === 2 && HASH_RE.test(e[0]) && count(e[1])).slice(-PAID_MAX)
     : [];
   if (pk.length) out.pk = pk.map((e) => [e[0], e[1]]);
-  const fv = Array.isArray(o.fv) ? o.fv.filter((h) => typeof h === 'string' && HASH_RE.test(h)).slice(-FOREVER_MAX) : [];
+  const fv = Array.isArray(o.fv)
+    ? o.fv.filter((h) => typeof h === 'string' && HASH_RE.test(h)).slice(-FOREVER_MAX)
+    : [];
   if (fv.length) out.fv = [...fv];
   const ri = Array.isArray(o.ri)
-    ? o.ri.filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && CLAIM_ID_RE.test(e[0]) && count(e[1])).slice(-RECENT_MAX)
+    ? o.ri
+        .filter(
+          (e) =>
+            Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && CLAIM_ID_RE.test(e[0]) && count(e[1]),
+        )
+        .slice(-RECENT_MAX)
     : [];
   if (ri.length) out.ri = ri.map((e) => [e[0], e[1]]);
   const g = o.g;
@@ -234,7 +241,12 @@ export function claimsWorked(held, flags, claims, { level, log = false }, kinds 
     if (Object.hasOwn(kinds, claim.k) && kinds[claim.k].soft === true) al += v.c;
     else c += v.c;
     if (v.why) out = flagsWith(out, log ? `log-${v.why}` : v.why);
-    rs.push({ i: claim.i, c: v.c, ...(v.why ? { why: v.why } : {}), ...(v.again ? { again: /** @type {true} */ (true), was: v.was } : {}) });
+    rs.push({
+      i: claim.i,
+      c: v.c,
+      ...(v.why ? { why: v.why } : {}),
+      ...(v.again ? { again: /** @type {true} */ (true), was: v.was } : {}),
+    });
   }
   if (al > 0) book = claimBookOf({ ...(book ?? {}), rf: (book?.rf ?? 0) + al });
   const { cb: _was, ...rest } = held ?? {};

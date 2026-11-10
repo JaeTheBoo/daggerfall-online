@@ -163,8 +163,8 @@
   {
     "name": "FIELDOWNERS-newborn-makeup-unjudged",
     "file": "server-account/src/realm.js",
-    "old": "      birthMakeupRefusal(save) == null &&",
-    "new": "",
+    "old": "      birthMakeupRefusal(save) == null &&\n      birthSkillsRefusal(save, { heir }) == null &&",
+    "new": "      birthSkillsRefusal(save, { heir }) == null &&",
     "tests": [
       "test/net/birthmakeup.test.js"
     ]

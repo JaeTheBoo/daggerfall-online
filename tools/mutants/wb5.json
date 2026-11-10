@@ -148,7 +148,7 @@
   {
     "name": "WB5-the-gold-dropped",
     "file": "src/scenes/world.js",
-    "old": "  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold, { kind: 'spoil' }); else if (p.item) addItem(playerEntity.items, p.item); };",
+    "old": "  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold, 'spoil'); else if (p.item) addItem(playerEntity.items, p.item); };",
     "new": "  const takeSpoil = (p) => { if (p.item) addItem(playerEntity.items, p.item); };",
     "tests": [
       "test/systems/item/wb5_gate_spoils.test.js"

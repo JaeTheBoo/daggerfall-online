@@ -58,7 +58,7 @@ import { tryMobileEnemyActivate } from '../player/mobileEnemyActivate.js';
 import { FOUND_NOTHING_VALUABLE_TEXT_ID } from '../systems/talk/talk.js';
 import { searchReachFor } from '../systems/searchables.js';   // SEARCH1: a headstone's reach, half a door's - GRAVE-PARTY: from the body to the stone   // GetRandomText(8999)
 import { LOCK_PICK_DISTANCE } from '../player/lockOn.js';   // AUDIT 62 F16/F28: the tap-to-lock reach, the same the exterior and standalone-dungeon arms use
-import { addItem, goldEarned, isEnchanted, carriedWeight, letterOfCredit, LETTER_OF_CREDIT_TEMPLATE, spendAmmoFor, takeOneInto, isSummoned } from '../systems/inventory.js';   // U40: the sell filter, the encumbrance gate and the letter
+import { addItem, goldEarned, isEnchanted, carriedWeight, LETTER_OF_CREDIT_TEMPLATE, spendAmmoFor, takeOneInto, isSummoned } from '../systems/inventory.js';   // U40: the sell filter, the encumbrance gate and the letter
 import { isEquipped, unequipSlot } from '../systems/equip.js';   // AUDIT 17e F4: worn gear is not merchandise
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
 import { playerEntity, surfacePlayer, staffFrozen, playerHeld } from '../characters/playerEntity.js';   // AUDIT WORLD-EVENTS L1-4: and a body lying down for a raise
@@ -1095,7 +1095,7 @@ export function createWorldModes(host) {
     if (g.remote) cardStand(g.table);   // CARDS5: up from the relay's table - folded out of turn there if a hand holds him (the game's own table: the seat is already empty)
     const chips = g.session ? g.session.leave(performance.now()) : 0;
     if (!cashOut) { /* a load's road: the table belonged to the game the load threw away - its chips and its book with it */ }
-    else if (chips > 0 && !g.friendly) { addGold(playerEntity, chips, { kind: 'wager' }); say(`You leave the table with ${chips} gold.`); }
+    else if (chips > 0 && !g.friendly) { addGold(playerEntity, chips, 'wager'); say(`You leave the table with ${chips} gold.`); }
     else if (g.session) say(g.friendly ? 'You leave the friendly game.' : 'You leave the table with nothing.');
     if (cashOut && g.session && !g.friendly) playerEntity.cardRegulars = regularsAfter(playerEntity.cardRegulars, g.key, g.day, g.names, g.stakes, g.session.seats);
     g.hud?.destroy();
@@ -3965,9 +3965,9 @@ export function createWorldModes(host) {
       // letter in the pack at face value - so the note that once stood
       // here saying there was nowhere to cash one is retired.
       if (proceeds?.kind === 'letterOfCredit') {
-        playerEntity.items.unshift(letterOfCredit(proceeds.amount)); goldEarned(playerEntity, proceeds.amount, { kind: 'sale' });
+        goldEarned(playerEntity, proceeds.amount, 'sale');
       } else {
-        addGold(playerEntity, price, { kind: 'sale' });
+        addGold(playerEntity, price, 'sale');
       }
       // TransferItem(item, localItems, remoteItems) (:795) took the
       // goods OUT of the player's collection when they were staged -
@@ -4100,7 +4100,7 @@ export function createWorldModes(host) {
     // sold weapon. The lists no longer offer worn gear; this is the
     // belt-and-braces release.
     if (isEquipped(it)) unequipSlot(playerEntity, it.equipSlot);
-    addGold(playerEntity, price, { kind: 'sale' });
+    addGold(playerEntity, price, 'sale');
     playerEntity.items.splice(playerEntity.items.indexOf(it), 1);
     landSoldAt(shelf.items, it, shelf === interiorCtx?.shelves?.[0] ? interiorBuilding?.buildingType : null);   // sold goods land on the open shelf (DFU's remoteItems) - STOLEN-GOODS: an honest piece; a stolen one is gone (AUDIT UPDATE II B2)
     setJunk(it, false);   // AUDIT LOOT II C5: sold, its junk mark ends
@@ -5656,7 +5656,7 @@ export function createWorldModes(host) {
       deductGold: (n) => deductGold(playerEntity, n),
       // MARKET-AUDIT: an online payment - the purse and its letters, then `account` - answering the undo of exactly that
       pay: (n, account = null) => payUndoable(playerEntity, n, account),
-      addGold: (n) => addGold(playerEntity, n, { kind: 'told' }),
+      addGold: (n) => addGold(playerEntity, n, 'told'),
       wagonGold: () => wagonStack()?.stackCount ?? 0,
       takeWagonGold: (n) => {
         const st = wagonStack();

@@ -191,7 +191,7 @@
   {
     "name": "GUILD-LETTER-the-host-pays-coins",
     "file": "src/scenes/world.js",
-    "old": "if (letter) (playerEntity.items ??= []).unshift(realmLetterOfCredit(n)); else addGold(playerEntity, n, { kind: 'told' });",
+    "old": "if (letter) (playerEntity.items ??= []).unshift(realmLetterOfCredit(n)); else addGold(playerEntity, n, 'told');",
     "new": "addGold(playerEntity, n);",
     "tests": [
       "test/systems/fb0930_guildletter.test.js"

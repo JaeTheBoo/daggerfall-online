@@ -74,8 +74,8 @@
   {
     "name": "QUICK-LOOT-gold-lands-in-the-item-list",
     "file": "src/systems/inventory.js",
-    "old": "  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, { kind: 'take' });",
-    "new": "  if (false) addGoldPieces(entity, item.stackCount ?? 1, { kind: 'take' });",
+    "old": "  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, 'take');",
+    "new": "  if (false) addGoldPieces(entity, item.stackCount ?? 1, 'take');",
     "tests": [
       "test/systems/quickloot.test.js",
       "test/ui/nativeinventory.test.js",

@@ -408,7 +408,7 @@ export function errandHaul(r, e, { level = 1, rarity = lootRarityOn() } = {}) {
  *  pack - any overflow forced in, as a writ's are: nothing brought back is left on the road). Answers the haul. */
 export function deliverHaul(player, haul) {
   if (!player || !haul) return haul;
-  if (haul.gold > 0) addGoldPieces(player, haul.gold, { kind: 'pick' });
+  if (haul.gold > 0) addGoldPieces(player, haul.gold, 'pick');
   player.items ??= [];
   for (const it of haul.items ?? []) addItem(player.items, it);
   for (const [key, n] of haul.units ?? []) {
