@@ -45,7 +45,7 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
   const ground = rect.mask ?? rect.shape;
   const cleared = new Uint8Array(SIDE * SIDE);
   for (let i = 0; i < SIDE * SIDE; i++) cleared[i] = natureCleared(rect, i % SIDE, Math.floor(i / SIDE)) ? 1 : 0;
-  const laidIn = new Uint8Array(SIDE * SIDE);   // the ways laid here, which are no trail's
+  const laidIn = new Uint8Array(SIDE * SIDE); // the ways laid here, which are no trail's
   const trail = (/** @type {number} */ i) => !!paths[i] && !before[i] && !laidIn[i];
   const landCorners = (/** @type {number} */ i) => {
     const x = i % SIDE,
@@ -114,7 +114,7 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
   };
   const worn = new Uint8Array(CORNERS * CORNERS);
   const wear = (/** @type {number} */ i) => {
-    if (paths[i]) return;   // the trail's own
+    if (paths[i]) return; // the trail's own
     paths[i] = 1;
     laidIn[i] = 1;
     if (tilemap[i] !== 0) {

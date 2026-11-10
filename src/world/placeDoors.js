@@ -17,13 +17,15 @@ import { dsin, dcos, dhypot, TAU } from './settlement/exactMath.js';
 /** The places whose roads may lead to a door, and the building that is the place's own, if any: a temple's, a tavern's
  *  and a manor's; a farm's or a shack's is its largest house. A town's streets are its own ways. */
 export const MAIN_DOOR_PLACES = Object.freeze(
-  new Map([
-    [LOCATION_TYPES.HomeFarms, null],
-    [LOCATION_TYPES.ReligionTemple, BUILDING_TYPES.Temple],
-    [LOCATION_TYPES.Tavern, BUILDING_TYPES.Tavern],
-    [LOCATION_TYPES.HomeWealthy, BUILDING_TYPES.Palace],
-    [LOCATION_TYPES.HomePoor, null],
-  ]),
+  new Map(
+    /** @type {Array<[number, ?number]>} */ ([
+      [LOCATION_TYPES.HomeFarms, null],
+      [LOCATION_TYPES.ReligionTemple, BUILDING_TYPES.Temple],
+      [LOCATION_TYPES.Tavern, BUILDING_TYPES.Tavern],
+      [LOCATION_TYPES.HomeWealthy, BUILDING_TYPES.Palace],
+      [LOCATION_TYPES.HomePoor, null],
+    ]),
+  ),
 );
 
 const TILE_M = 6.4,

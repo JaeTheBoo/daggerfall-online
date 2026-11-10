@@ -137,8 +137,8 @@
   {
     "name": "DOORS-the-largest-unread",
     "file": "src/world/placeDoors.js",
-    "old": "(mine === best.mine && area > best.area)",
-    "new": "(mine === best.mine && area < best.area)",
+    "old": "        if (!best || (mine && !best.mine) || (mine === best.mine && area > best.area)) best = { mine, area, doors };",
+    "new": "        if (!best || (mine && !best.mine) || (mine === best.mine && area < best.area)) best = { mine, area, doors };",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "DOORS-the-mills-door-read",
     "file": "src/world/placeDoors.js",
-    "old": "model.modelIdNum === WINDMILL_MODEL_ID || ",
-    "new": "",
+    "old": "          if (model.modelIdNum === WINDMILL_MODEL_ID || model.xRotation || model.zRotation) continue;",
+    "new": "          if (model.xRotation || model.zRotation) continue;",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]
