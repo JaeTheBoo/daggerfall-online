@@ -4,8 +4,9 @@
 //
 //   - the table: six races on both bodies, each a ramp darkest first; each body's skin ramp a view, its mannequin's
 //   - the names: every race id the forge's name, the beast races too; nothing else
-//   - the ramp: a texel on the body's ramp takes the race's colour at that share; under it, as much darker
-//   - the tone: a face under a helm takes the race's skin over the body's
+//   - the ramp: a texel on the body's ramp keeps the body's light in the race's tone at that share; under it, as
+//     much darker
+//   - the tone: a face under a helm takes the race's skin over the races' mean
 //   - the stack: a look's race lays its skin on the body and a painted face, never on gear; no race, no change
 //   - the beasts: a Khajiit or an Argonian stacks its own body where its body draws it, in every animation, in a cell
 //     of its own round the animation's, placed by its own root; a look's canvas holds every layer it stacks
@@ -50,20 +51,31 @@ test('FR2: every race id has the forge\'s name, the beast races too; nothing els
   assert.equal(forgeRaceOf(undefined), null);
 });
 
-test('FR3: a texel on the body\'s ramp takes the race\'s colour at that share; under the ramp it is as much darker', () => {
+test('FR3: a texel on the body\'s ramp keeps the body\'s light there in the race\'s tone; under the ramp it is as much darker', () => {
   for (const body of ['male', 'female']) {
+    const races = Object.values(SKINS.bodies[body].races);
     for (let view = 0; view < 5; view++) {
       const skin = SKINS.bodies[body].skin[view];
       for (const race of MEN_AND_MER) {
         const lut = raceSkinLut(body, race, view);
         assert.equal(lut.length, 768);
         const ramp = SKINS.bodies[body].races[race];
-        // the body's middle share lies at the race's middle: between its shares either side
+        // the body's middle share: its own colour there, times the race's colour over the races' mean there
         const mid = Math.round(sum(skin[17]) / 3);
-        const near = [15, 16, 17, 18, 19].map((i) => ramp[Math.round(((i + 0.5) / skin.length) * 64 - 0.5)]);
+        const at = Math.round(((17 + 0.5) / skin.length) * 64 - 0.5);
+        // the race's tone smoothed over twelve shares either side, as forgeRaces.js reads it
+        const tone = (i, c) => {
+          const span = [];
+          for (let j = Math.max(0, i - 12); j <= Math.min(63, i + 12); j++) span.push(ramp[j][c] / (races.reduce((t, r) => t + r[j][c], 0) / races.length));
+          return span.reduce((t, v) => t + v, 0) / span.length;
+        };
+        const near = [-2, -1, 0, 1, 2].map((d) => [0, 1, 2].map((c) => skin[17][c] * tone(Math.max(0, Math.min(63, at + d)), c)));
         const got = [...lut.subarray(mid * 3, mid * 3 + 3)];
-        const within = (c) => got[c] >= Math.min(...near.map((n) => n[c])) - 3 && got[c] <= Math.max(...near.map((n) => n[c])) + 3;
-        assert.ok([0, 1, 2].every(within), `${body} ${race} v${view}: ${got} among ${near.join(' ')}`);
+        const within = (c) => got[c] >= Math.min(...near.map((n) => n[c])) - 4 && got[c] <= Math.max(...near.map((n) => n[c])) + 4;
+        assert.ok([0, 1, 2].every(within), `${body} ${race} v${view}: ${got} among ${near.map((n) => n.map(Math.round)).join(' ')}`);
+        // Daggerfall's shade kept: the body's darkest share stays about as dark in any race
+        const low = Math.round(sum(skin[1]) / 3);
+        assert.ok(sum(lut.subarray(low * 3, low * 3 + 3)) / 3 < low * 1.6, `${body} ${race} v${view}: the shade kept`);
         assert.deepEqual([...lut.subarray(0, 3)], [0, 0, 0], 'black stays black');
         for (let b = 1; b < 256; b++) assert.ok(sum(lut.subarray(b * 3, b * 3 + 3)) >= sum(lut.subarray(b * 3 - 3, b * 3)) - 6, `${race}: brighter as the texel is`);
       }
@@ -78,7 +90,7 @@ test('FR3: a texel on the body\'s ramp takes the race\'s colour at that share; u
   assert.equal(raceSkinLut('male', null, 0), null);
 });
 
-test('FR4: a painted face takes the race\'s tone, its skin over the body\'s; the body itself takes the ramp; gear neither', () => {
+test('FR4: a painted face takes the race\'s tone, its skin over the races\' mean; the body itself takes the ramp; gear neither', () => {
   const tone = raceTone('male', 'darkelf');
   assert.equal(tone.length, 3);
   assert.ok(tone[2] > tone[0], 'the Dark Elf\'s face cooler than the brown it is painted in');

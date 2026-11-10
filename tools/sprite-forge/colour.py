@@ -50,6 +50,50 @@ AGREES = {k: v for k, v in fit.CLASS.items() if v in (2, 3, 4)}
 # never tinted: the silver and the blades flash white toward the light and darken away from it, and their few pixels
 # overlap the reference's darker parts wherever the outlines differ; their grade alone carries them
 UNTINTED = ('silver', 'blade', 'steel')
+# a reference texel this dark (its brightest channel) is shadow: Daggerfall draws a form's shade in the palette's dark
+# ramps, which its colour class cannot tell apart, so it is counted with the lit class nearest it
+SHADOW_MAX = 75
+# a half-lit texel of a class's own hue beside it (within NEAR texels) is that class's too: the skin's brown shade, a
+# robe's dim teal, which miss the class's tests by a few steps of red or green. Bright texels are never taken: a
+# brass trim beside the skin is warm too
+HALF_MAX, NEAR = 130, 3
+HUES = {2: (10, 45), 3: (160, 200), 4: (80, 160)}   # skin, teal and green, in degrees
+
+
+def hue_of(rgb):
+    """Each texel's hue in degrees and its saturation (0-1)."""
+    c = rgb.astype(np.float64)
+    hi, lo = c.max(axis=2), c.min(axis=2)
+    span = np.maximum(hi - lo, 1e-9)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    h = np.where(hi == r, ((g - b) / span) % 6, np.where(hi == g, (b - r) / span + 2, (r - g) / span + 4)) * 60
+    return h, np.where(hi > 0, (hi - lo) / np.maximum(hi, 1e-9), 0)
+
+
+def with_shadows(ref):
+    """The reference with its shade counted in each class: a dark texel of no class of its own (1) takes the class of
+    the lit texel nearest it, and a half-lit one of a class's hue beside that class takes it. The skin's shade is skin,
+    a robe's fold is the robe's, so a material's grade reaches Daggerfall's darks."""
+    from scipy import ndimage
+    for rec in ref['records']:
+        cw, ch = rec['canvas']
+        for f, fr in enumerate(rec['frames']):
+            cls = np.array([int(c) for c in fr]).reshape(ch, cw)
+            rgb = np.frombuffer(bytes.fromhex(rec['rgb'][f]), dtype=np.uint8).reshape(ch, cw, 3)
+            bright = rgb.max(axis=2)
+            hue, sat = hue_of(rgb)
+            half = (cls == 1) & (bright >= SHADOW_MAX) & (bright < HALF_MAX) & (sat >= 0.2)
+            out = cls.copy()
+            for c, (lo, hi) in HUES.items():
+                near = ndimage.binary_dilation(cls == c, iterations=NEAR)
+                out[half & near & (hue >= lo) & (hue <= hi)] = c
+            dark = (cls == 1) & (bright < SHADOW_MAX)
+            lit = (out > 0) & ~dark
+            if dark.any() and lit.any():
+                _, (iy, ix) = ndimage.distance_transform_edt(~lit, return_indices=True)
+                out = np.where(dark, out[iy, ix], out)
+            rec['frames'][f] = ''.join(map(str, out.ravel()))
+    return ref
 
 
 GRADE_AT = (1, 10, 25, 50, 75, 90, 99)   # the shares of a material's pixels its grade maps
@@ -170,7 +214,7 @@ def main():
     ap.add_argument('--report', action='store_true', help='print each material\'s shading against the reference')
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
     spec = json.load(open(args.spec))
-    ref = json.load(open(args.ref))
+    ref = with_shadows(json.load(open(args.ref)))
     tint_path = args.spec.replace('.json', '-colour.json')
     poses.load_fit(args.spec.replace('.json', '-fit.json'))
     poses.load_spec(spec)
@@ -236,15 +280,13 @@ def main():
     # the grade. Skin, boots and cloth have a class of their own in the reference: each channel of their own pixels is
     # mapped onto the reference's class pixels', share for share, no lining-up needed. Where two materials shown share
     # a class (the guard's brown boots read as skin), each maps its channels onto the reference's pixels under it. The
-    # other materials map their brightness onto the reference's under them; the silver and the blade keep their render.
+    # other materials map their brightness onto the reference's under them, the silver and the blade as well.
     ids, ours, theirs = gather(fighter, cloud, frames, spec, ref, names, tmp)
     own = own_pixels(fighter, cloud, frames, spec, names, tmp)
     shown = [n for n in names if n in AGREES and own.get(n) is not None and len(own[n]) >= 40]
     shared = {AGREES[n] for n in shown if sum(AGREES[o] == AGREES[n] for o in shown) > 1}
     grade = {}
-    for k, n in enumerate(names):
-        if n in UNTINTED:
-            continue
+    for k, n in enumerate(names):   # the silver and the blades too: ungraded, their highlights run white
         if n in AGREES and AGREES[n] in shared:
             m = ids == k + 1
             if m.sum() < 40:
