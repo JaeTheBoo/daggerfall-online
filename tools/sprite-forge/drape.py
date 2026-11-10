@@ -45,15 +45,19 @@ def blur(a, passes, axis=0, mode='edge'):
     return a
 
 
-def clearance(hull, reach=3, across='edge'):
+def clearance(hull, reach=3, across='edge', down=None):
     """The least a drape lies out from its middle, rows by columns, to clear what it covers: `hull` widened `reach`
-    rows and columns round and smoothed within that widening, so it spans a body's hollows and bumps as cloth does
-    and never dips below any point it widened over. `across` is how its columns end ('wrap' round a closed drape)."""
+    columns round and `down` rows (`reach` unless given) and smoothed within that widening, so it spans a body's
+    hollows and bumps as cloth does and never dips below any point it widened over. `across` is how its columns end
+    ('wrap' round a closed drape)."""
+    down = reach if down is None else down
     c = np.array(hull, float)
-    for _ in range(reach):
-        c = np.maximum.reduce([_shift(c, 1, 0, 'edge'), c, _shift(c, -1, 0, 'edge')])
-        c = np.maximum.reduce([_shift(c, 1, 1, across), c, _shift(c, -1, 1, across)])
-    return blur(blur(c, reach, 0), reach, 1, across)
+    for k in range(max(reach, down)):
+        if k < down:
+            c = np.maximum.reduce([_shift(c, 1, 0, 'edge'), c, _shift(c, -1, 0, 'edge')])
+        if k < reach:
+            c = np.maximum.reduce([_shift(c, 1, 1, across), c, _shift(c, -1, 1, across)])
+    return blur(blur(c, down, 0), reach, 1, across)
 
 
 def hull_reach(pts2, centre, th):
@@ -100,30 +104,34 @@ class Drape:
     it, `span` the directions it covers (radians round from the body's right through its back; a full turn closes it),
     `make(W, fighter)` its outer surface this frame (rows, cols, 3) and the way out at each point."""
 
-    def __init__(self, name, mats, rows, cols, closed, thick=0.003, slots=(0, 5), border=(0, 0, 0)):
-        """`border` (top rows, foot rows, edge columns) drawn in the hem's cloth (slot 1): a cloak's turned edges."""
+    def __init__(self, name, mats, rows, cols, closed, thick=0.003, slots=(0, 5), border=(0, 0, 0), gaps=()):
+        """`border` (top rows, foot rows, edge columns) drawn in the hem's cloth (slot 1): a cloak's turned edges.
+        `gaps`: the columns the cloth leaves open after them, between a loincloth's panels."""
         import bpy
         self.name, self.rows, self.cols, self.closed, self.thick = name, rows, cols, closed, thick
         top_b, foot_b, edge_b = border
         banded = lambda r, k: r < top_b or r >= rows - 1 - foot_b or (not closed and (k < edge_b or k >= cols - 1 - edge_b))   # noqa: E731
         n = rows * cols
-        cw = cols if closed else cols - 1
+        cw = [k for k in range(cols if closed else cols - 1) if k not in gaps]
         at = lambda r, k: r * cols + (k % cols)   # noqa: E731
         faces, mat = [], []
         for r in range(rows - 1):
-            for k in range(cw):
+            for k in cw:
                 a, b, c, d = at(r, k), at(r, k + 1), at(r + 1, k + 1), at(r + 1, k)
                 faces.append((a, d, c, b)); mat.append(1 if banded(r, k) else slots[0])   # the cloth, outside
                 faces.append((a + n, b + n, c + n, d + n)); mat.append(slots[1])   # its lining
         for r in (0, rows - 1):
-            for k in range(cw):
+            for k in cw:
                 a, b = at(r, k), at(r, k + 1)
                 faces.append((a, b, b + n, a + n) if r == 0 else (a, a + n, b + n, b)); mat.append(slots[0])
-        if not closed:
-            for k in (0, cols - 1):
+        if not closed:   # each edge closed where the cloth starts or ends round: its two ends, either side of a gap
+            on = set(cw)
+            edges = [(k, True) for k in range(cols) if k in on and k - 1 not in on]
+            edges += [(k, False) for k in range(cols) if k - 1 in on and k not in on]
+            for k, left in edges:
                 for r in range(rows - 1):
                     a, b = at(r, k), at(r + 1, k)
-                    faces.append((a, a + n, b + n, b) if k == 0 else (a, b, b + n, a + n)); mat.append(slots[0])
+                    faces.append((a, a + n, b + n, b) if left else (a, b, b + n, a + n)); mat.append(slots[0])
         self.faces = faces
         me = bpy.data.meshes.new(name)
         me.from_pydata(np.zeros((2 * n, 3)).tolist(), [], faces)
@@ -162,7 +170,7 @@ class Drape:
         return self.verts, np.array(t), np.array(s)
 
 
-ARM = (1, 2)   # anatomy.PIECES' arms
+ARM, LEG = (1, 2), (3, 4)   # anatomy.PIECES' arms and legs
 FEET_Z = 0.22   # at rest, the top of a shoe: only a skirt's stations below it hang clear of the feet
 
 
@@ -189,11 +197,11 @@ def arm_points(fighter, side, names=None, rigid=()):
     return np.concatenate(pts) if pts else np.zeros((0, 3))
 
 
-def posed_points(fighter, names=None, rigid=(), feet=True, below=None):
+def posed_points(fighter, names=None, rigid=(), feet=True, below=None, legs=True):
     """The posed points a skirt hangs over: the body's skins (those named, or every one) without the arms (the hands
     swing outside it) and the rigid parts whose names start with `rigid`, all in the world as they stand. `below`:
     only what lies below that height at rest (a skirt hangs over the hips and the legs, never over a torso leaning
-    out over it)."""
+    out over it). Without `legs`, the hips alone: what a waistband closes round."""
     from body import coords
     pts = []
     for sk in fighter.skins:
@@ -204,6 +212,8 @@ def posed_points(fighter, names=None, rigid=(), feet=True, below=None):
             keep = ~(sk.alpha[:, list(ARM)].sum(axis=1) > 0.5)
             if not feet:
                 keep &= ~(sk.alpha[:, [6, 7]].sum(axis=1) > 0.5)
+            if not legs:
+                keep &= ~(sk.alpha[:, list(LEG)].sum(axis=1) > 0.5)
             if below is not None:
                 keep &= sk.rest[:, 2] < below
             co = co[keep]
@@ -229,6 +239,11 @@ def _folds(th, count, phase, depth, seed=0.0):
     return depth * (0.5 + 0.5 * np.tanh(1.6 * w))
 
 
+# how far below what it lies on a skirt may hang free of it, as from a knee in a stride: under a leg thrown up into
+# the air the cloth is spent there, and runs from that foot to the next as Daggerfall's robes do, never a curtain
+HANG = 0.04
+
+
 class Skirt(Drape):
     """A skirt round the legs: from `top` (a height at rest on the hips or the waist) down to `hem` (a height at rest),
     laid round the hull of the legs and the hips (and whatever `over` names) at each station, eased by `ease` at its top
@@ -242,13 +257,17 @@ class Skirt(Drape):
         self.top, self.hem, self.ease, self.flare, self.cinch, self.fall = top, hem, ease, flare, cinch, fall
         self.fold_n, self.fold_depth, self.over, self.rigid = folds, fold_depth, over, rigid
         self.panels = panels   # [(from, to)] radians round from the front, the parts of the round the cloth covers
+        gaps = ()
         if panels:
             lo = min(a for a, _ in panels)
             hi = max(b for _, b in panels)
             self.th = np.linspace(lo, hi, cols)
+            # laid round from the first panel to the last, the cloth between them left out
+            mid = (self.th[:-1] + self.th[1:]) / 2
+            gaps = tuple(k for k, m in enumerate(mid) if not any(a <= m <= b for a, b in panels))
         else:
             self.th = np.linspace(0, TAU, cols, endpoint=False)
-        super().__init__(name, mats, rows, cols, panels is None, thick)
+        super().__init__(name, mats, rows, cols, panels is None, thick, gaps=gaps)
 
     def update(self, W, fighter):
         F = Frame(W)
@@ -270,6 +289,10 @@ class Skirt(Drape):
         D = (self.top - self.hem) * T
         ankle = (self.top - D) < FEET_Z
         SL = [(f2 if a else q2)[np.abs((fh if a else h) + d) < 0.02 + 0.01 * t] for t, d, a in zip(T, D, ankle)]
+        # its waistband closes round the hips alone: a thigh thrown up to the waist lifts the cloth below the band
+        w2, wh = F.to2(posed_points(fighter, self.over, self.rigid, feet=False, below=below, legs=False), top)
+        band = w2[np.abs(wh) < 0.02]
+        SL[0] = band if len(band) >= 3 else SL[0]
         # the middle it is laid round: each slice's, smoothed down it, so it wanders less than the legs under it and
         # never jumps from one station to the next
         C = np.zeros((rows, 2))
@@ -289,20 +312,27 @@ class Skirt(Drape):
         # its waist hugs the waist: the top rows are neither widened nor smoothed toward the hips below them
         w = np.clip(T / 0.3, 0.0, 1.0)[:, None]
         w = w * w * (3 - 2 * w)
-        clear = clearance(HULL, 2, across)
+        clear = clearance(HULL, 2, across, 1)   # a row down: over a leg thrown out it never swells past it
         clear = HULL + (clear - HULL) * w
         R = np.maximum(R, clear)
         R = np.maximum(R + (blur(R, 3, 0, 'hold') - R) * w, clear)
         R = np.maximum(blur(R, 3, 1, across), clear)
         CAP = self._arms(fighter, F, top, T, D, C, th, clear)
         R = np.minimum(R, CAP)
+        # its folds: soft, broad and uneven, deepening toward the hem, never sharp enough to star it
+        FR = np.array([np.minimum(r * (1 + self.fold_depth * 0.85 * t ** 1.2 * ripple(
+            th + 0.25 * np.sin(th * 3 + t * 2), self.fold_n, self.top * 11 + self.hem * 5) * (0.3 + 0.7 * F.stand)), cap)
+            for t, r, cap in zip(T, R, CAP)])
+        # each column ends HANG below the last station it lies on what it covers: there the stations close up
+        lies = R <= clear + self.flare * T[:, None] ** 1.4 + 0.01
+        last = rows - 1 - np.argmax(lies[::-1], axis=0)
+        reach = blur(np.minimum(D[-1], D[last] + HANG), 3, 0, across)
+        DD = T[:, None] * reach[None, :]   # each station's drop, by column
+        FR = np.array([np.interp(DD[:, k], D, FR[:, k]) for k in range(cols)]).T
+        CC = np.stack([np.interp(DD, D, C[:, j]) for j in range(2)], axis=-1)
         for i in range(rows):
-            t, d, c, r = T[i], D[i], C[i], R[i]
-            # its folds: soft, broad and uneven, deepening toward the hem, never sharp enough to star it
-            w = ripple(th + 0.25 * np.sin(th * 3 + t * 2), self.fold_n, self.top * 11 + self.hem * 5)
-            fr = np.minimum(r * (1 + self.fold_depth * 0.85 * t ** 1.2 * w * (0.3 + 0.7 * F.stand)), CAP[i])
-            p2 = c + np.stack([np.cos(th), np.sin(th)], axis=1) * fr[:, None]
-            grid[i] = top + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - F.up * d
+            p2 = CC[i] + np.stack([np.cos(th), np.sin(th)], axis=1) * FR[i][:, None]
+            grid[i] = top + np.outer(p2[:, 0], F.x) + np.outer(p2[:, 1], F.y) - np.outer(DD[i], F.up)
             if F.stand < 0.5:   # lying: the cloth under the legs lies on the ground, never through it
                 grid[i, :, 2] = np.maximum(grid[i, :, 2], 0.004)
             outv[i] = np.outer(np.cos(th), F.x) + np.outer(np.sin(th), F.y)
