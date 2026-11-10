@@ -39,13 +39,14 @@ S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN, S_SH
 # the keel down their middle, their gap off the body and thickness, how many lames, their rolled edges, and what it
 # lays on - straps, fur, a gorget, a boss, ribs, spikes, glowing seams, a plackart, a mail skirt, big studs, broad
 # strips, leather strips; what it wears under (mail, or a padded cloth of a colour); its sabatons' toes; its helm;
-# its pauldrons. The padding's and the panels' cloth is in the greens, teals and browns Daggerfall dresses them in
+# its pauldrons. The padding's and the panels' cloth is in the greens, teals and browns Daggerfall dresses them in;
+# the mail's padding is grey, as the mail itself reads
 STYLE = {
     'Leather': {'kind': 'leather', 'under': ('cloth', (58, 44, 30)), 'gap': 0.008, 'thick': 0.005, 'lames': 1,
                 'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'helm': 'cap', 'fleece': True,
                 'toe': 'round',
                 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
-    'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
+    'Chain': {'kind': 'chain', 'under': ('cloth', (64, 64, 67)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
               'edge': 0.0, 'helm': 'coif', 'fleece': True, 'toe': 'round',
               'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
     'Iron': {'under': 'mail', 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.0, 'plain': True, 'muscle': 1.0,

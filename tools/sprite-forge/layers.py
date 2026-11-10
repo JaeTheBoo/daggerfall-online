@@ -149,7 +149,8 @@ WORK = (360, 240)   # the work frame: room for a body fallen its length and a we
 # rows under the ground in the work frame, by animation: a weapon a fallen body drops lies nearer the eye than the body
 # and lower on the screen, seen from behind most of all
 BELOW = {'death': 60, 'fallen': 60}
-RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
+RAW = {'cloth': False, 'all': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), or
+# every layer ungraded (--raw), to measure a grade against
 # a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
 # view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
 KEYED = {('female', 'walk')}
@@ -692,7 +693,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     px, py, depth = fit.project(v, layer.cloud.scale)
     ids, zs = fit.rasterize(px, py, depth, t, c, stage.WORK_W, stage.WORK_H, with_depth=True)
     part = fit.rasterize(px, py, depth, t, pc, stage.WORK_W, stage.WORK_H)   # the part of the body each pixel shows
-    if forge.GRADE:
+    if forge.GRADE and not RAW['all']:
         work = forge.grade_frame(work, ids, names, view)
     if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
         dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
@@ -838,9 +839,12 @@ def main():
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
     ap.add_argument('--views', default='',
                     help='only these views (0 the front .. 4 the back); the others are kept from the strips as they stand')
+    ap.add_argument('--raw', action='store_true',
+                    help="every layer in its render's own light, ungraded, as skingrade.py measures the skin's grade")
     ap.add_argument('--ungraded', action='store_true',
                     help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
     args = ap.parse_args()
+    RAW['all'] = args.raw
     spec, per = load_body(args.body)
     PER.update(per)
     poses.CARRY[0] = True   # the forge's own carry in the walk and the idle (poses.py)

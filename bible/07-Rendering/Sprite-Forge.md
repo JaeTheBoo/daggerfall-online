@@ -208,11 +208,17 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   record's over the same pixels (`specs/488-colour.json`, `materials.py` `tint`). Then it grades: skin, boots and
   cloth have a colour class of their own in the record, so each channel of their own pixels is mapped onto the
   class's, share for share. Where two materials share a class (the guard's brown boots read as skin), each maps onto
-  the record's pixels under it. The other materials map their brightness onto the record's under them. The silver and
-  the blades keep their render: they flash toward the light, and their few pixels sit over the record's darker parts
-  wherever the outlines differ. The renderer applies the grade (`forge.py` `grade_frame`) through the fitter's exact
-  material map (`specs/488-grade.json`). `--light` can fit the lights too (`stage.py` `LIGHT`); the forge keeps its
-  default lights.
+  the record's pixels under it. The other materials, the silver and the blades too, map their brightness onto the
+  record's under them. The renderer applies the grade (`forge.py` `grade_frame`) through the fitter's exact material
+  map (`specs/488-grade.json`). `--light` can fit the lights too (`stage.py` `LIGHT`); the forge keeps its default
+  lights.
+- **Daggerfall's shade.** Daggerfall draws a form's shade in the palette's dark ramps and in browns and dim teals that
+  miss a colour class's tests (`colour.py` `with_shadows`). So a dark texel (no channel over `SHADOW_MAX`) takes the
+  class of the lit texel nearest it. A half-lit texel (under `HALF_MAX`) of a class's hue within `NEAR` texels of it
+  takes that class. The skin's shade is skin and a fold is its cloth's, so each grade reaches Daggerfall's darks.
+- **The bare skin's grade.** `tools/sprite-forge/skingrade.py` lays the bare body's skin, rendered ungraded
+  (`layers.py --raw`), onto the bare archers' (482, 481), shade included, a view at a time. Its brightness at each of
+  34 shares takes the archer's colour at that share (`specs/mannequin-<body>.json` `skin@<view>`).
 - **The stage.** `tools/sprite-forge/stage.py` uses an orthographic camera at 62 pixels a metre, looking 8 degrees
   down. The lights ride the camera, so every view is lit as Daggerfall's figures are: from the front and a little
   above. Measured on their skin, each form is brightest in its middle and as bright on its left as on its right.
@@ -749,7 +755,7 @@ their plates, and so do ten of the sets:
 | Set | Arms | Hips and thighs | Padding |
 | --- | --- | --- | --- |
 | Leather | bare | no tassets; a knee guard and shin | brown, arms bare |
-| Chain | mail to above the elbow | mail from just above the knee | teal, arms bare |
+| Chain | mail to above the elbow | mail from just above the knee | grey, arms bare |
 | Iron | full plate | mail thighs, no tassets or cuisses | mail |
 | Steel | full plate | mail thighs, no tassets or cuisses | mail |
 | Silver | bare, bracers | mail thighs; hers plated in front, a plate over her seat | mail, arms bare |
@@ -833,9 +839,11 @@ hip show from ahead.
 
 The bare body is rendered once. A look's `race` lays that race's skin on it as each frame is composed
 (`src/systems/studioArt/forgeRaces.js`). Every skin texel lies on the body's skin ramp, a ramp a view (the
-mannequin's grade). So a texel's brightness gives its share of the ramp, and the race takes its own colour at that
-share. Under the ramp's floor it is as much darker, so a shadow stays a shadow. A face painted under a helm or a
-hood takes the race's tone: its skin's mean over the body's, channel by channel. Gear keeps its colours.
+mannequin's grade). So a texel's brightness gives its share of the ramp. The race keeps the body's light there,
+Daggerfall's shade and all, and takes its own tone: its colour over the races' mean at that share, smoothed over
+twelve shares either side (`raceTones`). The paper-doll bodies are lit as no sprite is, so only their tone is read.
+Under the ramp's floor a texel is as much darker, so a shadow stays a shadow. A face painted under a helm or a hood
+takes the race's tone as a whole: its skin's mean over the races' mean. Gear keeps its colours.
 
 Each race's skin is read off Daggerfall's own paper-doll body, `BODY<gender><race>I0.IMG`
 (`tools/sprite-forge/raceskins.mjs`, `forgeRaceSkins.json`). Its texels are sorted by brightness and taken at 64
@@ -997,6 +1005,9 @@ python -I tools/sprite-forge/fit.py --spec tools/sprite-forge/specs/488.json --r
 python -I tools/sprite-forge/fit.py --spec tools/sprite-forge/specs/488.json --ref /tmp/forge-ref-488.json \
   --restarts 2 --iters 600
 python -I tools/sprite-forge/colour.py --spec tools/sprite-forge/specs/488.json --ref /tmp/forge-ref-488.json
+python -I tools/sprite-forge/layers.py --body male --raw --out /tmp/raw --layers body \
+  --anims walk,idle,hurt,attack_sword,bow
+python -I tools/sprite-forge/skingrade.py --body male --raw /tmp/raw --ref /tmp/forge-ref-482.json
 python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --register /tmp/forge-ref-488.json --out /tmp/x
 python -I tools/sprite-forge/forge.py --spec tools/sprite-forge/specs/488.json --out /tmp/forge-488
 python -I tools/sprite-forge/layers.py --body male --out public/art/studio/forge/layers
