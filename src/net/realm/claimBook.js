@@ -34,7 +34,9 @@ export const ROOM_MOST = 1_000_000_000_000;
 export const CLAIM_KINDS = Object.freeze({
   // a source nobody named: small, and bounded by the hour alone
   misc: { cap: () => 50, life: null },
-  quest: { cap: () => 30_000, life: null },
+  // a quest's gold by the game's own formula; a script's own large purse is `questbig`, paid once a script
+  quest: { cap: () => 6_000, life: null },
+  questbig: { cap: () => 30_000, life: 0 },
   bounty: { cap: (lv) => 2_000 + 1_000 * lv, life: 86_400 },
   contract: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
   spoil: { cap: (lv) => 5_000 + 2_000 * lv, life: null },

@@ -9,7 +9,7 @@ import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
 import { addGoldPieces } from '../../src/systems/inventory.js';
-import { setGainHome, gainPending, toldWhile, TOLD } from '../../src/systems/gainGate.js';
+import { setGainHome, gainPending, toldWhile, questGold, TOLD } from '../../src/systems/gainGate.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
@@ -183,22 +183,32 @@ test('gain gate: a frame that never went is asked again by the same ids and paid
 
 test('gain gate: a named source is paid to its own cap, and a soft kind\'s gold stands until the save settles it', async () => {
   const { home, entity, checkpoint, settled } = await stood('on');
-  addGoldPieces(entity, 900, { kind: 'quest' });
+  addGoldPieces(entity, 900, questGold(900, { questName: 'M0B00Y00' }));
   await settled();
   assert.equal(entity.goldPieces, 1000, 'a quest\'s gold is paid whole');
+  // a script's own large purse is paid once for that script
+  assert.deepEqual(questGold(25_000, { questName: 'S0000008' }), { kind: 'questbig', key: 'S0000008' });
+  addGoldPieces(entity, 25_000, questGold(25_000, { questName: 'S0000008' }));
+  await settled();
+  assert.equal(entity.goldPieces, 26_000);
+  addGoldPieces(entity, 25_000, questGold(25_000, { questName: 'S0000008' }));
+  assert.equal(entity.goldPieces, 51_000, 'shown');
+  await settled();
+  assert.equal(entity.goldPieces, 26_000, 'and taken off: that script paid already');
+  assert.deepEqual(home.held.flags, { paid: 1 });
   // a pile taken: within the cap the home gives the purse room, and the save keeps it
-  addGoldPieces(entity, 2500, { kind: 'take' });
+  addGoldPieces(entity, 2500, 'take');
   await settled();
-  assert.equal(entity.goldPieces, 3500);
-  assert.equal((await checkpoint()).goldPieces, 3500);
-  assert.equal(home.held.flags ?? null, null);
+  assert.equal(entity.goldPieces, 28_500);
+  assert.equal((await checkpoint()).goldPieces, 28_500);
+  assert.deepEqual(home.held.flags, { paid: 1 }, 'no rule spoke of the pile');
   // past the cap the gold still shows, and the save cuts what no room covers
-  addGoldPieces(entity, 9000, { kind: 'take' });
+  addGoldPieces(entity, 9000, 'take');
   await settled();
-  assert.equal(entity.goldPieces, 12500, 'shown until the save');
-  assert.equal((await checkpoint()).goldPieces, 3500 + 3000, 'the cap at level 1 is 3000');
-  assert.equal(entity.goldPieces, 6500);
-  assert.deepEqual(home.held.flags, { cap: 1, purse: 1 });
+  assert.equal(entity.goldPieces, 37_500, 'shown until the save');
+  assert.equal((await checkpoint()).goldPieces, 28_500 + 3000, 'the cap at level 1 is 3000');
+  assert.equal(entity.goldPieces, 31_500);
+  assert.deepEqual(home.held.flags, { paid: 1, cap: 1, purse: 1 });
 });
 
 test('gain gate: with the door off the gold stands as written; under log every claim is paid whole', async () => {

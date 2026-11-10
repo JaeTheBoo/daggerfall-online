@@ -438,6 +438,7 @@ export function payUndoable(player, amount, account = null) {
 export function addGold(player, amount, source = null) {
   addGoldPieces(player, amount, source);
 }
+export { questGold } from './gainGate.js';
 
 /** SurrenderToCityGuards. setHealth1 is the host's vitals write. Returns true when the arrest goes to court.
  *

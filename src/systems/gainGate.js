@@ -10,6 +10,13 @@ export const GAIN_RETRY_MS = 2_000;
 export const GAIN_RETRY_MAX_MS = 30_000;
 /** A source the server already paid or moved: written to the purse, never claimed. */
 export const TOLD = Object.freeze({ kind: 'told' });
+/**
+ * A quest's gold as its source: the formula's kind, or, for a purse past that kind's cap, the kind that pays once
+ * for each script. @param {number} amount @param {any} quest
+ */
+export const questGold = (amount, quest) =>
+  amount > CLAIM_KINDS.quest.cap(1, null) && quest?.questName ? { kind: 'questbig', key: String(quest.questName) } : 'quest';
+
 /** The home's refusals of a whole frame that no later try clears: the gold stands as the page wrote it. */
 const FINAL = ['off', 'shape', 'hello'];
 

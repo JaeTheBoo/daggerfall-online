@@ -288,7 +288,7 @@ export function createQuestlines({ machine, questLists = null, ctx = {}, service
       if (Number.isSafeInteger(outcome.legal) && outcome.legal !== 0) ctx.changeLegalRep?.(outcome.legal);
       const owed = goldStillOwed(paidGold, outcome); // REWARD-3
       if (owed > 0) {
-        quest.hooks?.addGold?.(owed);
+        quest.hooks?.addGold?.(owed, quest);
         quest.hooks?.addHUDText?.(
           t('ql.reward.goldSettled', 'You receive {gold} more gold pieces for how it ended.', { gold: owed }),
         );
