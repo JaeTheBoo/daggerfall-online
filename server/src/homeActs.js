@@ -97,12 +97,10 @@ export async function seededArgs(env, id, k, a, ts) {
 }
 
 /**
- * Act `k`'s arguments as the judge reads them: the page's own, with the home's word in place of the page's where only
- * the home may speak. A raise carries the uses the held clock refused (`o`, heldClock.js), and a session the level of
- * the mentor the relay vouched for (`u`) and its seed (seededArgs). A borrow carries the held minutes (`m`) and the
- * sky's (`c`) its due date is counted from, and a room the held minutes its end is counted from (`h`). An act with a place
- * carries the seat the home read it from (`at`, homeSeats.js seatFor). A service's seed counts its kept asks in the
- * book (`book`, the save's `rewardBook`), so each paid ask rolls anew and an unpaid one rolls nothing new.
+ * Act `k`'s arguments as the judge reads them: the page's, with the home's word where only the home may speak. A raise
+ * carries the uses the held clock refused (`o`), a session its mentor's level (`u`) and seed, a borrow the held minutes
+ * (`m`) and sky (`c`), a room the held minutes (`h`), a placed act its seat (`at`), a journey the hub's free ride (`rp`).
+ * A service's seed counts its kept asks in the save's `rewardBook`, so each paid ask rolls anew.
  * @param {any} env @param {string} id @param {string} k @param {any} a
  * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean }} home
  */

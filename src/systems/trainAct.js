@@ -26,10 +26,8 @@ export const trainHeldShut = () => actThroughHome() && heldWaitMs('train') > 0;
 
 /**
  * Hall `g`'s session of skill `k` asked of the home: the boxes the window shows now, and `answer(boxes)` with the
- * realm's own once it comes (false when the window has gone). `rows(id)` reads a record's rows, `apply(result, cost)`
- * is the host's session: the fatigue and the clock, with no tally and no gold, since the uses come in the answer and
- * the home's change paid. `f` is the hall's band, `x` true for an intensive session, whose own lines (`intense`)
- * stand before the record's.
+ * realm's own once it comes (false when the window has gone). `rows(id)` reads a record's rows; `apply(result, cost)`
+ * is the host's fatigue and clock (no tally, no gold). `f` is the hall's band; `x` an intensive one, `intense` its lines.
  * @param {any} entity
  * @param {{ g: string, k: number, minutes: number, f?: number, x?: boolean, intense?: any[] | null, rows: (id: number) => any[],
  *   apply: ((result: any, cost: number) => void) | null | undefined, answer: (boxes: any[]) => boolean }} o
