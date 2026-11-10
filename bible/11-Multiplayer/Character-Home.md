@@ -99,9 +99,11 @@ frame may be twice a part and a little more (`HOME_FRAME_MAX`), since a save's q
 vault could not check out yet, or one that met another join, is closed 1013 to try again.
 
 **The home's law.** A hello names the page's law (`hv`). A page older than the home's reads gold its own way, so the
-home closes its hello with `reload` and checks nothing out for it. The page reloads to the new build.
+home closes its hello with `reload` and checks nothing out for it. The page reloads to the new build. The law is 2:
+a page from before it pays a session, a spell, a service, a journey and a station's fee itself.
 
-**Where the character sits.** The relay tells the home each place room the character sits in or leaves, and each fall
+**Where the character sits.** The relay tells the home each place room the character sits in or leaves, its world
+cell outdoors (the newest one, at most once each 2 seconds a socket), and each fall
 the Wild signs, over an internal ask with the vault's key (`server/src/homeSeats.js`). The home keeps the 8 newest
 rooms in the owned copy, for the acts with a place, and files a fall's gold with the vault.
 

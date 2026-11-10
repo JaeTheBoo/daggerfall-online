@@ -126,8 +126,9 @@ as a `sneak` frame (`Server-Combat.md`). The climb is not served, so its claims 
 
 **The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
 on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
-rules, and it never spends a level. `train { g, k }` asks hall `g` for skill `k`. It is refused for a skill the hall
-does not teach, a guild's hall for a stranger, a skill past training's cap, and within twelve hours. `lesson { k }` is
+rules, and it never spends a level. `train { g, k, f, x }` asks hall `g` for skill `k` at band `f`. It is refused for a skill the
+hall does not teach, a guild's hall for a stranger, a skill past training's cap, within twelve hours, and in a
+building that is not the hall's (A paid session). `lesson { k }` is
 a quest's lesson: a session's uses with no hall and no cap. Each waits for the page's checkpoint to land (`landed`),
 and the page writes the answer before it shows anything (`SET_FIRST`).
 
@@ -138,6 +139,13 @@ gate that is shut answers `soon`, with the waits. A session's and a lesson's rol
 act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
 page sends. So waiting, moving a clock or practising rolls nothing again.
 
+**A paid session** is a money act. The judge prices it as the hall's window does: DFU's 100 a level for a member and
+400 for a stranger, times the chapter's band, or Refined Training's cost when the room's rules hold it. `x` asks the
+mod's intensive session: five times the cost and the level's due, offered only more than four points below the cap.
+It adds four points to the skill's permanent value. The seat must be an interior whose building is the hall's
+faction, or a temple for a divine. The band must be the chapter sheet's (`Chapters-Arc.md`). The gold comes from the
+save, coin first, as the home's change.
+
 **An owed raise.** A raise the held gate shuts keeps the uses each skill held then (`held.ro`). The next raise kept
 first runs a pass on those uses, or fewer where a skill holds fewer now, then its own pass on the uses since
 (`skillActs.js` `owedPass`). So a point a rest or a journey made is not lost to the wait. The home writes `ro` over
@@ -146,7 +154,8 @@ any the page sends (`homeActs.js` `actArgs`).
 **On the page.** A rest's end or a journey's arrival asks the raise (`src/systems/raiseAct.js`). The page shows what
 the answer moved in the pass's order: each raise, a milestone past 100 or a primary's mastery on 100, then the
 level-up. A refusal is silent, and an ask the realm did not keep is asked once more. A hall's window says it is asking
-the realm until the answer comes. On a yes the page pays and spends the fatigue and the three hours. A told wait
+the realm until the answer comes. On a yes the page spends the fatigue and the three hours, and an intensive session's four days more on its own
+clock. The gold it shows is the home's change. A told wait
 answers "too soon" before a price. A quest's lesson is owed in the save while the gate is shut, and asked once it
 opens (`src/systems/trainAct.js`).
 
@@ -197,12 +206,12 @@ numbers start again with it.
 | `skillSwap` | `out`, `inn`, two skill slots | `career`, both level-up sums and `swappedFrom` | `swapSkill` |
 | `levelUp` | `s`, eight attribute points from 0 to 5, and `to`, the level asked for | `level`, `maxHealth`, `stats` and the held sum | `levelUpAct` |
 | `oghma` | `s`, eight attribute points from 0 to 30 | `stats` and `oghmaRead` | `oghmaAct` |
-| `spellBuy` | `i`, a spell's index; `q`, the shop's quality; `f`, the hall's band | `spells` | `buySpell` |
-| `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `i`, the name and icon; `f` | `spells`, `lastMadeIndex` | `makeSpell` |
+| `spellBuy` | `s`, a spell's index; `q`, the shop's quality; `f`, the hall's band; `g`, the hall's key; `i` | `spells` | `buySpell` |
+| `spellMake` | `e`, one to three effects of 13 numbers; `r` and `l`, the range and element; `m` and `c`, the name and icon; `f`; `g`; `i` | `spells`, `lastMadeIndex` | `makeSpell` |
 | `spellEdit` | `x`, a book entry; `m`, a name, `i`, an icon, or `o`, the icon hidden (1) or shown (0) | `spells` | `editSpell` |
 | `curseSpells` | none | `spells` | `curseSpells` |
 | `raise` | `o`, the home's owed uses | the skills, their uses and progress, `lastSkillCheckTime` and the current level-up sum | `raiseRule` |
-| `train` | `g`, a hall's key; `k`, a skill's slot; `r`, the home's seed; `u`, the home's mentor level | `skillUses`, `timeOfLastSkillTraining` | `trainRule` |
+| `train` | `g`, a hall's key; `k`, a skill's slot; `f`, the hall's band; `x`, 1 for an intensive session; `r`, the home's seed; `u`, the home's mentor level; `i` | `skillUses`, `timeOfLastSkillTraining`, `skills` | `trainRule` |
 | `lesson` | `k`, a skill's slot; `r`, the home's seed; `u`, the home's mentor level | `skillUses` | `lessonRule` |
 
 **The home's door for acts** (`server/src/characterHome.js` `_do`, `server/src/homeActs.js`). It takes 30 acts a
@@ -282,7 +291,9 @@ spell until the player deletes one.
 **A sale** (`spellBuy`). The shop must offer the spell (`offeredSpell`): a SPELLS.STD or mod record the shops sell,
 online the ready-made Resurrection and Shared Cartography, or the character's own path's signature spell. The price is
 the shop's: the cast cost times four, halved in the Witches Festival, haggled, then banded by the hall's chapter. The
-band is a chapter's own price or 1. The character needs a spellbook in the pack and the price in gold.
+band is a chapter's own price or 1. The character needs a spellbook in the pack and the price in gold. Through a home the sale and the maker are money
+acts asked in a building. The hall the page names must be the building's faction, a shop's quality the building's,
+and the band the chapter sheet's.
 
 **A made spell** (`spellMake`). The act carries the maker's numbers as the page set them. Each is a whole number from
 1, where every spinner starts, to its spinner's most. One outside is refused, never moved (`withinSpinners`,
@@ -344,7 +355,7 @@ in the checkpoint's save, as the page will place it, so a change that crosses a 
 never taken twice. The home tells a change again until a checkpoint's `ca` says the page holds it.
 
 **Money acts** (`ACT_KINDS` `gold: true`): `specReset`, `skillSwap`, the six bank acts, the two ship acts, the two
-decor acts and the three paid services (Paid services). The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
+decor acts, `train`, `spellBuy`, `spellMake`, `journey`, the three paid services and the station's fee and refund. The page mints an id for each ask, `i`, 16 hex digits. The judge answers `own { c, p }`, the gold the act
 moved. The home places it as a numbered change, so the page's own run of the rule moves no gold that stands
 (`realmActs.js` `lined`). The home keeps the 32 newest answers by id (`held.ma`). An ask again with a kept id gets the
 kept answer, and the act runs once. A checkpoint that spent the coin while the judge ran leaves the save short: the
@@ -379,9 +390,15 @@ not lend now: from the accounts, then the purse, then its letters. A loan past i
 account, else defaulted. The boot's gold goes into the save the page is handed. Through a home the page's own boot
 runs neither the amnesty nor the fold (`src/scenes/world.js`), so it says no line a checkpoint would take back.
 
-**The ship** needs a seat in a town or a building. The relay tells each realm character's home where it sits
-(`server/src/homeSeats.js`): `seat { room, on }` for each place room it sits in or leaves, the 8 newest kept. With no
-seat told the home answers `again`, and in a dungeon `seat`. The page says "You must be there to do that."
+**Where an act is asked.** The relay tells each realm character's home where it sits (`server/src/homeSeats.js`):
+`seat { room, on }` for each place room it sits in or leaves, and outdoors for its world cell, `world:cx,cy`, past
+the Bay too. The home keeps the 8 newest. A cell is one seat: the newest cell told stands, a socket tells a new cell
+at most once each `SEAT_CELL_MS`, 2 seconds, and a leave unseats only the cell that socket told.
+
+**The seat an act needs.** Each act with a place names its seat (`actKinds.js` `SEAT_OF`): a ship and a station's fee a town, training, the spell acts, a donation
+and a room a building, a summoning a building or a dungeon, a journey any seat. With no seat told the home answers
+`again`, and with none of its kind `seat`. The page says "You must be there to do that." The home hands the judge
+the room it read as `at` and strikes the page's own. A seat left while the judge runs makes the act ask again.
 
 **A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
 world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and
@@ -439,7 +456,7 @@ or written. A checkpoint places the changes told after its `ca`, at most `TOLD_M
 for paper. A money act is one judge ask and one storage write of the save, as any act, plus one copy store; the vault
 commits it within seconds, one commit an act. A repeat by id reads the kept list, 32 entries. The boot's loan pass
 runs once a checkout on the judge's thread: a walk of 71 rows. A seat's tell is one internal ask a seat change, with
-one copy store. Nothing runs on the room tick.
+one copy store; a cell's comes at most once each 2 seconds a socket. Nothing runs on the room tick.
 
 ## Paid services
 
@@ -462,8 +479,8 @@ has a bound (`rewardBookOk`).
 **A summoning** reads the summoner from the seat. A temple or a Mages Guild of the summoner's faction calls the prince
 the player names. A coven calls its prince of the event day, drawn from a public seed of the character and the day
 (`covenDraw`), and keeps the draw. Glenmoril's witches call Hircine alone. Another prince is refused unpaid: "{prince}
-will not answer today." The price, the chance and Sheogorath's gatecrash are DFU's, read on the save's regard and on
-the shared map's weather at the seat and the event minute. A prince whose quest the page cannot make takes nothing.
+will not answer today." The price, the chance and Sheogorath's gatecrash are DFU's, read on the save's regard under a
+clear sky (Departures). A prince whose quest the page cannot make takes nothing.
 Any other answer is paid, counted and kept in the book.
 
 **A donation** takes `g` gold from the purse at a temple, and counts it. Its favour's roll is the seed's, 0 to 99
@@ -1038,7 +1055,14 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   boot keeps the first 1,024.
 - **A run stops on a climb.** A climb begun at a run counts the climb alone, where DFU tallies both: one body lane.
 - **A journey's swim** counts its real minutes, as its run does, not each game minute the journey passes.
-- **Training's price is the page's word** until gold moves to the server, so a session pays page gold.
+- **Intensive training is the room's.** Online the room's rules hold Refined Training's intensive session, so it is
+  offered as the hall's window offers it. Its four days pass on the page's own clock. The held clock counts one
+  session's three hours, so the twelve-hour gate opens as after any session.
+- **A temple trains for any divine.** A temple's building names a child faction of its divine, so the judge takes
+  any divine's key at a temple. A hall the game's files cannot name, such as a pack-laid interior, takes the page's
+  word for its hall.
+- **A summoning reads a clear sky.** The judge's thread reads no weather yet, and the page's own run reads none
+  either, so a prince who favours rain or thunder answers as under a clear sky.
 - **A pupil outside a served room** is vouched for by the relay room its page names. That room is the bound, so a
   partner in sight in the next cell does not count. The room reads the level each token signs, not the level the
   skills owe. Its answer at a checkpoint paces the whole span since the last one, and holds five minutes. A home
@@ -1053,8 +1077,8 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
   the page's `sneak` with no foe to see, once a game minute with its own foes' checks.
 - **A quest's lesson shares training's gate** and its three hours, where DFU's TrainPc has no wait. It is owed in the
   save while the gate is shut, so none is lost.
-- **Remote training is free until gold moves.** A lesson asks no hall, pays nothing and has no training cap, so a
-  page may ask one each twelve held hours.
+- **A quest's lesson stays free.** It is the session's free twin: it asks no hall, pays nothing and has no training
+  cap, so a page may ask one each twelve held hours.
 - **A loan falls due on the held clock**, 518,400 held minutes after it is taken. DFU counts a year on the sky's clock,
   which a journey or a sentence moves on the page's word.
 - **A ship is bought or sold from any seat in a town or a building.** The home does not match the seat to a port:
@@ -1089,7 +1113,7 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A yard's purchase** has no act yet.
 - **A piece's price is the page's word** within the decor law's bounds, since the judge cannot measure a model. A
   piece paid low gives back as little, so no gold is made.
-- **The world's cells are not told as seats**, so a ship act on the open map answers `again`.
+- **A cell seat trails by up to 2 seconds.** A page that crosses cells faster is seated in the cell it last told.
 - **An act's cost and its tests are still the page's word.** A reset and a swap pay gold, and gold is the page's
   until its group comes under the server. A mastery asks for a skill at 100, and skills are the page's too. The judge
   reads both off the page's checkpoint. Each closes when its group moves to `server`.
