@@ -206,6 +206,7 @@ export function applyInteriorLoot(
       n += room.land(ctx, { ...rec, k: canon }, { from, today }) ? 1 : 0;
       continue;
     }
+    if (canon.startsWith('shelf:') && stockServed()) continue; // a shelf the server stocks is the server's word alone (stockLists.js)
     // AUDIT WORLD6a A2/B2: THE DAY IS PROJECTED LIKE THE LIST. `d` is the one field the interior's record carries
     // that the dungeon's never did, and it landed unread: needsRestock is `stockedDate < today`, so a `d` of 1e15
     // froze a shelf's restock for ever, a `d` of 0 rerolled it on every browse, and either rode the scene cache
@@ -214,8 +215,6 @@ export function applyInteriorLoot(
     // not a peer from the future); otherwise the RECORD is refused whole - a list without its day would land and
     // then restock and republish over the room (A2's secondary). And the day only ever moves FORWARD (A3): a stale
     // close from a window opened yesterday must not un-restock a shelf the new day already rolled.
-    // a shelf the server stocks is the server's word alone, never a peer's (stockLists.js)
-    if (canon.startsWith('shelf:') && stockServed()) continue;
     if (!Number.isFinite(rec.d) || rec.d < 0 || (today != null && rec.d > today + 1)) continue;
     const items = peerHanded(validLootList(rec.r)); // SS3: a shelf or a container is the room's - a bound piece in one never lands; HACKED-GOLD: nor a letter of credit, a peer's gold
     // AUDIT SETS M2: a list this build cannot read (a newer game's item) - the room HAS spoken: seen, and never claimed
