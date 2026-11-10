@@ -783,6 +783,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     cut = (slice(y0, y1), slice(x0, x1))
+    if RAW['all']:   # each texel's material in the depth strip's blue, in place of its part: what a grade is measured on
+        part = ids
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
@@ -801,6 +803,8 @@ def dyeable(work, ids, names, cls=('garb',), banded=True, band=None):
     # a metal on the steel band, a garment's cloth on Daggerfall's clothing band, each with its shadow under the foot
     band = band or ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
                     (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
+    if RAW['all']:   # measured in its own light: no step of a band
+        band = None
     if band:
         from scipy import ndimage
         # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint or a
@@ -905,7 +909,8 @@ def main():
     ap.add_argument('--views', default='',
                     help='only these views (0 the front .. 4 the back); the others are kept from the strips as they stand')
     ap.add_argument('--raw', action='store_true',
-                    help="every layer in its render's own light, ungraded, as skingrade.py measures the skin's grade")
+                    help="every layer in its render's own light, ungraded and off any band, each texel's material in its"
+                         " depth strip's blue, and the index left alone: what skingrade.py and modulegrade.py measure")
     ap.add_argument('--ungraded', action='store_true',
                     help="the wardrobe's cloth or the hair in its own light, as its grade (clothes.py "
                          "CLOTH_GRADE, hair.py GRADE) is measured")
@@ -1041,6 +1046,11 @@ def main():
     for d in index['bodies'].values():
         for n in d['layers']:
             d['layers'][n] = [a for a in ANIMS if a in d['layers'][n]]
+    if RAW['all']:   # the materials a raw run's depth strips name, by number (`render`), and nothing written to the index
+        with open(os.path.join(out, '_materials.json'), 'w') as f:
+            json.dump(names, f)
+        print(f'{args.body}: raw, the index left as it stands')
+        return
     write_index(index, args.body, {(n, a) for a, (_, _, names) in fitted.items() for n in names})
     write_fitted(fitted, args.body)
     print(f'{args.body}: the index -> {LOOKS}')
