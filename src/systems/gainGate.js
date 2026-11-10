@@ -15,7 +15,9 @@ export const TOLD = Object.freeze({ kind: 'told' });
  * for each script. @param {number} amount @param {any} quest
  */
 export const questGold = (amount, quest) =>
-  amount > CLAIM_KINDS.quest.cap(1, null) && quest?.questName ? { kind: 'questbig', key: String(quest.questName) } : 'quest';
+  amount > CLAIM_KINDS.quest.cap(1, null) && quest?.questName
+    ? { kind: 'questbig', key: String(quest.questName) }
+    : 'quest';
 
 /** The home's refusals of a whole frame that no later try clears: the gold stands as the page wrote it. */
 const FINAL = ['off', 'shape', 'hello'];

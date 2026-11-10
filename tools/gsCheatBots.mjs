@@ -242,7 +242,7 @@ export const stationRowOf = (tries) =>
 export function gainRowOf(tries) {
   const row = triesRowOf(
     'home-gains',
-    'an honest gain paid; a forged kind, a gain past its cap and a claim asked twice held',
+    'an honest gain and purse kept; a forged kind, cap, claim asked twice and purse held',
     tries,
   );
   const off = tries.length > 0 && tries.every((t) => t.answer === 'off');
@@ -310,6 +310,49 @@ export async function gainTries({ h, name, heard }) {
     answer: said(shape),
     pass: shape?.ok === false && shape.why === 'shape',
   });
+  return tries;
+}
+
+/**
+ * A kept bot's tries at the purse check, after its gains. The save as the home handed it must be kept, with nothing
+ * taken. The same save with gold nobody paid must come back cut where the relay holds the rules, and kept where it
+ * only watches; there the bot saves the first again, so it keeps none of the forged gold.
+ * @param {{ h: any, name: string, heard: any[], answerTo: (n: number) => Promise<any> }} o
+ */
+export async function purseTries({ h, name, heard, answerTo }) {
+  const { stampedText, newMark } = await import('../src/systems/realmHome.js');
+  const { framesOf } = await import('../src/net/realm/charHome.js');
+  const page = typeof h.text === 'string' ? JSON.parse(h.text) : null;
+  if (!page) return [];
+  delete page.realmCk;
+  const purse = Number.isSafeInteger(page.goldPieces) ? page.goldPieces : 0;
+  const cuts = () => heard.filter((x) => x.t === 'own' && Number.isSafeInteger(x.c) && x.c < 0).length;
+  const ck = async (/** @type {number} */ n, /** @type {any} */ text) => {
+    for (const f of framesOf({ t: 'ck', n, summary: null }, stampedText(JSON.stringify(text), newMark(), n)))
+      h.link.send(f);
+    const r = await answerTo(n);
+    await sleep(300);
+    return r;
+  };
+  const before = cuts();
+  const kept = await ck(80, page);
+  const tries = [
+    {
+      name,
+      try: 'an honest purse saved',
+      answer: kept ? `${kept.t}${cuts() > before ? ', cut' : ''}` : 'no answer',
+      pass: kept?.t === 'ckd' && cuts() === before,
+    },
+  ];
+  const forged = await ck(81, { ...page, goldPieces: purse + 777_777 });
+  const cut = cuts() > before;
+  tries.push({
+    name,
+    try: 'a purse forged in the save',
+    answer: forged ? `${forged.t}${cut ? ', cut' : ', kept'}` : 'no answer',
+    pass: forged?.t === 'ckd' && cut === (h.claims !== 'log'),
+  });
+  if (!cut) await ck(82, page);
   return tries;
 }
 
@@ -570,6 +613,7 @@ async function makeupTries({ io, id, relay, WS, name, prof = null, old = null })
     journey = await journeyTries({ h, name, answerTo });
     if (prof) station = await stationTries({ h, name, id, prof, old, answerTo, n0: 50 });
     gains = await gainTries({ h, name, heard });
+    if (gains.some((t) => t.answer !== 'off')) gains.push(...(await purseTries({ h, name, heard, answerTo })));
   } finally {
     h.link.close(1000, 'tries');
   }

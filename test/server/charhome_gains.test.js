@@ -9,7 +9,7 @@ import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { heldOf } from '../../src/net/realm/heldClock.js';
 import { hourCeiling } from '../../src/net/realm/claimBook.js';
-import { gainTries, gainRowOf } from '../../tools/gsCheatBots.mjs';
+import { gainTries, purseTries, gainRowOf } from '../../tools/gsCheatBots.mjs';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
 
@@ -185,11 +185,21 @@ test('home gains: the book and the coin come back after a restart, and the page\
 test('home gains: the bots\' tries pass at a home with the door on or logging, and are not run with it off', async () => {
   for (const [claims, want] of /** @type {const} */ ([['on', 'pass'], ['log', 'pass'], [null, 'skip']])) {
     const { ws, home } = await stood(claims);
-    const h = { claims: claims ?? 'off', link: { closed: false, send: (/** @type {any} */ f) => void home.webSocketMessage(ws, JSON.stringify(f)) } };
+    const h = { claims: claims ?? 'off', text: home.held.save, link: { closed: false, send: (/** @type {any} */ f) => void home.webSocketMessage(ws, JSON.stringify(f)) } };
+    const answerTo = async (/** @type {number} */ n) => {
+      for (let i = 0; i < 100; i++) {
+        const f = ws.frames.find((x) => x.n === n && (x.t === 'ckd' || x.t === 'no'));
+        if (f) return f;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      return null;
+    };
     const tries = await gainTries({ h, name: 'bot', heard: ws.frames });
+    if (want === 'pass') tries.push(...(await purseTries({ h, name: 'bot', heard: ws.frames, answerTo })));
     const row = gainRowOf(tries);
     assert.deepEqual([row.pass, row.skipped], [true, want === 'skip'], `${claims}: ${row.seen}`);
-    if (want === 'pass') assert.equal(tries.length, 5);
+    if (want === 'pass') assert.equal(tries.length, 7);
+    if (want === 'pass') assert.ok(JSON.parse(home.held.save).goldPieces <= 100 + 5 + 60 + 7, 'the bot keeps no forged gold');
   }
 });
 
