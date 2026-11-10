@@ -63,10 +63,10 @@
     ]
   },
   {
-    "name": "DOORS-the-yards-dirt-joined-first",
+    "name": "DOORS-the-yards-dirt-dropped-for-the-door",
     "file": "src/world/road/waysIn.js",
-    "old": "  if (!fronts.size) for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);",
-    "new": "  for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);",
+    "old": "  for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);",
+    "new": "  if (!fronts.size) for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);",
     "tests": [
       "test/world/road/waysin_doors.test.js"
     ]

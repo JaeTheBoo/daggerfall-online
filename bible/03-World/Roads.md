@@ -21,7 +21,7 @@ on the travel map and in the Overworld.
   stamped ground (any but a capital or a World 2.0 town) is laid on from its tip, by the cheapest way round its houses
   (`townWayBlocks`: a house or a wall never crossed), to a street: a patch of its stamped paving or dirt of
   `WAY_IN.street` (8) tiles or more, or a road already joined to one. A place with no such street takes its nearest
-  patch, unless its roads lead to its door (below).
+  patch.
 - **Its cost.** A step on the town's ground costs 1, on its outline's open ground 2, the margin round it 3 and under a
   flat, a model or a field's crops 6, so a way runs through the town by its lanes, not round it or across a field,
   within `WAY_IN.reach` (60).
@@ -38,8 +38,8 @@ on the travel map and in the Overworld.
 - **To the door** (`src/world/placeDoors.js` `placeMainDoors`). A farm, a temple, a tavern, a manor or a shack whose
   ground has no street leads its roads to its main building's door: the place's own (its temple, its tavern, its manor
   house), else its largest house with a door. The doors are DFU's static doors, read off the place's blocks with exact
-  arithmetic. Once the roads are joined, the nearest of them runs on to the tile in front of the nearest door, within
-  `WAY_IN.door` (60).
+  arithmetic. Once the roads are joined (and each run on to its yard's patch, as ever), the nearest of them or of
+  their ways runs on to the tile in front of the nearest door, within `WAY_IN.door` (60).
 - **The door's front tile** (`doorTiles`) is the first open one along its normal within `WAY_DOOR.out` (4): past the
   tile under it, its house's lot (a big house's automap holds its own yard) and at most `WAY_DOOR.past` (1) tile of a
   flat or a model at the door (its steps, its lamp), never past a house after those. The way goes round the houses,

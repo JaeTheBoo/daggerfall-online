@@ -112,7 +112,7 @@ test('WAYS-IN DOORS never across a flat or a model: the way round it; a flat at 
   assert.ok(eaves.paths[FRONT], 'past a house\'s tile in front of the door (its eaves) to the first open one');
 });
 
-test('WAYS-IN DOORS roads that pass through a place join through it as before, and a spur leads from them to its door; a place with a street keeps its street; a place no road comes to keeps none; a door already on a road lays nothing more (mutants: the street place led to its door, the joins dropped for the door, the door reached twice)', () => {
+test('WAYS-IN DOORS roads that pass through a place join through it as before, and a spur leads from them to its door; a place with a street keeps its street; a place no road comes to keeps none; a door already on a road lays nothing more (mutants: the street place led to its door, the joins dropped for the door, the yard\'s dirt dropped for the door, the door reached twice)', () => {
   const t = farm();
   for (const y of [52, 53]) for (let x = 0; x < 50; x++) { t.tilemap[y * D + x] = TILE.road; t.paths[y * D + x] = 1; }   // and a road from the west
   layWaysIn(t.tilemap, t.paths, t.blocked, t.rect, t.corners);
@@ -124,11 +124,13 @@ test('WAYS-IN DOORS roads that pass through a place join through it as before, a
   layWaysIn(street.tilemap, street.paths, street.blocked, street.rect, street.corners);
   assert.ok(!street.paths[FRONT], 'a place with a street: no way to its door');
   assert.ok(Array.from({ length: 20 }, (_, k) => (50 + k) * D + 67).some((i) => street.paths[i]), 'its road on to its street');
-  // a patch of dirt in its yard short of a street: the road leads to the door, not to the patch
+  // a patch of dirt in its yard short of a street: the road runs on to it as it always has (no arm left short of the
+  // place), and on to the door from the nearest road or way
   const patch = farm();
   for (const [x, y] of [[52, 52], [53, 52], [52, 53]]) patch.tilemap[y * D + x] = TILE.dirt;
   layWaysIn(patch.tilemap, patch.paths, patch.blocked, patch.rect, patch.corners);
-  assert.ok(patch.paths[FRONT] && [[52, 52], [53, 52], [52, 53]].every(([x, y]) => !patch.paths[y * D + x]), 'to the door, the yard\'s dirt left');
+  assert.ok([[52, 52], [53, 52], [52, 53]].some(([x, y]) => patch.paths[y * D + x]), 'the road on to its yard\'s dirt');
+  assert.ok(patch.paths[FRONT] && linked(patch, 60 * D + 100, FRONT), 'and to its door');
   const none = farm({ east: false });
   assert.equal(layWaysIn(none.tilemap, none.paths, none.blocked, none.rect, none.corners), 0, 'no road comes, none laid');
   assert.ok(none.paths.every((v) => !v));

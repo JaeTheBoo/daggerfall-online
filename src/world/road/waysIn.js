@@ -158,12 +158,13 @@ export function layWaysIn(tilemap, paths, blocked, rect, tileData) {
     return true;
   };
   // each run on to a street or a joined road, again while one more joins (so the order of the runs decides nothing);
-  // the rest to the nearest patch of the town's paving or dirt
+  // the rest to the nearest patch of the town's paving or dirt (a farm's yard: its road's end as ever, its door's way
+  // from it or the nearer road after)
   for (let more = true; more; ) {
     more = false;
     for (const run of runs) if (!run.joined && joinRun(run, (i) => street(i) || !!net[i])) more = true;
   }
-  if (!fronts.size) for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);
+  for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);
   // the town's road parts the runs came into, joined nearest first, so a road through the pixel runs through the town
   const part = new Int32Array(SIDE * SIDE).fill(-1), parts = [];
   const joinable = (/** @type {number} */ i) => !!net[i] || street(i);
