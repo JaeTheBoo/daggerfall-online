@@ -20,8 +20,9 @@ export const TOUCH_TEXT = Object.freeze({
     return t('horse.touch.rowApple', 'Give an apple');
   },
 });
-/** Each moment's seconds: a pet's strokes, and the bite and the chewing of an apple or of oats. */
-export const TOUCH_SECONDS = Object.freeze({ pet: 2.4, apple: 3.2, oats: 3.2 });
+/** Each moment's seconds: a pet's strokes, and the bite and the chewing of an apple or of oats (the close-up's
+ *  sequences play over them, a shot in 0.15 and 0.2 seconds). */
+export const TOUCH_SECONDS = Object.freeze({ pet: 2.7, apple: 3.6, oats: 3.6 });
 /** The care runtime's act for each row. */
 const VERB = Object.freeze({ pet: 'pet', oats: 'feed', apple: 'treat' });
 

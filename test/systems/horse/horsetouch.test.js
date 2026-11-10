@@ -9,7 +9,8 @@
 //   - the 3D horse: its head turned toward the player and lowered to the hand, the jaw chewing a feed, eased in and out
 //   - the pool: the rows after the mod's own over my horse, and a press at the mod's reach
 //   - the close-up (tools/sprite-forge/fptouch.py, fpreins.py --touch): the forge's numbers the game's, every frame on
-//     its canvas, the head lowered to the palm for a feed; its timeline; its draw, its end, and what stands down for it
+//     its canvas, the hand stroking the face and the food at the lips; its timeline; its draw, its end, and what stands
+//     down for it
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,14 +27,14 @@ import {
 import { createTouchView, TOUCH_CUES } from '../../../src/systems/horse/touchView.js';
 import { HORSE_SFX } from '../../../src/systems/horse/horseVoice.js';
 import { SOUND } from '../../../src/systems/soundClips.js';
-import { touchTurns, bearingTo, TOUCH_TURN } from '../../../src/systems/horse/touchPose.js';
+import { touchTurns, bearingFromHorse, TOUCH_TURN } from '../../../src/systems/horse/touchPose.js';
 import { horseGait, horsePaletteShape, horsePoseScratch, writeHorsePalette } from '../../../src/world/horseModel.js';
-import { TOUCH_LOWER, EARS_FORWARD, CHEW } from '../../../src/systems/horse/touchPose.js';
-import { touchFrameAt, TOUCH_BITE, TOUCH_LEAVE } from '../../../src/systems/horse/touchView.js';
+import { TOUCH_LOWER, TOUCH_EARS, CHEW } from '../../../src/systems/horse/touchPose.js';
+import { touchFrameAt, touchBite, touchFrameSeconds, TOUCH_LEAVE } from '../../../src/systems/horse/touchView.js';
 import { touchShown } from '../../../src/systems/horse/horseTouch.js';
 import {
-  TOUCH_SHOTS, TOUCH_CANVAS, TOUCH_HANDS_CANVAS, TOUCH_POSES, TOUCH_FOODS, touchFrameFile, touchCoatFile, touchHandFile,
-  touchFoodFile, touchFiles,
+  TOUCH_SHOTS, TOUCH_SEQUENCES, TOUCH_HAND_SHOTS, TOUCH_FOOD_SHOTS, TOUCH_CANVAS, TOUCH_HANDS_CANVAS, TOUCH_FOODS,
+  touchFrameFile, touchCoatFile, touchHandFile, touchFoodFile, touchFiles,
 } from '../../../src/systems/horse/rideForge.js';
 import { RUN_SETS } from '../../../src/combat/runForge.js';
 import { EYE_HEIGHT } from '../../../src/player/motor.js';
@@ -141,21 +142,21 @@ test('TOUCH THE MOMENT\'S SOUNDS: each cue once as the moment passes it - a pet\
   const shots = [];
   const audio = { playOneShot: (...a) => shots.push(a), registerSound: async () => true };
   const step = (on) => view.step(1 / 60, { audio, soundsOn: () => on, volume: () => 0.5 });
-  m = { kind: 'apple', t: 0.5, length: 3.2, id: 1 };
+  m = { kind: 'apple', t: 0.5, length: 3.6, id: 1 };
   step(true);
   assert.deepEqual(shots, []);
-  m = { ...m, t: 1.0 };
+  m = { ...m, t: 1.25 };
   step(true);
-  m = { ...m, t: 1.2 };
+  m = { ...m, t: 1.45 };
   step(true);
   step(true);
   assert.deepEqual(shots, [[HORSE_SFX.bite, 0.5], [HORSE_SFX.chew, 0.5]]);
   shots.length = 0;
-  m = { kind: 'pet', t: 0.4, length: 2.4, id: 2 };
+  m = { kind: 'pet', t: 0.4, length: 2.7, id: 2 };
   step(false);
   assert.deepEqual(shots, [[SOUND.AnimalHorse, 0.5 * 0.35, 0.7]]);
   shots.length = 0;
-  m = { kind: 'oats', t: 2, length: 3.2, id: 3 };
+  m = { kind: 'oats', t: 2, length: 3.6, id: 3 };
   step(false);
   assert.deepEqual(shots, [], 'a feed silent without the port\'s sounds');
   assert.deepEqual(TOUCH_CUES.oats.map(([, c]) => c), [HORSE_SFX.chew]);
@@ -171,8 +172,8 @@ test('TOUCH THE POOL: the rows after the mod\'s own over my horse, and a pressed
 });
 
 test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on the Courser\'s bake a touch turns the head toward the player (right or left, mirrored, held to TOUCH_TURN.most) and a feed lowers it to the hand with the jaw working; the pose eases in from nothing and is gone with no moment; the pool turns my first horse alone (mutants: the turn\'s sign, the lowering, the ease, every horse turned)', () => {
-  assert.ok(Math.abs(bearingTo([0, 0, 0], [0, 0, 1], [1, 1.6, 1]) - Math.PI / 4) < 1e-12, 'to the right of a horse facing +z');
-  assert.ok(bearingTo([0, 0, 0], [0, 0, 1], [-1, 1.6, 0]) < 0, 'to its left');
+  assert.ok(Math.abs(bearingFromHorse([0, 0, 0], [0, 0, 1], [1, 1.6, 1]) - Math.PI / 4) < 1e-12, 'to the right of a horse facing +z');
+  assert.ok(bearingFromHorse([0, 0, 0], [0, 0, 1], [-1, 1.6, 0]) < 0, 'to its left');
   const bake = JSON.parse(rd('src/assets/horse/courser.json'));
   const shape = horsePaletteShape(bake);
   const pal = new Float32Array(shape.width * shape.height * 4);
@@ -190,40 +191,60 @@ test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on 
   const far = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, Math.PI * 0.9));
   const most = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, (TOUCH_TURN.most * Math.PI) / 180));
   assert.ok(far.every((v, k) => Math.abs(v - most[k]) < 1e-9), 'held to the most');
-  const fed = at(touchTurns({ kind: 'apple', t: 1.6, length: 3.2 }, 0));
-  assert.ok(fed[2] < rest[2] - 0.1, `a feed lowers the head: ${rest[2]} -> ${fed[2]}`);
+  const fed = at(touchTurns({ kind: 'apple', t: 1.6, length: 3.6 }, 0));
+  assert.ok(fed[2] < rest[2] - 0.05, `a feed lowers the head: ${rest[2]} -> ${fed[2]}`);
   const jaw = (t) => {   // the jaw turns about its own joint: its axes move, not its joint
     const sc = horsePoseScratch(bake);
-    const turns = touchTurns({ kind: 'apple', t, length: 3.2 }, 0);
+    const turns = touchTurns({ kind: 'apple', t, length: 3.6 }, 0);
     writeHorsePalette(bake, horseGait(), pal, sc, new Map([...turns].map(([n, R]) => [idx(n), R])));
     const b = idx('Jaw');
     return [0, 1, 2, 4, 5, 6, 8, 9, 10].map((k) => +sc.world[b * 12 + k].toFixed(4));
   };
-  assert.notDeepEqual(jaw(1.0), jaw(1.2), 'the jaw works');
+  assert.deepEqual(jaw(CHEW.from - 0.3), jaw(CHEW.from - 0.1), 'no chewing before the bite');
+  assert.notDeepEqual(jaw(CHEW.from + 0.1), jaw(CHEW.from + 0.3), 'the jaw works');
   assert.deepEqual(at(touchTurns({ kind: 'pet', t: 0, length: 2.4 }, 1)).map((v) => +v.toFixed(9)), rest.map((v) => +v.toFixed(9)), 'eased in from nothing');
   assert.equal(touchTurns(null, 1), null);
-  assert.match(rd('src/scenes/horseCartPool.js'), /e\.horse\.turns = owner === '' && i === 1 \? touchTurns\(touchMoment\(\), bearingTo\(h\.position, h\.forward, _eye\)\) : null;/);
+  assert.match(rd('src/scenes/horseCartPool.js'), /e\.horse\.turns = owner === '' && i === 1 \? touchTurns\(touchMoment\(\), bearingFromHorse\(h\.position, h\.forward, _eye\)\) : null;/);
   assert.match(rd('src/world/horseRig.js'), /writeHorsePalette\(bake, h\.gait, h\.pal, h\.scratch, turnsOf\(h\)\);/);
 });
 
 const png = (file) => readPng(readFileSync(new URL(`../../../public/${file}`, import.meta.url)));
 const numbers = (src, name) => src.match(new RegExp(`^${name} = \\(([^)]*)\\)`, 'm'))[1].split(',').map(Number);
 
-test('TOUCH THE CLOSE-UP\'S NUMBERS ARE THE GAME\'S: the forge\'s shots, canvases and poses the catalogue\'s; its turns touchPose.js\'s, so both lanes react alike; its eye the standing eye; every file served, on its canvas (mutants: a shot or a pose apart, a turn apart, the eye\'s height)', () => {
+const py = (src, name) => JSON.parse(src.match(new RegExp(`^${name} = (\\{.*\\})$`, 'm'))[1].replaceAll("'", '"'));
+const pyNumber = (src, name) => Number(src.match(new RegExp(`^${name} = (-?[\\d.]+)$`, 'm'))[1]);
+/** fptouch.py's shots: each key, where its hand is (a pet's stroke point, null off the screen; a feed's rise) and
+ *  whether the food is on the palm. */
+const forgeShots = (touch) => [
+  ...[...touch.matchAll(/\('(pet-\d+)', [-\d.]+, [-\d.]+, [-\d.]+, (None|-?[\d.]+)\)/g)].map((m) => ({ key: m[1], hand: m[2] === 'None' ? null : Number(m[2]), food: false })),
+  ...[...touch.matchAll(/\('(feed-\d+)', [-\d.]+, [-\d.]+, [-\d.]+, \((-?[\d.]+), (True|False)\)\)/g)].map((m) => ({ key: m[1], hand: Number(m[2]), food: m[3] === 'True' })),
+];
+
+test('TOUCH THE CLOSE-UP\'S NUMBERS ARE THE GAME\'S: the forge\'s shots, sequences, hands and foods the catalogue\'s; its canvases; its turns, lowerings, ears and chewing touchPose.js\'s, so both lanes react alike; the chew on the sequence\'s beat; its eye the standing eye; every file served, on its canvas (mutants: a shot, a sequence or a hand apart, a turn apart, the eye\'s height)', () => {
   const touch = rd('tools/sprite-forge/fptouch.py'), reins = rd('tools/sprite-forge/fpreins.py');
-  const block = touch.slice(touch.indexOf('SHOTS = ('), touch.indexOf('\n)\n', touch.indexOf('SHOTS = (')));
-  assert.deepEqual([...block.matchAll(/\('((?:pet|feed)-\d)'/g)].map((m) => m[1]), [...TOUCH_SHOTS]);
+  const shots = forgeShots(touch);
+  assert.deepEqual(shots.map((sh) => sh.key), [...TOUCH_SHOTS]);
+  assert.deepEqual(shots.filter((sh) => sh.hand !== null && sh.hand > -1).map((sh) => sh.key), [...TOUCH_HAND_SHOTS], 'a hand on the screen');
+  assert.deepEqual(shots.filter((sh) => sh.food && sh.hand > -1).map((sh) => sh.key), [...TOUCH_FOOD_SHOTS], 'the food on the palm');
+  const seq = touch.slice(touch.indexOf('SEQUENCES = {'), touch.indexOf('\n}\n', touch.indexOf('SEQUENCES = {')));
+  for (const kind of ['pet', 'feed'])
+    assert.deepEqual([...seq.slice(seq.indexOf(`'${kind}': (`)).split(')')[0].matchAll(/'((?:pet|feed)-\d+)'/g)].map((m) => m[1]), [...TOUCH_SEQUENCES[kind]], kind);
   assert.deepEqual(numbers(touch, 'CANVAS'), [TOUCH_CANVAS.width, TOUCH_CANVAS.height]);
   assert.deepEqual(numbers(reins, 'TOUCH_HANDS_CANVAS'), [TOUCH_HANDS_CANVAS.width, TOUCH_HANDS_CANVAS.height]);
-  assert.deepEqual([...reins.slice(reins.indexOf('TOUCH_POSES = {')).matchAll(/^\s+'([\w-]+)': \{'base'/gm)].map((m) => m[1]), [...TOUCH_POSES]);
-  assert.equal(numbers(touch, 'EYE')[2], EYE_HEIGHT, 'the standing eye');
-  assert.equal(Number(touch.match(/^MOST = ([\d.]+)/m)[1]), TOUCH_TURN.most);
-  assert.deepEqual(JSON.parse(touch.match(/^SHARE = (\{[^}]*\})/m)[1].replaceAll("'", '"')), { ...TOUCH_TURN.share });
-  const lower = JSON.parse(touch.match(/^LOWER = (\{.*\})$/m)[1].replaceAll("'", '"'));
-  assert.deepEqual([lower.pet, lower.feed], [{ ...TOUCH_LOWER.pet }, { ...TOUCH_LOWER.apple }]);
-  assert.equal(Number(touch.match(/^EARS = (-?[\d.]+)/m)[1]), EARS_FORWARD);
-  assert.deepEqual(numbers(touch, 'CHEW'), [...CHEW.open]);
-  assert.equal(touchFiles().length, TOUCH_SHOTS.length * 2 + TOUCH_POSES.length * (1 + RUN_SETS.length) + TOUCH_FOODS.length);
+  assert.equal(pyNumber(touch, 'EYE_HEIGHT'), EYE_HEIGHT, 'the standing eye');
+  assert.equal(pyNumber(touch, 'MOST'), TOUCH_TURN.most);
+  assert.deepEqual(py(touch, 'SHARE'), { ...TOUCH_TURN.share });
+  assert.deepEqual([py(touch, 'PET_LOWER'), py(touch, 'FEED_LOWER')], [{ ...TOUCH_LOWER.pet }, { ...TOUCH_LOWER.apple }]);
+  assert.equal(TOUCH_LOWER.oats, TOUCH_LOWER.apple);
+  assert.deepEqual([pyNumber(touch, 'PET_EARS'), pyNumber(touch, 'FEED_EARS')], [TOUCH_EARS.pet, TOUCH_EARS.apple]);
+  assert.equal(TOUCH_EARS.oats, TOUCH_EARS.apple);
+  assert.deepEqual(touch.match(/^BITE, CHEW = [\d.]+, \(([^)]*)\)$/m)[1].split(',').map(Number), [...CHEW.open]);
+  const frame = touchFrameSeconds('apple');
+  const loop = ['feed-8', 'feed-9', 'feed-10', 'feed-11'];
+  assert.ok(TOUCH_SEQUENCES.feed.join(' ').includes([...loop, ...loop].join(' ')), 'two chews of four shots');
+  assert.ok(Math.abs(CHEW.hz - 1 / (loop.length * frame)) < 1e-9, 'the 3D jaw on the close-up\'s beat');
+  assert.ok(Math.abs(CHEW.from - TOUCH_SEQUENCES.feed.indexOf('feed-7') * frame) < 1e-9, 'from the jaw\'s first close');
+  assert.equal(touchFiles().length, TOUCH_SHOTS.length * 2 + TOUCH_HAND_SHOTS.length * (1 + RUN_SETS.length) + TOUCH_FOODS.length * TOUCH_FOOD_SHOTS.length);
   for (const file of touchFiles()) {
     const p = png(file);
     const canvas = file.includes('TOUCHHAND_') || file.includes('TOUCHFOOD_') ? TOUCH_HANDS_CANVAS : TOUCH_CANVAS;
@@ -231,46 +252,65 @@ test('TOUCH THE CLOSE-UP\'S NUMBERS ARE THE GAME\'S: the forge\'s shots, canvase
   }
 });
 
-test('TOUCH THE CLOSE-UP\'S FRAMES: hard-edged; my horse in every frame, its coat map on it alone; a feed holds its muzzle lower than a pet, down to the palm held out; the food sits on that palm; the hand in each pose reaches up from the screen\'s foot (mutants: the lowering unread, the food off the palm)', () => {
-  const opaque = (p) => { let n = 0; for (let i = 3; i < p.data.length; i += 4) n += p.data[i] ? 1 : 0; return n; };
+/** A frame's opaque texels on the screen (x, y in the 400 x 200 screen; a hand's canvas sits on the screen's foot). */
+const texels = (file) => {
+  const p = png(file), drop = TOUCH_CANVAS.height - p.height, out = new Set();
+  for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) if (p.data[(y * p.width + x) * 4 + 3]) out.add((y + drop) * TOUCH_CANVAS.width + x);
+  return out;
+};
+const near = (set, i, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (set.has(i + dy * TOUCH_CANVAS.width + dx)) return true; return false; };
+const top = (set) => Math.floor(Math.min(...set) / TOUCH_CANVAS.width);
+
+test('TOUCH THE CLOSE-UP\'S FRAMES: hard-edged; my horse in every frame, its coat map on it alone; the hand rises from the screen\'s foot, lies on the horse\'s face and strokes down it and back; the food sits on my palm, out of the horse\'s reach as the feed begins and at its lips at the bite (mutants: the stroke unmoved, the hand off the hide, the food off the palm, the lips short of it)', () => {
   for (const key of TOUCH_SHOTS) {
     const pic = png(touchFrameFile(key)), map = png(touchCoatFile(key));
     for (let i = 3; i < pic.data.length; i += 4) {
       assert.ok(pic.data[i] === 0 || pic.data[i] === 255, `${key}: hard-edged`);
       if (map.data[i]) assert.equal(pic.data[i], 255, `${key}: a coat texel where the horse is drawn`);
     }
-    assert.ok(opaque(pic) > 15000, `${key}: the horse`);
+    assert.ok(texels(touchFrameFile(key)).size > 15000, `${key}: the horse`);
   }
-  const reachOf = (file) => { const p = png(file); let lo = p.height, n = 0; for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) if (p.data[(y * p.width + x) * 4 + 3]) { lo = Math.min(lo, y); n++; } return { top: lo, n }; };
-  assert.ok(reachOf(touchFrameFile('feed-2')).top > reachOf(touchFrameFile('pet-3')).top + 20, 'a feed lowers the head');
+  for (const shot of TOUCH_HAND_SHOTS) {
+    const hand = texels(touchHandFile(shot));
+    assert.ok([...hand].some((i) => Math.floor(i / TOUCH_CANVAS.width) === TOUCH_CANVAS.height - 1), `${shot}: the arm from the screen's foot`);
+  }
+  const tops = ['pet-4', 'pet-5', 'pet-6', 'pet-7', 'pet-8', 'pet-9'].map((k) => top(texels(touchHandFile(k))));
+  assert.ok(tops[0] < tops[1] && tops[1] < tops[2] && tops[2] < tops[3] && tops[3] > tops[4] && tops[4] > tops[5], `down the nose and back: ${tops}`);
+  for (const shot of ['pet-3', 'pet-5', 'pet-7', 'pet-9']) {
+    const hand = texels(touchHandFile(shot)), horse = texels(touchFrameFile(shot));
+    const palm = [...hand].filter((i) => Math.floor(i / TOUCH_CANVAS.width) < top(hand) + 20);
+    assert.ok(palm.filter((i) => horse.has(i)).length / palm.length > 0.9, `${shot}: the hand on the face`);
+  }
+  for (const kind of TOUCH_FOODS) for (const shot of TOUCH_FOOD_SHOTS) {
+    const food = texels(touchFoodFile(kind, shot)), hand = texels(touchHandFile(shot));
+    const on = [...food].filter((i) => near(hand, i, 8)).length;
+    assert.ok(food.size > 30 && on / food.size > 0.9, `${kind} ${shot}: on the palm (${on}/${food.size})`);
+  }
   for (const kind of TOUCH_FOODS) {
-    const food = png(touchFoodFile(kind)), hand = png(touchHandFile('offer'));
-    let on = 0, n = 0;
-    for (let i = 3; i < food.data.length; i += 4) if (food.data[i]) { n++; for (let dy = -12; dy <= 12; dy++) { const j = i + dy * food.width * 4; if (j > 0 && j < hand.data.length && hand.data[j]) { on++; break; } } }
-    assert.ok(n > 30 && on / n > 0.9, `${kind} on the palm held out (${on}/${n})`);
-  }
-  for (const pose of TOUCH_POSES) {
-    const p = png(touchHandFile(pose));
-    let foot = false;
-    for (let x = 0; x < p.width; x++) foot ||= !!p.data[((p.height - 1) * p.width + x) * 4 + 3];
-    assert.ok(foot, `${pose}: the arm from the screen's foot`);
+    const reach = (shot) => { const horse = texels(touchFrameFile(shot)), food = [...texels(touchFoodFile(kind, shot))]; return food.filter((i) => near(horse, i, 3)).length / food.length; };
+    const seen = (shot) => texels(touchFoodFile(kind, shot)).size;
+    assert.equal(reach('feed-1') + reach('feed-2'), 0, `${kind}: the horse not yet at it`);
+    assert.ok(reach('feed-5') > 0.15, `${kind}: the lips about it as it bites (${reach('feed-5')})`);
+    assert.ok(seen('feed-5') < 0.75 * seen('feed-2'), `${kind}: the lips over it (${seen('feed-5')} of ${seen('feed-2')} seen)`);
   }
 });
 
-test('TOUCH THE CLOSE-UP\'S TIMELINE: a pet turns in, strokes four times down the face (the hand three places, back again) and turns away; a feed lowers to the palm with the food on it until the bite, bites, chews four beats and lifts away, the palm lowered once fed (mutants: the food past the bite, the strokes\' order, the ease frames)', () => {
-  const at = (kind, ts) => ts.map((t) => Object.values(touchFrameAt(kind, t)).join(' '));
-  assert.deepEqual(at('pet', [0, 0.3, 0.5, 0.9, 1.25, 1.6, 2.0, 2.3]), [
-    'pet-0 stroke-0 ', 'pet-1 stroke-0 ', 'pet-2 stroke-0 ', 'pet-3 stroke-1 ', 'pet-4 stroke-2 ', 'pet-5 stroke-1 ', 'pet-6 stroke-0 ', 'pet-7 stroke-0 ',
-  ]);
-  assert.deepEqual(at('apple', [0.1, 0.4, 0.7, 0.9, 1.2, 1.6, 2.0, 2.4, 2.8, 3.1]), [
-    'feed-0 offer apple', 'feed-1 offer apple', 'feed-2 offer apple', 'feed-3 offer-1 ', 'feed-4 offer-1 ', 'feed-5 offer-1 ', 'feed-6 offer-1 ', 'feed-7 offer-1 ', 'feed-8 offer-1 ', 'feed-9 offer-1 ',
-  ]);
-  assert.equal(touchFrameAt('oats', TOUCH_BITE - 0.01).food, 'oats');
-  assert.equal(touchFrameAt('oats', TOUCH_BITE).food, null);
-  for (const kind of ['pet', 'apple', 'oats']) for (let t = 0; t <= TOUCH_SECONDS[kind]; t += 0.05) {
-    const f = touchFrameAt(kind, t);
-    assert.ok(TOUCH_SHOTS.includes(f.horse) && TOUCH_POSES.includes(f.hand), `${kind} ${t}`);
+test('TOUCH THE CLOSE-UP\'S TIMELINE: each kind plays its sequence, a shot an equal share of the moment - a pet strokes down the nose and back twice, a feed chews twice; my hand where its shot has one, the food on my palm until the bite; the cues on the bite and the jaw\'s close (mutants: the food past the bite, the sequence\'s order, the hand in a shot without one)', () => {
+  for (const kind of ['pet', 'apple', 'oats']) {
+    const seq = TOUCH_SEQUENCES[kind === 'pet' ? 'pet' : 'feed'], frame = touchFrameSeconds(kind);
+    assert.ok(Math.abs(frame * seq.length - TOUCH_SECONDS[kind]) < 1e-9);
+    seq.forEach((shot, k) => {
+      const f = touchFrameAt(kind, (k + 0.5) * frame);
+      assert.equal(f.horse, shot, `${kind} ${k}`);
+      assert.equal(f.hand, TOUCH_HAND_SHOTS.includes(shot) ? shot : null, `${kind} ${k}: the hand`);
+      assert.equal(f.food, kind !== 'pet' && TOUCH_FOOD_SHOTS.includes(shot) ? `${kind}_${shot}` : null, `${kind} ${k}: the food`);
+    });
+    assert.equal(touchFrameAt(kind, TOUCH_SECONDS[kind] + 1).horse, seq.at(-1), 'held on its last');
   }
+  assert.equal(touchFrameAt('oats', touchBite('oats') - 0.01).food, 'oats_feed-5');
+  assert.equal(touchFrameAt('oats', touchBite('oats') + 0.01).food, null);
+  assert.equal(TOUCH_CUES.apple[0][0], touchBite('apple'), 'the bite\'s crack as the food goes');
+  assert.ok(Math.abs(TOUCH_CUES.apple[1][0] + 0.02 - CHEW.from) < 1e-9 && TOUCH_CUES.oats[0][0] === TOUCH_CUES.apple[1][0], 'the chewing\'s first knock on the jaw\'s first close');
 });
 
 test('TOUCH THE CLOSE-UP IN THE GAME: shut, nothing is drawn and nothing stands down; open, the close-up loads in my horse\'s look and my gauntlets and draws the horse, the hand and the food on the screen\'s middle, and the world\'s horse and the weapon stand down; a turn or a step away ends it; the mount rig draws it on foot behind the gate (mutants: the gate unread, the look unread, the leave unread, the stand-down unread)', async () => {
@@ -292,18 +332,25 @@ test('TOUCH THE CLOSE-UP IN THE GAME: shut, nothing is drawn and nothing stands 
   assert.equal(touchShown(), false);
   assert.equal(view.draw(canvas, { on: true, look: 7, yaw: 0, pos: [0, 0, 0] }), false, 'loading');
   assert.deepEqual(loads, [{ look: 7, touch: true }]);
-  assert.deepEqual(handLoads[0].reins.map(([n, f]) => [n, f]), TOUCH_FOODS.map((k) => [k, touchFoodFile(k)]));
+  assert.deepEqual(handLoads[0].reins, TOUCH_FOODS.flatMap((k) => TOUCH_FOOD_SHOTS.map((s) => [`${k}_${s}`, touchFoodFile(k, s)])));
+  assert.deepEqual(handLoads[0].fists(null), TOUCH_HAND_SHOTS.map((s) => [s, touchHandFile(s)]));
+  assert.deepEqual(handLoads[0].fists('Daedric')[0], [TOUCH_HAND_SHOTS[0], touchHandFile(TOUCH_HAND_SHOTS[0], 'Daedric')]);
   assert.equal(handLoads[0].fistCanvas, TOUCH_HANDS_CANVAS);
   await new Promise((r) => setTimeout(r, 0));
-  now += 0.4;
+  now += 0.5;
   assert.equal(view.draw(canvas, { on: true, look: 7, yaw: 0.1, pos: [0.1, 0, 0] }), true);
-  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-1', 'hand:offer', 'food:apple']);
+  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-2', 'hand:feed-2', 'food:apple_feed-2'], 'the horse, then my hand, then the food');
   assert.deepEqual(quads[0].rect, { x: 0, y: 0, w: 1280, h: 800 }, 'the screen whole, on the riding picture\'s law');
+  assert.deepEqual(quads[1].rect, { x: 0, y: 200, w: 1280, h: 600 }, 'the hand\'s canvas on the screen\'s foot');
   assert.equal(touchShown(), true, 'the world\'s horse and the weapon stand down');
+  now += 0.8;
+  quads.length = 0;
+  view.draw(canvas, { on: true, look: 7, yaw: 0.1, pos: [0.1, 0, 0] });
+  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-6', 'hand:feed-6'], 'the apple eaten');
   now += 0.6;
   quads.length = 0;
   view.draw(canvas, { on: true, look: 7, yaw: 0.1, pos: [0.1, 0, 0] });
-  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-3', 'hand:offer-1'], 'the apple eaten');
+  assert.deepEqual(quads.map((q) => q.tex), ['horse:feed-9'], 'chewing, my hand gone');
   view.draw(canvas, { on: true, look: 7, yaw: TOUCH_LEAVE.turn + 0.2, pos: [0.1, 0, 0] });
   assert.equal(touchMoment(), null, 'turned away: over');
   assert.equal(touchShown(), false);

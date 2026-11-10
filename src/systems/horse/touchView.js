@@ -2,66 +2,69 @@
 // A touch's moment as the player meets it (horseTouch.js). Its sounds are cued through the moment (a pet's nicker; an
 // apple's bite and then the chewing; the oats' chewing) on the horse's volume; with the port's own sounds off, a pet is
 // answered by Daggerfall's neigh pitched low and soft, and a feed is silent. In first person on the classic lanes the
-// forged close-up plays (tools/sprite-forge/fptouch.py, fpreins.py --touch): my horse turning its head into my hand, in
-// my horse's look, my right hand in the gauntlets I wear, the food on the palm until the bite. It ends early when I walk
-// off or turn away. Stepped and drawn each frame by the mount rig.
+// forged close-up plays (tools/sprite-forge/fptouch.py, fpreins.py --touch): my horse in my horse's look, my right hand
+// in the gauntlets I wear, the food on my palm until the bite, each shot's three layers drawn in that order. It ends
+// early when I walk off or turn away. Stepped and drawn each frame by the mount rig.
 
 import { HORSE_SFX, installHorseSounds } from './horseVoice.js';
-import { touchMoment, endTouch, noteTouchShown } from './horseTouch.js';
+import { TOUCH_SECONDS, touchMoment, endTouch, noteTouchShown } from './horseTouch.js';
 import { SOUND } from '../soundClips.js';
 import { fistArmourKey } from '../../combat/fistArmour.js';
 import {
+  TOUCH_CANVAS,
   TOUCH_FOODS,
+  TOUCH_FOOD_SHOTS,
   TOUCH_HANDS_CANVAS,
-  TOUCH_POSES,
+  TOUCH_HAND_SHOTS,
+  TOUCH_SEQUENCES,
   loadRideForgeArt,
   touchFoodFile,
   touchHandFile,
 } from './rideForge.js';
 import { loadRideHandsArt } from './rideHands.js';
 
-/** Each moment's cues: [seconds in, clip]. */
+/** A kind's sequence of shots (rideForge.js TOUCH_SEQUENCES) and the seconds each shot shows. */
+const sequenceOf = (kind) => (kind === 'pet' ? TOUCH_SEQUENCES.pet : TOUCH_SEQUENCES.feed);
+export const touchFrameSeconds = (kind) => TOUCH_SECONDS[kind] / sequenceOf(kind).length;
+/** The seconds into a `kind` moment its sequence first shows `shot`. */
+const when = (kind, shot) => sequenceOf(kind).indexOf(shot) * touchFrameSeconds(kind);
+/** The bite: the food is gone from the palm as the jaw closes on it (the first shot without it). */
+export const touchBite = (kind) => when(kind, 'feed-6');
+/** The chewing clip's first chew lands as the jaw first closes after the bite (tools/horseSfx.mjs chew's knock). */
+const CHEW_LEAD = 0.02;
+/** Each moment's cues: [seconds in, clip]. A pet's nicker as it turns its head in. */
 export const TOUCH_CUES = Object.freeze({
-  pet: Object.freeze([[0.35, HORSE_SFX.nicker]]),
+  pet: Object.freeze([[when('pet', 'pet-2'), HORSE_SFX.nicker]]),
   apple: Object.freeze([
-    [0.85, HORSE_SFX.bite],
-    [1.15, HORSE_SFX.chew],
+    [touchBite('apple'), HORSE_SFX.bite],
+    [when('apple', 'feed-7') - CHEW_LEAD, HORSE_SFX.chew],
   ]),
-  oats: Object.freeze([[0.85, HORSE_SFX.chew]]),
+  oats: Object.freeze([[when('oats', 'feed-7') - CHEW_LEAD, HORSE_SFX.chew]]),
 });
 /** The neigh's pitch and share of the volume a pet takes with the port's own sounds off. */
 const DFU_PET = Object.freeze({ pitch: 0.7, gain: 0.35 });
 /** The moment ends when the look turns this far (radians) or the player moves this far (m) from where it began. */
 export const TOUCH_LEAVE = Object.freeze({ turn: 0.4, walk: 0.5 });
-/** The bite: the food is taken off the palm this many seconds into a feed. */
-export const TOUCH_BITE = 0.85;
 
 /**
- * The close-up's frame at `seconds` into a `kind` moment: the horse's shot, the hand's pose and the food on the palm
- * (null once eaten, or for a pet). A pet turns in, strokes four times down the face and turns away; a feed lowers to
- * the palm, bites, chews four beats and lifts away.
+ * The close-up's frame at `seconds` into a `kind` moment: its shot, as its sequence plays, each shot an equal share of
+ * the moment, and the layers drawn over the horse: my hand (null where it is off the screen) and the food on my palm
+ * (null for a pet, and once eaten).
  */
 export function touchFrameAt(kind, seconds) {
-  if (kind === 'pet') {
-    if (seconds < 0.45) return { horse: seconds < 0.22 ? 'pet-0' : 'pet-1', hand: 'stroke-0', food: null };
-    if (seconds < 1.95) {
-      const k = Math.min(3, Math.floor((seconds - 0.45) / 0.375));
-      return { horse: `pet-${2 + k}`, hand: ['stroke-0', 'stroke-1', 'stroke-2', 'stroke-1'][k], food: null };
-    }
-    return { horse: seconds < 2.18 ? 'pet-6' : 'pet-7', hand: 'stroke-0', food: null };
-  }
-  const food = seconds < TOUCH_BITE ? kind : null;
-  const hand = seconds < TOUCH_BITE ? 'offer' : 'offer-1';
-  if (seconds < TOUCH_BITE)
-    return { horse: seconds < 0.28 ? 'feed-0' : seconds < 0.56 ? 'feed-1' : 'feed-2', hand, food };
-  if (seconds < 1.15) return { horse: 'feed-3', hand, food };
-  if (seconds < 2.75) return { horse: `feed-${4 + Math.min(3, Math.floor((seconds - 1.15) / 0.4))}`, hand, food };
-  return { horse: seconds < 2.97 ? 'feed-8' : 'feed-9', hand, food };
+  const seq = sequenceOf(kind);
+  const shot = seq[Math.max(0, Math.min(seq.length - 1, Math.floor(seconds / touchFrameSeconds(kind))))];
+  return {
+    horse: shot,
+    hand: TOUCH_HAND_SHOTS.includes(shot) ? shot : null,
+    food: kind !== 'pet' && TOUCH_FOOD_SHOTS.includes(shot) ? `${kind}_${shot}` : null,
+  };
 }
 
-/** The touch's hand of a set (none: the leather glove), each pose named: [name, file]. */
-const touchFists = (set) => TOUCH_POSES.map((pose) => [pose, touchHandFile(pose, set)]);
-const touchFoods = () => TOUCH_FOODS.map((kind) => [kind, touchFoodFile(kind)]);
+/** The touch's hand of a set (none: the leather glove), each shot named: [name, file]; and each food's. */
+const touchFists = (set) => TOUCH_HAND_SHOTS.map((shot) => [shot, touchHandFile(shot, set)]);
+const touchFoods = () =>
+  TOUCH_FOODS.flatMap((kind) => TOUCH_FOOD_SHOTS.map((shot) => [`${kind}_${shot}`, touchFoodFile(kind, shot)]));
 
 /**
  * The moment's player: `step(dt, { audio, soundsOn, volume })` plays each cue once as its moment passes it; `draw(canvas,
@@ -158,16 +161,18 @@ export function createTouchView({
       const current = moment();
       const frame = touchFrameAt(current.kind, current.t);
       const scaleY = canvas.height / 200;
-      const rect = {
-        x: canvas.width / 2 - 160 * scaleY,
-        y: canvas.height - 200 * scaleY,
-        w: 320 * scaleY,
-        h: 200 * scaleY,
-      };
-      renderer.drawScreenQuad(art.shots[frame.horse], rect, undefined, tint);
-      if (hands.fists[frame.hand]) renderer.drawScreenQuad(hands.fists[frame.hand], rect, undefined, tint);
+      const rectOf = (pic) => ({
+        x: canvas.width / 2 - pic.width * 0.4 * scaleY,
+        y: canvas.height - pic.height * scaleY,
+        w: pic.width * 0.8 * scaleY,
+        h: pic.height * scaleY,
+      });
+      renderer.drawScreenQuad(art.shots[frame.horse], rectOf(TOUCH_CANVAS), undefined, tint);
+      const over = rectOf(TOUCH_HANDS_CANVAS);
+      if (frame.hand && hands.fists[frame.hand])
+        renderer.drawScreenQuad(hands.fists[frame.hand], over, undefined, tint);
       if (frame.food && hands.reins[frame.food])
-        renderer.drawScreenQuad(hands.reins[frame.food], rect, undefined, tint);
+        renderer.drawScreenQuad(hands.reins[frame.food], over, undefined, tint);
       noteTouchShown(true);
       return true;
     },

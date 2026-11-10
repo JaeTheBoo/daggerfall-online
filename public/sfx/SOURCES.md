@@ -164,7 +164,7 @@ over 5 kHz, which DAGGER.SND's format cannot hold. **Source and license: to be f
 | `horse-spook.wav` | horse: the spook | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a sharp snort and a harder one on its heels, higher and quicker in the flutter |
 | `horse-nicker.wav` | horse: the nicker | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a low voice through the closed mouth, ~120 Hz falling, in four soft breaths |
 | `horse-bite.wav` | horse: an apple's bite | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a bright burst under the teeth and its splinters, the jaw's low knock under it |
-| `horse-chew.wav` | horse: chewing | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - five grinding chews: the teeth meeting, a little crunch and a wet rub |
+| `horse-chew.wav` | horse: chewing | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - three grinding chews: the teeth meeting, a little crunch and a wet rub |
 | `horse-soft-slow.wav` | horse: hooves on grass, slow | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a dull thump, the turf's swish, a clod; HorseClop's own 1.508 s and four falls |
 | `horse-soft-fast.wav` | horse: hooves on grass, fast | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - the same on HorseClop2's 2.606 s and its falls |
 | `horse-snow-slow.wav` | horse: hooves in snow, slow | `tools/horseSfx.mjs` | ours | n/a | synthesised from noise and sine, deterministically - a crackle of grains packing (1.2-3.5 kHz) over a muffled thump; HorseClop's cadence |

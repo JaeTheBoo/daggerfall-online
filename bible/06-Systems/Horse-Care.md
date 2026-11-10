@@ -58,8 +58,9 @@ horse's name and says its line. A feed is the Stable page's: the pack's food fir
 - **A pet** (`petHorse`) grows the bond `PET_BOND_TENTHS`, at most once in `PET_EVERY` (6 game hours). Four pets a day
   are less than half a day's oats, so feeding stays the bond's way. With care off a pet changes nothing. The last
   counted pet is kept by the horse's seed, as its breath is, and a load forgets it.
-- **The horse reacts.** Its head turns toward me and lowers, a nod for a pet and the muzzle to the palm for a feed. Its
-  ears come forward, and it chews what it eats (`touchPose.js`). On the Morrowind lane the 3D horse does this in the
+- **The horse reacts.** Its head turns toward me and lowers, a nod into my hand for a pet and its lower lip to my palm
+  for a feed. Its ears come forward, soft for a pet and pricked for a feed, and it chews what it eats on a slow beat
+  (`touchPose.js`). On the Morrowind lane the 3D horse does this in the
   world. On the classic lanes in first person a forged close-up plays instead
   (`07-Rendering/First-Person-Forge.md`, "The touch"), and my horse in the world stands down for it.
 - **It is heard**: a soft nicker for a pet, an apple's bite and the chewing for a feed (`touchView.js`).

@@ -103,29 +103,40 @@ export const benchLineFiles = (kind) =>
 /** Every bench file of both kinds. */
 export const benchFiles = () =>
   BENCH_KINDS.flatMap((kind) => [...benchFrameFiles(kind), ...benchCoatFiles(kind), ...benchLineFiles(kind)]);
-/** My horse up close as I pet it or feed it (fptouch.py `SHOTS`): a pet's eight, and a feed's ten for an apple and
- *  oats alike. */
+/** My horse up close as I pet it or feed it (fptouch.py `PET_SHOTS`, `FEED_SHOTS`): a pet's twelve, and a feed's
+ *  fourteen for an apple and oats alike. */
 export const TOUCH_SHOTS = Object.freeze([
-  ...Array.from({ length: 8 }, (_, k) => `pet-${k}`),
-  ...Array.from({ length: 10 }, (_, k) => `feed-${k}`),
+  ...Array.from({ length: 12 }, (_, k) => `pet-${k}`),
+  ...Array.from({ length: 14 }, (_, k) => `feed-${k}`),
 ]);
-/** The touch's canvases (fptouch.py `CANVAS`, fpreins.py `TOUCH_HANDS_CANVAS`): the screen whole. */
+/** The order each kind's shots play in (fptouch.py `SEQUENCES`): a pet strokes down the nose and back twice, a feed
+ *  chews twice. */
+export const TOUCH_SEQUENCES = Object.freeze({
+  pet: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => `pet-${k}`)),
+  feed: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 8, 9, 10, 11, 12, 13].map((k) => `feed-${k}`)),
+});
+/** The shots my hand is seen in (fptouch.py `hand_targets`), and those with the food still on my palm. */
+export const TOUCH_HAND_SHOTS = Object.freeze([
+  ...Array.from({ length: 10 }, (_, k) => `pet-${k + 1}`),
+  ...Array.from({ length: 7 }, (_, k) => `feed-${k + 1}`),
+]);
+export const TOUCH_FOOD_SHOTS = Object.freeze(Array.from({ length: 5 }, (_, k) => `feed-${k + 1}`));
+/** The touch's canvases (fptouch.py `CANVAS`: the screen whole; fpreins.py `TOUCH_HANDS_CANVAS`: its width, from the
+ *  highest row a hand reaches to its foot). */
 export const TOUCH_CANVAS = Object.freeze({ width: 400, height: 200 });
-export const TOUCH_HANDS_CANVAS = Object.freeze({ width: 400, height: 200 });
-/** The touch's right hand (fpreins.py `TOUCH_POSES`): three strokes down the face, held out, and lowered once fed. */
-export const TOUCH_POSES = Object.freeze(['stroke-0', 'stroke-1', 'stroke-2', 'offer', 'offer-1']);
-/** The food on the held-out palm. */
+export const TOUCH_HANDS_CANVAS = Object.freeze({ width: 400, height: 150 });
+/** The food on the palm held out. */
 export const TOUCH_FOODS = Object.freeze(['apple', 'oats']);
 export const touchFrameFile = (key) => `${RIDE_FORGE_DIR}TOUCH_${key}.png`;
 export const touchCoatFile = (key) => `${RIDE_FORGE_DIR}TOUCH_${key}_uv.png`;
-export const touchHandFile = (pose, set = null) => `${RIDE_FORGE_DIR}TOUCHHAND_${pose}${set ? `_${set}` : ''}.png`;
-export const touchFoodFile = (kind) => `${RIDE_FORGE_DIR}TOUCHFOOD_${kind}.png`;
+export const touchHandFile = (shot, set = null) => `${RIDE_FORGE_DIR}TOUCHHAND_${shot}${set ? `_${set}` : ''}.png`;
+export const touchFoodFile = (kind, shot) => `${RIDE_FORGE_DIR}TOUCHFOOD_${kind}_${shot}.png`;
 /** Every touch file: the horse's frames and coat maps, the hand in the glove and each set, the food. */
 export const touchFiles = () => [
   ...TOUCH_SHOTS.map(touchFrameFile),
   ...TOUCH_SHOTS.map(touchCoatFile),
-  ...[null, ...RUN_SETS].flatMap((set) => TOUCH_POSES.map((pose) => touchHandFile(pose, set))),
-  ...TOUCH_FOODS.map(touchFoodFile),
+  ...[null, ...RUN_SETS].flatMap((set) => TOUCH_HAND_SHOTS.map((shot) => touchHandFile(shot, set))),
+  ...TOUCH_FOODS.flatMap((kind) => TOUCH_FOOD_SHOTS.map((shot) => touchFoodFile(kind, shot))),
 ];
 /** Every file the forged ride is served as. */
 export const rideForgeFiles = () => [

@@ -803,19 +803,31 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   gone past 70 degrees. A turn is read off the front axle's steer, past half its lock. The hands draw as the ride's do
   (`rideHands.js`), on the bench's places. While it shows, my team's billboards, its traces and lines and the pole stand
   down (`horseCartPool.js`, `benchShown`). The Morrowind lane keeps its 3D team.
-- **The touch.** `tools/sprite-forge/fptouch.py` forges my horse up close as I pet it or feed it on foot. The eye is the
-  standing eye, a step out from the horse's head on its right, where the neck is bare. The horse is the ride's
-  Courser, bridled and saddled, in its idle. Its head turns toward the eye by touchPose.js's turns, bone for bone, so
-  the 3D horse and the close-up react alike. Eight shots for a pet and ten for a feed, cut on the screen's whole
-  canvas, graded as the ride is, with coat maps.
-- **The touch's hand.** `fpreins.py --touch` draws the right hand, nearer the eye than the horse, so it is drawn over
-  it. It strokes open down the face, three places (`TOUCH_POSES`), or is held out cupped under the muzzle and lowered a
-  little once fed. Each pose comes in the glove and every set. The apple and the oats on the palm are modelled from
-  numbers and drawn raw. A bluish grey on the coat is warmed (`warm_greys`): the sky's light lies on the muzzle's grey
+- **The touch.** `tools/sprite-forge/fptouch.py` forges my horse up close as I pet it or feed it on foot: the ride's
+  Courser, bridled and saddled, in its idle, its body smoothed so its facets do not show this near. Each kind has its
+  own eye at the standing eye's height, where my arm reaches the horse with its elbow off the screen. A pet stands off
+  the right of the neck: the head turns round to me and lowers into my hand. A feed stands an arm's reach from my palm
+  held out before the muzzle, seeing the head from the side. The head reaches down until its lower lip rests on the
+  palm (`FEED_TURN`, `FEED_LOWER`, solved by `--reach` and checked each run). The turns are touchPose.js's, bone for
+  bone, so the 3D horse and the close-up react alike.
+- **The touch's shots.** Twelve for a pet and fourteen for a feed, on the screen's whole canvas, graded as the ride is,
+  with coat maps. Each kind's `SEQUENCES` is the order the game plays them: a stroke down the nose and back twice, or a
+  bite and two chews. A bluish grey on the coat is warmed (`warm_greys`): the sky's light lies on the muzzle's grey
   skin up close.
+- **The touch's hand.** `fpreins.py --touch` draws the right hand in each shot it is seen in, at its own size
+  (`TOUCH_HAND`). The fists are drawn larger, as Daggerfall's are, and that large they would hide the horse's face. Its
+  pose is solved once on the fitter's mesh (`place_hand`): the palm on the shot's target (fptouch.py `hand_targets`),
+  facing it, the fingers along it as near as the wrist allows, the elbow off the screen. A pet's palm lies on the nose
+  where the stroke casts on the hide (`STROKE`), the fingers up the face. A feed's is held under the lips, rises into
+  place and lowers away once the food is taken. The horse is held out, so its lips hide the fingers they close over.
+  Each shot comes in the glove and every set.
+- **The touch's food.** The apple and the oats are modelled from numbers and laid on the palm in each shot they are on
+  it, drawn raw, with the hand and the horse held out.
 - **The touch in the game.** `src/systems/horse/touchView.js` plays it in first person on the classic lanes while a pet
-  or a feed lasts (`touchFrameAt`), in my horse's look and my gauntlets. The food stays on the palm until the bite.
-  While it shows, my horse in the world, the weapon and the other hand stand down. Turning or stepping away ends it.
+  or a feed lasts: the kind's sequence, each shot an equal share of the moment (`touchFrameAt`). It draws the horse in
+  my horse's look, then my hand in my gauntlets, then the food. The food leaves the palm at the bite, and the bite and
+  the chewing sound as the jaw closes. While it shows, my horse in the world, the weapon and the other hand stand
+  down. Turning or stepping away ends it.
 
 - **The ride's coat.** Each shot has a coat map (`RIDE_<shot>_uv.png`): each coat pixel's texel of the 3D horse's coat,
   its column in red and its row in green. A look is dyed on those texels, as the 3D horse is dyed, and the frame lights
@@ -1190,9 +1202,11 @@ The cart's frames take the ride's grade, so they are rendered after it:
 python -I tools/sprite-forge/fpride.py --cart --out public/art/ride --samples 64
 ```
 
-The touch's close-up takes the ride's grade, and its hand and food are rendered after it:
+The touch's close-up takes the ride's grade, and its hand and food are rendered after it. A feed's palm moved needs
+its reach solved again first (`--reach` prints `FEED_TURN` and `FEED_LOWER`, and touchPose.js takes the same):
 
 ```
+python -I tools/sprite-forge/fptouch.py --reach
 python -I tools/sprite-forge/fptouch.py --out public/art/ride --samples 64
 python -I tools/sprite-forge/fpreins.py --touch --out public/art/ride --samples 64
 ```
@@ -1474,8 +1488,10 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - The bench's picture slides with the look's turn but not with its pitch, as the ride's does not: looked up or down, the
   pair stays where the forge's look puts it, over the world.
 - On the Caravan, whose pair stands further off, the fists stand over the inner edges of the horses' backs.
-- The touch's close-up is one view, from the horse's right, whatever side I stand on, and the stroking hand covers
-  most of the face. A parked pair's other horse stands down with mine while it plays.
+- The touch's close-up is one view for each kind, from the horse's right, whatever side I stand on. A parked pair's
+  other horse stands down with mine while it plays.
+- To reach the horse with its elbow off the screen, the touch's arm takes the shoulder forward with it (`UPPER_ARM`),
+  further than a shoulder goes. The upper arm is never seen.
 - On the Morrowind lane the 3D horse is drawn in first person, and the Morrowind arms hold no reins there.
 - The ride's neck shows no muscle of its own: Daggerfall paints the neck's muscles, and the Courser's neck is smooth, so
   only the coat's painted shading gives it form. Its view also shows the head from behind, where Daggerfall's shows the

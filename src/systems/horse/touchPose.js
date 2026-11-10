@@ -9,17 +9,19 @@ export const TOUCH_TURN = Object.freeze({
   most: 55,
   share: Object.freeze({ NeckBase: 0.3, NeckUpper: 0.35, Head: 0.35 }),
 });
-/** Each moment's lowering, degrees about the side (down negative): a pet a nod, a feed the muzzle to the palm. */
-const FEED_LOWER = Object.freeze({ NeckBase: -14, NeckUpper: -6, Head: -10 });
+/** Each moment's lowering, degrees about the side (down negative): a pet a nod into the hand, a feed the lower lip to
+ *  the palm held out (the close-up's, tools/sprite-forge/fptouch.py PET_LOWER and FEED_LOWER). */
+const FEED_LOWER = Object.freeze({ NeckBase: -9.3, NeckUpper: 4.3, Head: 0 });
 export const TOUCH_LOWER = Object.freeze({
-  pet: Object.freeze({ NeckBase: -6, Head: -8 }),
+  pet: Object.freeze({ NeckBase: -8, Head: -6 }),
   apple: FEED_LOWER,
   oats: FEED_LOWER,
 });
-/** The ears pricked forward, degrees. */
-export const EARS_FORWARD = -15;
-/** The chewing: from this second of a feed, this many chews a second, the jaw open between these degrees. */
-export const CHEW = Object.freeze({ from: 0.9, hz: 2.2, open: Object.freeze([3, 8]) });
+/** The ears forward, degrees: a little and soft for a pet, pricked for a feed. */
+export const TOUCH_EARS = Object.freeze({ pet: -5, apple: -15, oats: -15 });
+/** The chewing: from this second of a feed (the jaw's first close after the bite), this many chews a second, the jaw
+ *  open between these degrees, as the close-up chews. */
+export const CHEW = Object.freeze({ from: 1.4, hz: 1.25, open: Object.freeze([3, 9]) });
 /** Seconds the pose eases in at a moment's start and out at its end. */
 const EASE = 0.45;
 
@@ -53,7 +55,7 @@ function times(first, then) {
 }
 
 /** The player's bearing from a horse, radians, positive to its right: its `feet`, `forward` (x, z) and the `eye`. */
-export function bearingTo(feet, forward, eye) {
+export function bearingFromHorse(feet, forward, eye) {
   if (!feet || !forward || !eye) return 0;
   const dx = eye[0] - feet[0],
     dz = eye[2] - feet[2];
@@ -82,8 +84,8 @@ export function touchTurns(moment, bearing = 0) {
   }
   const side = rotation([0, 0, 1], headTurn);
   const across = [side[0], side[3], side[6]]; // the head's own side, turned with it
-  turns.set('Ear.L', rotation(across, EARS_FORWARD * ease));
-  turns.set('Ear.R', rotation(across, EARS_FORWARD * ease));
+  turns.set('Ear.L', rotation(across, TOUCH_EARS[moment.kind] * ease));
+  turns.set('Ear.R', rotation(across, TOUCH_EARS[moment.kind] * ease));
   if (moment.kind !== 'pet' && seconds >= CHEW.from) {
     const beat = 0.5 - 0.5 * Math.cos(2 * Math.PI * CHEW.hz * (seconds - CHEW.from));
     turns.set('Jaw', rotation(across, -(CHEW.open[0] + (CHEW.open[1] - CHEW.open[0]) * beat) * ease));

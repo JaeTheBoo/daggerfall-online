@@ -16,7 +16,7 @@
 //   horse-spook          the alarm: a sharp snort and a harder one on its heels, higher and quicker in the flutter
 //   horse-nicker         a pet's answer: a low voice through the closed mouth in four soft breaths, ~120 Hz falling
 //   horse-bite           an apple's crack under the teeth: a bright burst and its splinters, the jaw's knock under it
-//   horse-chew           five grinding chews: the teeth meeting, a little crunch and a wet rub, the last ones softer
+//   horse-chew           three grinding chews: the teeth meeting, a little crunch and a wet rub, the last ones softer
 //   horse-soft-slow/-fast  hooves on grass and earth: a dull thump (no ring - the ground takes it), the turf's swish and
 //                        a clod or two - on DAGGER.SND's own rhythm: the slow clop's four falls in 1.508 s, the fast
 //                        clop's ten in 2.606 s, each fall at the accent the classic clip gives it (measured off the
@@ -342,9 +342,9 @@ function bite(seed) {
   };
 }
 
-/** The chewing: five grinding chews, a jaw's slow beat - each a soft knock of the teeth meeting and a little crunch of
- *  what is ground between them, a wet rub under it, the last ones softer. */
-function chew(seed, { count = 5, every = 0.42 } = {}) {
+/** The chewing: three grinding chews on the close-up's beat (touchPose.js CHEW) - each a soft knock of the teeth
+ *  meeting and a little crunch of what is ground between them, a wet rub under it, the last ones softer. */
+function chew(seed, { count = 3, every = 0.8 } = {}) {
   return () => {
     const rand = rng(seed);
     const len = count * every + 0.2;
