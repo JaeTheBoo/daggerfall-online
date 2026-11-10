@@ -151,5 +151,14 @@
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
     ]
+  },
+  {
+    "name": "WODMASSIF-kept-whole",
+    "file": "src/world/worldOfDaggerfall/wodMassifStand.js",
+    "old": "      kept = { groundKey, massif: slim(step.value), near, far: near + 1 };",
+    "new": "      kept = { groundKey, massif: step.value, near, far: near + 1 };",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
   }
 ]

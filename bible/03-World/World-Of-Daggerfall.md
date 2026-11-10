@@ -39,12 +39,12 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
 - **The massif's detail.** Spurs run down the fall line from each summit; crags roughen the heights; strata ledges terrace
   the steep flanks on gently dipping beds; talus lies at the foot. All of it is hash noise in sums, products, quotients and
   square roots, so every client stands the same rock.
-- **The massif's mesh.** A restricted quadtree refines the drawn form to about 9,000 faces (8,500 to 8,900 on the nine
+- **The massif's mesh.** A restricted quadtree refines the drawn form to about 9,000 faces (8,660 to 9,050 on the nine
   layouts). The collision form and the far form are it coarsened, the merge that departs least first. The collision form
-  stays within 1.5 m of the drawn one, so it is barely coarser (7,900 to 8,500 faces). The far form stays within 10 m
-  (2,500 to 3,700 faces) and is drawn past its distance (`render/renderer.js` `lodFar`): 515 m for each metre of its
-  error, 0.9 to 2.6 km past the massif's reach. A massif builds in 60 to 400 ms, a breath at a time, and keeps about
-  1 MB of models (the twelve most recent are kept).
+  stays within 1.5 m of the drawn one, so it is barely coarser (8,190 to 8,650 faces). The far form stays within 10 m
+  (2,540 to 4,110 faces) and is drawn past its distance (`render/renderer.js` `lodFar`): 515 m for each metre of its
+  error, 0.9 to 2.6 km past the massif's reach (2.6 km on the nine). A massif builds in 0.1 to 0.4 s, a breath at a
+  time, the first up to 0.7 s. A kept massif holds its three forms, about 0.5 MB; the twelve most recent are kept.
 - **The massif's foot.** It stands on the pixel's own samples over its tile, and past the tile on the neighbours' ground
   as their builds stand it (`TerrainGenClient.groundKernel`). It eases 3 m under the ground over 24 m past the outline,
   and a 40 m skirt hangs under it, so its edge never floats. Every edge is shared by two faces but the skirt's lowest ring.

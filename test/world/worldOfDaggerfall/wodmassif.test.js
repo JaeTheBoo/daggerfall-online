@@ -578,6 +578,9 @@ test('WOD-MASSIF: stood on the model door - kept by its instance and its ground,
   const d = a.massif.reach + a.massif.lodM;
   assert.equal(a.gpu.lodFar.d2, d * d);
   assert.deepEqual(a.gpu.lodFar.at, a.massif.centre);
+  // kept, it holds its forms and numbers, not its build's ground grids (some 3 MB a massif)
+  assert.ok(a.massif.near && a.massif.collide && a.massif.rocks && a.massif.stats);
+  for (const field of ['groundAt', 'underAt', 'frame', 'relief']) assert.equal(a.massif[field], undefined, field);
   const again = await standWodMassif({ key: 'A', groundKey: 'g1', job: { ...job, pieces: [] }, getGpuMesh });
   assert.equal(again.id, a.id, 'the same instance on the same ground: kept, not built again');
   const moved = await standWodMassif({ key: 'A', groundKey: 'g2', job, getGpuMesh });

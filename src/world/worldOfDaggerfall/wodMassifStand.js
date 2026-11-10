@@ -95,7 +95,7 @@ export async function standWodMassif({ key, groundKey, job, getGpuMesh, breathe 
       _next++;
       _models.set(near, step.value.near);
       _models.set(near + 1, step.value.far);
-      kept = { groundKey, massif: step.value, near, far: near + 1 };
+      kept = { groundKey, massif: slim(step.value), near, far: near + 1 };
     }
   }
   _kept.delete(key);
@@ -112,6 +112,19 @@ export async function standWodMassif({ key, groundKey, job, getGpuMesh, breathe 
   if (far) gpu.lodFar = { mesh: far, at: built.centre, d2: reach * reach };
   return { gpu, far, id: kept.near, massif: built };
 }
+
+/** What a kept massif holds: its forms and numbers. Its build's ground and relief read grids some 3 MB a massif. */
+const slim = ({ near, far, collide, box, centre, reach, lodM, rocks, stats }) => ({
+  near,
+  far,
+  collide,
+  box,
+  centre,
+  reach,
+  lodM,
+  rocks,
+  stats,
+});
 
 function forget(key) {
   const k = _kept.get(key);
