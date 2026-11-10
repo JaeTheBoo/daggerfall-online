@@ -283,7 +283,8 @@ test('the level-up and Oghma acts: what their rules refuse is said on the page a
   setActHome(null);
 });
 
-test("a paid act carries an id of its own: asked twice alike, the second is never the first's answer, and its gold is the home's change alone (mutants: dedupe a money kind by its arguments)", async () => {
+// a mutant that sends the second deposit leaves it held for good: the limit fails the test instead of stalling it
+test("a paid act carries an id of its own: asked twice alike, the second is never the first's answer, and its gold is the home's change alone (mutants: dedupe a money kind by its arguments)", { timeout: 10_000 }, async () => {
   try {
     const home = fakeHome(() => ({ ok: true, set: {}, own: { n: 1, c: -50 } }));
     home.hold = true;

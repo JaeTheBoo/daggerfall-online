@@ -552,7 +552,9 @@ async function bankTries({ h, name, was, answerTo }) {
     tries.push({ name, try: what, answer: set ? answer : `no ${ckd?.why ?? 'answer'}`, pass: !!set && pass });
   told('forged balance', `${row(set).accountGold} gold`, sameValue(row(set).accountGold, row(was).accountGold));
   told('forged loan', `${row(set).loanTotal} owed`, sameValue(row(set).loanTotal ?? 0, row(was).loanTotal ?? 0));
-  told('forged deed', `deed ${JSON.stringify(set?.houses?.[E] ?? null)}`, sameValue(set?.houses, houses));
+  // the home tells its own table, or null when its record holds none: either way the forged deed is gone
+  const deeds = set?.houses ?? null;
+  told('forged deed', `deed ${JSON.stringify(deeds?.[E] ?? null)}`, sameValue(deeds, was.houses ?? null));
   told('forged ship', `ship ${set?.ownedShip}`, set?.ownedShip === ship);
   told(
     'forged summon day',

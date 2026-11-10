@@ -207,15 +207,6 @@
     ]
   },
   {
-    "name": "EMPIRE-ACCOUNT-house-from-the-branch",
-    "file": "src/systems/banking.js",
-    "old": "  const bank = accounts[goldRegion(accounts, regionIndex, online)];   // EMPIRE-ACCOUNT: online, the Empire's account pays\n  const account = bank.accountGold;",
-    "new": "  const bank = accounts[regionIndex];\n  const account = bank.accountGold;",
-    "tests": [
-      "test/systems/empireaccount.test.js"
-    ]
-  },
-  {
     "name": "EMPIRE-ACCOUNT-house-sold-to-the-branch",
     "file": "src/systems/banking.js",
     "old": "(scenes/worldModes.js deedSellPrice)\n  accounts[goldRegion(accounts, regionIndex, online)].accountGold += price;",

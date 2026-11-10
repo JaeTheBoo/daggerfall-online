@@ -7,7 +7,7 @@
     "tests": [
       "test/systems/realmHome.test.js"
     ],
-    "why": "the next act's checkpoint would go before the last act's page half ran: a second paid act lands free"
+    "why": "the next act's checkpoint would go before the last act's page half ran, and carry the save from before it"
   },
   {
     "name": "ACTWAIT-late-not-kept",

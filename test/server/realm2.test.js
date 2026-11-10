@@ -138,7 +138,8 @@ test('REALM P1.2: offline keeps the newest save for the next checkpoint; nothing
   assert.equal((await realmFetch(io, id)).text, first(id, 'back'));
 });
 
-test('REALM P1.2: another tab\'s join ends this session - said once, and no checkpoint of it is ever sent again; a leave gives the lease up', async () => {
+// a mutant that lets the lost session still send leaves a checkpoint waiting for good: the limit fails it instead
+test('REALM P1.2: another tab\'s join ends this session - said once, and no checkpoint of it is ever sent again; a leave gives the lease up', { timeout: 10_000 }, async () => {
   const { io, door } = await device();
   const { id, lease, seq } = (await realmCreate(io, 'Nystul')).data;
   const said = [];

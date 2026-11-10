@@ -1375,7 +1375,7 @@
  "src/systems/automap/automapModel.js": 3,
  "src/systems/automap/automapPick.js": 2,
  "src/systems/ayleidStones.js": 3,
- "src/systems/banking.js": 68,
+ "src/systems/banking.js": 67,
  "src/systems/beltLantern.js": 3,
  "src/systems/betterAmbience.js": 13,
  "src/systems/biography.js": 16,
