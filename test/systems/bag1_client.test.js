@@ -818,6 +818,9 @@ test('BAG1 (AUDIT2 H1/U2/U1/U11/U14): the Stores page empties the bag into the p
   bagItemsOf(e).push(rotten);
   assert.equal(materialKeyOfItem(rotten), null, 'no material: no Put in takes it');
   assert.equal(bagMayLeave(e), false);
+  // a kilogram on the back already: the logs taken first would fill the pack to its last kilogram and leave the meat
+  e.items.push(Object.assign(mintMaterialItem(HERB, true), { stackCount: 4 }));
+  assert.equal(carriedWeight(e), 1);
   const r = emptyBagIntoPack(e);
   assert.ok(e.items.includes(rotten) && !bagItemsOf(e).includes(rotten), 'the rotted meat out first - never left behind by a pack the logs filled');
   const logs = sumOf(e.items, OAK);

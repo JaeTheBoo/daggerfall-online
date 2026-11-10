@@ -341,7 +341,9 @@
     "new": "      birthSkillOk(save, { legacy: true }) &&",
     "tests": [
       "test/systems/level45_cap.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "the skills' birth law decides it first: birthSkillsRefusal holds each skill of a newborn with no heir to a creation's roll and pools, whose highest sum is the rolled ceiling, so the larger ceiling admits no save that law lets through"
   },
   {
     "name": "BIRTHCLASS-heir-index-unmapped",
