@@ -47,6 +47,8 @@ narrow for their bodies, so a helm is measured across the middle of the head, cr
 is narrowed across, its height kept, and drawn again (`fit_helm`).
 
 **Armour: the light.** Each piece is rendered grey on the forge's own lights, its fine detail averaged into its texels.
+Its plate then takes its light from its facing (`chrome`, a normal render): bright down each plate's middle, dark at
+its rims, a dark seam where plates meet, as Daggerfall's records draw plate.
 Every texel's material is read by a second render (`_ids`): plate, mail, leather or other. Plate and mail are graded
 share for share onto the shading of Daggerfall's own records of that piece, by each face's tone, so a helm under the
 top light stays as grey as Daggerfall's helms. They are then laid grey on the metal band's steps (layers.py `dyeable`). As the studio decodes an armour

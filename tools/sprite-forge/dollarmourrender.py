@@ -333,9 +333,9 @@ def _id_material(cls):
     return m
 
 
-def _ids(obs):
-    """Each texel's class (`CLASSES`, from 1; 0 none) as the shown objects `obs` stand: each material swapped for its
-    class's flat colour for one render, then given back."""
+def _flat(obs, material, view='Standard'):
+    """One render of the shown objects `obs` with each material swapped for `material(it)`, then given back: flat
+    colours as they are (no exposure, `view`), one point a texel, so each texel is what lies at its middle."""
     import bpy
     sc = bpy.context.scene
     kept = []
@@ -347,20 +347,100 @@ def _ids(obs):
                 continue
             mat = slot.material
             kept.append((ob, i, mat, slot.link))
-            slot.link = 'OBJECT'   # the id on this object alone: a mesh shared with a hidden one keeps its own
-            slot.material = _id_material(class_of(mat.name))
-    samples, exposure, width = sc.cycles.samples, sc.view_settings.exposure, sc.cycles.filter_width
-    # the ids' flat colours as they are, one point a texel: the class of what lies at its middle
-    sc.cycles.samples, sc.view_settings.exposure, sc.cycles.filter_width = 1, 0.0, 0.01
+            slot.link = 'OBJECT'   # on this object alone: a mesh shared with a hidden one keeps its own
+            slot.material = material(mat)
+    v = sc.view_settings
+    keep = sc.cycles.samples, v.exposure, sc.cycles.filter_width, v.view_transform
+    sc.cycles.samples, v.exposure, sc.cycles.filter_width, v.view_transform = 1, 0.0, 0.01, view
     try:
-        pic = _render()
+        return _render()
     finally:
-        sc.cycles.samples, sc.view_settings.exposure, sc.cycles.filter_width = samples, exposure, width
+        sc.cycles.samples, v.exposure, sc.cycles.filter_width, v.view_transform = keep
         for ob, i, mat, link in reversed(kept):
             ob.material_slots[i].material = None
             ob.material_slots[i].link = link
+
+
+def _ids(obs):
+    """Each texel's class (`CLASSES`, from 1; 0 none) as the shown objects `obs` stand: each material swapped for its
+    class's flat colour for one render."""
+    pic = _flat(obs, lambda mat: _id_material(class_of(mat.name)))
     k = np.clip(np.round(pic[..., 0] / 40.0), 0, len(CLASSES)).astype(np.int32)
     return np.where(pic[..., 3] > 0, k, 0)
+
+
+def _normal_material():
+    """Each point's facing as the camera sees it, as a colour (`_normals`)."""
+    import bpy
+    if 'id.normal' in bpy.data.materials:
+        return bpy.data.materials['id.normal']
+    m = bpy.data.materials.new('id.normal')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    turn = nt.nodes.new('ShaderNodeVectorTransform')
+    turn.vector_type, turn.convert_from, turn.convert_to = 'NORMAL', 'WORLD', 'CAMERA'
+    half = nt.nodes.new('ShaderNodeVectorMath')
+    half.operation = 'MULTIPLY_ADD'
+    half.inputs[1].default_value = half.inputs[2].default_value = (0.5, 0.5, 0.5)
+    em = nt.nodes.new('ShaderNodeEmission')
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(geo.outputs['Normal'], turn.inputs['Vector'])
+    nt.links.new(turn.outputs['Vector'], half.inputs[0])
+    nt.links.new(half.outputs['Vector'], em.inputs['Color'])
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    return m
+
+
+def _normals(obs):
+    """Each texel's facing (x right, y up, z to the viewer) as the shown objects `obs` stand; a texel its one point
+    misses takes its nearest's."""
+    from scipy import ndimage as ndi
+    pic = _flat(obs, lambda mat: _normal_material(), view='Raw')
+    n = pic[..., :3].astype(np.float64) / 127.5 - 1.0
+    n[..., 2] *= -1.0   # Cycles' camera looks down its own +z
+    hit = pic[..., 3] > 0
+    if hit.any() and not hit.all():
+        _, (iy, ix) = ndi.distance_transform_edt(~hit, return_indices=True)
+        n = n[iy, ix]
+    return n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
+
+
+SHINE = {'key': (-0.25, 0.3, 0.92), 'ambient': 0.08, 'diffuse': 0.55, 'gloss': 0.9, 'sharp': 20.0,
+         'smooth': 1.0, 'fold': 0.3, 'seam': 0.5}
+# plate lit as Daggerfall's records light theirs: a key from the front, up and to the left, a gloss where a plate faces
+# it; its facing smoothed over `smooth` texels, and a texel where it folds past `fold` (1 - cos) darkened to `seam`
+
+
+def chrome(pic, ids, n):
+    """`pic` with its plate's light taken from its facing (`_normals`, `SHINE`): each plate bright down its middle, dark
+    at its rims, glossed where it faces the key, a dark seam where one plate meets the next, as Daggerfall's records
+    draw plate. The forge's lights fall nearly evenly across a plate, and that even light, graded onto the band, breaks
+    into patches of one step and the next (a dye's black beside its blue); a facet finer than a texel, lit alone, is a
+    speck. A mail's rings keep the render's light."""
+    from scipy import ndimage as ndi
+    on = (pic[..., 3] > 0) & (clean_ids(pic, ids) == CLASSES.index('metal') + 1)
+    if not on.any():
+        return pic
+    m = on.astype(np.float64)
+    weight = np.maximum(ndi.gaussian_filter(m, SHINE['smooth']), 1e-6)
+    soft = np.stack([ndi.gaussian_filter(n[..., c] * m, SHINE['smooth']) for c in range(3)], axis=-1) / weight[..., None]
+    soft /= np.maximum(np.linalg.norm(soft, axis=2, keepdims=True), 1e-6)
+    key = np.asarray(SHINE['key'], dtype=np.float64)
+    key /= np.linalg.norm(key)
+    half = key + np.array([0.0, 0.0, 1.0])
+    half /= np.linalg.norm(half)
+    light = (SHINE['ambient'] + SHINE['diffuse'] * np.clip(soft @ key, 0.0, 1.0)
+             + SHINE['gloss'] * np.clip(soft @ half, 0.0, 1.0) ** SHINE['sharp'])
+    fold = np.zeros(on.shape)
+    for step in ((0, 1), (1, 0), (0, -1), (-1, 0)):   # the sharpest turn to a plate texel beside it
+        beside = np.roll(n, step, axis=(0, 1))
+        fold = np.maximum(fold, np.where(np.roll(on, step, axis=(0, 1)), 1.0 - (n * beside).sum(axis=2), 0.0))
+    light = np.where(fold > SHINE['fold'], light * SHINE['seam'], light)
+    out = pic.copy()
+    out[on, :3] = np.clip(np.round(light[on] * 255), 0, 255).astype(np.uint8)[:, None]
+    return out
 
 
 def facing(pose):
@@ -432,12 +512,14 @@ def _body(A):
 
 
 def draw_piece(A, by, piece):
-    """One piece of the worn set alone over the canvas, the body held out: ((H, W, 4) uint8, its classes)."""
+    """One piece of the worn set alone over the canvas, the body held out: ((H, W, 4) uint8, its classes), its plate
+    lit by its facing (`chrome`)."""
     for ob in _body(A):
         ob.is_holdout = True
     for ob in (ob for obs in by.values() for ob in obs):
         ob.hide_render = ob not in by[piece] or ob.name in A.posed_out
-    return _render(), _ids(by[piece])
+    pic, ids = _render(), _ids(by[piece])
+    return chrome(pic, ids, _normals(by[piece])), ids
 
 
 def helm_width(classes, rows):
