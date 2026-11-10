@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { isMain } from './lib/isMain.mjs';
 import {
   IMPERIAL,
   IMPERIAL_SPAN,
@@ -225,7 +226,7 @@ export function bakeSet() {
   };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const t0 = performance.now();
   const bytes = encodeSet(bakeSet());
   const packed = gzipSync(bytes, { level: 9 });
