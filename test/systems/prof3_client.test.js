@@ -61,7 +61,7 @@ test('PROF3 DONE WHEN: a crafted Mithril Longsword is DFU\'s, with its quality -
   assert.equal(book.pendingCrafts, 0);
 });
 
-test('PROF3 book: a craft is kept before it is asked - silence keeps it, the answer mints its pieces once; two tabs settling one kept craft mint it once; a refusal lets it go', async () => {
+test('PROF3 book: a craft is kept before it is asked - silence keeps it, the answer mints its pieces once; two tabs settling one kept craft mint it once; a refusal lets it go', { timeout: 10_000 }, async () => {
   const storage = memStorage();
   let online = false, asked = 0;
   const answer = (rid) => ({ ok: true, data: { recipe: 'dagger:iron', quality: 1, count: 1, seed: 7, maker: 'Ann', xp: 20, first: true, pieces: [{ provenance: PROV, record: null }], stores: [], track: null, rid } });
