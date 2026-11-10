@@ -47,8 +47,10 @@ narrow for their bodies, so a helm is measured across the middle of the head, cr
 is narrowed across, its height kept, and drawn again (`fit_helm`).
 
 **Armour: the plate's light.** A piece's plate takes its light from its facing (`chrome`, a normal render): bright
-down each plate's middle, dark at its rims, a dark seam where plates meet, as Daggerfall's records draw plate. Mail
-keeps the render's light.
+down each plate's middle, dark at its rims, a dark seam where plates meet, as Daggerfall's records draw plate. A seam
+is a line (`seams`). A texel turned from nearly all round it, such as a rivet, takes its neighbours' facing. A line
+broken by one texel is joined, and a seam shorter than ten texels is dropped, so none reads as a black fleck or a
+stitch. Mail keeps the render's light.
 
 **Armour: the light.** Each piece is rendered grey on the forge's own lights, its fine detail averaged into its texels.
 Every texel's material is read by a second render (`_ids`): plate, mail, leather or other. Plate and mail are graded

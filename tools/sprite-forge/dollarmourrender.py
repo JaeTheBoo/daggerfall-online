@@ -408,9 +408,44 @@ def _normals(obs):
 
 
 SHINE = {'key': (-0.25, 0.3, 0.92), 'ambient': 0.08, 'diffuse': 0.55, 'gloss': 0.9, 'sharp': 20.0,
-         'smooth': 1.0, 'fold': 0.3, 'seam': 0.5}
+         'smooth': 1.0, 'fold': 0.3, 'seam': 0.5, 'speck': 3, 'least': 10}
 # plate lit as Daggerfall's records light theirs: a key from the front, up and to the left, a gloss where a plate faces
-# it; its facing smoothed over `smooth` texels, and a texel where it folds past `fold` (1 - cos) darkened to `seam`
+# it; its facing smoothed over `smooth` texels, and a texel where it folds past `fold` (1 - cos) darkened to `seam`.
+# A texel turned from `speck` of the four beside it is a rivet or a facet's sliver, and a seam of fewer than `least`
+# texels is a fleck: neither is where one plate meets the next (`seams`)
+BESIDE = ((0, 1), (1, 0), (0, -1), (-1, 0))
+
+
+def turns(normals, on):
+    """How far each plate texel turns from each plate texel beside it (1 - cos; 0 where that one is not plate)."""
+    out = []
+    for step in BESIDE:
+        near = np.roll(on, step, axis=(0, 1)) & on
+        out.append(np.where(near, 1.0 - (normals * np.roll(normals, step, axis=(0, 1))).sum(axis=2), 0.0))
+    return np.stack(out)
+
+
+def seams(normals, on):
+    """Where one plate meets the next: plate texels folding from one beside them past `SHINE['fold']`, in lines. A
+    texel turned from nearly all round it takes its neighbours' facing first, a line broken by one texel is joined, and
+    a piece shorter than `SHINE['least']` is dropped. Darkened, each of those read as a black fleck or a stitch."""
+    from scipy import ndimage as ndi
+    normals = normals.copy()
+    turn = turns(normals, on)
+    speck = on & ((turn > SHINE['fold']).sum(axis=0) >= SHINE['speck'])
+    if speck.any():
+        kept = (on & ~speck).astype(np.float64)
+        cross = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]], dtype=np.float64)
+        mean = np.stack([ndi.convolve(normals[..., c] * kept, cross, mode='constant') for c in range(3)], axis=-1)
+        normals[speck] = mean[speck] / np.maximum(np.linalg.norm(mean[speck], axis=1, keepdims=True), 1e-6)
+        turn = turns(normals, on)
+    seam = on & (turn.max(axis=0) > SHINE['fold'])
+    for line in (np.ones((1, 3), dtype=bool), np.ones((3, 1), dtype=bool)):
+        seam |= on & ndi.binary_closing(seam, structure=line)
+    parts, count = ndi.label(seam, structure=np.ones((3, 3)))
+    if count:
+        seam &= np.bincount(parts.ravel())[parts] >= SHINE['least']
+    return seam
 
 
 def chrome(pic, ids, n):
@@ -433,11 +468,7 @@ def chrome(pic, ids, n):
     half /= np.linalg.norm(half)
     light = (SHINE['ambient'] + SHINE['diffuse'] * np.clip(soft @ key, 0.0, 1.0)
              + SHINE['gloss'] * np.clip(soft @ half, 0.0, 1.0) ** SHINE['sharp'])
-    fold = np.zeros(on.shape)
-    for step in ((0, 1), (1, 0), (0, -1), (-1, 0)):   # the sharpest turn to a plate texel beside it
-        beside = np.roll(n, step, axis=(0, 1))
-        fold = np.maximum(fold, np.where(np.roll(on, step, axis=(0, 1)), 1.0 - (n * beside).sum(axis=2), 0.0))
-    light = np.where(fold > SHINE['fold'], light * SHINE['seam'], light)
+    light = np.where(seams(n, on), light * SHINE['seam'], light)
     out = pic.copy()
     out[on, :3] = np.clip(np.round(light[on] * 255), 0, 255).astype(np.uint8)[:, None]
     return out
