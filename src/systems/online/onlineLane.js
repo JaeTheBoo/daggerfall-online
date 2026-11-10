@@ -375,7 +375,7 @@ export const ONLINE_ROOM_MOD_KEYS = Object.freeze({
   // rock in it, so two players who disagree walk two terrains and pass
   // through each other's boulders - the roads' own reason, word for
   // word. Its one switch is the room's.
-  'world-of-daggerfall': Object.freeze({ Enabled: true, Mountains: false }), // WOD-PEAKS: and its massifs the room's too - they level the ground and stand rock
+  'world-of-daggerfall': Object.freeze({ Enabled: true, Mountains: true }), // WOD-PEAKS: and its massifs the room's too, on as everywhere - they level the ground and stand rock
   // WD3 (2026-10-01, Mac: "ensure this doesn't conflict or regress anything (For example housing customization)"): the
   // towns themselves. Beautiful Villages and Beautiful Cities lay 7,727 of Daggerfall's places out again - new streets,
   // new walls, every building where its block now stands - so two players who disagree walk two towns, one through the

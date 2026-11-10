@@ -53,7 +53,7 @@ export const WOD_VENDOR = 'world-of-daggerfall';
 /** The mod's switch, read where the world mounts (the loader is built
  *  once per world, as DFU builds it once per run). */
 export const wodOn = () => !!modSetting(WOD_VENDOR, 'Enabled');
-/** WOD-PEAKS: the mod's Mountains layouts - each one massif (wodMassif.js) - stood at all (modSettings.js `Mountains`, off). Read with
+/** WOD-PEAKS: the mod's Mountains layouts - each one massif (wodMassif.js) - stood at all (modSettings.js `Mountains`, on). Read with
  *  the switch, once a world. */
 export const wodMountainsOn = () => !!modSetting(WOD_VENDOR, 'Mountains');
 
@@ -196,7 +196,7 @@ export class WodWorld {
   ) {
     this.sources = sources;
     this.online = online;
-    this.mountains = !!mountains; // WOD-PEAKS: the Mountains layouts stood (off by default - the landforms' rounded peaks stand instead)
+    this.mountains = !!mountains; // WOD-PEAKS: the Mountains layouts stood, each one massif (openWodWorld reads the switch, on by default)
     this.warn = warn;
     this.session = new LocationSession();
     /** name -> LocationPrefab, or null for a file that failed to read */

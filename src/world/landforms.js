@@ -189,7 +189,7 @@ export const LANDFORM_DIALS = Object.freeze({
   hills: Object.freeze({ uplandAt: 700, coast: 1.25, region: 2400, warp: 80, warpScale: 520, scales: Object.freeze([300, 125, 50]), weights: Object.freeze([1, 0.36, 0.1]) }),
   // LANDFORM8 (WOD-PEAKS, 2026-10-09, the owner: "can you place more rounded not SUPER HUGE mountains?"): a mountain
   // land's `peaks` - rounded mountains standing on its hills where World of Daggerfall's faceted spires stood
-  // (modSettings.js world-of-daggerfall `Mountains`, now off): one to a `cell` (samples) of the cells `fill` holds,
+  // (and beside World of Daggerfall's massifs, worldOfDaggerfall/wodMassif.js): one to a `cell` (samples) of the cells `fill` holds,
   // each a bell (a cosine from its summit to its foot - round on top, easing out at the foot, never a crease) of its
   // own girth (0.24 to 0.42 of a cell across its radius - 550 m to a kilometre in the mountains) and lean, as tall as
   // `high` (kernel units) at most on the high ground - 200 m in the mountains, 140 m in the mountain woods - and lower

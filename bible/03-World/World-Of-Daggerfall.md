@@ -27,10 +27,15 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
   network in every pixel it reaches. A camp, fort, shrine, ruin, cave or nature spot that reaches a road is refused
   whole at its pick; a rock field or mountain drops only the pieces whose mesh reaches a road.
 - **Mountains as massifs** (`src/world/worldOfDaggerfall/wodMassif.js`, stood by `wodMassifStand.js` and
-  `src/scenes/wodMassifHost.js`). With the `Mountains` switch on, each Mountains instance stands one rock massif, not its
-  pieces. The footprint is the union of the pieces' parts over the site's level, seen from above; the object scaled by a
+  `src/scenes/wodMassifHost.js`). With the `Mountains` switch on (the default), each Mountains instance stands one rock
+  massif, not its pieces. The footprint is the union of the pieces' parts over the site's level, seen from above; the object scaled by a
   million and any piece wholly under the level are left out. The summit stands where the spires stood tallest, at most
-  400 m (the landforms' tallest peak) and a third of the footprint's narrowest width over its ground.
+  400 m (the landforms' tallest peak) and a third of the footprint's narrowest width over its base.
+- **Beside the landforms' peaks.** The massif's relief stands on its base: the ground on its outline carried inward
+  (each point the inverse-distance mean of the outline's ground), never on a hill inside it. Where the land itself stands
+  higher, as a landform's peak under a massif does, the rock eases to 3 m under it and the peak stands through: the two
+  never stack (a 380 m hill under the middle stands at most half the cap under rock). The site's levelling is the
+  mod's, kept: it lies under the massif.
 - **The massif's detail.** Spurs run down the fall line from each summit; crags roughen the heights; strata ledges terrace
   the steep flanks on gently dipping beds; talus lies at the foot. All of it is hash noise in sums, products, quotients and
   square roots, so every client stands the same rock.
@@ -38,7 +43,8 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
   layouts). The collision form and the far form are it coarsened, the merge that departs least first. The collision form
   stays within 1.5 m of the drawn one, so it is barely coarser (7,900 to 8,500 faces). The far form stays within 10 m
   (2,500 to 3,700 faces) and is drawn past its distance (`render/renderer.js` `lodFar`): 515 m for each metre of its
-  error, 0.9 to 2.6 km past the massif's reach. A massif builds in 60 to 400 ms, a breath at a time.
+  error, 0.9 to 2.6 km past the massif's reach. A massif builds in 60 to 400 ms, a breath at a time, and keeps about
+  1 MB of models (the twelve most recent are kept).
 - **The massif's foot.** It stands on the pixel's own samples over its tile, and past the tile on the neighbours' ground
   as their builds stand it (`TerrainGenClient.groundKernel`). It eases 3 m under the ground over 24 m past the outline,
   and a 40 m skirt hangs under it, so its edge never floats. Every edge is shared by two faces but the skirt's lowest ring.
@@ -55,12 +61,13 @@ layouts and 2,413 instance lists in 44 region folders. The player meets it wande
 - Mods are ported 1:1 with permission (Mac).
 - One switch, `Enabled`, on by default (`src/systems/modSettings.js` `world-of-daggerfall`), read once at the world's
   mount.
-- The mod's Mountains layouts are off by default and online (the owner preferred them removed; the landforms' rounded
-  peaks stand instead). They are the port's own `Mountains` switch (`src/systems/features.js`). On, each stands as one
-  rock massif no taller than the landforms' own peaks: rounded, not huge (the owner).
+- The mod's Mountains layouts stand by default and online, each as one rock massif no taller than the landforms' own
+  peaks: rounded, not huge (the owner). They are the port's own `Mountains` switch (`src/systems/features.js`); off, the
+  landforms' rounded peaks stand alone.
 - Camps and mountains are never placed on roads (Mac).
-- Online the mod is forced on with Mountains off (`src/systems/online/onlineLane.js`), since it levels the ground the
-  room must agree on.
+- Online the mod and its Mountains are forced on (`src/systems/online/onlineLane.js`), since they level the ground and
+  stand rock the room must agree on. The massif is the same on every client: the same pieces, ground and seed, and
+  exact arithmetic.
 - Tamriel: the mod's data names only the Bay's 1000 x 500 map and its regions (BAY-OWN). Past the Bay no instance list
   exists, so nothing of it stands there.
 

@@ -120,6 +120,11 @@ export function massifNoise3(seed, x, y, z) {
 
 const clamp01 = (value) => clampExact(value, 0, 1);
 const smooth = smoothExact;
+/** The larger of two heights, rounded over `round` metres where they meet (a polynomial smooth maximum): no crease. */
+const smoothMax = (a, b, round) => {
+  const near = Math.max(round - Math.abs(a - b), 0) / round;
+  return Math.max(a, b) + near * near * round * 0.25;
+};
 /** A crest: 1 where the noise crosses zero, rounded over `round` of it - a ridge the mesh can follow, never a crease. */
 const crest = (n, round) => 1 - Math.sqrt(n * n + round * round) + round;
 
@@ -552,6 +557,33 @@ export function* massifSteps(job) {
     if (j % 16 === 15) yield;
   }
   const Gat = gridField(groundGrid, gnx, gnz, x0, z0, groundM, 0);
+  // THE BASE the relief stands on: the ground at its outline carried inward, each node the inverse-distance mean of the
+  // outline's ground, so the massif rises from its foot's level and never from a hill inside it - a landform's own peak
+  // under it is not stacked on, it stands through
+  const ring = [];
+  for (let j = 0; j < gnz; j++)
+    for (let i = 0; i < gnx; i++) {
+      const field = Fat(x0 + i * groundM, z0 + j * groundM);
+      if (field > -groundM && field < 1.5 * groundM) ring.push(i, j, groundGrid[j * gnx + i]);
+    }
+  const baseGrid = Float64Array.from(groundGrid);
+  for (let j = 0; j < gnz; j++) {
+    for (let i = 0; i < gnx; i++) {
+      if (!(Fat(x0 + i * groundM, z0 + j * groundM) <= -groundM) || !ring.length) continue;
+      let sum = 0,
+        weights = 0;
+      for (let k = 0; k < ring.length; k += 3) {
+        const offI = ring[k] - i,
+          offJ = ring[k + 1] - j,
+          weight = 1 / (offI * offI + offJ * offJ + 1);
+        sum += weight * ring[k + 2];
+        weights += weight;
+      }
+      baseGrid[j * gnx + i] = sum / weights;
+    }
+    if (j % 16 === 15) yield;
+  }
+  const Bat = gridField(baseGrid, gnx, gnz, x0, z0, groundM, 0);
   yield;
 
   const seed = job.seed | 0;
@@ -611,9 +643,18 @@ export function* massifSteps(job) {
     return underCap(height, capM);
   };
   /** The ground the massif stands on at (x, z): the grid's deep inside, the vertex's own near and past the foot. */
+  const footShare = (x, z) => smooth(-dials.footBand, -dials.footBand / 2, Fat(x, z));
   const groundAt = (x, z) => {
-    const field = Fat(x, z),
-      share = smooth(-dials.footBand, -dials.footBand / 2, field);
+    const share = footShare(x, z);
+    if (share <= 0) return Bat(x, z);
+    const ownGround = job.ground(x, z);
+    if (share >= 1) return ownGround;
+    const baseGround = Bat(x, z);
+    return baseGround + share * (ownGround - baseGround);
+  };
+  /** The land itself under (x, z): the grid's deep inside, the vertex's own near and past the foot. */
+  const underAt = (x, z) => {
+    const share = footShare(x, z);
     if (share <= 0) return Gat(x, z);
     const ownGround = job.ground(x, z);
     if (share >= 1) return ownGround;
@@ -632,7 +673,11 @@ export function* massifSteps(job) {
         z = z0 + j * step,
         height = relief(x, z);
       if (height > summitM) summitM = height;
-      value = groundAt(x, z) + height;
+      // over its base, but never more than a sink under the land: where the land stands higher, the massif lies in it
+      // (at the foot the base is the land itself, so the foot keeps its sink)
+      const over = groundAt(x, z) + height,
+        inner = 1 - footShare(x, z);
+      value = inner > 0 ? over + inner * (smoothMax(over, underAt(x, z) - dials.sink, dials.sink * 4) - over) : over;
       memo[key] = value;
     }
     return value;
@@ -689,7 +734,7 @@ export function* massifSteps(job) {
     centre,
     reach,
     lodM,
-    rocks: rockBoxes(Fat, vtx, groundAt, frame, 2 * dials.fieldStep),
+    rocks: rockBoxes(Fat, vtx, underAt, frame, 2 * dials.fieldStep),
     stats: {
       widthM,
       capM,
@@ -703,6 +748,7 @@ export function* massifSteps(job) {
     frame,
     relief,
     groundAt,
+    underAt,
   };
 }
 

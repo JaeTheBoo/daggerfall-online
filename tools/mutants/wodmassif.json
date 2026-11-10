@@ -133,5 +133,23 @@
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
     ]
+  },
+  {
+    "name": "WODMASSIF-stacked-on-the-hill",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      value = inner > 0 ? over + inner * (smoothMax(over, underAt(x, z) - dials.sink, dials.sink * 4) - over) : over;",
+    "new": "      value = underAt(x, z) + height;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
+  },
+  {
+    "name": "WODMASSIF-base-the-land",
+    "file": "src/world/worldOfDaggerfall/wodMassif.js",
+    "old": "      baseGrid[j * gnx + i] = sum / weights;",
+    "new": "      void weights;",
+    "tests": [
+      "test/world/worldOfDaggerfall/wodmassif.test.js"
+    ]
   }
 ]
