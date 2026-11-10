@@ -171,8 +171,8 @@
   {
     "name": "CHAP3C-OFFER",
     "file": "src/systems/guild/guildServiceActions.js",
-    "old": "  return {\n    kind: 'offer',\n    textId: TRAINING_OFFER_ID,\n    price: factored(trainingPrice(membership, entity.level ?? 1), priceFactor),\n  };",
-    "new": "  return { kind: 'offer', textId: TRAINING_OFFER_ID, price: trainingPrice(membership, entity.level ?? 1) };",
+    "old": "    price: trainingPriceAt(membership, entity.level ?? 1, priceFactor),",
+    "new": "    price: trainingPrice(membership, entity.level ?? 1),",
     "tests": [
       "test/systems/guild/chap3c_halls.test.js"
     ]
@@ -255,8 +255,8 @@
   {
     "name": "CHAP3C-SPELLMAKER-KEPT",
     "file": "src/ui/spell/spellMakerWindow.js",
-    "old": "    this.priceFactor = priceFactor;\n    this.done = false;",
-    "new": "    this.done = false;",
+    "old": "    this.priceFactor = priceFactor;\n    this.hall = hall;",
+    "new": "    this.hall = hall;",
     "tests": [
       "test/systems/guild/chap3c_halls.test.js"
     ]

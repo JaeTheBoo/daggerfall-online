@@ -353,8 +353,8 @@
   {
     "name": "MOTION-train-no-seed",
     "file": "src/systems/skillActs.js",
-    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity))) return refused();",
-    "new": "  if (trainWhy(entity, a.g, a.k, minutesOf(entity))) return refused();",
+    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();",
+    "new": "  if (trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();",
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ],
@@ -393,8 +393,8 @@
   {
     "name": "MOTION-page-tallies-session",
     "file": "src/systems/trainAct.js",
-    "old": "      const session = { skill: k, tally: 0, advanceMinutes: TRAINING_HOURS * 60, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };",
-    "new": "      const session = { skill: k, tally: 15, advanceMinutes: TRAINING_HOURS * 60, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };",
+    "old": "      const session = { skill: k, tally: 0, advanceMinutes: TRAINING_HOURS * 60 + days, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };",
+    "new": "      const session = { skill: k, tally: 15, advanceMinutes: TRAINING_HOURS * 60 + days, fatigueLoss: TRAINING_FATIGUE_LOSS, textId: TRAIN_SKILL_ID };",
     "tests": [
       "test/systems/skillacts.test.js"
     ],

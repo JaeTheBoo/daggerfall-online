@@ -84,8 +84,8 @@
   {
     "name": "SPELLS-made-number-past-spinner",
     "file": "src/systems/spell/spellActs.js",
-    "old": "  if (!iconOk(a.i) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
-    "new": "  if (!iconOk(a.i) || !madeByMaker(spell)) return unmadeText();",
+    "old": "  if (!iconOk(a.c) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
+    "new": "  if (!iconOk(a.c) || !madeByMaker(spell)) return unmadeText();",
     "tests": [
       "test/systems/spell/spellacts.test.js"
     ]
@@ -93,7 +93,7 @@
   {
     "name": "SPELLS-made-icon-unchecked",
     "file": "src/systems/spell/spellActs.js",
-    "old": "  if (!iconOk(a.i) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
+    "old": "  if (!iconOk(a.c) || !withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
     "new": "  if (!withinSpinners(slots) || !madeByMaker(spell)) return unmadeText();",
     "tests": [
       "test/systems/spell/spellacts.test.js"
