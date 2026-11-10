@@ -20,16 +20,19 @@ fittings.
   lighthouse on the coast's most open point, 30 m at least from the yard. Neither stands on a road, a camp, a grown
   town, a town wall or the town's held ground (its buildings, fields, yards and roads). A town with a pinned row never
   moves.
-- **Never on dry ground.** A shipyard or a lighthouse neither at the water nor taken by the shore does not stand. A
-  lighthouse goes with it; a shipyard is looked for again in a harbour hamlet, and where none takes it, the port stands
-  no yard. Its light then stands only where its own shore took it.
+- **Never on dry ground.** A shipyard or a lighthouse neither at the water nor taken by the shore does not stand there.
+  A shipyard its shore cannot take is looked for in a harbour hamlet, with its lighthouse where that is dry too. A dry
+  lighthouse beside a yard that stands stands nowhere. Where no hamlet takes the yard, the port stands no yard and no
+  dry light, as at Sentinel, Wayrest and Daggerfall, whose coasts lie farther off.
 - **A harbour hamlet** (`src/world/portHamlet.js`, `src/scenes/portHamletStand.js`). A town whose blocks stand within
   180 m of an edge of its pixel lost that ground to the edge (an 8 x 8 city fills its pixel). Its dry places are looked
   for on each neighbour sharing such an edge, within 420 m of its blocks: the harbour's own reach, where its berths may
   lie (`HARBOUR_REACH`). Each neighbour lays them on its own ground in the town's frame by the same laws: platforms,
-  stairs, lanes, lamps, plaza, quarter and keep. Once every neighbour has filed its plan, the one whose yard stands
-  nearest the town's blocks stands. Only its pixel draws it, so every client stands the same hamlet whichever pixel
-  builds first; a pixel built before what it should have read is built again.
+  stairs, lanes, lamps, plaza, quarter and keep, clear of its own town and port. Its quarter is the port's: a light at
+  the town's own shore takes none.
+- **Which hamlet stands.** Once every neighbour has filed its plan, the one whose yard stands nearest the town's blocks
+  stands. Only its pixel draws it, so every client stands the same hamlet whichever pixel builds first; a pixel built
+  before what it should have read is built again.
 - **The hamlet's road.** It leaves the town from its gate nearest that edge (a town with no wall: its street nearest the
   edge), crosses the seam square out from there, and runs on the town's side to its road or street. On the hamlet's
   side it runs from the plaza's rim to the seam. Its places join the town's: its directory, its Overworld marks and the
