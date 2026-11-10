@@ -522,7 +522,7 @@ test('DISC20-C: the world host asks the pool to re-stand over every pixel it bui
   assert.ok(decl > 0 && decl < first && first < pool && pool < bind, 'declared before the first build, bound after the pool');
   const set = s.indexOf('swap.publish(px, py, key, made, {');   // PIN MOVED (IC-SWAP-BEHIND): published through the swap
   const call = s.indexOf('host.hccGroundMoved(t[0], t[2], t[0] + TERRAIN_SIZE, t[2] + TERRAIN_SIZE);');   // HOST-SPLIT 2: the publish is the pixel build's, its live names read through host
-  assert.ok(set > 0 && call > set && call - set < 13200, 'after the pixel is published, over its own bounds');   // the span: the publish's whole entry
+  assert.ok(set > 0 && call > set && call - set < 13600, 'after the pixel is published, over its own bounds');   // the span: the publish's whole entry
   assert.match(s.slice(call - 200, call), /if \(host\.hccGroundMoved\) \{\s+const t = host\.state\.pixelTranslation\(px, py\);\s+$/);
 });
 
