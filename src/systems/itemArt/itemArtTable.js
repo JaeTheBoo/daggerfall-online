@@ -28,8 +28,8 @@ const GEM_STONES = Object.freeze([
 const GEM_GRADES = Object.freeze(['chipped', 'flawed', 'flawless', 'perfect']);
 /** The gems, 1900-1931: each grade's eight stones in turn (systems/gems.js GEM_GRADE_ROWS). */
 const GEMS = Object.fromEntries(
-  GEM_GRADES.flatMap((grade, g) =>
-    GEM_STONES.map(([painter, words], s) => [1900 + g * 8 + s, [painter, { ...words, grade }]]),
+  GEM_GRADES.flatMap((grade, gradeIndex) =>
+    GEM_STONES.map(([painter, words], stoneIndex) => [1900 + gradeIndex * 8 + stoneIndex, [painter, { ...words, grade }]]),
   ),
 );
 
@@ -93,13 +93,13 @@ export const ITEM_ART = Object.freeze({
   639: ['log', { bark: 'barkMahogany', wood: 'mahogany', pattern: 'fissure', hw: 5.4, ringGap: 1.2 }],
   640: ['log', { bark: 'barkIron', wood: 'ironwood', pattern: 'fissure', hw: 4.8, ringGap: 0.9, knot: true }],
   641: ['log', { bark: 'barkGhost', wood: 'ghostwood', pattern: 'eyes' }],
-  645: ['planks', { wood: 'pine', knot: true }],
-  646: ['planks', { wood: 'oak', flecks: 6 }],
-  647: ['planks', { wood: 'cherry' }],
-  648: ['planks', { wood: 'teak', grain: 2.4 }],
-  649: ['planks', { wood: 'mahogany', figure: 3 }],
-  650: ['planks', { wood: 'ironwood', grain: 1.1 }],
-  651: ['planks', { wood: 'ghostwood', flecks: 4 }],
+  645: ['sawnBoards', { wood: 'pine', knot: true }],
+  646: ['sawnBoards', { wood: 'oak', flecks: 6 }],
+  647: ['sawnBoards', { wood: 'cherry' }],
+  648: ['sawnBoards', { wood: 'teak', grain: 2.4 }],
+  649: ['sawnBoards', { wood: 'mahogany', figure: 3 }],
+  650: ['sawnBoards', { wood: 'ironwood', grain: 1.1 }],
+  651: ['sawnBoards', { wood: 'ghostwood', flecks: 4 }],
   652: ['charcoal', {}],
   653: ['resin', {}],
   654: ['heartwood', {}],
@@ -127,7 +127,7 @@ export const ITEM_ART = Object.freeze({
   678: ['crackedGem', { stone: 'smoky' }],
   680: ['bottle', { glass: 'glass', liquid: 'liquidCyan', full: 0.45, shape: 'slim', wisp: true }],
   // the sculptor's pieces
-  696: ['column', { rock: 'marble' }],
+  696: ['stoneColumn', { rock: 'marble' }],
   697: ['bench', { rock: 'granite' }],
   698: ['font', { rock: 'marble' }],
   699: ['plinth', { rock: 'sandstone' }],

@@ -13,135 +13,135 @@ import { rng, noiseField, ramp as dither, paletteOf, quantize } from '../../worl
 /** @typedef {{ width: number, height: number, colors: Uint8Array }} Picture */
 
 /** The light, toward the viewer's top-left. */
-const L = (() => {
-  const v = [-0.5, -0.68, 0.54];
-  const n = Math.hypot(v[0], v[1], v[2]);
-  return v.map((c) => c / n);
+const LIGHT_DIR = (() => {
+  const toward = [-0.5, -0.68, 0.54];
+  const n = Math.hypot(toward[0], toward[1], toward[2]);
+  return toward.map((part) => part / n);
 })();
 /** The outline every picture takes unless its spec names its own. */
 export const OUTLINE = Object.freeze([22, 18, 20]);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const clamp01 = (value) => Math.max(0, Math.min(1, value));
 
 // ── shapes ────────────────────────────────────────────────────────────
 
 /** An ellipse, turned by `rot` radians. */
-export function E(cx, cy, rx, ry, rot = 0) {
-  const c = Math.cos(rot),
-    s = Math.sin(rot);
+export function ellipse(centreX, centreY, radiusX, radiusY, rot = 0) {
+  const cosTurn = Math.cos(rot),
+    sinTurn = Math.sin(rot);
   return (x, y) => {
-    const dx = x - cx,
-      dy = y - cy;
-    const u = (dx * c + dy * s) / rx,
-      v = (-dx * s + dy * c) / ry;
-    return u * u + v * v <= 1;
+    const dx = x - centreX,
+      dy = y - centreY;
+    const along = (dx * cosTurn + dy * sinTurn) / radiusX,
+      across = (-dx * sinTurn + dy * cosTurn) / radiusY;
+    return along * along + across * across <= 1;
   };
 }
 /** A rectangle [x0, x1] x [y0, y1] with corners rounded by `r`. */
-export function R(x0, y0, x1, y1, r = 0) {
+export function rect(x0, y0, x1, y1, corner = 0) {
   return (x, y) => {
     if (x < x0 || x > x1 || y < y0 || y > y1) return false;
-    if (r <= 0) return true;
-    const qx = Math.max(x0 + r - x, 0, x - (x1 - r)),
-      qy = Math.max(y0 + r - y, 0, y - (y1 - r));
-    return qx * qx + qy * qy <= r * r;
+    if (corner <= 0) return true;
+    const outX = Math.max(x0 + corner - x, 0, x - (x1 - corner)),
+      outY = Math.max(y0 + corner - y, 0, y - (y1 - corner));
+    return outX * outX + outY * outY <= corner * corner;
   };
 }
 /** A polygon, [[x, y], ...], by the even-odd rule. */
-export function P(pts) {
+export function polygon(pts) {
   return (x, y) => {
     let inside = false;
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      const [xi, yi] = pts[i],
-        [xj, yj] = pts[j];
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      const [fromX, fromY] = pts[i],
+        [toX, toY] = pts[j];
+      if (fromY > y !== toY > y && x < ((toX - fromX) * (y - fromY)) / (toY - fromY) + fromX) inside = !inside;
     }
     return inside;
   };
 }
 /** A stroke from (x0, y0) to (x1, y1), `hw` texels either side, its ends round. */
-export function C(x0, y0, x1, y1, hw) {
+export function stroke(x0, y0, x1, y1, halfWidth) {
   const dx = x1 - x0,
     dy = y1 - y0,
     len2 = dx * dx + dy * dy || 1;
   return (x, y) => {
-    const t = clamp01(((x - x0) * dx + (y - y0) * dy) / len2);
-    return Math.hypot(x - (x0 + t * dx), y - (y0 + t * dy)) <= hw;
+    const share = clamp01(((x - x0) * dx + (y - y0) * dy) / len2);
+    return Math.hypot(x - (x0 + share * dx), y - (y0 + share * dy)) <= halfWidth;
   };
 }
 /** A stroke through every point in turn. */
-export function path(pts, hw) {
+export function path(pts, halfWidth) {
   const parts = [];
-  for (let i = 1; i < pts.length; i++) parts.push(C(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], hw));
-  return U(...parts);
+  for (let i = 1; i < pts.length; i++) parts.push(stroke(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], halfWidth));
+  return union(...parts);
 }
-export const U =
+export const union =
   (...shapes) =>
   (x, y) =>
-    shapes.some((s) => s(x, y));
-export const I =
+    shapes.some((shape) => shape(x, y));
+export const intersect =
   (...shapes) =>
   (x, y) =>
-    shapes.every((s) => s(x, y));
+    shapes.every((shape) => shape(x, y));
 /** `a` with `b` cut out of it. */
-export const X = (a, b) => (x, y) => a(x, y) && !b(x, y);
+export const cutOut = (a, b) => (x, y) => a(x, y) && !b(x, y);
 /** A lump: an ellipse whose edge wanders by `amp` of its radius, seeded, its base cut flat at `flat` of its height. */
-export function lump(cx, cy, rx, ry, seed, amp = 0.2, flat = 1) {
-  const r = rng(seed);
-  const waves = [2, 3, 5].map((k) => [k, r() * Math.PI * 2, (0.4 + r() * 0.6) / k]);
+export function lump(centreX, centreY, radiusX, radiusY, seed, amp = 0.2, flat = 1) {
+  const random = rng(seed);
+  const waves = [2, 3, 5].map((k) => [k, random() * Math.PI * 2, (0.4 + random() * 0.6) / k]);
   return (x, y) => {
-    const dx = (x - cx) / rx,
-      dy = (y - cy) / ry;
+    const dx = (x - centreX) / radiusX,
+      dy = (y - centreY) / radiusY;
     if (dy > flat) return false;
     const a = Math.atan2(dy, dx);
     let k = 1;
-    for (const [n, ph, w] of waves) k += amp * w * Math.sin(n * a + ph);
+    for (const [n, phase, w] of waves) k += amp * w * Math.sin(n * a + phase);
     return dx * dx + dy * dy <= k * k;
   };
 }
 /** Where seeded noise over a w x h canvas passes `thr` (0..1): a mask for veins, spots and flecks. */
-export function N(seed, thr, cells, w = 32, h = 32) {
-  const f = noiseField(seed, cells, w, h);
-  return (x, y) => f(x, y) > thr;
+export function noiseMask(seed, thr, cells, w = 32, height = 32) {
+  const field = noiseField(seed, cells, w, height);
+  return (x, y) => field(x, y) > thr;
 }
 
 // ── shades ────────────────────────────────────────────────────────────
 
 /** A dome: an ellipse's surface lit from the top-left. */
-export function sphere(cx, cy, rx, ry, base = 0.5, amp = 0.55) {
+export function sphere(centreX, centreY, radiusX, radiusY, base = 0.5, amp = 0.55) {
   return (x, y) => {
-    const nx = (x - cx) / rx,
-      ny = (y - cy) / ry;
-    const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-    const k = Math.hypot(nx, ny, nz) || 1;
-    return base + amp * ((nx * L[0] + ny * L[1] + nz * L[2]) / k);
+    const normalX = (x - centreX) / radiusX,
+      normalY = (y - centreY) / radiusY;
+    const normalZ = Math.sqrt(Math.max(0, 1 - normalX * normalX - normalY * normalY));
+    const k = Math.hypot(normalX, normalY, normalZ) || 1;
+    return base + amp * ((normalX * LIGHT_DIR[0] + normalY * LIGHT_DIR[1] + normalZ * LIGHT_DIR[2]) / k);
   };
 }
 /** A cylinder about the axis (x0, y0)-(x1, y1), `hw` its half width. */
-export function cyl(x0, y0, x1, y1, hw, base = 0.5, amp = 0.55) {
+export function cyl(x0, y0, x1, y1, halfWidth, base = 0.5, amp = 0.55) {
   const len = Math.hypot(x1 - x0, y1 - y0) || 1;
   const px = -(y1 - y0) / len,
     py = (x1 - x0) / len;
   return (x, y) => {
-    const s = Math.max(-1, Math.min(1, ((x - x0) * px + (y - y0) * py) / hw));
-    const nz = Math.sqrt(1 - s * s);
-    return base + amp * (px * s * L[0] + py * s * L[1] + nz * L[2]);
+    const side = Math.max(-1, Math.min(1, ((x - x0) * px + (y - y0) * py) / halfWidth));
+    const normalZ = Math.sqrt(1 - side * side);
+    return base + amp * (px * side * LIGHT_DIR[0] + py * side * LIGHT_DIR[1] + normalZ * LIGHT_DIR[2]);
   };
 }
 /** A straight ramp from t0 at (x0, y0) to t1 at (x1, y1). */
-export function lin(x0, y0, x1, y1, t0, t1) {
+export function lin(x0, y0, x1, y1, startShade, endShade) {
   const dx = x1 - x0,
     dy = y1 - y0,
     len2 = dx * dx + dy * dy || 1;
-  return (x, y) => t0 + (t1 - t0) * clamp01(((x - x0) * dx + (y - y0) * dy) / len2);
+  return (x, y) => startShade + (endShade - startShade) * clamp01(((x - x0) * dx + (y - y0) * dy) / len2);
 }
 /** A shade with seeded noise laid over it, `amt` either way. */
 export function rough(shade, seed, amt = 0.15, cells = 6) {
-  const f = noiseField(seed, cells, 32, 32);
-  return (x, y) => at(shade, x, y) + (f(x, y) - 0.5) * 2 * amt;
+  const field = noiseField(seed, cells, 32, 32);
+  return (x, y) => shadeAt(shade, x, y) + (field(x, y) - 0.5) * 2 * amt;
 }
 /** Rings round (cx, cy), `period` texels apart: a shade that rises and falls with the distance. */
-export function rings(cx, cy, period, base = 0.55, amp = 0.25, sy = 1) {
-  return (x, y) => base + amp * Math.cos((Math.hypot(x - cx, (y - cy) * sy) / period) * Math.PI * 2);
+export function rings(centreX, centreY, period, base = 0.55, amp = 0.25, squashY = 1) {
+  return (x, y) => base + amp * Math.cos((Math.hypot(x - centreX, (y - centreY) * squashY) / period) * Math.PI * 2);
 }
 /** Bands across the direction (dx, dy), `period` texels apart. */
 export function bands(dx, dy, period, base = 0.55, amp = 0.2, phase = 0) {
@@ -149,29 +149,29 @@ export function bands(dx, dy, period, base = 0.55, amp = 0.2, phase = 0) {
   return (x, y) => base + amp * Math.cos((((x * dx + y * dy) / n + phase) / period) * Math.PI * 2);
 }
 /** A shade's value at a texel centre. */
-export const at = (shade, x, y) => (typeof shade === 'function' ? shade(x, y) : shade);
+export const shadeAt = (shade, x, y) => (typeof shade === 'function' ? shade(x, y) : shade);
 /** Two shades added, the second about 0. */
-export const plus = (a, b) => (x, y) => at(a, x, y) + at(b, x, y);
+export const plus = (a, b) => (x, y) => shadeAt(a, x, y) + shadeAt(b, x, y);
 
 // ── the canvas ────────────────────────────────────────────────────────
 
 /**
- * A canvas `w` x `h`. `fill` lays a layer; `dot` sets one texel; `picture` finishes it.
+ * A canvas `w` x `height`. `fill` lays a layer; `dot` sets one texel; `picture` finishes it.
  * @param {number} w
- * @param {number} h
+ * @param {number} height
  */
-export function canvas(w, h) {
-  const n = w * h;
+export function canvas(w, height) {
+  const n = w * height;
   const layer = new Int16Array(n).fill(-1);
   const tone = new Float32Array(n);
   const seam = new Uint8Array(n);
   /** @type {Ramp[]} */
   const ramps = [];
-  const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < height;
   const layerAt = (x, y) => (inside(x, y) ? layer[y * w + x] : -1);
   return {
     w,
-    h,
+    h: height,
     /**
      * Lay `shape` in `rampArr`, shaded by `shade`.
      * @param {Shape} shape
@@ -183,15 +183,15 @@ export function canvas(w, h) {
       const id = ramps.length;
       ramps.push(rampArr);
       const mine = [];
-      for (let y = 0; y < h; y++)
+      for (let y = 0; y < height; y++)
         for (let x = 0; x < w; x++) {
-          const cx = x + 0.5,
-            cy = y + 0.5;
-          if (!shape(cx, cy) || (over && !over(cx, cy))) continue;
+          const centreX = x + 0.5,
+            centreY = y + 0.5;
+          if (!shape(centreX, centreY) || (over && !over(centreX, centreY))) continue;
           const i = y * w + x;
           const under = layer[i];
           layer[i] = id;
-          tone[i] = at(shade, cx, cy);
+          tone[i] = shadeAt(shade, centreX, centreY);
           seam[i] = 0;
           mine.push([x, y, under]);
         }
@@ -202,20 +202,20 @@ export function canvas(w, h) {
           if (layerAt(x, y + 1) !== id || layerAt(x + 1, y) !== id) tone[i] -= rim;
         }
         if (seamed)
-          for (const [ox, oy] of [
+          for (const [stepX, stepY] of [
             [0, 1],
             [1, 0],
             [0, -1],
             [-1, 0],
           ]) {
-            const o = layerAt(x + ox, y + oy);
-            if (o >= 0 && o !== id) seam[i] = 1;
+            const other = layerAt(x + stepX, y + stepY);
+            if (other >= 0 && other !== id) seam[i] = 1;
           }
       }
       return id;
     },
     /** One texel at (x, y), in `rampArr` at shade `t`, over whatever is there. */
-    dot(x, y, rampArr, t = 1) {
+    dot(x, y, rampArr, shade = 1) {
       if (!inside(x, y)) return;
       const i = y * w + x;
       let id = ramps.indexOf(rampArr);
@@ -224,7 +224,7 @@ export function canvas(w, h) {
         ramps.push(rampArr);
       }
       layer[i] = id;
-      tone[i] = t;
+      tone[i] = shade;
       seam[i] = 0;
     },
     /** Whether texel (x, y) holds paint. */
@@ -238,7 +238,7 @@ export function canvas(w, h) {
     picture({ outline = OUTLINE } = {}) {
       const ring = new Uint8Array(n);
       if (outline)
-        for (let y = 0; y < h; y++)
+        for (let y = 0; y < height; y++)
           for (let x = 0; x < w; x++)
             if (
               layer[y * w + x] < 0 &&
@@ -246,10 +246,10 @@ export function canvas(w, h) {
             )
               ring[y * w + x] = 1;
       let x0 = w,
-        y0 = h,
+        y0 = height,
         x1 = -1,
         y1 = -1;
-      for (let y = 0; y < h; y++)
+      for (let y = 0; y < height; y++)
         for (let x = 0; x < w; x++)
           if (layer[y * w + x] >= 0 || ring[y * w + x]) {
             x0 = Math.min(x0, x);
@@ -258,30 +258,30 @@ export function canvas(w, h) {
             y1 = Math.max(y1, y);
           }
       if (x1 < 0) return { width: 1, height: 1, colors: new Uint8Array(4) };
-      const W = x1 - x0 + 1,
-        H = y1 - y0 + 1;
-      const colors = new Uint8Array(W * H * 4);
-      for (let y = 0; y < H; y++)
-        for (let x = 0; x < W; x++) {
+      const cropWidth = x1 - x0 + 1,
+        cropHeight = y1 - y0 + 1;
+      const colors = new Uint8Array(cropWidth * cropHeight * 4);
+      for (let y = 0; y < cropHeight; y++)
+        for (let x = 0; x < cropWidth; x++) {
           const i = (y + y0) * w + (x + x0),
-            o = (y * W + x) * 4;
+            offset = (y * cropWidth + x) * 4;
           const id = layer[i];
-          let c = null;
-          if (id >= 0) c = seam[i] ? ramps[id][0] : dither(ramps[id], tone[i], x + x0, y + y0);
-          else if (ring[i]) c = outline;
-          if (!c) continue;
-          colors[o] = c[0];
-          colors[o + 1] = c[1];
-          colors[o + 2] = c[2];
-          colors[o + 3] = 255;
+          let colour = null;
+          if (id >= 0) colour = seam[i] ? ramps[id][0] : dither(ramps[id], tone[i], x + x0, y + y0);
+          else if (ring[i]) colour = outline;
+          if (!colour) continue;
+          colors[offset] = colour[0];
+          colors[offset + 1] = colour[1];
+          colors[offset + 2] = colour[2];
+          colors[offset + 3] = 255;
         }
-      const pic = { width: W, height: H, colors };
+      const pic = { width: cropWidth, height: cropHeight, colors };
       quantize(pic, paletteOf(...ramps, ...(outline ? [[outline]] : [])));
-      for (let o = 0; o < colors.length; o += 4)
-        if (!colors[o + 3]) {
-          colors[o] = 0;
-          colors[o + 1] = 0;
-          colors[o + 2] = 0;
+      for (let offset = 0; offset < colors.length; offset += 4)
+        if (!colors[offset + 3]) {
+          colors[offset] = 0;
+          colors[offset + 1] = 0;
+          colors[offset + 2] = 0;
         }
       return pic;
     },

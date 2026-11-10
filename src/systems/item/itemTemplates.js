@@ -56,10 +56,10 @@ export const ITEM_TEMPLATES = Object.freeze(_rows);
 const _custom = new Map();
 /** A new item draws its own picture (systems/itemArt/itemArtTable.js), not the Daggerfall record its row borrowed: the
  *  row's world picture is moved to its own address and the dye that told borrowed pictures apart is dropped. */
-function withOwnArt(t) {
-  if (!hasItemArt(t.index)) return t;
-  const { archive, record } = itemArtAddress(t.index);
-  return { ...t, worldTextureArchive: archive, worldTextureRecord: record, iconDye: undefined, kitDye: false };
+function withOwnArt(row) {
+  if (!hasItemArt(row.index)) return row;
+  const { archive, record } = itemArtAddress(row.index);
+  return { ...row, worldTextureArchive: archive, worldTextureRecord: record, iconDye: undefined, kitDye: false };
 }
 export function registerCustomTemplates(rows) {
   for (const row of rows ?? []) {

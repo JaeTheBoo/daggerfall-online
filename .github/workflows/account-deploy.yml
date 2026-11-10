@@ -364,6 +364,7 @@ on:
       - "src/systems/item/itemBound.js"
       - "src/systems/item/itemLock.js"
       - "src/systems/item/itemTemplates.js"
+      - "src/systems/itemArt/itemArtTable.js"
       - "src/systems/legacy/heirloom.js"
       - "src/systems/legacy/houseName.js"
       - "src/systems/lockpick/lockpickRow.js"

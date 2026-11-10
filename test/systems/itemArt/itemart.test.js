@@ -15,8 +15,8 @@ import {
 } from '../../../src/systems/itemArt/itemArtTable.js';
 import { paintItemArt, PAINTERS } from '../../../src/systems/itemArt/itemArtPaint.js';
 import { registerItemArt, _resetItemArt } from '../../../src/systems/itemArt/itemArtInstall.js';
-import { canvas, E, R, OUTLINE } from '../../../src/systems/itemArt/itemArtKit.js';
-import { RAMPS } from '../../../src/systems/itemArt/itemArtRamps.js';
+import { canvas, ellipse, rect, OUTLINE } from '../../../src/systems/itemArt/itemArtKit.js';
+import { ITEM_RAMPS } from '../../../src/systems/itemArt/itemArtRamps.js';
 import {
   customTemplateRows,
   templateByIndex,
@@ -138,8 +138,8 @@ test('the texture door answers each picture, painted when first asked, at its si
 
 test('the paint engine: a layer lit on its top-left rim, dark on its lower right; an outline round what it holds; cut to it; every texel a ramp step or the outline', () => {
   const k = canvas(16, 16);
-  k.fill(R(4, 4, 12, 12), RAMPS.iron, 0.5);
-  k.fill(E(8, 8, 2, 2), RAMPS.ruby, 0.5, { seam: true });
+  k.fill(rect(4, 4, 12, 12), ITEM_RAMPS.iron, 0.5);
+  k.fill(ellipse(8, 8, 2, 2), ITEM_RAMPS.ruby, 0.5, { seam: true });
   const pic = k.picture();
   assert.deepEqual([pic.width, pic.height], [10, 10], 'cut to the block and its outline');
   const at = (x, y) => [...pic.colors.subarray((y * pic.width + x) * 4, (y * pic.width + x) * 4 + 4)];
@@ -147,7 +147,7 @@ test('the paint engine: a layer lit on its top-left rim, dark on its lower right
   assert.deepEqual(at(0, 0), [0, 0, 0, 0], 'a corner clear');
   const lum = (c) => c[0] + c[1] + c[2];
   assert.ok(lum(at(1, 5)) > lum(at(8, 5)), 'the left rim lit, the right shaded');
-  const palette = new Set([...Object.values(RAMPS).flat(), OUTLINE].map((c) => c.join()));
+  const palette = new Set([...Object.values(ITEM_RAMPS).flat(), OUTLINE].map((c) => c.join()));
   for (let o = 0; o < pic.colors.length; o += 4)
     if (pic.colors[o + 3]) assert.ok(palette.has([...pic.colors.subarray(o, o + 3)].join()), 'a ramp step');
 });
