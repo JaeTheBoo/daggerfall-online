@@ -2,8 +2,9 @@
 // The ride's motion in first person: which of the forged shots (rideForge.js) the mount and the hands show this frame.
 // A stride is the riding animator's four frames on its own clock, as Daggerfall's picture steps (riding.js
 // RidingAnimator). A turn is read off the look's yaw: turning faster than TURN_RATE draws the horse's head into the
-// turn and the inside hand's rein, held TURN_HOLD past the turn so a stutter of the mouse does not flicker it. Standing
-// still and not turning, the horse now and then flicks an ear.
+// turn and the inside hand's rein, held TURN_HOLD past the turn so a stutter of the mouse does not flicker it. On a
+// bench the turn is the front axle's instead (benchView.js). Standing still and not turning, the horse now and then
+// flicks an ear.
 
 import { RIDE_FIDGETS, RIDE_GAITS, rideShotKey } from './rideForge.js';
 
@@ -21,7 +22,8 @@ const wrap = (/** @type {number} */ a) => Math.atan2(Math.sin(a), Math.cos(a));
  * The ride's motion: `step` each frame with the frame's seconds and the rider's state (the animator's frame, still,
  * walking, the look's yaw in radians, the game paused) answers `{ strip, k, turn, key }`: the shot's strip (a gait or
  * a fidget), its frame, the turn ('L', 'R' or '') and its key. The cam's yaw rises to the right (lookFilter.js: a mouse
- * moved right adds to it). `rand` is the fidgets' dice, a test's door.
+ * moved right adds to it). `steer`, a turn read elsewhere ('L', 'R' or ''), stands in for the yaw's. `rand` is the
+ * fidgets' dice, a test's door.
  */
 export function createRideMotion({ rand = Math.random } = {}) {
   let lastYaw = /** @type {number | null} */ (null),
@@ -32,10 +34,13 @@ export function createRideMotion({ rand = Math.random } = {}) {
   let wait = gap();
   let now = { strip: 'stand', k: 0, turn: '', key: rideShotKey('stand', 0) };
   return {
-    step(dt, { frame = 0, standing = false, walking = false, yaw = null, paused = false } = {}) {
+    step(dt, { frame = 0, standing = false, walking = false, yaw = null, paused = false, steer = null } = {}) {
       if (paused || !(dt >= 0)) return now;
       const gait = standing ? 'stand' : walking ? 'walk' : 'gallop';
-      if (Number.isFinite(yaw) && lastYaw != null && dt > 0) {
+      if (typeof steer === 'string') {
+        turn = steer;
+        held = 0;
+      } else if (Number.isFinite(yaw) && lastYaw != null && dt > 0) {
         const rate = wrap(yaw - lastYaw) / dt;
         if (Math.abs(rate) > TURN_RATE) {
           turn = rate > 0 ? 'R' : 'L';

@@ -254,7 +254,9 @@ forward and down, the fist swinging against the free arm.
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
 every cell the animation's size with the ground under the body on the cell's root pixel. A record's `keys` pick among
-the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles draws (`fit.py` `rasterize`).
+the keyed frames. The fitter's raster gives the depth pixel for pixel as Cycles draws (`fit.py` `rasterize`). A
+bowstring and an arrow are thinner than a pixel, so the raster misses them; each of their pixels takes the depth of
+its line where it passes (`layers.py` `on_lines`), and the body hides a string drawn behind it.
 
 `src/systems/studioArt/forgeLooks.json` holds the cells, the layers each body draws, and each class archive's look:
 its body, gear and weapon, and its records' canvases, places and keys (`layers.py` `LOOKS_OF`). The studio composes a
@@ -392,7 +394,8 @@ garment's design is the forge's own.
   there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
-  over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
+  over armour (`<garment>_plated`), which hang clear of every armour set at once, the guilds' and their pauldrons
+  included (`layers.py` `envelope`). A cloak has two more:
   `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
   skirt over armour.
 
@@ -966,7 +969,9 @@ python -I tools/sprite-forge/layers.py --body female --out public/art/studio/for
 draws; `--anims walk,idle` writes those again. Run it after the poses, the carry or a cell
 changes.
 
-`layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has.
+`layers.py --anims walk,death --layers body,helm` renders those again, in the cells the index already has. A layer
+drawn past its animation's cell (a helm's crest, a hood, a staff thrown up in the death) gets a cell of its own round
+it, as a beast's does, so nothing of it is cut.
 `--anims bow --layers bow_long_iron,bow_short_daedric` renders those bows, and all twenty take about four minutes a
 body. `--anims bow --layers crossbow_iron,crossbow_mithril` renders those crossbows.
 

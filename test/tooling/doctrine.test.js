@@ -28,7 +28,7 @@ import { climbForgeFiles } from '../../src/combat/climbForge.js';   // the climb
 import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
-import { rideFrameFiles, rideCoatFiles, rideHandsFiles, cartFrameFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
+import { rideFrameFiles, rideCoatFiles, rideHandsFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
 import { INSTRUMENT_KINDS } from '../../src/systems/instruments/instrumentIds.js';   // the instruments' frames ride the tools' rows
 import { INSTRUMENT_ICON_FILES } from '../../src/systems/instruments/instrumentItems.js';   // and their pictures in the pack
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
@@ -100,6 +100,12 @@ const PUBLIC_ALLOWLIST = new Map([
   ...[...rideFrameFiles(), ...rideCoatFiles()].map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py) from the Courser (src/assets/horse), seen from its rider\'s eye; no ARENA2 pixel in it']),
   ...rideHandsFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py) from the fists\' own arm in every armour set, holding a rein to the Courser\'s bit; no ARENA2 pixel in it']),
   ...cartFrameFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --cart) from the Courser in its driving harness (tack.py), seen from its rider\'s eye; no ARENA2 pixel in it']),
+  // The bench wagons' pair from the driver's bench (src/systems/horse/benchView.js): Daggerfall has no bench wagon
+  ...BENCH_KINDS.flatMap((k) => [...benchFrameFiles(k), ...benchCoatFiles(k)]).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpbench.py) from the Courser twice in a pole team\'s harness (tack.py), with the pole and traces of the game\'s own wagons, seen from the driver\'s bench; no ARENA2 pixel in it']),
+  ...BENCH_KINDS.flatMap((k) => benchLineFiles(k)).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py --bench): a driver\'s lines from the fists\' hold to the pair\'s bits; no ARENA2 pixel in it']),
+  // My horse up close as I pet it or feed it (src/systems/horse/touchView.js): the Courser, my hand and the food
+  ...TOUCH_SHOTS.flatMap((k) => [touchFrameFile(k), touchCoatFile(k)]).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fptouch.py) from the Courser at its head, turning into the hand; no ARENA2 pixel in it']),
+  ...touchFiles().filter((f) => !TOUCH_SHOTS.some((k) => f === touchFrameFile(k) || f === touchCoatFile(k))).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py --touch) from the fists\' own arm at its own size, on the horse\'s face and held out under its lips, and the food on its palm modelled from numbers; no ARENA2 pixel in it']),
   // The life skills' tools' forged frames (src/combat/toolForge.js): the forge's own tools, the Wood-Axe and the
   // Pick-Axe in poses fitted to the battleaxe's and the warhammer's frames, the rest keyed by hand
   ...toolTableFiles().filter((f) => !instrumentArt(f)).map((f) => [`public/${f}`, 'OURS - the forge\'s own numbers: where each state\'s canvas stands on the screen and each frame\'s working point lands (tools/sprite-forge/fptools.py `point`); no ARENA2 data in it']),
@@ -258,6 +264,9 @@ const PUBLIC_ALLOWLIST = new Map([
   ['public/sfx/horse-breath-2.wav', 'OURS - HORSE-VOICE: synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
   ['public/sfx/horse-breath-3.wav', 'OURS - HORSE-VOICE: synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
   ['public/sfx/horse-spook.wav', 'OURS - HORSE-VOICE: synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
+  ['public/sfx/horse-nicker.wav', 'OURS - synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
+  ['public/sfx/horse-bite.wav', 'OURS - synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
+  ['public/sfx/horse-chew.wav', 'OURS - synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
   ['public/sfx/horse-soft-slow.wav', 'OURS - HORSE-VOICE: synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
   ['public/sfx/horse-soft-fast.wav', 'OURS - HORSE-VOICE: synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],
   ['public/sfx/horse-snow-slow.wav', 'OURS - HORSE-VOICE: synthesised from noise and sine by tools/horseSfx.mjs, deterministically; no recording in it at all'],

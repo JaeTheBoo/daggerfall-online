@@ -36,6 +36,11 @@ Traces and reins are Verlet ropes (`src/systems/wagon/wagonRopes.js`). A summone
 the player under it. Under the Overworld a driven rig is drawn at a fixed readable length, not grown like the
 traveller.
 
+**The bench in first person.** On the classic and the Eye of the Beholder lanes the driver sees a forged picture of
+the pair from the bench, both hands on the lines (`07-Rendering/First-Person-Forge.md`, "The bench"). The picture
+slides across the screen as the look turns from the wagon's heading. While it shows, the world's own team, its traces
+and lines and the pole stand down, so the pair is not drawn twice. The Morrowind lane keeps its 3D team.
+
 **Riding in the back** (`src/systems/wagon/wagonSeats.js`, `src/scenes/wagon/wagonRiders.js`). Another player's Open
 Wagon offers "Ask to ride" within 6 m. The owner accepts or declines on the duel strip; an unanswered ask lapses after
 30 s, and a declined player waits 15 s before asking that owner again. The owner's word alone says who sits where
@@ -73,13 +78,14 @@ record keeps the kind, whether a horse stands in it, and the paint (`src/net/wir
 DFU's one cart is the Small Cart, model 41214, with no seats, no room and one horse. Departures, each this game's own:
 the new model, the per-kind hitch length (the mod's 3.1 m fits only 41214), the cart's forward tilt when unhitched,
 riders standing (billboards have no seated pose), the driver on a bench instead of riding the horse, two-horse teams
-and their harness, and the Caravan's room. Eye Of The Beholder's own cart (41239) is untouched.
+and their harness, the bench's first-person picture of the pair, and the Caravan's room. Eye Of The Beholder's own cart (41239) is untouched.
 
 ## Code and tests
 
 - `src/systems/wagon/wagonKinds.js`, `wagonSeats.js`, `wagonLooks.js`, `wagonRopes.js` - kinds, seats, paint, ropes
 - `src/world/wagonModels.js`, `src/world/wagonArt.js`, `src/world/caravanRoomModel.js` - models, art, the room's shape
 - `src/scenes/horseCartPool.js` - drawing wagons, teams, harness and riders
+- `src/systems/horse/benchView.js` - the bench in first person; `test/systems/horse/benchview.test.js`
 - `src/scenes/wagon/wagonRiders.js`, `src/scenes/caravanRoom.js`, `src/systems/caravanVisit.js` - riders, the room, visits
 - `tools/bakeWagons.mjs` - the bake
 - `test/tooling/wagons1_bake.test.js`, `test/systems/wagons2_final.test.js`, `test/scenes/fb1018_wagonalight.test.js`

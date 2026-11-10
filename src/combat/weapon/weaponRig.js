@@ -29,6 +29,7 @@ import { eotbCamera } from '../../player/eyeOfTheBeholder/eotbCamera.js';
 import { racialFpsWeapon } from '../../systems/lycanthropy.js';   // V4: the transformed rig's claws
 import { EQUIP_SLOTS, equipTableOf, fillEquipTable } from '../../systems/equip.js';   // AUDIT 17e F17; MW-D32 the worn read; MW-EARLY: a save's worn set
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
+import { touchShown } from '../../systems/horse/horseTouch.js';   // my horse's close-up holds the hands for its moment
 import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
 import { noteHandsBusy, handsBusyOf } from '../../systems/horse/rideHands.js';   // the hands on a mount's reins
 import { bowLookOf, bowLookKey } from '../bowLook.js';   // each bow type its own first-person frames
@@ -2418,6 +2419,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       // is asked by). The shield, the torch hand and the weapon are down for the act's length, as the held map's
       // classic lane takes them (MAP-WEAPON). Above every sheathe gate: a sheathed player still holds the Sickle. The
       // Morrowind lane keeps its stance (its arm draws a modelled weapon, not a sprite - PROF0 22 names it).
+      if (c && touchShown()) return;   // my horse's close-up has the hands for its moment (systems/horse/touchView.js)
       const tool = c && !paralyzed && !fpArm.active() && !eotbHidesWeapon() ? actTool() ?? instrumentHand() ?? toolClipHand() : null;   // INSTRUMENTS: an instrument in both hands, the tools' art drawing it
       if (tool) {
         // the tool's own forged frames once they are in; till then a tool Daggerfall drew as a weapon is that weapon

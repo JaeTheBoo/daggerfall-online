@@ -128,8 +128,8 @@
   {
     "name": "ACT-MENU-pool-lists-no-verbs",
     "file": "src/scenes/horseCartPool.js",
-    "old": "    if (key === KEY_HORSE) return withActions({ title: runtime ? runtime.horseTargetLabel : horseTargetLabel('') }, 'horse');",
-    "new": "    if (key === KEY_HORSE) return { title: runtime ? runtime.horseTargetLabel : horseTargetLabel('') };",
+    "old": "    if (key === KEY_HORSE) return withTouchRows(withActions({ title: runtime ? runtime.horseTargetLabel : horseTargetLabel('') }, 'horse'));",
+    "new": "    if (key === KEY_HORSE) return withTouchRows({ title: runtime ? runtime.horseTargetLabel : horseTargetLabel('') });",
     "tests": [
       "test/systems/disc7.test.js"
     ]
