@@ -1382,6 +1382,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   as 482's and 481's. The fits of 482, 481 and 399 and their overlaps below describe the forge's own renders of those
   archives (`forge.py`), which the game no longer wears.
 - Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
+- The clip check sees a layer poking through another by under 3 cm (`GAP`). A surface farther behind reads as the
+  far side of a form, so a limb sunk deeper through cloth is not counted.
+- `keep_out` sets a shell clear of the skin nearest each of its points. A limb that sweeps over a shell, as a raised
+  arm over a top's back, is held under it by the seam's reach in the composer, not by the shell.
 - Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.
 - No look carries a metal's dagger, mace, flail or warhammer yet. A flail's chain keeps one rest pose in every
   frame; swung by each frame's motion, it would trail the blow.
