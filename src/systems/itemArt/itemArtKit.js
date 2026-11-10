@@ -24,15 +24,15 @@ export const SHADOW_EDGE = 0.45;
 /** How far a picture's light is spread about its middle grey: Daggerfall's icons fall into deep shadow and rise to bright
  *  lights where a ramp drawn evenly reads soft beside them. */
 export const CONTRAST = 1.2;
-const spread = (c) => Math.max(0, Math.min(255, Math.round(128 + (c - 128) * CONTRAST)));
+const spread = (channel) => Math.max(0, Math.min(255, Math.round(128 + (channel - 128) * CONTRAST)));
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
-/** A ramp's colour at shade `t` (0 its darkest step, 1 its lightest), between its two nearest steps. */
-export function along(rampArr, t) {
-  const f = clamp01(t) * (rampArr.length - 1),
-    i = Math.min(rampArr.length - 2, Math.floor(f)),
-    part = f - Math.max(0, i);
+/** A ramp's colour at `shade` (0 its darkest step, 1 its lightest), between its two nearest steps. */
+export function along(rampArr, shade) {
+  const position = clamp01(shade) * (rampArr.length - 1),
+    i = Math.min(rampArr.length - 2, Math.floor(position)),
+    part = position - Math.max(0, i);
   if (rampArr.length < 2) return [...rampArr[0]];
-  return rampArr[i].map((c, k) => Math.round(c + (rampArr[i + 1][k] - c) * part));
+  return rampArr[i].map((channel, k) => Math.round(channel + (rampArr[i + 1][k] - channel) * part));
 }
 
 // ── shapes ────────────────────────────────────────────────────────────
@@ -285,10 +285,10 @@ export function canvas(w, height) {
           const id = layer[i];
           let colour = null;
           if (id >= 0) {
-            const gx = x + x0,
-              gy = y + y0;
-            const away = layerAt(gx + 1, gy) < 0 || layerAt(gx, gy + 1) < 0;   // its silhouette's shadowed side
-            if (away && !outline && !glint[i]) colour = ramps[id][0].map((c) => Math.round(c * (1 - SHADOW_EDGE)));
+            const atX = x + x0,
+              atY = y + y0;
+            const away = layerAt(atX + 1, atY) < 0 || layerAt(atX, atY + 1) < 0;   // its silhouette's shadowed side
+            if (away && !outline && !glint[i]) colour = ramps[id][0].map((channel) => Math.round(channel * (1 - SHADOW_EDGE)));
             else colour = seam[i] ? [...ramps[id][0]] : along(ramps[id], tone[i]);
           } else if (ring[i]) colour = outline;
           if (!colour) continue;
