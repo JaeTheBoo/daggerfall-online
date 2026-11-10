@@ -48,7 +48,7 @@
     "name": "WODMASSIF-no-skirt",
     "file": "src/world/worldOfDaggerfall/wodMassif.js",
     "old": "    faces.push(into + SK1, from + SK1, from + SK2, into + SK1, from + SK2, into + SK2);",
-    "new": "    void into, from;",
+    "new": "    (void into, from);",
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "WODMASSIF-snow-everywhere",
     "file": "src/world/worldOfDaggerfall/wodMassif.js",
-    "old": "faceY, look.snowLine) >= 0.5;",
-    "new": "faceY, look.snowLine) >= 0;",
+    "old": "        look.snowLine,\n      ) >= 0.5;",
+    "new": "        look.snowLine,\n      ) >= 0;",
     "tests": [
       "test/world/worldOfDaggerfall/wodmassif.test.js"
     ]

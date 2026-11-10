@@ -22,6 +22,7 @@ export const WOD_MASSIF = Object.freeze({
   fieldStep: 2, // the outline's grid, in lattice steps; the skyline's is twice it
   groundStep: 8, // the ground's grid deep inside, in lattice steps
   maxLeaf: 128, // the widest leaf
+  maxSpan: 12000, // a footprint wider than this is no layout's (theirs are under 5 km): none stands
   roundSteps: 3, // the outline grid's steps the depth is blurred over deep inside: no crease on the medial axis
   sink: 3, // how far under the ground the foot stands
   sinkRun: 24, // past the outline, over which the foot eases down to its sink - no crease for the mesh to chase
@@ -46,15 +47,40 @@ export const WOD_MASSIF_SNOW_RECORD = 2;
 
 /** A 32-bit hash of three lattice coordinates and a seed (integer ops only). */
 function hash3(x, y, z, seed) {
-  let mix = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(z | 0, 1274126177) + Math.imul(seed | 0, 1442695041)) | 0;
+  let mix =
+    (Math.imul(x | 0, 374761393) +
+      Math.imul(y | 0, 668265263) +
+      Math.imul(z | 0, 1274126177) +
+      Math.imul(seed | 0, 1442695041)) |
+    0;
   mix = Math.imul(mix ^ (mix >>> 13), 1274126177);
   mix = Math.imul(mix ^ (mix >>> 16), 2246822519);
   return (mix ^ (mix >>> 15)) >>> 0;
 }
 const fade = (value) => value * value * value * (value * (value * 6 - 15) + 10);
-const GRAD3 = [1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0, 1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1, 0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1];
+const GRAD3 = [
+  1, 1, 0, -1, 1, 0, 1, -1, 0, -1, -1, 0, 1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, -1, 0, 1, 1, 0, -1, 1, 0, 1, -1, 0, -1,
+  -1,
+];
 const ROOT_HALF = Math.SQRT1_2;
-const GRAD2 = [1, 0, -1, 0, 0, 1, 0, -1, ROOT_HALF, ROOT_HALF, -ROOT_HALF, ROOT_HALF, ROOT_HALF, -ROOT_HALF, -ROOT_HALF, -ROOT_HALF];
+const GRAD2 = [
+  1,
+  0,
+  -1,
+  0,
+  0,
+  1,
+  0,
+  -1,
+  ROOT_HALF,
+  ROOT_HALF,
+  -ROOT_HALF,
+  ROOT_HALF,
+  ROOT_HALF,
+  -ROOT_HALF,
+  -ROOT_HALF,
+  -ROOT_HALF,
+];
 const grad3 = (cellX, cellY, cellZ, seed, dx, dy, dz) => {
   const k = (hash3(cellX, cellY, cellZ, seed) % 12) * 3;
   return GRAD3[k] * dx + GRAD3[k + 1] * dy + GRAD3[k + 2] * dz;
@@ -66,25 +92,46 @@ const grad2 = (cellX, cellY, seed, dx, dy) => {
 
 /** Gradient noise in three dimensions, about -1..1. */
 export function noise3(x, y, z, seed) {
-  const cellX = Math.floor(x), cellY = Math.floor(y), cellZ = Math.floor(z);
-  const fracX = x - cellX, fracY = y - cellY, fracZ = z - cellZ;
-  const fadeX = fade(fracX), fadeY = fade(fracY), w = fade(fracZ);
-  const a = grad3(cellX, cellY, cellZ, seed, fracX, fracY, fracZ), b = grad3(cellX + 1, cellY, cellZ, seed, fracX - 1, fracY, fracZ);
-  const valC = grad3(cellX, cellY + 1, cellZ, seed, fracX, fracY - 1, fracZ), valD = grad3(cellX + 1, cellY + 1, cellZ, seed, fracX - 1, fracY - 1, fracZ);
-  const e = grad3(cellX, cellY, cellZ + 1, seed, fracX, fracY, fracZ - 1), valF = grad3(cellX + 1, cellY, cellZ + 1, seed, fracX - 1, fracY, fracZ - 1);
-  const valP = grad3(cellX, cellY + 1, cellZ + 1, seed, fracX, fracY - 1, fracZ - 1), valQ = grad3(cellX + 1, cellY + 1, cellZ + 1, seed, fracX - 1, fracY - 1, fracZ - 1);
-  const x1 = a + fadeX * (b - a), lerp2 = valC + fadeX * (valD - valC), lerp3 = e + fadeX * (valF - e), lerp4 = valP + fadeX * (valQ - valP);
-  const y1 = x1 + fadeY * (lerp2 - x1), lerpY2 = lerp3 + fadeY * (lerp4 - lerp3);
+  const cellX = Math.floor(x),
+    cellY = Math.floor(y),
+    cellZ = Math.floor(z);
+  const fracX = x - cellX,
+    fracY = y - cellY,
+    fracZ = z - cellZ;
+  const fadeX = fade(fracX),
+    fadeY = fade(fracY),
+    w = fade(fracZ);
+  const a = grad3(cellX, cellY, cellZ, seed, fracX, fracY, fracZ),
+    b = grad3(cellX + 1, cellY, cellZ, seed, fracX - 1, fracY, fracZ);
+  const valC = grad3(cellX, cellY + 1, cellZ, seed, fracX, fracY - 1, fracZ),
+    valD = grad3(cellX + 1, cellY + 1, cellZ, seed, fracX - 1, fracY - 1, fracZ);
+  const e = grad3(cellX, cellY, cellZ + 1, seed, fracX, fracY, fracZ - 1),
+    valF = grad3(cellX + 1, cellY, cellZ + 1, seed, fracX - 1, fracY, fracZ - 1);
+  const valP = grad3(cellX, cellY + 1, cellZ + 1, seed, fracX, fracY - 1, fracZ - 1),
+    valQ = grad3(cellX + 1, cellY + 1, cellZ + 1, seed, fracX - 1, fracY - 1, fracZ - 1);
+  const x1 = a + fadeX * (b - a),
+    lerp2 = valC + fadeX * (valD - valC),
+    lerp3 = e + fadeX * (valF - e),
+    lerp4 = valP + fadeX * (valQ - valP);
+  const y1 = x1 + fadeY * (lerp2 - x1),
+    lerpY2 = lerp3 + fadeY * (lerp4 - lerp3);
   return y1 + w * (lerpY2 - y1);
 }
 
 /** Gradient noise in two dimensions, about -1..1. */
 export function noise2(x, y, seed) {
-  const cellX = Math.floor(x), cellY = Math.floor(y);
-  const fracX = x - cellX, fracY = y - cellY;
-  const fadeX = fade(fracX), fadeY = fade(fracY);
-  const a = grad2(cellX, cellY, seed, fracX, fracY), b = grad2(cellX + 1, cellY, seed, fracX - 1, fracY), valC = grad2(cellX, cellY + 1, seed, fracX, fracY - 1), valD = grad2(cellX + 1, cellY + 1, seed, fracX - 1, fracY - 1);
-  const x1 = a + fadeX * (b - a), lerpTop = valC + fadeX * (valD - valC);
+  const cellX = Math.floor(x),
+    cellY = Math.floor(y);
+  const fracX = x - cellX,
+    fracY = y - cellY;
+  const fadeX = fade(fracX),
+    fadeY = fade(fracY);
+  const a = grad2(cellX, cellY, seed, fracX, fracY),
+    b = grad2(cellX + 1, cellY, seed, fracX - 1, fracY),
+    valC = grad2(cellX, cellY + 1, seed, fracX, fracY - 1),
+    valD = grad2(cellX + 1, cellY + 1, seed, fracX - 1, fracY - 1);
+  const x1 = a + fadeX * (b - a),
+    lerpTop = valC + fadeX * (valD - valC);
   return 1.4142135623730951 * (x1 + fadeY * (lerpTop - x1));
 }
 
@@ -117,8 +164,18 @@ export function massifPieceMatrix(pos, rot, scale) {
     z = 0;
     w = 1;
   }
-  const qxx = x * x, qyy = y * y, qzz = z * z, qxy = x * y, qxz = x * z, qyz = y * z, qwx = w * x, qwy = w * y, qwz = w * z;
-  const scaleX = scale.x, scaleY = scale.y, scaleZ = scale.z;
+  const qxx = x * x,
+    qyy = y * y,
+    qzz = z * z,
+    qxy = x * y,
+    qxz = x * z,
+    qyz = y * z,
+    qwx = w * x,
+    qwy = w * y,
+    qwz = w * z;
+  const scaleX = scale.x,
+    scaleY = scale.y,
+    scaleZ = scale.z;
   // prettier-ignore
   return [
     (1 - 2 * (qyy + qzz)) * scaleX, 2 * (qxy + qwz) * scaleX, 2 * (qxz - qwy) * scaleX, 0,
@@ -139,7 +196,8 @@ export function convexHull(pts) {
   const sorted = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   if (sorted.length < 3) return sorted;
   const cross = (origin, a, b) => (a[0] - origin[0]) * (b[1] - origin[1]) - (a[1] - origin[1]) * (b[0] - origin[0]);
-  const lower = [], upper = [];
+  const lower = [],
+    upper = [];
   for (const point of sorted) {
     while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
     lower.push(point);
@@ -166,10 +224,13 @@ export function massifOutlines(pieces, base) {
   for (const piece of pieces) {
     const matrix = piece.matrix;
     if (hugePiece(matrix)) continue;
-    const verts = piece.positions, n = Math.floor(verts.length / 3);
+    const verts = piece.positions,
+      n = Math.floor(verts.length / 3);
     const w = new Float64Array(n * 3);
     for (let i = 0; i < n; i++) {
-      const x = verts[i * 3], y = verts[i * 3 + 1], z = verts[i * 3 + 2];
+      const x = verts[i * 3],
+        y = verts[i * 3 + 1],
+        z = verts[i * 3 + 2];
       w[i * 3] = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
       w[i * 3 + 1] = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
       w[i * 3 + 2] = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14];
@@ -184,8 +245,10 @@ export function massifOutlines(pieces, base) {
     const tris = piece.indices;
     for (let tri = 0; tri + 2 < tris.length; tri += 3) {
       for (let e = 0; e < 3; e++) {
-        const a = tris[tri + e], b = tris[tri + ((e + 1) % 3)];
-        const aboveA = w[a * 3 + 1] - base, aboveB = w[b * 3 + 1] - base;
+        const a = tris[tri + e],
+          b = tris[tri + ((e + 1) % 3)];
+        const aboveA = w[a * 3 + 1] - base,
+          aboveB = w[b * 3 + 1] - base;
         if (aboveA >= 0 === aboveB >= 0) continue;
         const share = aboveA / (aboveA - aboveB);
         pts.push([w[a * 3] + (w[b * 3] - w[a * 3]) * share, w[a * 3 + 2] + (w[b * 3 + 2] - w[a * 3 + 2]) * share]);
@@ -213,10 +276,12 @@ function edt1(cost, n, out, vertices, z) {
       z[1] = Infinity;
       continue;
     }
-    let meet = (cost[cell] + cell * cell - (cost[vertices[k]] + vertices[k] * vertices[k])) / (2 * cell - 2 * vertices[k]);
+    let meet =
+      (cost[cell] + cell * cell - (cost[vertices[k]] + vertices[k] * vertices[k])) / (2 * cell - 2 * vertices[k]);
     while (meet <= z[k]) {
       k--;
-      meet = (cost[cell] + cell * cell - (cost[vertices[k]] + vertices[k] * vertices[k])) / (2 * cell - 2 * vertices[k]);
+      meet =
+        (cost[cell] + cell * cell - (cost[vertices[k]] + vertices[k] * vertices[k])) / (2 * cell - 2 * vertices[k]);
     }
     k++;
     vertices[k] = cell;
@@ -238,7 +303,10 @@ function edt1(cost, n, out, vertices, z) {
 function edt2(seed, cols, rows) {
   const out = new Float64Array(cols * rows);
   const len = Math.max(cols, rows);
-  const cost = new Float64Array(len), line = new Float64Array(len), vertices = new Int32Array(len), z = new Float64Array(len + 1);
+  const cost = new Float64Array(len),
+    line = new Float64Array(len),
+    vertices = new Int32Array(len),
+    z = new Float64Array(len + 1);
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) cost[i] = seed[j * cols + i] ? 0 : Infinity;
     edt1(cost, cols, line, vertices, z);
@@ -255,11 +323,18 @@ function edt2(seed, cols, rows) {
 /** A field on a grid of `step` metres from (x0, z0), read bilinearly; `outside` past its edge. */
 function gridField(values, cols, rows, x0, z0, step, outside) {
   return (x, z) => {
-    const gridX = (x - x0) / step, gridZ = (z - z0) / step;
+    const gridX = (x - x0) / step,
+      gridZ = (z - z0) / step;
     if (!(gridX >= 0 && gridZ >= 0 && gridX <= cols - 1 && gridZ <= rows - 1)) return outside;
-    const i = Math.min(cols - 2, Math.floor(gridX)), j = Math.min(rows - 2, Math.floor(gridZ));
-    const fracX = gridX - i, fracZ = gridZ - j, cell = j * cols + i;
-    const a = values[cell], b = values[cell + 1], cornerC = values[cell + cols], cornerD = values[cell + cols + 1];
+    const i = Math.min(cols - 2, Math.floor(gridX)),
+      j = Math.min(rows - 2, Math.floor(gridZ));
+    const fracX = gridX - i,
+      fracZ = gridZ - j,
+      cell = j * cols + i;
+    const a = values[cell],
+      b = values[cell + 1],
+      cornerC = values[cell + cols],
+      cornerD = values[cell + cols + 1];
     return a + fracX * (b - a) + fracZ * (cornerC - a) + fracX * fracZ * (a - b - cornerC + cornerD);
   };
 }
@@ -267,7 +342,8 @@ function gridField(values, cols, rows, x0, z0, step, outside) {
 /** Whether (x, z) lies in a counter-clockwise convex polygon. */
 function inHull(hull, x, z) {
   for (let k = 0; k < hull.length; k++) {
-    const a = hull[k], b = hull[(k + 1) % hull.length];
+    const a = hull[k],
+      b = hull[(k + 1) % hull.length];
     if ((b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0) return false;
   }
   return true;
@@ -303,20 +379,28 @@ function blur(a, cols, rows, radius) {
  * @param {MassifJob} job
  */
 export function* massifSteps(job) {
-  const dials = WOD_MASSIF, step = dials.lattice;
+  const dials = WOD_MASSIF,
+    step = dials.lattice;
   const outlines = massifOutlines(job.pieces, job.base);
   if (!outlines.length) return null;
   yield;
   // the footprint's box, with room for the foot and the quadtree's leaves round it; its narrowest width of four ways
-  let bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
-  let diagLo = Infinity, diagHi = -Infinity, antiLo = Infinity, antiHi = -Infinity;
+  let bx0 = Infinity,
+    bz0 = Infinity,
+    bx1 = -Infinity,
+    bz1 = -Infinity;
+  let diagLo = Infinity,
+    diagHi = -Infinity,
+    antiLo = Infinity,
+    antiHi = -Infinity;
   for (const outline of outlines) {
     for (const [x, z] of outline.hull) {
       if (x < bx0) bx0 = x;
       if (x > bx1) bx1 = x;
       if (z < bz0) bz0 = z;
       if (z > bz1) bz1 = z;
-      const a = (x + z) * ROOT_HALF, b = (x - z) * ROOT_HALF;
+      const a = (x + z) * ROOT_HALF,
+        b = (x - z) * ROOT_HALF;
       if (a < diagLo) diagLo = a;
       if (a > diagHi) diagHi = a;
       if (b < antiLo) antiLo = b;
@@ -326,26 +410,38 @@ export function* massifSteps(job) {
   const widthM = Math.min(bx1 - bx0, bz1 - bz0, diagHi - diagLo, antiHi - antiLo);
   const capM = Math.min(dials.top, widthM * dials.widthShare);
   const pad = 2 * dials.maxLeaf;
-  const x0 = Math.floor((bx0 - pad) / dials.maxLeaf) * dials.maxLeaf, z0 = Math.floor((bz0 - pad) / dials.maxLeaf) * dials.maxLeaf;
+  const x0 = Math.floor((bx0 - pad) / dials.maxLeaf) * dials.maxLeaf,
+    z0 = Math.floor((bz0 - pad) / dials.maxLeaf) * dials.maxLeaf;
   const span = Math.max(bx1 + pad - x0, bz1 + pad - z0);
+  if (!(span <= dials.maxSpan)) return null;
   let levels = 0;
   while (step * (1 << levels) < span) levels++;
-  const cells = 1 << levels, side1 = cells + 1;
+  const cells = 1 << levels,
+    side1 = cells + 1;
 
   // THE OUTLINE: inside where a piece's outline holds the node, a signed distance either way (negative inside)
-  const fieldM = dials.fieldStep * step, cols = Math.ceil((bx1 + pad - x0) / fieldM) + 1, rows = Math.ceil((bz1 + pad - z0) / fieldM) + 1;
+  const fieldM = dials.fieldStep * step,
+    cols = Math.ceil((bx1 + pad - x0) / fieldM) + 1,
+    rows = Math.ceil((bz1 + pad - z0) / fieldM) + 1;
   const inside = new Uint8Array(cols * rows);
   for (const outline of outlines) {
-    let hx0 = Infinity, hz0 = Infinity, hx1 = -Infinity, hz1 = -Infinity;
+    let hx0 = Infinity,
+      hz0 = Infinity,
+      hx1 = -Infinity,
+      hz1 = -Infinity;
     for (const [x, z] of outline.hull) {
       if (x < hx0) hx0 = x;
       if (x > hx1) hx1 = x;
       if (z < hz0) hz0 = z;
       if (z > hz1) hz1 = z;
     }
-    const fromI = Math.max(0, Math.ceil((hx0 - x0) / fieldM)), toI = Math.min(cols - 1, Math.floor((hx1 - x0) / fieldM));
-    const fromJ = Math.max(0, Math.ceil((hz0 - z0) / fieldM)), toJ = Math.min(rows - 1, Math.floor((hz1 - z0) / fieldM));
-    for (let j = fromJ; j <= toJ; j++) for (let i = fromI; i <= toI; i++) if (!inside[j * cols + i] && inHull(outline.hull, x0 + i * fieldM, z0 + j * fieldM)) inside[j * cols + i] = 1;
+    const fromI = Math.max(0, Math.ceil((hx0 - x0) / fieldM)),
+      toI = Math.min(cols - 1, Math.floor((hx1 - x0) / fieldM));
+    const fromJ = Math.max(0, Math.ceil((hz0 - z0) / fieldM)),
+      toJ = Math.min(rows - 1, Math.floor((hz1 - z0) / fieldM));
+    for (let j = fromJ; j <= toJ; j++)
+      for (let i = fromI; i <= toI; i++)
+        if (!inside[j * cols + i] && inHull(outline.hull, x0 + i * fieldM, z0 + j * fieldM)) inside[j * cols + i] = 1;
   }
   const outside = new Uint8Array(cols * rows);
   for (let k = 0; k < outside.length; k++) outside[k] = inside[k] ? 0 : 1;
@@ -364,27 +460,42 @@ export function* massifSteps(job) {
   yield;
   blur(blurred, cols, rows, dials.roundSteps);
   blur(blurred, cols, rows, dials.roundSteps);
-  for (let k = 0; k < dist.length; k++) if (dist[k] < 0) dist[k] += smooth(-2 * fieldM, -6 * fieldM, dist[k]) * (blurred[k] - dist[k]);
+  for (let k = 0; k < dist.length; k++)
+    if (dist[k] < 0) dist[k] += smooth(-2 * fieldM, -6 * fieldM, dist[k]) * (blurred[k] - dist[k]);
   const Fat = gridField(dist, cols, rows, x0, z0, fieldM, 1e6);
   yield;
 
   // THE LAYOUT'S SKYLINE: the pieces' tops over the level on a coarser grid, blurred - where the spires stood tallest
-  const skyM = 2 * fieldM, lnx = Math.ceil((cols - 1) / 2) + 1, lnz = Math.ceil((rows - 1) / 2) + 1;
+  const skyM = 2 * fieldM,
+    lnx = Math.ceil((cols - 1) / 2) + 1,
+    lnz = Math.ceil((rows - 1) / 2) + 1;
   const sky = new Float64Array(lnx * lnz);
   for (const outline of outlines) {
-    const w = outline.world, tris = outline.indices;
+    const w = outline.world,
+      tris = outline.indices;
     for (let tri = 0; tri + 2 < tris.length; tri += 3) {
-      const a = tris[tri] * 3, b = tris[tri + 1] * 3, triC = tris[tri + 2] * 3;
-      const triAx = w[a], triAz = w[a + 2], triBx = w[b], triBz = w[b + 2], triCx = w[triC], triCz = w[triC + 2];
+      const a = tris[tri] * 3,
+        b = tris[tri + 1] * 3,
+        triC = tris[tri + 2] * 3;
+      const triAx = w[a],
+        triAz = w[a + 2],
+        triBx = w[b],
+        triBz = w[b + 2],
+        triCx = w[triC],
+        triCz = w[triC + 2];
       const det = (triBx - triAx) * (triCz - triAz) - (triCx - triAx) * (triBz - triAz);
       if (!(Math.abs(det) > 1e-6)) continue;
-      const fromI = Math.max(0, Math.ceil((Math.min(triAx, triBx, triCx) - x0) / skyM)), toI = Math.min(lnx - 1, Math.floor((Math.max(triAx, triBx, triCx) - x0) / skyM));
-      const fromJ = Math.max(0, Math.ceil((Math.min(triAz, triBz, triCz) - z0) / skyM)), toJ = Math.min(lnz - 1, Math.floor((Math.max(triAz, triBz, triCz) - z0) / skyM));
+      const fromI = Math.max(0, Math.ceil((Math.min(triAx, triBx, triCx) - x0) / skyM)),
+        toI = Math.min(lnx - 1, Math.floor((Math.max(triAx, triBx, triCx) - x0) / skyM));
+      const fromJ = Math.max(0, Math.ceil((Math.min(triAz, triBz, triCz) - z0) / skyM)),
+        toJ = Math.min(lnz - 1, Math.floor((Math.max(triAz, triBz, triCz) - z0) / skyM));
       for (let j = fromJ; j <= toJ; j++) {
         const nodeZ = z0 + j * skyM;
         for (let i = fromI; i <= toI; i++) {
           const px = x0 + i * skyM;
-          const bary1 = ((triBx - px) * (triCz - nodeZ) - (triCx - px) * (triBz - nodeZ)) / det, bary2 = ((triCx - px) * (triAz - nodeZ) - (triAx - px) * (triCz - nodeZ)) / det, bary3 = 1 - bary1 - bary2;
+          const bary1 = ((triBx - px) * (triCz - nodeZ) - (triCx - px) * (triBz - nodeZ)) / det,
+            bary2 = ((triCx - px) * (triAz - nodeZ) - (triAx - px) * (triCz - nodeZ)) / det,
+            bary3 = 1 - bary1 - bary2;
           if (bary1 < 0 || bary2 < 0 || bary3 < 0) continue;
           const y = bary1 * w[a + 1] + bary2 * w[b + 1] + bary3 * w[triC + 1] - job.base;
           if (y > sky[j * lnx + i]) sky[j * lnx + i] = y;
@@ -396,7 +507,9 @@ export function* massifSteps(job) {
   blur(sky, lnx, lnz, radius);
   blur(sky, lnx, lnz, radius);
   let lmax = 0;
-  for (let j = 0; j < lnz; j++) for (let i = 0; i < lnx; i++) if (Fat(x0 + i * skyM, z0 + j * skyM) < 0 && sky[j * lnx + i] > lmax) lmax = sky[j * lnx + i];
+  for (let j = 0; j < lnz; j++)
+    for (let i = 0; i < lnx; i++)
+      if (Fat(x0 + i * skyM, z0 + j * skyM) < 0 && sky[j * lnx + i] > lmax) lmax = sky[j * lnx + i];
   for (let k = 0; k < sky.length; k++) sky[k] = lmax > 0 ? sky[k] / lmax : 1;
   const Lat = gridField(sky, lnx, lnz, x0, z0, skyM, 0);
 
@@ -409,11 +522,12 @@ export function* massifSteps(job) {
   };
   const shapes = new Float64Array(lnx * lnz);
   let pmax = 0;
-  for (let j = 0; j < lnz; j++) for (let i = 0; i < lnx; i++) {
-    const value = shape(x0 + i * skyM, z0 + j * skyM);
-    shapes[j * lnx + i] = value;
-    if (value > pmax) pmax = value;
-  }
+  for (let j = 0; j < lnz; j++)
+    for (let i = 0; i < lnx; i++) {
+      const value = shape(x0 + i * skyM, z0 + j * skyM);
+      shapes[j * lnx + i] = value;
+      if (value > pmax) pmax = value;
+    }
   if (!(pmax > 0)) return null;
   const amp = (dials.macro * capM) / pmax;
   const macro = (x, z) => amp * shape(x, z);
@@ -424,7 +538,9 @@ export function* massifSteps(job) {
       const value = shapes[j * lnx + i];
       if (value < 0.5 * pmax) continue;
       let peak = true;
-      for (let stepJ = -1; stepJ <= 1 && peak; stepJ++) for (let stepI = -1; stepI <= 1; stepI++) if ((stepI || stepJ) && shapes[(j + stepJ) * lnx + i + stepI] > value) peak = false;
+      for (let stepJ = -1; stepJ <= 1 && peak; stepJ++)
+        for (let stepI = -1; stepI <= 1; stepI++)
+          if ((stepI || stepJ) && shapes[(j + stepJ) * lnx + i + stepI] > value) peak = false;
       if (peak) tops.push({ x: x0 + i * skyM, z: z0 + j * skyM, v: value });
     }
   }
@@ -432,33 +548,55 @@ export function* massifSteps(job) {
   const summits = [];
   for (const cand of tops) {
     if (summits.length >= 3) break;
-    if (summits.every((summit) => (summit.x - cand.x) * (summit.x - cand.x) + (summit.z - cand.z) * (summit.z - cand.z) > 0.0625 * widthM * widthM)) summits.push(cand);
+    if (
+      summits.every(
+        (summit) =>
+          (summit.x - cand.x) * (summit.x - cand.x) + (summit.z - cand.z) * (summit.z - cand.z) >
+          0.0625 * widthM * widthM,
+      )
+    )
+      summits.push(cand);
   }
   yield;
 
   // THE GROUND: on a coarse grid inside, read at every vertex within the foot band. A node is read only where the
   // grid's bilinear can reach inside the band's deep side (deeper ground is the grid's, shallower the vertex's own).
-  const groundM = dials.groundStep * step, gnx = Math.ceil(cells / dials.groundStep) + 1, gnz = gnx;
+  const groundM = dials.groundStep * step,
+    gnx = Math.ceil(cells / dials.groundStep) + 1,
+    gnz = gnx;
   const groundGrid = new Float64Array(gnx * gnz);
   for (let j = 0; j < gnz; j++) {
-    for (let i = 0; i < gnx; i++) if (Fat(x0 + i * groundM, z0 + j * groundM) < 1.5 * groundM) groundGrid[j * gnx + i] = job.ground(x0 + i * groundM, z0 + j * groundM);
+    for (let i = 0; i < gnx; i++)
+      if (Fat(x0 + i * groundM, z0 + j * groundM) < 1.5 * groundM)
+        groundGrid[j * gnx + i] = job.ground(x0 + i * groundM, z0 + j * groundM);
     if (j % 16 === 15) yield;
   }
   const Gat = gridField(groundGrid, gnx, gnz, x0, z0, groundM, 0);
   yield;
 
   const seed = job.seed | 0;
-  const strataM = Math.max(20, 0.14 * capM), dipX = noise2(0.37, 0.71, seed) * 0.04, dipZ = noise2(0.91, 0.13, seed) * 0.04;
-  const spurR = 0.35 * widthM, fall2 = 0.01 * widthM * widthM, summitFade = 0.12 * widthM;
+  const strataM = Math.max(20, 0.14 * capM),
+    dipX = noise2(0.37, 0.71, seed) * 0.04,
+    dipZ = noise2(0.91, 0.13, seed) * 0.04;
+  const spurR = 0.35 * widthM,
+    fall2 = 0.01 * widthM * widthM,
+    summitFade = 0.12 * widthM;
   /** The massif's height over the ground at (x, z): negative past the outline. */
   const relief = (x, z) => {
     const field = Fat(x, z);
     if (field >= 0) return -dials.sink * smooth(0, dials.sinkRun, field); // past the outline the foot eases under the ground
-    const macroH = macro(x, z), depth = clamp01(-field / dmax), up = macroH / capM;
+    const macroH = macro(x, z),
+      depth = clamp01(-field / dmax),
+      up = macroH / capM;
     // SPURS down the fall line: ridges radiating from each summit, where the noise round it crosses zero
-    let spur = 0, wsum = 0;
+    let spur = 0,
+      wsum = 0;
     for (let k = 0; k < summits.length; k++) {
-      const summit = summits[k], dx = x - summit.x, dz = z - summit.z, dist2 = dx * dx + dz * dz, dist = Math.sqrt(dist2) + 1e-9;
+      const summit = summits[k],
+        dx = x - summit.x,
+        dz = z - summit.z,
+        dist2 = dx * dx + dz * dz,
+        dist = Math.sqrt(dist2) + 1e-9;
       const ridge = crest(noise3((dx / dist) * 1.7, (dz / dist) * 1.7, dist / spurR + k * 7.31, seed + k * 101), 0.12);
       const weight = 1 / (dist2 + fall2);
       spur += weight * (ridge * ridge - 0.42) * smooth(0, summitFade, dist);
@@ -471,11 +609,15 @@ export function* massifSteps(job) {
     let height = macroH + spur + crag;
     // STRATA LEDGES: the height terraced on gently dipping beds, where the flank is steep and the beds show
     const probe = 8;
-    const slopeX = (macro(x + probe, z) - macro(x - probe, z)) / (2 * probe), slopeZ = (macro(x, z + probe) - macro(x, z - probe)) / (2 * probe);
+    const slopeX = (macro(x + probe, z) - macro(x - probe, z)) / (2 * probe),
+      slopeZ = (macro(x, z + probe) - macro(x, z - probe)) / (2 * probe);
     const slope = Math.sqrt(slopeX * slopeX + slopeZ * slopeZ);
-    const show = smooth(0.3, 0.8, slope) * smooth(-0.25, 0.35, noise2(x / 300, z / 300, seed + 13)) * smooth(0.1, 0.3, depth);
+    const show =
+      smooth(0.3, 0.8, slope) * smooth(-0.25, 0.35, noise2(x / 300, z / 300, seed + 13)) * smooth(0.1, 0.3, depth);
     if (show > 0) {
-      const bed = (height + dipX * x + dipZ * z) / strataM, k = Math.floor(bed), frac = bed - k;
+      const bed = (height + dipX * x + dipZ * z) / strataM,
+        k = Math.floor(bed),
+        frac = bed - k;
       height += show * 0.65 * (k + smooth(0.4, 1, frac) - bed) * strataM;
     }
     // TALUS: boulders heaped at the foot; a little roll over all
@@ -487,7 +629,8 @@ export function* massifSteps(job) {
   };
   /** The ground the massif stands on at (x, z): the grid's deep inside, the vertex's own near and past the foot. */
   const groundAt = (x, z) => {
-    const field = Fat(x, z), share = smooth(-dials.footBand, -dials.footBand / 2, field);
+    const field = Fat(x, z),
+      share = smooth(-dials.footBand, -dials.footBand / 2, field);
     if (share <= 0) return Gat(x, z);
     const ownGround = job.ground(x, z);
     if (share >= 1) return ownGround;
@@ -502,14 +645,24 @@ export function* massifSteps(job) {
     const key = i * side1 + j;
     let value = memo[key];
     if (value !== value) {
-      const x = x0 + i * step, z = z0 + j * step, height = relief(x, z);
+      const x = x0 + i * step,
+        z = z0 + j * step,
+        height = relief(x, z);
       if (height > summitM) summitM = height;
       value = groundAt(x, z) + height;
       memo[key] = value;
     }
     return value;
   };
-  const tree = { vtx, rel: (i, j) => Fat(x0 + i * step, z0 + j * step), N: cells, h: step, maxLeaf: dials.maxLeaf, fin: dials.sinkRun + 1, footLo: -dials.footBand };
+  const tree = {
+    vtx,
+    rel: (i, j) => Fat(x0 + i * step, z0 + j * step),
+    N: cells,
+    h: step,
+    maxLeaf: dials.maxLeaf,
+    fin: dials.sinkRun + 1,
+    footLo: -dials.footBand,
+  };
   const frame = { N: cells, h: step, x0, z0 };
   yield;
   // the near form refined to its budget; the collision and far forms are it, coarsened within their tolerance of it
@@ -521,7 +674,12 @@ export function* massifSteps(job) {
     forms[name] = triangulate(tree, leaves);
     yield;
   }
-  const look = { snowLine: job.snowLine ?? CAP_NONE, seaY: job.seaY ?? 0, snowArchive: job.snowArchive ?? null, rock: job.rock ?? WOD_MASSIF_ROCK };
+  const look = {
+    snowLine: job.snowLine ?? CAP_NONE,
+    seaY: job.seaY ?? 0,
+    snowArchive: job.snowArchive ?? null,
+    rock: job.rock ?? WOD_MASSIF_ROCK,
+  };
   const near = modelOf(forms.near, vtx, frame, look);
   yield;
   const far = modelOf(forms.far, vtx, frame, look);
@@ -535,7 +693,9 @@ export function* massifSteps(job) {
     }
   }
   const centre = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, (box[2] + box[5]) / 2];
-  const extX = box[3] - box[0], extY = box[4] - box[1], extZ = box[5] - box[2];
+  const extX = box[3] - box[0],
+    extY = box[4] - box[1],
+    extZ = box[5] - box[2];
   const reach = Math.sqrt(extX * extX + extY * extY + extZ * extZ) / 2;
   const lodM = Math.max(dials.lodMin, Math.min(dials.lodMax, dials.lodPerM * forms.far.err));
   return {
@@ -594,21 +754,43 @@ const keyOf = (level, i, j) => level * 1e14 + i * 1e7 + j;
 /** A quadtree node at level `l` and lattice corner (i, j), or null where none of it stands within `fin` of the outline;
  *  `err` its departure from the surface measured across it, `foot` whether it reaches over the foot band. */
 function nodeOf(tree, level, i, j) {
-  const side = tree.N >> level, mid = side >= 2 ? tree.rel(i + side / 2, j + side / 2) : (tree.rel(i, j) + tree.rel(i + 1, j + 1)) / 2;
+  const side = tree.N >> level,
+    mid = side >= 2 ? tree.rel(i + side / 2, j + side / 2) : (tree.rel(i, j) + tree.rel(i + 1, j + 1)) / 2;
   const reach = side * tree.h * 1.07; // half a diagonal and a margin: the bilinear distance is near 1-Lipschitz
   if (!(mid - reach < tree.fin)) return null;
-  return { l: level, i, j, s: side, key: keyOf(level, i, j), err: errOf(tree, i, j, side, null), foot: mid + reach > tree.footLo, kids: null, acc: 0 };
+  return {
+    l: level,
+    i,
+    j,
+    s: side,
+    key: keyOf(level, i, j),
+    err: errOf(tree, i, j, side, null),
+    foot: mid + reach > tree.footLo,
+    kids: null,
+    acc: 0,
+  };
 }
 
 /** How far the leaf at (i, j) of side `s` departs from the surface - or, given `kids`' errors, from the form under it -
  *  at its middle and its edges' middles, measured across its own slope. */
 function errOf(tree, i, j, span, kidsAcc) {
   if (span < 2) return 0;
-  const height = tree.vtx, a = height(i, j), b = height(i + span, j), cornerC = height(i, j + span), cornerD = height(i + span, j + span), half = span / 2, side = span * tree.h;
-  const slopeX = (b - a + cornerD - cornerC) / (2 * side), slopeZ = (cornerC - a + cornerD - b) / (2 * side);
+  const height = tree.vtx,
+    a = height(i, j),
+    b = height(i + span, j),
+    cornerC = height(i, j + span),
+    cornerD = height(i + span, j + span),
+    half = span / 2,
+    side = span * tree.h;
+  const slopeX = (b - a + cornerD - cornerC) / (2 * side),
+    slopeZ = (cornerC - a + cornerD - b) / (2 * side);
   let e = Math.abs(height(i + half, j + half) - (a + b + cornerC + cornerD) / 4);
   e = Math.max(e, Math.abs(height(i + half, j) - (a + b) / 2), Math.abs(height(i, j + half) - (a + cornerC) / 2));
-  e = Math.max(e, Math.abs(height(i + span, j + half) - (b + cornerD) / 2), Math.abs(height(i + half, j + span) - (cornerC + cornerD) / 2));
+  e = Math.max(
+    e,
+    Math.abs(height(i + span, j + half) - (b + cornerD) / 2),
+    Math.abs(height(i + half, j + span) - (cornerC + cornerD) / 2),
+  );
   return e / Math.sqrt(1 + slopeX * slopeX + slopeZ * slopeZ) + (kidsAcc ?? 0);
 }
 
@@ -621,8 +803,10 @@ function* refine(tree, budget) {
   const { N: cells, h: step } = tree;
   let startLevel = 0;
   while ((cells >> startLevel) * step > tree.maxLeaf) startLevel++;
-  const rootSide = cells >> startLevel, footLeaf = Math.max(1, Math.round(budget.foot / step));
-  const leaves = new Map(), roots = [];
+  const rootSide = cells >> startLevel,
+    footLeaf = Math.max(1, Math.round(budget.foot / step));
+  const leaves = new Map(),
+    roots = [];
   const heap = [];
   const pri = (n) => (n.s > footLeaf && n.foot ? Infinity : n.err);
   const better = (a, b) => (a.pri !== b.pri ? a.pri > b.pri : a.key < b.key);
@@ -640,12 +824,14 @@ function* refine(tree, budget) {
     }
   };
   const pop = () => {
-    const top = heap[0], last = heap.pop();
+    const top = heap[0],
+      last = heap.pop();
     if (heap.length) {
       heap[0] = last;
       let k = 0;
       for (;;) {
-        const left = 2 * k + 1, right = left + 1;
+        const left = 2 * k + 1,
+          right = left + 1;
         let b = k;
         if (left < heap.length && better(heap[left], heap[b])) b = left;
         if (right < heap.length && better(heap[right], heap[b])) b = right;
@@ -658,13 +844,14 @@ function* refine(tree, budget) {
     }
     return top;
   };
-  for (let j = 0; j < cells; j += rootSide) for (let i = 0; i < cells; i += rootSide) {
-    const n = nodeOf(tree, startLevel, i, j);
-    if (!n) continue;
-    roots.push(n);
-    leaves.set(n.key, n);
-    push(n);
-  }
+  for (let j = 0; j < cells; j += rootSide)
+    for (let i = 0; i < cells; i += rootSide) {
+      const n = nodeOf(tree, startLevel, i, j);
+      if (!n) continue;
+      roots.push(n);
+      leaves.set(n.key, n);
+      push(n);
+    }
   let steps = 0;
   while (heap.length) {
     const n = heap[0];
@@ -732,12 +919,14 @@ function coarsen(tree, refined, budget) {
     }
   };
   const pop = () => {
-    const top = heap[0], last = heap.pop();
+    const top = heap[0],
+      last = heap.pop();
     if (heap.length) {
       heap[0] = last;
       let k = 0;
       for (;;) {
-        const left = 2 * k + 1, right = left + 1;
+        const left = 2 * k + 1,
+          right = left + 1;
         let b = k;
         if (left < heap.length && less(heap[left], heap[b])) b = left;
         if (right < heap.length && less(heap[right], heap[b])) b = right;
@@ -796,7 +985,8 @@ function* balance(tree, leaves, startLevel) {
   const leafAt = (atI, atJ, below) => {
     if (atI < 0 || atJ < 0 || atI >= cells || atJ >= cells) return null;
     for (let level = below; level >= startLevel; level--) {
-      const side = cells >> level, n = leaves.get(keyOf(level, atI - (atI % side), atJ - (atJ % side)));
+      const side = cells >> level,
+        n = leaves.get(keyOf(level, atI - (atI % side), atJ - (atJ % side)));
       if (n) return n;
     }
     return null;
@@ -807,7 +997,8 @@ function* balance(tree, leaves, startLevel) {
     const n = queue.pop();
     if (leaves.get(n.key) !== n) continue;
     for (let edge = 0; edge < 4; edge++) {
-      const atI = edge === 0 ? n.i - 1 : edge === 1 ? n.i + n.s : n.i, atJ = edge === 2 ? n.j - 1 : edge === 3 ? n.j + n.s : n.j;
+      const atI = edge === 0 ? n.i - 1 : edge === 1 ? n.i + n.s : n.i,
+        atJ = edge === 2 ? n.j - 1 : edge === 3 ? n.j + n.s : n.j;
       const other = leafAt(atI, atJ, n.l);
       if (other && other.l < n.l - 1) {
         queue.push(n, ...splitNode(tree, leafOf(other, other.acc), leaves));
@@ -822,7 +1013,8 @@ function* balance(tree, leaves, startLevel) {
  *  faces (three lattice ids each), the largest departure a leaf keeps and the leaves' count. */
 function triangulate(tree, leaves) {
   const { N: cells, vtx } = tree;
-  const side1 = cells + 1, id = (i, j) => i * side1 + j;
+  const side1 = cells + 1,
+    id = (i, j) => i * side1 + j;
   let err = 0;
   for (const n of leaves.values()) if (n.err > err) err = n.err;
   const finer = (atI, atJ, level) => {
@@ -832,10 +1024,14 @@ function triangulate(tree, leaves) {
   };
   const tris = [];
   for (const n of leaves.values()) {
-    const { i, j, s: side, l: level } = n, half = side / 2;
+    const { i, j, s: side, l: level } = n,
+      half = side / 2;
     // either half of an edge may be the finer neighbour's (its other child can lie past the massif)
     const two = (fromX, fromZ, toX, toZ) => side >= 2 && (finer(fromX, fromZ, level) || finer(toX, toZ, level));
-    const cornerA = id(i, j), cornerB = id(i + side, j), cornerC = id(i + side, j + side), cornerD = id(i, j + side);
+    const cornerA = id(i, j),
+      cornerB = id(i + side, j),
+      cornerC = id(i + side, j + side),
+      cornerD = id(i, j + side);
     const loop = [cornerA];
     if (two(i, j - 1, i + half, j - 1)) loop.push(id(i + half, j));
     loop.push(cornerB);
@@ -846,7 +1042,8 @@ function triangulate(tree, leaves) {
     if (two(i - 1, j, i - 1, j + half)) loop.push(id(i, j + half));
     if (loop.length === 4) {
       // the diagonal the surface bends least across
-      if (Math.abs(vtx(i, j) - vtx(i + side, j + side)) <= Math.abs(vtx(i + side, j) - vtx(i, j + side))) tris.push(cornerA, cornerC, cornerB, cornerA, cornerD, cornerC);
+      if (Math.abs(vtx(i, j) - vtx(i + side, j + side)) <= Math.abs(vtx(i + side, j) - vtx(i, j + side)))
+        tris.push(cornerA, cornerC, cornerB, cornerA, cornerD, cornerC);
       else tris.push(cornerA, cornerD, cornerB, cornerB, cornerD, cornerC);
     } else if (loop.length === 5) {
       // one finer neighbour: a fan from its midpoint, three faces
@@ -877,13 +1074,22 @@ export const WOD_MASSIF_TOP_FACE = 0.7;
  * snowline in the snow. dfMeshToModel's shape, pixel-local metres.
  */
 function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
-  const side1 = cells + 1, SK1 = side1 * side1, SK2 = 2 * SK1;
+  const side1 = cells + 1,
+    SK1 = side1 * side1,
+    SK2 = 2 * SK1;
   const top = form.tris;
   // every face wound up: the lattice's (i, j) is (x, z), and a face points up when (b - a) x (c - a) has +y
   const faces = [];
   for (let k = 0; k < top.length; k += 3) {
-    const a = top[k], b = top[k + 1], third = top[k + 2];
-    const aCol = Math.floor(a / side1), aRow = a - aCol * side1, bCol = Math.floor(b / side1), bRow = b - bCol * side1, cCol = Math.floor(third / side1), cRow = third - cCol * side1;
+    const a = top[k],
+      b = top[k + 1],
+      third = top[k + 2];
+    const aCol = Math.floor(a / side1),
+      aRow = a - aCol * side1,
+      bCol = Math.floor(b / side1),
+      bRow = b - bCol * side1,
+      cCol = Math.floor(third / side1),
+      cRow = third - cCol * side1;
     const y = (bRow - aRow) * (cCol - aCol) - (bCol - aCol) * (cRow - aRow);
     if (y >= 0) faces.push(a, b, third);
     else faces.push(a, third, b);
@@ -898,21 +1104,26 @@ function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
     if (third === undefined) own.set(faces[k], (third = own.size));
     ord[k] = third;
   }
-  const topVerts = own.size, edges = new Set();
-  for (let k = 0; k < topCount; k += 3) for (let e = 0; e < 3; e++) edges.add(ord[k + e] * topVerts + ord[k + ((e + 1) % 3)]);
+  const topVerts = own.size,
+    edges = new Set();
+  for (let k = 0; k < topCount; k += 3)
+    for (let e = 0; e < 3; e++) edges.add(ord[k + e] * topVerts + ord[k + ((e + 1) % 3)]);
   const rim = [];
   for (let k = 0; k < topCount; k += 3) {
     for (let e = 0; e < 3; e++) {
-      const from = k + e, into = k + ((e + 1) % 3);
+      const from = k + e,
+        into = k + ((e + 1) % 3);
       if (!edges.has(ord[into] * topVerts + ord[from])) rim.push(faces[from], faces[into]);
     }
   }
   for (let k = 0; k < rim.length; k += 2) {
-    const from = rim[k], into = rim[k + 1];
+    const from = rim[k],
+      into = rim[k + 1];
     faces.push(into + SK1, from + SK1, from + SK2, into + SK1, from + SK2, into + SK2);
   }
   // the form's vertices, each once, in the order its faces first name them
-  const compact = new Map(), ids = [];
+  const compact = new Map(),
+    ids = [];
   for (let k = 0; k < faces.length; k++) {
     let slotAt = compact.get(faces[k]);
     if (slotAt === undefined) {
@@ -922,20 +1133,33 @@ function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
     }
     faces[k] = slotAt;
   }
-  const vertCount = ids.length, pos = new Float64Array(vertCount * 3);
+  const vertCount = ids.length,
+    pos = new Float64Array(vertCount * 3);
   for (let slotAt = 0; slotAt < vertCount; slotAt++) {
-    const vert = ids[slotAt], base = vert % SK1, i = Math.floor(base / side1), j = base - i * side1;
+    const vert = ids[slotAt],
+      base = vert % SK1,
+      i = Math.floor(base / side1),
+      j = base - i * side1;
     pos[slotAt * 3] = x0 + i * step;
     pos[slotAt * 3 + 1] = vtx(i, j) - (vert >= SK2 ? WOD_MASSIF.skirt : 0);
     pos[slotAt * 3 + 2] = z0 + j * step;
   }
   // each vertex's normal: its faces' by their areas (the skirt's vertices its own, apart)
-  const nrm = new Float64Array(vertCount * 3), faceNormal = new Float64Array(faces.length);
+  const nrm = new Float64Array(vertCount * 3),
+    faceNormal = new Float64Array(faces.length);
   for (let k = 0; k < faces.length; k += 3) {
-    const a = faces[k] * 3, b = faces[k + 1] * 3, third = faces[k + 2] * 3;
-    const edgeUx = pos[b] - pos[a], edgeUy = pos[b + 1] - pos[a + 1], edgeUz = pos[b + 2] - pos[a + 2];
-    const edgeVx = pos[third] - pos[a], edgeVy = pos[third + 1] - pos[a + 1], edgeVz = pos[third + 2] - pos[a + 2];
-    const nrmX = edgeUy * edgeVz - edgeUz * edgeVy, nrmY = edgeUz * edgeVx - edgeUx * edgeVz, nrmZ = edgeUx * edgeVy - edgeUy * edgeVx;
+    const a = faces[k] * 3,
+      b = faces[k + 1] * 3,
+      third = faces[k + 2] * 3;
+    const edgeUx = pos[b] - pos[a],
+      edgeUy = pos[b + 1] - pos[a + 1],
+      edgeUz = pos[b + 2] - pos[a + 2];
+    const edgeVx = pos[third] - pos[a],
+      edgeVy = pos[third + 1] - pos[a + 1],
+      edgeVz = pos[third + 2] - pos[a + 2];
+    const nrmX = edgeUy * edgeVz - edgeUz * edgeVy,
+      nrmY = edgeUz * edgeVx - edgeUx * edgeVz,
+      nrmZ = edgeUx * edgeVy - edgeUy * edgeVx;
     nrm[a] += nrmX;
     nrm[a + 1] += nrmY;
     nrm[a + 2] += nrmZ;
@@ -954,13 +1178,20 @@ function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
   const tile = WOD_MASSIF.tile;
   const snowOn = look.snowArchive != null && look.snowLine < CAP_NONE;
   const groups = [[], []];
-  const verts = [], normals = [], uvs = [];
+  const verts = [],
+    normals = [],
+    uvs = [];
   const slot = new Int32Array(vertCount * 5).fill(-1);
   const vertex = (vert, cls) => {
     let made = slot[vert * 5 + cls];
     if (made >= 0) return made;
-    const x = pos[vert * 3], y = pos[vert * 3 + 1], z = pos[vert * 3 + 2];
-    const sumX = nrm[vert * 3], sumY = nrm[vert * 3 + 1], sumZ = nrm[vert * 3 + 2], len = Math.sqrt(sumX * sumX + sumY * sumY + sumZ * sumZ) || 1;
+    const x = pos[vert * 3],
+      y = pos[vert * 3 + 1],
+      z = pos[vert * 3 + 2];
+    const sumX = nrm[vert * 3],
+      sumY = nrm[vert * 3 + 1],
+      sumZ = nrm[vert * 3 + 2],
+      len = Math.sqrt(sumX * sumX + sumY * sumY + sumZ * sumZ) || 1;
     made = verts.length / 3;
     verts.push(x, y, z);
     normals.push(sumX / len, sumY / len, sumZ / len);
@@ -973,7 +1204,9 @@ function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
     return made;
   };
   for (let k = 0; k < faces.length; k += 3) {
-    const faceX = faceNormal[k], faceY = faceNormal[k + 1], faceZ = faceNormal[k + 2];
+    const faceX = faceNormal[k],
+      faceY = faceNormal[k + 1],
+      faceZ = faceNormal[k + 2];
     let cls = 0;
     if (faceY < WOD_MASSIF_TOP_FACE) {
       let best = -1;
@@ -985,7 +1218,14 @@ function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
         }
       }
     }
-    const snow = snowOn && k < topCount && capShare((pos[faces[k] * 3 + 1] + pos[faces[k + 1] * 3 + 1] + pos[faces[k + 2] * 3 + 1]) / 3 - look.seaY, faceY, look.snowLine) >= 0.5;
+    const snow =
+      snowOn &&
+      k < topCount &&
+      capShare(
+        (pos[faces[k] * 3 + 1] + pos[faces[k + 1] * 3 + 1] + pos[faces[k + 2] * 3 + 1]) / 3 - look.seaY,
+        faceY,
+        look.snowLine,
+      ) >= 0.5;
     groups[snow ? 1 : 0].push(vertex(faces[k], cls), vertex(faces[k + 1], cls), vertex(faces[k + 2], cls));
   }
   const tex = [look.rock, snowOn ? [look.snowArchive, WOD_MASSIF_SNOW_RECORD] : null];
@@ -995,20 +1235,35 @@ function modelOf(form, vtx, { N: cells, h: step, x0, z0 }, look) {
   for (let group = 0; group < 2; group++) {
     if (!groups[group].length || !tex[group]) continue;
     indices.set(groups[group], offset);
-    subMeshes.push({ textureArchive: tex[group][0], textureRecord: tex[group][1], startIndex: offset, primitiveCount: groups[group].length / 3 });
+    subMeshes.push({
+      textureArchive: tex[group][0],
+      textureRecord: tex[group][1],
+      startIndex: offset,
+      primitiveCount: groups[group].length / 3,
+    });
     offset += groups[group].length;
   }
-  return { positions: new Float32Array(verts), normals: new Float32Array(normals), uvs: new Float32Array(uvs), indices, subMeshes, doors: [] };
+  return {
+    positions: new Float32Array(verts),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    indices,
+    subMeshes,
+    doors: [],
+  };
 }
 
 /** A form's collision surface: its top alone, one vertex a lattice point, every face wound up. */
 function solidOf(form, vtx, { N: cells, h: step, x0, z0 }) {
   const side1 = cells + 1;
-  const slot = new Map(), verts = [], out = [];
+  const slot = new Map(),
+    verts = [],
+    out = [];
   const put = (vert) => {
     let made = slot.get(vert);
     if (made === undefined) {
-      const i = Math.floor(vert / side1), j = vert - i * side1;
+      const i = Math.floor(vert / side1),
+        j = vert - i * side1;
       made = verts.length / 3;
       verts.push(x0 + i * step, vtx(i, j), z0 + j * step);
       slot.set(vert, made);
@@ -1017,8 +1272,15 @@ function solidOf(form, vtx, { N: cells, h: step, x0, z0 }) {
   };
   const tris = form.tris;
   for (let k = 0; k < tris.length; k += 3) {
-    const a = tris[k], b = tris[k + 1], third = tris[k + 2];
-    const aCol = Math.floor(a / side1), aRow = a - aCol * side1, bCol = Math.floor(b / side1), bRow = b - bCol * side1, cCol = Math.floor(third / side1), cRow = third - cCol * side1;
+    const a = tris[k],
+      b = tris[k + 1],
+      third = tris[k + 2];
+    const aCol = Math.floor(a / side1),
+      aRow = a - aCol * side1,
+      bCol = Math.floor(b / side1),
+      bRow = b - bCol * side1,
+      cCol = Math.floor(third / side1),
+      cRow = third - cCol * side1;
     put(a);
     if ((bRow - aRow) * (cCol - aCol) - (bCol - aCol) * (cRow - aRow) >= 0) {
       put(b);
@@ -1044,7 +1306,8 @@ function rockBoxes(Fat, vtx, groundAt, { h: step, x0, z0, N: cells }, k) {
       run = null;
     };
     for (let i = 0; i + k <= cells; i += k) {
-      const midX = x0 + (i + k / 2) * step, midZ = z0 + (j + k / 2) * step;
+      const midX = x0 + (i + k / 2) * step,
+        midZ = z0 + (j + k / 2) * step;
       if (Fat(midX, midZ) >= -step) {
         flush();
         continue;

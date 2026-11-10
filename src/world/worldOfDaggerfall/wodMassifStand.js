@@ -8,7 +8,12 @@
 import { registerCustomModelFamily, hasCustomModel } from '../customModels.js';
 import { massifSteps } from './wodMassif.js';
 import { walkGroundAt } from '../terrain/terrainSurface.js';
-import { HEIGHTMAP_DIMENSION, MAX_TERRAIN_HEIGHT, STREAMING_TERRAIN_SCALE, TERRAIN_SIZE } from '../terrain/terrainSampler.js';
+import {
+  HEIGHTMAP_DIMENSION,
+  MAX_TERRAIN_HEIGHT,
+  STREAMING_TERRAIN_SCALE,
+  TERRAIN_SIZE,
+} from '../terrain/terrainSampler.js';
 
 /** The massifs' model ids: past the towns' fabric (5,000,000 on), short of the Imperial City's (7,000,000). */
 export const WOD_MASSIF_MODEL_BASE = 6_000_000;
@@ -36,12 +41,16 @@ function family() {
  * @param {(px: number, py: number) => (x: number, y: number) => number} kernelAt
  */
 export function massifGround(samples, px, py, kernelAt) {
-  const tileM = TERRAIN_SIZE, cell = tileM / (HEIGHTMAP_DIMENSION - 1), heightM = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
+  const tileM = TERRAIN_SIZE,
+    cell = tileM / (HEIGHTMAP_DIMENSION - 1),
+    heightM = MAX_TERRAIN_HEIGHT * STREAMING_TERRAIN_SCALE;
   const kernels = new Map();
   return (x, z) => {
     if (x >= 0 && x <= tileM && z >= 0 && z <= tileM) return walkGroundAt(samples, x, z);
     // the kernel's frame (terrainSampler.js ghostSampler): x east into px + 1, z past the tile north into py - 1
-    const dx = Math.floor(x / tileM), dz = Math.floor(z / tileM), k = dx * 4096 + dz;
+    const dx = Math.floor(x / tileM),
+      dz = Math.floor(z / tileM),
+      k = dx * 4096 + dz;
     let kernel = kernels.get(k);
     if (!kernel) kernels.set(k, (kernel = kernelAt(px + dx, py - dz)));
     return kernel((x - dx * tileM) / cell, (z - dz * tileM) / cell) * heightM;
@@ -50,7 +59,8 @@ export function massifGround(samples, px, py, kernelAt) {
 
 /** A 32-bit FNV-1a over a float array's bits - what a massif's own ground is known by. @param {ArrayLike<number>} a */
 export function floatPrint(a) {
-  const floats = new Float32Array(a), bits = new Uint32Array(floats.buffer);
+  const floats = new Float32Array(a),
+    bits = new Uint32Array(floats.buffer);
   let mix = 0x811c9dc5;
   for (let i = 0; i < bits.length; i++) mix = Math.imul(mix ^ bits[i], 0x01000193);
   return mix >>> 0;
@@ -95,7 +105,8 @@ export async function standWodMassif({ key, groundKey, job, getGpuMesh, breathe 
     forget(k);
   }
   const built = kept.massif;
-  const gpu = await getGpuMesh(kept.near), far = await getGpuMesh(kept.far);
+  const gpu = await getGpuMesh(kept.near),
+    far = await getGpuMesh(kept.far);
   if (!gpu) return null;
   const reach = built.reach + built.lodM;
   if (far) gpu.lodFar = { mesh: far, at: built.centre, d2: reach * reach };
@@ -113,7 +124,15 @@ function forget(key) {
 /** The massifs kept, newest last: each instance's key, its model ids, its box (pixel-local) and its numbers - what a
  *  probe or a test reads. */
 export const wodMassifsKept = () =>
-  [..._kept].map(([key, k]) => ({ key, near: k.near, far: k.far, box: k.massif.box.slice(), centre: k.massif.centre.slice(), lodM: k.massif.lodM, stats: k.massif.stats }));
+  [..._kept].map(([key, k]) => ({
+    key,
+    near: k.near,
+    far: k.far,
+    box: k.massif.box.slice(),
+    centre: k.massif.centre.slice(),
+    lodM: k.massif.lodM,
+    stats: k.massif.stats,
+  }));
 
 /** Test seam. */
 export function _resetWodMassifs() {

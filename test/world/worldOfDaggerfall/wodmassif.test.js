@@ -132,6 +132,7 @@ test('WOD-MASSIF: the cap is the landforms\' own - their tallest peak, 400 m - a
 test('WOD-MASSIF: the footprint is the pieces\' union over the level - the plinth under it and the lost object left out', () => {
   const pieces = layout();
   assert.ok(hugePiece(pieces[6].matrix) && !hugePiece(pieces[1].matrix), 'the lost object is the one stretched past a hundred thousand');
+  assert.equal(buildMassif({ ...JOB, pieces: [piece([300, 0, 300], [300, 600, 300]), piece([20300, 0, 300], [300, 600, 300])] }), null, 'pieces 20 km apart are no layout');
   const outs = massifOutlines(pieces, BASE);
   assert.equal(outs.length, 5, 'five pieces stand over the level: the plinth is under it, the lost object out');
   const m = massif();
