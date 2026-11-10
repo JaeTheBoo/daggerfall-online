@@ -232,6 +232,7 @@ function rentOnline(days, free) {
     m: deps.mapId(),
     b: deps.buildingKey(),
     d: days,
+    q: deps.quality?.() ?? 0,
     free,
     sceneCache: deps.sceneCache?.() ?? null,
     done: () => (free ? [{ rows: line(roomFreeForKnightText()) }] : []),

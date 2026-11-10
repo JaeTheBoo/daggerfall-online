@@ -117,5 +117,82 @@
     "old": "  if (!servicesThroughHome()) return daedraForSummoner({ ...o, state: entity });",
     "new": "  return daedraForSummoner({ ...o, state: entity });",
     "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-an-unread-building-refuses-a-room",
+    "file": "src/systems/serviceActs.js",
+    "old": "  if (place?.building && place.building.type !== SERVICE_BUILDINGS.tavern) return refused();",
+    "new": "  if (place && place.building?.type !== SERVICE_BUILDINGS.tavern) return refused();",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-the-room-type-unread",
+    "file": "src/systems/serviceActs.js",
+    "old": "  if (place?.building && place.building.type !== SERVICE_BUILDINGS.tavern) return refused();",
+    "new": "",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-an-unread-building-refuses-a-gift",
+    "file": "src/systems/serviceActs.js",
+    "old": "  if (place && (place.kind !== 'interior' || (place.building && place.building.type !== SERVICE_BUILDINGS.temple))) return refused();",
+    "new": "  if (place && (place.kind !== 'interior' || place.building?.type !== SERVICE_BUILDINGS.temple)) return refused();",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-an-unread-building-refuses-a-summoning",
+    "file": "src/systems/serviceActs.js",
+    "old": "  if (!b) return 'named';",
+    "new": "  if (!b) return null;",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-an-unread-guild-refuses-a-summoning",
+    "file": "src/systems/serviceActs.js",
+    "old": "  return hall && (b.factionId == null || b.factionId === a.t) ? 'named' : null;",
+    "new": "  return hall && b.factionId === a.t ? 'named' : null;",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-the-page-quality-unread",
+    "file": "src/systems/serviceActs.js",
+    "old": "      quality: whole(place?.building?.quality) ? place.building.quality : whole(a.q) ? a.q : 0,",
+    "new": "      quality: whole(place?.building?.quality) ? place.building.quality : 0,",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-the-room-quality-unshaped",
+    "file": "src/net/realm/actKinds.js",
+    "old": "      (a.q === undefined || whole(a.q, 0, QUALITY_MAX)) &&",
+    "new": "",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-the-room-quality-unsent",
+    "file": "src/systems/serviceAsk.js",
+    "old": "  return askService(entity, 'rentRoom', { m, b, d, q, k: free ? 1 : 0 }, {",
+    "new": "  return askService(entity, 'rentRoom', { m, b, d, k: free ? 1 : 0 }, {",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "SERVICES-the-window-quality-unsent",
+    "file": "src/ui/tavernWindow.js",
+    "old": "      q: h.quality?.() ?? 0,\n      free,",
+    "new": "      free,",
+    "tests": ["test/systems/serviceacts.test.js"]
+  },
+  {
+    "name": "JUDGE-PLACES-the-named-guild-from-the-block",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "    return { type, quality: null, factionId: null };",
+    "new": "    return { type, quality: b.quality, factionId: b.factionId };",
+    "tests": ["test/server/gameserver_judgeplaces.test.js"]
+  },
+  {
+    "name": "JUDGE-PLACES-the-raven-unread",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "    const type = head.otherNames?.[record] === RAVEN_HALL ? SERVICE_BUILDINGS.guildHall : b.buildingType;",
+    "new": "    const type = b.buildingType;",
+    "tests": ["test/server/gameserver_judgeplaces.test.js"]
   }
 ]

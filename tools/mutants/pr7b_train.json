@@ -115,5 +115,19 @@
     "tests": [
       "test/server/gameserver_spellacts.test.js"
     ]
+  },
+  {
+    "name": "TRAIN-unread-guild-refused",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (b.factionId == null) return hall ? null : 'seat';",
+    "new": "",
+    "tests": ["test/server/gameserver_actjudge.test.js"]
+  },
+  {
+    "name": "TRAIN-unread-guild-any-building",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (b.factionId == null) return hall ? null : 'seat';",
+    "new": "  if (b.factionId == null) return null;",
+    "tests": ["test/server/gameserver_actjudge.test.js"]
   }
 ]

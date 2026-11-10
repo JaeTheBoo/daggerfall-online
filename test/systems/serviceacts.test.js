@@ -32,6 +32,7 @@ import { DAEDRA, HIRCINE_INDEX, SHEOGORATH_INDEX, GLENMORIL_WITCHES, WITCHES_COV
 import { FACTION_FLAGS, GUILD_GROUPS } from '../../src/formats/factionFile.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
+import { countryOrdinal, countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { DAYS_PER_YEAR } from '../../src/systems/gameDate.js';
 import { HEARTS_DAY, MAX_RENTAL_DAYS, rentalDecision } from '../../src/systems/tavern.js';
 import { skillValue, SKILLS } from '../../src/systems/skills.js';
@@ -64,6 +65,15 @@ const BARE_TAVERN_AT = seatOf(13);
 const COVEN_AT = 'dungeon:m777';
 const KEEP_AT = 'dungeon:m779';
 const building = (/** @type {number} */ type, factionId = 0, more = {}) => ({ type, quality: 12, factionId, ...more });
+// seats whose building the files do not name (a town pack's layout, a place past the Bay), and classic blocks whose
+// guild and quality they do not name
+const PACK_AT = seatOf(20, 3);
+const FAR = countryPlaceId(countryOrdinal(-300, 40));
+const FAR_AT = `interior:m${FAR}.5`;
+const unread = (/** @type {number} */ type) => ({ type, quality: null, factionId: null });
+const BLOCK_TEMPLE_AT = seatOf(21);
+const BLOCK_HALL_AT = seatOf(22);
+const BLOCK_INN_AT = seatOf(23);
 /** @type {Map<string, any>} */
 const PLACES = new Map([
   [TEMPLE_AT, { kind: 'interior', name: 'The Temple', building: building(BUILDING_TYPES.Temple, KYNARETH) }],
@@ -72,6 +82,11 @@ const PLACES = new Map([
   [BARE_TAVERN_AT, { kind: 'interior', name: 'The Bare Inn', building: building(BUILDING_TYPES.Tavern) }],
   [COVEN_AT, { kind: 'dungeon', locationType: LOCATION_TYPES.Coven, building: null }],
   [KEEP_AT, { kind: 'dungeon', locationType: LOCATION_TYPES.DungeonKeep, building: null }],
+  [PACK_AT, { kind: 'interior', name: 'The Pack Inn', building: null }],
+  [FAR_AT, { kind: 'interior', regionIndex: 64, mapId: FAR, name: null, building: null }],
+  [BLOCK_TEMPLE_AT, { kind: 'interior', name: 'The Block Temple', building: unread(BUILDING_TYPES.Temple) }],
+  [BLOCK_HALL_AT, { kind: 'interior', name: 'The Block Hall', building: unread(BUILDING_TYPES.GuildHall) }],
+  [BLOCK_INN_AT, { kind: 'interior', name: 'The Block Inn', building: unread(BUILDING_TYPES.Tavern) }],
 ]);
 setActPlaces((room) => {
   const p = PLACES.get(room);
@@ -341,6 +356,35 @@ test('a room in a tavern with no rest marker has its one bed (mutants: the floor
   assert.equal(out.set.rentedRooms[0].allocatedBedIndex, 0);
 });
 
+test("a building the files do not name, in a town pack's layout or past the Bay, takes the page's word: a room at its quality, a gift, a summoning (mutants: an unread building refused; the page's quality unread)", async () => {
+  MINUTE = 1_000_000;
+  const day = serviceSkyDay(MINUTE);
+  assert.notEqual(priceOf(2, day, 20), priceOf(2, day, 0), 'the quality moves the price');
+  for (const [at, m, b] of /** @type {[string, number, number][]} */ ([[PACK_AT, MAP, 20], [FAR_AT, FAR, 5]])) {
+    const room = act('rentRoom', { m, b, d: 2, q: 20, k: 0, h: HELD, r: await seedAt('rentRoom', 0), at }, saveOf({ gold: 1000 }));
+    assert.equal(room.ok, true, `${at}: ${room.why}`);
+    assert.deepEqual(room.own, { c: -priceOf(2, day, 20) }, "at the page's quality");
+    assert.equal(room.set.rentedRooms[0].allocatedBedIndex, 0, 'one bed');
+    assert.equal(act('donate', { g: 10, r: await seedAt('donate', 0), at }, saveOf({ gold: 300 })).ok, true, at);
+    assert.equal(act('summon', named({ at }), saveOf({ reps: regard })).ok, true, at);
+  }
+  assert.equal(actValid({ k: 'rentRoom', a: { m: MAP, b: 20, d: 1, q: 256, k: 0, i: MONEY_ID } }), false, 'a quality past the bound');
+});
+
+test("a classic block's building: its type is read, its guild and quality the page's word (mutants: an unread guild refused; the page's quality unread)", async () => {
+  MINUTE = 1_000_000;
+  const day = serviceSkyDay(MINUTE);
+  const rent = async (/** @type {string} */ at, /** @type {number} */ b) =>
+    act('rentRoom', { m: MAP, b, d: 2, q: 20, k: 0, h: HELD, r: await seedAt('rentRoom', 0), at }, saveOf({ gold: 1000 }));
+  const inn = await rent(BLOCK_INN_AT, 23);
+  assert.deepEqual([inn.ok, inn.own], [true, { c: -priceOf(2, day, 20) }], inn.why);
+  assert.equal((await rent(BLOCK_TEMPLE_AT, 21)).ok, false, 'a temple lets no room');
+  const donate = async (/** @type {string} */ at) => act('donate', { g: 10, r: await seedAt('donate', 0), at }, saveOf({ gold: 300 })).ok;
+  assert.deepEqual([await donate(BLOCK_TEMPLE_AT), await donate(BLOCK_INN_AT)], [true, false]);
+  for (const t of [MAGES, KYNARETH]) assert.equal(act('summon', named({ t, at: BLOCK_HALL_AT }), saveOf({ reps: regard })).ok, true, `${t}`);
+  assert.equal(act('summon', named({ at: BLOCK_INN_AT }), saveOf({ reps: regard })).ok, false, 'no summoner in a tavern');
+});
+
 test('a renewal runs on from the room\'s end, never past the ceiling; a room gone on either clock is rented afresh (mutants: the renewal from now; the ceiling unread)', async () => {
   const r = await seedAt('rentRoom', 1);
   const room = { name: 'The Inn', mapId: MAP, buildingKey: 12, allocatedBedIndex: 2, expiryMinutes: OWN + DAY, nights: 1, heldEnd: HELD + DAY };
@@ -485,6 +529,24 @@ test('the page: a room asks the realm with the tavern\'s keys, and the record\'s
   } finally {
     setActHome(null);
   }
+});
+
+test("the page: in a building the files do not name, a room is priced at the quality the window quoted (mutants: the quality unsent)", async () => {
+  MINUTE = 1_000_000;
+  const e = entityOf(1000);
+  try {
+    setActHome(judgedHome(e, PACK_AT), e);
+    /** @type {any} */
+    let out = null;
+    rentThroughHome(e, { m: MAP, b: 20, d: 2, q: 20, free: false, sceneCache: null, done: (o) => { out = o; return []; }, answer: () => true });
+    await settled(() => out !== null);
+    assert.equal(paidOf(out), priceOf(2, serviceSkyDay(MINUTE), 20));
+  } finally {
+    setActHome(null);
+  }
+  // both tavern windows send the quality they priced at
+  assert.match(src('src/ui/tavernWindow.js'), /d: days,\n\s+q: h\.quality\?\.\(\) \?\? 0,\n\s+free,/);
+  assert.match(src('src/ui/enhanced/enhancedTavern.js'), /d: days,\n\s+q: deps\.quality\?\.\(\) \?\? 0,\n\s+free,/);
 });
 
 test('the page: a summoning asks the realm with the quests it can make, and shows the prince the book names (mutants: the window pays; the offer bits unsent)', async () => {

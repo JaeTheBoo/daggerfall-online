@@ -74,19 +74,19 @@ export function donateThroughHome(entity, { g, store, divine, poor, thanks, answ
 }
 
 /**
- * A room of `d` days at this tavern through the home: map `m` and building `b` as the page keys its rooms, `free` the
- * window's word that a knight's room is free (the realm checks the rank, and takes the region from it). The record's
+ * A room of `d` days at this tavern through the home: map `m` and building `b` as the page keys its rooms, `q` the
+ * quality it priced at, `free` the window's word that a knight's room is free (the realm checks the rank). The record's
  * rooms land with the answer; the page holds the room's scene. `done(out)` makes the boxes after a yes.
  * @param {any} entity
- * @param {{ m: number, b: number, d: number, free: boolean, sceneCache: any, done: (out: import('./realmActs.js').ActAnswer) => any[] | null,
+ * @param {{ m: number, b: number, d: number, q?: number, free: boolean, sceneCache: any, done: (out: import('./realmActs.js').ActAnswer) => any[] | null,
  *   answer: (boxes: any[]) => boolean }} o
  */
-export function rentThroughHome(entity, { m, b, d, free, sceneCache, done, answer }) {
+export function rentThroughHome(entity, { m, b, d, q = 0, free, sceneCache, done, answer }) {
   const half = (/** @type {any} */ g = null) => {
     if (sceneCache) addPermanentScene(sceneCache, interiorSceneName(m, b));
     return NO_HALF(g);
   };
-  return askService(entity, 'rentRoom', { m, b, d, k: free ? 1 : 0 }, {
+  return askService(entity, 'rentRoom', { m, b, d, q, k: free ? 1 : 0 }, {
     half,
     answer,
     said: (out) => (out.ok ? done(out) : [lineBox(out.text)]),

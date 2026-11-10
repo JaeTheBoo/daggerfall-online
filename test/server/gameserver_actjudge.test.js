@@ -580,6 +580,9 @@ test("act judge: a session is asked in its hall: the seat's building is the hall
     'interior:m1.3': { regionIndex: 17, building: { type: 11, quality: 12, factionId: MG } },
     'interior:m1.4': { regionIndex: 17, building: { type: 15, quality: 10, factionId: 77 } },
     'interior:m1.5': { regionIndex: 17, building: null },
+    // a classic block's hall and tavern: the type read, the guild and quality not
+    'interior:m1.6': { regionIndex: 17, building: { type: 11, quality: null, factionId: null } },
+    'interior:m1.7': { regionIndex: 17, building: { type: 15, quality: null, factionId: null } },
   };
   setActPlaces((room) => (Object.hasOwn(places, room) ? { room, kind: 'interior', mapPixel: null, mapId: 1, ...places[room] } : null));
   setChapterSheet(chapterSheetWire({ week: 1, chapters: [{ f: FG, region: 17, strength: 80, band: 'thriving', seats: [] }, { f: DIVINES.Akatosh, region: 64, strength: 50, band: 'steady', seats: [] }] }, 1));
@@ -597,6 +600,9 @@ test("act judge: a session is asked in its hall: the seat's building is the hall
     assert.equal(train('interior:m1.2', 1, 'Akatosh', fresh).ok, true, "a temple takes a divine's key: its building names a child faction");
     assert.equal(train('interior:m1.5', 1).ok, false, 'a building the files do not name: the hall unread, the band still checked');
     assert.equal(train('interior:m1.5', 0.9).ok, true);
+    assert.equal(train('interior:m1.6', 0.9).ok, true, "a hall whose guild the files do not name: the hall's word, its chapter's band");
+    assert.equal(train('interior:m1.6', 1).ok, false);
+    assert.equal(train('interior:m1.7', 0.9).ok, false, 'an unread tavern is still no hall');
   } finally {
     setActPlaces(null);
     setChapterSheet(null);

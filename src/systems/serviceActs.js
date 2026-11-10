@@ -131,15 +131,18 @@ export function covenDraw(entity, day) {
 /**
  * How a summoner calls at `place`: `hircine` at Glenmoril, `coven` a coven's prince of the day, `named` the prince the
  * player names at a temple or the Mages Guild, or null where no summoner stands. With no place (the page's own run)
- * every summoner but Glenmoril names. @param {any} a @param {any} place
+ * every summoner but Glenmoril names. A building or a guild the files do not name takes the page's word.
+ * @param {any} a @param {any} place
  */
 export function summonWay(a, place) {
   if (a.t === GLENMORIL_WITCHES) return !place || place.kind === 'dungeon' ? 'hircine' : null;
   if (!place) return 'named';
   if (place.kind === 'dungeon') return place.locationType == null || place.locationType === COVEN_LOCATION ? 'coven' : null;
+  if (place.kind !== 'interior') return null;
   const b = place.building;
-  const hall = b?.type === SERVICE_BUILDINGS.temple || b?.type === SERVICE_BUILDINGS.guildHall;
-  return place.kind === 'interior' && hall && b.factionId === a.t ? 'named' : null;
+  if (!b) return 'named';
+  const hall = b.type === SERVICE_BUILDINGS.temple || b.type === SERVICE_BUILDINGS.guildHall;
+  return hall && (b.factionId == null || b.factionId === a.t) ? 'named' : null;
 }
 
 /** The weather at the seated place and the event minute: rain and thunder, as the summoning reads them. */
@@ -205,7 +208,7 @@ function summonRule(entity, a) {
 function donateRule(entity, a) {
   const place = actPlaceOf(a);
   if (place === false) return refused();
-  if (place && (place.kind !== 'interior' || place.building?.type !== SERVICE_BUILDINGS.temple)) return refused();
+  if (place && (place.kind !== 'interior' || (place.building && place.building.type !== SERVICE_BUILDINGS.temple))) return refused();
   if (totalGoldAmount(entity) < a.g) return no(donatePoorText());
   deductGold(entity, a.g);
   const book = counted(entity, 'donate');
@@ -243,17 +246,18 @@ const bedOf = (/** @type {any} */ place, /** @type {() => number} */ rolls) => {
 };
 
 /**
- * A room (`rentRoom { m, b, d }`): map `m` and building `b` the seated tavern's, `d` days at the tavern's price. Its
- * end is kept on the held clock (`heldEnd`, from the home's `h`) and on the character's own (`expiryMinutes`, which
- * the page counts down and may only shorten). A new room's bed is drawn from the seed. Heart's Day is the sky's day at
- * the event minute. @param {any} entity @param {any} a
+ * A room (`rentRoom { m, b, d, q }`): map `m` and building `b` the seated tavern's, `d` days at the tavern's price, its
+ * quality the building's where the files name it, else the page's `q`. Its end is kept on the held clock (`heldEnd`,
+ * from the home's `h`) and on the character's own (`expiryMinutes`, which the page counts down and may only shorten).
+ * A new room's bed is drawn from the seed. Heart's Day is the sky's day at the event minute.
+ * @param {any} entity @param {any} a
  */
 function rentRoomRule(entity, a) {
   const place = actPlaceOf(a);
   if (place === false) return refused();
   const seat = place ? tavernSeat(place) : null;
   if (place && (!seat || seat.mapId !== a.m >>> 0 || seat.buildingKey !== a.b)) return refused();
-  if (place && place.building?.type !== SERVICE_BUILDINGS.tavern) return refused();
+  if (place?.building && place.building.type !== SERVICE_BUILDINGS.tavern) return refused();
   const held = whole(a.h) ? a.h : 0;
   const own = ownOf(entity);
   const rooms = liveRooms(entity.rentedRooms, held, own);
@@ -264,7 +268,7 @@ function rentRoomRule(entity, a) {
       room,
       nowMinutes: own,
       date: { dayOfYear: serviceSkyDay() },
-      quality: whole(place?.building?.quality) ? place.building.quality : 0,
+      quality: whole(place?.building?.quality) ? place.building.quality : whole(a.q) ? a.q : 0,
       free: knightFree(entity, a),
       skills: {
         mercantile: skillValue(entity, SKILLS.Mercantile),

@@ -143,7 +143,8 @@ page sends. So waiting, moving a clock or practising rolls nothing again.
 400 for a stranger, times the chapter's band, or Refined Training's cost when the room's rules hold it. `x` asks the
 mod's intensive session: five times the cost and the level's due, offered only more than four points below the cap.
 It adds four points to the skill's permanent value. The seat must be an interior whose building is the hall's
-faction, or a temple for a divine. The band must be the chapter sheet's (`Chapters-Arc.md`). The gold comes from the
+faction, or a temple for a divine. Where the game's files name the building's type but not its guild, a guild hall or
+a temple takes the page's word for its hall (Departures). The band must be the chapter sheet's (`Chapters-Arc.md`). The gold comes from the
 save, coin first, as the home's change.
 
 **An owed raise.** A raise the held gate shuts keeps the uses each skill held then (`held.ro`). The next raise kept
@@ -293,7 +294,7 @@ online the ready-made Resurrection and Shared Cartography, or the character's ow
 the shop's: the cast cost times four, halved in the Witches Festival, haggled, then banded by the hall's chapter. The
 band is a chapter's own price or 1. The character needs a spellbook in the pack and the price in gold. Through a home the sale and the maker are money
 acts asked in a building. The hall the page names must be the building's faction, a shop's quality the building's,
-and the band the chapter sheet's.
+where the game's files name them, and the band the chapter sheet's.
 
 **A made spell** (`spellMake`). The act carries the maker's numbers as the page set them. Each is a whole number from
 1, where every spinner starts, to its spinner's most. One outside is refused, never moved (`withinSpinners`,
@@ -400,6 +401,12 @@ and a room a building, a summoning a building or a dungeon, a journey any seat. 
 `again`, and with none of its kind `seat`. The page says "You must be there to do that." The home hands the judge
 the room it read as `at` and strikes the page's own. A seat left while the judge runs makes the act ask again.
 
+**What the judge reads of a building** (`game-server/src/judgePlaces.js` `buildingOf`). A building in a town laid
+out from its classic blocks gives its type from its block, and the Order of the Raven's block is a guild hall. Its
+guild and quality are the town's draw (`talkTopics.js` `mergeNamedBuildings`), so they stay unread (`null`). A
+building in a town pack's layout, and every building past the Bay, gives none. A rule reads `null` as the page's
+word.
+
 **A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
 world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and
 the ground once off the game's files (`game-server/src/judgePlaces.js`). The judge answers the trip's minutes as `hm`,
@@ -468,7 +475,7 @@ room's held minutes `h`.
 | --- | --- | --- |
 | `summon` | `t`, the summoner's faction; `d`, the prince asked for; `q`, the quests the page can make: 1 the prince's, 2 Sheogorath's; `i` | `daedraSummonDay`, `daedraSummonIndex`, `rewardBook` |
 | `donate` | `g`, the gold; `i` | `rewardBook` |
-| `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `k`, 1 when the page says the order's region frees a knight's room; `i` | `rentedRooms`, `rewardBook` |
+| `rentRoom` | `m` and `b`, the tavern's map and room key; `d`, the days; `q`, the tavern's quality the window priced at, 0 to 255; `k`, 1 when the page says the order's region frees a knight's room; `i` | `rentedRooms`, `rewardBook` |
 
 **The reward book** (`src/net/realm/rewardBook.js`). `rewardBook` is an `act` field. `n` counts each service's paid
 asks: `s` summonings, `d` donations, `r` rooms. The home seeds a service's roll on its count (`server/src/homeActs.js`
@@ -477,16 +484,19 @@ quest, with the event minute. `a` holds each service's last answer, which the pa
 has a bound (`rewardBookOk`).
 
 **A summoning** reads the summoner from the seat. A temple or a Mages Guild of the summoner's faction calls the prince
-the player names. A coven calls its prince of the event day, drawn from a public seed of the character and the day
+the player names. A building or a guild the game's files do not name takes the page's word. A coven calls its prince of the event day, drawn from a public seed of the character and the day
 (`covenDraw`), and keeps the draw. Glenmoril's witches call Hircine alone. Another prince is refused unpaid: "{prince}
 will not answer today." The price, the chance and Sheogorath's gatecrash are DFU's, read on the save's regard under a
 clear sky (Departures). A prince whose quest the page cannot make takes nothing.
 Any other answer is paid, counted and kept in the book.
 
-**A donation** takes `g` gold from the purse at a temple, and counts it. Its favour's roll is the seed's, 0 to 99
+**A donation** takes `g` gold from the purse at a temple, or at a building the game's files do not name, and counts
+it. Its favour's roll is the seed's, 0 to 99
 (`a.d`). The page raises its own regard by it, since reputation is still the page's field.
 
-**A room** is the seated tavern's, at its price for the days, never past 350 days. Heart's Day is the sky's day at the
+**A room** is the seated tavern's, at its price for the days, never past 350 days. The price is at the page's quality
+`q`, since the judge reads no named building's quality. A building the files do not name takes the page's word that
+it is a tavern. Heart's Day is the sky's day at the
 event minute. A new room's bed is drawn from the seed among the tavern's rest markers, or is its one bed where the
 place counts none. Its end is kept twice: `expiryMinutes` on the character's own clock, which the page counts down,
 and `heldEnd` on the held clock. A renewal runs on from the room's end, or from now when that has passed. A room past
@@ -1061,6 +1071,12 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 - **A temple trains for any divine.** A temple's building names a child faction of its divine, so the judge takes
   any divine's key at a temple. A hall the game's files cannot name, such as a pack-laid interior, takes the page's
   word for its hall.
+- **A building the game's files do not name takes the page's word.** Online the town packs lay out most towns, and
+  the judge reads no pack layout and no building past the Bay. There a room, a donation, a named summoning, a session
+  and a spell take the page's word for the building. A classic block gives the type alone: a named building's guild
+  and quality are the town's draw, which the judge does not make. So a summoning at any guild hall or temple names
+  its summoner, and a room is priced at the page's `q`. The judge reads the page's layouts when places move to the
+  server (phase 5).
 - **A summoning reads a clear sky.** The judge's thread reads no weather yet, and the page's own run reads none
   either, so a prince who favours rain or thunder answers as under a clear sky.
 - **A pupil outside a served room** is vouched for by the relay room its page names. That room is the bound, so a

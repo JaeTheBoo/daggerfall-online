@@ -70,7 +70,8 @@ const hallGuild = (g) => templeOf(g) ?? GUILDS[/** @type {keyof typeof GUILDS} *
 /**
  * Why hall `a.g` is not where the act's seat stands (the judge's run), or null. A guild's hall is its guild's own
  * building. A temple's building names a child of its divine's faction, which the judge does not read, so any temple
- * takes a divine's key; a building the files do not name takes the hall's word. @param {any} a
+ * takes a divine's key; a building the files do not name takes the hall's word, and so does a hall whose guild they
+ * do not name. @param {any} a
  */
 export function hallSeatRefusal(a) {
   const place = actPlaceOf(a);
@@ -78,8 +79,10 @@ export function hallSeatRefusal(a) {
   if (!place || place.kind !== 'interior') return 'seat';
   const b = place.building;
   if (!b) return null;
+  const hall = b.type === HALL_BUILDING || b.type === TEMPLE_BUILDING;
+  if (b.factionId == null) return hall ? null : 'seat';
   if (b.factionId === hallFactionOfKey(a.g)) return null;
-  return b.type === TEMPLE_BUILDING && templeOf(a.g) ? null : b.type === HALL_BUILDING || b.type === TEMPLE_BUILDING ? 'hall' : 'seat';
+  return b.type === TEMPLE_BUILDING && templeOf(a.g) ? null : hall ? 'hall' : 'seat';
 }
 
 /**

@@ -324,6 +324,7 @@ export class TavernWindow {
       m: h.mapId(),
       b: h.buildingKey(),
       d: days,
+      q: h.quality?.() ?? 0,
       free,
       sceneCache: h.sceneCache?.() ?? null,
       done: () => (free ? [{ rows: line(roomFreeForKnightText()) }] : []),

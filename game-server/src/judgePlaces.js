@@ -2,9 +2,9 @@
 // The judge's place reader (src/systems/actPlace.js): what stands at the seat the home hands an act, read from the
 // game's files once per thread. A seat is a town, a building, a dungeon or a world cell. A place is found by its map
 // id: the Bay's from MAPS.BSA, and one the port made past the Bay by the pixel its id names (a country place, a lair,
-// a world lane's, an isle). A building's type, quality and guild come from its classic block. The world's reads a
-// journey prices with (systems/travel/journeyAct.js) are the page's own: the climate dilated on the Bay's coasts, the
-// continent's past it and the Eltheric Ocean's, the regions likewise, and the realm's Tide on the sea.
+// a world lane's, an isle). A building's type comes from its classic block. The world's reads a journey prices with
+// (systems/travel/journeyAct.js) are the page's own: the climate dilated on the Bay's coasts, the continent's past it
+// and the Eltheric Ocean's, the regions likewise, and the realm's Tide on the sea.
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { MapsFile, longitudeLatitudeToMapPixel } from '../../src/formats/mapsFile.js';
@@ -21,6 +21,7 @@ import { worldPixelKey } from '../../src/world/worldWide/worldGrid.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { WORLD_CELL, worldPixelOk } from '../../src/net/wire.js';
 import { setActPlaces } from '../../src/systems/actPlace.js';
+import { SERVICE_BUILDINGS } from '../../src/systems/serviceActs.js';
 import { setJourneyGround } from '../../src/systems/travel/journeyAct.js';
 import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
@@ -32,6 +33,8 @@ const INTERIOR_KEY = /^interior:m\d{1,10}\.(\d{1,12})(?:\.|$)/;
 /** The layout tag above a building key's 24 bits (interiors.js TAG_UNIT): a town pack laid the town out. */
 const TAG_UNIT = 0x1000000;
 const REGIONS = 71;
+/** The Order of the Raven's hall block, which DFU lays out as a guild hall. */
+const RAVEN_HALL = 'KRAVE01.HS2';
 
 /**
  * The files the reader reads, from `arena2`: MAPS.BSA, CLIMATE.PAK and POLITIC.PAK (the maps), BLOCKS.BSA (the
@@ -97,7 +100,11 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
     return { region: regionAt(p.x, p.y), pixel: { x: p.x, y: p.y }, locationType: null, name: null, bay: null };
   }
 
-  /** The building a Bay building's room stands in, from its classic block, or null. @param {string} room @param {any} bay */
+  /**
+   * The type of the building a Bay building's room stands in, from its classic block, or null. A named building's
+   * guild and quality are the town's draw (talkTopics.js mergeNamedBuildings), so they stay unread; the Order of the
+   * Raven's block is a guild hall (RMBLayout.cs). @param {string} room @param {any} bay
+   */
   function buildingOf(room, bay) {
     const m = INTERIOR_KEY.exec(room);
     if (!m || !bay || !blocks) return null;
@@ -109,8 +116,11 @@ export function createJudgePlaces({ maps, blocks = null, factions = null }) {
     const x = (raw >> 16) & 0xff, y = (raw >> 8) & 0xff, record = raw & 0xff;
     if (!grid || x >= grid.width || y >= grid.height) return null;
     const block = blocks.getBlockByName(blocks.checkName(maps.getRmbBlockName(location, x, y)));
-    const b = block?.rmbBlock?.fldHeader?.buildingDataList?.[record];
-    return b ? { type: b.buildingType, quality: b.quality, factionId: b.factionId } : null;
+    const head = block?.rmbBlock?.fldHeader;
+    const b = head?.buildingDataList?.[record];
+    if (!b) return null;
+    const type = head.otherNames?.[record] === RAVEN_HALL ? SERVICE_BUILDINGS.guildHall : b.buildingType;
+    return { type, quality: null, factionId: null };
   }
 
   /** @param {string} room @returns {import('../../src/systems/actPlace.js').ActPlace | null} */

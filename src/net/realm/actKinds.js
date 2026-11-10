@@ -264,8 +264,8 @@ export const ACT_KINDS = Object.freeze({
     ACT_FRAME_MAX,
   ),
   // the paid services (systems/serviceActs.js), each rolled on the home's seed `r`: a summoning `t` the summoner, `d`
-  // the prince, `q` the quests the page can make; a donation's `g`; a room's map `m`, building `b`, days `d` and `k`
-  // the page's word that a knight stands in his order's region, with the home's held minutes `h`
+  // the prince, `q` the quests the page can make; a donation's `g`; a room's map `m`, building `b`, days `d`, quality
+  // `q` and `k` the page's word that a knight stands in his order's region, with the home's held minutes `h`
   summon: money(
     ['daedraSummonDay', 'daedraSummonIndex', 'rewardBook'],
     (a) => whole(a?.t, 0, FACTION_ID_MOST) && whole(a.d, 0, PRINCES - 1) && whole(a.q, 0, 3) && seedOk(a.r),
@@ -278,6 +278,7 @@ export const ACT_KINDS = Object.freeze({
       whole(a.b, 1, BUILDING_KEY_MOST) &&
       whole(a.d, 1, ROOM_DAYS_MOST) &&
       flag(a.k) &&
+      (a.q === undefined || whole(a.q, 0, QUALITY_MAX)) &&
       (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&
       seedOk(a.r),
   ),

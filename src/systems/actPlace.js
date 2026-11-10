@@ -8,10 +8,10 @@
 
 /**
  * A place as a rule reads it: `kind` the seat's room kind, `regionIndex` 0..70 (past the Bay too), `mapPixel` the
- * world's pixel, `mapId` MAPS.BSA's id, `building` the seat's own when the files say (`beds` when the reader counts).
+ * world's pixel, `mapId` MAPS.BSA's id, `building` the seat's own as the files say, an unnamed quality or guild null.
  * @typedef {{ room: string, kind: 'town' | 'interior' | 'dungeon' | 'world', regionIndex: number,
  *   mapPixel: { x: number, y: number } | null, mapId: number | null, locationType?: number | null, name?: string | null,
- *   building?: { type: number, quality: number, factionId: number, beds?: number } | null }} ActPlace
+ *   building?: { type: number, quality: number | null, factionId: number | null, beds?: number } | null }} ActPlace
  */
 
 /** The judge's door: the reader of a seat's place, or null for none. @param {((room: string) => ActPlace | null) | null} fn */

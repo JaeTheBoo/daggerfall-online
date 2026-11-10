@@ -4,7 +4,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { createJudgePlaces, judgePlacesSetup, judgeSeaTide } from '../../game-server/src/judgePlaces.js';
+import { composeMaps, createJudgePlaces, judgePlaceFiles, judgePlacesSetup, judgeSeaTide } from '../../game-server/src/judgePlaces.js';
 import { mapPixelToLongitudeLatitude } from '../../src/formats/mapsFile.js';
 import { countryOrdinal, countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { actPlaceOf, setActPlaces } from '../../src/systems/actPlace.js';
@@ -12,6 +12,8 @@ import { setJourneyGround } from '../../src/systems/travel/journeyAct.js';
 import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { SEAT_WEEK0_MS, SEAT_WEEK_MS } from '../../src/net/townSeatLaw.js';
+import { SERVICE_RULES, SERVICE_BUILDINGS, summonWay } from '../../src/systems/serviceActs.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -36,7 +38,9 @@ function fakeFiles() {
   const buildings = [
     { buildingType: 2, quality: 11, factionId: 0 },
     { buildingType: 4, quality: 17, factionId: 42 },
+    { buildingType: 2, quality: 9, factionId: 0 },
   ];
+  const otherNames = [null, null, 'KRAVE01.HS2'];
   const maps = {
     regionCount: regions.length,
     getRegion: (r) => regions[r] ?? null,
@@ -47,13 +51,34 @@ function fakeFiles() {
   };
   const blocks = {
     checkName: (n) => n,
-    getBlockByName: (n) => (n === 'TVRNAL11.RMB' ? { rmbBlock: { fldHeader: { buildingDataList: buildings } } } : null),
+    getBlockByName: (n) => (n === 'TVRNAL11.RMB' ? { rmbBlock: { fldHeader: { buildingDataList: buildings, otherNames } } } : null),
   };
   const factions = { factionDict: new Map([[368, { region: 1 }], [411, { region: 99 }]]) };
   return { maps, blocks, factions };
 }
 /** A building key: block (x, y) and record. @param {number} x @param {number} y @param {number} rec @param {number} [tag] */
 const bkey = (x, y, rec, tag = 0) => tag * 0x1000000 + ((x << 16) | (y << 8) | rec);
+/** Both town packs' layout tag, as the online lane lays its towns out. */
+const PACKS = 3;
+/** A place's building type, its quality and guild unread. @param {number} type */
+const typeOnly = (type) => ({ type, quality: null, factionId: null });
+
+/**
+ * Whether a room, a gift and a named summoning are served at `at` (map `m`, building `b` as the page keys its rooms,
+ * with no layout tag) with `placeOf` as the judge's reader: each rule run on its own character.
+ * @param {(room: string) => any} placeOf @param {string} at @param {number} m @param {number} b
+ */
+function served(placeOf, at, m, b) {
+  setActPlaces(placeOf);
+  const who = () => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), { goldPieces: 100000, items: [] });
+  try {
+    const room = SERVICE_RULES.rentRoom(who(), { m, b, d: 1, q: 10, k: 0, at });
+    const gift = SERVICE_RULES.donate(who(), { g: 10, at });
+    return [room.ok, gift.ok, summonWay({ t: 35 }, actPlaceOf({ at }))];
+  } finally {
+    setActPlaces(null);
+  }
+}
 
 test("JUDGE-PLACES a seat's town, building and dungeon are read from the Bay's map tables and blocks", () => {
   const { placeOf } = createJudgePlaces(fakeFiles());
@@ -61,8 +86,10 @@ test("JUDGE-PLACES a seat's town, building and dungeon are read from the Bay's m
     room: 'town:m1001', kind: 'town', regionIndex: 0, mapPixel: { x: 200, y: 150 }, mapId: 1001, locationType: 0, name: 'Daggerwood', building: null,
   });
   const inn = placeOf(`interior:m1002.${bkey(1, 1, 1)}`);
-  assert.deepEqual([inn.kind, inn.regionIndex, inn.mapPixel, inn.name, inn.building], ['interior', 1, { x: 400, y: 300 }, 'Northmoor', { type: 4, quality: 17, factionId: 42 }]);
-  assert.deepEqual(placeOf(`interior:m1002.${bkey(1, 1, 0)}.2`).building, { type: 2, quality: 11, factionId: 0 }, "a floor's key past the building's");
+  // a named building's guild and quality are the town's draw, not its block's
+  assert.deepEqual([inn.kind, inn.regionIndex, inn.mapPixel, inn.name, inn.building], ['interior', 1, { x: 400, y: 300 }, 'Northmoor', typeOnly(4)]);
+  assert.deepEqual(placeOf(`interior:m1002.${bkey(1, 1, 0)}.2`).building, typeOnly(2), "a floor's key past the building's");
+  assert.deepEqual(placeOf(`interior:m1002.${bkey(1, 1, 2)}`).building, typeOnly(SERVICE_BUILDINGS.guildHall), "the Raven's block is a guild hall");
   assert.equal(placeOf(`interior:m1002.${bkey(0, 1, 0)}`).building, null, 'another block: none');
   assert.equal(placeOf(`interior:m1002.${bkey(1, 1, 9)}`).building, null, 'no such record');
   assert.equal(placeOf(`interior:m1002.${bkey(3, 1, 0)}`).building, null, 'off the grid');
@@ -85,6 +112,14 @@ test('JUDGE-PLACES past the Bay a made place is found by the pixel its id names,
   assert.deepEqual(placeOf('town:64.vel-anor'), { room: 'town:64.vel-anor', kind: 'town', regionIndex: 64, mapPixel: null, mapId: null }, 'a name key: its region alone');
   assert.equal(placeOf('town:99.vel-anor'), null);
   assert.equal(regionAt(-1, 0), 64);
+});
+
+test("JUDGE-PLACES a building the files do not name, in a town pack's layout or past the Bay, serves a room, a gift and a summoning on the page's word", () => {
+  const { placeOf } = createJudgePlaces(fakeFiles());
+  const far = countryPlaceId(countryOrdinal(-300, 40));
+  assert.deepEqual(served(placeOf, `interior:m1002.${bkey(1, 1, 1, PACKS)}`, 1002, bkey(1, 1, 1)), [true, true, 'named']);
+  assert.deepEqual(served(placeOf, `interior:m${far}.5`, far, 5), [true, true, 'named']);
+  assert.deepEqual(served(placeOf, `interior:m1002.${bkey(1, 1, 0)}`, 1002, bkey(1, 1, 0)), [false, false, null], 'a classic block of another type');
 });
 
 test("JUDGE-PLACES the ground a journey reads: the maps' climate, a place's region by its pixel, an order's home region", () => {
@@ -113,6 +148,38 @@ test('JUDGE-PLACES with no files the doors are left as they stand', () => {
   assert.equal(judgePlacesSetup({ arena2: null }), null);
   assert.equal(actPlaceOf({ at: 'town:m1' }), false, 'the reader set before still answers');
   setActPlaces(null);
+});
+
+test("JUDGE-PLACES on the game files: Daggerfall's tavern's type is its block's, and in the packs' layout or past the Bay a room, a gift and a summoning take the page's word", { skip }, () => {
+  const files = judgePlaceFiles(/** @type {string} */ (ARENA2));
+  composeMaps(files.maps);
+  const { placeOf } = createJudgePlaces(files);
+  const DAGGERFALL = 17;
+  const region = files.maps.getRegion(DAGGERFALL);
+  const index = region.mapNames.indexOf('Daggerfall');
+  assert.ok(index >= 0, 'Daggerfall city');
+  const m = region.mapTable[index].mapId >>> 0;
+  const location = files.maps.getLocation(DAGGERFALL, index);
+  const grid = location.exterior.exteriorData;
+  let key = -1;
+  for (let y = 0; y < grid.height && key < 0; y++) {
+    for (let x = 0; x < grid.width && key < 0; x++) {
+      const block = files.blocks.getBlockByName(files.blocks.checkName(files.maps.getRmbBlockName(location, x, y)));
+      const list = block?.rmbBlock?.fldHeader?.buildingDataList ?? [];
+      const rec = list.findIndex((/** @type {any} */ b) => b.buildingType === SERVICE_BUILDINGS.tavern);
+      if (rec >= 0) key = bkey(x, y, rec);
+    }
+  }
+  assert.ok(key >= 0, "a tavern in Daggerfall's blocks");
+  assert.deepEqual(placeOf(`interior:m${m}.${key}`).building, typeOnly(SERVICE_BUILDINGS.tavern));
+  const packed = key + PACKS * 0x1000000;
+  assert.equal(placeOf(`interior:m${m}.${packed}`).building, null);
+  assert.deepEqual(served(placeOf, `interior:m${m}.${packed}`, m, key), [true, true, 'named']);
+  assert.deepEqual(served(placeOf, `interior:m${m}.${key}`, m, key), [true, false, null], "the classic tavern's type is read");
+  const far = countryPlaceId(countryOrdinal(-300, 40));
+  const farPlace = placeOf(`interior:m${far}.5`);
+  assert.deepEqual([farPlace.kind, farPlace.building], ['interior', null], 'past the Bay');
+  assert.deepEqual(served(placeOf, `interior:m${far}.5`, far, 5), [true, true, 'named']);
 });
 
 test('JUDGE-PLACES on the game files: world cells in the Bay and past it, a journey priced, and what the thread paid', { skip }, async () => {
