@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readPng } from '../../../tools/pngIO.mjs';
 import TEMPLATES from '../../../src/characters/itemTemplates.json' with { type: 'json' };
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -191,4 +192,38 @@ test('FW8: the right hand\'s weapon worn on the body - a sword or a dagger sheat
   slots[EQUIP_SLOTS.RightHand] = piece(120, { material: 0 });
   assert.deepEqual(wornLook(slots, drawn, true).gear.sort(), ['casual_pants', 'scabbard_sword']);
   assert.deepEqual(wornLook(slots, { casual_pants: ['idle'] }).gear, ['casual_pants'], 'only a layer the body has');
+});
+
+// A strip rendered before every garment took its dye keeps fixed colours the dye never reaches: in the game a boot or
+// a vest changes colour as its wearer swings. So a cloth layer is about as grey in every animation as in its walk,
+// which every layer is drawn in. A garment of gilt and cloth (an eodoric's apron and its lining) shows more or less
+// of each as it turns, so only a layer whose walk is mostly grey is held to it.
+test('FW9: a cloth layer is drawn in the dye\'s grey in every animation as in its walk, on each body (mutant: one strip in fixed colours)', () => {
+  const metal = new Set(LOOKS.metal);
+  /** The share of a strip's drawn texels that are grey, which the game dyes; null where it draws none. */
+  const greyShare = (body, layer, anim) => {
+    const { data } = readPng(readFileSync(join(root, 'public/art/studio/forge/layers', body, `${layer}_${anim}.png`)));
+    let drawn = 0, grey = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (!data[i + 3]) continue;
+      drawn++;
+      if (data[i] === data[i + 1] && data[i + 1] === data[i + 2]) grey++;
+    }
+    return drawn ? grey / drawn : null;
+  };
+  let layers = 0;
+  for (const [body, { layers: drawn }] of Object.entries(LOOKS.bodies)) {
+    for (const layer of LOOKS.dye) {
+      if (metal.has(layer) || !drawn[layer]?.includes('walk')) continue;
+      const walk = greyShare(body, layer, 'walk');
+      if (walk == null || walk < 0.5) continue;   // mostly in its own colours: gilt armbands, an eodoric's collar
+      layers++;
+      for (const anim of drawn[layer]) {
+        const s = greyShare(body, layer, anim);
+        if (s == null) continue;
+        assert.ok(s >= walk / 2, `${body} ${layer} ${anim}: ${Math.round(s * 100)}% grey, its walk ${Math.round(walk * 100)}%`);
+      }
+    }
+  }
+  assert.ok(layers > 200, `every body's cloth layers read (${layers})`);
 });
