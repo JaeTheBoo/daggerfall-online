@@ -24,7 +24,15 @@ const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
     ? /** @type {[string, string][]} */ (
         v
-          .filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && PIECE_UID_RE.test(e[0]) && typeof e[1] === 'string' && e[1].length <= 16)
+          .filter(
+            (e) =>
+              Array.isArray(e) &&
+              e.length === 2 &&
+              typeof e[0] === 'string' &&
+              PIECE_UID_RE.test(e[0]) &&
+              typeof e[1] === 'string' &&
+              e[1].length <= 16,
+          )
           .slice(-most)
           .map((e) => [e[0], e[1]])
       )

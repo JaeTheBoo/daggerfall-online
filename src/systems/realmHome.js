@@ -910,6 +910,20 @@ export function createHomeSession({
      * comes as a numbered change, and a claim asked again by its id is paid once.
      * @param {{ i: string, k: string, key?: string, c: number }[]} cs
      */
+    /**
+     * Pieces asked of the home (pieceBook.js): arrivals (`as`) and changes of a held piece's power (`us`). Answers
+     * `{ ok: true, rs, us }`, the home's answer to each, or `{ ok: false, why }` as `gain` does.
+     * @param {{ as?: any[], us?: any[] }} asks
+     */
+    async pack(asks) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'pack', q, ...asks });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'packed' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      if (f.ok === true) return { ok: true, rs: Array.isArray(f.rs) ? f.rs : [], us: Array.isArray(f.us) ? f.us : [] };
+      return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
     async gain(cs) {
       if (lost || !link) return { ok: false, why: 'offline' };
       const q = ++gainN;

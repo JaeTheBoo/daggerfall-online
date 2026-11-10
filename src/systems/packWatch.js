@@ -1,0 +1,238 @@
+// @ts-check
+// The page's watch on what a character carries (net/realm/pieceBook.js). About once a second it reads the pack, the
+// wagon, the bag and the other lists the character holds in hand. A single piece the home has not accepted, a stack
+// that grew and a held piece whose power changed are asked of the home at once. The home's answer gives a piece its
+// id, or takes it back out of the pack; a stack is held to the home's count; a change it refuses is put back. Losing,
+// using and moving a piece need no word. With no home, or its door off, nothing is asked.
+import {
+  ARRIVALS_MAX,
+  PIECE_UID_RE,
+  printOf,
+  stacks,
+  stackKeyOf,
+  countOf,
+  isPurse,
+  placePieces,
+} from '../net/realm/pieceBook.js';
+
+/** How often the lists are read, and how many reads apart the held pieces' power is read. */
+export const PACK_WATCH_MS = 1_000;
+export const PACK_POWER_EVERY = 5;
+
+/**
+ * @type {{ session: any, entity: any, known: Set<string>, prints: Map<string, string>, counts: Map<string, number>,
+ *   asked: WeakSet<object>, busy: boolean, off: boolean, reads: number, later: (fn: () => void, ms: number) => unknown,
+ *   rand: () => number, onTaken: ((n: number) => void) | null } | null}
+ */
+let watch = null;
+
+const idOf = (/** @type {() => number} */ rand) =>
+  Array.from({ length: 16 }, () => Math.floor(rand() * 16).toString(16)).join('');
+const uidOf = (/** @type {any} */ it) => (typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid) ? it.uid : null);
+/** The lists a character holds in hand, as they stand now. @param {any} e */
+const listsOf = (e) =>
+  [e?.items, e?.wagonItems, e?.bagItems, e?.furnishings, e?.otherItems, e?.dragonKeep?.bags].filter(Array.isArray);
+
+/** What the lists hold now: taken as what the home holds. @param {NonNullable<typeof watch>} w */
+function rebase(w) {
+  w.known = new Set();
+  w.prints = new Map();
+  w.counts = new Map();
+  for (const list of listsOf(w.entity))
+    for (const it of list) {
+      if (!it || typeof it !== 'object' || isPurse(it)) continue;
+      if (stacks(it)) {
+        const k = stackKeyOf(it);
+        w.counts.set(k, (w.counts.get(k) ?? 0) + countOf(it));
+        continue;
+      }
+      const uid = uidOf(it);
+      if (!uid) continue;
+      w.known.add(uid);
+      w.prints.set(uid, printOf(it));
+    }
+}
+
+/**
+ * The home's session the watch asks through, for `entity`'s lists, or null for none. The lists as they stand are
+ * taken as what the home holds: the save a page plays is the home's own. `onTaken` hears how many pieces an answer
+ * took out or put back, for a host to draw the pack again.
+ * @param {any} session @param {any} [entity]
+ * @param {{ later?: (fn: () => void, ms: number) => unknown, rand?: () => number, onTaken?: ((n: number) => void) | null }} [o]
+ */
+export function setPackHome(
+  session,
+  entity = null,
+  { later = (fn, ms) => setTimeout(fn, ms), rand = Math.random, onTaken = null } = {},
+) {
+  watch =
+    session && entity
+      ? {
+          session,
+          entity,
+          known: new Set(),
+          prints: new Map(),
+          counts: new Map(),
+          asked: new WeakSet(),
+          busy: false,
+          off: false,
+          reads: 0,
+          later,
+          rand,
+          onTaken,
+        }
+      : null;
+  if (!watch) return;
+  rebase(watch);
+  const w = watch;
+  const again = () => {
+    if (watch !== w || w.off) return;
+    void packRead().finally(() => w.later(again, PACK_WATCH_MS));
+  };
+  w.later(again, PACK_WATCH_MS);
+}
+
+/** A change the home told took pieces out or put them back (pieceBook.js placePieces): the watch reads the lists anew. */
+export function packTold() {
+  if (watch) rebase(watch);
+}
+
+/** A stack kind held to `most` across the lists, from the last record back. @param {any} e @param {string} key @param {number} most */
+function heldTo(e, key, most) {
+  let over = -most;
+  for (const list of listsOf(e))
+    for (const it of list)
+      if (it && typeof it === 'object' && !isPurse(it) && stacks(it) && stackKeyOf(it) === key) over += countOf(it);
+  let n = 0;
+  const lists = listsOf(e);
+  for (let l = lists.length - 1; l >= 0 && over > 0; l--)
+    for (let i = lists[l].length - 1; i >= 0 && over > 0; i--) {
+      const it = lists[l][i];
+      if (!it || typeof it !== 'object' || isPurse(it) || !stacks(it) || stackKeyOf(it) !== key) continue;
+      const have = countOf(it);
+      const take = Math.min(have, over);
+      over -= take;
+      n++;
+      if (take >= have) lists[l].splice(i, 1);
+      else it.stackCount = have - take;
+    }
+  return n;
+}
+
+/**
+ * One read of the lists, and what it found asked of the home. Answers how many things were asked. A host may call it
+ * before a save goes, so the save holds nothing the home has not answered for.
+ */
+export async function packRead() {
+  const w = watch;
+  if (!w || w.busy || w.off) return 0;
+  w.reads += 1;
+  const power = w.reads % PACK_POWER_EVERY === 0;
+  /** @type {{ i: string, k: string, it: any, n?: number }[]} */
+  const as = [];
+  /** @type {{ i: string, it: any }[]} */
+  const us = [];
+  /** @type {Map<string, { obj?: any, key?: string, n?: number }>} */
+  const asks = new Map();
+  /** @type {Map<string, { n: number, it: any }>} */
+  const now = new Map();
+  for (const list of listsOf(w.entity))
+    for (const it of list) {
+      if (!it || typeof it !== 'object' || isPurse(it)) continue;
+      if (stacks(it)) {
+        const k = stackKeyOf(it);
+        const have = now.get(k);
+        now.set(k, { n: (have?.n ?? 0) + countOf(it), it: have?.it ?? it });
+        continue;
+      }
+      const uid = uidOf(it);
+      if (!uid || !w.known.has(uid)) {
+        if (w.asked.has(it) || as.length >= ARRIVALS_MAX) continue;
+        const i = idOf(w.rand);
+        w.asked.add(it);
+        asks.set(i, { obj: it });
+        as.push({ i, k: 'find', it });
+      } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
+        const i = idOf(w.rand);
+        asks.set(i, { obj: it });
+        us.push({ i, it });
+      }
+    }
+  for (const [k, { n, it }] of now) {
+    const had = w.counts.get(k) ?? 0;
+    if (n <= had) w.counts.set(k, n);
+    else if (as.length < ARRIVALS_MAX) {
+      const i = idOf(w.rand);
+      asks.set(i, { key: k, n });
+      as.push({ i, k: 'find', it: { ...it, stackCount: 1 }, n });
+    }
+  }
+  for (const k of w.counts.keys()) if (!now.has(k)) w.counts.delete(k);
+  if (!as.length && !us.length) return 0;
+  w.busy = true;
+  /** @type {any} */
+  let r;
+  try {
+    r = await w.session.pack({ ...(as.length ? { as } : {}), ...(us.length ? { us } : {}) });
+  } catch {
+    r = { ok: false, why: 'offline' };
+  }
+  w.busy = false;
+  if (watch !== w) return 0;
+  if (!r?.ok) {
+    // the frame did not go, or the home could not take it: the same pieces are asked again at the next read
+    for (const a of asks.values()) if (a.obj) w.asked.delete(a.obj);
+    if (r?.why === 'off') w.off = true;
+    return 0;
+  }
+  let taken = 0;
+  for (const a of Array.isArray(r.rs) ? r.rs : []) {
+    const ask = asks.get(a?.i);
+    if (!ask) continue;
+    if (ask.key) {
+      // a stack: the home's count is the most it may be
+      if (a.no && Number.isSafeInteger(a.most)) taken += heldTo(w.entity, ask.key, a.most);
+      w.counts.set(ask.key, a.no ? Math.max(0, a.most ?? 0) : /** @type {number} */ (ask.n));
+      continue;
+    }
+    const obj = ask.obj;
+    if (typeof a.uid === 'string' && PIECE_UID_RE.test(a.uid)) {
+      if (Object.isExtensible(obj) || obj.uid !== undefined) obj.uid = a.uid;
+      w.known.add(a.uid);
+      w.prints.set(a.uid, printOf(obj));
+    } else if (a.has) {
+      const uid = uidOf(obj);
+      if (uid) {
+        w.known.add(uid);
+        w.prints.set(uid, printOf(obj));
+      }
+    } else if (a.no) {
+      // refused: the piece comes back out of the list it stands in
+      for (const list of listsOf(w.entity)) {
+        const at = list.indexOf(obj);
+        if (at >= 0) {
+          list.splice(at, 1);
+          taken++;
+        }
+      }
+    }
+  }
+  for (const u of Array.isArray(r.us) ? r.us : []) {
+    const ask = asks.get(u?.i);
+    const uid = uidOf(ask?.obj);
+    if (!ask || !uid) continue;
+    if (u.ok) w.prints.set(uid, printOf(ask.obj));
+    else if (u.it && uidOf(u.it) === uid) {
+      taken += placePieces(w.entity, { b: [u.it] });
+      w.prints.set(uid, printOf(ask.obj));
+    }
+  }
+  if (taken) {
+    try {
+      w.onTaken?.(taken);
+    } catch (e) {
+      console.warn("[realm] the pack watch's host failed", e);
+    }
+  }
+  return as.length + us.length;
+}

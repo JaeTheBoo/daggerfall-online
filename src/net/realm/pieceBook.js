@@ -74,7 +74,12 @@ export const countOf = (it) => (Number.isSafeInteger(it?.stackCount) && it.stack
 /** What a stacking kind is, as the home counts it: coarser than the pack's own rule, so two stacks the pack keeps
  *  apart are one count here. @param {any} it */
 export const stackKeyOf = (it) =>
-  keyOf('s', [it?.group, it?.templateIndex, it?.material ?? 0, it?.message ?? 0, it?.potionRecipeKey ?? 0, it?.card ?? ''].join('|'));
+  keyOf(
+    's',
+    [it?.group, it?.templateIndex, it?.material ?? 0, it?.message ?? 0, it?.potionRecipeKey ?? 0, it?.card ?? ''].join(
+      '|',
+    ),
+  );
 
 /** A print of a piece's power: everything but the free fields, a spent field read as nothing. @param {any} it */
 export function printOf(it) {
@@ -179,7 +184,9 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
     // the character's own piece, back as it left: a piece that came back stronger is a change of power, asked apart
     if (away[1] !== print && !log) return { book: done(), no: 'changed' };
     b.aw = (b.aw ?? []).filter(([u]) => u !== uid);
-    b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([/** @type {string} */ (uid), print])].slice(-ACCEPTED_MAX);
+    b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([/** @type {string} */ (uid), print])].slice(
+      -ACCEPTED_MAX,
+    );
     return { book: done(), uid: /** @type {string} */ (uid), ...(away[1] !== print ? { why: 'changed' } : {}) };
   }
   const proved = !!uid && granted.has(uid);
@@ -201,7 +208,9 @@ export function powerVerdict(book, was, it, { lawful, log = false }) {
   const uid = uidOf(it);
   if (!uid || !record(was) || !lawful(it)) return { book: pieceBookOf(b), ok: false, why: 'law' };
   if (!onlyFell(was, it) && !log) return { book: pieceBookOf(b), ok: false, why: 'source' };
-  b.up = [...(b.up ?? []).filter(([u]) => u !== uid), /** @type {[string, string]} */ ([uid, printOf(it)])].slice(-ACCEPTED_MAX);
+  b.up = [...(b.up ?? []).filter(([u]) => u !== uid), /** @type {[string, string]} */ ([uid, printOf(it)])].slice(
+    -ACCEPTED_MAX,
+  );
   return { book: pieceBookOf(b), ok: true, ...(onlyFell(was, it) ? {} : { why: 'power' }) };
 }
 
@@ -268,7 +277,10 @@ export function packSettled(paged, held, book, { on, mint }) {
       seen.add(uid);
       const mine = was.by.get(/** @type {string} */ (uid));
       const print = printOf(it);
-      const ok = accepted.get(/** @type {string} */ (uid)) === print || away.get(/** @type {string} */ (uid)) === print || (mine ? onlyFell(mine, it) : true);
+      const ok =
+        accepted.get(/** @type {string} */ (uid)) === print ||
+        away.get(/** @type {string} */ (uid)) === print ||
+        (mine ? onlyFell(mine, it) : true);
       if (!ok) {
         say('power');
         if (on && mine) {
@@ -280,7 +292,9 @@ export function packSettled(paged, held, book, { on, mint }) {
     }
   }
   // what left the character's hands may come back: a single piece by its id, a stack by its count
-  const gone = [...was.by].filter(([uid]) => !seen.has(uid)).map(([uid, it]) => /** @type {[string, string]} */ ([uid, printOf(it)]));
+  const gone = [...was.by]
+    .filter(([uid]) => !seen.has(uid))
+    .map(([uid, it]) => /** @type {[string, string]} */ ([uid, printOf(it)]));
   b.aw = [...[...away].filter(([uid]) => !seen.has(uid)), ...gone].slice(-AWAY_MAX);
   /** @type {Record<string, number>} */
   const sk = {};
@@ -325,7 +339,14 @@ export function placePieces(target, ch) {
   const b = new Map((Array.isArray(ch?.b) ? ch.b : []).filter((it) => uidOf(it)).map((it) => [it.uid, it]));
   if (!x.size && !b.size) return 0;
   let n = 0;
-  const own = [target?.items, target?.wagonItems, target?.bagItems, target?.furnishings, target?.otherItems, target?.dragonKeep?.bags];
+  const own = [
+    target?.items,
+    target?.wagonItems,
+    target?.bagItems,
+    target?.furnishings,
+    target?.otherItems,
+    target?.dragonKeep?.bags,
+  ];
   for (const list of own.filter(Array.isArray))
     for (let i = 0; i < list.length; i++) {
       const uid = uidOf(list[i]);

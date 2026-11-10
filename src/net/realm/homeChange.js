@@ -57,7 +57,15 @@ const idOk = (/** @type {unknown} */ u) => typeof u === 'string' && /^[0-9a-f]{1
 /** Whether `ch` is a told change: its number, and uses, shifts, gold or pieces. @param {any} ch */
 export function changeValid(ch) {
   if (!record(ch) || !whole(ch.n) || ch.n < 1) return false;
-  if (ch.u === undefined && ch.d === undefined && ch.c === undefined && ch.p === undefined && ch.x === undefined && ch.b === undefined) return false;
+  if (
+    ch.u === undefined &&
+    ch.d === undefined &&
+    ch.c === undefined &&
+    ch.p === undefined &&
+    ch.x === undefined &&
+    ch.b === undefined
+  )
+    return false;
   return (
     (ch.x === undefined || piecesPart(ch.x, idOk)) &&
     (ch.b === undefined || piecesPart(ch.b, (it) => record(it) && idOk(it.uid))) &&
