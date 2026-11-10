@@ -7,7 +7,7 @@ import { standService, T0 } from '../accountDb.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
-import { betaAccountToml, BETA_DISCORD_REDIRECT } from '../../infra/beta/betaConfigs.mjs';
+import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT } from '../../infra/beta/betaConfigs.mjs';
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
 import { storedSession } from '../../src/net/accountClient.js';
 
@@ -25,7 +25,17 @@ const ON = Object.freeze({
 });
 
 /** The stand-in Discord: a code is a person; `down` makes it refuse. Every call it was asked is kept. */
-const discord = { people: /** @type {Record<string, any>} */ ({}), down: false, asked: /** @type {string[]} */ ([]) };
+const discord = {
+  people: /** @type {Record<string, any>} */ ({}),
+  down: false,
+  asked: /** @type {string[]} */ ([]),
+  /** the proof's hash that went out with the newest link followed as each code, and the secret each exchange carried */
+  sent: /** @type {Record<string, string | null>} */ ({}),
+  secrets: /** @type {(string | null)[]} */ ([]),
+};
+const followedAs = (/** @type {string} */ code, /** @type {string} */ link) => {
+  discord.sent[code] = new URL(link).searchParams.get('code_challenge');
+};
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, init) => {
   const url = String(u);
@@ -33,9 +43,12 @@ globalThis.fetch = async (u, init) => {
   if (discord.down) return new Response('no', { status: 500 });
   if (url === DISCORD_TOKEN) {
     const form = new URLSearchParams(String(init?.body ?? ''));
-    assert.equal(form.get('client_secret'), ON.DISCORD_CLIENT_SECRET);
+    discord.secrets.push(form.get('client_secret'));
     assert.equal(form.get('redirect_uri'), ON.DISCORD_LOGIN_REDIRECT);
-    return discord.people[form.get('code') ?? ''] ? Response.json({ access_token: `token-of-${form.get('code')}` }) : new Response('{}', { status: 400 });
+    // Discord spends a code only for the word whose hash went out with its link
+    const code = form.get('code') ?? '';
+    const proved = !!discord.sent[code] && discord.sent[code] === (await hashed(form.get('code_verifier') ?? ''));
+    return proved && discord.people[code] ? Response.json({ access_token: `token-of-${code}` }) : new Response('{}', { status: 400 });
   }
   const who = discord.people[String(init?.headers?.authorization ?? '').replace('Bearer token-of-', '')];
   if (!who) return new Response('{}', { status: 401 });
@@ -50,15 +63,16 @@ after(() => {
 });
 
 const b64url = (/** @type {Uint8Array} */ b) => Buffer.from(b).toString('base64url');
+const hashed = async (/** @type {string} */ word) => b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(word))));
 const page = async (/** @type {Response} */ res) => ({ status: res.status, text: await res.text() });
 
 /** One sign-in as a page makes it: started, Discord's way back followed as `code`, collected. Answers each step. */
 async function signIn(/** @type {any} */ S, /** @type {string} */ code, { ticked = false, query = '' } = {}) {
   const verifier = b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-  const started = await S.call('/v1/auth/discord/start', { challenge, ...(ticked ? ACCEPTED : {}) });
+  const started = await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), ...(ticked ? ACCEPTED : {}) });
   assert.equal(started.status, 200);
   const { state, url } = started.body;
+  followedAs(code, url);
   const back = await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&${query || `code=${code}`}`));
   const finished = await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test' });
   return { state, verifier, url, back, finished };
@@ -74,10 +88,11 @@ test('off, the service is as it was, and says so to a page that asks', async () 
 });
 
 test('on, with a setting missing, the realm is closed, not open', async () => {
-  const S = await standService({ ...ON, DISCORD_CLIENT_SECRET: '' });
+  const S = await standService({ ...ON, DISCORD_LOGIN_ROLES: '' });
   assert.equal(discordLoginOf(S.env)?.ready, false);
   assert.deepEqual([(await S.call('/v1/auth/guest', { ...ACCEPTED })).status, (await S.call('/v1/auth/guest', { ...ACCEPTED })).body.error], [403, 'discord-only']);
-  assert.deepEqual((await S.call('/v1/auth/discord/start', { challenge: 'x'.repeat(43) })).body, { error: 'discord-unset' });
+  const unset = await S.call('/v1/auth/discord/start', { challenge: 'x'.repeat(43) });
+  assert.deepEqual([unset.status, unset.body], [503, { error: 'server' }]);
 });
 
 test('on, no guest, password or recovery code gets in, and an account from before acts in nothing but signing out', async () => {
@@ -102,6 +117,8 @@ test('a member with a role signs in: a new account once the documents are ticked
   const link = new URL(first.url);
   assert.equal(`${link.origin}${link.pathname}`, DISCORD_AUTHORIZE);
   assert.deepEqual([link.searchParams.get('client_id'), link.searchParams.get('redirect_uri'), link.searchParams.get('scope'), link.searchParams.get('state')], [ON.DISCORD_CLIENT_ID, ON.DISCORD_LOGIN_REDIRECT, 'identify guilds.members.read', first.state]);
+  assert.deepEqual([link.searchParams.get('code_challenge_method'), link.searchParams.get('code_challenge')?.length], ['S256', 43]);
+  assert.equal(discord.secrets.at(-1), ON.DISCORD_CLIENT_SECRET, 'an application with a secret sends it');
   assert.equal(first.back.status, 200);
   assert.match(first.back.text, /Signed in/);
   assert.deepEqual([first.finished.status, first.finished.body.error], [403, 'discord-terms'], 'no account is made for a player who ticked nothing');
@@ -142,12 +159,26 @@ test('beside the other ways in, Discord signs anyone in to an ordinary account, 
   assert.equal((await account(S, r.finished.body.secret)).status, 200, 'and nothing goes stale');
 });
 
+test('a public application has no secret: Discord spends the code for the proof alone, and a code without it opens nothing', async () => {
+  const S = await standService({ ...ON, DISCORD_CLIENT_SECRET: '' });
+  assert.equal(discordLoginOf(S.env)?.ready, true);
+  discord.people.pat = { id: '800000000000000010', username: 'pat', name: 'Pat', roles: [STAFF] };
+  const r = await signIn(S, 'pat', { ticked: true });
+  assert.deepEqual([r.finished.status, r.finished.body.name, discord.secrets.at(-1)], [200, 'Pat', null]);
+  // a code that reaches the door under another sign-in's state is not the one that sign-in's proof was sent for
+  const verifier = b64url(new Uint8Array(32).fill(9));
+  const { state } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier) })).body;
+  const stolen = await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=pat`));
+  assert.equal(stolen.status, 502);
+  assert.equal((await S.call('/v1/auth/discord/finish', { state, verifier })).body.error, 'discord-down');
+});
+
 test('the page that began a sign-in is the only one that collects it', async () => {
   const S = await standService(ON);
   discord.people.ann = { id: '800000000000000003', username: 'ann', name: 'Ann', roles: [QA] };
   const verifier = b64url(new Uint8Array(32).fill(7));
-  const challenge = b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-  const { state } = (await S.call('/v1/auth/discord/start', { challenge, ...ACCEPTED })).body;
+  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), ...ACCEPTED })).body;
+  followedAs('ann', url);
   assert.deepEqual((await S.call('/v1/auth/discord/finish', { state, verifier })).body, { pending: true });
   await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=ann`);
   const thief = await S.call('/v1/auth/discord/finish', { state, verifier: b64url(new Uint8Array(32).fill(8)) });
@@ -217,7 +248,10 @@ function cardOn(/** @type {any} */ S) {
     for (let i = 0; i < 500 && !so(); i++) await new Promise((r) => setImmediate(r));
     assert.ok(so(), 'the card got there');
   };
-  const followed = (/** @type {string} */ code) => S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=${code}`);
+  const followed = (/** @type {string} */ code) => {
+    followedAs(code, flow.discordLink);
+    return S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=${code}`);
+  };
   return { flow, storage, until, followed, ask: () => waits.shift()?.(), waits };
 }
 
@@ -227,6 +261,7 @@ test("the game's card: one press, Discord's link, and the card signs itself in o
   const { flow, storage, until, followed, ask, waits } = cardOn(S);
   await flow.start();
   assert.equal(flow.stage, 'out', 'the card is up before the service is asked anything');
+  flow.learnWays();
   await until(() => flow.discord.only);
   assert.equal(await flow.discordSignIn(), true);
   assert.equal(flow.stage, 'discord');
@@ -262,12 +297,15 @@ test("the game's card: one press, Discord's link, and the card signs itself in o
 });
 
 test("the beta's config names Discord as its only way in once an application is named, and not before", () => {
-  const live = '[vars]\nX = "1"\n';
-  assert.equal(discordLoginOf(varsOf(betaAccountToml(live, { discord: { clientId: '', guild: '', roles: [] } }))), null);
-  const vars = varsOf(betaAccountToml(live, { discord: { clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA, STAFF] } }));
+  assert.deepEqual(betaDiscordVars({ clientId: '', guild: '', roles: [] }), []);
+  const named = betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA, STAFF] });
+  const vars = varsOf(['[vars]', ...named].join('\n'));
+  // the beta's own config carries the lines of the application it names, and nothing of Discord's while it names none
+  const beta = varsOf(betaAccountToml('[vars]\nX = "1"\n'));
+  assert.equal(beta.DISCORD_LOGIN, BETA_DISCORD.clientId ? 'only' : undefined);
+  assert.equal(beta.X, '1');
   assert.equal(vars.DISCORD_LOGIN_REDIRECT, BETA_DISCORD_REDIRECT);
-  assert.equal(discordLoginOf(vars)?.ready, false, 'closed until the secret is in the secrets file');
-  const cfg = discordLoginOf({ ...vars, DISCORD_CLIENT_SECRET: ON.DISCORD_CLIENT_SECRET });
+  const cfg = discordLoginOf(vars);
   assert.deepEqual([cfg?.only, cfg?.ready, cfg?.roles], [true, true, [QA, STAFF]]);
 });
 

@@ -112,9 +112,9 @@ export const STAGES = Object.freeze([
   'code', // THE CODE, readable once, and the only way on is to acknowledge it
   'in', // signed in
   'password', // changing the password from inside a session
-  'codes', // RECOVERY-SET: a new set of recovery codes, behind the password
   'discord', // Discord has been asked: its link is up, and its answer is waited for
   'discordNew', // a Discord account new here: the documents to tick before its game account is made
+  'codes', // RECOVERY-SET: a new set of recovery codes, behind the password
 ]);
 
 /** How often the card asks whether Discord has answered, and how long it keeps asking, ms. */
@@ -197,8 +197,8 @@ export const FIELD_SPEC = Object.freeze({
  *  one (server-account/src/accounts.js `legalRefusal`), so a client that
  *  skipped the boxes would still make nothing. */
 export const AGREEMENTS = Object.freeze({
-  register: ['terms', 'privacy'],
   discordNew: ['terms', 'privacy'],
+  register: ['terms', 'privacy'],
 });
 
 /** What each box agrees to, and where that document is read. */
@@ -282,6 +282,8 @@ export const NAME_AS_NOTE = Object.freeze({
  * @param {() => void} [deps.onChange]  called after every state change, so the
  *                                      renderer repaints without polling
  * @param {() => number} [deps.now]  the epoch clock, ms - NAME-AS's stamp
+ * @param {(ms: number) => Promise<unknown>} [deps.wait]  a pause between two asks of a Discord sign-in's answer
+ * @param {(b: Uint8Array) => Uint8Array} [deps.random]  random bytes, for the word a Discord sign-in is collected with
  */
 export function AccountFlow({
   io,
@@ -289,7 +291,7 @@ export function AccountFlow({
   onChange = () => {},
   now = () => Date.now(),
   wait = (/** @type {number} */ ms) => new Promise((done) => globalThis.setTimeout(done, ms)),
-  random = (/** @type {Uint8Array} */ b) => globalThis.crypto.getRandomValues(b),
+  random = (b) => globalThis.crypto.getRandomValues(/** @type {any} */ (b)),
 }) {
   const self = {
     stage: /** @type {string} */ ('loading'),
@@ -413,8 +415,11 @@ export function AccountFlow({
     return r;
   }
 
-  /** Asks the service which ways in it offers. Never waited on: the card is drawn first, and redrawn if it differs. */
-  function learnWays() {
+  /**
+   * Asks the service which ways in it offers. The card asks once when it is built, and never waits on the answer:
+   * it is drawn first and redrawn if the answer differs. The flow itself asks nothing before a press.
+   */
+  self.learnWays = () => {
     discordWays(io).then(
       (r) => {
         const on = r.ok && r.data?.on === true;
@@ -425,7 +430,7 @@ export function AccountFlow({
       },
       () => {},
     );
-  }
+  };
 
   const b64url = (/** @type {Uint8Array} */ bytes) =>
     globalThis
@@ -473,12 +478,7 @@ export function AccountFlow({
         return;
       }
       if (r.error === 'discord-terms') {
-        go('discordNew', {
-          note: t(
-            'account.flow.discordNew',
-            'This Discord account is new here. Tick the boxes to make its game account.',
-          ),
-        });
+        go('discordNew', { note: accountRefusalText('discord-terms') });
         return;
       }
       go('out', { error: accountRefusalText(r.ok ? 'server' : r.error) });
@@ -539,7 +539,6 @@ export function AccountFlow({
     const asked = secret(); // AUDIT B4: the session this read describes
     if (!asked) {
       go('out');
-      learnWays();
       return;
     }
     self.stage = 'loading';

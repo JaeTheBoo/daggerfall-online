@@ -64,6 +64,16 @@
   "tr": "c6a78995f28a",
   "by": "claude-in-session"
  },
+ "account.card.act.discord": {
+  "en": "f53d128960b0",
+  "tr": "961707fc5d0b",
+  "by": "claude-in-session"
+ },
+ "account.card.act.discordOpen": {
+  "en": "d65402e8a0f4",
+  "tr": "1297b083ebae",
+  "by": "claude-in-session"
+ },
  "account.card.act.giveUsername": {
   "en": "e8a03fdc851c",
   "tr": "33d03b113726",
@@ -132,6 +142,11 @@
  "account.card.blurb.codes": {
   "en": "7926b3476dfe",
   "tr": "704b301aaeac",
+  "by": "claude-in-session"
+ },
+ "account.card.blurb.discord": {
+  "en": "e77865154744",
+  "tr": "76f4354ecae9",
   "by": "claude-in-session"
  },
  "account.card.blurb.password": {
@@ -1722,6 +1737,46 @@
  "account.refusal.depositUnsent": {
   "en": "4962838b0353",
   "tr": "8f18a1df802a",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordAgain": {
+  "en": "a7604992a5a5",
+  "tr": "b76d9bd363db",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordDeclined": {
+  "en": "1def662fc7c5",
+  "tr": "281f800ea695",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordDown": {
+  "en": "4dbff4195c78",
+  "tr": "3eea8b637e4b",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordMember": {
+  "en": "5984d8ffe50e",
+  "tr": "6a8f518189c1",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordOnly": {
+  "en": "3a63ac18aae0",
+  "tr": "2f77794ee0a3",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordRole": {
+  "en": "2f3183cbcb21",
+  "tr": "5bb9bbdb6bb9",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordState": {
+  "en": "aae9ec7fd9c0",
+  "tr": "cbe161c8c462",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordTerms": {
+  "en": "3478fa6d0563",
+  "tr": "fcb624f30a03",
   "by": "claude-in-session"
  },
  "account.refusal.edictTier": {

@@ -239,7 +239,7 @@ test('TERMS1: only registering asks, and every box it asks for names a document 
       assert.ok(LOCAL_REFUSALS[`${k}-unticked`], `'${k}' left unticked has no sentence`);
     }
   }
-  assert.deepEqual(Object.keys(AGREEMENTS), ['register'], 'signing in, recovering and changing a password ask nothing - those accounts exist');
+  assert.deepEqual(Object.keys(AGREEMENTS), ['discordNew', 'register'], 'signing in, recovering and changing a password ask nothing - those accounts exist; a Discord account new here makes one');
   assert.equal(AGREEMENT_SPEC.terms.url, TERMS_URL);
   assert.equal(AGREEMENT_SPEC.privacy.url, PRIVACY_URL);
   assert.equal(AGREEMENT_SPEC.terms.label, DOCS.terms.title);
@@ -370,8 +370,8 @@ test('TERMS1: the card draws each box UNTICKED, its document linked beside it an
   const firstBox = kids.findIndex((n) => n.className === 'acctagree');
   const acts = kids.findIndex((n) => n.className === 'acts');
   assert.ok(lastField < firstBox && firstBox < acts, 'the boxes are not between the fields and the button');
-  // ...and no other stage draws one.
-  for (const stage of STAGES.filter((s) => s !== 'register')) {
+  // ...and no stage that asks for none draws one.
+  for (const stage of STAGES.filter((s) => !(s in AGREEMENTS))) {
     flow.stage = stage;
     if (stage === 'code') flow.recoveryCodes = ['A-B'];   // PIN MOVED: RECOVERY-SET
     if (stage === 'in') flow.account = { name: 'N', handle: 'N', kind: 'linked' };

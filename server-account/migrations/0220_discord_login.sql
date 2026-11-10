@@ -7,11 +7,13 @@ CREATE TABLE IF NOT EXISTS discord_links (
   checked_at  INTEGER NOT NULL,
   FOREIGN KEY (player) REFERENCES players(id) ON DELETE CASCADE
 );
--- A sign-in under way, for ten minutes at most. `challenge` is the hash of a word only the page that asked holds.
+-- A sign-in under way, for ten minutes at most. `challenge` is the hash of a word only the page that asked holds;
+-- `proof` is the word whose hash went to Discord with the link, which Discord asks back before it spends the code.
 -- `outcome` is null until Discord has answered, then `ok` or why not; `terms` and `privacy` are what was ticked.
 CREATE TABLE IF NOT EXISTS discord_logins (
   state       TEXT PRIMARY KEY,
   challenge   TEXT NOT NULL,
+  proof       TEXT NOT NULL,
   created_at  INTEGER NOT NULL,
   terms       TEXT,
   privacy     TEXT,

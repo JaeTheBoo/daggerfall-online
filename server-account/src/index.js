@@ -1227,6 +1227,10 @@ const service = {
       const hot = passRoute(path, request.method) ? await passKey(env, subtle) : null;
       const who = (hot && await readPass(hot, request.headers.get(SESSION_PASS_HEADER), secret, nowS, subtle)) || await resolveSession(ctx, secret);
       if (!who) return no('auth', 401, origin);
+      // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign out
+      const discordOnly = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
+      const discordNo = discordOnly?.only ? await discordGate(ctx, discordOnly, who.player.id) : null;
+      if (discordNo) return json(discordNo, 403, origin);
       // SAFE4: A BANNED ACCOUNT ACTS IN NOTHING - no token (so no room), no save, no trade - and is told until when, and why,
       // on every door; it may still sign out
       // STAFF-PANEL5-FREEZE (staffFreeze.js; design doc Weak spots: "Freeze blocks only some routes"): ONE FREEZE GATE BESIDE
@@ -1236,10 +1240,6 @@ const service = {
       const frozen = !isBanned(who.player, nowS) && freezeRefusal(path, request.method === 'GET' && !!realmSlot, who.player, nowS);
       if (frozen) return json(frozen, 403, origin);
       if (isBanned(who.player, nowS) && path !== '/v1/auth/logout') return json(bannedAnswer(who.player), 403, origin);
-      // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign out
-      const discordOnly = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
-      const discordNo = discordOnly?.only ? await discordGate(ctx, discordOnly, who.player.id) : null;
-      if (discordNo) return json(discordNo, 403, origin);
       // SESSION-SIGN: the next pass, after the ban (a banned account pays its lookup - AUDIT PLAN-1000 E6) and off the
       // primary's own answer alone (a replica's may stand before a sign-out - E5)
       if (hot && !('pass' in who) && passMintable(db, env.DB)) held.pass = await mintPass(hot, who, secret, nowS, subtle);

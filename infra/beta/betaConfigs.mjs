@@ -36,8 +36,8 @@ export function tideEnv(toml) {
 
 /**
  * The beta's sign-in through Discord (server-account/src/discordLogin.js): the Discord application, the server, and
- * the roles that get in. None of these is a secret: the application's secret is in the VPS's secrets file. While no
- * application is named here, the beta signs in as it did.
+ * the roles that get in. None of these is a secret, and a public application has none. While no application is
+ * named here, the beta signs in as it did.
  */
 export const BETA_DISCORD = Object.freeze({ clientId: '', guild: '', roles: Object.freeze(/** @type {string[]} */ ([])) });
 /** Where Discord sends a player back: the beta account service's own door. */
@@ -47,19 +47,25 @@ export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
  * list blank, the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
  * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
- * With a Discord application named, Discord is the beta's only way in.
- * @param {string} toml @param {{ door?: string, discord?: { clientId: string, guild: string, roles: readonly string[] } }} [opts]
+ * With a Discord application named, Discord is the beta's only way in (betaDiscordVars).
+ * @param {string} toml @param {{ door?: string }} [opts]
  */
-export function betaAccountToml(toml, { door = 'refuse', discord = BETA_DISCORD } = {}) {
+export function betaAccountToml(toml, { door = 'refuse' } = {}) {
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
-  const signIn = discord.clientId
-    ? ['DISCORD_LOGIN = "only"', `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`]
-    : [];
-  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, ...signIn].join('\n'));
+  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, ...betaDiscordVars()].join('\n'));
+}
+
+/**
+ * The config lines that make Discord the beta's only way in, or none while no application is named.
+ * @param {{ clientId: string, guild: string, roles: readonly string[] }} [discord]
+ */
+export function betaDiscordVars(discord = BETA_DISCORD) {
+  if (!discord.clientId) return [];
+  return ['DISCORD_LOGIN = "only"', `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`];
 }
 
 /**

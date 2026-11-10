@@ -32,11 +32,18 @@ const CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER_RE = /^[A-Za-z0-9_-]{32,128}$/;
 
 const b64url = (/** @type {Uint8Array} */ bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** A random word of `n` bytes, and the hash of a word, each as text a link carries. */
+const wordOf = (/** @type {(b: Uint8Array) => void} */ rand, /** @type {number} */ n) => {
+  const b = new Uint8Array(n);
+  rand(b);
+  return b64url(b);
+};
+const hashOf = async (/** @type {string} */ word, /** @type {SubtleCrypto} */ subtle) => b64url(new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(word))));
 
 /**
  * The sign-in's settings, or null where it is off. `only` says Discord is the one way in and a role decides.
  * `ready` is false while a setting is missing: Discord then signs nobody in, and an `only` realm is closed, never
- * open. @param {any} env
+ * open. The application's secret is sent where there is one; a public application has none. @param {any} env
  */
 export function discordLoginOf(env) {
   const only = env?.DISCORD_LOGIN === 'only';
@@ -51,57 +58,60 @@ export function discordLoginOf(env) {
     roles,
     freshS: Number.isSafeInteger(fresh) && fresh > 0 ? fresh : DISCORD_FRESH_S,
   };
-  const asked = SNOWFLAKE_RE.test(c.clientId) && c.secret.length >= 16 && c.redirect.startsWith('https://');
+  const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
   return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && roles.length > 0)) };
 }
 
-/** The page a player reads when Discord sends them back. */
+/** The page a player reads when Discord sends them back: by how it went. */
 export const DISCORD_PAGES = Object.freeze({
   ok: { heading: 'Signed in', lines: ['You can close this tab and go back to the game.'] },
-  declined: { heading: 'Not signed in', lines: ['Discord was not given leave. Go back to the game to try again.'] },
-  member: { heading: 'Not on the server', lines: ['This Discord account is not a member of the DFO Online server.'] },
-  role: { heading: 'No tester role', lines: ['This Discord account has no role that opens the beta.'] },
-  down: { heading: 'Discord did not answer', lines: ['Go back to the game and try again in a moment.'] },
-  stale: { heading: 'This sign-in ran out', lines: ['Go back to the game and start again.'] },
+  'discord-declined': { heading: 'Not signed in', lines: ['Discord was not given leave. Go back to the game to try again.'] },
+  'discord-member': { heading: 'Not on the server', lines: ['This Discord account is not a member of the DFO Online server.'] },
+  'discord-role': { heading: 'No tester role', lines: ['This Discord account has no role that opens the beta.'] },
+  'discord-down': { heading: 'Discord did not answer', lines: ['Go back to the game and try again in a moment.'] },
+  ran: { heading: 'This sign-in ran out', lines: ['Go back to the game and start again.'] },
   rate: { heading: 'Too many tries', lines: ['Wait a minute, then go back to the game and start again.'] },
   unset: { heading: 'Sign-in is not set up', lines: ['Discord sign-in is not switched on yet. Ask the developers.'] },
 });
 
 /**
- * What Discord says of the player who came back with `code`: `{ id, name }`, else `{ error }`: `down` (Discord
- * refused or did not answer) and, where a role decides, `member` (not on the server) and `role` (no such role).
- * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} code
+ * What Discord says of the player who came back with `code`: `{ id, name }`, else `{ error }`: `discord-down` (it
+ * refused or did not answer) and, where a role decides, `discord-member` (not on the server) and `discord-role` (no
+ * such role). `proof` is the word whose hash went out with the link: Discord spends the code only for who holds it.
+ * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
+ * @param {string} code @param {string} proof
  */
-export async function discordWord(outbound, cfg, code) {
+export async function discordWord(outbound, cfg, code, proof) {
   const within = () => ({ signal: AbortSignal.timeout(DISCORD_ASK_MS) });
   try {
-    const form = new URLSearchParams({ client_id: cfg.clientId, client_secret: cfg.secret, grant_type: 'authorization_code', code, redirect_uri: cfg.redirect });
+    const form = new URLSearchParams({ client_id: cfg.clientId, grant_type: 'authorization_code', code, redirect_uri: cfg.redirect, code_verifier: proof });
+    if (cfg.secret) form.set('client_secret', cfg.secret);
     const answered = await outbound(DISCORD_TOKEN, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form.toString(), ...within() });
-    if (!answered.ok) return { error: 'down' };
+    if (!answered.ok) return { error: 'discord-down' };
     const token = (await answered.json())?.access_token;
-    if (typeof token !== 'string' || !token) return { error: 'down' };
+    if (typeof token !== 'string' || !token) return { error: 'discord-down' };
     const as = { headers: { authorization: `Bearer ${token}` } };
     if (!cfg.only) {
       const me = await outbound(`${DISCORD_API}/users/@me`, { ...as, ...within() });
       const user = me.ok ? await me.json() : null;
-      if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'down' };
+      if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
       return { id: String(user.id), name: String(user.global_name || user.username || 'Player').slice(0, 64) };
     }
     const asked = await outbound(`${DISCORD_API}/users/@me/guilds/${cfg.guild}/member`, { ...as, ...within() });
-    if (asked.status === 404) return { error: 'member' };
-    if (!asked.ok) return { error: 'down' };
+    if (asked.status === 404) return { error: 'discord-member' };
+    if (!asked.ok) return { error: 'discord-down' };
     const member = await asked.json();
     let user = member?.user;
     if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) {
       const me = await outbound(`${DISCORD_API}/users/@me`, { ...as, ...within() });
       user = me.ok ? await me.json() : null;
     }
-    if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'down' };
+    if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
     const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
-    if (!held.some((r) => cfg.roles.includes(r))) return { error: 'role' };
+    if (!held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
     return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64) };
   } catch {
-    return { error: 'down' };
+    return { error: 'discord-down' };
   }
 }
 
@@ -126,21 +136,27 @@ async function nameAccount(/** @type {any} */ ctx, /** @type {string} */ id, /**
   }
 }
 
-const challengeOf = async (/** @type {string} */ verifier, /** @type {SubtleCrypto} */ subtle) => b64url(new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-
-/** A sign-in begun: a state kept with the page's challenge and what it ticked, and Discord's link for it. */
+/** A sign-in begun: a state kept with the page's challenge, what it ticked and Discord's proof, and Discord's link for it. */
 async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {any} */ body) {
   const challenge = String(body?.challenge ?? '');
   if (!CHALLENGE_RE.test(challenge)) return { status: 400, body: { error: 'body' } };
   const legal = legalRefusal(body) ? null : { terms: body.terms, privacy: body.privacy };
-  const b = new Uint8Array(24);
-  ctx.rand(b);
-  const state = b64url(b);
+  const state = wordOf(ctx.rand, 24);
+  const proof = wordOf(ctx.rand, 32);
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM discord_logins WHERE created_at < ?').bind(ctx.nowS - DISCORD_LOGIN_LIFE_S),
-    ctx.db.prepare('INSERT INTO discord_logins (state, challenge, created_at, terms, privacy) VALUES (?, ?, ?, ?, ?)').bind(state, challenge, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null),
+    ctx.db.prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy) VALUES (?, ?, ?, ?, ?, ?)').bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null),
   ]);
-  const q = new URLSearchParams({ client_id: cfg.clientId, response_type: 'code', redirect_uri: cfg.redirect, scope: cfg.only ? DISCORD_SCOPE_ROLES : DISCORD_SCOPE_WHO, state, prompt: 'none' });
+  const q = new URLSearchParams({
+    client_id: cfg.clientId,
+    response_type: 'code',
+    redirect_uri: cfg.redirect,
+    scope: cfg.only ? DISCORD_SCOPE_ROLES : DISCORD_SCOPE_WHO,
+    state,
+    code_challenge: await hashOf(proof, ctx.subtle),
+    code_challenge_method: 'S256',
+    prompt: 'none',
+  });
   return { status: 200, body: { state, url: `${DISCORD_AUTHORIZE}?${q}` } };
 }
 
@@ -148,20 +164,20 @@ async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<t
 async function callback(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {URL} */ url, /** @type {any} */ outbound) {
   const state = url.searchParams.get('state') ?? '';
   const open = STATE_RE.test(state)
-    ? await ctx.db.prepare('SELECT state FROM discord_logins WHERE state = ? AND outcome IS NULL AND created_at >= ?').bind(state, ctx.nowS - DISCORD_LOGIN_LIFE_S).first()
+    ? await ctx.db.prepare('SELECT proof FROM discord_logins WHERE state = ? AND outcome IS NULL AND created_at >= ?').bind(state, ctx.nowS - DISCORD_LOGIN_LIFE_S).first()
     : null;
-  if (!open) return { status: 400, page: DISCORD_PAGES.stale };
+  if (!open) return { status: 400, page: DISCORD_PAGES.ran };
   const settle = (/** @type {string} */ outcome, /** @type {{ id: string, name: string } | null} */ who = null) =>
     ctx.db.prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ? WHERE state = ? AND outcome IS NULL').bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, state).run();
   const code = url.searchParams.get('code');
   if (!code || url.searchParams.has('error')) {
-    await settle('declined');
-    return { status: 200, page: DISCORD_PAGES.declined };
+    await settle('discord-declined');
+    return { status: 200, page: DISCORD_PAGES['discord-declined'] };
   }
-  const who = await discordWord(outbound, cfg, code);
+  const who = await discordWord(outbound, cfg, code, String(open.proof));
   if ('error' in who) {
     await settle(who.error);
-    return { status: who.error === 'down' ? 502 : 403, page: DISCORD_PAGES[who.error] };
+    return { status: who.error === 'discord-down' ? 502 : 403, page: DISCORD_PAGES[/** @type {'discord-down'} */ (who.error)] };
   }
   await settle('ok', who);
   return { status: 200, page: DISCORD_PAGES.ok };
@@ -179,11 +195,11 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   if (!STATE_RE.test(state) || !VERIFIER_RE.test(verifier)) return { status: 400, body: { error: 'body' } };
   const gone = { status: 404, body: { error: 'discord-state' } };
   const row = await db.prepare('SELECT * FROM discord_logins WHERE state = ?').bind(state).first();
-  if (!row || row.created_at < nowS - DISCORD_LOGIN_LIFE_S || row.challenge !== (await challengeOf(verifier, ctx.subtle))) return gone;
+  if (!row || row.created_at < nowS - DISCORD_LOGIN_LIFE_S || row.challenge !== (await hashOf(verifier, ctx.subtle))) return gone;
   if (row.outcome == null) return { status: 200, body: { pending: true } };
   const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();
   if (!took?.meta?.changes) return gone;
-  if (row.outcome !== 'ok') return { status: 403, body: { error: `discord-${row.outcome}` } };
+  if (row.outcome !== 'ok') return { status: 403, body: { error: String(row.outcome) } };
   const label = typeof body.label === 'string' ? body.label : null;
   const linked = () => db.prepare('SELECT player FROM discord_links WHERE discord_id = ?').bind(row.discord_id).first();
   let link = await linked();
@@ -231,7 +247,7 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
     return page(await callback(ctx, cfg, url, outbound));
   }
   if (method !== 'POST') return { status: 405, body: { error: 'method' } };
-  if (!cfg.ready) return { status: 503, body: { error: 'discord-unset' } };
+  if (!cfg.ready) return { status: 503, body: { error: 'server' } };
   const body = await readBody();
   if (!body) return { status: 400, body: { error: 'body' } };
   if (path === DISCORD_FINISH_PATH) return finish(ctx, body);
@@ -240,8 +256,8 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
 }
 
 /**
- * Whether an account may act where Discord is the only way in (`cfg.only`): null, or the refusal. `discord-only` for an account
- * no Discord account stands behind, `discord-again` for one whose role was last read too long ago.
+ * Whether an account may act where Discord is the only way in (`cfg.only`): null, or the refusal. `discord-only` for
+ * an account no Discord account stands behind, `discord-again` for one whose role was last read too long ago.
  * @param {{ db: any, nowS: number }} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
  */
 export async function discordGate({ db, nowS }, cfg, playerId) {
