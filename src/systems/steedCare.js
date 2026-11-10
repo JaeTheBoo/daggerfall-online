@@ -203,6 +203,9 @@ function spend(items, food) {
 export const STEED_TEXT = Object.freeze({
   noHorse: 'You do not own a horse.',
   notHere: 'Your horse is not here to feed.',
+  get notHereToPet() {
+    return t('horse.touch.notHere', 'Your horse is not here.');
+  },
   stabled: 'Your horse is at the stable, where it is fed.',
   full: (who) => `${who} is not hungry.`,
   noFood: (kind) =>
@@ -212,6 +215,8 @@ export const STEED_TEXT = Object.freeze({
         ? t('dragon.care.noOil', 'You have no Dwarven Oil. A Stable sells it.')
         : 'You have no oats. A Stable sells them.',
   ate: (who, food, tier, grew) => `${who} eats ${food}${grew ? `. Your bond grows (${tier}).` : '.'}`,
+  petted: (who, way, tier, grew) =>
+    `${PET_LINES[way](who)}${grew ? ` ${t('horse.touch.bondGrows', 'Your bond grows ({tier}).', { tier })}` : ''}`,
   winded: 'Your horse is winded.',
   starving: 'Your horse is too weak to gallop. Feed it.',
   rested: 'Your horse has its breath back.',
@@ -267,6 +272,38 @@ function eat(items, horse, food, now, rules, who) {
     text: STEED_TEXT.ate(who, f.name, bondTier(bondTenths(horse) / 10), grew),
     gained: bondTenths(horse) - before,
   };
+}
+
+/** A pet grows the bond this many tenths, at most once in PET_EVERY minutes of the owner's clock: feeding stays the
+ *  bond's way, and four pets a day are less than half a day's oats. */
+export const PET_BOND_TENTHS = 3;
+export const PET_EVERY = 6 * 60;
+/** How a horse takes a pet, by turns: its line in the player's language. */
+const PET_LINES = Object.freeze({
+  nuzzles: (who) => t('horse.touch.nuzzles', '{who} nuzzles your hand.', { who }),
+  leans: (who) => t('horse.touch.leans', '{who} leans into your hand.', { who }),
+  nickers: (who) => t('horse.touch.nickers', '{who} nickers softly.', { who }),
+});
+export const PET_WAYS = Object.freeze(Object.keys(PET_LINES));
+
+/**
+ * THE PET: `horse` petted at minute `now`, `last` the minute a pet last grew its bond (null: never). With care on
+ * (`rules`), a pet PET_EVERY past the last grows the bond PET_BOND_TENTHS; any other pet is the moment alone. `way` picks
+ * the line (PET_WAYS). Answers `{ ok, text, gained, counted }`: `counted` when the bond was grown, so the caller keeps
+ * `now` as the last.
+ * @param {any} horse @param {number} now @param {number|null} last @param {any} rules @param {string} [who]
+ * @param {number} [way]
+ */
+export function petHorse(horse, now, last, rules, who = null, way = 0) {
+  if (!isHorseItem(horse)) return { ok: false, text: STEED_TEXT.noHorse, gained: 0, counted: false };
+  const how = PET_WAYS[(((way | 0) % PET_WAYS.length) + PET_WAYS.length) % PET_WAYS.length];
+  who ??= t('horse.touch.yourHorse', 'Your horse');
+  const counted = !!rules && (last == null || now - last >= PET_EVERY);
+  const before = bondTenths(horse);
+  if (counted) setBond(horse, before + PET_BOND_TENTHS);
+  const gained = bondTenths(horse) - before;
+  const tier = bondTier(bondTenths(horse) / 10);
+  return { ok: true, text: STEED_TEXT.petted(who, how, tier, gained > 0), gained, counted };
 }
 
 /** Where a horse is, for its keep: 'with' its owner (ridden, led, following, in the harness of a wagon with them - or

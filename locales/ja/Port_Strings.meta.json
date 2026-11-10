@@ -6139,6 +6139,51 @@
   "tr": "f9f4733cea55",
   "by": "claude-in-session"
  },
+ "horse.touch.bondGrows": {
+  "en": "10531e8095ad",
+  "tr": "2685752785c7",
+  "by": "claude-in-session"
+ },
+ "horse.touch.leans": {
+  "en": "313286254f41",
+  "tr": "81cfc77b593d",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nickers": {
+  "en": "f69bf8a3212e",
+  "tr": "361083d74dd7",
+  "by": "claude-in-session"
+ },
+ "horse.touch.notHere": {
+  "en": "70869a6e6f17",
+  "tr": "1396c1300f20",
+  "by": "claude-in-session"
+ },
+ "horse.touch.nuzzles": {
+  "en": "55b28ebc6ec3",
+  "tr": "21b1039a6ed4",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowApple": {
+  "en": "3c457b9dd2cc",
+  "tr": "cec9d8b7a7b5",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowOats": {
+  "en": "42554624ea1f",
+  "tr": "cea85837bdc4",
+  "by": "claude-in-session"
+ },
+ "horse.touch.rowPet": {
+  "en": "df26241195d7",
+  "tr": "8e9937e3bc66",
+  "by": "claude-in-session"
+ },
+ "horse.touch.yourHorse": {
+  "en": "6a03c9353862",
+  "tr": "3ff542afa76e",
+  "by": "claude-in-session"
+ },
  "input.action.pvpFlag": {
   "en": "1452b34a6cd2",
   "tr": "79cc30c5b8e0",

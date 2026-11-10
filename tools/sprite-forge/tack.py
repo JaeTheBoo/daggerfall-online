@@ -376,6 +376,10 @@ def tube(pts, radius, m=8):
 
 # the driving harness the Small Cart's horse wears: blinkers beside the eyes, on the cheeks' straps, and a padded collar
 # round the neck's foot, two brass hames along its sides rising over its top, a terret on each for the reins
+# a pole team's back pad (in place of the saddle: no one rides a team), along the back as the saddle is, and the two
+# terrets on top of it the lines run through, either side of the spine
+PAD = {'from': 0.12, 'to': 0.38, 'sections': 9, 'drop': 0.17, 'lift': 0.03}
+PAD_TERRET = {'at': 0.25, 'side': 0.07, 'radius': 0.024}
 BLINKER = {'y': 1.2, 'z': 1.75, 'out': 0.024, 'size': (0.014, 0.11, 0.095)}
 COLLAR = {'at': (0.0, 0.76, 1.3), 'way': (0.0, 1.0, 0.5), 'pad': 0.045, 'hame': 0.013, 'over': 0.1, 'from': 0.32}
 
@@ -436,9 +440,34 @@ def collar_pieces():
     return out
 
 
-def all_pieces(height=1.0, reins=True, harness=False):
+def pad_pieces():
+    """A pole team's back pad over the back where a saddle would sit, its girth under the belly and a terret either
+    side of the spine on top of it: the pad and terrets on the spine's bone, the girth on the chest's."""
+    spine, chest = bone('Spine'), bone('Chest')
+    pad = back_rows(PAD)
+    p, t, n = body_mesh()
+    chain = max(section(p, t, n, np.array([0.0, GIRTH['at'], 0.0]), [0.0, 1.0, 0.0]), key=len)
+    q = np.array([c[0] for c in chain])
+    low = [c for c in chain if c[0][2] < q[:, 2].max() - PAD['drop'] + 0.04]
+    low.sort(key=lambda c: math.atan2(-c[0][0], c[0][2] - q[:, 2].min() - 0.2))
+    gp, gn = resample(low, 30)
+    out = [piece('pad', 'seat', *solid(*pad), spine),
+           piece('girth', 'strap', *ribbon(gp, gn, GIRTH['width'], GIRTH['lift']), chest)]
+    top = max(section(p, t, n, np.array([0.0, PAD_TERRET['at'], 0.0]), [0.0, 1.0, 0.0]), key=len)
+    crest = max(c[0][2] for c in top) + PAD['lift'] + 0.012
+    for i, side in enumerate((1.0, -1.0)):
+        at = np.array([side * PAD_TERRET['side'], PAD_TERRET['at'], crest + PAD_TERRET['radius']])
+        out.append(piece(f'pad_terret_{i}', 'iron', *ring(at, [0.0, 1.0, 0.0], PAD_TERRET['radius'], 0.006), spine))
+    return out
+
+
+def all_pieces(height=1.0, reins=True, harness=False, team=False):
     """Every piece of the tack, the stirrups and reins at a rider `height`; with `harness`, the Small Cart's driving
-    harness on too (its driver rides the horse in its shafts)."""
+    harness on too (its driver rides the horse in its shafts). With `team`, a pole team's harness instead: the driving
+    bridle and the collar, and a back pad in the saddle's place, no saddle, bags, stirrups or reins (a bench wagon's
+    pair, which no one rides; the lines are the driver's, fpreins.py)."""
+    if team:
+        return [*bridle(), *blinker_pieces(), *collar_pieces(), *pad_pieces()]
     return [*bridle(), *saddle_pieces(), *stirrup_pieces(height), *bag_pieces(),
             *(rein_pieces(height) if reins else []), *(blinker_pieces() + collar_pieces() if harness else [])]
 

@@ -98,6 +98,11 @@ def bake():
     return _bake[0]
 
 
+def use_bake(b):
+    """Build and pose from `b` in place of the game's bake from here on, in this process (fphead.py's mouth)."""
+    _bake[:] = [b]
+
+
 def _col(m):
     """A bake's column-major 4x4 as rows."""
     return np.array(m, dtype=np.float64).reshape(4, 4).T
@@ -430,12 +435,12 @@ class Groom:
     hide stands. A strand's root and a point a little toward the poll from it are (triangle, weights) on the body's
     welded mesh, so they ride the hide as it moves."""
 
-    def __init__(self, b):
+    def __init__(self, b, seed=None):
         g, k_ = GROOM, LOCKS
         body = next(m for m in b['meshes'] if m['part'] == 'body')
         self.first, self.faces, _ = _weld(body)
         rest = np.array(body['positions'], dtype=np.float64).reshape(-1, 3)[self.first]
-        rng = np.random.default_rng(g['seed'])
+        rng = np.random.default_rng(g['seed'] if seed is None else seed)
         rows = []   # x, y, lock, length, rise, sweep, bend, depth, share, free
         y0, y1 = CREST
         room = (y1 - y0) / g['locks']
@@ -556,16 +561,17 @@ class Courser:
     lays a gait's frame on them, turned as the view turns the body."""
 
     def __init__(self, strand_radius=STRAND_RADIUS, tack_height=None, reins=True, harness=False, groomed=False,
-                 coat=None):
+                 coat=None, team=False, seed=None):
         """`tack_height`: the horse wears its tack (tack.py), the stirrups and reins hung for a rider of that height
         (1 the measured biped); None, bare. `reins` off leaves the reins to the hands that hold them (fpreins.py).
         `harness` puts the Small Cart's driving harness on as well (tack.py `all_pieces`). `groomed`: the mane grown
         on the neck for the eye up close (`Groom`), and no cards, so no tail. `coat`: the hide's own shine and sampling
-        for a near view ({'roughness', 'specular', 'filter'}), the sprites' by default."""
+        for a near view ({'roughness', 'specular', 'filter'}), the sprites' by default. `team`: a pole team's harness
+        in place of the riding tack (tack.py `all_pieces`). `seed`: the groomed mane's own (a pair's manes differ)."""
         import bpy
         b = bake()
         self.strand_radius = strand_radius
-        self.groom = Groom(b) if groomed else None
+        self.groom = Groom(b, seed) if groomed else None
         self.parts = {}
         for mesh in b['meshes']:
             part = mesh['part']
@@ -616,7 +622,7 @@ class Courser:
         self.tack = []
         if tack_height is not None:
             import tack
-            for pc in tack.all_pieces(tack_height, reins, harness):
+            for pc in tack.all_pieces(tack_height, reins, harness, team):
                 me = bpy.data.meshes.new(f'tack_{pc['name']}')
                 me.from_pydata(pc['positions'].tolist(), [], pc['triangles'].tolist())
                 me.materials.append(_tack_material(pc['material']))

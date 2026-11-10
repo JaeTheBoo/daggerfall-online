@@ -170,7 +170,7 @@ test('ACT-MENU: the runtime presses the lit verb in its own handlers whatever th
 test('ACT-MENU by source: the pool hands the runtime\'s rows to the plaque with my three and passes the lit mode to the handlers; the runtime reads the verb before the mode', () => {
   const pool = rd('src/scenes/horseCartPool.js');
   assert.match(pool, /if \(key === KEY_WAGON\) return withActions\(\{ title: WAGON_HOVER_TEXT \}, 'deployedWagon'\);/);
-  assert.match(pool, /if \(key === KEY_HORSE\) return withActions\(\{ title: runtime \? runtime\.horseTargetLabel : horseTargetLabel\(''\) \}, 'horse'\);/);
+  assert.match(pool, /if \(key === KEY_HORSE\) return withTouchRows\(withActions\(\{ title: runtime \? runtime\.horseTargetLabel : horseTargetLabel\(''\) \}, 'horse'\)\);/);   // the pet and the feeds after the mod's rows (horseTouch.js)
   assert.match(pool, /if \(key === KEY_WAGON\) return runtime\.handleDeployedWagonActivation\(distance, mode\);/);
   assert.match(pool, /if \(key === KEY_HORSE\) return runtime\.handleStationaryHorseActivation\(distance, mode\);/);
   const rt = rd('src/systems/horse/horseCart.js');
