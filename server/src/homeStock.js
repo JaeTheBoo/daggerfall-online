@@ -56,7 +56,9 @@ export function stockAsksOf(arrivals, held, book, arrived) {
     }
     const uid = typeof a.it?.uid === 'string' && PIECE_UID_RE.test(a.it.uid) ? a.it.uid : null;
     const known = (/** @type {[string, ...unknown[]][] | undefined} */ list) => (list ?? []).some(([u]) => u === uid);
-    if (uid && (held.by.has(uid) || arrived.has(uid) || known(book?.ar) || known(book?.aw) || known(book?.of))) continue;
+    // a piece given away since the last save is no longer the home's, though the save still holds it
+    const given = !!uid && (book?.gv ?? []).includes(uid);
+    if (uid && !given && (held.by.has(uid) || arrived.has(uid) || known(book?.ar) || known(book?.aw) || known(book?.of))) continue;
     out.push({ i: a.i, ask: stockAskOf(a.it) });
   }
   return out;

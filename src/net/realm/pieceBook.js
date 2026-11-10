@@ -231,6 +231,8 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
   // its giver's home gave it up, or a place's stock did (stockBook.js): the arrival is named by its ask
   const proved = (!!uid && granted.has(uid)) || stocked.has(a.i);
   if (!open(proved)) return { book: done(), no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
+  // a piece the character gave away and now has back is its own again
+  if (proved && given) b.gv = (b.gv ?? []).filter((u) => u !== uid);
   const id = uid ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);
   return { book: done(), uid: id, ...(proved ? {} : { why: kind ? a.k : 'kind' }) };

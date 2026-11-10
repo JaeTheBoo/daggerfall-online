@@ -930,7 +930,8 @@ export class Character {
           const k = stackKeyOf(a.it);
           const need = (a.n ?? countOf(a.it)) - (held.counts.get(k) ?? 0) + (book?.on?.[k] ?? 0) - (book?.sk?.[k] ?? 0);
           if (need > 0 && (await askHome(this.env, a.from, { t: 'give', key: k, n: need }))?.ok) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + need } });
-        } else if (typeof a.it.uid === 'string' && PIECE_UID_RE.test(a.it.uid) && !held.by.has(a.it.uid)) {
+        } else if (typeof a.it.uid === 'string' && PIECE_UID_RE.test(a.it.uid) && (!held.by.has(a.it.uid) || (book?.gv ?? []).includes(a.it.uid))) {
+          // a piece this character gave away since its last save may come back from the one who has it now
           if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it) }))?.ok) granted.add(a.it.uid);
         }
       }

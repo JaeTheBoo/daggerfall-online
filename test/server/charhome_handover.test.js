@@ -97,3 +97,18 @@ test('home spends: gold a page pays out comes off the home\'s count at once, in 
   home._debit(home.held);
   assert.equal(JSON.parse(home.held.save).goldPieces, 0);
 });
+
+test('home handover: a piece given away comes straight back when the one who has it puts it down again', async () => {
+  const { A, B, his } = await two();
+  await A.send({ t: 'pack', q: 1, of: [{ uid: his.uid }] });
+  await B.send({ t: 'pack', q: 1, as: [{ i: U(1), k: 'pile', from: A.a.character, it: his }] });
+  assert.deepEqual(B.ws.last('packed').rs, [{ i: U(1), uid: his.uid }]);
+  // she puts it down again before he has saved: his home, whose save still holds it, asks hers all the same
+  await B.send({ t: 'pack', q: 2, of: [{ uid: his.uid }] });
+  await A.send({ t: 'pack', q: 2, as: [{ i: U(2), k: 'pile', from: B.a.character, it: his }] });
+  assert.deepEqual(A.ws.last('packed').rs, [{ i: U(2), uid: his.uid }]);
+  const kept = await A.checkpoint({ ...A.kept(), items: [his, arrows(40)] });
+  assert.deepEqual(kept.items.map((it) => it.uid ?? it.stackCount), [his.uid, 40], 'his again at the save');
+  const hers = await B.checkpoint({ ...B.kept(), items: [his] }, B.home.held.owned.tn);
+  assert.equal(hers.items.length, 0, 'and hers no more');
+});
