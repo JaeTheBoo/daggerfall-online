@@ -201,7 +201,7 @@ export const DRESS_LAW = Object.freeze({
   beside: 1.5,
 });
 /** A door's front kept clear, [across, out] metres from its face. */
-export const DOOR_FRONT = Object.freeze([2.8, 3.2]);
+export const DOOR_FRONT = /** @type {[number, number]} */ (/** @type {unknown} */ (Object.freeze([2.8, 3.2])));
 const FACE_GAP = 0.25,
   BUILDING_PAD = 0.15,
   DECK_OUT = 1.2,
@@ -625,7 +625,7 @@ function obstaclesOf(town, placed, local) {
       );
     } else if (shape.kind === 'well') add(townRectOf(centre, [0, 1], [2.6, 2.6], 0.8), 'well');
     else if (shape.kind === 'stall')
-      add(townRectOf(plus(centre, times(dir, -STALL_BACK)), dir, STALL_FOOT, 0.6), 'stall');
+      add(townRectOf(plus(centre, times(dir, -STALL_BACK)), dir, [STALL_FOOT[0], STALL_FOOT[1]], 0.6), 'stall');
   }
   town.buildings.forEach((b, i) => {
     const centre = local(b.at.x, b.at.y),

@@ -216,7 +216,7 @@ function box(builder, tex, x0, y0, z0, x1, y1, z1, topTex = tex) {
 /** A box about the y axis, `half` either way across and along, from y0 to y1. */
 const block = (builder, tex, half, y0, y1, topTex = tex) => box(builder, tex, -half, y0, -half, half, y1, half, topTex);
 /** The uv of a crop's four corners, bottom left first. */
-const cropUv = ([left, top, right, bottom]) => [
+const cropUv = (/** @type {number[]} */ [left, top, right, bottom]) => [
   [left, -bottom],
   [right, -bottom],
   [right, -top],
@@ -1188,7 +1188,7 @@ function dugout(builder, low) {
     [1.6, 0.04, 0.12],
   ];
   const rim = 0.5,
-    section = ([x, half, deep]) => [
+    section = (/** @type {number[]} */ [x, half, deep]) => [
       [x, rim, -half],
       [x, rim - deep * 0.65, -half * 0.8],
       [x, rim - deep, 0],
@@ -1340,11 +1340,11 @@ function goldBanner(builder, low) {
 function topiary(builder, low) {
   frustum(builder, MARBLE, [0, low, 0], 0.6 - low, 0.38, 0.48, 8, SOIL);
   tube(builder, PAINT.bark, [0, 0.6, 0], [0, 1.9, 0], 0.04, 0.04, 6);
-  for (const [y, radius, tex] of [
+  for (const [y, radius, tex] of /** @type {Array<[number, number, number[]]>} */ ([
     [0.62, 0.42, PAINT.leaf],
     [1.32, 0.3, PAINT.greenDark],
     [1.82, 0.2, PAINT.leaf],
-  ])
+  ]))
     vessel(
       builder,
       [0, y, 0],
@@ -1684,7 +1684,7 @@ function ironLamp(builder, low) {
 const VARIANTS = Object.freeze({ waterJars: 2, shield: SHIELD_PAINT.length, heraldicBanner: 3, carpetLine: 4 });
 /** Every kind, in its codes' order: { key, size: [across, along] metres, tall, hung, variants, build }. */
 export const DRESS_KINDS = Object.freeze(
-  [
+  /** @type {Array<[string, [number, number], number, (builder: any, low: number, variant: number) => void, boolean?]>} */ ([
     ['obelisk', [2.4, 2.4], 6.9, obelisk],
     ['tiledFountain', [4.6, 4.6], 2.2, tiledFountain],
     ['awning', [2.8, 1.9], 2.65, awning],
@@ -1741,7 +1741,7 @@ export const DRESS_KINDS = Object.freeze(
     ['legionStandard', [0.8, 0.5], 3.85, legionStandard],
     ['amphorae', [1.4, 0.7], 1.21, amphorae],
     ['ironLamp', [0.5, 0.5], 3.22, ironLamp],
-  ].map(([key, size, tall, build, hung = false]) =>
+  ]).map(([key, size, tall, build, hung = false]) =>
     Object.freeze({ key, size, tall, hung, variants: VARIANTS[key] ?? 1, build }),
   ),
 );
