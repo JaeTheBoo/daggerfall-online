@@ -37,8 +37,8 @@ import materials  # noqa: E402
 import model  # noqa: E402
 import bows  # noqa: E402
 from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_crossbow, build_metal_bow,  # noqa: E402
-                  build_axe, build_sparks, build_staff, build_sword, crossbow_at,  # noqa: E402
-                  build_weapon)
+                  build_axe, build_sparks, build_staff, build_sword, crossbow_at, crossbow_fallen,  # noqa: E402
+                  crossbow_frame, bow_fallen, build_weapon)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
 import blunts3p  # noqa: E402
@@ -118,6 +118,9 @@ LOOKS_OF = {
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
          **playing.PLAY, **onehand.ONEHAND, **riding.RIDE}
+# the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
+BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
+ANIMS.update(BOW_REST)
 WEAPONS = ('axe', 'sword', 'bow', 'staff')
 # each bow type in each metal, a layer of its own drawn where the bow is (gear.py `build_metal_bow`): the bow a look
 # carries is the one in hand (forgeLayers.js)
@@ -177,7 +180,9 @@ def weapon_anims(weapon):
         return list(onehand.SHIELDED)
     if weapon == 'sword_l':
         return list(onehand.TWIN)
-    if weapon == 'bow' or weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:
+    if weapon in BOW_LAYERS or weapon in CROSSBOW_LAYERS:   # in hand at rest too, and let fall as any weapon is
+        return ['bow', *BOW_REST, 'death', 'fallen']
+    if weapon == 'bow':
         return ['bow']
     if weapon == 'spark':
         return ['spell']
@@ -187,7 +192,7 @@ def weapon_anims(weapon):
     return [a for a in ANIMS if a != 'bow' and a not in playing.PLAY and (a == 'spell' or a not in STAFF_ANIMS)
             and a != f"attack_{'sword' if held == 'axe' else 'axe'}"
             and (a not in onehand.ONEHAND or held == 'sword')   # one-handed, the sword alone
-            and a not in riding.RIDE]   # a rider's fists are on the reins
+            and a not in riding.RIDE and a not in BOW_REST]   # a rider's fists are on the reins; at rest, the bow's
 
 
 def anim_of(rec_anim, weapon):
@@ -250,15 +255,17 @@ def pose(anim, key, view, per, weapon=None):
     attack is the sword's, and the sword's reach keeps a carried point off the floor whichever weapon is carried. A
     staff's layer (`weapon`) is held as a staff in the forge's own animations, head up and standing on its foot."""
     fits, keys = per[anim]
-    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own
-    name = anim if anim in playing.PLAY else anim.split('_')[0]
+    # the classic record's animation: 'attack' for 'attack_axe', 'walk' for 'walk_staff'; a playing is its own, and
+    # the bow at rest is posed by its own (poses.py `AT_REST`) on the fit of the one it rests in
+    name = anim if anim in playing.PLAY or anim in BOW_REST else anim.split('_')[0]
     poses.FIT.clear()
     poses.FIT.update(fits)
     poses.KEYS.clear()
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
-    order = keys.get((name, view))
-    fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], anim) not in KEYED
+    base = poses.AT_REST.get(name, name)
+    order = keys.get((base, view))
+    fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], base) not in KEYED
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
 
 
@@ -646,10 +653,14 @@ def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
     p, gear = pose(anim, frame, view, per, layer.weapon)
-    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place
+    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place; at rest, by its stock
         W = p.world()
-        gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow')} | {
-            'axe': crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation)}
+        held = (crossbow_frame(*gear['xbow']) if 'xbow' in gear else crossbow_fallen(gear['axe']) if 'axe' in gear
+                else crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation))
+        gear = {k: v for k, v in gear.items() if k not in ('bow', 'nock', 'draw', 'arrow', 'xbow')} | {'axe': held}
+    elif layer.extras and 'axe' in gear:   # a bow let fall as any weapon is, its grip at the fist
+        lying = anim == 'fallen' or frame >= poses.DEATH_DROP
+        gear = {k: v for k, v in gear.items() if k != 'axe'} | {'bow': bow_fallen(gear['axe'], lying)}
     for ob in layer.obs:
         ob.hide_render = False
     if isinstance(layer.fighter, Dressed):   # a frame poses the layer's own skins and the body under them alone
@@ -856,7 +867,7 @@ def main():
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
-                    'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(),
+                    'crimson', *playing.materials(), *beastfolk.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':

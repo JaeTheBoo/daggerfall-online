@@ -272,14 +272,17 @@ def _daedric(top, rt):
     return out
 
 
+# Daggerfall's mage's staff head (TEXTURE.486's walk), in the pole's girth under it: an iron collar, a neck flaring
+# over the pole's top, an onion's dome about 11 girths across and a short spike. Each (height over the pole's top,
+# radius)
+KNOB = ((-7.6, 1.97), (-5.7, 1.97), (-5.6, 1.6), (-0.4, 2.27), (0.0, 3.0), (1.9, 5.3), (3.4, 5.7), (5.3, 4.5),
+        (6.8, 2.27), (7.6, 0.68), (11.7, 0.06))
+
+
 def knob(top, rt):
-    """The head of Daggerfall's mage's staff (TEXTURE.486): a dark collar, a pale ball of the metal on it and a dark
-    spike on the ball. The collar and spike are 'cord', the ball 'metal'."""
-    collar = _ring_tube([top - 0.012, top + 0.002, top + 0.01], [rt * 1.1, rt * 1.7, rt * 1.35], SIDES)
-    r = rt * 4.0
-    mid = top + 0.006 + r * 0.95
-    spike_ = _ring_tube([mid + r * 0.7, mid + r * 1.05, mid + r + 0.028], [rt * 1.2, rt * 0.9, 0.0008], 8, facet=True)
-    return [(*collar, 'cord'), (*bows.ball(np.array([0.0, 0.0, mid]), r, n=18), 'metal'), (*spike_, 'cord')]
+    """The head of Daggerfall's mage's staff (`KNOB`), all of the metal, so it is graded as a metal staff's is."""
+    z, r = np.array(KNOB).T
+    return [(*_ring_tube(top + z * rt, r * rt, SIDES, cap=True), 'metal')]
 
 
 def shoe(r0, length):

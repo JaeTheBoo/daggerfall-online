@@ -11,7 +11,11 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import {
   FORGE_BOWS_ARCHIVE, FORGE_BOWS_LAST, FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye, forgeBowLayerOf, isForgeBowArchive,
 } from '../../../src/systems/studioArt/forgeBows.js';
-import { forgeLookEntries, layerPath, layersOf, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { forgeLookEntries, forgeLayerFile, heldLayerOf, layerPath, layersOf, AT_REST, LAYER_DIR } from '../../../src/systems/studioArt/forgeLayers.js';
+import { dressedLook } from '../../../src/systems/studioArt/forgeDressed.js';
+import { recordAnims } from '../../../tools/forgeCanvas.mjs';
+import { createCrossbow } from '../../../src/systems/crossbow.js';
+import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { wieldForgedWeapon } from '../../../src/characters/enemy/foeWeapon.js';
 import { WEAPONS, WEAPON_MATERIALS } from '../../../src/characters/weapons.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
@@ -123,4 +127,38 @@ test('FB6: both scenes wrap a foe\'s billboard so, and draw its frames from the 
     assert.match(src, /wieldForgedWeapon\(setupFoeLook\(renderer\.createBillboardBatch\(archive, 0,[^\n]*, entity, getTexture\)/, file);
     assert.match(src, /renderer\.textures\.has\(`\$\{f\.batch\.archive\}_\$\{rkey\}`\)\) uploadRecordFrame\(f\.batch\.archive,/, file);
   }
+});
+
+/** An index of the test's own: the man in each animation a bow is carried in at rest, its twin and the class's. */
+const REST = Object.values(AT_REST).filter((anim, at, all) => all.indexOf(anim) === at);
+const restIndex = (/** @type {string[]} */ bowAnims) => {
+  const anims = ['walk', 'idle', 'hurt', 'bow', 'attack_sword', 'death', 'parry', ...REST];
+  return {
+    bodies: { male: { anims: Object.fromEntries(anims.map((a) => [a, { frames: 1, cell: [4, 3], root: [2, 2] }])),
+      layers: { body: anims, sword: ['walk', 'idle', 'hurt', 'attack_sword', 'death', 'parry'], bow_long_ebony: bowAnims,
+        crossbow_steel: bowAnims, quiver: ['walk', 'idle', 'bow', 'walk_bow', 'idle_bow'], sheath_bow_long_ebony: ['walk', 'idle'] } } },
+    looks: { 482: { body: 'male', gear: [], weapon: 'sword', own: [{ anim: 'death', view: 0, frames: 1 }, { anim: 'parry', view: 0, frames: 1 }],
+      records: ['walk', 'idle', 'hurt', 'attack_sword', 'bow'].map((anim) => ({ anim, view: 0, frames: 1, canvas: [3, 3], place: [1, 2] })) } },
+  };
+};
+
+test('FB7: a bow or a crossbow in hand is held at rest in the left fist: walk, idle, hurt and the own moves play their twins where the body draws it so, it falls with the body, the class weapon keeps its swing and the bow sheathed is not worn', () => {
+  const index = restIndex(['bow', 'death', 'fallen', ...REST]);
+  for (const right of [bow(130, 'Ebony'), createCrossbow({ material: 1 })]) {
+    const held = right.templateIndex === 130 ? 'bow_long_ebony' : 'crossbow_steel';
+    const look = dressedLook(482, Object.assign([], { [EQUIP_SLOTS.RightHand]: right }), { looks: index });
+    assert.equal(look.bow, held);
+    assert.deepEqual(look.records.map((/** @type {any} */ rec) => rec.anim), ['walk_bow', 'idle_bow', 'hurt_bow', 'attack_sword', 'bow']);
+    assert.deepEqual(look.own.map((/** @type {any} */ rec) => rec.anim), ['death', 'parry_bow']);
+    assert.ok(!look.gear.some((/** @type {string} */ layer) => layer.startsWith('sheath_bow_')), 'no bow sheathed while one is in hand');
+    for (const anim of [...REST, 'death', 'bow']) assert.equal(heldLayerOf(look, anim, index), held, anim);
+    assert.equal(heldLayerOf(look, 'attack_sword', index), 'sword', 'the class weapon\'s swing');
+    assert.deepEqual(layersOf(look, 'walk_bow', index), ['body', ...(held.startsWith('bow') ? ['quiver'] : []), held], 'the quiver stays');
+    assert.deepEqual(layersOf(look, 'hurt_bow', index), ['body', held]);
+  }
+  const unrest = dressedLook(482, Object.assign([], { [EQUIP_SLOTS.RightHand]: bow(130, 'Ebony') }), { looks: restIndex(['bow']) });
+  assert.deepEqual(unrest.records.map((/** @type {any} */ rec) => rec.anim), ['walk', 'idle', 'hurt', 'attack_sword', 'bow'], 'a body with no bow at rest carries the class weapon as before');
+  assert.equal(heldLayerOf({ ...index.looks[482], bow: 'bow_long_ebony' }, 'walk', index), 'sword', 'a class look keeps Daggerfall\'s sword between shots');
+  assert.equal(forgeLayerFile('forge/layers/male/body_walk_bow.png', index)?.anim, 'walk_bow', 'a twin\'s strip, not the bow\'s');
+  assert.deepEqual(recordAnims({ weapon: 'sword' }, { anim: 'walk' }), ['walk', 'walk_bow'], 'a record\'s canvas holds its twin at rest');
 });

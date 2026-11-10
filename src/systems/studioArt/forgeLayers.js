@@ -29,7 +29,8 @@ export function forgeLayerFile(path, looks = LOOKS) {
   const body = match && looks?.bodies?.[match[1]];
   if (!body) return null;
   const [, who, name, depth] = match;
-  const anim = Object.keys(body.anims ?? {}).find((a) => name.endsWith(`_${a}`));
+  // the longest animation the name ends in: `body_walk_bow` is the body in the walk at rest, not `body_walk` in the bow's
+  const anim = Object.keys(body.anims ?? {}).filter((a) => name.endsWith(`_${a}`)).sort((a, b) => b.length - a.length)[0];
   const layer = anim && name.slice(0, -anim.length - 1);
   if (!layer || !body.layers?.[layer]?.includes(anim)) return null;
   return { path, body: who, layer, anim, depth: !!depth, key: `forge-layer:${who}/${layer}_${anim}${depth ?? ''}` };
@@ -88,15 +89,23 @@ export function mountedAnims(body, looks = LOOKS) {
   return Object.fromEntries((own?.layers?.[HORSE_LAYER] ?? []).map((a) => [a, own.anims[a].frames]));
 }
 
-/** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames, else its
- *  staff or its weapon. */
+/** The bow at rest (layers.py BOW_REST): each animation a carried weapon shows in, and its twin a look with a bow or a
+ *  crossbow in hand plays instead - the bow in the left fist, the right hand empty (forgeDressed.js dressedLook). */
+export const AT_REST = Object.freeze({ walk: 'walk_bow', idle: 'idle_bow', hurt: 'hurt_bow', walk_staff: 'walk_bow',
+  idle_staff: 'idle_bow', hurt_staff: 'hurt_bow', parry: 'parry_bow', warcry: 'warcry_bow', breathe: 'breathe_bow' });
+/** Where a look's own bow is in hand outside the bow's frames: at rest, and let fall as any weapon is. */
+const BOW_HELD = new Set([...Object.values(AT_REST), 'death', 'fallen']);
+
+/** The layer a look holds in its hand in `anim`: the instrument in its playing, the bow in the bow's frames (a look's
+ *  own bow at rest and in its fall too, where the body draws it there), else its staff or its weapon. */
 export function heldLayerOf(look, anim, looks = LOOKS) {
   const instrument = playingLayerOf(anim);
   if (instrument) return instrument;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const bow = look.bow && drawn[look.bow]?.includes('bow') ? look.bow : 'bow';
-  const held = look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
-  return anim === 'bow' ? bow : held;
+  if (anim === 'bow') return bow;
+  if (look.bow && BOW_HELD.has(anim) && drawn[look.bow]?.includes(anim)) return look.bow;
+  return look.staff && drawn[look.staff]?.includes(anim) ? look.staff : look.weapon;
 }
 
 /** A layer's cell and root in `anim`: its own where the index gives it one (a beast's body, drawn past the bare

@@ -11,7 +11,7 @@ import { wornLook, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
 import { forgeBowLayerOf, forgeBowDye } from './forgeBows.js';
 import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, LAYER_DIR } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, LAYER_DIR, AT_REST } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
@@ -44,8 +44,9 @@ export function heldWeaponLayer(item, drawn) {
 /**
  * The look of what a character wears and holds, on class archive `base`'s body and records: the armour and clothes
  * (wornLook, the weapon in hand drawn out of its sheath), each dyed as its piece is; the right hand's bow, crossbow,
- * staff or blade. A blade in an archive whose class swings an axe is swung as the sword swings, in the axe's records
- * (their canvases hold the swing). `race` the forge's race (forgeRaces.js). Null for an archive with no class look.
+ * staff or blade. A bow or a crossbow is held at rest in the left fist where the body draws it so: its records and own
+ * moves play their twins (AT_REST). A blade where the class swings an axe is swung as the sword swings, in the axe's
+ * records. `race` the forge's race (forgeRaces.js). Null for an archive with no class look.
  * @param {number} base @param {any} slots an equip table's slots @param {{ race?: string | null, looks?: any }} [o]
  */
 export function dressedLook(base, slots, { race = null, looks = LOOKS } = {}) {
@@ -62,6 +63,12 @@ export function dressedLook(base, slots, { race = null, looks = LOOKS } = {}) {
     out.bow = bow;
     const dye = forgeBowDye(bow) ?? forgeCrossbowDye();
     if (dye != null) out.dyes[bow] = dye;
+    const rest = (/** @type {any} */ rec) => {
+      const twin = AT_REST[/** @type {keyof typeof AT_REST} */ (rec.anim)];
+      return twin && drawn[bow].includes(twin) ? { ...rec, anim: twin } : rec;
+    };
+    out.records = look.records.map(rest);
+    out.own = look.own.map(rest);
     return out;
   }
   if (look.weapon === 'staff') {

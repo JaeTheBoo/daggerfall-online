@@ -54,7 +54,7 @@ test('FD2: a dressed look wears each piece in its own metal and holds its own we
   assert.deepEqual(archer.records.map((rec) => [rec.canvas, rec.place]), LOOKS.looks[482].records.map((rec) => [rec.canvas, rec.place]), 'in the archer\'s own canvases');
   const bowman = dressedLook(482, slotsOf({ [EQUIP_SLOTS.RightHand]: { templateIndex: 130, material: 7 } }));
   assert.equal(bowman.bow, 'bow_long_ebony');
-  assert.equal(bowman.weapon, LOOKS.looks[482].weapon, 'the class weapon in the hand between shots');
+  assert.equal(bowman.weapon, LOOKS.looks[482].weapon, 'the class weapon kept for its swing');
   assert.equal(dressedLook(210, []), null, 'no class look');
 });
 
