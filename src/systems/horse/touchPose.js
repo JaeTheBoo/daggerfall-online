@@ -1,0 +1,90 @@
+// @ts-check
+// A touch's pose on the 3D horse (horseTouch.js's moment): its neck and head turned toward the player and lowered to the
+// hand, its ears forward, and while it eats its jaw chewing, eased in and out over the moment. Each is a bone turn about
+// an axis of the bake's frame (+X the horse's right, +Y ahead, +Z up), at the bone's joint (world/horseModel.js
+// writeHorsePalette's `turns`). The ears and the jaw turn about the head's own side, as the head has turned.
+
+/** The head's turn toward the player: at most this many degrees, shared down the neck. */
+export const TOUCH_TURN = Object.freeze({
+  most: 55,
+  share: Object.freeze({ NeckBase: 0.3, NeckUpper: 0.35, Head: 0.35 }),
+});
+/** Each moment's lowering, degrees about the side (down negative): a pet a nod, a feed the muzzle to the palm. */
+const FEED_LOWER = Object.freeze({ NeckBase: -14, NeckUpper: -6, Head: -10 });
+export const TOUCH_LOWER = Object.freeze({
+  pet: Object.freeze({ NeckBase: -6, Head: -8 }),
+  apple: FEED_LOWER,
+  oats: FEED_LOWER,
+});
+/** The ears pricked forward, degrees. */
+export const EARS_FORWARD = -15;
+/** The chewing: from this second of a feed, this many chews a second, the jaw open between these degrees. */
+export const CHEW = Object.freeze({ from: 0.9, hz: 2.2, open: Object.freeze([3, 8]) });
+/** Seconds the pose eases in at a moment's start and out at its end. */
+const EASE = 0.45;
+
+const DEG = Math.PI / 180;
+/** A rotation of `deg` about unit `axis`, rows of three (right-handed). */
+function rotation(axis, deg) {
+  const [x, y, z] = axis;
+  const c = Math.cos(deg * DEG),
+    s = Math.sin(deg * DEG),
+    k = 1 - c;
+  return [
+    c + x * x * k,
+    x * y * k - z * s,
+    x * z * k + y * s,
+    y * x * k + z * s,
+    c + y * y * k,
+    y * z * k - x * s,
+    z * x * k - y * s,
+    z * y * k + x * s,
+    c + z * z * k,
+  ];
+}
+/** A o B, rows of three. */
+function times(A, B) {
+  const out = new Array(9);
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++) out[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+  return out;
+}
+
+/** The player's bearing from a horse, radians, positive to its right: its `feet`, `forward` (x, z) and the `eye`. */
+export function bearingTo(feet, forward, eye) {
+  if (!feet || !forward || !eye) return 0;
+  const dx = eye[0] - feet[0],
+    dz = eye[2] - feet[2];
+  const ahead = dx * forward[0] + dz * forward[2],
+    right = dx * forward[2] - dz * forward[0];
+  return Math.atan2(right, ahead);
+}
+
+/**
+ * The bone turns for `moment` (horseTouch.js touchMoment's `{ kind, t, length }`) with the player at `bearing`: a Map
+ * from bone name to its rotation, or null with no moment.
+ */
+export function touchTurns(moment, bearing = 0) {
+  if (!moment || !TOUCH_LOWER[moment.kind]) return null;
+  const { t, length } = moment;
+  const e = Math.max(0, Math.min(1, t / EASE, (length - t) / EASE));
+  const ease = e * e * (3 - 2 * e);
+  const toward = Math.max(-TOUCH_TURN.most, Math.min(TOUCH_TURN.most, bearing / DEG));
+  const lower = TOUCH_LOWER[moment.kind];
+  const turns = new Map();
+  let headTurn = 0;
+  for (const [bone, share] of Object.entries(TOUCH_TURN.share)) {
+    const z = -toward * share * ease;
+    headTurn += z;
+    turns.set(bone, times(rotation([0, 0, 1], z), rotation([1, 0, 0], (lower[bone] ?? 0) * ease)));
+  }
+  const side = rotation([0, 0, 1], headTurn);
+  const across = [side[0], side[3], side[6]]; // the head's own side, turned with it
+  turns.set('Ear.L', rotation(across, EARS_FORWARD * ease));
+  turns.set('Ear.R', rotation(across, EARS_FORWARD * ease));
+  if (moment.kind !== 'pet' && t >= CHEW.from) {
+    const beat = 0.5 - 0.5 * Math.cos(2 * Math.PI * CHEW.hz * (t - CHEW.from));
+    turns.set('Jaw', rotation(across, -(CHEW.open[0] + (CHEW.open[1] - CHEW.open[0]) * beat) * ease));
+  }
+  return turns;
+}

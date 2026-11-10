@@ -106,7 +106,8 @@ import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // COATS1: the horses' looks, dyed as they upload
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
 import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';
-import { horseTouchRows, isTouchRow, touchHorse } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse   // the bench's forged view: my team told, and stood down under it
+import { horseTouchRows, isTouchRow, touchHorse, touchMoment } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse
+import { touchTurns, bearingTo } from '../systems/horse/touchPose.js';   // and the 3D horse's head to the hand   // the bench's forged view: my team told, and stood down under it
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // PERF-TEAMS: the host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 
@@ -752,6 +753,7 @@ export function createHorseCartPool({
       e.at = [h.position[0], h.position[1], h.position[2]];
       const yaw = Math.atan2(h.forward[0], h.forward[2]);
       rig.step(e.horse, { feet: h.position, yaw, speed: e.speed, dt, look: lookOfOwner(owner, h.position), pose: false });
+      e.horse.turns = owner === '' && i === 1 ? touchTurns(touchMoment(), bearingTo(h.position, h.forward, _eye)) : null;   // my horse touched: its head to my hand
       if (g !== 1) rig.place(e.horse, h.position, yaw, g);
       e.out = poseWhereSeen(rig, e.horse, h.position, cam, _eye, _frameNo, e.phase, e.out);   // HORSE-VIEW: posed in the last pass's view, on its cadence - and as it comes into it (HORSE-VIEW II's audit)
       e.frame = _frameNo; e.conceal = owner ? conceal : null;

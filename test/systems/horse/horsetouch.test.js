@@ -6,6 +6,7 @@
 //   - the rows and the press: a pet always, the feeds with care on; a press runs the act, says its line, and a landed
 //     one starts the moment, which runs its length
 //   - the moment's sounds: each cue once as the moment passes it; the port's sounds off, a pet's low neigh alone
+//   - the 3D horse: its head turned toward the player and lowered to the hand, the jaw chewing a feed, eased in and out
 //   - the pool: the rows after the mod's own over my horse, and a press at the mod's reach
 import '../../modsOff.js';
 import { test } from 'node:test';
@@ -23,6 +24,8 @@ import {
 import { createTouchView, TOUCH_CUES } from '../../../src/systems/horse/touchView.js';
 import { HORSE_SFX } from '../../../src/systems/horse/horseVoice.js';
 import { SOUND } from '../../../src/systems/soundClips.js';
+import { touchTurns, bearingTo, TOUCH_TURN } from '../../../src/systems/horse/touchPose.js';
+import { horseGait, horsePaletteShape, horsePoseScratch, writeHorsePalette } from '../../../src/world/horseModel.js';
 
 const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const horse = (seed, extra = {}) => ({ group: 'Transportation', templateIndex: 94, horseSeed: seed, ...extra });
@@ -152,4 +155,40 @@ test('TOUCH THE POOL: the rows after the mod\'s own over my horse, and a pressed
   assert.ok(pool.indexOf('isTouchRow(mode)') < pool.indexOf('if (key === KEY_HORSE) return runtime.handleStationaryHorseActivation'), 'before the mod\'s handler');
   assert.match(rd('src/systems/upkeep/upkeepRuntime.js'), /setHorseTouch\(\{ act: upkeep\.act, reach, care: horseCare \}\);/);
   assert.match(rd('src/player/mountRig.js'), /touch\.step\(dt, \{ audio, soundsOn, volume: horseVolume \}\);/);
+});
+
+test('TOUCH THE 3D HORSE: the bearing from a horse is positive to its right; on the Courser\'s bake a touch turns the head toward the player (right or left, mirrored, held to TOUCH_TURN.most) and a feed lowers it to the hand with the jaw working; the pose eases in from nothing and is gone with no moment; the pool turns my first horse alone (mutants: the turn\'s sign, the lowering, the ease, every horse turned)', () => {
+  assert.ok(Math.abs(bearingTo([0, 0, 0], [0, 0, 1], [1, 1.6, 1]) - Math.PI / 4) < 1e-12, 'to the right of a horse facing +z');
+  assert.ok(bearingTo([0, 0, 0], [0, 0, 1], [-1, 1.6, 0]) < 0, 'to its left');
+  const bake = JSON.parse(rd('src/assets/horse/courser.json'));
+  const shape = horsePaletteShape(bake);
+  const pal = new Float32Array(shape.width * shape.height * 4);
+  const idx = (n) => bake.bones.findIndex((b) => b.name === n);
+  const at = (turns, bone = 'Head') => {
+    const sc = horsePoseScratch(bake);
+    writeHorsePalette(bake, horseGait(), pal, sc, turns && new Map([...turns].map(([n, R]) => [idx(n), R])));
+    const b = idx(bone);
+    return [sc.world[b * 12 + 3], sc.world[b * 12 + 7], sc.world[b * 12 + 11]];
+  };
+  const rest = at(null);
+  const right = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, Math.PI / 3));
+  const left = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, -Math.PI / 3));
+  assert.ok(right[0] > rest[0] + 0.15 && Math.abs(right[0] + left[0]) < 1e-9, `toward the player, mirrored: ${right[0]} ${left[0]}`);
+  const far = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, Math.PI * 0.9));
+  const most = at(touchTurns({ kind: 'pet', t: 1.2, length: 2.4 }, (TOUCH_TURN.most * Math.PI) / 180));
+  assert.ok(far.every((v, k) => Math.abs(v - most[k]) < 1e-9), 'held to the most');
+  const fed = at(touchTurns({ kind: 'apple', t: 1.6, length: 3.2 }, 0));
+  assert.ok(fed[2] < rest[2] - 0.1, `a feed lowers the head: ${rest[2]} -> ${fed[2]}`);
+  const jaw = (t) => {   // the jaw turns about its own joint: its axes move, not its joint
+    const sc = horsePoseScratch(bake);
+    const turns = touchTurns({ kind: 'apple', t, length: 3.2 }, 0);
+    writeHorsePalette(bake, horseGait(), pal, sc, new Map([...turns].map(([n, R]) => [idx(n), R])));
+    const b = idx('Jaw');
+    return [0, 1, 2, 4, 5, 6, 8, 9, 10].map((k) => +sc.world[b * 12 + k].toFixed(4));
+  };
+  assert.notDeepEqual(jaw(1.0), jaw(1.2), 'the jaw works');
+  assert.deepEqual(at(touchTurns({ kind: 'pet', t: 0, length: 2.4 }, 1)).map((v) => +v.toFixed(9)), rest.map((v) => +v.toFixed(9)), 'eased in from nothing');
+  assert.equal(touchTurns(null, 1), null);
+  assert.match(rd('src/scenes/horseCartPool.js'), /e\.horse\.turns = owner === '' && i === 1 \? touchTurns\(touchMoment\(\), bearingTo\(h\.position, h\.forward, _eye\)\) : null;/);
+  assert.match(rd('src/world/horseRig.js'), /writeHorsePalette\(bake, h\.gait, h\.pal, h\.scratch, turnsOf\(h\)\);/);
 });

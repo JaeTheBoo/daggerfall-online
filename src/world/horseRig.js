@@ -325,8 +325,11 @@ export function createHorseRig({
   }
 
   /** HORSE-VIEW: a horse's pose written and sent where its gait's clock stands - the palette, its upload. */
+  /** A horse's bone turns by name (`h.turns`, systems/horse/touchPose.js) as the palette takes them, by index. */
+  const turnsOf = (h) =>
+    h.turns ? new Map([...h.turns].map(([name, R]) => [bake.bones.findIndex((x) => x.name === name), R])) : null;
   function poseNow(h) {
-    writeHorsePalette(bake, h.gait, h.pal, h.scratch);
+    writeHorsePalette(bake, h.gait, h.pal, h.scratch, turnsOf(h));
     renderer.updateSkinPalette(h.mesh, h.pal);
     h.posed = true;
     h.stale = false;

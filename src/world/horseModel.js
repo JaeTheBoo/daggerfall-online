@@ -194,9 +194,11 @@ function rowsOf(m) {
 /**
  * THE POSE: gait state `g`'s bones written into `pal` as the GPU skin's palette (three texels an entry, rows
  * [a0 a1 a2 t0] [a3 a4 a5 t1] [a6 a7 a8 t2] - formats/morrowind/mwGpuSkin.js writeSkinPalette's layout). Fading, the two gaits'
- * locals blend (translations lerped, rotations nlerped) before they compose. Answers `pal`.
+ * locals blend (translations lerped, rotations nlerped) before they compose. `turns` (bone index -> a rotation, rows of
+ * three in the bake's frame) turns those bones about their own joints over the gait, their children with them (a touch's
+ * head and jaw, systems/horse/touchPose.js). Answers `pal`.
  */
-export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)) {
+export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake), turns = null) {
   const nb = bake.bones.length;
   const { t, q, t2, q2, world, inv } = scratch;
   gaitLocals(bake, g.gait, g.clock[g.gait], t, q);
@@ -245,6 +247,8 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
     const W = world.subarray(b * 12, b * 12 + 12);
     if (p < 0) W.set(L);
     else affine(world.subarray(p * 12, p * 12 + 12), L, W);
+    const turn = turns?.get(b);
+    if (turn) turnAt(W, turn);
     // the skin: the pose times the inverse bind, into entry 1 + b
     const e = 1 + b;
     const row = Math.floor(e / SKIN_PAL_ROW),
@@ -253,6 +257,19 @@ export function writeHorsePalette(bake, g, pal, scratch = horsePoseScratch(bake)
     affine(W, inv[b], pal, (row * width + col) * 4);
   }
   return pal;
+}
+
+/** A bone's world affine turned by `R` (rows of three, the bake's frame) about its own joint: its axes turned, the joint
+ *  where it stands. */
+function turnAt(W, R) {
+  for (let c = 0; c < 3; c++) {
+    const a = W[c],
+      b = W[4 + c],
+      d = W[8 + c];
+    W[c] = R[0] * a + R[1] * b + R[2] * d;
+    W[4 + c] = R[3] * a + R[4] * b + R[5] * d;
+    W[8 + c] = R[6] * a + R[7] * b + R[8] * d;
+  }
 }
 
 /** out = a o b, both affines as rows of four. */
