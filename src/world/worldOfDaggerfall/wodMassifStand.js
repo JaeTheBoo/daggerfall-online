@@ -116,6 +116,11 @@ function forget(key) {
   _models.delete(k.far);
 }
 
+/** The massifs kept, newest last: each instance's key, its model ids, its box (pixel-local) and its numbers - what a
+ *  probe or a test reads. */
+export const wodMassifsKept = () =>
+  [..._kept].map(([key, k]) => ({ key, near: k.near, far: k.far, box: k.massif.box.slice(), centre: k.massif.centre.slice(), lodM: k.massif.lodM, stats: k.massif.stats }));
+
 /** Test seam. */
 export function _resetWodMassifs() {
   _kept.clear();
