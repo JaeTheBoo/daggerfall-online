@@ -205,9 +205,9 @@ const SEAM = (() => {
 /** How far behind a texel of the bare body one beside it must lie for it to be a form's edge (metres), as an arm's in
  *  front of the torso; a layer's order never weighs across a seam within two texels of one. */
 export const FORM_EDGE = 0.035;
-/** How far a layer worn on the body lies over the bare body across a seam at the least (metres): the shoulder swells
- *  round a sleeveless garment's armhole past a shirt's order. */
-export const SEAM_REACH = 0.02;
+/** How far a layer worn on the body lies over the bare body across a seam at the least (metres), past a shirt's
+ *  order: the shoulder swells round an armhole, and sinks into the back under an arm drawn across the body. */
+export const SEAM_REACH = 0.03;
 
 /**
  * Whether two texels' orders weigh across a seam (`SEAM`): one the bare body's, one a layer's worn on the body, on
