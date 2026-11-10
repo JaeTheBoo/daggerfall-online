@@ -2505,6 +2505,7 @@
 /src/world/jungle/*
 !/src/world/jungle/*.js
 !/src/world/jungle/*.mjs
+!/src/world/jungle/trailsIn.js
 !/src/world/ketch/
 /src/world/ketch/*
 !/src/world/ketch/*.js
@@ -2543,6 +2544,7 @@
 !/src/world/peaks/*.mjs
 !/src/world/perlin.js
 !/src/world/pixelKeys.js
+!/src/world/placeDoors.js
 !/src/world/placeIds.js
 !/src/world/placedCardTable.js
 !/src/world/playerGps.js
