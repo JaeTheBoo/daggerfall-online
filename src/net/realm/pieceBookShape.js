@@ -15,6 +15,7 @@ export const OFFERED_MAX = 256;
 /** The most pieces a home remembers the price of, bought at a counter. */
 export const BOUGHT_MAX = 512;
 
+/** @typedef {{ bt?: [string, number][], bk?: Record<string, [number, number]> }} Bought what was bought at a counter */
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /**
@@ -25,7 +26,6 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
  *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought} PieceBook
  */
-/** @typedef {{ bt?: [string, number][], bk?: Record<string, [number, number]> }} Bought what was bought at a counter */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
     ? /** @type {[string, string][]} */ (
