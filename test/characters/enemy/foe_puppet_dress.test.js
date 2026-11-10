@@ -31,15 +31,16 @@ function pair(mt) {
 }
 const lookOf = (/** @type {number} */ mt, /** @type {any} */ dress) => {
   const base = ENEMY_BASICS[mt].maleTexture;
-  return dress && dressedLook(base, dress.slots, { race: forgeRaceOf(RACES[/** @type {keyof typeof RACES} */ (dress.race)]) });
+  return dress && dressedLook(base, dress.slots, { race: forgeRaceOf(RACES[/** @type {keyof typeof RACES} */ (dress.race)]), face: dress.faceIndex });
 };
 
-test('PD1: a copy\'s sprite is dressed off its owner\'s kit as its owner\'s own is - the same pieces, clothes and race - and the copy holds none of it', () => {
+test('PD1: a copy\'s sprite is dressed off its owner\'s kit as its owner\'s own is - the same pieces, clothes, race and face - and the copy holds none of it', () => {
   for (const mt of [144, 145, 141, 128]) {
     const { own, copy, record } = pair(mt);
     applyWireLook(copy, record);
     const mine = foeSpriteDress(own.entity, 'male'), theirs = foeSpriteDress(copy.entity, 'male', copy._mwWornWire);
     assert.equal(theirs?.race, mine?.race, `${mt}: the same race`);
+    assert.equal(theirs?.faceIndex, mine?.faceIndex, `${mt}: the same face, so the same hair`);
     const a = lookOf(mt, mine), b = lookOf(mt, theirs);
     assert.ok(a && b, `${mt}: a look`);
     assert.equal(dressedKey(b), dressedKey(a), `${mt}: the same look`);

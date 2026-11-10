@@ -918,6 +918,53 @@ layer has a cell of its own in each animation, the animation's grown round every
 `own_cells`, `forgeLooks.json` `cells`). A frame places each layer by its own root (`forgeLayers.js` `layerCellOf`). A
 look's canvas for the forge's own animations holds every layer it stacks (`lookCell`).
 
+### Hair
+
+Daggerfall draws a player's hair as part of the head. Each race and gender has ten faces (`FACE<gender><race>I0.CIF`),
+and the face picks the hair. The forge draws a few styles on each body (`tools/sprite-forge/hair.py`): his cropped, to
+the shoulders or tied back; hers long, short, in a braid or in two tails. Each style is a layer, `hair_<style>`, drawn
+in every animation the body plays. Each face's style and colour were read by eye off its picture
+(`src/systems/studioArt/forgeHair.js` `FACE_HAIR`). One Nord is bald, and the Argonian has no hair. Daggerfall's
+Khajiit faces show hair, so a Khajiit wears it over its own head, its ears standing through it.
+
+- **The cap.** The head's own surface above the hairline, pushed out and fuller at the crown (`STYLE` `cap`). It moves
+  with the head, and the nape with the neck.
+- **What hangs.** Loose hair (`Fall`) hangs from round the back of the head at its widest, from behind one temple to
+  the other, longer behind than beside the face. A tail (`Tail`) is a tube tied at its root: a ponytail, a braid, or
+  two tails behind the ears. Each is made again every frame. It falls down the world from the head as it stands, and
+  at each height lies clear of the body's reach, as a skirt does (`drape.py`). It never draws in faster than hair falls.
+- **Over armour.** Each style that hangs is drawn four ways (`VARIANTS`). `_plated` hangs clear of every armour set's
+  cuirass and pauldrons at once (`armour_envelope`), up to the jaw, as a garment's `_plated` drapes hang clear of
+  armour. A pauldron lifted over the head by its arm is left out. A look wears it with a cuirass, greaves, boots or
+  pauldrons (`wornLook`'s `plated`, `pauldrons`).
+- **Over a cloak.** `_cloaked` hangs a cloak's ease and thickness farther out (`CLOAK`) and straight down from the
+  shoulder blades, as the cloak does; `_plated_cloaked` does both. A look wears it with a cloak whose hood is down.
+  Hair is drawn over the cloak wherever it lies over the body, and past the body's outline within 3 cm, as a worn
+  weapon is (`order`, `under`).
+- **Its own part.** Hair's depth names a part of its own (`fit.py` `HAIR_PIECE`, `PART.hair`). So against the head,
+  the body and armour depth alone decides, and no armour's order reaches over it.
+- **Its motion.** Carried through the animation's keys, each hang trails the head's way a little (`LAG`, at most
+  5 cm) and blows back on a walk or a gallop (`WIND`). It hangs from the head, never near the horse, so it is drawn
+  mounted too.
+- **Its colour.** Hair is rendered grey and graded so its light falls evenly on 16 steps (`GRADE`, `BAND`). As a frame
+  is composed, each step takes the race's hair colour at that share (`hairRampOf`), as a dye's grey takes its ramp. So
+  one strip a style serves every colour.
+- **The colours.** `tools/sprite-forge/haircolours.mjs` reads them off the faces. A face's hair is its texels in its
+  colour's runs of the palette, less the race's skin. A race's faces of one colour are pooled and taken at 16 even
+  shares (`forgeHairColours.json`); only those ramps are kept. A race whose faces never show a colour takes its
+  body's own, pooled over every race. Where the skin is drawn in the hair's own colours, the Dark Elf's grey skin
+  and white hair, the skin takes the hair's middle light. That ramp keeps its own darkest and brightest and takes the
+  other races' spread between (`filled`).
+- **Covered.** No hair is drawn under a helm or a hood that is up (`hairCovered`). Daggerfall's helmed women
+  (TEXTURE.487, 481) show no hair below the helm, so no style hangs below one. The class looks keep their gear: each
+  wears a helm or a hood.
+- **The look.** `dressedLook(base, slots, { race, face })` puts the face's hair on the look (`look.hair`), where
+  nothing covers it and the body draws its layer. The look's key holds the hair. A look is whole only where its hair
+  is drawn in every animation it plays.
+- **Whose face.** A foe's face is its seed's (`foeBodies.js` `foeSpriteDress`), so a peer's copy, dressed off its
+  owner's kit, wears the same hair. The player's race, gender and face are its entity's. A peer's ride the wire in
+  its look (`race`, `gender`, `faceIndex`) and stand on its stub (`peerStubEntity`).
+
 ## The forge's own animations
 
 Daggerfall's class archives hold a walk, an attack, a hurt, an idle and a bow. The forge plays five more from
@@ -1098,6 +1145,10 @@ cells the classic layers set. `--set beast` renders the Khajiit's and the Argoni
 render on a wider work frame (`layers.py` `WORK`, `stage.py` `resize`), with room for a body fallen its length, and
 the death and the fall with room under the ground (`BELOW`). Every run lists what it drew in `fitted/<body>.json`.
 
+`--set hair` renders the hair's seven styles, each that hangs four ways: 25 layers on the two bodies, in every
+animation unless `--anims` names some. Draw it after the bodies, and again after the body strips are drawn again.
+`ARENA2_PATH=... node tools/sprite-forge/haircolours.mjs` reads the hair's colours again.
+
 `ARENA2_PATH=... node tools/sprite-forge/rideReference.mjs /tmp/horse-ref.json TEXTURE.201:0`, then
 `python -I tools/sprite-forge/horsegrade.py --reference /tmp/horse-ref.json`, fits the horse's grade again.
 `--anims horseidle,horsewalk,horsegallop --layers body,face,hood,face_hooded,<the body's class gear>,horse` renders
@@ -1161,6 +1212,10 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   the Argonian's bodies
 - `test/systems/studioArt/forge_races.test.js` - the races' table, their names, the ramp, the face's tone, a look's
   race composed, and a beast's own body
+- `tools/sprite-forge/hair.py` - the hair's styles; `src/systems/studioArt/forgeHair.js` - each face's hair, the cover,
+  its colour; `forgeHairColours.json`, written by `tools/sprite-forge/haircolours.mjs`;
+  `test/systems/studioArt/forge_hair.test.js` - the faces' table, the colours, the choice, the cover, the stack, the
+  colour composed, the look's key and gate, a foe's face, and the strips drawn in every animation
 - `tools/sprite-forge/sheaths.py` - the weapons worn on the body; `forge_layers.test.js` FL13 - a worn weapon and a
   drape; `forge_wardrobe.test.js` FW8 - the right hand's weapon worn, each layer drawn on both bodies
 - `tools/sprite-forge/horse.py` - the Courser, posed from the game's bake, and its strands; `tools/sprite-forge/tack.py` -
@@ -1219,8 +1274,6 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   every frame.
 - The death lets the weapon fall from the right fist. With a bow at rest in the left, the bow is in the right fist
   for the first frames of the fall.
-- A player's or a peer's look by what they wear (`wornLook`) and their race (`forgeRaceOf`) is not drawn yet: their
-  sprite is still their class's archive. The layers, their order, dye and skins, and the look stand ready.
 - A worn sword or great sword is the class sword's hilt in every metal, and a worn axe the class axe. Each metal's
   held sword and axe are its own; its worn ones are not yet.
 - A robe lying flat on its back shows the legs from the front; a gown's train spreads wide when its hem meets the floor.

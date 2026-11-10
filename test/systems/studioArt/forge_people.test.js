@@ -305,10 +305,11 @@ test('PEOPLE7: another player on foot is a walker in their kit\'s dress once it 
   assert.deepEqual(await walked(quiet, peers), { her: LAYERED_ARCHIVE.female, him: LAYERED_ARCHIVE.male }, 'the default dressing in a process with no strips: as before');
 });
 
-test('PEOPLE7: a peer\'s person is their look\'s body, race and kit as equip slots, read once a look', () => {
-  const look = { gender: 'female', race: 'Khajiit', items: [{ templateIndex: 115, group: 'Weapons', material: 2, equipSlot: EQUIP_SLOTS.RightHand }] };
+test('PEOPLE7: a peer\'s person is their look\'s body, race, face and kit as equip slots, read once a look', () => {
+  const look = { gender: 'female', race: 'Khajiit', faceIndex: 4, items: [{ templateIndex: 115, group: 'Weapons', material: 2, equipSlot: EQUIP_SLOTS.RightHand }] };
   const person = peerPerson(look);
-  assert.deepEqual([person.gender, person.race, person.slots[EQUIP_SLOTS.RightHand].templateIndex], ['female', 'Khajiit', 115]);
+  assert.deepEqual([person.gender, person.race, person.face, person.slots[EQUIP_SLOTS.RightHand].templateIndex], ['female', 'Khajiit', 4, 115]);
+  assert.notEqual(personKey({ ...person, face: 5 }), personKey(person), 'another face, another look: its hair');
   assert.equal(peerPerson(look), person, 'once a look');
   assert.equal(person.kit, personKey(person));
   assert.equal(peerPerson(null), null);

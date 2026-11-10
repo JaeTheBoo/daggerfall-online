@@ -41,6 +41,7 @@ from gear import (BOW_KINDS, BOW_METAL_GRADE, CROSSBOW_METALS, build_bow, build_
                   crossbow_frame, bow_fallen, build_weapon)
 import poses  # noqa: E402
 import beastfolk  # noqa: E402
+import hair  # noqa: E402
 import blunts3p  # noqa: E402
 import daggers3p  # noqa: E402
 import playing  # noqa: E402
@@ -404,7 +405,8 @@ def class_names():
     its strips' and its index entry's, so no wardrobe layer may take one."""
     gear = {g for b in BODIES.values() for groups in b['gear'].values() for g in groups}
     return {'body', 'face', 'hood', 'face_hooded', 'spark', *WEAPONS, *BOW_LAYERS, *STAFF_LAYERS, *CROSSBOW_LAYERS,
-            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS} | gear
+            *HELD, *INSTRUMENT_LAYERS, *OFFHAND_LAYERS, *SHEATH_LAYERS, *beastfolk.LAYERS, *riding.LAYERS,
+            *hair.LAYERS} | gear
 
 
 def wardrobe_layers(body, classify, want=None):
@@ -706,7 +708,9 @@ def render(layer, anim, frame, view, per, tmp, names):
     part = fit.rasterize(px, py, depth, t, pc, stage.WORK_W, stage.WORK_H)   # the part of the body each pixel shows
     if forge.GRADE and not RAW['all']:
         work = forge.grade_frame(work, ids, names, view)
-    if layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it never quite grey
+    if layer.dye == 'hair':   # its grey on its steps, each a share of the hair's light the game colours
+        work = dyeable(work, ids, names, hair.materials_(), band=None if RAW['cloth'] else (hair.BAND, 0))
+    elif layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it not quite grey
         dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
         # a class graded in its set's own colours (armour.SET_GRADE `ramp`: elven gold, daedric black) is never laid
         # grey for the dye, however near grey it runs
@@ -726,6 +730,8 @@ def render(layer, anim, frame, view, per, tmp, names):
         near = hole & (dist <= (np.inf if layer.name in riding.LAYERS else 3))
         zs, part = np.where(near, zs[iy, ix], zs), np.where(near, part[iy, ix], part)
     part = np.where(on & np.isinf(zs), fit.WEAPON_PIECE, part)
+    if layer.dye == 'hair':   # a part of its own: no order weighs between it and the head or the armour it lies on
+        part = np.where(on, fit.HAIR_PIECE, part)
     zs = np.where(on & np.isinf(zs), DEPTH_BASE, zs)   # a string or an arrow the raster has not: drawn over all
     ys, xs = np.nonzero(on)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -733,10 +739,11 @@ def render(layer, anim, frame, view, per, tmp, names):
     return work[cut], np.where(on, zs, np.inf)[cut], int(x0), int(y0), part[cut].astype(np.uint8)
 
 
-def dyeable(work, ids, names, cls=('garb',), banded=True):
+def dyeable(work, ids, names, cls=('garb',), banded=True, band=None):
     """A garment's frame with its cloth (the `cls` materials, where unsaturated: 'garb', or an armour's 'metal' and
-    'mail') laid exactly grey on its band's nearest step (`banded`, else at its own brightness), and every other
-    texel nudged off grey: the game dyes grey and only grey (forgeLayers.js)."""
+    'mail') laid exactly grey on its band's nearest step (`banded`, else at its own brightness; `band` its own steps
+    and shadow, the hair's), and every other texel nudged off grey: the game dyes grey and only grey
+    (forgeLayers.js)."""
     out = work.copy()
     rgb = work[..., :3].astype(np.int16)
     on = work[..., 3] > 0
@@ -745,8 +752,8 @@ def dyeable(work, ids, names, cls=('garb',), banded=True):
     lum = np.round(rgb.mean(axis=2)).astype(np.uint8)
     out[cloth, 0] = out[cloth, 1] = out[cloth, 2] = lum[cloth]
     # a metal on the steel band, a garment's cloth on Daggerfall's clothing band, each with its shadow under the foot
-    band = ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
-            (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
+    band = band or ((armour.STEEL_BAND, armour.METAL_SHADOW) if 'metal' in cls else
+                    (clothes.CLOTH_BAND, clothes.CLOTH_SHADOW) if 'garb' in cls and banded else None)
     if band:
         from scipy import ndimage
         # a lone texel brighter (or darker) than all eight round it takes their nearest light: a rim's glint or a
@@ -845,15 +852,16 @@ def main():
     ap.add_argument('--anims', default='')
     ap.add_argument('--layers', default='')
     ap.add_argument('--samples', type=int, default=64)
-    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast'),
-                    help="the classic outfits' gear, the wardrobe's garments, the armour sets, or the beast races")
+    ap.add_argument('--set', default='classic', choices=('classic', 'wardrobe', 'armour', 'beast', 'hair'),
+                    help="the classic outfits' gear, the wardrobe's garments, the armour sets, the beast races or hair")
     ap.add_argument('--materials', default='', help='the armour sets (--set armour), all by default')
     ap.add_argument('--views', default='',
                     help='only these views (0 the front .. 4 the back); the others are kept from the strips as they stand')
     ap.add_argument('--raw', action='store_true',
                     help="every layer in its render's own light, ungraded, as skingrade.py measures the skin's grade")
     ap.add_argument('--ungraded', action='store_true',
-                    help="the wardrobe's cloth in its own light, as its grade (clothes.py CLOTH_GRADE) is measured")
+                    help="the wardrobe's cloth or the hair in its own light, as its grade (clothes.py "
+                         "CLOTH_GRADE, hair.py GRADE) is measured")
     args = ap.parse_args()
     RAW['all'] = args.raw
     spec, per = load_body(args.body)
@@ -867,7 +875,7 @@ def main():
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
     names = sorted({*probe.M, 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint', 'spark', 'staffwood',
-                    'crimson', *playing.materials(), *beastfolk.materials_(),
+                    'crimson', *playing.materials(), *beastfolk.materials_(), *hair.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
     for ob in bpy.data.objects:
         if ob.type == 'MESH':
@@ -889,6 +897,11 @@ def main():
     elif args.set == 'beast':
         layers = beastfolk.beast_layers(args.body, classify)
         forge.GRADE.update(beastfolk.grades(args.body))   # each hide onto its race's own colours
+    elif args.set == 'hair':
+        layers = hair.hair_layers(args.body, classify, want_layers)
+        RAW['cloth'] = args.ungraded
+        if not args.ungraded:
+            forge.GRADE[hair.MATERIAL] = hair.GRADE   # its light evenly on its steps
     else:
         layers = build_layers(args.body, classify, want_layers)
         forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # a worn weapon's sheath, as the armour's leather
@@ -910,7 +923,8 @@ def main():
                                                         *SHEATH_LAYERS, *riding.LAYERS, 'spark')
                                         or anim in weapon_anims(ly.name))
                 and (not want_layers or ly.name in want_layers)
-                and not (anim in riding.RIDE and ly.drapes)]   # what hangs is not yet hung clear of the horse
+                # what hangs is not yet hung clear of the horse; hair hangs from the head, clear of it
+                and not (anim in riding.RIDE and ly.drapes and not getattr(ly, 'rides', False))]
         views = {int(v) for v in args.views.split(',') if v} or set(range(5))
         works = {ly.name: [[set_graded(ly, anim, f, v, per, tmp, names) for f in range(ANIMS[anim])]
                            if v in views else kept_view(out, ly.name, anim, v, index['bodies'][args.body])
@@ -952,8 +966,9 @@ def main():
                 index.setdefault('cover', {})[name] = ly.cover
             if ly.under:   # and under a drape this far behind it (a worn weapon under a cloak)
                 index.setdefault('under', {})[name] = ly.under
-            if ly.dye:   # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp
-                for key in ('dye', 'metal') if ly.dye == 'metal' else ('dye',):
+            # its grey is cloth, which a look dyes; an armour's is metal, dyed on a metal's ramp; hair's, its own
+            if ly.dye:
+                for key in ('dye', 'metal') if ly.dye == 'metal' else () if ly.dye == 'hair' else ('dye',):
                     index.setdefault(key, [])
                     if name not in index[key]:
                         index[key].append(name)

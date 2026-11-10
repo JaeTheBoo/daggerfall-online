@@ -38,7 +38,7 @@ export function dressedFoeArchive(base, entity, worn) {
   const dress = body ? foeSpriteDress(entity, body, worn) : null;
   if (!dress) return null;
   const raceId = RACES[/** @type {keyof typeof RACES} */ (dress.race)];
-  const look = dressedLook(base, dress.slots, { race: forgeRaceOf(raceId) });
+  const look = dressedLook(base, dress.slots, { race: forgeRaceOf(raceId), face: dress.faceIndex });
   return look ? dressedArchive(look, { strips: studioForgeStrips(), register: addVendorTextures }) : null;
 }
 

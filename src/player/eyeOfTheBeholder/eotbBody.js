@@ -240,9 +240,9 @@ const norm2 = (v) => { const l = Math.hypot(v[0], v[2]); return l > 0 ? [v[0] / 
 
 const handWeapon = () => { try { return equipTableOf(playerEntity)?.[HOLSTER_HAND_SLOT] ?? null; } catch { return null; } };
 
-/** The player as the forge dresses them: their body, race and kit as drawn (a hidden cloak is not worn). */
+/** The player as the forge dresses them: their body, race, face and kit as drawn (a hidden cloak is not worn). */
 function playerPerson() {
-  try { return { gender: playerEntity?.gender, race: playerEntity?.race, slots: drawnEquipTable(playerEntity) }; } catch { return null; }
+  try { return { gender: playerEntity?.gender, race: playerEntity?.race, face: playerEntity?.faceIndex, slots: drawnEquipTable(playerEntity) }; } catch { return null; }
 }
 /** My own sprite's dressing: a look is composed whole by the texture door before it is drawn, and held while it is. */
 const ownDressing = (holder) => createDressing({ compose: (got) => preloadTextureArchive(got.archive), hold: (archives) => holdDressed(holder, archives) });

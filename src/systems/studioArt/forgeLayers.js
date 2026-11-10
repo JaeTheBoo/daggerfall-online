@@ -13,6 +13,7 @@ import { FORGE_BOW_LAYERS, forgeBowArchive, forgeBowDye } from './forgeBows.js';
 import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeStaffs.js';
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 import { raceSkinOf } from './forgeRaces.js';
+import { hairRampOf } from './forgeHair.js';
 import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
 import { forgePlayingArchive, playingAnim, playingLayerOf, lookPlays, PLAYING_VIEWS } from './forgePlaying.js';
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
@@ -74,13 +75,15 @@ export function forgeLayersListed(layers, looks = LOOKS) {
 export const HORSE_LAYER = 'horse';
 
 /** The layers a look stacks in `anim`: the bare body (a beast race's own, `body_<race>`, where the body draws it), its
- *  gear, its weapon (the bow in the bow's own frames: the look's `bow` where it names the one in hand and the body
- *  draws it, else the class's; a staff, the look's `staff` where it names one the body draws there, else the class's),
- *  and the horse under it in a mounted animation - those its body draws in that animation. */
+ *  hair (`look.hair`, forgeHair.js), its gear, its weapon (the bow in the bow's own frames: the look's `bow` where it
+ *  names the one in hand and the body draws it, else the class's; a staff, the look's `staff` where it names one the
+ *  body draws there, else the class's), and the horse under it in a mounted animation - those its body draws in that
+ *  animation. */
 export function layersOf(look, anim, looks = LOOKS) {
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
   const own = look.race && drawn[`body_${look.race}`]?.includes(anim) ? `body_${look.race}` : 'body';
-  return [own, ...look.gear, heldLayerOf(look, anim, looks), HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
+  const hair = look.hair?.layer ? [look.hair.layer] : [];
+  return [own, ...hair, ...look.gear, heldLayerOf(look, anim, looks), HORSE_LAYER].filter((n) => drawn[n]?.includes(anim));
 }
 
 /** The mounted animations a body draws: those it draws the horse in, each with its frames. @returns {Record<string, number>} */
@@ -155,9 +158,9 @@ const coverOf = (layer, looks = LOOKS) => Math.round((looks.cover?.[layer] ?? 0)
  *  weapon covers it seen from the side round to the back, or from ahead where it lies over the body. */
 const underOf = (layer, looks = LOOKS) => Math.round((looks.under?.[layer] ?? 0) * (looks.depth?.scale ?? 10000));
 
-/** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the feet, a
- *  weapon, what hangs free, the horse under a rider. Every other number is one of the body's own parts. */
-export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11 });
+/** The parts of the body a depth strip's blue names (the forge's fit.py `PIECE_OF`): none, the arms, the head, the
+ *  feet, a weapon, what hangs free, the horse under a rider, hair. Every other number is one of the body's own parts. */
+export const PART = Object.freeze({ none: 0, torso: 1, armL: 2, armR: 3, head: 6, footL: 7, footR: 8, weapon: 9, drape: 10, horse: 11, hair: 12 });
 const NO_HANG = new Set([PART.armL, PART.armR, PART.footL, PART.footR, PART.weapon]);
 
 /**
@@ -194,8 +197,8 @@ export const forgeLookAnims = (look) => [...new Set([...look.records, ...look.ow
  * One frame of a look composed: each layer's cell (a row a view, a column a keyed frame) on the record's canvas, its
  * root on the record's place, the nearest surface at each pixel, each layer drawn nearer by its order where it meets
  * another on one part (`ordersMeet`; on the torso, armour by its `cover`). A dyeable layer's grey is laid on its
- * dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps down (negative, up); the skin takes the
- * look's `race` (forgeRaces.js). Snapped to the palette as a forge picture is (dfLook, grain 0). Top-down RGBA.
+ * dye's ramp by brightness (`dyes`; `metal`, an armour's table), `shade` steps down (negative, up), the hair's on its
+ * colour's (forgeHair.js); the skin takes the look's `race` (forgeRaces.js). Snapped to the palette (dfLook, grain 0).
  * @param {(path: string) => Promise<{width: number, height: number, data: Uint8Array} | null>} strip
  */
 export async function composeFrame(look, anim, view, key, canvas, place, strip, looks = LOOKS) {
@@ -219,7 +222,8 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
     const dx = root[0] - place[0], dy = root[1] - place[1];   // a canvas pixel's place in the layer's cell
     const bias = biasOf(layer, looks), cover = coverOf(layer, looks), under = underOf(layer, looks);
     const target = metal.has(layer) ? DYE_TARGETS.WeaponsAndArmor : DYE_TARGETS.Clothing;
-    const ramp = dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null;
+    const ramp = hairRampOf(look, layer) ??
+      (dyeable.has(layer) && look.dyes?.[layer] != null ? dyeRamp(look.dyes[layer], undefined, target) : null);
     const shade = look.shade?.[layer] ?? 0;   // steps down its ramp (up, negative): a class's cloth as Daggerfall draws it
     const skin = raceSkinOf(layer, look.body, look.race, view);
     const rgb = [0, 0, 0];

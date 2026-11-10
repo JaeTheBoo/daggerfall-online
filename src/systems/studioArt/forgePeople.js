@@ -36,7 +36,7 @@ export function personBase(gender, right, looks = LOOKS) {
  * A person's dressed archive: `slots` (an equip table's) worn on their base, in their body and race (a name or an id).
  * Answers `{ archive, base, mobileType, gender }`, or null with the forge's art off, its strips not installed, the
  * look not whole, or every archive taken.
- * @param {{ gender?: string | null, race?: string | number | null, slots?: any }} person
+ * @param {{ gender?: string | null, race?: string | number | null, face?: number | null, slots?: any }} person
  */
 export function personArchive(person, { on = forgeArtOn, strips = studioForgeStrips(), register = addVendorTextures, looks = LOOKS } = {}) {
   if (!person || !on()) return null;
@@ -44,15 +44,15 @@ export function personArchive(person, { on = forgeArtOn, strips = studioForgeStr
   const base = personBase(person.gender, right, looks);
   if (base == null) return null;
   const raceId = typeof person.race === 'string' ? RACES[/** @type {keyof typeof RACES} */ (person.race)] : person.race;
-  const look = dressedLook(base, person.slots, { race: forgeRaceOf(raceId), looks });
+  const look = dressedLook(base, person.slots, { race: forgeRaceOf(raceId), face: person.face ?? null, looks });
   const archive = look ? dressedArchive(look, { strips, register, looks }) : null;
   return archive == null ? null : { archive, base, mobileType: personClassOf(right), gender: person.gender === 'female' ? 'female' : 'male' };
 }
 
-/** What a person's look is drawn from: their body, race and each piece worn, as one string. @param {any} person */
+/** What a person's look is drawn from: their body, race, face and each piece worn, as one string. @param {any} person */
 export function personKey(person) {
   if (!person) return '';
-  let out = `${person.gender}|${person.race}`;
+  let out = `${person.gender}|${person.race}|${person.face ?? ''}`;
   const slots = person.slots ?? [];
   for (let slot = 0; slot < slots.length; slot++) {
     const item = slots[slot];

@@ -10,13 +10,13 @@ import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
 /** @type {WeakMap<object, any>} each look's person, read once: a look on the wire is a new object, never written */
 const PEOPLE = new WeakMap();
 
-/** A look's person - its body, race and kit as an equip table's slots - with its kit's key, or null for no look. */
+/** A look's person - its body, race, face and kit as an equip table's slots - with its kit's key, or null for no look. */
 export function peerPerson(/** @type {any} */ look) {
   if (!look || typeof look !== 'object') return null;
   let person = PEOPLE.get(look);
   if (!person) {
     const entity = peerStubEntity(look);
-    person = { gender: entity.gender, race: entity.race, slots: entity.equip.slots };
+    person = { gender: entity.gender, race: entity.race, face: entity.faceIndex, slots: entity.equip.slots };
     person.kit = personKey(person);
     PEOPLE.set(look, person);
   }
