@@ -140,8 +140,13 @@ class Strips:
         key = (layer, anim)
         if key not in self.cache:
             c, z = self.paths(layer, anim)
-            self.cache[key] = (np.asarray(Image.open(c).convert('RGBA')), np.asarray(Image.open(z).convert('RGBA')))\
+            got = (np.asarray(Image.open(c).convert('RGBA')), np.asarray(Image.open(z).convert('RGBA')))\
                 if os.path.exists(c) and os.path.exists(z) else None
+            (cw, ch), _ = self.cell(layer, anim)
+            want = (5 * ch, self.own['anims'][anim]['frames'] * cw)
+            if got is not None and got[0].shape[:2] != want:   # a cell the index does not hold yet
+                raise SystemExit(f'{self.body} {layer}_{anim}: a strip of {got[0].shape[:2]}, its cell {want}')
+            self.cache[key] = got
         return self.cache[key]
 
     def frame(self, layer, anim, view, key, canvas, place):
