@@ -223,9 +223,10 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`src/world/rmbFlats.js` `mobileBillboardSize`) and stretches the picture to it. A fighter's archive has 25 records,
   ending in its bow; the guard's has 20, with a five-frame attack.
 - **Keyed frames.** A record's `keys` name the keyed frame each of its frames takes (`poses.py` `load_spec`). The
-  woman steps off on another foot in some views of her walk. The guard's attack drops one of the fighter's two
-  wind-ups. Each such frame was seeded from the 488 key and fit that covered it best. The woman archer's walk and
-  attack were seeded from 482's the same way, and her side views take the walk keys 487's do.
+  guard's attack drops one of the fighter's two wind-ups, seeded from the 488 key and fit that covered it best. The
+  woman's archives keep keys matched to Daggerfall's women (her walk steps off on another foot in some views), but
+  the layers pose her as the man (`layers.py` `moves`). A look uses a record's keys only where the record has more or
+  fewer frames than its animation.
 - **Placing.** `tools/sprite-forge/reference.mjs` reads the outlines of the player's own archive into a file outside
   the repo. `forge.py --register` sets each record's `place` where the forge's frames overlap those outlines most,
   with the feet on the canvas's last row. It keeps only the place, and prints the overlap (intersection over union)
@@ -237,19 +238,15 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
 
 ## Two bodies, gear in layers
 
-Animations are the bodies' own, never a class's (the owner). `tools/sprite-forge/layers.py` renders every animation
-once on the bare male and once on the bare female body (`BODIES`). Each body takes its proportions, poses, colours
-and lights from the archive fitted to it: 488's for the man, 487's for the woman. The sword's attack is fitted on 482
-and 481. Each gear group of each outfit is rendered alone over the same frames: helms, coif, cuirass, mail, bracers,
+Animations are the man's, never a class's (the owner). `tools/sprite-forge/layers.py` renders every animation once on
+the bare male and once on the bare female body (`BODIES`). Each body takes its proportions, colours and lights from
+the archive fitted to it: 488's for the man, 487's for the woman. Both move as he does (`moves`), fitted on 488,
+the sword's attack on 482, the staff's on 486. Each gear group of each outfit is rendered alone over the same frames: helms, coif, cuirass, mail, bracers,
 boots, pauldrons, belt, loincloth, bodice, tights, plates. So is each weapon: the axe, the sword and the bow. The head's
 paint under a helm is two shells of its own, the face's shadow (`face`) and the woman archer's closed helm (`hood`).
 A layer's name is its strips' name, so no gear group takes a wardrobe garment's: the fighters wear `cuffed_boots`,
 `war_belt`, `loin_panels` and `leggings` (`layers.py` `class_names`).
 
-The woman's walk is posed as keyed in every view, never by 487's fit (`layers.py` `KEYED`): that fit turned each view
-its own way, an arm flung out in one and a knee buckled in the next. Her free arm hangs close and swings forward and
-back, as her shoulders are narrower than the man's (`poses.py` `BODY`). What she carries she holds low, its point
-forward and down, the fist swinging against the free arm.
 
 Each layer and animation is two strips in `public/art/studio/forge/layers/<body>/`: the colour, and the depth
 (`<layer>_<anim>_z.png`, 16 bits in red and green, nearer smaller). A strip holds a row a view and a cell a keyed frame,
@@ -293,10 +290,10 @@ on its weapon table. Its billboard keeps the class archive until that archive ha
 (`src/characters/enemy/foeWeapon.js` `wieldForgedWeapon`). Its death and its name in a tale keep the class archive.
 
 The staff has animations of its own on both bodies: `walk_staff`, `attack_staff`, `hurt_staff`, `idle_staff` and
-`spell` (`layers.py` `STAFF_ANIMS`), fitted on 486 and 485. A mage's look plays them in its records. The class
+`spell` (`layers.py` `STAFF_ANIMS`), fitted on 486. A mage's look plays them in its records. The class
 staff (`staff`) and each metal's (`staff_iron` .. `staff_daedric`, `STAFF_LAYERS`) are drawn in them and in the
 forge's own. The axe and the sword are drawn in the spell too. The spark (`spark`) is a layer of its own, drawn in
-the spell. Her five-frame spell holds its last pose (`keys`).
+the spell. The woman mage's archive has a five-frame spell, which holds the last pose (`keys`).
 
 A look that carries a staff is composed again with each metal's, in an archive of its own: 50240, plus 512 a staff,
 plus the class archive's number (`src/systems/studioArt/forgeStaffs.js`). A Mage or a Healer carrying an ebony staff
@@ -720,6 +717,12 @@ their plates, and so do ten of the sets:
 Steel, dwarven, mithril, adamantium, ebony, daedric, the fighters' and the knights' are whole. The padding's cloth is in Daggerfall's greens, teals and
 browns.
 
+Every cuirass has a yoke and collar in its set's own plate, mail or leather (`yoke`). It lies over the shoulders' tops
+and up the neck to the jaw, a little out past the padding, and moves with the shoulders and the head. The padding
+stops at the neck's foot (`NECK_FOOT`). So with no pauldrons worn, no padding or skin shows between the helm and the
+armour, and the yoke draws as part of the cuirass. A set's mail or leather leggings stand off the padding by the
+set's own gap, as its plate does, so the padded thighs never push through them.
+
 ### Order and dye
 
 A layer can be drawn nearer than it lies (`forgeLooks.json` `order`, metres), so what Daggerfall draws over lies over
@@ -1126,8 +1129,7 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   Daggerfall's own frames run to the canvas's top, and the helm in the walk's back view. In 42 of the woman's, most
   are her horns at the canvas's top.
 - The arms are fitted as thick as Daggerfall's outline asks, past the naked body's own girth.
-- The looks play the bodies' animations: every man moves as 488's fit and every woman as 487's, the sword's attack
-  as 482's and 481's. The fits of 482, 481 and 399 and their overlaps below describe the forge's own renders of those
+- The looks play the man's animations: every body moves as 488's fit, the sword's attack as 482's. The fits of 482, 481 and 399 and their overlaps below describe the forge's own renders of those
   archives (`forge.py`), which the game no longer wears.
 - Each layer is lit alone, so one casts no shadow on another (a helm's on the face, an arm's on the cuirass).
 - Gear is the five outfits' pieces, each fitted to one body; a piece on the other body needs its own build.

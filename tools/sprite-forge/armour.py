@@ -45,7 +45,7 @@ STYLE = {
                 'edge': 0.005, 'straps': True, 'fur': 'collar', 'muscle': 0.9, 'helm': 'cap', 'fleece': True,
                 'toe': 'round',
                 'paul': {'make': 'round', 'size': 0.9, 'lames': 1}},
-    'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.006, 'thick': 0.004, 'lames': 0,
+    'Chain': {'kind': 'chain', 'under': ('cloth', (46, 103, 103)), 'gap': 0.011, 'thick': 0.004, 'lames': 0,
               'edge': 0.0, 'helm': 'coif', 'fleece': True, 'toe': 'round',
               'paul': {'make': 'mail', 'size': 0.9, 'lames': 0}},
     'Iron': {'under': 'mail', 'gap': 0.012, 'thick': 0.006, 'lames': 1, 'edge': 0.0, 'plain': True, 'muscle': 1.0,
@@ -509,6 +509,8 @@ STRAP = (56, 36, 22)
 DARK = (18, 16, 18)
 BONE = (206, 182, 136)   # a horn's or a tusk's, as Daggerfall's horned helms carry them: never metal
 UNDER_PUSH = 0.0025   # the under-suit off the skin
+YOKE_PUSH = 0.006   # the yoke and collar off the skin: out past the under-suit, in under the cuirass's rings
+NECK_FOOT = 0.015   # how far over the neck's joint the under-suit reaches: the collar (`yoke`) covers the neck
 SKIRT_PUSH = 0.007    # the mail skirt off the under-suit at the waist, hanging looser down the thighs
 
 
@@ -782,6 +784,7 @@ def undersuit(fit, mat):
     if fit.s['bare_arms']:
         arm = np.char.startswith(fit.piece.astype(str), 'arm_')
         mask &= ~(arm & (body.rest[:, 2] < arm_z(1.36)))
+    mask &= ~((fit.piece == 'torso') & (body.rest[:, 2] > rest('neck')[2] + NECK_FOOT))   # to the neck's foot alone
     if fit.s.get('neckline'):   # open as deep as the breastplate's, a little wider, so none of it shows at the cut
         p = body.rest
         torso = fit.piece == 'torso'
@@ -799,6 +802,22 @@ def undersuit(fit, mat):
     out = body.shell('armour_under', mat['under'], mask, UNDER_PUSH, axis=axis)
     fabric.mark(out.me, out.rest)
     return out
+
+
+def yoke(fit, mat):
+    """The cuirass's yoke and collar: the set's own plate, mail or leather over the shoulders' tops and up the neck
+    to the jaw, the body's surface a little out past the under-suit, so it moves with the shoulders and the head. The
+    breastplate and its back meet there under the pauldrons; with none worn, no padding or skin shows between the helm
+    and the armour."""
+    body = fit.body
+    z = body.rest[:, 2]
+    arm = np.char.startswith(fit.piece.astype(str), 'arm_')
+    mask = ((fit.piece == 'torso') & (z > 1.38)) | (arm & (z > arm_z(1.36)))   # the arms as high as bare arms' padding
+    sub = body.alpha[mask]
+
+    def axis(p):
+        return sum((sub[:, k:k + 1] * ax(p) for k, ax in enumerate(body.axes) if ax is not None), 0.0 * p)
+    return body.shell('armour_yoke', mat['mail'] if fit.kind == 'chain' else mat['plate'], mask, YOKE_PUSH, axis=axis)
 
 
 def mailskirt(fit, mat):
@@ -1732,13 +1751,14 @@ def greaves(parts, fit, mat):
         front = -math.pi / 2
         if kind != 'plate':
             slot = S_MAIL if kind == 'chain' else S_LEATHER
+            off = s.get('gap', 0.01)   # clear of the padding and the breeches worn under it, as a plate set's gap is
             if s['cuisse']:
-                solid(thigh, fit.band(region, np.linspace(0.96, 0.6, 6), 0.006, keel_h=0.0), 0.004, slot)
-                solid(shin, fit.band(region, np.linspace(0.6, 0.2, 5), 0.006, keel_h=0.0), 0.004, slot)
+                solid(thigh, fit.band(region, np.linspace(0.96, 0.6, 6), off, keel_h=0.0), 0.004, slot)
+                solid(shin, fit.band(region, np.linspace(0.6, 0.2, 5), off, keel_h=0.0), 0.004, slot)
             else:
                 top = kz + (0.08 if kind == 'chain' else -0.06 if s.get('boot_cuff') else s.get('boot_top', 0.03))
                 trims = s.get('trim_pieces', ())   # the brotherhood's crimson
-                solid(shin, fit.band(region, np.linspace(top, 0.2, 6), 0.006, keel_h=0.0), 0.004,
+                solid(shin, fit.band(region, np.linspace(top, 0.2, 6), off, keel_h=0.0), 0.004,
                       S_TRIM if 'shins' in trims else slot)
                 if s.get('thigh_plates'):   # the brotherhood's: a crimson plate down the thigh's front, pointed at
                     tp = fit.band(region, np.linspace(0.9, kz + 0.12, 6), 0.009, th=np.linspace(front - 0.75,   # each end
@@ -1752,7 +1772,7 @@ def greaves(parts, fit, mat):
                     solid(shin, cuff, 0.004, slot)
                     _edge(shin, cuff, len(cuff) - 1, 0.0035, S_STRAP)
                 if kind == 'chain':
-                    solid(shin, fit.band(region, [top + 0.004, top - 0.012], 0.009, keel_h=0.0), 0.003, S_STRAP)
+                    solid(shin, fit.band(region, [top + 0.004, top - 0.012], off + 0.003, keel_h=0.0), 0.003, S_STRAP)
                 if s.get('boot_lace'):   # the mages': the boot's top rolled, and laced up its front, crossing
                     _edge(shin, fit.band(region, [top + 0.004, top - 0.01], 0.008, keel_h=0.0), 0, 0.0035, S_STRAP)
                     zs = np.linspace(top - 0.03, 0.14, 7)
@@ -2243,11 +2263,13 @@ def helm(parts, fit, mat):
 def dress(M, body, parts, material, pieces=PIECES, woman=False):
     """`material`'s pieces on the shaped body (`body` its fused Skinned; `woman`, the woman's), hung into `parts`, over
     the set's under-suit. Gives the set's materials, for the hands' covers (`gauntlet_hands`), and its skinned layers
-    to pose: the under-suit, and the mail skirt where the culture wears one."""
+    to pose: the under-suit, the cuirass's yoke, and the mail skirt where the culture wears one."""
     style = {**STYLE[material], **STYLE[material].get('woman', {})} if woman else STYLE[material]
     mat = palette(material, M)
     fit = Fit(body, style, CLOSE_UP.get(material), woman)
     skins = [undersuit(fit, mat)]
+    if 'cuirass' in pieces:
+        skins.append(yoke(fit, mat))
     if style.get('mailskirt') and 'cuirass' in pieces:
         skins.append(mailskirt(fit, mat))
     for piece, build in (('cuirass', cuirass), ('pauldrons', pauldrons), ('gauntlets', gauntlets),

@@ -62,9 +62,9 @@ FACE_SKIN = (132, 98, 64)
 ARMOUR_COVER = 0.07
 DEPTH_BASE, DEPTH_SCALE = -3.0, 10000.0   # a depth from -3 m to 3.5 m in tenths of a millimetre
 
-# Each body: the archive its proportions, poses, colours and lights are fitted to, the archives its sword's attack
-# and its staff's animations are fitted to, and the outfits its gear is built from. A gear layer is a group of an
-# outfit's parts by their names
+# Each body: the archive its proportions, colours and lights are fitted to, and the outfits its gear is built from.
+# The man's poses are fitted to his archive, his sword's attack and his staff's animations to the archives named; every
+# other body moves as he does (`moves`). A gear layer is a group of an outfit's parts by their names
 BODIES = {
     'male': {'spec': 488, 'sword': 482, 'staff': 486, 'gear': {
         'medium': {'cuirass': ['cuirass'], 'coif_neck': ['coif_neck'], 'mail': ['mail'], 'bracers': ['bracers'],
@@ -76,7 +76,7 @@ BODIES = {
                   'boots_leather': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R']},
         'archer': {'helm_dark': ['helm', 'cheek_L', 'cheek_R', 'nasal']},
     }},
-    'female': {'spec': 487, 'sword': 481, 'staff': 485, 'gear': {
+    'female': {'spec': 487, 'moves': 'male', 'gear': {
         'medium_f': {'bodice': ['bodice'], 'coif_neck': ['coif_neck'], 'leggings': ['tights'],
                      'thigh_plates': ['thigh_plates'], 'bracers': ['bracers'],
                      'cuffed_boots': ['boot_L', 'boot_R', 'cuff_L', 'cuff_R', 'foot_L', 'foot_R'],
@@ -141,9 +141,6 @@ OFFHAND_LAYERS = (*SHIELD_LAYERS, 'sword_l')
 SHEATH_LAYERS = sheaths.LAYERS
 WORK = (360, 240)   # the work frame: room for a body fallen its length and a weapon raised overhead
 RAW = {'cloth': False}   # the wardrobe's cloth left in its own light, off the band (--ungraded), to measure its grade
-# a body's animations posed as keyed in every view, never by its archive's fit: the woman's fitted walk turned each
-# view its own way, an arm flung out in one and a knee buckled in the next, so the walk did not hold together
-KEYED = {('female', 'walk')}
 
 
 def held_as(weapon):
@@ -189,10 +186,11 @@ def anim_of(rec_anim, weapon):
 
 
 def load_body(body):
-    """The body's fitted tables: its archive's proportions, colours, lights and grade, and its poses (the sword's
-    attack from the archive whose sword it was fitted to). Gives (spec, fit by animation, keys by animation)."""
+    """The body's fitted tables: its archive's proportions, colours, lights and grade, and the poses of the body it
+    moves as (`moves`: every body moves as the man, the sword's attack from the archive whose sword was fitted to
+    him). Gives (spec, fit by animation, keys by animation)."""
     b = BODIES[body]
-    poses.BODY[0] = body
+    mv = BODIES[b.get('moves', body)]
     path = os.path.join(SPECS, f"{b['spec']}.json")
     spec = json.load(open(path))
     shape.load_shape(path.replace('.json', '-shape.json'))
@@ -210,13 +208,14 @@ def load_body(body):
     own = json.load(open(os.path.join(SPECS, f'mannequin-{body}.json')))
     shape.SHAPE.update(own['shape'])
     forge.GRADE.update(own.get('grade', {}))
-    fits = json.load(open(path.replace('.json', '-fit.json')))
-    sword_spec = json.load(open(os.path.join(SPECS, f"{b['sword']}.json")))
-    sword_fit = json.load(open(os.path.join(SPECS, f"{b['sword']}-fit.json")))
-    keys = {(r['anim'], r['view']): list(r['keys']) for r in spec['records'] if r.get('keys')}
+    motion = os.path.join(SPECS, f"{mv['spec']}.json")
+    fits = json.load(open(motion.replace('.json', '-fit.json')))
+    sword_spec = json.load(open(os.path.join(SPECS, f"{mv['sword']}.json")))
+    sword_fit = json.load(open(os.path.join(SPECS, f"{mv['sword']}-fit.json")))
+    keys = {(r['anim'], r['view']): list(r['keys']) for r in json.load(open(motion))['records'] if r.get('keys')}
     sword_keys = {(r['anim'], r['view']): list(r['keys']) for r in sword_spec['records'] if r.get('keys')}
-    staff_spec = json.load(open(os.path.join(SPECS, f"{b['staff']}.json")))
-    staff_fit = os.path.join(SPECS, f"{b['staff']}-fit.json")
+    staff_spec = json.load(open(os.path.join(SPECS, f"{mv['staff']}.json")))
+    staff_fit = os.path.join(SPECS, f"{mv['staff']}-fit.json")
     staff_fit = json.load(open(staff_fit)) if os.path.exists(staff_fit) else {}
     staff_keys = {(r['anim'], r['view']): list(r['keys']) for r in staff_spec['records'] if r.get('keys')}
     per = {}
@@ -248,7 +247,7 @@ def pose(anim, key, view, per, weapon=None):
     poses.WEAPON[0] = (weapon if anim == 'spell' and weapon in ('axe', 'sword') else 'staff' if anim in STAFF_ANIMS
                        or weapon == 'staff' else 'axe' if anim == 'attack_axe' else 'sword')
     order = keys.get((name, view))
-    fitted = (order is None or (key < len(order) and order[key] == key)) and (poses.BODY[0], anim) not in KEYED
+    fitted = order is None or (key < len(order) and order[key] == key)
     return poses.pose_for(name, key, view, forge.VIEW_YAW[view], adj=None if fitted else {})
 
 
@@ -497,7 +496,7 @@ def armour_layers(body, classify, materials_=None):
             if ob.name.startswith('armour_'):
                 piece = ob.name.split('.')[0][len('armour_'):]
                 by.setdefault(piece, []).append(ob)
-        by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its mail skirt, worn with the cuirass
+        by.setdefault('cuirass', []).extend(sk.ob for sk in skins[1:])   # its yoke and mail skirt, worn with it
         for piece in armour.PIECES:   # its metal grey, which the game lays the set's ramp on; none where the set has
             if not by.get(piece):     # no such piece (chain's pauldrons are its hauberk's)
                 continue
