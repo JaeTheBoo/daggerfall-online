@@ -905,12 +905,6 @@ export function createHomeSession({
     /** The last change applied. */
     get ca() { return ca; },
     /**
-     * Gains asked of the home (claimBook.js), each claim with its id. Answers `{ ok: true, rs }`, the home's answer a
-     * claim, or `{ ok: false, why }`: `offline` when the frame never went, `timeout` when no answer came. The coin
-     * comes as a numbered change, and a claim asked again by its id is paid once.
-     * @param {{ i: string, k: string, key?: string, c: number }[]} cs
-     */
-    /**
      * Pieces asked of the home (pieceBook.js): arrivals (`as`) and changes of a held piece's power (`us`). Answers
      * `{ ok: true, rs, us }`, the home's answer to each, or `{ ok: false, why }` as `gain` does.
      * @param {{ as?: any[], us?: any[] }} asks
@@ -924,6 +918,12 @@ export function createHomeSession({
       if (f.ok === true) return { ok: true, rs: Array.isArray(f.rs) ? f.rs : [], us: Array.isArray(f.us) ? f.us : [] };
       return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
+    /**
+     * Gains asked of the home (claimBook.js), each claim with its id. Answers `{ ok: true, rs }`, the home's answer a
+     * claim, or `{ ok: false, why }`: `offline` when the frame never went, `timeout` when no answer came. The coin
+     * comes as a numbered change, and a claim asked again by its id is paid once.
+     * @param {{ i: string, k: string, key?: string, c: number }[]} cs
+     */
     async gain(cs) {
       if (lost || !link) return { ok: false, why: 'offline' };
       const q = ++gainN;

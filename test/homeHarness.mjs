@@ -66,21 +66,35 @@ export function fakeSocket(state, character) {
 /**
  * One home with one character. `claims` is the relay's setting (`on`, `log` or null), `save` what the character's
  * first save holds beside a fresh one.
+ * `beside` stands a second character on the realm of a home stood before, so the two homes can ask each other.
  * @param {string | null} claims @param {Record<string, unknown>} [save]
+ * @param {{ beside?: any, name?: string }} [o]
  */
-export async function standHome(claims, save = {}) {
-  _resetVaultKey();
-  _resetHomeKey();
-  skew.ms = 0;
-  const S = await standService({ VAULT_KEY: KEY });
+export async function standHome(claims, save = {}, { beside = null, name = 'Aldric' } = {}) {
+  if (!beside) {
+    _resetVaultKey();
+    _resetHomeKey();
+    skew.ms = 0;
+  }
+  const S = beside?.S ?? (await standService({ VAULT_KEY: KEY }));
   const pub = Buffer.from(new Uint8Array(await subtle.exportKey('raw', S.identityPublic))).toString('base64url');
   S.env.IDENTITY_PUBLIC_KEY = pub;
-  const env = { CHAR_HOME: 'on', VAULT_KEY: KEY, IDENTITY_PUBLIC_KEY: pub, ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) }, ...(claims ? { CLAIMS: claims } : {}) };
-  const a = await S.seated('Aldric', { save: freshSave({ name: 'Aldric', goldPieces: 100, ...save }) });
+  /** @type {Map<string, any>} every home of this realm, by its character: what one home asks another through */
+  const homes = beside?.homes ?? new Map();
+  const env = beside?.env ?? {
+    CHAR_HOME: 'on',
+    VAULT_KEY: KEY,
+    IDENTITY_PUBLIC_KEY: pub,
+    ACCOUNTS: { fetch: (req) => worker.fetch(req, S.env) },
+    CHARACTERS: { idFromName: (id) => id, get: (id) => ({ fetch: (req) => homes.get(id)?.fetch(req) ?? new Response('{}', { status: 404 }) }) },
+    ...(claims ? { CLAIMS: claims } : {}),
+  };
+  const a = await S.seated(name, { save: freshSave({ name, goldPieces: 100, ...save }) });
   skew.ms += 1000;
   const mint = async () => (await S.call('/v1/auth/token', { character: a.character, home: true }, a.secret)).body.token;
   const state = fakeState();
   const home = new Character(state, env);
+  homes.set(a.character, home);
   const ws = fakeSocket(state, a.character);
   await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await mint() }));
   assert.ok(home.held, 'the home holds him');
@@ -105,5 +119,5 @@ export async function standHome(claims, save = {}) {
     assert.ok(back.held, JSON.stringify(ws2.frames));
     return { home: back, ws: ws2 };
   };
-  return { S, a, env, home, ws, state, tn, send, checkpoint, kept, restart, mint };
+  return { S, a, env, homes, home, ws, state, tn, send, checkpoint, kept, restart, mint };
 }

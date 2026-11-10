@@ -28,8 +28,8 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
-import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, roomGiven, claimKept, spendValid, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { arrivalVerdict, powerVerdict, packSettled, piecesOf, packFrameOk, giveVerdict, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import {
@@ -484,6 +484,8 @@ export class Character {
     this.pieces = { text: null, held: null };
     /** @type {Map<string, any>} the pieces accepted since the last save, as they arrived: a change of power is read against them */
     this.arrived = new Map();
+    /** @type {{ text: string | null, total: number }} the gold of the save held, coin and paper, read once a save */
+    this.goldAt = { text: null, total: 0 };
     /** @type {{ n: number | null, m: string | null } | null} */
     this.acting = null;
     /** @type {Promise<void>} settles as the act that holds the home is written or refused: a lend waits for it */
@@ -594,8 +596,9 @@ export class Character {
    * @param {boolean} [whole]
    */
   _fold(h, whole = false) {
+    const debited = this._debit(h);
     const f = this._folded(h, whole);
-    if (!f) return false;
+    if (!f) return debited;
     h.heldClock = f.held;
     h.save = JSON.stringify(f.save);
     this._sheetSet(h.save, f.save);
@@ -791,6 +794,63 @@ export class Character {
     h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
     await this._keep(true);
   }
+  /** The gold the page said it paid out and the save does not show yet (`o.pd`): a whole number past 0. @param {any} h */
+  _paidOut(h) {
+    return coinIn(h?.owned?.pd) ? h.owned.pd : 0;
+  }
+  /** `text`, a save, with the gold paid out taken off it, coin first: read, never kept. @param {any} h @param {string | null} text */
+  _spent(h, text) {
+    const pd = this._paidOut(h);
+    const save = pd && typeof text === 'string' ? parsed(text) : null;
+    if (!save || typeof save !== 'object' || Array.isArray(save)) return text;
+    return JSON.stringify(applyChange(save, { c: -pd }).save);
+  }
+  /** The gold paid out written into the save held, so a fold and a commit carry it. Answers whether the save moved. @param {any} h */
+  _debit(h) {
+    if (!this._paidOut(h) || typeof h.save !== 'string') return false;
+    h.save = /** @type {string} */ (this._spent(h, h.save));
+    h.owned.pd = 0;
+    h.dirty = true;
+    h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+    return true;
+  }
+  /** The gold the home holds now, coin and paper: the save's, the coin that waits, less what was paid out. @param {any} h */
+  _goldHeld(h) {
+    if (this.goldAt?.text !== h.save) {
+      const g = countGold(parsed(h.save));
+      this.goldAt = { text: h.save, total: g.c + g.p };
+    }
+    return this.goldAt.total + (coinIn(h.owned?.pc) ? h.owned.pc : 0) - this._paidOut(h);
+  }
+  /**
+   * What another character's home asks this one to give up (pieceBook.js giveVerdict, claimBook.js roomGiven): a
+   * piece away from this character, so many of a stack it put down, or gold that left its purse. Given once, out of
+   * what the home holds as away. Answers `{ ok }`.
+   * @param {any} m
+   */
+  _give(m) {
+    return this._serial(async () => {
+      await this._ready();
+      const h = this.held;
+      if (!h?.owned || h.dead || claimModeNow(this.env) === 'off') return { ok: false };
+      if (m.gold !== undefined) {
+        const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
+        const g = roomGiven(clock.cb ?? null, m.gold);
+        if (!g.ok) return { ok: false };
+        delete clock.cb;
+        h.heldClock = g.book ? { ...clock, cb: g.book } : clock;
+      } else {
+        const v = giveVerdict(this._pieceBook(h), m);
+        if (!v.ok) return { ok: false };
+        this._pieceBookSet(h, v.book);
+      }
+      h.dirty = true;
+      h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+      await this._keepLight();
+      await this._arm();
+      return { ok: true };
+    });
+  }
   /** The pieces of the save held (pieceBook.js piecesOf), read once a save. @param {any} h */
   _piecesOf(h) {
     if (this.pieces.text !== h.save || !this.pieces.held) this.pieces = { text: h.save, held: piecesOf(parsed(h.save)) };
@@ -848,8 +908,21 @@ export class Character {
       /** @type {string[]} */
       const spoke = [];
       const rs = [];
+      // a piece another character put down for this one: that character's home gives it up, once
+      /** @type {Set<string>} */
+      const granted = new Set();
       for (const a of m.as ?? []) {
-        const v = arrivalVerdict(book, a, { held, lawful: lawfulItem, mint: mintItemId, log });
+        if (a.k !== 'pile' || typeof a.from !== 'string' || a.from === h.id) continue;
+        if (stacks(a.it)) {
+          const k = stackKeyOf(a.it);
+          const need = (a.n ?? countOf(a.it)) - (held.counts.get(k) ?? 0) - (book?.sk?.[k] ?? 0);
+          if (need > 0 && (await askHome(this.env, a.from, { t: 'give', key: k, n: need }))?.ok) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + need } });
+        } else if (typeof a.it.uid === 'string' && PIECE_UID_RE.test(a.it.uid) && !held.by.has(a.it.uid)) {
+          if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it) }))?.ok) granted.add(a.it.uid);
+        }
+      }
+      for (const a of m.as ?? []) {
+        const v = arrivalVerdict(book, a, { held, granted, lawful: lawfulItem, mint: mintItemId, log });
         book = v.book;
         const said = v.no ?? v.why;
         if (said) {
@@ -932,7 +1005,32 @@ export class Character {
       const o = h.owned;
       const lv = this._fieldsOf(h).level;
       const level = Number.isSafeInteger(lv) && /** @type {number} */ (lv) >= 1 ? /** @type {number} */ (lv) : 1;
-      const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs, { level, log: mode === 'log' });
+      const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log' });
+      // gold another character put down for this one: that character's home gives it up, once, and it is paid whole
+      for (const c of m.cs.filter((/** @type {any} */ x) => x.k === 'pile')) {
+        const before = (w.held.cb?.ri ?? []).find((/** @type {any} */ e) => e[0] === c.i);
+        if (before) {
+          w.rs.push({ i: c.i, c: 0, again: true, was: before[1] });
+          continue;
+        }
+        const from = typeof c.key === 'string' && c.key !== h.id ? c.key : null;
+        const given = !!from && (await askHome(this.env, from, { t: 'give', gold: c.c }))?.ok === true;
+        if (given || mode === 'log') {
+          w.c += c.c;
+          w.held = { ...w.held, cb: claimKept(w.held.cb ?? null, c.i, c.c) };
+          if (!given) w.flags = flagsWith(w.flags, 'log-pile');
+        }
+        w.rs.push({ i: c.i, c: given || mode === 'log' ? c.c : 0, ...(given ? {} : { why: 'wait' }) });
+      }
+      // gold the page paid out: off the home's count at once, and room for it to come back (purseMoved)
+      const spent = spendValid(m.sp) ? Math.min(m.sp, Math.max(0, this._goldHeld(h))) : 0;
+      if (spent > 0) {
+        o.pd = this._paidOut(h) + spent;
+        const clock = /** @type {any} */ ({ ...w.held });
+        const moved = purseMoved(clock.cb ?? null, -spent);
+        delete clock.cb;
+        w.held = moved.book ? { ...clock, cb: moved.book } : clock;
+      }
       // coin past what one change carries pays nothing, and the book stands as it was
       if (w.c > 0 && !coinIn(o.pc + w.c)) return no('busy');
       const spoke = w.rs.flatMap((r) => (r.why ? [r.why] : []));
@@ -942,7 +1040,7 @@ export class Character {
       h.flags = w.flags;
       const told = w.c > 0 ? this._change(o, { c: w.c }) : null;
       o.pc += w.c;
-      if (told || flagged || w.al > 0) {
+      if (told || flagged || w.al > 0 || spent > 0) {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
@@ -1339,6 +1437,7 @@ export class Character {
       if (!seatRoomOk(m.room) || typeof m.on !== 'boolean' || (m.was !== undefined && !cellSeatOk(m.was))) return json({ error: 'body' }, 400);
       return json(await this._seat(m.room, m.on, m.was ?? null));
     }
+    if (m?.t === 'give') return json(await this._give(m));
     if (m?.t === 'fall') {
       if (!Number.isSafeInteger(m.i)) return json({ error: 'body' }, 400);
       return json(await this._fall(m.i));
@@ -1444,7 +1543,7 @@ export class Character {
     const h = this.held;
     const named = !!seat && !!h?.owned && h.player === player;
     if (named && seatRead(h.owned, seat.n, seat.at)) await this._keepOwn();
-    const text = h ? this._recordText(h) : null;
+    const text = h ? this._spent(h, this._recordText(h)) : null;
     if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };
     // the seat reads the save held now, so each move of its read stands from this read's time
     if (named) {
@@ -1595,7 +1694,7 @@ export class Character {
     const mode = claimModeNow(this.env);
     const heldSave = mode === 'off' ? null : parsed(h.save);
     const kept = heldSave ? countGold(heldSave) : null;
-    const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) : 0;
+    const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) - this._paidOut(h) : 0;
     const caught = this._caught(h, paged, m.ca);
     const cut = kept ? this._purse(h, paged, had, mode) : null;
     if (cut) caught.moved = true;
@@ -1682,6 +1781,7 @@ export class Character {
     }
     o.pend = {};
     o.pc = 0;
+    o.pd = 0;
     const own = Object.keys(d).length ? this._change(o, { d }) : null;
     if (own) placeChange(paged, own, SERVER_SKILL_SLOTS);
     h.heldClock = clockOf(h.heldClock, o);
@@ -2188,7 +2288,7 @@ export class Character {
         h.due = null;
       }
       // a gain taken while the commit was out wrote no save: its coin and its flags go with the next one
-      if (coinIn(h.owned?.pc) || flagsOf(h.flags)) {
+      if (coinIn(h.owned?.pc) || this._paidOut(h) || flagsOf(h.flags)) {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }

@@ -21,6 +21,8 @@ export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pi
  */
 export const PIECE_KINDS = Object.freeze({
   gs: { checked: true },
+  // a piece another character put down for this one: proved by that character's home giving it up (giveVerdict)
+  pile: { checked: true },
   back: { checked: true },
   find: { checked: false },
   shop: { checked: false },
@@ -138,6 +140,7 @@ export const arrivalValid = (a) =>
   /^[a-z]{1,16}$/.test(a.k) &&
   record(a.it) &&
   !isPurse(a.it) &&
+  (a.from === undefined || (typeof a.from === 'string' && /^[0-9a-zA-Z_-]{1,64}$/.test(a.from))) &&
   (a.n === undefined || (Number.isSafeInteger(a.n) && a.n > 0 && a.n <= 65_535));
 /** Whether `m` is a pack frame: its number, and arrivals (`as`) or changes of power (`us`), ARRIVALS_MAX of each at
  *  most, no id twice. @param {any} m */
@@ -152,10 +155,9 @@ export const packFrameOk = (m) => {
 };
 
 /**
- * One arrival answered. `held` is what the home's save holds (piecesOf) and `granted` the ids the game server
- * granted. A single piece answers `uid`, accepted under that id, or `has`, held already. A stacking kind says how
- * many the page now holds (`n`) and answers `most`, how many the home allows. `no` is the reason it is refused, and
- * `why` names an unchecked kind let in because the home only watches (`log`). `mint` makes a missing id.
+ * One arrival answered on what the home's save holds (`held`) and the ids the game server granted. A single piece
+ * answers `uid`, accepted under that id, or `has`. A stacking kind says how many the page holds (`n`) and answers
+ * `most`, how many the home allows. `no` is a refusal's reason; `why` an unchecked kind let in under `log`.
  * @param {PieceBook | null} book @param {{ i: string, k: string, it: any, n?: number }} a
  * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean }} at
  * @returns {{ book: PieceBook | null, uid?: string, most?: number, has?: true, no?: string, why?: string }}
@@ -172,7 +174,8 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
     // the home's count and the room it gave: the game server's grants and what fell before are already in it
     const most = (held.counts.get(k) ?? 0) + (b.sk?.[k] ?? 0);
     if (n <= most) return { book: done(), most };
-    if (!open(false)) return { book: done(), most, no: kind ? 'source' : 'kind' };
+    // a pile's giver has not let go yet: the page asks again
+    if (!open(false)) return { book: done(), most, no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
     b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + (n - most) };
     return { book: done(), most: n, why: kind ? a.k : 'kind' };
   }
@@ -190,10 +193,32 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
     return { book: done(), uid: /** @type {string} */ (uid), ...(away[1] !== print ? { why: 'changed' } : {}) };
   }
   const proved = !!uid && granted.has(uid);
-  if (!open(proved)) return { book: done(), no: kind ? 'source' : 'kind' };
+  if (!open(proved)) return { book: done(), no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
   const id = uid ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);
   return { book: done(), uid: id, ...(proved ? {} : { why: kind ? a.k : 'kind' }) };
+}
+
+/**
+ * What a home gives up to another character's home, which asked for it by name: a piece away from its character
+ * (`uid`, with the print it left with), or so many of a stacking kind (`key`, `n`) out of the room that kind has.
+ * Given once: the piece leaves the away list, the room falls. Answers the book after and whether it was given.
+ * @param {PieceBook | null} book @param {{ uid?: unknown, print?: unknown, key?: unknown, n?: unknown }} ask
+ */
+export function giveVerdict(book, ask) {
+  const b = pieceBookOf(book) ?? {};
+  if (typeof ask?.uid === 'string') {
+    const at = (b.aw ?? []).findIndex(([u, p]) => u === ask.uid && p === ask.print);
+    if (at < 0) return { book: pieceBookOf(b), ok: false };
+    b.aw = (b.aw ?? []).filter((_, i) => i !== at);
+    return { book: pieceBookOf(b), ok: true };
+  }
+  const n = /** @type {number} */ (ask?.n);
+  if (typeof ask?.key !== 'string' || !Number.isSafeInteger(n) || n <= 0) return { book: pieceBookOf(b), ok: false };
+  const have = b.sk?.[ask.key] ?? 0;
+  if (have < n) return { book: pieceBookOf(b), ok: false };
+  b.sk = { ...(b.sk ?? {}), [ask.key]: have - n };
+  return { book: pieceBookOf(b), ok: true };
 }
 
 /**

@@ -123,10 +123,30 @@ export const gainFrameOk = (m) =>
   !!m &&
   count(m.q) &&
   Array.isArray(m.cs) &&
-  m.cs.length > 0 &&
+  (m.cs.length > 0 || spendValid(m.sp)) &&
+  (m.sp === undefined || spendValid(m.sp)) &&
   m.cs.length <= CLAIMS_MAX &&
   m.cs.every(claimValid) &&
   new Set(m.cs.map((/** @type {any} */ c) => c.i)).size === m.cs.length;
+/** Gold a page says it paid out since its last word (`sp`): a whole number past 0. @param {unknown} v */
+export const spendValid = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 && /** @type {number} */ (v) <= CLAIM_COIN_MOST;
+
+/**
+ * Gold another character's home asks this one to give up: paid out of the room the purse has to rise, which is the
+ * gold that left it. Answers the book after and whether it was given. @param {ClaimBook | null} book @param {number} n
+ */
+export function roomGiven(book, n) {
+  const b = claimBookOf(book) ?? {};
+  const room = b.rf ?? 0;
+  if (!Number.isSafeInteger(n) || n <= 0 || room < n) return { book: claimBookOf(b), ok: false };
+  const { rf: _rf, ...rest } = b;
+  return { book: claimBookOf(room - n > 0 ? { ...rest, rf: room - n } : rest), ok: true };
+}
+/** `book` with claim `i` kept as paid `c`, so the same claim asked again pays nothing more. @param {ClaimBook | null} book @param {string} i @param {number} c */
+export function claimKept(book, i, c) {
+  const b = claimBookOf(book) ?? {};
+  return claimBookOf({ ...b, ri: [...(b.ri ?? []), [i, c]].slice(-RECENT_MAX) });
+}
 
 /**
  * One claim answered on `book` at held second `seconds` for a character of `level`. Answers the book after, the coin
