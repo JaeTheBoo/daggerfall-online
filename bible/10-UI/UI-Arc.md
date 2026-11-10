@@ -84,6 +84,12 @@ the wordmark lands on bar 25. The landmarks are the game's own meshes and Dagger
 streets, ground and trees are the game's laws baked into `src/assets/intro/imperialSet.bin` by `tools/introSet.mjs`:
 masses where the camera flies high, each building where it flies low.
 
+**The film's map** (`src/ui/intro/introTamriel.js`). The continent the film pulls back to is the game's own map where the
+player has one: the trace of Daggerfall's map a game kept on this machine (`src/world/tamriel/tamrielBootCache.js`
+`latestTrace`), its land and nine provinces smoothed between the picture's pixels. On a first visit, before any game files
+are picked, the land is the owner's heightmap above its waterline and the provinces the authored rings, spread over that
+land. The heights are the heightmap's either way, and the map's words stand where that land puts them.
+
 **No credits** (CREDITS-OUT, the owner; `01-Overview/Port-Doctrine.md`). No screen credits a work or names its author:
 there is no About pane card, no logo card in the intro and no "by" on a Features row, which carries the mod's name
 alone. The site's last section is Legal: the trademark notice and the licence. The notices the MIT and OFL licences

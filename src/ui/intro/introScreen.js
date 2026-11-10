@@ -378,7 +378,12 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
     landscape = createIntroLandscape(canvas);
     // TITLE-DOOR: the continent drawn once it is in - a title that landed before it fades it in, one the film carried in
     // already stands on it
-    landscape?.mapReady.then((ok) => { if (ok && !over) { mapShown = true; lastFrame = null; requestDraw(); } });
+    landscape?.mapReady.then((ok) => {
+      if (!ok || over) return;
+      // the words stand where this continent's land puts them (the player's trace moves a province's middle)
+      landscape.mapLabels?.forEach((entry, k) => { if (labels[k]) labels[k].at = [...pictureToFilm(entry.at[0], entry.at[1])]; });
+      mapShown = true; lastFrame = null; requestDraw();
+    });
     // INTRO4: the city is built off this thread; the film opens on it, never on an empty lake - but a build that never
     // answers (a worker that hangs without an error) holds the gate no longer than the score's own load may
     const built = landscape ? Promise.race([landscape.ready, new Promise((resolve) => win.setTimeout(() => resolve(false), CITY_WAIT_MS))]) : Promise.resolve(false);

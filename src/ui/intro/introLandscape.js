@@ -357,8 +357,10 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
         tower: new Float32Array(Y.tower.flat()),
       };
     };
+    let mapLabels = null;
     const uploadField = (field) => {
       if (disposed) return;
+      mapLabels = field.labels ?? null;
       scene.field = {
         rgba: texture(field.w, field.h, gl.RGBA8, gl.RGBA, field.rgba, { mips: true }),
         border: texture(field.w, field.h, gl.R8, gl.RED, field.border, { mips: true }),
@@ -425,6 +427,10 @@ export function createIntroLandscape(canvas, { build = startIntroBuild } = {}) {
     return {
       ready,
       mapReady,
+      /** The map's words as the continent that arrived places them (introTamriel.js fieldLabels), or null. */
+      get mapLabels() {
+        return mapLabels;
+      },
       /** The last frame's projection of a point of the film's world into the canvas's CSS pixels: [x, y, in front]. */
       project(point) {
         const p = [point[0] - frame.eye[0], point[1] - frame.eye[1], point[2] - frame.eye[2]],

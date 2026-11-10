@@ -126,10 +126,10 @@
     ]
   },
   {
-    "name": "INTRO4-NO-BAY-IN-THE-HOLE",
+    "name": "INTRO5-THE-TRACE-PROVINCES-SHIFTED",
     "file": "src/ui/intro/introTamriel.js",
-    "old": "        if (k > 0)",
-    "new": "        if (k > 2)",
+    "old": "fieldId[Number(id)] = keyIndex.get(key) ?? 0;",
+    "new": "fieldId[(Number(id) % 9) + 1] = keyIndex.get(key) ?? 0;",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "INTRO4-PROVINCES-ONE-OFF",
     "file": "src/ui/intro/introTamriel.js",
-    "old": "    for (const r of p.rings) fillRing(id, w, h, r, k + 1, px);",
-    "new": "    for (const r of p.rings) fillRing(id, w, h, r, k + 2, px);",
+    "old": "    for (const r of ring.rings) fillRing(ringId, width, height, r, k + 1, perUnit);",
+    "new": "    for (const r of ring.rings) fillRing(ringId, width, height, r, k + 2, perUnit);",
     "tests": [
       "test/ui/intro4_film.test.js"
     ]
@@ -213,6 +213,33 @@
     "new": "  return [THEME_FALLBACK_URL];",
     "tests": [
       "test/ui/intro.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-SHELF-AS-LAND",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "  for (let i = 0; i < mask.length; i++) mask[i] = cells[i] >= RELIEF_SEA ? 1 : 0;",
+    "new": "  for (let i = 0; i < mask.length; i++) mask[i] = cells[i] >= RELIEF_SEA - 2 ? 1 : 0;",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-A-SEA-NAMED-ON-LAND",
+    "file": "src/ui/intro/introTamriel.js",
+    "old": "    if (open(col, row)) return [...sea.at];",
+    "new": "    return [...sea.at];",
+    "tests": [
+      "test/ui/intro4_film.test.js"
+    ]
+  },
+  {
+    "name": "INTRO5-THE-LATEST-OF-ANY-LAW",
+    "file": "src/world/tamriel/tamrielBootCache.js",
+    "old": "  if (!pointer || typeof pointer.key !== 'string' || !pointer.key.startsWith(`tamriel-boot:v${BOOT_CACHE_VERSION}:`))",
+    "new": "  if (!pointer || typeof pointer.key !== 'string')",
+    "tests": [
+      "test/world/bootcache.test.js"
     ]
   }
 ]
