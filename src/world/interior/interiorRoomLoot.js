@@ -39,6 +39,7 @@
 // memory's only a baseline.
 //
 // Pure but for the player's hands (liftPiece, givePiece through the claim ledger). Not a DFU member: Daggerfall has one player.
+import { packPut } from '../../systems/packWatch.js';
 import {
   baseSignature,
   claimOf,
@@ -187,7 +188,7 @@ export function createInteriorRoomLoot(net, bag) {
     for (const [id, p] of [...puts])
       if (p.canon === cup.canon && p.refused) {
         puts.delete(id);
-        givePiece(entity, p.item, pieceCount(p.item));
+        givePiece(entity, p.item, pieceCount(p.item), entity?.characterId ?? null);
       }
     const { list, seen } = composeRoomView(cup.st.base.items, cup.st.base.full, cup.st, [], pendingOf(cup));
     if (Array.isArray(t.items)) {
@@ -342,7 +343,7 @@ export function createInteriorRoomLoot(net, bag) {
         }
       for (const g of cup.gave)
         if (g.mint !== mint && now - g.at <= cross && was?.ids?.includes(g.id))
-          givePiece(entity, g.item, pieceCount(g.item)); // AUDIT OUTDOOR-LOOT C3: a put the losing roll still stored goes home - the roll that won never held it (one another took from it meanwhile is that taker's)
+          givePiece(entity, g.item, pieceCount(g.item), entity?.characterId ?? null); // AUDIT OUTDOOR-LOOT C3: a put the losing roll still stored goes home - the roll that won never held it (one another took from it meanwhile is that taker's)
       if (said) net.say(ROOM_TAKEN_TEXT);
     }
     cup.took = cup.took.filter((t) => t.mint === mint);
@@ -564,6 +565,7 @@ export function createInteriorRoomLoot(net, bag) {
       it: clearStolen(clone(piece)),
       tm: wall(),
     };
+    packPut(piece, n);
     if (laid) cup.composed.seen.set(obj, { sp: put.id, n: pieceCount(obj) }); // the piece is the container's now, and a take of it is read as one
     if (cup.composed.base !== st.base || !admit(obj)) {
       puts.set(put.id, {
@@ -776,7 +778,7 @@ export function createInteriorRoomLoot(net, bag) {
       for (const [id, p] of [...puts])
         if (p.refused || now - p.at >= ROOM_CLAIM_TIMEOUT_MS) {
           puts.delete(id);
-          givePiece(entity, p.item, pieceCount(p.item));
+          givePiece(entity, p.item, pieceCount(p.item), entity?.characterId ?? null);
         }
     },
     /** Tests only. */

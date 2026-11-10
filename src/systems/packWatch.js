@@ -15,7 +15,8 @@ import {
   placePieces,
 } from '../net/realm/pieceBook.js';
 import { pileFromOf, pileStacks } from './pileFrom.js';
-import { goldRead } from './gainGate.js';
+import { goldRead, goldPlaced } from './gainGate.js';
+import { isGoldPieces } from './inventory.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -32,6 +33,26 @@ export const PACK_WAIT_TRIES = 72;
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number, onTaken: ((n: number) => void) | null } | null}
  */
 let watch = null;
+/** What the player put down for others since the last read (packPut): told to the home with the next frame.
+ *  @type {{ uid?: string, key?: string, n?: number, g?: number }[]} */
+let offers = [];
+
+/**
+ * `n` of `item` just put down for others, in a container another player may take from: told to the home at once, so
+ * the one who takes it has it at once and this character has it no more. Coin put down is no payment (goldRead).
+ * @param {any} item @param {number} [n]
+ */
+export function packPut(item, n) {
+  if (!watch || watch.off || !item || typeof item !== 'object') return;
+  const count = Number.isSafeInteger(n) && /** @type {number} */ (n) > 0 ? /** @type {number} */ (n) : countOf(item);
+  if (isGoldPieces(item)) {
+    offers.push({ g: count });
+    goldPlaced(-count);
+  } else if (isPurse(item)) return;
+  else if (stacks(item)) offers.push({ key: stackKeyOf(item), n: count });
+  else if (typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) offers.push({ uid: item.uid });
+  void packRead();
+}
 
 const idOf = (/** @type {() => number} */ rand) =>
   Array.from({ length: 16 }, () => Math.floor(rand() * 16).toString(16)).join('');
@@ -91,6 +112,7 @@ export function setPackHome(
           onTaken,
         }
       : null;
+  offers = [];
   if (!watch) return;
   rebase(watch);
   const w = watch;
@@ -187,12 +209,17 @@ export async function packRead() {
     }
   }
   for (const k of w.counts.keys()) if (!now.has(k)) w.counts.delete(k);
-  if (!as.length && !us.length) return 0;
+  const of = offers.splice(0, ARRIVALS_MAX);
+  if (!as.length && !us.length && !of.length) return 0;
   w.busy = true;
   /** @type {any} */
   let r;
   try {
-    r = await w.session.pack({ ...(as.length ? { as } : {}), ...(us.length ? { us } : {}) });
+    r = await w.session.pack({
+      ...(as.length ? { as } : {}),
+      ...(us.length ? { us } : {}),
+      ...(of.length ? { of } : {}),
+    });
   } catch {
     r = { ok: false, why: 'offline' };
   }
@@ -201,6 +228,7 @@ export async function packRead() {
   if (!r?.ok) {
     // the frame did not go, or the home could not take it: the same pieces are asked again at the next read
     for (const a of asks.values()) if (a.obj) w.asked.delete(a.obj);
+    offers.unshift(...of);
     if (r?.why === 'off') w.off = true;
     return 0;
   }

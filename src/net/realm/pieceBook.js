@@ -8,7 +8,15 @@ import { possessedItemLists } from '../../systems/item/possessedItems.js';
 import { isStackable, isGoldPieces } from '../../systems/inventory.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
 import { keyOf } from './claimBook.js';
-import { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf } from './pieceBookShape.js';
+import {
+  PIECE_UID_RE,
+  ARRIVALS_MAX,
+  ACCEPTED_MAX,
+  AWAY_MAX,
+  STACK_ROOMS_MAX,
+  OFFERED_MAX,
+  pieceBookOf,
+} from './pieceBookShape.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
 /** @typedef {import('./pieceBookShape.js').PieceBook} PieceBook */
@@ -142,14 +150,27 @@ export const arrivalValid = (a) =>
   !isPurse(a.it) &&
   (a.from === undefined || (typeof a.from === 'string' && /^[0-9a-zA-Z_-]{1,64}$/.test(a.from))) &&
   (a.n === undefined || (Number.isSafeInteger(a.n) && a.n > 0 && a.n <= 65_535));
+/** Whether `o` is an offer as a page says it: a piece by its id, a stack by its key and count, or gold. @param {any} o */
+export const offerValid = (o) =>
+  record(o) &&
+  ((typeof o.uid === 'string' && PIECE_UID_RE.test(o.uid)) ||
+    (typeof o.key === 'string' &&
+      /^[0-9a-z]{1,11}$/.test(o.key) &&
+      Number.isSafeInteger(o.n) &&
+      o.n > 0 &&
+      o.n <= 65_535) ||
+    (Number.isSafeInteger(o.g) && o.g > 0 && o.g <= 1_000_000_000));
 /** Whether `m` is a pack frame: its number, and arrivals (`as`) or changes of power (`us`), ARRIVALS_MAX of each at
  *  most, no id twice. @param {any} m */
 export const packFrameOk = (m) => {
   if (!record(m) || !Number.isSafeInteger(m.q) || m.q < 0) return false;
   const as = m.as === undefined ? [] : m.as;
   const us = m.us === undefined ? [] : m.us;
-  if (!Array.isArray(as) || !Array.isArray(us) || as.length + us.length === 0) return false;
-  if (as.length > ARRIVALS_MAX || us.length > ARRIVALS_MAX) return false;
+  const of = m.of === undefined ? [] : m.of;
+  if (!Array.isArray(as) || !Array.isArray(us) || !Array.isArray(of) || as.length + us.length + of.length === 0)
+    return false;
+  if (as.length > ARRIVALS_MAX || us.length > ARRIVALS_MAX || of.length > ARRIVALS_MAX || !of.every(offerValid))
+    return false;
   if (!as.every(arrivalValid) || !us.every((u) => arrivalValid({ k: 'power', ...u }) && !!uidOf(u.it))) return false;
   return new Set([...as, ...us].map((/** @type {any} */ a) => a.i)).size === as.length + us.length;
 };
@@ -171,8 +192,15 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
   if (stacks(a.it)) {
     const n = a.n ?? countOf(a.it);
     const k = stackKeyOf(a.it);
-    // the home's count and the room it gave: the game server's grants and what fell before are already in it
-    const most = (held.counts.get(k) ?? 0) + (b.sk?.[k] ?? 0);
+    // the home's count, less what was put down for others since its last save, and the room it gave
+    let most = (held.counts.get(k) ?? 0) - (b.on?.[k] ?? 0) + (b.sk?.[k] ?? 0);
+    // what the character itself put down and nobody took comes back first
+    const mine = Math.min(Math.max(0, n - most), b.os?.[k] ?? 0);
+    if (mine > 0) {
+      b.os = { ...(b.os ?? {}), [k]: (b.os?.[k] ?? 0) - mine };
+      b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + mine };
+      most += mine;
+    }
     if (n <= most) return { book: done(), most };
     // a pile's giver has not let go yet: the page asks again
     if (!open(false)) return { book: done(), most, no: !kind ? 'kind' : a.k === 'pile' ? 'wait' : 'source' };
@@ -181,7 +209,15 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
   }
   const uid = uidOf(a.it);
   const print = printOf(a.it);
-  if (uid && (held.by.has(uid) || (b.ar ?? []).some(([u]) => u === uid))) return { book: done(), has: true };
+  const given = !!uid && (b.gv ?? []).includes(uid);
+  // a piece the character put down and nobody took is its own again
+  if (uid && !given && (b.of ?? []).some(([u]) => u === uid)) {
+    b.of = (b.of ?? []).filter(([u]) => u !== uid);
+    if (!held.by.has(uid))
+      b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([uid, print])].slice(-ACCEPTED_MAX);
+    return { book: done(), has: true };
+  }
+  if (uid && !given && (held.by.has(uid) || (b.ar ?? []).some(([u]) => u === uid))) return { book: done(), has: true };
   const away = uid ? (b.aw ?? []).find(([u]) => u === uid) : null;
   if (away) {
     // the character's own piece, back as it left: a piece that came back stronger is a change of power, asked apart
@@ -200,24 +236,49 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), lawful, min
 }
 
 /**
- * What a home gives up to another character's home, which asked for it by name: a piece away from its character
- * (`uid`, with the print it left with), or so many of a stacking kind (`key`, `n`) out of the room that kind has.
- * Given once: the piece leaves the away list, the room falls. Answers the book after and whether it was given.
+ * What a character puts down for others, told as it does it: a piece it holds (`uid`), or so many of a stacking
+ * kind (`key`, `n`). Only what the home holds can be offered, and a piece once. Answers the book after and whether
+ * the offer stands. @param {PieceBook | null} book @param {{ by: Map<string, any>, counts: Map<string, number> }} held
+ * @param {{ uid?: unknown, key?: unknown, n?: unknown }} o
+ */
+export function offerVerdict(book, held, o) {
+  const b = pieceBookOf(book) ?? {};
+  const no = () => ({ book: pieceBookOf(b), ok: false });
+  if (typeof o?.uid === 'string') {
+    const it = held.by.get(o.uid);
+    if (!it || (b.of ?? []).some(([u]) => u === o.uid) || (b.gv ?? []).includes(o.uid)) return no();
+    b.of = [...(b.of ?? []), /** @type {[string, string]} */ ([o.uid, printOf(it)])].slice(-OFFERED_MAX);
+    return { book: pieceBookOf(b), ok: true };
+  }
+  const n = /** @type {number} */ (o?.n);
+  if (typeof o?.key !== 'string' || !Number.isSafeInteger(n) || n <= 0) return no();
+  if ((held.counts.get(o.key) ?? 0) - (b.on?.[o.key] ?? 0) < n) return no();
+  b.os = { ...(b.os ?? {}), [o.key]: (b.os?.[o.key] ?? 0) + n };
+  b.on = { ...(b.on ?? {}), [o.key]: (b.on?.[o.key] ?? 0) + n };
+  return { book: pieceBookOf(b), ok: true };
+}
+
+/**
+ * What a home gives up to another character's home, which asked for it by name: a piece its character put down for
+ * others (`uid`, with the print it was put down with), or so many of a stacking kind (`key`, `n`). Only what was
+ * offered is given, and once: a piece sold or stored is no offer. Answers the book after and whether it was given.
  * @param {PieceBook | null} book @param {{ uid?: unknown, print?: unknown, key?: unknown, n?: unknown }} ask
  */
 export function giveVerdict(book, ask) {
   const b = pieceBookOf(book) ?? {};
   if (typeof ask?.uid === 'string') {
-    const at = (b.aw ?? []).findIndex(([u, p]) => u === ask.uid && p === ask.print);
+    const at = (b.of ?? []).findIndex(([u, p]) => u === ask.uid && p === ask.print);
     if (at < 0) return { book: pieceBookOf(b), ok: false };
-    b.aw = (b.aw ?? []).filter((_, i) => i !== at);
+    b.of = (b.of ?? []).filter((_, i) => i !== at);
+    // his no more, though his save still holds it until the next one
+    b.gv = [...(b.gv ?? []), ask.uid].slice(-OFFERED_MAX);
     return { book: pieceBookOf(b), ok: true };
   }
   const n = /** @type {number} */ (ask?.n);
   if (typeof ask?.key !== 'string' || !Number.isSafeInteger(n) || n <= 0) return { book: pieceBookOf(b), ok: false };
-  const have = b.sk?.[ask.key] ?? 0;
+  const have = b.os?.[ask.key] ?? 0;
   if (have < n) return { book: pieceBookOf(b), ok: false };
-  b.sk = { ...(b.sk ?? {}), [ask.key]: have - n };
+  b.os = { ...(b.os ?? {}), [ask.key]: have - n };
   return { book: pieceBookOf(b), ok: true };
 }
 
@@ -252,6 +313,10 @@ export function packSettled(paged, held, book, { on, mint }) {
   const was = piecesOf(held);
   const accepted = new Map([...(b.ar ?? []), ...(b.up ?? [])]);
   const away = new Map(b.aw ?? []);
+  // what the character put down for others: a piece given is its own no more, and one still offered is not away
+  const given = new Set(b.gv ?? []);
+  const offered = new Map(b.of ?? []);
+  const put = b.on ?? {};
   /** @type {Record<string, number>} */
   const said = {};
   const say = (/** @type {string} */ k) => (said[k] = (said[k] ?? 0) + 1);
@@ -270,7 +335,7 @@ export function packSettled(paged, held, book, { on, mint }) {
       if (stacks(it)) {
         const k = stackKeyOf(it);
         const have = counts.get(k) ?? 0;
-        const most = (was.counts.get(k) ?? 0) + (room[k] ?? 0);
+        const most = (was.counts.get(k) ?? 0) - (put[k] ?? 0) + (room[k] ?? 0);
         const n = countOf(it);
         if (have + n > most) {
           say('stack');
@@ -286,7 +351,8 @@ export function packSettled(paged, held, book, { on, mint }) {
         continue;
       }
       const uid = uidOf(it);
-      const known = !!uid && (was.by.has(uid) || accepted.has(uid) || away.has(uid));
+      const known =
+        !!uid && !given.has(uid) && (was.by.has(uid) || accepted.has(uid) || away.has(uid) || offered.has(uid));
       if (!known || seen.has(uid)) {
         say(known ? 'copy' : 'piece');
         if (on) {
@@ -300,6 +366,8 @@ export function packSettled(paged, held, book, { on, mint }) {
         continue;
       }
       seen.add(uid);
+      // a piece offered that stands in the save again was taken back
+      offered.delete(/** @type {string} */ (uid));
       const mine = was.by.get(/** @type {string} */ (uid));
       const print = printOf(it);
       const ok =
@@ -318,18 +386,21 @@ export function packSettled(paged, held, book, { on, mint }) {
   }
   // what left the character's hands may come back: a single piece by its id, a stack by its count
   const gone = [...was.by]
-    .filter(([uid]) => !seen.has(uid))
+    .filter(([uid]) => !seen.has(uid) && !given.has(uid) && !offered.has(uid))
     .map(([uid, it]) => /** @type {[string, string]} */ ([uid, printOf(it)]));
   b.aw = [...[...away].filter(([uid]) => !seen.has(uid)), ...gone].slice(-AWAY_MAX);
   /** @type {Record<string, number>} */
   const sk = {};
   for (const k of new Set([...was.counts.keys(), ...Object.keys(room)])) {
-    const left = (was.counts.get(k) ?? 0) + (room[k] ?? 0) - (counts.get(k) ?? 0);
+    const left = (was.counts.get(k) ?? 0) - (put[k] ?? 0) + (room[k] ?? 0) - (counts.get(k) ?? 0);
     if (left > 0) sk[k] = left;
   }
   b.sk = Object.fromEntries(Object.entries(sk).slice(-STACK_ROOMS_MAX));
+  b.of = [...offered];
   delete b.ar;
   delete b.up;
+  delete b.gv;
+  delete b.on;
   return { book: pieceBookOf(b), said, dropped, back };
 }
 

@@ -9,16 +9,19 @@ export const ARRIVALS_MAX = 16;
 export const ACCEPTED_MAX = 512;
 /** The most pieces a home remembers as away: put down, on a shelf, sold. The oldest are let go. */
 export const AWAY_MAX = 512;
-/** The most stacking kinds a home keeps room for. */
+/** The most stacking kinds a home keeps room for, and the most pieces it holds offered or given. */
 export const STACK_ROOMS_MAX = 256;
+export const OFFERED_MAX = 256;
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * The home's piece book, beside the claim book on the held clock (`pb`): `ar` the arrivals accepted since the last
- * save (id and print), `up` the changes of power accepted (id and print), `aw` the pieces away (id and print), and
- * `sk` the room each stacking kind has to rise.
- * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number> }} PieceBook
+ * save (id and print), `up` the changes of power accepted, `aw` the pieces away, `sk` the room each stacking kind
+ * has to rise. For what a character puts down for others: `of` the pieces offered (id and print), `gv` the ids given
+ * since the last save, `os` the count of each stacking kind offered, `on` the count offered since the last save.
+ * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
+ *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> }} PieceBook
  */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
@@ -37,23 +40,35 @@ const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
           .map((e) => [e[0], e[1]])
       )
     : [];
+const tally = (/** @type {unknown} */ v) =>
+  record(v)
+    ? Object.entries(/** @type {Record<string, unknown>} */ (v))
+        .filter(([k, n]) => /^[0-9a-z]{1,11}$/.test(k) && Number.isSafeInteger(n) && /** @type {number} */ (n) > 0)
+        .slice(-STACK_ROOMS_MAX)
+    : [];
+
 /** `v` as a piece book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {PieceBook | null} */
 export function pieceBookOf(v) {
   if (!record(v)) return null;
   const o = /** @type {Record<string, unknown>} */ (v);
-  /** @type {PieceBook} */
+  /** @type {any} */
   const out = {};
-  const ar = pairs(o.ar, ACCEPTED_MAX);
-  if (ar.length) out.ar = ar;
-  const up = pairs(o.up, ACCEPTED_MAX);
-  if (up.length) out.up = up;
-  const aw = pairs(o.aw, AWAY_MAX);
-  if (aw.length) out.aw = aw;
-  const sk = record(o.sk)
-    ? Object.entries(/** @type {Record<string, unknown>} */ (o.sk))
-        .filter(([k, n]) => /^[0-9a-z]{1,11}$/.test(k) && Number.isSafeInteger(n) && /** @type {number} */ (n) > 0)
-        .slice(-STACK_ROOMS_MAX)
+  for (const [k, most] of /** @type {const} */ ([
+    ['ar', ACCEPTED_MAX],
+    ['up', ACCEPTED_MAX],
+    ['aw', AWAY_MAX],
+    ['of', OFFERED_MAX],
+  ])) {
+    const list = pairs(o[k], most);
+    if (list.length) out[k] = list;
+  }
+  const gv = Array.isArray(o.gv)
+    ? o.gv.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)).slice(-OFFERED_MAX)
     : [];
-  if (sk.length) out.sk = /** @type {Record<string, number>} */ (Object.fromEntries(sk));
+  if (gv.length) out.gv = [...gv];
+  for (const k of ['sk', 'os', 'on']) {
+    const t = tally(o[k]);
+    if (t.length) out[k] = Object.fromEntries(t);
+  }
   return Object.keys(out).length ? out : null;
 }

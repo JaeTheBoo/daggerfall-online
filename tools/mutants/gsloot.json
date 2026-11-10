@@ -202,8 +202,8 @@
   {
     "name": "GSLOOT-the-leave-gives-back",
     "file": "src/scenes/roomLootHost.js",
-    "old": "if (m.claim && !m.lapsed && !gsJudges(m.canon)) roomGive(m.item, m.give);",
-    "new": "if (m.claim && !m.lapsed) roomGive(m.item, m.give);",
+    "old": "if (m.claim && !m.lapsed && !gsJudges(m.canon)) roomGive(m.item, m.give, putterOf(m.claim.sp));",
+    "new": "if (m.claim && !m.lapsed) roomGive(m.item, m.give, putterOf(m.claim.sp));",
     "tests": [
       "test/systems/partyloot.test.js"
     ]

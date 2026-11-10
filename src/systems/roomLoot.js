@@ -654,14 +654,14 @@ export function givePiece(
 ) {
   if (n <= 0) return;
   if (!notCarried([item])?.length) return;
-  // a piece another character stored: its giver is named, for the home to ask that character's home (pileFrom.js)
-  const giver = from && from !== entity?.characterId ? from : null;
+  // a stored piece names who put it down, for the home to move it between the two (pileFrom.js); the player's own
+  // coin comes back out of its own offer
   if (isGoldPieces(item)) {
-    addGoldPieces(entity, n, giver ? { kind: 'pile', key: giver } : 'told');
+    addGoldPieces(entity, n, from ? { kind: 'pile', key: from } : 'told');
     return;
   }
   const piece = Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item;
-  if (giver) pileFrom(piece, giver);
+  if (from && from !== entity?.characterId) pileFrom(piece, from);
   addItem((entity.items ??= []), piece);
 }
 

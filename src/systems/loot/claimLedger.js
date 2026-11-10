@@ -209,7 +209,7 @@ export function createClaimLedger({
     for (const c of claims.values()) {
       if (c.done || c.lapsed || (now !== null && now - c.at >= lapseMs) || !which(c)) continue;
       c.done = true;
-      givePiece(entity, c.item, c.give);
+      givePiece(entity, c.item, c.give, putterOf(c.sp));
       kept.push(c);
     }
     return kept;

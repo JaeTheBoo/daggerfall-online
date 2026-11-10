@@ -71,8 +71,8 @@ export function keyOf(kind, key) {
 /**
  * The book: `pk` the keys paid until a held second, `fv` the keys paid for good, `ri` the newest claims paid (id and
  * coin), and `g` the coin gained in thousandths (`[spent, at]`), which drains at the hour's pace from held second `at`.
- * `rf` is the room the purse has to rise with no change told (purseMoved).
- * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: number }} ClaimBook
+ * `rf` is the room the purse has to rise with no change told (purseMoved), `og` the gold put down for others.
+ * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: number, og?: number }} ClaimBook
  */
 
 /** `v` as a claim book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {ClaimBook | null} */
@@ -101,6 +101,7 @@ export function claimBookOf(v) {
   const g = o.g;
   if (Array.isArray(g) && g.length === 2 && count(g[0]) && count(g[1]) && g[0] > 0) out.g = [g[0], g[1]];
   if (count(o.rf) && /** @type {number} */ (o.rf) > 0) out.rf = Math.min(/** @type {number} */ (o.rf), ROOM_MOST);
+  if (count(o.og) && /** @type {number} */ (o.og) > 0) out.og = Math.min(/** @type {number} */ (o.og), ROOM_MOST);
   return Object.keys(out).length ? out : null;
 }
 
@@ -133,15 +134,22 @@ export const spendValid = (v) =>
   Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 && /** @type {number} */ (v) <= CLAIM_COIN_MOST;
 
 /**
- * Gold another character's home asks this one to give up: paid out of the room the purse has to rise, which is the
- * gold that left it. Answers the book after and whether it was given. @param {ClaimBook | null} book @param {number} n
+ * Gold a character put down for others, told as it does it: kept as offered (`og`). @param {ClaimBook | null} book @param {number} n
+ */
+export function goldOffered(book, n) {
+  const b = claimBookOf(book) ?? {};
+  return claimBookOf({ ...b, og: (b.og ?? 0) + n });
+}
+/**
+ * Gold asked of what a character put down for others: given once, out of what was offered and nothing else. Gold
+ * it spent is no offer. Answers the book after and whether it was given. @param {ClaimBook | null} book @param {number} n
  */
 export function roomGiven(book, n) {
   const b = claimBookOf(book) ?? {};
-  const room = b.rf ?? 0;
-  if (!Number.isSafeInteger(n) || n <= 0 || room < n) return { book: claimBookOf(b), ok: false };
-  const { rf: _rf, ...rest } = b;
-  return { book: claimBookOf(room - n > 0 ? { ...rest, rf: room - n } : rest), ok: true };
+  const have = b.og ?? 0;
+  if (!Number.isSafeInteger(n) || n <= 0 || have < n) return { book: claimBookOf(b), ok: false };
+  const { og: _og, ...rest } = b;
+  return { book: claimBookOf(have - n > 0 ? { ...rest, og: have - n } : rest), ok: true };
 }
 /** `book` with claim `i` kept as paid `c`, so the same claim asked again pays nothing more. @param {ClaimBook | null} book @param {string} i @param {number} c */
 export function claimKept(book, i, c) {
@@ -165,6 +173,7 @@ export function claimVerdict(book, claim, { level, seconds, log = false }, kinds
     ri: was.ri ?? [],
     g: was.g ?? null,
     rf: was.rf ?? null,
+    og: was.og ?? null,
   };
   const done = () => claimBookOf(b);
   const before = b.ri.find(([i]) => i === claim.i);
