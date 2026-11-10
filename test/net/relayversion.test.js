@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world316: 'f9648caca7e0c7b8a03c5b9c4eab82d7106e35dd2e659c5ff4f11e5da016a9ae',   // world315's relay, a location's blocks read apart from its outline (world/terrain/terrainTiles.js, in the bundle): a home's law is the same
   world315: '95a6eba2821b790591d794cee4a08cbc11799bfb68bb015c74fafdb1208bfbb7',   // world314's relay with the gain door: a home answers its page's claims in memory
   world314: '4f330d8d603039c15e35e6432ffe59eb2d03d0b7d5804e028f87484dec5fbf3a',   // world313's relay whose homes keep the cell of each socket a page holds on the road, start a journey from the cell that holds its origin, and take a station's fee from any seat
   world313: '1ecbadc39b5c72221a6153b28e1bfe12e13a04492970c7e6228ed65b0532fad7',   // world312's relay whose homes judge training, spells, services, journeys, a journey's fare given back and station fees as paid acts, tell a world cell as a seat, and close a page from before that law
