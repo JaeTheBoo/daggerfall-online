@@ -18,7 +18,7 @@ import * as T from '../../../src/world/settle2/settle2Towns.js';
 import * as Bk from '../../../src/world/settle2/settle2Blocks.js';
 import { settle2Features, featureShapeOf, featureModel, isSettle2ModelId, dressId } from '../../../src/world/settle2/settle2Features.js';
 import { settle2Dressing, STYLE_DRESS, drawnSpan, DRESS_LAW } from '../../../src/world/settle2/settle2Dressing.js';
-import { DRESS_KINDS, DRESS_INDEX, dressCode, dressShapeOf, dressModel, DRESS_STEP_M, DRESS_FOOT_STEPS, DRESS_VARIANTS, ringOf } from '../../../src/world/settle2/settle2DressModels.js';
+import { DRESS_KINDS, DRESS_INDEX, dressCode, dressShapeOf, dressModel, DRESS_STEP_M, DRESS_FOOT_STEPS, DRESS_VARIANTS, ringOf, STYLE_FEATURE_LOOK, STALL_CLOTH } from '../../../src/world/settle2/settle2DressModels.js';
 import { generateBakedTown, townRectOf, overlaps, wayGap, STYLES } from '../../../src/world/gen2/settle/settlementGen.js';
 import { TEST_SETTLEMENTS } from '../../../src/world/gen2/settle/testSettlements.js';
 import { drawnAt, groundOnPad } from '../../../src/world/gen2/padLaw.js';
@@ -58,6 +58,21 @@ test('WG2-DRESS EVERY CULTURE ITS OWN: each of the nine cultures names five to e
     }
   }
   assert.equal(owner.size, DRESS_KINDS.length, 'every kind a culture\'s');
+});
+
+test('WG2-DRESS A CULTURE\'S WELL AND STALLS: a town\'s well wears its culture\'s roof and its stalls its culture\'s cloth, Daggerfall\'s own hangings (mutants: the cloth unread, the roof unread)', () => {
+  assert.deepEqual(Object.keys(STYLE_FEATURE_LOOK).sort(), STYLES.map((style) => style.key).sort());
+  assert.ok(new Set(Object.values(STYLE_FEATURE_LOOK).map((look) => `${look.wellRoof},${look.cloth}`)).size >= 5, 'the cultures told apart');
+  let stalls = 0;
+  for (const one of ALL) {
+    const look = STYLE_FEATURE_LOOK[one.town.style];
+    for (const feature of one.placed.filter((f) => f.kind === 'well' || f.kind === 'stall')) {
+      const shape = featureShapeOf(feature.id), pictures = featureModel(feature.id).subMeshes.map((sub) => `${sub.textureArchive}_${sub.textureRecord}`);
+      if (feature.kind === 'well') assert.ok(shape.roofRec === look.wellRoof && pictures.includes(`169_${look.wellRoof}`), `${one.town.id}: its well's roof`);
+      else { assert.ok(shape.roofRec === look.cloth && pictures.includes(STALL_CLOTH[look.cloth].join('_')), `${one.town.id}: its stall's cloth`); stalls++; }
+    }
+  }
+  assert.ok(stalls > 100);
 });
 
 test('WG2-DRESS THE MODELS: every kind builds at every footing and variant; below a body\'s head it stays inside its footprint, a hung one flat to its wall behind it; its footing reaches its code\'s depth; its code reads back; the rings are exact circles (mutants: a footing cut short, the foot unread, the variant unread)', () => {

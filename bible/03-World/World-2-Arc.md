@@ -38,7 +38,7 @@ stilts and platforms); a validator. The RMB adapter and site selection by type a
 nothing yet (Open). Towns are made offline on the bake's own
 ground and ship in their region's bake, refused whole on any problem. In the streamed world they stand with doors,
 interiors, walls, gates, yards, paths, terraces, stairs, wells, stalls, docks, bridges and stilt platforms, their ways
-worn into the ground and crops on their fields. A door is judged on the ground the stream draws (`padLaw.js` `drawnAt`). A town's plan is a ring, a spine or a
+worn into the ground, crops on their fields and their culture's props about them. A door is judged on the ground the stream draws (`padLaw.js` `drawnAt`). A town's plan is a ring, a spine or a
 waterfront. Five prototype towns: Tava Wells, Hollowstone, Sentry Hold, Reedford and Hist Shallows.
 
 ### The World Editor
@@ -81,7 +81,9 @@ static door and its interior as the subrecord's. `scenes/dungeonContext.js` has 
 ## Daggerfall Unity
 
 DFU reads WOODS.WLD and CLIMATE.PAK and lays every town from RMB blocks. The generator, the bakes, the seam,
-settlements without RMB and the editor are ours.
+settlements without RMB and the editor are ours. DFU dresses a town with its blocks' own models and flats, the same
+sets in every province; a World 2.0 town's props are ours, chosen by its culture from the lore (Canon, "A town's
+dressing").
 
 ## Code and tests
 
@@ -97,6 +99,9 @@ settlements without RMB and the editor are ours.
 - `test/world/settle2/wg2towns.test.js`, `wg2towns_freeware.test.js`, `wg2towns_features.test.js` - the towns standing
 - `test/world/settle2/wg2crops.test.js` - a town's fields sown, the plant of the climate and the season, none on water or
   a road (mutants `tools/mutants/wg2crops.json`)
+- `test/world/settle2/wg2dressing.test.js` - each culture's props: its own kinds, their models, every kind standing,
+  none on a way, a door, a stair or a feature, on the drawn ground, the same every time, in the blocks (mutants
+  `tools/mutants/wg2dressing.json`)
 - `test/world/gen2/wg2_townplans.test.js` - a town's plan, its wall and gates, its stairs, its yards and paths, and its
   ways worn into the ground
 - `test/world/gen2/wg2_identity.test.js` - a town's ordinal and map id, the document's towns, the ledger's books, the

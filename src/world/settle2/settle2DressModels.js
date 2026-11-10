@@ -78,6 +78,22 @@ const PAINT = Object.freeze({
  *  and the fire pit's flames alone, so no black round them shows. */
 const CROP = Object.freeze({ glass: [0.28, 0.32, 0.72, 0.8], flame: [0.36, 0.5, 0.64, 0.78], whole: [0, 0, 1, 1], round: [0.06, 0.06, 0.94, 0.94] });
 
+/** A culture's look on its town's own well and stalls: the well's roof (TEXTURE.169's record: thatch, moss, tile,
+ *  shingle) and its stalls' cloth (STALL_CLOTH's). */
+export const STYLE_FEATURE_LOOK = Object.freeze({
+  redguard: { wellRoof: 2, cloth: 1 },
+  nord: { wellRoof: 3, cloth: 3 },
+  dunmer: { wellRoof: 1, cloth: 3 },
+  bosmer: { wellRoof: 1, cloth: 3 },
+  argonian: { wellRoof: 0, cloth: 3 },
+  breton: { wellRoof: 3, cloth: 2 },
+  altmer: { wellRoof: 2, cloth: 2 },
+  khajiit: { wellRoof: 2, cloth: 1 },
+  imperial: { wellRoof: 2, cloth: 0 },
+});
+/** A stall's cloths: terracotta paint, and Daggerfall's red, blue and brown hangings (TEXTURE.049). */
+export const STALL_CLOTH = Object.freeze([PAINT.terracotta, CLOTH.red, CLOTH.blue, CLOTH.brown]);
+
 // ---- exact rings: square roots alone, no approximated function --------------------------------------------------------
 const SQRT3_HALF = Math.sqrt(3) / 2,
   COS_SIXTEENTH = Math.sqrt(2 + Math.SQRT2) / 2,
@@ -193,8 +209,8 @@ function annulus(builder, tex, [x, y, z], outer, inner, sides = 8, up = 1) {
 function disc(builder, tex, centre, radius, across, up, normal, crop = CROP.round, sides = 12, twoSided = false) {
   const [left, top, right, bottom] = crop,
     ring = ringOf(sides);
-  const point = ([c, s]) => plus(centre, plus(times(across, c * radius), times(up, s * radius)));
-  const uvOf = ([c, s]) => [left + ((c + 1) / 2) * (right - left), -(top + ((1 - s) / 2) * (bottom - top))];
+  const point = ([cos, sin]) => plus(centre, plus(times(across, cos * radius), times(up, sin * radius)));
+  const uvOf = ([cos, sin]) => [left + ((cos + 1) / 2) * (right - left), -(top + ((1 - sin) / 2) * (bottom - top))];
   const middle = [(left + right) / 2, -(top + bottom) / 2];
   for (let k = 0; k < ring.length; k++) {
     const a = ring[k],
@@ -206,17 +222,17 @@ function disc(builder, tex, centre, radius, across, up, normal, crop = CROP.roun
 /** A flat panel about `centre`: `right` and `up` its half-extents (the viewer's right and up), facing `normal`, a picture's
  *  crop over it; `twoSided`, a cloth seen from behind too. */
 function panel(builder, tex, centre, right, up, normal, crop = CROP.whole, twoSided = false) {
-  const p0 = sub(sub(centre, right), up),
-    p1 = sub(plus(centre, right), up),
-    p2 = plus(plus(centre, right), up),
-    p3 = plus(sub(centre, right), up);
-  builder.quad(tex, p0, p1, p2, p3, normal, cropUv(crop));
-  if (twoSided) builder.quad(tex, p1, p0, p3, p2, times(normal, -1), cropUv(crop));
+  const bottomLeft = sub(sub(centre, right), up),
+    bottomRight = sub(plus(centre, right), up),
+    topRight = plus(plus(centre, right), up),
+    topLeft = plus(sub(centre, right), up);
+  builder.quad(tex, bottomLeft, bottomRight, topRight, topLeft, normal, cropUv(crop));
+  if (twoSided) builder.quad(tex, bottomRight, bottomLeft, topLeft, topRight, times(normal, -1), cropUv(crop));
 }
 /** A cloth both ways from four corners in turn (an awning, a hide, a wing). */
-function sheet(builder, tex, p0, p1, p2, p3) {
-  const normal = unit(cross(sub(p1, p0), sub(p3, p0)));
-  builder.sheet(tex, p0, p1, p2, p3, normal, [
+function sheet(builder, tex, bottomLeft, bottomRight, topRight, topLeft) {
+  const normal = unit(cross(sub(bottomRight, bottomLeft), sub(topLeft, bottomLeft)));
+  builder.sheet(tex, bottomLeft, bottomRight, topRight, topLeft, normal, [
     [0, -1],
     [1, -1],
     [1, 0],
@@ -224,10 +240,10 @@ function sheet(builder, tex, p0, p1, p2, p3) {
   ]);
 }
 /** A triangle of cloth both ways. */
-function pennant(builder, tex, a, b, c) {
-  const normal = unit(cross(sub(b, a), sub(c, a)));
-  builder.tri(tex, a, b, c, normal, [0, -1], [1, -1], [0.5, 0]);
-  builder.tri(tex, a, b, c, times(normal, -1), [0, -1], [1, -1], [0.5, 0]);
+function pennant(builder, tex, a, b, cos) {
+  const normal = unit(cross(sub(b, a), sub(cos, a)));
+  builder.tri(tex, a, b, cos, normal, [0, -1], [1, -1], [0.5, 0]);
+  builder.tri(tex, a, b, cos, times(normal, -1), [0, -1], [1, -1], [0.5, 0]);
 }
 /** A round pole from `from` to `to`, its radius narrowing from `fromRadius` to `toRadius`, its far end capped. */
 function tube(builder, tex, from, to, fromRadius, toRadius = fromRadius, sides = 6, cap = tex) {
@@ -237,7 +253,7 @@ function tube(builder, tex, from, to, fromRadius, toRadius = fromRadius, sides =
     ring = ringOf(sides),
     length = Math.sqrt(dot(sub(to, from), sub(to, from))),
     slope = (fromRadius - toRadius) / (length || 1);
-  const at = (end, [c, s], radius) => plus(end, plus(times(side, c * radius), times(over, s * radius)));
+  const at = (end, [cos, sin], radius) => plus(end, plus(times(side, cos * radius), times(over, sin * radius)));
   for (let k = 0; k < ring.length; k++) {
     const a = ring[k],
       b = ring[(k + 1) % ring.length],
@@ -265,8 +281,8 @@ function beam(builder, tex, from, to, halfWide, halfDeep = halfWide, hint = null
     [-1, 1, -1, -1, times(side, -1)],
     [-1, -1, 1, -1, times(over, -1)],
   ];
-  for (const [a0, b0, a1, b1, normal] of faces)
-    builder.quad(tex, corner(from, a0, b0), corner(from, a1, b1), corner(to, a1, b1), corner(to, a0, b0), normal, [
+  for (const [sideFrom, overFrom, sideTo, overTo, normal] of faces)
+    builder.quad(tex, corner(from, sideFrom, overFrom), corner(from, sideTo, overTo), corner(to, sideTo, overTo), corner(to, sideFrom, overFrom), normal, [
       [0, -length / 1.6],
       [0.3, -length / 1.6],
       [0.3, 0],
@@ -281,14 +297,14 @@ function beam(builder, tex, from, to, halfWide, halfDeep = halfWide, hint = null
 /** A flame: two crossed blades of the fire pit's own fire, from `base` up `tall`, `wide` across. */
 function flame(builder, [x, y, z], wide, tall) {
   const [left, top, right, bottom] = CROP.flame;
-  for (const [ax, az] of [
+  for (const [alongX, alongZ] of [
     [1, 0],
     [0, 1],
   ]) {
-    const a = [x - ax * wide * 0.5, y, z - az * wide * 0.5],
-      b = [x + ax * wide * 0.5, y, z + az * wide * 0.5],
+    const a = [x - alongX * wide * 0.5, y, z - alongZ * wide * 0.5],
+      b = [x + alongX * wide * 0.5, y, z + alongZ * wide * 0.5],
       tip = [x, y + tall, z],
-      normal = [az, 0, -ax];
+      normal = [alongZ, 0, -alongX];
     builder.tri(FIRE, a, b, tip, normal, [left, -bottom], [right, -bottom], [(left + right) / 2, -top]);
     builder.tri(FIRE, a, b, tip, times(normal, -1), [left, -bottom], [right, -bottom], [(left + right) / 2, -top]);
   }
@@ -336,12 +352,12 @@ function star(builder, tex, centre, radius) {
   for (let k = 0; k < 16; k++) {
     const a = ring[k],
       b = ring[(k + 1) % 16],
-      ra = k % 2 ? radius * 0.42 : radius,
-      rb = k % 2 ? radius : radius * 0.42;
-    const pa = [centre[0] + a[0] * ra, centre[1] + a[1] * ra, centre[2]],
-      pb = [centre[0] + b[0] * rb, centre[1] + b[1] * rb, centre[2]];
-    builder.tri(tex, centre, pa, pb, [0, 0, -1]);
-    builder.tri(tex, centre, pa, pb, [0, 0, 1]);
+      radiusA = k % 2 ? radius * 0.42 : radius,
+      radiusB = k % 2 ? radius : radius * 0.42;
+    const pointA = [centre[0] + a[0] * radiusA, centre[1] + a[1] * radiusA, centre[2]],
+      pointB = [centre[0] + b[0] * radiusB, centre[1] + b[1] * radiusB, centre[2]];
+    builder.tri(tex, centre, pointA, pointB, [0, 0, -1]);
+    builder.tri(tex, centre, pointA, pointB, [0, 0, 1]);
   }
 }
 /** A creature's horn or a branch: a chain of tapering poles through `points`. */
@@ -402,16 +418,16 @@ function palm(builder, low) {
   const top = [0.42, 4.6, 0.1];
   limb(builder, PAINT.bark, [[0, 0.6, 0], [0.12, 2.1, 0], [0.32, 3.5, 0.06], top], 0.17, 0.11, 6);
   const ring = ringOf(8);
-  ring.forEach(([c, s], k) => {
-    const out = [c, 0, s],
-      side = [-s * 0.14, 0, c * 0.14],
+  ring.forEach(([cos, sin], k) => {
+    const out = [cos, 0, sin],
+      side = [-sin * 0.14, 0, cos * 0.14],
       mid = plus(plus(top, times(out, 0.9)), [0, 0.22, 0]),
       tip = plus(plus(top, times(out, 1.8)), [0, -0.6, 0]);
     const tex = k % 2 ? PAINT.greenDark : PAINT.green;
     sheet(builder, tex, sub(top, side), plus(top, side), plus(mid, times(side, 2)), sub(mid, times(side, 2)));
     sheet(builder, tex, sub(mid, times(side, 2)), plus(mid, times(side, 2)), plus(tip, times(side, 0.3)), sub(tip, times(side, 0.3)));
   });
-  for (const [c, s] of ringOf(4, true)) box(builder, PAINT.saffron, top[0] + c * 0.18 - 0.06, top[1] - 0.45, top[2] + s * 0.18 - 0.06, top[0] + c * 0.18 + 0.06, top[1] - 0.15, top[2] + s * 0.18 + 0.06);
+  for (const [cos, sin] of ringOf(4, true)) box(builder, PAINT.saffron, top[0] + cos * 0.18 - 0.06, top[1] - 0.45, top[2] + sin * 0.18 - 0.06, top[0] + cos * 0.18 + 0.06, top[1] - 0.15, top[2] + sin * 0.18 + 0.06);
 }
 /** Redguard: a brazier's bronze bowl of fire on a sandstone pillar. */
 function brazier(builder, low) {
@@ -433,11 +449,11 @@ function runestone(builder, low) {
 }
 /** Nord: a fire pit ringed with stones, a cauldron hung over it from an iron tripod. */
 function fireCauldron(builder, low) {
-  for (const [c, s] of ringOf(8)) box(builder, DARK, c * 0.75 - 0.17, low, s * 0.75 - 0.15, c * 0.75 + 0.17, 0.25, s * 0.75 + 0.15);
+  for (const [cos, sin] of ringOf(8)) box(builder, DARK, cos * 0.75 - 0.17, low, sin * 0.75 - 0.15, cos * 0.75 + 0.17, 0.25, sin * 0.75 + 0.15);
   coals(builder, [0, 0.06, 0], 0.58);
-  for (const [c, s] of ringOf(6)) tube(builder, PAINT.barkDark, [c * 0.5, 0.08, s * 0.5], [-c * 0.1, 0.22, -s * 0.1], 0.06, 0.05, 6);
+  for (const [cos, sin] of ringOf(6)) tube(builder, PAINT.barkDark, [cos * 0.5, 0.08, sin * 0.5], [-cos * 0.1, 0.22, -sin * 0.1], 0.06, 0.05, 6);
   flame(builder, [0, 0.1, 0], 0.5, 0.55);
-  for (const [c, s] of ringOf(6).filter((_, k) => k % 2 === 0)) tube(builder, PAINT.iron, [c * 0.85, low, s * 0.85], [0, 1.75, 0], 0.035, 0.03, 4);
+  for (const [cos, sin] of ringOf(6).filter((_, k) => k % 2 === 0)) tube(builder, PAINT.iron, [cos * 0.85, low, sin * 0.85], [0, 1.75, 0], 0.035, 0.03, 4);
   tube(builder, PAINT.iron, [0, 1.75, 0], [0, 1.15, 0], 0.015, 0.015, 4);
   vessel(builder, [0, 0.72, 0], [[0, 0.16], [0.18, 0.3], [0.4, 0.31], [0.44, 0.27]], [PAINT.iron], PAINT.brown, 12);
 }
@@ -509,11 +525,11 @@ function tribunalShrine(builder, low) {
   frustum(builder, DARK, [0, low, 0], 0.3 - low, 1.2, 1.15, 6, DARK);
   frustum(builder, DARK, [0, 0.3, 0], 0.25, 0.9, 0.88, 6, STONE);
   const marks = [PAINT.gold, PAINT.teal, PAINT.blue];
-  ringOf(6).filter((_, k) => k % 2 === 1).forEach(([c, s], k) => {
-    beam(builder, STONE, [c * 0.62, 0.55, s * 0.62], [c * 0.42, 2.45, s * 0.42], 0.24, 0.06, [c, 0, s]);
-    frustum(builder, PAINT.gold, [c * 0.42, 2.45, s * 0.42], 0.3, 0.12, 0, 4, null);
-    const face = [-c, 0, -s];
-    panel(builder, marks[k], [c * 0.45, 1.5, s * 0.45], [-s * 0.12, 0, c * 0.12], [c * -0.02, 0.4, s * -0.02], face);
+  ringOf(6).filter((_, k) => k % 2 === 1).forEach(([cos, sin], k) => {
+    beam(builder, STONE, [cos * 0.62, 0.55, sin * 0.62], [cos * 0.42, 2.45, sin * 0.42], 0.24, 0.06, [cos, 0, sin]);
+    frustum(builder, PAINT.gold, [cos * 0.42, 2.45, sin * 0.42], 0.3, 0.12, 0, 4, null);
+    const face = [-cos, 0, -sin];
+    panel(builder, marks[k], [cos * 0.45, 1.5, sin * 0.45], [-sin * 0.12, 0, cos * 0.12], [cos * -0.02, 0.4, sin * -0.02], face);
   });
   vessel(builder, [0, 0.55, 0], [[0, 0.06], [0.45, 0.05], [0.55, 0.25], [0.7, 0.28]], [PAINT.iron, PAINT.gold, PAINT.gold], null, 8);
   coals(builder, [0, 1.22, 0], 0.26);
@@ -564,8 +580,8 @@ function netchRack(builder, low) {
 /** Bosmer: Y'ffre's shrine of living root arched over a mossy stone, a seed of green light on it. */
 function yffreShrine(builder, low) {
   box(builder, DARK, -0.5, low, -0.5, 0.5, 0.6, 0.5, MOSS);
-  for (const [c, s] of ringOf(4, true))
-    limb(builder, PAINT.bark, [[c * 1.15, low, s * 1.15], [c * 1.05, 0.4, s * 1.05], [c * 0.95, 1.3, s * 0.95], [c * 0.55, 2.25, s * 0.55], [0, 2.65, 0]], 0.17, 0.08, 6);
+  for (const [cos, sin] of ringOf(4, true))
+    limb(builder, PAINT.bark, [[cos * 1.15, low, sin * 1.15], [cos * 1.05, 0.4, sin * 1.05], [cos * 0.95, 1.3, sin * 0.95], [cos * 0.55, 2.25, sin * 0.55], [0, 2.65, 0]], 0.17, 0.08, 6);
   vessel(builder, [0, 2.45, 0], [[0, 0.3], [0.25, 0.85], [0.5, 0.75], [0.7, 0.3], [0.78, 0]], [PAINT.leaf, PAINT.greenDark, PAINT.leaf], null, 8);
   frustum(builder, PAINT.sprout, [0, 0.6, 0], 0.18, 0, 0.12, 4, null);
   frustum(builder, PAINT.sprout, [0, 0.78, 0], 0.18, 0.12, 0, 4, null);
@@ -622,10 +638,10 @@ function rotmethJars(builder, low) {
 }
 /** Argonian: a Hist sapling in a ring of standing stones, amber sap on its bark. */
 function histShrine(builder, low) {
-  for (const [c, s] of ringOf(6)) box(builder, DARK, c * 1.35 - 0.18, low, s * 1.35 - 0.14, c * 1.35 + 0.18, 0.75, s * 1.35 + 0.14, MOSS);
+  for (const [cos, sin] of ringOf(6)) box(builder, DARK, cos * 1.35 - 0.18, low, sin * 1.35 - 0.14, cos * 1.35 + 0.18, 0.75, sin * 1.35 + 0.14, MOSS);
   frustum(builder, SOIL, [0, low, 0], 0.3 - low, 1.0, 0.65, 8, SOIL);
   limb(builder, PAINT.barkDark, [[0, 0.2, 0], [0.18, 1.3, 0.05], [-0.12, 2.3, -0.05], [0.05, 2.75, 0]], 0.28, 0.16, 8);
-  for (const [c, s] of ringOf(4)) limb(builder, PAINT.barkDark, [[c * 0.1, 0.6, s * 0.1], [c * 0.5, 0.3, s * 0.5], [c * 0.75, 0.25, s * 0.75]], 0.1, 0.05, 6);
+  for (const [cos, sin] of ringOf(4)) limb(builder, PAINT.barkDark, [[cos * 0.1, 0.6, sin * 0.1], [cos * 0.5, 0.3, sin * 0.5], [cos * 0.75, 0.25, sin * 0.75]], 0.1, 0.05, 6);
   vessel(builder, [0, 2.45, 0], [[0, 0.35], [0.18, 1.35], [0.38, 1.25], [0.6, 0.45], [0.66, 0]], [PAINT.sprout, PAINT.leaf, PAINT.sprout, PAINT.leaf], null, 8);
   for (const [x, y, z] of [[0.24, 1.0, -0.12], [-0.18, 1.7, -0.1], [0.1, 1.4, 0.24]]) box(builder, PAINT.amber, x - 0.05, y - 0.07, z - 0.05, x + 0.05, y + 0.07, z + 0.05);
 }
@@ -668,7 +684,7 @@ function carvedPost(builder, low) {
     const y = 0.2 + k * 0.48,
       half = k % 2 ? 0.17 : 0.2;
     block(builder, paint[k], half, y, y + 0.46);
-    for (const [c, s] of ringOf(4)) panel(builder, PAINT.black, [c * (half + 0.003), y + 0.23, s * (half + 0.003)], [-s * half * 0.45, 0, c * half * 0.45], [0, 0.1, 0], [c, 0, s]);
+    for (const [cos, sin] of ringOf(4)) panel(builder, PAINT.black, [cos * (half + 0.003), y + 0.23, sin * (half + 0.003)], [-sin * half * 0.45, 0, cos * half * 0.45], [0, 0.1, 0], [cos, 0, sin]);
   }
   frustum(builder, DARK, [0, 2.6, 0], 0.22, 0.12, 0.3, 8, null);
   coals(builder, [0, 2.8, 0], 0.28);
@@ -778,7 +794,7 @@ function crystalPylon(builder, low) {
   block(builder, MARBLE, 0.3, low, 0.3);
   shaft(builder, MARBLE, 0.3, 3.2, 0.17, 0.09, null);
   for (const y of [0.9, 2.6]) shaft(builder, PAINT.gold, y, y + 0.08, 0.16, 0.15, null);
-  for (const [c, s] of ringOf(4)) beam(builder, PAINT.gold, [c * 0.08, 3.2, s * 0.08], [c * 0.16, 3.42, s * 0.16], 0.015);
+  for (const [cos, sin] of ringOf(4)) beam(builder, PAINT.gold, [cos * 0.08, 3.2, sin * 0.08], [cos * 0.16, 3.42, sin * 0.16], 0.015);
   frustum(builder, PAINT.crystal, [0, 3.2, 0], 0.3, 0, 0.14, 4, null);
   frustum(builder, PAINT.frost, [0, 3.5, 0], 0.32, 0.14, 0, 4, null);
 }
