@@ -17,7 +17,8 @@ import { STEP_OFFSET } from '../../../src/player/motor.js';
 import * as T from '../../../src/world/settle2/settle2Towns.js';
 import * as Bk from '../../../src/world/settle2/settle2Blocks.js';
 import { isShellId, shellShapeOf } from '../../../src/world/settle2/settle2Shell.js';
-import { featureShapeOf, featureModel, isSettle2ModelId, settle2Features, FEATURE_M, wallId, gateId, retainingId, stairsId, propId, deckId } from '../../../src/world/settle2/settle2Features.js';
+import { featureShapeOf, featureModel, isSettle2ModelId, settle2Features, FEATURE_M, wallId, gateId, retainingId, stairsId, propId, deckId, dressId } from '../../../src/world/settle2/settle2Features.js';
+import { dressCode, DRESS_STEP_M } from '../../../src/world/settle2/settle2DressModels.js';
 import { createSettle2Places, SETTLE2_SOURCE } from '../../../src/scenes/settle2Host.js';
 import { WALL_PIECE, YARD } from '../../../src/world/gen2/settle/settlementGen.js';
 import { PAD_MARGIN_M, groundOnPad } from '../../../src/world/gen2/padLaw.js';
@@ -55,7 +56,7 @@ test('WG2-TOWNS FEATURES: every baked feature but a field stands as one model of
     assert.ok(got.filter((g) => g.shape.kind === 'yard').every((g) => g.shape.len <= YARD.piece + 1 && g.shape.tall < YARD.height + 3), `${at.town.id}: a yard's pieces short and low`);
     for (const g of got) {
       assert.ok(!isShellId(g.id) && g.id < 2 ** 31, 'a feature, not a shell');
-      const s = g.shape, re = { wall: () => wallId(s.len, s.tall), gate: () => gateId(s.tall, s.clear), retaining: () => retainingId(s.w, s.d, s.drop, s.flush), stairs: () => stairsId(s.rise, s.treads, s.sill ? 0 : PAD_MARGIN_M, s.tread), well: () => propId(0, s.roofRec), stall: () => propId(1, s.roofRec), dock: () => deckId(0, s.len, s.wide, s.rise, s.piles), bridge: () => deckId(1, s.len, s.wide, s.rise, s.piles), platform: () => deckId(2, s.len, s.wide, s.rise, s.piles), path: () => deckId(3, s.len, s.wide, s.rise, s.piles), yard: () => wallId(s.len, s.tall, true) };
+      const s = g.shape, re = { wall: () => wallId(s.len, s.tall), gate: () => gateId(s.tall, s.clear), retaining: () => retainingId(s.w, s.d, s.drop, s.flush), stairs: () => stairsId(s.rise, s.treads, s.sill ? 0 : PAD_MARGIN_M, s.tread), well: () => propId(0, s.roofRec), stall: () => propId(1, s.roofRec), dock: () => deckId(0, s.len, s.wide, s.rise, s.piles), bridge: () => deckId(1, s.len, s.wide, s.rise, s.piles), platform: () => deckId(2, s.len, s.wide, s.rise, s.piles), path: () => deckId(3, s.len, s.wide, s.rise, s.piles), yard: () => wallId(s.len, s.tall, true), dress: () => dressId(dressCode(s.index, Math.round(s.foot / DRESS_STEP_M), s.variant)) };
       assert.equal(re[s.kind](), g.id, `${s.kind} read back`);
     }
     // the single-place kinds at their feature's place, facing its way; a terrace's and a stilt house's at its building's level

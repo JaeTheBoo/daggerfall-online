@@ -1,21 +1,23 @@
 // @ts-check
 // A WORLD 2.0 TOWN'S FEATURES - its wall and gates, its yards' low walls and its doors' paths,
-// its terraces' retaining walls and stairs, its well and stalls, its docks, bridges and stilt platforms - as models of the
-// shells' lane (settle2Shell.js): kind 1 to 6 in the id's top bits, the shape in the rest, so a model is a pure function of
-// its shape. Each kind's fields are the generator's (gen2/settle/settlementGen.js, stage G), read and never changed. A
-// feature's frame is a building's: -z its `dir`, y up from its anchor. Daggerfall's own pictures: the city walls' stone
-// (TEXTURE.117, swapped by climate), the planks of TEXTURE.171 and a roof of TEXTURE.169.
+// its terraces' retaining walls and stairs, its well and stalls, its docks, bridges and stilt platforms, and its culture's
+// props (settle2DressModels.js) - as models of the shells' lane (settle2Shell.js): kind 1 to 6 in the id's top bits, the
+// shape in the rest, so a model is a pure function of its shape. Each kind's fields are the generator's
+// (gen2/settle/settlementGen.js, stage G), read and never changed. A feature's frame is a building's: -z its `dir`, y up
+// from its anchor. Daggerfall's own pictures: the city walls' stone (TEXTURE.117, swapped by climate), the planks of
+// TEXTURE.171, a roof of TEXTURE.169 and a stall's cloth, the culture's.
 import { MeshBuilder } from '../detStandIns.js';
 import { registerCustomModelFamily } from '../customModels.js';
 import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SETTLE2_STEP_M, SHELL_ROOF, isShellId, shellModel } from './settle2Shell.js';
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PAD_MARGIN_M, STAIR_M } from '../gen2/padLaw.js';
+import { dressShapeOf, dressModel, STYLE_FEATURE_LOOK, STALL_CLOTH } from './settle2DressModels.js';
 
 const PIXEL_M = TERRAIN_SIZE, STEP = SETTLE2_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
 export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stairs: 4, prop: 5, deck: 6 });
-const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;
-const STONE = Object.freeze([117, 0]), SLIT = Object.freeze([117, 1]), DARK = Object.freeze([117, 2]), PLANK = Object.freeze([171, 3]), CLOTH = Object.freeze([0, 36]), WATER = Object.freeze([0, 79]);
+const PROP = Object.freeze({ well: 0, stall: 1, dress: 2 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;
+const STONE = Object.freeze([117, 0]), SLIT = Object.freeze([117, 1]), DARK = Object.freeze([117, 2]), PLANK = Object.freeze([171, 3]), WATER = Object.freeze([0, 79]);
 /** A wall's thickness, a gate's opening and its towers' side, a stair's tread and width, metres. */
 export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });
 
@@ -34,8 +36,10 @@ export const retainingId = (w, depth, drop, flush = false) => idOf(FEATURE_KIND.
  *  (centimetres): the generator's own count and run, so the stair's foot is where its path begins. */
 export const stairsId = (rise, treads = 0, start = PAD_MARGIN_M, tread = FEATURE_M.tread) =>
   idOf(FEATURE_KIND.stairs, signed(rise, 1 / 16, 1024) | (Math.max(0, Math.min(127, treads)) << 11) | ((start > 0 ? 0 : 1) << 18) | (Math.max(0, Math.min(63, Math.round(tread * 100))) << 19));
-/** A prop: a well (its roof's picture) or a stall. */
+/** A prop: a well (its roof's picture) or a stall (its cloth's, STALL_CLOTH). */
 export const propId = (sub, roofRec = 0) => idOf(FEATURE_KIND.prop, sub | ((roofRec & 3) << 2));
+/** A culture's prop (settle2DressModels.js dressCode: its kind, footing and variant), the prop's third sub. */
+export const dressId = (code) => idOf(FEATURE_KIND.prop, PROP.dress | (code << 2));
 /** A deck: a dock, a bridge or a platform - its length, width, rise end to end and its piles' depth. */
 export const deckId = (sub, len, wide, rise, piles) => idOf(FEATURE_KIND.deck, sub | (stepsOf(len, 255) << 2) | (stepsOf(wide, 63) << 10) | (signed(rise, 0.25, 64) << 16) | (stepsOf(piles, 31) << 23));
 /** Every model of the lane: a shell or a feature. @param {number} id */
@@ -48,7 +52,7 @@ export function featureShapeOf(id) {
   if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (code & 127) * STEP, clear: ((code >> 7) & 63) * STEP };
   if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (code & 127) * STEP, d: ((code >> 7) & 127) * STEP, drop: ((code >> 14) & 63) * STEP, flush: ((code >> 20) & 1) === 1 };
   if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((code & 2047) - 1024) / 16, treads: (code >> 11) & 127, sill: ((code >> 18) & 1) === 1, tread: ((code >> 19) & 63) / 100 };
-  if (k === FEATURE_KIND.prop) return { kind: (code & 3) === PROP.well ? 'well' : 'stall', roofRec: (code >> 2) & 3 };
+  if (k === FEATURE_KIND.prop) return (code & 3) === PROP.dress ? dressShapeOf(code >> 2) : { kind: (code & 3) === PROP.well ? 'well' : 'stall', roofRec: (code >> 2) & 3 };
   const sub = ['dock', 'bridge', 'platform', 'path'][code & 3];
   return { kind: sub, len: ((code >> 2) & 255) * STEP, wide: ((code >> 10) & 63) * STEP, rise: (((code >> 16) & 127) - 64) * 0.25, piles: ((code >> 23) & 31) * STEP };
 }
@@ -94,6 +98,7 @@ function stair(builder, tex, rise, from, wide = FEATURE_M.stair, treads = 0, tre
 export function featureModel(id) {
   const shape = featureShapeOf(id);
   if (!shape) return null;
+  if (shape.kind === 'dress') return dressModel(/** @type {any} */ (shape));
   const builder = new MeshBuilder(), sizes = FEATURE_M;
   if (shape.kind === 'wall') {   // a length along x, its base at y 0, merlons on its top
     const half = shape.len / 2, halfThick = sizes.wall / 2;
@@ -127,7 +132,7 @@ export function featureModel(id) {
   } else if (shape.kind === 'stall') {   // a counter facing -z, four posts and an awning
     slab(builder, PLANK, -1.2, 0, -0.5, 1.2, 1, 0.4);
     for (const [x, z] of [[-1.2, -0.6], [1.05, -0.6], [-1.2, 1.2], [1.05, 1.2]]) slab(builder, PLANK, x, 0, z, x + 0.15, 2.4, z + 0.15);
-    builder.sheet(CLOTH, [-1.4, 2.2, -0.9], [1.4, 2.2, -0.9], [1.4, 2.6, 1.5], [-1.4, 2.6, 1.5], [0, 0.99, -0.16], [[0, 0], [2, 0], [2, 1.5], [0, 1.5]]);
+    builder.sheet(STALL_CLOTH[shape.roofRec], [-1.4, 2.2, -0.9], [1.4, 2.2, -0.9], [1.4, 2.6, 1.5], [-1.4, 2.6, 1.5], [0, 0.99, -0.16], [[0, 0], [2, 0], [2, 1.5], [0, 1.5]]);
   } else if (shape.kind === 'platform') {   // a stilt house's deck under its footprint and out before its door, legs, a stair down
     const halfW = shape.wide / 2, halfD = shape.len / 2, out = 1.2;
     slab(builder, PLANK, -halfW, -0.25, -halfD - out, halfW, 0, halfD + 0.2);
@@ -167,6 +172,7 @@ export function settle2Features(town, ground, water) {
   const out = [], fields = [], at = (b) => `${b.at.x},${b.at.y}`, byAt = new Map(town.buildings.map((b) => [at(b), b]));
   const byDoor = new Map(town.buildings.filter((b) => b.doors[0]).map((b) => [`${b.doors[0].x},${b.doors[0].y}`, b]));
   const gates = town.features.filter((feature) => feature.kind === 'gate'), metresBetween = (a, b) => Math.sqrt(dist2(a, b)) * PIXEL_M;
+  const look = STYLE_FEATURE_LOOK[town.style] ?? { wellRoof: 0, cloth: 0 };   // its culture's well roof and stall cloth
   for (const feature of town.features) {
     if (feature.kind === 'wall') {
       for (let i = 0; i < feature.pts.length - (feature.closed === false ? 1 : 0); i++) {   // a run left open at the water ends there
@@ -205,9 +211,9 @@ export function settle2Features(town, ground, water) {
       const b = byAt.get(`${feature.at[0]},${feature.at[1]}`);
       if (b) out.push({ kind: 'platform', id: deckId(DECK.platform, feature.size[1], feature.size[0] + 0.4, 0, feature.stilts), at: feature.at, z: feature.level, dir: b.at.dir });
     } else if (feature.kind === 'well') {
-      out.push({ kind: 'well', id: propId(PROP.well, 0), at: feature.at, z: feature.level, dir: [0, 1] });
+      out.push({ kind: 'well', id: propId(PROP.well, look.wellRoof), at: feature.at, z: feature.level, dir: [0, 1] });
     } else if (feature.kind === 'stall') {
-      out.push({ kind: 'stall', id: propId(PROP.stall), at: feature.at, z: ground(feature.at[0], feature.at[1]), dir: feature.dir });
+      out.push({ kind: 'stall', id: propId(PROP.stall, look.cloth), at: feature.at, z: ground(feature.at[0], feature.at[1]), dir: feature.dir });
     } else if (feature.kind === 'dock') {
       const span = [0, 6, 12, 18, feature.length].map((metres) => [feature.at[0] + (feature.dir[0] * metres) / PIXEL_M, feature.at[1] + (feature.dir[1] * metres) / PIXEL_M]);
       const level = Math.max(ground(feature.at[0], feature.at[1]), ...span.map((point) => (water(point[0], point[1])?.surface ?? -Infinity) + 0.6)), bed = Math.min(...span.map((point) => ground(point[0], point[1])));

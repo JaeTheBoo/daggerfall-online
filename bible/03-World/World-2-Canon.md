@@ -218,7 +218,7 @@ A shell's roof is a form of `SHELL_ROOFS`: flat, gable, hip, steep, spire, dome 
 forms and roof pictures its houses wear, one each by the house's key, and a wall a quarter of them wear instead. A
 prefab's own roof wins: the temple's spire, the court house's court. A tavern and a temple wear their own walls.
 
-A town's wall, gates, yards, paths, retaining walls, stairs, wells, stalls, docks, bridges and platforms are models of the same lane (`settle2Features.js`), each a pure
+A town's wall, gates, yards, paths, retaining walls, stairs, wells, stalls, docks, bridges, platforms and props are models of the same lane (`settle2Features.js`), each a pure
 function of its shape. Its location index is -(42,000,000 + ordinal). It stands on the region's ground, nothing blended,
 its models laid from its plaza's plane. A place listed before it on its pixel keeps the pixel (the published settlements
 are listed before it: a pixel both claim stays the settlement's, whose homes players own), and a town stands only where
@@ -243,7 +243,69 @@ where its field sowed it and is never lifted again as the climate's scenery.
 
 A departure from DFU: an arrival at a town lands at its nearest way in, as a city's does - its grid is its whole pixel,
 so a village's edge landing would be the next pixel. Each start marker stands clear of the town's buildings, walls,
-gates, wells and stalls, so the arrival's ray meets the ground and never a lintel.
+gates, wells, stalls and props, so the arrival's ray meets the ground and never a lintel.
+
+### A town's dressing
+
+Each culture stands props of its own about its towns, so a town reads as its province at a glance (`settle2Dressing.js`
+`STYLE_DRESS`; the models are `settle2DressModels.js`). They are made when the town streams, from its record alone: each
+choice a hash of its ordinal and the spot, each test sums, products and square roots. No bake carries them, so none
+moves. A culture has five to eight kinds, and no kind is two cultures'.
+
+- A centrepiece stands beside the well, never on it, its front out to the plaza; a second across the well where the
+  culture has one.
+- Props stand round the plaza's rim, between its stalls and its edge, facing the well: one for each 2.5 m of its radius,
+  four to ten.
+- The culture's lamp stands along each way, 18 m apart on a main way, 22 m on a street and 28 m on a lane, either side in
+  turn, and none on the plaza.
+- A door is dressed by its building's role: a shop, a tavern, a temple on both sides, a workshop, a hall, and six houses
+  in ten. A stilt house's prop stands on its deck; a Nord shield or antlers hang on the wall beside the door.
+- A few stand inside each gate, at each way in, by each dock's root and on each field's side toward its track.
+
+A prop keeps 0.4 m off every way's running width and 0.5 m off every other prop, and stands 2 m inside the town's pixel.
+It keeps off a door's front (2.8 m across and 3.2 m out), the buildings, the fields and the water, and off every
+feature: a stair, a path, a wall, a gate and its way through, a yard, a terrace's ring, a platform and its stair, the
+well, a stall, a dock and a bridge. A building on a terrace with a ring has no door dressing.
+
+A prop stands at the highest of the ground the stream draws under its footprint, and its footing reaches 0.1 m under the
+lowest (`drawnSpan`, exact: its corners, where its edges cross the quads' sides and diagonals, and the nodes inside it).
+A spot whose drawn ground falls more than 1 m across it is refused. A stilt house's prop stands on its deck at its floor;
+a hung one on its building's face, its back to the wall.
+
+Each prop is a model of the shells' lane, the prop kind's third sub (`settle2Features.js` `dressId`): its code holds its
+kind, its footing in tenths of a metre and a variant (a Nord shield's paint, a Breton town's house). Below a body's head
+it stays inside its footprint. It is solid; its footprint and the cell it stands in are shut to the walkers. Its pictures
+are Daggerfall's own: the family's stone and roofs, swapped by climate, and its planks; the interiors' cloth, woods,
+barrels, wheels and banners; the lit lantern and the fire pit, which light themselves at night; and TEXTURE.000 and
+.001's solid colours. A town's well wears its culture's roof and its stalls its culture's cloth (`STYLE_FEATURE_LOOK`).
+
+The cultures' sets, from the lore:
+
+- **Redguard**: a Yokudan obelisk with a gilt cap; a courtyard fountain tiled blue and teal, since water is worth most in
+  the Alik'r; date palms in planters, for the oases; tall water jars; braziers on sandstone pillars for its lamps;
+  striped bazaar awnings at its shops.
+- **Nord**: a runestone carved in knotwork on the plaza and at each way in, as Skyrim's standing stones; a fire pit with a
+  cauldron on an iron tripod; mead barrels at taverns and shops; woodpiles under lean-tos for the long winter; round
+  shields and a stag's antlers on house walls, a longhouse's trophies; iron lanterns on timber posts.
+- **Dunmer**: a Tribunal shrine, three steles for Almalexia, Sotha Sil and Vivec round a censer; Velothi paper lanterns;
+  basalt guar troughs; ancestor wards at house doors, since the Dunmer keep their dead as guardians; baskets of saltrice;
+  netch leather drying on racks.
+- **Bosmer**: Y'ffre's shrine of living root over a mossy stone; totems of bone and hide; lanterns of amber resin hung from
+  bone crooks; a hunter's stall of meat, hide and bone; hides drying in bone hoops; clay jars of rotmeth. No prop is cut
+  wood, by the Green Pact, and the stall sells no fruit or gourds: the Meat Mandate forbids a Bosmer to eat plants.
+- **Argonian**: a Hist sapling in a ring of standing stones, amber sap on its bark; fish drying on A-framed racks; reed
+  creels; woven eel traps; carved glyph posts with fire bowls for its lamps; dugout canoes drawn up by the docks.
+- **Breton**: a market cross under the eight-rayed star of the Divines; lords' banners in Daggerfall's own heraldry, one
+  house a town; flower boxes at doors; wayshrines of the Eight at temples and ways in; hay carts by the fields; lamp posts
+  under little tiled roofs.
+- **Altmer**: a reflecting pool in a marble kerb, a crystal on each corner; crystal lamp pylons banded in gold; ancestors
+  in marble on plinths; white banners with Auri-El's gold sun; topiary in marble urns; marble benches.
+- **Khajiit**: a shrine of the twin moons, Masser and Secunda, with moon sugar laid at its foot; carpets for sale on
+  lines; spice tables of saffron, pepper and moon sugar; covered caravan wagons; strings of lanterns along its ways;
+  heaps of rolled rugs.
+- **Imperial**: a bronze dragon rearing on a marble plinth, Akatosh's, and a two-tiered marble fountain; crimson and gold
+  banners; Legion standards at its gates and halls; milestones at its ways in; amphorae of Colovian wine; lamps on
+  fluted columns.
 
 ## Editing and publishing
 
