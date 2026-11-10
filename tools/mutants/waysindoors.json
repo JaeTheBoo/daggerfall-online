@@ -1,0 +1,209 @@
+[
+  {
+    "name": "DOORS-the-spur-unlaid",
+    "file": "src/world/road/waysIn.js",
+    "old": "  if (fronts.size && parts.length) toDoor();",
+    "new": "  if (false) toDoor();",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-front-never-the-ways",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (toDoor && steps[steps.length - 1] !== end) steps.push(end);",
+    "new": "",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-tracks-spur-paved",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (way) lay(way, paving(way[0]), true);",
+    "new": "    if (way) lay(way, true, true);",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-roads-spur-in-dirt",
+    "file": "src/world/road/waysIn.js",
+    "old": "    if (way) lay(way, paving(way[0]), true);",
+    "new": "    if (way) lay(way, false, true);",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-flat-crossed",
+    "file": "src/world/road/waysIn.js",
+    "old": "(under.has(i) || blocked[i] === GATE_BLOCK.soft ? Infinity : open(i))",
+    "new": "(under.has(i) ? Infinity : open(i))",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-tile-under-it-paved",
+    "file": "src/world/road/waysIn.js",
+    "old": "!street(j) && !under.has(j)) put(j); };",
+    "new": "!street(j)) put(j); };",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-street-place-led-to-its-door",
+    "file": "src/world/road/waysIn.js",
+    "old": "  if (!sizes.some((size) => size >= WAY_IN.street))\n    for (const door of rect.doors ?? []) {",
+    "new": "  if (true)\n    for (const door of rect.doors ?? []) {",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-yards-dirt-joined-first",
+    "file": "src/world/road/waysIn.js",
+    "old": "  if (!fronts.size) for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);",
+    "new": "  for (const run of runs) if (!run.joined) joinRun(run, (i) => anyStreet(i) || !!net[i]);",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-joins-dropped-for-the-door",
+    "file": "src/world/road/waysIn.js",
+    "old": "  joinParts(parts, part);\n  if (fronts.size",
+    "new": "  if (!fronts.size) joinParts(parts, part);\n  if (fronts.size",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-front-through-a-flat",
+    "file": "src/world/road/waysIn.js",
+    "old": "        if (!blocked[j] && (town(j) || bare(j) || arm(j))) fronts.add(j);",
+    "new": "        if (town(j) || bare(j) || arm(j)) fronts.add(j);",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-front-never-past-a-houses-tile",
+    "file": "src/world/road/waysIn.js",
+    "old": "        if (j === inside || blocked[j] === GATE_BLOCK.hard) continue;",
+    "new": "        if (j === inside) continue;",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-front-past-its-reach",
+    "file": "src/world/road/waysIn.js",
+    "old": "export const WAY_DOOR = Object.freeze({ step: 0.25, out: 2 });",
+    "new": "export const WAY_DOOR = Object.freeze({ step: 0.25, out: 4 });",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-door-already-reached-reached-again",
+    "file": "src/world/road/waysIn.js",
+    "old": "      if (fronts.has(i)) return;   // a road at the door already",
+    "new": "",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-doors-unhanded",
+    "file": "src/scenes/pixelBuild.js",
+    "old": "    if (locationRect && !locationRect.own) locationRect.doors = placeMainDoors(groundLocation, maps, blocks, pipeline.classicMeshOf);",
+    "new": "",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-own-building-unread",
+    "file": "src/world/placeDoors.js",
+    "old": "        const mine = own != null && kind === own;",
+    "new": "        const mine = false;",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-largest-unread",
+    "file": "src/world/placeDoors.js",
+    "old": "(mine === best.mine && area > best.area)",
+    "new": "(mine === best.mine && area < best.area)",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-buildings-turn-unread",
+    "file": "src/world/placeDoors.js",
+    "old": "        const building = turnOf(record.yRotation ?? 0),",
+    "new": "        const building = turnOf(0),",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-models-turn-unread",
+    "file": "src/world/placeDoors.js",
+    "old": "          const turn = turnOf(model.yRotation ?? 0),",
+    "new": "          const turn = turnOf(0),",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-turn-the-other-way",
+    "file": "src/world/placeDoors.js",
+    "old": "  return { cos: dcos(angle), sin: dsin(angle) };",
+    "new": "  return { cos: dcos(angle), sin: -dsin(angle) };",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-normal-reversed",
+    "file": "src/world/placeDoors.js",
+    "old": "        normalZ = across[0] * up[1] - across[1] * up[0],",
+    "new": "        normalZ = across[1] * up[0] - across[0] * up[1],",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-mills-door-read",
+    "file": "src/world/placeDoors.js",
+    "old": "model.modelIdNum === WINDMILL_MODEL_ID || ",
+    "new": "",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-the-blocks-south-north-mirrored",
+    "file": "src/world/placeDoors.js",
+    "old": "          buildingZ = (RMB_DIMENSION - record.zPos) * GLOBAL_SCALE;",
+    "new": "          buildingZ = record.zPos * GLOBAL_SCALE;",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  },
+  {
+    "name": "DOORS-a-town-led-to-a-door",
+    "file": "src/world/placeDoors.js",
+    "old": "  if (!exterior || dfLocation.capital || !MAIN_DOOR_PLACES.has(type)) return null;",
+    "new": "  if (!exterior || dfLocation.capital) return null;",
+    "tests": [
+      "test/world/road/waysin_doors.test.js"
+    ]
+  }
+]

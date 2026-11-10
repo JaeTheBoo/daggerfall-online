@@ -131,7 +131,8 @@ export function layTrailsIn(tilemap, paths, before, blocked, rect, tileData) {
       worn[k] = 1;
     }
   };
-  // each trail's piece that ends at the clearing, from its tips (its tiles beside a cleared tile), in tile order
+  // each trail's piece that ends at the clearing, from its tips (its tiles within TRAIL_IN.tip of a cleared tile), in
+  // tile order
   const piece = new Uint8Array(SIDE * SIDE);
   let laid = 0;
   for (let first = 0; first < SIDE * SIDE; first++) {

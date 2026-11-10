@@ -108,7 +108,7 @@ test('TRAILS-IN never through a model, a flat or a field\'s crops, never over wa
   assert.ok(reaches(way, 59 * T, (i) => i === 52 * T + 50) && !reaches({ paths: way.paths.map((v, i) => (way.before[i] ? 0 : v)) }, 59 * T, onStreet(62)), 'to the way in, not on to the street');
   // a trail that never reaches the clearing
   const short = town();
-  for (let x = short.edge - 6; x < short.edge; x++) short.paths[59 * T + x] = 0;
+  for (let x = short.edge - TRAIL_IN.tip; x < short.edge; x++) short.paths[59 * T + x] = 0;   // its last tile a tile past a tip's reach
   const short0 = Uint8Array.from(short.paths);
   assert.equal(lay(short), 0, 'a trail short of the clearing is the jungle\'s');
   assert.deepEqual(short.paths, short0);
@@ -172,7 +172,7 @@ test('TRAILS-IN the kernel: a jungle town\'s trails run on into it before the sq
   let inTown = 0;
   for (let i = 0; i < T * T; i++) if (on.paths?.[i] && at.shape[i] && !(off.paths?.[i])) inTown++;
   assert.ok(inTown > 2, `the trails' ways on the town's ground (${inTown})`);
-  assert.ok(on.yardPaths && [...on.yardPaths].every((v, i) => !v || !at.shape[i] || cleared(i)), 'the yards read the paths without the trails\' ways');
+  assert.ok(on.yardPaths && [...on.yardPaths].every((v, i) => !v || !at.shape[i]), 'the yards read the paths without the trails\' ways');
   const gen = read('src/world/terrain/terrainGen.js');
   const painted = gen.indexOf('if (jungle) paths = paintJungleTrails('), laid = gen.indexOf('layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)'), squares = gen.indexOf('assignTiles(tileData, tilemap, true);');
   assert.ok(painted > 0 && laid > painted && squares > laid, 'after the trails are painted, before the squares');

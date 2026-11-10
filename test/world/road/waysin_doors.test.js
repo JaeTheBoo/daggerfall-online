@@ -60,24 +60,29 @@ test('WAYS-IN DOORS a road that comes alone to a place with no street leads on t
   for (let y = 50; y < 70; y++) for (let x = 50; x < 70; x++) if (track.paths[y * D + x]) dirt.push(track.tilemap[y * D + x]);
   assert.ok(dirt.length >= 10 && dirt.every((v) => v === TILE.dirt), 'one dirt tile wide');
   assert.ok(dirt.length < 20, `one tile wide (${dirt.length} laid)`);
-  // the door's own tile open (a door on the house's face, the house's cells short of it): the road stops in front of it
-  const open = farm();
-  for (let x = 54; x < 60; x++) open.blocked[58 * D + x] = 0;
+  // the door's own tile open (the house's cells short of its face), and a road from the north whose way to the door
+  // runs down beside it, its second lane on the door's side: the lane stops short of the tile under the door
+  const open = farm({ doors: [{ x: 57.5, y: 60.6, normalX: 0, normalY: -1 }], east: false });
+  open.blocked.fill(0);
+  for (let y = 61; y < 64; y++) for (let x = 52; x < 58; x++) open.blocked[y * D + x] = GATE_BLOCK.hard;
+  for (const x of [57, 58]) for (let y = 70; y < D; y++) { open.tilemap[y * D + x] = TILE.road; open.paths[y * D + x] = 1; }
   layWaysIn(open.tilemap, open.paths, open.blocked, open.rect, open.corners);
-  assert.ok(open.paths[57 * D + 57] && !open.paths[UNDER], 'never under the door, the road\'s second lane neither (mutant: the tile under it paved)');
+  assert.ok(open.paths[59 * D + 57] && open.paths[64 * D + 57], 'to the door\'s front tile, two tiles wide down its way');
+  assert.equal(open.paths[60 * D + 57], 0, 'never under the door, the road\'s second lane neither (mutant: the tile under it paved)');
 });
 
 test('WAYS-IN DOORS never across a flat or a model: the way round it; a door whose front is a flat\'s, or none within WAY_DOOR.out, leaves the place as it was (mutants: the flat crossed, the front through a flat, the front past a house\'s tile)', () => {
+  // a fence of flats and crops across the yard between the road and the door, a gap at its north end: crossing it is
+  // the shorter at a flat's cost, and the way goes round
   const t = farm();
-  for (let x = 50; x < 70; x++) if (x < 54 || x > 63) t.blocked[56 * D + x] = GATE_BLOCK.soft;   // a fence of flats south of the yard but for a gap
-  for (let y = 50; y < 57; y++) t.blocked[y * D + 63] = GATE_BLOCK.soft;
-  for (let y = 57; y < 60; y++) t.blocked[y * D + 64] = GATE_BLOCK.soft;   // and a row of crops between the road and the door
+  for (let y = 50; y < 67; y++) t.blocked[y * D + 64] = GATE_BLOCK.soft;
   layWaysIn(t.tilemap, t.paths, t.blocked, t.rect, t.corners);
   for (let i = 0; i < D * D; i++) if (t.blocked[i]) assert.equal(t.paths[i], 0, `never across a flat or a model (${i % D}, ${Math.floor(i / D)})`);
   assert.ok(t.paths[FRONT] && linked(t, 60 * D + 100, FRONT), 'round them to the door');
   // the front a flat's: no way to that door, the place's road as it was
   const shut = farm(), was = farm();
   shut.blocked[FRONT] = was.blocked[FRONT] = GATE_BLOCK.soft;
+  for (const t of [shut, was]) for (const [x, y] of [[52, 52], [53, 52]]) t.tilemap[y * D + x] = TILE.dirt;   // and a patch of its yard's dirt, its road's end as before
   layWaysIn(shut.tilemap, shut.paths, shut.blocked, shut.rect, shut.corners);
   layWaysIn(was.tilemap, was.paths, was.blocked, { ...was.rect, doors: null }, was.corners);
   assert.deepEqual(shut.paths, was.paths, 'no front, no way to it');
@@ -107,12 +112,12 @@ test('WAYS-IN DOORS roads that pass through a place join through it as before, a
   const patch = farm();
   for (const [x, y] of [[52, 52], [53, 52], [52, 53]]) patch.tilemap[y * D + x] = TILE.dirt;
   layWaysIn(patch.tilemap, patch.paths, patch.blocked, patch.rect, patch.corners);
-  assert.ok(patch.paths[FRONT] && !patch.paths[52 * D + 52] && !patch.paths[53 * D + 53], 'to the door, the yard\'s dirt left');
+  assert.ok(patch.paths[FRONT] && [[52, 52], [53, 52], [52, 53]].every(([x, y]) => !patch.paths[y * D + x]), 'to the door, the yard\'s dirt left');
   const none = farm({ east: false });
   assert.equal(layWaysIn(none.tilemap, none.paths, none.blocked, none.rect, none.corners), 0, 'no road comes, none laid');
   assert.ok(none.paths.every((v) => !v));
-  // a piece of the road in its ground runs by a house's door already: nothing more laid
-  const by = farm({ doors: [{ x: 66, y: 59.5, normalX: 0, normalY: 1 }] });
+  // a piece of the road in its ground runs by a house's door already: nothing more laid, to its back door neither
+  const by = farm({ doors: [{ x: 66, y: 59.5, normalX: 0, normalY: 1 }, { x: 66, y: 57, normalX: 0, normalY: -1 }] });
   for (const y of [60, 61]) for (let x = 62; x < 70; x++) { by.tilemap[y * D + x] = TILE.road; by.paths[y * D + x] = 1; }
   for (let y = 57; y < 60; y++) for (let x = 64; x < 68; x++) by.blocked[y * D + x] = GATE_BLOCK.hard;
   const before = Uint8Array.from(by.paths);
@@ -124,7 +129,7 @@ test('WAYS-IN DOORS roads that pass through a place join through it as before, a
 /** A location of one block (`records` its subrecords, each `[buildingType, yRotation, models]`), on fake files. */
 function place(type, records) {
   const rmb = {
-    subRecords: records.map(([, yRotation, models]) => ({ xPos: 2048, zPos: 2048, yRotation, exterior: { block3dObjectRecords: models } })),
+    subRecords: records.map(([, yRotation, models]) => ({ xPos: 2048, zPos: 1024, yRotation, exterior: { block3dObjectRecords: models } })),
     fldHeader: { buildingDataList: records.map(([buildingType]) => ({ buildingType })) },
   };
   const loc = { mapTableData: { locationType: type }, exterior: { exteriorData: { width: 1, height: 1, blockNames: ['FAKEAA00.RMB'] } } };
@@ -148,19 +153,20 @@ const meshOf = (id) => MESHES.get(id) ?? null;
 test('WAYS-IN DOORS the main door: a temple\'s its temple\'s, a farm\'s its largest house\'s, each door at its middle and facing out as DFU\'s static door stands, turned with its model and its building (mutants: the own building unread, the largest unread, a turn unread, the normal reversed, the mill\'s door read)', () => {
   const { loc, maps, blocks } = place(LOCATION_TYPES.ReligionTemple, [[BUILDING_TYPES.House2, 0, [model(101)]], [BUILDING_TYPES.Temple, 0, [model(102)]]]);
   const [door] = placeMainDoors(loc, maps, blocks, meshOf);
-  // the block's origin tile 56 (a 1 x 1 place's), its building at 51.2 m each way, the door 3 m out on its +z face
-  at(door, { x: 56 + 51.2 / 6.4, y: 56 + (51.2 + 3) / 6.4, normalX: 0, normalY: 1 }, 'the temple\'s door, not the bigger house\'s');
+  // the block's origin tile 56 (a 1 x 1 place's), its building 51.2 m east and 76.8 m north (RMBLayout: z 4096 less
+  // its record's, 1024), the door 3 m out on its +z face
+  at(door, { x: 56 + 51.2 / 6.4, y: 56 + (76.8 + 3) / 6.4, normalX: 0, normalY: 1 }, 'the temple\'s door, not the bigger house\'s');
   const farmPlace = place(LOCATION_TYPES.HomeFarms, [[BUILDING_TYPES.House2, 0, [model(102)]], [BUILDING_TYPES.House5, 0, [model(101)]], [BUILDING_TYPES.House2, 0, [model(41600)]]]);
   const [farmDoor] = placeMainDoors(farmPlace.loc, farmPlace.maps, farmPlace.blocks, meshOf);
-  assert.equal(farmDoor.y, 56 + (51.2 + 5) / 6.4, 'the farm\'s largest house, a mill\'s door never read');
+  assert.equal(farmDoor.y, 56 + (76.8 + 5) / 6.4, 'the farm\'s largest house, a mill\'s door never read');
   // a quarter turn of the building (Daggerfall's 512 units): its door on the west, facing west - exactly
   const turned = place(LOCATION_TYPES.HomePoor, [[BUILDING_TYPES.House3, 512, [model(102, 0, 80)]]]);
   const [west] = placeMainDoors(turned.loc, turned.maps, turned.blocks, meshOf);
-  at(west, { x: 56 + (51.2 - 3) / 6.4, y: 56 + (51.2 + 2) / 6.4, normalX: -1, normalY: 0 }, 'turned with its building, its model 2 m east of its middle turned too');
+  at(west, { x: 56 + (51.2 - 3) / 6.4, y: 56 + (76.8 + 2) / 6.4, normalX: -1, normalY: 0 }, 'turned with its building, its model 2 m east of its middle turned too');
   // a model turned back a quarter, 2 m east of its building's middle, in a building turned a quarter: its own turn and
   // place first (its door 3 m east of it, facing east), then its building's (5 m north of the middle, facing north)
   const both = place(LOCATION_TYPES.HomePoor, [[BUILDING_TYPES.House3, 512, [model(102, -512, 80)]]]);
-  at(placeMainDoors(both.loc, both.maps, both.blocks, meshOf)[0], { x: 56 + 51.2 / 6.4, y: 56 + (51.2 + 5) / 6.4, normalX: 0, normalY: 1 }, 'its model\'s own turn and place, then its building\'s');
+  at(placeMainDoors(both.loc, both.maps, both.blocks, meshOf)[0], { x: 56 + 51.2 / 6.4, y: 56 + (76.8 + 5) / 6.4, normalX: 0, normalY: 1 }, 'its model\'s own turn and place, then its building\'s');
   const city = place(LOCATION_TYPES.TownCity, [[BUILDING_TYPES.Temple, 0, [model(102)]]]);
   assert.equal(placeMainDoors(city.loc, city.maps, city.blocks, meshOf), null, 'a town\'s streets are its own ways');
   assert.equal(placeMainDoors({ ...loc, capital: {} }, maps, blocks, meshOf), null, 'no capital');
