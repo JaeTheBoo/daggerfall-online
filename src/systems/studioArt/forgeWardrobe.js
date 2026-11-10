@@ -63,6 +63,11 @@ export const GARMENTS_OF_TEMPLATE = Object.freeze({
 export const FULL_SKIRT = new Set(['evening_gown', 'day_gown', 'casual_dress', 'strapless_dress', 'long_skirt',
   'long_skirt_slit', 'formal_eodoric', 'plain_robes', 'plain_robes_hooded', 'priest_robes', 'priestess_robes']);
 
+/** The sets whose pauldrons stand off the shoulder, by how far (tools/sprite-forge/armour.py `PAULDRON_CLASS`). A cloak
+ *  over them hangs on its class's (`<cloak>_broad_plated`); every other set's lie close (`<cloak>_plated`). */
+export const PAULDRON_CLASS = Object.freeze({ elven: 'broad', dwarven: 'broad', mithril: 'broad', adamantium: 'broad',
+  ebony: 'broad', orcish: 'broad', knights: 'broad', daedric: 'daedric' });
+
 /** A hooded garment and what it is under a helm: its hood down. */
 export const HOOD_DOWN = Object.freeze({ casual_cloak_hooded: 'casual_cloak', formal_cloak_hooded: 'formal_cloak',
   plain_robes_hooded: 'plain_robes' });
@@ -132,6 +137,7 @@ export function garmentsOf(item) {
 /**
  * What is worn, as layers and dyes, and the right hand's weapon on the body (`sheathOf`). A helm lays a hood down and
  * shades the face, as a raised hood does (`face_hooded`). Drapes hang over armour (`plated`); padding lies under plate.
+ * A cloak lies on the pauldrons worn, by their class (`PAULDRON_CLASS`).
  * @param {any} slots an equip table's slots @param {Record<string, string[]>} drawn the body's layers
  * @param {boolean} [drawnOut] the right hand's weapon is drawn: its empty sheath is worn, not the sheathed weapon
  * @returns {{ gear: string[], dyes: Record<string, number>, plated: boolean, pauldrons: boolean }}
@@ -145,6 +151,11 @@ export function wornLook(slots, drawn, drawnOut = false) {
   const plated = armour.some((it) => ['cuirass', 'greaves', 'boots'].includes(ARMOUR_PIECE[it.templateIndex]));
   const skirted = clothes.some((it) => garmentsOf(it).some((garment) => FULL_SKIRT.has(garment)));
   const hangs = plated ? (skirted ? ['plated_skirted', 'plated'] : ['plated']) : skirted ? ['skirted', 'drape'] : ['drape'];
+  const shoulders = armour.find((it) => ARMOUR_PIECE[it.templateIndex] === 'pauldrons');
+  const tag = shoulders && PAULDRON_CLASS[armourSet(shoulders)] ? `${PAULDRON_CLASS[armourSet(shoulders)]}_` : '';
+  // a cloak over pauldrons hangs over armour even with no plate under it, on its class's hang where it is drawn
+  const overArmour = skirted ? ['plated_skirted', 'plated'] : ['plated'];
+  const cloakHangs = plated || shoulders ? [...overArmour.map((hang) => `${tag}${hang}`), ...overArmour] : hangs;
   const gear = [];
   const dyes = {};
   const add = (layer, dye = null) => {
@@ -164,7 +175,7 @@ export function wornLook(slots, drawn, drawnOut = false) {
       if (name in HOOD_DOWN) add('face_hooded');   // a raised hood: the face deep in its shade, as Daggerfall's are
       add(name, it.dye);
       // a skirt to the ankles keeps its own fitted drape over armour: its hang clear of every set reads as a box
-      const own = FULL_SKIRT.has(garment) ? ['drape'] : hangs;
+      const own = FULL_SKIRT.has(garment) ? ['drape'] : name.includes('cloak') ? cloakHangs : hangs;
       const hang = own.map((hangName) => `${name}_${hangName}`).find((layer) => drawn[layer]);
       if (hang) add(hang, it.dye);
     }

@@ -6,8 +6,8 @@
 //   - the armour: a piece's set by its material, leather and chain and each plate metal, none past them
 //   - the look: the worn layers and their dyes; a hood down under a helm, the face painted in its shade; a raised hood's
 //     face in the hood's shade; drapes over armour when armour is worn;
-//     a cloak clear of a skirt to the ankles; the padding under armour with nothing over the chest; only layers the
-//     body has
+//     a cloak clear of a skirt to the ankles; a cloak on the pauldrons' class; the padding under armour with nothing
+//     over the chest; only layers the body has
 //   - the names: no class look's gear is named as a wardrobe layer, whose strips would overwrite its own
 //   - the metal: each armour layer and its padding dyed on its set's metal, leather and chain on steel's band
 //   - the worn weapon: the right hand's weapon on the body, sheathed or its sheath empty while drawn, each metal's own
@@ -23,7 +23,7 @@ import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
 import { DYE_COLORS } from '../../../src/characters/dyes.js';
-import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, SHEATH_OF_TEMPLATE, garmentsOf, armourSet, wornLook, metalDye, sheathOf } from '../../../src/systems/studioArt/forgeWardrobe.js';
+import { GARMENTS_OF_TEMPLATE, ARMOUR_PIECE, FULL_SKIRT, SHEATH_OF_TEMPLATE, PAULDRON_CLASS, garmentsOf, armourSet, wornLook, metalDye, sheathOf } from '../../../src/systems/studioArt/forgeWardrobe.js';
 import { forgeBowDye } from '../../../src/systems/studioArt/forgeBows.js';
 import { forgeStaffDye } from '../../../src/systems/studioArt/forgeStaffs.js';
 
@@ -125,6 +125,28 @@ test('FW5: a cloak over a skirt to the ankles hangs clear of it where the body h
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated'), 'over armour: hung over the armour');
   drawn.casual_cloak_plated_skirted = ['idle'];
   assert.ok(wornLook(slots, drawn).gear.includes('casual_cloak_plated_skirted'), 'over armour and a gown: clear of both');
+});
+
+test('FW5c: a cloak over armour lies on the pauldrons worn: the broad and Daedric\'s each their own hang, the slim the plain one, pauldrons alone enough; the class table is armour.py\'s', () => {
+  const armourPy = readFileSync(join(root, 'tools/sprite-forge/armour.py'), 'utf8');
+  const table = /PAULDRON_CLASS = \{([^}]*)\}/.exec(armourPy)[1];
+  const py = Object.fromEntries([...table.matchAll(/'(\w+)': '(\w+)'/g)].map((m) => [m[1].toLowerCase(), m[2]]));
+  assert.deepEqual({ ...PAULDRON_CLASS }, py, 'the same classes as the forge hangs');
+  const drawn = Object.fromEntries(['casual_cloak_drape', 'casual_cloak_plated', 'casual_cloak_broad_plated',
+    'casual_cloak_daedric_plated', 'cuirass_steel', 'pauldrons_steel', 'pauldrons_ebony', 'pauldrons_daedric'].map((n) => [n, ['idle']]));
+  const slots = [];
+  slots[EQUIP_SLOTS.Cloak1] = piece(154, { variant: 0, dye: DYE_COLORS.DarkBrown });
+  const hang = () => wornLook(slots, drawn).gear.filter((g) => g.startsWith('casual_cloak'));
+  slots[EQUIP_SLOTS.RightArm] = piece(105, { material: ARMOR_MATERIAL.Steel });
+  assert.deepEqual(hang(), ['casual_cloak_plated'], 'slim pauldrons alone: over armour');
+  slots[EQUIP_SLOTS.ChestArmor] = piece(102, { material: ARMOR_MATERIAL.Steel });
+  assert.deepEqual(hang(), ['casual_cloak_plated'], 'slim: the plain hang');
+  slots[EQUIP_SLOTS.RightArm] = piece(105, { material: ARMOR_MATERIAL.Ebony });
+  assert.deepEqual(hang(), ['casual_cloak_broad_plated'], 'broad');
+  slots[EQUIP_SLOTS.RightArm] = piece(105, { material: ARMOR_MATERIAL.Daedric });
+  assert.deepEqual(hang(), ['casual_cloak_daedric_plated'], 'Daedric\'s');
+  delete drawn.casual_cloak_daedric_plated;
+  assert.deepEqual(hang(), ['casual_cloak_plated'], 'no such layer drawn: the plain hang over armour');
 });
 
 test('FW5b: a skirt to the ankles keeps its own fitted drape over armour, not the boxy one hung clear of every set; the greaves under it are not drawn, nor their padding', () => {

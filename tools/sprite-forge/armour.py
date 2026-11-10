@@ -31,6 +31,18 @@ SETS = MATERIALS + GUILDS
 PIECES = ('helm', 'cuirass', 'pauldrons', 'gauntlets', 'greaves', 'boots')
 SLOTS = ('plate', 'trim', 'strap', 'fur', 'glow', 'mail', 'leather', 'dark', 'horn', 'shade', 'sash')
 S_PLATE, S_TRIM, S_STRAP, S_FUR, S_GLOW, S_MAIL, S_LEATHER, S_DARK, S_HORN, S_SHADE, S_SASH = range(len(SLOTS))
+# how far a set's pauldrons stand off the shoulder, for a cloak hung over them (layers.py `wardrobe_layers`): the slim
+# lie close on it, the broad stand out over it, and Daedric's spikes stand far above it. A cloak hung clear of the
+# broadest would tent over the slim, so each class has its own hang
+PAULDRON_CLASS = {'Elven': 'broad', 'Dwarven': 'broad', 'Mithril': 'broad', 'Adamantium': 'broad', 'Ebony': 'broad',
+                  'Orcish': 'broad', 'Knights': 'broad', 'Daedric': 'daedric'}
+PAULDRON_CLASSES = ('slim', 'broad', 'daedric')
+
+
+def pauldron_class(material):
+    """A set's pauldrons' class (`PAULDRON_CLASS`): every set not named there is slim."""
+    return PAULDRON_CLASS.get(material, 'slim')
+
 
 # each culture's hand, drawn for a sprite, where a pixel is 1.6 cm and nothing finer than two of them reads. Every
 # set is cut as Daggerfall cuts its armoured folk's - a muscled breastplate (its depth), broad lames to the hips under

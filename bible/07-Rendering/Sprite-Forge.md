@@ -127,8 +127,10 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   (`clothes.py` `mage_*`). The man's hooded robe is teal (Aquamarine), its sleeves loose to the elbow, its cowl
   falling over his chest in rolls that sag to a U (`mage_robes`, `cowl`). His forearms are bare to green gloves
   (`mage_gloves`). Tan pouches hang at his hips and behind (`mage_pouches`, LightBrown, whose ramp is Daggerfall's
-  own tans) from a dark brown belt (`mage_belt`). His shoes are DarkBrown, five steps deep (`SHADES_OF`).
-- **The woman mage's gear.** She wears the hooded cloak in teal, a dark green top to her waist, open at the bust
+  own tans) from a dark brown belt (`mage_belt`). His robe's skirt starts at the belt's foot, so the belt lies over
+  it all round. His shoes are DarkBrown, five steps deep (`SHADES_OF`).
+- **The woman mage's gear.** She wears her own hooded cloak in teal, hung clear of her belt, pouch and loincloth
+  (`mage_cloak`, `HUNG_OVER`, `layers.py` `hang_on`). She wears a dark green top to her waist, open at the bust
   (`mage_top`), the belt with one pouch at her right hip, and a dark band on her left wrist (`mage_bracelet`). Her
   loincloth is two narrow green panels to the shin, front and back (`mage_loincloth`). She is bare-legged and
   barefoot. Under a hood, each face is painted deep in its shade (`face_hooded`).
@@ -517,9 +519,19 @@ garment's design is the forge's own.
   there no order weighs. A skirt lies just inside a hanging arm, and a bell sleeve is sewn to the sleeve under it.
 - **Each band** lies outside the one under it: tights, then trousers, boots, shirts, tunics and vests, then belts.
   Each garment is three layers: its shells (`<garment>`), its drapes over the body (`<garment>_drape`), and its drapes
-  over armour (`<garment>_plated`), which hang clear of every armour set at once. A cloak has two more:
-  `<cloak>_skirted`, hung clear of a skirt that falls to the ankles, and `<cloak>_plated_skirted`, clear of such a
-  skirt over armour.
+  over armour (`<garment>_plated`). A cloak has two more: `<cloak>_skirted`, hung clear of a skirt that falls to the
+  ankles, and `<cloak>_plated_skirted`, clear of such a skirt over armour.
+- **Over armour** a drape hangs clear of every set at once (`layers.py` `envelope`): each cuirass and its mail skirt,
+  the greaves and the boots. A skirt closes round a cuirass's foot at the hips. A bell sleeve clears the arm's plates
+  and their rims, an elbow's cop or a vambrace's flare, and never flares into the body or the cuirass beside the
+  arm (`Bell._beside`).
+- **A cloak on pauldrons.** A cloak over armour lies on the pauldrons, which come in three classes (`armour.py`
+  `PAULDRON_CLASS`). The slim lie close on the shoulder (`<cloak>_plated`). The broad stand out over it
+  (`<cloak>_broad_plated`), and Daedric's spikes stand far above it (`<cloak>_daedric_plated`). Hung clear of the
+  broadest, a cloak would tent over the slim. One envelope holds every set's pauldrons, each named by its class, and
+  each hang lies on its own class's alone (`layers.py` `plates`). Its yoke is laid outside every plate, never under
+  a pauldron's edge, 2 cm off (`Cloak._over_plates`, `OVER_PLATE`). `wornLook` takes the hang of the pauldrons worn,
+  pauldrons alone enough.
 
 ### The wardrobe's cloth
 

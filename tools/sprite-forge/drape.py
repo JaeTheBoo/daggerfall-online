@@ -185,7 +185,8 @@ FEET_Z = 0.22   # at rest, the top of a shoe: only a skirt's stations below it h
 
 def arm_points(fighter, side, names=None, rigid=()):
     """The posed points of one arm alone (the vertices of its skins, those named or every one, that are mostly that
-    arm's), and of the rigid parts named `rigid` that the forearm and the hand carry (a gauntlet)."""
+    arm's), and of the rigid parts named `rigid` that the arm carries (a cuirass's arm plates, a gauntlet): those
+    shown, or every one of an armour's envelope (layers.py `envelope`), which is never drawn."""
     from body import coords
     k = 1 if side == 'L' else 2
     pts = []
@@ -193,8 +194,10 @@ def arm_points(fighter, side, names=None, rigid=()):
         if not ob.hide_render:
             M = np.array(ob.matrix_world)
             pts.append(coords(ob.data) @ M[:3, :3].T + M[:3, 3])
+    hidden = getattr(fighter, 'envelope', False)
     for ob, joint in fighter.parts:
-        if rigid and joint in (f'farm_{side}', f'hand_{side}') and ob.name.startswith(tuple(rigid)) and not ob.hide_render:
+        if (rigid and joint in (f'uarm_{side}', f'farm_{side}', f'hand_{side}') and ob.name.startswith(tuple(rigid))
+                and (hidden or not ob.hide_render)):
             M = np.array(ob.matrix_world)
             pts.append(coords(ob.data) @ M[:3, :3].T + M[:3, 3])
     for sk in fighter.skins:
@@ -227,18 +230,35 @@ def posed_points(fighter, names=None, rigid=(), feet=True, below=None, legs=True
                 keep &= sk.rest[:, 2] < below
             co = co[keep]
         pts.append(co)
-    # the armour it hangs over: the body's own, never what the arms carry; under a skirt never the chest's
-    carried = ('pelvis', 'spine', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R')
-    if below is None:
-        carried += ('chest',)
+    # the armour it hangs over: the body's own, never what the arms carry; under a skirt the chest's below `below` at
+    # rest alone, a cuirass's foot over the hips
+    carried = ('pelvis', 'spine', 'thigh_L', 'thigh_R', 'shin_L', 'shin_R', 'foot_L', 'foot_R', 'chest')
     for ob, joint in fighter.parts:
         if joint not in carried:
             continue
         if rigid and ob.name.startswith(tuple(rigid)):   # drawn or not: an envelope's armour is never drawn
             M = np.array(ob.matrix_world)
             co = coords(ob.data)
+            if below is not None and joint == 'chest':
+                co = co[_rest_z(ob.data) < below]
             pts.append(co @ M[:3, :3].T + M[:3, 3])
     return np.concatenate(pts) if pts else np.zeros((0, 3))
+
+
+_REST_Z = {}
+
+
+def _rest_z(me):
+    """Each vertex's height on the body at rest of a rigid piece (fabric.py `mark`), kept once a mesh."""
+    key = me.as_pointer()
+    if key not in _REST_Z:
+        import fabric
+        at = me.attributes.get(fabric.AT)
+        p = np.zeros(len(me.vertices) * 3, np.float32)
+        if at is not None:
+            at.data.foreach_get('vector', p)
+        _REST_Z[key] = p.reshape(-1, 3)[:, 2] if at is not None else np.full(len(me.vertices), np.inf)
+    return _REST_Z[key]
 
 
 def _folds(th, count, phase, depth, seed=0.0):
@@ -415,6 +435,9 @@ PACE_ELSE = (0.11, False, 0.0)
 YOKE = 0.2   # how far down a cloak its yoke lies over the shoulders
 YOKE_SPAN = 1.1   # the yoke's foot, either way round from the back: on the shoulder blades, so it hangs between the arms
 MANTLE = 6   # the row of a cloak's yoke its hood's mantle is sewn to, most of the way down the shoulders
+# how far a cloak's yoke lies off a plate: farther than off cloth, as its points lie a cloth's step apart, and a
+# pauldron's round would rise between them
+OVER_PLATE = 0.02
 _MESHES = {}
 
 
@@ -450,15 +473,16 @@ def _unit_rows(v):
     return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
 
 
-def surfaces(fighter, names=None, rigid=(), top=1.52):
+def surfaces(fighter, names=None, rigid=(), top=1.52, plates=False):
     """The posed surfaces a cloth lies on, as points and the way out at each: the body's skins (those named, or every
     one) and the rigid parts whose names start with `rigid` (an armour's plates), each triangle wider than a cloth's
     step filled in, and which of them it may touch: those below `top` at rest (never the head, kept to close the
-    body round). The same points, in the same order, every pose."""
+    body round). The same points, in the same order, every pose. With `plates`, which of them are a plate's outside:
+    its points whose way out leads away from the joint that carries it."""
     from body import coords
-    P, N, U = [], [], []
+    P, N, U, S = [], [], [], []
 
-    def add(me, co, M=None, keep=None, outer=None):
+    def add(me, co, M=None, keep=None, outer=None, plate=False):
         t, ft, fb = _filled(me, co, outer)
         if M is not None:
             co = co @ M[:3, :3].T + M[:3, 3]
@@ -476,6 +500,11 @@ def surfaces(fighter, names=None, rigid=(), top=1.52):
         P.append((co[t[ft]] * fb[:, :, None]).sum(axis=1))
         N.append(fn[ft])
         U.append(under[t[ft, 0]])
+        if plate:   # a plate's outside: its way out leads away from its joint, where the part is hung
+            S.append(np.concatenate([((vn[kv] * (co[kv] - M[:3, 3])).sum(axis=1) > 0),
+                                     ((fn[ft] * (P[-1] - M[:3, 3])).sum(axis=1) > 0)]))
+        else:
+            S.append(np.zeros(int(kv.sum()) + len(ft), bool))
 
     for sk in fighter.skins:
         if names is not None and sk.ob.name.split('.')[0] not in names:
@@ -483,8 +512,9 @@ def surfaces(fighter, names=None, rigid=(), top=1.52):
         add(sk.me, coords(sk.me), keep=sk.rest[:, 2] < top, outer=getattr(sk, 'outer', None))
     for ob, joint in fighter.parts:
         if rigid and ob.name.startswith(tuple(rigid)) and joint != 'head':
-            add(ob.data, coords(ob.data), M=np.array(ob.matrix_world))
-    return np.concatenate(P), np.concatenate(N), np.concatenate(U)
+            add(ob.data, coords(ob.data), M=np.array(ob.matrix_world), plate=True)
+    out = np.concatenate(P), np.concatenate(N), np.concatenate(U)
+    return out + (np.concatenate(S),) if plates else out
 
 
 class Cloak(Drape):
@@ -514,7 +544,8 @@ class Cloak(Drape):
         """What the cloak hangs on at one key: the surfaces under it (the body, what is worn under it, an armour's
         plates, a full skirt it hangs clear of), its collar, and the way the body faces."""
         import cloth
-        P, N, under = surfaces(fighter, self.over, self.rigid)
+        P, N, under, plate = surfaces(fighter, self.over, self.rigid, plates=True)
+        shell = (P[plate], N[plate])   # the plates' outsides, a pauldron's above all, which it lies on
         if self.clear is not None:   # a full skirt's outside, which it hangs clear of
             self.clear.update(W, fighter)
             g = self.clear.verts[:self.clear.rows * self.clear.cols]
@@ -526,7 +557,8 @@ class Cloak(Drape):
         open_ = under & air
         N = np.where(((N * out).sum(axis=1) < -0.2)[:, None], -N, N)   # a triangle turned inside out by a bend
         ring = self._collar(W, P[open_], N[open_])
-        return {'P': P, 'N': N, 'open': open_, 'pin': self._yoke(ring, P[open_], N[open_], W), 'F': F, 'neck': neck}
+        yoke = self._yoke(ring, P[open_], N[open_], W, shell)
+        return {'P': P, 'N': N, 'open': open_, 'pin': yoke, 'F': F, 'neck': neck}
 
     def _axes(self, W):
         C = np.array(W['chest'])[:3, :3]
@@ -558,7 +590,7 @@ class Cloak(Drape):
         on.lift(ring, ring.copy(), self.ease + 0.004, 0.0)
         return ring
 
-    def _yoke(self, ring, P, N, W):
+    def _yoke(self, ring, P, N, W, shell=None):
         """Its yoke at one key, the rows that lie on the shoulders, laid on the body as it stands (`P`, `N` its
         surfaces open to the air): from the collar (`ring`) out over the shoulders, its front edges drawn back from
         the throat across the fronts of the shoulders to their sides. Each column is laid as a chain is: a cloth's
@@ -573,6 +605,7 @@ class Cloak(Drape):
         G = np.zeros((k, self.cols, 3))
         G[0] = ring
         falls = np.radians(np.arange(90, -45, -5))   # down first, then out, then up over what is in the way
+        outside = self._outside(shell)
         for i in range(1, k):
             v = i / (k - 1)
             v = v * v * (3 - 2 * v)
@@ -589,7 +622,7 @@ class Cloak(Drape):
                 sd = np.full(self.cols, np.inf)
                 hit = np.isfinite(d)
                 sd[hit] = ((p[hit] - on.P[j[hit]]) * on.N[j[hit]]).sum(axis=1)
-                take = (sd >= self.ease) & ~np.isfinite(best) & (f <= steepest + 1e-9)
+                take = (sd >= self.ease) & ~np.isfinite(best) & (f <= steepest + 1e-9) & (outside(p)[0] >= OVER_PLATE)
                 G[i, take] = p[take]
                 best[take] = f
                 if np.isfinite(best).all():
@@ -601,7 +634,40 @@ class Cloak(Drape):
         on.lift(flat, flat.copy(), self.ease, 0.0)
         G = flat.reshape(G.shape)
         G[0] = ring
+        G[1:] = self._over_plates(G[1:], outside)
         return G
+
+    def _outside(self, shell, reach=0.04):
+        """How far outside the plates (`shell`: their outsides' points and ways out) each point lies, and the way out
+        there: at the nearest within `reach`, or far where none is. A point under a plate standing off the body lies
+        inside it, though the body under it is the nearer surface."""
+        from scipy.spatial import cKDTree
+        if shell is None or not len(shell[0]):
+            return lambda p: (np.full(len(p), np.inf), np.zeros_like(p))
+        pts, ways = shell
+        tree = cKDTree(pts)
+
+        def outside(p):
+            d, j = tree.query(p, distance_upper_bound=reach)
+            hit = np.isfinite(d)
+            sd, n = np.full(len(p), np.inf), np.zeros_like(p)
+            n[hit] = ways[j[hit]]
+            sd[hit] = ((p[hit] - pts[j[hit]]) * n[hit]).sum(axis=1)
+            return sd, n
+        return outside
+
+    def _over_plates(self, G, outside):
+        """The yoke laid over the plates, never in or under them (`outside`): each point inside one lifted out to
+        `OVER_PLATE` off it, a few times over, as a lift can land it by another. A chain laid out from the collar can
+        pass under a pauldron that stands off the shoulder."""
+        flat = G.reshape(-1, 3).copy()
+        for _ in range(4):
+            sd, n = outside(flat)
+            short = np.where(np.isfinite(sd), np.maximum(OVER_PLATE - sd, 0.0), 0.0)
+            if not short.any():
+                break
+            flat += n * short[:, None]
+        return flat.reshape(G.shape)
 
     def _cut(self, yoke, W):
         """Its cut, laid flat below its yoke: rows round from one front edge to the other, as wide as the yoke's foot
@@ -857,8 +923,10 @@ class Bell(Drape):
     on the upper arm) for `length` down it, widening toward the cuff and sagging down the world under their weight,
     their folds deepening; the forearm and the hand always inside."""
 
-    def __init__(self, name, mats, side, start=1.24, length=0.32, ease=0.018, flare=0.07, rows=12, cols=36):
+    def __init__(self, name, mats, side, start=1.24, length=0.32, ease=0.018, flare=0.07, rows=12, cols=36,
+                 rigid=('armour_',)):
         self.side, self.start, self.length, self.ease, self.flare = side, start, length, ease, flare
+        self.rigid = rigid   # over armour, the plates the arm carries too
         super().__init__(name, mats, rows, cols, True, 0.003, border=(0, 1, 0))
 
     def update(self, W, fighter):
@@ -872,6 +940,8 @@ class Bell(Drape):
         grid, outv = np.zeros((rows, cols, 3)), np.zeros((rows, cols, 3))
         th = np.linspace(0, TAU, cols, endpoint=False)
         pts = arm_points(fighter, s, getattr(self, 'over', None), getattr(self, 'rigid', ()))
+        plates = arm_points(fighter, s, (), getattr(self, 'rigid', ()))   # and the arm's plates over armour
+        trunk = posed_points(fighter, getattr(self, 'over', None), getattr(self, 'rigid', ()), feet=False)
         for i in range(rows):
             t = i / (rows - 1)
             z = self.start - self.length * t
@@ -894,9 +964,16 @@ class Bell(Drape):
             base = min(np.percentile(arm_r[own], 96) if own.sum() > 8 else 0.045, 0.06) + ease
             if own.sum() > 8:   # and clear of the arm's outline, and of the sleeve under it, every way round
                 base = np.maximum(base, hull_reach(np.stack([q[own] @ a, q[own] @ b], axis=1), np.zeros(2), th) + 0.008)
+            # and of a plate's rim a little above or below it: an elbow's cop or a vambrace's flare stands out further
+            pq = plates[np.abs((plates - c) @ way) < 0.04] - c
+            pq = pq[np.linalg.norm(pq - np.outer(pq @ way, way), axis=1) < 0.12]
+            if len(pq) >= 3:
+                base = np.maximum(base, hull_reach(np.stack([pq @ a, pq @ b], axis=1), np.zeros(2), th) + 0.008)
             r = base + self.flare * t ** 1.2 * (0.35 + 0.65 * F.stand)   # lying, it settles on the arm
             fold = 1 + 0.14 * t * ripple(th + 0.4 * t, 7.0, 3.3 + (self.side == 'L'))
-            ring = c + (np.outer(np.cos(th), a) + np.outer(np.sin(th), b)) * (r * fold)[:, None]
+            # and never into the body or the cuirass beside the arm: toward them it flares no further than they lie
+            r = np.maximum(np.minimum(r * fold, self._beside(trunk, c, way, a, b, th)), base)
+            ring = c + (np.outer(np.cos(th), a) + np.outer(np.sin(th), b)) * r[:, None]
             # it sags: the cloth below the arm falls away from it toward the ground
             down = np.array([0.0, 0.0, 1.0])   # it sags toward the ground, whichever way the body lies
             low = np.clip(-(np.cos(th)[:, None] * a + np.sin(th)[:, None] * b) @ down, 0, 1)
@@ -905,6 +982,18 @@ class Bell(Drape):
             grid[i] = ring
             outv[i] = np.outer(np.cos(th), a) + np.outer(np.sin(th), b)
         self.set(grid, outv)
+
+
+    @staticmethod
+    def _beside(trunk, c, way, a, b, th, gap=0.006):
+        """How far out from the arm at `c` each way round (`th`, in the plane of `a` and `b`) a sleeve may lie: just
+        short of the body and the armour beside it (`trunk`, without the arms), or anywhere where none is near."""
+        q = trunk[np.abs((trunk - c) @ way) < 0.02] - c
+        if not len(q):
+            return np.full(len(th), np.inf)
+        rho, phi = np.hypot(q @ a, q @ b), np.arctan2(q @ b, q @ a)
+        near = np.abs((phi[None, :] - th[:, None] + math.pi) % TAU - math.pi) < 0.05 / np.maximum(rho, 0.05)[None, :] + 0.08
+        return np.where(near, rho[None, :], np.inf).min(axis=1) - gap
 
 
 class Tails(Drape):

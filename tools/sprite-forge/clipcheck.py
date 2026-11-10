@@ -2,7 +2,7 @@
 cuirass, a pauldron through hair, a blade sunk into a thigh. Strips only, no render.
 
     python -I tools/sprite-forge/clipcheck.py --body male [--anims walk,idle] [--strips <layers dir>] \\
-        [--json out.json] [--sheet worst.png --worst 40]
+        [--json out.json] [--sheet worst.png --worst 40] [--seen]
 
 Each pair of layers a look can wear together is laid on one canvas by its roots (forgeLayers.js `layerCellOf`) and
 weighed as the composer weighs them: each drawn nearer by its order where their parts meet, armour over the clothes
@@ -32,6 +32,28 @@ EDGE = 1       # texels: an outer layer's own edge is left out, where the render
 ARMOUR = re.compile(r'^(cuirass|greaves|gauntlets|boots|pauldrons|helm|under)_')
 WEAPON = re.compile(r'^(sword|axe|mace|flail|warhammer|dagger|bow|crossbow|staff|sheath|scabbard|quiver)(_|$)')
 SKIP = re.compile(r'^(horse|spark|lute|flute|recorder|tambourine|shield)(_|$)')
+HANG = re.compile(r'_(drape|plated|skirted|plated_skirted)$')
+CLASSED = re.compile(r'_(broad|daedric)_plated(_skirted)?$')   # a cloak over the broad pauldrons or Daedric's
+
+
+def pauldron_class():
+    """armour.py `PAULDRON_CLASS`, read off its source (it needs Blender to import): each set, lower case, its
+    pauldrons' class; a set not named is slim."""
+    src = open(os.path.join(HERE, 'armour.py')).read()
+    table = re.search(r'PAULDRON_CLASS = \{([^}]*)\}', src).group(1)
+    return {k.lower(): v for k, v in re.findall(r"'(\w+)': '(\w+)'", table)}
+
+
+CLASS = pauldron_class()
+
+
+def worn_over(armour, hang):
+    """Whether a hang is worn over an armour layer: a cloak over pauldrons only on its own class's hang
+    (forgeWardrobe.js `wornLook`)."""
+    if not armour.startswith('pauldrons_') or 'cloak' not in hang:
+        return True
+    m = CLASSED.search(hang)
+    return (m.group(1) if m else 'slim') == CLASS.get(armour[len('pauldrons_'):], 'slim')
 
 
 def meets(a, b):
@@ -116,7 +138,8 @@ def outer_wins(s, inner, outer, fi, fo):
 def pairs_of(names, looks):
     """The pairs a look can wear together that should never cross: (inner, outer, kind). A class look's own gear
     (forgeLooks.json `looks`) is worn only in its class look, on the bare body, each piece over those of lower order;
-    a dressed look wears the sets' armour, the wardrobe and hair, on any race's body."""
+    a dressed look wears the sets' armour, the wardrobe and hair, on any race's body, a cloak over pauldrons on its
+    class's hang (`worn_over`)."""
     classic = {g for lk in looks.get('looks', {}).values() for g in lk.get('gear', [])}
     order = looks.get('order', {})
     body = [n for n in names if n == 'body']
@@ -127,13 +150,13 @@ def pairs_of(names, looks):
     armour = [n for n in dressed if ARMOUR.match(n)]
     hair = [n for n in dressed if n.startswith('hair_')]
     clothes = [n for n in dressed if n not in armour and n not in hair and not n.startswith('face')]
-    hangs = [n for n in clothes if re.search(r'_(drape|plated|skirted|plated_skirted)$', n)]
+    hangs = [n for n in clothes if HANG.search(n)]
     under = [n for n in clothes if n not in hangs]
     out = [(b, c, 'body') for b in body for c in covers]
     out += [(b, c, 'body') for b in beasts for c in dressed]
     out += [(b, w, 'weapon') for b in body + beasts for w in weapons]
     out += [(a, h, 'hang') for h in hangs if h.endswith(('_plated', '_plated_skirted')) for a in armour
-            if not a.startswith(('helm_', 'gauntlets_', 'face_'))]
+            if not a.startswith(('helm_', 'gauntlets_', 'face_')) and worn_over(a, h)]
     out += [(u, a, 'armour') for a in armour if a.startswith(('cuirass_', 'greaves_')) for u in under]
     out += [(a, h, 'hair') for h in hair if '_plated' in h for a in armour if a.startswith(('cuirass_', 'pauldrons_'))]
     out += [(c, h, 'hair') for h in hair if '_cloaked' in h for c in hangs if 'cloak' in c]
@@ -143,8 +166,10 @@ def pairs_of(names, looks):
     return list(dict.fromkeys(out))
 
 
-def check(s, body, anims, worst_n):
-    """Every pair, every view and frame of each animation: each frame's layers laid once on the animation's canvas."""
+def check(s, body, anims, worst_n, seen=False):
+    """Every pair, every view and frame of each animation: each frame's layers laid once on the animation's canvas.
+    With `seen`, only where the bare body does not hide the inner layer as the composer weighs them: seen through the
+    body, a cloak lying on a far pauldron, or on a belt's back, is the inside of a form, not a poke."""
     rows, worst = {}, []
     for anim in anims:
         s.cache.clear()   # an animation's strips at a time
@@ -172,6 +197,9 @@ def check(s, body, anims, worst_n):
                     else:
                         lost = ~outer_wins(s, inner, outer, ci, co)
                         bad = ci[0] & co[0] & ndimage.binary_erosion(co[0], iterations=EDGE) & lost & (gap >= 0) & (gap < GAP)
+                        if seen and 'body' in names and 'body' not in (inner, outer):
+                            cb = tuple(a[box] for a in lay('body'))
+                            bad &= ~(cb[0] & ~outer_wins(s, 'body', inner, cb, ci))
                     n = int(bad.sum())
                     if not n:
                         continue
@@ -232,13 +260,14 @@ def main():
     ap.add_argument('--json', default='')
     ap.add_argument('--sheet', default='')
     ap.add_argument('--worst', type=int, default=40)
+    ap.add_argument('--seen', action='store_true', help='only where the bare body does not hide the inner layer')
     args = ap.parse_args()
     looks = json.load(open(LOOKS))
     rows, worst, s_of = [], [], {}
     for body in args.body.split(','):
         s = s_of[body] = Strips(looks, body, args.strips)
         anims = [a for a in (args.anims.split(',') if args.anims else s.own['anims']) if a in s.own['anims']]
-        r, w = check(s, body, anims, args.worst)
+        r, w = check(s, body, anims, args.worst, args.seen)
         rows += r
         worst += w
     worst.sort(key=lambda r: -r[0])

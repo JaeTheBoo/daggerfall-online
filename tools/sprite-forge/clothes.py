@@ -523,15 +523,15 @@ def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False):
     return out + (hood(body, mats, f'{name}_hood', cloak=c) if hooded else [])
 
 
-def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, stripes=False):
+def robe(body, mats, name, hooded=False, sleeves='bell', hem=0.3, belted=True, stripes=False, top=WAIST_Z):
     """A robe: loose over the shoulders and chest, its sleeves belling from the elbow (or loose to it, `sleeves`
-    'elbow'), its skirt hung from the belt to the feet; hooded, or (a priest's) with a band of stripes down its front
-    from the collar to the hem."""
+    'elbow'), its skirt hung from the belt to the feet (from `top`: under a belt worn over it, the belt's foot);
+    hooded, or (a priest's) with a band of stripes down its front from the collar to the hem."""
     import drape
     out = shirt(body, mats, f'{name}_top', 'elbow' if sleeves == 'elbow' else 'long', 'round', hem=WAIST_Z - 0.08,
                 lace=False, band='over', puff=0.012 if sleeves == 'elbow' else 0.0)
     # drawn in at the waist by its cord; heavy wool, so it falls back in below a knee and its hem swings little
-    skirt_ = drape.Skirt(f'{name}_skirt', mats, WAIST_Z, hem, ease=0.012, flare=0.02, folds=12, fold_depth=0.09,
+    skirt_ = drape.Skirt(f'{name}_skirt', mats, top, hem, ease=0.012, flare=0.02, folds=12, fold_depth=0.09,
                          cinch=0.004, fall=0.93)
     out += [skirt_]
     if stripes:   # the band down the front: on the chest a strip of the shell, on the skirt a panel over its front
@@ -694,10 +694,11 @@ def glove_covers(hands, mats):
     return out
 
 
-def pouches(body, mats, name, at, z=WAIST_Z - 0.01):
+def pouches(body, mats, name, at, z=WAIST_Z - 0.01, off=0.006):
     """A leather pouch hung under a belt at `z` at each of `at` (radians round the hips from the front, toward the
-    body's left), each a soft block standing out over a robe's skirt, in the hide its dye colours: a layer apart from
-    the belt, so each takes its own dye, as Daggerfall's mages' tan pouches hang on a dark belt."""
+    body's left), each a soft block standing `off` out past the belt's band (over a robe's skirt, as far as the
+    skirt stands), in the hide its dye colours: a layer apart from the belt, so each takes its own dye, as
+    Daggerfall's mages' tan pouches hang on a dark belt."""
     out = []
     top, low, half = z - 0.02, 0.95, 0.4   # a pouch from under the belt to the hip's joint, where the pelvis carries it
 
@@ -710,7 +711,7 @@ def pouches(body, mats, name, at, z=WAIST_Z - 0.01):
             v = np.clip(1 - ((p[:, 2] - (top + low) / 2) / ((top - low) / 2)) ** 2, 0, 1)
             full = 0.02 + 0.03 * np.clip((top - p[:, 2]) / (top - low), 0, 1)
             flap = 0.005 * np.exp(-((p[:, 2] - (top - 0.35 * (top - low))) / 0.006) ** 2)
-            return BAND['belt'] + 0.006 + (full * np.sqrt(u * v) - flap) * (u > 0)
+            return BAND['belt'] + off + (full * np.sqrt(u * v) - flap) * (u > 0)
         return bulge
     for k, a in enumerate(at):
         out.append(worn(body, mats, f'{name}{k}', {'torso': field(a)}, push(a), thick=0.003, roll=0.002,
@@ -830,15 +831,19 @@ def _wardrobe():
     add('priestess_robes', lambda b, m: robe(b, m, 'priestess_robes', belted=False, stripes=True))
     # the mages' own: his short-sleeved hooded robe and green gloves, a belt hung with pouches; her dark top and long
     # narrow loincloth to the shin
-    add('mage_robes', lambda b, m: robe(b, m, 'mage_robes', hooded=True, sleeves='elbow', belted=False)
-        + cowl(b, m, 'mage_robes_cowl'))
+    # his robe's skirt from below his belt, its top under the robe's own top: closed round the hips, a skirt bridges
+    # the small of the back, and from the belt itself it would stand out over the belt there
+    add('mage_robes', lambda b, m: robe(b, m, 'mage_robes', hooded=True, sleeves='elbow', belted=False,
+                                        top=WAIST_Z - 0.06) + cowl(b, m, 'mage_robes_cowl'))
     add('mage_gloves', lambda b, m: glove_cuffs(b, m, 'mage_gloves'))
     add('mage_belt', lambda b, m: belt(b, m, 'mage_belt', width=0.045, clasp=SLOT['iron'], clasp_size=(0.06, 0.05)))
-    add('mage_pouches', lambda b, m: pouches(b, m, 'mage_pouches', POUCHES['man']))
+    add('mage_pouches', lambda b, m: pouches(b, m, 'mage_pouches', POUCHES['man'], off=0.028))   # over his skirt
     add('mage_bracelet', lambda b, m: bracelet(b, m, 'mage_bracelet'))
     add('mage_top', lambda b, m: bare_top(b, m, 'mage_top'))
     add('mage_loincloth', lambda b, m: loincloth(b, m, 'mage_loincloth', top=WAIST_Z - 0.06, hem=0.2, half=0.3,
                                                 folds=3))
+    # her hooded cloak, hung over her own belt, pouch and loincloth (`HUNG_OVER`), never through them
+    add('mage_cloak', lambda b, m: cloak(b, m, 'mage_cloak', hooded=True))
     return W
 
 
@@ -891,7 +896,10 @@ LOOK = {
     'mage_bracelet': {'dye': (0.6, 0.45, 0.2)},
     'mage_top': {'dye': (0.12, 0.3, 0.12)},
     'mage_loincloth': {'dye': (0.18, 0.42, 0.16)},
+    'mage_cloak': {'cloth': 'wool', 'dye': (0.24, 0.38, 0.42)},
 }
+# a class's own cloak and the pieces it is always worn over, which it hangs clear of (layers.py `hang_on`)
+HUNG_OVER = {'mage_cloak': ('mage_belt', 'mage_pouches', 'mage_loincloth')}
 SHIRT = {'dye': (0.55, 0.66, 0.86), 'accent': (0.6, 0.09, 0.07)}
 LOOK_WOMAN = {'vest': {'dye': (0.16, 0.3, 0.16)}}   # her vest green
 
@@ -988,7 +996,7 @@ LAYERS = [n for n in WARDROBE if n not in VARIANTS]
 # how much nearer each kind of layer is drawn than it lies (metres), so what Daggerfall draws over lies over where two
 # meet: the clothes' bands in their order, armour over clothes, and what hangs (skirts, robes, cloaks) over armour
 ORDER = {'skin': 0.0008, 'legs': 0.0015, 'feet': 0.003, 'shirt': 0.0045, 'over': 0.006, 'belt': 0.0075, 'armour': 0.035,
-         'drape': 0.045, 'pouch': 0.05, 'cloak': 0.065}
+         'drape': 0.045, 'pouch': 0.06, 'cloak': 0.065}
 BAND_OF = {'tights': 'skin', 'khajiit_suit': 'skin', 'casual_pants': 'legs', 'breeches': 'legs', 'loincloth': 'legs',
            'loincloth_long': 'legs', 'short_skirt': 'legs', 'wrap': 'legs', 'long_skirt': 'legs',
            'long_skirt_slit': 'legs', 'shoes': 'feet', 'tall_boots': 'feet', 'boots': 'feet', 'boots_laced': 'feet',

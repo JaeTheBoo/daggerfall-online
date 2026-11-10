@@ -101,14 +101,14 @@ BODIES = {
 # whose ramp is the very tans Daggerfall draws them in: they are drawn grey, as every garment's leather. Her cloak is
 # Aquamarine, her top and loincloth Green
 MAGE_DYES = {'mage_robes': 7, 'mage_robes_drape': 7, 'mage_gloves': 9, 'mage_belt': 3, 'mage_pouches': 5, 'shoes': 3}
-MAGE_F_DYES = {'casual_cloak_hooded_drape': 7, 'mage_top': 9, 'mage_loincloth': 9, 'mage_loincloth_drape': 9,
+MAGE_F_DYES = {'mage_cloak_drape': 7, 'mage_top': 9, 'mage_loincloth': 9, 'mage_loincloth_drape': 9,
                'mage_belt': 3, 'mage_pouches': 5, 'mage_bracelet': 3}
 # steps down its dye's ramp a class's dyed layer is drawn (forgeLayers.js `shade`; up, where negative): the cloth's grade
 # lies between Daggerfall's mage's robe and its woman mage's cloak, so the robe is drawn a step deeper, the cloak two
 # lighter; the mage's shoes five deeper, as dark as Daggerfall draws them; her top three deeper, near black in its
 # shade as Daggerfall's is
 SHADES_OF = {486: {'mage_robes': 1, 'mage_robes_drape': 1, 'shoes': 5, 'mage_belt': 3, 'mage_pouches': 2},
-             485: {'casual_cloak_hooded_drape': -2, 'mage_top': 3, 'mage_belt': 3, 'mage_pouches': 2,
+             485: {'mage_cloak_drape': -2, 'mage_top': 3, 'mage_belt': 3, 'mage_pouches': 2,
                    'mage_bracelet': 5}}
 LOOKS_OF = {
     488: ('male', ['face', 'cuirass', 'coif_neck', 'mail', 'bracers', 'cuffed_boots', 'coif', 'helm', 'collar',
@@ -121,7 +121,7 @@ LOOKS_OF = {
     481: ('female', ['face', 'hood', 'top', 'thigh_plates', 'bracers', 'cuffed_boots', 'helm', 'loin_panels'], 'sword'),
     486: ('male', ['face_hooded', 'mage_robes', 'mage_robes_drape', 'mage_gloves', 'mage_belt', 'mage_pouches',
                    'shoes'], 'staff', MAGE_DYES),
-    485: ('female', ['face_hooded', 'casual_cloak_hooded_drape', 'mage_top', 'mage_loincloth', 'mage_loincloth_drape',
+    485: ('female', ['face_hooded', 'mage_cloak_drape', 'mage_top', 'mage_loincloth', 'mage_loincloth_drape',
                      'mage_belt', 'mage_pouches', 'mage_bracelet'], 'staff', MAGE_F_DYES),
 }
 # the animations every body plays, each with its frame count: Daggerfall's (the attack once a weapon, and the mage's
@@ -379,16 +379,30 @@ class Dressed(Bare):
 
 
 def envelope(body):
-    """A fighter wearing every armour set at once over the body: what a drape worn over armour hangs clear of."""
+    """A fighter wearing every armour set at once over the body, hidden: what a drape worn over armour hangs clear of.
+    Each set's cuirass with its mail skirt, its greaves, its boots and its pauldrons, named by their class
+    (`armour_pauldrons_<class>`, armour.py `PAULDRON_CLASS`), so a cloak lies on one class's alone (`plates`). Its
+    drapes hang over its mail skirts too (`over`); the under-suits lie inside the plate."""
     E = Dressed(body)
-    for m in armour.MATERIALS:
-        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'greaves', 'boots'),
+    E.envelope, E.over = True, ('armour_skirt',)
+    for m in armour.SETS:
+        n = len(E.parts)
+        _, skins = armour.dress(E.M, E.skins[0], E.parts, m, pieces=('cuirass', 'pauldrons', 'greaves', 'boots'),
                                 woman=body == 'female')
-        for sk in skins:
-            bpy.data.objects.remove(sk.ob, do_unlink=True)
+        bpy.data.objects.remove(skins[0].ob, do_unlink=True)
+        E.skins += skins[1:]
+        for ob, _ in E.parts[n:]:
+            if ob.name.startswith('armour_pauldrons'):
+                ob.name = f'armour_pauldrons_{armour.pauldron_class(m)}{ob.name[len("armour_pauldrons"):]}'
     for ob in [ob for ob in bpy.data.objects if ob.type == 'MESH' and ob.name.startswith('armour_')]:
         ob.hide_render = True
     return E
+
+
+def plates(cls='slim'):
+    """The plates a drape over armour hangs clear of: every set's cuirass, greaves and boots, and the pauldrons of
+    class `cls` alone."""
+    return ('armour_cuirass', 'armour_greaves', 'armour_boots', f'armour_pauldrons_{cls}')
 
 
 def every_set(body):
@@ -413,8 +427,12 @@ class Layer:
     drapes, the gauntlets' covers) are rastered as they stand."""
 
     def __init__(self, name, fighter, obs, classify, drapes=(), over=None, dye=False, order=0.0, cover=0.0, casters=(),
-                 under=0.0):
+                 under=0.0, rigid=('armour_',)):
         self.name, self.fighter, self.obs = name, fighter, set(obs) | {d.ob for d in drapes}
+        for d in drapes:   # the plates its drapes hang clear of over armour (`plates`)
+            d.rigid = rigid
+            if getattr(d, 'clear', None) is not None:
+                d.clear.rigid = rigid
         # the weapon its frames hold: a staff in the forge's own moves, an axe or a sword in the spell
         held = held_as(name)
         self.weapon = ('staff' if name == 'staff' or name in STAFF_LAYERS else held if held in ('axe', 'sword')
@@ -449,26 +467,36 @@ def class_names():
             *hair.LAYERS} | gear
 
 
+def hangs_of(name):
+    """Every layer garment `name` is drawn as: its shells, its drapes over the body and over armour, and a cloak's
+    clear of a full skirt, each over armour by its pauldrons' class (`wardrobe_layers`)."""
+    out = [name, f'{name}_drape', f'{name}_plated', f'{name}_skirted', f'{name}_plated_skirted']
+    if 'cloak' in name:
+        out += [f'{name}_{c}_{h}' for c in armour.PAULDRON_CLASSES[1:] for h in ('plated', 'plated_skirted')]
+    return out
+
+
 def wardrobe_layers(body, classify, want=None):
     """The wardrobe's layers over `body`, each garment in a dye's grey: its shells (`<garment>`), its drapes over the
     body (`<garment>_drape`) and over armour (`<garment>_plated`), and a cloak's clear of a full skirt
-    (`<garment>_skirted`) and of a full skirt over armour (`<garment>_plated_skirted`)."""
-    clash = {v for n in clothes.LAYERS for v in (n, f'{n}_drape', f'{n}_plated', f'{n}_skirted', f'{n}_plated_skirted')}
-    clash &= class_names()
+    (`<garment>_skirted`) and of a full skirt over armour (`<garment>_plated_skirted`). A cloak over armour lies on
+    the pauldrons: over the slim (`_plated`), the broad (`_broad_plated`) or Daedric's (`_daedric_plated`)."""
+    clash = {v for n in clothes.LAYERS for v in hangs_of(n)} & class_names()
     if clash:
         raise ValueError(f'wardrobe layers named as class layers: {sorted(clash)}')
     W = Dressed(body)
     W.skins[0].woman = body == 'female'   # her garments where they differ from his (clothes.py WOMAN)
-    E = None
+    E = None   # the armour's envelope, made once
     out = []
     for name in clothes.LAYERS:
-        if want and not any(w in (name, f'{name}_drape', f'{name}_plated', f'{name}_skirted', f'{name}_plated_skirted')
-                            for w in want):
+        if want and not any(w in hangs_of(name) for w in want):
             continue
         made = clothes.wear(name, W.skins[0], grey=True)
         shells = [m for m in made if not isinstance(m, drape.Drape)]
         hangs = [m for m in made if isinstance(m, drape.Drape)]
         under = hang_over(W, name, hangs) if hangs else None
+        if hangs and name in clothes.HUNG_OVER:
+            hang_on(W, name, hangs, under)
         W.skins += shells
         gloves = []
         if name in clothes.GLOVED:   # the hands' covers, shown and moved with each hand as it is drawn (`Dressed`)
@@ -480,14 +508,6 @@ def wardrobe_layers(body, classify, want=None):
                              order=clothes.order_of(name)))
         if hangs:
             out.append(Layer(f'{name}_drape', W, [], classify, hangs, dye=True, order=clothes.drape_order(name)))
-            if E is None:
-                E = envelope(body)
-            plated = [m for m in clothes.wear(name, W.skins[0], grey=True)]
-            W.skins += [m for m in plated if not isinstance(m, drape.Drape)]   # posed for its drapes, never drawn
-            plated = [m for m in plated if isinstance(m, drape.Drape)]
-            over_e = hang_over(E, name, plated)
-            out.append(Layer(f'{name}_plated', W, [], classify, plated, over=E, dye=True,
-                             order=clothes.drape_order(name)))
             if 'cloak' in name:   # and a cloak hung clear of a full skirt (a gown's, a robe's)
                 skirted = [m for m in clothes.wear(name, W.skins[0], grey=True) if isinstance(m, drape.Drape)]
                 clear = drape.Skirt(f'{name}_clear', [mat for mat in W.M.values()][:1], clothes.WAIST_Z - 0.02, 0.1,
@@ -499,19 +519,67 @@ def wardrobe_layers(body, classify, want=None):
                         d.clear = clear
                 out.append(Layer(f'{name}_skirted', W, [], classify, skirted, dye=True,
                                  order=clothes.drape_order(name)))
-                # and over armour and a full skirt at once: clear of a gown's skirt hung over the armour
-                both = [m for m in clothes.wear(name, W.skins[0], grey=True) if isinstance(m, drape.Drape)]
-                clear_e = drape.Skirt(f'{name}_clear_plated', [mat for mat in W.M.values()][:1],
-                                      clothes.WAIST_Z - 0.02, 0.1, ease=0.016, flare=0.13, folds=18, fold_depth=0.2,
-                                      rows=22, cols=48)
-                clear_e.ob.hide_render = True
-                hang_over(E, name, both + [clear_e], over_e)
-                for d in both:
-                    if isinstance(d, drape.Cloak):
-                        d.clear = clear_e
-                out.append(Layer(f'{name}_plated_skirted', W, [], classify, both, over=E, dye=True,
-                                 order=clothes.drape_order(name)))
+            # over armour: a cloak's over each class of pauldrons, as many as are wanted; any other's over the slim
+            for cls in armour.PAULDRON_CLASSES if 'cloak' in name else ('slim',):
+                tag = '' if cls == 'slim' else f'_{cls}'
+                if want and not any(w in (f'{name}{tag}_plated', f'{name}{tag}_plated_skirted') for w in want):
+                    continue
+                if E is None:
+                    E = envelope(body)
+                out += plated_layers(name, classify, W, E, cls, tag)
     return out
+
+
+def plated_layers(name, classify, W, E, cls, tag):
+    """Garment `name`'s drapes over the armour's envelope `E` with pauldrons of class `cls` (`plates`):
+    `<garment><tag>_plated`, and a cloak's clear of a full skirt hung over the armour as well
+    (`<garment><tag>_plated_skirted`)."""
+    plated = [m for m in clothes.wear(name, W.skins[0], grey=True)]
+    W.skins += [m for m in plated if not isinstance(m, drape.Drape)]   # posed for its drapes, never drawn
+    plated = [m for m in plated if isinstance(m, drape.Drape)]
+    over_e = hang_over(E, name, plated)
+    out = [Layer(f'{name}{tag}_plated', W, [], classify, plated, over=E, dye=True, order=clothes.drape_order(name),
+                 rigid=plates(cls))]
+    if 'cloak' in name:
+        both = [m for m in clothes.wear(name, W.skins[0], grey=True) if isinstance(m, drape.Drape)]
+        clear_e = drape.Skirt(f'{name}{tag}_clear_plated', [mat for mat in W.M.values()][:1], clothes.WAIST_Z - 0.02,
+                              0.1, ease=0.016, flare=0.13, folds=18, fold_depth=0.2, rows=22, cols=48)
+        clear_e.ob.hide_render = True
+        hang_over(E, name, both + [clear_e], over_e)
+        for d in both:
+            if isinstance(d, drape.Cloak):
+                d.clear = clear_e
+        out.append(Layer(f'{name}{tag}_plated_skirted', W, [], classify, both, over=E, dye=True,
+                         order=clothes.drape_order(name), rigid=plates(cls)))
+    return out
+
+
+def hang_on(fighter, name, drapes, under=None):
+    """A class's own cloak (clothes.py `HUNG_OVER`) hung over the pieces it is always worn with: copies of their shells
+    posed with it and lain on, and a skirt round the hips a hand's breadth out, to their hem, hung clear of
+    (`drape.Cloak.clear`): seen from the front past the body, the inside of a cloak lying on them would read as
+    them poking through it. Never drawn."""
+    names, hem = [], 0.3
+    for g in clothes.HUNG_OVER[name]:
+        for m in clothes.wear(g, fighter.skins[0], grey=True):
+            if isinstance(m, drape.Drape):   # a loincloth's panels: under the skirt it hangs clear of, to their hem
+                hem = min(hem, getattr(m, 'hem', hem))
+                bpy.data.objects.remove(m.ob, do_unlink=True)
+                continue
+            m.ob.name = f'{name}_on_{m.ob.name.split(".")[0]}'   # never taken for the piece's own layer
+            m.ob.hide_render = True
+            fighter.skins.append(m)
+            names.append(m.ob.name)
+    clear = drape.Skirt(f'{name}_clear_own', [mat for mat in fighter.M.values()][:1], clothes.WAIST_Z + 0.03, hem,
+                        ease=0.03, flare=0.02, folds=6, fold_depth=0.0, rows=18, cols=48)
+    clear.ob.hide_render = True
+    hang_over(fighter, name, [clear], under)
+    names += list(getattr(clear, 'needs', []))
+    for d in drapes:
+        d.over = tuple(d.over) + tuple(n.split('.')[0] for n in names)
+        d.needs = list(getattr(d, 'needs', [])) + names
+        if isinstance(d, drape.Cloak):
+            d.clear = clear
 
 
 def hang_over(fighter, name, drapes, under=None):
@@ -522,7 +590,7 @@ def hang_over(fighter, name, drapes, under=None):
         if under is not None:
             fighter.skins.append(under)
     for d in drapes:
-        d.over = ('body',) + ((under.ob.name,) if under is not None else ())
+        d.over = ('body',) + getattr(fighter, 'over', ()) + ((under.ob.name,) if under is not None else ())
         if under is not None:
             d.needs = list(getattr(d, 'needs', [])) + [under.ob.name]
     return under
@@ -721,8 +789,6 @@ def render(layer, anim, frame, view, per, tmp, names):
         over = layer.over or layer.fighter
         if layer.over is not None:
             over.place(p, gear)
-            for d in layer.drapes:
-                d.rigid = ('armour_',)
         for d in layer.drapes:
             d.frame = frame
             d.update(layer.fighter.W, over)
