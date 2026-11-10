@@ -7,11 +7,11 @@
 // (TEXTURE.117, swapped by climate), the planks of TEXTURE.171 and a roof of TEXTURE.169.
 import { MeshBuilder } from '../detStandIns.js';
 import { registerCustomModelFamily } from '../customModels.js';
-import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SHELL_STEP_M, SHELL_ROOF, isShellId, shellModel } from './settle2Shell.js';
+import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SETTLE2_STEP_M, SHELL_ROOF, isShellId, shellModel } from './settle2Shell.js';
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PAD_MARGIN_M, STAIR_M } from '../gen2/padLaw.js';
 
-const PIXEL_M = TERRAIN_SIZE, STEP = SHELL_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
+const PIXEL_M = TERRAIN_SIZE, STEP = SETTLE2_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
 export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stairs: 4, prop: 5, deck: 6 });
 const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;

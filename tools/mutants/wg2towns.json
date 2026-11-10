@@ -110,8 +110,8 @@
   {
     "name": "WG2TOWNS-shell-bits",
     "file": "src/world/settle2/settle2Shell.js",
-    "old": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SHELL_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
-    "new": "    | ((shape.wall & 3) << 17) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SHELL_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "old": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "new": "    | ((shape.wall & 3) << 17) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "WG2TOWNS-shell-foot-ceil",
     "file": "src/world/settle2/settle2Shell.js",
-    "old": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SHELL_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
-    "new": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.floor(shape.foot / SHELL_STEP_M)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "old": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
+    "new": "    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.floor(shape.foot / SETTLE2_STEP_M)) << 22) | ((shape.stilts ? 1 : 0) << 27);",
     "tests": [
       "test/world/settle2/wg2towns.test.js"
     ]

@@ -16,7 +16,7 @@ export const SETTLE2_KINDS = 7;
 const CODE_BITS = SETTLE2_CODE_BITS;
 /** A storey's height, metres; the step a width, a depth or a footing is kept to. */
 export const SHELL_STOREY_M = 3.2;
-export const SHELL_STEP_M = 0.5;
+export const SETTLE2_STEP_M = 0.5;
 /** The wall sets by index: a city's stone, a village's half-timber, a tavern's, a temple's (TEXTURE.1xx). */
 export const SHELL_WALLS = Object.freeze([112, 164, 158, 161]);
 /** The roofs' set (TEXTURE.169: thatch, moss, tile, shingle). */
@@ -28,12 +28,12 @@ const BAY_M = 1.6;
 export const SHELL_ROOFS = Object.freeze({ flat: 0, gable: 1, hip: 2, steep: 3, spire: 4, dome: 5, court: 6 });
 /** @typedef {{ w: number, d: number, storeys: number, roof: number, wall: number, roofRec: number, foot: number, stilts: boolean }} ShellShape */
 
-const steps = (metres, max) => Math.max(0, Math.min(max, Math.round(metres / SHELL_STEP_M)));
+const steps = (metres, max) => Math.max(0, Math.min(max, Math.round(metres / SETTLE2_STEP_M)));
 /** A shape's model id. Widths and depths keep half metres (0.5 to 31.5: the largest prefab is 24 m), its roof a form of
  *  SHELL_ROOFS, a footing half metres up (0 to 15.5). @param {ShellShape} shape */
 export function shellModelId(shape) {
   const code = Math.max(1, steps(shape.w, 63)) | (Math.max(1, steps(shape.d, 63)) << 6) | ((shape.storeys & 7) << 12) | ((shape.roof & 7) << 15)
-    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SHELL_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);
+    | ((shape.wall & 3) << 18) | ((shape.roofRec & 3) << 20) | (Math.min(31, Math.ceil(shape.foot / SETTLE2_STEP_M - 1e-9)) << 22) | ((shape.stilts ? 1 : 0) << 27);
   return SETTLE2_SHELL_MODEL + code;
 }
 /** Is a model id a building's shell (kind 0). @param {number} id */
@@ -41,7 +41,7 @@ export const isShellId = (id) => id >= SETTLE2_SHELL_MODEL && id < SETTLE2_SHELL
 /** The shape a shell id holds, or null. @param {number} id @returns {ShellShape|null} */
 export function shellShapeOf(id) {
   if (!isShellId(id)) return null;
-  const code = id - SETTLE2_SHELL_MODEL, step = SHELL_STEP_M;
+  const code = id - SETTLE2_SHELL_MODEL, step = SETTLE2_STEP_M;
   return { w: (code & 63) * step, d: ((code >> 6) & 63) * step, storeys: (code >> 12) & 7, roof: (code >> 15) & 7, wall: (code >> 18) & 3, roofRec: (code >> 20) & 3, foot: ((code >> 22) & 31) * step, stilts: !!((code >> 27) & 1) };
 }
 
