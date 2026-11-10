@@ -31,7 +31,16 @@ through those lands.
   broad leaves on crossed cards (`src/render/jungleFloorArt.js`), so no earth shows. The meadow's grass keeps out of it.
 - **Roadside pairs and trails** (`src/world/jungle/jungleRoadside.js`, `src/world/jungle/jungleTrails.js`). Pairs of
   the owner's trees astride roads and tracks with lianas strung across, each sunk to the lowest ground under its feet;
-  the jungle's own trails worn into its tiles, never the road network's.
+  the jungle's own trails worn into its tiles, never the road network's. A trail stops at a town's clearing (its
+  outline and the four tiles round it), as the trees do.
+- **A trail runs on into its town** (`src/world/jungle/trailsIn.js` `layTrailsIn`). Each trail whose end comes within
+  `TRAIL_IN.tip` (2) tiles of a town's clearing is laid on from there by a way in's law (`Roads.md`) to the town's
+  nearest street, road or way in, within `TRAIL_IN.reach` (60). It crosses the bare ground within `TRAIL_IN.cross` (6)
+  of its end, worn into the land's corners as the trail is, then the town's ground as one dirt tile.
+- **Its way's law.** It never crosses a house, a model, a flat or a field's crops (`townWayBlocks`), never runs round the
+  town's outside and never crosses water. Its tiles join the paths, so trees, grass and the home yards keep off it. The town's yards and a grown town's
+  outskirts read the paths without it, so no yard and no house (its home's key) moves for a trail. A trail with nothing
+  in reach stays as it is. A capital and a World 2.0 town take none.
 - **The haze** (`src/render/hazeGlsl.js`, `src/world/jungle/jungleHaze.js`, `src/scenes/jungleHost.js`). A layer of
   humid air: 0.0055 extinction a metre (half the light at 126 m) up to a floor at the canopy's height (28 m), falling
   off by e every 90 m above. A valley is thickest; a summit clears. It is thickest at dawn and in rain, fog and storms,
@@ -53,8 +62,8 @@ through those lands.
 
 `DefaultTerrainNature.LayoutNature` scatters the pixel's climate archive. Departures (THE JUNGLE OF BANTHA): the
 jungle's own law and the owner's trees on the area; the owner's area, not a region (Daggerfall's Bantha, region 10,
-paints no pixel); the floor carpet; the roadside pairs and trails; a regional height haze multiplying DFU's one fog;
-culling what the haze hides.
+paints no pixel); the floor carpet; the roadside pairs and trails, each trail run on into its town; a regional height
+haze multiplying DFU's one fog; culling what the haze hides.
 
 ## Code and tests
 
@@ -63,7 +72,7 @@ culling what the haze hides.
 - `src/scenes/jungleHost.js`, `src/scenes/jungleFloorHost.js`, `src/scenes/treesHost.js` - the hosts
 - `test/world/bantha1_jungle.test.js`, `test/world/bantha2_area.test.js`, `test/world/bantha2_floor.test.js`,
   `test/world/junglegrass.test.js`, `test/world/jungleroadside.test.js`, `test/world/junglespread.test.js`,
-  `test/world/jungletrails.test.js`, `test/characters/trunkfoes.test.js`
+  `test/world/jungletrails.test.js`, `test/world/jungletrailsin.test.js`, `test/characters/trunkfoes.test.js`
 
 ## Open
 

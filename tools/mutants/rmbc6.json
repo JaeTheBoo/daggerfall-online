@@ -165,7 +165,7 @@
   {
     "name": "RMBC6-kernel-ungrown",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet }) : null)",
+    "old": "const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths: untrailedIn ?? paths, led, tilemap, camps, wet }) : null)",
     "new": "const settlement = hasLocation ? null",
     "tests": [
       "test/world/settlement/rmbc6_growth.test.js",

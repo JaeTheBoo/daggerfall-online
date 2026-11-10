@@ -34,7 +34,17 @@ on the travel map and in the Overworld.
 - **Where no street is in reach.** A temple's or a farm's ground is grass, and a city's ring of farms lies far from its
   streets. A road that reaches such ground joins the others through it, round its houses, in the same joining. So a
   road that comes by runs on past the place or into the town. A piece of the painted road left in a place's ground is
-  joined with them. A road that comes alone to a place with no street stops at its edge.
+  joined with them.
+- **To the door** (`src/world/placeDoors.js` `placeMainDoors`). A farm, a temple, a tavern, a manor or a shack whose
+  ground has no street leads its roads to its main building's door: the place's own (its temple, its tavern, its manor
+  house), else its largest house with a door. The doors are DFU's static doors, read off the place's blocks with exact
+  arithmetic. Once the roads are joined (and each run on to its yard's patch, as ever), the nearest of them or of
+  their ways runs on to the tile in front of the nearest door, within `WAY_IN.door` (60).
+- **The door's front tile** (`doorTiles`) is the first open one along its normal within `WAY_DOOR.out` (4): past the
+  tile under it, its house's lot (a big house's automap holds its own yard) and at most `WAY_DOOR.past` (1) tile of a
+  flat or a model at the door (its steps, its lamp), never past a house after those. The way goes round the houses,
+  never across a flat, a model or a field's crops, and never under the door: a road's paved two tiles wide, a track's
+  one dirt tile. A place with no road keeps none.
 - **The map** draws the network as lines on the travel map.
 - **Cut into the land.** With Landforms on, roads and rivers are graded and cut in (`Landforms.md`).
 - **Clear roadsides** (`src/world/road/roadVerge.js`). Every placer of the wild's flats and trees asks whether the
@@ -98,9 +108,11 @@ on the travel map and in the Overworld.
 
 Basic Roads is a DFU mod; the painter and data are ported 1:1. Departures: clear roadsides, the network past the Bay
 (land law, curves, named roads in Cyrodiil), fords and bridges over carved rivers, the blended edge, the road drawn by
-its line in the enhanced skin, no ring road round a town (the owner: fewer roads, one per way in), and each road laid
-on into the place it reaches. The parity test asks for the ring, so the mod's own painter is still checked byte for
-byte.
+its line in the enhanced skin, no ring road round a town (the owner: fewer roads, one per way in), each road laid on
+into the place it reaches, and a farm's or a temple's road laid on to its door. DFU lays no road to a door; the door is
+DFU's own, where `DaggerfallStaticDoors.GetDoorPosition` and `GetDoorNormal` put it from
+`GameObjectHelper.GetStaticDoors`. The parity test asks for the ring, so the mod's own painter is still checked byte
+for byte.
 
 ## Code and tests
 
@@ -112,6 +124,7 @@ byte.
 - `test/world/road/river_fords.test.js`, `test/world/road/roadlook.test.js` - fords, bridges, the edge blend
 - `test/world/road/roadline.test.js` - the road drawn by its line, its grass, a settlement's streets, a World 2.0 town's ways
 - `test/world/road/waysin.test.js` - a road on into its town's streets
+- `src/world/placeDoors.js`, `test/world/road/waysin_doors.test.js` - a farm's or a temple's road to its door
 
 ## Open
 

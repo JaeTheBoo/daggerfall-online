@@ -110,8 +110,8 @@
   {
     "name": "WAYS-IN-roads-out-unled",
     "file": "src/world/terrain/terrainGen.js",
-    "old": "{ paths, led, tilemap, camps, wet }",
-    "new": "{ paths, tilemap, camps, wet }",
+    "old": "{ paths: untrailedIn ?? paths, led, tilemap, camps, wet }",
+    "new": "{ paths: untrailedIn ?? paths, tilemap, camps, wet }",
     "tests": [
       "test/world/road/waysin.test.js"
     ]

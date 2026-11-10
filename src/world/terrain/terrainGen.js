@@ -36,6 +36,7 @@ import { townGroundMaskBefore } from './townBlendBefore.js';   // FB1028 YARDS Y
 import { layoutNature, layoutLandProps } from './terrainNature.js';
 import { jungleLayout, jungleWhole } from './jungleNature.js';   // BANTHA1: the jungle over the pixel's own layout
 import { paintJungleTrails } from '../jungle/jungleTrails.js';   // JUNGLE-TRAILS: the jungle's own trails
+import { layTrailsIn } from '../jungle/trailsIn.js';   // and each trail on into the town its clearing stopped it at
 import { paintTownWays } from '../road/townWays.js';   // a World 2.0 town's ways worn into its ground
 import { paintRoads, smoothRoadHeights, pathCorners } from '../road/roadPainter.js';
 import { dryRoadHeights, roadCrossings } from '../road/roadDry.js';   // ROAD-DRY: the Bay's paving over the sea stands dry
@@ -264,7 +265,15 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   if (wayCells) paintTownWays(tileData, flattenAt.ways, (paths ??= new Uint8Array(tilemap.length)), 129, wayCells);   // a World 2.0 town's streets, lanes, square and fields, the squares' own blends
   // JUNGLE-TRAILS: the jungle's own trails worn into its corners before the squares run - dirt they blend, every tile
   // they touch kept as a track's is (world/jungle/jungleTrails.js); the heights never moved
+  const untrailed = jungle && hasLocation && locationRect?.wayBlocks ? (paths ? Uint8Array.from(paths) : new Uint8Array(tilemap.length)) : null;   // the paths before the trails: a trail's tiles are the rest
   if (jungle) paths = paintJungleTrails(tileData, tilemap, paths, { px, py, nine: jungle.nine, whole: jungleWhole(jungle.nine), rect: hasLocation ? locationRect : null });
+  // each trail its town's clearing stopped runs on into the town (world/jungle/trailsIn.js); the yards and a grown town's
+  // outskirts read the paths without them, so no yard and no house (its home's key) moves for a trail
+  let untrailedIn = null;
+  if (untrailed && paths) {
+    const trailed = Uint8Array.from(paths);
+    if (layTrailsIn(tilemap, paths, untrailed, locationRect.wayBlocks, locationRect, tileData)) { yardPaths ??= trailed; untrailedIn = trailed; }
+  }
   assignTiles(tileData, tilemap, true);
   // WOD2: World of Daggerfall's "Smooth the terrain" arms
   // (LocationLoader.cs:174-230). The mod runs on
@@ -285,7 +294,7 @@ export function generatePixelTerrain({ woods, px, py, stride = 1, tilemap, locat
   const camps = (wod?.picks ?? []).map(({ rect }) => ({ xMin: rect.x, xMax: rect.x + rect.width, yMin: rect.y, yMax: rect.y + rect.height }));
   const bare = () => generateSamples(woods, px, py, HEIGHTMAP_DIMENSION, landform ? createLandforms({ woods, roads: null, sites, beyond, climates }) : null);   // the land with no road
   const wet = inBay(px, py) ? tileWaters(tilemap) : landforms ? pixelWaters(px, py) : null;   // the Bay's water its tiles' (its rivers the painter's); past it the rivers and lakes the landforms carved and a region's
-  const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths, led, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
+  const settlement = hasLocation ? (growth && locationRect && roads ? standTownGrowth(px, py, samples, growth, locationRect, { paths: untrailedIn ?? paths, led, tilemap, camps, wet }) : null) : standSettlementGround(px, py, samples, bare, wet);
   const tilemapBytes = convertTilemap(tilemap);
   const roadLine = roadLineBytes({ tiles: tilemapBytes, paths, natural, corners: tileData, ways: wayCells ? flattenAt.ways : null, wayCells }) ?? (settlement ? emptyRoadLine() : null);   // (world/road/roadLine.js) a settlement's streets stamped in on the host
   // PERF-EXT26: the one grid law, the restride's too; AUDIT WATER-NEXT P1: and the bed under its water, carved here

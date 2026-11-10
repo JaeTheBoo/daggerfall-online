@@ -6,6 +6,7 @@
 // holding the network, the landforms' tables and the sites past the Bay. The places host lays the roads past the Bay
 // through its own roads host, and a town past the Bay is laid once its regions have landed.
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadWorldAtlas } from '../atlasMeasure.mjs';
 import { WoodsFile } from '../../src/formats/woodsFile.js';
@@ -16,6 +17,8 @@ import { TerrainGenClient } from '../../src/world/terrain/terrainGenClient.js';
 import { setLocationTiles } from '../../src/world/terrain/terrainTiles.js';
 import { shapeBefore } from '../../src/world/terrain/townBlendBefore.js';
 import { townGateRoads, townWayBlocks } from '../../src/world/townGates.js';
+import { placeMainDoors } from '../../src/world/placeDoors.js';
+import { Arch3dFile } from '../../src/formats/arch3dFile.js';
 import { setTownWallPaths, townWallPathsReader } from '../../src/world/townWalls.js';
 import { loadModRoads, MOD_ROADS, WATER_BYTE } from '../../src/world/roadsProducer.js';
 import { landformSites, landformClimates, landformSitesBeyond } from '../../src/world/landforms.js';
@@ -120,6 +123,13 @@ export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
     console.log = log;
   }
   const { maps, blocks } = world;
+  // the models' doors as the world host's data pipeline reads them (scenes/dataPipeline.js classicMeshOf)
+  const arch = new Arch3dFile();
+  arch.load(new Uint8Array(readFileSync(join(arena2, 'ARCH3D.BSA'))));
+  const meshOf = (/** @type {number} */ id) => {
+    const index = arch.getRecordIndex(id);
+    return index === -1 ? null : arch.getMesh(index);
+  };
   // the Bay fitted to the player's picture as the world host fits it (world.js keptBayFit), held to the atlas's own fit
   const fit = fitBayToPicture({
       bayLand: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), woodsReader.getHeightMapValue(x, y)),
@@ -210,6 +220,7 @@ export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
     const rect = loc ? setLocationTiles(loc, maps, blocks, tilemap) : null;
     if (rect) rect.gateRoads = townGateRoads(loc, maps, blocks);
     if (rect && !rect.own) rect.wayBlocks = townWayBlocks(loc, maps, blocks); // as the pixel's build hands the kernel
+    if (rect && !rect.own) rect.doors = placeMainDoors(loc, maps, blocks, meshOf);
     if (rect?.shape) rect.shapeWas = shapeBefore(rect.shape, (loc.mapTableData?.mapId ?? 0) >>> 0);
     const climate = getWorldClimateSettings(maps.getClimateIndex(px, py));
     const hidden = FOREST_HIDDEN_LOCATION_TYPES.has(loc?.mapTableData?.locationType);
@@ -229,5 +240,5 @@ export async function loadOnlineGround(arena2, { waitMs = 600000 } = {}) {
       growth: loc ? growthJobKnown(loc, px, py) : null,
     });
   }
-  return { world, maps, blocks, woods: woodsReader, terrainGen, roadsHost, locationAt, ground };
+  return { world, maps, blocks, woods: woodsReader, terrainGen, roadsHost, locationAt, ground, meshOf, jungle };
 }
