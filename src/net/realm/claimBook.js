@@ -180,9 +180,8 @@ export function claimKept(book, i, c) {
  * One claim answered on `book` at held second `seconds` for a character of `level`. Answers the book after, the coin
  * paid `c`, and `why` when it was refused or paid short: `kind`, `key`, `paid`, `full`, `cap`, `hour`. A claim paid
  * before says `again` and what it paid (`was`). With `log` it is paid whole, and the book moves as the rules allow.
+ * A sale with no room yet says `wait`; with `log`, one that waited before (`waited`) is paid whole and says `room`.
  * @param {ClaimBook | null} book @param {{ i: string, k: string, key?: string, c: number }} claim
- * A sale with no room yet answers `wait`, and the book stands; where the home only watches, one that waited before
- * (`waited`) is paid whole and says `room`.
  * @param {{ level: number, seconds: number, log?: boolean, waited?: ReadonlySet<string> }} at @param {typeof CLAIM_KINDS} [kinds]
  * @returns {{ book: ClaimBook | null, c: number, why?: string, again?: true, was?: number }}
  */
