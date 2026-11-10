@@ -23,9 +23,9 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * has to rise. For what a character puts down for others: `of` the pieces offered (id and print), `gv` the ids given
  * since the last save, `os` the count of each stacking kind offered, `on` the count offered since the last save.
  * @typedef {{ ar?: [string, string][], up?: [string, string][], aw?: [string, string][], sk?: Record<string, number>,
- *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number>,
- *   bt?: [string, number][], bk?: Record<string, [number, number]> }} PieceBook
+ *   of?: [string, string][], gv?: string[], os?: Record<string, number>, on?: Record<string, number> } & Bought} PieceBook
  */
+/** @typedef {{ bt?: [string, number][], bk?: Record<string, [number, number]> }} Bought what was bought at a counter */
 const pairs = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   Array.isArray(v)
     ? /** @type {[string, string][]} */ (
