@@ -9,7 +9,7 @@ import { Character, _resetHomeKey } from '../../server/src/characterHome.js';
 import { HOME_LAW_V } from '../../src/net/realm/charHome.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
 import { addGoldPieces } from '../../src/systems/inventory.js';
-import { setGainHome, gainPending, TOLD } from '../../src/systems/gainGate.js';
+import { setGainHome, gainPending, toldWhile, TOLD } from '../../src/systems/gainGate.js';
 import { realmLetterOfCredit } from '../../src/net/realm/realmGoldLaw.js';
 import { standService } from '../accountDb.mjs';
 import { freshSave } from '../realmSeat.mjs';
@@ -147,10 +147,11 @@ test('gain gate: several gains of one tick go in one frame; gold out, another en
   addGoldPieces(entity, -4);
   addGoldPieces({ goldPieces: 0 }, 99);
   addGoldPieces(entity, 1000, TOLD);
+  toldWhile(() => addGoldPieces(entity, 200));
   assert.equal(gainPending(entity), 18);
   await settled();
   assert.equal(page.sent, 1, 'one frame');
-  assert.equal(entity.goldPieces, 100 + 18 - 4 + 1000);
+  assert.equal(entity.goldPieces, 100 + 18 - 4 + 1000 + 200);
 });
 
 test('gain gate: a save made before the answer leaves the gold out, and the home places it once', async () => {
@@ -207,6 +208,13 @@ test('purse check: a rise the home did not pay is cut where the rules are held a
   on.entity.items = [realmLetterOfCredit(30)];
   const paper = await on.checkpoint();
   assert.deepEqual([paper.goldPieces, paper.items.length, on.home.held.flags], [10, 1, { purse: 1 }], 'coin turned to paper is no rise');
+  // gold that fell may come back for a while with no claim: an undone payment; later it may not
+  on.entity.goldPieces += 60;
+  assert.equal((await on.checkpoint()).goldPieces, 70, 'the sixty that fell came back');
+  assert.deepEqual(on.home.held.flags, { purse: 1 }, 'and no rule spoke');
+  on.entity.goldPieces += 1;
+  assert.equal((await on.checkpoint()).goldPieces, 70, 'one more than fell is cut');
+  assert.deepEqual(on.home.held.flags, { purse: 2 });
   const log = await stood('log');
   log.entity.goldPieces += 5000;
   assert.equal((await log.checkpoint()).goldPieces, 5100, 'kept');

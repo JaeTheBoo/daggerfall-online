@@ -28,7 +28,7 @@ import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationAct
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
-import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
+import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, claimBookOf, purseMoved, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import {
   applyChange,
   placeChange,
@@ -1477,13 +1477,18 @@ export class Character {
 
   /**
    * The purse held to the home's count (claimBook.js). A checkpoint's gold, coin and paper together, may fall freely
-   * and may rise only by what the home paid: `had` is the home's gold before it. Gold past that is counted as a flag.
-   * Where the rules are held it comes off the page's save as a numbered change, coin first, which is answered.
+   * and may rise only by what the home paid: `had` is the home's gold before it. Gold that fell a short while ago may
+   * come back (purseMoved). Gold past that is counted as a flag. Where the rules are held it comes off the page's save
+   * as a numbered change, coin first, which is answered.
    * @param {any} h @param {any} paged @param {number} had @param {string} mode
    */
   _purse(h, paged, had, mode) {
     const now = countGold(paged);
-    const over = Math.min(now.c + now.p - had, GOLD_CHANGE_MOST);
+    const held = heldOf(h.heldClock) ?? newHeld();
+    const moved = purseMoved(held.cb ?? null, now.c + now.p - had, held.seconds);
+    const { cb: _cb, ...clock } = held;
+    h.heldClock = moved.book ? { ...clock, cb: moved.book } : clock;
+    const over = Math.min(moved.over, GOLD_CHANGE_MOST);
     if (!(over > 0)) return null;
     h.flags = flagsWith(h.flags, mode === 'log' ? 'log-purse' : 'purse');
     console.log(`gains: ${h.id} ${mode} purse over by ${over}`);

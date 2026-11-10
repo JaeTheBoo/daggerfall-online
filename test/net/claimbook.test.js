@@ -46,7 +46,7 @@ test('claim book: each rule, as a table', () => {
     ['the hour pays what is left of it', nearCeiling, { i: id(2), k: 'misc', c: 50 }, at, 40, 'hour'],
     ['and nothing when none is left', { g: full }, { i: id(2), k: 'misc', c: 50 }, at, 0, 'hour'],
     ['the hour drains with held time', { g: full }, { i: id(2), k: 'misc', c: 50 }, { level: 3, seconds: 1000 + 3600 }, 50, undefined],
-    ['a second of drain is a second of room', { g: full }, { i: id(2), k: 'misc', c: 50 }, { level: 3, seconds: 1001 }, Math.floor(hourCeiling(3) / 3600), 'hour'],
+    ['a second of drain is a second of room', { g: full }, { i: id(2), k: 'relic', key: 'z', c: 5000 }, { level: 3, seconds: 1001 }, Math.floor(hourCeiling(3) / 3600), 'hour'],
     ['a higher level has a higher ceiling', { g: full }, { i: id(2), k: 'misc', c: 50 }, { level: 4, seconds: 1000 }, 50, undefined],
   ];
   for (const [name, book, claim, when, paid, why] of rows) {

@@ -57,6 +57,7 @@ import { SESSION_PASS_HEADER } from '../net/sessionPassLaw.js';   // SESSION-SIG
 import { gzipText, gunzipText, saveTextOf, canGzip, canGunzip } from '../net/realm/realmSaveCodec.js';   // REALM-GZIP: a save rides packed
 import { houseLine } from '../net/houseLaw.js';   // LEGACY7: the house on the roster's tile
 import { t } from './textManager.js';   // STRANDED: the world's word in the player's language
+import { toldWhile } from './gainGate.js';
 
 
 /**
@@ -1369,8 +1370,9 @@ export async function realmGoldAct({ session, checkpoint, reserve = null, apply 
   });
   const undo = reserve ? reserve() : null;   // the hold began above: no checkpoint of the purse with it out goes
   const r = await outcome;
-  if (r?.ok) apply?.(r);
-  else if (!r?.unknown) undo?.();
+  // the account service moved this gold in its own batch, and a hold given back is the player's own: neither is claimed
+  if (r?.ok) toldWhile(() => apply?.(r));
+  else if (!r?.unknown) toldWhile(() => undo?.());
   if (!r?.unknown) checkpoint();   // the outcome, at the record's next sequence
   return r;
 }

@@ -25,6 +25,7 @@ import { trainWhy } from './skillActs.js';
 import { heldWaitMs } from './heldWaits.js';
 import { ownMinutes } from './worldTick.js';
 import { stationFeeRefusal } from './stationFeeActs.js';
+import { toldWhile } from './gainGate.js';
 
 /** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, v?: string }} ActAnswer */
 /** A money act's page half, handed the home's gold change (null for none).
@@ -172,7 +173,7 @@ function answered(entity, k, a, r, half = null) {
     return { ok: true, text: landed ? '' : partlyText() };
   }
   if (goldKind(k)) return lined(entity, k, a, r, half);
-  const mine = tried(`${k}'s rule`, () => runActRule(entity, k, a));
+  const mine = tried(`${k}'s rule`, () => toldWhile(() => runActRule(entity, k, a)));
   const landed = tried(`${k}'s answer`, () => {
     applyServerFields(entity, r.set, { all: true });
     computeEntityMods(entity);
@@ -197,7 +198,8 @@ function lined(entity, k, a, r, half) {
   const placed = !!g && Number.isSafeInteger(g.n) && Number.isSafeInteger(home?.ca) && home.ca >= g.n;
   if (placed) tried(`${k}'s gold`, () => placeChange(entity, against(g)));
   const before = countGold(entity);
-  const mine = tried(`${k}'s rule`, () => (half ? half(g) : runActRule(entity, k, a)));
+  // the home's change is the act's gold: what the page's half writes is put back below, and is never claimed
+  const mine = tried(`${k}'s rule`, () => toldWhile(() => (half ? half(g) : runActRule(entity, k, a))));
   const moved = countGold(entity);
   const fix = { c: (placed ? (g.c ?? 0) : 0) - (moved.c - before.c), p: (placed ? (g.p ?? 0) : 0) - (moved.p - before.p) };
   if (fix.c || fix.p) tried(`${k}'s gold`, () => placeChange(entity, { ...(fix.c ? { c: fix.c } : {}), ...(fix.p ? { p: fix.p } : {}) }));

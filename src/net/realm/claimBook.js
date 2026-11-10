@@ -21,11 +21,13 @@ export const FLAG_KINDS_MAX = 16;
 export const FLAG_RE = /^[a-z-]{1,24}$/;
 /** The gains the home answers in one minute. */
 export const GAINS_PER_MINUTE = 120;
+/** How many held seconds gold that left the purse may come back without a claim: an undone payment, a pile picked up again. */
+export const FALL_BACK_SECONDS = 600;
 
 /**
- * The kinds of gain. `cap(level)` is the most coin one claim is paid. `life` says how its key is spent: null takes no
- * key, 0 keeps the key for good, and a number keeps it that many held seconds.
- * @type {Readonly<Record<string, { cap: (level: number) => number, life: number | null }>>}
+ * The kinds of gain. `cap(level, claim)` is the most coin one claim is paid. `life` says how its key is spent: null
+ * takes no key, 0 keeps the key for good, and a number keeps it that many held seconds.
+ * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null }>>}
  */
 export const CLAIM_KINDS = Object.freeze({
   // a source nobody named: small, and bounded by the hour alone
@@ -33,7 +35,7 @@ export const CLAIM_KINDS = Object.freeze({
 });
 
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
-export const hourCeiling = (level) => 20_000 + 10_000 * Math.max(1, Math.floor(Number(level) || 1));
+export const hourCeiling = (level) => 100_000 + 50_000 * Math.max(1, Math.floor(Number(level) || 1));
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
 const HASH_RE = /^[0-9a-z]{1,11}$/;
@@ -56,7 +58,8 @@ export function keyOf(kind, key) {
 /**
  * The book: `pk` the keys paid until a held second, `fv` the keys paid for good, `ri` the newest claims paid (id and
  * coin), and `g` the coin gained in thousandths (`[spent, at]`), which drains at the hour's pace from held second `at`.
- * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number] }} ClaimBook
+ * `rf` is gold that left the purse and may come back (`[amount, at]`, purseMoved).
+ * @typedef {{ pk?: [string, number][], fv?: string[], ri?: [string, number][], g?: [number, number], rf?: [number, number] }} ClaimBook
  */
 
 /** `v` as a claim book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {ClaimBook | null} */
@@ -77,6 +80,8 @@ export function claimBookOf(v) {
   if (ri.length) out.ri = ri.map((e) => [e[0], e[1]]);
   const g = o.g;
   if (Array.isArray(g) && g.length === 2 && count(g[0]) && count(g[1]) && g[0] > 0) out.g = [g[0], g[1]];
+  const rf = o.rf;
+  if (Array.isArray(rf) && rf.length === 2 && count(rf[0]) && count(rf[1]) && rf[0] > 0) out.rf = [rf[0], rf[1]];
   return Object.keys(out).length ? out : null;
 }
 
@@ -119,6 +124,7 @@ export function claimVerdict(book, claim, { level, seconds, log = false }, kinds
     fv: was.fv ?? [],
     ri: was.ri ?? [],
     g: was.g ?? null,
+    rf: was.rf ?? null,
   };
   const done = () => claimBookOf(b);
   const before = b.ri.find(([i]) => i === claim.i);
@@ -146,7 +152,7 @@ export function claimVerdict(book, claim, { level, seconds, log = false }, kinds
         else if (rule.life === 0 ? b.fv.length >= FOREVER_MAX : b.pk.length >= PAID_MAX) most('full', 0);
       }
     }
-    most('cap', Math.max(0, Math.floor(rule.cap(level))));
+    most('cap', Math.max(0, Math.floor(rule.cap(level, claim))));
   }
   const ceiling = hourCeiling(level) * 1000;
   const [spent0, at0] = b.g ?? [0, seconds];
@@ -161,6 +167,21 @@ export function claimVerdict(book, claim, { level, seconds, log = false }, kinds
   const paid = log ? claim.c : c;
   if (paid > 0) b.ri = [...b.ri, /** @type {[string, number]} */ ([claim.i, paid])].slice(-RECENT_MAX);
   return { book: done(), c: paid, ...(why ? { why } : {}) };
+}
+
+/**
+ * The book after a checkpoint whose gold moved by `d` at held second `seconds`. Gold that fell is kept for
+ * FALL_BACK_SECONDS and may come back; a rise spends what is kept. Answers the book and the rise nothing covers.
+ * @param {ClaimBook | null} book @param {number} d @param {number} seconds
+ */
+export function purseMoved(book, d, seconds) {
+  const b = claimBookOf(book) ?? {};
+  const [was, at] = b.rf ?? [0, seconds];
+  const live = seconds - at < FALL_BACK_SECONDS ? was : 0;
+  const back = d > 0 ? Math.min(d, live) : 0;
+  const left = d > 0 ? live - back : live - d;
+  const { rf: _rf, ...rest } = b;
+  return { book: claimBookOf(left > 0 ? { ...rest, rf: [left, d < 0 ? seconds : at] } : rest), over: d > 0 ? d - back : 0 };
 }
 
 /** `v` as flags, a fresh copy: a count past 0 by name, or null when there is none. @param {unknown} v @returns {Record<string, number> | null} */

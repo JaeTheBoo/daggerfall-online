@@ -19,6 +19,22 @@ const FINAL = ['off', 'shape', 'hello'];
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number } | null}
  */
 let gate = null;
+/** How many `toldWhile` runs are open. */
+let told = 0;
+
+/**
+ * `fn` run with every gain inside it taken as the server's own, so none is claimed: the page's half of a home's act,
+ * and what an account-service act answers. Answers what `fn` answers.
+ * @template T @param {() => T} fn @returns {T}
+ */
+export function toldWhile(fn) {
+  told += 1;
+  try {
+    return fn();
+  } finally {
+    told -= 1;
+  }
+}
 
 const idOf = (/** @type {() => number} */ rand) =>
   Array.from({ length: 16 }, () => Math.floor(rand() * 16).toString(16)).join('');
@@ -48,7 +64,7 @@ export function gainPending(entity) {
  */
 export function gainTold(entity, amount, source = null) {
   const g = gate;
-  if (!g || g.entity !== entity || !Number.isSafeInteger(amount) || amount <= 0 || source?.kind === TOLD.kind) return;
+  if (!g || told > 0 || g.entity !== entity || !Number.isSafeInteger(amount) || amount <= 0 || source?.kind === TOLD.kind) return;
   const kind = typeof source?.kind === 'string' && CLAIM_KIND_RE.test(source.kind) ? source.kind : 'misc';
   const key = source?.key == null ? '' : String(source.key).slice(0, CLAIM_KEY_MAX);
   /** @type {Claim} */
