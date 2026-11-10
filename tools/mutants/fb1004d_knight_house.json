@@ -73,8 +73,8 @@
   {
     "name": "KNIGHT-HOUSE-no-deed-listed",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout)\n        ? [{ region, mapId, buildingKey: slot.buildingKey }]\n        : [];",
-    "new": "      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout) ? [] : [];",
+    "old": "      return realmDeedAt(houses, region, mapId, slot.buildingKey)\n        ? [{ region, mapId, buildingKey: slot.buildingKey }]\n        : [];",
+    "new": "      return realmDeedAt(houses, region, mapId, slot.buildingKey) ? [] : [];",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],

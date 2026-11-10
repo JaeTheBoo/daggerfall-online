@@ -2276,7 +2276,7 @@ export function accountHomes({ fetch, storage }) {
   const post = sessionPost({ fetch, storage });
   return {
     town: (mapId, character = null) => post('/v1/homes/town', { mapId, ...(character ? { character } : {}) }),   // HOME-RENT: the playing character's own tenancies
-    mine: () => post('/v1/homes/mine', {}),
+    mine: () => post('/v1/homes/mine', { packSold: true }),
     claim: ({ mapId, buildingKey, region, character, price, realm = null, layout = null, ground = null, townBlocks = null }) => post('/v1/homes/claim', { mapId, buildingKey, region, character, price, ...(realm ? { realm } : {}), layout: layout || null, ...(ground != null ? { ground, townBlocks } : {}) }),   // DECOR-ROOMY: the ground its price was set from   // REALM P2.2b: a realm character's record pays; WD3: the layout the town stands in, always said (null: Daggerfall's - AUDIT WD3 B2)
     layouts: () => post('/v1/homes/layouts', {}),   // WD3: every town holding a home, and the layout it keeps
     release: (mapId, buildingKey, realm = null) => post('/v1/homes/release', { mapId, buildingKey, ...(realm ? { realm } : {}) }),

@@ -14312,7 +14312,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, ARENA_REGION)] ?? null;
     if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold);
   }
-  function sellPackHomes() { return packHomesHost({ player: () => playerEntity, maps, blocks, arch, giveOwn: arenaGiveOwn, note: (line) => questBridge.notebook.addNote(line), say: (line) => townTalk.say(line), online: homeLayoutsOnline }).sellBack(); }
+  function sellPackHomes() { return packHomesHost({ player: () => playerEntity, maps, blocks, arch, giveOwn: arenaGiveOwn, note: (line) => questBridge.notebook.addNote(line), say: (line) => townTalk.say(line), online: !!realmSession }).sellBack(); }
   function moveArenaDeed() {
     try {
       const now = arenaCityNow();

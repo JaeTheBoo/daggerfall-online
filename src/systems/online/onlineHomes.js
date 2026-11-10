@@ -153,19 +153,21 @@ export function homeSceneOf(name) {
  * THE HOMES THIS SAVE KEEPS THINGS IN THAT ITS ACCOUNT HOLDS NO MORE. Every character of an account keeps its own things
  * in a home under the home's scene in its own save (homeSceneName), and any of them may sell the home, or the character
  * that bought it be deleted, while this one is away. Once the account's homes are read (`held`), each such scene gives
- * this character's own things back and is let go; the rest is lost with the house, as the sale says. A home in a
- * retired town layout gives back all it held (`goods`, `packGone`): the service sold it unasked. A home in the arena's
- * cell is the arena move's, and one `ownNow` says is held was bought while the list was read: neither is swept.
- * Answers `{ own, goods, gone, packGone }`. Pure over the cache.
+ * this character's own things back (`own`) and is let go; the rest is lost with the house, as the sale says. A home the
+ * service sold back from a retired town layout (`packSold`, or a scene stamped with one) gives back all it held
+ * (`packItems`, `packGone`). A home in the arena's cell is the arena move's, and one `ownNow` says is held was bought
+ * while the list was read: neither is swept. Pure over the cache.
  * @param {{ scenes: Map<string, any>, permanent: Set<string> }} cache @param {any[]} held
- * @param {{ ownNow?: (mapId: number, buildingKey: number) => boolean }} [opts]
+ * @param {{ ownNow?: (mapId: number, buildingKey: number) => boolean, packSold?: Array<[number, number]> }} [opts]
  */
-export function homesGoneFrom(cache, held, { ownNow = () => false } = {}) {
+export function homesGoneFrom(cache, held, { ownNow = () => false, packSold = [] } = {}) {
   const keep = new Set((Array.isArray(held) ? held : []).map((h) => `${Number(h?.mapId) >>> 0}:${h?.buildingKey}`));
   const own = [];
-  const goods = [];
+  const packItems = [];
   const gone = new Set();
-  const packHomes = new Set();
+  const packHomes = new Set(
+    (Array.isArray(packSold) ? packSold : []).map(([mapId, buildingKey]) => homeSceneName(mapId, buildingKey)),
+  );
   const packGone = new Set();
   for (const [name, entry] of cache?.scenes ?? []) {
     const at = homeSceneOf(name);
@@ -181,17 +183,16 @@ export function homesGoneFrom(cache, held, { ownNow = () => false } = {}) {
     )
       continue;
     const home = homeSceneName(at.mapId, at.buildingKey);
-    // a home in a retired town layout was sold back by the service, its owner never asked to empty it first
     if (packHomes.has(home)) {
+      // sold back unasked: every visit under a home's own scene is its owner's, in whichever layout it was made
       const taken = takeHouseScene(cache, home);
-      own.push(...taken.own);
-      goods.push(...taken.goods);
+      packItems.push(...taken.own, ...taken.goods);
       packGone.add(home);
     } else own.push(...takeSceneOwn(cache, name));
     gone.add(home);
   }
   for (const name of gone) removePermanentScene(cache, name);
-  return { own, goods, gone: [...gone], packGone: [...packGone] };
+  return { own, packItems, gone: [...gone], packGone: [...packGone] };
 }
 /** ACCOUNT-HOMES: what is said of one's own things come back from a home the account holds no more. */
 export const homesGoneLine = (items) =>
@@ -207,7 +208,7 @@ export const homesGoneLine = (items) =>
 export const packHomeGoneLine = () =>
   t(
     'home.packGone',
-    'A home of yours stood in a town layout the game no longer has. It was sold back: the gold is in your post, and what stood in it is in your pack.',
+    'A home of yours stood in a town layout the game no longer has, so it was sold back. What you kept in it is in your pack.',
   );
 
 /** What a home sells back for: Daggerfall's deed share (DEED_SELL_MULT) of what was paid. */
@@ -1130,8 +1131,7 @@ export const realmDeedsOf = (houses) =>
   (Array.isArray(houses) ? houses : []).flatMap((_, region) =>
     regionDeedsOf(houses, region).flatMap((slot) => {
       const mapId = Number(slot.mapId) >>> 0;
-      // a deed made in a retired town layout names a stranger's building now: never held again
-      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout)
+      return realmDeedAt(houses, region, mapId, slot.buildingKey)
         ? [{ region, mapId, buildingKey: slot.buildingKey }]
         : [];
     }),

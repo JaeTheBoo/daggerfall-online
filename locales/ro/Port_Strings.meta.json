@@ -16935,8 +16935,13 @@
   "by": "claude-in-session"
  },
  "home.packGone": {
-  "en": "96a6bfd2b868",
-  "tr": "edb9c05c8e6b",
+  "en": "d40445873930",
+  "tr": "8256f8c60079",
+  "by": "claude-in-session"
+ },
+ "home.packGone.line": {
+  "en": "17041f26b24f",
+  "tr": "4c020f36a1de",
   "by": "claude-in-session"
  },
  "home.packGone.note": {

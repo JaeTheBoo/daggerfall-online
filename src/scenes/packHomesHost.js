@@ -1,9 +1,9 @@
 // A SAVE'S HOUSES IN A RETIRED TOWN LAYOUT, SOLD BACK AT LOAD.
 //
 // The host hands in the map, the blocks and the model reader; this reads a town as it stands now, prices its houses
-// (systems/packHomes.js) and pays each sale into the bank of the house's region. Online a save's deeds are the free
-// houses a realm gave, and the account service posts back what its homes cost: the deed goes for nothing, and what
-// stood in it comes back. Run at every load, before the layout pins are read: a deed a Legacy brings in later is sold
+// (systems/packHomes.js) and pays each sale into the bank of the house's region. A realm character's deeds are the
+// free houses a realm gave, and the account service posts back what its homes cost: such a deed goes for nothing, and
+// what stood in it comes back. The record's gold moves only by the service's witnessed acts, so none is paid here. Run at every load, before the layout pins are read: a deed a Legacy brings in later is sold
 // back the load it arrives.
 import { sellPackDeeds, townHousePrice, bookWithoutSold } from '../systems/packHomes.js';
 import { layoutLocationKeyOfMapId } from '../systems/layoutPins.js';
@@ -26,6 +26,12 @@ export const packGoneNote = (sale) =>
     'home.packGone.note',
     'Your house in {town} stood in a town layout the game no longer has, and it is gone. What stood in it is in your pack.',
     { town: sale.town || t('home.packSold.town', 'a town') },
+  );
+/** Online, said once at the load that gave up any house. */
+export const packGoneLine = () =>
+  t(
+    'home.packGone.line',
+    'A house you held stood in a town layout the game no longer has, and it is gone. What stood in it is in your pack.',
   );
 /** Said once at the load that sold any house back. */
 export const packSoldLine = () =>
@@ -86,20 +92,25 @@ export function packHomesHost({ player, maps, blocks, arch, giveOwn, note, say, 
       const sales = sellPackDeeds(entity.houses, {
         scenes: (entity.sceneCache ??= createSceneCache()),
         priceOf: (deed) => {
-          if (online) return 0;
           const buildings = townBuildings(deed.mapId);
-          return buildings ? townHousePrice(buildings, radiusOf) : null;
+          if (!buildings) return null; // a town the game cannot place: its deed's building never moved
+          return online ? 0 : townHousePrice(buildings, radiusOf);
         },
       });
       if (!sales.length) return sales;
       for (const sale of sales) {
-        giveOwn([...sale.own, ...sale.goods]);
-        if (!online) pay(entity, sale.regionIndex, sale.price + sale.refund);
+        // each sale its own step: the deed is gone already, so a failure here loses only its own words
+        try {
+          giveOwn([...sale.own, ...sale.goods]);
+          if (!online) pay(entity, sale.regionIndex, sale.price + sale.refund);
+        } catch (e) {
+          console.warn(`[homes] house ${sale.mapId}:${sale.buildingKey}: what it held could not be given back:`, e?.message ?? e);
+        }
         whenReady(note, online ? packGoneNote(sale) : packSoldNote(sale));
-        console.log(`[homes] house ${sale.mapId}:${sale.buildingKey} in a retired layout sold back for ${sale.price + sale.refund}`);
+        console.log(`[homes] house ${sale.mapId}:${sale.buildingKey} in a retired layout sold back for ${online ? 0 : sale.price + sale.refund}`);
       }
       if (Array.isArray(entity.portalBook)) entity.portalBook = bookWithoutSold(entity.portalBook, sales);
-      whenReady(say, packSoldLine());
+      whenReady(say, online ? packGoneLine() : packSoldLine());
       return sales;
     } catch (e) {
       console.warn('[homes] the houses in a retired layout could not be sold back:', e?.message ?? e);

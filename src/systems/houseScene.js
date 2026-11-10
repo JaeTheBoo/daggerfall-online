@@ -30,26 +30,30 @@ export function droppedLightItem(torch) {
  * Every entry of the scene `from` and its other layouts' visits, out of the cache. Answers `own` (the owner's things
  * that stood in it), `refund` (what its catalogue pieces cost, whole), `goods` (its chests, storage, floor piles and
  * dropped lights, never the shelves' stock), the counts `pieces`, `hidden` and `lights`, and `permanent` (whether the
- * scene was kept for good).
+ * scene was kept for good). An entry `owned(entry)` says is not the owner's - a visit of a stranger's building at the
+ * same key - gives back only what the player dropped there: its chests are the stranger's.
  */
-export function takeHouseScene(cache, from) {
+export function takeHouseScene(cache, from, { owned = () => true } = {}) {
   const out = { own: [], refund: 0, goods: [], pieces: 0, hidden: 0, lights: 0, permanent: false };
   if (!cache?.scenes) return out;
   const isFrom = (name) => name === from || name.startsWith(`${from}|`);
   for (const [name, entry] of [...cache.scenes]) {
     if (!isFrom(name)) continue;
     cache.scenes.delete(name);
-    for (const item of Object.values(entry?.decorOwn ?? {})) if (item) out.own.push(copyItem(item));
-    for (const piece of entry?.decor ?? []) {
-      if (piece?.item) continue; // an own thing's place, given back above
-      out.pieces++;
-      out.refund += Number.isSafeInteger(piece?.paid) && piece.paid > 0 ? piece.paid : 0;
+    const mine = owned(entry);
+    if (mine) {
+      for (const item of Object.values(entry?.decorOwn ?? {})) if (item) out.own.push(copyItem(item));
+      for (const piece of entry?.decor ?? []) {
+        if (piece?.item) continue; // an own thing's place, given back above
+        out.pieces++;
+        out.refund += Number.isSafeInteger(piece?.paid) && piece.paid > 0 ? piece.paid : 0;
+      }
+      out.hidden += Array.isArray(entry?.hiddenBase) ? entry.hiddenBase.length : 0;
+      for (const container of entry?.lootContainers ?? [])
+        if (Array.isArray(container?.items) && !String(container.key ?? '').startsWith('shelf'))
+          out.goods.push(...container.items.map(copyItem));
+      for (const list of Object.values(entry?.decorItems ?? {})) if (Array.isArray(list)) out.goods.push(...list.map(copyItem));
     }
-    out.hidden += Array.isArray(entry?.hiddenBase) ? entry.hiddenBase.length : 0;
-    for (const container of entry?.lootContainers ?? [])
-      if (Array.isArray(container?.items) && !String(container.key ?? '').startsWith('shelf'))
-        out.goods.push(...container.items.map(copyItem));
-    for (const list of Object.values(entry?.decorItems ?? {})) if (Array.isArray(list)) out.goods.push(...list.map(copyItem));
     for (const pile of entry?.droppedPiles ?? [])
       if (Array.isArray(pile?.items)) out.goods.push(...pile.items.map(copyItem));
     for (const torch of entry?.droppedTorches ?? []) {

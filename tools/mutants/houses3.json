@@ -202,8 +202,8 @@
   {
     "name": "HOUSES3-held-the-slots-alone",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "    regionDeedsOf(houses, region).flatMap((slot) => {\n      const mapId = Number(slot.mapId) >>> 0;\n      // a deed made in a retired town layout names a stranger's building now: never held again\n      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout)\n        ? [{ region, mapId, buildingKey: slot.buildingKey }]\n        : [];\n    }),",
-    "new": "    regionDeedsOf(houses, region)\n      .slice(0, 1)\n      .flatMap((slot) => {\n        const mapId = Number(slot.mapId) >>> 0;\n        // a deed made in a retired town layout names a stranger's building now: never held again\n        return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout)\n          ? [{ region, mapId, buildingKey: slot.buildingKey }]\n          : [];\n      }),",
+    "old": "    regionDeedsOf(houses, region).flatMap((slot) => {\n      const mapId = Number(slot.mapId) >>> 0;\n      return realmDeedAt(houses, region, mapId, slot.buildingKey)\n        ? [{ region, mapId, buildingKey: slot.buildingKey }]\n        : [];\n    }),",
+    "new": "    regionDeedsOf(houses, region)\n      .slice(0, 1)\n      .flatMap((slot) => {\n        const mapId = Number(slot.mapId) >>> 0;\n        return realmDeedAt(houses, region, mapId, slot.buildingKey)\n          ? [{ region, mapId, buildingKey: slot.buildingKey }]\n          : [];\n      }),",
     "tests": [
       "test/systems/houses3.test.js"
     ]

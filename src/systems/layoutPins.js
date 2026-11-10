@@ -31,8 +31,8 @@ import {
 } from '../formats/worldData/worldDataReplacement.js';
 
 /** The world-data mods that MOVE BUILDINGS in towns - the only ones a pin speaks for. A mod that adds scenery to a
- *  dungeon or a ship's deck moves no building a save keeps by key. OWN-WORK3: both are retired and no
- *  pack of theirs is loaded; they stay named so a save's stamps still read, and a record stamped with one sleeps. */
+ *  dungeon or a ship's deck moves no building a save keeps by key. Both are retired and no pack of theirs is loaded;
+ *  they stay named so a save's stamps still read. A record stamped with one never stands (RETIRED_LAYOUT_MODS). */
 export const LAYOUT_MODS = Object.freeze(['beautiful-villages', 'beautiful-cities']);
 /** The layout mods no pack of which loads again. A town a record pins to one stands in Daggerfall's layout for good,
  *  not for one session: its records are never held back, so a quest's site and questor are seated again in the town
@@ -48,8 +48,8 @@ export const RETIRED_LAYOUT_MODS = new Set(LAYOUT_MODS);
  */
 export const LAYOUT_MOD_VERSIONS = Object.freeze({ 'beautiful-villages': '1.4.2', 'beautiful-cities': '0.5.0' });
 
-/** Said when a town a save holds could not be stood in the layout it was left in - OWN-WORK3: a retired
- *  town mod's, the one layout no pack stands now. */
+/** Said when a town a save holds could not be stood in the layout it was left in this session: a layout mod's pack
+ *  that did not load. A retired mod's layout is let go without it (RETIRED_LAYOUT_MODS). */
 export const PINS_DROPPED_LINE =
   'Some of your places stood in a town layout this game no longer has, so they cannot be used.';
 

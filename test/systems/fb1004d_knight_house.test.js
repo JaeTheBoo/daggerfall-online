@@ -131,11 +131,18 @@ test('KNIGHT-HOUSE the hold reads the RECORD: no deed there to that building hol
     [{ buildingKey: k.key + 1 }, 'the house next door'],
     [{ mapId: TOWN + 1 }, 'another town'],
     [{ region: REGION + 1 }, 'another region\'s slot'],
-    [{ layout: 'beautiful-villages@1.4.2' }, 'given in Daggerfall\'s own town, held in another layout'],
   ]) {
     const r = await hold(arde, RA, body);
     assert.deepEqual([r.status, r.body?.error], [404, 'no-deed'], why);
   }
+  const retired = await hold(arde, RA, { layout: 'beautiful-villages@1.4.2' });
+  assert.deepEqual([retired.status, retired.body?.error], [426, 'home-update'], 'a hold in a retired town layout: a build from before');
+  // a deed given while its town stood in a retired pack's layout names another building there now: no deed to hold
+  const packed = knightsHouse();
+  for (const deed of packed.houses.flatMap((slot) => (slot?.buildingKey > 0 ? [slot] : []))) deed.layout = 'beautiful-villages@1.4.2';
+  const RP = await seatRealm(S.env, arde.secret, 'Arde', { name: 'Arde', level: 30, goldPieces: 2_000_000, items: [], houses: packed.houses });
+  const stale = await S.call('/v1/homes/deed', { mapId: TOWN, buildingKey: packed.key, region: REGION, character: RP.id, layout: null }, arde.secret);
+  assert.deepEqual([stale.status, stale.body?.error], [404, 'no-deed'], 'a deed made in a retired layout, held in Daggerfall\'s own');
   assert.deepEqual([(await hold(mara, RM)).status, (await hold(mara, RM)).body?.error], [404, 'no-deed'], 'Mara\'s record holds no deed to it');
   // customs: the same deed, carried in from offline, is no deed the realm gave
   const R2 = await seatRealm(S.env, arde.secret, 'Arde2', { name: 'Arde', level: 30, goldPieces: 0, items: [], houses: k.houses.map((s, i) => (i === REGION ? { ...s, crossed: true } : s)) });
@@ -158,14 +165,16 @@ test('KNIGHT-HOUSE the hold reads the RECORD: no deed there to that building hol
 test('KNIGHT-HOUSE the hold keeps a claim\'s laws: a town whose homes keep another layout refuses it (409 home-layout, naming the town\'s) before the hour counts it; a hold that would write counts against the hour\'s claims (mutants: the town\'s layout unasked; the hour unread)', async (t) => {
   const { S, arde, mara, RA, RM, k, hold, rowOf } = await stood(t);
   const BV = 'beautiful-villages@1.4.2';
-  assert.equal((await S.call('/v1/homes/claim', { mapId: TOWN, buildingKey: k.key + 7, region: REGION, price: 5_000, character: RM.id, realm: RM.at(), layout: BV }, mara.secret)).status, 200, 'the town\'s first home, in the Villages');
+  // the town's first home, in the Villages - from before migration 0215
+  S.env.DB._raw.prepare(`INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at, paid, layout)
+    VALUES (?, ?, ?, ?, 'Mara', ?, 'private', 5000, 1, 5000, ?)`).run(TOWN, k.key + 7, mara.id, RM.id, REGION, BV);
   for (let i = 0; i < HOME_CLAIMS_MAX + 2; i++) {
     const r = await hold(arde, RA);
     assert.deepEqual([r.status, r.body?.error, r.body?.layout], [409, 'home-layout', BV], 'a deed given in Daggerfall\'s own town names another building there');
   }
   assert.equal(rowOf(), null);
-  // the hour: every hold that reaches the record counts, as a claim does (Mara's claim above spent one)
-  for (let i = 1; i < HOME_CLAIMS_MAX; i++) assert.equal((await hold(mara, RM, { mapId: TOWN + 1 })).body?.error, 'no-deed');
+  // the hour: every hold that reaches the record counts, as a claim does
+  for (let i = 0; i < HOME_CLAIMS_MAX; i++) assert.equal((await hold(mara, RM, { mapId: TOWN + 1 })).body?.error, 'no-deed');
   assert.deepEqual([(await hold(mara, RM, { mapId: TOWN + 1 })).status], [429], 'the hour\'s claims spent');
 });
 

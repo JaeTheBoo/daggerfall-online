@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { packStamped, townHousePrice, sellPackDeeds, bookWithoutSold } from '../../src/systems/packHomes.js';
-import { packHomesHost, packSoldNote } from '../../src/scenes/packHomesHost.js';
+import { packHomesHost, packSoldNote, packSoldLine, packGoneNote, packGoneLine } from '../../src/scenes/packHomesHost.js';
+import { readFileSync } from 'node:fs';
 import { createSceneCache, cacheScene, addPermanentScene, interiorSceneName } from '../../src/systems/sceneCache.js';
 import { housePrice, createHouses, createBankAccounts, BANK_REGION_COUNT, regionDeeds } from '../../src/systems/banking.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
@@ -55,11 +56,14 @@ function packScene(cache, mapId, key) {
     hiddenBase: ['bed'],
   });
   addPermanentScene(cache, name);
-  cacheScene(cache, `${name}|classic`, { lootContainers: [{ key: 'container:1', items: [{ name: 'Cup' }] }] });
+  cacheScene(cache, `${name}|classic`, {
+    lootContainers: [{ key: 'container:1', items: [{ name: 'Cup' }] }],
+    droppedPiles: [{ pos: [1, 0, 1], items: [{ name: 'Dropped Dagger' }] }],
+  });
   return name;
 }
 
-test('PACK-HOMES the sale: every deed stamped with a retired layout goes from its region - two in one region, the slot\'s own first - with its scene and every visit of it; what it held answered (own things, chests, storage, floor and lights, never the shelves\' stock; the pieces paid back whole); a classic deed and one whose town cannot be placed stand (mutants: the slot read once; the shelves given; the pieces at half; the visits kept; the unplaced deed sold)', () => {
+test('PACK-HOMES the sale: every deed stamped with a retired layout goes from its region - two in one region, the slot\'s own first - with its scene and every visit of it; what it held answered (own things, chests, storage, floor and lights, never the shelves\' stock; the pieces paid back whole); a classic deed and one whose town cannot be placed stand; a town that throws when read keeps its deed (mutants: the slot read once; the shelves given; the pieces at half; the visits kept; the unplaced deed sold; a stranger\'s chest given)', () => {
   const houses = createHouses(BANK_REGION_COUNT);
   houses[5] = { regionIndex: 5, location: 'Ykalon', mapId: 501, buildingKey: 0x10203, layout: BV, more: [{ location: 'Ykalon', mapId: 501, buildingKey: 0x10204, layout: BV }] };
   houses[17] = { regionIndex: 17, location: 'Daggerfall', mapId: 1701, buildingKey: 0x20301, more: [{ location: 'Gothway Garden', mapId: 1702, buildingKey: 0x101, layout: BC }, { location: 'Nowhere', mapId: 1799, buildingKey: 0x102, layout: BC }] };
@@ -74,10 +78,14 @@ test('PACK-HOMES the sale: every deed stamped with a retired layout goes from it
   ]);
   assert.deepEqual(regionDeeds(houses, 5), [], 'both of the region\'s pack deeds are gone');
   assert.deepEqual(regionDeeds(houses, 17).map((d) => d.buildingKey), [0x20301, 0x102], 'the classic deed and the unplaced one stand');
+  const thrown = createHouses(BANK_REGION_COUNT);
+  thrown[5] = { regionIndex: 5, location: 'Ykalon', mapId: 501, buildingKey: 0x10203, layout: BV };
+  assert.deepEqual(sellPackDeeds(thrown, { scenes: createSceneCache(), priceOf: () => { throw new Error('unread'); } }), []);
+  assert.equal(regionDeeds(thrown, 5).length, 1, 'a town that throws when read keeps its deed for the next load');
   const [first] = sales;
   assert.equal(first.refund, 500, 'the two catalogue pieces, whole');
   assert.deepEqual(first.own.map((i) => i.name), ['Longsword']);
-  assert.deepEqual(first.goods.map((i) => i.name ?? i.templateIndex).sort(), ['Bone', 'Cup', 'Gold Ring', 'Potion of Healing', 247].sort(), 'chests, storage, floor and the torch - the shelf\'s bread stays out');
+  assert.deepEqual(first.goods.map((i) => i.name ?? i.templateIndex).sort(), ['Bone', 'Dropped Dagger', 'Gold Ring', 'Potion of Healing', 247].sort(), 'chests, storage, floor and the torch - never the shelf\'s bread, nor the cup in a stranger\'s chest at the key in Daggerfall\'s layout, but the dagger dropped there');
   assert.equal(scenes.scenes.has(name), false);
   assert.equal(scenes.scenes.has(`${name}|classic`), false, 'and its visit in Daggerfall\'s layout');
   assert.equal(scenes.permanent.has(name), false);
@@ -146,7 +154,7 @@ test('PACK-HOMES the boot module: a pack deed\'s town read where it stands (its 
   }
 });
 
-test('PACK-HOMES online, the boot\'s sweep: a home the account holds no more whose scene stood in a retired layout gives back everything - own things, chests, storage, floor - and is named as such; one sold the usual way gives back its owner\'s own things alone; a home still held stands (mutants: the stamp unread; every gone home emptied whole; a held home swept)', async () => {
+test('PACK-HOMES online, the boot\'s sweep: a home the account holds no more whose scene stood in a retired layout gives back everything - own things, chests, storage, floor - and is named as such; one sold the usual way gives back its owner\'s own things alone; a home still held stands (mutants: the stamp unread; the service\'s list unread; every gone home emptied whole; a held home swept)', async () => {
   const { homesGoneFrom } = await import('../../src/systems/online/onlineHomes.js');
   const { homeSceneName } = await import('../../src/net/homeScene.js');
   const cache = createSceneCache();
@@ -163,8 +171,67 @@ test('PACK-HOMES online, the boot\'s sweep: a home the account holds no more who
   }
   const swept = homesGoneFrom(cache, [{ mapId: 501, buildingKey: 0x10205 }]);
   assert.deepEqual(swept.packGone, [pack]);
-  assert.deepEqual(swept.own.map((i) => i.name), ['Longsword', 'Longsword'], 'both homes\' own things');
-  assert.deepEqual(swept.goods.map((i) => i.name), ['Gold Ring'], 'the pack home\'s chest alone');
+  assert.deepEqual(swept.own.map((i) => i.name), ['Longsword'], 'the ordinary home\'s own thing, said apart');
+  assert.deepEqual(swept.packItems.map((i) => i.name), ['Longsword', 'Gold Ring'], 'the pack home: its own thing and its chest');
   assert.deepEqual(swept.gone.sort(), [pack, plain].sort());
+  // a home the service sold back whose scene carries no stamp (first stood after the site moved on) is known by its list
+  const later = createSceneCache();
+  const unstamped = homeSceneName(501, 0x10206);
+  cacheScene(later, unstamped, scene(null));
+  addPermanentScene(later, unstamped);
+  const told = homesGoneFrom(later, [], { packSold: [[501, 0x10206]] });
+  assert.deepEqual(told.packGone, [unstamped]);
+  assert.deepEqual(told.packItems.map((i) => i.name), ['Longsword', 'Gold Ring']);
   assert.equal(cache.scenes.has(held), true, 'the held home stands');
+});
+
+test('PACK-HOMES the wiring: the world host sells a save\'s pack houses at every load, before the pins read its records, online by the realm character alone - a private server\'s local character is offline (mutants: the call dropped; the call after the records; online read off the homes door)', () => {
+  const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
+  const at = W.indexOf('    sellPackHomes();');
+  assert.ok(at > 0, 'the call');
+  const fn = W.indexOf('async function applyLayoutPins(');
+  assert.ok(fn > 0 && fn < at && at < W.indexOf('const records = homeLayoutsOnline', fn), 'in applyLayoutPins, before the records are read');
+  assert.match(W, /online: !!realmSession \}\)\.sellBack\(\); \}/);
+});
+
+test('PACK-HOMES the boot module online: a realm character\'s pack deed goes for nothing - no gold, its own words - and what stood in it comes back; a deed past the Bay, whose town the layout pins cannot place, is kept online as offline (mutants: online paid; the online words the offline ones; the unplaced deed dropped online)', () => {
+  _resetLayoutPins();
+  try {
+    configureLayoutPins({ locationKeyOfMapId: (id) => (id === 501 ? 42 * 100 + 5 : null) });
+    const town = fakeTown();
+    const p = { houses: createHouses(BANK_REGION_COUNT), bankAccounts: createBankAccounts(BANK_REGION_COUNT), sceneCache: createSceneCache() };
+    p.houses[5] = { regionIndex: 5, location: 'Ykalon', mapId: 501, buildingKey: 0x10203, layout: BV };
+    p.houses[61] = { regionIndex: 61, location: 'Riverwood', mapId: 0x7f000123, buildingKey: 0x101, layout: BV }; // past the Bay
+    packScene(p.sceneCache, 501, 0x10203);
+    const given = [], notes = [], said = [];
+    const host = packHomesHost({ player: () => p, ...town, giveOwn: (items) => given.push(...items), note: (l) => notes.push(l), say: (l) => said.push(l), online: true });
+    const sales = host.sellBack();
+    assert.deepEqual(sales.map((s) => [s.mapId, s.price]), [[501, 0]]);
+    assert.equal(p.bankAccounts[5].accountGold ?? 0, 0, 'no gold: the service posts what a home cost');
+    assert.ok(given.some((i) => i.name === 'Longsword'));
+    assert.deepEqual(notes, [packGoneNote(sales[0])]);
+    assert.deepEqual(said, [packGoneLine()]);
+    assert.equal(regionDeeds(p.houses, 61).length, 1, 'the deed past the Bay stands');
+  } finally {
+    _resetLayoutPins();
+  }
+});
+
+test('PACK-HOMES the words land once: a line said before the town\'s talk stands is said again shortly, and once (mutant: the retry dropped; said twice)', async () => {
+  _resetLayoutPins();
+  try {
+    configureLayoutPins({ locationKeyOfMapId: (id) => (id === 501 ? 42 * 100 + 5 : null) });
+    const p = { houses: createHouses(BANK_REGION_COUNT), bankAccounts: createBankAccounts(BANK_REGION_COUNT), sceneCache: createSceneCache() };
+    p.houses[5] = { regionIndex: 5, location: 'Ykalon', mapId: 501, buildingKey: 0x10203, layout: BV };
+    let ready = false;
+    const said = [];
+    const host = packHomesHost({ player: () => p, ...fakeTown(), giveOwn() {}, note() {}, say: (l) => { if (!ready) throw new Error('no talk yet'); said.push(l); } });
+    host.sellBack();
+    assert.deepEqual(said, []);
+    ready = true;
+    await new Promise((r) => setTimeout(r, 600));
+    assert.deepEqual(said, [packSoldLine()]);
+  } finally {
+    _resetLayoutPins();
+  }
 });

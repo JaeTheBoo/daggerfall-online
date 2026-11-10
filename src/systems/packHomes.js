@@ -30,8 +30,8 @@ export function townHousePrice(buildings, radiusOf) {
 
 /**
  * Every deed in `houses` stamped with a retired pack's layout, sold back: its scene taken out of `scenes`, the deed
- * dropped from its region's slot. `priceOf(deed)` is its town's house price, or null for a town the game cannot place,
- * whose deed is left as it stands. Answers one sale for each: `{ regionIndex, mapId, buildingKey, town, price, refund,
+ * dropped from its region's slot. `priceOf(deed)` is its town's house price, or null (or a throw) for a town the game
+ * cannot place, whose deed is left as it stands. Answers one sale for each: `{ regionIndex, mapId, buildingKey, town, price, refund,
  * own, goods }` - `refund` what its placed pieces cost, `own` the owner's own things, `goods` what its chests, storage
  * and floor held. Pure on the records handed in.
  */
@@ -46,12 +46,20 @@ export function sellPackDeeds(houses, { scenes, priceOf }) {
         (held) => packStamped(held.layout) && held.mapId && !kept.has(`${held.mapId}:${held.buildingKey}`),
       );
       if (!deed) break;
-      const price = priceOf(deed);
+      let price = null;
+      try {
+        price = priceOf(deed);
+      } catch {
+        price = null; // a town that cannot be read this load keeps its deed for the next
+      }
       if (price == null) {
         kept.add(`${deed.mapId}:${deed.buildingKey}`);
         continue;
       }
-      const taken = takeHouseScene(scenes, interiorSceneName(deed.mapId, deed.buildingKey));
+      // the house's own visits were made in its pack's layout; one in Daggerfall's is a stranger's building at the key
+      const taken = takeHouseScene(scenes, interiorSceneName(deed.mapId, deed.buildingKey), {
+        owned: (entry) => packStamped(entry?.layout),
+      });
       dropDeed(houses, regionIndex, deed);
       sales.push({
         regionIndex,

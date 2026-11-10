@@ -441,3 +441,22 @@ test('QUEST-AUDIT II SITE-LINKS: a resync makes each Place\'s site link again, n
     assert.equal(linksOf(A.m, solo).length, 1, 'another quest\'s link untouched');
   } finally { _resetLayoutPins(); _resetWorldDataReplacement(); }
 });
+
+test('PACK-HOMES with the quests: a contract taken while the town stood in a retired pack\'s layout is seated again in Daggerfall\'s once the pack is gone - the pins the records ask for let the pack go without holding the town back - and is handed in there (mutant: the retired pack held back, the contact asleep for good)', async () => {
+  const t = townWithLayouts();
+  try {
+    pins(BC); t.block = MODDED;
+    const c = t.takeContract(2);
+    assert.equal(c.hall.siteDetails.buildingKey, makeBuildingKey(0, 0, 2), 'met in the pack\'s hall');
+    // the pack retired: no mod serves the town, and the real pin loop runs under its default
+    pins(() => false); t.block = CLASSIC;
+    const asked = pinsFrom(layoutRecordsOf({ sites: t.machine.getAllActiveQuestSites(), questors: t.machine.getAllActiveQuestors() }));
+    const { heldBack } = await admitPinnedPacks(asked, async () => false);
+    assert.deepEqual([...heldBack], []);
+    setLayoutPins(asked, { heldBack });
+    assert.equal(t.machine.reseatMovedSites(t.world), 1, 'the contact moved');
+    assert.equal(c.qgiver.questorData.buildingKey, makeBuildingKey(0, 0, 1), 'on the guild\'s contact in the hall as Daggerfall lays it');
+    assert.equal(c.hall.siteDetails.buildingKey, makeBuildingKey(0, 0, 1));
+    assert.equal(c.handsIn(1), true, 'the return click hands in');
+  } finally { _resetLayoutPins(); }
+});

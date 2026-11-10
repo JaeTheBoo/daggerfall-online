@@ -43,8 +43,8 @@ source and terms, and every key retired below to no folder.
 `tools/bethesdaScan.mjs` reads every tracked file against the freeware ARENA2 (`sh tools/fetch-data.sh`). It checks
 each file's sha256 against every ARENA2 file and BSA record, and looks for any run of 64 bytes or more of ARENA2
 inside a file. It sets every PNG against every TEXTURE, IMG and CIF/RCI frame in ART_PAL and PAL.PAL: an exact copy at
-1x to 4x, mirrored or not, or a near one whose light follows the record's. A picture whose drawn pixels are 60% or more
-a classic record's is not carried. `test/tooling/nobethesda.test.js` pins each measure on made-up data and scans the
+1x to 4x, mirrored or not, or a near one: 80% or more of its drawn pixels close to a classic record's, its light following
+the record's. Such a picture is not carried. `test/tooling/nobethesda.test.js` pins each measure on made-up data and scans the
 tree when `ARENA2_PATH` is set.
 
 What it finds: no ARENA2 file and no BSA record. The site and the desktop app read the player's own ARENA2
