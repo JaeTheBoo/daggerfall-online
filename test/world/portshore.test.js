@@ -59,9 +59,10 @@ test('THE YARD KEEPS OFF WHAT IS HELD: a road across the beach, the town\'s held
   const held = beach({ town: [-200, -200, 400, 400], held: (x) => x < 100 });
   const [b] = shorePortSites([yard], held);
   assert.ok(b.shore && rectOf(b)[0] >= 100 - PORT_SHORE.cell, `on the free ground: ${rectOf(b)}`);
-  // held everywhere: nowhere to go - it stays where it was
+  // held everywhere: nowhere to go - on dry ground, marked so (no yard stands there)
   const [c] = shorePortSites([yard], beach({ town: [-200, -200, 400, 400], held: () => true }));
   assert.equal(c.shore, undefined);
+  assert.equal(c.dry, true);
   assert.deepEqual([c.x, c.z, c.turn], [yard.x, yard.z, yard.turn]);
 });
 
