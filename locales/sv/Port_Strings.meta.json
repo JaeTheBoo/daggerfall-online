@@ -5654,6 +5654,31 @@
   "tr": "0dbe5947be18",
   "by": "claude-in-session"
  },
+ "home.packGone": {
+  "en": "96a6bfd2b868",
+  "tr": "84c7a32bdb49",
+  "by": "claude-in-session"
+ },
+ "home.packGone.note": {
+  "en": "6db99f5ec317",
+  "tr": "64d71dd06d6b",
+  "by": "claude-in-session"
+ },
+ "home.packSold.line": {
+  "en": "14feeb7a5c6b",
+  "tr": "2568e41c6fcb",
+  "by": "claude-in-session"
+ },
+ "home.packSold.note": {
+  "en": "89b22b02a788",
+  "tr": "5be6c01827b3",
+  "by": "claude-in-session"
+ },
+ "home.packSold.town": {
+  "en": "6fcfff19a4f6",
+  "tr": "44fe3670a2af",
+  "by": "claude-in-session"
+ },
  "input.action.pvpFlag": {
   "en": "1452b34a6cd2",
   "tr": "02cbedca6be1",

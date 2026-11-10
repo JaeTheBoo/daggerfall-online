@@ -34,6 +34,10 @@ import {
  *  dungeon or a ship's deck moves no building a save keeps by key. OWN-WORK3: both are retired and no
  *  pack of theirs is loaded; they stay named so a save's stamps still read, and a record stamped with one sleeps. */
 export const LAYOUT_MODS = Object.freeze(['beautiful-villages', 'beautiful-cities']);
+/** The layout mods no pack of which loads again. A town a record pins to one stands in Daggerfall's layout for good,
+ *  not for one session: its records are never held back, so a quest's site and questor are seated again in the town
+ *  as it stands, and a house is sold back (systems/packHomes.js). */
+export const RETIRED_LAYOUT_MODS = new Set(LAYOUT_MODS);
 
 /**
  * THE VERSIONS EVERY STAMP WAS MADE AGAINST. Two stamps are one layout whatever versions they
@@ -345,17 +349,22 @@ export function setLayoutPins(pins, { heldBack = null, missing = null } = {}) {
  *  scenes/modWorldData.js ensureWorldDataPack), BEFORE the pins answer for them - a pin into a pack that will not load is
  *  dropped from its pin, and its town stands as the mods loaded for the game serve it, held back: its records sleep
  *  (recordHeldBack). Lifted out of the world host's applyLayoutPins (AUDIT QA2: a closure no test runs, pinned by its
- *  text). Answers { dropped, heldBack }. */
-export async function admitPinnedPacks(pins, ensure) {
+ *  text). A retired mod (`retired`) is let go without holding its town back. Answers { dropped, heldBack }. */
+export async function admitPinnedPacks(pins, ensure, { retired = RETIRED_LAYOUT_MODS } = {}) {
   let dropped = 0;
   const heldBack = new Set();
   for (const [key, pin] of pins) {
-    for (const v of [...pin.in])
+    for (const v of [...pin.in]) {
+      if (retired.has(v)) {
+        pin.in.delete(v);
+        continue;
+      }
       if (!(await ensure(v))) {
         pin.in.delete(v);
         dropped++;
         heldBack.add(key);
       }
+    }
   }
   return { dropped, heldBack };
 }

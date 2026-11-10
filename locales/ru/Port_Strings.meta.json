@@ -16934,6 +16934,31 @@
   "tr": "3745245e3ffe",
   "by": "claude-in-session"
  },
+ "home.packGone": {
+  "en": "96a6bfd2b868",
+  "tr": "a756ca3b84e0",
+  "by": "claude-in-session"
+ },
+ "home.packGone.note": {
+  "en": "6db99f5ec317",
+  "tr": "908745cbc329",
+  "by": "claude-in-session"
+ },
+ "home.packSold.line": {
+  "en": "14feeb7a5c6b",
+  "tr": "d30a8523081e",
+  "by": "claude-in-session"
+ },
+ "home.packSold.note": {
+  "en": "89b22b02a788",
+  "tr": "58b7ade37a43",
+  "by": "claude-in-session"
+ },
+ "home.packSold.town": {
+  "en": "6fcfff19a4f6",
+  "tr": "d167490fdc7e",
+  "by": "claude-in-session"
+ },
  "housing.door.accept": {
   "en": "262d97537c18",
   "tr": "17b90f4900b2",

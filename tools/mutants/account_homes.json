@@ -228,8 +228,8 @@
   {
     "name": "ACCOUNT-HOMES-sweep-mark-kept",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "  for (const name of gone) removePermanentScene(cache, name);\n  return { own, gone: [...gone] };",
-    "new": "  return { own, gone: [...gone] };",
+    "old": "  for (const name of gone) removePermanentScene(cache, name);\n  return { own, goods, gone: [...gone], packGone: [...packGone] };",
+    "new": "  return { own, goods, gone: [...gone], packGone: [...packGone] };",
     "tests": [
       "test/server/account_homes.test.js"
     ],

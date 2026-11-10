@@ -73,8 +73,8 @@
   {
     "name": "KNIGHT-HOUSE-no-deed-listed",
     "file": "src/systems/online/onlineHomes.js",
-    "old": "      return realmDeedAt(houses, region, mapId, slot.buildingKey)\n        ? [{ region, mapId, buildingKey: slot.buildingKey }]\n        : [];",
-    "new": "      return realmDeedAt(houses, region, mapId, slot.buildingKey) ? [] : [];",
+    "old": "      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout)\n        ? [{ region, mapId, buildingKey: slot.buildingKey }]\n        : [];",
+    "new": "      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout) ? [] : [];",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],
@@ -283,7 +283,7 @@
   {
     "name": "KNIGHT-HOUSE-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct247';",
+    "old": "export const ACCOUNT_VERSION = 'acct248';",
     "new": "export const ACCOUNT_VERSION = 'acct76';",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"

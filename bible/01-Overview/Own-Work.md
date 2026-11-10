@@ -56,12 +56,25 @@ and `tools/bethesdaWordsBaseline.json` counts the 1,448 rows of `Internal_RSC.cs
 The scan cannot see audio beyond raw 8-bit runs (DAGGER.SND, MIDI.BSA), nor Morrowind's data, which is not freeware
 and not here. It cannot decode two greyscale skin maps of ours (`public/skin/`).
 
+## Homes in a retired layout
+
+The town packs' successor is World 2.0's settlements, which grow every town out from its classic core
+(`03-World/RMB-Contracts.md`). A home bought in a pack's layout names another building now, so it is sold back.
+
+- **A save's house** (`src/scenes/packHomesHost.js`, at every load before the pins are read): the town's middle house
+  price (`src/systems/packHomes.js` `townHousePrice` - a save keeps no price, and the pack's building that set it is
+  gone), its catalogue pieces whole, into the region's bank. Its own things, chests, storage and floor go to the pack,
+  and the notebook says so. Online a save's deed is a free house: it goes for nothing, and its things come back.
+- **An online home** (migration 0215): its owner is posted a Letter of Credit for what a record paid, its pieces and
+  its rent less what its tenants get back for their days left. A shared chest's goods are posted, a trader's stock
+  ends and the market returns it, and a hall pays its treasury. The boot's sweep gives back what a character kept
+  there (`src/systems/online/onlineHomes.js` `homesGoneFrom`).
+- **A quest site or questor** is seated again in the town as it stands (`layoutPins.js` `RETIRED_LAYOUT_MODS`). A
+  rented room is honoured at any inn of the town, and a repair at any smith.
+- A home no record paid for (`homes.paid` 0) gets back its pieces and rent, not the house.
+
 ## Open: the owner's call
 
-- **Homes made in the town packs' layouts.** A house, room, quest site or anchor a save stamped with Beautiful
-  Villages' or Beautiful Cities' layout sleeps (`src/systems/layoutPins.js`). Online, `homes.layout` still names the
-  packs: those homes sleep, and their towns refuse new claims until each is moved to a classic house of the same
-  town. This must be settled before the work reaches players.
 - **The packs' code.** The art, models and sound are ours. The behaviour of every row below whose code is not MIT is
   still a port of the author's, on Mac's word of permission: Snowfall's (`src/systems/snowfall.js`,
   `src/systems/snowfallRuntime.js`, pinned to the author's C# by nine hash traces), Windfall's, Horse Cart and

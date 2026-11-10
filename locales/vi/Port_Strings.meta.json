@@ -1864,6 +1864,31 @@
   "tr": "34425fc03611",
   "by": "claude-in-session"
  },
+ "home.packGone": {
+  "en": "96a6bfd2b868",
+  "tr": "4a6ca115be92",
+  "by": "claude-in-session"
+ },
+ "home.packGone.note": {
+  "en": "6db99f5ec317",
+  "tr": "20c9f449e9e7",
+  "by": "claude-in-session"
+ },
+ "home.packSold.line": {
+  "en": "14feeb7a5c6b",
+  "tr": "09d6555938d5",
+  "by": "claude-in-session"
+ },
+ "home.packSold.note": {
+  "en": "89b22b02a788",
+  "tr": "0d28c5c6160d",
+  "by": "claude-in-session"
+ },
+ "home.packSold.town": {
+  "en": "6fcfff19a4f6",
+  "tr": "e3f3609957a5",
+  "by": "claude-in-session"
+ },
  "input.action.pvpFlag": {
   "en": "1452b34a6cd2",
   "tr": "cd5a9f81e812",

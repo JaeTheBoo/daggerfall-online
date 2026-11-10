@@ -224,7 +224,7 @@ test('TOWN-DRESS wired: the stall on the model door at every boot, behind no swi
   assert.doesNotMatch(rd('src/scenes/exterior.js'), /townDress/, 'the fixed city stands none, as it stands no yard');
 });
 
-test('OWN-WORK3 the retired layouts: a record a save made in Beautiful Villages\' town keeps its stamp; its pin is never honoured (no pack is in the build), so its town stands Daggerfall\'s and the record sleeps, and the player is told so (mutants: the pin honoured; the line unchanged)', async () => {
+test('OWN-WORK3 the retired layouts: a record a save made in Beautiful Villages\' town keeps its stamp; its pin is never honoured (no pack is in the build), so its town stands Daggerfall\'s for good: the record never names a stranger\'s building, and it is not held back for a session (mutants: the pin honoured; the retired pack held back)', async () => {
   const LP = await import('../../src/systems/layoutPins.js');
   const { ensureWorldDataPack } = await import('../../src/scenes/modWorldData.js');
   LP._resetLayoutPins();
@@ -233,9 +233,9 @@ test('OWN-WORK3 the retired layouts: a record a save made in Beautiful Villages\
     const pins = LP.pinsFrom(LP.layoutRecordsOf({ houses: [{ mapId: 77, buildingKey: 0x10203, layout: 'beautiful-villages@1.4.2' }] }));
     assert.deepEqual([...pins.get(4201).in], ['beautiful-villages']);
     const { dropped, heldBack } = await LP.admitPinnedPacks(pins, ensureWorldDataPack);
-    assert.equal(dropped, 1);
+    assert.equal(dropped, 0, 'a retired pack is let go, never one that failed this session');
     LP.setLayoutPins(pins, { heldBack });
-    assert.equal(LP.recordHeldBack({ mapId: 77, layout: 'beautiful-villages@1.4.2' }), true, 'its records sleep');
+    assert.equal(LP.recordHeldBack({ mapId: 77, layout: 'beautiful-villages@1.4.2' }), false, 'its records are not held back: a quest is seated again as the town stands');
     assert.equal(LP.recordStands({ mapId: 77, layout: 'beautiful-villages@1.4.2' }), false, 'never a stranger\'s building');
     assert.equal(LP.recordStands({ mapId: 77 }), true, 'a classic record stands');
     assert.match(LP.PINS_DROPPED_LINE, /no longer has/);

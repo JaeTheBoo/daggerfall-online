@@ -76,6 +76,8 @@ import {
   HOME_SHUNNED_LINE,
 } from '../../net/homeVoteLaw.js'; // HOME-VOTE: a town's word on a player's house
 import { takeSceneOwn, removePermanentScene } from '../sceneCache.js'; // ACCOUNT-HOMES: a home the account holds no more, let go
+import { takeHouseScene } from '../houseScene.js'; // a home in a retired layout: everything that stood in it
+import { packStamped } from '../packHomes.js';
 import { ownBackLines } from '../decor/decorFurnish.js'; // ACCOUNT-HOMES: what is said of one's own things come back
 import { t, localizedText } from '../textManager.js'; // ACCOUNT-HOMES, GUILD-HALL-SALE: their words in the player's language; IC-PROPS: DFU's own "residence"
 
@@ -148,22 +150,27 @@ export function homeSceneOf(name) {
 }
 
 /**
- * ACCOUNT-HOMES (2026-10-06, asked: "House ownership should be account bound, not character bound"): THE HOMES THIS SAVE
- * KEEPS THINGS IN THAT ITS ACCOUNT HOLDS NO MORE. Every character of an account keeps its own things in a home under
- * the home's scene in its OWN save (homeSceneName) - and any of them may sell the home, or the character that bought it
- * be deleted (server-account/src/realm.js deleteRealm), while this one is away. So once the account's homes are read
- * (`held`, /v1/homes/mine's list), each such scene gives this character's own things that stood in it back (DECOR2a's
- * "Back to pack" - the seller's own come back at the sale, scenes/worldModes.js sellHomeAt) and is let go: what else
- * was left inside is lost with the house, as the sale says. A home in the arena's cell is ARENA4b's to move
- * (moveArenaHomes), never swept; nor one `ownNow` says is the account's as this page knows it now (one bought while the
- * list was read). Answers `{ own, gone }` - the things given back, and the homes' scenes let go. Pure over the cache.
+ * THE HOMES THIS SAVE KEEPS THINGS IN THAT ITS ACCOUNT HOLDS NO MORE. Every character of an account keeps its own things
+ * in a home under the home's scene in its own save (homeSceneName), and any of them may sell the home, or the character
+ * that bought it be deleted, while this one is away. Once the account's homes are read (`held`), each such scene gives
+ * this character's own things back and is let go; the rest is lost with the house, as the sale says. A home in a
+ * retired town layout gives back all it held (`goods`, `packGone`): the service sold it unasked. A home in the arena's
+ * cell is the arena move's, and one `ownNow` says is held was bought while the list was read: neither is swept.
+ * Answers `{ own, goods, gone, packGone }`. Pure over the cache.
  * @param {{ scenes: Map<string, any>, permanent: Set<string> }} cache @param {any[]} held
  * @param {{ ownNow?: (mapId: number, buildingKey: number) => boolean }} [opts]
  */
 export function homesGoneFrom(cache, held, { ownNow = () => false } = {}) {
   const keep = new Set((Array.isArray(held) ? held : []).map((h) => `${Number(h?.mapId) >>> 0}:${h?.buildingKey}`));
   const own = [];
+  const goods = [];
   const gone = new Set();
+  const packHomes = new Set();
+  const packGone = new Set();
+  for (const [name, entry] of cache?.scenes ?? []) {
+    const at = homeSceneOf(name);
+    if (at && packStamped(entry?.layout)) packHomes.add(homeSceneName(at.mapId, at.buildingKey));
+  }
   for (const name of new Set([...(cache?.scenes?.keys?.() ?? []), ...(cache?.permanent ?? [])])) {
     const at = homeSceneOf(name);
     if (
@@ -173,11 +180,18 @@ export function homesGoneFrom(cache, held, { ownNow = () => false } = {}) {
       ownNow(at.mapId, at.buildingKey)
     )
       continue;
-    own.push(...takeSceneOwn(cache, name));
-    gone.add(homeSceneName(at.mapId, at.buildingKey));
+    const home = homeSceneName(at.mapId, at.buildingKey);
+    // a home in a retired town layout was sold back by the service, its owner never asked to empty it first
+    if (packHomes.has(home)) {
+      const taken = takeHouseScene(cache, home);
+      own.push(...taken.own);
+      goods.push(...taken.goods);
+      packGone.add(home);
+    } else own.push(...takeSceneOwn(cache, name));
+    gone.add(home);
   }
   for (const name of gone) removePermanentScene(cache, name);
-  return { own, gone: [...gone] };
+  return { own, goods, gone: [...gone], packGone: [...packGone] };
 }
 /** ACCOUNT-HOMES: what is said of one's own things come back from a home the account holds no more. */
 export const homesGoneLine = (items) =>
@@ -187,6 +201,13 @@ export const homesGoneLine = (items) =>
       '{n, plural, one {One of your things stood in a home your account no longer holds, and came back to your pack.} other {# of your things stood in a home your account no longer holds, and came back to your pack.}}',
       { n },
     ),
+  );
+
+/** Said when a home in a retired town layout gave back what stood in it. */
+export const packHomeGoneLine = () =>
+  t(
+    'home.packGone',
+    'A home of yours stood in a town layout the game no longer has. It was sold back: the gold is in your post, and what stood in it is in your pack.',
   );
 
 /** What a home sells back for: Daggerfall's deed share (DEED_SELL_MULT) of what was paid. */
@@ -1109,7 +1130,8 @@ export const realmDeedsOf = (houses) =>
   (Array.isArray(houses) ? houses : []).flatMap((_, region) =>
     regionDeedsOf(houses, region).flatMap((slot) => {
       const mapId = Number(slot.mapId) >>> 0;
-      return realmDeedAt(houses, region, mapId, slot.buildingKey)
+      // a deed made in a retired town layout names a stranger's building now: never held again
+      return realmDeedAt(houses, region, mapId, slot.buildingKey) && !packStamped(slot.layout)
         ? [{ region, mapId, buildingKey: slot.buildingKey }]
         : [];
     }),

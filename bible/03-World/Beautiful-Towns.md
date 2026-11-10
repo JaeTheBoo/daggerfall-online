@@ -23,10 +23,10 @@ Daggerfall 1.4.2 and Beautiful Cities of Daggerfall 0.5.0 (OWN-WORK, the owner; 
   catalogue: our own pieces for five peer mods the game does not carry, never a copy of a peer's file.
 - **Homes made in a pack's layout** (`src/systems/layoutPins.js`). A save's building-keyed records (a bought house and
   its decor, a rented room, a quest site, a Recall anchor, an indoor save) carry the layout they were made in
-  (`layoutStampOf`). A record stamped with a pack's layout cannot stand, so it sleeps (`recordStands`,
-  `src/systems/banking.js` `deedStands`): no door, cupboard, bed or sale by it. The player is told once
-  (`PINS_DROPPED_LINE`). A town's discovered buildings are forgotten when its layout moved
-  (`src/systems/discovery.js` `pruneDiscoveryLayouts`).
+  (`layoutStampOf`). A record stamped with a retired pack's layout never stands (`recordStands`), and it is never held
+  back for a session (`RETIRED_LAYOUT_MODS`): a quest's site and questor are seated again in the town as it stands. A
+  house is sold back (`01-Overview/Own-Work.md`, "Homes in a retired layout"). A town's discovered buildings are
+  forgotten when its layout moved (`src/systems/discovery.js` `pruneDiscoveryLayouts`).
 - **Housing customisation.** A built-in piece can always be taken out (`src/net/decorLaw.js` `DECOR_BASE_KEY_RE`),
   including scenery furniture. A town's coloured bed rests the player as a classic bed does (`classicModelIdOf`).
 
@@ -34,8 +34,8 @@ Daggerfall 1.4.2 and Beautiful Cities of Daggerfall 0.5.0 (OWN-WORK, the owner; 
 
 - Our own dress for every town (OWN-WORK, the owner). Missing peers are built as our own (Mac: "Build your own").
 - Online the account service keeps the layout each home's town was bought in (`homes.layout`). A claim from a client
-  whose town stands in another layout is refused (`src/net/homeLaw.js` `homeLayoutsMatch`), so a town holding a pack
-  layout's home takes no new claim until that home is moved (`01-Overview/Own-Work.md`, Open).
+  whose town stands in another layout is refused (`src/net/homeLaw.js` `homeLayoutsMatch`). Every home of a retired
+  pack's layout was sold back (migration 0215), so every town takes claims in Daggerfall's layout.
 - An interior landing takes only a spot with a floor (`src/player/enterExit.js` `interiorLanding`), and a room with
   nowhere to stand says "This house has nothing of value."
 - Tamriel: the dress is the same in every province. The towns past the Bay are our own (`Urban-Fabric.md`,
@@ -43,14 +43,16 @@ Daggerfall 1.4.2 and Beautiful Cities of Daggerfall 0.5.0 (OWN-WORK, the owner; 
 
 ## Daggerfall Unity
 
-DFU stands a town's blocks as they are, with no dress of its own. Departures: our dress, and the sleeping record for
+DFU stands a town's blocks as they are, with no dress of its own. Departures: our dress, and the house sold back for
 a home made in a layout no pack stands.
 
 ## Code and tests
 
 - `src/world/townDress.js` - the law; `src/scenes/townDressHost.js` - the wiring
 - `test/world/townDress.test.js` - the dress: what stands, where, and what it keeps off
-- `src/systems/layoutPins.js` - stamps and the sleeping record
+- `src/systems/layoutPins.js` - stamps, and the retired layouts no record is held back for
+- `src/systems/packHomes.js`, `src/scenes/packHomesHost.js` - a save's houses in a retired layout, sold back
+- `test/systems/packHomes.test.js`, `test/server/packhomes_migration.test.js` - the sale, offline and online
 - `src/world/townStandIns.js`, `src/world/detStandIns.js` - the stand-ins
 - `test/systems/wd3_layoutPins.test.js` - stamps, pins, cached scenes and discoveries
 - `test/net/wd3_online.test.js` - the service's layouts

@@ -61,6 +61,7 @@ import { closeArenaDoor, arenaDoorOpen } from '../ui/arena/arenaDoor.js'; import
 import { cityFloorCentre, standsRail, SAND_R } from '../world/arena/arenaFloor.js';   // ARENA2: the city floor's sand, in its block's frame
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // ARENA1: the Daggerfall Bank's letter
 import { moveArenaRecords, arenaHomeFor, emptyArenaScene } from '../systems/arena/arenaMove.js';   // ARENA1: a deed whose house the arena took, moved once; ARENA4b: and an online home, by its owner's client
+import { packHomesHost } from './packHomesHost.js';   // a save's houses in a retired town layout, sold back
 import { loadModWorldData, ensureWorldDataPack, worldDataPacksMissing } from './modWorldData.js';   // RR3b; WD3: a pack a save's pins let in
 import { configureLayoutPins, layoutRecordsOf, pinsFrom, setLayoutPins, admitPinnedPacks, stampLayout, layoutStampOfMapId, layoutsMatch, HOME_LAYOUTS_WAIT_MS, HOME_LAYOUTS_RETRIES, PINS_DROPPED_LINE } from '../systems/layoutPins.js';   // WD3: a town keeps the layout a save's things were made in; FIELD BUGS 2026-10-07 CRATE-LAYOUT: a moved home's town, as it stands
 import { DFPalette } from '../formats/dfPalette.js';
@@ -14311,6 +14312,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, ARENA_REGION)] ?? null;
     if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold);
   }
+  function sellPackHomes() { return packHomesHost({ player: () => playerEntity, maps, blocks, arch, giveOwn: arenaGiveOwn, note: (line) => questBridge.notebook.addNote(line), say: (line) => townTalk.say(line), online: homeLayoutsOnline }).sellBack(); }
   function moveArenaDeed() {
     try {
       const now = arenaCityNow();
@@ -14399,7 +14401,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    * discoveries were made forgets them (systems/discovery.js). `extras` is the restore's - the inside save's building.
    */
   async function applyLayoutPins(extras = null) {
-    if (!homeLayoutsOnline) moveArenaDeed();   // ARENA1: before the pins are read - a deed the arena displaced names its new house
+    if (!homeLayoutsOnline) moveArenaDeed();   // before the pins are read - a deed the arena displaced names its new house
+    sellPackHomes();   // and one in a retired town layout is sold back
     const gen = ++_pinsGen;
     // ONLINE THE TOWNS ARE THE ROOM'S: only the service's homes hold one (every client the same pins - a save's own
     // records would stand one player's town apart from the room's); offline, the save's

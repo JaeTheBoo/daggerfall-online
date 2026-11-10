@@ -34,7 +34,7 @@
 //     holds the change is the next checkpoint's - until it lands the
 //     record still holds the scene, and the next boot sweeps it again.
 // ═══════════════════════════════════════════════════════════════════
-import { holdRealmDeeds, homesGoneFrom, homesGoneLine } from '../systems/online/onlineHomes.js';
+import { holdRealmDeeds, homesGoneFrom, homesGoneLine, packHomeGoneLine } from '../systems/online/onlineHomes.js';
 import { createSceneCache } from '../systems/sceneCache.js';
 import { keepStrandedHomes } from '../systems/decor/homeStranded.js'; // HOME-STRANDED
 
@@ -105,7 +105,10 @@ export function createHomesBoot({
       const swept = homesGoneFrom((p.sceneCache ??= createSceneCache()), r.data.homes, {
         ownNow: (m, k) => !!onlineHomes?.homeAt(m, k)?.own,
       }); // never one bought while the list was read
-      if (swept.own.length) {
+      if (swept.packGone.length) {
+        giveOwn([...swept.own, ...swept.goods]);
+        say(packHomeGoneLine());
+      } else if (swept.own.length) {
         giveOwn(swept.own);
         say(homesGoneLine(swept.own));
       } // the furniture among Your things, the rest to the pack

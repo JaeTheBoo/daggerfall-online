@@ -1273,7 +1273,7 @@
  "src/systems/arena/arenaKit.js": 1,
  "src/systems/arena/arenaLadder.js": 25,
  "src/systems/arena/arenaLeague.js": 40,
- "src/systems/arena/arenaMove.js": 15,
+ "src/systems/arena/arenaMove.js": 10,
  "src/systems/arena/arenaQuiver.js": 1,
  "src/systems/arena/arenaReplay.js": 65,
  "src/systems/arena/arenaScore.js": 4,

@@ -41,7 +41,8 @@ answers (`ModManager.TryGetAsset` walks enabled mods in reverse load order). The
 `BLOCK_CACHE_MAX`.
 
 **Layout pins** (`src/systems/layoutPins.js`): a save's town records which layout it was made under. No layout mod is
-loaded, so a record stamped with a pack's layout sleeps (`ensureWorldDataPack` answers false).
+loaded (`ensureWorldDataPack` answers false), so a record stamped with a pack's layout never stands. Its house is sold
+back (`systems/packHomes.js`), and its quest is seated again in the town as it stands.
 
 **The port's own blocks** (`registerPortBlock`, `registerPortBlockOf`, `registerPortBlockFamily`,
 `registerPortBuilding`, `registerLocationEdit`) are served behind no switch: the arena, the capitals and the towns past

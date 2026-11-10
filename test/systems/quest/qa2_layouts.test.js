@@ -187,8 +187,13 @@ test('QUEST-AUDIT II PIN-SLEEP: a session whose pin cannot be honoured leaves th
 test('AUDIT QA2 PIN-SLEEP: the host\'s pin loop, run (layoutPins.js admitPinnedPacks, lifted out of world.js applyLayoutPins): a pin into a pack that will not load loses it and holds its town back, a pin whose pack loads keeps it and holds nothing; a held-back town holds back its own records only; and a record whose OWN stamp names a pack switched on that did not load this session sleeps in any town - online the room\'s pins name only its homes\' towns (mutants: the town unheld, the key unkept, one town holding every town back, the missing packs unread)', async () => {
   try {
     const pinsOf = () => new Map([[17, { in: new Set(['beautiful-villages']), out: new Set(), stamp: 'beautiful-villages@1.4.2', why: 'quest' }], [217, { in: new Set(['beautiful-cities']), out: new Set(), stamp: 'beautiful-cities@0.5.0', why: 'house' }]]);
+    const retiredOut = pinsOf();
+    const retired = await admitPinnedPacks(retiredOut, async () => false);
+    assert.equal(retired.dropped, 0, 'a retired pack is let go, never counted as one that did not load');
+    assert.deepEqual([...retired.heldBack], [], 'and its town is not held back: its records are seated again as the town stands');
+    assert.deepEqual([...retiredOut.get(17).in, ...retiredOut.get(217).in], [], 'no pin lets a retired pack in');
     const p = pinsOf();
-    const { dropped, heldBack } = await admitPinnedPacks(p, async (v) => v === 'beautiful-cities');
+    const { dropped, heldBack } = await admitPinnedPacks(p, async (v) => v === 'beautiful-cities', { retired: new Set() });
     assert.equal(dropped, 1);
     assert.deepEqual([...heldBack], [17], 'the town whose pack would not load, by its key');
     assert.deepEqual([...p.get(17).in], [], 'its pin lets nothing in');
