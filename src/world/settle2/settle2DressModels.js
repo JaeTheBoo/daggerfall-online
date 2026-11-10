@@ -101,10 +101,10 @@ const RING12 = quarterTurns([
   [SQRT3_HALF, 0.5],
   [0.5, SQRT3_HALF],
 ]);
-/** A unit circle of `sides` (4, 6, 8, 12 or 16) from +x round toward +z; `turned`, half a side on (a square's sides
- *  square to the axes). */
+/** A unit circle of `sides` (4, 6, 8, 12 or 16) from +x round toward +z; `turned` (4, 6 or 8 sides), half a side on (a
+ *  square's sides square to the axes). */
 export function ringOf(sides, turned = false) {
-  if (![4, 6, 8, 12, 16].includes(sides)) throw new Error(`settle2: no ring of ${sides} sides`);
+  if (![4, 6, 8, 12, 16].includes(sides) || (turned && sides > 8)) throw new Error(`settle2: no ring of ${sides} sides`);
   if (sides === 12 || sides === 6) return RING12.filter((_, k) => k % (12 / sides) === (turned ? 6 / sides : 0));
   const every = 16 / sides;
   return RING16.filter((_, k) => k % every === (turned ? every / 2 : 0));
@@ -392,7 +392,7 @@ function awning(builder, low) {
 /** Redguard: tall water jars, banded blue, on a stone sill. */
 function waterJars(builder, low, variant) {
   box(builder, STONE, -0.7, low, -0.45, 0.7, 0.12, 0.45);
-  const spots = variant % 2 ? [[-0.38, 0.05], [0.38, 0.05]] : [[-0.42, 0.12], [0.4, 0.12], [0, -0.22]];
+  const spots = variant % 2 ? [[-0.38, 0.05], [0.38, 0.05]] : [[-0.42, 0.12], [0.4, 0.12], [0, -0.15]];
   for (const [x, z] of spots)
     vessel(builder, [x, 0.12, z], [[0, 0.14], [0.33, 0.27], [0.63, 0.29], [0.73, 0.28], [0.93, 0.18], [1.03, 0.1], [1.1, 0.13]], [PAINT.terracotta, PAINT.terracotta, PAINT.navy, PAINT.terracotta, PAINT.clay, PAINT.terracotta], PAINT.iron);
 }
@@ -648,8 +648,8 @@ function reedBaskets(builder, low) {
     frustum(builder, WICKER, [x, low, z], 0.72 - low, 0.2, 0.24, 12, null);
     frustum(builder, STRAW, [x, 0.72, z], 0.16, 0.26, 0.02, 12, null);
   }
-  frustum(builder, WICKER, [0.32, low, -0.16], 0.16 - low, 0.3, 0.34, 12, STRAW);
-  sheet(builder, PAINT.silver, [0.16, 0.17, -0.16], [0.34, 0.17, -0.22], [0.5, 0.17, -0.16], [0.34, 0.17, -0.1]);
+  frustum(builder, WICKER, [0.36, low, -0.15], 0.16 - low, 0.24, 0.28, 12, STRAW);
+  sheet(builder, PAINT.silver, [0.22, 0.17, -0.15], [0.38, 0.17, -0.2], [0.52, 0.17, -0.15], [0.38, 0.17, -0.1]);
 }
 /** Argonian: woven eel traps laid on trestles, mouths wide and tails narrow. */
 function eelTraps(builder, low) {
@@ -1002,12 +1002,12 @@ export const DRESS_KINDS = Object.freeze(
   [
     ['obelisk', [2.4, 2.4], 6.9, obelisk],
     ['tiledFountain', [4.6, 4.6], 2.2, tiledFountain],
-    ['awning', [2.6, 1.9], 2.6, awning],
+    ['awning', [2.8, 1.9], 2.65, awning],
     ['waterJars', [1.4, 0.9], 1.25, waterJars],
-    ['palm', [1.3, 1.3], 4.8, palm],
-    ['brazier', [0.8, 0.8], 1.9, brazier],
+    ['palm', [1.3, 1.3], 4.85, palm],
+    ['brazier', [0.8, 0.8], 1.95, brazier],
     ['runestone', [1.6, 1.0], 3.35, runestone],
-    ['fireCauldron', [1.9, 1.9], 1.75, fireCauldron],
+    ['fireCauldron', [1.9, 1.9], 1.8, fireCauldron],
     ['meadBarrels', [1.8, 1.1], 1.5, meadBarrels],
     ['woodpile', [2.2, 1.2], 1.65, woodpile],
     ['shield', [1.0, 0.2], 2.3, shield, true],
@@ -1024,21 +1024,21 @@ export const DRESS_KINDS = Object.freeze(
     ['resinLantern', [0.5, 1.0], 2.85, resinLantern],
     ['huntStall', [2.6, 1.8], 2.42, huntStall],
     ['hideRack', [1.7, 0.5], 2.0, hideRack],
-    ['rotmethJars', [1.2, 0.8], 0.7, rotmethJars],
+    ['rotmethJars', [1.3, 1.0], 0.7, rotmethJars],
     ['histShrine', [3.1, 3.1], 3.1, histShrine],
     ['fishRack', [2.2, 1.0], 1.9, fishRack],
     ['reedBaskets', [1.4, 0.9], 0.9, reedBaskets],
     ['eelTraps', [2.1, 1.0], 1.35, eelTraps],
     ['carvedPost', [0.6, 0.6], 3.25, carvedPost],
     ['dugout', [3.3, 1.4], 0.6, dugout],
-    ['marketCross', [2.6, 2.6], 5.2, marketCross],
+    ['marketCross', [2.6, 2.6], 5.25, marketCross],
     ['heraldicBanner', [1.0, 0.5], 4.4, heraldicBanner],
     ['flowerBox', [1.3, 0.6], 1.0, flowerBox],
     ['wayshrine', [0.9, 0.7], 2.2, wayshrine],
     ['hayCart', [2.8, 1.8], 1.5, hayCart],
-    ['lampPost', [0.5, 0.5], 3.3, lampPost],
+    ['lampPost', [0.5, 0.5], 3.35, lampPost],
     ['reflectingPool', [5.2, 2.6], 1.25, reflectingPool],
-    ['crystalPylon', [0.6, 0.6], 3.8, crystalPylon],
+    ['crystalPylon', [0.6, 0.6], 3.85, crystalPylon],
     ['marbleStatue', [1.2, 1.2], 3.5, marbleStatue],
     ['goldBanner', [1.0, 0.5], 4.6, goldBanner],
     ['topiary', [1.0, 1.0], 2.2, topiary],
@@ -1046,11 +1046,11 @@ export const DRESS_KINDS = Object.freeze(
     ['moonShrine', [1.6, 0.8], 2.6, moonShrine],
     ['carpetLine', [3.0, 0.5], 2.45, carpetLine],
     ['spiceStall', [1.9, 1.3], 2.3, spiceStall],
-    ['caravanWagon', [3.4, 2.0], 2.05, caravanWagon],
+    ['caravanWagon', [3.5, 2.0], 2.1, caravanWagon],
     ['lanternString', [3.2, 0.4], 2.95, lanternString],
     ['rugPile', [1.4, 0.9], 0.61, rugPile],
     ['dragonStatue', [2.4, 2.4], 3.85, dragonStatue],
-    ['imperialBanner', [1.0, 0.5], 4.4, imperialBanner],
+    ['imperialBanner', [1.0, 0.5], 4.45, imperialBanner],
     ['imperialFountain', [4.4, 4.4], 2.5, imperialFountain],
     ['milestone', [0.6, 0.6], 1.22, milestone],
     ['legionStandard', [0.8, 0.5], 3.85, legionStandard],

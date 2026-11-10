@@ -10,11 +10,12 @@ import { registerCustomModelFamily } from '../customModels.js';
 import { SETTLE2_SHELL_MODEL, SETTLE2_CODE_BITS, SETTLE2_KINDS, SETTLE2_STEP_M, SHELL_ROOF, isShellId, shellModel } from './settle2Shell.js';
 import { TERRAIN_SIZE } from '../terrain/terrainSampler.js';
 import { PAD_MARGIN_M, STAIR_M } from '../gen2/padLaw.js';
+import { dressShapeOf, dressModel } from './settle2DressModels.js';
 
 const PIXEL_M = TERRAIN_SIZE, STEP = SETTLE2_STEP_M, KIND = 1 << SETTLE2_CODE_BITS;
 /** The feature kinds' places in the lane. */
 export const FEATURE_KIND = Object.freeze({ wall: 1, gate: 2, retaining: 3, stairs: 4, prop: 5, deck: 6 });
-const PROP = Object.freeze({ well: 0, stall: 1 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;
+const PROP = Object.freeze({ well: 0, stall: 1, dress: 2 }), DECK = Object.freeze({ dock: 0, bridge: 1, platform: 2, path: 3 }), LOW = 1 << 15;
 const STONE = Object.freeze([117, 0]), SLIT = Object.freeze([117, 1]), DARK = Object.freeze([117, 2]), PLANK = Object.freeze([171, 3]), CLOTH = Object.freeze([0, 36]), WATER = Object.freeze([0, 79]);
 /** A wall's thickness, a gate's opening and its towers' side, a stair's tread and width, metres. */
 export const FEATURE_M = Object.freeze({ wall: 1.2, yard: 0.5, path: 1.4, opening: 4.5, tower: 3, tread: STAIR_M.tread, rise: STAIR_M.rise, stair: 1.6, foot: 1, clear: 4.2 });
@@ -36,6 +37,8 @@ export const stairsId = (rise, treads = 0, start = PAD_MARGIN_M, tread = FEATURE
   idOf(FEATURE_KIND.stairs, signed(rise, 1 / 16, 1024) | (Math.max(0, Math.min(127, treads)) << 11) | ((start > 0 ? 0 : 1) << 18) | (Math.max(0, Math.min(63, Math.round(tread * 100))) << 19));
 /** A prop: a well (its roof's picture) or a stall. */
 export const propId = (sub, roofRec = 0) => idOf(FEATURE_KIND.prop, sub | ((roofRec & 3) << 2));
+/** A culture's prop (settle2DressModels.js dressCode: its kind, footing and variant), the prop's third sub. */
+export const dressId = (code) => idOf(FEATURE_KIND.prop, PROP.dress | (code << 2));
 /** A deck: a dock, a bridge or a platform - its length, width, rise end to end and its piles' depth. */
 export const deckId = (sub, len, wide, rise, piles) => idOf(FEATURE_KIND.deck, sub | (stepsOf(len, 255) << 2) | (stepsOf(wide, 63) << 10) | (signed(rise, 0.25, 64) << 16) | (stepsOf(piles, 31) << 23));
 /** Every model of the lane: a shell or a feature. @param {number} id */
@@ -48,7 +51,7 @@ export function featureShapeOf(id) {
   if (k === FEATURE_KIND.gate) return { kind: 'gate', tall: (code & 127) * STEP, clear: ((code >> 7) & 63) * STEP };
   if (k === FEATURE_KIND.retaining) return { kind: 'retaining', w: (code & 127) * STEP, d: ((code >> 7) & 127) * STEP, drop: ((code >> 14) & 63) * STEP, flush: ((code >> 20) & 1) === 1 };
   if (k === FEATURE_KIND.stairs) return { kind: 'stairs', rise: ((code & 2047) - 1024) / 16, treads: (code >> 11) & 127, sill: ((code >> 18) & 1) === 1, tread: ((code >> 19) & 63) / 100 };
-  if (k === FEATURE_KIND.prop) return { kind: (code & 3) === PROP.well ? 'well' : 'stall', roofRec: (code >> 2) & 3 };
+  if (k === FEATURE_KIND.prop) return (code & 3) === PROP.dress ? dressShapeOf(code >> 2) : { kind: (code & 3) === PROP.well ? 'well' : 'stall', roofRec: (code >> 2) & 3 };
   const sub = ['dock', 'bridge', 'platform', 'path'][code & 3];
   return { kind: sub, len: ((code >> 2) & 255) * STEP, wide: ((code >> 10) & 63) * STEP, rise: (((code >> 16) & 127) - 64) * 0.25, piles: ((code >> 23) & 31) * STEP };
 }
@@ -94,6 +97,7 @@ function stair(builder, tex, rise, from, wide = FEATURE_M.stair, treads = 0, tre
 export function featureModel(id) {
   const shape = featureShapeOf(id);
   if (!shape) return null;
+  if (shape.kind === 'dress') return dressModel(/** @type {any} */ (shape));
   const builder = new MeshBuilder(), sizes = FEATURE_M;
   if (shape.kind === 'wall') {   // a length along x, its base at y 0, merlons on its top
     const half = shape.len / 2, halfThick = sizes.wall / 2;

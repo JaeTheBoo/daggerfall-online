@@ -23,6 +23,7 @@ import { PROPS_OFFSET_Y } from '../rmbLayout.js';
 import { BLOCK_FLATS_OFFSET_Y } from '../rmbFlats.js';
 import { CROP_ARCHIVE, SOWN_RECORD } from '../flatFields.js';
 import { townPlants } from './settle2Crops.js';
+import { settle2Dressing } from './settle2Dressing.js';
 import { PAD_MARGIN_M as PAD_MARGIN } from '../gen2/padLaw.js';
 import { GUILD_FACTION_IDS } from '../../systems/guild/guildFactions.js';
 import { atan2Exact } from '../gen2/exact.js';   // a gameplay field's angle: the same to the bit on every engine
@@ -131,6 +132,8 @@ function townPlan(at) {
   // its features (settle2Features.js) - each a misc model at its anchor - its fields' crop ground, and the walkers kept off
   // a terrace's edge (but at its stair) and off the well and the stalls
   const feats = settle2Features(town, (x, y) => at.region.heightAt(x, y), (x, y) => at.region.waterAt(x, y));
+  // and its culture's props (settle2Dressing.js), each kept clear of every feature before it
+  feats.placed.push(...settle2Dressing(town, (x, y) => at.region.heightAt(x, y), (x, y) => at.region.waterAt(x, y), feats.placed));
   // its start markers: on its plaza and in from each way in, each the first spot on the way clear of every building (a
   // stilt house's deck with it), of every wall, gate, well and stall, and of the water, at the region's ground over the
   // plane - an arrival's floor its own, never a lintel or a wall's top
@@ -177,6 +180,7 @@ function clearOf(feature, x, y) {
   }
   if (feature.kind === 'gate') return off > FEATURE_M.opening / 2 + FEATURE_M.tower + 1.5;
   if (feature.kind === 'well' || feature.kind === 'stall') return off > 3;
+  if (feature.kind === 'dress') { const [w, depth] = /** @type {any} */ (featureShapeOf(feature.id)).size; return off > Math.sqrt(w * w + depth * depth) / 2 + 1.5; }
   return true;
 }
 /** The walkers' grid shut under a feature (the town map's closed byte): a terrace's ring but its stair's gap, a yard's wall, a
@@ -187,6 +191,10 @@ export function featureClosed(feature, b) {
   const n = [feature.dir[0], -feature.dir[1]], across = [-n[1], n[0]], closedByte = CAPITAL_CLOSED_BYTE, band = AUTO * Math.SQRT1_2, closedRect = (centre, halfWidth, halfDepth) => ({ c: centre, n, t: across, hw: halfWidth, hd: halfDepth, byte: closedByte });
   const off = (point, a, k) => [point[0] + a[0] * k, point[1] + a[1] * k];
   if (feature.kind === 'well') return [closedRect(feature.c, 1.3, 1.3)];
+  if (feature.kind === 'dress') {   // a prop's footprint, and the cell it stands in however small it is
+    const shape = /** @type {any} */ (featureShapeOf(feature.id)), cell = feature.c.map((metres) => (Math.floor(metres / AUTO) + 0.5) * AUTO);
+    return shape.hung ? [] : [closedRect(feature.c, shape.size[0] / 2, shape.size[1] / 2), closedRect(cell, AUTO / 4, AUTO / 4)];
+  }
   if (feature.kind === 'stall') return [closedRect(off(feature.c, n, -STALL_BACK), STALL_FOOT[0] / 2, STALL_FOOT[1] / 2)];
   if (feature.kind === 'yard') return [closedRect(feature.c, /** @type {any} */ (featureShapeOf(feature.id)).len / 2, band)];
   if (feature.kind !== 'retaining' || !b) return [];
