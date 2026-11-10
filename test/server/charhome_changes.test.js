@@ -773,6 +773,23 @@ test("home gold: a page from before the home's law is closed with reload, and no
   assert.equal(home.held, null);
 });
 
+test("home law: a page of the law before paid sessions, spells, services, journeys and station fees reloads; this law's page plays", async () => {
+  // the older page pays each of those itself, so it never meets a home that pays them too
+  assert.equal(HOME_LAW_V, 2);
+  const { player, env } = await stood({ judged: true });
+  const a = await player('Aldric');
+  const state = fakeState();
+  const home = new Character(state, env);
+  const old = fakeSocket(state, a.character);
+  await home.webSocketMessage(old, JSON.stringify({ t: 'hello', hv: HOME_LAW_V - 1, tok: await a.tok() }));
+  assert.deepEqual(old.closed, { code: HOME_CLOSE.refused, why: 'reload' });
+  assert.equal(home.held, null);
+  const now = fakeSocket(state, a.character);
+  await home.webSocketMessage(now, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await a.tok() }));
+  assert.equal(now.closed ?? null, null);
+  assert.ok(home.held, 'checked out for the page of this law');
+});
+
 test('home gold: the boot is asked once a checkout, and marks the deeds crossed once (mutants: ask the boot twice)', async () => {
   const { player, hello, judge } = await stood({ judged: true });
   const a = await player('Aldric');
