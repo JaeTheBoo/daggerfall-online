@@ -1,0 +1,72 @@
+[
+  {
+    "name": "CELL-SEAT-no-wait",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
+    "new": "  if (was?.cell === cell || !inCover(a, cell)) return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a page crossing cells fast would ask its home at every pose"
+  },
+  {
+    "name": "CELL-SEAT-cover-unread",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
+    "new": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS)) return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a halo's socket would seat the character in a cell it does not stand in"
+  },
+  {
+    "name": "CELL-SEAT-told-again",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (was?.cell === cell || (was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
+    "new": "  if ((was && now - was.at < SEAT_CELL_MS) || !inCover(a, cell)) return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "the same cell would be told each 2 s while the page stands"
+  },
+  {
+    "name": "CELL-SEAT-leave-unread",
+    "file": "server/src/homeSeats.js",
+    "old": "  const cell = !on && ws ? cellsTold.get(ws) : null;",
+    "new": "  const cell = null;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a cell left would stay a seat"
+  },
+  {
+    "name": "CELL-SEAT-many-cells",
+    "file": "server/src/characterHome.js",
+    "old": "      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room && !(cell && cellSeatOk(r)));",
+    "new": "      const rooms = o.rooms.filter((/** @type {string} */ r) => r !== room);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "every cell crossed would stay a seat, not the last one told"
+  },
+  {
+    "name": "CELL-SEAT-left-mid-ask",
+    "file": "server/src/characterHome.js",
+    "old": "        if (job.at && !h.owned?.rooms?.includes(job.at)) return tell(",
+    "new": "        if (false) return tell(",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "an act would be kept at a seat the page has left"
+  },
+  {
+    "name": "CELL-SEAT-at-unsent",
+    "file": "server/src/homeActs.js",
+    "old": "  if (typeof at === 'string') own.at = at;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the judge would read no place, so every place check would pass"
+  }
+]
